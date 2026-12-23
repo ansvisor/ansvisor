@@ -2,7 +2,6 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { isCloud, isWithinLimit } from '@/config/plans';
 import { assertWritable } from '@/lib/subscription-guard';
@@ -127,6 +126,9 @@ export async function convertPitchProject(brandId: string): Promise<ConvertPitch
 
   // An ended pitch was paused when it ended; it tracks again, unless staff stopped it.
   const resume = state.kind === 'ended' && !brand.staff_stopped_at;
+  // Loaded here only: the brand menu imports this module, and with it every
+  // page's tests, which have no Supabase settings.
+  const { supabaseAdmin } = await import('@/lib/supabase/admin');
   const { data: converted, error } = await supabaseAdmin
     .from('brands')
     .update({ pitch_expires_at: null, ...(resume && { is_active: true }) })
@@ -155,4 +157,40 @@ export async function convertPitchProject(brandId: string): Promise<ConvertPitch
   });
   revalidatePath('/dashboard', 'layout');
   return { ok: true };
+}
+
+export interface PitchConversion {
+  /** The plan's brands in use and its limit (-1 = no limit). */
+  brands: { used: number; max: number };
+  /** The plan's prompt locations in use and its limit (-1 = no limit). */
+  locations: { used: number; max: number };
+  /** The pitch's active prompts: the locations it takes once converted. */
+  prompts: number;
+}
+
+/**
+ * What converting the pitch would take of the plan, for the Convert dialog's
+ * Now and After. Only reads, through the person's session: null when the
+ * brand isn't a pitch they can see. convertPitchProject checks again.
+ */
+export async function getPitchConversion(brandId: string): Promise<PitchConversion | null> {
+  const supabase = await createClient();
+  const { data: brand } = await supabase
+    .from('brands')
+    .select('id, organization_id, pitch_expires_at')
+    .eq('id', brandId)
+    .maybeSingle();
+  if (!brand?.pitch_expires_at) return null;
+  const orgId = brand.organization_id as string;
+  const [plan, brands, usage, prompts] = await Promise.all([
+    getOrgPlan(orgId),
+    countPlanBrands(supabase, orgId),
+    getOrgLocationUsage(supabase, orgId),
+    pitchActivePrompts(supabase, brandId),
+  ]);
+  return {
+    brands: { used: brands, max: plan.limits.maxBrands },
+    locations: { used: usage.total, max: plan.limits.maxPrompts },
+    prompts,
+  };
 }

@@ -27219,5 +27219,59 @@
       "shared": "Gedeeld met uw team",
       "private": "Alleen u ziet dit dashboard nu"
     }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "Pitch",
+      "ended": "Pitch · afgelopen",
+      "runningSub": "{count, plural, one {nog # dag} other {nog # dagen}} · {domain}",
+      "endedSub": "Afgelopen · verwijderd op {date}",
+      "activeRunning": "Pitch · {count, plural, one {nog # dag} other {nog # dagen}}",
+      "new": "Nieuw pitchproject",
+      "room": "{running} van {atOnce} actief · {started} van {perMonth} deze maand",
+      "runningFull": "{running} van {atOnce} actief · zet er een om of laat het aflopen",
+      "monthFull": "{started} van {perMonth} deze maand · meer volgende maand"
+    },
+    "create": {
+      "title": "Nieuw pitchproject",
+      "subtitle": "Laat een prospect vóór de deal zien hoe AI-platforms over hem praten. Vul de basisgegevens in om te beginnen.",
+      "infoTitle": "Loopt {days} dagen en gebruikt geen merken of prompts van je abonnement.",
+      "infoBody": "Tot {prompts} prompts op één locatie, dagelijks gesteld op de platforms van je abonnement. Deel het met de prospect via een rapportlink; zet het om in een merk om alles te houden. Zonder omzetting stopt het na {days} dagen en wordt het {grace} dagen later verwijderd.",
+      "brandName": "Merknaam van de prospect",
+      "room": "{running} van {atOnce} pitchprojecten actief · {started} van {perMonth} gestart deze maand",
+      "promptsNote": "Een pitchproject volgt tot {count} eigen prompts: de prompts van je abonnement worden niet gebruikt."
+    },
+    "refused": {
+      "not_offered": "Je abonnement bevat geen pitchprojecten.",
+      "running_full": "Al je pitchprojecten zijn actief. Zet er eerst een om of laat het aflopen.",
+      "month_full": "Je hebt alle pitchprojecten van deze maand gestart.",
+      "pitched_recently": "{domain} had in de afgelopen 90 dagen een pitchproject. Zet dat om, of voeg het toe als merk.",
+      "no_website": "Vul de website van de prospect in om een pitchproject te starten."
+    },
+    "band": {
+      "running": "Pitchproject voor {brand} · {count, plural, one {nog # dag} other {nog # dagen}}. Het gebruikt geen merken of prompts van je abonnement; het volgen stopt op {date}.",
+      "ended": "De pitch voor {brand} is op {ended} afgelopen. Het volgen is gestopt; de cijfers komen van de laatste run. Het wordt op {deletes} verwijderd tenzij je het omzet.",
+      "convert": "Omzetten in merk",
+      "askManager": "Een Admin of Manager kan het omzetten in een merk."
+    },
+    "convert": {
+      "title": "{brand} omzetten in een merk?",
+      "body": "Het wordt een van de merken van je abonnement en houdt alles: prompts, concurrenten, geschiedenis, rapporten en deellinks. Het volgen gaat elke dag door, zonder einddatum.",
+      "yourPlan": "Je abonnement",
+      "now": "Nu",
+      "after": "Daarna",
+      "brands": "Merken",
+      "locations": "Promptlocaties",
+      "count": "{used} van {max}",
+      "unlimited": "{used}",
+      "note": "Als merk kun je prompts, locaties en runs per dag toevoegen zoals bij elk ander merk.",
+      "brandsFull": "De {max} merken van je abonnement zijn in gebruik. Verwijder er een in Settings › Brands en zet deze pitch daarna om.",
+      "promptsFull": "Je abonnement heeft geen ruimte voor de {count} promptlocaties van deze pitch. Pauzeer of verwijder enkele prompts en zet het daarna om.",
+      "openSettings": "Settings › Brands openen",
+      "cancel": "Annuleren",
+      "confirm": "Omzetten in merk",
+      "done": "{brand} is nu een van je merken.",
+      "failed": "Het pitchproject kon niet worden omgezet. Probeer het opnieuw."
+    }
   }
 }

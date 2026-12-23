@@ -27776,5 +27776,59 @@
       "shared": "Shared with your team",
       "private": "Only you see this dashboard now"
     }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "Pitch",
+      "ended": "Pitch · ended",
+      "runningSub": "{count, plural, one {# day left} other {# days left}} · {domain}",
+      "endedSub": "Ended · deleted {date}",
+      "activeRunning": "Pitch · {count, plural, one {# day left} other {# days left}}",
+      "new": "New pitch project",
+      "room": "{running} of {atOnce} running · {started} of {perMonth} this month",
+      "runningFull": "{running} of {atOnce} running · convert or let one end",
+      "monthFull": "{started} of {perMonth} this month · more next month"
+    },
+    "create": {
+      "title": "New pitch project",
+      "subtitle": "Show a prospect how AI platforms talk about them before the deal. Fill in their basics to get started.",
+      "infoTitle": "Runs for {days} days and doesn't use your plan's brands or prompts.",
+      "infoBody": "Up to {prompts} prompts in one location, asked daily on your plan's platforms. Share it with the prospect by a report link; convert it to a brand to keep everything. Unconverted, it stops after {days} days and is deleted {grace} days later.",
+      "brandName": "Prospect's brand name",
+      "room": "{running} of {atOnce} pitch projects running · {started} of {perMonth} started this month",
+      "promptsNote": "A pitch project tracks up to {count} prompts of its own: your plan's prompts aren't used."
+    },
+    "refused": {
+      "not_offered": "Your plan doesn't include pitch projects.",
+      "running_full": "All of your pitch projects are running. Convert one or let it end first.",
+      "month_full": "You've started all of this month's pitch projects.",
+      "pitched_recently": "{domain} had a pitch project in the last 90 days. Convert that one, or add it as a brand.",
+      "no_website": "Add the prospect's website to start a pitch project."
+    },
+    "band": {
+      "running": "Pitch project for {brand} · {count, plural, one {# day left} other {# days left}}. It doesn't use your plan's brands or prompts; tracking stops on {date}.",
+      "ended": "The pitch for {brand} ended on {ended}. Tracking stopped; its numbers are from the last run. It's deleted on {deletes} unless you convert it.",
+      "convert": "Convert to brand",
+      "askManager": "An Admin or Manager can convert it to a brand."
+    },
+    "convert": {
+      "title": "Convert {brand} to a brand?",
+      "body": "It becomes one of your plan's brands and keeps everything: its prompts, competitors, history, reports and share links. Tracking goes on every day, with no end date.",
+      "yourPlan": "Your plan",
+      "now": "Now",
+      "after": "After",
+      "brands": "Brands",
+      "locations": "Prompt locations",
+      "count": "{used} of {max}",
+      "unlimited": "{used}",
+      "note": "Once it's a brand, you can add prompts, locations and runs a day like any other brand.",
+      "brandsFull": "Your plan's {max} brands are in use. Remove one in Settings › Brands, then convert this pitch.",
+      "promptsFull": "Your plan doesn't have room for this pitch's {count} prompt locations. Pause or remove some prompts, then convert it.",
+      "openSettings": "Open Settings › Brands",
+      "cancel": "Cancel",
+      "confirm": "Convert to brand",
+      "done": "{brand} is now one of your brands.",
+      "failed": "Couldn't convert the pitch project. Try again."
+    }
   }
 }

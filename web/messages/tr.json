@@ -27383,5 +27383,59 @@
       "shared": "Ekibinizle paylaşıldı",
       "private": "Bu dashboard’u artık yalnızca siz görüyorsunuz"
     }
+  },
+  "pitchProjects": {
+    "switcher": {
+      "badge": "Pitch",
+      "ended": "Pitch · bitti",
+      "runningSub": "{count} gün kaldı · {domain}",
+      "endedSub": "Bitti · {date} tarihinde silinir",
+      "activeRunning": "Pitch · {count} gün kaldı",
+      "new": "Yeni pitch projesi",
+      "room": "{running}/{atOnce} çalışıyor · bu ay {started}/{perMonth}",
+      "runningFull": "{running}/{atOnce} çalışıyor · birini dönüştürün ya da bitmesini bekleyin",
+      "monthFull": "Bu ay {started}/{perMonth} · gelecek ay yenilenir"
+    },
+    "create": {
+      "title": "Yeni pitch projesi",
+      "subtitle": "Anlaşmadan önce aday müşterinize AI platformlarının onlardan nasıl söz ettiğini gösterin. Başlamak için temel bilgilerini girin.",
+      "infoTitle": "{days} gün çalışır; planınızın markalarını ve prompt'larını kullanmaz.",
+      "infoBody": "Tek konumda, planınızın platformlarında her gün sorulan en çok {prompts} prompt. Aday müşteriyle bir rapor linkiyle paylaşın; her şeyi korumak için markaya dönüştürün. Dönüştürülmezse {days} gün sonra durur ve {grace} gün sonra silinir.",
+      "brandName": "Aday müşterinin marka adı",
+      "room": "{running}/{atOnce} pitch projesi çalışıyor · bu ay {started}/{perMonth} başlatıldı",
+      "promptsNote": "Bir pitch projesi kendi {count} prompt'unu izler: planınızın prompt'ları kullanılmaz."
+    },
+    "refused": {
+      "not_offered": "Planınızda pitch projeleri yok.",
+      "running_full": "Tüm pitch projeleriniz çalışıyor. Önce birini dönüştürün ya da bitmesini bekleyin.",
+      "month_full": "Bu ayın tüm pitch projelerini başlattınız.",
+      "pitched_recently": "{domain} için son 90 günde bir pitch projesi açıldı. O projeyi dönüştürün ya da marka olarak ekleyin.",
+      "no_website": "Pitch projesi başlatmak için aday müşterinin web sitesini girin."
+    },
+    "band": {
+      "running": "{brand} için pitch projesi · {count} gün kaldı. Planınızın markalarını ve prompt'larını kullanmaz; takip {date} tarihinde durur.",
+      "ended": "{brand} pitch'i {ended} tarihinde bitti. Takip durdu; sayılar son çalışmadan. Dönüştürmezseniz {deletes} tarihinde silinir.",
+      "convert": "Markaya dönüştür",
+      "askManager": "Bir Admin ya da Manager onu markaya dönüştürebilir."
+    },
+    "convert": {
+      "title": "{brand} markaya dönüştürülsün mü?",
+      "body": "Planınızın markalarından biri olur ve her şeyini korur: prompt'ları, rakipleri, geçmişi, raporları ve paylaşım linkleri. Takip bitiş tarihi olmadan her gün devam eder.",
+      "yourPlan": "Planınız",
+      "now": "Şimdi",
+      "after": "Sonra",
+      "brands": "Markalar",
+      "locations": "Prompt konumları",
+      "count": "{used} / {max}",
+      "unlimited": "{used}",
+      "note": "Marka olunca, diğer markalar gibi prompt, konum ve günlük çalıştırma ekleyebilirsiniz.",
+      "brandsFull": "Planınızın {max} markası dolu. Settings › Brands'ten birini kaldırın, sonra bu pitch'i dönüştürün.",
+      "promptsFull": "Planınızda bu pitch'in {count} prompt konumu için yer yok. Bazı prompt'ları duraklatın ya da kaldırın, sonra dönüştürün.",
+      "openSettings": "Settings › Brands'i aç",
+      "cancel": "İptal",
+      "confirm": "Markaya dönüştür",
+      "done": "{brand} artık markalarınızdan biri.",
+      "failed": "Pitch projesi dönüştürülemedi. Tekrar deneyin."
+    }
   }
 }
