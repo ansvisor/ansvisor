@@ -27,7 +27,7 @@ A card above the list shows the import as it groups and writes. You can leave th
 
 ## Review by group
 
-**Review** on the card shows the import's prompts under their keyword groups, in place of the list. Each group shows its keywords, monthly searches and topic: your topic when the keywords matched one, or a new topic. Under it, each prompt shows its funnel stage and the keywords it covers. Every prompt starts ticked: untick the ones you don't want, or a whole group at once, then click **Track**. The bar shows how many you picked and whether your plan has room; any past your limit wait for a spot. Prompts you don't track stay in **Suggestions**. **Back** returns to the list.
+**Review** on the card shows the import's prompts under their keyword groups, in place of the list. Each group shows its keywords, monthly searches and topic: your topic when the keywords matched one, or a new topic. Under it, each prompt shows its funnel stage and the keywords it covers. Every prompt starts ticked: untick the ones you don't want, or a whole group at once, then click **Track** and pick the platforms to track them on. The bar shows how many you picked and whether your plan has room; any past your limit wait for a spot. Prompts you don't track stay in **Suggestions**. **Back** returns to the list.
 
 ## Limits and AI usage
 

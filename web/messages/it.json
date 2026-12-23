@@ -18773,7 +18773,8 @@
         "title": "Aggiungere {count, plural, one {# suggerimento} other {# suggerimenti}} ai prompt monitorati?",
         "body": "Ognuno viene monitorato nella posizione del tuo brand, quindi usa una delle posizioni dei prompt del piano.",
         "confirm": "Aggiungi {count, number}",
-        "cancel": "Annulla"
+        "cancel": "Annulla",
+        "platforms": "Monitora su"
       },
       "clearAllPartial": "Impossibile rimuovere {count, plural, one {# suggerimento} other {# suggerimenti}}. Riprova.",
       "clearAllFailed": "Impossibile cancellare i suggerimenti. Riprova.",
@@ -18850,6 +18851,9 @@
       "addingAll": "Avvio in corso…",
       "addAllTitle": "Inizia a monitorare ogni suggerimento elencato di seguito",
       "addAllDone": "{count, plural, one {# prompt aggiunto all'elenco dei monitorati} other {# prompt aggiunti all'elenco dei monitorati}}",
+      "addAllDuplicates": "{count, plural, one {# era già monitorato e resta nell'elenco} other {# erano già monitorati e restano nell'elenco}}",
+      "addAllProgress": "{count, plural, one {Aggiunta di # prompt…} other {Aggiunta di # prompt…}}",
+      "addAllProgressHint": "Continua anche se lasci la pagina.",
       "addAllHandled": "Questi suggerimenti sono già stati aggiunti o rimossi",
       "addAllFailed": "Impossibile aggiungere i suggerimenti",
       "addOne": "Aggiungi ai prompt monitorati",

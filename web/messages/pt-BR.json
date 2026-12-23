@@ -18769,7 +18769,8 @@
         "title": "Adicionar {count, plural, one {# sugestão} other {# sugestões}} aos seus prompts monitorados?",
         "body": "Cada uma é monitorada no local da sua marca, então usa um dos locais de prompt do seu plano.",
         "confirm": "Adicionar {count, number}",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "platforms": "Acompanhar em"
       },
       "clearAllPartial": "Não foi possível descartar {count, plural, one {# sugestão} other {# sugestões}}. Tente novamente.",
       "clearAllFailed": "Não foi possível limpar as sugestões. Tente novamente.",
@@ -18846,6 +18847,9 @@
       "addingAll": "Iniciando…",
       "addAllTitle": "Comece a monitorar todas as sugestões listadas abaixo",
       "addAllDone": "{count, plural, one {# Prompt adicionado à sua lista de monitoramento} other {# Prompts adicionados à sua lista de monitoramento}}",
+      "addAllDuplicates": "{count, plural, one {# já era acompanhado e fica na lista} other {# já eram acompanhados e ficam na lista}}",
+      "addAllProgress": "{count, plural, one {Adicionando # prompt…} other {Adicionando # prompts…}}",
+      "addAllProgressHint": "Continua mesmo se você sair da página.",
       "addAllHandled": "Essas sugestões já foram adicionadas ou descartadas",
       "addAllFailed": "Não foi possível adicionar as sugestões",
       "addOne": "Adicionar aos prompts monitorados",

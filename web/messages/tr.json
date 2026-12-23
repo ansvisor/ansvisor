@@ -18835,7 +18835,8 @@
         "title": "{count, plural, one {# öneri} other {# öneri}} takip edilen Prompt'larınıza eklensin mi?",
         "body": "Her biri markanızın konumunda takip edilir, bu yüzden planınızın prompt konumlarından birini kullanır.",
         "confirm": "{count, number} tanesini ekle",
-        "cancel": "İptal"
+        "cancel": "İptal",
+        "platforms": "Takip edilecek platformlar"
       },
       "clearAllPartial": "{count, plural, one {# öneri} other {# öneri}} kapatılamadı. Tekrar deneyin.",
       "clearAllFailed": "Öneriler temizlenemedi. Tekrar deneyin.",
@@ -18912,6 +18913,9 @@
       "addingAll": "Başlatılıyor…",
       "addAllTitle": "Aşağıda listelenen tüm önerilerin takibini başlatın",
       "addAllDone": "{count, plural, one {Takip listenize # prompt eklendi} other {Takip listenize # prompt eklendi}}",
+      "addAllDuplicates": "{count, plural, one {# tanesi zaten takip ediliyor ve listede kalıyor} other {# tanesi zaten takip ediliyor ve listede kalıyor}}",
+      "addAllProgress": "{count, plural, one {# prompt ekleniyor…} other {# prompt ekleniyor…}}",
+      "addAllProgressHint": "Sayfadan ayrılsanız da devam eder.",
       "addAllHandled": "Bu öneriler zaten eklendi veya kapatıldı",
       "addAllFailed": "Öneriler eklenemedi",
       "addOne": "Takip edilen Prompt'lara ekle",

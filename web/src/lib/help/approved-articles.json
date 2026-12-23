@@ -5893,6 +5893,10 @@
       "title": "Prompt Suggestions and Track All",
       "route": "/dashboard/prompts/suggestions",
       "keywords": [
+        "track on",
+        "pick platforms for suggestions",
+        "add all platforms",
+        "track all progress",
         "pick pages",
         "site pages",
         "catalog only",
@@ -5966,7 +5970,7 @@
         "chatgpt next questions"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -6063,6 +6067,10 @@
         {
           "heading": "Add every suggestion at once",
           "text": "**Track All** adds every suggestion listed to **Tracked Prompts**, and the added ones leave the list. Like **Clear All**, it asks first and acts on what's listed, so a source filter or a search narrows it.\n\nThe question says how many it adds and what they use: each prompt is tracked at your brand's location, so it uses one of your plan's prompt locations. For example, \"Uses 5 of your 3 prompt locations left · 3 go now · 2 wait because the plan is full\". On a plan with no limit, that line is left out."
+        },
+        {
+          "heading": "Pick the platforms, then let it run",
+          "text": "**Track on** in the question lists your plan's platforms, all picked. Untick the ones you don't want: the new prompts run only on the ones left. Change them later in **Tracked Prompts**: tick the rows, then **Platforms** in the bar.\n\nThe whole list is added in one go, up to 500 suggestions. A note says it's running, and it keeps going if you leave the page. When it's done, a note says how many were added. A suggestion your brand already tracks isn't added twice: it stays in the list, and the note says how many."
         },
         {
           "heading": "When your plan's prompts are full",

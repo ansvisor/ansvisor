@@ -18768,7 +18768,8 @@
         "title": "¿Añadir {count, plural, one {# sugerencia} other {# sugerencias}} a sus prompts monitorizados?",
         "body": "Cada una se monitoriza en la ubicación de su marca, así que usa una de las ubicaciones de prompts de su plan.",
         "confirm": "Añadir {count, number}",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "platforms": "Seguir en"
       },
       "clearAllPartial": "No se {count, plural, one {pudo descartar # sugerencia} other {pudieron descartar # sugerencias}}. Inténtelo de nuevo.",
       "clearAllFailed": "No se pudieron borrar las sugerencias. Inténtelo de nuevo.",
@@ -18845,6 +18846,9 @@
       "addingAll": "Iniciando…",
       "addAllTitle": "Empiece a monitorizar todas las sugerencias listadas a continuación",
       "addAllDone": "{count, plural, one {# Prompt añadido a su lista de seguimiento} other {# Prompts añadidos a su lista de seguimiento}}",
+      "addAllDuplicates": "{count, plural, one {# ya se seguía y sigue en la lista} other {# ya se seguían y siguen en la lista}}",
+      "addAllProgress": "{count, plural, one {Añadiendo # prompt…} other {Añadiendo # prompts…}}",
+      "addAllProgressHint": "Continúa aunque salgas de la página.",
       "addAllHandled": "Estas sugerencias ya se habían añadido o descartado",
       "addAllFailed": "No se pudieron añadir las sugerencias",
       "addOne": "Añadir a los prompts monitorizados",

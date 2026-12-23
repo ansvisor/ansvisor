@@ -18777,7 +18777,8 @@
         "title": "Ajouter {count, plural, one {# suggestion} other {# suggestions}} à vos Prompts suivis ?",
         "body": "Chacune est suivie à l'emplacement de votre marque et utilise donc un des emplacements de Prompts de votre forfait.",
         "confirm": "Ajouter {count, number}",
-        "cancel": "Annuler"
+        "cancel": "Annuler",
+        "platforms": "Suivre sur"
       },
       "clearAllPartial": "{count, plural, one {# suggestion n'a pas pu être masquée.} other {# suggestions n'ont pas pu être masquées.}} Réessayez.",
       "clearAllFailed": "Impossible d'effacer les suggestions. Réessayez.",
@@ -18854,6 +18855,9 @@
       "addingAll": "Lancement…",
       "addAllTitle": "Suivre toutes les suggestions ci-dessous",
       "addAllDone": "{count, plural, one {# Prompt ajouté à votre liste de suivi} other {# Prompts ajoutés à votre liste de suivi}}",
+      "addAllDuplicates": "{count, plural, one {# était déjà suivi et reste dans la liste} other {# étaient déjà suivis et restent dans la liste}}",
+      "addAllProgress": "{count, plural, one {Ajout de # prompt…} other {Ajout de # prompts…}}",
+      "addAllProgressHint": "Cela continue même si vous quittez la page.",
       "addAllHandled": "Ces suggestions ont déjà été ajoutées ou masquées",
       "addAllFailed": "Impossible d'ajouter les suggestions",
       "addOne": "Ajouter aux Prompts suivis",

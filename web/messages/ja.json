@@ -18763,7 +18763,8 @@
         "title": "{count, plural, other {#件の提案}}を追跡中のPromptに追加しますか？",
         "body": "それぞれブランドの所在地で追跡されるため、プランのPromptロケーションを1か所ずつ使用します。",
         "confirm": "{count, number}件を追加",
-        "cancel": "キャンセル"
+        "cancel": "キャンセル",
+        "platforms": "追跡するプラットフォーム"
       },
       "clearAllPartial": "{count, plural, other {# 件の提案}} を非表示にできませんでした。もう一度お試しください。",
       "clearAllFailed": "提案を消去できませんでした。もう一度お試しください。",
@@ -18840,6 +18841,9 @@
       "addingAll": "開始中…",
       "addAllTitle": "下に表示されているすべての提案の追跡を開始します",
       "addAllDone": "{count, plural, other {# 件の Prompt を追跡リストに追加しました}}",
+      "addAllDuplicates": "{count, plural, other {#件はすでに追跡中のため、リストに残ります}}",
+      "addAllProgress": "{count, plural, other {#件のプロンプトを追加中…}}",
+      "addAllProgressHint": "ページを離れても続行されます。",
       "addAllHandled": "これらの提案は既に追加されているか、非表示になっています",
       "addAllFailed": "提案を追加できませんでした",
       "addOne": "追跡中のPromptに追加",

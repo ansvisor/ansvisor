@@ -18758,7 +18758,8 @@
         "title": "Dodać {count, plural, one {# sugestię} few {# sugestie} many {# sugestii} other {# sugestii}} do monitorowanych Promptów?",
         "body": "Każda jest śledzona w lokalizacji Twojej marki, więc zajmuje jedną z lokalizacji promptów w Twoim planie.",
         "confirm": "Dodaj {count, number}",
-        "cancel": "Anuluj"
+        "cancel": "Anuluj",
+        "platforms": "Śledź na"
       },
       "clearAllPartial": "{count, plural, one {# sugestia nie mogła zostać odrzucona} few {# sugestie nie mogły zostać odrzucone} many {# sugestii nie mogło zostać odrzuconych} other {# sugestii nie mogło zostać odrzuconych}}. Spróbuj ponownie.",
       "clearAllFailed": "Nie udało się wyczyścić sugestii. Spróbuj ponownie.",
@@ -18835,6 +18836,9 @@
       "addingAll": "Uruchamianie…",
       "addAllTitle": "Zacznij śledzić wszystkie poniższe sugestie",
       "addAllDone": "{count, plural, one {Dodano # prompt do listy śledzonych} few {Dodano # prompty do listy śledzonych} many {Dodano # promptów do listy śledzonych} other {Dodano # promptu do listy śledzonych}}",
+      "addAllDuplicates": "{count, plural, one {# był już śledzony i zostaje na liście} few {# były już śledzone i zostają na liście} many {# było już śledzonych i zostaje na liście} other {# było już śledzonych i zostaje na liście}}",
+      "addAllProgress": "{count, plural, one {Dodawanie # promptu…} other {Dodawanie # promptów…}}",
+      "addAllProgressHint": "Trwa dalej, nawet jeśli opuścisz stronę.",
       "addAllHandled": "Te sugestie zostały już dodane lub odrzucone",
       "addAllFailed": "Nie udało się dodać sugestii",
       "addOne": "Dodaj do monitorowanych Promptów",

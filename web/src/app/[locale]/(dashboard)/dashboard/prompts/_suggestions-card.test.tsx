@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { forgetReads } from '@/lib/read-cache';
 import messages from '../../../../../../messages/en.json';
-import type { PromptSuggestion, TrackSuggestionsResult } from '@/lib/actions/prompt-suggestions';
+import type { PromptSuggestion, TrackAllSuggestionsResult } from '@/lib/actions/prompt-suggestions';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { SuggestionSourceStates } from '@/lib/actions/integrations';
 import { SuggestionsCard } from './_suggestions-card';
@@ -32,7 +32,7 @@ const actions = vi.hoisted(() => ({
   acceptSuggestion: vi.fn(),
   dismissSuggestion: vi.fn(),
   dismissSuggestions: vi.fn(),
-  trackSuggestions: vi.fn(),
+  trackAllSuggestions: vi.fn(),
   suggestPromptsFromBusinessHub: vi.fn(),
 }));
 vi.mock('@/lib/actions/prompt-suggestions', () => actions);
@@ -58,7 +58,13 @@ vi.mock('@/lib/actions/prompt', () => quota);
 const topicActions = vi.hoisted(() => ({ getTopics: vi.fn(async () => []) }));
 vi.mock('@/lib/actions/topic', () => topicActions);
 
-const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
+const toast = vi.hoisted(() => ({
+  success: vi.fn(),
+  error: vi.fn(),
+  info: vi.fn(),
+  loading: vi.fn(() => 'progress'),
+  dismiss: vi.fn(),
+}));
 vi.mock('sonner', () => ({ toast }));
 // The catalog's focus strip reads the API on its own (_catalog-focus.test.tsx).
 vi.mock('./_catalog-focus', () => ({ CatalogFocus: () => null }));
@@ -151,6 +157,12 @@ const confirmAddButton = () =>
     /^Add \d+$/.test(b.textContent ?? ''),
   );
 
+/** Add All's call with the dialog's platforms left as they open: every one the plan has. */
+const ALL_PLATFORMS = {
+  platforms: expect.arrayContaining(['chatgpt-web']),
+  models: expect.any(Array),
+};
+
 async function clickAddAll({ confirm = true }: { confirm?: boolean } = {}) {
   await act(async () => {
     addAllButton()!.click();
@@ -196,56 +208,105 @@ describe('SuggestionsCard — Add All', () => {
 
   it('tracks every suggestion listed and takes them off the list', async () => {
     await render(3);
-    actions.trackSuggestions.mockResolvedValue({
+    actions.trackAllSuggestions.mockResolvedValue({
       trackedIds: ids(1, 3),
       skippedIds: [],
-    } satisfies TrackSuggestionsResult);
+    } satisfies TrackAllSuggestionsResult);
 
     await clickAddAll();
 
-    expect(actions.trackSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 3));
+    expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 3), ALL_PLATFORMS);
     expect(rows()).toHaveLength(0);
     expect(onAccepted).toHaveBeenCalledOnce();
-    expect(toast.success).toHaveBeenCalledWith('3 prompts added to your tracked list');
+    expect(toast.success).toHaveBeenCalledWith('3 prompts added to your tracked list', undefined);
     expect(container.querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('sends more than 25 in batches', async () => {
+  it('sends a long list in one call, saying it runs until it is done', async () => {
     await render(30);
-    actions.trackSuggestions.mockImplementation(async (batch: string[]) => ({
-      trackedIds: batch,
+    actions.trackAllSuggestions.mockImplementation(async (all: string[]) => ({
+      trackedIds: all,
       skippedIds: [],
     }));
 
     await clickAddAll();
 
-    expect(actions.trackSuggestions.mock.calls).toEqual([[ids(1, 25)], [ids(26, 30)]]);
+    expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 30), ALL_PLATFORMS);
+    expect(toast.loading).toHaveBeenCalledWith('Adding 30 prompts…', {
+      description: 'This keeps going if you leave the page.',
+    });
+    expect(toast.dismiss).toHaveBeenCalledWith('progress');
     expect(rows()).toHaveLength(0);
-    expect(toast.success).toHaveBeenCalledWith('30 prompts added to your tracked list');
+    expect(toast.success).toHaveBeenCalledWith('30 prompts added to your tracked list', undefined);
+  });
+
+  it('tracks on the platforms picked in the dialog, and needs one', async () => {
+    await render(2);
+    actions.trackAllSuggestions.mockResolvedValue({ trackedIds: ids(1, 2), skippedIds: [] });
+    await clickAddAll({ confirm: false });
+    const chips = () => [
+      ...document.body.querySelectorAll<HTMLButtonElement>('[data-slot="track-platforms"] button'),
+    ];
+    expect(chips().length).toBeGreaterThan(1);
+    expect(chips().every((c) => c.getAttribute('aria-pressed') === 'true')).toBe(true);
+    // Untick all but ChatGPT.
+    for (const c of chips()) {
+      if (c.textContent !== 'ChatGPT') await act(async () => c.click());
+    }
+    await act(async () =>
+      chips()
+        .find((c) => c.textContent === 'ChatGPT')!
+        .click(),
+    );
+    expect(confirmAddButton()!.disabled).toBe(true);
+    await act(async () =>
+      chips()
+        .find((c) => c.textContent === 'ChatGPT')!
+        .click(),
+    );
+    await act(async () => confirmAddButton()!.click());
+    expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 2), {
+      platforms: ['chatgpt-web'],
+      models: [],
+    });
+  });
+
+  it('says how many were already tracked and stay listed', async () => {
+    await render(3);
+    actions.trackAllSuggestions.mockResolvedValue({
+      trackedIds: ids(1, 2),
+      skippedIds: [],
+      duplicateIds: ['s3'],
+    } satisfies TrackAllSuggestionsResult);
+    await clickAddAll();
+    expect(rows()).toHaveLength(1);
+    expect(toast.success).toHaveBeenCalledWith('2 prompts added to your tracked list', {
+      description: '1 was already tracked and stays in the list',
+    });
   });
 
   it('reports any other failure as an error and keeps what was not added', async () => {
     await render(3);
-    actions.trackSuggestions.mockResolvedValue({
+    actions.trackAllSuggestions.mockResolvedValue({
       trackedIds: ['s1'],
       skippedIds: [],
       error: 'Something broke',
-    } satisfies TrackSuggestionsResult);
+    } satisfies TrackAllSuggestionsResult);
 
     await clickAddAll();
 
     expect(rows()).toHaveLength(2);
-    expect(toast.success).toHaveBeenCalledWith('1 prompt added to your tracked list');
+    expect(toast.success).toHaveBeenCalledWith('1 prompt added to your tracked list', undefined);
     expect(toast.error).toHaveBeenCalledWith('Something broke');
     expect(container.querySelector('[role="alert"]')).toBeNull();
   });
 
   it('says so when every suggestion was already handled elsewhere', async () => {
     await render(2);
-    actions.trackSuggestions.mockResolvedValue({
+    actions.trackAllSuggestions.mockResolvedValue({
       trackedIds: [],
       skippedIds: ids(1, 2),
-    } satisfies TrackSuggestionsResult);
+    } satisfies TrackAllSuggestionsResult);
 
     await clickAddAll();
 
@@ -273,15 +334,15 @@ describe('SuggestionsCard — Add All asks first, with what it uses (UX-01)', ()
     expect(dialogText()).toContain(
       'Uses 5 of your 3 prompt locations left · 3 go now · 2 wait, plan full',
     );
-    expect(actions.trackSuggestions).not.toHaveBeenCalled();
+    expect(actions.trackAllSuggestions).not.toHaveBeenCalled();
 
-    actions.trackSuggestions.mockResolvedValue({
+    actions.trackAllSuggestions.mockResolvedValue({
       trackedIds: ids(1, 5),
       skippedIds: [],
       waitingIds: ids(4, 5),
-    } satisfies TrackSuggestionsResult);
+    } satisfies TrackAllSuggestionsResult);
     await act(async () => confirmAddButton()!.click());
-    expect(actions.trackSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 5));
+    expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 5), ALL_PLATFORMS);
     // The room is read again after the add.
     expect(quota.getLocationQuota).toHaveBeenCalledTimes(2);
   });
@@ -324,7 +385,7 @@ describe('SuggestionsCard — Add All asks first, with what it uses (UX-01)', ()
       .filter((b) => b.textContent === 'Cancel')
       .at(-1)!;
     await act(async () => cancel.click());
-    expect(actions.trackSuggestions).not.toHaveBeenCalled();
+    expect(actions.trackAllSuggestions).not.toHaveBeenCalled();
     expect(rows()).toHaveLength(2);
   });
 
@@ -545,7 +606,7 @@ describe('SuggestionsCard on a read-only workspace (plan not active)', () => {
     expect(openUpgrade).toHaveBeenLastCalledWith('Suggesting prompts needs a plan');
 
     expect(openUpgrade).toHaveBeenCalledTimes(4);
-    expect(actions.trackSuggestions).not.toHaveBeenCalled();
+    expect(actions.trackAllSuggestions).not.toHaveBeenCalled();
     expect(actions.acceptSuggestion).not.toHaveBeenCalled();
     expect(actions.dismissSuggestion).not.toHaveBeenCalled();
     expect(actions.refreshPromptSuggestions).not.toHaveBeenCalled();
@@ -622,7 +683,7 @@ describe('SuggestionsCard on a brand without topics', () => {
   });
 
   it('asks for a topic first when Add All finds none', async () => {
-    actions.trackSuggestions.mockResolvedValue({ trackedIds: [], skippedIds: [], ...noTopics });
+    actions.trackAllSuggestions.mockResolvedValue({ trackedIds: [], skippedIds: [], ...noTopics });
     await render(3);
     await clickAddAll();
     expect(askedForTopic()).toBe(true);
@@ -1374,9 +1435,10 @@ describe('SuggestionsCard — editing before adding', () => {
   it('Add All adds the edited ones as edited and the rest as written', async () => {
     await render(3);
     await edit(2, 'Prompt two, edited');
-    actions.trackSuggestions.mockResolvedValue({ trackedIds: ids(1, 3), skippedIds: [] });
+    actions.trackAllSuggestions.mockResolvedValue({ trackedIds: ids(1, 3), skippedIds: [] });
     await clickAddAll();
-    expect(actions.trackSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 3), {
+    expect(actions.trackAllSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 3), {
+      ...ALL_PLATFORMS,
       texts: { s2: 'Prompt two, edited' },
     });
   });

@@ -18712,7 +18712,8 @@
         "title": "要将 {count, plural, other {# 条建议}}添加到已跟踪的 Prompt 吗？",
         "body": "每条都会在您品牌所在的位置跟踪，因此各占用套餐中的 1 个 Prompt 监测位置。",
         "confirm": "添加 {count, number} 条",
-        "cancel": "取消"
+        "cancel": "取消",
+        "platforms": "跟踪平台"
       },
       "clearAllPartial": "有 {count, plural, other {# 条建议}}未能忽略。请重试。",
       "clearAllFailed": "无法清除建议。请重试。",
@@ -18789,6 +18790,9 @@
       "addingAll": "正在开始…",
       "addAllTitle": "开始跟踪下方列出的所有建议",
       "addAllDone": "{count, plural, other {已将 # 个 Prompt 添加到您的跟踪列表}}",
+      "addAllDuplicates": "{count, plural, other {# 条已在跟踪，仍保留在列表中}}",
+      "addAllProgress": "{count, plural, other {正在添加 # 条提示词…}}",
+      "addAllProgressHint": "即使离开页面也会继续。",
       "addAllHandled": "这些建议之前已被添加或忽略",
       "addAllFailed": "无法添加这些建议",
       "addOne": "添加到已跟踪的 Prompt",

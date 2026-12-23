@@ -18774,7 +18774,8 @@
         "title": "{count, plural, one {# Vorschlag} other {# Vorschläge}} zu Ihren getrackten Prompts hinzufügen?",
         "body": "Jeder wird am Standort Ihrer Marke getrackt und verbraucht so einen der Prompt-Standorte Ihres Tarifs.",
         "confirm": "{count, number} hinzufügen",
-        "cancel": "Abbrechen"
+        "cancel": "Abbrechen",
+        "platforms": "Verfolgen auf"
       },
       "clearAllPartial": "{count, plural, one {# Vorschlag konnte} other {# Vorschläge konnten}} nicht verworfen werden. Versuchen Sie es erneut.",
       "clearAllFailed": "Vorschläge konnten nicht verworfen werden. Versuchen Sie es erneut.",
@@ -18851,6 +18852,9 @@
       "addingAll": "Wird gestartet…",
       "addAllTitle": "Alle unten aufgeführten Vorschläge tracken",
       "addAllDone": "{count, plural, one {# Prompt zu Ihrer getrackten Liste hinzugefügt} other {# Prompts zu Ihrer getrackten Liste hinzugefügt}}",
+      "addAllDuplicates": "{count, plural, one {# wird bereits verfolgt und bleibt in der Liste} other {# werden bereits verfolgt und bleiben in der Liste}}",
+      "addAllProgress": "{count, plural, one {# Prompt wird hinzugefügt…} other {# Prompts werden hinzugefügt…}}",
+      "addAllProgressHint": "Das läuft weiter, auch wenn Sie die Seite verlassen.",
       "addAllHandled": "Diese Vorschläge wurden bereits hinzugefügt oder verworfen",
       "addAllFailed": "Vorschläge konnten nicht hinzugefügt werden",
       "addOne": "Zu getrackten Prompts hinzufügen",

@@ -76,7 +76,7 @@ import {
   acceptSuggestion,
   dismissSuggestion,
   dismissSuggestions,
-  trackSuggestions,
+  trackAllSuggestions,
   type BusinessHubTopicsResult,
   type PromptSuggestion,
 } from '@/lib/actions/prompt-suggestions';
@@ -134,6 +134,8 @@ import { GenerateByTopic } from './_topic-prompts';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 import { KeywordImportReview } from './_keyword-import-review';
 import { SuggestionText } from './_suggestion-text';
+import { useAllowedEngines } from './_prompt-defaults';
+import { ALL_MODELS, PROMPT_SCRAPERS } from '@/config/prompt-options';
 import {
   trackSavedWaiting,
   useWaitingForSpotToast,
@@ -456,9 +458,6 @@ interface Props {
   onCountChange?: (count: number) => void;
 }
 
-/** The most suggestions trackSuggestions takes in one call. */
-const TRACK_BATCH = 25;
-
 /**
  * Fewer suggestions left than this once one is added, and the API is asked
  * to fill the list up again (owner, 2026-12-14); the server's TOP_UP_BELOW
@@ -627,6 +626,26 @@ export function SuggestionsCard({
   // Add All asks first too: how many it adds, and how many of them the
   // plan's prompt locations track now or leave waiting for a spot (UX-01).
   const [confirmAdd, setConfirmAdd] = useState(false);
+  // What the confirm dialog tracks: every suggestion listed (Track All) or
+  // the ones ticked on a keyword import's review; and the platforms picked
+  // there, all the plan's by default, as Add prompt starts (owner, 12-23:
+  // never copied silently from another prompt).
+  const [toTrack, setToTrack] = useState<string[]>([]);
+  const { visibleScrapers, visibleModels } = useAllowedEngines(false);
+  const engineChoices = useMemo(
+    () => [
+      ...visibleScrapers.map((e) => ({ id: e.id, label: e.label, kind: 'platform' as const })),
+      ...visibleModels.map((e) => ({ id: e.id, label: e.label, kind: 'model' as const })),
+    ],
+    [visibleScrapers, visibleModels],
+  );
+  const [engines, setEngines] = useState<string[]>([]);
+  const askToTrack = (ids: string[]) => {
+    if (ids.length === 0) return;
+    setToTrack(ids);
+    setEngines(engineChoices.map((e) => e.id));
+    setConfirmAdd(true);
+  };
   const [adding, setAdding] = useState(false);
   // The plan's prompt locations left, read once for the card and again after an add.
   const room = usePromptRoom(brandId);
@@ -991,14 +1010,20 @@ export function SuggestionsCard({
    */
   const handleAddAll = async () => {
     setConfirmAdd(false);
-    await trackIds(visible.map((s) => s.id));
+    const picked = new Set(engines);
+    await trackIds(toTrack, {
+      platforms: PROMPT_SCRAPERS.filter((e) => picked.has(e.id)).map((e) => e.id),
+      models: ALL_MODELS.filter((e) => picked.has(e.id)).map((e) => e.id),
+    });
   };
 
   /**
    * Tracks the suggestions given, as Add All does: a keyword import's review
-   * (#3645) tracks the ones ticked the same way.
+   * (#3645) tracks the ones ticked the same way. One call for the whole list
+   * (trackAllSuggestions), so it finishes on the server if the person
+   * leaves; a toast says it is running, then how it went.
    */
-  const trackIds = async (ids: string[]) => {
+  const trackIds = async (ids: string[], picked: { platforms: string[]; models: string[] }) => {
     if (ids.length === 0) return;
     // The texts edited before adding; the rest keep the suggestion's own.
     const edited = new Map(
@@ -1006,29 +1031,29 @@ export function SuggestionsCard({
     );
     setAdding(true);
     setLimitNote(null);
+    const progress = toast.loading(t('addAllProgress', { count: ids.length }), {
+      description: t('addAllProgressHint'),
+    });
     const added: string[] = [];
     const gone: string[] = [];
     let waiting = 0;
+    let duplicates = 0;
     let failure: { error: string; code?: PromptAddFailureCode } | null = null;
     try {
-      for (let i = 0; i < ids.length && !failure; i += TRACK_BATCH) {
-        const batch = ids.slice(i, i + TRACK_BATCH);
-        const texts = Object.fromEntries(
-          batch.filter((id) => edited.has(id)).map((id) => [id, edited.get(id)!]),
-        );
-        const result =
-          Object.keys(texts).length > 0
-            ? await trackSuggestions(batch, { texts })
-            : await trackSuggestions(batch);
-        added.push(...result.trackedIds);
-        waiting += result.waitingIds?.length ?? 0;
-        // Accepted or dismissed elsewhere: they leave the list too.
-        gone.push(...result.skippedIds);
-        if (result.error) failure = { error: result.error, code: result.code };
-      }
+      const result = await trackAllSuggestions(ids, {
+        ...picked,
+        ...(edited.size > 0 && { texts: Object.fromEntries(edited) }),
+      });
+      added.push(...result.trackedIds);
+      waiting = result.waitingIds?.length ?? 0;
+      duplicates = result.duplicateIds?.length ?? 0;
+      // Accepted or dismissed elsewhere: they leave the list too.
+      gone.push(...result.skippedIds);
+      if (result.error) failure = { error: result.error, code: result.code };
     } catch (err) {
       failure = { error: err instanceof Error ? err.message : t('addAllFailed') };
     }
+    toast.dismiss(progress);
 
     const leaving = new Set([...added, ...gone]);
     if (leaving.size > 0) setSuggestions((prev) => prev.filter((x) => !leaving.has(x.id)));
@@ -1042,7 +1067,10 @@ export function SuggestionsCard({
       trackSavedWaiting('add_all', waiting);
       setLimitNote({ added: added.length - waiting, waiting });
     } else if (added.length > 0) {
-      toast.success(t('addAllDone', { count: added.length }));
+      toast.success(
+        t('addAllDone', { count: added.length }),
+        duplicates > 0 ? { description: t('addAllDuplicates', { count: duplicates }) } : undefined,
+      );
     }
     if (isNoTopics(failure)) {
       topicFirst.show();
@@ -1419,7 +1447,9 @@ export function SuggestionsCard({
 
               {canManage && (
                 <Button
-                  onClick={guard(() => setConfirmAdd(true), { action: tActions('addPrompts') })}
+                  onClick={guard(() => askToTrack(visible.map((s) => s.id)), {
+                    action: tActions('addPrompts'),
+                  })}
                   disabled={adding || clearing || visible.length === 0}
                   size="sm"
                   variant="outline"
@@ -1461,16 +1491,48 @@ export function SuggestionsCard({
       <Dialog open={confirmAdd} onOpenChange={setConfirmAdd}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t('addAllConfirm.title', { count: visible.length })}</DialogTitle>
+            <DialogTitle>{t('addAllConfirm.title', { count: toTrack.length })}</DialogTitle>
             <DialogDescription>{t('addAllConfirm.body')}</DialogDescription>
           </DialogHeader>
-          <PromptRoomLine count={visible.length} left={room.left} className="text-sm" />
+          {engineChoices.length > 1 && (
+            <div data-slot="track-platforms">
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground">
+                {t('addAllConfirm.platforms')}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {engineChoices.map((e) => {
+                  const on = engines.includes(e.id);
+                  return (
+                    <button
+                      key={e.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() =>
+                        setEngines((prev) =>
+                          on ? prev.filter((id) => id !== e.id) : [...prev, e.id],
+                        )
+                      }
+                      className={cn(
+                        'rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        on
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'bg-background text-muted-foreground hover:text-foreground',
+                      )}
+                    >
+                      {e.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          <PromptRoomLine count={toTrack.length} left={room.left} className="text-sm" />
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmAdd(false)}>
               {t('addAllConfirm.cancel')}
             </Button>
-            <Button onClick={() => void handleAddAll()}>
-              {t('addAllConfirm.confirm', { count: visible.length })}
+            <Button onClick={() => void handleAddAll()} disabled={engines.length === 0}>
+              {t('addAllConfirm.confirm', { count: toTrack.length })}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1640,7 +1702,7 @@ export function SuggestionsCard({
             roomLeft={room.left}
             tracking={adding}
             canManage={canManage}
-            onTrack={(ids) => void trackIds(ids)}
+            onTrack={askToTrack}
             onClose={() => setReviewing(null)}
           />
         ) : loading ? (

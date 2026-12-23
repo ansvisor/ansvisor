@@ -18739,7 +18739,8 @@
         "title": "{count, plural, other {제안 #개}}를 추적 중인 Prompt에 추가할까요?",
         "body": "각각 브랜드 위치에서 추적되므로 플랜의 Prompt 위치를 1개씩 사용합니다.",
         "confirm": "{count, number}개 추가",
-        "cancel": "취소"
+        "cancel": "취소",
+        "platforms": "추적할 플랫폼"
       },
       "clearAllPartial": "{count, plural, other {#개의 추천}}을 삭제하지 못했습니다. 다시 시도해 주세요.",
       "clearAllFailed": "추천을 지울 수 없습니다. 다시 시도해 주세요.",
@@ -18816,6 +18817,9 @@
       "addingAll": "시작 중…",
       "addAllTitle": "아래에 표시된 모든 추천의 추적을 시작합니다",
       "addAllDone": "{count, plural, other {#개의 Prompt가 추적 목록에 추가되었습니다}}",
+      "addAllDuplicates": "{count, plural, other {#개는 이미 추적 중이라 목록에 남습니다}}",
+      "addAllProgress": "{count, plural, other {프롬프트 #개 추가 중…}}",
+      "addAllProgressHint": "페이지를 떠나도 계속 진행됩니다.",
       "addAllHandled": "이미 추가되었거나 삭제된 추천입니다",
       "addAllFailed": "추천을 추가할 수 없습니다",
       "addOne": "추적 중인 Prompt에 추가",

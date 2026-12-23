@@ -18569,7 +18569,8 @@
         "title": "Add {count, plural, one {# suggestion} other {# suggestions}} to your tracked prompts?",
         "body": "Each one is tracked at your brand's location, so it uses one of your plan's prompt locations.",
         "confirm": "Add {count, number}",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "platforms": "Track on"
       },
       "clearAllPartial": "{count, plural, one {# suggestion} other {# suggestions}} couldn't be dismissed. Try again.",
       "clearAllFailed": "Couldn't clear the suggestions. Try again.",
@@ -18646,6 +18647,9 @@
       "addingAll": "Starting…",
       "addAllTitle": "Start tracking every suggestion listed below",
       "addAllDone": "{count, plural, one {# prompt added to your tracked list} other {# prompts added to your tracked list}}",
+      "addAllDuplicates": "{count, plural, one {# was already tracked and stays in the list} other {# were already tracked and stay in the list}}",
+      "addAllProgress": "Adding {count, plural, one {# prompt} other {# prompts}}…",
+      "addAllProgressHint": "This keeps going if you leave the page.",
       "addAllHandled": "These suggestions were already added or dismissed",
       "addAllFailed": "Couldn't add the suggestions",
       "addOne": "Add to tracked prompts",

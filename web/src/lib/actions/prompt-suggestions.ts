@@ -27,6 +27,8 @@ import { NO_CATALOG, type SuggestionFrom } from '@/lib/prompts/suggestion-source
 import { PROMPT_TEXT_MAX, cleanPromptText } from '@/lib/prompt-text';
 import { businessHubEnabled } from '@/lib/business-hub/flag';
 import { parseFunnelStage, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
+import { getBrandContext, importPromptRowsWith, type ImportPromptRow } from '@/lib/prompt-writes';
+import { recordPromptChange, sessionActorId } from '@/lib/activity-log/record';
 import {
   linkSuggestionsToTopic,
   readBrandTopics,
@@ -722,6 +724,214 @@ export async function trackSuggestions(
     ...(waitingIds.length > 0 && { waitingIds }),
     skippedIds,
     ...failure,
+  };
+}
+
+export interface TrackAllSuggestionsResult {
+  /** Added, in the order given: tracked, or waiting for a spot (waitingIds). */
+  trackedIds: string[];
+  /** The ones among trackedIds saved waiting for a spot (the plan was full); absent when none. */
+  waitingIds?: string[];
+  /** Already accepted or dismissed elsewhere: skipped, nothing to track. */
+  skippedIds: string[];
+  /** Not added because the brand already tracks the text (or one before it had it); absent when none. */
+  duplicateIds?: string[];
+  /** Why none were added; `code` 'no_topics' when the brand has no topic yet. */
+  error?: string;
+  code?: PromptAddFailureCode;
+}
+
+/** A suggestion as Track All reads it (ACCEPT_COLUMNS). */
+interface TrackAllRow {
+  id: string;
+  brand_id: string;
+  suggested_text: string;
+  topic_id: string | null;
+  topic_name: string | null;
+  source: unknown;
+  source_data: unknown;
+  generated_at: unknown;
+  funnel_stage: string | null;
+}
+
+/** A full suggestion list (the server's MAX_WAITING_SUGGESTIONS): Add All sends it in one call. */
+const MAX_TRACK_ALL = 500;
+/** Suggestions read per request, so the ids fit in one URL. */
+const TRACK_ALL_READ = 100;
+/** Suggestions marked added at once. */
+const TRACK_ALL_MARK = 25;
+
+/**
+ * Prompt Suggestions' Track All, and Track on a keyword import's review: up
+ * to a full list in one call, written by the bulk import's one locked
+ * database call (importPromptRowsWith), so it finishes on the server even
+ * when the person leaves the page. `platforms` and `models`: the ones picked
+ * in the dialog; without them, as a single add, the first prompt set's
+ * newest active prompt's. Past the plan's prompt locations the rest are
+ * saved waiting for a spot (waitingIds). A text the brand already tracks is
+ * not added and its suggestion stays (duplicateIds). `texts`: the
+ * suggestions edited before adding, by id.
+ */
+export async function trackAllSuggestions(
+  suggestionIds: string[],
+  options?: { platforms?: string[]; models?: string[]; texts?: Record<string, string> },
+): Promise<TrackAllSuggestionsResult> {
+  const ids = Array.isArray(suggestionIds)
+    ? [...new Set(suggestionIds.filter((id) => typeof id === 'string' && id))]
+    : [];
+  if (ids.length === 0 || ids.length > MAX_TRACK_ALL) {
+    return {
+      trackedIds: [],
+      skippedIds: [],
+      error: `Pick between 1 and ${MAX_TRACK_ALL} suggestions.`,
+    };
+  }
+  const picked = Array.isArray(options?.platforms)
+    ? {
+        platforms: options.platforms.filter((p) => typeof p === 'string'),
+        models: (Array.isArray(options.models) ? options.models : []).filter(
+          (m) => typeof m === 'string',
+        ),
+      }
+    : undefined;
+  if (picked && picked.platforms.length === 0 && picked.models.length === 0) {
+    return {
+      trackedIds: [],
+      skippedIds: [],
+      error: 'Pick at least one platform.',
+      code: 'no_platform',
+    };
+  }
+
+  // First: a suggestion's topic may be made here.
+  await assertWritable();
+  const edits = new Map<string, string>();
+  for (const [id, value] of Object.entries(options?.texts ?? {})) {
+    if (!ids.includes(id)) continue;
+    const text = cleanPromptText(value);
+    if (text === null) return { trackedIds: [], skippedIds: [], error: EDITED_TEXT_ERROR };
+    edits.set(id, text);
+  }
+  const supabase = await createClient();
+  const rows: TrackAllRow[] = [];
+  for (let i = 0; i < ids.length; i += TRACK_ALL_READ) {
+    const { data, error } = await supabase
+      .from('prompt_suggestions')
+      .select(ACCEPT_COLUMNS)
+      .in('id', ids.slice(i, i + TRACK_ALL_READ))
+      .eq('status', 'new');
+    if (error) return { trackedIds: [], skippedIds: [], error: error.message };
+    rows.push(...((data ?? []) as unknown as TrackAllRow[]));
+  }
+  const byId = new Map(rows.map((r) => [r.id as string, r]));
+  const skippedIds = ids.filter((id) => !byId.has(id));
+  const brandIds = new Set(rows.map((r) => r.brand_id as string));
+  if (brandIds.size === 0) return { trackedIds: [], skippedIds };
+  if (brandIds.size > 1) {
+    return { trackedIds: [], skippedIds, error: 'Track suggestions of one brand at a time.' };
+  }
+  const brandId = [...brandIds][0];
+  const target = await promptTarget(supabase, brandId, picked);
+  if ('error' in target) return { trackedIds: [], skippedIds, error: target.error };
+  const { organizationId, region } = await getBrandContext(supabase, brandId);
+
+  // A suggestion's topic, found or made once; the made ones are taken back if unused.
+  const topics = await readBrandTopics(supabase, brandId);
+  const wanted = ids.filter((id) => byId.has(id));
+  const topicOf = new Map<string, SuggestionTopic>();
+  for (const id of wanted) {
+    topicOf.set(id, await topicForSuggestion(supabase, brandId, byId.get(id)!, topics));
+  }
+  const importRows: ImportPromptRow[] = wanted.map((id, idx) => {
+    const row = byId.get(id)!;
+    const topic = topicOf.get(id)!;
+    return {
+      idx,
+      text: edits.get(id) ?? (row.suggested_text as string),
+      topic: topic.category ?? null,
+      ...(topic.topicId ? { topicId: topic.topicId } : {}),
+      platforms: target.platforms,
+      models: target.models,
+      regions: [region],
+      funnelStage: parseFunnelStage(row.funnel_stage as string | null),
+    };
+  });
+  const made = [...topicOf.values()].map((t) => t.madeTopicId).filter((t): t is string => !!t);
+  const result = await importPromptRowsWith(supabase, brandId, importRows);
+  if ('error' in result) {
+    if (made.length) await supabase.from('topics').delete().in('id', made);
+    return {
+      trackedIds: [],
+      skippedIds,
+      error: result.error,
+      ...(result.code && { code: result.code }),
+    };
+  }
+
+  const imported = new Map(result.imported.map((r) => [wanted[r.idx], r]));
+  const addedIds = wanted.filter((id) => imported.has(id));
+  const duplicateIds = wanted.filter((id) => !imported.has(id));
+  const usedTopics = new Set(addedIds.map((id) => topicOf.get(id)!.topicId));
+  const unused = made.filter((t) => !usedTopics.has(t));
+  if (unused.length) await supabase.from('topics').delete().in('id', unused);
+
+  // A catalog suggestion's prompt keeps where it came from (00525).
+  await Promise.all(
+    addedIds.map(async (id) => {
+      const sourceData = sourceOfRow(byId.get(id)!);
+      if (!sourceData) return;
+      const { error } = await supabase
+        .from('prompts')
+        .update({ source_data: sourceData })
+        .eq('id', imported.get(id)!.id);
+      if (error) console.warn('[prompt-suggestions] source_data not kept:', error.message);
+    }),
+  );
+  // Each suggestion is added, pointing at its prompt.
+  const now = new Date().toISOString();
+  for (let i = 0; i < addedIds.length; i += TRACK_ALL_MARK) {
+    await Promise.all(
+      addedIds.slice(i, i + TRACK_ALL_MARK).map(async (id) => {
+        const { error } = await supabase
+          .from('prompt_suggestions')
+          .update({ status: 'added', added_prompt_id: imported.get(id)!.id, updated_at: now })
+          .eq('id', id);
+        if (error) console.error('[prompt-suggestions] not marked added:', error.message);
+      }),
+    );
+  }
+  // Once a topic: that links its other suggestions here too.
+  const linked = new Set<string>();
+  for (const id of addedIds) {
+    const row = byId.get(id)!;
+    const topic = topicOf.get(id)!;
+    if (!topic.topicId || row.topic_id === topic.topicId || linked.has(topic.topicId)) continue;
+    linked.add(topic.topicId);
+    await linkAddedTopic(supabase, brandId, row, topic);
+  }
+
+  if (addedIds.length > 0) {
+    try {
+      await recordPromptChange('added', {
+        organizationId,
+        brandId,
+        actorId: await sessionActorId(supabase),
+        prompts: addedIds.map((id) => ({
+          id: imported.get(id)!.id,
+          text: importRows[wanted.indexOf(id)].text,
+        })),
+      });
+    } catch (err) {
+      console.error('Activity log: could not log a prompt change:', err);
+    }
+    revalidatePath('/dashboard/prompts');
+  }
+  const waitingIds = addedIds.filter((id) => imported.get(id)!.waiting);
+  return {
+    trackedIds: addedIds,
+    ...(waitingIds.length > 0 && { waitingIds }),
+    skippedIds,
+    ...(duplicateIds.length > 0 && { duplicateIds }),
   };
 }
 
