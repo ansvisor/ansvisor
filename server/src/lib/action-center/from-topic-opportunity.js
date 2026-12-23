@@ -24,7 +24,7 @@ import { brandNoOf } from './action-code.js';
 import { priorityOnCreate } from './priority-data.js';
 import { acceptedOnCreate } from './accepted.js';
 
-export const TOPIC_OPPORTUNITY_ACTION_KIND = 'topic_opportunity';
+const TOPIC_OPPORTUNITY_ACTION_KIND = 'topic_opportunity';
 
 const ACTIVE = ['new', 'in_progress', 'on_hold'];
 const KPI_KEYS = ['ai_visibility', 'share_of_voice'];

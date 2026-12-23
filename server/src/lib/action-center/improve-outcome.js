@@ -26,7 +26,7 @@ const DAY_MS = 86_400_000;
 export const OUTCOME_WINDOW_DAYS = 7;
 
 /** Days a completed action is still tracked; the read on the last one is final. */
-export const OUTCOME_TRACKING_DAYS = 30;
+const OUTCOME_TRACKING_DAYS = 30;
 
 /** A mention position must move at least this far to count as a change. */
 export const POSITION_CHANGE = 0.5;
@@ -43,7 +43,7 @@ export function outcomeWindow(end) {
 }
 
 /** What one read keeps per platform. */
-export function platformSnapshot(platform, state) {
+function platformSnapshot(platform, state) {
   return {
     platform,
     state: state.state,

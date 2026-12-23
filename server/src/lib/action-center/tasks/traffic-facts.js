@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 const PLATFORM_NAMES = require('../../traffic-digest/platform-names.json');
 
 /** The signals about AI visits to pages (signals/record.js, detect.js). */
-export const TRAFFIC_KINDS = Object.freeze(
+const TRAFFIC_KINDS = Object.freeze(
   new Set([
     'ai_traffic_slipping',
     'ai_traffic_drop',

@@ -27,7 +27,7 @@ import { brandLanguage } from './brand-language.js';
 import { brandNoOf } from './action-code.js';
 import { acceptedOnCreate } from './accepted.js';
 
-export const TRAFFIC_PAGES_ACTION_KIND = 'traffic_pages';
+const TRAFFIC_PAGES_ACTION_KIND = 'traffic_pages';
 
 /** The lists a page can be sent from, as 00178 names its tabs. */
 export const TRAFFIC_PAGE_REASONS = ['cited_not_clicked', 'no_ai_traffic'];
@@ -58,7 +58,7 @@ export const CITED_NOT_CLICKED_TASKS = [
 ];
 
 /** What the list asks for: Fix for cited pages nobody clicks, Growth for pages AI skips. */
-export function trafficPagesTasks(reason) {
+function trafficPagesTasks(reason) {
   return reason === 'cited_not_clicked' ? CITED_NOT_CLICKED_TASKS : captureAiTraffic.tasks;
 }
 

@@ -10,7 +10,7 @@
 import supabaseAdmin from '../../../config/supabase.js';
 
 /** Earlier rounds the writer is shown, newest first. */
-export const PAST_ROUNDS = 3;
+const PAST_ROUNDS = 3;
 
 /** Tasks of a round it is shown, done and not done each. */
 const TASKS_PER_ROUND = 6;

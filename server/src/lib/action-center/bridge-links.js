@@ -36,7 +36,7 @@ const ANCHOR_MAX = 70;
 const DAY_MS = 86_400_000;
 
 /** Why a page is a target, strongest first. */
-export const BRIDGE_TARGET_REASONS = ['sells', 'converts', 'sales_page', 'new_page'];
+const BRIDGE_TARGET_REASONS = ['sells', 'converts', 'sales_page', 'new_page'];
 
 /** Address segments of pages that sell, by their kind (spec §8 Targets). */
 const SALES_SEGMENTS = {
