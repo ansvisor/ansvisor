@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PromptPositionCell } from '@/lib/prompt-position-summary';
-import { newlyAnswered, platformFill } from './first-run-fill';
+import { fillDone, fillProgress, newlyAnswered, platformFill } from './first-run-fill';
 
 const cell = (runs: Record<string, number>): PromptPositionCell => ({
   avg: null,
@@ -48,5 +48,24 @@ describe('newlyAnswered', () => {
   it('names none on the first read, so nothing lights up on arrival', () => {
     expect(newlyAnswered(null, new Set(['a', 'b']))).toEqual([]);
     expect(newlyAnswered(new Set(), new Set(['a', 'b']))).toEqual([]);
+  });
+});
+
+describe('fillProgress and fillDone', () => {
+  const fill = (done: number, total: number) => ({ id: `p${done}`, label: 'P', done, total });
+
+  it('sums the answers in over the platforms, a platform never past its total', () => {
+    expect(fillProgress([fill(3, 3), fill(2, 3), fill(0, 3)])).toEqual({ current: 5, total: 9 });
+    expect(fillProgress([fill(5, 3)])).toEqual({ current: 3, total: 3 });
+  });
+
+  it('has no count with nothing expected', () => {
+    expect(fillProgress([])).toBeNull();
+  });
+
+  it('is done only once every platform has all its answers', () => {
+    expect(fillDone([fill(3, 3), fill(2, 3)])).toBe(false);
+    expect(fillDone([fill(3, 3), fill(3, 3)])).toBe(true);
+    expect(fillDone([])).toBe(false);
   });
 });
