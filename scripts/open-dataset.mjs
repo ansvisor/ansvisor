@@ -24,6 +24,7 @@ import {
   PROMPTS,
   SOURCES,
 } from '../server/src/lib/demo/brewline.js';
+import { BRAND_PAGE, PROMPT_BIAS, scriptedAnswer } from '../server/src/lib/demo/answer-script.js';
 import { seededRandom } from '../server/src/lib/demo/random.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -47,55 +48,9 @@ const SEED = 'brewline';
 export const DEFAULT_END_DATE = '2026-10-31';
 
 /**
- * Mirrors `LOST_SCRIPT` in `server/src/lib/demo/core.js`.
- */
-const LOST_SCRIPT = [
-  { prompt: 'espresso', platform: 'chatgpt-web', kind: 'gone', lead: 'northbound' },
-  { prompt: 'single-origin', platform: 'google-aimode', kind: 'gone', lead: 'northbound' },
-  { prompt: 'buy-online', platform: 'gemini-web', kind: 'gone', lead: 'kettle' },
-  { prompt: 'decaf', platform: 'chatgpt-web', kind: 'dropped', lead: 'northbound' },
-  { prompt: 'gift', platform: 'google-aio', kind: 'back' },
-  { prompt: 'worth-it', platform: 'google-aimode', kind: 'back' },
-];
-
-/**
- * Mirrors `FLAT_SCRIPT` in `server/src/lib/demo/core.js`.
- */
-const FLAT_SCRIPT = {
-  prompts: ['best-subscriptions', 'low-acid'],
-  platform: 'chatgpt-web',
-  days: [
-    [19, 25],
-    [8, 14],
-  ],
-};
-
-/**
- * Mirrors `PROMPT_BIAS` in `server/src/lib/demo/core.js`.
- */
-const PROMPT_BIAS = {
-  freshness: 0.12,
-  'buy-online': 0.08,
-  gift: -0.05,
-  'fair-trade': -0.12,
-  'low-acid': -0.18,
-};
-
-/**
- * Mirrors `BRAND_PAGE` in `server/src/lib/demo/core.js`.
- */
-const BRAND_PAGE = {
-  espresso: '/coffee/espresso-roast',
-  decaf: '/coffee/decaf',
-  gift: '/gifts',
-  freshness: '/blog/how-fresh-should-coffee-beans-be',
-  'worth-it': '/blog/how-fresh-should-coffee-beans-be',
-};
-
-/**
  * Deterministic source-class mapping for the synthetic `.example` publishers.
- * Matches the source categories used in the web app (`you`, `competitor`,
- * `editorial`, `review`, `forum`).
+ * The classes are the CSV's `citations_*` columns: `brand`, `competitor`,
+ * `editorial`, `review` and `forum`.
  */
 const PUBLISHER_CLASS = {
   'beanbulletin.example': 'editorial',
@@ -113,7 +68,7 @@ export const CSV_COLUMNS = [
   'prompt_count',
   'answers_count',
   'brand_mentioned_count',
-  'visibility_pct',
+  'mention_rate_pct',
   'brand_mentions',
   'competitor_mentions',
   'total_brand_mentions',
@@ -128,26 +83,11 @@ export const CSV_COLUMNS = [
   'citations_editorial',
   'citations_review',
   'citations_forum',
-  'northbound_visibility_pct',
-  'kettle_visibility_pct',
-  'ritual_visibility_pct',
-  'daybreak_visibility_pct',
+  'northbound_mention_rate_pct',
+  'kettle_mention_rate_pct',
+  'ritual_mention_rate_pct',
+  'daybreak_mention_rate_pct',
 ];
-
-function scriptedAnswer(promptKey, platformId, daysAgo) {
-  if (
-    FLAT_SCRIPT.prompts.includes(promptKey) &&
-    FLAT_SCRIPT.days.some(([from, to]) => daysAgo >= from && daysAgo <= to)
-  ) {
-    return { brand: platformId === FLAT_SCRIPT.platform ? 'first' : 'absent' };
-  }
-  const line = LOST_SCRIPT.find((l) => l.prompt === promptKey && l.platform === platformId);
-  const week = Math.floor(daysAgo / 7);
-  if (!line || week > 2) return null;
-  if (line.kind === 'back') return { brand: week === 1 ? 'absent' : 'first' };
-  if (week > 0) return { brand: 'first', without: line.lead };
-  return { brand: line.kind === 'gone' ? 'absent' : 'third', lead: line.lead };
-}
 
 function answerSources(prompt, platform, { brandNamed, competitorsNamed, progress }, rng) {
   const count = rng.int(platform.citations[0], platform.citations[1]);
@@ -155,12 +95,20 @@ function answerSources(prompt, platform, { brandNamed, competitorsNamed, progres
   if (brandNamed && rng.chance(0.5 + 0.2 * progress)) {
     const path = BRAND_PAGE[prompt.key] ?? '/subscriptions';
     const page = SOURCES.brand.find((p) => p.path === path);
-    picked.push({ domain: BRAND.domain, sourceClass: 'brand', path: page.path });
+    picked.push({
+      domain: BRAND.domain,
+      sourceClass: 'brand',
+      path: page.path,
+    });
   }
   for (const competitor of competitorsNamed) {
     if (picked.length >= count || !rng.chance(0.35)) continue;
     const page = rng.pick(SOURCES.competitor[competitor.key]);
-    picked.push({ domain: competitor.domain, sourceClass: 'competitor', path: page.path });
+    picked.push({
+      domain: competitor.domain,
+      sourceClass: 'competitor',
+      path: page.path,
+    });
   }
   const publisherPages = rng.shuffle(
     SOURCES.publishers.flatMap((p) =>
@@ -308,7 +256,11 @@ export function buildOpenDatasetRows(endDate = DEFAULT_END_DATE) {
       };
 
       for (const prompt of PROMPTS) {
-        const answer = simulateAnswer(prompt, platform, { seed, daysAgo, progress });
+        const answer = simulateAnswer(prompt, platform, {
+          seed,
+          daysAgo,
+          progress,
+        });
         if (answer.brandNamed) {
           brandMentionedCount += 1;
           positionSum += answer.brandPosition;
@@ -342,7 +294,7 @@ export function buildOpenDatasetRows(endDate = DEFAULT_END_DATE) {
         prompt_count: answersCount,
         answers_count: answersCount,
         brand_mentioned_count: brandMentionedCount,
-        visibility_pct: round2((brandMentionedCount / answersCount) * 100),
+        mention_rate_pct: round2((brandMentionedCount / answersCount) * 100),
         brand_mentions: brandMentionedCount,
         competitor_mentions: competitorMentions,
         total_brand_mentions: totalBrandMentions,
@@ -359,10 +311,10 @@ export function buildOpenDatasetRows(endDate = DEFAULT_END_DATE) {
         citations_editorial: citationCounts.editorial,
         citations_review: citationCounts.review,
         citations_forum: citationCounts.forum,
-        northbound_visibility_pct: round2((competitorHits.northbound / answersCount) * 100),
-        kettle_visibility_pct: round2((competitorHits.kettle / answersCount) * 100),
-        ritual_visibility_pct: round2((competitorHits.ritual / answersCount) * 100),
-        daybreak_visibility_pct: round2((competitorHits.daybreak / answersCount) * 100),
+        northbound_mention_rate_pct: round2((competitorHits.northbound / answersCount) * 100),
+        kettle_mention_rate_pct: round2((competitorHits.kettle / answersCount) * 100),
+        ritual_mention_rate_pct: round2((competitorHits.ritual / answersCount) * 100),
+        daybreak_mention_rate_pct: round2((competitorHits.daybreak / answersCount) * 100),
       });
     }
   }

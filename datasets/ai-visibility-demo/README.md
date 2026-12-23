@@ -1,6 +1,6 @@
 # AI Visibility Open Demo Dataset
 
-**Synthetic demo data only.** This dataset is generated exclusively from Ansvisor's fictional **Brewline Coffee** demo fixtures (`server/src/lib/demo/brewline.js` and `server/src/lib/demo/random.js`). It contains zero customer data, zero production telemetry, and zero real company names or domains. Every brand, competitor, publisher, review site, and forum uses RFC 2606 `.example` domains.
+**Synthetic demo data only.** This dataset is generated exclusively from Ansvisor's fictional **Brewline Coffee** demo fixtures (`server/src/lib/demo/brewline.js`, `server/src/lib/demo/answer-script.js` and `server/src/lib/demo/random.js`). It contains zero customer data, zero production telemetry, and zero real company names or domains. Every brand, competitor, publisher, review site, and forum uses RFC 2606 `.example` domains.
 
 ## Contents
 
@@ -37,7 +37,7 @@ The dataset uses seeded pseudorandom generation (`mulberry32` seeded with SHA-25
 | `prompt_count` | integer | Number of tracked synthetic prompts in the demo set (`12`). |
 | `answers_count` | integer | Number of simulated answers evaluated for this date and platform (`12`). |
 | `brand_mentioned_count` | integer | Number of answers mentioning Brewline Coffee. |
-| `visibility_pct` | number | Share of answers mentioning Brewline Coffee (`brand_mentioned_count / answers_count * 100`). |
+| `mention_rate_pct` | number | Mention rate: share of answers mentioning Brewline Coffee (`brand_mentioned_count / answers_count * 100`). This is not Ansvisor's 0–100 Visibility score, which blends mentions, citations and position. |
 | `brand_mentions` | integer | Count of Brewline Coffee mentions (one per answer mentioning the brand). |
 | `competitor_mentions` | integer | Total count of competitor brand mentions across the day's answers. |
 | `total_brand_mentions` | integer | Sum of `brand_mentions` and `competitor_mentions`. |
@@ -52,10 +52,10 @@ The dataset uses seeded pseudorandom generation (`mulberry32` seeded with SHA-25
 | `citations_editorial` | integer | Citations pointing to editorial/news publishers (`beanbulletin.example`, `roastnotes.example`, `dailybrewnews.example`). |
 | `citations_review` | integer | Citations pointing to review/comparison sites (`cupcompare.example`). |
 | `citations_forum` | integer | Citations pointing to forum discussions (`brewersforum.example`). |
-| `northbound_visibility_pct` | number | Share of answers mentioning Northbound Roasters (`northboundroasters.example`). |
-| `kettle_visibility_pct` | number | Share of answers mentioning Kettle & Crate (`kettleandcrate.example`). |
-| `ritual_visibility_pct` | number | Share of answers mentioning Morning Ritual Co. (`morningritual.example`). |
-| `daybreak_visibility_pct` | number | Share of answers mentioning Daybreak Beans (`daybreakbeans.example`). |
+| `northbound_mention_rate_pct` | number | Mention rate: share of answers mentioning Northbound Roasters (`northboundroasters.example`). |
+| `kettle_mention_rate_pct` | number | Mention rate: share of answers mentioning Kettle & Crate (`kettleandcrate.example`). |
+| `ritual_mention_rate_pct` | number | Mention rate: share of answers mentioning Morning Ritual Co. (`morningritual.example`). |
+| `daybreak_mention_rate_pct` | number | Mention rate: share of answers mentioning Daybreak Beans (`daybreakbeans.example`). |
 
 ## Licence
 

@@ -13,7 +13,7 @@ Ansvisor publishes a small, reproducible AI visibility dataset generated entirel
 
 ## What is inside
 
-The CSV contains 120 aggregate rows: 30 days (`2026-10-02` to `2026-10-31`) across four AI platforms (`chatgpt-web`, `gemini-web`, `google-aimode`, `google-aio`). Each row reports daily visibility, share of voice, sentiment counts, average brand position, competitor visibility, and citation counts grouped by source class (`brand`, `competitor`, `editorial`, `review`, `forum`).
+The CSV contains 120 aggregate rows: 30 days (`2026-10-02` to `2026-10-31`) across four AI platforms (`chatgpt-web`, `gemini-web`, `google-aimode`, `google-aio`). Each row reports the daily mention rate (the share of answers that name the brand), share of voice, sentiment counts, average brand position, each competitor's mention rate, and citation counts grouped by source class (`brand`, `competitor`, `editorial`, `review`, `forum`). The mention rate columns end in `_mention_rate_pct`; they are not Ansvisor's 0–100 Visibility score, which blends mentions, citations and position.
 
 ## Rebuild locally
 

@@ -3,8 +3,14 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CSV_COLUMNS } from '../../../../scripts/open-dataset.mjs';
+import * as answerScript from './answer-script.js';
+
+// core.js reads the database client on import; these tests never use it.
+vi.mock('../../config/supabase.js', () => ({ default: {} }));
+
+import { FLAT_SCRIPT, LOST_SCRIPT, scriptedAnswer } from './core.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '../../../..');
@@ -105,9 +111,11 @@ describe('open-dataset generator', () => {
         Number(cells[index.citations_forum]);
       expect(citationSum).toBe(Number(cells[index.citations_total]));
 
-      const visibility = Number(cells[index.visibility_pct]);
-      expect(visibility).toBeGreaterThanOrEqual(0);
-      expect(visibility).toBeLessThanOrEqual(100);
+      for (const col of CSV_COLUMNS.filter((c) => c.endsWith('mention_rate_pct'))) {
+        const rate = Number(cells[index[col]]);
+        expect(rate, col).toBeGreaterThanOrEqual(0);
+        expect(rate, col).toBeLessThanOrEqual(100);
+      }
 
       const sov = Number(cells[index.share_of_voice_pct]);
       expect(sov).toBeGreaterThanOrEqual(0);
@@ -121,5 +129,17 @@ describe('open-dataset generator', () => {
       'google-aimode',
       'google-aio',
     ]);
+  });
+
+  it("reads the demo writer's scripts and tweaks instead of keeping copies", () => {
+    expect(LOST_SCRIPT).toBe(answerScript.LOST_SCRIPT);
+    expect(FLAT_SCRIPT).toBe(answerScript.FLAT_SCRIPT);
+    expect(scriptedAnswer).toBe(answerScript.scriptedAnswer);
+    const source = readFileSync(SCRIPT_PATH, 'utf8');
+    expect(source).toContain("from '../server/src/lib/demo/answer-script.js'");
+    for (const name of ['LOST_SCRIPT', 'FLAT_SCRIPT', 'PROMPT_BIAS', 'BRAND_PAGE']) {
+      expect(source, `${name} copied into the script`).not.toMatch(new RegExp(`const ${name}\\b`));
+    }
+    expect(source).not.toContain('function scriptedAnswer');
   });
 });
