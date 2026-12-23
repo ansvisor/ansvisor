@@ -82,11 +82,13 @@ export function PromptsSummaryLine({
         <span key={i} className="inline-flex items-center gap-x-1.5">
           {i > 0 && <span aria-hidden>·</span>}
           {part}
+          {/* The (i) rides with the last words, so a narrow header (sidebar
+              and Chat open) never leaves it alone on a line. */}
+          {i === parts.length - 1 && locationsLeft !== null && (
+            <InfoTip label={t('locationsLeftLabel')} text={t('locationsLeftTip')} />
+          )}
         </span>
       ))}
-      {locationsLeft !== null && (
-        <InfoTip label={t('locationsLeftLabel')} text={t('locationsLeftTip')} />
-      )}
     </p>
   );
 }

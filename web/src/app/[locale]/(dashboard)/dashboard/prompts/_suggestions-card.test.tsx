@@ -194,6 +194,30 @@ afterEach(() => {
 // Each test opens the page fresh: nothing kept from the one before.
 afterEach(() => forgetReads());
 
+describe('SuggestionsCard — narrow card (sidebar and Chat open)', () => {
+  it('lays rows out by the card width, the prompt in a column that never collapses', async () => {
+    await render(3);
+    const scroll = container.querySelector('[data-slot="suggestions-scroll"]')!;
+    expect(scroll.classList.contains('@container')).toBe(true);
+    const row = scroll.querySelector('ul > li:not([data-slot])')!;
+    // No window breakpoint: the four columns come only once the card is wide.
+    expect(row.className).not.toMatch(/(^|\s)sm:grid-cols/);
+    expect(row.className).toContain('grid-cols-[2.25rem_minmax(0,1fr)_auto]');
+    expect(row.className).toContain('@3xl:grid-cols-[2.25rem_minmax(0,1fr)_18rem_5rem]');
+  });
+
+  it('keeps Track All and Clear All together when the toolbar wraps', async () => {
+    await render(3);
+    const track = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Track All',
+    )!;
+    const clear = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Clear All',
+    )!;
+    expect(track.parentElement).toBe(clear.parentElement);
+  });
+});
+
 describe('SuggestionsCard — Add All', () => {
   it('sits between Find New Prompts and Clear All', async () => {
     await render(3);
