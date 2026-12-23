@@ -21194,7 +21194,29 @@
       "daysAgo": "{count, plural, =0 {hoy} one {hace # día} other {hace # días}}",
       "inDays": "{count, plural, =0 {el mismo día} one {en # día} other {en # días}}",
       "overDays": "{count, plural, one {en # día} other {en # días}}",
-      "openPage": "Abrir la página"
+      "openPage": "Abrir la página",
+      "drawer": {
+        "label": "Detalles de la página",
+        "peak": "Pico · {count} esa semana",
+        "lastCited": "Última cita · {count, plural, =0 {hoy} one {hace # día} other {hace # días}}",
+        "declineIn": "Caída · {count, plural, =0 {el mismo día} one {en # día} other {en # días}}",
+        "declineOver": "Caída · {count, plural, one {durante # día} other {durante # días}}",
+        "chart": "Citas diarias, últimos {days} días. El pico en oscuro; un día sin ejecución, discontinuo.",
+        "whereTitle": "Dónde dejó de citarse",
+        "whereSummary": "{prompts, plural, one {# prompt} other {# prompts}} · {platforms, plural, one {# plataforma} other {# plataformas}} · aún citada en {still}",
+        "readError": "No se pudo cargar dónde dejó de citarse la página",
+        "whereEmpty": "Ninguna respuesta de este periodo citó esta página.",
+        "columns": {
+          "prompt": "Prompt",
+          "platform": "Plataforma",
+          "lastCited": "Última cita",
+          "beforeNow": "Antes → últimos 7 días",
+          "instead": "Citada ahí ahora"
+        },
+        "stillCited": "Aún citada",
+        "noneCited": "Sin fuente citada",
+        "close": "Cerrar"
+      }
     }
   },
   "shopping": {

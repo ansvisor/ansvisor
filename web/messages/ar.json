@@ -21175,7 +21175,29 @@
       "daysAgo": "{count, plural, =0 {اليوم} other {قبل # يوم}}",
       "inDays": "{count, plural, =0 {في اليوم نفسه} other {خلال # يوم}}",
       "overDays": "{count, plural, other {على مدى # يوم}}",
-      "openPage": "افتح الصفحة"
+      "openPage": "افتح الصفحة",
+      "drawer": {
+        "label": "تفاصيل الصفحة",
+        "peak": "الذروة · {count} في ذلك الأسبوع",
+        "lastCited": "آخر استشهاد · {count, plural, =0 {اليوم} other {قبل # يوم}}",
+        "declineIn": "الانخفاض · {count, plural, =0 {في اليوم نفسه} other {خلال # يوم}}",
+        "declineOver": "الانخفاض · {count, plural, other {على مدى # يوم}}",
+        "chart": "الاستشهادات اليومية، آخر {days} يومًا. الذروة داكنة؛ اليوم بلا تشغيل متقطع.",
+        "whereTitle": "أين توقف",
+        "whereSummary": "{prompts, plural, other {# موجّه}} · {platforms, plural, other {# منصة}} · ما زال يُستشهد به في {still}",
+        "readError": "تعذّر تحميل أين توقف الاستشهاد بالصفحة",
+        "whereEmpty": "لم تستشهد أي إجابة في هذه الفترة بهذه الصفحة.",
+        "columns": {
+          "prompt": "الموجّه",
+          "platform": "المنصة",
+          "lastCited": "آخر استشهاد",
+          "beforeNow": "قبل ← آخر 7 أيام",
+          "instead": "يُستشهد به هناك الآن"
+        },
+        "stillCited": "ما زال يُستشهد به",
+        "noneCited": "لا مصدر مستشهد به",
+        "close": "إغلاق"
+      }
     }
   },
   "shopping": {

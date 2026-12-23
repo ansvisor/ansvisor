@@ -21138,7 +21138,29 @@
       "daysAgo": "{count, plural, =0 {今天} other {# 天前}}",
       "inDays": "{count, plural, =0 {同一天} other {# 天内}}",
       "overDays": "{count, plural, other {# 天内}}",
-      "openPage": "打开页面"
+      "openPage": "打开页面",
+      "drawer": {
+        "label": "页面详情",
+        "peak": "峰值 · 当周 {count}",
+        "lastCited": "最后引用 · {count, plural, =0 {今天} other {# 天前}}",
+        "declineIn": "下降 · {count, plural, =0 {同一天} other {# 天内}}",
+        "declineOver": "下降 · {count, plural, other {# 天内}}",
+        "chart": "每日引用，最近 {days} 天。峰值为深色；无运行的日期为虚线。",
+        "whereTitle": "在哪里停止被引用",
+        "whereSummary": "{prompts, plural, other {# 个提示词}} · {platforms, plural, other {# 个平台}} · 仍在 {still} 处被引用",
+        "readError": "无法加载页面停止被引用的位置",
+        "whereEmpty": "此期间没有回答引用此页面。",
+        "columns": {
+          "prompt": "提示词",
+          "platform": "平台",
+          "lastCited": "最后引用",
+          "beforeNow": "之前 → 最近 7 天",
+          "instead": "现在在那里被引用"
+        },
+        "stillCited": "仍被引用",
+        "noneCited": "未引用来源",
+        "close": "关闭"
+      }
     }
   },
   "shopping": {

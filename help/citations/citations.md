@@ -1,7 +1,7 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, youtube, youtube videos, cited videos, youtube shorts, video citations, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing]
+keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, youtube, youtube videos, cited videos, youtube shorts, video citations, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now]
 synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, videos in AI answers, citations dropping, page no longer cited, decay tab]
 plan: all
 updated: 2026-12-23
@@ -129,6 +129,14 @@ The **Decay** tab lists the cited pages whose citations fell over the period. **
 - **Status**: **Stopped** when it wasn't cited in the last 7 tracking days, **Fading** when it still is, at half the rate or less.
 
 A page counts after 5 citations on 3 days in a week. Citations are compared per answer, so fewer prompts don't count as a fall. Pages first cited in the last 14 tracking days aren't judged. With 24h or 7d it shows the last 28 days.
+
+## A decaying page's details
+
+Click a row on the **Decay** tab to open the page's details: its peak, last citation and decline, and its daily citations over the last 30 days.
+
+**Where it stopped** lists each prompt and platform whose answers cited the page, with the last day they did and its citations before and in the last 7 days. Where answers stopped citing it, **Cited there now** shows the page those answers cite most since, marked as yours, a competitor's or a third party's. **Still cited** means it was cited there in the last 7 days.
+
+It reads the citations Ansvisor already stores.
 
 ## Search domains and URLs
 

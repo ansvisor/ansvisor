@@ -21165,7 +21165,29 @@
       "daysAgo": "{count, plural, =0 {오늘} other {#일 전}}",
       "inDays": "{count, plural, =0 {같은 날} other {#일 만에}}",
       "overDays": "{count, plural, other {#일 동안}}",
-      "openPage": "페이지 열기"
+      "openPage": "페이지 열기",
+      "drawer": {
+        "label": "페이지 세부 정보",
+        "peak": "최고점 · 그 주 {count}",
+        "lastCited": "마지막 인용 · {count, plural, =0 {오늘} other {#일 전}}",
+        "declineIn": "감소 · {count, plural, =0 {같은 날} other {#일 만에}}",
+        "declineOver": "감소 · {count, plural, other {#일 동안}}",
+        "chart": "일별 인용, 최근 {days}일. 최고점은 진하게, 실행이 없는 날은 점선.",
+        "whereTitle": "인용이 멈춘 곳",
+        "whereSummary": "{prompts, plural, other {프롬프트 #개}} · {platforms, plural, other {플랫폼 #개}} · {still}곳에서 아직 인용",
+        "readError": "페이지 인용이 멈춘 곳을 불러오지 못했습니다",
+        "whereEmpty": "이 기간에 이 페이지를 인용한 답변이 없습니다.",
+        "columns": {
+          "prompt": "프롬프트",
+          "platform": "플랫폼",
+          "lastCited": "마지막 인용",
+          "beforeNow": "이전 → 최근 7일",
+          "instead": "지금 그곳에서 인용"
+        },
+        "stillCited": "아직 인용됨",
+        "noneCited": "인용된 출처 없음",
+        "close": "닫기"
+      }
     }
   },
   "shopping": {

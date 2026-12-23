@@ -21190,7 +21190,29 @@
       "daysAgo": "{count, plural, =0 {vandaag} one {# dag geleden} other {# dagen geleden}}",
       "inDays": "{count, plural, =0 {dezelfde dag} one {in # dag} other {in # dagen}}",
       "overDays": "{count, plural, one {over # dag} other {over # dagen}}",
-      "openPage": "Pagina openen"
+      "openPage": "Pagina openen",
+      "drawer": {
+        "label": "Paginadetails",
+        "peak": "Piek · {count} die week",
+        "lastCited": "Laatst geciteerd · {count, plural, =0 {vandaag} one {# dag geleden} other {# dagen geleden}}",
+        "declineIn": "Daling · {count, plural, =0 {dezelfde dag} one {in # dag} other {in # dagen}}",
+        "declineOver": "Daling · {count, plural, one {over # dag} other {over # dagen}}",
+        "chart": "Citaties per dag, laatste {days} dagen. De piek is donker; een dag zonder run is gestreept.",
+        "whereTitle": "Waar het stopte",
+        "whereSummary": "{prompts, plural, one {# prompt} other {# prompts}} · {platforms, plural, one {# platform} other {# platforms}} · nog geciteerd op {still}",
+        "readError": "Kon niet laden waar de pagina stopte",
+        "whereEmpty": "Geen antwoord in deze periode citeerde deze pagina.",
+        "columns": {
+          "prompt": "Prompt",
+          "platform": "Platform",
+          "lastCited": "Laatst geciteerd",
+          "beforeNow": "Eerder → laatste 7 dagen",
+          "instead": "Nu daar geciteerd"
+        },
+        "stillCited": "Nog geciteerd",
+        "noneCited": "Geen bron geciteerd",
+        "close": "Sluiten"
+      }
     }
   },
   "shopping": {

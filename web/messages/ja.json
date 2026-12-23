@@ -21189,7 +21189,29 @@
       "daysAgo": "{count, plural, =0 {今日} other {# 日前}}",
       "inDays": "{count, plural, =0 {同日} other {# 日で}}",
       "overDays": "{count, plural, other {# 日間で}}",
-      "openPage": "ページを開く"
+      "openPage": "ページを開く",
+      "drawer": {
+        "label": "ページの詳細",
+        "peak": "ピーク · その週 {count}",
+        "lastCited": "最終引用 · {count, plural, =0 {今日} other {# 日前}}",
+        "declineIn": "減少 · {count, plural, =0 {同日} other {# 日で}}",
+        "declineOver": "減少 · {count, plural, other {# 日間}}",
+        "chart": "日別の引用、直近 {days} 日。ピークは濃色、実行のない日は破線。",
+        "whereTitle": "引用が止まった場所",
+        "whereSummary": "{prompts, plural, other {# 件のプロンプト}} · {platforms, plural, other {# 件のプラットフォーム}} · {still} 件でまだ引用",
+        "readError": "ページの引用が止まった場所を読み込めませんでした",
+        "whereEmpty": "この期間、このページを引用した回答はありません。",
+        "columns": {
+          "prompt": "プロンプト",
+          "platform": "プラットフォーム",
+          "lastCited": "最終引用",
+          "beforeNow": "以前 → 直近 7 日",
+          "instead": "現在そこで引用"
+        },
+        "stillCited": "まだ引用中",
+        "noneCited": "引用元なし",
+        "close": "閉じる"
+      }
     }
   },
   "shopping": {
