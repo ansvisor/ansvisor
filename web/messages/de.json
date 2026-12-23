@@ -19548,6 +19548,7 @@
       "newHint": "In den letzten 24 Stunden hinzugefügt"
     },
     "fanout": {
+      "exportHint": "Noch keine Suchanfragen zum Exportieren: Ändern Sie den Zeitraum oder die Engine, oder starten Sie zuerst das Tracking.",
       "engines": "Engines",
       "allEngines": "Alle Engines",
       "share": "{percent} der Antworten",

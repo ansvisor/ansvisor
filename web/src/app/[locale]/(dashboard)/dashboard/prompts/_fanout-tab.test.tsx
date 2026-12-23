@@ -252,3 +252,57 @@ describe('intentKey', () => {
     expect(intentKey('x'.repeat(600))).toHaveLength(512);
   });
 });
+
+describe('Export CSV on the Query Fan-out tab', () => {
+  it('writes one row per sub-query, with its platforms, prompts, intent and tracked state', async () => {
+    const { fanoutExportRows, FANOUT_EXPORT_HEADERS } = await import('./_fanout-tab');
+    const rows = fanoutExportRows(
+      [
+        {
+          query: 'Best CRM tools',
+          engines: ['chatgpt-web', 'perplexity'],
+          timesSearched: 4,
+          sourcedPrompts: [
+            { id: 'p1', text: 'Best CRM?' },
+            { id: 'p2', text: 'CRM for startups' },
+          ],
+          tracked: true,
+          trackedPromptId: 'p9',
+        },
+        data.subQueries[0],
+      ],
+      { 'best crm tools': 'best-top' },
+    );
+    expect(rows).toHaveLength(2);
+    expect(Object.keys(rows[0])).toEqual(FANOUT_EXPORT_HEADERS);
+    expect(rows[0]).toMatchObject({
+      sub_query: 'Best CRM tools',
+      times_searched: 4,
+      sourced_prompt_count: 2,
+      sourced_prompts: 'Best CRM? | CRM for startups',
+      intent: 'Best / Top',
+      tracked: 'yes',
+    });
+    expect(String(rows[0].platforms).split('; ')).toHaveLength(2);
+    // An intent still on its way is left blank.
+    expect(rows[1]).toMatchObject({ intent: '', tracked: 'no', sourced_prompt_count: 1 });
+  });
+
+  it("puts the button in the header's slot, enabled once there are searches", async () => {
+    const slot = document.createElement('div');
+    document.body.appendChild(slot);
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <QueryFanoutTab brandId="b1" range={null} rangeLabel="last 7 days" actionsSlot={slot} />
+        </NextIntlClientProvider>,
+      );
+    });
+    const button = slot.querySelector<HTMLButtonElement>('[data-action="export-csv"]');
+    expect(button).not.toBeNull();
+    expect(button!.disabled).toBe(false);
+    act(() => root.unmount());
+    root = createRoot(container);
+    slot.remove();
+  });
+});

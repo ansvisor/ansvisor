@@ -19613,6 +19613,7 @@
       "newHint": "Son 24 saatte eklendi"
     },
     "fanout": {
+      "exportHint": "Henüz dışa aktarılacak arama yok: tarih aralığını veya motoru değiştirin ya da önce takibi çalıştırın.",
       "words": {
         "title": "AI'nin promptlarınıza eklediği kelimeler",
         "description": "AI'nin promptlarınız için yaptığı web aramalarına koyduğu kelimeler. Bu kelimeleri taşıyan sayfalar bulunur; taşımayanlar atlanır.",

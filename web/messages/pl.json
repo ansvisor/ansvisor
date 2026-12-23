@@ -19532,6 +19532,7 @@
       "newHint": "Dodane w ciągu ostatnich 24 godzin"
     },
     "fanout": {
+      "exportHint": "Brak wyszukiwań do eksportu: zmień zakres dat lub silnik albo najpierw uruchom śledzenie.",
       "engines": "Silniki",
       "allEngines": "Wszystkie silniki",
       "share": "{percent} odpowiedzi",

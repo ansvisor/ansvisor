@@ -19486,6 +19486,7 @@
       "newHint": "在过去 24 小时内添加"
     },
     "fanout": {
+      "exportHint": "暂无可导出的搜索：请更改日期范围或引擎，或先运行跟踪。",
       "engines": "引擎",
       "allEngines": "全部引擎",
       "share": "占回答的 {percent}",

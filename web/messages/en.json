@@ -19347,6 +19347,7 @@
       "newHint": "Added in the last 24 hours"
     },
     "fanout": {
+      "exportHint": "No searches to export yet: change the date range or engine, or run tracking first.",
       "words": {
         "title": "Words AI adds to your prompts",
         "description": "The words AI puts in its web searches for your prompts. Pages that carry them get found; pages without them get skipped.",
