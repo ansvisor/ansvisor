@@ -346,8 +346,9 @@ describe('the plan’s quotas (00390)', () => {
   it('count every location of the organization for its members, the hidden brands in one row', () => {
     const usage = lastFunction('org_prompt_location_usage');
     // 00638 counts each prompt's runs a day too, 00659 a weekly prompt's
-    // locations at a fifth, the rest as 00390 wrote it.
-    expect(usage.file).toBe('00659_weekly_tracking.sql');
+    // locations at a fifth, 00669 leaves pitch projects out, the rest as
+    // 00390 wrote it.
+    expect(usage.file).toBe('00669_pitch_projects.sql');
     expect(usage.body).toMatch(
       /sum\(greatest\(coalesce\(array_length\(p\.regions, 1\), 0\), 1\) \* p\.daily_runs\) filter \(where not w\.weekly\), 0\)/,
     );
@@ -358,7 +359,7 @@ describe('the plan’s quotas (00390)', () => {
       /returns table \(brand_id uuid, locations bigint\) language sql stable security definer set search_path = '' /,
     );
     expect(usage.body).toMatch(
-      /where b\.organization_id = p_organization_id and not b\.is_demo and p\.is_active/,
+      /where b\.organization_id = p_organization_id and not b\.is_demo and b\.pitch_expires_at is null and p\.is_active/,
     );
     expect(usage.body).toMatch(MEMBER);
     expect(usage.body).toMatch(
@@ -388,7 +389,9 @@ describe('the plan’s quotas (00390)', () => {
 
   it('count every brand of the organization for maxBrands, the demo brand left out', () => {
     const count = lastFunction('org_brand_count');
-    expect(count.file).toBe(ACCOUNT);
+    // 00669 leaves pitch projects out too.
+    expect(count.file).toBe('00669_pitch_projects.sql');
+    expect(count.body).toMatch(/and b\.pitch_expires_at is null/);
     expect(count.header).toMatch(
       /returns integer language sql stable security definer set search_path = '' /,
     );

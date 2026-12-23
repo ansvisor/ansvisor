@@ -53,6 +53,8 @@ const SERVER_ONLY = [
   // Ads Phase 1's ad accounts (00560): spend and keys are served by the API to the roles and plans that read them.
   'ads_accounts',
   'brand_fact_pages',
+  // Pitch projects (00669): one row per pitch started, read and written by the server.
+  'brand_pitches',
   // Each brand's last action and signal number (00534).
   'brand_number_counters',
   'chat_tool_cache',

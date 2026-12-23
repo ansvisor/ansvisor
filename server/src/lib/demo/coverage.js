@@ -13,6 +13,8 @@ export const SKIPPED = {
   answer_exports:
     'Answer exports (00633): files a person asks for; a demo brand starts none (its writes are refused).',
   jobs: 'The tracking and content job queue: no job runs for a demo brand.',
+  brand_pitches:
+    'Pitch projects (00669): a row per pitch an agency started; the demo brand is never one.',
   keyword_imports:
     'Keyword imports (00666): files a person imports into Suggestions; a demo brand starts none (its writes are refused).',
   keyword_import_groups:
