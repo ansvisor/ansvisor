@@ -22778,7 +22778,9 @@
           "scim_token_created": "Created the SCIM token",
           "scim_token_replaced": "Replaced the SCIM token",
           "scim_token_revoked": "Revoked the SCIM token",
-          "member_team_changed": "Changed someone’s team"
+          "member_team_changed": "Changed someone’s team",
+          "scim_group_mapped": "Mapped a SCIM group to {role}",
+          "scim_group_unmapped": "Stopped using a SCIM group"
         },
         "brand": {
           "created": "Created a brand",
@@ -24913,6 +24915,101 @@
         "plan": "SCIM comes with the Enterprise plan.",
         "no_sso": "Connect company sign-in first.",
         "failed": "Couldn’t change the SCIM token. Try again."
+      },
+      "groups": {
+        "title": "Groups",
+        "tipMapped": "Groups your identity provider pushes to Ansvisor. A mapped group sets its people’s team and role.",
+        "tipOrder": "Someone in several mapped groups gets the one highest on the list (1 first).",
+        "tipUnmapped": "People in no mapped group get the role for a first sign-in from Sign-in (SSO).",
+        "pushed": "{count, plural, one {# group pushed} other {# groups pushed}}",
+        "loading": "Loading groups…",
+        "empty": "No groups yet. Assign groups to Ansvisor in your identity provider and push them.",
+        "edit": "Edit",
+        "noTeam": "No team",
+        "notUsed": "Not used",
+        "map": "Map",
+        "editLabel": "Edit {name}",
+        "removeLabel": "Stop using {name}",
+        "removed": "{name} no longer sets anyone’s team and role",
+        "saved": "{name} mapped. Its people follow at once.",
+        "columns": {
+          "group": "Group",
+          "people": "People",
+          "team": "Team",
+          "role": "Role",
+          "order": "Order"
+        },
+        "dialog": {
+          "title": "Map “{name}”",
+          "description": "Everyone in this group gets this team and role. Change it any time: people follow at once.",
+          "team": "Team",
+          "role": "Role",
+          "adminHint": "Admin asks once more before saving.",
+          "order": "Order",
+          "orderHint": "Someone in several mapped groups gets the one with the lowest number.",
+          "summary": "{count, plural, one {# person gets {role} and {team}.} other {# people get {role} and {team}.}}",
+          "summaryNoTeam": "{count, plural, one {# person gets {role} and no team.} other {# people get {role} and no team.}}",
+          "adminTitle": "Make everyone in this group an Admin?",
+          "adminText": "{count, plural, one {# person, and anyone added to the group later, can manage the whole workspace: people, billing and sign-in.} other {# people, and anyone added to the group later, can manage the whole workspace: people, billing and sign-in.}}",
+          "confirmAdmin": "Map to Admin",
+          "cancel": "Cancel",
+          "save": "Save"
+        },
+        "errors": {
+          "plan": "SCIM comes with the Enterprise plan.",
+          "not_found": "This group isn’t here any more.",
+          "invalid": "Check the team, role and order.",
+          "priority_taken": "Another group has this order.",
+          "failed": "Couldn’t save. Try again."
+        }
+      },
+      "log": {
+        "title": "Sync log",
+        "tip": "What your identity provider asked for in the last 30 days, and what Ansvisor did.",
+        "tipAdmins": "Only Admins see it.",
+        "all": "All",
+        "problems": "Problems",
+        "loading": "Loading…",
+        "empty": "Nothing yet. Your identity provider’s requests show here.",
+        "noProblems": "No problems in the last 30 days.",
+        "columns": {
+          "when": "When",
+          "event": "Event",
+          "who": "Who",
+          "result": "Result"
+        },
+        "events": {
+          "token_created": "Token created",
+          "token_replaced": "Token replaced",
+          "token_revoked": "Token revoked",
+          "user_created": "User created",
+          "user_updated": "User updated",
+          "user_deactivated": "User deactivated",
+          "user_reactivated": "User reactivated",
+          "user_deleted": "User deleted",
+          "user_skipped": "User skipped",
+          "user_linked": "First sign-in",
+          "group_created": "Group created",
+          "group_updated": "Group updated",
+          "group_deleted": "Group deleted",
+          "group_members_added": "Group members added",
+          "group_members_removed": "Group members removed",
+          "access_changed": "Team and role set",
+          "other": "Other"
+        },
+        "results": {
+          "removed": "Access removed, history kept",
+          "people": "{count, plural, one {# person} other {# people}}",
+          "token": "Ending …{lastFour}",
+          "access": "{role} · {team}",
+          "accessNoTeam": "{role} · no team",
+          "done": "Done"
+        },
+        "reasons": {
+          "other_domain": "E-mail outside your company sign-in domains",
+          "last_admin": "Kept as the workspace’s last Admin",
+          "other": "Not done"
+        }
       }
     },
     "teamErrors": {

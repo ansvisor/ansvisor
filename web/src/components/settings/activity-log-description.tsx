@@ -89,6 +89,14 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           return { text: t('actions.team.scim_token_replaced'), detail: lastFour() };
         case 'team.scim_token_revoked':
           return { text: t('actions.team.scim_token_revoked'), detail: lastFour() };
+        // SCIM groups (00676): the group, by its name.
+        case 'team.scim_group_mapped':
+          return {
+            text: t('actions.team.scim_group_mapped', { role: role(d.role) }),
+            detail: str(d.name),
+          };
+        case 'team.scim_group_unmapped':
+          return { text: t('actions.team.scim_group_unmapped'), detail: str(d.name) };
         case 'team.team_created':
           return { text: t('actions.team.team_created'), detail: str(d.name) };
         case 'team.team_updated':

@@ -23043,7 +23043,9 @@
           "scim_token_created": "SCIM token'ı oluşturdu",
           "scim_token_replaced": "SCIM token'ını yeniledi",
           "scim_token_revoked": "SCIM token'ını iptal etti",
-          "member_team_changed": "Bir kişinin ekibini değiştirdi"
+          "member_team_changed": "Bir kişinin ekibini değiştirdi",
+          "scim_group_mapped": "Bir SCIM grubunu {role} rolüne eşledi",
+          "scim_group_unmapped": "Bir SCIM grubunu kullanmayı bıraktı"
         },
         "brand": {
           "created": "Bir marka oluşturdu",
@@ -25173,6 +25175,101 @@
         "plan": "SCIM, Enterprise planıyla gelir.",
         "no_sso": "Önce şirket hesabıyla girişi bağlayın.",
         "failed": "SCIM token'ı değiştirilemedi. Tekrar deneyin."
+      },
+      "groups": {
+        "title": "Gruplar",
+        "tipMapped": "Kimlik sağlayıcınızın Ansvisor’a gönderdiği gruplar. Eşlenen bir grup, kişilerinin ekibini ve rolünü belirler.",
+        "tipOrder": "Birden fazla eşlenmiş gruptaki kişi, listede en üstteki grubunkini alır (1 ilk).",
+        "tipUnmapped": "Eşlenmiş bir grupta olmayan kişiler, Giriş (SSO) bölümündeki ilk giriş rolünü alır.",
+        "pushed": "{count, plural, other {# grup gönderildi}}",
+        "loading": "Gruplar yükleniyor…",
+        "empty": "Henüz grup yok. Kimlik sağlayıcınızda grupları Ansvisor’a atayın ve gönderin.",
+        "edit": "Düzenle",
+        "noTeam": "Ekip yok",
+        "notUsed": "Kullanılmıyor",
+        "map": "Eşle",
+        "editLabel": "{name} grubunu düzenle",
+        "removeLabel": "{name} grubunu kullanmayı bırak",
+        "removed": "{name} artık kimsenin ekibini ve rolünü belirlemiyor",
+        "saved": "{name} eşlendi. Kişileri hemen güncellenir.",
+        "columns": {
+          "group": "Grup",
+          "people": "Kişi",
+          "team": "Ekip",
+          "role": "Rol",
+          "order": "Sıra"
+        },
+        "dialog": {
+          "title": "“{name}” grubunu eşle",
+          "description": "Bu gruptaki herkes bu ekibi ve rolü alır. İstediğiniz zaman değiştirin: kişiler hemen güncellenir.",
+          "team": "Ekip",
+          "role": "Rol",
+          "adminHint": "Admin seçilirse kaydetmeden önce bir kez daha sorulur.",
+          "order": "Sıra",
+          "orderHint": "Birden fazla eşlenmiş gruptaki kişi, en küçük numaralı grubunkini alır.",
+          "summary": "{count, plural, other {# kişi {role} rolünü ve {team} ekibini alır.}}",
+          "summaryNoTeam": "{count, plural, other {# kişi {role} rolünü alır, ekibi olmaz.}}",
+          "adminTitle": "Bu gruptaki herkes Admin olsun mu?",
+          "adminText": "{count, plural, other {# kişi ve gruba sonradan eklenen herkes tüm çalışma alanını yönetebilir: kişiler, faturalama ve giriş.}}",
+          "confirmAdmin": "Admin olarak eşle",
+          "cancel": "İptal",
+          "save": "Kaydet"
+        },
+        "errors": {
+          "plan": "SCIM, Enterprise planıyla gelir.",
+          "not_found": "Bu grup artık yok.",
+          "invalid": "Ekibi, rolü ve sırayı kontrol edin.",
+          "priority_taken": "Bu sıra başka bir grupta kullanılıyor.",
+          "failed": "Kaydedilemedi. Tekrar deneyin."
+        }
+      },
+      "log": {
+        "title": "Senkron kaydı",
+        "tip": "Kimlik sağlayıcınızın son 30 günde istedikleri ve Ansvisor’un yaptıkları.",
+        "tipAdmins": "Yalnız Admin’ler görür.",
+        "all": "Tümü",
+        "problems": "Sorunlar",
+        "loading": "Yükleniyor…",
+        "empty": "Henüz bir şey yok. Kimlik sağlayıcınızın istekleri burada görünür.",
+        "noProblems": "Son 30 günde sorun yok.",
+        "columns": {
+          "when": "Ne zaman",
+          "event": "Olay",
+          "who": "Kim",
+          "result": "Sonuç"
+        },
+        "events": {
+          "token_created": "Token oluşturuldu",
+          "token_replaced": "Token değiştirildi",
+          "token_revoked": "Token iptal edildi",
+          "user_created": "Kullanıcı oluşturuldu",
+          "user_updated": "Kullanıcı güncellendi",
+          "user_deactivated": "Kullanıcı kapatıldı",
+          "user_reactivated": "Kullanıcı yeniden açıldı",
+          "user_deleted": "Kullanıcı silindi",
+          "user_skipped": "Kullanıcı atlandı",
+          "user_linked": "İlk giriş",
+          "group_created": "Grup oluşturuldu",
+          "group_updated": "Grup güncellendi",
+          "group_deleted": "Grup silindi",
+          "group_members_added": "Gruba kişi eklendi",
+          "group_members_removed": "Gruptan kişi çıkarıldı",
+          "access_changed": "Ekip ve rol verildi",
+          "other": "Diğer"
+        },
+        "results": {
+          "removed": "Erişim kaldırıldı, geçmiş duruyor",
+          "people": "{count, plural, other {# kişi}}",
+          "token": "Sonu …{lastFour}",
+          "access": "{role} · {team}",
+          "accessNoTeam": "{role} · ekip yok",
+          "done": "Tamam"
+        },
+        "reasons": {
+          "other_domain": "E-posta şirket giriş alan adlarınızın dışında",
+          "last_admin": "Çalışma alanının son Admin’i olarak korundu",
+          "other": "Yapılmadı"
+        }
       }
     },
     "teamErrors": {

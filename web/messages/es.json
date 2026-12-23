@@ -22883,7 +22883,9 @@
           "scim_token_created": "Creó el token de SCIM",
           "scim_token_replaced": "Reemplazó el token de SCIM",
           "scim_token_revoked": "Revocó el token de SCIM",
-          "member_team_changed": "Cambió el equipo de una persona"
+          "member_team_changed": "Cambió el equipo de una persona",
+          "scim_group_mapped": "Asignó un grupo SCIM a {role}",
+          "scim_group_unmapped": "Dejó de usar un grupo SCIM"
         },
         "brand": {
           "created": "Creó una marca",
@@ -25013,6 +25015,101 @@
         "plan": "SCIM viene con el plan Enterprise.",
         "no_sso": "Conecte primero el inicio de sesión con cuenta de empresa.",
         "failed": "No se pudo cambiar el token de SCIM. Inténtelo de nuevo."
+      },
+      "groups": {
+        "title": "Grupos",
+        "tipMapped": "Grupos que tu proveedor de identidad envía a Ansvisor. Un grupo asignado define el equipo y el rol de sus personas.",
+        "tipOrder": "Quien esté en varios grupos asignados recibe el más alto de la lista (1 primero).",
+        "tipUnmapped": "Las personas sin grupo asignado reciben el rol del primer inicio de sesión de Inicio de sesión (SSO).",
+        "pushed": "{count, plural, one {# grupo enviado} other {# grupos enviados}}",
+        "loading": "Cargando grupos…",
+        "empty": "Aún no hay grupos. Asigna grupos a Ansvisor en tu proveedor de identidad y envíalos.",
+        "edit": "Editar",
+        "noTeam": "Sin equipo",
+        "notUsed": "Sin usar",
+        "map": "Asignar",
+        "editLabel": "Editar {name}",
+        "removeLabel": "Dejar de usar {name}",
+        "removed": "{name} ya no define el equipo ni el rol de nadie",
+        "saved": "{name} asignado. Sus personas se actualizan al instante.",
+        "columns": {
+          "group": "Grupo",
+          "people": "Personas",
+          "team": "Equipo",
+          "role": "Rol",
+          "order": "Orden"
+        },
+        "dialog": {
+          "title": "Asignar “{name}”",
+          "description": "Todos en este grupo reciben este equipo y rol. Cámbialo cuando quieras: las personas se actualizan al instante.",
+          "team": "Equipo",
+          "role": "Rol",
+          "adminHint": "Con Admin se pide una confirmación más antes de guardar.",
+          "order": "Orden",
+          "orderHint": "Quien esté en varios grupos asignados recibe el de número más bajo.",
+          "summary": "{count, plural, one {# persona recibe {role} y {team}.} other {# personas reciben {role} y {team}.}}",
+          "summaryNoTeam": "{count, plural, one {# persona recibe {role} y ningún equipo.} other {# personas reciben {role} y ningún equipo.}}",
+          "adminTitle": "¿Hacer Admin a todos en este grupo?",
+          "adminText": "{count, plural, one {# persona, y quien se añada al grupo después, podrá gestionar todo el espacio de trabajo: personas, facturación e inicio de sesión.} other {# personas, y quien se añada al grupo después, podrán gestionar todo el espacio de trabajo: personas, facturación e inicio de sesión.}}",
+          "confirmAdmin": "Asignar como Admin",
+          "cancel": "Cancelar",
+          "save": "Guardar"
+        },
+        "errors": {
+          "plan": "SCIM viene con el plan Enterprise.",
+          "not_found": "Este grupo ya no está.",
+          "invalid": "Revisa el equipo, el rol y el orden.",
+          "priority_taken": "Otro grupo tiene este orden.",
+          "failed": "No se pudo guardar. Inténtalo de nuevo."
+        }
+      },
+      "log": {
+        "title": "Registro de sincronización",
+        "tip": "Lo que tu proveedor de identidad pidió en los últimos 30 días y lo que hizo Ansvisor.",
+        "tipAdmins": "Solo los Admin lo ven.",
+        "all": "Todo",
+        "problems": "Problemas",
+        "loading": "Cargando…",
+        "empty": "Nada aún. Las solicitudes de tu proveedor de identidad aparecen aquí.",
+        "noProblems": "Sin problemas en los últimos 30 días.",
+        "columns": {
+          "when": "Cuándo",
+          "event": "Evento",
+          "who": "Quién",
+          "result": "Resultado"
+        },
+        "events": {
+          "token_created": "Token creado",
+          "token_replaced": "Token reemplazado",
+          "token_revoked": "Token revocado",
+          "user_created": "Usuario creado",
+          "user_updated": "Usuario actualizado",
+          "user_deactivated": "Usuario desactivado",
+          "user_reactivated": "Usuario reactivado",
+          "user_deleted": "Usuario eliminado",
+          "user_skipped": "Usuario omitido",
+          "user_linked": "Primer inicio de sesión",
+          "group_created": "Grupo creado",
+          "group_updated": "Grupo actualizado",
+          "group_deleted": "Grupo eliminado",
+          "group_members_added": "Miembros añadidos al grupo",
+          "group_members_removed": "Miembros quitados del grupo",
+          "access_changed": "Equipo y rol asignados",
+          "other": "Otro"
+        },
+        "results": {
+          "removed": "Acceso retirado, historial conservado",
+          "people": "{count, plural, one {# persona} other {# personas}}",
+          "token": "Termina en …{lastFour}",
+          "access": "{role} · {team}",
+          "accessNoTeam": "{role} · sin equipo",
+          "done": "Hecho"
+        },
+        "reasons": {
+          "other_domain": "Correo fuera de tus dominios de inicio de sesión",
+          "last_admin": "Se mantiene como último Admin del espacio de trabajo",
+          "other": "No realizado"
+        }
       }
     },
     "teamErrors": {

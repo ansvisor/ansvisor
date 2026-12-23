@@ -319,6 +319,13 @@ export function TeamSection({
     };
   }, [isAdmin, scimVersion]);
   const showScim = Boolean(scim?.allowed);
+  // What a SCIM group can be mapped to: the workspace's teams and custom roles.
+  const scimTeams = (teamsView?.teams ?? []).map((team) => ({ id: team.id, name: team.name }));
+  const scimRoles = (customRoles?.roles ?? []).map((r) => ({
+    id: r.id,
+    name: r.name,
+    baseRole: r.baseRole as string,
+  }));
   const ssoCard = sso ? (
     <SsoSettingsCard key={ssoVersion} settings={sso} onSaved={() => setSsoVersion((n) => n + 1)} />
   ) : null;
@@ -604,6 +611,8 @@ export function TeamSection({
                   settings={scim}
                   onChanged={() => setScimVersion((n) => n + 1)}
                   onOpenSso={() => showView('sso')}
+                  teams={scimTeams}
+                  customRoles={scimRoles}
                 />
               </TabsContent>
             )}
@@ -613,7 +622,12 @@ export function TeamSection({
             {membersPanel}
             {showSso && ssoCard}
             {showScim && scim && (
-              <ScimSection settings={scim} onChanged={() => setScimVersion((n) => n + 1)} />
+              <ScimSection
+                settings={scim}
+                onChanged={() => setScimVersion((n) => n + 1)}
+                teams={scimTeams}
+                customRoles={scimRoles}
+              />
             )}
           </>
         )}
