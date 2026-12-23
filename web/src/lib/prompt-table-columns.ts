@@ -18,10 +18,12 @@ export const PROMPT_COLUMNS = [
   'mentions',
   'citations',
   'positions',
+  // Citation position (#3646): optional, hidden until someone shows it.
+  'citationPosition',
   'volume',
   'competition',
   'runs',
-  // Runs a day (00638): shown only where the workspace may have more than one.
+  // Frequency (00638, 00659): shown only where the workspace may run prompts more than once a day or weekly.
   'perDay',
   'added',
   'lastRun',
@@ -67,8 +69,14 @@ export function isLocationColumn(id: string): id is LocationColumnId {
  */
 export const DEFAULT_COLUMNS_VIEW: PromptColumnsView = {
   order: [...PROMPT_COLUMNS],
-  hidden: ['work'],
+  hidden: ['work', 'citationPosition'],
 };
+
+/**
+ * Optional columns: hidden by default, and hidden too in a view saved before
+ * they were added, so nobody's table grows a column they didn't pick.
+ */
+const OPTIONAL_COLUMNS: readonly PromptColumnId[] = ['citationPosition'];
 
 /**
  * A brand's first days (owner, 2026-12-17): four columns, so someone new reads
@@ -106,16 +114,23 @@ export function readColumnsView(raw: unknown): PromptColumnsView | null {
       ),
     ),
   ] as TableColumnId[];
+  const added: TableColumnId[] = [];
   for (const [i, id] of PROMPT_COLUMNS.entries()) {
     if (kept.includes(id)) continue;
     const before = PROMPT_COLUMNS.slice(0, i).findLast((prev) => kept.includes(prev));
     kept.splice(before ? kept.indexOf(before) + 1 : 0, 0, id);
+    if (OPTIONAL_COLUMNS.includes(id)) added.push(id);
   }
   return {
     order: kept,
-    hidden: Array.isArray(hidden)
-      ? [...new Set(hidden.filter((id): id is TableColumnId => isColumn(id) && kept.includes(id)))]
-      : [],
+    hidden: [
+      ...new Set([
+        ...(Array.isArray(hidden)
+          ? hidden.filter((id): id is TableColumnId => isColumn(id) && kept.includes(id))
+          : []),
+        ...added,
+      ]),
+    ],
   };
 }
 
@@ -182,6 +197,7 @@ export const ANSWER_COLUMNS: readonly PromptColumnId[] = [
   'mentions',
   'citations',
   'positions',
+  'citationPosition',
   'runs',
   'lastRun',
 ];

@@ -95,6 +95,7 @@ const ROW = {
   mention_position: 1,
   mentioned_entity_count: 2,
   citation_count: 1,
+  citation_position: 2,
   competitor_mentions: [
     { competitor_id: 'c1', name: 'Rival', mention_count: 1, mention_position: 2 },
   ],
@@ -118,6 +119,7 @@ describe('answerRecord', () => {
       mentioned: true,
       position: 1,
       brands_named: 2,
+      citation_position: 2,
       visibility_score: 72.5,
       sentiment: 'positive',
       competitors: [
@@ -164,6 +166,7 @@ describe('summaryCounter', () => {
           mention_count: 0,
           mention_position: null,
           citation_count: 0,
+          citation_position: null,
           sentiment: 'neutral',
         },
         BRAND,
@@ -186,6 +189,10 @@ describe('summaryCounter', () => {
       negative: 0,
     });
     expect(rows[2].answers).toBe(3);
+    // Citation position (#3646): over the answers that cite the brand only.
+    expect(rows[0].avg_citation_position).toBe(2);
+    s.add(answerRecord({ ...ROW, id: 'r4', citation_position: 5 }, BRAND, PROMPT, 3));
+    expect(s.rows()[0].avg_citation_position).toBe(3.5);
   });
 });
 

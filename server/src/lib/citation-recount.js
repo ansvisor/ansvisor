@@ -1,6 +1,7 @@
 /**
- * Recompute `prompt_results.citation_count` for a brand from the stored
- * citations JSONB and the brand's CURRENT domain list.
+ * Recompute `prompt_results.citation_count` (and `citation_position`, #3646)
+ * for a brand from the stored citations JSONB and the brand's CURRENT domain
+ * list.
  *
  * citation_count is computed at tracking time and frozen into the row, so a
  * later change to `brand_domains` silently desyncs it from what the
@@ -14,7 +15,7 @@
  */
 
 import supabaseAdmin from '../config/supabase.js';
-import { countOwnDomainCitations } from './response-parser.js';
+import { countOwnDomainCitations, ownCitationPosition } from './response-parser.js';
 import logger from './logger.js';
 
 const RECOUNT_PAGE_SIZE = 1000;
@@ -34,7 +35,7 @@ export async function recountBrandCitations(brandId) {
   for (let offset = 0; offset < RECOUNT_MAX_ROWS; offset += RECOUNT_PAGE_SIZE) {
     const { data: rows, error } = await supabaseAdmin
       .from('prompt_results')
-      .select('id, citations, citation_count')
+      .select('id, citations, citation_count, citation_position')
       .eq('brand_id', brandId)
       // Deterministic order so .range() pages don't shuffle between requests
       // (citation_count updates don't touch the ordering columns).
@@ -49,10 +50,12 @@ export async function recountBrandCitations(brandId) {
     for (const row of batch) {
       const citations = Array.isArray(row.citations) ? row.citations : [];
       const fresh = countOwnDomainCitations(citations, domains);
-      if (fresh !== row.citation_count) {
+      // Where the brand's first source sits (#3646) follows the same domains.
+      const position = ownCitationPosition(citations, domains);
+      if (fresh !== row.citation_count || position !== (row.citation_position ?? null)) {
         const { error: updateErr } = await supabaseAdmin
           .from('prompt_results')
-          .update({ citation_count: fresh })
+          .update({ citation_count: fresh, citation_position: position })
           .eq('id', row.id);
         if (updateErr) throw new Error(updateErr.message);
         updated++;

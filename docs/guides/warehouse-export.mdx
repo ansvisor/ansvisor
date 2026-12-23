@@ -43,6 +43,7 @@ One row per AI answer of the day, the same shape as [`GET /api/v1/answers`](/api
 | `competitors` | The competitors it names (NDJSON: objects with `competitor_id`, `name`, `mention_count`, `citation_count`, `position`; CSV: names joined with `\|`, and their positions in `competitor_positions`). |
 | `citations` | The sources it cites, in order (NDJSON: `position`, `url`, `title`; CSV: `citation_urls` joined with `\|`). |
 | `response` | The full answer text. |
+| `citation_position` | Where the brand's site first appears among the answer's sources (1 is the first source; a page cited twice counts once); empty when the answer doesn't cite it. |
 
 ## Summary
 
@@ -58,6 +59,7 @@ One row per platform, and one for all of them (`platform` = `all`).
 | `avg_position` | Average position where the brand is named. |
 | `avg_visibility_score` | Average visibility score. |
 | `positive`, `neutral`, `negative` | Answers by sentiment. |
+| `avg_citation_position` | Average rank of the brand's site among the sources of the answers that cite it; empty when none do. |
 
 ## When files are written
 
