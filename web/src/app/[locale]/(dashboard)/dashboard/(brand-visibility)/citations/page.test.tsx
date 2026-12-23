@@ -31,11 +31,15 @@ const {
   getCitationOutreach,
   getCitationYoutube,
   getCitationYoutubePrompts,
+  getCitationDecay,
+  getCitationDecayDetail,
   getCitationClassTrend,
   getCitationPositionSummary,
   getTopics,
   getBrandPrompts,
 } = vi.hoisted(() => ({
+  getCitationDecay: vi.fn(),
+  getCitationDecayDetail: vi.fn(),
   getCitationYoutube: vi.fn(),
   getCitationYoutubePrompts: vi.fn(),
   getCitationClassTrend: vi.fn(async (): Promise<unknown> => null),
@@ -53,6 +57,8 @@ vi.mock('@/lib/visibility-reads', () => ({
   getCitationOutreach,
   getCitationYoutube,
   getCitationYoutubePrompts,
+  getCitationDecay,
+  getCitationDecayDetail,
   getCitationClassTrend,
   getCitationPositionSummary,
   brandHasCitations: vi.fn(async () => true),
@@ -195,6 +201,73 @@ const youtubeList: CitationYoutube = {
   totals: { citations: 10, results: 40 },
 };
 
+const DECAY_URL = 'https://acme.com/guides/waterproof-boots';
+const decayPage = (
+  url: string,
+  owner: 'you' | 'competitor' | 'other',
+  status: 'stopped' | 'fading',
+) => ({
+  url,
+  domain: new URL(url).hostname,
+  title: url === DECAY_URL ? 'How to waterproof boots' : null,
+  owner,
+  competitor: owner === 'competitor' ? 'Northpeak' : null,
+  status,
+  peakDay: '2026-12-04',
+  peakCitations: 19,
+  nowCitations: status === 'stopped' ? 0 : 6,
+  lastCited: '2026-12-13',
+  decline: status === 'stopped' ? 1 : 0.68,
+  days: 9,
+  daily: [2, null, 3, 0, 0],
+  peakIndex: 2,
+});
+const decayDetail = {
+  pairs: [
+    {
+      promptId: 'p1',
+      promptText: 'how to waterproof leather boots',
+      model: 'chatgpt-web',
+      before: 6,
+      now: 0,
+      lastCited: '2026-12-13',
+      answersSince: 9,
+      instead: [
+        {
+          url: 'https://northpeak.com/blog/boot-care',
+          domain: 'northpeak.com',
+          title: null,
+          citations: 5,
+          owner: 'competitor',
+          competitor: 'Northpeak',
+        },
+      ],
+    },
+    {
+      promptId: 'p2',
+      promptText: 'leather boots wet weather tips',
+      model: 'perplexity-web',
+      before: 2,
+      now: 1,
+      lastCited: '2026-12-21',
+      answersSince: null,
+      instead: [],
+    },
+  ],
+  prompts: 2,
+  platforms: 2,
+  stillCited: 1,
+};
+const decayList = {
+  status: 'ok',
+  window: { dayFrom: '2026-11-24', dayTo: '2026-12-23', adjusted: null },
+  pages: [
+    decayPage(DECAY_URL, 'you', 'stopped'),
+    decayPage('https://northpeak.com/blog/tents', 'competitor', 'fading'),
+  ],
+  totals: { pages: 2, yours: 1, lostPerWeek: 32 },
+};
+
 function card(title: string): string {
   const cards = [...container.querySelectorAll('[data-slot="card"]')];
   const found = cards.find((c) => c.textContent?.startsWith(title));
@@ -209,6 +282,8 @@ beforeEach(() => {
   getCitationGaps.mockReset().mockResolvedValue(noGaps);
   getCitationOutreach.mockReset().mockResolvedValue(outreachList);
   getCitationYoutube.mockReset().mockResolvedValue(youtubeList);
+  getCitationDecay.mockReset().mockResolvedValue(decayList);
+  getCitationDecayDetail.mockReset().mockResolvedValue(decayDetail);
   getCitationYoutubePrompts
     .mockReset()
     .mockResolvedValue([{ promptId: 'p1', promptText: 'how to pick running shoes', answers: 3 }]);
@@ -550,16 +625,17 @@ describe('CitationsPage: Export CSV', () => {
 // Source Types left the card: Source classes above it holds the same shares
 // (owner, 12 Dec 2026). Every tab left exports.
 describe('CitationsPage: Top Sources tabs', () => {
-  it('lists Domains, URLs, Competitor Gaps, Outreach list and YouTube', async () => {
+  it('lists Domains, URLs, Competitor Gaps, Outreach list, YouTube and Decay', async () => {
     getCitationsOverview.mockResolvedValue(overview(31));
     await render('all');
     const tabs = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].map(
       (tab) => tab.textContent,
     );
-    expect(tabs.slice(-3)).toEqual([
+    expect(tabs.slice(-4)).toEqual([
       messages.citations.page.tabGaps,
       messages.citations.page.tabOutreach,
       messages.citations.page.tabYoutube,
+      messages.citations.decay.tab,
     ]);
     expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabDomains))).toBe(true);
     expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabUrls))).toBe(true);
@@ -1021,5 +1097,95 @@ describe('CitationsPage: YouTube', () => {
     await act(async () => button('Retry')!.click());
     expect(getCitationYoutube).toHaveBeenCalledTimes(2);
     expect(container.querySelector(`[data-youtube-video="${VIDEO}"]`)).not.toBeNull();
+  });
+});
+
+/**
+ * Citations › Decay (#3648): read only once its tab opens, with the tab's
+ * filters; Yours and Competitors narrow the list; a failed read says so with
+ * Retry.
+ */
+describe('CitationsPage: Decay', () => {
+  const tab = () =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (el) => el.textContent === 'Decay',
+    )!;
+  const button = (label: string) =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === label);
+  const rows = () =>
+    [...container.querySelectorAll<HTMLElement>('[data-decay-page]')].map(
+      (el) => el.dataset.decayPage,
+    );
+
+  it('is read when its tab opens, and lists the pages that lost citations', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    expect(getCitationDecay).not.toHaveBeenCalled();
+
+    await act(async () => tab().click());
+    expect(getCitationDecay).toHaveBeenCalledTimes(1);
+    expect(getCitationDecay).toHaveBeenCalledWith('b1', getCitationGaps.mock.lastCall![1]);
+    expect(rows()).toEqual([DECAY_URL, 'https://northpeak.com/blog/tents']);
+    const row = container.querySelector(`[data-decay-page="${DECAY_URL}"]`)!;
+    expect(row.textContent).toContain('How to waterproof boots');
+    expect(row.textContent).toContain('Stopped');
+    expect(row.textContent).toContain('−100%');
+    expect(container.textContent).toContain('2 pages lost citations');
+    expect(container.textContent).toContain('Northpeak');
+
+    await act(async () => button('Yours')!.click());
+    expect(rows()).toEqual([DECAY_URL]);
+    await act(async () => button('Competitors')!.click());
+    expect(rows()).toEqual(['https://northpeak.com/blog/tents']);
+    expect(unnamedControls(container)).toEqual([]);
+    expect(emptyHeaders(container)).toEqual([]);
+  });
+
+  it("opens a page's details on its row: where it stopped, and what is cited there now", async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    await act(async () => tab().click());
+    expect(getCitationDecayDetail).not.toHaveBeenCalled();
+
+    const row = container.querySelector<HTMLElement>(`[data-decay-page="${DECAY_URL}"]`)!;
+    await act(async () => row.click());
+    expect(getCitationDecayDetail).toHaveBeenCalledWith(
+      'b1',
+      DECAY_URL,
+      getCitationGaps.mock.lastCall![1],
+    );
+    const drawer = document.body.querySelector<HTMLElement>('[data-decay-where]')!;
+    expect(drawer.textContent).toContain('Where it stopped');
+    expect(drawer.textContent).toContain('2 prompts · 2 platforms · still cited on 1');
+    expect(drawer.textContent).toContain('how to waterproof leather boots');
+    expect(drawer.textContent).toContain('6 → 0');
+    expect(drawer.textContent).toContain('northpeak.com/blog/boot-care');
+    expect(drawer.textContent).toContain('Northpeak');
+    expect(drawer.textContent).toContain('Still cited');
+  });
+
+  it('says why when the rule cannot judge', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationDecay.mockResolvedValue({
+      ...decayList,
+      status: 'notEnoughDays',
+      pages: [],
+      totals: { pages: 0, yours: 0, lostPerWeek: 0 },
+    });
+    await render('all');
+    await act(async () => tab().click());
+    expect(container.textContent).toContain('Not enough tracking days yet');
+  });
+
+  it('says a failed read with Retry, and reads it again', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationDecay.mockRejectedValueOnce(new Error('statement timeout'));
+    await render('all');
+    await act(async () => tab().click());
+    expect(container.textContent).toContain("Couldn't load the citation decay");
+
+    await act(async () => button('Retry')!.click());
+    expect(getCitationDecay).toHaveBeenCalledTimes(2);
+    expect(rows()).toHaveLength(2);
   });
 });

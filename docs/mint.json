@@ -80,7 +80,8 @@
         "concepts/what-is-aeo",
         "concepts/visibility-scoring",
         "concepts/topics-and-prompts",
-        "concepts/measuring-impact"
+        "concepts/measuring-impact",
+        "concepts/glossary"
       ]
     },
     {
@@ -99,6 +100,7 @@
       "pages": [
         "guides/add-your-first-brand",
         "guides/demo-brand",
+        "guides/open-dataset",
         "guides/action-center",
         "guides/chat",
         "guides/agents",
