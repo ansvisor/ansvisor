@@ -4,14 +4,14 @@ route: /dashboard/traffic
 keywords: [ai bots, crawlers, gptbot, claudebot, perplexitybot, cloudflare, vercel, access log, log file, webhook, nginx, apache, iis, w3c, caddy]
 synonyms: [bot logs, ai crawlers, who crawls my site, bot traffic, upload server logs, log shipper]
 plan: growth
-updated: 2026-11-30
+updated: 2026-12-23
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/ai-traffic-analytics.mdx]
 ---
-The **AI bots reading your site** section, on the **AI bots** tab of **AI Traffic & Revenue**, shows which AI bots read your pages, from your own Cloudflare, Vercel or any server's logs. Only verified bots count: the bot's name and its operator's published addresses must both match. Today that's the bots of OpenAI, Anthropic and Perplexity.
+The **AI bots reading your site** section, on the **AI bots** tab of **AI Traffic & Revenue**, shows which AI bots read your pages, from your own Cloudflare, Vercel or any server's logs. Only verified bots count: the bot's name and its operator's published addresses must both match. Today that's the bots of OpenAI, Anthropic, Perplexity, DuckDuckGo and Mistral.
 
 ## What the section shows
 

@@ -16,6 +16,9 @@ export const AI_BOT_NAMES: Record<string, string> = {
   'claude-user': 'Claude-User',
   perplexitybot: 'PerplexityBot',
   'perplexity-user': 'Perplexity-User',
+  duckassistbot: 'DuckAssistBot',
+  'mistralai-index': 'MistralAI-Index',
+  'mistralai-user': 'MistralAI-User',
 };
 
 /**
@@ -31,6 +34,9 @@ export const AI_BOT_TYPES: Record<string, BotType> = {
   'claude-user': 'user',
   perplexitybot: 'search',
   'perplexity-user': 'user',
+  duckassistbot: 'search',
+  'mistralai-index': 'search',
+  'mistralai-user': 'user',
 };
 
 /** A bot's name, or its key when it isn't known. */
