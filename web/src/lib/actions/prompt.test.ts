@@ -143,15 +143,36 @@ vi.mock('@/lib/supabase/server', () => ({
     },
     from: (table: string) => ({
       select: () => ({
-        in: async (_column: string, ids: string[]) => ({
-          data: bulkRows
-            .filter((row) => ids.includes(row.id))
-            .map((row) => ({
-              ...row,
-              prompt_sets: { brands: { organization_id: 'org-1' } },
-            })),
-          error: null,
-        }),
+        in: (column: string, ids: string[]) => {
+          // getPromptSets reads the sets' prompts on their own, a page at a time.
+          if (table === 'prompts' && column === 'prompt_set_id') {
+            const rows = (promptSetRows as { id: string; prompts?: unknown[] }[])
+              .filter((set) => ids.includes(set.id))
+              .flatMap((set) =>
+                (set.prompts ?? []).map((row) => ({
+                  ...(row as object),
+                  prompt_set_id: set.id,
+                })),
+              );
+            const page = {
+              order: () => page,
+              range: async (from: number, to: number) => ({
+                data: rows.slice(from, to + 1),
+                error: null,
+              }),
+            };
+            return page;
+          }
+          return Promise.resolve({
+            data: bulkRows
+              .filter((row) => ids.includes(row.id))
+              .map((row) => ({
+                ...row,
+                prompt_sets: { brands: { organization_id: 'org-1' } },
+              })),
+            error: null,
+          });
+        },
         eq: () => ({
           order: async () =>
             table === 'prompt_sets'
