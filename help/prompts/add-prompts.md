@@ -1,7 +1,7 @@
 ---
 title: Add prompts to track
 route: /dashboard/prompts/tracked
-keywords: [pick platforms, which platforms, every add asks, platform window, track on, bulk import platforms, drop a platform, add prompt, bulk import, csv import, paste prompts, prompt tags, track prompts, new prompt, generate by topic, track now]
+keywords: [prompt library, from the library, industry prompts, ready-made prompts, pick platforms, which platforms, every add asks, platform window, track on, bulk import platforms, drop a platform, add prompt, bulk import, csv import, paste prompts, prompt tags, track prompts, new prompt, generate by topic, track now]
 synonyms: [add a question, add queries, track a search]
 plan: all
 updated: 2026-12-23
@@ -11,7 +11,7 @@ app_version: 0.4.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
-A prompt is a question Ansvisor asks the AI engines for your brand every day, such as "best project management tool for agencies". Its answers show where your brand is named and cited. You can add prompts one at a time, many at once, or from suggestions. Admins and managers can add prompts.
+A prompt is a question Ansvisor asks the AI engines for your brand every day, such as "best project management tool for agencies". Its answers show where your brand is named and cited. You can add prompts one at a time, many at once, from the prompt library, or from suggestions. Admins and managers can add prompts.
 
 ## Add a topic first
 
@@ -24,6 +24,12 @@ On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab,
 ## Add many at once
 
 In the same dialog, open **Bulk import**. Upload an Excel or CSV file with a **Prompt** column, or paste prompts one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each row (separate tags with commas); **Download template** includes all three. A preview marks each row **Valid**, **Duplicate** or **Error**, skipping exact repeats. Likely near-duplicates show **Looks like** with **Skip** or **Add anyway** without blocking import; **Skip all similar** skips them all, also those past the preview's first 500 rows. Valid rows import 500 at a time, then a summary counts what was added, waits or was skipped. If an import stops partway, earlier prompts stay saved: import the file again for the rest. Past your plan's limit, prompts save as **Waiting · plan full**. Rows use your brand location; rows without a topic take the batch's **Topic**.
+
+## Add from the library
+
+In the same dialog, open **From the library** for ready-made prompts by industry, such as SaaS, travel or fintech. Pick an **Industry** to preview its prompts, each marked Learn, Compare or Choose; the stage buttons show one stage at a time. Your brand's name is filled in. Type a **Category**, what you sell in a few words, to fill the prompts that name one: until then they say **Needs a category**. Prompts you already track say **Already tracked** and can't be picked.
+
+Tick the prompts that fit, or the box at the top for every prompt shown. **Topic** keeps the library's topics, adding any your brand lacks, or puts every prompt under one of yours. Drop platforms under **Track on**, then click **Add**. Nothing is added before that. Past your plan's limit, prompts save as **Waiting · plan full**. The library is open: anyone can add an industry on GitHub.
 
 ## Pick the platforms before importing
 

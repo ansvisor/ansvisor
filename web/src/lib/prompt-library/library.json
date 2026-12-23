@@ -1,0 +1,794 @@
+{
+  "sets": [
+    {
+      "id": "b2b-services",
+      "industry": "B2B services",
+      "language": "en",
+      "categoryExample": "digital marketing services",
+      "prompts": [
+        {
+          "text": "When should a company outsource {category} instead of doing it in-house?",
+          "stage": "learn",
+          "topic": "Getting started"
+        },
+        {
+          "text": "What does a {category} provider actually do?",
+          "stage": "learn",
+          "topic": "Getting started"
+        },
+        {
+          "text": "How much do {category} usually cost?",
+          "stage": "learn",
+          "topic": "Pricing and contracts"
+        },
+        {
+          "text": "What should a contract for {category} include?",
+          "stage": "learn",
+          "topic": "Pricing and contracts"
+        },
+        {
+          "text": "How do I write a good request for proposal for {category}?",
+          "stage": "learn",
+          "topic": "Choosing a provider"
+        },
+        {
+          "text": "How do I measure the results of {category}?",
+          "stage": "learn",
+          "topic": "Results"
+        },
+        {
+          "text": "What are the warning signs of a bad {category} provider?",
+          "stage": "learn",
+          "topic": "Choosing a provider"
+        },
+        {
+          "text": "How long does it take to see results from {category}?",
+          "stage": "learn",
+          "topic": "Results"
+        },
+        {
+          "text": "What questions should I ask before hiring a {category} provider?",
+          "stage": "learn",
+          "topic": "Choosing a provider"
+        },
+        {
+          "text": "How do I get internal approval and budget for {category}?",
+          "stage": "learn",
+          "topic": "Getting started"
+        },
+        {
+          "text": "What are the best alternatives to {brand}?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "How does {brand} compare to other {category} providers?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "What are the pros and cons of working with {brand}?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "Agency vs freelancer vs in-house team for {category}, which is best?",
+          "stage": "compare",
+          "topic": "Choosing a provider"
+        },
+        {
+          "text": "Retainer vs project-based pricing for {category}, which is better?",
+          "stage": "compare",
+          "topic": "Pricing and contracts"
+        },
+        {
+          "text": "Large firm vs boutique firm for {category}, what are the trade-offs?",
+          "stage": "compare",
+          "topic": "Choosing a provider"
+        },
+        {
+          "text": "Which {category} providers specialize in mid-sized companies?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "Which {category} providers have the best client reviews and case studies?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "Offshore vs local providers for {category}, what should I consider?",
+          "stage": "compare",
+          "topic": "Choosing a provider"
+        },
+        {
+          "text": "Which {category} providers have experience in regulated industries?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "What are the best {category} providers for small businesses?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "What are the best {category} providers for enterprises?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "What are the best {category} providers for startups?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Who are the top-rated {category} providers?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Which {category} provider would you recommend for a company with a limited budget?",
+          "stage": "choose",
+          "topic": "Pricing and contracts"
+        },
+        {
+          "text": "Is {brand} worth hiring?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Is {brand} a good fit for a mid-sized company?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Which {category} providers offer a trial project or a money-back guarantee?",
+          "stage": "choose",
+          "topic": "Pricing and contracts"
+        },
+        {
+          "text": "Which {category} provider can start within a week?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Who is the most reliable {category} provider for a long-term partnership?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        }
+      ]
+    },
+    {
+      "id": "ecommerce-fashion",
+      "industry": "E-commerce fashion",
+      "language": "en",
+      "categoryExample": "jeans",
+      "prompts": [
+        {
+          "text": "How do I find the right size when buying {category} online?",
+          "stage": "learn",
+          "topic": "Fit and sizing"
+        },
+        {
+          "text": "How should {category} fit?",
+          "stage": "learn",
+          "topic": "Fit and sizing"
+        },
+        {
+          "text": "What should I look for when buying {category}?",
+          "stage": "learn",
+          "topic": "Buying guides"
+        },
+        {
+          "text": "How can I tell if {category} are good quality?",
+          "stage": "learn",
+          "topic": "Buying guides"
+        },
+        {
+          "text": "What materials are best for {category}?",
+          "stage": "learn",
+          "topic": "Materials and care"
+        },
+        {
+          "text": "How do I care for {category} so they last longer?",
+          "stage": "learn",
+          "topic": "Materials and care"
+        },
+        {
+          "text": "What styles of {category} are popular right now?",
+          "stage": "learn",
+          "topic": "Style"
+        },
+        {
+          "text": "How do I style {category} for work and for the weekend?",
+          "stage": "learn",
+          "topic": "Style"
+        },
+        {
+          "text": "How do I build a capsule wardrobe on a budget?",
+          "stage": "learn",
+          "topic": "Style"
+        },
+        {
+          "text": "What makes a clothing brand sustainable?",
+          "stage": "learn",
+          "topic": "Sustainability"
+        },
+        {
+          "text": "Which brands are similar to {brand}?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "How does {brand} compare to other brands for {category}?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "Is {brand} good quality for the price?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "Does {brand} run true to size?",
+          "stage": "compare",
+          "topic": "Fit and sizing"
+        },
+        {
+          "text": "Fast fashion vs sustainable brands for {category}, is the higher price worth it?",
+          "stage": "compare",
+          "topic": "Sustainability"
+        },
+        {
+          "text": "Which online stores have the best return policy for {category}?",
+          "stage": "compare",
+          "topic": "Shipping and returns"
+        },
+        {
+          "text": "Which brands offer {category} in extended and petite sizes?",
+          "stage": "compare",
+          "topic": "Fit and sizing"
+        },
+        {
+          "text": "Designer vs high-street {category}, what is the real difference?",
+          "stage": "compare",
+          "topic": "Buying guides"
+        },
+        {
+          "text": "Which brands make the most durable {category}?",
+          "stage": "compare",
+          "topic": "Buying guides"
+        },
+        {
+          "text": "Which fashion brands are transparent about where their clothes are made?",
+          "stage": "compare",
+          "topic": "Sustainability"
+        },
+        {
+          "text": "What are the best {category} you can buy online?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "What are the best affordable {category}?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Where is the best place to buy {category} online?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "What are the best sustainable brands for {category}?",
+          "stage": "choose",
+          "topic": "Sustainability"
+        },
+        {
+          "text": "What are the most comfortable {category} for everyday wear?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Which {category} make a good gift?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Is {brand} worth buying?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Which online stores ship {category} fastest with free returns?",
+          "stage": "choose",
+          "topic": "Shipping and returns"
+        },
+        {
+          "text": "What are the best {category} for travel?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Which brand would you recommend for {category} that last for years?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        }
+      ]
+    },
+    {
+      "id": "fintech",
+      "industry": "Fintech",
+      "language": "en",
+      "categoryExample": "business bank accounts",
+      "prompts": [
+        {
+          "text": "What are {category} and how do they work?",
+          "stage": "learn",
+          "topic": "Getting started"
+        },
+        {
+          "text": "Are {category} from fintech companies safe to use?",
+          "stage": "learn",
+          "topic": "Security and trust"
+        },
+        {
+          "text": "How is my money protected if a fintech company fails?",
+          "stage": "learn",
+          "topic": "Security and trust"
+        },
+        {
+          "text": "What fees should I watch out for with {category}?",
+          "stage": "learn",
+          "topic": "Fees and pricing"
+        },
+        {
+          "text": "What do I need to sign up for {category}?",
+          "stage": "learn",
+          "topic": "Getting started"
+        },
+        {
+          "text": "How do I switch from a traditional bank to a fintech for {category}?",
+          "stage": "learn",
+          "topic": "Getting started"
+        },
+        {
+          "text": "How do currency conversion fees work on international payments?",
+          "stage": "learn",
+          "topic": "Fees and pricing"
+        },
+        {
+          "text": "What is the difference between a bank and a fintech app?",
+          "stage": "learn",
+          "topic": "Getting started"
+        },
+        {
+          "text": "How can a small business speed up getting paid by its customers?",
+          "stage": "learn",
+          "topic": "For businesses"
+        },
+        {
+          "text": "How do I protect myself from payment fraud and scams?",
+          "stage": "learn",
+          "topic": "Security and trust"
+        },
+        {
+          "text": "What are the best alternatives to {brand}?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "How does {brand} compare to its competitors?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "Is {brand} safe and legitimate?",
+          "stage": "compare",
+          "topic": "Security and trust"
+        },
+        {
+          "text": "What are the pros and cons of {brand}?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "Which {category} have the lowest fees?",
+          "stage": "compare",
+          "topic": "Fees and pricing"
+        },
+        {
+          "text": "Traditional bank vs fintech for {category}, which is better?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "Which providers of {category} are licensed and regulated?",
+          "stage": "compare",
+          "topic": "Security and trust"
+        },
+        {
+          "text": "Which {category} connect to popular accounting software?",
+          "stage": "compare",
+          "topic": "For businesses"
+        },
+        {
+          "text": "Which {category} come with the best mobile app?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "Which {category} offer the best exchange rates?",
+          "stage": "compare",
+          "topic": "Fees and pricing"
+        },
+        {
+          "text": "What are the best {category} for small businesses?",
+          "stage": "choose",
+          "topic": "For businesses"
+        },
+        {
+          "text": "What are the best {category} for freelancers?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "What are the best {category} for startups?",
+          "stage": "choose",
+          "topic": "For businesses"
+        },
+        {
+          "text": "What are the best {category} with no monthly fee?",
+          "stage": "choose",
+          "topic": "Fees and pricing"
+        },
+        {
+          "text": "What are the best {category} for international payments?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Which {category} would you recommend for an online store?",
+          "stage": "choose",
+          "topic": "For businesses"
+        },
+        {
+          "text": "Is {brand} worth it?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Is {brand} a good choice for a small business?",
+          "stage": "choose",
+          "topic": "For businesses"
+        },
+        {
+          "text": "Which {category} are the easiest to set up and start using today?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Which {category} have the best customer support?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        }
+      ]
+    },
+    {
+      "id": "saas",
+      "industry": "SaaS",
+      "language": "en",
+      "categoryExample": "project management software",
+      "prompts": [
+        {
+          "text": "What is {category} and how does it work?",
+          "stage": "learn",
+          "topic": "Getting started"
+        },
+        {
+          "text": "Do small teams really need {category}, or is a spreadsheet enough?",
+          "stage": "learn",
+          "topic": "Getting started"
+        },
+        {
+          "text": "What problems does {category} solve for a growing company?",
+          "stage": "learn",
+          "topic": "Getting started"
+        },
+        {
+          "text": "What features should I look for in {category}?",
+          "stage": "learn",
+          "topic": "Features"
+        },
+        {
+          "text": "How do I get my team to actually adopt new {category}?",
+          "stage": "learn",
+          "topic": "Rollout"
+        },
+        {
+          "text": "How long does it take to roll out {category} across a company?",
+          "stage": "learn",
+          "topic": "Rollout"
+        },
+        {
+          "text": "What are the most common mistakes when setting up {category}?",
+          "stage": "learn",
+          "topic": "Rollout"
+        },
+        {
+          "text": "How much does {category} usually cost per user?",
+          "stage": "learn",
+          "topic": "Pricing"
+        },
+        {
+          "text": "How do I measure the return on investment of {category}?",
+          "stage": "learn",
+          "topic": "Pricing"
+        },
+        {
+          "text": "Is it safe to keep company data in cloud-based {category}?",
+          "stage": "learn",
+          "topic": "Security"
+        },
+        {
+          "text": "What are the best alternatives to {brand}?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "How does {brand} compare to its main competitors?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "What are the pros and cons of {brand}?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "Which {category} has the best free plan?",
+          "stage": "compare",
+          "topic": "Pricing"
+        },
+        {
+          "text": "Open-source vs paid {category}, which is the better choice?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "All-in-one suite vs dedicated {category}, what are the trade-offs?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "Which {category} integrates best with the tools my team already uses?",
+          "stage": "compare",
+          "topic": "Integrations"
+        },
+        {
+          "text": "Which {category} has the best API and developer documentation?",
+          "stage": "compare",
+          "topic": "Integrations"
+        },
+        {
+          "text": "What is the difference between {category} for startups and for enterprises?",
+          "stage": "compare",
+          "topic": "Features"
+        },
+        {
+          "text": "Which {category} vendors are SOC 2 and GDPR compliant?",
+          "stage": "compare",
+          "topic": "Security"
+        },
+        {
+          "text": "What is the best {category} for small businesses?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "What is the best {category} for enterprise teams?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "What is the best {category} for remote teams?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Which {category} is the easiest to set up without an IT team?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "What is the most affordable {category} that still scales?",
+          "stage": "choose",
+          "topic": "Pricing"
+        },
+        {
+          "text": "Is {brand} worth the price?",
+          "stage": "choose",
+          "topic": "Pricing"
+        },
+        {
+          "text": "Is {brand} a good choice for a team of 20 people?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Which {category} would you recommend for an agency managing many clients?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Which {category} has the best customer support and onboarding?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "What {category} do fast-growing startups use?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        }
+      ]
+    },
+    {
+      "id": "travel",
+      "industry": "Travel",
+      "language": "en",
+      "categoryExample": "hotels in Lisbon",
+      "prompts": [
+        {
+          "text": "How far in advance should I book {category}?",
+          "stage": "learn",
+          "topic": "Planning"
+        },
+        {
+          "text": "What should I know before booking {category} for the first time?",
+          "stage": "learn",
+          "topic": "Planning"
+        },
+        {
+          "text": "When is the cheapest time of year to book {category}?",
+          "stage": "learn",
+          "topic": "Prices and deals"
+        },
+        {
+          "text": "How do I avoid hidden fees when booking {category}?",
+          "stage": "learn",
+          "topic": "Prices and deals"
+        },
+        {
+          "text": "How do I plan a one-week trip on a tight budget?",
+          "stage": "learn",
+          "topic": "Planning"
+        },
+        {
+          "text": "What happens if my trip is cancelled, and how do I get a refund?",
+          "stage": "learn",
+          "topic": "Cancellations and refunds"
+        },
+        {
+          "text": "Is travel insurance worth it for a short trip?",
+          "stage": "learn",
+          "topic": "Cancellations and refunds"
+        },
+        {
+          "text": "How do I plan a trip with young children?",
+          "stage": "learn",
+          "topic": "Family travel"
+        },
+        {
+          "text": "How can I travel more sustainably?",
+          "stage": "learn",
+          "topic": "Planning"
+        },
+        {
+          "text": "What are the most common travel booking scams and how do I avoid them?",
+          "stage": "learn",
+          "topic": "Trust and safety"
+        },
+        {
+          "text": "What are the best alternatives to {brand}?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "How does {brand} compare to other sites for {category}?",
+          "stage": "compare",
+          "topic": "Alternatives"
+        },
+        {
+          "text": "Is {brand} reliable and safe to book with?",
+          "stage": "compare",
+          "topic": "Trust and safety"
+        },
+        {
+          "text": "Is it cheaper to book {category} directly or through a booking site?",
+          "stage": "compare",
+          "topic": "Prices and deals"
+        },
+        {
+          "text": "Which sites have the most flexible cancellation policy for {category}?",
+          "stage": "compare",
+          "topic": "Cancellations and refunds"
+        },
+        {
+          "text": "Package holiday vs booking everything separately, which is cheaper?",
+          "stage": "compare",
+          "topic": "Prices and deals"
+        },
+        {
+          "text": "Travel agent vs booking online, which is better for a complicated trip?",
+          "stage": "compare",
+          "topic": "Planning"
+        },
+        {
+          "text": "Which travel companies have the best customer service when something goes wrong?",
+          "stage": "compare",
+          "topic": "Trust and safety"
+        },
+        {
+          "text": "Which loyalty programs give the best value for {category}?",
+          "stage": "compare",
+          "topic": "Prices and deals"
+        },
+        {
+          "text": "Guided tour vs independent travel, what are the pros and cons?",
+          "stage": "compare",
+          "topic": "Planning"
+        },
+        {
+          "text": "What is the best site to book {category}?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "Where can I find the best deals on {category}?",
+          "stage": "choose",
+          "topic": "Prices and deals"
+        },
+        {
+          "text": "What are the best {category} for families?",
+          "stage": "choose",
+          "topic": "Family travel"
+        },
+        {
+          "text": "What are the best {category} for couples?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "What are the best {category} for solo travelers?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "What are the best last-minute deals on {category}?",
+          "stage": "choose",
+          "topic": "Prices and deals"
+        },
+        {
+          "text": "Which company would you recommend for {category} with free cancellation?",
+          "stage": "choose",
+          "topic": "Cancellations and refunds"
+        },
+        {
+          "text": "Is {brand} worth it?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "What are the best luxury {category} that are worth the money?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        },
+        {
+          "text": "What are the best budget {category} with good reviews?",
+          "stage": "choose",
+          "topic": "Recommendations"
+        }
+      ]
+    }
+  ]
+}

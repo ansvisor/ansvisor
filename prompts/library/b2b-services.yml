@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=./schema.json
+industry: B2B services
+language: en
+category_example: digital marketing services
+prompts:
+  # TOFU: learning about the subject
+  - text: When should a company outsource {category} instead of doing it in-house?
+    stage: TOFU
+    topic: Getting started
+  - text: What does a {category} provider actually do?
+    stage: TOFU
+    topic: Getting started
+  - text: How much do {category} usually cost?
+    stage: TOFU
+    topic: Pricing and contracts
+  - text: What should a contract for {category} include?
+    stage: TOFU
+    topic: Pricing and contracts
+  - text: How do I write a good request for proposal for {category}?
+    stage: TOFU
+    topic: Choosing a provider
+  - text: How do I measure the results of {category}?
+    stage: TOFU
+    topic: Results
+  - text: What are the warning signs of a bad {category} provider?
+    stage: TOFU
+    topic: Choosing a provider
+  - text: How long does it take to see results from {category}?
+    stage: TOFU
+    topic: Results
+  - text: What questions should I ask before hiring a {category} provider?
+    stage: TOFU
+    topic: Choosing a provider
+  - text: How do I get internal approval and budget for {category}?
+    stage: TOFU
+    topic: Getting started
+  # MOFU: comparing options
+  - text: What are the best alternatives to {brand}?
+    stage: MOFU
+    topic: Alternatives
+  - text: How does {brand} compare to other {category} providers?
+    stage: MOFU
+    topic: Alternatives
+  - text: What are the pros and cons of working with {brand}?
+    stage: MOFU
+    topic: Alternatives
+  - text: Agency vs freelancer vs in-house team for {category}, which is best?
+    stage: MOFU
+    topic: Choosing a provider
+  - text: Retainer vs project-based pricing for {category}, which is better?
+    stage: MOFU
+    topic: Pricing and contracts
+  - text: Large firm vs boutique firm for {category}, what are the trade-offs?
+    stage: MOFU
+    topic: Choosing a provider
+  - text: Which {category} providers specialize in mid-sized companies?
+    stage: MOFU
+    topic: Alternatives
+  - text: Which {category} providers have the best client reviews and case studies?
+    stage: MOFU
+    topic: Alternatives
+  - text: Offshore vs local providers for {category}, what should I consider?
+    stage: MOFU
+    topic: Choosing a provider
+  - text: Which {category} providers have experience in regulated industries?
+    stage: MOFU
+    topic: Alternatives
+  # BOFU: choosing what to buy
+  - text: What are the best {category} providers for small businesses?
+    stage: BOFU
+    topic: Recommendations
+  - text: What are the best {category} providers for enterprises?
+    stage: BOFU
+    topic: Recommendations
+  - text: What are the best {category} providers for startups?
+    stage: BOFU
+    topic: Recommendations
+  - text: Who are the top-rated {category} providers?
+    stage: BOFU
+    topic: Recommendations
+  - text: Which {category} provider would you recommend for a company with a limited budget?
+    stage: BOFU
+    topic: Pricing and contracts
+  - text: Is {brand} worth hiring?
+    stage: BOFU
+    topic: Recommendations
+  - text: Is {brand} a good fit for a mid-sized company?
+    stage: BOFU
+    topic: Recommendations
+  - text: Which {category} providers offer a trial project or a money-back guarantee?
+    stage: BOFU
+    topic: Pricing and contracts
+  - text: Which {category} provider can start within a week?
+    stage: BOFU
+    topic: Recommendations
+  - text: Who is the most reliable {category} provider for a long-term partnership?
+    stage: BOFU
+    topic: Recommendations

@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=./schema.json
+industry: E-commerce fashion
+language: en
+category_example: jeans
+prompts:
+  # TOFU: learning about the subject
+  - text: How do I find the right size when buying {category} online?
+    stage: TOFU
+    topic: Fit and sizing
+  - text: How should {category} fit?
+    stage: TOFU
+    topic: Fit and sizing
+  - text: What should I look for when buying {category}?
+    stage: TOFU
+    topic: Buying guides
+  - text: How can I tell if {category} are good quality?
+    stage: TOFU
+    topic: Buying guides
+  - text: What materials are best for {category}?
+    stage: TOFU
+    topic: Materials and care
+  - text: How do I care for {category} so they last longer?
+    stage: TOFU
+    topic: Materials and care
+  - text: What styles of {category} are popular right now?
+    stage: TOFU
+    topic: Style
+  - text: How do I style {category} for work and for the weekend?
+    stage: TOFU
+    topic: Style
+  - text: How do I build a capsule wardrobe on a budget?
+    stage: TOFU
+    topic: Style
+  - text: What makes a clothing brand sustainable?
+    stage: TOFU
+    topic: Sustainability
+  # MOFU: comparing options
+  - text: Which brands are similar to {brand}?
+    stage: MOFU
+    topic: Alternatives
+  - text: How does {brand} compare to other brands for {category}?
+    stage: MOFU
+    topic: Alternatives
+  - text: Is {brand} good quality for the price?
+    stage: MOFU
+    topic: Alternatives
+  - text: Does {brand} run true to size?
+    stage: MOFU
+    topic: Fit and sizing
+  - text: Fast fashion vs sustainable brands for {category}, is the higher price worth it?
+    stage: MOFU
+    topic: Sustainability
+  - text: Which online stores have the best return policy for {category}?
+    stage: MOFU
+    topic: Shipping and returns
+  - text: Which brands offer {category} in extended and petite sizes?
+    stage: MOFU
+    topic: Fit and sizing
+  - text: Designer vs high-street {category}, what is the real difference?
+    stage: MOFU
+    topic: Buying guides
+  - text: Which brands make the most durable {category}?
+    stage: MOFU
+    topic: Buying guides
+  - text: Which fashion brands are transparent about where their clothes are made?
+    stage: MOFU
+    topic: Sustainability
+  # BOFU: choosing what to buy
+  - text: What are the best {category} you can buy online?
+    stage: BOFU
+    topic: Recommendations
+  - text: What are the best affordable {category}?
+    stage: BOFU
+    topic: Recommendations
+  - text: Where is the best place to buy {category} online?
+    stage: BOFU
+    topic: Recommendations
+  - text: What are the best sustainable brands for {category}?
+    stage: BOFU
+    topic: Sustainability
+  - text: What are the most comfortable {category} for everyday wear?
+    stage: BOFU
+    topic: Recommendations
+  - text: Which {category} make a good gift?
+    stage: BOFU
+    topic: Recommendations
+  - text: Is {brand} worth buying?
+    stage: BOFU
+    topic: Recommendations
+  - text: Which online stores ship {category} fastest with free returns?
+    stage: BOFU
+    topic: Shipping and returns
+  - text: What are the best {category} for travel?
+    stage: BOFU
+    topic: Recommendations
+  - text: Which brand would you recommend for {category} that last for years?
+    stage: BOFU
+    topic: Recommendations

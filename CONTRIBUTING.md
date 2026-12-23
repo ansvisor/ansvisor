@@ -9,6 +9,7 @@ Thank you for your interest in contributing to Ansvisor! This guide will help yo
 - **Code contributions** — fix a bug or implement a feature via pull request.
 - **Store connectors** — bring a store's or marketplace's products into the catalog; see [CONNECTORS.md](CONNECTORS.md).
 - **Integrations** — a CMS target for Send to CMS, an AI bot log source, a data read or an export; see [Adding an integration](docs/contributing/adding-an-integration.md).
+- **Prompt library** — add your industry's prompts for others to start from; see [prompts/library/README.md](prompts/library/README.md).
 - **Documentation** — improve guides, fix typos, add examples.
 
 ## Open in GitHub Codespaces

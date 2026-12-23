@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ansvisor/ansvisor/blob/main/prompts/library/schema.json",
+  "title": "Ansvisor prompt library file",
+  "description": "One industry's prompts for Prompts > Add prompt > From the library. See README.md in this folder.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["industry", "language", "prompts"],
+  "properties": {
+    "industry": {
+      "description": "The industry's name, as the picker shows it.",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 60,
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "language": {
+      "description": "The language the prompts are written in: an ISO 639-1 code, with an optional region (en, de, pt-BR).",
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+    },
+    "category_example": {
+      "description": "Optional. An example of what {category} stands for in this file, worded so the prompts read well with it. The picker shows it as a hint.",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 60,
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "prompts": {
+      "description": "The questions a buyer in this industry asks an AI assistant.",
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "stage"],
+        "properties": {
+          "text": {
+            "description": "The question, as a person would type it. {brand} and {category} are filled from the brand when the prompt is added.",
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 200,
+            "pattern": "^\\S(.*\\S)?$"
+          },
+          "stage": {
+            "description": "The funnel stage: TOFU (learning about the subject), MOFU (comparing options) or BOFU (choosing what to buy).",
+            "enum": ["TOFU", "MOFU", "BOFU"]
+          },
+          "topic": {
+            "description": "Optional. The topic the prompt is grouped under when it is added.",
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60,
+            "pattern": "^\\S(.*\\S)?$"
+          }
+        }
+      }
+    }
+  }
+}

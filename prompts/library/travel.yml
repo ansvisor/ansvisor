@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=./schema.json
+industry: Travel
+language: en
+category_example: hotels in Lisbon
+prompts:
+  # TOFU: learning about the subject
+  - text: How far in advance should I book {category}?
+    stage: TOFU
+    topic: Planning
+  - text: What should I know before booking {category} for the first time?
+    stage: TOFU
+    topic: Planning
+  - text: When is the cheapest time of year to book {category}?
+    stage: TOFU
+    topic: Prices and deals
+  - text: How do I avoid hidden fees when booking {category}?
+    stage: TOFU
+    topic: Prices and deals
+  - text: How do I plan a one-week trip on a tight budget?
+    stage: TOFU
+    topic: Planning
+  - text: What happens if my trip is cancelled, and how do I get a refund?
+    stage: TOFU
+    topic: Cancellations and refunds
+  - text: Is travel insurance worth it for a short trip?
+    stage: TOFU
+    topic: Cancellations and refunds
+  - text: How do I plan a trip with young children?
+    stage: TOFU
+    topic: Family travel
+  - text: How can I travel more sustainably?
+    stage: TOFU
+    topic: Planning
+  - text: What are the most common travel booking scams and how do I avoid them?
+    stage: TOFU
+    topic: Trust and safety
+  # MOFU: comparing options
+  - text: What are the best alternatives to {brand}?
+    stage: MOFU
+    topic: Alternatives
+  - text: How does {brand} compare to other sites for {category}?
+    stage: MOFU
+    topic: Alternatives
+  - text: Is {brand} reliable and safe to book with?
+    stage: MOFU
+    topic: Trust and safety
+  - text: Is it cheaper to book {category} directly or through a booking site?
+    stage: MOFU
+    topic: Prices and deals
+  - text: Which sites have the most flexible cancellation policy for {category}?
+    stage: MOFU
+    topic: Cancellations and refunds
+  - text: Package holiday vs booking everything separately, which is cheaper?
+    stage: MOFU
+    topic: Prices and deals
+  - text: Travel agent vs booking online, which is better for a complicated trip?
+    stage: MOFU
+    topic: Planning
+  - text: Which travel companies have the best customer service when something goes wrong?
+    stage: MOFU
+    topic: Trust and safety
+  - text: Which loyalty programs give the best value for {category}?
+    stage: MOFU
+    topic: Prices and deals
+  - text: Guided tour vs independent travel, what are the pros and cons?
+    stage: MOFU
+    topic: Planning
+  # BOFU: choosing what to buy
+  - text: What is the best site to book {category}?
+    stage: BOFU
+    topic: Recommendations
+  - text: Where can I find the best deals on {category}?
+    stage: BOFU
+    topic: Prices and deals
+  - text: What are the best {category} for families?
+    stage: BOFU
+    topic: Family travel
+  - text: What are the best {category} for couples?
+    stage: BOFU
+    topic: Recommendations
+  - text: What are the best {category} for solo travelers?
+    stage: BOFU
+    topic: Recommendations
+  - text: What are the best last-minute deals on {category}?
+    stage: BOFU
+    topic: Prices and deals
+  - text: Which company would you recommend for {category} with free cancellation?
+    stage: BOFU
+    topic: Cancellations and refunds
+  - text: Is {brand} worth it?
+    stage: BOFU
+    topic: Recommendations
+  - text: What are the best luxury {category} that are worth the money?
+    stage: BOFU
+    topic: Recommendations
+  - text: What are the best budget {category} with good reviews?
+    stage: BOFU
+    topic: Recommendations
