@@ -677,7 +677,7 @@ function CommunitiesTable({
         {open && (
           <TableRow className="bg-muted/30 hover:bg-muted/30">
             <TableCell colSpan={6}>
-              <p className="pb-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+              <p className="pb-1.5 text-[11px] font-medium text-muted-foreground">
                 {isUnknown ? t('topThreadsUnknown') : t('topThreads', { name: community.name })}
               </p>
               <ul className="flex flex-col gap-1">
@@ -933,6 +933,7 @@ export function SocialTab({
             <>
               <Select
                 value={channel}
+                items={cited.map((c) => ({ value: c.id, label: label(c.id) }))}
                 onValueChange={(value) => go({ channel: value as SocialChannelId })}
               >
                 <SelectTrigger className="h-8 w-auto gap-2 text-xs" aria-label={t('channelPicker')}>
@@ -1005,7 +1006,9 @@ export function SocialTab({
                         <span className="max-w-[220px] truncate text-[11px] text-muted-foreground">
                           {c.id === OTHER_CHANNEL
                             ? c.domains.slice(0, 3).join(', ')
-                            : countsLine(c)}
+                            : c.id === 'youtube'
+                              ? c.domains.join(', ')
+                              : countsLine(c)}
                         </span>
                       </div>
                     </div>
