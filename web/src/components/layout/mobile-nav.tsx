@@ -165,8 +165,6 @@ export function MobileNav() {
           ) : (
             <span className="font-semibold">{siteConfig.name}</span>
           )}
-          {/* Left of the sheet's close button, which sits at its top right. */}
-          <ThemeToggle className="ms-auto me-8" />
         </div>
         {/* The brand switcher, as the sidebar has it: the brands page and the
             brand's settings are reached from it. */}
@@ -375,24 +373,27 @@ export function MobileNav() {
         )}
         {/* Connect AI apps under the menu, as the sidebar has it: it opens its
             window, and this menu closes behind it. */}
-        {(footItems.length > 0 || connectAiApps) && (
-          <div className="space-y-1 p-2">
-            {footItems.map((item) => (
-              <FootNavLink
-                key={item.href}
-                item={item}
-                onNavigate={() => setOpen(false)}
-                className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
-              />
-            ))}
-            {connectAiApps && (
-              <ConnectAiAppsItem
-                onOpen={() => setOpen(false)}
-                className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
-              />
-            )}
+        <div className="space-y-1 p-2">
+          {footItems.map((item) => (
+            <FootNavLink
+              key={item.href}
+              item={item}
+              onNavigate={() => setOpen(false)}
+              className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
+            />
+          ))}
+          {connectAiApps && (
+            <ConnectAiAppsItem
+              onOpen={() => setOpen(false)}
+              className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
+            />
+          )}
+          {/* The theme at the foot of the menu, as the sidebar has it (the
+                owner, 23 Dec 2026), not beside the sheet's close button. */}
+          <div className="flex justify-end" data-slot="mobile-nav-foot-buttons">
+            <ThemeToggle tooltip={false} />
           </div>
-        )}
+        </div>
         <div className="border-t p-2">
           <UserProfileNavItem onClick={() => setOpen(false)} />
         </div>
