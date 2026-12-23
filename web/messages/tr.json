@@ -11315,6 +11315,22 @@
       "notScoredTitle": "Puana dahil değil",
       "notScored": "{signals}: yalnızca bilgilendirme amaçlı gösterilmektedir."
     },
+    "comparison": {
+      "title": "Öncekiyle karşılaştır",
+      "improved": "İyileşti",
+      "worse": "Kötüleşti",
+      "added": "Yeni sinyaller",
+      "applicability": "Uygulanabilirlik değişti",
+      "unchanged": "Değişmedi",
+      "missing": "Daha önce kontrol edilmedi",
+      "none": "Hiçbir sinyalin durumu değişmedi.",
+      "before": "Önceki sonuç",
+      "after": "Güncel sonuç",
+      "fail": "Başarısız",
+      "warn": "Uyarı",
+      "na": "Uygulanamaz",
+      "pass": "Başarılı"
+    },
     "signalsEvaluated": "sinyal değerlendirildi",
     "recent": {
       "question": "{minutes} dakika önce denetlendi. Açılsın mı, yeniden mi denetlensin?",

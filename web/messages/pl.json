@@ -11312,6 +11312,22 @@
       "notScoredTitle": "Nieuwzględnione w ocenie",
       "notScored": "{signals}: wyświetlane wyłącznie w celach informacyjnych."
     },
+    "comparison": {
+      "title": "Porównaj z poprzednim",
+      "improved": "Poprawione",
+      "worse": "Pogorszone",
+      "added": "Nowe sygnały",
+      "applicability": "Zmieniona stosowalność",
+      "unchanged": "Bez zmian",
+      "missing": "Wcześniej nie sprawdzano",
+      "none": "Żaden status sygnału się nie zmienił.",
+      "before": "Poprzedni wynik",
+      "after": "Obecny wynik",
+      "fail": "Niezaliczone",
+      "warn": "Ostrzeżenie",
+      "na": "Nie dotyczy",
+      "pass": "Zaliczone"
+    },
     "signalsEvaluated": "ocenionych sygnałów",
     "recent": {
       "question": "Audytowano {minutes} min temu. Otworzyć czy audytować ponownie?",

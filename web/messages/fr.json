@@ -11331,6 +11331,22 @@
       "notScoredTitle": "Non inclus dans le score",
       "notScored": "{signals} : affiché à titre informatif uniquement."
     },
+    "comparison": {
+      "title": "Comparer avec le précédent",
+      "improved": "En amélioration",
+      "worse": "En dégradation",
+      "added": "Nouveaux signaux",
+      "applicability": "Applicabilité modifiée",
+      "unchanged": "Inchangé",
+      "missing": "Non vérifié auparavant",
+      "none": "Aucun statut de signal n'a changé.",
+      "before": "Résultat précédent",
+      "after": "Résultat actuel",
+      "fail": "Échec",
+      "warn": "Avertissement",
+      "na": "Non applicable",
+      "pass": "Réussi"
+    },
     "signalsEvaluated": "signaux évalués",
     "recent": {
       "question": "Audité il y a {minutes} min. Ouvrir ou auditer à nouveau ?",

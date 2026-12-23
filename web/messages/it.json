@@ -11327,6 +11327,22 @@
       "notScoredTitle": "Non incluso nel punteggio",
       "notScored": "{signals}: mostrato solo a scopo informativo."
     },
+    "comparison": {
+      "title": "Confronta con il precedente",
+      "improved": "Migliorati",
+      "worse": "Peggiorati",
+      "added": "Nuovi segnali",
+      "applicability": "Applicabilità cambiata",
+      "unchanged": "Invariati",
+      "missing": "Non controllato prima",
+      "none": "Nessuno stato dei segnali è cambiato.",
+      "before": "Risultato precedente",
+      "after": "Risultato attuale",
+      "fail": "Non superato",
+      "warn": "Avviso",
+      "na": "Non applicabile",
+      "pass": "Superato"
+    },
     "signalsEvaluated": "segnali valutati",
     "recent": {
       "question": "Audit completato {minutes} min fa. Vuoi aprirlo o eseguire di nuovo l'Audit?",
