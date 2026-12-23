@@ -26,6 +26,13 @@ import {
   type YoutubePage,
   type YoutubeVideo,
 } from '@/lib/citations/youtube';
+import {
+  groupSocialUrls,
+  SOCIAL_CHANNEL_IDS,
+  type SocialChannelId,
+  type SocialPage,
+  type SocialPost,
+} from '@/lib/citations/social-channels';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1054,6 +1061,393 @@ export async function getCitationYoutubePrompts(
   return [...prompts.values()]
     .sort((a, b) => b.answers - a.answers || a.promptText.localeCompare(b.promptText))
     .slice(0, YOUTUBE_PROMPT_LIMIT);
+}
+
+// ─── Social (#3647) ───────────────────────────────────────────────────────────
+
+/** The social addresses read for the view: past them the long tail is a cited-once post. */
+const SOCIAL_URL_LIMIT = 3000;
+/** Domains a channel map may carry: the page sends the ones it saw cited. */
+const SOCIAL_DOMAIN_LIMIT = 500;
+/** Days of each channel's trend line, and as many before them for its change. */
+const SOCIAL_TREND_DAYS = 30;
+
+/** A channel's (or community's) citations over the trend window. */
+export interface CitationSocialTrend {
+  /** Citations per day, oldest first, SOCIAL_TREND_DAYS of them. */
+  days: number[];
+  /** Citations over those days. */
+  last: number;
+  /** Citations over as many days before them. */
+  previous: number;
+}
+
+/** Of the answers citing a channel, those naming the brand and each competitor. */
+export interface CitationSocialShare {
+  answers: number;
+  brand: number;
+  /** By competitor id. */
+  competitors: Record<string, number>;
+}
+
+export interface CitationSocial {
+  /** Cited posts across the channels, folded across their addresses, most cited first. */
+  posts: SocialPost[];
+  /** Cited pages without a post: profiles, companies, communities. */
+  pages: SocialPage[];
+  /** Per channel id; null before 00664 is applied. */
+  trends: Record<string, CitationSocialTrend> | null;
+  /**
+   * Per channel id, over the range; null before 00664, or when a filter needs
+   * the raw answers (a single prompt, the latest run with none recorded).
+   */
+  shares: Record<string, CitationSocialShare> | null;
+  /** Per Reddit community, lowercased; null before 00664. */
+  communityTrends: Record<string, CitationSocialTrend> | null;
+  /** The brand's competitors, for the shares' names. */
+  competitors: Array<{ id: string; name: string }>;
+}
+
+/** The channel map the page sends, kept to known channels and domain-shaped strings. */
+function socialChannelMap(raw: unknown): Record<string, string[]> {
+  const map: Record<string, string[]> = {};
+  if (!raw || typeof raw !== 'object') return map;
+  let count = 0;
+  for (const id of SOCIAL_CHANNEL_IDS) {
+    const list = (raw as Record<string, unknown>)[id];
+    if (!Array.isArray(list)) continue;
+    const domains = [
+      ...new Set(
+        list
+          .filter((d): d is string => typeof d === 'string')
+          .map((d) => normalizeDomain(d))
+          .filter((d) => /^[a-z0-9.-]+\.[a-z0-9-]+$/.test(d)),
+      ),
+    ].slice(0, Math.max(0, SOCIAL_DOMAIN_LIMIT - count));
+    count += domains.length;
+    if (domains.length > 0) map[id] = domains;
+  }
+  return map;
+}
+
+/** The days of a trend window, ending dayTo, oldest first. */
+function trendDays(dayTo: string, count: number): string[] {
+  const end = new Date(`${dayTo}T00:00:00Z`);
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(end);
+    d.setUTCDate(d.getUTCDate() - (count - 1 - i));
+    return d.toISOString().slice(0, 10);
+  });
+}
+
+/** Rows of one key's citations per day, folded to trend lines. */
+function foldTrends(
+  rows: Array<{ key: string; day: string; citations: number }>,
+  days: string[],
+): Record<string, CitationSocialTrend> {
+  const index = new Map(days.map((day, i) => [day, i]));
+  const series = new Map<string, number[]>();
+  for (const row of rows) {
+    const i = index.get(String(row.day).slice(0, 10));
+    if (i === undefined || !row.key) continue;
+    let list = series.get(row.key);
+    if (!list) {
+      list = days.map(() => 0);
+      series.set(row.key, list);
+    }
+    list[i] += Number(row.citations) || 0;
+  }
+  const split = days.length - SOCIAL_TREND_DAYS;
+  const out: Record<string, CitationSocialTrend> = {};
+  for (const [key, list] of series) {
+    const recent = list.slice(split);
+    out[key] = {
+      days: recent,
+      last: recent.reduce((a, b) => a + b, 0),
+      previous: list.slice(0, split).reduce((a, b) => a + b, 0),
+    };
+  }
+  return out;
+}
+
+/**
+ * Citations › Social (#3647): the posts and pages AI answers cite on the
+ * social and community channels, under the tab's filters, each post folded
+ * across its addresses; each channel's 30-day trend; and, over the range,
+ * its answers naming the brand and each competitor. The page sends each
+ * channel's cited domains (it classifies "Other communities"), so the URL
+ * list's own functions are narrowed to them, and citation_social_channels_daily
+ * (00664) reads the trends and shares from the daily rollups. Read from the
+ * stored citations only, as the member; the functions check the brand is
+ * theirs. No call to any social site and no model.
+ */
+export async function getCitationSocial(
+  brandId: string,
+  filters: CitationsFilters,
+  channels: Record<string, string[]>,
+): Promise<CitationSocial> {
+  const supabase = await dbClient();
+  const map = socialChannelMap(channels);
+  const domains = Object.values(map).flat();
+  const [window, { data: competitorRows }] = await Promise.all([
+    rollupWindow(supabase, brandId, filters),
+    supabase.from('competitors').select('id, name').eq('brand_id', brandId),
+  ]);
+  const competitors = ((competitorRows ?? []) as Array<{ id: string; name: string | null }>).map(
+    (c) => ({ id: c.id, name: (c.name || '').trim() || 'Competitor' }),
+  );
+  if (domains.length === 0) {
+    return { posts: [], pages: [], trends: {}, shares: {}, communityTrends: {}, competitors };
+  }
+
+  const rawArgs = window
+    ? null
+    : overviewArgs(brandId, filters, await resolveTopicPromptIds(supabase, filters));
+  const daily = window ? dailyArgs(brandId, filters, window) : null;
+  const args = { ...(daily ?? rawArgs!), p_limit: SOCIAL_URL_LIMIT, p_domains: domains };
+
+  // The trend: the 30 days ending with the range (today for all time), and
+  // the 30 before them for its change, under the platform, country and topic
+  // filters, as Source classes' trend.
+  const dayTo = window?.dayTo ?? new Date().toISOString().slice(0, 10);
+  const days = trendDays(dayTo, SOCIAL_TREND_DAYS * 2);
+  const reddit = map.reddit ?? null;
+
+  const [urlRows, channelRes] = await Promise.all([
+    readCitationList<UrlAggRow>({
+      jsonFunction: daily ? 'citations_urls_daily_json' : 'citations_urls_json',
+      // Literal names in each branch: the subscription guard's scan reads the
+      // function name to tell a read from a write.
+      json: () =>
+        daily
+          ? supabase.rpc('citations_urls_daily_json', args)
+          : supabase.rpc('citations_urls_json', args),
+      page: (from, to) =>
+        (daily ? supabase.rpc('citations_urls_daily', args) : supabase.rpc('citations_urls', args))
+          .order('total_citations', { ascending: false })
+          .order('url', { ascending: true })
+          .range(from, to),
+      maxRows: SOCIAL_URL_LIMIT,
+    }),
+    supabase.rpc('citation_social_channels_daily', {
+      p_brand_id: brandId,
+      p_day_from: window?.dayFrom ?? null,
+      p_day_to: window?.dayTo ?? null,
+      p_trend_from: days[0],
+      p_trend_to: dayTo,
+      p_channels: map,
+      p_models: modelFilterList(filters.platforms) ?? undefined,
+      p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+      p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+      p_reddit_domains: reddit ?? undefined,
+    }),
+  ]);
+
+  const channelOf = new Map<string, string>();
+  for (const [id, list] of Object.entries(map)) for (const d of list) channelOf.set(d, id);
+  const { posts, pages } = groupSocialUrls(
+    urlRows.map((row) => ({
+      url: row.url,
+      domain: normalizeDomain(row.domain || row.url),
+      title: row.title,
+      totalCitations: Number(row.total_citations),
+      resultsCiting: Number(row.results_citing),
+      models: row.models ?? [],
+    })),
+    (domain) => (channelOf.get(domain) as SocialChannelId | undefined) ?? null,
+  );
+
+  // Before 00664 the list stands alone: no trend, no shares.
+  if (channelRes.error?.code === 'PGRST202') {
+    return { posts, pages, trends: null, shares: null, communityTrends: null, competitors };
+  }
+  if (channelRes.error) throw new Error(channelRes.error.message);
+  const read = (channelRes.data ?? {}) as {
+    days?: Array<{ channel: string; day: string; citations: number }>;
+    answers?: Array<{ channel: string; answers: number }>;
+    brand?: Array<{ channel: string; answers: number }>;
+    competitors?: Array<{ channel: string; competitor_id: string; answers: number }>;
+    community_days?: Array<{ community: string; day: string; citations: number }>;
+  };
+
+  const trends = foldTrends(
+    (read.days ?? []).map((r) => ({ key: r.channel, day: r.day, citations: r.citations })),
+    days,
+  );
+  const communityTrends = foldTrends(
+    (read.community_days ?? []).map((r) => ({
+      key: r.community,
+      day: r.day,
+      citations: r.citations,
+    })),
+    days,
+  );
+  // The rollups keep whole days: a range they can't answer (a single prompt)
+  // has no shares rather than the wrong ones.
+  let shares: Record<string, CitationSocialShare> | null = null;
+  if (window) {
+    shares = {};
+    const share = (id: string) => (shares![id] ??= { answers: 0, brand: 0, competitors: {} });
+    for (const r of read.answers ?? []) share(r.channel).answers += Number(r.answers) || 0;
+    for (const r of read.brand ?? []) share(r.channel).brand += Number(r.answers) || 0;
+    const known = new Set(competitors.map((c) => c.id));
+    for (const r of read.competitors ?? []) {
+      if (!known.has(r.competitor_id)) continue;
+      const entry = share(r.channel);
+      entry.competitors[r.competitor_id] =
+        (entry.competitors[r.competitor_id] ?? 0) + (Number(r.answers) || 0);
+    }
+  }
+  return { posts, pages, trends, shares, communityTrends, competitors };
+}
+
+/** The prompts a social post is cited on, under the tab's filters. */
+export interface CitationSocialPrompt {
+  promptId: string;
+  promptText: string;
+  /** Answers to it citing the post. */
+  answers: number;
+  /** Of those, the answers that name the brand. */
+  named: number;
+  /** The platforms (models) of those answers. */
+  models: string[];
+}
+
+/** The prompts listed under a post, and the addresses a post may carry. */
+const SOCIAL_PROMPT_LIMIT = 10;
+const SOCIAL_POST_URL_LIMIT = 50;
+
+/**
+ * Citations › Social: the prompts one post is cited on most (#3647), read
+ * when its row is opened. The page sends the post's stored addresses; the
+ * brand's stored addresses on their domains (citation_url_candidates) are
+ * matched against them, and the ones found go to citation_url_occurrences
+ * under the tab's filters. Both functions check the brand is the member's;
+ * an address the brand never cited reads as no prompts.
+ */
+export async function getCitationSocialPrompts(
+  brandId: string,
+  urls: string[],
+  filters: CitationsFilters,
+): Promise<CitationSocialPrompt[]> {
+  const wanted = new Set(
+    (Array.isArray(urls) ? urls : [])
+      .filter((u): u is string => typeof u === 'string')
+      .slice(0, SOCIAL_POST_URL_LIMIT),
+  );
+  const domains = [...new Set([...wanted].map((u) => normalizeDomain(u)).filter(Boolean))];
+  if (domains.length === 0) return [];
+  const supabase = await dbClient();
+
+  const candidates = await Promise.all(
+    domains.map((domain) =>
+      readAllRpcRows<{ id: number; url: string }>((from, to) =>
+        supabase
+          .rpc('citation_url_candidates', { p_brand_id: brandId, p_domain: domain })
+          .order('id', { ascending: true })
+          .range(from, to),
+      ),
+    ),
+  );
+  const urlIds = candidates
+    .flat()
+    .filter((row) => wanted.has(row.url))
+    .map((row) => row.id);
+  if (urlIds.length === 0) return [];
+
+  const args = {
+    ...overviewArgs(brandId, filters, await resolveTopicPromptIds(supabase, filters)),
+    p_url_ids: urlIds,
+  };
+  const occurrences = await readAllRpcRows<{
+    result_id: string;
+    prompt_id: string;
+    prompt_text: string | null;
+    platform: string | null;
+    model_used: string | null;
+    brand_mentioned: boolean | null;
+  }>((from, to) =>
+    supabase
+      .rpc('citation_url_occurrences', args)
+      .order('result_id', { ascending: true })
+      .range(from, to),
+  );
+
+  const prompts = new Map<string, CitationSocialPrompt & { seen: Set<string> }>();
+  for (const row of occurrences) {
+    if (!row.prompt_id) continue;
+    let entry = prompts.get(row.prompt_id);
+    if (!entry) {
+      entry = {
+        promptId: row.prompt_id,
+        promptText: row.prompt_text ?? '',
+        answers: 0,
+        named: 0,
+        models: [],
+        seen: new Set(),
+      };
+      prompts.set(row.prompt_id, entry);
+    }
+    // One answer citing two of the post's addresses is one answer.
+    if (entry.seen.has(row.result_id)) continue;
+    entry.seen.add(row.result_id);
+    entry.answers += 1;
+    if (row.brand_mentioned) entry.named += 1;
+    const model = row.model_used || row.platform;
+    if (model && !entry.models.includes(model)) entry.models.push(model);
+  }
+  return [...prompts.values()]
+    .map(({ seen: _seen, ...entry }) => ({ ...entry, models: entry.models.sort() }))
+    .sort((a, b) => b.answers - a.answers || a.promptText.localeCompare(b.promptText))
+    .slice(0, SOCIAL_PROMPT_LIMIT);
+}
+
+/** One Reddit community's answers naming the brand and each competitor. */
+export interface CitationRedditCommunity {
+  /** Lowercased, as `/r/<name>` writes it. */
+  name: string;
+  answers: number;
+  brand: number;
+  /** By competitor id. */
+  competitors: Record<string, number>;
+}
+
+/**
+ * Citations › Social › Reddit communities (#3647): per community, the
+ * answers of the range citing it, and those naming the brand and each
+ * competitor, read when the Communities view opens. The page sends Reddit's
+ * cited domains; citation_reddit_communities (00664) reads the answers, as
+ * the member (it checks the brand is theirs). Null before 00664 is applied.
+ */
+export async function getCitationRedditCommunities(
+  brandId: string,
+  filters: CitationsFilters,
+  domains: string[],
+): Promise<CitationRedditCommunity[] | null> {
+  const list = socialChannelMap({ reddit: domains }).reddit ?? [];
+  if (list.length === 0) return [];
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('citation_reddit_communities', {
+    ...overviewArgs(brandId, filters, await resolveTopicPromptIds(supabase, filters)),
+    p_domains: list,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return (
+    (data ?? []) as Array<{
+      community: string;
+      answers: number;
+      brand: number;
+      competitors: Record<string, number> | null;
+    }>
+  ).map((row) => ({
+    name: row.community,
+    answers: Number(row.answers) || 0,
+    brand: Number(row.brand) || 0,
+    competitors: Object.fromEntries(
+      Object.entries(row.competitors ?? {}).map(([id, n]) => [id, Number(n) || 0]),
+    ),
+  }));
 }
 
 // ─── Existence check (#485) ───────────────────────────────────────────────────

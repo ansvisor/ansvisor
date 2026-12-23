@@ -49,6 +49,10 @@ export const VISIBILITY_READS = [
   // Citations › YouTube (#3535): the videos, and one video's prompts.
   'citationYoutube',
   'citationYoutubePrompts',
+  // Citations › Social (#3647): the channels, one post's prompts, Reddit's communities.
+  'citationSocial',
+  'citationSocialPrompts',
+  'citationRedditCommunities',
   'hasCitations',
   // Product Visibility (Visibility's fourth tab).
   'shoppingMarket',
@@ -112,6 +116,12 @@ export const getCitationOutreach = via<typeof citations.getCitationOutreach>('ci
 export const getCitationYoutube = via<typeof citations.getCitationYoutube>('citationYoutube');
 export const getCitationYoutubePrompts =
   via<typeof citations.getCitationYoutubePrompts>('citationYoutubePrompts');
+export const getCitationSocial = via<typeof citations.getCitationSocial>('citationSocial');
+export const getCitationSocialPrompts =
+  via<typeof citations.getCitationSocialPrompts>('citationSocialPrompts');
+export const getCitationRedditCommunities = via<typeof citations.getCitationRedditCommunities>(
+  'citationRedditCommunities',
+);
 export const brandHasCitations = via<typeof citations.brandHasCitations>('hasCitations');
 
 // Product Visibility.

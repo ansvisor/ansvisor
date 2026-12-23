@@ -51,6 +51,7 @@ import {
   type CitationGapDomain,
   type CitationOutreach,
   type CitationYoutube,
+  type CitationSocial,
 } from '@/lib/actions/citations';
 import {
   brandHasCitations,
@@ -60,6 +61,7 @@ import {
   getCitationGaps,
   getCitationOutreach,
   getCitationsOverview,
+  getCitationSocial,
   getCitationYoutube,
   getTopics,
 } from '@/lib/visibility-reads';
@@ -120,6 +122,13 @@ import { CitationsSummaryLine } from './_summary-line';
 import { MarketUgcCard, SourceClassesCard } from './_source-classes';
 import { OutreachListTab } from './_outreach-list';
 import { YoutubeTab, type YoutubeView } from './_youtube-tab';
+import { SocialTab, type SocialViewState } from './_social-tab';
+import {
+  groupRedditCommunities,
+  OTHER_CHANNEL,
+  channelName,
+  socialChannelSummaries,
+} from '@/lib/citations/social-channels';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -796,7 +805,7 @@ function triggerDownload(csv: string, filename: string) {
 
 const SOURCE_SCOPE_VALUES = ['own', 'competitors', 'third_party', 'all'] as const;
 
-type SourceTab = 'domains' | 'urls' | 'gaps' | 'outreach' | 'youtube';
+type SourceTab = 'domains' | 'urls' | 'gaps' | 'outreach' | 'youtube' | 'social';
 
 /** One cell's list for the Outreach CSV: an entry a line. */
 const csvList = (values: string[]) => values.join('\n');
@@ -1244,10 +1253,69 @@ export default function CitationsPage() {
   }, [activeBrandId, gapFilters, urlRead, youtubeOpened, youtubeAttempt, cache]);
   const youtubeVideos = youtube?.videos ?? [];
   const youtubePager = usePagination(youtubeVideos.length, JSON.stringify(gapFilters));
+  // Citations › Social (#3647): each channel's figures from the domains the
+  // overview read (no read of its own); its posts, trends and shares read
+  // once the tab is first opened, then again when the scoping filters or the
+  // cited channels' domains change. Not while the overview is reading, so
+  // new filters read once, with their own domains.
+  const socialChannels = useMemo(() => socialChannelSummaries(data?.rows ?? []), [data]);
+  const socialChannelMap = useMemo(
+    () => Object.fromEntries(socialChannels.map((c) => [c.id, c.domains])),
+    [socialChannels],
+  );
+  const socialChannelsKey = JSON.stringify(socialChannelMap);
+  const [socialOpened, setSocialOpened] = useState(false);
+  const [social, setSocial] = useState<CitationSocial | null>(null);
+  const [socialLoading, setSocialLoading] = useState(false);
+  const [socialFailed, setSocialFailed] = useState(false);
+  const [socialAttempt, setSocialAttempt] = useState(0);
+  const [socialView, setSocialView] = useState<SocialViewState>({
+    view: 'channels',
+    channel: 'reddit',
+    postView: 'posts',
+  });
+  useEffect(() => {
+    if (!activeBrandId || !urlRead || !socialOpened || isLoading) return;
+    let cancelled = false;
+    const key = readKey('citationSocial', activeBrandId, pickedOf(gapFilters), socialChannelsKey);
+    const kept = cache.get<CitationSocial>(key);
+    if (kept) setSocial(kept);
+    setSocialLoading(!kept);
+    setSocialFailed(false);
+    getCitationSocial(activeBrandId, gapFilters, JSON.parse(socialChannelsKey))
+      .then((res) => {
+        cache.set(key, res);
+        if (!cancelled) setSocial(res);
+      })
+      .catch(() => {
+        // Said as a failed read, with Retry; a list kept from before stays.
+        if (!cancelled && !kept) setSocialFailed(true);
+      })
+      .finally(() => {
+        if (!cancelled) setSocialLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    activeBrandId,
+    gapFilters,
+    urlRead,
+    socialOpened,
+    socialAttempt,
+    socialChannelsKey,
+    isLoading,
+    cache,
+  ]);
+  const socialPosts = useMemo(
+    () => (social?.posts ?? []).filter((p) => p.channel === socialView.channel),
+    [social, socialView.channel],
+  );
 
   const openSourceTab = (tab: SourceTab) => {
     if (tab === 'outreach') setOutreachOpened(true);
     if (tab === 'youtube') setYoutubeOpened(true);
+    if (tab === 'social') setSocialOpened(true);
     setSourceTab(tab);
   };
 
@@ -1478,8 +1546,100 @@ export default function CitationsPage() {
         })),
       };
     }
+    if (sourceTab === 'social' && social) {
+      // The view on screen: the channels side by side, or one channel's
+      // posts, Reddit's communities or the channel's pages.
+      const channelLabel = (id: string) =>
+        id === OTHER_CHANNEL ? t('page.social.otherCommunities') : (channelName(id as never) ?? id);
+      if (socialView.view === 'channels') {
+        return {
+          headers: [
+            'channel',
+            'total_citations',
+            'results_citing',
+            'citations_last_30_days',
+            'citations_previous_30_days',
+            'answers_naming_brand_pct',
+            'domains',
+          ],
+          rows: socialChannels.map((c) => {
+            const share = social.shares?.[c.id];
+            const trend = social.trends?.[c.id];
+            return {
+              channel: channelLabel(c.id),
+              total_citations: c.citations,
+              results_citing: c.answers,
+              citations_last_30_days: trend?.last ?? '',
+              citations_previous_30_days: trend?.previous ?? '',
+              answers_naming_brand_pct:
+                share && share.answers > 0
+                  ? Math.min(100, Math.round((share.brand / share.answers) * 100))
+                  : '',
+              domains: c.domains.join(', '),
+            };
+          }),
+        };
+      }
+      if (socialView.postView === 'communities' && socialView.channel === 'reddit') {
+        const { communities } = groupRedditCommunities(social.posts, social.pages);
+        return {
+          headers: ['community', 'total_citations', 'results_citing', 'threads', 'top_thread'],
+          rows: communities.map((c) => ({
+            community: `r/${c.name}`,
+            total_citations: c.citations,
+            results_citing: c.answers,
+            threads: c.posts.length,
+            top_thread: c.posts[0]?.url ?? '',
+          })),
+        };
+      }
+      if (socialView.postView === 'pages') {
+        return {
+          headers: ['url', 'title', 'profile', 'total_citations', 'results_citing', 'models'],
+          rows: social.pages
+            .filter((p) => p.channel === socialView.channel)
+            .map((p) => ({
+              url: p.url,
+              title: p.title,
+              profile: p.label ?? '',
+              total_citations: p.citations,
+              results_citing: p.answers,
+              models: p.models.join(', '),
+            })),
+        };
+      }
+      return {
+        headers: [
+          'channel',
+          'url',
+          'title',
+          'community',
+          'short_link',
+          'total_citations',
+          'results_citing',
+          'models',
+          'cited_urls',
+        ],
+        rows: socialPosts.map((p) => ({
+          channel: channelLabel(p.channel),
+          url: p.url,
+          title: p.title,
+          community: p.community ? `r/${p.community}` : '',
+          short_link: p.isShort,
+          total_citations: p.citations,
+          results_citing: p.answers,
+          models: p.models.join(', '),
+          cited_urls: csvList(p.urls),
+        })),
+      };
+    }
     throw new Error('No export for this tab.');
   }, [
+    social,
+    socialView,
+    socialChannels,
+    socialPosts,
+    t,
     youtube,
     youtubeView,
     sourceTab,
@@ -1570,7 +1730,26 @@ export default function CitationsPage() {
                   ),
                   total: youtubeVideos.length,
                 }
-              : {};
+              : sourceTab === 'social' && social
+                ? socialView.view === 'channels'
+                  ? {
+                      rows: viewRows(socialChannels, (row) => ({
+                        ref: row.id,
+                        label:
+                          row.id === OTHER_CHANNEL
+                            ? t('page.social.otherCommunities')
+                            : (channelName(row.id) ?? row.id),
+                      })),
+                      total: socialChannels.length,
+                    }
+                  : {
+                      rows: viewRows(socialPosts.slice(0, 25), (row) => ({
+                        ref: row.url,
+                        label: row.title || row.url,
+                      })),
+                      total: socialPosts.length,
+                    }
+                : {};
   useChatPageContext(
     brand
       ? {
@@ -1629,7 +1808,8 @@ export default function CitationsPage() {
     ((sourceTab === 'domains' || sourceTab === 'urls') && (loadFailed || !data)) ||
     (sourceTab === 'gaps' && (gapsLoading || gapsFailed || !gaps)) ||
     (sourceTab === 'outreach' && (outreachLoading || outreachFailed || !outreach)) ||
-    (sourceTab === 'youtube' && (youtubeLoading || youtubeFailed || !youtube));
+    (sourceTab === 'youtube' && (youtubeLoading || youtubeFailed || !youtube)) ||
+    (sourceTab === 'social' && (socialLoading || socialFailed || !social));
 
   if (!brand) {
     return (
@@ -1787,6 +1967,7 @@ export default function CitationsPage() {
                     <TabsTrigger value="gaps">{t('page.tabGaps')}</TabsTrigger>
                     <TabsTrigger value="outreach">{t('page.tabOutreach')}</TabsTrigger>
                     <TabsTrigger value="youtube">{t('page.tabYoutube')}</TabsTrigger>
+                    <TabsTrigger value="social">{t('page.tabSocial')}</TabsTrigger>
                   </TabsList>
                   {/* keepMounted: data is already in memory, so mount these panels
                     once and make switching a pure CSS visibility toggle (#299).
@@ -1870,6 +2051,23 @@ export default function CitationsPage() {
                       start={youtubePager.start}
                       end={youtubePager.end}
                       onPage={youtubePager.setPage}
+                    />
+                  </TabsContent>
+                  <TabsContent value="social" className="mt-4">
+                    <SocialTab
+                      brandId={activeBrandId ?? ''}
+                      filters={gapFilters}
+                      loading={socialLoading}
+                      social={social}
+                      failed={socialFailed}
+                      onRetry={() => setSocialAttempt((n) => n + 1)}
+                      channels={socialChannels}
+                      totalCitations={totals?.citations ?? 0}
+                      state={socialView}
+                      onState={setSocialView}
+                      onOpenYoutube={() => openSourceTab('youtube')}
+                      brandName={brand.name}
+                      brandNames={[brand.name, ...(brand.aliases ?? [])]}
                     />
                   </TabsContent>
                 </Tabs>
