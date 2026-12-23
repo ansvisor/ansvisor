@@ -26570,6 +26570,32 @@
     },
     "saved": "Pulpit zapisany",
     "deleted": "Pulpit usunięty",
-    "reload": "Odśwież"
+    "reload": "Odśwież",
+    "public": {
+      "metaTitle": "Udostępniony pulpit",
+      "unavailableTitle": "Ten link do pulpitu nie działa",
+      "unavailableBody": "Mógł wygasnąć albo zostać wyłączony. Poproś osobę, która go wysłała, o nowy link.",
+      "failedTitle": "Nie udało się otworzyć tego pulpitu",
+      "failedBody": "Coś poszło nie tak po naszej stronie. Spróbuj ponownie za kilka minut.",
+      "byAnsvisor": "Pulpit przygotowany w Ansvisor"
+    },
+    "share": {
+      "open": "Link publiczny",
+      "title": "Udostępnij link publiczny",
+      "description": "Każdy, kto ma link, widzi ten pulpit z aktualnymi danymi bez logowania, dopóki link nie wygaśnie lub go nie wyłączysz. Nie widzi niczego więcej z Twojego obszaru roboczego.",
+      "ranges": "Zakresy dat do wyboru dla odbiorcy",
+      "opensOn": "Otwiera się na",
+      "allowCsv": "Zezwalaj na pobieranie CSV",
+      "links": "Linki do tego pulpitu",
+      "notAllowed": "Tylko administratorzy i menedżerowie z dostępem do tej marki mogą udostępniać jej pulpity.",
+      "summary": "Zakresy: {ranges}",
+      "csvOn": "CSV dozwolone"
+    },
+    "team": {
+      "share": "Udostępnij zespołowi",
+      "makePrivate": "Ustaw jako prywatny",
+      "shared": "Udostępniono zespołowi",
+      "private": "Teraz tylko Ty widzisz ten pulpit"
+    }
   }
 }

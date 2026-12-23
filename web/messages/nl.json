@@ -26576,6 +26576,32 @@
     },
     "saved": "Dashboard opgeslagen",
     "deleted": "Dashboard verwijderd",
-    "reload": "Opnieuw laden"
+    "reload": "Opnieuw laden",
+    "public": {
+      "metaTitle": "Gedeeld dashboard",
+      "unavailableTitle": "Deze dashboardlink werkt niet",
+      "unavailableBody": "Hij is misschien verlopen of uitgeschakeld. Vraag degene die hem stuurde om een nieuwe link.",
+      "failedTitle": "Dit dashboard kon niet worden geopend",
+      "failedBody": "Er ging iets mis aan onze kant. Probeer het over een paar minuten opnieuw.",
+      "byAnsvisor": "Dashboard gemaakt met Ansvisor"
+    },
+    "share": {
+      "open": "Openbare link",
+      "title": "Een openbare link delen",
+      "description": "Iedereen met de link ziet dit dashboard met actuele gegevens, zonder in te loggen, tot de link verloopt of u hem uitschakelt. Verder ziet diegene niets van uw werkruimte.",
+      "ranges": "Periodes die de kijker kan kiezen",
+      "opensOn": "Opent op",
+      "allowCsv": "CSV-downloads toestaan",
+      "links": "Links naar dit dashboard",
+      "notAllowed": "Alleen beheerders en managers met toegang tot dit merk kunnen de dashboards ervan delen.",
+      "summary": "Periodes: {ranges}",
+      "csvOn": "CSV toegestaan"
+    },
+    "team": {
+      "share": "Delen met team",
+      "makePrivate": "Privé maken",
+      "shared": "Gedeeld met uw team",
+      "private": "Alleen u ziet dit dashboard nu"
+    }
   }
 }

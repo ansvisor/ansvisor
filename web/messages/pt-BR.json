@@ -26581,6 +26581,32 @@
     },
     "saved": "Painel salvo",
     "deleted": "Painel excluído",
-    "reload": "Recarregar"
+    "reload": "Recarregar",
+    "public": {
+      "metaTitle": "Painel compartilhado",
+      "unavailableTitle": "Este link de painel não funciona",
+      "unavailableBody": "Ele pode ter expirado ou sido desativado. Peça um novo link a quem o enviou.",
+      "failedTitle": "Não foi possível abrir este painel",
+      "failedBody": "Algo deu errado do nosso lado. Tente novamente em alguns minutos.",
+      "byAnsvisor": "Painel feito com Ansvisor"
+    },
+    "share": {
+      "open": "Link público",
+      "title": "Compartilhar um link público",
+      "description": "Qualquer pessoa com o link vê este painel com dados atualizados, sem entrar, até ele expirar ou você desativá-lo. Ela não vê mais nada do seu workspace.",
+      "ranges": "Períodos que quem vê pode escolher",
+      "opensOn": "Abre em",
+      "allowCsv": "Permitir downloads em CSV",
+      "links": "Links para este painel",
+      "notAllowed": "Somente administradores e gerentes com acesso a esta marca podem compartilhar os painéis dela.",
+      "summary": "Períodos: {ranges}",
+      "csvOn": "CSV permitido"
+    },
+    "team": {
+      "share": "Compartilhar com a equipe",
+      "makePrivate": "Tornar privado",
+      "shared": "Compartilhado com sua equipe",
+      "private": "Agora só você vê este painel"
+    }
   }
 }

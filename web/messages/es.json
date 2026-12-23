@@ -26580,6 +26580,32 @@
     },
     "saved": "Panel guardado",
     "deleted": "Panel eliminado",
-    "reload": "Recargar"
+    "reload": "Recargar",
+    "public": {
+      "metaTitle": "Panel compartido",
+      "unavailableTitle": "Este enlace del panel no funciona",
+      "unavailableBody": "Puede que haya caducado o se haya desactivado. Pide un enlace nuevo a quien te lo envió.",
+      "failedTitle": "No se pudo abrir este panel",
+      "failedBody": "Algo salió mal por nuestra parte. Inténtalo de nuevo en unos minutos.",
+      "byAnsvisor": "Panel creado con Ansvisor"
+    },
+    "share": {
+      "open": "Enlace público",
+      "title": "Compartir un enlace público",
+      "description": "Cualquiera con el enlace ve este panel con datos actualizados, sin iniciar sesión, hasta que caduque o lo desactives. No ve nada más de tu espacio de trabajo.",
+      "ranges": "Periodos que puede elegir quien lo ve",
+      "opensOn": "Se abre en",
+      "allowCsv": "Permitir descargas CSV",
+      "links": "Enlaces a este panel",
+      "notAllowed": "Solo los administradores y gestores con acceso a esta marca pueden compartir sus paneles.",
+      "summary": "Periodos: {ranges}",
+      "csvOn": "CSV permitido"
+    },
+    "team": {
+      "share": "Compartir con el equipo",
+      "makePrivate": "Hacer privado",
+      "shared": "Compartido con tu equipo",
+      "private": "Ahora solo tú ves este panel"
+    }
   }
 }

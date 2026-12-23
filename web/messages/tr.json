@@ -26740,6 +26740,32 @@
     },
     "saved": "Dashboard kaydedildi",
     "deleted": "Dashboard silindi",
-    "reload": "Yenile"
+    "reload": "Yenile",
+    "public": {
+      "metaTitle": "Paylaşılan dashboard",
+      "unavailableTitle": "Bu dashboard linki çalışmıyor",
+      "unavailableBody": "Süresi dolmuş ya da kapatılmış olabilir. Linki gönderen kişiden yenisini isteyin.",
+      "failedTitle": "Bu dashboard açılamadı",
+      "failedBody": "Bizim tarafımızda bir sorun oluştu. Birkaç dakika sonra tekrar deneyin.",
+      "byAnsvisor": "Ansvisor ile hazırlanan dashboard"
+    },
+    "share": {
+      "open": "Herkese açık link",
+      "title": "Herkese açık link paylaşın",
+      "description": "Linke sahip herkes, süresi dolana ya da siz kapatana kadar bu dashboard’u giriş yapmadan güncel verilerle görür. Çalışma alanınızdaki başka hiçbir şeyi görmez.",
+      "ranges": "Görüntüleyenin seçebileceği tarih aralıkları",
+      "opensOn": "Açılış aralığı",
+      "allowCsv": "CSV indirmeye izin ver",
+      "links": "Bu dashboard’a verilen linkler",
+      "notAllowed": "Bu markanın dashboard’larını yalnızca markaya erişimi olan Admin ve Yöneticiler paylaşabilir.",
+      "summary": "Aralıklar: {ranges}",
+      "csvOn": "CSV açık"
+    },
+    "team": {
+      "share": "Ekiple paylaş",
+      "makePrivate": "Gizli yap",
+      "shared": "Ekibinizle paylaşıldı",
+      "private": "Bu dashboard’u artık yalnızca siz görüyorsunuz"
+    }
   }
 }

@@ -85,6 +85,7 @@ export function DashboardWidgetView({
   read,
   onRetry,
   editing,
+  shared,
 }: {
   brandId: string;
   dashboardName: string;
@@ -93,6 +94,8 @@ export function DashboardWidgetView({
   read: ReadState | undefined;
   onRetry: () => void;
   editing?: WidgetEditing;
+  /** On a public link (PR 4): no way into the app, and CSV only when the link allows it. */
+  shared?: { allowCsv: boolean };
 }) {
   const t = useTranslations('dashboards');
   const own = hasOwnFilters(widget);
@@ -103,7 +106,7 @@ export function DashboardWidgetView({
     own ? t(`ranges.${f.range ?? DEFAULT_DASHBOARD_RANGE}`) : null,
   ].filter(Boolean);
   const data = read?.status === 'ok' ? read.data : null;
-  const csv = widget.type !== 'note' && data !== null;
+  const csv = widget.type !== 'note' && data !== null && (!shared || shared.allowCsv);
 
   const download = () => {
     const text = widgetCsv(widget, data);
@@ -219,6 +222,7 @@ export function DashboardWidgetView({
           read={read}
           onRetry={onRetry}
           onChange={editing?.onChange}
+          shared={Boolean(shared)}
         />
       </div>
     </div>
@@ -232,6 +236,7 @@ function WidgetBody({
   read,
   onRetry,
   onChange,
+  shared = false,
 }: {
   brandId: string;
   widget: DashboardWidget;
@@ -239,6 +244,7 @@ function WidgetBody({
   read: ReadState | undefined;
   onRetry: () => void;
   onChange?: (next: DashboardWidget) => void;
+  shared?: boolean;
 }) {
   const t = useTranslations('dashboards');
   const router = useRouter();
@@ -300,8 +306,8 @@ function WidgetBody({
             competitors={competitors}
             comparison={insights.comparison}
             series={insights.kpiSeries}
-            onBreakdown={() => router.push('/dashboard/insights')}
-            onNavigate={(path) => router.push(path)}
+            onBreakdown={() => !shared && router.push('/dashboard/insights')}
+            onNavigate={(path) => !shared && router.push(path)}
           />
         );
       }
@@ -311,7 +317,8 @@ function WidgetBody({
           <TrendCard
             brandId={brandId}
             data={trend && chosen ? { ...trend, pinned: chosen } : trend}
-            markers={insights.trendMarkers}
+            // A public link shows no markers: they open the workspace's actions.
+            markers={shared ? null : insights.trendMarkers}
             rangeLabel={t(`rangePhrase.${range}`)}
             answers={insights.summary.totalResults}
             // The widget's own pins: never the brand's (the Overview's).
@@ -361,12 +368,13 @@ function WidgetBody({
           <CardContent>
             <DomainsTable
               rows={rows}
-              brandId={brandId}
+              // No brand on a public link: no "add as competitor" there.
+              brandId={shared ? '' : brandId}
               onAdded={onRetry}
               page={0}
               onPage={() => {}}
               filters={{ datePreset: range === '12m' ? 'custom' : range }}
-              onResetFilters={() => router.push('/dashboard/citations')}
+              onResetFilters={() => !shared && router.push('/dashboard/citations')}
               hasAnyCitations={overview.rows.length > 0}
               loadFailed={false}
               onRetry={onRetry}

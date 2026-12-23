@@ -26585,6 +26585,32 @@
     },
     "saved": "Dashboard salvata",
     "deleted": "Dashboard eliminata",
-    "reload": "Ricarica"
+    "reload": "Ricarica",
+    "public": {
+      "metaTitle": "Dashboard condivisa",
+      "unavailableTitle": "Questo link alla dashboard non funziona",
+      "unavailableBody": "Potrebbe essere scaduto o disattivato. Chiedi un nuovo link a chi te l’ha inviato.",
+      "failedTitle": "Impossibile aprire questa dashboard",
+      "failedBody": "Qualcosa è andato storto da parte nostra. Riprova tra qualche minuto.",
+      "byAnsvisor": "Dashboard creata con Ansvisor"
+    },
+    "share": {
+      "open": "Link pubblico",
+      "title": "Condividi un link pubblico",
+      "description": "Chiunque abbia il link vede questa dashboard con dati aggiornati, senza accedere, finché non scade o lo disattivi. Non vede nient’altro del tuo workspace.",
+      "ranges": "Periodi che chi guarda può scegliere",
+      "opensOn": "Si apre su",
+      "allowCsv": "Consenti download CSV",
+      "links": "Link a questa dashboard",
+      "notAllowed": "Solo gli amministratori e i gestori con accesso a questo brand possono condividerne le dashboard.",
+      "summary": "Periodi: {ranges}",
+      "csvOn": "CSV consentito"
+    },
+    "team": {
+      "share": "Condividi con il team",
+      "makePrivate": "Rendi privata",
+      "shared": "Condivisa con il tuo team",
+      "private": "Ora solo tu vedi questa dashboard"
+    }
   }
 }
