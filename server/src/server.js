@@ -88,6 +88,7 @@ import { purgeRemovedCatalogProducts } from './lib/catalog/purge.js';
 import { sweepExpiredChatUploads } from './lib/chat-uploads-sweep.js';
 import { sweepAiImageOptions } from './lib/ai-image-options-sweep.js';
 import { sweepIdleDemoBrands } from './lib/demo/idle-sweep.js';
+import { sweepPitchProjects } from './lib/pitch-sweep.js';
 import { sweepCatalogSources } from './lib/catalog/sources.js';
 import { sweepShoppingCardMatches } from './lib/catalog/card-match.js';
 import { sweepFramerPublished } from './lib/cms/framer-status.js';
@@ -1193,6 +1194,14 @@ server.listen(PORT, async () => {
       logger.error({ err }, '[notifications] monthly summaries crashed'),
     );
   });
+
+  // Pitch projects (00677, Cloud): hourly, the ended ones stop, their three
+  // e-mails go once each, and the unconverted ones go 14 days after their end.
+  if (isCloud()) {
+    cron.schedule('35 * * * *', () => {
+      sweepPitchProjects().catch((err) => logger.error({ err }, '[pitch] sweep crashed'));
+    });
+  }
 
   cron.schedule(REBUILD_QUEUE_SCHEDULE, () => {
     rebuildQueuedCitationRollups().catch((err) =>

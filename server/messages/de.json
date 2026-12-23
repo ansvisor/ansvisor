@@ -639,5 +639,26 @@
       "cancel": "Nichts für Sie? Kündigen Sie vor dem {date} unter Einstellungen › Abrechnung.",
       "why": "Sie erhalten diese E-Mail, weil Ihre Ansvisor-Testphase bald endet und Ihr Plan mit Ihrer Karte startet."
     }
+  },
+  "pitchProjects": {
+    "ending": {
+      "subject": "Ihr Pitch-Projekt für {brand} endet am {date}",
+      "title": "Ihr Pitch-Projekt für {brand} endet am {date}",
+      "body": "Dann stoppt das Tracking. Antworten, Berichte und Freigabelink bleiben 14 Tage, danach wird das Projekt gelöscht."
+    },
+    "ended": {
+      "subject": "Ihr Pitch-Projekt für {brand} ist beendet",
+      "title": "Ihr Pitch-Projekt für {brand} ist beendet",
+      "body": "Das Tracking wurde gestoppt. Antworten, Berichte und Freigabelink bleiben bis zum {date}, danach wird das Projekt gelöscht."
+    },
+    "deleting": {
+      "subject": "Ihr Pitch-Projekt für {brand} wird am {date} gelöscht",
+      "title": "Ihr Pitch-Projekt für {brand} wird am {date} gelöscht",
+      "body": "Dann werden Antworten, Berichte und Freigabelink entfernt und können nicht wiederhergestellt werden."
+    },
+    "convert": "Kunden gewonnen? Wandeln Sie es in eine Marke um, um alles zu behalten und weiter zu tracken. Es belegt eine der Marken Ihres Plans.",
+    "button": "Ansvisor öffnen",
+    "open": "Ansvisor öffnen",
+    "why": "Sie erhalten diese E-Mail, weil Sie oder Ihr Team dieses Pitch-Projekt gestartet haben."
   }
 }

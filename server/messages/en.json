@@ -639,5 +639,26 @@
       "cancel": "Not for you? Cancel before {date} in Settings › Billing.",
       "why": "You get this e-mail because your Ansvisor trial ends soon and your plan starts on your card."
     }
+  },
+  "pitchProjects": {
+    "ending": {
+      "subject": "Your pitch project for {brand} ends on {date}",
+      "title": "Your pitch project for {brand} ends on {date}",
+      "body": "Tracking stops then. Its answers, reports and share link stay for 14 days, then the project is deleted."
+    },
+    "ended": {
+      "subject": "Your pitch project for {brand} has ended",
+      "title": "Your pitch project for {brand} has ended",
+      "body": "Tracking has stopped. Its answers, reports and share link stay until {date}, then the project is deleted."
+    },
+    "deleting": {
+      "subject": "Your pitch project for {brand} is deleted on {date}",
+      "title": "Your pitch project for {brand} is deleted on {date}",
+      "body": "Its answers, reports and share link go then, and can't be brought back."
+    },
+    "convert": "Won the client? Convert it to a brand to keep everything and keep tracking. It uses one of your plan's brands.",
+    "button": "Open Ansvisor",
+    "open": "Open Ansvisor",
+    "why": "You get this because you or your team started this pitch project."
   }
 }

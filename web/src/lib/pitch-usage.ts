@@ -1,7 +1,7 @@
 import type { createClient } from '@/lib/supabase/server';
 import type { Plan } from '@/config/plans';
 import { getOrgLocationUsage, type OrgLocationUsage } from '@/lib/prompt-locations';
-import { pitchPromptPlan, type PitchUsage } from '@/lib/pitch-projects';
+import { pitchDeletesAt, pitchPromptPlan, type PitchUsage } from '@/lib/pitch-projects';
 
 /**
  * Pitch projects (00677): the reads the brand and prompt actions share.
@@ -80,4 +80,20 @@ export async function brandPromptRoom(
     };
   }
   return { plan, usage: await getOrgLocationUsage(supabase, organizationId), pitch: false };
+}
+
+/**
+ * A share link's end on a pitch project: no later than the day the pitch is
+ * deleted (its links go with it), so the link says how long it really works.
+ * An ordinary brand's link keeps the days picked.
+ */
+export async function pitchShareLinkExpiry(
+  supabase: Pick<ServerSupabase, 'from'>,
+  brandId: string,
+  expiry: Date,
+): Promise<Date> {
+  const ends = await brandPitchExpiresAt(supabase, brandId);
+  if (!ends) return expiry;
+  const deletes = pitchDeletesAt(new Date(ends));
+  return deletes < expiry ? deletes : expiry;
 }
