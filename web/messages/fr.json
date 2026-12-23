@@ -6325,7 +6325,8 @@
       "execute_off": "Un Administrateur a désactivé {group, select, publishing {la publication} email_outreach {les e-mails et la prise de contact} code_prs {les pull requests} other {les envois de flux}} pour les Gestionnaires.",
       "plan_locked": "Cela nécessite le forfait {needs}. Vous utilisez actuellement le forfait {current}.",
       "plan_locked_trial": "Cette fonctionnalité n'est pas incluse dans l'essai. Elle nécessite le forfait {needs}.",
-      "forbidden_role": "Votre rôle est {roleName}, et les {rolePlural} ne peuvent pas effectuer cette action."
+      "forbidden_role": "Votre rôle est {roleName}, et les {rolePlural} ne peuvent pas effectuer cette action.",
+      "forbidden_permission": "Votre rôle personnalisé dans cet espace de travail ne l’inclut pas."
     },
     "rolesPlural": {
       "admin": "Administrateurs",
@@ -8563,6 +8564,7 @@
         "policy_never": "Désactivé par un Administrateur",
         "plan_locked": "Nécessite un autre forfait",
         "forbidden_role": "Le rôle ne le permet pas",
+        "forbidden_permission": "Le rôle personnalisé ne l’autorise pas",
         "execute_off": "Désactivé pour les Gestionnaires",
         "no_access": "Aucun accès"
       },

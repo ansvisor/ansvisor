@@ -6317,7 +6317,8 @@
       "execute_off": "Um Administrador desativou {group, select, publishing {a publicação} email_outreach {e-mail e outreach} code_prs {pull requests} other {envios de feed}} para Gerentes.",
       "plan_locked": "Isso requer o plano {needs}. Você está no {current}.",
       "plan_locked_trial": "Isso não está incluído no período de teste. Requer o plano {needs}.",
-      "forbidden_role": "Sua função é {roleName}, e {rolePlural} não podem fazer isso."
+      "forbidden_role": "Sua função é {roleName}, e {rolePlural} não podem fazer isso.",
+      "forbidden_permission": "Sua função personalizada neste workspace não inclui isso."
     },
     "rolesPlural": {
       "admin": "Administradores",
@@ -8555,6 +8556,7 @@
         "policy_never": "Desativado por um Administrador",
         "plan_locked": "Requer outro plano",
         "forbidden_role": "A função não permite",
+        "forbidden_permission": "A função personalizada não permite",
         "execute_off": "Desativado para Gerentes",
         "no_access": "Sem acesso"
       },

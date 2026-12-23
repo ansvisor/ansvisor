@@ -6322,7 +6322,8 @@
       "execute_off": "Ein Admin hat {group, select, publishing {das Veröffentlichen} email_outreach {E-Mails und Outreach} code_prs {Pull-Requests} other {Feed-Pushes}} für Manager deaktiviert.",
       "plan_locked": "Hierfür ist der Plan {needs} erforderlich. Sie nutzen derzeit {current}.",
       "plan_locked_trial": "Dies ist in der Testversion nicht enthalten. Hierfür ist der Plan {needs} erforderlich.",
-      "forbidden_role": "Ihre Rolle ist {roleName}, und {rolePlural} können dies nicht tun."
+      "forbidden_role": "Ihre Rolle ist {roleName}, und {rolePlural} können dies nicht tun.",
+      "forbidden_permission": "Ihre benutzerdefinierte Rolle in diesem Workspace umfasst das nicht."
     },
     "rolesPlural": {
       "admin": "Admins",
@@ -8560,6 +8561,7 @@
         "policy_never": "Von einem Admin deaktiviert",
         "plan_locked": "Erfordert einen anderen Plan",
         "forbidden_role": "Rolle lässt dies nicht zu",
+        "forbidden_permission": "Benutzerdefinierte Rolle erlaubt es nicht",
         "execute_off": "Für Manager deaktiviert",
         "no_access": "Kein Zugriff"
       },

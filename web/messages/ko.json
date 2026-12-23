@@ -6287,7 +6287,8 @@
       "execute_off": "관리자가 매니저에 대해 {group, select, publishing {게시} email_outreach {이메일 및 아웃리치} code_prs {풀 리퀘스트} other {피드 푸시}} 기능을 비활성화했습니다.",
       "plan_locked": "이 기능을 사용하려면 {needs} 요금제가 필요합니다. 현재 {current} 요금제를 이용 중입니다.",
       "plan_locked_trial": "무료 체험에는 포함되지 않는 기능입니다. {needs} 요금제가 필요합니다.",
-      "forbidden_role": "현재 역할은 {roleName}이며, {rolePlural}은(는) 이 작업을 수행할 수 없습니다."
+      "forbidden_role": "현재 역할은 {roleName}이며, {rolePlural}은(는) 이 작업을 수행할 수 없습니다.",
+      "forbidden_permission": "이 워크스페이스에서 회원님의 사용자 지정 역할에는 이 작업이 포함되어 있지 않습니다."
     },
     "rolesPlural": {
       "admin": "관리자",
@@ -8525,6 +8526,7 @@
         "policy_never": "관리자가 비활성화함",
         "plan_locked": "다른 플랜 필요",
         "forbidden_role": "역할에서 허용되지 않음",
+        "forbidden_permission": "사용자 지정 역할에서 허용되지 않음",
         "execute_off": "매니저에게 비활성화됨",
         "no_access": "액세스 권한 없음"
       },

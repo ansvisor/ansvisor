@@ -6309,7 +6309,8 @@
       "execute_off": "Bir Admin Yöneticiler için {group, select, publishing {yayınlamayı} email_outreach {e-posta ve erişimi} code_prs {pull request'leri} other {feed gönderimlerini}} kapattı.",
       "plan_locked": "Bu işlem için {needs} planı gerekiyor. {current} planındasınız.",
       "plan_locked_trial": "Bu deneme sürümünde yer almıyor. {needs} planı gerekiyor.",
-      "forbidden_role": "Rolünüz {roleName} ve {rolePlural} bunu yapamaz."
+      "forbidden_role": "Rolünüz {roleName} ve {rolePlural} bunu yapamaz.",
+      "forbidden_permission": "Bu çalışma alanındaki özel rolünüz bunu içermiyor."
     },
     "rolesPlural": {
       "admin": "Adminler",
@@ -8547,6 +8548,7 @@
         "policy_never": "Bir Admin tarafından kapatıldı",
         "plan_locked": "Başka bir plan gerektirir",
         "forbidden_role": "Rol buna izin vermiyor",
+        "forbidden_permission": "Özel rol izin vermiyor",
         "execute_off": "Yöneticiler için kapalı",
         "no_access": "Erişim yok"
       },

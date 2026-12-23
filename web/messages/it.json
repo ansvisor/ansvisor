@@ -6321,7 +6321,8 @@
       "execute_off": "Un Amministratore ha disattivato {group, select, publishing {la pubblicazione} email_outreach {le email e l'outreach} code_prs {le pull request} other {l'invio dei feed}} per i Gestori.",
       "plan_locked": "Questa funzione richiede il piano {needs}. Sei sul piano {current}.",
       "plan_locked_trial": "Questa funzione non è inclusa nella prova. Richiede il piano {needs}.",
-      "forbidden_role": "Il tuo ruolo è {roleName} e gli utenti con ruolo {rolePlural} non possono eseguire questa azione."
+      "forbidden_role": "Il tuo ruolo è {roleName} e gli utenti con ruolo {rolePlural} non possono eseguire questa azione.",
+      "forbidden_permission": "Il tuo ruolo personalizzato in questo workspace non include questa azione."
     },
     "rolesPlural": {
       "admin": "Amministratori",
@@ -8559,6 +8560,7 @@
         "policy_never": "Disattivato da un Amministratore",
         "plan_locked": "Richiede un altro piano",
         "forbidden_role": "Il ruolo non lo consente",
+        "forbidden_permission": "Il ruolo personalizzato non lo consente",
         "execute_off": "Disattivato per i Gestori",
         "no_access": "Nessun accesso"
       },

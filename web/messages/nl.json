@@ -6312,7 +6312,8 @@
       "execute_off": "Een Beheerder heeft {group, select, publishing {publiceren} email_outreach {e-mail en outreach} code_prs {pull requests} other {feed pushes}} uitgeschakeld voor Managers.",
       "plan_locked": "Hiervoor is het {needs}-abonnement vereist. U gebruikt momenteel {current}.",
       "plan_locked_trial": "Dit maakt geen deel uit van de proefperiode. Hiervoor is het {needs}-abonnement vereist.",
-      "forbidden_role": "Uw rol is {roleName}, en {rolePlural} kunnen dit niet doen."
+      "forbidden_role": "Uw rol is {roleName}, en {rolePlural} kunnen dit niet doen.",
+      "forbidden_permission": "Je aangepaste rol in deze workspace omvat dit niet."
     },
     "rolesPlural": {
       "admin": "Beheerders",
@@ -8550,6 +8551,7 @@
         "policy_never": "Uitgeschakeld door een Beheerder",
         "plan_locked": "Ander abonnement vereist",
         "forbidden_role": "Niet toegestaan voor deze rol",
+        "forbidden_permission": "Aangepaste rol staat het niet toe",
         "execute_off": "Uitgeschakeld voor Managers",
         "no_access": "Geen toegang"
       },

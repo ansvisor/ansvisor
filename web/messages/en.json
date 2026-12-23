@@ -6004,7 +6004,8 @@
       "execute_off": "An Admin turned {group, select, publishing {publishing} email_outreach {email and outreach} code_prs {pull requests} other {feed pushes}} off for Managers.",
       "plan_locked": "This needs the {needs} plan. You're on {current}.",
       "plan_locked_trial": "This isn't in the trial. It needs the {needs} plan.",
-      "forbidden_role": "Your role is {roleName}, and {rolePlural} can't do this."
+      "forbidden_role": "Your role is {roleName}, and {rolePlural} can't do this.",
+      "forbidden_permission": "Your custom role in this workspace doesn't include this."
     },
     "rolesPlural": {
       "admin": "Admins",
@@ -8200,6 +8201,7 @@
         "policy_never": "Turned off by an Admin",
         "plan_locked": "Needs another plan",
         "forbidden_role": "Role doesn't allow it",
+        "forbidden_permission": "Custom role doesn't allow it",
         "execute_off": "Off for Managers",
         "no_access": "No access"
       },

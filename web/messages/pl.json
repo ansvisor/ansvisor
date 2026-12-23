@@ -6306,7 +6306,8 @@
       "execute_off": "Administrator wyłączył {group, select, publishing {publikowanie} email_outreach {e-maile i outreach} code_prs {pull requesty} other {wysyłanie feedów}} dla Menedżerów.",
       "plan_locked": "Wymaga to planu {needs}. Twój obecny plan to {current}.",
       "plan_locked_trial": "To nie jest dostępne w okresie próbnym. Wymaga planu {needs}.",
-      "forbidden_role": "Twoja rola to {roleName}, a {rolePlural} nie mogą tego robić."
+      "forbidden_role": "Twoja rola to {roleName}, a {rolePlural} nie mogą tego robić.",
+      "forbidden_permission": "Twoja rola niestandardowa w tym obszarze roboczym tego nie obejmuje."
     },
     "rolesPlural": {
       "admin": "Administratorzy",
@@ -8544,6 +8545,7 @@
         "policy_never": "Wyłączone przez Administratora",
         "plan_locked": "Wymaga innego planu",
         "forbidden_role": "Rola na to nie pozwala",
+        "forbidden_permission": "Rola niestandardowa na to nie pozwala",
         "execute_off": "Wyłączone dla Menedżerów",
         "no_access": "Brak dostępu"
       },

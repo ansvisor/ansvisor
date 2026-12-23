@@ -26,6 +26,7 @@ import Middleware from './middleware/index.js';
 import { apiLimiter } from './middleware/rate-limiter.js';
 import requestIdMiddleware from './middleware/request-id.js';
 import { requireActiveSubscription } from './middleware/subscription.js';
+import { refuseCustomRoleWrites } from './middleware/custom-role.js';
 import { requestScope } from './lib/request-scope.js';
 import {
   DEMO_BRAND,
@@ -1033,7 +1034,8 @@ app.use('/webhooks/slack', slackInteractivityRoutes);
 // The demo brand is read-only (middleware/demo-brand.js), and so is a
 // workspace whose plan has ended (middleware/subscription.js): both checked
 // once the person is known, before any route, the demo brand first so its
-// answer is the same with a plan or without one. The webhooks, callbacks and
+// answer is the same with a plan or without one. Then a custom role's
+// permissions (middleware/custom-role.js, 00670). The webhooks, callbacks and
 // internal endpoints above never reach them. Each request keeps its own
 // store (lib/request-scope.js): the caller's brand access is read once,
 // until the response ends.
@@ -1043,6 +1045,7 @@ app.use(
   Middleware.decodeToken.bind(Middleware),
   refuseDemoBrandWrites,
   requireActiveSubscription,
+  refuseCustomRoleWrites,
   routes,
 );
 
