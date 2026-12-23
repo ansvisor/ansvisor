@@ -53,7 +53,7 @@ const SERVER_ONLY = [
   // Ads Phase 1's ad accounts (00560): spend and keys are served by the API to the roles and plans that read them.
   'ads_accounts',
   'brand_fact_pages',
-  // Pitch projects (00669): one row per pitch started, read and written by the server.
+  // Pitch projects (00677): one row per pitch started, read and written by the server.
   'brand_pitches',
   // Each brand's last action and signal number (00534).
   'brand_number_counters',
@@ -127,6 +127,8 @@ const NOT_BRAND_DATA = {
     "A person's own What's new read marks (00464): which product updates they read, no brand's data.",
   cloro_countries: 'The list of countries a prompt can track, the same for everyone.',
   content_authors: "The Account's authors for content (Settings › Authors).",
+  custom_roles:
+    "The Account's own roles (00670): a name and a list of permissions for every brand, no brand's data.",
   content_rule_sets: "The Account's content rules.",
   integration_connections:
     "The Account's own Google connection (00045): connected or not, and Composio's ids, written by the server; which brands use it, and each brand's property, are brand_integrations' and the brand's (00470).",
@@ -134,6 +136,10 @@ const NOT_BRAND_DATA = {
   organization_menu_roles: "The Account's menu access by role (00374).",
   organizations: 'The Account itself: its plan, billing and members (D1).',
   profiles: "A person's own profile.",
+  team_members:
+    "Who is in which of the Account's teams (00670): a person and a team, no brand's data; a team's brands are team_brands', read brand by brand.",
+  teams:
+    "The Account's teams (00670): a name, All or Selected brands and a share of the AI usage, no brand's data.",
   translation_suggestions:
     "A person's own suggested better translations of the interface (00555): no brand's.",
   setting_changes:

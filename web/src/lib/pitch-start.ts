@@ -11,7 +11,7 @@ import {
 } from '@/lib/pitch-projects';
 
 /**
- * Starting a pitch project (00669): the checks createBrand runs first and the
+ * Starting a pitch project (00677): the checks createBrand runs first and the
  * marking after its insert, with the service role (brand_pitches and
  * brands.pitch_expires_at are the server's). Plain module, server side only.
  */

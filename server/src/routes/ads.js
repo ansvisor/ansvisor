@@ -219,6 +219,7 @@ router.patch('/opportunities/:promptId/decision', async (req, res) => {
       req.user.id,
       MANAGER_ROLES,
       'Only admins and managers can change an Ads decision.',
+      'prompts',
     );
     if (!(await readsEveryOpportunity(orgId, brand))) return planLimit(res);
     const override = await setDecision({
@@ -256,6 +257,7 @@ router.post('/opportunities/:promptId/earn', async (req, res) => {
       req.user.id,
       MANAGER_ROLES,
       'Only admins and managers can send a fix to the Action Center.',
+      'daily',
     );
     if (!(await readsEveryOpportunity(orgId, brand))) return planLimit(res);
     const sent = await sendEarn({
@@ -327,7 +329,12 @@ router.post('/opportunities/:promptId/drafts', async (req, res) => {
     if (brand?.is_demo || (await isDemoPrompt(orgId, promptId.data))) {
       return res.status(402).json(DEMO_BRAND);
     }
-    await assertRole(req.user.id, MANAGER_ROLES, 'Only admins and managers can write ad drafts.');
+    await assertRole(
+      req.user.id,
+      MANAGER_ROLES,
+      'Only admins and managers can write ad drafts.',
+      'drafts',
+    );
     if (!(await readsEveryOpportunity(orgId, brand))) return planLimit(res);
     const opportunity = await readOpportunity({
       brand,

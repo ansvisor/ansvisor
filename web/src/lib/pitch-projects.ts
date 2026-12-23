@@ -2,7 +2,7 @@ import type { Plan } from '@/config/plans';
 import type { ContractPlanId } from '@/lib/agency-plans';
 
 /**
- * Pitch projects (00669, #3644; owner, 2026-12-23): an agency shows a
+ * Pitch projects (00677, #3644; owner, 2026-12-23): an agency shows a
  * prospect their AI visibility before the deal with a brand that tracks and
  * reports like any other for PITCH_DAYS, with PITCH_PROMPT_CAP prompts of
  * its own, and that never counts against the plan's brands or prompt
@@ -140,7 +140,7 @@ export function pitchPromptPlan(plan: Plan): Plan {
   return { ...plan, limits: { ...plan.limits, maxPrompts: PITCH_PROMPT_CAP } };
 }
 
-/** Whether a database error is the pitch prompt guard's (00669). */
+/** Whether a database error is the pitch prompt guard's (00677). */
 export function isPitchPromptError(message: string | null | undefined): boolean {
   return /pitch_prompt_(limit|rules)/.test(message ?? '');
 }

@@ -1,3 +1,4 @@
+import type { Permission } from '@/lib/permissions';
 import { z } from 'zod';
 import type { TeamRole } from '@/components/providers/role-provider';
 import { PLANS, PLAN_ORDER, type PlanId } from '@/config/plans';
@@ -644,6 +645,8 @@ export interface AgentViewer {
   role: TeamRole;
   /** The brands the person may use: all, or the ones shared with them (Selected brands). */
   brandAccess: BrandAccess;
+  /** A custom role's permissions (00670); null or absent without one. */
+  permissions?: readonly Permission[] | null;
 }
 
 /** An agent as the rules need it. */
@@ -676,6 +679,15 @@ export const canWriteAgents = (role: TeamRole) => role === 'admin' || role === '
 
 const forbidden = (role: TeamRole, roles: TeamRole[], asked: AgentAsk): AgentDenial => ({
   denial: { code: 'forbidden_role', role, roles },
+  asked,
+});
+
+/** A custom role (00670) without `agents`: it only narrows what the role may do with agents. */
+const lacksAgents = (viewer: AgentViewer): boolean =>
+  !!viewer.permissions && !viewer.permissions.includes('agents');
+
+const noAgentsPermission = (asked: AgentAsk): AgentDenial => ({
+  denial: { code: 'forbidden_permission', permission: 'agents' },
   asked,
 });
 
@@ -731,6 +743,7 @@ export function agentActDenial(
     return viewer.role === 'admin' ? null : forbidden(viewer.role, ['admin'], act);
   }
   if (!canWriteAgents(viewer.role)) return forbidden(viewer.role, ['admin', 'manager'], act);
+  if (lacksAgents(viewer)) return noAgentsPermission(act);
   if (viewer.role === 'admin' || !agent || act === 'create' || act === 'duplicate') return null;
   if (act === 'run' && agent.visibility === 'workspace') return null;
   if (agent.ownerId !== viewer.userId) return forbidden(viewer.role, ['admin'], act);
@@ -750,9 +763,9 @@ export function agentActDenial(
  * Run agent. Null when they may.
  */
 export function runWithChatDenial(viewer: AgentViewer): AgentDenial | null {
-  return canWriteAgents(viewer.role)
-    ? null
-    : forbidden(viewer.role, ['admin', 'manager'], 'runWithChat');
+  if (!canWriteAgents(viewer.role))
+    return forbidden(viewer.role, ['admin', 'manager'], 'runWithChat');
+  return lacksAgents(viewer) ? noAgentsPermission('runWithChat') : null;
 }
 
 /** Making an agent visible to the workspace: refused for Managers while Admins keep it. */

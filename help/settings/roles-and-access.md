@@ -4,8 +4,8 @@ route: /dashboard/settings/roles-access
 keywords: [roles, who can do what, admin, manager, analyst, agency partner, permissions, roles and access, team and access, team, invite member, pending invitations, remove member, admin switches, requests]
 synonyms: [user roles, team permissions, why is a button missing, read-only role, access levels, change someone's role]
 plan: all
-updated: 2026-12-14
-last_checked: 2026-12-14
+updated: 2026-12-23
+last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -24,6 +24,10 @@ The page has three tabs: **Members**, **Roles & permissions** and **Requests**. 
 ## Roles & permissions
 
 Four cards sum up each role in a sentence. Below them, a table lists what each role can do in the app and in Chat, marked **READ**, **WRITE**, **EXECUTE** or **NEVER**.
+
+On Enterprise and the agency plans, **Custom roles** sit at the top of this tab, above the four cards: roles an Admin builds from single permissions, each on Manager or Analyst. See the Custom roles article for how they work.
+
+The **Teams** tab, on the same plans, gives each team its brands and an AI share; see Teams.
 
 **Admin switches** sit under the table: **Managers can publish and send** and **Members can use Full auto**. Only admins flip them; everyone else sees how they stand. Point at a switch's **(i)** for what it does. When some publishing groups are off, the switch says which; turning it on allows them all. **Settings › Chat** has a switch for each group.
 
@@ -51,4 +55,4 @@ Through Chat, they make changes to the workspace, each after a card they confirm
 
 ## What only admins do
 
-Only Admins change billing and the plan, invite people, change roles and remove people, and set Chat's rules and the AI provider keys. They can let Managers change menus in **Menu access**.
+Only Admins change billing and the plan, invite people, change roles and remove people, and set Chat's rules and the AI provider keys. They can let Managers change menus in **Menu access**. On Enterprise, they also set up **Provisioning (SCIM)**, so your identity provider adds and removes people; see Provisioning (SCIM).

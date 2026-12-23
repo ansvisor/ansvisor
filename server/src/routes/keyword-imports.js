@@ -108,7 +108,7 @@ router.post('/', requireFeature('prompt_suggestions'), async (req, res) => {
     if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
     const { brandId, fileName, language, stage, promptsPerGroup } = parsed.data;
     const { orgId } = await assertBrandAccess(brandId, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, REFUSAL, 'prompts');
     const { data, error } = await supabaseAdmin
       .from('keyword_imports')
       .insert({
@@ -137,7 +137,7 @@ router.put('/:id/chunks/:seq', async (req, res) => {
       return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
     }
     const imp = await readImport(req.params.id, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, REFUSAL, 'prompts');
     if (imp.status !== 'uploading')
       return res.status(409).json({ error: 'Already started', code: 'started' });
     const { error } = await supabaseAdmin
@@ -176,7 +176,7 @@ async function startWork(req, res, imp, work) {
 router.post('/:id/start', requireFeature('prompt_suggestions'), async (req, res) => {
   try {
     const imp = await readImport(req.params.id, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, REFUSAL, 'prompts');
     if (imp.status !== 'uploading')
       return res.status(409).json({ error: 'Already started', code: 'started' });
     return await startWork(req, res, imp, { fields: { status: 'grouping' }, run: groupImport });
@@ -188,7 +188,7 @@ router.post('/:id/start', requireFeature('prompt_suggestions'), async (req, res)
 router.post('/:id/next', requireFeature('prompt_suggestions'), async (req, res) => {
   try {
     const imp = await readImport(req.params.id, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, REFUSAL, 'prompts');
     if (imp.status !== 'ready')
       return res.status(409).json({ error: 'Not ready', code: 'not_ready' });
     return await startWork(req, res, imp, {
@@ -203,7 +203,7 @@ router.post('/:id/next', requireFeature('prompt_suggestions'), async (req, res) 
 router.post('/:id/stop', async (req, res) => {
   try {
     const imp = await readImport(req.params.id, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, REFUSAL, 'prompts');
     if (!running(imp)) return res.json({ ok: true });
     const { error } = await supabaseAdmin
       .from('keyword_imports')

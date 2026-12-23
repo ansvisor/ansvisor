@@ -1,3 +1,4 @@
+import { mayDoAdminWork } from '@/lib/custom-role-permissions';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
       .single();
     if (!profile?.organization_id)
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    if (profile.role !== 'admin') {
+    if (!(await mayDoAdminWork(user.id, profile.organization_id, profile.role, 'billing'))) {
       return NextResponse.json(
         { error: 'Only admins can change the plan', code: 'admin_only' },
         { status: 403 },

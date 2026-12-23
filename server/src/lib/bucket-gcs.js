@@ -142,3 +142,24 @@ export async function putGcsObject(conn, key, body, contentType, deps = {}) {
   if (res.status === 403) throw new BucketError('write_denied', detail);
   throw new BucketError('write_failed', detail);
 }
+
+/** The ownership check's file: no names, nothing of any workspace's data. */
+const PROBE_BODY = Buffer.from('{"ansvisor":"ownership_check"}\n', 'utf8');
+
+/**
+ * Check our service account may write only in the workspace's own folder
+ * (warehouse-export.js workspaceFolderOf): a file in another workspace's
+ * folder (`probeKey`) must be refused. Taken, or already there (a
+ * precondition is checked after the permission), the bucket is not limited
+ * to this workspace: 'bucket_not_verified'. Errors of the bucket itself
+ * (not found, our sign-in, unreachable) are thrown as they are.
+ */
+export async function checkGcsOwnership(conn, probeKey, deps = {}) {
+  try {
+    await putGcsObject(conn, probeKey, PROBE_BODY, 'application/json', deps);
+  } catch (err) {
+    if (err?.code === 'write_denied') return;
+    if (err?.code !== 'already_exists') throw err;
+  }
+  throw new BucketError('bucket_not_verified');
+}

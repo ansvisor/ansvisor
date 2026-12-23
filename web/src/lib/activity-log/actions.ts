@@ -11,6 +11,22 @@ export const ACTIVITY_AREAS = {
     'team.member_removed',
     'team.role_changed',
     'team.brand_access_changed',
+    // Custom roles (00670): made, changed, deleted.
+    'team.custom_role_created',
+    'team.custom_role_updated',
+    'team.custom_role_deleted',
+    // Teams (00670, 00672): made, changed, deleted, and who is in which.
+    'team.team_created',
+    'team.team_updated',
+    'team.team_deleted',
+    'team.member_team_changed',
+    // SCIM (00674): the workspace's token made, replaced, stopped.
+    'team.scim_token_created',
+    'team.scim_token_replaced',
+    'team.scim_token_revoked',
+    // SCIM groups (00676): mapped to a team and role, or no longer used.
+    'team.scim_group_mapped',
+    'team.scim_group_unmapped',
   ],
   brand: [
     'brand.created',
@@ -34,6 +50,10 @@ export const ACTIVITY_ACTIONS: readonly ActivityAction[] = Object.values(ACTIVIT
 export type ActivityTargetType =
   | 'member'
   | 'invitation'
+  | 'custom_role'
+  | 'team'
+  | 'scim_token'
+  | 'scim_group'
   | 'brand'
   | 'prompt'
   | 'draft'

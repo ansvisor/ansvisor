@@ -1,3 +1,5 @@
+import { customRolePermissionsOf } from '@/lib/custom-role-permissions';
+import type { Permission } from '@/lib/permissions';
 import { createHash, randomBytes } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { brandAccessOf, readAccessProfile, type BrandAccess } from '@/lib/brand-access';
@@ -38,6 +40,12 @@ export interface McpAuthContext {
   organizationId: string | null;
   /** The user's role in the organization: the tools that need one check it (lib/mcp/role-gate.ts). */
   role: UserRole | null;
+  /**
+   * The user's custom role's permissions (00670), when they hold one: a tool
+   * that needs a permission checks it with the role (lib/mcp/role-gate.ts).
+   * Absent or null: the built-in role's rule is the whole answer.
+   */
+  permissions?: readonly Permission[] | null;
   apiKeyId: string;
   /**
    * The brands the user may use, when the caller read them already (an API
@@ -132,10 +140,16 @@ export async function authenticateMcpRequest(
   // Resolve the owning user, their organization and the brands they may use, so handlers don't have to.
   let profile: Awaited<ReturnType<typeof readAccessProfile>>;
   let brandAccess: BrandAccess | null = null;
+  let permissions: readonly Permission[] | null = null;
   try {
     profile = await readAccessProfile(key.user_id);
     if (profile?.organization_id) {
       brandAccess = await brandAccessOf(profile, key.user_id, profile.organization_id);
+      permissions = await customRolePermissionsOf(
+        key.user_id,
+        profile.organization_id,
+        (profile.role as UserRole | null | undefined) ?? null,
+      );
     }
   } catch (err) {
     console.error("[mcp-auth] Could not read the key owner's access:", err);
@@ -156,6 +170,7 @@ export async function authenticateMcpRequest(
     .eq('id', key.id)
     .then(() => {});
 
+  const role = (profile?.role as UserRole | null | undefined) ?? null;
   const {
     data: { user },
   } = await supabaseAdmin.auth.admin.getUserById(key.user_id);
@@ -164,7 +179,8 @@ export async function authenticateMcpRequest(
     userId: key.user_id,
     email: user?.email ?? null,
     organizationId,
-    role: (profile?.role as UserRole | null | undefined) ?? null,
+    role,
+    permissions,
     apiKeyId: key.id,
     brandAccess,
     via: 'api_key',
@@ -208,6 +224,7 @@ async function authenticateOAuth(
   let profile: Awaited<ReturnType<typeof readAccessProfile>>;
   let brandAccess: BrandAccess | null = null;
   let oauthAccess: OAuthMcpAccess;
+  let permissions: readonly Permission[] | null;
   try {
     profile = await readAccessProfile(grant.user_id);
     if (profile?.organization_id !== grant.organization_id) {
@@ -224,6 +241,11 @@ async function authenticateOAuth(
     }
     brandAccess = await brandAccessOf(profile, grant.user_id, grant.organization_id);
     oauthAccess = await oauthMcpAccess(grant.organization_id);
+    permissions = await customRolePermissionsOf(
+      grant.user_id,
+      grant.organization_id,
+      (profile?.role as UserRole | null | undefined) ?? null,
+    );
   } catch (err) {
     console.error("[mcp-auth] Could not read the connection's access:", err);
     return NextResponse.json({ error: 'Could not read access, try again' }, { status: 503 });
@@ -231,6 +253,7 @@ async function authenticateOAuth(
 
   touchGrant(grant);
 
+  const role = (profile?.role as UserRole | null | undefined) ?? null;
   const {
     data: { user },
   } = await supabaseAdmin.auth.admin.getUserById(grant.user_id);
@@ -239,7 +262,8 @@ async function authenticateOAuth(
     userId: grant.user_id,
     email: user?.email ?? null,
     organizationId: grant.organization_id,
-    role: (profile?.role as UserRole | null | undefined) ?? null,
+    role,
+    permissions,
     apiKeyId: `oauth:${grant.id}`,
     brandAccess,
     via: 'oauth',

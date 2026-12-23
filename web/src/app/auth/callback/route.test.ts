@@ -97,4 +97,12 @@ describe('GET /auth/callback', () => {
     expect(res.headers.get('location')).toBe('https://app.example.com/sign-in?error=sso');
     expect(signOut).toHaveBeenCalledTimes(2);
   });
+
+  it('signs out someone their company turned off by SCIM, and says so', async () => {
+    exchange.mockResolvedValue({ data: { user: ssoUser }, error: null });
+    join.mockResolvedValue('deactivated');
+    const res = await callback('code=c1');
+    expect(res.headers.get('location')).toBe('https://app.example.com/sign-in?error=sso_removed');
+    expect(signOut).toHaveBeenCalledTimes(1);
+  });
 });

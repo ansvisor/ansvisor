@@ -19,7 +19,7 @@ import {
 } from '@/lib/pitch-projects';
 
 /**
- * Pitch projects (00669, #3644): what the brand switcher offers, and Convert
+ * Pitch projects (00677, #3644): what the brand switcher offers, and Convert
  * to brand. A pitch starts through createBrand({ pitch: true }), so it is set
  * up like any brand. Only async functions are exported here.
  */

@@ -117,7 +117,7 @@ interface CreateBrandInput {
    */
   browserTimeZone?: string | null;
   /**
-   * A pitch project (00669): a prospect's brand for PITCH_DAYS, outside the
+   * A pitch project (00677): a prospect's brand for PITCH_DAYS, outside the
    * plan's brands and prompts, within the plan's pitch limits.
    */
   pitch?: boolean;
@@ -207,7 +207,7 @@ export async function createBrand(input: CreateBrandInput): Promise<CreateBrandR
 
   const plan = await getOrgPlan(input.organizationId);
 
-  // A pitch project (00669) is measured against the plan's pitch limits, not
+  // A pitch project (00677) is measured against the plan's pitch limits, not
   // its brands; and one website at most once in PITCH_DOMAIN_COOLDOWN_DAYS.
   let pitchDomainName: string | null = null;
   if (input.pitch) {
@@ -224,7 +224,7 @@ export async function createBrand(input: CreateBrandInput): Promise<CreateBrandR
   }
 
   // Every brand of the organization, whatever this person sees (00390); the
-  // demo brand (00380) and pitch projects (00669) never count against the plan.
+  // demo brand (00380) and pitch projects (00677) never count against the plan.
   const count = input.pitch ? 0 : await countPlanBrands(supabase, input.organizationId);
   if (!input.pitch && !isWithinLimit(plan, 'maxBrands', count)) {
     const max = plan.limits.maxBrands;

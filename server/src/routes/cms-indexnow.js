@@ -55,7 +55,7 @@ router.post('/brands/:brandId/indexnow', cmsLimiter, async (req, res) => {
   if (!id) return;
   try {
     await assertBrandAccess(id, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, MANAGERS_ONLY);
+    await assertRole(req.user.id, MANAGER_ROLES, MANAGERS_ONLY, 'publish');
     const now = await readIndexNow(id);
     if (now.blockedBy) {
       return res.status(409).json({
@@ -83,7 +83,7 @@ router.post('/brands/:brandId/indexnow/check', cmsLimiter, async (req, res) => {
   if (!id) return;
   try {
     await assertBrandAccess(id, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, MANAGERS_ONLY);
+    await assertRole(req.user.id, MANAGER_ROLES, MANAGERS_ONLY, 'publish');
     const now = await readIndexNow(id);
     if (!now.key || !now.host) {
       return res.status(409).json({ error: 'IndexNow isn’t on for this brand.', code: 'off' });
@@ -109,7 +109,7 @@ router.delete('/brands/:brandId/indexnow', cmsLimiter, async (req, res) => {
   if (!id) return;
   try {
     await assertBrandAccess(id, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, MANAGERS_ONLY);
+    await assertRole(req.user.id, MANAGER_ROLES, MANAGERS_ONLY, 'publish');
     await writeBrand(id, { indexnow_key: null, indexnow_host: null, indexnow_verified_at: null });
     return res.json({ success: true });
   } catch (err) {

@@ -58,7 +58,7 @@ export interface Brand {
    */
   staffStoppedAt?: string | null;
   /**
-   * A pitch project (00669): when it ends. Outside the plan's brands and
+   * A pitch project (00677): when it ends. Outside the plan's brands and
    * prompts; null or absent on an ordinary brand and on a converted pitch.
    */
   pitchExpiresAt?: string | null;

@@ -35,6 +35,10 @@ const stripeApi = vi.hoisted(() => ({
   listCodes: vi.fn(),
   annual: true,
 }));
+// No custom role here (00670): billing is the Admins'.
+vi.mock('@/lib/custom-role-permissions', () => ({
+  mayDoAdminWork: async (_user: string, _org: string, role: string) => role === 'admin',
+}));
 vi.mock('@/lib/stripe', () => ({
   stripe: {
     checkout: { sessions: { create: stripeApi.createSession } },

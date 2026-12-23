@@ -224,5 +224,21 @@ export function buildActionDenial(
         nextActions: askOrOwn(role, ['see_access']),
       };
     }
+    case 'forbidden_permission': {
+      // A custom role (00670): an Admin can do it, or change the role.
+      const whoCanRoles: TeamRole[] = ['admin'];
+      return {
+        ...base,
+        status: 403,
+        rule: {
+          kind: 'role',
+          detail: t('rule.forbidden_permission'),
+          source: t('source.roles'),
+        },
+        whoCanRoles,
+        whoCan: whoCanText(whoCanRoles),
+        nextActions: askOrOwn(role, ['see_access']),
+      };
+    }
   }
 }
