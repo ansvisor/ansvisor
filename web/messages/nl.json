@@ -22736,6 +22736,7 @@
         "answers": "<b>Elk AI-antwoord</b>: prompt, platform, model, regio, datum, de antwoordtekst",
         "scores": "<b>De scores</b>: genoemd of niet, positie, sentiment, zichtbaarheid",
         "others": "<b>Wie er verder werd genoemd</b>: concurrenten en hun posities, de geciteerde bronnen en links",
+        "searches": "<b>Waar ze naar zocht</b>: de webzoekopdrachten die de AI voor het antwoord deed en de vervolgvragen die ChatGPT voorstelt",
         "summary": "<b>Een dagsamenvatting</b>: per merk en platform, klaar voor een dashboard",
         "sampleNdjson": "Voorbeeld-NDJSON",
         "sampleCsv": "Voorbeeld-CSV",
