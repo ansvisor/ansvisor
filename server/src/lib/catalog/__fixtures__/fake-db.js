@@ -59,6 +59,7 @@ export function fakeDb({ maxRows = Infinity } = {}) {
     if (table === 'catalog_category_pages') return `${row.brand_id}|${row.category}`;
     if (table === 'cloro_countries') return `${row.model}|${row.country}`;
     if (table === 'content_shopping_checks') return row.draft_id;
+    if (table === 'shopify_installs') return row.shop;
     return `${row.brand_id}|${row.source}|${row.external_id}`;
   };
   // The unique keys' rows, by table, as the database's unique indexes find them.

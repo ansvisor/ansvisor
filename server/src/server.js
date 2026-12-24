@@ -111,6 +111,7 @@ import { generateBriefForOpportunity } from './routes/content.js';
 import webhookContentCallbackRoutes from './routes/webhook-content-callback.js';
 import webhookContentDraftCallbackRoutes from './routes/webhook-content-draft-callback.js';
 import slackInteractivityRoutes from './routes/slack-interactivity.js';
+import shopifyRoutes from './routes/shopify.js';
 import { sendImproveActionForKeyUser } from './routes/prompts.js';
 import { liveAddress, publishDraftForKeyUser } from './lib/content-published.js';
 import {
@@ -1067,6 +1068,9 @@ app.use('/webhooks/content-drafts', webhookContentDraftCallbackRoutes);
 // The Slack app's Interactivity Request URL: Approve and Reject on an agent's card (#2139),
 // each request checked against SLACK_SIGNING_SECRET, its body raw from the top.
 app.use('/webhooks/slack', slackInteractivityRoutes);
+// The Shopify app (#1266): the person back from approving it on Shopify, and
+// Shopify's webhooks. Each request checked with Shopify's signature.
+app.use('/shopify', shopifyRoutes);
 
 // --- Authenticated API routes ---
 // A workspace's IP allowlist (middleware/ip-allowlist.js, 00684) is checked
