@@ -1,10 +1,10 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, who passed you, rivals in the weekly e-mail, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions, ai revenue this week, orders from ai this week, revenue ledger in the weekly summary, monthly summary, monthly e-mail, your month in ai, executive summary]
+keywords: [notifications, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, who passed you, rivals in the weekly e-mail, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions, ai revenue this week, orders from ai this week, revenue ledger in the weekly summary, monthly summary, monthly e-mail, your month in ai, executive summary, change alerts]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
-updated: 2026-12-23
+updated: 2026-12-24
 last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
@@ -15,7 +15,7 @@ sources: [docs/guides/daily-pulse.mdx, docs/guides/ai-traffic-analytics.mdx]
 
 ## Pick your e-mails
 
-The e-mails are grouped: **Brand Visibility** (the Daily Pulse, the Monthly summary and the Visibility score alert), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content**, **Free trial** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it.
+The e-mails are grouped: **Brand Visibility** (the Daily Pulse, the Monthly summary, the Visibility score alert and Change alerts), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content**, **Free trial** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it.
 
 Until you save for the first time, the page shows the e-mails you get today, so nothing changes by itself.
 
