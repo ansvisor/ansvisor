@@ -23443,7 +23443,7 @@
         "unreachable": "Bucket'a ulaşılamadı. Birazdan tekrar deneyin.",
         "write_failed": "Dosya yazılamadı. Birazdan tekrar deneyin.",
         "read_failed": "Günün cevapları okunamadı. Bir sonraki çalışmada tekrar denenir.",
-        "bucket_not_verified": "Bu bucket hesabımızın çalışma alanınızın klasörü dışına da dosya eklemesine izin veriyor. Kurulum adımlarındaki IAM koşulunu ekleyin, sonra yeniden deneyin.",
+        "bucket_not_verified": "Bu bucket hesabımızın çalışma alanınızın klasörü dışına da dosya eklemesine izin veriyor. Kurulum adımlarındaki IAM koşulunu ekleyin ve koşulsuz eski izni kaldırın, sonra yeniden deneyin.",
         "provider": "Amazon S3, Google Cloud Storage veya Google BigQuery seçin.",
         "bucket": "Bucket'ın adını girin: küçük harfler, rakamlar, nokta ve tire.",
         "prefix": "Klasör adında yalnız harf, rakam ve - _ . = / olabilir.",

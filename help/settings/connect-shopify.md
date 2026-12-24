@@ -20,7 +20,7 @@ An Ansvisor admin or manager with access to the brand can connect it. Select the
 
 Shopify asks you to approve read-only access to products. Ansvisor never changes your store. After you approve, you come back to the Shopify panel and the products are read in the background.
 
-A store feeds one brand only. To move it, remove it from the other brand first.
+A store feeds one brand only. To move it, remove it from the other brand first. If the brand also reads the same store from a product feed or an uploaded file, the panel warns that products may be counted twice: choose **Remove feed** to keep only Shopify.
 
 ## Install from Shopify
 

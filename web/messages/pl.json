@@ -23445,7 +23445,7 @@
         "unreachable": "Nie udało się połączyć z bucketem. Spróbuj ponownie za chwilę.",
         "write_failed": "Nie udało się zapisać pliku. Spróbuj ponownie za chwilę.",
         "read_failed": "Nie udało się odczytać odpowiedzi z tego dnia. Ponowna próba nastąpi przy następnym uruchomieniu.",
-        "bucket_not_verified": "Ten bucket pozwala naszemu kontu dodawać pliki także poza folderem Twojego workspace'u. Dodaj warunek IAM z kroków konfiguracji i spróbuj ponownie.",
+        "bucket_not_verified": "Ten bucket pozwala naszemu kontu dodawać pliki także poza folderem Twojego workspace'u. Dodaj warunek IAM z kroków konfiguracji, usuń starsze uprawnienia bez warunku i spróbuj ponownie.",
         "provider": "Wybierz Amazon S3, Google Cloud Storage lub Google BigQuery.",
         "bucket": "Wpisz nazwę bucketu: małe litery, cyfry, kropki i myślniki.",
         "prefix": "Folder może zawierać tylko litery, cyfry i - _ . = /.",

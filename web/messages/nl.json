@@ -23451,7 +23451,7 @@
         "unreachable": "De bucket was niet bereikbaar. Probeer het zo opnieuw.",
         "write_failed": "Het bestand kon niet worden geschreven. Probeer het zo opnieuw.",
         "read_failed": "De antwoorden van de dag konden niet worden gelezen. Bij de volgende run wordt het opnieuw geprobeerd.",
-        "bucket_not_verified": "Deze bucket laat ons account ook bestanden toevoegen buiten de map van je workspace. Voeg de IAM-voorwaarde uit de stappen toe en probeer het opnieuw.",
+        "bucket_not_verified": "Deze bucket laat ons account ook bestanden toevoegen buiten de map van je workspace. Voeg de IAM-voorwaarde uit de stappen toe, verwijder oudere rechten zonder voorwaarde en probeer het opnieuw.",
         "provider": "Kies Amazon S3, Google Cloud Storage of Google BigQuery.",
         "bucket": "Vul de naam van de bucket in: kleine letters, cijfers, punten en streepjes.",
         "prefix": "De map mag alleen letters, cijfers en - _ . = / bevatten.",

@@ -64,9 +64,10 @@ describe('connection', () => {
       }),
     ).toBe('answers/date=2026-12-17/brand=acme-outdoor.ndjson.gz');
     expect(JSON.parse(warehouseS3Policy('acme', 'ansvisor'))).toEqual({
-      Effect: 'Allow',
-      Action: 's3:PutObject',
-      Resource: 'arn:aws:s3:::acme/ansvisor/*',
+      Version: '2012-10-17',
+      Statement: [
+        { Effect: 'Allow', Action: 's3:PutObject', Resource: 'arn:aws:s3:::acme/ansvisor/*' },
+      ],
     });
   });
 

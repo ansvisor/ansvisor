@@ -23451,7 +23451,7 @@
         "unreachable": "Impossibile raggiungere il bucket. Riprova tra poco.",
         "write_failed": "Impossibile scrivere il file. Riprova tra poco.",
         "read_failed": "Impossibile leggere le risposte del giorno. Si riproverà alla prossima esecuzione.",
-        "bucket_not_verified": "Questo bucket permette al nostro account di aggiungere file anche fuori dalla cartella del tuo workspace. Aggiungi la condizione IAM dei passaggi di configurazione, poi riprova.",
+        "bucket_not_verified": "Questo bucket permette al nostro account di aggiungere file anche fuori dalla cartella del tuo workspace. Aggiungi la condizione IAM dei passaggi di configurazione, rimuovi eventuali permessi precedenti senza condizione, poi riprova.",
         "provider": "Scegli Amazon S3, Google Cloud Storage o Google BigQuery.",
         "bucket": "Inserisci il nome del bucket: lettere minuscole, cifre, punti e trattini.",
         "prefix": "La cartella può contenere solo lettere, cifre e - _ . = /.",

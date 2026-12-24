@@ -23453,7 +23453,7 @@
         "unreachable": "Não foi possível acessar o bucket. Tente de novo em instantes.",
         "write_failed": "Não foi possível gravar o arquivo. Tente de novo em instantes.",
         "read_failed": "Não foi possível ler as respostas do dia. Uma nova tentativa é feita na próxima execução.",
-        "bucket_not_verified": "Este bucket também deixa nossa conta adicionar arquivos fora da pasta do seu workspace. Adicione a condição do IAM dos passos de configuração e tente de novo.",
+        "bucket_not_verified": "Este bucket também deixa nossa conta adicionar arquivos fora da pasta do seu workspace. Adicione a condição do IAM dos passos de configuração, remova permissões antigas sem ela e tente de novo.",
         "provider": "Escolha Amazon S3, Google Cloud Storage ou Google BigQuery.",
         "bucket": "Digite o nome do bucket: letras minúsculas, dígitos, pontos e hifens.",
         "prefix": "A pasta só pode ter letras, dígitos e - _ . = /.",

@@ -23455,7 +23455,7 @@
         "unreachable": "Impossible de joindre le bucket. Réessayez dans un instant.",
         "write_failed": "Le fichier n'a pas pu être écrit. Réessayez dans un instant.",
         "read_failed": "Les réponses du jour n'ont pas pu être lues. Nouvel essai à la prochaine exécution.",
-        "bucket_not_verified": "Ce bucket laisse aussi notre compte ajouter des fichiers hors du dossier de votre espace de travail. Ajoutez la condition IAM des étapes de configuration, puis réessayez.",
+        "bucket_not_verified": "Ce bucket laisse aussi notre compte ajouter des fichiers hors du dossier de votre espace de travail. Ajoutez la condition IAM des étapes de configuration, supprimez toute ancienne autorisation sans condition, puis réessayez.",
         "provider": "Choisissez Amazon S3, Google Cloud Storage ou Google BigQuery.",
         "bucket": "Saisissez le nom du bucket : lettres minuscules, chiffres, points et tirets.",
         "prefix": "Le dossier ne peut contenir que des lettres, des chiffres et - _ . = /.",

@@ -334,6 +334,51 @@ describe('CatalogSourcesCard', () => {
     confirm.mockRestore();
   });
 
+  it('says a feed next to Shopify counts its products twice, and removes it only on a confirmed click (#1266)', async () => {
+    const SHOPIFY: CatalogSource = {
+      ...STORE,
+      id: 'sh1',
+      kind: 'shopify',
+      account: 'acme.myshopify.com',
+      label: 'Shopify',
+      lastStatus: 'ok',
+      lastError: null,
+    };
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    listCatalogSources.mockResolvedValue([FEED, SHOPIFY]);
+    await render();
+    const note = container.querySelector('[role="note"]');
+    expect(note?.textContent).toContain(
+      'This brand also reads the store from a product feed: its products may be counted twice.',
+    );
+    expect(removeCatalogSource).not.toHaveBeenCalled();
+
+    // Cancelled: nothing removed.
+    await act(async () => button('Remove feed')!.click());
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(removeCatalogSource).not.toHaveBeenCalled();
+
+    confirm.mockReturnValue(true);
+    await act(async () => button('Remove feed')!.click());
+    expect(removeCatalogSource).toHaveBeenCalledExactlyOnceWith('s1');
+    confirm.mockRestore();
+  });
+
+  it('says nothing of a feed without Shopify, and offers no button to members', async () => {
+    await render();
+    expect(container.querySelector('[role="note"]')).toBeNull();
+
+    role.canManage = false;
+    listCatalogSources.mockResolvedValue([
+      { ...FEED, id: 'u1', kind: 'upload', url: null },
+      { ...STORE, id: 'sh1', kind: 'shopify', lastStatus: 'ok', lastError: null },
+    ]);
+    remount();
+    await render();
+    expect(container.querySelector('[role="note"]')?.textContent).toContain('uploaded file');
+    expect(button('Remove file')).toBeUndefined();
+  });
+
   it('still removes a store on a read-only workspace (a disconnect), but not a feed', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     openUpgrade.mockClear();
