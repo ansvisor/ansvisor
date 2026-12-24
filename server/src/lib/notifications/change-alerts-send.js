@@ -16,7 +16,7 @@ import {
 } from './change-alerts.js';
 
 /**
- * Change alerts' sweep (00688), every hour: each brand with a settings row
+ * Change alerts' sweep (00691), every hour: each brand with a settings row
  * whose newest day is in (after its last run, dayIsReady, as the warehouse
  * export waits for it) and not yet checked is compared once
  * (change_alert_sums, detectChanges). The changes not told within the
@@ -28,7 +28,7 @@ import {
  * others go on.
  */
 
-/** A database without 00688 yet: nothing to check. */
+/** A database without 00691 yet: nothing to check. */
 const MISSING = new Set(['42P01', 'PGRST205', 'PGRST202', '42883']);
 
 /** Every enabled row on an active, non-demo brand of its own workspace. */

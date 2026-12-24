@@ -1,7 +1,7 @@
 import { computeAiVisibilityScore } from '../../config/visibility-score.js';
 
 /**
- * Change alerts (00688): what moved sharply on a brand's day, the brand's own
+ * Change alerts (00691): what moved sharply on a brand's day, the brand's own
  * metrics and its tracked competitors', per platform. Pure: the sums come from
  * change_alert_sums (the daily rollups), the sweep that reads and writes them
  * is change-alerts-send.js.
@@ -42,7 +42,7 @@ export const THRESHOLD_COLUMNS = Object.freeze({
   citation_share: 'citation_share_points',
 });
 
-/** The defaults a new row gets (00688): points out of 100, places for position. */
+/** The defaults a new row gets (00691): points out of 100, places for position. */
 export const DEFAULT_SETTINGS = Object.freeze({
   enabled: true,
   visibility_points: 10,

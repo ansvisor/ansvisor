@@ -1202,7 +1202,7 @@ server.listen(PORT, async () => {
     sendTrackingAlerts().catch((err) => logger.error({ err }, '[tracking-health] alerts crashed'));
   });
 
-  // Change alerts (00688): every hour, each brand's newest day once it is in
+  // Change alerts (00691): every hour, each brand's newest day once it is in
   // (after its last run), compared with the 28 days before; sharp moves are
   // kept and sent to the brand's change_alert.detected webhooks.
   cron.schedule('40 * * * *', () => {

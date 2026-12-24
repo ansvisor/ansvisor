@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00688: Change alerts (sudden moves, the brand and its rivals)
+-- 00691: Change alerts (sudden moves, the brand and its rivals)
 -- ============================================================================
 -- An Enterprise team watching thousands of prompts a day wants to hear the
 -- day something moves sharply, not at the end of the week: the brand's
@@ -146,7 +146,7 @@ create or replace trigger brand_change_alert_settings_refuse_demo_brand_writes
   for each row execute function public.refuse_demo_brand_writes();
 
 comment on table public.brand_change_alert_settings is
-  'Change alerts (00688): a brand''s thresholds for sudden moves, set by an Admin or a Manager. A threshold null is that metric off; no row is no check.';
+  'Change alerts (00691): a brand''s thresholds for sudden moves, set by an Admin or a Manager. A threshold null is that metric off; no row is no check.';
 comment on column public.brand_change_alert_settings.last_checked_day is
   'The newest day the daily check compared; each day is checked once.';
 
@@ -200,7 +200,7 @@ create policy "brand_change_alerts: member read"
   using (brand_id in (select public.user_brand_ids()));
 
 comment on table public.brand_change_alerts is
-  'Change alerts (00688): sudden moves found by the daily check, per day, platform, subject (the brand, or competitor_id) and metric. Server only writes.';
+  'Change alerts (00691): sudden moves found by the daily check, per day, platform, subject (the brand, or competitor_id) and metric. Server only writes.';
 
 -- ── What the check compares ─────────────────────────────────────────────────
 -- Per subject ('brand', or a competitor id as the rollups keep it), platform
@@ -288,7 +288,7 @@ revoke all on function public.change_alert_sums(uuid, date) from public, anon, a
 grant execute on function public.change_alert_sums(uuid, date) to service_role;
 
 comment on function public.change_alert_sums(uuid, date) is
-  'Change alerts (00688): the rollup sums per subject, platform and window (3d, 7d, base_3d, base_7d) the daily check compares. Service role only.';
+  'Change alerts (00691): the rollup sums per subject, platform and window (3d, 7d, base_3d, base_7d) the daily check compares. Service role only.';
 
 -- ── The e-mail a person may turn off ────────────────────────────────────────
 
