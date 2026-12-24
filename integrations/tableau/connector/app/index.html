@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ansvisor AI Visibility</title>
+    <meta http-equiv="Cache-Control" content="no-store" />
+    <link rel="icon" href="data:," />
+    <link href="index.css" rel="stylesheet" />
+    <script src="index.js" type="module" defer></script>
+  </head>
+  <body>
+    <main class="box">
+      <h1>Ansvisor AI Visibility</h1>
+      <p class="hint">
+        Loads daily visibility, competitor comparison, share of voice and citations for one brand
+        from the Ansvisor Public Metrics API.
+      </p>
+
+      <form id="form" novalidate>
+        <label for="baseUrl">Ansvisor address</label>
+        <input id="baseUrl" type="url" value="https://app.ansvisor.com" autocomplete="off" />
+        <p class="hint">
+          Self-hosted: your web app's address. It must also be allowed in connector.json.
+        </p>
+
+        <label for="apiKey">API key</label>
+        <input
+          id="apiKey"
+          type="password"
+          placeholder="ans_…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p class="hint">
+          Settings › MCP &amp; API Keys › New key. Tableau keeps it in its credential store, not in
+          the workbook.
+        </p>
+
+        <button type="button" id="loadBrands" disabled>Load brands</button>
+
+        <label for="brand">Brand</label>
+        <select id="brand" disabled>
+          <option value="">Load brands first</option>
+        </select>
+
+        <fieldset>
+          <legend>Dates (UTC)</legend>
+          <label class="inline">
+            <input type="radio" name="range" value="days" checked />
+            Last
+            <input id="days" type="number" min="1" max="730" value="90" />
+            days, moving with each refresh
+          </label>
+          <label class="inline">
+            <input type="radio" name="range" value="fixed" />
+            From <input id="dateFrom" type="date" /> to <input id="dateTo" type="date" />
+          </label>
+        </fieldset>
+
+        <p id="status" role="status" aria-live="polite"></p>
+
+        <button type="submit" id="submit" disabled>Connect</button>
+      </form>
+    </main>
+  </body>
+</html>

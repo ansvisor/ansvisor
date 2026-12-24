@@ -1,0 +1,56 @@
+---
+title: "Tableau"
+description: "Load Ansvisor AI visibility into Tableau with a Web Data Connector over the Metrics API."
+---
+
+Tableau reads Ansvisor through the [Metrics API](/api-reference/metrics): a Web Data Connector 3.0 asks for your API key, lets you pick a brand and a date range, and loads four tables — daily visibility, competitor comparison, share of voice by platform and the most cited domains — next to the rest of your Tableau data.
+
+<Note>
+  The connector, its build steps and every table's fields live in
+  [`integrations/tableau`](https://github.com/ansvisor/ansvisor/tree/main/integrations/tableau)
+  in the repo. It only reads: each refresh sends three `GET` requests with your
+  own API key, straight from Tableau to Ansvisor.
+</Note>
+
+<Warning>
+  Tableau has deprecated the Web Data Connector 3.0 framework and plans to remove
+  it with Tableau 26.3. The connector works in the Tableau versions that still
+  load `.taco` connectors.
+</Warning>
+
+## Before you start
+
+1. Create an API key in the dashboard under **Settings → MCP & API Keys** and copy the `ans_...` token — it's shown only once. Use a key for Tableau only, so you can revoke it on its own.
+2. Install Tableau Desktop 2023.3 or later, Node.js and the Tableau Connector SDK toolkit (`npm install -g @tableau/taco-toolkit`).
+
+## Install the connector
+
+1. In `integrations/tableau/connector`, run `taco build` and `taco pack`. Self-hosted: first change the allowed address in `connector.json` to your web app's.
+2. Copy `ansvisor.taco` into **My Tableau Repository › Connectors** and start Tableau. An unsigned connector needs Tableau started with signature checks off, or signing with `jarsigner`.
+
+## Connect
+
+1. **Connect › To a Server › Ansvisor AI Visibility**.
+2. Paste your API key, click **Load brands** and pick the brand.
+3. Pick **Last N days** (moves with each refresh) or a fixed date range, then **Connect**.
+
+## Tables and endpoints
+
+| Table                                                 | Endpoint                            |
+| ----------------------------------------------------- | ----------------------------------- |
+| `Daily visibility`                                    | `GET /api/v1/visibility-trend`      |
+| `Competitor comparison`, `Share of voice by platform` | `GET /api/v1/competitor-comparison` |
+| `Citations by domain`                                 | `GET /api/v1/citations`, top 200    |
+
+Quote `Share of voice %` on the brand's row of `Competitor comparison` as the window's share of voice: Ansvisor computes it the way the dashboard does.
+
+## Notes & limits
+
+- The key goes to Tableau's credential store, never into the workbook or a URL.
+- Ansvisor tracks each brand once a day, so refresh the extract once a day, a few hours after 03:00 in the brand's time zone.
+- Each key may make 120 requests a minute; a refresh makes three. The connector waits and retries when the limit is reached.
+- Revoking the key in Settings stops the refresh at once: edit the connection and enter a new key.
+
+<Card title="Metrics API reference" icon="code" href="/api-reference/metrics">
+  Every endpoint, parameter and field the connector reads.
+</Card>
