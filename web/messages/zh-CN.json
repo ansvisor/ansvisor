@@ -14080,10 +14080,10 @@
         },
         "hubspot": {
           "queued": "自 {when} 起正在发送到 HubSpot",
-          "sent": "自 {when} 起作为博客文章草稿保存在 HubSpot 中",
+          "sent": "自 {when} 起在 HubSpot 中为草稿",
           "failed": "上次发送至 HubSpot 失败，时间：{when}",
           "published": "已于 {when} 发布",
-          "taken_down": "已于 {when} 下架：再次作为博客文章草稿保存在 HubSpot 中"
+          "taken_down": "已于 {when} 下线：在 HubSpot 中重新成为草稿"
         },
         "github": {
           "queued": "自 {when} 起正在发送到 GitHub",
@@ -14152,7 +14152,9 @@
         "close": "关闭",
         "cancel": "取消",
         "send": "{count, plural, other {发送 # 个页面}}",
-        "sending": "正在发送"
+        "sending": "正在发送",
+        "descriptionHubspotSitePage": "每个页面都会以可发布的状态，作为使用 {template} 模板的草稿网站页面发送到 HubSpot，包括其 slug、元标题和元描述、页面 head 中的 JSON-LD 以及特色图片。之前发送过的页面会更新那里的草稿；你在 HubSpot 中发布它。",
+        "descriptionHubspotLandingPage": "每个页面都会以可发布的状态，作为使用 {template} 模板的草稿落地页发送到 HubSpot，包括其 slug、元标题和元描述、页面 head 中的 JSON-LD 以及特色图片。之前发送过的页面会更新那里的草稿；你在 HubSpot 中发布它。"
       },
       "deleteDialog": {
         "title": "删除“{title}”？",
@@ -15415,7 +15417,9 @@
           "hubspot": {
             "title": "HubSpot",
             "hint": "{blog} 上的博客草稿文章",
-            "notReady": "未就绪：请在“设置 › 集成”中选择博客，或重新连接 HubSpot"
+            "notReady": "尚未就绪：请在“设置 › 集成”中选择页面的去向，或重新连接 HubSpot",
+            "hintSitePage": "使用 {template} 模板的草稿网站页面",
+            "hintLandingPage": "使用 {template} 模板的草稿落地页"
           },
           "github": {
             "title": "GitHub",
@@ -15483,7 +15487,7 @@
         },
         "lastHubspot": {
           "queued": "最近于 {when} 发送到 HubSpot，仍在处理中。",
-          "sent": "自 {when} 起已作为草稿博客文章保存在 HubSpot 中。",
+          "sent": "自 {when} 起在 HubSpot 中为草稿。",
           "failed": "最近一次发送到 HubSpot 失败，时间为 {when}。",
           "published": "已于 {when} 发布。"
         },
@@ -15576,7 +15580,13 @@
         "sentGitHubUpdated": "已在 GitHub 上更新拉取请求",
         "githubMerge": "在 GitHub 上审核并合并即可发布页面。",
         "openPullRequest": "打开",
-        "wixImages": "{images, plural, other {# 张图片未发送：请在 Wix 中添加。}}"
+        "wixImages": "{images, plural, other {# 张图片未发送：请在 Wix 中添加。}}",
+        "descriptionHubspotSitePage": "页面会以使用 {template} 模板的草稿网站页面发送到 HubSpot，包括其 slug、元标题和元描述、页面 head 中的 JSON-LD 以及特色图片。你在 HubSpot 中发布它。",
+        "descriptionHubspotLandingPage": "页面会以使用 {template} 模板的草稿落地页发送到 HubSpot，包括其 slug、元标题和元描述、页面 head 中的 JSON-LD 以及特色图片。你在 HubSpot 中发布它。",
+        "sentHubspotSitePage": "已作为草稿网站页面发送到 HubSpot",
+        "sentHubspotSitePageUpdated": "已更新 HubSpot 中的草稿网站页面",
+        "sentHubspotLandingPage": "已作为草稿落地页发送到 HubSpot",
+        "sentHubspotLandingPageUpdated": "已更新 HubSpot 中的草稿落地页"
       },
       "rulesChip": "{met}/{total} 条规则",
       "rulesChipLabel": "规则满足 {met}/{total}",
@@ -25911,7 +25921,34 @@
         "workspace": "您无权更改此品牌。",
         "busy": "请求过多。请一分钟后再试。",
         "plan": "HubSpot 包含在 Growth 方案中。",
-        "failed": "出错了。请重试。"
+        "failed": "出错了。请重试。",
+        "template_not_found": "HubSpot 帐户中已没有页面使用该模板。请选择其他模板。"
+      },
+      "pagesAs": {
+        "label": "页面发送到 HubSpot 的形式",
+        "kinds": {
+          "blog": "博客文章",
+          "site_page": "网站页面",
+          "landing_page": "落地页"
+        },
+        "save": "保存",
+        "saved": "已保存",
+        "templateLabel": "模板",
+        "templatePlaceholder": "选择模板",
+        "templateOption": "{name}（{count} 个页面）",
+        "templateHint": "HubSpot 会基于模板创建页面：这些是你的页面已在使用的模板。页面内容会放入模板的拖放区域。",
+        "goesTo": {
+          "site_page": "Send to CMS 会使用 {template} 模板创建草稿网站页面。",
+          "landing_page": "Send to CMS 会使用 {template} 模板创建草稿落地页。"
+        },
+        "notPicked": "尚未选择模板：选择之前，页面无法发送到 HubSpot。",
+        "none": {
+          "site_page": "此 HubSpot 帐户还没有可借用模板的网站页面。请先在 HubSpot 中创建一个。",
+          "landing_page": "此 HubSpot 帐户还没有可借用模板的落地页。请先在 HubSpot 中创建一个。"
+        },
+        "scopes": "HubSpot 未授予 Ansvisor 访问其页面的权限。请重新连接 HubSpot 以允许访问。",
+        "unavailable": "暂时无法读取 HubSpot 页面。",
+        "connectAgain": "重新连接"
       }
     },
     "wix": {
@@ -26277,7 +26314,6 @@
           "drupal": "通过“发送至 CMS”作为草稿节点发送。",
           "payload": "通过“发送至 CMS”作为草稿文档发送。",
           "directus": "通过“发送至 CMS”作为草稿项目发送。",
-          "hubspot-pages": "将网站页面和落地页作为“发送至 CMS”的目标。",
           "posthog": "将产品使用信号与 AI 搜索机会并排呈现。",
           "akamai": "来自您 CDN 日志的 AI 机器人访问。",
           "aws-cloudfront": "来自您 CDN 日志的 AI 机器人访问。",

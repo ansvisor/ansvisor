@@ -14136,10 +14136,10 @@
         },
         "hubspot": {
           "queued": "Wird seit {when} an HubSpot gesendet",
-          "sent": "Seit {when} als Blogbeitragsentwurf in HubSpot",
+          "sent": "Seit {when} als Entwurf in HubSpot",
           "failed": "Das letzte Senden an HubSpot ist fehlgeschlagen, {when}",
           "published": "Veröffentlicht {when}",
-          "taken_down": "Offline genommen {when}: wieder ein Blogbeitragsentwurf in HubSpot"
+          "taken_down": "Am {when} offline genommen: wieder ein Entwurf in HubSpot"
         },
         "github": {
           "queued": "Wird seit {when} an GitHub gesendet",
@@ -14208,7 +14208,9 @@
         "close": "Schließen",
         "cancel": "Abbrechen",
         "send": "{count, plural, one {# Seite senden} other {# Seiten senden}}",
-        "sending": "Wird gesendet"
+        "sending": "Wird gesendet",
+        "descriptionHubspotSitePage": "Jede Seite geht veröffentlichungsbereit als Entwurf einer Website-Seite mit der Vorlage {template} an HubSpot, mit Slug, Meta-Titel und Meta-Beschreibung, ihrem JSON-LD im Head der Seite und ihrem Beitragsbild. Eine früher gesendete Seite aktualisiert dort ihren Entwurf; Sie veröffentlichen sie in HubSpot.",
+        "descriptionHubspotLandingPage": "Jede Seite geht veröffentlichungsbereit als Entwurf einer Landingpage mit der Vorlage {template} an HubSpot, mit Slug, Meta-Titel und Meta-Beschreibung, ihrem JSON-LD im Head der Seite und ihrem Beitragsbild. Eine früher gesendete Seite aktualisiert dort ihren Entwurf; Sie veröffentlichen sie in HubSpot."
       },
       "deleteDialog": {
         "title": "„{title}“ löschen?",
@@ -15471,7 +15473,9 @@
           "hubspot": {
             "title": "HubSpot",
             "hint": "Ein Blogbeitragsentwurf auf {blog}",
-            "notReady": "Nicht bereit: Wählen Sie das Blog aus oder verbinden Sie HubSpot unter Einstellungen › Integrationen erneut"
+            "notReady": "Nicht bereit: Wählen Sie unter Einstellungen › Integrationen, wohin Seiten gehen, oder verbinden Sie HubSpot erneut",
+            "hintSitePage": "Ein Entwurf als Website-Seite mit der Vorlage {template}",
+            "hintLandingPage": "Ein Entwurf als Landingpage mit der Vorlage {template}"
           },
           "github": {
             "title": "GitHub",
@@ -15539,7 +15543,7 @@
         },
         "lastHubspot": {
           "queued": "Zuletzt an HubSpot gesendet {when}, wird noch übertragen.",
-          "sent": "Seit {when} als Blogbeitragsentwurf in HubSpot.",
+          "sent": "Seit {when} als Entwurf in HubSpot.",
           "failed": "Der letzte Sendeversuch an HubSpot ist fehlgeschlagen, {when}.",
           "published": "Veröffentlicht {when}."
         },
@@ -15632,7 +15636,13 @@
         "sentGitHubUpdated": "Pull Request auf GitHub aktualisiert",
         "githubMerge": "Prüfen und mergen Sie ihn auf GitHub, um die Seite zu veröffentlichen.",
         "openPullRequest": "Öffnen",
-        "wixImages": "{images, plural, one {# Bild wurde nicht gesendet: Fügen Sie es in Wix hinzu.} other {# Bilder wurden nicht gesendet: Fügen Sie sie in Wix hinzu.}}"
+        "wixImages": "{images, plural, one {# Bild wurde nicht gesendet: Fügen Sie es in Wix hinzu.} other {# Bilder wurden nicht gesendet: Fügen Sie sie in Wix hinzu.}}",
+        "descriptionHubspotSitePage": "Die Seite geht als Entwurf einer Website-Seite mit der Vorlage {template} an HubSpot, mit Slug, Meta-Titel und Meta-Beschreibung, ihrem JSON-LD im Head der Seite und ihrem Beitragsbild. Sie veröffentlichen sie in HubSpot.",
+        "descriptionHubspotLandingPage": "Die Seite geht als Entwurf einer Landingpage mit der Vorlage {template} an HubSpot, mit Slug, Meta-Titel und Meta-Beschreibung, ihrem JSON-LD im Head der Seite und ihrem Beitragsbild. Sie veröffentlichen sie in HubSpot.",
+        "sentHubspotSitePage": "Als Entwurf einer Website-Seite an HubSpot gesendet",
+        "sentHubspotSitePageUpdated": "Entwurf der Website-Seite in HubSpot aktualisiert",
+        "sentHubspotLandingPage": "Als Entwurf einer Landingpage an HubSpot gesendet",
+        "sentHubspotLandingPageUpdated": "Entwurf der Landingpage in HubSpot aktualisiert"
       },
       "rulesChip": "{met}/{total} Regeln",
       "rulesChipLabel": "Regeln: {met}/{total} erfüllt",
@@ -25967,7 +25977,34 @@
         "workspace": "Diese Marke können Sie nicht ändern.",
         "busy": "Zu viele Anfragen. Versuchen Sie es in einer Minute erneut.",
         "plan": "HubSpot ist im Growth-Plan enthalten.",
-        "failed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
+        "failed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
+        "template_not_found": "Diese Vorlage wird von keiner Seite des HubSpot-Kontos mehr verwendet. Wählen Sie eine andere."
+      },
+      "pagesAs": {
+        "label": "Seiten gehen an HubSpot als",
+        "kinds": {
+          "blog": "Blogbeiträge",
+          "site_page": "Website-Seiten",
+          "landing_page": "Landingpages"
+        },
+        "save": "Speichern",
+        "saved": "Gespeichert",
+        "templateLabel": "Vorlage",
+        "templatePlaceholder": "Vorlage wählen",
+        "templateOption": "{name} ({count, plural, one {# Seite} other {# Seiten}})",
+        "templateHint": "HubSpot erstellt eine Seite aus einer Vorlage: Das sind die Vorlagen, die Ihre Seiten schon verwenden. Die Seite kommt in den Drag-and-drop-Bereich der Vorlage.",
+        "goesTo": {
+          "site_page": "Send to CMS erstellt Entwürfe von Website-Seiten mit der Vorlage {template}.",
+          "landing_page": "Send to CMS erstellt Entwürfe von Landingpages mit der Vorlage {template}."
+        },
+        "notPicked": "Noch keine Vorlage gewählt: Bis dahin können keine Seiten an HubSpot gehen.",
+        "none": {
+          "site_page": "Dieses HubSpot-Konto hat noch keine Website-Seite, deren Vorlage sich nutzen ließe. Erstellen Sie zuerst eine in HubSpot.",
+          "landing_page": "Dieses HubSpot-Konto hat noch keine Landingpage, deren Vorlage sich nutzen ließe. Erstellen Sie zuerst eine in HubSpot."
+        },
+        "scopes": "HubSpot hat Ansvisor keinen Zugriff auf seine Seiten gegeben. Verbinden Sie HubSpot erneut, um ihn zu erlauben.",
+        "unavailable": "Die HubSpot-Seiten konnten gerade nicht gelesen werden.",
+        "connectAgain": "Erneut verbinden"
       }
     },
     "wix": {
@@ -26333,7 +26370,6 @@
           "drupal": "Als Entwurfs-Nodes an CMS senden.",
           "payload": "Als Entwurfsdokumente an CMS senden.",
           "directus": "Als Entwurfselemente an CMS senden.",
-          "hubspot-pages": "Website- und Landingpages als Ziele für „An CMS senden“.",
           "posthog": "Produktnutzungssignale neben KI-Search-Chancen.",
           "akamai": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",
           "aws-cloudfront": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",

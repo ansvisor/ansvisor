@@ -14107,10 +14107,10 @@
         },
         "hubspot": {
           "queued": "{when}부터 HubSpot으로 전송 중",
-          "sent": "{when}부터 HubSpot에 임시 블로그 글로 보관됨",
+          "sent": "{when}부터 HubSpot에 초안으로 있음",
           "failed": "{when}에 실행된 HubSpot 전송이 실패했습니다",
           "published": "게시 일시: {when}",
-          "taken_down": "{when}에 게시 중단됨: HubSpot에서 다시 임시 블로그 글로 전환되었습니다"
+          "taken_down": "{when}에 게시 중단됨: HubSpot에서 다시 초안"
         },
         "github": {
           "queued": "{when}부터 GitHub로 전송 중",
@@ -14179,7 +14179,9 @@
         "close": "닫기",
         "cancel": "취소",
         "send": "{count, plural, other {페이지 #개 전송}}",
-        "sending": "전송 중"
+        "sending": "전송 중",
+        "descriptionHubspotSitePage": "각 페이지는 게시할 수 있는 상태로 {template} 템플릿의 초안 사이트 페이지로 HubSpot에 전송되며, 슬러그, 메타 제목과 메타 설명, 페이지 head의 JSON-LD, 대표 이미지가 함께 갑니다. 이전에 보낸 페이지는 그곳의 초안을 업데이트합니다. 게시는 HubSpot에서 직접 합니다.",
+        "descriptionHubspotLandingPage": "각 페이지는 게시할 수 있는 상태로 {template} 템플릿의 초안 랜딩 페이지로 HubSpot에 전송되며, 슬러그, 메타 제목과 메타 설명, 페이지 head의 JSON-LD, 대표 이미지가 함께 갑니다. 이전에 보낸 페이지는 그곳의 초안을 업데이트합니다. 게시는 HubSpot에서 직접 합니다."
       },
       "deleteDialog": {
         "title": "\"{title}\" 항목을 삭제하시겠습니까?",
@@ -15442,7 +15444,9 @@
           "hubspot": {
             "title": "HubSpot",
             "hint": "{blog}의 임시 블로그 글",
-            "notReady": "준비되지 않음: 설정 › 연동에서 블로그를 선택하거나 HubSpot을 다시 연결하세요"
+            "notReady": "준비되지 않음: 설정 › 연동에서 페이지를 보낼 곳을 선택하거나 HubSpot을 다시 연결하세요",
+            "hintSitePage": "{template} 템플릿의 초안 사이트 페이지",
+            "hintLandingPage": "{template} 템플릿의 초안 랜딩 페이지"
           },
           "github": {
             "title": "GitHub",
@@ -15510,7 +15514,7 @@
         },
         "lastHubspot": {
           "queued": "HubSpot으로 마지막 전송 시간: {when}, 전송 중입니다.",
-          "sent": "{when}부터 HubSpot에 블로그 게시물 초안으로 저장됨.",
+          "sent": "{when}부터 HubSpot에 초안으로 있습니다.",
           "failed": "HubSpot으로의 마지막 전송 실패: {when}.",
           "published": "게시 시간: {when}."
         },
@@ -15603,7 +15607,13 @@
         "sentGitHubUpdated": "GitHub의 pull request를 업데이트했습니다",
         "githubMerge": "페이지를 게시하려면 GitHub에서 검토하고 병합하세요.",
         "openPullRequest": "열기",
-        "wixImages": "{images, plural, other {#개의 이미지가 전송되지 않았습니다. Wix에서 직접 추가해 주세요.}}"
+        "wixImages": "{images, plural, other {#개의 이미지가 전송되지 않았습니다. Wix에서 직접 추가해 주세요.}}",
+        "descriptionHubspotSitePage": "페이지는 {template} 템플릿의 초안 사이트 페이지로 HubSpot에 전송되며, 슬러그, 메타 제목과 메타 설명, 페이지 head의 JSON-LD, 대표 이미지가 함께 갑니다. 게시는 HubSpot에서 직접 합니다.",
+        "descriptionHubspotLandingPage": "페이지는 {template} 템플릿의 초안 랜딩 페이지로 HubSpot에 전송되며, 슬러그, 메타 제목과 메타 설명, 페이지 head의 JSON-LD, 대표 이미지가 함께 갑니다. 게시는 HubSpot에서 직접 합니다.",
+        "sentHubspotSitePage": "초안 사이트 페이지로 HubSpot에 보냈습니다",
+        "sentHubspotSitePageUpdated": "HubSpot의 초안 사이트 페이지를 업데이트했습니다",
+        "sentHubspotLandingPage": "초안 랜딩 페이지로 HubSpot에 보냈습니다",
+        "sentHubspotLandingPageUpdated": "HubSpot의 초안 랜딩 페이지를 업데이트했습니다"
       },
       "rulesChip": "규칙 {met}/{total}개",
       "rulesChipLabel": "규칙 {met}/{total}개 충족됨",
@@ -25938,7 +25948,34 @@
         "workspace": "변경 권한이 없는 브랜드입니다.",
         "busy": "요청이 너무 많습니다. 1분 후에 다시 시도하세요.",
         "plan": "HubSpot 연동은 Growth 플랜에서 제공됩니다.",
-        "failed": "문제가 발생했습니다. 다시 시도하세요."
+        "failed": "문제가 발생했습니다. 다시 시도하세요.",
+        "template_not_found": "HubSpot 계정의 어떤 페이지도 이 템플릿을 더 이상 사용하지 않습니다. 다른 템플릿을 선택하세요."
+      },
+      "pagesAs": {
+        "label": "HubSpot에 페이지를 보내는 형식",
+        "kinds": {
+          "blog": "블로그 게시물",
+          "site_page": "사이트 페이지",
+          "landing_page": "랜딩 페이지"
+        },
+        "save": "저장",
+        "saved": "저장됨",
+        "templateLabel": "템플릿",
+        "templatePlaceholder": "템플릿 선택",
+        "templateOption": "{name}({count}개 페이지)",
+        "templateHint": "HubSpot은 템플릿으로 페이지를 만듭니다. 여기 있는 것은 이미 내 페이지들이 쓰는 템플릿입니다. 페이지는 템플릿의 드래그 앤 드롭 영역에 들어갑니다.",
+        "goesTo": {
+          "site_page": "Send to CMS는 {template} 템플릿으로 초안 사이트 페이지를 만듭니다.",
+          "landing_page": "Send to CMS는 {template} 템플릿으로 초안 랜딩 페이지를 만듭니다."
+        },
+        "notPicked": "아직 템플릿을 선택하지 않았습니다. 선택하기 전까지 페이지를 HubSpot에 보낼 수 없습니다.",
+        "none": {
+          "site_page": "이 HubSpot 계정에는 템플릿을 가져올 사이트 페이지가 아직 없습니다. 먼저 HubSpot에서 만드세요.",
+          "landing_page": "이 HubSpot 계정에는 템플릿을 가져올 랜딩 페이지가 아직 없습니다. 먼저 HubSpot에서 만드세요."
+        },
+        "scopes": "HubSpot이 Ansvisor에 페이지 접근 권한을 주지 않았습니다. 허용하려면 HubSpot을 다시 연결하세요.",
+        "unavailable": "지금은 HubSpot 페이지를 읽을 수 없습니다.",
+        "connectAgain": "다시 연결"
       }
     },
     "wix": {
@@ -26304,7 +26341,6 @@
           "drupal": "CMS로 전송: 초안 노드.",
           "payload": "CMS로 전송: 초안 문서.",
           "directus": "CMS로 전송: 초안 항목.",
-          "hubspot-pages": "사이트 페이지와 랜딩 페이지를 CMS로 전송 대상으로 사용.",
           "posthog": "제품 사용 신호를 AI Search 기회와 함께 확인.",
           "akamai": "CDN 로그에서 확인하는 AI 봇 방문.",
           "aws-cloudfront": "CDN 로그에서 확인하는 AI 봇 방문.",

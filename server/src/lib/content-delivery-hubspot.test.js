@@ -39,6 +39,18 @@ describe('cmsConnectionFor(brand, "hubspot")', () => {
       accountId: 'acc-1',
       composioAccountId: 'ca_1',
       blogId: '123',
+      pagesAs: null,
+    });
+  });
+
+  it('answers the page kind and template when pages go as site or landing pages (#2380)', async () => {
+    const pagesAs = { kind: 'site_page', templatePath: 'theme/templates/page.html' };
+    state.connection = { ...ready(), settings: { ...ready().settings, blog: null, pagesAs } };
+    await expect(cmsConnectionFor('b1', 'hubspot')).resolves.toEqual({
+      accountId: 'acc-1',
+      composioAccountId: 'ca_1',
+      blogId: null,
+      pagesAs,
     });
   });
 

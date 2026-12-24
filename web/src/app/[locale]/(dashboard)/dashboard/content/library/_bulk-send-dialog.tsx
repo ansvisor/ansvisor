@@ -139,7 +139,17 @@ export function BulkSendDialog({
     ? framer.collection || tEditor('send.target.framer.collection')
     : '';
   const wixSite = wix?.ready ? wix.site : '';
-  const hubspotBlog = hubspot?.ready ? hubspot.blog : '';
+  // A blog post on its blog, or a site or landing page on its template (#2380).
+  const hubspotDescription = !hubspot?.ready
+    ? t('descriptionHubspot', { blog: '' })
+    : hubspot.as === 'blog'
+      ? t('descriptionHubspot', { blog: hubspot.blog })
+      : t(
+          hubspot.as === 'site_page'
+            ? 'descriptionHubspotSitePage'
+            : 'descriptionHubspotLandingPage',
+          { template: hubspot.template },
+        );
   const repository = github?.ready ? github.repository : '';
   const ghostSite = ghost?.ready ? ghost.site : '';
   const contentfulSpace = contentful?.ready ? contentful.space : '';
@@ -398,7 +408,7 @@ export function BulkSendDialog({
                     : target === 'wix'
                       ? t('descriptionWix', { site: wixSite })
                       : target === 'hubspot'
-                        ? t('descriptionHubspot', { blog: hubspotBlog })
+                        ? hubspotDescription
                         : target === 'github'
                           ? t('descriptionGitHub', { repository })
                           : target === 'ghost'

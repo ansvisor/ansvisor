@@ -21,6 +21,7 @@ import {
 } from '../lib/composio.js';
 import { HubspotError, INTERACTIVE_WAIT_MS, hubspotClient } from '../lib/hubspot/client.js';
 import { listBlogs } from '../lib/cms/hubspot-blog.js';
+import { listPageTemplates } from '../lib/cms/hubspot-pages.js';
 import {
   HUBSPOT,
   hubspotConnection,
@@ -62,6 +63,13 @@ const connectBody = z.object({ callbackUrl: z.string().max(2048), consent: conse
 const accountBody = z.object({ accountId: z.guid(), consent: consentBody });
 const settingsBody = z.object({ consent: consentBody });
 const blogBody = z.object({ blogId: z.string().regex(/^\d{1,20}$/) });
+const pageKind = z.enum(['site_page', 'landing_page']);
+const templatesQuery = z.object({ kind: pageKind });
+// Blog posts (the blog picked apart), or a page kind and one of its templates (#2380).
+const pagesAsBody = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('blog') }),
+  z.object({ kind: pageKind, templatePath: z.string().min(1).max(400) }),
+]);
 
 function httpError(message, status, code) {
   return Object.assign(new Error(message), { status, ...(code ? { code } : {}) });
@@ -199,6 +207,8 @@ async function cardOf(req, brand) {
           },
           // The blog Send to CMS writes draft posts to (00522).
           blog: settings.blog ?? null,
+          // Site pages or landing pages instead, and their template (#2380); none: blog posts.
+          pagesAs: settings.pagesAs ?? null,
           properties: {
             ready: propertiesReady(settings),
             at: settings.properties?.at ?? null,
@@ -313,6 +323,76 @@ router.put('/brands/:brandId/blog', needsPlan, async (req, res) => {
     return res.json(await cardOf(req, brand));
   } catch (err) {
     return sendError(req, res, err, 'hubspot blog error');
+  }
+});
+
+/**
+ * GET /api/hubspot/brands/:brandId/page-templates?kind=site_page|landing_page
+ * The templates the HubSpot account's pages of that kind use (#2380), for
+ * Send to CMS's draft site pages or landing pages, and the one picked. Needs
+ * HubSpot's `content` scope as the blogs do.
+ */
+router.get('/brands/:brandId/page-templates', needsPlan, async (req, res) => {
+  try {
+    const query = templatesQuery.safeParse(req.query ?? {});
+    if (!query.success) return res.status(400).json({ error: 'Invalid request' });
+    const brand = await brandFor(req, { write: true });
+    const connection = await blogConnection(req, brand);
+    const request = hubspotClient(connection.composioAccountId, { maxWaitMs: INTERACTIVE_WAIT_MS });
+    let templates;
+    try {
+      templates = await listPageTemplates(request, query.data.kind);
+    } catch (err) {
+      throw await blogRefusal(err, connection);
+    }
+    const pagesAs = connection.settings.pagesAs;
+    return res.json({
+      templates,
+      picked: pagesAs?.kind === query.data.kind ? pagesAs.templatePath : null,
+    });
+  } catch (err) {
+    return sendError(req, res, err, 'hubspot page templates error');
+  }
+});
+
+/**
+ * PUT /api/hubspot/brands/:brandId/pages-as
+ *   { kind: 'blog' } | { kind: 'site_page'|'landing_page', templatePath }
+ * What Send to CMS makes of the brand's pages in HubSpot (#2380): blog posts
+ * on the blog picked (PUT /blog), or draft site pages or landing pages made
+ * from one of the templates the account's pages of that kind use (read
+ * again to check it).
+ */
+router.put('/brands/:brandId/pages-as', needsPlan, async (req, res) => {
+  try {
+    const body = pagesAsBody.safeParse(req.body ?? {});
+    if (!body.success) return res.status(400).json({ error: 'Invalid request' });
+    const brand = await brandFor(req, { write: true });
+    const connection = await blogConnection(req, brand);
+    let pagesAs = null;
+    if (body.data.kind !== 'blog') {
+      const request = hubspotClient(connection.composioAccountId, {
+        maxWaitMs: INTERACTIVE_WAIT_MS,
+      });
+      let templates;
+      try {
+        templates = await listPageTemplates(request, body.data.kind);
+      } catch (err) {
+        throw await blogRefusal(err, connection);
+      }
+      if (!templates.some((t) => t.path === body.data.templatePath)) {
+        throw httpError(
+          "That template isn't used by the HubSpot account's pages.",
+          404,
+          'template_not_found',
+        );
+      }
+      pagesAs = { kind: body.data.kind, templatePath: body.data.templatePath };
+    }
+    await writeHubspotSettings(brand.id, { ...connection.settings, pagesAs });
+    return res.json(await cardOf(req, brand));
+  } catch (err) {
+    return sendError(req, res, err, 'hubspot pages-as error');
   }
 });
 

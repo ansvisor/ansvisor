@@ -1,6 +1,7 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { AI_SOURCES_VERSION } from '../ai-sources.js';
 import { brandConnection } from '../brand-integrations.js';
+import { isPageKind, isTemplatePath } from '../cms/hubspot-pages.js';
 import { PROPERTIES_VERSION } from './properties.js';
 
 /**
@@ -18,6 +19,9 @@ import { PROPERTIES_VERSION } from './properties.js';
  *     allowed one and when. Nothing is written without it;
  *   - blog: the HubSpot blog Send to CMS writes draft posts to (00522), its
  *     id and name, picked on the card;
+ *   - pagesAs: when Send to CMS makes HubSpot site pages or landing pages
+ *     instead of blog posts (#2380), their kind and the template they're
+ *     made from, picked on the card; none (blog posts) otherwise;
  *   - portal: the HubSpot account (Hub ID, currency, time zone, address);
  *   - properties: the definitions made in HubSpot (their version and the AI
  *     source list's), or why the last try failed;
@@ -37,6 +41,7 @@ export function readSettings(raw) {
   const s = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const consent = s.consent && typeof s.consent === 'object' ? s.consent : {};
   const blog = s.blog && typeof s.blog === 'object' ? s.blog : null;
+  const pagesAs = s.pagesAs && typeof s.pagesAs === 'object' ? s.pagesAs : null;
   const portal = s.portal && typeof s.portal === 'object' ? s.portal : null;
   const properties = s.properties && typeof s.properties === 'object' ? s.properties : null;
   const sync = s.sync && typeof s.sync === 'object' ? s.sync : null;
@@ -49,6 +54,10 @@ export function readSettings(raw) {
       at: text(consent.at, 40),
     },
     blog: blog && text(blog.id, 64) ? { id: text(blog.id, 64), name: text(blog.name, 300) } : null,
+    pagesAs:
+      pagesAs && isPageKind(pagesAs.kind) && isTemplatePath(pagesAs.templatePath)
+        ? { kind: pagesAs.kind, templatePath: pagesAs.templatePath }
+        : null,
     portal:
       portal && Number.isInteger(portal.id)
         ? {

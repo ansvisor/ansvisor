@@ -14124,10 +14124,10 @@
         },
         "hubspot": {
           "queued": "{when} tarihinden beri HubSpot'a gönderiliyor",
-          "sent": "{when} tarihinden beri HubSpot'ta taslak blog yazısı olarak bulunuyor",
+          "sent": "{when} tarihinden beri HubSpot'ta taslak",
           "failed": "HubSpot'a son gönderim başarısız oldu ({when})",
           "published": "{when} yayınlandı",
-          "taken_down": "{when} yayından kaldırıldı: HubSpot'ta tekrar taslak blog yazısı oldu"
+          "taken_down": "{when} tarihinde yayından kaldırıldı: HubSpot'ta yeniden taslak"
         },
         "github": {
           "queued": "{when} tarihinden beri GitHub'a gönderiliyor",
@@ -14196,7 +14196,9 @@
         "close": "Kapat",
         "cancel": "İptal",
         "send": "{count, plural, one {# sayfayı gönder} other {# sayfayı gönder}}",
-        "sending": "Gönderiliyor"
+        "sending": "Gönderiliyor",
+        "descriptionHubspotSitePage": "Her sayfa, yayına hazır hâliyle HubSpot'a {template} şablonunda taslak site sayfası olarak gider; slug'ı, meta başlığı ve meta açıklaması, sayfanın head bölümünde JSON-LD'si ve öne çıkan görseliyle. Daha önce gönderilmiş bir sayfa oradaki taslağını günceller; yayınlamayı HubSpot'ta siz yaparsınız.",
+        "descriptionHubspotLandingPage": "Her sayfa, yayına hazır hâliyle HubSpot'a {template} şablonunda taslak açılış sayfası olarak gider; slug'ı, meta başlığı ve meta açıklaması, sayfanın head bölümünde JSON-LD'si ve öne çıkan görseliyle. Daha önce gönderilmiş bir sayfa oradaki taslağını günceller; yayınlamayı HubSpot'ta siz yaparsınız."
       },
       "deleteDialog": {
         "title": "\"{title}\" silinsin mi?",
@@ -15459,7 +15461,9 @@
           "hubspot": {
             "title": "HubSpot",
             "hint": "{blog} üzerinde taslak bir blog yazısı",
-            "notReady": "Hazır değil: Ayarlar › Entegrasyonlar bölümünden blogu seçin veya HubSpot'ı tekrar bağlayın"
+            "notReady": "Hazır değil: Ayarlar › Entegrasyonlar'da sayfaların nereye gideceğini seçin ya da HubSpot'u yeniden bağlayın",
+            "hintSitePage": "{template} şablonunda taslak site sayfası",
+            "hintLandingPage": "{template} şablonunda taslak açılış sayfası"
           },
           "github": {
             "title": "GitHub",
@@ -15527,7 +15531,7 @@
         },
         "lastHubspot": {
           "queued": "HubSpot'a son gönderim: {when}, hâlâ iletiliyor.",
-          "sent": "{when} tarihinden beri HubSpot'ta taslak blog yazısı.",
+          "sent": "{when} tarihinden beri HubSpot'ta taslak olarak duruyor.",
           "failed": "HubSpot'a son gönderim başarısız oldu, {when}.",
           "published": "{when} yayınlandı."
         },
@@ -15620,7 +15624,13 @@
         "sentGitHubUpdated": "GitHub'daki pull request güncellendi",
         "githubMerge": "Sayfayı yayınlamak için GitHub'da inceleyip birleştirin.",
         "openPullRequest": "Aç",
-        "wixImages": "{images, plural, one {# görsel gönderilmedi: Wix'te ekleyin.} other {# görsel gönderilmedi: Wix'te ekleyin.}}"
+        "wixImages": "{images, plural, one {# görsel gönderilmedi: Wix'te ekleyin.} other {# görsel gönderilmedi: Wix'te ekleyin.}}",
+        "descriptionHubspotSitePage": "Sayfa HubSpot'a {template} şablonunda taslak site sayfası olarak gider; slug'ı, meta başlığı ve meta açıklaması, sayfanın head bölümünde JSON-LD'si ve öne çıkan görseliyle. Yayınlamayı HubSpot'ta siz yaparsınız.",
+        "descriptionHubspotLandingPage": "Sayfa HubSpot'a {template} şablonunda taslak açılış sayfası olarak gider; slug'ı, meta başlığı ve meta açıklaması, sayfanın head bölümünde JSON-LD'si ve öne çıkan görseliyle. Yayınlamayı HubSpot'ta siz yaparsınız.",
+        "sentHubspotSitePage": "HubSpot'a taslak site sayfası olarak gönderildi",
+        "sentHubspotSitePageUpdated": "HubSpot'taki taslak site sayfası güncellendi",
+        "sentHubspotLandingPage": "HubSpot'a taslak açılış sayfası olarak gönderildi",
+        "sentHubspotLandingPageUpdated": "HubSpot'taki taslak açılış sayfası güncellendi"
       },
       "rulesChip": "{met}/{total} kural",
       "rulesChipLabel": "Kurallar: {met}/{total} karşılandı",
@@ -25955,7 +25965,34 @@
         "workspace": "Bu marka, değiştirebileceğiniz bir marka değil.",
         "busy": "Çok fazla istek var. Bir dakika içinde tekrar deneyin.",
         "plan": "HubSpot, Growth planıyla birlikte gelir.",
-        "failed": "Bir şeyler ters gitti. Tekrar deneyin."
+        "failed": "Bir şeyler ters gitti. Tekrar deneyin.",
+        "template_not_found": "Bu şablonu artık HubSpot hesabındaki hiçbir sayfa kullanmıyor. Başka bir şablon seçin."
+      },
+      "pagesAs": {
+        "label": "Sayfalar HubSpot'a şu şekilde gider",
+        "kinds": {
+          "blog": "Blog yazısı",
+          "site_page": "Site sayfası",
+          "landing_page": "Açılış sayfası"
+        },
+        "save": "Kaydet",
+        "saved": "Kaydedildi",
+        "templateLabel": "Şablon",
+        "templatePlaceholder": "Şablon seçin",
+        "templateOption": "{name} ({count} sayfa)",
+        "templateHint": "HubSpot sayfayı bir şablondan oluşturur: bunlar sayfalarınızın zaten kullandığı şablonlar. Sayfa, şablonun sürükle-bırak alanına yerleşir.",
+        "goesTo": {
+          "site_page": "Send to CMS, {template} şablonunda taslak site sayfaları oluşturur.",
+          "landing_page": "Send to CMS, {template} şablonunda taslak açılış sayfaları oluşturur."
+        },
+        "notPicked": "Henüz şablon seçilmedi: seçilene kadar sayfalar HubSpot'a gidemez.",
+        "none": {
+          "site_page": "Bu HubSpot hesabında şablonu alınacak bir site sayfası henüz yok. Önce HubSpot'ta bir tane oluşturun.",
+          "landing_page": "Bu HubSpot hesabında şablonu alınacak bir açılış sayfası henüz yok. Önce HubSpot'ta bir tane oluşturun."
+        },
+        "scopes": "HubSpot, Ansvisor'a sayfalarına erişim vermedi. İzin vermek için HubSpot'u yeniden bağlayın.",
+        "unavailable": "HubSpot sayfaları şu anda okunamadı.",
+        "connectAgain": "Yeniden bağla"
       }
     },
     "wix": {
@@ -26321,7 +26358,6 @@
           "drupal": "CMS'e taslak düğüm olarak gönderin.",
           "payload": "CMS'e taslak belge olarak gönderin.",
           "directus": "CMS'e taslak öğe olarak gönderin.",
-          "hubspot-pages": "Site ve açılış sayfaları, CMS'e gönder hedefleri olarak.",
           "posthog": "AI Search fırsatlarının yanında ürün kullanım sinyalleri.",
           "akamai": "CDN günlüklerinizden AI botu ziyaretleri.",
           "aws-cloudfront": "CDN günlüklerinizden AI botu ziyaretleri.",

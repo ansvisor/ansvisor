@@ -14136,10 +14136,10 @@
         },
         "hubspot": {
           "queued": "Envoi vers HubSpot depuis {when}",
-          "sent": "Dans HubSpot en tant qu'article de blog brouillon depuis {when}",
+          "sent": "Dans HubSpot en brouillon depuis {when}",
           "failed": "Le dernier envoi vers HubSpot a échoué, {when}",
           "published": "Publié {when}",
-          "taken_down": "Retiré {when} : à nouveau un article de blog brouillon dans HubSpot"
+          "taken_down": "Retirée le {when} : de nouveau un brouillon dans HubSpot"
         },
         "github": {
           "queued": "Envoi vers GitHub depuis {when}",
@@ -14208,7 +14208,9 @@
         "close": "Fermer",
         "cancel": "Annuler",
         "send": "{count, plural, one {Envoyer # page} other {Envoyer # pages}}",
-        "sending": "Envoi en cours"
+        "sending": "Envoi en cours",
+        "descriptionHubspotSitePage": "Chaque page part dans HubSpot en tant que page de site en brouillon avec le modèle {template}, prête à publier, avec son slug, son méta-titre et sa méta-description, son JSON-LD dans le head de la page et son image à la une. Une page déjà envoyée met à jour son brouillon ; vous la publiez dans HubSpot.",
+        "descriptionHubspotLandingPage": "Chaque page part dans HubSpot en tant que page d'atterrissage en brouillon avec le modèle {template}, prête à publier, avec son slug, son méta-titre et sa méta-description, son JSON-LD dans le head de la page et son image à la une. Une page déjà envoyée met à jour son brouillon ; vous la publiez dans HubSpot."
       },
       "deleteDialog": {
         "title": "Supprimer « {title} » ?",
@@ -15471,7 +15473,9 @@
           "hubspot": {
             "title": "HubSpot",
             "hint": "Un article de blog brouillon sur {blog}",
-            "notReady": "Pas prêt : choisissez le blog, ou reconnectez HubSpot, dans Paramètres › Intégrations"
+            "notReady": "Pas prêt : choisissez où vont les pages, ou reconnectez HubSpot, dans Paramètres › Intégrations",
+            "hintSitePage": "Une page de site en brouillon avec le modèle {template}",
+            "hintLandingPage": "Une page d'atterrissage en brouillon avec le modèle {template}"
           },
           "github": {
             "title": "GitHub",
@@ -15539,7 +15543,7 @@
         },
         "lastHubspot": {
           "queued": "Dernier envoi vers HubSpot {when}, toujours en cours d'acheminement.",
-          "sent": "Dans HubSpot en tant qu'article de blog brouillon depuis {when}.",
+          "sent": "Dans HubSpot en brouillon depuis {when}.",
           "failed": "Le dernier envoi vers HubSpot a échoué, {when}.",
           "published": "Publié {when}."
         },
@@ -15632,7 +15636,13 @@
         "sentGitHubUpdated": "Pull request mise à jour sur GitHub",
         "githubMerge": "Relisez-la et fusionnez-la sur GitHub pour publier la page.",
         "openPullRequest": "Ouvrir",
-        "wixImages": "{images, plural, one {# image n'a pas été envoyée : ajoutez-la dans Wix.} other {# images n'ont pas été envoyées : ajoutez-les dans Wix.}}"
+        "wixImages": "{images, plural, one {# image n'a pas été envoyée : ajoutez-la dans Wix.} other {# images n'ont pas été envoyées : ajoutez-les dans Wix.}}",
+        "descriptionHubspotSitePage": "La page part dans HubSpot en tant que page de site en brouillon avec le modèle {template}, avec son slug, son méta-titre et sa méta-description, son JSON-LD dans le head de la page et son image à la une. Vous la publiez dans HubSpot.",
+        "descriptionHubspotLandingPage": "La page part dans HubSpot en tant que page d'atterrissage en brouillon avec le modèle {template}, avec son slug, son méta-titre et sa méta-description, son JSON-LD dans le head de la page et son image à la une. Vous la publiez dans HubSpot.",
+        "sentHubspotSitePage": "Envoyée dans HubSpot en tant que page de site en brouillon",
+        "sentHubspotSitePageUpdated": "Page de site en brouillon mise à jour dans HubSpot",
+        "sentHubspotLandingPage": "Envoyée dans HubSpot en tant que page d'atterrissage en brouillon",
+        "sentHubspotLandingPageUpdated": "Page d'atterrissage en brouillon mise à jour dans HubSpot"
       },
       "rulesChip": "{met}/{total} règles",
       "rulesChipLabel": "Règles : {met}/{total} respectées",
@@ -25967,7 +25977,34 @@
         "workspace": "Vous ne pouvez pas modifier cette marque.",
         "busy": "Trop de requêtes. Réessayez dans une minute.",
         "plan": "HubSpot est inclus avec le forfait Growth.",
-        "failed": "Une erreur s'est produite. Réessayez."
+        "failed": "Une erreur s'est produite. Réessayez.",
+        "template_not_found": "Plus aucune page du compte HubSpot n'utilise ce modèle. Choisissez-en un autre."
+      },
+      "pagesAs": {
+        "label": "Les pages partent dans HubSpot en tant que",
+        "kinds": {
+          "blog": "Articles de blog",
+          "site_page": "Pages de site",
+          "landing_page": "Pages d'atterrissage"
+        },
+        "save": "Enregistrer",
+        "saved": "Enregistré",
+        "templateLabel": "Modèle",
+        "templatePlaceholder": "Choisir un modèle",
+        "templateOption": "{name} ({count, plural, one {# page} other {# pages}})",
+        "templateHint": "HubSpot crée une page à partir d'un modèle : voici ceux que vos pages utilisent déjà. La page va dans la zone glisser-déposer du modèle.",
+        "goesTo": {
+          "site_page": "Send to CMS crée des pages de site en brouillon avec le modèle {template}.",
+          "landing_page": "Send to CMS crée des pages d'atterrissage en brouillon avec le modèle {template}."
+        },
+        "notPicked": "Aucun modèle choisi : les pages ne peuvent pas partir dans HubSpot tant qu'il n'y en a pas.",
+        "none": {
+          "site_page": "Ce compte HubSpot n'a pas encore de page de site dont reprendre le modèle. Créez-en d'abord une dans HubSpot.",
+          "landing_page": "Ce compte HubSpot n'a pas encore de page d'atterrissage dont reprendre le modèle. Créez-en d'abord une dans HubSpot."
+        },
+        "scopes": "HubSpot n'a pas donné à Ansvisor l'accès à ses pages. Reconnectez HubSpot pour l'autoriser.",
+        "unavailable": "Impossible de lire les pages HubSpot pour le moment.",
+        "connectAgain": "Reconnecter"
       }
     },
     "wix": {
@@ -26333,7 +26370,6 @@
           "drupal": "Envoyer au CMS en brouillons de nœuds.",
           "payload": "Envoyer au CMS en brouillons de documents.",
           "directus": "Envoyer au CMS en brouillons d'éléments.",
-          "hubspot-pages": "Pages du site et pages de destination comme cibles de Envoyer au CMS.",
           "posthog": "Signaux d'usage produit à côté des opportunités AI Search.",
           "akamai": "Visites de robots IA issues de vos logs CDN.",
           "aws-cloudfront": "Visites de robots IA issues de vos logs CDN.",

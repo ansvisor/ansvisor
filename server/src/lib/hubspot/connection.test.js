@@ -14,6 +14,7 @@ describe('readSettings', () => {
     const none = {
       consent: { contacts: false, pages: false, by: null, at: null },
       blog: null,
+      pagesAs: null,
       portal: null,
       properties: null,
       sync: null,
@@ -29,11 +30,23 @@ describe('readSettings', () => {
     const stored = {
       consent: { contacts: true, pages: false, by: 'u1', at: '2026-11-10T09:00:00.000Z' },
       blog: { id: '1234567890', name: 'Acme blog' },
+      pagesAs: { kind: 'landing_page', templatePath: '@hubspot/growth/templates/landing.html' },
       portal: { id: 4412893, currency: 'USD', timeZone: 'Europe/Istanbul', uiDomain: 'app.x' },
       properties: { version: 1, sourcesVersion: 3, at: '2026-11-10T09:00:01.000Z', error: null },
       sync: { at: '2026-11-10T06:00:00.000Z', contacts: 42, deals: 7, error: null },
     };
     expect(readSettings(stored)).toEqual(stored);
+  });
+
+  it('reads pages as blog posts when their kind or template is not one', () => {
+    for (const pagesAs of [
+      { kind: 'email', templatePath: 'a.html' },
+      { kind: 'site_page', templatePath: '/abs.html' },
+      { kind: 'site_page', templatePath: '../x.html' },
+      { kind: 'site_page' },
+    ]) {
+      expect(readSettings({ pagesAs }).pagesAs).toBeNull();
+    }
   });
 });
 

@@ -190,6 +190,12 @@ The token is encrypted by the API server before it's kept, never shown again, ne
 **Self-hosting:** Contentful tokens are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Contentful isn't set up. The API server reaches Contentful at `https://api.contentful.com` or, for EU data residency, `https://api.eu.contentful.com`.
 </Note>
 
+## HubSpot site pages and landing pages
+
+HubSpot (Growth plan) is connected on its own card under **Alerts & CRM**. With **Send pages to HubSpot as drafts** on, pages go to the blog picked under **Blog posts go to**, as draft posts. To send them as draft **site pages** or **landing pages** instead, pick the kind under **Pages go to HubSpot as**, then a **Template** and **Save**.
+
+HubSpot makes every page from a template, so the card lists the templates the account's pages of that kind already use. The page's HTML goes into the template's drag-and-drop area (`dnd_area`) as one rich text module; its JSON-LD goes into the page's head. Pages are always made as drafts (`state: DRAFT`): you publish them in HubSpot. Sending a page again updates the same page's draft.
+
 ## Set up your workflow
 
 1. Open **Content → Opportunities → Webhook Settings**.

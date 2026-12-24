@@ -24,7 +24,10 @@ vi.mock('@/lib/framer-client', () => ({ readFramer }));
 const readWix = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/wix-client', () => ({ readWix }));
 const readHubspot = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/hubspot-client', () => ({ readHubspot }));
+vi.mock('@/lib/hubspot-client', async (importOriginal) => ({
+  templateName: (await importOriginal<typeof import('@/lib/hubspot-client')>()).templateName,
+  readHubspot,
+}));
 const readGitHub = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/github-client', () => ({ readGitHub }));
 const readGhost = vi.hoisted(() => vi.fn());
@@ -1037,6 +1040,38 @@ describe('SendDialog', () => {
       expect(toast.success).toHaveBeenCalledWith('Sent to HubSpot as a draft blog post');
     });
 
+    /** HubSpot site pages (#2380): a draft site page on the template picked. */
+    it('sends to HubSpot as a draft site page when that is what the card picked', async () => {
+      readHubspot.mockResolvedValue({
+        ok: true,
+        brandId: 'brand-1',
+        configured: true,
+        allowed: true,
+        connection: {
+          accountId: 'acc-1',
+          label: 'Hub ID 4412893',
+          status: 'connected',
+          connected: true,
+          portal: null,
+          sharedWith: [],
+          consent: { contacts: false, pages: true, by: null, at: null },
+          blog: null,
+          pagesAs: { kind: 'site_page', templatePath: 'acme-theme/templates/page.html' },
+          properties: { ready: false, at: null, error: null },
+        },
+        usable: [],
+      });
+      await render();
+      expect(radios()[0].textContent).toBe('HubSpotA draft site page on the page template');
+      expect(dialog().textContent).toContain(
+        'The page goes to HubSpot as a draft site page on the page template',
+      );
+      sentWith({ updated: true, live: false, changed: {} });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'hubspot');
+      expect(toast.success).toHaveBeenCalledWith('Draft site page updated in HubSpot');
+    });
+
     /** GitHub (#3473, 00695): a pull request to the repository, once where pages go is saved. */
     it('sends to GitHub as a pull request, with a link to it', async () => {
       const githubConnection = {
@@ -1213,7 +1248,7 @@ describe('SendDialog', () => {
       });
       await render();
       expect(radio('HubSpot')!.disabled).toBe(true);
-      expect(radio('HubSpot')!.textContent).toContain('Not ready: pick the blog');
+      expect(radio('HubSpot')!.textContent).toContain('Not ready: pick where pages go');
 
       readHubspot.mockResolvedValue({
         ok: true,

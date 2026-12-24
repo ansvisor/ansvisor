@@ -14130,10 +14130,10 @@
         },
         "hubspot": {
           "queued": "Enviando a HubSpot desde {when}",
-          "sent": "En HubSpot como entrada de blog borrador desde {when}",
+          "sent": "En HubSpot como borrador desde {when}",
           "failed": "El último envío a HubSpot falló, {when}",
           "published": "Publicado {when}",
-          "taken_down": "Retirado {when}: de nuevo una entrada de blog borrador en HubSpot"
+          "taken_down": "Retirada el {when}: de nuevo un borrador en HubSpot"
         },
         "github": {
           "queued": "Enviándose a GitHub desde {when}",
@@ -14202,7 +14202,9 @@
         "close": "Cerrar",
         "cancel": "Cancelar",
         "send": "{count, plural, one {Enviar # página} other {Enviar # páginas}}",
-        "sending": "Enviando"
+        "sending": "Enviando",
+        "descriptionHubspotSitePage": "Cada página va a HubSpot como página del sitio en borrador con la plantilla {template}, lista para publicar, con su slug, metatítulo y metadescripción, su JSON-LD en el head de la página y su imagen destacada. Una página enviada antes actualiza su borrador allí; tú la publicas en HubSpot.",
+        "descriptionHubspotLandingPage": "Cada página va a HubSpot como landing page en borrador con la plantilla {template}, lista para publicar, con su slug, metatítulo y metadescripción, su JSON-LD en el head de la página y su imagen destacada. Una página enviada antes actualiza su borrador allí; tú la publicas en HubSpot."
       },
       "deleteDialog": {
         "title": "¿Eliminar «{title}»?",
@@ -15465,7 +15467,9 @@
           "hubspot": {
             "title": "HubSpot",
             "hint": "Una entrada de blog en borrador en {blog}",
-            "notReady": "No está listo: elija el blog o vuelva a conectar HubSpot en Configuración › Integraciones"
+            "notReady": "No está listo: elige adónde van las páginas o vuelve a conectar HubSpot en Ajustes › Integraciones",
+            "hintSitePage": "Una página del sitio en borrador con la plantilla {template}",
+            "hintLandingPage": "Una landing page en borrador con la plantilla {template}"
           },
           "github": {
             "title": "GitHub",
@@ -15533,7 +15537,7 @@
         },
         "lastHubspot": {
           "queued": "Último envío a HubSpot {when}, todavía en curso.",
-          "sent": "En HubSpot como entrada de blog en borrador desde {when}.",
+          "sent": "En HubSpot como borrador desde {when}.",
           "failed": "El último envío a HubSpot falló {when}.",
           "published": "Publicado {when}."
         },
@@ -15626,7 +15630,13 @@
         "sentGitHubUpdated": "Pull request actualizada en GitHub",
         "githubMerge": "Revísela y fusiónela en GitHub para publicar la página.",
         "openPullRequest": "Abrir",
-        "wixImages": "{images, plural, one {# imagen no se envió: añádala en Wix.} other {# imágenes no se enviaron: añádalas en Wix.}}"
+        "wixImages": "{images, plural, one {# imagen no se envió: añádala en Wix.} other {# imágenes no se enviaron: añádalas en Wix.}}",
+        "descriptionHubspotSitePage": "La página va a HubSpot como página del sitio en borrador con la plantilla {template}, con su slug, metatítulo y metadescripción, su JSON-LD en el head de la página y su imagen destacada. Tú la publicas en HubSpot.",
+        "descriptionHubspotLandingPage": "La página va a HubSpot como landing page en borrador con la plantilla {template}, con su slug, metatítulo y metadescripción, su JSON-LD en el head de la página y su imagen destacada. Tú la publicas en HubSpot.",
+        "sentHubspotSitePage": "Enviada a HubSpot como página del sitio en borrador",
+        "sentHubspotSitePageUpdated": "Página del sitio en borrador actualizada en HubSpot",
+        "sentHubspotLandingPage": "Enviada a HubSpot como landing page en borrador",
+        "sentHubspotLandingPageUpdated": "Landing page en borrador actualizada en HubSpot"
       },
       "rulesChip": "{met}/{total} reglas",
       "rulesChipLabel": "Reglas: {met}/{total} cumplidas",
@@ -25961,7 +25971,34 @@
         "workspace": "Esta marca no es una que usted pueda modificar.",
         "busy": "Demasiadas solicitudes. Inténtelo de nuevo en un minuto.",
         "plan": "HubSpot se incluye con el plan Growth.",
-        "failed": "Algo salió mal. Inténtelo de nuevo."
+        "failed": "Algo salió mal. Inténtelo de nuevo.",
+        "template_not_found": "Ninguna página de la cuenta de HubSpot usa ya esa plantilla. Elige otra."
+      },
+      "pagesAs": {
+        "label": "Las páginas van a HubSpot como",
+        "kinds": {
+          "blog": "Entradas de blog",
+          "site_page": "Páginas del sitio",
+          "landing_page": "Landing pages"
+        },
+        "save": "Guardar",
+        "saved": "Guardado",
+        "templateLabel": "Plantilla",
+        "templatePlaceholder": "Elige una plantilla",
+        "templateOption": "{name} ({count, plural, one {# página} other {# páginas}})",
+        "templateHint": "HubSpot crea una página a partir de una plantilla: estas son las que ya usan tus páginas. La página va en el área de arrastrar y soltar de la plantilla.",
+        "goesTo": {
+          "site_page": "Send to CMS crea páginas del sitio en borrador con la plantilla {template}.",
+          "landing_page": "Send to CMS crea landing pages en borrador con la plantilla {template}."
+        },
+        "notPicked": "Aún no hay plantilla elegida: las páginas no pueden ir a HubSpot hasta que la haya.",
+        "none": {
+          "site_page": "Esta cuenta de HubSpot aún no tiene una página del sitio de la que tomar una plantilla. Crea una primero en HubSpot.",
+          "landing_page": "Esta cuenta de HubSpot aún no tiene una landing page de la que tomar una plantilla. Crea una primero en HubSpot."
+        },
+        "scopes": "HubSpot no dio a Ansvisor acceso a sus páginas. Vuelve a conectar HubSpot para permitirlo.",
+        "unavailable": "No se pudieron leer las páginas de HubSpot ahora mismo.",
+        "connectAgain": "Volver a conectar"
       }
     },
     "wix": {
@@ -26327,7 +26364,6 @@
           "drupal": "Enviar al CMS como nodos en borrador.",
           "payload": "Enviar al CMS como documentos en borrador.",
           "directus": "Enviar al CMS como elementos en borrador.",
-          "hubspot-pages": "Páginas del sitio y de destino como destinos de Enviar al CMS.",
           "posthog": "Señales de uso del producto junto a las oportunidades de AI Search.",
           "akamai": "Visitas de bots de IA desde sus logs de CDN.",
           "aws-cloudfront": "Visitas de bots de IA desde sus logs de CDN.",

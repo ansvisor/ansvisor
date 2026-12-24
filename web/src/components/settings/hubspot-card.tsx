@@ -38,11 +38,13 @@ import {
   chooseHubspotAccount,
   disconnectHubspot,
   listHubspotBlogs,
+  listHubspotPageTemplates,
   readHubspot,
   rememberPending,
   retryHubspotSetup,
   saveHubspotBlog,
   saveHubspotConsent,
+  saveHubspotPagesAs,
   startHubspotConnect,
   syncHubspot,
   takePending,
@@ -52,6 +54,9 @@ import {
   type HubspotError,
   type HubspotRead,
   type HubspotBlog,
+  type HubspotPageKind,
+  type HubspotPageTemplate,
+  templateName,
 } from '@/lib/hubspot-client';
 import { frictionFlow } from '@/lib/friction-events';
 import { cn } from '@/lib/utils';
@@ -442,9 +447,9 @@ export function HubspotCard() {
           )}
         />
         {consent.pages && !refused && activeBrandId && (
-          <BlogPicker
+          <PagesAsPicker
             brandId={activeBrandId}
-            picked={connection.blog}
+            connection={connection}
             canPick={canManage && !paused}
             onSaved={setValue}
             onConnectAgain={() => openDialog(null)}
@@ -636,6 +641,214 @@ function ConsentRow({
         <p className="text-xs text-muted-foreground">{description}</p>
       </div>
       <SettingsSwitch checked={checked} label={title} disabled={disabled} onChange={onChange} />
+    </div>
+  );
+}
+
+type PagesAs = 'blog' | HubspotPageKind;
+
+/**
+ * What Send to CMS makes of a page in HubSpot (#2380): a blog post on the
+ * blog picked (BlogPicker), or a draft site page or landing page made from
+ * one of the templates the account's pages of that kind use. Admins and
+ * managers choose; others see what was chosen.
+ */
+function PagesAsPicker({
+  brandId,
+  connection,
+  canPick,
+  onSaved,
+  onConnectAgain,
+  onRefusal,
+}: {
+  brandId: string;
+  connection: HubspotConnection;
+  canPick: boolean;
+  onSaved: (next: HubspotRead) => void;
+  onConnectAgain: () => void;
+  onRefusal: (code: HubspotError) => void;
+}) {
+  const t = useTranslations('settings.hubspot.pagesAs');
+  const id = useId();
+  const stored: PagesAs = connection.pagesAs?.kind ?? 'blog';
+  const [kind, setKind] = useState<PagesAs>(stored);
+  const [saving, setSaving] = useState(false);
+  // What was saved changed (a save, another tab's read): the choice follows it.
+  const [seen, setSeen] = useState<PagesAs>(stored);
+  if (seen !== stored) {
+    setSeen(stored);
+    setKind(stored);
+  }
+
+  const blog = (
+    <BlogPicker
+      brandId={brandId}
+      picked={connection.blog}
+      canPick={canPick}
+      onSaved={onSaved}
+      onConnectAgain={onConnectAgain}
+      onRefusal={onRefusal}
+    />
+  );
+  if (!canPick) {
+    return connection.pagesAs ? (
+      <p className="text-xs text-muted-foreground">
+        {t(`goesTo.${connection.pagesAs.kind}`, {
+          template: templateName(connection.pagesAs.templatePath),
+        })}
+      </p>
+    ) : (
+      blog
+    );
+  }
+
+  const kinds: PagesAs[] = ['blog', 'site_page', 'landing_page'];
+  const items = kinds.map((value) => ({ value, label: t(`kinds.${value}`) }));
+  // Back to blog posts: saved on its own; the blog stays as picked.
+  const backToBlog = async () => {
+    setSaving(true);
+    const result = await saveHubspotPagesAs(brandId, { kind: 'blog' });
+    setSaving(false);
+    if (!result.ok) return onRefusal(result.code);
+    onSaved(result);
+    toast.success(t('saved'));
+  };
+  return (
+    <div className="space-y-3">
+      <div className="space-y-1.5">
+        <label htmlFor={id} className="text-sm font-medium">
+          {t('label')}
+        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select items={items} value={kind} onValueChange={(v) => v && setKind(v as PagesAs)}>
+            <SelectTrigger id={id} className="h-8 w-64 max-w-full text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {items.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {kind === 'blog' && stored !== 'blog' && (
+            <Button size="sm" onClick={backToBlog} disabled={saving}>
+              {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {t('save')}
+            </Button>
+          )}
+        </div>
+      </div>
+      {kind === 'blog' ? (
+        stored === 'blog' && blog
+      ) : (
+        <TemplatePicker
+          key={kind}
+          brandId={brandId}
+          kind={kind}
+          picked={connection.pagesAs?.kind === kind ? connection.pagesAs.templatePath : null}
+          onSaved={onSaved}
+          onConnectAgain={onConnectAgain}
+          onRefusal={onRefusal}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * The template draft site pages or landing pages are made from (#2380): one
+ * the account's pages of that kind already use, so a page looks like them.
+ */
+function TemplatePicker({
+  brandId,
+  kind,
+  picked,
+  onSaved,
+  onConnectAgain,
+  onRefusal,
+}: {
+  brandId: string;
+  kind: HubspotPageKind;
+  picked: string | null;
+  onSaved: (next: HubspotRead) => void;
+  onConnectAgain: () => void;
+  onRefusal: (code: HubspotError) => void;
+}) {
+  const t = useTranslations('settings.hubspot.pagesAs');
+  const id = useId();
+  const [read, setRead] = useState<HubspotPageTemplate[] | HubspotError | null>(null);
+  const [choice, setChoice] = useState<string | null>(picked);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    listHubspotPageTemplates(brandId, kind).then((result) => {
+      if (!cancelled) setRead(result.ok ? result.templates : result.code);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [brandId, kind]);
+
+  if (read === null) return <Skeleton className="h-8 w-64" />;
+  if (typeof read === 'string') {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <Note tone="amber">{read === 'scopes' ? t('scopes') : t('unavailable')}</Note>
+        {(read === 'scopes' || read === 'refused') && (
+          <Button size="sm" variant="outline" onClick={onConnectAgain}>
+            {t('connectAgain')}
+          </Button>
+        )}
+      </div>
+    );
+  }
+  if (read.length === 0) {
+    return <p className="text-xs text-muted-foreground">{t(`none.${kind}`)}</p>;
+  }
+
+  const items = read.map((template) => ({
+    value: template.path,
+    label: t('templateOption', { name: template.label, count: template.pages }),
+  }));
+  const save = async () => {
+    if (!choice) return;
+    setSaving(true);
+    const result = await saveHubspotPagesAs(brandId, { kind, templatePath: choice });
+    setSaving(false);
+    if (!result.ok) return onRefusal(result.code);
+    onSaved(result);
+    toast.success(t('saved'));
+  };
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="text-sm font-medium">
+        {t('templateLabel')}
+      </label>
+      <div className="flex flex-wrap items-center gap-2">
+        <Select items={items} value={choice} onValueChange={(v) => setChoice(v ?? null)}>
+          <SelectTrigger id={id} className="h-8 w-64 max-w-full text-xs">
+            <SelectValue placeholder={t('templatePlaceholder')} />
+          </SelectTrigger>
+          <SelectContent>
+            {items.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button size="sm" onClick={save} disabled={!choice || choice === picked || saving}>
+          {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+          {t('save')}
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {picked ? t(`goesTo.${kind}`, { template: templateName(picked) }) : t('notPicked')}{' '}
+        {t('templateHint')}
+      </p>
     </div>
   );
 }
