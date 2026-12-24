@@ -25,9 +25,14 @@
 --                                         Meta AI): a result
 --                          wrong_location the platform answered from another
 --                                         country, so it wasn't stored
+--                          no_answer      nothing came back from the run; the
+--                                         day's catch-up asked it again
 --   record_tracking_miss   keeps one (insert or count again), scheduling
 --                          the retry of a failed job
 --   claim_tracking_retries a brand's retries that are due, taken once
+--   tracking_caught_up_by_brand  per brand, platform and day, the kept cells
+--                          that got their answer after all: staff's Tracking
+--                          health counts them as caught up, not missing
 --
 -- Schema and functions only: a new empty table, a nullable column and its
 -- functions. Nothing is filled, so it applies in seconds. Safe to run twice.
@@ -43,7 +48,7 @@ create table if not exists public.tracking_cell_misses (
   -- '' when the prompt has no location (one untargeted run).
   region text not null default '',
   day date not null,
-  reason text not null check (reason in ('failed', 'no_overview', 'wrong_location')),
+  reason text not null check (reason in ('failed', 'no_overview', 'wrong_location', 'no_answer')),
   -- Times the cell came back empty that day.
   attempts smallint not null default 1,
   -- Retries the server queued for it (at most two).
@@ -69,7 +74,7 @@ create policy "tracking_cell_misses: member select" on public.tracking_cell_miss
 grant select on public.tracking_cell_misses to authenticated;
 
 comment on table public.tracking_cell_misses is
-  'A tracked prompt × platform × location × UTC day that had no answer, and why (00692): failed (asked again by the server), no_overview (the platform showed none: a result, never asked again) or wrong_location. The server writes it; members read it for Data health.';
+  'A tracked prompt × platform × location × UTC day that had no answer, and why (00692): failed (asked again by the server), no_overview (the platform showed none: a result, never asked again), wrong_location, or no_answer (nothing came back; asked again by the day''s catch-up). A row whose cell has an answer that day was caught up. The server writes it; members read it for Data health.';
 
 -- The day's catch-up pass of a run (00692): set once the pass is queued.
 alter table public.tracking_runs add column if not exists catch_up_at timestamptz;
@@ -145,3 +150,35 @@ grant execute on function public.claim_tracking_retries(uuid, timestamptz) to se
 
 comment on function public.claim_tracking_retries(uuid, timestamptz) is
   'A brand''s failed cells of today whose retry is due (00692), taken once: each is counted as retried and leaves the queue. Server only.';
+
+create or replace function public.tracking_caught_up_by_brand(p_since date)
+returns table (brand_id uuid, platform text, day date, caught_up bigint)
+language sql
+stable
+security definer
+set search_path to 'public'
+as $$
+  select m.brand_id, m.platform, m.day, count(*)::bigint as caught_up
+  from public.tracking_cell_misses m
+  where m.day >= p_since
+    and m.reason in ('failed', 'no_answer')
+    and exists (
+      select 1
+      from public.insights_prompt_daily d
+      where d.brand_id = m.brand_id
+        and d.prompt_id = m.prompt_id
+        and d.platform = m.platform
+        and coalesce(d.region, '') = m.region
+        and d.day = m.day
+        and d.answer_count > 0
+    )
+  group by m.brand_id, m.platform, m.day;
+$$;
+
+revoke all on function public.tracking_caught_up_by_brand(date)
+  from public, anon, authenticated;
+grant execute on function public.tracking_caught_up_by_brand(date) to service_role;
+
+comment on function public.tracking_caught_up_by_brand(date) is
+  'Per brand, platform and UTC day, the empty cells kept since p_since (00692) that got their answer the same day after all: the same-day retry and catch-up. Staff''s Tracking health only.';
+

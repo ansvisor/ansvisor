@@ -12,6 +12,8 @@
  *                   never asked again
  *   wrong_location  Gemini answered from another country, so nothing was
  *                   stored: not asked again the same day, as it is billed
+ *   no_answer       nothing came back from the run: kept when the day's
+ *                   catch-up asks it again, so its answer counts as caught up
  *
  * Writing one never throws: a cell that isn't kept is caught by the day's
  * catch-up pass all the same.
@@ -19,7 +21,7 @@
 import supabaseAdmin from '../config/supabase.js';
 import { logger } from './logger.js';
 
-export const MISS_REASONS = ['failed', 'no_overview', 'wrong_location'];
+export const MISS_REASONS = ['failed', 'no_overview', 'wrong_location', 'no_answer'];
 
 /** Minutes before a failed job is asked again, and how many times at most. */
 export const RETRY_AFTER_MINUTES = 20;
