@@ -25419,7 +25419,6 @@
           "payload": "通过“发送至 CMS”作为草稿文档发送。",
           "directus": "通过“发送至 CMS”作为草稿项目发送。",
           "hubspot-pages": "将网站页面和落地页作为“发送至 CMS”的目标。",
-          "bing-webmaster-tools": "按品牌向 Bing 提交已上线页面。",
           "posthog": "将产品使用信号与 AI 搜索机会并排呈现。",
           "akamai": "来自您 CDN 日志的 AI 机器人访问。",
           "aws-cloudfront": "来自您 CDN 日志的 AI 机器人访问。",

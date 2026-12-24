@@ -25465,7 +25465,6 @@
           "payload": "Wyślij do CMS jako wersje robocze dokumentów.",
           "directus": "Wyślij do CMS jako wersje robocze elementów.",
           "hubspot-pages": "Strony witryny i landing pages jako cele Wyślij do CMS.",
-          "bing-webmaster-tools": "Zgłaszaj opublikowane strony do Bing, osobno dla każdej marki.",
           "posthog": "Sygnały użycia produktu obok szans w AI Search.",
           "akamai": "Wizyty botów AI z logów Twojego CDN.",
           "aws-cloudfront": "Wizyty botów AI z logów Twojego CDN.",

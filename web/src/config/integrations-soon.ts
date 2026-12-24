@@ -54,7 +54,6 @@ export const SOON_INTEGRATIONS: readonly SoonIntegration[] = [
   { key: 'payload', name: 'Payload', category: 'cms', issue: 2162 },
   { key: 'directus', name: 'Directus', category: 'cms', issue: 2163 },
   { key: 'hubspot-pages', name: 'HubSpot pages', category: 'cms', issue: 2380 },
-  { key: 'bing-webmaster-tools', name: 'Bing Webmaster Tools', category: 'cms', issue: 2381 },
   { key: 'posthog', name: 'PostHog', category: 'data', issue: null },
   { key: 'akamai', name: 'Akamai', category: 'data', issue: 2165 },
   { key: 'aws-cloudfront', name: 'AWS CloudFront', category: 'data', issue: 2166 },

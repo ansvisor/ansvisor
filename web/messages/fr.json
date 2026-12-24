@@ -25484,7 +25484,6 @@
           "payload": "Envoyer au CMS en brouillons de documents.",
           "directus": "Envoyer au CMS en brouillons d'éléments.",
           "hubspot-pages": "Pages du site et pages de destination comme cibles de Envoyer au CMS.",
-          "bing-webmaster-tools": "Soumettre les pages en ligne à Bing, par marque.",
           "posthog": "Signaux d'usage produit à côté des opportunités AI Search.",
           "akamai": "Visites de robots IA issues de vos logs CDN.",
           "aws-cloudfront": "Visites de robots IA issues de vos logs CDN.",
