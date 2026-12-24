@@ -12675,6 +12675,39 @@
       "see": "Vedi",
       "close": "Chiudi l’avviso su {name} per una settimana"
     },
+    "changeAlerts": {
+      "label": "Variazioni nette",
+      "title": "Variazioni nette",
+      "held": "mantenute negli ultimi 3 o 7 giorni rispetto ai 28 giorni precedenti",
+      "infoLabel": "Informazioni sulle variazioni nette",
+      "info": "Verificate una volta al giorno dopo l’ultima esecuzione del brand. Ogni piattaforma IA è confrontata separatamente, quindi un singolo giorno anomalo non compare mai qui. Una variazione resta elencata per 7 giorni. Le soglie si impostano in Impostazioni › Notifiche.",
+      "settings": "Impostazioni avvisi",
+      "metrics": {
+        "visibility": "Visibilità",
+        "share_of_voice": "Share of voice",
+        "negative_sentiment": "Sentiment negativo",
+        "average_position": "Posizione media",
+        "citation_share": "Quota di citazioni"
+      },
+      "windows": {
+        "3d": "ultimi 3 giorni",
+        "7d": "ultimi 7 giorni"
+      },
+      "rose": "{metric} è salita di {change} pt su {platform}",
+      "fell": "{metric} è scesa di {change} pt su {platform}",
+      "positionWorse": "La posizione media è peggiorata di {change} su {platform}",
+      "positionBetter": "La posizione media è migliorata di {change} su {platform}",
+      "rivalUp": "{name} ha guadagnato {change} pt su {platform}",
+      "rivalDown": "{name} ha perso {change} pt su {platform}",
+      "detail": "{current} negli {window} rispetto a {baseline} nei 28 giorni precedenti · {answers} risposte",
+      "rivalDetail": "{metric} del concorrente {current} negli {window} rispetto a {baseline} prima · {answers} risposte",
+      "answers": "Vedi risposte",
+      "compare": "Confronta",
+      "close": "Nascondi questa variazione per una settimana",
+      "more": "Mostra altre {count}",
+      "fewer": "Mostra meno",
+      "closeAll": "Nascondi tutte per una settimana"
+    },
     "earned": {
       "title": "Cosa ti abbiamo fatto guadagnare",
       "hide": "Nascondi scheda",
@@ -23192,7 +23225,10 @@
       "enforceHint": "Le persone con {domains} non possono accedere con password, Google o GitHub. Gli amministratori possono sempre, così puoi rientrare.",
       "role": "Ruolo al primo accesso",
       "brands": "Brand visibili",
-      "scope": { "all": "Tutti i brand", "selected": "Brand selezionati" },
+      "scope": {
+        "all": "Tutti i brand",
+        "selected": "Brand selezionati"
+      },
       "note": "Vale solo per chi accede per la prima volta. Puoi cambiare il ruolo di chiunque in seguito in Membri.",
       "save": "Salva",
       "saving": "Salvataggio…",
@@ -23997,6 +24033,59 @@
         "below": "Controllato il {checked}: punteggio {score}, sotto la soglia. L’e-mail parte al prossimo controllo giornaliero.",
         "alerted": "E-mail inviata il {sent}. Nessun’altra finché il punteggio resta sotto {threshold}; l’avviso si riattiva quando risale."
       }
+    },
+    "changeAlerts": {
+      "title": "Avvisi di variazione",
+      "editors": "Amministratori e Gestori",
+      "new": "Nuovo",
+      "description": "Ricevi un avviso quando i numeri di un brand o di un concorrente cambiano nettamente su una piattaforma IA. Verificato una volta al giorno dopo l’ultima esecuzione del brand: gli ultimi 3 e 7 giorni rispetto ai 28 giorni precedenti, così un singolo giorno anomalo non genera mai un avviso.",
+      "infoLabel": "Come vengono rilevate le variazioni",
+      "info": "Ogni piattaforma IA è confrontata separatamente. Una variazione viene segnalata una volta; la stessa variazione non viene segnalata di nuovo per 7 giorni. Un periodo con troppe poche risposte non viene confrontato.",
+      "competitorsTracked": "{count, plural, =0 {Nessun concorrente monitorato} one {# concorrente monitorato} other {# concorrenti monitorati}}",
+      "toggle": "Avvisi di variazione per {brand}",
+      "on": "Attivi",
+      "off": "Disattivi",
+      "offNote": "Questo brand non viene verificato finché gli avvisi di variazione sono disattivati.",
+      "metrics": {
+        "visibility": {
+          "name": "Punteggio di visibilità",
+          "note": "Brand e concorrenti"
+        },
+        "share_of_voice": {
+          "name": "Share of voice",
+          "note": "Brand e concorrenti"
+        },
+        "negative_sentiment": {
+          "name": "Sentiment negativo",
+          "note": "Quota delle risposte che ti nominano"
+        },
+        "average_position": {
+          "name": "Posizione media",
+          "note": "Solo brand"
+        },
+        "citation_share": {
+          "name": "Quota di citazioni",
+          "note": "Brand e concorrenti"
+        }
+      },
+      "movesBy": "varia di",
+      "points": "pt",
+      "places": "posizioni",
+      "competitors": "Monitora anche i concorrenti",
+      "competitorsNote": "Punteggio di visibilità, share of voice e quota di citazioni {count, plural, =0 {dei concorrenti} one {del concorrente} other {dei # concorrenti}} che monitori.",
+      "minAnswersBefore": "Confronta solo con almeno",
+      "minAnswersAfter": "risposte per piattaforma, per ciascun lato",
+      "notChecked": "Verificato una volta al giorno dopo l’ultima esecuzione del brand, a partire dalla prossima verifica.",
+      "checked": "Ultima verifica {day}",
+      "recent": "{count, plural, =0 {nessuna variazione negli ultimi 7 giorni} one {# variazione negli ultimi 7 giorni} other {# variazioni negli ultimi 7 giorni}}",
+      "reset": "Ripristina i valori predefiniti",
+      "save": "Salva",
+      "saved": "Avvisi di variazione salvati per {brand}",
+      "saveFailed": "Impossibile salvare gli avvisi di variazione. Riprova.",
+      "loadFailed": "Impossibile caricare gli avvisi di variazione.",
+      "invalid": "Inserisci un numero maggiore di 0 con al massimo un decimale (fino a 100 punti o 20 posizioni), oppure lascia vuoto per disattivare la metrica, e da 10 a 100.000 risposte.",
+      "noBrands": "Aggiungi un brand per impostarne gli avvisi di variazione.",
+      "who": "Chi lo riceve: le persone del brand che tengono attivi gli <b>Avvisi di variazione</b> in Le tue e-mail, al massimo un’e-mail al giorno per brand, e i webhook del brand che hanno spuntato <b>Avviso di variazione rilevato</b>. Le variazioni compaiono anche in Visibilità › Panoramica."
     },
     "outsideEmails": {
       "title": "Invia a persone esterne al workspace",

@@ -5994,12 +5994,18 @@
       "name": "Ler o playbook",
       "step": "Ler o playbook"
     },
-    "playbookGoal": { "name": "Definir a meta do Playbook", "step": "Meta do Playbook definida" },
+    "playbookGoal": {
+      "name": "Definir a meta do Playbook",
+      "step": "Meta do Playbook definida"
+    },
     "playbookAssign": {
       "name": "Atribuir etapas do Playbook",
       "step": "Etapa do Playbook atribuída"
     },
-    "playbookSkip": { "name": "Pular etapas do Playbook", "step": "Etapa do Playbook alterada" },
+    "playbookSkip": {
+      "name": "Pular etapas do Playbook",
+      "step": "Etapa do Playbook alterada"
+    },
     "today": {
       "name": "Ler Hoje",
       "step": "Leu Hoje"
@@ -12670,6 +12676,39 @@
       "more": "+{count} mais",
       "see": "Ver",
       "close": "Fechar o alerta sobre {name} por uma semana"
+    },
+    "changeAlerts": {
+      "label": "Mudanças bruscas",
+      "title": "Mudanças bruscas",
+      "held": "mantidas nos últimos 3 ou 7 dias vs. os 28 dias anteriores",
+      "infoLabel": "Sobre mudanças bruscas",
+      "info": "Verificado uma vez por dia após a última execução da marca. Cada plataforma de IA é comparada separadamente, então um dia atípico nunca aparece aqui. Uma mudança fica listada por 7 dias. Os limites são definidos em Configurações › Notificações.",
+      "settings": "Configurações de alerta",
+      "metrics": {
+        "visibility": "Visibilidade",
+        "share_of_voice": "Share of voice",
+        "negative_sentiment": "Sentimento negativo",
+        "average_position": "Posição média",
+        "citation_share": "Participação nas citações"
+      },
+      "windows": {
+        "3d": "últimos 3 dias",
+        "7d": "últimos 7 dias"
+      },
+      "rose": "{metric} subiu {change} pts no {platform}",
+      "fell": "{metric} caiu {change} pts no {platform}",
+      "positionWorse": "A posição média piorou {change} no {platform}",
+      "positionBetter": "A posição média melhorou {change} no {platform}",
+      "rivalUp": "{name} ganhou {change} pts no {platform}",
+      "rivalDown": "{name} perdeu {change} pts no {platform}",
+      "detail": "{current} nos {window} vs. {baseline} nos 28 dias anteriores · {answers} respostas",
+      "rivalDetail": "{metric} deles: {current} nos {window} vs. {baseline} antes · {answers} respostas",
+      "answers": "Ver respostas",
+      "compare": "Comparar",
+      "close": "Ocultar esta mudança por uma semana",
+      "more": "Mostrar mais {count}",
+      "fewer": "Mostrar menos",
+      "closeAll": "Ocultar tudo por uma semana"
     },
     "earned": {
       "title": "O que fizemos você ganhar",
@@ -23188,7 +23227,10 @@
       "enforceHint": "Pessoas de {domains} não podem entrar com senha, Google ou GitHub. Administradores sempre podem, para você conseguir voltar.",
       "role": "Função no primeiro login",
       "brands": "Marcas que eles veem",
-      "scope": { "all": "Todas as marcas", "selected": "Marcas selecionadas" },
+      "scope": {
+        "all": "Todas as marcas",
+        "selected": "Marcas selecionadas"
+      },
       "note": "Isso vale só para quem entra pela primeira vez. Mude a função de qualquer pessoa depois em Membros.",
       "save": "Salvar",
       "saving": "Salvando…",
@@ -23993,6 +24035,59 @@
         "below": "Verificado em {checked}: pontuação {score}, abaixo do limite. O e-mail sai na próxima verificação diária.",
         "alerted": "E-mail enviado em {sent}. Nenhum outro enquanto a pontuação ficar abaixo de {threshold}; o alerta volta a valer quando ela voltar."
       }
+    },
+    "changeAlerts": {
+      "title": "Alertas de mudança",
+      "editors": "Administradores e Gerentes",
+      "new": "Novo",
+      "description": "Saiba quando os números de uma marca ou de um concorrente mudam bruscamente em uma plataforma de IA. Verificado uma vez por dia após a última execução da marca: os últimos 3 e 7 dias em comparação com os 28 dias anteriores, então um dia atípico nunca gera alerta.",
+      "infoLabel": "Como as mudanças são encontradas",
+      "info": "Cada plataforma de IA é comparada separadamente. Uma mudança é avisada uma vez; a mesma variação não é avisada de novo por 7 dias. Uma janela com poucas respostas não é comparada.",
+      "competitorsTracked": "{count, plural, =0 {Nenhum concorrente monitorado} one {# concorrente monitorado} other {# concorrentes monitorados}}",
+      "toggle": "Alertas de mudança para {brand}",
+      "on": "Ativado",
+      "off": "Desativado",
+      "offNote": "Esta marca não é verificada enquanto os alertas de mudança estão desativados.",
+      "metrics": {
+        "visibility": {
+          "name": "Pontuação de visibilidade",
+          "note": "Marca e concorrentes"
+        },
+        "share_of_voice": {
+          "name": "Share of voice",
+          "note": "Marca e concorrentes"
+        },
+        "negative_sentiment": {
+          "name": "Sentimento negativo",
+          "note": "Parcela das respostas que citam você"
+        },
+        "average_position": {
+          "name": "Posição média",
+          "note": "Só a marca"
+        },
+        "citation_share": {
+          "name": "Participação nas citações",
+          "note": "Marca e concorrentes"
+        }
+      },
+      "movesBy": "varia em",
+      "points": "pts",
+      "places": "posições",
+      "competitors": "Acompanhar os concorrentes também",
+      "competitorsNote": "Pontuação de visibilidade, share of voice e participação nas citações {count, plural, =0 {dos concorrentes} one {do # concorrente} other {dos # concorrentes}} que você monitora.",
+      "minAnswersBefore": "Comparar só com pelo menos",
+      "minAnswersAfter": "respostas por plataforma, em cada lado",
+      "notChecked": "Verificado uma vez por dia após a última execução da marca, a partir da próxima verificação.",
+      "checked": "Última verificação: {day}",
+      "recent": "{count, plural, =0 {nenhuma mudança nos últimos 7 dias} one {# mudança nos últimos 7 dias} other {# mudanças nos últimos 7 dias}}",
+      "reset": "Restaurar padrões",
+      "save": "Salvar",
+      "saved": "Alertas de mudança salvos para {brand}",
+      "saveFailed": "Não foi possível salvar os alertas de mudança. Tente de novo.",
+      "loadFailed": "Não foi possível carregar os alertas de mudança.",
+      "invalid": "Digite um número acima de 0 com no máximo uma casa decimal (até 100 pontos ou 20 posições), ou deixe vazio para desativar a métrica, e de 10 a 100.000 respostas.",
+      "noBrands": "Adicione uma marca para definir alertas de mudança para ela.",
+      "who": "Quem recebe: as pessoas da marca que mantêm <b>Alertas de mudança</b> ativado em Seus e-mails, no máximo um e-mail por dia por marca, e os webhooks da marca que marcam <b>Alerta de mudança detectado</b>. As mudanças também aparecem em Visibilidade › Visão geral."
     },
     "outsideEmails": {
       "title": "Enviar para pessoas fora do workspace",

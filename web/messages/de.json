@@ -5996,7 +5996,10 @@
       "name": "Playbook lesen",
       "step": "Playbook lesen"
     },
-    "playbookGoal": { "name": "Playbook-Ziel festlegen", "step": "Playbook-Ziel festgelegt" },
+    "playbookGoal": {
+      "name": "Playbook-Ziel festlegen",
+      "step": "Playbook-Ziel festgelegt"
+    },
     "playbookAssign": {
       "name": "Playbook-Schritte zuweisen",
       "step": "Playbook-Schritt zugewiesen"
@@ -12675,6 +12678,39 @@
       "more": "+{count} weitere",
       "see": "Ansehen",
       "close": "Hinweis zu {name} für eine Woche schließen"
+    },
+    "changeAlerts": {
+      "label": "Starke Veränderungen",
+      "title": "Starke Veränderungen",
+      "held": "über die letzten 3 oder 7 Tage anhaltend, im Vergleich zu den 28 Tagen davor",
+      "infoLabel": "Über starke Veränderungen",
+      "info": "Einmal täglich nach dem letzten Durchlauf der Marke geprüft. Jede KI-Plattform wird für sich verglichen, ein einzelner Ausreißertag erscheint hier also nie. Eine Veränderung wird 7 Tage lang angezeigt. Schwellenwerte legen Sie unter Einstellungen › Benachrichtigungen fest.",
+      "settings": "Benachrichtigungseinstellungen",
+      "metrics": {
+        "visibility": "Sichtbarkeit",
+        "share_of_voice": "Share of Voice",
+        "negative_sentiment": "Negatives Sentiment",
+        "average_position": "Durchschnittliche Position",
+        "citation_share": "Zitierungsanteil"
+      },
+      "windows": {
+        "3d": "letzten 3 Tagen",
+        "7d": "letzten 7 Tagen"
+      },
+      "rose": "{metric} ist auf {platform} um {change} Pkt. gestiegen",
+      "fell": "{metric} ist auf {platform} um {change} Pkt. gesunken",
+      "positionWorse": "Durchschnittliche Position auf {platform} um {change} verschlechtert",
+      "positionBetter": "Durchschnittliche Position auf {platform} um {change} verbessert",
+      "rivalUp": "{name} hat auf {platform} {change} Pkt. gewonnen",
+      "rivalDown": "{name} hat auf {platform} {change} Pkt. verloren",
+      "detail": "{current} in den {window} ggü. {baseline} in den 28 Tagen davor · {answers} Antworten",
+      "rivalDetail": "deren {metric} {current} in den {window} ggü. {baseline} davor · {answers} Antworten",
+      "answers": "Antworten ansehen",
+      "compare": "Vergleichen",
+      "close": "Diese Veränderung eine Woche ausblenden",
+      "more": "{count} weitere anzeigen",
+      "fewer": "Weniger anzeigen",
+      "closeAll": "Alle eine Woche ausblenden"
     },
     "earned": {
       "title": "Was wir für Sie erreicht haben",
@@ -23193,7 +23229,10 @@
       "enforceHint": "Personen mit {domains} können sich nicht mit Passwort, Google oder GitHub anmelden. Admins können das immer, damit Sie wieder ins Konto kommen.",
       "role": "Rolle bei der ersten Anmeldung",
       "brands": "Sichtbare Marken",
-      "scope": { "all": "Alle Marken", "selected": "Ausgewählte Marken" },
+      "scope": {
+        "all": "Alle Marken",
+        "selected": "Ausgewählte Marken"
+      },
       "note": "Das gilt nur für Personen, die sich zum ersten Mal anmelden. Die Rolle können Sie später unter Mitglieder ändern.",
       "save": "Speichern",
       "saving": "Wird gespeichert…",
@@ -23998,6 +24037,59 @@
         "below": "Geprüft am {checked}: Wert {score}, unter der Grenze. Die E-Mail geht bei der nächsten täglichen Prüfung raus.",
         "alerted": "E-Mail gesendet am {sent}. Keine weitere, solange der Wert unter {threshold} bleibt; die Warnung ist wieder aktiv, sobald er zurück ist."
       }
+    },
+    "changeAlerts": {
+      "title": "Veränderungswarnungen",
+      "editors": "Admins und Manager",
+      "new": "Neu",
+      "description": "Erfahren Sie, wenn sich die Zahlen einer Marke oder eines Wettbewerbers auf einer KI-Plattform stark verändern. Einmal täglich nach dem letzten Durchlauf der Marke geprüft: die letzten 3 und 7 Tage im Vergleich zu den 28 Tagen davor, ein einzelner Ausreißertag löst also nie eine Warnung aus.",
+      "infoLabel": "Wie Veränderungen erkannt werden",
+      "info": "Jede KI-Plattform wird für sich verglichen. Eine Veränderung wird einmal gemeldet; dieselbe Bewegung wird 7 Tage lang nicht erneut gemeldet. Ein Zeitfenster mit zu wenigen Antworten wird nicht verglichen.",
+      "competitorsTracked": "{count, plural, =0 {Keine Wettbewerber getrackt} one {# Wettbewerber getrackt} other {# Wettbewerber getrackt}}",
+      "toggle": "Veränderungswarnungen für {brand}",
+      "on": "An",
+      "off": "Aus",
+      "offNote": "Diese Marke wird nicht geprüft, solange Veränderungswarnungen aus sind.",
+      "metrics": {
+        "visibility": {
+          "name": "Sichtbarkeitswert",
+          "note": "Marke und Wettbewerber"
+        },
+        "share_of_voice": {
+          "name": "Share of Voice",
+          "note": "Marke und Wettbewerber"
+        },
+        "negative_sentiment": {
+          "name": "Negatives Sentiment",
+          "note": "Anteil der Antworten, die Sie nennen"
+        },
+        "average_position": {
+          "name": "Durchschnittliche Position",
+          "note": "Nur Marke"
+        },
+        "citation_share": {
+          "name": "Zitierungsanteil",
+          "note": "Marke und Wettbewerber"
+        }
+      },
+      "movesBy": "ändert sich um",
+      "points": "Pkt.",
+      "places": "Plätze",
+      "competitors": "Auch Wettbewerber beobachten",
+      "competitorsNote": "Sichtbarkeitswert, Share of Voice und Zitierungsanteil der {count, plural, =0 {Wettbewerber} one {# Wettbewerber} other {# Wettbewerber}}, die Sie tracken.",
+      "minAnswersBefore": "Nur vergleichen bei mindestens",
+      "minAnswersAfter": "Antworten pro Plattform, auf jeder Seite",
+      "notChecked": "Einmal täglich nach dem letzten Durchlauf der Marke geprüft, ab der nächsten Prüfung.",
+      "checked": "Zuletzt geprüft {day}",
+      "recent": "{count, plural, =0 {keine Veränderungen in den letzten 7 Tagen} one {# Veränderung in den letzten 7 Tagen} other {# Veränderungen in den letzten 7 Tagen}}",
+      "reset": "Auf Standard zurücksetzen",
+      "save": "Speichern",
+      "saved": "Veränderungswarnungen für {brand} gespeichert",
+      "saveFailed": "Die Veränderungswarnungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "loadFailed": "Die Veränderungswarnungen konnten nicht geladen werden.",
+      "invalid": "Geben Sie eine Zahl über 0 mit höchstens einer Nachkommastelle ein (bis 100 Punkte oder 20 Plätze) oder lassen Sie das Feld leer, um die Kennzahl auszuschalten, sowie 10 bis 100.000 Antworten.",
+      "noBrands": "Fügen Sie eine Marke hinzu, um Veränderungswarnungen dafür festzulegen.",
+      "who": "Wer sie erhält: die Personen der Marke, die <b>Veränderungswarnungen</b> unter Ihre E-Mails eingeschaltet lassen, höchstens eine E-Mail pro Tag und Marke, sowie die Webhooks der Marke, die <b>Starke Veränderung erkannt</b> ausgewählt haben. Veränderungen erscheinen auch unter Sichtbarkeit › Übersicht."
     },
     "outsideEmails": {
       "title": "An Personen außerhalb des Workspace senden",
