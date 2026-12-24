@@ -102,6 +102,19 @@ export interface ChatGptFollowUpSuggestionSourceData {
 }
 
 /**
+ * A web search ChatGPT ran while answering the brand's tracked prompts,
+ * brought in as it searched it (owner, 2026-12-24; 00683): the search, how
+ * many answers in the last 30 days ran it, how many of the brand's prompts
+ * it ran for and one of them.
+ */
+export interface ChatGptFanoutSuggestionSourceData {
+  query: string;
+  answers: number;
+  prompts: number;
+  examplePrompt: string | null;
+}
+
+/**
  * A prompt written for a group of a keyword import's keywords (#3645): the
  * group, by its key and its name, and the keywords the prompt covers.
  */
@@ -119,6 +132,7 @@ export type SuggestionSourceData =
   | CatalogProductSuggestionSourceData
   | BusinessHubSuggestionSourceData
   | ChatGptFollowUpSuggestionSourceData
+  | ChatGptFanoutSuggestionSourceData
   | KeywordImportSuggestionSourceData;
 
 export type PromptSuggestionSource =
@@ -129,6 +143,7 @@ export type PromptSuggestionSource =
   | 'catalog'
   | 'business_hub'
   | 'chatgpt'
+  | 'fanout'
   | 'keyword_import';
 
 interface SourceCarrier {
@@ -145,7 +160,9 @@ interface SourceCarrier {
  * there.
  */
 export function gscSourceData(s: SourceCarrier): GscSuggestionSourceData | null {
-  return s.source === 'gsc' && s.sourceData && 'query' in s.sourceData ? s.sourceData : null;
+  return s.source === 'gsc' && s.sourceData && 'query' in s.sourceData
+    ? (s.sourceData as GscSuggestionSourceData)
+    : null;
 }
 
 export function gaSourceData(s: SourceCarrier): GaSuggestionSourceData | null {
@@ -234,6 +251,28 @@ export function chatGptFollowUpSourceData(
  */
 export function fromChatGptFollowUps(s: SourceCarrier): boolean {
   return s.source === 'chatgpt';
+}
+
+/** A web search ChatGPT ran for the brand's prompts, as it searched it. */
+export function chatGptFanoutSourceData(
+  s: SourceCarrier,
+): ChatGptFanoutSuggestionSourceData | null {
+  return s.source === 'fanout' &&
+    s.sourceData &&
+    'query' in s.sourceData &&
+    typeof s.sourceData.query === 'string' &&
+    'prompts' in s.sourceData &&
+    typeof s.sourceData.prompts === 'number'
+    ? (s.sourceData as ChatGptFanoutSuggestionSourceData)
+    : null;
+}
+
+/**
+ * From ChatGPT's fan-out searches: Prompt Suggestions' "ChatGPT fan-outs"
+ * filter. By its source alone, like the follow-ups'.
+ */
+export function fromChatGptFanouts(s: SourceCarrier): boolean {
+  return s.source === 'fanout';
 }
 
 /** Drawn from the brand's catalog, a category or a product: Prompt Suggestions' "Shopping" filter. */

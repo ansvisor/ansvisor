@@ -18950,8 +18950,15 @@
           "done": "Gotowe"
         }
       },
+      "chatGptFanout": {
+        "badge": "Fan-outy ChatGPT",
+        "filter": "Fan-outy ChatGPT",
+        "tooltip": "ChatGPT szukał „{query}” w {count, plural, one {# z Twoich śledzonych odpowiedzi} other {# z Twoich śledzonych odpowiedzi}} w ostatnich 30 dniach. Pojawia się tak, jak szukał ChatGPT.",
+        "searchedIn": "{count, plural, one {Wyszukiwane w # odpowiedzi} other {Wyszukiwane w # odpowiedziach}}",
+        "reason": "{more, plural, =0 {Wyszukiwane dla „{prompt}”} other {Wyszukiwane dla „{prompt}” i # innych promptów}}"
+      },
       "chatGptFollowUp": {
-        "badge": "Pytanie uzupełniające ChatGPT",
+        "badge": "Pytania uzupełniające ChatGPT",
         "filter": "Pytania uzupełniające ChatGPT",
         "tooltip": "ChatGPT zaproponował „{question}” po {count} z Twoich śledzonych odpowiedzi w ciągu ostatnich 30 dni. Ansvisor zapisał to jako prompt, który możesz śledzić."
       },
@@ -19145,7 +19152,39 @@
         "pickedCount": "Wybrane elementy ({count})",
         "pickedHint": "Wybierz kategorie lub produkty",
         "pickedHintPages": "Wybierz strony swojej witryny",
-        "noCatalog": "Twój katalog nie ma jeszcze z czego pisać sugestii."
+        "noCatalog": "Twój katalog nie ma jeszcze z czego pisać sugestii.",
+        "aboutLabel": "O źródłach",
+        "dataHint": "Search Console, Google Analytics, fan-outy ChatGPT lub pytania uzupełniające ChatGPT: lista tylko z tego źródła.",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "Fan-outy ChatGPT",
+        "follow_up": "Pytania uzupełniające ChatGPT",
+        "new": "Nowe",
+        "notConnected": "Niepołączone",
+        "noneYet": "Jeszcze brak",
+        "whyNotConnected": {
+          "gsc": "Połącz Search Console i przypisz usługę w Ustawienia › Integracje, aby dostawać sugestie z jej zapytań.",
+          "ga": "Połącz Google Analytics i przypisz usługę w Ustawienia › Integracje, aby dostawać sugestie z Twoich stron."
+        },
+        "whyNone": {
+          "gsc": "Każde zapytanie z Search Console jest już objęte Twoimi promptami lub oczekującymi sugestiami.",
+          "ga": "Nie została jeszcze żadna strona z przychodem, konwersjami lub wizytami z AI.",
+          "fanout": "Nie zostało żadne wyszukiwanie ChatGPT dla Twoich promptów z ostatnich 30 dni: reszta jest śledzona, czeka lub odrzucona.",
+          "follow_up": "Nie zostało żadne pytanie, które ChatGPT zaproponował po co najmniej dwóch Twoich odpowiedziach w ostatnich 30 dniach."
+        },
+        "counts": {
+          "gsc": "{count, plural, one {# zapytanie} few {# zapytania} many {# zapytań} other {# zapytania}}",
+          "ga": "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}",
+          "fanout": "{count, plural, one {# wyszukiwanie} few {# wyszukiwania} many {# wyszukiwań} other {# wyszukiwania}}",
+          "follow_up": "{count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}"
+        },
+        "fanoutTitle": "Jak mają się pojawić?",
+        "fanoutAboutLabel": "O fan-outach ChatGPT",
+        "fanoutAbout": "Wyszukiwania w sieci, które ChatGPT wykonał, odpowiadając na Twoje śledzone prompty w ostatnich 30 dniach, najczęstsze najpierw. Pojawiają się tak, jak ChatGPT szukał, bez AI.",
+        "asSearched": "Tak, jak szukał ChatGPT",
+        "asSearchedHint": "Najczęstsze najpierw, bez roku",
+        "fanoutSkips": "Pomija śledzone prompty, oczekujące lub odrzucone sugestie i niemal duplikaty.",
+        "noSourceData": "To źródło nie ma jeszcze nic nowego do zasugerowania."
       },
       "picks": {
         "title": "Wybierz, skąd pochodzą sugestie",
@@ -23288,7 +23327,8 @@
         "prompt": "Prompty",
         "cms": "CMS",
         "data": "Eksport danych",
-        "stream": "Strumień SIEM"
+        "stream": "Strumień SIEM",
+        "security": "Bezpieczeństwo"
       },
       "columns": {
         "when": "Kiedy",
@@ -23351,9 +23391,22 @@
           "paused": "Wstrzymano strumień SIEM",
           "resumed": "Wznowiono strumień SIEM",
           "removed": "Usunięto strumień SIEM"
+        },
+        "security": {
+          "ip_allowlist_enabled": "Włączono listę dozwolonych adresów IP",
+          "ip_allowlist_disabled": "Wyłączono listę dozwolonych adresów IP",
+          "ip_rule_added": "Dodano dozwolony adres IP",
+          "ip_rule_removed": "Usunięto dozwolony adres IP",
+          "ip_refused": "Odrzucono dostęp z sieci spoza listy dozwolonych adresów IP"
         }
       },
-      "streamHttps": "Endpoint HTTPS"
+      "streamHttps": "Endpoint HTTPS",
+      "rangesCount": "{count, plural, one {# adres} few {# adresy} many {# adresów} other {# adresu}}",
+      "via": {
+        "dashboard": "Z panelu",
+        "api": "Przez Public API",
+        "mcp": "Przez MCP"
+      }
     },
     "logStream": {
       "title": "Strumień do Twojego SIEM",
@@ -25749,7 +25802,65 @@
     "integrations_gaMappingDescription": "Wybierz, z której usługi GA4 pochodzą dane każdej marki. Marki, których domena pasuje do strumienia danych internetowych usługi, są mapowane automatycznie.",
     "integrations_gaNoProperties": "Połączone konto nie ma usług GA4. Najpierw utwórz ją w Google Analytics, a potem spróbuj ponownie.",
     "integrations_propertySaveFailed": "Nie udało się zapisać usługi. Spróbuj ponownie.",
-    "integrations_propertiesLoadFailed": "Nie udało się wczytać usług."
+    "integrations_propertiesLoadFailed": "Nie udało się wczytać usług.",
+    "ipAllowlist": {
+      "title": "Dozwolone adresy IP",
+      "planOnly": "Pozwól, by Twój obszar roboczy otwierał się tylko z sieci biura lub VPN: panel, Public API i MCP. Jest to dostępne w planie Enterprise.",
+      "contactSales": "Skontaktuj się z działem sprzedaży",
+      "on": "Włączona",
+      "description": "Gdy lista jest włączona, Twój obszar roboczy otwiera się tylko z tych adresów: panel, Public API i MCP. Osoba w innej sieci zobaczy stronę „dostęp zamknięty”, a klucz API otrzyma odpowiedź 403.",
+      "enforce": "Zezwalaj na dostęp tylko z tych adresów",
+      "enforceHint": "Zanim ją włączysz, Twój aktualny adres IP musi być na liście, żebyś sam sobie nie zablokował dostępu.",
+      "refusedLine": "{count, plural, =0 {Brak odrzuconych żądań w ciągu ostatnich 7 dni.} one {# żądanie odrzucone w ciągu ostatnich 7 dni.} few {# żądania odrzucone w ciągu ostatnich 7 dni.} many {# żądań odrzuconych w ciągu ostatnich 7 dni.} other {# żądania odrzuconego w ciągu ostatnich 7 dni.}} <link>Zobacz je w dzienniku aktywności</link>",
+      "notListed": "Twojego aktualnego adresu IP ({ip}) nie ma na liście. Jeśli ją włączysz, Ty też stracisz dostęp. Najpierw dodaj go przyciskiem „Dodaj mój IP”.",
+      "unknownIp": "Ansvisor nie może odczytać Twojego adresu IP na tym serwerze, więc listy nie można włączyć. W instalacji własnej ustawia się TRUSTED_CLIENT_IP_HEADER (zobacz dokumentację).",
+      "yourIp": "Twój aktualny adres IP:",
+      "inList": "Na liście",
+      "addMyIp": "Dodaj mój IP",
+      "myIpLabel": "Mój IP",
+      "columns": {
+        "address": "Adres IP lub zakres",
+        "label": "Etykieta",
+        "addedBy": "Dodane przez",
+        "actions": "Akcje"
+      },
+      "youAreHere": "Jesteś tutaj",
+      "remove": "Usuń {address}",
+      "empty": "Brak adresów. Dodaj publiczny adres IP swojego biura lub VPN.",
+      "addressPlaceholder": "203.0.113.7 lub 203.0.113.0/24",
+      "labelPlaceholder": "Etykieta (np. Siedziba główna)",
+      "add": "Dodaj",
+      "added": "Adres dodany",
+      "turnedOn": "Dostęp jest teraz ograniczony do tych adresów",
+      "turnedOff": "Lista dozwolonych adresów IP jest wyłączona",
+      "note": "Wpisz jeden adres (203.0.113.7) lub zakres CIDR (203.0.113.0/24, 2001:db8::/32), do 100. Klucze API używane w narzędziach takich jak Zapier czy n8n też działają tylko z tych adresów. SCIM, logowanie i własne e-maile Ansvisor nie są objęte ograniczeniem. Zmiana dociera do wszystkich serwerów w ciągu 30 sekund.",
+      "confirm": {
+        "title": "Ograniczyć dostęp do tych adresów?",
+        "description": "Każdy, kto jest w sieci spoza listy, także osoby już zalogowane, zobaczy stronę „dostęp zamknięty” przy następnym kliknięciu. Klucze API i połączenia MCP używane z innych miejsc zaczną otrzymywać odpowiedź 403.",
+        "yourIp": "Twój IP {ip} → {entry}",
+        "count": "{count, plural, one {# adres} few {# adresy} many {# adresów} other {# adresu}} · Zapisane w dzienniku aktywności.",
+        "cancel": "Anuluj",
+        "submit": "Ogranicz dostęp"
+      },
+      "selfRefused": {
+        "title": "Tego wpisu nie można usunąć",
+        "description": "Jesteś teraz połączony przez {address}. Usunięcie go zablokowałoby Ci dostęp. Najpierw wyłącz listę albo usuń wpis z innej sieci z listy.",
+        "ok": "Rozumiem"
+      },
+      "errors": {
+        "failed": "Coś poszło nie tak. Spróbuj ponownie.",
+        "plan": "Lista dozwolonych adresów IP jest dostępna w planie Enterprise.",
+        "invalid": "To nie jest prawidłowy adres IP ani zakres. Przykłady: 203.0.113.7 · 203.0.113.0/24 · 2001:db8::/32",
+        "too_broad": "Ten zakres obejmuje wszystkie adresy. Dodaj własny zakres swojego biura lub VPN.",
+        "duplicate": "Ten adres jest już na liście.",
+        "limit": "Lista mieści do 100 adresów.",
+        "empty": "Najpierw dodaj co najmniej jeden adres.",
+        "unknown_ip": "Ansvisor nie może odczytać Twojego adresu IP, więc listy nie można włączyć.",
+        "not_listed": "Twojego aktualnego adresu IP nie ma na liście. Najpierw go dodaj.",
+        "self": "Ten wpis to ten, przez który się łączysz. Usunięcie go zablokowałoby Ci dostęp.",
+        "not_found": "Tego adresu nie ma już na liście."
+      }
+    }
   },
   "brands": {
     "title": "Marki",
@@ -27608,5 +27719,15 @@
       "done": "{brand} jest teraz jedną z Twoich marek.",
       "failed": "Nie udało się zamienić projektu pitch. Spróbuj ponownie."
     }
+  },
+  "networkBlocked": {
+    "metaTitle": "Dostęp z tej sieci jest zamknięty",
+    "title": "Dostęp z tej sieci jest zamknięty",
+    "subtitle": "<strong>{workspace}</strong> otwiera się tylko z sieci dozwolonych przez Twoją firmę.",
+    "yourWorkspace": "Twój obszar roboczy",
+    "yourIp": "Twój aktualny adres IP",
+    "unknownIp": "Nieznany",
+    "help": "Połącz się z VPN swojej firmy i spróbuj ponownie. Jeśli musisz pracować z tej sieci, poproś administratora obszaru roboczego o dodanie powyższego adresu.",
+    "retry": "Spróbuj ponownie"
   }
 }

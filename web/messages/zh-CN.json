@@ -18904,6 +18904,13 @@
           "done": "完成"
         }
       },
+      "chatGptFanout": {
+        "badge": "ChatGPT fan-out",
+        "filter": "ChatGPT fan-out",
+        "tooltip": "过去 30 天 ChatGPT 在您 {count} 条跟踪回答中搜索了“{query}”。按 ChatGPT 的原样加入。",
+        "searchedIn": "在 {count} 条回答中被搜索",
+        "reason": "{more, plural, =0 {为“{prompt}”搜索} other {为“{prompt}”及另外 # 个 Prompt 搜索}}"
+      },
       "chatGptFollowUp": {
         "badge": "ChatGPT 追问",
         "filter": "ChatGPT 追问",
@@ -19099,7 +19106,39 @@
         "pickedCount": "已选项目（{count}）",
         "pickedHint": "选择类别或产品",
         "pickedHintPages": "选择您网站的页面",
-        "noCatalog": "您的目录中还没有可用于生成建议的内容。"
+        "noCatalog": "您的目录中还没有可用于生成建议的内容。",
+        "aboutLabel": "关于来源",
+        "dataHint": "Search Console、Google Analytics、ChatGPT fan-out 或 ChatGPT 追问：仅来自该来源的列表。",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "ChatGPT fan-out",
+        "follow_up": "ChatGPT 追问",
+        "new": "新",
+        "notConnected": "未连接",
+        "noneYet": "暂无",
+        "whyNotConnected": {
+          "gsc": "在 设置 › 集成 中连接 Search Console 并映射一个媒体资源，即可从其查询获得建议。",
+          "ga": "在 设置 › 集成 中连接 Google Analytics 并映射一个媒体资源，即可从您的页面获得建议。"
+        },
+        "whyNone": {
+          "gsc": "所有 Search Console 查询都已被您的 Prompt 或待处理建议覆盖。",
+          "ga": "暂时没有剩余的、带收入、转化或 AI 访问的页面可用于建议。",
+          "fanout": "过去 30 天 ChatGPT 为您的 Prompt 进行的搜索已无剩余：其余的已跟踪、待处理或已忽略。",
+          "follow_up": "过去 30 天 ChatGPT 在您至少两条回答后建议的问题已无剩余。"
+        },
+        "counts": {
+          "gsc": "{count} 条查询",
+          "ga": "{count} 个页面",
+          "fanout": "{count} 次搜索",
+          "follow_up": "{count} 个问题"
+        },
+        "fanoutTitle": "以什么方式加入？",
+        "fanoutAboutLabel": "关于 ChatGPT fan-out",
+        "fanoutAbout": "过去 30 天 ChatGPT 回答您跟踪的 Prompt 时进行的网页搜索，搜索最多的在前。按 ChatGPT 的原样加入，不使用 AI。",
+        "asSearched": "按 ChatGPT 的原样",
+        "asSearchedHint": "搜索最多的在前，去掉年份",
+        "fanoutSkips": "跳过已跟踪的 Prompt、待处理或已忽略的建议以及近似重复项。",
+        "noSourceData": "该来源暂时没有新的内容可建议。"
       },
       "picks": {
         "title": "选择建议的来源",
@@ -23242,7 +23281,8 @@
         "prompt": "Prompt",
         "cms": "CMS",
         "data": "数据导出",
-        "stream": "SIEM 数据流"
+        "stream": "SIEM 数据流",
+        "security": "安全"
       },
       "columns": {
         "when": "时间",
@@ -23305,9 +23345,22 @@
           "paused": "暂停了 SIEM 数据流",
           "resumed": "恢复了 SIEM 数据流",
           "removed": "移除了 SIEM 数据流"
+        },
+        "security": {
+          "ip_allowlist_enabled": "开启了 IP 允许列表",
+          "ip_allowlist_disabled": "关闭了 IP 允许列表",
+          "ip_rule_added": "添加了一个允许的 IP 地址",
+          "ip_rule_removed": "移除了一个允许的 IP 地址",
+          "ip_refused": "来自 IP 允许列表之外网络的访问被拒绝"
         }
       },
-      "streamHttps": "HTTPS 端点"
+      "streamHttps": "HTTPS 端点",
+      "rangesCount": "{count, plural, other {# 个地址}}",
+      "via": {
+        "dashboard": "来自控制台",
+        "api": "通过 Public API",
+        "mcp": "通过 MCP"
+      }
     },
     "logStream": {
       "title": "流式传输到你的 SIEM",
@@ -25703,7 +25756,65 @@
     "integrations_gaMappingDescription": "选择每个品牌的数据来自哪个 GA4 资源。域名与资源的网站数据流匹配的品牌会自动映射。",
     "integrations_gaNoProperties": "已关联的账户没有 GA4 资源。请先在 Google Analytics 中创建一个，然后重试。",
     "integrations_propertySaveFailed": "无法保存资源，请重试。",
-    "integrations_propertiesLoadFailed": "无法加载资源列表。"
+    "integrations_propertiesLoadFailed": "无法加载资源列表。",
+    "ipAllowlist": {
+      "title": "允许的 IP 地址",
+      "planOnly": "让您的工作区只能从办公网络或 VPN 打开：包括控制台、Public API 和 MCP。此功能包含在 Enterprise 套餐中。",
+      "contactSales": "联系销售",
+      "on": "已开启",
+      "description": "开启后，您的工作区只能从这些地址打开：包括控制台、Public API 和 MCP。使用其他网络的人会看到“访问已关闭”页面，API 密钥会收到 403 响应。",
+      "enforce": "仅允许从这些地址访问",
+      "enforceHint": "开启之前，您当前的 IP 地址必须在列表中，以免把自己锁在外面。",
+      "refusedLine": "{count, plural, =0 {过去 7 天没有被拒绝的请求。} other {过去 7 天有 # 个请求被拒绝。}} <link>在活动日志中查看</link>",
+      "notListed": "您当前的 IP 地址（{ip}）不在列表中。如果开启，您自己也会被锁在外面。请先通过“添加我的 IP”添加。",
+      "unknownIp": "Ansvisor 无法在此服务器上读取您的 IP 地址，因此无法开启列表。自托管安装需要设置 TRUSTED_CLIENT_IP_HEADER（请参阅文档）。",
+      "yourIp": "您当前的 IP 地址：",
+      "inList": "在列表中",
+      "addMyIp": "添加我的 IP",
+      "myIpLabel": "我的 IP",
+      "columns": {
+        "address": "IP 地址或范围",
+        "label": "标签",
+        "addedBy": "添加者",
+        "actions": "操作"
+      },
+      "youAreHere": "您在这里",
+      "remove": "移除 {address}",
+      "empty": "还没有地址。请添加办公室或 VPN 的公网 IP 地址。",
+      "addressPlaceholder": "203.0.113.7 或 203.0.113.0/24",
+      "labelPlaceholder": "标签（例如：总部）",
+      "add": "添加",
+      "added": "地址已添加",
+      "turnedOn": "访问现已限制为这些地址",
+      "turnedOff": "IP 允许列表已关闭",
+      "note": "填写单个地址（203.0.113.7）或 CIDR 范围（203.0.113.0/24、2001:db8::/32），最多 100 个。在 Zapier 或 n8n 等工具中使用的 API 密钥同样只能从这些地址使用。SCIM、登录以及 Ansvisor 自己发送的电子邮件不受影响。更改会在 30 秒内同步到所有服务器。",
+      "confirm": {
+        "title": "要将访问限制为这些地址吗？",
+        "description": "不在列表中的网络上的所有人，包括已登录的人，下次点击时都会看到“访问已关闭”页面。从其他地方使用的 API 密钥和 MCP 连接将开始收到 403 响应。",
+        "yourIp": "您的 IP {ip} → {entry}",
+        "count": "{count, plural, other {# 个地址}} · 将记录到活动日志。",
+        "cancel": "取消",
+        "submit": "限制访问"
+      },
+      "selfRefused": {
+        "title": "无法移除此条目",
+        "description": "您当前正通过 {address} 连接。移除它会把您锁在外面。请先关闭列表，或从列表中的其他网络移除它。",
+        "ok": "知道了"
+      },
+      "errors": {
+        "failed": "出了点问题。请重试。",
+        "plan": "IP 允许列表包含在 Enterprise 套餐中。",
+        "invalid": "不是有效的 IP 地址或范围。示例：203.0.113.7 · 203.0.113.0/24 · 2001:db8::/32",
+        "too_broad": "该范围包含所有地址。请添加办公室或 VPN 自己的范围。",
+        "duplicate": "该地址已在列表中。",
+        "limit": "列表最多可容纳 100 个地址。",
+        "empty": "请先添加至少一个地址。",
+        "unknown_ip": "Ansvisor 无法读取您的 IP 地址，因此无法开启列表。",
+        "not_listed": "您当前的 IP 地址不在列表中。请先添加。",
+        "self": "该条目正是您当前连接所用的地址。移除它会把您锁在外面。",
+        "not_found": "该地址已不在列表中。"
+      }
+    }
   },
   "brands": {
     "title": "品牌",
@@ -27562,5 +27673,15 @@
       "done": "{brand} 现已成为您的品牌。",
       "failed": "无法转换提案项目，请重试。"
     }
+  },
+  "networkBlocked": {
+    "metaTitle": "此网络的访问已关闭",
+    "title": "此网络的访问已关闭",
+    "subtitle": "<strong>{workspace}</strong> 只能从贵公司允许的网络打开。",
+    "yourWorkspace": "您的工作区",
+    "yourIp": "您当前的 IP 地址",
+    "unknownIp": "未知",
+    "help": "请连接贵公司的 VPN 后重试。如果您需要在此网络下工作，请让工作区管理员添加上面的地址。",
+    "retry": "重试"
   }
 }
