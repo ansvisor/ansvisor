@@ -311,6 +311,15 @@ If your CMS refused the post, say so instead:
 
 The test uses the URL and secret currently in the form, so you can check an endpoint before saving it.
 
+## Chat channels
+
+Slack is built into the product. For Discord and Microsoft Teams, the repository has small relays that receive this webhook, check `X-Webhook-Secret` and post `daily_pulse.created`, `tracking_run.completed` and `webhook.test` to a channel:
+
+- [`integrations/discord-relay`](https://github.com/ansvisor/ansvisor/tree/main/integrations/discord-relay): a Discord channel webhook.
+- [`integrations/teams-relay`](https://github.com/ansvisor/ansvisor/tree/main/integrations/teams-relay): a Teams channel, through a Teams Workflows webhook, as an Adaptive Card.
+
+Both are single Node 20 files with no dependencies; host one where Ansvisor can reach it over `https://`.
+
 ## Delivery
 
 - Each event is sent **once**. There are no automatic retries, but an admin or manager can resend a delivery from the delivery history (below).
