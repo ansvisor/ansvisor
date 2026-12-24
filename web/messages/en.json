@@ -1325,11 +1325,6 @@
       "week": "Last 7 days vs the 7 before",
       "month": "Last 30 days vs the 30 before"
     },
-    "summary": {
-      "lost": "{w, select, today {Today} day {On {now}} week {In the last 7 days} other {In the last 30 days}} you lost {losses, plural, one {# spot} other {# spots}} in AI answers, on {prompts, plural, one {# prompt} other {# prompts}}.",
-      "rival": "{rival} took {count, plural, one {# of them} other {# of them}}.",
-      "engine": "Most on {engine} ({count})."
-    },
     "range": "{now}, against {before}",
     "rangeLabel": "{from} – {to}",
     "backLine": "{regained} of the {lastWeek} spots lost {w, select, today {yesterday} day {on {before}} week {in the 7 days before} other {in the 30 days before}} are back",

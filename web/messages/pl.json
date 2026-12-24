@@ -1318,11 +1318,6 @@
       "week": "Ostatnie 7 dni vs poprzednie 7",
       "month": "Ostatnie 30 dni vs poprzednie 30"
     },
-    "summary": {
-      "lost": "{w, select, today {Dzisiaj} day {W dniu {now}} week {W ostatnich 7 dniach} other {W ostatnich 30 dniach}} w odpowiedziach AI straciłeś {losses, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}}, w {prompts, plural, one {# Prompcie} few {# Promptach} many {# Promptach} other {# Promptach}}.",
-      "rival": "{rival} zajął {count, plural, one {# z nich} few {# z nich} many {# z nich} other {# z nich}}.",
-      "engine": "Najwięcej w {engine} ({count})."
-    },
     "range": "{now}, w porównaniu z {before}",
     "rangeLabel": "{from} – {to}",
     "backLine": "Wróciło {regained} z {lastWeek} miejsc straconych {w, select, today {wczoraj} day {w dniu {before}} week {w poprzednich 7 dniach} other {w poprzednich 30 dniach}}",

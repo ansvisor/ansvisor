@@ -1318,11 +1318,6 @@
       "week": "过去 7 天 vs 之前 7 天",
       "month": "过去 30 天 vs 之前 30 天"
     },
-    "summary": {
-      "lost": "{w, select, today {今天} day {{now}} week {过去 7 天} other {过去 30 天}}你在 AI 回答中失去了 {losses, plural, other {# 个位置}}，涉及 {prompts, plural, other {# 个 Prompt}}。",
-      "rival": "其中 {count, plural, other {# 个}}被 {rival} 占据。",
-      "engine": "最多的是 {engine}（{count}）。"
-    },
     "range": "{now}，对比 {before}",
     "rangeLabel": "{from} – {to}",
     "backLine": "{w, select, today {昨天} day {{before}} week {之前 7 天} other {之前 30 天}}失去的 {lastWeek} 个位置中已有 {regained} 个回来",

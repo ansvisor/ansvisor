@@ -1318,11 +1318,6 @@
       "week": "過去7日間とその前の7日間",
       "month": "過去30日間とその前の30日間"
     },
-    "summary": {
-      "lost": "{w, select, today {今日} day {{now}} week {過去7日間} other {過去30日間}}、AIの回答で{prompts, plural, other {# 件のPrompt}}にわたり{losses, plural, other {# 枠}}を失いました。",
-      "rival": "そのうち{count, plural, other {# 枠}}を{rival}が奪いました。",
-      "engine": "最も多いのは{engine}（{count}）。"
-    },
     "range": "{now}（{before}と比較）",
     "rangeLabel": "{from} – {to}",
     "backLine": "{w, select, today {昨日} day {{before}に} week {その前の7日間に} other {その前の30日間に}}失った{lastWeek}枠のうち{regained}枠が戻りました",

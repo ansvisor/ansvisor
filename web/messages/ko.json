@@ -1318,11 +1318,6 @@
       "week": "최근 7일 vs 이전 7일",
       "month": "최근 30일 vs 이전 30일"
     },
-    "summary": {
-      "lost": "{w, select, today {오늘} day {{now}에} week {최근 7일 동안} other {최근 30일 동안}} AI 답변에서 {prompts, plural, other {Prompt #개}}에 걸쳐 {losses, plural, other {#개 자리}}를 잃었습니다.",
-      "rival": "그중 {count, plural, other {#개}}를 {rival}이(가) 차지했습니다.",
-      "engine": "가장 많은 곳: {engine}({count})."
-    },
     "range": "{now}, {before} 대비",
     "rangeLabel": "{from} – {to}",
     "backLine": "{w, select, today {어제} day {{before}에} week {이전 7일 동안} other {이전 30일 동안}} 잃은 {lastWeek}개 자리 중 {regained}개가 돌아왔습니다",

@@ -1318,11 +1318,6 @@
       "week": "Últimos 7 dias vs. os 7 anteriores",
       "month": "Últimos 30 dias vs. os 30 anteriores"
     },
-    "summary": {
-      "lost": "{w, select, today {Hoje} day {Em {now}} week {Nos últimos 7 dias} other {Nos últimos 30 dias}} você perdeu {losses, plural, one {# lugar} other {# lugares}} nas respostas de IA, em {prompts, plural, one {# Prompt} other {# Prompts}}.",
-      "rival": "{rival} ficou com {count, plural, one {# deles} other {# deles}}.",
-      "engine": "A maioria no {engine} ({count})."
-    },
     "range": "{now}, em comparação com {before}",
     "rangeLabel": "{from} – {to}",
     "backLine": "{regained} dos {lastWeek} lugares perdidos {w, select, today {ontem} day {em {before}} week {nos 7 dias anteriores} other {nos 30 dias anteriores}} voltaram",

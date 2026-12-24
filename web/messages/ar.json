@@ -1318,11 +1318,6 @@
       "week": "آخر 7 أيام مقابل الـ 7 السابقة",
       "month": "آخر 30 يومًا مقابل الـ 30 السابقة"
     },
-    "summary": {
-      "lost": "{w, select, today {اليوم} day {في {now}} week {في آخر 7 أيام} other {في آخر 30 يومًا}} فقدتَ {losses, plural, zero {# موضع} one {موضعًا واحدًا} two {موضعين} few {# مواضع} many {# موضعًا} other {# موضع}} في إجابات الذكاء الاصطناعي، على {prompts, plural, zero {# Prompts} one {Prompt واحد} two {# Prompts} few {# Prompts} many {# Prompts} other {# Prompts}}.",
-      "rival": "أخذ {rival} {count, plural, zero {# منها} one {واحدًا منها} two {اثنين منها} few {# منها} many {# منها} other {# منها}}.",
-      "engine": "أكثرها على {engine} ({count})."
-    },
     "range": "{now}، مقارنةً بـ {before}",
     "rangeLabel": "{from} – {to}",
     "backLine": "عاد {regained} من {lastWeek} مواضع فُقدت {w, select, today {أمس} day {في {before}} week {في الأيام السبعة السابقة} other {في الأيام الثلاثين السابقة}}",

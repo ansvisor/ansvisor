@@ -4,8 +4,8 @@ route: /dashboard/prompts/tracked
 keywords: [select all matching, select all prompts, every page, bulk pause all, clear selection, tracked prompts, citation position column, visibility change, visibility arrow, score went up, score went down, previous period, more filters, more menu, filter toolbar, toolbar, add column, plus button, four columns, simple table, first results, who is ahead of me, competitor ahead, fix this first, see answer, first days, first answers arriving, first run progress, answers per platform, just in, what the ai said, answer quote, quote from the answer, see the full answer, large brand, figures updated daily, 1000 prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, lost prompts, won prompts, prompts i lost, prompts i won, moved up, dropped out, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, resume tracks now, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, on a phone, mobile, menu bar hides, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand bars, demand level, google keywords, keyword planner, monthly searches, not enough data, sort by demand, competition column, show competition, rows per page, show more rows, 1000 rows, platform filter, all platforms, filter by platform, one platform, chatgpt only, figures for one platform]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
-updated: 2026-12-23
-last_checked: 2026-12-23
+updated: 2026-12-24
+last_checked: 2026-12-24
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -28,9 +28,11 @@ A step that doesn't fit you has **Skip**; **Track more prompts** has **Mark done
 
 Once every step is done or skipped, the guide says you've finished it, with **Finish**. **Close guide** at its bottom, or a click outside it, closes it any time.
 
-## The line under the title, and the counts
+## The counts, and what's left on your plan
 
-Under the **Prompts** title, a line says how many prompts are tracked and, on a plan with a limit, how many are left on it, such as **760 left on your plan**. Its (i) says what that counts: each prompt once for every location it tracks, paused prompts not at all. For a paused brand, the line counts all its prompts instead, with **tracking paused**. The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics.
+The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics. Nothing sits under the **Prompts** title, so the table starts higher and shows more rows.
+
+When your plan's prompt locations are nearly or fully used, a line above the table says so, such as **2,495 / 2,600 prompt locations used**, with **Plan & usage** beside it. Each prompt uses one location for every location it tracks; paused prompts use none. To see what's left at any time, open **…** beside **Add prompt** and choose **Show usage**. For a paused brand, the band across the top of the page says tracking is paused.
 
 ## Where the page's actions are
 

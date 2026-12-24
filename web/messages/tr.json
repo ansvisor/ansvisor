@@ -1323,11 +1323,6 @@
       "week": "Son 7 gün – önceki 7 gün",
       "month": "Son 30 gün – önceki 30 gün"
     },
-    "summary": {
-      "lost": "{w, select, today {Bugün} day {{now} tarihinde} week {Son 7 günde} other {Son 30 günde}} AI cevaplarında {prompts, plural, one {# Prompt'ta} other {# Prompt'ta}} {losses, plural, one {# yer} other {# yer}} kaybettiniz.",
-      "rival": "{rival} bunlardan {count, plural, one {# tanesini} other {# tanesini}} aldı.",
-      "engine": "En çok kayıp: {engine} ({count})."
-    },
     "range": "{now}, {before} ile karşılaştırıldı",
     "rangeLabel": "{from} – {to}",
     "backLine": "{w, select, today {Dün} day {{before} tarihinde} week {Önceki 7 günde} other {Önceki 30 günde}} kaybedilen {lastWeek} yerden {regained} tanesi geri geldi",

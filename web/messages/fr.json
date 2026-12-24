@@ -1318,11 +1318,6 @@
       "week": "7 derniers jours vs les 7 précédents",
       "month": "30 derniers jours vs les 30 précédents"
     },
-    "summary": {
-      "lost": "{w, select, today {Aujourd'hui} day {Le {now}} week {Au cours des 7 derniers jours} other {Au cours des 30 derniers jours}}, vous avez perdu {losses, plural, one {# place} other {# places}} dans les réponses d'IA, sur {prompts, plural, one {# Prompt} other {# Prompts}}.",
-      "rival": "{rival} en a pris {count, plural, one {#} other {#}}.",
-      "engine": "Surtout sur {engine} ({count})."
-    },
     "range": "{now}, par rapport à {before}",
     "rangeLabel": "{from} – {to}",
     "backLine": "{regained} des {lastWeek} places perdues {w, select, today {hier} day {le {before}} week {au cours des 7 jours précédents} other {au cours des 30 jours précédents}} sont revenues",

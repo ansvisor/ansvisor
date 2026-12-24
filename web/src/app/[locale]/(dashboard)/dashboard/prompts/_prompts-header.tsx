@@ -27,69 +27,15 @@ import { cn } from '@/lib/utils';
 import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import type { LocationsWarning } from './_usage-cards';
 import { useDataSourcesDismissed } from './_data-sources-panel';
-import { InfoTip } from '@/components/settings/info-tip';
 import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 
 /**
  * The Prompts page's header pieces (the owner's one-row mockup, 2026-11-30,
- * after the simpler header of 2026-11-17): the line under the title, the
- * page's five tabs, Export CSV and the "…" menu beside Add prompt, the
+ * after the simpler header of 2026-11-17): the page's tabs, Export CSV and the "…" menu beside Add prompt, the
  * Location filter in the table's filter row, and the quiet lines in the
  * table's status line: the prompt locations near the plan's limit, and how
  * many prompts still need their volume analyzed.
  */
-
-/**
- * "233 tracked · 709 left on your plan (i)", under the Prompts title: the
- * tracked prompts (Tracked's count), and the prompt locations the plan has
- * free, said short with what they count behind the (i) (owner, 12 Dec 2026:
- * "prompt locations" read as jargon there). Each part shows once it is
- * known; the second is left out
- * with no limit (self-hosted) and once the plan ended, which the table's
- * status line says. The line keeps its height while they load, so the
- * header doesn't move. A paused brand tracks none of its prompts: "49
- * prompts · tracking paused", every prompt counted, paused ones too, as
- * Visibility's Overview counts them (the owner's mockup of 11 Dec 2026),
- * never "0 tracked" beside its 49.
- */
-export function PromptsSummaryLine({
-  tracked,
-  pausedBrandPrompts,
-  locationsLeft,
-}: {
-  /** Tracked prompts (Active + New); undefined until the prompts are read. */
-  tracked?: number;
-  /** The brand is paused: all its prompts, once read; undefined otherwise. */
-  pausedBrandPrompts?: number;
-  /** The plan's free prompt locations; null when there is none to say. */
-  locationsLeft: number | null;
-}) {
-  const t = useTranslations('prompts.header.summary');
-  const parts = [
-    pausedBrandPrompts !== undefined
-      ? t('pausedBrand', { count: pausedBrandPrompts })
-      : tracked !== undefined
-        ? t('tracked', { count: tracked })
-        : null,
-    locationsLeft !== null ? t('locationsLeft', { count: locationsLeft }) : null,
-  ].filter((part): part is string => part !== null);
-  return (
-    <p
-      data-prompts-summary
-      className="mt-1 flex min-h-5 flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground tabular-nums"
-    >
-      {parts.map((part, i) => (
-        <span key={i} className="inline-flex items-center gap-x-1.5">
-          {i > 0 && <span aria-hidden>·</span>}
-          {part}
-        </span>
-      ))}
-      {locationsLeft !== null && (
-        <InfoTip label={t('locationsLeftLabel')} text={t('locationsLeftTip')} />
-      )}
-    </p>
-  );
-}
 
 /** Export CSV, an icon beside "…" (it was the menu's first item): says why when there's nothing to export. */
 export function PromptsExportButton({

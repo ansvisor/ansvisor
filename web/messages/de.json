@@ -1318,11 +1318,6 @@
       "week": "Letzte 7 Tage vs. die 7 davor",
       "month": "Letzte 30 Tage vs. die 30 davor"
     },
-    "summary": {
-      "lost": "{w, select, today {Heute} day {Am {now}} week {In den letzten 7 Tagen} other {In den letzten 30 Tagen}} haben Sie {losses, plural, one {# Platz} other {# Plätze}} in KI-Antworten verloren, bei {prompts, plural, one {# Prompt} other {# Prompts}}.",
-      "rival": "{rival} hat {count, plural, one {# davon} other {# davon}} übernommen.",
-      "engine": "Am meisten bei {engine} ({count})."
-    },
     "range": "{now}, verglichen mit {before}",
     "rangeLabel": "{from} – {to}",
     "backLine": "{regained} der {lastWeek} {w, select, today {gestern} day {am {before}} week {in den 7 Tagen davor} other {in den 30 Tagen davor}} verlorenen Plätze sind zurück",

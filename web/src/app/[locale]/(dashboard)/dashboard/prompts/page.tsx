@@ -23,7 +23,6 @@ import {
   PromptUsageCards,
   countByStatus,
   locationQuotaFromUsage,
-  locationsLeftOnPlan,
   locationsWarning,
   planEnded,
   planUsageHref,
@@ -38,7 +37,6 @@ import {
   PlanEndedLine,
   PromptsExportButton,
   PromptsMoreMenu,
-  PromptsSummaryLine,
   PromptsTabs,
   usePromptListCounts,
 } from './_prompts-header';
@@ -1487,10 +1485,6 @@ export default function PromptsPage() {
   const openAddPrompt = guard(() => setAddPromptOpen(true), { action: tActions('addPrompts') });
 
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
-  // A paused brand tracks none of its prompts: the line under the title counts them all.
-  const brandPaused = useBrandStore(
-    (s) => s.brands.find((b) => b.id === s.activeBrandId)?.isActive === false,
-  );
   // The brand's first run while it goes on: the table's answers are still coming.
   const firstRun = useFirstRun();
   const tPrompts = useTranslations('prompts');
@@ -2406,19 +2400,15 @@ export default function PromptsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header: the title and its line, with the AI meter and Ask Chat at the right.
+      {/* Header: the title, with the AI meter and Ask Chat at the right. No line
+          under it (owner, 23 Dec 2026): the Tracked tab counts the prompts, the
+          table's status line warns near the plan's limit, so the table starts higher.
           The meter keeps its room on every tab, read or not, so the row never moves. */}
       <HeaderWithAiUsage reserveMeter>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold tracking-tight">{tHeader('title')}</h1>
           <PromptsInfo brandId={activeBrandId} />
         </div>
-        <PromptsSummaryLine
-          tracked={trackedCount}
-          // Every prompt, paused ones too, as Visibility counts them for a paused brand.
-          pausedBrandPrompts={brandPaused && trackedCount !== undefined ? promptCount : undefined}
-          locationsLeft={locationsLeftOnPlan(usageState)}
-        />
       </HeaderWithAiUsage>
 
       <div className="flex flex-col gap-2">

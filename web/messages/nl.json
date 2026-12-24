@@ -1318,11 +1318,6 @@
       "week": "Laatste 7 dagen vs. de 7 daarvoor",
       "month": "Laatste 30 dagen vs. de 30 daarvoor"
     },
-    "summary": {
-      "lost": "{w, select, today {Vandaag} day {Op {now}} week {In de afgelopen 7 dagen} other {In de afgelopen 30 dagen}} verloor u {losses, plural, one {# plek} other {# plekken}} in AI-antwoorden, bij {prompts, plural, one {# Prompt} other {# Prompts}}.",
-      "rival": "{rival} nam er {count, plural, one {# van} other {# van}} over.",
-      "engine": "De meeste bij {engine} ({count})."
-    },
     "range": "{now}, vergeleken met {before}",
     "rangeLabel": "{from} – {to}",
     "backLine": "{regained} van de {lastWeek} {w, select, today {gisteren} day {op {before}} week {in de 7 dagen daarvoor} other {in de 30 dagen daarvoor}} verloren plekken zijn terug",
