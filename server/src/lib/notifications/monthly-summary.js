@@ -2,6 +2,7 @@ import { formatLocale, formatNumberIn, formatPercentIn, translator } from '../i1
 import { numbersIn } from '../pulse/email.js';
 import { localClock } from '../tracking-schedule.js';
 import { moneyIn } from './ai-revenue-week.js';
+import { changeLines } from './change-alerts-email.js';
 import { appOrigin } from './email-shell.js';
 import { sectionHtml, summaryHtml, tilesRow } from './summary-html.js';
 
@@ -137,6 +138,7 @@ const pctChange = (now, before) => (before > 0 ? ((now - before) / before) * 100
  *   revenue: { money: { currency: string | null, amount: number }, before: number | null } | null,
  *   proven: Array<{ title: string, effect: number }>,
  *   shipped: { total: number, automatic: number, team: number, pending: number },
+ *   changes?: { total: number, top: object[], competitors: Map<string, string> } | null,
  * }} MonthFigures
  */
 
@@ -341,6 +343,11 @@ export function renderMonthlySummary(figures, locale, { outside = false } = {}) 
     `<div style="margin-top:14px;">${tilesRow(tilesOf(figures, t, locale))}</div>`,
     sectionHtml(k('moved'), movedOf(figures, t, locale)),
     sectionHtml(k('rivals'), rivalsOf(figures, t)),
+    // The month's sharp changes (change alerts, 00691); no link for an outside reader.
+    sectionHtml(
+      t('notifications.changeAlerts.summaryMonth'),
+      changeLines(figures.changes, locale, { link: !outside }),
+    ),
     sectionHtml(k('nextTitle'), nextOf(figures, t, locale)),
     '<div style="height:18px;"></div>',
   ].join('');

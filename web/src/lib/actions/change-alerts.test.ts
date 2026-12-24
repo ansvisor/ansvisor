@@ -36,6 +36,7 @@ function query(table: string) {
     in: (column: string, value: unknown[]) => (filters.push(['in', column, value]), chain),
     gte: (column: string, value: unknown) => (filters.push(['gte', column, value]), chain),
     order: () => chain,
+    limit: () => chain,
     upsert: (values: Row, options: unknown) => ((write = { op: 'upsert', values, options }), chain),
     single: async () => {
       db.writes.push({ table, ...write! });
@@ -63,7 +64,7 @@ vi.mock('@/lib/subscription-guard', () => ({
   },
 }));
 
-const { getChangeAlerts, saveChangeAlerts } = await import('./change-alerts');
+const { getBrandChanges, getChangeAlerts, saveChangeAlerts } = await import('./change-alerts');
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -172,5 +173,56 @@ describe('saveChangeAlerts', () => {
       'subscription_inactive',
     );
     expect(db.writes).toEqual([]);
+  });
+});
+
+describe('getBrandChanges', () => {
+  const B1 = '11111111-1111-4111-8111-111111111111';
+  const alert = (over: Row = {}) => ({
+    id: 'x1',
+    brand_id: B1,
+    day: today,
+    platform: 'gemini-web',
+    competitor_id: null,
+    metric: 'visibility',
+    time_window: '3d',
+    current_value: '29.8',
+    baseline_value: '41.2',
+    change: '-11.4',
+    current_answers: 1240,
+    ...over,
+  });
+
+  it("reads the brand's changes of the week with each competitor's name", async () => {
+    db.tables.brand_change_alerts = [
+      alert(),
+      alert({ id: 'x2', competitor_id: 'c1', time_window: '7d', change: '12.1' }),
+      alert({ id: 'x3', competitor_id: 'gone' }),
+      alert({ id: 'x4', day: '2020-01-01' }),
+    ];
+    db.tables.competitors = [{ id: 'c1', brand_id: B1, name: 'Peec AI' }];
+    const read = await getBrandChanges(B1);
+    expect(read.ok).toBe(true);
+    if (!read.ok) return;
+    expect(read.alerts).toEqual([
+      {
+        id: 'x1',
+        day: today,
+        platform: 'gemini-web',
+        competitorId: null,
+        competitorName: null,
+        metric: 'visibility',
+        window: '3d',
+        current: 29.8,
+        baseline: 41.2,
+        change: -11.4,
+        currentAnswers: 1240,
+      },
+      expect.objectContaining({ id: 'x2', competitorName: 'Peec AI', window: '7d', change: 12.1 }),
+    ]);
+  });
+
+  it('answers not ok for a bad brand id', async () => {
+    expect(await getBrandChanges('not-an-id')).toEqual({ ok: false });
   });
 });

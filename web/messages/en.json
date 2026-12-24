@@ -12539,6 +12539,34 @@
       "see": "See",
       "close": "Close the alert about {name} for a week"
     },
+    "changeAlerts": {
+      "label": "Sharp changes",
+      "title": "Sharp changes",
+      "held": "held over the last 3 or 7 days vs the 28 days before",
+      "infoLabel": "About sharp changes",
+      "info": "Checked once a day after the brand's last run. Each AI platform is compared on its own, so one odd day never shows here. A change is listed for 7 days. Thresholds are set in Settings › Notifications.",
+      "settings": "Alert settings",
+      "metrics": {
+        "visibility": "Visibility",
+        "share_of_voice": "Share of voice",
+        "negative_sentiment": "Negative sentiment",
+        "average_position": "Average position",
+        "citation_share": "Citation share"
+      },
+      "windows": { "3d": "last 3 days", "7d": "last 7 days" },
+      "rose": "{metric} rose {change} pts on {platform}",
+      "fell": "{metric} fell {change} pts on {platform}",
+      "positionWorse": "Average position got worse by {change} on {platform}",
+      "positionBetter": "Average position improved by {change} on {platform}",
+      "rivalUp": "{name} gained {change} pts on {platform}",
+      "rivalDown": "{name} lost {change} pts on {platform}",
+      "detail": "{current} in the {window} vs {baseline} in the 28 days before · {answers} answers",
+      "rivalDetail": "their {metric} {current} in the {window} vs {baseline} before · {answers} answers",
+      "answers": "See answers",
+      "compare": "Compare",
+      "close": "Hide this change for a week",
+      "more": "Show {count} more"
+    },
     "earned": {
       "title": "What we earned you",
       "hide": "Hide card",
@@ -16680,6 +16708,7 @@
       "eventActionTaskSent": "Action Center task sent",
       "eventContentDraftSent": "Content page sent",
       "eventTrackingRunCompleted": "Tracking data ready",
+      "eventChangeAlertDetected": "Change alert detected",
       "url": "Webhook URL",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "Secret Key (optional)",
@@ -23999,7 +24028,7 @@
       "loadFailed": "Could not load the change alerts.",
       "invalid": "Enter a number above 0 with one decimal at most (up to 100 points or 20 places), or leave it empty to turn the metric off, and 10 to 100,000 answers.",
       "noBrands": "Add a brand to set change alerts for it.",
-      "who": "Who hears it: the brand's people who keep <b>Change alerts</b> on under Your e-mails, at most one e-mail a day per brand."
+      "who": "Who hears it: the brand's people who keep <b>Change alerts</b> on under Your e-mails, at most one e-mail a day per brand, and the brand's webhooks that tick <b>Change alert detected</b>. Changes also show on Visibility › Overview."
     },
     "outsideEmails": {
       "title": "Send to people outside the workspace",

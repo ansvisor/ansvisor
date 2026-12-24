@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_ITEMS, changeLine, dayLabel, renderChangeAlertsEmail } from './change-alerts-email.js';
+import {
+  MAX_ITEMS,
+  changeLine,
+  changeLines,
+  dayLabel,
+  renderChangeAlertsEmail,
+} from './change-alerts-email.js';
 
 const rivals = new Map([['c1', 'Peec AI']]);
 
@@ -92,5 +98,32 @@ describe('renderChangeAlertsEmail', () => {
 describe('dayLabel', () => {
   it('writes the day in the reader’s language', () => {
     expect(dayLabel('2026-12-24', 'en')).toBe('Dec 24');
+  });
+});
+
+describe('changeLines (weekly and monthly summaries)', () => {
+  it('lists each change, counts the rest and links the last line to Overview', () => {
+    const lines = changeLines(
+      { total: 5, top: [change(), change({ competitorId: 'c1', change: 9 })], competitors: rivals },
+      'en',
+    );
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toBe(
+      'Gemini: your Visibility score fell 11.4 pts, 41.2 → 29.8 (last 3 days, 1,240 answers).',
+    );
+    expect(lines[1]).toMatch(/^Gemini: Peec AI's Visibility score rose 9 pts/);
+    expect(lines[2]).toEqual({
+      text: 'And 3 more changes on Brand Visibility.',
+      link: { label: 'See the changes', url: expect.stringMatching(/\/dashboard\/insights$/) },
+    });
+  });
+
+  it('has no link for an outside reader, and nothing without changes', () => {
+    expect(
+      changeLines({ total: 1, top: [change()], competitors: rivals }, 'en', { link: false }),
+    ).toEqual([
+      'Gemini: your Visibility score fell 11.4 pts, 41.2 → 29.8 (last 3 days, 1,240 answers).',
+    ]);
+    expect(changeLines(null, 'en')).toEqual([]);
   });
 });

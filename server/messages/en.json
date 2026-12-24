@@ -274,7 +274,9 @@
       },
       "more": "{count, plural, one {And # more change} other {And # more changes}} on Brand Visibility.",
       "button": "See the changes",
-      "why": "You get this because Change alerts are on for {brand}. At most one a day."
+      "why": "You get this because Change alerts are on for {brand}. At most one a day.",
+      "summaryWeek": "Sharp changes this week, each held over several days:",
+      "summaryMonth": "Sharp changes"
     }
   },
   "autoAudit": {

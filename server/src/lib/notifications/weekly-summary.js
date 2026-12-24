@@ -31,6 +31,8 @@ import { KIND as DRAFTS_KIND, waitingByBrand } from './drafts-review.js';
 import { readProvenWeek } from './proven-week.js';
 import { SETUP_PATH, markSetupSent, setupLineFor } from './conversion-setup.js';
 import { LEDGER_PATH, readRevenueWeek, revenueLine } from './ai-revenue-week.js';
+import { changeLines } from './change-alerts-email.js';
+import { readChanges } from './change-alerts-summary.js';
 
 /**
  * The Monday summary (Mondays, UTC): one e-mail per person, with all their
@@ -48,6 +50,10 @@ import { LEDGER_PATH, readRevenueWeek, revenueLine } from './ai-revenue-week.js'
  *     week from the Revenue ledger: orders and their revenue against the
  *     week before, forms and HubSpot deals, each on its own
  *     (ai-revenue-week.js), after the week's proven change when there is one;
+ *   * beside the visibility score, the week's sharp changes of the brand and
+ *     its competitors (change alerts, 00691; change-alerts-summary.js), the
+ *     biggest three each on a line. They join a block and make none on
+ *     their own;
  *   * for its admins and managers, while AI visits come in and nothing
  *     measures customers from them, a line to set that up, at most twice per
  *     brand (conversion-setup.js). It joins a block that has news, and makes
@@ -202,6 +208,11 @@ function blockOf(entry, t, locale) {
         .join(' '),
       link: { label: t('notifications.summary.lostOpen'), url: lostUrl() },
     });
+  }
+  // The week's sharp changes (change alerts, 00691), beside the visibility they belong to.
+  if (entry.visibility && entry.changes) {
+    const changes = changeLines(entry.changes, locale);
+    if (changes.length) lines.push(t('notifications.changeAlerts.summaryWeek'), ...changes);
   }
   // The change the impact ledger first proved last week (Proof Engine PR 5).
   if (entry.proven) {
@@ -563,6 +574,20 @@ export async function sendWeeklySummaries(now = new Date()) {
         ? await orNull(() => readTraffic(group.brandId, range), 'AI traffic', group.brandId)
         : null;
       const week = group.week.length ? weekOf(group.week, since) : null;
+      // The week's sharp changes, read once for the brand, beside its visibility.
+      const changes = visibility
+        ? await orNull(
+            () =>
+              readChanges({
+                brandId: group.brandId,
+                organizationId: group.organizationId,
+                from: range.firstDay,
+                to: range.lastDay,
+              }),
+            'sharp changes',
+            group.brandId,
+          )
+        : null;
       // What AI visitors brought last week (the Revenue ledger), read once for the brand:
       // for those who get AI Traffic, and to keep the set-up line from going beside it.
       let revenueRead = null;
@@ -593,6 +618,7 @@ export async function sendWeeklySummaries(now = new Date()) {
           brand: group.brand,
           brandId: group.brandId,
           visibility: team.get(id)?.pulse === 'weekly' ? visibility : null,
+          changes: team.get(id)?.pulse === 'weekly' ? changes : null,
           traffic: team.get(id)?.traffic === 'weekly' ? traffic : null,
           revenue: team.get(id)?.traffic === 'weekly' ? revenue : null,
           due:

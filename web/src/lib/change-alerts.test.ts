@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_CHANGE_ALERTS,
+  isBadNews,
+  pickChangeAlerts,
   parseChangeThreshold,
   parseMinAnswers,
   rowFromSettings,
   settingsFromRow,
   validSettings,
+  type ChangeAlert,
 } from './change-alerts';
 
 describe('parseChangeThreshold', () => {
@@ -86,5 +89,54 @@ describe('rows', () => {
   it('reads numeric columns sent as text', () => {
     const row = { ...rowFromSettings(DEFAULT_CHANGE_ALERTS), visibility_points: '12.5' };
     expect(settingsFromRow(row as never).thresholds.visibility).toBe(12.5);
+  });
+});
+
+describe('isBadNews', () => {
+  it('reads each move the brand’s way', () => {
+    expect(isBadNews({ competitorId: null, metric: 'visibility', change: -10 })).toBe(true);
+    expect(isBadNews({ competitorId: null, metric: 'visibility', change: 10 })).toBe(false);
+    expect(isBadNews({ competitorId: null, metric: 'negative_sentiment', change: 10 })).toBe(true);
+    expect(isBadNews({ competitorId: null, metric: 'average_position', change: 1.2 })).toBe(true);
+    expect(isBadNews({ competitorId: null, metric: 'average_position', change: -1 })).toBe(false);
+    expect(isBadNews({ competitorId: 'c1', metric: 'visibility', change: 12 })).toBe(true);
+    expect(isBadNews({ competitorId: 'c1', metric: 'share_of_voice', change: -6 })).toBe(false);
+  });
+});
+
+describe('pickChangeAlerts', () => {
+  const base: ChangeAlert = {
+    id: 'a',
+    day: '2026-12-24',
+    platform: 'gemini-web',
+    competitorId: null,
+    competitorName: null,
+    metric: 'visibility',
+    window: '3d',
+    current: 30,
+    baseline: 40,
+    change: -10,
+    currentAnswers: 100,
+  };
+  const now = Date.parse('2026-12-24T12:00:00Z');
+
+  it('lists newest first, then bad news, then the biggest move', () => {
+    const picked = pickChangeAlerts(
+      [
+        { ...base, id: 'old', day: '2026-12-22', change: -30 },
+        { ...base, id: 'good', change: 20 },
+        { ...base, id: 'small', change: -6 },
+        { ...base, id: 'big', change: -15 },
+      ],
+      {},
+      now,
+    );
+    expect(picked.map((a) => a.id)).toEqual(['big', 'small', 'good', 'old']);
+  });
+
+  it('leaves out a change closed within the week, and brings it back after', () => {
+    const day = 86_400_000;
+    expect(pickChangeAlerts([base], { a: now - day }, now)).toEqual([]);
+    expect(pickChangeAlerts([base], { a: now - 8 * day }, now)).toHaveLength(1);
   });
 });

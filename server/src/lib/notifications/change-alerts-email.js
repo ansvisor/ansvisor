@@ -15,6 +15,9 @@ export const KIND = 'change_alerts';
 /** The most changes listed; the rest are counted. */
 export const MAX_ITEMS = 8;
 
+/** The changes a weekly or monthly summary lists; the rest are counted. */
+export const SUMMARY_ITEMS = 3;
+
 /** Metrics shown as a share of answers, with a % sign. */
 const PERCENT = new Set(['share_of_voice', 'negative_sentiment', 'citation_share']);
 
@@ -97,4 +100,26 @@ export function renderChangeAlertsEmail({ brand, day, changes, competitors }, lo
       KIND,
     ),
   };
+}
+
+/**
+ * The summary's lines for a brand's changes: each listed change, then the
+ * rest counted, with a link to Overview after the last one (none for an
+ * outside reader, who can't sign in).
+ *
+ * @param {{ total: number, top: object[], competitors: Map<string, string> } | null} changes
+ * @returns {Array<string | { text: string, link: { label: string, url: string } }>}
+ */
+export function changeLines(changes, locale, { link = true } = {}) {
+  if (!changes?.top?.length) return [];
+  const t = translator(locale);
+  const lines = changes.top.map((change) => changeLine(change, changes.competitors, locale));
+  const more = changes.total - changes.top.length;
+  if (more > 0) lines.push(t('notifications.changeAlerts.more', { count: more }));
+  if (!link) return lines;
+  const last = lines.pop();
+  return [
+    ...lines,
+    { text: last, link: { label: t('notifications.changeAlerts.button'), url: changesUrl() } },
+  ];
 }

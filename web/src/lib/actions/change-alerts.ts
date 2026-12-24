@@ -1,12 +1,17 @@
 'use server';
 
+import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { assertWritable } from '@/lib/subscription-guard';
 import {
+  CHANGE_ALERT_DAYS,
+  CHANGE_METRICS,
   rowFromSettings,
   settingsFromRow,
   validSettings,
   type BrandChangeAlerts,
+  type ChangeAlert,
+  type ChangeMetric,
   type ChangeAlertSettings,
 } from '@/lib/change-alerts';
 
@@ -16,6 +21,9 @@ import {
  * to brands they can reach in their own workspace, and writes to its Admins
  * and Managers. No admin client.
  */
+
+/** Overview's changes, as a value: hidden on a failed read, never thrown (#1777). */
+export type BrandChangesResult = { ok: true; alerts: ChangeAlert[]; now: string } | { ok: false };
 
 export interface ChangeAlertsState {
   /** Admins and Managers change the settings; everyone else reads them. */
@@ -183,4 +191,78 @@ export async function saveChangeAlerts({
     .single();
   if (error) throw new Error(error.message);
   return settingsFromRow(data as SettingsRow);
+}
+
+// guid, not uuid: the demo brand's id is made by hand.
+const brandInput = z.guid();
+
+/** Most changes read for Overview: far past a week of one brand's. */
+const CHANGES_MAX = 200;
+
+const isMetric = (value: string): value is ChangeMetric =>
+  (CHANGE_METRICS as readonly string[]).includes(value);
+
+/**
+ * Visibility › Overview's "Sharp changes": the brand's changes of the last
+ * CHANGE_ALERT_DAYS days (brand_change_alerts, 00691) with each
+ * competitor's name. A read as the person (RLS: the brand's members), open
+ * while a workspace is read-only.
+ */
+export async function getBrandChanges(brandId: string): Promise<BrandChangesResult> {
+  const parsed = brandInput.safeParse(brandId);
+  if (!parsed.success) return { ok: false };
+  try {
+    const supabase = await createClient();
+    const now = new Date();
+    const since = new Date(now.getTime() - (CHANGE_ALERT_DAYS - 1) * DAY_MS)
+      .toISOString()
+      .slice(0, 10);
+    const { data, error } = await supabase
+      .from('brand_change_alerts')
+      .select(
+        'id, day, platform, competitor_id, metric, time_window, current_value, baseline_value, change, current_answers',
+      )
+      .eq('brand_id', parsed.data)
+      .gte('day', since)
+      .order('day', { ascending: false })
+      .limit(CHANGES_MAX);
+    if (error) {
+      if (MISSING_TABLE.has(error.code)) return { ok: true, alerts: [], now: now.toISOString() };
+      return { ok: false };
+    }
+    const rows = data ?? [];
+    const ids = [...new Set(rows.map((row) => row.competitor_id).filter(Boolean))] as string[];
+    const names = new Map<string, string>();
+    if (ids.length > 0) {
+      const { data: rivals, error: rivalsError } = await supabase
+        .from('competitors')
+        .select('id, name')
+        .eq('brand_id', parsed.data)
+        .in('id', ids);
+      if (rivalsError) return { ok: false };
+      for (const rival of rivals ?? []) names.set(rival.id, rival.name);
+    }
+    const alerts: ChangeAlert[] = [];
+    for (const row of rows) {
+      if (!isMetric(row.metric)) continue;
+      // A competitor no longer tracked (or not this brand's) isn't shown.
+      if (row.competitor_id && !names.has(row.competitor_id)) continue;
+      alerts.push({
+        id: row.id,
+        day: row.day,
+        platform: row.platform,
+        competitorId: row.competitor_id,
+        competitorName: row.competitor_id ? (names.get(row.competitor_id) ?? null) : null,
+        metric: row.metric,
+        window: row.time_window === '3d' ? '3d' : '7d',
+        current: Number(row.current_value),
+        baseline: Number(row.baseline_value),
+        change: Number(row.change),
+        currentAnswers: Number(row.current_answers),
+      });
+    }
+    return { ok: true, alerts, now: now.toISOString() };
+  } catch {
+    return { ok: false };
+  }
 }

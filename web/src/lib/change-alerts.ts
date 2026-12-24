@@ -154,3 +154,69 @@ export function rowFromSettings(settings: ChangeAlertSettings): SettingsRow {
   }
   return row;
 }
+
+/** A change the daily check found (brand_change_alerts, 00691), as Overview lists it. */
+export interface ChangeAlert {
+  id: string;
+  day: string;
+  platform: string;
+  /** null: the brand's own change. */
+  competitorId: string | null;
+  competitorName: string | null;
+  metric: ChangeMetric;
+  window: '3d' | '7d';
+  current: number;
+  baseline: number;
+  change: number;
+  currentAnswers: number;
+}
+
+/** Overview lists the changes of this many days, today included. */
+export const CHANGE_ALERT_DAYS = 7;
+
+/** A change closed with × stays hidden in this browser for this long. */
+export const CHANGE_DISMISS_MS = 7 * 86_400_000;
+
+/** Metrics read as a share of answers, with a % sign. */
+export const PERCENT_METRICS: readonly ChangeMetric[] = [
+  'share_of_voice',
+  'negative_sentiment',
+  'citation_share',
+];
+
+/**
+ * Whether the change is bad news for the brand: its own score, share or
+ * citations fell, its negative share rose, its average position rose (a
+ * worse place), or a competitor gained.
+ */
+export function isBadNews(alert: Pick<ChangeAlert, 'competitorId' | 'metric' | 'change'>): boolean {
+  if (alert.competitorId) return alert.change > 0;
+  if (alert.metric === 'negative_sentiment' || alert.metric === 'average_position') {
+    return alert.change > 0;
+  }
+  return alert.change < 0;
+}
+
+/**
+ * The changes to list: not closed (within CHANGE_DISMISS_MS), newest day
+ * first, then bad news, then the biggest move, the brand's own before a
+ * competitor's.
+ */
+export function pickChangeAlerts(
+  alerts: readonly ChangeAlert[],
+  dismissed: Record<string, number>,
+  now: number,
+): ChangeAlert[] {
+  return alerts
+    .filter((alert) => {
+      const at = dismissed[alert.id];
+      return !(typeof at === 'number' && now - at < CHANGE_DISMISS_MS);
+    })
+    .sort(
+      (a, b) =>
+        b.day.localeCompare(a.day) ||
+        Number(isBadNews(b)) - Number(isBadNews(a)) ||
+        Math.abs(b.change) - Math.abs(a.change) ||
+        Number(a.competitorId !== null) - Number(b.competitorId !== null),
+    );
+}
