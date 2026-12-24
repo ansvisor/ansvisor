@@ -94,7 +94,11 @@ describe('planFactsFromOrgRow on the cloud', () => {
       contractPlan: 'agency_25',
       nextPlan: null,
     });
-    expect(agency.features).toEqual([...PLANS.growth.limits.features, 'custom_roles']);
+    expect(agency.features).toEqual([
+      ...PLANS.growth.limits.features,
+      'custom_roles',
+      'idle_sign_out',
+    ]);
     expect(agency.limits.maxBrands).toBe(25);
     expect(capsPlanId(agency)).toBe('growth');
     expect(capsPlanId(growth)).toBe('growth');

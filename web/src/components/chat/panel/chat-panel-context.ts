@@ -75,6 +75,11 @@ export interface ChatPanelState {
    * shows once the next page has the panel.
    */
   show: () => void;
+  /**
+   * Ask Ansvisor in the account menu: opens the panel on a new chat whose
+   * empty state offers how-to questions and a link to all Help articles.
+   */
+  openHelp: () => void;
 }
 
 /** One hand-off to the panel's composer; `nonce` tells a new one from the last. */
@@ -84,6 +89,8 @@ export interface PanelDraft {
   reference?: ChatReference;
   /** A chat to open in the panel instead of what it shows. */
   chatId?: string;
+  /** A new chat that starts with Help's questions (Ask Ansvisor). */
+  help?: true;
 }
 
 export const ChatPanelContext = createContext<ChatPanelState | null>(null);

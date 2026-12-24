@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "你还在吗？",
+    "body": "你已有一段时间没有操作。为了工作区的安全，将在 <time></time> 后退出登录。",
+    "signOut": "退出登录",
+    "stay": "保持登录"
+  },
   "sheets": {
     "name": "Google 表格",
     "description": "您自己的 Google 账号，用于将筛选后的报告发送到您的云端硬盘。只有您可以使用。",
@@ -477,6 +483,7 @@
       "generateOpportunities": "生成机会需要订阅方案",
       "sendToWorkflow": "发送到工作流需要订阅方案",
       "saveWorkflow": "保存工作流设置需要订阅方案",
+      "resendWebhook": "重新发送 Webhook 需要订阅方案",
       "testWorkflow": "测试工作流需要订阅方案",
       "markOpportunitiesDone": "将机会标记为已完成需要订阅方案",
       "markOpportunityReviewed": "将机会标记为已审核需要订阅方案",
@@ -1172,7 +1179,7 @@
     "whatsNew": "最新动态",
     "whatsNewUnread": "新更新",
     "language": "语言",
-    "help": "帮助",
+    "askAnsvisor": "询问 Ansvisor",
     "signOut": "退出登录"
   },
   "settingsDots": {
@@ -7138,7 +7145,7 @@
   },
   "chatPanel": {
     "label": "聊天侧边栏",
-    "askChat": "询问 Chat",
+    "askChat": "询问 Ansvisor",
     "title": "聊天",
     "newChat": "在此新建聊天",
     "newChatToast": "已在侧边栏中新建聊天 · 当前聊天已保留在列表中",
@@ -7163,6 +7170,17 @@
     "historyFailed": "无法加载您的聊天记录。请稍后重试。",
     "allChats": "所有聊天",
     "loading": "正在打开聊天",
+    "help": {
+      "title": "随便问，或从下面选一个",
+      "subtitle": "回答来自 Ansvisor 的帮助文章。",
+      "allArticles": "所有帮助文章",
+      "questions": {
+        "addPrompts": "如何添加要追踪的 Prompts？",
+        "visibilityScore": "AI Visibility Score 是什么意思？",
+        "inviteTeam": "如何邀请我的团队？",
+        "connectSite": "如何连接我的网站以发布页面？"
+      }
+    },
     "suggest": {
       "actions": "将本页内容转化为行动建议",
       "visibilityDrop": "为什么我们在 {platform} 上的可见度下降了？",
@@ -7306,7 +7324,7 @@
         "hours": "您的首批结果仍在生成中（约需 {n} 小时）；收到结果后本页面将逐步填充。"
       },
       "endAsk": "结束导览",
-      "endLine": "导览结束。每个页面都配有 Chat：按 **Ctrl J**（Mac 上为 **⌘J**），或点击 Execution 和 Analytics 页面右上角的**咨询 Chat**。如果您想再次阅读，此导览会保留在您的聊天记录中。"
+      "endLine": "导览结束。每个页面都配有 Chat：按 **Ctrl J**（Mac 上为 **⌘J**），或点击 Execution 和 Analytics 页面右上角的**询问 Ansvisor**。如果您想再次阅读，此导览会保留在您的聊天记录中。"
     }
   },
   "chatShell": {
@@ -8037,7 +8055,7 @@
       },
       "everyPage": {
         "label": "在每个页面上均可打开聊天",
-        "note": "每个页面顶部均包含“向聊天提问 · Ctrl J”"
+        "note": "每个页面顶部均包含“询问 Ansvisor · Ctrl J”"
       },
       "tour": {
         "label": "产品导览",
@@ -11854,9 +11872,7 @@
       },
       "brand-entity": {
         "label": "Wikidata 中的品牌实体",
-        "what": "品牌在 Wikidata 中有实体（Q 编号），AI 引擎可以解析。",
-        "why": "Wikidata 是权威的实体数据库，引擎用它来验证品牌身份。没有实体，就没有信任锚点。",
-        "howToFix": "创建 Wikidata 条目：需要 2–3 篇媒体报道作为引用来源。请在 wikidata.org 提交。"
+        "why": "Wikidata 是权威的实体数据库，引擎用它来验证品牌身份。没有实体，就没有信任锚点。"
       },
       "press-mentions": {
         "label": "媒体报道",
@@ -11879,6 +11895,24 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "双重验证",
+      "subtitle": "输入身份验证器应用中的 6 位验证码。",
+      "codeLabel": "验证码",
+      "recoveryLabel": "恢复码",
+      "recoveryHint": "每个恢复码只能用一次。之后请在新手机上重新设置双重验证。",
+      "verify": "验证",
+      "verifying": "正在验证…",
+      "useRecovery": "手机不在身边？使用恢复码",
+      "useApp": "使用身份验证器应用",
+      "otherAccount": "使用其他账号登录",
+      "errors": {
+        "code": "验证码不正确或已过期。请输入应用中当前的验证码。",
+        "recovery": "该恢复码不正确或已被使用。",
+        "generic": "出错了，请重试。"
+      }
+    },
+    "signedOutIdle": "由于一段时间没有操作，你已被退出登录。重新登录后会回到你之前所在的页面。",
     "sso": {
       "link": "使用公司账号继续（SSO）",
       "found": "{domain} 使用公司账号登录。无需密码：你将前往公司的登录页面，然后返回 Ansvisor。",
@@ -14491,9 +14525,9 @@
         "empty": "提出对此页面的修改要求。建议将显示在此处以供采纳或拒绝。"
       },
       "askChat": {
-        "label": "询问 Chat",
-        "aria": "就所选段落询问 Chat",
-        "title": "就此段落询问 Chat ({keys})"
+        "label": "询问 Ansvisor",
+        "aria": "就所选段落询问 Ansvisor",
+        "title": "就此段落询问 Ansvisor ({keys})"
       },
       "panel": {
         "label": "侧边栏",
@@ -16710,6 +16744,45 @@
       "urlRequired": "Webhook URL 为必填项",
       "urlRequiredTest": "请先输入 Webhook URL",
       "saveError": "保存 Webhook 配置失败",
+      "tabsLabel": "Webhook 设置分区",
+      "tabSettings": "设置",
+      "tabHistory": "发送记录",
+      "history": {
+        "loading": "正在加载发送记录",
+        "loadError": "无法加载发送记录，请重试。",
+        "summary": "{count, plural, other {最近 # 次发送}} · {failed} 次失败",
+        "kept": "保留 30 天",
+        "contentPagesNote": "内容页面的发送记录显示在内容库中。",
+        "emptyTitle": "暂无发送记录",
+        "emptyBody": "你订阅的事件发送后，会连同状态、耗时和发送的数据显示在这里。",
+        "redelivery": "重新发送",
+        "noAnswer": "无响应",
+        "succeeded": "已送达",
+        "failed": "失败",
+        "durationMs": "{ms} 毫秒",
+        "openDelivery": "打开 {event} 发送记录",
+        "resend": "重新发送",
+        "resending": "正在重新发送...",
+        "back": "全部发送记录",
+        "time": "时间",
+        "duration": "耗时",
+        "event": "事件",
+        "address": "地址",
+        "deliveryId": "发送 ID",
+        "request": "请求",
+        "response": "响应",
+        "responseKept": "保留响应的前 2,000 个字符。",
+        "noResponse": "未收到响应：{error}",
+        "payloadNotKept": "此次发送内容过大，未能保留，无法显示或重新发送。",
+        "resendHint": "以相同的请求头将相同的数据重新发送到已保存的地址。",
+        "memberNote": "你可以查看发送记录。只有管理员和经理可以重新发送。",
+        "pausedNote": "Webhook 已暂停。请在设置中启用后再重新发送。",
+        "resent": "已重新发送：HTTP {status}",
+        "resendFailed": "重新发送失败：{error}",
+        "resendForbidden": "只有管理员和经理可以重新发送。",
+        "resendInactive": "Webhook 已暂停或已删除。",
+        "detailError": "无法加载此发送记录。"
+      },
       "testNotRun": "测试未运行。请重试。"
     },
     "loadError": "加载内容机会失败",
@@ -19091,6 +19164,9 @@
       "clearAllTitle": "忽略下方列出的所有建议",
       "clearAll": "全部清除",
       "generateNew": "生成新建议",
+      "exportHint": "暂无可导出的建议：请先使用“查找新 Prompt”。",
+      "exportFailed": "无法读取要导出的建议，请重试。",
+      "exportAgentsSource": "Ansvisor Agents",
       "emptyTitle": "暂无建议",
       "emptyBody": "点击刷新，生成适合您品牌和竞争对手动态的新 Prompt 创意。",
       "firstListTitle": "正在生成您的首批建议",
@@ -19411,6 +19487,7 @@
       "newHint": "在过去 24 小时内添加"
     },
     "fanout": {
+      "exportHint": "暂无可导出的搜索：请更改日期范围或引擎，或先运行跟踪。",
       "engines": "引擎",
       "allEngines": "全部引擎",
       "share": "占回答的 {percent}",
@@ -20280,8 +20357,8 @@
       "actions": "操作",
       "citedTitle": "{total} 个目标 URL 中有 {cited} 个在 AI 回答中被引用",
       "cited": "已引用 {cited}/{total}",
-      "visibilityTitle": "在 {runs} 条回答中被提及 {mentioned} 次（{range}）· 被引用 {cited} 次 · 覆盖率 {rate}%（{visible}/{runs} 次运行）",
-      "visibilityTitleFactor": "在 {runs} 条回答中被提及 {mentioned} 次（{range}）· 被引用 {cited} 次 · 位置系数 {factor} · 覆盖率 {rate}%（{visible}/{runs} 次运行）",
+      "visibilityTitle": "在 {runs} 条回答中被提及 {mentioned} 次（{range}）· 被引用 {cited} 次",
+      "visibilityTitleFactor": "在 {runs} 条回答中被提及 {mentioned} 次（{range}）· 被引用 {cited} 次 · 位置系数 {factor}",
       "viewPositions": "查看{prompt}的排名位置",
       "morePlatforms": "+{count} 个",
       "morePlatformsLabel": "也在以下平台追踪：{names}",
@@ -20978,7 +21055,7 @@
       "noDataDescription": "从“可见度”运行一次跟踪检查，以生成该竞争对手的对比数据。",
       "loadError": "加载对比数据失败。",
       "gapCreateAction": "创建行动",
-      "gapAskChat": "咨询 Chat",
+      "gapAskChat": "询问 Ansvisor",
       "gapPanelTip": "打开 Chat 并填入此差距内容，可直接发送",
       "gapCreateText": "将此差距作为行动发送至行动中心，并附上缩小差距的任务：在 Prompt“{prompt}”上，{competitor} 得分为 {them}，我们的得分为 {you}（{count, plural, other {平台}}：{platforms}）。",
       "gapAskText": "为什么在 Prompt“{prompt}”上，{competitor} 得分为 {them}，而我们的得分为 {you}（{count, plural, other {平台}}：{platforms}）？我们应该首先优化什么？",
@@ -22490,6 +22567,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "双重验证（2FA）",
+      "description": "输入密码后，登录还需要手机上身份验证器应用中的 6 位验证码。",
+      "on": "已开启",
+      "off": "已关闭",
+      "turnOn": "开启",
+      "turnOff": "关闭",
+      "app": "身份验证器应用",
+      "appAdded": "添加于 {date}",
+      "recoveryCodes": "恢复码",
+      "codesLeft": "剩余 {left}/{total} 个恢复码。手机不在身边时可用其中一个登录。",
+      "regenerate": "重新生成",
+      "requiredNote": "你的工作区要求双重验证，因此无法关闭。如果你换了手机，请让 Admin 重置。",
+      "setupTitle": "开启双重验证",
+      "setupDescription": "只需设置一次。之后每次登录都需要输入应用中当前的验证码。",
+      "qrAlt": "身份验证器应用的二维码",
+      "scan": "使用 Google Authenticator、Microsoft Authenticator 或 1Password 等身份验证器应用扫描此二维码。",
+      "cantScan": "无法扫描？在应用中输入此密钥：",
+      "codeLabel": "应用中显示的 6 位验证码",
+      "cancel": "取消",
+      "verify": "验证",
+      "codesTitle": "保存你的恢复码",
+      "codesDescription": "手机不在身边时，可以用其中一个恢复码登录。每个只能用一次。",
+      "copy": "复制",
+      "download": "下载（.txt）",
+      "copied": "已复制恢复码",
+      "savedCheck": "我已将这些恢复码保存在安全的地方。它们不会再次显示。",
+      "done": "完成",
+      "fileHeading": "Ansvisor 恢复码。每个只能用一次。",
+      "offTitle": "要关闭双重验证吗？",
+      "offDescription": "登录时将只需要密码。你的恢复码也会被删除。",
+      "offCodeLabel": "输入应用中的验证码以确认",
+      "keep": "保持开启",
+      "turnedOff": "双重验证已关闭",
+      "errors": {
+        "start": "无法开始设置，请重试。",
+        "code": "验证码不正确或已过期。请输入应用中当前的验证码。",
+        "codeNeeded": "请先用验证码重新登录，然后再试一次。",
+        "generic": "出错了，请重试。"
+      }
+    },
     "warehouseExport": {
       "name": "数据仓库导出",
       "description": "每天早上将你的 AI 可见度数据写入你自己的 S3 或 GCS 存储桶。",
@@ -22856,8 +22974,32 @@
     "team": "团队",
     "rolesAccess": "角色与权限",
     "teamRolesAccess": "团队、角色与权限",
+    "idleSignOut": {
+      "title": "闲置时退出登录",
+      "description": "一段时间没有操作的人会被退出登录，这样留在桌上开着的电脑不会让你的工作区一直开着。",
+      "on": "已开启",
+      "off": "已关闭",
+      "label": "超过此时长没有操作即退出登录",
+      "hint": "适用于所有人，包括 Admin。在任一 Ansvisor 标签页中移动鼠标、输入、滚动或触摸都算作操作；在一个标签页中工作会让此人的所有标签页保持打开。",
+      "duration": "{minutes, select, 15 {15 分钟} 30 {30 分钟} 60 {1 小时} 120 {2 小时} 240 {4 小时} 480 {8 小时} 720 {12 小时} other {{minutes} 分钟}}",
+      "note": "提前 1 分钟会显示提醒，可选择“保持登录”。退出登录只结束该浏览器中的会话。API 密钥和 MCP 连接不受影响。",
+      "applies": "已打开的会话从下一个页面起生效，从每个人最后一次操作开始计时。",
+      "cancel": "取消",
+      "save": "保存",
+      "saving": "正在保存…",
+      "saved": "已保存",
+      "planOnly": "Enterprise 和代理商方案提供",
+      "planOnlyHint": "升级方案或联系我们的销售团队。",
+      "comparePlans": "比较方案",
+      "errors": {
+        "not_admin": "只有 Admin 可以更改此设置。",
+        "plan": "你的方案不包含此功能。",
+        "invalid": "请选择列表中的一个时长。",
+        "failed": "无法保存，请重试。"
+      }
+    },
     "teamViews": {
-      "sso": "登录（SSO）",
+      "sso": "登录与安全",
       "label": "团队视图",
       "members": "成员",
       "roles": "角色与权限",
@@ -23099,7 +23241,8 @@
         "brand": "品牌",
         "prompt": "Prompt",
         "cms": "CMS",
-        "data": "数据导出"
+        "data": "数据导出",
+        "stream": "SIEM 数据流"
       },
       "columns": {
         "when": "时间",
@@ -23120,6 +23263,8 @@
           "role_changed": "将{member}的角色更改为{role}",
           "brand_access_changed": "更改了{member}的品牌访问权限",
           "custom_role_created": "创建了自定义角色",
+          "idle_sign_out_changed": "设置了闲置时退出登录",
+          "idle_sign_out_off": "关闭了闲置时退出登录",
           "custom_role_updated": "更改了自定义角色",
           "custom_role_deleted": "删除了自定义角色",
           "team_created": "创建了一个团队",
@@ -23153,7 +23298,180 @@
           "drafts_sent": "{count, plural, other {将 # 个页面发送到 {provider}}}",
           "connected": "连接了 {provider}",
           "disconnected": "断开了 {provider}"
+        },
+        "stream": {
+          "created": "开始将日志流式传输到 SIEM",
+          "updated": "更改了 SIEM 数据流",
+          "paused": "暂停了 SIEM 数据流",
+          "resumed": "恢复了 SIEM 数据流",
+          "removed": "移除了 SIEM 数据流"
         }
+      },
+      "streamHttps": "HTTPS 端点"
+    },
+    "logStream": {
+      "title": "流式传输到你的 SIEM",
+      "description": "将此日志实时发送到 Splunk、Datadog、Elastic 或你自己的 HTTPS 端点。",
+      "lockedTitle": "{plan} 套餐包含 SIEM 流式传输",
+      "lockedDescription": "你的安全团队可在一分钟内通过 Splunk、Datadog 或 Elastic 看到工作区中的每一项更改。",
+      "contactSales": "联系销售",
+      "loadFailed": "无法加载数据流。",
+      "retryLoad": "重试",
+      "emptyTitle": "尚未设置数据流",
+      "emptyDescription": "选择目标、粘贴其令牌并发送测试事件，只需一分钟。",
+      "setUp": "设置数据流",
+      "httpsName": "HTTPS 端点",
+      "kinds": {
+        "splunk": "Splunk HEC",
+        "datadog": "Datadog Logs",
+        "elastic": "Elastic",
+        "https": "HTTPS（JSON 行）"
+      },
+      "status": {
+        "streaming": "传输中",
+        "retrying": "重试中",
+        "paused": "已暂停"
+      },
+      "sendTest": "发送测试事件",
+      "edit": "编辑",
+      "pause": "暂停",
+      "resume": "恢复",
+      "remove": "移除",
+      "replace": "替换",
+      "replaceToken": "替换令牌",
+      "tryNow": "立即重试",
+      "token": "令牌 ••••{last4}",
+      "tokenTipLabel": "关于令牌",
+      "tokenSet": "保存于 {date}。",
+      "tokenSetBy": "{name} 于 {date} 保存。",
+      "tokenHidden": "无法再次显示：如需更改，请替换。",
+      "failingTitle": "{name} 未接收最近 {count, plural, other {# 次投递}}",
+      "failingTitleStatus": "{name} 拒绝了最近 {count, plural, other {# 次投递}}：HTTP {status}",
+      "failingWait": "有 {count, plural, other {# 个事件}}正在等待，不会丢失：恢复正常后，将按顺序发送。",
+      "failingNext": "下次尝试：{time}。",
+      "pausedNote": "已暂停：不会发送任何内容。暂停期间的更改会在恢复后按顺序发送。",
+      "stats": {
+        "lastDelivery": "最近一次投递",
+        "none": "暂无",
+        "lastSuccess": "最近一次成功",
+        "lastDeliverySub": "{count, plural, other {# 个事件}} · HTTP {status}",
+        "sent": "已发送，最近 24 小时",
+        "sentSub": "共 {count, plural, other {# 个批次}}",
+        "waiting": "等待中",
+        "waitingTip": "已写入但尚未发送的事件。新事件会在约一分钟内发出。",
+        "upToDate": "已是最新",
+        "soon": "将在一分钟内发出",
+        "sending": "发送中",
+        "since": "自 {date} 起"
+      },
+      "sources": {
+        "activity": "活动日志",
+        "scim": "SCIM 同步",
+        "both": "活动 + SCIM"
+      },
+      "deliveries": {
+        "title": "最近投递",
+        "kept": "保留 7 天",
+        "none": "尚无投递。新活动会在一分钟内发出。",
+        "time": "时间",
+        "events": "事件",
+        "result": "结果",
+        "took": "耗时",
+        "ms": "{ms} 毫秒",
+        "http": "HTTP {status}",
+        "test": "测试事件"
+      },
+      "errors": {
+        "unauthorized": "令牌有误、已过期或已停用，或无权写入。",
+        "not_found": "该地址无响应：请检查 URL。",
+        "too_large": "批次对其而言过大：请检查其大小限制。",
+        "rate_limited": "对方要求我们放慢速度；我们会稍后重试。",
+        "redirect": "该地址会跳转到别处：请使用最终地址。",
+        "server_error": "对方自身出现问题（5xx 响应）。",
+        "rejected": "对方拒绝了这些事件：请检查索引或数据流，以及令牌的权限。",
+        "timeout": "对方在 15 秒内未响应。",
+        "unreachable": "无法连接：请检查地址，并确认其接受来自互联网的连接。",
+        "blocked": "该地址为私有地址或不被允许。",
+        "invalid_url": "请输入完整的 https:// 地址。",
+        "token_required": "请粘贴令牌：新的目标或地址需要令牌。",
+        "token_unreadable": "已保存的令牌无法再读取：请替换。",
+        "not_configured": "此服务器尚未设置保存令牌。请联系其管理员设置连接器密钥。",
+        "failed": "出了点问题，请重试。"
+      },
+      "short": {
+        "unauthorized": "未授权",
+        "not_found": "未找到",
+        "too_large": "过大",
+        "rate_limited": "被限速",
+        "redirect": "重定向",
+        "server_error": "服务器错误",
+        "rejected": "已拒绝",
+        "timeout": "已超时",
+        "unreachable": "无法连接",
+        "blocked": "已拦截",
+        "invalid_url": "地址无效",
+        "token_required": "缺少令牌",
+        "token_unreadable": "令牌无法读取",
+        "not_configured": "未设置",
+        "failed": "失败"
+      },
+      "removeTitle": "移除数据流？",
+      "removeBody": "将不再发送任何内容，已保存的令牌会被删除。你的活动日志保持不变。",
+      "toasts": {
+        "saved": "数据流已保存。新活动会在一分钟内发出。",
+        "paused": "数据流已暂停。",
+        "resumed": "数据流已恢复。",
+        "removed": "数据流已移除。",
+        "retrying": "正在立即重试。",
+        "testOk": "测试事件已送达：{name} 返回 HTTP {status}，耗时 {ms} 毫秒。",
+        "failed": "操作未成功，请重试。"
+      },
+      "dialog": {
+        "titleEdit": "编辑数据流",
+        "description": "新活动每分钟分批发送。投递失败会重试，且绝不影响被记录的更改。",
+        "destination": "目标",
+        "hints": {
+          "splunk": "HTTP Event Collector",
+          "datadog": "Logs intake",
+          "elastic": "Bulk API",
+          "https": "JSON 行"
+        },
+        "hecUrl": "HEC URL",
+        "hecUrlHint": "你的 HTTP Event Collector 的地址。我们会向 /services/collector/event 发送。",
+        "hecToken": "HEC 令牌",
+        "index": "索引（可选）",
+        "indexPlaceholder": "令牌的默认索引",
+        "site": "Datadog 站点",
+        "siteHint": "你的 Datadog 账号所在的站点：可在你的 Datadog 地址中看到。",
+        "apiKey": "API 密钥",
+        "datadogKeyHint": "是 API 密钥，而非应用密钥。加密保存；保存后将无法再次查看。",
+        "elasticUrl": "Elasticsearch URL",
+        "elasticUrlHint": "我们会向 /_bulk 发送。",
+        "elasticKeyHint": "可写入下方数据流的已编码 API 密钥。加密保存。",
+        "dataStream": "数据流",
+        "endpoint": "端点 URL",
+        "endpointHint": "仅限 HTTPS。每个请求最多包含 500 个事件，每行一个 JSON 对象。",
+        "headerName": "标头名称",
+        "headerValue": "标头值",
+        "headerValueHint": "加密保存，同时用于为每个请求签名。",
+        "tokenHint": "加密保存。保存后将无法再次查看。",
+        "tokenPlaceholder": "粘贴令牌",
+        "tokenKeep": "留空则保留 ••••{last4}",
+        "invalidName": "只能使用字母、数字、点、短横线和下划线。",
+        "what": "发送内容",
+        "sources": {
+          "activity": "活动日志：对团队、角色、品牌、Prompt、CMS 和数据导出的更改",
+          "scim": "SCIM 同步：你的身份提供商添加、更改或停用的人员和群组"
+        },
+        "whatHint": "仅包含活动日志已保存的内容：ID、角色、数量和标题。绝不包含姓名、电子邮件地址或令牌。",
+        "sample": "批次示例",
+        "testOkTitle": "测试事件已送达",
+        "testOk": "{name} 返回 HTTP {status}，耗时 {ms} 毫秒。请查找操作 stream.test。",
+        "testFail": "{name} 未接收测试事件",
+        "testFailStatus": "{name} 拒绝了测试事件：HTTP {status}",
+        "cancel": "取消",
+        "save": "保存",
+        "start": "保存并开始"
       }
     },
     "content": {
@@ -25217,8 +25535,8 @@
       "lead": "当有人在 Okta 或 Microsoft Entra ID 中加入或离开时，其 Ansvisor 访问权限会随之变化。群组可以设置团队和角色。",
       "steps": {
         "sso": "请先连接公司账号登录",
-        "ssoText": "SCIM 添加的人员之后会通过贵公司登录。请在登录（SSO）中请我们为您连接。",
-        "openSso": "打开登录（SSO）",
+        "ssoText": "SCIM 添加的人员之后会通过贵公司登录。请在登录与安全中请我们为您连接。",
+        "openSso": "打开登录与安全",
         "token": "创建 SCIM 令牌",
         "groups": "将群组映射到团队和角色"
       },
@@ -25267,7 +25585,7 @@
         "title": "群组",
         "tipMapped": "你的身份提供商推送到 Ansvisor 的群组。已映射的群组会设置其成员的团队和角色。",
         "tipOrder": "同时属于多个已映射群组的人，获得列表中最靠上的那个（1 最先）。",
-        "tipUnmapped": "不在任何已映射群组中的人，获得“登录（SSO）”中首次登录的角色。",
+        "tipUnmapped": "不在任何已映射群组中的人，获得“登录与安全”中首次登录的角色。",
         "pushed": "{count, plural, other {已推送 # 个群组}}",
         "loading": "正在加载群组…",
         "empty": "还没有群组。请在身份提供商中将群组分配给 Ansvisor 并推送。",

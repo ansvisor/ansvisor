@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "まだ作業中ですか？",
+    "body": "しばらく操作がありません。ワークスペースのセキュリティのため、<time></time> 後にサインアウトします。",
+    "signOut": "サインアウト",
+    "stay": "サインインしたままにする"
+  },
   "sheets": {
     "name": "Google スプレッドシート",
     "description": "絞り込んだレポートをご自身のドライブに送るための、あなた専用の Google アカウントです。使えるのはあなただけです。",
@@ -477,6 +483,7 @@
       "generateOpportunities": "オポチュニティを生成するにはプランが必要です",
       "sendToWorkflow": "ワークフローに送信するにはプランが必要です",
       "saveWorkflow": "ワークフロー設定を保存するにはプランが必要です",
+      "resendWebhook": "Webhook の配信を再送するにはプランが必要です",
       "testWorkflow": "ワークフローをテストするにはプランが必要です",
       "markOpportunitiesDone": "オポチュニティを完了としてマークするにはプランが必要です",
       "markOpportunityReviewed": "オポチュニティを確認済みとしてマークするにはプランが必要です",
@@ -1172,7 +1179,7 @@
     "whatsNew": "新機能・更新情報",
     "whatsNewUnread": "新しいアップデート",
     "language": "言語",
-    "help": "ヘルプ",
+    "askAnsvisor": "Ansvisorに質問",
     "signOut": "サインアウト"
   },
   "settingsDots": {
@@ -7189,7 +7196,7 @@
   },
   "chatPanel": {
     "label": "チャットサイドパネル",
-    "askChat": "チャットに質問",
+    "askChat": "Ansvisorに質問",
     "title": "チャット",
     "newChat": "ここで新しいチャットを開始",
     "newChatToast": "パネルで新しいチャットを開始しました · このチャットはリストに残ります",
@@ -7214,6 +7221,17 @@
     "historyFailed": "チャットを読み込めませんでした。しばらくしてからもう一度お試しください。",
     "allChats": "すべてのチャット",
     "loading": "チャットを開いています",
+    "help": {
+      "title": "何でも質問するか、下から選んでください",
+      "subtitle": "回答はAnsvisorのヘルプ記事に基づきます。",
+      "allArticles": "すべてのヘルプ記事",
+      "questions": {
+        "addPrompts": "追跡するPromptsを追加するには？",
+        "visibilityScore": "AI Visibility Scoreとは何ですか？",
+        "inviteTeam": "チームを招待するには？",
+        "connectSite": "ページを公開するためにサイトを接続するには？"
+      }
+    },
     "suggest": {
       "actions": "このページからアクションを抽出",
       "visibilityDrop": "{platform} での可視性が低下した理由は？",
@@ -7357,7 +7375,7 @@
         "hours": "最初の結果をまだ取得中です（約{n}時間）。結果が到着次第、このページに反映されます。"
       },
       "endAsk": "ツアーを終了",
-      "endLine": "ツアーは以上です。チャットはすべてのページで利用可能です。**Ctrl+J**（Macでは**⌘J**）を押すか、実行ページおよびアナリティクスページの右上にある**チャットで質問**をクリックしてください。読み返したい場合は、このツアーはチャット履歴に残ります。"
+      "endLine": "ツアーは以上です。チャットはすべてのページで利用可能です。**Ctrl+J**（Macでは**⌘J**）を押すか、実行ページおよびアナリティクスページの右上にある**Ansvisorに質問**をクリックしてください。読み返したい場合は、このツアーはチャット履歴に残ります。"
     }
   },
   "chatShell": {
@@ -8088,7 +8106,7 @@
       },
       "everyPage": {
         "label": "すべてのページでChatを開く",
-        "note": "各ページのヘッダーに「Chatに質問 · Ctrl J」を表示します"
+        "note": "各ページのヘッダーに「Ansvisorに質問 · Ctrl J」を表示します"
       },
       "tour": {
         "label": "プロダクトツアー",
@@ -11905,9 +11923,7 @@
       },
       "brand-entity": {
         "label": "Wikidata のブランドエンティティ",
-        "what": "ブランドが、AI エンジンが参照できる Wikidata エンティティ(Q 番号)を持っています。",
-        "why": "Wikidata は正規のエンティティデータベースで、エンジンはブランドの実在確認に使用します。エンティティがないと信頼の拠り所がありません。",
-        "howToFix": "Wikidata にエントリーを作成してください。出典として 2〜3 件の報道での言及が必要です。wikidata.org から申請します。"
+        "why": "Wikidata は正規のエンティティデータベースで、エンジンはブランドの実在確認に使用します。エンティティがないと信頼の拠り所がありません。"
       },
       "press-mentions": {
         "label": "プレスでの言及",
@@ -11930,6 +11946,24 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "2段階認証",
+      "subtitle": "認証アプリに表示されている6桁のコードを入力してください。",
+      "codeLabel": "認証コード",
+      "recoveryLabel": "リカバリーコード",
+      "recoveryHint": "各コードは1回だけ使えます。使用後は新しいスマートフォンで2段階認証を設定し直します。",
+      "verify": "確認",
+      "verifying": "確認中…",
+      "useRecovery": "スマートフォンが手元にない場合はリカバリーコードを使う",
+      "useApp": "認証アプリを使う",
+      "otherAccount": "別のアカウントでログイン",
+      "errors": {
+        "code": "コードが正しくないか、有効期限が切れています。アプリに表示中のコードを入力してください。",
+        "recovery": "このリカバリーコードは正しくないか、すでに使用されています。",
+        "generic": "問題が発生しました。もう一度お試しください。"
+      }
+    },
+    "signedOutIdle": "一定時間操作がなかったためサインアウトしました。もう一度サインインすると、前のページに戻ります。",
     "sso": {
       "link": "会社アカウントで続ける（SSO）",
       "found": "{domain} は会社アカウントでサインインします。パスワードは不要です。会社のサインインページに移動し、Ansvisor に戻ります。",
@@ -14542,9 +14576,9 @@
         "empty": "このページの変更をリクエストしてください。適用または却下できる提案としてここに表示されます。"
       },
       "askChat": {
-        "label": "Chatに聞く",
-        "aria": "選択した文章についてChatに聞く",
-        "title": "この文章についてChatに聞く ({keys})"
+        "label": "Ansvisorに質問",
+        "aria": "選択した文章についてAnsvisorに質問",
+        "title": "この文章についてAnsvisorに質問 ({keys})"
       },
       "panel": {
         "label": "サイドパネル",
@@ -16761,6 +16795,45 @@
       "urlRequired": "Webhook URLは必須です",
       "urlRequiredTest": "最初にWebhook URLを入力してください",
       "saveError": "Webhook設定の保存に失敗しました",
+      "tabsLabel": "Webhook 設定のセクション",
+      "tabSettings": "設定",
+      "tabHistory": "配信履歴",
+      "history": {
+        "loading": "配信を読み込んでいます",
+        "loadError": "配信を読み込めませんでした。もう一度お試しください。",
+        "summary": "{count, plural, other {直近 # 件の配信}} · 失敗 {failed} 件",
+        "kept": "30 日間保存",
+        "contentPagesNote": "コンテンツページの送信はライブラリに表示されます。",
+        "emptyTitle": "まだ配信はありません",
+        "emptyBody": "購読しているイベントが送信されると、ステータス、所要時間、送信データとともにここに表示されます。",
+        "redelivery": "再送",
+        "noAnswer": "応答なし",
+        "succeeded": "配信済み",
+        "failed": "失敗",
+        "durationMs": "{ms} ms",
+        "openDelivery": "{event} の配信を開く",
+        "resend": "再送",
+        "resending": "再送しています...",
+        "back": "すべての配信",
+        "time": "日時",
+        "duration": "所要時間",
+        "event": "イベント",
+        "address": "アドレス",
+        "deliveryId": "配信 ID",
+        "request": "リクエスト",
+        "response": "レスポンス",
+        "responseKept": "レスポンスの先頭 2,000 文字が保存されます。",
+        "noResponse": "応答がありませんでした: {error}",
+        "payloadNotKept": "この配信は大きすぎて保存されなかったため、表示も再送もできません。",
+        "resendHint": "同じデータを同じヘッダーで保存済みのアドレスに再送します。",
+        "memberNote": "配信は閲覧できます。再送できるのは管理者とマネージャーのみです。",
+        "pausedNote": "Webhook は一時停止中です。再送するには設定で有効にしてください。",
+        "resent": "再送しました: HTTP {status}",
+        "resendFailed": "再送に失敗しました: {error}",
+        "resendForbidden": "配信を再送できるのは管理者とマネージャーのみです。",
+        "resendInactive": "Webhook は一時停止中か削除されています。",
+        "detailError": "この配信を読み込めませんでした。"
+      },
       "testNotRun": "テストを実行できませんでした。もう一度お試しください。"
     },
     "loadError": "コンテンツオポチュニティの読み込みに失敗しました",
@@ -19142,6 +19215,9 @@
       "clearAllTitle": "下に表示されているすべての提案を却下",
       "clearAll": "すべてクリア",
       "generateNew": "新しい提案を生成",
+      "exportHint": "エクスポートする提案はまだありません。まず「新しいPromptを探す」を使ってください。",
+      "exportFailed": "エクスポート用の提案を読み込めませんでした。もう一度お試しください。",
+      "exportAgentsSource": "Ansvisor Agents",
       "emptyTitle": "現在、提案はありません",
       "emptyBody": "更新をクリックすると、ブランドと競合の動きに合わせた新しいPromptのアイデアを生成します。",
       "firstListTitle": "最初の提案を作成中",
@@ -19462,6 +19538,7 @@
       "newHint": "過去24時間以内に追加"
     },
     "fanout": {
+      "exportHint": "エクスポートする検索はまだありません。期間やエンジンを変更するか、先にトラッキングを実行してください。",
       "engines": "エンジン",
       "allEngines": "すべてのエンジン",
       "share": "回答の{percent}",
@@ -20331,8 +20408,8 @@
       "actions": "操作",
       "citedTitle": "{total}件のターゲットURLのうち{cited}件がAI回答で引用",
       "cited": "{cited}/{total}件引用",
-      "visibilityTitle": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用 · カバレッジ{rate}%（{visible}/{runs}回）",
-      "visibilityTitleFactor": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用 · 順位係数{factor} · カバレッジ{rate}%（{visible}/{runs}回）",
+      "visibilityTitle": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用",
+      "visibilityTitleFactor": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用 · 順位係数{factor}",
       "viewPositions": "{prompt}の順位を表示",
       "morePlatforms": "+{count} 件",
       "morePlatformsLabel": "ほかの追跡先: {names}",
@@ -21029,7 +21106,7 @@
       "noDataDescription": "この競合の比較データを生成するには、「可視性」からトラッキングチェックを実行してください。",
       "loadError": "比較データの読み込みに失敗しました。",
       "gapCreateAction": "アクションを作成",
-      "gapAskChat": "チャットで質問",
+      "gapAskChat": "Ansvisorに質問",
       "gapPanelTip": "入力欄にこのギャップが入った状態でチャットを開き、すぐに送信できます",
       "gapCreateText": "このギャップを、埋めるためのタスクとともにアクションとしてアクションセンターに送信します: Prompt「{prompt}」（{count, plural, other {プラットフォーム}}：{platforms}）において、{competitor}のスコアは{them}、自社のスコアは{you}です。",
       "gapAskText": "Prompt「{prompt}」（{count, plural, other {プラットフォーム}}：{platforms}）において、なぜ{competitor}のスコアが{them}で自社が{you}なのですか？まず何を変更すべきですか？",
@@ -22541,6 +22618,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "2段階認証（2FA）",
+      "description": "パスワードの後に、スマートフォンの認証アプリに表示される6桁のコードの入力を求めます。",
+      "on": "オン",
+      "off": "オフ",
+      "turnOn": "オンにする",
+      "turnOff": "オフにする",
+      "app": "認証アプリ",
+      "appAdded": "{date}に追加",
+      "recoveryCodes": "リカバリーコード",
+      "codesLeft": "{total}個中{left}個のコードが残っています。スマートフォンが手元にないときのログインに使えます。",
+      "regenerate": "再生成",
+      "requiredNote": "ワークスペースで2段階認証が必須のため、オフにできません。スマートフォンを変えた場合は、Adminにリセットを依頼してください。",
+      "setupTitle": "2段階認証をオンにする",
+      "setupDescription": "設定は一度だけ。以降はログインのたびにアプリの現在のコードを入力します。",
+      "qrAlt": "認証アプリ用のQRコード",
+      "scan": "Google Authenticator、Microsoft Authenticator、1Passwordなどの認証アプリでこのコードを読み取ってください。",
+      "cantScan": "読み取れない場合は、このキーをアプリに入力してください：",
+      "codeLabel": "アプリに表示される6桁のコード",
+      "cancel": "キャンセル",
+      "verify": "確認",
+      "codesTitle": "リカバリーコードを保存してください",
+      "codesDescription": "スマートフォンが手元にないときは、これらのコードのいずれかでログインできます。各コードは1回だけ使えます。",
+      "copy": "コピー",
+      "download": "ダウンロード（.txt）",
+      "copied": "リカバリーコードをコピーしました",
+      "savedCheck": "これらのコードを安全な場所に保存しました。再表示はされません。",
+      "done": "完了",
+      "fileHeading": "Ansvisorのリカバリーコード。各コードは1回だけ使えます。",
+      "offTitle": "2段階認証をオフにしますか？",
+      "offDescription": "ログイン時にはパスワードのみが求められます。リカバリーコードも削除されます。",
+      "offCodeLabel": "確認のため、アプリのコードを入力してください",
+      "keep": "オンのままにする",
+      "turnedOff": "2段階認証をオフにしました",
+      "errors": {
+        "start": "設定を開始できませんでした。もう一度お試しください。",
+        "code": "コードが正しくないか、有効期限が切れています。アプリに表示中のコードを入力してください。",
+        "codeNeeded": "まずコードを使ってログインし直してから、もう一度お試しください。",
+        "generic": "問題が発生しました。もう一度お試しください。"
+      }
+    },
     "warehouseExport": {
       "name": "データウェアハウスへのエクスポート",
       "description": "AI 可視性データを毎朝、自社の S3 または GCS バケットに。",
@@ -22907,8 +23025,32 @@
     "team": "チーム",
     "rolesAccess": "ロールとアクセス権",
     "teamRolesAccess": "チーム、ロール、アクセス権",
+    "idleSignOut": {
+      "title": "操作がないときにサインアウト",
+      "description": "しばらく操作のない人はサインアウトされます。開いたままのパソコンでワークスペースが開いたままになりません。",
+      "on": "オン",
+      "off": "オフ",
+      "label": "この時間操作がなければサインアウト",
+      "hint": "Admin を含む全員に適用されます。Ansvisor のいずれかのタブでのマウス操作、入力、スクロール、タッチが操作とみなされ、1 つのタブで作業していればその人のすべてのタブが開いたままになります。",
+      "duration": "{minutes, select, 15 {15 分} 30 {30 分} 60 {1 時間} 120 {2 時間} 240 {4 時間} 480 {8 時間} 720 {12 時間} other {{minutes} 分}}",
+      "note": "1 分前に警告が表示され、「サインインしたままにする」を選べます。サインアウトはそのブラウザーのセッションのみを終了します。API キーと MCP 接続には影響しません。",
+      "applies": "開いているセッションには次のページから適用され、各自の最後の操作から数えます。",
+      "cancel": "キャンセル",
+      "save": "保存",
+      "saving": "保存中…",
+      "saved": "保存しました",
+      "planOnly": "Enterprise プランと代理店プランで利用できます",
+      "planOnlyHint": "プランをアップグレードするか、営業チームにご相談ください。",
+      "comparePlans": "プランを比較",
+      "errors": {
+        "not_admin": "変更できるのは Admin のみです。",
+        "plan": "ご利用のプランには含まれていません。",
+        "invalid": "一覧の時間から選んでください。",
+        "failed": "保存できませんでした。もう一度お試しください。"
+      }
+    },
     "teamViews": {
-      "sso": "ログイン（SSO）",
+      "sso": "サインインとセキュリティ",
       "label": "チームビュー",
       "members": "メンバー",
       "roles": "ロールと権限",
@@ -23150,7 +23292,8 @@
         "brand": "ブランド",
         "prompt": "Prompt",
         "cms": "CMS",
-        "data": "データのエクスポート"
+        "data": "データのエクスポート",
+        "stream": "SIEM ストリーム"
       },
       "columns": {
         "when": "日時",
@@ -23171,6 +23314,8 @@
           "role_changed": "{member}のロールを{role}に変更しました",
           "brand_access_changed": "{member}のブランドアクセスを変更しました",
           "custom_role_created": "カスタムロールを作成しました",
+          "idle_sign_out_changed": "操作がないときのサインアウトを設定しました",
+          "idle_sign_out_off": "操作がないときのサインアウトをオフにしました",
           "custom_role_updated": "カスタムロールを変更しました",
           "custom_role_deleted": "カスタムロールを削除しました",
           "team_created": "チームを作成しました",
@@ -23204,7 +23349,180 @@
           "drafts_sent": "{count, plural, other {#件のページを{provider}に送信しました}}",
           "connected": "{provider}を接続しました",
           "disconnected": "{provider}の接続を解除しました"
+        },
+        "stream": {
+          "created": "ログの SIEM へのストリーミングを開始しました",
+          "updated": "SIEM ストリームを変更しました",
+          "paused": "SIEM ストリームを一時停止しました",
+          "resumed": "SIEM ストリームを再開しました",
+          "removed": "SIEM ストリームを削除しました"
         }
+      },
+      "streamHttps": "HTTPS エンドポイント"
+    },
+    "logStream": {
+      "title": "SIEM へのストリーミング",
+      "description": "このログを、記録されるたびに Splunk、Datadog、Elastic、または独自の HTTPS エンドポイントへ送信します。",
+      "lockedTitle": "SIEM へのストリーミングは{plan}プランで利用できます",
+      "lockedDescription": "ワークスペースのすべての変更を、1 分以内に Splunk、Datadog、Elastic でセキュリティチームが確認できます。",
+      "contactSales": "営業に問い合わせる",
+      "loadFailed": "ストリームを読み込めませんでした。",
+      "retryLoad": "もう一度試す",
+      "emptyTitle": "ストリームは未設定です",
+      "emptyDescription": "送信先を選び、トークンを貼り付けて、テストイベントを送信します。1 分で完了します。",
+      "setUp": "ストリームを設定",
+      "httpsName": "HTTPS エンドポイント",
+      "kinds": {
+        "splunk": "Splunk HEC",
+        "datadog": "Datadog Logs",
+        "elastic": "Elastic",
+        "https": "HTTPS（JSON Lines）"
+      },
+      "status": {
+        "streaming": "ストリーミング中",
+        "retrying": "再試行中",
+        "paused": "一時停止中"
+      },
+      "sendTest": "テストイベントを送信",
+      "edit": "編集",
+      "pause": "一時停止",
+      "resume": "再開",
+      "remove": "削除",
+      "replace": "置き換え",
+      "replaceToken": "トークンを置き換え",
+      "tryNow": "今すぐ再試行",
+      "token": "トークン ••••{last4}",
+      "tokenTipLabel": "トークンについて",
+      "tokenSet": "{date}に保存しました。",
+      "tokenSetBy": "{name}が{date}に保存しました。",
+      "tokenHidden": "再表示はできません。変更するには置き換えてください。",
+      "failingTitle": "{name}が直近の{count, plural, other {#件の配信}}を受け付けていません",
+      "failingTitleStatus": "{name}が直近の{count, plural, other {#件の配信}}を拒否しました：HTTP {status}",
+      "failingWait": "{count, plural, other {#件のイベントが}}待機中で、失われることはありません。復旧すると順番に送信されます。",
+      "failingNext": "次の再試行：{time}。",
+      "pausedNote": "一時停止中：何も送信されません。停止中の変更は、再開時に順番に送信されます。",
+      "stats": {
+        "lastDelivery": "最後の配信",
+        "none": "まだありません",
+        "lastSuccess": "最後の成功",
+        "lastDeliverySub": "{count, plural, other {#件のイベント}} · HTTP {status}",
+        "sent": "送信済み（過去 24 時間）",
+        "sentSub": "{count, plural, other {#バッチ}}で送信",
+        "waiting": "待機中",
+        "waitingTip": "書き込み済みで未送信のイベントです。新しいイベントは約 1 分以内に送信されます。",
+        "upToDate": "最新の状態",
+        "soon": "1 分以内に送信されます",
+        "sending": "送信中",
+        "since": "{date}から"
+      },
+      "sources": {
+        "activity": "アクティビティログ",
+        "scim": "SCIM 同期",
+        "both": "アクティビティ + SCIM"
+      },
+      "deliveries": {
+        "title": "最近の配信",
+        "kept": "7 日間保存",
+        "none": "まだ配信はありません。新しいアクティビティは 1 分以内に送信されます。",
+        "time": "日時",
+        "events": "イベント",
+        "result": "結果",
+        "took": "所要時間",
+        "ms": "{ms} ms",
+        "http": "HTTP {status}",
+        "test": "テストイベント"
+      },
+      "errors": {
+        "unauthorized": "トークンが正しくない、期限切れ、無効化されている、または書き込み権限がありません。",
+        "not_found": "そのアドレスからの応答がありません。URL を確認してください。",
+        "too_large": "バッチが大きすぎます。送信先のサイズ上限を確認してください。",
+        "rate_limited": "送信先から速度を落とすよう求められました。まもなく再試行します。",
+        "redirect": "そのアドレスは別の場所へ転送されます。最終的なアドレスを使用してください。",
+        "server_error": "送信先側で問題が発生しました（5xx 応答）。",
+        "rejected": "イベントが拒否されました。インデックスまたはデータストリーム、およびトークンの権限を確認してください。",
+        "timeout": "15 秒以内に応答がありませんでした。",
+        "unreachable": "接続できませんでした。アドレスと、インターネットからの接続を許可しているかを確認してください。",
+        "blocked": "そのアドレスはプライベートか、許可されていません。",
+        "invalid_url": "https:// から始まる完全なアドレスを入力してください。",
+        "token_required": "トークンを貼り付けてください。新しい送信先またはアドレスには必要です。",
+        "token_unreadable": "保存済みのトークンを読み取れなくなりました。置き換えてください。",
+        "not_configured": "このサーバーはまだトークンを保管できるように設定されていません。管理者にコネクターキーの設定を依頼してください。",
+        "failed": "問題が発生しました。もう一度お試しください。"
+      },
+      "short": {
+        "unauthorized": "認証エラー",
+        "not_found": "見つかりません",
+        "too_large": "サイズ超過",
+        "rate_limited": "レート制限",
+        "redirect": "リダイレクト",
+        "server_error": "サーバーエラー",
+        "rejected": "拒否されました",
+        "timeout": "タイムアウト",
+        "unreachable": "接続不可",
+        "blocked": "ブロック済み",
+        "invalid_url": "無効なアドレス",
+        "token_required": "トークンなし",
+        "token_unreadable": "トークン読取不可",
+        "not_configured": "未設定",
+        "failed": "失敗"
+      },
+      "removeTitle": "ストリームを削除しますか？",
+      "removeBody": "送信は停止し、保存済みのトークンは削除されます。アクティビティログはそのまま残ります。",
+      "toasts": {
+        "saved": "ストリームを保存しました。新しいアクティビティは 1 分以内に送信されます。",
+        "paused": "ストリームを一時停止しました。",
+        "resumed": "ストリームを再開しました。",
+        "removed": "ストリームを削除しました。",
+        "retrying": "今すぐ再試行しています。",
+        "testOk": "テストイベントを配信しました：{name}が HTTP {status} で {ms} ms で応答しました。",
+        "failed": "うまくいきませんでした。もう一度お試しください。"
+      },
+      "dialog": {
+        "titleEdit": "ストリームを編集",
+        "description": "新しいアクティビティは 1 分ごとにバッチで送信されます。失敗した配信は再試行され、記録元の変更には影響しません。",
+        "destination": "送信先",
+        "hints": {
+          "splunk": "HTTP Event Collector",
+          "datadog": "Logs intake",
+          "elastic": "Bulk API",
+          "https": "JSON Lines"
+        },
+        "hecUrl": "HEC URL",
+        "hecUrlHint": "HTTP Event Collector のアドレスです。/services/collector/event に送信します。",
+        "hecToken": "HEC トークン",
+        "index": "インデックス（任意）",
+        "indexPlaceholder": "トークンのデフォルトインデックス",
+        "site": "Datadog サイト",
+        "siteHint": "Datadog アカウントのサイトです。Datadog のアドレスで確認できます。",
+        "apiKey": "API キー",
+        "datadogKeyHint": "アプリケーションキーではなく API キーです。暗号化して保管され、保存後は再表示されません。",
+        "elasticUrl": "Elasticsearch URL",
+        "elasticUrlHint": "/_bulk に送信します。",
+        "elasticKeyHint": "下のデータストリームへの書き込みを許可されたエンコード済み API キーです。暗号化して保管されます。",
+        "dataStream": "データストリーム",
+        "endpoint": "エンドポイント URL",
+        "endpointHint": "HTTPS のみ。1 リクエストに最大 500 件のイベントを含み、1 行に JSON オブジェクト 1 つです。",
+        "headerName": "ヘッダー名",
+        "headerValue": "ヘッダー値",
+        "headerValueHint": "暗号化して保管されます。各リクエストの署名にも使われます。",
+        "tokenHint": "暗号化して保管されます。保存後は再表示されません。",
+        "tokenPlaceholder": "トークンを貼り付け",
+        "tokenKeep": "空のままにすると ••••{last4} を維持します",
+        "invalidName": "使えるのは英数字、ドット、ハイフン、アンダースコアのみです。",
+        "what": "送信する内容",
+        "sources": {
+          "activity": "アクティビティログ：チーム、ロール、ブランド、Prompt、CMS、データのエクスポートへの変更",
+          "scim": "SCIM 同期：ID プロバイダーが追加・変更・無効化したユーザーとグループ"
+        },
+        "whatHint": "アクティビティログがすでに保持している内容のみ：ID、ロール、件数、タイトル。名前、メールアドレス、トークンは送信しません。",
+        "sample": "バッチのサンプル",
+        "testOkTitle": "テストイベントを配信しました",
+        "testOk": "{name}が HTTP {status} で {ms} ms で応答しました。アクション stream.test を探してください。",
+        "testFail": "{name}がテストイベントを受け付けませんでした",
+        "testFailStatus": "{name}がテストイベントを拒否しました：HTTP {status}",
+        "cancel": "キャンセル",
+        "save": "保存",
+        "start": "保存して開始"
       }
     },
     "content": {
@@ -25268,8 +25586,8 @@
       "lead": "OktaやMicrosoft Entra IDでメンバーが追加・削除されると、Ansvisorのアクセスもそれに従います。グループでチームとロールを設定できます。",
       "steps": {
         "sso": "まず会社アカウントでのログインを接続してください",
-        "ssoText": "SCIMは会社経由でログインする人を追加します。ログイン（SSO）から接続をご依頼ください。",
-        "openSso": "ログイン（SSO）を開く",
+        "ssoText": "SCIMは会社経由でログインする人を追加します。サインインとセキュリティから接続をご依頼ください。",
+        "openSso": "サインインとセキュリティを開く",
         "token": "SCIMトークンを作成",
         "groups": "グループをチームとロールに割り当てる"
       },

@@ -1,10 +1,10 @@
 ---
 title: Query Fan-outs behind AI answers
 route: /dashboard/prompts/fan-outs
-keywords: [query fan-out, words ai adds, added words, kept words, dropped words, on your site, fan-outs, searches behind answers, copilot, perplexity, by prompt, high frequency, times searched, track a sub-query]
+keywords: [query fan-out, words ai adds, added words, kept words, dropped words, on your site, fan-outs, searches behind answers, copilot, perplexity, by prompt, high frequency, times searched, track a sub-query, export csv, download fan-outs]
 synonyms: [sub-queries, background searches, AI search queries, what the AI searched, not shared, about query fan-out]
 plan: all
-updated: 2026-12-22
+updated: 2026-12-24
 last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
@@ -54,6 +54,17 @@ Expand a prompt to see its searches, each with its **Engine**, **Times searched*
 - **Intent**: the kind of search, such as How-to, Comparison or Best / Top.
 
 Both views have a search box to narrow the list.
+
+## Download the searches
+
+The download icon (**Export CSV**) at the top of the page saves the tab's searches as a CSV file. It holds every search the tab finds for the date range, the engine you picked and the search box's words, not just the page on screen. Each row gives:
+
+- **sub_query** and the **platforms** that ran it;
+- **times_searched**: how often it ran in the range;
+- **sourced_prompt_count** and **sourced_prompts**: the tracked prompts whose answers ran it;
+- **intent**, once it is known, and whether it is **tracked** as a prompt.
+
+When the tab has no searches, the icon is faded and says why.
 
 ## Track a search as a prompt
 

@@ -151,6 +151,21 @@ describe('the rail (owner, 21 Dec 2026)', () => {
     expect(cards().at(-1)!.querySelector('[data-slot="kpi-pin"]')).toBeNull();
   });
 
+  it('gives each title up to two lines, never cut on one, and three cards from 48rem (owner, 24 Dec 2026)', () => {
+    render(plan(47, 50));
+    for (const c of cards()) {
+      const title = c.querySelector('[data-slot="kpi-label"]')!;
+      expect(title.className).toContain('line-clamp-2');
+      expect(title.className).not.toContain('truncate');
+      expect(title.getAttribute('title')).toBe(label(c));
+    }
+    const item = container.querySelector('[data-slot="kpi-rail-item"]')!;
+    // Two to a row on a narrow page (sidebar and Chat open), never by the window.
+    expect(item.className).toContain('basis-[calc((100%-0.75rem)/2)]');
+    expect(item.className).toContain('@3xl:basis-[calc((100%-1.5rem)/3)]');
+    expect(item.className).not.toContain('@xl:basis');
+  });
+
   it("colours each card's stripe by its change, numbers in the ink", () => {
     render(
       plan(47, 50),

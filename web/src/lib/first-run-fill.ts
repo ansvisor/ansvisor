@@ -67,3 +67,25 @@ export function newlyAnswered(
   if (!before || before.size === 0) return [];
   return [...now].filter((id) => !before.has(id));
 }
+
+/**
+ * A run's answers in, of those expected, summed over its platforms: the
+ * "(12 of 40)" of a run this page follows itself (Track now), which has no
+ * saved job to read the count from. Null with nothing expected.
+ */
+export function fillProgress(
+  platforms: readonly PlatformFill[],
+): { current: number; total: number } | null {
+  let current = 0;
+  let total = 0;
+  for (const p of platforms) {
+    current += Math.min(p.done, p.total);
+    total += p.total;
+  }
+  return total > 0 ? { current, total } : null;
+}
+
+/** Every platform has all its answers in. */
+export function fillDone(platforms: readonly PlatformFill[]): boolean {
+  return platforms.length > 0 && platforms.every((p) => p.done >= p.total);
+}
