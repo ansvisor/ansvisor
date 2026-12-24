@@ -656,6 +656,11 @@
       "brandIntro": "Zobacz, jak platformy AI mówią o Tobie. Zacznij od wpisania nazwy marki poniżej.",
       "descriptionPlaceholder": "Krótki opis pomoże nam wygenerować lepsze sugestie.",
       "customTopicPlaceholder": "Dodaj własny temat...",
+      "customTopicLabel": "Własny temat",
+      "addTopic": "Dodaj temat",
+      "competitorNameLabel": "Nazwa konkurenta",
+      "competitorDomainLabel": "Strona konkurenta",
+      "removeCompetitor": "Usuń {name}",
       "stateHelp": "Lokalizuje odpowiedzi AI dla tego stanu. Pozostaw puste, aby uzyskać wyniki dla całego kraju.",
       "languageHelp": "Język, w którym zadawane są Twoje prompty. Wybierz ten, którego Twoi klienci używają z AI.",
       "settingUp": "Konfigurowanie...",
@@ -718,7 +723,11 @@
       "clear": "Odznacz wszystko",
       "selectAllRoom": "„Zaznacz wszystko” zaznacza najwyżej {room} – tyle Promptów zmieści jeszcze Twój plan.",
       "selectTopic": "Zaznacz wszystko w temacie {topic}",
-      "clearTopic": "Odznacz wszystko w temacie {topic}"
+      "clearTopic": "Odznacz wszystko w temacie {topic}",
+      "topicActions": "Opcje dla {topic}",
+      "newPromptLabel": "Nowy prompt w {topic}",
+      "addPrompt": "Dodaj prompt",
+      "clearNewPrompt": "Wyczyść nowy prompt"
     },
     "competitors": {
       "continue": "Kontynuuj z {count, plural, one {# konkurentem} few {# konkurentami} many {# konkurentami} other {# konkurentami}}",

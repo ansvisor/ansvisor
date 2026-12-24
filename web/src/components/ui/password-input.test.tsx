@@ -59,3 +59,27 @@ describe('password fields in session replays', () => {
     expect(toggle().getAttribute('aria-label')).toBe('Hide password');
   });
 });
+
+/**
+ * The eye button (#3443): reachable with Tab, with a visible focus ring, and
+ * named by aria-label alone (its icon is decoration).
+ */
+describe('the show-password button', () => {
+  it('is in the tab order after the field, with a focus ring and a hidden icon', () => {
+    act(() =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <PasswordInput />
+        </NextIntlClientProvider>,
+      ),
+    );
+    const toggle = container.querySelector('button')!;
+    expect(toggle.getAttribute('tabindex')).toBeNull();
+    expect(toggle.tabIndex).toBe(0);
+    expect(toggle.type).toBe('button');
+    expect(toggle.className).toContain('focus-visible:ring-3');
+    expect(toggle.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    act(() => toggle.click());
+    expect(toggle.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+  });
+});

@@ -854,6 +854,65 @@ describe('competitor suggestions, found early', () => {
     expect(text()).toContain('Who do you want to beat in AI answers?');
   }
 
+  /**
+   * The fields and buttons a screen reader can't name (#3443): a field needs
+   * a label, aria-label or aria-labelledby; a button its text or aria-label.
+   */
+  function unnamed() {
+    const fields = [...container.querySelectorAll('input, textarea, select')].filter(
+      (el) =>
+        (el as HTMLInputElement).type !== 'hidden' &&
+        !el.closest('[aria-hidden="true"]') &&
+        !el.getAttribute('aria-label') &&
+        !el.getAttribute('aria-labelledby') &&
+        !(el.id && container.querySelector(`label[for="${el.id}"]`)),
+    );
+    const buttons = [...container.querySelectorAll('button, [role="combobox"]')].filter(
+      (el) =>
+        !el.getAttribute('aria-label') &&
+        !el.getAttribute('aria-labelledby') &&
+        !(el.id && container.querySelector(`label[for="${el.id}"]`)) &&
+        !el.textContent?.trim(),
+    );
+    return [...fields, ...buttons].map((el) => el.outerHTML.slice(0, 120));
+  }
+
+  it('names every field and button on each step, for screen readers (#3443)', async () => {
+    setup.suggestCompetitors.mockResolvedValue(rivals);
+    await render();
+    expect(unnamed()).toEqual([]);
+    await type('brandName', 'Acme');
+    await type('website', 'acme.com');
+    await act(async () => button('Continue')!.click());
+    await act(async () => {});
+    expect(unnamed()).toEqual([]);
+    expect(container.querySelector('input[aria-label="Custom topic"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="Add topic"]')).not.toBeNull();
+    await toCompetitors();
+    expect(unnamed()).toEqual([]);
+    expect(container.querySelector('input[aria-label="Competitor name"]')).not.toBeNull();
+    expect(container.querySelector('input[aria-label="Competitor website"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="Remove Rival One"]')).not.toBeNull();
+  });
+
+  it('lets the keyboard tick and untick a suggested competitor (#3443)', async () => {
+    setup.suggestCompetitors.mockResolvedValue(rivals);
+    await toTopics();
+    await toCompetitors();
+    const toggle = () =>
+      [...container.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')].find((b) =>
+        b.textContent?.includes('Rival One'),
+      )!;
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    // Enter or Space on a button is a click: it reaches the row's own toggle once.
+    await act(async () => toggle().click());
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    await act(async () => toggle().click());
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    // Remove stays its own button, outside the toggle.
+    expect(toggle().querySelector('button')).toBeNull();
+  });
+
   it("are asked for at the brand step's Continue, and ready on the last step with no second search", async () => {
     setup.suggestCompetitors.mockResolvedValue(rivals);
     await toTopics();

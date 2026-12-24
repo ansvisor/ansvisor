@@ -656,6 +656,11 @@
       "brandIntro": "Erfahren Sie, wie KI-Plattformen über Sie sprechen. Geben Sie zuerst unten Ihre Marke ein.",
       "descriptionPlaceholder": "Eine kurze Beschreibung hilft uns, bessere Vorschläge zu generieren.",
       "customTopicPlaceholder": "Eigenes Thema hinzufügen...",
+      "customTopicLabel": "Eigenes Thema",
+      "addTopic": "Thema hinzufügen",
+      "competitorNameLabel": "Name des Wettbewerbers",
+      "competitorDomainLabel": "Website des Wettbewerbers",
+      "removeCompetitor": "{name} entfernen",
       "stateHelp": "Lokalisiert KI-Antworten auf dieses Bundesland/diesen Staat. Für bundesweite Ergebnisse leer lassen.",
       "languageHelp": "Die Sprache, in der Ihre Prompts gestellt werden. Wählen Sie die, die Ihre Kunden mit KI nutzen.",
       "settingUp": "Wird eingerichtet...",
@@ -718,7 +723,11 @@
       "clear": "Auswahl aufheben",
       "selectAllRoom": "„Alle auswählen“ markiert bis zu {room, plural, one {# Prompt} other {# Prompts}} – so viel Platz ist noch in Ihrem Tarif.",
       "selectTopic": "Alle auswählen: {topic}",
-      "clearTopic": "Auswahl aufheben: {topic}"
+      "clearTopic": "Auswahl aufheben: {topic}",
+      "topicActions": "Optionen für {topic}",
+      "newPromptLabel": "Neuer Prompt in {topic}",
+      "addPrompt": "Prompt hinzufügen",
+      "clearNewPrompt": "Neuen Prompt leeren"
     },
     "competitors": {
       "continue": "Mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} fortfahren",

@@ -110,6 +110,17 @@ describe('SignUpForm', () => {
     expect(emailInput().getAttribute('pattern')).toBeNull();
   });
 
+  it('ties the 8-character rule to the password field, readable in both themes (#3443)', () => {
+    render();
+    const password = container.querySelector<HTMLInputElement>('#password')!;
+    expect(password.getAttribute('aria-describedby')).toBe('password-rule');
+    const rule = container.querySelector('#password-rule')!;
+    expect(rule.textContent).toBe('At least 8 characters');
+    // Muted, never faded below it: 70% of the muted colour was 2.97:1 on the card.
+    expect(rule.className).toContain('text-muted-foreground');
+    expect(rule.className).not.toMatch(/text-muted-foreground\/\d/);
+  });
+
   it('leaves a sign-up without an invitation as it is', () => {
     window.history.replaceState(null, '', '/en/sign-up?next=%2Fen%2Fdashboard%2Fchat');
     render();

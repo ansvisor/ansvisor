@@ -1833,13 +1833,13 @@ export default function OnboardingPage() {
 
               {region === 'US' && (
                 <div className="space-y-2">
-                  <Label>{tNewBrand('step2.state')}</Label>
+                  <Label htmlFor="usState">{tNewBrand('step2.state')}</Label>
                   <Select
                     items={stateItems}
                     value={usState || 'nationwide'}
                     onValueChange={(v) => setUsState(!v || v === 'nationwide' ? '' : v)}
                   >
-                    <SelectTrigger className={cn(SETUP_FIELD_CLASS, 'w-full')}>
+                    <SelectTrigger id="usState" className={cn(SETUP_FIELD_CLASS, 'w-full')}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1998,6 +1998,7 @@ export default function OnboardingPage() {
 
                 <div className="flex items-center gap-2 pt-2">
                   <Input
+                    aria-label={tSetup('setup.customTopicLabel')}
                     placeholder={tSetup('setup.customTopicPlaceholder')}
                     maxLength={BRAND_SETUP_LIMITS.topic}
                     value={customTopic}
@@ -2011,8 +2012,9 @@ export default function OnboardingPage() {
                     className="h-9"
                     onClick={addCustomTopic}
                     disabled={!customTopic.trim()}
+                    aria-label={tSetup('setup.addTopic')}
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-4 w-4" aria-hidden />
                   </Button>
                 </div>
               </div>
@@ -2243,6 +2245,7 @@ export default function OnboardingPage() {
               </p>
               <div className="flex items-center gap-2">
                 <Input
+                  aria-label={tSetup('setup.competitorNameLabel')}
                   placeholder={tSetup('setup.companyName')}
                   value={competitorName}
                   onChange={(e) => setCompetitorName(e.target.value)}
@@ -2250,6 +2253,7 @@ export default function OnboardingPage() {
                   className={cn(SETUP_FIELD_CLASS, 'h-9 text-sm')}
                 />
                 <Input
+                  aria-label={tSetup('setup.competitorDomainLabel')}
                   placeholder={tNewBrand('step5.domainPlaceholder')}
                   value={competitorDomain}
                   onChange={(e) => setCompetitorDomain(e.target.value)}
@@ -2305,41 +2309,53 @@ export default function OnboardingPage() {
                           )}
                           onClick={() => toggleCompetitor(idx)}
                         >
-                          <div
-                            className={cn(
-                              'flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors',
-                              c.selected
-                                ? 'bg-primary border-primary text-primary-foreground'
-                                : 'border-muted-foreground/30',
-                            )}
-                          >
-                            {c.selected && <Check className="h-3 w-3" />}
-                          </div>
-                          {c.domain && (
-                            /* eslint-disable-next-line @next/next/no-img-element */
-                            <img
-                              src={getFaviconUrl(c.domain)}
-                              alt=""
-                              className="h-5 w-5 rounded-sm"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).style.display = 'none';
-                              }}
-                            />
-                          )}
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium truncate">{c.name}</p>
-                            {c.domain && (
-                              <p className="text-xs text-muted-foreground truncate">{c.domain}</p>
-                            )}
-                          </div>
+                          {/* The row's toggle for the keyboard and screen readers
+                              (#3443); its click reaches the row's onClick. */}
                           <button
+                            type="button"
+                            aria-pressed={c.selected}
+                            className="flex min-w-0 flex-1 items-center gap-3 rounded-sm text-start outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                          >
+                            <span
+                              className={cn(
+                                'flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors',
+                                c.selected
+                                  ? 'bg-primary border-primary text-primary-foreground'
+                                  : 'border-muted-foreground/30',
+                              )}
+                            >
+                              {c.selected && <Check className="h-3 w-3" aria-hidden />}
+                            </span>
+                            {c.domain && (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={getFaviconUrl(c.domain)}
+                                alt=""
+                                className="h-5 w-5 rounded-sm"
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).style.display = 'none';
+                                }}
+                              />
+                            )}
+                            <span className="block flex-1 min-w-0">
+                              <span className="block text-sm font-medium truncate">{c.name}</span>
+                              {c.domain && (
+                                <span className="block text-xs text-muted-foreground truncate">
+                                  {c.domain}
+                                </span>
+                              )}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               removeCompetitor(idx);
                             }}
+                            aria-label={tSetup('setup.removeCompetitor', { name: c.name })}
                             className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-destructive"
                           >
-                            <X className="h-3.5 w-3.5" />
+                            <X className="h-3.5 w-3.5" aria-hidden />
                           </button>
                         </div>
                       ))}

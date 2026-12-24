@@ -656,6 +656,11 @@
       "brandIntro": "Ontdek hoe AI-platforms over u praten. Begin hieronder met uw merknaam.",
       "descriptionPlaceholder": "Een korte beschrijving helpt ons betere suggesties te genereren.",
       "customTopicPlaceholder": "Aangepast onderwerp toevoegen...",
+      "customTopicLabel": "Eigen onderwerp",
+      "addTopic": "Onderwerp toevoegen",
+      "competitorNameLabel": "Naam van concurrent",
+      "competitorDomainLabel": "Website van concurrent",
+      "removeCompetitor": "{name} verwijderen",
       "stateHelp": "Lokaliseert AI-antwoorden naar deze staat. Laat leeg voor landelijke resultaten.",
       "languageHelp": "De taal waarin je prompts worden gesteld. Kies de taal die je klanten met AI gebruiken.",
       "settingUp": "Instellen...",
@@ -718,7 +723,11 @@
       "clear": "Alles uitvinken",
       "selectAllRoom": "‘Alles aanvinken’ vinkt tot {room, plural, one {# prompt} other {# prompts}} aan: zoveel ruimte heeft uw abonnement nog.",
       "selectTopic": "Alles aanvinken in {topic}",
-      "clearTopic": "Alles uitvinken in {topic}"
+      "clearTopic": "Alles uitvinken in {topic}",
+      "topicActions": "Opties voor {topic}",
+      "newPromptLabel": "Nieuwe prompt in {topic}",
+      "addPrompt": "Prompt toevoegen",
+      "clearNewPrompt": "Nieuwe prompt wissen"
     },
     "competitors": {
       "continue": "Doorgaan met {count, plural, one {# concurrent} other {# concurrenten}}",

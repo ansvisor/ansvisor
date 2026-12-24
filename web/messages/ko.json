@@ -656,6 +656,11 @@
       "brandIntro": "AI 플랫폼이 내 브랜드를 어떻게 언급하는지 확인해 보세요. 먼저 아래에 브랜드를 입력하세요.",
       "descriptionPlaceholder": "간단한 설명을 입력하면 더 나은 추천을 생성하는 데 도움이 됩니다.",
       "customTopicPlaceholder": "맞춤 토픽 추가...",
+      "customTopicLabel": "사용자 지정 주제",
+      "addTopic": "주제 추가",
+      "competitorNameLabel": "경쟁사 이름",
+      "competitorDomainLabel": "경쟁사 웹사이트",
+      "removeCompetitor": "{name} 삭제",
       "stateHelp": "AI 답변을 이 주(지역)로 한정합니다. 전국 단위 결과를 원하시면 비워 두세요.",
       "languageHelp": "프롬프트를 질문하는 언어입니다. 고객이 AI에서 사용하는 언어를 선택하세요.",
       "settingUp": "설정 중...",
@@ -718,7 +723,11 @@
       "clear": "모두 해제",
       "selectAllRoom": "'모두 선택'은 플랜에 남은 한도인 최대 {room}개의 Prompt까지 선택합니다.",
       "selectTopic": "{topic}에서 모두 선택",
-      "clearTopic": "{topic}에서 모두 해제"
+      "clearTopic": "{topic}에서 모두 해제",
+      "topicActions": "{topic} 옵션",
+      "newPromptLabel": "{topic}의 새 프롬프트",
+      "addPrompt": "프롬프트 추가",
+      "clearNewPrompt": "새 프롬프트 지우기"
     },
     "competitors": {
       "continue": "{count, plural, other {경쟁사 #개}}로 계속하기",

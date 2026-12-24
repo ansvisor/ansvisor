@@ -656,6 +656,11 @@
       "brandIntro": "Descubra cómo hablan de usted las plataformas de IA. Empiece escribiendo su marca abajo.",
       "descriptionPlaceholder": "Una breve descripción nos ayuda a generar mejores sugerencias.",
       "customTopicPlaceholder": "Añadir tema personalizado...",
+      "customTopicLabel": "Tema personalizado",
+      "addTopic": "Añadir tema",
+      "competitorNameLabel": "Nombre del competidor",
+      "competitorDomainLabel": "Sitio web del competidor",
+      "removeCompetitor": "Quitar {name}",
       "stateHelp": "Localiza las respuestas de IA en este estado. Déjelo vacío para obtener resultados a nivel nacional.",
       "languageHelp": "El idioma en el que se hacen sus prompts. Elija el que usan sus clientes con la IA.",
       "settingUp": "Configurando...",
@@ -718,7 +723,11 @@
       "clear": "Desmarcar todo",
       "selectAllRoom": "«Seleccionar todo» marca hasta {room, plural, one {# Prompt} other {# Prompts}}: el espacio que le queda en su plan.",
       "selectTopic": "Seleccionar todo en {topic}",
-      "clearTopic": "Desmarcar todo en {topic}"
+      "clearTopic": "Desmarcar todo en {topic}",
+      "topicActions": "Opciones de {topic}",
+      "newPromptLabel": "Nuevo prompt en {topic}",
+      "addPrompt": "Añadir prompt",
+      "clearNewPrompt": "Borrar el nuevo prompt"
     },
     "competitors": {
       "continue": "Continuar con {count, plural, one {# competidor} other {# competidores}}",

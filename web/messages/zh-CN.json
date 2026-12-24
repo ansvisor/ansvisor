@@ -656,6 +656,11 @@
       "brandIntro": "了解各大 AI 平台如何评价您。请先在下方输入您的品牌。",
       "descriptionPlaceholder": "简短的描述有助于我们生成更好的建议。",
       "customTopicPlaceholder": "添加自定义主题...",
+      "customTopicLabel": "自定义主题",
+      "addTopic": "添加主题",
+      "competitorNameLabel": "竞争对手名称",
+      "competitorDomainLabel": "竞争对手网站",
+      "removeCompetitor": "移除 {name}",
       "stateHelp": "将 AI 回答本地化至该州/省。留空则显示全国范围的结果。",
       "languageHelp": "提问提示词所用的语言。请选择您的客户使用 AI 时的语言。",
       "settingUp": "正在设置...",
@@ -718,7 +723,11 @@
       "clear": "全部取消",
       "selectAllRoom": "“全选”最多勾选 {room} 个 Prompt，即您套餐的剩余额度。",
       "selectTopic": "全选：{topic}",
-      "clearTopic": "全部取消：{topic}"
+      "clearTopic": "全部取消：{topic}",
+      "topicActions": "{topic} 的选项",
+      "newPromptLabel": "{topic} 中的新提示词",
+      "addPrompt": "添加提示词",
+      "clearNewPrompt": "清除新提示词"
     },
     "competitors": {
       "continue": "包含 {count, plural, other {# 个竞争对手}}并继续",
