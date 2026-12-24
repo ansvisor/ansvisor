@@ -33,6 +33,7 @@ import {
 import {
   BarChart3,
   Database,
+  GitPullRequest,
   Globe,
   LayoutTemplate,
   Loader2,
@@ -93,6 +94,7 @@ import {
 import { CatalogCategoryPages } from './catalog-category-pages';
 import { TopicCategories } from './topic-categories';
 import { FramerCard } from './framer-card';
+import { GitHubCard } from './github-card';
 import { HubspotCard } from './hubspot-card';
 import { IndexNowCard } from './indexnow-card';
 import { GoogleAccountsOverview } from '@/components/settings/google-accounts-overview';
@@ -256,6 +258,7 @@ const STATIC_KEYS = new Set([
   'wordpress',
   'framer',
   'wix',
+  'github',
   'indexnow',
   'slack',
   'hubspot',
@@ -537,6 +540,19 @@ export function IntegrationsSection() {
       description: tCards('items.wix'),
       mark: (
         <IntegrationMark name="Wix" {...integrationLogo('wix')} icon={<Globe className={ICON} />} />
+      ),
+    },
+    {
+      key: 'github',
+      name: 'GitHub',
+      category: 'cms',
+      description: tCards('items.github'),
+      mark: (
+        <IntegrationMark
+          name="GitHub"
+          {...integrationLogo('github')}
+          icon={<GitPullRequest className={ICON} />}
+        />
       ),
     },
     {
@@ -960,6 +976,9 @@ export function IntegrationsSection() {
             </Panel>
             <Panel keys={['framer']} showing={showing}>
               <FramerCard />
+            </Panel>
+            <Panel keys={['github']} showing={showing}>
+              <GitHubCard />
             </Panel>
             <Panel keys={['wix']} showing={showing}>
               <WixCard />

@@ -281,6 +281,7 @@ describe('IntegrationsSection cards', () => {
       'wordpress',
       'framer',
       'wix',
+      'github',
       'indexnow',
       'slack',
       'hubspot',
@@ -289,7 +290,7 @@ describe('IntegrationsSection cards', () => {
     expect(tile('slack')!.textContent).toContain('Alerts & CRM');
     expect(tile('product-catalog')!.textContent).toContain('Store');
     expect(filters()).toEqual([
-      'All13',
+      'All14',
       'Connected0',
       'Built in4',
       'Data',
@@ -393,7 +394,7 @@ describe('IntegrationsSection cards', () => {
     panelStates.slack = { state: 'connected' };
     await render();
     await act(async () => filter('cms').click());
-    expect(tileKeys()).toEqual(['webflow', 'wordpress', 'framer', 'wix', 'indexnow']);
+    expect(tileKeys()).toEqual(['webflow', 'wordpress', 'framer', 'wix', 'github', 'indexnow']);
     expect(window.location.search).toBe('?filter=cms');
     // Built in has no CMS; Soon's CMSs are there, without "Don't see yours?".
     expect(container.querySelector('[data-built-in]')).toBeNull();

@@ -41,6 +41,10 @@ const checkWixPublished = vi.fn();
 vi.mock('../lib/cms/wix-status.js', () => ({
   checkWixPublished: (...args) => checkWixPublished(...args),
 }));
+const checkGitHubPublished = vi.fn();
+vi.mock('../lib/cms/github-status.js', () => ({
+  checkGitHubPublished: (...args) => checkGitHubPublished(...args),
+}));
 vi.mock('../lib/content-delivery.js', async (importOriginal) => ({
   ...(await importOriginal()),
   sendContentPages: (...args) => sendContentPages(...args),
@@ -338,5 +342,40 @@ describe('POST /api/content-drafts/wix-status (00372)', () => {
     const failed = await check({ brandId: '55555555-5555-5555-5555-555555555555' });
     expect(failed.status).toBe(502);
     expect(await failed.json()).toEqual({ error: 'Wix could not be read', code: 'failed' });
+  });
+});
+
+describe('POST /api/content-drafts/github-status (00695)', () => {
+  const check = (body) =>
+    fetch(`${baseUrl}/github-status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+  it('reads the brand’s GitHub pull requests for any member, a brand at most every two minutes', async () => {
+    role = 'member';
+    const brand = '77777777-7777-7777-7777-777777777777';
+    checkGitHubPublished.mockReset().mockResolvedValue({
+      checked: 1,
+      published: [{ draftId: DRAFT, url: 'https://acme.example/blog/cold-brew' }],
+    });
+    expect(await (await check({ brandId: brand })).json()).toEqual({
+      checked: 1,
+      published: [{ draftId: DRAFT, url: 'https://acme.example/blog/cold-brew' }],
+    });
+    expect(await (await check({ brandId: brand })).json()).toEqual({
+      checked: 0,
+      published: [],
+      recent: true,
+    });
+    expect(checkGitHubPublished).toHaveBeenCalledTimes(1);
+  });
+
+  it('names a failure in our words', async () => {
+    checkGitHubPublished.mockReset().mockRejectedValue(new Error('down'));
+    const failed = await check({ brandId: '88888888-8888-8888-8888-888888888888' });
+    expect(failed.status).toBe(502);
+    expect(await failed.json()).toEqual({ error: 'GitHub could not be read', code: 'failed' });
   });
 });

@@ -10,6 +10,7 @@ import { isHubspotConfigured, isWebflowConfigured } from './composio.js';
 import { credentialsConfigured } from './catalog/credentials.js';
 import { sendToWebflow } from './cms/webflow-delivery.js';
 import { sendToWordPress } from './cms/wordpress-delivery.js';
+import { sendToGitHub } from './cms/github-delivery.js';
 import { sendToFramer } from './cms/framer-delivery.js';
 import { sendToWix } from './cms/wix-delivery.js';
 import { brandPlanHasHubspot, sendToHubspot } from './cms/hubspot-delivery.js';
@@ -74,7 +75,7 @@ export const deliveryPage = z.object({
  * Where pages go: the brand's webhook (phase 1), its Webflow collection, its
  * WordPress site, its Framer collection or its Wix site's Blog (phase 2).
  */
-const DELIVERY_TARGETS = ['webhook', 'webflow', 'wordpress', 'framer', 'wix', 'hubspot'];
+const DELIVERY_TARGETS = ['webhook', 'webflow', 'wordpress', 'framer', 'wix', 'hubspot', 'github'];
 
 export const sendInput = z.object({
   // guid, not uuid: brand ids aren't all RFC 4122 versions (seeded ones).
@@ -94,7 +95,7 @@ export class DeliveryError extends Error {
    *   'framer_not_ready'|'wix_not_configured'|'no_wix'|'wix_refused'|'in_progress'|
    *   'not_found'|'daily_limit'|'framer_site_publish'|'live_item'|'publish_refused'|
    *   'hubspot_not_configured'|'no_hubspot'|'hubspot_plan'|'hubspot_refused'|'hubspot_no_consent'|
-   *   'hubspot_not_ready'} code
+   *   'hubspot_not_ready'|'github_not_configured'|'no_github'|'github_refused'} code
    */
   constructor(code, message, status) {
     super(message);
@@ -311,6 +312,34 @@ async function wordpressFor(brandId) {
 }
 
 /**
+ * The brand's GitHub repository (00695), its token kept by the API, ready to
+ * take pages once where they go is picked.
+ */
+async function githubFor(brandId) {
+  if (!credentialsConfigured()) {
+    throw new DeliveryError('github_not_configured', 'GitHub is not set up on this server.', 503);
+  }
+  const { data, error } = await supabaseAdmin
+    .from('brand_cms_connections')
+    .select('id, brand_id, status, site_url, site_name, account, field_map, updated_at')
+    .eq('brand_id', brandId)
+    .eq('provider', 'github')
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) {
+    throw new DeliveryError('no_github', 'Connect GitHub in Settings › Integrations.', 409);
+  }
+  if (data.status === 'auth_failed') {
+    throw new DeliveryError(
+      'github_refused',
+      'GitHub refused the token. Connect it again in Settings › Integrations.',
+      409,
+    );
+  }
+  return data;
+}
+
+/**
  * The brand's Framer connection (00295), its key kept by the API, ready to
  * take pages: a collection with its title and body fields.
  */
@@ -422,6 +451,7 @@ const NATIVE = {
   framer: { label: 'Framer', connect: framerFor, send: sendToFramer },
   wix: { label: 'Wix', connect: wixFor, send: sendToWix },
   hubspot: { label: 'HubSpot', connect: hubspotFor, send: sendToHubspot },
+  github: { label: 'GitHub', connect: githubFor, send: sendToGitHub },
 };
 
 /**
@@ -530,9 +560,10 @@ async function deliver({ delivery, page, brand, configs, native }) {
   // How the CMS took it, for the one page's answer (and the batch); not kept.
   // live: WordPress had the page's post live, so a new draft was made;
   // Framer's item updated isn't a draft, so it goes live with the site's next publish.
+  // link: GitHub's pull request, for the toast that opens it.
   const how = native
     ? sent.taken
-      ? { updated: sent.updated, changed: sent.changed, live: sent.live }
+      ? { updated: sent.updated, changed: sent.changed, live: sent.live, link: sent.link ?? null }
       : { refused: Boolean(sent.refused) }
     : {};
   const { data: written, error } = await supabaseAdmin

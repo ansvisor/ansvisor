@@ -121,6 +121,7 @@ export function BulkSendDialog({
     framer,
     wix,
     hubspot,
+    github,
     target,
     pick,
     sent: keepTarget,
@@ -137,6 +138,7 @@ export function BulkSendDialog({
     : '';
   const wixSite = wix?.ready ? wix.site : '';
   const hubspotBlog = hubspot?.ready ? hubspot.blog : '';
+  const repository = github?.ready ? github.repository : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -330,7 +332,9 @@ export function BulkSendDialog({
               ? 'inProgressWix'
               : to === 'hubspot'
                 ? 'inProgressHubspot'
-                : 'inProgress',
+                : to === 'github'
+                  ? 'inProgressGitHub'
+                  : 'inProgress',
       );
     }
     // No CMS ready sent the pages to the webhook: what to fix is the one connected.
@@ -340,13 +344,15 @@ export function BulkSendDialog({
       !wordpress?.ready &&
       !framer?.ready &&
       !wix?.ready &&
-      !hubspot?.ready
+      !hubspot?.ready &&
+      !github?.ready
     ) {
       if (webflow) return tEditor('send.errors.no_webhookWebflow');
       if (wordpress) return tEditor('send.errors.no_webhookWordPress');
       if (framer) return tEditor('send.errors.no_webhookFramer');
       if (wix) return tEditor('send.errors.no_webhookWix');
       if (hubspot) return tEditor('send.errors.no_webhookHubspot');
+      if (github) return tEditor('send.errors.no_webhookGitHub');
     }
     return tEditor(`send.errors.${code}`);
   };
@@ -380,12 +386,14 @@ export function BulkSendDialog({
                       ? t('descriptionWix', { site: wixSite })
                       : target === 'hubspot'
                         ? t('descriptionHubspot', { blog: hubspotBlog })
-                        : t('description')}
+                        : target === 'github'
+                          ? t('descriptionGitHub', { repository })
+                          : t('description')}
           </DialogDescription>
         </DialogHeader>
 
         {/* Where the pages go, before they go: a CMS once Settings has it ready. */}
-        {(webflow || wordpress || framer || wix || hubspot) && target && !after && (
+        {(webflow || wordpress || framer || wix || hubspot || github) && target && !after && (
           <CmsTargetPicker
             value={target}
             webflow={webflow}
@@ -393,6 +401,7 @@ export function BulkSendDialog({
             framer={framer}
             wix={wix}
             hubspot={hubspot}
+            github={github}
             disabled={phase.kind === 'sending'}
             onChange={(next) => {
               pick(next);

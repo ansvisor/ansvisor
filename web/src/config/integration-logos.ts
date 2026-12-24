@@ -24,6 +24,7 @@ const LOGOS: Record<string, IntegrationLogo> = {
   wordpress: { src: `${DIR}/wordpress.png` },
   framer: { src: `${DIR}/framer.svg` },
   wix: { src: `${DIR}/wix.svg` },
+  github: { src: `${DIR}/github.svg`, invertInDark: true },
   indexnow: { src: `${DIR}/indexnow.png` },
   slack: { src: `${DIR}/slack.svg`, invertInDark: true },
   hubspot: { src: `${DIR}/hubspot.svg` },
