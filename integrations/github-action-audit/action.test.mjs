@@ -1,6 +1,6 @@
 // Tests for the AI readiness action. No dependencies and no network:
 //
-//   node --test integrations/github-action-audit/
+//   node --test integrations/github-action-audit/action.test.mjs
 //
 // run.mjs is tested with a fake CLI; the workflow in
 // .github/workflows/github-action-audit.yml runs the action with the real one.

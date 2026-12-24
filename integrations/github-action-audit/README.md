@@ -144,7 +144,7 @@ The action is a composite action in this repository. It installs the HTML parser
 ## Develop
 
 ```bash
-node --test integrations/github-action-audit/
+node --test integrations/github-action-audit/action.test.mjs
 ```
 
 [`.github/workflows/github-action-audit.yml`](../../.github/workflows/github-action-audit.yml) also runs the action itself against the pages in [`fixtures/site`](fixtures/site), from files and from a local URL.
