@@ -30,6 +30,12 @@ import {
 import { scoreRange, type ScoreRange } from '@/lib/audit/score-range';
 import { AUTHORITY_SIGNAL, AuthoritySources } from './authority-sources';
 import { BOT_ACCESS_SIGNAL, BotAccess } from './bot-access';
+import {
+  BRAND_ENTITY_SIGNAL,
+  BrandEntityFinding,
+  BrandEntityFix,
+  brandEntityEvidence,
+} from './brand-entity';
 import { NO_JS_SIGNAL, NoJsFinding, noJsEvidence } from './no-js-finding';
 import { GoogleEligibilitySection, type GoogleRecheck } from './google-eligibility';
 import { SignalComparison } from './signal-comparison';
@@ -309,6 +315,9 @@ function Finding({ signal }: { signal: AuditSignal }) {
   }
   // AI bot access: each bot's answer, from robots.txt and the live test (SA-008).
   if (signal.key === BOT_ACCESS_SIGNAL) return <BotAccess signal={signal} />;
+  // Brand entity: the Wikidata item found by the brand's domain, and its facts (#3474).
+  const entity = signal.key === BRAND_ENTITY_SIGNAL ? brandEntityEvidence(evidence) : null;
+  if (entity) return <BrandEntityFinding evidence={entity} />;
   // Main text without JavaScript: how much a bot misses, and where (SA-009).
   const noJs = signal.key === NO_JS_SIGNAL ? noJsEvidence(evidence) : null;
   if (noJs) return <NoJsFinding evidence={noJs} />;
@@ -343,6 +352,9 @@ function SignalRow({
   const rubric = useRubricText();
   const words = (field: RubricSignalField, english: string) =>
     rubric.signal(signal.key, field, english);
+  // Brand entity's fix is by case, from its evidence (#3474); an older audit's is the rubric's.
+  const entity =
+    signal.key === BRAND_ENTITY_SIGNAL ? brandEntityEvidence(signal.evidence ?? {}) : null;
 
   return (
     <div className="border-b last:border-b-0">
@@ -398,7 +410,9 @@ function SignalRow({
           )}
           {/* Prefer the page-specific AI recommendation when we have one; fall
               back to the rubric's generic fix otherwise. */}
-          {recommendation ? (
+          {entity && signal.status !== 'pass' ? (
+            <BrandEntityFix evidence={entity} />
+          ) : recommendation ? (
             <div className="space-y-2">
               <p>
                 <span className="inline-flex items-center gap-1 font-medium text-primary">

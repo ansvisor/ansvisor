@@ -11924,9 +11924,7 @@
       },
       "brand-entity": {
         "label": "Wikidata'da marka varlığı",
-        "what": "Markanın, AI motorlarının çözümleyebildiği bir Wikidata varlığı (Q numarası) vardır.",
-        "why": "Wikidata, kanonik varlık veritabanıdır; arama motorları marka kimliğini doğrulamak için onu kullanır. Varlık yoksa güven çıpası da yoktur.",
-        "howToFix": "Bir Wikidata kaydı edinin: atıf olarak 2-3 basın bahsi gerektirir. wikidata.org adresinden gönderin."
+        "why": "Wikidata, kanonik varlık veritabanıdır; arama motorları marka kimliğini doğrulamak için onu kullanır. Varlık yoksa güven çıpası da yoktur."
       },
       "press-mentions": {
         "label": "Basın bahsedilmeleri",

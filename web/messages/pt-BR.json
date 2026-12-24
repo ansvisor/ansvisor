@@ -11929,9 +11929,7 @@
       },
       "brand-entity": {
         "label": "Entidade da marca no Wikidata",
-        "what": "A marca tem uma entidade no Wikidata (número Q) que os mecanismos de IA conseguem resolver.",
-        "why": "O Wikidata é o banco de dados canônico de entidades: os mecanismos o usam para validar a identidade da marca. Sem entidade, não há âncora de confiança.",
-        "howToFix": "Obtenha uma entrada na Wikidata: exige de 2 a 3 menções na imprensa como citações. Envie em wikidata.org."
+        "why": "O Wikidata é o banco de dados canônico de entidades: os mecanismos o usam para validar a identidade da marca. Sem entidade, não há âncora de confiança."
       },
       "press-mentions": {
         "label": "Menções na imprensa",

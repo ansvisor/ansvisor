@@ -39,6 +39,18 @@ vi.mock('./catalog-suggestions.js', () => ({
 }));
 const pickedCandidates = vi.fn();
 vi.mock('./catalog/suggestion-picks.js', () => ({ pickedCandidates }));
+vi.mock('./fanout-suggestions.js', async () => {
+  const actual = await vi.importActual('./fanout-suggestions.js');
+  return {
+    fanoutSuggestionRows: actual.fanoutSuggestionRows,
+    allBrandPromptTexts: vi.fn(async () => ['Which running shoes help with overpronation?']),
+    getFanoutSuggestionCandidates: vi.fn(async () => []),
+    brandPromptsById: vi.fn(async () => ({
+      prompts: new Map([['p1', { text: 'Which running shoes help?', topic_id: 't-shoes' }]]),
+      topics: new Map([['t-shoes', 'Running shoes']]),
+    })),
+  };
+});
 
 /** A query chain that resolves every read to rows the test needs and records inserts. */
 function query(table) {
@@ -99,6 +111,8 @@ const {
 const { getCatalogProductCandidates, getCatalogSuggestionCandidates } =
   await import('./catalog-suggestions.js');
 const { getFollowUpSuggestionCandidates } = await import('./follow-up-suggestions.js');
+const { getFanoutSuggestionCandidates } = await import('./fanout-suggestions.js');
+const { getGscSuggestionCandidates } = await import('./gsc-suggestions.js');
 
 /** The brand's suggestions waiting for a decision, as prompt_suggestions reads return them. */
 let waitingRows = [];
@@ -633,5 +647,92 @@ describe('refreshBrandSuggestions', () => {
       ['Shoe Care', null],
       ['Race Day Gear', null],
     ]);
+  });
+});
+
+describe('refreshBrandSuggestions from one source (owner, 2026-12-24)', () => {
+  it('brings ChatGPT fan-outs in as searched, with no model call', async () => {
+    getFanoutSuggestionCandidates.mockResolvedValueOnce([
+      { query: 'best running shoes for flat feet', answers: 23, promptIds: ['p1', 'p-other'] },
+      { query: 'running shoe store free returns', answers: 9, promptIds: [] },
+    ]);
+    await refreshBrandSuggestions('b1', {
+      orgId: 'o1',
+      log,
+      source: 'fanout',
+      count: 25,
+      append: true,
+    });
+
+    expect(generateObject).not.toHaveBeenCalled();
+    // As many as the list asks for, none of the waiting ones again.
+    expect(getFanoutSuggestionCandidates).toHaveBeenCalledWith('b1', {
+      trackedTexts: ['Which running shoes help with overpronation?'],
+      waitingTexts: [],
+      limit: 25,
+    });
+    expect(inserted).toHaveLength(2);
+    expect(inserted[0]).toMatchObject({
+      brand_id: 'b1',
+      suggested_text: 'best running shoes for flat feet',
+      source: 'fanout',
+      topic_id: 't-shoes',
+      topic_name: 'Running shoes',
+      reason: null,
+      est_volume: null,
+      status: 'new',
+      // Only the brand's own prompts count.
+      source_data: {
+        query: 'best running shoes for flat feet',
+        answers: 23,
+        prompts: 1,
+        examplePrompt: 'Which running shoes help?',
+      },
+    });
+    expect(inserted[1]).toMatchObject({ topic_id: null, topic_name: null });
+  });
+
+  it('refuses a fan-out list with nothing to bring in', async () => {
+    await expect(
+      refreshBrandSuggestions('b1', { orgId: 'o1', log, source: 'fanout', append: true }),
+    ).rejects.toMatchObject({ status: 409, code: 'no_source_data' });
+    expect(inserted).toBeUndefined();
+  });
+
+  it('writes from the follow-ups alone, one each, and keeps only theirs', async () => {
+    getGscSuggestionCandidates.mockClear();
+    getFollowUpSuggestionCandidates.mockResolvedValueOnce([
+      { question: 'Want a checklist for marathon shoes?', answers: 4 },
+      { question: 'Should I compare stability shoes?', answers: 3 },
+    ]);
+    generateObject.mockImplementation(async () => {
+      const list = partList(1);
+      list[0] = {
+        ...list[0],
+        text: 'What should a marathon shoe checklist include?',
+        sourceFollowUp: 'Want a checklist for marathon shoes?',
+      };
+      return { object: { suggestions: list }, usage: {} };
+    });
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, source: 'follow_up', count: 50 });
+
+    expect(getGscSuggestionCandidates).not.toHaveBeenCalled();
+    expect(getFollowUpSuggestionCandidates).toHaveBeenCalledWith('b1', expect.any(Array), {
+      limit: 50,
+    });
+    // Two questions: one part, asked to write from them alone.
+    expect(generateObject).toHaveBeenCalledTimes(1);
+    const [{ system }] = generateObject.mock.calls[0];
+    expect(system).toContain('ONLY FROM WHAT IS LISTED');
+    expect(system).toContain('sourceFollowUp on each');
+    expect(inserted.map((r) => r.source)).toEqual(['chatgpt']);
+  });
+
+  it('refuses a list from Search Console alone when it has no queries', async () => {
+    getGscSuggestionCandidates.mockResolvedValueOnce([]);
+    await expect(
+      refreshBrandSuggestions('b1', { orgId: 'o1', log, source: 'gsc' }),
+    ).rejects.toMatchObject({ status: 409, code: 'no_source_data' });
+    expect(generateObject).not.toHaveBeenCalled();
   });
 });
