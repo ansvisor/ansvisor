@@ -12610,7 +12610,9 @@
       "answers": "See answers",
       "compare": "Compare",
       "close": "Hide this change for a week",
-      "more": "Show {count} more"
+      "more": "Show {count} more",
+      "fewer": "Show fewer",
+      "closeAll": "Hide all for a week"
     },
     "earned": {
       "title": "What we earned you",

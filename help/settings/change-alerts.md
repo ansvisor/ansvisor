@@ -27,4 +27,4 @@ The e-mail is **Change alerts** under **Brand Visibility** in **Your e-mails**. 
 
 ## Where changes show
 
-**Visibility › Overview** lists the week's changes under **Sharp changes**, biggest first. Each line gives the numbers it stands on, with **See answers** for the platform's answers or **Compare** for a competitor. **×** hides a line for a week. The weekly summary, beside the visibility score, and the monthly summary list the period's three biggest changes. Ansvisor suggests no task from these changes: check the answers first.
+**Visibility › Overview** lists the week's changes under **Sharp changes**, biggest first. Each line gives the numbers it stands on, with **See answers** for the platform's answers or **Compare** for a competitor. **×** hides a line for a week; **Hide all for a week** hides every line at once. After **Show N more**, **Show fewer** folds the list back to three. The weekly summary, beside the visibility score, and the monthly summary list the period's three biggest changes. Ansvisor suggests no task from these changes: check the answers first.

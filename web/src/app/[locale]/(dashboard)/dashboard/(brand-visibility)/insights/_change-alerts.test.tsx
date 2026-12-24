@@ -143,6 +143,26 @@ describe('ChangeAlerts', () => {
     expect(more.textContent).toBe('Show 2 more');
     await act(async () => more.click());
     expect(container.querySelectorAll('[data-change-alert]')).toHaveLength(5);
+    const fewer = container.querySelector<HTMLButtonElement>(
+      '[data-action="insights.changeAlerts.fewer"]',
+    )!;
+    expect(fewer.textContent).toBe('Show fewer');
+    await act(async () => fewer.click());
+    expect(container.querySelectorAll('[data-change-alert]')).toHaveLength(3);
+  });
+
+  it('hides every change for a week with Hide all', async () => {
+    const alerts = [1, 2, 3, 4, 5].map((i) => change({ id: `x${i}`, change: -10 - i }));
+    await render({ ok: true, now: NOW, alerts });
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-action="insights.changeAlerts.closeAll"]')!
+        .click(),
+    );
+    expect(container.querySelector('[data-change-alerts]')).toBeNull();
+    expect(
+      Object.keys(JSON.parse(window.localStorage.getItem('ansvisor:change-alerts-dismissed:b1')!)),
+    ).toHaveLength(5);
   });
 
   it('links Alert settings for Admins and Managers only', async () => {
