@@ -52,6 +52,7 @@ import {
   type CitationSocial,
   type CitationDecay,
   type CitationDecayPage,
+  type CitationGoogleVsAi,
 } from '@/lib/actions/citations';
 import {
   brandHasCitations,
@@ -135,6 +136,7 @@ import {
 } from '@/lib/citations/social-channels';
 import { DecayDrawer } from './_decay-drawer';
 import { DecayTab } from './_decay-tab';
+import { GoogleVsAiTab } from './_google-vs-ai-tab';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -642,7 +644,15 @@ function triggerDownload(csv: string, filename: string) {
 
 const SOURCE_SCOPE_VALUES = ['own', 'competitors', 'third_party', 'all'] as const;
 
-type SourceTab = 'domains' | 'urls' | 'gaps' | 'outreach' | 'youtube' | 'social' | 'decay';
+type SourceTab =
+  | 'domains'
+  | 'urls'
+  | 'gaps'
+  | 'outreach'
+  | 'youtube'
+  | 'social'
+  | 'decay'
+  | 'googleVsAi';
 
 /** One cell's list for the Outreach CSV: an entry a line. */
 const csvList = (values: string[]) => values.join('\n');
@@ -1152,6 +1162,8 @@ export default function CitationsPage() {
   // Citations › Decay (#3648): the tab reads its own list; kept here for the export.
   const [decay, setDecay] = useState<CitationDecay | null>(null);
   const [decayPage, setDecayPage] = useState<CitationDecayPage | null>(null);
+  // Citations › Google vs AI (#3481): read by the tab; kept here for the export and Chat.
+  const [googleVsAi, setGoogleVsAi] = useState<CitationGoogleVsAi | null>(null);
 
   const openSourceTab = (tab: SourceTab) => {
     if (tab === 'outreach') setOutreachOpened(true);
@@ -1548,6 +1560,36 @@ export default function CitationsPage() {
         })),
       };
     }
+    if (sourceTab === 'googleVsAi' && googleVsAi) {
+      return {
+        headers: [
+          'url',
+          'title',
+          'label',
+          'google_position',
+          'google_clicks',
+          'google_impressions',
+          'ai_citations',
+          'ai_answers',
+          'ai_platforms',
+          'day_from',
+          'day_to',
+        ],
+        rows: googleVsAi.pages.map((p) => ({
+          url: p.url,
+          title: p.title ?? '',
+          label: p.label,
+          google_position: p.google?.position ?? '',
+          google_clicks: p.google?.clicks ?? '',
+          google_impressions: p.google?.impressions ?? '',
+          ai_citations: p.ai.citations,
+          ai_answers: p.ai.answers,
+          ai_platforms: p.ai.platforms,
+          day_from: googleVsAi.window?.dayFrom ?? '',
+          day_to: googleVsAi.window?.dayTo ?? '',
+        })),
+      };
+    }
     throw new Error('No export for this tab.');
   }, [
     social,
@@ -1556,6 +1598,7 @@ export default function CitationsPage() {
     socialPosts,
     t,
     decay,
+    googleVsAi,
     youtube,
     youtubeView,
     sourceTab,
@@ -1665,7 +1708,18 @@ export default function CitationsPage() {
                       })),
                       total: socialPosts.length,
                     }
-                : {};
+                : sourceTab === 'googleVsAi' && googleVsAi
+                  ? {
+                      rows: viewRows(googleVsAi.pages.slice(0, 25), (row) => ({
+                        ref: row.url,
+                        // The figures beside the page, so Chat can answer "why not cited?".
+                        label: `${row.title || row.url} · ${row.label} · Google position ${
+                          row.google?.position ?? 'none'
+                        }, ${row.google?.clicks ?? 0} clicks · ${row.ai.citations} AI citations`,
+                      })),
+                      total: googleVsAi.pages.length,
+                    }
+                  : {};
   useChatPageContext(
     brand
       ? {
@@ -1726,7 +1780,8 @@ export default function CitationsPage() {
     (sourceTab === 'outreach' && (outreachLoading || outreachFailed || !outreach)) ||
     (sourceTab === 'youtube' && (youtubeLoading || youtubeFailed || !youtube)) ||
     (sourceTab === 'social' && (socialLoading || socialFailed || !social)) ||
-    (sourceTab === 'decay' && !decay);
+    (sourceTab === 'decay' && !decay) ||
+    (sourceTab === 'googleVsAi' && !googleVsAi?.pages.length);
 
   if (!brand) {
     return (
@@ -1872,7 +1927,9 @@ export default function CitationsPage() {
                   </div>
                 )}
                 <Tabs value={sourceTab} onValueChange={(v) => openSourceTab(v as SourceTab)}>
-                  <TabsList>
+                  {/* Eight tabs: they wrap to a second line in a narrow card (sidebar
+                      and Chat open) rather than running past its edge. */}
+                  <TabsList className="flex-wrap justify-start group-data-horizontal/tabs:h-auto">
                     <TabsTrigger value="domains">
                       {/* The scope's domains, as the table lists them; All counts every one. */}
                       {t('tabDomains')} ({filteredDomainRows.length})
@@ -1886,6 +1943,7 @@ export default function CitationsPage() {
                     <TabsTrigger value="youtube">{t('page.tabYoutube')}</TabsTrigger>
                     <TabsTrigger value="social">{t('page.tabSocial')}</TabsTrigger>
                     <TabsTrigger value="decay">{t('decay.tab')}</TabsTrigger>
+                    <TabsTrigger value="googleVsAi">{t('googleVsAi.tab')}</TabsTrigger>
                   </TabsList>
                   {/* keepMounted: data is already in memory, so mount these panels
                     once and make switching a pure CSS visibility toggle (#299).
@@ -2000,6 +2058,13 @@ export default function CitationsPage() {
                       filters={gapFilters}
                       page={decayPage}
                       onClose={() => setDecayPage(null)}
+                    />
+                  </TabsContent>
+                  <TabsContent value="googleVsAi" className="mt-4">
+                    <GoogleVsAiTab
+                      brandId={activeBrandId ?? ''}
+                      filters={gapFilters}
+                      onLoaded={setGoogleVsAi}
                     />
                   </TabsContent>
                 </Tabs>

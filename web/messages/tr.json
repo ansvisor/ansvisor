@@ -21718,6 +21718,51 @@
         "noneCited": "Kaynak gösterilmedi",
         "close": "Kapat"
       }
+    },
+    "googleVsAi": {
+      "tab": "Google ve AI",
+      "readError": "Google ve AI yüklenemedi",
+      "filter": {
+        "all": "Tüm sayfalar"
+      },
+      "label": {
+        "googleOnly": "Yalnız Google",
+        "aiOnly": "Yalnız AI",
+        "both": "İkisinde de güçlü"
+      },
+      "lead": "<b>{pages, plural, one {# sayfa} other {# sayfa}}</b> Google'ın ilk sayfasında ve 28 günde <b>{clicks, plural, one {# tıklama} other {# tıklama}}</b> getirdi, ama hiçbir AI cevabı {pages, plural, one {onu} other {onları}} kaynak göstermiyor. Önce bunlarla başlayın.",
+      "showThem": "Göster",
+      "summary": "{pages, plural, one {# sayfa} other {# sayfa}} · {googleOnly} yalnız Google · {aiOnly} yalnız AI · {both} ikisinde de güçlü",
+      "summaryNone": "Karşılaştırılacak sayfa yok",
+      "method": "Bir sayfa, 28 gündeki ortalama pozisyonu 10 veya daha iyiyse ve en az 10 tıklama aldıysa Google'da güçlüdür. Aynı günlerde takip edilen bir AI cevabı onu en az bir kez kaynak gösterdiyse AI'da güçlüdür. Ödeme, giriş ve yasal sayfalar dışarıda bırakılır. Ansvisor'ın zaten sakladığı Search Console verisi ve atıflardan okunur.",
+      "weakOnBoth": "{count, plural, one {# sayfa daha} other {# sayfa daha}} ikisinde de zayıf ve listelenmiyor.",
+      "window": "Search Console'un son 28 günü ({from} – {to}). Yukarıdaki tarih aralığı burada geçerli değil; diğer filtreler AI atıflarına uygulanır.",
+      "columns": {
+        "page": "Sayfa",
+        "google": "Google",
+        "googleSub": "Ort. pozisyon · tıklama",
+        "ai": "AI atıfları",
+        "aiSub": "Aynı 28 gün",
+        "status": "Durum",
+        "action": "İşlem"
+      },
+      "clicks": "{count, plural, one {# tıklama} other {# tıklama}}",
+      "answers": "{answers, plural, one {# cevapta} other {# cevapta}} · {platforms, plural, one {# platform} other {# platform}}",
+      "notCited": "Atıf yok",
+      "notInSearchConsole": "Search Console'da yok",
+      "optimize": "Optimize et",
+      "openPage": "Sayfayı aç",
+      "notConnected": "Google ile AI'yı karşılaştırmak için Search Console'u bağlayın",
+      "notConnectedBody": "Hangi sayfalarınızın Google'da sıralandığını ama AI cevaplarında kaynak gösterilmediğini görün. İçerik zaten işe yaradığı için en hızlı kazanılacak sayfalar bunlar.",
+      "connect": "Bağla",
+      "notSynced": "Search Console verisi yolda",
+      "notSyncedBody": "İlk eşitleme bir gün sürebilir. Google'ın verisi gelince sayfalarınız burada görünür.",
+      "promptFilter": "Google ve AI tüm prompt'lara bakar",
+      "promptFilterBody": "Sayfalarınızı Google'da ve AI cevaplarında karşılaştırmak için prompt filtresini temizleyin.",
+      "empty": "Bu 28 günde karşılaştırılacak sayfa yok",
+      "emptyBody": "Sayfalarınızdan hiçbiri henüz tıklamayla Google'ın ilk sayfasında değil ya da takip edilen bir AI cevabında kaynak gösterilmedi.",
+      "emptyView": "Bu görünümde sayfa yok",
+      "emptyViewBody": "Diğerlerini görmek için Tüm sayfalar'ı seçin."
     }
   },
   "shopping": {

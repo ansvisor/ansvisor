@@ -4,7 +4,7 @@ route: /dashboard/citations
 keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, youtube, youtube videos, cited videos, youtube shorts, video citations, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
 synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, videos in AI answers, citations dropping, page no longer cited, decay tab, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
 plan: all
-updated: 2026-12-23
+updated: 2026-12-24
 last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.3.0
@@ -59,7 +59,7 @@ This card lists the main forums and review sites of each market your answers wer
 
 ## Top Sources and the source choice
 
-The **Top Sources** card has seven tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social** and **Decay**. It opens on **URLs**.
+The **Top Sources** card has eight tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social**, **Decay** and **Google vs AI**. It opens on **URLs**. **Google vs AI** puts each of your pages' Google position and clicks from Search Console beside its AI citations.
 
 Above the Domains and URLs tables, four buttons choose which sources they list:
 

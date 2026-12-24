@@ -3520,7 +3520,7 @@
         "which subreddits AI cites"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "sections": [
         {
           "heading": null,
@@ -3552,7 +3552,7 @@
         },
         {
           "heading": "Top Sources and the source choice",
-          "text": "The **Top Sources** card has seven tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social** and **Decay**. It opens on **URLs**.\n\nAbove the Domains and URLs tables, four buttons choose which sources they list:\n\n- **You**: your brand's own domains. The **Citations** card on Overview opens the page here.\n- **Competitors**: the domains of the competitors you track.\n- **Third-Party**: every other site.\n- **All** (the default): every source.\n\nThe choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list**, **YouTube** or **Social**."
+          "text": "The **Top Sources** card has eight tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social**, **Decay** and **Google vs AI**. It opens on **URLs**. **Google vs AI** puts each of your pages' Google position and clicks from Search Console beside its AI citations.\n\nAbove the Domains and URLs tables, four buttons choose which sources they list:\n\n- **You**: your brand's own domains. The **Citations** card on Overview opens the page here.\n- **Competitors**: the domains of the competitors you track.\n- **Third-Party**: every other site.\n- **All** (the default): every source.\n\nThe choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list**, **YouTube** or **Social**."
         },
         {
           "heading": "The Domains tab",

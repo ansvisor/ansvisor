@@ -21517,6 +21517,51 @@
         "noneCited": "No source cited",
         "close": "Close"
       }
+    },
+    "googleVsAi": {
+      "tab": "Google vs AI",
+      "readError": "Couldn't load Google vs AI",
+      "filter": {
+        "all": "All pages"
+      },
+      "label": {
+        "googleOnly": "Google only",
+        "aiOnly": "AI only",
+        "both": "Strong on both"
+      },
+      "lead": "<b>{pages, plural, one {# page} other {# pages}}</b> {pages, plural, one {ranks} other {rank}} on Google's first page and brought <b>{clicks, plural, one {# click} other {# clicks}}</b> in 28 days, but no AI answer cites {pages, plural, one {it} other {them}}. Start with these.",
+      "showThem": "Show them",
+      "summary": "{pages, plural, one {# page} other {# pages}} · {googleOnly} Google only · {aiOnly} AI only · {both} strong on both",
+      "summaryNone": "No page to compare",
+      "method": "A page is strong on Google when its average position over the 28 days is 10 or better and it got at least 10 clicks. It is strong on AI when a tracked AI answer cited it at least once in the same days. Checkout, login and legal pages are left out. Read from the Search Console data and citations Ansvisor already stores.",
+      "weakOnBoth": "{count, plural, one {# more page is} other {# more pages are}} weak on both and not listed.",
+      "window": "Last 28 days of Search Console data ({from} – {to}). The date range above doesn't apply here; the other filters apply to AI citations.",
+      "columns": {
+        "page": "Page",
+        "google": "Google",
+        "googleSub": "Avg. position · clicks",
+        "ai": "AI citations",
+        "aiSub": "Same 28 days",
+        "status": "Status",
+        "action": "Action"
+      },
+      "clicks": "{count, plural, one {# click} other {# clicks}}",
+      "answers": "in {answers, plural, one {# answer} other {# answers}} · {platforms, plural, one {# platform} other {# platforms}}",
+      "notCited": "Not cited",
+      "notInSearchConsole": "Not in Search Console",
+      "optimize": "Optimize",
+      "openPage": "Open the page",
+      "notConnected": "Connect Search Console to compare Google and AI",
+      "notConnectedBody": "See which of your pages already rank on Google but aren't cited by AI answers. They are the fastest pages to win, because the content already works.",
+      "connect": "Connect",
+      "notSynced": "Search Console data is on its way",
+      "notSyncedBody": "The first sync can take up to a day. Your pages show here once Google's figures arrive.",
+      "promptFilter": "Google vs AI looks at all prompts",
+      "promptFilterBody": "Clear the prompt filter to compare your pages on Google and in AI answers.",
+      "empty": "No page to compare in these 28 days",
+      "emptyBody": "None of your pages ranks on Google's first page with clicks or is cited by a tracked AI answer yet.",
+      "emptyView": "No page in this view",
+      "emptyViewBody": "Pick All pages to see the others."
     }
   },
   "shopping": {
