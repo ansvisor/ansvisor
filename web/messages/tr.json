@@ -23532,7 +23532,10 @@
           "scim_token_revoked": "SCIM token'ını iptal etti",
           "member_team_changed": "Bir kişinin ekibini değiştirdi",
           "scim_group_mapped": "Bir SCIM grubunu {role} rolüne eşledi",
-          "scim_group_unmapped": "Bir SCIM grubunu kullanmayı bıraktı"
+          "scim_group_unmapped": "Bir SCIM grubunu kullanmayı bıraktı",
+          "google_workspace_connected": "Google Workspace'i bağladı",
+          "google_workspace_disconnected": "Google Workspace bağlantısını kesti",
+          "google_workspace_removals_confirmed": "{count, plural, other {Google Workspace'ten # kişinin kaldırılmasını onayladı}}"
         },
         "brand": {
           "created": "Bir marka oluşturdu",
@@ -25806,7 +25809,8 @@
         "ssoText": "SCIM, şirketiniz üzerinden giriş yapacak kişileri ekler. Giriş ve güvenlik bölümünden bağlamamızı isteyin.",
         "openSso": "Giriş ve güvenlik'i aç",
         "token": "SCIM token'ı oluşturun",
-        "groups": "Grupları ekiplerle ve rollerle eşleyin"
+        "groups": "Grupları ekiplerle ve rollerle eşleyin",
+        "tokenOrGoogle": "SCIM token'ı oluşturun veya Google Workspace'i bağlayın"
       },
       "connection": "Bağlantı",
       "active": "Etkin",
@@ -25847,7 +25851,8 @@
       "errors": {
         "plan": "SCIM, Enterprise planıyla gelir.",
         "no_sso": "Önce şirket hesabıyla girişi bağlayın.",
-        "failed": "SCIM token'ı değiştirilemedi. Tekrar deneyin."
+        "failed": "SCIM token'ı değiştirilemedi. Tekrar deneyin.",
+        "google_connected": "Önce Google Workspace'in bağlantısını kesin: bir çalışma alanının tek kaynağı olur."
       },
       "groups": {
         "title": "Gruplar",
@@ -25928,7 +25933,10 @@
           "group_members_added": "Gruba kişi eklendi",
           "group_members_removed": "Gruptan kişi çıkarıldı",
           "access_changed": "Ekip ve rol verildi",
-          "other": "Diğer"
+          "other": "Diğer",
+          "sync_finished": "Senkron bitti",
+          "sync_failed": "Senkron durdu",
+          "sync_paused": "Senkron bekliyor"
         },
         "results": {
           "removed": "Erişim kaldırıldı, geçmiş duruyor",
@@ -25936,12 +25944,137 @@
           "token": "Sonu …{lastFour}",
           "access": "{role} · {team}",
           "accessNoTeam": "{role} · ekip yok",
-          "done": "Tamam"
+          "done": "Tamam",
+          "sync": "{added} eklendi · {removed} kaldırıldı · {changed} değişti"
         },
         "reasons": {
           "other_domain": "E-posta şirket giriş alan adlarınızın dışında",
           "last_admin": "Çalışma alanının son Admin’i olarak korundu",
-          "other": "Yapılmadı"
+          "other": "Yapılmadı",
+          "many_removals": "Çok kişiyi kaldıracaktı: bir Admin'in onayını bekliyor",
+          "not_authorized": "Google reddetti: yönetici rolünü kontrol edin",
+          "not_configured": "Bu kurulumda ayarlanmadı",
+          "rate_limited": "Google yoğundu",
+          "unreachable": "Google'a ulaşılamadı",
+          "no_sso": "Şirket hesabıyla giriş bağlı değil",
+          "too_many": "Seçilen gruplarda 5.000'den fazla kişi var"
+        }
+      },
+      "leadGoogle": "Biri Okta'da, Microsoft Entra ID'de veya Google Workspace'te katılınca ya da ayrılınca Ansvisor erişimi de buna uyar. Gruplar ekibi ve rolü belirleyebilir.",
+      "google": {
+        "title": "Google Workspace",
+        "notSetUp": "Kurulmadı",
+        "copied": "Kopyalandı",
+        "copyFailed": "Kopyalanamadı. Seçip kendiniz kopyalayın.",
+        "copyAccount": "Hizmet hesabını kopyala",
+        "cancel": "Vazgeç",
+        "more": "Diğer",
+        "syncNow": "Şimdi senkronla",
+        "disconnect": "Bağlantıyı kes",
+        "disconnected": "Google Workspace bağlantısı kesildi",
+        "connected": "{count, plural, other {Bağlandı: Ansvisor # grubu okuyabiliyor. Şimdi Ansvisor'a erişecek grupları işaretleyin.}}",
+        "synced": "Senkronlandı: {added} eklendi, {removed} kaldırıldı, {changed} değişti",
+        "source": {
+          "title": "Kişiler nereden geliyor",
+          "scim": "Okta veya Microsoft Entra ID",
+          "scimText": "Kimlik sağlayıcınız değişiklikleri oldukları anda SCIM ile Ansvisor'a gönderir.",
+          "scimButton": "Token oluştur",
+          "google": "Google Workspace",
+          "googleText": "Ansvisor, seçtiğiniz grupları Google dizininizden her saat okur. Yalnız okuma.",
+          "googleButton": "Bağla",
+          "one": "Bir çalışma alanında tek kaynak olur; böylece iki dizin aynı kişileri değiştirmez."
+        },
+        "connect": {
+          "title": "Google Workspace'i bağlayın",
+          "description": "Bunu bir süper yönetici Google Admin konsolunda bir kez yapar. Ansvisor kullanıcıları ve grupları yalnız okuyabilir; şifrenizi ya da anahtarınızı almaz.",
+          "step1": "Yalnız okuma yetkili bir yönetici rolü oluşturun",
+          "step1Text": "<link>Account › Admin roles</link> bölümünde “Ansvisor directory reader” adında bir rol oluşturun. Admin API privileges altında yalnız <b>Users › Read</b> ve <b>Groups › Read</b> kutularını işaretleyin.",
+          "step2": "Rolü Ansvisor'ın hizmet hesabına verin",
+          "step2Text": "Rolü açın, <b>Assign service accounts</b>'u seçin ve şunu yapıştırın:",
+          "step3": "Müşteri kimliğinizi yapıştırın",
+          "step3Text": "<link>Account › Account settings</link> içinde bulunur ve C01ab2cd3 gibi görünür.",
+          "customerId": "Müşteri kimliği",
+          "takeBack": "Erişimi istediğiniz zaman geri almak için rolü Google'da hizmet hesabından kaldırın.",
+          "submit": "Kontrol et ve devam et"
+        },
+        "status": {
+          "ok": "Bağlandı",
+          "pending": "Grup seçin",
+          "failed": "Senkron durdu",
+          "paused": "Sizi bekliyor"
+        },
+        "when": {
+          "pending": "Bağlandı. Henüz bir şey senkronlanmadı.",
+          "ok": "Senkronlandı: {time}",
+          "lastGood": "Son başarılı senkron: {time}",
+          "never": "Henüz senkronlanmadı"
+        },
+        "facts": {
+          "customerId": "Müşteri kimliği",
+          "people": "Google'dan gelen kişiler",
+          "connected": "Bağlandı",
+          "connectedBy": "{date} tarihinde {name} tarafından"
+        },
+        "removed": "Biri Google'da askıya alındığında, silindiğinde veya gruplarınızdan çıktığında",
+        "removedText": "Erişimi bir sonraki senkronda biter. Çalışmaları, yorumları ve geçmişi kalır.",
+        "removeAccess": "Erişimi kaldır",
+        "failed": {
+          "title": "Ansvisor Google dizininizi okuyamıyor",
+          "not_authorized": "Google reddetti. Yönetici rolü Ansvisor'ın hizmet hesabından alınmış olabilir.",
+          "no_sso": "Şirket hesabıyla giriş artık bağlı değil.",
+          "other": "Google beklenen yanıtı vermedi.",
+          "nothingChanged": "Kimse eklenmedi veya kaldırılmadı: yeniden çalışana kadar kişiler olduğu gibi kalır.",
+          "checkSetup": "Kurulumu kontrol et",
+          "retry": "Tekrar dene"
+        },
+        "paused": {
+          "title": "{count, plural, other {Bir senkron # kişiyi kaldırmak istiyor}}",
+          "text": "Bu olağandan fazla, bu yüzden sizi bekliyor. Grupları Google'da yanlışlıkla boşaltan ya da taşıyan olmadığını kontrol edin.",
+          "confirm": "{count} kişiyi kaldır",
+          "keep": "Siz onaylayana kadar kimse eklenmez veya kaldırılmaz; saatlik senkron beklemeye devam eder."
+        },
+        "disconnectDialog": {
+          "title": "Google Workspace'in bağlantısı kesilsin mi?",
+          "description": "Ansvisor Google dizininizi okumayı bırakır.",
+          "keep": "{count, plural, other {Google'dan gelen # kişi erişimini, ekibini ve rolünü korur. Bunları Üyeler bölümünden değiştirin.}}",
+          "nobody": "Bundan sonra kimse eklenmez veya kaldırılmaz.",
+          "role": "Sonra rolü Google'da Ansvisor'ın hizmet hesabından da kaldırın."
+        },
+        "groups": {
+          "title": "Gruplar",
+          "tipPick": "Yalnız işaretlediğiniz gruplardaki kişiler Ansvisor'a erişir. Ansvisor dizininizden başka hiçbir şey okumaz.",
+          "tipOrder": "İşaretli her grup, kişilerine bir ekip ve rol verir. Birden fazla gruptaki kişi, listede en üstteki grubunkini alır (önce 1).",
+          "tipLeave": "İşaretli tüm gruplardan çıkan kişi bir sonraki senkronda erişimini kaybeder.",
+          "count": "{count} gruptan {picked} tanesi kullanılıyor",
+          "loading": "Gruplar Google'dan yükleniyor…",
+          "empty": "Google bu çalışma alanı için henüz grup listelemiyor.",
+          "search": "Grup ara",
+          "use": "Kullan",
+          "columns": {
+            "group": "Google grubu"
+          },
+          "pickLabel": "{name} grubunu kullan",
+          "unpickLabel": "{name} grubunu kullanmayı bırak",
+          "unpicked": "{name} artık kimseye erişim vermiyor",
+          "firstSync": "Kişiler ilk senkronda erişim alır. E-postaları şirket giriş alan adlarınızda olmalı.",
+          "unpickTitle": "“{name}” kullanılmasın mı?",
+          "unpickText": "Bu gruptaki kişiler, diğer işaretli grupları sayesinde erişimini korur. Hiçbirinde olmayanlar bir sonraki senkronda erişimini kaybeder.",
+          "unpick": "Kullanmayı bırak"
+        },
+        "errors": {
+          "plan": "Kişi eşitleme Enterprise planıyla gelir.",
+          "no_sso": "Önce şirket hesabıyla girişi bağlayın.",
+          "scim_token": "Önce SCIM token'ını iptal edin: bir çalışma alanının tek kaynağı olur.",
+          "not_configured": "Google Workspace bu kurulumda henüz ayarlanmadı.",
+          "invalid": "Müşteri kimliğini kontrol edin: harf ve rakamlardan oluşur, C01ab2cd3 gibi.",
+          "not_authorized": "Google reddetti. Rolün Users › Read ve Groups › Read yetkilerine sahip olduğunu ve hizmet hesabına atandığını kontrol edin. Yeni bir rolün çalışması birkaç dakika sürebilir.",
+          "not_found": "Google bu müşteri kimliğini ya da grubu tanımıyor.",
+          "rate_limited": "Google yoğun. Bir dakika sonra tekrar deneyin.",
+          "unreachable": "Google'a ulaşılamadı. Tekrar deneyin.",
+          "connected": "Google Workspace zaten bağlı.",
+          "not_connected": "Google Workspace bağlı değil.",
+          "busy": "Az önce senkronlandı. Bir dakika sonra tekrar deneyin.",
+          "failed": "Bir şeyler ters gitti. Tekrar deneyin."
         }
       }
     },

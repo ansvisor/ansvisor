@@ -23375,7 +23375,10 @@
           "scim_token_revoked": "Hat das SCIM-Token widerrufen",
           "member_team_changed": "Hat das Team einer Person geändert",
           "scim_group_mapped": "Hat eine SCIM-Gruppe {role} zugeordnet",
-          "scim_group_unmapped": "Verwendet eine SCIM-Gruppe nicht mehr"
+          "scim_group_unmapped": "Verwendet eine SCIM-Gruppe nicht mehr",
+          "google_workspace_connected": "Hat Google Workspace verbunden",
+          "google_workspace_disconnected": "Hat Google Workspace getrennt",
+          "google_workspace_removals_confirmed": "{count, plural, one {Hat das Entfernen von # Person aus Google Workspace bestätigt} other {Hat das Entfernen von # Personen aus Google Workspace bestätigt}}"
         },
         "brand": {
           "created": "Eine Marke angelegt",
@@ -25649,7 +25652,8 @@
         "ssoText": "SCIM fügt Personen hinzu, die sich dann über Ihr Unternehmen anmelden. Bitten Sie uns unter Anmeldung & Sicherheit, sie zu verbinden.",
         "openSso": "Anmeldung & Sicherheit öffnen",
         "token": "Ein SCIM-Token erstellen",
-        "groups": "Gruppen Teams und Rollen zuordnen"
+        "groups": "Gruppen Teams und Rollen zuordnen",
+        "tokenOrGoogle": "Ein SCIM-Token erstellen oder Google Workspace verbinden"
       },
       "connection": "Verbindung",
       "active": "Aktiv",
@@ -25690,7 +25694,8 @@
       "errors": {
         "plan": "SCIM ist im Enterprise-Tarif enthalten.",
         "no_sso": "Verbinden Sie zuerst die Anmeldung mit Firmenkonto.",
-        "failed": "Das SCIM-Token konnte nicht geändert werden. Versuchen Sie es erneut."
+        "failed": "Das SCIM-Token konnte nicht geändert werden. Versuchen Sie es erneut.",
+        "google_connected": "Trennen Sie zuerst Google Workspace: Ein Workspace hat nur eine Quelle."
       },
       "groups": {
         "title": "Gruppen",
@@ -25771,7 +25776,10 @@
           "group_members_added": "Gruppenmitglieder hinzugefügt",
           "group_members_removed": "Gruppenmitglieder entfernt",
           "access_changed": "Team und Rolle gesetzt",
-          "other": "Sonstiges"
+          "other": "Sonstiges",
+          "sync_finished": "Sync abgeschlossen",
+          "sync_failed": "Sync gestoppt",
+          "sync_paused": "Sync wartet"
         },
         "results": {
           "removed": "Zugang entfernt, Verlauf bleibt",
@@ -25779,12 +25787,137 @@
           "token": "Endet auf …{lastFour}",
           "access": "{role} · {team}",
           "accessNoTeam": "{role} · kein Team",
-          "done": "Erledigt"
+          "done": "Erledigt",
+          "sync": "{added} hinzugefügt · {removed} entfernt · {changed} geändert"
         },
         "reasons": {
           "other_domain": "E-Mail außerhalb Ihrer Anmelde-Domains",
           "last_admin": "Als letzter Admin des Workspace behalten",
-          "other": "Nicht ausgeführt"
+          "other": "Nicht ausgeführt",
+          "many_removals": "Würde viele Personen entfernen: wartet auf einen Admin",
+          "not_authorized": "Google hat abgelehnt: Admin-Rolle prüfen",
+          "not_configured": "Auf dieser Installation nicht eingerichtet",
+          "rate_limited": "Google war ausgelastet",
+          "unreachable": "Google nicht erreichbar",
+          "no_sso": "Anmeldung mit Firmenkonto ist nicht verbunden",
+          "too_many": "Über 5.000 Personen in den gewählten Gruppen"
+        }
+      },
+      "leadGoogle": "Wenn jemand in Okta, Microsoft Entra ID oder Google Workspace hinzukommt oder geht, folgt der Ansvisor-Zugang. Gruppen können Team und Rolle festlegen.",
+      "google": {
+        "title": "Google Workspace",
+        "notSetUp": "Nicht eingerichtet",
+        "copied": "Kopiert",
+        "copyFailed": "Kopieren fehlgeschlagen. Markieren und selbst kopieren.",
+        "copyAccount": "Dienstkonto kopieren",
+        "cancel": "Abbrechen",
+        "more": "Mehr",
+        "syncNow": "Jetzt synchronisieren",
+        "disconnect": "Trennen",
+        "disconnected": "Google Workspace getrennt",
+        "connected": "{count, plural, one {Verbunden: Ansvisor kann # Gruppe lesen. Wählen Sie als Nächstes die Gruppen aus, die Ansvisor erhalten.} other {Verbunden: Ansvisor kann # Gruppen lesen. Wählen Sie als Nächstes die Gruppen aus, die Ansvisor erhalten.}}",
+        "synced": "Synchronisiert: {added} hinzugefügt, {removed} entfernt, {changed} geändert",
+        "source": {
+          "title": "Woher die Personen kommen",
+          "scim": "Okta oder Microsoft Entra ID",
+          "scimText": "Ihr Identitätsanbieter sendet Änderungen per SCIM an Ansvisor, sobald sie passieren.",
+          "scimButton": "Token erstellen",
+          "google": "Google Workspace",
+          "googleText": "Ansvisor liest die gewählten Gruppen stündlich aus Ihrem Google-Verzeichnis. Nur lesend.",
+          "googleButton": "Verbinden",
+          "one": "Eine Quelle pro Workspace, damit zwei Verzeichnisse nie dieselben Personen ändern."
+        },
+        "connect": {
+          "title": "Google Workspace verbinden",
+          "description": "Ein Super-Admin richtet das einmalig in der Google Admin-Konsole ein. Ansvisor erhält Lesezugriff auf Nutzer und Gruppen, aber kein Passwort und keinen Schlüssel von Ihnen.",
+          "step1": "Schreibgeschützte Admin-Rolle erstellen",
+          "step1Text": "Erstellen Sie unter <link>Account › Admin roles</link> eine Rolle namens „Ansvisor directory reader“. Aktivieren Sie unter Admin API privileges nur <b>Users › Read</b> und <b>Groups › Read</b>.",
+          "step2": "Dem Dienstkonto von Ansvisor zuweisen",
+          "step2Text": "Öffnen Sie die Rolle, wählen Sie <b>Assign service accounts</b> und fügen Sie Folgendes ein:",
+          "step3": "Kunden-ID einfügen",
+          "step3Text": "Sie steht unter <link>Account › Account settings</link> und sieht aus wie C01ab2cd3.",
+          "customerId": "Kunden-ID",
+          "takeBack": "Um den Zugriff jederzeit zu entziehen, entfernen Sie in Google die Rolle vom Dienstkonto.",
+          "submit": "Prüfen und weiter"
+        },
+        "status": {
+          "ok": "Verbunden",
+          "pending": "Gruppen wählen",
+          "failed": "Sync gestoppt",
+          "paused": "Wartet auf Sie"
+        },
+        "when": {
+          "pending": "Verbunden. Noch nichts synchronisiert.",
+          "ok": "Synchronisiert {time}",
+          "lastGood": "Letzter erfolgreicher Sync {time}",
+          "never": "Noch nicht synchronisiert"
+        },
+        "facts": {
+          "customerId": "Kunden-ID",
+          "people": "Personen aus Google",
+          "connected": "Verbunden",
+          "connectedBy": "{date} von {name}"
+        },
+        "removed": "Wenn jemand in Google gesperrt oder gelöscht wird oder Ihre Gruppen verlässt",
+        "removedText": "Der Zugang endet beim nächsten Sync. Arbeit, Kommentare und Verlauf bleiben erhalten.",
+        "removeAccess": "Zugang entfernen",
+        "failed": {
+          "title": "Ansvisor kann Ihr Google-Verzeichnis nicht lesen",
+          "not_authorized": "Google hat abgelehnt. Die Admin-Rolle wurde dem Dienstkonto von Ansvisor möglicherweise entzogen.",
+          "no_sso": "Die Anmeldung mit Firmenkonto ist nicht mehr verbunden.",
+          "other": "Google hat nicht wie erwartet geantwortet.",
+          "nothingChanged": "Niemand wurde hinzugefügt oder entfernt: Die Personen bleiben unverändert, bis es wieder funktioniert.",
+          "checkSetup": "Einrichtung prüfen",
+          "retry": "Erneut versuchen"
+        },
+        "paused": {
+          "title": "{count, plural, one {Ein Sync will # Person entfernen} other {Ein Sync will # Personen entfernen}}",
+          "text": "Das ist mehr als üblich, deshalb wartet er auf Sie. Prüfen Sie, dass niemand in Google versehentlich Gruppen geleert oder verschoben hat.",
+          "confirm": "{count} entfernen",
+          "keep": "Bis Sie das tun, wird niemand hinzugefügt oder entfernt, und der stündliche Sync wartet weiter."
+        },
+        "disconnectDialog": {
+          "title": "Google Workspace trennen?",
+          "description": "Ansvisor liest Ihr Google-Verzeichnis nicht mehr.",
+          "keep": "{count, plural, one {Die # Person aus Google behält Zugang, Team und Rolle. Ändern Sie das unter Mitglieder.} other {Die # Personen aus Google behalten Zugang, Team und Rolle. Ändern Sie das unter Mitglieder.}}",
+          "nobody": "Ab jetzt wird niemand mehr hinzugefügt oder entfernt.",
+          "role": "Entfernen Sie danach auch in Google die Rolle vom Dienstkonto von Ansvisor."
+        },
+        "groups": {
+          "title": "Gruppen",
+          "tipPick": "Nur Personen in den gewählten Gruppen erhalten Ansvisor. Ansvisor liest sonst nichts aus Ihrem Verzeichnis.",
+          "tipOrder": "Jede gewählte Gruppe gibt ihren Personen ein Team und eine Rolle. Wer in mehreren ist, erhält die oberste in der Liste (1 zuerst).",
+          "tipLeave": "Wer alle gewählten Gruppen verlässt, verliert den Zugang beim nächsten Sync.",
+          "count": "{picked} von {count} Gruppen verwendet",
+          "loading": "Gruppen werden aus Google geladen…",
+          "empty": "Google listet für diesen Workspace noch keine Gruppen auf.",
+          "search": "Gruppen suchen",
+          "use": "Verwenden",
+          "columns": {
+            "group": "Google-Gruppe"
+          },
+          "pickLabel": "{name} verwenden",
+          "unpickLabel": "{name} nicht mehr verwenden",
+          "unpicked": "{name} gibt niemandem mehr Zugang",
+          "firstSync": "Personen erhalten beim ersten Sync Zugang. Ihre E-Mail muss zu Ihren Anmelde-Domains gehören.",
+          "unpickTitle": "„{name}“ nicht mehr verwenden?",
+          "unpickText": "Die Personen behalten den Zugang über ihre anderen gewählten Gruppen. Wer in keiner ist, verliert ihn beim nächsten Sync.",
+          "unpick": "Nicht mehr verwenden"
+        },
+        "errors": {
+          "plan": "Die Bereitstellung ist im Enterprise-Tarif enthalten.",
+          "no_sso": "Verbinden Sie zuerst die Anmeldung mit Firmenkonto.",
+          "scim_token": "Widerrufen Sie zuerst das SCIM-Token: Ein Workspace hat nur eine Quelle.",
+          "not_configured": "Google Workspace ist auf dieser Installation noch nicht eingerichtet.",
+          "invalid": "Prüfen Sie die Kunden-ID: Buchstaben und Ziffern, wie C01ab2cd3.",
+          "not_authorized": "Google hat abgelehnt. Prüfen Sie, ob die Rolle Users › Read und Groups › Read hat und dem Dienstkonto zugewiesen ist. Eine neue Rolle kann einige Minuten brauchen.",
+          "not_found": "Google kennt diese Kunden-ID oder Gruppe nicht.",
+          "rate_limited": "Google ist ausgelastet. Versuchen Sie es in einer Minute erneut.",
+          "unreachable": "Google nicht erreichbar. Versuchen Sie es erneut.",
+          "connected": "Google Workspace ist bereits verbunden.",
+          "not_connected": "Google Workspace ist nicht verbunden.",
+          "busy": "Gerade erst synchronisiert. Versuchen Sie es in einer Minute erneut.",
+          "failed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
         }
       }
     },

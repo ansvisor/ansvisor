@@ -106,6 +106,21 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           };
         case 'team.scim_group_unmapped':
           return { text: t('actions.team.scim_group_unmapped'), detail: str(d.name) };
+        // Google Workspace (00687): which directory, by its customer ID.
+        case 'team.google_workspace_connected':
+          return { text: t('actions.team.google_workspace_connected'), detail: str(d.customerId) };
+        case 'team.google_workspace_disconnected':
+          return {
+            text: t('actions.team.google_workspace_disconnected'),
+            detail: str(d.customerId),
+          };
+        case 'team.google_workspace_removals_confirmed':
+          return {
+            text: t('actions.team.google_workspace_removals_confirmed', {
+              count: typeof d.removed === 'number' ? d.removed : 0,
+            }),
+            detail: null,
+          };
         case 'team.team_created':
           return { text: t('actions.team.team_created'), detail: str(d.name) };
         case 'team.team_updated':
