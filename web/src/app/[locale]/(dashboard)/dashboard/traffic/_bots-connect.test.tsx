@@ -142,6 +142,7 @@ describe('BotsSource', () => {
       fastlyLogFormat: null,
       netlifyDrain: null,
       akamaiStream: null,
+      cloudFrontFirehose: null,
     };
     createBotConnection.mockResolvedValue(created);
     const vercel = [...document.querySelectorAll('[role="radio"]')].find((r) =>
@@ -159,6 +160,47 @@ describe('BotsSource', () => {
     expect(secret?.closest('.ph-no-capture')).not.toBeNull();
     expect(page()).toContain('Format: JSON. Log sources: static, lambda.');
     expect(getBotConnections).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the Firehose endpoint, access key, log fields and stream settings for AWS CloudFront (#2166)', async () => {
+    await render();
+    await act(async () => button('Connect')!.click());
+    expect(page()).toContain('AWS bills CloudFront log delivery and Firehose by volume');
+    createBotConnection.mockResolvedValue({
+      connection: { id: 'c9', kind: 'cloudfront_firehose', createdAt: 't', lastEventAt: null },
+      secret: 'abot_cf',
+      endpoint: 'https://api.example/bots/ingest',
+      workerScript: null,
+      workerSecretName: null,
+      logpushJob: null,
+      vercelDrain: null,
+      fastlyLogFormat: null,
+      netlifyDrain: null,
+      akamaiStream: null,
+      cloudFrontFirehose: {
+        endpoint: 'https://api.example/bots/ingest',
+        accessKey: 'abot_cf',
+        region: 'us-east-1',
+        contentEncoding: 'GZIP',
+        bufferSizeMiB: 1,
+        bufferIntervalSeconds: 60,
+        outputFormat: 'JSON',
+        fields: ['timestamp(ms)', 'c-ip', 'cs(User-Agent)'],
+      },
+    } satisfies NewBotConnection);
+    const cloudFront = [...document.querySelectorAll('[role="radio"]')].find((r) =>
+      r.textContent?.includes('AWS CloudFront'),
+    ) as HTMLElement;
+    await act(async () => cloudFront.click());
+    await act(async () => button('Create connection')!.click());
+    expect(createBotConnection).toHaveBeenCalledWith('b1', 'cloudfront_firehose');
+    expect(page()).toContain('Amazon Data Firehose stream with Direct PUT');
+    expect(page()).toContain('timestamp(ms), c-ip, cs(User-Agent)');
+    expect(page()).toContain(
+      'Firehose stream in us-east-1. Content encoding: GZIP. Buffer hints: 1 MiB, 60 seconds.',
+    );
+    const key = [...document.querySelectorAll('pre')].find((pre) => pre.textContent === 'abot_cf');
+    expect(key?.closest('.ph-no-capture')).not.toBeNull();
   });
 
   // The server reads caps of 0 without an active plan (noPlan): the plan it was on decides.
@@ -220,6 +262,7 @@ describe('BotsSource', () => {
       fastlyLogFormat: null,
       netlifyDrain: null,
       akamaiStream: null,
+      cloudFrontFirehose: null,
     } satisfies NewBotConnection);
     getBotConnections.mockResolvedValue({ error: 'Server error: 502' });
     await act(async () => button('Create connection')!.click());
@@ -246,6 +289,7 @@ describe('BotsSource', () => {
       fastlyLogFormat: null,
       netlifyDrain: null,
       akamaiStream: null,
+      cloudFrontFirehose: null,
     } satisfies NewBotConnection);
     await act(async () => button('Create connection')!.click());
     expect(createBotConnection).toHaveBeenCalledWith('b1', 'cloudflare_worker');
@@ -272,6 +316,7 @@ describe('BotsSource', () => {
       fastlyLogFormat: null,
       netlifyDrain: null,
       akamaiStream: null,
+      cloudFrontFirehose: null,
     } satisfies NewBotConnection);
     const logpush = [...document.querySelectorAll('[role="radio"]')].find((r) =>
       r.textContent?.includes('Cloudflare Logpush'),
@@ -388,6 +433,7 @@ describe('BotsDialog: any server, by webhook or a log file (#2170)', () => {
       fastlyLogFormat: null,
       netlifyDrain: null,
       akamaiStream: null,
+      cloudFrontFirehose: null,
     } satisfies NewBotConnection);
     const webhook = [...document.querySelectorAll('[role="radio"]')].find((r) =>
       r.textContent?.includes('Any server (webhook)'),
@@ -427,6 +473,7 @@ describe('BotsDialog: any server, by webhook or a log file (#2170)', () => {
         headers: ['Authorization: Bearer abot_s3cret'],
       },
       akamaiStream: null,
+      cloudFrontFirehose: null,
     } satisfies NewBotConnection);
     await act(async () => {
       root.render(

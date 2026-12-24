@@ -37,6 +37,7 @@ import { WORKER_SECRET_NAME, buildWorkerScript } from '../lib/bot-worker-script.
 import {
   FASTLY_LOG_FORMAT,
   akamaiDataStream,
+  cloudFrontFirehose,
   logpushJob,
   netlifyLogDrain,
   vercelDrain,
@@ -165,6 +166,8 @@ router.post('/connections/:brandId', async (req, res) => {
       fastlyLogFormat: kind === 'fastly_log_stream' ? FASTLY_LOG_FORMAT : null,
       netlifyDrain: kind === 'netlify_log_drain' ? netlifyLogDrain({ endpoint, secret }) : null,
       akamaiStream: kind === 'akamai_datastream' ? akamaiDataStream({ endpoint, secret }) : null,
+      cloudFrontFirehose:
+        kind === 'cloudfront_firehose' ? cloudFrontFirehose({ endpoint, secret }) : null,
     });
   } catch (error) {
     return fail(req, res, error, 'create the AI bot connection');

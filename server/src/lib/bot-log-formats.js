@@ -22,6 +22,11 @@
  *     with the documented fields: user_agent, ip, url (a full address, or a
  *     path) or host and path, status, time (RFC 3339, or seconds or
  *     milliseconds since the epoch) and country (two letters, optional).
+ *   * AWS CloudFront (cloudfront_firehose, #2166): standard logging v2 in
+ *     JSON, delivered by Amazon Data Firehose to an HTTP endpoint. The body
+ *     is Firehose's envelope, { requestId, timestamp, records: [{ data }] },
+ *     each record's data a base64 chunk of CloudFront JSON lines with the
+ *     fields in CLOUDFRONT_LOG_FIELDS (bot-sender-setup.js).
  *   * An uploaded access log (log_upload, #2170, #3456): the combined log
  *     format (Apache's and nginx's default), the common log format, IIS W3C
  *     extended logs (`#Fields:` header), Caddy JSON access logs, or the same
@@ -463,6 +468,90 @@ export async function readAkamaiBody(text) {
   return { records: lines.length, requests };
 }
 
+/** A CloudFront value: '-' is "none", and the user agent is URL-encoded. */
+function cloudFrontValue(value) {
+  if (value === undefined || value === null || value === '' || value === '-') return undefined;
+  return value;
+}
+
+function cloudFrontDecode(value) {
+  if (typeof value !== 'string') return value;
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+/** A CloudFront log line's time: `timestamp(ms)`, or its date and time (UTC). */
+function cloudFrontTime(line) {
+  const ms = cloudFrontValue(line['timestamp(ms)']);
+  if (ms !== undefined) return /^\d+$/.test(String(ms)) ? isoTime(Number(ms)) : undefined;
+  const date = cloudFrontValue(line.date);
+  const time = cloudFrontValue(line.time);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') || !/^\d{2}:\d{2}:\d{2}$/.test(time ?? '')) {
+    return undefined;
+  }
+  return isoTime(`${date}T${time}Z`);
+}
+
+/** A CloudFront standard log v2 JSON line, as a request. */
+function cloudFrontRequest(line) {
+  // x-host-header is the Host the viewer asked for (the brand's domain);
+  // cs(Host) is the distribution's own cloudfront.net name.
+  const host = cloudFrontValue(line['x-host-header']) ?? cloudFrontValue(line['cs(Host)']);
+  const stem = cloudFrontValue(line['cs-uri-stem']);
+  const query = cloudFrontValue(line['cs-uri-query']);
+  const path = stem ? `${stem}${query ? `?${query}` : ''}` : '/';
+  const status = Number(line['sc-status']);
+  return {
+    userAgent: cloudFrontDecode(cloudFrontValue(line['cs(User-Agent)'])),
+    ip: cloudFrontValue(line['c-ip']),
+    url: typeof host === 'string' ? `https://${host}${path}` : path,
+    status: Number.isFinite(status) ? status : line['sc-status'],
+    at: cloudFrontTime(line),
+    country: cloudFrontValue(line['c-country']),
+  };
+}
+
+/**
+ * AWS CloudFront through Amazon Data Firehose (#2166): the Firehose envelope
+ * (above). A record's data may hold one or several log lines. A body that
+ * isn't an envelope, or a record that isn't base64 JSON lines (Firehose's
+ * "Test with demo data" sends stock tickers), reads as no requests.
+ */
+export async function readCloudFrontBody(text) {
+  let envelope;
+  try {
+    envelope = JSON.parse(text || '{}');
+  } catch {
+    return { records: 0, requests: [] };
+  }
+  const chunks = Array.isArray(envelope?.records) ? envelope.records : [];
+  const lines = [];
+  for (const chunk of chunks) {
+    if (typeof chunk?.data !== 'string') continue;
+    for (const line of Buffer.from(chunk.data, 'base64').toString('utf8').split('\n')) {
+      if (line.trim()) lines.push(line.trim());
+    }
+    if (lines.length > MAX_LOG_LINES) throw tooManyLines(lines.length);
+  }
+  const requests = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (i > 0 && i % PARSE_SLICE === 0) await nextTurn();
+    let line;
+    try {
+      line = JSON.parse(lines[i]);
+    } catch {
+      continue; // A malformed line is left out.
+    }
+    if (!line || typeof line !== 'object' || !('cs(User-Agent)' in line)) continue;
+    const request = cloudFrontRequest(line);
+    if (request.at !== undefined) requests.push(request);
+  }
+  return { records: lines.length, requests };
+}
+
 const READERS = {
   cloudflare_worker: readWorkerBody,
   cloudflare_logpush: readLogpushBody,
@@ -471,6 +560,7 @@ const READERS = {
   fastly_log_stream: readFastlyBody,
   netlify_log_drain: readNetlifyBody,
   akamai_datastream: readAkamaiBody,
+  cloudfront_firehose: readCloudFrontBody,
   log_upload: readUploadBody,
 };
 

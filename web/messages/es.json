@@ -17899,6 +17899,9 @@
       "copyUsername": "Usuario",
       "copyPassword": "Contraseña",
       "copyAkamaiFields": "Campos del conjunto de datos que registrar",
+      "copyAccessKey": "Clave de acceso",
+      "copyCloudFrontFields": "Campos de registro que seleccionar",
+      "cloudFrontSettings": "Flujo de Firehose en {region}. Codificación del contenido: GZIP. Búfer: {size} MiB, {interval} segundos. Formato de salida de CloudFront: JSON.",
       "vercelFormat": "Formato: JSON. Fuentes de log: {sources}.",
       "done": "Hecho",
       "kinds": {
@@ -17931,6 +17934,11 @@
           "name": "Akamai DataStream 2",
           "what": "Akamai DataStream 2 envía los registros de solicitudes de su propiedad a Ansvisor por HTTPS; solo se cuentan los bots de IA con user agent e IP de origen verificados.",
           "cost": "DataStream 2 forma parte de su contrato con Akamai. Todos los registros recibidos cuentan para el límite mensual de registros sin procesar, incluidas las solicitudes que no son de bots de IA."
+        },
+        "cloudfront_firehose": {
+          "name": "AWS CloudFront",
+          "what": "CloudFront envía los registros estándar de tu distribución a Ansvisor por HTTPS a través de Amazon Data Firehose; solo se cuentan los bots de IA con agente de usuario e IP de origen verificados.",
+          "cost": "AWS factura la entrega de registros de CloudFront y Firehose por volumen. Todos los registros recibidos cuentan para el límite mensual de registros sin procesar, incluidas las solicitudes que no son de bots de IA."
         },
         "log_webhook": {
           "name": "Cualquier servidor (webhook)",
@@ -17969,6 +17977,11 @@
           "En Akamai Control Center, cree un flujo de DataStream 2 para la propiedad de su sitio y marque los campos del conjunto de datos indicados abajo.",
           "Elija JSON como formato de registro y luego Custom HTTPS como destino, e introduzca la URL del endpoint indicada abajo.",
           "Ponga la autenticación en Basic con el usuario y la contraseña indicados abajo. DataStream no envía una cabecera Authorization personalizada, así que el secreto va como contraseña."
+        ],
+        "cloudfront_firehose": [
+          "En la consola de AWS, cambia a US East (N. Virginia) y crea un flujo de Amazon Data Firehose con Direct PUT como origen y HTTP endpoint como destino.",
+          "Pega la URL del endpoint y la clave de acceso de abajo, establece la codificación del contenido en GZIP y los valores de búfer de abajo, y elige un bucket de S3 para las entregas fallidas.",
+          "En CloudFront, abre la pestaña Logging de tu distribución, añade un destino de Amazon Data Firehose y elige ese flujo. Establece el formato de salida en JSON y selecciona los campos de registro de abajo."
         ],
         "log_webhook": [
           "En su emisor de registros (Vector, Fluent Bit, Logstash o su propio script), añada una salida HTTP que envíe peticiones POST al endpoint siguiente.",

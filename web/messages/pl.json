@@ -17895,6 +17895,9 @@
       "copyUsername": "Nazwa użytkownika",
       "copyPassword": "Hasło",
       "copyAkamaiFields": "Pola zestawu danych do logowania",
+      "copyAccessKey": "Klucz dostępu",
+      "copyCloudFrontFields": "Pola logu do zaznaczenia",
+      "cloudFrontSettings": "Strumień Firehose w {region}. Kodowanie treści: GZIP. Bufor: {size} MiB, {interval} s. Format wyjściowy CloudFront: JSON.",
       "vercelFormat": "Format: JSON. Źródła dzienników: {sources}.",
       "done": "Gotowe",
       "kinds": {
@@ -17927,6 +17930,11 @@
           "name": "Akamai DataStream 2",
           "what": "Akamai DataStream 2 wysyła logi żądań Twojej usługi do Ansvisor przez HTTPS; liczone są tylko boty AI ze zweryfikowanym user agentem i źródłowym adresem IP.",
           "cost": "DataStream 2 jest częścią Twojej umowy z Akamai. Wszystkie przychodzące rekordy logów wliczają się do miesięcznego limitu surowych logów, także żądania, które nie pochodzą od botów AI."
+        },
+        "cloudfront_firehose": {
+          "name": "AWS CloudFront",
+          "what": "CloudFront wysyła standardowe logi Twojej dystrybucji do Ansvisor przez HTTPS za pośrednictwem Amazon Data Firehose; liczone są tylko boty AI ze zweryfikowanym user agentem i źródłowym IP.",
+          "cost": "AWS nalicza opłaty za dostarczanie logów CloudFront i Firehose według wolumenu. Wszystkie przychodzące rekordy wliczają się do miesięcznego limitu surowych logów, także żądania, które nie pochodzą od botów AI."
         },
         "log_webhook": {
           "name": "Dowolny serwer (webhook)",
@@ -17965,6 +17973,11 @@
           "W Akamai Control Center utwórz strumień DataStream 2 dla usługi (property) swojej witryny i zaznacz poniższe pola zestawu danych.",
           "Wybierz JSON jako format logów, a następnie Custom HTTPS jako miejsce docelowe i ustaw poniższy adres URL punktu końcowego.",
           "Ustaw uwierzytelnianie na Basic z poniższą nazwą użytkownika i hasłem. DataStream nie wysyła własnego nagłówka Authorization, więc sekret jest przekazywany jako hasło."
+        ],
+        "cloudfront_firehose": [
+          "W konsoli AWS przełącz się na US East (N. Virginia) i utwórz strumień Amazon Data Firehose ze źródłem Direct PUT i miejscem docelowym HTTP endpoint.",
+          "Wklej poniższy adres URL endpointu i klucz dostępu, ustaw kodowanie treści na GZIP i poniższe wartości bufora oraz wybierz zasobnik S3 na nieudane dostawy.",
+          "W CloudFront otwórz kartę Logging swojej dystrybucji, dodaj miejsce docelowe Amazon Data Firehose i wybierz ten strumień. Ustaw format wyjściowy na JSON i zaznacz poniższe pola logu."
         ],
         "log_webhook": [
           "W swoim eksporterze logów (Vector, Fluent Bit, Logstash lub własny skrypt) dodaj wyjście HTTP wysyłające POST do poniższego punktu końcowego.",

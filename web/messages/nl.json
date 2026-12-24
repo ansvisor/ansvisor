@@ -17901,6 +17901,9 @@
       "copyUsername": "Gebruikersnaam",
       "copyPassword": "Wachtwoord",
       "copyAkamaiFields": "Datasetvelden om te loggen",
+      "copyAccessKey": "Toegangssleutel",
+      "copyCloudFrontFields": "Te selecteren logvelden",
+      "cloudFrontSettings": "Firehose-stream in {region}. Inhoudscodering: GZIP. Buffer: {size} MiB, {interval} seconden. CloudFront-uitvoerformaat: JSON.",
       "vercelFormat": "Indeling: JSON. Logbronnen: {sources}.",
       "done": "Klaar",
       "kinds": {
@@ -17933,6 +17936,11 @@
           "name": "Akamai DataStream 2",
           "what": "Akamai DataStream 2 stuurt de verzoeklogs van uw property via HTTPS naar Ansvisor; alleen AI-bots met een geverifieerde user agent en bron-IP worden geteld.",
           "cost": "DataStream 2 maakt deel uit van uw Akamai-contract. Alle binnenkomende logrecords tellen mee voor de maandelijkse limiet voor ruwe logs, ook verzoeken die geen AI-bots zijn."
+        },
+        "cloudfront_firehose": {
+          "name": "AWS CloudFront",
+          "what": "CloudFront stuurt de standaardlogs van je distributie via Amazon Data Firehose over HTTPS naar Ansvisor; alleen AI-bots met een geverifieerde user agent en bron-IP tellen mee.",
+          "cost": "AWS rekent CloudFront-logaflevering en Firehose af op volume. Alle binnenkomende logrecords tellen mee voor de maandelijkse limiet voor ruwe logs, ook verzoeken die geen AI-bots zijn."
         },
         "log_webhook": {
           "name": "Elke server (webhook)",
@@ -17971,6 +17979,11 @@
           "Maak in Akamai Control Center een DataStream 2-stream aan voor de property van uw site en vink de onderstaande datasetvelden aan.",
           "Kies JSON als logindeling, daarna Custom HTTPS als bestemming, en stel de onderstaande eindpunt-URL in.",
           "Stel Authentication in op Basic met de onderstaande gebruikersnaam en het wachtwoord. DataStream verstuurt geen aangepaste Authorization-header, dus het geheim gaat mee als wachtwoord."
+        ],
+        "cloudfront_firehose": [
+          "Schakel in de AWS-console over naar US East (N. Virginia) en maak een Amazon Data Firehose-stream met Direct PUT als bron en HTTP endpoint als bestemming.",
+          "Plak de endpoint-URL en toegangssleutel hieronder, zet de inhoudscodering op GZIP en de buffer zoals hieronder, en kies een S3-bucket voor mislukte afleveringen.",
+          "Open in CloudFront het tabblad Logging van je distributie, voeg een Amazon Data Firehose-bestemming toe en kies die stream. Zet het uitvoerformaat op JSON en selecteer de logvelden hieronder."
         ],
         "log_webhook": [
           "Voeg in uw log-shipper (Vector, Fluent Bit, Logstash of uw eigen script) een HTTP-uitvoer toe die via POST naar het onderstaande eindpunt verstuurt.",

@@ -17564,6 +17564,9 @@
       "copyUsername": "Username",
       "copyPassword": "Password",
       "copyAkamaiFields": "Data set fields to log",
+      "copyAccessKey": "Access key",
+      "copyCloudFrontFields": "Log fields to select",
+      "cloudFrontSettings": "Firehose stream in {region}. Content encoding: GZIP. Buffer hints: {size} MiB, {interval} seconds. CloudFront output format: JSON.",
       "vercelFormat": "Format: JSON. Log sources: {sources}.",
       "done": "Done",
       "kinds": {
@@ -17596,6 +17599,11 @@
           "name": "Akamai DataStream 2",
           "what": "Akamai DataStream 2 sends your property's request logs to Ansvisor over HTTPS; only AI bots with a verified user agent and source IP are counted.",
           "cost": "DataStream 2 is part of your Akamai contract. All incoming log records count toward the monthly raw-log cap, including requests that are not AI bots."
+        },
+        "cloudfront_firehose": {
+          "name": "AWS CloudFront",
+          "what": "CloudFront sends your distribution's standard logs through Amazon Data Firehose to Ansvisor over HTTPS; only AI bots with a verified user agent and source IP are counted.",
+          "cost": "AWS bills CloudFront log delivery and Firehose by volume. All incoming log records count toward the monthly raw-log cap, including requests that are not AI bots."
         },
         "log_webhook": {
           "name": "Any server (webhook)",
@@ -17634,6 +17642,11 @@
           "In Akamai Control Center, create a DataStream 2 stream for your site's property and tick the data set fields below.",
           "Choose JSON as the log format, then Custom HTTPS as the destination, and set the endpoint URL below.",
           "Set Authentication to Basic with the username and password below. DataStream won't send a custom Authorization header, so the secret goes as the password."
+        ],
+        "cloudfront_firehose": [
+          "In the AWS console, switch to US East (N. Virginia) and create an Amazon Data Firehose stream with Direct PUT as the source and HTTP endpoint as the destination.",
+          "Paste the endpoint URL and access key below, set content encoding to GZIP and the buffer hints below, and choose an S3 bucket for failed deliveries.",
+          "In CloudFront, open your distribution's Logging tab, add an Amazon Data Firehose destination and choose that stream. Set the output format to JSON and select the log fields below."
         ],
         "log_webhook": [
           "In your log shipper (Vector, Fluent Bit, Logstash or your own script), add an HTTP output that POSTs to the endpoint below.",

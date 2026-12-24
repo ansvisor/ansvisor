@@ -10,6 +10,7 @@ import {
   readJsonLinesBody,
   readLogpushBody,
   readAkamaiBody,
+  readCloudFrontBody,
   readNetlifyBody,
   readSenderBody,
   readUploadBody,
@@ -470,5 +471,89 @@ describe('readUploadBody (an uploaded access log, #2170)', () => {
     ]);
     const throughReader = await readSenderBody('log_upload', Buffer.from(fixture('caddy.jsonl')));
     expect(throughReader.requests).toHaveLength(2);
+  });
+});
+
+describe('AWS CloudFront through Amazon Data Firehose (#2166)', () => {
+  const firehose = (lines) => ({
+    requestId: 'r1',
+    timestamp: 1794990120000,
+    records: lines.map((line) => ({ data: Buffer.from(`${line}\n`).toString('base64') })),
+  });
+
+  it("reads Firehose's envelope of standard log v2 JSON lines: decodes the user agent, joins host, path and query", async () => {
+    const parsed = await readCloudFrontBody(fixture('cloudfront-firehose.json'));
+    expect(parsed).toEqual({
+      records: 4,
+      requests: [
+        {
+          userAgent:
+            'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)',
+          ip: '20.171.206.9',
+          url: 'https://www.acme.example/pricing/plans?ref=nav',
+          status: 200,
+          at: '2026-11-18T08:20:00.123Z',
+          country: 'US',
+        },
+        {
+          userAgent: expect.stringContaining('ClaudeBot/1.0'),
+          ip: '160.79.104.10',
+          url: 'https://www.acme.example/blog/cold-brew',
+          status: 304,
+          at: '2026-11-18T08:21:01.250Z',
+          country: undefined,
+        },
+        {
+          userAgent: 'Mozilla/5.0 (Macintosh) Chrome/129',
+          ip: '203.0.113.9',
+          url: 'https://d111111abcdef8.cloudfront.net/about',
+          status: 404,
+          at: '2026-11-18T08:22:00.000Z',
+          country: undefined,
+        },
+      ],
+    });
+  });
+
+  it('reads the same lines as the fixture of the log format itself, gzipped through readSenderBody', async () => {
+    const lines = fixture('cloudfront-v2.jsonl').trim().split('\n');
+    const body = gzipSync(Buffer.from(JSON.stringify(firehose(lines))));
+    const parsed = await readSenderBody('cloudfront_firehose', body);
+    expect(parsed.records).toBe(4);
+    expect(parsed.requests.map((r) => r.ip)).toEqual([
+      '20.171.206.9',
+      '160.79.104.10',
+      '203.0.113.9',
+    ]);
+  });
+
+  it("reads nothing from a body that isn't an envelope, or Firehose's demo data", async () => {
+    expect(await readCloudFrontBody('not json')).toEqual({ records: 0, requests: [] });
+    expect(await readCloudFrontBody('{"records":"x"}')).toEqual({ records: 0, requests: [] });
+    const demo = await readCloudFrontBody(
+      JSON.stringify(firehose(['{"ticker_symbol":"QXZ","sector":"HEALTHCARE","price":84.51}'])),
+    );
+    expect(demo).toEqual({ records: 1, requests: [] });
+  });
+
+  it('keeps a user agent with a malformed escape as sent', async () => {
+    const line = JSON.stringify({
+      'timestamp(ms)': '1794990000000',
+      'c-ip': '1.1.1.1',
+      'cs(User-Agent)': 'Bot%20100%',
+      'cs-uri-stem': '/',
+      'sc-status': '200',
+    });
+    const parsed = await readCloudFrontBody(JSON.stringify(firehose([line])));
+    expect(parsed.requests[0].userAgent).toBe('Bot%20100%');
+    expect(parsed.requests[0].url).toBe('/');
+  });
+
+  it('refuses a delivery past the line limit', async () => {
+    const line = JSON.stringify({ 'timestamp(ms)': '1', 'cs(User-Agent)': 'x' });
+    const chunk = Array.from({ length: MAX_LOG_LINES + 1 }, () => line).join('\n');
+    await expect(readCloudFrontBody(JSON.stringify(firehose([chunk])))).rejects.toBeInstanceOf(
+      LogTooLargeError,
+    );
   });
 });

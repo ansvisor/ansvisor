@@ -163,7 +163,7 @@ The suggested redirect is a working page: a **Similar page**, **The page above i
 
 ### AI bots reading your site
 
-From your own Cloudflare, Vercel, Fastly, Netlify, Akamai or any server's logs. Only verified bots count: the user agent and the operator's published IP ranges must both match. Today that's OpenAI's GPTBot, OAI-SearchBot and ChatGPT-User, Anthropic's ClaudeBot, Claude-SearchBot and Claude-User, Perplexity's PerplexityBot and Perplexity-User, DuckDuckGo's DuckAssistBot, and Mistral's MistralAI-Index and MistralAI-User.
+From your own Cloudflare, Vercel, Fastly, Netlify, Akamai, AWS CloudFront or any server's logs. Only verified bots count: the user agent and the operator's published IP ranges must both match. Today that's OpenAI's GPTBot, OAI-SearchBot and ChatGPT-User, Anthropic's ClaudeBot, Claude-SearchBot and Claude-User, Perplexity's PerplexityBot and Perplexity-User, DuckDuckGo's DuckAssistBot, and Mistral's MistralAI-Index and MistralAI-User.
 
 - **By bot type** — hits, pages read and last seen for **Training**, **Search index** and **User fetch**, with the bots under each.
 - **Pages AI bots read** — hits per page, and when each type last read it.
@@ -182,6 +182,7 @@ Bot counts are kept by UTC day, so the 24-hour range reads yesterday and today (
     - **Cloudflare Logpush** — Cloudflare sends only the AI bots' log lines, filtered at its edge. Nothing runs on your requests.
     - **Vercel Drain** — Vercel sends your request logs; Ansvisor keeps the AI bots and drops the rest. Vercel Pro and Enterprise only.
     - **Fastly HTTPS log stream** — Fastly sends request logs to Ansvisor over HTTPS; Ansvisor keeps only verified AI bots. All incoming records count toward the monthly raw-log cap.
+    - **AWS CloudFront** — CloudFront sends its standard logs through Amazon Data Firehose to Ansvisor over HTTPS; Ansvisor keeps only verified AI bots. All incoming records count toward the monthly raw-log cap. See [AWS CloudFront](#aws-cloudfront).
     - **Any server (webhook)** — your own log shipper (Vector, Fluent Bit, Logstash or a script) posts your access log as JSON lines; Ansvisor keeps the AI bots and drops the rest. See [Send logs from any server](#send-logs-from-any-server).
 
     Each option says what it costs on your own bill before you connect. None of them changes your site's speed.
@@ -236,6 +237,18 @@ Choose **Akamai DataStream 2** in the connection dialog. **Create connection** s
 In Akamai Control Center, create a DataStream 2 stream for your site's property. In **Data sets**, tick `reqTimeSec`, `cliIP`, `UA`, `reqHost`, `reqPath`, `queryStr`, `statusCode` and `country`. Choose **JSON** as the log format, then **Custom HTTPS** as the destination, with the endpoint URL. Set **Authentication** to **Basic** with the username and password. DataStream 2 [does not accept a custom Authorization header](https://techdocs.akamai.com/datastream2/docs/stream-custom-https), so the secret travels as the Basic authentication password.
 
 DataStream sends every request log; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges.
+
+#### AWS CloudFront
+
+Choose **AWS CloudFront** in the connection dialog. **Create connection** shows the endpoint, an access key and the log fields to copy. The access key is the connection's secret and is shown once; if it is lost, revoke the connection and create another.
+
+CloudFront sends its logs through [Amazon Data Firehose](https://docs.aws.amazon.com/firehose/latest/dev/create-destination.html#create-destination-http), set up in the AWS console with no code:
+
+1. Switch the console to **US East (N. Virginia)**: CloudFront delivers standard logs only to a Firehose stream in `us-east-1`.
+2. Create a Firehose stream with **Direct PUT** as the source and **HTTP endpoint** as the destination. Paste the endpoint URL and the access key, set **Content encoding** to **GZIP**, and set the buffer hints to **1 MiB** and **60 seconds**. Firehose needs an S3 bucket for deliveries that fail; pick one.
+3. In CloudFront, open your distribution's **Logging** tab and add a [standard log destination](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logging.html) of type **Amazon Data Firehose**, with that stream. Set the output format to **JSON** and, under **Field selection**, select `timestamp(ms)`, `c-ip`, `cs(User-Agent)`, `x-host-header`, `cs-uri-stem`, `cs-uri-query`, `sc-status` and `c-country`.
+
+Firehose sends the access key in its `X-Amz-Firehose-Access-Key` header, and Ansvisor answers each delivery with its request ID, as Firehose requires. CloudFront delivers standard logs within an hour or so. It sends every request log; all records count toward the monthly raw-log cap, and AWS bills the log delivery and Firehose by volume. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges. Firehose only delivers to HTTPS on port 443, so a self-hosted API needs a public HTTPS address.
 
 #### WordPress plugin
 

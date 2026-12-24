@@ -17905,6 +17905,9 @@
       "copyUsername": "Nom d'utilisateur",
       "copyPassword": "Mot de passe",
       "copyAkamaiFields": "Champs du jeu de données à journaliser",
+      "copyAccessKey": "Clé d'accès",
+      "copyCloudFrontFields": "Champs de journal à sélectionner",
+      "cloudFrontSettings": "Flux Firehose dans {region}. Encodage du contenu : GZIP. Tampon : {size} Mio, {interval} secondes. Format de sortie CloudFront : JSON.",
       "vercelFormat": "Format : JSON. Sources de logs : {sources}.",
       "done": "Terminé",
       "kinds": {
@@ -17937,6 +17940,11 @@
           "name": "Akamai DataStream 2",
           "what": "Akamai DataStream 2 envoie les journaux de requêtes de votre propriété à Ansvisor via HTTPS ; seuls les bots d'IA dont l'agent utilisateur et l'IP source sont vérifiés sont comptés.",
           "cost": "DataStream 2 fait partie de votre contrat Akamai. Tous les enregistrements de journaux reçus comptent dans le plafond mensuel de journaux bruts, y compris les requêtes qui ne viennent pas de bots d'IA."
+        },
+        "cloudfront_firehose": {
+          "name": "AWS CloudFront",
+          "what": "CloudFront envoie les journaux standard de votre distribution à Ansvisor en HTTPS via Amazon Data Firehose ; seuls les bots IA dont l'agent utilisateur et l'IP source sont vérifiés sont comptés.",
+          "cost": "AWS facture la livraison des journaux CloudFront et Firehose au volume. Tous les enregistrements reçus comptent dans le plafond mensuel de journaux bruts, y compris les requêtes qui ne viennent pas de bots IA."
         },
         "log_webhook": {
           "name": "N'importe quel serveur (webhook)",
@@ -17975,6 +17983,11 @@
           "Dans Akamai Control Center, créez un flux DataStream 2 pour la propriété de votre site et cochez les champs du jeu de données ci-dessous.",
           "Choisissez JSON comme format de journal, puis Custom HTTPS comme destination, et indiquez l'URL du point de terminaison ci-dessous.",
           "Réglez Authentication sur Basic avec le nom d'utilisateur et le mot de passe ci-dessous. DataStream n'envoie pas d'en-tête Authorization personnalisé : le secret sert donc de mot de passe."
+        ],
+        "cloudfront_firehose": [
+          "Dans la console AWS, passez sur US East (N. Virginia) et créez un flux Amazon Data Firehose avec Direct PUT comme source et HTTP endpoint comme destination.",
+          "Collez l'URL du point de terminaison et la clé d'accès ci-dessous, réglez l'encodage du contenu sur GZIP et le tampon comme ci-dessous, puis choisissez un compartiment S3 pour les livraisons échouées.",
+          "Dans CloudFront, ouvrez l'onglet Logging de votre distribution, ajoutez une destination Amazon Data Firehose et choisissez ce flux. Réglez le format de sortie sur JSON et sélectionnez les champs de journal ci-dessous."
         ],
         "log_webhook": [
           "Dans votre collecteur de journaux (Vector, Fluent Bit, Logstash ou votre propre script), ajoutez une sortie HTTP qui effectue un POST vers le point de terminaison ci-dessous.",

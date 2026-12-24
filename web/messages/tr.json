@@ -17893,6 +17893,9 @@
       "copyUsername": "Kullanıcı adı",
       "copyPassword": "Şifre",
       "copyAkamaiFields": "Günlüğe kaydedilecek veri kümesi alanları",
+      "copyAccessKey": "Erişim anahtarı",
+      "copyCloudFrontFields": "Seçilecek log alanları",
+      "cloudFrontSettings": "Firehose akışı {region} bölgesinde. İçerik kodlaması: GZIP. Arabellek ayarları: {size} MiB, {interval} saniye. CloudFront çıktı biçimi: JSON.",
       "vercelFormat": "Biçim: JSON. Günlük kaynakları: {sources}.",
       "done": "Bitti",
       "kinds": {
@@ -17925,6 +17928,11 @@
           "name": "Akamai DataStream 2",
           "what": "Akamai DataStream 2, property'nizin istek günlüklerini HTTPS üzerinden Ansvisor'a gönderir; yalnızca doğrulanmış bir kullanıcı aracısına ve kaynak IP'ye sahip AI botları sayılır.",
           "cost": "DataStream 2, Akamai sözleşmenize dahildir. AI botu olmayan istekler de dahil olmak üzere gelen tüm günlük kayıtları aylık ham günlük sınırına dahil edilir."
+        },
+        "cloudfront_firehose": {
+          "name": "AWS CloudFront",
+          "what": "CloudFront, dağıtımınızın standart loglarını Amazon Data Firehose üzerinden HTTPS ile Ansvisor'a gönderir; yalnızca kullanıcı aracısı ve kaynak IP'si doğrulanan AI botları sayılır.",
+          "cost": "AWS, CloudFront log teslimatını ve Firehose'u hacme göre ücretlendirir. Gelen tüm log kayıtları, AI botu olmayan istekler dahil, aylık ham log sınırına sayılır."
         },
         "log_webhook": {
           "name": "Herhangi bir sunucu (webhook)",
@@ -17963,6 +17971,11 @@
           "Akamai Control Center'da sitenizin property'si için bir DataStream 2 akışı oluşturun ve aşağıdaki veri kümesi alanlarını işaretleyin.",
           "Günlük biçimi olarak JSON'u, hedef olarak Custom HTTPS'i seçin ve aşağıdaki uç nokta URL'sini ayarlayın.",
           "Authentication'ı Basic olarak ayarlayın ve aşağıdaki kullanıcı adı ile şifreyi girin. DataStream özel bir Authorization başlığı göndermez, bu yüzden gizli anahtar şifre olarak gider."
+        ],
+        "cloudfront_firehose": [
+          "AWS konsolunda US East (N. Virginia) bölgesine geçin ve kaynağı Direct PUT, hedefi HTTP endpoint olan bir Amazon Data Firehose akışı oluşturun.",
+          "Aşağıdaki endpoint URL'sini ve erişim anahtarını yapıştırın, içerik kodlamasını GZIP yapın, aşağıdaki arabellek ayarlarını girin ve başarısız teslimatlar için bir S3 klasörü seçin.",
+          "CloudFront'ta dağıtımınızın Logging sekmesini açın, Amazon Data Firehose hedefi ekleyip bu akışı seçin. Çıktı biçimini JSON yapın ve aşağıdaki log alanlarını seçin."
         ],
         "log_webhook": [
           "Günlük ileticinizde (Vector, Fluent Bit, Logstash veya kendi betiğiniz), aşağıdaki uç noktaya POST isteği gönderen bir HTTP çıktısı ekleyin.",
