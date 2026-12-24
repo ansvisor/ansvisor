@@ -167,6 +167,8 @@ export const DEMO_GUARDED = [
   // Product catalog (catalog.js): the demo's stores are samples, so neither
   // connecting, syncing nor removing one may reach a store.
   guard('POST /catalog/sources', brandIn('body')),
+  guard('POST /catalog/shopify/start', brandIn('body')),
+  guard('POST /catalog/shopify/claim', brandIn('body')),
   guard('PUT /catalog/sources/:id/credentials', rowIn('catalog_sources', 'path')),
   guard('DELETE /catalog/sources/:id', rowIn('catalog_sources', 'path')),
   guard('POST /catalog/sources/:id/sync', rowIn('catalog_sources', 'path')),

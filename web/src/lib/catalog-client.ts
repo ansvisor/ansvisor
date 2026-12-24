@@ -144,6 +144,8 @@ export interface StoreConnector {
   kind: string;
   label: string;
   fields: StoreField[];
+  /** Connected over OAuth (Shopify, #1266): no fields, the person approves it on the platform. */
+  oauth?: boolean;
 }
 
 export type StoreError =
@@ -275,6 +277,160 @@ export function connectStore(
   input: Record<string, string>,
 ): Promise<StoreResult> {
   return storeCall('/sources', { method: 'POST', body: JSON.stringify({ brandId, kind, input }) });
+}
+
+/** Why Shopify's connection couldn't start (#1266), as the API's codes. */
+export type ShopifyStartError =
+  | 'invalid_shop'
+  | 'shop_taken'
+  | 'not_allowed'
+  | 'not_configured'
+  | 'forbidden'
+  | 'too_many'
+  | 'session'
+  | 'workspace'
+  | 'busy'
+  | 'subscription'
+  | 'failed';
+
+const SHOPIFY_KNOWN: readonly ShopifyStartError[] = [
+  'invalid_shop',
+  'shop_taken',
+  'not_allowed',
+  'not_configured',
+  'too_many',
+];
+
+/**
+ * The address on Shopify where the person approves the app for a brand
+ * (#1266): the page goes there, and Shopify sends them back to the API,
+ * which keeps the store and opens Settings › Integrations › Shopify again.
+ */
+export async function startShopifyConnect(
+  brandId: string,
+  shop: string,
+): Promise<{ ok: true; url: string } | { ok: false; code: ShopifyStartError }> {
+  try {
+    const {
+      data: { session },
+    } = await createClient().auth.getSession();
+    if (!session) return { ok: false, code: 'session' };
+    const res = await fetch(`${BROWSER_API_BASE_URL}/api/catalog/shopify/start`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({ brandId, shop }),
+    });
+    const body = (await res.json().catch(() => ({}))) as {
+      url?: string;
+      code?: string;
+      error?: string;
+    };
+    if (res.ok && body.url) return { ok: true, url: body.url };
+    const known = SHOPIFY_KNOWN.find((c) => c === body.code);
+    if (known) return { ok: false, code: known };
+    const general = apiFailure(res.status, body);
+    // A person who may see the brand but not change its catalog.
+    if (general === 'failed' && res.status === 403) return { ok: false, code: 'forbidden' };
+    return {
+      ok: false,
+      code:
+        general === 'session' ||
+        general === 'workspace' ||
+        general === 'busy' ||
+        general === 'subscription'
+          ? general
+          : 'failed',
+    };
+  } catch (err) {
+    console.error('Failed to start the Shopify connection:', err);
+    return { ok: false, code: 'failed' };
+  }
+}
+
+/** The store an install made in Shopify is for (#1266): its address, and its name and storefront. */
+export interface ShopifyClaim {
+  shop: string;
+  name: string | null;
+  domain: string | null;
+}
+
+export type ShopifyClaimError =
+  | 'expired'
+  | 'shop_taken'
+  | 'too_many'
+  | 'forbidden'
+  | 'invalid'
+  | 'session'
+  | 'workspace'
+  | 'busy'
+  | 'subscription'
+  | 'failed';
+
+const CLAIM_KNOWN: readonly ShopifyClaimError[] = ['expired', 'shop_taken', 'too_many', 'invalid'];
+
+async function claimCall<T>(
+  init: RequestInit,
+  query = '',
+): Promise<{ ok: true; body: T } | { ok: false; code: ShopifyClaimError }> {
+  try {
+    const {
+      data: { session },
+    } = await createClient().auth.getSession();
+    if (!session) return { ok: false, code: 'session' };
+    const res = await fetch(`${BROWSER_API_BASE_URL}/api/catalog/shopify/claim${query}`, {
+      ...init,
+      headers: {
+        ...init.headers,
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+      },
+    });
+    const body = (await res.json().catch(() => ({}))) as T & { code?: string; error?: string };
+    if (res.ok) return { ok: true, body };
+    const known = CLAIM_KNOWN.find((c) => c === body.code);
+    if (known) return { ok: false, code: known };
+    const general = apiFailure(res.status, body);
+    if (general === 'failed' && res.status === 403) return { ok: false, code: 'forbidden' };
+    return {
+      ok: false,
+      code:
+        general === 'session' ||
+        general === 'workspace' ||
+        general === 'busy' ||
+        general === 'subscription'
+          ? general
+          : 'failed',
+    };
+  } catch (err) {
+    console.error('Failed to reach the Shopify claim API:', err);
+    return { ok: false, code: 'failed' };
+  }
+}
+
+/** The store a claim link from a Shopify install is for. */
+export async function readShopifyClaim(
+  claim: string,
+): Promise<{ ok: true; claim: ShopifyClaim } | { ok: false; code: ShopifyClaimError }> {
+  const read = await claimCall<ShopifyClaim>(
+    { method: 'GET' },
+    `?claim=${encodeURIComponent(claim)}`,
+  );
+  return read.ok ? { ok: true, claim: read.body } : read;
+}
+
+/** Connects the store a claim link is for to a brand; its products are read right after. */
+export async function claimShopifyStore(
+  claim: string,
+  brandId: string,
+): Promise<{ ok: true } | { ok: false; code: ShopifyClaimError }> {
+  const done = await claimCall<{ ok: true }>({
+    method: 'POST',
+    body: JSON.stringify({ claim, brandId }),
+  });
+  return done.ok ? { ok: true } : done;
 }
 
 /** Replaces a store's sign-in, for the same store. */

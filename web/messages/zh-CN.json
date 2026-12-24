@@ -91,6 +91,11 @@
       "custom": "所选范围"
     }
   },
+  "marketPicker": {
+    "searchCountries": "搜索国家/地区",
+    "searchLanguages": "搜索语言",
+    "empty": "无匹配项"
+  },
   "locationPicker": {
     "label": "地点",
     "tracked": "已追踪",
@@ -440,6 +445,7 @@
       "seePlans": "查看方案"
     },
     "dialog": {
+      "eyebrow": "只需一步即可继续",
       "title": {
         "ended": "选择方案以继续",
         "payment_failed": "更新付款方式以继续"
@@ -644,6 +650,7 @@
       "changeFocusCategories": "更改重点类别需要订阅套餐",
       "connectCms": "连接 CMS 需要订阅方案",
       "setUpIndexNow": "设置 IndexNow 需要订阅方案",
+      "setUpBingWebmaster": "设置 Bing Webmaster Tools 需要订阅方案",
       "saveCmsSettings": "保存 CMS 设置需要订阅方案",
       "saveNotifications": "保存通知设置需要订阅方案",
       "addAuthors": "添加作者需要订阅方案",
@@ -942,6 +949,9 @@
     "fillsIn": "跟踪完成后将显示在此处。",
     "fillsLive": "回答到达后，各行会随之填充。",
     "platformCount": "{platform} {done}/{total}",
+    "fraction": "{done}/{total}",
+    "segmentsLabel": "关于进度条",
+    "segmentsHint": "每一段代表一个 AI 平台。该平台回答您的 Prompt 时，这一段会逐渐填满；全部回答到达后变为绿色。剩余时间是按目前速度估算的。",
     "justIn": "刚刚到达",
     "ready": "您的首批结果已就绪",
     "moreArriving": "新的回答正在生成中",
@@ -1233,7 +1243,8 @@
     "whatsNewUnread": "新更新",
     "language": "语言",
     "askAnsvisor": "询问 Ansvisor",
-    "signOut": "退出登录"
+    "signOut": "退出登录",
+    "staff": "员工"
   },
   "settingsDots": {
     "people": "{count, plural, other {# 人}}",
@@ -5940,9 +5951,18 @@
       "name": "读取 Playbook",
       "step": "读取 Playbook"
     },
-    "playbookGoal": { "name": "设置 Playbook 目标", "step": "已设置 Playbook 目标" },
-    "playbookAssign": { "name": "分配 Playbook 步骤", "step": "已分配 Playbook 步骤" },
-    "playbookSkip": { "name": "跳过 Playbook 步骤", "step": "已更改 Playbook 步骤" },
+    "playbookGoal": {
+      "name": "设置 Playbook 目标",
+      "step": "已设置 Playbook 目标"
+    },
+    "playbookAssign": {
+      "name": "分配 Playbook 步骤",
+      "step": "已分配 Playbook 步骤"
+    },
+    "playbookSkip": {
+      "name": "跳过 Playbook 步骤",
+      "step": "已更改 Playbook 步骤"
+    },
     "today": {
       "name": "读取今日概览",
       "step": "已读取今日概览"
@@ -11143,6 +11163,14 @@
     "deleteAudit": "删除审核",
     "loadFailed": "无法加载此审核",
     "reaudit": "重新审核",
+    "print": {
+      "button": "保存 PDF",
+      "hint": "打印报告或将其保存为 PDF",
+      "reportTitle": "网站审计报告",
+      "audited": "审计于 {date}",
+      "printed": "打印于 {date}",
+      "documentTitle": "网站审计报告 - {page}"
+    },
     "sendToAction": {
       "button": "发送至行动中心",
       "sending": "正在发送至行动中心…",
@@ -11211,6 +11239,8 @@
     },
     "scoreOverTime": "历史评分趋势",
     "categoryBreakdown": "类别明细",
+    "nextGoal": "修复 {count, plural, other {# 个{category}问题}}即可达到 {score}",
+    "seeTheFixes": "查看修复方法",
     "inRange": "范围内",
     "trendNeedsMore": "对首页运行至少两次审计以查看趋势。",
     "noBrand": "请先选择一个品牌。",
@@ -11309,6 +11339,68 @@
       "informational": "基础规范 / 仅供参考"
     },
     "evidenceNote": "证据",
+    "brandEntity": {
+      "found": "Wikidata 条目 <item>{name}</item> 将 {domain} 列为其官方网站。",
+      "agree": "其事实信息与此页面一致。",
+      "complete": "所有检查的事实信息均已填写。",
+      "gaps": {
+        "both": "{differs, plural, other {# 项事实}}与此页面不一致，{missing, plural, other {# 项}}缺失。",
+        "differs": "{differs, plural, other {# 项事实}}与此页面不一致。",
+        "missing": "{missing, plural, other {# 项事实}}缺失。"
+      },
+      "none": "没有 Wikidata 条目将 {domain} 列为其官方网站。",
+      "namesakes": "{count, plural, one {有一个名称相似的条目，但它不是该品牌：{items}。} other {有 # 个名称相似的条目，但都不是该品牌：{items}。}}",
+      "nameOnly": "Wikidata 条目 <item>{name}</item> 使用了该品牌的名称，但其官方网站是 {website}，而不是 {domain}。",
+      "note": "每个品牌每天在 Wikidata 上检查一次；并与此页面的 Organization 标记进行比较。",
+      "noteNoPage": "每个品牌每天在 Wikidata 上检查一次。此页面没有可用于比较的品牌 Organization 标记。",
+      "fact": {
+        "website": "官方网站",
+        "founded": "成立时间",
+        "logo": "Logo",
+        "country": "国家/地区",
+        "x": "X",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "facebook": "Facebook",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "wikipedia": "Wikipedia"
+      },
+      "value": {
+        "missing": "缺失",
+        "missingPageHas": "缺失 · 页面为 {page}",
+        "differs": "{wikidata} · 页面为 {page}",
+        "added": "已添加",
+        "noArticle": "无{language}",
+        "noArticles": "无"
+      },
+      "inSentence": {
+        "founded": "成立日期",
+        "logo": "Logo",
+        "country": "国家/地区",
+        "x": "X 账号",
+        "instagram": "Instagram 账号",
+        "linkedin": "LinkedIn 主页",
+        "facebook": "Facebook 主页",
+        "youtube": "YouTube 频道",
+        "tiktok": "TikTok 账号"
+      },
+      "fix": {
+        "create": "如果 {brand} 符合 Wikidata 的知名度方针，请为其创建 Wikidata 条目：至少需要一个关于它的严肃公开来源，例如新闻报道。为条目添加以下事实信息，每项都附上来源：性质（企业）、官方网站（https://{domain}）、Logo、成立时间、国家/地区，以及品牌的社交账号。没有来源的条目常常会被删除。",
+        "nameOnly": "如果 {qid} 就是该品牌，请添加 https://{domain} 作为其官方网站，并附上来源。如果不是，请为 {brand} 创建一个条目。",
+        "check": "在 Wikidata 条目上检查{facts}：更正错误的内容，并为 Wikidata 中的值添加来源。",
+        "checkFact": "{fact}（Wikidata 为 {wikidata}，此页面为 {page}）",
+        "add": "添加{facts}。",
+        "sources": "编辑时附上来源，这是 Wikidata 对与公司关系密切的人的要求。"
+      },
+      "link": {
+        "notability": "知名度方针",
+        "createItem": "如何创建条目",
+        "conflict": "利益冲突",
+        "open": "在 Wikidata 上打开 {qid}",
+        "sources": "添加来源"
+      }
+    },
     "botAccess": {
       "firewall": "{count, plural, other {robots.txt 允许访问，但 {bots} 被您的 CDN 或防火墙拦截了。}}",
       "robots": "robots.txt 禁止了 {bots} 的访问。",
@@ -11676,6 +11768,12 @@
         "why": "GPTBot、ClaudeBot 和 PerplexityBot 等 AI 爬虫不会运行 JavaScript:只有运行后才出现的文本,它们永远看不到。",
         "howToFix": "在服务器端渲染主要内容(服务器端渲染或静态页面),或为机器人预渲染,而不是通过 JavaScript 加载。"
       },
+      "embedded-main-content": {
+        "label": "内容未锁在嵌入元素中",
+        "what": "主要内容没有被锁在 iframe、canvas、object 或 embed 中，也不是 PDF 或没有文字替代的表格/图表图片。视频播放器不计入。",
+        "why": "AI 爬虫读取的是页面的 HTML。它们不会打开 iframe 或 PDF，也无法读取 canvas 或以图片形式绘制的图表，因此放在其中的内容它们永远看不到。",
+        "howToFix": "将内容以文字或表格形式放入页面 HTML，或在检查结果中指出的元素旁添加说明文字、数据表或文字版本。"
+      },
       "json-ld-presence": {
         "label": "JSON-LD 存在性",
         "what": "页面是否至少包含一个 schema.org JSON-LD 代码块。",
@@ -11694,11 +11792,47 @@
         "why": "类型错误的结构化数据会被忽略——首页上的 Article 标记会被当作噪音解析。",
         "howToFix": "根据页面的实际内容选择最贴切的 schema.org 类型,而不是笼统的通用类型。"
       },
+      "visible-facts": {
+        "label": "事实信息可见，而不仅在标记中",
+        "what": "JSON-LD 中设置的关键事实信息也出现在读者可见的文字中：日期、作者、发布者或组织名称；产品页面还包括价格、库存状态和评分。",
+        "why": "AI 引擎读取页面的可见文字，会跳过结构化数据。只存在于标记中的事实信息，它们永远看不到。",
+        "howToFix": "在页面上显示检查结果中列出的每项事实信息：在署名中显示日期和作者，在产品名称附近显示价格、库存状态和评分。"
+      },
       "faq-schema": {
         "label": "FAQ schema",
         "what": "包含至少 2 组问答的 FAQPage JSON-LD。",
         "why": "根据 Google 自己的 SGE 指南,FAQPage 是对 AI Overviews 引用提升最大的单一类型。",
         "howToFix": "添加包含 3–5 组问答的 FAQPage schema,问题应贴近真实买家的查询。"
+      },
+      "product-structured-data": {
+        "label": "产品结构化数据",
+        "what": "Product 或 ProductGroup JSON-LD 包含 name、image、description、brand、标识符（gtin、mpn 或 sku）以及完整的 offers（price、priceCurrency、availability），如存在 aggregateRating/review 也须有效。",
+        "why": "AI 购物回答和产品富媒体搜索结果依赖完整、有效的 Product schema 来准确引用价格、库存状态和评分。",
+        "howToFix": "补全缺失或无效的 Product JSON-LD 字段（包括 Offer、AggregateOffer 或 ProductGroup 变体字段）。"
+      },
+      "organization-same-as": {
+        "label": "组织资料链接（sameAs）",
+        "what": "网站的 Organization JSON-LD（或 LocalBusiness 等子类型）在 sameAs 中列出至少两个品牌官方资料：指向其他网站的 https 链接，例如 Wikidata、Wikipedia、LinkedIn 或品牌的社交账号。没有 Organization 标记的页面为不适用。",
+        "why": "AI 引擎部分依靠这些链接将网站与品牌实体关联起来，从而把您的品牌与名称相似的其他品牌区分开，并信任它们对品牌的了解。",
+        "howToFix": "在 Organization JSON-LD 中添加 sameAs 数组，填入品牌官方资料的完整 https:// URL：Wikidata、Wikipedia、LinkedIn、Crunchbase、应用商店和社交账号。"
+      },
+      "article-attribution": {
+        "label": "文章标题、图片和发布者",
+        "what": "文章标记（Article、BlogPosting、NewsArticle、TechArticle 及其他子类型）包含不超过 110 个字符的 headline、一张 image，以及带名称的 publisher Organization；发布者 Logo 可加分。日期和作者在其他项中检查。没有文章标记的页面为不适用。",
+        "why": "AI 引擎和 Google 使用这些字段将文章归属于其发布者，并在展示时附带标题和图片。",
+        "howToFix": "在文章 JSON-LD 中，将 headline 设为文章标题（不超过 110 个字符），image 设为主图的完整 URL，publisher 设为您的 Organization 并附上名称和 Logo。"
+      },
+      "breadcrumb-structured-data": {
+        "label": "面包屑结构化数据",
+        "what": "BreadcrumbList JSON-LD 至少包含两个 ListItem，每个都有 position（按 1、2、3… 顺序）、name 和 item：页面所在主机上的绝对 URL。最后一项可以省略 item。",
+        "why": "有效的面包屑路径能告诉引擎页面在网站中的位置，帮助它们为问题选择正确的页面。",
+        "howToFix": "从首页开始逐级列出每一层作为 ListItem，从 1 开始连续编号，每项都有名称和您网站上的完整 https:// URL。"
+      },
+      "title-tag": {
+        "label": "页面 title 标签",
+        "what": "<head> 中恰好有一个非空的 <title>，合并空白后为 15–65 个字符，且不只是网站或品牌名称。内联 <svg> 元素中的标题会被忽略。",
+        "why": "搜索引擎和 AI 引擎将页面标题作为页面主题的主要标签。缺失、重复、被截断或只有品牌名的泛泛标题，会让它们更难选中并引用正确的页面。",
+        "howToFix": "在 <head> 中添加一个 15–65 个字符的描述性 <title> 标签，说明这个页面具体讲什么，而不只是网站名称。"
       },
       "h1-quality": {
         "label": "H1 质量",
@@ -11711,6 +11845,12 @@
         "what": "至少 3 个 H2 小节,用于分段内容,便于快速浏览。",
         "why": "AI 引擎会提取 H2 作为章节锚点——没有 H2 的页面更难总结。",
         "howToFix": "将内容拆分为 3–6 个 H2 小节,每个小节回答一个子问题。"
+      },
+      "question-headings": {
+        "label": "问句式标题",
+        "what": "至少有两个 H2 或 H3 标题以问句形式表述，例如“如何导出我的数据？”。H1 不计入。H2 少于三个的页面为不适用。",
+        "why": "人们向 AI 引擎提问，而引擎常常引用与问题相符的标题下方的段落。",
+        "howToFix": "将两个或更多小标题改写为读者会问的问题，并在每个标题下的第一句话中作答。"
       },
       "lists": {
         "label": "列表",
@@ -11778,6 +11918,18 @@
         "why": "对于时效性强的查询,过时内容会被降权。重新发布日期可重置计时。",
         "howToFix": "至少每年更新一次重点页面,并同步更新 dateModified。"
       },
+      "stale-year": {
+        "label": "过时年份",
+        "what": "title、H1 和 og:title 中提到的最新年份是当前年份或下一年，或者没有提到年份。年份范围按结束年份计算；企业创立年份（如“始于 1998 年”）不计入。",
+        "why": "像“2024 年最佳 CRM”这样的标题会告诉读者和 AI 引擎该页面已过时，即使其内容后来已更新。",
+        "howToFix": "检查页面后，更新其 title、H1 和 og:title 中的年份；如果页面与特定年份无关，则去掉年份。"
+      },
+      "visible-date": {
+        "label": "可见日期",
+        "what": "文章在正文前四分之一处显示读者可见的发布或更新日期（在署名、time 元素或“更新于 2026 年 12 月 3 日”这样的文字中），且不超过两年。非文章页面为不适用。",
+        "why": "AI 引擎以文字形式读取日期，并偏好较新的页面。只存在于标记中的日期，大多数引擎都看不到。",
+        "howToFix": "在标题下方的署名中显示发布或最近更新日期，并在修订页面时更新它。"
+      },
       "technical-terms": {
         "label": "技术术语密度",
         "what": "体现真实专业水平(而非浅显写作)的领域专业术语。",
@@ -11814,6 +11966,24 @@
         "why": "引擎会从人类可读的内容中提取信息。晦涩、学术化的文本表现较差;对英文而言,过于简单的文本(超过 70)可能缺少读者期望的细节。",
         "howToFix": "低于目标:缩短句子,使用更平实的词汇,每句约 16 个词。英文超过 70:撰写更完整的句子,并补充读者期望的细节。"
       },
+      "section-length": {
+        "label": "段落长度",
+        "what": "字数在 50–400 之间的 H2 和 H3 段落所占比例。包含列表或表格的较长段落也符合要求。",
+        "why": "过短的片段可能缺乏上下文。没有结构的长段落会让单个答案更难被找到和引用。",
+        "howToFix": "先检查最短和最长的段落。为单薄的回答补充示例或将其合并。在话题转换处拆分长段落，或在合适的地方使用列表或表格。"
+      },
+      "section-answers": {
+        "label": "答案先行的段落",
+        "what": "以简短答案开头的 H2 和 H3 段落所占比例：开头是 4–60 个词的段落而非列表，且第一句是陈述句而非问句。",
+        "why": "AI 引擎会引用紧跟在标题下方的段落。以答案开头的段落能为它们提供一段干净、可引用的文字。",
+        "howToFix": "在检查结果中列出的每个段落开头，用一两句话的短段落回答其标题，然后再补充细节。"
+      },
+      "promotional-tone": {
+        "label": "推销语气",
+        "what": "页面自身文字中，夸大用语（best-in-class、revolutionary、eşsiz、rakipsiz…）和感叹号每 1,000 词少于 6 个；引语和评价不计入。此项不会判为未通过；少于 300 词或所用语言没有词表的页面为不适用。",
+        "why": "AI 引擎偏好提供信息而非推销的页面：推销性文案被引用的频率更低。",
+        "howToFix": "用事实替换检查结果中列出的夸大用语：一个数字、一项比较或一个具体成果。感叹号只用于真正需要强调的地方。"
+      },
       "length": {
         "label": "页面长度",
         "what": "主要内容的字数(目标 800–3000)。",
@@ -11837,6 +12007,12 @@
         "what": "文章中嵌入的 YouTube 视频。",
         "why": "多模态引擎会给予包含主题相关视频的页面更高权重。与引用率的相关系数为 0.737。",
         "howToFix": "围绕页面主题制作或嵌入一段 2–4 分钟的视频,并使用 VideoObject schema 进行标记。"
+      },
+      "episode-page": {
+        "label": "单集文字稿和章节",
+        "what": "在播客或视频单集页面上，页面中有文字稿，并带有章节或时间戳及说话人姓名；播客还需有包含 name、datePublished 和 associatedMedia 的 PodcastEpisode 标记。其他页面（包括仅嵌入视频的页面）为不适用。",
+        "why": "AI 引擎无法收听音频或观看视频。文字稿和章节为它们提供了可引用和链接的单集文字内容。",
+        "howToFix": "在页面的“文字稿”标题下发布单集文字稿，每段发言开头写上说话人姓名；列出从 00:00 开始带时间戳的章节；并添加 PodcastEpisode 标记。"
       },
       "product-description-opening": {
         "label": "产品描述开头",
@@ -11880,6 +12056,24 @@
         "what": "<link rel=canonical> 指向页面的首选 URL。",
         "why": "没有 canonical，AI 引擎可能会将引用分散到重复的 URL 上，并降低每个 URL 的排名。",
         "howToFix": "为每个页面添加 <link rel=canonical href=…>。规范页面应指向自身。"
+      },
+      "hreflang": {
+        "label": "Hreflang 标注",
+        "what": "多语言或多国家/地区页面上有有效的 BCP 47 <link rel=\"alternate\" hreflang=\"…\" href=\"…\"> 标签，包括自引用和 x-default。单语言页面显示为不适用。",
+        "why": "有效的 hreflang 标签会告诉搜索引擎和 AI 引擎应提供哪个语言或地区版本，避免权重分散到各个译本上。",
+        "howToFix": "使用有效的 BCP 47 语言-地区代码（例如 en-GB，而不是 en-UK），为当前页面添加自引用的 alternate 链接，并添加 x-default 作为后备。"
+      },
+      "bing-content-controls": {
+        "label": "Bing 内容控制",
+        "what": "检查 robots 和 bingbot meta 标签以及 X-Robots-Tag 标头中是否有 noarchive、nocache、nosnippet 或低于 50 的 max-snippet。仅针对 googlebot 的标签会被忽略。",
+        "why": "Microsoft Copilot 基于 Bing 的索引生成回答。noarchive 或 nosnippet 规则可能让页面无法出现在 Copilot 回答中；nocache 则会将其限制为仅显示标题、URL 和摘要。",
+        "howToFix": "从 robots、bingbot 和 X-Robots-Tag 规则中删除 noarchive、nosnippet 和过低的 max-snippet 限制。只有当您希望 Bing 显示标题、URL 和摘要但不完整缓存时，才使用 nocache。"
+      },
+      "gated-content": {
+        "label": "正文未被设限",
+        "what": "无需登录或订阅即可阅读页面正文。设限页面如果保留了 150 词或以上的可读导语则为警告，否则为未通过。",
+        "why": "AI 引擎只能引用它们能读到的文字。付费墙或登录墙之后的内容它们一概看不到，无论已登录的所有者看到的页面是什么样。",
+        "howToFix": "在墙之前保留至少 150 词的可读导语，并在页面结构化数据中用 isAccessibleForFree 和 hasPart 标记设限部分。对于希望被引用的页面，请撤掉墙。"
       },
       "viewport": {
         "label": "Viewport meta",
@@ -11925,7 +12119,9 @@
       },
       "brand-entity": {
         "label": "Wikidata 中的品牌实体",
-        "why": "Wikidata 是权威的实体数据库，引擎用它来验证品牌身份。没有实体，就没有信任锚点。"
+        "what": "该品牌有一个 Wikidata 条目，其官方网站为品牌域名，并已填写 Logo、成立日期、国家/地区和社交账号。",
+        "why": "Wikidata 是权威的实体数据库，引擎用它来验证品牌身份。没有实体，就没有信任锚点。",
+        "howToFix": "创建或更正品牌的 Wikidata 条目：官方网站（品牌域名）、Logo、成立时间、国家/地区和社交账号，每项都附上来源。新条目至少需要一个关于该品牌的严肃公开来源，例如新闻报道。"
       },
       "press-mentions": {
         "label": "媒体报道",
@@ -12005,6 +12201,9 @@
     "noCardNeeded": "无需信用卡即可开始",
     "loggingIn": "正在登录...",
     "signingUp": "正在创建账号...",
+    "signedIn": "已登录",
+    "accountCreated": "账户已创建",
+    "passwordStrength": "密码强度",
     "emailPlaceholder": "you@company.com",
     "passwordPlaceholder": "••••••••",
     "showPassword": "显示密码",
@@ -12352,6 +12551,8 @@
       "notNamedSub": "AI 回答提及您后显示",
       "showAll": "显示全部 {count} 项指标",
       "showLess": "收起",
+      "railNext": "显示更多指标",
+      "railPrev": "显示上一组指标",
       "pinHint": "最多固定 {max} 项指标，按固定顺序显示在第一行。再固定一项会把最早固定的移到下方。",
       "pinLabel": "将{metric}固定到第一行",
       "unpinLabel": "取消固定{metric}",
@@ -12380,6 +12581,9 @@
       "trackedAnswers": "已跟踪 AI 回答",
       "trackedAnswersTip": "此周期内已跟踪 Prompt 在所有平台和地区获得的 AI 回答（向下取整）。变化对比上一周期。",
       "trackedAnswersSub": "此周期内的 AI 回答",
+      "platformOnly": "仅 {platform}",
+      "platformNote": "每张卡片只统计 {platform} 的回答，而不是所有平台。",
+      "showAllPlatforms": "显示所有平台",
       "slotsLeft": "{count, plural, other {还可添加 # 个 Prompt/地区}}",
       "limitReached": "已达套餐上限",
       "overLimit": "{count, plural, other {超出套餐上限 # 个}}",
@@ -12407,6 +12611,7 @@
       "coverage": "覆盖率",
       "coverageTip": "您至少出现过一次的已回答 Prompt 占比。",
       "coverageSub": "{visible}/{active} 个 Prompt",
+      "pointsChange": "{value} 个百分点",
       "shareOfVoice": "声量份额",
       "shareOfVoiceTip": "您的提及次数除以所有被跟踪品牌的提及总次数。",
       "shareOfVoiceSub": "占品牌提及总数",
@@ -12494,6 +12699,19 @@
       "noRuns": "此周期内无运行",
       "biggestDrop": "降幅最大"
     },
+    "moves": {
+      "title": "失去和赢得的 Prompt",
+      "period": {
+        "day": "最近一个跟踪日与前一天对比",
+        "week": "最近 7 天与之前 7 天对比",
+        "month": "最近 30 天与之前 30 天对比"
+      },
+      "lost": "失去的 Prompt",
+      "won": "赢得的 Prompt",
+      "noCount": "–",
+      "open": "查看 Prompt",
+      "details": "失去的 Prompt 详情"
+    },
     "dataHealth": {
       "title": "数据健康度",
       "summary": "{range} · 已收到预期回答的 {percent}",
@@ -12502,6 +12720,8 @@
       "platform": "平台",
       "expected": "预期",
       "received": "已收到",
+      "caughtUp": "已补齐",
+      "caughtUpNote": "本次运行遗漏的 {count, plural, other {# 个回答}}已重新提问，并在当天返回。",
       "missing": "缺失",
       "lastAnswer": "最近回答",
       "none": "暂无",
@@ -12520,7 +12740,68 @@
         "90d": "过去 90 天",
         "all": "全部时间",
         "custom": "{from} – {to}"
+      },
+      "gaps": {
+        "title": "某平台反复无回答的 Prompt",
+        "infoLabel": "关于某平台反复无回答的 Prompt",
+        "info": "如果同一平台在最近 7 天中有 2 天或以上没有为某个 Prompt 给出回答，该 Prompt 就会列在这里。Ansvisor 已在当天自动重新提问。这些天计为未跟踪，而不会计为未提及。",
+        "listLabel": "多次出现空白天的 Prompt",
+        "days": "{count, plural, other {# 个空白天}}",
+        "reason": {
+          "failed": "平台未回答",
+          "no_answer": "未返回回答",
+          "wrong_location": "从其他国家/地区回答"
+        },
+        "noOverviewTitle": "未显示 AI 回答",
+        "noOverviewInfoLabel": "关于未显示 AI 回答的天数",
+        "noOverviewInfo": "在这些天里，平台没有为该 Prompt 显示 AI 回答，例如 Google 搜索中没有 AI Overview。这是一种结果而非错误，因此不会重新提问。",
+        "noOverviewListLabel": "存在未显示 AI 回答天数的 Prompt",
+        "noOverviewDays": "{count, plural, other {# 天}}无回答",
+        "showAll": "显示全部",
+        "showLess": "收起"
       }
+    },
+    "rivals": {
+      "title": "您与竞争对手",
+      "tip": "所选时间范围内所有跟踪品牌在同一指标上的表现，您的品牌已标出。可见度还会按 AI 平台细分。",
+      "metricLabel": "指标",
+      "metric": {
+        "visibility": "可见度",
+        "shareOfVoice": "声量份额",
+        "position": "排名"
+      },
+      "about": {
+        "visibility": "每个品牌出现在已回答 Prompt 中的比例，包括总体及各 AI 平台。",
+        "shareOfVoice": "每个品牌的提及次数占所有跟踪品牌提及总数的比例。",
+        "position": "AI 通常在回答中第几个提到每个品牌：#1 表示最先提到，因此越低越好。最佳排在最前。"
+      },
+      "brand": "品牌",
+      "all": "全部",
+      "place": "#{place}",
+      "vsLeader": "与领先者相比",
+      "leader": "领先者",
+      "behind": "落后 {places} 位",
+      "you": "您",
+      "platformsNote": "{count, plural, other {# 个 AI 平台}} · 显示不下时可横向滚动"
+    },
+    "sovCard": {
+      "title": "AI 声量份额",
+      "tip": "在所选时间范围内，AI 在您 Prompt 的回答中提到的所有跟踪品牌里，每个品牌被提到的频率。变化值与紧邻其前、长度相同的时段对比。",
+      "donutLabel": "您的声量份额：{share}",
+      "others": "其他",
+      "trendLabel": "您的声量份额与所有竞争对手合计的逐日对比",
+      "you": "您",
+      "allRivals": "所有竞争对手",
+      "tableLabel": "各品牌声量份额",
+      "brand": "品牌",
+      "mentions": "提及",
+      "share": "份额",
+      "vsPrevious": "与上期相比",
+      "leadsOn": "领先于",
+      "leadsOnTip": "在该时间范围内，回答中提到此品牌次数多于其他任何跟踪品牌的 Prompt。平局时不算任何品牌领先。",
+      "points": "{value} 个百分点",
+      "prompts": "{count, plural, other {# 个 Prompt}}",
+      "nextStep": "{rival} 在 {count, plural, other {# 个 Prompt}}上领先，多于任何品牌：这些回答正是您的份额可以增长的地方。"
     },
     "leaderboard": {
       "title": "排行榜",
@@ -12595,6 +12876,17 @@
       "actionCompleted": "已完成：{title} · {date}",
       "actionsCompleted": "{count, plural, other {已完成 # 项行动}} · {date}"
     },
+    "newBrand": {
+      "ring": "{day}/{days}",
+      "title": "第 {day} 天，共 {days} 天：您的首批结果正在到达",
+      "body": "到第 {days} 天，您将在这里看到 Ansvisor 为您做了什么、带来了什么收益。在行动中心完成一项任务，可以更早在这里看到结果。",
+      "steps": {
+        "answers": "首批 AI 回答已到达",
+        "task": "在行动中心完成一项任务",
+        "report": "第 {days} 天的结果"
+      },
+      "cta": "打开行动中心"
+    },
     "valueCards": {
       "hiddenLine": "已隐藏：{cards}",
       "show": "显示",
@@ -12613,6 +12905,39 @@
       "more": "另外 {count} 个",
       "see": "查看",
       "close": "将 {name} 的提醒关闭一周"
+    },
+    "changeAlerts": {
+      "label": "显著变化",
+      "title": "显著变化",
+      "held": "在最近 3 天或 7 天持续，与之前 28 天相比",
+      "infoLabel": "关于显著变化",
+      "info": "每天在品牌最后一次运行后检查一次。每个 AI 平台单独比较，因此某一天的异常不会显示在这里。每项变化会列出 7 天。阈值在“设置 › 通知”中设置。",
+      "settings": "提醒设置",
+      "metrics": {
+        "visibility": "可见度",
+        "share_of_voice": "声量份额",
+        "negative_sentiment": "负面情感",
+        "average_position": "平均排名",
+        "citation_share": "引用份额"
+      },
+      "windows": {
+        "3d": "最近 3 天",
+        "7d": "最近 7 天"
+      },
+      "rose": "{metric}在 {platform} 上上升了 {change} 个百分点",
+      "fell": "{metric}在 {platform} 上下降了 {change} 个百分点",
+      "positionWorse": "{platform} 上的平均排名下滑了 {change}",
+      "positionBetter": "{platform} 上的平均排名提升了 {change}",
+      "rivalUp": "{name} 在 {platform} 上增加了 {change} 个百分点",
+      "rivalDown": "{name} 在 {platform} 上减少了 {change} 个百分点",
+      "detail": "{window}为 {current}，之前 28 天为 {baseline} · {answers} 个回答",
+      "rivalDetail": "其{metric}{window}为 {current}，之前为 {baseline} · {answers} 个回答",
+      "answers": "查看回答",
+      "compare": "比较",
+      "close": "隐藏此变化一周",
+      "more": "再显示 {count} 项",
+      "fewer": "收起",
+      "closeAll": "全部隐藏一周"
     },
     "earned": {
       "title": "我们为您带来的成果",
@@ -13261,6 +13586,7 @@
   },
   "contentEditor": {
     "publish": {
+      "eyebrow": "上线",
       "title": "标记为已发布",
       "description": "该页面发布在哪里？其“线上页面”标签页会衡量此地址，且其来源的操作会据此统计结果。",
       "label": "线上地址",
@@ -13716,6 +14042,12 @@
         "answered": "Webhook 返回了 {status}。",
         "onItsOwn": "由 {agent} 发送 · 自主触发",
         "onItsOwnUnnamed": "由智能体发送 · 自主触发",
+        "bing": {
+          "submitted": "已提交到 Bing Webmaster Tools",
+          "quota": "未提交到 Bing Webmaster Tools：此网站今天的限额已用完",
+          "refused": "Bing Webmaster Tools 未接受",
+          "failed": "Bing Webmaster Tools 未响应，因此未提交"
+        },
         "firstCrawl": {
           "minutes": "首次 AI 抓取：{bot}，上线后 {count, plural, other {# 分钟}}",
           "hours": "首次 AI 抓取：{bot}，上线后 {count, plural, other {# 小时}}",
@@ -13752,6 +14084,13 @@
           "published": "已于 {when} 发布",
           "taken_down": "已于 {when} 下架：再次作为博客文章草稿保存在 HubSpot 中"
         },
+        "github": {
+          "queued": "自 {when} 起正在发送到 GitHub",
+          "sent": "自 {when} 起作为未合并的拉取请求位于 GitHub",
+          "failed": "上次发送到 GitHub 失败，{when}",
+          "published": "已于 {when} 发布",
+          "taken_down": "已于 {when} 下线"
+        },
         "framer": {
           "queued": "自 {when} 起正在发送至 Framer",
           "sent": "自 {when} 起作为草稿项保存在 Framer 中",
@@ -13772,6 +14111,7 @@
         "descriptionWordPress": "每个页面在准备好发布时将作为文章草稿发送至 WordPress 中的 {site}，附带其上次发送的 slug 和元描述（作为摘要），若无则使用页面自身的内容。在编辑器中打开页面可对其进行更改。若页面的文章已发布或已定时发布，将作为新的文章草稿发送。元标题和 JSON-LD 不会发送：请在您的 SEO 插件中进行设置。",
         "descriptionWix": "每个页面在准备好发布时将作为文章草稿发送至 {site} 的 Wix Blog，其 slug、元标题、元描述和 JSON-LD 将作为文章的 SEO 设置。图片不会发送：请在 Wix 中添加。若页面的文章已发布，将更新其在 Wix 中的草稿；您需要在 Wix 中发布更改。",
         "descriptionHubspot": "每个页面在准备好发布时将作为文章草稿发送至您的 HubSpot 博客 {blog}，附带其 slug、元标题、元描述、文章头部中的 JSON-LD 及其精选图片。之前发送过的页面将更新其在 HubSpot 中的文章草稿；您需要在 HubSpot 中进行发布。",
+        "descriptionGitHub": "每个页面都会作为 Markdown 文件发送到 {repository}，使用其上次发送时的 slug 和元信息（没有则使用页面自身的），并在新分支上各自创建一个拉取请求。如果某页面的拉取请求尚未合并，则会向其添加一个提交。您需要在 GitHub 上审核并合并它们。",
         "descriptionFramer": "每个页面在准备好发布时将作为草稿项发送至 Framer 中的 {collection}，附带其上次发送的 slug 和元数据，若无则使用页面自身的内容。在编辑器中打开页面可对其进行更改。若页面的对应项不是草稿，则会在 Framer 中更新：更改将在您下次发布站点时生效。暂不支持发送图片。",
         "readFailed": "无法读取页面。请重试。",
         "retry": "重试",
@@ -13806,6 +14146,7 @@
         "inProgressWordPress": "已有页面正在发送至 WordPress。请等待其完成，然后再试。",
         "inProgressWix": "页面正在发送至 Wix。请稍候再试。",
         "inProgressHubspot": "页面正在发送至 HubSpot。请稍候再试。",
+        "inProgressGitHub": "已有页面正在发送到 GitHub。请等待完成后再发送。",
         "inProgressFramer": "页面正在发送至 Framer。请稍候再试。",
         "close": "关闭",
         "cancel": "取消",
@@ -14745,11 +15086,13 @@
           "categories": {
             "you": "您的",
             "competitor": "竞争对手",
+            "news": "新闻网站",
             "editorial": "出版物",
             "forum": "论坛",
             "social": "社交媒体",
             "review": "评价网站",
             "institutional": "机构",
+            "corporate": "公司网站",
             "other": "其他"
           }
         },
@@ -15041,6 +15384,7 @@
         "descriptionWordPress": "页面将作为草稿文章发送至 WordPress 中的 {site}，包含其别名（slug），并将元描述作为摘要。元标题不会发送：请在您的 SEO 插件中进行设置。您可以在 WordPress 中发布它。",
         "descriptionWix": "页面将作为草稿文章发送至 {site} 的 Wix Blog，包含其别名（slug），并将元标题、元描述和 JSON-LD 作为文章的 SEO 设置。您可以在 Wix 中发布它。",
         "descriptionHubspot": "页面将作为草稿文章发送至您的 HubSpot 博客 {blog}，包含其别名（slug）、元标题、元描述、位于文章 head 中的 JSON-LD 以及特色图片。您可以在 HubSpot 中发布它。",
+        "descriptionGitHub": "页面将作为 Markdown 文件发送到 {repository}，其 slug 和元信息位于 front matter 中，并在新分支上创建拉取请求。您需要在 GitHub 上审核并合并：Ansvisor 从不自动合并。",
         "descriptionFramer": "页面将作为草稿项目发送至 Framer 中的 {collection}，并包含其别名（slug）和元数据。图片暂未发送。您可以在 Framer 中发布它。",
         "descriptionReading": "页面将随保留在页面上的别名（slug）和元数据一起发送至您的 CMS。",
         "target": {
@@ -15072,6 +15416,11 @@
             "hint": "{blog} 上的博客草稿文章",
             "notReady": "未就绪：请在“设置 › 集成”中选择博客，或重新连接 HubSpot"
           },
+          "github": {
+            "title": "GitHub",
+            "hint": "向 {repository} 提交拉取请求",
+            "notReady": "尚未就绪：请在“设置 › 集成”中选择页面的去向，或重新连接 GitHub"
+          },
           "webhook": {
             "title": "您的工作流",
             "hint": "品牌的 Webhook（Zapier、Make、n8n）"
@@ -15080,6 +15429,7 @@
           "uncheckedWordPress": "刚才无法检查 WordPress，因此本次发送将转至您的工作流。",
           "uncheckedWix": "刚才无法检查 Wix，因此本次发送将转至您的工作流。",
           "uncheckedHubspot": "刚才无法检查 HubSpot，因此本次发送将转至您的工作流。",
+          "uncheckedGitHub": "暂时无法检查 GitHub，因此本次将发送到您的工作流。",
           "uncheckedFramer": "刚才无法检查 Framer，因此本次发送将转至您的工作流。",
           "retry": "重试"
         },
@@ -15136,6 +15486,12 @@
           "failed": "最近一次发送到 HubSpot 失败，时间为 {when}。",
           "published": "已于 {when} 发布。"
         },
+        "lastGitHub": {
+          "queued": "上次于 {when} 发送到 GitHub，仍在发送中。",
+          "sent": "自 {when} 起位于 GitHub 上一个未合并的拉取请求中。再次发送会向其添加一个提交。",
+          "failed": "上次发送到 GitHub 失败，{when}。",
+          "published": "已于 {when} 发布。"
+        },
         "lastFramer": {
           "queued": "最近于 {when} 发送到 Framer，仍在处理中。",
           "sent": "自 {when} 起已作为草稿项保存在 Framer 中。",
@@ -15164,14 +15520,20 @@
           "wordpressFailed": "WordPress 未接收此页面：{reason}",
           "wixFailed": "Wix 未接收此页面：{reason}",
           "hubspotFailed": "HubSpot 未接收此页面：{reason}",
+          "githubFailed": "GitHub 未接受该页面：{reason}",
           "hubspot_not_configured": "此服务器上未配置 HubSpot。请改为发送到您的工作流。",
           "no_hubspot": "请先在“设置 › 集成”中连接 HubSpot。",
           "hubspot_plan": "向 HubSpot 发送页面包含在 Growth 方案中。",
           "hubspot_refused": "HubSpot 拒绝了登录。请在“设置 › 集成”中重新连接。",
           "hubspot_no_consent": "请在“设置 › 集成”的 HubSpot 卡片中允许以草稿形式发送页面。",
           "hubspot_not_ready": "请在“设置 › 集成”中选择页面要发送到的 HubSpot 博客。",
+          "github_not_configured": "此服务器未设置 GitHub。请改为发送到您的工作流。",
+          "no_github": "请先在“设置 › 集成”中连接 GitHub。",
+          "github_refused": "GitHub 拒绝了该令牌。请在“设置 › 集成”中重新连接。",
           "in_progressHubspot": "此页面正在发送至 HubSpot。请稍候再试。",
+          "in_progressGitHub": "此页面已在发送到 GitHub 的途中。请等待完成后再发送。",
           "no_webhookHubspot": "该品牌的 HubSpot 尚未就绪，且未配置 Webhook。请在“设置 › 集成”中选择其博客，或重新连接 HubSpot。",
+          "no_webhookGitHub": "此品牌的 GitHub 尚未就绪，也没有 Webhook。请在“设置 › 集成”中选择页面的去向，或重新连接 GitHub。",
           "wordpress_not_configured": "此服务器上未配置 WordPress。请改为发送到您的工作流。",
           "no_wordpress": "请先在“设置 › 集成”中连接 WordPress。",
           "wordpress_refused": "WordPress 拒绝了登录。请在“设置 › 集成”中重新连接。",
@@ -15209,6 +15571,10 @@
         "sentWixUpdated": "已在 Wix 中更新草稿文章",
         "sentHubspot": "已作为草稿博客文章发送至 HubSpot",
         "sentHubspotUpdated": "已在 HubSpot 中更新草稿博客文章",
+        "sentGitHub": "已在 GitHub 上创建拉取请求",
+        "sentGitHubUpdated": "已在 GitHub 上更新拉取请求",
+        "githubMerge": "在 GitHub 上审核并合并即可发布页面。",
+        "openPullRequest": "打开",
         "wixImages": "{images, plural, other {# 张图片未发送：请在 Wix 中添加。}}"
       },
       "rulesChip": "{met}/{total} 条规则",
@@ -16784,6 +17150,7 @@
       "eventActionTaskSent": "行动中心任务已发送",
       "eventContentDraftSent": "内容页面已发送",
       "eventTrackingRunCompleted": "追踪数据已就绪",
+      "eventChangeAlertDetected": "检测到变化提醒",
       "url": "Webhook URL",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "密钥（可选）",
@@ -17478,6 +17845,9 @@
       "copyEndpoint": "端点 URL",
       "copyHeader": "自定义标头",
       "copyFastlyFormat": "Fastly JSON 日志格式",
+      "copyUsername": "用户名",
+      "copyPassword": "密码",
+      "copyAkamaiFields": "要记录的数据集字段",
       "vercelFormat": "格式：JSON。日志来源：{sources}。",
       "done": "完成",
       "kinds": {
@@ -17505,6 +17875,11 @@
           "name": "Netlify 日志转发",
           "what": "Netlify 通过 HTTPS 将您网站的请求日志发送到 Ansvisor；仅统计用户代理和来源 IP 均已验证的 AI 机器人。",
           "cost": "Netlify 日志转发仅在 Enterprise 方案中提供。所有传入的日志记录都会计入每月原始日志上限，包括非 AI 机器人的请求。"
+        },
+        "akamai_datastream": {
+          "name": "Akamai DataStream 2",
+          "what": "Akamai DataStream 2 通过 HTTPS 将您 property 的请求日志发送到 Ansvisor；只统计 user agent 和来源 IP 均经过验证的 AI 机器人。",
+          "cost": "DataStream 2 包含在您的 Akamai 合同中。所有传入的日志记录都会计入每月原始日志上限，包括非 AI 机器人的请求。"
         },
         "log_webhook": {
           "name": "任何服务器（Webhook）",
@@ -17538,6 +17913,11 @@
           "在 Netlify 中打开您网站的日志转发（Enterprise 方案），并添加 General HTTP endpoint 转发。",
           "设置下方的端点 URL 并选择 JSON 格式，然后添加下方的自定义 Authorization 标头。",
           "Ansvisor 会读取每条记录的 user_agent、client_ip、url、status_code、timestamp 和 country，并仅保留 AI 机器人。"
+        ],
+        "akamai_datastream": [
+          "在 Akamai Control Center 中，为您网站的 property 创建一个 DataStream 2 数据流，并勾选下方的数据集字段。",
+          "选择 JSON 作为日志格式，再选择 Custom HTTPS 作为目标，然后填入下方的端点 URL。",
+          "将 Authentication 设为 Basic，并使用下方的用户名和密码。DataStream 不会发送自定义 Authorization 标头，因此密钥作为密码发送。"
         ],
         "log_webhook": [
           "在您的日志收集器（Vector、Fluent Bit、Logstash 或您自己的脚本）中，添加一个向下方端点发送 POST 请求的 HTTP 输出。",
@@ -18820,6 +19200,14 @@
     },
     "title": "Prompt 搜索量",
     "showFullText": "显示全文",
+    "focusMode": {
+      "enter": "专注模式",
+      "enterHint": "整个窗口只显示表格",
+      "exit": "退出",
+      "exitLabel": "退出专注模式",
+      "exitHint": "重新显示菜单和页面标题栏",
+      "escKey": "Esc"
+    },
     "description": "探索各大 AI 平台的查询量与趋势。",
     "volumesFailed": {
       "title": "无法加载搜索量数据。",
@@ -19563,6 +19951,7 @@
         "new": "新增的 Prompt（{count}）",
         "paused": "已暂停的 Prompts ({count})",
         "all": "全部 Prompts ({count})",
+        "shownOf": "{shown} / {count}",
         "ofAll": "{count} 个提示词中的 {shown} 个",
         "showAll": "显示全部 {count} 个",
         "none": {
@@ -19584,6 +19973,51 @@
     },
     "fanout": {
       "exportHint": "暂无可导出的搜索：请更改日期范围或引擎，或先运行跟踪。",
+      "words": {
+        "title": "AI 添加到您 Prompt 中的词",
+        "description": "AI 在为您的 Prompt 进行网络搜索时使用的词。包含这些词的页面会被找到，不包含的会被跳过。",
+        "about": "关于这些词",
+        "aboutLong": "新增词出现在 AI 的搜索中但不在您的 Prompt 里，保留词两者都有，删去词在您的 Prompt 里但不在搜索中。每个词按本时段内使用它的搜索次数统计。",
+        "siteNote": "“在您的网站上”读取的是网站审计已检查过的页面；审计更多页面即可检查网站的更多部分。",
+        "kpi": {
+          "answersSearched": "进行了搜索的回答",
+          "ofAnswers": "共 {answers, number} 个跟踪的回答",
+          "searchesPerAnswer": "每个回答的搜索次数",
+          "searchesPerAnswerSub": "在 AI 进行搜索时",
+          "wordsAdded": "AI 新增的词",
+          "wordsAddedSub": "出现在 {pct} 或更多的搜索中",
+          "onYourPages": "在您的页面上",
+          "ofWords": "{found, number} / {words, number}",
+          "toAdd": "{count, plural, =0 {已全部覆盖} other {待添加 # 个}}",
+          "noAudits": "审计您的页面以进行检查"
+        },
+        "listTitle": "按 AI 搜索使用频率排列的词",
+        "kindsLabel": "词类型",
+        "kind": {
+          "added": "新增",
+          "kept": "保留",
+          "dropped": "删去"
+        },
+        "empty": {
+          "added": "本时段内，AI 的搜索没有向您的 Prompt 添加任何词。",
+          "kept": "本时段内，AI 的搜索没有保留您 Prompt 中的任何词。",
+          "dropped": "本时段内，AI 的搜索没有删去您 Prompt 中的任何词。"
+        },
+        "col": {
+          "word": "词",
+          "searchesWith": "包含该词的搜索",
+          "searchesWithout": "不含该词的搜索",
+          "onSite": "在您的网站上",
+          "action": "操作"
+        },
+        "none": "无",
+        "pages": "{count, plural, other {# 个页面}}",
+        "create": "创建",
+        "createLabel": "为“{prompt}”创建一个包含“{word}”的页面",
+        "hoverSearches": "搜索：{queries}",
+        "hoverPrompts": "Prompt：{prompts}",
+        "hoverNote": "将鼠标指向某个词，可查看它来自哪些搜索以及背后的 Prompt。"
+      },
       "engines": "引擎",
       "allEngines": "全部引擎",
       "share": "占回答的 {percent}",
@@ -19864,6 +20298,16 @@
       "late": "偏后",
       "missing": "缺失",
       "option": "{label} · {count}",
+      "lost": "失去",
+      "won": "赢得",
+      "noCount": "–",
+      "movesTitle": {
+        "day": "失去和赢得将您最近一个跟踪日与前一天进行比较。",
+        "week": "失去和赢得将最近 7 天与之前 7 天进行比较。",
+        "month": "失去和赢得将最近 30 天与之前 30 天进行比较。"
+      },
+      "movesRule": "失去：“失去的 Prompt”页面列出的 Prompt，即您的品牌从某个 AI 平台的回答中消失，或排名下降 2 位或以上。赢得：在某个 AI 平台上首次被提到，或排名上升 2 位或以上。",
+      "wonTooLarge": "对于超过 1,000 个 Prompt 的品牌，不统计 30 天的赢得数：请选择 7 天。",
       "none": "在此范围内没有处于“{label}”状态的 Prompt。",
       "showAll": "显示全部表现",
       "order": "差距最大优先：在最多 AI 平台上处于偏后或缺失状态，其次按平均排名较差者排序。"
@@ -20105,6 +20549,35 @@
       "remove": "移除 {name}",
       "add": "添加 {name}",
       "none": "请至少选择一个要跟踪的平台。"
+    },
+    "library": {
+      "intro": "来自 Ansvisor 开放 Prompt 库的按行业分类的现成 Prompt。选择一个行业并勾选合适的 Prompt。点击“添加”之前不会添加任何内容。",
+      "contribute": "在 GitHub 上添加您的行业",
+      "industry": "行业",
+      "industryPlaceholder": "选择行业",
+      "category": "品类",
+      "categoryPlaceholder": "用几个词描述您销售的产品",
+      "categoryExample": "例如：{example}",
+      "categoryHint": "品类是用几个词描述的您销售的产品。它会填入提到品类的 Prompt 中；您的品牌名称会填入提到品牌的 Prompt 中。",
+      "topic": "主题",
+      "libraryTopics": "库中的主题",
+      "setInfo": "{count, plural, other {# 个 Prompt}} · {language}",
+      "trackedCount": "· {count, number} 个已在跟踪",
+      "stageFilter": "漏斗阶段",
+      "allStages": "所有阶段",
+      "needsCategory": "输入品类后，才能选择标记为“需要品类”的 Prompt。",
+      "selectAll": "选择所有显示的 Prompt",
+      "selected": "{count, plural, =0 {未选择} other {已选择 # 个}}",
+      "pickPrompt": "选择“{prompt}”",
+      "status": {
+        "tracked": "已在跟踪",
+        "needs_category": "需要品类",
+        "too_long": "过长",
+        "repeat": "与另一个 Prompt 相同"
+      },
+      "platforms": "跟踪平台",
+      "addButton": "{count, plural, =0 {添加 Prompt} other {添加 # 个 Prompt}}",
+      "loadFailed": "无法加载 Prompt 库。请关闭此窗口后重试。"
     },
     "bulkImport": {
       "platforms": "跟踪平台",
@@ -20353,6 +20826,7 @@
       "description": "在所选平台上为此品牌追踪新的 Prompt。",
       "single": "单个",
       "bulk": "批量导入",
+      "library": "从库中添加",
       "addToList": "添加到列表",
       "readyToSave": "可保存（{count}）",
       "removeStaged": "从列表中移除“{text}”",
@@ -20731,6 +21205,7 @@
       },
       "trend": {
         "title": "提及次数与情感随时间变化趋势",
+        "titleWithoutSentiment": "提及趋势",
         "metricLabel": "趋势指标",
         "mentions": "提及次数",
         "rate": "提及率",
@@ -20751,6 +21226,35 @@
         "lowSample": "样本量过低",
         "negativeNet": "净情感为负",
         "disagree": "平台间存在分歧：{high} 为 {highNet}，但 {low} 为 {lowNet}。"
+      },
+      "reach": {
+        "title": "{share} 的 AI 回答提到了您",
+        "of": "{answers} 个回答中有 {named} 个",
+        "tip": "本时段内您所跟踪 Prompt 的所有 AI 回答，分为提到 {brand} 的（按语气细分）和未提到的。竞争对手是在未提到您的回答中被提到最多的那个品牌。",
+        "barLabel": "{answers} 个回答中有 {named} 个提到您，{skipped} 个未提到",
+        "namesYou": "提到您",
+        "skipYou": "未提到您",
+        "rivalIn": "其中 {shown} 个提到了 {rival}"
+      },
+      "says": {
+        "title": "AI 如何评价您",
+        "tip": "最新提到 {brand} 的 AI 回答中围绕它的段落，按回答语气分组。“修复”会将批评发送到行动中心。",
+        "groupsLabel": "语气",
+        "group": {
+          "positive": "称赞",
+          "neutral": "中立",
+          "negative": "批评"
+        },
+        "empty": {
+          "positive": "本时段内没有称赞您的回答。",
+          "neutral": "本时段内没有中立的回答。",
+          "negative": "本时段内没有批评您的回答。"
+        },
+        "loadError": "无法读取这些回答。请稍后再试。",
+        "fix": "修复",
+        "fixLabel": "修复：将关于“{prompt}”的批评发送到行动中心",
+        "fixNote": "“修复”会将该回答作为一项行动发送到行动中心，附带引用的段落以及回答所引用的来源，供您处理。",
+        "seeAll": "查看全部 {count, number} 条"
       },
       "competitors": {
         "title": "竞争对手对比定位",
@@ -20960,6 +21464,16 @@
     "mentions": "提及次数",
     "citations": "引用次数",
     "trackedCompetitors": "追踪的竞争对手",
+    "sentiment": {
+      "label": "情感",
+      "positive": "正面",
+      "neutral": "中性",
+      "negative": "负面",
+      "splitLabel": "情感：基于 {n, plural, other {# 个回答}}，正面 {positive}，中性 {neutral}，负面 {negative}",
+      "cardTip": "基于提到此品牌的 {n, plural, other {# 个回答}}的情感",
+      "infoLabel": "关于情感",
+      "info": "每个条形图显示 AI 回答如何谈论该品牌：正面、中性或负面。它与您自己的情感在同一次分析中得出，基于上方时段内提到该品牌的回答。2026 年 12 月 24 日之前的回答没有竞争对手情感数据，因此条形图会随着新回答的到达逐渐填满。"
+    },
     "selectToCompare": "选择竞争对手以查看正面对比。",
     "windowLastDays": "{days, plural, other {分数涵盖最近 # 天。}}",
     "windowLatestRun": "分数涵盖最近 24 小时：您最近一次追踪。",
@@ -21266,6 +21780,14 @@
       "clear": "清除类别筛选：{name}",
       "gapsFailed": "无法读取各类别所需的竞品差距。",
       "retry": "重试",
+      "trend": {
+        "title": "AI 引用来源的变化趋势",
+        "label": "{from} 至 {to} 每天各来源类别的引用份额",
+        "yoursChange": "自有较第一周变化 {points} 个百分点",
+        "yoursFlat": "自有自第一周以来无变化",
+        "noCitations": "{day}：无引用",
+        "note": "时间范围内的最近 30 天，每天一列；类别与上方卡片相同。"
+      },
       "ugc": {
         "title": "您所在市场的用户内容",
         "description": "您跟踪的市场中的主要论坛和评测网站，以及 AI 在此期间引用它们的次数。",
@@ -21338,11 +21860,13 @@
     "categories": {
       "you": "您",
       "competitor": "竞争对手",
+      "news": "新闻",
       "editorial": "编辑媒体",
       "forum": "论坛",
       "social": "社交媒体",
       "review": "评测",
       "institutional": "机构",
+      "corporate": "企业",
       "other": "其他"
     },
     "page": {
@@ -21625,6 +22149,51 @@
         "noneCited": "未引用来源",
         "close": "关闭"
       }
+    },
+    "googleVsAi": {
+      "tab": "Google 与 AI",
+      "readError": "无法加载“Google 与 AI”",
+      "filter": {
+        "all": "所有页面"
+      },
+      "label": {
+        "googleOnly": "仅 Google",
+        "aiOnly": "仅 AI",
+        "both": "两者均强"
+      },
+      "lead": "<b>{pages, plural, other {# 个页面}}</b>排在 Google 首页，并在 28 天内带来了 <b>{clicks, plural, other {# 次点击}}</b>，但没有任何 AI 回答引用{pages, plural, other {它们}}。请从这些页面开始。",
+      "showThem": "显示这些页面",
+      "summary": "{pages, plural, other {# 个页面}} · {googleOnly} 个仅 Google · {aiOnly} 个仅 AI · {both} 个两者均强",
+      "summaryNone": "没有可比较的页面",
+      "method": "如果页面在 28 天内的平均排名在 10 以内且至少获得 10 次点击，则视为在 Google 上表现强。如果在同一时段内至少被一个跟踪的 AI 回答引用过一次，则视为在 AI 上表现强。结账、登录和法律页面不计入。数据来自 Ansvisor 已存储的 Search Console 数据和引用。",
+      "weakOnBoth": "另有 {count, plural, other {# 个页面}}在两方面都较弱，未列出。",
+      "window": "Search Console 最近 28 天的数据（{from} – {to}）。上方的日期范围不适用于此处；其他筛选条件适用于 AI 引用。",
+      "columns": {
+        "page": "页面",
+        "google": "Google",
+        "googleSub": "平均排名 · 点击",
+        "ai": "AI 引用",
+        "aiSub": "同样 28 天",
+        "status": "状态",
+        "action": "操作"
+      },
+      "clicks": "{count, plural, other {# 次点击}}",
+      "answers": "在 {answers, plural, other {# 个回答}}中 · {platforms, plural, other {# 个平台}}",
+      "notCited": "未被引用",
+      "notInSearchConsole": "不在 Search Console 中",
+      "optimize": "优化",
+      "openPage": "打开页面",
+      "notConnected": "连接 Search Console 以比较 Google 和 AI",
+      "notConnectedBody": "查看哪些页面已在 Google 上有排名但未被 AI 回答引用。它们是最容易赢得的页面，因为内容已经奏效。",
+      "connect": "连接",
+      "notSynced": "Search Console 数据正在同步",
+      "notSyncedBody": "首次同步最多可能需要一天。Google 的数据到达后，您的页面就会显示在这里。",
+      "promptFilter": "“Google 与 AI”涵盖所有 Prompt",
+      "promptFilterBody": "清除 Prompt 筛选条件，即可比较您的页面在 Google 和 AI 回答中的表现。",
+      "empty": "这 28 天内没有可比较的页面",
+      "emptyBody": "您的页面尚未在 Google 首页获得点击排名，也未被跟踪的 AI 回答引用。",
+      "emptyView": "此视图中没有页面",
+      "emptyViewBody": "选择“所有页面”以查看其他页面。"
     }
   },
   "shopping": {
@@ -21784,6 +22353,10 @@
           "pass": "ChatGPT 购物访问量和销售额已分开统计。",
           "warn": "有 {count, plural, other {# 个产品链接未添加标签}}。请将 utm_source=chatgpt.com&utm_medium=feed 添加到 Feed 中的产品链接。",
           "fail": "缺少此参数将无法区分 ChatGPT Shopping 销售额与其他 AI 访问量。请在 Feed 的产品链接中添加 utm_source=chatgpt.com&utm_medium=feed。"
+        },
+        "colorsSeparate": {
+          "title": "颜色和型号分开列出 · {count, plural, other {# 个产品}}",
+          "warn": "{product} 在一个商品中列出了 {colors}。请按照 Google 产品数据规范的要求，在同一个 item_group_id 下为每种颜色单独设置一个商品，并包含其尺码。"
         },
         "wrongPrice": {
           "title": "{count, plural, =0 {AI 回答中的价格与您的一致} other {AI 回答中的价格有误 · # 件产品}}",
@@ -23131,7 +23704,10 @@
       "enforceHint": "{domains} 的用户无法使用密码、Google 或 GitHub 登录。管理员始终可以，这样你不会被锁在外面。",
       "role": "首次登录时的角色",
       "brands": "可见的品牌",
-      "scope": { "all": "所有品牌", "selected": "选定的品牌" },
+      "scope": {
+        "all": "所有品牌",
+        "selected": "选定的品牌"
+      },
       "note": "这只适用于首次登录的人。之后可以在成员中更改任何人的角色。",
       "save": "保存",
       "saving": "保存中…",
@@ -23811,6 +24387,7 @@
         "agents": "智能体与聊天",
         "audit": "网站审核",
         "content": "内容",
+        "trial": "免费试用",
         "account": "账户"
       },
       "kinds": {
@@ -23821,6 +24398,10 @@
         "visibility_threshold": {
           "name": "可见度得分提醒",
           "description": "品牌的可见度得分低于其管理员和经理设定的提醒线。每次下降提醒一次。"
+        },
+        "change_alerts": {
+          "name": "变化提醒",
+          "description": "某个品牌或竞争对手在某个 AI 平台上的数据出现显著变化，并持续数天。每天最多一封。"
         },
         "monthly_summary": {
           "name": "月度总结",
@@ -23861,6 +24442,10 @@
         "ai_usage": {
           "name": "AI 用量",
           "description": "达到每月 AI 限额的 80% 和 100% 时发送。"
+        },
+        "trial_tips": {
+          "name": "试用提示",
+          "description": "免费试用期间的几封电子邮件，包含基于您自己数据的建议，例如您的 100 个 Prompt 创意。"
         }
       },
       "links": {
@@ -23936,6 +24521,59 @@
         "below": "{checked} 检查：得分 {score}，低于提醒线。邮件将在下一次每日检查时发送。",
         "alerted": "已于 {sent} 发送邮件。得分低于 {threshold} 期间不会再发；得分回升后提醒会重新生效。"
       }
+    },
+    "changeAlerts": {
+      "title": "变化提醒",
+      "editors": "管理员和经理",
+      "new": "新",
+      "description": "当某个品牌或竞争对手在某个 AI 平台上的数据出现显著变化时收到通知。每天在品牌最后一次运行后检查一次：将最近 3 天和 7 天与之前 28 天比较，因此某一天的异常不会触发提醒。",
+      "infoLabel": "如何发现变化",
+      "info": "每个 AI 平台单独比较。每项变化只通知一次；同样的变化 7 天内不会再次通知。回答过少的时间窗口不参与比较。",
+      "competitorsTracked": "{count, plural, =0 {未跟踪竞争对手} other {已跟踪 # 个竞争对手}}",
+      "toggle": "{brand} 的变化提醒",
+      "on": "开",
+      "off": "关",
+      "offNote": "变化提醒关闭期间不检查此品牌。",
+      "metrics": {
+        "visibility": {
+          "name": "可见度得分",
+          "note": "品牌和竞争对手"
+        },
+        "share_of_voice": {
+          "name": "声量份额",
+          "note": "品牌和竞争对手"
+        },
+        "negative_sentiment": {
+          "name": "负面情感",
+          "note": "占提到您的回答的比例"
+        },
+        "average_position": {
+          "name": "平均排名",
+          "note": "仅品牌"
+        },
+        "citation_share": {
+          "name": "引用份额",
+          "note": "品牌和竞争对手"
+        }
+      },
+      "movesBy": "变化达到",
+      "points": "个百分点",
+      "places": "位",
+      "competitors": "同时关注竞争对手",
+      "competitorsNote": "您所跟踪的{count, plural, =0 {竞争对手} other { # 个竞争对手}}的可见度得分、声量份额和引用份额。",
+      "minAnswersBefore": "仅在至少有",
+      "minAnswersAfter": "个回答（每个平台、比较双方各自）时比较",
+      "notChecked": "从下次检查开始，每天在品牌最后一次运行后检查一次。",
+      "checked": "上次检查：{day}",
+      "recent": "{count, plural, =0 {最近 7 天无变化} other {最近 7 天有 # 项变化}}",
+      "reset": "恢复默认值",
+      "save": "保存",
+      "saved": "已保存 {brand} 的变化提醒",
+      "saveFailed": "无法保存变化提醒。请重试。",
+      "loadFailed": "无法加载变化提醒。",
+      "invalid": "请输入大于 0 且最多一位小数的数字（最多 100 个百分点或 20 位），或留空以关闭该指标；回答数为 10 到 100,000。",
+      "noBrands": "添加品牌后即可为其设置变化提醒。",
+      "who": "接收对象：在“您的电子邮件”中保持开启<b>变化提醒</b>的品牌成员（每个品牌每天最多一封电子邮件），以及勾选了<b>检测到变化提醒</b>的品牌 Webhook。变化也会显示在“可见度 › 概览”中。"
     },
     "outsideEmails": {
       "title": "发送给工作区以外的人员",
@@ -24350,6 +24988,7 @@
     "checkoutFailed": "无法打开结账页面。请重试。",
     "planAdminOnly": "仅管理员可以购买或更改方案。请联系您组织中的管理员。",
     "planManaged": "您的方案由合同管理。如需更改，请联系我们。",
+    "planManagedContract": "您的 {plan} 方案由合同管理。如需更改，请联系我们。",
     "contactToChangeOrCancel": "如需更改或取消方案，请联系我们",
     "seeAllPlanFeatures": "查看每个方案包含的全部权益",
     "switchToAnnual": "切换为按年结算",
@@ -25317,6 +25956,143 @@
         "failed": "无法连接到 Wix。请稍后重试。"
       }
     },
+    "github": {
+      "title": "GitHub",
+      "description": "“发送至 CMS”会将 {brand} 的页面以 Markdown 文件形式放入其 GitHub 仓库，每个页面一个拉取请求。您需要在 GitHub 上审核并合并。",
+      "noBrand": "选择一个品牌以连接其 GitHub 仓库。",
+      "unavailable": "暂时无法读取 GitHub 连接。",
+      "notConfigured": "此服务器尚未设置 GitHub。",
+      "connected": "已连接",
+      "refused": "令牌被拒绝",
+      "notReady": "选择页面去向",
+      "repository": "仓库：{repository}",
+      "account": "以 @{account} 身份登录",
+      "expires": "令牌于 {date} 过期",
+      "expiringSoon": "令牌将于 {date} 过期。请在 GitHub 上创建新令牌，并通过“更换令牌”粘贴，否则页面将无法再发送到那里。",
+      "expired": "令牌已于 {date} 过期。请在 GitHub 上创建新令牌，并通过“更换令牌”粘贴。",
+      "notConnectedMember": "未连接。管理员和经理可以连接 GitHub。",
+      "refusedMember": "GitHub 拒绝了该令牌。在管理员或经理重新连接之前，页面无法发送到那里。",
+      "notReadyMember": "已连接，但尚未选择页面去向。管理员和经理可在此处选择。",
+      "pagesGoTo": "页面将发送到 {repository} 中的 {folder}，并以拉取请求合并到 {branch}。",
+      "rootFolder": "顶层文件夹",
+      "repositoryLabel": "仓库",
+      "repositoryPlaceholder": "owner/name",
+      "tokenLabel": "细粒度访问令牌",
+      "tokenPlaceholder": "github_pat_…",
+      "tokenHint": "在 GitHub 上：Settings › Developer settings › Fine-grained tokens › Generate new token。在 Repository access 下选择 Only select repositories，并且只选这一个仓库。在 Permissions 下为 Contents 和 Pull requests 授予“Read and write”，其他都不需要。Ansvisor 只会在新分支上创建拉取请求：从不推送到您的主分支，也从不合并。令牌由我们的 API 加密保存，不会再次显示。",
+      "connect": "连接",
+      "connecting": "正在检查仓库…",
+      "connectedToast": "GitHub 已连接。现在请选择页面去向。",
+      "refusedNote": "GitHub 拒绝了已保存的令牌，或令牌已过期。请重新连接以发送页面。",
+      "replace": "更换令牌",
+      "edit": "页面去向",
+      "cancel": "取消",
+      "disconnect": "断开连接",
+      "disconnectTitle": "断开 GitHub 连接？",
+      "disconnectDescription": "页面将不再发送到 GitHub，Ansvisor 也会删除该令牌。已创建的拉取请求会保留在 GitHub 上。请同时在 GitHub 上删除该令牌：Settings › Developer settings › Fine-grained tokens。",
+      "disconnected": "已断开 GitHub 连接。请同时在 GitHub 上删除该令牌。",
+      "where": {
+        "title": "页面去向",
+        "branch": "拉取请求合并到",
+        "branchesFailed": "无法读取分支：请输入分支名称。",
+        "framework": "网站构建工具",
+        "frameworks": {
+          "astro": "Astro",
+          "hugo": "Hugo",
+          "nextjs": "Next.js",
+          "docusaurus": "Docusaurus",
+          "jekyll": "Jekyll",
+          "other": "其他"
+        },
+        "folder": "文件夹",
+        "folderPlaceholder": "src/content/blog",
+        "fileName": "文件名",
+        "liveUrl": "线上地址",
+        "tokens": "文件名和地址可使用 {slug}、{date}（{example}）、{year} 和 {month}。文件名须以 .md 或 .mdx 结尾。拉取请求合并后，页面即视为已在其线上地址发布。",
+        "frontMatter": "Front matter",
+        "fields": {
+          "title": "标题",
+          "description": "Meta 描述",
+          "date": "日期",
+          "author": "作者",
+          "slug": "Slug"
+        },
+        "keyPlaceholder": "留空则跳过",
+        "frontMatterHint": "位于 --- 行之间的 YAML。键留空则不包含该字段。",
+        "preview": "预览",
+        "previewTitle": "页面标题",
+        "previewDescription": "页面的 Meta 描述",
+        "previewAuthor": "页面作者",
+        "previewBody": "页面内容（Markdown 格式）…",
+        "save": "保存",
+        "saving": "正在保存…",
+        "saved": "页面去向已保存"
+      },
+      "errors": {
+        "not_configured": "此服务器尚未设置 GitHub。",
+        "invalid": "请按 owner/name 格式输入仓库，并输入以 github_pat_ 开头的细粒度令牌。",
+        "invalid_path": "请检查文件夹、文件名和线上地址。",
+        "forbidden": "只有管理员和经理可以更改 GitHub 连接。",
+        "classic_token": "这是经典令牌：它可以访问您有权限的所有仓库。请创建一个仅限此仓库的细粒度令牌。",
+        "too_broad": "此令牌还能访问其他仓库。请创建一个仅限此仓库的令牌。",
+        "no_repo": "此令牌看不到该仓库。请检查名称（owner/name），并确认已为令牌授权该仓库。",
+        "no_write": "此令牌无法写入仓库。请为 Contents 和 Pull requests 授予“Read and write”。",
+        "auth_failed": "GitHub 拒绝了该令牌，或令牌已过期。请创建新令牌并粘贴到这里。",
+        "no_branch": "仓库中没有该分支。请选择一个已有分支。",
+        "not_found": "此品牌已不再连接 GitHub。",
+        "unreachable": "无法连接 GitHub。请稍后再试。",
+        "session": "您的会话已过期。请重新登录。",
+        "workspace": "此品牌不在您的工作区中。",
+        "busy": "请求过多。请等待几分钟。",
+        "failed": "无法连接 GitHub。请稍后再试。"
+      }
+    },
+    "bingWebmaster": {
+      "title": "Bing Webmaster Tools",
+      "description": "使用您自己的 API 密钥，将通过“发送至 CMS”上线的 {brand} 每个页面提交到 Bing Webmaster Tools。IndexNow 照常运行。",
+      "noBrand": "选择一个品牌以设置 Bing Webmaster Tools。",
+      "on": "已开启",
+      "noDomain": "请在品牌设置中添加您网站的域名，以使用 Bing Webmaster Tools。",
+      "notConfigured": "此服务器暂时无法保存 API 密钥，因此 Bing Webmaster Tools 保持关闭。",
+      "stepVerify": "在 <link>Bing Webmaster Tools</link> 中添加并验证 {host}。",
+      "stepKey": "在 Bing Webmaster Tools 中，打开 Settings › API access 并生成 API 密钥。",
+      "stepPaste": "将其粘贴到这里：",
+      "keyLabel": "API 密钥",
+      "save": "保存",
+      "saving": "正在保存…",
+      "keyNote": "密钥会加密保存，不会再次显示。Bing 决定每天从您的网站接收多少个页面。",
+      "saved": "密钥已保存。Bing Webmaster Tools 已开启。",
+      "site": "网站",
+      "apiKey": "API 密钥",
+      "keySaved": "保存于 {date} · 已隐藏",
+      "today": "今天",
+      "quotaLeft": "剩余 {count, plural, other {# 个页面}}",
+      "quotaUnknown": "Bing 未提供今天的限额",
+      "onNote": "通过“发送至 CMS”上线的 {host} 页面会提交一次。此过程不使用 AI，也不会延误发布。",
+      "keyRefused": "Bing 自 {date} 起不再接受此密钥。请保存新密钥以继续提交页面。",
+      "replaceKey": "更换密钥",
+      "cancel": "取消",
+      "turnOff": "关闭",
+      "turnOffTitle": "关闭 Bing Webmaster Tools？",
+      "turnOffDescription": "上线的页面将不再提交到 Bing Webmaster Tools，密钥也会被删除。IndexNow 不受影响。",
+      "turnedOff": "Bing Webmaster Tools 已关闭。",
+      "memberOff": "未设置。管理员或经理可以开启。",
+      "memberOn": "已开启：{host} 上线的页面会提交到 Bing 一次。",
+      "unavailable": "无法读取 Bing Webmaster Tools。请稍后再试。",
+      "errors": {
+        "invalid_key": "这看起来不像 Bing API 密钥。请从 Settings › API access 重新复制。",
+        "key": "Bing 未接受此密钥。请从 Settings › API access 重新复制。",
+        "site": "您的网站未在此密钥所属的 Bing Webmaster Tools 账户中验证。请先在那里验证，然后再次保存。",
+        "unreachable": "Bing 未响应。请稍后再试。",
+        "no_domain": "请先在品牌设置中添加您网站的域名。",
+        "not_configured": "此服务器暂时无法保存 API 密钥。",
+        "forbidden": "只有管理员和经理可以设置 Bing Webmaster Tools。",
+        "session": "您的会话已结束。请重新登录。",
+        "workspace": "无法读取您的工作区。请重试。",
+        "busy": "尝试次数过多。请等待一分钟后重试。",
+        "failed": "操作未成功。请重试。"
+      }
+    },
     "indexnow": {
       "title": "IndexNow",
       "description": "当 {brand} 的页面通过“发送到 CMS”上线时通知 Bing、Yandex 及其他搜索引擎，无需等待其抓取。",
@@ -25438,7 +26214,9 @@
         "wordpress": "“发送至 CMS”会将页面作为草稿文章发布到您的网站。",
         "framer": "“发送至 CMS”会将页面作为草稿放入 Framer CMS 集合。",
         "wix": "“发送至 CMS”会将页面作为草稿放入您网站的博客。",
+        "github": "“发送至 CMS”会创建拉取请求，每个页面作为一个 Markdown 文件。",
         "indexnow": "页面上线时通知搜索引擎。",
+        "bing-webmaster-tools": "使用您自己的密钥将上线页面提交到 Bing。",
         "slack": "每日 Pulse 和提醒发送到 Slack 频道。",
         "hubspot": "来自 AI 回答的联系人、交易和收入。",
         "warehouse-export": "每天早上将每个品牌当天的数据写入您自己的 S3 或 GCS 存储桶，或直接载入 BigQuery。"
@@ -25504,7 +26282,6 @@
           "aws-cloudfront": "来自您 CDN 日志的 AI 机器人访问。",
           "google-cloud-cdn": "来自您 CDN 日志的 AI 机器人访问。",
           "wordpress-plugin": "由您的网站记录的 AI 机器人访问。",
-          "google-sheets": "导出 Prompt、引用和机会。",
           "zapier": "将 Ansvisor 关联到数千款应用。"
         }
       }
@@ -26993,6 +27770,26 @@
         "name": "BigCommerce",
         "description": "通过其自有登录读取您商店的产品。"
       },
+      "squarespace": {
+        "name": "Squarespace",
+        "description": "您店铺的产品，通过店铺自己的登录读取。"
+      },
+      "opencart": {
+        "name": "OpenCart",
+        "description": "您店铺的产品，通过店铺自己的登录读取。"
+      },
+      "trendyol": {
+        "name": "Trendyol",
+        "description": "您在 Trendyol 上的产品和订单总额，通过您的卖家 API 密钥读取。"
+      },
+      "hepsiburada": {
+        "name": "Hepsiburada",
+        "description": "您在 Hepsiburada 上的商品列表和订单总额，通过您的服务密钥读取。"
+      },
+      "n11": {
+        "name": "n11",
+        "description": "您在 n11 上的产品和订单总额，通过您的 API 密钥读取。"
+      },
       "product_feed": {
         "name": "商品 Feed 或文件",
         "description": "每日读取的商品 Feed 或您上传的文件。"
@@ -27133,6 +27930,713 @@
     "accepted": "已标记为采纳",
     "rejected": "已拒绝",
     "failed": "无法保存。可能已被审核。"
+  },
+  "contractPlans": {
+    "agency_10": "Agency 10",
+    "agency_25": "Agency 25"
+  },
+  "staffAccounts": {
+    "badge": "员工",
+    "title": "账户",
+    "description": "查找账户，查看其方案、近期用量和我们的成本，并将其关联到 Stripe 中的订阅。",
+    "sentimentLink": "情感",
+    "trackingHealthLink": "跟踪健康状况",
+    "searchLabel": "搜索账户",
+    "searchPlaceholder": "账户名称、电子邮件、账户 ID 或 Stripe 客户（cus_…）",
+    "search": "搜索",
+    "searchFirst": "按账户名称、成员电子邮件、账户 ID 或 Stripe 客户搜索。",
+    "noResults": "没有与“{query}”匹配的账户。",
+    "limitNote": "最多 {count} 条结果。",
+    "views": {
+      "label": "要显示的账户",
+      "search": "搜索",
+      "handMade": "手动设置的 Enterprise",
+      "starter": "Starter",
+      "growth": "Growth",
+      "trial": "免费试用"
+    },
+    "handMadeIntro": "手动设置、没有合同方案的 Enterprise 账户，例如我们为让人试用产品而开通的试用账户。按最近 {days} 天成本从高到低排列。",
+    "handMadeEmpty": "没有使用手动设置 Enterprise 方案的账户。",
+    "planTabs": {
+      "intro": {
+        "starter": "所有 Starter 账户，以及所有尚未选择方案的注册账户，按最新排列，并附带其品牌。仍在免费试用中的账户位于“免费试用”下。",
+        "growth": "所有 Growth 账户，按最新排列，并附带其品牌。仍在免费试用中的账户位于“免费试用”下。",
+        "trial": "所有处于免费试用中的账户（Starter 或 Growth），按最新排列，并附带其品牌。"
+      },
+      "empty": {
+        "starter": "没有 Starter 账户。",
+        "growth": "没有 Growth 账户。",
+        "trial": "没有处于免费试用中的账户。"
+      },
+      "total": "{count, plural, other {# 个账户。}}",
+      "pages": "页面",
+      "range": "第 {from}–{to} 个，共 {total} 个",
+      "previous": "上一页",
+      "next": "下一页"
+    },
+    "columns": {
+      "account": "账户",
+      "plan": "方案",
+      "status": "状态",
+      "brands": "品牌",
+      "answers": "AI 回答",
+      "aiUses": "AI 使用次数",
+      "estCost": "预估成本",
+      "stripeCustomer": "Stripe 客户",
+      "agencyPlans": "代理方案"
+    },
+    "on": "开",
+    "off": "关",
+    "none": "—",
+    "unlimited": "无限制",
+    "usedOfLimit": "{used} / {limit}",
+    "noCard": "无银行卡",
+    "status": {
+      "active": "有效",
+      "trialing": "试用",
+      "trialDaysLeft": "{days, plural, =0 {试用 · 今天结束} other {试用 · 剩余 # 天}}",
+      "past_due": "付款失败",
+      "canceled": "已结束",
+      "incomplete": "未开始",
+      "stopped": "已被 Ansvisor 停用",
+      "other": "{status}"
+    },
+    "back": "账户",
+    "ownerLine": "所有者 {email} · {count, plural, other {# 名成员}}",
+    "noOwnerLine": "{count, plural, other {# 名成员}}",
+    "subscription": {
+      "title": "订阅",
+      "plan": "方案",
+      "status": "状态",
+      "renews": "{date} 续订",
+      "ends": "{date} 结束",
+      "trialEnds": "试用于 {date} 结束",
+      "stripeCustomer": "Stripe 客户",
+      "openInStripe": "在 Stripe 中打开 ↗",
+      "usage": "品牌 · Prompt",
+      "usageValue": "{brands} / {brandLimit} · {prompts} / {promptLimit}"
+    },
+    "agencyPlans": {
+      "title": "代理方案",
+      "toggle": "在此账户的账单页显示代理方案",
+      "hint": "Agency 10 和 Agency 25 会显示在“设置 › 方案与结算”中 Growth 的旁边。客户选择其一并在 Stripe 中一次性付款；方案及其限额会自动开通。",
+      "note": "此处不会收费。关闭后会隐藏这些卡片；客户已购买的方案保持不变。"
+    },
+    "contract": {
+      "title": "合同方案",
+      "info": "适用于在 Stripe 中手动开票的客户",
+      "description": "适用于在账单页面之外通过 Stripe 付款的客户。其账单页面会显示该方案由合同管理。",
+      "presets": "合同方案",
+      "stripeCustomer": "Stripe 客户",
+      "prefilled": "已从账户填入",
+      "limit": "限额",
+      "now": "当前",
+      "after": "之后",
+      "rows": {
+        "brands": "品牌",
+        "prompts": "Prompt",
+        "platforms": "AI 平台",
+        "aiUsage": "AI 用量",
+        "briefs": "内容简报 / 月",
+        "opportunities": "内容机会 / 月",
+        "siteAudits": "网站审计 / 月",
+        "volumeAnalyses": "搜索量分析 / 月",
+        "runNow": "立即运行 / 品牌 / 天",
+        "features": "功能"
+      },
+      "aiUsageValue": "{count}x",
+      "assign": "分配 {plan}",
+      "handMade": "此账户使用手动设置的 Enterprise 合同。请手动更改：在此分配合同方案会替换其限额。",
+      "since": "起始",
+      "sinceValue": "{date} · 由 {email} 设置",
+      "limits": "限额",
+      "limitsValue": "{brands} 个品牌 · {prompts} 个 Prompt · {ai}x AI 用量",
+      "changeTo": "更改为 {plan}",
+      "remove": "移除合同方案"
+    },
+    "accountStop": {
+      "title": "停用此账户",
+      "description": "停止此账户所有会产生成本的操作：跟踪、AI、智能体和夜间任务。其数据仍然可见，其成员会收到选择方案的提示。仅适用于不通过 Stripe 计费的账户，例如手动设置的 Enterprise。",
+      "stop": "停用此账户",
+      "stopped": "已于 {date} 被 Ansvisor 停用。账户处于只读状态：不运行任何产生成本的操作，数据仍然可见，其成员会收到选择方案的提示。购买方案即可重新启用。",
+      "start": "重新启用",
+      "readOnly": "此账户已处于只读状态，因此不会运行任何产生成本的操作。"
+    },
+    "confirm": {
+      "assignTitle": "将 {plan} 分配给 {name}？",
+      "assignBody": "该账户将改用具有 {plan} 限额的合同方案，并关联到 Stripe 客户 {customer}。此处不会收费：请确保已在 Stripe 中为该客户设置 {plan} 订阅。",
+      "changeTitle": "将 {name} 更改为 {plan}？",
+      "changeBody": "该账户的限额将变为 {plan} 的限额。此处不会收费：请确保该客户在 Stripe 中的订阅使用 {plan} 的价格。",
+      "removeTitle": "移除 {name} 的合同方案？",
+      "removeBody": "该账户将恢复为其 Stripe 订阅价格对应的方案（Starter 或 Growth）及其限额。不会删除任何内容：超出新限额的 Prompt 会等待空位。",
+      "typeName": "输入账户名称以确认。",
+      "nameLabel": "账户名称",
+      "cancel": "取消",
+      "assign": "分配方案",
+      "change": "更改方案",
+      "remove": "移除合同方案",
+      "stopTitle": "停用 {name}？",
+      "stopBody": "该账户将立即变为只读：其所有品牌的跟踪、AI、智能体和夜间任务都会停止。不会删除任何内容，“重新启用”可将其恢复原状。",
+      "stop": "停用账户",
+      "startTitle": "重新启用 {name}？",
+      "startBody": "该账户将恢复到停用前的状态，其跟踪和 AI 会重新运行。",
+      "start": "重新启用",
+      "working": "正在保存…"
+    },
+    "done": {
+      "assigned": "已分配 {plan}。",
+      "changed": "已更改为 {plan}。",
+      "removed": "已移除合同方案。",
+      "agencyPlansOn": "代理方案已在此账户的账单页显示。",
+      "agencyPlansOff": "代理方案已在此账户的账单页隐藏。",
+      "accountStopped": "账户已停用，现在处于只读状态。",
+      "accountStarted": "账户已重新启用。"
+    },
+    "errors": {
+      "invalid": "请求中有内容不正确。请重新加载页面后重试。",
+      "not_found": "此账户已不存在。",
+      "name_mismatch": "输入的名称与账户名称不符。",
+      "hand_made_enterprise": "此账户使用手动设置的 Enterprise 合同。请手动更改。",
+      "has_contract_plan": "此账户已有合同方案。请改为更改或移除它。",
+      "no_contract_plan": "此账户没有合同方案。",
+      "same_plan": "此账户已在使用该方案。",
+      "invalid_customer": "请输入以 cus_ 开头的 Stripe 客户 ID。",
+      "customer_linked": "此 Stripe 客户属于另一个账户。",
+      "customer_missing": "Stripe 中没有该客户，或该客户已被删除。",
+      "no_subscription": "此客户在 Stripe 中没有有效或试用中的订阅。请先在那里设置。",
+      "several_subscriptions": "此客户在 Stripe 中有多个有效或试用中的订阅。请只保留合同对应的订阅，然后重试。",
+      "no_card_trial": "此客户的订阅是无需银行卡的免费试用，Stripe 会在试用结束时取消它。请先在 Stripe 中设置合同对应的订阅。",
+      "non_standard_price": "请先在 Stripe 中将订阅改为 Starter 或 Growth 价格。",
+      "not_running": "此账户已处于只读状态，没有可停用的内容。",
+      "stripe_subscription": "此账户由 Stripe 计费。请改为在 Stripe 中取消其订阅，否则 Stripe 会重新开通它。",
+      "not_stopped": "此账户未被停用。",
+      "not_hand_made_enterprise": "只有手动设置的 Enterprise 合同才有独立限额。合同方案的限额来自其预设。",
+      "failed": "无法保存：{error}"
+    },
+    "usage": {
+      "title": "用量 · 最近 {days} 天",
+      "info": "根据账户已完成的操作统计：不会为统计而额外运行任何内容。",
+      "figures": {
+        "answers": "已收集的 AI 回答",
+        "aiUses": "AI 使用次数",
+        "contentDrafts": "内容草稿",
+        "opportunities": "内容机会",
+        "siteAudits": "网站审计",
+        "estCost": "我们的预估成本"
+      },
+      "estCostInfo": "AI 回答数 × 服务器上设置的单个回答费率，加上我们记录的 AI 支出。使用客户自己密钥的调用不产生我们的成本。仅为估算。",
+      "note": "最近 {days} 天的用量。预估成本：AI 回答数 × 服务器的回答费率，加上我们记录的 AI 支出。",
+      "noRate": "服务器上未设置回答费率（STAFF_ANSWER_COST_USD），因此没有估算值。",
+      "lessThanOneDollar": "<$1"
+    },
+    "brands": {
+      "title": "品牌",
+      "subtitle": "最近 {days} 天的用量",
+      "empty": "暂无品牌。",
+      "columns": {
+        "brand": "品牌",
+        "status": "状态",
+        "answers": "AI 回答",
+        "aiUses": "AI 使用次数",
+        "content": "内容草稿",
+        "siteAudits": "网站审计",
+        "estCost": "预估成本"
+      },
+      "running": "运行中",
+      "paused": "已被客户暂停",
+      "notTied": "未关联到品牌（Chat、简报）",
+      "stopped": "已被 Ansvisor 停用",
+      "actionsLabel": "停用或启用",
+      "stop": "停用",
+      "start": "重新启用",
+      "stopTitle": "停用 {brand}？",
+      "stopBody": "该品牌将不再运行任何产生成本的操作：每日跟踪、后台任务和“立即运行”都会停止。其数据仍可读取。客户无法恢复它：其设置中会显示已被 Ansvisor 停用。该账户的其他品牌照常运行。",
+      "startTitle": "重新启用 {brand}？",
+      "startBody": "其跟踪将从下一次每日运行开始恢复，客户也可以再次暂停和恢复它。",
+      "confirmStop": "停用品牌",
+      "confirmStart": "重新启用",
+      "doneStopped": "{brand} 已停用。",
+      "doneStarted": "{brand} 已重新运行。",
+      "notFound": "此品牌已不在该账户中。"
+    },
+    "automation": {
+      "title": "自动任务",
+      "subtitle": "为此账户自动运行的 AI 任务 · 最近 {days} 天",
+      "description": "关闭此账户不需要的任务，或设置每月上限。AI 预算用完后，所有任务也会停止。",
+      "columns": {
+        "job": "任务",
+        "runs": "运行",
+        "aiUses": "AI 使用次数",
+        "estCost": "预估成本",
+        "cap": "每月上限",
+        "on": "开启"
+      },
+      "jobs": {
+        "sentiment": {
+          "name": "情感",
+          "note": "按品牌：品牌的情感开关",
+          "runs": "每次跟踪运行，针对提到该品牌的回答"
+        },
+        "content_opportunities": {
+          "name": "内容机会",
+          "runs": "每次跟踪运行后，包括聚类和网站页面抓取"
+        },
+        "prompt_suggestions": {
+          "name": "每周 Prompt 建议",
+          "runs": "夜间跟踪之后，每周一次"
+        },
+        "demand_analysis": {
+          "name": "需求分析",
+          "runs": "每晚及每 10 分钟一次，每晚 {prompts, number} 个 Prompt"
+        },
+        "action_center": {
+          "name": "行动中心",
+          "runs": "每晚进行信号检查，然后运行其产生的任务"
+        },
+        "competitor_timeline": {
+          "name": "竞争对手时间线",
+          "runs": "每晚"
+        },
+        "brand_facts": {
+          "name": "品牌事实",
+          "runs": "每周读取一次"
+        },
+        "page_opportunities": {
+          "name": "页面机会",
+          "runs": "每晚"
+        },
+        "site_audit": {
+          "name": "网站审计",
+          "note": "客户设置：设置 › 网站审计",
+          "runs": "按客户的计划"
+        }
+      },
+      "noCap": "无上限",
+      "capLabel": "{job} 的每月上限",
+      "switchLabel": "{job} 已开启",
+      "perBrand": "按品牌",
+      "customer": "客户",
+      "footer": "关闭：该任务不为此账户运行。上限会在当月剩余时间内停止任务（按各任务的计数方式：机会、任务或运行次数）。跟踪本身由每个品牌上的“停用”控制。",
+      "save": "保存",
+      "saving": "正在保存…",
+      "saved": "自动任务已保存。",
+      "invalidCap": "上限须为 0 到 {max, number} 之间的整数；留空表示无上限。"
+    },
+    "dailyRuns": {
+      "title": "每日运行次数",
+      "description": "允许此账户每天多次提问同一个 Prompt。除非客户要求，否则保持关闭。",
+      "toggle": "允许每天运行多次",
+      "most": "每个 Prompt 的最多运行次数",
+      "inUse": "当前使用",
+      "inUseLine": "{prompts} 个 Prompt 运行 2 次以上 · +{locations} 个 Prompt 位置",
+      "note": "每次额外运行都会多计一个 Prompt 位置，计入此账户的 Prompt 限额。关闭或调低此设置会立即把所有超出的 Prompt 降下来；不会删除任何内容。",
+      "planOnly": "只有 Growth 和 Enterprise 账户可以每天运行多次。",
+      "saved": "Prompt 现在每天最多可运行 {runs} 次。",
+      "turnedOff": "每日运行次数已关闭：每个 Prompt 每天运行一次。"
+    },
+    "weeklyTracking": {
+      "title": "每周跟踪",
+      "description": "允许此账户每周运行一次 Prompt。每周 Prompt 计为五分之一个 Prompt 位置。",
+      "allowed": "允许",
+      "planDefault": "{on, select, on {方案默认 · 开} other {方案默认 · 关}}",
+      "on": "开",
+      "off": "关",
+      "inUse": "当前使用",
+      "inUseLine": "{prompts} 个每周 Prompt · 占用 {locations} 个 Prompt 位置",
+      "note": "Growth 和 Enterprise 默认拥有此功能。“开”可将其提供给其他方案；“关”会将所有每周 Prompt 改回每日。不会删除任何内容。",
+      "savedOn": "此账户可以每周运行 Prompt。",
+      "savedOff": "每周跟踪已关闭：所有每周 Prompt 现在每天运行。"
+    },
+    "planLimits": {
+      "title": "自定义限额",
+      "description": "此 Enterprise 合同的独立限额。此处未设置的限额使用 Enterprise 方案的默认值。",
+      "limit": "限额",
+      "planDefault": "方案默认",
+      "thisAccount": "此账户",
+      "custom": "自定义",
+      "usesDefault": "方案默认",
+      "set": "设置",
+      "change": "更改",
+      "useDefault": "使用方案默认值",
+      "save": "保存",
+      "cancel": "取消",
+      "range": "1 到 {max}",
+      "saved": "{limit}已设为 {value}。",
+      "reset": "{limit}已恢复为方案默认值。",
+      "note": "调低限额不会移除客户已添加的内容；在低于限额之前，他们无法再添加。客户购买的附加项会另外叠加。",
+      "rows": {
+        "maxBrands": "品牌",
+        "maxPrompts": "Prompt",
+        "maxPlatforms": "AI 平台",
+        "maxTeamMembers": "团队成员",
+        "maxDomainsPerBrand": "每个品牌的域名数"
+      }
+    },
+    "sso": {
+      "title": "公司账号登录（SSO）",
+      "description": "让此工作区的成员通过其公司的身份提供商登录（SAML 2.0：Okta、Microsoft Entra ID、Google Workspace 等）。",
+      "statusOn": "已连接",
+      "statusOff": "未连接",
+      "planOnly": "只有包含 SSO 的方案（Enterprise）才能使用公司账号登录。",
+      "notConfigured": "此服务器尚未设置公司账号登录：缺少 SUPABASE_ACCESS_TOKEN 和 SUPABASE_PROJECT_REF，或 Supabase 中的 SAML SSO 已关闭。",
+      "acsUrl": "我们的 ACS URL",
+      "entityId": "我们的 Entity ID",
+      "copy": "复制{what}",
+      "copied": "已复制",
+      "copyFailed": "无法复制。请选中后手动复制。",
+      "metadata": "对方的元数据 URL 或 XML",
+      "metadataPlaceholder": "https://company.okta.com/app/…/sso/saml/metadata，或粘贴 XML",
+      "metadataKeep": "留空则保留当前元数据",
+      "domains": "电子邮件域名",
+      "domainsHint": "使用这些地址的人员将在此登录。一个域名只能属于一个工作区；不允许使用公共邮箱域名（gmail.com…）。",
+      "role": "新成员加入时的角色",
+      "roles": {
+        "analyst": "分析师",
+        "manager": "经理"
+      },
+      "brands": "新成员可访问的品牌",
+      "scope": {
+        "all": "所有品牌",
+        "selected": "所选品牌"
+      },
+      "noBrands": "此工作区还没有品牌。",
+      "note": "已使用相同电子邮件加入工作区的人员会保留其角色和品牌。只有在方案仍有席位时才会添加新成员。",
+      "connect": "连接",
+      "save": "保存",
+      "working": "正在保存…",
+      "connected": "公司账号登录已连接",
+      "saved": "公司账号登录已保存",
+      "remove": "移除",
+      "removeConfirm": "移除公司账号登录？成员的账户会保留。",
+      "removeYes": "移除",
+      "cancel": "取消",
+      "removed": "公司账号登录已移除",
+      "errors": {
+        "plan": "只有包含 SSO 的方案（Enterprise）才能使用公司账号登录。",
+        "metadata": "请粘贴对方的元数据：https URL 或 XML。",
+        "domains_empty": "请至少输入一个电子邮件域名。",
+        "domains_invalid": "“{domain}”不是有效的域名。",
+        "domains_too_many": "最多 20 个域名。",
+        "domains_public": "{domain} 是公共邮箱域名，任何人都可以在那里注册地址。",
+        "domain_taken": "{domain} 已用于登录另一个工作区。",
+        "brands": "请至少选择此工作区的一个品牌。",
+        "not_configured": "此服务器尚未设置公司账号登录。",
+        "rejected": "Supabase 拒绝了请求：{message}",
+        "unreachable": "无法连接 Supabase。请重试。"
+      }
+    },
+    "pitches": {
+      "title": "提案项目",
+      "subtitle": "此账户发起的提案，按最新排列",
+      "empty": "暂无提案项目。",
+      "columns": {
+        "pitch": "提案",
+        "state": "状态",
+        "started": "开始",
+        "ends": "结束"
+      },
+      "state": {
+        "running": "进行中",
+        "ended": "已结束",
+        "converted": "已转化",
+        "deleted": "已删除"
+      },
+      "extendedOnce": "已延期一次",
+      "deletes": "删除于 {date}",
+      "actionsLabel": "延期、结束或删除",
+      "extend": "延期 +{days} 天",
+      "end": "立即结束",
+      "delete": "立即删除",
+      "confirmTitle": {
+        "extend": "延期 {brand}？",
+        "end": "立即结束 {brand}？",
+        "delete": "立即删除 {brand}？"
+      },
+      "confirmBody": {
+        "extend": "提案将从其结束日期（如已结束则从今天）起再运行 {days} 天，客户会针对新的结束日期再次收到提醒。每个提案只能延期一次。",
+        "end": "跟踪将于今天停止，与到期结束时相同。客户仍可在 14 天内将其转化，之后将被删除。不会发送电子邮件：请告知客户。",
+        "delete": "该品牌及其所有内容将立即被永久删除。它仍会计入本月的提案数，并在其网站的 90 天期限内计数。"
+      },
+      "confirmButton": {
+        "extend": "延期 +{days} 天",
+        "end": "立即结束",
+        "delete": "立即删除"
+      },
+      "done": {
+        "extend": "{brand} 已延期。",
+        "end": "{brand} 已结束。",
+        "delete": "{brand} 已删除。"
+      },
+      "notFound": "此提案已不在该账户中。",
+      "notAllowed": "此提案已无法执行该操作。请刷新页面。"
+    },
+    "log": {
+      "title": "员工操作记录",
+      "empty": "暂无更改。",
+      "assigned": "已分配 {plan}（合同），Stripe 客户 {customer}",
+      "changed": "已将合同方案从 {from} 更改为 {to}",
+      "removed": "已移除合同方案 {from}；恢复为 {to}",
+      "agencyPlansOn": "已开启代理方案",
+      "agencyPlansOff": "已关闭代理方案",
+      "brandSentimentOff": "已关闭 {brand} 的情感分析",
+      "brandSentimentOn": "已开启 {brand} 的情感分析",
+      "brandStopped": "已停用 {brand}",
+      "brandStarted": "已重新启用 {brand}",
+      "accountStopped": "已停用账户（之前为 {status}）",
+      "accountStarted": "已重新启用账户（{status}）",
+      "automationChanged": "已更改自动任务",
+      "dailyRunsChanged": "已将每日运行次数从 {from} 更改为 {to}",
+      "weeklyTrackingChanged": "已将每周跟踪从{from, select, on {开} off {关} other {方案默认}}更改为{to, select, on {开} off {关} other {方案默认}}",
+      "limitChanged": "已将{limit}从 {from} 更改为 {to}",
+      "ssoConnected": "已连接公司账号登录（{domains}）",
+      "ssoChanged": "已更改公司账号登录（{domains}）",
+      "ssoDisconnected": "已移除公司账号登录（{domains}）",
+      "pitchExtended": "提案项目 {brand} 已延期至 {date}",
+      "pitchEnded": "提案项目 {brand} 已结束",
+      "pitchDeleted": "提案项目 {brand} 已删除",
+      "planDefault": "方案默认值"
+    }
+  },
+  "staffTrackingHealth": {
+    "accountsLink": "账户",
+    "title": "跟踪健康状况",
+    "description": "今天的跟踪是否为每个品牌完成、抓取服务商拒绝了哪些任务，以及回答数据表有多大。下方有需要关注的情况时，会通过电子邮件通知员工。",
+    "unavailable": "API 服务器未响应。它可能已宕机，或尚未部署此版本。",
+    "refusing": {
+      "title": "抓取服务商因额度不足拒绝任务。",
+      "body": "今天已拒绝 {count} 个任务，最近一次在 {time}。在充值额度之前，使用此服务商的品牌都无法获得新回答。",
+      "balance": "其报告的余额：{balance}。"
+    },
+    "provider": {
+      "title": "抓取服务商",
+      "unreadable": "无法读取服务商的计数。",
+      "refusedCredits": "今天因额度不足被拒绝",
+      "firstAt": "首次于 {time}",
+      "otherRefusals": "今天的其他拒绝",
+      "otherNote": "速率限制 {rateLimit} · 服务器错误 {server} · 其他 {other}",
+      "creditsToday": "今天已用额度",
+      "average": "最近 7 天平均每天 {credits}",
+      "creditsLeft": "预估剩余额度",
+      "noBalance": "充值后请输入余额",
+      "fromBalance": "根据输入的余额",
+      "usedUp": "已用完：请充值，然后输入新余额",
+      "daysLeft": "按此用量约可用 {days} 天",
+      "estimate": "该服务商没有余额 API。估算值为上次充值后输入的余额，减去自那天起其任务报告的已用额度。被拒绝任务的消息中包含真实余额。"
+    },
+    "settings": {
+      "balance": "充值后余额",
+      "warnDays": "剩余天数少于此值时提醒",
+      "disk": "数据库磁盘（GB）",
+      "save": "保存",
+      "saved": "已保存。",
+      "hint": "余额留空则保留已保存的值。",
+      "lastTopUp": "上次充值：{balance}，保存于 {time}。余额留空则保留该值。",
+      "invalid": "请使用整数：余额为 0 或以上，天数为 1–60，磁盘为 1 GB 或以上。",
+      "recipients": "提醒邮件发送至",
+      "recipientsPlaceholder": "ops@ansvisor.com, cto@ansvisor.com",
+      "recipientsHint": "留空：使用 API 服务器的列表。多个地址用逗号分隔。",
+      "invalidRecipients": "请使用以逗号分隔的电子邮件地址，最多 20 个。",
+      "recipientsSaved": "已保存 {count, plural, other {# 个地址}}；清空此字段即可使用 API 服务器的列表。",
+      "failed": "无法保存。请重试。"
+    },
+    "runs": {
+      "title": "今天的运行",
+      "unreadable": "无法读取今天的运行。",
+      "due": "应运行品牌",
+      "done": "已完成",
+      "running": "仍在运行",
+      "notStarted": "未开始",
+      "notStartedNote": "已超过开始时间 {hours} 小时",
+      "failed": "失败",
+      "planned": "已提交任务",
+      "answered": "已回答",
+      "waiting": "等待回答",
+      "waitingNote": "{count} 个超过一小时",
+      "caughtUpNote": "另有 {count} 个在当天补齐",
+      "missing": "缺失（被拒绝或丢失）",
+      "none": "还没有品牌进行每日跟踪。",
+      "noProblems": "今天的运行没有问题。",
+      "brand": "品牌",
+      "ran": "已运行",
+      "notYet": "未开始",
+      "answeredColumn": "已回答",
+      "waitingColumn": "等待中",
+      "missingColumn": "缺失",
+      "statusColumn": "状态",
+      "folded": "问题优先显示。{count, plural, =0 {没有折叠的品牌。} other {已折叠 # 个没有问题的品牌。}}时间均为各品牌自己的时区。",
+      "showingAll": "所有品牌，问题优先。时间均为各品牌自己的时区。",
+      "showAll": "显示全部 {count} 个",
+      "problemsOnly": "仅显示问题",
+      "status": {
+        "done": "已完成",
+        "running": "运行中",
+        "queued": "排队中",
+        "not_started": "未开始",
+        "failed": "失败",
+        "cancelled": "已取消",
+        "late": "延迟",
+        "missing": "缺失 {count} 个"
+      }
+    },
+    "zones": {
+      "title": "按时区的最近一次运行",
+      "zone": "时区",
+      "brands": "品牌",
+      "start": "开始（当地时间）",
+      "lastDone": "最后一个品牌完成（当地时间）",
+      "took": "耗时",
+      "tasks": "任务",
+      "stillRunning": "仍在运行",
+      "note": "最后一个品牌在开始后超过 {hours} 小时才完成时显示为红色。"
+    },
+    "database": {
+      "title": "数据库大小",
+      "unreadable": "无法读取数据库大小。",
+      "table": "数据表",
+      "size": "大小",
+      "rows": "行数（估算）",
+      "growth": "最近 7 天",
+      "share": "占磁盘比例",
+      "other": "其他所有",
+      "database": "数据库",
+      "ofDisk": "占 {disk} 的 {percent}%",
+      "weeksToFull": "按本周的增长速度，磁盘约 {weeks} 周后会满。达到 {percent}% 时会通过电子邮件通知员工。",
+      "noGrowth": "有几天的大小数据后才会显示本周增长。达到 {percent}% 时会通过电子邮件通知员工。"
+    },
+    "alerts": {
+      "title": "发给员工的提醒",
+      "description": "通过电子邮件发送给团队：立即发送一次，之后在问题持续期间每小时最多一次（运行延迟每 8 小时最多一次）。",
+      "when": "触发条件",
+      "lastSent": "上次发送",
+      "kinds": {
+        "credits": "抓取服务商因额度不足拒绝任务",
+        "low_credits": "预估额度可用天数少于上方的限值",
+        "late_run": "某品牌的运行在开始 {hours} 小时后仍未完成",
+        "backlog": "超过 {count} 个任务等待了一小时以上",
+        "disk": "数据库占用超过磁盘的 {percent}%"
+      }
+    }
+  },
+  "staffSentiment": {
+    "accountsLink": "账户",
+    "title": "情感",
+    "description": "情感分析失败时，提到品牌的回答会被保存为中性。在这里查看 API 服务器上失败的原因，并重新分析这些回答。",
+    "unavailable": "API 服务器未响应。它可能已宕机，或尚未部署此版本。",
+    "failures": {
+      "title": "情感分析",
+      "tally": "最近 {hours} 小时内已分析 {analysed} 个 / 失败 {failed} 个",
+      "sinceStart": "自服务器启动（{time}）起统计。",
+      "nothingYet": "尚未分析任何回答。下一次跟踪运行后会填充此处。",
+      "working": "没有失败：分析运行正常。请先统计，然后运行下方的修复。",
+      "lastError": "最近一次错误，{time}：",
+      "step": {
+        "decider": "判定模型",
+        "chat": "Chat 模型"
+      },
+      "noReason": "未记录原因。",
+      "cause": {
+        "key": "{provider} 拒绝了该密钥。{provider} 账户的持有人必须更换密钥。修复运行无法绕过此问题：请等到失败停止。",
+        "credit": "{provider} 账户额度已用完。{provider} 账户的持有人必须充值。修复运行无法绕过此问题：请等到失败停止。",
+        "missing": "此服务器没有 {provider} 密钥。服务器的运维人员必须添加。修复运行无法绕过此问题。"
+      }
+    },
+    "repair": {
+      "title": "重新分析",
+      "description": "将这些天里被保存为中性、提到品牌的回答重新送去分析。新的判定会替换中性，并更新该回答的可见度得分和报告。仍然失败的回答保持原样；如果模型仍在失败，运行会自动停止。",
+      "from": "开始（UTC）",
+      "to": "结束（UTC）",
+      "maxCalls": "本次最多回答数",
+      "count": "统计",
+      "run": "运行",
+      "countHint": "“统计”会显示一次运行将分析多少个回答，不会调用模型。",
+      "busy": "有任务正在运行。此页面会自动更新。",
+      "memory": "任务保存在 API 服务器的内存中：发布新版本会清空此列表。之后的运行仍会跳过已修复的回答。",
+      "refused": {
+        "invalid": "请检查日期（开始早于结束，最多 {days} 天）和回答数（1 到 {max}）。",
+        "running": "已有任务正在运行。请等待其完成。",
+        "unavailable": "API 服务器未接受该任务。它可能已宕机，或尚未部署此版本。"
+      }
+    },
+    "confirm": {
+      "title": "重新分析这些回答？",
+      "body": "{from} 至 {to}（UTC）期间最多 {max} 个回答将发送给情感模型，每个回答调用一次。新的判定会被写入，报告也会刷新。",
+      "counted": "上次统计发现有 {count} 个待分析。",
+      "cancel": "取消",
+      "run": "运行",
+      "working": "正在启动…"
+    },
+    "job": {
+      "title": "最新任务",
+      "none": "服务器启动以来没有任务。",
+      "kind": {
+        "count": "统计",
+        "run": "运行"
+      },
+      "status": {
+        "running": "运行中",
+        "done": "已完成",
+        "failed": "失败"
+      },
+      "meta": "{kind} · 由 {email} 发起 · {from} → {to} · 开始于 {time}",
+      "toCheck": "待分析",
+      "brands": "品牌",
+      "corrected": "已被人工更正（已跳过）",
+      "checked": "已检查",
+      "positive": "改为正面",
+      "negative": "改为负面",
+      "unchanged": "仍为中性",
+      "failed": "失败",
+      "stoppedFailing": "已停止：情感模型仍在失败。最近一次错误：{error}",
+      "stoppedCap": "已在达到 {max} 个回答的上限时停止。再次运行即可继续：已完成的日期会被跳过。",
+      "someFailed": "{count, plural, other {# 个回答}}失败并保持原样。再次运行即可重试。",
+      "failedError": "任务失败：{error}",
+      "refreshFailed": "{count, plural, other {# 个品牌的报告}}未刷新。再次运行即可重试。",
+      "lines": "日志",
+      "updated": "更新于 {time}"
+    },
+    "usage": {
+      "title": "Token 与成本",
+      "model": "模型",
+      "analyses": "分析次数",
+      "input": "输入 Token",
+      "output": "输出 Token",
+      "cost": "预估成本",
+      "perAnswer": "每个回答",
+      "note": "根据各模型报告的 Token 数按其标价估算。输出 Token 包括模型的思考过程。只统计得到结果的分析。"
+    },
+    "brands": {
+      "title": "按品牌的情感分析",
+      "description": "为某个品牌关闭情感分析，其他品牌不受影响。关闭后，其回答会直接保存为中性而不调用模型，应用中也会隐藏该品牌的情感：提及、可见度和脉搏邮件。已分析的回答保留其情感。重新开启后，可在上方重新分析其日期。",
+      "searchLabel": "查找品牌",
+      "searchPlaceholder": "品牌名称，至少 2 个字符",
+      "search": "搜索",
+      "noResults": "没有名称中包含此内容的品牌。",
+      "offTitle": "情感分析已关闭",
+      "noneOff": "所有品牌的情感分析均已开启。",
+      "brand": "品牌",
+      "workspace": "工作区",
+      "sentiment": "情感",
+      "on": "开",
+      "off": "关",
+      "turnOff": "关闭",
+      "turnOn": "开启",
+      "turnedOff": "已关闭 {brand} 的情感分析。",
+      "turnedOn": "已开启 {brand} 的情感分析。",
+      "failed": "操作未成功。请重试。"
+    },
+    "history": {
+      "title": "较早的任务",
+      "columns": {
+        "started": "开始",
+        "by": "发起人",
+        "kind": "类型",
+        "days": "日期",
+        "status": "状态",
+        "result": "结果"
+      },
+      "countResult": "{count} 个待分析",
+      "runResult": "已检查 {checked} 个 · 已更改 {changed} 个 · 失败 {failed} 个"
+    }
   },
   "reportCardAdmin": {
     "title": "免费评分报告",

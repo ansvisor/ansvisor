@@ -1,0 +1,10 @@
+{
+  "name": "@ansvisor/browser-extension",
+  "private": true,
+  "description": "Ansvisor's browser extension: AI readiness of the open page and the brand's AI visibility",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm --prefix ../../server test -- src/lib/browser-extension.test.js"
+  }
+}

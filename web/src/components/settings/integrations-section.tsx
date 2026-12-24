@@ -389,6 +389,9 @@ export function IntegrationsSection() {
     if (own.some((source) => source.lastStatus === 'auth_failed')) {
       return { state: 'attention', label: tCatalog('status.auth_failed') };
     }
+    if (own.some((source) => source.lastStatus === 'disconnected')) {
+      return { state: 'attention', label: tCatalog('status.disconnected') };
+    }
     if (own.length > 0) {
       return {
         state: 'connected',
@@ -656,11 +659,13 @@ export function IntegrationsSection() {
   // Merchant Center is in Coming soon on the demo brand, and on Ansvisor Cloud where the
   // server doesn't offer it (once its config is read); on a self-hosted server without it,
   // it's for that server to set up, so it isn't listed.
+  // One the server offers now (Shopify where its app is set up, #1266) has its own card.
   const soon = SOON_INTEGRATIONS.filter(
     (item) =>
-      !item.whereNotOffered ||
-      merchantCenterSoonOnDemo ||
-      (isCloud && configRead && !merchantCenterOffered),
+      !live.some((card) => card.key === item.key) &&
+      (!item.whereNotOffered ||
+        merchantCenterSoonOnDemo ||
+        (isCloud && configRead && !merchantCenterOffered)),
   );
 
   // The filter tab, kept in the address (?filter=).
