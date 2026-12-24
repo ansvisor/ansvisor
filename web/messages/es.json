@@ -91,6 +91,11 @@
       "custom": "el intervalo seleccionado"
     }
   },
+  "marketPicker": {
+    "searchCountries": "Buscar países",
+    "searchLanguages": "Buscar idiomas",
+    "empty": "Sin coincidencias"
+  },
   "locationPicker": {
     "label": "Ubicaciones",
     "tracked": "en seguimiento",
@@ -440,6 +445,7 @@
       "seePlans": "Ver planes"
     },
     "dialog": {
+      "eyebrow": "Un paso para continuar",
       "title": {
         "ended": "Elija un plan para continuar",
         "payment_failed": "Actualice su método de pago para continuar"
@@ -644,6 +650,7 @@
       "changeFocusCategories": "Cambiar las categorías foco requiere un plan",
       "connectCms": "Conectar su CMS requiere un plan",
       "setUpIndexNow": "Configurar IndexNow requiere un plan",
+      "setUpBingWebmaster": "Para configurar Bing Webmaster Tools necesita un plan",
       "saveCmsSettings": "Guardar la configuración del CMS requiere un plan",
       "saveNotifications": "Guardar la configuración de notificaciones requiere un plan",
       "addAuthors": "Añadir autores requiere un plan",
@@ -942,6 +949,9 @@
     "fillsIn": "Esto se completará cuando finalice el seguimiento.",
     "fillsLive": "Las filas se completan a medida que llegan las respuestas.",
     "platformCount": "{platform} {done}/{total}",
+    "fraction": "{done}/{total}",
+    "segmentsLabel": "Sobre la barra de progreso",
+    "segmentsHint": "Cada segmento es una plataforma de IA. Se llena a medida que esa plataforma responde a sus Prompts y se vuelve verde cuando han llegado todas las respuestas. El tiempo restante es una estimación según el ritmo actual.",
     "justIn": "Acaba de llegar",
     "ready": "Sus primeros resultados están listos",
     "moreArriving": "Están llegando nuevas respuestas",
@@ -1233,7 +1243,8 @@
     "whatsNewUnread": "Nuevas actualizaciones",
     "language": "Idioma",
     "askAnsvisor": "Preguntar a Ansvisor",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "staff": "Equipo interno"
   },
   "settingsDots": {
     "people": "{count, plural, one {# persona} other {# personas}}",
@@ -11202,6 +11213,14 @@
     "deleteAudit": "Eliminar auditoría",
     "loadFailed": "No se pudo cargar esta auditoría",
     "reaudit": "Volver a ejecutar auditoría",
+    "print": {
+      "button": "Guardar PDF",
+      "hint": "Imprima el informe o guárdelo como PDF",
+      "reportTitle": "Informe de Auditoría del sitio",
+      "audited": "Auditado el {date}",
+      "printed": "Impreso el {date}",
+      "documentTitle": "Informe de Auditoría del sitio - {page}"
+    },
     "sendToAction": {
       "button": "Enviar al Centro de acciones",
       "sending": "Enviando al Centro de acciones…",
@@ -11270,6 +11289,8 @@
     },
     "scoreOverTime": "Puntuación a lo largo del tiempo",
     "categoryBreakdown": "Desglose por categorías",
+    "nextGoal": "Corrija {count, plural, one {# problema de {category}} other {# problemas de {category}}} para llegar a {score}",
+    "seeTheFixes": "Ver las correcciones",
     "inRange": "en el rango",
     "trendNeedsMore": "Ejecute al menos dos auditorías de su página de inicio para ver la tendencia.",
     "noBrand": "Seleccione primero una marca.",
@@ -11368,6 +11389,68 @@
       "informational": "Higiene / informativo"
     },
     "evidenceNote": "Evidencia",
+    "brandEntity": {
+      "found": "El elemento de Wikidata <item>{name}</item> indica {domain} como su sitio web oficial.",
+      "agree": "Sus datos coinciden con esta página.",
+      "complete": "Tiene todos los datos comprobados.",
+      "gaps": {
+        "both": "{differs, plural, one {# dato difiere} other {# datos difieren}} de esta página y {missing, plural, one {falta #} other {faltan #}}.",
+        "differs": "{differs, plural, one {# dato difiere} other {# datos difieren}} de esta página.",
+        "missing": "{missing, plural, one {Falta # dato} other {Faltan # datos}}."
+      },
+      "none": "Ningún elemento de Wikidata indica {domain} como su sitio web oficial.",
+      "namesakes": "{count, plural, one {Un elemento tiene un nombre similar, pero no es esta marca: {items}.} other {# elementos tienen nombres similares, pero ninguno es esta marca: {items}.}}",
+      "nameOnly": "El elemento de Wikidata <item>{name}</item> tiene el nombre de la marca, pero su sitio web oficial es {website}, no {domain}.",
+      "note": "Se comprueba en Wikidata una vez al día por marca y se compara con el marcado Organization de esta página.",
+      "noteNoPage": "Se comprueba en Wikidata una vez al día por marca. Esta página no tiene marcado Organization de la marca con el que comparar.",
+      "fact": {
+        "website": "Sitio web oficial",
+        "founded": "Fundación",
+        "logo": "Logotipo",
+        "country": "País",
+        "x": "X",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "facebook": "Facebook",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "wikipedia": "Wikipedia"
+      },
+      "value": {
+        "missing": "Falta",
+        "missingPageHas": "Falta · la página tiene {page}",
+        "differs": "{wikidata} · la página indica {page}",
+        "added": "Añadido",
+        "noArticle": "sin {language}",
+        "noArticles": "Ninguno"
+      },
+      "inSentence": {
+        "founded": "la fecha de fundación",
+        "logo": "el logotipo",
+        "country": "el país",
+        "x": "la cuenta de X",
+        "instagram": "la cuenta de Instagram",
+        "linkedin": "la página de LinkedIn",
+        "facebook": "la página de Facebook",
+        "youtube": "el canal de YouTube",
+        "tiktok": "la cuenta de TikTok"
+      },
+      "fix": {
+        "create": "Cree un elemento de Wikidata para {brand} si la marca cumple la política de relevancia de Wikidata: necesita al menos una fuente seria y pública sobre ella, como un artículo de prensa. Añádale estos datos, cada uno con una fuente: instancia de (empresa), sitio web oficial (https://{domain}), logotipo, fecha de fundación, país y las cuentas sociales de la marca. Un elemento sin fuentes suele eliminarse.",
+        "nameOnly": "Si {qid} es esta marca, añada https://{domain} como su sitio web oficial, con una fuente. Si no lo es, cree un elemento para {brand}.",
+        "check": "En el elemento de Wikidata, compruebe {facts}: corrija el que sea incorrecto y añada una fuente al valor de Wikidata.",
+        "checkFact": "{fact} (Wikidata {wikidata}, esta página {page})",
+        "add": "Añada {facts}.",
+        "sources": "Edite con fuentes, como Wikidata pide a las personas vinculadas a una empresa."
+      },
+      "link": {
+        "notability": "Política de relevancia",
+        "createItem": "Cómo crear un elemento",
+        "conflict": "Conflicto de intereses",
+        "open": "Abrir {qid} en Wikidata",
+        "sources": "Añadir fuentes"
+      }
+    },
     "botAccess": {
       "firewall": "Su CDN o firewall bloquea a {bots}, aunque robots.txt {count, plural, one {le} other {les}} da acceso.",
       "robots": "robots.txt bloquea a {bots}.",
@@ -11735,6 +11818,12 @@
         "why": "Los rastreadores de IA como GPTBot, ClaudeBot y PerplexityBot no ejecutan JavaScript: el texto que solo aparece al ejecutarlo es texto que nunca ven.",
         "howToFix": "Renderice el contenido principal en el servidor (renderizado del lado del servidor o páginas estáticas), o prerenderícelo para los bots, en lugar de cargarlo con JavaScript."
       },
+      "embedded-main-content": {
+        "label": "Contenido no encerrado en incrustaciones",
+        "what": "El contenido principal no está encerrado en un iframe, canvas, object o embed, un PDF o una imagen de una tabla o gráfico sin alternativa de texto. Los reproductores de vídeo no se tienen en cuenta.",
+        "why": "Los rastreadores de IA leen el HTML de la página. No abren iframes ni PDF y no pueden leer un canvas ni un gráfico dibujado como imagen, así que el contenido que está ahí nunca lo ven.",
+        "howToFix": "Ponga el contenido en el HTML de la página como texto o tabla, o añada un pie, una tabla de datos o una versión en texto junto al elemento indicado en el hallazgo."
+      },
       "json-ld-presence": {
         "label": "Presencia de JSON-LD",
         "what": "Si la página incluye al menos un bloque JSON-LD de schema.org.",
@@ -11753,11 +11842,47 @@
         "why": "El schema de tipo incorrecto se ignora: el marcado Article en una página de inicio se interpreta como ruido.",
         "howToFix": "Elija el tipo de schema.org más cercano al contenido real de la página, no uno genérico que sirva para todo."
       },
+      "visible-facts": {
+        "label": "Datos visibles, no solo en el marcado",
+        "what": "Los datos clave definidos en JSON-LD también aparecen en el texto que ve el lector: la fecha, el autor, el nombre del editor u organización y, en un producto, su precio, disponibilidad y valoración.",
+        "why": "Los motores de IA leen el texto visible de una página y omiten sus datos estructurados. Un dato que solo está en el marcado es un dato que nunca ven.",
+        "howToFix": "Muestre en la página cada dato indicado en el hallazgo: la fecha y el autor en la firma, y el precio, la disponibilidad y la valoración junto al nombre del producto."
+      },
       "faq-schema": {
         "label": "Schema FAQ",
         "what": "JSON-LD FAQPage con al menos 2 pares de pregunta y respuesta.",
         "why": "FAQPage es el tipo individual que más impulsa las citas en AI Overviews, según la propia guía SGE de Google.",
         "howToFix": "Añada schema FAQPage con 3–5 pares de pregunta y respuesta que reflejen consultas reales de compradores."
+      },
+      "product-structured-data": {
+        "label": "Datos estructurados de producto",
+        "what": "El JSON-LD de Product o ProductGroup incluye name, image, description, brand, un identificador (gtin, mpn o sku) y offers completas (price, priceCurrency, availability), además de aggregateRating/review válidos cuando existan.",
+        "why": "Las respuestas de compra de IA y los resultados enriquecidos de producto dependen de un schema Product completo y válido para citar con precisión el precio, la disponibilidad y las valoraciones.",
+        "howToFix": "Complete los campos de JSON-LD de Product que falten o no sean válidos (incluidos los campos de Offer, AggregateOffer o de variantes de ProductGroup)."
+      },
+      "organization-same-as": {
+        "label": "Enlaces a perfiles de la organización (sameAs)",
+        "what": "El JSON-LD Organization del sitio (o un subtipo como LocalBusiness) incluye en sameAs al menos dos perfiles oficiales de la marca: enlaces https a otros sitios, como Wikidata, Wikipedia, LinkedIn o las cuentas sociales de la marca. Las páginas sin marcado Organization son n/d.",
+        "why": "Los motores de IA vinculan un sitio a la entidad de la marca en parte mediante estos enlaces, para distinguir su marca de otras con un nombre similar y confiar en lo que saben de ella.",
+        "howToFix": "Añada un array sameAs a su JSON-LD Organization con las URL https:// completas de los perfiles oficiales de la marca: Wikidata, Wikipedia, LinkedIn, Crunchbase, tiendas de aplicaciones y cuentas sociales."
+      },
+      "article-attribution": {
+        "label": "Titular, imagen y editor del artículo",
+        "what": "El marcado de artículo (Article, BlogPosting, NewsArticle, TechArticle y otros subtipos) tiene un headline de 110 caracteres como máximo, una image y un publisher Organization con nombre; un logotipo del editor suma puntuación. Las fechas y el autor se comprueban en otro lugar. Las páginas sin marcado de artículo son n/d.",
+        "why": "Los motores de IA y Google usan estos campos para atribuir un artículo a su editor y mostrarlo con su título e imagen.",
+        "howToFix": "En el JSON-LD de su artículo, ponga en headline el título del artículo (110 caracteres o menos), en image la URL completa de la imagen principal y en publisher su Organization con su nombre y logotipo."
+      },
+      "breadcrumb-structured-data": {
+        "label": "Datos estructurados de ruta de navegación",
+        "what": "El JSON-LD BreadcrumbList tiene al menos dos ListItem, cada uno con position (1, 2, 3… en orden), name e item: una URL absoluta en el propio host de la página. El último elemento puede omitir su item.",
+        "why": "Una ruta de navegación válida indica a los motores dónde se sitúa la página dentro del sitio, lo que les ayuda a elegir la página adecuada para una pregunta.",
+        "howToFix": "Incluya cada nivel desde la página de inicio hacia abajo como ListItem, numerados desde 1 sin saltos, cada uno con su nombre y su URL https:// completa en su propio sitio."
+      },
+      "title-tag": {
+        "label": "Etiqueta title de la página",
+        "what": "Exactamente un <title> no vacío en <head>, de 15 a 65 caracteres tras eliminar espacios repetidos, y que no sea solo el nombre del sitio o de la marca. Se ignoran los títulos dentro de elementos <svg> en línea.",
+        "why": "Los buscadores y los motores de IA usan el título de la página como etiqueta principal de su tema. Los títulos ausentes, duplicados, truncados o genéricos con solo la marca dificultan elegir y citar la página adecuada.",
+        "howToFix": "Añada en <head> una etiqueta <title> descriptiva de 15 a 65 caracteres que diga de qué trata esta página concreta, no solo el nombre de su sitio."
       },
       "h1-quality": {
         "label": "Calidad del H1",
@@ -11770,6 +11895,12 @@
         "what": "≥3 subsecciones H2 que segmenten el contenido para facilitar la lectura rápida.",
         "why": "Los motores de IA extraen los H2 como anclas de sección: las páginas sin ellos son más difíciles de resumir.",
         "howToFix": "Divida el contenido en 3–6 subsecciones H2, cada una centrada en una subpregunta."
+      },
+      "question-headings": {
+        "label": "Encabezados en forma de pregunta",
+        "what": "Al menos dos encabezados H2 o H3 están redactados como pregunta, por ejemplo ¿Cómo exporto mis datos? El H1 nunca cuenta. Las páginas con menos de tres H2 son n/d.",
+        "why": "Las personas hacen preguntas a los motores de IA, y estos suelen citar el pasaje bajo un encabezado que coincide con la pregunta.",
+        "howToFix": "Reformule dos o más subtítulos como las preguntas que hacen sus lectores y responda a cada una en la primera frase debajo."
       },
       "lists": {
         "label": "Listas",
@@ -11837,6 +11968,18 @@
         "why": "El contenido obsoleto pierde posiciones en consultas sensibles al tiempo. Republicar las fechas reinicia el contador.",
         "howToFix": "Actualice las páginas principales al menos una vez al año. Actualice dateModified cuando lo haga."
       },
+      "stale-year": {
+        "label": "Año desactualizado",
+        "what": "El año más reciente mencionado en el title, el H1 y og:title es el actual o el siguiente, o no se menciona ninguno. Un intervalo cuenta por su final; se excluye el año de inicio de un negocio (desde 1998).",
+        "why": "Un título como Los mejores CRM de 2024 indica a los lectores y a los motores de IA que la página está desactualizada, aunque su texto se haya actualizado después.",
+        "howToFix": "Revise la página y actualice el año en su title, H1 y og:title, u omita el año si la página no depende de uno."
+      },
+      "visible-date": {
+        "label": "Fecha visible",
+        "what": "Un artículo muestra una fecha de publicación o actualización que el lector puede ver, en la firma, en un elemento time o en una línea como Actualizado el 3 dic 2026, dentro del primer cuarto del texto, y con dos años de antigüedad como máximo. Las páginas que no son artículos son n/d.",
+        "why": "Los motores de IA leen las fechas como texto y prefieren las páginas recientes. Una fecha que solo está en el marcado es una fecha que la mayoría nunca ve.",
+        "howToFix": "Muestre la fecha de publicación o de última actualización en la firma bajo el título, y actualícela cuando revise la página."
+      },
       "technical-terms": {
         "label": "Densidad de términos técnicos",
         "what": "Terminología específica del sector que indica experiencia real frente a una redacción superficial.",
@@ -11873,6 +12016,24 @@
         "why": "Los motores extraen información de contenido que las personas pueden leer. Los textos densos o académicos rinden peor; en inglés, un texto muy simple (más de 70) puede omitir el detalle que los lectores esperan.",
         "howToFix": "Por debajo del objetivo: acorte las frases y use palabras más sencillas, unas 16 palabras por frase. En inglés, por encima de 70: escriba frases más completas con el detalle que los lectores esperan."
       },
+      "section-length": {
+        "label": "Longitud de las secciones",
+        "what": "Proporción de secciones H2 y H3 con 50 a 400 palabras. Las secciones más largas también cuentan si contienen una lista o tabla.",
+        "why": "Los fragmentos cortos pueden carecer de contexto. Los pasajes largos sin estructura hacen más difícil encontrar y citar respuestas concretas.",
+        "howToFix": "Revise primero las secciones más cortas y las más largas. Amplíe las respuestas escasas con un ejemplo o fusiónelas. Divida los pasajes largos donde cambie el tema, o use una lista o tabla cuando ayude."
+      },
+      "section-answers": {
+        "label": "Secciones que empiezan por la respuesta",
+        "what": "Proporción de secciones H2 y H3 que empiezan con una respuesta breve: un párrafo de 4 a 60 palabras, no una lista, cuya primera frase es una afirmación y no una pregunta.",
+        "why": "Los motores de IA citan el pasaje que está justo debajo de un encabezado. Una sección que empieza por su respuesta les ofrece un pasaje limpio para citar.",
+        "howToFix": "Empiece cada sección indicada en el hallazgo con un párrafo breve que responda a su encabezado en una o dos frases, y después añada los detalles."
+      },
+      "promotional-tone": {
+        "label": "Tono promocional",
+        "what": "Las palabras exageradas (líder del sector, revolucionario, eşsiz, rakipsiz…) y los signos de exclamación se mantienen por debajo de 6 por cada 1.000 palabras del texto propio de la página; se excluyen citas y reseñas. Nunca falla; las páginas de menos de 300 palabras o en un idioma sin lista de palabras son n/d.",
+        "why": "Los motores de IA prefieren las páginas que informan a las que venden: el texto promocional se cita con menos frecuencia.",
+        "howToFix": "Sustituya las palabras exageradas indicadas en el hallazgo por hechos: una cifra, una comparación o un resultado concreto. Reserve los signos de exclamación para un énfasis real."
+      },
       "length": {
         "label": "Longitud de la página",
         "what": "Número de palabras del contenido principal (objetivo 800–3000).",
@@ -11896,6 +12057,12 @@
         "what": "Vídeo de YouTube incrustado junto al artículo.",
         "why": "Los motores multimodales dan más peso a las páginas con vídeo sobre el tema. Correlación de 0,737 con la tasa de citas.",
         "howToFix": "Cree o incruste un vídeo de 2–4 minutos sobre el tema de la página. Márquelo con el esquema VideoObject."
+      },
+      "episode-page": {
+        "label": "Transcripción y capítulos del episodio",
+        "what": "En la página de un episodio de podcast o vídeo hay una transcripción, con capítulos o marcas de tiempo y los nombres de quienes hablan, y un podcast tiene marcado PodcastEpisode con name, datePublished y associatedMedia. Las demás páginas, incluidas las que solo incrustan un vídeo, son n/d.",
+        "why": "Los motores de IA no pueden escuchar audio ni ver vídeo. Una transcripción y unos capítulos les dan texto del episodio que pueden citar y enlazar.",
+        "howToFix": "Publique la transcripción del episodio en la página bajo un encabezado Transcripción, con el nombre de cada persona al inicio de sus intervenciones, enumere los capítulos con marcas de tiempo desde 00:00 y añada marcado PodcastEpisode."
       },
       "product-description-opening": {
         "label": "Inicio de la descripción del producto",
@@ -11939,6 +12106,24 @@
         "what": "<link rel=canonical> que apunta a la URL preferida de la página.",
         "why": "Sin canonical, los motores de IA pueden dividir las citas entre URL duplicadas y penalizar cada una.",
         "howToFix": "Añada <link rel=canonical href=…> a cada página. Use autocanonical en las páginas canónicas."
+      },
+      "hreflang": {
+        "label": "Anotaciones hreflang",
+        "what": "Etiquetas <link rel=\"alternate\" hreflang=\"…\" href=\"…\"> válidas según BCP 47, con autorreferencia y x-default en páginas multilingües o para varios países. Las páginas en un solo idioma muestran n/d.",
+        "why": "Las etiquetas hreflang válidas indican a los buscadores y motores de IA qué versión de idioma o región servir y evitan repartir la autoridad entre traducciones.",
+        "howToFix": "Use códigos de idioma y región BCP 47 válidos (p. ej., en-GB, no en-UK), incluya un enlace alternate que apunte a la propia página y añada un x-default como alternativa."
+      },
+      "bing-content-controls": {
+        "label": "Controles de contenido de Bing",
+        "what": "Comprueba las metaetiquetas robots y bingbot y la cabecera X-Robots-Tag en busca de noarchive, nocache, nosnippet o un max-snippet inferior a 50. Las etiquetas solo para googlebot se ignoran.",
+        "why": "Microsoft Copilot crea sus respuestas a partir del índice de Bing. Una regla noarchive o nosnippet puede dejar una página fuera de las respuestas de Copilot; nocache la limita al título, la URL y el fragmento.",
+        "howToFix": "Elimine noarchive, nosnippet y los límites bajos de max-snippet de las reglas robots, bingbot y X-Robots-Tag. Use nocache solo si quiere que Bing muestre título, URL y fragmento sin guardar la página completa en caché."
+      },
+      "gated-content": {
+        "label": "Texto principal sin muro de acceso",
+        "what": "El texto principal de la página se puede leer sin iniciar sesión ni suscribirse. Las páginas con acceso restringido dan una advertencia si conservan una entradilla legible de 150 palabras o más, y fallan si no la tienen.",
+        "why": "Los motores de IA solo pueden citar el texto que pueden leer. Un muro de pago o de inicio de sesión no les deja nada más allá del muro, aunque la página se vea completa para un propietario con la sesión iniciada.",
+        "howToFix": "Mantenga una entradilla legible de al menos 150 palabras por encima del muro y marque la parte restringida con isAccessibleForFree y hasPart en los datos estructurados de la página. Quite el muro de las páginas que quiera que se citen."
       },
       "viewport": {
         "label": "Meta viewport",
@@ -11984,7 +12169,9 @@
       },
       "brand-entity": {
         "label": "Entidad de marca en Wikidata",
-        "why": "Wikidata es la base de datos de entidades canónica: los motores la usan para validar la identidad de marca. Sin entidad no hay ancla de confianza."
+        "what": "La marca tiene un elemento de Wikidata cuyo sitio web oficial es el dominio de la marca, con su logotipo, fecha de fundación, país y cuentas sociales completados.",
+        "why": "Wikidata es la base de datos de entidades canónica: los motores la usan para validar la identidad de marca. Sin entidad no hay ancla de confianza.",
+        "howToFix": "Cree o corrija el elemento de Wikidata de la marca: su sitio web oficial (el dominio de la marca), logotipo, fecha de fundación, país y cuentas sociales, cada uno con una fuente. Un elemento nuevo necesita al menos una fuente seria y pública sobre la marca, como un artículo de prensa."
       },
       "press-mentions": {
         "label": "Menciones en prensa",
@@ -12064,6 +12251,9 @@
     "noCardNeeded": "No necesitas tarjeta de crédito para empezar",
     "loggingIn": "Iniciando sesión...",
     "signingUp": "Creando cuenta...",
+    "signedIn": "Sesión iniciada",
+    "accountCreated": "Cuenta creada",
+    "passwordStrength": "Seguridad de la contraseña",
     "emailPlaceholder": "usted@empresa.com",
     "passwordPlaceholder": "••••••••",
     "showPassword": "Mostrar contraseña",
@@ -12411,6 +12601,8 @@
       "notNamedSub": "Aparece cuando las respuestas de IA le mencionen",
       "showAll": "Mostrar las {count} métricas",
       "showLess": "Mostrar menos",
+      "railNext": "Mostrar más métricas",
+      "railPrev": "Mostrar las métricas anteriores",
       "pinHint": "Fija hasta {max} métricas para mantenerlas en la fila superior, en el orden en que las fijas. Fijar una más baja la más antigua.",
       "pinLabel": "Fijar {metric} en la fila superior",
       "unpinLabel": "Desfijar {metric}",
@@ -12439,6 +12631,9 @@
       "trackedAnswers": "Respuestas de IA monitorizadas",
       "trackedAnswersTip": "Respuestas de IA a sus prompts monitorizados en este periodo, en todas las plataformas y ubicaciones, redondeadas a la baja. El cambio es respecto al periodo anterior.",
       "trackedAnswersSub": "Respuestas de IA en este periodo",
+      "platformOnly": "Solo {platform}",
+      "platformNote": "cada tarjeta cuenta las respuestas de {platform}, no las de todas las plataformas.",
+      "showAllPlatforms": "Mostrar todas las plataformas",
       "slotsLeft": "{count, plural, one {Queda # prompt/ubicación por añadir} other {Quedan # prompts/ubicaciones por añadir}}",
       "limitReached": "Límite del plan alcanzado",
       "overLimit": "{count, plural, one {# por encima del límite de su plan} other {# por encima del límite de su plan}}",
@@ -12466,6 +12661,7 @@
       "coverage": "Cobertura",
       "coverageTip": "Porcentaje de prompts respondidos en los que aparece al menos una vez.",
       "coverageSub": "{visible} de {active} prompts",
+      "pointsChange": "{value} pts",
       "shareOfVoice": "Share of voice",
       "shareOfVoiceTip": "Sus menciones divididas entre las menciones de todas las marcas seguidas.",
       "shareOfVoiceSub": "de las menciones de marca",
@@ -12553,6 +12749,19 @@
       "noRuns": "Sin ejecuciones este período",
       "biggestDrop": "mayor caída"
     },
+    "moves": {
+      "title": "Prompts perdidos y ganados",
+      "period": {
+        "day": "Su último día monitorizado frente al día anterior",
+        "week": "Los últimos 7 días frente a los 7 días anteriores",
+        "month": "Los últimos 30 días frente a los 30 días anteriores"
+      },
+      "lost": "Prompts perdidos",
+      "won": "Prompts ganados",
+      "noCount": "–",
+      "open": "Ver Prompts",
+      "details": "Prompts perdidos en detalle"
+    },
     "dataHealth": {
       "title": "Estado de los datos",
       "summary": "{range} · {percent} de las respuestas esperadas recibidas",
@@ -12561,6 +12770,8 @@
       "platform": "Plataforma",
       "expected": "Esperadas",
       "received": "Recibidas",
+      "caughtUp": "Recuperado",
+      "caughtUpNote": "{count, plural, one {# respuesta que faltó en la ejecución se volvió a pedir y llegó} other {# respuestas que faltaron en la ejecución se volvieron a pedir y llegaron}} el mismo día.",
       "missing": "Faltantes",
       "lastAnswer": "Última respuesta",
       "none": "Aún ninguna",
@@ -12579,7 +12790,68 @@
         "90d": "Últimos 90 días",
         "all": "Todo el tiempo",
         "custom": "{from} – {to}"
+      },
+      "gaps": {
+        "title": "Prompts que una plataforma sigue dejando sin respuesta",
+        "infoLabel": "Sobre los Prompts que una plataforma sigue dejando sin respuesta",
+        "info": "Un Prompt aparece aquí cuando la misma plataforma no le dio respuesta en 2 o más de los últimos 7 días. Ansvisor ya lo volvió a preguntar automáticamente el mismo día. Esos días cuentan como no monitorizados, nunca como sin mención.",
+        "listLabel": "Prompts con días vacíos repetidos",
+        "days": "{count, plural, one {# día vacío} other {# días vacíos}}",
+        "reason": {
+          "failed": "la plataforma no respondió",
+          "no_answer": "no llegó ninguna respuesta",
+          "wrong_location": "respondió desde otro país"
+        },
+        "noOverviewTitle": "No se mostró respuesta de IA",
+        "noOverviewInfoLabel": "Sobre los días sin respuesta de IA mostrada",
+        "noOverviewInfo": "Esos días la plataforma no mostró ninguna respuesta de IA para el Prompt, por ejemplo una búsqueda de Google sin AI Overview. Es un resultado, no un error, así que no se vuelve a preguntar.",
+        "noOverviewListLabel": "Prompts con días sin respuesta de IA mostrada",
+        "noOverviewDays": "{count, plural, one {# día} other {# días}} sin respuesta",
+        "showAll": "Mostrar todo",
+        "showLess": "Mostrar menos"
       }
+    },
+    "rivals": {
+      "title": "Usted frente a sus rivales",
+      "tip": "Todas las marcas monitorizadas en una métrica durante el periodo seleccionado, con la suya destacada. La visibilidad también se desglosa por plataforma de IA.",
+      "metricLabel": "Métrica",
+      "metric": {
+        "visibility": "Visibilidad",
+        "shareOfVoice": "Cuota de voz",
+        "position": "Posición"
+      },
+      "about": {
+        "visibility": "La proporción de Prompts respondidos en los que aparece cada marca, en total y en cada plataforma de IA.",
+        "shareOfVoice": "Las menciones de cada marca sobre el total de menciones de todas las marcas monitorizadas.",
+        "position": "Dónde suele nombrar la IA a cada marca en sus respuestas: #1 significa que se nombra primero, así que cuanto más bajo, mejor. La mejor primero."
+      },
+      "brand": "Marca",
+      "all": "Todas",
+      "place": "#{place}",
+      "vsLeader": "frente al líder",
+      "leader": "Líder",
+      "behind": "{places} puestos por detrás",
+      "you": "Usted",
+      "platformsNote": "{count, plural, one {# plataforma de IA} other {# plataformas de IA}} · desplácese en horizontal si no caben todas"
+    },
+    "sovCard": {
+      "title": "Cuota de voz en IA",
+      "tip": "De todas las marcas monitorizadas que la IA nombra en las respuestas a sus Prompts, con qué frecuencia nombra a cada una durante el periodo seleccionado. La variación se compara con el periodo de la misma duración inmediatamente anterior.",
+      "donutLabel": "Su cuota de voz: {share}",
+      "others": "Otras",
+      "trendLabel": "Su cuota de voz frente a todos los rivales juntos, día a día",
+      "you": "Usted",
+      "allRivals": "Todos los rivales",
+      "tableLabel": "Cuota de voz por marca",
+      "brand": "Marca",
+      "mentions": "Menciones",
+      "share": "Cuota",
+      "vsPrevious": "frente al anterior",
+      "leadsOn": "Lidera en",
+      "leadsOnTip": "Prompts cuyas respuestas nombran a esta marca más a menudo que a cualquier otra marca monitorizada en el periodo. Un empate no da el liderazgo a nadie.",
+      "points": "{value} pts",
+      "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
+      "nextStep": "{rival} lidera en {count, plural, one {# Prompt} other {# Prompts}}, más que ninguna otra marca: en esas respuestas es donde su cuota puede crecer."
     },
     "leaderboard": {
       "title": "Clasificación",
@@ -12653,6 +12925,17 @@
       "goalLegend": "Objetivo del Centro de acciones",
       "actionCompleted": "Completada: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# acción completada} other {# acciones completadas}} · {date}"
+    },
+    "newBrand": {
+      "ring": "{day}/{days}",
+      "title": "Día {day} de {days}: están llegando sus primeros resultados",
+      "body": "El día {days}, aquí verá lo que Ansvisor ha hecho por usted y lo que le ha aportado. Completar una tarea en el Centro de acciones lo trae aquí antes.",
+      "steps": {
+        "answers": "Primeras respuestas de IA recibidas",
+        "task": "Complete una tarea en el Centro de acciones",
+        "report": "Sus resultados el día {days}"
+      },
+      "cta": "Abrir Centro de acciones"
     },
     "valueCards": {
       "hiddenLine": "Ocultas: {cards}",
@@ -13353,6 +13636,7 @@
   },
   "contentEditor": {
     "publish": {
+      "eyebrow": "Se publica",
       "title": "Marcar como publicado",
       "description": "¿Dónde está publicada la página? La pestaña Página publicada mide esta dirección, y la acción de la que procede contabiliza sus resultados desde allí.",
       "label": "Dirección pública",
@@ -13808,6 +14092,12 @@
         "answered": "El webhook respondió {status}.",
         "onItsOwn": "Enviado por {agent} · de forma autónoma",
         "onItsOwnUnnamed": "Enviado por un agente · de forma autónoma",
+        "bing": {
+          "submitted": "Enviado a Bing Webmaster Tools",
+          "quota": "No se envió a Bing Webmaster Tools: se alcanzó el límite de hoy para este sitio",
+          "refused": "Bing Webmaster Tools no la aceptó",
+          "failed": "Bing Webmaster Tools no respondió, así que no se envió"
+        },
         "firstCrawl": {
           "minutes": "Primer rastreo de IA: {bot}, {count, plural, one {# minuto} other {# minutos}} después de publicarse",
           "hours": "Primer rastreo de IA: {bot}, {count, plural, one {# hora} other {# horas}} después de publicarse",
@@ -13844,6 +14134,13 @@
           "published": "Publicado {when}",
           "taken_down": "Retirado {when}: de nuevo una entrada de blog borrador en HubSpot"
         },
+        "github": {
+          "queued": "Enviándose a GitHub desde {when}",
+          "sent": "En GitHub como pull request abierta desde {when}",
+          "failed": "El último envío a GitHub falló, {when}",
+          "published": "Publicada {when}",
+          "taken_down": "Retirada {when}"
+        },
         "framer": {
           "queued": "Enviando a Framer desde {when}",
           "sent": "En Framer como elemento borrador desde {when}",
@@ -13864,6 +14161,7 @@
         "descriptionWordPress": "Cada página se envía a {site} en WordPress como entrada en borrador, en cuanto está lista para publicar, con el slug y la metadescripción (como su extracto) de su último envío, o bien los de la página. Abra una página en el editor para modificarlos. Una página cuya entrada ya esté publicada o programada se enviará como una nueva entrada en borrador. El metatítulo y el JSON-LD no se envían: configúrelos en su plugin de SEO.",
         "descriptionWix": "Cada página se envía al blog de Wix de {site} como entrada en borrador, en cuanto está lista para publicar, con su slug, metatítulo, metadescripción y JSON-LD como configuración de SEO de la entrada. Las imágenes no se envían: añádalas en Wix. Una página cuya entrada ya esté publicada actualiza su borrador allí; usted publica los cambios en Wix.",
         "descriptionHubspot": "Cada página se envía a {blog}, su blog de HubSpot, como entrada en borrador, en cuanto está lista para publicar, con su slug, metatítulo y metadescripción, su JSON-LD en el head de la entrada y su imagen destacada. Una página enviada anteriormente actualiza el borrador de su entrada allí; usted la publica en HubSpot.",
+        "descriptionGitHub": "Cada página va a {repository} como archivo Markdown, con el slug y los metadatos de su último envío (o, si no, los de la página), en su propia pull request en una rama nueva. Si una página ya tiene una pull request abierta, se le añade un commit. Usted las revisa y fusiona en GitHub.",
         "descriptionFramer": "Cada página se envía a {collection} en Framer como elemento borrador, en cuanto está lista para publicar, con el slug y las etiquetas meta de su último envío, o bien los de la página. Abra una página en el editor para modificarlos. Una página cuyo elemento no sea un borrador se actualiza allí: el cambio se publicará con la próxima publicación del sitio. Las imágenes aún no se envían.",
         "readFailed": "No se pudieron leer las páginas. Inténtelo de nuevo.",
         "retry": "Reintentar",
@@ -13898,6 +14196,7 @@
         "inProgressWordPress": "Ya hay una página enviándose a WordPress. Espere a que termine y vuelva a enviarla.",
         "inProgressWix": "Ya hay una página enviándose a Wix. Espere a que termine y vuelva a enviarla.",
         "inProgressHubspot": "Ya hay una página enviándose a HubSpot. Espere a que termine y vuelva a enviarla.",
+        "inProgressGitHub": "Ya hay una página en camino a GitHub. Espere a que termine y vuelva a enviar.",
         "inProgressFramer": "Ya hay una página enviándose a Framer. Espere a que termine y vuelva a enviarla.",
         "close": "Cerrar",
         "cancel": "Cancelar",
@@ -14837,11 +15136,13 @@
           "categories": {
             "you": "propio",
             "competitor": "competidor",
+            "news": "sitio de noticias",
             "editorial": "publicación",
             "forum": "foro",
             "social": "redes sociales",
             "review": "sitio de reseñas",
             "institutional": "institución",
+            "corporate": "sitio corporativo",
             "other": "otro"
           }
         },
@@ -15133,6 +15434,7 @@
         "descriptionWordPress": "La página se envía a {site} en WordPress como una entrada en borrador, con su slug y su meta description como extracto. El meta title no se envía: configúrelo en su plugin de SEO. Usted la publica en WordPress.",
         "descriptionWix": "La página se envía al Wix Blog de {site} como una entrada en borrador, con su slug y su meta title, meta description y JSON-LD como configuración de SEO de la entrada. Usted la publica en Wix.",
         "descriptionHubspot": "La página se envía a {blog}, su blog de HubSpot, como una entrada en borrador, con su slug, meta title y meta description, su JSON-LD en el head de la entrada y su imagen destacada. Usted la publica en HubSpot.",
+        "descriptionGitHub": "La página va a {repository} como archivo Markdown, con su slug y sus metadatos en el front matter, en una pull request en una rama nueva. Usted la revisa y la fusiona en GitHub: Ansvisor nunca fusiona.",
         "descriptionFramer": "La página se envía a {collection} en Framer como un elemento en borrador, con su slug y metadatos. Las imágenes aún no se envían. Usted la publica en Framer.",
         "descriptionReading": "La página se envía a su CMS con su slug y metadatos, conservados en la página.",
         "target": {
@@ -15164,6 +15466,11 @@
             "hint": "Una entrada de blog en borrador en {blog}",
             "notReady": "No está listo: elija el blog o vuelva a conectar HubSpot en Configuración › Integraciones"
           },
+          "github": {
+            "title": "GitHub",
+            "hint": "Una pull request a {repository}",
+            "notReady": "No está listo: elija adónde van las páginas o vuelva a conectar GitHub en Configuración › Integraciones"
+          },
           "webhook": {
             "title": "Su flujo de trabajo",
             "hint": "El webhook de la marca (Zapier, Make, n8n)"
@@ -15172,6 +15479,7 @@
           "uncheckedWordPress": "No se pudo comprobar WordPress en este momento, por lo que este envío irá a su flujo de trabajo.",
           "uncheckedWix": "No se pudo comprobar Wix en este momento, por lo que este envío irá a su flujo de trabajo.",
           "uncheckedHubspot": "No se pudo comprobar HubSpot en este momento, por lo que este envío irá a su flujo de trabajo.",
+          "uncheckedGitHub": "No se ha podido comprobar GitHub en este momento, así que este envío irá a su flujo de trabajo.",
           "uncheckedFramer": "No se pudo comprobar Framer en este momento, por lo que este envío irá a su flujo de trabajo.",
           "retry": "Reintentar"
         },
@@ -15228,6 +15536,12 @@
           "failed": "El último envío a HubSpot falló {when}.",
           "published": "Publicado {when}."
         },
+        "lastGitHub": {
+          "queued": "Último envío a GitHub {when}, aún en camino.",
+          "sent": "En una pull request abierta en GitHub desde {when}. Al volver a enviar se le añade un commit.",
+          "failed": "El último envío a GitHub falló, {when}.",
+          "published": "Publicada {when}."
+        },
         "lastFramer": {
           "queued": "Último envío a Framer {when}, todavía en curso.",
           "sent": "En Framer como elemento borrador desde {when}.",
@@ -15256,14 +15570,20 @@
           "wordpressFailed": "WordPress no aceptó la página: {reason}",
           "wixFailed": "Wix no aceptó la página: {reason}",
           "hubspotFailed": "HubSpot no aceptó la página: {reason}",
+          "githubFailed": "GitHub no aceptó la página: {reason}",
           "hubspot_not_configured": "HubSpot no está configurado en este servidor. Envíela a su flujo de trabajo en su lugar.",
           "no_hubspot": "Conecte primero HubSpot en Configuración › Integraciones.",
           "hubspot_plan": "El envío de páginas a HubSpot está incluido en el plan Growth.",
           "hubspot_refused": "HubSpot ha rechazado el inicio de sesión. Conéctelo de nuevo en Configuración › Integraciones.",
           "hubspot_no_consent": "Permita el envío de páginas como borradores en la tarjeta de HubSpot en Configuración › Integraciones.",
           "hubspot_not_ready": "Seleccione el blog de HubSpot al que se enviarán las páginas en Configuración › Integraciones.",
+          "github_not_configured": "GitHub no está configurado en este servidor. Envíela a su flujo de trabajo.",
+          "no_github": "Primero conecte GitHub en Configuración › Integraciones.",
+          "github_refused": "GitHub rechazó el token. Vuelva a conectarlo en Configuración › Integraciones.",
           "in_progressHubspot": "Esta página ya se está enviando a HubSpot. Espere a que termine y vuelva a enviarla.",
+          "in_progressGitHub": "Esta página ya está en camino a GitHub. Espere a que termine y vuelva a enviar.",
           "no_webhookHubspot": "El HubSpot de esta marca no está listo y no tiene webhook. Seleccione su blog o conecte HubSpot de nuevo en Configuración › Integraciones.",
+          "no_webhookGitHub": "El GitHub de esta marca no está listo y no tiene webhook. Elija adónde van las páginas o vuelva a conectar GitHub en Configuración › Integraciones.",
           "wordpress_not_configured": "WordPress no está configurado en este servidor. Envíela a su flujo de trabajo en su lugar.",
           "no_wordpress": "Conecte primero WordPress en Configuración › Integraciones.",
           "wordpress_refused": "WordPress ha rechazado el inicio de sesión. Conéctelo de nuevo en Configuración › Integraciones.",
@@ -15301,6 +15621,10 @@
         "sentWixUpdated": "Entrada borrador actualizada en Wix",
         "sentHubspot": "Enviado a HubSpot como entrada de blog borrador",
         "sentHubspotUpdated": "Entrada de blog borrador actualizada en HubSpot",
+        "sentGitHub": "Pull request abierta en GitHub",
+        "sentGitHubUpdated": "Pull request actualizada en GitHub",
+        "githubMerge": "Revísela y fusiónela en GitHub para publicar la página.",
+        "openPullRequest": "Abrir",
         "wixImages": "{images, plural, one {# imagen no se envió: añádala en Wix.} other {# imágenes no se enviaron: añádalas en Wix.}}"
       },
       "rulesChip": "{met}/{total} reglas",
@@ -16876,6 +17200,7 @@
       "eventActionTaskSent": "Tarea del Centro de acciones enviada",
       "eventContentDraftSent": "Página de Contenido enviada",
       "eventTrackingRunCompleted": "Datos de seguimiento listos",
+      "eventChangeAlertDetected": "Alerta de cambio detectada",
       "url": "URL del webhook",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "Clave secreta (opcional)",
@@ -17570,6 +17895,9 @@
       "copyEndpoint": "URL del endpoint",
       "copyHeader": "Encabezado personalizado",
       "copyFastlyFormat": "Formato de log JSON de Fastly",
+      "copyUsername": "Usuario",
+      "copyPassword": "Contraseña",
+      "copyAkamaiFields": "Campos del conjunto de datos que registrar",
       "vercelFormat": "Formato: JSON. Fuentes de log: {sources}.",
       "done": "Hecho",
       "kinds": {
@@ -17597,6 +17925,11 @@
           "name": "Log drain de Netlify",
           "what": "Netlify envía los registros de solicitudes de su sitio a Ansvisor por HTTPS; solo se cuentan los bots de IA con user agent e IP de origen verificados.",
           "cost": "Los log drains de Netlify están en los planes Enterprise. Todos los registros entrantes cuentan para el límite mensual de logs sin procesar, incluidas las solicitudes que no son de bots de IA."
+        },
+        "akamai_datastream": {
+          "name": "Akamai DataStream 2",
+          "what": "Akamai DataStream 2 envía los registros de solicitudes de su propiedad a Ansvisor por HTTPS; solo se cuentan los bots de IA con user agent e IP de origen verificados.",
+          "cost": "DataStream 2 forma parte de su contrato con Akamai. Todos los registros recibidos cuentan para el límite mensual de registros sin procesar, incluidas las solicitudes que no son de bots de IA."
         },
         "log_webhook": {
           "name": "Cualquier servidor (webhook)",
@@ -17630,6 +17963,11 @@
           "En Netlify, abra los Log drains de su sitio (planes Enterprise) y añada un drain de tipo «General HTTP endpoint».",
           "Indique abajo la URL del endpoint, elija JSON como formato y añada el encabezado Authorization personalizado que aparece abajo.",
           "Ansvisor lee user_agent, client_ip, url, status_code, timestamp y country de cada registro y conserva solo los bots de IA."
+        ],
+        "akamai_datastream": [
+          "En Akamai Control Center, cree un flujo de DataStream 2 para la propiedad de su sitio y marque los campos del conjunto de datos indicados abajo.",
+          "Elija JSON como formato de registro y luego Custom HTTPS como destino, e introduzca la URL del endpoint indicada abajo.",
+          "Ponga la autenticación en Basic con el usuario y la contraseña indicados abajo. DataStream no envía una cabecera Authorization personalizada, así que el secreto va como contraseña."
         ],
         "log_webhook": [
           "En su emisor de registros (Vector, Fluent Bit, Logstash o su propio script), añada una salida HTTP que envíe peticiones POST al endpoint siguiente.",
@@ -18912,6 +19250,14 @@
     },
     "title": "Volúmenes de Prompts",
     "showFullText": "Mostrar texto completo",
+    "focusMode": {
+      "enter": "Modo enfoque",
+      "enterHint": "Solo la tabla, en toda la ventana",
+      "exit": "Salir",
+      "exitLabel": "Salir del modo enfoque",
+      "exitHint": "Volver a mostrar el menú y el encabezado de la página",
+      "escKey": "Esc"
+    },
     "description": "Descubra volúmenes de consultas y tendencias en plataformas de IA.",
     "volumesFailed": {
       "title": "No se pudieron cargar los datos de volumen.",
@@ -19655,6 +20001,7 @@
         "new": "Nuevos prompts ({count})",
         "paused": "Prompts en pausa ({count})",
         "all": "Todos los prompts ({count})",
+        "shownOf": "{shown} de {count}",
         "ofAll": "{shown} de {count} prompts",
         "showAll": "Mostrar todos ({count})",
         "none": {
@@ -19676,6 +20023,51 @@
     },
     "fanout": {
       "exportHint": "Aún no hay búsquedas para exportar: cambia el rango de fechas o el motor, o ejecuta primero el seguimiento.",
+      "words": {
+        "title": "Palabras que la IA añade a sus Prompts",
+        "description": "Las palabras que la IA incluye en sus búsquedas web para sus Prompts. Las páginas que las contienen se encuentran; las que no, se omiten.",
+        "about": "Sobre estas palabras",
+        "aboutLong": "Las palabras añadidas están en las búsquedas de la IA y no en su Prompt, las conservadas están en ambos y las eliminadas están en su Prompt y no en la búsqueda. Cada una se cuenta según las búsquedas que la usaron en este periodo.",
+        "siteNote": "En su sitio se basa en las páginas que ha revisado su Auditoría del sitio; audite más páginas para revisar más partes de su sitio.",
+        "kpi": {
+          "answersSearched": "Respuestas que buscaron",
+          "ofAnswers": "de {answers, number} respuestas monitorizadas",
+          "searchesPerAnswer": "Búsquedas por respuesta",
+          "searchesPerAnswerSub": "cuando la IA buscó",
+          "wordsAdded": "Palabras añadidas por la IA",
+          "wordsAddedSub": "en {pct} de las búsquedas o más",
+          "onYourPages": "En sus páginas",
+          "ofWords": "{found, number} de {words, number}",
+          "toAdd": "{count, plural, =0 {todas cubiertas} one {# por añadir} other {# por añadir}}",
+          "noAudits": "Audite sus páginas para comprobarlo"
+        },
+        "listTitle": "Palabras, según la frecuencia con que la IA busca con ellas",
+        "kindsLabel": "Tipo de palabra",
+        "kind": {
+          "added": "Añadidas",
+          "kept": "Conservadas",
+          "dropped": "Eliminadas"
+        },
+        "empty": {
+          "added": "Las búsquedas de la IA no añaden palabras a sus Prompts en este periodo.",
+          "kept": "Las búsquedas de la IA no conservan ninguna palabra de sus Prompts en este periodo.",
+          "dropped": "Las búsquedas de la IA no eliminan ninguna palabra de sus Prompts en este periodo."
+        },
+        "col": {
+          "word": "Palabra",
+          "searchesWith": "Búsquedas con ella",
+          "searchesWithout": "Búsquedas sin ella",
+          "onSite": "En su sitio",
+          "action": "Acción"
+        },
+        "none": "Ninguna",
+        "pages": "{count, plural, one {# página} other {# páginas}}",
+        "create": "Crear",
+        "createLabel": "Crear una página con \"{word}\" para \"{prompt}\"",
+        "hoverSearches": "Búsquedas: {queries}",
+        "hoverPrompts": "Prompts: {prompts}",
+        "hoverNote": "Señale una palabra para ver las búsquedas de las que procede y los Prompts que las originaron."
+      },
       "engines": "Motores",
       "allEngines": "Todos los motores",
       "share": "{percent} de las respuestas",
@@ -19956,6 +20348,16 @@
       "late": "Tardío",
       "missing": "Ausente",
       "option": "{label} · {count}",
+      "lost": "Perdidos",
+      "won": "Ganados",
+      "noCount": "–",
+      "movesTitle": {
+        "day": "Perdidos y Ganados comparan su último día monitorizado con el día anterior.",
+        "week": "Perdidos y Ganados comparan los últimos 7 días con los 7 días anteriores.",
+        "month": "Perdidos y Ganados comparan los últimos 30 días con los 30 días anteriores."
+      },
+      "movesRule": "Perdidos: los Prompts que aparecen en la página de Prompts perdidos, en los que su marca ha desaparecido de las respuestas de una plataforma de IA o se nombra 2 o más puestos más abajo. Ganados: nombrada por primera vez en una plataforma de IA, o 2 o más puestos más arriba.",
+      "wonTooLarge": "Ganados no se calcula sobre 30 días para una marca con más de 1.000 Prompts: elija 7 días.",
       "none": "Ningún prompt está {label} en este intervalo.",
       "showAll": "Mostrar todo el rendimiento",
       "order": "Los más rezagados primero: ausentes o en últimas posiciones en la mayoría de plataformas de IA, seguidos de la peor posición media."
@@ -20197,6 +20599,35 @@
       "remove": "Quitar {name}",
       "add": "Añadir {name}",
       "none": "Elige al menos una plataforma para el seguimiento."
+    },
+    "library": {
+      "intro": "Prompts listos por sector, de la biblioteca abierta de Prompts de Ansvisor. Elija un sector y marque los Prompts que encajen. No se añade nada hasta que haga clic en Añadir.",
+      "contribute": "Añada su sector en GitHub",
+      "industry": "Sector",
+      "industryPlaceholder": "Elija un sector",
+      "category": "Categoría",
+      "categoryPlaceholder": "Lo que vende, en pocas palabras",
+      "categoryExample": "Por ejemplo: {example}",
+      "categoryHint": "La categoría es lo que vende, en pocas palabras. Se usa en los Prompts que nombran una categoría; el nombre de su marca se usa en los que nombran una marca.",
+      "topic": "Tema",
+      "libraryTopics": "Los temas de la biblioteca",
+      "setInfo": "{count, plural, one {# Prompt} other {# Prompts}} · {language}",
+      "trackedCount": "· {count, number} ya monitorizados",
+      "stageFilter": "Etapa del embudo",
+      "allStages": "Todas las etapas",
+      "needsCategory": "Escriba una categoría para elegir los Prompts marcados con Necesita una categoría.",
+      "selectAll": "Seleccionar todos los Prompts mostrados",
+      "selected": "{count, plural, =0 {Ninguno seleccionado} one {# seleccionado} other {# seleccionados}}",
+      "pickPrompt": "Seleccionar \"{prompt}\"",
+      "status": {
+        "tracked": "Ya monitorizado",
+        "needs_category": "Necesita una categoría",
+        "too_long": "Demasiado largo",
+        "repeat": "Igual que otro Prompt"
+      },
+      "platforms": "Monitorizar en",
+      "addButton": "{count, plural, =0 {Añadir Prompts} one {Añadir # Prompt} other {Añadir # Prompts}}",
+      "loadFailed": "No se pudo cargar la biblioteca de Prompts. Cierre esta ventana y vuelva a intentarlo."
     },
     "bulkImport": {
       "platforms": "Seguir en",
@@ -20445,6 +20876,7 @@
       "description": "Siga un nuevo Prompt de esta marca en las plataformas elegidas.",
       "single": "Individual",
       "bulk": "Importación masiva",
+      "library": "Desde la biblioteca",
       "addToList": "Añadir a la lista",
       "readyToSave": "Listo para guardar ({count})",
       "removeStaged": "Quitar «{text}» de la lista",
@@ -20823,6 +21255,7 @@
       },
       "trend": {
         "title": "Menciones y sentimiento a lo largo del tiempo",
+        "titleWithoutSentiment": "Menciones a lo largo del tiempo",
         "metricLabel": "Métrica de tendencia",
         "mentions": "Menciones",
         "rate": "Tasa de mención",
@@ -20843,6 +21276,35 @@
         "lowSample": "Muestra baja",
         "negativeNet": "sentimiento neto negativo",
         "disagree": "Las plataformas discrepan: {high} tiene {highNet}, pero {low} tiene {lowNet}."
+      },
+      "reach": {
+        "title": "El {share} de las respuestas de IA le nombran",
+        "of": "{named} de {answers} respuestas",
+        "tip": "Todas las respuestas de IA a sus Prompts monitorizados en este periodo, divididas entre las que nombran a {brand}, por tono, y las que no. El rival es el que más se nombra en las respuestas que le omiten.",
+        "barLabel": "{named} de {answers} respuestas le nombran, {skipped} le omiten",
+        "namesYou": "Le nombran",
+        "skipYou": "Le omiten",
+        "rivalIn": "{rival} nombrado en {shown} de ellas"
+      },
+      "says": {
+        "title": "Lo que la IA dice de usted",
+        "tip": "Los fragmentos en torno a {brand} en las respuestas de IA más recientes que la nombran, agrupados por el tono de la respuesta. Corregir envía una crítica al Centro de acciones.",
+        "groupsLabel": "Tono",
+        "group": {
+          "positive": "Elogios",
+          "neutral": "Neutral",
+          "negative": "Críticas"
+        },
+        "empty": {
+          "positive": "Ninguna respuesta le elogia en este periodo.",
+          "neutral": "No hay respuestas neutrales en este periodo.",
+          "negative": "Ninguna respuesta le critica en este periodo."
+        },
+        "loadError": "No se pudieron leer estas respuestas. Vuelva a intentarlo en un momento.",
+        "fix": "Corregir",
+        "fixLabel": "Corregir: enviar la crítica sobre \"{prompt}\" al Centro de acciones",
+        "fixNote": "Corregir envía la respuesta al Centro de acciones como una acción, con el fragmento citado y las fuentes que cita la respuesta para trabajar sobre ellas.",
+        "seeAll": "Ver las {count, number}"
       },
       "competitors": {
         "title": "Enfoque de la competencia",
@@ -21052,6 +21514,16 @@
     "mentions": "Menciones",
     "citations": "Citas",
     "trackedCompetitors": "Competidores monitorizados",
+    "sentiment": {
+      "label": "Sentimiento",
+      "positive": "Positivo",
+      "neutral": "Neutral",
+      "negative": "Negativo",
+      "splitLabel": "Sentimiento: {positive} positivo, {neutral} neutral, {negative} negativo, sobre {n, plural, one {# respuesta} other {# respuestas}}",
+      "cardTip": "Sentimiento sobre {n, plural, one {# respuesta} other {# respuestas}} que nombran a esta marca",
+      "infoLabel": "Sobre el sentimiento",
+      "info": "Cada barra muestra cómo hablan de esa marca las respuestas de IA: de forma positiva, neutral o negativa. Se obtiene en el mismo análisis que su propio sentimiento, a partir de las respuestas que nombran a la marca, durante el periodo indicado arriba. Las respuestas anteriores al 24 de diciembre de 2026 no tienen sentimiento de competidores, así que las barras se completan a medida que llegan respuestas nuevas."
+    },
     "selectToCompare": "Seleccione un competidor para ver la comparación directa.",
     "windowLastDays": "{days, plural, one {Las puntuaciones abarcan el último día.} other {Las puntuaciones abarcan los últimos # días.}}",
     "windowLatestRun": "Las puntuaciones abarcan las últimas 24 horas: su último seguimiento.",
@@ -21358,6 +21830,14 @@
       "clear": "Quitar el filtro de clase: {name}",
       "gapsFailed": "No se pudieron leer las brechas frente a competidores que necesitan las clases.",
       "retry": "Reintentar",
+      "trend": {
+        "title": "A quién cita la IA a lo largo del tiempo",
+        "label": "Proporción de citas por clase de fuente cada día, del {from} al {to}",
+        "yoursChange": "Propias: {points} pts desde la primera semana",
+        "yoursFlat": "Propias: sin cambios desde la primera semana",
+        "noCitations": "{day}: sin citas",
+        "note": "Los últimos 30 días del periodo, una columna por día; las clases son las de las tarjetas de arriba."
+      },
       "ugc": {
         "title": "Contenido de usuarios en sus mercados",
         "description": "Los principales foros y sitios de reseñas de los mercados que sigue, y cuántas veces la IA los citó en este periodo.",
@@ -21430,11 +21910,13 @@
     "categories": {
       "you": "Usted",
       "competitor": "Competidor",
+      "news": "Noticias",
       "editorial": "Editorial",
       "forum": "Foro",
       "social": "Social",
       "review": "Reseña",
       "institutional": "Institucional",
+      "corporate": "Corporativo",
       "other": "Otros"
     },
     "page": {
@@ -21717,6 +22199,51 @@
         "noneCited": "Sin fuente citada",
         "close": "Cerrar"
       }
+    },
+    "googleVsAi": {
+      "tab": "Google frente a IA",
+      "readError": "No se pudo cargar Google frente a IA",
+      "filter": {
+        "all": "Todas las páginas"
+      },
+      "label": {
+        "googleOnly": "Solo Google",
+        "aiOnly": "Solo IA",
+        "both": "Fuerte en ambos"
+      },
+      "lead": "<b>{pages, plural, one {# página} other {# páginas}}</b> {pages, plural, one {aparece} other {aparecen}} en la primera página de Google y {pages, plural, one {aportó} other {aportaron}} <b>{clicks, plural, one {# clic} other {# clics}}</b> en 28 días, pero ninguna respuesta de IA {pages, plural, one {la cita} other {las cita}}. Empiece por ellas.",
+      "showThem": "Mostrarlas",
+      "summary": "{pages, plural, one {# página} other {# páginas}} · {googleOnly} solo Google · {aiOnly} solo IA · {both} fuertes en ambos",
+      "summaryNone": "No hay páginas que comparar",
+      "method": "Una página es fuerte en Google cuando su posición media en los 28 días es 10 o mejor y obtuvo al menos 10 clics. Es fuerte en IA cuando una respuesta de IA monitorizada la citó al menos una vez en esos mismos días. Se excluyen las páginas de pago, inicio de sesión y legales. Se basa en los datos de Search Console y las citas que Ansvisor ya guarda.",
+      "weakOnBoth": "{count, plural, one {# página más es débil} other {# páginas más son débiles}} en ambos y no se muestran.",
+      "window": "Últimos 28 días de datos de Search Console ({from} – {to}). El periodo de fechas de arriba no se aplica aquí; los demás filtros se aplican a las citas de IA.",
+      "columns": {
+        "page": "Página",
+        "google": "Google",
+        "googleSub": "Posición media · clics",
+        "ai": "Citas de IA",
+        "aiSub": "Mismos 28 días",
+        "status": "Estado",
+        "action": "Acción"
+      },
+      "clicks": "{count, plural, one {# clic} other {# clics}}",
+      "answers": "en {answers, plural, one {# respuesta} other {# respuestas}} · {platforms, plural, one {# plataforma} other {# plataformas}}",
+      "notCited": "No citada",
+      "notInSearchConsole": "No está en Search Console",
+      "optimize": "Optimizar",
+      "openPage": "Abrir la página",
+      "notConnected": "Conecte Search Console para comparar Google e IA",
+      "notConnectedBody": "Vea cuáles de sus páginas ya posicionan en Google pero no las citan las respuestas de IA. Son las páginas más rápidas de ganar, porque el contenido ya funciona.",
+      "connect": "Conectar",
+      "notSynced": "Los datos de Search Console están en camino",
+      "notSyncedBody": "La primera sincronización puede tardar hasta un día. Sus páginas aparecerán aquí cuando lleguen las cifras de Google.",
+      "promptFilter": "Google frente a IA tiene en cuenta todos los Prompts",
+      "promptFilterBody": "Quite el filtro de Prompt para comparar sus páginas en Google y en las respuestas de IA.",
+      "empty": "No hay páginas que comparar en estos 28 días",
+      "emptyBody": "Ninguna de sus páginas aparece aún en la primera página de Google con clics ni la cita una respuesta de IA monitorizada.",
+      "emptyView": "No hay páginas en esta vista",
+      "emptyViewBody": "Elija Todas las páginas para ver las demás."
     }
   },
   "shopping": {
@@ -21876,6 +22403,10 @@
           "pass": "Las visitas y ventas de ChatGPT Shopping se contabilizan por separado.",
           "warn": "{count, plural, one {# enlace de producto no está etiquetado} other {# enlaces de productos no están etiquetados}}. Añada utm_source=chatgpt.com&utm_medium=feed a los enlaces de productos de su feed.",
           "fail": "Sin esto, las ventas de ChatGPT Shopping no se pueden distinguir de otras visitas de IA. Añada utm_source=chatgpt.com&utm_medium=feed a los enlaces de productos de su feed."
+        },
+        "colorsSeparate": {
+          "title": "Colores y modelos indicados por separado · {count, plural, one {# producto} other {# productos}}",
+          "warn": "{product} incluye {colors} en un solo artículo. Dé a cada color su propio artículo bajo el mismo item_group_id, con sus tallas, como pide la especificación de datos de producto de Google."
         },
         "wrongPrice": {
           "title": "{count, plural, =0 {Los precios en las respuestas de IA coinciden con los suyos} one {Precio incorrecto en respuestas de IA · # producto} other {Precio incorrecto en respuestas de IA · # productos}}",
@@ -23906,6 +24437,7 @@
         "agents": "Agentes y Chat",
         "audit": "Auditoría del sitio",
         "content": "Contenido",
+        "trial": "Prueba gratuita",
         "account": "Cuenta"
       },
       "kinds": {
@@ -23916,6 +24448,10 @@
         "visibility_threshold": {
           "name": "Alerta de puntuación de Visibilidad",
           "description": "La puntuación de Visibilidad de la marca bajó del límite que fijaron sus Admins y Managers. Una vez por caída."
+        },
+        "change_alerts": {
+          "name": "Alertas de cambios",
+          "description": "Las cifras de una marca o de un competidor cambiaron bruscamente en una plataforma de IA y se mantuvieron durante varios días. Como máximo uno al día."
         },
         "monthly_summary": {
           "name": "Resumen mensual",
@@ -23956,6 +24492,10 @@
         "ai_usage": {
           "name": "Uso de IA",
           "description": "Al 80 % y al 100 % del límite mensual de IA."
+        },
+        "trial_tips": {
+          "name": "Consejos de la prueba",
+          "description": "Algunos correos durante su prueba gratuita con ideas basadas en sus propios datos, como sus 100 ideas de Prompts."
         }
       },
       "links": {
@@ -24498,6 +25038,7 @@
     "checkoutFailed": "No se pudo abrir la página de pago. Inténtelo de nuevo.",
     "planAdminOnly": "Solo los Administradores pueden comprar o cambiar el plan. Pídaselo a un Administrador de su organización.",
     "planManaged": "Su plan se gestiona por contrato. Para cambiarlo, contáctenos.",
+    "planManagedContract": "Su plan {plan} se gestiona por contrato. Para cambiarlo, contáctenos.",
     "contactToChangeOrCancel": "Contáctenos para cambiar o cancelar su plan",
     "seeAllPlanFeatures": "Ver todo lo que incluye cada plan",
     "switchToAnnual": "Cambiar a facturación anual",
@@ -25465,6 +26006,143 @@
         "failed": "No se pudo conectar con Wix. Inténtelo de nuevo más tarde."
       }
     },
+    "github": {
+      "title": "GitHub",
+      "description": "Enviar al CMS coloca las páginas de {brand} en su repositorio de GitHub como archivos Markdown, cada una en una pull request. Usted la revisa y la fusiona en GitHub.",
+      "noBrand": "Elija una marca para conectar su repositorio de GitHub.",
+      "unavailable": "No se ha podido leer la conexión con GitHub en este momento.",
+      "notConfigured": "GitHub aún no está configurado en este servidor.",
+      "connected": "Conectado",
+      "refused": "Token rechazado",
+      "notReady": "Elija adónde van las páginas",
+      "repository": "Repositorio: {repository}",
+      "account": "inicia sesión como @{account}",
+      "expires": "el token caduca el {date}",
+      "expiringSoon": "El token caduca el {date}. Cree uno nuevo en GitHub y péguelo con Cambiar token, o las páginas dejarán de enviarse allí.",
+      "expired": "El token caducó el {date}. Cree uno nuevo en GitHub y péguelo con Cambiar token.",
+      "notConnectedMember": "No conectado. Los Administradores y Gestores pueden conectar GitHub.",
+      "refusedMember": "GitHub rechazó el token. Las páginas no pueden enviarse allí hasta que un Administrador o Gestor vuelva a conectarlo.",
+      "notReadyMember": "Conectado, pero aún no se ha elegido adónde van las páginas. Los Administradores y Gestores lo eligen aquí.",
+      "pagesGoTo": "Las páginas van a {folder} en {repository} como pull requests hacia {branch}.",
+      "rootFolder": "la carpeta raíz",
+      "repositoryLabel": "Repositorio",
+      "repositoryPlaceholder": "propietario/nombre",
+      "tokenLabel": "Token de acceso detallado (fine-grained)",
+      "tokenPlaceholder": "github_pat_…",
+      "tokenHint": "En GitHub: Settings › Developer settings › Fine-grained tokens › Generate new token. En Repository access, elija Only select repositories y solo este repositorio. En Permissions, dé a Contents y Pull requests \"Read and write\"; nada más. Ansvisor solo abre pull requests en ramas nuevas: nunca hace push a su rama principal ni fusiona. Nuestra API guarda el token cifrado y no se vuelve a mostrar.",
+      "connect": "Conectar",
+      "connecting": "Comprobando el repositorio…",
+      "connectedToast": "GitHub conectado. Ahora elija adónde van las páginas.",
+      "refusedNote": "GitHub rechazó el token guardado, o ha caducado. Vuelva a conectarlo para enviar páginas.",
+      "replace": "Cambiar token",
+      "edit": "Adónde van las páginas",
+      "cancel": "Cancelar",
+      "disconnect": "Desconectar",
+      "disconnectTitle": "¿Desconectar GitHub?",
+      "disconnectDescription": "Las páginas dejan de enviarse a GitHub y Ansvisor olvida el token. Las pull requests ya abiertas se quedan en GitHub. Elimine también el token en GitHub: Settings › Developer settings › Fine-grained tokens.",
+      "disconnected": "GitHub desconectado. Elimine también el token en GitHub.",
+      "where": {
+        "title": "Adónde van las páginas",
+        "branch": "Pull requests hacia",
+        "branchesFailed": "No se pudieron leer las ramas: escriba el nombre de la rama.",
+        "framework": "Sitio creado con",
+        "frameworks": {
+          "astro": "Astro",
+          "hugo": "Hugo",
+          "nextjs": "Next.js",
+          "docusaurus": "Docusaurus",
+          "jekyll": "Jekyll",
+          "other": "Otro"
+        },
+        "folder": "Carpeta",
+        "folderPlaceholder": "src/content/blog",
+        "fileName": "Nombre del archivo",
+        "liveUrl": "Dirección publicada",
+        "tokens": "El nombre del archivo y la dirección admiten {slug}, {date} ({example}), {year} y {month}. El nombre del archivo termina en .md o .mdx. Cuando se fusiona una pull request, la página cuenta como publicada en su dirección publicada.",
+        "frontMatter": "Front matter",
+        "fields": {
+          "title": "Título",
+          "description": "Metadescripción",
+          "date": "Fecha",
+          "author": "Autor",
+          "slug": "Slug"
+        },
+        "keyPlaceholder": "Déjelo vacío para omitirlo",
+        "frontMatterHint": "YAML entre líneas ---. Deje una clave vacía para omitir ese campo.",
+        "preview": "Vista previa",
+        "previewTitle": "El título de su página",
+        "previewDescription": "Su metadescripción",
+        "previewAuthor": "Su autor",
+        "previewBody": "La página, en Markdown…",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "saved": "Destino de las páginas guardado"
+      },
+      "errors": {
+        "not_configured": "GitHub aún no está configurado en este servidor.",
+        "invalid": "Introduzca el repositorio como propietario/nombre y un token detallado que empiece por github_pat_.",
+        "invalid_path": "Revise la carpeta, el nombre del archivo y la dirección publicada.",
+        "forbidden": "Solo los Administradores y Gestores pueden cambiar la conexión con GitHub.",
+        "classic_token": "Es un token clásico: llega a todos los repositorios a los que usted tiene acceso. Cree un token detallado limitado a este repositorio.",
+        "too_broad": "Este token también llega a otros repositorios. Cree uno limitado solo a este repositorio.",
+        "no_repo": "Este token no puede ver ningún repositorio con ese nombre. Revise el nombre (propietario/nombre) y que el token tenga acceso a él.",
+        "no_write": "El token no puede escribir en el repositorio. Dé a Contents y Pull requests \"Read and write\".",
+        "auth_failed": "GitHub rechazó el token, o ha caducado. Cree uno nuevo y péguelo aquí.",
+        "no_branch": "El repositorio no tiene esa rama. Elija una de sus ramas.",
+        "not_found": "GitHub ya no está conectado para esta marca.",
+        "unreachable": "No se pudo contactar con GitHub. Vuelva a intentarlo en un momento.",
+        "session": "Su sesión ha caducado. Vuelva a iniciar sesión.",
+        "workspace": "Esta marca no está en su espacio de trabajo.",
+        "busy": "Demasiadas solicitudes. Espere unos minutos.",
+        "failed": "No se pudo contactar con GitHub. Vuelva a intentarlo más tarde."
+      }
+    },
+    "bingWebmaster": {
+      "title": "Bing Webmaster Tools",
+      "description": "Envía a Bing Webmaster Tools, con su propia clave de API, cada página de {brand} que se publica mediante Enviar al CMS. IndexNow sigue funcionando como hasta ahora.",
+      "noBrand": "Elija una marca para configurar Bing Webmaster Tools.",
+      "on": "Activado",
+      "noDomain": "Añada el dominio de su sitio en la configuración de la marca para usar Bing Webmaster Tools.",
+      "notConfigured": "Este servidor aún no puede guardar claves de API, así que Bing Webmaster Tools sigue desactivado.",
+      "stepVerify": "Añada y verifique {host} en <link>Bing Webmaster Tools</link>.",
+      "stepKey": "En Bing Webmaster Tools, abra Settings › API access y genere una clave de API.",
+      "stepPaste": "Péguela aquí:",
+      "keyLabel": "Clave de API",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "keyNote": "La clave se guarda cifrada y no se vuelve a mostrar. Bing decide cuántas páginas al día acepta de su sitio.",
+      "saved": "Clave guardada. Bing Webmaster Tools está activado.",
+      "site": "Sitio",
+      "apiKey": "Clave de API",
+      "keySaved": "Guardada el {date} · oculta",
+      "today": "Hoy",
+      "quotaLeft": "{count, plural, one {Queda # página} other {Quedan # páginas}}",
+      "quotaUnknown": "Bing no ha indicado el límite de hoy",
+      "onNote": "Las páginas de {host} que se publican mediante Enviar al CMS se envían una vez. No usa IA y nunca retrasa una publicación.",
+      "keyRefused": "Bing dejó de aceptar esta clave el {date}. Guarde una nueva para seguir enviando páginas.",
+      "replaceKey": "Sustituir clave",
+      "cancel": "Cancelar",
+      "turnOff": "Desactivar",
+      "turnOffTitle": "¿Desactivar Bing Webmaster Tools?",
+      "turnOffDescription": "Las páginas que se publiquen ya no se enviarán a Bing Webmaster Tools y la clave se eliminará. IndexNow no cambia.",
+      "turnedOff": "Bing Webmaster Tools está desactivado.",
+      "memberOff": "No configurado. Un Administrador o un Gestor puede activarlo.",
+      "memberOn": "Activado: las páginas de {host} que se publican se envían a Bing una vez.",
+      "unavailable": "No se pudo leer Bing Webmaster Tools. Vuelva a intentarlo más tarde.",
+      "errors": {
+        "invalid_key": "No parece una clave de API de Bing. Vuelva a copiarla desde Settings › API access.",
+        "key": "Bing no aceptó esta clave. Vuelva a copiarla desde Settings › API access.",
+        "site": "Su sitio no está verificado en la cuenta de Bing Webmaster Tools a la que pertenece esta clave. Verifíquelo allí y vuelva a guardar.",
+        "unreachable": "Bing no respondió. Vuelva a intentarlo en un momento.",
+        "no_domain": "Primero añada el dominio de su sitio en la configuración de la marca.",
+        "not_configured": "Este servidor aún no puede guardar claves de API.",
+        "forbidden": "Solo los Administradores y Gestores pueden configurar Bing Webmaster Tools.",
+        "session": "Su sesión ha terminado. Vuelva a iniciar sesión.",
+        "workspace": "No se pudo leer su espacio de trabajo. Vuelva a intentarlo.",
+        "busy": "Demasiados intentos. Espere un minuto y vuelva a intentarlo.",
+        "failed": "No ha funcionado. Vuelva a intentarlo."
+      }
+    },
     "indexnow": {
       "title": "IndexNow",
       "description": "Informa a Bing, Yandex y otros motores de búsqueda cuando se publica una página de {brand} a través de Enviar al CMS, para que no esperen a un rastreo.",
@@ -25586,7 +26264,9 @@
         "wordpress": "Enviar al CMS pone las páginas como entradas en borrador en su sitio.",
         "framer": "Enviar al CMS pone las páginas como borradores en una colección del CMS de Framer.",
         "wix": "Enviar al CMS pone las páginas como borradores en el Blog de su sitio.",
+        "github": "Enviar al CMS abre una pull request con cada página como archivo Markdown.",
         "indexnow": "Avisa a los buscadores cuando una página se publica.",
+        "bing-webmaster-tools": "Envía las páginas publicadas a Bing con su propia clave.",
         "slack": "Pulse diario y alertas en un canal de Slack.",
         "hubspot": "Contactos, acuerdos e ingresos de las respuestas de IA.",
         "warehouse-export": "Cada mañana, el día de cada marca en su propio bucket de S3 o GCS, o directamente en BigQuery."
@@ -25652,7 +26332,6 @@
           "aws-cloudfront": "Visitas de bots de IA desde sus logs de CDN.",
           "google-cloud-cdn": "Visitas de bots de IA desde sus logs de CDN.",
           "wordpress-plugin": "Visitas de bots de IA registradas por su sitio.",
-          "google-sheets": "Exporte Prompts, citas y oportunidades.",
           "zapier": "Conecte Ansvisor con miles de apps."
         }
       }
@@ -27141,6 +27820,26 @@
         "name": "BigCommerce",
         "description": "Los productos de su tienda, leídos con su propio acceso."
       },
+      "squarespace": {
+        "name": "Squarespace",
+        "description": "Los productos de su tienda, leídos con su propio inicio de sesión."
+      },
+      "opencart": {
+        "name": "OpenCart",
+        "description": "Los productos de su tienda, leídos con su propio inicio de sesión."
+      },
+      "trendyol": {
+        "name": "Trendyol",
+        "description": "Sus productos y totales de pedidos de Trendyol, leídos con su clave de API de vendedor."
+      },
+      "hepsiburada": {
+        "name": "Hepsiburada",
+        "description": "Sus anuncios y totales de pedidos de Hepsiburada, leídos con su clave de servicio."
+      },
+      "n11": {
+        "name": "n11",
+        "description": "Sus productos y totales de pedidos de n11, leídos con su clave de API."
+      },
       "product_feed": {
         "name": "Feed o archivo de productos",
         "description": "Un feed de productos leído a diario o un archivo que suba."
@@ -27281,6 +27980,713 @@
     "accepted": "Marcada como aceptada",
     "rejected": "Rechazada",
     "failed": "No se pudo guardar. Es posible que ya se haya revisado."
+  },
+  "contractPlans": {
+    "agency_10": "Agency 10",
+    "agency_25": "Agency 25"
+  },
+  "staffAccounts": {
+    "badge": "Interno",
+    "title": "Cuentas",
+    "description": "Busque una cuenta para ver su plan, lo que ha usado y lo que nos ha costado últimamente, y vincúlela a su suscripción en Stripe.",
+    "sentimentLink": "Sentimiento",
+    "trackingHealthLink": "Estado del seguimiento",
+    "searchLabel": "Buscar cuentas",
+    "searchPlaceholder": "Nombre de la cuenta, correo, ID de cuenta o cliente de Stripe (cus_…)",
+    "search": "Buscar",
+    "searchFirst": "Busque por nombre de la cuenta, correo de un miembro, ID de cuenta o cliente de Stripe.",
+    "noResults": "Ninguna cuenta coincide con “{query}”.",
+    "limitNote": "Como máximo {count} resultados.",
+    "views": {
+      "label": "Cuentas que mostrar",
+      "search": "Buscar",
+      "handMade": "Enterprise manual",
+      "starter": "Starter",
+      "growth": "Growth",
+      "trial": "Prueba gratuita"
+    },
+    "handMadeIntro": "Cuentas Enterprise configuradas a mano, sin plan de contrato, como las pruebas que abrimos para que la gente probara el producto. Primero las más costosas de los últimos {days} días.",
+    "handMadeEmpty": "Ninguna cuenta tiene un plan Enterprise configurado a mano.",
+    "planTabs": {
+      "intro": {
+        "starter": "Todas las cuentas en Starter, y todos los registros que aún no han elegido plan, de la más reciente a la más antigua, con sus marcas. Las cuentas que siguen en su prueba gratuita están en Prueba gratuita.",
+        "growth": "Todas las cuentas en Growth, de la más reciente a la más antigua, con sus marcas. Las cuentas que siguen en su prueba gratuita están en Prueba gratuita.",
+        "trial": "Todas las cuentas en su prueba gratuita, en Starter o Growth, de la más reciente a la más antigua, con sus marcas."
+      },
+      "empty": {
+        "starter": "Ninguna cuenta está en Starter.",
+        "growth": "Ninguna cuenta está en Growth.",
+        "trial": "Ninguna cuenta está en prueba gratuita."
+      },
+      "total": "{count, plural, one {# cuenta.} other {# cuentas.}}",
+      "pages": "Páginas",
+      "range": "{from}–{to} de {total}",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    },
+    "columns": {
+      "account": "Cuenta",
+      "plan": "Plan",
+      "status": "Estado",
+      "brands": "Marcas",
+      "answers": "Respuestas de IA",
+      "aiUses": "Usos de IA",
+      "estCost": "Coste est.",
+      "stripeCustomer": "Cliente de Stripe",
+      "agencyPlans": "Planes Agency"
+    },
+    "on": "Activado",
+    "off": "Desactivado",
+    "none": "—",
+    "unlimited": "Ilimitado",
+    "usedOfLimit": "{used} / {limit}",
+    "noCard": "Sin tarjeta",
+    "status": {
+      "active": "Activa",
+      "trialing": "Prueba",
+      "trialDaysLeft": "{days, plural, =0 {Prueba · termina hoy} one {Prueba · queda # día} other {Prueba · quedan # días}}",
+      "past_due": "Pago fallido",
+      "canceled": "Finalizada",
+      "incomplete": "No iniciada",
+      "stopped": "Detenida por Ansvisor",
+      "other": "{status}"
+    },
+    "back": "Cuentas",
+    "ownerLine": "Propietario {email} · {count, plural, one {# miembro} other {# miembros}}",
+    "noOwnerLine": "{count, plural, one {# miembro} other {# miembros}}",
+    "subscription": {
+      "title": "Suscripción",
+      "plan": "Plan",
+      "status": "Estado",
+      "renews": "se renueva el {date}",
+      "ends": "termina el {date}",
+      "trialEnds": "la prueba termina el {date}",
+      "stripeCustomer": "Cliente de Stripe",
+      "openInStripe": "Abrir en Stripe ↗",
+      "usage": "Marcas · Prompts",
+      "usageValue": "{brands} de {brandLimit} · {prompts} de {promptLimit}"
+    },
+    "agencyPlans": {
+      "title": "Planes Agency",
+      "toggle": "Mostrar los planes Agency en la facturación de esta cuenta",
+      "hint": "Agency 10 y Agency 25 aparecen junto a Growth en Configuración › Planes y facturación. El cliente elige uno y paga una vez en Stripe; el plan y sus límites se activan solos.",
+      "note": "Aquí no se cobra nada. Al desactivarlo se ocultan las tarjetas; un plan que el cliente ya compró se mantiene."
+    },
+    "contract": {
+      "title": "Plan de contrato",
+      "info": "Para un cliente facturado a mano en Stripe",
+      "description": "Para un cliente que paga en Stripe fuera de la página de facturación. Su página de facturación indicará entonces que el plan se gestiona por contrato.",
+      "presets": "Plan de contrato",
+      "stripeCustomer": "Cliente de Stripe",
+      "prefilled": "Completado desde la cuenta",
+      "limit": "Límite",
+      "now": "Ahora",
+      "after": "Después",
+      "rows": {
+        "brands": "Marcas",
+        "prompts": "Prompts",
+        "platforms": "Plataformas de IA",
+        "aiUsage": "Uso de IA",
+        "briefs": "Briefs de contenido / mes",
+        "opportunities": "Oportunidades de contenido / mes",
+        "siteAudits": "Auditorías del sitio / mes",
+        "volumeAnalyses": "Análisis de volumen / mes",
+        "runNow": "Ejecutar ahora / marca / día",
+        "features": "Funciones"
+      },
+      "aiUsageValue": "{count}x",
+      "assign": "Asignar {plan}",
+      "handMade": "Esta cuenta tiene un contrato Enterprise configurado a mano. Cámbielo a mano: asignar aquí un plan de contrato sustituiría sus límites.",
+      "since": "Desde",
+      "sinceValue": "{date} · por {email}",
+      "limits": "Límites",
+      "limitsValue": "{brands} marcas · {prompts} Prompts · {ai}x uso de IA",
+      "changeTo": "Cambiar a {plan}",
+      "remove": "Quitar plan de contrato"
+    },
+    "accountStop": {
+      "title": "Detener esta cuenta",
+      "description": "Detiene todo lo que nos cuesta en esta cuenta: seguimiento, IA, agentes y trabajo nocturno. Sus datos siguen visibles y a sus usuarios se les ofrece un plan. Solo para una cuenta que Stripe no factura, como un Enterprise configurado a mano.",
+      "stop": "Detener esta cuenta",
+      "stopped": "Detenida por Ansvisor el {date}. La cuenta es de solo lectura: no se ejecuta nada que cueste, sus datos siguen visibles y a sus usuarios se les ofrece un plan. Si compran un plan, vuelve a activarse.",
+      "start": "Reactivar",
+      "readOnly": "Esta cuenta ya es de solo lectura, así que no se ejecuta nada que cueste."
+    },
+    "confirm": {
+      "assignTitle": "¿Asignar {plan} a {name}?",
+      "assignBody": "La cuenta pasa a un plan de contrato con los límites de {plan}, vinculado al cliente de Stripe {customer}. Aquí no se cobra nada: asegúrese de que la suscripción {plan} del cliente esté configurada en Stripe.",
+      "changeTitle": "¿Cambiar {name} a {plan}?",
+      "changeBody": "Los límites de la cuenta pasan a ser los de {plan}. Aquí no se cobra nada: asegúrese de que la suscripción del cliente en Stripe tenga el precio de {plan}.",
+      "removeTitle": "¿Quitar el plan de contrato de {name}?",
+      "removeBody": "La cuenta vuelve al plan del precio de su suscripción de Stripe, Starter o Growth, y a los límites de ese plan. No se elimina nada: los Prompts que superen el nuevo límite esperan a que haya hueco.",
+      "typeName": "Escriba el nombre de la cuenta para confirmar.",
+      "nameLabel": "Nombre de la cuenta",
+      "cancel": "Cancelar",
+      "assign": "Asignar plan",
+      "change": "Cambiar plan",
+      "remove": "Quitar plan de contrato",
+      "stopTitle": "¿Detener {name}?",
+      "stopBody": "La cuenta pasa a solo lectura de inmediato: el seguimiento, la IA, los agentes y el trabajo nocturno se detienen en todas sus marcas. No se elimina nada, y Reactivar la deja como estaba.",
+      "stop": "Detener cuenta",
+      "startTitle": "¿Reactivar {name}?",
+      "startBody": "La cuenta vuelve a como estaba antes de detenerla, y su seguimiento y su IA vuelven a ejecutarse.",
+      "start": "Reactivar",
+      "working": "Guardando…"
+    },
+    "done": {
+      "assigned": "{plan} asignado.",
+      "changed": "Cambiado a {plan}.",
+      "removed": "Plan de contrato quitado.",
+      "agencyPlansOn": "Los planes Agency se muestran en la facturación de esta cuenta.",
+      "agencyPlansOff": "Los planes Agency están ocultos en la facturación de esta cuenta.",
+      "accountStopped": "Cuenta detenida. Ahora es de solo lectura.",
+      "accountStarted": "Cuenta reactivada."
+    },
+    "errors": {
+      "invalid": "Algo en la solicitud no es correcto. Recargue la página y vuelva a intentarlo.",
+      "not_found": "Esta cuenta ya no existe.",
+      "name_mismatch": "El nombre escrito no es el nombre de la cuenta.",
+      "hand_made_enterprise": "Esta cuenta tiene un contrato Enterprise configurado a mano. Cámbielo a mano.",
+      "has_contract_plan": "Esta cuenta ya tiene un plan de contrato. Cámbielo o quítelo.",
+      "no_contract_plan": "Esta cuenta no tiene plan de contrato.",
+      "same_plan": "Esta cuenta ya está en ese plan.",
+      "invalid_customer": "Introduzca un ID de cliente de Stripe que empiece por cus_.",
+      "customer_linked": "Este cliente de Stripe pertenece a otra cuenta.",
+      "customer_missing": "Stripe no tiene ese cliente, o se ha eliminado.",
+      "no_subscription": "Este cliente no tiene ninguna suscripción activa o en prueba en Stripe. Configúrela allí primero.",
+      "several_subscriptions": "Este cliente tiene más de una suscripción activa o en prueba en Stripe. Conserve solo la del contrato y vuelva a intentarlo.",
+      "no_card_trial": "La suscripción de este cliente es una prueba gratuita sin tarjeta, que Stripe cancela al terminar. Configure primero en Stripe la suscripción del contrato.",
+      "non_standard_price": "Primero cambie la suscripción en Stripe a un precio de Starter o Growth.",
+      "not_running": "Esta cuenta ya es de solo lectura, así que no hay nada que detener.",
+      "stripe_subscription": "Stripe factura esta cuenta. Cancele su suscripción en Stripe, o Stripe volvería a activarla.",
+      "not_stopped": "Esta cuenta no está detenida.",
+      "not_hand_made_enterprise": "Solo un contrato Enterprise configurado a mano tiene límites propios. Los límites de un plan de contrato son los de su plantilla.",
+      "failed": "No se pudo guardar: {error}"
+    },
+    "usage": {
+      "title": "Uso · últimos {days} días",
+      "info": "Se calcula a partir de lo que la cuenta ya ha hecho: no se ejecuta nada para contarlo.",
+      "figures": {
+        "answers": "Respuestas de IA recopiladas",
+        "aiUses": "Usos de IA",
+        "contentDrafts": "Borradores de contenido",
+        "opportunities": "Oportunidades de contenido",
+        "siteAudits": "Auditorías del sitio",
+        "estCost": "Coste est. para nosotros"
+      },
+      "estCostInfo": "Respuestas de IA × la tarifa por respuesta configurada en el servidor, más el gasto en IA que registramos. Una llamada con la clave propia del cliente no nos cuesta nada. Es una estimación.",
+      "note": "Uso en los últimos {days} días. Coste est.: respuestas de IA × la tarifa por respuesta del servidor, más el gasto en IA que registramos.",
+      "noRate": "No hay tarifa por respuesta configurada en el servidor (STAFF_ANSWER_COST_USD), así que no hay estimación.",
+      "lessThanOneDollar": "<$1"
+    },
+    "brands": {
+      "title": "Marcas",
+      "subtitle": "Uso en los últimos {days} días",
+      "empty": "Aún no hay marcas.",
+      "columns": {
+        "brand": "Marca",
+        "status": "Estado",
+        "answers": "Respuestas de IA",
+        "aiUses": "Usos de IA",
+        "content": "Borradores de contenido",
+        "siteAudits": "Auditorías del sitio",
+        "estCost": "Coste est."
+      },
+      "running": "En marcha",
+      "paused": "Pausada por el cliente",
+      "notTied": "Sin vincular a una marca (Chat, briefs)",
+      "stopped": "Detenida por Ansvisor",
+      "actionsLabel": "Detener o reactivar",
+      "stop": "Detener",
+      "start": "Reactivar",
+      "stopTitle": "¿Detener {brand}?",
+      "stopBody": "Ya no se ejecuta nada que cueste para ella: se detienen el seguimiento diario, los trabajos en segundo plano y Ejecutar ahora. Sus datos siguen siendo legibles. El cliente no puede reanudarla: su configuración indica que Ansvisor la detuvo. Las demás marcas de la cuenta siguen funcionando.",
+      "startTitle": "¿Reactivar {brand}?",
+      "startBody": "Su seguimiento se reanuda con la próxima ejecución diaria, y el cliente vuelve a poder pausarla y reanudarla.",
+      "confirmStop": "Detener marca",
+      "confirmStart": "Reactivar",
+      "doneStopped": "{brand} está detenida.",
+      "doneStarted": "{brand} vuelve a estar en marcha.",
+      "notFound": "Esta marca ya no está en esta cuenta."
+    },
+    "automation": {
+      "title": "Trabajos automáticos",
+      "subtitle": "Trabajo de IA que se ejecuta solo para esta cuenta · últimos {days} días",
+      "description": "Desactive un trabajo que esta cuenta no necesite o limítelo por mes. Todos los trabajos se detienen también cuando se agota el presupuesto de IA.",
+      "columns": {
+        "job": "Trabajo",
+        "runs": "Ejecuciones",
+        "aiUses": "Usos de IA",
+        "estCost": "Coste est.",
+        "cap": "Límite mensual",
+        "on": "Activado"
+      },
+      "jobs": {
+        "sentiment": {
+          "name": "Sentimiento",
+          "note": "Por marca: el interruptor Sentimiento de la marca",
+          "runs": "En cada ejecución de seguimiento, respuestas que nombran a la marca"
+        },
+        "content_opportunities": {
+          "name": "Oportunidades de contenido",
+          "runs": "Tras cada ejecución de seguimiento, con clústeres y rastreo de páginas del sitio"
+        },
+        "prompt_suggestions": {
+          "name": "Sugerencias semanales de Prompts",
+          "runs": "Tras el seguimiento nocturno, una vez a la semana"
+        },
+        "demand_analysis": {
+          "name": "Análisis de demanda",
+          "runs": "Cada noche y cada 10 minutos, {prompts, number} Prompts por noche"
+        },
+        "action_center": {
+          "name": "Centro de acciones",
+          "runs": "Revisión de señales cada noche y después las tareas que ejecuta"
+        },
+        "competitor_timeline": {
+          "name": "Cronología de competidores",
+          "runs": "Cada noche"
+        },
+        "brand_facts": {
+          "name": "Datos de la marca",
+          "runs": "Se leen una vez a la semana"
+        },
+        "page_opportunities": {
+          "name": "Oportunidades de página",
+          "runs": "Cada noche"
+        },
+        "site_audit": {
+          "name": "Auditoría del sitio",
+          "note": "Configuración del cliente: Configuración › Auditoría del sitio",
+          "runs": "Según la programación del cliente"
+        }
+      },
+      "noCap": "Sin límite",
+      "capLabel": "Límite mensual de {job}",
+      "switchLabel": "{job} activado",
+      "perBrand": "Por marca",
+      "customer": "Cliente",
+      "footer": "Desactivado: el trabajo no se ejecuta para esta cuenta. Un límite lo detiene durante el resto del mes (oportunidades, tareas o ejecuciones, según cuente cada trabajo). El seguimiento en sí se controla con Detener en cada marca.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Trabajos automáticos guardados.",
+      "invalidCap": "Un límite es un número entero de 0 a {max, number}; déjelo vacío para no poner límite."
+    },
+    "dailyRuns": {
+      "title": "Ejecuciones por día",
+      "description": "Permita que esta cuenta pregunte un Prompt más de una vez al día. Desactivado salvo que el cliente lo pida.",
+      "toggle": "Permitir más de una ejecución al día",
+      "most": "Máximo de ejecuciones por Prompt",
+      "inUse": "En uso ahora",
+      "inUseLine": "{prompts} Prompts con 2+ ejecuciones · +{locations} ubicaciones de Prompt",
+      "note": "Cada ejecución adicional cuenta como una ubicación de Prompt más frente al límite de Prompts de esta cuenta. Al desactivarlo o reducirlo, todos los Prompts por encima bajan de inmediato; no se elimina nada.",
+      "planOnly": "Solo las cuentas Growth y Enterprise pueden tener más de una ejecución al día.",
+      "saved": "Ahora los Prompts pueden ejecutarse hasta {runs} veces al día.",
+      "turnedOff": "Ejecuciones por día desactivado: cada Prompt se ejecuta una vez al día."
+    },
+    "weeklyTracking": {
+      "title": "Seguimiento semanal",
+      "description": "Permite que esta cuenta ejecute Prompts una vez a la semana. Un Prompt semanal cuenta como una quinta parte de una ubicación de Prompt.",
+      "allowed": "Permitido",
+      "planDefault": "{on, select, on {Predeterminado del plan · activado} other {Predeterminado del plan · desactivado}}",
+      "on": "Activado",
+      "off": "Desactivado",
+      "inUse": "En uso ahora",
+      "inUseLine": "{prompts} Prompts semanales · usan {locations} ubicaciones de Prompt",
+      "note": "Growth y Enterprise lo tienen de forma predeterminada. “Activado” lo concede a otro plan; “Desactivado” vuelve a pasar todos los Prompts semanales a diarios. No se elimina nada.",
+      "savedOn": "Esta cuenta puede ejecutar Prompts semanalmente.",
+      "savedOff": "Seguimiento semanal desactivado: ahora todos los Prompts semanales se ejecutan a diario."
+    },
+    "planLimits": {
+      "title": "Límites personalizados",
+      "description": "Los límites propios de este contrato Enterprise. Un límite que no se fije aquí es el predeterminado del plan Enterprise.",
+      "limit": "Límite",
+      "planDefault": "Predeterminado del plan",
+      "thisAccount": "Esta cuenta",
+      "custom": "Personalizado",
+      "usesDefault": "Predeterminado del plan",
+      "set": "Fijar",
+      "change": "Cambiar",
+      "useDefault": "Usar el predeterminado del plan",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "range": "De 1 a {max}",
+      "saved": "{limit} fijado en {value}.",
+      "reset": "{limit} vuelve al predeterminado del plan.",
+      "note": "Reducir un límite no quita nada de lo que el cliente ya añadió; no podrá añadir más hasta estar por debajo. Los complementos que compró se suman.",
+      "rows": {
+        "maxBrands": "Marcas",
+        "maxPrompts": "Prompts",
+        "maxPlatforms": "Plataformas de IA",
+        "maxTeamMembers": "Miembros del equipo",
+        "maxDomainsPerBrand": "Dominios por marca"
+      }
+    },
+    "sso": {
+      "title": "Inicio de sesión corporativo (SSO)",
+      "description": "Permita que las personas de este espacio de trabajo inicien sesión con el proveedor de identidad de su empresa (SAML 2.0: Okta, Microsoft Entra ID, Google Workspace y otros).",
+      "statusOn": "Conectado",
+      "statusOff": "No conectado",
+      "planOnly": "Solo un plan con SSO (Enterprise) puede tener inicio de sesión corporativo.",
+      "notConfigured": "El inicio de sesión corporativo aún no está configurado en este servidor: faltan SUPABASE_ACCESS_TOKEN y SUPABASE_PROJECT_REF, o SAML SSO está desactivado en Supabase.",
+      "acsUrl": "Nuestra URL de ACS",
+      "entityId": "Nuestro Entity ID",
+      "copy": "Copiar {what}",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar. Selecciónelo y cópielo a mano.",
+      "metadata": "Su URL de metadatos o XML",
+      "metadataPlaceholder": "https://company.okta.com/app/…/sso/saml/metadata, o pegue el XML",
+      "metadataKeep": "Déjelo vacío para conservar los metadatos actuales",
+      "domains": "Dominios de correo",
+      "domainsHint": "Las personas con estas direcciones inician sesión aquí. Un dominio pertenece a un solo espacio de trabajo; no se permiten dominios de correo públicos (gmail.com…).",
+      "role": "Las personas nuevas entran como",
+      "roles": {
+        "analyst": "Analista",
+        "manager": "Gestor"
+      },
+      "brands": "Marcas para las personas nuevas",
+      "scope": {
+        "all": "Todas las marcas",
+        "selected": "Marcas seleccionadas"
+      },
+      "noBrands": "Este espacio de trabajo aún no tiene marcas.",
+      "note": "Quien ya esté en el espacio de trabajo con el mismo correo conserva su rol y sus marcas. Solo se añaden personas mientras el plan tenga plazas.",
+      "connect": "Conectar",
+      "save": "Guardar",
+      "working": "Guardando…",
+      "connected": "Inicio de sesión corporativo conectado",
+      "saved": "Inicio de sesión corporativo guardado",
+      "remove": "Quitar",
+      "removeConfirm": "¿Quitar el inicio de sesión corporativo? Las personas conservan sus cuentas.",
+      "removeYes": "Quitar",
+      "cancel": "Cancelar",
+      "removed": "Inicio de sesión corporativo quitado",
+      "errors": {
+        "plan": "Solo un plan con SSO (Enterprise) puede tener inicio de sesión corporativo.",
+        "metadata": "Pegue sus metadatos: una URL https o el XML.",
+        "domains_empty": "Introduzca al menos un dominio de correo.",
+        "domains_invalid": "“{domain}” no es un dominio.",
+        "domains_too_many": "Como máximo 20 dominios.",
+        "domains_public": "{domain} es un dominio de correo público; cualquiera puede tener una dirección allí.",
+        "domain_taken": "{domain} ya inicia sesión en otro espacio de trabajo.",
+        "brands": "Elija al menos una de las marcas de este espacio de trabajo.",
+        "not_configured": "El inicio de sesión corporativo aún no está configurado en este servidor.",
+        "rejected": "Supabase lo rechazó: {message}",
+        "unreachable": "No se pudo contactar con Supabase. Vuelva a intentarlo."
+      }
+    },
+    "pitches": {
+      "title": "Proyectos de pitch",
+      "subtitle": "Pitches que inició esta cuenta, de más reciente a más antiguo",
+      "empty": "Aún no hay proyectos de pitch.",
+      "columns": {
+        "pitch": "Pitch",
+        "state": "Estado",
+        "started": "Inicio",
+        "ends": "Fin"
+      },
+      "state": {
+        "running": "Activo",
+        "ended": "Terminado",
+        "converted": "Convertido",
+        "deleted": "Eliminado"
+      },
+      "extendedOnce": "Ampliado una vez",
+      "deletes": "Eliminado el {date}",
+      "actionsLabel": "Ampliar, terminar o eliminar",
+      "extend": "Ampliar +{days} días",
+      "end": "Terminar ahora",
+      "delete": "Eliminar ahora",
+      "confirmTitle": {
+        "extend": "¿Ampliar {brand}?",
+        "end": "¿Terminar {brand} ahora?",
+        "delete": "¿Eliminar {brand} ahora?"
+      },
+      "confirmBody": {
+        "extend": "Seguirá activo {days} días más desde su fin, o desde hoy si ya ha terminado, y el cliente volverá a recibir los recordatorios para la nueva fecha de fin. Un pitch solo puede ampliarse una vez.",
+        "end": "El seguimiento se detiene hoy, como al llegar a su fin. El cliente aún puede convertirlo durante 14 días; después se elimina. No se envía ningún correo: avise al cliente.",
+        "delete": "La marca y todo su contenido se eliminan ahora, de forma definitiva. Sigue contando en los pitches de este mes y durante los 90 días de su sitio web."
+      },
+      "confirmButton": {
+        "extend": "Ampliar +{days} días",
+        "end": "Terminar ahora",
+        "delete": "Eliminar ahora"
+      },
+      "done": {
+        "extend": "{brand} se ha ampliado.",
+        "end": "{brand} ha terminado.",
+        "delete": "{brand} se ha eliminado."
+      },
+      "notFound": "Este pitch ya no está en esta cuenta.",
+      "notAllowed": "Ya no se puede hacer esto con este pitch. Actualice la página."
+    },
+    "log": {
+      "title": "Cambios del equipo interno",
+      "empty": "Aún no hay cambios.",
+      "assigned": "Asignó {plan} (contrato), cliente de Stripe {customer}",
+      "changed": "Cambió el plan de contrato de {from} a {to}",
+      "removed": "Quitó el plan de contrato {from}; vuelve a {to}",
+      "agencyPlansOn": "Activó los planes Agency",
+      "agencyPlansOff": "Desactivó los planes Agency",
+      "brandSentimentOff": "Desactivó el sentimiento para {brand}",
+      "brandSentimentOn": "Activó el sentimiento para {brand}",
+      "brandStopped": "Detuvo {brand}",
+      "brandStarted": "Reactivó {brand}",
+      "accountStopped": "Detuvo la cuenta (estaba en {status})",
+      "accountStarted": "Reactivó la cuenta ({status})",
+      "automationChanged": "Cambió los trabajos automáticos",
+      "dailyRunsChanged": "Cambió las ejecuciones por día de {from} a {to}",
+      "weeklyTrackingChanged": "Cambió el seguimiento semanal de {from, select, on {activado} off {desactivado} other {el del plan}} a {to, select, on {activado} off {desactivado} other {el del plan}}",
+      "limitChanged": "Cambió {limit} de {from} a {to}",
+      "ssoConnected": "Conectó el inicio de sesión corporativo ({domains})",
+      "ssoChanged": "Cambió el inicio de sesión corporativo ({domains})",
+      "ssoDisconnected": "Quitó el inicio de sesión corporativo ({domains})",
+      "pitchExtended": "Proyecto de pitch {brand} ampliado hasta el {date}",
+      "pitchEnded": "Proyecto de pitch {brand} terminado",
+      "pitchDeleted": "Proyecto de pitch {brand} eliminado",
+      "planDefault": "el predeterminado del plan"
+    }
+  },
+  "staffTrackingHealth": {
+    "accountsLink": "Cuentas",
+    "title": "Estado del seguimiento",
+    "description": "Si el seguimiento de hoy termina para cada marca, qué rechazó el proveedor de scraping y qué tamaño tienen las tablas de respuestas. Se avisa por correo al equipo interno cuando algo de lo siguiente requiere atención.",
+    "unavailable": "El servidor de la API no respondió. Puede estar caído o no tener aún esta versión.",
+    "refusing": {
+      "title": "El proveedor de scraping está rechazando tareas por falta de créditos.",
+      "body": "{count} tareas rechazadas hoy, la última a las {time}. Ninguna marca de este proveedor recibe respuestas nuevas hasta que se recarguen los créditos.",
+      "balance": "El saldo que indicó: {balance}."
+    },
+    "provider": {
+      "title": "Proveedor de scraping",
+      "unreadable": "No se pudieron leer los recuentos del proveedor.",
+      "refusedCredits": "Rechazadas hoy por créditos",
+      "firstAt": "La primera a las {time}",
+      "otherRefusals": "Otros rechazos hoy",
+      "otherNote": "Límite de frecuencia {rateLimit} · error del servidor {server} · otros {other}",
+      "creditsToday": "Créditos usados hoy",
+      "average": "{credits} al día en los últimos 7 días",
+      "creditsLeft": "Créditos restantes estimados",
+      "noBalance": "Introduzca el saldo tras una recarga",
+      "fromBalance": "A partir del saldo introducido",
+      "usedUp": "Agotados: recargue y después introduzca el nuevo saldo",
+      "daysLeft": "Unos {days} días a este ritmo de uso",
+      "estimate": "El proveedor no tiene API de saldo. La estimación es el saldo introducido tras la última recarga, menos los créditos que sus tareas indicaron desde ese día. El mensaje de una tarea rechazada incluye el saldo real."
+    },
+    "settings": {
+      "balance": "Saldo tras la recarga",
+      "warnDays": "Avisar cuando queden menos días que",
+      "disk": "Disco de la base de datos (GB)",
+      "save": "Guardar",
+      "saved": "Guardado.",
+      "hint": "Deje el saldo vacío para conservar el guardado.",
+      "lastTopUp": "Última recarga: {balance}, guardada {time}. Deje el saldo vacío para conservarla.",
+      "invalid": "Use números enteros: un saldo de 0 o más, de 1 a 60 días y un disco de 1 GB o más.",
+      "recipients": "Los correos de alerta van a",
+      "recipientsPlaceholder": "ops@ansvisor.com, cto@ansvisor.com",
+      "recipientsHint": "Vacío: se usa la lista del servidor de la API. Separe las direcciones con comas.",
+      "invalidRecipients": "Use direcciones de correo separadas por comas, 20 como máximo.",
+      "recipientsSaved": "{count, plural, one {# dirección guardada} other {# direcciones guardadas}}; vacíe el campo para usar la lista del servidor de la API.",
+      "failed": "No se pudo guardar. Vuelva a intentarlo."
+    },
+    "runs": {
+      "title": "Ejecuciones de hoy",
+      "unreadable": "No se pudieron leer las ejecuciones de hoy.",
+      "due": "Marcas previstas",
+      "done": "Terminadas",
+      "running": "Aún en curso",
+      "notStarted": "Sin iniciar",
+      "notStartedNote": "{hours} h después de su inicio",
+      "failed": "Fallidas",
+      "planned": "Tareas solicitadas",
+      "answered": "Respondidas",
+      "waiting": "Esperando respuesta",
+      "waitingNote": "{count} desde hace más de una hora",
+      "caughtUpNote": "{count} más recuperadas el mismo día",
+      "missing": "Faltan (rechazadas o perdidas)",
+      "none": "Ninguna marca tiene aún seguimiento diario.",
+      "noProblems": "No hay problemas con las ejecuciones de hoy.",
+      "brand": "Marca",
+      "ran": "Ejecutada",
+      "notYet": "Sin iniciar",
+      "answeredColumn": "Respondidas",
+      "waitingColumn": "En espera",
+      "missingColumn": "Faltan",
+      "statusColumn": "Estado",
+      "folded": "Primero los problemas. {count, plural, =0 {No hay marcas plegadas.} one {# marca sin problemas está plegada.} other {# marcas sin problemas están plegadas.}} Las horas están en la zona horaria de cada marca.",
+      "showingAll": "Todas las marcas, primero los problemas. Las horas están en la zona horaria de cada marca.",
+      "showAll": "Mostrar las {count}",
+      "problemsOnly": "Solo problemas",
+      "status": {
+        "done": "Terminada",
+        "running": "En curso",
+        "queued": "En cola",
+        "not_started": "Sin iniciar",
+        "failed": "Fallida",
+        "cancelled": "Cancelada",
+        "late": "Con retraso",
+        "missing": "Faltan {count}"
+      }
+    },
+    "zones": {
+      "title": "Última ejecución por zona horaria",
+      "zone": "Zona horaria",
+      "brands": "Marcas",
+      "start": "Inicio (local)",
+      "lastDone": "Última marca terminada (local)",
+      "took": "Duración",
+      "tasks": "Tareas",
+      "stillRunning": "Aún en curso",
+      "note": "En rojo cuando la última marca termina más de {hours} horas después del inicio."
+    },
+    "database": {
+      "title": "Tamaño de la base de datos",
+      "unreadable": "No se pudo leer el tamaño de la base de datos.",
+      "table": "Tabla",
+      "size": "Tamaño",
+      "rows": "Filas (estimación)",
+      "growth": "Últimos 7 días",
+      "share": "Proporción del disco",
+      "other": "Todo lo demás",
+      "database": "Base de datos",
+      "ofDisk": "{percent}% de {disk}",
+      "weeksToFull": "Al ritmo de crecimiento de esta semana, el disco se llenará en unas {weeks} semanas. Se avisa por correo al equipo interno al {percent}%.",
+      "noGrowth": "El crecimiento semanal aparecerá cuando haya tamaños de unos cuantos días. Se avisa por correo al equipo interno al {percent}%."
+    },
+    "alerts": {
+      "title": "Alertas al equipo interno",
+      "description": "Se envían por correo al equipo: de inmediato y después como máximo una vez por hora mientras dure (una ejecución con retraso, como máximo cada 8 horas).",
+      "when": "Cuándo",
+      "lastSent": "Último envío",
+      "kinds": {
+        "credits": "El proveedor de scraping rechaza una tarea por falta de créditos",
+        "low_credits": "Los créditos estimados duran menos días que el límite indicado arriba",
+        "late_run": "La ejecución de una marca no ha terminado {hours} horas después de su inicio",
+        "backlog": "Más de {count} tareas esperando más de una hora",
+        "disk": "La base de datos supera el {percent}% de su disco"
+      }
+    }
+  },
+  "staffSentiment": {
+    "accountsLink": "Cuentas",
+    "title": "Sentimiento",
+    "description": "Cuando el análisis de sentimiento falla, las respuestas que nombran a una marca se guardan como neutrales. Vea por qué falla en el servidor de la API y vuelva a analizar esas respuestas.",
+    "unavailable": "El servidor de la API no respondió. Puede estar caído o no tener aún esta versión.",
+    "failures": {
+      "title": "Análisis de sentimiento",
+      "tally": "{analysed} analizadas / {failed} fallidas en las últimas {hours} horas",
+      "sinceStart": "Contado desde que se inició el servidor, {time}.",
+      "nothingYet": "Aún no se ha analizado ninguna respuesta. La próxima ejecución de seguimiento lo completará.",
+      "working": "Sin fallos: el análisis funciona. Cuente y después ejecute la reparación de abajo.",
+      "lastError": "Último error, {time}:",
+      "step": {
+        "decider": "Modelo de decisión",
+        "chat": "Modelo de chat"
+      },
+      "noReason": "No se registró ningún motivo.",
+      "cause": {
+        "key": "{provider} rechazó la clave. Quien gestione la cuenta de {provider} debe sustituirla. Una ejecución de reparación no puede superar esto: espere a que cesen los fallos.",
+        "credit": "La cuenta de {provider} se ha quedado sin crédito. Quien gestione la cuenta de {provider} debe recargarla. Una ejecución de reparación no puede superar esto: espere a que cesen los fallos.",
+        "missing": "Este servidor no tiene clave de {provider}. Quien administre el servidor debe añadirla. Una ejecución de reparación no puede superar esto."
+      }
+    },
+    "repair": {
+      "title": "Volver a analizar",
+      "description": "Vuelve a enviar a análisis las respuestas que nombran a una marca y que se guardaron como neutrales en estos días. Un nuevo veredicto sustituye al neutral y actualiza la puntuación de visibilidad de la respuesta y los informes. Las respuestas que sigan fallando se quedan como están, y una ejecución se detiene sola si los modelos siguen fallando.",
+      "from": "Desde (UTC)",
+      "to": "Hasta (UTC)",
+      "maxCalls": "Máximo de respuestas en esta ejecución",
+      "count": "Contar",
+      "run": "Ejecutar",
+      "countHint": "Contar muestra cuántas respuestas analizaría una ejecución, sin llamar a ningún modelo.",
+      "busy": "Hay un trabajo en curso. Esta página se actualiza sola.",
+      "memory": "Los trabajos se guardan en la memoria del servidor de la API: una nueva versión borra esta lista. Una ejecución posterior sigue omitiendo las respuestas ya reparadas.",
+      "refused": {
+        "invalid": "Revise los días (Desde antes que Hasta, {days} días como máximo) y el número de respuestas (de 1 a {max}).",
+        "running": "Ya hay un trabajo en curso. Espere a que termine.",
+        "unavailable": "El servidor de la API no aceptó el trabajo. Puede estar caído o no tener aún esta versión."
+      }
+    },
+    "confirm": {
+      "title": "¿Volver a analizar estas respuestas?",
+      "body": "Hasta {max} respuestas del {from} al {to} (UTC) se envían al modelo de sentimiento, una llamada por respuesta. Se escriben los nuevos veredictos y se actualizan los informes.",
+      "counted": "El último recuento encontró {count} por analizar.",
+      "cancel": "Cancelar",
+      "run": "Ejecutar",
+      "working": "Iniciando…"
+    },
+    "job": {
+      "title": "Último trabajo",
+      "none": "Ningún trabajo desde que se inició el servidor.",
+      "kind": {
+        "count": "Recuento",
+        "run": "Ejecución"
+      },
+      "status": {
+        "running": "En curso",
+        "done": "Terminado",
+        "failed": "Fallido"
+      },
+      "meta": "{kind} por {email} · {from} → {to} · iniciado {time}",
+      "toCheck": "Por analizar",
+      "brands": "Marcas",
+      "corrected": "Corregidas por una persona (omitidas)",
+      "checked": "Revisadas",
+      "positive": "A positivo",
+      "negative": "A negativo",
+      "unchanged": "Siguen neutrales",
+      "failed": "Fallidas",
+      "stoppedFailing": "Detenido: los modelos de sentimiento siguen fallando. Último error: {error}",
+      "stoppedCap": "Detenido al llegar al límite de {max} respuestas. Vuelva a ejecutar para continuar: se omiten los días terminados.",
+      "someFailed": "{count, plural, one {# respuesta falló y se quedó como estaba} other {# respuestas fallaron y se quedaron como estaban}}. Vuelva a ejecutar para reintentarlas.",
+      "failedError": "El trabajo falló: {error}",
+      "refreshFailed": "{count, plural, one {No se actualizaron los informes de # marca} other {No se actualizaron los informes de # marcas}}. Vuelva a ejecutar para reintentarlo.",
+      "lines": "Registro",
+      "updated": "Actualizado {time}"
+    },
+    "usage": {
+      "title": "Tokens y coste",
+      "model": "Modelo",
+      "analyses": "Análisis",
+      "input": "Tokens de entrada",
+      "output": "Tokens de salida",
+      "cost": "Coste estimado",
+      "perAnswer": "Por respuesta",
+      "note": "Estimado a partir de los tokens que indicó cada modelo, a su precio de lista. Los tokens de salida incluyen el razonamiento del modelo. Solo se cuentan los análisis que obtuvieron respuesta."
+    },
+    "brands": {
+      "title": "Sentimiento por marca",
+      "description": "Desactive el análisis de sentimiento para una marca mientras las demás lo mantienen. Desactivado, sus respuestas se guardan como neutrales sin llamar a ningún modelo, y la aplicación oculta su sentimiento: Menciones, Visibilidad y el correo de resumen. Las respuestas ya analizadas conservan su sentimiento. Al reactivarlo, vuelva a analizar sus días arriba.",
+      "searchLabel": "Buscar una marca",
+      "searchPlaceholder": "Nombre de la marca, al menos 2 letras",
+      "search": "Buscar",
+      "noResults": "Ninguna marca contiene eso en su nombre.",
+      "offTitle": "Sentimiento desactivado",
+      "noneOff": "Todas las marcas tienen el sentimiento activado.",
+      "brand": "Marca",
+      "workspace": "Espacio de trabajo",
+      "sentiment": "Sentimiento",
+      "on": "Activado",
+      "off": "Desactivado",
+      "turnOff": "Desactivar",
+      "turnOn": "Activar",
+      "turnedOff": "El sentimiento está desactivado para {brand}.",
+      "turnedOn": "El sentimiento está activado para {brand}.",
+      "failed": "No ha funcionado. Vuelva a intentarlo."
+    },
+    "history": {
+      "title": "Trabajos anteriores",
+      "columns": {
+        "started": "Inicio",
+        "by": "Por",
+        "kind": "Tipo",
+        "days": "Días",
+        "status": "Estado",
+        "result": "Resultado"
+      },
+      "countResult": "{count} por analizar",
+      "runResult": "{checked} revisadas · {changed} cambiadas · {failed} fallidas"
+    }
   },
   "reportCardAdmin": {
     "title": "Tarjetas de informe gratuitas",
