@@ -188,6 +188,7 @@ export function SignUpForm({
             onChange={(e) => setPassword(e.target.value)}
             required
             autoComplete="new-password"
+            aria-describedby="password-rule"
             disabled={isLoading}
             className={AUTH_FIELD}
           />
@@ -210,17 +211,13 @@ export function SignUpForm({
               />
             ))}
           </div>
-          <p
-            className={cn(
-              'flex items-center gap-2 text-sm transition-colors',
-              password.length >= 8 ? 'text-muted-foreground' : 'text-muted-foreground/70',
-            )}
-          >
+          <p id="password-rule" className="flex items-center gap-2 text-sm text-muted-foreground">
             <Check
               className={cn(
                 'h-4 w-4',
                 password.length >= 8 ? 'text-emerald-500' : 'text-muted-foreground/40',
               )}
+              aria-hidden
             />
             {t('passwordRuleLength')}
           </p>

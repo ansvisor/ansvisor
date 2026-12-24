@@ -661,6 +661,11 @@
       "brandIntro": "AI platformlarının sizden nasıl bahsettiğini görün. Başlamak için markanızı aşağıya yazın.",
       "descriptionPlaceholder": "Kısa bir açıklama daha iyi öneriler üretmemize yardımcı olur.",
       "customTopicPlaceholder": "Özel konu ekle...",
+      "customTopicLabel": "Özel konu",
+      "addTopic": "Konu ekle",
+      "competitorNameLabel": "Rakip adı",
+      "competitorDomainLabel": "Rakip web sitesi",
+      "removeCompetitor": "{name} kaldır",
       "stateHelp": "AI yanıtlarını bu eyalete göre yerelleştirir. Ülke genelindeki sonuçlar için boş bırakın.",
       "languageHelp": "Prompt'larınızın sorulduğu dil. Müşterilerinizin AI ile kullandığı dili seçin.",
       "settingUp": "Ayarlanıyor...",
@@ -723,7 +728,11 @@
       "clear": "Temizle",
       "selectAllRoom": "“Tümünü seç” en fazla {room, plural, one {# Prompt} other {# Prompt}} işaretler: planınızda kalan yer bu kadar.",
       "selectTopic": "{topic} konusunda tümünü seç",
-      "clearTopic": "{topic} konusundaki işaretleri temizle"
+      "clearTopic": "{topic} konusundaki işaretleri temizle",
+      "topicActions": "{topic} seçenekleri",
+      "newPromptLabel": "{topic} için yeni Prompt",
+      "addPrompt": "Prompt ekle",
+      "clearNewPrompt": "Yeni Prompt'u temizle"
     },
     "competitors": {
       "continue": "{count, plural, one {# rakip} other {# rakip}} ile devam et",

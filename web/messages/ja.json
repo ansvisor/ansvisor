@@ -656,6 +656,11 @@
       "brandIntro": "AIプラットフォームでどのように言及されているか確認しましょう。まずは下にブランド名を入力してください。",
       "descriptionPlaceholder": "簡単な説明を入力すると、より適切な提案を生成できます。",
       "customTopicPlaceholder": "カスタムトピックを追加...",
+      "customTopicLabel": "カスタムトピック",
+      "addTopic": "トピックを追加",
+      "competitorNameLabel": "競合の名前",
+      "competitorDomainLabel": "競合のウェブサイト",
+      "removeCompetitor": "{name}を削除",
       "stateHelp": "AIの回答をこの州向けにローカライズします。全国規模の結果を表示する場合は空のままにしてください。",
       "languageHelp": "プロンプトを質問する言語です。顧客がAIで使う言語を選んでください。",
       "settingUp": "設定中...",
@@ -718,7 +723,11 @@
       "clear": "選択を解除",
       "selectAllRoom": "「すべて選択」で選択されるのは最大{room}件のPromptです（プランの残り枠）。",
       "selectTopic": "{topic}ですべて選択",
-      "clearTopic": "{topic}で選択を解除"
+      "clearTopic": "{topic}で選択を解除",
+      "topicActions": "{topic}のオプション",
+      "newPromptLabel": "{topic}の新しいプロンプト",
+      "addPrompt": "プロンプトを追加",
+      "clearNewPrompt": "新しいプロンプトを消去"
     },
     "competitors": {
       "continue": "{count, plural, other {#社の競合}}で続ける",

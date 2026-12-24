@@ -656,6 +656,11 @@
       "brandIntro": "Découvrez comment les plateformes d'IA parlent de vous. Commencez par saisir votre marque ci-dessous.",
       "descriptionPlaceholder": "Une brève description nous aide à générer de meilleures suggestions.",
       "customTopicPlaceholder": "Ajouter un sujet personnalisé...",
+      "customTopicLabel": "Thème personnalisé",
+      "addTopic": "Ajouter un thème",
+      "competitorNameLabel": "Nom du concurrent",
+      "competitorDomainLabel": "Site web du concurrent",
+      "removeCompetitor": "Retirer {name}",
       "stateHelp": "Adapte les réponses de l'IA à cet État. Laissez vide pour obtenir des résultats nationaux.",
       "languageHelp": "La langue dans laquelle vos prompts sont posés. Choisissez celle que vos clients utilisent avec l'IA.",
       "settingUp": "Configuration en cours...",
@@ -718,7 +723,11 @@
       "clear": "Tout décocher",
       "selectAllRoom": "« Tout cocher » coche jusqu'à {room, plural, one {# prompt} other {# prompts}}, la place restante de votre forfait.",
       "selectTopic": "Tout cocher dans {topic}",
-      "clearTopic": "Tout décocher dans {topic}"
+      "clearTopic": "Tout décocher dans {topic}",
+      "topicActions": "Options pour {topic}",
+      "newPromptLabel": "Nouveau prompt dans {topic}",
+      "addPrompt": "Ajouter le prompt",
+      "clearNewPrompt": "Effacer le nouveau prompt"
     },
     "competitors": {
       "continue": "Continuer avec {count, plural, one {# concurrent} other {# concurrents}}",

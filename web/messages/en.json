@@ -662,6 +662,11 @@
       "brandIntro": "See how AI platforms talk about you. Start by typing your brand below.",
       "descriptionPlaceholder": "A brief description helps us generate better suggestions.",
       "customTopicPlaceholder": "Add custom topic...",
+      "customTopicLabel": "Custom topic",
+      "addTopic": "Add topic",
+      "competitorNameLabel": "Competitor name",
+      "competitorDomainLabel": "Competitor website",
+      "removeCompetitor": "Remove {name}",
       "stateHelp": "Localizes AI answers to this state. Leave empty for nationwide results.",
       "languageHelp": "The language your prompts are asked in. Pick the one your customers use with AI.",
       "settingUp": "Setting up...",
@@ -724,7 +729,11 @@
       "clear": "Clear",
       "selectAllRoom": "Select all ticks up to {room, plural, one {# prompt} other {# prompts}}, the room left on your plan.",
       "selectTopic": "Select all prompts in {topic}",
-      "clearTopic": "Clear the prompts in {topic}"
+      "clearTopic": "Clear the prompts in {topic}",
+      "topicActions": "Options for {topic}",
+      "newPromptLabel": "New prompt in {topic}",
+      "addPrompt": "Add prompt",
+      "clearNewPrompt": "Clear the new prompt"
     },
     "competitors": {
       "continue": "Continue with {count, plural, one {# competitor} other {# competitors}}",

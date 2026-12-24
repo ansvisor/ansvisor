@@ -234,8 +234,10 @@ describe('SignInForm', () => {
   it('keeps Log in dim, but clickable, until both fields have something in them', async () => {
     render();
     const button = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-    const dim = () => button.classList.contains('opacity-30');
+    // Dim, but its text still 4.5:1 in both themes: 30% was 1.9:1 (#3443).
+    const dim = () => button.classList.contains('opacity-70');
     expect(dim()).toBe(true);
+    expect(button.classList.contains('opacity-30')).toBe(false);
     expect(button.disabled).toBe(false);
     await fill({ email: 'cal@acme.test' });
     expect(dim()).toBe(true);

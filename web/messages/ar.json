@@ -656,6 +656,11 @@
       "brandIntro": "تعرّف على كيفية تحدث منصات الذكاء الاصطناعي عنك. ابدأ بكتابة علامتك التجارية أدناه.",
       "descriptionPlaceholder": "يساعدنا الوصف الموجز في إنشاء اقتراحات أفضل.",
       "customTopicPlaceholder": "إضافة موضوع مخصص...",
+      "customTopicLabel": "موضوع مخصص",
+      "addTopic": "إضافة موضوع",
+      "competitorNameLabel": "اسم المنافس",
+      "competitorDomainLabel": "موقع المنافس",
+      "removeCompetitor": "إزالة {name}",
       "stateHelp": "تخصيص إجابات الذكاء الاصطناعي لهذه الولاية. اتركه فارغًا للحصول على نتائج على مستوى الدولة بأكملها.",
       "languageHelp": "اللغة التي تُطرح بها مطالباتك. اختر اللغة التي يستخدمها عملاؤك مع الذكاء الاصطناعي.",
       "settingUp": "جارٍ الإعداد...",
@@ -718,7 +723,11 @@
       "clear": "إلغاء تحديد الكل",
       "selectAllRoom": "يحدد «تحديد الكل» حتى {room} من الـ Prompts، وهي المساحة المتبقية في خطتك.",
       "selectTopic": "تحديد الكل في {topic}",
-      "clearTopic": "إلغاء تحديد الكل في {topic}"
+      "clearTopic": "إلغاء تحديد الكل في {topic}",
+      "topicActions": "خيارات {topic}",
+      "newPromptLabel": "موجّه جديد في {topic}",
+      "addPrompt": "إضافة موجّه",
+      "clearNewPrompt": "مسح الموجّه الجديد"
     },
     "competitors": {
       "continue": "المتابعة مع {count, plural, zero {# منافس} one {منافس واحد} two {منافسين} few {# منافسين} many {# منافسًا} other {# منافس}}",
