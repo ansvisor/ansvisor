@@ -40,6 +40,8 @@ import { PAGED, listPage, pageInput } from './list-paging';
 export const MCP_ONLY_READS: Readonly<Record<string, string>> = {
   get_content_draft_package:
     "A draft as a CMS-ready package for an outside AI tool's own CMS connector; Chat sends a draft with push_cms_draft and publish_cms instead.",
+  list_answers:
+    'Every answer of a day in full, page by page, for an outside tool or warehouse to copy; Chat reads answers through list_mentions and get_mention instead.',
 };
 
 const brandId = contentUuid.describe('Brand id, from list_brands.');
