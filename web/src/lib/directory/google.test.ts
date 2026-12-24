@@ -27,7 +27,7 @@ const KEY_JSON = JSON.stringify({
   client_email: 'directory-sync@ansvisor-test.iam.gserviceaccount.com',
   private_key: PEM,
 });
-const env = { GOOGLE_WORKSPACE_SYNC_KEY: KEY_JSON } as NodeJS.ProcessEnv;
+const env = { GOOGLE_WORKSPACE_SYNC_KEY: KEY_JSON } as unknown as NodeJS.ProcessEnv;
 
 type Handler = (url: URL, init?: RequestInit) => Response | Promise<Response>;
 
@@ -55,12 +55,14 @@ describe('the service account key', () => {
       'directory-sync@ansvisor-test.iam.gserviceaccount.com',
     );
     const b64 = { GOOGLE_WORKSPACE_SYNC_KEY: Buffer.from(KEY_JSON).toString('base64') };
-    expect(googleSyncKey(b64 as NodeJS.ProcessEnv)?.privateKey).toBe(PEM);
+    expect(googleSyncKey(b64 as unknown as NodeJS.ProcessEnv)?.privateKey).toBe(PEM);
   });
 
   it('is null when missing or not a key', () => {
-    expect(googleSyncKey({} as NodeJS.ProcessEnv)).toBeNull();
-    expect(googleSyncKey({ GOOGLE_WORKSPACE_SYNC_KEY: 'nope' } as NodeJS.ProcessEnv)).toBeNull();
+    expect(googleSyncKey({} as unknown as NodeJS.ProcessEnv)).toBeNull();
+    expect(
+      googleSyncKey({ GOOGLE_WORKSPACE_SYNC_KEY: 'nope' } as unknown as NodeJS.ProcessEnv),
+    ).toBeNull();
   });
 
   it('shows only the service account’s e-mail, never the key', () => {
@@ -188,7 +190,7 @@ describe('reading the directory', () => {
   it('says not_configured without a key, and never calls Google', async () => {
     const fetchImpl = fakeFetch(() => Response.json({}));
     await expect(
-      listGoogleGroups('C01ab2cd3', { fetchImpl, env: {} as NodeJS.ProcessEnv }),
+      listGoogleGroups('C01ab2cd3', { fetchImpl, env: {} as unknown as NodeJS.ProcessEnv }),
     ).rejects.toMatchObject({ code: 'not_configured' });
     expect(fetchImpl).not.toHaveBeenCalled();
   });

@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00678: User provisioning from Google Workspace, #3701
+-- 00687: User provisioning from Google Workspace, #3701
 -- ============================================================================
 -- Google Workspace can't push to the SCIM endpoint (00674) the way Okta and
 -- Microsoft Entra ID do, so Ansvisor reads it instead: a super admin gives
@@ -46,4 +46,4 @@ revoke all on table public.directory_connections from anon, authenticated, servi
 grant select, insert, update, delete on table public.directory_connections to service_role;
 
 comment on table public.directory_connections is
-  'Google Workspace provisioning (00678): a workspace''s connected directory and its hourly sync''s state. No secret in it. Server only.';
+  'Google Workspace provisioning (00687): a workspace''s connected directory and its hourly sync''s state. No secret in it. Server only.';

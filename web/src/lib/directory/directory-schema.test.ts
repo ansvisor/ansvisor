@@ -4,19 +4,19 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Google Workspace provisioning's schema (00678, #3701), read from the SQL
+ * Google Workspace provisioning's schema (00687, #3701), read from the SQL
  * as the other migration tests do: the server's table alone, and no secret
  * in it.
  */
 
 const sql = readFileSync(
-  join(__dirname, '../../../../supabase/migrations/00678_directory_sync.sql'),
+  join(__dirname, '../../../../supabase/migrations/00687_directory_sync.sql'),
   'utf8',
 )
   .replace(/--[^\n]*/g, '')
   .replace(/\s+/g, ' ');
 
-describe('00678 directory sync schema', () => {
+describe('00687 directory sync schema', () => {
   it('is the server’s alone: RLS on, no policy, nothing for people', () => {
     expect(sql).toContain('alter table public.directory_connections enable row level security');
     expect(sql).toContain(

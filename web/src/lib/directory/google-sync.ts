@@ -14,7 +14,7 @@ import {
 } from '@/lib/directory/google';
 
 /**
- * The hourly sync with a workspace's Google directory (#3701, 00678). It
+ * The hourly sync with a workspace's Google directory (#3701, 00687). It
  * reads first and writes after: the members of the groups an Admin picked
  * (scim_groups with external_id 'google:<id>'), then each of those people.
  * When any read fails, nothing changes. Then it applies them as a SCIM

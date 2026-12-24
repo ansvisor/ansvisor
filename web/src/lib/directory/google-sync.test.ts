@@ -202,7 +202,7 @@ const env = {
     client_email: 'directory-sync@ansvisor-test.iam.gserviceaccount.com',
     private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
   }),
-} as NodeJS.ProcessEnv;
+} as unknown as NodeJS.ProcessEnv;
 
 const { syncGoogleWorkspace } = await import('@/lib/directory/google-sync');
 const { clearGoogleToken } = await import('@/lib/directory/google');
