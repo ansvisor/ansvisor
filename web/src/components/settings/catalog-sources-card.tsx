@@ -30,6 +30,7 @@ import {
   listStoreConnectors,
   removeStore,
   startCatalogRead,
+  startShopifyConnect,
   syncCatalogSource,
   updateStoreSignIn,
   uploadCatalogFile,
@@ -39,7 +40,21 @@ import {
   type StoreResult,
 } from '@/lib/catalog-client';
 import { useBrandStore } from '@/stores/use-brand-store';
-import { StoreSignInForm } from './catalog-store-form';
+import { ShopifyConnectForm, StoreSignInForm } from './catalog-store-form';
+
+/** How the person came back from approving Shopify (#1266): the API's ?shopify= on the address. */
+const SHOPIFY_RESULTS = new Set([
+  'connected',
+  'expired',
+  'invalid',
+  'refused',
+  'scopes',
+  'forbidden',
+  'shop_taken',
+  'too_many',
+  'not_configured',
+  'failed',
+]);
 
 /** A brand's sources as the card read them: null when they couldn't be read. */
 export interface CatalogSourcesRead {
@@ -69,6 +84,11 @@ export type StoreConnectorsRead = Awaited<ReturnType<typeof listStoreConnectors>
  * "Reading" with how long ago it started, and the card reads the sources
  * again every few seconds while one is reading. The dashboard says when it's
  * done, on whatever page the person is on then (CatalogReadFinished).
+ *
+ * Shopify (#1266) has no sign-in to type: its form takes the store's address
+ * and sends the person to Shopify to approve read-only access. Shopify sends
+ * them back to the API, which keeps the store and opens this panel again
+ * with ?shopify= saying how it went (said once, then taken off the address).
  */
 /** How often the card reads the sources again while one is reading. */
 export const READING_POLL_MS = 4000;
@@ -84,7 +104,7 @@ export function CatalogSourcesCard({
 }) {
   const t = useTranslations('settings.catalog');
   const format = useFormatter();
-  const { activeBrandId, brands } = useBrandStore();
+  const { activeBrandId, brands, setActiveBrand } = useBrandStore();
   const { canManage } = useUserRole();
   // A read-only workspace's refusal opens the upgrade dialog, not a toast;
   // while it is read-only, adding, syncing, uploading, connecting a store or
@@ -113,6 +133,28 @@ export function CatalogSourcesCard({
   // The store being connected (its kind), or the store whose sign-in is being replaced (its id).
   const [connecting, setConnecting] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState<string | null>(null);
+  // Why Shopify's connection couldn't start, under its field.
+  const [shopifyError, setShopifyError] = useState<string | null>(null);
+
+  // Back from Shopify: say how it went once, on the brand it was for.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const result = url.searchParams.get('shopify');
+    if (!result) return;
+    const brandId = url.searchParams.get('brand');
+    url.searchParams.delete('shopify');
+    url.searchParams.delete('brand');
+    window.history.replaceState(window.history.state, '', url.toString());
+    const known = SHOPIFY_RESULTS.has(result) ? result : 'failed';
+    if (known === 'connected') {
+      if (brandId && brands.some((b) => b.id === brandId)) setActiveBrand(brandId);
+      toast.success(t('stores.shopify.result.connected'));
+    } else {
+      toast.error(t(`stores.shopify.result.${known}`));
+    }
+    // Once, on the page's first render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Whether the stores were read (a null `stores` may be a read that failed).
   const [storesRead, setStoresRead] = useState(false);
@@ -276,6 +318,28 @@ export function CatalogSourcesCard({
     );
     if (ok) setConnecting(null);
     setBusy(null);
+  };
+
+  /** Shopify: to Shopify to approve read-only access; it sends the person back here. */
+  const connectShopify = async (shop: string) => {
+    if (!activeBrandId) return;
+    setBusy('connect');
+    setShopifyError(null);
+    const started = await startShopifyConnect(activeBrandId, shop);
+    if (started.ok) {
+      window.location.assign(started.url);
+      return;
+    }
+    setBusy(null);
+    if (started.code === 'subscription') openUpgrade();
+    else if (
+      started.code === 'invalid_shop' ||
+      started.code === 'shop_taken' ||
+      started.code === 'not_allowed' ||
+      started.code === 'not_configured'
+    ) {
+      setShopifyError(t(`stores.shopify.errors.${started.code}`));
+    } else toast.error(t(`stores.errors.${started.code}`));
   };
 
   const signIn = async (source: CatalogSource, input: Record<string, string>) => {
@@ -473,15 +537,27 @@ export function CatalogSourcesCard({
                           )}
                         </p>
                       )}
-                      {signingIn === source.id && connectorOf(source.kind) && (
-                        <StoreSignInForm
-                          connector={connectorOf(source.kind)!}
-                          submitLabel={t('stores.save')}
-                          busy={busy === source.id}
-                          onSubmit={(input) => void signIn(source, input)}
+                      {signingIn === source.id && connectorOf(source.kind)?.oauth && (
+                        <ShopifyConnectForm
+                          initialShop={source.account ?? ''}
+                          submitLabel={t('stores.shopify.reconnect')}
+                          busy={busy === 'connect'}
+                          error={shopifyError}
+                          onSubmit={(shop) => void connectShopify(shop)}
                           onCancel={() => setSigningIn(null)}
                         />
                       )}
+                      {signingIn === source.id &&
+                        connectorOf(source.kind) &&
+                        !connectorOf(source.kind)!.oauth && (
+                          <StoreSignInForm
+                            connector={connectorOf(source.kind)!}
+                            submitLabel={t('stores.save')}
+                            busy={busy === source.id}
+                            onSubmit={(input) => void signIn(source, input)}
+                            onCancel={() => setSigningIn(null)}
+                          />
+                        )}
                     </li>
                   );
                 })}
@@ -569,16 +645,28 @@ export function CatalogSourcesCard({
                             </Button>
                           ))}
                         </div>
-                        {connecting && connectorOf(connecting) && (
-                          <StoreSignInForm
+                        {connecting && connectorOf(connecting)?.oauth && (
+                          <ShopifyConnectForm
                             key={connecting}
-                            connector={connectorOf(connecting)!}
-                            submitLabel={t('stores.submit')}
+                            submitLabel={t('stores.shopify.continue')}
                             busy={busy === 'connect'}
-                            onSubmit={(input) => void connect(connectorOf(connecting)!, input)}
+                            error={shopifyError}
+                            onSubmit={(shop) => void connectShopify(shop)}
                             onCancel={() => setConnecting(null)}
                           />
                         )}
+                        {connecting &&
+                          connectorOf(connecting) &&
+                          !connectorOf(connecting)!.oauth && (
+                            <StoreSignInForm
+                              key={connecting}
+                              connector={connectorOf(connecting)!}
+                              submitLabel={t('stores.submit')}
+                              busy={busy === 'connect'}
+                              onSubmit={(input) => void connect(connectorOf(connecting)!, input)}
+                              onCancel={() => setConnecting(null)}
+                            />
+                          )}
                       </>
                     ) : (
                       <p className="text-xs text-muted-foreground">{t('stores.notConfigured')}</p>
