@@ -158,7 +158,7 @@ async function listBrands(exp) {
 }
 
 /** The most runs a day any active prompt of the brand has now (1 for most brands). */
-async function brandMaxRuns(brandId, orgMax) {
+export async function brandMaxRuns(brandId, orgMax) {
   if (orgMax <= 1) return 1;
   const { data, error } = await supabaseAdmin
     .from('prompts')
@@ -173,7 +173,7 @@ async function brandMaxRuns(brandId, orgMax) {
 }
 
 /** The brand's full runs started on or after a day, by day. */
-async function runsByDay(brandId, fromDay) {
+export async function runsByDay(brandId, fromDay) {
   const { data, error } = await supabaseAdmin
     .from('tracking_runs')
     .select('started_at, completed_at')
