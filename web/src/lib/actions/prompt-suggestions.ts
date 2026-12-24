@@ -427,7 +427,8 @@ export interface KeptTopicPrompt {
 }
 
 export type KeepTopicPromptsResult =
-  { ok: true; added: number; suggestions: PromptSuggestion[] } | ReadFailure;
+  | { ok: true; added: number; suggestions: PromptSuggestion[] }
+  | ReadFailure;
 
 /**
  * The prompts By topic wrote that weren't ticked, kept as suggestions once
@@ -488,7 +489,8 @@ export async function dismissSuggestion(suggestionId: string): Promise<{ success
 const DISMISS_BATCH = 10;
 
 export type DismissSuggestionsResult =
-  { ok: true; dismissed: string[]; failed: string[] } | { ok: false; failure: 'failed' };
+  | { ok: true; dismissed: string[]; failed: string[] }
+  | { ok: false; failure: 'failed' };
 
 /**
  * Dismisses several suggestions, each through the same route as one by one
