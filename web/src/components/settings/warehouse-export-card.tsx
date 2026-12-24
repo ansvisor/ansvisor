@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import {
   AlertTriangle,
   CircleCheck,
+  CircleCheckBig,
   Copy,
   Crown,
   ExternalLink,
@@ -50,12 +51,17 @@ import {
   writeWarehouseExportDay,
 } from '@/lib/actions/warehouse-export';
 import {
+  WAREHOUSE_BQ_LABEL,
+  WAREHOUSE_BQ_TABLES,
   WAREHOUSE_FIRST_DAYS,
   WAREHOUSE_LIST_DAYS,
   failedDays,
   groupFilesByDay,
   lastWrittenDay,
+  warehouseBigQueryDayQuery,
+  warehouseBigQueryUrl,
   warehouseDayBefore,
+  warehouseErrorKey,
   warehouseFileKey,
   warehouseWriteUrl,
   type WarehouseExportView,
@@ -265,7 +271,11 @@ export function WarehouseExportCard() {
                 : failing
                   ? {
                       state: 'attention',
-                      meta: last ? t('card.lastFile', { day: dayLabel(last.day) }) : null,
+                      meta: last
+                        ? connection.provider === 'bigquery'
+                          ? t('card.lastLoad', { day: dayLabel(last.day) })
+                          : t('card.lastFile', { day: dayLabel(last.day) })
+                        : null,
                     }
                   : {
                       state: 'connected',
@@ -296,8 +306,14 @@ export function WarehouseExportCard() {
     setBusy('test');
     try {
       const res = await testWarehouseExport();
-      if (res.ok) toast.success(t('toasts.testOk', { url: res.url }));
-      else if ('error' in res) toast.error(t(`errors.${res.error}`));
+      if (res.ok)
+        toast.success(
+          connection?.provider === 'bigquery'
+            ? t('toasts.checkOk', { dataset: warehouseWriteUrl(connection, '') })
+            : t('toasts.testOk', { url: res.url }),
+        );
+      else if ('error' in res)
+        toast.error(t(warehouseErrorKey(res.error, connection?.provider ?? 's3')));
       else toast.error(t('toasts.failed'));
     } catch (err) {
       toast.error(caught(err, t('toasts.failed')));
@@ -310,7 +326,9 @@ export function WarehouseExportCard() {
     act(
       `retry-${file.brandId}-${file.day}`,
       () => writeWarehouseExportDay({ day: file.day, brandId: file.brandId }),
-      t('toasts.queued', { count: 1 }),
+      connection?.provider === 'bigquery'
+        ? t('toasts.queuedBq', { count: 1 })
+        : t('toasts.queued', { count: 1 }),
     );
 
   if (read.state === 'loading') {
@@ -388,8 +406,16 @@ export function WarehouseExportCard() {
   }
 
   const s3 = connection.provider === 's3';
+  const bq = connection.provider === 'bigquery';
   const bucketUrl = warehouseWriteUrl(connection, v.organizationId);
-  const account = s3 ? (v.awsAccountId ?? '—') : (v.gcsServiceAccount ?? '—');
+  const account = s3
+    ? (v.awsAccountId ?? '—')
+    : bq
+      ? (v.bigqueryServiceAccount ?? v.gcsServiceAccount ?? '—')
+      : (v.gcsServiceAccount ?? '—');
+  const consoleUrl = bq
+    ? warehouseBigQueryUrl(connection.project ?? '', connection.dataset ?? '')
+    : null;
   const missedDays = failedDays(files, today);
   const sentBrands = connection.brandIds
     ? v.brands.filter((b) => connection.brandIds!.includes(b.id))
@@ -408,7 +434,14 @@ export function WarehouseExportCard() {
   );
   const shownGroups = showAll ? groups : groups.slice(0, WAREHOUSE_FIRST_DAYS);
   const fileUrl = (f: WarehouseFile) =>
-    `${bucketUrl}${warehouseFileKey({ prefix: '', day: f.day, brandSlug: brandSlug.get(f.brandId) ?? f.brandId, format: connection.format })}`;
+    bq
+      ? warehouseBigQueryDayQuery({
+          project: connection.project ?? '',
+          dataset: connection.dataset ?? '',
+          day: f.day,
+          brandId: f.brandId,
+        })
+      : `${bucketUrl}${warehouseFileKey({ prefix: '', day: f.day, brandSlug: brandSlug.get(f.brandId) ?? f.brandId, format: connection.format })}`;
 
   const statusBadge = (f: WarehouseFile) => {
     const tone = {
@@ -419,17 +452,21 @@ export function WarehouseExportCard() {
       writing: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400',
     }[f.status];
     const label = {
-      written: t('files.statusWritten'),
+      written: bq ? t('files.statusLoaded') : t('files.statusWritten'),
       failed: t('files.statusFailed'),
       empty: t('files.statusEmpty'),
       queued: t('files.statusQueued'),
-      writing: t('files.statusWriting'),
+      writing: bq ? t('files.statusLoading') : t('files.statusWriting'),
     }[f.status];
     return (
       <Badge
         variant="outline"
         className={tone}
-        title={f.status === 'failed' && f.error ? t(`errors.${f.error}`) : undefined}
+        title={
+          f.status === 'failed' && f.error
+            ? t(warehouseErrorKey(f.error, connection.provider))
+            : undefined
+        }
       >
         {label}
       </Badge>
@@ -445,15 +482,24 @@ export function WarehouseExportCard() {
         >
           <p className="flex items-start gap-2 font-medium text-red-800 dark:text-red-300">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            {t('failed.title', { days: missedDays.length })}
+            {bq
+              ? t('failed.titleBq', { days: missedDays.length })
+              : t('failed.title', { days: missedDays.length })}
           </p>
           {connection.lastError && (
             <p className="text-sm text-red-800/90 dark:text-red-300/90">
-              {t(`errors.${connection.lastError}`)} <Mono>{bucketUrl}</Mono>
+              {t(warehouseErrorKey(connection.lastError, connection.provider))}{' '}
+              <Mono>{bucketUrl}</Mono>
             </p>
           )}
           <ul className="list-disc space-y-1 ps-5 text-sm text-muted-foreground">
-            {s3 ? (
+            {bq ? (
+              <>
+                <li>{t('failed.bqCheck1', { account })}</li>
+                <li>{t('failed.bqCheckLabel', { label: WAREHOUSE_BQ_LABEL })}</li>
+                <li>{t('failed.bqCheck2')}</li>
+              </>
+            ) : s3 ? (
               <>
                 <li>{t('failed.s3Check1', { account })}</li>
                 <li>{t('failed.s3Check2')}</li>
@@ -481,7 +527,7 @@ export function WarehouseExportCard() {
           </div>
           {missedDays.length > 0 && (
             <p className="text-xs text-muted-foreground">
-              {t('failed.catchUp', {
+              {t(bq ? 'failed.catchUpBq' : 'failed.catchUp', {
                 days: format.list(missedDays.map(dayLabel), { type: 'conjunction' }),
                 count: missedDays.length,
               })}
@@ -490,7 +536,7 @@ export function WarehouseExportCard() {
         </Box>
       ) : (
         <Box data-slot="warehouse-status">
-          <Row label={t('status.lastFile')}>
+          <Row label={bq ? t('status.lastLoad') : t('status.lastFile')}>
             {last ? (
               <span className="flex flex-wrap items-center gap-1.5">
                 <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
@@ -499,39 +545,67 @@ export function WarehouseExportCard() {
                 </span>
                 <span className="text-muted-foreground">
                   ·{' '}
-                  {t('status.lastFileValue', {
-                    brands: last.brands,
-                    answers: format.number(last.answers),
-                    size: size(last.bytes),
-                  })}
+                  {bq
+                    ? t('status.lastLoadValue', {
+                        brands: last.brands,
+                        rows: format.number(last.answers),
+                      })
+                    : t('status.lastFileValue', {
+                        brands: last.brands,
+                        answers: format.number(last.answers),
+                        size: size(last.bytes),
+                      })}
                 </span>
               </span>
             ) : (
-              <span className="text-muted-foreground">{t('status.noFileYet')}</span>
+              <span className="text-muted-foreground">
+                {bq ? t('status.noLoadYet') : t('status.noFileYet')}
+              </span>
             )}
           </Row>
           <Row label={t('status.nextRun')}>
             {connection.status === 'paused' ? (
-              <span className="text-muted-foreground">{t('status.pausedValue')}</span>
+              <span className="text-muted-foreground">
+                {bq ? t('status.pausedValueBq') : t('status.pausedValue')}
+              </span>
             ) : (
               <span className="inline-flex items-center gap-1">
                 {t('status.nextRunValue')}
                 <InfoTip
                   label={t('status.nextRun')}
-                  text={[t('status.nextRunTip1'), t('status.nextRunTip2')]}
+                  text={
+                    bq
+                      ? [t('status.nextRunTipBq1'), t('status.nextRunTipBq2')]
+                      : [t('status.nextRunTip1'), t('status.nextRunTip2')]
+                  }
                 />
               </span>
             )}
           </Row>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" variant="outline" disabled={busy !== null} onClick={sendTest}>
-              <Send className="h-4 w-4" aria-hidden />
-              {t('status.sendTest')}
+              {bq ? (
+                <CircleCheckBig className="h-4 w-4" aria-hidden />
+              ) : (
+                <Send className="h-4 w-4" aria-hidden />
+              )}
+              {bq ? t('status.checkDataset') : t('status.sendTest')}
             </Button>
             <Button size="sm" variant="outline" onClick={() => setPastDay(true)}>
               <RefreshCw className="h-4 w-4" aria-hidden />
               {t('status.writePastDay')}
             </Button>
+            {consoleUrl && (
+              <a
+                href={consoleUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ size: 'sm', variant: 'ghost' })}
+              >
+                {t('status.openBigQuery')}
+                <ExternalLink className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
+              </a>
+            )}
           </div>
         </Box>
       )}
@@ -544,29 +618,81 @@ export function WarehouseExportCard() {
             {t('where.edit')}
           </Button>
         </div>
-        <Row label={t('where.bucket')}>
-          <span className="flex flex-wrap items-center gap-1.5">
-            {s3 ? t('dialog.s3') : t('dialog.gcs')} <Mono>{bucketUrl}</Mono>
-          </span>
-        </Row>
+        {bq ? (
+          <>
+            <Row label={t('where.dataset')}>
+              <span className="flex flex-wrap items-center gap-1.5">
+                {t('dialog.bigquery')} <Mono>{bucketUrl}</Mono>
+              </span>
+            </Row>
+            <Row label={t('where.tables')}>
+              <span className="flex flex-wrap items-center gap-1.5">
+                {WAREHOUSE_BQ_TABLES.map((table) => (
+                  <Mono key={table}>{table}</Mono>
+                ))}
+                <InfoTip
+                  label={t('where.tables')}
+                  text={[t('where.tablesTip1'), t('where.tablesTip2')]}
+                />
+                <span className="basis-full text-xs text-muted-foreground">
+                  {t('where.tablesNote')}
+                </span>
+              </span>
+            </Row>
+          </>
+        ) : (
+          <Row label={t('where.bucket')}>
+            <span className="flex flex-wrap items-center gap-1.5">
+              {s3 ? t('dialog.s3') : t('dialog.gcs')} <Mono>{bucketUrl}</Mono>
+            </span>
+          </Row>
+        )}
         <Row label={t('where.access')}>
-          <span className="font-mono text-xs break-all">
-            {s3 ? connection.roleArn : (v.gcsServiceAccount ?? '—')}
-          </span>
+          <span className="font-mono text-xs break-all">{s3 ? connection.roleArn : account}</span>
         </Row>
-        <Row label={t('where.format')}>
-          <span className="inline-flex items-center gap-1">
-            {connection.format === 'csv' ? t('where.formatCsv') : t('where.formatNdjson')}
-            <InfoTip
-              label={t('where.format')}
-              text={
-                connection.format === 'csv'
-                  ? [t('where.formatTipCsv1'), t('where.formatTipCsv2')]
-                  : [t('where.formatTipNdjson1'), t('where.formatTipNdjson2')]
-              }
-            />
-          </span>
-        </Row>
+        {bq && (
+          <Row label={t('where.ownership')}>
+            {connection.lastError === 'dataset_not_verified' ? (
+              <Badge
+                variant="outline"
+                className="border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400"
+              >
+                {t('where.notVerified')}
+              </Badge>
+            ) : (
+              <span className="flex flex-wrap items-center gap-1.5">
+                <Badge
+                  variant="outline"
+                  className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                >
+                  <CircleCheck className="h-3 w-3" aria-hidden />
+                  {t('where.verified')}
+                </Badge>
+                <span className="text-xs text-muted-foreground">
+                  {t.rich('where.verifiedBy', {
+                    label: WAREHOUSE_BQ_LABEL,
+                    mono: (chunks) => <span className="font-mono">{chunks}</span>,
+                  })}
+                </span>
+              </span>
+            )}
+          </Row>
+        )}
+        {!bq && (
+          <Row label={t('where.format')}>
+            <span className="inline-flex items-center gap-1">
+              {connection.format === 'csv' ? t('where.formatCsv') : t('where.formatNdjson')}
+              <InfoTip
+                label={t('where.format')}
+                text={
+                  connection.format === 'csv'
+                    ? [t('where.formatTipCsv1'), t('where.formatTipCsv2')]
+                    : [t('where.formatTipNdjson1'), t('where.formatTipNdjson2')]
+                }
+              />
+            </span>
+          </Row>
+        )}
         <Row label={t('where.brands')}>
           {connection.brandIds ? (
             t('where.someBrands', { count: sentBrands.length })
@@ -577,21 +703,30 @@ export function WarehouseExportCard() {
             </>
           )}
         </Row>
-        <Row label={t('where.files')}>
-          <span className="flex items-start gap-1">
-            <Mono>…/{exampleKey}</Mono>
-            <InfoTip label={t('where.files')} text={[t('where.filesTip1'), t('where.filesTip2')]} />
-          </span>
-        </Row>
+        {!bq && (
+          <Row label={t('where.files')}>
+            <span className="flex items-start gap-1">
+              <Mono>…/{exampleKey}</Mono>
+              <InfoTip
+                label={t('where.files')}
+                text={[t('where.filesTip1'), t('where.filesTip2')]}
+              />
+            </span>
+          </Row>
+        )}
       </Box>
 
       <section className="space-y-2" data-slot="warehouse-files">
         <div className="flex items-center justify-between gap-2">
           <h3 className="flex items-center gap-1.5 text-sm font-semibold">
-            {t('files.title')}
+            {bq ? t('files.titleBq') : t('files.title')}
             <InfoTip
-              label={t('files.title')}
-              text={[t('files.tip1'), t('files.tip2'), t('files.tip3')]}
+              label={bq ? t('files.titleBq') : t('files.title')}
+              text={
+                bq
+                  ? [t('files.tipBq1'), t('files.tipBq2'), t('files.tipBq3')]
+                  : [t('files.tip1'), t('files.tip2'), t('files.tip3')]
+              }
             />
           </h3>
           <Select value={brandFilter} onValueChange={(val) => val && setBrandFilter(val)}>
@@ -609,25 +744,31 @@ export function WarehouseExportCard() {
           </Select>
         </div>
         {groups.length === 0 ? (
-          <p className="rounded-xl border p-4 text-sm text-muted-foreground">{t('files.none')}</p>
+          <p className="rounded-xl border p-4 text-sm text-muted-foreground">
+            {bq ? t('files.noneBq') : t('files.none')}
+          </p>
         ) : (
           <div className="overflow-hidden rounded-xl border">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-xs text-muted-foreground">
                   <th className="px-3 py-2 text-start font-medium">{t('files.brand')}</th>
-                  <th className="px-3 py-2 text-end font-medium">{t('files.answers')}</th>
-                  <th className="px-3 py-2 text-end font-medium">{t('files.size')}</th>
+                  <th className="px-3 py-2 text-end font-medium">
+                    {bq ? t('files.rows') : t('files.answers')}
+                  </th>
+                  {!bq && <th className="px-3 py-2 text-end font-medium">{t('files.size')}</th>}
                   <th className="px-3 py-2 text-start font-medium">{t('files.status')}</th>
                   <th className="w-10 px-2 py-2">
-                    <span className="sr-only">{t('files.copyPath')}</span>
+                    <span className="sr-only">
+                      {bq ? t('files.copyQuery') : t('files.copyPath')}
+                    </span>
                   </th>
                 </tr>
               </thead>
               {shownGroups.map((g) => (
                 <tbody key={g.day}>
                   <tr className="bg-muted/50">
-                    <td colSpan={5} className="px-3 py-1.5 text-xs">
+                    <td colSpan={bq ? 4 : 5} className="px-3 py-1.5 text-xs">
                       <span className="font-semibold">
                         {g.day === today
                           ? t('files.dayToday', { day: dayLabel(g.day) })
@@ -636,8 +777,12 @@ export function WarehouseExportCard() {
                       <span className="text-muted-foreground">
                         {' · '}
                         {g.writtenAt && !g.failed
-                          ? t('files.written', { time: timeLabel(g.writtenAt) })
-                          : t('files.notWritten')}
+                          ? t(bq ? 'files.loaded' : 'files.written', {
+                              time: timeLabel(g.writtenAt),
+                            })
+                          : bq
+                            ? t('files.notLoaded')
+                            : t('files.notWritten')}
                       </span>
                     </td>
                   </tr>
@@ -649,17 +794,19 @@ export function WarehouseExportCard() {
                         <td className="px-3 py-2 text-end tabular-nums">
                           {blank ? '—' : format.number(f.rowCount)}
                         </td>
-                        <td className="px-3 py-2 text-end tabular-nums">
-                          {blank ? '—' : size(f.byteSize)}
-                        </td>
+                        {!bq && (
+                          <td className="px-3 py-2 text-end tabular-nums">
+                            {blank ? '—' : size(f.byteSize)}
+                          </td>
+                        )}
                         <td className="px-3 py-2">{statusBadge(f)}</td>
                         <td className="px-2 py-2 text-end">
-                          {f.status === 'written' && <CopyPath url={fileUrl(f)} />}
+                          {f.status === 'written' && <CopyPath url={fileUrl(f)} query={bq} />}
                           {f.status === 'failed' && (
                             <button
                               type="button"
-                              aria-label={t('files.retry')}
-                              title={t('files.retry')}
+                              aria-label={bq ? t('files.retryBq') : t('files.retry')}
+                              title={bq ? t('files.retryBq') : t('files.retry')}
                               disabled={busy !== null}
                               onClick={() => retryFile(f)}
                               className="rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
@@ -724,7 +871,9 @@ export function WarehouseExportCard() {
         >
           {t('footer.disconnect')}
         </Button>
-        <span className="text-xs text-muted-foreground">{t('footer.note')}</span>
+        <span className="text-xs text-muted-foreground">
+          {bq ? t('footer.noteBq') : t('footer.note')}
+        </span>
       </div>
 
       <WarehouseExportDialog open={dialog} onOpenChange={setDialog} view={v} onSaved={load} />
@@ -732,13 +881,16 @@ export function WarehouseExportCard() {
         open={pastDay}
         onOpenChange={setPastDay}
         brands={sentBrands}
+        bigQuery={bq}
         onWritten={load}
       />
       <Dialog open={confirmDisconnect} onOpenChange={setConfirmDisconnect}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t('footer.confirmTitle')}</DialogTitle>
-            <DialogDescription>{t('footer.confirmBody')}</DialogDescription>
+            <DialogDescription>
+              {bq ? t('footer.confirmBodyBq') : t('footer.confirmBody')}
+            </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setConfirmDisconnect(false)}>
@@ -761,14 +913,16 @@ export function WarehouseExportCard() {
   );
 }
 
-function CopyPath({ url }: { url: string }) {
+/** Copy a file's path, or on BigQuery a query for the brand's day. */
+function CopyPath({ url, query = false }: { url: string; query?: boolean }) {
   const t = useTranslations('settings.warehouseExport.files');
   const [copied, setCopied] = useState(false);
+  const label = query ? t('copyQuery') : t('copyPath');
   return (
     <button
       type="button"
-      aria-label={t('copyPath')}
-      title={copied ? t('copied') : t('copyPath')}
+      aria-label={label}
+      title={copied ? (query ? t('queryCopied') : t('copied')) : label}
       onClick={async () => {
         await navigator.clipboard.writeText(url).catch(() => {});
         setCopied(true);
@@ -790,11 +944,13 @@ function PastDayDialog({
   open,
   onOpenChange,
   brands,
+  bigQuery,
   onWritten,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   brands: { id: string; name: string }[];
+  bigQuery: boolean;
   onWritten: () => void;
 }) {
   const t = useTranslations('settings.warehouseExport');
@@ -818,7 +974,11 @@ function PastDayDialog({
     try {
       const res = await writeWarehouseExportDay({ day, brandId: brand === 'all' ? null : brand });
       if (res.ok) {
-        toast.success(t('toasts.queued', { count: res.queued }));
+        toast.success(
+          bigQuery
+            ? t('toasts.queuedBq', { count: res.queued })
+            : t('toasts.queued', { count: res.queued }),
+        );
         onOpenChange(false);
         onWritten();
       } else if ('error' in res) {
@@ -844,7 +1004,9 @@ function PastDayDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t('pastDay.title')}</DialogTitle>
-          <DialogDescription>{t('pastDay.description')}</DialogDescription>
+          <DialogDescription>
+            {bigQuery ? t('pastDay.descriptionBq') : t('pastDay.description')}
+          </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
