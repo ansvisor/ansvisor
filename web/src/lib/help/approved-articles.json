@@ -7614,6 +7614,7 @@
       "route": "/dashboard/settings/notifications",
       "keywords": [
         "notifications",
+        "sharp changes in the summary",
         "lost this week e-mail",
         "e-mails",
         "trial tips",
@@ -7672,7 +7673,7 @@
         },
         {
           "heading": "One weekly summary on Mondays",
-          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score, its change, the spots lost in AI answers, and **Rivals**: who passed you and whom you passed. The Daily Pulse starts at **Weekly**.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nA part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
+          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score and its change, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the week's biggest **Change alerts**. The Daily Pulse starts at **Weekly**.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nParts and brands with nothing to say are left out; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
         },
         {
           "heading": "Reports for paying workspaces",
@@ -7680,7 +7681,7 @@
         },
         {
           "heading": "The monthly summary",
-          "text": "On the 1st of each month, from 09:00 in the brand's tracking time zone, the **Monthly summary** brings one brand's last month on one screen, against the month before. Its title says the outcome plainly. Then:\n\n- **Tiles**: the Visibility score, the place among rivals, AI visits (**Connect** when none is set up) and AI revenue from the Revenue ledger.\n- **What moved it**: the changes proven that month, with their lift against similar prompts, and the changes shipped, by your team or automatically.\n- **Rivals**: whom you passed and who passed you that month.\n- **Next goal**: the competitor just above you and the points to go; at #1, the closest behind.\n\nEvery figure is measured. It's **On** for Admins and **Off** for others until they choose, per brand. It goes to paying workspaces only, not during a free trial. A month without tracking results sends nothing."
+          "text": "On the 1st of each month, from 09:00 in the brand's tracking time zone, the **Monthly summary** brings one brand's last month on one screen, against the month before. Its title says the outcome plainly. Then:\n\n- **Tiles**: the Visibility score, the place among rivals, AI visits (**Connect** when none is set up) and AI revenue from the Revenue ledger.\n- **What moved it**: the changes proven that month, with their lift against similar prompts, and the changes shipped, by your team or automatically.\n- **Rivals**: whom you passed and who passed you that month.\n- **Next goal**: the competitor just above you and the points to go; at #1, the closest behind.\n- **Sharp changes**: the month's three biggest Change alerts, the rest counted.\n\nEvery figure is measured. It's **On** for Admins and **Off** for others until they choose, per brand. Paying workspaces only. A month without tracking results sends nothing."
         },
         {
           "heading": "What AI visitors brought",

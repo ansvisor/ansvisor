@@ -1,7 +1,7 @@
 ---
 title: Change alerts
 route: /dashboard/settings/notifications
-keywords: [change alerts, sharp change, sudden drop, visibility drop, competitor jump, share of voice drop, negative sentiment rise, alert thresholds]
+keywords: [change alerts, changes in the weekly summary, sharp change, sudden drop, visibility drop, competitor jump, share of voice drop, negative sentiment rise, alert thresholds]
 synonyms: [tell me when visibility drops, competitor alert, ranking drop e-mail, anomaly alert, sudden change warning]
 plan: starter
 updated: 2026-12-24
@@ -9,7 +9,7 @@ last_checked: 2026-12-24
 owner: Cihan
 app_version: 0.5.0
 approved: false
-sources: [web/messages/en.json, web/src/components/settings/change-alerts-card.tsx, web/src/app/[locale]/(dashboard)/dashboard/(brand-visibility)/insights/_change-alerts.tsx, web/src/lib/change-alerts.ts, server/src/lib/notifications/change-alerts.js, server/src/lib/notifications/change-alerts-send.js, server/src/lib/notifications/change-alerts-email.js, server/messages/en.json]
+sources: [web/messages/en.json, web/src/components/settings/change-alerts-card.tsx, web/src/app/[locale]/(dashboard)/dashboard/(brand-visibility)/insights/_change-alerts.tsx, web/src/lib/change-alerts.ts, server/src/lib/notifications/change-alerts.js, server/src/lib/notifications/change-alerts-send.js, server/src/lib/notifications/change-alerts-email.js, server/src/lib/notifications/change-alerts-summary.js, server/messages/en.json]
 ---
 Change alerts tell a brand's team when its numbers, or a competitor's, move sharply on an AI platform. They are on for every brand with suggested thresholds. Admins and Managers change them in **Settings › Notifications**, under **Change alerts**.
 
@@ -27,4 +27,4 @@ The e-mail is **Change alerts** under **Brand Visibility** in **Your e-mails**. 
 
 ## Where changes show
 
-**Visibility › Overview** lists the week's changes under **Sharp changes**, biggest first. Each line gives the numbers it stands on, with **See answers** for the platform's answers or **Compare** for a competitor. **×** hides a line for a week. Ansvisor suggests no task from these changes: check the answers first.
+**Visibility › Overview** lists the week's changes under **Sharp changes**, biggest first. Each line gives the numbers it stands on, with **See answers** for the platform's answers or **Compare** for a competitor. **×** hides a line for a week. The weekly summary, beside the visibility score, and the monthly summary list the period's three biggest changes. Ansvisor suggests no task from these changes: check the answers first.
