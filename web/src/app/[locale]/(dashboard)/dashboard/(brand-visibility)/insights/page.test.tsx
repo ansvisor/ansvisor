@@ -32,7 +32,15 @@ vi.mock('@/lib/visibility-reads', () => ({
   getInsightsOpportunities: actions.getInsightsOpportunities,
   getTopics: actions.getTopics,
   // Data health's own read: nothing tracked, so its card shows its empty state.
-  getDataHealth: async () => ({ rows: [], expected: 0, received: 0, missing: 0, percent: null }),
+  getDataHealth: async () => ({
+    rows: [],
+    expected: 0,
+    received: 0,
+    caughtUp: 0,
+    missing: 0,
+    percent: null,
+  }),
+  getRepeatGaps: async () => ({ gaps: [], noOverview: [] }),
 }));
 vi.mock('@/lib/actions/tracking', () => ({ exportPromptResults: actions.exportPromptResults }));
 // The Export menu's background exports (00633): none here.
