@@ -7466,7 +7466,7 @@
         "disconnect app"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-24",
       "sections": [
         {
           "heading": null,
@@ -7534,7 +7534,7 @@
         },
         {
           "heading": "Download every AI answer",
-          "text": "Your developers can copy every AI answer Ansvisor stored for a brand into your own systems, such as a data warehouse or BI tool, with an API key. Each answer comes in full: the prompt, the AI platform, the answer text, the sources it cites, the competitors it names, where it names your brand, its visibility score and its sentiment. They can choose a date range, one AI platform or one prompt, and read up to 500 answers at a time. A key reads only the brands its owner may use. The developer documentation under Metrics API explains how."
+          "text": "Your developers can copy every AI answer Ansvisor stored for a brand into your own systems, such as a data warehouse or BI tool, with an API key. Each answer comes in full: the prompt, the AI platform, the answer text, the sources it cites with their links, the competitors it names, where it names your brand, its visibility score and its sentiment, the web searches the AI ran for it (fan-outs) and, for ChatGPT, the follow-up questions it suggested. They can choose a date range, one AI platform or one prompt, and read up to 500 answers at a time. Your assistant can read the same answers, 20 at a time, when you ask it for the answers themselves. A key reads only the brands its owner may use. The developer documentation under Metrics API explains how."
         },
         {
           "heading": "Too many requests",

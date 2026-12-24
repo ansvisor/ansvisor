@@ -476,7 +476,10 @@ paths:
       summary: AI answers
       description: |
         Every stored AI answer of the brand in full, oldest first, for moving them into your own
-        systems. Pages are cursor-based in a stable order (`created_at`, then `id`): pass the
+        systems: the text, its citations with URLs, sentiment, the web searches the platform ran
+        (`fan_outs`) and ChatGPT's follow-up questions. At 500 a page, a day of 30,000 answers is
+        60 requests; walk one day at a time with `date_from` and `date_to`. The same answers
+        reach your warehouse every morning with the Data warehouse export (Enterprise). Pages are cursor-based in a stable order (`created_at`, then `id`): pass the
         `next_cursor` of a page as `cursor`, with the same filters, until `next_cursor` is `null`.
 
         To pick up new answers later, start again with `date_from` set to the `created_at` of the
@@ -1489,6 +1492,8 @@ components:
         - competitors
         - visibility_score
         - sentiment
+        - fan_outs
+        - follow_up_questions
       properties:
         id:
           type: string
@@ -1536,7 +1541,7 @@ components:
                 type: [string, "null"]
         brand:
           type: object
-          required: [mention_count, position, brands_named]
+          required: [mention_count, position, brands_named, citation_position]
           properties:
             mention_count:
               type: integer
@@ -1546,6 +1551,11 @@ components:
             brands_named:
               type: [integer, "null"]
               description: How many brands the answer names, the brand and competitors included.
+            citation_position:
+              type: [integer, "null"]
+              description: >-
+                Where the brand's site first appears among the answer's sources (1 is the first
+                source); `null` when the answer doesn't cite it.
         competitors:
           type: array
           description: The competitors the answer names or cites, by their current name.
@@ -1571,6 +1581,27 @@ components:
           type: [string, "null"]
           enum: [positive, neutral, negative, null]
           description: "`null` when sentiment analysis is off for the brand."
+        fan_outs:
+          type: array
+          description: >-
+            The web searches the platform ran to build the answer, each once, in order. Empty
+            where the platform shows none.
+          items:
+            type: object
+            required: [query, engine, source_platform]
+            properties:
+              query:
+                type: string
+              engine:
+                type: [string, "null"]
+                description: The platform's own label for the search, where it gives one.
+              source_platform:
+                type: [string, "null"]
+        follow_up_questions:
+          type: array
+          description: The follow-up questions ChatGPT suggested after the answer; empty for other platforms.
+          items:
+            type: string
 
     AnswersPage:
       type: object
