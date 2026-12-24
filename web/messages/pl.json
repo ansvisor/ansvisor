@@ -14126,10 +14126,10 @@
         },
         "hubspot": {
           "queued": "Wysyłanie do HubSpot od {when}",
-          "sent": "W HubSpot jako wersja robocza wpisu na blogu od {when}",
+          "sent": "W HubSpot jako szkic od {when}",
           "failed": "Ostatnia próba wysłania do HubSpot nie powiodła się, {when}",
           "published": "Opublikowano {when}",
-          "taken_down": "Wycofano publikację {when}: ponownie jako wersja robocza wpisu na blogu w HubSpot"
+          "taken_down": "Wycofano {when}: znów szkic w HubSpot"
         },
         "github": {
           "queued": "Wysyłanie do GitHub od {when}",
@@ -14198,7 +14198,9 @@
         "close": "Zamknij",
         "cancel": "Anuluj",
         "send": "{count, plural, one {Wyślij # stronę} few {Wyślij # strony} many {Wyślij # stron} other {Wyślij # strony}}",
-        "sending": "Wysyłanie"
+        "sending": "Wysyłanie",
+        "descriptionHubspotSitePage": "Każda strona trafia do HubSpot jako gotowy do publikacji szkic strony witryny na szablonie {template}, ze slugiem, meta tytułem i meta opisem, JSON-LD w sekcji head strony oraz obrazem wyróżniającym. Strona wysłana wcześniej aktualizuje tam swój szkic; publikujesz ją w HubSpot.",
+        "descriptionHubspotLandingPage": "Każda strona trafia do HubSpot jako gotowy do publikacji szkic strony docelowej na szablonie {template}, ze slugiem, meta tytułem i meta opisem, JSON-LD w sekcji head strony oraz obrazem wyróżniającym. Strona wysłana wcześniej aktualizuje tam swój szkic; publikujesz ją w HubSpot."
       },
       "deleteDialog": {
         "title": "Usunąć „{title}”?",
@@ -15461,7 +15463,9 @@
           "hubspot": {
             "title": "HubSpot",
             "hint": "Szkic wpisu na blogu w {blog}",
-            "notReady": "Nie gotowe: wybierz bloga lub połącz HubSpot ponownie w Ustawienia › Integracje"
+            "notReady": "Nie gotowe: wybierz, dokąd trafiają strony, lub połącz HubSpot ponownie w Ustawienia › Integracje",
+            "hintSitePage": "Szkic strony witryny na szablonie {template}",
+            "hintLandingPage": "Szkic strony docelowej na szablonie {template}"
           },
           "github": {
             "title": "GitHub",
@@ -15529,7 +15533,7 @@
         },
         "lastHubspot": {
           "queued": "Ostatnio wysłano do HubSpot {when}, w trakcie przetwarzania.",
-          "sent": "W HubSpot jako szkic wpisu na blogu od {when}.",
+          "sent": "W HubSpot jako szkic od {when}.",
           "failed": "Ostatnie wysyłanie do HubSpot nie powiodło się, {when}.",
           "published": "Opublikowano {when}."
         },
@@ -15622,7 +15626,13 @@
         "sentGitHubUpdated": "Zaktualizowano pull request w GitHub",
         "githubMerge": "Przejrzyj go i scal w GitHub, aby opublikować stronę.",
         "openPullRequest": "Otwórz",
-        "wixImages": "{images, plural, one {# obraz nie został wysłany: dodaj go w Wix.} few {# obrazy nie zostały wysłane: dodaj je w Wix.} many {# obrazów nie zostało wysłanych: dodaj je w Wix.} other {# obrazu nie zostało wysłanych: dodaj je w Wix.}}"
+        "wixImages": "{images, plural, one {# obraz nie został wysłany: dodaj go w Wix.} few {# obrazy nie zostały wysłane: dodaj je w Wix.} many {# obrazów nie zostało wysłanych: dodaj je w Wix.} other {# obrazu nie zostało wysłanych: dodaj je w Wix.}}",
+        "descriptionHubspotSitePage": "Strona trafia do HubSpot jako szkic strony witryny na szablonie {template}, ze slugiem, meta tytułem i meta opisem, JSON-LD w sekcji head strony oraz obrazem wyróżniającym. Publikujesz ją w HubSpot.",
+        "descriptionHubspotLandingPage": "Strona trafia do HubSpot jako szkic strony docelowej na szablonie {template}, ze slugiem, meta tytułem i meta opisem, JSON-LD w sekcji head strony oraz obrazem wyróżniającym. Publikujesz ją w HubSpot.",
+        "sentHubspotSitePage": "Wysłano do HubSpot jako szkic strony witryny",
+        "sentHubspotSitePageUpdated": "Zaktualizowano szkic strony witryny w HubSpot",
+        "sentHubspotLandingPage": "Wysłano do HubSpot jako szkic strony docelowej",
+        "sentHubspotLandingPageUpdated": "Zaktualizowano szkic strony docelowej w HubSpot"
       },
       "rulesChip": "Zasady: {met}/{total}",
       "rulesChipLabel": "Zasady: spełniono {met}/{total}",
@@ -25970,7 +25980,34 @@
         "workspace": "Ta marka nie może być przez Ciebie modyfikowana.",
         "busy": "Zbyt wiele żądań. Spróbuj ponownie za minutę.",
         "plan": "HubSpot jest dostępny w planie Growth.",
-        "failed": "Coś poszło nie tak. Spróbuj ponownie."
+        "failed": "Coś poszło nie tak. Spróbuj ponownie.",
+        "template_not_found": "Żadna strona konta HubSpot nie używa już tego szablonu. Wybierz inny."
+      },
+      "pagesAs": {
+        "label": "Strony trafiają do HubSpot jako",
+        "kinds": {
+          "blog": "Wpisy na blogu",
+          "site_page": "Strony witryny",
+          "landing_page": "Strony docelowe"
+        },
+        "save": "Zapisz",
+        "saved": "Zapisano",
+        "templateLabel": "Szablon",
+        "templatePlaceholder": "Wybierz szablon",
+        "templateOption": "{name} ({count, plural, one {# strona} few {# strony} many {# stron} other {# strony}})",
+        "templateHint": "HubSpot tworzy stronę z szablonu: to szablony, których Twoje strony już używają. Strona trafia do obszaru „przeciągnij i upuść” szablonu.",
+        "goesTo": {
+          "site_page": "Send to CMS tworzy szkice stron witryny na szablonie {template}.",
+          "landing_page": "Send to CMS tworzy szkice stron docelowych na szablonie {template}."
+        },
+        "notPicked": "Nie wybrano jeszcze szablonu: do tego czasu strony nie mogą trafić do HubSpot.",
+        "none": {
+          "site_page": "To konto HubSpot nie ma jeszcze strony witryny, z której można wziąć szablon. Najpierw utwórz ją w HubSpot.",
+          "landing_page": "To konto HubSpot nie ma jeszcze strony docelowej, z której można wziąć szablon. Najpierw utwórz ją w HubSpot."
+        },
+        "scopes": "HubSpot nie dał Ansvisor dostępu do swoich stron. Połącz HubSpot ponownie, aby na to zezwolić.",
+        "unavailable": "Nie udało się teraz odczytać stron HubSpot.",
+        "connectAgain": "Połącz ponownie"
       }
     },
     "wix": {
@@ -26336,7 +26373,6 @@
           "drupal": "Wyślij do CMS jako wersje robocze węzłów.",
           "payload": "Wyślij do CMS jako wersje robocze dokumentów.",
           "directus": "Wyślij do CMS jako wersje robocze elementów.",
-          "hubspot-pages": "Strony witryny i landing pages jako cele Wyślij do CMS.",
           "posthog": "Sygnały użycia produktu obok szans w AI Search.",
           "akamai": "Wizyty botów AI z logów Twojego CDN.",
           "aws-cloudfront": "Wizyty botów AI z logów Twojego CDN.",

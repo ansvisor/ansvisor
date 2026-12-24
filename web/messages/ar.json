@@ -14117,10 +14117,10 @@
         },
         "hubspot": {
           "queued": "جارٍ الإرسال إلى HubSpot منذ {when}",
-          "sent": "موجود في HubSpot كمنشور مدونة مسودة منذ {when}",
+          "sent": "في HubSpot كمسودة منذ {when}",
           "failed": "فشلت محاولة الإرسال الأخيرة إلى HubSpot، {when}",
           "published": "تم النشر {when}",
-          "taken_down": "تمت إزالته {when}: أصبح منشور مدونة مسودة في HubSpot مجددًا"
+          "taken_down": "أُزيلت في {when}: مسودة في HubSpot مجددًا"
         },
         "github": {
           "queued": "جارٍ الإرسال إلى GitHub منذ {when}",
@@ -14189,7 +14189,9 @@
         "close": "إغلاق",
         "cancel": "إلغاء",
         "send": "{count, plural, zero {إرسال 0 صفحة} one {إرسال صفحة واحدة} two {إرسال صفحتين} few {إرسال # صفحات} many {إرسال # صفحة} other {إرسال # صفحة}}",
-        "sending": "جارٍ الإرسال"
+        "sending": "جارٍ الإرسال",
+        "descriptionHubspotSitePage": "تذهب كل صفحة إلى HubSpot جاهزة للنشر كصفحة موقع مسودة على القالب {template}، مع الرابط المختصر والعنوان الوصفي والوصف التعريفي، وJSON-LD في رأس الصفحة، والصورة البارزة. الصفحة المرسلة سابقًا تحدّث مسودتها هناك؛ أنت من ينشرها في HubSpot.",
+        "descriptionHubspotLandingPage": "تذهب كل صفحة إلى HubSpot جاهزة للنشر كصفحة هبوط مسودة على القالب {template}، مع الرابط المختصر والعنوان الوصفي والوصف التعريفي، وJSON-LD في رأس الصفحة، والصورة البارزة. الصفحة المرسلة سابقًا تحدّث مسودتها هناك؛ أنت من ينشرها في HubSpot."
       },
       "deleteDialog": {
         "title": "حذف \"{title}\"؟",
@@ -15452,7 +15454,9 @@
           "hubspot": {
             "title": "HubSpot",
             "hint": "مسودة مقال مدونة على {blog}",
-            "notReady": "غير جاهز: اختر المدونة، أو أعد ربط HubSpot، من الإعدادات › عمليات الدمج"
+            "notReady": "غير جاهز: اختر وجهة الصفحات، أو أعد ربط HubSpot، في الإعدادات › التكاملات",
+            "hintSitePage": "صفحة موقع مسودة على القالب {template}",
+            "hintLandingPage": "صفحة هبوط مسودة على القالب {template}"
           },
           "github": {
             "title": "GitHub",
@@ -15520,7 +15524,7 @@
         },
         "lastHubspot": {
           "queued": "أُرسل آخر مرة إلى HubSpot {when}، ولا يزال قيد الإرسال.",
-          "sent": "موجود في HubSpot كمسودة مقال مدونة منذ {when}.",
+          "sent": "في HubSpot كمسودة منذ {when}.",
           "failed": "فشلت آخر محاولة إرسال إلى HubSpot، {when}.",
           "published": "نُشر {when}."
         },
@@ -15613,7 +15617,13 @@
         "sentGitHubUpdated": "تم تحديث pull request على GitHub",
         "githubMerge": "راجعه وادمجه على GitHub لنشر الصفحة.",
         "openPullRequest": "فتح",
-        "wixImages": "{images, plural, zero {لم يتم إرسال # صورة: أضفها في Wix.} one {لم يتم إرسال صورة واحدة: أضفها في Wix.} two {لم يتم إرسال صورتين: أضفهما في Wix.} few {لم يتم إرسال # صور: أضفها في Wix.} many {لم يتم إرسال # صورة: أضفها في Wix.} other {لم يتم إرسال # صورة: أضفها في Wix.}}"
+        "wixImages": "{images, plural, zero {لم يتم إرسال # صورة: أضفها في Wix.} one {لم يتم إرسال صورة واحدة: أضفها في Wix.} two {لم يتم إرسال صورتين: أضفهما في Wix.} few {لم يتم إرسال # صور: أضفها في Wix.} many {لم يتم إرسال # صورة: أضفها في Wix.} other {لم يتم إرسال # صورة: أضفها في Wix.}}",
+        "descriptionHubspotSitePage": "تذهب الصفحة إلى HubSpot كصفحة موقع مسودة على القالب {template}، مع الرابط المختصر والعنوان الوصفي والوصف التعريفي، وJSON-LD في رأس الصفحة، والصورة البارزة. أنت من ينشرها في HubSpot.",
+        "descriptionHubspotLandingPage": "تذهب الصفحة إلى HubSpot كصفحة هبوط مسودة على القالب {template}، مع الرابط المختصر والعنوان الوصفي والوصف التعريفي، وJSON-LD في رأس الصفحة، والصورة البارزة. أنت من ينشرها في HubSpot.",
+        "sentHubspotSitePage": "أُرسلت إلى HubSpot كصفحة موقع مسودة",
+        "sentHubspotSitePageUpdated": "حُدّثت صفحة الموقع المسودة في HubSpot",
+        "sentHubspotLandingPage": "أُرسلت إلى HubSpot كصفحة هبوط مسودة",
+        "sentHubspotLandingPageUpdated": "حُدّثت صفحة الهبوط المسودة في HubSpot"
       },
       "rulesChip": "{met}/{total} من القواعد",
       "rulesChipLabel": "القواعد: تم استيفاء {met}/{total}",
@@ -25961,7 +25971,34 @@
         "workspace": "هذه العلامة التجارية ليست من العلامات التي يمكنك تغييرها.",
         "busy": "طلبات كثيرة جدًا. أعد المحاولة بعد دقيقة.",
         "plan": "يتوفر HubSpot مع خطة Growth.",
-        "failed": "حدث خطأ ما. أعد المحاولة."
+        "failed": "حدث خطأ ما. أعد المحاولة.",
+        "template_not_found": "لم تعد أي صفحة في حساب HubSpot تستخدم هذا القالب. اختر قالبًا آخر."
+      },
+      "pagesAs": {
+        "label": "تذهب الصفحات إلى HubSpot بصفتها",
+        "kinds": {
+          "blog": "مقالات مدونة",
+          "site_page": "صفحات الموقع",
+          "landing_page": "صفحات الهبوط"
+        },
+        "save": "حفظ",
+        "saved": "تم الحفظ",
+        "templateLabel": "القالب",
+        "templatePlaceholder": "اختر قالبًا",
+        "templateOption": "{name} ({count, plural, one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}})",
+        "templateHint": "ينشئ HubSpot الصفحة من قالب: هذه هي القوالب التي تستخدمها صفحاتك بالفعل. توضع الصفحة في منطقة السحب والإفلات في القالب.",
+        "goesTo": {
+          "site_page": "ينشئ Send to CMS صفحات موقع مسودة على القالب {template}.",
+          "landing_page": "ينشئ Send to CMS صفحات هبوط مسودة على القالب {template}."
+        },
+        "notPicked": "لم يُختر قالب بعد: لا يمكن إرسال الصفحات إلى HubSpot قبل اختياره.",
+        "none": {
+          "site_page": "لا يحتوي حساب HubSpot هذا بعد على صفحة موقع يمكن أخذ قالبها. أنشئ واحدة في HubSpot أولًا.",
+          "landing_page": "لا يحتوي حساب HubSpot هذا بعد على صفحة هبوط يمكن أخذ قالبها. أنشئ واحدة في HubSpot أولًا."
+        },
+        "scopes": "لم يمنح HubSpot أداة Ansvisor صلاحية الوصول إلى صفحاته. أعد ربط HubSpot للسماح بذلك.",
+        "unavailable": "تعذّرت قراءة صفحات HubSpot الآن.",
+        "connectAgain": "إعادة الربط"
       }
     },
     "wix": {
@@ -26327,7 +26364,6 @@
           "drupal": "الإرسال إلى CMS كعُقد مسودة.",
           "payload": "الإرسال إلى CMS كمستندات مسودة.",
           "directus": "الإرسال إلى CMS كعناصر مسودة.",
-          "hubspot-pages": "صفحات الموقع وصفحات الهبوط كوجهات لـ «إرسال إلى CMS».",
           "posthog": "إشارات استخدام المنتج بجانب فرص AI Search.",
           "akamai": "زيارات روبوتات الذكاء الاصطناعي من سجلات CDN لديك.",
           "aws-cloudfront": "زيارات روبوتات الذكاء الاصطناعي من سجلات CDN لديك.",

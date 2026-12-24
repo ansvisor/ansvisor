@@ -10,7 +10,7 @@ import { readFramer } from '@/lib/framer-client';
 import { readGhost } from '@/lib/ghost-client';
 import { contentfulReady, readContentful } from '@/lib/contentful-client';
 import { readGitHub } from '@/lib/github-client';
-import { readHubspot } from '@/lib/hubspot-client';
+import { readHubspot, templateName, type HubspotPageKind } from '@/lib/hubspot-client';
 import { readWebflow } from '@/lib/webflow-client';
 import { readWix } from '@/lib/wix-client';
 import { readWordPress } from '@/lib/wordpress-client';
@@ -107,7 +107,9 @@ export type CmsWix =
 /** The brand's HubSpot, as Send to CMS reads it (00522). */
 export type CmsHubspot =
   /** Ready: pages go to this blog as draft posts (its name). */
-  | { ready: true; blog: string }
+  | { ready: true; as: 'blog'; blog: string }
+  /** Ready: pages go as draft site pages or landing pages on this template (its name; #2380). */
+  | { ready: true; as: HubspotPageKind; template: string }
   /** Connected, but its sign-in refused, its plan without HubSpot, or no blog picked. */
   | { ready: false }
   /** Not connected, not set up on this server, sending pages not allowed, or not read. */
@@ -172,8 +174,16 @@ function hubspotOf(result: Awaited<ReturnType<typeof readHubspot>>): CmsHubspot 
   const connection = result.ok && result.configured ? result.connection : null;
   // Sending pages is the person's own choice on the card: off, HubSpot isn't offered here.
   if (!connection || !connection.consent.pages) return null;
-  return result.ok && result.allowed && connection.connected && connection.blog
-    ? { ready: true, blog: connection.blog.name ?? connection.blog.id }
+  if (!result.ok || !result.allowed || !connection.connected) return { ready: false };
+  if (connection.pagesAs) {
+    return {
+      ready: true,
+      as: connection.pagesAs.kind,
+      template: templateName(connection.pagesAs.templatePath),
+    };
+  }
+  return connection.blog
+    ? { ready: true, as: 'blog', blog: connection.blog.name ?? connection.blog.id }
     : { ready: false };
 }
 
@@ -435,7 +445,12 @@ export function CmsTargetPicker({
       return wix?.ready ? t('wix.hint', { site: wix.site }) : t('wix.notReady');
     }
     if (target === 'hubspot') {
-      return hubspot?.ready ? t('hubspot.hint', { blog: hubspot.blog }) : t('hubspot.notReady');
+      if (!hubspot?.ready) return t('hubspot.notReady');
+      return hubspot.as === 'blog'
+        ? t('hubspot.hint', { blog: hubspot.blog })
+        : t(hubspot.as === 'site_page' ? 'hubspot.hintSitePage' : 'hubspot.hintLandingPage', {
+            template: hubspot.template,
+          });
     }
     if (target === 'ghost') {
       return ghost?.ready ? t('ghost.hint', { site: ghost.site }) : t('ghost.notReady');

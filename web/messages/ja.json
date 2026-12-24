@@ -14125,10 +14125,10 @@
         },
         "hubspot": {
           "queued": "{when}からHubSpotへ送信中",
-          "sent": "{when}からHubSpotに下書きブログ記事として保存されています",
+          "sent": "{when} から HubSpot に下書きとしてあります",
           "failed": "{when}のHubSpotへの前回の送信に失敗しました",
           "published": "{when}に公開済み",
-          "taken_down": "{when}に取り下げ済み: HubSpotで再び下書きブログ記事になっています"
+          "taken_down": "{when} に公開停止：HubSpot で再び下書きになりました"
         },
         "github": {
           "queued": "{when}から GitHub へ送信中",
@@ -14197,7 +14197,9 @@
         "close": "閉じる",
         "cancel": "キャンセル",
         "send": "{count, plural, other {#ページを送信}}",
-        "sending": "送信中"
+        "sending": "送信中",
+        "descriptionHubspotSitePage": "各ページは公開できる状態で、テンプレート {template} の下書きサイトページとして HubSpot に送られます。スラッグ、メタタイトル、メタディスクリプション、ページの head 内の JSON-LD、アイキャッチ画像も含まれます。以前に送ったページはその下書きを更新します。公開は HubSpot で行います。",
+        "descriptionHubspotLandingPage": "各ページは公開できる状態で、テンプレート {template} の下書きランディングページとして HubSpot に送られます。スラッグ、メタタイトル、メタディスクリプション、ページの head 内の JSON-LD、アイキャッチ画像も含まれます。以前に送ったページはその下書きを更新します。公開は HubSpot で行います。"
       },
       "deleteDialog": {
         "title": "「{title}」を削除しますか？",
@@ -15460,7 +15462,9 @@
           "hubspot": {
             "title": "HubSpot",
             "hint": "{blog}のドラフトブログ投稿",
-            "notReady": "準備ができていません: 「設定 › 連携」でブログを選択するか、HubSpotを再接続してください"
+            "notReady": "準備ができていません：設定 › 連携で、ページの送り先を選ぶか HubSpot を再接続してください",
+            "hintSitePage": "テンプレート {template} の下書きサイトページ",
+            "hintLandingPage": "テンプレート {template} の下書きランディングページ"
           },
           "github": {
             "title": "GitHub",
@@ -15528,7 +15532,7 @@
         },
         "lastHubspot": {
           "queued": "HubSpotへの前回の送信: {when}（送信中）",
-          "sent": "{when}からHubSpotに下書きブログ投稿として保存されています。",
+          "sent": "{when} から HubSpot に下書きとしてあります。",
           "failed": "HubSpotへの前回の送信に失敗しました（{when}）。",
           "published": "公開日: {when}"
         },
@@ -15621,7 +15625,13 @@
         "sentGitHubUpdated": "GitHub のプルリクエストを更新しました",
         "githubMerge": "ページを公開するには、GitHub でレビューしてマージしてください。",
         "openPullRequest": "開く",
-        "wixImages": "{images, plural, other {#個の画像は送信されませんでした。Wixで追加してください。}}"
+        "wixImages": "{images, plural, other {#個の画像は送信されませんでした。Wixで追加してください。}}",
+        "descriptionHubspotSitePage": "ページはテンプレート {template} の下書きサイトページとして HubSpot に送られます。スラッグ、メタタイトル、メタディスクリプション、ページの head 内の JSON-LD、アイキャッチ画像も含まれます。公開は HubSpot で行います。",
+        "descriptionHubspotLandingPage": "ページはテンプレート {template} の下書きランディングページとして HubSpot に送られます。スラッグ、メタタイトル、メタディスクリプション、ページの head 内の JSON-LD、アイキャッチ画像も含まれます。公開は HubSpot で行います。",
+        "sentHubspotSitePage": "下書きサイトページとして HubSpot に送信しました",
+        "sentHubspotSitePageUpdated": "HubSpot の下書きサイトページを更新しました",
+        "sentHubspotLandingPage": "下書きランディングページとして HubSpot に送信しました",
+        "sentHubspotLandingPageUpdated": "HubSpot の下書きランディングページを更新しました"
       },
       "rulesChip": "{met}/{total}個のルール",
       "rulesChipLabel": "ルール {met}/{total} 適合",
@@ -25969,7 +25979,34 @@
         "workspace": "このブランドは変更権限がありません。",
         "busy": "リクエストが多すぎます。1分後にもう一度お試しください。",
         "plan": "HubSpotはGrowthプランでご利用いただけます。",
-        "failed": "問題が発生しました。もう一度お試しください。"
+        "failed": "問題が発生しました。もう一度お試しください。",
+        "template_not_found": "HubSpot アカウントのページでこのテンプレートはもう使われていません。別のテンプレートを選んでください。"
+      },
+      "pagesAs": {
+        "label": "HubSpot へのページの送り方",
+        "kinds": {
+          "blog": "ブログ記事",
+          "site_page": "サイトページ",
+          "landing_page": "ランディングページ"
+        },
+        "save": "保存",
+        "saved": "保存しました",
+        "templateLabel": "テンプレート",
+        "templatePlaceholder": "テンプレートを選択",
+        "templateOption": "{name}（{count} ページ）",
+        "templateHint": "HubSpot はテンプレートからページを作ります。ここにあるのは、すでにあなたのページで使われているテンプレートです。ページはテンプレートのドラッグ＆ドロップエリアに入ります。",
+        "goesTo": {
+          "site_page": "Send to CMS はテンプレート {template} で下書きサイトページを作ります。",
+          "landing_page": "Send to CMS はテンプレート {template} で下書きランディングページを作ります。"
+        },
+        "notPicked": "テンプレートがまだ選ばれていません。選ぶまでページを HubSpot に送れません。",
+        "none": {
+          "site_page": "この HubSpot アカウントには、テンプレートの元にできるサイトページがまだありません。先に HubSpot で作成してください。",
+          "landing_page": "この HubSpot アカウントには、テンプレートの元にできるランディングページがまだありません。先に HubSpot で作成してください。"
+        },
+        "scopes": "HubSpot は Ansvisor にページへのアクセスを許可していません。許可するには HubSpot を再接続してください。",
+        "unavailable": "今は HubSpot のページを読み込めませんでした。",
+        "connectAgain": "再接続"
       }
     },
     "wix": {
@@ -26335,7 +26372,6 @@
           "drupal": "Send to CMSで下書きノードとして送信。",
           "payload": "Send to CMSで下書きドキュメントとして送信。",
           "directus": "Send to CMSで下書きアイテムとして送信。",
-          "hubspot-pages": "サイトページとランディングページをSend to CMSの送信先に。",
           "posthog": "プロダクト利用シグナルをAI Searchのオポチュニティと並べて表示。",
           "akamai": "CDNログからのAIボット訪問。",
           "aws-cloudfront": "CDNログからのAIボット訪問。",

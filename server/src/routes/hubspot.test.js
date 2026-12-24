@@ -71,6 +71,11 @@ vi.mock('../lib/composio.js', () => ({
 }));
 const blogs = vi.hoisted(() => ({ list: vi.fn() }));
 vi.mock('../lib/cms/hubspot-blog.js', () => ({ listBlogs: (...a) => blogs.list(...a) }));
+const templates = vi.hoisted(() => ({ list: vi.fn() }));
+vi.mock('../lib/cms/hubspot-pages.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  listPageTemplates: (...a) => templates.list(...a),
+}));
 vi.mock('../lib/hubspot/connection.js', async (importOriginal) => ({
   ...(await importOriginal()),
   ...Object.fromEntries(Object.entries(conn).map(([k, fn]) => [k, (...a) => fn(...a)])),
@@ -216,6 +221,7 @@ describe('GET /api/hubspot/brands/:brandId', () => {
           at: '2026-11-09T10:00:00.000Z',
         },
         blog: null,
+        pagesAs: null,
         properties: { ready: true, at: READY.at, error: null },
         sync: null,
         syncing: false,
@@ -306,6 +312,71 @@ describe('the blog Send to CMS writes to (00522)', () => {
     plan.allowed = false;
     expect((await send('PUT', '/blog', { blogId: '1234567890' })).status).toBe(403);
     expect(blogs.list).not.toHaveBeenCalled();
+  });
+});
+
+describe('site pages and landing pages Send to CMS makes (#2380)', () => {
+  const TEMPLATES = [
+    { path: 'acme-theme/templates/page.html', label: 'page', pages: 4 },
+    { path: '@hubspot/growth/templates/landing.html', label: 'landing', pages: 1 },
+  ];
+  const pagesAllowed = (over = {}) =>
+    connected({ consent: { contacts: false, pages: true, by: 'u1', at: 'x' }, ...over });
+
+  beforeEach(() => {
+    templates.list.mockReset().mockResolvedValue(TEMPLATES);
+    conn.hubspotConnection.mockResolvedValue(pagesAllowed());
+  });
+
+  it('lists the templates the account’s pages of a kind use', async () => {
+    const res = await send('GET', '/page-templates?kind=landing_page');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ templates: TEMPLATES, picked: null });
+    expect(templates.list.mock.calls[0][1]).toBe('landing_page');
+    expect(reach).toHaveBeenCalledWith('u1', { accountId: ACCOUNT });
+    expect((await send('GET', '/page-templates?kind=email')).status).toBe(400);
+  });
+
+  it('keeps the kind and template picked, one of the account’s, and goes back to blog posts', async () => {
+    const res = await send('PUT', '/pages-as', {
+      kind: 'site_page',
+      templatePath: 'acme-theme/templates/page.html',
+    });
+    expect(res.status).toBe(200);
+    expect(stored().pagesAs).toEqual({
+      kind: 'site_page',
+      templatePath: 'acme-theme/templates/page.html',
+    });
+
+    const other = await send('PUT', '/pages-as', { kind: 'site_page', templatePath: 'x.html' });
+    expect(other.status).toBe(404);
+    expect((await other.json()).code).toBe('template_not_found');
+    expect((await send('PUT', '/pages-as', { kind: 'site_page' })).status).toBe(400);
+
+    templates.list.mockClear();
+    expect((await send('PUT', '/pages-as', { kind: 'blog' })).status).toBe(200);
+    expect(stored().pagesAs).toBeNull();
+    expect(templates.list).not.toHaveBeenCalled();
+  });
+
+  it('needs consent to send pages, the content scope, and an admin or manager on the plan', async () => {
+    conn.hubspotConnection.mockResolvedValue(connected());
+    let res = await send('GET', '/page-templates?kind=site_page');
+    expect((await res.json()).code).toBe('consent_required');
+
+    conn.hubspotConnection.mockResolvedValue(pagesAllowed());
+    templates.list.mockRejectedValue(new HubspotError('scopes', '403'));
+    res = await send('GET', '/page-templates?kind=site_page');
+    expect(res.status).toBe(409);
+    expect((await res.json()).code).toBe('scopes');
+
+    templates.list.mockReset();
+    access.mockResolvedValue({ brand: brand(), role: 'member' });
+    expect((await send('GET', '/page-templates?kind=site_page')).status).toBe(403);
+    access.mockResolvedValue({ brand: brand(), role: 'manager' });
+    plan.allowed = false;
+    expect((await send('PUT', '/pages-as', { kind: 'blog' })).status).toBe(403);
+    expect(templates.list).not.toHaveBeenCalled();
   });
 });
 

@@ -14132,10 +14132,10 @@
         },
         "hubspot": {
           "queued": "Wordt verzonden naar HubSpot sinds {when}",
-          "sent": "In HubSpot als conceptblogbericht sinds {when}",
+          "sent": "Sinds {when} als concept in HubSpot",
           "failed": "De laatste verzending naar HubSpot is mislukt, {when}",
           "published": "Gepubliceerd {when}",
-          "taken_down": "Offline gehaald {when}: weer een conceptblogbericht in HubSpot"
+          "taken_down": "Offline gehaald op {when}: weer een concept in HubSpot"
         },
         "github": {
           "queued": "Wordt verzonden naar GitHub sinds {when}",
@@ -14204,7 +14204,9 @@
         "close": "Sluiten",
         "cancel": "Annuleren",
         "send": "{count, plural, one {# pagina verzenden} other {# pagina's verzenden}}",
-        "sending": "Verzenden"
+        "sending": "Verzenden",
+        "descriptionHubspotSitePage": "Elke pagina gaat publicatieklaar naar HubSpot als conceptwebsitepagina met de sjabloon {template}, met de slug, metatitel en metabeschrijving, de JSON-LD in de head van de pagina en de uitgelichte afbeelding. Een eerder verzonden pagina werkt daar zijn concept bij; je publiceert hem in HubSpot.",
+        "descriptionHubspotLandingPage": "Elke pagina gaat publicatieklaar naar HubSpot als conceptlandingspagina met de sjabloon {template}, met de slug, metatitel en metabeschrijving, de JSON-LD in de head van de pagina en de uitgelichte afbeelding. Een eerder verzonden pagina werkt daar zijn concept bij; je publiceert hem in HubSpot."
       },
       "deleteDialog": {
         "title": "“{title}” verwijderen?",
@@ -15467,7 +15469,9 @@
           "hubspot": {
             "title": "HubSpot",
             "hint": "Een conceptblogbericht op {blog}",
-            "notReady": "Niet gereed: kies de blog of verbind HubSpot opnieuw via Instellingen › Integraties"
+            "notReady": "Niet klaar: kies waar pagina's heen gaan, of verbind HubSpot opnieuw, in Instellingen › Integraties",
+            "hintSitePage": "Een conceptwebsitepagina met de sjabloon {template}",
+            "hintLandingPage": "Een conceptlandingspagina met de sjabloon {template}"
           },
           "github": {
             "title": "GitHub",
@@ -15535,7 +15539,7 @@
         },
         "lastHubspot": {
           "queued": "Laatst verzonden naar HubSpot {when}, nog onderweg.",
-          "sent": "Sinds {when} als conceptblogbericht in HubSpot.",
+          "sent": "Sinds {when} als concept in HubSpot.",
           "failed": "De laatste verzending naar HubSpot is mislukt, {when}.",
           "published": "Gepubliceerd {when}."
         },
@@ -15628,7 +15632,13 @@
         "sentGitHubUpdated": "Pull request bijgewerkt op GitHub",
         "githubMerge": "Beoordeel en merge deze op GitHub om de pagina te publiceren.",
         "openPullRequest": "Openen",
-        "wixImages": "{images, plural, one {# afbeelding is niet verzonden: voeg deze toe in Wix.} other {# afbeeldingen zijn niet verzonden: voeg deze toe in Wix.}}"
+        "wixImages": "{images, plural, one {# afbeelding is niet verzonden: voeg deze toe in Wix.} other {# afbeeldingen zijn niet verzonden: voeg deze toe in Wix.}}",
+        "descriptionHubspotSitePage": "De pagina gaat naar HubSpot als conceptwebsitepagina met de sjabloon {template}, met de slug, metatitel en metabeschrijving, de JSON-LD in de head van de pagina en de uitgelichte afbeelding. Je publiceert hem in HubSpot.",
+        "descriptionHubspotLandingPage": "De pagina gaat naar HubSpot als conceptlandingspagina met de sjabloon {template}, met de slug, metatitel en metabeschrijving, de JSON-LD in de head van de pagina en de uitgelichte afbeelding. Je publiceert hem in HubSpot.",
+        "sentHubspotSitePage": "Naar HubSpot verzonden als conceptwebsitepagina",
+        "sentHubspotSitePageUpdated": "Conceptwebsitepagina bijgewerkt in HubSpot",
+        "sentHubspotLandingPage": "Naar HubSpot verzonden als conceptlandingspagina",
+        "sentHubspotLandingPageUpdated": "Conceptlandingspagina bijgewerkt in HubSpot"
       },
       "rulesChip": "{met}/{total} regels",
       "rulesChipLabel": "Regels {met}/{total} voldaan",
@@ -25976,7 +25986,34 @@
         "workspace": "U kunt dit merk niet wijzigen.",
         "busy": "Te veel verzoeken. Probeer het over een minuut opnieuw.",
         "plan": "HubSpot is inbegrepen bij het Growth-abonnement.",
-        "failed": "Er is iets misgegaan. Probeer het opnieuw."
+        "failed": "Er is iets misgegaan. Probeer het opnieuw.",
+        "template_not_found": "Geen enkele pagina van het HubSpot-account gebruikt die sjabloon nog. Kies een andere."
+      },
+      "pagesAs": {
+        "label": "Pagina's gaan naar HubSpot als",
+        "kinds": {
+          "blog": "Blogposts",
+          "site_page": "Websitepagina's",
+          "landing_page": "Landingspagina's"
+        },
+        "save": "Opslaan",
+        "saved": "Opgeslagen",
+        "templateLabel": "Sjabloon",
+        "templatePlaceholder": "Kies een sjabloon",
+        "templateOption": "{name} ({count, plural, one {# pagina} other {# pagina's}})",
+        "templateHint": "HubSpot maakt een pagina vanuit een sjabloon: dit zijn de sjablonen die je pagina's al gebruiken. De pagina komt in het drag-and-drop-gebied van de sjabloon.",
+        "goesTo": {
+          "site_page": "Send to CMS maakt conceptwebsitepagina's met de sjabloon {template}.",
+          "landing_page": "Send to CMS maakt conceptlandingspagina's met de sjabloon {template}."
+        },
+        "notPicked": "Nog geen sjabloon gekozen: pagina's kunnen pas naar HubSpot als er een is gekozen.",
+        "none": {
+          "site_page": "Dit HubSpot-account heeft nog geen websitepagina om een sjabloon van over te nemen. Maak er eerst een in HubSpot.",
+          "landing_page": "Dit HubSpot-account heeft nog geen landingspagina om een sjabloon van over te nemen. Maak er eerst een in HubSpot."
+        },
+        "scopes": "HubSpot gaf Ansvisor geen toegang tot zijn pagina's. Verbind HubSpot opnieuw om het toe te staan.",
+        "unavailable": "De HubSpot-pagina's konden nu niet worden gelezen.",
+        "connectAgain": "Opnieuw verbinden"
       }
     },
     "wix": {
@@ -26342,7 +26379,6 @@
           "drupal": "Verzenden naar CMS als conceptnodes.",
           "payload": "Verzenden naar CMS als conceptdocumenten.",
           "directus": "Verzenden naar CMS als conceptitems.",
-          "hubspot-pages": "Site- en landingspagina's als doelen voor Verzenden naar CMS.",
           "posthog": "Productgebruikssignalen naast kansen voor AI Search.",
           "akamai": "AI-botbezoeken uit uw CDN-logs.",
           "aws-cloudfront": "AI-botbezoeken uit uw CDN-logs.",

@@ -14134,10 +14134,10 @@
         },
         "hubspot": {
           "queued": "Enviando para o HubSpot desde {when}",
-          "sent": "No HubSpot como post de blog em rascunho desde {when}",
+          "sent": "No HubSpot como rascunho desde {when}",
           "failed": "O último envio para o HubSpot falhou, {when}",
           "published": "Publicado {when}",
-          "taken_down": "Removido {when}: novamente um post de blog em rascunho no HubSpot"
+          "taken_down": "Retirada em {when}: de novo um rascunho no HubSpot"
         },
         "github": {
           "queued": "Enviando ao GitHub desde {when}",
@@ -14206,7 +14206,9 @@
         "close": "Fechar",
         "cancel": "Cancelar",
         "send": "{count, plural, one {Enviar # página} other {Enviar # páginas}}",
-        "sending": "Enviando"
+        "sending": "Enviando",
+        "descriptionHubspotSitePage": "Cada página vai para o HubSpot como página do site em rascunho com o modelo {template}, pronta para publicar, com slug, metatítulo e metadescrição, o JSON-LD no head da página e a imagem destacada. Uma página enviada antes atualiza o rascunho lá; você a publica no HubSpot.",
+        "descriptionHubspotLandingPage": "Cada página vai para o HubSpot como landing page em rascunho com o modelo {template}, pronta para publicar, com slug, metatítulo e metadescrição, o JSON-LD no head da página e a imagem destacada. Uma página enviada antes atualiza o rascunho lá; você a publica no HubSpot."
       },
       "deleteDialog": {
         "title": "Excluir “{title}”?",
@@ -15469,7 +15471,9 @@
           "hubspot": {
             "title": "HubSpot",
             "hint": "Um post de rascunho do blog em {blog}",
-            "notReady": "Não está pronto: escolha o blog ou conecte o HubSpot novamente em Configurações › Integrações"
+            "notReady": "Não está pronto: escolha para onde vão as páginas ou conecte o HubSpot de novo em Configurações › Integrações",
+            "hintSitePage": "Uma página do site em rascunho com o modelo {template}",
+            "hintLandingPage": "Uma landing page em rascunho com o modelo {template}"
           },
           "github": {
             "title": "GitHub",
@@ -15537,7 +15541,7 @@
         },
         "lastHubspot": {
           "queued": "Último envio para o HubSpot {when}, ainda a caminho.",
-          "sent": "No HubSpot como rascunho de post de blog desde {when}.",
+          "sent": "No HubSpot como rascunho desde {when}.",
           "failed": "O último envio para o HubSpot falhou, {when}.",
           "published": "Publicado {when}."
         },
@@ -15630,7 +15634,13 @@
         "sentGitHubUpdated": "Pull request atualizado no GitHub",
         "githubMerge": "Revise e faça o merge no GitHub para publicar a página.",
         "openPullRequest": "Abrir",
-        "wixImages": "{images, plural, one {# imagem não foi enviada: adicione-a no Wix.} other {# imagens não foram enviadas: adicione-as no Wix.}}"
+        "wixImages": "{images, plural, one {# imagem não foi enviada: adicione-a no Wix.} other {# imagens não foram enviadas: adicione-as no Wix.}}",
+        "descriptionHubspotSitePage": "A página vai para o HubSpot como página do site em rascunho com o modelo {template}, com slug, metatítulo e metadescrição, o JSON-LD no head da página e a imagem destacada. Você a publica no HubSpot.",
+        "descriptionHubspotLandingPage": "A página vai para o HubSpot como landing page em rascunho com o modelo {template}, com slug, metatítulo e metadescrição, o JSON-LD no head da página e a imagem destacada. Você a publica no HubSpot.",
+        "sentHubspotSitePage": "Enviada ao HubSpot como página do site em rascunho",
+        "sentHubspotSitePageUpdated": "Página do site em rascunho atualizada no HubSpot",
+        "sentHubspotLandingPage": "Enviada ao HubSpot como landing page em rascunho",
+        "sentHubspotLandingPageUpdated": "Landing page em rascunho atualizada no HubSpot"
       },
       "rulesChip": "{met}/{total} regras",
       "rulesChipLabel": "Regras: {met}/{total} atendidas",
@@ -25978,7 +25988,34 @@
         "workspace": "Esta marca não pode ser alterada por você.",
         "busy": "Muitas solicitações. Tente novamente em um minuto.",
         "plan": "O HubSpot está incluído no plano Growth.",
-        "failed": "Algo deu errado. Tente novamente."
+        "failed": "Algo deu errado. Tente novamente.",
+        "template_not_found": "Nenhuma página da conta do HubSpot usa mais esse modelo. Escolha outro."
+      },
+      "pagesAs": {
+        "label": "As páginas vão para o HubSpot como",
+        "kinds": {
+          "blog": "Posts do blog",
+          "site_page": "Páginas do site",
+          "landing_page": "Landing pages"
+        },
+        "save": "Salvar",
+        "saved": "Salvo",
+        "templateLabel": "Modelo",
+        "templatePlaceholder": "Escolha um modelo",
+        "templateOption": "{name} ({count, plural, one {# página} other {# páginas}})",
+        "templateHint": "O HubSpot cria uma página a partir de um modelo: estes são os que suas páginas já usam. A página vai para a área de arrastar e soltar do modelo.",
+        "goesTo": {
+          "site_page": "O Send to CMS cria páginas do site em rascunho com o modelo {template}.",
+          "landing_page": "O Send to CMS cria landing pages em rascunho com o modelo {template}."
+        },
+        "notPicked": "Nenhum modelo escolhido ainda: as páginas só podem ir para o HubSpot depois disso.",
+        "none": {
+          "site_page": "Esta conta do HubSpot ainda não tem uma página do site de onde tirar um modelo. Crie uma no HubSpot primeiro.",
+          "landing_page": "Esta conta do HubSpot ainda não tem uma landing page de onde tirar um modelo. Crie uma no HubSpot primeiro."
+        },
+        "scopes": "O HubSpot não deu ao Ansvisor acesso às páginas. Conecte o HubSpot de novo para permitir.",
+        "unavailable": "Não foi possível ler as páginas do HubSpot agora.",
+        "connectAgain": "Conectar de novo"
       }
     },
     "wix": {
@@ -26344,7 +26381,6 @@
           "drupal": "Enviar ao CMS como rascunhos de nós.",
           "payload": "Enviar ao CMS como rascunhos de documentos.",
           "directus": "Enviar ao CMS como rascunhos de itens.",
-          "hubspot-pages": "Páginas do site e de destino como alvos do Enviar ao CMS.",
           "posthog": "Sinais de uso do produto ao lado das oportunidades de AI Search.",
           "akamai": "Visitas de bots de IA dos seus logs de CDN.",
           "aws-cloudfront": "Visitas de bots de IA dos seus logs de CDN.",

@@ -14132,10 +14132,10 @@
         },
         "hubspot": {
           "queued": "Invio a HubSpot in corso da {when}",
-          "sent": "In HubSpot come bozza di post del blog da {when}",
+          "sent": "In HubSpot come bozza dal {when}",
           "failed": "L'ultimo invio a HubSpot non è riuscito, {when}",
           "published": "Pubblicato {when}",
-          "taken_down": "Rimosso {when}: di nuovo come bozza di post del blog in HubSpot"
+          "taken_down": "Rimossa il {when}: di nuovo una bozza in HubSpot"
         },
         "github": {
           "queued": "Invio a GitHub in corso da {when}",
@@ -14204,7 +14204,9 @@
         "close": "Chiudi",
         "cancel": "Annulla",
         "send": "{count, plural, one {Invia # pagina} other {Invia # pagine}}",
-        "sending": "Invio in corso"
+        "sending": "Invio in corso",
+        "descriptionHubspotSitePage": "Ogni pagina va su HubSpot come pagina del sito in bozza con il modello {template}, pronta da pubblicare, con slug, meta title e meta description, il JSON-LD nell'head della pagina e l'immagine in evidenza. Una pagina già inviata aggiorna lì la sua bozza; la pubblichi tu in HubSpot.",
+        "descriptionHubspotLandingPage": "Ogni pagina va su HubSpot come landing page in bozza con il modello {template}, pronta da pubblicare, con slug, meta title e meta description, il JSON-LD nell'head della pagina e l'immagine in evidenza. Una pagina già inviata aggiorna lì la sua bozza; la pubblichi tu in HubSpot."
       },
       "deleteDialog": {
         "title": "Eliminare “{title}”?",
@@ -15467,7 +15469,9 @@
           "hubspot": {
             "title": "HubSpot",
             "hint": "Una bozza di articolo del blog su {blog}",
-            "notReady": "Non pronto: scegli il blog o riconnetti HubSpot in Impostazioni › Integrazioni"
+            "notReady": "Non pronto: scegli dove vanno le pagine o ricollega HubSpot in Impostazioni › Integrazioni",
+            "hintSitePage": "Una pagina del sito in bozza con il modello {template}",
+            "hintLandingPage": "Una landing page in bozza con il modello {template}"
           },
           "github": {
             "title": "GitHub",
@@ -15535,7 +15539,7 @@
         },
         "lastHubspot": {
           "queued": "Ultimo invio a HubSpot: {when}, ancora in elaborazione.",
-          "sent": "In HubSpot come bozza di articolo del blog dal {when}.",
+          "sent": "In HubSpot come bozza dal {when}.",
           "failed": "L'ultimo invio a HubSpot non è riuscito: {when}.",
           "published": "Pubblicato {when}."
         },
@@ -15628,7 +15632,13 @@
         "sentGitHubUpdated": "Pull request aggiornata su GitHub",
         "githubMerge": "Rivedila ed eseguine il merge su GitHub per pubblicare la pagina.",
         "openPullRequest": "Apri",
-        "wixImages": "{images, plural, one {# immagine non è stata inviata: aggiungila in Wix.} other {# immagini non sono state inviate: aggiungile in Wix.}}"
+        "wixImages": "{images, plural, one {# immagine non è stata inviata: aggiungila in Wix.} other {# immagini non sono state inviate: aggiungile in Wix.}}",
+        "descriptionHubspotSitePage": "La pagina va su HubSpot come pagina del sito in bozza con il modello {template}, con slug, meta title e meta description, il JSON-LD nell'head della pagina e l'immagine in evidenza. La pubblichi tu in HubSpot.",
+        "descriptionHubspotLandingPage": "La pagina va su HubSpot come landing page in bozza con il modello {template}, con slug, meta title e meta description, il JSON-LD nell'head della pagina e l'immagine in evidenza. La pubblichi tu in HubSpot.",
+        "sentHubspotSitePage": "Inviata a HubSpot come pagina del sito in bozza",
+        "sentHubspotSitePageUpdated": "Pagina del sito in bozza aggiornata in HubSpot",
+        "sentHubspotLandingPage": "Inviata a HubSpot come landing page in bozza",
+        "sentHubspotLandingPageUpdated": "Landing page in bozza aggiornata in HubSpot"
       },
       "rulesChip": "{met}/{total} regole",
       "rulesChipLabel": "Regole: {met}/{total} rispettate",
@@ -25976,7 +25986,34 @@
         "workspace": "Non puoi modificare questo brand.",
         "busy": "Troppe richieste. Riprova tra un minuto.",
         "plan": "HubSpot è incluso nel piano Growth.",
-        "failed": "Si è verificato un errore. Riprova."
+        "failed": "Si è verificato un errore. Riprova.",
+        "template_not_found": "Nessuna pagina dell'account HubSpot usa più quel modello. Scegline un altro."
+      },
+      "pagesAs": {
+        "label": "Le pagine vanno su HubSpot come",
+        "kinds": {
+          "blog": "Articoli del blog",
+          "site_page": "Pagine del sito",
+          "landing_page": "Landing page"
+        },
+        "save": "Salva",
+        "saved": "Salvato",
+        "templateLabel": "Modello",
+        "templatePlaceholder": "Scegli un modello",
+        "templateOption": "{name} ({count, plural, one {# pagina} other {# pagine}})",
+        "templateHint": "HubSpot crea una pagina a partire da un modello: questi sono quelli che le tue pagine usano già. La pagina va nell'area drag-and-drop del modello.",
+        "goesTo": {
+          "site_page": "Send to CMS crea pagine del sito in bozza con il modello {template}.",
+          "landing_page": "Send to CMS crea landing page in bozza con il modello {template}."
+        },
+        "notPicked": "Nessun modello scelto: le pagine non possono andare su HubSpot finché non ne scegli uno.",
+        "none": {
+          "site_page": "Questo account HubSpot non ha ancora una pagina del sito da cui prendere un modello. Creane prima una in HubSpot.",
+          "landing_page": "Questo account HubSpot non ha ancora una landing page da cui prendere un modello. Creane prima una in HubSpot."
+        },
+        "scopes": "HubSpot non ha dato ad Ansvisor l'accesso alle sue pagine. Ricollega HubSpot per consentirlo.",
+        "unavailable": "Impossibile leggere le pagine di HubSpot in questo momento.",
+        "connectAgain": "Ricollega"
       }
     },
     "wix": {
@@ -26342,7 +26379,6 @@
           "drupal": "Invia al CMS come nodi in bozza.",
           "payload": "Invia al CMS come documenti in bozza.",
           "directus": "Invia al CMS come elementi in bozza.",
-          "hubspot-pages": "Pagine del sito e landing page come destinazioni di Invia al CMS.",
           "posthog": "Segnali di utilizzo del prodotto accanto alle opportunità di AI Search.",
           "akamai": "Visite di bot IA dai tuoi log CDN.",
           "aws-cloudfront": "Visite di bot IA dai tuoi log CDN.",

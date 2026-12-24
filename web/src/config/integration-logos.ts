@@ -48,7 +48,6 @@ const LOGOS: Record<string, IntegrationLogo> = {
   drupal: { src: `${DIR}/drupal.svg` },
   payload: { src: `${DIR}/payload.svg`, invertInDark: true },
   directus: { src: `${DIR}/directus.svg`, invertInDark: true },
-  'hubspot-pages': { src: `${DIR}/hubspot.svg` },
   'bing-webmaster-tools': { src: `${DIR}/bing.png` },
   posthog: { src: `${DIR}/posthog.svg`, invertInDark: true },
   akamai: { src: `${DIR}/akamai.svg` },

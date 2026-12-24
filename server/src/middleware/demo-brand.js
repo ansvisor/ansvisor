@@ -213,6 +213,7 @@ export const DEMO_GUARDED = [
   guard('DELETE /cms/brands/:brandId/bing-webmaster', brandIn('path')),
   // HubSpot (hubspot.js, #2140): connecting, the account used, what Ansvisor may write, disconnecting.
   guard('PUT /hubspot/brands/:brandId/blog', brandIn('path')),
+  guard('PUT /hubspot/brands/:brandId/pages-as', brandIn('path')),
   guard('POST /hubspot/brands/:brandId/connect', brandIn('path')),
   guard('POST /hubspot/brands/:brandId/activate', brandIn('path')),
   guard('POST /hubspot/brands/:brandId/use', brandIn('path')),

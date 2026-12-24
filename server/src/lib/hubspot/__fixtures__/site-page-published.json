@@ -1,0 +1,16 @@
+{
+  "id": "184993428780",
+  "name": "How AI assistants pick a CRM in 2026",
+  "slug": "ai-assistants-pick-crm",
+  "templatePath": "acme-theme/templates/page.html",
+  "state": "PUBLISHED_OR_SCHEDULED",
+  "currentState": "PUBLISHED",
+  "published": true,
+  "publishImmediately": true,
+  "url": "https://www.acme.test/ai-assistants-pick-crm",
+  "publishDate": "2026-11-11T09:00:00.000Z",
+  "archivedAt": "1970-01-01T00:00:00Z",
+  "archivedInDashboard": false,
+  "createdAt": "2026-11-10T09:00:00.000Z",
+  "updatedAt": "2026-11-11T09:00:00.000Z"
+}

@@ -133,7 +133,17 @@ export function SendDialog({
   const site = wordpress?.ready ? wordpress.site : '';
   const framerCollection = framer?.ready ? framer.collection || t('target.framer.collection') : '';
   const wixSite = wix?.ready ? wix.site : '';
-  const hubspotBlog = hubspot?.ready ? hubspot.blog : '';
+  // A blog post on its blog, or a site or landing page on its template (#2380).
+  const hubspotDescription = !hubspot?.ready
+    ? t('descriptionHubspot', { blog: '' })
+    : hubspot.as === 'blog'
+      ? t('descriptionHubspot', { blog: hubspot.blog })
+      : t(
+          hubspot.as === 'site_page'
+            ? 'descriptionHubspotSitePage'
+            : 'descriptionHubspotLandingPage',
+          { template: hubspot.template },
+        );
   const repository = github?.ready ? github.repository : '';
   const ghostSite = ghost?.ready ? ghost.site : '';
   const contentfulSpace = contentful?.ready ? contentful.space : '';
@@ -259,7 +269,9 @@ export function SendDialog({
         description: notes.length ? notes.join(' ') : undefined,
       });
     } else if (target === 'hubspot') {
-      toast.success(delivery?.updated ? t('sentHubspotUpdated') : t('sentHubspot'));
+      const as = hubspot?.ready ? hubspot.as : 'blog';
+      const kind = as === 'site_page' ? 'SitePage' : as === 'landing_page' ? 'LandingPage' : '';
+      toast.success(t(delivery?.updated ? `sentHubspot${kind}Updated` : `sentHubspot${kind}`));
     } else if (target === 'ghost') {
       // A live post isn't written to: the page went as a new draft.
       toast.success(delivery?.updated ? t('sentGhostUpdated') : t('sentGhost'), {
@@ -389,7 +401,7 @@ export function SendDialog({
                     : target === 'wix'
                       ? t('descriptionWix', { site: wixSite })
                       : target === 'hubspot'
-                        ? t('descriptionHubspot', { blog: hubspotBlog })
+                        ? hubspotDescription
                         : target === 'github'
                           ? t('descriptionGitHub', { repository })
                           : target === 'ghost'

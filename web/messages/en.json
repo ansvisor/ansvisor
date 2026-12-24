@@ -13731,10 +13731,10 @@
         },
         "hubspot": {
           "queued": "Sending to HubSpot since {when}",
-          "sent": "In HubSpot as a draft blog post since {when}",
+          "sent": "In HubSpot as a draft since {when}",
           "failed": "The last send to HubSpot failed, {when}",
           "published": "Published {when}",
-          "taken_down": "Taken down {when}: a draft blog post in HubSpot again"
+          "taken_down": "Taken down {when}: a draft in HubSpot again"
         },
         "github": {
           "queued": "Sending to GitHub since {when}",
@@ -13821,7 +13821,9 @@
         "close": "Close",
         "cancel": "Cancel",
         "send": "{count, plural, one {Send # page} other {Send # pages}}",
-        "sending": "Sending"
+        "sending": "Sending",
+        "descriptionHubspotSitePage": "Each page goes to HubSpot as a draft site page on the {template} template, as it is ready to publish, with its slug, meta title and meta description, its JSON-LD in the page's head and its featured image. A page sent before updates its draft there; you publish it in HubSpot.",
+        "descriptionHubspotLandingPage": "Each page goes to HubSpot as a draft landing page on the {template} template, as it is ready to publish, with its slug, meta title and meta description, its JSON-LD in the page's head and its featured image. A page sent before updates its draft there; you publish it in HubSpot."
       },
       "deleteDialog": {
         "title": "Delete “{title}”?",
@@ -15086,7 +15088,9 @@
           "hubspot": {
             "title": "HubSpot",
             "hint": "A draft blog post on {blog}",
-            "notReady": "Not ready: pick the blog, or connect HubSpot again, in Settings › Integrations"
+            "notReady": "Not ready: pick where pages go, or connect HubSpot again, in Settings › Integrations",
+            "hintSitePage": "A draft site page on the {template} template",
+            "hintLandingPage": "A draft landing page on the {template} template"
           },
           "github": {
             "title": "GitHub",
@@ -15166,7 +15170,7 @@
         },
         "lastHubspot": {
           "queued": "Last sent to HubSpot {when}, still on its way.",
-          "sent": "In HubSpot as a draft blog post since {when}.",
+          "sent": "In HubSpot as a draft since {when}.",
           "failed": "The last send to HubSpot failed, {when}.",
           "published": "Published {when}."
         },
@@ -15291,7 +15295,13 @@
         "contentfulImages": "{images, plural, one {# image wasn't sent} other {# images weren't sent}}: add them as assets in Contentful.",
         "githubMerge": "Review it and merge it on GitHub to publish the page.",
         "openPullRequest": "Open",
-        "wixImages": "{images, plural, one {# image wasn't sent: add it in Wix.} other {# images weren't sent: add them in Wix.}}"
+        "wixImages": "{images, plural, one {# image wasn't sent: add it in Wix.} other {# images weren't sent: add them in Wix.}}",
+        "descriptionHubspotSitePage": "The page goes to HubSpot as a draft site page on the {template} template, with its slug, meta title and meta description, its JSON-LD in the page's head and its featured image. You publish it in HubSpot.",
+        "descriptionHubspotLandingPage": "The page goes to HubSpot as a draft landing page on the {template} template, with its slug, meta title and meta description, its JSON-LD in the page's head and its featured image. You publish it in HubSpot.",
+        "sentHubspotSitePage": "Sent to HubSpot as a draft site page",
+        "sentHubspotSitePageUpdated": "Draft site page updated in HubSpot",
+        "sentHubspotLandingPage": "Sent to HubSpot as a draft landing page",
+        "sentHubspotLandingPageUpdated": "Draft landing page updated in HubSpot"
       },
       "rulesChip": "{met}/{total} rules",
       "rulesChipLabel": "Rules {met}/{total} met",
@@ -25607,6 +25617,32 @@
         "unavailable": "Couldn't read the HubSpot blogs just now.",
         "connectAgain": "Connect again"
       },
+      "pagesAs": {
+        "label": "Pages go to HubSpot as",
+        "kinds": {
+          "blog": "Blog posts",
+          "site_page": "Site pages",
+          "landing_page": "Landing pages"
+        },
+        "save": "Save",
+        "saved": "Saved",
+        "templateLabel": "Template",
+        "templatePlaceholder": "Pick a template",
+        "templateOption": "{name} ({count, plural, one {# page} other {# pages}})",
+        "templateHint": "HubSpot makes a page from a template: these are the ones your pages already use. The page goes into the template's drag-and-drop area.",
+        "goesTo": {
+          "site_page": "Send to CMS makes draft site pages on the {template} template.",
+          "landing_page": "Send to CMS makes draft landing pages on the {template} template."
+        },
+        "notPicked": "No template picked yet: pages can't go to HubSpot until one is.",
+        "none": {
+          "site_page": "This HubSpot account has no site page yet to take a template from. Create one in HubSpot first.",
+          "landing_page": "This HubSpot account has no landing page yet to take a template from. Create one in HubSpot first."
+        },
+        "scopes": "HubSpot didn't give Ansvisor access to its pages. Connect HubSpot again to allow it.",
+        "unavailable": "Couldn't read the HubSpot pages just now.",
+        "connectAgain": "Connect again"
+      },
       "disconnect": "Disconnect",
       "disconnectTitle": "Disconnect HubSpot from {brand}?",
       "disconnectStops": "Ansvisor stops reading from and writing to HubSpot for {brand} right away.",
@@ -25678,7 +25714,8 @@
         "workspace": "This brand isn't one you can change.",
         "busy": "Too many requests. Try again in a minute.",
         "plan": "HubSpot comes with the Growth plan.",
-        "failed": "Something went wrong. Try again."
+        "failed": "Something went wrong. Try again.",
+        "template_not_found": "That template isn't used by the HubSpot account's pages any more. Pick another one."
       }
     },
     "wix": {
@@ -26165,7 +26202,6 @@
           "drupal": "Send to CMS as draft nodes.",
           "payload": "Send to CMS as draft documents.",
           "directus": "Send to CMS as draft items.",
-          "hubspot-pages": "Site and landing pages as Send to CMS targets.",
           "posthog": "Product usage signals next to AI Search opportunities.",
           "akamai": "AI bot visits from your CDN logs.",
           "aws-cloudfront": "AI bot visits from your CDN logs.",

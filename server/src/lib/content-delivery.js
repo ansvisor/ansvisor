@@ -480,8 +480,9 @@ async function wixFor(brandId) {
 
 /**
  * The brand's HubSpot (#2140; 00522), ready to take pages as draft blog
- * posts: connected (per brand, brand_integrations), the plan's
- * crm_integrations, consent to send pages as drafts, and a blog picked.
+ * posts, or as draft site pages or landing pages (#2380): connected (per
+ * brand, brand_integrations), the plan's crm_integrations, consent to send
+ * pages as drafts, and a blog picked (or a page kind and its template).
  */
 async function hubspotFor(brandId) {
   if (!isHubspotConfigured()) {
@@ -501,13 +502,22 @@ async function hubspotFor(brandId) {
       409,
     );
   }
-  const { consent, blog } = connection.settings;
+  const { consent, blog, pagesAs } = connection.settings;
   if (!consent.pages) {
     throw new DeliveryError(
       'hubspot_no_consent',
       'Allow sending pages as drafts on the HubSpot card in Settings › Integrations.',
       409,
     );
+  }
+  // Site pages or landing pages (#2380): made from the template picked on the card.
+  if (pagesAs) {
+    return {
+      accountId: connection.accountId,
+      composioAccountId: connection.composioAccountId,
+      blogId: null,
+      pagesAs,
+    };
   }
   if (!blog?.id) {
     throw new DeliveryError(
@@ -520,6 +530,7 @@ async function hubspotFor(brandId) {
     accountId: connection.accountId,
     composioAccountId: connection.composioAccountId,
     blogId: blog.id,
+    pagesAs: null,
   };
 }
 
