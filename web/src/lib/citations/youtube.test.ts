@@ -195,7 +195,7 @@ describe('the brand own videos (#3535)', () => {
   const video = (videoId: string, urls: string[]) => ({ videoId, urls });
 
   it('tells a marked video as ours by its mark', () => {
-    const marks = { handle: null, videoIds: ['dQw4w9WgXcQ'] };
+    const marks = { handles: [], videoIds: ['dQw4w9WgXcQ'] };
     expect(
       youtubeVideoOwnReason(video('dQw4w9WgXcQ', ['https://youtu.be/dQw4w9WgXcQ']), marks),
     ).toBe('marked');
@@ -205,7 +205,7 @@ describe('the brand own videos (#3535)', () => {
   });
 
   it('tells a video as ours when an address names our channel, on letters and digits', () => {
-    const marks = { handle: '@acmestudio', videoIds: [] };
+    const marks = { handles: ['@other', '@acmestudio'], videoIds: [] };
     const named = video('aaaaaaaaaaa', [
       'https://youtu.be/aaaaaaaaaaa',
       'https://www.youtube.com/watch?v=aaaaaaaaaaa&ab_channel=Acme-Studio',
@@ -222,16 +222,17 @@ describe('the brand own videos (#3535)', () => {
   });
 
   it('a mark wins over the channel', () => {
-    const marks = { handle: '@acme', videoIds: ['aaaaaaaaaaa'] };
+    const marks = { handles: ['@acme'], videoIds: ['aaaaaaaaaaa'] };
     const v = video('aaaaaaaaaaa', ['https://www.youtube.com/watch?v=aaaaaaaaaaa&ab_channel=Acme']);
     expect(youtubeVideoOwnReason(v, marks)).toBe('marked');
   });
 
-  it("tells a page as ours when it is on our channel's handle", () => {
-    expect(isOwnYoutubePage({ channel: '@acme' }, '@acme')).toBe(true);
-    expect(isOwnYoutubePage({ channel: '@rival' }, '@acme')).toBe(false);
-    expect(isOwnYoutubePage({ channel: null }, '@acme')).toBe(false);
-    expect(isOwnYoutubePage({ channel: '@acme' }, null)).toBe(false);
+  it("tells a page as ours when it is on one of our channels' handles", () => {
+    expect(isOwnYoutubePage({ channel: '@acme' }, ['@acme'])).toBe(true);
+    expect(isOwnYoutubePage({ channel: '@acmetr' }, ['@acme', '@acmetr'])).toBe(true);
+    expect(isOwnYoutubePage({ channel: '@rival' }, ['@acme'])).toBe(false);
+    expect(isOwnYoutubePage({ channel: null }, ['@acme'])).toBe(false);
+    expect(isOwnYoutubePage({ channel: '@acme' }, [])).toBe(false);
   });
 
   it('splits videos and pages into ours and others, with totals', () => {
@@ -241,8 +242,12 @@ describe('the brand own videos (#3535)', () => {
       row('https://youtu.be/ccccccccccc', { totalCitations: 2 }),
       row('https://www.youtube.com/@Acme/videos', { totalCitations: 4 }),
       row('https://www.youtube.com/@Rival', { totalCitations: 1 }),
+      row('https://www.youtube.com/@AcmeTR', { totalCitations: 1 }),
     ]);
-    const owned = markOwnYoutube(groups, { handle: '@acme', videoIds: ['ccccccccccc'] });
+    const owned = markOwnYoutube(groups, {
+      handles: ['@acme', '@acmetr'],
+      videoIds: ['ccccccccccc'],
+    });
     expect(owned.videos.map((v) => [v.videoId, v.own])).toEqual([
       ['aaaaaaaaaaa', null],
       ['bbbbbbbbbbb', 'channel'],
@@ -250,6 +255,7 @@ describe('the brand own videos (#3535)', () => {
     ]);
     expect(owned.pages.map((p) => [p.channel, p.own])).toEqual([
       ['@acme', true],
+      ['@acmetr', true],
       ['@rival', false],
     ]);
     expect(youtubeSide(owned.videos, 'ours').map((v) => v.videoId)).toEqual([

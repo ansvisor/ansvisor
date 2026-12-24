@@ -1681,32 +1681,36 @@ export type Database = {
           brand_id: string
           channel_handle: string
           created_at: string
+          created_by: string | null
           organization_id: string
-          updated_at: string
-          updated_by: string | null
         }
         Insert: {
           brand_id: string
           channel_handle: string
           created_at?: string
+          created_by?: string | null
           organization_id: string
-          updated_at?: string
-          updated_by?: string | null
         }
         Update: {
           brand_id?: string
           channel_handle?: string
           created_at?: string
+          created_by?: string | null
           organization_id?: string
-          updated_at?: string
-          updated_by?: string | null
         }
         Relationships: [
           {
             foreignKeyName: "brand_youtube_channels_brand_id_fkey"
             columns: ["brand_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_youtube_channels_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
@@ -1714,13 +1718,6 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "brand_youtube_channels_updated_by_fkey"
-            columns: ["updated_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

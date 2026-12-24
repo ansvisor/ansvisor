@@ -123,11 +123,11 @@ It follows the page's filters, not the source choice. It reads only the citation
 Mark the videos that are yours to compare them with the rest:
 
 - **Mark as ours**, under a video's title, marks it for the selected brand; **Unmark** takes the mark off.
-- **Add your channel** saves your channel handle, such as @acme. Cited pages of that channel count as yours, and so does a video whose cited address names the channel. Other videos need **Mark as ours**.
+- **Add your channel** saves a channel handle, such as @acme; add each channel the brand runs, up to 10. **Edit** adds or removes them. Cited pages of those channels count as yours, and so does a video whose cited address names one of them. Other videos need **Mark as ours**.
 
 **All**, **Ours** and **Others** above the table narrow the videos and pages. **Our videos** and **Other videos** count each side's videos and citations. **Show** on a row lists the prompts citing that video most.
 
-Admins and Managers mark videos and set the channel; everyone else sees the marks. Marks belong to each brand, and the export has an **ours** column.
+Admins and Managers mark videos and set the channels; everyone else sees the marks. Marks belong to each brand, and the export has an **ours** column.
 
 ## The Decay tab
 

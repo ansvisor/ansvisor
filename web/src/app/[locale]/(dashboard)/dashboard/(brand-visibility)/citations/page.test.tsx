@@ -44,11 +44,13 @@ const {
   getBrandPrompts,
   getYoutubeOwnMarks,
   setYoutubeVideoOwn,
-  saveYoutubeChannel,
+  addYoutubeChannel,
+  removeYoutubeChannel,
 } = vi.hoisted(() => ({
   getYoutubeOwnMarks: vi.fn(),
   setYoutubeVideoOwn: vi.fn(async () => undefined),
-  saveYoutubeChannel: vi.fn(async (): Promise<string | null> => null),
+  addYoutubeChannel: vi.fn(async ({ handle }: { handle: string }) => handle.toLowerCase()),
+  removeYoutubeChannel: vi.fn(async () => undefined),
   getCitationGoogleVsAi: vi.fn(),
   getCitationDecay: vi.fn(),
   getCitationSocial: vi.fn(),
@@ -86,7 +88,11 @@ vi.mock('@/lib/visibility-reads', () => ({
   getBrandFilterOptions,
   getYoutubeOwnMarks,
 }));
-vi.mock('@/lib/actions/youtube-own', () => ({ setYoutubeVideoOwn, saveYoutubeChannel }));
+vi.mock('@/lib/actions/youtube-own', () => ({
+  setYoutubeVideoOwn,
+  addYoutubeChannel,
+  removeYoutubeChannel,
+}));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: () => ({ getActiveBrand: () => ({ id: 'b1', name: 'Acme', slug: 'acme' }) }),
 }));
@@ -353,9 +359,10 @@ beforeEach(() => {
   getCitationGaps.mockReset().mockResolvedValue(noGaps);
   getCitationOutreach.mockReset().mockResolvedValue(outreachList);
   getCitationYoutube.mockReset().mockResolvedValue(youtubeList);
-  getYoutubeOwnMarks.mockReset().mockResolvedValue({ handle: null, videoIds: [], canEdit: true });
+  getYoutubeOwnMarks.mockReset().mockResolvedValue({ handles: [], videoIds: [], canEdit: true });
   setYoutubeVideoOwn.mockClear();
-  saveYoutubeChannel.mockClear();
+  addYoutubeChannel.mockClear();
+  removeYoutubeChannel.mockClear();
   getCitationDecay.mockReset().mockResolvedValue(decayList);
   getCitationDecayDetail.mockReset().mockResolvedValue(decayDetail);
   getCitationGoogleVsAi.mockReset().mockResolvedValue(googleVsAiList);
@@ -1211,7 +1218,11 @@ describe('CitationsPage: YouTube', () => {
         },
       ],
     });
-    getYoutubeOwnMarks.mockResolvedValue({ handle: '@acme', videoIds: [], canEdit: true });
+    getYoutubeOwnMarks.mockResolvedValue({
+      handles: ['@acme', '@acmetr'],
+      videoIds: [],
+      canEdit: true,
+    });
     getCitationsOverview.mockResolvedValue(overview(7));
     await render('all');
     await act(async () => tab().click());
@@ -1228,7 +1239,30 @@ describe('CitationsPage: YouTube', () => {
     expect(container.querySelector('[data-youtube-sides]')!.textContent).toContain(
       '1 video · 3 citations',
     );
-    expect(container.textContent).toContain('Channel: @acme');
+    expect(container.textContent).toContain('Channels: @acme, @acmetr');
+
+    // Several channels: Edit lists them, adds one and removes one.
+    await act(async () => button('Edit')!.click());
+    const panel = document.body;
+    const input = panel.querySelector<HTMLInputElement>(
+      'input[aria-label="YouTube channel handle"]',
+    )!;
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      set.call(input, '@AcmeDE');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () =>
+      [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Add')!.click(),
+    );
+    expect(addYoutubeChannel).toHaveBeenCalledWith({ brandId: 'b1', handle: '@AcmeDE' });
+    expect(container.textContent).toContain('Channels: @acme, @acmede, @acmetr');
+    await act(async () =>
+      panel.querySelector<HTMLButtonElement>('button[aria-label="Remove @acmetr"]')!.click(),
+    );
+    expect(removeYoutubeChannel).toHaveBeenCalledWith({ brandId: 'b1', handle: '@acmetr' });
+    expect(container.textContent).toContain('Channels: @acme, @acmede');
+    expect(container.textContent).not.toContain('@acmetr');
 
     await act(async () =>
       rowOf(VIDEO)!.querySelector<HTMLButtonElement>('[data-youtube-mark]')!.click(),
@@ -1249,7 +1283,7 @@ describe('CitationsPage: YouTube', () => {
   });
 
   it('shows no mark buttons to a member who cannot edit', async () => {
-    getYoutubeOwnMarks.mockResolvedValue({ handle: null, videoIds: [VIDEO], canEdit: false });
+    getYoutubeOwnMarks.mockResolvedValue({ handles: [], videoIds: [VIDEO], canEdit: false });
     getCitationsOverview.mockResolvedValue(overview(7));
     await render('all');
     await act(async () => tab().click());

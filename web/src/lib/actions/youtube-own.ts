@@ -3,11 +3,15 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { assertWritable } from '@/lib/subscription-guard';
-import { normalizeYoutubeHandle, type YoutubeOwnMarks } from '@/lib/citations/youtube';
+import {
+  normalizeYoutubeHandle,
+  YOUTUBE_CHANNELS_MAX,
+  type YoutubeOwnMarks,
+} from '@/lib/citations/youtube';
 
 /**
  * Citations › YouTube, "Mark as ours" (#3535, 00696): the videos a brand
- * marked as its own and its channel handle. Read and saved as the signed-in
+ * marked as its own and its channel handles (a brand may run several). Read and saved as the signed-in
  * person, so the tables' policies keep them to brands they can reach, and
  * writes to their workspace's Admins and Managers. No admin client, and no
  * call to YouTube: the marks are matched against stored citations on read.
@@ -70,12 +74,12 @@ async function editableBrand(
 export async function getYoutubeOwnMarks(brandId: string): Promise<YoutubeOwnState> {
   const id = brandInput.parse(brandId);
   const { supabase, role } = await signedIn();
-  const [channel, videos] = await Promise.all([
+  const [channels, videos] = await Promise.all([
     supabase
       .from('brand_youtube_channels')
       .select('channel_handle')
       .eq('brand_id', id)
-      .maybeSingle(),
+      .order('channel_handle', { ascending: true }),
     supabase
       .from('brand_youtube_videos')
       .select('video_id')
@@ -84,14 +88,14 @@ export async function getYoutubeOwnMarks(brandId: string): Promise<YoutubeOwnSta
       .limit(MARKED_MAX),
   ]);
   const canEdit = EDITORS.has(String(role));
-  for (const res of [channel, videos]) {
+  for (const res of [channels, videos]) {
     if (res.error) {
-      if (MISSING_TABLE.has(res.error.code)) return { handle: null, videoIds: [], canEdit: false };
+      if (MISSING_TABLE.has(res.error.code)) return { handles: [], videoIds: [], canEdit: false };
       throw new Error(res.error.message);
     }
   }
   return {
-    handle: channel.data?.channel_handle ?? null,
+    handles: (channels.data ?? []).map((row) => row.channel_handle),
     videoIds: (videos.data ?? []).map((row) => row.video_id),
     canEdit,
   };
@@ -133,39 +137,67 @@ export async function setYoutubeVideoOwn({
 }
 
 /**
- * Saves the brand's channel handle (`@name`, a name, or a channel address),
- * or clears it when empty. Answers the handle as stored. Admins and Managers only.
+ * Adds one of the brand's channels (`@name`, a name, or a channel address),
+ * up to YOUTUBE_CHANNELS_MAX. Answers the handle as stored; adding one the
+ * brand has is a no-op. Admins and Managers only.
  */
-export async function saveYoutubeChannel({
+export async function addYoutubeChannel({
   brandId,
   handle,
 }: {
   brandId: string;
   handle: string;
-}): Promise<string | null> {
+}): Promise<string> {
   await assertWritable({ brandId });
   const id = brandInput.parse(brandId);
-  const typed = z.string().max(200).parse(handle).trim();
-  const normalized = typed ? normalizeYoutubeHandle(typed) : null;
-  if (typed && !normalized) throw new Error('Invalid YouTube handle');
+  const normalized = normalizeYoutubeHandle(z.string().max(200).parse(handle));
+  if (!normalized) throw new Error('Invalid YouTube handle');
   const { supabase, user, role, organizationId } = await signedIn();
-  if (!EDITORS.has(String(role))) throw new Error('Only Admins and Managers set the channel');
+  if (!EDITORS.has(String(role))) throw new Error('Only Admins and Managers set channels');
   const brand = await editableBrand(supabase, id, organizationId);
 
-  if (!normalized) {
-    const { error } = await supabase.from('brand_youtube_channels').delete().eq('brand_id', brand);
-    if (error) throw new Error(error.message);
-    return null;
-  }
+  const { data: kept, error: readError } = await supabase
+    .from('brand_youtube_channels')
+    .select('channel_handle')
+    .eq('brand_id', brand);
+  if (readError) throw new Error(readError.message);
+  const handles = (kept ?? []).map((row) => row.channel_handle);
+  if (handles.includes(normalized)) return normalized;
+  if (handles.length >= YOUTUBE_CHANNELS_MAX) throw new Error('Too many YouTube channels');
+
   const { error } = await supabase.from('brand_youtube_channels').upsert(
     {
       brand_id: brand,
       organization_id: organizationId,
       channel_handle: normalized,
-      updated_by: user.id,
+      created_by: user.id,
     },
-    { onConflict: 'brand_id' },
+    { onConflict: 'brand_id,channel_handle', ignoreDuplicates: true },
   );
   if (error) throw new Error(error.message);
   return normalized;
+}
+
+/** Removes one of the brand's channels. Admins and Managers only. */
+export async function removeYoutubeChannel({
+  brandId,
+  handle,
+}: {
+  brandId: string;
+  handle: string;
+}): Promise<void> {
+  await assertWritable({ brandId });
+  const id = brandInput.parse(brandId);
+  const normalized = normalizeYoutubeHandle(z.string().max(200).parse(handle));
+  if (!normalized) throw new Error('Invalid YouTube handle');
+  const { supabase, role, organizationId } = await signedIn();
+  if (!EDITORS.has(String(role))) throw new Error('Only Admins and Managers set channels');
+  const brand = await editableBrand(supabase, id, organizationId);
+
+  const { error } = await supabase
+    .from('brand_youtube_channels')
+    .delete()
+    .eq('brand_id', brand)
+    .eq('channel_handle', normalized);
+  if (error) throw new Error(error.message);
 }

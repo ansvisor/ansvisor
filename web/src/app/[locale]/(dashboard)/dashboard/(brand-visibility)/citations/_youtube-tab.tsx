@@ -3,20 +3,33 @@
 import { Fragment, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { ChevronDown, ChevronRight, ExternalLink, Loader2, PlaySquare, Plus } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronRight,
+  ExternalLink,
+  Loader2,
+  PlaySquare,
+  Plus,
+  X,
+} from 'lucide-react';
 import type {
   CitationsFilters,
   CitationYoutube,
   CitationYoutubePrompt,
 } from '@/lib/actions/citations';
 import {
+  YOUTUBE_CHANNELS_MAX,
   youtubeSideTotals,
   type OwnedYoutubePage,
   type OwnedYoutubeVideo,
   type YoutubeSide,
 } from '@/lib/citations/youtube';
 import type { YoutubeOwnState } from '@/lib/actions/youtube-own';
-import { saveYoutubeChannel, setYoutubeVideoOwn } from '@/lib/actions/youtube-own';
+import {
+  addYoutubeChannel,
+  removeYoutubeChannel,
+  setYoutubeVideoOwn,
+} from '@/lib/actions/youtube-own';
 import { getCitationYoutubePrompts } from '@/lib/visibility-reads';
 import { useCaughtErrorText } from '@/hooks/use-server-error';
 import { PlatformsCell } from '@/components/citations/source-cells';
@@ -277,9 +290,9 @@ function PagesTable({ pages }: { pages: OwnedYoutubePage[] }) {
 }
 
 /**
- * The brand's channel handle (00696): an Admin or a Manager sets or clears
- * it; everyone else sees it. Its cited pages and the videos whose address
- * names it count as ours.
+ * The brand's channel handles (00696): an Admin or a Manager adds or removes
+ * them, up to YOUTUBE_CHANNELS_MAX; everyone else sees them. Their cited
+ * pages and the videos whose address names one of them count as ours.
  */
 function ChannelControl({
   brandId,
@@ -292,89 +305,124 @@ function ChannelControl({
 }) {
   const t = useTranslations('citations.page.youtube');
   const caughtError = useCaughtErrorText();
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState(own.handle ?? '');
-  const [saving, setSaving] = useState(false);
+  const [draft, setDraft] = useState('');
+  // The handle being added or removed ('' while adding a typed one).
+  const [busy, setBusy] = useState<string | null>(null);
+  const { handles } = own;
+  const listed = handles.join(', ');
 
   if (!own.canEdit) {
-    return own.handle ? (
-      <span className="text-xs text-muted-foreground">
-        {t('channelIs', { handle: own.handle })}
+    return handles.length ? (
+      <span className="max-w-[260px] truncate text-xs text-muted-foreground" title={listed}>
+        {t('channelsAre', { handles: listed })}
       </span>
     ) : null;
   }
 
-  const save = async (value: string) => {
-    setSaving(true);
+  const add = async () => {
+    setBusy('');
     try {
-      const handle = await saveYoutubeChannel({ brandId, handle: value });
-      onOwnChange({ ...own, handle });
-      setDraft(handle ?? '');
-      setOpen(false);
-      toast.success(handle ? t('channelSaved', { handle }) : t('channelCleared'));
+      const handle = await addYoutubeChannel({ brandId, handle: draft });
+      onOwnChange({
+        ...own,
+        handles: handles.includes(handle) ? handles : [...handles, handle].sort(),
+      });
+      setDraft('');
+      toast.success(t('channelSaved', { handle }));
     } catch (err) {
-      toast.error(caughtError(err, t('channelFailed')));
+      toast.error(caughtError(err, t('channelFailed', { max: YOUTUBE_CHANNELS_MAX })));
     } finally {
-      setSaving(false);
+      setBusy(null);
     }
   };
 
+  const remove = async (handle: string) => {
+    setBusy(handle);
+    try {
+      await removeYoutubeChannel({ brandId, handle });
+      onOwnChange({ ...own, handles: handles.filter((h) => h !== handle) });
+      toast.success(t('channelCleared', { handle }));
+    } catch (err) {
+      toast.error(caughtError(err, t('channelRemoveFailed')));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const full = handles.length >= YOUTUBE_CHANNELS_MAX;
   return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (next) setDraft(own.handle ?? '');
-      }}
-    >
-      <PopoverTrigger
-        render={<Button variant="outline" size="sm" className="h-7 max-w-[220px] gap-1 text-xs" />}
-        data-action="citations.youtube.channel"
-      >
-        <span className="truncate">
-          {own.handle ? t('channelIs', { handle: own.handle }) : t('addChannel')}
+    <div className="flex min-w-0 items-center gap-2">
+      {handles.length > 0 && (
+        <span className="max-w-[220px] truncate text-xs text-muted-foreground" title={listed}>
+          {t('channelsAre', { handles: listed })}
         </span>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-[300px] max-w-[calc(100vw-2rem)] space-y-3">
-        <form
-          className="space-y-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void save(draft);
-          }}
+      )}
+      <Popover onOpenChange={(next) => next && setDraft('')}>
+        <PopoverTrigger
+          render={<Button variant="outline" size="sm" className="h-7 shrink-0 gap-1 text-xs" />}
+          data-action="citations.youtube.channels"
         >
-          <label htmlFor="youtube-channel-handle" className="text-sm font-medium">
-            {t('channelLabel')}
-          </label>
-          <Input
-            id="youtube-channel-handle"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder={t('channelPlaceholder')}
-            autoComplete="off"
-            className="h-8 text-sm"
-          />
-          <p className="text-xs text-muted-foreground">{t('channelHint')}</p>
-          <div className="flex justify-end gap-2">
-            {own.handle && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={saving}
-                onClick={() => void save('')}
-              >
-                {t('remove')}
+          {handles.length ? t('editChannels') : t('addChannel')}
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-[300px] max-w-[calc(100vw-2rem)] space-y-3">
+          <p className="text-sm font-medium">{t('channelLabel')}</p>
+          {handles.length > 0 && (
+            <ul className="flex flex-col gap-1" data-youtube-channels>
+              {handles.map((handle) => (
+                <li
+                  key={handle}
+                  className="flex items-center justify-between gap-2 rounded-md border px-2 py-1 text-sm"
+                >
+                  <span className="min-w-0 truncate">{handle}</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6 shrink-0"
+                    disabled={busy !== null}
+                    aria-label={t('removeChannel', { handle })}
+                    title={t('removeChannel', { handle })}
+                    onClick={() => void remove(handle)}
+                  >
+                    {busy === handle ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                    ) : (
+                      <X className="h-3.5 w-3.5" aria-hidden />
+                    )}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <form
+            className="space-y-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void add();
+            }}
+          >
+            <div className="flex gap-2">
+              <Input
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                placeholder={t('channelPlaceholder')}
+                aria-label={t('channelInput')}
+                autoComplete="off"
+                disabled={full}
+                className="h-8 min-w-0 flex-1 text-sm"
+              />
+              <Button type="submit" size="sm" disabled={busy !== null || full || !draft.trim()}>
+                {busy === '' && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+                {t('add')}
               </Button>
-            )}
-            <Button type="submit" size="sm" disabled={saving || !draft.trim()}>
-              {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
-              {t('save')}
-            </Button>
-          </div>
-        </form>
-      </PopoverContent>
-    </Popover>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {full ? t('channelsFull', { max: YOUTUBE_CHANNELS_MAX }) : t('channelHint')}
+            </p>
+          </form>
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }
 

@@ -188,7 +188,7 @@ describe('POST /api/visibility/read', () => {
   });
 
   it("runs Citations' YouTube marks: the brand's own videos and channel", async () => {
-    const marks = { handle: '@acme', videoIds: ['dQw4w9WgXcQ'], canEdit: true };
+    const marks = { handles: ['@acme', '@acmetr'], videoIds: ['dQw4w9WgXcQ'], canEdit: true };
     reads.getYoutubeOwnMarks.mockResolvedValue(marks);
     const res = await post({ read: 'citationYoutubeOwn', args: [BRAND] });
     expect(res.status).toBe(200);

@@ -241,21 +241,24 @@ export function youtubeAddressChannel(raw: string): string | null {
   return name ? name : null;
 }
 
+/** The most channels a brand keeps. */
+export const YOUTUBE_CHANNELS_MAX = 10;
+
 /** The brand's marks, as the tab reads them. */
 export interface YoutubeOwnMarks {
-  /** The channel handle, `@name`, or null. */
-  handle: string | null;
+  /** The brand's channel handles, `@name`; a brand may run several. */
+  handles: string[];
   /** The videos marked as ours, by id. */
   videoIds: string[];
 }
 
-/** Why a video is ours: marked by hand, or its address names our channel. */
+/** Why a video is ours: marked by hand, or its address names one of our channels. */
 export type YoutubeOwnReason = 'marked' | 'channel';
 
 /**
  * Whether a cited video is the brand's: marked by hand, or one of its stored
- * addresses names the brand's channel (`ab_channel`, compared on letters and
- * digits, so `ab_channel=Acme Studio` is `@acmestudio`). A watch address
+ * addresses names one of the brand's channels (`ab_channel`, compared on
+ * letters and digits, so `ab_channel=Acme Studio` is `@acmestudio`). A watch address
  * without that parameter can't tell its channel: such a video is ours only
  * when marked.
  */
@@ -264,22 +267,18 @@ export function youtubeVideoOwnReason(
   marks: YoutubeOwnMarks,
 ): YoutubeOwnReason | null {
   if (marks.videoIds.includes(video.videoId)) return 'marked';
-  if (!marks.handle) return null;
-  const key = channelKey(marks.handle);
-  if (!key) return null;
+  const keys = new Set(marks.handles.map(channelKey).filter(Boolean));
+  if (keys.size === 0) return null;
   for (const url of video.urls) {
     const name = youtubeAddressChannel(url);
-    if (name && channelKey(name) === key) return 'channel';
+    if (name && keys.has(channelKey(name))) return 'channel';
   }
   return null;
 }
 
-/** Whether a cited channel, playlist or other page is on the brand's channel (`youtube.com/@name/…`). */
-export function isOwnYoutubePage(
-  page: Pick<YoutubePage, 'channel'>,
-  handle: string | null,
-): boolean {
-  return !!handle && page.channel === handle;
+/** Whether a cited channel, playlist or other page is on one of the brand's channels (`youtube.com/@name/…`). */
+export function isOwnYoutubePage(page: Pick<YoutubePage, 'channel'>, handles: string[]): boolean {
+  return !!page.channel && handles.includes(page.channel);
 }
 
 export interface OwnedYoutubeVideo extends YoutubeVideo {
@@ -288,7 +287,7 @@ export interface OwnedYoutubeVideo extends YoutubeVideo {
 }
 
 export interface OwnedYoutubePage extends YoutubePage {
-  /** On the brand's channel. */
+  /** On one of the brand's channels. */
   own: boolean;
 }
 
@@ -300,11 +299,11 @@ export function markOwnYoutube(
   groups: YoutubeGroups,
   marks: YoutubeOwnMarks | null,
 ): { videos: OwnedYoutubeVideo[]; pages: OwnedYoutubePage[] } {
-  const none: YoutubeOwnMarks = { handle: null, videoIds: [] };
+  const none: YoutubeOwnMarks = { handles: [], videoIds: [] };
   const used = marks ?? none;
   return {
     videos: groups.videos.map((video) => ({ ...video, own: youtubeVideoOwnReason(video, used) })),
-    pages: groups.pages.map((page) => ({ ...page, own: isOwnYoutubePage(page, used.handle) })),
+    pages: groups.pages.map((page) => ({ ...page, own: isOwnYoutubePage(page, used.handles) })),
   };
 }
 

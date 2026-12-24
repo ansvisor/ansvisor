@@ -93784,9 +93784,10 @@ notify pgrst, 'reload schema';
 -- Citations › YouTube (#3616) lists the videos AI answers cite. A brand now
 -- tells which are its own, so the tab can show "our videos" against the rest:
 --
---   * brand_youtube_channels: one row per brand, its YouTube channel handle
---     (`@name`, lowercased). Every cited `youtube.com/@name/...` page is the
---     brand's, and so is a video whose stored address names that channel.
+--   * brand_youtube_channels: the brand's YouTube channel handles (`@name`,
+--     lowercased), one row each: a brand may run several channels. Every
+--     cited `youtube.com/@name/...` page is the brand's, and so is a video
+--     whose stored address names one of them.
 --   * brand_youtube_videos: the videos an Admin or a Manager marked as the
 --     brand's own, by their 11-character id.
 --
@@ -93799,32 +93800,27 @@ notify pgrst, 'reload schema';
 
 set lock_timeout = '5s';
 
--- ── The channel handle ──────────────────────────────────────────────────────
+-- ── The channel handles ─────────────────────────────────────────────────────
 
 create table if not exists public.brand_youtube_channels (
-  brand_id uuid primary key references public.brands (id) on delete cascade,
+  brand_id uuid not null references public.brands (id) on delete cascade,
   organization_id uuid not null references public.organizations (id) on delete cascade,
   -- `@name`, lowercased, as YouTube matches handles.
   channel_handle text not null
     constraint brand_youtube_channels_handle check (
       channel_handle ~ '^@[^/?#[:space:]]{3,30}$' and channel_handle = lower(channel_handle)
     ),
-  updated_by uuid references public.profiles (id) on delete set null,
+  created_by uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  primary key (brand_id, channel_handle)
 );
 
 create index if not exists brand_youtube_channels_org_idx
   on public.brand_youtube_channels (organization_id);
 
-drop trigger if exists trg_brand_youtube_channels_updated_at on public.brand_youtube_channels;
-create trigger trg_brand_youtube_channels_updated_at
-  before update on public.brand_youtube_channels
-  for each row execute function public.handle_updated_at();
-
 alter table public.brand_youtube_channels enable row level security;
 revoke all on table public.brand_youtube_channels from anon, authenticated;
-grant select, insert, update, delete on table public.brand_youtube_channels to authenticated;
+grant select, insert, delete on table public.brand_youtube_channels to authenticated;
 grant all on table public.brand_youtube_channels to service_role;
 
 drop policy if exists "brand_youtube_channels: member read" on public.brand_youtube_channels;
@@ -93839,32 +93835,6 @@ create policy "brand_youtube_channels: admin/manager insert"
   on public.brand_youtube_channels
   for insert
   to authenticated
-  with check (
-    brand_id in (
-      select b.id
-      from public.brands b
-      join public.profiles p on p.organization_id = b.organization_id
-      where p.id = auth.uid()
-        and p.role in ('admin', 'manager')
-        and b.organization_id = brand_youtube_channels.organization_id
-    )
-    and public.can_access_brand(brand_id)
-  );
-
-drop policy if exists "brand_youtube_channels: admin/manager update" on public.brand_youtube_channels;
-create policy "brand_youtube_channels: admin/manager update"
-  on public.brand_youtube_channels
-  for update
-  to authenticated
-  using (
-    brand_id in (
-      select b.id
-      from public.brands b
-      join public.profiles p on p.organization_id = b.organization_id
-      where p.id = auth.uid() and p.role in ('admin', 'manager')
-    )
-    and public.can_access_brand(brand_id)
-  )
   with check (
     brand_id in (
       select b.id
@@ -93897,7 +93867,7 @@ create or replace trigger brand_youtube_channels_refuse_demo_brand_writes
   for each row execute function public.refuse_demo_brand_writes();
 
 comment on table public.brand_youtube_channels is
-  'Citations › YouTube (00696): a brand''s YouTube channel handle. Cited youtube.com/@handle pages, and videos whose stored address names the channel, count as the brand''s own.';
+  'Citations › YouTube (00696): a brand''s YouTube channel handles, one row each. Cited youtube.com/@handle pages, and videos whose stored address names one of the channels, count as the brand''s own.';
 
 -- ── Videos marked as ours ───────────────────────────────────────────────────
 

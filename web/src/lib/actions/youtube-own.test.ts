@@ -66,7 +66,7 @@ vi.mock('@/lib/subscription-guard', () => ({
   },
 }));
 
-const { getYoutubeOwnMarks, setYoutubeVideoOwn, saveYoutubeChannel } =
+const { getYoutubeOwnMarks, setYoutubeVideoOwn, addYoutubeChannel, removeYoutubeChannel } =
   await import('./youtube-own');
 
 beforeEach(() => {
@@ -81,7 +81,11 @@ beforeEach(() => {
       { id: OTHER_BRAND, organization_id: 'org-2', is_demo: false },
       { id: DEMO, organization_id: 'org-1', is_demo: true },
     ],
-    brand_youtube_channels: [{ brand_id: BRAND, channel_handle: '@acme' }],
+    brand_youtube_channels: [
+      { brand_id: BRAND, channel_handle: '@acme' },
+      { brand_id: BRAND, channel_handle: '@acmetr' },
+      { brand_id: OTHER_BRAND, channel_handle: '@rival' },
+    ],
     brand_youtube_videos: [
       { brand_id: BRAND, video_id: 'dQw4w9WgXcQ' },
       { brand_id: OTHER_BRAND, video_id: 'aaaaaaaaaaa' },
@@ -90,9 +94,9 @@ beforeEach(() => {
 });
 
 describe('getYoutubeOwnMarks', () => {
-  it("reads the brand's handle and marked videos, and whether the person may edit", async () => {
+  it("reads the brand's handles and marked videos, and whether the person may edit", async () => {
     expect(await getYoutubeOwnMarks(BRAND)).toEqual({
-      handle: '@acme',
+      handles: ['@acme', '@acmetr'],
       videoIds: ['dQw4w9WgXcQ'],
       canEdit: true,
     });
@@ -102,7 +106,7 @@ describe('getYoutubeOwnMarks', () => {
 
   it('reads no marks on a database without the tables', async () => {
     db.missing = true;
-    expect(await getYoutubeOwnMarks(BRAND)).toEqual({ handle: null, videoIds: [], canEdit: false });
+    expect(await getYoutubeOwnMarks(BRAND)).toEqual({ handles: [], videoIds: [], canEdit: false });
   });
 
   it('refuses a brand id that is not one', async () => {
@@ -166,10 +170,10 @@ describe('setYoutubeVideoOwn', () => {
   });
 });
 
-describe('saveYoutubeChannel', () => {
-  it('saves the handle as stored, from a channel address', async () => {
+describe('addYoutubeChannel and removeYoutubeChannel', () => {
+  it('adds another channel as stored, from a channel address', async () => {
     expect(
-      await saveYoutubeChannel({
+      await addYoutubeChannel({
         brandId: BRAND,
         handle: 'https://www.youtube.com/@AcmeStudio/videos',
       }),
@@ -183,29 +187,61 @@ describe('saveYoutubeChannel', () => {
           brand_id: BRAND,
           organization_id: 'org-1',
           channel_handle: '@acmestudio',
-          updated_by: 'user-1',
+          created_by: 'user-1',
         },
       }),
     ]);
   });
 
-  it('clears the handle when empty', async () => {
-    expect(await saveYoutubeChannel({ brandId: BRAND, handle: '  ' })).toBeNull();
+  it('adds a channel the brand has as a no-op', async () => {
+    expect(await addYoutubeChannel({ brandId: BRAND, handle: '@ACME' })).toBe('@acme');
+    expect(db.writes).toEqual([]);
+  });
+
+  it('stops at the most channels a brand keeps', async () => {
+    db.tables.brand_youtube_channels = Array.from({ length: 10 }, (_, i) => ({
+      brand_id: BRAND,
+      channel_handle: `@acme${i}`,
+    }));
+    await expect(addYoutubeChannel({ brandId: BRAND, handle: '@another' })).rejects.toThrow(
+      'Too many YouTube channels',
+    );
+    expect(db.writes).toEqual([]);
+  });
+
+  it("removes one of this brand's channels only", async () => {
+    await removeYoutubeChannel({ brandId: BRAND, handle: '@AcmeTR' });
+    expect(db.guarded).toEqual([{ brandId: BRAND }]);
     expect(db.writes).toEqual([
       expect.objectContaining({
         op: 'delete',
         table: 'brand_youtube_channels',
-        filters: [['brand_id', BRAND]],
+        filters: [
+          ['brand_id', BRAND],
+          ['channel_handle', '@acmetr'],
+        ],
       }),
     ]);
   });
 
-  it('refuses what is not a handle, and a non-editor', async () => {
-    await expect(saveYoutubeChannel({ brandId: BRAND, handle: 'acme studio' })).rejects.toThrow(
+  it('refuses what is not a handle, a non-editor, another workspace and the demo', async () => {
+    await expect(addYoutubeChannel({ brandId: BRAND, handle: 'acme studio' })).rejects.toThrow(
       'Invalid YouTube handle',
     );
+    await expect(addYoutubeChannel({ brandId: BRAND, handle: '' })).rejects.toThrow(
+      'Invalid YouTube handle',
+    );
+    await expect(addYoutubeChannel({ brandId: OTHER_BRAND, handle: '@acme' })).rejects.toThrow(
+      'Brand not found',
+    );
+    await expect(removeYoutubeChannel({ brandId: DEMO, handle: '@acme' })).rejects.toThrow(
+      'Brand not found',
+    );
     db.role = 'member';
-    await expect(saveYoutubeChannel({ brandId: BRAND, handle: '@acme' })).rejects.toThrow(
+    await expect(addYoutubeChannel({ brandId: BRAND, handle: '@acme' })).rejects.toThrow(
+      'Only Admins and Managers',
+    );
+    await expect(removeYoutubeChannel({ brandId: BRAND, handle: '@acme' })).rejects.toThrow(
       'Only Admins and Managers',
     );
     expect(db.writes).toEqual([]);
