@@ -86,6 +86,10 @@ describe('WhatAiSays', () => {
     );
     expect(quotes()).toEqual(['Sizing runs narrow.']);
     expect(container.textContent).toContain('Gemini · best shoes for wide feet · Dec 18');
+    // The whole prompt, wrapped, never cut on a narrow page (owner, 24 Dec 2026).
+    const source = container.querySelector('[data-slot="what-ai-says-source"]')!;
+    expect(source.className).toContain('break-words');
+    expect(source.className).not.toContain('truncate');
   });
 
   it('sends a criticism to the Action Center with Fix', async () => {
