@@ -4,8 +4,8 @@ route: /dashboard/prompts/topics
 keywords: [topics, topic, add topic, go to suggestions, from ai searches, delete topic, rename topic, manage topics, export topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics, search console topics, google analytics topics]
 synonyms: [themes, prompt groups, clusters, categories]
 plan: all
-updated: 2026-12-22
-last_checked: 2026-12-11
+updated: 2026-12-24
+last_checked: 2026-12-24
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ sources: [docs/guides/topics.mdx, docs/guides/prompts.mdx, docs/guides/add-your-
 
 The **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. You add, rename and delete topics right here, in **Manage topics** (see below).
 
-The tab uses the page's date range (24h, 7d, 30d, 90d or custom) and opens on the last 24 hours. It has no Location selector, because topics aren't split by location.
+The tab uses the page's date range (24h, 7d, 30d, 90d or custom), at the top of the leaderboard beside its views, and opens on the last 24 hours. It sets the cards at the top too. It has no Location selector, because topics aren't split by location.
 
 ## The cards at the top
 
@@ -41,7 +41,7 @@ Click **Prompts**, **Visibility**, **SoV**, **Mentions**, **Citations** or **Las
 
 ## The buttons beside the tabs
 
-At the right of the tabs, after the date range:
+At the right of the tabs:
 
 - **Export CSV**, the download icon, downloads the leaderboard as a CSV file. With no topics yet it's off, and its label says why.
 - **Manage topics**, the sliders icon, opens a panel on the side of this tab to add, rename and delete topics.

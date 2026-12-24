@@ -5626,7 +5626,7 @@
         "track a search"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-24",
       "sections": [
         {
           "heading": null,
@@ -5654,7 +5654,7 @@
         },
         {
           "heading": "Add from suggestions",
-          "text": "Switch the list to **Suggestions**, beside the date range. Add one suggestion with its **+** button, or every listed one with **Track All**. Click the pencil beside a suggestion to edit its words first.\n\nTo get prompts for chosen topics, click **By topic**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**."
+          "text": "Switch the list to **Suggestions**, beside **Tracked**. Add one suggestion with its **+** button, or every listed one with **Track All**. Click the pencil beside a suggestion to edit its words first.\n\nTo get prompts for chosen topics, click **By topic**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**."
         },
         {
           "heading": "You pick the platforms every time",
@@ -6219,7 +6219,7 @@
         },
         {
           "heading": "Pick the date range",
-          "text": "The tab uses the **Prompts** page's date range: 24h, 7d, 30d, 90d or custom. It opens on 7d, because one day of answers holds few searches; a range you picked on another tab carries over. The tab has no **Location** filter: it shows the searches from every location you track."
+          "text": "The tab uses the **Prompts** page's date range: 24h, 7d, 30d, 90d or custom, at the top of the tab's table, beside its views. It opens on 7d, because one day of answers holds few searches; a range you picked on another tab carries over. The tab has no **Location** filter: it shows the searches from every location you track."
         }
       ]
     },
@@ -6291,11 +6291,11 @@
         "categories"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-24",
       "sections": [
         {
           "heading": null,
-          "text": "**Topics** is a tab of the **Prompts** page, after **Tracked** and **Suggestions**; the number beside it is how many topics your brand has. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.\n\nThe **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. You add, rename and delete topics right here, in **Manage topics** (see below).\n\nThe tab uses the page's date range (24h, 7d, 30d, 90d or custom) and opens on the last 24 hours. It has no Location selector, because topics aren't split by location."
+          "text": "**Topics** is a tab of the **Prompts** page, after **Tracked** and **Suggestions**; the number beside it is how many topics your brand has. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.\n\nThe **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. You add, rename and delete topics right here, in **Manage topics** (see below).\n\nThe tab uses the page's date range (24h, 7d, 30d, 90d or custom), at the top of the leaderboard beside its views, and opens on the last 24 hours. It sets the cards at the top too. It has no Location selector, because topics aren't split by location."
         },
         {
           "heading": "The cards at the top",
@@ -6307,7 +6307,7 @@
         },
         {
           "heading": "The buttons beside the tabs",
-          "text": "At the right of the tabs, after the date range:\n\n- **Export CSV**, the download icon, downloads the leaderboard as a CSV file. With no topics yet it's off, and its label says why.\n- **Manage topics**, the sliders icon, opens a panel on the side of this tab to add, rename and delete topics.\n- **Add Topic** opens the same panel, ready to type a new topic's name. Only admins and managers see it.\n\nThe two icons show their names when you point at them or move to them with the keyboard."
+          "text": "At the right of the tabs:\n\n- **Export CSV**, the download icon, downloads the leaderboard as a CSV file. With no topics yet it's off, and its label says why.\n- **Manage topics**, the sliders icon, opens a panel on the side of this tab to add, rename and delete topics.\n- **Add Topic** opens the same panel, ready to type a new topic's name. Only admins and managers see it.\n\nThe two icons show their names when you point at them or move to them with the keyboard."
         },
         {
           "heading": "A topic's page",
@@ -6352,6 +6352,13 @@
       "title": "Tracked Prompts list, statuses and columns",
       "route": "/dashboard/prompts/tracked",
       "keywords": [
+        "focus mode",
+        "full screen",
+        "fullscreen",
+        "hide the menu",
+        "bigger table",
+        "more rows",
+        "exit focus mode",
         "select all matching",
         "select all prompts",
         "every page",
@@ -6497,7 +6504,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics** and **Fan-outs**, with the date range at their right. A range you pick carries over to Topics and Fan-outs."
+          "text": "**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics** and **Fan-outs**. The date range sits in the table's toolbar, right after **Table**, **Locations** and **Board**. A range you pick carries over to Topics and Fan-outs."
         },
         {
           "heading": "What a prompt is, and the guide",
@@ -6513,11 +6520,11 @@
         },
         {
           "heading": "Where the page's actions are",
-          "text": "You manage the brand's prompts on this page. At the right of the tabs, after the date range:\n\n- **Export CSV**, the download icon, downloads the list.\n- The **…** menu (More actions) holds **Plan & usage**, which opens your plan and billing, and **Show usage**, which opens cards with this brand's active and total prompts, and your account's prompt locations and slots left. Click a brand card to filter the table; **Hide** folds them away.\n- Admins and managers have **Add prompt** last.\n\nWhen your prompt locations are nearly or fully used, a line under the filters says so, with **Plan & usage**, and the menu says so under **Show usage**. Once your plan has ended, the line says so instead, since nothing is tracked until you choose a plan.\n\nThe **Location** filter, for a brand tracked in more than one place, sits in the table's filter row, after the platform filter."
+          "text": "You manage the brand's prompts on this page. At the right of the tabs:\n\n- **Export CSV**, the download icon, downloads the list.\n- The **…** menu (More actions) holds **Plan & usage**, which opens your plan and billing, and **Show usage**, which opens cards with this brand's active and total prompts, and your account's prompt locations and slots left. Click a brand card to filter the table; **Hide** folds them away.\n- Admins and managers have **Add prompt** last.\n\nWhen your prompt locations are nearly or fully used, a line under the filters says so, with **Plan & usage**, and the menu says so under **Show usage**. Once your plan has ended, the line says so instead, since nothing is tracked until you choose a plan.\n\nThe **Location** filter, for a brand tracked in more than one place, sits in the table's filter row, after the platform filter."
         },
         {
           "heading": "The table's toolbar",
-          "text": "The toolbar above the table has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) at the left and the search button (**Search prompts**) at the right, which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, the platform filter (**All platforms**), **Location**, the funnel stage, **Tags** and **Work**. **Suggest prompts** is always at the right end.\n\nWhen the window or an open menu leaves too little room, filters move from the end into **More**, **Work** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on."
+          "text": "The toolbar above the table has two lines that never wrap:\n\n- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) and the date range at the left; at the right, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.\n- **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, the platform filter (**All platforms**), **Location**, the funnel stage, **Tags** and **Work**. **Suggest prompts** is always at the right end.\n\nWhen the window or an open menu leaves too little room, filters move from the end into **More**, **Work** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on."
         },
         {
           "heading": "Prompt statuses",
@@ -6562,6 +6569,10 @@
         {
           "heading": "The toolbar stays in sight",
           "text": "On a computer, the toolbar above the table (the views, the search, the filters and the count) stays at the top of the window while you scroll down the page (sticky toolbar). Under it, the table's column headers stay pinned while its rows scroll, so you always see what each figure is and which filters are on. On a phone, the toolbar scrolls away with the page to leave room for the rows."
+        },
+        {
+          "heading": "Focus mode",
+          "text": "On a computer, **Focus mode** (the arrows icon just before the search button) gives the table the whole window. The menu, the page title, the tabs and the buttons beside them step aside. The toolbar, the date range, the count and the table stay, edge to edge.\n\nIn focus mode only the table scrolls: its column headers stay at the top and the pages bar at the bottom. Rows are compact, with each prompt on one line, so more show at a glance; hover a prompt to read it in full.\n\nTo leave, click **Exit** in the same place or press **Esc**. Esc first closes an open menu or the search box. Ansvisor remembers your choice in this browser, so the table opens in focus mode until you leave it. Topics, Fan-outs and Suggestions keep the usual page."
         },
         {
           "heading": "Rows per page",

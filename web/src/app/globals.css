@@ -914,6 +914,23 @@
   }
 }
 
+/* Prompts › Tracked in focus mode (owner, 24 Dec 2026): the menu steps aside
+   and the main column loses its padding and its scroll, so the table's card
+   fills it edge to edge and only the table scrolls, its header row pinned.
+   The main column is a size container: the card takes its height (100cqh),
+   under whatever banner sits above it. From md up, where the switch shows;
+   Chat's panel, outside the shell's page, stays. */
+@media (min-width: 48rem) {
+  body:has([data-table-focus]) [data-slot='dashboard-shell'] > :not([data-slot='dashboard-page']) {
+    display: none;
+  }
+  body:has([data-table-focus]) [data-slot='dashboard-main'] {
+    padding: 0;
+    overflow: hidden;
+    container-type: size;
+  }
+}
+
 /* A Site Audit report printed or saved as a PDF (#3628), with the browser's
    own print: the report alone, as on a client's desk. The dashboard's shell
    (menu, banners, Chat, toasts) is left off, the main column grows to the
