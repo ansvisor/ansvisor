@@ -5,20 +5,20 @@
   <img src="web/public/logo_light_gold.svg" alt="Ansvisor" width="72" />
   </picture>
 
-# [Ansvisor](https://www.ansvisor.com?utm_source=github&utm_medium=readme)
+# Ansvisor: open-source AI visibility (AEO & GEO) platform
 
-### Open-source, growth-focused AI search visibility platform.
-
-Track your brand on 13 AI platforms, discover growth opportunities, know what to do next and complete actions with your team and AI agents. Win more AI answers, and see the traffic and revenue they bring in.
+For ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants: tracking, analytics, actions, content, site audits, agents and Chat in one place.
 
 <table>
   <tr>
-    <td align="center" width="50%"><b>37,500</b><br />AI answers a month on Growth ($249)</td>
-    <td align="center" width="50%"><b>2.7×</b><br />more AI answers for the same budget</td>
+    <td align="center" width="33%"><b>Track</b><br />every answer that names you or a rival</td>
+    <td align="center" width="33%"><b>Analyze</b><br />why you win or lose, with the sources</td>
+    <td align="center" width="33%"><b>Act</b><br />a ranked list of what to do next</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><b>$6.64</b><br />per 1,000 AI answers</td>
-    <td align="center" width="50%"><b>13</b><br />AI platforms, each in its own interface</td>
+    <td align="center" width="33%"><b>Content</b><br />pages written or optimized for AI</td>
+    <td align="center" width="33%"><b>Site audits</b><br />50+ AEO/GEO checks, with the fix</td>
+    <td align="center" width="33%"><b>Agents &amp; Chat</b><br />agents that do the work, Chat that explains why</td>
   </tr>
 </table>
 
@@ -31,18 +31,15 @@ Track your brand on 13 AI platforms, discover growth opportunities, know what to
 
 </div>
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><b>ANSVISOR CLOUD</b><br /><b>Start growing today, nothing to set up.</b><br />Up to 37,500 AI answers a month on 13 AI platforms, with content, site audits and agents included. From $49/mo, 7-day free trial, no card needed.<br /><a href="https://app.ansvisor.com/sign-up">Start free →</a><br /><sub>Pricing for <a href="https://www.ansvisor.com/pricing?utm_source=github&utm_medium=readme">Brands</a> · <a href="https://www.ansvisor.com/agency-pricing?utm_source=github&utm_medium=readme">Agencies</a> · <a href="https://www.ansvisor.com/enterprise?utm_source=github&utm_medium=readme">Enterprise</a></sub></td>
-    <td width="50%" valign="top"><b>SELF-HOST</b><br /><b>Free under MIT, on your own servers.</b><br />Try it locally in one command with a sample brand and no API keys, then bring your own data and providers.<br /><a href="#try-it-locally-in-one-command">Run it locally →</a></td>
-  </tr>
-</table>
+> [!TIP]
+> **Don't want to self-host?** Ansvisor Cloud runs the same platform for you, nothing to set up. From $49/mo, 7-day free trial, no card needed. [Start free →](https://app.ansvisor.com/sign-up)
+> <br /><sub>Pricing for [Brands](https://www.ansvisor.com/pricing?utm_source=github&utm_medium=readme) · [Agencies](https://www.ansvisor.com/agency-pricing?utm_source=github&utm_medium=readme) · [Enterprise](https://www.ansvisor.com/enterprise?utm_source=github&utm_medium=readme) · or [run it locally in one command](#try-it-locally-in-one-command)</sub>
 
 ![Ansvisor Visibility: score, rank among rivals, gains and losses by AI platform, and AI visits to your site](.github/assets/readme/visibility.jpg)
 
 <sub>Screens show sample data for an example brand.</sub>
 
-## About
+## What is Ansvisor?
 
 Ansvisor is an open-source, growth-focused AI search visibility platform for Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO). It shows how ChatGPT, Google AI Overviews, Gemini, Claude and Perplexity talk about your brand, finds the answers you can win, and helps your team and agents win them.
 
@@ -50,7 +47,7 @@ Teams pick Ansvisor over [Profound](https://www.ansvisor.com/compare/ansvisor-vs
 
 > ⭐ **Star the repo** to follow new releases. It also helps other teams find Ansvisor.
 
-## Why Ansvisor
+## Why brands choose Ansvisor
 
 Data you can trust, results you can prove: from the first AI answer to measurable revenue.
 
@@ -67,18 +64,18 @@ Data you can trust, results you can prove: from the first AI answer to measurabl
 
 [Why Ansvisor →](https://www.ansvisor.com/why-ansvisor)
 
-## Find the prompts that matter
+## Find the questions buyers ask AI
 
-Start from what your buyers really ask AI, not from guesses.
+Prompts are the questions your buyers ask AI. Start from what they really ask, not from guesses.
 
 <table>
   <tr>
     <td width="50%" valign="top"><img src=".github/assets/readme/prompts.jpg" alt="Tracked prompts with visibility, mentions, citations and position per prompt" /><p><b>Prompts</b>: every prompt on every platform: visibility, mentions, citations, position, demand and funnel stage. 250 prompts × 5 platforms on Growth.</p></td>
-    <td width="50%" valign="top"><img src=".github/assets/readme/prompt-suggestions.jpg" alt="Prompt suggestions with their source and demand" /><p><b>Prompt Suggestions</b>: new prompts from your AI answers, rivals, AI searches, Google Search Console and GA4, with demand for each.</p></td>
+    <td width="50%" valign="top"><img src=".github/assets/readme/prompt-suggestions.jpg" alt="Prompt suggestions with their source and demand" /><p><b>Prompt Suggestions</b>: new prompts from the keywords people search on Google, your pages, your products and categories, and the searches AI runs before it answers, plus your rivals, Search Console and GA4. Each with demand and funnel stage: Learn (TOFU), Compare (MOFU) and Choose (BOFU).</p></td>
   </tr>
 </table>
 
-## See where you win and lose
+## See where AI recommends you, and where it picks rivals
 
 Every answer that names you or a rival, with the sources behind it. **Visibility** shows where you're named on 13 AI platforms, every day, and why it changed:
 
@@ -99,7 +96,7 @@ Every answer that names you or a rival, with the sources behind it. **Visibility
   </tr>
 </table>
 
-## Know what to do next
+## Know what to do next to get recommended
 
 Changes become a short, ranked list, each with why and when it's done.
 
@@ -110,7 +107,7 @@ Changes become a short, ranked list, each with why and when it's done.
   </tr>
 </table>
 
-## Fix it: content and your site
+## Get cited: content and site fixes AI trusts
 
 Most tools stop at a dashboard. Ansvisor finds the gaps, writes the pages and checks your site.
 
@@ -132,7 +129,7 @@ Most tools stop at a dashboard. Ansvisor finds the gaps, writes the pages and ch
 | New pages or optimizations | 25 or 50      | 125 or 250    |
 | Site audits                | 100           | 500           |
 
-## Complete actions with agents and Chat
+## Let AI agents do the work
 
 <table>
   <tr>
@@ -153,7 +150,7 @@ claude mcp add --transport http ansvisor https://app.ansvisor.com/api/mcp
 
 See the [MCP server guide](https://docs.ansvisor.com/guides/mcp-server) for ChatGPT, Cursor and other clients, and [`skills/`](./skills) for ready-made agent skills.
 
-## Ansvisor vs. closed-source tools
+## Open-source alternative to Profound, Peec AI and Otterly
 
 |                                  |       **Ansvisor**        |               Profound               |      Peec AI       |      Otterly      |
 | -------------------------------- | :-----------------------: | :----------------------------------: | :----------------: | :---------------: |
@@ -167,7 +164,7 @@ See the [MCP server guide](https://docs.ansvisor.com/guides/mcp-server) for Chat
 
 Side by side, in detail: [vs Profound](https://www.ansvisor.com/compare/ansvisor-vs-profound?utm_source=github&utm_medium=readme) · [vs Peec AI](https://www.ansvisor.com/compare/ansvisor-vs-peec-ai?utm_source=github&utm_medium=readme) · [vs Otterly](https://www.ansvisor.com/compare/ansvisor-vs-otterly-ai?utm_source=github&utm_medium=readme) · [vs Scrunch](https://www.ansvisor.com/compare/ansvisor-vs-scrunch?utm_source=github&utm_medium=readme) · [vs Searchable](https://www.ansvisor.com/compare/ansvisor-vs-searchable?utm_source=github&utm_medium=readme) · [vs Conductor](https://www.ansvisor.com/compare/ansvisor-vs-conductor?utm_source=github&utm_medium=readme) · [All comparisons](https://www.ansvisor.com/compare?utm_source=github&utm_medium=readme)
 
-## 13 AI platforms, every day
+## Which AI assistants does Ansvisor track?
 
 Ansvisor reads every answer from the platform's own interface, the way your buyers see it, not a raw API reply. Platforms that only answer signed-in users, such as Claude, Perplexity and Copilot, run logged in on accounts Ansvisor manages, so you get the answer a real user gets without connecting your own account.
 
@@ -190,7 +187,7 @@ Ansvisor reads every answer from the platform's own interface, the way your buye
 
 <sub>Front-end scraping: the platform's public interface, signed out. Logged-in scraping: the interface, signed in to an account Ansvisor manages, never yours.</sub>
 
-## How Ansvisor measures
+## How AI visibility is measured
 
 1. **Prompts**: the questions your buyers ask AI, suggested from your data or written by you.
 2. **Answers**: each prompt asked on every platform you track, every day.
@@ -227,7 +224,7 @@ We build in the open with developers, marketers, SEO/AEO/GEO practitioners and a
 - [Cost calculator](https://www.ansvisor.com/ai-visibility-cost-calculator): what each AI answer costs you
 - [Compare Ansvisor with alternatives](https://www.ansvisor.com/compare) · [Manifesto](https://www.ansvisor.com/manifesto)
 
-## Quick Start
+## Self-host Ansvisor in one command
 
 ### Try it locally in one command
 
