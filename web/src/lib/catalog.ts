@@ -6,8 +6,11 @@
 
 export type CatalogSourceKind = 'feed_url' | 'upload' | (string & {});
 export type CatalogFormat = 'auto' | 'google_xml' | 'csv' | 'meta_csv';
-/** `auth_failed`: the store refused the saved sign-in. */
-export type CatalogSyncStatus = 'ok' | 'failed' | 'format_error' | 'auth_failed';
+/**
+ * `auth_failed`: the store refused the saved sign-in. `disconnected`: the
+ * app was removed from the store (Shopify's app/uninstalled, #1266).
+ */
+export type CatalogSyncStatus = 'ok' | 'failed' | 'format_error' | 'auth_failed' | 'disconnected';
 
 /** A Google Merchant Center account's kind (#1270), read with the workspace's Google sign-in. */
 export const MERCHANT_CENTER_KIND = 'merchant_center';

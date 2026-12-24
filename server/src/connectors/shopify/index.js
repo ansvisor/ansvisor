@@ -1,6 +1,11 @@
 import { load } from 'cheerio';
 import { FeedFormatError, toItem } from '../../lib/feeds/item.js';
-import { SHOPIFY_API_VERSION, SHOP_DOMAIN, shopifyConfig } from '../../lib/shopify/config.js';
+import {
+  REMOVED_WORDS,
+  SHOPIFY_API_VERSION,
+  SHOP_DOMAIN,
+  shopifyConfig,
+} from '../../lib/shopify/config.js';
 import { ShopifyGrantError, freshGrant } from '../../lib/shopify/tokens.js';
 import { ConnectError } from '../errors.js';
 import { ConnectorHttpError } from '../http.js';
@@ -322,6 +327,7 @@ export default {
   label: 'Shopify',
   oauth: true,
   fields: [],
+  removedWords: REMOVED_WORDS,
   refusedWords:
     'Shopify refused Ansvisor’s access. Reconnect the store to read its products again.',
   async connect() {
@@ -357,5 +363,24 @@ export default {
     if (count > BULK_FROM) await readBulk(call, shop, shopInfo, items, errors);
     else await readPages(call, shop, shopInfo, items, errors);
     return { items, errors, format: 'shopify' };
+  },
+  /**
+   * The store removed in Ansvisor: its grant is given back to Shopify, which
+   * removes the app from the store (and sends app/uninstalled). Best effort:
+   * disconnectStore removes the source whatever happens here.
+   */
+  async disconnect(source, ctx) {
+    const config = ctx.config ?? shopifyConfig();
+    if (!config) return;
+    const shop = source.account;
+    const { accessToken } = await freshGrant(shop, ctx.credentials, config, {
+      request: ctx.request,
+      save: async () => {},
+    });
+    await ctx.request(`https://${shop}/admin/api_permissions/current.json`, {
+      method: 'DELETE',
+      headers: { 'X-Shopify-Access-Token': accessToken },
+      retries: 0,
+    });
   },
 };

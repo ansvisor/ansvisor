@@ -68,3 +68,7 @@ function httpsOrigin(value, { allowLocal = false } = {}) {
   }
   return null;
 }
+
+/** What a store's source says once the app is removed from it (app/uninstalled). */
+export const REMOVED_WORDS =
+  'The Ansvisor app was removed from this Shopify store. Connect it again to read its products.';

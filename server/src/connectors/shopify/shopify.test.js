@@ -387,3 +387,30 @@ describe('productsFromJsonl', () => {
     expect(() => productsFromJsonl('{"id":')).toThrow('couldn’t be read');
   });
 });
+
+describe('removing a Shopify store', () => {
+  it('gives the grant back to Shopify, which removes the app', async () => {
+    const calls = [];
+    const request = async (url, options) => {
+      calls.push({ url, method: options.method, token: options.headers['X-Shopify-Access-Token'] });
+      return { status: 200, data: {} };
+    };
+    await connector.disconnect({ account: SHOP }, { request, credentials: live(), config: CONFIG });
+    expect(calls).toEqual([
+      {
+        url: `https://${SHOP}/admin/api_permissions/current.json`,
+        method: 'DELETE',
+        token: 'shpat_live',
+      },
+    ]);
+  });
+
+  it('says the app was removed, and stays so, when a read finds no grant', async () => {
+    const result = await runSync(connector, { account: SHOP }, { request: async () => {} });
+    expect(result.outcome).toEqual({
+      status: 'disconnected',
+      error:
+        'The Ansvisor app was removed from this Shopify store. Connect it again to read its products.',
+    });
+  });
+});
