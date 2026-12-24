@@ -1,0 +1,149 @@
+{
+  "name": "Ansvisor: Content Opportunity to Notion",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Content Opportunity to Notion\n\nListens for Ansvisor brand webhooks, filters for `opportunity.sent`, and creates a page in a Notion database with the opportunity details.\n\n**Before activating:**\n1. Create an **Ansvisor Webhook Secret API** credential with the brand's webhook secret.\n2. Activate this workflow, copy the **Ansvisor Trigger** Production URL, and paste it into **Content -> Configure Webhook** for the brand.\n3. Enable the `opportunity.sent` event in Ansvisor.\n4. Connect a **Notion API** credential and replace `REPLACE_WITH_NOTION_DATABASE_ID`.\n5. Ensure your database has a **Title** property named `Name` (or update the property mapping).",
+        "height": 280,
+        "width": 400,
+        "color": 4
+      },
+      "id": "20000001-0000-4000-8000-000000000001",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 100]
+    },
+    {
+      "parameters": {},
+      "id": "20000001-0000-4000-8000-000000000002",
+      "name": "Ansvisor Trigger",
+      "type": "n8n-nodes-ansvisor.ansvisorTrigger",
+      "typeVersion": 1,
+      "position": [220, 440],
+      "credentials": {
+        "ansvisorWebhookSecretApi": {
+          "name": "Ansvisor Webhook Secret API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "20000001-cond-4000-8000-000000000001",
+              "leftValue": "={{ $json.event }}",
+              "rightValue": "opportunity.sent",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "20000001-0000-4000-8000-000000000003",
+      "name": "Only opportunity.sent",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [480, 440]
+    },
+    {
+      "parameters": {
+        "content": "**Trigger output shape**\n\n`Ansvisor Trigger` verifies `X-Webhook-Secret` and outputs `{ event, payload }` without forwarding secret headers.\n\nThis workflow reads `payload.opportunity`, `payload.brand`, `payload.prompt`, and `payload.brief`.\n\nOptional: add an HTTP Request node to POST `{ \"status\": \"in_progress\" }` to `payload.callback_url` with `X-Webhook-Secret`.",
+        "height": 220,
+        "width": 300,
+        "color": 6
+      },
+      "id": "20000001-0000-4000-8000-000000000004",
+      "name": "Payload Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [460, 620]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "create",
+        "databaseId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_NOTION_DATABASE_ID",
+          "mode": "id"
+        },
+        "title": "={{ $json.payload.opportunity.title }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Name|title",
+              "title": "={{ $json.payload.opportunity.title }}"
+            }
+          ]
+        },
+        "blockUi": {
+          "blockValues": [
+            {
+              "type": "paragraph",
+              "textContent": "={{ `Brand: ${$json.payload.brand?.name ?? ''} (${$json.payload.brand?.domain ?? ''})\\nType: ${$json.payload.opportunity?.type ?? ''} | Impact: ${$json.payload.opportunity?.impact ?? ''} | Score: ${$json.payload.opportunity?.opportunity_score ?? 'n/a'}\\nPrompt: ${$json.payload.prompt?.text ?? 'None'}` }}"
+            },
+            {
+              "type": "paragraph",
+              "textContent": "={{ $json.payload.opportunity?.description ?? '' }}"
+            }
+          ]
+        }
+      },
+      "id": "20000001-0000-4000-8000-000000000005",
+      "name": "Create Notion Page",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [760, 420],
+      "credentials": {
+        "notionApi": {
+          "name": "Notion API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Ansvisor Trigger": {
+      "main": [
+        [
+          {
+            "node": "Only opportunity.sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only opportunity.sent": {
+      "main": [
+        [
+          {
+            "node": "Create Notion Page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -19,6 +19,15 @@ Create an **Ansvisor API** credential with an API key from **Settings → MCP & 
 
 Create an **Ansvisor Webhook Secret** credential with the secret configured for one brand under **Content → Configure Webhook**. Use a separate trigger node and credential for each brand. The secret is not included in trigger output.
 
+## Templates
+
+Ready-to-import workflow JSON templates live in [`templates/`](./templates/README.md):
+
+- Weekly visibility summary to Slack
+- Content opportunity (`opportunity.sent`) to Notion
+- Tracking run completed (`tracking_run.completed`) to Google Sheets
+- Daily pulse summary to Microsoft Teams
+
 ## Development
 
 ```sh

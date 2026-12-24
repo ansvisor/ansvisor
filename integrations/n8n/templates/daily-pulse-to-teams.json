@@ -1,0 +1,116 @@
+{
+  "name": "Ansvisor: Daily Pulse to Microsoft Teams",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily Pulse to Microsoft Teams\n\nRuns every day at 08:30, reads the previous day's visibility summary from Ansvisor, and sends a message to a Microsoft Teams incoming webhook.\n\n**Before activating:**\n1. Create an **Ansvisor API** credential (Settings -> MCP & API Keys in Ansvisor).\n2. Replace `REPLACE_WITH_BRAND_ID` in the Ansvisor node.\n3. Replace `https://REPLACE_WITH_TEAMS_INCOMING_WEBHOOK_URL` in the HTTP Request node with your Teams Workflow / incoming webhook URL.\n4. Alternative: replace the Schedule Trigger with **Ansvisor Trigger** and filter for `daily_pulse.created` to push Ansvisor's native Daily Pulse highlights and warnings.",
+        "height": 270,
+        "width": 400,
+        "color": 4
+      },
+      "id": "40000001-0000-4000-8000-000000000001",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 110]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "40000001-0000-4000-8000-000000000002",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 440]
+    },
+    {
+      "parameters": {
+        "resource": "visibility",
+        "operation": "getSummary",
+        "brandId": "REPLACE_WITH_BRAND_ID",
+        "dateFrom": "={{ $now.minus({ days: 1 }).toFormat('yyyy-MM-dd') }}",
+        "dateTo": "={{ $now.minus({ days: 1 }).toFormat('yyyy-MM-dd') }}"
+      },
+      "id": "40000001-0000-4000-8000-000000000003",
+      "name": "Get Yesterday Summary",
+      "type": "n8n-nodes-ansvisor.ansvisor",
+      "typeVersion": 1,
+      "position": [480, 440],
+      "credentials": {
+        "ansvisorApi": {
+          "name": "Ansvisor API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "**Teams payload note**\n\nThe HTTP Request sends `{ \"text\": \"...\" }` as JSON.\n\nIf you use a Power Automate Teams webhook expecting an Adaptive Card, wrap the same values in your card template.",
+        "height": 170,
+        "width": 270,
+        "color": 6
+      },
+      "id": "40000001-0000-4000-8000-000000000004",
+      "name": "Teams Payload Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [740, 620]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://REPLACE_WITH_TEAMS_INCOMING_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `Daily AI Visibility Pulse — ${$json.brand?.name ?? 'Brand'} (${$now.minus({ days: 1 }).toFormat('yyyy-MM-dd')})\\n• AI Visibility Score: ${$json.totals?.aiVisibilityScore ?? 'n/a'}\\n• Mentions: ${$json.totals?.totalMentions ?? 0}\\n• Citations: ${$json.totals?.totalCitations ?? 0}\\n• Visible prompts: ${$json.totals?.visiblePrompts ?? 0} / ${$json.totals?.promptCount ?? 0}\\n• Answers analyzed: ${$json.totals?.resultCount ?? 0}` }) }}",
+        "options": {}
+      },
+      "id": "40000001-0000-4000-8000-000000000005",
+      "name": "Post to Microsoft Teams",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 440]
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Yesterday Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Yesterday Summary": {
+      "main": [
+        [
+          {
+            "node": "Post to Microsoft Teams",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,146 @@
+{
+  "name": "Ansvisor: Tracking Run Completed to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Tracking Run Completed to Google Sheets\n\nLogs each completed Ansvisor tracking run to a Google Sheet as a new row.\n\n**Before activating:**\n1. Create an **Ansvisor Webhook Secret API** credential with the brand's webhook secret.\n2. Activate this workflow, copy the **Ansvisor Trigger** Production URL, and paste it into **Content -> Configure Webhook**.\n3. Tick **Tracking data ready** (`tracking_run.completed`) in Ansvisor webhook settings (it is opt-in).\n4. Connect a **Google Sheets OAuth2** credential and replace `REPLACE_WITH_SPREADSHEET_ID` and `REPLACE_WITH_SHEET_NAME`.\n5. Create header columns: `date`, `brand_id`, `brand_name`, `run_id`, `source`, `started_at`, `completed_at`, `result_count`.",
+        "height": 280,
+        "width": 410,
+        "color": 4
+      },
+      "id": "30000001-0000-4000-8000-000000000001",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 100]
+    },
+    {
+      "parameters": {},
+      "id": "30000001-0000-4000-8000-000000000002",
+      "name": "Ansvisor Trigger",
+      "type": "n8n-nodes-ansvisor.ansvisorTrigger",
+      "typeVersion": 1,
+      "position": [220, 440],
+      "credentials": {
+        "ansvisorWebhookSecretApi": {
+          "name": "Ansvisor Webhook Secret API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "30000001-cond-4000-8000-000000000001",
+              "leftValue": "={{ $json.event }}",
+              "rightValue": "tracking_run.completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "30000001-0000-4000-8000-000000000003",
+      "name": "Only tracking_run.completed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [480, 440]
+    },
+    {
+      "parameters": {
+        "content": "**Follow-up option**\n\nOnce `tracking_run.completed` fires, dashboard totals are already updated.\n\nYou can chain an **Ansvisor** node (`visibility` -> `getSummary`) using `$json.payload.brand.id` and `$json.payload.run.date` to log KPIs in the same row.",
+        "height": 180,
+        "width": 280,
+        "color": 6
+      },
+      "id": "30000001-0000-4000-8000-000000000004",
+      "name": "Follow-up Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [460, 620]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SHEET_NAME",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $json.payload.run.date }}",
+            "brand_id": "={{ $json.payload.brand.id }}",
+            "brand_name": "={{ $json.payload.brand.name }}",
+            "run_id": "={{ $json.payload.run.id }}",
+            "source": "={{ $json.payload.run.source }}",
+            "started_at": "={{ $json.payload.run.started_at }}",
+            "completed_at": "={{ $json.payload.run.completed_at }}",
+            "result_count": "={{ $json.payload.run.result_count }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "30000001-0000-4000-8000-000000000005",
+      "name": "Append Run Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [760, 420],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Ansvisor Trigger": {
+      "main": [
+        [
+          {
+            "node": "Only tracking_run.completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only tracking_run.completed": {
+      "main": [
+        [
+          {
+            "node": "Append Run Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

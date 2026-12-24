@@ -1,0 +1,124 @@
+{
+  "name": "Ansvisor: Weekly Visibility Summary to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Weekly Visibility Summary to Slack\n\nRuns every Monday at 09:00, fetches the last 7 days of visibility KPIs from Ansvisor's read-only Metrics API, and posts a digest to Slack.\n\n**Before activating:**\n1. Create an **Ansvisor API** credential (Settings -> MCP & API Keys in Ansvisor).\n2. Replace `REPLACE_WITH_BRAND_ID` in the Ansvisor node (find it via Brand -> Get Many).\n3. Connect a **Slack API** credential and replace `REPLACE_WITH_SLACK_CHANNEL_ID`.\n4. Optional: swap or branch the Slack node to **Send Email** (`n8n-nodes-base.emailSend`) to mail the same summary.",
+        "height": 260,
+        "width": 380,
+        "color": 4
+      },
+      "id": "10000001-0000-4000-8000-000000000001",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 120]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [1],
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "10000001-0000-4000-8000-000000000002",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 440]
+    },
+    {
+      "parameters": {
+        "resource": "visibility",
+        "operation": "getSummary",
+        "brandId": "REPLACE_WITH_BRAND_ID",
+        "dateFrom": "={{ $now.minus({ days: 7 }).toFormat('yyyy-MM-dd') }}",
+        "dateTo": "={{ $now.toFormat('yyyy-MM-dd') }}"
+      },
+      "id": "10000001-0000-4000-8000-000000000003",
+      "name": "Get Visibility Summary",
+      "type": "n8n-nodes-ansvisor.ansvisor",
+      "typeVersion": 1,
+      "position": [480, 440],
+      "credentials": {
+        "ansvisorApi": {
+          "name": "Ansvisor API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "**Metrics API fields used**\n\n- `brand.name`\n- `totals.aiVisibilityScore`\n- `totals.totalMentions`\n- `totals.totalCitations`\n- `totals.visiblePrompts` / `totals.promptCount`\n- `totals.resultCount`",
+        "height": 180,
+        "width": 260,
+        "color": 6
+      },
+      "id": "10000001-0000-4000-8000-000000000004",
+      "name": "Fields Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [460, 620]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ `*Weekly AI Visibility Summary — ${$json.brand?.name ?? 'Brand'}*\\nPeriod: ${$now.minus({ days: 7 }).toFormat('yyyy-MM-dd')} to ${$now.toFormat('yyyy-MM-dd')}\\n• AI Visibility Score: *${$json.totals?.aiVisibilityScore ?? 'n/a'}*\\n• Mentions: *${$json.totals?.totalMentions ?? 0}*\\n• Citations: *${$json.totals?.totalCitations ?? 0}*\\n• Visible prompts: *${$json.totals?.visiblePrompts ?? 0}* / ${$json.totals?.promptCount ?? 0}\\n• Answers analyzed: ${$json.totals?.resultCount ?? 0}` }}",
+        "otherOptions": {}
+      },
+      "id": "10000001-0000-4000-8000-000000000005",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [760, 440],
+      "credentials": {
+        "slackApi": {
+          "name": "Slack API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Visibility Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Visibility Summary": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
