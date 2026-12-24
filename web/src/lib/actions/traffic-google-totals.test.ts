@@ -33,6 +33,7 @@ vi.mock('@/lib/supabase/server', () => ({
     // .single() for the totals; awaited as it is for ga_ai_value's one jsonb.
     rpc: (fn: string, args: Record<string, unknown>) => ({
       single: () => rpc(fn, args),
+      maybeSingle: () => rpc(fn, args),
       then: (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) =>
         rpc(fn, args).then(resolve, reject),
     }),
@@ -70,7 +71,7 @@ beforeEach(() => {
   filters.length = 0;
   plan.crm = true;
   rpc.mockImplementation(async (fn: string) => ({
-    data: fn === 'ga_traffic_totals' ? GA_ROW : GSC_ROW,
+    data: fn === 'ga_traffic_totals' ? GA_ROW : fn === 'gsc_hourly_totals' ? null : GSC_ROW,
     error: null,
   }));
 });
@@ -116,8 +117,69 @@ describe('getTrafficGoogleTotals', () => {
         until: '2026-10-16',
         clicks: 36,
         prevClicks: 30,
+        provisionalFrom: null,
+        hourly: false,
       },
     });
+    // Without hourly rows the 24 hours read the latest day (00685).
+    expect(rpc).toHaveBeenCalledWith('gsc_hourly_totals', { p_brand_id: 'b1' });
+  });
+
+  it("reads Google's latest 24 hours when it has them (00685)", async () => {
+    rpc.mockImplementation(async (fn: string) => ({
+      data:
+        fn === 'gsc_hourly_totals'
+          ? {
+              since: '2026-10-17T10:00:00+00:00',
+              until: '2026-10-18T09:00:00+00:00',
+              clicks: 41,
+              prev_clicks: 33,
+            }
+          : GSC_ROW,
+      error: null,
+    }));
+    const totals = await getTrafficGoogleTotals('b1', DAY, {
+      ga: false,
+      gsc: true,
+      gscLatestDays: 1,
+    });
+    expect(totals.gsc).toEqual({
+      since: '2026-10-17',
+      until: '2026-10-18',
+      clicks: 41,
+      prevClicks: 33,
+      provisionalFrom: '2026-10-17',
+      hourly: true,
+    });
+  });
+
+  it('reads the latest day when the hours stopped, or their read failed (00685)', async () => {
+    const hours = { since: '2026-10-14T10:00:00Z', until: '2026-10-15T09:00:00Z', clicks: 9 };
+    rpc.mockImplementation(async (fn: string) =>
+      fn === 'gsc_hourly_totals'
+        ? { data: { ...hours, prev_clicks: null }, error: null }
+        : { data: { ...GSC_ROW, provisional_from: '2026-10-16' }, error: null },
+    );
+    const opts = { ga: false, gsc: true, gscLatestDays: 1 };
+    expect((await getTrafficGoogleTotals('b1', DAY, opts)).gsc).toMatchObject({
+      clicks: 36,
+      provisionalFrom: '2026-10-16',
+      hourly: false,
+    });
+
+    rpc.mockImplementation(async (fn: string) =>
+      fn === 'gsc_hourly_totals'
+        ? { data: null, error: { message: 'function does not exist' } }
+        : { data: GSC_ROW, error: null },
+    );
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect((await getTrafficGoogleTotals('b1', DAY, opts)).gsc).toMatchObject({ hourly: false });
+    error.mockRestore();
+  });
+
+  it('asks for hours only for the 24-hour range', async () => {
+    await getTrafficGoogleTotals('b1', DAY, { ga: false, gsc: true, gscLatestDays: 7 });
+    expect(rpc.mock.calls.map((c) => c[0])).toEqual(['gsc_click_totals']);
   });
 
   it("asks for a week's worth of Search Console's latest days", async () => {

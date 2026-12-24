@@ -227,6 +227,16 @@ export async function listGscSites(connection) {
  * [{ keys: [query, date], clicks, impressions, ctr, position }].
  */
 export async function queryGscSearchAnalytics(connection, args) {
+  return (await queryGscSearchAnalyticsWithMetadata(connection, args)).rows;
+}
+
+/**
+ * The same query with Search Console's response metadata (00685): with
+ * dataState "all" or "hourly_all" it names the first date or hour Google is
+ * still collecting (first_incomplete_date, first_incomplete_hour). Returns
+ * `{ rows, metadata }`; metadata is null when the response has none.
+ */
+export async function queryGscSearchAnalyticsWithMetadata(connection, args) {
   const result = await getClient().tools.execute('GOOGLE_SEARCH_CONSOLE_SEARCH_ANALYTICS_QUERY', {
     ...toolTarget(connection),
     arguments: args,
@@ -235,7 +245,7 @@ export async function queryGscSearchAnalytics(connection, args) {
   if (result?.successful === false) {
     throw new Error(result?.error || 'Search analytics query failed');
   }
-  return result?.data?.rows ?? [];
+  return { rows: result?.data?.rows ?? [], metadata: result?.data?.metadata ?? null };
 }
 
 // ─── Google Ads ──────────────────────────────────────────────────────────────

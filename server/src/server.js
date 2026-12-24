@@ -115,7 +115,7 @@ import { PlanLimitError, getAiUsage, getSiteAuditQuotaStatus } from './lib/plan-
 import { recountBrandCitations } from './lib/citation-recount.js';
 import { startShoppingCardRematch } from './lib/shopping-card-rematch.js';
 import { isCloud } from './config/plans.js';
-import { runGscSync } from './lib/gsc-sync.js';
+import { runGscFreshSync, runGscSync } from './lib/gsc-sync.js';
 import { scheduleDemandCollect, sweepPromptDemand } from './lib/prompt-demand.js';
 import { runGaSync } from './lib/ga-sync.js';
 import { runHubspotPipelineSync } from './lib/hubspot/pipeline-sync.js';
@@ -1211,6 +1211,13 @@ server.listen(PORT, async () => {
     sendMonthlySummaries().catch((err) =>
       logger.error({ err }, '[notifications] monthly summaries crashed'),
     );
+  });
+
+  // Search Console's fresh clicks (00685): every three hours, each brand's
+  // last week by day and last days by hour, two requests a brand, so the
+  // Google clicks card's short ranges follow Search Console's own report.
+  cron.schedule('40 */3 * * *', () => {
+    runGscFreshSync().catch((err) => logger.error({ err }, '[gsc-sync] fresh clicks crashed'));
   });
 
   // Pitch projects (00677, Cloud): hourly, the ended ones stop, their three
