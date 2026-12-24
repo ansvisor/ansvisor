@@ -4,7 +4,7 @@ route: /dashboard/audit
 keywords: [wordpress, block editor, gutenberg, ai readiness, draft check, wordpress plugin]
 synonyms: [check a post before publishing, wordpress panel, readiness score, audit a draft in wordpress]
 plan: all
-updated: 2026-12-24
+updated: 2026-12-25
 last_checked: 2026-12-24
 owner: Cihan
 app_version: 0.5.0
@@ -32,3 +32,7 @@ The checks run in your browser and use no AI. Nothing leaves your site for them.
 ## Show your brand's visibility
 
 To see your brand's visibility in AI answers next to the draft, create an API key under **Settings › MCP & API Keys**. In WordPress, paste it on the plugin's settings page, save, then choose the brand. The panel then shows the last 30 days' visibility and its change from the 30 days before. The draft is never sent.
+
+## In your site's language
+
+The panel and the plugin's settings page follow your WordPress language. They come in English and Turkish: set **Settings › General › Site Language** to Türkçe, or choose it in your own profile, to see them in Turkish.

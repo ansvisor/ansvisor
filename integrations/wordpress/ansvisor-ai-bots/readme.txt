@@ -4,7 +4,7 @@ Tags: ai, seo, geo, ai bots, block editor
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -38,6 +38,9 @@ No. The checks run in the browser. Only with an API key saved does the site ask 
 No. It is an estimate of the draft from the checks that can read it before it is published. Site Audit also checks the live page: schema, speed and AI bot access.
 
 == Changelog ==
+
+= 0.3.0 =
+* New: Turkish translation, and a translation template (`languages/ansvisor-ai-bots.pot`) for other languages.
 
 = 0.2.0 =
 * New: AI readiness panel in the block editor, with an optional brand visibility card.

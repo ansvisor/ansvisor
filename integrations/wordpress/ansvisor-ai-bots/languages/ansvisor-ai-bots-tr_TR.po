@@ -1,0 +1,374 @@
+# Turkish translation of Ansvisor AI Bots.
+# Copyright (C) Ansvisor
+# This file is distributed under the MIT license.
+msgid ""
+msgstr ""
+"Project-Id-Version: Ansvisor AI Bots\n"
+"Report-Msgid-Bugs-To: https://github.com/ansvisor/ansvisor/issues\n"
+"PO-Revision-Date: 2026-12-25 00:00+0000\n"
+"Last-Translator: Ansvisor\n"
+"Language-Team: Turkish\n"
+"Language: tr_TR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Domain: ansvisor-ai-bots\n"
+
+#. Plugin Name of the plugin
+#: ansvisor-ai-bots.php
+msgid "Ansvisor AI Bots"
+msgstr "Ansvisor AI Bots"
+
+#. Plugin URI of the plugin
+#: ansvisor-ai-bots.php
+msgid "https://github.com/ansvisor/ansvisor/tree/main/integrations/wordpress"
+msgstr "https://github.com/ansvisor/ansvisor/tree/main/integrations/wordpress"
+
+#. Description of the plugin
+#: ansvisor-ai-bots.php
+msgid "Sends the AI bot requests your site answers to Ansvisor's AI Traffic report, and checks drafts for AI readiness in the block editor."
+msgstr "Sitenizin yanıtladığı AI bot isteklerini Ansvisor’un AI Trafik raporuna gönderir ve blok düzenleyicide taslakların AI’a hazırlığını kontrol eder."
+
+#: ansvisor-ai-bots.php:193
+#: ansvisor-ai-bots.php:194
+#: ansvisor-ai-bots.php:210
+msgid "Ansvisor AI bots"
+msgstr "Ansvisor AI botları"
+
+#: ansvisor-ai-bots.php:211
+msgid "In Ansvisor, open AI Traffic Analytics, choose Connect on the AI bots card, pick Any server (webhook) and create the connection. Paste its endpoint and secret here."
+msgstr "Ansvisor’da AI Trafik Analitiği’ni açın, AI botları kartında Bağla’yı seçin, Herhangi bir sunucu (webhook) seçeneğini seçip bağlantıyı oluşturun. Uç nokta adresini ve gizli anahtarı buraya yapıştırın."
+
+#: ansvisor-ai-bots.php:216
+msgid "Endpoint URL"
+msgstr "Uç nokta URL’si"
+
+#: ansvisor-ai-bots.php:220
+msgid "Secret"
+msgstr "Gizli anahtar"
+
+#: ansvisor-ai-bots.php:222
+#: ansvisor-ai-bots.php:243
+msgid "Saved. Leave empty to keep it."
+msgstr "Kaydedildi. Korumak için boş bırakın."
+
+#: ansvisor-ai-bots.php:226
+msgid "Client IP header"
+msgstr "İstemci IP başlığı"
+
+#: ansvisor-ai-bots.php:230
+msgid "None (REMOTE_ADDR)"
+msgstr "Yok (REMOTE_ADDR)"
+
+#: ansvisor-ai-bots.php:233
+msgid "Behind a proxy or CDN, pick the header it puts the visitor's IP in, so Ansvisor can verify the bot."
+msgstr "Site bir proxy veya CDN arkasındaysa, ziyaretçinin IP’sini koyduğu başlığı seçin; böylece Ansvisor botu doğrulayabilir."
+
+#: ansvisor-ai-bots.php:237
+msgid "AI readiness panel"
+msgstr "AI hazırlık paneli"
+
+#: ansvisor-ai-bots.php:238
+msgid "The Ansvisor AI readiness panel in the block editor checks each draft in the browser, with no key. Add an Ansvisor API key to also show your brand's visibility in AI answers there. Create one in Ansvisor under Settings › MCP & API Keys."
+msgstr "Blok düzenleyicideki Ansvisor AI hazırlık paneli her taslağı anahtar gerekmeden tarayıcıda kontrol eder. Markanızın AI yanıtlarındaki görünürlüğünü de orada görmek için bir Ansvisor API anahtarı ekleyin. Anahtarı Ansvisor’da Ayarlar › MCP ve API Anahtarları bölümünde oluşturun."
+
+#: ansvisor-ai-bots.php:241
+msgid "API key"
+msgstr "API anahtarı"
+
+#: ansvisor-ai-bots.php:245
+msgid "Remove the saved key"
+msgstr "Kayıtlı anahtarı kaldır"
+
+#: ansvisor-ai-bots.php:250
+msgid "Ansvisor address"
+msgstr "Ansvisor adresi"
+
+#: ansvisor-ai-bots.php:253
+msgid "Change it only for a self-hosted Ansvisor: its web app address."
+msgstr "Yalnızca kendi sunucunuzda çalışan bir Ansvisor için değiştirin: web uygulamasının adresi."
+
+#: ansvisor-ai-bots.php:259
+msgid "Brand"
+msgstr "Marka"
+
+#: ansvisor-ai-bots.php:266
+msgid "Choose a brand"
+msgstr "Bir marka seçin"
+
+#: ansvisor-ai-bots.php:305
+msgid "No API key is saved."
+msgstr "Kayıtlı bir API anahtarı yok."
+
+#: ansvisor-ai-bots.php:319
+msgid "Couldn't reach Ansvisor. Check its address."
+msgstr "Ansvisor’a ulaşılamadı. Adresini kontrol edin."
+
+#: ansvisor-ai-bots.php:323
+msgid "Ansvisor refused the API key. Check it, or create a new one."
+msgstr "Ansvisor API anahtarını reddetti. Anahtarı kontrol edin ya da yeni bir tane oluşturun."
+
+#: ansvisor-ai-bots.php:327
+msgid "Couldn't read the answer from Ansvisor. Try again later."
+msgstr "Ansvisor’dan gelen yanıt okunamadı. Daha sonra tekrar deneyin."
+
+#: ansvisor-ai-bots.php:359
+msgid "Add an API key and choose a brand in Settings › Ansvisor AI bots."
+msgstr "Ayarlar › Ansvisor AI botları bölümünde bir API anahtarı ekleyin ve bir marka seçin."
+
+#: assets/readiness-panel.js:145
+msgid "Content"
+msgstr "İçerik"
+
+#: assets/readiness-panel.js:146
+msgid "Structure"
+msgstr "Yapı"
+
+#: assets/readiness-panel.js:147
+msgid "Authority"
+msgstr "Otorite"
+
+#: assets/readiness-panel.js:148
+msgid "E-E-A-T"
+msgstr "E-E-A-T"
+
+#: assets/readiness-panel.js:154
+msgid "Direct answer"
+msgstr "Doğrudan yanıt"
+
+#: assets/readiness-panel.js:155
+msgid "Open with a short paragraph (1–2 sentences) that answers the title's question, then expand."
+msgstr "Başlıktaki soruyu yanıtlayan kısa bir paragrafla (1–2 cümle) başlayın, sonra ayrıntılandırın."
+
+#: assets/readiness-panel.js:159
+msgid "Go to first block"
+msgstr "İlk bloğa git"
+
+#: assets/readiness-panel.js:162
+msgid "Page length"
+msgstr "Sayfa uzunluğu"
+
+#: assets/readiness-panel.js:163
+msgid "Aim for 800 to 3,000 words: add examples and sections, or split a very long page."
+msgstr "800 ile 3.000 kelime arasını hedefleyin: örnekler ve bölümler ekleyin ya da çok uzun bir sayfayı bölün."
+
+#: assets/readiness-panel.js:169
+msgid "Readability"
+msgstr "Okunabilirlik"
+
+#: assets/readiness-panel.js:170
+msgid "Shorten sentences and use plainer words, about 16 words a sentence."
+msgstr "Cümleleri kısaltın ve daha sade kelimeler kullanın; cümle başına yaklaşık 16 kelime."
+
+#: assets/readiness-panel.js:176
+msgid "Promotional tone"
+msgstr "Tanıtım dili"
+
+#: assets/readiness-panel.js:177
+msgid "Replace hype words and exclamation marks with facts: a number, a comparison or a source."
+msgstr "Abartılı kelimelerin ve ünlemlerin yerine olgular koyun: bir sayı, bir karşılaştırma ya da bir kaynak."
+
+#: assets/readiness-panel.js:183
+msgid "FAQ section"
+msgstr "SSS bölümü"
+
+#: assets/readiness-panel.js:184
+msgid "Add an FAQ section that answers 3–5 questions readers ask about this topic."
+msgstr "Okuyucuların bu konuda sorduğu 3–5 soruyu yanıtlayan bir SSS bölümü ekleyin."
+
+#: assets/readiness-panel.js:190
+msgid "H2 coverage"
+msgstr "H2 kapsamı"
+
+#: assets/readiness-panel.js:191
+msgid "Break the text into 3–6 H2 sections, each answering one sub-question."
+msgstr "Metni, her biri bir alt soruyu yanıtlayan 3–6 H2 bölümüne ayırın."
+
+#: assets/readiness-panel.js:197
+msgid "Question headings"
+msgstr "Soru biçiminde başlıklar"
+
+#: assets/readiness-panel.js:198
+msgid "Rephrase two or more subheadings as the questions readers ask, and answer each right below it."
+msgstr "İki veya daha fazla ara başlığı okuyucuların sorduğu sorular olarak yeniden yazın ve her birini hemen altında yanıtlayın."
+
+#: assets/readiness-panel.js:204
+msgid "Lists"
+msgstr "Listeler"
+
+#: assets/readiness-panel.js:205
+msgid "Turn steps or reasons into a real list with at least three items."
+msgstr "Adımları veya gerekçeleri en az üç maddelik gerçek bir listeye dönüştürün."
+
+#: assets/readiness-panel.js:211
+msgid "Tables"
+msgstr "Tablolar"
+
+#: assets/readiness-panel.js:212
+msgid "Put specs, prices or comparisons in a table block with a header row."
+msgstr "Özellikleri, fiyatları veya karşılaştırmaları başlık satırı olan bir tablo bloğuna koyun."
+
+#: assets/readiness-panel.js:218
+msgid "Alt text"
+msgstr "Alt metin"
+
+#: assets/readiness-panel.js:219
+msgid "Describe what each image shows in its Alternative text."
+msgstr "Her görselin neyi gösterdiğini Alternatif metin alanında anlatın."
+
+#: assets/readiness-panel.js:223
+msgid "Go to image"
+msgstr "Görsele git"
+
+#: assets/readiness-panel.js:226
+msgid "Statistics"
+msgstr "İstatistikler"
+
+#: assets/readiness-panel.js:227
+msgid "Back claims with real numbers: percentages, amounts, durations."
+msgstr "İddiaları gerçek sayılarla destekleyin: yüzdeler, miktarlar, süreler."
+
+#: assets/readiness-panel.js:233
+msgid "Authority links"
+msgstr "Otorite bağlantıları"
+
+#: assets/readiness-panel.js:234
+msgid "Link to two or more primary sources, such as a government, research or standards site."
+msgstr "Bir devlet, araştırma veya standart sitesi gibi iki ya da daha fazla birincil kaynağa bağlantı verin."
+
+#: assets/readiness-panel.js:240
+msgid "Out-of-date year"
+msgstr "Güncel olmayan yıl"
+
+#: assets/readiness-panel.js:241
+msgid "Update the year in the title to this year, or leave the year out if the page isn't about one."
+msgstr "Başlıktaki yılı bu yılla güncelleyin; sayfa belirli bir yılla ilgili değilse yılı kaldırın."
+
+#: assets/readiness-panel.js:247
+msgid "First-person evidence"
+msgstr "Birinci şahıs kanıtı"
+
+#: assets/readiness-panel.js:248
+msgid "Say what you tested or saw yourself: 'we tested', 'in our experience'."
+msgstr "Kendiniz neyi denediğinizi veya gördüğünüzü söyleyin: “test ettik”, “deneyimlerimize göre”."
+
+#: assets/readiness-panel.js:256
+msgid "Strong"
+msgstr "Güçlü"
+
+#: assets/readiness-panel.js:257
+msgid "Can improve"
+msgstr "Geliştirilebilir"
+
+#: assets/readiness-panel.js:258
+msgid "Needs work"
+msgstr "Çalışma gerektiriyor"
+
+#: assets/readiness-panel.js:351
+#, php-format
+msgid "%d image"
+msgid_plural "%d images"
+msgstr[0] "%d görsel"
+msgstr[1] "%d görsel"
+
+#: assets/readiness-panel.js:395
+#, php-format
+msgid "%d to fix"
+msgstr "%d düzeltilecek"
+
+#: assets/readiness-panel.js:400
+msgid "All pass"
+msgstr "Tümü geçti"
+
+#. translators: 1: how many checks passed, 2: their names.
+#: assets/readiness-panel.js:416
+#, php-format
+msgid "%1$d passed: %2$s"
+msgstr "%1$d geçti: %2$s"
+
+#: assets/readiness-panel.js:430
+#, php-format
+msgid "%d check passes."
+msgid_plural "All %d checks pass."
+msgstr[0] "%d kontrol geçti."
+msgstr[1] "%d kontrolün tamamı geçti."
+
+#. translators: 1: checks to fix, 2: checks run.
+#: assets/readiness-panel.js:436
+#, php-format
+msgid "%1$d of %2$d checks to fix."
+msgstr "%2$d kontrolden %1$d tanesi düzeltilmeli."
+
+#: assets/readiness-panel.js:444
+#, php-format
+msgid "Fixing them could raise this to about %d."
+msgstr "Bunları düzeltmek puanı yaklaşık %d değerine çıkarabilir."
+
+#: assets/readiness-panel.js:498
+msgid "Ready for AI answers. After you publish, Site Audit also checks the live page: schema, speed and AI bot access."
+msgstr "AI yanıtlarına hazır. Yayımladıktan sonra Site Denetimi canlı sayfayı da kontrol eder: schema, hız ve AI bot erişimi."
+
+#: assets/readiness-panel.js:525
+#: assets/readiness-panel.js:616
+msgid "Your brand in AI answers"
+msgstr "AI yanıtlarında markanız"
+
+#: assets/readiness-panel.js:535
+msgid "See how often ChatGPT, Gemini and AI Overviews mention your brand, next to your draft."
+msgstr "ChatGPT, Gemini ve AI Overviews’un markanızdan ne sıklıkla bahsettiğini taslağınızın yanında görün."
+
+#: assets/readiness-panel.js:546
+msgid "Add API key"
+msgstr "API anahtarı ekle"
+
+#: assets/readiness-panel.js:553
+msgid "The checks above run in your browser. Nothing leaves this site until you add a key."
+msgstr "Yukarıdaki kontroller tarayıcınızda çalışır. Bir anahtar ekleyene kadar bu siteden hiçbir şey çıkmaz."
+
+#: assets/readiness-panel.js:567
+msgid "Couldn't read your brand's visibility. Check the API key and brand in Settings."
+msgstr "Markanızın görünürlüğü okunamadı. Ayarlar’da API anahtarını ve markayı kontrol edin."
+
+#: assets/readiness-panel.js:588
+#, php-format
+msgid "▲ %d pts in 30 days"
+msgstr "▲ 30 günde %d puan"
+
+#: assets/readiness-panel.js:589
+#, php-format
+msgid "▼ %d pts in 30 days"
+msgstr "▼ 30 günde %d puan"
+
+#: assets/readiness-panel.js:598
+#, php-format
+msgid "Visibility for %s in AI answers, last 30 days."
+msgstr "%s için AI yanıtlarındaki görünürlük, son 30 gün."
+
+#: assets/readiness-panel.js:609
+msgid "Open in Ansvisor"
+msgstr "Ansvisor’da aç"
+
+#: assets/readiness-panel.js:663
+msgid "Checking your draft…"
+msgstr "Taslağınız kontrol ediliyor…"
+
+#: assets/readiness-panel.js:677
+msgid "Too short to score"
+msgstr "Puanlamak için çok kısa"
+
+#: assets/readiness-panel.js:682
+msgid "Write a few paragraphs: the draft is checked as you write."
+msgstr "Birkaç paragraf yazın: taslak siz yazarken kontrol edilir."
+
+#: assets/readiness-panel.js:699
+#, php-format
+msgid "Checked as you write · %s word"
+msgid_plural "Checked as you write · %s words"
+msgstr[0] "Yazarken kontrol edildi · %s kelime"
+msgstr[1] "Yazarken kontrol edildi · %s kelime"
+
+#: assets/readiness-panel.js:720
+#: assets/readiness-panel.js:726
+msgid "Ansvisor AI readiness"
+msgstr "Ansvisor AI hazırlığı"
