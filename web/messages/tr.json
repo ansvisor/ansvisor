@@ -11818,7 +11818,7 @@
       },
       "readability": {
         "label": "Okunabilirlik",
-        "what": "Sayfa dilinde okunabilirlik puanı: İngilizce için Flesch Reading Ease (hedef 50–70), Türkçe için Ateşman (50 veya üzeri), Almanca, Fransızca veya İspanyolca için Amstad, Kandel–Moles ya da Fernández-Huerta (60 veya üzeri); diğer dillerde cümle ve kelime uzunluğuna göre.",
+        "what": "Sayfa dilinde okunabilirlik puanı: İngilizce için Flesch Reading Ease (hedef 50–70), Türkçe için Ateşman ve Portekizce için Flesch (Martins et al.) (50 veya üzeri), Almanca, Fransızca, İspanyolca, İtalyanca veya Felemenkçe için Amstad, Kandel–Moles, Fernández-Huerta, Gulpease ya da Flesch–Douma (60 veya üzeri), Lehçe için Pisarek (9 veya altı); diğer dillerde cümle ve kelime uzunluğuna göre.",
         "why": "Motorlar, insanların okuyabildiği içerikten bilgi çıkarır. Yoğun, akademik metinler daha düşük performans gösterir; İngilizcede çok basit metin (70 üzeri) okuyucuların beklediği ayrıntıyı dışarıda bırakabilir.",
         "howToFix": "Hedefin altındaysa: cümleleri kısaltın ve daha sade sözcükler kullanın, cümle başına yaklaşık 16 kelime. İngilizcede 70 üzeriyse: okuyucuların beklediği ayrıntıyı içeren daha dolu cümleler yazın."
       },
@@ -16037,7 +16037,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -16090,6 +16094,7 @@
           "readingLevel": {
             "line": "Okuma seviyesi {score, number} ({formula})",
             "detail": "{target} veya üzerini hedefleyin: daha kısa kelimeler ve cümleler.",
+            "detailAtMost": "{target} veya altını hedefleyin: daha kısa kelimeler ve cümleler.",
             "detailBand": "{min}–{max} arasını hedefleyin: daha kısa kelimeler ve cümleler.",
             "detailSimple": "{min}–{max} arasını hedefleyin: sayfa çoğu okuyucunun beklediğinden daha yalın okunuyor. Aradıkları ayrıntıyı koruyun.",
             "lineLength": "Uzun kelimeler ve cümleler",

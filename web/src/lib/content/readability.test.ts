@@ -46,6 +46,10 @@ const SAMPLES = {
   fr: `<h1>Notre voyage en Cappadoce</h1><p>Au printemps dernier, nous avons visité la Cappadoce en trois jours. Nous avons préparé le voyage deux mois à l'avance. Nous avons acheté nos billets d'avion tôt et nous avons dormi dans un petit hôtel en pierre. Le premier matin, nous nous sommes levés tôt. Nous sommes montés sur une colline pour voir les ballons. Le ciel était plein de ballons colorés. Nous étions très heureux.</p>`,
   es: `<h1>Nuestro viaje a Capadocia</h1><p>La primavera pasada visitamos Capadocia en tres días. Planeamos el viaje con dos meses de antelación. Compramos los billetes de avión pronto y nos alojamos en un pequeño hotel de piedra. La primera mañana nos levantamos temprano. Subimos a una colina para ver los globos. El cielo se llenó de cientos de globos de colores. En ese momento fuimos muy felices.</p>`,
   it: `<h1>Il nostro viaggio in Cappadocia</h1><p>La scorsa primavera abbiamo visitato la Cappadocia in tre giorni. Abbiamo programmato il viaggio con due mesi di anticipo. Abbiamo comprato presto i biglietti aereo e abbiamo dormito in un piccolo albergo di pietra. La prima mattina ci siamo alzati presto. Siamo saliti su una collina per vedere le mongolfiere. Il cielo era pieno di palloni colorati. In quel momento eravamo molto felici.</p>`,
+  pt: `<h1>Nossa viagem à Capadócia</h1><p>Na primavera passada visitamos a Capadócia em três dias. Planejamos a viagem com dois meses de antecedência. Compramos as passagens de avião cedo e ficamos num pequeno hotel de pedra. Na primeira manhã acordamos cedo. Subimos uma colina para ver os balões. O céu ficou cheio de balões coloridos. Naquele momento ficamos muito felizes.</p>`,
+  nl: `<h1>Onze reis naar Cappadocië</h1><p>Vorig voorjaar bezochten we Cappadocië in drie dagen. We plannen de reis twee maanden van tevoren. We kochten de vliegtickets vroeg en sliepen in een klein stenen hotel. Op de eerste ochtend stonden we vroeg op. We klommen een heuvel op om de ballonnen te zien. De lucht was vol gekleurde ballonnen. Op dat moment waren we heel gelukkig.</p>`,
+  pl: `<h1>Nasza podróż do Kapadocji</h1><p>Zeszłej wiosny zwiedziliśmy Kapadocję w trzy dni. Zaplanowaliśmy podróż dwa miesiące wcześniej. Kupiliśmy bilety lotnicze wcześnie i spaliśmy w małym kamiennym hotelu. Pierwszego ranka wstaliśmy wcześnie. Weszliśmy na wzgórze, żeby zobaczyć balony. Niebo było pełne kolorowych balonów. W tej chwili byliśmy bardzo szczęśliwi. Wieczorem zjedliśmy kolację w małej restauracji i wróciliśmy do hotelu.</p>`,
+  sv: `<h1>Vår resa till Kappadokien</h1><p>I våras besökte vi Kappadokien på tre dagar. Vi planerade resan två månader i förväg. Vi köpte flygbiljetterna tidigt och bodde på ett litet stenhotell. Den första morgonen gick vi upp tidigt. Vi klättrade upp på en kulle för att se ballongerna. Himlen var full av färgglada ballonger. I det ögonblicket var vi mycket lyckliga.</p>`,
 };
 
 const EASY =
@@ -128,12 +132,41 @@ describe('readability', () => {
       value: 80,
       points: full,
     });
-    // No formula for Italian yet: sentence and word length (5.1 letters a word), both short.
     expect(check(SAMPLES.it, 'readingLevel', 'it')).toMatchObject({
-      formula: null,
-      value: 5.1,
+      formula: 'gulpease',
+      value: 72,
       points: full,
     });
+    expect(check(SAMPLES.pt, 'readingLevel', 'pt')).toMatchObject({
+      formula: 'fleschMartins',
+      value: 62,
+      points: full,
+    });
+    expect(check(SAMPLES.nl, 'readingLevel', 'nl')).toMatchObject({
+      formula: 'fleschDouma',
+      value: 78,
+      points: full,
+    });
+    // Pisarek reads lower as easier: 7 is under its 9.
+    expect(check(SAMPLES.pl, 'readingLevel', 'pl')).toMatchObject({
+      formula: 'pisarek',
+      value: 7,
+      target: 9,
+      lowerIsEasier: true,
+      points: full,
+    });
+    // No formula for Swedish yet: sentence and word length (4.8 letters a word), both short.
+    expect(check(SAMPLES.sv, 'readingLevel', 'sv')).toMatchObject({
+      formula: null,
+      value: 4.8,
+      points: full,
+    });
+  });
+
+  it('gives Pisarek full points at 9 or under, none from 15', () => {
+    // Twelve-word sentences of four-syllable words: √(12² + 100²) / 2, far over 15.
+    const hard = `<h1>Zrozumiałość</h1>${p(Array.from({ length: 6 }, () => `${Array.from({ length: 12 }, () => 'zrozumiałość').join(' ')}.`).join(' '))}`;
+    expect(check(hard, 'readingLevel', 'pl')).toMatchObject({ formula: 'pisarek', points: 0 });
   });
 
   it('reads English by Site Audit’s band: full 50–70, half from 30 and over 70, none under 30', () => {
@@ -223,7 +256,7 @@ describe('readability', () => {
 
   it('falls back to sentence and word length for a language with no formula', () => {
     const html = `<h1>Pipeline</h1>${p(Array.from({ length: 8 }, () => sentence(10)).join(' '))}`;
-    const level = check(html, 'readingLevel', 'nl')!;
+    const level = check(html, 'readingLevel', 'sv')!;
     expect(level.formula).toBeNull();
     expect(level.points).toBe(READABILITY_WEIGHTS.readingLevel);
   });
@@ -486,6 +519,12 @@ describe('the parts', () => {
     expect(syllablesOf('moment', 'fr')).toBe(2);
     expect(syllablesOf('kâr', 'tr')).toBe(1);
     expect(syllablesOf('Haus', 'de')).toBe(1);
+    // Portuguese and Dutch by vowel groups; a Dutch diaeresis starts a syllable.
+    expect(syllablesOf('coloridos', 'pt')).toBe(4);
+    expect(syllablesOf('België', 'nl')).toBe(3);
+    // Each Polish vowel, but an i before a vowel only softens the consonant.
+    expect(syllablesOf('nie', 'pl')).toBe(1);
+    expect(syllablesOf('zrozumiałość', 'pl')).toBe(4);
   });
 
   it('reads the brand’s language or the Language rule as a code', () => {
@@ -495,6 +534,7 @@ describe('the parts', () => {
     expect(languageCode('Deutsch')).toBe('de');
     expect(languageCode('ja')).toBe('ja');
     expect(languageCode('Brazilian Portuguese')).toBe('pt');
+    expect(languageCode('Polish')).toBe('pl');
     expect(languageCode('Klingon')).toBeNull();
     // Each brand language, as its Language rule says it.
     for (const { code } of LANGUAGES) expect(languageCode(languageRuleValue(code))).toBe(code);

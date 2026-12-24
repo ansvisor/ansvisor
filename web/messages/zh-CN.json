@@ -11766,7 +11766,7 @@
       },
       "readability": {
         "label": "可读性",
-        "what": "按页面语言计算的易读性得分:英文使用 Flesch Reading Ease(目标 50–70),土耳其语使用 Ateşman(50 及以上),德语、法语或西班牙语分别使用 Amstad、Kandel–Moles 或 Fernández-Huerta(60 及以上);其他语言根据句子和单词长度计算。",
+        "what": "按页面语言计算的易读性得分:英文使用 Flesch Reading Ease(目标 50–70),土耳其语使用 Ateşman、葡萄牙语使用 Flesch (Martins et al.)(50 及以上),德语、法语、西班牙语、意大利语或荷兰语分别使用 Amstad、Kandel–Moles、Fernández-Huerta、Gulpease 或 Flesch–Douma(60 及以上),波兰语使用 Pisarek(9 及以下);其他语言根据句子和单词长度计算。",
         "why": "引擎会从人类可读的内容中提取信息。晦涩、学术化的文本表现较差;对英文而言,过于简单的文本(超过 70)可能缺少读者期望的细节。",
         "howToFix": "低于目标:缩短句子,使用更平实的词汇,每句约 16 个词。英文超过 70:撰写更完整的句子,并补充读者期望的细节。"
       },
@@ -15909,7 +15909,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -15962,6 +15966,7 @@
           "readingLevel": {
             "line": "可读性等级 {score, number}（{formula}）",
             "detail": "建议达到 {target} 或更高：使用更短的词语和句子。",
+            "detailAtMost": "建议达到 {target} 或更低：使用更短的词语和句子。",
             "detailBand": "建议达到 {min}–{max}：使用更短的词语和句子。",
             "detailSimple": "建议达到 {min}–{max}：页面读起来比大多数受众预期的更简单。请保留他们所需的细节。",
             "lineLength": "长词和长句过多",

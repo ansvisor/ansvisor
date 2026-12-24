@@ -11812,7 +11812,7 @@
       },
       "readability": {
         "label": "Czytelność",
-        "what": "Wynik czytelności w języku strony: Flesch Reading Ease dla angielskiego (cel 50–70), Ateşman dla tureckiego (50 lub więcej), Amstad, Kandel–Moles lub Fernández-Huerta dla niemieckiego, francuskiego lub hiszpańskiego (60 lub więcej); dla pozostałych języków na podstawie długości zdań i słów.",
+        "what": "Wynik czytelności w języku strony: Flesch Reading Ease dla angielskiego (cel 50–70), Ateşman dla tureckiego i Flesch (Martins et al.) dla portugalskiego (50 lub więcej), Amstad, Kandel–Moles, Fernández-Huerta, Gulpease lub Flesch–Douma dla niemieckiego, francuskiego, hiszpańskiego, włoskiego lub niderlandzkiego (60 lub więcej), Pisarek dla polskiego (9 lub mniej); dla pozostałych języków na podstawie długości zdań i słów.",
         "why": "Silniki wyciągają informacje z treści, które ludzie potrafią czytać. Gęsty, akademicki tekst wypada gorzej; w języku angielskim bardzo prosty tekst (powyżej 70) może pomijać szczegóły, jakich oczekują czytelnicy.",
         "howToFix": "Poniżej celu: skróć zdania i używaj prostszych słów, około 16 słów w zdaniu. Angielski powyżej 70: pisz pełniejsze zdania ze szczegółami, jakich oczekują czytelnicy."
       },
@@ -15955,7 +15955,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -16008,6 +16012,7 @@
           "readingLevel": {
             "line": "Poziom trudności tekstu: {score, number} ({formula})",
             "detail": "Dąż do wyniku {target} lub wyższego: krótsze słowa i zdania.",
+            "detailAtMost": "Dąż do wyniku {target} lub niższego: krótsze słowa i zdania.",
             "detailBand": "Dąż do przedziału {min}–{max}: krótsze słowa i zdania.",
             "detailSimple": "Dąż do przedziału {min}–{max}: strona czyta się prościej, niż oczekuje większość czytelników. Zachowaj szczegóły, których szukają.",
             "lineLength": "Długie słowa i zdania",

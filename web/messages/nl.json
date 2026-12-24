@@ -11818,7 +11818,7 @@
       },
       "readability": {
         "label": "Leesbaarheid",
-        "what": "Leesbaarheidsscore in de taal van de pagina: Flesch Reading Ease voor Engels (doel 50–70), Ateşman voor Turks (50 of hoger), Amstad, Kandel–Moles of Fernández-Huerta voor Duits, Frans of Spaans (60 of hoger); andere talen op basis van zins- en woordlengte.",
+        "what": "Leesbaarheidsscore in de taal van de pagina: Flesch Reading Ease voor Engels (doel 50–70), Ateşman voor Turks en Flesch (Martins et al.) voor Portugees (50 of hoger), Amstad, Kandel–Moles, Fernández-Huerta, Gulpease of Flesch–Douma voor Duits, Frans, Spaans, Italiaans of Nederlands (60 of hoger), Pisarek voor Pools (9 of lager); andere talen op basis van zins- en woordlengte.",
         "why": "Engines halen informatie uit content die mensen kunnen lezen. Dichte, academische tekst presteert slechter; in het Engels kan zeer eenvoudige tekst (boven 70) de details missen die lezers verwachten.",
         "howToFix": "Onder het doel: kort zinnen in en gebruik eenvoudigere woorden, ongeveer 16 woorden per zin. Engels boven 70: schrijf vollere zinnen met de details die lezers verwachten."
       },
@@ -15961,7 +15961,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -16014,6 +16018,7 @@
           "readingLevel": {
             "line": "Leesniveau {score, number} ({formula})",
             "detail": "Streef naar {target} of hoger: kortere woorden en zinnen.",
+            "detailAtMost": "Streef naar {target} of lager: kortere woorden en zinnen.",
             "detailBand": "Streef naar {min}–{max}: kortere woorden en zinnen.",
             "detailSimple": "Streef naar {min}–{max}: de pagina leest eenvoudiger dan de meeste lezers verwachten. Behoud de details die zij zoeken.",
             "lineLength": "Lange woorden en zinnen",

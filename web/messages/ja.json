@@ -11817,7 +11817,7 @@
       },
       "readability": {
         "label": "読みやすさ",
-        "what": "ページの言語に合わせた読みやすさスコア：英語は Flesch Reading Ease（目標 50〜70）、トルコ語は Ateşman（50以上）、ドイツ語・フランス語・スペイン語はそれぞれ Amstad、Kandel–Moles、Fernández-Huerta（60以上）。その他の言語は文と単語の長さで評価します。",
+        "what": "ページの言語に合わせた読みやすさスコア：英語は Flesch Reading Ease（目標 50〜70）、トルコ語は Ateşman、ポルトガル語は Flesch (Martins et al.)（50以上）、ドイツ語・フランス語・スペイン語・イタリア語・オランダ語はそれぞれ Amstad、Kandel–Moles、Fernández-Huerta、Gulpease、Flesch–Douma（60以上）、ポーランド語は Pisarek（9以下）。その他の言語は文と単語の長さで評価します。",
         "why": "検索エンジンは人が読めるコンテンツから情報を抽出します。専門的で密度の高い文章は評価が下がります。英語では、非常に平易な文章（70超）だと、読者が期待する詳細が不足することがあります。",
         "howToFix": "目標を下回る場合：文を短くし、平易な言葉を使って、1文あたり約16語にします。英語で70を超える場合：読者が期待する詳細を盛り込み、より充実した文で書きます。"
       },
@@ -15960,7 +15960,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -16013,6 +16017,7 @@
           "readingLevel": {
             "line": "リーディングレベル: {score, number}（{formula}）",
             "detail": "{target}以上を目指してください。より短い単語と文を使用します。",
+            "detailAtMost": "{target}以下を目指してください。より短い単語と文を使用します。",
             "detailBand": "{min}〜{max}を目指してください。より短い単語と文を使用します。",
             "detailSimple": "{min}〜{max}を目指してください。多くの読者が期待する水準よりも平易に読まれています。読者が求める詳細さは維持してください。",
             "lineLength": "長い単語と文",
