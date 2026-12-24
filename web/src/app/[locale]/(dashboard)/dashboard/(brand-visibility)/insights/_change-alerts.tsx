@@ -86,6 +86,15 @@ export function ChangeAlerts({ brandId }: { brandId: string }) {
     writeDismissed(brandId, next);
     setDismissed(next);
   };
+  // Hides every listed change for a week at once, as × does one by one.
+  const closeAll = () => {
+    const now = Date.now();
+    const next = { ...readDismissed(brandId) };
+    for (const alert of alerts) next[alert.id] = now;
+    writeDismissed(brandId, next);
+    setDismissed(next);
+    setAll(false);
+  };
   const shown = all ? alerts : alerts.slice(0, SHOWN);
 
   return (
@@ -109,15 +118,26 @@ export function ChangeAlerts({ brandId }: { brandId: string }) {
       {shown.map((alert) => (
         <ChangeLine key={alert.id} alert={alert} onClose={close} />
       ))}
-      {!all && alerts.length > SHOWN && (
-        <button
-          type="button"
-          data-action="insights.changeAlerts.more"
-          className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-          onClick={() => setAll(true)}
-        >
-          {t('more', { count: alerts.length - SHOWN })}
-        </button>
+      {alerts.length > SHOWN && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <button
+            type="button"
+            data-action={all ? 'insights.changeAlerts.fewer' : 'insights.changeAlerts.more'}
+            aria-expanded={all}
+            className="underline underline-offset-2 hover:text-foreground"
+            onClick={() => setAll(!all)}
+          >
+            {all ? t('fewer') : t('more', { count: alerts.length - SHOWN })}
+          </button>
+          <button
+            type="button"
+            data-action="insights.changeAlerts.closeAll"
+            className="underline underline-offset-2 hover:text-foreground"
+            onClick={closeAll}
+          >
+            {t('closeAll')}
+          </button>
+        </div>
       )}
     </section>
   );
