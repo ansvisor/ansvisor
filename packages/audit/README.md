@@ -29,7 +29,7 @@ const report = await auditHtml({
 console.log(report.totalScore);
 ```
 
-The API never fetches a URL. Only `url` and `html` are required. The returned object is also the entire stdout of `--json`:
+The API never fetches a URL. Only `url` and `html` are required. Pass `rawHtml`, the page as served before JavaScript runs, to compare it with `html` as the rendered page; without it, the no-JavaScript check is `na`. The returned object is also the entire stdout of `--json`:
 
 - `url` and `rubricVersion` identify the page and scoring rules.
 - `totalScore` is a fraction from 0 to 1, or null when nothing is scored. Each entry in `categoryScores` has `score`, `evaluated` and `total`.

@@ -34,7 +34,8 @@ export function auditContextOf({
     protocol: u.protocol.replace(':', ''),
     statusCode,
     html,
-    htmlBytes: Buffer.byteLength(html, 'utf8'),
+    // TextEncoder, not Buffer: the browser extension runs this file too.
+    htmlBytes: new globalThis.TextEncoder().encode(html).length,
     $,
     text,
     wordCount,
