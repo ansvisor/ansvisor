@@ -27806,6 +27806,10 @@
         "name": "OpenCart",
         "description": "스토어 자체 로그인으로 읽어 오는 스토어 제품입니다."
       },
+      "magento": {
+        "name": "Magento",
+        "description": "스토어 자체 로그인으로 읽어 오는 스토어 제품입니다."
+      },
       "trendyol": {
         "name": "Trendyol",
         "description": "판매자 API 키로 읽어 오는 Trendyol 제품과 주문 합계입니다."

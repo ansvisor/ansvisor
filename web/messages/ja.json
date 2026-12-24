@@ -27824,6 +27824,10 @@
         "name": "OpenCart",
         "description": "専用ログインで読み込むストアの商品データ。"
       },
+      "magento": {
+        "name": "Magento",
+        "description": "専用ログインで読み込むストアの商品データ。"
+      },
       "trendyol": {
         "name": "Trendyol",
         "description": "セラー API キーで読み込む Trendyol の商品と注文合計。"

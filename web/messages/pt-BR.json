@@ -27833,6 +27833,10 @@
         "name": "OpenCart",
         "description": "Os produtos da sua loja, lidos com o login dela."
       },
+      "magento": {
+        "name": "Magento",
+        "description": "Os produtos da sua loja, lidos com o login dela."
+      },
       "trendyol": {
         "name": "Trendyol",
         "description": "Seus produtos e totais de pedidos na Trendyol, lidos com sua chave de API de vendedor."

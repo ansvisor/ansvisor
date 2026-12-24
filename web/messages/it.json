@@ -27831,6 +27831,10 @@
         "name": "OpenCart",
         "description": "I prodotti del tuo negozio, letti con le sue credenziali di accesso."
       },
+      "magento": {
+        "name": "Magento",
+        "description": "I prodotti del tuo negozio, letti con le sue credenziali di accesso."
+      },
       "trendyol": {
         "name": "Trendyol",
         "description": "I tuoi prodotti Trendyol e i totali degli ordini, letti con la tua chiave API venditore."
