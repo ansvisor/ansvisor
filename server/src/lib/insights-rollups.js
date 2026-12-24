@@ -7,12 +7,17 @@
  *
  *   - tracking-worker, the moment a run's ledger row is stamped — so a day
  *     enters the rollups only once its run completed, never mid-stream; a
- *     brand's first run, which has no complete day to keep, also while its
- *     answers land (first-run-rollups.js)
+ *     brand's first run, and any run on its first day, which have no
+ *     complete day to keep, also while their answers land
+ *     (first-run-rollups.js)
+ *   - answers outside a stamped run (out-of-run-rollups.js): Track now, a
+ *     prompt analyzed the moment it was added (#754), any run of some
+ *     prompts only, and an answer landing after its run stamped, within a
+ *     minute and once their batch is in (refreshBrandDays)
  *   - the daily sweep, which re-refreshes the trailing days for every brand
  *     as a backstop: runs that never stamped (partial, crashed, ghost tasks)
- *     and out-of-run writes (a prompt analyzed the moment it was added, #754)
- *     all get their day picked up the next morning
+ *     and anything the refreshes above missed get their day picked up the
+ *     next morning
  *   - the rebuild queue, which refreshes the days of a deleted prompt
  *     (00192): its answers are gone, but the rows keep them until then
  *
@@ -24,6 +29,8 @@
 import supabaseAdmin from '../config/supabase.js';
 import { logger } from './logger.js';
 import { rebuildQueuedCitationRollups, refreshCitationsDaily } from './citations-rollups.js';
+import { refreshLostMonthSnapshot, refreshLostSnapshot } from './lost-snapshot.js';
+import { refreshPromptSummaries } from './prompt-summaries.js';
 import {
   refreshMentionTermsDaily,
   refreshMentionsDaily,
@@ -63,22 +70,68 @@ export async function refreshInsightsDaily(brandId, dayFrom, dayTo) {
  * Resolves to whether the Insights refresh succeeded; never throws.
  */
 export async function refreshRunDays(brandId, runStartedAtIso) {
-  const dayFrom = utcDay(runStartedAtIso);
-  const dayTo = utcDay();
-  const ok = await refreshInsightsDaily(brandId, dayFrom, dayTo);
-  await refreshCitationsDaily(brandId, dayFrom, dayTo);
-  await refreshMentionsDaily(brandId, dayFrom, dayTo);
-  return ok;
+  return (await refreshEachRunDays(brandId, runStartedAtIso)).insights;
 }
 
-/** refreshRunDays for a run that has just stamped, then the Perception views. */
+/** refreshRunDays, with whether each of the three rollups refreshed. Never throws. */
+async function refreshEachRunDays(brandId, runStartedAtIso) {
+  const dayFrom = utcDay(runStartedAtIso);
+  const dayTo = utcDay();
+  const insights = await refreshInsightsDaily(brandId, dayFrom, dayTo);
+  const citations = await refreshCitationsDaily(brandId, dayFrom, dayTo);
+  const mentions = await refreshMentionsDaily(brandId, dayFrom, dayTo);
+  return { insights, citations: citations === true, mentions: mentions === true };
+}
+
+/**
+ * refreshRunDays for a run that has just stamped, then the Perception views
+ * and Lost this week's stored view (00595), neither waited for.
+ * Resolves once the rollups are refreshed (never throws), to
+ *   - `ok`: the Insights refresh succeeded
+ *   - `rollups`: all three (Insights, Citations, Mentions) did, so the
+ *     brand's rollups now hold the run: what the Visibility pre-warm
+ *     (visibility-prewarm.js) waits for
+ *   - `perception`: the Perception snapshots' refresh, still running;
+ *     resolves to whether every window was written, never rejects
+ */
 export async function refreshForCompletedRun(brandId, runStartedAtIso) {
-  const ok = await refreshRunDays(brandId, runStartedAtIso);
+  const each = await refreshEachRunDays(brandId, runStartedAtIso);
   // The Perception tab's default view (00241) follows the rollups as they
-  // now are. Not waited for: it never throws, and the run's stamp shouldn't
-  // wait on three more reads.
-  void refreshPerceptionSnapshots(brandId);
-  return ok;
+  // now are. Not waited for here: it never throws, and the run's stamp
+  // shouldn't wait on three more reads.
+  const perception = Promise.resolve(refreshPerceptionSnapshots(brandId)).catch(() => false);
+  // Lost this week follows the Insights rollups alone, which a failed
+  // refresh left as they were, then Lost's 30 days (00598), which the
+  // database stores at most once in 6 hours for the same day. A large
+  // brand's take seconds: not waited for.
+  if (each.insights) {
+    void refreshLostSnapshot(brandId).then(() => refreshLostMonthSnapshot(brandId));
+  }
+  // Tracked Prompts' stored 30 days (00630) read the answers, not the
+  // rollups: stored for a brand with many prompts, not waited for either.
+  void refreshPromptSummaries(brandId);
+  return {
+    ok: each.insights,
+    rollups: each.insights && each.citations && each.mentions,
+    perception,
+  };
+}
+
+/**
+ * Every rollup the Visibility pages read, for one brand's inclusive UTC day
+ * range: Insights (with the Topics sums kept beside them, 00536), Citations,
+ * Mentions (with the answers' terms and Perception's daily terms), then the
+ * Perception views (00241) and Lost this week's stored view (00595). For
+ * answers outside a stamped run (out-of-run-rollups.js), whose days no stamp
+ * refreshes. Resolves to whether each refreshed; never throws.
+ */
+export async function refreshBrandDays(brandId, dayFrom, dayTo) {
+  const insights = await refreshInsightsDaily(brandId, dayFrom, dayTo);
+  const citations = (await refreshCitationsDaily(brandId, dayFrom, dayTo)) === true;
+  const mentions = (await refreshMentionsDaily(brandId, dayFrom, dayTo)) === true;
+  const perception = await Promise.resolve(refreshPerceptionSnapshots(brandId)).catch(() => false);
+  const lost = insights ? await refreshLostSnapshot(brandId) : false;
+  return { insights, citations, mentions, perception: perception === true, lost };
 }
 
 /** Days refreshed per call when a queued range is rebuilt, as the backfill chunks them. */
@@ -142,8 +195,10 @@ async function drainRebuildQueue() {
     // and the view precomputed from them (00241) follows them as they now
     // are. Not when the Insights days failed: the Perception rollups weren't
     // touched then, and a brand whose rebuild keeps failing would recompute
-    // its views every drain.
+    // its views every drain. Lost this week's view (00595) follows the
+    // Insights days alone.
     if (ok) {
+      await refreshLostSnapshot(brandId);
       ok = await refreshMentionTermsDaily(brandId, dayFrom, dayTo);
       await refreshPerceptionSnapshots(brandId);
     }
@@ -204,9 +259,17 @@ export async function sweepInsightsRollups({ days = SWEEP_DAYS } = {}) {
     const ok = await refreshInsightsDaily(brand.id, dayFrom, dayTo);
     const citationsOk = await refreshCitationsDaily(brand.id, dayFrom, dayTo);
     const mentionsOk = await refreshMentionsDaily(brand.id, dayFrom, dayTo);
-    // The precomputed Perception view (00241) follows the rollups as they now
-    // are; one that fails leaves the tab on the live read: logged, not counted.
+    // The precomputed Perception view (00241) and Lost's week (00595) and 30
+    // days (00598) follow the rollups as they now are; one that fails leaves
+    // its tab on the live read: logged, not counted.
     await refreshPerceptionSnapshots(brand.id);
+    if (ok) {
+      await refreshLostSnapshot(brand.id);
+      await refreshLostMonthSnapshot(brand.id);
+    }
+    // Tracked Prompts' stored 30 days (00630), so they move on a day even
+    // without a run; the database skips a brand with few prompts.
+    await refreshPromptSummaries(brand.id);
     if (ok && citationsOk && mentionsOk) refreshed++;
     else failed++;
   }

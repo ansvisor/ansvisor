@@ -22,8 +22,12 @@ import { blockKey, citedLocks, citedPassagesKey, type CitedLocks } from './_cite
 
 /**
  * An agent's suggestions in the page (CE-018): each open one is a card where
- * it applies, with who made it and why, the words it removes in red and adds
- * in green, and Reject / Accept. An accepted one keeps a thin green line and
+ * it applies, with who made it and why, the words it adds in green, and
+ * Reject / Accept. A replace's words in the page are struck through in red
+ * under its card, so the page reads as one change pending, never the old
+ * and new sentences side by side (owner, 2026-12-01): the card names them
+ * only where the page can't show them (a locked passage, a page changed
+ * since). An accepted one keeps a thin green line and
  * Undo; a rejected one a dashed card and Restore. A suggestion finds its
  * passage by the text the agent read, so one the page changed since can only
  * be rejected, and one on a locked passage (AI quotes it) is never applied.
@@ -52,6 +56,8 @@ export interface SuggestionLabels {
   heading: string;
   /** "Links": before the addresses a suggestion links to. */
   links: string;
+  /** "Proposed · replaces the crossed-out words below": over a replace's new words. */
+  replaces?: string;
   /** "Based on": before the sources a suggestion was written from. */
   basedOn: string;
   /** Each kind of source, as a chip names it: "Fan-out", "Cited page"… */
@@ -378,7 +384,7 @@ function markButton(
   labels: SuggestionLabels,
   open: OpenSource,
 ): HTMLElement {
-  const sup = el('sup', 'ml-0.5');
+  const sup = el('sup', 'ms-0.5');
   const mark = button(
     'rounded-sm px-0.5 text-[10px] font-semibold text-sky-700 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-sky-950/40',
     String(n),
@@ -488,7 +494,7 @@ function basedOn(
   open: OpenSource,
 ): HTMLElement {
   const line = el('div', 'mt-1.5 flex flex-wrap items-center gap-1 text-xs');
-  line.append(el('span', 'mr-0.5 text-muted-foreground', labels.basedOn));
+  line.append(el('span', 'me-0.5 text-muted-foreground', labels.basedOn));
   sources.forEach((source, i) => {
     const chip = button(
       'inline-flex max-w-full min-w-0 items-center gap-1 rounded-md border bg-muted/50 px-1.5 py-0.5 text-[11px] text-foreground hover:bg-muted',
@@ -523,20 +529,13 @@ function button(
 
 /**
  * The card's top line: the agent and why, then its buttons or what was
- * decided. An open one that would break a rule met now says which.
+ * decided. Only the label shrinks, cut short.
  */
-function head(
-  s: DraftSuggestion & { breaks?: string },
-  labels: SuggestionLabels,
-  controls: HTMLElement[],
-): HTMLElement {
+function head(s: DraftSuggestion, labels: SuggestionLabels, controls: HTMLElement[]): HTMLElement {
   const line = el('div', 'flex items-center gap-2 text-xs text-muted-foreground');
   const who = fromChat(s) && labels.agentFromChat ? labels.agentFromChat : labels.agent;
   line.append(el('span', 'min-w-0 truncate', `${who} · ${s.reason}`));
-  if (s.status === 'open' && s.breaks && labels.breaks) {
-    line.append(el('span', 'shrink-0 text-amber-700 dark:text-amber-400', labels.breaks(s.breaks)));
-  }
-  const right = el('span', 'ml-auto flex shrink-0 items-center gap-1.5');
+  const right = el('span', 'ms-auto flex shrink-0 items-center gap-1.5');
   right.append(...controls);
   line.append(right);
   return line;
@@ -552,12 +551,26 @@ function badge(text: string, tone: 'ok' | 'no'): HTMLElement {
   );
 }
 
+/**
+ * The page's words an open replace would replace, struck through in red
+ * (the card's "removes" colours) so only its new words read as what stays.
+ */
+export const PENDING_BEFORE =
+  'rounded-sm bg-red-50 text-red-700/80 line-through decoration-red-500/70 dark:bg-red-950/40 dark:text-red-300/80 dark:decoration-red-400/70';
+/** …and the words one that can't be applied (a locked passage, a heading) would replace. */
+const BLOCKED_BEFORE = 'rounded-sm bg-amber-100 dark:bg-amber-900/40';
+
+/** Whether an open replace's words are struck through in the page, not named on its card. */
+const struckInPage = (s: DraftSuggestion, placed: boolean, blocked: string | null) =>
+  s.kind === 'replace' && s.status === 'open' && placed && blocked === null;
+
 function card(
   s: DraftSuggestion,
   labels: SuggestionLabels,
   blocked: 'stale' | 'locked' | 'heading' | null,
   decide: (id: string, decision: SuggestionDecision) => void,
   open: OpenSource,
+  struck = false,
 ): HTMLElement {
   if (s.status === 'rejected') {
     const box = el('div', 'not-prose my-3 rounded-xl border border-dashed px-3 py-1.5');
@@ -591,8 +604,28 @@ function card(
       button(PRIMARY, labels.accept, () => decide(s.id, 'accept'), blocked !== null),
     ]),
   );
+  // A rule met now that it would break: on a line of its own under the top line,
+  // wrapping, so the label and the buttons keep theirs (the owner, 2026-11-14).
+  const breaks = (s as { breaks?: string }).breaks;
+  if (breaks && labels.breaks) {
+    const warning = el(
+      'p',
+      'mt-0.5 text-xs text-amber-700 [overflow-wrap:anywhere] dark:text-amber-400',
+      labels.breaks(breaks),
+    );
+    warning.dataset.suggestionBreaks = '';
+    box.append(warning);
+  }
   const change = el('div', 'mt-1.5');
-  if (s.kind === 'replace') {
+  if (s.kind === 'replace' && struck) {
+    // The words it replaces are struck through right below, in the page.
+    if (labels.replaces) {
+      const note = el('p', 'mb-0.5 text-xs text-muted-foreground', labels.replaces);
+      note.dataset.suggestionReplaces = '';
+      change.append(note);
+    }
+    change.append(linkedWords(s, labels, open));
+  } else if (s.kind === 'replace') {
     change.append(
       el(
         'del',
@@ -605,7 +638,7 @@ function card(
   } else {
     const added = el(
       'div',
-      'rounded-md bg-emerald-50 px-2 py-1 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200 [&_li]:ml-4 [&_li]:list-disc [&_p]:my-1',
+      'rounded-md bg-emerald-50 px-2 py-1 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200 [&_li]:ms-4 [&_li]:list-disc [&_p]:my-1',
     );
     added.innerHTML = cleanHtml(s.afterText, { keepImages: false }).html;
     // Shown, not followed: a click on the card mustn't leave the editor.
@@ -672,10 +705,11 @@ export const AgentSuggestions = Extension.create<{
         const placed = placeSuggestion(state, s, suggestions);
         const blocked =
           s.status === 'open' ? blockedReason(state, s, suggestions, state.doc, locks) : null;
+        const struck = struckInPage(s, placed?.at === 'words', blocked);
         const widget = (pos: number) =>
-          Decoration.widget(pos, () => card(s, labels, blocked, decide, open), {
+          Decoration.widget(pos, () => card(s, labels, blocked, decide, open, struck), {
             // Drawn again once the sources are read, for their hover details.
-            key: `${s.id}:${s.status}:${blocked ?? ''}:${s.reason}:${(s as { breaks?: string }).breaks ?? ''}:${labels.sourceTip ? 1 : 0}`,
+            key: `${s.id}:${s.status}:${blocked ?? ''}:${struck ? 1 : 0}:${s.reason}:${(s as { breaks?: string }).breaks ?? ''}:${labels.sourceTip ? 1 : 0}`,
             side: -1,
             ignoreSelection: true,
             stopEvent: () => true,
@@ -688,9 +722,13 @@ export const AgentSuggestions = Extension.create<{
           marks.push(widget(placed.block.pos));
           if (s.status === 'open') {
             marks.push(
-              Decoration.inline(placed.from, placed.to, {
-                class: 'rounded-sm bg-amber-100 dark:bg-amber-900/40',
-              }),
+              Decoration.inline(
+                placed.from,
+                placed.to,
+                struck
+                  ? { class: PENDING_BEFORE, 'data-suggestion-before': s.id }
+                  : { class: BLOCKED_BEFORE },
+              ),
             );
           }
         } else if (placed.at === 'gap') {

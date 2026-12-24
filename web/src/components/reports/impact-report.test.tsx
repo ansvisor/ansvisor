@@ -21,6 +21,11 @@ vi.mock('@/i18n/navigation', () => ({
     </a>
   ),
 }));
+vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
+  HeaderWithAiUsage: ({ children }: { children: ReactNode }) => (
+    <div data-slot="header-with-ai-usage">{children}</div>
+  ),
+}));
 const read = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/impact-report', () => ({ readImpactReport: read }));
 const download = vi.hoisted(() => ({ saveBlob: vi.fn() }));
@@ -131,10 +136,17 @@ const report = (more: Partial<ImpactReport> = {}): ImpactReport => ({
     }),
   ],
   capped: false,
-  summary: { shipped: 3, previous: 10, improved: 1, judged: 1, pending: 1 },
-  traffic: { current: 120, previous: 100, pages: 2 },
+  summary: { shipped: 3, previous: 10, improved: 1, judged: 1, pending: 1, averageEffect: 6.2 },
+  traffic: {
+    current: 120,
+    previous: 100,
+    pages: 2,
+    revenue: { current: 0, previous: 0 },
+    purchases: { current: 0, previous: 0 },
+  },
   generatedAt: '2026-10-31T09:14:00.000Z',
   dataAsOf: '2026-10-31T08:00:00.000Z',
+  everShipped: true,
   ...more,
 });
 
@@ -158,10 +170,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function render() {
+async function render(locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <ImpactReportView />
       </NextIntlClientProvider>,
     );
@@ -195,9 +207,13 @@ describe('ImpactReportView', () => {
     expect($('[data-slot="month"]')?.textContent).toBe('October 2026');
     const kpis = $('[data-slot="impact-kpis"]')!.textContent;
     expect(kpis).toContain('Actions shipped3Sep: 10');
-    expect(kpis).toContain('Improved1 of 1verdict at 14 days · 1 pending');
+    // The proven changes' average net effect (Proof Engine PR 5).
+    expect(kpis).toContain('Improved1 of 1+6.2 pts on average vs untouched prompts · 1 pending');
     expect(kpis).toContain('AI traffic to changed pages+20%Google Analytics · vs September');
-    expect(text()).toContain('Correlation, not causation');
+    // Without purchases in Google Analytics there's no revenue card: three cards, as before.
+    expect($('[data-slot="impact-revenue"]')).toBeNull();
+    // The method sits in How we measure, not in a row of chips (UX audit RP-15).
+    expect(text()).not.toContain('Correlation, not causation');
     expect(
       [...document.querySelectorAll('[data-action="impact.filterOutcome"]')].map(
         (b) => b.textContent,
@@ -230,6 +246,15 @@ describe('ImpactReportView', () => {
     expect($('[data-row="r2"]')!.textContent).toContain('Chat · seen in AI answers by Alex Kim');
     expect($('[data-row="r2"]')!.textContent).toContain('no tracked prompt');
     expect($('[data-row="r3"]')!.textContent).toContain('Pending · early signal');
+  });
+
+  it('dates the month, the KPIs and the rows in the interface language', async () => {
+    await render('tr');
+    expect($('[data-slot="month"]')?.textContent).toBe('Ekim 2026');
+    const kpis = $('[data-slot="impact-kpis"]')!.textContent;
+    expect(kpis).toContain('Actions shipped3Eyl: 10');
+    expect(kpis).toContain('vs Eylül');
+    expect($('[data-row="r1"]')!.textContent).toContain('Shipped 3 Eki · 6 prompts');
   });
 
   it('filters by outcome, and says when a month has none of one', async () => {
@@ -375,12 +400,124 @@ describe('ImpactReportView', () => {
     );
   });
 
+  it('adds the AI revenue the changed pages brought when Google Analytics reports purchases', async () => {
+    read.mockResolvedValue({
+      ok: true,
+      report: report({
+        traffic: {
+          current: 120,
+          previous: 100,
+          pages: 2,
+          revenue: { current: 4210.4, previous: 3100 },
+          purchases: { current: 37, previous: 30 },
+        },
+      }),
+    });
+    await render();
+    const card = $('[data-slot="impact-revenue"]')!;
+    // In the property's currency, as a plain number: the sync keeps no currency code.
+    expect(card.querySelector('small')?.textContent).toContain('AI revenue from changed pages');
+    expect(card.querySelector('b')?.textContent).toBe('4,210');
+    expect(card.querySelector('em')?.textContent).toBe('37 purchases · Sep: 3,100');
+    expect(card.querySelector('[data-slot="info-tip"]')?.getAttribute('aria-label')).toBe(
+      'About AI revenue',
+    );
+    expect($('[data-slot="impact-kpis"]')!.className).toContain('lg:grid-cols-4');
+  });
+
+  it('ties a change with proven lift to the AI revenue on its page, beside the 30 days before', async () => {
+    read.mockResolvedValue({
+      ok: true,
+      report: report({
+        traffic: {
+          current: 120,
+          previous: 100,
+          pages: 2,
+          revenue: { current: 4210.4, previous: 3100 },
+          purchases: { current: 37, previous: 30 },
+        },
+        proofRevenue: {
+          page: '/gift-guide',
+          kind: 'orders',
+          amount: { currency: 'TRY', amount: 33700, count: 17 },
+          before: 18400,
+          days: 30,
+        },
+      }),
+    });
+    await render();
+    const card = $('[data-slot="impact-revenue"]')!;
+    expect(card.querySelector('b')?.textContent).toBe('4,210');
+    expect($('[data-slot="impact-revenue-proof"]')?.textContent?.replace(/\u00a0/g, ' ')).toBe(
+      'Visibility rose with proof on /gift-guide; AI brought TRY 33,700 (previous 30 days: TRY 18,400).',
+    );
+    // The sentence takes a row of its own under the three cards.
+    expect(card.className).toContain('sm:col-span-3');
+    expect($('[data-slot="impact-kpis"]')!.className).toContain('sm:grid-cols-3');
+    expect($('[data-slot="impact-kpis"]')!.className).not.toContain('lg:grid-cols-4');
+  });
+
+  it('shows the tie-in without Analytics’ purchases, with the days so far and won deals', async () => {
+    read.mockResolvedValue({
+      ok: true,
+      report: report({
+        proofRevenue: {
+          page: '/pricing',
+          kind: 'deals',
+          amount: { currency: 'USD', amount: 12000, count: 2 },
+          before: 0,
+          days: 12,
+        },
+      }),
+    });
+    await render();
+    const card = $('[data-slot="impact-revenue"]')!;
+    // No Analytics revenue: no number of its own, only the sentence.
+    expect(card.querySelector(':scope > b')).toBeNull();
+    expect($('[data-slot="impact-revenue-proof"]')?.textContent).toBe(
+      'Visibility rose with proof on /pricing; AI-sourced deals won $12,000 in 12 days (previous 30 days: $0).',
+    );
+  });
+
+  it('says no tie-in without a proven change with AI revenue', async () => {
+    read.mockResolvedValue({ ok: true, report: report({ proofRevenue: null }) });
+    await render();
+    expect($('[data-slot="impact-revenue-proof"]')).toBeNull();
+    expect($('[data-slot="impact-revenue"]')).toBeNull();
+  });
+
+  it('writes the revenue in the interface language’s number format', async () => {
+    read.mockResolvedValue({
+      ok: true,
+      report: report({
+        traffic: {
+          current: 10,
+          previous: 0,
+          pages: 1,
+          revenue: { current: 0, previous: 1250 },
+          purchases: { current: 0, previous: 4 },
+        },
+      }),
+    });
+    await render('tr');
+    // A month with none after one with some still shows: the drop is the news.
+    const card = $('[data-slot="impact-revenue"]')!;
+    expect(card.querySelector('b')?.textContent).toBe('0');
+    expect(card.querySelector('em')?.textContent).toBe('0 purchases · Eyl: 1.250');
+  });
+
   it('shows no sign on a lift or a traffic change of zero', async () => {
     read.mockResolvedValue({
       ok: true,
       report: report({
         rows: [row('r1', { outcome: 'no_meaningful_change', effect: 0 })],
-        traffic: { current: 100, previous: 100, pages: 1 },
+        traffic: {
+          current: 100,
+          previous: 100,
+          pages: 1,
+          revenue: { current: 0, previous: 0 },
+          purchases: { current: 0, previous: 0 },
+        },
       }),
     });
     await render();
@@ -539,7 +676,49 @@ describe('ImpactReportView', () => {
       '/dashboard/settings/integrations',
     );
     expect(text()).toContain('Nothing shipped in October 2026.');
+    // The next step, and where to take it (UX audit RP-15).
+    expect(text()).toContain("Ship an action to start measuring impact. Open Today's focus");
+    expect($('[data-action="impact.openFocus"]')?.getAttribute('href')).toBe(
+      '/dashboard/action-center/today',
+    );
     expect(($('[data-action="impact.export"]') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('has the usual header: Back to Reports, with the AI usage meter and Ask Chat (RP-15)', async () => {
+    await render();
+    const header = $('[data-slot="header-with-ai-usage"]')!;
+    expect(header.querySelector('h1')?.textContent).toBe('What Ansvisor did for you');
+    const back = header.querySelector('[data-action="impact.backToReports"]')!;
+    expect(back.getAttribute('href')).toBe('/dashboard/reports');
+    expect(back.textContent).toBe('Back to Reports');
+  });
+
+  it('explains the method and what shipped means in How we measure (RP-15)', async () => {
+    await render();
+    await click($('[data-action="impact.howWeMeasure"]')!);
+    const method = document.querySelector('[data-slot="impact-method"]')!.textContent;
+    expect(method).toContain('Shipped means the change went live');
+    expect(method).toContain('Baseline: 14 days before ship');
+    expect(method).toContain('Control: untouched similar prompts');
+    expect(method).toContain('Correlation, not causation');
+  });
+
+  it('says it fills in after the first ship on a brand that never shipped, not a page of zeros', async () => {
+    read.mockResolvedValue({
+      ok: true,
+      report: report({
+        rows: [],
+        summary: { shipped: 0, previous: 0, improved: 0, judged: 0, pending: 0 },
+        traffic: null,
+        dataAsOf: null,
+        everShipped: false,
+      }),
+    });
+    await render();
+    expect(host.querySelector('[data-slot="impact-first-ship"]')?.textContent).toBe(
+      "Nothing has shipped on this brand yetThis report fills in after your first Send to CMS or an agent's first go-live.",
+    );
+    expect(host.querySelector('table')).toBeNull();
   });
 
   it('says it couldn’t load, and tries again', async () => {

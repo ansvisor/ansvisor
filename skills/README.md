@@ -18,12 +18,12 @@ behaves like an AEO analyst who's been on your account for six months.
 
 | Skill | Flavour | What it's for |
 | --- | --- | --- |
-| [`ansvisor-aeo-coach`](./ansvisor-aeo-coach) | **MCP (preferred)** | Brand snapshots, visibility deep-dives, competitor watch, citation sources, prompt coverage and prompt suggestions, Action Center (what to do next, did it work, sending Improve suggestions), mentions and sentiment (how AI talks about the brand, why sentiment moved, what AI associates it with), Content Editor drafts (sources, suggestions for review, Mark ready, what the live page earns), saved reports. Use this when your client (Claude Desktop, Claude Code, Cursor, Zed) is connected to the Ansvisor MCP server. |
+| [`ansvisor-aeo-coach`](./ansvisor-aeo-coach) | **MCP (preferred)** | Brand snapshots, visibility deep-dives, competitor watch, citation sources, prompt coverage and prompt suggestions, Action Center (what to do next, did it work, sending Improve suggestions), mentions and sentiment (how AI talks about the brand, why sentiment moved, what AI associates it with), Content Editor drafts (sources, suggestions for review, Mark ready, what the live page earns), saved reports. The MCP server also ships three ready-made prompts it follows (weekly visibility review, competitor check, content gaps). Use this when your client (Claude Desktop, Claude Code, Cursor, Zed) is connected to the Ansvisor MCP server. |
 | [`ansvisor-aeo-coach-standalone`](./ansvisor-aeo-coach-standalone) | **REST (fallback)** | Same skill, no MCP needed. Use this when you're on claude.ai web without a Connector, or any surface where setting up MCP isn't an option. |
 
 ## Ansvisor skills (Chat)
 
-Chat in Ansvisor uses the twenty-six skills below. Each is one `SKILL.md` in
+Chat in Ansvisor uses the thirty-three skills below. Each is one `SKILL.md` in
 the [Agent Skills](https://agentskills.io/specification) format:
 instructions only, no scripts or reference files. Chat lists their names and
 descriptions, and loads a skill's text when it picks the skill or when you
@@ -57,8 +57,29 @@ start a message with its `/name`.
 | [`fanout`](./fanout) | Fan-out gaps |
 | [`prompts`](./prompts) | Prompt portfolio |
 | [`plan`](./plan) | 30-day plan |
+| [`content-plan`](./content-plan) | Weekly content plan |
+| [`seasonal`](./seasonal) | Seasonal prompts |
+| [`traffic`](./traffic) | AI traffic and sign-ups |
+| [`ai-revenue`](./ai-revenue) | Customers and revenue from AI |
+| [`feed-advisor`](./feed-advisor) | Shopping feed gaps |
+| [`tech-fix`](./tech-fix) | Crawler and technical fixes |
+| [`earn-or-pay`](./earn-or-pay) | Earn or pay |
+| [`ad-drafts`](./ad-drafts) | Ad drafts |
+| [`paid-overlap`](./paid-overlap) | Paid overlap |
 
-`chatgpt-profile` waits on `BUSINESS_HUB_ENABLED`: Chat offers it only on an install where that is `true`.
+`chatgpt-profile` waits on `BUSINESS_HUB_ENABLED`, and `earn-or-pay`, `ad-drafts` and `paid-overlap` on `ADS_ENABLED`: Chat offers each only on an install where its variable is `true`. `paid-overlap` reads Google Ads spend, so it also waits until Google Ads is live (`web/src/lib/ads/channels.ts`; Ads launches with ChatGPT Ads only).
+
+### Agent-only skills
+
+An agent's own skill, marked `metadata.agent_only: "true"`: only its agent's
+runs load it. It is never in the `/` menu, the Skills page or the skills Chat
+lists for a person's message. `operator` is the AEO Operator's, the agent that
+picks which of your agents run each morning; Chat offers it only where
+`CHAT_OPERATOR` is `true`.
+
+| Skill | Title |
+| --- | --- |
+| [`operator`](./operator) | AEO Operator |
 
 ### Shortcut playbooks
 
@@ -174,7 +195,7 @@ Every folder under `skills/` other than the two AEO coach flavours is one of
 Chat's Ansvisor skills or shortcut playbooks, and CI checks it as one. So
 there are two kinds of contribution:
 
-**A skill for Chat.** Ansvisor's own skills are the twenty-six listed above.
+**A skill for Chat.** Ansvisor's own skills are the thirty-three listed above.
 Adding one (or changing one) means, in the same PR:
 
 ```

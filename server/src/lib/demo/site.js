@@ -19,6 +19,7 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { auditContextOf } from '../audit/context.js';
 import { runSignals } from '../audit/engine.js';
+import { evaluateGoogleEligibility } from '../audit/google-eligibility.js';
 import { DEFAULT_MODEL as AUDIT_MODEL, LLM_SIGNAL_KEYS } from '../audit/llm-signals.js';
 import { opportunityKey } from '../audit/opportunities.js';
 import { RECOMMENDABLE_SIGNALS } from '../audit/recommendations.js';
@@ -427,6 +428,9 @@ async function auditPage(page, round, { brandId, id, at }) {
       rubric_version: RUBRIC_VERSION,
       error: null,
       recommendations: recommendationsOf(page, results),
+      // Google's AI Overviews & AI Mode eligibility, read from the page alone:
+      // the demo site isn't asked as Googlebot.
+      google_eligibility: evaluateGoogleEligibility(ctx, { now: at }),
       source: AUDIT_ROUNDS[round].source,
       created_at: createdAt,
       completed_at: new Date(at + AUDIT_TAKES_MS).toISOString(),
@@ -676,6 +680,22 @@ export async function siteRows({ brandId, now }) {
       created_at: updatedAt,
       updated_at: updatedAt,
     })),
+    // Where the team is with fixing a few audited pages (Pages' Work column).
+    work: [
+      ['/gifts', 'todo'],
+      ['/coffee/decaf', 'todo'],
+      ['/subscriptions', 'in_progress'],
+      ['/blog/how-fresh-should-coffee-beans-be', 'in_progress'],
+      ['/coffee/espresso-roast', 'done'],
+    ].map(([path, workStatus]) => ({
+      id: id(`audit-work:${path}`),
+      brand_id: brandId,
+      page_key: opportunityKey(pageUrl(path)),
+      work_status: workStatus,
+      updated_by: null,
+      created_at: updatedAt,
+      updated_at: updatedAt,
+    })),
     factPages,
     facts,
   };
@@ -711,6 +731,7 @@ export const site = {
     'site_trust',
     'site_audit_brand_settings',
     'site_audit_page_prefs',
+    'site_audit_page_work',
     'brand_fact_pages',
     'brand_facts',
   ],
@@ -735,6 +756,7 @@ export const site = {
       write('site_trust', [rows.siteTrust]),
       write('site_audit_brand_settings', [rows.settings]),
       write('site_audit_page_prefs', rows.prefs),
+      write('site_audit_page_work', rows.work),
       write('brand_fact_pages', rows.factPages),
       write('brand_facts', rows.facts),
     ]);

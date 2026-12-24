@@ -222,6 +222,21 @@ export const ENGINE_THRESHOLDS = Object.freeze({
     // Owned pages
     ownedPageMinCitations: 5,
     ownedPageSlipRatio: 0.7,
+    /**
+     * Citation decay (#3648): an owned page that "stopped being cited". The
+     * same rule as Citations › Decay (web/src/lib/citations/decay.ts), over
+     * the last decayLookbackDays: windows of decayWindowDays tracking days,
+     * compared by citations per answer; the best one needs
+     * decayMinPeakCitations on decayMinPeakDays days, the fall
+     * decayMinDecline; pages first cited in the last decayNewPageDays
+     * tracking days aren't judged. Stopped = no citation in the latest window.
+     */
+    decayLookbackDays: 30,
+    decayWindowDays: 7,
+    decayMinPeakCitations: 5,
+    decayMinPeakDays: 3,
+    decayMinDecline: 0.5,
+    decayNewPageDays: 14,
 
     // Fan-outs
     fanoutMinPrompts: 2,
@@ -268,6 +283,38 @@ export const ENGINE_THRESHOLDS = Object.freeze({
   }),
 
   /** Guards against the engine talking over itself. */
+  /**
+   * How much evidence a kind of action waits for before it is published (AC
+   * maturity plan, PR 4; action-center/maturity.js). Until then its finding
+   * is shown as watched ("İzleniyor") on Today, with how far it has come.
+   * Site Audit, technical and setup kinds don't wait: their evidence is the
+   * site itself. Nor do urgent kinds (a blocked AI crawler, a page AI
+   * answers send people to that is down).
+   */
+  maturity: Object.freeze({
+    /**
+     * Tracking runs an AI-answer kind waits for: seven answers for each
+     * prompt × platform, the first weekly plan. A prompt used to count after
+     * 3 days or 5 answers, so a new brand had actions after its first run.
+     */
+    answerRuns: 7,
+
+    /** Days of data a trend kind (Search Console, Analytics, AI traffic) waits for. */
+    trendDays: 28,
+
+    /** Nights a brand-wide drop holds before its recovery action opens. */
+    dropNights: 3,
+
+    /**
+     * Nightly passes a finding's signal must last, tonight's included, before
+     * a kind that reads AI answers or trends opens an action (Plan v3, item 8;
+     * owner decision 18 Dec 2026): a single day's swing in AI answers is
+     * normal, so one night's drop is watched, never acted on. Site Audit,
+     * setup and urgent kinds don't wait for it.
+     */
+    lastingRuns: 3,
+  }),
+
   noise: Object.freeze({
     /**
      * How long a kind rests after a cycle closes before a new one may open.
@@ -299,6 +346,22 @@ export const ENGINE_THRESHOLDS = Object.freeze({
      * tomorrow, in priority order.
      */
     maxNewActionsPerDay: 5,
+
+    /**
+     * How many actions of one kind may be open at once. An open action keeps
+     * the scope it was created with; a new problem of the same kind outside
+     * it (other prompts, another platform) opens an action of its own, up to
+     * this many, rather than being filed as the old one's evidence where
+     * nobody would see it. Past it, newcomers are linked as evidence as before.
+     */
+    maxActivePerKind: 3,
+
+    /**
+     * What a newcomer needs to open a second (or third) action of its kind
+     * beside an open one: this many signals outside the open ones' scope, or
+     * one of high impact. A lone low signal is filed as evidence instead.
+     */
+    minSignalsForExtraCycle: 2,
 
     /**
      * How many tasks the engine may carry out for itself in one nightly sweep,
@@ -375,6 +438,31 @@ export const ENGINE_THRESHOLDS = Object.freeze({
     realDemandHigh: 0.85,
     realDemandMedium: 0.55,
     businessValueUnknown: 0.5,
+    /**
+     * Confidence (priority.js `confidenceOf`) starts at 0.3 for one kind of
+     * finding from one source and gains 0.2 for each further kind and each
+     * further source. Two more terms count evidence the findings already
+     * carry, without a second source:
+     *
+     *   * **Persistence.** A signal is one ongoing condition, re-detected
+     *     night after night. Seen on `confidenceNightsSome` nights or more
+     *     (its longest-running signal), it gains `confidencePersistSome`; on
+     *     `confidenceNightsMany` or more, `confidencePersistMany` instead. A
+     *     condition that holds for a week is less likely to be one night's
+     *     noise.
+     *   * **Breadth.** Across `confidenceBreadthPrompts` prompts or more, it
+     *     gains `confidenceBreadthBonus`: the same finding on many prompts is
+     *     less likely to be one answer's quirk.
+     *
+     * Up to 1 in all. One kind from one source, seen for a week on five
+     * prompts, reaches 0.6: Confirmed.
+     */
+    confidenceNightsSome: 3,
+    confidencePersistSome: 0.1,
+    confidenceNightsMany: 7,
+    confidencePersistMany: 0.2,
+    confidenceBreadthPrompts: 5,
+    confidenceBreadthBonus: 0.1,
     /** Days for a finding's recency to halve. */
     recencyHalfLifeDays: 10,
     /** Levels: critical at 90 and above, high at 75, medium at 50, low below. */

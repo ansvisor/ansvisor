@@ -94,6 +94,25 @@ async function draw(branding: ReportBranding | null, drawn: Report = report) {
 }
 
 describe('ReportPdfDocument', () => {
+  it('draws no Positive Sentiment when the brand’s sentiment was off (00622)', async () => {
+    const insights = {
+      totalMentions: 120,
+      mentionsChange: null,
+      totalCitations: 40,
+      citationsChange: null,
+      positiveSentimentPct: 60,
+      sentimentChange: null,
+    };
+    const withInsights = (extra: object): Report => ({
+      ...report,
+      payload: { ...report.payload, insights, ...extra } as Report['payload'],
+    });
+    expect((await draw(null, withInsights({}))).textContent).toContain('Positive Sentiment');
+    const off = await draw(null, withInsights({ sentimentOff: true }));
+    expect(off.textContent).toContain('Brand Citations');
+    expect(off.textContent).not.toContain('Positive Sentiment');
+  });
+
   it('stays Ansvisor’s without a kit', async () => {
     const pdf = await draw(null);
     const doc = pdf.firstElementChild!;
@@ -133,6 +152,45 @@ describe('ReportPdfDocument', () => {
     const pdf = await draw({ ...kit, companyName: null });
     expect(pdf.firstElementChild!.getAttribute('data-author')).toBe('');
     expect(pdf.textContent).not.toMatch(/ansvisor/i);
+  });
+});
+
+describe('ReportPdfDocument › Competitor Leaderboard sample (RP-07)', () => {
+  const entry = (name: string, score: number, visiblePrompts: number) => ({
+    name,
+    isOwnBrand: false,
+    avgVisibilityScore: 0,
+    visibilityRate: Math.round((visiblePrompts / 308) * 1000) / 10,
+    visiblePrompts,
+    promptCount: 308,
+    change: null,
+    score,
+    scoreChange: null,
+    mentionAnswers: 0,
+    citationAnswers: 0,
+    totalMentions: 0,
+    totalCitations: 0,
+  });
+  const ranked: Report = {
+    ...report,
+    payload: {
+      ...report.payload,
+      // The audit's case: GeoGenie scored 10.3 from one prompt.
+      competitors: [
+        entry('GeoGenie', 10.3, 1),
+        entry('Opttab', 11, 14),
+        entry('Cognizo', 10.6, 93),
+      ] as unknown as Report['payload']['competitors'],
+    },
+  };
+
+  it('names its metric and lists a brand under the sample last, as Low sample', async () => {
+    const pdf = await draw(null, ranked);
+    const text = pdf.textContent!;
+    expect(text).toContain('Ranked by Visibility score');
+    expect(text.indexOf('Opttab')).toBeLessThan(text.indexOf('Cognizo'));
+    expect(text.indexOf('Cognizo')).toBeLessThan(text.indexOf('GeoGenie'));
+    expect(text).toContain('GeoGenie · Low sample');
   });
 });
 
@@ -229,5 +287,38 @@ describe('ReportPdfDocument › Site Audit Score', () => {
     expect(text).toContain('~60');
     expect(text).not.toContain('0.6');
     expect(text).not.toContain('+0');
+  });
+});
+
+describe('ReportPdfDocument › numbers (GL-04)', () => {
+  it('writes counts with thousands separators', async () => {
+    const pdf = await draw(null, {
+      ...report,
+      payload: {
+        ...report.payload,
+        insights: {
+          avgVisibilityScore: 2.3,
+          visibilityChange: null,
+          totalMentions: 10262,
+          mentionsChange: null,
+          totalCitations: 1371,
+          citationsChange: null,
+          positiveSentimentPct: 60,
+          sentimentChange: null,
+        },
+        aiTraffic: {
+          totalVisits: 12500,
+          change: null,
+          platformBreakdown: [{ platform: 'chatgpt.com', visits: 11000 }],
+          topPages: [],
+        },
+      } as unknown as Report['payload'],
+    });
+    const text = pdf.textContent!;
+    expect(text).toContain('10,262');
+    expect(text).toContain('1,371');
+    expect(text).toContain('AI Traffic — 12,500 visits');
+    expect(text).toContain('11,000');
+    expect(text).not.toMatch(/10262|1371|12500|11000/);
   });
 });

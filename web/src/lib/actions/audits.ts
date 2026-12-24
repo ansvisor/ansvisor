@@ -1,5 +1,7 @@
 'use server';
 
+import type { AutoRunCompare } from '@/lib/page-dots';
+import type { AuditCitationDrop } from '@/lib/audit/citation-drop';
 import { createClient } from '@/lib/supabase/server';
 import { assertWritable } from '@/lib/subscription-guard';
 import { isManager } from '@/lib/session-role';
@@ -53,6 +55,38 @@ export interface AuditRecommendation {
   code?: string | null;
 }
 
+/** A Google eligibility check's status: as a signal's. */
+export type GoogleCheckStatus = 'pass' | 'warn' | 'fail' | 'na';
+
+/** What a Google eligibility check saw: a code the messages word (auditGoogle.findings), and its values. */
+export interface GoogleFinding {
+  code: string;
+  status: GoogleCheckStatus;
+  params?: Record<string, string | number>;
+}
+
+/** One check of Google's AI Overviews & AI Mode eligibility (server lib/audit/google-eligibility.js). */
+export interface GoogleCheck {
+  key: string;
+  status: GoogleCheckStatus;
+  findings: GoogleFinding[];
+  /** Fixes by key (auditGoogle.fixes), with code to paste where there is one. */
+  fixes: { key: string; code?: string }[];
+}
+
+/**
+ * Google AI Overviews & AI Mode eligibility, beside the score and never in
+ * it: the page's checks, and the lines that aren't checks (`info`).
+ */
+export interface GoogleEligibility {
+  version: number;
+  checkedAt: string;
+  /** When Mark fixed last read the page again. */
+  recheckedAt?: string;
+  checks: GoogleCheck[];
+  info: string[];
+}
+
 export interface AuditResult {
   id: string;
   brandId: string;
@@ -68,12 +102,20 @@ export interface AuditResult {
   /** Nearest earlier completed audit of the same normalized page, for the report delta. */
   previousScore?: number | null;
   previousCreatedAt?: string | null;
+  previousSignals?: Pick<AuditSignal, 'key' | 'status' | 'score'>[] | null;
   /**
    * The page's completed scores up to this audit, oldest first, ending with
    * this one (as a Pages row's `trend`), for the score's range. Empty for
    * an audit that isn't compared.
    */
   pageTrend?: number[];
+  /**
+   * AI citations that dropped after the page's text changed since its
+   * previous audit (#3534): the text hash differs, and the citations in the
+   * days before the previous audit fell past the thresholds in as many days
+   * after this one. Null when not.
+   */
+  citationDrop?: AuditCitationDrop | null;
   categoryScores: Record<string, CategoryScore>;
   signalsEvaluated: number | null;
   signalsTotal: number;
@@ -83,6 +125,8 @@ export interface AuditResult {
   completedAt: string | null;
   signals: AuditSignal[];
   recommendations: AuditRecommendation[];
+  /** Google AI Overviews & AI Mode eligibility; null for an audit from before it, absent while running. */
+  googleEligibility?: GoogleEligibility | null;
 }
 
 export interface AuditQuota extends NoPlanMark {
@@ -154,6 +198,8 @@ export interface AutoAuditRun {
   running: number;
   /** Signals those audits failed. */
   criticalIssues: number;
+  /** Against the run before it, for the Audit page's dots; absent from an older API. */
+  compare?: AutoRunCompare | null;
 }
 
 export interface AuditTrendPoint {
@@ -205,7 +251,12 @@ export interface AuditedPage {
   runCount: number;
   /** The page's template on the primary domain ("/blog/*"), for Group by template (SA-007). */
   template?: string | null;
+  /** Where the team is with fixing the page (00597): null until someone sets it. */
+  workStatus?: AuditPageWorkStatus | null;
 }
+
+/** A page's work status in the Pages list, as Tracked Prompts has for prompts. */
+export type AuditPageWorkStatus = 'todo' | 'in_progress' | 'done';
 
 async function getSession() {
   const supabase = await createClient();
@@ -278,6 +329,36 @@ export async function getAudit(auditId: string): Promise<AuditResult> {
 
   const data = await res.json();
   return data.audit;
+}
+
+/**
+ * "Mark fixed" on a Google eligibility check: the API reads the page again
+ * now, with the free reader, and keeps the group it finds on the audit.
+ * `page_unreadable` when the page couldn't be read (the group stays).
+ * Errors come back as values: a thrown error's message is masked in production.
+ */
+export async function recheckGoogleEligibility(
+  brandId: string,
+  auditId: string,
+): Promise<{ googleEligibility: GoogleEligibility } | { error: string; code?: string }> {
+  try {
+    await assertWritable({ brandId });
+    const session = await getSession();
+    const res = await fetch(`${AEO_SERVER_URL}/api/audits/${auditId}/google-eligibility/recheck`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        error: body.message || `Server error: ${res.status}`,
+        ...(typeof body.error === 'string' ? { code: body.error } : {}),
+      };
+    }
+    return { googleEligibility: body.googleEligibility as GoogleEligibility };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : 'The check couldn’t run again.' };
+  }
 }
 
 /** Delete a stored audit (its signal rows cascade away). */
@@ -685,6 +766,33 @@ export async function setOpportunityPrefs(
   }
 }
 
+/**
+ * Set or (null) clear the work status of pages of the Pages list. Admins and
+ * managers only: the API refuses the rest.
+ */
+export async function setAuditPageWorkStatus(
+  brandId: string,
+  urls: string[],
+  workStatus: AuditPageWorkStatus | null,
+): Promise<void> {
+  await assertWritable({ brandId });
+  const session = await getSession();
+
+  const res = await fetch(`${AEO_SERVER_URL}/api/audits/pages/work-status`, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ brandId, urls, workStatus }),
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.message || `Server error: ${res.status}`);
+  }
+}
+
 export async function getAuditSettings(brandId: string): Promise<AuditSettings> {
   const session = await getSession();
 
@@ -750,13 +858,29 @@ export interface AuditedPages {
   total: number;
   /** The brand's primary host, whose pages are listed by path alone. */
   primaryHost: string | null;
+  /**
+   * The brand's pages with an audit running (whatever filter the list has) and
+   * when the oldest started, which is when a batch still running began.
+   */
+  running: { count: number; since: string | null };
 }
 
-/** List a page of the brand's audited pages, most recently audited first. */
+/** The Pages list's work status filter: a status, or `none` for the pages without one. */
+export type AuditPageWorkFilter = AuditPageWorkStatus | 'none';
+
+/**
+ * List a page of the brand's audited pages, most recently audited first.
+ * With `since` (an ISO time), only the pages audited at or after it: a bulk
+ * batch's pages, from the time its first audit started. With `workStatus`,
+ * only the pages with that work status (`none`: with none), as the Board's
+ * columns read them.
+ */
 export async function getAuditPages(
   brandId: string,
   offset = 0,
   limit = 50,
+  since?: string,
+  workStatus?: AuditPageWorkFilter,
 ): Promise<AuditedPages> {
   const session = await getSession();
 
@@ -765,6 +889,8 @@ export async function getAuditPages(
     limit: String(limit),
     offset: String(offset),
   });
+  if (since) params.set('since', since);
+  if (workStatus) params.set('workStatus', workStatus);
   const res = await fetch(`${AEO_SERVER_URL}/api/audits/pages?${params}`, {
     headers: { Authorization: `Bearer ${session.access_token}` },
   });
@@ -776,7 +902,12 @@ export async function getAuditPages(
 
   const data = await res.json();
   const pages: AuditedPage[] = data.pages ?? [];
-  return { pages, total: data.total ?? pages.length, primaryHost: data.primaryHost ?? null };
+  return {
+    pages,
+    total: data.total ?? pages.length,
+    primaryHost: data.primaryHost ?? null,
+    running: data.running ?? { count: 0, since: null },
+  };
 }
 
 /** The Site Audit hub's main reads: the page shows once they're in. */
@@ -786,6 +917,29 @@ export interface AuditHub {
   trend: AuditTrend;
   /** The KPI cards; null when they can't be read (the cards are left out). */
   overview: AuditOverview | null;
+  /**
+   * The latest auto-audit run; null for none, or when it can't be read. Read
+   * here, with the page, so its notice shows in place from the start.
+   */
+  latestRun: AutoAuditRun | null;
+}
+
+/**
+ * The Pages tab's Board: each work status's first pages and its count, read
+ * side by side in one call, since a page's server actions run one at a time.
+ * `since` is the list's This batch filter.
+ */
+export async function getAuditPageColumns(
+  brandId: string,
+  columns: { workStatus: AuditPageWorkFilter; limit: number }[],
+  since?: string,
+): Promise<{ workStatus: AuditPageWorkFilter; pages: AuditedPage[]; total: number }[]> {
+  return Promise.all(
+    columns.map(async ({ workStatus, limit }) => {
+      const data = await getAuditPages(brandId, 0, limit, since, workStatus);
+      return { workStatus, pages: data.pages, total: data.total };
+    }),
+  );
 }
 
 /**
@@ -793,17 +947,25 @@ export interface AuditHub {
  * called from the page run one at a time, so separate calls added their
  * times up: 23 s on production (2026-10-19), not the slowest read's 13.
  */
-export async function getAuditHub(brandId: string, pageLimit = 50): Promise<AuditHub> {
-  const [pages, quota, trend, overview] = await Promise.all([
-    getAuditPages(brandId, 0, pageLimit),
+export async function getAuditHub(
+  brandId: string,
+  pageLimit = 50,
+  since?: string,
+): Promise<AuditHub> {
+  const [pages, quota, trend, overview, latestRun] = await Promise.all([
+    getAuditPages(brandId, 0, pageLimit, since),
     getAuditQuota(),
     getAuditTrend(brandId),
     getAuditOverview(brandId).catch((err) => {
       console.error('Failed to load the Site Audit overview:', err);
       return null;
     }),
+    getLatestAutoRun(brandId).catch((err) => {
+      console.error('Failed to load the latest auto-audit run:', err);
+      return null;
+    }),
   ]);
-  return { pages, quota, trend, overview };
+  return { pages, quota, trend, overview, latestRun };
 }
 
 /** The hub's slower reads, which fill in after the page shows. */
@@ -844,7 +1006,7 @@ export async function sendAuditToActionCenter(
   brandId: string,
   auditId: string,
 ): Promise<
-  | { actionId: string; actionNo: number; created: boolean }
+  | { actionId: string; actionNo: number; brandNo?: number | null; created: boolean }
   // newer_audit names the page's latest audit, to send from instead.
   | { error: string; code?: string; latestAuditId?: string }
 > {

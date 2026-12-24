@@ -1,6 +1,20 @@
 'use client';
 
-import { ChevronDown, Lightbulb, Loader2, MapPin, Pause, Play, Trash2, X } from 'lucide-react';
+import {
+  ChevronDown,
+  Lightbulb,
+  Repeat,
+  Loader2,
+  MapPin,
+  Pause,
+  Play,
+  Radar,
+  Layers,
+  Tags,
+  Trash2,
+  X,
+} from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,14 +23,18 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import type { ResumeQuota } from './_resume-quota';
 
 /**
  * The prompts table's bulk action bar (PROMPT-006): shown while rows are
  * selected, with the row menu's own actions for all of them at once. Pause
  * and Resume each show only when some selected prompt can take them;
- * Locations adds locations to them or stops some (PROMPT-015). While a
- * bulk delete runs, a few prompts per call, it shows how far it has got, even
- * with nothing selected.
+ * Locations adds locations to them or stops some (PROMPT-015). Track now
+ * shows when some selected prompts have no answers yet, and starts tracking
+ * those now. Resume says beforehand how many of the plan's prompt locations
+ * it uses, and waits for room when they don't all fit (UX-04). While a bulk
+ * delete runs, a few prompts per call, it shows how
+ * far it has got, even with nothing selected.
  */
 export function BulkActionBar({
   count,
@@ -25,11 +43,22 @@ export function BulkActionBar({
   suggesting,
   suggestBlockedReason,
   deleting,
+  trackNowCount = 0,
+  trackNowBusy = false,
+  onTrackNow,
   onPause,
   onResume,
+  resumeQuota = null,
+  resumeUpgrade,
   onSuggestContent,
+  onFrequency,
   onAddLocations,
   onRemoveLocations,
+  onAddTags,
+  onRemoveTags,
+  onAddPlatforms,
+  onRemovePlatforms,
+  onReplace,
   onDelete,
   onClear,
 }: {
@@ -43,17 +72,43 @@ export function BulkActionBar({
   suggestBlockedReason: string | null;
   /** How far the delete that is running has got; null when none is. */
   deleting: { done: number; total: number } | null;
+  /** How many selected prompts have no answers yet: Track now starts them. */
+  trackNowCount?: number;
+  /** A Track now run is starting. */
+  trackNowBusy?: boolean;
+  /** Undefined for those who can't track. */
+  onTrackNow?: () => void;
   onPause: () => void;
   onResume: () => void;
+  /** What Resume takes from the plan's prompt locations; null says nothing. */
+  resumeQuota?: ResumeQuota | null;
+  /** The way to more prompt locations, shown when Resume doesn't fit. */
+  resumeUpgrade?: ReactNode;
   onSuggestContent: () => void;
   /** Open the locations dialog on the selection, to add or to stop some. */
+  /** Frequency (00638, 00659); absent where the workspace may only run prompts daily, once. */
+  onFrequency?: () => void;
   onAddLocations: () => void;
   onRemoveLocations: () => void;
+  /** Open the tags dialog on the selection, to add or to remove some. */
+  onAddTags: () => void;
+  onRemoveTags: () => void;
+  /** Open the platforms dialog on the selection (00564); undefined hides it. */
+  onAddPlatforms?: () => void;
+  onRemovePlatforms?: () => void;
+  onReplace?: () => void;
   onDelete: () => void;
   onClear: () => void;
 }) {
   const t = useTranslations('prompts.bulkDelete');
   const tLocations = useTranslations('prompts.addLocations');
+  const tTags = useTranslations('prompts.bulkTags');
+  const tPlatforms = useTranslations('prompts.bulkPlatforms');
+  const tTrack = useTranslations('prompts.trackNow');
+  const tResume = useTranslations('prompts.bulkResume');
+  const tBar = useTranslations('prompts.bulkBar');
+  const tPrompts = useTranslations('prompts');
+  const tCommon = useTranslations('common');
   const pausedCount = count - activeCount;
   const progress = deleting && (
     <span role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -68,12 +123,31 @@ export function BulkActionBar({
   return (
     <div
       role="toolbar"
-      aria-label="Actions for the selected prompts"
+      aria-label={tBar('label')}
       className="flex flex-wrap items-center gap-2 border-b bg-muted/50 px-4 py-2"
     >
-      <span className="text-xs font-medium">{count} selected</span>
+      <span className="text-xs font-medium">
+        {tPrompts('suggestions.selectedCount', { count })}
+      </span>
       {progress}
-      <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
+      <div className="ms-auto flex flex-wrap items-center justify-end gap-1">
+        {/* The bar's main action, dark like Add prompt: asking now is what selecting new prompts is for. */}
+        {onTrackNow && trackNowCount > 0 && (
+          <Button
+            size="sm"
+            className="h-7 gap-1.5 text-xs"
+            onClick={onTrackNow}
+            disabled={busy || trackNowBusy}
+            title={tTrack('bulkTitle', { count: trackNowCount })}
+          >
+            {trackNowBusy ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : (
+              <Radar className="h-3 w-3" />
+            )}
+            {trackNowCount < count ? tTrack('bulkSome', { count: trackNowCount }) : tTrack('track')}
+          </Button>
+        )}
         {activeCount > 0 && (
           <Button
             variant="outline"
@@ -83,19 +157,47 @@ export function BulkActionBar({
             disabled={busy}
           >
             <Pause className="h-3 w-3" />
-            Pause{pausedCount > 0 ? ` ${activeCount}` : ''}
+            {pausedCount > 0 ? tBar('pauseCount', { count: activeCount }) : tBar('pause')}
           </Button>
         )}
+        {pausedCount > 0 && resumeQuota && (
+          <span
+            data-resume-quota
+            className={
+              resumeQuota.fits
+                ? 'px-1 text-[11px] text-muted-foreground'
+                : 'px-1 text-[11px] text-amber-700 dark:text-amber-400'
+            }
+          >
+            {resumeQuota.fits
+              ? tResume('uses', { count: resumeQuota.adding, left: resumeQuota.left })
+              : tResume('over', { count: resumeQuota.adding, left: resumeQuota.left })}
+          </span>
+        )}
+        {pausedCount > 0 && resumeQuota && !resumeQuota.fits && resumeUpgrade}
         {pausedCount > 0 && (
           <Button
             variant="outline"
             size="sm"
             className="h-7 gap-1.5 text-xs"
             onClick={onResume}
-            disabled={busy}
+            disabled={busy || (resumeQuota !== null && !resumeQuota.fits)}
           >
             <Play className="h-3 w-3" />
-            Resume{activeCount > 0 ? ` ${pausedCount}` : ''}
+            {activeCount > 0 ? tBar('resumeCount', { count: pausedCount }) : tBar('resume')}
+          </Button>
+        )}
+        {/* Frequency (00638, 00659): only where the workspace may run prompts more than once a day or weekly. */}
+        {onFrequency && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 gap-1.5 text-xs"
+            onClick={onFrequency}
+            disabled={busy}
+          >
+            <Repeat className="h-3 w-3" />
+            {tPrompts('frequency.bulkButton')}
           </Button>
         )}
         <DropdownMenu>
@@ -114,6 +216,38 @@ export function BulkActionBar({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={<Button variant="outline" size="sm" className="h-7 gap-1.5 text-xs" />}
+            disabled={busy}
+          >
+            <Tags className="h-3 w-3" />
+            {tTags('bulkButton')}
+            <ChevronDown className="h-3 w-3" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuItem onClick={onAddTags}>{tTags('bulkAdd')}</DropdownMenuItem>
+            <DropdownMenuItem onClick={onRemoveTags}>{tTags('bulkRemove')}</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {onAddPlatforms && onRemovePlatforms && (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<Button variant="outline" size="sm" className="h-7 gap-1.5 text-xs" />}
+              disabled={busy}
+            >
+              <Layers className="h-3 w-3" />
+              {tPlatforms('bulkButton')}
+              <ChevronDown className="h-3 w-3" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuItem onClick={onAddPlatforms}>{tPlatforms('bulkAdd')}</DropdownMenuItem>
+              <DropdownMenuItem onClick={onRemovePlatforms}>
+                {tPlatforms('bulkRemove')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
         {suggestBlockedReason && !suggesting && (
           <span className="px-1 text-[11px] text-muted-foreground">{suggestBlockedReason}</span>
         )}
@@ -129,8 +263,19 @@ export function BulkActionBar({
           ) : (
             <Lightbulb className="h-3 w-3" />
           )}
-          Suggest content
+          {tPrompts('rowMenu.suggest')}
         </Button>
+        {onReplace && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 text-xs"
+            disabled={busy}
+            onClick={onReplace}
+          >
+            {tPrompts('findReplace.title')}
+          </Button>
+        )}
         <Button
           variant="outline"
           size="sm"
@@ -139,14 +284,14 @@ export function BulkActionBar({
           disabled={busy}
         >
           <Trash2 className="h-3 w-3" />
-          Delete
+          {tCommon('delete')}
         </Button>
         <Button
           variant="ghost"
           size="sm"
           className="h-7 w-7 p-0"
           onClick={onClear}
-          aria-label="Clear selection"
+          aria-label={tBar('clear')}
         >
           <X className="h-3.5 w-3.5" />
         </Button>

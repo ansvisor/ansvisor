@@ -3,12 +3,28 @@ title: "Metrics API"
 description: "Pull AI visibility metrics into Looker Studio, Sheets, or your own dashboards with an API key."
 ---
 
-The Public Metrics API is a read-only, versioned REST surface under `/api/v1/*` on the **web app** host. It exposes the same aggregates the dashboard renders — visibility KPIs, trends, share of voice, citations, AI traffic, prompt performance and shopping cards — so you can blend Ansvisor data with GA4 / Search Console in an external reporting tool.
+The Public Metrics API is a read-only, versioned REST surface under `/api/v1/*` on the **web app** host. It exposes the same aggregates the dashboard renders — visibility KPIs, trends, share of voice, citations, AI traffic, prompt performance and shopping cards — so you can blend Ansvisor data with GA4 / Search Console in an external reporting tool. `GET /api/v1/answers` also gives every stored AI answer in full, to move them into your own warehouse.
 
 <Note>
   These endpoints live on the web app (Next.js), not the Express API server. If
   you self-host, the base URL is your web app's domain.
 </Note>
+
+<Tip>
+  **Try it in Postman or Bruno:** Ready-to-import collections with every
+  endpoint, query parameter, and starter environment live in
+  [`integrations/postman`](https://github.com/ansvisor/ansvisor/tree/main/integrations/postman)
+  and
+  [`integrations/bruno/ansvisor-public-metrics`](https://github.com/ansvisor/ansvisor/tree/main/integrations/bruno/ansvisor-public-metrics).
+  Set `api_key`, call `/api/v1/brands`, paste a `brand_id`, and go.
+</Tip>
+
+<Tip>
+  **OpenAPI 3.1 spec:** every endpoint, parameter and response is described in
+  [`docs/api-reference/openapi.yaml`](https://github.com/ansvisor/ansvisor/blob/main/docs/api-reference/openapi.yaml).
+  Generate a client from it, import it into Postman, Insomnia or Bruno, or try
+  each endpoint from the **Metrics API endpoints** pages in these docs.
+</Tip>
 
 ## Authentication
 
@@ -39,9 +55,9 @@ Keys are scoped to the user who created them and resolve to that user's organiza
 
 - All endpoints are `GET` and return JSON.
 - `brand_id` is required on every metrics endpoint; list your brands via `GET /api/v1/brands` first.
-- `date_from` / `date_to` accept `YYYY-MM-DD` (the `date_to` day is included through 23:59:59 UTC).
+- `date_from` / `date_to` accept `YYYY-MM-DD` (the `date_to` day is included through 23:59:59 UTC). `/api/v1/answers` also takes a full ISO timestamp.
 - Optional filters shared by most endpoints: `model` (comma-separated model slugs), `region`, `topic_id`.
-- Errors return `{ "error": "…" }` with `400` (bad params), `401` (missing/invalid key), `404` (brand not in your organization) or `500`.
+- Errors return `{ "error": "…" }` with `400` (bad params), `401` (missing/invalid key), `404` (brand not in your organization), `429` (over 120 requests a minute, with `Retry-After`), `500` or `503` (access couldn't be read, try again).
 
 ## Endpoints
 
@@ -51,7 +67,7 @@ Keys are scoped to the user who created them and resolve to that user's organiza
 GET /api/v1/brands
 ```
 
-Returns `{ "brands": [{ "id", "name", "slug", "industry", "region", "created_at" }] }` for the caller's organization.
+Returns `{ "brands": [{ "id", "name", "slug", "industry", "region", "created_at", "is_demo" }] }`: the brands in the caller's organization that the key's user may use, newest first. `is_demo` marks the demo brand with sample data.
 
 ### Visibility summary
 
@@ -94,7 +110,7 @@ Time-bucketed visibility for charting — the endpoint to join against GA4 date 
 GET /api/v1/competitor-comparison?brand_id=<uuid>&date_from=2026-06-01&date_to=2026-06-30
 ```
 
-The brand's benchmark row, one row per competitor (visibility, mentions, citations, appearances) and a `share_of_voice` block with the overall SoV percentage and a per-platform split. Supports `model`, `region`, `topic_id`.
+The brand's benchmark row, one row per competitor (visibility, mentions, citations, appearances) and a `share_of_voice` block with the overall SoV percentage and a per-platform split. Supports `model`, `region`, `topic_id`, and `type` (a competitor type's name, or `none`) to compare against one type of competitor only; the response then adds `share_of_voice.of_type`.
 
 ### Citations
 
@@ -126,9 +142,86 @@ Per-prompt aggregates for the window: average visibility, mentions, citations, a
 GET /api/v1/shopping-cards?brand_id=<uuid>&role=own&limit=50
 ```
 
-Normalized shopping-card rows (product title, brand, price, merchant, rating, position) captured from AI shopping surfaces. `role` filters to `own`, `competitor` or `other` matches; cursor-paginated via `limit` (default 50, max 200) and the returned `next_cursor`.
+Normalized shopping-card rows (product title, brand, price, merchant, rating, position) captured from AI shopping surfaces. `role` filters to `own`, `competitor` or `other` matches, `platform` and `region` filter further; cursor-paginated via `limit` (default 50, max 200) and the returned `next_cursor`.
 
 Shopping analytics comes with the Growth plan and above. On Starter the endpoint answers `403` with `{ "error": "plan_limit", "message": "…" }`.
+
+### AI answers
+
+```http
+GET /api/v1/answers?brand_id=<uuid>&date_from=2026-12-01&date_to=2026-12-07&limit=500
+```
+
+Every stored AI answer of the brand in full, oldest first, for moving them into your own systems. Filters: `date_from`, `date_to`, `platform` (for example `chatgpt`, `perplexity`) and `prompt_id`. `limit` is the page size (default 100, max 500).
+
+Pages are cursor-based in a stable order (`created_at`, then `id`): pass the `next_cursor` of one page as `cursor` to read the next, with the same filters, until `next_cursor` is `null`. To pick up new answers later, start again with `date_from` set to the `created_at` of the last answer you stored (it takes a full ISO timestamp as well as a day; URL-encode its `+` as `%2B`) and skip the ids you already have.
+
+```json
+{
+  "answers": [
+    {
+      "id": "…",
+      "prompt": { "id": "…", "text": "best running shoes for flat feet" },
+      "platform": "chatgpt",
+      "model": "gpt-5",
+      "region": "US",
+      "created_at": "2026-12-01T03:00:12.123456+00:00",
+      "run": 1,
+      "response": "The full answer text…",
+      "citations": [{ "position": 1, "url": "https://…", "title": "…" }],
+      "brand": { "mention_count": 2, "position": 1, "brands_named": 4 },
+      "competitors": [
+        {
+          "competitor_id": "…",
+          "name": "Rival Co",
+          "mention_count": 1,
+          "citation_count": 0,
+          "position": 2
+        }
+      ],
+      "visibility_score": 72.5,
+      "sentiment": "positive"
+    }
+  ],
+  "next_cursor": "eyJjcmVhdGVkX2F0Ijoi…"
+}
+```
+
+`run` says which of its UTC day's answers to the same prompt on the same platform, model and region an answer is: `1` for the first. A prompt asked more than once a day has `2`, `3` or `4` for the day's later runs, and the dashboard averages a day's runs. `brand.position` and each competitor's `position` say where the answer first names them among the brands it names (1 is first; `null` when it doesn't). `competitors` lists the competitors the answer names or cites, by their current name. `sentiment` is `positive`, `neutral` or `negative`; when sentiment analysis is off for the brand it is `null` and the page carries a `sentiment_note`. A `cursor` that isn't the `next_cursor` of a page answers `400`.
+
+At 500 answers a page and 120 requests a minute, a key reads up to 60,000 answers a minute.
+
+On Ansvisor Cloud an answer's full text is kept for 13 months; `response` is empty for an older answer, while its scores, mentions and citations stay.
+
+## CSV
+
+Add `format=csv` to `visibility-trend`, `competitor-comparison`, `citations`, `ai-traffic`, `prompt-performance`, `shopping-cards` or `answers` to get a table instead of JSON:
+
+```bash
+curl "https://app.ansvisor.com/api/v1/visibility-trend?brand_id=<uuid>&format=csv" \
+  -H "Authorization: Bearer ans_..." -o visibility-trend.csv
+```
+
+The file is UTF-8 with a BOM, so Excel reads every language, and its header row is the same whatever the data. A nested field has a dot name (`prompt.text`), and a list such as `citations` in `answers` is one JSON cell. A text that starts like a formula (`=`, `+`, `-`, `@`) gets a leading `'`. Two or more lists come as one table with a first column that tells them apart: `entity` in `competitor-comparison` (`brand`, `competitor`), `list` in `citations` (`domain`, `url`) and in `ai-traffic` (`platform`, `page`, `country`). Totals and shares of voice are in the JSON only, and so is `answers_cut`: when a window held more answers than one read takes, only the JSON says the figures start at `counted_from`. Ask for JSON too if you need to know that.
+
+A cell holds up to 32,767 characters in Excel. Long text columns, such as `response` in `answers` and `raw` in `shopping-cards`, can pass that, and Excel then cuts or splits the cell; read those with a CSV parser or as JSON.
+
+`answers` and `shopping-cards` give the next page in the `Link` header (`rel="next"`), as a path on the same host; there is none on the last page.
+
+### Google Sheets
+
+`IMPORTDATA` can't send your API key, so use a small script. In the sheet, open **Extensions › Apps Script**, paste this and run it, or add a daily trigger:
+
+```js
+function importVisibility() {
+  const url = 'https://app.ansvisor.com/api/v1/visibility-trend?brand_id=<uuid>&format=csv';
+  const res = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ans_...' } });
+  const rows = Utilities.parseCsv(res.getContentText().replace(/^\uFEFF/, ''));
+  const sheet = SpreadsheetApp.getActiveSheet();
+  sheet.clearContents();
+  sheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
+}
+```
 
 ## Using it from Looker Studio
 

@@ -3,7 +3,7 @@ import { canAccessBrand } from '@/lib/brand-access';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import type { createClient } from '@/lib/supabase/server';
 import type { ListDotState } from '@/components/agentic/list-dot';
-import { stopChatRun, type ChatActor } from './engine';
+import { stopChatRun, titleOf, type ChatActor } from './engine';
 import { originPageSchema } from './origin';
 import { OPEN_RUN_STATUSES } from './engine-store';
 import { maskIds } from './events';
@@ -34,6 +34,8 @@ export interface ChatListItem {
   title: string | null;
   /** The chat's brand, by name: the row's brand tag. */
   brand: string | null;
+  /** The chat's brand, by id: the Inbox keeps the active brand's. */
+  brandId?: string | null;
   pinned: boolean;
   archived: boolean;
   /** Shared with the team (Share with team). */
@@ -106,6 +108,8 @@ export const listQuery = z.object({
   /** Only this brand's chats (Today's Waiting for you); every brand's when left out. */
   // guid, not uuid: ids made by hand (the demo brand's) aren't RFC 4122 ones.
   brandId: z.guid().optional(),
+  /** With brandId: the chats about the workspace as a whole (no brand) too, as Chat's lists show them. */
+  workspace: z.literal('1').optional(),
 });
 export type ListQuery = z.infer<typeof listQuery>;
 
@@ -252,6 +256,7 @@ async function itemsOf(reader: Reader, actor: ChatActor, chats: ChatRow[]) {
       id: chat.id,
       title: chat.title ? maskIds(chat.title) : null,
       brand: brand ? maskIds(brand) : null,
+      brandId: chat.brand_id,
       // Pin and read are the author's: a teammate's shared chat shows neither.
       pinned: mine && chat.pinned_at !== null,
       archived: chat.archived_at !== null,
@@ -278,6 +283,13 @@ export async function listChats(
   actor: ChatActor,
   query: ListQuery,
 ): Promise<ChatListResult> {
+  // One brand's chats (and, with `workspace`, the ones about no brand). brandId
+  // is a checked guid, so it is safe inside the or() filter.
+  const brandFilter = query.brandId
+    ? query.workspace
+      ? `brand_id.eq.${query.brandId},brand_id.is.null`
+      : `brand_id.eq.${query.brandId}`
+    : null;
   const own = () => {
     const q = reader
       .from('chat_conversations')
@@ -285,7 +297,7 @@ export async function listChats(
       .eq('user_id', actor.userId)
       .eq('organization_id', actor.organizationId)
       .is('deleted_at', null);
-    return query.brandId ? q.eq('brand_id', query.brandId) : q;
+    return brandFilter ? q.or(brandFilter) : q;
   };
   const team = () => {
     const q = reader
@@ -296,7 +308,7 @@ export async function listChats(
       .not('shared_at', 'is', null)
       .is('deleted_at', null)
       .is('archived_at', null);
-    return query.brandId ? q.eq('brand_id', query.brandId) : q;
+    return brandFilter ? q.or(brandFilter) : q;
   };
   const count = (shared: boolean, archived: boolean) => {
     let q = reader
@@ -304,7 +316,7 @@ export async function listChats(
       .select('id', { count: 'exact', head: true })
       .eq('organization_id', actor.organizationId)
       .is('deleted_at', null);
-    if (query.brandId) q = q.eq('brand_id', query.brandId);
+    if (brandFilter) q = q.or(brandFilter);
     q = shared
       ? q.neq('user_id', actor.userId).not('shared_at', 'is', null)
       : q.eq('user_id', actor.userId);
@@ -340,6 +352,98 @@ export async function listChats(
     total: (ownActive.count ?? 0) + (teamActive.count ?? 0),
     archived: ownArchived.count ?? 0,
   };
+}
+
+/** Messages that asked the question a renamed chat is looked for in, newest first. */
+const ASK_AGAIN_MESSAGES_MAX = 50;
+
+export const askAgainQuery = z.object({
+  /** The question as the button sends it, in the person's language. */
+  message: z.string().trim().min(1).max(500),
+  // guid, not uuid: ids made by hand (the demo brand's) aren't RFC 4122 ones.
+  brandId: z.guid().optional(),
+});
+export type AskAgainQuery = z.infer<typeof askAgainQuery>;
+
+/**
+ * The chat a repeated question goes back to (What's new, from the profile
+ * menu or Chat Home): the person's own newest chat named as that question
+ * names a new chat, else (renamed since, by them or a later auto-title) the
+ * newest of theirs where they asked it. In their workspace, for the brand
+ * when given, not archived or deleted. Null when there is none: the
+ * question starts one.
+ */
+export async function askAgainChatId(
+  reader: Reader,
+  actor: ChatActor,
+  query: AskAgainQuery,
+): Promise<string | null> {
+  const theirs = () => {
+    const q = reader
+      .from('chat_conversations')
+      .select('id')
+      .eq('user_id', actor.userId)
+      .eq('organization_id', actor.organizationId)
+      .is('deleted_at', null)
+      .is('archived_at', null);
+    return query.brandId ? q.eq('brand_id', query.brandId) : q;
+  };
+  const newest = async (q: ReturnType<typeof theirs>) => {
+    const { data, error } = await q.order('last_message_at', { ascending: false }).limit(1);
+    if (error) throw new Error(`Could not read the chat to ask again: ${error.message}`);
+    return ((data ?? []) as { id: string }[])[0]?.id ?? null;
+  };
+
+  const titled = await newest(theirs().eq('title', titleOf(query.message)));
+  if (titled) return titled;
+
+  const { data: asked, error } = await reader
+    .from('chat_messages')
+    .select('conversation_id')
+    .eq('role', 'user')
+    .eq('content_md', query.message)
+    .order('created_at', { ascending: false })
+    .limit(ASK_AGAIN_MESSAGES_MAX);
+  if (error) throw new Error(`Could not read the chat to ask again: ${error.message}`);
+  const ids = [
+    ...new Set(((asked ?? []) as { conversation_id: string }[]).map((m) => m.conversation_id)),
+  ];
+  return ids.length ? newest(theirs().in('id', ids)) : null;
+}
+
+export const panelChatQuery = z.object({
+  /** The app page the panel is open on: its path, which holds the item's id where it has one. */
+  page: originPageSchema,
+  // guid, not uuid: ids made by hand (the demo brand's) aren't RFC 4122 ones.
+  brandId: z.guid().optional(),
+});
+export type PanelChatQuery = z.infer<typeof panelChatQuery>;
+
+/**
+ * The chat the side panel continues on a page (CHAT-01 item 24): the
+ * person's own newest chat started in the panel on that very page (the
+ * same path, so the same draft, report or topic where the path names one),
+ * for the brand when given, not archived or deleted. Null when the page has
+ * none yet: the panel starts empty.
+ */
+export async function latestPanelChatId(
+  reader: Reader,
+  actor: ChatActor,
+  query: PanelChatQuery,
+): Promise<string | null> {
+  let q = reader
+    .from('chat_conversations')
+    .select('id')
+    .eq('user_id', actor.userId)
+    .eq('organization_id', actor.organizationId)
+    .eq('origin', 'panel')
+    .eq('origin_page', query.page)
+    .is('deleted_at', null)
+    .is('archived_at', null);
+  if (query.brandId) q = q.eq('brand_id', query.brandId);
+  const { data, error } = await q.order('last_message_at', { ascending: false }).limit(1);
+  if (error) throw new Error(`Could not read the page's chat: ${error.message}`);
+  return ((data ?? []) as { id: string }[])[0]?.id ?? null;
 }
 
 /** Search answers with this many chats at most. */
@@ -627,6 +731,83 @@ export async function restoreChat(
     .eq('id', chatId);
   if (error) throw new Error(`Could not restore the chat: ${error.message}`);
   return { ok: true };
+}
+
+/** Chats one Clear or Delete selected takes at most (the list API's most). */
+export const BULK_CHATS_MAX = CHAT_LIST_MAX;
+
+export const bulkInput = z.object({
+  action: z.enum(['delete', 'restore']),
+  // guid, not uuid: ids made by hand (the demo's) aren't RFC 4122 ones.
+  ids: z.array(z.guid()).min(1).max(BULK_CHATS_MAX),
+});
+export type BulkInput = z.infer<typeof bulkInput>;
+
+/**
+ * Clear a day's chats, or Delete selected in All chats: the person's own
+ * chats among `chatIds`, in their workspace, deleted as Delete does one
+ * (running agents stopped first, deleted_at, Undo for
+ * DELETED_CHAT_UNDO_MS). A teammate's shared chat, another workspace's or
+ * one already deleted is left out without a word. Answers the ids deleted.
+ */
+export async function deleteChats(actor: ChatActor, chatIds: string[]): Promise<string[]> {
+  const unique = [...new Set(chatIds)];
+  if (unique.length === 0) return [];
+  const { data, error } = await supabaseAdmin
+    .from('chat_conversations')
+    .select('id')
+    .in('id', unique)
+    .eq('organization_id', actor.organizationId)
+    .eq('user_id', actor.userId)
+    .is('deleted_at', null);
+  if (error) throw new Error(`Could not read the chats: ${error.message}`);
+  const ids = ((data ?? []) as { id: string }[]).map((row) => row.id);
+  if (ids.length === 0) return [];
+
+  const { data: open, error: runsError } = await supabaseAdmin
+    .from('chat_runs')
+    .select('id')
+    .in('conversation_id', ids)
+    .in('status', [...OPEN_RUN_STATUSES]);
+  if (runsError) throw new Error(`Could not read the chats' runs: ${runsError.message}`);
+  for (const run of (open ?? []) as { id: string }[]) {
+    await stopChatRun(actor, run.id);
+  }
+
+  const { data: gone, error: deleteError } = await supabaseAdmin
+    .from('chat_conversations')
+    .update({ deleted_at: new Date().toISOString() })
+    .in('id', ids)
+    .eq('organization_id', actor.organizationId)
+    .eq('user_id', actor.userId)
+    .is('deleted_at', null)
+    .select('id');
+  if (deleteError) throw new Error(`Could not delete the chats: ${deleteError.message}`);
+  return ((gone ?? []) as { id: string }[]).map((row) => row.id);
+}
+
+/**
+ * Undo after Clear or Delete selected: the person's own chats among
+ * `chatIds` deleted within DELETED_CHAT_UNDO_MS come back as they were.
+ * Answers the ids restored.
+ */
+export async function restoreChats(
+  actor: ChatActor,
+  chatIds: string[],
+  now = Date.now(),
+): Promise<string[]> {
+  const unique = [...new Set(chatIds)];
+  if (unique.length === 0) return [];
+  const { data, error } = await supabaseAdmin
+    .from('chat_conversations')
+    .update({ deleted_at: null })
+    .in('id', unique)
+    .eq('organization_id', actor.organizationId)
+    .eq('user_id', actor.userId)
+    .gte('deleted_at', new Date(now - DELETED_CHAT_UNDO_MS).toISOString())
+    .select('id');
+  if (error) throw new Error(`Could not restore the chats: ${error.message}`);
+  return ((data ?? []) as { id: string }[]).map((row) => row.id);
 }
 
 /**

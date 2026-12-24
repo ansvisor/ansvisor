@@ -42,6 +42,7 @@ import {
 } from '@/lib/framer-client';
 import { frictionFlow } from '@/lib/friction-events';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useReportIntegration } from './integration-status';
 import { Picker } from './webflow-card';
 
 /** A part the map leaves out. */
@@ -117,6 +118,32 @@ export function FramerCard() {
         connection.account ? t('account', { account: connection.account }) : null,
       ].filter(Boolean)
     : [];
+
+  // Its state for its card on Settings › Integrations, as this card reads it.
+  useReportIntegration(
+    'framer',
+    !activeBrandId
+      ? { state: 'no_brand' }
+      : !current
+        ? { state: 'checking' }
+        : current.failed
+          ? { state: 'unavailable' }
+          : !current.configured
+            ? { state: 'not_configured' }
+            : !connection
+              ? { state: 'not_connected' }
+              : connection.status === 'auth_failed'
+                ? { state: 'attention', label: t('refused') }
+                : !connection.collectionId
+                  ? { state: 'attention', label: t('setupNotFinished') }
+                  : {
+                      state: 'connected',
+                      meta:
+                        [connection.projectName ?? connection.projectId, connection.collectionName]
+                          .filter(Boolean)
+                          .join(' · ') || null,
+                    },
+  );
 
   const disconnect = async () => {
     if (!activeBrandId) return;
@@ -650,7 +677,7 @@ function FramerMapping({
           )}
           {map.jsonLd && <p className="text-xs text-muted-foreground">{t('jsonLdHint')}</p>}
           {problems.length > 0 && (
-            <ul role="alert" className="list-disc space-y-1 pl-5 text-xs text-destructive">
+            <ul role="alert" className="list-disc space-y-1 ps-5 text-xs text-destructive">
               {problems.map((p) => (
                 <li key={p}>{problemText(p)}</li>
               ))}

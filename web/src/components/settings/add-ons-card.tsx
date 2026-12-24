@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Download } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -31,7 +31,9 @@ import {
 } from '@/lib/actions/add-ons';
 import type { AddOnKind } from '@/lib/billing/add-ons';
 import type { AddOnPackView, AddOnPurchaseState } from '@/lib/billing/add-on-view';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 /** After a payment, Billing reads once more: the webhook has usually landed by then. */
 export const AFTER_PAYMENT_READ_MS = 5_000;
@@ -45,9 +47,12 @@ export function formatPackPrice(cents: number, currency: string): string {
   }).format(cents / 100);
 }
 
-/** "Oct 30, 2027": when a pack's credit ends, or it was bought. */
-export const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+/**
+ * "Oct 30, 2027": when a pack's credit ends, or it was bought, in `locale`
+ * (an Intl locale: intlLocaleOf the interface language).
+ */
+export const formatDate = (iso: string, locale = 'en-US') =>
+  new Date(iso).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
 
 const STATE_VARIANT: Record<AddOnPurchaseState, 'default' | 'secondary' | 'outline'> = {
   processing: 'outline',
@@ -100,6 +105,8 @@ export function AddOnsCard() {
 
   // Nothing until it's known whether the workspace has the section.
   if (!read || (!read.ok && read.failure === 'off')) return null;
+  // Nothing on sale here, no credit left and nothing bought: no card.
+  if (read.ok && !hasBillingContent(read.addOns)) return null;
 
   return (
     <Card id="add-ons" className="scroll-mt-6">
@@ -118,6 +125,22 @@ export function AddOnsCard() {
   );
 }
 
+/**
+ * The pack kinds Billing sells. Storage packs left Billing (they read as
+ * confusing next to the plan); they're still sold where storage runs out,
+ * in the Get more window.
+ */
+const BILLING_KINDS: readonly AddOnKind[] = ['ai'];
+
+/** Whether Billing's card has anything to show: a pack on sale, credit left or a purchase. */
+function hasBillingContent(addOns: BillingAddOns): boolean {
+  return (
+    addOns.packs.some((p) => BILLING_KINDS.includes(p.kind)) ||
+    addOns.credit != null ||
+    (addOns.purchases?.length ?? 0) > 0
+  );
+}
+
 function AddOnsBody({
   addOns,
   paidNote,
@@ -128,7 +151,11 @@ function AddOnsBody({
   onChange: () => void;
 }) {
   const t = useTranslations('settings.addOns');
-  const [tab, setTab] = useState<AddOnKind>('ai');
+  const locale = intlLocaleOf(useLocale());
+  // The old AI packs left the sale (00547; Growth's top-ups are on Add more
+  // to your plan): a tab with nothing on it isn't shown, nor opened on.
+  const kinds = BILLING_KINDS.filter((kind) => addOns.packs.some((p) => p.kind === kind));
+  const [tab, setTab] = useState<AddOnKind>(() => kinds[0] ?? 'ai');
   // The pack picked on each tab; its Most picked one to start with.
   const [picked, setPicked] = useState<Record<AddOnKind, string | null>>(() => ({
     ai: firstPick(addOns.packs, 'ai'),
@@ -153,71 +180,73 @@ function AddOnsBody({
         <p className="text-sm font-medium">
           {t('credit', {
             amount: formatPackPrice(addOns.credit.leftCents, 'usd'),
-            date: formatDate(addOns.credit.expiresAt),
+            date: formatDate(addOns.credit.expiresAt, locale),
           })}
         </p>
       )}
       {paidNote && <p className="text-sm text-muted-foreground">{t('paidNote')}</p>}
 
-      <div className="space-y-3">
-        <div
-          role="group"
-          aria-label={t('tabs.label')}
-          className="inline-flex rounded-lg border bg-muted/40 p-0.5"
-        >
-          {(['ai', 'storage'] as const).map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              aria-pressed={tab === kind}
-              onClick={() => setTab(kind)}
+      {kinds.length > 0 && (
+        <>
+          <div className="space-y-3">
+            <div
+              role="group"
+              aria-label={t('tabs.label')}
+              className="inline-flex rounded-lg border p-0.5 bg-transparent dark:bg-muted/40"
+            >
+              {kinds.map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  aria-pressed={tab === kind}
+                  onClick={() => setTab(kind)}
+                  className={cn(
+                    'rounded-md px-3 py-1 text-sm font-medium transition-colors',
+                    // Picked: black in light, white in dark, as the plan tabs above (#1806).
+                    tab === kind ? SEGMENT_ON : SEGMENT_OFF,
+                  )}
+                >
+                  {t(`tabs.${kind}`)}
+                </button>
+              ))}
+            </div>
+
+            <div
+              role="radiogroup"
+              aria-label={t('packsLabel', { kind: tab })}
               className={cn(
-                'rounded-md px-3 py-1 text-sm font-medium transition-colors',
-                // Picked: black in light, white in dark, as the plan tabs above (#1806).
-                tab === kind
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground',
+                'grid grid-cols-2 gap-3 pt-2',
+                tab === 'ai' ? 'sm:grid-cols-4' : 'sm:grid-cols-3',
               )}
             >
-              {t(`tabs.${kind}`)}
-            </button>
-          ))}
-        </div>
+              {packs.map((pack) => (
+                <PackCard
+                  key={pack.id}
+                  pack={pack}
+                  selected={canBuy && chosen?.id === pack.id}
+                  selectable={canBuy}
+                  onSelect={() => setPicked((now) => ({ ...now, [tab]: pack.id }))}
+                />
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {t(tab === 'ai' ? 'monthlyLimitNote' : 'storageNote')}
+            </p>
+          </div>
 
-        <div
-          role="radiogroup"
-          aria-label={t('packsLabel', { kind: tab })}
-          className={cn(
-            'grid grid-cols-2 gap-3 pt-2',
-            tab === 'ai' ? 'sm:grid-cols-4' : 'sm:grid-cols-3',
+          {canBuy ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+              <p className="text-xs text-muted-foreground">{t('paidWith')}</p>
+              <Button onClick={onContinue} disabled={!chosen || busy}>
+                {busy && !confirming ? t('starting') : t('continue')}
+              </Button>
+            </div>
+          ) : (
+            <p className="border-t pt-4 text-sm text-muted-foreground">
+              {!addOns.isAdmin ? t('askAdmin') : addOns.buy === 'trial' ? t('trial') : t('noPlan')}
+            </p>
           )}
-        >
-          {packs.map((pack) => (
-            <PackCard
-              key={pack.id}
-              pack={pack}
-              selected={canBuy && chosen?.id === pack.id}
-              selectable={canBuy}
-              onSelect={() => setPicked((now) => ({ ...now, [tab]: pack.id }))}
-            />
-          ))}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          {t(tab === 'ai' ? 'monthlyLimitNote' : 'storageNote')}
-        </p>
-      </div>
-
-      {canBuy ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-          <p className="text-xs text-muted-foreground">{t('paidWith')}</p>
-          <Button onClick={onContinue} disabled={!chosen || busy}>
-            {busy && !confirming ? t('starting') : t('continue')}
-          </Button>
-        </div>
-      ) : (
-        <p className="border-t pt-4 text-sm text-muted-foreground">
-          {!addOns.isAdmin ? t('askAdmin') : addOns.buy === 'trial' ? t('trial') : t('noPlan')}
-        </p>
+        </>
       )}
 
       {message && (
@@ -359,7 +388,7 @@ export function PackCard({
       disabled={!live}
       onClick={onSelect}
       className={cn(
-        'relative rounded-xl border bg-card p-3 text-left transition-colors',
+        'relative rounded-xl border bg-card p-3 text-start transition-colors',
         live && 'hover:bg-accent/50',
         !live && 'cursor-default',
         !pack.available && 'opacity-60',
@@ -372,7 +401,7 @@ export function PackCard({
       {adds && <span className="mt-0.5 block text-xs">{adds}</span>}
       <span className="mt-1 block text-[11px] text-muted-foreground">{validity}</span>
       {pack.mostPicked && (
-        <span className="absolute -top-2.5 right-2 rounded-full bg-emerald-100 px-2 text-[10.5px] font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
+        <span className="absolute -top-2.5 end-2 rounded-full bg-emerald-100 px-2 text-[10.5px] font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
           {t('mostPicked')}
         </span>
       )}
@@ -383,6 +412,7 @@ export function PackCard({
 /** The packs bought, newest first (Admins only): date, pack, price, status, what's left, invoice. */
 function PurchaseHistory({ purchases }: { purchases: AddOnPurchaseView[] }) {
   const t = useTranslations('settings.addOns.history');
+  const locale = intlLocaleOf(useLocale());
   return (
     <div className="space-y-2 border-t pt-4">
       <h3 className="text-sm font-medium">{t('title')}</h3>
@@ -397,13 +427,15 @@ function PurchaseHistory({ purchases }: { purchases: AddOnPurchaseView[] }) {
               <TableHead>{t('price')}</TableHead>
               <TableHead>{t('status')}</TableHead>
               <TableHead>{t('left')}</TableHead>
-              <TableHead className="text-right">{t('invoice')}</TableHead>
+              <TableHead className="text-end">{t('invoice')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {purchases.map((p) => (
               <TableRow key={p.id}>
-                <TableCell className="whitespace-nowrap">{formatDate(p.createdAt)}</TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {formatDate(p.createdAt, locale)}
+                </TableCell>
                 <TableCell>
                   {p.kind === 'ai'
                     ? t('packAi', { price: formatPackPrice(p.packPriceCents, p.currency) })
@@ -419,10 +451,10 @@ function PurchaseHistory({ purchases }: { purchases: AddOnPurchaseView[] }) {
                   {p.creditLeftCents != null
                     ? t('creditLeft', { amount: formatPackPrice(p.creditLeftCents, p.currency) })
                     : p.kind === 'storage' && p.state === 'active' && p.until
-                      ? t('until', { date: formatDate(p.until) })
+                      ? t('until', { date: formatDate(p.until, locale) })
                       : '—'}
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-end">
                   {p.hasInvoice ? (
                     <a
                       href={`/api/add-ons/invoice/${p.id}`}

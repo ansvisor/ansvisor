@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -81,11 +83,13 @@ function PromptsCheck({
   reload: () => void;
 }) {
   const t = useTranslations('actionCenter.today.firstDay.check');
+  const serverError = useServerErrorText();
   const { canManage } = useUserRole();
   const [removed, setRemoved] = useState<string[]>([]);
   const [adding, setAdding] = useState(false);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const { askPlatforms } = usePlatformConfirm();
   const [done, setDone] = useState(false);
 
   const hiddenForMe = visit.state ? isCardHidden(visit.state.hidden, PROMPTS_CHECK_STEP) : false;
@@ -106,15 +110,18 @@ function PromptsCheck({
   const add = async (event: FormEvent) => {
     event.preventDefault();
     if (!data || !text.trim()) return;
+    // The platforms first (owner, 2026-12-23): nothing starts until picked.
+    const picked = await askPlatforms(1);
+    if (!picked) return;
     setBusy(true);
     const result = await addPromptToBrand(brandId, {
       text,
-      platforms: data.platforms,
-      models: data.models,
-    }).catch(() => ({ error: t('addFailed') }));
+      platforms: picked.platforms,
+      models: picked.models,
+    }).catch((err: unknown) => ({ error: serverError(err, t('addFailed')) }));
     setBusy(false);
     if ('error' in result) {
-      toast.error(result.error || t('addFailed'));
+      toast.error(serverError(result, result.error || t('addFailed')));
       return;
     }
     setText('');
@@ -218,7 +225,7 @@ function PromptsCheck({
   );
 }
 
-/** "ChatGPT and Google Gemini". */
+/** "ChatGPT and Gemini". */
 function listOf(items: string[]): string {
   return new Intl.ListFormat('en-US', { type: 'conjunction' }).format(items);
 }
@@ -226,14 +233,22 @@ function listOf(items: string[]): string {
 /** "Worth tracking too": suggestions already stored for the brand, with the spots left. */
 function WorthTracking({ data, reload }: { data: TodayFirstDay; reload: () => void }) {
   const t = useTranslations('actionCenter.today.firstDay.worth');
+  const serverError = useServerErrorText();
   const { canManage } = useUserRole();
   const [busy, setBusy] = useState<string | null>(null);
+  const { askPlatforms } = usePlatformConfirm();
   const track_ = async (id: string) => {
+    const picked = await askPlatforms(1);
+    if (!picked) return;
     setBusy(id);
-    const result = await acceptSuggestion(id).catch(() => ({ error: t('failed') }));
+    const result = await acceptSuggestion(id, picked).catch((err: unknown) => ({
+      error: serverError(err, t('failed')),
+    }));
     setBusy(null);
     if (result && 'error' in result && result.error) {
-      toast.error(typeof result.error === 'string' ? result.error : t('failed'));
+      toast.error(
+        serverError(result, typeof result.error === 'string' ? result.error : t('failed')),
+      );
       return;
     }
     reload();
@@ -306,7 +321,7 @@ function WhileYouWait({ brandId }: { brandId: string }) {
             <button
               type="button"
               onClick={() => void tour!.show('visibility', 'everything')}
-              className="flex w-full justify-between gap-2 text-left hover:underline"
+              className="flex w-full justify-between gap-2 text-start hover:underline"
             >
               <span>{t('tour')}</span>
               <span className="text-muted-foreground">{t('tourMinutes')}</span>

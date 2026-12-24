@@ -31,6 +31,7 @@ const { SITE_SIGNALS, draftEstimate, readSiteSignals } = await import('./draft-e
 const { LLM_SIGNAL_KEYS } = await import('./llm-signals.js');
 const { auditContextOf } = await import('./context.js');
 const { runSignals } = await import('./engine.js');
+const { signalRegistry } = await import('./signals/index.js');
 
 beforeEach(() => {
   reads = [];
@@ -82,15 +83,29 @@ describe('draftEstimate', () => {
     });
     const page = await runSignals(ctx);
     const estimate = draftEstimate({ page, site: [] });
-    // The page's own 21, less those that don't apply to it (no video, no JSON-LD).
+    // The page's own checks, less those that don't apply to it (no video, no JSON-LD).
     expect(estimate.checks.page).toBeGreaterThan(10);
-    expect(estimate.checks.page).toBeLessThanOrEqual(34 - SITE_SIGNALS.size);
+    expect(estimate.checks.page).toBeLessThanOrEqual(signalRegistry.length - SITE_SIGNALS.size);
     expect(estimate.score).toBeGreaterThan(0);
     expect(estimate.score).toBeLessThan(100);
   });
 
+  it('names the checks that cost most, where each is fixed', () => {
+    const estimate = draftEstimate({
+      page: [pass('h1-quality'), fail('lists'), fail('https')],
+      site: [fail('https'), { key: 'canonical', status: 'warn', score: 0.5 }, pass('viewport')],
+    });
+    expect(estimate.issues.length).toBeLessThanOrEqual(3);
+    expect(estimate.issues.map((i) => i.key)).toEqual(expect.arrayContaining(['lists', 'https']));
+    for (const issue of estimate.issues) {
+      expect(issue.label).toEqual(expect.any(String));
+      expect(issue.scope).toBe(SITE_SIGNALS.has(issue.key) ? 'site' : 'page');
+    }
+    expect(estimate.issues.find((i) => i.key === 'h1-quality')).toBeUndefined();
+  });
+
   it('names 13 site checks and no AI check among them', () => {
-    expect(SITE_SIGNALS.size).toBe(13);
+    expect(SITE_SIGNALS.size).toBe(14);
     expect(LLM_SIGNAL_KEYS.some((key) => SITE_SIGNALS.has(key))).toBe(false);
   });
 });

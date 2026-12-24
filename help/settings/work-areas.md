@@ -4,8 +4,8 @@ route: /dashboard/settings/account
 keywords: [work areas, what do you work on, my menu, hidden sections, sections off your menu, agents for you]
 synonyms: [missing menu item, where is a page, simplify my menu, my role focus]
 plan: all
-updated: 2026-11-11
-last_checked: 2026-11-11
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,15 +15,15 @@ Everyone starts on **Everything**: every section of the left menu their role sho
 
 ## The work areas
 
-- **Founders & leaders**: Action Center, Agents, Chat, Visibility, Mentions, AI Referral Traffic, Reports, Competitors.
-- **AEO/GEO & Audit**: Action Center, Agents, Content, Audit, Citations, AI Referral Traffic, Reports.
+- **Founders & leaders**: Action Center, Agents, Chat, Visibility, Mentions, AI Traffic & Revenue, Reports, Competitors.
+- **AEO/GEO & Audit**: Action Center, Agents, Content, Audit, Citations, AI Traffic & Revenue, Reports.
 - **Content**: Action Center, Agents, Chat, Content, Prompts, Citations, Reports.
 - **Brand & PR**: Action Center, Agents, Chat, Visibility, Mentions, Citations, Reports, Competitors.
-- **Growth**: Action Center, Agents, Chat, Visibility, Prompts, Citations, AI Referral Traffic, Reports, Competitors.
+- **Growth**: Action Center, Agents, Chat, Visibility, Prompts, Citations, AI Traffic & Revenue, Reports, Competitors.
 - **Product Development**: Action Center, Agents, Chat, Visibility, Prompts, Mentions, Product Visibility, Reports.
 - **Business Development**: Action Center, Agents, Chat, Visibility, Prompts, Mentions, Citations, Reports, Competitors.
-- **Developers**: Action Center, Agents, Audit, Prompts, Citations, AI Referral Traffic, Reports.
-- **Analytics**: Action Center, Agents, Visibility, Prompts, Mentions, Citations, Product Visibility, AI Referral Traffic, Reports, Competitors.
+- **Developers**: Action Center, Agents, Audit, Prompts, Citations, AI Traffic & Revenue, Reports.
+- **Analytics**: Action Center, Agents, Visibility, Prompts, Mentions, Citations, Product Visibility, AI Traffic & Revenue, Reports, Competitors.
 
 ## Where you pick them
 
@@ -33,6 +33,6 @@ For your first 14 days in the workspace, Chat Home shows **Agents for you**: rea
 
 ## Change your work areas
 
-Pick or change them any time in **Settings › Account › Your work areas**; **Everything** shows every section. It also shows your menu, and why a section is off it: **Hidden by your admin** or **Not in your work areas**.
+Pick or change them any time in **Settings › Profile › Your work areas**; **Everything** shows every section. It also shows your menu, and why a section is off it: **Hidden by your admin** or **Not in your work areas**.
 
 When something is off your menu, the bottom of the sidebar says how much, such as **3 sections off your menu**, with **Change** leading to your work areas.

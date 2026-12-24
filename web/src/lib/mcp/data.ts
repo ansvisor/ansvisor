@@ -1,6 +1,8 @@
 import { createTranslator } from 'next-intl';
+import { DEFAULT_WEEKLY_DAY } from '@/lib/weekly-tracking';
 import messages from '../../../messages/en.json';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { readCitationList } from '@/lib/citations/aggregate-reads';
 import { allowedBrands, brandAccessFor, hasBrandAccess } from '@/lib/brand-access';
 import type { McpAuthContext } from '@/lib/mcp-auth';
 import type { Citation } from '@/types';
@@ -17,12 +19,23 @@ import { countTrafficLogs, scanTrafficLogs } from '@/lib/traffic-scan';
 import { readSnippet } from '@/lib/traffic-snippet';
 import { snippetState, type SnippetState } from '@/lib/traffic-sources';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
-import { wholeDayWindow, type DayWindow } from '@/lib/insights-windows';
+import {
+  competitorTypeLabel,
+  matchesCompetitorType,
+  missingCompetitorTypeColumn,
+} from '@/lib/competitor-types';
+import { aliasesByCompetitor, type MergedCompetitorRow } from '@/lib/competitor-merge';
+import {
+  answeredSpanMs,
+  coveringDayWindow,
+  wholeDayWindow,
+  type DayWindow,
+} from '@/lib/insights-windows';
 import { API_BASE_URL } from '@/config/api';
 import { ORG_PLAN_COLUMNS, planFromOrgRow, usagePlanFromOrgRow } from '@/lib/guards/plan-guard';
 import { PLANS, type Feature, getMinimumPlanForFeature, hasFeature, isCloud } from '@/config/plans';
 import { assertSubscriptionActive } from '@/lib/mcp/subscription-gate';
-import { DemoBrandError, assertNotDemoBrand, callOnDemoBrand } from '@/lib/mcp/demo-gate';
+import { assertBrandWritable, blockedBrandCall, brandBlockError } from '@/lib/mcp/demo-gate';
 import { MEMBER_ROLES, requireManager, requireRole } from '@/lib/mcp/role-gate';
 import {
   fetchPromptUsageRow,
@@ -36,9 +49,11 @@ import {
   currentPriorityReason,
   currentTaskParams,
   readEntityCounts,
+  readKeptEntities,
   withEntityCounts,
   withoutTargetIds,
 } from '@/lib/action-center/entity-counts';
+import { affectedOf, affectedSignals, type Affected } from '@/lib/action-center/affected';
 import {
   parseTaskDetails,
   withTemplateCheck,
@@ -56,9 +71,42 @@ import {
   type ActionDismissReason,
 } from '@/lib/action-center/registry';
 import { locationCode, isValidLocation } from '@/lib/region';
-import { promptVolumeEstimate, type EstimateConfidence } from '@/lib/volume-estimate';
+import type { DemandLevel } from '@/lib/prompt-demand';
+import { demandThirds } from '@/lib/prompt-demand-level';
+import { readPromptDemandRanking } from '@/lib/action-center/prompt-demand';
+import { withoutAiVolumes } from './without-ai-volumes';
 import { readPromptDemand, type PromptDemand } from './prompt-demand';
+import { PAGE_ROWS, pageRows } from './list-page';
+import {
+  ANSWERS_READ_ROWS,
+  citedPagesCutNote,
+  cutOf,
+  productCutNote,
+  type AnswersCut,
+} from './answers-read';
+import {
+  CITED_TOP,
+  LOOKUP_MAX,
+  LOOKUP_WORDS,
+  askedIds,
+  containsPattern,
+  idAndSearchLookup,
+  keysOf,
+  lookUpCited,
+  lookUpKeys,
+  lookupEnd,
+  periodWords,
+  searchWords,
+  type CitedLookup,
+  type IdAndSearchLookup,
+  type LookupWords,
+} from './lookup';
 import { getOrgLocationUsage, placeNewPrompt, waitingPromptColumns } from '@/lib/prompt-locations';
+import {
+  linkSuggestionsToTopic,
+  readBrandTopics,
+  topicForSuggestion,
+} from '@/lib/topics/suggested-topics';
 import { NO_TOPICS, brandHasTopics } from '@/lib/topics-required';
 import {
   promptSourceData,
@@ -70,14 +118,24 @@ import {
   filterPromptSuggestionEngines,
   promptSuggestionsAreStale,
 } from './prompt-suggestions-utils';
-import { readQuestionVolume } from '@/lib/content/question-volume-read';
-import {
-  opportunityVolumeForMcp,
-  type OpportunityVolumeForMcp,
-} from '@/lib/content/question-volume';
 import { refreshYears } from '@/lib/content/current-year';
+import type { OpportunitySort } from '@/lib/content/opportunity-list';
+import {
+  comparePromptSortRows,
+  type PromptSortRow,
+} from '@/app/[locale]/(dashboard)/dashboard/prompts/prompt-sort';
 import { readPageComparison, type RangedAuditRow } from '@/lib/audit/page-trend';
 import type { ScoreRange } from '@/lib/audit/score-range';
+import { actionCode } from '@/lib/action-center/action-ref';
+import { signalCode } from '@/lib/signals/signal-code';
+import { askNewPromptVolumes } from '@/lib/new-prompt-volumes';
+import {
+  citationPositionsByPrompt,
+  summarizeCitationPositions,
+  type CitationPositionSummary,
+} from '@/lib/citation-position';
+import { readCitationPositions } from '@/lib/citation-position-read';
+import { previousWindow } from '@/lib/prompt-position-summary';
 
 /**
  * Pure data-fetch functions shared by the MCP route and the parallel REST
@@ -126,6 +184,12 @@ export interface VisibilitySummaryParams {
   dateTo?: string;
   model?: string;
   region?: string;
+  /**
+   * Also give every competitor named in the period (`everyCompetitor`), not
+   * only the top 5 by mentions: Today's rank among primary rivals (AC-02).
+   * Never set from a tool's input.
+   */
+  everyCompetitor?: boolean;
 }
 
 export interface VisibilitySummary {
@@ -166,12 +230,28 @@ export interface VisibilitySummary {
     /** AI Visibility Score over the brand's answers (shared denominator). */
     score: number | null;
   }>;
+  /**
+   * Every competitor named in the period, with its score and the prompts it
+   * appeared in (null when the read doesn't give them). Only when asked
+   * (`everyCompetitor`).
+   */
+  everyCompetitor?: EveryCompetitorScore[];
+  /**
+   * The whole UTC days read in place of the period asked, when it started or
+   * ended inside a day and ran longer than a day (`note` says so): every day
+   * it touches, from the daily rollups. An absent bound stays open.
+   */
+  roundedToDays?: DayWindow;
+  /** Why the summary covers other times than the period asked, when it does. */
+  note?: string;
 }
 
-interface CompetitorMentionRow {
+/** A competitor's score in the period, for a rank over a chosen set. */
+export interface EveryCompetitorScore {
+  id: string;
   name: string;
-  mention_count: number;
-  visibility_score: number;
+  score: number | null;
+  visiblePrompts: number | null;
 }
 
 /** ai_visibility_aggregates(_daily)'s payload: the score's components, brand and competitors. */
@@ -225,6 +305,18 @@ export async function getVisibilitySummaryFor(
   auth: McpAuthContext,
   params: VisibilitySummaryParams,
 ): Promise<VisibilitySummary | null> {
+  const summary = await readVisibilitySummary(auth, params);
+  if (!summary || params.everyCompetitor) return summary;
+  // The full list stays out of Chat's and the MCP Server's reads.
+  const rest = { ...summary };
+  delete rest.everyCompetitor;
+  return rest;
+}
+
+async function readVisibilitySummary(
+  auth: McpAuthContext,
+  params: VisibilitySummaryParams,
+): Promise<VisibilitySummary | null> {
   if (!auth.organizationId) return null;
 
   const { data: brand } = await supabaseAdmin
@@ -255,6 +347,22 @@ export async function getVisibilitySummaryFor(
     });
   }
 
+  // Inside a day and longer than about a day (an MCP call's timestamps): the whole UTC days
+  // it touches, from the rollups, saying so. The raw aggregates' cost follows the answers in
+  // the window: on the busiest brand 13 s for 7 days, past 120 s for 90 (the maintainer's
+  // review of 2026-11-17).
+  const span = answeredSpanMs(params.dateFrom, params.dateTo);
+  if (span === null || span > SUB_DAY_RAW_MAX_MS) {
+    const covering = coveringDayWindow(params.dateFrom, params.dateTo);
+    if (!covering) throw new Error(UNREADABLE_PERIOD);
+    const summary = await visibilitySummaryFromRollups(brand, {
+      models: p_models_arg,
+      region: params.region ?? null,
+      days: covering,
+    });
+    return { ...summary, roundedToDays: covering, note: roundedToDaysNote(covering) };
+  }
+
   const rpcBaseArgs = {
     p_brand_id: params.brandId,
     p_platform: null as string | null,
@@ -269,141 +377,62 @@ export async function getVisibilitySummaryFor(
   // excludes chatgpt-shopping for the same reason: its model isn't
   // comparable to a normal ChatGPT answer and would skew brand visibility.
   //
-  // A window that starts or ends inside a day reads the raw rows. Run the
-  // raw-row query and the rate RPCs in parallel:
-  //   • visible_prompt_stats  → visiblePrompts (numerator)
-  //   • tracked_prompt_count  → promptCount (denominator)
-  // This is the exact same source pair used by getVisibilityRateKpi /
-  // getTrackedPromptsKpi on the Insights KPI card, so the numbers match.
-  let query = supabaseAdmin
-    .from('prompt_results')
-    .select(
-      'visibility_score, mention_count, citation_count, sentiment, model_used, competitor_mentions',
-    )
-    .eq('brand_id', params.brandId)
-    .neq('platform', 'chatgpt-shopping');
-
-  if (params.dateFrom) query = query.gte('created_at', params.dateFrom);
-  const expandedDateTo = expandDateToEndOfDay(params.dateTo);
-  if (expandedDateTo) query = query.lte('created_at', expandedDateTo);
-  if (params.region) query = query.eq('region', params.region);
-  if (p_models_arg) {
-    query =
-      p_models_arg.length > 1
-        ? query.in('model_used', p_models_arg)
-        : query.eq('model_used', p_models_arg[0]);
-  }
-
-  const [{ data: rows, error }, visibleRes, promptCountRes, aiVisRes] = await Promise.all([
-    query,
+  // A window of at most about a day that starts or ends inside a day is
+  // answered to the minute by the raw aggregates the Visibility page reads
+  // for it (the maintainer's review of 2026-11-16: no answer rows leave the
+  // database), all four together:
+  //   • competitor_aggregates → the answers, mentions, citations and legacy
+  //     average, and each live competitor's mentions and legacy average, as
+  //     the Competitors comparison reads them (security invoker: the
+  //     service role reads them by brand, after the check above);
+  //   • visible_prompt_stats → visiblePrompts (numerator)
+  //   • tracked_prompt_count  → promptCount (denominator), the source pair
+  //     of getVisibilityRateKpi / getTrackedPromptsKpi on the Insights KPI card;
+  //   • ai_visibility_aggregates → the AI Visibility Score's components.
+  const [aggRes, visibleRes, promptCountRes, aiVisRes] = await Promise.all([
+    supabaseAdmin.rpc('competitor_aggregates', rpcBaseArgs),
     supabaseAdmin.rpc('visible_prompt_stats', rpcBaseArgs),
     supabaseAdmin.rpc('tracked_prompt_count', rpcBaseArgs),
     supabaseAdmin.rpc('ai_visibility_aggregates', rpcBaseArgs),
   ]);
-
-  if (error) throw new Error(error.message);
+  if (aggRes.error) throw new Error(aggRes.error.message);
   if (visibleRes.error) throw new Error(visibleRes.error.message);
   if (promptCountRes.error) throw new Error(promptCountRes.error.message);
   if (aiVisRes.error) throw new Error(aiVisRes.error.message);
 
-  const results = (rows ?? []) as Array<{
-    visibility_score: number;
-    mention_count: number;
-    citation_count: number;
-    sentiment: string;
-    model_used: string | null;
-    competitor_mentions: CompetitorMentionRow[] | null;
-  }>;
-
   // Rate fields come from the RPCs — single source of truth, exact parity
   // with the Insights KPI card for the same brand/window/filters.
-  const visRpcRow = (visibleRes.data ?? {}) as {
-    visible_prompts?: number;
-    visible_results?: number;
-  };
-  const visiblePrompts = Number(visRpcRow.visible_prompts ?? 0);
-  const promptCount = Number(promptCountRes.data ?? 0);
-  const visibilityRatePct =
-    promptCount > 0 ? Math.round((visiblePrompts / promptCount) * 1000) / 10 : 0;
+  const visRpcRow = (visibleRes.data ?? {}) as { visible_prompts?: number };
+  return visibilitySummaryOf(brand, aggRes.data, aiVisRes.data, {
+    visiblePrompts: Number(visRpcRow.visible_prompts ?? 0),
+    promptCount: Number(promptCountRes.data ?? 0),
+  });
+}
 
-  // AI Visibility Score — the same blend every dashboard surface shows.
-  const { competitors: compScores, ...score } = foldAiVisibility(aiVisRes.data);
-  const compScoreByName = new Map<string, number | null>();
-  for (const c of compScores) if (c.name) compScoreByName.set(c.name, c.score);
+/**
+ * The longest window starting or ending inside a day that the visibility
+ * summary reads to the minute, from the raw aggregates: a day of answers,
+ * with an hour to spare for a rolling "Last 24 hours" read a moment after it
+ * was cut (Chat's before a brand's first run). A longer one is read over the
+ * whole UTC days it touches, from the daily rollups (the maintainer's
+ * review of 2026-11-17).
+ */
+const SUB_DAY_RAW_MAX_MS = 25 * 60 * 60 * 1000;
 
-  if (results.length === 0) {
-    return {
-      brand: { id: brand.id, name: brand.name },
-      totals: {
-        resultCount: 0,
-        avgVisibility: 0,
-        totalMentions: 0,
-        totalCitations: 0,
-        visiblePrompts,
-        promptCount,
-        visibilityRatePct,
-        ...score,
-      },
-      topCompetitors: [],
-    };
-  }
+const UNREADABLE_PERIOD =
+  'date_from and date_to take a day (2026-11-01) or an ISO time (2026-11-01T09:00:00Z).';
 
-  let totalMentions = 0;
-  let totalCitations = 0;
-  let sumVis = 0;
-  const compTotals = new Map<string, { mentions: number; visSum: number }>();
-
-  for (const r of results) {
-    sumVis += r.visibility_score ?? 0;
-    totalMentions += r.mention_count ?? 0;
-    totalCitations += r.citation_count ?? 0;
-
-    for (const cm of r.competitor_mentions ?? []) {
-      const agg = compTotals.get(cm.name) ?? { mentions: 0, visSum: 0 };
-      agg.mentions += cm.mention_count ?? 0;
-      agg.visSum += cm.visibility_score ?? 0;
-      compTotals.set(cm.name, agg);
-    }
-  }
-
-  const avgVisibility = Math.round((sumVis / results.length) * 10) / 10;
-
-  // Fix: divide competitor scores by the same total result-row count as the
-  // brand (every filtered row, not just rows where the competitor appeared).
-  // Prevents inflated scores for competitors that only appear in their best
-  // runs — the same denominator fix applied to the dashboard leaderboard in
-  // PR #478.
-  const totalRows = results.length;
-  const topCompetitors = [...compTotals.entries()]
-    .map(([name, agg]) => ({
-      name,
-      mentions: agg.mentions,
-      avgVisibility: totalRows > 0 ? Math.round((agg.visSum / totalRows) * 10) / 10 : 0,
-      score: compScoreByName.get(name) ?? null,
-    }))
-    .sort((a, b) => b.mentions - a.mentions)
-    .slice(0, 5);
-
-  return {
-    brand: { id: brand.id, name: brand.name },
-    totals: {
-      resultCount: results.length,
-      avgVisibility,
-      totalMentions,
-      totalCitations,
-      visiblePrompts,
-      promptCount,
-      visibilityRatePct,
-      ...score,
-    },
-    topCompetitors,
-  };
+/** What a summary rounded to whole days says of its period. */
+function roundedToDaysNote(days: DayWindow): string {
+  const from = days.dayFrom ?? 'the first day tracked';
+  const to = days.dayTo ?? 'today';
+  return `The period asked starts or ends inside a day and is longer than a day, so it was rounded to whole UTC days: ${from} to ${to}, every day it touches, from the daily totals the Visibility page reads. A period of a day or less is read to the minute.`;
 }
 
 const roundTenth = (value: number) => Math.round(value * 10) / 10;
 
-/** competitor_aggregates_daily's payload, the parts the summary reads. */
-interface CompetitorAggregatesDaily {
+/** competitor_aggregates(_daily)'s payload, the parts the summary reads. */
+interface CompetitorAggregatesPayload {
   brand_row_count?: number;
   brand_sum_visibility?: number | string | null;
   brand_total_mentions?: number;
@@ -415,6 +444,8 @@ interface CompetitorAggregatesDaily {
     name: string | null;
     sum_visibility: number | string | null;
     total_mentions: number | null;
+    /** Prompts the competitor appeared in: the daily rollups' read only. */
+    visible_prompts?: number | null;
   }>;
 }
 
@@ -422,10 +453,7 @@ interface CompetitorAggregatesDaily {
  * The visibility summary over whole UTC days, from the daily rollups
  * (00066, 00164): what the Visibility page reads for the same window, in two
  * calls that run together. Their cost follows the days in the window, not
- * the answers in it. The raw path reads the window's answers in four
- * queries at once, unpacking each answer's competitor list, and its row read
- * stops at PostgREST's 1,000 rows: on a brand with a month of answers it
- * outran Chat's 20 s read limit (2026-11-11).
+ * the answers in it.
  *
  *   • competitor_aggregates_daily → the answers, mentions, citations and
  *     legacy average, the prompts answered and appeared in, and each live
@@ -452,12 +480,25 @@ async function visibilitySummaryFromRollups(
   ]);
   if (aggRes.error) throw new Error(aggRes.error.message);
   if (aiVisRes.error) throw new Error(aiVisRes.error.message);
+  return visibilitySummaryOf(brand, aggRes.data, aiVisRes.data);
+}
 
-  const agg = (aggRes.data ?? {}) as CompetitorAggregatesDaily;
+/**
+ * The summary from competitor_aggregates(_daily) and ai_visibility_aggregates(_daily):
+ * the prompts answered and appeared in are the aggregate's, or the KPI card's
+ * pair when given.
+ */
+function visibilitySummaryOf(
+  brand: { id: string; name: string },
+  aggData: unknown,
+  aiVisData: unknown,
+  prompts?: { visiblePrompts: number; promptCount: number },
+): VisibilitySummary {
+  const agg = (aggData ?? {}) as CompetitorAggregatesPayload;
   const resultCount = Number(agg.brand_row_count ?? 0);
-  const visiblePrompts = Number(agg.brand_visible_prompts ?? 0);
-  const promptCount = Number(agg.brand_prompt_count ?? 0);
-  const { competitors: compScores, ...score } = foldAiVisibility(aiVisRes.data);
+  const visiblePrompts = prompts?.visiblePrompts ?? Number(agg.brand_visible_prompts ?? 0);
+  const promptCount = prompts?.promptCount ?? Number(agg.brand_prompt_count ?? 0);
+  const { competitors: compScores, ...score } = foldAiVisibility(aiVisData);
   const scoreById = new Map(compScores.map((c) => [c.id, c.score]));
   // The legacy averages divide by the brand's answers, competitors' too (#478).
   const average = (sum: number | string | null | undefined) =>
@@ -487,6 +528,18 @@ async function visibilitySummaryFromRollups(
             }))
             .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name))
             .slice(0, 5)
+        : [],
+    everyCompetitor:
+      resultCount > 0
+        ? (agg.by_competitor ?? []).map((c) => ({
+            id: c.competitor_id,
+            name: c.name ?? '',
+            score: scoreById.get(c.competitor_id) ?? null,
+            visiblePrompts:
+              c.visible_prompts === null || c.visible_prompts === undefined
+                ? null
+                : Number(c.visible_prompts),
+          }))
         : [],
   };
 }
@@ -615,7 +668,7 @@ export async function dismissTopicSuggestionFor(
   suggestionId: string,
 ): Promise<DismissedTopicSuggestion | null> {
   if (!auth.organizationId) return null;
-  requireManager(auth);
+  requireManager(auth, 'prompts');
 
   const { data: ownership } = await supabaseAdmin
     .from('topic_suggestions')
@@ -657,7 +710,7 @@ export async function acceptTopicSuggestionFor(
   suggestionId: string,
 ): Promise<AcceptedTopicSuggestion | null> {
   if (!auth.organizationId) return null;
-  requireManager(auth);
+  requireManager(auth, 'prompts');
 
   const { data: suggestion } = await supabaseAdmin
     .from('topic_suggestions')
@@ -741,6 +794,37 @@ export async function listPromptSuggestionsFor(
   return { suggestions, stale: promptSuggestionsAreStale(suggestions) };
 }
 
+/** A pending suggestion as Chat and the MCP hand it on: its Demand level, not a number. */
+export type PromptSuggestionForAgents = Omit<PromptSuggestionRow, 'est_volume'> & {
+  /**
+   * High, Medium or Low among the brand's pending suggestions, from the AI's
+   * guess of their searches; null without a guess. A rough guess until the
+   * prompt is tracked, and never a count of AI searches (owner, 2026-12-14).
+   */
+  demand: DemandLevel | null;
+};
+
+/**
+ * listPromptSuggestionsFor as list_prompt_suggestions returns it: each
+ * suggestion's Demand level among the others in place of its guessed AI
+ * searches, which only rank them.
+ */
+export async function listPromptSuggestionsForAgents(
+  auth: McpAuthContext,
+  brandId: string,
+): Promise<{ suggestions: PromptSuggestionForAgents[]; stale: boolean } | null> {
+  const read = await listPromptSuggestionsFor(auth, brandId);
+  if (!read) return null;
+  const levelOf = demandThirds(read.suggestions.map((s) => s.est_volume ?? 0));
+  return {
+    stale: read.stale,
+    suggestions: read.suggestions.map(({ est_volume, ...s }) => ({
+      ...s,
+      demand: levelOf(est_volume ?? 0),
+    })),
+  };
+}
+
 export interface DismissedPromptSuggestion {
   id: string;
   status: 'dismissed';
@@ -756,7 +840,7 @@ export async function dismissPromptSuggestionFor(
   suggestionId: string,
 ): Promise<DismissedPromptSuggestion | null> {
   if (!auth.organizationId) return null;
-  requireRole(auth, MEMBER_ROLES);
+  requireRole(auth, MEMBER_ROLES, 'daily');
 
   const { data: owned, error: lookupError } = await supabaseAdmin
     .from('prompt_suggestions')
@@ -818,12 +902,12 @@ export async function acceptPromptSuggestionFor(
   suggestionId: string,
 ): Promise<AcceptPromptSuggestionResult | null> {
   if (!auth.organizationId) return null;
-  requireManager(auth);
+  requireManager(auth, 'prompts');
 
   const { data: suggestion, error: suggestionError } = await supabaseAdmin
     .from('prompt_suggestions')
     .select(
-      'id, brand_id, suggested_text, topic_name, source, source_data, generated_at, brands!inner(organization_id)',
+      'id, brand_id, suggested_text, topic_id, topic_name, source, source_data, generated_at, brands!inner(organization_id)',
     )
     .eq('id', suggestionId)
     .eq('brands.organization_id', auth.organizationId)
@@ -903,34 +987,20 @@ export async function acceptPromptSuggestionFor(
   const candidateRegion = locationCode(country, brand.state as string | null);
   const region = isValidLocation(candidateRegion) ? candidateRegion : country;
 
-  let topicId: string | null = null;
-  // A ChatGPT Business Hub suggestion (00527) whose discovery topic fit none
-  // of the brand's names it, and it is made now, as on the dashboard; taken
-  // back below if the prompt isn't added.
-  let madeTopicId: string | null = null;
-  if (suggestion.topic_name) {
-    const { data: topic, error: topicError } = await supabaseAdmin
-      .from('topics')
-      .select('id')
-      .eq('brand_id', brand.id)
-      .eq('name', suggestion.topic_name)
-      .limit(1)
-      .maybeSingle();
-    if (topicError) throw new Error(topicError.message);
-    topicId = topic?.id ?? null;
-    if (!topicId && suggestion.source === 'business_hub') {
-      const { data: made, error: madeError } = await supabaseAdmin
-        .from('topics')
-        .insert({ brand_id: brand.id, name: suggestion.topic_name, is_active: true })
-        .select('id')
-        .single();
-      if (madeError) throw new Error(madeError.message);
-      topicId = made?.id ?? null;
-      madeTopicId = topicId;
-    }
-  }
+  // The suggestion's topic, among this brand's own (checked above against
+  // the organization): a list of suggestions makes none, so one the brand
+  // lacks is made only now, as on the dashboard; taken back below if the
+  // prompt isn't added.
+  const topic = await topicForSuggestion(
+    supabaseAdmin,
+    brand.id,
+    suggestion,
+    await readBrandTopics(supabaseAdmin, brand.id),
+  );
   const takeBackTopic = async () => {
-    if (madeTopicId) await supabaseAdmin.from('topics').delete().eq('id', madeTopicId);
+    if (topic.madeTopicId) {
+      await supabaseAdmin.from('topics').delete().eq('id', topic.madeTopicId);
+    }
   };
 
   // A catalog suggestion's prompt keeps the category or product it came
@@ -943,8 +1013,8 @@ export async function acceptPromptSuggestionFor(
   const promptRow = {
     prompt_set_id: promptSet.id,
     text: suggestion.suggested_text,
-    category: suggestion.topic_name ?? null,
-    topic_id: topicId,
+    category: topic.category ?? null,
+    topic_id: topic.topicId,
     platforms,
     regions: [region],
     models: filtered.models,
@@ -994,6 +1064,15 @@ export async function acceptPromptSuggestionFor(
     if (updateError) throw new Error(updateError.message);
     return null;
   }
+  // The brand's other suggestions of a topic made or found now go under it.
+  if (topic.topicId && topic.category && suggestion.topic_id !== topic.topicId) {
+    await linkSuggestionsToTopic(supabaseAdmin, brand.id, {
+      id: topic.topicId,
+      name: topic.category,
+    });
+  }
+  // Its keyword analysis (funnel stage, Demand) within minutes.
+  await askNewPromptVolumes(brand.id);
 
   return {
     suggestion_id: suggestionId,
@@ -1015,6 +1094,10 @@ export interface PromptRow {
   models: string[];
   regions: string[];
   is_active: boolean;
+  /** How often it is asked (00659): 'daily', or 'weekly' on weekly_day. */
+  frequency: 'daily' | 'weekly';
+  /** A weekly prompt's ISO weekday (1 is Monday); null on a daily one. */
+  weekly_day: number | null;
   created_at: string;
 }
 
@@ -1023,6 +1106,22 @@ export interface ListPromptsParams {
   topicId?: string;
   isActive?: boolean;
   limit?: number;
+  /** Rows before this page (Chat's pages). */
+  offset?: number;
+  /** Chat's lookup: these prompts only, by id (checked ids), whatever their topic or state. */
+  ids?: readonly string[];
+  /**
+   * Chat's lookup: the prompts whose text holds every word of this, in any
+   * order and case (lookup.ts searchWords), whatever their topic or state.
+   * With asListed, the list's own search instead.
+   */
+  search?: string;
+  /**
+   * With search: the list as filtered (topic, active state), the prompts
+   * whose text holds every word, newest first: the page's search (Chat's
+   * as_listed, the maintainer's review of 2026-11-17), not a lookup.
+   */
+  asListed?: boolean;
 }
 
 const PROMPT_LIST_DEFAULT_LIMIT = 100;
@@ -1032,6 +1131,14 @@ export async function listPromptsFor(
   auth: McpAuthContext,
   params: ListPromptsParams,
 ): Promise<PromptRow[] | null> {
+  return (await promptsPageFor(auth, params))?.rows ?? null;
+}
+
+/** The brand's prompts from `offset`, newest first, with how many match in all. */
+export async function promptsPageFor(
+  auth: McpAuthContext,
+  params: ListPromptsParams,
+): Promise<{ rows: PromptRow[]; total: number } | null> {
   if (!auth.organizationId) return null;
 
   const { data: brand } = await supabaseAdmin
@@ -1047,22 +1154,47 @@ export async function listPromptsFor(
     PROMPT_LIST_MAX_LIMIT,
   );
 
-  let query = supabaseAdmin
-    .from('prompts')
-    .select(
-      'id, text, topic_id, platforms, models, regions, is_active, created_at, prompt_sets!inner(brand_id), topics(name)',
-    )
-    .eq('prompt_sets.brand_id', params.brandId)
-    .order('created_at', { ascending: false })
-    .limit(limit);
-
-  if (params.topicId) query = query.eq('topic_id', params.topicId);
-  if (typeof params.isActive === 'boolean') {
-    query = query.eq('is_active', params.isActive);
+  const offset = Math.max(Math.trunc(params.offset ?? 0), 0);
+  // A lookup (Chat's ids or search) reads every topic and state, its organization joined on the
+  // rows; a search as listed (asListed) reads the list as filtered, with its words.
+  const lookup = params.ids !== undefined || (params.search !== undefined && !params.asListed);
+  const words = searchWords(params.search);
+  if (params.ids?.length === 0 || (params.search !== undefined && !words.length)) {
+    return { rows: [], total: 0 };
   }
-
-  const { data, error } = await query;
-  if (error) throw new Error(error.message);
+  const organizationId = auth.organizationId;
+  const matching = (head = false) => {
+    let query = supabaseAdmin
+      .from('prompts')
+      .select(
+        lookup
+          ? 'id, text, topic_id, platforms, models, regions, is_active, tracking_frequency, weekly_day, created_at, prompt_sets!inner(brand_id, brands!inner(organization_id)), topics(name)'
+          : 'id, text, topic_id, platforms, models, regions, is_active, tracking_frequency, weekly_day, created_at, prompt_sets!inner(brand_id), topics(name)',
+        { count: 'exact', head },
+      )
+      .eq('prompt_sets.brand_id', params.brandId);
+    if (lookup) {
+      query = query.eq('prompt_sets.brands.organization_id', organizationId);
+      if (params.ids) query = query.in('id', [...params.ids]);
+      // Each word as an escaped pattern: the text is data, never part of the filter's syntax.
+      for (const word of words) query = query.ilike('text', containsPattern(word));
+      return query;
+    }
+    if (params.topicId) query = query.eq('topic_id', params.topicId);
+    if (typeof params.isActive === 'boolean') {
+      query = query.eq('is_active', params.isActive);
+    }
+    // The list's search (asListed): each word, escaped, as the lookup matches it.
+    for (const word of words) query = query.ilike('text', containsPattern(word));
+    return query;
+  };
+  const { rows: data, total } = await pageRows(
+    await matching()
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(offset, offset + limit - 1),
+    () => matching(true),
+  );
 
   // Supabase's generated types model the prompts→topics FK as an array (it
   // can't tell single vs many from the schema alone), so the join returns
@@ -1077,11 +1209,13 @@ export async function listPromptsFor(
       models: string[] | null;
       regions: string[] | null;
       is_active: boolean;
+      tracking_frequency?: string | null;
+      weekly_day?: number | null;
       created_at: string;
       topics: Array<{ name: string }> | { name: string } | null;
     }> | null) ?? [];
 
-  return rows.map((r) => {
+  const page = rows.map((r) => {
     const topic = Array.isArray(r.topics) ? (r.topics[0] ?? null) : r.topics;
     return {
       id: r.id,
@@ -1092,9 +1226,85 @@ export async function listPromptsFor(
       models: r.models ?? [],
       regions: r.regions ?? [],
       is_active: r.is_active,
+      frequency: r.tracking_frequency === 'weekly' ? ('weekly' as const) : ('daily' as const),
+      weekly_day: r.tracking_frequency === 'weekly' ? (r.weekly_day ?? DEFAULT_WEEKLY_DAY) : null,
       created_at: r.created_at,
     };
   });
+  return { rows: page, total };
+}
+
+/** What a lookup by ids and words found: its rows under the read's own key. */
+export type LookupResult<K extends string, T> = { note: string; not_found: string[] } & {
+  [key in K]: T[];
+} & { total?: number; offset?: number; next_offset?: number | null };
+
+/** The lookup's rows under `key`, with the search's page when there was a search. */
+function asLookup<K extends string, T extends { id: string }>(
+  key: K,
+  lookup: IdAndSearchLookup<T>,
+): LookupResult<K, T> {
+  return {
+    note: lookup.note,
+    ...lookup.page,
+    [key]: lookup.rows,
+    not_found: lookup.not_found,
+  } as LookupResult<K, T>;
+}
+
+/**
+ * Rows by the ids and words a person named, through a list's own read
+ * (`read`): the ids' rows (at most LOOKUP_MAX), and a page of the rows with
+ * every word, from `offset`. Null when the read is null (a brand outside
+ * the caller's organization or access).
+ */
+async function lookUpBy<T extends { id: string }>(
+  words: LookupWords,
+  params: { ids?: readonly string[]; search?: string; offset?: number },
+  read: (find: {
+    ids?: string[];
+    search?: string;
+    limit: number;
+    offset: number;
+  }) => Promise<{ rows: T[]; total: number } | null>,
+) {
+  const asked = askedIds(params.ids);
+  const ids = keysOf<string>(asked, 'id');
+  const terms = searchWords(params.search);
+  const offset = Math.max(Math.trunc(params.offset ?? 0), 0);
+  const [byIds, bySearch] = await Promise.all([
+    ids.length > 0 ? read({ ids, limit: LOOKUP_MAX, offset: 0 }) : { rows: [], total: 0 },
+    terms.length > 0
+      ? read({ search: params.search, limit: PAGE_ROWS, offset })
+      : { rows: [], total: 0 },
+  ]);
+  if (!byIds || !bySearch) return null;
+  return idAndSearchLookup(
+    words,
+    asked.length > 0 ? { asked, rows: byIds.rows } : null,
+    params.search !== undefined
+      ? { text: params.search, terms, rows: bySearch.rows, total: bySearch.total, offset }
+      : null,
+  );
+}
+
+/**
+ * The brand's prompts by the ids or words a person named, for Chat (the
+ * owner's plan of 2026-11-16, item 2): every topic and state, active and
+ * paused; the words matched in the prompt's text in any order and case.
+ * Every id's prompt, and a page of 50 of those with the words. Only this
+ * brand of the caller's organization: an id of another brand or workspace
+ * is not found. Null for a brand outside the caller's organization or access.
+ */
+export async function lookUpPromptsFor(
+  auth: McpAuthContext,
+  params: { brandId: string; ids?: readonly string[]; search?: string; offset?: number },
+): Promise<LookupResult<'prompts', PromptRow> | null> {
+  if (!(await brandAllowed(auth, params.brandId))) return null;
+  const lookup = await lookUpBy(LOOKUP_WORDS.prompts, params, (find) =>
+    promptsPageFor(auth, { brandId: params.brandId, ...find }),
+  );
+  return lookup ? asLookup('prompts', lookup) : null;
 }
 
 // ── Content Opportunities ───────────────────────────────────────────────────
@@ -1120,12 +1330,45 @@ export interface ListContentOpportunitiesParams {
   impact?: 'high' | 'medium' | 'low';
   type?: 'owned' | 'earned';
   limit?: number;
+  /** Rows before this page (Chat's pages). */
+  offset?: number;
+  /** Chat's lookup: these opportunities only, by id (checked ids), in any status, archived too. */
+  ids?: readonly string[];
+  /**
+   * Chat's lookup: the opportunities whose title holds every word of this,
+   * in any status, archived too. With asListed, the list's own search instead.
+   */
+  search?: string;
+  /**
+   * With search: the list as filtered (status, impact, type; archived set
+   * aside unless asked by status) and sorted, the opportunities whose title
+   * holds every word: the page's search (Chat's as_listed, the maintainer's
+   * review of 2026-11-17), not a lookup.
+   */
+  asListed?: boolean;
+  /**
+   * The Content page's Sort (lib/content/opportunity-list.ts), in its order:
+   * newest or oldest by when each was suggested, score by its score, then
+   * by id. Left out: highest score, newest on a tie (the MCP tool's order).
+   */
+  sort?: OpportunitySort;
 }
+
+/** A year in a search: Content shows a past year in a title as this one (refreshYears), so it isn't matched. */
+const YEAR = /^(?:19|20)\d{2}$/;
 
 export async function listContentOpportunitiesFor(
   auth: McpAuthContext,
   params: ListContentOpportunitiesParams,
 ): Promise<ContentOpportunityRow[] | null> {
+  return (await contentOpportunitiesPageFor(auth, params))?.rows ?? null;
+}
+
+/** The opportunities from `offset`, highest score first, with how many match in all. */
+export async function contentOpportunitiesPageFor(
+  auth: McpAuthContext,
+  params: ListContentOpportunitiesParams,
+): Promise<{ rows: ContentOpportunityRow[]; total: number } | null> {
   if (!auth.organizationId) return null;
 
   // Ownership check
@@ -1138,24 +1381,61 @@ export async function listContentOpportunitiesFor(
   if (!brand || !(await mayUseBrand(auth, brand.id))) return null;
 
   const limit = Math.min(Math.max(params.limit ?? 50, 1), 200);
+  const offset = Math.max(Math.trunc(params.offset ?? 0), 0);
+  // A lookup (Chat's ids or search) reads every status, archived too, its organization joined;
+  // a search as listed (asListed) reads the list as filtered and sorted, with its words.
+  const lookup = params.ids !== undefined || (params.search !== undefined && !params.asListed);
+  const searched = searchWords(params.search);
+  const words = searched.some((w) => !YEAR.test(w))
+    ? searched.filter((w) => !YEAR.test(w))
+    : searched;
+  if (params.ids?.length === 0 || (params.search !== undefined && !words.length)) {
+    return { rows: [], total: 0 };
+  }
+  const organizationId = auth.organizationId;
 
-  let query = supabaseAdmin
-    .from('content_opportunities')
-    .select(
-      'id, title, description, type, impact, opportunity_score, status, prompt_id, created_at, updated_at, brief, prompts(text)',
-    )
-    .eq('brand_id', params.brandId)
-    .order('opportunity_score', { ascending: false })
-    .order('created_at', { ascending: false })
-    .limit(limit);
-
-  // The archived per-prompt backlog (#857) only when asked for by status.
-  query = params.status ? query.eq('status', params.status) : query.neq('status', 'archived');
-  if (params.impact) query = query.eq('impact', params.impact);
-  if (params.type) query = query.eq('type', params.type);
-
-  const { data, error } = await query;
-  if (error) throw new Error(error.message);
+  const matching = (head = false) => {
+    let query = supabaseAdmin
+      .from('content_opportunities')
+      .select(
+        lookup
+          ? 'id, title, description, type, impact, opportunity_score, status, prompt_id, created_at, updated_at, brief, prompts(text), brands!inner(organization_id)'
+          : 'id, title, description, type, impact, opportunity_score, status, prompt_id, created_at, updated_at, brief, prompts(text)',
+        { count: 'exact', head },
+      )
+      .eq('brand_id', params.brandId);
+    if (lookup) {
+      query = query.eq('brands.organization_id', organizationId);
+      if (params.ids) query = query.in('id', [...params.ids]);
+      // Each word as an escaped pattern: the text is data, never part of the filter's syntax.
+      for (const word of words) query = query.ilike('title', containsPattern(word));
+      return query;
+    }
+    // The archived per-prompt backlog (#857) only when asked for by status.
+    query = params.status ? query.eq('status', params.status) : query.neq('status', 'archived');
+    if (params.impact) query = query.eq('impact', params.impact);
+    if (params.type) query = query.eq('type', params.type);
+    // The list's search (asListed): each word, escaped, as the lookup matches it.
+    for (const word of words) query = query.ilike('title', containsPattern(word));
+    return query;
+  };
+  // The Content page's sorts as its list orders them (server/src/routes/content.js), else the score's.
+  const sorted = () => {
+    const query = matching();
+    if (params.sort === 'score') return query.order('opportunity_score', { ascending: false });
+    if (params.sort === 'newest' || params.sort === 'oldest') {
+      return query.order('created_at', { ascending: params.sort === 'oldest' });
+    }
+    return query
+      .order('opportunity_score', { ascending: false })
+      .order('created_at', { ascending: false });
+  };
+  const { rows: data, total } = await pageRows(
+    await sorted()
+      .order('id')
+      .range(offset, offset + limit - 1),
+    () => matching(true),
+  );
 
   const rows =
     (data as unknown as Array<{
@@ -1173,7 +1453,7 @@ export async function listContentOpportunitiesFor(
       prompts: Array<{ text: string }> | { text: string } | null;
     }> | null) ?? [];
 
-  return rows.map((r) => {
+  const page = rows.map((r) => {
     const prompt = Array.isArray(r.prompts) ? (r.prompts[0] ?? null) : r.prompts;
     return {
       id: r.id,
@@ -1191,6 +1471,26 @@ export async function listContentOpportunitiesFor(
       updated_at: r.updated_at ?? '',
     };
   });
+  return { rows: page, total };
+}
+
+/**
+ * The brand's content opportunities by the ids or title words a person
+ * named, for Chat (the owner's plan of 2026-11-16, item 2): every status,
+ * archived included, highest score first. A year in the words isn't matched,
+ * as Content shows a past year in a title as this one. Only this brand of
+ * the caller's organization: an id of another brand or workspace is not
+ * found. Null for a brand outside the caller's organization or access.
+ */
+export async function lookUpOpportunitiesFor(
+  auth: McpAuthContext,
+  params: { brandId: string; ids?: readonly string[]; search?: string; offset?: number },
+): Promise<LookupResult<'opportunities', ContentOpportunityRow> | null> {
+  if (!(await brandAllowed(auth, params.brandId))) return null;
+  const lookup = await lookUpBy(LOOKUP_WORDS.opportunities, params, (find) =>
+    contentOpportunitiesPageFor(auth, { brandId: params.brandId, ...find }),
+  );
+  return lookup ? asLookup('opportunities', lookup) : null;
 }
 
 export interface ContentOpportunityDetail {
@@ -1203,12 +1503,7 @@ export interface ContentOpportunityDetail {
   status: string;
   prompt_id: string | null;
   prompt_text: string | null;
-  /**
-   * Its estimated AI searches a month, as the Content page shows it: its
-   * question's (prompt_text), one of `of_prompts` it answers
-   * (question-volume.ts). Null when its prompt has no volume.
-   */
-  volume: OpportunityVolumeForMcp | null;
+  /** Without its estimated AI searches (estAiVolume, questionVolume): see withoutAiVolumes. */
   source_data: Record<string, unknown> | null;
   brief: Record<string, unknown> | null;
   created_at: string;
@@ -1243,7 +1538,7 @@ export async function generateBriefFor(
 ): Promise<GeneratedBrief | null> {
   if (!auth.organizationId) return null;
   // Generating costs AI: an admin's or a manager's, as in the dashboard.
-  requireManager(auth);
+  requireManager(auth, 'ai');
 
   // Ownership check first — wrong-org or missing id returns null with no
   // outbound call, so no LLM cost or data leak for an attacker probing ids.
@@ -1254,15 +1549,12 @@ export async function generateBriefFor(
     .eq('brands.organization_id', auth.organizationId)
     .maybeSingle();
   if (!ownership || !(await mayUseBrand(auth, ownership.brand_id))) return null;
-  // No brief (an LLM call) on the demo brand, nor for a read-only workspace, whoever asks.
-  // Only Ansvisor Cloud has demo brands: self-hosted reads nothing for it.
-  if (
-    await callOnDemoBrand('generate_content_brief', auth.organizationId, {
-      opportunity_id: opportunityId,
-    })
-  ) {
-    throw new DemoBrandError();
-  }
+  // No brief (an LLM call) on the demo brand, a brand Ansvisor stopped, nor for a read-only
+  // workspace, whoever asks. Only Ansvisor Cloud has them: self-hosted reads nothing for it.
+  const briefBlock = await blockedBrandCall('generate_content_brief', auth.organizationId, {
+    opportunity_id: opportunityId,
+  });
+  if (briefBlock) throw brandBlockError(briefBlock);
   await assertSubscriptionActive(auth.organizationId);
 
   const apiUrl = API_BASE_URL;
@@ -1334,6 +1626,15 @@ export async function listSiteAuditsFor(
   auth: McpAuthContext,
   brandId: string,
 ): Promise<SiteAuditListRow[] | null> {
+  return (await siteAuditsPageFor(auth, brandId))?.rows ?? null;
+}
+
+/** The brand's Site Audits from `offset`, newest first, with how many there are in all. */
+export async function siteAuditsPageFor(
+  auth: McpAuthContext,
+  brandId: string,
+  page: { limit?: number; offset?: number } = {},
+): Promise<{ rows: SiteAuditListRow[]; total: number } | null> {
   if (!auth.organizationId) return null;
 
   const { data: brand } = await supabaseAdmin
@@ -1344,15 +1645,25 @@ export async function listSiteAuditsFor(
     .maybeSingle();
   if (!brand || !(await mayUseBrand(auth, brand.id))) return null;
 
-  const { data, error } = await supabaseAdmin
-    .from('site_audits')
-    .select('id, url, status, total_score, signals_evaluated, signals_total, created_at')
-    .eq('brand_id', brandId)
-    .order('created_at', { ascending: false })
-    .limit(50);
-  if (error) throw new Error(error.message);
+  const limit = Math.min(Math.max(Math.trunc(page.limit ?? 50), 1), 50);
+  const offset = Math.max(Math.trunc(page.offset ?? 0), 0);
+  const matching = (head = false) =>
+    supabaseAdmin
+      .from('site_audits')
+      .select('id, url, status, total_score, signals_evaluated, signals_total, created_at', {
+        count: 'exact',
+        head,
+      })
+      .eq('brand_id', brandId);
+  const { rows, total } = await pageRows(
+    await matching()
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(offset, offset + limit - 1),
+    () => matching(true),
+  );
 
-  return ((data ?? []) as Array<Record<string, unknown>>).map((r) => ({
+  const audits = (rows as Array<Record<string, unknown>>).map((r) => ({
     id: r.id as string,
     url: r.url as string,
     status: r.status as string,
@@ -1361,6 +1672,7 @@ export async function listSiteAuditsFor(
     signalsTotal: r.signals_total == null ? null : Number(r.signals_total),
     createdAt: r.created_at as string,
   }));
+  return { rows: audits, total };
 }
 
 export interface SiteAuditQuota {
@@ -1455,8 +1767,9 @@ export async function runSiteAuditFor(
     .eq('organization_id', auth.organizationId)
     .maybeSingle();
   if (!brand || !(await mayUseBrand(auth, brand.id))) return null;
-  // No audit (quota and crawling) on the demo brand, nor for a read-only workspace, whoever asks.
-  await assertNotDemoBrand(auth.organizationId, brandId);
+  // No audit (quota and crawling) on the demo brand, a brand Ansvisor stopped, nor for a
+  // read-only workspace, whoever asks.
+  await assertBrandWritable(auth.organizationId, brandId);
   await assertSubscriptionActive(auth.organizationId);
 
   const cronSecret = process.env.CRON_SECRET;
@@ -1681,12 +1994,6 @@ export async function getContentOpportunityFor(
   };
 
   const prompt = Array.isArray(r.prompts) ? (r.prompts[0] ?? null) : r.prompts;
-  // The organization is checked above: its prompt is read as the brand's.
-  const question = r.prompt_id
-    ? await readQuestionVolume(supabaseAdmin, r.brand_id, r.prompt_id)
-    : null;
-  const kept = r.source_data?.prompts;
-  const prompts = Array.isArray(kept) ? kept.length : 1;
 
   return {
     id: r.id,
@@ -1699,8 +2006,7 @@ export async function getContentOpportunityFor(
     prompt_id: r.prompt_id,
     // The tracked prompt's own text, as it is tracked.
     prompt_text: prompt?.text ?? null,
-    volume: opportunityVolumeForMcp(question, prompts),
-    source_data: withCurrentYear(r.source_data),
+    source_data: withoutAiVolumes(withCurrentYear(r.source_data)),
     brief: r.brief ?? null,
     created_at: r.created_at ?? '',
     updated_at: r.updated_at ?? '',
@@ -1752,7 +2058,7 @@ export async function updateOpportunityStatusFor(
     .eq('brands.organization_id', auth.organizationId)
     .maybeSingle();
   if (!ownership || !(await mayUseBrand(auth, ownership.brand_id))) return null;
-  if (status === 'dismissed' || ownership.status === 'dismissed') requireManager(auth);
+  if (status === 'dismissed' || ownership.status === 'dismissed') requireManager(auth, 'drafts');
 
   const updatedAt = new Date().toISOString();
 
@@ -1781,6 +2087,11 @@ export interface CompetitorComparisonParams {
   dateFrom?: string;
   dateTo?: string;
   topicId?: string;
+  /**
+   * Only competitors of this type (00542): a type's name or key in any case,
+   * or "none" for the ones without a type (matchesCompetitorType).
+   */
+  type?: string;
 }
 
 export interface CompetitorComparisonOutput {
@@ -1825,6 +2136,8 @@ export interface CompetitorComparisonOutput {
     prompt_count: number;
     /** AI Visibility Score over the brand's answers (shared denominator). */
     ai_visibility_score: number | null;
+    /** Its type as the Competitors page names it (00542); null for none. */
+    type: string | null;
   }>;
   share_of_voice: {
     overall_sov_pct: number;
@@ -1837,6 +2150,17 @@ export interface CompetitorComparisonOutput {
       competitor_mentions: number;
       sov_pct: number;
     }>;
+    /**
+     * With a type filter: the brand's mentions against only the listed
+     * competitors' (their total_mentions). The figures above count every
+     * competitor.
+     */
+    of_type?: {
+      type: string;
+      overall_sov_pct: number;
+      total_brand_mentions: number;
+      total_competitor_mentions: number;
+    };
   };
 }
 
@@ -1870,6 +2194,29 @@ interface SoVAggRpc {
     brand_mentions: number;
     competitor_mentions: number;
   }>;
+}
+
+/**
+ * The stored type (00542) of each of a brand's competitors, by id, for a read
+ * that has already checked the brand: the rows are the brand's, inner-joined
+ * on the key's organization.
+ */
+export async function competitorTypesFor(
+  auth: McpAuthContext,
+  brandId: string,
+): Promise<Map<string, string | null>> {
+  if (!auth.organizationId) return new Map();
+  const { data, error } = await supabaseAdmin
+    .from('competitors')
+    .select('id, type, brands!inner(organization_id)')
+    .eq('brand_id', brandId)
+    .eq('brands.organization_id', auth.organizationId);
+  // A database without 00542 (the web deployed ahead of it): no types.
+  if (missingCompetitorTypeColumn(error)) return new Map();
+  if (error) throw new Error(error.message);
+  return new Map(
+    (data ?? []).map((row) => [row.id as string, (row.type as string | null) ?? null]),
+  );
 }
 
 /**
@@ -1917,11 +2264,13 @@ export async function getCompetitorComparisonFor(
   };
 
   // Both RPCs are SECURITY DEFINER per the existing pattern — they trust the
-  // caller's brand_id, which we've just verified above.
-  const [compRes, sovRes, aiVisRes] = await Promise.all([
+  // caller's brand_id, which we've just verified above. The competitors'
+  // types (00542) come from the brand's own rows, scoped to the organization.
+  const [compRes, sovRes, aiVisRes, typeById] = await Promise.all([
     supabaseAdmin.rpc('competitor_aggregates', rpcArgs),
     supabaseAdmin.rpc('share_of_voice_aggregates', rpcArgs),
     supabaseAdmin.rpc('ai_visibility_aggregates', rpcArgs),
+    competitorTypesFor(auth, params.brandId),
   ]);
   if (compRes.error) throw new Error(compRes.error.message);
   if (sovRes.error) throw new Error(sovRes.error.message);
@@ -1973,7 +2322,7 @@ export async function getCompetitorComparisonFor(
   const rateOf = (visible: number, total: number): number =>
     total > 0 ? Math.round((Number(visible) / total) * 1000) / 10 : 0;
 
-  const competitors = comp.by_competitor.map((c) => ({
+  const allCompetitors = comp.by_competitor.map((c) => ({
     competitor_id: c.competitor_id,
     name: c.name && c.name.trim() !== '' ? c.name : c.competitor_id,
     // Same denominator as the brand's average (every filtered row, absence
@@ -1990,7 +2339,11 @@ export async function getCompetitorComparisonFor(
     visibility_rate_pct: rateOf(c.visible_prompts ?? 0, brandPromptCount),
     prompt_count: brandPromptCount,
     ai_visibility_score: compScoreById.get(c.competitor_id) ?? null,
+    type: competitorTypeLabel(typeById.get(c.competitor_id)),
   }));
+  const competitors = allCompetitors.filter((c) =>
+    matchesCompetitorType(typeById.get(c.competitor_id), params.type),
+  );
 
   const totalBrandMentions = Number(sov.total_brand_mentions);
   const totalCompMentions = Number(sov.total_competitor_mentions);
@@ -2009,6 +2362,22 @@ export async function getCompetitorComparisonFor(
       sov_pct: total > 0 ? Math.round((brandM / total) * 1000) / 10 : 0,
     };
   });
+
+  // With a type: the brand against only those competitors, from the same
+  // totals the entries show.
+  const typeMentions = competitors.reduce((sum, c) => sum + c.total_mentions, 0);
+  const brandTypeMentions = Number(comp.brand_total_mentions);
+  const ofType = params.type?.trim()
+    ? {
+        type: params.type.trim(),
+        overall_sov_pct:
+          brandTypeMentions + typeMentions > 0
+            ? Math.round((brandTypeMentions / (brandTypeMentions + typeMentions)) * 1000) / 10
+            : 0,
+        total_brand_mentions: brandTypeMentions,
+        total_competitor_mentions: typeMentions,
+      }
+    : undefined;
 
   return {
     brand: {
@@ -2029,6 +2398,7 @@ export async function getCompetitorComparisonFor(
       total_brand_mentions: totalBrandMentions,
       total_competitor_mentions: totalCompMentions,
       by_platform: byPlatform,
+      ...(ofType ? { of_type: ofType } : {}),
     },
   };
 }
@@ -2075,8 +2445,88 @@ export interface ListCitationsParams {
   topicId?: string;
   /** Cap on the top_domains / top_urls arrays. Default 50, max 200. */
   limit?: number;
+  /** Domains and pages before this page, most cited first (Chat's pages). */
+  offset?: number;
   /** Restrict to owned / competitor / external citations. Default `all`. */
   sourceFilter?: CitationSourceFilter;
+  /**
+   * Chat's, when Sources came from the Citations page: beside the filtered
+   * lists, the citations of every source and their average per answer, as
+   * the page's cards count them (`all_sources_totals`), from the same scan.
+   */
+  allSourcesTotals?: boolean;
+}
+
+/** What the Citations page's cards count over every source, whatever Sources the table shows. */
+export interface AllSourcesTotals {
+  citations: number;
+  avg_citations_per_result: number;
+}
+
+/** Citation position (#3646) as the API gives it. */
+export interface CitationPositionOutput {
+  /** Average rank of the brand's first source among cited answers' sources; null when none cite it. */
+  avg: number | null;
+  /** The same over the period of the same length before; null without a start date or cited answers then. */
+  previous: number | null;
+  /** previous − avg: above 0 means the brand's site moved up. */
+  change: number | null;
+  cited_answers: number;
+  by_platform: Array<{
+    platform: string;
+    avg: number | null;
+    previous: number | null;
+    change: number | null;
+    cited_answers: number;
+  }>;
+}
+
+function citationPositionOutput(summary: CitationPositionSummary): CitationPositionOutput {
+  return {
+    avg: summary.avg,
+    previous: summary.previous,
+    change: summary.delta,
+    cited_answers: summary.answers,
+    by_platform: summary.platforms.map((p) => ({
+      platform: p.platform,
+      avg: p.avg,
+      previous: p.previous,
+      change: p.delta,
+      cited_answers: p.answers,
+    })),
+  };
+}
+
+/**
+ * Citation position rows for the API (#3646), through the service role: only
+ * after the caller's own brand check. The window as the other reads take it
+ * (no start: all time, with no previous period).
+ */
+async function readApiCitationPositions(
+  brandId: string,
+  params: {
+    dateFrom?: string;
+    dateTo?: string;
+    models?: string[] | null;
+    region?: string | null;
+    promptIds?: string[] | null;
+    byPrompt?: boolean;
+  },
+) {
+  const to = expandDateToEndOfDay(params.dateTo) ?? new Date().toISOString();
+  const from = params.dateFrom
+    ? new Date(Date.parse(params.dateFrom)).toISOString()
+    : new Date(0).toISOString();
+  return readCitationPositions(supabaseAdmin, {
+    brandId,
+    from,
+    to,
+    prevFrom: params.dateFrom ? previousWindow({ from, to }).from : null,
+    models: params.models ?? null,
+    regions: params.region ? [params.region] : null,
+    promptIds: params.promptIds ?? null,
+    byPrompt: params.byPrompt,
+  });
 }
 
 export interface CitationsOverviewOutput {
@@ -2086,6 +2536,8 @@ export interface CitationsOverviewOutput {
     citations: number;
     results_with_citations: number;
     avg_citations_per_result: number;
+    /** Where the brand's site ranks among the cited answers' sources (#3646). */
+    citation_position: CitationPositionOutput;
   };
   source_type_breakdown: Array<{
     category: SourceCategory;
@@ -2111,26 +2563,245 @@ export interface CitationsOverviewOutput {
     usage_pct: number;
     article_type: string | null;
   }>;
+  /**
+   * Only when the window held more answers than the bounded read takes
+   * (answers-read.ts): what the figures read from answers cover, in its note.
+   */
+  answers_cut?: AnswersCut;
+  /**
+   * Only with allSourcesTotals and a source filter: the citations of every
+   * source and their average per answer (the page's cards), beside the
+   * filtered lists and totals.
+   */
+  all_sources_totals?: AllSourcesTotals;
 }
 
 const CITATIONS_DEFAULT_LIMIT = 50;
 const CITATIONS_MAX_LIMIT = 200;
 
+/** A cited domain as the citations reads count it: a row of the Citations page's table. */
+interface CitedDomainAgg {
+  domain: string;
+  category: SourceCategory;
+  totalCitations: number;
+  /** Answers citing it. */
+  resultsCiting: number;
+  models: string[];
+  articleTypes: Array<{ type: string; count: number }>;
+}
+/** A cited page as the citations reads count it. */
+interface CitedUrlAgg {
+  url: string;
+  domain: string;
+  category: SourceCategory;
+  title: string;
+  totalCitations: number;
+  /** Answers citing it, of the answers read. */
+  resultsCiting: number;
+  models: string[];
+  articleType: string | null;
+}
+
+/** The cited domains and pages of the brand's answers in a window, most cited first. */
+interface CitationAggregates {
+  /** The answers the domains and totals are counted over (chatgpt-shopping aside). */
+  results: number;
+  totalCitations: number;
+  /** Every source's citations, whatever the filter: the Citations page's cards. */
+  allSourcesCitations: number;
+  /** Answers read with a citation of the filter's sources. */
+  resultsWithCitations: number;
+  domains: CitedDomainAgg[];
+  /** From the answers read (readCitedAnswers): every answer of the window unless `cut`. */
+  urls: CitedUrlAgg[];
+  /** The answers read: the pages' share of answers is of these. */
+  answersRead: number;
+  /** The answers read citing each domain and page, by domain and by page. */
+  citing: { domains: Map<string, Set<string>>; urls: Map<string, Set<string>> };
+  /** Each answer's prompt, by the answer's id, of the answers read. */
+  promptOf: Map<string, string>;
+  /** Null when the answers read were every answer of the window; else what they cover. */
+  cut: AnswersCut | null;
+}
+
+/** citations_domains_daily's rows (00118): a domain over the window's daily rollups. */
+interface DomainDailyRow {
+  domain: string;
+  total_citations: number | string;
+  results_citing: number | string;
+  models: string[] | null;
+}
+
+/** One answer of the window, as the bounded read takes it. */
+interface CitedAnswerRow {
+  id: string;
+  prompt_id: string | null;
+  platform: string | null;
+  model_used: string | null;
+  created_at: string | null;
+  citations: Citation[] | null;
+}
+
+/** The same address however it is tracked: query, fragment and a trailing slash aside. */
+function citedUrlKey(url: string): string {
+  try {
+    const parsed = new URL(url);
+    parsed.search = '';
+    parsed.hash = '';
+    return parsed.toString().replace(/\/$/, '');
+  } catch {
+    return url;
+  }
+}
+
 /**
- * Return the URLs and domains AI engines cite alongside a brand, classified by
- * source type (news / review / owned / social / forum). Ports the JS-side
- * aggregation from `getCitationsOverview` in `actions/citations.ts` — citations
- * are stored as JSONB inside `prompt_results.citations` and each URL needs the
- * `classifyDomain` / `classifyArticleType` helpers, so this can't be folded
- * into a Postgres aggregate the way the competitor / SoV surfaces were in #114.
- *
- * Ownership-check first; the prompt_results scan only runs after the brand
- * belongs to the caller's org.
+ * The answers read, each citation classified and counted by domain and by
+ * page; with a source filter, only the citations it keeps (an answer counts
+ * toward results_with_citations when it cites one of them, #297), while
+ * every source's citations are counted beside them in the same pass.
  */
-export async function listCitationsFor(
+function aggregateCitedAnswers(
+  rows: readonly CitedAnswerRow[],
+  classifyCtx: Parameters<typeof classifyDomain>[1],
+  sourceFilter: CitationSourceFilter,
+) {
+  interface Counting {
+    total: number;
+    results: Set<string>;
+    models: Set<string>;
+  }
+  const domainMap = new Map<
+    string,
+    Counting & { category: SourceCategory; types: Map<string, number> }
+  >();
+  const urlMap = new Map<
+    string,
+    Counting & { domain: string; category: SourceCategory; title: string; type: string | null }
+  >();
+  const promptOf = new Map<string, string>();
+  let totalCitations = 0;
+  let allSourcesCitations = 0;
+  let resultsWithCitations = 0;
+  const hasSourceFilter = sourceFilter !== 'all';
+
+  for (const result of rows) {
+    const citations = Array.isArray(result.citations) ? result.citations : [];
+    if (citations.length === 0) continue;
+    if (result.prompt_id) promptOf.set(result.id, result.prompt_id);
+    const modelKey = result.model_used || result.platform || '';
+    let matchedInResult = false;
+    for (const cite of citations) {
+      const host = extractHostname(cite.url);
+      if (!host) continue;
+      allSourcesCitations += 1;
+      const category = classifyDomain(host, classifyCtx);
+      if (hasSourceFilter && !citationCategoryMatches(category, sourceFilter)) continue;
+      matchedInResult = true;
+      totalCitations += 1;
+
+      const domain = domainMap.get(host) ?? {
+        category,
+        total: 0,
+        results: new Set<string>(),
+        models: new Set<string>(),
+        types: new Map<string, number>(),
+      };
+      domain.total += 1;
+      domain.results.add(result.id);
+      if (modelKey) domain.models.add(modelKey);
+      const articleType = classifyArticleType(cite.url, cite.title);
+      if (articleType) domain.types.set(articleType, (domain.types.get(articleType) ?? 0) + 1);
+      domainMap.set(host, domain);
+
+      const key = citedUrlKey(cite.url);
+      const url = urlMap.get(key) ?? {
+        domain: host,
+        category,
+        title: cite.title || '',
+        total: 0,
+        results: new Set<string>(),
+        models: new Set<string>(),
+        type: articleType,
+      };
+      url.total += 1;
+      url.results.add(result.id);
+      if (modelKey) url.models.add(modelKey);
+      if (!url.title && cite.title) url.title = cite.title;
+      urlMap.set(key, url);
+    }
+    if (!hasSourceFilter || matchedInResult) resultsWithCitations += 1;
+  }
+
+  const byTotal = <T extends { totalCitations: number }>(a: T, b: T) =>
+    b.totalCitations - a.totalCitations;
+  return {
+    totalCitations,
+    allSourcesCitations,
+    resultsWithCitations,
+    domains: [...domainMap]
+      .map(
+        ([domain, agg]): CitedDomainAgg => ({
+          domain,
+          category: agg.category,
+          totalCitations: agg.total,
+          resultsCiting: agg.results.size,
+          models: [...agg.models].sort(),
+          articleTypes: [...agg.types]
+            .map(([type, count]) => ({ type, count }))
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 3),
+        }),
+      )
+      .sort(byTotal),
+    urls: [...urlMap]
+      .map(
+        ([url, agg]): CitedUrlAgg => ({
+          url,
+          domain: agg.domain,
+          category: agg.category,
+          title: agg.title,
+          totalCitations: agg.total,
+          resultsCiting: agg.results.size,
+          models: [...agg.models].sort(),
+          articleType: agg.type,
+        }),
+      )
+      .sort(byTotal),
+    citing: {
+      domains: new Map([...domainMap].map(([domain, agg]) => [domain, agg.results])),
+      urls: new Map([...urlMap].map(([url, agg]) => [url, agg.results])),
+    },
+    promptOf,
+  };
+}
+
+/**
+ * The citations reads' aggregates, as the Citations page counts them (the
+ * maintainer's review of 2026-11-16): over whole UTC days, the domains, the
+ * citations and the answers come from the page's own daily rollups (00118:
+ * citations_domains_daily, citations_window_stats_daily), which read the
+ * rollup tables by brand as security invoker, so the service role runs them
+ * once the brand is the caller's. Each domain is classified here, as the page
+ * classifies its rows, and the Sources filter keeps its own (the page filters
+ * its uncapped domain list the same way); every source's citations are
+ * counted beside them from the same rows.
+ *
+ * What no rollup the service role may read holds, the pages and the prompts
+ * citing them (citations_urls_daily and citation_url_occurrences check the
+ * person's brand access and answer the service role nothing), comes from one
+ * bounded read of the window's newest answers (answers-read.ts), never paged.
+ * A window that starts or ends inside a day, which only the raw functions
+ * answer (they refuse the service role too), is counted from that read
+ * alone. Either way `cut` says what the read covered when the window held
+ * more answers than it takes.
+ *
+ * Ownership-check first; nothing is read before the brand belongs to the
+ * caller's organization and access.
+ */
+async function readCitationAggregates(
   auth: McpAuthContext,
   params: ListCitationsParams,
-): Promise<CitationsOverviewOutput | null> {
+): Promise<CitationAggregates | null> {
   if (!auth.organizationId) return null;
 
   const { data: brand } = await supabaseAdmin
@@ -2147,7 +2818,6 @@ export async function listCitationsFor(
     supabaseAdmin.from('brand_domains').select('domain').eq('brand_id', params.brandId),
     supabaseAdmin.from('competitors').select('domain').eq('brand_id', params.brandId),
   ]);
-
   const brandDomains = (brandDomainRows ?? [])
     .map((r) => normalizeDomain((r as { domain: string }).domain))
     .filter(Boolean);
@@ -2155,185 +2825,222 @@ export async function listCitationsFor(
     .map((r) => normalizeDomain((r as { domain: string }).domain))
     .filter(Boolean);
   const classifyCtx = { brandDomains, competitorDomains };
+  const sourceFilter = params.sourceFilter ?? 'all';
 
-  // #155 — Citations summary is part of the Insights surface; chatgpt-shopping
-  // rows are isolated from these aggregations.
-  let query = supabaseAdmin
-    .from('prompt_results')
-    .select('id, prompt_id, platform, model_used, region, created_at, citations, citation_count')
-    .eq('brand_id', params.brandId)
-    .neq('platform', 'chatgpt-shopping');
-
-  if (params.dateFrom) query = query.gte('created_at', params.dateFrom);
-  const expandedDateTo = expandDateToEndOfDay(params.dateTo);
-  if (expandedDateTo) query = query.lte('created_at', expandedDateTo);
-  if (params.region) query = query.eq('region', params.region);
-  if (params.model) {
-    const list = params.model
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-    query =
-      list.length > 1
-        ? query.in('model_used', list)
-        : query.eq('model_used', list[0] ?? params.model);
-  }
+  const models = params.model
+    ?.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const modelList = models && models.length > 0 ? models : null;
+  let topicPromptIds: string[] | null = null;
   if (params.topicId) {
     const { data: topicPrompts } = await supabaseAdmin
       .from('prompts')
       .select('id')
       .eq('topic_id', params.topicId);
-    const topicPromptIds = ((topicPrompts ?? []) as { id: string }[]).map((p) => p.id);
-    query = query.in(
+    topicPromptIds = ((topicPrompts ?? []) as { id: string }[]).map((p) => p.id);
+  }
+
+  const days = wholeDayWindow(params.dateFrom, params.dateTo);
+  // #155 — Citations summary is part of the Insights surface; chatgpt-shopping
+  // rows are isolated from these aggregations (the rollups leave them out too).
+  // One request, newest first: the window's answers, up to ANSWERS_READ_ROWS.
+  // Off the rollups it also counts them, for what the read covers.
+  const expandedDateTo = expandDateToEndOfDay(params.dateTo);
+  let answers = supabaseAdmin
+    .from('prompt_results')
+    .select('id, prompt_id, platform, model_used, created_at, citations', {
+      count: days ? undefined : 'exact',
+    })
+    .eq('brand_id', params.brandId)
+    .neq('platform', 'chatgpt-shopping');
+  if (params.dateFrom) answers = answers.gte('created_at', params.dateFrom);
+  if (expandedDateTo) answers = answers.lte('created_at', expandedDateTo);
+  if (params.region) answers = answers.eq('region', params.region);
+  if (modelList) {
+    answers =
+      modelList.length > 1
+        ? answers.in('model_used', modelList)
+        : answers.eq('model_used', modelList[0]);
+  }
+  if (topicPromptIds) {
+    answers = answers.in(
       'prompt_id',
       topicPromptIds.length > 0 ? topicPromptIds : ['00000000-0000-0000-0000-000000000000'],
     );
   }
+  const answersRead = answers
+    .order('created_at', { ascending: false })
+    .order('id')
+    .limit(ANSWERS_READ_ROWS);
 
-  const { data: rows, error } = await query;
-  if (error) throw new Error(error.message);
-
-  const results = (rows ?? []) as Array<{
-    id: string;
-    platform: string | null;
-    model_used: string | null;
-    citations: Citation[] | null;
-  }>;
-
-  interface DomainAgg {
-    domain: string;
-    category: SourceCategory;
-    totalCitations: number;
-    resultsCiting: Set<string>;
-    models: Set<string>;
-    articleTypeCounts: Map<string, number>;
-  }
-  interface UrlAgg {
-    url: string;
-    domain: string;
-    category: SourceCategory;
-    title: string;
-    totalCitations: number;
-    resultsCiting: Set<string>;
-    models: Set<string>;
-    articleType: string | null;
+  if (!days) {
+    // Inside a day: the raw functions refuse the service role, so the answers read are the counts.
+    const { data, error, count } = await answersRead;
+    if (error) throw new Error(error.message);
+    const rows = (data ?? []) as CitedAnswerRow[];
+    const read = aggregateCitedAnswers(rows, classifyCtx, sourceFilter);
+    return {
+      ...read,
+      results: rows.length,
+      answersRead: rows.length,
+      cut: cutOf(rows, count ?? null),
+    };
   }
 
-  const domainMap = new Map<string, DomainAgg>();
-  const urlMap = new Map<string, UrlAgg>();
-  let totalCitations = 0;
-  let resultsWithCitations = 0;
-  const sourceFilter = params.sourceFilter ?? 'all';
-  const hasSourceFilter = sourceFilter !== 'all';
+  // The page's daily functions, with its arguments (actions/citations.ts dailyArgs).
+  const daily = {
+    p_brand_id: params.brandId,
+    p_day_from: days.dayFrom,
+    p_day_to: days.dayTo,
+    p_models: modelList ?? undefined,
+    p_regions: params.region ? [params.region] : undefined,
+    p_topic_ids: params.topicId ? [params.topicId] : undefined,
+  };
+  const [domainRes, statsRes, answerRes] = await Promise.all([
+    // Every domain, past PostgREST's 1000 rows, in one aggregation (as the
+    // page reads them: 00569, or page by page before it is applied).
+    readCitationList<DomainDailyRow>({
+      jsonFunction: 'citations_domains_daily_json',
+      json: () => supabaseAdmin.rpc('citations_domains_daily_json', daily),
+      page: (from, to) =>
+        supabaseAdmin
+          .rpc('citations_domains_daily', daily)
+          .order('total_citations', { ascending: false })
+          .order('domain', { ascending: true })
+          .range(from, to),
+    }).then(
+      (data) => ({ data, error: null }),
+      (err: Error) => ({ data: null, error: { message: err.message } }),
+    ),
+    supabaseAdmin.rpc('citations_window_stats_daily', daily),
+    answersRead,
+  ]);
+  if (domainRes.error) throw new Error(domainRes.error.message);
+  if (statsRes.error) throw new Error(statsRes.error.message);
+  if (answerRes.error) throw new Error(answerRes.error.message);
 
-  for (const result of results) {
-    const citations = Array.isArray(result.citations) ? result.citations : [];
-    if (citations.length === 0) continue;
-    const modelKey = result.model_used || result.platform || '';
-    // #297 — when a source_filter is set, a result only counts toward
-    // results_with_citations if it contributes at least one matching citation.
-    // With `all` (the default) we never call the matcher, so the aggregation is
-    // byte-identical to the pre-#297 output.
-    let matchedInResult = false;
-
-    for (const cite of citations) {
-      const host = extractHostname(cite.url);
-      if (!host) continue;
-
-      const category = classifyDomain(host, classifyCtx);
-      if (hasSourceFilter && !citationCategoryMatches(category, sourceFilter)) continue;
-      matchedInResult = true;
-      totalCitations += 1;
-
-      const existingDomain = domainMap.get(host) ?? {
-        domain: host,
-        category,
-        totalCitations: 0,
-        resultsCiting: new Set<string>(),
-        models: new Set<string>(),
-        articleTypeCounts: new Map<string, number>(),
-      };
-      existingDomain.totalCitations += 1;
-      existingDomain.resultsCiting.add(result.id);
-      if (modelKey) existingDomain.models.add(modelKey);
-      const articleType = classifyArticleType(cite.url, cite.title);
-      if (articleType) {
-        existingDomain.articleTypeCounts.set(
-          articleType,
-          (existingDomain.articleTypeCounts.get(articleType) ?? 0) + 1,
-        );
-      }
-      domainMap.set(host, existingDomain);
-
-      // De-dupe URLs by stripping query/fragment + trailing slash so the same
-      // article cited with different tracking params still aggregates.
-      let normalizedUrl = cite.url;
-      try {
-        const parsed = new URL(cite.url);
-        parsed.search = '';
-        parsed.hash = '';
-        normalizedUrl = parsed.toString().replace(/\/$/, '');
-      } catch {
-        // leave as-is
-      }
-      const existingUrl = urlMap.get(normalizedUrl) ?? {
-        url: normalizedUrl,
-        domain: host,
-        category,
-        title: cite.title || '',
-        totalCitations: 0,
-        resultsCiting: new Set<string>(),
-        models: new Set<string>(),
-        articleType,
-      };
-      existingUrl.totalCitations += 1;
-      existingUrl.resultsCiting.add(result.id);
-      if (modelKey) existingUrl.models.add(modelKey);
-      if (!existingUrl.title && cite.title) existingUrl.title = cite.title;
-      urlMap.set(normalizedUrl, existingUrl);
-    }
-    // `all`: count every result that had citations (original behavior).
-    // Filtered: only results that contributed a matching citation.
-    if (!hasSourceFilter || matchedInResult) resultsWithCitations += 1;
+  const stats = (statsRes.data as { results: number | string }[] | null)?.[0];
+  const results = Number(stats?.results ?? 0);
+  let allSourcesCitations = 0;
+  const domains: CitedDomainAgg[] = [];
+  for (const row of (domainRes.data as DomainDailyRow[] | null) ?? []) {
+    const totalCitations = Number(row.total_citations);
+    allSourcesCitations += totalCitations;
+    const category = classifyDomain(row.domain, classifyCtx);
+    if (sourceFilter !== 'all' && !citationCategoryMatches(category, sourceFilter)) continue;
+    domains.push({
+      domain: row.domain,
+      category,
+      totalCitations,
+      resultsCiting: Number(row.results_citing),
+      models: (row.models ?? []).slice().sort(),
+      // As on the page: its rows carry no article types (CitationDomainRow).
+      articleTypes: [],
+    });
   }
+  const rows = (answerRes.data ?? []) as CitedAnswerRow[];
+  const read = aggregateCitedAnswers(rows, classifyCtx, sourceFilter);
+  return {
+    results,
+    totalCitations: domains.reduce((sum, d) => sum + d.totalCitations, 0),
+    allSourcesCitations,
+    resultsWithCitations: read.resultsWithCitations,
+    // In the page's order: most cited first, as its function returns them.
+    domains,
+    urls: read.urls,
+    answersRead: rows.length,
+    citing: read.citing,
+    promptOf: read.promptOf,
+    cut: cutOf(rows, results, citedPagesCutNote),
+  };
+}
 
-  const totalResults = results.length;
-  const limit = Math.min(Math.max(params.limit ?? CITATIONS_DEFAULT_LIMIT, 1), CITATIONS_MAX_LIMIT);
+/** A share of the answers counted, in percent to one decimal. */
+const usagePct = (citing: number, results: number) =>
+  results > 0 ? Math.round((citing / results) * 1000) / 10 : 0;
 
-  const allDomains = Array.from(domainMap.values()).sort(
-    (a, b) => b.totalCitations - a.totalCitations,
+/** A cited domain as the citations reads give it. */
+function citedDomainRow(agg: CitedDomainAgg, results: number) {
+  return {
+    domain: agg.domain,
+    category: agg.category,
+    total_citations: agg.totalCitations,
+    results_citing: agg.resultsCiting,
+    usage_pct: usagePct(agg.resultsCiting, results),
+    models: agg.models,
+    article_types: agg.articleTypes,
+  };
+}
+
+/** A cited page as the citations reads give it. */
+function citedUrlRow(agg: CitedUrlAgg, results: number) {
+  return {
+    url: agg.url,
+    domain: agg.domain,
+    category: agg.category,
+    title: agg.title,
+    total_citations: agg.totalCitations,
+    results_citing: agg.resultsCiting,
+    usage_pct: usagePct(agg.resultsCiting, results),
+    article_type: agg.articleType,
+  };
+}
+
+/**
+ * Return the URLs and domains AI engines cite alongside a brand, classified by
+ * source type (news / review / owned / social / forum), as the Citations page
+ * counts them (readCitationAggregates): its daily rollups for the domains and
+ * totals, one bounded read of the newest answers for the pages.
+ *
+ * Ownership-check first; nothing is read before the brand belongs to the
+ * caller's org.
+ */
+export async function listCitationsFor(
+  auth: McpAuthContext,
+  params: ListCitationsParams,
+): Promise<CitationsOverviewOutput | null> {
+  const agg = await readCitationAggregates(auth, params);
+  if (!agg) return null;
+  // The brand checked above: where its site ranks among the sources (#3646).
+  const positionModels = params.model
+    ?.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const positionPromptIds = params.topicId
+    ? (
+        ((
+          await supabaseAdmin
+            .from('prompts')
+            .select('id, prompt_sets!inner(brand_id)')
+            .eq('topic_id', params.topicId)
+            .eq('prompt_sets.brand_id', params.brandId)
+        ).data ?? []) as { id: string }[]
+      ).map((p) => p.id)
+    : null;
+  const citationPosition = summarizeCitationPositions(
+    await readApiCitationPositions(params.brandId, {
+      dateFrom: params.dateFrom,
+      dateTo: params.dateTo,
+      models: positionModels && positionModels.length > 0 ? positionModels : null,
+      region: params.region ?? null,
+      promptIds: positionPromptIds,
+    }),
   );
-  const topDomains = allDomains.slice(0, limit).map((agg) => {
-    const resultsCiting = agg.resultsCiting.size;
-    const articleTypes = Array.from(agg.articleTypeCounts.entries())
-      .map(([type, count]) => ({ type, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 3);
-    return {
-      domain: agg.domain,
-      category: agg.category,
-      total_citations: agg.totalCitations,
-      results_citing: resultsCiting,
-      usage_pct: totalResults > 0 ? Math.round((resultsCiting / totalResults) * 1000) / 10 : 0,
-      models: Array.from(agg.models).sort(),
-      article_types: articleTypes,
-    };
-  });
 
-  const allUrls = Array.from(urlMap.values()).sort((a, b) => b.totalCitations - a.totalCitations);
-  const topUrls = allUrls.slice(0, limit).map((agg) => {
-    const resultsCiting = agg.resultsCiting.size;
-    return {
-      url: agg.url,
-      domain: agg.domain,
-      category: agg.category,
-      title: agg.title,
-      total_citations: agg.totalCitations,
-      results_citing: resultsCiting,
-      usage_pct: totalResults > 0 ? Math.round((resultsCiting / totalResults) * 1000) / 10 : 0,
-      article_type: agg.articleType,
-    };
-  });
+  const totalResults = agg.results;
+  const limit = Math.min(Math.max(params.limit ?? CITATIONS_DEFAULT_LIMIT, 1), CITATIONS_MAX_LIMIT);
+  const offset = Math.max(Math.trunc(params.offset ?? 0), 0);
+
+  const allDomains = agg.domains;
+  const topDomains = allDomains
+    .slice(offset, offset + limit)
+    .map((domain) => citedDomainRow(domain, totalResults));
+
+  const allUrls = agg.urls;
+  const topUrls = allUrls
+    .slice(offset, offset + limit)
+    .map((url) => citedUrlRow(url, agg.answersRead));
 
   // Source breakdown counts each *domain* once (matches the existing UI),
   // not each citation, so news/review/owned/social/forum percentages reflect
@@ -2352,18 +3059,122 @@ export async function listCitationsFor(
     };
   }).filter((b) => b.count > 0);
 
+  const perResult = (citations: number) =>
+    totalResults > 0 ? Math.round((citations / totalResults) * 10) / 10 : 0;
   return {
     totals: {
       domains: totalDomains,
       urls: allUrls.length,
-      citations: totalCitations,
-      results_with_citations: resultsWithCitations,
-      avg_citations_per_result:
-        totalResults > 0 ? Math.round((totalCitations / totalResults) * 10) / 10 : 0,
+      citations: agg.totalCitations,
+      results_with_citations: agg.resultsWithCitations,
+      avg_citations_per_result: perResult(agg.totalCitations),
+      citation_position: citationPositionOutput(citationPosition),
     },
     source_type_breakdown: sourceTypeBreakdown,
     top_domains: topDomains,
     top_urls: topUrls,
+    ...(agg.cut ? { answers_cut: agg.cut } : {}),
+    ...(params.allSourcesTotals && (params.sourceFilter ?? 'all') !== 'all'
+      ? {
+          all_sources_totals: {
+            citations: agg.allSourcesCitations,
+            avg_citations_per_result: perResult(agg.allSourcesCitations),
+          },
+        }
+      : {}),
+  };
+}
+
+/** A prompt whose answers cite a domain or page: its text and how many of its answers do. */
+export interface CitingPrompt {
+  prompt_id: string;
+  text: string;
+  answers: number;
+}
+
+type CitedDomainRow = ReturnType<typeof citedDomainRow>;
+type CitedUrlRow = ReturnType<typeof citedUrlRow>;
+
+/** What a citations lookup found: each named domain and page, with the prompts whose answers cite it. */
+export type CitationLookup = CitedLookup<
+  CitedDomainRow & { prompts: CitingPrompt[]; prompts_total: number },
+  CitedUrlRow & { prompts: CitingPrompt[]; prompts_total: number }
+> & {
+  period: { date_from: string | null; date_to: string | null };
+  /** Only when the window held more answers than the bounded read takes (answers-read.ts). */
+  answers_cut?: AnswersCut;
+};
+
+/**
+ * The cited domains and pages a person named (the Citations page's rows,
+ * the citation URL page's address), for Chat (the owner's plan of
+ * 2026-11-16, item 2): from the same read as listCitationsFor, over the same
+ * window, platforms, region and topic, every source type (sourceFilter and
+ * the page don't apply). A domain finds itself and its subdomains, each with
+ * its most cited pages; an address finds its page however it is written
+ * (scheme, "www." and a trailing slash aside). Each comes with the prompts
+ * whose answers cite it, most answers first, of the answers read. What isn't
+ * cited in the window is in not_found. Null for a brand outside the caller's
+ * organization or access.
+ */
+export async function lookUpCitationsFor(
+  auth: McpAuthContext,
+  params: Omit<ListCitationsParams, 'sourceFilter' | 'limit' | 'offset'> & {
+    domains?: readonly string[];
+    urls?: readonly string[];
+  },
+): Promise<CitationLookup | null> {
+  const agg = await readCitationAggregates(auth, { ...params, sourceFilter: 'all' });
+  if (!agg) return null;
+  const found = lookUpCited(
+    { domains: params.domains, urls: params.urls },
+    {
+      domains: agg.domains.map((d) => citedDomainRow(d, agg.results)),
+      urls: agg.urls.map((u) => citedUrlRow(u, agg.answersRead)),
+    },
+    periodWords(params.dateFrom, params.dateTo),
+  );
+
+  // The prompts whose answers cite each: most answers first, the top CITED_TOP of each.
+  const citing = (results: Set<string> | undefined) => {
+    const counts = new Map<string, number>();
+    for (const id of results ?? []) {
+      const prompt = agg.promptOf.get(id);
+      if (prompt) counts.set(prompt, (counts.get(prompt) ?? 0) + 1);
+    }
+    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    return { top: ranked.slice(0, CITED_TOP), total: ranked.length };
+  };
+  const domainPrompts = found.domains.map((d) => citing(agg.citing.domains.get(d.domain)));
+  const urlPrompts = found.urls.map((u) => citing(agg.citing.urls.get(u.url)));
+  const promptIds = [
+    ...new Set([...domainPrompts, ...urlPrompts].flatMap((p) => p.top.map(([id]) => id))),
+  ];
+  const texts = new Map<string, string>();
+  if (promptIds.length > 0) {
+    // The brand's own prompts only, by the ids its answers carry.
+    const { data, error } = await supabaseAdmin
+      .from('prompts')
+      .select('id, text, prompt_sets!inner(brand_id)')
+      .in('id', promptIds)
+      .eq('prompt_sets.brand_id', params.brandId);
+    if (error) throw new Error(error.message);
+    for (const row of (data ?? []) as { id: string; text: string }[]) texts.set(row.id, row.text);
+  }
+  const withPrompts = (p: ReturnType<typeof citing>) => ({
+    prompts: p.top.flatMap(([id, answers]) => {
+      const text = texts.get(id);
+      return text === undefined ? [] : [{ prompt_id: id, text, answers }];
+    }),
+    prompts_total: p.total,
+  });
+
+  return {
+    ...found,
+    period: { date_from: params.dateFrom ?? null, date_to: params.dateTo ?? null },
+    domains: found.domains.map((d, i) => ({ ...d, ...withPrompts(domainPrompts[i]) })),
+    urls: found.urls.map((u, i) => ({ ...u, ...withPrompts(urlPrompts[i]) })),
+    ...(agg.cut ? { note: `${found.note} ${agg.cut.note}`, answers_cut: agg.cut } : {}),
   };
 }
 
@@ -2634,28 +3445,34 @@ export interface PromptVolumesParams {
   brandId: string;
   /** Row cap on the returned prompts. Default 100, max 500. */
   limit?: number;
+  /** Rows before this page (Chat's pages). */
+  offset?: number;
 }
 
 export interface PromptVolumeRow {
   prompt_id: string;
   prompt_text: string | null;
   intent: string;
-  keywords: string[];
-  /** `{ keyword: monthly_google_volume }` map. */
-  google_volumes: Record<string, number>;
-  total_google_volume: number;
-  est_ai_volume: number;
   /**
-   * The estimate's likely range (PROMPT-013): from the spread of the measured
-   * keyword volumes, never under half or over twice est_ai_volume.
+   * Every Google keyword its demand and competition were read for: its own
+   * first, then broader searches close to its topic that feed it.
    */
-  est_ai_volume_low: number;
-  est_ai_volume_high: number;
-  /** How far the measured keywords agree; one level less after six months. */
-  volume_confidence: EstimateConfidence;
-  /** Always 'estimate': AI engines publish no search volumes. */
-  volume_type: 'estimate';
-  ai_volume_multiplier: number;
+  keywords: string[];
+  /**
+   * Its own keywords, made of its words: the ones `demand` counts (00626).
+   * Null until the brand's prompts are analyzed with them; until then
+   * `demand` counts every keyword.
+   */
+  prompt_keywords: string[] | null;
+  /**
+   * High, Medium or Low, from the bars Tracked Prompts shows: its own
+   * keywords' monthly Google searches added up and ranked among the brand's
+   * active prompts (lib/prompt-demand-level.ts). The broader searches that
+   * feed it don't move it, and neither does Search Console.
+   * Null without data yet. Never a count of AI searches: no AI search volume
+   * reaches a user or an agent (owner, 2026-12-14).
+   */
+  demand: DemandLevel | null;
   /** Volume-weighted competition index 0-100, or null if unknown. */
   competition_index: number | null;
   /** Bucketed competition label ("LOW" | "MEDIUM" | "HIGH"), or null. */
@@ -2671,14 +3488,16 @@ export interface PromptVolumeRow {
 
 const PROMPT_VOLUMES_DEFAULT_LIMIT = 100;
 const PROMPT_VOLUMES_MAX_LIMIT = 500;
+/** Prompt ids per request, so the filter stays well inside a URL's length. */
+const PROMPT_VOLUMES_CHUNK = 150;
 
 /**
- * Return per-prompt search-volume + competition rows for a brand, scoped
- * `brand → prompt_sets → prompts → prompt_volumes`. Surfaces the demand
- * (`total_google_volume`, the median of the keywords' volumes, and
- * `est_ai_volume`) and competition meter
- * (`competition_index` / `competition`, see #44) so callers can answer
- * "which prompts have the most demand / the least competition?".
+ * Return per-prompt demand + competition rows for a brand, scoped
+ * `brand → prompt_sets → prompts → prompt_volumes`. Surfaces the Demand level
+ * (as Tracked Prompts shows it), the measured demand and the competition
+ * meter (`competition_index` / `competition`, see #44) so callers can answer
+ * "which prompts have the most demand / the least competition?". The rows
+ * come in the order the Demand bars rank them, most searched first.
  *
  * Ownership-check first; wrong-org or missing brand returns null (→ 404
  * upstream) before any volume rows are read. Triggering a fresh volume
@@ -2689,6 +3508,14 @@ export async function getPromptVolumesFor(
   auth: McpAuthContext,
   params: PromptVolumesParams,
 ): Promise<PromptVolumeRow[] | null> {
+  return (await promptVolumesPageFor(auth, params))?.rows ?? null;
+}
+
+/** Per-prompt demand from `offset`, most demand first, with how many there are in all. */
+export async function promptVolumesPageFor(
+  auth: McpAuthContext,
+  params: PromptVolumesParams,
+): Promise<{ rows: PromptVolumeRow[]; total: number } | null> {
   if (!auth.organizationId) return null;
 
   const { data: brand } = await supabaseAdmin
@@ -2704,71 +3531,66 @@ export async function getPromptVolumesFor(
     PROMPT_VOLUMES_MAX_LIMIT,
   );
 
-  // prompt_volumes → prompts (1:1) → prompt_sets, filtered to this brand via
-  // the nested inner joins. Sorted by AI demand so the highest-opportunity
-  // prompts come first.
-  const { data, error } = await supabaseAdmin
-    .from('prompt_volumes')
-    .select(
-      'prompt_id, intent, keywords, google_volumes, total_google_volume, est_ai_volume, ai_volume_multiplier, competition_index, competition, fetched_at, prompts!inner(text, prompt_sets!inner(brand_id))',
-    )
-    .eq('prompts.prompt_sets.brand_id', params.brandId)
-    .order('est_ai_volume', { ascending: false })
-    .limit(limit);
+  const offset = Math.max(Math.trunc(params.offset ?? 0), 0);
+  // The brand's analyzed prompts in the order their Demand bars rank them
+  // (their own keywords' Google searches added up), so "most demand first" agrees
+  // with the levels. The organization and the brand are checked above.
+  const ranking = await readPromptDemandRanking(supabaseAdmin, params.brandId);
+  const pageRanking = ranking.slice(offset, offset + limit);
+  const ids = pageRanking.map((r) => r.promptId);
 
-  if (error) throw new Error(error.message);
+  // This page's rows: prompt_volumes → prompts (1:1) → prompt_sets, kept to
+  // this brand through the nested inner joins.
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += PROMPT_VOLUMES_CHUNK) {
+    chunks.push(ids.slice(i, i + PROMPT_VOLUMES_CHUNK));
+  }
+  const [reads, demand] = await Promise.all([
+    Promise.all(
+      chunks.map(async (chunk) => {
+        const { data, error } = await supabaseAdmin
+          .from('prompt_volumes')
+          .select(
+            'prompt_id, intent, keywords, competition_index, competition, fetched_at, prompts!inner(text, prompt_sets!inner(brand_id))',
+          )
+          .eq('prompts.prompt_sets.brand_id', params.brandId)
+          .in('prompt_id', chunk);
+        if (error) throw new Error(error.message);
+        return (data ?? []) as unknown as Array<{
+          prompt_id: string;
+          intent: string;
+          keywords: string[] | null;
+          competition_index: number | null;
+          competition: string | null;
+          fetched_at: string | null;
+          prompts: { text: string } | Array<{ text: string }> | null;
+        }>;
+      }),
+    ),
+    readPromptDemand(params.brandId, ids),
+  ]);
+  const rowById = new Map(reads.flat().map((r) => [r.prompt_id, r]));
 
-  const rows =
-    (data as unknown as Array<{
-      prompt_id: string;
-      intent: string;
-      keywords: string[] | null;
-      google_volumes: Record<string, number> | null;
-      total_google_volume: number | null;
-      est_ai_volume: number | null;
-      ai_volume_multiplier: number | string | null;
-      competition_index: number | null;
-      competition: string | null;
-      fetched_at: string | null;
-      prompts: { text: string } | Array<{ text: string }> | null;
-    }> | null) ?? [];
-
-  const demand = await readPromptDemand(
-    params.brandId,
-    rows.map((r) => r.prompt_id),
-  );
-  const now = new Date();
-  return rows.map((r) => {
+  const page = pageRanking.flatMap(({ promptId, detail }) => {
+    const r = rowById.get(promptId);
+    if (!r) return [];
     const prompt = Array.isArray(r.prompts) ? (r.prompts[0] ?? null) : r.prompts;
-    const estimate = promptVolumeEstimate(
+    return [
       {
-        estAiVolume: Number(r.est_ai_volume ?? 0),
-        googleVolumes: r.google_volumes ?? {},
-        aiVolumeMultiplier: Number(r.ai_volume_multiplier ?? 0),
+        prompt_id: r.prompt_id,
+        prompt_text: prompt?.text ?? null,
+        intent: r.intent,
         keywords: r.keywords ?? [],
-        fetchedAt: r.fetched_at as string,
+        prompt_keywords: detail?.split ? detail.keywords.map((k) => k.keyword) : null,
+        demand: detail?.level ?? null,
+        competition_index: r.competition_index,
+        competition: r.competition,
+        fetched_at: r.fetched_at,
+        measured_demand: demand.get(r.prompt_id) ?? null,
       },
-      now,
-    );
-    return {
-      prompt_id: r.prompt_id,
-      prompt_text: prompt?.text ?? null,
-      intent: r.intent,
-      keywords: r.keywords ?? [],
-      google_volumes: r.google_volumes ?? {},
-      total_google_volume: Number(r.total_google_volume ?? 0),
-      est_ai_volume: Number(r.est_ai_volume ?? 0),
-      est_ai_volume_low: estimate.low,
-      est_ai_volume_high: estimate.high,
-      volume_confidence: estimate.confidence,
-      volume_type: 'estimate' as const,
-      ai_volume_multiplier: Number(r.ai_volume_multiplier ?? 0),
-      competition_index: r.competition_index,
-      competition: r.competition,
-      fetched_at: r.fetched_at,
-      measured_demand: demand.get(r.prompt_id) ?? null,
-    };
+    ];
   });
+  return { rows: page, total: ranking.length };
 }
 
 // ── Shopping Cards ────────────────────────────────────────────────────────────
@@ -2923,6 +3745,12 @@ export interface ProductVisibilityOutput {
   average_rating: number | null;
   total_reviews: number | null;
   merchant_domains: Array<{ domain: string; count: number }>;
+  /**
+   * Only when it appeared more often than the bounded read takes
+   * (answers-read.ts): total_appearances counts every one; the breakdowns,
+   * ratings and merchants cover its newest appearances, from counted_from on.
+   */
+  answers_cut?: AnswersCut;
 }
 
 /** One product's visibility: NOT_IN_PLAN on a plan without shopping analytics (Starter). */
@@ -2942,19 +3770,36 @@ export async function getProductVisibility(
   if (!brand || !(await mayUseBrand(auth, brand.id))) return null;
   if (!(await planIncludes(auth.organizationId, 'shopping_analytics'))) return NOT_IN_PLAN;
 
-  const { data: cards, error } = await supabaseAdmin
+  // The Products page has no aggregate of a product's appearances: its
+  // product page reads the cards themselves. One bounded request here, never
+  // paged (answers-read.ts): every appearance counted, the newest read.
+  const { data, error, count } = await supabaseAdmin
     .from('prompt_result_shopping_cards')
     .select(
-      'platform, region, created_at, price_amount, price_currency, rating, review_count, merchant_domain',
+      'id, platform, region, created_at, price_amount, price_currency, rating, review_count, merchant_domain',
+      { count: 'exact' },
     )
     .eq('brand_id', params.brandId)
     .eq('product_title', params.productTitle)
-    .order('created_at', { ascending: false });
-
+    .order('created_at', { ascending: false })
+    .order('id')
+    .limit(ANSWERS_READ_ROWS);
   if (error) throw new Error(error.message);
-  if (!cards || cards.length === 0) return null;
+  const cards = (data ?? []) as Array<{
+    id: string;
+    platform: string | null;
+    region: string | null;
+    created_at: string;
+    price_amount: number | null;
+    price_currency: string | null;
+    rating: number | null;
+    review_count: number | null;
+    merchant_domain: string | null;
+  }>;
+  const cut = cutOf(cards, count ?? null, productCutNote);
+  if (cards.length === 0) return null;
 
-  const total_appearances = cards.length;
+  const total_appearances = Math.max(count ?? 0, cards.length);
 
   const platformMap = new Map<string, number>();
   const regionMap = new Map<string, number>();
@@ -3019,6 +3864,7 @@ export async function getProductVisibility(
     average_rating,
     total_reviews: totalReviews,
     merchant_domains,
+    ...(cut ? { answers_cut: cut } : {}),
   };
 }
 
@@ -3029,16 +3875,35 @@ export interface PromptPerformanceParams {
   dateFrom?: string;
   dateTo?: string;
   topicId?: string;
-  sortBy?: 'visibility' | 'mentions' | 'citations' | 'appearances';
+  /**
+   * `visibility`: the average answer score (avg_visibility, the MCP tool's
+   * default); `ai_visibility`: the AI Visibility Score, the Prompts page's
+   * Visibility column and its order (needs withScore; Chat's default).
+   */
+  sortBy?: 'visibility' | 'ai_visibility' | 'mentions' | 'citations' | 'appearances';
   order?: 'desc' | 'asc';
   limit?: number;
+  /** Prompts before this page, in the same order (Chat's pages). */
+  offset?: number;
   model?: string;
   region?: string;
+  /**
+   * Chat's lookup: these prompts only (checked ids), each that has results,
+   * whatever its topic; no page, and topicId doesn't apply.
+   */
+  promptIds?: readonly string[];
+  /**
+   * Also each prompt's AI Visibility Score and Coverage, as the Prompts page
+   * shows them (prompt-scores.ts): Chat's; the MCP tool's output stays as it was.
+   */
+  withScore?: boolean;
 }
 
 export interface PromptPerformanceOutput {
   brand: { id: string; name: string };
   window: { dateFrom: string | null; dateTo: string | null };
+  /** Every prompt with results in the window, not only this page's. */
+  total: number;
   prompts: Array<{
     prompt_id: string;
     prompt_text: string;
@@ -3048,6 +3913,14 @@ export interface PromptPerformanceOutput {
     total_mentions: number;
     total_citations: number;
     avg_competitor_score: number;
+    /** The Prompts page's Visibility: the AI Visibility Score (withScore only; null: no answers). */
+    ai_visibility_score?: number | null;
+    /** The Prompts page's Coverage: visible runs of runs, in percent (withScore only). */
+    coverage_pct?: number;
+    /** Average rank of the brand's first source among cited answers' sources (#3646); null when none cite it. */
+    avg_citation_position: number | null;
+    /** Its change against the period before (above 0: moved up); null without a start date. */
+    citation_position_change: number | null;
   }>;
 }
 
@@ -3094,12 +3967,39 @@ export async function getPromptPerformanceFor(
     p_region: params.region ?? null,
     p_date_from: params.dateFrom ?? null,
     p_date_to: expandDateToEndOfDay(params.dateTo) ?? null,
-    p_topic_id: params.topicId ?? null,
+    // Prompts named by id are read whatever their topic.
+    p_topic_id: params.promptIds ? null : (params.topicId ?? null),
   });
 
   if (error) throw new Error(error.message);
 
-  const raw = (data as unknown as PromptPerformanceRpcResult[]) ?? [];
+  // Where the brand's site ranks among each prompt's cited sources (#3646), the brand checked above.
+  const citationPositions = citationPositionsByPrompt(
+    await readApiCitationPositions(params.brandId, {
+      dateFrom: params.dateFrom,
+      dateTo: params.dateTo,
+      models: p_models && p_models.length > 0 ? p_models : null,
+      region: params.region ?? null,
+      byPrompt: true,
+    }),
+  );
+
+  // The Prompts page's Visibility and Coverage over the same window and region: its own
+  // function, which counts every platform's answers as the page does (prompt-scores.ts).
+  const scored = params.withScore
+    ? await (
+        await import('./prompt-scores')
+      ).promptScoresFor(params.brandId, {
+        dateFrom: params.dateFrom,
+        dateTo: params.dateTo,
+        region: params.region,
+      })
+    : null;
+
+  const named = params.promptIds ? new Set(params.promptIds) : null;
+  const raw = ((data as unknown as PromptPerformanceRpcResult[]) ?? []).filter(
+    (item) => !named || named.has(item.prompt_id),
+  );
 
   let prompts = raw.map((item) => {
     const result_count = Number(item.result_count);
@@ -3110,6 +4010,7 @@ export async function getPromptPerformanceFor(
         ? Math.round(Number(item.comp_sum_visibility) / Number(item.comp_count))
         : 0;
 
+    const score = scored?.get(item.prompt_id);
     return {
       prompt_id: item.prompt_id,
       prompt_text: item.prompt_text,
@@ -3119,6 +4020,11 @@ export async function getPromptPerformanceFor(
       total_mentions: Number(item.total_mentions),
       total_citations: Number(item.total_citations),
       avg_competitor_score,
+      avg_citation_position: citationPositions[item.prompt_id]?.avg ?? null,
+      citation_position_change: citationPositions[item.prompt_id]?.delta ?? null,
+      ...(scored
+        ? { ai_visibility_score: score?.score ?? null, coverage_pct: score?.coverage_pct ?? 0 }
+        : {}),
     };
   });
 
@@ -3128,6 +4034,17 @@ export async function getPromptPerformanceFor(
   const isAsc = order === 'asc';
 
   prompts.sort((a, b) => {
+    if (sortBy === 'ai_visibility') {
+      // The Prompts table's own comparator on its Visibility column (prompt-sort.ts): a
+      // prompt the page scores with no score counts as 0, one it doesn't score sorts last.
+      const byScore = comparePromptSortRows(
+        'visibility',
+        promptSortRowOf(scored?.get(a.prompt_id)),
+        promptSortRowOf(scored?.get(b.prompt_id)),
+        order,
+      );
+      return byScore || a.prompt_id.localeCompare(b.prompt_id);
+    }
     let valA = 0;
     let valB = 0;
     if (sortBy === 'visibility') {
@@ -3151,9 +4068,12 @@ export async function getPromptPerformanceFor(
     return a.prompt_id.localeCompare(b.prompt_id);
   });
 
-  // Limiting
-  const limit = Math.min(Math.max(params.limit ?? 10, 1), 100);
-  prompts = prompts.slice(0, limit);
+  // Limiting: a page from `offset` (Chat's pages), with how many prompts there are in all;
+  // prompts named by id all come back.
+  const limit = named ? prompts.length : Math.min(Math.max(params.limit ?? 10, 1), 100);
+  const offset = named ? 0 : Math.max(Math.trunc(params.offset ?? 0), 0);
+  const total = prompts.length;
+  prompts = prompts.slice(offset, offset + limit);
 
   return {
     brand: {
@@ -3164,8 +4084,70 @@ export async function getPromptPerformanceFor(
       dateFrom: params.dateFrom ?? null,
       dateTo: params.dateTo ?? null,
     },
+    total,
     prompts,
   };
+}
+
+/** A prompt as the Prompts table's comparator reads its Visibility: its score, or none when unscored. */
+function promptSortRowOf(score: { score: number | null } | undefined): PromptSortRow {
+  return {
+    createdAt: '',
+    visibility: score
+      ? { score: score.score, totalMentions: 0, totalCitations: 0, runs: 0, lastRunAt: '' }
+      : undefined,
+  };
+}
+
+/** Prompt performance for prompts named by id: theirs, those with no results, and the ids not found. */
+export interface PromptPerformanceLookup extends PromptPerformanceOutput {
+  note: string;
+  /** Tracked prompts of this brand with no answers in the period, platforms and region read. */
+  no_results: { prompt_id: string; prompt_text: string }[];
+  /** Ids no prompt of this brand has, as written. */
+  not_found: string[];
+}
+
+/**
+ * Prompt performance for the prompts a person named (the prompt's page, or
+ * prompts found by their words), for Chat (the owner's plan of 2026-11-16,
+ * item 2): each one's figures over the period, platforms and region read,
+ * whatever its topic, never cut to a page. A tracked prompt with no answers
+ * in that window is in no_results; an id no prompt of this brand has (of
+ * another brand or workspace too) is in not_found. Null for a brand outside
+ * the caller's organization or access.
+ */
+export async function lookUpPromptPerformanceFor(
+  auth: McpAuthContext,
+  params: Omit<PromptPerformanceParams, 'promptIds' | 'topicId' | 'limit' | 'offset'> & {
+    promptIds: readonly string[];
+  },
+): Promise<PromptPerformanceLookup | null> {
+  if (!(await brandAllowed(auth, params.brandId))) return null;
+  const asked = askedIds(params.promptIds);
+  const ids = keysOf<string>(asked, 'id');
+  const read = await getPromptPerformanceFor(auth, { ...params, promptIds: ids });
+  if (!read) return null;
+  const withResults = new Set(read.prompts.map((p) => p.prompt_id));
+  const missing = ids.filter((id) => !withResults.has(id));
+  const tracked = missing.length
+    ? await promptsPageFor(auth, { brandId: params.brandId, ids: missing, limit: LOOKUP_MAX })
+    : { rows: [], total: 0 };
+  if (!tracked) return null;
+
+  const rows = [
+    ...read.prompts.map((p) => ({ id: p.prompt_id })),
+    ...tracked.rows.map((p) => ({ id: p.id })),
+  ];
+  const { not_found, lines } = lookUpKeys(LOOKUP_WORDS.prompts, asked, rows, (row) => row.id);
+  const noResults = tracked.rows.map((p) => ({ prompt_id: p.id, prompt_text: p.text }));
+  if (noResults.length > 0) {
+    lines.push(
+      `${noResults.length === 1 ? 'One prompt has' : `${noResults.length} prompts have`} no answers in this period on these platforms and region (no_results): say so for each, by its text; it is tracked.`,
+    );
+  }
+  lines.push(lookupEnd(LOOKUP_WORDS.prompts, not_found.length > 0));
+  return { ...read, note: lines.join(' '), no_results: noResults, not_found };
 }
 
 // ── Action Center ────────────────────────────────────────────────────────────
@@ -3186,7 +4168,7 @@ export type McpTaskStatus = (typeof MCP_TASK_STATUSES)[number];
 const UNCOUNTED_TASK_STATUSES = ['skipped', 'failed'];
 
 const MCP_SIGNAL_COLUMNS =
-  'id, category, kind, impact, status, source, detected_at, last_detected_at, resolved_at, previous_value, current_value, change_value, payload, kpi_keys, action_id';
+  'id, brand_no, category, kind, impact, status, source, detected_at, last_detected_at, resolved_at, previous_value, current_value, change_value, payload, kpi_keys, action_id';
 
 /**
  * Whether the person a key or a call acts for may use a brand now
@@ -3222,7 +4204,8 @@ export async function mayUseBrand(
   return access === 'all' || (Boolean(brandId) && hasBrandAccess(access, brandId as string));
 }
 
-async function assigneeNames(ids: (string | null)[]): Promise<Map<string, string | null>> {
+/** Each assignee's name, by their profile id: shared with Chat's own list of actions. */
+export async function assigneeNames(ids: (string | null)[]): Promise<Map<string, string | null>> {
   const unique = [...new Set(ids.filter(Boolean))] as string[];
   if (unique.length === 0) return new Map();
   const { data, error } = await supabaseAdmin
@@ -3236,6 +4219,8 @@ async function assigneeNames(ids: (string | null)[]): Promise<Map<string, string
 export interface ActionListRow {
   id: string;
   action_no: number;
+  /** Its code as the app shows it: "AC-03" (its number in its brand, 00534), or "AC-648" before its brand is numbered. */
+  code: string;
   category: string;
   kind: string;
   impact: string;
@@ -3294,7 +4279,7 @@ function priorityFor(row: {
 }
 
 /** Stale (00432) only while New: the stamp waits for the nightly pass to clear it. */
-function staleFor(row: { status?: string | null; stale_at?: string | null }) {
+export function staleFor(row: { status?: string | null; stale_at?: string | null }) {
   const stale = row.status === 'new' && Boolean(row.stale_at);
   return { stale, stale_at: stale ? (row.stale_at ?? null) : null };
 }
@@ -3321,7 +4306,7 @@ export async function listActionsFor(
   let query = supabaseAdmin
     .from('actions')
     .select(
-      'id, action_no, category, kind, impact, status, outcome, assignee_id, due_date, created_at, updated_at, priority_score, priority_level, priority_reason, stale_at, target_entity:payload->>targetEntity, target_count:payload->targetCount',
+      'id, action_no, brand_no, category, kind, impact, status, outcome, assignee_id, due_date, created_at, updated_at, priority_score, priority_level, priority_reason, stale_at, target_entity:payload->>targetEntity, target_count:payload->targetCount',
     )
     .eq('brand_id', params.brandId)
     // A deleted action (00168) is gone for everyone but the nightly generator.
@@ -3370,6 +4355,7 @@ export async function listActionsFor(
   return rows.map((r) => ({
     id: r.id,
     action_no: Number(r.action_no),
+    code: actionCode({ actionNo: Number(r.action_no), brandNo: r.brand_no }),
     category: r.category,
     kind: r.kind,
     impact: r.impact,
@@ -3399,6 +4385,8 @@ export async function listActionsFor(
 export interface ActionDetailForMcp {
   id: string;
   action_no: number;
+  /** Its code as the app shows it: "AC-03" (its number in its brand, 00534), or "AC-648" before its brand is numbered. */
+  code: string;
   brand_id: string;
   category: string;
   kind: string;
@@ -3433,8 +4421,40 @@ export interface ActionDetailForMcp {
     depends_on: string[];
     details: ReturnType<typeof mcpTaskDetails>;
   }>;
+  /**
+   * What it is about, item by item, as the drawer's Affected tab lists it
+   * (AC-003): its prompts by text, its pages, competitors and topics. A
+   * `prompt_total` above the prompts listed counts the ones a grouped
+   * finding names no further.
+   */
+  affected: ActionAffectedForMcp;
   signals: Record<string, unknown>[];
   events: Array<{ event: string; data: Record<string, unknown>; created_at: string }>;
+}
+
+export interface ActionAffectedForMcp {
+  prompts: Array<{ id: string | null; text: string }>;
+  prompt_total: number;
+  pages: string[];
+  page_total: number;
+  competitors: string[];
+  topics: string[];
+}
+
+/**
+ * The Affected list in get_action's compact form: names and ids only, so a
+ * long one still fits beside the rest of the action (CH-02). What each row
+ * says beyond that (platforms, leaders, lost pages) is in the signals.
+ */
+export function mcpAffected(affected: Affected): ActionAffectedForMcp {
+  return {
+    prompts: affected.prompts.map((p) => ({ id: p.id, text: p.text })),
+    prompt_total: Math.max(affected.promptTotal, affected.prompts.length),
+    pages: affected.pages.map((p) => p.url),
+    page_total: Math.max(affected.pageTotal, affected.pages.length),
+    competitors: affected.competitors,
+    topics: affected.topics,
+  };
 }
 
 /** A library task's Done when from its template (AC-010), in English as the rest of the output. */
@@ -3481,6 +4501,7 @@ export function mcpTaskDetails(raw: unknown, taskKey: string | null = null) {
 interface ActionDetailRow {
   id: string;
   action_no: number;
+  brand_no: number | null;
   brand_id: string;
   category: string;
   kind: string;
@@ -3502,7 +4523,7 @@ interface ActionDetailRow {
 }
 
 const ACTION_DETAIL_COLUMNS =
-  'id, action_no, brand_id, category, kind, impact, status, outcome, validation, payload, kpi_keys, assignee_id, due_date, created_at, updated_at, completed_at, priority_score, priority_level, priority_reason, stale_at, brands!inner(organization_id)';
+  'id, action_no, brand_no, brand_id, category, kind, impact, status, outcome, validation, payload, kpi_keys, assignee_id, due_date, created_at, updated_at, completed_at, priority_score, priority_level, priority_reason, stale_at, brands!inner(organization_id)';
 
 export async function getActionFor(
   auth: McpAuthContext,
@@ -3526,7 +4547,9 @@ export async function getActionFor(
   const action = data as unknown as ActionDetailRow | null;
   if (!action || !(await mayUseBrand(auth, action.brand_id))) return null;
 
-  const [tasksRes, signalsRes, eventsRes, names, entityCounts] = await Promise.all([
+  // Every read below is keyed by this action, found above in the run's
+  // organization and a brand the person may use (CLAUDE.md rule 3).
+  const [tasksRes, signalsRes, eventsRes, names, entityCounts, kept] = await Promise.all([
     supabaseAdmin
       .from('action_tasks')
       .select(
@@ -3550,6 +4573,8 @@ export async function getActionFor(
     assigneeNames([action.assignee_id]),
     // Its list (AC-009): the count left, and what was removed since.
     readEntityCounts(supabaseAdmin, [actionId]),
+    // And its rows, for the Affected list (AC-009).
+    readKeptEntities(supabaseAdmin, action.id),
   ]);
   if (tasksRes.error) throw new Error(tasksRes.error.message);
   if (signalsRes.error) throw new Error(signalsRes.error.message);
@@ -3558,10 +4583,21 @@ export async function getActionFor(
     (action.payload ?? {}) as Record<string, unknown>,
     entityCounts.get(actionId),
   );
+  const signalRows = (signalsRes.data ?? []) as Record<string, unknown>[];
+  // The Affected list as the drawer works it out (action-export.ts does the
+  // same): from the signals that support it, its kept list, its payload. The
+  // prompts' names come from the signals' payloads, so their places (where
+  // each is tracked) aren't read.
+  const affected = affectedOf(
+    affectedSignals(mapSignalRows(signalRows as unknown as SignalRow[]), action.id),
+    payload,
+    kept,
+  );
 
   return {
     id: action.id,
     action_no: Number(action.action_no),
+    code: actionCode({ actionNo: Number(action.action_no), brandNo: action.brand_no }),
     brand_id: action.brand_id,
     category: action.category,
     kind: action.kind,
@@ -3571,7 +4607,9 @@ export async function getActionFor(
     net_of_control: netOfControl(action.validation),
     // Only while it is dismissed: another status leaves an earlier reason in place.
     dismiss_reason: action.status === 'dismissed' ? dismissReasonOf(action.dismiss_reason) : null,
-    payload,
+    // Without the up to a thousand ids a group keeps for its count: `affected` lists them.
+    // Nor the estimated AI searches it keeps for ranking (withoutAiVolumes).
+    payload: withoutAiVolumes(withoutTargetIds({ payload }).payload),
     kpi_keys: action.kpi_keys ?? [],
     assignee: action.assignee_id
       ? { id: action.assignee_id, full_name: names.get(action.assignee_id) ?? null }
@@ -3603,10 +4641,15 @@ export async function getActionFor(
       // it's checked (AC-010); an Improve task's body and evidence.
       details: mcpTaskDetails(t.details, t.task_key ?? null),
     })),
+    // Before the signals and events: a result cut for size (chat's fit.ts)
+    // shortens the top-level lists, so the prompts' names outlast them (CH-02).
+    affected: mcpAffected(affected),
     // The join that found them is not part of a signal.
-    signals: ((signalsRes.data ?? []) as Record<string, unknown>[]).map((row) =>
-      withoutTargetIds(
-        Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'action_signals')),
+    signals: signalRows.map((row) =>
+      withoutAiVolumes(
+        withoutTargetIds(
+          Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'action_signals')),
+        ),
       ),
     ),
     events: (eventsRes.data ?? []).map((e) => ({
@@ -3627,7 +4670,13 @@ export interface ListSignalsParams {
 /** Signal ids per action_signals read: 100 UUIDs keep the request line well under 8KB. */
 const SIGNAL_LINK_CHUNK = 100;
 
-type LinkedAction = { id: string; action_no: number; kind: string; status: string };
+type LinkedAction = {
+  id: string;
+  action_no: number;
+  brand_no: number | null;
+  kind: string;
+  status: string;
+};
 
 /**
  * The actions each signal has been used by, through action_signals (AC-007):
@@ -3635,7 +4684,7 @@ type LinkedAction = { id: string; action_no: number; kind: string; status: strin
  * link first. They only add used_by_actions, so a failed read is logged and
  * leaves every signal's list empty rather than taking the signals down.
  */
-async function signalActionRefs(
+export async function signalActionRefs(
   brandId: string,
   signalIds: string[],
 ): Promise<Map<string, SignalActionRef[]>> {
@@ -3647,7 +4696,7 @@ async function signalActionRefs(
     chunks.map((ids) =>
       supabaseAdmin
         .from('action_signals')
-        .select('signal_id, actions!inner(id, action_no, kind, status)')
+        .select('signal_id, actions!inner(id, action_no, brand_no, kind, status)')
         .in('signal_id', ids)
         .eq('actions.brand_id', brandId)
         .is('actions.deleted_at', null)
@@ -3672,7 +4721,13 @@ async function signalActionRefs(
       if (!a) continue;
       bySignal.set(link.signal_id, [
         ...(bySignal.get(link.signal_id) ?? []),
-        { id: a.id, action_no: Number(a.action_no), kind: a.kind, status: a.status },
+        {
+          id: a.id,
+          action_no: Number(a.action_no),
+          code: actionCode({ actionNo: Number(a.action_no), brandNo: a.brand_no }),
+          kind: a.kind,
+          status: a.status,
+        },
       ]);
     }
   }
@@ -3715,7 +4770,12 @@ export async function listSignalsFor(
   return rows.map((row) => {
     const used = currentActionFirst(actions.get(row.id) ?? [], row.action_id);
     const signal = known.get(row.id);
-    const lean = withoutTargetIds(row as unknown as Record<string, unknown>);
+    const lean = {
+      // Without the estimated AI searches its targets keep for ranking (withoutAiVolumes).
+      ...withoutAiVolumes(withoutTargetIds(row as unknown as Record<string, unknown>)),
+      // "S-03", as the app shows it (00534); null until its brand is numbered.
+      code: signalCode({ brandNo: row.brand_no }),
+    };
     // A kind this build has no detail for still comes back, as it always did.
     return signal
       ? { ...lean, ...signalDetailForApi(signal, used) }
@@ -3726,6 +4786,8 @@ export async function listSignalsFor(
 export interface ActionHistoryRow {
   id: string;
   action_no: number;
+  /** Its code as the app shows it: "AC-03" (its number in its brand, 00534), or "AC-648" before its brand is numbered. */
+  code: string;
   category: string;
   kind: string;
   impact: string;
@@ -3783,6 +4845,7 @@ interface ValidationSnapshot {
 interface ActionHistoryDbRow {
   id: string;
   action_no: number;
+  brand_no: number | null;
   category: string;
   kind: string;
   impact: string;
@@ -3795,30 +4858,42 @@ interface ActionHistoryDbRow {
 }
 
 const ACTION_HISTORY_COLUMNS =
-  'id, action_no, category, kind, impact, status, outcome, validation, created_at, completed_at';
+  'id, action_no, brand_no, category, kind, impact, status, outcome, validation, created_at, completed_at';
 
 export async function listActionHistoryFor(
   auth: McpAuthContext,
   params: { brandId: string; limit?: number },
 ): Promise<ActionHistoryRow[] | null> {
+  return (await actionHistoryPageFor(auth, params))?.rows ?? null;
+}
+
+/** Closed actions from `offset`, latest first, with how many there are in all (Chat's pages). */
+export async function actionHistoryPageFor(
+  auth: McpAuthContext,
+  params: { brandId: string; limit?: number; offset?: number },
+): Promise<{ rows: ActionHistoryRow[]; total: number } | null> {
   if (!(await brandAllowed(auth, params.brandId))) return null;
 
   const limit = Math.min(Math.max(params.limit ?? 50, 1), 200);
-  const read = (columns: string) =>
+  const offset = Math.max(Math.trunc(params.offset ?? 0), 0);
+  const matching = (columns: string, head = false) =>
     supabaseAdmin
       .from('actions')
-      .select(columns)
+      .select(columns, { count: 'exact', head })
       .eq('brand_id', params.brandId)
       .in('status', ['completed', 'dismissed'])
-      .is('deleted_at', null)
+      .is('deleted_at', null);
+  const read = (columns: string) =>
+    matching(columns)
       .order('completed_at', { ascending: false, nullsFirst: false })
-      .limit(limit);
-  let { data, error } = await read(`${ACTION_HISTORY_COLUMNS}, dismiss_reason`);
+      .order('id')
+      .range(offset, offset + limit - 1);
+  let found = await read(`${ACTION_HISTORY_COLUMNS}, dismiss_reason`);
   // A database without 00366 has no dismiss_reason (42703): the rest is read, no reason given.
-  if (missingDismissReason(error)) ({ data, error } = await read(ACTION_HISTORY_COLUMNS));
-  if (error) throw new Error(error.message);
+  if (missingDismissReason(found.error)) found = await read(ACTION_HISTORY_COLUMNS);
+  const { rows: data, total } = await pageRows(found, () => matching('id', true));
 
-  return ((data ?? []) as unknown as ActionHistoryDbRow[]).map((r) => {
+  const rows = (data as unknown as ActionHistoryDbRow[]).map((r) => {
     const validation = r.validation as ValidationSnapshot | null;
     const metrics = validation?.metrics ?? [];
     const days = (Array.isArray(validation?.readings) ? validation.readings : [])
@@ -3828,6 +4903,7 @@ export async function listActionHistoryFor(
     return {
       id: r.id,
       action_no: Number(r.action_no),
+      code: actionCode({ actionNo: Number(r.action_no), brandNo: r.brand_no }),
       category: r.category,
       kind: r.kind,
       impact: r.impact,
@@ -3855,6 +4931,7 @@ export async function listActionHistoryFor(
       dismiss_reason: r.status === 'dismissed' ? dismissReasonOf(r.dismiss_reason) : null,
     };
   });
+  return { rows, total };
 }
 
 export interface UpdatedTaskStatus {
@@ -3976,7 +5053,7 @@ export async function createImproveActionFor(
 ): Promise<CreatedImproveAction | null> {
   if (!auth.organizationId) return null;
   // Improve costs AI: an admin's or a manager's, as in the dashboard.
-  requireManager(auth);
+  requireManager(auth, 'ai');
 
   const { data: ownership } = await supabaseAdmin
     .from('prompts')
@@ -3989,15 +5066,12 @@ export async function createImproveActionFor(
     ? (ownership.prompt_sets[0] ?? null)
     : ownership.prompt_sets;
   if (!(await mayUseBrand(auth, promptSet?.brand_id))) return null;
-  // No Improve action (an LLM call) on the demo brand, nor for a read-only workspace, whoever asks.
-  // Only Ansvisor Cloud has demo brands: self-hosted reads nothing for it.
-  if (
-    await callOnDemoBrand('create_improve_action', auth.organizationId, {
-      prompt_id: input.promptId,
-    })
-  ) {
-    throw new DemoBrandError();
-  }
+  // No Improve action (an LLM call) on the demo brand, a brand Ansvisor stopped, nor for a
+  // read-only workspace, whoever asks. Only Ansvisor Cloud has them: self-hosted reads nothing.
+  const improveBlock = await blockedBrandCall('create_improve_action', auth.organizationId, {
+    prompt_id: input.promptId,
+  });
+  if (improveBlock) throw brandBlockError(improveBlock);
   await assertSubscriptionActive(auth.organizationId);
 
   const cronSecret = process.env.CRON_SECRET;
@@ -4044,16 +5118,32 @@ export interface McpCompetitorRow {
   id: string;
   name: string;
   domain: string;
+  /**
+   * Its type as the Competitors page names it (00542): a generic type
+   * ("Direct competitor", "Marketplace / aggregator", "Publisher / review
+   * site", "Other") or the brand's own label ("Tour operator"); null for none.
+   */
+  type: string | null;
+  /**
+   * The competitors merged into it (00543), by name and domain: answers
+   * naming any of them count for it from their merge on. A merged competitor
+   * is never listed on its own.
+   */
+  aliases: { name: string; domain: string }[];
 }
 
 /**
  * List a brand's competitors only after confirming the brand belongs to the
  * authenticated organization. The joined ownership predicate on the data
- * query prevents a brand reassignment between the check and the read.
+ * query prevents a brand reassignment between the check and the read. With
+ * `type`, only the competitors of that type (matchesCompetitorType: a type's
+ * name or key in any case, "none" for the ones without a type). Each comes
+ * with the names merged into it (00543), read the same way.
  */
 export async function listCompetitorsFor(
   auth: McpAuthContext,
   brandId: string,
+  opts: { type?: string } = {},
 ): Promise<McpCompetitorRow[] | null> {
   if (!auth.organizationId) return null;
 
@@ -4066,19 +5156,53 @@ export async function listCompetitorsFor(
   if (brandError) throw new Error(brandError.message);
   if (!brand || !(await mayUseBrand(auth, brand.id))) return null;
 
-  const { data, error } = await supabaseAdmin
-    .from('competitors')
-    .select('id, name, domain, brands!inner(organization_id)')
-    .eq('brand_id', brandId)
-    .eq('brands.organization_id', auth.organizationId)
-    .order('created_at', { ascending: true });
+  // The brand's competitors, with their types; a database without 00542 (the
+  // web deployed ahead of it): the list without types.
+  const organizationId = auth.organizationId;
+  const competitorRows = async () => {
+    const typed = await supabaseAdmin
+      .from('competitors')
+      .select('id, name, domain, type, brands!inner(organization_id)')
+      .eq('brand_id', brandId)
+      .eq('brands.organization_id', organizationId)
+      .order('created_at', { ascending: true });
+    return missingCompetitorTypeColumn(typed.error)
+      ? await supabaseAdmin
+          .from('competitors')
+          .select('id, name, domain, brands!inner(organization_id)')
+          .eq('brand_id', brandId)
+          .eq('brands.organization_id', organizationId)
+          .order('created_at', { ascending: true })
+      : typed;
+  };
+  const [{ data, error }, merged] = await Promise.all([
+    competitorRows(),
+    supabaseAdmin
+      .from('merged_competitors')
+      .select('id, merged_into_id, name, domain, brands!inner(organization_id)')
+      .eq('brand_id', brandId)
+      .eq('brands.organization_id', auth.organizationId)
+      .order('merged_at', { ascending: true }),
+  ]);
   if (error) throw new Error(error.message);
+  // Without 00543 (or a failed read) the competitors come without their merged names.
+  const aliases = aliasesByCompetitor(
+    merged.error ? [] : ((merged.data ?? []) as MergedCompetitorRow[]),
+  );
 
-  return (data ?? []).map((row) => ({
-    id: row.id as string,
-    name: row.name as string,
-    domain: (row.domain as string | null) ?? '',
-  }));
+  return (data ?? [])
+    .map((row) => ({ ...row, type: (row as { type?: string | null }).type ?? null }))
+    .filter((row) => matchesCompetitorType(row.type, opts.type))
+    .map((row) => ({
+      id: row.id as string,
+      name: row.name as string,
+      domain: (row.domain as string | null) ?? '',
+      type: competitorTypeLabel(row.type),
+      aliases: (aliases.get(row.id as string) ?? []).map((alias) => ({
+        name: alias.name,
+        domain: alias.domain,
+      })),
+    }));
 }
 
 export interface McpReportListItem {
@@ -4100,6 +5224,18 @@ export async function listReportsFor(
   brandId: string,
   requestedLimit = 50,
 ): Promise<McpReportListItem[] | null> {
+  return (await reportsPageFor(auth, brandId, requestedLimit))?.rows ?? null;
+}
+
+/** Saved reports from `offset`, newest first, with how many there are in all (Chat's pages). */
+export async function reportsPageFor(
+  auth: McpAuthContext,
+  brandId: string,
+  requestedLimit = 50,
+  requestedOffset = 0,
+  /** Chat's lookup: these reports only, by id (checked ids), or those with every word in their title. */
+  find?: { ids?: readonly string[]; search?: string },
+): Promise<{ rows: McpReportListItem[]; total: number } | null> {
   if (!auth.organizationId) return null;
 
   const { data: brand, error: brandError } = await supabaseAdmin
@@ -4114,18 +5250,35 @@ export async function listReportsFor(
   const limit = Number.isFinite(requestedLimit)
     ? Math.min(Math.max(Math.trunc(requestedLimit), 1), 100)
     : 50;
-  const { data, error } = await supabaseAdmin
-    .from('reports')
-    .select(
-      'id, brand_id, title, template, date_from, date_to, created_at, brands!inner(organization_id)',
-    )
-    .eq('brand_id', brandId)
-    .eq('brands.organization_id', auth.organizationId)
-    .order('created_at', { ascending: false })
-    .limit(limit);
-  if (error) throw new Error(error.message);
+  const offset = Math.max(Math.trunc(requestedOffset), 0);
+  const organizationId = auth.organizationId;
+  const words = searchWords(find?.search);
+  if (find && (find.ids?.length === 0 || (find.search !== undefined && !words.length))) {
+    return { rows: [], total: 0 };
+  }
+  const matching = (head = false) => {
+    let query = supabaseAdmin
+      .from('reports')
+      .select(
+        'id, brand_id, title, template, date_from, date_to, created_at, brands!inner(organization_id)',
+        { count: 'exact', head },
+      )
+      .eq('brand_id', brandId)
+      .eq('brands.organization_id', organizationId);
+    if (find?.ids) query = query.in('id', [...find.ids]);
+    // Each word as an escaped pattern: the text is data, never part of the filter's syntax.
+    for (const word of words) query = query.ilike('title', containsPattern(word));
+    return query;
+  };
+  const { rows, total } = await pageRows(
+    await matching()
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(offset, offset + limit - 1),
+    () => matching(true),
+  );
 
-  return (data ?? []).map((row) => ({
+  const page = rows.map((row) => ({
     id: row.id as string,
     brand_id: row.brand_id as string,
     title: row.title as string,
@@ -4134,6 +5287,27 @@ export async function listReportsFor(
     date_to: row.date_to as string,
     created_at: row.created_at as string,
   }));
+  return { rows: page, total };
+}
+
+/**
+ * The brand's saved reports by the ids or title words a person named, for
+ * Chat (the owner's plan of 2026-11-16, item 2), newest first. Only this
+ * brand of the caller's organization: an id of another brand or workspace
+ * is not found. Null for a brand outside the caller's organization or access.
+ */
+export async function lookUpReportsFor(
+  auth: McpAuthContext,
+  params: { brandId: string; ids?: readonly string[]; search?: string; offset?: number },
+): Promise<LookupResult<'reports', McpReportListItem> | null> {
+  if (!(await brandAllowed(auth, params.brandId))) return null;
+  const lookup = await lookUpBy(LOOKUP_WORDS.reports, params, (find) =>
+    reportsPageFor(auth, params.brandId, find.limit, find.offset, {
+      ids: find.ids,
+      search: find.search,
+    }),
+  );
+  return lookup ? asLookup('reports', lookup) : null;
 }
 
 export interface McpReportDetail extends McpReportListItem {

@@ -26,7 +26,8 @@ export interface GscSuggestionSourceData {
  */
 export interface GaSuggestionSourceData {
   landingPage: string;
-  kind: 'revenue_blind_spot' | 'ai_momentum';
+  /** `picked`: a page the person picked in Find New Prompts (owner, 2026-12-22). */
+  kind: 'revenue_blind_spot' | 'ai_momentum' | 'picked';
   rank: number;
   sessions: number;
   keyEvents: number;
@@ -51,6 +52,8 @@ export interface CatalogSuggestionSourceData {
   /** The round price most of its products sell under. */
   priceUnder: number | null;
   currency: string | null;
+  /** A focus category's, or one whose turn it was (scale PR 24); absent before. */
+  slot?: 'focus' | 'rotation';
 }
 
 /**
@@ -67,6 +70,13 @@ export interface CatalogProductSuggestionSourceData {
   /** Tracked prompts whose AI shopping cards showed it, in the last 30 days. */
   cardPrompts: number;
   orders: number;
+  /**
+   * A comparison (scale PR 23): the other product of the same category it is
+   * asked against, both selling or both shown on AI shopping cards (`basis`).
+   * Absent on a question about one product.
+   */
+  pairWith?: { product: string; productId: string; cardPrompts: number; orders: number };
+  basis?: 'orders' | 'cards';
 }
 
 /**
@@ -81,12 +91,49 @@ export interface BusinessHubSuggestionSourceData {
   enteredAt: string;
 }
 
+/**
+ * A follow-up question ChatGPT suggested after the brand's tracked answers
+ * (#3530; 00652): the question as ChatGPT put it, and how many answers in the
+ * last 30 days suggested it.
+ */
+export interface ChatGptFollowUpSuggestionSourceData {
+  question: string;
+  answers: number;
+}
+
+/**
+ * A web search ChatGPT ran while answering the brand's tracked prompts,
+ * brought in as it searched it (owner, 2026-12-24; 00683): the search, how
+ * many answers in the last 30 days ran it, how many of the brand's prompts
+ * it ran for and one of them.
+ */
+export interface ChatGptFanoutSuggestionSourceData {
+  query: string;
+  answers: number;
+  prompts: number;
+  examplePrompt: string | null;
+}
+
+/**
+ * A prompt written for a group of a keyword import's keywords (#3645): the
+ * group, by its key and its name, and the keywords the prompt covers.
+ */
+export interface KeywordImportSuggestionSourceData {
+  group: string;
+  groupLabel: string;
+  keywords: string[];
+  coversMore: number;
+}
+
 export type SuggestionSourceData =
   | GscSuggestionSourceData
   | GaSuggestionSourceData
   | CatalogSuggestionSourceData
   | CatalogProductSuggestionSourceData
-  | BusinessHubSuggestionSourceData;
+  | BusinessHubSuggestionSourceData
+  | ChatGptFollowUpSuggestionSourceData
+  | ChatGptFanoutSuggestionSourceData
+  | KeywordImportSuggestionSourceData;
 
 export type PromptSuggestionSource =
   | 'llm'
@@ -94,7 +141,10 @@ export type PromptSuggestionSource =
   | 'gsc'
   | 'ga'
   | 'catalog'
-  | 'business_hub';
+  | 'business_hub'
+  | 'chatgpt'
+  | 'fanout'
+  | 'keyword_import';
 
 interface SourceCarrier {
   source: PromptSuggestionSource;
@@ -110,7 +160,9 @@ interface SourceCarrier {
  * there.
  */
 export function gscSourceData(s: SourceCarrier): GscSuggestionSourceData | null {
-  return s.source === 'gsc' && s.sourceData && 'query' in s.sourceData ? s.sourceData : null;
+  return s.source === 'gsc' && s.sourceData && 'query' in s.sourceData
+    ? (s.sourceData as GscSuggestionSourceData)
+    : null;
 }
 
 export function gaSourceData(s: SourceCarrier): GaSuggestionSourceData | null {
@@ -157,6 +209,70 @@ export function businessHubSourceData(s: SourceCarrier): BusinessHubSuggestionSo
  */
 export function fromBusinessHub(s: SourceCarrier): boolean {
   return s.source === 'business_hub';
+}
+
+/** A prompt written for a keyword import's group (#3645). */
+export function keywordImportSourceData(
+  s: SourceCarrier,
+): KeywordImportSuggestionSourceData | null {
+  return s.source === 'keyword_import' &&
+    s.sourceData &&
+    'groupLabel' in s.sourceData &&
+    typeof s.sourceData.groupLabel === 'string' &&
+    Array.isArray((s.sourceData as KeywordImportSuggestionSourceData).keywords)
+    ? (s.sourceData as KeywordImportSuggestionSourceData)
+    : null;
+}
+
+/**
+ * From a keyword import: Prompt Suggestions' "Keyword import" filter. By its
+ * source alone, like Business Hub's.
+ */
+export function fromKeywordImport(s: SourceCarrier): boolean {
+  return s.source === 'keyword_import';
+}
+
+/** A prompt written from a follow-up question ChatGPT suggested (#3530). */
+export function chatGptFollowUpSourceData(
+  s: SourceCarrier,
+): ChatGptFollowUpSuggestionSourceData | null {
+  return s.source === 'chatgpt' &&
+    s.sourceData &&
+    'question' in s.sourceData &&
+    typeof s.sourceData.question === 'string' &&
+    'answers' in s.sourceData
+    ? s.sourceData
+    : null;
+}
+
+/**
+ * From ChatGPT's follow-up questions: Prompt Suggestions' "ChatGPT follow-ups"
+ * filter. By its source alone, like Business Hub's.
+ */
+export function fromChatGptFollowUps(s: SourceCarrier): boolean {
+  return s.source === 'chatgpt';
+}
+
+/** A web search ChatGPT ran for the brand's prompts, as it searched it. */
+export function chatGptFanoutSourceData(
+  s: SourceCarrier,
+): ChatGptFanoutSuggestionSourceData | null {
+  return s.source === 'fanout' &&
+    s.sourceData &&
+    'query' in s.sourceData &&
+    typeof s.sourceData.query === 'string' &&
+    'prompts' in s.sourceData &&
+    typeof s.sourceData.prompts === 'number'
+    ? (s.sourceData as ChatGptFanoutSuggestionSourceData)
+    : null;
+}
+
+/**
+ * From ChatGPT's fan-out searches: Prompt Suggestions' "ChatGPT fan-outs"
+ * filter. By its source alone, like the follow-ups'.
+ */
+export function fromChatGptFanouts(s: SourceCarrier): boolean {
+  return s.source === 'fanout';
 }
 
 /** Drawn from the brand's catalog, a category or a product: Prompt Suggestions' "Shopping" filter. */
@@ -223,7 +339,12 @@ export function promptSourceData(
   if (product) {
     return {
       kind: 'catalog_product',
-      product_ids: [product.productId],
+      // A comparison keeps both products.
+      product_ids:
+        typeof product.pairWith?.productId === 'string' &&
+        product.pairWith.productId !== product.productId
+          ? [product.productId, product.pairWith.productId]
+          : [product.productId],
       category_id: product.categoryId ?? null,
       category: product.category ? product.category.slice(0, CATEGORY_CHARS) : null,
       suggested_at: s.generatedAt,
@@ -242,6 +363,21 @@ export function promptSourceData(
 }
 
 /**
+ * Whether a write was refused for naming `column` on a database without it
+ * yet (an unknown column) or against its check: the caller writes again
+ * without it, so the prompt is still added.
+ */
+export function columnRefused(
+  error: { code?: string; message?: string } | null | undefined,
+  column: string,
+): boolean {
+  return (
+    ['42703', 'PGRST204', '23514'].includes(error?.code ?? '') &&
+    (error?.message ?? '').includes(column)
+  );
+}
+
+/**
  * A prompt's source the database turned down: one without 00525 has no
  * prompts.source_data (PGRST204 on a write, the web deployed ahead of its
  * migration), or its check refused it (23514). The prompt is then added
@@ -250,10 +386,7 @@ export function promptSourceData(
 export function sourceDataRefused(
   error: { code?: string; message?: string } | null | undefined,
 ): boolean {
-  return (
-    ['42703', 'PGRST204', '23514'].includes(error?.code ?? '') &&
-    (error?.message ?? '').includes('source_data')
-  );
+  return columnRefused(error, 'source_data');
 }
 
 /**

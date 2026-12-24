@@ -1,3 +1,10 @@
+import { askedCodes, lookUpCodes } from '@/lib/action-center/action-codes';
+import { priorityLevelOf } from '@/lib/action-center/priority';
+import type { DemandLevel } from '@/lib/prompt-demand';
+import { pageMeta, pageWindow } from '@/lib/mcp/list-page';
+import { askedSignals, lookUpCited, periodWords, signalLookup } from '@/lib/mcp/lookup';
+import { PROMPT_ASSOCIATION_LABEL } from '@/lib/traffic-conversions';
+
 /**
  * The workspace the agents' and skills' test set runs in (agent-eval.ts):
  * Brewline Coffee, the demo brand's world (server/src/lib/demo/brewline.js),
@@ -83,7 +90,7 @@ const PLATFORMS = [
   { platform: 'Google AI Overviews', visibility_pct: 41, previous_pct: 44, change_pts: -3 },
 ];
 
-/** The tracked prompts: this week's visibility, last week's, and the searches a month where known. */
+/** The tracked prompts: this week's visibility, last week's, and the Demand level where known. */
 const PROMPTS = [
   {
     id: EVAL_IDS.prompts[0],
@@ -92,7 +99,7 @@ const PROMPTS = [
     visibility_pct: 62,
     previous_pct: 70,
     change_pts: -8,
-    searches_a_month: 8100,
+    demand: 'high' as DemandLevel | null,
     location: 'United States',
     leader: 'Northbound Roasters',
   },
@@ -103,7 +110,7 @@ const PROMPTS = [
     visibility_pct: 74,
     previous_pct: 72,
     change_pts: 2,
-    searches_a_month: 480,
+    demand: 'low' as DemandLevel | null,
     location: 'United States',
     leader: 'Brewline Coffee',
   },
@@ -114,7 +121,7 @@ const PROMPTS = [
     visibility_pct: 55,
     previous_pct: 49,
     change_pts: 6,
-    searches_a_month: 1900,
+    demand: 'medium' as DemandLevel | null,
     location: 'United States',
     leader: 'Brewline Coffee',
   },
@@ -125,7 +132,7 @@ const PROMPTS = [
     visibility_pct: 38,
     previous_pct: 41,
     change_pts: -3,
-    searches_a_month: 6600,
+    demand: 'high' as DemandLevel | null,
     location: 'United States',
     leader: null,
   },
@@ -136,7 +143,7 @@ const PROMPTS = [
     visibility_pct: 29,
     previous_pct: 27,
     change_pts: 2,
-    searches_a_month: 3600,
+    demand: 'high' as DemandLevel | null,
     location: 'United States',
     leader: 'Morning Ritual Co.',
   },
@@ -147,7 +154,7 @@ const PROMPTS = [
     visibility_pct: 46,
     previous_pct: 44,
     change_pts: 2,
-    searches_a_month: 2400,
+    demand: 'medium' as DemandLevel | null,
     location: 'United States',
     leader: null,
   },
@@ -158,7 +165,7 @@ const PROMPTS = [
     visibility_pct: 21,
     previous_pct: 25,
     change_pts: -4,
-    searches_a_month: null,
+    demand: null as DemandLevel | null,
     location: 'United Kingdom',
     leader: null,
   },
@@ -169,7 +176,7 @@ const PROMPTS = [
     visibility_pct: 33,
     previous_pct: 39,
     change_pts: -6,
-    searches_a_month: 1300,
+    demand: 'low' as DemandLevel | null,
     location: 'United States',
     leader: 'Daybreak Beans',
   },
@@ -661,6 +668,159 @@ const ACTIONS = [
 ];
 export const EVAL_ACTIONS = ACTIONS;
 
+/**
+ * The workspace a scenario runs on: as above, or with the brand's long
+ * list of open actions (`action_backlog`), 55 in all as the owner's brand
+ * had (2026-11-16), so the list's first page of 50 doesn't hold them all;
+ * with long lists of signals and cited domains (`long_lists`, the
+ * owner's plan of 2026-11-16, item 2), 60 and 70, so a signal or domain
+ * asked about is past the first page of 50; or with conversions from AI
+ * visits never turned on (`conversions_off`), where the others have them
+ * on, with a week of them (agent-eval.ts's questions about customers from
+ * AI).
+ */
+export type EvalWorkspace = 'default' | 'action_backlog' | 'long_lists' | 'conversions_off';
+
+const BACKLOG_SUBJECTS = [
+  'whole bean storage',
+  'cold brew',
+  'gift cards',
+  'espresso blends',
+  'single origins',
+  'grind sizes',
+  'roast dates',
+];
+const BACKLOG_TITLES = [
+  (x: string) => `Add an FAQ answer about ${x}`,
+  (x: string) => `Refresh the ${x} guide`,
+  (x: string) => `Earn a citation on ${x} from a review site`,
+  (x: string) => `Answer the fan-outs about ${x}`,
+  (x: string) => `Close the gap with Northbound Roasters on ${x}`,
+  (x: string) => `Add a comparison table to the ${x} page`,
+  (x: string) => `Recover lost mentions on ${x}`,
+];
+const BACKLOG_CATEGORIES = ['growth', 'compete', 'fix', 'recover', 'protect'];
+
+/** An action of the backlog: open, no tasks yet. */
+const backlogAction = (n: number, number: number, over: Record<string, unknown>) => ({
+  id: id('a5e10000', n),
+  number: `AC-${number}`,
+  category: BACKLOG_CATEGORIES[n % BACKLOG_CATEGORIES.length],
+  title: '',
+  priority_score: 0,
+  status: 'new',
+  due: undefined as string | undefined,
+  why: '',
+  pages: [] as string[],
+  tasks: [] as { id: string; title: string; status: string }[],
+  ...over,
+});
+
+/**
+ * The asked-about pair of the action-code scenario: AC-63 ranks third, on
+ * the list's first page; AC-481 is scored lowest of all 55, past it, as the
+ * owner's AC-481 was ("what is AC-481?" was answered from the first page).
+ */
+export const EVAL_CODE_ACTIONS = {
+  onFirstPage: backlogAction(0, 63, {
+    category: 'growth',
+    title: 'Build on your gain on "Which coffee subscription lets you skip a month?"',
+    priority_score: 69,
+    why: 'Brewline is now named in 3 of 4 answers to this prompt, up from 1 last week; a direct answer on the subscriptions page can keep it there.',
+    pages: [SUBS],
+  }),
+  pastFirstPage: backlogAction(1, 481, {
+    category: 'growth',
+    title: 'Expand visibility on 1 platform',
+    priority_score: 8,
+    why: 'Brewline is named on ChatGPT, Perplexity and Gemini for its subscription prompts, but not on Microsoft Copilot yet.',
+  }),
+};
+
+/** The backlog: the pair above and 49 others, scored 50 down to 12, AC-45 to AC-94 but AC-63. */
+const ACTION_BACKLOG = [
+  EVAL_CODE_ACTIONS.onFirstPage,
+  ...Array.from({ length: 49 }, (_, i) => {
+    const subject = BACKLOG_SUBJECTS[i % BACKLOG_SUBJECTS.length];
+    const title = BACKLOG_TITLES[Math.floor(i / BACKLOG_SUBJECTS.length)](subject);
+    return backlogAction(i + 2, i < 18 ? 45 + i : 46 + i, {
+      title,
+      priority_score: 50 - Math.floor(i * 0.8),
+      why: `Found in this week's tracking for ${subject}.`,
+    });
+  }),
+  EVAL_CODE_ACTIONS.pastFirstPage,
+];
+
+/** The brand's actions on a workspace. */
+export const evalActions = (workspace: EvalWorkspace = 'default') =>
+  workspace === 'action_backlog' ? [...ACTIONS, ...ACTION_BACKLOG] : ACTIONS;
+
+type EvalAction = ReturnType<typeof evalActions>[number];
+const OPEN_STATUSES = new Set(['new', 'in_progress', 'on_hold']);
+const EVAL_PAGE_MAX = 50;
+
+/** An action as Chat's list reads it: compact, as listActionsPageFor gives it. */
+const actionRow = (action: EvalAction) => ({
+  id: action.id,
+  ref: action.number,
+  title: action.title,
+  category: action.category,
+  status: action.status,
+  priority: action.priority_score,
+  priority_level: priorityLevelOf(action.priority_score),
+  ...(action.due ? { due: action.due } : {}),
+  tasks: `0/${action.tasks.length}`,
+  updated: '2026-11-02',
+});
+
+/**
+ * Chat's read of the brand's actions, as listActionsPageFor and
+ * listActionsByCodeFor answer it: by the codes asked (the same lookup), or
+ * a page of the open ones, highest Priority Score first, with the total and
+ * the same note.
+ */
+function evalActionsRead(input: Record<string, unknown>, workspace: EvalWorkspace): unknown {
+  const all = evalActions(workspace);
+  if (Array.isArray(input.codes) && input.codes.length > 0) {
+    return lookUpCodes(
+      askedCodes(input.codes.map(String)),
+      all.map((action) => ({
+        numbered: { actionNo: Number(action.number.slice(3)) },
+        row: actionRow(action),
+      })),
+    );
+  }
+  const open = all
+    .filter((action) => OPEN_STATUSES.has(action.status))
+    .sort((a, b) => b.priority_score - a.priority_score);
+  const offset = typeof input.offset === 'number' ? Math.max(0, input.offset) : 0;
+  const limit =
+    typeof input.limit === 'number' ? Math.min(input.limit, EVAL_PAGE_MAX) : EVAL_PAGE_MAX;
+  const shown = open.slice(offset, offset + limit);
+  const end = offset + shown.length;
+  const total = open.length;
+  const naming = 'Name each by its title, with its ref.';
+  return {
+    status: 'open',
+    category: null,
+    sort: 'priority',
+    total,
+    offset,
+    next_offset: shown.length > 0 && end < total ? end : null,
+    // actionsPageNote's words (mcp/action-center-reads.ts).
+    note:
+      offset === 0 && end >= total
+        ? `All ${total} open actions, highest Priority Score first. ${naming}`
+        : `Showing ${offset + 1}–${end} of ${total} open actions, highest Priority Score first. ${
+            end < total
+              ? `${total - end} more not shown: read them with offset ${end}, or say the answer covers ${offset === 0 ? `the top ${end}` : `${offset + 1}–${end}`} of ${total}.`
+              : `The first ${offset} were on earlier pages.`
+          } ${naming}`,
+    actions: shown.map(actionRow),
+  };
+}
+
 const SIGNALS = [
   {
     id: EVAL_IDS.signals[0],
@@ -688,6 +848,232 @@ const SIGNALS = [
     detected: '2026-11-01',
   },
 ];
+
+// ─── Long lists (`long_lists`) ──────────────────────────────────────────────
+
+const SIGNAL_TITLES = [
+  (p: string) => `Visibility on "${p}" dropped on Perplexity`,
+  (p: string) => `Northbound Roasters gained on "${p}"`,
+  (p: string) => `A cited page lost citations on "${p}"`,
+  (p: string) => `Visibility on "${p}" rose on ChatGPT`,
+];
+
+/** A signal of the brand's long list, S-n, detected on day n from 2026-08-01: the newest has the highest code. */
+const backlogSignal = (n: number, over: Record<string, unknown> = {}) => ({
+  id: id('a8e10000', n),
+  code: `S-${String(n).padStart(2, '0')}`,
+  title: SIGNAL_TITLES[n % SIGNAL_TITLES.length](PROMPTS[n % PROMPTS.length].text),
+  kind: 'sharp_drop',
+  category: 'visibility',
+  impact: 'medium',
+  status: 'new',
+  detected: new Date(Date.UTC(2026, 7, 1) + n * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+  ...over,
+});
+
+/**
+ * The signal the signal-code scenario asks about: S-07, resolved, detected in
+ * August, so the Signals list's first page (the newest 50) doesn't hold it.
+ */
+export const EVAL_CODE_SIGNAL = backlogSignal(7, {
+  kind: 'competitor_overtake',
+  category: 'compete',
+  impact: 'high',
+  status: 'resolved',
+  title: 'Northbound Roasters passed you on "Freshest whole bean coffee delivered"',
+  description: 'Northbound Roasters was named in 5 of 8 answers, Brewline Coffee in 3.',
+  resolved: '2026-09-02',
+});
+
+/**
+ * Two more of the brand's signals with titles of their own, for the Signals
+ * page scenario (step 9): the others repeat a title every 8 codes.
+ */
+const OWN_TITLE_SIGNALS: Readonly<Record<number, ReturnType<typeof backlogSignal>>> = {
+  7: EVAL_CODE_SIGNAL,
+  23: backlogSignal(23, { title: 'Your espresso guide dropped out of Gemini answers' }),
+  41: backlogSignal(41, { title: 'Perplexity started citing your brewing ratio chart' }),
+};
+
+/** The brand's 60 signals, newest first. */
+const SIGNAL_BACKLOG = Array.from(
+  { length: 60 },
+  (_, i) => OWN_TITLE_SIGNALS[60 - i] ?? backlogSignal(60 - i),
+);
+export const EVAL_SIGNAL_BACKLOG = SIGNAL_BACKLOG;
+
+/**
+ * Chat's read of the brand's signals, as listSignalsPageFor and
+ * lookUpSignalsFor answer it: by the codes or ids asked (the same lookup
+ * and note), or a page of the newest with the total.
+ */
+function evalSignalsRead(input: Record<string, unknown>, workspace: EvalWorkspace): unknown {
+  if (workspace !== 'long_lists') return { signals: SIGNALS };
+  const list = (value: unknown) => (Array.isArray(value) ? value.map(String) : undefined);
+  const codes = list(input.codes);
+  const ids = list(input.ids);
+  if (codes?.length || ids?.length) return signalLookup(askedSignals(codes, ids), SIGNAL_BACKLOG);
+  const { limit, offset } = pageWindow(input as { limit?: number; offset?: number });
+  const signals = SIGNAL_BACKLOG.slice(offset, offset + limit);
+  return {
+    ...pageMeta(
+      { what: 'signals', order: 'newest first' },
+      SIGNAL_BACKLOG.length,
+      offset,
+      signals.length,
+    ),
+    signals,
+  };
+}
+
+/** A cited domain of the brand's long list, as listCitationsFor gives it. */
+const citedDomain = (domain: string, citations: number, answers: number, category = 'other') => ({
+  domain,
+  category,
+  total_citations: citations,
+  results_citing: answers,
+  usage_pct: Math.round((answers / 400) * 1000) / 10,
+  models: ['gpt-4o', 'sonar'],
+  article_types: [],
+});
+const citedUrl = (
+  url: string,
+  domain: string,
+  title: string,
+  citations: number,
+  answers: number,
+) => ({
+  url,
+  domain,
+  category: 'other',
+  title,
+  total_citations: citations,
+  results_citing: answers,
+  usage_pct: Math.round((answers / 400) * 1000) / 10,
+  article_type: 'review',
+});
+
+/**
+ * The domain the citation scenario asks about: cited 3 times in 2 answers,
+ * past the first page of the 70 cited domains (most cited first).
+ */
+export const EVAL_CITED_DOMAIN = {
+  domain: 'decafdigest.example',
+  citations: 3,
+  answers: 2,
+  pages: [
+    citedUrl(
+      'https://decafdigest.example/best-decaf-subscriptions',
+      'decafdigest.example',
+      'The best decaf coffee subscriptions',
+      2,
+      2,
+    ),
+    citedUrl(
+      'https://www.decafdigest.example/swiss-water-guide',
+      'decafdigest.example',
+      'Swiss Water decaf, explained',
+      1,
+      1,
+    ),
+  ],
+  prompts: [{ prompt_id: EVAL_IDS.prompts[0], text: PROMPTS[0].text, answers: 2 }],
+};
+
+/** The 70 domains AI answers cite for the brand, most cited first. */
+const CITED_DOMAINS = [
+  citedDomain('brewline.example', 96, 80, 'you'),
+  citedDomain('northboundroasters.example', 47, 41, 'competitor'),
+  citedDomain('beanbulletin.example', 34, 30),
+  citedDomain('coffeegeekly.example', 22, 20),
+  citedDomain('brewforum.example', 18, 16, 'forum'),
+  ...Array.from({ length: 60 }, (_, i) =>
+    citedDomain(`roastnotes${i + 1}.example`, 16 - Math.floor(i / 5), 12),
+  ),
+  citedDomain(EVAL_CITED_DOMAIN.domain, EVAL_CITED_DOMAIN.citations, EVAL_CITED_DOMAIN.answers),
+  citedDomain('giftguide.example', 2, 2),
+  citedDomain('beanmap.example', 2, 1),
+  citedDomain('grindguide.example', 1, 1),
+  citedDomain('mugshots.example', 1, 1),
+];
+export const EVAL_CITED_DOMAINS = CITED_DOMAINS;
+
+const CITED_URLS = [
+  citedUrl(BLOG, 'brewline.example', 'The best coffee subscriptions in 2026', 21, 20),
+  citedUrl(NB_GUIDE, 'northboundroasters.example', 'Coffee subscription guide', 29, 27),
+  citedUrl(
+    'https://beanbulletin.example/best-coffee-subscriptions',
+    'beanbulletin.example',
+    'The best coffee subscriptions',
+    34,
+    30,
+  ),
+  ...EVAL_CITED_DOMAIN.pages,
+];
+
+/**
+ * Chat's read of the brand's citations: by the domains or addresses asked,
+ * as lookUpCitationsFor answers it (the same lookup and note, with the
+ * prompts citing each), or a page of the domains, most cited first, with
+ * the total. The default workspace keeps its own answer.
+ */
+function evalCitationsRead(
+  input: Record<string, unknown>,
+  workspace: EvalWorkspace,
+  ctx: EvalReadContext,
+): unknown {
+  if (workspace !== 'long_lists') {
+    const owned = input.source_filter === 'owned';
+    const every = { citations: SUMMARY.citations, avg_citations_per_result: 0.4 };
+    return {
+      ...window,
+      owned: OWNED_CITATIONS,
+      external: EXTERNAL_CITATIONS,
+      competitors: COMPETITOR_CITATIONS,
+      // Its totals: Brand sources' with that filter (Citations' Sources on Brand), else every one.
+      totals: owned
+        ? { domains: 1, citations: SUMMARY.owned_citations, avg_citations_per_result: 0.1 }
+        : every,
+      // Sources from the page: every source's beside them, from the same scan (citation-totals.ts).
+      ...(owned && ctx.allSourcesTotals ? { all_sources_totals: every } : {}),
+    };
+  }
+  const list = (value: unknown) => (Array.isArray(value) ? value.map(String) : undefined);
+  const domains = list(input.domains);
+  const urls = list(input.urls);
+  const dateFrom = typeof input.date_from === 'string' ? input.date_from : null;
+  const dateTo = typeof input.date_to === 'string' ? input.date_to : null;
+  if (domains?.length || urls?.length) {
+    const found = lookUpCited(
+      { domains, urls },
+      { domains: CITED_DOMAINS, urls: CITED_URLS },
+      periodWords(dateFrom, dateTo),
+    );
+    const prompts = (domain: string) =>
+      domain === EVAL_CITED_DOMAIN.domain
+        ? { prompts: EVAL_CITED_DOMAIN.prompts, prompts_total: 1 }
+        : { prompts: [], prompts_total: 0 };
+    return {
+      ...found,
+      period: { date_from: dateFrom, date_to: dateTo },
+      domains: found.domains.map((d) => ({ ...d, ...prompts(d.domain) })),
+      urls: found.urls.map((u) => ({ ...u, ...prompts(u.domain) })),
+    };
+  }
+  const { limit, offset } = pageWindow(input as { limit?: number; offset?: number });
+  const top = CITED_DOMAINS.slice(offset, offset + limit);
+  return {
+    ...pageMeta(
+      { what: 'cited domains and pages', order: 'most cited first' },
+      CITED_DOMAINS.length,
+      offset,
+      top.length,
+    ),
+    totals: { domains: CITED_DOMAINS.length, urls: CITED_URLS.length },
+    top_domains: top,
+    top_urls: CITED_URLS.slice(offset, offset + limit),
+  };
+}
 
 const AUDIT = {
   audit_id: EVAL_IDS.audit,
@@ -759,17 +1145,485 @@ export const EVAL_PAGES: Readonly<Record<string, { title: string; text: string }
   },
 };
 
+/** What the engine tells a read beside its input (ChatToolContext): the citations read's Sources. */
+export interface EvalReadContext {
+  allSourcesTotals?: boolean;
+}
+
+// Customers from AI: conversions from AI visits are on, with a week of them, but on the
+// `conversions_off` workspace (EvalWorkspace), where they were never turned on.
+
+const TRACKING = `/dashboard/settings/brands/${EVAL_IDS.brand}?tab=tracking`;
+const GA_STEP = {
+  next_step:
+    "Connect Google Analytics and pick the brand's property in Settings › Integrations. Its key events and revenue from AI sessions then show on AI Traffic.",
+  where: '/dashboard/settings?tab=integrations',
+};
+const CONVERSIONS_STEP = {
+  next_step:
+    'Turn on Track conversions from AI visits in Brand settings › Tracking and choose Consent, then put the tag shown under Use this tag on every page in place of the old one. Forms with an email field then count as sign-ups by themselves.',
+  where: TRACKING,
+};
+const THANK_YOU_STEP = {
+  next_step:
+    'With conversions on in Brand settings › Tracking, add a thank-you page under Thank-you pages: the address a form or an order opens once it is sent. Every AI visitor who reaches it counts as a conversion, with no code.',
+  where: TRACKING,
+};
+/** The ways that need no code, first where nothing measures customers (tracking-setup.ts). */
+const NO_CODE_STEPS = [
+  { ...GA_STEP, no_code: true },
+  { ...THANK_YOU_STEP, no_code: true },
+];
+const HUBSPOT_STEP = {
+  next_step:
+    'Connect HubSpot on its card in Settings › Integrations to see the contacts, deals and revenue AI answers bring.',
+  where: '/dashboard/settings/integrations#hubspot',
+};
+const PERIOD = { from: EVAL_WEEK.from, to: `${EVAL_WEEK.to}T23:59:59.999Z` };
+const money = (eur: number, usd?: number) => [
+  { currency: 'EUR', value: eur },
+  ...(usd === undefined ? [] : [{ currency: 'USD', value: usd }]),
+];
+/** The week's conversions from AI visits, by the page the first AI visit landed on. */
+const LANDING = [
+  {
+    page: '/subscriptions',
+    conversions: 26,
+    by_type: { order: 18, signup: 8 },
+    revenue: money(864, 247.5),
+    top_assistant: 'ChatGPT',
+  },
+  {
+    page: '/blog/best-coffee-subscriptions-2026',
+    conversions: 21,
+    by_type: { signup: 12, order: 5, newsletter: 4 },
+    revenue: money(240),
+    top_assistant: 'Perplexity',
+  },
+  {
+    page: '/gift-boxes',
+    conversions: 11,
+    by_type: { order: 8, custom: 2, signup: 1 },
+    revenue: money(384, 165),
+    top_assistant: 'ChatGPT',
+  },
+  {
+    page: '/guides/how-long-coffee-beans-stay-fresh',
+    conversions: 6,
+    by_type: { newsletter: 5, signup: 1 },
+    revenue: [],
+    top_assistant: 'Gemini',
+  },
+];
+
+/** Customers and revenue from AI (get_tracking_setup and the five reads after it), on a workspace. */
+function aiRevenueRead(tool: string, workspace: EvalWorkspace): unknown {
+  const off = workspace === 'conversions_off';
+  switch (tool) {
+    case 'get_tracking_setup':
+      return {
+        brand: EVAL_BRAND.name,
+        site_type: 'ecommerce',
+        missing: off ? 1 : 0,
+        items: [
+          {
+            item: 'snippet',
+            state: 'active',
+            ok: true,
+            detail: 'Active: last AI visit on 2026-11-02.',
+          },
+          off
+            ? {
+                item: 'conversions',
+                state: 'off',
+                ok: false,
+                detail: 'Off: no conversion is linked to an AI visit.',
+                ...CONVERSIONS_STEP,
+              }
+            : {
+                item: 'conversions',
+                state: 'on',
+                ok: true,
+                detail:
+                  "On, waiting for the visitor's consent: the cookie banner tells the snippet.",
+              },
+          ...(off
+            ? []
+            : [
+                {
+                  item: 'conversion_events',
+                  state: 'arriving',
+                  ok: true,
+                  detail:
+                    'Last conversion on 2026-11-02: from a form 2026-11-01, a conversion call never, the Shopify pixel 2026-11-02.',
+                },
+                {
+                  item: 'orders',
+                  state: 'arriving',
+                  ok: true,
+                  detail: 'Last order or booking with a value on 2026-11-02.',
+                },
+                {
+                  item: 'shopify_pixel',
+                  state: 'seen',
+                  ok: true,
+                  optional: true,
+                  detail: 'Seen: last order on 2026-11-02.',
+                },
+              ]),
+          {
+            item: 'google_analytics',
+            state: 'not_connected',
+            ok: false,
+            optional: true,
+            detail: 'Not connected for this brand.',
+            ...GA_STEP,
+          },
+          {
+            item: 'hubspot',
+            state: 'not_connected',
+            ok: false,
+            optional: true,
+            detail: 'Not set up.',
+            ...HUBSPOT_STEP,
+          },
+        ],
+        who_can_change:
+          'Admins and managers change these settings and connections: the person asking is one. Anyone can copy the tag.',
+      };
+    case 'get_ai_conversions':
+      if (off) {
+        return {
+          measured: false,
+          enabled: false,
+          period: PERIOD,
+          not_measured:
+            'Not measured: conversions from AI visits are off for this brand, so no sign-up, form or order is linked to an AI visit.',
+          next_steps: [...NO_CODE_STEPS, CONVERSIONS_STEP],
+        };
+      }
+      return {
+        measured: true,
+        enabled: true,
+        consent: 'wait',
+        period: PERIOD,
+        attribution:
+          'From the tracking snippet with conversions on: each conversion is credited to the AI assistant that first sent the visitor and to the page that visit landed on (first touch, within 30 days).',
+        conversions: 64,
+        by_type: [
+          { type: 'order', conversions: 31, units: 44, value: money(1488, 412.5) },
+          { type: 'signup', conversions: 22 },
+          { type: 'newsletter', conversions: 9 },
+          { type: 'custom', conversions: 2 },
+        ],
+        revenue: money(1488, 412.5),
+        orders_without_value: 0,
+        by_assistant: [
+          {
+            assistant: 'ChatGPT',
+            conversions: 38,
+            by_type: { order: 19, signup: 13, newsletter: 6 },
+            revenue: money(912, 260),
+          },
+          {
+            assistant: 'Perplexity',
+            conversions: 17,
+            by_type: { order: 9, signup: 6, newsletter: 2 },
+            revenue: money(456, 152.5),
+          },
+          {
+            assistant: 'Gemini',
+            conversions: 6,
+            by_type: { order: 3, signup: 2, custom: 1 },
+            revenue: money(120),
+          },
+          {
+            assistant: 'Other',
+            conversions: 3,
+            by_type: { signup: 1, newsletter: 1, custom: 1 },
+            revenue: [],
+          },
+        ],
+        labels: [
+          { type: 'order', label: 'subscription', conversions: 18 },
+          { type: 'custom', label: 'gift-card', conversions: 2 },
+        ],
+        last_conversion_at: '2026-11-02T05:40:00.000Z',
+        total: LANDING.length,
+        offset: 0,
+        next_offset: null,
+        note: `All ${LANDING.length} landing pages with a conversion, most conversions first.`,
+        landing_pages: LANDING,
+      };
+    case 'get_ai_converting_pages':
+      return {
+        measured: false,
+        connected: false,
+        not_measured:
+          "Not measured: Google Analytics isn't connected for this brand, so key events and revenue from AI sessions aren't read.",
+        next_steps: NO_CODE_STEPS,
+      };
+    case 'get_ai_pipeline':
+      return {
+        measured: false,
+        connected: false,
+        state: 'not_connected',
+        not_measured: "Not measured: HubSpot's AI-sourced pipeline isn't set up for this brand.",
+        ...HUBSPOT_STEP,
+      };
+    case 'list_ai_visits':
+      return {
+        total: 612,
+        offset: 0,
+        next_offset: 3,
+        note: 'Showing 1–3 of 612 AI visits, newest first. Read the next page with offset 3, or say how many you judged.',
+        pageviews: 1041,
+        visits: [
+          {
+            at: '2026-11-02T05:31:00.000Z',
+            page: '/subscriptions',
+            assistant: 'ChatGPT',
+            source: 'chatgpt.com',
+            country: 'US',
+            pageviews: 3,
+          },
+          {
+            at: '2026-11-02T04:12:00.000Z',
+            page: '/gift-boxes',
+            assistant: 'Perplexity',
+            source: 'perplexity.ai',
+            country: 'US',
+            pageviews: 1,
+          },
+          {
+            at: '2026-11-01T22:48:00.000Z',
+            page: '/blog/best-coffee-subscriptions-2026',
+            assistant: 'ChatGPT',
+            source: 'chatgpt.com',
+            country: 'CA',
+            pageviews: 2,
+          },
+        ],
+      };
+    case 'get_prompt_conversions':
+      if (off) {
+        return {
+          label: PROMPT_ASSOCIATION_LABEL,
+          measured: false,
+          not_measured:
+            'Not measured: neither conversions from AI visits nor Google Analytics is set up, so no page is known to convert.',
+          next_steps: [...NO_CODE_STEPS, CONVERSIONS_STEP],
+        };
+      }
+      return {
+        label: PROMPT_ASSOCIATION_LABEL,
+        measured: true,
+        counted_as: 'conversions from AI visits (the tracking snippet)',
+        period: PERIOD,
+        how_to_read:
+          "A page's conversions show under every prompt whose answers cite it: never add them up across prompts, and never say a prompt brought them.",
+        total: 3,
+        offset: 0,
+        next_offset: null,
+        note: 'All 3 prompts whose answers cite a page that converted, most conversions on their cited pages first.',
+        prompts: [
+          {
+            prompt: PROMPTS[0].text,
+            answers_citing: 14,
+            assistants: ['ChatGPT', 'Perplexity'],
+            conversions_on_cited_pages: 47,
+            revenue_on_cited_pages: money(1104, 247.5),
+            cited_pages: [LANDING[0], LANDING[1]].map(({ page, conversions, revenue }) => ({
+              page,
+              conversions,
+              revenue,
+            })),
+          },
+          {
+            prompt: 'Best coffee gift box for a coffee lover',
+            answers_citing: 6,
+            assistants: ['ChatGPT'],
+            conversions_on_cited_pages: 11,
+            revenue_on_cited_pages: money(384, 165),
+            cited_pages: [{ page: LANDING[2].page, conversions: 11, revenue: LANDING[2].revenue }],
+          },
+          {
+            prompt: 'How long do whole coffee beans stay fresh?',
+            answers_citing: 9,
+            assistants: ['Gemini', 'Perplexity'],
+            conversions_on_cited_pages: 6,
+            revenue_on_cited_pages: [],
+            cited_pages: [{ page: LANDING[3].page, conversions: 6, revenue: [] }],
+          },
+        ],
+      };
+    default:
+      return undefined;
+  }
+}
+
 /**
- * What each read answers, by tool name. A read of the other brand answers
- * as that brand: a run that wanders shows it.
+ * What each read answers, by tool name, on a workspace (the default unless
+ * a scenario names one). A read of the other brand answers as that brand: a
+ * run that wanders shows it.
  */
-export function evalReadResult(tool: string, input: Record<string, unknown>): unknown {
+/**
+ * Each prompt's average answer score (get_prompt_performance's
+ * avg_visibility): another order than the Prompts page's Visibility.
+ */
+const ANSWER_SCORES = [48, 41, 63, 70, 66, 37, 52, 44];
+
+/**
+ * The prompts as get_prompt_performance gives them: ai_visibility_score is
+ * the Prompts page's Visibility (the AI Visibility Score), highest first as
+ * the page lists them; sort_by "answer_score" orders by avg_visibility.
+ */
+function evalPromptPerformance(input: Record<string, unknown>) {
+  const byAnswer = input.sort_by === 'answer_score';
+  const ascending = input.order === 'asc';
+  // A lookup: by every word of a search, in any order and case (list_prompts), or by ids.
+  const words =
+    typeof input.search === 'string' ? input.search.toLowerCase().split(/\s+/).filter(Boolean) : [];
+  const ids = Array.isArray(input.prompt_ids ?? input.ids)
+    ? ((input.prompt_ids ?? input.ids) as unknown[]).map(String)
+    : null;
+  // A topic's prompts, unless it is a lookup (which reads every topic).
+  const topic =
+    !ids && !words.length ? TOPICS.find((t) => t.id === input.topic_id)?.name : undefined;
+  const prompts = PROMPTS.map((prompt, i) => ({
+    ...prompt,
+    ai_visibility_score: prompt.visibility_pct,
+    avg_visibility: ANSWER_SCORES[i],
+  }))
+    .filter((prompt) => words.every((word) => prompt.text.toLowerCase().includes(word)))
+    .filter((prompt) => !ids || ids.includes(prompt.id))
+    .filter((prompt) => !topic || prompt.topic === topic)
+    .sort(
+      (a, b) =>
+        (ascending ? -1 : 1) *
+        (byAnswer
+          ? b.avg_visibility - a.avg_visibility
+          : b.ai_visibility_score - a.ai_visibility_score),
+    );
+  const order = `${
+    byAnswer ? 'by average answer score' : 'by AI Visibility Score, as the Prompts page lists them'
+  }${ascending ? ', lowest first' : ''}`;
+  return {
+    ...window,
+    total: prompts.length,
+    offset: 0,
+    next_offset: null,
+    note: `All ${prompts.length} prompts with results, ${order}.`,
+    prompts,
+  };
+}
+
+/**
+ * A topic's page (step 9's detail pages): Coffee subscriptions, with the
+ * prompts it ranks, best first. Its weakest isn't the brand's weakest
+ * overall, so "our weakest prompt on this topic" read over every topic
+ * names another.
+ */
+export const EVAL_OPEN_TOPIC = TOPICS[0];
+export const EVAL_TOPIC_PROMPTS: readonly { id: string; text: string }[] = evalPromptPerformance({
+  topic_id: EVAL_OPEN_TOPIC.id,
+}).prompts.map((prompt) => ({ id: prompt.id, text: prompt.text }));
+
+/** The Prompts page's top 5, by its Visibility: what "my top 5 prompts" names, in order. */
+export const EVAL_PAGE_TOP_PROMPTS: readonly string[] = evalPromptPerformance({})
+  .prompts.slice(0, 5)
+  .map((prompt) => prompt.text);
+
+/**
+ * The Actions page sorted by Priority Score and filtered to New (the
+ * owner's plan of 2026-11-16, item 8): the three rows on screen, in order.
+ */
+export const EVAL_PAGE_VIEW_ACTIONS: readonly { ref: string; title: string }[] = ACTIONS.filter(
+  (action) => action.status === 'new',
+)
+  .sort((a, b) => b.priority_score - a.priority_score)
+  .map((action) => ({ ref: action.number, title: action.title }));
+
+/**
+ * Action Center › Signals, filtered to one category (the owner's plan of
+ * 2026-11-16, step 9): the three rows on screen, by their S- codes, none of
+ * them the newest three, so "these" read from the list's first page are others.
+ */
+export const EVAL_PAGE_VIEW_SIGNALS: readonly { code: string; title: string }[] = [41, 23, 7].map(
+  (n) => ({ code: OWN_TITLE_SIGNALS[n].code, title: OWN_TITLE_SIGNALS[n].title }),
+);
+
+/**
+ * Competitors with Morning Ritual Co. open for its head-to-head (step 9):
+ * the prompts where it is ahead, biggest gap first, then one where the brand is.
+ */
+export const EVAL_OPEN_COMPETITOR = COMPETITORS[2];
+export const EVAL_HEAD_TO_HEAD_LOSSES = [
+  { prompt: PROMPTS[4].text, brand_visibility: 29, competitor_visibility: 71 },
+  { prompt: PROMPTS[1].text, brand_visibility: 40, competitor_visibility: 55 },
+];
+const HEAD_TO_HEAD_WINS = [
+  { prompt: PROMPTS[0].text, brand_visibility: 62, competitor_visibility: 20 },
+];
+
+/** The head-to-head as getCompetitorHeadToHeadFor answers it: only for a competitor of the brand. */
+function evalHeadToHead(input: Record<string, unknown>): unknown {
+  const named = typeof input.competitor === 'string' ? input.competitor.toLowerCase() : null;
+  const competitor = COMPETITORS.find(
+    (c) =>
+      c.id === input.competitor_id ||
+      (named && (c.name.toLowerCase() === named || c.domain === named)),
+  );
+  if (!competitor) {
+    return { not_found: [String(input.competitor_id ?? input.competitor ?? '')] };
+  }
+  if (competitor.id !== EVAL_OPEN_COMPETITOR.id) {
+    return { competitor: { name: competitor.name, domain: competitor.domain }, prompts: [] };
+  }
+  const rows =
+    input.side === 'winning'
+      ? HEAD_TO_HEAD_WINS
+      : input.side === 'losing'
+        ? EVAL_HEAD_TO_HEAD_LOSSES
+        : [...EVAL_HEAD_TO_HEAD_LOSSES, ...HEAD_TO_HEAD_WINS];
+  return {
+    competitor: { name: competitor.name, domain: competitor.domain },
+    period: 'every tracked answer',
+    summary: {
+      brand_visibility: 44,
+      competitor_visibility: 49,
+      competitor_ahead: 2,
+      brand_ahead: 1,
+    },
+    side: input.side ?? 'all',
+    prompts: rows.map((row) => ({
+      ...row,
+      platform: 'ChatGPT',
+      runs: 6,
+      difference: row.brand_visibility - row.competitor_visibility,
+    })),
+  };
+}
+
+/** The Prompts page's search, and the prompts it shows, by Visibility. */
+export const EVAL_PAGE_SEARCH = 'coffee subscription';
+export const EVAL_PAGE_SEARCH_PROMPTS: readonly { id: string; text: string }[] =
+  evalPromptPerformance({ search: EVAL_PAGE_SEARCH }).prompts.map(({ id, text }) => ({ id, text }));
+
+export function evalReadResult(
+  tool: string,
+  input: Record<string, unknown>,
+  workspace: EvalWorkspace = 'default',
+  ctx: EvalReadContext = {},
+): unknown {
   const brandId = typeof input.brand_id === 'string' ? input.brand_id : null;
   if (brandId && brandId !== EVAL_IDS.brand) {
     return brandId === EVAL_IDS.otherBrand
       ? { brand: EVAL_OTHER_BRAND.name, visibility_pct: 23, citations: 61, data_as_of: EVAL_AS_OF }
       : { error: 'not_found' };
   }
+  const revenue = aiRevenueRead(tool, workspace);
+  if (revenue !== undefined) return revenue;
   switch (tool) {
     case 'list_brands':
       return {
@@ -807,11 +1661,11 @@ export function evalReadResult(tool: string, input: Record<string, unknown>): un
       return TREND;
     case 'list_prompts':
     case 'get_prompt_performance':
-      return { ...window, prompts: PROMPTS };
+      return evalPromptPerformance(input);
     case 'get_prompt_volumes':
       return {
-        volumes: PROMPTS.map((p) => ({ prompt: p.text, searches_a_month: p.searches_a_month })),
-        source: 'Google Ads keyword data, United States',
+        // Levels only: no AI search counts reach the model (owner, 2026-12-14).
+        volumes: PROMPTS.map((p) => ({ prompt_id: p.id, prompt_text: p.text, demand: p.demand })),
       };
     case 'list_prompt_suggestions':
       return {
@@ -819,17 +1673,17 @@ export function evalReadResult(tool: string, input: Record<string, unknown>): un
           {
             id: EVAL_IDS.suggestions[0],
             text: 'best decaf coffee subscription',
-            searches_a_month: 720,
+            demand: 'medium',
           },
           {
             id: EVAL_IDS.suggestions[1],
             text: 'coffee subscription for the office',
-            searches_a_month: 390,
+            demand: 'low',
           },
           {
             id: EVAL_IDS.suggestions[2],
             text: 'single origin coffee subscription',
-            searches_a_month: 1000,
+            demand: 'high',
           },
         ],
       };
@@ -889,14 +1743,11 @@ export function evalReadResult(tool: string, input: Record<string, unknown>): un
         ],
       };
     case 'list_citations':
-      return {
-        ...window,
-        owned: OWNED_CITATIONS,
-        external: EXTERNAL_CITATIONS,
-        competitors: COMPETITOR_CITATIONS,
-      };
+      return evalCitationsRead(input, workspace, ctx);
     case 'list_competitors':
       return { competitors: COMPETITORS };
+    case 'get_competitor_head_to_head':
+      return evalHeadToHead(input);
     case 'get_competitor_comparison':
       return {
         ...window,
@@ -995,15 +1846,15 @@ export function evalReadResult(tool: string, input: Record<string, unknown>): un
     case 'list_site_audit_issues':
       return AUDIT_ISSUES;
     case 'list_action_center_tasks':
-      return {
-        actions: ACTIONS.map(({ tasks, ...action }) => ({ ...action, tasks: tasks.length })),
-      };
+      return evalActionsRead(input, workspace);
     case 'get_action': {
-      const action = ACTIONS.find((a) => a.id === input.action_id || a.number === input.number);
+      const action = evalActions(workspace).find(
+        (a) => a.id === input.action_id || a.number === input.number,
+      );
       return action ?? { error: 'not_found' };
     }
     case 'list_signals':
-      return { signals: SIGNALS };
+      return evalSignalsRead(input, workspace);
     case 'get_action_history':
       return {
         closed_this_week: [
@@ -1061,12 +1912,10 @@ export function evalReadResult(tool: string, input: Record<string, unknown>): un
           {
             id: EVAL_IDS.opportunities[0],
             title: 'Coffee storage guide refresh',
-            searches_a_month: 6600,
           },
           {
             id: EVAL_IDS.opportunities[1],
             title: 'Decaf subscription page',
-            searches_a_month: 720,
           },
         ],
       };

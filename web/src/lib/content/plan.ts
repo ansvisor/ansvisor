@@ -13,7 +13,7 @@
 
 import { opportunityPageType } from './asset-types';
 import { detectPageType, type SiteType } from './page-types';
-import type { DraftMethod, PageType } from './drafts';
+import type { DraftMethod, DraftStatus, PageType } from './drafts';
 import { pageKey } from './sources';
 import type { PriorityLevel } from '@/lib/action-center/priority';
 import { levelOf, logScale, round } from '@/lib/priority-core';
@@ -75,6 +75,12 @@ export interface PlanOpportunity {
   prompts: number;
   /** Its primary asset's type as stored (asset-types.ts): the page type it names. */
   assetType: string | null;
+  /**
+   * Written on demand in the brand's first week (maturity.ts): a Preview,
+   * or one firmed up since. Absent on the others.
+   */
+  preview?: boolean;
+  firmed?: boolean;
 }
 
 /** A draft still being written, to open rather than start another. */
@@ -87,6 +93,12 @@ export interface PlanDraft {
   sourceUrl: string | null;
   /** The Action Center task it was sent as (Start's Team), and who it is assigned to. */
   actionId: string | null;
+  /** For the row's dot (lib/page-dots.ts): its status, the Content Agent writing it, */
+  status?: DraftStatus;
+  writing?: boolean;
+  /** its latest send to the CMS failed, and its task's due date (YYYY-MM-DD). */
+  sendFailed?: boolean;
+  dueDate?: string | null;
   assignee: { id: string; name: string } | null;
 }
 
@@ -120,6 +132,9 @@ export interface PlanRow {
   draft: PlanDraft | null;
   /** Marked as a priority: at the top of the list, tagged. */
   priority: boolean;
+  /** Its opportunity is a Preview, or was firmed up from one (maturity.ts). */
+  preview?: boolean;
+  firmed?: boolean;
 }
 
 /**
@@ -407,6 +422,8 @@ export function buildPlan({
       opportunityId: o.id,
       draft: draftFor(o.id, create ? null : o.targetPage),
       priority: false,
+      ...(o.preview ? { preview: true } : {}),
+      ...(o.firmed ? { firmed: true } : {}),
     });
     if (key && !create) pagesTaken.add(key);
   }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   BarChart3,
   Check,
@@ -56,6 +56,8 @@ import type { SignalWhere } from '@/lib/signals/where';
 import { groupLead, groupStatus, groupWhere, type SignalGroup } from '@/lib/signals/group';
 import { formatRelative } from '@/lib/format-relative';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
+import { signalCode } from '@/lib/signals/signal-code';
 
 // Kept here for the pages that import it with the table.
 export { isSuperseded };
@@ -253,7 +255,7 @@ export function SignalWhereLine({
           aria-hidden="true"
           className={cn(
             'min-w-0 truncate text-xs text-muted-foreground',
-            engines.size > 0 && 'ml-1',
+            engines.size > 0 && 'ms-1',
           )}
         >
           {locations.join(' · ')}
@@ -324,16 +326,17 @@ function SignalMenu({
 
 function DetectedCell({ iso }: { iso: string }) {
   const tCommon = useTranslations('common');
+  const locale = intlLocaleOf(useLocale());
   const detected = new Date(iso);
   return (
     <TableCell>
       <p className="text-xs tabular-nums">
-        {detected.toLocaleDateString('en-US', {
+        {detected.toLocaleDateString(locale, {
           month: 'short',
           day: 'numeric',
         })}
         {', '}
-        {detected.toLocaleTimeString('en-US', {
+        {detected.toLocaleTimeString(locale, {
           hour: 'numeric',
           minute: '2-digit',
         })}
@@ -389,8 +392,10 @@ export function SignalTable({
   const isBusy = (signals: Signal[]) => signals.some((s) => busyIds.has(s.id));
 
   return (
-    <div className="overflow-x-auto rounded-lg border bg-card">
-      <Table>
+    // On the list's card (owner, 11 Dec 2026): the rows scroll inside it under
+    // a header that stays, so the card's filters stay in view down the list.
+    <div data-slot="signal-table">
+      <Table stickyHeader scrollHint>
         <TableHeader>
           <TableRow>
             <TableHead className="text-xs">{t('table.signal')}</TableHead>
@@ -433,7 +438,14 @@ export function SignalTable({
                       <SignalKindIcon kind={lead.kind} category={lead.category} />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{texts.title}</p>
+                      <p className="flex min-w-0 items-baseline gap-1.5 text-sm font-medium">
+                        <span className="truncate">{texts.title}</span>
+                        {signalCode(lead) && (
+                          <span className="shrink-0 text-[11px] font-normal text-muted-foreground/70">
+                            {signalCode(lead)}
+                          </span>
+                        )}
+                      </p>
                       <p className="truncate text-xs text-muted-foreground">{texts.description}</p>
                       {isGroup && (
                         <button
@@ -504,7 +516,7 @@ export function SignalTable({
                     onClick={() => onSelect(signal)}
                   >
                     <TableCell className="max-w-[360px]">
-                      <p className="truncate pl-11 text-xs">
+                      <p className="truncate ps-11 text-xs">
                         {topic ? t('grouped.topic', { topic }) : t('grouped.noTopic')}
                       </p>
                     </TableCell>

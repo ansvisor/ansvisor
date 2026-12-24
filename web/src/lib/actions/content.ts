@@ -7,7 +7,18 @@ import { apiFailure, type ApiFailure } from '@/lib/api-failure';
 import type { ContentUsage } from '@/lib/content-usage';
 import { assertWritable } from '@/lib/subscription-guard';
 import type { NoPlanMark } from '@/lib/billing/no-plan';
-import type { QuestionVolume } from '@/lib/content/question-volume';
+import { workflowDestination, type WorkflowDestination } from '@/lib/content/workflow-destination';
+import type { OpportunityMaturity } from '@/lib/content/maturity';
+import type { OpportunityStageCounts } from '@/lib/content/opportunity-stage';
+import type { FunnelStage } from '@/lib/funnel-stages';
+import {
+  WEBHOOK_DELIVERY_LIST_LIMIT,
+  deliveriesSince,
+  toDeliveryDetail,
+  toDeliverySummary,
+  type WebhookDeliveryDetail,
+  type WebhookDeliverySummary,
+} from '@/lib/content/webhook-deliveries';
 
 const AEO_SERVER_URL = API_BASE_URL;
 
@@ -41,6 +52,8 @@ export interface OnDemandRequest {
   idea?: string | null;
   /** One page of AI Traffic's Pages section (AT-006 part B3), as a path: one opportunity. */
   pagePath?: string | null;
+  /** One funnel stage's needs (owner, 2026-12-13); none for every stage. */
+  stage?: FunnelStage | null;
   /** One per submit, so a double click or a retried request starts one job. */
   idempotencyKey: string;
 }
@@ -167,6 +180,12 @@ export async function getOpportunities(
     /** Suggested on or after / before (ISO), CONTENT-002. */
     createdFrom?: string;
     createdTo?: string;
+    /** '1' leaves out new pages whose topic the site already has pages like (item 10). */
+    hideOnSite?: string;
+    /** A funnel stage of its question's intent, or `none` (opportunity-stage.ts). */
+    stage?: string;
+    /** '1' also counts them by stage, the stage filter aside: the page's stage row. */
+    withStages?: string;
     limit?: number;
     offset?: number;
     sort?: string;
@@ -174,12 +193,27 @@ export async function getOpportunities(
 ): Promise<{
   opportunities: ContentOpportunity[];
   total: number;
+  /**
+   * The ones still to do (not done, dismissed or archived) among them, for
+   * "Available"; with a status picked, that status's count. Older APIs send none.
+   */
+  open?: number;
   aggregates: {
     avgScore: number;
     highImpactCount: number;
     sentCount: number;
     signalCount: number;
   };
+  /**
+   * Whether the brand's opportunities are a Preview or were firmed up lately
+   * (maturity.ts), read with the list; null says nothing. Older APIs send none.
+   */
+  maturity?: OpportunityMaturity | null;
+  /**
+   * With `withStages`, how many each stage holds under the other filters;
+   * null when they couldn't be counted. Older APIs send none.
+   */
+  stages?: OpportunityStageCounts | null;
 }> {
   const session = await getSession();
 
@@ -193,6 +227,9 @@ export async function getOpportunities(
   if (filters?.source) params.set('source', filters.source);
   if (filters?.createdFrom) params.set('created_from', filters.createdFrom);
   if (filters?.createdTo) params.set('created_to', filters.createdTo);
+  if (filters?.hideOnSite) params.set('hide_on_site', filters.hideOnSite);
+  if (filters?.stage) params.set('stage', filters.stage);
+  if (filters?.withStages) params.set('with_stages', filters.withStages);
   if (filters?.limit) params.set('limit', String(filters.limit));
   if (filters?.offset) params.set('offset', String(filters.offset));
   if (filters?.sort) params.set('sort', filters.sort);
@@ -211,6 +248,24 @@ export async function getOpportunities(
   }
 
   return res.json();
+}
+
+/**
+ * Content's Board (?view=board): each status's first opportunities and its
+ * count, read side by side in one call, since a page's server actions run
+ * one at a time. The filters are the list's, without its status.
+ */
+export async function getOpportunityColumns(
+  brandId: string,
+  filters: Omit<NonNullable<Parameters<typeof getOpportunities>[1]>, 'status' | 'offset' | 'limit'>,
+  columns: { status: string; limit: number }[],
+): Promise<{ status: string; opportunities: ContentOpportunity[]; total: number }[]> {
+  return Promise.all(
+    columns.map(async ({ status, limit }) => {
+      const data = await getOpportunities(brandId, { ...filters, status, limit });
+      return { status, opportunities: data.opportunities, total: data.total };
+    }),
+  );
 }
 
 export interface OpportunityPrompt {
@@ -241,7 +296,9 @@ export async function getOpportunityPrompts(brandId: string): Promise<Opportunit
 export async function sendOpportunityToActionCenter(
   id: string,
   assetKey?: string,
-): Promise<{ actionId: string; created: boolean } | { error: string }> {
+): Promise<
+  { actionId: string; created: boolean } | { error: string; code?: string; status?: number }
+> {
   const session = await getSession();
 
   const res = await fetch(`${AEO_SERVER_URL}/api/content/${id}/action`, {
@@ -256,7 +313,12 @@ export async function sendOpportunityToActionCenter(
   // Returned, not thrown: a thrown error's message is masked in production.
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    return { error: body.details || body.error || `Server error: ${res.status}` };
+    return {
+      error: body.details || body.error || `Server error: ${res.status}`,
+      // The stable code too, for the browser to say it in the person's language (LOC-008).
+      ...(typeof body.code === 'string' ? { code: body.code } : {}),
+      status: res.status,
+    };
   }
   return res.json();
 }
@@ -264,6 +326,7 @@ export async function sendOpportunityToActionCenter(
 export interface OpportunityActionResult {
   id: string;
   actionNo: number;
+  brandNo?: number | null;
   title: string | null;
   status: string;
   outcome: string;
@@ -281,7 +344,9 @@ export async function getOpportunityActions(ids: string[]): Promise<OpportunityA
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('actions')
-    .select('id, action_no, status, outcome, completed_at, validated_at, validation, payload')
+    .select(
+      'id, action_no, brand_no, status, outcome, completed_at, validated_at, validation, payload',
+    )
     .in('id', ids)
     .order('created_at');
   if (error) throw new Error(error.message);
@@ -293,6 +358,7 @@ export async function getOpportunityActions(ids: string[]): Promise<OpportunityA
     return {
       id: row.id,
       actionNo: Number(row.action_no),
+      brandNo: row.brand_no,
       title: payload.title ?? null,
       status: row.status,
       outcome: row.outcome,
@@ -338,11 +404,17 @@ export interface NeedCounts {
   angles: number;
 }
 
+/** A scope's needs, and the same split by the funnel stage of their question. */
+export interface StagedNeedCounts extends NeedCounts {
+  /** A stage with no needs is left out; a need at no stage counts in none. */
+  stages?: Partial<Record<FunnelStage, NeedCounts>>;
+}
+
 /** What "+ New" can still write for, read when its dialog opens. */
-export interface OpportunityAvailability extends NeedCounts {
+export interface OpportunityAvailability extends StagedNeedCounts {
   needs: number;
   /** Per topic id, and `none` for prompts without a topic. */
-  topics: Record<string, NeedCounts>;
+  topics: Record<string, StagedNeedCounts>;
   /** Prompt id → the open opportunity its need already has. */
   promptOpportunity: Record<string, string>;
 }
@@ -363,6 +435,28 @@ export async function getOpportunityAvailability(
   }
 
   return res.json();
+}
+
+/**
+ * Whether the brand's opportunities are a Preview, ranked on demand in its
+ * first week, or were firmed up lately and what moved (maturity.ts). Null
+ * when there is nothing to say, and when it can't be read: the notice is an
+ * aside, never a reason for the page to fail.
+ */
+export async function getOpportunityMaturity(brandId: string): Promise<OpportunityMaturity | null> {
+  const session = await sessionOrNull();
+  if (!session) return null;
+  try {
+    const res = await fetch(`${AEO_SERVER_URL}/api/content/brand/${brandId}/maturity`, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { notice?: OpportunityMaturity | null };
+    return body.notice ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getOpportunity(id: string): Promise<ContentOpportunity> {
@@ -395,21 +489,6 @@ export async function getOpportunityBasket(id: string): Promise<OpportunityBaske
   }
 
   return res.json();
-}
-
-/**
- * An opportunity's volume: its question's, the prompt it is shown with
- * (question-volume.ts). Null when the prompt isn't the brand's or has none.
- */
-export async function getQuestionVolume(
-  brandId: string,
-  promptId: string,
-): Promise<QuestionVolume | null> {
-  const supabase = await createClient();
-  // Imported here: the admin client is created at module load and needs the
-  // service-role env, which only this read uses (as tracking.ts does).
-  const { readQuestionVolume } = await import('@/lib/content/question-volume-read');
-  return readQuestionVolume(supabase, brandId, promptId);
 }
 
 export interface BriefQuota extends NoPlanMark {
@@ -502,7 +581,7 @@ export async function updateOpportunityStatus(
 
 export type SendToWebhookResult =
   | { success: true; webhookStatus: number; opportunityStatus: string }
-  | { success: false; error: string };
+  | { success: false; error: string; code?: string; status?: number };
 
 export async function sendToWebhook(id: string): Promise<SendToWebhookResult> {
   const session = await getSession();
@@ -518,10 +597,12 @@ export async function sendToWebhook(id: string): Promise<SendToWebhookResult> {
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     let error = body.error || `Server error: ${res.status}`;
+    let code = typeof body.code === 'string' ? body.code : undefined;
     if (error.includes('No active webhook')) {
       error = 'No workflow connected';
+      code = 'no_webhook';
     }
-    return { success: false, error };
+    return { success: false, error, code, status: res.status };
   }
 
   const data = await res.json();
@@ -574,6 +655,102 @@ export async function testWebhook(
       success: false,
       status: 0,
       failure: body.code === 'forbidden' ? 'forbidden' : apiFailure(res.status, body),
+    };
+  }
+
+  return res.json();
+}
+
+/**
+ * The brand's latest webhook sends (#3468), newest first, from the last 30
+ * days. Read as the person (RLS): another workspace's brand reads as none.
+ */
+export async function getWebhookDeliveries(brandId: string): Promise<WebhookDeliverySummary[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('webhook_deliveries')
+    .select('id, event, status_code, error, duration_ms, created_at, redelivery_of')
+    .eq('brand_id', brandId)
+    .gte('created_at', deliveriesSince())
+    .order('created_at', { ascending: false })
+    .limit(WEBHOOK_DELIVERY_LIST_LIMIT);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(toDeliverySummary);
+}
+
+/** One send with its body and answer, as the person may read it (RLS); null when not theirs. */
+export async function getWebhookDelivery(
+  brandId: string,
+  deliveryId: string,
+): Promise<WebhookDeliveryDetail | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('webhook_deliveries')
+    .select(
+      'id, event, status_code, error, duration_ms, created_at, redelivery_of, url_host, payload, response_excerpt',
+    )
+    .eq('brand_id', brandId)
+    .eq('id', deliveryId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? toDeliveryDetail(data) : null;
+}
+
+/** Why the API didn't resend: not an admin or manager, the webhook is off, the body wasn't kept… */
+export type WebhookResendFailure =
+  | 'forbidden'
+  | 'webhook_inactive'
+  | 'payload_not_kept'
+  | 'not_found'
+  | ApiFailure;
+
+export interface WebhookResendResult {
+  success: boolean;
+  /** The webhook's HTTP status; 0 when it wasn't reached or nothing was sent. */
+  status: number;
+  /** The new send's id, when one was made. */
+  deliveryId?: string;
+  error?: string;
+  location?: string;
+  failure?: WebhookResendFailure;
+}
+
+/**
+ * Resend a kept webhook delivery (#3468). The API checks the delivery is the
+ * caller's workspace's and brand's, and that the caller can edit its webhook.
+ */
+export async function resendWebhookDelivery(
+  brandId: string,
+  deliveryId: string,
+): Promise<WebhookResendResult> {
+  await assertWritable({ brandId });
+  const session = await sessionOrNull();
+  if (!session) return { success: false, status: 0, failure: 'session' };
+
+  const res = await fetch(
+    `${AEO_SERVER_URL}/api/content/webhook-deliveries/${encodeURIComponent(deliveryId)}/resend`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({}),
+    },
+  );
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const known: Record<string, WebhookResendFailure> = {
+      forbidden: 'forbidden',
+      webhook_inactive: 'webhook_inactive',
+      payload_not_kept: 'payload_not_kept',
+      delivery_not_found: 'not_found',
+    };
+    return {
+      success: false,
+      status: 0,
+      failure: known[body.code] ?? apiFailure(res.status, body),
     };
   }
 
@@ -641,6 +818,9 @@ export type BulkSendResult =
   | {
       success: false;
       error: string;
+      /** The API's stable code (no_webhook when no workflow is connected), for the browser to say it in the person's language (LOC-008). */
+      code?: string;
+      status?: number;
     };
 
 export async function bulkSendToWebhook(ids: string[]): Promise<BulkSendResult> {
@@ -658,10 +838,12 @@ export async function bulkSendToWebhook(ids: string[]): Promise<BulkSendResult> 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     let error = body.error || `Server error: ${res.status}`;
+    let code = typeof body.code === 'string' ? body.code : undefined;
     if (error.includes('No active webhook')) {
       error = 'No workflow connected';
+      code = 'no_webhook';
     }
-    return { success: false, error };
+    return { success: false, error, code, status: res.status };
   }
 
   const data = await res.json();
@@ -698,6 +880,23 @@ export async function getWebhookConfig(brandId: string): Promise<WebhookConfig |
   };
 }
 
+/**
+ * Whether Send to workflow can send for the brand, and where to (UX-02): the
+ * webhook's state and its host only, never its full address or secret. Read
+ * as the person (RLS), so another workspace's brand reads as no workflow.
+ */
+export async function getWorkflowDestination(brandId: string): Promise<WorkflowDestination> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from('webhook_configs')
+    .select('webhook_url, is_active, events')
+    .eq('brand_id', brandId)
+    .eq('name', 'Default')
+    .limit(1)
+    .maybeSingle();
+  return workflowDestination(data ?? null);
+}
+
 export async function saveWebhookConfig(
   brandId: string,
   config: {
@@ -714,6 +913,7 @@ export async function saveWebhookConfig(
     'daily_pulse.created',
     'action_task.sent',
     'content_draft.sent',
+    'tracking_run.completed',
   ];
   const events = Array.from(new Set(config.events)).filter((event) =>
     allowedEvents.includes(event),

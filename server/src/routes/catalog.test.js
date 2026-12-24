@@ -26,6 +26,25 @@ vi.mock('../lib/catalog/topic-categories.js', () => ({
   topicCategories: (...args) => topicCategories(...args),
   setTopicCategory: (...args) => setTopicCategory(...args),
 }));
+const focusState = vi.fn();
+const focusCategoryPage = vi.fn();
+const saveFocus = vi.fn();
+const getOrgPlan = vi.fn();
+vi.mock('../lib/catalog/suggestion-focus.js', async () => {
+  const real = await vi.importActual('../lib/catalog/suggestion-focus.js');
+  return {
+    FocusError: real.FocusError,
+    MAX_FOCUS_STORED: real.MAX_FOCUS_STORED,
+    ORDERS: real.ORDERS,
+    focusState: (...args) => focusState(...args),
+    focusCategoryPage: (...args) => focusCategoryPage(...args),
+    saveFocus: (...args) => saveFocus(...args),
+  };
+});
+vi.mock('../lib/plan-guard.js', async () => {
+  const real = await vi.importActual('../lib/plan-guard.js');
+  return { PlanLimitError: real.PlanLimitError, getOrgPlan: (...args) => getOrgPlan(...args) };
+});
 const listSignInAccounts = vi.fn();
 const matchBrandLater = vi.fn();
 let configured;
@@ -278,6 +297,22 @@ describe('POST /api/catalog/sources/:id/sync', () => {
     expect((await res.json()).code).toBe('recent');
     expect(syncSource).not.toHaveBeenCalled();
     expect(matchBrandLater).not.toHaveBeenCalled();
+  });
+
+  it('starts a read in the background with ?background=1, answering at once', async () => {
+    let finish;
+    syncSource.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const res = await fetch(`${base}/sources/${SOURCE}/sync?background=1`, { method: 'POST' });
+    expect(res.status).toBe(202);
+    expect(await res.json()).toEqual({ status: 'reading', error: null, counts: null });
+    expect(syncSource).toHaveBeenCalledWith(expect.objectContaining({ id: SOURCE }));
+    expect(matchBrandLater).not.toHaveBeenCalled();
+    finish({ status: 'ok', counts: { items: 4 } });
+    await vi.waitFor(() => expect(matchBrandLater).toHaveBeenCalledExactlyOnceWith(BRAND));
   });
 
   it("matches the brand's shopping cards to the catalog it read, not after a failed read", async () => {
@@ -558,6 +593,77 @@ describe("topics' categories (AC plan P-7)", () => {
     role = 'analyst';
     expect((await send('PUT', '/topic-categories', body)).status).toBe(403);
     expect(setTopicCategory).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('focus categories for catalog suggestions (scale PR 24)', () => {
+  const A = '7f2e3d4c-5b6a-4d7e-8f90-a1b2c3d4e5f6';
+  const PLAN = { limits: { maxCatalogFocus: 3 } };
+
+  beforeEach(() => {
+    getOrgPlan.mockReset().mockResolvedValue(PLAN);
+    focusState.mockReset().mockResolvedValue({ focus: [], next: [], limits: { maxFocus: 3 } });
+    focusCategoryPage.mockReset().mockResolvedValue({ categories: [], total: 0 });
+    saveFocus.mockReset().mockResolvedValue(undefined);
+  });
+
+  it("shows any member the focus, read with the workspace's plan", async () => {
+    role = 'analyst';
+    const res = await fetch(`${base}/suggestion-focus?brandId=${BRAND}`);
+    expect(res.status).toBe(200);
+    expect(focusState).toHaveBeenCalledWith(BRAND, { plan: PLAN });
+    expect(getOrgPlan).toHaveBeenCalledWith('org-1');
+    expect((await fetch(`${base}/suggestion-focus?brandId=nope`)).status).toBe(400);
+  });
+
+  it("still shows it when the plan can't be read", async () => {
+    getOrgPlan.mockRejectedValue(new Error('no plan'));
+    expect((await fetch(`${base}/suggestion-focus?brandId=${BRAND}`)).status).toBe(200);
+    expect(focusState).toHaveBeenCalledWith(BRAND, { plan: null });
+  });
+
+  it('pages the categories to pick from, searched and without those picked', async () => {
+    const res = await fetch(
+      `${base}/suggestion-focus/categories?brandId=${BRAND}&search=tel&order=largest&offset=50&exclude=${A}`,
+    );
+    expect(res.status).toBe(200);
+    expect(focusCategoryPage).toHaveBeenCalledWith(BRAND, {
+      search: 'tel',
+      order: 'largest',
+      offset: 50,
+      excludeIds: [A],
+    });
+    const bad = await fetch(`${base}/suggestion-focus/categories?brandId=${BRAND}&order=random`);
+    expect(bad.status).toBe(400);
+    const notIds = await fetch(`${base}/suggestion-focus/categories?brandId=${BRAND}&exclude=x`);
+    expect(notIds.status).toBe(400);
+  });
+
+  it("saves them for an admin or a manager, with the workspace's plan", async () => {
+    role = 'manager';
+    const body = { brandId: BRAND, categoryIds: [A], order: 'best_selling' };
+    expect((await send('PUT', '/suggestion-focus', body)).status).toBe(200);
+    expect(saveFocus).toHaveBeenCalledWith({ ...body, userId: 'user-1', plan: PLAN });
+    expect(buckets).toContain('categories');
+    expect((await send('PUT', '/suggestion-focus', { ...body, order: 'x' })).status).toBe(400);
+
+    role = 'analyst';
+    expect((await send('PUT', '/suggestion-focus', body)).status).toBe(403);
+    expect(saveFocus).toHaveBeenCalledTimes(1);
+  });
+
+  it("answers more than the plan's limit with its code and the limit", async () => {
+    const { FocusError } = await vi.importActual('../lib/catalog/suggestion-focus.js');
+    saveFocus.mockRejectedValue(
+      new FocusError('Your plan keeps 3 focus categories at most.', 403, 'too_many', { limit: 3 }),
+    );
+    const res = await send('PUT', '/suggestion-focus', {
+      brandId: BRAND,
+      categoryIds: [A],
+      order: 'largest',
+    });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: 'too_many', limit: 3 });
   });
 });
 

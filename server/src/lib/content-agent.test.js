@@ -109,11 +109,16 @@ const {
   placeholderAttributions,
   placeholderAttributionsInHtml,
   bannedWordsOf,
+  bannedAdded,
   dropsPlaceholder,
   emptyWhy,
   fixDraftRules,
   fixRulesInput,
   keepSuggestions,
+  keepPassageLinks,
+  passageLinks,
+  shownRules,
+  withPageLinks,
   growsPastLimit,
   htmlLines,
   HEADING_LIMITS,
@@ -125,6 +130,7 @@ const {
 } = await import('./content-agent.js');
 const { linkKey, NO_LINK_TARGETS } = await import('./content-links.js');
 const { knownNumbers, numberSources } = await import('./content-sources.js');
+const { competitorGuard } = await import('./content-suggestion-guards.js');
 const { NAME_PLACEHOLDER, QUOTE_PLACEHOLDER, guardPeople, knownPeople } =
   await import('./content-people.js');
 const { PlanLimitError } = await import('./plan-guard.js');
@@ -249,6 +255,38 @@ describe('the page as the agent reads it', () => {
     expect(prompt.indexOf("The brand's rules")).toBeLessThan(
       prompt.indexOf("The writer's own rules"),
     );
+  });
+
+  it('puts the brand’s standards in the prompt when it has some', () => {
+    const prompt = (standards) =>
+      buildFixPrompt({
+        brand: { name: 'Acme Coffee', language: 'en', standards },
+        draft: rows.content_drafts,
+        passages: draftPassages(BODY),
+        lockedKeys: new Set(),
+        input: input(),
+      });
+    expect(prompt("The brand's standards. x:\nVoice and style: Warm.")).toContain(
+      'Voice and style: Warm.',
+    );
+    expect(prompt('')).not.toContain("The brand's standards");
+    expect(prompt(undefined)).not.toContain("The brand's standards");
+  });
+
+  it('names the brand’s banned phrases only when it has some', () => {
+    const prompt = (bannedPhrases) =>
+      buildFixPrompt({
+        brand: { name: 'Acme Coffee', language: 'en', bannedPhrases },
+        draft: rows.content_drafts,
+        passages: draftPassages(BODY),
+        lockedKeys: new Set(),
+        input: input(),
+      });
+    expect(prompt(['cheap', 'best price'])).toContain(
+      'The brand never uses these phrases: "cheap", "best price". Never write one in a change.',
+    );
+    expect(prompt([])).not.toContain('never uses these phrases');
+    expect(prompt(undefined)).not.toContain('never uses these phrases');
   });
 
   describe('with Quality’s phase 2 live', () => {
@@ -380,6 +418,45 @@ describe('keepSuggestions', () => {
   const passages = draftPassages(BODY);
   const locked = new Set(input().locked);
   const ruleKeys = new Set(['dated', 'faq']);
+
+  it('drops a change that brings in one of the brand’s banned phrases, and logs the count', () => {
+    vi.mocked(logger.info).mockClear();
+    const banned = { bannedPhrases: ['cheap', 'best price'], draftId: DRAFT };
+    const keep = (s, over = banned) =>
+      keepSuggestions([s], passages, locked, ruleKeys, null, { ...sourcing, ...over });
+    const replace = (after) => suggestion({ after, sources: [], marks: [] });
+    // In its words, in any case, or across the passage as changed: dropped.
+    expect(keep(replace('cheap coffee and hot water'))).toEqual([]);
+    expect(keep(replace('BEST PRICE coffee and hot water'))).toEqual([]);
+    const best = draftPassages('<p>The best coffee and hot water.</p>');
+    expect(
+      keepSuggestions(
+        [suggestion({ passage: 1, before: 'coffee and hot water', after: 'price beans' })],
+        best,
+        new Set(),
+        ruleKeys,
+        null,
+        { ...sourcing, ...banned },
+      ),
+    ).toEqual([]);
+    expect(
+      keep(suggestion({ kind: 'insert', before: '', after: '<p>Cheap beans.</p>', sources: [] })),
+    ).toEqual([]);
+    expect(logger.info).toHaveBeenCalledWith(
+      { draftId: DRAFT, banned: 1 },
+      expect.stringContaining('banned phrase dropped'),
+    );
+    // Without the list, or a whole word it isn't ("cheaper"): kept.
+    expect(keep(replace('cheap coffee and hot water'), {})).toHaveLength(1);
+    expect(keep(replace('cheaper coffee and hot water'))).toHaveLength(1);
+  });
+
+  it('reads a phrase as brought in only when the old text didn’t have it', () => {
+    expect(bannedAdded(['cheap'], 'a cheap mug', 'a cheap cup')).toEqual([]);
+    expect(bannedAdded(['cheap'], 'a cheap mug', 'an affordable mug')).toEqual([]);
+    expect(bannedAdded(['cheap', 'free'], 'a mug', 'a cheap, free mug')).toEqual(['cheap', 'free']);
+    expect(bannedAdded([], 'a mug', 'a cheap mug')).toEqual([]);
+  });
 
   it('keeps a replace whose words are in its passage, with the rules sent and its sources', () => {
     // A source number the model wrote into its reason ("(S2)") isn't shown on the card.
@@ -1686,9 +1763,16 @@ describe('links to the pages and sources given', () => {
     expect(
       keep({ after: 'See <a href="https://made-up.example/x">our plans</a> for teams.' }),
     ).toMatchObject([]);
-    const [kept] = keep({ after: 'See <a href="https://made-up.example/x">our team plans</a>.' });
+    const [kept] = keep({
+      after: 'See <a href="https://made-up.example/x">our team plans</a>.',
+      rules: [],
+    });
     expect(kept.after_text).toBe('See our team plans.');
     expect(kept).not.toHaveProperty('after_links');
+    // Named for a link it no longer adds: its label would say what it doesn't do.
+    expect(keep({ after: 'See <a href="https://made-up.example/x">our team plans</a>.' })).toEqual(
+      [],
+    );
   });
 
   it('keeps an insert’s link to a listed source, never one in a heading', () => {
@@ -2150,6 +2234,27 @@ describe('fixDraftRules', () => {
     const usage = writes.find((w) => w.table === 'prompt_improve_usage');
     expect(usage.value).toMatchObject({ model: sonnet, input_tokens: 900, output_tokens: 200 });
     expect(usage.value.cost_usd).toBeCloseTo(0.0038, 6);
+  });
+
+  it('keeps the first 8 of an answer with more, never failing the run over them', async () => {
+    const tips = 'kettle scale grinder filter dripper mug beans water timer'.split(' ');
+    generateObject.mockResolvedValue({
+      object: {
+        suggestions: tips.map((tip) =>
+          suggestion({
+            kind: 'insert',
+            before: '',
+            after: `<p>Warm the ${tip} first.</p>`,
+            rules: ['faq'],
+            sources: [],
+            marks: [],
+          }),
+        ),
+      },
+      usage: { inputTokens: 900, outputTokens: 200 },
+    });
+    const { count } = await fixDraftRules({ draftId: DRAFT, brandId: BRAND, input: input() });
+    expect(count).toBe(8);
   });
 
   it('charges the budget, asks the model and keeps one batch for review', async () => {
@@ -2800,6 +2905,26 @@ describe('Quality’s hand-off (CE-051)', () => {
     );
   });
 
+  it('writes a fact scoped to a place only on a page that names it (00539)', async () => {
+    const after = 'good coffee and hot water, from $49 per month';
+    const written = async (scope) => {
+      rows.brand_facts = [{ quote: 'Pro costs $49 per month', scope }];
+      writes = [];
+      const object = {
+        suggestions: [suggestion({ after, rules: ['trust:brandFacts'], sources: [] })],
+      };
+      generateObject.mockResolvedValue({ object, usage: { inputTokens: 900, outputTokens: 200 } });
+      const rules = [{ key: 'trust:brandFacts', name: 'Match the facts', detail: '' }];
+      const input = handoff({ rules });
+      await fixDraftRules({ draftId: DRAFT, brandId: BRAND, input, handoff: { origin: 'person' } });
+      const kept = writes.find((w) => w.table === 'content_draft_suggestions')?.value ?? [];
+      return kept.map((row) => row.after_text);
+    };
+    // The page's H1 names "pour-over": that place's fact is its own; Bozcaada's isn't.
+    expect(await written('Pour-over')).toEqual([after]);
+    expect(await written('Bozcaada')).not.toContain(after);
+  });
+
   it('leaves a placeholder to the person: a change that fills or drops one isn’t kept', () => {
     const page = 'Brew it for [time, source] at home.';
     expect(dropsPlaceholder(page, 'for [time, source] at home', 'for 4 minutes at home')).toBe(
@@ -2886,5 +3011,213 @@ describe('Quality’s hand-off (CE-051)', () => {
       'Leave every [placeholder] exactly as it is',
     );
     expect(buildFixPrompt(args)).not.toContain('Leave every [placeholder]');
+  });
+});
+
+describe('a change keeps the page’s links and does what it says (Content test 2026-11-19, item 7)', () => {
+  const html =
+    '<p>Pew Research found that <a href="https://www.pewresearch.org/short-reads/ai-summary">users clicked less</a> when an AI summary appeared, which changes what you track.</p>';
+  const page = draftPassages(html);
+  const pageLinks = passageLinks(html);
+  const keep = (over) =>
+    keepSuggestions(
+      [
+        suggestion({
+          passage: 1,
+          before:
+            'Pew Research found that users clicked less when an AI summary appeared, which changes what you track.',
+          sources: [],
+          marks: [],
+          rules: ['sentence'],
+          reason: 'shorten the sentence',
+          ...over,
+        }),
+      ],
+      page,
+      new Set(),
+      new Set(['sentence', 'datedPoint', 'outboundLinks']),
+      withPageLinks(new Map(), html),
+      // The year is the brief's, as a number a change may write.
+      { pageLinks, known: knownNumbers(html, 'Pew Research, July 2025') },
+    );
+
+  it('reads each passage’s links, keyed by its words', () => {
+    expect([...pageLinks.values()]).toEqual([
+      [{ text: 'users clicked less', href: 'https://www.pewresearch.org/short-reads/ai-summary' }],
+    ]);
+  });
+
+  it('puts a link back on its words when a shorter sentence keeps them', () => {
+    const [kept] = keep({ after: 'Pew Research found users clicked less with an AI summary.' });
+    const start = kept.after_text.indexOf('users clicked less');
+    expect(kept.after_links).toEqual([
+      {
+        start,
+        end: start + 'users clicked less'.length,
+        href: 'https://www.pewresearch.org/short-reads/ai-summary',
+      },
+    ]);
+  });
+
+  it('keeps no change that would lose a link', () => {
+    // The shortened sentence of the test: its outbound link was gone.
+    expect(keep({ after: 'An AI summary means fewer clicks.' })).toEqual([]);
+  });
+
+  it('keeps a change that relinks the words itself, to the same page', () => {
+    const [kept] = keep({
+      after:
+        'Pew Research found <a href="https://www.pewresearch.org/short-reads/ai-summary">fewer clicks</a> with an AI summary.',
+    });
+    expect(kept.after_links).toHaveLength(1);
+    expect(kept.after_links[0].href).toMatch(/pewresearch\.org/);
+  });
+
+  it('keeps no change named for a dated point that adds no date', () => {
+    // "add dated data point", which only took a placeholder out.
+    const dated = { rules: ['datedPoint'], reason: 'add dated data point' };
+    expect(
+      keep({ ...dated, after: 'Pew Research found that users clicked less with an AI summary.' }),
+    ).toEqual([]);
+    const [kept] = keep({
+      ...dated,
+      after: 'In July 2025, Pew Research found that users clicked less with an AI summary.',
+    });
+    expect(kept.rule_keys).toEqual(['datedPoint']);
+  });
+
+  it('keeps only the rules a change’s words show', () => {
+    const change = { before: 'in 2024', added: 'in 2024, more', newLinks: 0 };
+    expect(shownRules(['sentence', 'datedPoint'], change)).toEqual(['sentence']);
+    expect(shownRules(['datedPoint', 'outboundLinks'], change)).toBeNull();
+    expect(shownRules([], change)).toEqual([]);
+    expect(shownRules(['outboundLinks'], { ...change, newLinks: 1 })).toEqual(['outboundLinks']);
+  });
+
+  it('leaves links the change doesn’t touch to the editor', () => {
+    const text = 'Read the guide. It explains more.';
+    const links = [{ text: 'the guide', href: 'https://acme.example/guide' }];
+    expect(keepPassageLinks(text, links, 'It explains more.', 'It says more.', [])).toEqual([]);
+  });
+});
+
+describe('the brand’s own page: no competitors, no weak sources for a statistic (owner, 2026-12-01)', () => {
+  const html =
+    '<h1>Answer Engine Optimization (AEO) Platform</h1><h2>Which AEO tools are there?</h2><p>Ourbrand tracks how AI engines answer about you.</p>';
+  const page = draftPassages(html);
+  const rivals = competitorGuard({
+    competitors: [
+      { name: 'RivalOne', domain: 'rivalone.example' },
+      { name: 'RivalTwo', domain: 'rivaltwo.example' },
+    ],
+    pageType: 'feature',
+    brandName: 'Ourbrand',
+  });
+  const STAT_SOURCES = [
+    'https://smalltechnews.example/ai-overviews',
+    'https://metricsco.example/research/ai-overviews',
+    'https://blocked-stats.example/study',
+  ];
+  const allow = new Map(
+    [
+      ...STAT_SOURCES,
+      'https://rivalone.example/pricing',
+      'https://news.example/best-aeo-tools',
+    ].map((url) => [linkKey(url), url]),
+  );
+  const keep = (raw, over = {}) =>
+    keepSuggestions(
+      raw.map((s) =>
+        suggestion({ passage: 3, sources: [], marks: [], rules: ['fanoutFaq'], ...s }),
+      ),
+      page,
+      new Set(),
+      new Set(['fanoutFaq', 'outboundLinks']),
+      allow,
+      {
+        // The figure and the data owner are the research pass's finds here.
+        known: knownNumbers(html, '43% in 2026'),
+        people: knownPeople(html, 'Metricsco'),
+        competitors: rivals,
+        statKnown: knownNumbers(html),
+        sourceRules: {
+          blockedDomains: ['blocked-stats.example'],
+          allowedDomains: [],
+          onlyAllowedDomains: false,
+        },
+        ownDomains: ['ourbrand.example'],
+        ...over,
+      },
+    );
+  const insert = (after) => ({ kind: 'insert', before: '', after, reason: 'answer a fan-out' });
+
+  it('drops a fan-out answer that lists the brand’s competitors, and keeps one naming categories', () => {
+    expect(
+      keep([
+        insert(
+          '<h3>What are the main AEO tool types?</h3><p>Dedicated AEO analytics platforms, such as Ourbrand, RivalOne and RivalTwo.</p>',
+        ),
+      ]),
+    ).toEqual([]);
+    const [kept] = keep([
+      insert(
+        '<h3>What are the main AEO tool types?</h3><p>Dedicated AEO analytics platforms such as Ourbrand, and SEO suites that add AI visibility features.</p>',
+      ),
+    ]);
+    expect(kept.after_text).toContain('SEO suites');
+    // A page weighing options names them by design.
+    expect(
+      keep(
+        [
+          insert(
+            '<h3>What are the main AEO tool types?</h3><p>Dedicated AEO analytics platforms, such as Ourbrand, RivalOne and RivalTwo.</p>',
+          ),
+        ],
+        { competitors: null },
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('drops a link to a competitor’s site or a ranking article', () => {
+    for (const href of [
+      'https://rivalone.example/pricing',
+      'https://news.example/best-aeo-tools',
+    ]) {
+      expect(
+        keep([insert(`<p>Compare the options in <a href="${href}">this overview</a>.</p>`)]),
+      ).toEqual([]);
+    }
+  });
+
+  it('drops a statistic sourced to a small site or a blocked domain, and keeps one from its data owner', () => {
+    const stat = (href) =>
+      insert(
+        `<p>In 2026, Metricsco’s count puts AI Overviews in <a href="${href}">43% of Google searches</a>.</p>`,
+      );
+    expect(keep([stat(STAT_SOURCES[0])])).toEqual([]);
+    expect(keep([stat(STAT_SOURCES[2])])).toEqual([]);
+    const [kept] = keep([stat(STAT_SOURCES[1])]);
+    expect(kept.after_text).toContain('metricsco.example/research');
+    // Without the check (another caller), as before.
+    expect(keep([stat(STAT_SOURCES[0])], { statKnown: undefined })).toHaveLength(1);
+  });
+
+  it('tells the agent its competitors and the statistics rule', async () => {
+    rows.competitors = [{ id: 'c1', name: 'RivalOne', domain: 'rivalone.example' }];
+    generateObject.mockResolvedValue({
+      object: { suggestions: [] },
+      usage: { inputTokens: 900, outputTokens: 20 },
+    });
+    try {
+      await fixDraftRules({ draftId: DRAFT, brandId: BRAND, input: input() });
+    } finally {
+      delete rows.competitors;
+    }
+    const call = generateObject.mock.calls[0][0];
+    expect(call.prompt).toContain(
+      "This is the brand's own page: never name, list or recommend a competitor",
+    );
+    expect(call.prompt).toContain('"RivalOne"');
+    expect(call.system).toContain('A statistic (a percent, a share');
   });
 });

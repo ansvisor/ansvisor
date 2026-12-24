@@ -71,16 +71,23 @@ function expand(entry, payload) {
  * The tasks one action should be given.
  *
  * @param {{ id: string, tasks: readonly (string|object)[] }} definition
- * @param {{ sources: Set<string>, payload?: Record<string, unknown>, signals?: object[] }} context
+ * @param {{ sources: Set<string>, payload?: Record<string, unknown>, signals?: object[],
+ *   language?: string|null, work?: object|null }} context
  *   `signals`: the action's signals, whose evidence names its prompts, pages
- *   and competitors (concrete.js)
+ *   and competitors (concrete.js); `language`: the brand's (`brands.language`),
+ *   which a concrete title and spec are written in, English without one;
+ *   `work`: its prompts' texts, the brand's kind of site and pages
+ *   (work-context.js), read as a nightly action opens, null elsewhere
  * @returns {Array<{ taskKey: string, version: number, mode: string, permission: string,
  *   dependsOn: string[], titleParams: Record<string, unknown>, position: number,
  *   title: string|null, details: object|null }>} `title`: the task named after
  *   what the action is about, null when it names nothing (concrete.js); `details`: the template's Done when, How we check
  *   and page (AC-010, templates.js), null without one
  */
-export function planTasks(definition, { sources, payload = {}, signals = [] }) {
+export function planTasks(
+  definition,
+  { sources, payload = {}, signals = [], language = null, work = null },
+) {
   const values = titleValues(payload);
 
   const chosen = [];
@@ -98,7 +105,7 @@ export function planTasks(definition, { sources, payload = {}, signals = [] }) {
 
   const planned = new Set(chosen.map((primitive) => primitive.id));
 
-  const facts = actionFacts(payload, signals);
+  const facts = actionFacts(payload, signals, work);
 
   return chosen.map((primitive, index) => {
     const named = primitive.titleKeys.every(
@@ -106,7 +113,7 @@ export function planTasks(definition, { sources, payload = {}, signals = [] }) {
     );
     // Its title and spec from what the action names (concrete.js): marked as
     // the template's, so the night's task writer still reads it as untouched.
-    const concrete = concreteTask(primitive.id, facts);
+    const concrete = concreteTask(primitive.id, facts, language);
     const template = templateDetails(primitive.id, payload);
     return {
       taskKey: primitive.id,
@@ -123,6 +130,7 @@ export function planTasks(definition, { sources, payload = {}, signals = [] }) {
         ? {
             ...(template ?? { source: 'template' }),
             where: concrete.where,
+            ...(concrete.why ? { why: concrete.why } : {}),
             how: concrete.how,
             doneWhen: concrete.doneWhen,
           }

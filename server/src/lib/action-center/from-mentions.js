@@ -7,17 +7,22 @@
  * prompt_results, so the action states the platforms, prompts and sentiment
  * as tracking stored them, not as a client says they are. Only the excerpts
  * come from the caller (the web cuts them from the same answers). The work
- * is F08's plan (fix_brand_inconsistency), the one written for how AI
- * describes a brand, measured afterwards on the answers' prompts like any
- * person-sent action (basket-metrics.js).
+ * is the plan F08 (fix_brand_inconsistency, retired 12-10 with no detector
+ * behind it) was written with, for how AI describes a brand, measured
+ * afterwards on the answers' prompts like any person-sent action
+ * (basket-metrics.js).
  */
 
 import { createHash } from 'node:crypto';
 import supabaseAdmin from '../../config/supabase.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { brandLanguage } from './brand-language.js';
+import { brandNoOf } from './action-code.js';
+import { priorityOnCreate } from './priority-data.js';
+import { acceptedOnCreate } from './accepted.js';
 
-export const MENTION_ACTION_KIND = 'mention_review';
+const MENTION_ACTION_KIND = 'mention_review';
 
 const ACTIVE = ['new', 'in_progress', 'on_hold'];
 const KPI_KEYS = ['mentions', 'ai_visibility', 'positive_sentiment'];
@@ -117,7 +122,7 @@ export async function sendMentionsToActionCenter(brandId, { resultIds, excerpts 
   const openAction = async () => {
     const { data } = await supabaseAdmin
       .from('actions')
-      .select('id, action_no')
+      .select('id, action_no, brand_no')
       .eq('brand_id', brandId)
       .eq('dedup_key', dedupKey)
       .in('status', ACTIVE)
@@ -125,7 +130,13 @@ export async function sendMentionsToActionCenter(brandId, { resultIds, excerpts 
     return data;
   };
   const open = await openAction();
-  if (open) return { actionId: open.id, actionNo: Number(open.action_no), created: false };
+  if (open)
+    return {
+      actionId: open.id,
+      actionNo: Number(open.action_no),
+      ...brandNoOf(open),
+      created: false,
+    };
 
   const prompts = new Map();
   for (const a of answers) {
@@ -166,6 +177,7 @@ export async function sendMentionsToActionCenter(brandId, { resultIds, excerpts 
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category,
       kind: MENTION_ACTION_KIND,
@@ -175,24 +187,41 @@ export async function sendMentionsToActionCenter(brandId, { resultIds, excerpts 
       kpi_keys: mentionKpiKeys(negative),
       baseline: mentionBaseline(answers),
       dedup_key: dedupKey,
+      // Scored as it is written, not "—" until the nightly pass.
+      ...(await priorityOnCreate({
+        brand_id: brandId,
+        kind: MENTION_ACTION_KIND,
+        category,
+        impact,
+        payload,
+      })),
     })
-    .select('id, action_no')
+    .select('id, action_no, brand_no')
     .single();
   if (error) {
     // Two sends at once: the other one opened it (the open-action dedup index, 00084).
     if (error.code === '23505') {
       const winner = await openAction();
       if (winner) {
-        return { actionId: winner.id, actionNo: Number(winner.action_no), created: false };
+        return {
+          actionId: winner.id,
+          actionNo: Number(winner.action_no),
+          ...brandNoOf(winner),
+          created: false,
+        };
       }
     }
     throw new Error(error.message);
   }
 
-  const sources = await resolveBrandSources(brandId);
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(brandId),
+    brandLanguage(brandId),
+  ]);
   const plan = planTasks(
     { id: MENTION_ACTION_KIND, tasks: MENTION_REVIEW_TASKS },
-    { sources, payload },
+    { sources, payload, language },
   );
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({
@@ -223,5 +252,10 @@ export async function sendMentionsToActionCenter(brandId, { resultIds, excerpts 
     },
   });
 
-  return { actionId: action.id, actionNo: Number(action.action_no), created: true };
+  return {
+    actionId: action.id,
+    actionNo: Number(action.action_no),
+    ...brandNoOf(action),
+    created: true,
+  };
 }

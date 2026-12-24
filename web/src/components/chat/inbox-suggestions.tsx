@@ -1,7 +1,8 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { buttonVariants } from '@/components/ui/button';
+import { actionCode } from '@/lib/action-center/action-ref';
 import { actionTexts } from '@/lib/action-center/display';
 import {
   sentDay,
@@ -9,7 +10,7 @@ import {
   type DailySuggestion,
   type DailySuggestionsRead,
 } from '@/lib/chat/daily-suggestions';
-import { formatMonthDay } from '@/lib/format';
+import { formatMonthDay, intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 /** The Inbox's rows' grid (mockup `.inbox .ib`): dot · text · time or progress · button. */
@@ -64,6 +65,7 @@ export function SuggestionRow({
   const t = useTranslations('chatShell.inbox.suggestions');
   const tTexts = useTranslations('actionCenter.actionTexts');
   const tActions = useTranslations('actionCenter.actionsPage');
+  const locale = intlLocaleOf(useLocale());
   const { summary, closed } = suggestion;
   const dot = suggestionDot(suggestion);
   const title =
@@ -84,13 +86,13 @@ export function SuggestionRow({
   }
   const line = [
     brand.name,
-    summary.actionNo !== null ? `AC-${summary.actionNo}` : null,
+    summary.actionNo !== null ? actionCode({ ...summary, actionNo: summary.actionNo }) : null,
     summary.priorityLevel ? tActions(`priority.levels.${summary.priorityLevel}`) : null,
     how,
   ]
     .filter(Boolean)
     .join(' · ');
-  const sent = sentDay(suggestion.sentOn, today);
+  const sent = sentDay(suggestion.sentOn, today, locale);
 
   return (
     <div

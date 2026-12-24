@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Ansvisor Public Metrics API",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

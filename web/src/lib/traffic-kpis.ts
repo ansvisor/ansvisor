@@ -45,10 +45,12 @@ export function formatPctChange(pct: number): string {
  * Search Console's days as a card names them: "Oct 15", or "Oct 10 – Oct 16".
  * They are calendar days in UTC, so they're written in UTC: read in the
  * member's own zone, a day west of Greenwich would show as the day before.
+ * In `locale` (an Intl locale: intlLocaleOf the interface language), en-US
+ * when not given.
  */
-export function formatGoogleDays(since: string | null, until: string): string {
+export function formatGoogleDays(since: string | null, until: string, locale = 'en-US'): string {
   const day = (d: string) =>
-    new Date(`${d}T00:00:00Z`).toLocaleDateString('en-US', {
+    new Date(`${d}T00:00:00Z`).toLocaleDateString(locale, {
       month: 'short',
       day: 'numeric',
       timeZone: 'UTC',

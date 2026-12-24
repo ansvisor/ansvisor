@@ -29,6 +29,12 @@ import type { Json } from '@/types/supabase';
  * after it the run is tainted (§16a).
  */
 export const TRUSTED_READS: ReadonlySet<string> = new Set([
+  // The workspace's own numbers, as MCP reads them (mcp-wrapped-reads.ts): action kinds and
+  // their results, prompt slots, the month's audits, and its tracked prompts by location.
+  'get_action_scorecard',
+  'get_prompt_usage',
+  'get_site_audit_quota',
+  'get_prompt_locations',
   'get_visibility_summary',
   'get_visibility_trend',
   'get_prompt_performance',
@@ -38,10 +44,14 @@ export const TRUSTED_READS: ReadonlySet<string> = new Set([
   'list_brands',
   'list_topics',
   'get_ai_traffic_summary',
+  // What the brand set up to measure customers from AI: its settings, dates and Ansvisor's steps.
+  'get_tracking_setup',
   'get_site_audit_summary',
   // The brand's approved facts: words from its own site, each approved by a
   // person in the workspace (Brand settings › Brand facts) before it is read.
   'get_brand_facts',
+  // The Signals page's summary cards: counts by category and source, no text.
+  'get_signals_summary',
 ]);
 
 /** Whether a read's result may carry text written outside the workspace. */
@@ -67,6 +77,12 @@ export const WORKSPACE_READS: ReadonlySet<string> = new Set([
   'list_drafts',
   'get_draft',
   'get_reports',
+  // The workspace's agents and their runs: names its members gave them, statuses and outcomes.
+  'list_my_agents',
+  'list_agent_runs',
+  // An AEO Operator's plan (AEO Operator plan §4.5): ids, codes and shares the app's code
+  // wrote, and its agents' names, which members gave them.
+  'get_agent_plan',
 ]);
 
 /** Whether reading a tool's result taints the run (§16a): outside text, not the workspace's own. */
@@ -75,13 +91,15 @@ export const taintsRun = (toolName: string) =>
 
 /**
  * The block names the model reads data in; never left whole inside the data.
- * saved_notes: the person's, brand's and workspace's memory (memory/rules.ts).
+ * saved_notes: the person's, brand's and workspace's memory (memory/rules.ts);
+ * page_view: what the page showed, from the browser (page-view-scope.ts).
  */
 export const DATA_TAGS = [
   'untrusted_data',
   'app_data',
   'read_results',
   'page_context',
+  'page_view',
   'saved_notes',
 ] as const;
 

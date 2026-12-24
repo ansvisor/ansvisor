@@ -92,12 +92,7 @@ async function render() {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <AiPipelineSection
-          brandId={BRAND}
-          brandName="Acme"
-          dateWindow={MONTH}
-          rangeLabel="last 30 days"
-        />
+        <AiPipelineSection brandId={BRAND} dateWindow={MONTH} rangeLabel="last 30 days" />
       </NextIntlClientProvider>,
     );
   });
@@ -171,28 +166,31 @@ describe('AiPipelineSection', () => {
     expect(container.querySelector('table')).toBeNull();
   });
 
-  it('is locked below Growth, read from nothing', async () => {
+  it('isn’t drawn below Growth, read from nothing', async () => {
     gate.allowed = false;
     await render();
     expect(getTrafficAiPipeline).not.toHaveBeenCalled();
-    expect(text()).toContain('Comes with Growth');
-    expect(link()?.getAttribute('href')).toBe('/dashboard/settings/billing');
-    role.canAdmin = false;
-    await render();
-    expect(text()).toContain('Ask an admin to upgrade.');
+    expect(container.innerHTML).toBe('');
   });
 
-  it('says what is missing: a connection, consent to mark contacts, or the first read', async () => {
+  it('isn’t drawn without HubSpot connected, or when it can’t be read', async () => {
     getTrafficAiPipeline.mockResolvedValue(pipeline({ connected: false }));
     await render();
-    expect(text()).toContain("HubSpot isn't connected");
-    expect(link()?.getAttribute('href')).toBe('/dashboard/settings/integrations#hubspot');
+    expect(container.innerHTML).toBe('');
 
     await act(async () => root.unmount());
     root = createRoot(container);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    getTrafficAiPipeline.mockRejectedValue(new Error('down'));
+    await render();
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('says what is missing once connected: consent to mark contacts, or the first read', async () => {
     getTrafficAiPipeline.mockResolvedValue(pipeline({ contactsConsent: false }));
     await render();
     expect(text()).toContain('Marking contacts is off');
+    expect(link()?.getAttribute('href')).toBe('/dashboard/settings/integrations#hubspot');
 
     await act(async () => root.unmount());
     root = createRoot(container);
@@ -205,13 +203,6 @@ describe('AiPipelineSection', () => {
     getTrafficAiPipeline.mockResolvedValue(pipeline({ syncError: 'auth' }));
     await render();
     expect(text()).toContain('The last read of HubSpot failed.');
-  });
-
-  it('says when it couldn’t load', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    getTrafficAiPipeline.mockRejectedValue(new Error('down'));
-    await render();
-    expect(text()).toContain("Couldn't load the AI-sourced pipeline.");
   });
 });
 

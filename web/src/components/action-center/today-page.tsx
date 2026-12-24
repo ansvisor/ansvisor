@@ -1,25 +1,45 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useFirstRun } from '@/hooks/use-first-run';
-import { getTodayOverview, getTodayStanding } from '@/lib/actions/today';
+import { getTodayStart, type TodayStart } from '@/lib/actions/today-start';
 import { getTodayFirstDay } from '@/lib/actions/today-first-day';
 import { getTodayEnded, getTodayLastWeek } from '@/lib/actions/today-week';
 import { isMondayIn } from '@/lib/action-center/last-week';
+import { readChangesPeriod } from '@/lib/action-center/changes-period';
 import { useUpgradeDialog } from '@/components/providers/upgrade-gate';
 import { finishOne } from '@/lib/action-center/waiting';
 import { topicCardTime } from '@/lib/action-center/topic-card';
 import type { FocusCard } from '@/lib/actions/today-focus';
 import { viewerTimeZone } from '@/lib/time-zone';
+import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
+import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
+import { actionCode } from '@/lib/action-center/action-ref';
+import { actionTexts } from '@/lib/action-center/display';
+import type { WaitingRow } from '@/lib/action-center/waiting';
+import { viewRows, type ChatPageViewRow } from '@/lib/chat/page-view';
+import { signalTexts } from '@/lib/signals/display';
+import type { Signal } from '@/lib/signals/map';
+import { signalCode } from '@/lib/signals/signal-code';
 import { ActionCenterHeader } from './action-center-header';
 import { ActionCenterTabs } from './action-center-tabs';
+import { BoardViewToggle } from '@/components/board/view-toggle';
+import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
+import { DEFAULT_TODAY_VIEW, TODAY_VIEWS, type TodayView } from '@/lib/action-center/today-board';
+import { TodayBoardView } from './today/today-board';
 import { FirstDayView } from './today/first-day';
+import { ConversionSetupLine } from './today/conversion-setup-line';
+import { AiRevenueLine } from './today/ai-revenue-line';
+import { DataStatusSection } from './today/data-status';
+import { PlaybookTodayCard } from './today/playbook-card';
 import { FocusSection } from './today/focus-section';
-import { SetupSection } from './today/setup-section';
+import { SetupSection, type SetupReopen } from './today/setup-section';
 import { SinceSection } from './today/since-section';
 import { TopicCard } from './today/topic-card';
+import { NewAreasStep } from './today/new-areas-step';
 import { WaitingSection } from './today/waiting-section';
 import {
   EndedAside,
@@ -31,14 +51,13 @@ import {
   usePausedSince,
 } from './today/week-and-ended';
 import {
-  AskChatBox,
   LoopStrip,
   ResultsValue,
   StandSection,
   useAnswersCell,
   type LoopCell,
 } from './today/today-parts';
-import { useTodayRead, useTodayVisit, type TodayVisitPart } from './today/use-today';
+import { useTodayPart, useTodayRead, useTodayVisit, type TodayVisitPart } from './today/use-today';
 
 /**
  * Which Today the brand gets: read-only after the plan or trial ended, its
@@ -55,11 +74,47 @@ const VISIT_PARTS: Record<TodayMode, readonly TodayVisitPart[]> = {
   normal: ['since', 'focus', 'waiting'],
 };
 
+/** On the normal day's Board, only the focus reads before the visit counts. */
+const BOARD_VISIT_PARTS: readonly TodayVisitPart[] = ['focus'];
+
 /**
- * Action Center › Today, the page everyone lands on (mockup Main): the date, brand and when AI answers
- * last came in, with how many changes and things wait; the loop strip; then
- * Since yesterday and Today's focus, with Waiting for you, Finish setting
- * up and Where you stand beside them; and Ask Chat at the bottom. A brand's
+ * Today's reads when the call itself failed: every part failed, so each
+ * part stays away, as when its own read fails.
+ */
+function startFailed(): TodayStart {
+  const failed = Promise.reject(new Error('Today could not be read'));
+  failed.catch(() => {});
+  return {
+    overview: failed,
+    state: failed,
+    focus: failed,
+    changes: failed,
+    waiting: failed,
+    setup: failed,
+    standing: failed,
+    playbook: failed,
+    dataStatus: failed,
+    conversionSetup: failed,
+    revenue: failed,
+  };
+}
+
+/** The summary row's grid: side by side where two fit, one under the other where not. */
+const SUMMARY_ROW = 'grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))]';
+
+/**
+ * Action Center › Today, where the Action Center opens (mockup Main): the date, brand and when AI answers
+ * last came in, with how many changes and things wait; the loop strip; what
+ * AI visitors brought yesterday, from the Revenue ledger (AiRevenueLine),
+ * or, without it, for an admin or manager whose AI visits come in with
+ * nothing measuring customers, one line to set that up (ConversionSetupLine); a
+ * the dark Today's focus strip and Today's focus (the work first, Plan v3
+ * item 8); a summary row with Waiting for you and Where you stand side by
+ * side; then Since yesterday across the page, with New area to
+ * track and Finish setting up under them when they show (once hidden with
+ * steps left, the header's "Getting started · 3 steps left" brings it
+ * back). Ask Chat is the
+ * header's, on every page. A brand's
  * first day, before its first run is stamped, asks the person to check the
  * prompts tracked for them instead (mockup Bugun-ilk-gun). On the person's
  * Monday, once the brand has a full week of runs, Last week takes the loop
@@ -68,18 +123,37 @@ const VISIT_PARTS: Record<TodayMode, readonly TodayVisitPart[]> = {
  * Choose a plan (mockup Bugun-bitmis); the global read-only band stays, and
  * Today adds only a note in its header. On the person's Monday, or once
  * today's focus is finished, "New area to track" may offer a topic to
- * track under Waiting for you. Each part reads on its own, so a slow or
- * failed read shows or hides only its part.
+ * track. The reads start together on the server in one call
+ * (getTodayStart), since the browser runs Server Actions one at a time,
+ * and each part shows as soon as its own read is in, so a slow or failed
+ * read shows or hides only its part. Until the overview says which day it
+ * is, the normal day's frame shows, each part at its final shape.
  */
 export function TodayPage() {
   const t = useTranslations('actionCenter.today');
   const brandId = useBrandStore((s) => s.activeBrandId);
   const brandName = useBrandStore((s) => s.brands.find((b) => b.id === s.activeBrandId)?.name);
+  const brandPaused = useBrandStore(
+    (s) => s.brands.find((b) => b.id === s.activeBrandId)?.isActive === false,
+  );
   const firstRun = useFirstRun();
-  const overview = useTodayRead(brandId, () => getTodayOverview(brandId!, viewerTimeZone()));
-  const ready = overview.status === 'ready' ? overview.data : null;
   const upgrade = useUpgradeDialog();
   const ended = Boolean(upgrade?.isLocked && upgrade.reason === 'ended' && !upgrade.isDemo);
+  const hidden = useHiddenMenuSections();
+  const start = useTodayRead(
+    brandId ? `${brandId}|${[...hidden].sort().join(',')}|${ended}` : null,
+    () =>
+      getTodayStart(
+        brandId!,
+        viewerTimeZone(),
+        [...hidden],
+        ended,
+        readChangesPeriod(brandId!),
+      ).catch(startFailed),
+  );
+  const parts = start.status === 'ready' ? start.data : null;
+  const overview = useTodayRead(parts?.overview ?? null, () => parts!.overview);
+  const ready = overview.status === 'ready' ? overview.data : null;
   const mode: TodayMode = ended
     ? 'ended'
     : overview.status === 'loading'
@@ -92,13 +166,42 @@ export function TodayPage() {
 
   // Steps done, for today_viewed when it has read by then.
   const [setupDone, setSetupDone] = useState<number | null>(null);
-  const visit = useTodayVisit(brandId, VISIT_PARTS[mode], () => ({
-    state: mode === 'day1' || mode === 'ended' ? mode : monday ? 'monday' : 'normal',
-    ...(setupDone === null ? {} : { setup_done: setupDone }),
-  }));
-  const standing = useTodayRead(mode === 'normal' ? brandId : null, () =>
-    getTodayStanding(brandId!),
+  // Finish setting up hidden with steps left: the header's link brings it back.
+  const [setupReopen, setSetupReopen] = useState<SetupReopen | null>(null);
+  const onSetupReopen = useCallback((reopen: SetupReopen | null) => setSetupReopen(reopen), []);
+  const tSetup = useTranslations('actionCenter.today.setup');
+  const personState = useTodayRead(parts?.state ?? null, () => parts!.state);
+  // List, the default, or Board (Plan v3, item 8): ?view=board, as the Actions tab keeps it.
+  const [view, setView] = useState<TodayView>(DEFAULT_TODAY_VIEW);
+  const [viewRead, setViewRead] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
+    setView(readUrlChoice<TodayView>('view', TODAY_VIEWS, DEFAULT_TODAY_VIEW));
+    setViewRead(true);
+  }, []);
+  useEffect(() => {
+    if (viewRead) writeUrlParams({ view }, { view: DEFAULT_TODAY_VIEW });
+  }, [viewRead, view]);
+  const tBoard = useTranslations('actionCenter.actionsPage.board');
+  const hasViews = mode === 'normal' || mode === 'loading';
+  const board = hasViews && view === 'board';
+  const visit = useTodayVisit(
+    brandId,
+    personState,
+    board && mode === 'normal' ? BOARD_VISIT_PARTS : VISIT_PARTS[mode],
+    () => ({
+      state: mode === 'day1' || mode === 'ended' ? mode : monday ? 'monday' : 'normal',
+      ...(board ? { view: 'board' } : {}),
+      ...(setupDone === null ? {} : { setup_done: setupDone }),
+    }),
   );
+  // The normal day's parts, once the overview says it is one.
+  const day = mode === 'normal' ? parts : null;
+  // The playbook's setup phase took Getting started's place (owner decision 1, 2026-12-04):
+  // Finish setting up shows only when the playbook can't be read.
+  const playbookRead = useTodayPart(day?.playbook ?? null);
+  const setupInPlaybook = playbookRead.status !== 'failed';
+  const standing = useTodayRead(day?.standing ?? null, () => day!.standing);
   const [firstDayVersion, setFirstDayVersion] = useState(0);
   const reloadFirstDay = useCallback(() => setFirstDayVersion((v) => v + 1), []);
   const firstDay = useTodayRead(
@@ -140,21 +243,67 @@ export function TodayPage() {
     },
     [brandId],
   );
+  // What Chat's side panel sees of Today (the owner's plan of 2026-11-16, step 9): each part's
+  // rows once that part has read, in the page's order, by the code each shows (Waiting's
+  // drafts by id), each with the part it is in; never read again for it.
+  const [sinceRead, setSinceRead] = useState<Signal[] | null>(null);
+  const [waitingRead, setWaitingRead] = useState<WaitingRow[] | null>(null);
+  const tTexts = useTranslations('actionCenter.actionTexts');
+  const tSignalTexts = useTranslations('actionCenter.signalTexts');
+  const tTabs = useTranslations('actionCenter.tabs');
+  const tSince = useTranslations('actionCenter.today.since');
+  const tWaiting = useTranslations('actionCenter.today.waiting');
+  const inPart = (part: string, title: string) => `${part}: ${title}`;
+  const chatRows: ChatPageViewRow[] = [
+    ...viewRows(focusCards, (card) => ({
+      ref: actionCode(card.action),
+      label: inPart(tFocus('title'), actionTexts(card.action, tTexts).title),
+    })),
+    ...(mode === 'normal'
+      ? [
+          ...viewRows(sinceRead, (signal) => ({
+            ref: signalCode(signal) ?? signal.id,
+            label: inPart(tSince('title'), signalTexts(signal, tSignalTexts).title),
+          })),
+          ...viewRows(waitingRead, (row) =>
+            row.type === 'due' || row.type === 'reminder'
+              ? {
+                  ref: actionCode(row.item.action),
+                  label: inPart(tWaiting('title'), actionTexts(row.item.action, tTexts).title),
+                }
+              : row.type === 'drafts'
+                ? { ref: row.draftId, label: inPart(tWaiting('title'), row.title) }
+                : { ref: null, label: null },
+          ),
+        ]
+      : []),
+  ];
+  useChatPageContext(
+    brandId
+      ? {
+          pageName: tTabs('today'),
+          view: chatRows.length > 0 ? { rows: chatRows.slice(0, 100) } : {},
+        }
+      : null,
+  );
+
+  // Today's count of changes and things waiting reads under the date line (AC-07).
   const summary =
-    mode === 'ended'
-      ? tEnded('readOnly')
-      : mode !== 'normal'
-        ? null
-        : [
-            since ? t('summary.changes', since) : null,
-            waiting !== null ? t('summary.waiting', { count: waiting }) : null,
-          ]
-            .filter(Boolean)
-            .join(' · ') || null;
+    mode !== 'normal'
+      ? null
+      : [
+          since ? t('summary.changes', since) : null,
+          waiting !== null ? t('summary.waiting', { count: waiting }) : null,
+        ]
+          .filter(Boolean)
+          .join(' · ') || null;
   const count = (value: number | null | undefined, key: 'tracked' | 'open' | 'doneWeek') =>
     value === null || value === undefined ? null : tLoop(key, { count: value });
 
-  const prompts: LoopCell = { value: count(ready?.trackedPrompts, 'tracked') };
+  // A paused brand tracks nothing: "Paused", not "0 tracked" (the band above says why).
+  const prompts: LoopCell = {
+    value: brandPaused ? tLoop('paused') : count(ready?.trackedPrompts, 'tracked'),
+  };
   const day1 = mode === 'day1';
   const cells: Record<'prompts' | 'answers' | 'actions' | 'done' | 'results', LoopCell> =
     mode === 'ended'
@@ -170,8 +319,24 @@ export function TodayPage() {
         : {
             prompts,
             answers,
-            actions: { value: count(ready?.openActions, 'open') },
-            done: { value: count(ready?.doneThisWeek, 'doneWeek') },
+            actions: {
+              value: count(ready?.openActions, 'open'),
+              // What the one open count holds (AC-01): "2 on hold · 5 yours".
+              note: ready?.openBreakdown ? tLoop('openBreakdown', ready.openBreakdown) : null,
+            },
+            done: {
+              value: count(ready?.doneThisWeek, 'doneWeek'),
+              // Shipped changes the impact ledger is still measuring (Proof Engine PR 3).
+              note: ready?.measuring ? (
+                <Link
+                  href="/dashboard/reports/impact"
+                  data-loop-measuring
+                  className="underline underline-offset-2 hover:text-foreground"
+                >
+                  {tLoop('measuring', { count: ready.measuring })}
+                </Link>
+              ) : null,
+            },
             results: {
               value:
                 standing.status === 'ready' && standing.data ? (
@@ -197,8 +362,39 @@ export function TodayPage() {
 
   return (
     <div className="space-y-6">
-      <ActionCenterHeader subtitle={subtitle} aside={summary} />
-      <ActionCenterTabs />
+      <ActionCenterHeader
+        page={tTabs('today')}
+        subtitle={subtitle}
+        note={summary}
+        aside={
+          mode === 'ended' ? (
+            tEnded('readOnly')
+          ) : mode === 'normal' && setupReopen && !setupInPlaybook ? (
+            <button
+              type="button"
+              data-setup-reopen
+              onClick={setupReopen.reopen}
+              title={tSetup('reopenHint')}
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              {tSetup('reopen', { count: setupReopen.left })}
+            </button>
+          ) : null
+        }
+      />
+      <ActionCenterTabs
+        actions={
+          hasViews ? (
+            <BoardViewToggle
+              view={view}
+              onChange={setView}
+              label={tBoard('viewLabel')}
+              labels={{ list: tBoard('view.list'), board: tBoard('view.board') }}
+              actionPrefix="today.view"
+            />
+          ) : undefined
+        }
+      />
       {week ? (
         <LastWeekSection week={week} />
       ) : (
@@ -215,6 +411,7 @@ export function TodayPage() {
               <TrialFoundSection load={endedRead} />
               <FocusSection
                 brandId={brandId}
+                read={parts?.focus ?? null}
                 visit={visit}
                 title={tEnded('focus.title')}
                 sub={tEnded('focus.body')}
@@ -228,46 +425,67 @@ export function TodayPage() {
           <EndedChatNote />
         </>
       )}
+      {brandId && day1 && <PlaybookTodayCard read={parts?.playbook ?? null} />}
       {brandId && day1 && (
         <FirstDayView brandId={brandId} visit={visit} load={firstDay} reload={reloadFirstDay} />
       )}
-      {brandId && mode === 'normal' && (
-        <>
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-            <div className="space-y-4">
-              <SinceSection
-                brandId={brandId}
-                visit={visit}
-                zone={zone}
-                standing={standing}
-                onSummary={onSince}
-              />
-              <FocusSection
-                brandId={brandId}
-                visit={visit}
-                onCards={onFocusCards}
-                title={week ? tFocus('weekTitle') : undefined}
-              />
-            </div>
-            <div className="space-y-4">
-              <WaitingSection
-                brandId={brandId}
-                visit={visit}
-                focus={finishOne(focusCards ?? [])}
-                onSummary={setWaiting}
-              />
-              {topicCardTime(monday, focusCards) && <TopicCard brandId={brandId} />}
-              <SetupSection
-                brandId={brandId}
-                brandName={brandName ?? null}
-                visit={visit}
-                onDone={setSetupDone}
-              />
-              {!week && <StandSection load={standing} />}
-            </div>
+      {brandId && board && (
+        <TodayBoardView
+          key={brandId}
+          brandId={brandId}
+          read={day?.focus ?? null}
+          visit={visit}
+          zone={zone}
+        />
+      )}
+      {brandId && hasViews && !board && (
+        <div key={brandId} className="space-y-4">
+          <DataStatusSection read={day?.dataStatus ?? null} nowCount={focusCards?.length ?? null} />
+          <AiRevenueLine read={day?.revenue ?? null} />
+          <ConversionSetupLine read={day?.conversionSetup ?? null} revenue={day?.revenue ?? null} />
+          {/* The work first (Plan v3, item 8): the dark strip and the focus under the money line. */}
+          <FocusSection
+            brandId={brandId}
+            read={day?.focus ?? null}
+            visit={visit}
+            onCards={onFocusCards}
+            title={week ? tFocus('weekTitle') : undefined}
+            zone={zone}
+          />
+          <div data-today-row="summary" className={SUMMARY_ROW}>
+            <WaitingSection
+              brandId={brandId}
+              read={day?.waiting ?? null}
+              visit={visit}
+              focus={finishOne(focusCards ?? [])}
+              onSummary={setWaiting}
+              onRows={setWaitingRead}
+            />
+            {!week && <StandSection load={standing} />}
           </div>
-          <AskChatBox />
-        </>
+          <SinceSection
+            read={day?.changes ?? null}
+            visit={visit}
+            zone={zone}
+            standing={standing}
+            onSummary={onSince}
+            onSignals={setSinceRead}
+          />
+          <PlaybookTodayCard read={day?.playbook ?? null} />
+          {topicCardTime(monday, focusCards) && <TopicCard brandId={brandId} />}
+          {/* A brand's first days, before "New area to track" (from day 14). */}
+          <NewAreasStep brandId={brandId} />
+          {!setupInPlaybook && (
+            <SetupSection
+              brandId={brandId}
+              read={day?.setup ?? null}
+              brandName={brandName ?? null}
+              visit={visit}
+              onDone={setSetupDone}
+              onReopen={onSetupReopen}
+            />
+          )}
+        </div>
       )}
     </div>
   );

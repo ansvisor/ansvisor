@@ -3,7 +3,9 @@
 import { useContext, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Lock, Plus, Sparkles } from 'lucide-react';
+import { AgentsTabActions } from '@/components/action-center/agents-tab-slot';
 import { AskAdminButton } from '@/components/chat-access/ask-admin-button';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { RoleContext } from '@/components/providers/role-provider';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Link } from '@/i18n/navigation';
@@ -12,7 +14,10 @@ import type { AgentPreset, PresetLock } from '@/lib/chat/agents/catalog';
 import { writesAgents } from '@/lib/chat/agent-view';
 import { composeHref } from '@/lib/chat/compose-param';
 import { isDemoSelected } from '@/lib/demo/demo-brand';
+import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
+import type { ChatPageView } from '@/lib/chat/page-view';
 import { AgentsList } from './agents-list';
 import { ChatMadeAgents } from './chat-made-agents';
 import { useAgentWords } from './agent-words';
@@ -26,8 +31,10 @@ import { ReadyAgents } from './ready-agents';
  * agents on, then the recurring work made in Chat under its agents
  * (chat-made-agents.tsx). **Ready to use** under it, the ready-to-use agents
  * (ready-agents.tsx). Ask Chat to make one opens Chat with its box filled
- * (the person reads it and sends it); New agent stays, beside it. Analysts
- * and Agency partners read, with a line that says so and Ask your Admin.
+ * (the person reads it and sends it); New agent stays, beside it. Both sit at
+ * the Action Center tabs' right (the redesign's header): Ask Chat as an icon
+ * named on hover, New agent the one word button. Analysts and Agency
+ * partners read, with a line that says so and Ask your Admin.
  */
 
 export function AgentCenter({
@@ -41,7 +48,7 @@ export function AgentCenter({
   locks?: Record<string, PresetLock>;
   /** The person's work areas: Ready to use puts the agents made for them first. */
   workAreas?: readonly string[];
-  /** The ready-to-use agents as this install offers them (presetOnInstall); the catalog's otherwise. */
+  /** The ready-to-use agents as this install offers them (presetsOnInstall), from the server. */
   presets?: readonly AgentPreset[];
   now?: Date;
   timeZone?: string;
@@ -82,7 +89,7 @@ export function AgentCenter({
       <Lock className="size-4 text-muted-foreground" aria-hidden />
       <div className="min-w-0">
         <b className="font-semibold">{tList('readOnly.title', { role: tRoles(role) })}</b>
-        <em className="ml-1.5 text-muted-foreground not-italic">{tList('readOnly.detail')}</em>
+        <em className="ms-1.5 text-muted-foreground not-italic">{tList('readOnly.detail')}</em>
       </div>
       <AskAdminButton asked={tList('readOnly.asked')} ruleKind="role" />
     </div>
@@ -96,31 +103,42 @@ export function AgentCenter({
       presets={presets}
     />
   );
-  const yours = <AgentsList now={nowProp} timeZone={timeZone} onSummary={setSummary} />;
+  // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9): Your agents' tab,
+  // search and the agents listed, as the list hands them up.
+  const tTabs = useTranslations('actionCenter.tabs');
+  const [chatView, setChatView] = useState<ChatPageView | null>(null);
+  useChatPageContext({ pageName: tTabs('agents'), view: chatView ?? {} });
+  const yours = (
+    <AgentsList now={nowProp} timeZone={timeZone} onSummary={setSummary} onChatView={setChatView} />
+  );
 
   return (
     <div className="max-w-[1100px]" data-layout="action-center">
       {writer && (
-        <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+        <AgentsTabActions>
+          <HeaderIconAction label={t('askChat')} hint={t('askChatTip')}>
+            <Link
+              href={composeHref(t('askChatText'))}
+              data-action="agents.askChat"
+              aria-label={t('askChat')}
+              onClick={() => track('agents_ask_chat_clicked')}
+              className={cn(
+                buttonVariants({ variant: 'ghost', size: 'icon' }),
+                'text-muted-foreground',
+              )}
+            >
+              <Sparkles aria-hidden />
+            </Link>
+          </HeaderIconAction>
           <Link
             href="/dashboard/agents/new"
             data-action="agents.new"
-            className={buttonVariants({ variant: 'ghost' })}
+            className={cn(buttonVariants(), 'ms-1')}
           >
             <Plus aria-hidden />
             {tList('newAgent')}
           </Link>
-          <Link
-            href={composeHref(t('askChatText'))}
-            data-action="agents.askChat"
-            title={t('askChatTip')}
-            onClick={() => track('agents_ask_chat_clicked')}
-            className={buttonVariants({ variant: 'outline' })}
-          >
-            <Sparkles aria-hidden />
-            {t('askChat')}
-          </Link>
-        </div>
+        </AgentsTabActions>
       )}
       {readOnly}
       <section

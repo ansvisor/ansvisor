@@ -4,8 +4,8 @@ route: /dashboard/settings/integrations
 keywords: [indexnow, bing, ping search engines, index a new page, announce page, copilot, faster indexing]
 synonyms: [submit url to bing, tell google about a page, get a page indexed, crawl my new page]
 plan: all
-updated: 2026-11-06
-last_checked: 2026-11-06
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ sources: [docs/guides/send-to-cms.mdx]
 
 ## Set it up
 
-In **Settings › Integrations**, find **IndexNow** under the CMS cards, for the brand open now, and click **Set up IndexNow**. Admins and managers can do this.
+In **Settings › Integrations**, click the **IndexNow** card, under **CMS**, for the brand open now. In its panel, click **Set up IndexNow**. Admins and managers can do this.
 
 1. Ansvisor makes a key. Make a text file named after it, ending in .txt, that holds only the key. **Copy key** puts it on your clipboard.
 2. Put the file at your site's root, on the domain the card shows, so it opens at the address under the key.

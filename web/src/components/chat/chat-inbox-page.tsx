@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { useRouter } from '@/i18n/navigation';
 import { useUpgradeDialog } from '@/components/providers/upgrade-gate';
@@ -17,7 +18,7 @@ import type { ChatNoticesRead } from '@/lib/actions/chat-notices';
 import type { OutsideEmail } from '@/lib/actions/chat-outbound';
 import type { DailySuggestion, DailySuggestionsRead } from '@/lib/chat/daily-suggestions';
 import { useBrandStore } from '@/stores/use-brand-store';
-import { ChatInboxView, inboxItems, inboxTabOf, useNow } from './chat-inbox';
+import { ChatInboxView, inboxItems, inboxTabOf, ofBrand, useNow } from './chat-inbox';
 import { useChatList } from './chat-list-provider';
 import type { InboxDaily, SuggestionBrand } from './inbox-suggestions';
 
@@ -49,6 +50,7 @@ export function useInboxDaily(
 ): InboxDaily | null {
   const t = useTranslations('chatShell.inbox.suggestions');
   const tReadOnly = useTranslations('readOnly.actions');
+  const serverError = useServerErrorText();
   const router = useRouter();
   const dialog = useUpgradeDialog();
   const readOnly = !!dialog?.isLocked && !dialog.isDemo;
@@ -125,13 +127,13 @@ export function useInboxDaily(
           return;
         }
         await reload();
-      } catch {
-        toast.error(t('changeFailed'));
+      } catch (err) {
+        toast.error(serverError(err, t('changeFailed')));
       } finally {
         setBusy(false);
       }
     },
-    [readOnly, openUpgrade, reload, t, tReadOnly],
+    [readOnly, openUpgrade, reload, t, tReadOnly, serverError],
   );
 
   if (!read) return null;
@@ -165,7 +167,9 @@ export function ChatInbox({
 }) {
   const { status, chats, refresh } = useChatList();
   const now = useNow();
-  const items = useMemo(() => inboxItems(chats), [chats]);
+  // The active brand's work only: another brand's is on its own Inbox.
+  const brandId = useBrandStore((s) => s.activeBrandId);
+  const items = useMemo(() => inboxItems(ofBrand(chats, brandId)), [chats, brandId]);
   const daily = useInboxDaily(suggestions);
   const searchParams = useSearchParams();
   const tab = inboxTabOf(searchParams?.get('tab'));
@@ -179,6 +183,7 @@ export function ChatInbox({
       initialTab={tab}
       notices={notices?.ok ? notices.notices : []}
       outside={outside ?? []}
+      brandId={brandId}
     />
   );
 }

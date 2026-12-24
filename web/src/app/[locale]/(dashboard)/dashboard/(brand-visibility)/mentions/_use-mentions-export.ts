@@ -1,7 +1,9 @@
 'use client';
 
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { exportMentions, getMentionsOverview } from '@/lib/actions/mentions';
 import {
@@ -90,6 +92,10 @@ export function useMentionsExport({
   const tSentiment = useTranslations('mentions.overview.sentiment');
   const tHeadline = useTranslations('mentions.overview.headline');
   const tKpi = useTranslations('mentions.overview.kpi');
+  // Off when staff turned the brand's sentiment off (00622): no sentiment in
+  // the file or the summary.
+  const sentimentShown = useSentimentShown();
+  const serverError = useServerErrorText();
   const locale = useLocale();
   const f = numberFormat(locale);
   const query = useMemo(() => mentionsQuery(filters), [filters]);
@@ -102,7 +108,7 @@ export function useMentionsExport({
       platform: filters.platform
         ? mentionPlatformLabel(filters.platform)
         : tFilters('allPlatforms'),
-      country: filters.region ? regionLabel(filters.region) : tFilters('allCountries'),
+      country: filters.region ? regionLabel(filters.region, locale) : tFilters('allCountries'),
       topic: filters.topic ? topic : tFilters('allTopics'),
       search: filters.q.trim(),
     };
@@ -148,7 +154,7 @@ export function useMentionsExport({
         { label: tFilters('country'), value: values.country },
         { label: tFilters('topic'), value: values.topic },
         ...(values.search ? [{ label: tFilters('search'), value: values.search }] : []),
-        ...(table.sentiment
+        ...(table.sentiment && sentimentShown
           ? [{ label: tTable('sentiment'), value: tSentiment(table.sentiment) }]
           : []),
         ...(table.competitor ? [{ label: tTable('coMentioned'), value: competitor }] : []),
@@ -163,14 +169,14 @@ export function useMentionsExport({
         { label: t('facts.exported'), value: utcMinute(new Date()) },
       ];
       save(
-        new Blob([BYTE_ORDER_MARK, mentionsCsv(facts, list.rows)], {
+        new Blob([BYTE_ORDER_MARK, mentionsCsv(facts, list.rows, { sentiment: sentimentShown })], {
           type: 'text/csv;charset=utf-8;',
         }),
         mentionsExportFileName(slug, new Date(), await exportFileWord()),
       );
       if (capped) toast.warning(t('capped', shown));
-    } catch {
-      toast.error(t('exportFailed'));
+    } catch (err) {
+      toast.error(serverError(err, t('exportFailed')));
     } finally {
       setBusy(null);
     }
@@ -197,54 +203,63 @@ export function useMentionsExport({
     const net = wholeNet(cur);
     const split = sentimentSplit(cur);
 
-    return [
-      t('summary.title', { brand }),
+    return (
       [
-        values.platform,
-        values.country,
-        values.topic,
-        ...(values.search ? [t('summary.search', { q: values.search })] : []),
-      ].join(' · '),
-      headlineSentences(overview, brand, locale, tHeadline)
-        .map((s) => plain(s.key, s.values))
-        .join(' '),
-      line(tKpi('totalMentions'), f.number(cur.occurrences), total?.text),
-      line(
-        tKpi('mentionRate'),
-        rate === null
-          ? '—'
-          : cur.answers < LOW_SAMPLE_MENTIONS
-            ? `${f.percent(rate, 1)} · ${tKpi('lowSample', { count: cur.answers })}`
-            : `${f.percent(rate, 1)} ${tKpi('mentionRateSub', { count: f.number(cur.answers) })}`,
-      ),
-      line(
-        tKpi('promptsWithMentions'),
-        `${f.number(cur.promptsWithMentions)} ${tKpi('promptsWithMentionsSub', {
-          count: f.number(cur.prompts),
-        })}`,
-      ),
-      line(
-        tKpi('netSentiment'),
-        net === null || !split
-          ? '—'
-          : isLowSample(cur)
-            ? `${signedValue(net, locale)} · ${tKpi('lowSample', { count: cur.mentions })}`
-            : t('summary.net', {
-                net: signedValue(net, locale),
-                split: tKpi('splitLabel', {
-                  positive: f.percent(split.positive, 0),
-                  neutral: f.percent(split.neutral, 0),
-                  negative: f.percent(split.negative, 0),
-                }),
-                count: cur.mentions,
-              }),
-      ),
-      tHeadline('basis', {
-        range: windowRange(overview.window, locale),
-        answers: cur.answers,
-        mentions: cur.occurrences,
-      }),
-    ].join('\n');
+        t('summary.title', { brand }),
+        [
+          values.platform,
+          values.country,
+          values.topic,
+          ...(values.search ? [t('summary.search', { q: values.search })] : []),
+        ].join(' · '),
+        headlineSentences(overview, brand, locale, tHeadline, false, sentimentShown)
+          .map((s) => plain(s.key, s.values))
+          .join(' '),
+        line(tKpi('totalMentions'), f.number(cur.occurrences), total?.text),
+        line(
+          tKpi('mentionRate'),
+          rate === null
+            ? '—'
+            : cur.answers < LOW_SAMPLE_MENTIONS
+              ? `${f.percent(rate, 1)} · ${tKpi('lowSample', { count: cur.answers })}`
+              : `${f.percent(rate, 1)} ${tKpi('mentionRateSub', { count: f.number(cur.answers) })}`,
+        ),
+        line(
+          tKpi('promptsWithMentions'),
+          `${f.number(cur.promptsWithMentions)} ${tKpi('promptsWithMentionsSub', {
+            count: f.number(cur.prompts),
+          })}`,
+        ),
+        ...(sentimentShown
+          ? [
+              line(
+                tKpi('netSentiment'),
+                net === null || !split
+                  ? '—'
+                  : isLowSample(cur)
+                    ? `${signedValue(net, locale)} · ${tKpi('lowSample', { count: cur.mentions })}`
+                    : t('summary.net', {
+                        net: signedValue(net, locale),
+                        split: tKpi('splitLabel', {
+                          positive: f.percent(split.positive, 0),
+                          neutral: f.percent(split.neutral, 0),
+                          negative: f.percent(split.negative, 0),
+                        }),
+                        count: cur.mentions,
+                      }),
+              ),
+            ]
+          : []),
+        tHeadline('basis', {
+          range: windowRange(overview.window, locale),
+          answers: cur.answers,
+          mentions: cur.occurrences,
+        }),
+      ]
+        // The summary line has no sentence left when only Net sentiment would be said.
+        .filter(Boolean)
+        .join('\n')
+    );
   };
 
   /** Copies the Summary view's figures under the page's filters. */

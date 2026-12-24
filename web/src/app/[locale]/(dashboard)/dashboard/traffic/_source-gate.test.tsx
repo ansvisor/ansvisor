@@ -93,7 +93,7 @@ describe('SourceUnavailable', () => {
     expect(text()).toContain('Connect Google Analytics to see this');
     expect(text()).toContain('Read-only access, takes about a minute.');
     expect(text()).toContain(
-      'Needed for: AI share of traffic, engaged visits, key events from AI, where AI visitors ' +
+      'Needed for: revenue from AI, AI share of traffic, engaged visits, key events from AI, where AI visitors ' +
         'convert, and which valuable pages get no AI traffic',
     );
 
@@ -159,6 +159,11 @@ describe('NeedsTag', () => {
   it('names the source a section needs', () => {
     render(<NeedsTag provider="google-search-console" />);
     expect(text()).toBe('Needs Google Search Console');
+  });
+
+  it('names where the numbers come from once the source is connected', () => {
+    render(<NeedsTag provider="google-analytics" connected />);
+    expect(text()).toBe('From Google Analytics');
   });
 });
 

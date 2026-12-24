@@ -52,3 +52,32 @@ export function rollupDayWindow(
 export function runDayWindow(run: { started_at: string; completed_at: string }): DayWindow {
   return { dayFrom: utcDay(new Date(run.started_at)), dayTo: utcDay(new Date(run.completed_at)) };
 }
+
+/**
+ * The latest run's window with the answers that came after it outside any
+ * full run (Track now, a single prompt's run): its days reach the newest
+ * answer's day and its range that answer, so a 24h read shows them before
+ * the next daily run. Unchanged while a full run streams in, before the
+ * first run, or when nothing came after it.
+ */
+export function withOutOfRunAnswers(
+  window: {
+    anchored: { dateFrom: string; dateTo: string } | null;
+    runDays: DayWindow | null;
+  },
+  newestAnswerAt: string | undefined,
+  runActive: boolean,
+): { anchored: { dateFrom: string; dateTo: string } | null; runDays: DayWindow | null } {
+  const { anchored, runDays } = window;
+  if (runActive || !anchored || !runDays || !newestAnswerAt) return window;
+  const newestMs = new Date(newestAnswerAt).getTime();
+  if (!(newestMs > new Date(anchored.dateTo).getTime())) return window;
+  const newestDay = utcDay(new Date(newestAnswerAt));
+  return {
+    anchored: { dateFrom: anchored.dateFrom, dateTo: newestAnswerAt },
+    runDays: {
+      ...runDays,
+      dayTo: runDays.dayTo && runDays.dayTo > newestDay ? runDays.dayTo : newestDay,
+    },
+  };
+}

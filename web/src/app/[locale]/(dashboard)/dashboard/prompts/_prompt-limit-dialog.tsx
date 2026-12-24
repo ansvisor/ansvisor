@@ -18,6 +18,8 @@ import { track } from '@/lib/analytics';
 import { firstPicks, spotsFreed, spotsShort, type PauseCandidate } from '@/lib/prompt-swap';
 import { cn } from '@/lib/utils';
 import { useMenuStateStore } from '@/stores/use-menu-state-store';
+import { usePlanContext } from '@/components/providers/plan-provider';
+import { NO_CARD_TRIAL } from '@/config/plans';
 import { PlanLimitButtons } from './_plan-limit-buttons';
 
 /** Candidates listed, unless the first picks need more. */
@@ -220,6 +222,8 @@ function Ready({
   format: ReturnType<typeof useFormatter>;
 }) {
   const t = useTranslations('prompts.waiting.dialog');
+  const tNoCard = useTranslations('noCardTrial');
+  const { noCardTrial, trialExtended } = usePlanContext();
   const { prompt, plan } = options;
   const n = (value: number) => format.number(value);
   const what = prompt.waiting
@@ -255,7 +259,19 @@ function Ready({
             full: plan.used >= plan.max ? 'yes' : 'no',
           })}{' '}
           {prompt.locations > 1 && <>{t('needs', { count: n(prompt.locations) })} </>}
-          {plan.id === 'starter' ? t('howStarter') : t('howContact')}
+          {noCardTrial
+            ? trialExtended
+              ? tNoCard('limitHow', { prompts: NO_CARD_TRIAL.extension.maxPrompts })
+              : tNoCard('limitHowExtend', {
+                  prompts: NO_CARD_TRIAL.maxPrompts,
+                  extended: NO_CARD_TRIAL.extension.maxPrompts,
+                  days: NO_CARD_TRIAL.extension.days,
+                })
+            : plan.id === 'starter'
+              ? t('howStarter')
+              : plan.id === 'growth'
+                ? t('howGrowth')
+                : t('howContact')}
         </DialogDescription>
       </DialogHeader>
 

@@ -79,6 +79,14 @@ export function ChatPanelProvider({
     setOpen(true);
   }, []);
 
+  const show = useCallback(() => setOpen(true), []);
+
+  const openHelp = useCallback(() => {
+    handoffs.current += 1;
+    setDraft({ nonce: handoffs.current, help: true });
+    setOpen(true);
+  }, []);
+
   const close = useCallback(() => {
     setOpen(false);
     setCloses((n) => n + 1);
@@ -130,8 +138,26 @@ export function ChatPanelProvider({
       ask,
       fill,
       openChat,
+      show,
+      openHelp,
     }),
-    [setup, available, open, size, toggle, close, closes, resize, page, draft, ask, fill, openChat],
+    [
+      setup,
+      available,
+      open,
+      size,
+      toggle,
+      close,
+      closes,
+      resize,
+      page,
+      draft,
+      ask,
+      fill,
+      openChat,
+      show,
+      openHelp,
+    ],
   );
   return (
     <ChatPageSetterContext.Provider value={setPage}>
@@ -162,7 +188,7 @@ export function ChatPanelPage({
     <div
       className={cn(
         className,
-        'transition-[padding] duration-200 min-[1100px]:pr-(--chat-panel-push)',
+        'transition-[padding] duration-200 min-[1100px]:pe-(--chat-panel-push)',
       )}
       style={{ '--chat-panel-push': `${push}px` } as CSSProperties}
     >

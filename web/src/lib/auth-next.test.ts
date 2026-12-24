@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_NEXT,
+  START_PATH,
   nextFromCookie,
   nextFromRequest,
   safeNextPath,
   safeRedirectUrl,
+  signInNextPath,
 } from './auth-next';
 
 /** After signing in, back to the page asked for — and only to one of ours. */
@@ -105,5 +107,25 @@ describe('nextFromCookie', () => {
     );
     expect(nextFromCookie(undefined)).toBeNull();
     expect(nextFromCookie('%E0%A4%A')).toBeNull();
+  });
+});
+
+describe('signInNextPath', () => {
+  it('goes on to the page asked for: a `next` always wins', () => {
+    expect(signInNextPath('/dashboard/traffic?tab=pages')).toBe('/dashboard/traffic?tab=pages');
+    expect(signInNextPath('/dashboard/chat')).toBe('/dashboard/chat');
+    expect(signInNextPath('/dashboard')).toBe('/dashboard');
+  });
+
+  it('opens the landing the person chose with no page asked for (Open Ansvisor in)', () => {
+    expect(START_PATH).toBe('/dashboard?start=1');
+    expect(signInNextPath(null)).toBe(START_PATH);
+    expect(signInNextPath(undefined)).toBe(START_PATH);
+    expect(signInNextPath('')).toBe(START_PATH);
+  });
+
+  it('never leaves the site: a page that isn’t ours is the dashboard, as before', () => {
+    expect(signInNextPath('//evil.example')).toBe(DEFAULT_NEXT);
+    expect(signInNextPath('https://evil.example')).toBe(DEFAULT_NEXT);
   });
 });

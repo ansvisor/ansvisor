@@ -10,6 +10,7 @@ import {
   MessageSquareHeart,
   Plug,
   Settings,
+  ShieldCheck,
   Sparkles,
   Terminal,
   UserRound,
@@ -21,7 +22,7 @@ import { cn } from '@/lib/utils';
 import { siteConfig } from '@/config/site';
 import { PLANS } from '@/config/plans';
 import { createClient } from '@/lib/supabase/client';
-import { startChatRun } from '@/lib/chat/start-chat';
+import { askInOneChat } from '@/lib/chat/start-chat';
 import { daysUntil, type SettingsDot, type SettingsDotPlace } from '@/lib/settings-dots';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -38,19 +39,26 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RoleContext } from '@/components/providers/role-provider';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
+import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { usePlanContext } from '@/components/providers/plan-provider';
+import { useIsStaff } from '@/components/providers/staff-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import {
   hasSettingsSection,
   teamSection,
 } from '@/app/[locale]/(dashboard)/dashboard/settings/_sections';
 import { MenuDot } from './menu-dot';
+import { UserMenuLanguage } from './user-menu-language';
+import { SuggestTranslationDialog } from '@/components/settings/suggest-translation';
 import { SettingsDotMark, useSettingsDotWords, useSettingsDots } from './settings-dots';
+import { NAV_ACTIVE } from './nav-item-classes';
 
 const SETTINGS_HREF = '/dashboard/settings';
+/** Ansvisor staff's Accounts page (00618). */
+const STAFF_HREF = '/dashboard/admin/accounts';
 
 /** Where the dot sits on the avatar and the gear. */
-const CORNER_DOT = 'absolute -right-0.5 -top-0.5 ring-2 ring-sidebar';
+const CORNER_DOT = 'absolute -end-0.5 -top-0.5 ring-2 ring-sidebar';
 
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -79,6 +87,8 @@ interface UserProfileNavItemProps {
   className?: string;
   /** Listen for ⌘, (the desktop sidebar's; the mobile menu's doesn't). */
   shortcut?: boolean;
+  /** The account menu opened or closed: the sidebar stays wide while it is open. */
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -93,17 +103,23 @@ export function UserProfileNavItem({
   onClick,
   className,
   shortcut = false,
+  onOpenChange: onMenuOpenChange,
 }: UserProfileNavItemProps) {
   useSettingsShortcut(shortcut);
   const t = useTranslations('nav');
   const tMenu = useTranslations('accountMenu');
   const tAccess = useTranslations('chatAccess');
   const tHome = useTranslations('chatShell.home');
+  const tContract = useTranslations('contractPlans');
+  // Ansvisor staff: the staff Accounts page, for them only (each page checks again).
+  const staff = useIsStaff();
   const router = useRouter();
   // With the new Chat on, the row says the person's role (CHAT-20 §4b).
   const { role } = useContext(RoleContext);
   const chatAgentic = useChatAgentic();
-  const { isCloud, ownPlanId, subscriptionStatus, trialEndsAt, workspaceName } = usePlanContext();
+  const chatPanel = useChatPanel();
+  const { isCloud, ownPlanId, contractPlan, subscriptionStatus, trialEndsAt, workspaceName } =
+    usePlanContext();
   const { isLocked, openUpgrade } = useUpgradeGate();
   const brandId = useBrandStore((s) => s.activeBrandId);
   const { dots, top } = useSettingsDots();
@@ -118,7 +134,7 @@ export function UserProfileNavItem({
   // What's new's unread dot, as Chat's chip reads it: asked when the menu opens.
   const [whatsNewUnread, setWhatsNewUnread] = useState(false);
 
-  const label = displayName || email || 'User Name';
+  const label = displayName || email || tMenu('userNameFallback');
   const initials = displayName
     ? displayName
         .trim()
@@ -131,7 +147,9 @@ export function UserProfileNavItem({
   const plan =
     subscriptionStatus === 'trialing' && trialEndsAt
       ? tMenu('trialLeft', { days: daysUntil(trialEndsAt, new Date()) })
-      : PLANS[ownPlanId].name;
+      : contractPlan
+        ? tContract(contractPlan)
+        : PLANS[ownPlanId].name;
   const workspaceLine = workspaceName
     ? tMenu('workspacePlan', { workspace: workspaceName, plan })
     : plan;
@@ -145,7 +163,13 @@ export function UserProfileNavItem({
     window.open(href, '_blank', 'noopener,noreferrer');
   };
 
+  // The Language item reads its list when the menu first opens.
+  const [menuOpened, setMenuOpened] = useState(false);
+  // "Suggest a better translation" (LOC-009): its form stays outside the menu, which closes on a click.
+  const [suggestOpen, setSuggestOpen] = useState(false);
   const onOpenChange = (open: boolean) => {
+    onMenuOpenChange?.(open);
+    if (open) setMenuOpened(true);
     if (!open || !chatAgentic) return;
     void fetch('/api/chat/whats-new?unread=true&limit=1&days=14')
       .then((res) => res.json())
@@ -155,14 +179,15 @@ export function UserProfileNavItem({
       .catch(() => undefined);
   };
 
-  // What's new asks Chat, as Chat Home's What's new chip does.
+  // What's new asks Chat, as Chat Home's What's new chip does, in the
+  // person's What's new chat when they have one.
   const whatsNew = async () => {
     onClick?.();
     if (isLocked) {
       openUpgrade();
       return;
     }
-    const started = await startChatRun(tHome('forYou.whatsNewMessage'), brandId ?? null);
+    const started = await askInOneChat(tHome('forYou.whatsNewMessage'), brandId ?? null);
     if (!started.ok) {
       if (started.code === 'subscription_inactive' || started.code === 'demo_brand') openUpgrade();
       else toast.error(started.error ?? tHome('startFailed'));
@@ -171,11 +196,25 @@ export function UserProfileNavItem({
     router.push(`/dashboard/chat/${started.chatId}`);
   };
 
+  // Ask Ansvisor opens Chat's side panel on Help's questions, on the page the
+  // person is on; where the panel isn't (Chat off, Chat's own pages, the
+  // Content Editor), the Help site in a new tab, as Help did.
+  const askAnsvisor = () => {
+    if (!chatPanel?.available) {
+      openTab(siteConfig.links.docs);
+      return;
+    }
+    onClick?.();
+    chatPanel.openHelp();
+  };
+
   const signOut = async () => {
     onClick?.();
     await createClient().auth.signOut();
-    router.push('/sign-in');
-    router.refresh();
+    // A full load, not router.push + refresh: refreshing the page left
+    // behind, now signed out, sent it to /sign-in?next=<that page>, and the
+    // next sign-in opened it instead of the home.
+    window.location.assign('/sign-in');
   };
 
   // Settings' sections, by the rules the Settings page lists them with.
@@ -230,7 +269,7 @@ export function UserProfileNavItem({
     <span className="relative shrink-0">
       {/* The initials repeat the name, so screen readers skip them. */}
       <Avatar className="h-8 w-8" aria-hidden>
-        <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+        <AvatarFallback className="bg-sidebar-accent text-xs font-semibold text-foreground dark:bg-primary/10 dark:text-primary">
           {initials}
         </AvatarFallback>
       </Avatar>
@@ -248,7 +287,7 @@ export function UserProfileNavItem({
             <button
               type="button"
               className={cn(
-                'flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-2 text-left text-sm transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 data-[popup-open]:bg-sidebar-accent',
+                'flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-2 text-start text-sm transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 data-[popup-open]:bg-sidebar-accent',
                 collapsed && 'justify-center px-0',
               )}
             />
@@ -308,21 +347,29 @@ export function UserProfileNavItem({
               )}
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onClick={() => openTab(siteConfig.links.docs)}>
+          <UserMenuLanguage open={menuOpened} onSuggest={() => setSuggestOpen(true)} />
+          <DropdownMenuItem data-account-item="ask-ansvisor" onClick={askAnsvisor}>
             <CircleHelp className="text-muted-foreground" />
-            {tMenu('help')}
+            {tMenu('askAnsvisor')}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => openTab(siteConfig.links.feedback)}>
             <MessageSquareHeart className="text-muted-foreground" />
             {t('feedback')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+          {staff && (
+            <DropdownMenuItem data-account-item="staff" onClick={() => go(STAFF_HREF)}>
+              <ShieldCheck className="text-muted-foreground" />
+              {tMenu('staff')}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => void signOut().catch(() => undefined)}>
             <LogOut className="text-muted-foreground" />
             {tMenu('signOut')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <SuggestTranslationDialog open={suggestOpen} onOpenChange={setSuggestOpen} />
       {/* The gear opens Settings, as it always has. */}
       {!collapsed && (
         <Link
@@ -333,7 +380,7 @@ export function UserProfileNavItem({
           className={cn(
             'relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
             active
-              ? 'bg-primary/10 text-primary'
+              ? NAV_ACTIVE
               : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
           )}
         >

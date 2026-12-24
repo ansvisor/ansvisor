@@ -57,6 +57,9 @@ vi.mock('../middleware/rate-limiter.js', () => ({
 }));
 const isBrandActive = vi.hoisted(() => vi.fn());
 vi.mock('../lib/active-subscriptions.js', () => ({ isBrandActive }));
+// The impact ledger's ship event (ship.test.js covers it): only that it is asked for.
+const shipCmsPublish = vi.hoisted(() => vi.fn(async () => ({ id: null, created: false })));
+vi.mock('../lib/impact-ledger/ship.js', () => ({ shipCmsPublish }));
 
 const { default: router } = await import('./webhook-content-draft-callback.js');
 
@@ -82,6 +85,7 @@ beforeEach(async () => {
   state.configs = [
     {
       brand_id: 'b1',
+      name: 'Default',
       is_active: true,
       webhook_secret: 's3cret',
       events: ['content_draft.sent'],
@@ -137,6 +141,26 @@ describe('POST /webhooks/content-drafts/:deliveryId/status', () => {
     expect(state.deliveries[0].status).toBe('sent');
   });
 
+  it('does not accept the secret of a programmatic Zapier subscription', async () => {
+    state.configs.unshift({
+      brand_id: 'b1',
+      name: 'Zapier:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      is_active: true,
+      webhook_secret: 'zapier-secret',
+      events: ['content_draft.sent'],
+    });
+    const res = await call(
+      { status: 'published', url: 'https://a.example' },
+      { secret: 'zapier-secret' },
+    );
+    expect(res.status).toBe(401);
+    expect(isBrandActive).not.toHaveBeenCalled();
+    expect(state.deliveries[0].status).toBe('sent');
+    expect(state.drafts[0].status).toBe('ready');
+    expect(state.rpcs).toEqual([]);
+    expect((await published('https://a.example')).status).toBe(200);
+  });
+
   it('asks about the plan only once the secret matched', async () => {
     isBrandActive.mockResolvedValue(false);
     const res = await call({ status: 'published', url: 'https://a.example' }, { secret: 'nope' });
@@ -161,6 +185,10 @@ describe('POST /webhooks/content-drafts/:deliveryId/status', () => {
     expect(state.rpcs).toEqual([
       { name: 'content_draft_snapshot', args: { p_draft_id: 'd1', p_origin: 'publish' } },
     ]);
+    // A shipped change for the impact ledger, Chat on or not.
+    expect(shipCmsPublish).toHaveBeenCalledWith(
+      expect.objectContaining({ url: 'https://acme.example/blog/best-aeo-tools' }),
+    );
   });
 
   it('keeps no second version, nor a new time, when the workflow says it again', async () => {

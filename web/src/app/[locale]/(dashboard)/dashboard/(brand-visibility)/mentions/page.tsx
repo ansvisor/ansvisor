@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { TabHeaderActions, useBrandRead } from '@/components/brand-visibility/shell-context';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { rangeChipLabel } from '@/lib/chat/page-context';
+import type { ChatPageView } from '@/lib/chat/page-view';
 import {
   DEFAULT_MENTIONS_FILTERS,
   DEFAULT_MENTIONS_TAB,
@@ -56,6 +57,8 @@ export default function MentionsPage() {
   // Read after mount (window isn't available during the server render), as
   // Citations does; the URL is written only once it has been read.
   const [urlRead, setUrlRead] = useState(false);
+  // What Chat's side panel sees of the Mentions tab's table, which keeps its own sort.
+  const [tableView, setTableView] = useState<ChatPageView | null>(null);
   useEffect(() => {
     const state = readMentionsState(new URLSearchParams(window.location.search));
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
@@ -83,6 +86,7 @@ export default function MentionsPage() {
 
   const tRange = useTranslations('chatPanel.range');
   const tFilters = useTranslations('mentions.filters');
+  const locale = useLocale();
   const tTrend = useTranslations('mentions.overview.trend');
   const tPlatforms = useTranslations('mentions.overview.platforms');
   const platformName = POSITION_PLATFORMS.find((p) => p.id === filters.platform)?.label;
@@ -106,7 +110,7 @@ export default function MentionsPage() {
               ? [
                   {
                     key: 'region',
-                    label: formatRegionDisplay(filters.region),
+                    label: formatRegionDisplay(filters.region, locale),
                     value: filters.region,
                   },
                 ]
@@ -120,6 +124,13 @@ export default function MentionsPage() {
             { type: 'chart', id: 'mentions-trend', label: tTrend('title') },
             { type: 'table', id: 'mentions-by-platform', label: tPlatforms('title') },
           ],
+          // And what else it shows (the owner's plan, item 8): the open tab, the search, and on
+          // the Mentions tab its table's sort, the answers on screen and how many match.
+          view: {
+            tab,
+            ...(filters.q.trim() ? { search: filters.q.trim() } : {}),
+            ...(tab === 'mentions' && tableView ? tableView : {}),
+          },
         }
       : null,
   );
@@ -150,7 +161,7 @@ export default function MentionsPage() {
       )}
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as MentionsTab)}>
-        <TabsList aria-label={t('tabs.label')}>
+        <TabsList variant="sub" aria-label={t('tabs.label')}>
           {MENTIONS_TABS.map((id) => (
             <TabsTrigger key={id} value={id}>
               {t(`tabs.${id}`)}
@@ -165,7 +176,19 @@ export default function MentionsPage() {
             regions={regions}
             topics={topics}
             searchPlaceholder={
-              tab === 'perception' ? t('filters.searchPlaceholderPerception') : undefined
+              tab === 'perception'
+                ? t('filters.searchPlaceholderPerception')
+                : tab === 'overview'
+                  ? t('filters.searchPlaceholderSummary')
+                  : undefined
+            }
+            // Every tab's search is a small icon that opens it (owner, 22 Dec 2026).
+            searchIcon={
+              tab === 'perception'
+                ? t('filters.searchPerception')
+                : tab === 'overview'
+                  ? t('filters.searchSummary')
+                  : t('filters.searchAnswers')
             }
           />
         </div>
@@ -173,7 +196,16 @@ export default function MentionsPage() {
         <TabsContent value="overview" className="mt-4">
           {/* Read once the URL's filters are in, so the first read is the right one. */}
           {urlRead && (
-            <MentionsOverviewTab brandId={activeBrandId} brand={brandName} filters={filters} />
+            <MentionsOverviewTab
+              brandId={activeBrandId}
+              brand={brandName}
+              filters={filters}
+              // "See all" on What AI says about you: the Mentions tab on that tone.
+              onSeeTone={(sentiment) => {
+                writeUrlParams({ sentiment });
+                setTab('mentions');
+              }}
+            />
           )}
         </TabsContent>
         <TabsContent value="mentions" className="mt-4">
@@ -185,6 +217,7 @@ export default function MentionsPage() {
               brandDomains={brandDomains}
               showCountry={regions.length > 1}
               exporter={exporter}
+              onChatView={setTableView}
             />
           )}
         </TabsContent>

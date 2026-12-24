@@ -195,8 +195,9 @@ describe('QualityTab', () => {
       "Price and stock aren't checked: no product feed is connected",
     );
     expect(
-      container.querySelector<HTMLAnchorElement>('a[href="/dashboard/settings/integrations"]')
-        ?.textContent,
+      container.querySelector<HTMLAnchorElement>(
+        'a[href="/dashboard/settings/integrations?integration=product-catalog"]',
+      )?.textContent,
     ).toBe('Add a feed URL or a file');
     await render({ ...read(result), feed: 'notFound' });
     expect(container.textContent).toContain("no product in your feed has this page's URL or title");
@@ -300,7 +301,7 @@ describe('QualityTab', () => {
     expect(rows).toEqual([
       '+10 ReadabilityReading level 77 (Flesch Reading Ease)Aim for 50–70: the page reads simpler than most readers of it expect. Keep the detail they look for.',
       '+9 Readability3 sentences over 35 wordsSplit each into two. Show goes to the first.Show',
-      '+5 ReadabilitySentences average 22.4 wordsAim for 15–20 words: shorter sentences read faster, and AI answers quote them whole.',
+      '+5 ReadabilitySentences average 22.4 wordsAim for 20 words or fewer: shorter sentences read faster, and AI answers quote them whole.',
     ]);
     // A gain is an estimate, and says so: no exact promise.
     expect(suggestions.querySelector('li [title]')!.getAttribute('title')).toBe(
@@ -544,7 +545,7 @@ describe('QualityTab', () => {
     await render({
       ...read(result),
       trust: trustRead,
-      brandFactsPath: '/dashboard/brands/b1/settings?tab=facts',
+      brandFactsPath: '/dashboard/settings/brands/b1?tab=facts',
       todos: qualityTodos({
         eeat: score,
         author,
@@ -557,7 +558,7 @@ describe('QualityTab', () => {
     const row = rows.at(-1)!;
     expect(row.textContent).toContain('Approve 2 brand facts');
     expect(row.querySelector('a')!.getAttribute('href')).toBe(
-      '/dashboard/brands/b1/settings?tab=facts',
+      '/dashboard/settings/brands/b1?tab=facts',
     );
     const suggestion = [...container.querySelectorAll('li')].find((li) =>
       li.textContent?.includes('differs from brand facts'),
@@ -1030,6 +1031,16 @@ describe('QualityTab', () => {
     await render({ ...read(result), siteTrust: { ...siteTrust, checks: all, score: 5 } });
     expect(container.querySelector('[aria-label="Site trust"]')!.textContent).toBe(
       'Site trust 5/5',
+    );
+
+    // A brand with no authors: author pages don't count, so not missing either.
+    const noAuthors = { ...siteTrust.checks.authorPages, authors: [] };
+    await render({
+      ...read(result),
+      siteTrust: { ...siteTrust, checks: { ...siteTrust.checks, authorPages: noAuthors } },
+    });
+    expect(container.querySelector('[aria-label="Site trust"]')!.textContent).toBe(
+      'Site trust 3/4· Missing: Editorial policyFix in Site Audit',
     );
   });
 

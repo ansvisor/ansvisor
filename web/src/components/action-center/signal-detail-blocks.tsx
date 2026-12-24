@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { AlertTriangle, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { AIProviderAvatar } from '@/components/ai-provider-avatar';
 import { getSignalActions, type Signal, type SignalAction } from '@/lib/actions/signals';
@@ -22,7 +22,10 @@ import {
 } from '@/lib/signals/detail';
 import { languageName } from '@/lib/audit/reading-evidence';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
+import { actionCodeNo } from '@/lib/action-center/action-ref';
 import { ActionStatusBadge } from './action-table';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 
 /**
  * The signal drawer's three blocks (AC-001): Where, What changed, and
@@ -152,6 +155,8 @@ function WhereValueView({ value }: { value: WhereValue }) {
   // A competitor's page events read as the Competitors page's timeline says them.
   const tTimeline = useTranslations('competitors.timeline');
   const format = useFormatter();
+  // No sentiment when staff turned the brand's sentiment off (00622).
+  const sentimentShown = useSentimentShown();
   switch (value.type) {
     case 'text':
       return <span className="break-words">{value.text}</span>;
@@ -166,7 +171,7 @@ function WhereValueView({ value }: { value: WhereValue }) {
           {value.id && (
             <Link
               href={`/dashboard/prompts/${value.id}`}
-              className="ml-1.5 inline-flex items-center gap-0.5 text-xs font-medium underline-offset-2 hover:underline"
+              className="ms-1.5 inline-flex items-center gap-0.5 text-xs font-medium underline-offset-2 hover:underline"
             >
               {t('drawer.viewPrompt')}
               <ArrowUpRight className="h-3 w-3" />
@@ -397,14 +402,14 @@ function WhereValueView({ value }: { value: WhereValue }) {
                     t('drawer.cited.position', {
                       position: format.number(m.position, { maximumFractionDigits: 1 }),
                     }),
-                  m.sentiment && t(`drawer.mentions.sentiment.${m.sentiment}`),
+                  sentimentShown && m.sentiment && t(`drawer.mentions.sentiment.${m.sentiment}`),
                   t('drawer.cited.answers', { count: m.answers }),
                 ]
                   .filter(Boolean)
                   .join(' · ')}
               </span>
               {m.excerpt && (
-                <blockquote className="mt-1 border-l-2 pl-2 text-xs text-muted-foreground italic">
+                <blockquote className="mt-1 border-s-2 ps-2 text-xs text-muted-foreground italic">
                   “{m.excerpt}”
                   {m.excerptPlatform && m.excerptAt && (
                     <span className="mt-0.5 block not-italic">
@@ -494,7 +499,18 @@ function WhereValueView({ value }: { value: WhereValue }) {
         <ul className="space-y-1">
           {value.items.map((page, i) => (
             <li key={i}>
-              <span className="break-all">{page.url.replace(/^https?:\/\//, '')}</span>
+              {/^https?:\/\//i.test(page.url) ? (
+                <a
+                  href={page.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="break-all hover:underline"
+                >
+                  {page.url.replace(/^https?:\/\//, '')}
+                </a>
+              ) : (
+                <span className="break-all">{page.url}</span>
+              )}
               <span className="block text-xs text-muted-foreground">
                 {[
                   page.position !== null && t('drawer.cited.position', { position: page.position }),
@@ -513,6 +529,30 @@ function WhereValueView({ value }: { value: WhereValue }) {
                   .filter(Boolean)
                   .join(' · ')}
               </span>
+              {page.contentChange && (
+                <span className="mt-0.5 flex flex-wrap items-center gap-x-1 text-xs text-amber-700 dark:text-amber-400">
+                  <AlertTriangle className="h-3 w-3 shrink-0" />
+                  {t('drawer.cited.contentChange', {
+                    from: format.dateTime(new Date(page.contentChange.changedAfter), {
+                      month: 'short',
+                      day: 'numeric',
+                    }),
+                    to: format.dateTime(new Date(page.contentChange.changedBy), {
+                      month: 'short',
+                      day: 'numeric',
+                    }),
+                    before: page.contentChange.before,
+                    after: page.contentChange.after,
+                  })}
+                  {' · '}
+                  <Link
+                    href={`/dashboard/audit/${page.contentChange.auditId}`}
+                    className="font-medium underline-offset-2 hover:underline"
+                  >
+                    {t('drawer.cited.seeAudits')}
+                  </Link>
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -739,6 +779,7 @@ function FigureBox({ label, value }: { label: string; value: string }) {
 export function SignalEvidenceBlock({ signal, brandId }: { signal: Signal; brandId: string }) {
   const t = useTranslations('actionCenter.signalsPage.drawer');
   const tActions = useTranslations('actionCenter.actionTexts');
+  const locale = intlLocaleOf(useLocale());
   // Loaded per signal and current action; until the answer for them arrives
   // it is loading. A signal is linked to an action only by becoming its
   // current one, and deleting an action drops both, so a signal without one
@@ -775,7 +816,7 @@ export function SignalEvidenceBlock({ signal, brandId }: { signal: Signal; brand
         : 'failed';
 
   const stamp = (iso: string) =>
-    new Date(iso).toLocaleDateString('en-US', {
+    new Date(iso).toLocaleDateString(locale, {
       month: 'short',
       day: 'numeric',
       hour: 'numeric',
@@ -826,7 +867,7 @@ export function SignalEvidenceBlock({ signal, brandId }: { signal: Signal; brand
                   >
                     <span className="inline-flex min-w-0 items-start gap-1 font-medium">
                       {t('actionLabel', {
-                        no: action.actionNo,
+                        no: actionCodeNo(action),
                         title: actionTexts(action, tActions).title,
                       })}
                       <ArrowUpRight className="mt-px h-3 w-3 shrink-0" />

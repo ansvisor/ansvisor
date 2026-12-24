@@ -3,6 +3,7 @@
 import { API_BASE_URL } from '@/config/api';
 import { createClient } from '@/lib/supabase/server';
 import { dbClient } from '@/lib/supabase/scoped';
+import { timed } from '@/lib/perf/read-timing';
 import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
 import { pageKey } from '@/lib/content/feed-match';
 import type { ShoppingSearchAppearance } from '@/lib/shopping/readiness';
@@ -1184,6 +1185,7 @@ const SHELF_CARD_COLUMNS = `
       created_at,
       platform,
       product_title,
+      product_brand,
       price_amount,
       price_currency,
       image_url,
@@ -1195,6 +1197,7 @@ const SHELF_CARD_COLUMNS = `
       marketplace,
       catalog_product_id,
       prompt_results:prompt_result_id (
+        mention_count,
         prompt:prompt_id (
           id,
           text
@@ -1220,22 +1223,30 @@ export async function getShoppingShelf(
 ): Promise<ShoppingShelf> {
   const supabase = await dbClient();
   const [rows, catalog] = await Promise.all([
-    fetchAllCards<
-      Omit<ShelfCardRow, 'prompt_id' | 'prompt_text'> & {
-        prompt_results: { prompt: { id: string; text: string } | null } | null;
-      }
-    >(() => cardsInWindow(supabase, brandId, filters, SHELF_CARD_COLUMNS)),
-    supabase
-      .from('catalog_products')
-      .select('id', { count: 'exact', head: true })
-      .eq('brand_id', brandId)
-      .is('removed_at', null),
+    timed('cards', () =>
+      fetchAllCards<
+        Omit<ShelfCardRow, 'prompt_id' | 'prompt_text'> & {
+          prompt_results: {
+            mention_count: number | null;
+            prompt: { id: string; text: string } | null;
+          } | null;
+        }
+      >(() => cardsInWindow(supabase, brandId, filters, SHELF_CARD_COLUMNS)),
+    ),
+    timed('catalogCount', async () =>
+      supabase
+        .from('catalog_products')
+        .select('id', { count: 'exact', head: true })
+        .eq('brand_id', brandId)
+        .is('removed_at', null),
+    ),
   ]);
   if (catalog.error) throw new Error(catalog.error.message);
   const cards: ShelfCardRow[] = rows.map(({ prompt_results, ...card }) => ({
     ...card,
     prompt_id: prompt_results?.prompt?.id ?? null,
     prompt_text: prompt_results?.prompt?.text ?? null,
+    mention_count: prompt_results?.mention_count ?? null,
   }));
   return {
     rows: buildShelf(cards),
@@ -1389,31 +1400,35 @@ export async function getShoppingProducts(
   // The count beside the cards and the stats, not before them: one round
   // trip fewer. With no catalog they come back empty and aren't used.
   const [{ count: total, error: countErr }, cards, stats] = await Promise.all([
-    supabase
-      .from('catalog_products')
-      .select('id', { count: 'exact', head: true })
-      .eq('brand_id', brandId)
-      .is('removed_at', null),
-    fetchAllCards<{
-      catalog_product_id: string;
-      position: number;
-      platform: string;
-      price_amount: number | null;
-      price_currency: string | null;
-      created_at: string;
-      prompt_results: { prompt_id: string } | null;
-    }>(() =>
-      cardsInWindow(
-        supabase,
-        brandId,
-        filters,
-        'catalog_product_id, position, platform, price_amount, price_currency, created_at, prompt_results:prompt_result_id ( prompt_id )',
-      )
-        .eq('matched_brand_role', 'own')
-        .not('catalog_product_id', 'is', null),
+    timed('catalogCount', async () =>
+      supabase
+        .from('catalog_products')
+        .select('id', { count: 'exact', head: true })
+        .eq('brand_id', brandId)
+        .is('removed_at', null),
+    ),
+    timed('cards', () =>
+      fetchAllCards<{
+        catalog_product_id: string;
+        position: number;
+        platform: string;
+        price_amount: number | null;
+        price_currency: string | null;
+        created_at: string;
+        prompt_results: { prompt_id: string } | null;
+      }>(() =>
+        cardsInWindow(
+          supabase,
+          brandId,
+          filters,
+          'catalog_product_id, position, platform, price_amount, price_currency, created_at, prompt_results:prompt_result_id ( prompt_id )',
+        )
+          .eq('matched_brand_role', 'own')
+          .not('catalog_product_id', 'is', null),
+      ),
     ),
     // All time reads the last 90 days of visits and orders.
-    readProductAiStats(supabase, brandId, from ?? daysAgoIso(90)),
+    timed('aiStats', () => readProductAiStats(supabase, brandId, from ?? daysAgoIso(90))),
   ]);
   if (countErr) throw new Error(countErr.message);
   if (!total) return null;
@@ -1937,7 +1952,7 @@ async function readActionResults(
   if (!wanted.size) return {};
   const { data, error } = await supabase
     .from('actions')
-    .select('id, action_no, completed_at, payload')
+    .select('id, action_no, brand_no, completed_at, payload')
     .eq('brand_id', brandId)
     .in('kind', [...FROM_PRODUCTS_KINDS])
     .eq('status', 'completed')
@@ -1962,6 +1977,7 @@ async function readActionResults(
     actions.set(key, {
       id: row.id,
       actionNo: Number(row.action_no),
+      ...(row.brand_no ? { brandNo: row.brand_no } : {}),
       target,
       completedAt: row.completed_at,
       promptIds: Array.isArray(payload.promptIds)
@@ -2092,7 +2108,10 @@ export async function sendShoppingActions(
   target: { type: 'product' | 'category'; id: string },
   work: ShoppingWork[],
   promptIds: string[],
-): Promise<{ actionId: string; actionNo: number; created: boolean } | { error: string }> {
+): Promise<
+  | { actionId: string; actionNo: number; brandNo?: number | null; created: boolean }
+  | { error: string; code?: string; status?: number }
+> {
   const supabase = await createClient();
   const {
     data: { session },
@@ -2114,7 +2133,12 @@ export async function sendShoppingActions(
   // Returned, not thrown: a thrown error's message is masked in production.
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    return { error: body.details || body.error || `Server error: ${res.status}` };
+    return {
+      error: body.details || body.error || `Server error: ${res.status}`,
+      // The stable code too, for the browser to say it in the person's language (LOC-008).
+      ...(typeof body.code === 'string' ? { code: body.code } : {}),
+      status: res.status,
+    };
   }
   return res.json();
 }

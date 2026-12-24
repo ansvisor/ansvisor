@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { auditContextOf } from './context.js';
-import { runSignals } from './engine.js';
+import { describe, expect, it, vi } from 'vitest';
+
+const fetcher = vi.hoisted(() => ({ fetchViaScrapeDo: vi.fn() }));
+vi.mock('./fetcher.js', async (importOriginal) => ({ ...(await importOriginal()), ...fetcher }));
+
+const { auditContextOf, buildAuditContext } = await import('./context.js');
+const { runSignals } = await import('./engine.js');
 
 /** A page already read, made the context every signal reads (auditContextOf). */
 describe('auditContextOf', () => {
@@ -36,5 +40,26 @@ describe('auditContextOf', () => {
     expect(ctx.$('script[type="application/ld+json"]')).toHaveLength(1);
     const results = await runSignals(ctx);
     expect(results.find((r) => r.key === 'json-ld-presence').status).toBe('pass');
+  });
+});
+
+/**
+ * A page the audit couldn't read fails with the status its site answered,
+ * in the words the web reads it from (web lib/audit/failure.ts): a bot
+ * wall's 403 is told apart from a missing page or a site that didn't answer.
+ */
+describe('buildAuditContext', () => {
+  it('fails with the status the site answered', async () => {
+    for (const status of [403, 404, 0]) {
+      fetcher.fetchViaScrapeDo.mockResolvedValueOnce({
+        ok: false,
+        status,
+        html: '',
+        contentType: null,
+      });
+      await expect(buildAuditContext('https://shop.example/blog')).rejects.toThrow(
+        `Failed to fetch page (status ${status})`,
+      );
+    }
   });
 });

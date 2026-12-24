@@ -27,6 +27,7 @@
 
 import { logger } from './logger.js';
 import { extractDomain } from './citation-rows.js';
+import { ownBrandNames, withoutBracketNote } from './brand-aliases.js';
 
 // Loose set of currency codes Perplexity / Copilot embed in price strings
 // like "$29.99", "EUR 19,90", "₺499". Anything else falls back to null —
@@ -303,6 +304,15 @@ export function parseCopilotCard(card, position) {
  *     offers: [{ url, price, brand, tag, details, … }], variants, specs,
  *     price_history, … }
  *
+ * Anakin's ChatGPT answers (anakin-scraper.js) carry the same products under
+ * other names (Anakin, 7 Dec 2026): `link` for the url, `reviews` for
+ * num_reviews, `image` / `all_images`, `cite` (ChatGPT's product id, as the
+ * answer's citation anchors name it), and one `purchasing_options[]` entry
+ * per offer: { merchant, seller, url, price, original_price, available,
+ * shipping, brand, product_name, … }. Its `brand` is often null; the brand
+ * is then matched from the title (matchCardBrand), never taken from the
+ * shop's name. Both shapes are read here.
+ *
  * Unlike the other parsers, `raw` keeps only a compact subset: a single
  * ChatGPT product runs to tens of KB (variants, price_history, specs,
  * analytics metadata), and the full original is already persisted on
@@ -313,29 +323,40 @@ export function parseCopilotCard(card, position) {
  * @param {number} position
  */
 export function parseChatgptCard(card, position) {
-  const firstOffer =
-    Array.isArray(card.offers) && card.offers[0] && typeof card.offers[0] === 'object'
-      ? card.offers[0]
-      : null;
-  const price = parsePrice(card.price ?? firstOffer?.price);
-  const merchantUrl = toStringOrNull(card.url) ?? toStringOrNull(firstOffer?.url);
+  const firstOffer = firstObject(card.offers);
+  // Anakin's offers: the first with a link, else the first.
+  const options = Array.isArray(card.purchasing_options)
+    ? card.purchasing_options.filter((o) => o && typeof o === 'object')
+    : [];
+  const option = options.find((o) => toStringOrNull(o.url)) ?? options[0] ?? null;
+  const price = parsePrice(card.price ?? firstOffer?.price ?? option?.price);
+  const merchantUrl =
+    toStringOrNull(card.url) ??
+    toStringOrNull(firstOffer?.url) ??
+    toStringOrNull(option?.url) ??
+    toStringOrNull(card.link);
   // `merchants` is a bare string in captured payloads; tolerate an array.
   const merchant = Array.isArray(card.merchants)
     ? toStringOrNull(card.merchants[0])
     : toStringOrNull(card.merchants);
+  const images = card.image_urls ?? card.all_images;
   return {
     position: toInteger(card.position) ?? position,
     product_title: toStringOrNull(card.title ?? card.name),
-    product_brand: toStringOrNull(firstOffer?.brand) ?? merchant,
+    product_brand:
+      toStringOrNull(firstOffer?.brand) ??
+      merchant ??
+      toStringOrNull(options.find((o) => toStringOrNull(o.brand))?.brand) ??
+      toStringOrNull(card.brand),
     price_amount: price.amount,
     price_currency: price.currency,
-    image_url: Array.isArray(card.image_urls)
-      ? toStringOrNull(card.image_urls[0])
+    image_url: Array.isArray(images)
+      ? toStringOrNull(images[0])
       : toStringOrNull(card.image_url ?? card.image),
     merchant_url: merchantUrl,
     merchant_domain: extractDomain(merchantUrl),
     rating: toNumber(card.rating),
-    review_count: toInteger(card.num_reviews ?? card.review_count),
+    review_count: toInteger(card.num_reviews ?? card.review_count ?? card.reviews),
     raw: {
       id: card.id ?? null,
       title: card.title ?? null,
@@ -355,8 +376,29 @@ export function parseChatgptCard(card, position) {
             },
           ]
         : [],
+      // Anakin's: the product's link and id, and the offer read.
+      ...(card.link !== undefined && { link: card.link ?? null }),
+      ...(card.cite !== undefined && { cite: card.cite ?? null }),
+      ...(card.reviews !== undefined && { reviews: card.reviews ?? null }),
+      ...(option && {
+        purchasing_options: [
+          {
+            merchant: option.merchant ?? null,
+            seller: option.seller ?? null,
+            url: option.url ?? null,
+            price: option.price ?? null,
+            available: option.available ?? null,
+            brand: option.brand ?? null,
+          },
+        ],
+      }),
     },
   };
+}
+
+/** An array's first element when it is an object, else null. */
+function firstObject(list) {
+  return Array.isArray(list) && list[0] && typeof list[0] === 'object' ? list[0] : null;
 }
 
 /**
@@ -473,6 +515,13 @@ export function normalizeInlineProducts(platform, items, afterPosition = 0) {
  *   - `own` when the product brand, product title, or merchant domain
  *     contains the tracked brand name OR matches one of its domains.
  *     `matched_brand_id` is the brand's uuid.
+ *
+ * Domains compare as citations do (extractDomain): without "www." or a
+ * scheme, and a shop on a subdomain of the domain counts. A brand saved as
+ * www.example.com.tr then matches the card's example.com.tr, which an exact
+ * comparison missed. The name is also tried without a note in brackets
+ * ("Lacoste (Eren)" → "lacoste"), and the brand's other names (00575) are
+ * tried as its name: the card names the brand as shoppers do.
  *   - `competitor` when those same fields contain a tracked competitor's
  *     name or merchant domain. `matched_brand_id` is the competitor's uuid.
  *   - `other` otherwise. `matched_brand_id` is null.
@@ -481,7 +530,7 @@ export function normalizeInlineProducts(platform, items, afterPosition = 0) {
  * keeps the two surfaces aligned without an extra dependency.
  *
  * @param {ReturnType<typeof parsePerplexityCard>} card
- * @param {{ brandId: string, brandName: string, domains: string[] }} brand
+ * @param {{ brandId: string, brandName: string, domains: string[], aliases?: string[] }} brand
  * @param {Array<{ id: string, name: string, domain: string|null }>} competitors
  */
 export function matchCardBrand(card, brand, competitors) {
@@ -489,28 +538,42 @@ export function matchCardBrand(card, brand, competitors) {
     .filter(Boolean)
     .join(' ')
     .toLowerCase();
+  const merchant = card.merchant_domain ? extractDomain(card.merchant_domain) : null;
 
-  const brandName = brand.brandName?.toLowerCase() ?? '';
-  if (brandName && blob.includes(brandName)) {
+  if (ownBrandNames(brand).some((name) => blob.includes(name.toLowerCase()))) {
     return { matched_brand_id: brand.brandId, matched_brand_role: 'own' };
   }
-  for (const domain of brand.domains ?? []) {
-    const d = domain?.toLowerCase();
-    if (d && card.merchant_domain === d) {
-      return { matched_brand_id: brand.brandId, matched_brand_role: 'own' };
-    }
+  if ((brand.domains ?? []).some((domain) => sameShop(merchant, domain))) {
+    return { matched_brand_id: brand.brandId, matched_brand_role: 'own' };
   }
 
   for (const comp of competitors ?? []) {
-    const compName = comp.name?.toLowerCase();
-    if (compName && blob.includes(compName)) {
+    if (namesOf(comp.name).some((name) => blob.includes(name))) {
       return { matched_brand_id: comp.id, matched_brand_role: 'competitor' };
     }
-    const compDomain = comp.domain?.toLowerCase();
-    if (compDomain && card.merchant_domain === compDomain) {
+    if (sameShop(merchant, comp.domain)) {
       return { matched_brand_id: comp.id, matched_brand_role: 'competitor' };
     }
   }
 
   return { matched_brand_id: null, matched_brand_role: 'other' };
+}
+
+/** A name as it's looked for on a card: lower case, and without a note in brackets. */
+function namesOf(name) {
+  const full = String(name ?? '')
+    .toLowerCase()
+    .trim();
+  if (!full) return [];
+  const bare = withoutBracketNote(full);
+  return bare && bare !== full ? [full, bare] : [full];
+}
+
+/** Whether a card's merchant (already bare, as extractDomain gives it) is the domain's shop or a subdomain of it. */
+function sameShop(merchant, domain) {
+  const d = domain
+    ? extractDomain(String(domain).includes('://') ? domain : `https://${domain}`)
+    : null;
+  if (!merchant || !d) return false;
+  return merchant === d || merchant.endsWith(`.${d}`);
 }

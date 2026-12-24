@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * VIS-001: the Visibility card, the "View breakdown" panel and the
@@ -63,6 +63,8 @@ const SAME_PAYLOAD = {
   prev: sameTotals(780, 200, 260),
 };
 let SAME: unknown = null;
+// Trend RPC rows, per test (#2371's tooltip data: rolling answers + window length).
+let TREND_ROWS: unknown[] = [];
 let SAME_ERROR: { message: string } | null = null;
 
 const groups = {
@@ -115,7 +117,7 @@ function rpc(name: string, args: Record<string, unknown>) {
   let data: unknown = null;
   if (name.startsWith('ai_visibility_aggregates')) data = isPrev(args) ? PREV : CUR;
   else if (name === 'insights_breakdown_groups') data = groups;
-  else if (name.startsWith('visibility_rate_trend')) data = [];
+  else if (name.startsWith('visibility_rate_trend')) data = TREND_ROWS;
   else if (name.startsWith('competitor_aggregates')) data = competitorAgg;
   else if (name.startsWith('insights_aggregates')) data = isPrev(args) ? SUMMARY_PREV : SUMMARY_CUR;
   else if (name.startsWith('insights_same_prompt_compare')) {
@@ -342,5 +344,128 @@ describe('Same prompts parity (VIS-002)', () => {
       p_prev_from: '2026-08-16',
       p_prev_to: '2026-09-14',
     });
+  });
+});
+
+describe('Named first and Citation share (00587)', () => {
+  const rank = (firstPlace: number, placed: number, citations: number, links: number) => ({
+    rank_complete: true,
+    first_place_answers: firstPlace,
+    position_count: placed,
+    total_citations: citations,
+    citation_links: links,
+  });
+  beforeEach(() => {
+    calls = [];
+    SAME = null;
+  });
+  afterEach(() => {
+    for (const key of Object.keys(rank(0, 0, 0, 0)))
+      delete (SUMMARY_CUR as Record<string, unknown>)[key];
+    SUMMARY_PREV = summaryPayload(1600, 500);
+  });
+
+  it('come with their change against the previous period', async () => {
+    Object.assign(SUMMARY_CUR, rank(90, 300, 180, 1200));
+    SUMMARY_PREV = { ...summaryPayload(1600, 500), ...rank(60, 300, 100, 1000) };
+    const card = await getInsightsSummary('b1', thirtyDays);
+    // 90/300 = 30% vs 20%; 180/1200 = 15% vs 10%.
+    expect(card).toMatchObject({
+      firstPlace: 30,
+      firstPlaceChange: 10,
+      citationShare: 15,
+      citationShareChange: 5,
+      citationLinks: 1200,
+    });
+  });
+
+  it('have no value while the rollups predate 00587', async () => {
+    Object.assign(SUMMARY_CUR, { ...rank(90, 300, 180, 1200), rank_complete: false });
+    const card = await getInsightsSummary('b1', thirtyDays);
+    expect(card).toMatchObject({
+      firstPlace: null,
+      firstPlaceChange: null,
+      citationShare: null,
+      citationShareChange: null,
+    });
+  });
+});
+
+describe('Trend tooltip data (#2371)', () => {
+  const trendRow = (day: string, answers: number) => ({
+    day,
+    prompt_count: 2,
+    visible_prompts: 1,
+    answers,
+    mention_answers: Math.floor(answers / 2),
+    citation_answers: 0,
+    position_factor: null,
+    position_n: 0,
+    competitors: [],
+  });
+
+  beforeEach(() => {
+    TREND_ROWS = [];
+  });
+
+  it("each point carries its rolling window's answer count, warm-up days included", async () => {
+    // The day before the display range only warms up the trailing window.
+    TREND_ROWS = [
+      trendRow('2026-09-14', 10),
+      trendRow('2026-09-15', 20),
+      trendRow('2026-09-16', 30),
+    ];
+    const trend = await getVisibilityRateTrend('b1', thirtyDays);
+    expect(trend.windowDays).toBe(30);
+    expect(trend.points.map((p) => [p.day, p.answers])).toEqual([
+      ['2026-09-15', 30],
+      ['2026-09-16', 60],
+    ]);
+  });
+
+  it('drops days that fall out of the trailing window', async () => {
+    // 32 days of one answer each: a 30-day window ends holding exactly 30.
+    TREND_ROWS = Array.from({ length: 32 }, (_, i) => {
+      const day = new Date(Date.UTC(2026, 7, 16) + i * 86_400_000).toISOString().slice(0, 10);
+      return trendRow(day, 1);
+    });
+    const trend = await getVisibilityRateTrend('b1', thirtyDays);
+    expect(trend.points.map((p) => [p.day, p.answers])).toEqual([
+      ['2026-09-15', 30],
+      ['2026-09-16', 30],
+    ]);
+  });
+
+  it('All time expands cumulatively and says so with a null window', async () => {
+    TREND_ROWS = [trendRow('2026-09-14', 10), trendRow('2026-09-15', 20)];
+    const trend = await getVisibilityRateTrend('b1', { days: {} });
+    expect(trend.windowDays).toBeNull();
+    expect(trend.points.map((p) => [p.day, p.answers])).toEqual([
+      ['2026-09-14', 10],
+      ['2026-09-15', 30],
+    ]);
+  });
+  it('the Daily view scores each day on its own, from the same single trend read', async () => {
+    calls = [];
+    // A warm-up day, then two days with a gap between them.
+    TREND_ROWS = [
+      trendRow('2026-09-14', 10),
+      trendRow('2026-09-15', 40),
+      trendRow('2026-09-17', 8),
+    ];
+    const trend = await getVisibilityRateTrend('b1', thirtyDays);
+    // Rolling stays as it was: the trailing window's sums.
+    expect(trend.points.map((p) => [p.day, p.answers])).toEqual([
+      ['2026-09-15', 50],
+      ['2026-09-17', 58],
+    ]);
+    expect(trend.daily.map((p) => [p.day, p.answers, p.lowSample])).toEqual([
+      ['2026-09-15', 40, false],
+      ['2026-09-16', 0, false],
+      ['2026-09-17', 8, true],
+    ]);
+    expect(trend.daily[1].values).toEqual({});
+    expect(trend.daily[0].values.you).toBeGreaterThan(0);
+    expect(calls.filter((c) => c.name.startsWith('visibility_rate_trend'))).toHaveLength(1);
   });
 });

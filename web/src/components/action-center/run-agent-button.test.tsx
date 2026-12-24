@@ -236,12 +236,12 @@ describe('the picker', () => {
     expect(onRow).not.toHaveBeenCalled();
   });
 
-  it('says a run waits for a slot, and opens the chat page where the panel isn’t', async () => {
+  it('says a run waits its turn, and opens the chat page where the panel isn’t', async () => {
     await render();
     await openPicker();
     await click(document.querySelectorAll<HTMLElement>('[data-action="runAgent.pickAgent"]')[1]);
     expect(toast).toHaveBeenCalledWith(
-      'Weekly report is queued for AC-1258. It starts when a run slot frees up.',
+      'Weekly report is queued for AC-1258. It starts when its turn comes.',
     );
     expect(openChat).not.toHaveBeenCalled();
 

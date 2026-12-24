@@ -46,22 +46,62 @@ const migrations = files.map((file) => readFileSync(new URL(file, dir), 'utf8'))
 const SERVER_ONLY = [
   'action_candidates',
   'action_task_runs',
+  // Ads' ad drafts (00532), decisions and weekly snapshots (00531): the API serves only the rows the plan reads.
+  'ads_ad_drafts',
+  'ads_decision_overrides',
+  'ads_opportunity_snapshots',
+  // Ads Phase 1's ad accounts (00560): spend and keys are served by the API to the roles and plans that read them.
+  'ads_accounts',
   'brand_fact_pages',
+  // Pitch projects (00677): one row per pitch started, read and written by the server.
+  'brand_pitches',
+  // Each brand's last action and signal number (00534).
+  'brand_number_counters',
   'chat_tool_cache',
   'citation_rollup_rebuilds',
   'cited_page_features',
   'cloro_pending_tasks',
   'competitor_timeline_scans',
+  // A Content draft's client approval links (00606): the web's server reads them by
+  // their token's hash, or after the member's own draft read and brand access.
+  'content_share_links',
+  // The brands whose Topics and Perception reads use the summed rollups (00536).
+  'fast_rollups_ready',
   'insights_rollup_rebuilds',
   'jobs',
+  // A brand's keyword import rounds a day (00666): the API counts them.
+  'keyword_import_rounds',
   'mentions_entities_daily',
   'mentions_perception_snapshots',
   'mentions_terms_daily',
+  // Perception's terms over every platform (00536), as mentions_terms_daily.
+  'mentions_terms_daily_all',
+  // The same terms packed per entity and day (00540), and the brands reading them.
+  'mentions_terms_daily_packed',
+  'mentions_terms_packed_ready',
+  // Which notification e-mail went to whom (00556): the senders' claims.
+  'notification_sends',
   'prompt_improve_suggestions',
+  // Tracked Prompts' stored 30 days per large brand (00630), read through
+  // prompt_summaries_30d_read and prompt_summaries_live.
+  'prompt_summaries_30d',
+  'prompt_summaries_30d_brands',
   'signal_runs',
+  // Every page address a brand's sitemap lists (00581): the page inventory's, matched on.
+  'site_sitemap_urls',
   // What was posted to a brand's Slack channel (00515, #2139): its dedupe and error codes.
   'slack_posts',
   'suggestion_relevance_usage',
+  // The Topics tab's summed rollups (00536), as their sources.
+  'topics_competitor_daily',
+  'topics_prompt_daily',
+  // Lost's stored views per brand: the week (00595) and 30 days (00598), read
+  // through visibility_lost_prompts and visibility_lost_period.
+  'visibility_lost_month_snapshots',
+  'visibility_lost_snapshots',
+  // Each brand's day written to the workspace's bucket (00645): the app reads it
+  // with the service role after checking the person is the workspace's Admin.
+  'warehouse_export_files',
 ];
 
 /**
@@ -69,6 +109,8 @@ const SERVER_ONLY = [
  * Account's or the person's own.
  */
 const NOT_BRAND_DATA = {
+  account_exports:
+    "The Account's data exports (00642), for its Admins alone, who see every brand (D3).",
   add_on_purchases: "The Account's purchases, for its admins (BRAND-ACCESS D1).",
   agent_token_usage: "A person's own monthly token use with the old Agent.",
   ai_bot_usage: "The Account's AI bot event meter against the plan (D1).",
@@ -85,6 +127,8 @@ const NOT_BRAND_DATA = {
     "A person's own What's new read marks (00464): which product updates they read, no brand's data.",
   cloro_countries: 'The list of countries a prompt can track, the same for everyone.',
   content_authors: "The Account's authors for content (Settings › Authors).",
+  custom_roles:
+    "The Account's own roles (00670): a name and a list of permissions for every brand, no brand's data.",
   content_rule_sets: "The Account's content rules.",
   integration_connections:
     "The Account's own Google connection (00045): connected or not, and Composio's ids, written by the server; which brands use it, and each brand's property, are brand_integrations' and the brand's (00470).",
@@ -92,11 +136,19 @@ const NOT_BRAND_DATA = {
   organization_menu_roles: "The Account's menu access by role (00374).",
   organizations: 'The Account itself: its plan, billing and members (D1).',
   profiles: "A person's own profile.",
+  team_members:
+    "Who is in which of the Account's teams (00670): a person and a team, no brand's data; a team's brands are team_brands', read brand by brand.",
+  teams:
+    "The Account's teams (00670): a name, All or Selected brands and a share of the AI usage, no brand's data.",
+  translation_suggestions:
+    "A person's own suggested better translations of the interface (00555): no brand's.",
   setting_changes:
     "The Account's settings changes (00481): which setting, its value before and after, who and when; no brand's data.",
   site_audit_auto_runs:
     "The Account's monthly auto-audit runs: slots and audit ids; each audit's rows are its brand's.",
   site_audit_settings: "The Account's auto-audit switch.",
+  sso_connections:
+    "The Account's company sign-in (00639): its identity provider and the role new people get, for its admins.",
   white_label_kits: "The Account's white-label kit, shared by its brands (00429).",
 };
 
@@ -132,10 +184,18 @@ const OWN_ROWS_WITHOUT_BRAND = {
     "A person marks their own notice read or closes it (00441, 00446): it changes no one else's, and they read only those about brands they reach.",
   'chat_schedules: chat_schedules: own or admin select':
     'A scheduled job about the whole workspace: the person who made it (its runs act as them), or an admin.',
+  'notification_preferences: notification_preferences: own rows':
+    "A person's own e-mail choices (00554): a row with no brand is their All my brands choice, no brand's data; a brand's row only for a brand they reach.",
   'chat_memory_items: chat_memory_items: own select':
     'A person’s own Me memory (00459): only they read it, and it never has a brand.',
   'chat_memory_items: chat_memory_items: workspace select':
     'The workspace’s memory (00459): its rules for every brand and member, no brand’s data; a brand’s facts are its own lines.',
+  'integration_requests: integration_requests: read own':
+    "A person's own requests for integrations to come (00571): one asked on no brand is about the workspace, no brand's data; one asked on a brand only while they reach it.",
+  'integration_requests: integration_requests: add own':
+    'A person adds their own request (00571), on no brand or on a brand they can access.',
+  'integration_requests: integration_requests: withdraw own':
+    'A person takes back their own request (00571): one on no brand, or on a brand they still reach.',
 };
 
 /** Roles that bypass RLS: a policy for them only is the server's. */
@@ -607,6 +667,8 @@ describe('every brand table answers to the brand’s access', () => {
       'brand_integrations',
       // A person's own Today and menu state (00529): their rows, on brands they access.
       'user_brand_state',
+      // An AEO Operator's daily plans (00545): as its runs, on brands the reader accesses.
+      'chat_agent_plans',
     ]) {
       expect(reaching, table).toContain(table);
     }

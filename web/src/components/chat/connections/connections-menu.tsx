@@ -31,7 +31,7 @@ const ROW_ACTION =
 
 /**
  * The chat menu's Connections row (agentic plan §6, CHAT-01 item 169;
- * W4-25): "Connections", Manage (the Connections page) and an arrow-only
+ * W4-25): "Connections" (a link to the Connections page) and an arrow-only
  * ▾/▴ that opens the brand's tools under the row: connected first (green
  * dot and ✓), then the ones to connect (grey dot and Connect, which opens
  * the tool's card in Settings › Integrations; others than Admins ask their
@@ -68,15 +68,14 @@ export function ConnectionsMenu({
           active && 'bg-sidebar-accent font-medium text-foreground',
         )}
       >
-        <span className="min-w-0 truncate">{t('menu.label')}</span>
         <Link
           href="/dashboard/chat/connections"
-          data-action="chatMenu.manageConnections"
+          data-action="chatMenu.openConnections"
           aria-current={active ? 'page' : undefined}
           onClick={onNavigate}
-          className="ml-auto rounded-md px-1 text-[11.5px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="min-w-0 flex-1 truncate rounded-md outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-          {t('menu.manage')}
+          {t('menu.label')}
         </Link>
         <button
           type="button"
@@ -102,11 +101,11 @@ export function ConnectionsMenu({
               autoComplete="off"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="mt-0.5 mb-1 ml-2 block w-[calc(100%-8px)] rounded-lg border bg-background px-2.5 py-1 text-[12px] outline-none placeholder:text-muted-foreground focus:border-foreground/30 [&::-webkit-search-cancel-button]:hidden"
+              className="mt-0.5 mb-1 ms-2 block w-[calc(100%-8px)] rounded-lg border bg-background px-2.5 py-1 text-[12px] outline-none placeholder:text-muted-foreground focus:border-foreground/30 [&::-webkit-search-cancel-button]:hidden"
             />
           )}
           {read.status === 'loading' && read.connections.length === 0 ? (
-            <div className="flex flex-col gap-1.5 py-1 pl-2" aria-hidden>
+            <div className="flex flex-col gap-1.5 py-1 ps-2" aria-hidden>
               {[0, 1, 2].map((i) => (
                 <Skeleton key={i} className="h-5 w-full" />
               ))}
@@ -161,7 +160,7 @@ function MenuRow({
     <li
       data-connection={row.key}
       data-status={row.status}
-      className="flex h-7 items-center gap-2 rounded-lg pr-1 pl-2 text-[12.5px] text-foreground/80"
+      className="flex h-7 items-center gap-2 rounded-lg pe-1 ps-2 text-[12.5px] text-foreground/80"
     >
       <ConnectionDot status={row.status} />
       <span className="min-w-0 flex-1 truncate" title={name}>

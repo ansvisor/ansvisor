@@ -1,3 +1,4 @@
+import { actionCode } from '@/lib/action-center/action-ref';
 import { csvLine } from '@/lib/csv';
 
 /**
@@ -51,8 +52,9 @@ export interface ImpactRow {
   kind: 'cms_publish' | 'pr_merged' | 'manual' | 'third_party_observed';
   source: 'chat' | 'action_center' | 'content_editor';
   shippedAt: string;
-  /** The action it belongs to, as AC-1241; null for none. */
+  /** The action it belongs to, as AC-1241 or its brand's AC-03 (actionCode); null for none. */
   actionNo: number | null;
+  brandNo?: number | null;
   /** Who shipped it: the person reading, a teammate (named), or no one (an integration or an agent). */
   by: { who: 'you' | 'teammate' | 'automation'; name: string | null };
   executionMode: 'manual' | 'assisted' | 'automated';
@@ -88,6 +90,11 @@ export interface ImpactSummary {
   /** Medium and High confidence verdicts: the "of" in "9 of 10". */
   judged: number;
   pending: number;
+  /**
+   * The mean net effect of those Improved verdicts, in points against similar
+   * untouched prompts (Proof Engine PR 5); null with none.
+   */
+  averageEffect?: number | null;
 }
 
 /** AI traffic to the month's changed pages (Google Analytics), this month and the one before. */
@@ -95,6 +102,22 @@ export interface ChangedPagesTraffic {
   current: number;
   previous: number;
   pages: number;
+  /**
+   * What those AI sessions bought (Google Analytics' purchases and purchase
+   * revenue, in the property's currency: the sync keeps no currency code).
+   * All zero when the property reports no purchases.
+   */
+  revenue: { current: number; previous: number };
+  purchases: { current: number; previous: number };
+}
+
+/** Whether the property reports purchases for the changed pages: the revenue card shows only then. */
+export function reportsRevenue(traffic: ChangedPagesTraffic | null): boolean {
+  if (!traffic) return false;
+  const { revenue, purchases } = traffic;
+  return (
+    revenue.current > 0 || revenue.previous > 0 || purchases.current > 0 || purchases.previous > 0
+  );
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -177,7 +200,7 @@ export function checkpointMarks(
  * select, as impactRow reads them: Reports' month and an agent's page alike.
  */
 export const SHIP_ROW_EMBEDS =
-  'actions!ship_events_action_id_fkey(action_no), impact_measurements!impact_measurements_ship_event_id_fkey(targets, window_json, metrics, outcome, confidence, checkpoint, checkpoints_json, not_measurable_reason, concurrent_changes, next_check_at, measured_at)';
+  'actions!ship_events_action_id_fkey(action_no, brand_no), impact_measurements!impact_measurements_ship_event_id_fkey(targets, window_json, metrics, outcome, confidence, checkpoint, checkpoints_json, not_measurable_reason, concurrent_changes, next_check_at, measured_at)';
 
 /** The measurement an embedded select gave: one row (one per ship event), or none. */
 export const measurementOf = (
@@ -196,6 +219,7 @@ export interface ShipRowInput {
   execution_mode: string;
   url: string | null;
   actionNo: number | null;
+  brandNo?: number | null;
   measurement: Record<string, unknown> | null;
 }
 
@@ -235,6 +259,7 @@ export function impactRow(
     source: oneOf(input.source, ['chat', 'action_center', 'content_editor'] as const) ?? 'chat',
     shippedAt: input.shipped_at,
     actionNo: input.actionNo,
+    brandNo: input.brandNo ?? null,
     by: !input.shipped_by
       ? { who: 'automation', name: null }
       : input.shipped_by === viewer
@@ -294,12 +319,18 @@ export function impactSummary(rows: readonly ImpactRow[], previous: number | nul
   const judged = rows.filter(
     (row) => VERDICTS.has(row.outcome) && row.confidence !== null && COUNTED.has(row.confidence),
   );
+  const effects = judged
+    .filter((row) => row.outcome === 'improved' && row.effect !== null)
+    .map((row) => row.effect as number);
   return {
     shipped: rows.length,
     previous,
     improved: judged.filter((row) => row.outcome === 'improved').length,
     judged: judged.length,
     pending: rows.filter((row) => row.outcome === 'pending').length,
+    averageEffect: effects.length
+      ? Math.round((effects.reduce((sum, e) => sum + e, 0) / effects.length) * 10) / 10
+      : null,
   };
 }
 
@@ -340,7 +371,7 @@ export function impactCsv(rows: readonly ImpactRow[], words: CsvWords): string {
       row.title,
       localDay(row.shippedAt),
       words.source(row.source),
-      row.actionNo !== null ? `AC-${row.actionNo}` : '',
+      row.actionNo !== null ? actionCode({ ...row, actionNo: row.actionNo }) : '',
       row.targetPrompts,
       row.metric ?? '',
       row.before,

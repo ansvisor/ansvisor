@@ -2,7 +2,9 @@ name: First-time contributor welcome
 
 # Posts a one-time welcome comment when someone opens their FIRST pull
 # request in this repo. Subsequent PRs from the same person do not
-# trigger this — the action checks contribution history per user.
+# trigger this — the script looks for an earlier PR by the same author.
+# (actions/first-interaction v3 doesn't filter PRs by author, so it would
+# greet anyone who never opened an issue again on every PR.)
 #
 # Issues are deliberately NOT triggered: most issues here are bug
 # reports / feature requests rather than first-time contributions, and
@@ -24,10 +26,9 @@ jobs:
   welcome:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/first-interaction@v1
-        with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          pr-message: |
+      - uses: actions/github-script@v9
+        env:
+          PR_MESSAGE: |
             Welcome to Ansvisor, and thank you for your first PR! A maintainer will be by soon to review.
 
             In the meantime, two things that make review faster:
@@ -35,3 +36,24 @@ jobs:
             - A quick local test note if there's anything worth eyeballing in the browser.
 
             If you'd like to keep an eye on where Ansvisor goes next, a ⭐ on the repo helps others discover it (and Watch sends you a ping when related issues land). Either way — looking forward to your next one.
+        with:
+          script: |
+            const { number, user } = context.payload.pull_request;
+            if (user.type === 'Bot') return;
+
+            const { data } = await github.rest.search.issuesAndPullRequests({
+              q: `repo:${context.repo.owner}/${context.repo.repo} type:pr author:${user.login}`,
+              sort: 'created',
+              order: 'asc',
+              per_page: 1,
+            });
+            if (data.items.some((pr) => pr.number < number)) {
+              core.info(`#${number} is not the first PR by ${user.login}`);
+              return;
+            }
+
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: number,
+              body: process.env.PR_MESSAGE,
+            });

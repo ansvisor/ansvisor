@@ -105,7 +105,9 @@ describe('ScheduleMadeCards', () => {
 
     vi.mocked(runChatScheduleNow).mockResolvedValueOnce({ kind: 'busy' });
     await click(action('runNow')!);
-    expect(toast.error).toHaveBeenLastCalledWith('Every run slot is busy. Try again in a minute.');
+    expect(toast.error).toHaveBeenLastCalledWith(
+      'Too many runs are going right now. Try again in a minute.',
+    );
     vi.mocked(runChatScheduleNow).mockResolvedValueOnce({ kind: 'forbidden' });
     await click(action('runNow')!);
     expect(toast.error).toHaveBeenLastCalledWith('Only its creator or an Admin can do that.');

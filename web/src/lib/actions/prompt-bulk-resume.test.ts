@@ -79,7 +79,7 @@ describe('setPromptsActive', () => {
     usedLocations = 48;
 
     await expect(setPromptsActive(['p1', 'p2'], true)).resolves.toEqual({ updated: 2 });
-    // Resuming also ends any wait for a spot (00535).
+    // Resuming also ends any wait (plan full) (00535).
     expect(writes).toEqual([{ is_active: true, waiting_since: null }]);
   });
 
@@ -89,6 +89,13 @@ describe('setPromptsActive', () => {
 
     await expect(setPromptsActive(['p1'], false)).resolves.toEqual({ updated: 1 });
     expect(writes).toEqual([{ is_active: false }]);
+  });
+
+  it('pauses every prompt matching the filters, 100 at a time', async () => {
+    rows = [];
+    const ids = Array.from({ length: 250 }, (_, i) => `p${i + 1}`);
+    await expect(setPromptsActive(ids, false)).resolves.toEqual({ updated: 250 });
+    expect(writes).toHaveLength(3);
   });
 
   it('never limits unlimited plans', async () => {

@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
+import { IntegrationReportContext, type IntegrationReport } from './integration-status';
 import type { FramerCollection, FramerConnection, FramerError } from '@/lib/framer-client';
 
 const client = vi.hoisted(() => ({
@@ -122,11 +123,22 @@ const NOTES: FramerCollection = {
   ],
 };
 
+/** What the card reports for its own card on Settings › Integrations (integration-status.tsx). */
+let reported: IntegrationReport | null = null;
+const reporter = {
+  report: (_key: string, report: IntegrationReport | null) => {
+    reported = report;
+  },
+  meta: () => {},
+};
+
 async function render() {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <FramerCard />
+        <IntegrationReportContext.Provider value={reporter}>
+          <FramerCard />
+        </IntegrationReportContext.Provider>
       </NextIntlClientProvider>,
     );
   });
@@ -222,6 +234,20 @@ afterEach(() => {
 });
 
 describe('FramerCard', () => {
+  it('reports its state to its card on Settings › Integrations, from what it read', async () => {
+    client.readFramer.mockResolvedValue({ ok: true, configured: true, connection: CONNECTED });
+    client.readFramerCollections.mockResolvedValue({ ok: true, collections: [BLOG] });
+    await render();
+    // The project and its collection, never the user the key acts as.
+    expect(reported).toEqual({ state: 'connected', label: null, meta: 'Acme Site · Blog' });
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    client.readFramer.mockResolvedValue({ ok: false, code: 'failed' });
+    await render();
+    expect(reported).toEqual({ state: 'unavailable', label: null, meta: null });
+  });
+
   it('connects the project with an API key, never keeping the key, then asks where pages go', async () => {
     client.connectFramer.mockResolvedValue({ ok: true, connection: CONNECTED });
     await render();

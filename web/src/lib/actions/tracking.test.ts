@@ -50,6 +50,7 @@ function fakeQueryBuilder(table: string) {
     not: record('not'),
     is: record('is'),
     gte: record('gte'),
+    lte: record('lte'),
     maybeSingle: async () => promptResultRead,
     in: record('in'),
     order: record('order'),
@@ -110,6 +111,9 @@ const emptyRollups: Record<string, unknown> = {
   visibility_rate_trend_daily: [],
 };
 let rpcByName = false;
+// RPCs that fail, by name, with their error, and the PostgREST code of some.
+let rpcErrors: Record<string, string> = {};
+let rpcErrorCodes: Record<string, string> = {};
 
 let sessionMock: { access_token: string } | null = { access_token: 'access-token' };
 
@@ -118,6 +122,11 @@ vi.mock('@/lib/supabase/server', () => ({
     from: (table: string) => fakeQueryBuilder(table),
     rpc: (name: string, args: Record<string, unknown>) => {
       rpcCalls.push({ name, args });
+      if (rpcErrors[name])
+        return Promise.resolve({
+          data: null,
+          error: { message: rpcErrors[name], code: rpcErrorCodes[name] },
+        });
       return rpcByName ? Promise.resolve({ data: emptyRollups[name], error: null }) : rpcMock();
     },
     auth: { getSession: async () => ({ data: { session: sessionMock } }) },
@@ -275,6 +284,197 @@ describe('Insights 24h rollup routing (#999)', () => {
     expect(rpcCalls.some((call) => call.name === 'competitor_aggregates')).toBe(false);
     expect(rpcCalls.some((call) => call.name === 'share_of_voice_aggregates')).toBe(false);
     expect(rpcCalls.some((call) => call.name === 'ai_visibility_aggregates')).toBe(false);
+  });
+
+  it('narrows every read to the funnel stage’s prompts, Share of funnel aside', async () => {
+    const { getInsightsData } = await import('./tracking');
+    await getInsightsData('brand-id', { anchor24h: true, stage: 'compare' });
+
+    const filtered = rpcCalls.filter(
+      (call) => 'p_topic_id' in call.args || call.name === 'insights_topic_competitors_daily',
+    );
+    expect(filtered.map((call) => call.name)).toEqual(
+      expect.arrayContaining([
+        'insights_aggregates_daily',
+        'competitor_aggregates_daily',
+        'share_of_voice_aggregates_daily',
+        'visibility_rate_trend_daily',
+        'insights_topic_competitors_daily',
+        'insights_funnel_share_daily',
+      ]),
+    );
+    for (const call of filtered) {
+      // The card compares the stages, so it reads them all.
+      const intents =
+        call.name === 'insights_funnel_share_daily' ? undefined : ['comparison', 'vs-review'];
+      expect({ name: call.name, intents: call.args.p_intents }).toEqual({
+        name: call.name,
+        intents,
+      });
+    }
+  });
+
+  it('sends no stage without one, so the reads run as they did', async () => {
+    const { getInsightsData } = await import('./tracking');
+    await getInsightsData('brand-id', { anchor24h: true, topicId: 'topic-1' });
+
+    expect(rpcCalls.length).toBeGreaterThan(0);
+    expect(rpcCalls.filter((call) => call.args.p_intents !== undefined)).toEqual([]);
+  });
+
+  it('reads only the sections asked for again, with the same 24h window', async () => {
+    const { getInsightsSections } = await import('./tracking');
+    const data = await getInsightsSections('brand-id', { anchor24h: true }, ['trend']);
+
+    expect(data.failedSections).toEqual([]);
+    expect(Object.keys(data.sections)).toEqual(['trend']);
+    expect(data.trackingWindow?.runDays).toEqual({ dayFrom: '2026-10-18', dayTo: '2026-10-19' });
+    expect(
+      rpcCalls.some(
+        (call) =>
+          call.name === 'visibility_rate_trend_daily' && call.args.p_day_to === '2026-10-19',
+      ),
+    ).toBe(true);
+    // Not the summary, competitors or share of voice: they had worked.
+    expect(rpcCalls.some((call) => call.name.startsWith('insights_aggregates'))).toBe(false);
+    expect(rpcCalls.some((call) => call.name.startsWith('competitor_aggregates'))).toBe(false);
+    expect(rpcCalls.some((call) => call.name.startsWith('share_of_voice_aggregates'))).toBe(false);
+  });
+
+  it('says which sections failed again, and leaves them out', async () => {
+    rpcErrors = { visibility_rate_trend_daily: 'canceling statement due to statement timeout' };
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { getInsightsSections } = await import('./tracking');
+      const data = await getInsightsSections('brand-id', { anchor24h: true }, [
+        'trend',
+        'competitors',
+      ]);
+      expect(data.failedSections).toEqual(['trend']);
+      expect(Object.keys(data.sections)).toEqual(['competitors']);
+    } finally {
+      rpcErrors = {};
+      error.mockRestore();
+    }
+  });
+
+  it('reads share of voice for the platform table, without giving it as a section', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { getInsightsSections } = await import('./tracking');
+      const data = await getInsightsSections('brand-id', { anchor24h: true }, ['platforms']);
+      expect(rpcCalls.some((call) => call.name.startsWith('share_of_voice_aggregates'))).toBe(true);
+      expect(data.sections).not.toHaveProperty('sov');
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it('reads Share of funnel with the 24h window and the page’s filters', async () => {
+    const { getInsightsSections } = await import('./tracking');
+    const data = await getInsightsSections(
+      'brand-id',
+      { anchor24h: true, region: 'US', topicId: 'topic-1' },
+      ['funnelShare'],
+    );
+    expect(data.failedSections).toEqual([]);
+    expect(rpcCalls).toContainEqual({
+      name: 'insights_funnel_share_daily',
+      args: expect.objectContaining({
+        p_brand_id: 'brand-id',
+        p_day_from: '2026-10-18',
+        p_day_to: '2026-10-19',
+        p_region: 'US',
+        p_topic_id: 'topic-1',
+      }),
+    });
+  });
+
+  it('reads Share of funnel over the previous period too, for each stage’s change', async () => {
+    const { getInsightsSections } = await import('./tracking');
+    const data = await getInsightsSections('brand-id', { anchor24h: true }, ['funnelShare']);
+    expect(data.failedSections).toEqual([]);
+    const reads = rpcCalls.filter((c) => c.name === 'insights_funnel_share_daily');
+    expect(reads).toHaveLength(2);
+    const [now, before] = reads.map((c) => c.args as { p_day_from: string; p_day_to: string });
+    expect(now).toMatchObject({ p_day_from: '2026-10-18', p_day_to: '2026-10-19' });
+    // The KPI cards' previous period: it ends before this one starts.
+    expect(before.p_day_to < now.p_day_from).toBe(true);
+    expect('funnelSharePrevious' in data.sections).toBe(true);
+  });
+
+  it('shows no Share of funnel, rather than a failed section, before its function is deployed', async () => {
+    rpcErrors = { insights_funnel_share_daily: 'Could not find the function' };
+    rpcErrorCodes = { insights_funnel_share_daily: 'PGRST202' };
+    try {
+      const { getInsightsSections } = await import('./tracking');
+      const data = await getInsightsSections('brand-id', { anchor24h: true }, ['funnelShare']);
+      expect(data.failedSections).toEqual([]);
+      expect(data.sections).toEqual({ funnelShare: null, funnelSharePrevious: null });
+    } finally {
+      rpcErrors = {};
+      rpcErrorCodes = {};
+    }
+  });
+
+  it('reads the actions completed in the window for the trend’s markers (plan 03)', async () => {
+    const before = listRows;
+    listRows = {
+      ...before,
+      actions: [
+        {
+          id: 'a1',
+          action_no: 4,
+          kind: 'content_draft',
+          payload: { title: 'Espresso guide' },
+          completed_at: '2026-10-19T00:40:00Z',
+        },
+      ],
+    };
+    listQueries = [];
+    try {
+      const { getInsightsSections } = await import('./tracking');
+      const data = await getInsightsSections('brand-id', { anchor24h: true }, ['trendMarkers']);
+      expect(data.sections.trendMarkers?.actionsCompleted).toEqual([
+        {
+          id: 'a1',
+          actionNo: 4,
+          kind: 'content_draft',
+          payload: { title: 'Espresso guide' },
+          day: '2026-10-19',
+        },
+      ]);
+      const read = listQueries.find((q) => q.table === 'actions')!;
+      expect(read.calls).toEqual([
+        ['select', 'id, action_no, kind, payload, completed_at'],
+        ['eq', 'brand_id', 'brand-id'],
+        ['eq', 'status', 'completed'],
+        ['not', 'completed_at', 'is', null],
+        ['gte', 'completed_at', '2026-10-18T00:00:00Z'],
+        ['lte', 'completed_at', '2026-10-19T23:59:59.999Z'],
+        ['order', 'completed_at', { ascending: false }],
+        ['limit', 30],
+      ]);
+    } finally {
+      listRows = before;
+    }
+  });
+
+  it('ignores sections it doesn’t know, and reads nothing for a brand the member can’t see', async () => {
+    const { getInsightsSections } = await import('./tracking');
+    const none = await getInsightsSections('brand-id', {}, ['summary' as never]);
+    expect(none.sections).toEqual({});
+    expect(rpcCalls).toEqual([]);
+
+    promptResultRead = { data: null, error: null };
+    try {
+      await expect(getInsightsSections('brand-id', {}, ['trend'])).rejects.toThrow(
+        'Brand not found',
+      );
+      expect(rpcCalls).toEqual([]);
+    } finally {
+      promptResultRead = { data: promptResultRow, error: null };
+    }
   });
 
   it('retains the raw fallback when no completed run exists', async () => {
@@ -506,6 +706,26 @@ describe('topic-filtered reads (00164)', () => {
       expect(call.name).toMatch(/_daily$/);
       expect(call.args.p_topic_id).toBe('topic-1');
     }
+  });
+
+  it('reads a preset window once and its previous window beside it', async () => {
+    rpcByName = true;
+    const { getCompetitorComparison } = await import('./tracking');
+
+    await getCompetitorComparison('brand-id', {
+      days: { dayFrom: '2026-09-01', dayTo: '2026-09-30' },
+    });
+
+    // The displayed window is the delta's current window: one read for both,
+    // and the previous window's read already sent (the brand has no rows, so
+    // the page stops after the displayed read).
+    const windows = rpcCalls
+      .filter((c) => c.name === 'competitor_aggregates_daily')
+      .map((c) => [c.args.p_day_from, c.args.p_day_to]);
+    expect(windows).toEqual([
+      ['2026-08-02', '2026-08-31'],
+      ['2026-09-01', '2026-09-30'],
+    ]);
   });
 
   it('leaves brand-level reads unscoped', async () => {

@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
+import { IntegrationReportContext, type IntegrationReport } from './integration-status';
 import type { WordPressConnection, WordPressError } from '@/lib/wordpress-client';
 
 const client = vi.hoisted(() => ({
@@ -71,11 +72,22 @@ const CONNECTED: WordPressConnection = {
   updatedAt: '2026-10-27T10:00:00Z',
 };
 
+/** What the card reports for its own card on Settings › Integrations (integration-status.tsx). */
+let reported: IntegrationReport | null = null;
+const reporter = {
+  report: (_key: string, report: IntegrationReport | null) => {
+    reported = report;
+  },
+  meta: () => {},
+};
+
 async function render() {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <WordPressCard />
+        <IntegrationReportContext.Provider value={reporter}>
+          <WordPressCard />
+        </IntegrationReportContext.Provider>
       </NextIntlClientProvider>,
     );
   });
@@ -129,6 +141,28 @@ afterEach(() => {
 });
 
 describe('WordPressCard', () => {
+  it('reports its state to its card on Settings › Integrations, from what it read', async () => {
+    await render();
+    expect(reported).toEqual({ state: 'not_connected', label: null, meta: null });
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    client.readWordPress.mockResolvedValue({ ok: true, configured: true, connection: CONNECTED });
+    await render();
+    // The site, never the user it signs in as.
+    expect(reported).toEqual({ state: 'connected', label: null, meta: 'Acme Coffee Blog' });
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    client.readWordPress.mockResolvedValue({
+      ok: true,
+      configured: true,
+      connection: { ...CONNECTED, status: 'auth_failed' },
+    });
+    await render();
+    expect(reported).toEqual({ state: 'attention', label: 'Sign-in refused', meta: null });
+  });
+
   it('connects the site with a user and an Application Password, never keeping the password', async () => {
     client.connectWordPress.mockResolvedValue({ ok: true, connection: CONNECTED });
     await render();

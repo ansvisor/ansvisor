@@ -2,12 +2,11 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Crown, Loader2, Plug, TrendingUp } from 'lucide-react';
+import { Loader2, Plug, TrendingUp } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
   TableBody,
@@ -16,13 +15,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { CHOOSE_PLAN_HREF } from '@/components/providers/upgrade-gate';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
-import { useUserRole } from '@/hooks/use-user-role';
 import { formatMoney, formatNumber } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
 import { getPlatformName } from '@/lib/traffic-platforms';
+import { HUBSPOT_SETTINGS_PATH } from '@/lib/traffic-sources';
 import { getTrafficAiPipeline } from '@/lib/traffic-reads';
+import { fromKeptRead } from '@/lib/traffic-read-cache';
 import type { TrafficAiPipeline, TrafficDateWindow } from '@/lib/actions/traffic';
 import { cn } from '@/lib/utils';
 import { useRangeReady } from './_range-ready';
@@ -31,17 +30,15 @@ import { useRangeReady } from './_range-ready';
  * AI Traffic › AI-sourced pipeline (#2140, 00520): which HubSpot contacts,
  * deals and revenue came from AI answers, by AI engine and landing page,
  * from the brand's HubSpot account as the daily sync reads it. Growth and
- * above: below, a locked teaser. Until HubSpot is connected, with consent
- * to mark contacts, and read once, the section says what's missing.
+ * above, and only with HubSpot connected for the brand: otherwise it isn't
+ * drawn. Until it has consent to mark contacts and was read once, the
+ * section says what's missing.
  *
  * Ansvisor's own figures are the contacts it marked in HubSpot. HubSpot's
  * own "AI Referrals" contacts on the brand's domains are a line of their own
  * (owner, 2026-11-10). A deal counts once, in full, credited to its earliest
  * AI contact; won revenue by close date, open pipeline now, unweighted.
  */
-
-/** Where the HubSpot card is, for a section that needs it. */
-export const HUBSPOT_SETTINGS_PATH = '/dashboard/settings/integrations#hubspot';
 
 /** An amount in the HubSpot account's currency, whole; without one, as a number. */
 export const money = formatMoney;
@@ -120,25 +117,21 @@ function State({
   );
 }
 
-const linkButton = (variant: 'default' | 'outline') =>
-  cn(buttonVariants({ variant, size: 'sm' }), 'mt-1 h-7 text-xs');
+const linkButton = cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-1 h-7 text-xs');
 
 export function AiPipelineSection({
   brandId,
-  brandName,
   dateWindow,
   rangeLabel,
 }: {
   brandId: string;
-  brandName: string;
   dateWindow: TrafficDateWindow;
   /** The page's own words for the range, e.g. "last 7 days". */
   rangeLabel: string;
 }) {
   const t = useTranslations('traffic.aiPipeline');
   const tCommon = useTranslations('common');
-  const { canUse, requiredPlanFor } = useFeatureGate();
-  const { canManage, canAdmin } = useUserRole();
+  const { canUse } = useFeatureGate();
   const allowed = canUse('crm_integrations');
   const key = `${brandId}|${dateWindow.dateFrom ?? ''}|${dateWindow.dateTo ?? ''}`;
   // The result carries the range it answers, as the other sections' do.
@@ -146,7 +139,13 @@ export function AiPipelineSection({
     key: string;
     result: TrafficAiPipeline | null;
     failed: boolean;
-  } | null>(null);
+  } | null>(() =>
+    fromKeptRead('aiPipeline', [brandId, dateWindow], (result: TrafficAiPipeline) => ({
+      key,
+      result,
+      failed: false,
+    })),
+  );
 
   useEffect(() => {
     if (!allowed) return;
@@ -169,54 +168,21 @@ export function AiPipelineSection({
   const current = loaded?.key === key ? loaded : null;
   const result = current?.result ?? null;
 
+  // Only for a brand with HubSpot connected (the owner, 22 Dec 2026): below
+  // the plan, not connected, while it reads or when it can't be read, the
+  // section isn't drawn. The Revenue ledger's ways to track revenue offer
+  // HubSpot under Other ways instead.
+  if (!allowed || !result?.connected) return null;
+
   let body: ReactNode;
-  if (!allowed) {
-    const plan = requiredPlanFor('crm_integrations');
-    body = (
-      <State
-        icon={<Crown className="h-4 w-4 text-amber-600 dark:text-amber-400" />}
-        title={t('states.lockedTitle', { plan })}
-        body={t('states.lockedBody')}
-        action={
-          canAdmin ? (
-            <Link href={CHOOSE_PLAN_HREF} className={linkButton('default')}>
-              {t('states.upgrade')}
-            </Link>
-          ) : (
-            <p className="text-xs text-muted-foreground">{t('states.askAdmin')}</p>
-          )
-        }
-      />
-    );
-  } else if (!current) {
-    body = <Skeleton className="h-28 w-full" />;
-  } else if (!result) {
-    body = <p className="text-sm text-muted-foreground">{t('states.failed')}</p>;
-  } else if (!result.connected) {
-    body = (
-      <State
-        icon={<Plug className="h-4 w-4 text-muted-foreground" />}
-        title={t('states.notConnectedTitle')}
-        body={t('states.notConnectedBody', { brand: brandName })}
-        action={
-          canManage ? (
-            <Link href={HUBSPOT_SETTINGS_PATH} className={linkButton('outline')}>
-              {t('states.connect')}
-            </Link>
-          ) : (
-            <p className="text-xs text-muted-foreground">{t('states.notConnectedMember')}</p>
-          )
-        }
-      />
-    );
-  } else if (!result.contactsConsent) {
+  if (!result.contactsConsent) {
     body = (
       <State
         icon={<Plug className="h-4 w-4 text-muted-foreground" />}
         title={t('states.noConsentTitle')}
         body={t('states.noConsentBody')}
         action={
-          <Link href={HUBSPOT_SETTINGS_PATH} className={linkButton('outline')}>
+          <Link href={HUBSPOT_SETTINGS_PATH} className={linkButton}>
             {t('states.openSettings')}
           </Link>
         }
@@ -245,7 +211,7 @@ export function AiPipelineSection({
           {t('needs')}
         </span>
         <span className="text-xs text-muted-foreground">{t('subtitle')}</span>
-        <Badge variant="outline" className="ml-auto text-xs">
+        <Badge variant="outline" className="ms-auto text-xs">
           {rangeLabel}
         </Badge>
       </div>
@@ -328,27 +294,27 @@ function Figures({ result }: { result: TrafficAiPipeline }) {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="pl-6">{t('columns.engine')}</TableHead>
-                      <TableHead className="text-right">{t('columns.contacts')}</TableHead>
-                      <TableHead className="text-right">{t('columns.deals')}</TableHead>
-                      <TableHead className="text-right">{t('columns.wonRevenue')}</TableHead>
-                      <TableHead className="pr-6 text-right">{t('columns.openPipeline')}</TableHead>
+                      <TableHead className="ps-6">{t('columns.engine')}</TableHead>
+                      <TableHead className="text-end">{t('columns.contacts')}</TableHead>
+                      <TableHead className="text-end">{t('columns.deals')}</TableHead>
+                      <TableHead className="text-end">{t('columns.wonRevenue')}</TableHead>
+                      <TableHead className="pe-6 text-end">{t('columns.openPipeline')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {result.byEngine.map((row) => (
                       <TableRow key={row.source} className="hover:bg-muted/50">
-                        <TableCell className="pl-6 text-sm font-medium">
+                        <TableCell className="ps-6 text-sm font-medium">
                           {getPlatformName(row.source)}
                         </TableCell>
-                        <TableCell className="text-right text-sm font-semibold">
+                        <TableCell className="text-end text-sm font-semibold">
                           {num(row.contacts)}
                         </TableCell>
-                        <TableCell className="text-right text-sm">{num(row.deals)}</TableCell>
-                        <TableCell className="text-right text-sm tabular-nums">
+                        <TableCell className="text-end text-sm">{num(row.deals)}</TableCell>
+                        <TableCell className="text-end text-sm tabular-nums">
                           {row.wonRevenue ? money(row.wonRevenue, currency) : '—'}
                         </TableCell>
-                        <TableCell className="pr-6 text-right text-sm tabular-nums">
+                        <TableCell className="pe-6 text-end text-sm tabular-nums">
                           {row.openPipeline ? money(row.openPipeline, currency) : '—'}
                         </TableCell>
                       </TableRow>
@@ -370,17 +336,17 @@ function Figures({ result }: { result: TrafficAiPipeline }) {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="pl-6">{t('columns.page')}</TableHead>
-                      <TableHead className="text-right">{t('columns.contacts')}</TableHead>
-                      <TableHead className="text-right">{t('columns.deals')}</TableHead>
-                      <TableHead className="text-right">{t('columns.wonRevenue')}</TableHead>
-                      <TableHead className="pr-6">{t('columns.topEngine')}</TableHead>
+                      <TableHead className="ps-6">{t('columns.page')}</TableHead>
+                      <TableHead className="text-end">{t('columns.contacts')}</TableHead>
+                      <TableHead className="text-end">{t('columns.deals')}</TableHead>
+                      <TableHead className="text-end">{t('columns.wonRevenue')}</TableHead>
+                      <TableHead className="pe-6">{t('columns.topEngine')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {result.byPage.map((row) => (
                       <TableRow key={row.page} className="hover:bg-muted/50">
-                        <TableCell className="max-w-[260px] pl-6">
+                        <TableCell className="max-w-[260px] ps-6">
                           <span
                             className="line-clamp-1 font-mono text-xs text-muted-foreground"
                             title={row.page}
@@ -388,14 +354,14 @@ function Figures({ result }: { result: TrafficAiPipeline }) {
                             {pathOf(row.page)}
                           </span>
                         </TableCell>
-                        <TableCell className="text-right text-sm font-semibold">
+                        <TableCell className="text-end text-sm font-semibold">
                           {num(row.contacts)}
                         </TableCell>
-                        <TableCell className="text-right text-sm">{num(row.deals)}</TableCell>
-                        <TableCell className="text-right text-sm tabular-nums">
+                        <TableCell className="text-end text-sm">{num(row.deals)}</TableCell>
+                        <TableCell className="text-end text-sm tabular-nums">
                           {row.wonRevenue ? money(row.wonRevenue, currency) : '—'}
                         </TableCell>
-                        <TableCell className="pr-6 text-sm">
+                        <TableCell className="pe-6 text-sm">
                           {row.topSource ? getPlatformName(row.topSource) : '—'}
                         </TableCell>
                       </TableRow>

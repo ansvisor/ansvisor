@@ -27,6 +27,10 @@ import logger from '../lib/logger.js';
  *
  * A row the request names that isn't found (or an id of the wrong shape) is
  * left to the route, which answers 400 or 404 itself.
+ *
+ * A brand Ansvisor staff stopped (brands.staff_stopped_at, 00624) is refused
+ * on the same routes, with 403 brand_stopped: nothing new runs or changes for
+ * it until staff start it again. Its data stays readable.
  */
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -38,6 +42,16 @@ export const DEMO_BRAND = {
   code: 'demo_brand',
   message:
     'This is the demo brand, with sample data to explore. Choose a plan to do this for your own brand.',
+};
+
+/** The answer to a write or a cost on a brand Ansvisor staff stopped (00624). */
+export const BRAND_STOPPED = {
+  success: false,
+  error: 'brand_stopped',
+  code: 'brand_stopped',
+  message:
+    'Ansvisor stopped this brand, so nothing new can run or change for it here. Its data ' +
+    'stays readable. Contact Ansvisor to start it again.',
 };
 
 // ─── Where a request names its brand ────────────────────────────────────────
@@ -75,21 +89,57 @@ export const DEMO_GUARDED = [
   guard('POST /action-center/signals/:id/rescore', rowIn('signals', 'path')),
   guard('POST /action-center/actions/:id/tasks/regenerate', rowIn('actions', 'path')),
   guard('DELETE /action-center/actions/:id', rowIn('actions', 'path')),
+  guard('POST /action-center/actions/:id/went-live', rowIn('actions', 'path')),
   guard('POST /action-center/tasks/:id/send', rowIn('action_tasks', 'path')),
   guard('POST /action-center/tasks/:id/check', rowIn('action_tasks', 'path')),
   guard('POST /action-center/pages', brandIn('body')),
   guard('POST /action-center/audits', brandIn('body')),
   guard('POST /action-center/products', brandIn('body')),
   guard('POST /action-center/content-drafts', brandIn('body')),
+  guard('POST /action-center/actions', brandIn('body')),
   guard('POST /action-center/chat-actions', brandIn('body')),
   guard('POST /action-center/chat-actions/check', brandIn('body')),
+
+  // Ads (ads.js): a person's decision on a prompt; the demo's are the rule's.
+  guard(
+    'PATCH /ads/opportunities/:promptId/decision',
+    brandIn('body'),
+    rowIn('prompts', 'path', 'promptId'),
+  ),
+  // The Earn card's Action Center action: the demo's actions are samples.
+  guard(
+    'POST /ads/opportunities/:promptId/earn',
+    brandIn('body'),
+    rowIn('prompts', 'path', 'promptId'),
+  ),
+  // The Pay card's ad drafts: a model call on the budget, for a sample brand.
+  guard(
+    'POST /ads/opportunities/:promptId/drafts',
+    brandIn('body'),
+    rowIn('prompts', 'path', 'promptId'),
+  ),
+  // Notify me on a later ad platform: logged, and the demo's log stays empty.
+  guard('POST /ads/connections/notify', brandIn('body')),
+  // Ads' early access, Contact us while Ads is off (routes/ads-early-access.js).
+  guard('POST /ads/early-access', brandIn('body')),
+  // A brand's ad accounts (Phase 1): a demo brand reads no real ad account.
+  guard('POST /ads/accounts/chatgpt', brandIn('body')),
+  guard('POST /ads/accounts/google', brandIn('body')),
+  guard(
+    'DELETE /ads/accounts/:accountId',
+    brandIn('query'),
+    rowIn('ads_accounts', 'path', 'accountId'),
+  ),
 
   // Site Audit (audits.js).
   guard('POST /audits', brandIn('body')),
   guard('POST /audits/bulk', brandIn('body')),
   guard('PUT /audits/opportunities/prefs', brandIn('body')),
+  guard('PUT /audits/pages/work-status', brandIn('body')),
   guard('PUT /audits/settings', brandIn('body')),
   guard('DELETE /audits/:id', rowIn('site_audits', 'path')),
+  // Mark fixed on a Google eligibility check: re-reads the page and saves the group.
+  guard('POST /audits/:id/google-eligibility/recheck', rowIn('site_audits', 'path')),
 
   // AI-bot log connections (bots.js): the demo's are samples; removing one
   // would revoke a secret that was never given out.
@@ -111,6 +161,8 @@ export const DEMO_GUARDED = [
   // and for the tracking snippet (a demo brand's site is a sample).
   guard('POST /brands/:id/detect-site-type', brandIn('path', 'id')),
   guard('POST /brands/:id/tracking-snippet/check', brandIn('path', 'id')),
+  // Counting its answers again after a rename (00575): writes its answers.
+  guard('POST /brands/:id/recount', brandIn('path', 'id')),
 
   // Product catalog (catalog.js): the demo's stores are samples, so neither
   // connecting, syncing nor removing one may reach a store.
@@ -122,6 +174,7 @@ export const DEMO_GUARDED = [
   guard('DELETE /catalog/categories', brandIn('query')),
   guard('PUT /catalog/topic-categories', brandIn('body')),
   guard('DELETE /catalog/topic-categories', brandIn('query')),
+  guard('PUT /catalog/suggestion-focus', brandIn('body')),
   guard('POST /catalog/upload', brandIn('query')),
 
   // Webflow (cms.js): the demo's connection is a sample.
@@ -212,6 +265,10 @@ export const DEMO_GUARDED = [
   guard('PATCH /content/:id/status', rowIn('content_opportunities', 'path')),
   guard('POST /content/:id/send-webhook', rowIn('content_opportunities', 'path')),
   guard('POST /content/webhook-test', brandIn('body')),
+  guard(
+    'POST /content/webhook-deliveries/:deliveryId/resend',
+    rowIn('webhook_deliveries', 'path', 'deliveryId'),
+  ),
   guard('POST /content/:id/brief', rowIn('content_opportunities', 'path')),
   guard('POST /content/:id/action', rowIn('content_opportunities', 'path')),
 
@@ -222,11 +279,18 @@ export const DEMO_GUARDED = [
   // A brand's property pick (the route refuses the demo brand itself too).
   guard('PUT /integrations/google-search-console/brands/:brandId/property', brandIn('path')),
   guard('PUT /integrations/google-analytics/brands/:brandId/property', brandIn('path')),
+  guard('POST /integrations/google-sheets/brands/:brandId/export', brandIn('path')),
   // A brand's own Google sign-in (BRAND-ACCESS PR 15): the demo brand connects nothing.
   guard('POST /integrations/:provider/brands/:brandId/use', brandIn('path')),
   guard('POST /integrations/:provider/brands/:brandId/connect', brandIn('path')),
   guard('POST /integrations/:provider/brands/:brandId/activate', brandIn('path')),
   guard('DELETE /integrations/:provider/brands/:brandId', brandIn('path')),
+  // Keyword imports (keyword-imports.js, #3645): a demo brand imports nothing.
+  guard('POST /keyword-imports', brandIn('body')),
+  guard('PUT /keyword-imports/:id/chunks/:seq', rowIn('keyword_imports', 'path')),
+  guard('POST /keyword-imports/:id/start', rowIn('keyword_imports', 'path')),
+  guard('POST /keyword-imports/:id/next', rowIn('keyword_imports', 'path')),
+  guard('POST /keyword-imports/:id/stop', rowIn('keyword_imports', 'path')),
   // A brand's Slack (slack.js, #2139): the demo brand connects nothing (the route refuses it too).
   guard('POST /slack/brands/:brandId/connect', brandIn('path')),
   guard('POST /slack/brands/:brandId/activate', brandIn('path')),
@@ -240,8 +304,10 @@ export const DEMO_GUARDED = [
 
   // Prompts (prompts.js).
   guard('POST /prompts/suggestions/:brandId/refresh', brandIn('path')),
+  guard('POST /prompts/suggestions/:brandId/top-up', brandIn('path')),
   guard('POST /prompts/suggestions/:brandId/page', brandIn('path')),
   guard('POST /prompts/suggestions/:brandId/business-hub', brandIn('path')),
+  guard('POST /prompts/suggestions/:brandId/keep', brandIn('path')),
   guard('POST /prompts/suggestions/:id/dismiss', rowIn('prompt_suggestions', 'path')),
   guard('POST /prompts/suggestions/:id/accept', rowIn('prompt_suggestions', 'path')),
   guard('POST /prompts/:promptId/improve', rowIn('prompts', 'path', 'promptId')),
@@ -262,17 +328,26 @@ export const DEMO_GUARDED = [
   guard('POST /tracking/analyze-new', brandIn('body')),
 
   // Volumes (volumes.js): DataForSEO and the model.
-  guard('POST /volumes/analyze', rowIn('prompts', 'body', 'promptId')),
-  guard('POST /volumes/analyze-batch', brandIn('body')),
   guard('POST /volumes/bootstrap', brandIn('body')),
-  guard('POST /volumes/refresh', brandIn('body')),
 ];
 
 /** The write routes left open on a demo brand, and why. */
 export const DEMO_OPEN = [
   open(
+    'POST /ai-text/translate',
+    "AI-written text in the reader's language (LOC-010): reads rows the caller may see and keeps their translations, changing no sample data; each row and language is translated once.",
+  ),
+  open(
+    'PATCH /ads/settings',
+    "The organization's own Ads thresholds, changed by its Admins: names no brand, changes no sample data and costs nothing.",
+  ),
+  open(
     'POST /content-drafts/:draftId/audit-estimate',
     "Site Audit's estimate of a draft: its page checks are free and write nothing; its AI checks, which spend, refuse the demo brand in the route itself, so its sample drafts still get an estimate.",
+  ),
+  open(
+    'DELETE /account/workspace',
+    "The person's own workspace and account, deleted when they are its only person (account.js). Names no brand; the demo brand goes with the rest.",
   ),
   open(
     'POST /billing/cancel-feedback',
@@ -329,8 +404,11 @@ export const DEMO_OPEN = [
 
 // ─── Matching a request ─────────────────────────────────────────────────────
 
-/** Express's path syntax as a regex: `:name` matches one segment, a trailing slash is optional. */
-function compile(route) {
+/**
+ * Express's path syntax as a regex: `:name` matches one segment, a trailing
+ * slash is optional. Acting-user.js reads its read routes with it too.
+ */
+export function compileRoute(route) {
   const [method, path] = route.split(' ');
   const params = [];
   const pattern = path
@@ -345,8 +423,8 @@ function compile(route) {
   return { method, regex: new RegExp(`^${pattern}/?$`, 'i'), params: params.length };
 }
 
-const COMPILED_GUARDED = DEMO_GUARDED.map((entry) => ({ ...entry, ...compile(entry.route) }));
-const COMPILED_OPEN = DEMO_OPEN.map((entry) => ({ ...entry, ...compile(entry.route) }));
+const COMPILED_GUARDED = DEMO_GUARDED.map((entry) => ({ ...entry, ...compileRoute(entry.route) }));
+const COMPILED_OPEN = DEMO_OPEN.map((entry) => ({ ...entry, ...compileRoute(entry.route) }));
 
 /**
  * The entry a request reaches, as Express would route it: of the routes its
@@ -460,6 +538,24 @@ export async function isDemoBrand(brandIds) {
   return (data ?? []).some((brand) => brand.is_demo);
 }
 
+/**
+ * Whether any of `brandIds` is a brand Ansvisor staff stopped (00624). Read
+ * every time, never remembered: staff start a brand again. Throws when the
+ * brands can't be read.
+ *
+ * @param {string|string[]} brandIds
+ * @returns {Promise<boolean>}
+ */
+export async function isStoppedBrand(brandIds) {
+  const ids = [...new Set(guids(brandIds))];
+  if (ids.length === 0) return false;
+  const { data, error } = await selectInChunks(ids, (chunk) =>
+    supabaseAdmin.from('brands').select('id').in('id', chunk).not('staff_stopped_at', 'is', null),
+  );
+  if (error) throw new Error(`brands read: ${error.message}`);
+  return (data ?? []).length > 0;
+}
+
 /** The brands of the rows of `table` whose ids are `ids`. */
 async function brandsOfRows(table, ids) {
   const owner = OWNERS[table] ?? BRAND_COLUMN;
@@ -518,8 +614,9 @@ export async function brandsNamedBy(req, { entry, match }) {
 
 /**
  * Express middleware: refuses a signed-in person's writes on a demo brand
- * with 402 demo_brand. Runs after decodeToken, before the plan's check, so
- * the demo brand's answer is the same with a plan or without one.
+ * with 402 demo_brand, and on a brand Ansvisor staff stopped with 403
+ * brand_stopped. Runs after decodeToken, before the plan's check, so the
+ * answer is the same with a plan or without one.
  */
 export async function refuseDemoBrandWrites(req, res, next) {
   if (READ_METHODS.has(req.method)) return next();
@@ -527,8 +624,9 @@ export async function refuseDemoBrandWrites(req, res, next) {
   if (!route?.guarded) return next();
   try {
     const brands = await brandsNamedBy(req, route);
-    if (brands.length > 0 && (await isDemoBrand(brands))) {
-      return res.status(402).json(DEMO_BRAND);
+    if (brands.length > 0) {
+      if (await isDemoBrand(brands)) return res.status(402).json(DEMO_BRAND);
+      if (await isStoppedBrand(brands)) return res.status(403).json(BRAND_STOPPED);
     }
     return next();
   } catch (err) {

@@ -10,15 +10,21 @@ import type { LocationMetric } from '@/lib/prompt-location-matrix';
 /** Today's columns, in today's order: the default view. */
 export const PROMPT_COLUMNS = [
   'topic',
+  'stage',
   'status',
+  'platforms',
   'work',
   'visibility',
   'mentions',
   'citations',
   'positions',
+  // Citation position (#3646): optional, hidden until someone shows it.
+  'citationPosition',
   'volume',
   'competition',
   'runs',
+  // Frequency (00638, 00659): shown only where the workspace may run prompts more than once a day or weekly.
+  'perDay',
   'added',
   'lastRun',
 ] as const;
@@ -54,7 +60,35 @@ export function isLocationColumn(id: string): id is LocationColumnId {
   return LOCATION_COLUMN.test(id);
 }
 
-export const DEFAULT_COLUMNS_VIEW: PromptColumnsView = { order: [...PROMPT_COLUMNS], hidden: [] };
+/**
+ * Work starts hidden (owner, 2026-12-11): few teams track content work in the
+ * table, so Platforms takes its place; the row menu and the positions panel
+ * set the work status, and Columns shows Work again. Demand and Competition
+ * (Google Ads competition for the prompt's keywords) show from the start, so
+ * no one has to look for them in Columns (owner, 2026-12-14).
+ */
+export const DEFAULT_COLUMNS_VIEW: PromptColumnsView = {
+  order: [...PROMPT_COLUMNS],
+  hidden: ['work', 'citationPosition'],
+};
+
+/**
+ * Optional columns: hidden by default, and hidden too in a view saved before
+ * they were added, so nobody's table grows a column they didn't pick.
+ */
+const OPTIONAL_COLUMNS: readonly PromptColumnId[] = ['citationPosition'];
+
+/**
+ * A brand's first days (owner, 2026-12-17): four columns, so someone new reads
+ * the table at a glance: Prompt, Platforms, Visibility and Positions. + Add
+ * column and Columns bring the others back, and a view the person or the
+ * brand saved wins.
+ */
+const SIMPLE_SHOWN: readonly PromptColumnId[] = ['platforms', 'visibility', 'positions'];
+export const SIMPLE_COLUMNS_VIEW: PromptColumnsView = {
+  order: [...PROMPT_COLUMNS],
+  hidden: PROMPT_COLUMNS.filter((id) => !SIMPLE_SHOWN.includes(id)),
+};
 
 const KNOWN = new Set<string>(PROMPT_COLUMNS);
 const isColumn = (id: unknown): id is TableColumnId =>
@@ -80,16 +114,23 @@ export function readColumnsView(raw: unknown): PromptColumnsView | null {
       ),
     ),
   ] as TableColumnId[];
+  const added: TableColumnId[] = [];
   for (const [i, id] of PROMPT_COLUMNS.entries()) {
     if (kept.includes(id)) continue;
     const before = PROMPT_COLUMNS.slice(0, i).findLast((prev) => kept.includes(prev));
     kept.splice(before ? kept.indexOf(before) + 1 : 0, 0, id);
+    if (OPTIONAL_COLUMNS.includes(id)) added.push(id);
   }
   return {
     order: kept,
-    hidden: Array.isArray(hidden)
-      ? [...new Set(hidden.filter((id): id is TableColumnId => isColumn(id) && kept.includes(id)))]
-      : [],
+    hidden: [
+      ...new Set([
+        ...(Array.isArray(hidden)
+          ? hidden.filter((id): id is TableColumnId => isColumn(id) && kept.includes(id))
+          : []),
+        ...added,
+      ]),
+    ],
   };
 }
 
@@ -156,6 +197,7 @@ export const ANSWER_COLUMNS: readonly PromptColumnId[] = [
   'mentions',
   'citations',
   'positions',
+  'citationPosition',
   'runs',
   'lastRun',
 ];
@@ -189,10 +231,20 @@ export function pendingColumn(
   );
 }
 
-/** The view a person sees: theirs, else the brand's, else the default. */
+/**
+ * The view a person sees: theirs, else the brand's, else the default; the
+ * four-column one in a brand's first days (`simple`).
+ */
 export function effectiveView(
   mine: PromptColumnsView | null,
   brand: PromptColumnsView | null,
+  simple = false,
 ): PromptColumnsView {
-  return mine ?? brand ?? DEFAULT_COLUMNS_VIEW;
+  return mine ?? brand ?? (simple ? SIMPLE_COLUMNS_VIEW : DEFAULT_COLUMNS_VIEW);
+}
+
+/** The table's own columns a view hides, in order: what + Add column offers. */
+export function addableColumns(view: PromptColumnsView, runsShown: boolean): PromptColumnId[] {
+  const hidden = new Set<TableColumnId>(view.hidden);
+  return PROMPT_COLUMNS.filter((id) => hidden.has(id) && (runsShown || id !== 'perDay'));
 }

@@ -143,6 +143,34 @@ describe('buildPositionCell', () => {
 });
 
 describe('the prompt performance', () => {
+  // #1 on ChatGPT in `mentioned` of 100 answers, across several platforms.
+  const namedIn = (mentioned: number) =>
+    buildPositionCell(
+      [
+        row('chatgpt-web', {
+          runs: 100,
+          mentionAnswers: mentioned,
+          positionSum: mentioned,
+          positionCount: mentioned,
+          entitySum: mentioned * 5,
+          entityCount: mentioned,
+        }),
+      ],
+      [],
+      platforms.slice(0, 1),
+    );
+
+  test('is missing only when named in fewer than one in five answers', () => {
+    expect(namedIn(19).performance).toBe('missing');
+    expect(namedIn(20).performance).toBe('best');
+  });
+
+  test('ranks a prompt named in under half its answers, while its dot stays missing', () => {
+    const cell = namedIn(35);
+    expect(cell.performance).toBe('best');
+    expect(cell.dots[0].state).toBe('missing');
+  });
+
   // Five brands listed per answer, so #1 is the first third and #5 the last.
   const at = (rank: number) =>
     buildPositionCell(

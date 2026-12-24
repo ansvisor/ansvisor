@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Loader2, ArrowLeft, Trash2, RefreshCw, AlertCircle, ListChecks } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -23,11 +24,19 @@ import {
   getAudit,
   runAudit,
   deleteAudit,
+  recheckGoogleEligibility,
   sendAuditToActionCenter,
   type AuditResult,
+  type GoogleEligibility,
 } from '@/lib/actions/audits';
-import { AuditReport } from '@/components/audit/audit-report';
+import { AuditReport, CATEGORY_META } from '@/components/audit/audit-report';
+import { AuditFailedCard } from '@/components/audit/audit-failed-card';
+import { TargetPromptsSection } from '@/components/audit/target-prompts';
+import { auditFailure } from '@/lib/audit/failure';
+import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
+import { viewRows } from '@/lib/chat/page-view';
 import { failingChecks } from '@/lib/audit/failing-checks';
+import { actionCodeNo } from '@/lib/action-center/action-ref';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -39,11 +48,13 @@ export default function AuditDetailPage() {
   const router = useRouter();
   const { askOne } = useRecentAudit();
   const tFailed = t('failed');
+  const tFailure = useTranslations('audit.failure');
   // A read-only workspace (plan not active): Re-audit and Delete open the
   // upgrade dialog instead (Delete without its confirm).
   const { guard, isLocked, openUpgrade } = useUpgradeGate();
   const { canManage } = useUserRole();
   const tActions = useTranslations('readOnly.actions');
+  const caughtError = useCaughtErrorText();
 
   const [audit, setAudit] = useState<AuditResult | null>(null);
   const [loading, setLoading] = useState(true);
@@ -91,18 +102,20 @@ export default function AuditDetailPage() {
       }
 
       if (!cancelled() && result.status === 'failed') {
-        toast.error(result.error || tFailed);
+        // Why, in words: "Your site turned our reader away", not its raw error.
+        const why = auditFailure(result.error);
+        toast.error(why === 'other' ? result.error || tFailed : tFailure(`${why}.title`));
       }
     } catch (err) {
       if (cancelled()) return;
 
-      const message = err instanceof Error ? err.message : tFailed;
+      const message = caughtError(err, tFailed);
 
       setError(message);
       setLoading(false);
       toast.error(message);
     }
-  }, [id, tFailed]);
+  }, [id, tFailed, tFailure, caughtError]);
 
   useEffect(() => {
     const startPolling = async () => {
@@ -133,13 +146,49 @@ export default function AuditDetailPage() {
       await deleteAudit(id);
       router.push('/dashboard/audit');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : tFailed);
+      toast.error(caughtError(err, tFailed));
     }
   };
 
+  // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9's detail pages): the
+  // report it holds open by its id, named by the page it audits, and once complete the checks it
+  // fails or warns on, in the report's order, by their keys.
+  const tChatPanel = useTranslations('chatPanel');
+  const serverError = useServerErrorText();
+  const shown = audit?.id === id ? audit : null;
+  useChatPageContext(
+    shown
+      ? {
+          pageName: tChatPanel('pageNames.siteAuditReport'),
+          view: {
+            open: { ref: id, label: shown.finalUrl || shown.url },
+            ...(shown.status === 'completed'
+              ? {
+                  rows: viewRows(
+                    CATEGORY_META.flatMap((category) =>
+                      shown.signals.filter(
+                        (s) =>
+                          s.category === category.key &&
+                          (s.status === 'fail' || s.status === 'warn'),
+                      ),
+                    ),
+                    (s) => ({
+                      ref: s.key,
+                      label: t(s.status === 'fail' ? 'viewRow.failed' : 'viewRow.warning', {
+                        label: s.label,
+                      }),
+                    }),
+                  ),
+                }
+              : {}),
+          },
+        }
+      : null,
+  );
+
   // The page and the checks it fails, sent to the Action Center as one Fix action (learning D2).
   const [sendingToAction, setSendingToAction] = useState(false);
-  const failing = failingChecks(audit?.signals ?? []);
+  const failing = failingChecks(audit?.signals ?? [], audit?.googleEligibility ?? null);
   const handleSendToAction = async () => {
     if (!audit) return;
     setSendingToAction(true);
@@ -164,7 +213,9 @@ export default function AuditDetailPage() {
         toast.error(t('sendToAction.failed'), {
           id: toastId,
           description:
-            result.code === 'nothing_to_fix' ? t('sendToAction.nothingToFix') : result.error,
+            result.code === 'nothing_to_fix'
+              ? t('sendToAction.nothingToFix')
+              : serverError(result, result.error),
         });
         return;
       }
@@ -176,7 +227,7 @@ export default function AuditDetailPage() {
         toast.success(t('sendToAction.sent'), {
           id: toastId,
           description: t('sendToAction.sentDescription', {
-            number: result.actionNo,
+            number: actionCodeNo(result),
             count: failing,
           }),
           duration: 10_000,
@@ -185,7 +236,7 @@ export default function AuditDetailPage() {
       } else {
         toast.info(t('sendToAction.alreadySent'), {
           id: toastId,
-          description: t('sendToAction.alreadySentDescription', { number: result.actionNo }),
+          description: t('sendToAction.alreadySentDescription', { number: actionCodeNo(result) }),
           duration: 10_000,
           action: open,
         });
@@ -193,7 +244,8 @@ export default function AuditDetailPage() {
     } catch (err) {
       toast.error(t('sendToAction.failed'), {
         id: toastId,
-        description: err instanceof Error ? err.message : undefined,
+        // The reason in the person's language when its code is mapped (LOC-008).
+        description: caughtError(err, '') || undefined,
       });
     } finally {
       setSendingToAction(false);
@@ -216,7 +268,7 @@ export default function AuditDetailPage() {
       }
       router.push(`/dashboard/audit/${started.audit.id}`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : tFailed);
+      toast.error(caughtError(err, tFailed));
     } finally {
       setRerunning(false);
     }
@@ -225,6 +277,22 @@ export default function AuditDetailPage() {
     if (!audit) return;
     await rerun(audit.brandId, audit.url);
   };
+
+  // Mark fixed on a Google AI Overviews eligibility check: the page read again
+  // now, the group kept on the audit. A read-only workspace gets the upgrade
+  // dialog instead (null: nothing ran).
+  const recheckGoogle = async () => {
+    if (!audit) return null;
+    if (isLocked) {
+      openUpgrade(tActions('runAudit'));
+      return null;
+    }
+    return recheckGoogleEligibility(audit.brandId, audit.id);
+  };
+  const keepGoogleEligibility = (group: GoogleEligibility) =>
+    setAudit((current) =>
+      current && current.id === audit?.id ? { ...current, googleEligibility: group } : current,
+    );
 
   return (
     <div className="space-y-6">
@@ -241,7 +309,7 @@ export default function AuditDetailPage() {
               {audit.status === 'completed' && failing > 0 && (
                 <Button
                   variant="outline"
-                  className="mr-1 gap-1.5"
+                  className="me-1 gap-1.5"
                   disabled={sendingToAction}
                   onClick={() => void handleSendToAction()}
                 >
@@ -322,7 +390,7 @@ export default function AuditDetailPage() {
             <div className="text-base font-semibold">{t('loadFailed')}</div>
             <p className="max-w-md text-sm text-muted-foreground">{error}</p>
             <Button variant="outline" size="sm" onClick={() => void loadAndPoll()}>
-              <RefreshCw className="mr-2 h-4 w-4" />
+              <RefreshCw className="me-2 h-4 w-4" />
               {t('retry')}
             </Button>
           </CardContent>
@@ -345,13 +413,18 @@ export default function AuditDetailPage() {
           </CardContent>
         </Card>
       ) : audit && audit.status === 'failed' ? (
-        <Card>
-          <CardContent className="py-12 text-center text-sm text-destructive">
-            {audit.error || tFailed}
-          </CardContent>
-        </Card>
+        <AuditFailedCard error={audit.error} />
       ) : audit ? (
-        <AuditReport audit={audit} />
+        <AuditReport
+          audit={audit}
+          recheckGoogle={recheckGoogle}
+          onGoogleEligibilityChange={keepGoogleEligibility}
+          afterHeadline={
+            audit.status === 'completed' ? (
+              <TargetPromptsSection auditId={audit.id} brandId={audit.brandId} />
+            ) : null
+          }
+        />
       ) : null}
     </div>
   );

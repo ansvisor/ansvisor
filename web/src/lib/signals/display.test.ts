@@ -36,6 +36,36 @@ const signal = (over: Partial<Signal>): Signal => ({
 });
 
 describe('signalTexts', () => {
+  it('names the competitor ahead on a lead when the payload has it, and keeps the old copy without', () => {
+    const topic = signal({
+      category: 'competitor',
+      kind: 'competitor_topic_lead',
+      payload: {
+        entity: 'topics',
+        targets: [{ id: 't1', label: 'Running shoes' }],
+        competitorName: 'Acme',
+      },
+    });
+    expect(signalTexts(topic, tTexts).title).toBe('Acme leads Running shoes');
+    expect(
+      signalTexts({ ...topic, payload: { ...topic.payload, competitorName: '' } }, tTexts).title,
+    ).toBe('A competitor leads Running shoes');
+    const prompts = signal({
+      category: 'competitor',
+      kind: 'competitor_high_value_lead',
+      payload: {
+        entity: 'prompts',
+        targets: [
+          { id: 'p1', label: 'best trail shoes' },
+          { id: 'p2', label: 'waterproof boots' },
+        ],
+        competitorName: 'Acme',
+      },
+      currentValue: 2,
+    });
+    expect(signalTexts(prompts, tTexts).title).toBe('Acme leads on 2 prompts');
+  });
+
   it("names AI Traffic's alerts: the weekly drop, broken links, unread cited pages and a new platform (AT-013)", () => {
     const pages = (n: number) =>
       Array.from({ length: n }, (_, i) => ({ id: `/p${i}`, label: `/p${i}` }));
@@ -139,7 +169,7 @@ describe('signalTexts', () => {
       changeValue: 167,
     });
     expect(signalTexts(source, tTexts).description).toBe(
-      'Cited in 251 answers across 6 prompts this week. Competitors alone are named in 167 of them; you in none.',
+      '251 answers for 6 prompts cited this site this week. 167 of them named only competitors you track; none named you.',
     );
   });
 

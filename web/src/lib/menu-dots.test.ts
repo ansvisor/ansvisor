@@ -7,6 +7,7 @@ import {
   DOT_AREAS,
   DOT_STYLE,
   SEEN_AREAS,
+  WAITING_STYLE,
   WORKING_AREAS,
   areasToRead,
   brokenReasons,
@@ -15,9 +16,9 @@ import {
   dotAreaOfPath,
   dotAreasOnMenu,
   groupDot,
+  isWaitingDot,
   itemDot,
   menuDots,
-  openActionCount,
   strongest,
   withOpened,
   type DotArea,
@@ -49,7 +50,6 @@ function night(over: Partial<MenuState> = {}): MenuState {
     newActionAt: RUN,
     newOpportunityAt: RUN,
     traffic: { connectedAt: null },
-    openActions: 3,
     navSeen: Object.fromEntries(DOT_AREAS.map((area) => [area, BEFORE])),
     ...over,
   };
@@ -136,7 +136,7 @@ describe('the dots, row by row', () => {
     expect(menuDots(night({ traffic: undefined }), manager, ALL).traffic).toBeUndefined();
   });
 
-  it('turns Tracked Prompts yellow while prompts wait for a spot, over green', () => {
+  it('turns Tracked Prompts yellow while prompts wait (plan full), over green', () => {
     const dots = menuDots(night({ waitingPrompts: 2 }), manager, ALL);
     expect(dots['prompts/tracked']).toBe('yellow');
     expect(menuDots(night({ waitingPrompts: 0 }), manager, ALL)['prompts/tracked']).toBe('green');
@@ -167,17 +167,12 @@ describe('who sees which', () => {
     expect(menuDots(night(), { ...manager, demo: true }, ALL)).toEqual(greens);
   });
 
-  it('gives green dots only, and no count, once the plan or trial ended', () => {
+  it('gives green dots only once the plan or trial ended', () => {
     const ended = { ...manager, ended: true };
     expect(menuDots(night({ traffic: { connectedAt: RUN } }), ended, ALL)).toEqual({
       ...greens,
       traffic: 'green',
     });
-    expect(openActionCount(night(), ended)).toBeNull();
-    expect(openActionCount(night(), manager)).toBe(3);
-    expect(openActionCount(night(), { ...manager, demo: true })).toBe(3);
-    expect(openActionCount(night({ openActions: 0 }), manager)).toBeNull();
-    expect(openActionCount(night({ openActions: null }), manager)).toBeNull();
   });
 
   it('lights nothing off the menu', () => {
@@ -240,11 +235,16 @@ describe('where a dot shows', () => {
   });
 
   it('puts the strongest of a group on its title', () => {
-    const [, analytics, more] = nav;
+    const [, analytics, execution] = nav;
+    // Execution's dots without the Action Center's, as More's were.
+    const more = { items: execution.items.filter((i) => i.href !== '/dashboard/action-center') };
     const dots = menuDots(night(), manager, ALL);
     expect(groupDot(dots, analytics)?.colour).toBe('yellow');
     expect(groupDot(dots, more)).toEqual({ area: 'content', colour: 'yellow' });
     expect(groupDot(menuDots(night(), analyst, ALL), more)).toBeNull();
+    // Execution's title carries the Action Center's too, first in it.
+    expect(groupDot(dots, execution)).toEqual({ area: 'action-center/actions', colour: 'yellow' });
+    expect(groupDot(menuDots(night(), analyst, ALL), execution)).toBeNull();
     // A folded group with only work going on shows grey; anything else wins.
     const working = menuDots(night({ working: { audit: 'auditRunning' } }), analyst, ALL);
     expect(groupDot(working, more)).toEqual({ area: 'audit', colour: 'grey' });
@@ -414,5 +414,26 @@ describe('the menu’s areas', () => {
       'insights',
       'content',
     ]);
+  });
+});
+
+/**
+ * Grey for a tracking run: its prompts were sent and the answers are on the
+ * way. It looks and reads apart from grey's other work.
+ */
+describe('waiting for answers', () => {
+  it('is grey for a tracking run alone', () => {
+    expect(isWaitingDot({ colour: 'grey', reason: 'trackingRunning' })).toBe(true);
+    expect(isWaitingDot({ colour: 'grey', reason: 'writing' })).toBe(false);
+    expect(isWaitingDot({ colour: 'grey', reason: 'agentRunning' })).toBe(false);
+    expect(isWaitingDot({ colour: 'grey' })).toBe(false);
+    expect(isWaitingDot({ colour: 'green', reason: 'trackingRunning' })).toBe(false);
+  });
+
+  it('is a pulsing ring, still for less motion, not grey’s filled dot', () => {
+    expect(WAITING_STYLE).toContain('border-2');
+    expect(WAITING_STYLE).toContain('bg-transparent');
+    expect(WAITING_STYLE).toContain('motion-reduce:animate-none');
+    expect(WAITING_STYLE).not.toBe(DOT_STYLE.grey);
   });
 });

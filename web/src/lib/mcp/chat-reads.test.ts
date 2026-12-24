@@ -326,39 +326,83 @@ describe('Prompts reads', () => {
     expect(read?.data_as_of).toBe('2026-10-29T05:00:00Z');
   });
 
-  it("sums the Insights tab's volume, by intent, with the most demanded prompts first", async () => {
+  it('gives no tone for a brand whose sentiment staff turned off (00622)', async () => {
+    reads.answers.brands = { sentiment_enabled: false };
+    mocks.getPromptResults.mockResolvedValue({
+      total: 1,
+      results: [
+        {
+          id: 'r1',
+          platform: 'chatgpt-web',
+          response: 'Acme Coffee is pricier.',
+          createdAt: '2026-10-29T05:00:00Z',
+          mentionCount: 1,
+          citationCount: 0,
+          sentiment: 'negative',
+          visibilityScore: 50,
+        },
+      ],
+    });
+    const read = await listAiAnswersFor(auth(), { brandId: BRAND, promptId: 'p1' });
+    expect(read).toMatchObject({
+      sentiment_off: true,
+      sentiment_note: expect.stringContaining('Sentiment analysis is off'),
+    });
+    expect(read?.answers[0].sentiment).toBeNull();
+  });
+
+  it('counts the prompts by Demand level and intent, most demand first, with no AI search counts', async () => {
+    // As the read gives them: most searched first.
     mocks.getPromptVolumesFor.mockResolvedValue([
-      {
-        prompt_id: 'p1',
-        prompt_text: 'a',
-        intent: 'commercial',
-        est_ai_volume: 100,
-        fetched_at: '2026-10-20T00:00:00Z',
-      },
       {
         prompt_id: 'p2',
         prompt_text: 'b',
         intent: 'informational',
-        est_ai_volume: 300,
+        demand: 'high',
+        competition: 'LOW',
         fetched_at: '2026-10-28T00:00:00Z',
+      },
+      {
+        prompt_id: 'p1',
+        prompt_text: 'a',
+        intent: 'commercial',
+        demand: 'medium',
+        competition: null,
+        fetched_at: '2026-10-20T00:00:00Z',
       },
       {
         prompt_id: 'p3',
         prompt_text: 'c',
         intent: 'commercial',
-        est_ai_volume: 50,
+        demand: null,
+        competition: null,
         fetched_at: null,
       },
     ]);
     const insights = await getPromptInsightsFor(auth(), { brandId: BRAND, limit: 2 });
-    expect(insights).toMatchObject({
-      prompts_with_volume: 3,
+    expect(insights).toEqual({
+      prompts_analyzed: 3,
       truncated: false,
-      total_est_ai_volume: 450,
+      by_demand: { high: 1, medium: 1, low: 0, not_enough_data: 1 },
       by_intent: { commercial: 2, informational: 1 },
+      top: [
+        {
+          prompt_id: 'p2',
+          prompt_text: 'b',
+          intent: 'informational',
+          demand: 'high',
+          competition: 'LOW',
+        },
+        {
+          prompt_id: 'p1',
+          prompt_text: 'a',
+          intent: 'commercial',
+          demand: 'medium',
+          competition: null,
+        },
+      ],
       data_as_of: '2026-10-28T00:00:00Z',
     });
-    expect(insights?.top.map((p) => p.prompt_id)).toEqual(['p2', 'p1']);
   });
 });
 
@@ -374,6 +418,43 @@ describe('Overview, KPIs and Getting started', () => {
       last_run_at: '2026-10-29T04:00:00Z',
       next_run_at: '2026-10-30T04:00:00Z',
       data_as_of: '2026-10-29T04:00:00Z',
+    });
+  });
+
+  it('says revenue is unconverted, and gives revenue GA never reported no status', async () => {
+    const revenue = {
+      key: 'ai_revenue',
+      category: 'traffic',
+      unit: 'currency',
+      direction: 'higher_is_better',
+      timeframe: 'monthly',
+      value: 0,
+      change: null,
+      changeKind: 'percent',
+      trend: [],
+      target: 1000,
+      progress: 0,
+      status: 'off_track',
+    };
+    mocks.getTrackingWindow.mockResolvedValue({ lastRunAt: null });
+    mocks.getKpiSnapshots.mockResolvedValue({
+      configured: true,
+      kpis: [{ ...revenue, value: 50, progress: 5 }],
+    });
+    const earned = await getActionCenterKpisFor(auth(), { brandId: BRAND });
+    expect(earned?.kpis[0]).toMatchObject({
+      status: 'off_track',
+      note: expect.stringContaining('not converted'),
+    });
+
+    mocks.getKpiSnapshots.mockResolvedValue({
+      configured: true,
+      kpis: [{ ...revenue, note: 'no_revenue' }],
+    });
+    const none = await getActionCenterKpisFor(auth(), { brandId: BRAND });
+    expect(none?.kpis[0]).toMatchObject({
+      status: null,
+      note: expect.stringContaining('e-commerce'),
     });
   });
 
@@ -407,6 +488,52 @@ describe('Overview, KPIs and Getting started', () => {
       data_as_of: '2026-10-29T04:00:00Z',
     });
     expect(kpis?.kpis[0]).not.toHaveProperty('trend');
+    // Each KPI over its own timeframe without a period; over the page's days with one (step 9).
+    expect(mocks.getKpiSnapshots).toHaveBeenLastCalledWith(BRAND, undefined);
+    expect(kpis).not.toHaveProperty('period');
+    const ranged = await getActionCenterKpisFor(auth(), {
+      brandId: BRAND,
+      dateFrom: '2026-10-18',
+      dateTo: '2026-11-16T23:59:59.999Z',
+    });
+    expect(mocks.getKpiSnapshots).toHaveBeenLastCalledWith(BRAND, {
+      dayFrom: '2026-10-18',
+      dayTo: '2026-11-16',
+    });
+    expect(ranged).toMatchObject({ period: { from: '2026-10-18', to: '2026-11-16' } });
+    // A day that isn't one, or only one end: no period.
+    await getActionCenterKpisFor(auth(), { brandId: BRAND, dateFrom: '2026-10-18,x' });
+    expect(mocks.getKpiSnapshots).toHaveBeenLastCalledWith(BRAND, undefined);
+    expect(ranged).not.toHaveProperty('note');
+
+    // At most a year (the maintainer's review of 2026-11-17): ten years keep their last 365 days.
+    const decade = await getActionCenterKpisFor(auth(), {
+      brandId: BRAND,
+      dateFrom: '2016-11-17',
+      dateTo: '2026-11-16',
+    });
+    expect(mocks.getKpiSnapshots).toHaveBeenLastCalledWith(BRAND, {
+      dayFrom: '2025-11-17',
+      dayTo: '2026-11-16',
+    });
+    expect(decade).toMatchObject({ period: { from: '2025-11-17', to: '2026-11-16' } });
+    expect(decade?.note).toBe(
+      'The period asked, 2016-11-17 to 2026-11-16, is longer than 365 days, the most the KPIs read: they are over its last 365 days, 2025-11-17 to 2026-11-16.',
+    );
+    // 90 days, and exactly 365, as asked.
+    for (const dateFrom of ['2026-08-19', '2025-11-17']) {
+      const kept = await getActionCenterKpisFor(auth(), {
+        brandId: BRAND,
+        dateFrom,
+        dateTo: '2026-11-16',
+      });
+      expect(mocks.getKpiSnapshots).toHaveBeenLastCalledWith(BRAND, {
+        dayFrom: dateFrom,
+        dayTo: '2026-11-16',
+      });
+      expect(kept).toMatchObject({ period: { from: dateFrom, to: '2026-11-16' } });
+      expect(kept).not.toHaveProperty('note');
+    }
 
     mocks.getGettingStarted.mockResolvedValue({
       active: true,
@@ -702,8 +829,9 @@ describe('Workspace reads', () => {
       ai_providers: [{ provider: 'anthropic', active: true }],
     });
     expect(read?.brands[0].not_connected).toContain('Google Analytics');
-    expect(read?.brands[0].not_connected).not.toContain('HubSpot');
-    expect(read?.coming_soon).toContain('HubSpot');
+    expect(read?.brands[0].not_connected).toContain('HubSpot');
+    expect(read?.coming_soon).not.toContain('HubSpot');
+    expect(read?.coming_soon).toContain('Salesforce');
     // Google disconnected in Settings: the property is kept, but its sign-in is gone.
     reads.answers.brand_integrations = [
       {

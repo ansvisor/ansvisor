@@ -30,7 +30,14 @@ import { pct, scoreColor } from '@/components/audit/audit-report';
 import { ScoreRangeMark } from '@/components/audit/score-range';
 import { scoreRange } from '@/lib/audit/score-range';
 import { signedValue, TONE_TEXT } from '../(brand-visibility)/insights/kpi-format';
-import type { AuditedPage, AuditedPageStatus, AuditRun, AuditTemplate } from '@/lib/actions/audits';
+import { WorkStatusBadge } from '@/components/prompts/work-status';
+import type {
+  AuditedPage,
+  AuditedPageStatus,
+  AuditPageWorkStatus,
+  AuditRun,
+  AuditTemplate,
+} from '@/lib/actions/audits';
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -131,7 +138,7 @@ function SinceFirst({ page }: { page: AuditedPage }) {
     <span
       title={t('pages.sinceFirstTip', { date })}
       className={cn(
-        'ml-1.5 text-xs font-medium',
+        'ms-1.5 text-xs font-medium',
         TONE_TEXT[change > 0 ? 'good' : change < 0 ? 'bad' : 'neutral'],
       )}
     >
@@ -145,7 +152,7 @@ function SinceFirst({ page }: { page: AuditedPage }) {
 function PageScoreRange({ page }: { page: AuditedPage }) {
   const range = page.score === null ? null : scoreRange(page.trend);
   if (!range) return null;
-  return <ScoreRangeMark range={range} className="ml-1 text-xs" />;
+  return <ScoreRangeMark range={range} className="ms-1 text-xs" />;
 }
 
 /** An earlier audit of the page; Delete only with `onDelete` (admins and managers, 2026-11-03). */
@@ -181,7 +188,7 @@ function HistoryRun({ run, onDelete }: { run: AuditRun; onDelete?: (id: string) 
               <Button
                 variant="ghost"
                 size="icon"
-                className="ml-auto h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive"
+                className="ms-auto h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive"
                 aria-label={t('deleteAudit')}
               />
             }
@@ -211,7 +218,8 @@ function HistoryRun({ run, onDelete }: { run: AuditRun; onDelete?: (id: string) 
 /**
  * The audited pages, one row per page: the row opens its latest report and
  * the arrow lists its earlier audits underneath. Pages not being audited can
- * be selected for the bulk bar (`toolbar`, shown above the rows).
+ * be selected for the bulk bar (`toolbar`, shown above the rows). Each page
+ * has the team's work status, which admins and managers set on the row.
  */
 export function AuditPagesTable({
   pages,
@@ -220,6 +228,7 @@ export function AuditPagesTable({
   loadingMore,
   onLoadMore,
   onDeleteRun,
+  onWorkStatus,
   selected,
   onSelect,
   headerAction,
@@ -234,6 +243,8 @@ export function AuditPagesTable({
   onLoadMore: () => void;
   /** Deleting an earlier audit: admins and managers only, else none. */
   onDeleteRun?: (id: string) => void;
+  /** Setting a page's work status: admins and managers only, else it is shown read-only. */
+  onWorkStatus?: (page: AuditedPage, status: AuditPageWorkStatus | null) => void;
   /** Keys of the selected pages. */
   selected: Set<string>;
   onSelect: (keys: string[], on: boolean) => void;
@@ -273,14 +284,14 @@ export function AuditPagesTable({
             </span>
           </>
         )}
-        {headerAction && <div className="ml-auto">{headerAction}</div>}
+        {headerAction && <div className="ms-auto">{headerAction}</div>}
       </CardHeader>
       <CardContent className="pt-0">
         {toolbar}
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-8 pr-0">
+              <TableHead className="w-8 pe-0">
                 <Checkbox
                   aria-label={t('pages.selectAll')}
                   disabled={selectable.length === 0}
@@ -295,8 +306,9 @@ export function AuditPagesTable({
               <TableHead className="w-full">{t('pages.page')}</TableHead>
               <TableHead>{t('pages.firstScore')}</TableHead>
               <TableHead>{t('pages.currentScore')}</TableHead>
-              <TableHead className="text-right">{t('pages.issues')}</TableHead>
+              <TableHead className="text-end">{t('pages.issues')}</TableHead>
               <TableHead>{t('pages.status')}</TableHead>
+              <TableHead>{t('pages.work')}</TableHead>
               <TableHead>{t('pages.lastAudit')}</TableHead>
             </TableRow>
           </TableHeader>
@@ -310,7 +322,7 @@ export function AuditPagesTable({
               >
                 {group.template !== undefined && (
                   <TableRow className="bg-muted/40 hover:bg-muted/40">
-                    <TableCell colSpan={8} className="py-2 text-xs whitespace-normal">
+                    <TableCell colSpan={9} className="py-2 text-xs whitespace-normal">
                       <TemplateHeader template={group.template} />
                     </TableCell>
                   </TableRow>
@@ -327,7 +339,7 @@ export function AuditPagesTable({
                         data-state={selected.has(page.key) ? 'selected' : undefined}
                         onClick={() => router.push(`/dashboard/audit/${page.auditId}`)}
                       >
-                        <TableCell className="w-8 pr-0">
+                        <TableCell className="w-8 pe-0">
                           <Checkbox
                             aria-label={t('pages.select', { page: label })}
                             disabled={page.status === 'running'}
@@ -336,7 +348,7 @@ export function AuditPagesTable({
                             onCheckedChange={(on) => onSelect([page.key], on === true)}
                           />
                         </TableCell>
-                        <TableCell className="w-9 pr-0">
+                        <TableCell className="w-9 pe-0">
                           <Button
                             variant="ghost"
                             size="icon"
@@ -386,18 +398,29 @@ export function AuditPagesTable({
                           <PageScoreRange page={page} />
                           <SinceFirst page={page} />
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">
+                        <TableCell className="text-end tabular-nums">
                           {page.issues === null ? '—' : formatNumber(page.issues)}
                         </TableCell>
                         <TableCell>
                           <StatusPill status={page.status} />
+                        </TableCell>
+                        <TableCell data-slot="page-work-status">
+                          {/* Its picker's clicks (its menu's too) don't open the report. */}
+                          <span className="inline-flex" onClick={(e) => e.stopPropagation()}>
+                            <WorkStatusBadge
+                              status={page.workStatus ?? null}
+                              onChange={
+                                onWorkStatus ? (status) => onWorkStatus(page, status) : undefined
+                              }
+                            />
+                          </span>
                         </TableCell>
                         <TableCell className="text-muted-foreground">
                           {formatDate(page.lastAuditedAt)}
                           {page.lastAuditSource === 'auto' && (
                             <Badge
                               variant="outline"
-                              className="ml-1.5 text-[10px]"
+                              className="ms-1.5 text-[10px]"
                               title={t('pages.autoTitle')}
                             >
                               {t('pages.auto')}
@@ -408,7 +431,7 @@ export function AuditPagesTable({
                       {expanded && (
                         <TableRow id={historyId} className="hover:bg-transparent">
                           <TableCell colSpan={2} />
-                          <TableCell colSpan={6} className="pt-0 whitespace-normal">
+                          <TableCell colSpan={7} className="pt-0 whitespace-normal">
                             <ul className="divide-y rounded-md border">
                               {page.runs.map((run) => (
                                 <HistoryRun key={run.id} run={run} onDelete={onDeleteRun} />
@@ -432,7 +455,7 @@ export function AuditPagesTable({
         {pages.length < total && (
           <div className="flex justify-center pt-3">
             <Button variant="outline" size="sm" onClick={onLoadMore} disabled={loadingMore}>
-              {loadingMore && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {loadingMore && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
               {t('loadMore')}
             </Button>
           </div>

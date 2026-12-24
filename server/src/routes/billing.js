@@ -23,7 +23,13 @@ import supabaseAdmin from '../config/supabase.js';
 import { assertBrandAccess } from '../lib/access.js';
 import { aiEstimateCosts } from '../lib/ai-estimates.js';
 import { deliverEmail } from '../lib/email.js';
-import { PlanLimitError, getAiUsage, getDraftAiUsage, getOrgIdForUser } from '../lib/plan-guard.js';
+import {
+  PlanLimitError,
+  getAiUsage,
+  getDraftAiUsage,
+  getOrgIdForUser,
+  getOrgPlan,
+} from '../lib/plan-guard.js';
 import {
   DAILY_LIMIT,
   SUBSCRIBED_STATUSES,
@@ -56,9 +62,14 @@ router.get('/ai-usage', async (req, res) => {
         features: [],
       });
     }
-    // With what Write this and a draft's AI checks typically take, for the
-    // pages that say so (customer priorities item 9).
-    return res.json(await getAiUsage(orgId, { estimates: aiEstimateCosts() }));
+    // With what Write this, a draft's AI checks and a keyword import's round
+    // (#3645, on the plan's cap) typically take, for the pages that say so
+    // (customer priorities item 9), and the caller's team's share (00673).
+    // A plan that can't be read leaves the keyword import's estimate out, not the meter.
+    const plan = await getOrgPlan(orgId).catch(() => null);
+    return res.json(
+      await getAiUsage(orgId, { estimates: aiEstimateCosts({ plan }), userId: req.user.id }),
+    );
   } catch (error) {
     // No active plan (a new workspace, past due, canceled): no allowance to meter.
     if (error instanceof PlanLimitError) {

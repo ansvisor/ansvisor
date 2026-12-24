@@ -28,6 +28,7 @@ import {
   type IndexNowState,
 } from '@/lib/indexnow-client';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useReportIntegration } from './integration-status';
 
 /** How a CMS that keeps IndexNow off is named. */
 const CMS_NAMES = { webflow: 'Webflow', wix: 'Wix' } as const;
@@ -113,6 +114,31 @@ export function IndexNowCard() {
   const on = !!state?.key && !!state.verifiedAt;
   const waiting = !!state?.key && !state.verifiedAt;
 
+  // Its state for its card on Settings › Integrations, as this card reads it.
+  const tCards = useTranslations('settings.integrationCards');
+  useReportIntegration(
+    'indexnow',
+    !activeBrandId
+      ? { state: 'no_brand' }
+      : !current
+        ? { state: 'checking' }
+        : current.failed || !state
+          ? { state: 'unavailable' }
+          : state.blockedBy
+            ? {
+                state: 'off',
+                label: tCards('status.offForBrand'),
+                meta: CMS_NAMES[state.blockedBy],
+              }
+            : on
+              ? { state: 'connected', label: t('on'), meta: state.host }
+              : waiting
+                ? { state: 'attention', label: t('waiting') }
+                : state.domainHost
+                  ? { state: 'off', label: tCards('status.notSetUp') }
+                  : { state: 'off', label: tCards('status.noDomain') },
+  );
+
   return (
     <div className="space-y-4 rounded-lg border bg-card p-4">
       <div className="flex items-start gap-3">
@@ -168,7 +194,7 @@ export function IndexNowCard() {
             disabled={busy !== null}
             onClick={guard(() => void run('on'), { action: tActions('setUpIndexNow') })}
           >
-            {busy === 'on' && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
+            {busy === 'on' && <Loader2 className="me-2 h-3.5 w-3.5 animate-spin" />}
             {t('setUp')}
           </Button>
         ) : (
@@ -177,7 +203,7 @@ export function IndexNowCard() {
       ) : (
         <div className="space-y-3">
           {waiting ? (
-            <ol className="list-decimal space-y-2 pl-5 text-sm">
+            <ol className="list-decimal space-y-2 ps-5 text-sm">
               <li>
                 {t('stepFile', { file: `${state.key}.txt` })}
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -207,7 +233,7 @@ export function IndexNowCard() {
                 disabled={busy !== null}
                 onClick={guard(() => void run('check'), { action: tActions('setUpIndexNow') })}
               >
-                {busy === 'check' && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
+                {busy === 'check' && <Loader2 className="me-2 h-3.5 w-3.5 animate-spin" />}
                 {busy === 'check' ? t('checking') : t('check')}
               </Button>
             )}
@@ -215,7 +241,7 @@ export function IndexNowCard() {
               <DialogTrigger
                 render={<Button variant="outline" size="sm" disabled={busy !== null} />}
               >
-                {busy === 'off' && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
+                {busy === 'off' && <Loader2 className="me-2 h-3.5 w-3.5 animate-spin" />}
                 {t('turnOff')}
               </DialogTrigger>
               <DialogContent className="sm:max-w-sm">

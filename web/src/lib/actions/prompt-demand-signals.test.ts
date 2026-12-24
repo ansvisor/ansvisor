@@ -50,9 +50,12 @@ describe('trackDemandQuestion', () => {
     ).toEqual({
       promptIds: ['n1'],
     });
-    expect(trackPagePrompts).toHaveBeenCalledWith('b1', null, [
-      { text: 'How do I track my brand in ChatGPT?', topic: 'Monitoring' },
-    ]);
+    expect(trackPagePrompts).toHaveBeenCalledWith(
+      'b1',
+      null,
+      [{ text: 'How do I track my brand in ChatGPT?', topic: 'Monitoring' }],
+      undefined,
+    );
   });
 
   it('adds nothing a second time for the same text, however it is written', async () => {

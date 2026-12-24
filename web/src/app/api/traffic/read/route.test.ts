@@ -16,22 +16,30 @@ const reads = vi.hoisted(() => ({
   getTrafficSummary: vi.fn(),
   getTrafficPages: vi.fn(),
   getBotConnections: vi.fn(),
+  getTrafficSurvey: vi.fn(),
+  getLedgerSetup: vi.fn(),
+  getTrafficChangeRevenue: vi.fn(),
 }));
 vi.mock('@/lib/actions/traffic', () => ({
   getTrafficAiPipeline: vi.fn(),
   getTrafficBots: vi.fn(),
+  getTrafficChangeRevenue: reads.getTrafficChangeRevenue,
   getTrafficConversions: vi.fn(),
   getTrafficGooglePages: vi.fn(),
   getTrafficGoogleTotals: vi.fn(),
   getTrafficGoogleTrend: vi.fn(),
+  getTrafficLedger: vi.fn(),
   getTrafficLogs: vi.fn(),
   getTrafficPages: reads.getTrafficPages,
   getTrafficSources: vi.fn(),
   getTrafficSummary: reads.getTrafficSummary,
   getTrafficTrend: vi.fn(),
+  getTrafficVisibility: vi.fn(),
   getUntrackedGoogleQueries: vi.fn(),
 }));
 vi.mock('@/lib/actions/ai-bots', () => ({ getBotConnections: reads.getBotConnections }));
+vi.mock('@/lib/actions/traffic-survey', () => ({ getTrafficSurvey: reads.getTrafficSurvey }));
+vi.mock('@/lib/actions/ledger-setup', () => ({ getLedgerSetup: reads.getLedgerSetup }));
 
 const { POST } = await import('./route');
 
@@ -72,6 +80,30 @@ describe('POST /api/traffic/read', () => {
     expect(await (await post({ read: 'botConnections', args: [BRAND] })).json()).toEqual({
       data: { connections: [] },
     });
+  });
+
+  it('reads the thank-you survey’s answers too (00613)', async () => {
+    reads.getTrafficSurvey.mockResolvedValue({ total: 0, rows: [] });
+    expect(await (await post({ read: 'survey', args: [BRAND, WEEK] })).json()).toEqual({
+      data: { total: 0, rows: [] },
+    });
+    expect(reads.getTrafficSurvey).toHaveBeenCalledWith(BRAND, WEEK);
+  });
+
+  it('reads the Revenue ledger’s set-up list too', async () => {
+    const setup = { facts: null, tagSeenAt: null, thankYouPages: 0 };
+    reads.getLedgerSetup.mockResolvedValue(setup);
+    expect(await (await post({ read: 'ledgerSetup', args: [BRAND] })).json()).toEqual({
+      data: setup,
+    });
+    expect(reads.getLedgerSetup).toHaveBeenCalledWith(BRAND);
+  });
+
+  it('reads the revenue on changed pages too (00620), with the brand alone', async () => {
+    const data = { via: 'snippet', asOf: '2026-12-13T00:00:00.000Z', changes: [] };
+    reads.getTrafficChangeRevenue.mockResolvedValue(data);
+    expect(await (await post({ read: 'changeRevenue', args: [BRAND] })).json()).toEqual({ data });
+    expect(reads.getTrafficChangeRevenue).toHaveBeenCalledWith(BRAND);
   });
 
   it('refuses an unknown read, a missing brand, and anyone signed out', async () => {

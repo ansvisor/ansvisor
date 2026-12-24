@@ -19,8 +19,10 @@ const state = vi.hoisted(() => ({
   chat: null as { brand_id: string } | null,
   /** The run's row, as the demo check of a card reads its chat. */
   run: null as { conversation_id: string } | null,
-  /** The brand's row, as readBrandIsDemo reads it. */
-  brand: { is_demo: false },
+  /** The brand's row, as readBrandIsDemo and the stopped check read it. */
+  brand: { is_demo: false } as { is_demo: boolean; staff_stopped_at?: string | null },
+  /** The run's first event is still far off (reads, planning, a model call). */
+  slow: false,
 }));
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -64,20 +66,23 @@ const engine = vi.hoisted(() => ({
 vi.mock('@/lib/chat/engine', () => engine);
 vi.mock('@/lib/chat/engine-store', () => ({
   STORED_EVENTS: {
-    readEvents: async () => [
-      { type: 'text.delta', seq: 1, data: { text: 'Hi' } },
-      {
-        type: 'run.finished',
-        seq: 2,
-        data: {
-          workingMs: 1,
-          stepCount: 0,
-          sources: [],
-          generatedAt: '2026-10-29T09:00:00.000Z',
-          dataAsOf: null,
-        },
-      },
-    ],
+    readEvents: async () =>
+      state.slow
+        ? new Promise<never>(() => {})
+        : [
+            { type: 'text.delta', seq: 1, data: { text: 'Hi' } },
+            {
+              type: 'run.finished',
+              seq: 2,
+              data: {
+                workingMs: 1,
+                stepCount: 0,
+                sources: [],
+                generatedAt: '2026-10-29T09:00:00.000Z',
+                dataAsOf: null,
+              },
+            },
+          ],
     isWorking: async () => false,
   },
 }));
@@ -106,6 +111,7 @@ beforeEach(() => {
   state.chat = null;
   state.run = null;
   state.brand = { is_demo: false };
+  state.slow = false;
   vi.stubEnv('CHAT_AGENTIC', 'true');
   vi.stubEnv('CHAT_AGENTIC_ORGS', '');
 });
@@ -196,6 +202,20 @@ describe('the run routes', () => {
     expect(engine.startChatRun).toHaveBeenCalledTimes(1);
   });
 
+  it('refuse a chat on a brand Ansvisor staff stopped, before anything runs (00624)', async () => {
+    state.chat = null;
+    state.brand = { is_demo: false, staff_stopped_at: '2026-12-14T10:00:00Z' };
+    const res = await POST(post({ message: 'Hi', brandId: 'stopped-brand' }));
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({
+      ok: false,
+      failure: 'failed',
+      code: 'brand_stopped',
+      error: expect.stringContaining('Ansvisor stopped this brand'),
+    });
+    expect(engine.startChatRun).not.toHaveBeenCalled();
+  });
+
   it("answer a card of a run on the demo brand with the server's 402 body, the run left waiting", async () => {
     // A demo agent's run waiting on its owner (the server's lib/demo/agents.js).
     state.run = { conversation_id: '44444444-4444-4444-8444-444444444444' };
@@ -227,6 +247,25 @@ describe('the run routes', () => {
       RUN,
       undefined,
     );
+  });
+
+  it('answer with the chat at once, before the run’s slow work, its first bytes sent', async () => {
+    state.slow = true;
+    engine.driveRun.mockReturnValueOnce(new Promise<never>(() => {}));
+    engine.startChatRun.mockResolvedValue({
+      ok: true,
+      runId: RUN,
+      conversationId: ORG,
+      queued: false,
+    });
+    const res = await POST(post({ message: "What's new?" }));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('x-chat-conversation')).toBe(ORG);
+    // The server sends the headers with the first bytes: they are there before any event.
+    const reader = res.body!.getReader();
+    const first = await reader.read();
+    expect(new TextDecoder().decode(first.value)).toBe(': open\n\n');
+    void reader.cancel();
   });
 
   it('refuse a message or a typed answer that holds an API key, unread and unlogged', async () => {

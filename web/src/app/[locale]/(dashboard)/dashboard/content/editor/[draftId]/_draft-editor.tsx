@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { createDocument, getHTMLFromFragment } from '@tiptap/core';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
@@ -12,6 +13,8 @@ import { TableKit } from '@tiptap/extension-table';
 import { CharacterCount, Placeholder } from '@tiptap/extensions';
 import {
   ArrowLeft,
+  Plus,
+  ArrowUpRight,
   Bot,
   Check,
   Copy,
@@ -19,11 +22,12 @@ import {
   MessageSquare,
   PanelRight,
   Send,
-  Target,
+  UserCheck,
   X,
 } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { buttonVariants } from '@/components/ui/button-variants';
 import {
   Dialog,
@@ -46,6 +50,7 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { DraftMethodBadge, DraftStatusBadge } from '@/components/content/draft-badges';
+import { ClientApprovalBadge, ClientApprovalDialog } from '@/components/content/client-approval';
 import { PublishDialog } from '@/components/content/publish-dialog';
 import { AiImageBadges } from '@/lib/content/ai-image-badges';
 import { ContentImage } from '@/lib/content/content-image';
@@ -92,6 +97,7 @@ import type { SiteTrust } from '@/lib/content/site-trust';
 import {
   AGENT_POLL_MS,
   CONTENT_LIBRARY_PATH,
+  CONTENT_NEW_PATH,
   isPageType,
   type ContentDraft,
   type PageType,
@@ -99,6 +105,7 @@ import {
 import { CITED_DAYS, MAX_PASSAGES, type CitedPassage } from '@/lib/content/cited-passages';
 import {
   draftExportBlob,
+  exportImages,
   draftExportFileName,
   type DraftExportFormat,
 } from '@/lib/content/draft-export';
@@ -154,7 +161,13 @@ import {
 } from '@/lib/content/ready-to-publish';
 import { estimateDocument } from '@/lib/content/audit-estimate';
 import { detectPageType, isSiteType, type SiteType } from '@/lib/content/page-types';
-import { BAND_CLASSES, qualityAverage, qualityBand, qualityPhase } from '@/lib/content/quality';
+import {
+  BAND_CLASSES,
+  eeatAwaitsAuthor,
+  qualityAverage,
+  qualityBand,
+  qualityPhase,
+} from '@/lib/content/quality';
 import { inputsGiven } from '@/lib/content/draft-inputs';
 import {
   linksToCheck,
@@ -176,6 +189,7 @@ import { MAX_PROOF_TODOS, type ProofSpot } from '@/lib/content/page-read';
 import {
   liveSkips,
   nextStep,
+  raisedLength,
   rulesForNext,
   stepState,
   thirdPassOf,
@@ -196,6 +210,7 @@ import {
   openRulesForAgent,
   overLengthFor,
   lengthCapFor,
+  lengthRangeOf,
   lengthSpan,
   rewriteAdvice,
   NO_RULE_CONTEXT,
@@ -203,6 +218,8 @@ import {
   heldMessage,
   keptOutOfReach,
   lengthOutOfReach,
+  notCheckedHere,
+  phrasesFound,
   readPage,
   pageTextLength,
   ruleNumber,
@@ -219,8 +236,8 @@ import { exportAuthor, exportFileWord } from '@/lib/white-label/export-name';
 import { formatMonthDay } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
-import { AgentCard } from './_agent-card';
-import { AuthorMenu, MANAGE_AUTHORS_PATH } from './_author-menu';
+import { AgentCard, AgentCardSkeleton } from './_agent-card';
+import { AuthorChip, AuthorMenu, MANAGE_AUTHORS_PATH } from './_author-menu';
 import { ReviewerMenu } from './_reviewer-menu';
 import { BeforePublish, TRUST_GATE, type ReadyAnyway, type ReadyToPaste } from './_before-publish';
 import { FlashBlock, findBlock, flashKey } from './_flash-block';
@@ -276,6 +293,7 @@ import {
 } from './_next-step';
 import {
   NO_TRIED,
+  agentFixable,
   readTried,
   runDecided,
   triedAfter,
@@ -316,6 +334,8 @@ import { useDraftInputs } from './_use-draft-inputs';
 import { useDraftReads } from './_use-draft-reads';
 import { useDraftRules } from './_use-draft-rules';
 import { EditorToolbar } from './_toolbar';
+import { AskChatMenu } from './_ask-chat';
+import type { ComposerDraft } from '@/components/chat/composer/chat-composer';
 import { useShoppingCheck } from './_use-shopping-check';
 import { useDraftAutosave, type SaveState } from './_use-autosave';
 
@@ -331,25 +351,25 @@ const DOCUMENT_CLASS = cn(
   // A weak source's amber wavy line takes the place of its link's (CE-046).
   'prose-a:has-[.quality-weak-source]:no-underline!',
   'prose-h1:text-3xl prose-h1:tracking-tight prose-h2:tracking-tight',
-  '[&_table]:my-4 [&_table]:w-full [&_table]:table-fixed [&_td]:border [&_td]:px-2 [&_td]:py-1.5 [&_th]:border [&_th]:bg-muted/50 [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left',
+  '[&_table]:my-4 [&_table]:w-full [&_table]:table-fixed [&_td]:border [&_td]:px-2 [&_td]:py-1.5 [&_th]:border [&_th]:bg-muted/50 [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-start',
   // Cells and list items hold paragraphs; their margins would pad every row.
   '[&_td>p]:my-0 [&_th>p]:my-0 [&_li>p]:my-0 prose-li:my-1',
   '[&_.selectedCell]:bg-primary/10 [&_img]:rounded-md [&_.ProseMirror-selectednode]:ring-2 [&_.ProseMirror-selectednode]:ring-ring/50',
   // Locked passages (CE-018): a green line, and what quotes them above.
-  '[&_.cited-passage]:rounded-r-md [&_.cited-passage]:border-l-[3px] [&_.cited-passage]:border-emerald-300 [&_.cited-passage]:bg-emerald-50/70 [&_.cited-passage]:py-1 [&_.cited-passage]:pr-2 [&_.cited-passage]:pl-3 dark:[&_.cited-passage]:border-emerald-700 dark:[&_.cited-passage]:bg-emerald-950/30',
+  '[&_.cited-passage]:rounded-e-md [&_.cited-passage]:border-s-[3px] [&_.cited-passage]:border-emerald-300 [&_.cited-passage]:bg-emerald-50/70 [&_.cited-passage]:py-1 [&_.cited-passage]:pe-2 [&_.cited-passage]:ps-3 dark:[&_.cited-passage]:border-emerald-700 dark:[&_.cited-passage]:bg-emerald-950/30',
   '[&_.cited-passage]:before:mb-0.5 [&_.cited-passage]:before:block [&_.cited-passage]:before:text-[11.5px] [&_.cited-passage]:before:leading-snug [&_.cited-passage]:before:font-medium [&_.cited-passage]:before:tracking-normal [&_.cited-passage]:before:text-emerald-700 [&_.cited-passage]:before:content-[attr(data-cited-label)] dark:[&_.cited-passage]:before:text-emerald-400',
   // An accepted agent suggestion (CE-018): a thin green line, the words it put in underlined.
-  '[&_.agent-accepted]:border-l-2 [&_.agent-accepted]:border-emerald-300 [&_.agent-accepted]:pl-2.5 dark:[&_.agent-accepted]:border-emerald-700',
+  '[&_.agent-accepted]:border-s-2 [&_.agent-accepted]:border-emerald-300 [&_.agent-accepted]:ps-2.5 dark:[&_.agent-accepted]:border-emerald-700',
   '[&_.agent-accepted-text]:underline [&_.agent-accepted-text]:decoration-emerald-300 [&_.agent-accepted-text]:decoration-2 [&_.agent-accepted-text]:underline-offset-4 dark:[&_.agent-accepted-text]:decoration-emerald-700',
   '[&_.is-editor-empty:first-child]:before:pointer-events-none [&_.is-editor-empty:first-child]:before:float-left [&_.is-editor-empty:first-child]:before:h-0 [&_.is-editor-empty:first-child]:before:text-muted-foreground [&_.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]',
 );
 
 /**
- * How long Fix open rules waits for the agent's batch when its answer didn't
- * come back: past the API's model call (content-agent.js, 60 s) and the
- * batch's save.
+ * How long Fix open rules waits for the agent's batch once its answer is
+ * lost: past the model's call (content-agent.js, 60 s), its facts lookup
+ * (content-research.js, up to 90 s) and the batch's save.
  */
-const FIX_WAIT_MS = 90_000;
+const FIX_WAIT_MS = 180_000;
 
 /** The runs the agent card shows: Fix open rules', or the brief's. */
 // Fix open rules, and Quality's hand-off (CE-051): the same card, steps and Stop.
@@ -396,6 +416,13 @@ async function agentOutcome(
   }
   return null;
 }
+
+/**
+ * The rules and Quality chips: as wide while they read as with their count
+ * (the owner's layout, 2026-11-14), so the chips after them don't move.
+ */
+const CHIP_WIDE =
+  'inline-flex h-5 min-w-24 shrink-0 items-center gap-1.5 rounded-full border px-2 text-xs font-medium';
 
 /** What a paragraph Remove empties goes with, when it was all they held (CE-045). */
 const EMPTIED_WITH = new Set([
@@ -494,6 +521,7 @@ export function DraftEditor({
   const [askLive, setAskLive] = useState(false);
   const [preparingLive, setPreparingLive] = useState(false);
   const tDraftStatus = useTranslations('contentEditor.status');
+  const tApproval = useTranslations('contentApproval');
   const [marking, setMarking] = useState(false);
   // The Content Agent couldn't finish the page Start gave it (CE-015).
   const [agentFailed, setAgentFailed] = useState(draft.agentState === 'failed');
@@ -517,8 +545,12 @@ export function DraftEditor({
   const [citedRead, setCitedRead] = useState(!draft.sourceUrl);
   // An agent's suggestions (CE-018): its latest batch, with what was decided.
   const [suggestions, setSuggestions] = useState<DraftSuggestion[]>([]);
+  // The batch was read as the editor opened (or failed to): until then, the card's place.
+  const [suggestionsRead, setSuggestionsRead] = useState(false);
   // The agent's last run failed (Fix or hand-off): the card says so over an earlier batch.
   const [lastRunFailed, setLastRunFailed] = useState(false);
+  // Its answer was lost and how its run ended isn't known yet: "Still finishing…", never failed.
+  const [stillFinishing, setStillFinishing] = useState(false);
   const suggestionsNow = useRef(suggestions);
   // The agent on the Next step basket's third step (Fix open rules, Rewrite
   // page): its run, and the steps it took with what the page read then; and
@@ -568,7 +600,7 @@ export function DraftEditor({
     if (
       kind === 'fix' &&
       only &&
-      !rulesForNext(rules.rules, heldRules).every((key) => only.includes(key))
+      !rulesForNext(rules.rules, heldRules, triedShown).every((key) => only.includes(key))
     ) {
       return null;
     }
@@ -605,6 +637,7 @@ export function DraftEditor({
     `${tRules('agent.now')}: ${ruleStatusDetail(tStatus, status)}`,
   ];
   const tStatus = useTranslations('contentEditor.editor.rules.status');
+  const serverError = useServerErrorText();
   // History keeps the page before the first suggestion accepted here.
   const agentBeforeKept = useRef(false);
   const onDecide = useRef<(id: string, decision: SuggestionDecision) => void>(() => {});
@@ -651,6 +684,8 @@ export function DraftEditor({
     input?: boolean;
     /** Quality's part to show, from the Next step basket: its to-dos, or what raises Trust. */
     focus?: QualityFocus;
+    /** A rule whose value Rules focuses: the Next step basket's Ask for fewer. */
+    rule?: string;
   } | null>(null);
   // Embedded, the bottom bar opens what is asked for itself, and the page's
   // own open-or-closed choice stays as it was.
@@ -664,6 +699,12 @@ export function DraftEditor({
       n: (prev?.n ?? 0) + 1,
       ...(source ? { source: { kind: source.kind, ref: source.ref } } : {}),
     }));
+  };
+  // Ask Chat on a selection: the passage quoted in the Chat tab's box, not sent.
+  const [chatAsk, setChatAsk] = useState<ComposerDraft | null>(null);
+  const askChat = (quote: string) => {
+    setChatAsk((was) => ({ nonce: Math.max(Date.now(), (was?.nonce ?? 0) + 1), text: quote }));
+    openPanelTab('chat');
   };
   // Ctrl J (⌘J) opens Chat beside the page, as it opens Chat's side panel on other pages (W4-16).
   const openChatTab = useRef(() => {});
@@ -821,6 +862,7 @@ export function DraftEditor({
     reads,
     catalog: feedOn ? (catalog === undefined ? 'reading' : catalog) : null,
     shopping: shoppingCheck.check,
+    pickPageType: (type) => void pickPageType(type),
   });
   // What a page rewrite keeps as it is (the passages AI answers quote, tables,
   // images…), read as the characters are: a Length under that is out of
@@ -917,7 +959,7 @@ export function DraftEditor({
       .catch((err) => {
         console.error('Failed to save the author confirmation:', err);
         setAuthorConfirmed(before);
-        toast.error(t('quality.confirmFailed'));
+        toast.error(serverError(err, t('quality.confirmFailed')));
       })
       .finally(() => setConfirming(false));
   };
@@ -1293,7 +1335,7 @@ export function DraftEditor({
       } catch (err) {
         console.error('Failed to confirm the intro facts:', err);
         takeBack(keys.slice(i));
-        toast.error(t('quality.confirmCaseFailed'));
+        toast.error(serverError(err, t('quality.confirmCaseFailed')));
         return;
       }
     }
@@ -1314,7 +1356,7 @@ export function DraftEditor({
     } catch (err) {
       console.error('Failed to confirm the customer case:', err);
       takeBack();
-      toast.error(t('quality.confirmCaseFailed'));
+      toast.error(serverError(err, t('quality.confirmCaseFailed')));
     }
   };
   const confirmImage = async (src: string) => {
@@ -1333,7 +1375,7 @@ export function DraftEditor({
     } catch (err) {
       console.error('Failed to confirm the image:', err);
       takeBack();
-      toast.error(t('quality.confirmImageFailed'));
+      toast.error(serverError(err, t('quality.confirmImageFailed')));
     }
   };
   // Out of the editor (to Quality, to Before you publish): the block left
@@ -1423,18 +1465,20 @@ export function DraftEditor({
       // Only this one goes back: another kept meanwhile stays.
       setKeptSources((kept) => kept.filter((source) => source !== url));
       if (err instanceof Error && err.message === 'full') {
-        toast.error(t('quality.keepFull'));
+        toast.error(serverError(err, t('quality.keepFull')));
         return;
       }
       console.error('Failed to keep the source:', err);
-      toast.error(t('quality.keepFailed'));
+      toast.error(serverError(err, t('quality.keepFailed')));
     }
   };
-  const qualityScore = qualityAverage([
-    eeatScore?.score ?? null,
-    trustScore?.score ?? null,
-    readable?.score ?? null,
-  ]);
+  // E-E-A-T waiting for an author is a to-do, not a 0 in the average
+  // (eeatAwaitsAuthor), while another score stands: with none, the chip
+  // still opens Quality, where the author is asked for.
+  const awaitsAuthor = eeatAwaitsAuthor(pageAuthor, authorConfirmed);
+  const qualityScore =
+    (awaitsAuthor ? qualityAverage([trustScore?.score ?? null, readable?.score ?? null]) : null) ??
+    qualityAverage([eeatScore?.score ?? null, trustScore?.score ?? null, readable?.score ?? null]);
   const hasAuthors = (authorsRead?.authors.length ?? 0) > 0;
   // Add byline to content (CE-057): the brand's CMS has no author field, so
   // its exports carry one byline line under the H1.
@@ -1514,6 +1558,7 @@ export function DraftEditor({
             : null,
         readability: readable,
         eeat: eeatScore,
+        eeatAwaitsAuthor: awaitsAuthor,
         trust: trustScore,
         author: pageAuthor,
         canEdit: canEditPageAuthor,
@@ -1556,7 +1601,7 @@ export function DraftEditor({
     } catch (err) {
       console.error('Failed to set the reviewer:', err);
       if (pick === reviewerPick.current) setReviewerId(savedReviewer.current);
-      toast.error(t('reviewer.failed'));
+      toast.error(serverError(err, t('reviewer.failed')));
     }
   };
   // Quality's Add opens Brief › Your input.
@@ -1664,7 +1709,7 @@ export function DraftEditor({
     } catch (err) {
       console.error('Failed to set the author:', err);
       if (pick === authorPick.current) setAuthorId(savedAuthor.current);
-      toast.error(t('author.failed'));
+      toast.error(serverError(err, t('author.failed')));
     }
   };
   useEffect(() => {
@@ -1788,6 +1833,7 @@ export function DraftEditor({
       stale: t('suggestions.stale'),
       heading: t('suggestions.heading'),
       links: t('suggestions.links'),
+      replaces: t('suggestions.replaces'),
       basedOn: t('suggestions.basedOn'),
       sourceKinds: {
         prompt: t('suggestions.sourceKinds.prompt'),
@@ -1820,7 +1866,8 @@ export function DraftEditor({
         const ranAt = read[0]?.createdAt;
         if (restoredAt && ranAt && Date.parse(ranAt) < Date.parse(restoredAt)) setBarClosed(true);
       })
-      .catch((err) => console.error('Failed to read the agent suggestions:', err));
+      .catch((err) => console.error('Failed to read the agent suggestions:', err))
+      .finally(() => setSuggestionsRead(true));
   }, [editor, draft.id]);
 
   // Suggestions the Content Agent left for a request in the Chat tab (W4-14, W4-16): read, as
@@ -2020,7 +2067,7 @@ export function DraftEditor({
       else toast(t('suggestions.undoneToast', { count: changed.length }));
     } catch (err) {
       console.error('Failed to decide the suggestions:', err);
-      toast.error(t('suggestions.saveFailed'));
+      toast.error(serverError(err, t('suggestions.saveFailed')));
     } finally {
       setDeciding(false);
     }
@@ -2030,7 +2077,9 @@ export function DraftEditor({
   // The page's last rewrite, from any run (00285), read on opening and again
   // whenever the rewrite shown changes: a Length it missed isn't a rewrite's to reach
   // (rules.ts RewriteReach). A later Fix run's batch doesn't hide it.
-  const [lastRewrite, setLastRewrite] = useState<(LastRewrite & { html: string }) | null>(null);
+  const [lastRewrite, setLastRewrite] = useState<
+    (LastRewrite & { html: string; beforeHtml: string | null }) | null
+  >(null);
   const shownRewriteId = pageSuggestion?.id ?? null;
   // The rewrite shown when it was last read (or failed to be): the Length's
   // state waits for the read for the rewrite shown now.
@@ -2071,9 +2120,17 @@ export function DraftEditor({
         target: lastRewrite.target,
         kept: lastRewrite.kept,
         chars: lastRewrite.html ? htmlChars(lastRewrite.html) : lastRewrite.chars,
+        // Met fewer rules than the page it rewrote: no rewrite is recommended again.
+        lowered:
+          !!lastRewrite.beforeHtml &&
+          !!lastRewrite.html &&
+          rules.ready &&
+          rulesMet(rules.checkHtml(lastRewrite.html, htmlChars(lastRewrite.html))).met <
+            rulesMet(rules.checkHtml(lastRewrite.beforeHtml, htmlChars(lastRewrite.beforeHtml)))
+              .met,
       },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- its page, once
-    [lastRewrite, editor],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- its pages, once the rules are read
+    [lastRewrite, editor, rules.ready],
   );
   const reach: RewriteReach = { kept: keptChars, floor: keptChars, last: lastCounted };
   // The rules' count stands once My rules and the fan-outs (the fan-out
@@ -2086,6 +2143,19 @@ export function DraftEditor({
     reads.brief.status !== 'loading' &&
     (!feedOn || catalog !== undefined) &&
     shoppingCheck.check !== 'reading';
+  // A rewrite taken that meets fewer rules than the page before it: the
+  // rules it left open that were met, for the card to say beside Undo.
+  const rewriteDropped = useMemo(() => {
+    const before = pageSuggestion?.status === 'accepted' ? pageSuggestion.beforeHtml : null;
+    if (!before || !rulesSettled) return 0;
+    const then = rules.checkHtml(before, htmlChars(before));
+    if (rulesMet(then).met <= rules.met) return 0;
+    const metThen = new Set(then.filter((r) => r.status.state === 'ok').map((r) => r.rule.key));
+    return rules.rules.filter(
+      ({ rule, status }) => rule.on && status.state === 'bad' && metThen.has(rule.key),
+    ).length;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the rewrite's page before, once read
+  }, [pageSuggestion?.status, pageSuggestion?.beforeHtml, rules.rules, rulesSettled]);
   // Open rules no run can close on this page (editor test 2026-10-25): every
   // long sentence inside a passage AI answers quote, a Length out of a
   // rewrite's reach. They leave the agent's work and Next step; the Rules tab
@@ -2137,6 +2207,7 @@ export function DraftEditor({
               now: effect.now,
               met: effect.met,
               breaks: effect.broken.length ? ruleNames(effect.broken) : null,
+              broken: effect.broken.length,
             },
           }
         : {}),
@@ -2370,7 +2441,7 @@ export function DraftEditor({
       else toast(t('rewrite.undoneToast'));
     } catch (err) {
       console.error('Failed to decide the rewritten page:', err);
-      toast.error(t('suggestions.saveFailed'));
+      toast.error(serverError(err, t('suggestions.saveFailed')));
     } finally {
       if (editable) editor.setEditable(true, false);
       setDeciding(false);
@@ -2397,15 +2468,15 @@ export function DraftEditor({
       toast(t('suggestions.decideFirst', { count: openSuggestions }));
       return;
     }
-    const {
-      forAgent: open,
-      notForAgent,
-      held: heldOpen,
-    } = openRulesForAgent(rules.rules, only, heldRules);
+    // What it can still fix (agentFixable): not what it tried, read now, so Ask again's clear counts.
+    const tried = triedOpen(triedNow.current.tried, rules.rules);
+    const { fixable: open, yours } = agentFixable(rules.rules, { held: heldRules, tried, only });
     if (open.length === 0) {
       // Only rules it can't fix are open: say what to do instead.
+      const { notForAgent, held: heldOpen } = openRulesForAgent(rules.rules, only, heldRules);
       if (notForAgent.length) toast(t(`suggestions.${notForAgentMessage(notForAgent)}`));
       else if (heldOpen.length) toast(tRules(heldMessage(heldOpen)));
+      else if (yours.length) toast(tRules('yours.line', { count: yours.length }));
       return;
     }
     const pageText = editor.getText({ blockSeparator: '\n' });
@@ -2419,6 +2490,11 @@ export function DraftEditor({
             ...aimAndNow(rule, status),
             rule.key === 'aiTraces'
               ? `${tRules('agent.phrases')}: ${aiTracesFound(pageText).join(', ')}`
+              : null,
+            // The brand's banned phrases on the page, within the detail's room (the
+            // server's prompt has them all): the ones to say in other words.
+            phrasesFound(status).length
+              ? `${tRules('agent.phrases')}: ${phrasesFound(status).join(', ')}`.slice(0, 300)
               : null,
             // Which fan-outs, so it writes those rather than questions of its own.
             fanouts ? `${tRules('agent.fanouts')}: ${fanouts}` : null,
@@ -2510,6 +2586,7 @@ export function DraftEditor({
       if (error === 'failed') setLastRunFailed(true);
     };
     setLastRunFailed(false);
+    setStillFinishing(false);
     setStoppingRun(null);
     stopSent.current = null;
     setFixing(true);
@@ -2519,7 +2596,6 @@ export function DraftEditor({
         pending: { keys: tried, batch: suggestionsNow.current[0]?.batchId ?? null },
       });
     }
-    const asked = Date.now();
     try {
       // The agent reads the page as saved.
       await autosave.settle();
@@ -2540,13 +2616,21 @@ export function DraftEditor({
       }
       if ('error' in result && result.error === 'unconfirmed') {
         // No answer is not a failure: how its run ended says (its batch, or its row).
-        const outcome = await agentOutcome(draft.id, before, asked + FIX_WAIT_MS);
-        if (outcome && 'stopped' in outcome) {
+        setStillFinishing(true);
+        const outcome = await agentOutcome(draft.id, before, Date.now() + FIX_WAIT_MS);
+        if (!outcome) {
+          // Still not known: it may land yet, so it's never said to have failed.
+          untried();
+          if (!quiet) toast(t('agentCard.stillFinishingToast'));
+          return;
+        }
+        setStillFinishing(false);
+        if ('stopped' in outcome) {
           untried();
           toast(t('agentCard.stopped'));
           return;
         }
-        if (outcome && 'nothing' in outcome) {
+        if ('nothing' in outcome) {
           nothing();
           if (!quiet) {
             toast(
@@ -2559,7 +2643,8 @@ export function DraftEditor({
           }
           return;
         }
-        if (!outcome || 'failed' in outcome) {
+        // Only its row says it failed.
+        if ('failed' in outcome) {
           failed('suggestions.fixErrors.failed', 'failed');
           return;
         }
@@ -2684,10 +2769,15 @@ export function DraftEditor({
   // The agent at work from this page: Fix open rules, or the brief. Its run,
   // step by step, and Stop (CE-027/035).
   const agentWorking = fixing || briefRebuilding;
+  // The agent card: while it works, or its batch until a closed one has none open.
+  const cardShown =
+    agentWorking || (suggestions.length > 0 && !(barClosed && openSuggestions === 0));
   const pagePill = pagePillOf({ working: agentWorking, openSuggestions, status });
   // Any run the card follows (Fix, a hand-off, the brief): a failed one before it is behind it.
   useEffect(() => {
-    if (agentWorking) setLastRunFailed(false);
+    if (!agentWorking) return;
+    setLastRunFailed(false);
+    setStillFinishing(false);
   }, [agentWorking]);
   // Another run started here (Fix, a hand-off, the brief): the band of the
   // one that couldn't finish goes (editor UX review 2026-11-03: it stayed over
@@ -2806,6 +2896,18 @@ export function DraftEditor({
     blocked: agentFixBlocked(fixRunning),
     held: heldRules,
     tried: triedShown,
+    askAgain: (key) => {
+      const store = triedNow.current;
+      saveTried({ ...store, tried: store.tried.filter((tried) => tried !== key) });
+      void fixRules([key]);
+    },
+    // At the rule's spot where it has one (an AI trace's phrase), else the page.
+    showInPage: (key) => {
+      const phrase = key === 'aiTraces' && editor ? aiTracesFound(editor.getText())[0] : undefined;
+      if (phrase && editor && findBlock(editor.state.doc, phrase))
+        showInPage(phrase, { focus: true });
+      else editor?.commands.focus();
+    },
   };
   const handOffCard: HandOff | null =
     sourcesOn && quality
@@ -2849,13 +2951,18 @@ export function DraftEditor({
   // The card's Run Agent says why it won't run, as the Rules card does: also
   // when the only rules left open are ones the agent doesn't fix (one H1).
   const agentRules = openRulesForAgent(rules.rules, undefined, heldRules);
+  // As the Rules tab reads them (agentFixable): none left it can fix, what's open is the person's.
+  const fixableNow = agentFixable(rules.rules, { held: heldRules, tried: triedShown });
+  const none = fixableNow.fixable.length === 0;
   const cardRunBlocked =
     agentFix.blocked ??
-    (agentRules.forAgent.length === 0 && agentRules.notForAgent.length > 0
+    (none && agentRules.notForAgent.length > 0
       ? t(`suggestions.${notForAgentMessage(agentRules.notForAgent)}`)
-      : agentRules.forAgent.length === 0 && agentRules.held.length > 0
+      : none && agentRules.held.length > 0
         ? tRules(heldMessage(agentRules.held))
-        : null);
+        : none && fixableNow.yours.length > 0
+          ? tRules('yours.line', { count: fixableNow.yours.length })
+          : null);
 
   // A drag with files over the page shows where they go; one dropped beside
   // the page (not on its text) goes in at the cursor.
@@ -2948,7 +3055,7 @@ export function DraftEditor({
     authorsRead && (pageAuthor || !authorConfirmed.real) ? teamName(language, brandName) : '';
   // Site Audit's estimate (customer priorities item 9): the page as Export's
   // HTML file has it, read again once typing pauses, whatever Quality's phase.
-  const estimateDoc = useMemo(() => {
+  const estimatePage = useMemo(() => {
     const html = publishableHtml(pageHtml);
     const fields = pageFields({
       title,
@@ -2958,7 +3065,7 @@ export function DraftEditor({
       reviewer: pageReviewer,
       teamByline,
     });
-    return estimateDocument({
+    return {
       title,
       html: withReviewerJsonLd(
         title,
@@ -2967,8 +3074,13 @@ export function DraftEditor({
       ),
       metaDescription: fields.metaDescription,
       author: fields.author,
-    });
+    };
   }, [pageHtml, title, draft.sourceUrl, pageAuthor, pageReviewer, teamByline, contentByline]);
+  // With the Article JSON-LD Export and Copy HTML add: the page that ships.
+  const estimateDoc = estimateDocument({
+    ...estimatePage,
+    html: withArticleSchema(estimatePage.html, addedSchema),
+  });
   const auditEstimate = useAuditEstimate(draft.id, draft.brandId, estimateDoc);
   // Export (CE-057), once Quality is live: where it goes, its checks and fields.
   // The page as it was when Export opened: what it shows stays still while open.
@@ -3012,12 +3124,21 @@ export function DraftEditor({
     const name = title.trim() || t('untitled');
     try {
       saveBlob(
-        await draftExportBlob(format, name, html, undefined, draft.sourceUrl, await exportAuthor()),
+        await draftExportBlob(
+          format,
+          name,
+          html,
+          undefined,
+          draft.sourceUrl,
+          await exportAuthor(),
+          undefined,
+          format === 'docx' || format === 'html' ? await exportImages(draft.id, html) : undefined,
+        ),
         draftExportFileName(name, format, await exportFileWord()),
       );
     } catch (err) {
       console.error('Failed to export the page:', err);
-      toast.error(t('export.failed'));
+      toast.error(serverError(err, t('export.failed')));
     }
   };
 
@@ -3063,7 +3184,7 @@ export function DraftEditor({
       onAgentStarted?.('write');
     } catch (err) {
       console.error('Failed to start the Content Agent again:', err);
-      toast.error(t('agentFailed.errors.failed'));
+      toast.error(serverError(err, t('agentFailed.errors.failed')));
     } finally {
       setStarting(false);
     }
@@ -3111,7 +3232,8 @@ export function DraftEditor({
     setRewriting(true);
     try {
       await autosave.settle();
-      const inEffect = rules.rules.filter(({ rule }) => rule.on);
+      // Not the rules this page can't meet: the agent can't meet them either.
+      const inEffect = rules.rules.filter(({ rule, status }) => rule.on && !notCheckedHere(status));
       const locks = citedLocks(editor.state);
       const request = await agentWriteRequest(
         {
@@ -3154,7 +3276,7 @@ export function DraftEditor({
       onAgentStarted?.('rewrite');
     } catch (err) {
       console.error('Failed to start the page rewrite:', err);
-      toast.error(t('agentFailed.errors.failed'));
+      toast.error(serverError(err, t('agentFailed.errors.failed')));
     } finally {
       setRewriting(false);
     }
@@ -3194,6 +3316,10 @@ export function DraftEditor({
   // Quality is live.
   const { canManage } = useUserRole();
   const [sendOpen, setSendOpen] = useState<{ html: string } | null>(null);
+  // Client approval (00606): its latest answer beside the status, and the
+  // links and answers it opens (Admins and Managers make the links).
+  const [clientApproval, setClientApproval] = useState(draft.clientApproval ?? null);
+  const [approvalOpen, setApprovalOpen] = useState(false);
   // The page's last send to a CMS, for the header (#1331): read once, then as sent.
   const [cmsLast, setCmsLast] = useState<DraftCms['last']>(null);
   useEffect(() => {
@@ -3315,8 +3441,8 @@ export function DraftEditor({
       // isn't marked ready.
       try {
         await autosave.settle();
-      } catch {
-        toast.error(t('markReadyUnsaved'));
+      } catch (err) {
+        toast.error(serverError(err, t('markReadyUnsaved')));
         return;
       }
       const next = await (anyway
@@ -3330,7 +3456,7 @@ export function DraftEditor({
       );
     } catch (err) {
       console.error('Failed to mark the draft ready:', err);
-      toast.error(t('markReadyFailed'));
+      toast.error(serverError(err, t('markReadyFailed')));
     } finally {
       setMarking(false);
     }
@@ -3390,9 +3516,13 @@ export function DraftEditor({
     waiting: agentWorking ? 0 : openSuggestions,
     empty: !pageHasWords,
     rewrite: rewriteAdvice(rules.rules, reach, heldRules),
-    openRules: rulesForNext(rules.rules, heldRules),
-    fixable: openRulesForAgent(rules.rules, undefined, heldRules).forAgent.length,
+    // As the Rules tab reads them (agentFixable): the two never disagree.
+    openRules: rulesForNext(rules.rules, heldRules, triedShown),
+    fixable: fixableNow.fixable.length,
+    yours: fixableNow.yours.length,
     openTotal: rules.rules.filter(({ rule, status }) => rule.on && status.state === 'bad').length,
+    noType: !isPageType(pageType),
+    conflict: rules.lengthConflict,
     quality: quality
       ? {
           trust: trustNow,
@@ -3676,6 +3806,23 @@ export function DraftEditor({
   const runNext = (action: NextAction) => {
     setNextOpen(false);
     switch (action) {
+      case 'setPageType':
+        setTypeMenuOpen(true);
+        return;
+      case 'raiseLength':
+        if (rules.lengthConflict) {
+          rules.change('length', { value: String(raisedLength(rules.lengthConflict)) });
+        }
+        return;
+      case 'askFewer': {
+        // The count the rules ask the most of, focused in Rules.
+        const rule = ['fanoutH2', 'faq', 'buyingFaq', 'fanoutFaq'].find((key) =>
+          rules.rules.some(({ rule }) => rule.key === key && rule.on),
+        );
+        showPanel();
+        setTabRequest((prev) => ({ tab: 'rules', n: (prev?.n ?? 0) + 1, rule }));
+        return;
+      }
       case 'addSources':
         openPanelTab('sources');
         return;
@@ -3759,7 +3906,7 @@ export function DraftEditor({
       } else toast(t('header.backInReview'));
     } catch (err) {
       console.error('Failed to move the draft back to review:', err);
-      toast.error(t('header.backInReviewFailed'));
+      toast.error(serverError(err, t('header.backInReviewFailed')));
     } finally {
       setUnmarking(false);
     }
@@ -3863,7 +4010,7 @@ export function DraftEditor({
       }
     } catch (err) {
       console.error('Failed to restore the version:', err);
-      toast.error(t('history.restoreFailed'));
+      toast.error(serverError(err, t('history.restoreFailed')));
     } finally {
       editor.setEditable(true, false);
       restoringNow.current = false;
@@ -3880,8 +4027,14 @@ export function DraftEditor({
     } catch (err) {
       console.error('Failed to set the page type:', err);
       setPicked(before);
-      toast.error(t('pageType.failed'));
+      toast.error(serverError(err, t('pageType.failed')));
+      return;
     }
+    // A type picked is a choice about the rules (the owner, 2026-11-14): its set
+    // comes with it, and a set pinned for another type or before setFor goes;
+    // every other edit keeps the pin (#2389). One place for the header's menu
+    // and every Set page type that opens it (Next, Quality, Rules).
+    rules.followPageType(type);
   };
 
   // The site type, for the whole brand as in Brand settings: admins and
@@ -3934,7 +4087,7 @@ export function DraftEditor({
       {/* Two lines: the title and what you do with the page on top, which
           stays light (the title shortens, the save state and Mark ready never
           move), and the page's tags under the title, all of them at any width. */}
-      <header className="border-b px-4 pt-2.5 pb-2">
+      <header className="border-b px-4 pt-3 pb-3.5">
         {/* Embedded, in a pane beside Chat (CHAT-25 §4): the buttons move under the
             title when the row can't hold both, so nothing overflows at 600px. */}
         <div className={cn('flex items-center gap-2.5', embedded && 'flex-wrap gap-y-1.5')}>
@@ -3958,6 +4111,18 @@ export function DraftEditor({
               <ArrowLeft className="h-4 w-4" />
             </Link>
           )}
+          {/* A new page from the editor too (Content test 2026-11-19, item 21):
+              Editor in the sidebar comes back to the last draft (#1477). */}
+          {!embedded && (
+            <Link
+              href={CONTENT_NEW_PATH}
+              aria-label={t('newContent')}
+              title={t('newContent')}
+              className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+            >
+              <Plus className="h-4 w-4" />
+            </Link>
+          )}
           {/* The title takes the room left (at least ~140px from 1024px, 96px
               narrower; less while the save state needs its words), ends in "…",
               and never pushes, overlaps or wraps the buttons (Next step spec §3b). */}
@@ -3976,7 +4141,7 @@ export function DraftEditor({
                 type="button"
                 onClick={renameInPage}
                 title={t('header.rename', { title: title.trim() || t('untitled') })}
-                className="block max-w-full truncate rounded-sm text-left hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="block max-w-full truncate rounded-sm text-start hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 {title.trim() || t('untitled')}
               </button>
@@ -3985,17 +4150,23 @@ export function DraftEditor({
             <span className="shrink-0">
               <SaveIndicator state={autosave.state} onRetry={() => void autosave.retry()} />
             </span>
+            {/* The month's AI usage, with this page's share (AI usage spec §3.1): a status
+                beside Saved, not an action (the owner's layout, 2026-11-14). */}
+            {aiUsage !== null && !aiUsage?.unlimited && (
+              <span aria-hidden className="-mx-1 text-xs text-muted-foreground">
+                ·
+              </span>
+            )}
+            <AiUsageMeter compact draftId={draft.id} />
           </div>
           <div
             className={cn(
               'flex shrink-0 items-center gap-1.5 sm:gap-2.5',
-              embedded && 'ml-auto min-w-0 shrink flex-wrap justify-end gap-y-1.5',
+              embedded && 'ms-auto min-w-0 shrink flex-wrap justify-end gap-y-1.5',
             )}
           >
             {qualityOn && (
               <NextStepButton
-                // The pane is narrow on a wide window: "Next" and the bars, the step on hover.
-                compact={embedded}
                 next={next}
                 state={nextState}
                 todoLine={todoLine}
@@ -4030,8 +4201,6 @@ export function DraftEditor({
                 readAgain={`${agentWorking}:${agentRun?.id ?? ''}`}
               />
             )}
-            {/* The month's AI usage, with this page's share (AI usage spec §3.1). */}
-            <AiUsageMeter compact draftId={draft.id} />
             <HeaderTip label={t('history.button')} hint={historyWaits ?? t('history.hint')}>
               <HistoryMenu
                 draftId={draft.id}
@@ -4079,6 +4248,19 @@ export function DraftEditor({
                   onClick={startSend}
                 >
                   {preparing ? <LoadingDots /> : <Send className="h-3.5 w-3.5" />}
+                </Button>
+              </HeaderTip>
+            )}
+            {canManage && !draft.archivedAt && (
+              <HeaderTip label={tApproval('button')} hint={tApproval('buttonHint')}>
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label={tApproval('button')}
+                  data-action="content.approval.open"
+                  onClick={() => setApprovalOpen(true)}
+                >
+                  <UserCheck className="h-3.5 w-3.5" />
                 </Button>
               </HeaderTip>
             )}
@@ -4139,24 +4321,10 @@ export function DraftEditor({
                 </Button>
               </HeaderTip>
             )}
-            {/* Embedded, the bottom bar holds the panel's parts: nothing to show or hide. */}
-            {!embedded && (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-pressed={panelOpen}
-                aria-label={panelOpen ? t('panel.hide') : t('panel.show')}
-                title={panelOpen ? t('panel.hide') : t('panel.show')}
-                onClick={togglePanel}
-                className={cn(panelOpen && 'bg-muted')}
-              >
-                <PanelRight className="h-4 w-4" />
-              </Button>
-            )}
           </div>
         </div>
         {/* Lined up under the title (the back button's 28px and the 10px gap). */}
-        <div className="mt-1.5 flex flex-wrap items-center gap-2 pl-[38px]">
+        <div className="mt-3 flex flex-wrap items-center gap-2 ps-[38px]">
           <PageTypeMenu
             brandId={draft.brandId}
             siteType={siteType}
@@ -4173,6 +4341,15 @@ export function DraftEditor({
             open={typeMenuOpen}
             onOpenChange={setTypeMenuOpen}
           />
+          {/* Before the authors are read, the author as the draft was read (no jump). */}
+          {!authorsRead &&
+            qualityOn &&
+            !authorsTried &&
+            (draft.authorName || (!draft.authorId && brandName)) && (
+              <AuthorChip
+                name={draft.authorName || t('author.organization', { brand: brandName })}
+              />
+            )}
           {authorsRead && (
             <AuthorMenu
               brandId={draft.brandId}
@@ -4196,6 +4373,9 @@ export function DraftEditor({
           )}
           <DraftMethodBadge method={draft.method} />
           <DraftStatusBadge status={status} />
+          {clientApproval && (
+            <ClientApprovalBadge approval={clientApproval} onClick={() => setApprovalOpen(true)} />
+          )}
           {cmsLast && <CmsSentChip last={cmsLast} />}
           <button
             type="button"
@@ -4207,7 +4387,7 @@ export function DraftEditor({
                 : t('rulesChipReading')
             }
             className={cn(
-              'inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full border px-2 text-xs font-medium',
+              CHIP_WIDE,
               !rulesSettled
                 ? 'text-muted-foreground'
                 : rules.total > 0 && rules.met === rules.total
@@ -4218,22 +4398,29 @@ export function DraftEditor({
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current" />
             {/* One count once the set and the fan-outs are read (editor test
                 2026-10-25: 8 of 12 on first paint, then 11 of 15). */}
-            {rulesSettled
-              ? t('rulesChip', { met: rules.met, total: rules.total })
-              : t('rulesChipReading')}
+            {rulesSettled ? (
+              t('rulesChip', { met: rules.met, total: rules.total })
+            ) : (
+              <>
+                {t('rulesChipName')}
+                <LoadingDots />
+              </>
+            )}
           </button>
           {qualityOn && shownQuality === null && (
             <button
               type="button"
               onClick={() => openPanelTab('quality')}
               title={t('qualityChipHint')}
-              className="inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full border bg-muted/40 px-2 text-xs font-medium text-muted-foreground"
+              aria-label={t('qualityChipReading')}
+              className={cn(CHIP_WIDE, 'bg-muted/40 text-muted-foreground')}
             >
               <span
                 aria-hidden
                 className="h-1.5 w-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none"
               />
-              {t('qualityChipReading')}
+              {t('qualityChipName')}
+              <LoadingDots />
             </button>
           )}
           {shownScore !== null && (
@@ -4241,10 +4428,7 @@ export function DraftEditor({
               type="button"
               onClick={() => openPanelTab('quality')}
               title={t('qualityChipHint')}
-              className={cn(
-                'inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full border px-2 text-xs font-medium tabular-nums',
-                BAND_CLASSES[qualityBand(shownScore)],
-              )}
+              className={cn(CHIP_WIDE, 'tabular-nums', BAND_CLASSES[qualityBand(shownScore)])}
             >
               <span
                 aria-hidden
@@ -4271,12 +4455,47 @@ export function DraftEditor({
               {t('cited.chip', { count: citedCount })}
             </span>
           )}
+          {/* The action this draft is the work of (CE-022), at the row's end: Mark ready
+              completes its task there, as its hint and label say. */}
+          {draft.action && (
+            <Link
+              href={`/dashboard/action-center/actions?action=${draft.action.id}`}
+              title={t(canMarkReady ? 'actionChipHint' : 'actionChipHintDone', {
+                no: draft.action.number,
+              })}
+              aria-label={
+                canMarkReady ? t('actionChipLabel', { no: draft.action.number }) : undefined
+              }
+              className="inline-flex h-5 shrink-0 items-center gap-1 rounded-full border px-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              {t('actionChip', { no: draft.action.number })}
+              <ArrowUpRight aria-hidden className="h-3 w-3" />
+            </Link>
+          )}
+          {/* The side panel's toggle at the row's right end, above the panel's edge, never
+              cut off (the owner, 2026-11-14); as tall as the chips, so the row keeps its
+              height. Embedded, the bottom bar holds the panel's parts: nothing to hide. */}
+          {!embedded && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-pressed={panelOpen}
+              aria-label={panelOpen ? t('panel.hide') : t('panel.show')}
+              title={panelOpen ? t('panel.hide') : t('panel.show')}
+              onClick={togglePanel}
+              className={cn('-my-1 ms-auto shrink-0', panelOpen && 'bg-muted')}
+            >
+              <PanelRight className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       </header>
 
       {/* Embedded, the page over its bottom bar (CHAT-25 §4); else the page beside its panel. */}
       <div className={cn('flex min-h-0 flex-1', embedded && 'flex-col')}>
-        <div className={cn('flex min-w-0 flex-1 flex-col', embedded && 'min-h-0')}>
+        {/* The page is written on the editor's own white, off the stone ground
+            under the header (globals.css --editor-page). */}
+        <div className={cn('flex min-w-0 flex-1 flex-col bg-editor-page', embedded && 'min-h-0')}>
           {/* From 80% of the month's AI usage, as on the other pages, as a strip
               like the agent's own notices. */}
           <AiUsageBanner className="rounded-none border-x-0 border-t-0 px-4 py-1.5 text-[13px]" />
@@ -4290,20 +4509,25 @@ export function DraftEditor({
                 {failedRewrite ? t('agentFailed.rewriteText') : t('agentFailed.text')}
               </span>
               <span className="flex shrink-0 items-center gap-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-7"
-                  // Used up, as the red strip above says: it would only fail again.
-                  disabled={
-                    !!aiUsedUp || agentBusy || restoring || !editor || (failedRewrite && !citedRead)
-                  }
-                  title={aiUsedUp ?? undefined}
-                  onClick={() => void (failedRewrite ? rewritePage() : startAgent())}
-                >
-                  {(starting || rewriting) && <WorkingDots className="ml-0" />}
-                  {t('agentFailed.retry')}
-                </Button>
+                <DisabledReason reason={aiUsedUp}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7"
+                    // Used up, as the red strip above says: it would only fail again.
+                    disabled={
+                      !!aiUsedUp ||
+                      agentBusy ||
+                      restoring ||
+                      !editor ||
+                      (failedRewrite && !citedRead)
+                    }
+                    onClick={() => void (failedRewrite ? rewritePage() : startAgent())}
+                  >
+                    {(starting || rewriting) && <WorkingDots className="ms-0" />}
+                    {t('agentFailed.retry')}
+                  </Button>
+                </DisabledReason>
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -4315,26 +4539,6 @@ export function DraftEditor({
                 </Button>
               </span>
             </div>
-          )}
-          {/* The action this draft is the work of (CE-022): under the header,
-              which has no room left at 1024px, and Mark ready completes its task. */}
-          {draft.action && (
-            <p className="flex items-center gap-2 border-b bg-muted/40 px-4 py-1.5 text-[13px] text-muted-foreground">
-              <Target aria-hidden className="h-3.5 w-3.5 shrink-0" />
-              <span className="min-w-0">
-                {t.rich(canMarkReady ? 'actionBar' : 'actionBarDone', {
-                  no: draft.action.number,
-                  link: (chunks) => (
-                    <Link
-                      href={`/dashboard/action-center/actions?action=${draft.action!.id}`}
-                      className="font-medium text-foreground underline underline-offset-2 hover:no-underline"
-                    >
-                      {chunks}
-                    </Link>
-                  ),
-                })}
-              </span>
-            </p>
           )}
           {/* The chat it was made in (W4-10): "From chat: {title}", with the new Chat on. */}
           {chatOn && draft.conversation && (
@@ -4359,10 +4563,15 @@ export function DraftEditor({
               </span>
             </p>
           )}
-          {(agentWorking || (suggestions.length > 0 && !(barClosed && openSuggestions === 0))) && (
+          {/* Its place from the first paint when the draft's read says it shows, until its batch
+              is read (the owner's layout, 2026-11-14: no jump); nothing when it doesn't. */}
+          {!cardShown && !suggestionsRead && draft.agentCardShown && <AgentCardSkeleton />}
+          {cardShown && (
             <AgentCard
               suggestions={suggestions}
               rules={cardRules}
+              // Its header chip links the draft's action: the card doesn't again.
+              actionInHeader={draft.action?.id ?? null}
               sourceCount={batchSources(suggestions).length}
               onSeeSources={() => openPanelTab('sources')}
               // Not while the HTML view holds the page: it would write over it.
@@ -4371,6 +4580,7 @@ export function DraftEditor({
               onServer={(fixing && fixOnServer) || (briefRebuilding && briefOnServer)}
               run={agentRun}
               lastRunFailed={lastRunFailed}
+              stillFinishing={stillFinishing}
               onStop={() => void stopAgent()}
               stopping={stoppingRun !== null && stoppingRun === agentRun?.id}
               onAcceptAll={() =>
@@ -4415,6 +4625,7 @@ export function DraftEditor({
               // The kept blocks are named only when they put the Length out of reach.
               length={length && { ...length, outOfReach: keptOutOfReach(rules.rules, reach) }}
               pageChars={pageChars}
+              rewriteDropped={rewriteDropped}
               onAllSteps={() => {
                 setNextFocus(true);
                 setNextOpen(true);
@@ -4425,6 +4636,7 @@ export function DraftEditor({
             <EditorToolbar
               editor={editor}
               target={rules.length}
+              range={lengthRangeOf(rules.rules)}
               lengthWarning={lengthWarns(rules.rules)}
               htmlView={htmlSource !== null}
               onToggleHtml={htmlSource === null ? openHtmlView : applyHtmlView}
@@ -4445,7 +4657,7 @@ export function DraftEditor({
                 <span className="font-medium text-foreground">{t('html.title')}</span> ·{' '}
                 {t('html.hint', { marker: '<!-- html-block -->' })}
               </span>
-              <Button size="sm" className="ml-auto h-7" onClick={applyHtmlView}>
+              <Button size="sm" className="ms-auto h-7" onClick={applyHtmlView}>
                 {t('html.back')}
               </Button>
             </div>
@@ -4476,6 +4688,7 @@ export function DraftEditor({
                 )}
               >
                 <EditorContent editor={editor} />
+                {chatTab && editor && <AskChatMenu editor={editor} onAsk={askChat} />}
               </div>
             </div>
             {dragging && <DropOverlay />}
@@ -4518,7 +4731,11 @@ export function DraftEditor({
             tabRequest={tabRequest}
             chat={
               chatTab
-                ? { conversation: draft.conversation, onSuggestions: readChatSuggestions }
+                ? {
+                    conversation: draft.conversation,
+                    onSuggestions: readChatSuggestions,
+                    draft: chatAsk,
+                  }
                 : undefined
             }
             agentFix={agentFix}
@@ -4555,7 +4772,6 @@ export function DraftEditor({
             onConfirmIntro={() => void confirmIntro()}
             onChangeType={() => setTypeMenuOpen(true)}
             handOff={handOffCard}
-            auditEstimate={<AuditEstimateCard state={auditEstimate} />}
             yourInput={inputsRead.status === 'off' ? null : inputsRead}
             onAddInput={addInput}
             onConfirmAuthor={confirmAuthor}
@@ -4567,7 +4783,7 @@ export function DraftEditor({
             onShoppingPathChange={shoppingCheck.reload}
           />
         ) : (
-          <EditorPanelRail onOpen={openPanelTab} chat={chatTab} />
+          <EditorPanelRail onOpen={openPanelTab} onShow={togglePanel} chat={chatTab} />
         )}
       </div>
 
@@ -4590,6 +4806,7 @@ export function DraftEditor({
       {quality && exportOpen && exportChecks && (
         <ExportDialog
           onClose={() => setExportOpen(null)}
+          draftId={draft.id}
           title={title}
           html={exportOpen.html}
           isNew={draft.method === 'create'}
@@ -4655,6 +4872,15 @@ export function DraftEditor({
         />
       )}
 
+      <ClientApprovalDialog
+        draftId={draft.id}
+        open={approvalOpen}
+        onOpenChange={setApprovalOpen}
+        canManage={canManage}
+        archived={!!draft.archivedAt}
+        onApproval={setClientApproval}
+      />
+
       {askLive && (
         <PublishDialog
           draftId={draft.id}
@@ -4691,6 +4917,7 @@ export function DraftEditor({
           pageType={pageType}
           image={firstImage(pageHtml)}
           articleSchema={addedSchema}
+          auditEstimate={<AuditEstimateCard state={auditEstimate} />}
           ownArticleSchema={hasArticleSchema(publishOpen.html)}
           onSchemaLeftOut={leaveOutSchema}
           linksPending={linksPending}
@@ -4701,6 +4928,10 @@ export function DraftEditor({
           product={productSchema}
           category={categorySchema}
           shopping={shoppingRead}
+          // The brand's banned phrases on the page, while their rule is on: to fix first.
+          bannedPhrases={phrasesFound(
+            rules.rules.find(({ rule }) => rule.key === 'brandBanned' && rule.on)?.status,
+          )}
           onMarkReady={(anyway) => {
             setPublishOpen(null);
             void markReady(anyway ?? undefined);

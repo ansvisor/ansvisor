@@ -1,0 +1,24 @@
+meta {
+  name: Competitor comparison
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{base_url}}/api/v1/competitor-comparison?brand_id={{brand_id}}&date_from=2026-06-01&date_to=2026-06-30
+  body: none
+  auth: inherit
+}
+
+params:query {
+  brand_id: {{brand_id}}
+  date_from: 2026-06-01
+  date_to: 2026-06-30
+  ~model: gpt-5
+  ~region: US
+  ~topic_id:
+}
+
+docs {
+  The brand's benchmark row, one row per competitor (visibility, mentions, citations, appearances), and a `share_of_voice` block with the overall SoV percentage and a per-platform split. Supports `model`, `region`, `topic_id`.
+}

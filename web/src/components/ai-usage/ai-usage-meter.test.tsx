@@ -21,6 +21,7 @@ vi.mock('@/config/plans', async (importOriginal) => ({
 }));
 vi.mock('next/navigation', () => ({ usePathname: () => env.pathname }));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/dashboard/content',
   useRouter: () => ({ refresh: () => {} }),
   Link: ({
     href,
@@ -136,6 +137,15 @@ beforeEach(() => {
   toast.warning.mockReset();
   toast.error.mockReset();
   localStorage.clear();
+  // The first read waits for the browser to be idle: here, it is at once.
+  idle.callbacks = [];
+  idle.atOnce = true;
+  window.requestIdleCallback = ((run: IdleRequestCallback) => {
+    if (idle.atOnce) run({ didTimeout: false, timeRemaining: () => 50 });
+    else idle.callbacks.push(run);
+    return 1;
+  }) as typeof window.requestIdleCallback;
+  window.cancelIdleCallback = () => {};
 });
 
 afterEach(() => {
@@ -143,6 +153,8 @@ afterEach(() => {
   container.remove();
   vi.restoreAllMocks();
 });
+
+const idle = { atOnce: true, callbacks: [] as IdleRequestCallback[] };
 
 describe('AiUsageMeter', () => {
   it('shows the month’s share with a bar, named with what it shows', async () => {
@@ -152,6 +164,16 @@ describe('AiUsageMeter', () => {
     expect(button.getAttribute('aria-label')).toBe('AI 21.4% used this month');
     expect(button.className).toContain('text-foreground');
     expect(button.querySelector<HTMLElement>('[style]')!.style.width).toBe('21.4%');
+  });
+
+  it('reads the month’s usage once the page’s own reads leave the browser idle (Content test 2026-11-19)', async () => {
+    idle.atOnce = false;
+    await render();
+    expect(readAiUsage).not.toHaveBeenCalled();
+    await act(async () =>
+      idle.callbacks.forEach((run) => run({ didTimeout: false, timeRemaining: () => 50 })),
+    );
+    expect(readAiUsage).toHaveBeenCalledTimes(1);
   });
 
   it('keeps its room while the first read runs, from a phone’s width up', async () => {
@@ -240,7 +262,7 @@ describe('AiUsageMeter', () => {
     // Opening reads the usage again.
     expect(readAiUsage).toHaveBeenCalledTimes(2);
     expect(links()).toEqual([
-      ['Get more AI usage', '/dashboard/settings/billing'],
+      ['Get more AI usage', '/dashboard/settings/billing#plan-add-ons'],
       ['Use your own key', '/dashboard/settings/ai-providers'],
       ['See details', '/dashboard/settings/billing#ai-usage'],
     ]);
@@ -427,13 +449,25 @@ describe('AiUsageMeter in the Content Editor', () => {
   const page = () =>
     [...popup()!.querySelectorAll('p')].find((p) => p.textContent?.startsWith('This page'));
 
-  it('is the header’s button height, the percent alone narrower than 1280px, named on hover', async () => {
+  it('is a 16 px ring and "AI 21.4%" after Saved, with no bar or border, named on hover', async () => {
     await render('admin', <AiUsageMeter compact draftId="d1" />);
     expect(trigger()!.className).toContain('h-7');
-    const [label, bar] = trigger()!.querySelectorAll('span');
-    expect(label.className).toContain('hidden xl:inline');
-    expect(bar.className).toContain('hidden xl:block');
+    expect(trigger()!.className).toContain('border-transparent');
+    const ring = trigger()!.querySelector('svg')!;
+    expect(ring.getAttribute('class')).toContain('h-4 w-4');
+    expect(ring.querySelectorAll('circle')[1].getAttribute('stroke-dasharray')).toBe('21.4 100');
+    expect(trigger()!.textContent).toBe('AI21.4%');
+    expect(trigger()!.querySelector('.rounded-full.bg-muted')).toBeNull();
     expect(trigger()!.title).toBe('AI 21.4% used this month');
+  });
+
+  it('turns the ring and its words amber near the limit, as the bar', async () => {
+    vi.mocked(readAiUsage).mockResolvedValue(usage({ percentUsed: 85 }));
+    await render('admin', <AiUsageMeter compact draftId="d1" />);
+    expect(trigger()!.className).toContain('text-amber-700');
+    const share = trigger()!.querySelectorAll('circle')[1];
+    expect(share.getAttribute('class')).toContain('stroke-amber-500');
+    expect(trigger()!.title).toBe('AI 85% used this month, close to the limit');
   });
 
   it('adds the page’s share of the month, read on each opening', async () => {
@@ -467,7 +501,7 @@ describe('AiUsageMeter in the Content Editor', () => {
 });
 
 describe('HeaderWithAiUsage', () => {
-  it('puts the meter after the page’s header row, under it on the right on a phone', async () => {
+  it('puts the meter after the page’s header row, under it on the right when the row is narrow', async () => {
     await render(
       'admin',
       <HeaderWithAiUsage>
@@ -476,9 +510,16 @@ describe('HeaderWithAiUsage', () => {
     );
     const row = container.firstElementChild!;
     expect(row.firstElementChild!.textContent).toBe('Mentions');
-    expect(row.lastElementChild).toBe(trigger());
-    expect(trigger()!.className).toContain('self-end');
-    expect(row.className).toContain('sm:flex-row');
+    // The meter and Ask Chat share a group centred on each other.
+    expect(row.lastElementChild!.className).toContain('items-center');
+    expect(row.lastElementChild!.lastElementChild).toBe(trigger());
+    // By the row's own width, not the window's (owner, 24 Dec 2026): the
+    // title's side keeps 22rem, and the pair wraps under it, on the right,
+    // when the row has less; no window (sm:) breakpoint is left.
+    expect(row.className).toContain('flex-wrap');
+    expect(row.firstElementChild!.className).toContain('min-w-[min(100%,22rem)]');
+    expect(row.lastElementChild!.className).toContain('ms-auto');
+    for (const el of [row, ...row.children]) expect(el.className).not.toMatch(/\bsm:/);
   });
 
   it('lines Ask Chat and the meter up with the page’s header buttons, at the top or the bottom', async () => {
@@ -491,7 +532,8 @@ describe('HeaderWithAiUsage', () => {
         </HeaderWithAiUsage>
       </ChatPanelContext.Provider>
     );
-    // The h-* classes: the same one on all three, a default button's.
+    // The h-* classes: a default button's on the page's button and Ask Chat;
+    // the narrow meter, borderless, is a little shorter and centred beside them.
     const heights = (el: Element) => el.className.split(/\s+/).filter((c) => /^h-/.test(c));
     await render('admin', header());
     const row = container.firstElementChild!;
@@ -500,25 +542,25 @@ describe('HeaderWithAiUsage', () => {
     expect(meter.getAttribute('aria-label')).toBe('AI 21.4% used this month');
     expect(ask.getAttribute('data-action')).toBe('panel.open');
     expect(heights(page)).toEqual(['h-8']);
-    expect(heights(meter)).toEqual(['h-8']);
+    expect(heights(meter)).toEqual(['h-7']);
     expect(heights(ask)).toEqual(['h-8']);
-    expect(row.className).toContain('sm:items-start');
+    expect(row.className).toContain('items-start');
 
     // Beside a date range, whose label sits above its buttons.
     await render('admin', header('end'));
-    expect(container.firstElementChild!.className).toContain('sm:items-end');
-    expect(container.firstElementChild!.className).not.toContain('sm:items-start');
+    expect(container.firstElementChild!.className).toContain('items-end');
+    expect(container.firstElementChild!.className).not.toContain('items-start');
   });
 
   it('leaves room on the row for a drawer’s close button', async () => {
     await render(
       'admin',
-      <HeaderWithAiUsage banner={false} className="pr-8">
+      <HeaderWithAiUsage banner={false} className="pe-8">
         <h1>Opportunity</h1>
       </HeaderWithAiUsage>,
     );
-    expect(container.firstElementChild!.className).toContain('pr-8');
-    expect(container.firstElementChild!.lastElementChild).toBe(trigger());
+    expect(container.firstElementChild!.className).toContain('pe-8');
+    expect(container.firstElementChild!.lastElementChild!.lastElementChild).toBe(trigger());
   });
 
   it('leaves the banner to the page with banner={false}', async () => {
@@ -531,6 +573,59 @@ describe('HeaderWithAiUsage', () => {
     );
     expect(container.children).toHaveLength(1);
     expect(container.textContent).not.toContain('of this month');
+  });
+
+  it('keeps the meter’s room with reserveMeter, while it reads, once it shows, and when it shows nothing', async () => {
+    const header = (
+      <HeaderWithAiUsage reserveMeter askChat={false}>
+        <h1>Prompts</h1>
+      </HeaderWithAiUsage>
+    );
+    const slot = () => container.querySelector<HTMLElement>('[data-ai-meter-slot]');
+    const fresh = async () => {
+      act(() => root.unmount());
+      root = createRoot(container);
+      await render('admin', header);
+    };
+
+    vi.mocked(readAiUsage).mockReturnValue(new Promise(() => {}));
+    await render('admin', header);
+    expect(slot()!.className).toContain('min-w-[5.5rem]');
+    // On a narrow row the slot goes under the title with Ask Chat, on the right.
+    expect(slot()!.parentElement!.className).toContain('ms-auto');
+    expect(slot()!.querySelector('span[aria-hidden]')).not.toBeNull();
+
+    vi.mocked(readAiUsage).mockResolvedValue(usage());
+    await fresh();
+    expect(slot()!.contains(trigger())).toBe(true);
+
+    // Nothing to meter (no active plan): the room stays, empty.
+    vi.mocked(readAiUsage).mockResolvedValue(null);
+    await fresh();
+    expect(trigger()).toBeNull();
+    expect(slot()!.className).toContain('min-w-[5.5rem]');
+  });
+
+  it('keeps no room without reserveMeter, or self-hosted', async () => {
+    vi.mocked(readAiUsage).mockResolvedValue(null);
+    await render(
+      'admin',
+      <HeaderWithAiUsage askChat={false}>
+        <h1>Mentions</h1>
+      </HeaderWithAiUsage>,
+    );
+    expect(container.querySelector('[data-ai-meter-slot]')).toBeNull();
+
+    env.cloud = false;
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render(
+      'admin',
+      <HeaderWithAiUsage reserveMeter askChat={false}>
+        <h1>Mentions</h1>
+      </HeaderWithAiUsage>,
+    );
+    expect(container.querySelector('[data-ai-meter-slot]')).toBeNull();
   });
 
   it('follows the row with the banner from 80%', async () => {

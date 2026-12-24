@@ -3,11 +3,14 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useLocale, useTranslations } from 'next-intl';
+import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import { MetricBreakdownSheet, type BreakdownTab } from './_metric-breakdown-sheet';
 import { FormulaDialog } from './_formula-dialog';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useMenuStateStore } from '@/stores/use-menu-state-store';
 import { useFirstRun } from '@/hooks/use-first-run';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
+import { AnswersArrivingNote } from '@/components/brand-visibility/answers-arriving-note';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { readKey } from '@/components/brand-visibility/read-cache';
@@ -17,6 +20,7 @@ import {
   useBrandVisibilityShell,
 } from '@/components/brand-visibility/shell-context';
 import { OverviewSkeleton } from '@/components/brand-visibility/tab-skeleton';
+import { Skeleton } from '@/components/ui/skeleton';
 import { OVERVIEW_DEFAULT_RANGE } from '@/lib/brand-visibility';
 import { largestMove, rangeChipLabel } from '@/lib/chat/page-context';
 import {
@@ -32,44 +36,44 @@ import {
   type BreakdownMetric,
   type CoverageKpi,
 } from '@/lib/actions/tracking';
+import { getOpenActionCountsByKpi } from '@/lib/actions/open-actions-by-kpi';
+import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
 import {
   getBrandFilterOptions,
   getInsightsData,
-  getInsightsOpportunities,
+  getInsightsSections,
   getTopics,
 } from '@/lib/visibility-reads';
+import { autoRetryDelay, mergeInsightsSections } from '@/lib/insights-sections';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { isSingleModel, modelFamilies, modelFamilyValue, modelLabel } from '@/lib/model-families';
 import { formatRegionDisplay } from '@/lib/region';
 import { mentionsHref } from '@/lib/mentions-filters';
+import { competitorsHref } from '@/lib/competitors/range';
+import { rangePresetPhrase } from '@/lib/date-range-labels';
 import type { Topic } from '@/types';
-import {
-  ALL_DATE_PRESETS,
-  DateRangeFilter,
-  type DateRangePreset,
-} from '@/components/filters/date-range-filter';
+import { ALL_DATE_PRESETS, type DateRangePreset } from '@/components/filters/date-range-filter';
+import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
+import { FilterSelect } from '@/components/brand-visibility/filter-select';
+import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
+import { StageFilter } from './_stage-filter';
 import { getDateRange } from '@/lib/date-range';
-import { Button } from '@/components/ui/button';
+import { AnswerExportMenu } from './_answer-export';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   BarChart3,
   CalendarX2,
+  Plus,
   Play,
   Loader2,
   FlaskConical,
   Users,
   ArrowRight,
-  Download,
   RotateCw,
 } from 'lucide-react';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { usePlanContext } from '@/components/providers/plan-provider';
+import { useBrandFreshness, useStaleDay } from '@/components/providers/brand-freshness-provider';
 import { toast } from 'sonner';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { toCsv } from '@/lib/csv';
@@ -79,16 +83,30 @@ import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import type { PlatformChange, PlatformTableRow } from '@/lib/insights-summary';
 import { formatWindowBound } from './kpi-format';
 import { KpiRows } from './_kpi-cards';
-import { SummaryLine } from './_summary-line';
+import { FirstMovesBand, useFirstMovesHidden } from './_first-moves';
+import { sincePeriod } from '@/lib/insights-first-moves';
 import { PlatformTable } from './_platform-table';
+import { RivalsCard } from './_rivals-card';
+import { ShareOfVoiceCard } from './_share-of-voice-card';
+import { DataHealthCard } from './_data-health';
+import { MovesCard } from './_moves-card';
+import type { DataHealthRun } from '@/lib/data-health';
 import { Leaderboard } from './_leaderboard';
 import { TrendCard } from './_trend-card';
+import { FirstMeasurementCard } from './_first-measurement';
+import { isFirstDays } from '@/lib/insights-first-days';
 import { trendLines, type TrendMarkerData } from '@/lib/insights-trend';
 import { TopicHeatmap } from './_topic-heatmap';
+import { FunnelShareCard } from './_funnel-share';
+import { funnelShare, hasStagedPrompts, type FunnelIntent } from '@/lib/insights-funnel';
 import { Opportunities } from './_opportunities';
+import { useOpportunities } from './_use-opportunities';
 import type { TopicCompetitors } from '@/lib/insights-topics';
 import { WhyChanged } from './_why-changed';
 import { BusinessHubCard } from './_business-hub-card';
+import { NewBrandStrip } from './_new-brand-strip';
+import { ValueCards, useValueCardsEarly } from './_value-cards';
+import { RivalAlerts } from './_rival-alerts';
 import type { WhyChanged as WhyChangedData } from '@/lib/insights-drivers';
 
 // ─── Filter Types ─────────────────────────────────────────────────────────────
@@ -104,6 +122,8 @@ interface InsightsFilters {
   region: string;
   model: string;
   topic: string;
+  /** The funnel stage; empty for all. */
+  stage: FunnelStage | '';
 }
 
 const DEFAULT_FILTERS: InsightsFilters = {
@@ -115,12 +135,13 @@ const DEFAULT_FILTERS: InsightsFilters = {
   region: '',
   model: '',
   topic: '',
+  stage: '',
 };
 
 /**
  * The filters as kept in the URL (#917): ?range=, plus ?from=/&to= for a
- * custom range, ?region=, ?model= and ?topic=. Defaults are left out, and an
- * unknown range falls back to the default.
+ * custom range, ?region=, ?model=, ?topic= and ?stage=. Defaults are left
+ * out, and an unknown range falls back to the default, an unknown stage to all.
  */
 function filtersFromUrl(): InsightsFilters {
   const datePreset = readUrlChoice<DatePreset>(
@@ -135,6 +156,7 @@ function filtersFromUrl(): InsightsFilters {
     region: readUrlParam('region'),
     model: readUrlParam('model'),
     topic: readUrlParam('topic'),
+    stage: parseFunnelStage(readUrlParam('stage')) ?? '',
   };
 }
 
@@ -148,6 +170,7 @@ function writeFiltersToUrl(f: InsightsFilters) {
       region: f.region,
       model: f.model,
       topic: f.topic,
+      stage: f.stage,
       // Dropped from links made while "Same prompts" could be turned off.
       compare: null,
     },
@@ -160,6 +183,14 @@ interface OverviewRead {
   insights: InsightsData;
   /** The window and filters the figures were read with (the breakdown panel explains those). */
   loadedFilters: BreakdownFilters;
+}
+
+/** The read on screen, with what it was read with: its failed sections are read again with the same. */
+interface ShownRead {
+  key: string;
+  filters: InsightsFilters;
+  opts: Parameters<typeof getInsightsData>[1];
+  read: OverviewRead;
 }
 
 const INSIGHT_EXPORT_HEADERS = [
@@ -184,6 +215,11 @@ function modelName(value: string): string {
   return modelLabel(value.split(',')[0]);
 }
 
+/**
+ * The Overview's filters (the redesign): the date range on Visibility's tabs
+ * row (TabDateRange), a custom range's dates, the funnel stage and the
+ * compact Topic, Region and AI model buttons here, under the tabs.
+ */
 function FilterBar({
   filters,
   onChange,
@@ -198,11 +234,12 @@ function FilterBar({
   availableTopics: Topic[];
 }) {
   const t = useTranslations('common');
+  const locale = useLocale();
   const set = (patch: Partial<InsightsFilters>) => onChange({ ...filters, ...patch });
 
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <DateRangeFilter
+    <div className="flex flex-wrap items-end gap-2">
+      <TabDateRange
         value={filters.datePreset}
         presets={ALL_DATE_PRESETS as readonly DatePreset[]}
         onChange={(datePreset) => set({ datePreset })}
@@ -212,97 +249,47 @@ function FilterBar({
         onToChange={(dateTo) => set({ dateTo })}
       />
 
+      <StageFilter value={filters.stage} onChange={(stage) => set({ stage })} />
+
       {/* Topic filter */}
       {availableTopics.length > 0 && (
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-            {t('topic')}
-          </label>
-          <Select
-            value={filters.topic || null}
-            onValueChange={(v) => set({ topic: !v || v === '__all__' ? '' : v })}
-          >
-            <SelectTrigger className="h-8 w-40 text-xs">
-              <SelectValue placeholder={t('allTopics')}>
-                {(value) =>
-                  value && value !== '__all__'
-                    ? (availableTopics.find((topic) => topic.id === value)?.name ?? t('allTopics'))
-                    : t('allTopics')
-                }
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__all__">{t('allTopics')}</SelectItem>
-              {availableTopics.map((t) => (
-                <SelectItem key={t.id} value={t.id}>
-                  {t.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <FilterSelect
+          label={t('topic')}
+          value={filters.topic}
+          allLabel={t('allTopics')}
+          options={availableTopics.map((topic) => ({ value: topic.id, label: topic.name }))}
+          display={(id) => availableTopics.find((topic) => topic.id === id)?.name ?? t('allTopics')}
+          onChange={(topic) => set({ topic })}
+        />
       )}
 
       {/* Region filter */}
-      <div>
-        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-          {t('region')}
-        </label>
-        <Select
-          value={filters.region || null}
-          onValueChange={(v) => set({ region: !v || v === '__all__' ? '' : v })}
-        >
-          <SelectTrigger className="h-8 w-48 text-xs">
-            <SelectValue placeholder={t('allRegions')}>
-              {(value) =>
-                value && value !== '__all__' ? formatRegionDisplay(String(value)) : t('allRegions')
-              }
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__all__">{t('allRegions')}</SelectItem>
-            {availableRegions.map((r) => (
-              <SelectItem key={r} value={r}>
-                {formatRegionDisplay(r)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <FilterSelect
+        label={t('region')}
+        value={filters.region}
+        allLabel={t('allRegions')}
+        options={availableRegions.map((r) => ({ value: r, label: formatRegionDisplay(r, locale) }))}
+        display={(r) => formatRegionDisplay(r, locale)}
+        onChange={(region) => set({ region })}
+      />
 
-      {/* Model filter */}
-      <div>
-        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-          {t('aiModel')}
-        </label>
-        <Select
-          value={filters.model || null}
-          onValueChange={(v) => set({ model: !v || v === '__all__' ? '' : v })}
-        >
-          <SelectTrigger className="h-8 w-44 text-xs">
-            <SelectValue placeholder={t('allPlatforms')}>
-              {(value) => {
-                if (!value || value === '__all__') return t('allPlatforms');
-                return modelName(String(value));
-              }}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__all__">{t('allPlatforms')}</SelectItem>
-            {/* Each value is a comma-separated slug list: a provider family. */}
-            {availableModels.map((m) => (
-              <SelectItem key={m} value={m}>
-                {modelName(m)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      {/* Model filter: each value is a comma-separated slug list, a provider family. */}
+      <FilterSelect
+        label={t('aiModel')}
+        value={filters.model}
+        allLabel={t('allPlatforms')}
+        options={availableModels.map((m) => ({ value: m, label: modelName(m) }))}
+        display={modelName}
+        onChange={(model) => set({ model })}
+      />
     </div>
   );
 }
 
 // ─── Empty State ──────────────────────────────────────────────────────────────
+
+const TRACKED_HREF = '/dashboard/prompts/tracked';
+const WAITING_HREF = '/dashboard/prompts/tracked?status=waiting';
 
 function EmptyState({
   onRunPrompts,
@@ -315,14 +302,34 @@ function EmptyState({
   isCloud: boolean;
 }) {
   const t = useTranslations('insights');
+  // The menu's last read counts the brand's prompts waiting for room on the
+  // plan (asked for an admin or a manager): those, not new ones, are the way on.
+  const activeBrandId = useBrandStore((s) => s.activeBrandId);
+  const waiting = useMenuStateStore((s) =>
+    s.read && s.read.brandId === activeBrandId ? (s.read.state?.waitingPrompts ?? 0) : 0,
+  );
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
       <BarChart3 className="h-12 w-12 text-muted-foreground/40 mb-4" />
-      <h2 className="text-lg font-semibold">No tracking data yet</h2>
+      <h2 className="text-lg font-semibold">{t('page.noDataTitle')}</h2>
+      {/* On the cloud the daily run asks the prompts; there is no Run button to press. */}
       <p className="text-muted-foreground text-sm mt-1 max-w-md">
-        Run your prompts through AI platforms to see how your brand appears in AI-generated
-        responses.
+        {isCloud ? t('page.noDataBodyCloud') : t('page.noDataBody')}
       </p>
+      {isCloud && waiting > 0 && (
+        <p className="text-muted-foreground text-sm mt-2 max-w-md">
+          {t('page.noDataWaiting', { count: waiting })}
+        </p>
+      )}
+      {isCloud && (
+        <Link
+          href={waiting > 0 ? WAITING_HREF : TRACKED_HREF}
+          className={cn(buttonVariants(), 'mt-6 gap-2')}
+        >
+          {waiting > 0 ? <ArrowRight className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+          {waiting > 0 ? t('page.seeWaiting') : t('page.addPrompts')}
+        </Link>
+      )}
       {!isCloud && onRunPrompts && (
         <Button onClick={onRunPrompts} disabled={isRunning} className="mt-6 gap-2">
           {isRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
@@ -334,24 +341,14 @@ function EmptyState({
 }
 
 function NoDataForPeriod({ datePreset, onReset }: { datePreset: DatePreset; onReset: () => void }) {
-  const labels: Record<DatePreset, string> = {
-    '24h': 'last 24 hours',
-    '7d': 'last 7 days',
-    '30d': 'last 30 days',
-    '90d': 'last 90 days',
-    all: 'selected period',
-    custom: 'selected period',
-  };
+  const t = useTranslations('insights.page');
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
       <CalendarX2 className="h-10 w-10 text-muted-foreground/40 mb-3" />
-      <h3 className="text-base font-semibold">No results for the {labels[datePreset]}</h3>
-      <p className="text-muted-foreground text-sm mt-1 max-w-sm">
-        There is tracking data available in other time periods. Try a wider range or switch to
-        &quot;All time&quot;.
-      </p>
+      <h3 className="text-base font-semibold">{t('noResults', { period: datePreset })}</h3>
+      <p className="text-muted-foreground text-sm mt-1 max-w-sm">{t('otherPeriods')}</p>
       <Button variant="outline" size="sm" className="mt-4" onClick={onReset}>
-        Show all data
+        {t('showAll')}
       </Button>
     </div>
   );
@@ -363,23 +360,22 @@ function NoDataForPeriod({ datePreset, onReset }: { datePreset: DatePreset; onRe
  * Shown in place of the Competitor Comparison section when the brand has no
  * tracked competitors yet (#507). Gives users a clear path to
  * /dashboard/competitors so the head-to-head feature is discoverable even
- * before any competitors are added.
+ * before any competitors are added. It opens on the Overview's range.
  */
-function NoCompetitorsTeaser() {
+function NoCompetitorsTeaser({ href }: { href: string }) {
+  const t = useTranslations('insights.page');
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-muted-foreground/30 p-8 text-center">
       <Users className="h-8 w-8 text-muted-foreground/40" />
       <div>
-        <p className="text-sm font-medium text-foreground">No competitors tracked yet</p>
-        <p className="mt-0.5 max-w-xs text-xs text-muted-foreground">
-          Add competitors to see how you compare in AI answers.
-        </p>
+        <p className="text-sm font-medium text-foreground">{t('noCompetitorsTitle')}</p>
+        <p className="mt-0.5 max-w-xs text-xs text-muted-foreground">{t('noCompetitorsBody')}</p>
       </div>
       <Link
-        href="/dashboard/competitors"
+        href={href}
         className="inline-flex items-center gap-1.5 text-xs font-medium text-primary underline-offset-2 hover:underline"
       >
-        Head-to-Head Comparison
+        {t('headToHead')}
         <ArrowRight className="h-3.5 w-3.5" />
       </Link>
     </div>
@@ -402,13 +398,37 @@ export default function InsightsPage() {
   const tChatRange = useTranslations('chatPanel.range');
   const tPlatforms = useTranslations('insights.platforms');
   const tLeaderboard = useTranslations('insights.leaderboard');
+  const tFunnel = useTranslations('insights.funnel');
+  const tAnswerExport = useTranslations('insights.answerExport');
+  const caughtError = useCaughtErrorText();
+  const serverError = useServerErrorText();
   const router = useRouter();
   const { isCloud } = usePlanContext();
   const locale = useLocale();
   const brand = useBrandStore((s) => s.getActiveBrand());
+  const brands = useBrandStore((s) => s.brands);
+  const setActiveBrand = useBrandStore((s) => s.setActiveBrand);
+  // The export's e-mail links here with ?exports=<brand>: switch to that
+  // brand once, when it is one of the person's, and open My exports.
+  const [exportsLink, setExportsLink] = useState<'list' | null>(null);
+  const exportsLinkRead = useRef(false);
+  useEffect(() => {
+    if (exportsLinkRead.current || brands.length === 0) return;
+    exportsLinkRead.current = true;
+    const named = new URLSearchParams(window.location.search).get('exports');
+    if (!named || !brands.some((b) => b.id === named)) return;
+    setActiveBrand(named);
+    setExportsLink('list');
+  }, [brands, setActiveBrand]);
+  // A brand whose figures are old (paused, or no run for 36 hours): shown
+  // dated, with no change, no "since yesterday" and no next goal.
+  const freshness = useBrandFreshness();
+  const staleDay = useStaleDay();
+  const stale = freshness.stale ? { day: staleDay, paused: freshness.paused } : null;
   const {
     refreshes,
     isRunning,
+    arriving,
     runAll,
     openSinglePrompt,
     reportRunWindow,
@@ -427,6 +447,20 @@ export default function InsightsPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   // Sections whose own read failed, standing in empty: said, not shown as "none".
   const [failedSections, setFailedSections] = useState<InsightsSection[]>([]);
+  // The last finished run, for Data health's 24-hour view; undefined until read.
+  const [runWindow, setRunWindow] = useState<DataHealthRun | null | undefined>(undefined);
+  // A new brand's value cards wait lower on the page, a progress strip in
+  // their place, until day 15 or its first completed action (lib/insights-value-cards.ts).
+  const earlyDay = useValueCardsEarly(brand?.id ?? '', brand?.createdAt, brand?.isDemo);
+  // The failed sections are being read again (by themselves a moment after
+  // they failed, or on Retry): they show as loading, and say they failed only
+  // if that read fails too.
+  const [retrying, setRetrying] = useState(false);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => clearTimeout(retryTimer.current ?? undefined), []);
+  const shownRead = useRef<ShownRead | null>(null);
+  // retrySections, for the timer loadData sets (it is declared below loadData).
+  const retrySectionsRef = useRef<() => Promise<void>>(async () => {});
   const [filters, setFilters] = useState<InsightsFilters>(DEFAULT_FILTERS);
   const [hasAnyData, setHasAnyData] = useState<boolean | null>(null);
   const [competitorData, setCompetitorData] = useState<CompetitorComparisonData | null>(null);
@@ -440,6 +474,8 @@ export default function InsightsPage() {
   const [whyChanged, setWhyChanged] = useState<WhyChangedData | null>(null);
   const [trendMarkers, setTrendMarkers] = useState<TrendMarkerData | null>(null);
   const [topicCompetitors, setTopicCompetitors] = useState<TopicCompetitors[] | null>(null);
+  const [funnelIntents, setFunnelIntents] = useState<FunnelIntent[] | null>(null);
+  const [funnelPrevious, setFunnelPrevious] = useState<FunnelIntent[] | null>(null);
   const [breakdownMetric, setBreakdownMetric] = useState<BreakdownMetric | null>(null);
   const [breakdownTab, setBreakdownTab] = useState<BreakdownTab | undefined>(undefined);
   // The window and filters the cards were last loaded with (the 24h view
@@ -447,6 +483,10 @@ export default function InsightsPage() {
   // numbers rather than recomputing "now" on every render (VIS-001).
   const [loadedFilters, setLoadedFilters] = useState<BreakdownFilters>();
   const [isExporting, setIsExporting] = useState(false);
+  // Suggestions tracked on Opportunities since the page loaded (they leave
+  // the first moves too), and the item Review & track there asked for.
+  const [handledSuggestions, setHandledSuggestions] = useState<ReadonlySet<string>>(new Set());
+  const [reviewRequest, setReviewRequest] = useState<{ key: string; n: number } | null>(null);
   const filtersRef = useRef(filters);
   filtersRef.current = filters;
   // The single models already read as their family (modelFamilyValue): each
@@ -470,6 +510,31 @@ export default function InsightsPage() {
   // Keyed on the id, not the brand object: the store hands out a new object
   // for the same brand, and a new loadData re-runs the load effect below.
   const brandId = brand?.id;
+  // Whether "What to do first" is folded on this brand (as it starts, until the
+  // person opens it), read with the page's data.
+  const firstMoves = useFirstMovesHidden(brandId);
+  // The brand's open actions by KPI, for the cards' "N open actions" (a
+  // failed read shows none). Read once a brand, not on every filter.
+  const [openActions, setOpenActions] = useState<{
+    brandId: string;
+    counts: OpenActionCounts;
+  } | null>(null);
+  useEffect(() => {
+    if (!brandId) return;
+    let current = true;
+    getOpenActionCountsByKpi(brandId)
+      .then((counts) => current && setOpenActions({ brandId, counts }))
+      .catch(() => current && setOpenActions(null));
+    return () => {
+      current = false;
+    };
+  }, [brandId]);
+  // Another brand's last run is not this one's: forget it until the read says.
+  const [runWindowBrand, setRunWindowBrand] = useState(brandId);
+  if (runWindowBrand !== brandId) {
+    setRunWindowBrand(brandId);
+    setRunWindow(undefined);
+  }
 
   // The figures on screen, from a read or from what the tab kept. Only a
   // fresh read tells the header about the run and the brand's answers: kept
@@ -485,6 +550,14 @@ export default function InsightsPage() {
       }
       setLoadFailed(false);
       setFailedSections(insights.failedSections ?? []);
+      setRunWindow(
+        insights.trackingWindow
+          ? {
+              runDays: insights.trackingWindow.runDays ?? null,
+              lastRunAt: insights.trackingWindow.lastRunAt,
+            }
+          : null,
+      );
       setLoadedFilters(read);
       const trend = insights.trend;
       setRateTrend(trend && trend.points.length > 0 ? trend : null);
@@ -500,6 +573,8 @@ export default function InsightsPage() {
       setWhyChanged(insights.whyChanged);
       setTrendMarkers(insights.trendMarkers);
       setTopicCompetitors(insights.topicCompetitors);
+      setFunnelIntents(insights.funnelShare ?? null);
+      setFunnelPrevious(insights.funnelSharePrevious ?? null);
       setHasAnyData(insights.hasAnyData);
       shown();
     },
@@ -514,6 +589,9 @@ export default function InsightsPage() {
       if (!brandId) return;
       const gen = ++loadGen.current;
       const stale = () => gen !== loadGen.current;
+      // A newer read than a pending read of the failed sections: it decides what failed.
+      clearTimeout(retryTimer.current ?? undefined);
+      setRetrying(false);
       if (!silent) {
         setIsLoading(true);
         // Retry, or new filters: loading again, not failed.
@@ -550,6 +628,7 @@ export default function InsightsPage() {
           model: f.model || undefined,
           region: f.region || undefined,
           topicId: f.topic || undefined,
+          stage: f.stage || undefined,
           dateFrom,
           dateTo,
           // Whole-day window → the aggregate actions answer from the daily
@@ -561,13 +640,21 @@ export default function InsightsPage() {
           samePrompts: true,
         };
 
-        const hasFilters = Boolean(f.datePreset !== 'all' || f.model || f.region || f.topic);
+        const hasFilters = Boolean(
+          f.datePreset !== 'all' || f.model || f.region || f.topic || f.stage,
+        );
 
         // The same brand and filters read before (this tab opened again, or
         // a range picked again): on screen at once, read again quietly.
         const key = readKey('overview', brandId, f);
         const kept = cache.get<OverviewRead>(key);
+        const opts = {
+          ...filterOpts,
+          checkUnfiltered: hasFilters,
+          anchor24h: f.datePreset === '24h',
+        };
         if (kept) {
+          shownRead.current = { key, filters: f, opts, read: kept };
           show(kept, { fresh: false });
           setIsLoading(false);
           quiet = true;
@@ -582,11 +669,7 @@ export default function InsightsPage() {
         // (00044) so the morning refresh can't flash "no results" while
         // today's run streams in; the action resolves that window itself.
         // The trend chart follows the same window as every other number.
-        const insights = await getInsightsData(brandId, {
-          ...filterOpts,
-          checkUnfiltered: hasFilters,
-          anchor24h: f.datePreset === '24h',
-        });
+        const insights = await getInsightsData(brandId, opts);
         if (stale()) return;
         const anchored = insights.trackingWindow?.anchored;
         const read: OverviewRead = {
@@ -598,13 +681,25 @@ export default function InsightsPage() {
           },
         };
         cache.set(key, read);
+        shownRead.current = { key, filters: f, opts, read };
         show(read, { fresh: true });
+        // A section whose read failed (most often a read that took too long)
+        // is read once more by itself, a moment later, before the page says
+        // so: a customer rarely presses Retry. Only the failed sections are
+        // read, and after 2 to 3.5 seconds, so a busy database isn't asked
+        // for the whole page again by every open tab at once.
+        if ((insights.failedSections?.length ?? 0) > 0) {
+          setRetrying(true);
+          retryTimer.current = setTimeout(() => {
+            if (!stale()) void retrySectionsRef.current();
+          }, autoRetryDelay());
+        }
       } catch (err) {
         if (stale()) return;
         if (!quiet) {
           // The read's route keeps the server's error in its log, so there
           // is nothing more actionable to say than this.
-          toast.error('Failed to load insights — please try again');
+          toast.error(serverError(err, t('page.loadFailed')));
           // Not "No tracking data yet", nor the last filters' figures: the
           // tab says the read failed, with Retry (Brand Visibility).
           setLoadFailed(true);
@@ -619,17 +714,56 @@ export default function InsightsPage() {
         if (!stale()) setIsLoading(false);
       }
     },
-    [brandId, cache, show],
+    [brandId, cache, show, serverError, t],
   );
+
+  // Read the sections on screen that failed again, by themselves, with the
+  // read's own filters; the rest stay as they are. A newer read (new filters,
+  // Retry of the tab, a run's refresh) supersedes it.
+  const retrySections = useCallback(async () => {
+    const last = shownRead.current;
+    const asked = last?.read.insights.failedSections ?? [];
+    if (!brandId || !last || asked.length === 0) return;
+    const gen = ++loadGen.current;
+    const stale = () => gen !== loadGen.current;
+    clearTimeout(retryTimer.current ?? undefined);
+    setRetrying(true);
+    try {
+      const sections = await getInsightsSections(brandId, last.opts, asked);
+      if (stale()) return;
+      // A run finished in between: the 24h window moved, so the page is read again.
+      const ranBefore = last.read.insights.trackingWindow?.lastRunAt ?? null;
+      if ((sections.trackingWindow?.lastRunAt ?? null) !== ranBefore) {
+        void loadData(last.filters, { silent: true });
+        return;
+      }
+      const read: OverviewRead = {
+        ...last.read,
+        insights: mergeInsightsSections(last.read.insights, asked, sections, {
+          samePrompts: last.opts.samePrompts !== false,
+        }),
+      };
+      cache.set(last.key, read);
+      shownRead.current = { ...last, read };
+      show(read, { fresh: false });
+    } catch (err) {
+      // They stay as they were: failed, with Retry.
+      if (!stale()) console.warn('[insights] reading the failed sections again failed', err);
+    } finally {
+      if (!stale()) setRetrying(false);
+    }
+  }, [brandId, cache, show, loadData]);
+  retrySectionsRef.current = retrySections;
 
   // The brand's filter choices, topics and Opportunities card: their own
   // reads, sent beside the figures' and kept for the brand, so a filter
   // change doesn't ask for them again. The choices are read again as a run
-  // brings answers in (a new engine or country shows up).
+  // brings answers in (a new engine or country shows up); the card while the
+  // brand's first suggestions are being written.
   const readFor = urlRead ? brandId : null;
   const filterOptions = useBrandRead('filterOptions', readFor, getBrandFilterOptions, refreshes);
   const topics = useBrandRead('topics', readFor, getTopics);
-  const opportunities = useBrandRead('opportunities', readFor, getInsightsOpportunities);
+  const opportunities = useOpportunities(readFor);
   const availableRegions = useMemo(
     () => [...(filterOptions?.regions ?? [])].sort((a, b) => a.localeCompare(b)),
     [filterOptions],
@@ -642,9 +776,25 @@ export default function InsightsPage() {
     [filterOptions],
   );
   const availableTopics = useMemo<Topic[]>(() => topics ?? [], [topics]);
+  // Share of funnel: its stages and their change, with the competitors' names the leaderboard shows.
+  const funnel = useMemo(() => {
+    if (!funnelIntents) return null;
+    const share = funnelShare(funnelIntents, funnelPrevious);
+    return hasStagedPrompts(share) ? share : null;
+  }, [funnelIntents, funnelPrevious]);
+  const competitorNames = useMemo(
+    () =>
+      Object.fromEntries(
+        (competitorData?.brands ?? []).flatMap((b) =>
+          b.competitorId ? [[b.competitorId, b.name] as const] : [],
+        ),
+      ),
+    [competitorData],
+  );
 
-  // A brand switch clears the brand-specific filters. Not on the first brand,
-  // so filters linked in the URL survive the initial load.
+  // A brand switch clears the brand-specific filters (not the funnel stage,
+  // the same for every brand). Not on the first brand, so filters linked in
+  // the URL survive the initial load.
   const filteredBrandRef = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (!brand?.id) return;
@@ -674,7 +824,10 @@ export default function InsightsPage() {
     loadData(newFilters);
   };
 
+  // The tab's read failed: read it all again.
   const retry = () => loadData();
+  // Some sections' reads failed: read only those again, as the page does by itself.
+  const retryFailedSections = () => void retrySections();
 
   const handleExportCsv = useCallback(async () => {
     if (!brand) return;
@@ -689,6 +842,7 @@ export default function InsightsPage() {
         model: f.model || undefined,
         region: f.region || undefined,
         topicId: f.topic || undefined,
+        stage: f.stage || undefined,
         dateFrom,
         dateTo,
       };
@@ -726,10 +880,15 @@ export default function InsightsPage() {
           citation_urls: '',
           competitor_mentions: '',
         });
-        toast.warning('Export capped at 50,000 rows to prevent memory issues');
+        toast.warning(t('page.exportCapped'));
       }
 
-      const csv = toCsv(rows, INSIGHT_EXPORT_HEADERS);
+      // No sentiment column when staff turned the brand's sentiment off (00622).
+      const headers =
+        brand.sentimentEnabled === false
+          ? INSIGHT_EXPORT_HEADERS.filter((header) => header !== 'sentiment')
+          : INSIGHT_EXPORT_HEADERS;
+      const csv = toCsv(rows, headers);
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -742,11 +901,11 @@ export default function InsightsPage() {
 
       URL.revokeObjectURL(url);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to export CSV');
+      toast.error(caughtError(err, t('page.exportFailed')));
     } finally {
       setIsExporting(false);
     }
-  }, [brand]);
+  }, [brand, caughtError, t]);
 
   // Chat's side panel sees the page (W1-08): its dates and filters, the
   // platform that moved most, and the tables to ask about.
@@ -775,13 +934,25 @@ export default function InsightsPage() {
               ? [
                   {
                     key: 'region',
-                    label: formatRegionDisplay(filters.region),
+                    label: formatRegionDisplay(filters.region, locale),
                     value: filters.region,
                   },
                 ]
               : []),
             ...(filters.topic && topicName
               ? [{ key: 'topic', label: topicName, value: filters.topic }]
+              : []),
+            ...(filters.stage
+              ? [
+                  {
+                    key: 'stage',
+                    label: tFunnel('stageLabel', {
+                      name: tFunnel(`stage.${filters.stage}.name`),
+                      code: tFunnel(`stage.${filters.stage}.code`),
+                    }),
+                    value: filters.stage,
+                  },
+                ]
               : []),
           ],
           suggestions: [
@@ -808,14 +979,29 @@ export default function InsightsPage() {
   const headerActions = (
     <TabHeaderActions>
       <FormulaDialog />
-      <Button variant="outline" className="gap-2" onClick={handleExportCsv} disabled={isExporting}>
-        {isExporting ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <Download className="h-4 w-4" />
-        )}
-        {isExporting ? tCommon('exporting') : tCommon('exportCsv')}
-      </Button>
+      <AnswerExportMenu
+        brandId={brand?.id ?? ''}
+        filters={{
+          model: filters.model || undefined,
+          region: filters.region || undefined,
+          topicId: filters.topic || undefined,
+          stage: filters.stage || undefined,
+        }}
+        filterLabels={[
+          filters.model ? modelName(filters.model) : tCommon('allPlatforms'),
+          filters.region ? formatRegionDisplay(filters.region, locale) : tCommon('allRegions'),
+          (filters.topic && topicName) || tCommon('allTopics'),
+          filters.stage
+            ? tFunnel('stageLabel', {
+                name: tFunnel(`stage.${filters.stage}.name`),
+                code: tFunnel(`stage.${filters.stage}.code`),
+              })
+            : tAnswerExport('filters.allStages'),
+        ]}
+        quickExporting={isExporting}
+        onQuickCsv={handleExportCsv}
+        openFor={exportsLink}
+      />
     </TabHeaderActions>
   );
 
@@ -865,9 +1051,11 @@ export default function InsightsPage() {
     return (
       <div className="space-y-6">
         {headerActions}
-        {/* While the first run goes on, the page says its data is on the way. */}
+        {/* While the first run, or another, goes on, the page says its data is on the way. */}
         {firstRun ? (
           <FirstRunEmptyState run={firstRun} />
+        ) : arriving ? (
+          <AnswersArrivingNote />
         ) : (
           <EmptyState onRunPrompts={runAll} isRunning={isRunning} isCloud={isCloud} />
         )}
@@ -875,7 +1063,7 @@ export default function InsightsPage() {
           <div className="flex justify-center">
             <Button variant="outline" onClick={openSinglePrompt} className="gap-2">
               <FlaskConical className="h-4 w-4" />
-              Or test a single prompt
+              {t('page.testSingle')}
             </Button>
           </div>
         )}
@@ -883,14 +1071,32 @@ export default function InsightsPage() {
     );
   }
 
-  // The trend's subtitle (VIS-007): "Visibility · last 30 days".
+  // The trend's subtitle (VIS-007): "Visibility · last 30 days"; old figures' 24h, their day.
   const trendRangeLabel =
     filters.datePreset === 'custom'
       ? t('trend.range.custom', {
           from: formatWindowBound(filters.dateFrom, locale),
           to: formatWindowBound(filters.dateTo, locale),
         })
-      : t(`trend.range.${filters.datePreset}`);
+      : filters.datePreset === '24h' && staleDay
+        ? t('trend.range.lastData', { date: staleDay })
+        : t(`trend.range.${filters.datePreset}`);
+  // Old figures moved against nothing new: no platform's change, no "why it changed".
+  const platformRows = stale
+    ? platforms?.map((row) => ({ ...row, change: null, worst: false }))
+    : platforms;
+  const shownWhyChanged = stale ? null : whyChanged;
+  // A brand's first days (its answers don't cover 3 days yet; the owner's
+  // mockup, 17 Dec 2026): the comparison with competitors comes first, the
+  // trend card shows the first measurement as bars, and nothing shows a change.
+  // Old figures are said as such instead.
+  const firstDays =
+    !stale &&
+    isFirstDays({
+      createdAt: brand.createdAt,
+      isDemo: brand.isDemo,
+      trendDays: rateTrend ? rateTrend.points.map((p) => p.day) : null,
+    });
 
   const handleResetFilters = () => {
     const resetFilters = { ...DEFAULT_FILTERS };
@@ -899,10 +1105,84 @@ export default function InsightsPage() {
   };
 
   // A section whose own read failed stands in empty: it says so instead.
-  const competitorsFailed = failedSections.includes('competitors');
-  const trendFailed = failedSections.includes('trend');
-  const otherSectionsFailed = failedSections.some(
-    (section) => section !== 'competitors' && section !== 'trend',
+  // While the page reads them again by itself, they show as loading.
+  const competitorsFailed = !retrying && failedSections.includes('competitors');
+  const trendFailed = !retrying && failedSections.includes('trend');
+  const competitorsPending = retrying && failedSections.includes('competitors');
+  const trendPending = retrying && failedSections.includes('trend');
+  const otherSectionsFailed =
+    !retrying && failedSections.some((section) => section !== 'competitors' && section !== 'trend');
+  // Topics vs competitors' columns: the trend's lines, so it needs the trend's points.
+  const heatmapColumns =
+    rateTrend && rateTrend.points.length > 0 && topicCompetitors && topicCompetitors.length > 0
+      ? trendLines(rateTrend.entities, rateTrend.points, rateTrend.pinned).map((line) => ({
+          key: line.key,
+          name: line.name,
+        }))
+      : null;
+
+  // Competitor Comparison. A failed read of it is not "no competitors".
+  const comparisonRow = competitorsPending ? (
+    <Skeleton data-slot="insights-section-retrying" className="h-72 w-full rounded-xl" />
+  ) : competitorsFailed ? (
+    <ReadError
+      compact
+      title={tBrandVisibility('readError.competitors')}
+      onRetry={retryFailedSections}
+    />
+  ) : competitorData ? (
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+      {/* First days: the first measurement next to the competitors, from the leaderboard's figures. */}
+      {firstDays ? (
+        <FirstMeasurementCard className="lg:col-span-3" brands={competitorData.brands} />
+      ) : trendPending ? (
+        <Skeleton
+          data-slot="insights-section-retrying"
+          className="h-72 w-full rounded-xl lg:col-span-3"
+        />
+      ) : trendFailed ? (
+        <ReadError
+          compact
+          className="lg:col-span-3"
+          title={tBrandVisibility('readError.trend')}
+          onRetry={retryFailedSections}
+        />
+      ) : (
+        <TrendCard
+          className="lg:col-span-3"
+          brandId={brand.id}
+          data={rateTrend}
+          markers={trendMarkers}
+          rangeLabel={trendRangeLabel}
+          answers={summary?.totalResults}
+          onPinnedChange={(pinned) => setRateTrend((current) => current && { ...current, pinned })}
+        />
+      )}
+
+      <Leaderboard
+        className="lg:col-span-2"
+        brands={competitorData.brands}
+        providerRows={competitorData.providerRows}
+        platforms={platforms}
+        answers={summary?.totalResults}
+        stale={stale !== null}
+        firstDays={firstDays}
+        competitorsHref={(competitorId) =>
+          competitorsHref(
+            { range: filters.datePreset, from: filters.dateFrom, to: filters.dateTo },
+            competitorId,
+          )
+        }
+      />
+    </div>
+  ) : (
+    <NoCompetitorsTeaser
+      href={competitorsHref({
+        range: filters.datePreset,
+        from: filters.dateFrom,
+        to: filters.dateTo,
+      })}
+    />
   );
 
   return (
@@ -928,6 +1208,9 @@ export default function InsightsPage() {
         <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
           {noResults && firstRun ? (
             <FirstRunEmptyState run={firstRun} />
+          ) : noResults && arriving ? (
+            // A run brings this period's answers in: not "no data".
+            <AnswersArrivingNote />
           ) : noResults ? (
             <NoDataForPeriod datePreset={filters.datePreset} onReset={handleResetFilters} />
           ) : (
@@ -939,35 +1222,81 @@ export default function InsightsPage() {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
                 >
                   <span>{tBrandVisibility('readError.sections')}</span>
-                  <Button variant="outline" size="sm" className="gap-2" onClick={retry}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2"
+                    onClick={retryFailedSections}
+                  >
                     <RotateCw className="h-3.5 w-3.5" aria-hidden />
                     {tBrandVisibility('readError.retry')}
                   </Button>
                 </div>
               )}
 
-              {/* Summary line (VIS-006): the page's story in one line. */}
-              <SummaryLine
+              {/* What to do first (the owner's mockup, 1 Dec 2026): the next goal, the
+                  summary line (VIS-006) as "Since yesterday", and up to three moves, from
+                  what the page already read. Folded, as it starts, the summary line alone. */}
+              <FirstMovesBand
+                brandId={brand.id}
+                period={sincePeriod(filters.datePreset)}
+                rangeLabel={rangePresetPhrase(filters.datePreset, tCommon)}
+                filtered={Boolean(
+                  filters.topic || filters.region || filters.model || filters.stage,
+                )}
                 trend={rateTrend}
                 competitors={competitorData}
                 comparison={comparison}
                 platformChanges={platformChanges}
                 answers={summary?.totalResults}
+                platforms={platforms}
+                topics={topicCompetitors}
+                opportunities={opportunities ?? null}
+                handled={handledSuggestions}
+                onReview={(key) => setReviewRequest((last) => ({ key, n: (last?.n ?? 0) + 1 }))}
+                hidden={firstMoves.hidden}
+                onHide={firstMoves.hide}
+                onShow={firstMoves.show}
+                stale={stale}
+                firstDays={firstDays}
               />
 
-              {/* KPI cards (VIS-003): today's five, then the new rates. */}
+              {/* A competitor that passed you, or one you overtook, by name (Plan v3 item 6). */}
+              <RivalAlerts key={`rival-alerts-${brand.id}`} brandId={brand.id} />
+
+              {/* What Ansvisor did this month (Plan v3 item 4) and what it earned you
+                  (item 5), below the summary strip and above the metric cards; two
+                  columns once the page is wide enough; each can be hidden. Past a brand's first
+                  days they start as one hidden line, with Show (the owner, 21 Dec 2026). */}
+              {earlyDay === null ? (
+                <ValueCards
+                  key={`value-cards-${brand.id}`}
+                  brandId={brand.id}
+                  brandName={brand.name}
+                  createdAt={brand.createdAt}
+                  startHidden
+                />
+              ) : (
+                <NewBrandStrip day={earlyDay} />
+              )}
+
+              {/* In a brand's first days, the comparison comes first (item 8). */}
+              {firstDays && comparisonRow}
+
+              {/* KPI cards (VIS-003): four larger ones, then five smaller. */}
               <div data-tour="visibility" className="rounded-xl">
                 <KpiRows
                   summary={summary!}
                   trend={rateTrend}
+                  trendPending={trendPending}
                   trackedPrompts={trackedPrompts}
                   coverage={coverage}
                   sov={sovData}
                   competitors={competitorData}
                   comparison={comparison}
                   series={kpiSeries}
-                  onBreakdown={(metric) => {
-                    setBreakdownTab(undefined);
+                  onBreakdown={(metric, tab) => {
+                    setBreakdownTab(tab);
                     setBreakdownMetric(metric);
                   }}
                   onNavigate={(path) => router.push(path)}
@@ -978,63 +1307,42 @@ export default function InsightsPage() {
                     region: filters.region,
                     topic: filters.topic,
                   })}
+                  openActions={openActions?.brandId === brand.id ? openActions.counts : null}
+                  stale={stale}
+                  firstDays={firstDays}
+                  platform={filters.model ? modelName(filters.model) : null}
+                  onAllPlatforms={() => handleFilterChange({ ...filters, model: '' })}
                 />
               </div>
 
-              {/* Competitor Comparison. A failed read of it is not "no competitors". */}
-              {competitorsFailed ? (
-                <ReadError
-                  compact
-                  title={tBrandVisibility('readError.competitors')}
-                  onRetry={retry}
-                />
-              ) : competitorData ? (
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-                  {trendFailed ? (
-                    <ReadError
-                      compact
-                      className="lg:col-span-3"
-                      title={tBrandVisibility('readError.trend')}
-                      onRetry={retry}
-                    />
-                  ) : (
-                    <TrendCard
-                      className="lg:col-span-3"
-                      brandId={brand.id}
-                      data={rateTrend}
-                      markers={trendMarkers}
-                      rangeLabel={trendRangeLabel}
-                      answers={summary?.totalResults}
-                      onPinnedChange={(pinned) =>
-                        setRateTrend((current) => current && { ...current, pinned })
-                      }
-                    />
-                  )}
+              {!firstDays && comparisonRow}
 
-                  <Leaderboard
-                    className="lg:col-span-2"
-                    brands={competitorData.brands}
-                    providerRows={competitorData.providerRows}
-                    platforms={platforms}
-                    answers={summary?.totalResults}
-                  />
-                </div>
-              ) : (
-                <NoCompetitorsTeaser />
+              {/* You vs. rivals, per metric and AI platform (owner's mockup, 21 Dec 2026). */}
+              {!firstDays && competitorData && competitorData.brands.length > 1 && (
+                <RivalsCard data={competitorData} entities={rateTrend?.entities ?? []} />
+              )}
+
+              {/* AI share of voice: donut, trend and leaderboard (owner's mockup, 21 Dec 2026). */}
+              {!firstDays && competitorData && competitorData.brands.length > 1 && (
+                <ShareOfVoiceCard
+                  brands={competitorData.brands}
+                  sov={sovData}
+                  entities={rateTrend?.entities ?? []}
+                />
               )}
 
               {/* By AI platform (VIS-008) and Why it changed (VIS-009), side by side as in the mockup.
                   Beside them, the ChatGPT Business Hub card: its own read, shown only once
                   the brand has Business Hub numbers (BUSINESS_HUB_ENABLED). */}
-              {(platforms && platforms.length > 0) || whyChanged ? (
+              {(platformRows && platformRows.length > 0) || shownWhyChanged ? (
                 <div className="flex flex-wrap gap-4">
-                  {platforms && platforms.length > 0 && (
-                    <PlatformTable className="min-w-0 flex-[1_1_520px]" rows={platforms} />
+                  {platformRows && platformRows.length > 0 && (
+                    <PlatformTable className="min-w-0 flex-[1_1_520px]" rows={platformRows} />
                   )}
-                  {whyChanged && (
+                  {shownWhyChanged && (
                     <WhyChanged
                       className="min-w-0 flex-[1_1_420px]"
-                      data={whyChanged}
+                      data={shownWhyChanged}
                       onOpenBreakdown={(tab) => {
                         setBreakdownTab(tab);
                         setBreakdownMetric('visibility');
@@ -1042,28 +1350,57 @@ export default function InsightsPage() {
                     />
                   )}
                   <BusinessHubCard
-                    key={brand.id}
+                    key={`business-hub-${brand.id}`}
                     className="min-w-0 flex-[1_1_420px]"
                     brandId={brand.id}
                   />
                 </div>
               ) : (
-                <BusinessHubCard key={brand.id} brandId={brand.id} />
+                <BusinessHubCard key={`business-hub-${brand.id}`} brandId={brand.id} />
               )}
 
-              {/* Topics vs competitors (VIS-010): the trend's brands, topic by topic. */}
-              {/* Its columns are the trend's lines, so it needs the trend's points. */}
-              {rateTrend &&
-                rateTrend.points.length > 0 &&
-                topicCompetitors &&
-                topicCompetitors.length > 0 && (
-                  <TopicHeatmap
-                    topics={topicCompetitors}
-                    columns={trendLines(rateTrend.entities, rateTrend.points, rateTrend.pinned).map(
-                      (line) => ({ key: line.key, name: line.name }),
-                    )}
-                  />
-                )}
+              {/* Data health, under By AI platform: expected vs received answers per platform,
+                  over the page's window, region and topic. Its own read. */}
+              <DataHealthCard
+                key={`data-health-${brand.id}`}
+                brandId={brand.id}
+                filters={filters}
+                run={runWindow}
+              />
+
+              {/* A new brand's value cards, lower on the page until they fill (see earlyDay). */}
+              {earlyDay !== null && (
+                <ValueCards
+                  key={`value-cards-${brand.id}`}
+                  brandId={brand.id}
+                  brandName={brand.name}
+                  createdAt={brand.createdAt}
+                />
+              )}
+
+              {/* Share of funnel (plan 03) beside Topics vs competitors (VIS-010). */}
+              {(funnel || heatmapColumns) && (
+                <div className="flex flex-wrap items-start gap-4">
+                  {funnel && (
+                    <FunnelShareCard
+                      className="min-w-0 flex-[1_1_340px] lg:max-w-md"
+                      share={funnel}
+                      names={competitorNames}
+                    />
+                  )}
+                  {heatmapColumns && topicCompetitors && (
+                    <TopicHeatmap
+                      className="min-w-0 flex-[2_1_560px]"
+                      topics={topicCompetitors}
+                      columns={heatmapColumns}
+                    />
+                  )}
+                </div>
+              )}
+
+              {/* Lost and won prompts (owner, 2026-12-21): a summary in place of the Lost
+                  tab; each half opens Tracked Prompts on that filter. Its own read. */}
+              <MovesCard key={`moves-${brand.id}`} brandId={brand.id} filters={filters} />
 
               {/* Opportunities (VIS-011), under the map: stored suggestions, not period-scoped. */}
               {opportunities && (
@@ -1079,6 +1416,11 @@ export default function InsightsPage() {
                       (current) => current && { ...current, quotaUsed: current.quotaUsed + count },
                     )
                   }
+                  onHandled={(ids) =>
+                    setHandledSuggestions((handled) => new Set([...handled, ...ids]))
+                  }
+                  openRequest={reviewRequest}
+                  firstListPending={opportunities.firstListPending}
                 />
               )}
             </>

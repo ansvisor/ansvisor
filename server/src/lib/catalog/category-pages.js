@@ -1,13 +1,15 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { normHost, onBrandDomain } from '../audit/host.js';
 import { foldLetters } from '../letters.js';
+import { sitemapPages } from '../site-pages.js';
 
 /**
  * Where each catalog category lives on the brand's site (shopping path, 00350):
  * the page a buying guide or a comparison links for "hiking boots".
  *
  * A category with no decision is matched, on every read, to one of the
- * brand's own pages (site_pages, 00104) whose address reads as a category
+ * brand's own pages (site_pages, 00104, and the rest of its sitemap,
+ * site_sitemap_urls, 00581) whose address reads as a category
  * page by the editor's page types for a shop (web/src/lib/content/
  * page-types.ts, PATH_SIGNS; both sides test the cases in web/src/lib/
  * content/__fixtures__/category-paths.json): /collections/…, /c/…,
@@ -362,7 +364,9 @@ export async function categoryPages(brandId, { db = supabaseAdmin } = {}) {
       .or('fetch_status.is.null,and(fetch_status.gte.200,fetch_status.lt.400)')
       .limit(MAX_PAGES);
     if (read.error) throw new Error(`site pages read: ${read.error.message}`);
-    pages = read.data ?? [];
+    // The sitemap's other pages too (00581): a shop's category pages are
+    // often past the 500 read, and their address is what matches best.
+    pages = [...(read.data ?? []), ...(await sitemapPages(brandId, { db }))];
   }
   const byName = new Map(matchCategoryPages(open, pages).map((m) => [m.category, m]));
   return rows.map((r) => {

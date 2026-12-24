@@ -50,7 +50,7 @@ const MIN_WORDS = 30;
 
 /** Words as the editor counts them, a vowel sign or other mark kept inside its word. */
 const WORD = /[\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*/gu;
-const countWords = (text) => text.match(WORD)?.length ?? 0;
+export const countWords = (text) => text.match(WORD)?.length ?? 0;
 
 /**
  * Text joined as a reader sees it: a space between blocks and at a line
@@ -129,6 +129,52 @@ function insideOf(el, names) {
  * @returns {{ tag: string, text: string }[]}
  */
 export function readingBlocks(html) {
+  return readContent(html).blocks;
+}
+
+// Walk the extracted body in reading order. Unlike sentence scoring, section
+// length includes table cells. Count nested lists only once and keep words
+// split by inline markup together.
+function readingSections($) {
+  const sections = [];
+  const stack = [...($('body')[0]?.children ?? [])].reverse();
+  let current;
+  let text = '';
+  const flush = () => {
+    if (current) current.words += countWords(text);
+    text = '';
+  };
+  while (stack.length) {
+    const node = stack.pop();
+    if (node === null) {
+      flush();
+      continue;
+    }
+    if (node.type === 'text') {
+      if (current) text += node.data;
+      continue;
+    }
+    if (node.type !== 'tag') continue;
+    const tag = node.name;
+    if (!INLINE.has(tag)) {
+      flush();
+      stack.push(null); // A block boundary also separates the text that follows it.
+    }
+    if (tag === 'h2' || tag === 'h3') {
+      const heading = $(node).text().replace(/\s+/g, ' ').trim().slice(0, 160);
+      current = { heading, words: 0, structured: false };
+      sections.push(current);
+      continue;
+    }
+    if (/^h[1-6]$/.test(tag)) continue;
+    if (current && ['ul', 'ol', 'table'].includes(tag)) current.structured = true;
+    for (let i = node.children.length - 1; i >= 0; i--) stack.push(node.children[i]);
+  }
+  flush();
+  return sections;
+}
+
+function readContent(html) {
   const $ = cheerio.load(html ?? '');
   $('script, style, noscript, template, svg').remove();
   const blocks = [];
@@ -147,7 +193,7 @@ export function readingBlocks(html) {
     const text = ownText(el).replace(/\s+/g, ' ').trim();
     if (text) blocks.push({ tag, text });
   });
-  return blocks;
+  return { blocks, sections: readingSections($) };
 }
 
 /**
@@ -411,7 +457,7 @@ const prose = new WeakMap();
  * <html lang>, else a guess from those words (null when neither says). A
  * page too large to read, or whose content can't be found, has no blocks.
  * @param {import('../context.js').AuditContext} ctx
- * @returns {{ blocks: { tag: string, text: string }[], language: string|null, tooLarge: boolean }}
+ * @returns {{ blocks: { tag: string, text: string }[], sections: { heading: string, words: number, structured: boolean }[], language: string|null, tooLarge: boolean }}
  */
 export function pageProse(ctx) {
   const known = prose.get(ctx);
@@ -426,11 +472,11 @@ export function pageProse(ctx) {
       // No content found: no blocks.
     }
   }
-  const blocks = tooLarge ? [] : readingBlocks(content);
+  const { blocks, sections } = tooLarge ? { blocks: [], sections: [] } : readContent(content);
   const language =
     langAttribute(ctx.$?.('html').attr('lang')) ??
     guessLanguage(blocks.length ? blocks.map((b) => b.text).join(' ') : ctx.text);
-  const read = { blocks, language, tooLarge };
+  const read = { blocks, sections, language, tooLarge };
   prose.set(ctx, read);
   return read;
 }

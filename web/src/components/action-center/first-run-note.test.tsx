@@ -117,7 +117,7 @@ describe('FirstRunNote', () => {
     expect(getJobStatus).toHaveBeenCalledWith('j1');
     expect(text()).toContain('First tracking queued');
     await act(async () => details().click());
-    expect(text()).toContain('Yours starts the moment a slot opens');
+    expect(text()).toContain('Yours starts as soon as its turn comes');
   });
 
   it("shows the saved job's progress while it runs", async () => {

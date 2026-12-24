@@ -19,6 +19,7 @@ import supabaseAdmin from '../config/supabase.js';
 import { selectInChunks } from '../lib/chunked-in.js';
 import { isRedirect, postJson } from '../lib/safe-post.js';
 import { webhookTestLimiter } from '../middleware/rate-limiter.js';
+import { deliverWebhook } from '../lib/webhook-deliveries.js';
 import {
   MANAGER_ROLES,
   allowRole,
@@ -30,10 +31,17 @@ import {
 } from '../lib/access.js';
 import { loadClusters } from '../lib/prompt-clusters.js';
 import { loadNeedAvailability } from '../lib/opportunity-availability.js';
+import { loadOpportunityMaturity } from '../lib/opportunity-preview.js';
 import { sendToActionCenter } from '../lib/action-center/from-opportunity.js';
 import { IDEA_MAX_LENGTH } from '../lib/opportunity-generator.js';
 import { cleanStoredOpportunity } from '../lib/opportunity-text.js';
 import { sourceDataForStatus, VALID_OPPORTUNITY_STATUSES } from '../lib/opportunity-status.js';
+import {
+  OPPORTUNITY_STAGES,
+  opportunityStageOf,
+  withOpportunityStage,
+} from '../lib/opportunity-stage.js';
+import { FUNNEL_STAGES } from '../lib/suggestion-funnel-stage.js';
 import {
   openOpportunityForPrompt,
   promptClusterId,
@@ -125,19 +133,21 @@ const GENERATE_BRIEF_REFUSAL = 'Only admins and managers can generate briefs.';
  */
 router.post('/generate', requireFeature('content_optimization'), async (req, res) => {
   try {
-    const { brandId, model } = req.body;
+    // No model from the request: a caller could pick any configured model, and
+    // generating isn't on the workspace's AI budget, so the server's default runs.
+    const { brandId } = req.body;
 
     if (!brandId) {
       return res.status(400).json({ error: 'brandId is required' });
     }
 
     await assertBrandAccess(brandId, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL, 'ai');
 
     const job = await createJob({
       type: 'content',
       brandId,
-      data: { brandId, model: model || null },
+      data: { brandId, model: null },
       maxAttempts: 2,
     });
 
@@ -166,6 +176,8 @@ const onDemandSchema = z.object({
   idea: z.string().trim().max(IDEA_MAX_LENGTH).nullish(),
   // One page of the AI Traffic page's Pages section (AT-006 part B3), as a path.
   pagePath: z.string().min(1).max(2048).startsWith('/').nullish(),
+  // One funnel stage's needs (owner, 2026-12-13); none for every stage.
+  stage: z.enum(FUNNEL_STAGES).nullish(),
   idempotencyKey: z.string().min(8).max(100),
 });
 
@@ -178,7 +190,9 @@ const IDEMPOTENCY_WINDOW_MS = 10 * 60 * 1000;
  * the nightly run, optionally around a topic, a prompt or a free-text idea,
  * or for one page ("Suggest content" on AI Traffic's Pages, AT-006 part B3:
  * one opportunity, from the clusters about the page).
- * Body: { brandId, count, topicId?, promptId?, idea?, pagePath?, idempotencyKey }.
+ * Body: { brandId, count, topicId?, promptId?, idea?, pagePath?, stage?, idempotencyKey }.
+ * A stage keeps the request to that stage's needs; a prompt or a page is
+ * one need, asked for by name, so it ignores one.
  *
  * The count is capped by the plan (Starter 3, Growth 5 per request) and by
  * what is left of the month; the generation claims its quota slots
@@ -192,11 +206,11 @@ router.post('/opportunities/generate', requireFeature('content_optimization'), a
   if (!parsed.success) {
     return res.status(400).json({ error: 'Invalid request', details: parsed.error.issues });
   }
-  const { brandId, count, topicId, promptId, idea, pagePath, idempotencyKey } = parsed.data;
+  const { brandId, count, topicId, promptId, idea, pagePath, stage, idempotencyKey } = parsed.data;
 
   try {
     const { orgId } = await assertBrandAccess(brandId, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL, 'ai');
 
     const previous = await startedJob(brandId, idempotencyKey);
     if (previous) {
@@ -217,6 +231,7 @@ router.post('/opportunities/generate', requireFeature('content_optimization'), a
       explicit: !!promptId,
       idea: idea || null,
       pagePath: pagePath ?? null,
+      stage: promptId || pagePath ? null : (stage ?? null),
       idempotencyKey,
     };
     const job = await createJob({
@@ -276,7 +291,7 @@ router.post('/:id/alternative', requireFeature('content_optimization'), async (r
 
   try {
     const opp = await assertOpportunityAccess(req.params.id, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL, 'ai');
     const previous = await startedJob(opp.brand_id, idempotencyKey);
     if (previous) return res.status(202).json({ jobId: previous.id });
 
@@ -385,7 +400,7 @@ router.post(
 
     try {
       const [prompt] = await assertPromptAccess(promptId, req.user.id);
-      await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL);
+      await assertRole(req.user.id, MANAGER_ROLES, GENERATE_OPPORTUNITIES_REFUSAL, 'ai');
       const { brand_id: brandId, brands } = prompt.prompt_sets;
 
       const previous = await startedJob(brandId, idempotencyKey);
@@ -486,6 +501,9 @@ async function clusterScope(brandId, promptId, topicId) {
   };
 }
 
+/** An opportunity's statuses while it is still to do. */
+const OPEN_OPPORTUNITY_STATUSES = ['new', 'reviewed', 'sent', 'in_progress'];
+
 /**
  * GET /api/content/brand/:brandId
  * List opportunities for a brand with optional filters.
@@ -504,6 +522,9 @@ router.get('/brand/:brandId', async (req, res) => {
       source,
       created_from: createdFrom,
       created_to: createdTo,
+      hide_on_site: hideOnSite,
+      stage,
+      with_stages: withStages,
       limit = 50,
       offset = 0,
       sort = 'score',
@@ -513,12 +534,15 @@ router.get('/brand/:brandId', async (req, res) => {
     const isoOrNull = (v) => (v && Number.isFinite(Date.parse(String(v))) ? String(v) : null);
     const fromBound = isoOrNull(createdFrom);
     const toBound = isoOrNull(createdTo);
+    // The funnel stage of its question (opportunity-stage.js), or none.
+    const stageFilter = opportunityStageOf(stage ? String(stage) : null);
     const { promptCluster, topicClusters } = await clusterScope(
       brandId,
       promptId ? String(promptId) : null,
       topicId ? String(topicId) : null,
     );
-    const applyFilters = (query) => {
+    // `staged: false` leaves the stage out, for the stage counts.
+    const applyFilters = (query, { staged = true } = {}) => {
       let filteredQuery = query.eq('brand_id', brandId);
 
       // Archived opportunities (the per-prompt backlog, #857) show only when asked for.
@@ -543,6 +567,15 @@ router.get('/brand/:brandId', async (req, res) => {
       if (fromBound) filteredQuery = filteredQuery.gte('created_at', fromBound);
       if (toBound) filteredQuery = filteredQuery.lte('created_at', toBound);
 
+      // "Hide topics my site has": a new page whose topic the site already
+      // has pages like (the ones Write this offers to expand, item 10). Work
+      // on an existing page stays listed.
+      if (hideOnSite === '1') {
+        filteredQuery = filteredQuery.or(
+          'source_data->consideredPages.is.null,decision.neq.create',
+        );
+      }
+
       // A prompt matches its cluster's opportunities, own or merged, and any
       // older opportunity written for the prompt itself.
       if (promptId) {
@@ -563,6 +596,10 @@ router.get('/brand/:brandId', async (req, res) => {
 
       if (q) {
         filteredQuery = filteredQuery.or(`title.ilike.%${search}%,description.ilike.%${search}%`);
+      }
+
+      if (staged && stageFilter) {
+        filteredQuery = withOpportunityStage(filteredQuery, stageFilter);
       }
 
       return filteredQuery;
@@ -587,6 +624,7 @@ router.get('/brand/:brandId', async (req, res) => {
 
     dataQuery = dataQuery.range(Number(offset), Number(offset) + Number(limit) - 1);
 
+    // The aggregates leave the stage out: the page shows none of them.
     const aggregateQuery = supabaseAdmin.rpc('content_opportunity_aggregates', {
       p_brand_id: brandId,
       p_status: status ? String(status) : null,
@@ -600,11 +638,55 @@ router.get('/brand/:brandId', async (req, res) => {
       p_created_to: toBound,
     });
 
+    // The ones still open (not done, dismissed or archived), for the list's
+    // "Available" count: every status otherwise counts its own (Content test
+    // 2026-11-19, item 10: "265 Available" held 205 done or dismissed).
+    const openQuery = status
+      ? Promise.resolve({ count: null, error: null })
+      : applyFilters(
+          supabaseAdmin.from('content_opportunities').select('id', { count: 'exact', head: true }),
+        ).in('status', OPEN_OPPORTUNITY_STATUSES);
+
+    // How many each stage holds under the other filters, for the page's
+    // stage row: one count each, asked for by the page's own read only
+    // (with_stages=1), not by the Board's columns or the export.
+    const stagesQuery =
+      withStages === '1'
+        ? Promise.all(
+            OPPORTUNITY_STAGES.map((s) =>
+              withOpportunityStage(
+                applyFilters(
+                  supabaseAdmin
+                    .from('content_opportunities')
+                    .select('id', { count: 'exact', head: true }),
+                  { staged: false },
+                ),
+                s,
+              ),
+            ),
+          )
+        : Promise.resolve(null);
+
     const [
       { data, error: dataError, count },
       { data: aggregateData, error: aggregateError },
       competitors,
-    ] = await Promise.all([dataQuery, aggregateQuery, competitorNames(brandId)]);
+      { count: openCount, error: openError },
+      maturity,
+      stageCounts,
+    ] = await Promise.all([
+      dataQuery,
+      aggregateQuery,
+      competitorNames(brandId),
+      openQuery,
+      // Preview → Firm (opportunity-preview.js), read with the list so its
+      // notice comes in with the rows. An aside: unread, it says nothing.
+      loadOpportunityMaturity(brandId).catch((err) => {
+        req.log.warn({ err }, 'opportunity maturity unread');
+        return null;
+      }),
+      stagesQuery,
+    ]);
 
     if (dataError) {
       throw new Error(dataError.message);
@@ -613,6 +695,18 @@ router.get('/brand/:brandId', async (req, res) => {
     if (aggregateError) {
       throw new Error(aggregateError.message);
     }
+
+    if (openError) {
+      throw new Error(openError.message);
+    }
+
+    // An aside, like the maturity: unread, the page leaves its stage row out.
+    const stageError = stageCounts?.find((r) => r.error)?.error;
+    if (stageError) req.log.warn({ err: stageError }, 'opportunity stage counts unread');
+    const stages =
+      stageCounts && !stageError
+        ? Object.fromEntries(OPPORTUNITY_STAGES.map((s, i) => [s, stageCounts[i].count || 0]))
+        : null;
 
     const aggregates = aggregateData?.[0] ?? {
       avg_score: 0,
@@ -625,6 +719,10 @@ router.get('/brand/:brandId', async (req, res) => {
       opportunities: (data || []).map((row) => mapOpportunityRow(row, competitors)),
 
       total: count || 0,
+      // With a status picked, its own count is the list's.
+      open: status ? count || 0 : openCount || 0,
+      maturity,
+      ...(withStages === '1' ? { stages } : {}),
 
       aggregates: {
         avgScore: Math.round(Number(aggregates.avg_score) || 0),
@@ -780,6 +878,30 @@ router.get(
 );
 
 /**
+ * GET /api/content/brand/:brandId/maturity
+ * Whether the brand's opportunities are a preview, ranked on demand while its
+ * first week of answers comes in, or were firmed up lately and what moved
+ * (opportunity-preview.js). `notice` is null when there is nothing to say.
+ */
+router.get(
+  '/brand/:brandId/maturity',
+  requireFeature('content_optimization', { readOnly: true }),
+  async (req, res) => {
+    try {
+      const { brandId } = req.params;
+      await assertBrandAccess(brandId, req.user.id);
+      return res.json({ notice: await loadOpportunityMaturity(brandId) });
+    } catch (error) {
+      if (error.status) {
+        return res.status(error.status).json({ error: error.message, code: error.code });
+      }
+      req.log.error({ err: error }, 'opportunity maturity error');
+      return res.status(500).json({ error: 'Failed to read whether opportunities are a preview' });
+    }
+  },
+);
+
+/**
  * POST /api/content/bulk/status
  * Update the status of multiple opportunities at once: admins and managers,
  * as the database's update rule on content_opportunities.
@@ -804,6 +926,7 @@ router.post('/bulk/status', async (req, res) => {
       req.user.id,
       MANAGER_ROLES,
       'Only admins and managers can change opportunities in bulk.',
+      'drafts',
     );
 
     const { data, error } = await supabaseAdmin
@@ -850,6 +973,7 @@ router.post('/bulk/delete', async (req, res) => {
       req.user.id,
       MANAGER_ROLES,
       'Only admins and managers can delete opportunities.',
+      'drafts',
     );
 
     const { data, error } = await supabaseAdmin
@@ -885,7 +1009,7 @@ router.post('/bulk/send-webhook', async (req, res) => {
     await assertOpportunitiesAccess(ids, req.user.id);
     // Sends them out to the brand's automation: admins and managers, who set the webhook (2026-11-03).
     const refusal = 'Only admins and managers can send opportunities to the webhook.';
-    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, refusal))) return;
+    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, refusal, 'publish'))) return;
 
     const { data: opportunities, error: oppErr } = await supabaseAdmin
       .from('content_opportunities')
@@ -933,12 +1057,6 @@ router.post('/bulk/send-webhook', async (req, res) => {
 
     const serverUrl =
       process.env.PUBLIC_SERVER_URL || `http://localhost:${process.env.PORT || 3001}`;
-    // The content type is postJson's own.
-    const headers = {};
-    if (webhookConfig.webhook_secret) {
-      headers['X-Webhook-Secret'] = webhookConfig.webhook_secret;
-    }
-
     let sent = 0;
     let failed = 0;
     // Failed because the address redirects: every row meets the same one.
@@ -981,10 +1099,15 @@ router.post('/bulk/send-webhook', async (req, res) => {
           callback_method: 'POST',
         };
 
-        // As Send to CMS posts: no private address on Cloud, no redirect followed, 15 s.
-        const webhookRes = await postJson(webhookConfig.webhook_url, JSON.stringify(payload), {
-          headers,
+        // As Send to CMS posts: no private address on Cloud, no redirect
+        // followed, 15 s; kept in the brand's delivery history (#3468).
+        const { response: webhookRes, error: sendError } = await deliverWebhook({
+          brandId,
+          config: webhookConfig,
+          event: payload.event,
+          body: JSON.stringify(payload),
         });
+        if (sendError) throw sendError;
         // A redirect isn't followed, so nothing arrived: not sent.
         if (isRedirect(webhookRes.status)) {
           failed++;
@@ -1050,6 +1173,7 @@ router.patch('/:id/status', async (req, res) => {
         req.user.id,
         MANAGER_ROLES,
         'Only admins and managers can dismiss an opportunity or bring one back.',
+        'drafts',
       );
     }
 
@@ -1108,7 +1232,7 @@ router.post('/:id/send-webhook', async (req, res) => {
     const stored = await assertOpportunityAccess(id, req.user.id);
     // Out to the brand's automation: admins and managers, who set the webhook (2026-11-03).
     const refusal = 'Only admins and managers can send opportunities to the webhook.';
-    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, refusal))) return;
+    if (!(await allowRole(res, req.user.id, MANAGER_ROLES, refusal, 'publish'))) return;
     const opportunity = cleanStoredOpportunity(stored, await competitorNames(stored.brand_id));
 
     const { data: webhookConfig } = await supabaseAdmin
@@ -1178,15 +1302,14 @@ router.post('/:id/send-webhook', async (req, res) => {
       callback_method: 'POST',
     };
 
-    const headers = {};
-    if (webhookConfig.webhook_secret) {
-      headers['X-Webhook-Secret'] = webhookConfig.webhook_secret;
-    }
-
-    // As the bulk send above posts.
-    const webhookRes = await postJson(webhookConfig.webhook_url, JSON.stringify(payload), {
-      headers,
+    // As the bulk send above posts, and kept in the delivery history.
+    const { response: webhookRes, error: sendError } = await deliverWebhook({
+      brandId: opportunity.brand_id,
+      config: webhookConfig,
+      event: payload.event,
+      body: JSON.stringify(payload),
     });
+    if (sendError) throw sendError;
     // A redirect isn't followed, so the payload never arrived: the
     // opportunity keeps its status, as Send to CMS fails a 3xx.
     if (isRedirect(webhookRes.status)) {
@@ -1245,9 +1368,9 @@ router.post('/:id/send-webhook', async (req, res) => {
 /** Who can set up a brand's webhook, and so test one for it. */
 const WEBHOOK_ROLES = ['admin', 'manager'];
 
-/** The brand is the caller's, and the caller can edit its webhook; else 404 / 403. */
+/** The brand is the caller's, and the caller can edit its webhook; else 404 / 403. Answers the brand access. */
 async function assertWebhookEditor(brandId, userId) {
-  await assertBrandAccess(brandId, userId);
+  const access = await assertBrandAccess(brandId, userId);
   const { data: profile } = await supabaseAdmin
     .from('profiles')
     .select('role')
@@ -1259,6 +1382,7 @@ async function assertWebhookEditor(brandId, userId) {
     err.code = 'forbidden';
     throw err;
   }
+  return access;
 }
 
 const webhookTestSchema = z.object({
@@ -1332,6 +1456,108 @@ router.post('/webhook-test', webhookTestLimiter, async (req, res) => {
           ? `${error.message} (${error.errno})`
           : error.message,
     });
+  }
+});
+
+const webhookResendSchema = z.object({ deliveryId: z.guid() });
+
+/**
+ * POST /api/content/webhook-deliveries/:deliveryId/resend
+ * Sends a kept webhook delivery again (#3468): the same body and event, to
+ * the brand's saved, active webhook with its current secret, carrying the
+ * first send's X-Ansvisor-Delivery id. For those who can edit the brand's
+ * webhook (admins and managers), sharing the test's 10 a minute. A delivery
+ * of another workspace, or of a brand the caller can't open, is not found.
+ * Answers { success, status, deliveryId }, with `error` when it got no
+ * answer and `location` for a redirect.
+ */
+router.post('/webhook-deliveries/:deliveryId/resend', webhookTestLimiter, async (req, res) => {
+  const parsed = webhookResendSchema.safeParse(req.params);
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'Invalid request', details: parsed.error.issues });
+  }
+  const notFound = () =>
+    res.status(404).json({ error: 'Delivery not found', code: 'delivery_not_found' });
+
+  try {
+    const { data: delivery, error: readError } = await supabaseAdmin
+      .from('webhook_deliveries')
+      .select('id, organization_id, brand_id, webhook_config_id, event, payload, redelivery_of')
+      .eq('id', parsed.data.deliveryId)
+      .maybeSingle();
+    if (readError) throw new Error(readError.message);
+    if (!delivery) return notFound();
+
+    let access;
+    try {
+      access = await assertWebhookEditor(delivery.brand_id, req.user.id);
+    } catch (error) {
+      // Another workspace's delivery, or a brand not given to the caller, is not found.
+      if (error.status === 404 || (error.status === 403 && error.code !== 'forbidden')) {
+        return notFound();
+      }
+      if (error.status) {
+        return res.status(error.status).json({ error: error.message, code: error.code });
+      }
+      throw error;
+    }
+    // The row's own workspace must be the caller's, too: payloads never cross.
+    if (access?.orgId && delivery.organization_id !== access.orgId) return notFound();
+
+    if (delivery.payload == null) {
+      return res.status(409).json({
+        error: 'This delivery was too large to keep, so it cannot be resent.',
+        code: 'payload_not_kept',
+      });
+    }
+
+    // A brand can have several subscriptions. Never resend a retained body to
+    // a different webhook when the original one has been removed or paused.
+    const { data: config } = delivery.webhook_config_id
+      ? await supabaseAdmin
+          .from('webhook_configs')
+          .select('id, webhook_url, webhook_secret')
+          .eq('brand_id', delivery.brand_id)
+          .eq('id', delivery.webhook_config_id)
+          .eq('is_active', true)
+          .maybeSingle()
+      : { data: null };
+    if (!config) {
+      return res
+        .status(409)
+        .json({ error: 'The webhook is paused or removed.', code: 'webhook_inactive' });
+    }
+
+    const { id, response, error } = await deliverWebhook({
+      brandId: delivery.brand_id,
+      config,
+      event: delivery.event,
+      body: delivery.payload,
+      redeliveryOf: delivery.redelivery_of ?? delivery.id,
+      requestedBy: req.user.id,
+    });
+
+    if (error) {
+      return res.json({
+        success: false,
+        status: 0,
+        deliveryId: id,
+        error:
+          typeof error.errno === 'string' && error.errno
+            ? `${error.message} (${error.errno})`
+            : error.message,
+      });
+    }
+    return res.json({
+      success: response.status >= 200 && response.status < 300,
+      status: response.status,
+      deliveryId: id,
+      ...(isRedirect(response.status) ? { error: WEBHOOK_REDIRECT_ERROR } : {}),
+      ...(response.location ? { location: response.location } : {}),
+    });
+  } catch (error) {
+    req.log.error({ err: error }, 'webhook resend error');
+    return res.status(500).json({ error: 'Failed to resend webhook' });
   }
 });
 
@@ -1639,7 +1865,6 @@ router.get('/usage', async (req, res) => {
 router.post('/:id/brief', async (req, res) => {
   try {
     const { id } = req.params;
-    const { model } = req.body;
 
     // Ownership check — the quota is charged to the opportunity's org, so
     // only members of that org may trigger generation.
@@ -1656,9 +1881,11 @@ router.post('/:id/brief', async (req, res) => {
     // The caller's organization, which the brief is charged to: a caller
     // without one reaches no brand (lib/access.js).
     const { orgId: userOrgId } = await assertBrandAccess(opp.brand_id, req.user.id);
-    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_BRIEF_REFUSAL);
+    await assertRole(req.user.id, MANAGER_ROLES, GENERATE_BRIEF_REFUSAL, 'ai');
 
-    const result = await generateBriefForOpportunity(id, { model });
+    // No model from the request: a brief isn't on the workspace's AI budget
+    // (its count is), so the server's default runs, whatever a caller sends.
+    const result = await generateBriefForOpportunity(id);
     const quota = await getBriefQuotaStatus(userOrgId);
     return res.json({ brief: result.brief, quota, regenerated: result.regenerated });
   } catch (error) {

@@ -1,0 +1,9 @@
+{
+  "name": "ansvisor-google-sheets",
+  "private": true,
+  "description": "Ansvisor custom functions for Google Sheets (Apps Script). Tests run the pure helpers under Node.",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

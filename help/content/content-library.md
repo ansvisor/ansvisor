@@ -1,17 +1,17 @@
 ---
 title: Manage drafts in the Content Library
 route: /dashboard/content/library
-keywords: [content library, drafts, draft status, archive, export drafts, made in, open chat, from chat, first ai crawl, ai bot visit after publish]
+keywords: [content library, drafts, draft status, archive, export drafts, made in, open chat, from chat, first ai crawl, ai bot visit after publish, scroll sideways, hidden columns]
 synonyms: [content list, my articles, saved pages, draft list]
 plan: all
-updated: 2026-11-06
-last_checked: 2026-11-06
+updated: 2026-12-22
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/content-editor.mdx]
 ---
-The **Library**, under **Content** in the sidebar, lists every page you, your teammates and the Content Agent wrote or changed in Ansvisor. Click a row to open the draft in the editor.
+The **Library**, a tab of **Content** in the sidebar, lists every page you, your teammates and the Content Agent wrote or changed in Ansvisor. Click a row to open the draft in the editor.
 
 ## The tabs
 
@@ -24,9 +24,27 @@ Each tab shows its count:
 - **Published**: drafts marked published, by you or your CMS.
 - **Archived**: drafts sent to the archive. They keep their status for when they're restored.
 
-## Columns and filters
+## Dots on pages
 
-The columns are Content, Type, Method (Create or Optimize), By (you, the Content Agent or a teammate), Made in (Content Editor, Chat, Action Center, Agent or MCP), Status, Created and Updated. A draft made in your own chat has **Open chat**, and the editor shows **From chat** with its title. While the Content Agent writes a draft, its Status reads **Agent writing…**, and **Agent failed** if it couldn't finish; where your workspace has Chat, each comes with the same dot Chat shows for a run. The **Created** filter narrows the list to the last 7, 30 or 90 days, and **Made in** to one place, once drafts come from more than one. Once a page has been sent to your CMS, the **Last send** filter lists the pages by how their last send went: never sent, sending, sent, failed or published.
+A dot beside a page's title says what needs a look. Its status stays as it was.
+
+- **Red, with a !**: the page's last send to your CMS failed. It stays until a send goes through.
+- **Yellow**: the page is in review.
+- **Grey, pulsing**: the Content Agent is writing it.
+
+Red and yellow are for admins and managers. Point at a dot to read why.
+
+## Columns
+
+The columns are Content, Type, Method (Create or Optimize), By (you, the Content Agent or a teammate), Status and Updated. Point at a date to see the day the draft was created too. A draft made outside the Content Editor says where under By: in Chat, Action Center, Agent or MCP. A draft made in your own chat has **Open chat**, and the editor shows **From chat** with its title. While the Content Agent writes a draft, its Status reads **Agent writing…**, and **Agent failed** if it couldn't finish; where your workspace has Chat, each comes with the same dot Chat shows for a run. A draft shared for client approval shows the client's latest answer, **Approved** or **Changes requested**, beside its status.
+
+## Filters
+
+Under the status tabs, the one shown in a white chip, each filter shows its name and choice, such as **Created: Any time**. The **Created** filter narrows the list to the last 7, 30 or 90 days, and **Made in** to one place, once drafts come from more than one. Once a page has been sent to your CMS, the **Last send** filter lists the pages by how their last send went: never sent, sending, sent, failed or published.
+
+## A table wider than your screen
+
+On a narrower screen, such as a laptop, the table is wider than its box and scrolls sideways. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Updated and the row menu. Scroll or swipe sideways to see them. Once you do, the fade shows on the left, and it goes from the right at the table's end.
 
 ## When AI bots first visit a page
 
@@ -44,13 +62,17 @@ Send to CMS, archiving and deleting are for admins and managers.
 
 ## Export the list
 
-**Export** in the header downloads the drafts listed, that is the current tab within the **Created** range and the **Last send** filter:
+**Export**, the download icon at the right of Content's tabs beside **New content** (point at it to see its name), downloads the drafts listed, that is the current tab within the **Created** range and the **Last send** filter:
 
 - **Export CSV** and **Export Excel**: one row per draft, with its title, status, method, page type, author, dates, page address, length and text.
 - **Export Word**: one document, each draft starting on a page of its own.
 
+## How the content was made
+
+**Export Word** and **Export HTML** on a row end the file with a page of its own on how the content was made: the opportunity, prompts, brief, brand standards and rules behind it. The editor's **Export** lets you leave it out.
+
 ## Shopping path check for online shops
 
-For an online shop, the **Shopping path** column shows what the last check found for each draft with a shopping path. After each catalog sync, every such draft is read again. A draft needs attention when it links a product that is sold out, refused by Merchant Center or gone from your catalog; hover the mark to see the products. The **Shopping path** filter lists the drafts that need attention, are fine, or have none.
+For an online shop, a mark with a cart under a draft's status shows what the last check of its shopping path found: **OK**, or how many linked products no longer sell. A draft with no shopping path, or not checked yet, has no mark. After each catalog sync, every such draft is read again. A draft needs attention when it links a product that is sold out, refused by Merchant Center or gone from your catalog; hover the mark to see the products. The **Shopping path** filter lists the drafts that need attention, are fine, or have none.
 
 When a published page links a product that no longer sells, a **Fix** action opens in the Action Center, and **Swap in the editor** opens the draft.

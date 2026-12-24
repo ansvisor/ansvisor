@@ -23,8 +23,11 @@ import captureAiTraffic from './definitions/g01-capture-ai-traffic.js';
 import { priorityOnCreate } from './priority-data.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { brandLanguage } from './brand-language.js';
+import { brandNoOf } from './action-code.js';
+import { acceptedOnCreate } from './accepted.js';
 
-export const TRAFFIC_PAGES_ACTION_KIND = 'traffic_pages';
+const TRAFFIC_PAGES_ACTION_KIND = 'traffic_pages';
 
 /** The lists a page can be sent from, as 00178 names its tabs. */
 export const TRAFFIC_PAGE_REASONS = ['cited_not_clicked', 'no_ai_traffic'];
@@ -55,7 +58,7 @@ export const CITED_NOT_CLICKED_TASKS = [
 ];
 
 /** What the list asks for: Fix for cited pages nobody clicks, Growth for pages AI skips. */
-export function trafficPagesTasks(reason) {
+function trafficPagesTasks(reason) {
   return reason === 'cited_not_clicked' ? CITED_NOT_CLICKED_TASKS : captureAiTraffic.tasks;
 }
 
@@ -180,7 +183,7 @@ export async function sendTrafficPagesToActionCenter(brandId, { pages, reason, f
   const openAction = async () => {
     const { data } = await supabaseAdmin
       .from('actions')
-      .select('id, action_no')
+      .select('id, action_no, brand_no')
       .eq('brand_id', brandId)
       .eq('dedup_key', dedupKey)
       .in('status', ACTIVE)
@@ -188,7 +191,13 @@ export async function sendTrafficPagesToActionCenter(brandId, { pages, reason, f
     return data;
   };
   const open = await openAction();
-  if (open) return { actionId: open.id, actionNo: Number(open.action_no), created: false };
+  if (open)
+    return {
+      actionId: open.id,
+      actionNo: Number(open.action_no),
+      ...brandNoOf(open),
+      created: false,
+    };
 
   const host = await primaryHost(brandId);
   const { category, impact } = trafficPagesWeight(found, reason);
@@ -222,6 +231,7 @@ export async function sendTrafficPagesToActionCenter(brandId, { pages, reason, f
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category,
       kind: TRAFFIC_PAGES_ACTION_KIND,
@@ -243,23 +253,32 @@ export async function sendTrafficPagesToActionCenter(brandId, { pages, reason, f
         payload,
       })),
     })
-    .select('id, action_no')
+    .select('id, action_no, brand_no')
     .single();
   if (error) {
     // Two sends at once: the other one opened it (the open-action dedup index, 00084).
     if (error.code === '23505') {
       const winner = await openAction();
       if (winner) {
-        return { actionId: winner.id, actionNo: Number(winner.action_no), created: false };
+        return {
+          actionId: winner.id,
+          actionNo: Number(winner.action_no),
+          ...brandNoOf(winner),
+          created: false,
+        };
       }
     }
     throw new Error(error.message);
   }
 
-  const sources = await resolveBrandSources(brandId);
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(brandId),
+    brandLanguage(brandId),
+  ]);
   const plan = planTasks(
     { id: TRAFFIC_PAGES_ACTION_KIND, tasks: trafficPagesTasks(reason) },
-    { sources, payload },
+    { sources, payload, language },
   );
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({
@@ -290,5 +309,10 @@ export async function sendTrafficPagesToActionCenter(brandId, { pages, reason, f
     },
   });
 
-  return { actionId: action.id, actionNo: Number(action.action_no), created: true };
+  return {
+    actionId: action.id,
+    actionNo: Number(action.action_no),
+    ...brandNoOf(action),
+    created: true,
+  };
 }

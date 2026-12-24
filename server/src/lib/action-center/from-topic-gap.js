@@ -14,6 +14,10 @@ import { computeAiVisibilityScore } from '../../config/visibility-score.js';
 import { targetKeys } from '../target-ids.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { brandLanguage } from './brand-language.js';
+import { brandNoOf } from './action-code.js';
+import { priorityOnCreate } from './priority-data.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const TOPIC_GAP_ACTION_KIND = 'topic_competitor_gap';
 
@@ -104,7 +108,7 @@ export async function sendTopicGapToActionCenter(
   const openAction = async () => {
     const { data } = await supabaseAdmin
       .from('actions')
-      .select('id, action_no')
+      .select('id, action_no, brand_no')
       .eq('brand_id', brandId)
       .eq('dedup_key', dedupKey)
       .in('status', ACTIVE)
@@ -112,7 +116,13 @@ export async function sendTopicGapToActionCenter(
     return data;
   };
   const open = await openAction();
-  if (open) return { actionId: open.id, actionNo: Number(open.action_no), created: false };
+  if (open)
+    return {
+      actionId: open.id,
+      actionNo: Number(open.action_no),
+      ...brandNoOf(open),
+      created: false,
+    };
 
   const { data: map, error: mapErr } = await supabaseAdmin.rpc('insights_topic_competitors_daily', {
     p_brand_id: brandId,
@@ -159,36 +169,55 @@ export async function sendTopicGapToActionCenter(
     targets: (prompts || []).slice(0, 50).map((p) => p.text),
   };
 
+  const impact = topicGapImpact(gap);
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category: 'compete',
       kind: TOPIC_GAP_ACTION_KIND,
       definition_version: 1,
-      impact: topicGapImpact(gap),
+      impact,
       payload,
       kpi_keys: KPI_KEYS,
       baseline: { yourScore: you, competitorScore: them, gap },
       dedup_key: dedupKey,
+      // Scored as it is written, not "—" until the nightly pass.
+      ...(await priorityOnCreate({
+        brand_id: brandId,
+        kind: TOPIC_GAP_ACTION_KIND,
+        category: 'compete',
+        impact,
+        payload,
+      })),
     })
-    .select('id, action_no')
+    .select('id, action_no, brand_no')
     .single();
   if (error) {
     // Two sends at once: the other one opened it (the open-action dedup index, 00084).
     if (error.code === '23505') {
       const winner = await openAction();
       if (winner) {
-        return { actionId: winner.id, actionNo: Number(winner.action_no), created: false };
+        return {
+          actionId: winner.id,
+          actionNo: Number(winner.action_no),
+          ...brandNoOf(winner),
+          created: false,
+        };
       }
     }
     throw new Error(error.message);
   }
 
-  const sources = await resolveBrandSources(brandId);
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(brandId),
+    brandLanguage(brandId),
+  ]);
   const plan = planTasks(
     { id: TOPIC_GAP_ACTION_KIND, tasks: TOPIC_GAP_TASKS },
-    { sources, payload },
+    { sources, payload, language },
   );
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({
@@ -220,5 +249,10 @@ export async function sendTopicGapToActionCenter(
     },
   });
 
-  return { actionId: action.id, actionNo: Number(action.action_no), created: true };
+  return {
+    actionId: action.id,
+    actionNo: Number(action.action_no),
+    ...brandNoOf(action),
+    created: true,
+  };
 }

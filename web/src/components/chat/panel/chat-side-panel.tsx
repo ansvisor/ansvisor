@@ -3,25 +3,28 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { ArrowLeft, History, MessageSquareOff, Plus, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, History, MessageSquareOff, Plus, X } from 'lucide-react';
 import { AgentAvatar } from '@/components/agentic/agent-avatar';
 import { Button } from '@/components/ui/button';
+import { PanelSizeIcon } from '@/components/ui/panel-size';
 import { Skeleton } from '@/components/ui/skeleton';
+import { siteConfig } from '@/config/site';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import type { ChatListItem } from '@/lib/chat/conversations';
 import { MAX_SUGGESTIONS, contextChips, menuTitleOf } from '@/lib/chat/page-context';
+import { panelPageView } from '@/lib/chat/page-view';
 import {
   PANEL_FROM_PARAM,
   PANEL_LAST_CHAT_KEY,
   PANEL_SIZES,
   PANEL_WIDTHS,
   reopenChatId,
-  type PanelSize,
 } from '@/lib/chat/panel';
 import type { ChatThread } from '@/lib/chat/thread';
 import { getDashboardNavLabel } from '@/lib/dashboard-navigation';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { ChatBrandScopeToggle, OtherBrandChatNote, useChatBrandScope } from '../chat-brand-scope';
 import { ChatActionsProvider, useChatActions } from '../chat-actions';
 import { ChatPanelMenu, RenameField } from '../chat-menus';
 import { ChatThreadView } from '../chat-thread-view';
@@ -30,7 +33,7 @@ import { TourControls, TourLabel, useChatTour } from '../tour/chat-tour';
 import { tourFocusOf, type TourTurn } from '@/lib/chat/tour';
 import { useTourHighlight } from '../tour/tour-highlight';
 import { useChatPanel } from './chat-panel-context';
-import { readThread } from './read-thread';
+import { readPageChatId, readThread } from './read-thread';
 
 /** What the panel shows under its header. */
 type PanelView =
@@ -48,6 +51,9 @@ const TOUR_MARK_MS = 1800;
 
 /** Recent chats in History (item 23); All chats has the rest. */
 const HISTORY_LIMIT = 20;
+
+/** Ask Ansvisor's how-to questions (chatPanel.help.questions), each one an approved Help article answers. */
+const HELP_QUESTIONS = ['addPrompts', 'visibilityScore', 'inviteTeam', 'connectSite'] as const;
 
 function keep(id: string) {
   try {
@@ -93,26 +99,45 @@ function PanelTitle({ row }: { row: ChatListItem | null }) {
   return <h2 className="text-sm font-semibold">{t('title')}</h2>;
 }
 
-/** The size group's icons (mockup `.szg`): the panel's share of a window. */
-function SizeIcon({ size }: { size: PanelSize }) {
+/**
+ * The empty chat Ask Ansvisor opens (account menu): a heading, how-to
+ * questions that send at once and that Chat answers from the approved Help
+ * articles (help-answer.ts), and a link to all Help articles.
+ */
+function HelpStart({ send, disabled }: { send: (message: string) => void; disabled: boolean }) {
+  const t = useTranslations('chatPanel.help');
   return (
-    <svg
-      viewBox="0 0 16 16"
-      aria-hidden
-      className="size-4 fill-none stroke-current"
-      strokeWidth={1.4}
-    >
-      <rect
-        x="1.5"
-        y="2.5"
-        width="13"
-        height="11"
-        rx="2"
-        fill={size === 'full' ? 'currentColor' : 'none'}
-      />
-      {size === 'compact' && <rect x="10.5" y="2.5" width="4" height="11" fill="currentColor" />}
-      {size === 'wide' && <rect x="7.5" y="2.5" width="7" height="11" fill="currentColor" />}
-    </svg>
+    <div data-slot="help-start" className="flex flex-col items-center gap-3 pt-6 text-center">
+      <div className="flex flex-col gap-1">
+        <h3 className="text-[15px] font-semibold">{t('title')}</h3>
+        <p className="text-[13px] text-muted-foreground">{t('subtitle')}</p>
+      </div>
+      <ul className="m-0 flex list-none flex-col items-center gap-2 p-0">
+        {HELP_QUESTIONS.map((key) => (
+          <li key={key}>
+            <button
+              type="button"
+              data-action="panel.helpQuestion"
+              disabled={disabled}
+              onClick={() => send(t(`questions.${key}`))}
+              className="rounded-full border bg-background px-3 py-1.5 text-start text-[13px] hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
+            >
+              {t(`questions.${key}`)}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <a
+        href={siteConfig.links.docs}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-action="panel.allHelp"
+        className="inline-flex items-center gap-1 text-xs text-muted-foreground underline decoration-border underline-offset-[3px] hover:text-foreground"
+      >
+        {t('allArticles')}
+        <ArrowUpRight aria-hidden className="size-3" />
+      </a>
+    </div>
   );
 }
 
@@ -147,6 +172,7 @@ export function ChatSidePanel() {
   const [started, setStarted] = useState(false);
   const [view, setView] = useState<PanelView>({ kind: 'chat', key: 0, thread: null });
   const [history, setHistory] = useState<HistoryState | null>(null);
+  const { query: scopeQuery } = useChatBrandScope();
   /** The chat in the panel, once it has one: its ⋯ menu, and New chat says it stays in the list. */
   const [row, setRow] = useState<ChatListItem | null>(null);
   /** The panel was off (Chat's page, the editor) with a chat in it: read it again when back. */
@@ -160,6 +186,8 @@ export function ChatSidePanel() {
     route: pathname,
     keys: [],
   });
+  /** Opened from Ask Ansvisor: the empty chat offers Help's questions instead of the page's. */
+  const [help, setHelp] = useState(false);
   /** Hand-offs up to this one belong to a chat no longer in the panel. */
   const [draftFloor, setDraftFloor] = useState(0);
   const [seenDraft, setSeenDraft] = useState(0);
@@ -174,7 +202,11 @@ export function ChatSidePanel() {
     if (view.kind === 'unavailable') setView({ kind: 'chat', key: view.key + 1, thread: null });
   }
 
+  /** Bumped when the panel gets a chat or starts over: a page's chat read before then is dropped. */
+  const pageLookup = useRef(0);
+
   const remember = useCallback((id: string) => {
+    pageLookup.current += 1;
     keep(id);
     setRow((was) => (was?.id === id ? was : newRow(id)));
   }, []);
@@ -182,6 +214,7 @@ export function ChatSidePanel() {
   const openChat = useCallback(async (id: string) => {
     asked.current = id;
     setHistory(null);
+    setHelp(false);
     setView((was) => ({ kind: 'loading', key: was.key + 1 }));
     const read = await readThread(id);
     if (asked.current !== id) return;
@@ -201,6 +234,7 @@ export function ChatSidePanel() {
 
   /** The panel empty again: after New chat, or once its chat is archived or deleted. */
   const startOver = useCallback(() => {
+    pageLookup.current += 1;
     asked.current = null;
     forget();
     setHistory(null);
@@ -208,6 +242,7 @@ export function ChatSidePanel() {
     setRemoved({ route: pathname, keys: [] });
     setDraftFloor(draft?.nonce ?? 0);
     setRow(null);
+    setHelp(false);
   }, [pathname, draft]);
 
   const newChat = useCallback(() => {
@@ -239,14 +274,21 @@ export function ChatSidePanel() {
   // 29; the product tour): opened in place of the last one, each hand-off once.
   const openedHandoff = useRef(0);
   const chatHandoff = draft?.chatId ? draft : null;
+  // Ask Ansvisor (the account menu): a new chat with Help's questions, each hand-off once.
+  const helpHandoff = draft?.help ? draft : null;
 
-  // The first time it opens on this visit: its last chat, when recent, unless
-  // a chat was handed over to open (read once, not twice).
+  // The first time it opens on this visit: its last chat, when recent;
+  // otherwise this page's newest panel chat, so a question on the same page
+  // carries on where it left off, days later too. Empty only on a page with
+  // no chat yet, or after New chat. A chat handed over opens instead (read
+  // once, not twice).
+  const brandId = brand?.id ?? null;
   useEffect(() => {
     if (!open || started) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setStarted(true);
     if (chatHandoff && chatHandoff.nonce > openedHandoff.current) return;
+    if (helpHandoff && helpHandoff.nonce > openedHandoff.current) return;
     let stored: string | null = null;
     try {
       stored = localStorage.getItem(PANEL_LAST_CHAT_KEY);
@@ -254,8 +296,18 @@ export function ChatSidePanel() {
       // Storage blocked: start empty.
     }
     const id = reopenChatId(stored, Date.now());
-    if (id) void openChat(id);
-  }, [open, started, openChat, chatHandoff]);
+    if (id) {
+      void openChat(id);
+      return;
+    }
+    const lookup = ++pageLookup.current;
+    void readPageChatId(pathname, brandId).then((pageChat) => {
+      // Asked something, picked a chat or started over meanwhile: keep that.
+      if (pageChat && lookup === pageLookup.current && asked.current === null) {
+        void openChat(pageChat);
+      }
+    });
+  }, [open, started, openChat, chatHandoff, helpHandoff, pathname, brandId]);
 
   useEffect(() => {
     if (!chatHandoff?.chatId || chatHandoff.nonce <= openedHandoff.current) return;
@@ -264,6 +316,15 @@ export function ChatSidePanel() {
     setStarted(true);
     void openChat(chatHandoff.chatId);
   }, [chatHandoff, openChat]);
+
+  useEffect(() => {
+    if (!helpHandoff || helpHandoff.nonce <= openedHandoff.current) return;
+    openedHandoff.current = helpHandoff.nonce;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStarted(true);
+    startOver();
+    setHelp(true);
+  }, [helpHandoff, startOver]);
 
   // Opened: the composer has focus, ready to type.
   useEffect(() => {
@@ -280,7 +341,8 @@ export function ChatSidePanel() {
       return;
     }
     setHistory({ status: 'loading' });
-    const res = await fetch(`/api/chat/conversations?limit=${HISTORY_LIMIT}`, {
+    const scope = scopeQuery ? `&${scopeQuery}` : '';
+    const res = await fetch(`/api/chat/conversations?limit=${HISTORY_LIMIT}${scope}`, {
       cache: 'no-store',
     }).catch(() => null);
     const body = (await res?.json().catch(() => null)) as
@@ -329,14 +391,21 @@ export function ChatSidePanel() {
   if (!panel || !started) return null;
   const { size, setup, page } = panel;
   const menuTitle = menuTitleOf(pathname);
+  const removedKeys = new Set(removed.route === pathname ? removed.keys : []);
   const chips = contextChips(
     page,
     {
       pageName: menuTitle ? getDashboardNavLabel(menuTitle, tNav) : null,
       brand: brand ? { id: brand.id, name: brand.name } : null,
     },
-    new Set(removed.route === pathname ? removed.keys : []),
+    removedKeys,
   );
+  // What else the page shows, with the state its URL keeps (page-view.ts), read as the
+  // message goes: only for a message from the page on screen, and none once its chip is off.
+  const pageView = (route?: string) =>
+    route === pathname && !removedKeys.has('page')
+      ? panelPageView(page?.view, pathname, window.location.search)
+      : undefined;
   const suggestions = (page?.suggestions ?? []).slice(0, MAX_SUGGESTIONS);
 
   return (
@@ -351,7 +420,7 @@ export function ChatSidePanel() {
         id="chat-side-panel"
         aria-label={t('label')}
         className={cn(
-          'fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l bg-background shadow-xl duration-200 animate-in slide-in-from-right motion-reduce:animate-none min-[760px]:w-(--chat-panel-width)',
+          'fixed inset-y-0 end-0 z-40 flex w-full flex-col border-s bg-background shadow-xl duration-200 animate-in slide-in-from-right rtl:slide-in-from-left motion-reduce:animate-none min-[760px]:w-(--chat-panel-width)',
           size !== 'full' && 'min-[1100px]:shadow-none',
           !open && 'hidden',
         )}
@@ -377,7 +446,7 @@ export function ChatSidePanel() {
           </Button>
           <AgentAvatar size="sm" state="idle" decorative />
           <PanelTitle row={row} />
-          <div className="ml-auto flex items-center gap-0.5">
+          <div className="ms-auto flex items-center gap-0.5">
             <Button
               type="button"
               variant="ghost"
@@ -422,7 +491,7 @@ export function ChatSidePanel() {
                     size === option && 'bg-muted text-foreground',
                   )}
                 >
-                  <SizeIcon size={option} />
+                  <PanelSizeIcon size={option} />
                 </button>
               ))}
             </div>
@@ -444,7 +513,10 @@ export function ChatSidePanel() {
         <div data-slot="panel-scroll" className="relative min-h-0 flex-1 overflow-y-auto">
           {history && (
             <nav aria-label={t('history')} className="flex flex-col gap-1 p-3">
-              <h3 className="px-2 pb-1 text-xs font-medium text-muted-foreground">{t('recent')}</h3>
+              <div className="flex items-center justify-between gap-2 px-2 pb-1 text-xs text-muted-foreground">
+                <h3 className="font-medium">{t('recent')}</h3>
+                <ChatBrandScopeToggle />
+              </div>
               {history.status === 'loading' &&
                 [0, 1, 2].map((row) => <Skeleton key={row} className="h-9 w-full" />)}
               {history.status === 'error' && (
@@ -463,7 +535,7 @@ export function ChatSidePanel() {
                       setDraftFloor(draft?.nonce ?? 0);
                       void openChat(chat.id);
                     }}
-                    className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-muted"
+                    className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-2 text-start text-sm hover:bg-muted"
                   >
                     <span className={cn('min-w-0 flex-1 truncate', chat.unread && 'font-semibold')}>
                       {chat.title ?? t('untitled')}
@@ -486,11 +558,16 @@ export function ChatSidePanel() {
           )}
           <div className={cn('flex min-h-full flex-col', history && 'hidden')}>
             {tourFocus && <TourLabel topic={tourFocus.topic} />}
+            {row && view.kind === 'chat' && (
+              <div className="px-3 pt-3">
+                <OtherBrandChatNote chatBrandId={row.brandId} onNewChat={newChat} />
+              </div>
+            )}
             {view.kind === 'loading' ? (
               <div role="status" aria-label={t('loading')} className="flex flex-col gap-3 p-4">
-                <Skeleton className="ml-auto h-9 w-3/5" />
+                <Skeleton className="ms-auto h-9 w-3/5" />
                 <Skeleton className="h-16 w-full" />
-                <Skeleton className="ml-auto h-9 w-2/5" />
+                <Skeleton className="ms-auto h-9 w-2/5" />
               </div>
             ) : view.kind === 'unavailable' ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
@@ -529,6 +606,7 @@ export function ChatSidePanel() {
                 }
                 pageReferences={page?.referenceables}
                 pageRoute={pathname}
+                pageView={pageView}
                 draft={draft && draft.nonce > draftFloor ? draft : null}
                 afterLast={
                   tourFocus
@@ -540,29 +618,33 @@ export function ChatSidePanel() {
                 afterTurn={focusedAnswer ?? undefined}
                 markedTurn={marked !== null && marked === focusedAnswer ? marked : null}
                 empty={
-                  <div className="flex flex-col items-center gap-3 pt-6 text-center">
-                    <p className="text-sm text-muted-foreground">
-                      {setup.firstName
-                        ? t('greeting', { name: setup.firstName })
-                        : t('greetingNoName')}
-                    </p>
-                    {suggestions.length > 0 && (
-                      <ul className="m-0 flex list-none flex-col items-center gap-2 p-0">
-                        {suggestions.map((question) => (
-                          <li key={question}>
-                            <button
-                              type="button"
-                              data-action="panel.suggestion"
-                              onClick={() => panel.fill(question)}
-                              className="rounded-full border bg-background px-3 py-1.5 text-left text-[13px] hover:bg-muted"
-                            >
-                              {question}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
+                  help ? (
+                    ({ send, disabled }) => <HelpStart send={send} disabled={disabled} />
+                  ) : (
+                    <div className="flex flex-col items-center gap-3 pt-6 text-center">
+                      <p className="text-sm text-muted-foreground">
+                        {setup.firstName
+                          ? t('greeting', { name: setup.firstName })
+                          : t('greetingNoName')}
+                      </p>
+                      {suggestions.length > 0 && (
+                        <ul className="m-0 flex list-none flex-col items-center gap-2 p-0">
+                          {suggestions.map((question) => (
+                            <li key={question}>
+                              <button
+                                type="button"
+                                data-action="panel.suggestion"
+                                onClick={() => panel.fill(question)}
+                                className="rounded-full border bg-background px-3 py-1.5 text-start text-[13px] hover:bg-muted"
+                              >
+                                {question}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )
                 }
               />
             )}

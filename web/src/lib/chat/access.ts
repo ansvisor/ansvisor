@@ -1,5 +1,6 @@
 import { PLANS, PLAN_ORDER, type PlanId, type PlanLimits } from '@/config/plans';
 import type { TeamRole } from '@/components/providers/role-provider';
+import type { ContractPlanId } from '@/lib/agency-plans';
 import type { ExecuteGroup, ToolArea, ToolClass, ToolPolicy } from './registry/define-tool';
 import type { ToolCatalogEntry } from './registry/tools';
 import { planGateLock, type PlanFacts } from './plan-facts';
@@ -65,8 +66,9 @@ const adminsOnly: Record<TeamRole, RoleCell> = {
  * the others read, and Chat follows the same split. Two things the app
  * does differently (role model A, 2026-11-03): daily work (the Action
  * Center, writing in the Content Editor, running a Site Audit) is every
- * member's, and running tracking, volume analyses and AI generation, which
- * spend the plan, is Admins' and Managers'.
+ * member's, and running tracking and AI generation, which spend the plan,
+ * is Admins' and Managers'. Volume analysis has no row: it runs by itself
+ * every night (2026-12-14).
  */
 export const ROLE_MATRIX: readonly RoleMatrixGroup[] = [
   {
@@ -83,7 +85,6 @@ export const ROLE_MATRIX: readonly RoleMatrixGroup[] = [
     rows: [
       { key: 'actions', class: 'write', cells: adminsAndManagers },
       { key: 'tracking', class: 'write', cells: adminsAndManagers },
-      { key: 'volumes', class: 'write', cells: adminsAndManagers },
       { key: 'generate', class: 'write', cells: adminsAndManagers },
       { key: 'drafts', class: 'write', cells: adminsAndManagers },
       { key: 'agents', class: 'write', cells: adminsAndManagers },
@@ -191,6 +192,8 @@ export type PlanBenefit =
 export interface PlanCard {
   planId: PlanId;
   planName: string;
+  /** An agency contract plan (00618), shown by its name in place of Enterprise. */
+  contractPlan?: ContractPlanId | null;
   /** Its monthly price; null when set per contract (Enterprise). */
   priceMonthly: number | null;
   isTrial: boolean;
@@ -256,8 +259,12 @@ export function planCardOf(facts: PlanFacts): PlanCard | null {
   const all: PlanChip[] = [
     { key: 'platforms', count: limits.maxPlatforms, locked: null },
     { key: 'fullAuto', locked: facts.fullAuto ? null : 'growth' },
-    // Own AI keys are Enterprise's only (CHAT-16 item 19, lib/chat/key.ts).
-    { key: 'ownKeys', locked: facts.planId === 'enterprise' ? null : 'enterprise' },
+    // Own AI keys are Enterprise's only (CHAT-16 item 19, lib/chat/key.ts),
+    // never an agency contract plan's (00618).
+    {
+      key: 'ownKeys',
+      locked: facts.planId === 'enterprise' && !facts.contractPlan ? null : 'enterprise',
+    },
     { key: 'mcp', access: mcpAccess, locked: growthLock },
     { key: 'openPr', locked: growthLock },
     { key: 'claude', locked: tracksClaude(limits) ? null : 'enterprise' },
@@ -268,6 +275,7 @@ export function planCardOf(facts: PlanFacts): PlanCard | null {
   return {
     planId: facts.planId,
     planName: facts.planName,
+    contractPlan: facts.contractPlan ?? null,
     priceMonthly: PLANS[facts.planId].pricing?.monthly ?? null,
     isTrial: facts.isTrial,
     chips,

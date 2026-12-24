@@ -2,9 +2,9 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useTranslations } from 'next-intl';
+import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import {
-  Search,
   Loader2,
   Sparkles,
   TrendingUp,
@@ -14,7 +14,8 @@ import {
   Pin,
   EyeOff,
   Layers,
-  Settings,
+  Link as LinkIcon,
+  Settings2,
 } from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
 import { useRecentAudit } from '@/components/audit/use-recent-audit';
@@ -24,9 +25,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { DateRangeFilter } from '@/components/filters/date-range-filter';
 import { qualityPhase } from '@/lib/content/quality';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useUserRole } from '@/hooks/use-user-role';
+import { useDotViewer } from '@/components/layout/menu-dot';
+import { PageDot } from '@/components/layout/page-dot';
+import { markPageSeen, readPageSeen } from '@/lib/actions/user-brand-state';
+import { autoAuditDots, opportunityDots, pickDot } from '@/lib/page-dots';
+import type { PageSeenKey } from '@/lib/user-brand-state';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { isNoPlan } from '@/lib/billing/no-plan';
 import {
@@ -36,6 +43,7 @@ import {
   getAuditHub,
   getAuditHubExtras,
   setOpportunityPrefs,
+  setAuditPageWorkStatus,
   getAuditSettings,
   getAuditTemplates,
   saveAuditSettings,
@@ -43,6 +51,7 @@ import {
   type AutoAuditRun,
   type AuditTemplate,
   type AuditedPage,
+  type AuditPageWorkStatus,
   type RecentAudit,
   type AuditOverview,
   type AuditOpportunities,
@@ -50,12 +59,17 @@ import {
   type AuditQuota,
   type AuditTrend,
 } from '@/lib/actions/audits';
-import { pct, scoreColor, CATEGORY_META } from '@/components/audit/audit-report';
+import { barColor, pct, scoreColor, CATEGORY_META } from '@/components/audit/audit-report';
 import { formatMonthDay, formatNumber } from '@/lib/format';
 import { frictionFlow } from '@/lib/friction-events';
 import { SiteTrustCard } from './_site-trust-card';
 import { ScoreTrendChart } from './_charts';
 import { AuditPagesTable } from './_pages-table';
+import { AuditPageBoard } from './_page-board';
+import { BoardViewToggle } from '@/components/board/view-toggle';
+import { parseAuditPageView, type AuditPageView } from '@/lib/audit/page-board';
+import { writeUrlParams } from '@/lib/url-state';
+import { mergePages, pruneSelection } from '@/lib/audit/merge-pages';
 import { AuditBulkBar, ExportMenu } from './_bulk-bar';
 import { AuditOverviewCards } from './_overview-cards';
 import {
@@ -71,15 +85,22 @@ import {
 } from './_opportunity-filter';
 import { AuditSettingsDialog } from './_settings-dialog';
 import { AutoRunNotice } from './_auto-run-notice';
-import { AuditSummaryStrip } from './_summary-strip';
+import { BatchProgress } from './_batch-progress';
+import { nextBatch, type Batch } from '@/lib/audit/batch-progress';
 import { EmptyPoolMessage } from './_quota-meter';
 import { usePagesExport } from './_use-pages-export';
-import { nextAutoRun } from '@/lib/audit-auto-runs';
 import { cn } from '@/lib/utils';
-import { parseListTab, withListTab, type ListTab } from './_list-tab';
+import { parseAuditTab, withAuditTab, type AuditTab } from './_list-tab';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
+import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
+import { rangeChipLabel } from '@/lib/chat/page-context';
+import { viewRows } from '@/lib/chat/page-view';
+import { useRubricText } from '@/hooks/use-rubric-text';
+import type { Brand } from '@/types';
 
 type RangePreset = '7d' | '30d' | '90d' | 'all';
+const RANGE_PRESETS: readonly RangePreset[] = ['7d', '30d', '90d', 'all'];
 const RANGE_DAYS: Record<RangePreset, number | null> = { '7d': 7, '30d': 30, '90d': 90, all: null };
 
 /** Pages one bulk request may audit (the server's BULK_AUDIT_MAX). */
@@ -88,11 +109,34 @@ const BULK_REQUEST_MAX = 50;
 /** site_audit_run: Run audit, or the pages or opportunities picked, until the audits run. */
 const SITE_AUDIT_RUN = frictionFlow('site_audit_run');
 
-/** A tab's count, as the mockup's grey pill. */
-function TabCount({ count }: { count: number }) {
+/**
+ * The address Run audit starts with: the brand's primary domain, else its
+ * first, from the brand list the app has already read. Empty for a brand
+ * without a domain, so the field shows its placeholder.
+ */
+function brandAuditUrl(brand: Brand | undefined): string {
+  const primary = brand?.domains?.find((d) => d.isPrimary) ?? brand?.domains?.[0];
+  return primary?.domain ? `https://${primary.domain.replace(/^https?:\/\//, '')}` : '';
+}
+
+/**
+ * A tab's count, as the mockup's small number beside its name; red, with the
+ * reason to screen readers, while the latest auto-audit found critical issues.
+ */
+function TabCount({ count, critical = 0 }: { count: number; critical?: number }) {
+  const t = useTranslations('audit.autoRun');
   return (
-    <span className="rounded-full bg-muted px-1.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+    <span
+      data-critical={critical > 0 || undefined}
+      className={cn(
+        'text-xs font-normal tabular-nums',
+        critical > 0 ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground',
+      )}
+    >
       {formatNumber(count)}
+      {critical > 0 && (
+        <span className="sr-only">{` · ${t('critical', { count: critical })}`}</span>
+      )}
     </span>
   );
 }
@@ -100,15 +144,20 @@ function TabCount({ count }: { count: number }) {
 /** While audits run, the Pages list and the quota are read again this often. */
 const RUNNING_POLL_MS = 10_000;
 
+/** The most pages one read returns (the server's limit). */
+const HUB_PAGES_MAX = 100;
+
+// Score over time beside Category breakdown, as the mockup has them: the
+// chart wider. One column below 1,024px.
+const TREND_GRID = 'grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]';
+
 function barClass(score: number | null): string {
-  if (score === null) return 'bg-muted';
-  if (score >= 0.7) return 'bg-green-600';
-  if (score >= 0.4) return 'bg-amber-500';
-  return 'bg-destructive';
+  return barColor(score);
 }
 
 export default function SiteAuditPage() {
   const t = useTranslations('audit');
+  const rubric = useRubricText();
   const router = useRouter();
   const { askOne, saySkipped } = useRecentAudit();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
@@ -118,16 +167,22 @@ export default function SiteAuditPage() {
   // instead; the settings open to read, and their Save asks too.
   const { guard, isLocked } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const tWork = useTranslations('prompts.workStatus');
+  const caughtError = useCaughtErrorText();
+  const serverError = useServerErrorText();
 
-  // Prefill the URL with the active brand's primary domain (read once at init).
-  const [url, setUrl] = useState(() => {
-    const { brands, activeBrandId: id } = useBrandStore.getState();
-    const brand = brands.find((b) => b.id === id);
-    const primary = brand?.domains?.find((d) => d.isPrimary) ?? brand?.domains?.[0];
-    return primary?.domain ? `https://${primary.domain.replace(/^https?:\/\//, '')}` : '';
-  });
+  // The field holds the open brand's own address, ready to run, from the
+  // brand list already loaded (no read of its own). What the person types
+  // stays while they're on that brand; another brand shows its own address.
+  const brandUrl = useBrandStore((s) =>
+    brandAuditUrl(s.brands.find((b) => b.id === s.activeBrandId)),
+  );
+  const [typed, setTyped] = useState<{ brandId: string | null; value: string } | null>(null);
+  const url = typed && typed.brandId === activeBrandId ? typed.value : brandUrl;
   const [running, setRunning] = useState(false);
   const [loading, setLoading] = useState(true);
+  // The Opportunities inbox (the Issues tab), the slowest read, comes after the page shows.
+  const [oppsLoading, setOppsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [pages, setPages] = useState<AuditedPage[]>([]);
@@ -139,9 +194,12 @@ export default function SiteAuditPage() {
   const [overview, setOverview] = useState<AuditOverview | null>(null);
   const [range, setRange] = useState<RangePreset>('30d');
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  // The bulk audit under way, or just done: "N of M done · about X min left", and This batch.
+  const [batch, setBatch] = useState<Batch | null>(null);
+  const [batchNow, setBatchNow] = useState(() => Date.now());
+  // Pages lists only the batch's pages (read from the time its first audit started).
+  const [thisBatchOnly, setThisBatchOnly] = useState(false);
   const [opps, setOpps] = useState<AuditOpportunities | null>(null);
-  // The inbox loads after the rest of the hub (getAuditHubExtras).
-  const [oppsLoading, setOppsLoading] = useState(true);
   const [oppSelected, setOppSelected] = useState<Set<string>>(() => new Set());
   // Opportunities shown by why they're listed (customer priorities item 11).
   const [oppFilter, setOppFilter] = useState<OpportunityFilter>('all');
@@ -152,10 +210,16 @@ export default function SiteAuditPage() {
     target: 'opportunities' | 'pages';
     at: number;
   } | null>(null);
-  // Opportunities when it lists pages, else Pages; chosen once per brand.
-  const [tab, setTab] = useState<ListTab | null>(null);
   const [startingBulk, setStartingBulk] = useState(false);
   const [latestRun, setLatestRun] = useState<AutoAuditRun | null>(null);
+  // The person's last looks (nav_seen's audit keys), for the dots: undefined
+  // until read, null when they couldn't be.
+  const [seen, setSeen] = useState<{ brandId: string; at: Record<string, string> | null } | null>(
+    null,
+  );
+  // The brand whose Issues tab the person opened on this visit: its dot is gone.
+  const [oppOpened, setOppOpened] = useState<string | null>(null);
+  const dotViewer = useDotViewer();
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Pages › Group by template (SA-007): the templates, read while it's on.
   const [groupByTemplate, setGroupByTemplate] = useState(false);
@@ -163,45 +227,124 @@ export default function SiteAuditPage() {
   const { exporting, exportAll, exportPages } = usePagesExport(activeBrandId);
   // Capture "now" once (impure call belongs in a lazy initializer, not render).
   const [nowMs] = useState(() => Date.now());
-  // A list the address names (?tab=pages, the auto-audit e-mail's link) opens
-  // first on the brand the page opened with; another brand starts as usual.
+  // The tab the address names (?tab=pages, the auto-audit e-mail's link;
+  // ?tab=issues) opens on the brand the page opened with; Overview otherwise.
   const searchParams = useSearchParams();
-  const linked = useRef({ tab: parseListTab(searchParams.get('tab')), brandId: activeBrandId });
+  const [tab, setTab] = useState<AuditTab>(
+    () => parseAuditTab(searchParams.get('tab')) ?? 'overview',
+  );
+  // A link to another of its tabs while the page is open (the menu's Pages
+  // or Issues) changes only the address: the tab shown follows it, and
+  // opening Issues clears its dot, as its tab does. Adjust-state-during-render.
+  const addressTab = parseAuditTab(searchParams.get('tab')) ?? 'overview';
+  const [linkedTab, setLinkedTab] = useState(addressTab);
+  if (linkedTab !== addressTab) {
+    setLinkedTab(addressTab);
+    setTab(addressTab);
+    if (addressTab === 'issues') setOppOpened(activeBrandId ?? null);
+  }
+  // The Pages tab's list, or its Board (?view=board): one column per work status.
+  const [pageView, setPageView] = useState<AuditPageView>(() =>
+    parseAuditPageView(searchParams.get('view')),
+  );
+  const showPageView = (next: AuditPageView) => {
+    setPageView(next);
+    writeUrlParams({ view: next }, { view: 'list' });
+  };
+  // Goes up with each read of the Pages list, for the Board to read again.
+  const [pagesRead, setPagesRead] = useState(0);
 
   const refetch = () => setRefreshKey((k: number) => k + 1);
 
-  // The address follows the list shown, so it can be shared or reopened.
-  const showList = (next: ListTab) => {
+  // Issues is the Opportunities inbox: left out only once it couldn't be read,
+  // and Overview shows in its place.
+  const issuesShown = oppsLoading || opps !== null;
+  const shownTab: AuditTab = tab === 'issues' && !issuesShown ? 'overview' : tab;
+
+  // The Issues tab shown keeps this look for the next visit's dot, once the
+  // last one was read.
+  const seenBrand = seen?.brandId ?? null;
+  useEffect(() => {
+    if (!activeBrandId || shownTab !== 'issues' || seenBrand !== activeBrandId) return;
+    markPageSeen(activeBrandId, 'audit/opportunities').catch(() => {});
+  }, [activeBrandId, shownTab, seenBrand]);
+
+  // The last look at each part, for its dot: undefined until read or when it couldn't be.
+  const seenAt = (key: PageSeenKey) =>
+    seen && seen.brandId === activeBrandId && seen.at ? (seen.at[key] ?? null) : undefined;
+  const autoDot = pickDot(
+    autoAuditDots({ run: latestRun, auto: quota?.auto ?? null, seenAt: seenAt('audit/auto') }),
+    dotViewer,
+  );
+  const oppDot =
+    oppOpened === activeBrandId
+      ? null
+      : pickDot(
+          opportunityDots({
+            audits: (opps?.opportunities ?? [])
+              .filter((o) => o.reasons.length > 0)
+              .map((o) => o.lastAudit?.at ?? null),
+            run:
+              latestRun?.status === 'completed'
+                ? { finishedAt: latestRun.finishedAt, fixed: latestRun.compare?.fixed ?? 0 }
+                : null,
+            seenAt: seenAt('audit/opportunities'),
+          }),
+          dotViewer,
+        );
+
+  // The address follows the tab shown, so it can be shared or reopened.
+  const showTab = (next: AuditTab) => {
+    // Opening Issues clears its dot.
+    if (next === 'issues') setOppOpened(activeBrandId ?? null);
     setTab(next);
-    window.history.replaceState(null, '', withListTab(window.location.href, next));
+    window.history.replaceState(null, '', withAuditTab(window.location.href, next));
   };
 
+  // From the Overview's strip and cards: the tab, scrolled to its top.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const openTab = (next: AuditTab) => {
+    showTab(next);
+    tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   // The run notice's View pages: the Pages list, latest audits first, so the
   // run's pages lead it (tagged Auto).
-  const listsRef = useRef<HTMLDivElement>(null);
-  const showPages = () => {
-    showList('pages');
-    listsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const showPages = () => openTab('pages');
+  const showIssues = () => openTab('issues');
 
-  // Load the hub in two requests: the audited pages, the quota, the trend
-  // and the cards first, so the page shows; then the Opportunities inbox and
-  // the latest auto-audit run, which take longer, fill in.
+  // Another brand starts on Overview, with its own address in the field.
+  const brandRef = useRef(activeBrandId);
+  useEffect(() => {
+    if (!activeBrandId) return;
+    const previous = brandRef.current;
+    brandRef.current = activeBrandId;
+    // The store may only know the brand after the first render: that's the one it opened with.
+    if (previous === null || previous === activeBrandId) return;
+    setTyped(null);
+    setTab('overview');
+    window.history.replaceState(null, '', withAuditTab(window.location.href, 'overview'));
+  }, [activeBrandId]);
+
+  // Load the hub first: the audited pages, the quota, the trend, the cards
+  // and the latest auto-audit run, in one request, and show the page. The
+  // Opportunities inbox (the Issues tab), the slowest read (about 7 s on
+  // production, 2026-11-29), follows; until it's in, the Issues tab keeps its
+  // skeleton. Server actions run one at a time, so the page's own reads go
+  // first and the visit's bookkeeping after them.
   useEffect(() => {
     if (!activeBrandId) return;
     let cancelled = false;
     setLoading(true);
-    setOppsLoading(true);
     setError(null);
-    // A selection, and the tab, belong to the brand they were made on.
+    // A selection belongs to the brand it was made on.
     setSelected(new Set());
     setOppSelected(new Set());
     setOppFilter('all');
-    // The store may only know the brand after the first render: that's the one it opened with.
-    linked.current.brandId ??= activeBrandId;
-    setTab(activeBrandId === linked.current.brandId ? linked.current.tab : null);
+    setBatch(null);
+    setThisBatchOnly(false);
     setOpps(null);
     setLatestRun(null);
+    setOppsLoading(true);
     (async () => {
       try {
         const hub = await getAuditHub(activeBrandId);
@@ -209,39 +352,46 @@ export default function SiteAuditPage() {
         setPages(hub.pages.pages);
         setPagesTotal(hub.pages.total);
         setPrimaryHost(hub.pages.primaryHost);
+        applyRunning(hub.pages.running);
         setQuota(hub.quota);
         setTrend(hub.trend);
         setOverview(hub.overview);
-        setLoading(false);
-
-        const extras = await getAuditHubExtras(activeBrandId);
-        if (cancelled) return;
-        setOpps(extras.opportunities);
-        setLatestRun(extras.latestRun);
-        // The inbox is the first tab when it has pages, unless one was picked meanwhile.
-        setTab(
-          (current) =>
-            current ??
-            ((extras.opportunities?.opportunities.length ?? 0) > 0 ? 'opportunities' : 'pages'),
-        );
+        setLatestRun(hub.latestRun);
       } catch (err) {
         console.error('Failed to load audit hub data:', err);
         if (!cancelled) {
-          const msg = err instanceof Error ? err.message : t('failed');
+          const msg = caughtError(err, t('failed'));
           setError(msg);
           toast.error(msg);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
           setOppsLoading(false);
         }
+        return;
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+      // Read before this visit is kept: the dots compare with the visit before.
+      readPageSeen(activeBrandId)
+        .catch(() => null)
+        .then((at) => {
+          if (cancelled) return;
+          setSeen({ brandId: activeBrandId, at });
+          markPageSeen(activeBrandId, 'audit/auto').catch(() => {});
+        });
+      try {
+        const extras = await getAuditHubExtras(activeBrandId);
+        if (cancelled) return;
+        setOpps(extras.opportunities);
+      } catch (err) {
+        // Without the inbox the Overview and Pages still show (Issues is left out).
+        console.error('Failed to load the Site Audit opportunities:', err);
+      } finally {
+        if (!cancelled) setOppsLoading(false);
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [activeBrandId, refreshKey, t]);
+  }, [activeBrandId, refreshKey, t, caughtError]);
 
   useEffect(() => {
     if (!groupByTemplate || !activeBrandId) return;
@@ -253,7 +403,7 @@ export default function SiteAuditPage() {
       .catch((err) => {
         console.error('Failed to load the page templates:', err);
         if (!cancelled) {
-          toast.error(t('pages.templatesFailed'));
+          toast.error(serverError(err, t('pages.templatesFailed')));
           setGroupByTemplate(false);
         }
       });
@@ -261,7 +411,7 @@ export default function SiteAuditPage() {
       cancelled = true;
       setTemplates(null);
     };
-  }, [groupByTemplate, activeBrandId, refreshKey, t]);
+  }, [groupByTemplate, activeBrandId, refreshKey, t, serverError]);
 
   // Without an active plan the quota reads 0 of 0: not used up. Run audit
   // stays clickable, and opens the plan dialog.
@@ -327,7 +477,7 @@ export default function SiteAuditPage() {
       router.push(`/dashboard/audit/${started.audit.id}`);
     } catch (err) {
       SITE_AUDIT_RUN.failed();
-      toast.error(err instanceof Error ? err.message : t('failed'));
+      toast.error(caughtError(err, t('failed')));
       setRunning(false);
     }
   };
@@ -348,43 +498,102 @@ export default function SiteAuditPage() {
     { action: tActions('runAudit') },
   );
 
-  // Append the next page of the Pages list. Dedupe by page: a page audited
-  // since the first read moves to the top and shifts offsets by one.
-  const handleLoadMore = async () => {
+  // The reads that follow a bulk audit say how many audits still run; the
+  // batch is what they add up to (lib/audit/batch-progress.ts). The ref gives
+  // the polling timer the batch's start, which its closure would hold stale.
+  const sinceRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    sinceRef.current = thisBatchOnly && batch ? batch.since : undefined;
+  }, [thisBatchOnly, batch]);
+  const applyRunning = (running: { count: number; since: string | null } | undefined) => {
+    if (!running) return;
+    const now = Date.now();
+    setBatchNow(now);
+    setBatch((prev) => nextBatch(prev, running, now));
+  };
+
+  // This batch on or off: the Pages list is read again, from the batch's
+  // start or in full. Selected pages stay selected, kept by page key.
+  const showBatchOnly = async (on: boolean) => {
     if (!activeBrandId) return;
+    const since = on && batch ? batch.since : undefined;
+    sinceRef.current = since;
+    setThisBatchOnly(on);
     setLoadingMore(true);
     try {
-      const next = await getAuditPages(activeBrandId, pages.length);
-      setPages((current) => {
-        const seen = new Set(current.map((p) => p.key));
-        return [...current, ...next.pages.filter((p) => !seen.has(p.key))];
-      });
-      setPagesTotal(next.total);
+      const res = await getAuditPages(activeBrandId, 0, 50, since);
+      setPages(res.pages);
+      setPagesTotal(res.total);
+      setPrimaryHost(res.primaryHost);
+      setPagesRead((n) => n + 1);
+      applyRunning(res.running);
+      if (on) showTab('pages');
     } catch (err) {
+      sinceRef.current = undefined;
+      setThisBatchOnly(false);
       toast.error(err instanceof Error ? err.message : t('failed'));
     } finally {
       setLoadingMore(false);
     }
   };
 
-  // Read the pages shown (up to the server's 100), the quota and the trend
-  // again, in place: the table stays up with its open histories. Selected
-  // pages that are gone or now running are dropped from the selection.
+  // Append the next page of the Pages list. Dedupe by page: a page audited
+  // since the first read moves to the top and shifts offsets by one.
+  const handleLoadMore = async () => {
+    if (!activeBrandId) return;
+    setLoadingMore(true);
+    try {
+      const next = await getAuditPages(activeBrandId, pages.length, 50, sinceRef.current);
+      setPages((current) => {
+        const seen = new Set(current.map((p) => p.key));
+        return [...current, ...next.pages.filter((p) => !seen.has(p.key))];
+      });
+      setPagesTotal(next.total);
+    } catch (err) {
+      toast.error(caughtError(err, t('failed')));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  // Read the pages shown, the quota and the trend again, in place: the table
+  // stays up with its open histories and every row loaded so far, the rows
+  // patched where they are (by page key) rather than the list replaced. The
+  // selection is kept by key, outside the paged rows; only pages now running
+  // (or gone) leave it.
   const shownRef = useRef(0);
   useEffect(() => {
     shownRef.current = pages.length;
   }, [pages.length]);
   const reloadInPlace = async (brandId: string) => {
-    const hub = await getAuditHub(brandId, Math.min(Math.max(shownRef.current, 50), 100));
+    const shown = Math.max(shownRef.current, 50);
+    const since = sinceRef.current;
+    const hub = await getAuditHub(brandId, Math.min(shown, HUB_PAGES_MAX), since);
     const data = hub.pages;
-    setPages(data.pages);
+    // The hub reads the first rows only; the rest of what's shown is read in chunks.
+    let fresh = data.pages;
+    while (shown > HUB_PAGES_MAX && fresh.length < Math.min(shown, data.total)) {
+      const more = await getAuditPages(
+        brandId,
+        fresh.length,
+        Math.min(HUB_PAGES_MAX, shown - fresh.length),
+        since,
+      );
+      if (more.pages.length === 0) break;
+      fresh = [...fresh, ...more.pages];
+    }
+    // With This batch on, the read covers the batch only, so it can't say a
+    // page outside it is gone: rows and selection are kept as they are.
+    const complete = !since && fresh.length >= data.total;
+    setPages((current) => mergePages(current, fresh, complete));
     setPagesTotal(data.total);
     setPrimaryHost(data.primaryHost);
+    setPagesRead((n) => n + 1);
+    applyRunning(data.running);
     setQuota(hub.quota);
     setTrend(hub.trend);
     setOverview(hub.overview);
-    const selectable = new Set(data.pages.filter((p) => p.status !== 'running').map((p) => p.key));
-    setSelected((prev) => new Set([...prev].filter((key) => selectable.has(key))));
+    setSelected((prev) => pruneSelection(prev, fresh, complete));
 
     const { opportunities: op, latestRun: run } = await getAuditHubExtras(brandId);
     setOpps(op);
@@ -403,9 +612,31 @@ export default function SiteAuditPage() {
       await deleteAudit(id);
       await reloadInPlace(activeBrandId);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('failed'));
+      toast.error(caughtError(err, t('failed')));
     }
   };
+
+  // A page's work status shows at once, in the list and on the Board, and
+  // goes back if it isn't saved; whether it was is returned for the Board.
+  const handleWorkStatus = guard(
+    async (page: AuditedPage, workStatus: AuditPageWorkStatus | null): Promise<boolean> => {
+      if (!activeBrandId) return false;
+      const show = (status: AuditPageWorkStatus | null) =>
+        setPages((current) =>
+          current.map((p) => (p.key === page.key ? { ...p, workStatus: status } : p)),
+        );
+      show(workStatus);
+      try {
+        await setAuditPageWorkStatus(activeBrandId, [page.url], workStatus);
+        return true;
+      } catch (err) {
+        show(page.workStatus ?? null);
+        toast.error(serverError(err, tWork('updateFailed')));
+        return false;
+      }
+    },
+    { action: tActions('setWorkStatus') },
+  );
 
   const handleSelect = (keys: string[], on: boolean) =>
     setSelected((prev) => {
@@ -418,6 +649,18 @@ export default function SiteAuditPage() {
     });
 
   const selectedPages = pages.filter((p) => selected.has(p.key));
+
+  // The Board follows the list's This batch filter.
+  const listSince = thisBatchOnly && batch ? batch.since : undefined;
+  const pageViewToggle = (
+    <BoardViewToggle
+      view={pageView}
+      onChange={showPageView}
+      label={t('board.viewLabel')}
+      labels={{ list: t('board.view.list'), board: t('board.view.board') }}
+      actionPrefix="audit.view"
+    />
+  );
 
   // Start audits of the pages, BULK_REQUEST_MAX a request (a template's
   // pages can pass one request's limit). Pages audited minutes ago aren't
@@ -443,7 +686,7 @@ export default function SiteAuditPage() {
         );
         await reloadInPlace(brandId);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : t('failed'));
+        toast.error(caughtError(err, t('failed')));
       }
     });
   };
@@ -469,7 +712,7 @@ export default function SiteAuditPage() {
       await reloadInPlace(activeBrandId);
     } catch (err) {
       SITE_AUDIT_RUN.failed();
-      toast.error(err instanceof Error ? err.message : t('failed'));
+      toast.error(caughtError(err, t('failed')));
     } finally {
       setStartingBulk(false);
     }
@@ -492,11 +735,10 @@ export default function SiteAuditPage() {
   const shownOpps = filterShown === oppFilter ? filteredOpps : (opps?.opportunities ?? []);
   // Only rows on screen go to the bulk bar: a filter hides the others' ticks.
   const selectedOpps = shownOpps.filter((o) => oppSelected.has(o.key));
-  // Pages audited's link: Opportunities, on the pages without a current audit.
+  // Pages audited's link: Issues, on the pages without a current audit.
   const showNotAudited = () => {
     setOppFilter('notAudited');
-    showList('opportunities');
-    listsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    openTab('issues');
   };
 
   const oppAuditUrls = opportunityAuditUrls(selectedOpps);
@@ -525,7 +767,7 @@ export default function SiteAuditPage() {
       await reloadInPlace(activeBrandId);
     } catch (err) {
       SITE_AUDIT_RUN.failed();
-      toast.error(err instanceof Error ? err.message : t('failed'));
+      toast.error(caughtError(err, t('failed')));
     } finally {
       setStartingBulk(false);
     }
@@ -550,7 +792,7 @@ export default function SiteAuditPage() {
       await reloadInPlace(activeBrandId);
     } catch (err) {
       console.error('Failed to update the opportunities:', err);
-      toast.error(t('opportunities.prefsFailed'));
+      toast.error(serverError(err, t('opportunities.prefsFailed')));
     }
   };
 
@@ -576,7 +818,7 @@ export default function SiteAuditPage() {
       );
       await reloadInPlace(activeBrandId);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('opportunities.prefsFailed'));
+      toast.error(caughtError(err, t('opportunities.prefsFailed')));
     }
   };
   const excludeTemplates = async (templates: string[]) => {
@@ -585,7 +827,7 @@ export default function SiteAuditPage() {
     try {
       before = (await getAuditSettings(activeBrandId)).excludePatterns;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('opportunities.prefsFailed'));
+      toast.error(caughtError(err, t('opportunities.prefsFailed')));
       return;
     }
     await savePatterns(
@@ -628,6 +870,42 @@ export default function SiteAuditPage() {
     return () => clearInterval(timer);
   }, [anyRunning, activeBrandId]);
 
+  // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9): its trend's range,
+  // the tab open, and once read its rows as the list shows them, each by the Site Audit it
+  // opens (a page not audited yet has none, and no read takes it).
+  const tChatRange = useTranslations('chatPanel.range');
+  useChatPageContext(
+    activeBrandId
+      ? {
+          pageName: t('title'),
+          dateRange: {
+            from: range,
+            to: null,
+            label: rangeChipLabel(range, {}, (key, values) => tChatRange(key, values)),
+          },
+          view: {
+            tab: shownTab,
+            ...(shownTab === 'pages' && !loading
+              ? {
+                  rows: viewRows(pages, (page) => ({
+                    ref: page.auditId,
+                    label: page.url,
+                  })),
+                  total: pagesTotal,
+                }
+              : shownTab === 'issues' && opps
+                ? {
+                    rows: viewRows(shownOpps, (o) => ({
+                      ref: o.lastAudit?.auditId,
+                      label: o.title || o.url || o.path,
+                    })),
+                  }
+                : {}),
+          },
+        }
+      : null,
+  );
+
   if (!activeBrandId) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -636,22 +914,62 @@ export default function SiteAuditPage() {
     );
   }
 
-  return (
-    <div className="space-y-6">
-      <HeaderWithAiUsage>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold">{t('title')}</h1>
-            <p className="text-sm text-muted-foreground">{t('description')}</p>
+  // The latest auto-audit's critical issues: the Issues count turns red.
+  const criticalIssues = latestRun?.status === 'completed' ? latestRun.criticalIssues : 0;
+  const issuesCount = opps?.opportunities.length ?? 0;
+  // Nothing audited and nothing to audit yet: the first-run card on Overview.
+  const firstRun =
+    !loading &&
+    !oppsLoading &&
+    !error &&
+    pages.length === 0 &&
+    issuesCount === 0 &&
+    (opps?.excluded.length ?? 0) === 0;
+
+  const errorCard = error && (
+    <Card className="border-destructive/50 bg-destructive/5">
+      <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
+        <AlertCircle className="h-8 w-8 text-destructive" />
+        <div className="text-base font-semibold">{t('failed')}</div>
+        <p className="max-w-md text-sm text-muted-foreground">{error}</p>
+        <Button variant="outline" size="sm" onClick={refetch}>
+          <RefreshCw className="me-2 h-4 w-4" />
+          {t('retry')}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+
+  // A list's place while it is read.
+  const listSkeleton = (
+    <Card data-testid="audit-list-skeleton">
+      <CardHeader>
+        <Skeleton className="h-5 w-32" />
+      </CardHeader>
+      <CardContent className="space-y-3 pt-0">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className="flex items-center justify-between border-b py-2.5 last:border-b-0"
+          >
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-4 w-16" />
           </div>
-          <Button variant="outline" className="shrink-0" onClick={() => setSettingsOpen(true)}>
-            <Settings className="h-4 w-4" />
-            {t('settings.button')}
-          </Button>
+        ))}
+      </CardContent>
+    </Card>
+  );
+
+  return (
+    <div className="space-y-4">
+      <HeaderWithAiUsage>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+          <p className="text-sm text-muted-foreground">{t('description')}</p>
         </div>
       </HeaderWithAiUsage>
       <AuditConfirmDialog
-        // Each asking starts over: Leave out the recent ones ticked again.
+        // Each asking starts over, Leave out the recent ones as its kind starts it.
         key={confirm?.at}
         pages={confirm?.pages ?? null}
         mode={confirm?.mode ?? 'picked'}
@@ -680,363 +998,326 @@ export default function SiteAuditPage() {
         now={new Date(nowMs)}
       />
 
-      {/* Summary strip, as in the v2 mockup (SA-019) */}
-      <AuditSummaryStrip
-        overview={loading ? null : overview}
-        quota={quota}
-        now={new Date(nowMs)}
-        coverage={opps?.coverage ?? null}
-      />
+      <Tabs
+        ref={tabsRef}
+        value={shownTab}
+        onValueChange={(v) => showTab(v as AuditTab)}
+        className="scroll-mt-24 gap-4"
+      >
+        {/* The tabs, and at their row's right the trend's range (Overview's
+            only) and the settings, an icon named on hover (the redesign's header). */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <TabsList
+            variant="area"
+            aria-label={t('lists.label')}
+            className="max-w-full justify-start overflow-x-auto"
+          >
+            <TabsTrigger value="overview" data-tab="overview">
+              {t('lists.overview')}
+            </TabsTrigger>
+            <TabsTrigger value="pages" data-tab="pages">
+              {t('lists.pages')}
+              {!loading && !error && <TabCount count={pagesTotal} />}
+            </TabsTrigger>
+            {issuesShown && (
+              <TabsTrigger value="issues" data-tab="issues">
+                {t('lists.issues')}
+                <PageDot dot={oppDot} />
+                {opps && <TabCount count={issuesCount} critical={criticalIssues} />}
+              </TabsTrigger>
+            )}
+          </TabsList>
+          <div data-slot="audit-actions" className="flex flex-wrap items-center gap-2">
+            {shownTab === 'overview' && (
+              <>
+                <DateRangeFilter
+                  value={range}
+                  presets={RANGE_PRESETS}
+                  onChange={setRange}
+                  // Nothing to range over yet.
+                  disabled={!loading && !trend?.points.length}
+                  labelHidden
+                  action="audit.range"
+                />
+                <span aria-hidden className="mx-1 h-[22px] w-px bg-border" />
+              </>
+            )}
+            <HeaderIconAction label={t('settings.title')}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('settings.title')}
+                data-action="audit.settings"
+                className="shrink-0 text-muted-foreground"
+                onClick={() => setSettingsOpen(true)}
+              >
+                <Settings2 className="h-4 w-4" />
+              </Button>
+            </HeaderIconAction>
+          </div>
+        </div>
 
-      {/* Run bar */}
-      <Card>
-        <CardContent className="space-y-2 py-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Input
-              type="url"
-              inputMode="url"
-              placeholder="https://example.com/page"
-              aria-label="Website URL"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && !running && !quotaExhausted && handleRun()}
-              disabled={running}
-              className="flex-1"
-            />
+        {/* Run audit, on every tab: the page's main action. */}
+        <div className="space-y-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative min-w-0 flex-1">
+              <LinkIcon
+                aria-hidden
+                className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                type="url"
+                inputMode="url"
+                placeholder="https://example.com/page"
+                aria-label={t('urlAria')}
+                value={url}
+                onChange={(e) => setTyped({ brandId: activeBrandId, value: e.target.value })}
+                onKeyDown={(e) => e.key === 'Enter' && !running && !quotaExhausted && handleRun()}
+                disabled={running}
+                className="h-10 ps-9"
+              />
+            </div>
             {/* The Audits this month card shows what's left; here only why Run is off. */}
             {quotaExhausted && !(quota.auto?.reserved ?? 0) && (
               <span className="shrink-0 text-xs tabular-nums text-destructive">
                 {quota.remaining}/{quota.limit} {t('auditsLeft')}
               </span>
             )}
-            <Button onClick={handleRun} disabled={running || quotaExhausted} className="shrink-0">
+            <Button
+              onClick={handleRun}
+              disabled={running || quotaExhausted}
+              data-action="audit.run"
+              className="h-10 shrink-0 px-4"
+            >
               {running ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
                   {t('running')}
                 </>
               ) : (
-                <>
-                  <Search className="mr-2 h-4 w-4" />
-                  {t('runAudit')}
-                </>
+                t('runAudit')
               )}
             </Button>
           </div>
           {/* The user's share is used, the runs' isn't (spec §4.4). */}
           <EmptyPoolMessage quota={quota} onOpenSettings={() => setSettingsOpen(true)} />
-        </CardContent>
-      </Card>
+        </div>
 
-      {/* The latest auto-audit run on this brand's pages (SA-006) */}
-      <AutoRunNotice
-        key={activeBrandId}
-        brandId={activeBrandId}
-        run={latestRun}
-        nextRun={quota?.auto?.enabled ? nextAutoRun(quota.auto, new Date(nowMs)) : null}
-        onViewPages={showPages}
-      />
+        {/* A bulk audit's progress, on every tab: N of M done, the time left, and This batch */}
+        {batch && (
+          <BatchProgress
+            batch={batch}
+            now={batchNow}
+            thisBatch={thisBatchOnly}
+            onToggleThisBatch={() => void showBatchOnly(!thisBatchOnly)}
+            onDismiss={() => {
+              setBatch(null);
+              if (thisBatchOnly) void showBatchOnly(false);
+            }}
+          />
+        )}
 
-      {/* KPI cards, as in the v2 mockup (SA-018) */}
-      {(loading || overview) && (
-        <AuditOverviewCards
-          overview={loading ? null : overview}
-          quota={quota}
-          now={new Date(nowMs)}
-          coverage={opps?.coverage ?? null}
-          staleDays={opps?.staleDays}
-          onShowNotAudited={showNotAudited}
-          onOpenSettings={() => setSettingsOpen(true)}
-        />
-      )}
+        <TabsContent value="overview" className="space-y-4">
+          {errorCard || (
+            <>
+              {/* The latest auto-audit run and the next (SA-006), with View issues */}
+              <AutoRunNotice
+                key={activeBrandId}
+                brandId={activeBrandId}
+                run={latestRun}
+                auto={quota?.auto ?? null}
+                now={new Date(nowMs)}
+                loading={loading}
+                onViewPages={showPages}
+                onViewIssues={issuesCount > 0 ? showIssues : undefined}
+                dot={autoDot}
+                onSetUp={canManage ? () => setSettingsOpen(true) : undefined}
+              />
 
-      {/* Primary-domain score trend + category breakdown */}
-      {trend && trend.points.length > 0 && (
-        <Card>
-          <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
-            <div>
-              <CardTitle className="text-base">{t('scoreOverTime')}</CardTitle>
-              {trend.primaryDomain && (
-                <p className="mt-0.5 text-xs text-muted-foreground">{trend.primaryDomain}</p>
+              {/* KPI cards, as in the v2 mockup (SA-018) */}
+              {(loading || overview) && (
+                <AuditOverviewCards
+                  overview={loading ? null : overview}
+                  quota={quota}
+                  now={new Date(nowMs)}
+                  coverage={opps?.coverage ?? null}
+                  staleDays={opps?.staleDays}
+                  onShowNotAudited={showNotAudited}
+                  onOpenSettings={() => setSettingsOpen(true)}
+                />
               )}
-            </div>
-            <div className="flex shrink-0 overflow-hidden rounded-md border">
-              {(['7d', '30d', '90d', 'all'] as RangePreset[]).map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setRange(p)}
-                  aria-pressed={range === p}
-                  className={cn(
-                    'px-2.5 py-1 text-xs font-medium transition-colors',
-                    range === p
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-card text-foreground hover:bg-muted',
-                  )}
-                >
-                  {p === 'all' ? t('all') : p}
-                </button>
-              ))}
-            </div>
-          </CardHeader>
-          <CardContent className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {/* Chart + delta */}
-            <div className="lg:col-span-2">
-              <div className="mb-2 flex items-baseline gap-2">
-                <span
-                  className={cn(
-                    'text-3xl font-bold tabular-nums',
-                    scoreColor(latestPoint?.totalScore ?? null),
-                  )}
-                >
-                  {latestPoint ? (pct(latestPoint.totalScore) ?? '—') : '—'}
-                </span>
-                <span className="text-sm text-muted-foreground">/100</span>
-                {delta !== null && (
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-0.5 text-xs font-medium',
-                      delta > 0
-                        ? 'text-green-600'
-                        : delta < 0
-                          ? 'text-destructive'
-                          : 'text-muted-foreground',
-                    )}
-                  >
-                    {delta > 0 ? (
-                      <TrendingUp className="h-3.5 w-3.5" />
-                    ) : delta < 0 ? (
-                      <TrendingDown className="h-3.5 w-3.5" />
-                    ) : null}
-                    {delta > 0 ? '+' : ''}
-                    {delta} {t('inRange')}
-                  </span>
-                )}
-              </div>
-              {chartData.length >= 2 ? (
-                <ScoreTrendChart data={chartData} score={latestPoint?.totalScore ?? null} />
-              ) : (
-                <div className="flex h-[200px] items-center justify-center text-center text-sm text-muted-foreground">
-                  {t('trendNeedsMore')}
+
+              {/* While the hub loads, the trend cards' place, line for line, so
+                  nothing below moves when they fill in */}
+              {loading && (
+                <div aria-hidden data-testid="audit-trend-skeleton" className={TREND_GRID}>
+                  <Card>
+                    <CardHeader>
+                      <div className="flex h-6 items-center">
+                        <Skeleton className="h-4 w-32" />
+                      </div>
+                      <div className="flex h-4 items-center">
+                        <Skeleton className="h-3 w-24" />
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="mb-2 flex h-9 items-center">
+                        <Skeleton className="h-7 w-20" />
+                      </div>
+                      <Skeleton className="h-[200px] w-full" />
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardHeader>
+                      <div className="flex h-6 items-center">
+                        <Skeleton className="h-4 w-36" />
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      {CATEGORY_META.map((cat) => (
+                        <div key={cat.key}>
+                          <div className="mb-1 flex h-4 items-center">
+                            <Skeleton className="h-3 w-24" />
+                          </div>
+                          <Skeleton className="h-1.5 w-full rounded-full" />
+                        </div>
+                      ))}
+                    </CardContent>
+                  </Card>
                 </div>
               )}
-            </div>
 
-            {/* Category breakdown grid (latest audit in range) */}
-            <div className="space-y-3">
-              <div className="text-xs font-medium text-muted-foreground">
-                {t('categoryBreakdown')}
-              </div>
-              {CATEGORY_META.map((cat) => {
-                const cs = latestPoint?.categoryScores?.[cat.key];
-                const score = cs?.score ?? null;
-                const p = pct(score);
-                return (
-                  <div key={cat.key}>
-                    <div className="mb-1 flex items-center justify-between text-xs">
-                      <span className="font-medium">{cat.label}</span>
-                      <span className="text-muted-foreground tabular-nums">
-                        {p === null ? t('na') : `${p}/100`}
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                      <div
-                        className={cn('h-full rounded-full', barClass(score))}
-                        style={{ width: `${p ?? 0}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Site trust (Content Editor Quality, CE-043): with Quality's first phase */}
-      {activeBrandId && qualityPhase() >= 1 && (
-        <SiteTrustCard key={`site-trust-${activeBrandId}`} brandId={activeBrandId} />
-      )}
-
-      {loading ? (
-        <Card>
-          <CardHeader>
-            <Skeleton className="h-5 w-32" />
-          </CardHeader>
-          <CardContent className="space-y-3 pt-0">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="flex items-center justify-between border-b py-2.5 last:border-b-0"
-              >
-                <Skeleton className="h-4 w-1/2" />
-                <Skeleton className="h-4 w-16" />
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      ) : error ? (
-        <Card className="border-destructive/50 bg-destructive/5">
-          <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
-            <AlertCircle className="h-8 w-8 text-destructive" />
-            <div className="text-base font-semibold">{t('failed')}</div>
-            <p className="max-w-md text-sm text-muted-foreground">{error}</p>
-            <Button variant="outline" size="sm" onClick={refetch}>
-              <RefreshCw className="mr-2 h-4 w-4" />
-              {t('retry')}
-            </Button>
-          </CardContent>
-        </Card>
-      ) : !oppsLoading &&
-        pages.length === 0 &&
-        (opps?.opportunities.length ?? 0) === 0 &&
-        (opps?.excluded.length ?? 0) === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
-            <Sparkles className="h-7 w-7 text-primary" />
-            <div className="text-base font-semibold">{t('emptyTitle')}</div>
-            <p className="max-w-md text-sm text-muted-foreground">{t('emptyBody')}</p>
-          </CardContent>
-        </Card>
-      ) : (
-        // While the inbox loads, its tab leads (it usually has pages) with a placeholder.
-        <Tabs
-          ref={listsRef}
-          value={tab ?? (oppsLoading ? 'opportunities' : 'pages')}
-          onValueChange={(v) => showList(v as ListTab)}
-        >
-          <TabsList variant="line" aria-label={t('lists.label')}>
-            {(opps || oppsLoading) && (
-              <TabsTrigger value="opportunities">
-                {t('lists.opportunities')}
-                {opps ? (
-                  <TabCount count={opps.opportunities.length} />
-                ) : (
-                  <Loader2
-                    className="h-3 w-3 animate-spin text-muted-foreground"
-                    aria-label={t('lists.loading')}
-                  />
-                )}
-              </TabsTrigger>
-            )}
-            <TabsTrigger value="pages">
-              {t('lists.pages')}
-              <TabCount count={pagesTotal} />
-            </TabsTrigger>
-          </TabsList>
-          {oppsLoading && !opps && (
-            <TabsContent value="opportunities" className="mt-3">
-              <Card aria-busy="true">
-                <CardContent className="space-y-3 py-4">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="flex items-center justify-between gap-4">
-                      <Skeleton className="h-4 w-1/2" />
-                      <Skeleton className="h-4 w-24" />
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            </TabsContent>
-          )}
-          {opps && (
-            <TabsContent value="opportunities" className="mt-3">
-              <OpportunitiesTable
-                opportunities={shownOpps}
-                excluded={opps.excluded}
-                staleDays={opps.staleDays}
-                filters={
-                  <OpportunityFilterChips
-                    opportunities={opps.opportunities}
-                    filter={filterShown}
-                    onFilter={setOppFilter}
-                    staleDays={opps.staleDays}
-                    action={
-                      filterShown === 'notAudited' && (
-                        <Button
-                          size="sm"
-                          className="ml-2 h-7 rounded-full px-3 text-xs"
-                          disabled={startingBulk}
-                          onClick={guard(() => confirmOpps(shownOpps, 'notAudited'), {
-                            action: tActions('auditPages'),
-                          })}
+              {/* Primary-domain score trend, and its category breakdown */}
+              {!loading && trend && trend.points.length > 0 && (
+                <div className={TREND_GRID}>
+                  <Card data-testid="audit-score-trend">
+                    <CardHeader>
+                      <CardTitle className="font-semibold">{t('scoreOverTime')}</CardTitle>
+                      {trend.primaryDomain && (
+                        <p className="text-xs text-muted-foreground">{trend.primaryDomain}</p>
+                      )}
+                    </CardHeader>
+                    <CardContent>
+                      <div className="mb-2 flex items-baseline gap-2">
+                        <span
+                          className={cn(
+                            'text-3xl font-bold tabular-nums',
+                            scoreColor(latestPoint?.totalScore ?? null),
+                          )}
                         >
-                          {t('opportunities.auditAll', {
-                            count: shownOpps.filter((o) => !o.running).length,
-                          })}
-                        </Button>
-                      )
-                    }
-                  />
-                }
-                selected={oppSelected}
-                onSelect={handleOppSelect}
-                // Pins and exclusions hold for the whole brand: admins and
-                // managers change them, as the server allows.
-                onRestore={
-                  canManage
-                    ? guard((urls: string[]) => void handleRestore(urls), {
-                        action: tActions('restorePages'),
-                      })
-                    : undefined
-                }
-                toolbar={
-                  selectedOpps.length > 0 && (
-                    <AuditBulkBar
-                      count={selectedOpps.length}
-                      audits={oppAuditUrls.length}
-                      quota={quota}
-                      starting={startingBulk}
-                      auditLabel={t('opportunities.auditSelected')}
-                      onAudit={guard(() => confirmOpps(selectedOpps, 'picked'), {
-                        action: tActions('auditPages'),
-                      })}
-                      onClear={() => setOppSelected(new Set())}
-                    >
-                      {canManage && (
-                        <>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="h-7 gap-1.5 text-xs"
-                            disabled={selectedOppUrls.length === 0}
-                            onClick={guard(() => void handlePin(), {
-                              action: tActions(allPinned ? 'unpinPages' : 'pinPages'),
-                            })}
-                          >
-                            <Pin className="h-3 w-3" />
-                            {allPinned ? t('opportunities.unpin') : t('opportunities.pin')}
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="h-7 gap-1.5 text-xs"
-                            onClick={guard(() => void handleExclude(), {
-                              action: tActions('excludePages'),
-                            })}
-                          >
-                            <EyeOff className="h-3 w-3" />
-                            {t('opportunities.exclude')}
-                          </Button>
-                        </>
-                      )}
-                      {!canManage && (
-                        <span className="text-xs text-muted-foreground">
-                          {t('opportunities.prefsManagersOnly')}
+                          {latestPoint ? (pct(latestPoint.totalScore) ?? '—') : '—'}
                         </span>
+                        <span className="text-sm text-muted-foreground">/100</span>
+                        {delta !== null && (
+                          <span
+                            className={cn(
+                              'inline-flex items-center gap-0.5 text-xs font-medium',
+                              delta > 0
+                                ? 'text-green-600 dark:text-green-400'
+                                : delta < 0
+                                  ? 'text-destructive'
+                                  : 'text-muted-foreground',
+                            )}
+                          >
+                            {delta > 0 ? (
+                              <TrendingUp className="h-3.5 w-3.5" />
+                            ) : delta < 0 ? (
+                              <TrendingDown className="h-3.5 w-3.5" />
+                            ) : null}
+                            {delta > 0 ? '+' : ''}
+                            {delta} {t('inRange')}
+                          </span>
+                        )}
+                      </div>
+                      {chartData.length >= 2 ? (
+                        <ScoreTrendChart data={chartData} score={latestPoint?.totalScore ?? null} />
+                      ) : (
+                        <div className="flex h-[200px] items-center justify-center text-center text-sm text-muted-foreground">
+                          {t('trendNeedsMore')}
+                        </div>
                       )}
-                    </AuditBulkBar>
-                  )
-                }
-              />
-            </TabsContent>
+                    </CardContent>
+                  </Card>
+
+                  {/* Category breakdown (latest point in range) */}
+                  <Card data-testid="audit-category-breakdown">
+                    <CardHeader>
+                      <CardTitle className="font-semibold">{t('categoryBreakdown')}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      {CATEGORY_META.map((cat) => {
+                        const cs = latestPoint?.categoryScores?.[cat.key];
+                        const score = cs?.score ?? null;
+                        const p = pct(score);
+                        return (
+                          <div key={cat.key}>
+                            <div className="mb-1.5 flex items-center justify-between text-[13px]">
+                              <span className="font-medium">
+                                {rubric.category(cat.key, cat.label)}
+                              </span>
+                              <span className="text-muted-foreground tabular-nums">
+                                {p === null ? t('na') : `${p}/100`}
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                              <div
+                                className={cn('h-full rounded-full', barClass(score))}
+                                style={{ width: `${p ?? 0}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+
+              {/* Site trust (Content Editor Quality, CE-043): with Quality's first phase */}
+              {qualityPhase() >= 1 && (
+                <SiteTrustCard key={`site-trust-${activeBrandId}`} brandId={activeBrandId} />
+              )}
+
+              {firstRun && (
+                <Card>
+                  <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
+                    <Sparkles className="h-7 w-7 text-primary" />
+                    <div className="text-base font-semibold">{t('emptyTitle')}</div>
+                    <p className="max-w-md text-sm text-muted-foreground">{t('emptyBody')}</p>
+                  </CardContent>
+                </Card>
+              )}
+            </>
           )}
-          <TabsContent value="pages" className="mt-3">
-            {pages.length === 0 ? (
+        </TabsContent>
+
+        <TabsContent value="pages">
+          {errorCard ||
+            (loading ? (
+              listSkeleton
+            ) : pages.length === 0 ? (
               <Card>
                 <CardContent className="py-8 text-center text-sm text-muted-foreground">
                   {t('lists.noPages')}
                 </CardContent>
               </Card>
+            ) : pageView === 'board' && activeBrandId ? (
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2">
+                  <div className="ms-auto flex items-center gap-2">
+                    {pageViewToggle}
+                    <ExportMenu busy={exporting} onExport={exportAll} />
+                  </div>
+                </div>
+                <AuditPageBoard
+                  key={`${activeBrandId}|${listSince ?? ''}`}
+                  brandId={activeBrandId}
+                  since={listSince}
+                  version={pagesRead}
+                  primaryHost={primaryHost}
+                  onStatusChange={canManage ? handleWorkStatus : undefined}
+                />
+              </div>
             ) : (
               <AuditPagesTable
                 showTitle={false}
@@ -1046,11 +1327,13 @@ export default function SiteAuditPage() {
                 loadingMore={loadingMore}
                 onLoadMore={handleLoadMore}
                 onDeleteRun={canManage ? handleDelete : undefined}
+                onWorkStatus={canManage ? handleWorkStatus : undefined}
                 selected={selected}
                 onSelect={handleSelect}
                 templates={groupByTemplate ? templates : null}
                 headerAction={
                   <div className="flex items-center gap-2">
+                    {pageViewToggle}
                     <Button
                       variant={groupByTemplate ? 'secondary' : 'ghost'}
                       size="sm"
@@ -1077,10 +1360,107 @@ export default function SiteAuditPage() {
                   )
                 }
               />
-            )}
+            ))}
+        </TabsContent>
+
+        {issuesShown && (
+          <TabsContent value="issues">
+            {errorCard ||
+              (!opps ? (
+                listSkeleton
+              ) : (
+                <OpportunitiesTable
+                  opportunities={shownOpps}
+                  excluded={opps.excluded}
+                  staleDays={opps.staleDays}
+                  filters={
+                    <OpportunityFilterChips
+                      opportunities={opps.opportunities}
+                      filter={filterShown}
+                      onFilter={setOppFilter}
+                      staleDays={opps.staleDays}
+                      action={
+                        filterShown === 'notAudited' && (
+                          <Button
+                            size="sm"
+                            className="ms-2 h-7 rounded-full px-3 text-xs"
+                            disabled={startingBulk}
+                            onClick={guard(() => confirmOpps(shownOpps, 'notAudited'), {
+                              action: tActions('auditPages'),
+                            })}
+                          >
+                            {t('opportunities.auditAll', {
+                              count: shownOpps.filter((o) => !o.running).length,
+                            })}
+                          </Button>
+                        )
+                      }
+                    />
+                  }
+                  selected={oppSelected}
+                  onSelect={handleOppSelect}
+                  // Pins and exclusions hold for the whole brand: admins and
+                  // managers change them, as the server allows.
+                  onRestore={
+                    canManage
+                      ? guard((urls: string[]) => void handleRestore(urls), {
+                          action: tActions('restorePages'),
+                        })
+                      : undefined
+                  }
+                  toolbar={
+                    selectedOpps.length > 0 && (
+                      <AuditBulkBar
+                        count={selectedOpps.length}
+                        audits={oppAuditUrls.length}
+                        quota={quota}
+                        starting={startingBulk}
+                        auditLabel={t('opportunities.auditSelected')}
+                        onAudit={guard(() => confirmOpps(selectedOpps, 'picked'), {
+                          action: tActions('auditPages'),
+                        })}
+                        onClear={() => setOppSelected(new Set())}
+                      >
+                        {canManage && (
+                          <>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 gap-1.5 text-xs"
+                              disabled={selectedOppUrls.length === 0}
+                              onClick={guard(() => void handlePin(), {
+                                action: tActions(allPinned ? 'unpinPages' : 'pinPages'),
+                              })}
+                            >
+                              <Pin className="h-3 w-3" />
+                              {allPinned ? t('opportunities.unpin') : t('opportunities.pin')}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 gap-1.5 text-xs"
+                              onClick={guard(() => void handleExclude(), {
+                                action: tActions('excludePages'),
+                              })}
+                            >
+                              <EyeOff className="h-3 w-3" />
+                              {t('opportunities.exclude')}
+                            </Button>
+                          </>
+                        )}
+                        {!canManage && (
+                          <span className="text-xs text-muted-foreground">
+                            {t('opportunities.prefsManagersOnly')}
+                          </span>
+                        )}
+                      </AuditBulkBar>
+                    )
+                  }
+                />
+              ))}
           </TabsContent>
-        </Tabs>
-      )}
+        )}
+      </Tabs>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import http from 'node:http';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   BOT_ACCESS,
+  GOOGLEBOT_USER_AGENT,
   LIVE_BOT_KEYS,
   botUserAgent,
   liveResult,
@@ -34,15 +35,23 @@ describe('probeBotAccess', () => {
   let requests;
   /** The status the site answers each user agent with; AnsvisorBot's under 'control'. */
   let answers;
+  /** The X-Robots-Tag header the site sends each user agent, the same way. */
+  let robotsTags;
 
   beforeAll(async () => {
     server = http.createServer((req, res) => {
       const ua = req.headers['user-agent'] ?? '';
       requests.push({ path: req.url, ua });
-      const bot = LIVE_BOT_KEYS.find((k) => ua.toLowerCase().includes(`${k}/`));
+      const bot =
+        LIVE_BOT_KEYS.find((k) => ua.toLowerCase().includes(`${k}/`)) ??
+        (ua.includes('Googlebot/') ? 'googlebot' : undefined);
       const status = answers[bot ?? 'control'] ?? 200;
       if (status === 'hang') return; // never answers
-      res.writeHead(status, { 'content-type': 'text/html' });
+      const tag = robotsTags[bot ?? 'control'];
+      res.writeHead(status, {
+        'content-type': 'text/html',
+        ...(tag ? { 'x-robots-tag': tag } : {}),
+      });
       res.end(`<h1>Pricing</h1><p>For ${bot ?? 'control'}</p>`);
     });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -52,6 +61,7 @@ describe('probeBotAccess', () => {
   beforeEach(() => {
     requests = [];
     answers = {};
+    robotsTags = {};
   });
 
   // site.test is the local server, read through the real safe-fetch.
@@ -164,6 +174,39 @@ describe('probeBotAccess', () => {
       live: 'no_answer',
     });
     expect(Date.now() - started).toBeLessThan(BOT_ACCESS.timeoutMs);
+  });
+
+  it('asks as Googlebot last, in a slot of its own, only when asked to', async () => {
+    robotsTags = { googlebot: 'googlebot: noindex', control: 'nosnippet' };
+    const result = await probe({ googlebot: true });
+    expect(requests).toHaveLength(7);
+    expect(requests[6].ua).toBe(GOOGLEBOT_USER_AGENT);
+    expect(result.googlebot).toEqual({
+      http: 200,
+      answer: 'ok',
+      html: '<h1>Pricing</h1><p>For googlebot</p>',
+      robotsTag: ['googlebot: noindex'],
+      controlRobotsTag: ['nosnippet'],
+    });
+    // The AI bots' test is the same with it or without.
+    const { googlebot: _googlebot, ...rest } = result;
+    requests = [];
+    expect(await probe()).toEqual(rest);
+    expect(requests).toHaveLength(6);
+  });
+
+  it('asks as Googlebot even when AnsvisorBot is refused, and keeps a refusal’s status', async () => {
+    answers = { control: 403, googlebot: 403 };
+    const result = await probe({ googlebot: true });
+    expect(requests.map((r) => r.ua)).toEqual([USER_AGENT, GOOGLEBOT_USER_AGENT]);
+    expect(result.tested).toBe(false);
+    expect(result.googlebot).toEqual({
+      http: 403,
+      answer: 'refused',
+      html: null,
+      robotsTag: [],
+      controlRobotsTag: [],
+    });
   });
 
   it('tests nothing on an address safe-fetch won’t read', async () => {

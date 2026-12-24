@@ -4,7 +4,7 @@ import type { FakeSupabase } from '@/lib/chat/testing/fake-supabase';
 
 /**
  * Prompts added over the plan's limit (Simplify PR 15): every add path
- * saves the ones past the limit "Waiting for a spot" (inactive,
+ * saves the ones past the limit "Waiting for room" (inactive,
  * waiting_since set; 00535) instead of refusing them, and says how many
  * wait. The limit is the
  * organization's, across its brands, counted in prompt locations.
@@ -164,7 +164,7 @@ describe('addPromptToSet (Add prompt, suggestions, Track N, traffic, page prompt
     expect(added()?.waiting_since).toBeUndefined();
   });
 
-  it('saves it waiting for a spot at the limit', async () => {
+  it('saves it waiting (plan full) at the limit', async () => {
     prompts().push(tracked('set-1'), tracked('set-1'), tracked('set-1'));
 
     const result = await add();
@@ -265,6 +265,64 @@ describe('importPrompts (Add prompt dialog, Bulk import)', () => {
     expect(result).toMatchObject({ importedIdx: [0, 1, 2], waitingIdx: [1, 2] });
     const ids = 'promptIds' in result ? result.promptIds : [];
     expect(vi.mocked(analyzeNewPrompts)).toHaveBeenLastCalledWith(BRAND, [ids[0]]);
+  });
+});
+
+describe('importPrompts: a topic by its id (Generate by topic)', () => {
+  const topics = () => fake.db.tables.topics as Row[];
+  /** The rows import_prompts was sent, as it files them. */
+  const sent = () => {
+    const rows: Row[] = [];
+    const run = fake.db.rpcs.import_prompts;
+    fake.db.rpcs.import_prompts = (args) => {
+      rows.push(...(args.p_rows as Row[]));
+      return run(args);
+    };
+    return rows;
+  };
+  const row = (text: string, topic: string, topicId?: string) => ({
+    idx: 0,
+    text,
+    topic,
+    ...(topicId ? { topicId } : {}),
+    platforms: ['chatgpt-web'],
+    models: [],
+    regions: ['US'],
+  });
+
+  it('files it under that topic, by the name it has now, when it was renamed since', async () => {
+    // Pricing was renamed Plans after the prompts were written, and another topic took its name.
+    topics()[0].name = 'Plans';
+    topics().push({ id: 'topic-3', brand_id: BRAND, name: 'Pricing', is_active: true });
+    const rows = sent();
+
+    await importPrompts(BRAND, [row('best crm plans', 'Pricing', TOPIC)]);
+
+    expect(rows).toEqual([
+      expect.objectContaining({ text: 'best crm plans', topic_id: TOPIC, category: 'Plans' }),
+    ]);
+    // No topic made from the old name.
+    expect(topics()).toHaveLength(3);
+  });
+
+  it('goes by the name when the id isn’t one of this brand’s topics', async () => {
+    const rows = sent();
+
+    // The organization's other brand's topic, of the same name: this brand's Pricing.
+    await importPrompts(BRAND, [row('best crm', 'Pricing', 'topic-2')]);
+    expect(rows[0]).toMatchObject({ topic_id: TOPIC, category: 'Pricing' });
+  });
+
+  it('goes by the name without an id: the brand’s topic of that name, else a new one', async () => {
+    const rows = sent();
+
+    await importPrompts(BRAND, [row('best crm', 'pricing ')]);
+    expect(rows[0]).toMatchObject({ topic_id: TOPIC });
+
+    await importPrompts(BRAND, [row('crm support', 'Support')]);
+    const made = topics().find((t) => t.name === 'Support');
+    expect(made).toMatchObject({ brand_id: BRAND });
+    expect(rows[1]).toMatchObject({ topic_id: made!.id, category: 'Support' });
   });
 });
 

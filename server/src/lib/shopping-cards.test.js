@@ -300,6 +300,102 @@ describe('parseChatgptCard — offer fallbacks', () => {
   });
 });
 
+describe("parseChatgptCard — Anakin's ChatGPT products", () => {
+  const product = (over = {}) => ({
+    id: 'p1',
+    cite: 'turn0product2',
+    title: 'Acme Trail Runner 3',
+    price: '₺2.499,90',
+    rating: 4.6,
+    reviews: 1280,
+    image: 'https://img.example/a.jpg',
+    all_images: ['https://img.example/a.jpg', 'https://img.example/b.jpg'],
+    link: 'https://chatgpt.example/product/p1',
+    purchasing_options: [
+      {
+        merchant: 'Shop One',
+        seller: 'Shop One',
+        url: 'https://shop-one.example/acme-trail-runner-3',
+        price: '₺2.499,90',
+        original_price: '₺2.999,90',
+        available: true,
+        brand: null,
+        product_name: 'Acme Trail Runner 3',
+      },
+    ],
+    ...over,
+  });
+
+  it('reads the merchant, reviews and image from their names', () => {
+    const card = normalizeShoppingCards('chatgpt-shopping', [product()])[0];
+    expect(card).toMatchObject({
+      position: 0,
+      product_title: 'Acme Trail Runner 3',
+      product_brand: null,
+      price_amount: 2499.9,
+      price_currency: 'TRY',
+      image_url: 'https://img.example/a.jpg',
+      merchant_url: 'https://shop-one.example/acme-trail-runner-3',
+      merchant_domain: 'shop-one.example',
+      rating: 4.6,
+      review_count: 1280,
+    });
+    expect(card.raw).toMatchObject({
+      cite: 'turn0product2',
+      link: 'https://chatgpt.example/product/p1',
+      purchasing_options: [
+        { merchant: 'Shop One', url: 'https://shop-one.example/acme-trail-runner-3' },
+      ],
+    });
+  });
+
+  it("never takes the shop's name for the brand, and matches the brand from the title", () => {
+    const card = parseChatgptCard(product(), 0);
+    expect(card.product_brand).toBeNull();
+    expect(
+      matchCardBrand(card, { brandId: 'b1', brandName: 'Acme', domains: ['acme.example'] }, []),
+    ).toEqual({ matched_brand_id: 'b1', matched_brand_role: 'own' });
+  });
+
+  it('takes a brand an offer names, and the first offer with a link', () => {
+    const card = parseChatgptCard(
+      product({
+        purchasing_options: [
+          { merchant: 'No link', url: null, brand: null },
+          { merchant: 'Shop Two', url: 'https://shop-two.example/p', brand: 'Acme' },
+        ],
+      }),
+      0,
+    );
+    expect(card.product_brand).toBe('Acme');
+    expect(card.merchant_domain).toBe('shop-two.example');
+  });
+
+  it("falls back to the product's link when no offer has one", () => {
+    const card = parseChatgptCard(product({ purchasing_options: [] }), 0);
+    expect(card.merchant_url).toBe('https://chatgpt.example/product/p1');
+    expect(card.raw.purchasing_options).toBeUndefined();
+  });
+
+  it('reads a Cloro product as before', () => {
+    const card = parseChatgptCard(
+      {
+        title: 'Sneaker',
+        url: 'https://kayra.example/p',
+        merchants: 'kayra.example',
+        num_reviews: 9,
+      },
+      1,
+    );
+    expect(card).toMatchObject({
+      product_brand: 'kayra.example',
+      merchant_domain: 'kayra.example',
+      review_count: 9,
+    });
+    expect(card.raw).not.toHaveProperty('cite');
+  });
+});
+
 describe('shopping-cards – parsePrice separator disambiguation', () => {
   const priceOf = (price) => parsePerplexityCard({ title: 'X', price }, 0);
 
@@ -452,5 +548,50 @@ describe('shopping-cards – matchCardBrand', () => {
   it('should be case-insensitive for brand name matching', () => {
     const card = { product_title: 'ACME product', merchant_domain: null };
     expect(matchCardBrand(card, brand, competitors).matched_brand_role).toBe('own');
+  });
+
+  it("matches the brand's shop when its domain is saved with www, or the shop is on a subdomain", () => {
+    const shop = { brandId: 'b', brandName: 'Lacoste (Eren)', domains: ['www.lacoste.com.tr'] };
+    const card = {
+      product_brand: 'Lacoste',
+      product_title: 'Kids polo',
+      merchant_domain: 'lacoste.com.tr',
+    };
+    expect(matchCardBrand(card, shop, competitors)).toEqual({
+      matched_brand_id: 'b',
+      matched_brand_role: 'own',
+    });
+    const sub = { product_title: 'Polo', merchant_domain: 'shop.acme.com' };
+    expect(matchCardBrand(sub, brand, competitors).matched_brand_role).toBe('own');
+    const lookalike = { product_title: 'Polo', merchant_domain: 'notacme.com' };
+    expect(matchCardBrand(lookalike, { ...brand, brandName: 'Zzz' }, []).matched_brand_role).toBe(
+      'other',
+    );
+  });
+
+  it('matches the brand by its name without a note in brackets', () => {
+    const shop = { brandId: 'b', brandName: 'Lacoste (Eren)', domains: [] };
+    const card = { product_brand: 'Lacoste', product_title: 'Kids polo', merchant_domain: null };
+    expect(matchCardBrand(card, shop, competitors).matched_brand_role).toBe('own');
+  });
+
+  it('matches the brand by one of its other names (00575)', () => {
+    const shop = { brandId: 'b', brandName: 'Eren Giyim A.Ş.', domains: [], aliases: ['Lacoste'] };
+    const card = { product_brand: 'LACOSTE', product_title: 'Kids polo', merchant_domain: null };
+    expect(matchCardBrand(card, shop, competitors)).toEqual({
+      matched_brand_id: 'b',
+      matched_brand_role: 'own',
+    });
+    const other = { product_brand: 'Tommy', product_title: 'Polo', merchant_domain: null };
+    expect(matchCardBrand(other, shop, []).matched_brand_role).toBe('other');
+  });
+
+  it("matches a competitor's shop saved with www", () => {
+    const comps = [{ id: 'c', name: 'Tommy Hilfiger', domain: 'www.tommy.com' }];
+    const card = { product_title: 'Polo', merchant_domain: 'tr.tommy.com' };
+    expect(matchCardBrand(card, brand, comps)).toEqual({
+      matched_brand_id: 'c',
+      matched_brand_role: 'competitor',
+    });
   });
 });

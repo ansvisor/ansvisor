@@ -6,6 +6,7 @@ import { languageCode, ownText, sentencesOf } from './readability';
 import type { FactMismatch } from './brand-facts';
 import type { FeedMismatch } from './feed-match';
 import type { ClaimBlock } from './claims';
+import { siteTrustOutOf, type SiteTrustScope } from './site-trust';
 import { askableSite, sourceClass, type AiSourceClass, type SourceClass } from './source-class';
 
 /** A text's words without their spaces, as compared where an inline tag may add one. */
@@ -314,7 +315,7 @@ export function eeat({
    * The site's trust (its five checks in Site Audit, CE-043): the brand's own
    * information, which only a page type that weighs it counts (CE-052).
    */
-  siteTrust?: { score: number } | null;
+  siteTrust?: ({ score: number } & SiteTrustScope) | null;
   /**
    * Phase 2 (CE-050): whether the page says how it was made (tested,
    * picked, researched, by whom), as the page read finds it; null where it
@@ -411,7 +412,7 @@ export function eeat({
       ? [
           {
             id: 'brandInfo' as const,
-            points: (BRAND_INFO_POINTS * siteTrust.score) / 5,
+            points: (BRAND_INFO_POINTS * siteTrust.score) / siteTrustOutOf(siteTrust),
             max: BRAND_INFO_POINTS,
           },
         ]
@@ -651,7 +652,7 @@ export function trust({
   links: Map<string, LinkCheck>;
   brandDomains: string[];
   /** How many of the site's five trust checks pass (CE-043), when read. */
-  siteTrust?: { score: number } | null;
+  siteTrust?: ({ score: number } & SiteTrustScope) | null;
   /**
    * Phase 2 (CE-048): whether the page quotes a real expert from Brief ›
    * Your input word for word; left out before.
@@ -862,7 +863,7 @@ export function trust({
   if (siteTrust && checks.length) {
     checks.push({
       id: 'siteTrust',
-      points: (TRUST_WEIGHTS.siteTrust * siteTrust.score) / 5,
+      points: (TRUST_WEIGHTS.siteTrust * siteTrust.score) / siteTrustOutOf(siteTrust),
       max: TRUST_WEIGHTS.siteTrust,
     });
   }

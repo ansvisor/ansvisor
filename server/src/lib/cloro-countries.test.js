@@ -180,6 +180,18 @@ describe('supportsCountry and supportedLocations', () => {
     expect(supportsCountry(supported, 'gemini-web', 'TR')).toBe(true);
   });
 
+  // Meta AI (#2779): Cloro's meta_ai list, every country but CN and RU.
+  it("asks Meta AI only where Cloro's meta_ai list says it answers from", () => {
+    expect(CLORO_COUNTRY_MODELS['meta-ai-web']).toBe('meta_ai');
+    const metaAi = new Map([['meta_ai', new Set(['US', 'DE', 'TR', 'BR'])]]);
+    expect(supportsCountry(metaAi, 'meta-ai-web', 'DE')).toBe(true);
+    expect(supportsCountry(metaAi, 'meta-ai-web', 'CN')).toBe(false);
+    expect(supportsCountry(metaAi, 'meta-ai-web', 'RU')).toBe(false);
+    expect(supportedLocations(['US-CA', 'CN', 'TR~ISTANBUL'], 'meta-ai-web', metaAi)).toEqual([
+      'US-CA',
+    ]);
+  });
+
   it('restricts nothing it has no list for', () => {
     // No list read for ChatGPT, the API models aren't the provider's, an untargeted run.
     expect(supportsCountry(supported, 'chatgpt-web', 'KE')).toBe(true);

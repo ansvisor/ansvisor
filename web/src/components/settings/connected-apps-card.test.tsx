@@ -30,11 +30,11 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 const { ConnectedAppsCard } = await import('./connected-apps-card');
+const { useConnectAiAppsStore } = await import('@/stores/use-connect-ai-apps-store');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
 
-const ENDPOINT = 'https://app.ansvisor.com/api/mcp';
 const claude = {
   id: 'g1',
   name: 'Claude',
@@ -80,7 +80,7 @@ async function render(onAvailable = vi.fn()) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <ConnectedAppsCard endpoint={ENDPOINT} onAvailable={onAvailable} />
+        <ConnectedAppsCard onAvailable={onAvailable} />
       </NextIntlClientProvider>,
     );
   });
@@ -139,7 +139,7 @@ describe('Connected apps', () => {
     await render();
     const text = words();
     expect(text).toContain('No connected apps.');
-    expect(text).toContain(`In Claude or ChatGPT, add ${ENDPOINT} as a connector and sign in.`);
+    expect(text).toContain('Use Claude, ChatGPT or another AI app? Connect it in a few steps');
     expect(text).toContain('Signing in from an app needs a paid plan.');
     expect(container.querySelector('a[href="/dashboard/settings/billing"]')).not.toBeNull();
   });
@@ -157,5 +157,41 @@ describe('Connected apps', () => {
     const onAvailable = await render();
     expect(container.innerHTML).toBe('');
     expect(onAvailable).toHaveBeenCalledWith(false);
+  });
+
+  // Connect an app (Connect AI apps): the same window as the menu item under
+  // Chat, from the header and from the empty state; the list reads again when
+  // the window closes, with the app just connected in it.
+  describe('Connect an app', () => {
+    beforeEach(() => useConnectAiAppsStore.setState({ open: false, startApp: null }));
+
+    it('opens the Connect AI apps window from the header and the empty state', async () => {
+      fetchMock.mockResolvedValue(json({ connections: [], access: 'ok', isAdmin: false }));
+      await render();
+      const header = container.querySelector<HTMLButtonElement>(
+        '[data-action="connect-ai-apps.open"]',
+      );
+      expect(header?.textContent).toBe('Connect an app');
+      act(() => header!.click());
+      expect(useConnectAiAppsStore.getState().open).toBe(true);
+      act(() => useConnectAiAppsStore.setState({ open: false }));
+      const inline = [...container.querySelectorAll('button')].find(
+        (b) => b.textContent === 'Connect it in a few steps',
+      );
+      act(() => inline!.click());
+      expect(useConnectAiAppsStore.getState().open).toBe(true);
+    });
+
+    it('reads the list again when the window closes', async () => {
+      fetchMock.mockResolvedValue(json({ connections: [], access: 'ok', isAdmin: false }));
+      await render();
+      const reads = () => fetchMock.mock.calls.filter(([, init]) => !init).length;
+      expect(reads()).toBe(1);
+      await act(async () => useConnectAiAppsStore.setState({ open: true }));
+      fetchMock.mockResolvedValue(json({ connections: [claude], access: 'ok', isAdmin: false }));
+      await act(async () => useConnectAiAppsStore.setState({ open: false }));
+      expect(reads()).toBe(2);
+      expect(words()).toContain('Claude');
+    });
   });
 });

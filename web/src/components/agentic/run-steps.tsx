@@ -27,9 +27,12 @@ export function runClock(ms: number): string {
 
 /**
  * A run's steps under its header (CHAT-03 "Step list" and "Header"). While
- * it runs: "Working on it", "{N} steps · m:ss", open. Once done, it folds to
+ * it runs: "Working on it", "{N} steps · m:ss", open; while it waits on the
+ * person (a question, an approval), "Waiting for your OK" by a yellow dot,
+ * never "Working on it". Once done, it folds to
  * "Worked for 1m 12s" and "{N} steps · {M} sources"; a run of one step (not
- * counting thinking) shows that step's own line and its rows instead. Stopped:
+ * counting thinking) shows that step's own line instead, with its items or
+ * parts, never a read's rows. Stopped:
  * "Stopped after 41s"; failed: "Stopped: something went wrong"; while its
  * stream reconnects, "Reconnecting…" (W1-15). A click opens and closes it
  * (aria-expanded). Screen readers hear each new step as it
@@ -79,14 +82,13 @@ export function RunSteps({
   let title: string;
   let end: string;
   if (active) {
-    title = reconnecting ? t('reconnecting') : t('working');
+    title = reconnecting ? t('reconnecting') : status === 'waiting' ? t('waiting') : t('working');
     end = t('stepsClock', { steps: count, clock: runClock(workingMs) });
   } else if (single) {
     title = single.detail ? `${single.label} · ${single.detail}` : single.label;
-    end =
-      single.rowCount !== undefined
-        ? t(single.scope?.unit ?? 'rows', { count: single.rowCount })
-        : '';
+    // Saved notes or parts are counted; a read's rows never are, 0 or 50.
+    const unit = single.scope?.unit;
+    end = unit && single.rowCount !== undefined ? t(unit, { count: single.rowCount }) : '';
   } else if (status === 'done') {
     title = t('workedFor', { duration });
     end = sources > 0 ? t('stepsSources', { steps: count, sources }) : t('steps', { count });
@@ -114,13 +116,21 @@ export function RunSteps({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setToggled({ active, open: !open })}
-        className="flex w-full items-center gap-2 rounded-lg py-1 text-left text-[13px] hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="flex w-full items-center gap-2 rounded-lg py-1 text-start text-[13px] hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
       >
         {status === 'done' ? (
           <DoneTick size="sm" decorative />
         ) : (
           <ListDot
-            state={active ? 'running' : status === 'stopped' ? 'paused' : 'failed'}
+            state={
+              status === 'waiting'
+                ? 'needsYou'
+                : active
+                  ? 'running'
+                  : status === 'stopped'
+                    ? 'paused'
+                    : 'failed'
+            }
             decorative
           />
         )}
@@ -143,7 +153,7 @@ export function RunSteps({
             ...stepRowFrom(step),
             ...(step.parts?.length ? { below: <RunParts parts={step.parts} /> } : {}),
           }))}
-          className="pl-1"
+          className="ps-1"
         />
       </div>
     </div>

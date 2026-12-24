@@ -3,11 +3,11 @@ title: Connect Ansvisor to Zapier
 route: /dashboard/content
 keywords: [Zapier, webhook, automation, Daily Pulse]
 synonyms: [send Ansvisor events to Zapier, connect Zapier, Zapier workflow]
-plan: all
-updated: 2026-11-08
-last_checked: 2026-11-08
+plan: growth
+updated: 2026-12-24
+last_checked: 2026-12-24
 owner: Ansvisor
-app_version: 0.3.0
+app_version: 0.5.0
 approved: false
 sources: [docs/guides/zapier.mdx, docs/api-reference/webhooks.mdx]
 ---

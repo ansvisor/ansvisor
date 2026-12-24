@@ -16,6 +16,9 @@ const org = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/actions/organization', () => org);
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => ({ canAdmin: true }) }));
+vi.mock('@/components/settings/account-export-section', () => ({
+  AccountExportSection: () => null,
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const { OrganizationSection } = await import('./organization-section');
@@ -74,6 +77,12 @@ describe('OrganizationSection', () => {
     await renameTo('Acme Inc', true);
     expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Renaming the organization needs a plan');
     expect(org.updateOrganizationName).not.toHaveBeenCalled();
+  });
+
+  it('shows no slug: it is made from the first name and nothing reads it', async () => {
+    await renameTo('Acme Inc', false);
+    expect(container.querySelector('#org-slug')).toBeNull();
+    expect(container.textContent).not.toContain('acme');
   });
 
   it('renames the organization on an active plan', async () => {

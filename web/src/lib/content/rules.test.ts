@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import messages from '../../../messages/en.json';
+import { PAGE_TYPES } from './drafts';
 import { htmlBlockElement } from './html-allowlist';
 import { productBlockHtml } from './product-block';
 import type { ShoppingCheck, ShoppingLinkState } from './shopping-check';
+import { agentFixable } from './tried-rules';
 import {
   NO_DRAFT_RULES,
   NOT_FOR_AGENT,
@@ -20,13 +22,20 @@ import {
   ruleLength,
   ruleLengthBand,
   lengthCapFor,
+  lengthRangeOf,
   lengthSpan,
   lengthRangeValue,
   wordsForLength,
   lengthWarns,
   lengthConflict,
   ruleSet,
+  ruleSetType,
   rulesMet,
+  rulesPageType,
+  rulesForPageType,
+  legacyPin,
+  notCheckedHere,
+  phrasesFound,
   type ActiveRule,
   type RuleContext,
   draftRulesFit,
@@ -454,6 +463,14 @@ describe('fan-outs and keywords', () => {
     });
   });
 
+  it('counts a fan-out H2 or FAQ question written in its own words', () => {
+    const measure = { ...ctx, fanouts: ['how to measure ai overviews'] };
+    const h2 = page('<h2>Measuring AI Overviews</h2>');
+    expect(checkRule(rule('fanoutH2'), h2, measure)).toEqual({ state: 'ok' });
+    const faq = page('<h2>FAQ</h2><h3>How do you measure AI Overviews?</h3><p>In GA4.</p>');
+    expect(checkRule(rule('fanoutFaq'), faq, measure)).toEqual({ state: 'ok' });
+  });
+
   it('quotes the fan-outs still to use for the agent, as many as fit', () => {
     const status = check('fanoutH2', '<h2>x</h2>');
     expect(fanoutsToUse(status)).toBe(
@@ -708,6 +725,45 @@ describe('style', () => {
       count: 3,
     });
     expect(check('bannedWords', '<p>Seamlessly done.</p>')).toEqual({ state: 'ok' });
+  });
+
+  it('checks the brand’s banned phrases only when it has some, as Chat does', () => {
+    const keys = (bannedPhrases?: string[]) =>
+      ruleSet('guide', { bannedPhrases })
+        .filter((r) => r.group === 'style')
+        .map((r) => r.key);
+    expect(keys()).not.toContain('brandBanned');
+    expect(keys([])).not.toContain('brandBanned');
+    // On by default, after Banned words, and the person can turn it off.
+    expect(keys(['cheap']).slice(1, 3)).toEqual(['bannedWords', 'brandBanned']);
+    const [banned] = activeRules(ruleSet('guide', { bannedPhrases: ['x'] }), NO_DRAFT_RULES).filter(
+      (r) => r.key === 'brandBanned',
+    );
+    expect(banned).toMatchObject({ on: true, kind: 'switch', changed: false });
+    const off = activeRules(ruleSet('guide', { bannedPhrases: ['x'] }), {
+      overrides: { brandBanned: { on: false } },
+    }).find((r) => r.key === 'brandBanned');
+    expect(off?.on).toBe(false);
+
+    const read = (html: string, bannedPhrases?: string[]) =>
+      checkRule(banned, page(html), { ...ctx, bannedPhrases });
+    const phrases = ['cheap', 'Best Price', 'free'];
+    // Whole words in any case, across a line; each phrase once, as the brand wrote it.
+    expect(read('<h2>CHEAP flights</h2><p>The best\nprice, cheap.</p>', phrases)).toEqual({
+      state: 'bad',
+      code: 'found',
+      count: 2,
+      phrases: ['cheap', 'Best Price'],
+    });
+    expect(read('<p>Cheaper flights, freedom.</p>', phrases)).toEqual({ state: 'ok' });
+    expect(read('<p>Cheap.</p>')).toEqual({ state: 'ok' });
+    // Counted like the other rules.
+    const status = read('<p>Cheap.</p>', phrases);
+    expect(rulesMet([{ rule: banned, status }])).toEqual({ met: 0, total: 1 });
+    expect(phrasesFound(status)).toEqual(['cheap']);
+    expect(phrasesFound({ state: 'ok' })).toEqual([]);
+    // Content Agent's to fix (Fix open rules), as other open rules.
+    expect(agentFixable([{ rule: banned, status }]).fixable).toHaveLength(1);
   });
 
   it('leaves tone and language to AI', () => {
@@ -1051,6 +1107,120 @@ describe('lengthConflict', () => {
   });
 });
 
+describe('rules that follow the page, and rules it can’t meet', () => {
+  it('never gives a default set more sections and questions than its Length holds (G1)', () => {
+    for (const type of [null, ...PAGE_TYPES]) {
+      const open = activeRules(ruleSet(type, { shopping: true }), NO_DRAFT_RULES).map((r) => ({
+        rule: r,
+        status: { state: 'bad', code: 'missing' } as RuleStatus,
+      }));
+      expect([type, lengthConflict(open, 10)]).toEqual([type, null]);
+    }
+  });
+
+  it('follows the page type, unless a set was picked for the type the page has (A1)', () => {
+    // Picked for another type than the page has now (its type set or changed since): it falls back.
+    expect(ruleSetType({ set: 'product_page', setFor: 'blog_post' }, 'guide')).toBe('guide');
+    expect(ruleSetType({ set: 'product_page', setFor: 'blog_post' }, null)).toBeNull();
+    expect(rulesPageType({ set: 'product_page', setFor: 'blog_post' }, 'guide')).toBe('guide');
+    expect(ruleSetType({ set: 'product_page', setFor: 'blog_post' }, 'blog_post')).toBe(
+      'product_page',
+    );
+    // Its type rules aren't the page's: they're set apart, as #2389 sets them.
+    expect(rulesPageType({ set: 'product_page', setFor: 'blog_post' }, 'blog_post')).toBe(
+      'blog_post',
+    );
+    expect(ruleSetType({ set: null }, 'guide')).toBe('guide');
+    expect(ruleSetType({ set: null }, null)).toBeNull();
+  });
+
+  it('keeps a set picked before setFor, with its type rules, whatever the page type', () => {
+    const legacy = { set: 'product_page' as const };
+    expect(legacyPin(legacy)).toBe(true);
+    expect(legacyPin({ set: 'product_page', setFor: 'blog_post' })).toBe(false);
+    expect(legacyPin({ set: null })).toBe(false);
+    // With a page type, another or its own, and with none.
+    for (const pageType of ['blog_post', 'product_page', 'not_a_type', null]) {
+      expect([pageType, ruleSetType(legacy, pageType)]).toEqual([pageType, 'product_page']);
+      expect([pageType, rulesPageType(legacy, pageType)]).toEqual([pageType, 'product_page']);
+    }
+    // Its type rules are checked as they were, on a blog post and on a page with no type.
+    const table = '<table><tr><td>Weight</td><td>1.2 kg</td></tr></table>';
+    for (const pageType of ['blog_post', null]) {
+      const on = { ...ctx, pageType: rulesPageType(legacy, pageType) };
+      expect(checkRule(rule('specsTable', 'product_page'), page(table), on)).toEqual({
+        state: 'ok',
+      });
+      expect(checkRule(rule('specsTable', 'product_page'), page('<p>x</p>'), on)).not.toEqual({
+        state: 'info',
+        code: 'otherType',
+      });
+    }
+    // Its customised rules stay on it.
+    const choices = draftRulesSchema.parse({
+      set: 'product_page',
+      source: 'default',
+      overrides: { specsTable: { on: false } },
+    });
+    const kept = activeRules(ruleSet(ruleSetType(choices, 'blog_post')), choices);
+    expect(kept.find((r) => r.key === 'specsTable')?.on).toBe(false);
+  });
+
+  it('brings the type’s set when the person picks a page type: only the pin goes (the owner, 2026-11-14)', () => {
+    const custom = {
+      source: 'mine' as const,
+      overrides: { sentence: { on: false }, specsTable: { on: false } },
+      textRules: [{ id: 't1', text: 'Mention free shipping', on: true }],
+      importLength: 4_800,
+    };
+    // A set picked before setFor: it goes, whatever the type picked, its own too.
+    for (const type of ['blog_post', 'product_page'] as const) {
+      const next = rulesForPageType({ ...custom, set: 'product_page' }, type);
+      expect(next).toEqual({ ...custom, set: null });
+      expect(next).not.toHaveProperty('setFor');
+      expect(ruleSetType(next!, type)).toBe(type);
+      expect(rulesPageType(next!, type)).toBe(type);
+    }
+    // One picked for another type than the one picked now: it goes too (it already fell back).
+    const forBlog = { ...custom, set: 'feature_page' as const, setFor: 'blog_post' as const };
+    expect(rulesForPageType(forBlog, 'guide')).toEqual({ ...custom, set: null });
+    // Picked for this very type: the page keeps its type, the set stays.
+    expect(rulesForPageType(forBlog, 'blog_post')).toBeNull();
+    // No set pinned: nothing to save.
+    expect(rulesForPageType({ ...custom, set: null }, 'guide')).toBeNull();
+    // A value the new type's set also has keeps it.
+    const next = rulesForPageType({ ...custom, set: 'product_page' }, 'blog_post')!;
+    const kept = activeRules(ruleSet(ruleSetType(next, 'blog_post')), next);
+    expect(kept.find((r) => r.key === 'sentence')?.on).toBe(false);
+  });
+
+  it('sets apart another type’s rules and a product page with no specs, never counted (H)', () => {
+    const on = (key: string, html: string, pageType: RuleContext['pageType']) =>
+      checkRule(rule(key, 'product_page'), page(html), { ...ctx, pageType });
+    const table = '<table><tr><td>Weight</td><td>1.2 kg</td></tr></table>';
+    expect(on('specsTable', table, 'blog_post')).toEqual({ state: 'info', code: 'otherType' });
+    expect(on('feedMatch', '<p>x</p>', null)).toEqual({ state: 'info', code: 'otherType' });
+    expect(on('specsTable', table, 'product_page')).toEqual({ state: 'ok' });
+    expect(on('specsTable', '<p>A daypack.</p>', 'product_page')).toEqual({
+      state: 'info',
+      code: 'needsSpecs',
+    });
+    // Specs the page gives, not yet in a table: the agent sets them out.
+    const specs = '<ul><li>Weight: 1.2 kg</li><li>Volume: 28 l</li></ul>';
+    expect(on('specsTable', specs, 'product_page')).toEqual({ state: 'bad', code: 'missing' });
+    const codes = ['otherType', 'needsSpecs', 'needsFeed', 'noSizes', 'aiCheck', 'feedReading'];
+    expect(codes.map((code) => notCheckedHere({ state: 'info', code } as RuleStatus))).toEqual([
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
+    expect(notCheckedHere({ state: 'bad', code: 'missing' })).toBe(false);
+  });
+});
+
 describe('rewriteAdvice', () => {
   const statuses = (
     length: number | null,
@@ -1097,6 +1267,17 @@ describe('rewriteAdvice', () => {
     // An empty page has nothing to rewrite; one past 60,000 can't be sent whole.
     expect(rewriteAdvice(statuses(0, ['faq', 'summary', 'h2Answer', 'keywords']))).toBeNull();
     expect(rewriteAdvice(statuses(60_001))).toBeNull();
+  });
+
+  it('recommends no rewrite again after one met fewer rules than its page', () => {
+    // Content test 2026-11-19: the Recommended rewrite took 10 of 15 met to 9.
+    const open = statuses(8_000, ['faq', 'summary', 'h2Answer', 'keywords']);
+    const last = { chars: 8_000, target: 8_000, kept: 0 };
+    expect(rewriteAdvice(open, { kept: 0, floor: 0, last })).toMatchObject({ reason: 'open' });
+    expect(rewriteAdvice(open, { kept: 0, floor: 0, last: { ...last, lowered: true } })).toBeNull();
+    expect(
+      rewriteAdvice(statuses(19_203), { kept: 0, floor: 0, last: { ...last, lowered: true } }),
+    ).toBeNull();
   });
 
   it("doesn't recommend shortening a page a rewrite can't bring under its Length", () => {
@@ -1347,5 +1528,20 @@ describe('My rules and text rules', () => {
   it('checks a rule with a number as a number, the rest by AI', () => {
     expect(textRuleCheck('Use at least 3 images')).toBe('numberCheck');
     expect(textRuleCheck('Mention free shipping')).toBe('aiCheck');
+  });
+});
+
+describe('lengthRangeOf (Content test 2026-11-19, item 8)', () => {
+  const length = (current: string, on = true) => [{ rule: { key: 'length', on, current } }];
+
+  it('is the Length rule’s range, as the counter shows it', () => {
+    // "/3,000" beside a rule of 2,400–3,600: the counter shows the range.
+    expect(lengthRangeOf(length('3000'))).toEqual({ min: 2_400, max: 3_600 });
+    expect(lengthRangeOf(length('4,000-5,000'))).toEqual({ min: 4_000, max: 5_000 });
+  });
+
+  it('is none with the rule off or unread', () => {
+    expect(lengthRangeOf(length('3000', false))).toBeNull();
+    expect(lengthRangeOf([])).toBeNull();
   });
 });

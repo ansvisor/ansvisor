@@ -7,11 +7,15 @@ import {
   focusColumn,
   isHiddenKey,
   isNavArea,
+  isSeenKey,
   isoTime,
   isUuid,
   parseUserBrandState,
+  readSeenKeys,
   withHidden,
+  withoutHidden,
   withSeen,
+  withSeenKey,
   type FocusPin,
   type NavArea,
   type UserBrandState,
@@ -127,6 +131,43 @@ export async function markSeen(brandId: string, area: NavArea): Promise<UserBran
 }
 
 /**
+ * The person looked at a part of a page with its own dot (the Audit page's
+ * Auto-audit line or Opportunities tab), or opened an action: that dot
+ * clears for them (nav_seen's page keys). The time is the server's.
+ */
+export async function markPageSeen(brandId: string, key: string): Promise<UserBrandStateResult> {
+  if (!isUuid(brandId) || !isSeenKey(key)) return { ok: false, error: 'invalid' };
+  const at = new Date();
+  return keep(brandId, 'nav_seen', (current) => withSeenKey(current, key, at), `the ${key} visit`);
+}
+
+/**
+ * When the person last looked at each part of a page with its own dot, by
+ * its key; null when it can't be read, so no green or yellow compares with it.
+ */
+export async function readPageSeen(brandId: string): Promise<Record<string, string> | null> {
+  if (!isUuid(brandId)) return null;
+  try {
+    const who = await person();
+    if (!who) return null;
+    const { data, error } = await who.client
+      .from('user_brand_state')
+      .select('nav_seen')
+      .eq('user_id', who.userId)
+      .eq('brand_id', brandId)
+      .maybeSingle();
+    if (error) {
+      console.error('[user-brand-state] could not read the pages seen:', error.message);
+      return null;
+    }
+    return readSeenKeys(data?.nav_seen);
+  } catch (error) {
+    console.error('[user-brand-state] could not read the pages seen:', error);
+    return null;
+  }
+}
+
+/**
  * The actions the person keeps in Today's focus, in order: at most 3, each
  * once, with when it took its slot (now when not given). Empty clears it.
  */
@@ -152,9 +193,10 @@ export async function setFocus(
 /**
  * Hides a card for the person on the brand until `until`, or for good with
  * null: "Finish setting up" (setup), the first day's prompt check
- * (prompts_check), "New area to track" (topic:<key>) or a focus card
- * (skip:<action id>). `until` must be ahead. Cards whose time has passed
- * are dropped as it is kept.
+ * (prompts_check), "New area to track" (topic:<key>), a focus card
+ * (skip:<action id>); or keeps the Overview's goal band open
+ * (first-moves-open, the other way round: see FIRST_MOVES_OPEN). `until`
+ * must be ahead. Cards whose time has passed are dropped as it is kept.
  */
 export async function hideCard(
   brandId: string,
@@ -171,4 +213,15 @@ export async function hideCard(
     return { ok: false, error: 'invalid' };
   }
   return keep(brandId, 'hidden', (current) => withHidden(current, key, time, now), `card ${key}`);
+}
+
+/**
+ * Shows a card the person hid on the brand again (Today's "Getting started
+ * · 3 steps left" brings back "Finish setting up"). Its other hidden cards
+ * stay hidden.
+ */
+export async function showCard(brandId: string, key: string): Promise<UserBrandStateResult> {
+  if (!isUuid(brandId) || !isHiddenKey(key)) return { ok: false, error: 'invalid' };
+  const now = new Date();
+  return keep(brandId, 'hidden', (current) => withoutHidden(current, key, now), `card ${key}`);
 }

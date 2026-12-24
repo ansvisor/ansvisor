@@ -3,8 +3,21 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
-import type { CitationDomainRow, CitationsOverview } from '@/lib/actions/citations';
+import type {
+  CitationDomainRow,
+  CitationOutreach,
+  CitationsOverview,
+  CitationSocial,
+  CitationYoutube,
+} from '@/lib/actions/citations';
 import type { SourceCategory } from '@/lib/citations/classify';
+import { readSheetStatus, writeGoogleSheet } from '@/lib/integrations-client';
+import { emptyHeaders, prohibitedLabels, unnamedControls } from '@/lib/a11y-checks';
+
+vi.mock('@/lib/integrations-client', () => ({
+  readSheetStatus: vi.fn(async () => ({ ok: true, value: { configured: false, accountId: null } })),
+  writeGoogleSheet: vi.fn(),
+}));
 
 /**
  * The Citations page's Unique Domains KPI (follow-up to #1218): it counts the
@@ -12,17 +25,55 @@ import type { SourceCategory } from '@/lib/citations/classify';
  * unique URLs under it do (#745).
  */
 
-const { getCitationsOverview, getBrandFilterOptions, getCitationGaps } = vi.hoisted(() => ({
+const {
+  getCitationsOverview,
+  getBrandFilterOptions,
+  getCitationGaps,
+  getCitationOutreach,
+  getCitationYoutube,
+  getCitationYoutubePrompts,
+  getCitationDecay,
+  getCitationDecayDetail,
+  getCitationSocial,
+  getCitationSocialPrompts,
+  getCitationRedditCommunities,
+  getCitationClassTrend,
+  getCitationPositionSummary,
+  getTopics,
+  getBrandPrompts,
+} = vi.hoisted(() => ({
+  getCitationDecay: vi.fn(),
+  getCitationSocial: vi.fn(),
+  getCitationSocialPrompts: vi.fn(),
+  getCitationRedditCommunities: vi.fn(),
+  getCitationDecayDetail: vi.fn(),
+  getCitationYoutube: vi.fn(),
+  getCitationYoutubePrompts: vi.fn(),
+  getCitationClassTrend: vi.fn(async (): Promise<unknown> => null),
+  getCitationPositionSummary: vi.fn(async (): Promise<unknown> => null),
   getCitationsOverview: vi.fn(),
   getBrandFilterOptions: vi.fn(),
   getCitationGaps: vi.fn(),
+  getCitationOutreach: vi.fn(),
+  getTopics: vi.fn(async (): Promise<unknown[]> => []),
+  getBrandPrompts: vi.fn(async (): Promise<unknown[]> => []),
 }));
 vi.mock('@/lib/visibility-reads', () => ({
   getCitationsOverview,
   getCitationGaps,
+  getCitationOutreach,
+  getCitationYoutube,
+  getCitationYoutubePrompts,
+  getCitationDecay,
+  getCitationDecayDetail,
+  getCitationSocial,
+  getCitationSocialPrompts,
+  getCitationRedditCommunities,
+  getCitationClassTrend,
+  getCitationPositionSummary,
   brandHasCitations: vi.fn(async () => true),
-  getTopics: vi.fn(async () => []),
-  getBrandPrompts: vi.fn(async () => []),
+  getTopics,
+  getBrandPrompts,
   getBrandFilterOptions,
 }));
 vi.mock('@/stores/use-brand-store', () => ({
@@ -36,8 +87,14 @@ vi.mock('@/components/citations/add-competitor-button', () => ({
 }));
 vi.mock('next/dynamic', () => ({ default: () => () => null }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock('@/lib/white-label/export-name', () => ({
+  exportFileName: async (rest: string) => rest,
+}));
 
 const { default: CitationsPage } = await import('./page');
+const { ChatPageSetterContext, ChatPanelContext } =
+  await import('@/components/chat/panel/chat-panel-context');
+type ChatPanelState = import('@/components/chat/panel/chat-panel-context').ChatPanelState;
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -69,6 +126,50 @@ const overview = (urls: number): CitationsOverview => ({
   availableRegions: [],
 });
 
+// Competitor Gaps, read with the overview for Source classes (plan item 05).
+const noGaps = {
+  gapDomains: [],
+  byCompetitor: {},
+  competitors: [],
+  ourAnswerCount: 0,
+  totalAnswers: 0,
+  lowVisibility: false,
+};
+
+// The Outreach list (growth plan items 13–14), read when its tab opens.
+const outreachList: CitationOutreach = {
+  total: 3,
+  stores: 0,
+  rows: [
+    {
+      domain: 'reviews.example',
+      category: 'review',
+      answers: 4,
+      lastSeen: '2026-10-19T08:00:00+00:00',
+      competitors: ['Rival', 'Other Rival'],
+      pages: [
+        { url: 'https://reviews.example/best-tools', title: 'Best tools', answers: 3 },
+        { url: 'https://reviews.example/compare', title: '', answers: 1 },
+      ],
+      pageCount: 2,
+      prompts: [{ id: 'p1', text: 'best tool for teams', answers: 4 }],
+      promptCount: 1,
+    },
+  ],
+};
+
+const urlRow = (url: string, domain: string, category: SourceCategory) => ({
+  url,
+  domain,
+  category,
+  title: url,
+  models: ['gpt-5'],
+  totalCitations: 3,
+  resultsCiting: 2,
+  usagePct: 20,
+  articleType: null,
+});
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -83,6 +184,123 @@ async function render(scope: string, query = '') {
   });
 }
 
+const VIDEO = 'dQw4w9WgXcQ';
+const youtubeList: CitationYoutube = {
+  videos: [
+    {
+      videoId: VIDEO,
+      url: `https://www.youtube.com/watch?v=${VIDEO}`,
+      title: 'Running shoe guide',
+      citations: 8,
+      answers: 7,
+      models: ['gpt-5'],
+      urls: [`https://www.youtube.com/watch?v=${VIDEO}`, `https://youtu.be/${VIDEO}`],
+      isShort: false,
+    },
+  ],
+  pages: [
+    {
+      url: 'https://www.youtube.com/@Acme',
+      title: 'Acme',
+      channel: '@acme',
+      citations: 2,
+      answers: 2,
+      models: ['gpt-5'],
+    },
+  ],
+  totals: { citations: 10, results: 40 },
+};
+
+const DECAY_URL = 'https://acme.com/guides/waterproof-boots';
+const decayPage = (
+  url: string,
+  owner: 'you' | 'competitor' | 'other',
+  status: 'stopped' | 'fading',
+) => ({
+  url,
+  domain: new URL(url).hostname,
+  title: url === DECAY_URL ? 'How to waterproof boots' : null,
+  owner,
+  competitor: owner === 'competitor' ? 'Northpeak' : null,
+  status,
+  peakDay: '2026-12-04',
+  peakCitations: 19,
+  nowCitations: status === 'stopped' ? 0 : 6,
+  lastCited: '2026-12-13',
+  decline: status === 'stopped' ? 1 : 0.68,
+  days: 9,
+  daily: [2, null, 3, 0, 0],
+  peakIndex: 2,
+});
+const decayDetail = {
+  pairs: [
+    {
+      promptId: 'p1',
+      promptText: 'how to waterproof leather boots',
+      model: 'chatgpt-web',
+      before: 6,
+      now: 0,
+      lastCited: '2026-12-13',
+      answersSince: 9,
+      instead: [
+        {
+          url: 'https://northpeak.com/blog/boot-care',
+          domain: 'northpeak.com',
+          title: null,
+          citations: 5,
+          owner: 'competitor',
+          competitor: 'Northpeak',
+        },
+      ],
+    },
+    {
+      promptId: 'p2',
+      promptText: 'leather boots wet weather tips',
+      model: 'perplexity-web',
+      before: 2,
+      now: 1,
+      lastCited: '2026-12-21',
+      answersSince: null,
+      instead: [],
+    },
+  ],
+  prompts: 2,
+  platforms: 2,
+  stillCited: 1,
+};
+const decayList = {
+  status: 'ok',
+  window: { dayFrom: '2026-11-24', dayTo: '2026-12-23', adjusted: null },
+  pages: [
+    decayPage(DECAY_URL, 'you', 'stopped'),
+    decayPage('https://northpeak.com/blog/tents', 'competitor', 'fading'),
+  ],
+  totals: { pages: 2, yours: 1, lostPerWeek: 32 },
+};
+
+const THREAD = 'https://www.reddit.com/r/running/comments/abc123/acme_vs_rival/';
+const socialList: CitationSocial = {
+  posts: [
+    {
+      channel: 'reddit',
+      key: 'abc123',
+      url: THREAD,
+      title: 'Acme vs Rival for marathons?',
+      community: 'running',
+      citations: 6,
+      answers: 4,
+      models: ['gpt-5'],
+      urls: [THREAD, 'https://redd.it/abc123'],
+      isShort: false,
+    },
+  ],
+  pages: [],
+  trends: { reddit: { days: [1, 2, 3], last: 6, previous: 3 } },
+  shares: { reddit: { answers: 4, brand: 1, competitors: { c1: 2 } } },
+  communityTrends: { running: { days: [1, 2, 3], last: 6, previous: 0 } },
+  competitors: [{ id: 'c1', name: 'Rival' }],
+};
+
 function card(title: string): string {
   const cards = [...container.querySelectorAll('[data-slot="card"]')];
   const found = cards.find((c) => c.textContent?.startsWith(title));
@@ -92,7 +310,32 @@ function card(title: string): string {
 
 beforeEach(() => {
   getCitationsOverview.mockReset();
-  getCitationGaps.mockReset();
+  getCitationPositionSummary.mockReset();
+  getCitationPositionSummary.mockResolvedValue(null);
+  getCitationGaps.mockReset().mockResolvedValue(noGaps);
+  getCitationOutreach.mockReset().mockResolvedValue(outreachList);
+  getCitationYoutube.mockReset().mockResolvedValue(youtubeList);
+  getCitationDecay.mockReset().mockResolvedValue(decayList);
+  getCitationDecayDetail.mockReset().mockResolvedValue(decayDetail);
+  getCitationSocial.mockReset().mockResolvedValue(socialList);
+  getCitationSocialPrompts.mockReset().mockResolvedValue([
+    {
+      promptId: 'p1',
+      promptText: 'best marathon shoes',
+      answers: 3,
+      named: 1,
+      models: ['gpt-5'],
+    },
+  ]);
+  getCitationRedditCommunities
+    .mockReset()
+    .mockResolvedValue([{ name: 'running', answers: 4, brand: 1, competitors: { c1: 2 } }]);
+  getCitationYoutubePrompts
+    .mockReset()
+    .mockResolvedValue([{ promptId: 'p1', promptText: 'how to pick running shoes', answers: 3 }]);
+  getCitationYoutubePrompts
+    .mockReset()
+    .mockResolvedValue([{ promptId: 'p1', promptText: 'how to pick running shoes', answers: 3 }]);
   getBrandFilterOptions.mockReset().mockResolvedValue({
     regions: [],
     models: ['chatgpt-web', 'gpt-5-chat-latest', 'perplexity-web'],
@@ -106,6 +349,89 @@ afterEach(() => {
   act(() => root.unmount());
   container.remove();
   window.history.replaceState(null, '', '/');
+});
+
+describe('CitationsPage: filtered exports', () => {
+  it('exports the sources feeding the selected competitor with the columns of that view', async () => {
+    vi.mocked(readSheetStatus).mockResolvedValueOnce({
+      ok: true,
+      value: { configured: true, accountId: 'account-A' },
+    });
+    vi.mocked(writeGoogleSheet).mockResolvedValueOnce({
+      ok: true,
+      value: 'https://docs.google.com/spreadsheets/d/example/edit',
+    });
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationGaps.mockResolvedValue({
+      competitors: [{ id: 'rival', name: 'Rival' }],
+      gapDomains: [
+        {
+          domain: 'all.example',
+          category: 'editorial',
+          competitorAnswers: 3,
+          competitors: ['Rival'],
+          strength: 1,
+        },
+      ],
+      byCompetitor: {
+        rival: [
+          {
+            domain: 'rival.example',
+            category: 'forum',
+            answersFeeding: 2,
+            alsoCitesUs: false,
+            strength: 0.5,
+          },
+        ],
+      },
+    });
+    await render('all');
+    const click = (label: string) =>
+      act(async () =>
+        [...document.querySelectorAll('button')]
+          .find((b) => b.textContent === label || b.getAttribute('aria-label') === label)!
+          .click(),
+      );
+    await click('Competitor Gaps');
+    await click('By competitor');
+    // The competitor picker is named for screen readers (#3452).
+    expect(document.querySelector('[role="combobox"][aria-label="Competitor"]')).not.toBeNull();
+    await click(messages.sheets.export);
+    await click(messages.sheets.send);
+    expect(writeGoogleSheet).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({
+        values: [
+          ['domain', 'category', 'answers_feeding', 'also_cites_brand', 'strength'],
+          ['rival.example', 'forum', 2, false, 0.5],
+        ],
+      }),
+    );
+  });
+});
+
+describe('CitationsPage: opened with no filters', () => {
+  it('opens on every source and the URLs tab, so the first screen has the pages AI cites', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    window.history.replaceState(null, '', '/dashboard/citations');
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <CitationsPage />
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(getCitationsOverview).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ sourceScope: 'all' }),
+    );
+    const selected = [...container.querySelectorAll('[role="tab"][aria-selected="true"]')].map(
+      (tab) => tab.textContent,
+    );
+    expect(selected.some((text) => text?.startsWith('URLs'))).toBe(true);
+    // The default stays out of the address; Brand is written when picked.
+    expect(window.location.search).not.toContain('scope=');
+  });
 });
 
 describe('CitationsPage: Unique Domains', () => {
@@ -130,6 +456,39 @@ describe('CitationsPage: Unique Domains', () => {
     getCitationsOverview.mockResolvedValue(overview(12));
     await render('third_party');
     expect(card('Unique Domains')).toBe('Unique Domains212 unique URLs');
+  });
+});
+
+describe('CitationsPage: Citation position (#3646)', () => {
+  it("shows the site's average rank among sources, its change and each platform's", async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationPositionSummary.mockResolvedValue({
+      avg: 2.3,
+      previous: 3.1,
+      delta: 0.8,
+      answers: 12,
+      platforms: [
+        { platform: 'chatgpt-web', avg: 1.5, previous: null, delta: null, answers: 8 },
+        { platform: 'gemini-web', avg: 4, previous: null, delta: null, answers: 4 },
+      ],
+    });
+    await render('own');
+    await act(async () => {});
+    expect(getCitationPositionSummary).toHaveBeenCalledWith(
+      'b1',
+      expect.not.objectContaining({ sourceScope: expect.anything() }),
+    );
+    const text = card('Citation position');
+    expect(text).toContain('#2.3');
+    expect(text).toContain('0.8');
+    expect(text).toContain('12 cited answers');
+  });
+
+  it('reads — when no answer cites the site', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationPositionSummary.mockResolvedValue(null);
+    await render('all');
+    expect(card('Citation position')).toContain('—');
   });
 });
 
@@ -222,5 +581,738 @@ describe('CitationsPage: a failed read', () => {
     await act(async () => retry()!.click());
     expect(getCitationGaps).toHaveBeenCalledTimes(2);
     expect(container.textContent).toContain('No gap domains for these filters');
+  });
+});
+
+// The owner's plan (2026-11-16, item 8): Chat's side panel sees the open tab and the page of
+// domains or URLs on screen, by their domain or address, with how many the table has.
+describe("CitationsPage: what Chat's side panel sees", () => {
+  it('tells the open tab and the rows on screen in the scope, by address first, then by domain', async () => {
+    getCitationsOverview.mockResolvedValue({
+      ...overview(2),
+      urlRows: [
+        {
+          url: 'https://acme.example/pricing',
+          domain: 'acme.example',
+          category: 'you',
+          title: 'Pricing',
+          models: ['gpt-5'],
+          totalCitations: 5,
+          resultsCiting: 3,
+          usagePct: 30,
+          articleType: null,
+        },
+        {
+          url: 'https://blog.acme.example/guide',
+          domain: 'blog.acme.example',
+          category: 'you',
+          title: '',
+          models: ['gpt-5'],
+          totalCitations: 2,
+          resultsCiting: 2,
+          usagePct: 20,
+          articleType: null,
+        },
+      ],
+    });
+    const setPage = vi.fn();
+    window.history.replaceState(null, '', '/dashboard/citations?scope=own');
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <ChatPageSetterContext.Provider value={setPage}>
+            <CitationsPage />
+          </ChatPageSetterContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(setPage.mock.lastCall![0].view).toEqual({
+      tab: 'urls',
+      rows: [
+        { ref: 'https://acme.example/pricing', label: 'Pricing' },
+        { ref: 'https://blog.acme.example/guide', label: 'https://blog.acme.example/guide' },
+      ],
+      total: 2,
+    });
+    // Each platform's mark is an image with its name, and every control and
+    // header has a name a screen reader reads (#3452).
+    expect(container.querySelector('[role="img"][aria-label="ChatGPT"]')).not.toBeNull();
+    expect(prohibitedLabels(container)).toEqual([]);
+    expect(unnamedControls(document.body)).toEqual([]);
+    expect(emptyHeaders(container)).toEqual([]);
+    const domains = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find((tab) =>
+      tab.textContent?.startsWith('Domains'),
+    )!;
+    await act(async () => domains.click());
+    expect(setPage.mock.lastCall![0].view).toEqual({
+      tab: 'domains',
+      rows: [
+        { ref: 'acme.example', label: 'acme.example' },
+        { ref: 'blog.acme.example', label: 'blog.acme.example' },
+      ],
+      total: 2,
+    });
+  });
+});
+
+describe('CitationsPage: Export CSV', () => {
+  const exportIcon = () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="Export CSV"]')!;
+
+  it('is an icon named on hover, open on every tab', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await render('all');
+    const icon = exportIcon();
+    // An icon: its name is its aria-label, which its tooltip repeats.
+    expect(icon.textContent).toBe('');
+    expect(icon.closest('[data-slot="header-icon-action"]')).not.toBeNull();
+    expect(icon.disabled).toBe(false);
+    expect(icon.hasAttribute('aria-describedby')).toBe(false);
+  });
+});
+
+// Source Types left the card: Source classes above it holds the same shares
+// (owner, 12 Dec 2026). Every tab left exports.
+describe('CitationsPage: Top Sources tabs', () => {
+  it('lists Domains, URLs, Competitor Gaps, Outreach list, YouTube, Social and Decay', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await render('all');
+    const tabs = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].map(
+      (tab) => tab.textContent,
+    );
+    expect(tabs.slice(-5)).toEqual([
+      messages.citations.page.tabGaps,
+      messages.citations.page.tabOutreach,
+      messages.citations.page.tabYoutube,
+      messages.citations.page.tabSocial,
+      messages.citations.decay.tab,
+    ]);
+    expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabDomains))).toBe(true);
+    expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabUrls))).toBe(true);
+    expect(tabs).not.toContain('Source Types');
+  });
+});
+
+// The redesign's first screen: compact filters ("Topic: All"), then a summary strip
+// ending with Ask why in Chat, as on Visibility's Overview.
+describe('CitationsPage: the filters and the summary strip', () => {
+  const filter = (name: string) =>
+    container.querySelector<HTMLElement>(`[data-slot$="-trigger"][aria-label="${name}"]`);
+  const strip = () => container.querySelector<HTMLElement>('section[aria-label="Summary"]');
+  const askWhy = () =>
+    container.querySelector<HTMLButtonElement>('[data-action="citations.askWhy"]');
+  const LINE =
+    '40 citations across 10 tracked results · 5 domains · the most cited source is ' +
+    'acme.example (40.0%)';
+
+  async function renderWithPanel(panel: ChatPanelState | null) {
+    window.history.replaceState(null, '', '/dashboard/citations');
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <ChatPanelContext.Provider value={panel}>
+            <CitationsPage />
+          </ChatPanelContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+  }
+  const panelOf = (open: boolean) =>
+    ({ available: true, open, fill: vi.fn(), toggle: vi.fn() }) as unknown as ChatPanelState;
+
+  it('are compact buttons named Topic, Prompt, Platform and Region, showing All', async () => {
+    getTopics.mockResolvedValueOnce([{ id: 't1', name: 'Espresso' }]);
+    getBrandPrompts.mockResolvedValueOnce([{ id: 'p1', text: 'Best espresso beans?' }]);
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await render('all');
+    const names = ['Topic', 'Prompt', 'Platform', 'Region'];
+    for (const name of names) {
+      const button = filter(name)!;
+      expect(button, name).not.toBeNull();
+      expect(button.textContent!.startsWith(`${name}:All`), name).toBe(true);
+      expect(button.className).toContain('h-8');
+    }
+    // In that order, with no label above them.
+    expect(
+      [...container.querySelectorAll('[data-slot$="-trigger"][aria-label]')]
+        .map((b) => b.getAttribute('aria-label'))
+        .filter((name) => names.includes(name!)),
+    ).toEqual(names);
+    const labels = [...container.querySelectorAll('label')].map((l) => l.textContent);
+    expect(labels).not.toContain('Platform');
+    expect(labels).not.toContain('Prompt');
+  });
+
+  it('sums up the citations, the domains and the source cited most', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await renderWithPanel(null);
+    expect(strip()!.textContent).toBe(LINE);
+    // Under the filters, before the cards.
+    expect(
+      strip()!.compareDocumentPosition(container.querySelector('[data-slot="card"]')!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // No Ask why where Chat's panel isn't.
+    expect(askWhy()).toBeNull();
+  });
+
+  it('ends with Ask why in Chat, which opens Chat with the question and the line, unsent', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    const panel = panelOf(false);
+    await renderWithPanel(panel);
+    const button = askWhy()!;
+    expect(button.textContent).toBe('Ask why in Chat');
+    expect(strip()!.lastElementChild).toBe(button);
+    await act(async () => button.click());
+    expect(panel.fill).toHaveBeenCalledWith(`Why did our citations change? ${LINE}`);
+    expect(panel.toggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('sits on the dark goal card, as Mentions does, with no shining button', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await renderWithPanel(panelOf(false));
+    expect(strip()!.hasAttribute('data-goal-card')).toBe(true);
+    expect(strip()!.querySelectorAll('.glow-shine')).toHaveLength(0);
+  });
+
+  it('leaves an open panel open', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    const panel = panelOf(true);
+    await renderWithPanel(panel);
+    await act(async () => askWhy()!.click());
+    expect(panel.fill).toHaveBeenCalledTimes(1);
+    expect(panel.toggle).not.toHaveBeenCalled();
+  });
+
+  it('takes the domains and the top source within the source choice, as Unique Domains does', async () => {
+    getCitationsOverview.mockResolvedValue({
+      ...overview(7),
+      rows: [
+        { ...row('reddit.com', 'forum'), totalCitations: 30, usagePct: 70 },
+        row('acme.example', 'you'),
+        row('blog.acme.example', 'you'),
+      ],
+    });
+    await render('own');
+    expect(strip()!.textContent).toBe(
+      '40 citations across 10 tracked results · 2 domains · the most cited source is ' +
+        'acme.example (40.0%)',
+    );
+  });
+
+  it('is left out while there are no citations', async () => {
+    getCitationsOverview.mockResolvedValue({
+      ...overview(0),
+      rows: [],
+      totals: { domains: 0, urls: 0, citations: 0, results: 0, avgCitationsPerResult: 0 },
+    });
+    await render('all');
+    expect(strip()).toBeNull();
+  });
+});
+
+describe('CitationsPage: the Domains and URLs search', () => {
+  it('narrows the domains to those whose address has the search, and keeps it in the address', async () => {
+    getCitationsOverview.mockResolvedValue(overview(0));
+    await render('all', '&q=reddit');
+    const input = container.querySelector<HTMLInputElement>('input[type="search"]');
+    expect(input?.value).toBe('reddit');
+    const domainsTab = [...container.querySelectorAll('[role="tab"]')].find((tab) =>
+      tab.textContent?.startsWith('Domains'),
+    );
+    expect(domainsTab?.textContent).toBe('Domains (1)');
+    expect(window.location.search).toContain('q=reddit');
+    // The search narrows the tables only: the cards still count every domain.
+    expect(card('Unique Domains')).toContain('5');
+  });
+
+  it('counts the matching URLs on the URLs tab while searching, all of them otherwise', async () => {
+    getCitationsOverview.mockResolvedValue({
+      ...overview(31),
+      urlRows: [
+        urlRow('https://reddit.com/r/coffee', 'reddit.com', 'forum'),
+        urlRow('https://techcrunch.com/beans', 'techcrunch.com', 'editorial'),
+      ],
+    });
+    await render('all', '&q=reddit');
+    const tab = () =>
+      [...container.querySelectorAll('[role="tab"]')].find((t) => t.textContent?.startsWith('URLs'))
+        ?.textContent;
+    expect(tab()).toBe('URLs (1)');
+    const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      set.call(input, '');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(tab()).toBe('URLs (31)');
+  });
+
+  it('says when nothing matches, and clears the search', async () => {
+    getCitationsOverview.mockResolvedValue(overview(0));
+    await render('all', '&q=nowhere');
+    expect(container.textContent).toContain('Nothing matches “nowhere”');
+    const clear = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Clear search',
+    );
+    await act(async () => clear!.click());
+    expect(container.textContent).not.toContain('Nothing matches');
+    expect(window.location.search).not.toContain('q=');
+  });
+});
+
+// Development plan, item 05: five classes over the eight source types, a click
+// listing a class's sites, and the forums and review sites of every market.
+describe('CitationsPage: Source classes', () => {
+  const gaps = {
+    ...noGaps,
+    gapDomains: [
+      {
+        domain: 'techcrunch.com',
+        category: 'editorial' as const,
+        competitorAnswers: 3,
+        competitors: ['Rival'],
+        strength: 1,
+      },
+    ],
+  };
+  const classCard = (name: string) =>
+    container.querySelector<HTMLButtonElement>(`button[data-source-class="${name}"]`)!;
+  const selectedTab = () =>
+    container.querySelector('[role="tab"][aria-selected="true"]')?.textContent ?? '';
+
+  it("shows each class's share of the citations, a site on Competitor Gaps under Gap", async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    getCitationGaps.mockResolvedValue(gaps);
+    await render('all');
+    const section = container.querySelector('[data-slot="source-classes"]')!;
+    expect(section.textContent).toContain('Source classes');
+    expect(section.textContent).toContain('40 citations · 5 domains');
+    expect(
+      ['yours', 'earned', 'social', 'competitor', 'gap'].map(
+        (name) => classCard(name).querySelector('.text-2xl')?.textContent,
+      ),
+    ).toEqual(['40%', '0%', '20%', '20%', '20%']);
+    expect(classCard('yours').textContent).toContain('2 domains · 16 citations');
+    // A class with no site has nothing to list.
+    expect(classCard('earned').disabled).toBe(true);
+  });
+
+  it('draws the last 30 days by class, with the domains it classified, and how Yours moved', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    getCitationGaps.mockResolvedValue(gaps);
+    const day = (d: string, yours: number) => ({
+      day: d,
+      yours,
+      earned: 10 - yours,
+      social: 0,
+      competitor: 0,
+      gap: 0,
+    });
+    getCitationClassTrend.mockResolvedValueOnce({
+      dayTo: '2026-12-21',
+      days: [day('2026-11-22', 2), day('2026-12-21', 5)],
+    });
+    await render('all');
+    const [, , classes] = getCitationClassTrend.mock.calls.at(-1) as unknown as [
+      string,
+      unknown,
+      Record<string, string[]>,
+    ];
+    expect(classes.gap).toEqual(['techcrunch.com']);
+    const trend = container.querySelector('[data-slot="source-classes-trend"]')!;
+    expect(trend.textContent).toContain('Who AI cites over time');
+    expect(trend.querySelectorAll('[data-slot="source-classes-trend-day"]')).toHaveLength(30);
+    expect(trend.querySelector('[data-slot="source-classes-trend-yours"]')?.textContent).toBe(
+      'Yours +30 pts from the first week',
+    );
+  });
+
+  it('leaves the trend out when it cannot be read', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    getCitationGaps.mockResolvedValue(gaps);
+    await render('all');
+    expect(container.querySelector('[data-slot="source-classes"]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="source-classes-trend"]')).toBeNull();
+  });
+
+  it('lists a class on Domains, in a scope that holds it, until it is cleared', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationGaps.mockResolvedValue(gaps);
+    await render('own');
+    await act(async () => classCard('social').click());
+    expect(classCard('social').getAttribute('aria-pressed')).toBe('true');
+    expect(getCitationsOverview).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ sourceScope: 'all' }),
+    );
+    expect(selectedTab()).toBe('Domains (1)');
+    const chip = container.querySelector<HTMLButtonElement>('button[data-class-filter="social"]')!;
+    expect(chip.textContent).toBe('Class: Social');
+    // The cards above the table still count every domain.
+    expect(card('Unique Domains')).toContain('5');
+
+    await act(async () => chip.click());
+    expect(selectedTab()).toBe('Domains (5)');
+    expect(container.querySelector('button[data-class-filter]')).toBeNull();
+  });
+
+  it('opens Competitor Gaps for Gap', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    getCitationGaps.mockResolvedValue(gaps);
+    await render('all');
+    await act(async () => classCard('gap').click());
+    expect(selectedTab()).toBe('Competitor Gaps');
+    expect(container.textContent).toContain('techcrunch.com');
+  });
+
+  it('says when the gaps it needs could not be read, and reads them again', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    getCitationGaps.mockRejectedValueOnce(new Error('statement timeout'));
+    await render('all');
+    const section = () => container.querySelector('[data-slot="source-classes"]')!;
+    expect(section().textContent).toContain("Couldn't read the competitor gaps the classes need.");
+    const again = [...section().querySelectorAll('button')].find(
+      (b) => b.textContent === 'Try again',
+    )!;
+    await act(async () => again.click());
+    expect(getCitationGaps).toHaveBeenCalledTimes(2);
+    expect(classCard('yours')).not.toBeNull();
+  });
+
+  it('lists the forums and review sites of the markets answered from, with their citations', async () => {
+    getCitationsOverview.mockResolvedValue({
+      ...overview(31),
+      rows: [...overview(31).rows, row('eksisozluk.com', 'forum')],
+      availableRegions: ['TR'],
+    });
+    await render('all');
+    const market = container.querySelector('[data-slot="market-ugc"] [data-market="tr"]')!;
+    const sites = [...market.querySelectorAll('li')].map((li) => li.textContent);
+    expect(sites).toEqual([
+      'eksisozluk.comForum8 citations',
+      'forum.donanimhaber.comForumNot cited',
+      'kizlarsoruyor.comForumNot cited',
+      'sikayetvar.comReview siteNot cited',
+    ]);
+  });
+
+  it('shows no market card for a brand answered from nowhere it has a list for', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await render('all');
+    expect(container.querySelector('[data-slot="market-ugc"]')).toBeNull();
+  });
+});
+
+/**
+ * Citations › Outreach list (growth plan items 13–14): read only once its tab
+ * opens, with Competitor Gaps' filters; a failed read says so with Retry; and
+ * Export CSV downloads every site with its pages' addresses.
+ */
+describe('CitationsPage: Outreach list', () => {
+  const tab = () =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (el) => el.textContent === 'Outreach list',
+    )!;
+  const retry = () =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === 'Retry');
+
+  it('is read when its tab opens, with the gaps filters, and lists the sites', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    expect(getCitationOutreach).not.toHaveBeenCalled();
+
+    await act(async () => tab().click());
+    expect(getCitationOutreach).toHaveBeenCalledTimes(1);
+    expect(getCitationOutreach).toHaveBeenCalledWith('b1', getCitationGaps.mock.lastCall![1]);
+    const row = container.querySelector('[data-outreach-domain="reviews.example"]')!;
+    expect(row.textContent).toContain('Best tools');
+    expect(row.textContent).toContain('best tool for teams');
+    expect(container.textContent).toContain('Top 1 of 3 sites');
+    // Only Domains and URLs follow the source buttons.
+    const scope = `[role="group"][aria-label="${messages.common.sources}"]`;
+    expect(container.querySelector(scope)).toBeNull();
+  });
+
+  it('says a failed read with Retry, and reads it again', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationOutreach.mockRejectedValueOnce(new Error('statement timeout'));
+    await render('all');
+    await act(async () => tab().click());
+    expect(container.textContent).toContain("Couldn't load the outreach list");
+
+    await act(async () => retry()!.click());
+    expect(getCitationOutreach).toHaveBeenCalledTimes(2);
+    expect(container.querySelector('[data-outreach-domain="reviews.example"]')).not.toBeNull();
+    expect(retry()).toBeUndefined();
+  });
+
+  it("downloads every site with its pages' addresses and its prompts", async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    let blob: Blob | null = null;
+    const saved: Array<{ name: string; blob: Blob }> = [];
+    const created = URL.createObjectURL;
+    const revoked = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn((b: Blob) => ((blob = b), 'blob:outreach'));
+    URL.revokeObjectURL = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      saved.push({ name: this.download, blob: blob! });
+    });
+    try {
+      await render('all');
+      await act(async () => tab().click());
+      const icon = container.querySelector<HTMLButtonElement>('button[aria-label="Export CSV"]')!;
+      expect(icon.disabled).toBe(false);
+      await act(async () => icon.click());
+
+      expect(saved).toHaveLength(1);
+      expect(saved[0].name).toMatch(/^acme_citations_outreach_\d{4}-\d{2}-\d{2}\.csv$/);
+      const text = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.readAsText(saved[0].blob);
+      });
+      expect(text).toBe(
+        [
+          'domain,category,answers,last_seen,competitors,page_count,page_urls,prompt_count,prompts',
+          'reviews.example,review,4,2026-10-19,Rival; Other Rival,2,' +
+            '"https://reviews.example/best-tools\nhttps://reviews.example/compare",1,best tool for teams',
+        ].join('\n'),
+      );
+      expect(text).not.toMatch(/e-?mail|contact/i);
+    } finally {
+      click.mockRestore();
+      URL.createObjectURL = created;
+      URL.revokeObjectURL = revoked;
+    }
+  });
+});
+
+/**
+ * Citations › YouTube (#3535): read only once its tab opens, with Competitor
+ * Gaps' filters; a video's prompts are read when its row is shown; a failed
+ * read says so with Retry.
+ */
+describe('CitationsPage: YouTube', () => {
+  const tab = () =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (el) => el.textContent === 'YouTube',
+    )!;
+  const button = (label: string) =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === label);
+
+  it('is read when its tab opens, and lists the videos with their prompts on Show', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    expect(getCitationYoutube).not.toHaveBeenCalled();
+
+    await act(async () => tab().click());
+    expect(getCitationYoutube).toHaveBeenCalledTimes(1);
+    expect(getCitationYoutube).toHaveBeenCalledWith('b1', getCitationGaps.mock.lastCall![1]);
+    const row = container.querySelector(`[data-youtube-video="${VIDEO}"]`)!;
+    expect(row.textContent).toContain('Running shoe guide');
+    expect(row.textContent).toContain('2 addresses');
+    expect(container.textContent).toContain('1 video and 1 other page cited');
+    expect(getCitationYoutubePrompts).not.toHaveBeenCalled();
+
+    await act(async () => button('Show')!.click());
+    expect(getCitationYoutubePrompts).toHaveBeenCalledWith(
+      'b1',
+      VIDEO,
+      getCitationGaps.mock.lastCall![1],
+    );
+    expect(container.textContent).toContain('how to pick running shoes');
+    expect(container.textContent).toContain('3 answers');
+
+    // Hidden and shown again: read once.
+    await act(async () => button('Hide')!.click());
+    await act(async () => button('Show')!.click());
+    expect(getCitationYoutubePrompts).toHaveBeenCalledTimes(1);
+
+    await act(async () => button('Channels & pages')!.click());
+    expect(container.textContent).toContain('@acme');
+    expect(unnamedControls(container)).toEqual([]);
+    expect(emptyHeaders(container)).toEqual([]);
+  });
+
+  it('says a failed read with Retry, and reads it again', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationYoutube.mockRejectedValueOnce(new Error('statement timeout'));
+    await render('all');
+    await act(async () => tab().click());
+    expect(container.textContent).toContain("Couldn't load the YouTube citations");
+
+    await act(async () => button('Retry')!.click());
+    expect(getCitationYoutube).toHaveBeenCalledTimes(2);
+    expect(container.querySelector(`[data-youtube-video="${VIDEO}"]`)).not.toBeNull();
+  });
+});
+
+/**
+ * Citations › Decay (#3648): read only once its tab opens, with the tab's
+ * filters; Yours and Competitors narrow the list; a failed read says so with
+ * Retry.
+ */
+describe('CitationsPage: Decay', () => {
+  const tab = () =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (el) => el.textContent === 'Decay',
+    )!;
+  const button = (label: string) =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === label);
+  const rows = () =>
+    [...container.querySelectorAll<HTMLElement>('[data-decay-page]')].map(
+      (el) => el.dataset.decayPage,
+    );
+
+  it('is read when its tab opens, and lists the pages that lost citations', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    expect(getCitationDecay).not.toHaveBeenCalled();
+
+    await act(async () => tab().click());
+    expect(getCitationDecay).toHaveBeenCalledTimes(1);
+    expect(getCitationDecay).toHaveBeenCalledWith('b1', getCitationGaps.mock.lastCall![1]);
+    expect(rows()).toEqual([DECAY_URL, 'https://northpeak.com/blog/tents']);
+    const row = container.querySelector(`[data-decay-page="${DECAY_URL}"]`)!;
+    expect(row.textContent).toContain('How to waterproof boots');
+    expect(row.textContent).toContain('Stopped');
+    expect(row.textContent).toContain('−100%');
+    expect(container.textContent).toContain('2 pages lost citations');
+    expect(container.textContent).toContain('Northpeak');
+
+    await act(async () => button('Yours')!.click());
+    expect(rows()).toEqual([DECAY_URL]);
+    await act(async () => button('Competitors')!.click());
+    expect(rows()).toEqual(['https://northpeak.com/blog/tents']);
+    expect(unnamedControls(container)).toEqual([]);
+    expect(emptyHeaders(container)).toEqual([]);
+  });
+
+  it("opens a page's details on its row: where it stopped, and what is cited there now", async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    await act(async () => tab().click());
+    expect(getCitationDecayDetail).not.toHaveBeenCalled();
+
+    const row = container.querySelector<HTMLElement>(`[data-decay-page="${DECAY_URL}"]`)!;
+    await act(async () => row.click());
+    expect(getCitationDecayDetail).toHaveBeenCalledWith(
+      'b1',
+      DECAY_URL,
+      getCitationGaps.mock.lastCall![1],
+    );
+    const drawer = document.body.querySelector<HTMLElement>('[data-decay-where]')!;
+    expect(drawer.textContent).toContain('Where it stopped');
+    expect(drawer.textContent).toContain('2 prompts · 2 platforms · still cited on 1');
+    expect(drawer.textContent).toContain('how to waterproof leather boots');
+    expect(drawer.textContent).toContain('6 → 0');
+    expect(drawer.textContent).toContain('northpeak.com/blog/boot-care');
+    expect(drawer.textContent).toContain('Northpeak');
+    expect(drawer.textContent).toContain('Still cited');
+  });
+
+  it('says why when the rule cannot judge', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationDecay.mockResolvedValue({
+      ...decayList,
+      status: 'notEnoughDays',
+      pages: [],
+      totals: { pages: 0, yours: 0, lostPerWeek: 0 },
+    });
+    await render('all');
+    await act(async () => tab().click());
+    expect(container.textContent).toContain('Not enough tracking days yet');
+  });
+
+  it('says a failed read with Retry, and reads it again', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationDecay.mockRejectedValueOnce(new Error('statement timeout'));
+    await render('all');
+    await act(async () => tab().click());
+    expect(container.textContent).toContain("Couldn't load the citation decay");
+
+    await act(async () => button('Retry')!.click());
+    expect(getCitationDecay).toHaveBeenCalledTimes(2);
+    expect(rows()).toHaveLength(2);
+  });
+});
+
+/**
+ * Citations › Social (#3647): read only once its tab opens, with Competitor
+ * Gaps' filters and the cited channels' domains from the overview; a post's
+ * prompts when shown; Reddit's community shares when Communities opens.
+ */
+describe('CitationsPage: Social', () => {
+  const tab = () =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (el) => el.textContent === 'Social',
+    )!;
+  const button = (label: string) =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === label);
+
+  it('is read when its tab opens, and lists the channels, posts and communities', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    expect(getCitationSocial).not.toHaveBeenCalled();
+
+    await act(async () => tab().click());
+    expect(getCitationSocial).toHaveBeenCalledTimes(1);
+    expect(getCitationSocial).toHaveBeenCalledWith('b1', getCitationGaps.mock.lastCall![1], {
+      reddit: ['reddit.com'],
+    });
+    const channel = container.querySelector('[data-social-channel="reddit"]')!;
+    expect(channel.textContent).toContain('Reddit');
+    expect(channel.textContent).toContain('▲ 100%');
+    expect(channel.textContent).toContain('25%');
+    expect(container.textContent).toContain('8 citations from 1 channel');
+    expect(unnamedControls(container)).toEqual([]);
+    expect(emptyHeaders(container)).toEqual([]);
+
+    await act(async () =>
+      container.querySelector<HTMLElement>('[aria-label="Open Reddit"]')!.click(),
+    );
+    const post = container.querySelector('[data-social-post="reddit:abc123"]')!;
+    expect(post.textContent).toContain('Acme vs Rival for marathons?');
+    expect(post.textContent).toContain('Named in title');
+    expect(post.textContent).toContain('2 addresses');
+    expect(getCitationSocialPrompts).not.toHaveBeenCalled();
+
+    await act(async () => button('Show')!.click());
+    expect(getCitationSocialPrompts).toHaveBeenCalledWith(
+      'b1',
+      [THREAD, 'https://redd.it/abc123'],
+      getCitationGaps.mock.lastCall![1],
+    );
+    expect(container.textContent).toContain('best marathon shoes');
+    expect(container.textContent).toContain('Named you in 1');
+
+    expect(getCitationRedditCommunities).not.toHaveBeenCalled();
+    await act(async () => button('Communities')!.click());
+    expect(getCitationRedditCommunities).toHaveBeenCalledWith(
+      'b1',
+      getCitationGaps.mock.lastCall![1],
+      ['reddit.com'],
+    );
+    const community = container.querySelector('[data-reddit-community="running"]')!;
+    expect(community.textContent).toContain('r/running');
+    expect(community.textContent).toContain('New');
+    expect(community.textContent).toContain('25%');
+    expect(unnamedControls(container)).toEqual([]);
+    expect(emptyHeaders(container)).toEqual([]);
+  });
+
+  it('says a failed read with Retry, and reads it again', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationSocial.mockRejectedValueOnce(new Error('statement timeout'));
+    await render('all');
+    await act(async () => tab().click());
+    expect(container.textContent).toContain("Couldn't load the social citations");
+
+    await act(async () => button('Retry')!.click());
+    expect(getCitationSocial).toHaveBeenCalledTimes(2);
+    expect(container.querySelector('[data-social-channel="reddit"]')).not.toBeNull();
   });
 });

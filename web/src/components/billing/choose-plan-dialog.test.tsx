@@ -206,7 +206,7 @@ describe('ChoosePlanDialog', () => {
     expect(price('starter')).toBe('$49/mo');
     expect(price('growth')).toBe('$249/mo');
     expect(card('growth').textContent).toContain('Popular');
-    expect(card('starter').textContent).toContain('ChatGPT & Gemini tracking');
+    expect(card('starter').textContent).toContain('2 AI platforms');
     expect(card('starter').textContent).toContain('1x AI usage');
     expect(card('growth').textContent).toContain('5x AI usage');
     expect(card('growth').textContent).toContain('White-label reports & exports');
@@ -227,10 +227,10 @@ describe('ChoosePlanDialog', () => {
     expect(dialog().querySelector('[data-slot="card-note"]')?.textContent).toBe('Card required.');
 
     const custom = card('custom').textContent;
-    expect(custom).toContain('Starting at$499/mo');
+    expect(custom).toContain('Starting at$1,999/mo');
     expect(custom).toContain('Contact us');
     expect(custom).toContain('Custom AI usage, from 10x');
-    expect(custom).toContain('SSO / SAML and custom feature requests');
+    expect(custom).toContain('SSO / SAML on request, priority support and an SLA');
     expect(card('custom').querySelector('a')?.getAttribute('href')).toBe(
       'https://www.ansvisor.com/contact-us',
     );
@@ -271,7 +271,7 @@ describe('ChoosePlanDialog', () => {
     );
     expect(codeInput()).toBeNull();
     // The offer is on the cards, not by Monthly.
-    expect(choiceButton('month')?.textContent).toBe('Monthly');
+    expect(choiceButton('month')?.textContent).toBe('Monthly50% off 1st month');
     expect(price('starter')).toBe(
       'SAVE50: first month 50% offRegular price $49$24.50first monththen $49/mo',
     );
@@ -441,7 +441,9 @@ describe('ChoosePlanDialog', () => {
     expect(layers('starter')[1].textContent).toContain(
       'For small teams getting started with AI visibility',
     );
-    expect(layers('custom')[1].textContent).toContain('SSO / SAML and custom feature requests');
+    expect(layers('custom')[1].textContent).toContain(
+      'SSO / SAML on request, priority support and an SLA',
+    );
 
     await press(toggle());
     expect(toggle().textContent).toBe('Hide plan details');
@@ -487,7 +489,7 @@ describe('ChoosePlanDialog with the first-month offer on', () => {
       'SAVE50 · 50% off your first month',
     );
     // The offer is on the cards, not by Monthly.
-    expect(choiceButton('month')?.textContent).toBe('Monthly');
+    expect(choiceButton('month')?.textContent).toBe('Monthly50% off 1st month');
     expect(price('starter')).toContain('$24.50first month');
     expect(due('starter')).toBe('$24.50');
     expect(startButton('starter').textContent).toBe('Buy now');
@@ -575,7 +577,7 @@ describe('ChoosePlanDialog from the demo brand', () => {
     );
     expect(dialog().querySelector('h2')?.textContent).toBe('Use Ansvisor for your own brand');
     expect(dialog().textContent).toContain(demoBody);
-    expect(choices()).toEqual(['14-day trial', 'Monthly', 'YearlySave 20%']);
+    expect(choices()).toEqual(['7-day trial', 'Monthly50% off 1st month', 'YearlySave 20%']);
     // The demo is onboarding's way in, not a choice here.
     expect(dialog().querySelector('[data-choice="demo"]')).toBeNull();
     expect(choiceButton('month')?.getAttribute('aria-pressed')).toBe('true');
@@ -595,16 +597,33 @@ describe('ChoosePlanDialog from the demo brand', () => {
     await render({ demo: 'trial' });
     await choose('trial');
     expect(mode('starter')).toBe('trial');
-    expect(startButton('starter').textContent).toBe('Start 14-day free trial');
-    expect(startButton('growth').textContent).toBe('Start 14-day free trial');
-    // No offer with the trial: the plain price.
+    expect(startButton('starter').textContent).toBe('Start 7-day free trial');
+    expect(startButton('growth').textContent).toBe('Start 7-day free trial');
+    // The trial's card price stays the plan's; its terms carry the offer to the first paid month.
     expect(price('starter')).toBe('$49/mo');
     expect(due('starter')).toBe('$0');
-    expect(terms('starter')).toBe('Free until Nov 11, then $49/monthLimited AI usage for 14 days');
-    expect(terms('growth')).toBe('Free until Nov 11, then $249/monthLimited AI usage for 14 days');
+    expect(terms('starter')).toBe(
+      'Free until Nov 4, then $24.50 for your first month (SAVE50), then $49/monthLimited AI usage for 7 daysOr start now: $24.50 today with SAVE50',
+    );
+    expect(terms('growth')).toBe(
+      'Free until Nov 4, then $124.50 for your first month (SAVE50), then $249/monthLimited AI usage for 7 daysOr start now: $124.50 today with SAVE50',
+    );
   });
 
-  it('opens Checkout for the trial without the offer', async () => {
+  it('picks Monthly from the trial card’s start-now line', async () => {
+    await render({ demo: 'trial' });
+    await choose('trial');
+    await press(
+      dialog().querySelector<HTMLButtonElement>(
+        '[data-plan="starter"] [data-slot="start-now-offer"]',
+      )!,
+    );
+    expect(choiceButton('month')?.getAttribute('aria-pressed')).toBe('true');
+    expect(due('starter')).toBe('$24.50');
+    expect(startButton('starter').textContent).toBe('Buy now');
+  });
+
+  it('opens Checkout for the trial with the first-month offer, for its first paid month', async () => {
     await render({ demo: 'trial' });
     await choose('trial');
     await press(startButton('growth'));
@@ -614,6 +633,7 @@ describe('ChoosePlanDialog from the demo brand', () => {
       interval: 'month',
       returnTo: 'billing',
       mode: 'trial',
+      promotionCode: 'SAVE50',
     });
   });
 
@@ -683,7 +703,7 @@ describe('ChoosePlanDialog from the demo brand', () => {
     try {
       await render({ demo: 'trial' });
       expect(fetchMock).not.toHaveBeenCalled();
-      expect(choices()).toEqual(['14-day trial', 'Monthly', 'YearlySave 20%']);
+      expect(choices()).toEqual(['7-day trial', 'Monthly', 'YearlySave 20%']);
       expect(startButton('starter').textContent).toBe('Choose Starter');
       expect(due('starter')).toBe('$49');
       expect(terms('starter')).toBe('Full plan from day one');
@@ -714,7 +734,7 @@ describe("ChoosePlanDialog for a brand that isn't tracked yet", () => {
     expect(dialog().textContent).not.toContain('demo brand');
     expect(startButton('starter').textContent).toBe('Buy now');
     await choose('trial');
-    expect(startButton('starter').textContent).toBe('Start 14-day free trial');
+    expect(startButton('starter').textContent).toBe('Start 7-day free trial');
   });
 
   it('names the brand on screen', async () => {
@@ -755,22 +775,22 @@ describe("ChoosePlanDialog's AI usage hint", () => {
 });
 
 describe("ChoosePlanDialog's Chat points", () => {
-  it('lists Chat and Agent Center with the new Chat on, Full auto from Growth up', async () => {
+  it('lists Chat and Agents with the new Chat on, Full auto from Growth up', async () => {
     await render({ chatAgentic: true });
-    expect(card('starter').textContent).toContain('Chat and Agent Center');
+    expect(card('starter').textContent).toContain('Chat and Agents');
     expect(card('starter').textContent).not.toContain('Full auto');
     expect(card('growth').textContent).toContain(
-      'Chat and Agent CenterFull auto, with agents that publish on their own',
+      'Chat and AgentsFull auto, with agents that publish on their own',
     );
     // Custom's follow its AI usage.
     expect(card('custom').textContent).toContain(
-      'Custom AI usage, from 10xChat and Agent CenterFull auto, with agents that publish on their own',
+      'Custom AI usage, from 10xChat and AgentsFull auto, with agents that publish on their own',
     );
   });
 
   it('leaves them out with the new Chat off', async () => {
     await render();
-    expect(dialog().textContent).not.toContain('Chat and Agent Center');
+    expect(dialog().textContent).not.toContain('Chat and Agents');
     expect(dialog().textContent).not.toContain('Full auto');
   });
 });

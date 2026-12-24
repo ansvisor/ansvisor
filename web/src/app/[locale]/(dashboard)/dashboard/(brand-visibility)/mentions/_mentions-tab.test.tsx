@@ -5,9 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import { DEFAULT_MENTIONS_FILTERS } from '@/lib/mentions-filters';
 import { DEFAULT_MENTIONS_TABLE, type MentionRow, type MentionsList } from '@/lib/mentions-list';
-import type { Competitor } from '@/types';
+import type { Brand, Competitor } from '@/types';
 import { MentionsListTab } from './_mentions-tab';
+import { mentionPlatformLabel } from '@/lib/mentions-headline';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
+import { useBrandStore } from '@/stores/use-brand-store';
 
 const listMentions = vi.fn();
 const getMentionResponse = vi.fn();
@@ -83,7 +85,7 @@ const list = (over: Partial<MentionsList> = {}): MentionsList => ({
 });
 
 const competitors: Competitor[] = [
-  { id: 'c1', brandId: 'b1', name: 'Crema Club', domain: 'cremaclub.com' },
+  { id: 'c1', brandId: 'b1', name: 'Crema Club', domain: 'cremaclub.com', type: null },
 ];
 
 let container: HTMLDivElement;
@@ -181,6 +183,53 @@ describe('MentionsListTab', () => {
     expect(rows[1].textContent).toContain('—');
   });
 
+  // The redesign: the table's own choices are compact buttons too ("Sort: Newest").
+  it('shows its controls as compact buttons with their name and choice inside', async () => {
+    window.history.replaceState(null, '', '/dashboard/mentions?tab=mentions&with=c1');
+    listMentions.mockResolvedValue(list());
+    render(tab());
+    await settle();
+    const buttons = [...container.querySelectorAll<HTMLElement>('[role="combobox"]')];
+    // Each button's name, then its choice (then the select's arrow).
+    const shown = (b: HTMLElement) =>
+      `${b.textContent!.split(':')[0]}:${b.querySelector('[data-slot="select-value"]')!.textContent}`;
+    expect(buttons.map(shown)).toEqual([
+      'Sentiment:All',
+      'Co-mentioned:Crema Club',
+      'Group by:None',
+      'Sort:Newest',
+    ]);
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Sentiment',
+      'Co-mentioned',
+      'Group by',
+      'Sort',
+    ]);
+    expect(buttons.every((b) => b.className.includes('h-8'))).toBe(true);
+  });
+
+  // The owner's plan (2026-11-16, item 8): Chat's side panel sees the table too.
+  it("tells Chat's side panel its sort, and once read the answers on screen and how many match", async () => {
+    window.history.replaceState(null, '', '/dashboard/mentions?tab=mentions&sort=oldest');
+    listMentions.mockResolvedValue(list({ total: 240 }));
+    const onChatView = vi.fn();
+    render(tab({ onChatView }));
+    // Before the read: its sort alone.
+    expect(onChatView).toHaveBeenCalledWith({ sort: { key: 'oldest', dir: 'asc' } });
+    await settle();
+    expect(onChatView).toHaveBeenLastCalledWith({
+      sort: { key: 'oldest', dir: 'asc' },
+      rows: [
+        { ref: 'r1', label: 'Best espresso beans? · Gemini' },
+        { ref: 'r2', label: `Best espresso beans? · ${mentionPlatformLabel('claude')}` },
+      ],
+      total: 240,
+    });
+    act(() => root.unmount());
+    expect(onChatView).toHaveBeenLastCalledWith(null);
+    root = createRoot(container);
+  });
+
   it('heads each group with its name and size', async () => {
     window.history.replaceState(null, '', '/dashboard/mentions?tab=mentions&group=platform');
     listMentions.mockResolvedValue(
@@ -196,7 +245,7 @@ describe('MentionsListTab', () => {
     await settle();
     expect(
       [...container.querySelectorAll('tbody td[colspan]')].map((td) => td.textContent),
-    ).toEqual(['Gemini · 12 mentions', 'Claude · 1 mention']);
+    ).toEqual(['Gemini · 12 mentions', 'Claude API · 1 mention']);
   });
 
   it('opens the answer: header, excerpt, the full response marked, and typed citations', async () => {
@@ -509,6 +558,45 @@ describe('MentionsListTab', () => {
     const labels = [...drawer.querySelectorAll('button')].map((b) => b.textContent);
     expect(labels).toContain('Send to Action Center');
     expect(labels).not.toContain('Suggest content');
+  });
+
+  it('drops sentiment when staff turned the brand’s off (00622): filter, column and correction', async () => {
+    useBrandStore.setState({
+      brands: [{ id: 'b1', name: 'Acme Coffee', sentimentEnabled: false } as Brand],
+      activeBrandId: 'b1',
+    });
+    try {
+      // A link that still filters by sentiment reads every answer.
+      window.history.replaceState(null, '', '/dashboard/mentions?tab=mentions&sentiment=negative');
+      listMentions.mockResolvedValue(list());
+      getMentionResponse.mockResolvedValue({
+        response: 'Acme Coffee.',
+        citations: [],
+        override: null,
+      });
+      render(tab());
+      await settle();
+
+      expect(listMentions.mock.calls[0][2]).toMatchObject({ sentiment: '' });
+      const controls = [...container.querySelectorAll('[role="combobox"]')].map((b) =>
+        b.getAttribute('aria-label'),
+      );
+      expect(controls).not.toContain('Sentiment');
+      const headers = [...container.querySelectorAll('thead th')].map((th) => th.textContent);
+      expect(headers).not.toContain('Sentiment');
+      const row = container.querySelector('tbody tr[tabindex]') as HTMLElement;
+      expect(row.textContent).not.toContain('Negative');
+
+      await act(async () => {
+        row.click();
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      const drawer = document.body.querySelector('[role="dialog"]') as HTMLElement;
+      expect(drawer.textContent).not.toContain('Sentiment is wrong?');
+      expect(drawer.textContent).not.toContain('Negative');
+    } finally {
+      useBrandStore.setState({ brands: [], activeBrandId: null });
+    }
   });
 
   it('keeps its page when a read fails, and says so', async () => {

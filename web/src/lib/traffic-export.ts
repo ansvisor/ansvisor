@@ -30,13 +30,24 @@ import { ctrPct, impressionsRise } from '@/lib/traffic-google-pages';
 import { botName } from '@/lib/ai-bot-names';
 import { visitChange } from '@/lib/traffic-change';
 import { googleSourceStatus, snippetStateOf, type GoogleSourceStatus } from '@/lib/traffic-sources';
+import { isLedgerCapped, ledgerProofTag, ledgerTotal, type AiLedger } from '@/lib/ai-ledger';
+import {
+  OTHER_PLATFORM,
+  aiValueMode,
+  assistantRows,
+  orderAssistantRows,
+  perSession,
+  type TrafficAiValue,
+} from '@/lib/traffic-ai-value';
 
 /** Every section, in the page's order. */
 export const TRAFFIC_EXPORT_SECTIONS = [
   'kpis',
+  'aiValue',
   'trend',
   'platforms',
   'pages',
+  'ledger',
   'convertingPages',
   'buyerAnswers',
   'pageStatus',
@@ -53,8 +64,10 @@ export type TrafficExportSection = (typeof TRAFFIC_EXPORT_SECTIONS)[number];
 
 /** The tables that carry their own Excel / CSV buttons, as in the mockup. */
 export const TRAFFIC_TABLE_SECTIONS = [
+  'aiValue',
   'platforms',
   'pages',
+  'ledger',
   'convertingPages',
   'buyerAnswers',
   'pageStatus',
@@ -89,6 +102,10 @@ export interface TrafficExportData {
   pageStatus?: TrafficPages | null;
   /** Broken AI links, every page, with its suggested redirect (AT-012). */
   brokenLinks?: TrafficBrokenLinks | null;
+  /** Revenue (or demand) from AI by assistant, from Google Analytics (00570). */
+  aiValue?: TrafficAiValue | null;
+  /** The Revenue ledger's records, the newest first, as many as the export reads (00612). */
+  ledger?: AiLedger | null;
   /** Where AI visitors convert, every row (AT-014). */
   conversions?: TrafficConversions | null;
   /** Is AI taking Google clicks?, every page (AT-008). */
@@ -106,7 +123,7 @@ export interface TrafficExportData {
 }
 
 /** The reads an export leaves out when they fail, so the rest still exports. */
-export type UnreadSection = 'googleQueries' | 'bots';
+export type UnreadSection = 'googleQueries' | 'bots' | 'aiValue' | 'ledger';
 
 /** A sheet that is only a note. */
 function noteTable(label: ExportLabel, key: string, values?: Record<string, number>): ExportTable {
@@ -159,6 +176,91 @@ function kpis(data: TrafficExportData, label: ExportLabel): ExportTable {
       [label('metrics.topPlatform'), top ? getPlatformName(top.platform) : null, null],
       [label('metrics.topPlatformVisits'), top ? top.visits : null, null],
       [label('metrics.platforms'), s.platformBreakdown.length, null],
+    ],
+  };
+}
+
+/** A share as the export writes it: a percent with one decimal, or empty. */
+const pctOf = (part: number, whole: number) =>
+  whole > 0 ? Math.round((part / whole) * 1000) / 10 : null;
+const cents = (value: number | null) => (value === null ? null : Math.round(value * 100) / 100);
+
+/**
+ * Revenue from AI (or Demand from AI) by assistant, as the section's table
+ * shows it, with Google organic on the same days as the last row. Revenue
+ * is in the Google Analytics property's currency; the snippet's conversions
+ * are their own column, never added to key events.
+ */
+function aiValue(data: TrafficExportData, label: ExportLabel): ExportTable {
+  if (data.unread?.includes('aiValue')) return noteTable(label, 'notes.readFailed');
+  const value = data.aiValue;
+  const mode = value ? aiValueMode(value, { gaConnected: value.through !== null }) : 'none';
+  if (!value || mode === 'none') return noteTable(label, 'notes.noAiValue');
+  const assistant = (key: string) =>
+    key === OTHER_PLATFORM ? label('notes.otherAssistants') : getPlatformName(key);
+  // Orders from the snippet or the Shopify pixel: one row per assistant and
+  // currency, never one sum across currencies.
+  if (mode === 'snippetRevenue') {
+    return {
+      headers: [
+        label('columns.platform'),
+        label('columns.currency'),
+        label('columns.revenue'),
+        label('columns.orders'),
+      ],
+      rows: orderAssistantRows(value).flatMap((r): Cell[][] =>
+        r.revenue.length
+          ? r.revenue.map((a, i) => [
+              assistant(r.key),
+              a.currency,
+              cents(a.amount),
+              i === 0 ? r.orders : null,
+            ])
+          : [[assistant(r.key), null, null, r.orders]],
+      ),
+    };
+  }
+  const snippet = value.snippet !== null;
+  const rows = assistantRows(value, mode);
+  const figures = (f: {
+    sessions: number;
+    revenue: number;
+    transactions: number;
+    keyEvents: number;
+    keyEventSessions: number;
+  }): Cell[] => [
+    f.sessions,
+    cents(f.revenue),
+    f.transactions,
+    cents(perSession(f.revenue, f.sessions)),
+    f.keyEvents,
+    pctOf(f.keyEventSessions, f.sessions),
+  ];
+  return {
+    headers: [
+      label('columns.platform'),
+      label('columns.sessions'),
+      label('columns.revenue'),
+      label('columns.purchases'),
+      label('columns.revenuePerSession'),
+      label('columns.keyEvents'),
+      label('columns.conversionRate'),
+      ...(snippet ? [label('columns.snippetConversions')] : []),
+      label('columns.note'),
+    ],
+    rows: [
+      ...rows.map((r): Cell[] => [
+        assistant(r.platform),
+        ...figures(r),
+        ...(snippet ? [r.conversions] : []),
+        null,
+      ]),
+      [
+        label('notes.googleOrganic'),
+        ...figures(value.organic),
+        ...(snippet ? [null] : []),
+        label('notes.sameDays'),
+      ],
     ],
   };
 }
@@ -319,6 +421,78 @@ function brokenLinks(data: TrafficExportData, label: ExportLabel): ExportTable {
       label(`brokenStatuses.${row.status}`),
     ]),
   };
+}
+
+/** A proof's effect as the Actions list writes it, one decimal with its sign: "+7.3". */
+function signedPoints(effect: number): string {
+  const rounded = Math.round(effect * 10) / 10;
+  return `${rounded > 0 ? '+' : ''}${rounded.toFixed(1)}`;
+}
+
+/**
+ * The Revenue ledger (00612): every record the export read, the newest
+ * first. Each amount keeps its own currency, never summed here; Google
+ * Analytics' days have none, and its key-event days (00614) no amount.
+ * The change is the last one shipped on the record's page before it, with
+ * its action's code and its proof as the tab tags it (Proven, Measuring or
+ * No meaningful change). A range with more records than read says so, its
+ * numbers in the page's format.
+ */
+function ledgerTable(data: TrafficExportData, label: ExportLabel): ExportTable {
+  if (data.unread?.includes('ledger')) return noteTable(label, 'notes.readFailed');
+  const ledger = data.ledger;
+  if (!ledger || ledger.entries.length === 0) return noteTable(label, 'notes.noLedger');
+  const headers = [
+    label('columns.time'),
+    label('columns.record'),
+    label('columns.goal'),
+    label('columns.status'),
+    label('columns.platform'),
+    label('columns.page'),
+    label('columns.amount'),
+    label('columns.currency'),
+    label('columns.purchases'),
+    label('columns.keyEvents'),
+    label('columns.recordSource'),
+    label('columns.action'),
+    label('columns.shippedChange'),
+    label('columns.proof'),
+  ];
+  const rows = ledger.entries.map((e): Cell[] => {
+    const tag = ledgerProofTag(e.change);
+    return [
+      // Analytics' rows are whole days.
+      e.kind === 'ga_day' || e.kind === 'ga_key'
+        ? e.occurredAt.slice(0, 10)
+        : utcMinute(e.occurredAt),
+      label(`ledgerKinds.${e.kind}`),
+      e.label ?? e.goal,
+      e.status ? label(`ledgerStatuses.${e.status}`) : null,
+      e.aiSource ? getPlatformName(e.aiSource) : null,
+      e.landing,
+      cents(e.value),
+      e.currency,
+      e.purchases,
+      e.keyEvents,
+      label(`ledgerSources.${e.source}`),
+      e.change?.actionCode ?? null,
+      e.change?.title || null,
+      tag?.kind === 'proven'
+        ? label('notes.proven', { effect: signedPoints(tag.effect) })
+        : tag?.kind === 'measuring'
+          ? label('notes.measuring')
+          : tag?.kind === 'noChange'
+            ? label('notes.noMeaningfulChange')
+            : null,
+    ];
+  });
+  if (isLedgerCapped(ledger)) {
+    rows.push([
+      label('notes.ledgerCapped', { shown: ledger.entries.length, total: ledgerTotal(ledger) }),
+      ...headers.slice(1).map(() => null),
+    ]);
+  }
+  return { headers, rows };
 }
 
 /** A row's rate as a number, or why the page shows none (§5.4). */
@@ -573,12 +747,16 @@ export function trafficTable(
   switch (section) {
     case 'kpis':
       return kpis(data, label);
+    case 'aiValue':
+      return aiValue(data, label);
     case 'trend':
       return trend(data, label);
     case 'platforms':
       return platforms(data, label);
     case 'pages':
       return pages(data, label);
+    case 'ledger':
+      return ledgerTable(data, label);
     case 'convertingPages':
       return convertingPages(data, label);
     case 'buyerAnswers':

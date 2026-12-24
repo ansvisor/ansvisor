@@ -57,7 +57,9 @@ describe('PlaySection', () => {
     expect(text).toContain(
       'The topic is about your Coffee > Cold Brew category, whose page /collections/cold-brew is live with 12 products in stock.',
     );
-    expect(text).toContain('Write a best-of list · 60% of the AI searches');
+    expect(text).toContain('Write a best-of list · 3 of 5 prompts');
+    // The share of the searches picks the play, and isn't shown (owner, 2026-12-14).
+    expect(text).not.toContain('%');
   });
 
   it('suggests a buying guide next to a live category page with none yet, linking it', async () => {
@@ -87,7 +89,7 @@ describe('PlaySection', () => {
     const items = [...container.querySelectorAll('li')].map((li) => li.textContent);
     expect(items).toEqual([
       'Write a buying guide next to /collections/cold-brew: no page of yours guides shoppers to your Coffee > Cold Brew category yet. Link it to that page and the category’s best sellers.',
-      'Write a best-of list · 60% of the AI searches',
+      'Write a best-of list · 3 of 5 prompts',
     ]);
   });
 
@@ -114,6 +116,7 @@ describe('PlaySection', () => {
       reasons: [{ kind: 'intent', prompts: 2, of: 4, share: 0.5 }],
       supporting: [],
     });
-    expect(container.textContent).toContain('2 of 4 prompts ask to compare options');
+    expect(container.textContent).toContain('2 of 4 prompts ask to compare options.');
+    expect(container.textContent).not.toContain('%');
   });
 });

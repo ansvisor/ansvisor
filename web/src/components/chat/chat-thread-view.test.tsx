@@ -69,8 +69,39 @@ vi.mock('@/components/providers/ai-usage-provider', () => ({
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
+// "Add workspace page" (2026-12-05): its list is the menu's (workspace-pages.test.ts); here, one page.
+const TRACKED = vi.hoisted(() => ({
+  href: '/dashboard/prompts/tracked',
+  label: 'Tracked Prompts',
+}));
+vi.mock('./composer/workspace-page-picker', () => ({
+  WorkspacePagePicker: ({
+    onPick,
+    onOpen,
+  }: {
+    onPick: (page: typeof TRACKED) => void;
+    onOpen?: (page: typeof TRACKED) => void;
+  }) => (
+    <>
+      <button type="button" data-action="composer.addWorkspacePage" onClick={() => onPick(TRACKED)}>
+        Add workspace page
+      </button>
+      {onOpen && (
+        <button
+          type="button"
+          data-action="composer.openWorkspacePage"
+          onClick={() => onOpen(TRACKED)}
+        >
+          Open with Chat
+        </button>
+      )}
+    </>
+  ),
+}));
+
 const { ChatThreadView } = await import('./chat-thread-view');
 const { PageChipContext } = await import('./page-chip');
+const { ChatPanelContext } = await import('./panel/chat-panel-context');
 const { uploadChatFile } = await import('@/lib/chat/upload-client');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -190,7 +221,7 @@ describe('ChatThreadView', () => {
     await render();
     expect(box().rows).toBe(2);
     expect(container.querySelector('[data-action="composer.openMode"]')!.textContent).toBe(
-      'Ask me first ▾',
+      'Run mode:Ask me first ▾',
     );
     await type('Why did citations drop?');
     await enter();
@@ -418,6 +449,157 @@ describe('ChatThreadView', () => {
     });
   });
 
+  it('on Chat, sends the page picked with Add workspace page as its context; × takes it out', async () => {
+    await render();
+    const add = () => container.querySelector('[data-action="composer.addWorkspacePage"]');
+    expect(add()).not.toBeNull();
+    await act(async () => (add() as HTMLButtonElement).click());
+    // The pick is a chip, the box asks about it, and the picker steps aside.
+    expect(container.querySelector('[data-slot="composer-context"]')!.textContent).toContain(
+      'Tracked Prompts',
+    );
+    expect(box().placeholder).toContain('Ask about Tracked Prompts');
+    expect(add()).toBeNull();
+    await type('Which lost visibility?');
+    await enter();
+    const sent = calls.find((c) => c.url === '/api/chat/runs')!;
+    const body = JSON.parse(String(sent.init!.body));
+    expect(body.context).toEqual({
+      route: '/dashboard/prompts/tracked',
+      chips: [{ key: 'page', label: 'Tracked Prompts' }],
+    });
+    expect(body.origin).toBeUndefined();
+    await act(async () =>
+      (container.querySelector('[data-action="composer.removeChip"]') as HTMLButtonElement).click(),
+    );
+    expect(add()).not.toBeNull();
+  });
+
+  describe('Open with Chat (2026-12-05)', () => {
+    const panel = { setup: { enabled: true }, openChat: vi.fn(), show: vi.fn() };
+    async function renderInPanelProvider(enabled = true) {
+      await act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <RoleProvider role="admin">
+              <ChatPanelContext.Provider value={{ ...panel, setup: { enabled } } as never}>
+                <ChatThreadView
+                  thread={null}
+                  variant="home"
+                  defaultMode="ask_first"
+                  fullAutoOpen={false}
+                />
+              </ChatPanelContext.Provider>
+            </RoleProvider>
+          </NextIntlClientProvider>,
+        );
+      });
+    }
+    const open = () =>
+      container.querySelector<HTMLButtonElement>('[data-action="composer.openWorkspacePage"]');
+    beforeEach(() => {
+      panel.openChat.mockClear();
+      panel.show.mockClear();
+      nav.push.mockClear();
+    });
+
+    it('before a chat starts, opens the page with the panel as it opens there', async () => {
+      await renderInPanelProvider();
+      await act(async () => open()!.click());
+      expect(panel.show).toHaveBeenCalledOnce();
+      expect(panel.openChat).not.toHaveBeenCalled();
+      expect(nav.push).toHaveBeenCalledWith('/dashboard/prompts/tracked');
+    });
+
+    it('once the chat has started, opens the page with this chat in the panel', async () => {
+      await renderInPanelProvider();
+      await type('Why did citations drop?');
+      await enter();
+      await act(async () => open()!.click());
+      expect(panel.openChat).toHaveBeenCalledWith(CHAT);
+      expect(panel.show).not.toHaveBeenCalled();
+      expect(nav.push).toHaveBeenCalledWith('/dashboard/prompts/tracked');
+    });
+
+    it('after an answer about the picked page, offers to open it; Keep chatting here puts it away', async () => {
+      await renderInPanelProvider();
+      const card = () => container.querySelector('[data-slot="open-workspace-page-card"]');
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="composer.addWorkspacePage"]')!
+          .click(),
+      );
+      await type('Which lost visibility?');
+      await enter();
+      expect(card()!.textContent).toContain('Open Tracked Prompts with Chat beside it?');
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="openWorkspacePage.open"]')!
+          .click(),
+      );
+      expect(panel.openChat).toHaveBeenCalledWith(CHAT);
+      expect(nav.push).toHaveBeenCalledWith('/dashboard/prompts/tracked');
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="openWorkspacePage.keep"]')!
+          .click(),
+      );
+      expect(card()).toBeNull();
+    });
+
+    it('offers nothing under an answer to a question sent without a page', async () => {
+      await renderInPanelProvider();
+      await type('Why did citations drop?');
+      await enter();
+      expect(container.querySelector('[data-slot="open-workspace-page-card"]')).toBeNull();
+    });
+
+    it('is not offered with the side panel off for this person', async () => {
+      await renderInPanelProvider(false);
+      expect(open()).toBeNull();
+      await render();
+      expect(open()).toBeNull();
+    });
+  });
+
+  it('offers no workspace page in the side panel, nor where a page gives its own chips', async () => {
+    await render({ variant: 'panel', onConversation: vi.fn() });
+    expect(container.querySelector('[data-action="composer.addWorkspacePage"]')).toBeNull();
+    await render({ variant: 'dock', chips: [{ key: 'page', label: 'Suggestion' }] });
+    expect(container.querySelector('[data-action="composer.addWorkspacePage"]')).toBeNull();
+  });
+
+  it("sends the page's view with its chips, read as the message goes (the owner's plan, item 8)", async () => {
+    const view = {
+      tab: 'mentions',
+      sort: { key: 'oldest', dir: 'asc' as const },
+      rows: [{ ref: '11111111-1111-4111-8111-111111111111', label: 'Best coffee · ChatGPT' }],
+      total: 1,
+      query: { sort: 'oldest' },
+    };
+    const pageView = vi.fn((route?: string) =>
+      route === '/dashboard/mentions' ? view : undefined,
+    );
+    await render({
+      variant: 'panel',
+      onConversation: vi.fn(),
+      chips: [{ key: 'page', label: 'Mentions & Sentiment' }],
+      pageRoute: '/dashboard/mentions',
+      pageView,
+    });
+    // Nothing is read before the message goes.
+    expect(pageView).not.toHaveBeenCalled();
+    await type('What are these?');
+    await enter();
+    const sent = calls.find((c) => c.url === '/api/chat/runs')!;
+    expect(JSON.parse(String(sent.init!.body)).context).toEqual({
+      route: '/dashboard/mentions',
+      chips: [{ key: 'page', label: 'Mentions & Sentiment' }],
+      view,
+    });
+    expect(pageView).toHaveBeenCalledWith('/dashboard/mentions');
+  });
+
   it('puts its actions under a finished answer, In Files once filed, and what it made as cards', async () => {
     const thread = {
       conversationId: CHAT,
@@ -455,7 +637,7 @@ describe('ChatThreadView', () => {
     const bar = container.querySelector('[role="toolbar"][aria-label="Answer actions"]')!;
     expect(
       [...bar.querySelectorAll('[aria-label]')].map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Copy', 'Download', 'In Files', 'Open in Editor', 'Send to Actions']);
+    ).toEqual(['Copy', 'Download', 'In Files', 'Send to Action Center']);
     // What the run made shows as its card, its page open in the editor.
     const card = container.querySelector('[data-slot="deliverable-card"]')!;
     expect(card.getAttribute('aria-label')).toBe('Pricing FAQ');
@@ -959,6 +1141,30 @@ describe('ChatThreadView', () => {
     root = createRoot(container);
   });
 
+  it('says Waiting for your OK, not Answering, while the last run waits on an approval', async () => {
+    const thread = {
+      conversationId: CHAT,
+      title: 'Draft',
+      brandId: null,
+      mine: true,
+      messages: [
+        { role: 'user', text: 'Fix it', generatedAt: null, dataAsOf: null, timezone: null },
+        {
+          role: 'assistant',
+          text: '',
+          generatedAt: null,
+          dataAsOf: null,
+          timezone: 'UTC',
+          run: { runId: RUN, status: 'waiting', steps: [], fileId: null, deliverables: [] },
+        },
+      ],
+    } as unknown as ChatThread;
+    fetchMock.mockImplementationOnce(async () => new Response(stream([]), { status: 200 }));
+    await render({ thread, variant: 'dock' });
+    expect(container.textContent).toContain('Waiting for your OK');
+    expect(container.textContent).not.toContain('Answering');
+  });
+
   it('cancels a stream still open once the view goes', async () => {
     const thread = {
       conversationId: CHAT,
@@ -1035,15 +1241,18 @@ describe('ChatThreadView', () => {
     await type('Why did citations drop?');
     await enter();
     await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
-    const header = () => container.querySelector('[data-action="answer.toggleSteps"]')!;
-    expect(header().textContent).toContain('Reconnecting…');
+    const live = () => container.querySelector('[data-slot="run-live"]');
+    expect(live()!.textContent).toContain('Reconnecting…');
     expect(container.textContent).toContain('Two pages');
 
     await act(async () => new Promise((resolve) => setTimeout(resolve, 1100)));
     expect(calls.map((c) => c.url)).toContain(`/api/chat/runs/${RUN}/events?after=2`);
     expect(container.textContent).not.toContain('Reconnecting…');
     expect(container.textContent).toContain('Two pages lost most of it.');
-    expect(header().textContent).toContain('Read Citations');
+    expect(live()).toBeNull();
+    expect(container.querySelector('[data-action="answer.toggleSteps"]')!.textContent).toContain(
+      'Read Citations',
+    );
   });
 
   it('after a reload, shows the kept steps and keeps streaming from the run’s events', async () => {
@@ -1086,7 +1295,9 @@ describe('ChatThreadView', () => {
     });
     await render({ thread, variant: 'dock' });
     // The kept step shows while the events come.
-    expect(container.textContent).toContain('Read Citations');
+    expect(container.querySelector('[data-slot="run-live"]')!.textContent).toContain(
+      'Reading Citations…',
+    );
     expect(calls.map((c) => c.url)).toContain(`/api/chat/runs/${RUN}/events?after=0`);
     const frame = (e: ChatEvent) =>
       new TextEncoder().encode(`id: ${e.seq}\nevent: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`);
@@ -1105,6 +1316,55 @@ describe('ChatThreadView', () => {
     });
     expect(container.textContent).toContain('Two pages lost most of it.');
     expect(container.textContent).toContain('Generated Oct 30, 2026');
+  });
+
+  it('shows the same working state in the side panel: steps line on top, live line at the end', async () => {
+    const thread = {
+      conversationId: CHAT,
+      title: 'Citations',
+      brandId: null,
+      mine: true,
+      messages: [
+        { role: 'user', text: 'Find the drop', generatedAt: null, dataAsOf: null, timezone: null },
+        {
+          role: 'assistant',
+          text: 'Two pages lost most',
+          generatedAt: null,
+          dataAsOf: null,
+          timezone: 'UTC',
+          run: {
+            runId: RUN,
+            status: 'running',
+            steps: [
+              { n: 1, kind: 'read', label: 'Read Citations', status: 'done' },
+              { n: 2, kind: 'read', label: 'Read Mentions', status: 'running' },
+            ],
+            fileId: null,
+            deliverables: [],
+            summary: null,
+            errorReason: null,
+          },
+        },
+      ],
+    } as unknown as ChatThread;
+    fetchMock.mockImplementationOnce(
+      async () =>
+        new Response(new ReadableStream<Uint8Array>({ start: () => {} }), { status: 200 }),
+    );
+    await render({ thread, variant: 'panel' });
+    const answer = container.querySelector('[data-slot="run-answer"]')!;
+    const slots = [...answer.querySelectorAll('[data-slot^="run-"]')].map((el) =>
+      el.getAttribute('data-slot'),
+    );
+    expect(slots.indexOf('run-steps-line')).toBeLessThan(slots.indexOf('run-live'));
+    expect(slots.indexOf('run-live')).toBeGreaterThan(slots.indexOf('run-text'));
+    expect(answer.querySelector('[data-action="answer.toggleSteps"]')!.textContent).toBe(
+      'Read Citations',
+    );
+    expect(answer.querySelector('[data-slot="run-status"]')!.textContent).toBe('Reading Mentions…');
+    // No ✓ pills and no second list of the steps.
+    expect(answer.querySelector('[data-slot="run-steps"]')).toBeNull();
+    expect(answer.querySelector('button[class*="rounded-full"]')).toBeNull();
   });
 
   describe('a question card (CHAT-07)', () => {
@@ -1366,7 +1626,7 @@ describe('ChatThreadView', () => {
       expect(sendButton()).toBeNull();
     });
 
-    it('shows what it sent with Open in Actions, after a reload too', async () => {
+    it('shows what it sent with Open in Action Center, after a reload too', async () => {
       await render({
         thread: answered({
           sent: [
@@ -1386,7 +1646,7 @@ describe('ChatThreadView', () => {
       expect(card.querySelector('a')!.getAttribute('href')).toBe(
         '/dashboard/action-center/actions/a1',
       );
-      expect(card.querySelector('a')!.textContent).toBe('Open in Actions');
+      expect(card.querySelector('a')!.textContent).toBe('Open in Action Center');
     });
   });
 
@@ -1716,7 +1976,7 @@ describe('ChatThreadView in the Content Editor’s Chat (W4-16)', () => {
       onSuggestions,
       pageRoute: '/dashboard/content/editor/d1',
     });
-    expect(box().getAttribute('placeholder')).toBe('Make the intro shorter');
+    expect(box().getAttribute('placeholder')).toBe('Make the intro shorter · / skills · @ data');
     await type('Make answer 3 shorter');
     await enter();
     expect(onSuggestions).toHaveBeenCalledExactlyOnceWith(2);
@@ -1756,7 +2016,8 @@ describe('ChatThreadView beside a page open in the editor (Open here, W4-15c)', 
   }
   const shownChips = () =>
     [...container.querySelectorAll('[data-action="composer.removeChip"]')].map((x) =>
-      x.parentElement!.firstChild!.textContent!.trim(),
+      // The chip's words: after its icon, before its ×.
+      x.parentElement!.textContent!.replace('×', '').trim(),
     );
 
   beforeEach(() => {
@@ -1877,12 +2138,12 @@ describe('ChatThreadView: images (W4-08b, CHAT-15 items 18 and 22)', () => {
 
   it('names the image model on the model button after an image request', async () => {
     await render({ thread: imagesThread(PICKED), variant: 'dock' });
-    expect(model()).toBe('Image · Nano Banana 2 Lite ▾');
+    expect(model()).toBe('Model:Image · Nano Banana 2 Lite ▾');
   });
 
   it('names the chat model when the latest answer wasn’t for images', async () => {
     await render({ thread: imagesThread([]), variant: 'dock' });
-    expect(model()).toBe('Auto · Haiku reads, Sonnet writes ▾');
+    expect(model()).toBe('Model:Auto ▾');
   });
 
   it('puts a request for new images with the same model in the box on Try again', async () => {

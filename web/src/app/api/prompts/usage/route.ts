@@ -1,8 +1,10 @@
+import { effectiveMaxDailyRuns } from '@/lib/daily-runs';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { ORG_PLAN_COLUMNS, usagePlanFromOrgRow } from '@/lib/guards/plan-guard';
-import { fetchPromptUsageRow, toPromptUsageSummary } from '@/lib/prompt-usage-summary';
+import { fetchPromptUsageRow, slotMeters, toPromptUsageSummary } from '@/lib/prompt-usage-summary';
+import { getOrgSlotUsage } from '@/lib/prompt-locations';
 
 /**
  * GET /api/prompts/usage?brandId=…
@@ -41,22 +43,47 @@ export async function GET(req: Request) {
     // The brand with its organization's plan columns, and the counts, in one
     // round trip. RLS: only a brand of the caller's own organization comes
     // back, and the RPC returns no row for any other.
-    const [{ data: brand, error: brandError }, row] = await Promise.all([
+    const [{ data: brand, error: brandError }, row, { data: runsRow }] = await Promise.all([
       supabase
         .from('brands')
         .select(`organization_id, organizations(${ORG_PLAN_COLUMNS})`)
         .eq('id', brandId)
         .maybeSingle(),
       fetchPromptUsageRow(supabase, brandId),
+      // Runs per day (00638): what Ansvisor staff allowed the organization.
+      supabase
+        .from('brands')
+        .select('organizations(max_daily_runs)')
+        .eq('id', brandId)
+        .maybeSingle(),
     ]);
     if (brandError) throw new Error(brandError.message);
     if (!brand || !row) return NextResponse.json({ error: 'Brand not found' }, { status: 404 });
 
     // An organization whose plan ended counts against the plan it was on.
     const { plan, ended } = usagePlanFromOrgRow(brand.organizations);
-    return NextResponse.json(toPromptUsageSummary(row, plan, new Date(), { ended }), {
-      headers: { 'Cache-Control': 'private, no-store' },
-    });
+    // Slots per platform (00564), on a plan that has them; the meters are
+    // extra, so a failed read leaves them out rather than the cards.
+    let slots;
+    if (plan.slots && !ended) {
+      try {
+        slots = slotMeters(plan.slots, await getOrgSlotUsage(supabase, brand.organization_id));
+      } catch (err) {
+        console.error('[prompts/usage] Slot usage not read:', err);
+      }
+    }
+    // Runs per day (00638): what staff allowed, on a plan that has it.
+    const maxDailyRuns = effectiveMaxDailyRuns(
+      plan.id,
+      (runsRow as { organizations?: { max_daily_runs?: unknown } | null } | null)?.organizations
+        ?.max_daily_runs,
+    );
+    return NextResponse.json(
+      toPromptUsageSummary(row, plan, new Date(), { ended, slots, maxDailyRuns }),
+      {
+        headers: { 'Cache-Control': 'private, no-store' },
+      },
+    );
   } catch (err) {
     console.error('[prompts/usage]', err);
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });

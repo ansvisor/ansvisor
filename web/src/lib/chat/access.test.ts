@@ -44,7 +44,7 @@ describe('ROLE_MATRIX', () => {
       'dailyWork',
     );
     expect(Object.values(row('dailyWork')!.cells)).toEqual(['yes', 'yes', 'yes', 'yes']);
-    for (const key of ['tracking', 'volumes', 'generate']) {
+    for (const key of ['tracking', 'generate']) {
       expect(row(key)?.cells, key).toEqual({
         admin: 'yes',
         manager: 'yes',
@@ -176,6 +176,19 @@ describe('planCardOf', () => {
       { key: 'monthlyLimit' },
       { key: 'packs' },
     ]);
+  });
+
+  it('names an agency contract plan (00618), with no own keys and nothing to upsell', () => {
+    const agency = planCardOf(
+      planFactsFromOrgRow({
+        plan: 'enterprise',
+        subscription_status: 'active',
+        contract_plan: 'agency_25',
+      }),
+    )!;
+    expect(agency).toMatchObject({ planId: 'enterprise', contractPlan: 'agency_25', next: null });
+    expect(chip(agency, 'ownKeys')).toBeUndefined();
+    expect(card('enterprise').contractPlan).toBeNull();
   });
 
   it('has no card off the cloud', () => {

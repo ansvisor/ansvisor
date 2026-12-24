@@ -44,7 +44,7 @@ describe('promptSortValue', () => {
       lastRunAt: '2026-10-17T10:00:00.000Z',
     },
     position: { avg: 1.5 },
-    volume: { estAiVolume: 1200 },
+    demand: 10_560,
   };
 
   it('sorts Added by when the prompt was added, for every prompt', () => {
@@ -59,7 +59,8 @@ describe('promptSortValue', () => {
     expect(promptSortValue('mentions', row)).toBe(9);
     expect(promptSortValue('citations', row)).toBe(1);
     expect(promptSortValue('position', row)).toBe(1.5);
-    expect(promptSortValue('volume', row)).toBe(1200);
+    // The Demand column, under its old name: its keywords' Google searches.
+    expect(promptSortValue('volume', row)).toBe(10_560);
     expect(promptSortValue('runs', row)).toBe(21);
     expect(promptSortValue('lastRun', row)).toBe(Date.parse('2026-10-17T10:00:00.000Z'));
   });
@@ -80,34 +81,23 @@ describe('promptSortValue', () => {
 });
 
 describe('comparePromptSortRows', () => {
-  const row = (
-    estAiVolume: number | null,
-    confidence?: 'high' | 'medium' | 'low',
-  ): PromptSortRow => ({
+  const row = (demand: number | null): PromptSortRow => ({
     createdAt: '2026-10-01T00:00:00Z',
-    volume: estAiVolume === null ? undefined : { estAiVolume, confidence },
+    demand,
   });
 
-  it('puts low-confidence volumes after the confident ones, before rows with none', () => {
-    const rows = [
-      row(9000, 'low'),
-      row(null),
-      row(500, 'high'),
-      row(2000, 'medium'),
-      row(100, 'low'),
-    ];
+  it('sorts Demand by Google searches, with rows that have none last either way', () => {
+    const rows = [row(50), row(null), row(9000), row(880)];
     const order = (dir: 'asc' | 'desc') =>
-      [...rows]
-        .sort((a, b) => comparePromptSortRows('volume', a, b, dir))
-        .map((r) => r.volume?.estAiVolume ?? null);
-    expect(order('desc')).toEqual([2000, 500, 9000, 100, null]);
-    expect(order('asc')).toEqual([500, 2000, 100, 9000, null]);
+      [...rows].sort((a, b) => comparePromptSortRows('volume', a, b, dir)).map((r) => r.demand);
+    expect(order('desc')).toEqual([9000, 880, 50, null]);
+    expect(order('asc')).toEqual([50, 880, 9000, null]);
   });
 
   it('sorts other columns as before', () => {
     const a = {
       createdAt: '2026-10-02T00:00:00Z',
-      volume: { estAiVolume: 1, confidence: 'low' as const },
+      demand: 50,
     };
     const b = { createdAt: '2026-10-01T00:00:00Z' };
     expect(comparePromptSortRows('added', a, b, 'desc')).toBeLessThan(0);

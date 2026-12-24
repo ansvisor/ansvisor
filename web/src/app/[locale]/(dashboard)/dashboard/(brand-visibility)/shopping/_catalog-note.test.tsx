@@ -29,11 +29,11 @@ afterEach(() => {
   container.remove();
 });
 
-async function render(sources: CatalogSource[] | null) {
+async function render(sources: CatalogSource[] | null, canConnect = true) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <CatalogNote sources={sources} />
+        <CatalogNote sources={sources} canConnect={canConnect} />
       </NextIntlClientProvider>,
     );
   });
@@ -47,9 +47,25 @@ describe('CatalogNote', () => {
     expect(text).toContain(
       "the Content Editor checks your product pages' price, GTIN and stock against it.",
     );
-    const link = container.querySelector('a')!;
+    const [link, addFeed] = container.querySelectorAll('a');
     expect(link.textContent).toBe('Settings › Integrations');
-    expect(link.getAttribute('href')).toBe('/dashboard/settings/integrations');
+    expect(link.getAttribute('href')).toBe(
+      '/dashboard/settings/integrations?integration=product-catalog',
+    );
+    // Then "Add feed", with what a feed brings.
+    expect(text).toContain('Your prices, stock and product pages in AI answers.');
+    expect(addFeed.textContent).toBe('Add feed');
+    expect(addFeed.getAttribute('href')).toBe(
+      '/dashboard/settings/integrations?integration=product-catalog',
+    );
+  });
+
+  it('tells those who can’t add a feed who can, with no button', async () => {
+    const text = await render([], false);
+    expect(text).toContain('Admins and managers can add it in Settings › Integrations.');
+    expect([...container.querySelectorAll('a')].map((a) => a.textContent)).toEqual([
+      'Settings › Integrations',
+    ]);
   });
 
   it('says nothing once the brand has a catalog source, or while they are read or cannot be', async () => {

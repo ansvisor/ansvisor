@@ -10,6 +10,15 @@ vi.mock('@/lib/actions/content-drafts', () => ({
 }));
 const replace = vi.fn();
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ replace }) }));
+vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
+  HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+// Content's tabs are section-tabs.test.tsx's: here, that the page draws them.
+vi.mock('@/components/layout/section-tabs', () => ({
+  SectionTabs: ({ section }: { section: string }) => (
+    <nav data-testid="content-tabs" data-section={section} />
+  ),
+}));
 const brandState = vi.hoisted(() => ({ activeBrandId: 'b1' as string | null }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (selector: (state: typeof brandState) => unknown) => selector(brandState),
@@ -116,5 +125,20 @@ describe('Content › Editor', () => {
     await renderPage();
     expect(replace).not.toHaveBeenCalled();
     expect(container.textContent).toContain('Select a brand to see its content.');
+  });
+
+  it('shows Content’s header and tabs while it looks, as Content’s other pages do', async () => {
+    getContentDraft.mockReturnValue(new Promise(() => {}));
+    writeLastDraft('b1', 'd1');
+    await renderPage();
+    const h1 = container.querySelector('h1')!;
+    expect(h1.textContent).toBe('Content: Editor');
+    expect(h1.querySelector('.sr-only')?.textContent).toBe(': Editor');
+    expect(
+      container
+        .querySelector('[data-slot="content-tabs-row"] [data-testid="content-tabs"]')
+        ?.getAttribute('data-section'),
+    ).toBe('/dashboard/content');
+    expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
   });
 });

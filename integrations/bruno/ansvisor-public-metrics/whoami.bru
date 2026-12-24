@@ -1,0 +1,15 @@
+meta {
+  name: Whoami
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/api/v1/whoami
+  body: none
+  auth: inherit
+}
+
+docs {
+  Echoes the resolved identity for the API key (userId, email, organizationId, organizationName, role, workAreas, canManageMenus). Useful as a connection test.
+}

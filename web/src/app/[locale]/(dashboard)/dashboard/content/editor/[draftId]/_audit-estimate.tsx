@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
@@ -15,6 +16,7 @@ import {
 } from '@/lib/content/audit-estimate';
 import { BAND_BAR_CLASSES, BAND_TEXT_CLASSES, qualityBand } from '@/lib/content/quality';
 import { cn } from '@/lib/utils';
+import { useRubricText } from '@/hooks/use-rubric-text';
 
 /** How long after the page settles the estimate is read again: a pause, not each keystroke. */
 export const ESTIMATE_DELAY_MS = 1_000;
@@ -108,7 +110,8 @@ export function useAuditEstimate(
  * Site Audit estimate (customer priorities item 9): about where the page
  * would score in Site Audit, its categories as the audit's report shows
  * them, what it rests on, and Estimate AI checks with what it takes of the
- * month's AI usage. In Quality, and from the header's chip.
+ * month's AI usage, and the top reasons it is low, split into what to fix
+ * in the draft and in Site Audit. In Before you publish.
  */
 export function AuditEstimateCard({
   state,
@@ -118,6 +121,7 @@ export function AuditEstimateCard({
   className?: string;
 }) {
   const t = useTranslations('contentEditor.editor.auditEstimate');
+  const rubric = useRubricText();
   const format = useFormatter();
   const { usage } = useAiUsage();
   const { estimate, aiAt, estimatingAi, estimateAi } = state;
@@ -137,13 +141,14 @@ export function AuditEstimateCard({
         </span>
         <span
           className={cn(
-            'ml-auto text-lg font-semibold tabular-nums',
+            'ms-auto text-lg font-semibold tabular-nums',
             score === null ? 'text-muted-foreground' : BAND_TEXT_CLASSES[qualityBand(score)],
           )}
         >
           {score === null ? state.failed ? '—' : <LoadingDots /> : t('score', { score })}
         </span>
       </div>
+      <p className="text-xs text-muted-foreground">{t('intro')}</p>
       {estimate ? (
         <>
           <p className="text-xs text-muted-foreground">
@@ -173,13 +178,36 @@ export function AuditEstimateCard({
                       style={{ width: `${value ?? 0}%` }}
                     />
                   </span>
-                  <span className="w-12 shrink-0 text-right tabular-nums text-muted-foreground">
+                  <span className="w-12 shrink-0 text-end tabular-nums text-muted-foreground">
                     {value === null ? t('na') : t('outOf', { score: value })}
                   </span>
                 </li>
               );
             })}
           </ul>
+          {(['page', 'site'] as const).map((scope) => {
+            const list = (estimate.issues ?? []).filter((i) => i.scope === scope);
+            return (
+              list.length > 0 && (
+                <div key={scope} className="space-y-1">
+                  <p className="text-xs font-medium">{t(`reasons.${scope}`)}</p>
+                  <ul className="list-disc space-y-0.5 ps-4 text-xs text-muted-foreground">
+                    {list.map((i) => (
+                      <li key={i.key}>{rubric.signal(i.key, 'label', i.label)}</li>
+                    ))}
+                  </ul>
+                  {scope === 'site' && (
+                    <Link
+                      href="/dashboard/audit"
+                      className="text-xs font-medium underline underline-offset-2"
+                    >
+                      {t('reasons.siteLink')}
+                    </Link>
+                  )}
+                </div>
+              )
+            );
+          })}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
             <Button
               variant="outline"

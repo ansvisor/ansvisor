@@ -88,9 +88,13 @@ describe('a stale action (00432)', () => {
   const stale: ActionItem = { ...action, status: 'new', staleAt: '2026-10-31T03:00:00.000Z' };
   const onKeep = vi.fn();
 
-  it('shows Stale beside New, and offers Still relevant in its menu', async () => {
+  it('shows one status, New, with how long no one updated it, and offers Still relevant in its menu', async () => {
     render({ actions: [stale], onKeep });
-    expect(container.textContent).toContain('NewStale');
+    // One primary status; staleness is a hint under it, not a second badge (AC-10).
+    expect(container.textContent).not.toContain('NewStale');
+    expect(container.querySelector('[data-stale-hint]')?.textContent).toMatch(
+      /^No update in \d+ d$/,
+    );
     const items = await openMenu();
     expect(items.map((item) => item.textContent)).toEqual([
       'In Progress',
@@ -106,7 +110,7 @@ describe('a stale action (00432)', () => {
 
   it('is neither once it left New, nor without the stamp', async () => {
     render({ actions: [{ ...stale, status: 'on_hold' }], onKeep });
-    expect(container.textContent).not.toContain('Stale');
+    expect(container.querySelector('[data-stale-hint]')).toBeNull();
     expect((await openMenu()).map((item) => item.textContent)).not.toContain('Still relevant');
   });
 
@@ -303,5 +307,207 @@ describe('ActionTable and Chat’s side panel (W1-08)', () => {
   it('has no Ask about this without the panel', () => {
     render();
     expect(container.querySelector('[data-action="page.askAboutThis"]')).toBeNull();
+  });
+
+  it('shows a dot beside the title when its outcome was measured since it was last opened', () => {
+    render({
+      actions: [
+        {
+          ...action,
+          dotFacts: {
+            taskWaiting: false,
+            taskFailed: false,
+            agentRun: null,
+            writingTasks: false,
+            draftWriting: false,
+            draftInReview: false,
+            publishFailed: false,
+            measuredAt: '2026-11-10T00:00:00.000Z',
+            seenAt: null,
+          },
+        },
+      ],
+    });
+    const dot = container.querySelector('[data-menu-dot="green"]')!;
+    expect(dot.getAttribute('role')).toBe('img');
+    expect(dot.getAttribute('aria-label')).toBe('New results: its outcome was measured');
+    // The status pill stays.
+    expect(container.textContent).toContain('In Progress');
+  });
+});
+
+// Owner's feedback (14 Nov): Chat names actions by their code, so each row shows it.
+describe('ActionTable action code', () => {
+  it('shows the code Chat names an action by, muted, on the line under its title', () => {
+    render({ actions: [{ ...action, actionNo: 1497 }] });
+    const row = container.querySelector('tbody tr')!;
+    const code = [...row.querySelectorAll('span')].find((el) => el.textContent === 'AC-1497')!;
+    expect(code.className).toContain('text-muted-foreground');
+    expect(code.className).toContain('whitespace-nowrap');
+    // Beside the category, not inside the title that truncates.
+    expect(code.parentElement!.textContent).toContain('Recover');
+    expect(row.querySelector('p.truncate')!.textContent).not.toContain('AC-1497');
+  });
+});
+
+// Owner's feedback (14 Nov): the Updated column sorts the list on a click.
+describe('ActionTable sortable headers', () => {
+  const onSortChange = vi.fn();
+  const head = (label: string) =>
+    [...container.querySelectorAll<HTMLTableCellElement>('thead th')].find((th) =>
+      th.textContent?.startsWith(label),
+    )!;
+  const click = (label: string) => act(() => head(label).querySelector('button')!.click());
+
+  it('sorts by Updated most recent first, then oldest first, with its arrow state', () => {
+    render({ sort: 'priority', onSortChange });
+    expect(head('Updated').hasAttribute('aria-sort')).toBe(false);
+    expect(head('Priority Score').getAttribute('aria-sort')).toBe('descending');
+    expect(head('Updated').querySelector('button')!.title).toBe('Sort: Recently updated');
+    click('Updated');
+    expect(onSortChange).toHaveBeenLastCalledWith('updated');
+
+    render({ sort: 'updated', onSortChange });
+    expect(head('Updated').getAttribute('aria-sort')).toBe('descending');
+    expect(head('Priority Score').hasAttribute('aria-sort')).toBe(false);
+    expect(head('Updated').querySelector('button')!.title).toBe('Sort: Least recently updated');
+    click('Updated');
+    expect(onSortChange).toHaveBeenLastCalledWith('updated_asc');
+
+    render({ sort: 'updated_asc', onSortChange });
+    expect(head('Updated').getAttribute('aria-sort')).toBe('ascending');
+    click('Updated');
+    expect(onSortChange).toHaveBeenLastCalledWith('updated');
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('sorts by Priority Score highest first, then lowest first', () => {
+    render({ sort: 'updated', onSortChange });
+    click('Priority Score');
+    expect(onSortChange).toHaveBeenLastCalledWith('priority');
+
+    render({ sort: 'priority', onSortChange });
+    click('Priority Score');
+    expect(onSortChange).toHaveBeenLastCalledWith('priority_asc');
+
+    render({ sort: 'priority_asc', onSortChange });
+    expect(head('Priority Score').getAttribute('aria-sort')).toBe('ascending');
+    click('Priority Score');
+    expect(onSortChange).toHaveBeenLastCalledWith('priority');
+  });
+
+  it('keeps plain headers where the list has no sort to set', () => {
+    render();
+    expect(head('Updated').querySelector('button')).toBeNull();
+    expect(container.querySelector('thead [aria-sort]')).toBeNull();
+  });
+});
+
+describe('ActionTable New mark', () => {
+  it('says New beside the title of an action created since the last visit, and only there', () => {
+    render({
+      actions: [action, { ...action, id: 'a2', actionNo: 8 }],
+      newIds: new Set(['a2']),
+    });
+    const rows = [...container.querySelectorAll('tbody tr')];
+    expect(rows[0].querySelector('[data-new-mark]')).toBeNull();
+    const mark = rows[1].querySelector('[data-new-mark]')!;
+    expect(mark.textContent).toBe('New');
+    expect(mark.getAttribute('title')).toBe('Created since your last visit');
+    expect(mark.className).toContain('bg-primary');
+  });
+
+  it('marks nothing without the set', () => {
+    render();
+    expect(container.querySelector('[data-new-mark]')).toBeNull();
+  });
+});
+
+describe('ActionTable boxes', () => {
+  const second = { ...action, id: 'a2', actionNo: 8 };
+  const boxes = () => [
+    ...container.querySelectorAll<HTMLElement>('[data-action="actions.select"]'),
+  ];
+  const all = () => container.querySelector<HTMLElement>('[data-action="actions.selectAll"]')!;
+
+  it('has no boxes without the ticked set', () => {
+    render();
+    expect(boxes()).toHaveLength(0);
+    expect(container.querySelector('[data-action="actions.selectAll"]')).toBeNull();
+  });
+
+  it('ticks a row without opening it, and the header box ticks or clears every row shown', async () => {
+    const onCheckedChange = vi.fn();
+    render({ actions: [action, second], checkedIds: new Set(['a2']), onCheckedChange });
+    expect(boxes().map((b) => b.getAttribute('aria-checked'))).toEqual(['false', 'true']);
+    // One of two ticked: a dash, not a tick.
+    expect(all().getAttribute('aria-checked')).toBe('mixed');
+    expect(container.querySelectorAll('tbody tr')[1].getAttribute('data-state')).toBe('selected');
+
+    await act(async () => boxes()[0].click());
+    expect(onCheckedChange).toHaveBeenLastCalledWith(['a1'], true);
+    expect(onSelect).not.toHaveBeenCalled();
+    await act(async () => all().click());
+    expect(onCheckedChange).toHaveBeenLastCalledWith(['a1', 'a2'], true);
+
+    render({ actions: [action, second], checkedIds: new Set(['a1', 'a2']), onCheckedChange });
+    expect(all().getAttribute('aria-checked')).toBe('true');
+    await act(async () => all().click());
+    expect(onCheckedChange).toHaveBeenLastCalledWith(['a1', 'a2'], false);
+  });
+});
+
+describe('ActionTable proof tags (Proof Engine PR 3)', () => {
+  it('says Proven with the net effect, or Measuring, beside the status', () => {
+    render({
+      actions: [action, { ...action, id: 'a2', actionNo: 8 }, { ...action, id: 'a3', actionNo: 9 }],
+      proofs: { a1: { kind: 'proven', effect: 6.2 }, a2: { kind: 'measuring' } },
+    });
+    const tags = [...container.querySelectorAll<HTMLElement>('[data-proof-tag]')];
+    expect(tags.map((tag) => tag.textContent)).toEqual(['Proven +6.2 pts', 'Measuring']);
+    expect(tags[0].title).toBe(
+      'Measured against similar untouched prompts, with Medium or High confidence.',
+    );
+  });
+
+  it('shows none before they are read', () => {
+    render();
+    expect(container.querySelector('[data-proof-tag]')).toBeNull();
+  });
+});
+
+describe("on the list's card (owner, 11 Dec 2026)", () => {
+  it('scrolls its rows inside the card under a header that stays, with no frame of its own', () => {
+    render({ actions: [action] });
+    const scroller = container.querySelector<HTMLElement>('[data-slot="table-container"]')!;
+    expect(scroller.className).toContain('overflow-auto');
+    expect(scroller.className).toContain('max-h-[calc(100dvh-12rem)]');
+    expect(container.querySelector('table')!.className).toContain('[&_thead_th]:sticky');
+    expect(container.querySelector('[data-slot="action-table"]')!.className).not.toContain(
+      'border',
+    );
+  });
+});
+
+describe('ActionTable Result column (History moved into Actions, PR 6b)', () => {
+  it('shows what was measured on a completed action, a dash on the rest, only when asked', () => {
+    render({
+      actions: [
+        { ...action, status: 'completed', outcome: 'improved' },
+        { ...action, id: 'a2', actionNo: 8, status: 'completed', outcome: 'pending_measurement' },
+        { ...action, id: 'a3', actionNo: 9, status: 'dismissed', outcome: 'pending_measurement' },
+      ],
+      showResult: true,
+    });
+    expect(container.textContent).toContain('Result');
+    const cells = [...container.querySelectorAll('[data-slot="action-result"]')].map(
+      (cell) => cell.textContent,
+    );
+    expect(cells).toEqual(['Improved', 'Not measured', '—']);
+  });
+
+  it('has no Result column otherwise', () => {
+    render();
+    expect(container.querySelector('[data-slot="action-result"]')).toBeNull();
   });
 });

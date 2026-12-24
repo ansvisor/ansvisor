@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState, type ComponentType, useCallback } from 'react';
-import { useParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useParams, useSearchParams } from 'next/navigation';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { weeklyDayDate } from '@/lib/weekly-tracking';
 import { Link, useRouter } from '@/i18n/navigation';
 import { buildCitationDetailHref } from '@/components/citations/filter-bar';
 import {
@@ -25,6 +26,7 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Activity,
   ArrowLeft,
@@ -38,17 +40,17 @@ import {
   MessageSquareText,
   Quote,
   RotateCw,
-  TrendingUp,
 } from 'lucide-react';
-import { getPromptVolume, type PromptVolumeEstimateRow } from '@/lib/actions/prompt-volume';
-import { promptVolumeEstimate } from '@/lib/volume-estimate';
-import { EstimateBadge, EstimateRange } from '@/components/prompts/volume-estimate';
-import { DemandLevelValue, DemandSection } from '@/components/prompts/demand-card';
+import { DemandSection } from '@/components/prompts/demand-card';
+import { DemandSummary } from '@/components/prompts/demand-bars';
 import { getPromptDemandSignals } from '@/lib/actions/prompt-demand-signals';
+import { getPromptDemand } from '@/lib/actions/action-center';
+import type { PromptDemandDetail } from '@/lib/prompt-demand-level';
 import { getSuggestionSourceStates } from '@/lib/actions/integrations';
-import { DEMAND_SIGNALS, type PromptDemand } from '@/lib/prompt-demand';
+import type { PromptDemand } from '@/lib/prompt-demand';
 import { googleSourceStatus, type GoogleSourceStatus } from '@/lib/traffic-sources';
 import { cn } from '@/lib/utils';
+import { rangePresetShortLabel } from '@/lib/date-range-labels';
 import { formatRegionDisplay } from '@/lib/region';
 import { toast } from 'sonner';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -78,10 +80,15 @@ import {
 } from '@/components/citations/source-cells';
 import { TablePager, usePagination } from '@/components/table-pager';
 import { MODEL_PROVIDER_LABELS, PLATFORM_LABELS } from '@/config/platform-labels';
-import { groupByPlatform, type PlatformGroup } from './grouping';
+import { dayRuns, groupByPlatform, type PlatformGroup } from './grouping';
 import { dayRangeBounds, viewerTimeZone } from '@/lib/time-zone';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
+import { PROMPT_ANSWER_PARAM, PROMPT_ANSWERS_ANCHOR } from '@/lib/prompt-answers-link';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
+import { rangeChipLabel } from '@/lib/chat/page-context';
+import { viewRows } from '@/lib/chat/page-view';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 
 // ─── Date range (kept in sync with the insights page filter bar) ─────────────
 
@@ -122,10 +129,13 @@ function DateRangeBar({
   onCustomFrom: (v: string) => void;
   onCustomTo: (v: string) => void;
 }) {
+  const tCommon = useTranslations('common');
   return (
     <div className="flex flex-wrap items-end gap-3">
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Date Range</label>
+        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+          {tCommon('dateRange')}
+        </label>
         <div className="flex overflow-hidden rounded-md border">
           {DATE_PRESETS.map((p) => (
             <button
@@ -139,7 +149,7 @@ function DateRangeBar({
                   : 'bg-card hover:bg-muted text-foreground',
               )}
             >
-              {p === 'custom' ? 'Custom' : p === 'all' ? 'All' : p}
+              {rangePresetShortLabel(p, tCommon)}
             </button>
           ))}
         </div>
@@ -147,21 +157,25 @@ function DateRangeBar({
       {preset === 'custom' && (
         <>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">From</label>
-            <Input
-              type="date"
-              value={customFrom}
-              onChange={(e) => onCustomFrom(e.target.value)}
-              className="h-8 w-36 text-xs"
+            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+              {tCommon('from')}
+            </label>
+            <DatePicker
+              aria-label={tCommon('from')}
+              value={customFrom || null}
+              onChange={(day) => onCustomFrom(day ?? '')}
+              className="w-36"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">To</label>
-            <Input
-              type="date"
-              value={customTo}
-              onChange={(e) => onCustomTo(e.target.value)}
-              className="h-8 w-36 text-xs"
+            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+              {tCommon('to')}
+            </label>
+            <DatePicker
+              aria-label={tCommon('to')}
+              value={customTo || null}
+              onChange={(day) => onCustomTo(day ?? '')}
+              className="w-36"
             />
           </div>
         </>
@@ -170,20 +184,24 @@ function DateRangeBar({
   );
 }
 
-function getModelDisplayName(model?: string, platform?: string): string {
+function getModelDisplayName(
+  model: string | undefined,
+  platform: string | undefined,
+  unknown: string,
+): string {
   if (model && MODEL_PROVIDER_LABELS[model]) return MODEL_PROVIDER_LABELS[model];
   if (platform && PLATFORM_LABELS[platform]) return PLATFORM_LABELS[platform];
-  return model ?? platform ?? 'Unknown';
+  return model ?? platform ?? unknown;
 }
 
 /**
  * An answer's time on the viewer's clock, with the zone so it can't be read
  * as UTC, written as the Positions panel writes it ("Oct 12, 16:28 GMT+3").
  */
-function formatTimestamp(iso: string): string {
+function formatTimestamp(iso: string, locale = 'en-US'): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('en-US', {
+  return date.toLocaleString(locale, {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
@@ -194,6 +212,9 @@ function formatTimestamp(iso: string): string {
 }
 
 function SentimentBadge({ sentiment }: { sentiment: 'positive' | 'neutral' | 'negative' }) {
+  const t = useTranslations('prompts.detail');
+  // None when staff turned the brand's sentiment off (00622).
+  if (!useSentimentShown()) return null;
   return (
     <Badge
       variant="outline"
@@ -207,17 +228,18 @@ function SentimentBadge({ sentiment }: { sentiment: 'positive' | 'neutral' | 'ne
           'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
       )}
     >
-      {sentiment}
+      {t(`sentiment.${sentiment}`)}
     </Badge>
   );
 }
 
 function ModelBadge({ model, platform }: { model?: string; platform?: string }) {
+  const t = useTranslations('prompts.detail');
   const provider = resolveAIProvider(model ?? platform ?? '', platform);
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border bg-background px-2 py-1">
       <AIProviderAvatar provider={provider} className="h-4 w-4" />
-      <span className="text-xs">{getModelDisplayName(model, platform)}</span>
+      <span className="text-xs">{getModelDisplayName(model, platform, t('unknownModel'))}</span>
     </span>
   );
 }
@@ -235,10 +257,16 @@ function VisibilityBar({ score }: { score: number }) {
           style={{ width: `${Math.min(100, Math.max(0, rounded))}%` }}
         />
       </div>
-      <span className="w-8 text-right text-xs font-semibold tabular-nums">{rounded}</span>
+      <span className="w-8 text-end text-xs font-semibold tabular-nums">{rounded}</span>
     </div>
   );
 }
+
+/** The rich-text parts of a run's "3 mentions": the number bold, the word muted. */
+const countParts = {
+  n: (chunks: React.ReactNode) => <span className="font-semibold">{chunks}</span>,
+  l: (chunks: React.ReactNode) => <span className="text-muted-foreground">{chunks}</span>,
+};
 
 /** The KPI row's columns for its number of cards: three, four, or five with Demand. */
 function kpiGridColumns(count: number): string {
@@ -278,6 +306,7 @@ function TopSourceDomainsTable({
   filterKey: string;
   pageSize?: number;
 }) {
+  const t = useTranslations('prompts.detail.sources');
   const pager = usePagination(rows.length, filterKey, pageSize ?? 10);
   const pageRows = rows.slice(pager.start, pager.end);
 
@@ -286,11 +315,11 @@ function TopSourceDomainsTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[56px] text-xs">Rank</TableHead>
-            <TableHead className="text-xs">Domain</TableHead>
-            <TableHead className="text-xs">Platforms</TableHead>
-            <TableHead className="text-xs">Usage</TableHead>
-            <TableHead className="text-right text-xs">Citations</TableHead>
+            <TableHead className="w-[56px] text-xs">{t('rank')}</TableHead>
+            <TableHead className="text-xs">{t('domain')}</TableHead>
+            <TableHead className="text-xs">{t('platforms')}</TableHead>
+            <TableHead className="text-xs">{t('usage')}</TableHead>
+            <TableHead className="text-end text-xs">{t('citations')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -312,7 +341,7 @@ function TopSourceDomainsTable({
                         target="_blank"
                         rel="noreferrer noopener"
                         className="inline-flex items-center text-muted-foreground hover:text-foreground"
-                        aria-label={`Open ${row.domain} in a new tab`}
+                        aria-label={t('openDomain', { domain: row.domain })}
                       >
                         <ExternalLink className="h-3 w-3" />
                       </a>
@@ -326,9 +355,7 @@ function TopSourceDomainsTable({
               <TableCell>
                 <UsageBar pct={row.usagePct} />
               </TableCell>
-              <TableCell className="text-right text-xs tabular-nums">
-                {row.totalCitations}
-              </TableCell>
+              <TableCell className="text-end text-xs tabular-nums">{row.totalCitations}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -354,6 +381,7 @@ function TopSourceUrlsTable({
   filterKey: string;
   pageSize?: number;
 }) {
+  const t = useTranslations('prompts.detail.sources');
   const pager = usePagination(rows.length, filterKey, pageSize ?? 10);
   const pageRows = rows.slice(pager.start, pager.end);
 
@@ -362,11 +390,11 @@ function TopSourceUrlsTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[56px] text-xs">Rank</TableHead>
-            <TableHead className="text-xs">URL</TableHead>
-            <TableHead className="text-xs">Platforms</TableHead>
-            <TableHead className="text-xs">Usage</TableHead>
-            <TableHead className="text-right text-xs">Citations</TableHead>
+            <TableHead className="w-[56px] text-xs">{t('rank')}</TableHead>
+            <TableHead className="text-xs">{t('url')}</TableHead>
+            <TableHead className="text-xs">{t('platforms')}</TableHead>
+            <TableHead className="text-xs">{t('usage')}</TableHead>
+            <TableHead className="text-end text-xs">{t('citations')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -393,8 +421,8 @@ function TopSourceUrlsTable({
                         target="_blank"
                         rel="noreferrer noopener"
                         className="shrink-0 text-muted-foreground hover:text-foreground"
-                        aria-label="Open cited page in a new tab"
-                        title="Open cited page"
+                        aria-label={t('openCitedPage')}
+                        title={t('openCitedPageTitle')}
                       >
                         <ExternalLink className="h-3 w-3" />
                       </a>
@@ -414,9 +442,7 @@ function TopSourceUrlsTable({
               <TableCell>
                 <UsageBar pct={row.usagePct} />
               </TableCell>
-              <TableCell className="text-right text-xs tabular-nums">
-                {row.totalCitations}
-              </TableCell>
+              <TableCell className="text-end text-xs tabular-nums">{row.totalCitations}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -440,6 +466,7 @@ function TopSourcesCard({
   sources: PromptTopSource[];
   sourceUrls: PromptTopSourceUrl[];
 }) {
+  const t = useTranslations('prompts.detail.sources');
   const [filter, setFilter] = useState('');
 
   const q = filter.toLowerCase();
@@ -453,22 +480,22 @@ function TopSourcesCard({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-medium">Top Sources</CardTitle>
-        <p className="text-xs text-muted-foreground">
-          Sources AI platforms cite when answering this prompt.
-        </p>
+        <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+        <p className="text-xs text-muted-foreground">{t('description')}</p>
       </CardHeader>
       <CardContent>
         <Input
-          placeholder="Filter by domain, URL or title..."
+          placeholder={t('filterPlaceholder')}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           className="h-8 text-xs mb-4"
         />
         <Tabs defaultValue="domains">
           <TabsList>
-            <TabsTrigger value="domains">Domains ({filteredSources.length})</TabsTrigger>
-            <TabsTrigger value="urls">URLs ({filteredUrls.length})</TabsTrigger>
+            <TabsTrigger value="domains">
+              {t('domainsTab', { count: filteredSources.length })}
+            </TabsTrigger>
+            <TabsTrigger value="urls">{t('urlsTab', { count: filteredUrls.length })}</TabsTrigger>
           </TabsList>
           <TabsContent value="domains" keepMounted className="mt-4">
             <TopSourceDomainsTable rows={filteredSources} filterKey={filter} />
@@ -486,15 +513,26 @@ function PlatformResultGroup({
   group,
   expanded,
   onToggle,
+  dailyRuns = 1,
+  openRunId = null,
 }: {
   group: PlatformGroup;
   expanded: boolean;
   onToggle: () => void;
+  /** The answer a link asked for (?answer=): open from the start. */
+  openRunId?: string | null;
+  /** The prompt's runs a day (00638): above 1, each answer says which run it was. */
+  dailyRuns?: number;
 }) {
+  const t = useTranslations('prompts.detail.group');
+  const locale = intlLocaleOf(useLocale());
   const visibleRuns = group.results.slice(0, 10);
+  const runOf = useMemo(() => (dailyRuns > 1 ? dayRuns(group.results) : null), [dailyRuns, group]);
   const hiddenCount = group.results.length - visibleRuns.length;
   // Several answers can be open at once, so two runs can be read side by side.
-  const [openRuns, setOpenRuns] = useState<Set<string>>(new Set());
+  const [openRuns, setOpenRuns] = useState<Set<string>>(
+    () => new Set(openRunId && group.results.some((r) => r.id === openRunId) ? [openRunId] : []),
+  );
   const toggleRun = (id: string) =>
     setOpenRuns((prev) => {
       const next = new Set(prev);
@@ -508,6 +546,7 @@ function PlatformResultGroup({
       <div
         role="button"
         tabIndex={0}
+        aria-expanded={expanded}
         onClick={onToggle}
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
@@ -528,21 +567,21 @@ function PlatformResultGroup({
             <ModelBadge model={group.modelUsed ?? group.platform} platform={group.platform} />
             {group.region && (
               <Badge variant="outline" className="text-[10px]">
-                {formatRegionDisplay(group.region)}
+                {formatRegionDisplay(group.region, locale)}
               </Badge>
             )}
             <span className="text-[11px] text-muted-foreground">
-              {group.results.length} run{group.results.length !== 1 ? 's' : ''}
+              {t('runs', { count: group.results.length })}
             </span>
           </div>
         </div>
         <div className="hidden items-center gap-5 sm:flex">
-          <div className="text-right">
-            <p className="text-[10px] text-muted-foreground">Mentions</p>
+          <div className="text-end">
+            <p className="text-[10px] text-muted-foreground">{t('mentions')}</p>
             <p className="text-xs font-semibold tabular-nums">{group.totalMentions}</p>
           </div>
-          <div className="text-right">
-            <p className="text-[10px] text-muted-foreground">Citations</p>
+          <div className="text-end">
+            <p className="text-[10px] text-muted-foreground">{t('citations')}</p>
             <p className="text-xs font-semibold tabular-nums">{group.totalCitations}</p>
           </div>
           <div className="w-32">
@@ -554,25 +593,22 @@ function PlatformResultGroup({
       {expanded && (
         <div className="border-t bg-muted/10 px-4 py-3">
           <p className="mb-2 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-            Runs
+            {t('runsHeading')}
           </p>
           <div className="overflow-hidden rounded-md border bg-background">
             {visibleRuns.map((result, index) => {
               const open = openRuns.has(result.id);
               return (
-                <div key={result.id} className={cn(index > 0 && 'border-t')}>
+                <div
+                  key={result.id}
+                  data-answer-id={result.id}
+                  className={cn('scroll-mt-20', index > 0 && 'border-t')}
+                >
+                  {/* The whole row opens the answer for the mouse; the eye
+                      button inside is the one keyboard and screen-reader
+                      control, so the row isn't a button holding a button. */}
                   <div
-                    role="button"
-                    tabIndex={0}
-                    aria-expanded={open}
                     onClick={() => toggleRun(result.id)}
-                    onKeyDown={(event) => {
-                      if (event.target !== event.currentTarget) return;
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        toggleRun(result.id);
-                      }
-                    }}
                     className={cn(
                       'grid cursor-pointer grid-cols-[1fr_auto] gap-3 px-3 py-2 text-xs transition-colors hover:bg-muted/50 sm:grid-cols-[1.4fr_90px_90px_100px_140px_40px] sm:items-center',
                       open && 'bg-muted/40',
@@ -581,16 +617,23 @@ function PlatformResultGroup({
                     <div className="min-w-0 text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3 w-3" />
-                        {formatTimestamp(result.createdAt)}
+                        {formatTimestamp(result.createdAt, locale)}
                       </span>
+                      {runOf?.has(result.id) && (
+                        <Badge
+                          variant="outline"
+                          className="ms-1.5 h-4 px-1.5 text-[10px] tabular-nums"
+                          data-run={runOf.get(result.id)}
+                        >
+                          {t('run', { run: runOf.get(result.id)! })}
+                        </Badge>
+                      )}
                     </div>
                     <div className="hidden text-center tabular-nums sm:block">
-                      <span className="font-semibold">{result.mentionCount}</span>
-                      <span className="text-muted-foreground"> mentions</span>
+                      {t.rich('mentionCount', { count: result.mentionCount, ...countParts })}
                     </div>
                     <div className="hidden text-center tabular-nums sm:block">
-                      <span className="font-semibold">{result.citationCount}</span>
-                      <span className="text-muted-foreground"> citations</span>
+                      {t.rich('citationCount', { count: result.citationCount, ...countParts })}
                     </div>
                     <div className="hidden justify-center sm:flex">
                       <SentimentBadge sentiment={result.sentiment} />
@@ -602,8 +645,8 @@ function PlatformResultGroup({
                       variant={open ? 'secondary' : 'ghost'}
                       size="icon"
                       className="h-6 w-6 justify-self-end"
-                      title={open ? 'Hide response' : 'Show response'}
-                      aria-label={open ? 'Hide response' : 'Show response'}
+                      title={open ? t('hideResponse') : t('showResponse')}
+                      aria-label={open ? t('hideResponse') : t('showResponse')}
                       aria-expanded={open}
                       onClick={(event) => {
                         event.stopPropagation();
@@ -614,12 +657,10 @@ function PlatformResultGroup({
                     </Button>
                     <div className="col-span-2 flex flex-wrap items-center gap-2 sm:hidden">
                       <span className="tabular-nums">
-                        <span className="font-semibold">{result.mentionCount}</span>
-                        <span className="text-muted-foreground"> mentions</span>
+                        {t.rich('mentionCount', { count: result.mentionCount, ...countParts })}
                       </span>
                       <span className="tabular-nums">
-                        <span className="font-semibold">{result.citationCount}</span>
-                        <span className="text-muted-foreground"> citations</span>
+                        {t.rich('citationCount', { count: result.citationCount, ...countParts })}
                       </span>
                       <SentimentBadge sentiment={result.sentiment} />
                       <div className="w-32">
@@ -637,7 +678,7 @@ function PlatformResultGroup({
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                         >
-                          Open full page
+                          {t('openFullPage')}
                           <ExternalLink className="h-3 w-3" />
                         </Link>
                       </div>
@@ -650,7 +691,7 @@ function PlatformResultGroup({
           </div>
           {hiddenCount > 0 && (
             <p className="mt-2 text-xs text-muted-foreground">
-              Showing latest {visibleRuns.length} of {group.results.length} runs for this platform.
+              {t('showingLatest', { shown: visibleRuns.length, total: group.results.length })}
             </p>
           )}
         </div>
@@ -663,8 +704,14 @@ export default function PromptDetailPage() {
   const params = useParams();
   const router = useRouter();
   const promptId = params.id as string;
+  // A link from the positions panel names the answer to open (?answer=).
+  const linkedAnswerId = useSearchParams()?.get(PROMPT_ANSWER_PARAM) ?? null;
 
   const { canManage } = useUserRole();
+  const t = useTranslations('prompts.detail');
+  const tCommon = useTranslations('common');
+  const format = useFormatter();
+  const locale = intlLocaleOf(useLocale());
   const [data, setData] = useState<PromptDetailData | null>(null);
   const promptBrandId = data?.prompt.brandId;
   const [opportunities, setOpportunities] = useState<ContentOpportunity[]>([]);
@@ -683,8 +730,6 @@ export default function PromptDetailPage() {
   const [targetUrls, setTargetUrls] = useState<PromptTargetUrl[]>([]);
   const [error, setError] = useState<string | null>(null);
   // The prompt's estimated AI searches (PROMPT-013); no card without one.
-  const [volume, setVolume] = useState<PromptVolumeEstimateRow | null>(null);
-  const tVolumes = useTranslations('prompts.volumeInsights');
   // Its real demand (PROMPT-014): read by the server every night.
   const [demand, setDemand] = useState<PromptDemand | null>(null);
   const [demandFailed, setDemandFailed] = useState(false);
@@ -693,7 +738,10 @@ export default function PromptDetailPage() {
   // The brand's Search Console, for the Demand card's state; bumped on connect.
   const [gscStatus, setGscStatus] = useState<GoogleSourceStatus | null>(null);
   const [sourcesRead, setSourcesRead] = useState(0);
-  const tDemand = useTranslations('promptDemand');
+  // Its Demand as Tracked Prompts shows it: bars from its keywords' Google
+  // searches, and the card with them (owner, 2026-12-14).
+  const [googleDemand, setGoogleDemand] = useState<PromptDemandDetail | null>(null);
+  const tDemandCard = useTranslations('promptDemand.card');
 
   // Workflow data is independent of the date window — load it once per
   // prompt, outside the main load cycle, so date changes don't refetch it.
@@ -712,20 +760,26 @@ export default function PromptDetailPage() {
     };
   }, [promptId]);
 
-  // Like the workflow, the volume doesn't depend on the date window.
+  // Like the workflow, Demand doesn't depend on the date window: ranked among
+  // the brand's prompts, so read once the prompt's brand is known. Nothing
+  // shows when it can't be read.
   useEffect(() => {
+    if (!promptBrandId) return;
     let cancelled = false;
-    getPromptVolume(promptId)
-      .then((row) => {
-        if (!cancelled) setVolume(row);
-      })
-      .catch((err) => console.error('Failed to load prompt volume:', err));
+    setGoogleDemand(null);
+    getPromptDemand(promptBrandId, [promptId]).then(
+      (read) => {
+        if (!cancelled) setGoogleDemand(read[promptId] ?? null);
+      },
+      () => {},
+    );
     return () => {
       cancelled = true;
     };
-  }, [promptId]);
+  }, [promptBrandId, promptId]);
 
-  // Like the volume, the demand doesn't depend on the date window.
+  // Like the workflow, the demand signals don't depend on the date window. No
+  // estimate of AI searches beside them (owner, 2026-12-14).
   useEffect(() => {
     let cancelled = false;
     setDemand(null);
@@ -786,7 +840,7 @@ export default function PromptDetailPage() {
         setOpportunities([]);
         setOpportunitiesTotal(0);
         setOpportunitiesFailed(true);
-        toast.error('Failed to load content opportunities');
+        toast.error(t('opportunitiesLoadFailed'));
       })
       .finally(() => {
         if (!cancelled) setOpportunitiesLoading(false);
@@ -795,14 +849,14 @@ export default function PromptDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [promptBrandId, promptId]);
+  }, [promptBrandId, promptId, t]);
 
   const handleStatusChange = (status: PromptWorkStatus | null) => {
     const previous = workStatus;
     setWorkStatus(status);
     setPromptWorkStatus(promptId, status).catch(() => {
       setWorkStatus(previous);
-      toast.error('Failed to update status');
+      toast.error(t('statusUpdateFailed'));
     });
   };
 
@@ -831,22 +885,27 @@ export default function PromptDetailPage() {
         setData(detail);
 
         const groups = groupByPlatform(detail.results);
-        setExpanded(new Set(groups.length > 0 ? [groups[0].key] : []));
+        // The linked answer's platform, else the first one.
+        const linked = linkedAnswerId
+          ? groups.find((g) => g.results.some((r) => r.id === linkedAnswerId))
+          : undefined;
+        const first = linked ?? groups[0];
+        setExpanded(new Set(first ? [first.key] : []));
       } catch (err) {
         if (isCancelled?.()) return;
 
         console.error('Failed to load prompt detail:', err);
 
-        setError(err instanceof Error ? err.message : 'Failed to load prompt detail');
+        setError(err instanceof Error ? err.message : t('loadFailed'));
 
-        toast.error('Failed to load prompt detail');
+        toast.error(t('loadFailed'));
       } finally {
         if (!isCancelled?.()) {
           setLoading(false);
         }
       }
     },
-    [promptId, datePreset, customFrom, customTo],
+    [promptId, datePreset, customFrom, customTo, t, linkedAnswerId],
   );
 
   useEffect(() => {
@@ -861,6 +920,22 @@ export default function PromptDetailPage() {
 
   const platformGroups = useMemo(() => groupByPlatform(data?.results ?? []), [data?.results]);
 
+  // Opened on #ai-answers: scroll to the answers once they're on the page
+  // (the browser's own jump runs before the data is read).
+  const hasData = data !== null;
+  useEffect(() => {
+    if (!hasData || window.location.hash !== `#${PROMPT_ANSWERS_ANCHOR}`) return;
+    // The linked answer itself when it's on the page, else the section.
+    const answer = linkedAnswerId
+      ? Array.from(document.querySelectorAll<HTMLElement>('[data-answer-id]')).find(
+          (el) => el.dataset.answerId === linkedAnswerId,
+        )
+      : undefined;
+    (answer ?? document.getElementById(PROMPT_ANSWERS_ANCHOR))?.scrollIntoView?.({
+      block: 'start',
+    });
+  }, [hasData, linkedAnswerId]);
+
   const togglePlatform = (key: string) =>
     setExpanded((prev) => {
       const next = new Set(prev);
@@ -873,6 +948,44 @@ export default function PromptDetailPage() {
   // arrived, a reload from a date change is a "refetch" — the stale content
   // stays visible under the overlay instead of flashing a skeleton (#494).
   const isRefetching = loading && data !== null;
+
+  // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9's detail pages): the
+  // prompt it holds open by its id, its date range, and once read the domains its Top Sources
+  // list first (its first page, unfiltered) and its content opportunities, each by its part.
+  const tChatPanel = useTranslations('chatPanel');
+  useChatPageContext(
+    data && data.prompt.id === promptId
+      ? {
+          pageName: tChatPanel('pageNames.prompt'),
+          dateRange: {
+            from: datePreset === 'custom' ? customFrom : datePreset,
+            to: datePreset === 'custom' ? customTo : null,
+            label: rangeChipLabel(datePreset, { from: customFrom, to: customTo }, (key, values) =>
+              tChatPanel(`range.${key}`, values),
+            ),
+          },
+          view: {
+            open: { ref: promptId, label: data.prompt.text },
+            ...(loading
+              ? {}
+              : {
+                  rows: [
+                    ...viewRows(data.topSources.slice(0, 10), (source) => ({
+                      ref: source.domain,
+                      label: `Top sources: ${source.domain}`,
+                    })),
+                    ...(opportunitiesLoading
+                      ? []
+                      : viewRows(opportunities, (opportunity) => ({
+                          ref: opportunity.id,
+                          label: `Content opportunity: ${opportunity.title}`,
+                        }))),
+                  ],
+                }),
+          },
+        }
+      : null,
+  );
 
   if (loading && !data && !notFound) {
     return (
@@ -896,13 +1009,13 @@ export default function PromptDetailPage() {
           <CardContent className="pt-6 text-center">
             <AlertCircle className="mx-auto h-9 w-9 text-destructive/60" />
 
-            <h2 className="mt-3 text-base font-semibold">Couldn&apos;t load this prompt</h2>
+            <h2 className="mt-3 text-base font-semibold">{t('errorTitle')}</h2>
 
             <p className="mt-1 text-sm text-muted-foreground">{error}</p>
 
             <Button className="mt-4 gap-2" size="sm" variant="outline" onClick={() => void load()}>
               <RotateCw className="h-3.5 w-3.5" />
-              Retry
+              {t('retry')}
             </Button>
           </CardContent>
         </Card>
@@ -914,13 +1027,11 @@ export default function PromptDetailPage() {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center">
         <MessageSquareText className="mb-4 h-12 w-12 text-muted-foreground/40" />
-        <h2 className="text-lg font-semibold">Prompt not found</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          This prompt may have been deleted or does not exist.
-        </p>
+        <h2 className="text-lg font-semibold">{t('notFoundTitle')}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t('notFoundBody')}</p>
         <Button variant="outline" className="mt-6 gap-2" onClick={() => router.back()}>
           <ArrowLeft className="h-4 w-4" />
-          Go back
+          {t('goBack')}
         </Button>
       </div>
     );
@@ -933,11 +1044,11 @@ export default function PromptDetailPage() {
           <Button
             variant="ghost"
             size="sm"
-            className="-ml-2 gap-2 text-muted-foreground hover:text-foreground"
+            className="-ms-2 gap-2 text-muted-foreground hover:text-foreground"
             onClick={() => router.back()}
           >
             <ArrowLeft className="h-4 w-4" />
-            Back
+            {tCommon('back')}
           </Button>
 
           <div className="space-y-3">
@@ -957,12 +1068,37 @@ export default function PromptDetailPage() {
                     : 'border-muted-foreground/20 text-muted-foreground',
                 )}
               >
-                {data.prompt.isActive ? 'Active' : 'Paused'}
+                {data.prompt.isActive ? t('active') : t('paused')}
               </Badge>
+              {data.prompt.dailyRuns > 1 && (
+                <Badge
+                  variant="outline"
+                  className="text-xs"
+                  title={t('dailyRunsTitle', { count: data.prompt.dailyRuns })}
+                  data-slot="prompt-daily-runs"
+                >
+                  {t('dailyRuns', { count: data.prompt.dailyRuns })}
+                </Badge>
+              )}
+              {data.prompt.weeklyDay !== null && (
+                <Badge
+                  variant="outline"
+                  className="text-xs"
+                  title={t('weeklyTitle')}
+                  data-slot="prompt-weekly"
+                >
+                  {t('weekly', {
+                    day: format.dateTime(weeklyDayDate(data.prompt.weeklyDay), {
+                      weekday: 'long',
+                      timeZone: 'UTC',
+                    }),
+                  })}
+                </Badge>
+              )}
               {data.summary.lastCheckedAt && (
                 <Badge variant="outline" className="gap-1 text-xs">
                   <Clock className="h-3 w-3" />
-                  Last run: {formatTimestamp(data.summary.lastCheckedAt)}
+                  {t('lastRun', { time: formatTimestamp(data.summary.lastCheckedAt, locale) })}
                 </Badge>
               )}
               <WorkStatusBadge
@@ -996,85 +1132,59 @@ export default function PromptDetailPage() {
           </div>
         )}
         <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
-          <div
-            className={cn(
-              'grid gap-4',
-              kpiGridColumns(3 + (volume ? 1 : 0) + (demand?.level ? 1 : 0)),
-            )}
-          >
+          <div className={cn('grid gap-4', kpiGridColumns(3 + (demand?.level ? 1 : 0)))}>
             <KpiCard
-              title={`Visibility — mentioned in ${data.summary.mentionAnswers} of ${data.summary.totalResults} answers, cited in ${data.summary.citationAnswers}`}
+              title={t('kpi.visibility', {
+                mentioned: data.summary.mentionAnswers,
+                total: data.summary.totalResults,
+                cited: data.summary.citationAnswers,
+              })}
               value={data.summary.score ?? 0}
               icon={Eye}
             />
             <KpiCard
-              title="Mentions"
+              title={t('kpi.mentions')}
               value={formatNumber(data.summary.totalMentions)}
               icon={MessageSquareText}
             />
             <KpiCard
-              title="Citations"
+              title={t('kpi.citations')}
               value={formatNumber(data.summary.totalCitations)}
               icon={Quote}
             />
-            {volume && (
+            {googleDemand && (
               <KpiCard
-                title={tVolumes('detailTitle')}
-                value={
-                  <span className="flex flex-col items-start gap-1">
-                    <EstimateRange estimate={promptVolumeEstimate(volume)} />
-                    <EstimateBadge estimate={promptVolumeEstimate(volume)} />
-                  </span>
-                }
-                icon={TrendingUp}
-              />
-            )}
-            {demand?.level && (
-              <KpiCard
-                title={tDemand('kpiTitle', {
-                  signals: demand.signals,
-                  total: DEMAND_SIGNALS.length,
-                })}
-                value={<DemandLevelValue demand={demand} />}
+                title={tDemandCard('title')}
+                value={<DemandSummary detail={googleDemand} />}
                 icon={Activity}
               />
             )}
           </div>
 
-          {!demandUnavailable && (
-            <DemandSection
-              demand={demand}
-              failed={demandFailed}
-              gscStatus={gscStatus}
-              brandId={data.prompt.brandId}
-              topic={data.prompt.topicName ?? ''}
-              canManage={canManage}
-              onGscConnected={() => setSourcesRead((n) => n + 1)}
-            />
-          )}
-
-          <Card>
+          {/* The AI answers first, right under the numbers they make up; a
+              link to #ai-answers (Tracked Prompts, the positions panel) lands
+              here. */}
+          <Card id={PROMPT_ANSWERS_ANCHOR} className="scroll-mt-20">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium">Platform Results</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('results.title')}</CardTitle>
               <p className="text-xs text-muted-foreground">
-                {data.summary.totalResults} result{data.summary.totalResults !== 1 ? 's' : ''}{' '}
-                grouped by platform and model.
+                {t('results.summary', { count: data.summary.totalResults })}
               </p>
             </CardHeader>
             <CardContent className="space-y-3">
               {platformGroups.length === 0 ? (
                 <div className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
                   {datePreset === 'all' ? (
-                    'No tracking results yet for this prompt.'
+                    t('results.empty')
                   ) : (
                     <>
-                      No results in the selected date range.{' '}
+                      {t('results.emptyRange')}{' '}
                       <button
                         type="button"
                         className="font-medium text-foreground underline underline-offset-2"
                         onClick={() => setDatePreset('all')}
                       >
-                        Show all data
+                        {t('results.showAll')}
                       </button>
                     </>
                   )}
@@ -1086,6 +1196,8 @@ export default function PromptDetailPage() {
                     group={group}
                     expanded={expanded.has(group.key)}
                     onToggle={() => togglePlatform(group.key)}
+                    dailyRuns={data.prompt.dailyRuns}
+                    openRunId={linkedAnswerId}
                   />
                 ))
               )}
@@ -1122,6 +1234,19 @@ export default function PromptDetailPage() {
           loading={opportunitiesLoading}
           failed={opportunitiesFailed}
         />
+
+        {/* Demand last: background for the prompt, after its answers and work. */}
+        {!demandUnavailable && (
+          <DemandSection
+            demand={demand}
+            failed={demandFailed}
+            gscStatus={gscStatus}
+            brandId={data.prompt.brandId}
+            topic={data.prompt.topicName ?? ''}
+            canManage={canManage}
+            onGscConnected={() => setSourcesRead((n) => n + 1)}
+          />
+        )}
       </div>
     </div>
   );

@@ -5,12 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 
 /**
- * The left menu's Brand Visibility group (the owner's mockup), on the real
- * menu: Overview, Mentions and Citations under it, like Prompts and
- * Content, open whenever one of them shows, and its entries keep the
- * filters the tabs share.
+ * The left menu's Visibility item (the owner's mockup), on the real menu:
+ * one link, current on each of its tabs' pages. Overview, Mentions and
+ * Citations are the tabs on its page (BrandVisibilityTabs), which keep the
+ * filters they share (brand-visibility/shell.test.tsx).
  */
 
+// Settings' dots, for the sidebar's Settings menu: a server read, none here.
+vi.mock('@/lib/actions/settings-state', () => ({ getSettingsState: async () => null }));
 vi.mock('next/image', () => ({
   default: ({ alt }: { alt: string }) => <span data-image={alt} />,
 }));
@@ -19,7 +21,7 @@ vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams()
 const nav = vi.hoisted(() => ({ pathname: '/dashboard/action-center', push: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({
   usePathname: () => nav.pathname,
-  useRouter: () => ({ push: nav.push }),
+  useRouter: () => ({ push: nav.push, prefetch: vi.fn() }),
   Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...rest}>
       {children}
@@ -32,7 +34,7 @@ vi.mock('@/hooks/use-feature-gate', () => ({
 }));
 vi.mock('@/hooks/use-agent-key-status', () => ({ useAgentKeyStatus: () => 'configured' }));
 vi.mock('@/lib/actions/chat-prefs', () => ({
-  saveChatRailOpen: vi.fn(async () => ({ ok: true })),
+  saveChatMenuOpen: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/components/layout/brand-switcher', () => ({ BrandSwitcher: () => null }));
 vi.mock('@/components/layout/user-profile-nav-item', () => ({ UserProfileNavItem: () => null }));
@@ -44,6 +46,18 @@ vi.stubGlobal('localStorage', {
   getItem: (key: string) => stored.get(key) ?? null,
   setItem: (key: string, value: string) => void stored.set(key, value),
   removeItem: (key: string) => void stored.delete(key),
+});
+
+// Where Visibility was left last is kept here (lib/visibility-address).
+const session = new Map<string, string>();
+Object.defineProperty(window, 'sessionStorage', {
+  configurable: true,
+  value: {
+    getItem: (key: string) => session.get(key) ?? null,
+    setItem: (key: string, value: string) => void session.set(key, String(value)),
+    removeItem: (key: string) => void session.delete(key),
+    clear: () => session.clear(),
+  },
 });
 
 const { Sidebar } = await import('./sidebar');
@@ -72,19 +86,21 @@ async function render(path: string, hidden: string[] = []) {
   });
 }
 
-const group = () =>
-  container.querySelector<HTMLButtonElement>('button[data-submenu="/dashboard/insights"]')!;
-const entries = () =>
-  [...container.querySelectorAll<HTMLAnchorElement>('#submenu--dashboard-insights a')].map((a) => ({
-    label: a.textContent,
-    href: a.getAttribute('href'),
-    current: a.getAttribute('aria-current'),
-  }));
+/** The menu's Visibility item: one link, found by its name. */
+const visibility = () =>
+  [...container.querySelectorAll<HTMLAnchorElement>('a[data-nav-item="link"]')].find(
+    (a) => a.querySelector('.truncate')?.textContent === 'Visibility',
+  ) ?? null;
+const hrefs = () =>
+  [...container.querySelectorAll<HTMLAnchorElement>('a[data-nav-item]')].map((a) =>
+    a.getAttribute('href'),
+  );
 
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   useSidebarStore.setState({ isCollapsed: false });
   stored.clear();
+  session.clear();
   nav.push.mockReset();
   container = document.createElement('div');
   document.body.appendChild(container);
@@ -96,94 +112,77 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-describe('the Visibility group', () => {
-  it('is a group under ANALYTICS, after Prompts', async () => {
-    await render('/dashboard/mentions', []);
-    expect(group().textContent).toBe('Visibility');
-    expect(entries()).toEqual([
-      { label: 'Overview', href: '/dashboard/insights', current: null },
-      { label: 'Mentions', href: '/dashboard/mentions', current: 'page' },
-      { label: 'Citations', href: '/dashboard/citations', current: null },
-    ]);
-    const parents = [...container.querySelectorAll('[data-nav-item="parent"]')].map((el) =>
-      el.getAttribute('data-submenu'),
-    );
-    expect(parents.indexOf('/dashboard/insights')).toBe(parents.indexOf('/dashboard/prompts') + 1);
-  });
-
-  it('lists Overview, Mentions and Citations under it, with no Mentions or Citations items of their own', async () => {
+describe('the Visibility item', () => {
+  it('is the first link under ANALYTICS, before Prompts, to Overview', async () => {
     await render('/dashboard/action-center');
-    expect(group().textContent).toBe('Visibility');
-    expect(entries()).toEqual([
-      { label: 'Overview', href: '/dashboard/insights', current: null },
-      { label: 'Mentions', href: '/dashboard/mentions', current: null },
-      { label: 'Citations', href: '/dashboard/citations', current: null },
-    ]);
-    // Each page is linked once: from the group, not from items of its own.
-    expect(container.querySelectorAll('a[href="/dashboard/mentions"]')).toHaveLength(1);
-    expect(container.querySelectorAll('a[href="/dashboard/citations"]')).toHaveLength(1);
-    expect(
-      container.querySelector('[data-nav-item="link"][href="/dashboard/insights"]'),
-    ).toBeNull();
+    expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights');
+    expect(visibility()?.textContent).toBe('Visibility');
+    expect(hrefs().indexOf('/dashboard/prompts')).toBe(hrefs().indexOf('/dashboard/insights') + 1);
   });
 
-  it('marks the group and the tab shown as current, on each tab', async () => {
-    for (const [path, label] of [
-      ['/dashboard/insights', 'Overview'],
-      ['/dashboard/mentions', 'Mentions'],
-      ['/dashboard/citations', 'Citations'],
-    ] as const) {
+  it('opens Visibility again from another page where it was left in this browser tab', async () => {
+    session.set(
+      'ansvisor.visibility-address',
+      JSON.stringify({ tab: 'overview', search: '?range=90d&stage=choose', brandId: null }),
+    );
+    await render('/dashboard/prompts');
+    expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights?range=90d&stage=choose');
+
+    // Left on Mentions: the Overview opens on the range it had there.
+    session.set(
+      'ansvisor.visibility-address',
+      JSON.stringify({ tab: 'mentions', search: '?range=7d', brandId: null }),
+    );
+    await render('/dashboard/content');
+    expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights?range=7d');
+  });
+
+  // Its pages, under it while open (owner, 2026-12-16): the same as its tabs.
+  const entries = () =>
+    [
+      ...container.querySelectorAll<HTMLAnchorElement>('[data-nav-pages="/dashboard/insights"] a'),
+    ].map((a) => a.getAttribute('href')?.split('?')[0]);
+  const current = () =>
+    [...container.querySelectorAll('[aria-current="page"]')].map(
+      (a) => a.getAttribute('href')?.split('?')[0],
+    );
+
+  it('lists its tabs’ pages under it on one of them, Mentions and Citations among them', async () => {
+    await render('/dashboard/mentions');
+    expect(entries()).toEqual([
+      '/dashboard/insights',
+      '/dashboard/mentions',
+      '/dashboard/citations',
+    ]);
+    // Products only for a brand that sells online.
+    expect(container.querySelector('a[href^="/dashboard/shopping"]')).toBeNull();
+  });
+
+  it('marks the page shown, and only it: its entry, or Visibility with no entry for it', async () => {
+    for (const [path, entry] of [
+      ['/dashboard/insights', '/dashboard/insights'],
+      ['/dashboard/mentions', '/dashboard/mentions'],
+      ['/dashboard/citations', '/dashboard/citations'],
+      // Products is off the menu here: Visibility is the page's item.
+      ['/dashboard/shopping', '/dashboard/insights'],
+    ]) {
       await render(path);
-      expect(group().className, path).toContain('text-primary');
-      expect(
-        entries()
-          .filter((e) => e.current === 'page')
-          .map((e) => e.label),
-      ).toEqual([label]);
+      expect(current(), path).toEqual([entry]);
     }
   });
 
-  it('opens by default when its page shows, though it was closed in this browser', async () => {
-    stored.set('ansvisor.sidebar.insightsOpen', '0');
-    stored.set('ansvisor.sidebar.group.analyticsOpen', '0');
-    await render('/dashboard/action-center');
-    expect(
-      container.querySelector('button[data-nav-group="Analytics"]')!.getAttribute('aria-expanded'),
-    ).toBe('false');
-
-    act(() => root.unmount());
-    root = createRoot(container);
-    await render('/dashboard/citations');
-    expect(group().getAttribute('aria-expanded')).toBe('true');
-    expect(entries().map((e) => e.label)).toEqual(['Overview', 'Mentions', 'Citations']);
-  });
-
-  it('folds and unfolds like Prompts and Content, remembered in this browser', async () => {
-    await render('/dashboard/action-center');
-    expect(group().getAttribute('aria-expanded')).toBe('true');
-    await act(async () => group().click());
-    expect(group().getAttribute('aria-expanded')).toBe('false');
-    expect(entries()).toEqual([]);
-    expect(stored.get('ansvisor.sidebar.insightsOpen')).toBe('0');
-  });
-
-  it('keeps the tabs’ shared filters on its entries, from a Brand Visibility tab', async () => {
-    await render(
-      '/dashboard/insights?range=7d&model=chatgpt-web%2Cgpt-5-chat-latest&topic=t1&region=us',
-    );
-    expect(entries().map((e) => e.href)).toEqual([
-      '/dashboard/insights?range=7d&model=chatgpt-web%2Cgpt-5-chat-latest&topic=t1&region=us',
-      '/dashboard/mentions?range=7d&platform=chatgpt-web&region=us&topic=t1',
-      '/dashboard/citations?preset=7d&platform=chatgpt-web%2Cgpt-5-chat-latest&region=us&topic=t1',
-    ]);
-  });
-
-  it('shows the tabs the viewer’s menu keeps (menu access), and goes with all three off', async () => {
-    await render('/dashboard/action-center', ['insights', 'mentions']);
-    expect(entries().map((e) => e.label)).toEqual(['Citations']);
+  it('links to the first of its pages the viewer’s menu keeps (menu access), and goes with all three off', async () => {
+    await render('/dashboard/citations', ['insights', 'mentions']);
+    expect(visibility()?.getAttribute('href')).toBe('/dashboard/citations');
+    expect(entries()).toEqual(['/dashboard/citations']);
+    expect(current()).toEqual(['/dashboard/citations']);
+    // With the Overview off, Mentions is its first page (Lost prompts left the menu).
+    await render('/dashboard/citations', ['insights']);
+    expect(visibility()?.getAttribute('href')).toBe('/dashboard/mentions');
 
     await render('/dashboard/action-center', ['insights', 'mentions', 'citations']);
-    expect(group()).toBeNull();
+    expect(visibility()).toBeNull();
+    expect(container.textContent).not.toContain('Visibility');
   });
 });
 

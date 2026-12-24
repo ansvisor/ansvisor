@@ -1,25 +1,48 @@
 import { useTranslations } from 'next-intl';
 import { SignUpForm } from '@/components/auth/sign-up-form';
-import { AuthCard, AuthShell } from '@/components/auth/auth-shell';
+import { AuthShell, AuthTitleLink } from '@/components/auth/auth-shell';
 import { NewUserTheme } from '@/components/theme/new-user-theme';
+import { getSignUpLanguageState } from '@/lib/i18n/sign-up-language';
+import { isCloud } from '@/config/plans';
+import { noCardTrialOn } from '@/lib/billing/no-card-trial';
+import { AdClickCapture } from '@/components/analytics/ad-click-capture';
 
-export default function SignUpPage() {
+export default async function SignUpPage() {
+  return (
+    <SignUpView
+      languages={await getSignUpLanguageState()}
+      noCardNeeded={isCloud() && noCardTrialOn()}
+      captureAdClick={isCloud()}
+    />
+  );
+}
+
+function SignUpView({
+  languages,
+  noCardNeeded,
+  captureAdClick,
+}: {
+  languages: Awaited<ReturnType<typeof getSignUpLanguageState>>;
+  noCardNeeded: boolean;
+  captureAdClick: boolean;
+}) {
   const t = useTranslations('auth');
 
   return (
     <>
-      {/* Before the page: a new person starts on the dark theme, for a while (config/theme.ts). */}
+      {/* Before the page: a new person starts on the light theme (config/theme.ts). */}
       <NewUserTheme />
+      {/* The ad click www put on the link, kept for the account (cloud only). */}
+      {captureAdClick && <AdClickCapture />}
       <AuthShell
-        prompt={t('hasAccount')}
-        cta={{ href: '/sign-in', label: t('signIn') }}
-        headline={t('signUpHeadline')}
-        footnote={t('tracksEngines')}
+        title={t('signUpTitle')}
+        subtitle={t.rich('hasAccountLine', {
+          link: (chunks) => <AuthTitleLink href="/sign-in">{chunks}</AuthTitleLink>,
+        })}
+        languages={languages}
         backdrop="agent"
       >
-        <AuthCard>
-          <SignUpForm />
-        </AuthCard>
+        <SignUpForm noCardNeeded={noCardNeeded} />
       </AuthShell>
     </>
   );

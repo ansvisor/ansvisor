@@ -68,10 +68,11 @@ async function render(
   gscConnected: boolean | null = true,
   onShowWeek = () => {},
   rangeStart?: string,
+  locale = 'en',
 ) {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <GoogleTrendView
           brandId="b1"
           trend={trend}
@@ -101,6 +102,11 @@ describe('GoogleTrendView', () => {
     expect(text()).toContain('Google clicks until Oct 13: Google reports about two days late.');
     expect(text()).toContain("can't be separated");
     expect(text()).toContain('Dashed amber lines mark the days');
+  });
+
+  it('writes where Google stops in the interface language', async () => {
+    await render(WEEK, true, () => {}, undefined, 'tr');
+    expect(text()).toContain('Google clicks until 13 Eki:');
   });
 
   it('keeps the AI line and says what the Google line needs without Search Console', async () => {

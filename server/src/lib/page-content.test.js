@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'fs';
 import { classesHiddenOnDesktop, extractPageContent, onDesktop } from './page-content.js';
 
 /** A page brought into the Content Editor: its own content, not the site's frame. */
@@ -526,5 +527,49 @@ describe('classesHiddenOnDesktop', () => {
     expect(onDesktop('(min-width: 1280px) and (max-width: 1439.98px)')).toBe(false);
     expect(onDesktop('only screen and (max-width: 639.98px), (min-width: 1200px)')).toBe(true);
     expect(onDesktop('print')).toBe(false);
+  });
+});
+
+describe('extractPageContent for the Content Editor: only the pictures that are content', () => {
+  const fixture = readFileSync(
+    new URL('./__fixtures__/page-import/landing-page.html', import.meta.url),
+    'utf8',
+  );
+  const { html } = extractPageContent(fixture, 'https://ourbrand.example/aeo-platform', {
+    forEditor: true,
+  });
+
+  it('keeps the article’s text and its described charts', () => {
+    expect(html).toContain('What is answer engine optimization?');
+    expect(html).toContain('every day.');
+    expect(html).toContain('src="https://ourbrand.example/img/visibility-trend.png"');
+    expect(html).toContain('Visibility over 90 days.');
+    expect(html).toContain('src="https://ourbrand.example/img/citations-by-engine.png"');
+  });
+
+  it('drops logos, badges, icons, tracking pixels, a logo strip and undescribed pictures outside the text', () => {
+    for (const gone of [
+      'logo.svg',
+      'logo-footer.png',
+      'dashboard-ui.png',
+      'hero-shape.webp',
+      'track.example',
+      'northwind.png',
+      'tailspin.png',
+      'g2-badge-winter.png',
+      'soc2.png',
+      'check-icon.png',
+      'flow.svg',
+    ]) {
+      expect(html).not.toContain(gone);
+    }
+    // The strip goes whole, its "trusted by" line with it.
+    expect(html).not.toContain('Trusted by marketers at');
+  });
+
+  it('leaves no empty figure behind, and reads pictures as before for other readers', () => {
+    expect(html).not.toMatch(/<figure>\s*<\/figure>/);
+    const plain = extractPageContent(fixture, 'https://ourbrand.example/aeo-platform').html;
+    expect(plain).toContain('northwind.png');
   });
 });

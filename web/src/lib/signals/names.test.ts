@@ -4,10 +4,13 @@ import { isOnPlatform, locationName, platformFamily, platformName, targetName } 
 describe('platformName', () => {
   it('names the tracked apps the way people know them', () => {
     expect(platformName('gemini-web')).toBe('Gemini');
+    expect(platformName('3.1 Flash-Lite')).toBe('Gemini (3.1 Flash-Lite)');
     expect(platformName('google-aio')).toBe('Google AI Overviews');
     expect(platformName('google-aimode')).toBe('Google AI Mode');
     expect(platformName('chatgpt-web')).toBe('ChatGPT');
-    expect(platformName('copilot-web')).toBe('Microsoft Copilot');
+    expect(platformName('copilot-web')).toBe('Bing AI Mode');
+    expect(platformName('copilot-app')).toBe('Microsoft Copilot');
+    expect(platformName('meta-ai-web')).toBe('Meta AI');
   });
 
   it('tells an API model apart from the app of the same engine', () => {
@@ -47,6 +50,8 @@ describe('isOnPlatform', () => {
     expect(isOnPlatform(['gemini-web', 'google-aio'], 'googleAio')).toBe(true);
     expect(isOnPlatform(['gemini-web'], 'googleAio')).toBe(false);
     expect(isOnPlatform(['deepseek-web'], 'openai')).toBe(false);
+    // Meta AI's slot platform (#2779) filters as Meta AI.
+    expect(isOnPlatform(['meta-ai-web'], 'meta')).toBe(true);
     expect(isOnPlatform([], 'openai')).toBe(false);
   });
 });

@@ -1,15 +1,18 @@
 'use client';
 
-import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
+import { ADD_ONS_HREF, ADD_TRACKING_HREF } from '@/lib/billing/add-on-links';
+import { platformLabel } from '@/config/platform-labels';
+import { track } from '@/lib/analytics';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
-import { ChevronDown, RotateCw } from 'lucide-react';
+import { ChevronUp, RotateCw } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CONTACT_SALES_URL, PLANS, type PlanId } from '@/config/plans';
 import type { LocationQuota } from '@/lib/actions/prompt';
 import { getPromptUsage } from '@/lib/prompt-usage';
-import type { PromptUsageSummary } from '@/lib/prompt-usage-summary';
+import type { PromptUsageSummary, SlotMeter } from '@/lib/prompt-usage-summary';
+import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 import { cn } from '@/lib/utils';
 
 /**
@@ -19,80 +22,22 @@ import { cn } from '@/lib/utils';
  * to Plan & usage. They load on their own (GET /api/prompts/usage), so the
  * table never waits for them.
  *
- * The cards fold under the title, as the sidebar's Prompts item does: closed
- * whenever the page opens, so the table sits right under the controls, and
- * open only when the reader asks. Closed, the title still says when the plan's
- * prompt locations are nearly or fully used.
+ * The cards stay folded away: closed whenever the page opens, so the table
+ * sits right under the controls, and opened from the header's "…" menu
+ * (Show usage). Folded, that menu item still says when the plan's prompt
+ * locations are nearly or fully used.
  */
 
-/** How long a tracked prompt reads as New after it is added. */
-export const NEW_PROMPT_MS = 24 * 60 * 60 * 1000;
-
-/**
- * A row's Status: paused, new (tracked and added within the last day),
- * active, or waiting for a spot (saved past the plan's limit, not tracked;
- * 00535).
- */
-export type PromptStatus = 'active' | 'new' | 'paused' | 'waiting';
-
-/** What a row's Status is read from. `waitingSince` is set while it waits for a spot. */
-type StatusFields = { isActive: boolean; createdAt: string; waitingSince?: string | null };
-
-/**
- * Which rows the table shows; set by the This brand cards or the Status
- * filter. It opens on Tracked: every prompt being tracked, Active and New.
- */
-export type PromptStatusFilter = 'tracked' | PromptStatus | 'all';
-
-export function promptStatus(prompt: StatusFields, now: number): PromptStatus {
-  if (!prompt.isActive) return prompt.waitingSince ? 'waiting' : 'paused';
-  return now - Date.parse(prompt.createdAt) < NEW_PROMPT_MS ? 'new' : 'active';
-}
-
-export function matchesStatusFilter(
-  prompt: StatusFields,
-  filter: PromptStatusFilter,
-  now: number,
-): boolean {
-  if (filter === 'all') return true;
-  const status = promptStatus(prompt, now);
-  return filter === 'tracked' ? status === 'active' || status === 'new' : status === filter;
-}
-
-/**
- * The table's default order: prompts added within the last day lead, newest
- * first, then the rest as sorted. New prompts have no answers yet, so a
- * performance sort alone would sink them to the bottom.
- */
-export function newFirst<T extends { isActive: boolean; createdAt: string }>(
-  sorted: T[],
-  now: number,
-): T[] {
-  const isNew = (p: T) => promptStatus(p, now) === 'new';
-  const added = (p: T) => Date.parse(p.createdAt);
-  return [
-    ...sorted.filter(isNew).sort((a, b) => added(b) - added(a)),
-    ...sorted.filter((p) => !isNew(p)),
-  ];
-}
-
-/** How many rows each filter shows, for the table's title. */
-export function countByStatus(
-  prompts: StatusFields[],
-  now: number,
-): Record<PromptStatusFilter, number> {
-  const counts: Record<PromptStatusFilter, number> = {
-    tracked: 0,
-    active: 0,
-    new: 0,
-    paused: 0,
-    waiting: 0,
-    all: prompts.length,
-  };
-  for (const p of prompts) counts[promptStatus(p, now)] += 1;
-  counts.tracked = counts.active + counts.new;
-  return counts;
-}
+export {
+  NEW_PROMPT_MS,
+  countByStatus,
+  matchesStatusFilter,
+  newFirst,
+  promptStatus,
+  type PromptStatus,
+  type PromptStatusFilter,
+} from '@/lib/prompt-status';
+import { countByStatus, type PromptStatusFilter, type StatusFields } from '@/lib/prompt-status';
 
 /** Plan keys this bundle has labels for; any other shows the server's name. */
 function isKnownPlan(key: string): key is PlanId {
@@ -109,6 +54,7 @@ export type PromptUsageState =
   | { status: 'ready'; usage: PromptUsageSummary };
 
 const PLAN_PAGE = '/dashboard/settings?tab=billing';
+const ctaHref = (cta: string) => (cta === 'add_more' ? ADD_TRACKING_HREF : PLAN_PAGE);
 
 /**
  * The cards' data for a brand. Bump `version` after a change to the brand's
@@ -118,7 +64,13 @@ export function usePromptUsage(
   brandId: string | null,
   version: number,
 ): { state: PromptUsageState; retry: () => void } {
-  const [load, setLoad] = useState<UsageLoad | null>(null);
+  // The brand's last numbers show at once on a visit back; the read below replaces them.
+  const [load, setLoad] = useState<UsageLoad | null>(() => {
+    const usage = brandId
+      ? peekRead<PromptUsageSummary>(readKey(brandId, 'promptUsage'))
+      : undefined;
+    return brandId && usage ? { brandId, status: 'ready', usage } : null;
+  });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -132,9 +84,18 @@ export function usePromptUsage(
         if (!res.ok) throw new Error(`usage ${res.status}`);
         return (await res.json()) as PromptUsageSummary;
       })
-      .then((usage) => setLoad({ brandId, status: 'ready', usage }))
+      .then((usage) => {
+        rememberRead(readKey(brandId, 'promptUsage'), usage);
+        setLoad({ brandId, status: 'ready', usage });
+      })
       .catch(() => {
-        if (!controller.signal.aborted) setLoad({ brandId, status: 'error' });
+        // Numbers already up (kept from the last visit) stay up.
+        if (!controller.signal.aborted)
+          setLoad((prev) =>
+            prev?.brandId === brandId && prev.status === 'ready'
+              ? prev
+              : { brandId, status: 'error' },
+          );
       });
     return () => controller.abort();
   }, [brandId, version, attempt]);
@@ -145,8 +106,13 @@ export function usePromptUsage(
     setAttempt((a) => a + 1);
   }, []);
   // Another brand's numbers never show while the new brand's load.
-  const state: PromptUsageState =
-    !load || load.brandId !== brandId
+  const kept =
+    brandId && load?.brandId !== brandId
+      ? peekRead<PromptUsageSummary>(readKey(brandId, 'promptUsage'))
+      : undefined;
+  const state: PromptUsageState = kept
+    ? { status: 'ready', usage: kept }
+    : !load || load.brandId !== brandId
       ? { status: 'loading' }
       : load.status === 'ready'
         ? { status: 'ready', usage: load.usage }
@@ -164,10 +130,64 @@ export function locationQuotaFromUsage(usage: PromptUsageSummary): LocationQuota
     used,
     planId: usage.plan.key,
     planName: isKnownPlan(usage.plan.key) ? PLANS[usage.plan.key].name : usage.plan.name,
+    maxDailyRuns: usage.plan.maxDailyRuns ?? 1,
   };
 }
 
 type Tone = 'normal' | 'warning' | 'full';
+
+/** How full the plan's prompt locations are: amber from 90%, red at or past the limit. */
+function usageTone(usage: PromptUsageSummary): Tone {
+  const limit = usage.plan.locationLimit;
+  if (limit === null) return 'normal';
+  const meter = getPromptUsage(usage.account.locationsUsed, limit);
+  if (meter.state === 'warning') return 'warning';
+  if (meter.state === 'full' || meter.state === 'over') return 'full';
+  return 'normal';
+}
+
+/** The plan ended: nothing is tracked until a plan is chosen again. */
+export function planEnded(state: PromptUsageState): boolean {
+  return state.status === 'ready' && !!state.usage.plan.ended;
+}
+
+/** Where Plan & usage goes: none on self-hosted, or before the counts are read. */
+export function planUsageHref(state: PromptUsageState): string | undefined {
+  return state.status === 'ready' && state.usage.plan.cta ? PLAN_PAGE : undefined;
+}
+
+/** The plan's prompt locations, once nearly or fully used. */
+export type LocationsWarning = { used: number; limit: number; tone: 'warning' | 'full' };
+
+/**
+ * What the folded cards still say, beside the menu's Show usage: the plan's
+ * prompt locations when nearly or fully used; null well under the limit, with
+ * no limit, or before the counts are read.
+ */
+export function locationsWarning(state: PromptUsageState): LocationsWarning | null {
+  if (state.status !== 'ready') return null;
+  // An ended plan says so instead (planEnded): its prompts aren't tracked,
+  // and its plan reads as Starter once Stripe ends it (the webhook), so a
+  // count against Starter's limit would read as over a limit never chosen.
+  if (state.usage.plan.ended) return null;
+  const limit = state.usage.plan.locationLimit;
+  const tone = usageTone(state.usage);
+  if (limit === null || tone === 'normal') return null;
+  return { used: state.usage.account.locationsUsed, limit, tone };
+}
+
+/**
+ * The prompt locations still free on the plan, for the line under the
+ * Prompts title ("709 prompt locations left on your plan"): 0 when full or
+ * over. Null with no limit (self-hosted, unlimited Enterprise), once the
+ * plan ended (that line says so instead), or before the counts are read.
+ */
+export function locationsLeftOnPlan(state: PromptUsageState): number | null {
+  if (state.status !== 'ready' || state.usage.plan.ended) return null;
+  const limit = state.usage.plan.locationLimit;
+  if (limit === null) return null;
+  return Math.max(0, limit - state.usage.account.locationsUsed);
+}
 
 const TONE_TEXT: Record<Tone, string> = {
   normal: '',
@@ -181,28 +201,34 @@ const TONE_BAR: Record<Tone, string> = {
   full: 'bg-red-500 dark:bg-red-400',
 };
 
+/** A platform's slots tone: amber from 90% used, red when full. */
+export function slotTone(meter: SlotMeter): Tone {
+  if (meter.limit === null) return 'normal';
+  if (meter.used >= meter.limit) return 'full';
+  return meter.used >= meter.limit * 0.9 ? 'warning' : 'normal';
+}
+
 export function PromptUsageCards({
   state,
   brandName,
-  readOnly,
   prompts,
   filter,
   onFilter,
   onRetry,
+  onHide,
 }: {
   state: PromptUsageState;
   brandName: string | undefined;
-  /** Member role: the subtitle says the table is read-only. */
-  readOnly: boolean;
   /** The brand's prompts, for the New ones the Active card also counts. */
   prompts: StatusFields[];
   filter: PromptStatusFilter;
   onFilter: (filter: PromptStatusFilter) => void;
   onRetry: () => void;
+  /** Folds the cards away again, as the menu's Hide usage does. */
+  onHide: () => void;
 }) {
   const t = useTranslations('prompts.usage');
-  const [open, setOpen] = useState(false);
-  const bodyId = useId();
+  const tContract = useTranslations('contractPlans');
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
   const n = (value: number) => format.number(value);
@@ -211,7 +237,14 @@ export function PromptUsageCards({
 
   const usage = state.status === 'ready' ? state.usage : null;
   const plan = usage?.plan;
-  const planShort = !plan ? '' : isKnownPlan(plan.key) ? t(`planLabel.${plan.key}`) : plan.name;
+  // An agency contract plan (00618) by its name, not Enterprise.
+  const planShort = !plan
+    ? ''
+    : plan.contractPlan
+      ? tContract(plan.contractPlan)
+      : isKnownPlan(plan.key)
+        ? t(`planLabel.${plan.key}`)
+        : plan.name;
   const planPill = plan?.ended
     ? t('planPillEnded', { plan: planShort })
     : plan && isKnownPlan(plan.key)
@@ -223,12 +256,7 @@ export function PromptUsageCards({
   const limit = plan?.locationLimit ?? null;
   const used = usage?.account.locationsUsed ?? 0;
   const meter = usage && limit !== null ? getPromptUsage(used, limit) : null;
-  const tone: Tone =
-    meter?.state === 'warning'
-      ? 'warning'
-      : meter?.state === 'full' || meter?.state === 'over'
-        ? 'full'
-        : 'normal';
+  const tone: Tone = usage ? usageTone(usage) : 'normal';
 
   const value = (content: ReactNode, className?: string) =>
     usage ? (
@@ -262,7 +290,8 @@ export function PromptUsageCards({
       </a>
     ) : plan?.cta ? (
       <Link
-        href={PLAN_PAGE}
+        href={ctaHref(plan.cta)}
+        onClick={() => plan.cta === 'add_more' && track('add_on_entry', { source: 'usage_cards' })}
         className={cn(
           'relative z-10 underline underline-offset-2',
           tone === 'full' ? 'font-semibold text-red-600 dark:text-red-500' : 'text-foreground',
@@ -279,73 +308,9 @@ export function PromptUsageCards({
       : t('updatedJustNow');
 
   return (
-    <section className="overflow-hidden rounded-xl border bg-card">
-      {/* The whole bar opens it, as the Content plan's "What AI cites": "Show"
-          and a chevron on the right say so. Plan & usage keeps its own page,
-          so while the pointer is on that link the bar doesn't look clickable. */}
-      <div
-        onClick={() => setOpen((o) => !o)}
-        className={cn(
-          'group flex cursor-pointer flex-wrap items-center gap-x-2.5 gap-y-1 px-4 py-3 transition-colors hover:bg-muted/50 has-[a:hover]:bg-transparent',
-          open && 'border-b',
-        )}
-      >
-        <h2 className="text-[15px] font-semibold">{t('title')}</h2>
-        <span className="text-xs text-muted-foreground">
-          {readOnly ? t('subtitleReadOnly') : t('subtitle')}
-        </span>
-        {!open && usage && limit !== null && tone !== 'normal' && (
-          <span
-            className={cn(
-              'rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums',
-              tone === 'full'
-                ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300'
-                : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300',
-            )}
-          >
-            {t('collapsedLocations', { used: n(used), limit: n(limit) })}
-          </span>
-        )}
-        {planHref && (
-          <Link
-            href={planHref}
-            onClick={(e) => e.stopPropagation()}
-            className={cn(
-              buttonVariants({ variant: 'outline', size: 'sm' }),
-              'ml-auto h-7 text-xs',
-            )}
-          >
-            {t('planAndUsage')}
-          </Link>
-        )}
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={bodyId}
-          onClick={(e) => {
-            e.stopPropagation();
-            setOpen((o) => !o);
-          }}
-          className={cn(
-            'flex items-center gap-1 rounded text-xs font-medium text-foreground group-hover:underline group-has-[a:hover]:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-            !planHref && 'ml-auto',
-          )}
-        >
-          <span className="sr-only">{t('title')}: </span>
-          {open ? t('hide') : t('show')}
-          <ChevronDown
-            aria-hidden
-            className={cn('h-4 w-4 shrink-0 transition-transform', open && 'rotate-180')}
-          />
-        </button>
-      </div>
-
-      {/* Kept mounted while closed, so opening shows the counts at once. */}
-      <div
-        id={bodyId}
-        className={cn('grid grid-cols-1 min-[900px]:grid-cols-[2fr_3fr]', !open && 'hidden')}
-      >
-        <div className="min-w-0 border-b min-[900px]:border-r min-[900px]:border-b-0">
+    <section aria-label={t('panelLabel')} className="overflow-hidden rounded-xl border bg-card">
+      <div className="grid grid-cols-1 min-[900px]:grid-cols-[2fr_3fr]">
+        <div className="min-w-0 border-b min-[900px]:border-e min-[900px]:border-b-0">
           <GroupHeader name={t('thisBrand')}>
             <span className="truncate text-xs text-muted-foreground">{brandName}</span>
           </GroupHeader>
@@ -483,12 +448,9 @@ export function PromptUsageCards({
         </div>
       </div>
 
-      <div
-        className={cn(
-          'flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-2.5 text-xs text-muted-foreground',
-          !open && 'hidden',
-        )}
-      >
+      {usage?.slots && usage.slots.length > 0 && <SlotMeters meters={usage.slots} format={n} />}
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-2.5 text-xs text-muted-foreground">
         <span>{t('footer')}</span>
         {state.status === 'error' ? (
           <button
@@ -502,8 +464,83 @@ export function PromptUsageCards({
         ) : usage ? (
           <span>{updatedLabel}</span>
         ) : null}
+        <button
+          type="button"
+          onClick={onHide}
+          className="ms-auto flex items-center gap-1 rounded font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          {t('hide')}
+          <ChevronUp aria-hidden className="h-4 w-4 shrink-0" />
+        </button>
       </div>
     </section>
+  );
+}
+
+/**
+ * Tracking slots per platform (00564): each platform's slots in use against
+ * the plan's and the bought ones, amber near full and red when full, with
+ * the way to add more in Billing.
+ */
+function SlotMeters({
+  meters,
+  format,
+}: {
+  meters: SlotMeter[];
+  format: (value: number) => string;
+}) {
+  const t = useTranslations('prompts.usage.slots');
+  return (
+    <div className="border-t" data-slot="slot-meters">
+      <GroupHeader name={t('title')}>
+        <Link
+          href={ADD_ONS_HREF}
+          onClick={() => track('add_on_entry', { source: 'slot_meters' })}
+          className="ms-auto text-xs font-medium text-foreground underline-offset-2 hover:underline"
+        >
+          {t('add')}
+        </Link>
+      </GroupHeader>
+      <ul className="grid grid-cols-2 gap-x-6 gap-y-3 px-4 py-3 sm:grid-cols-3 lg:grid-cols-5">
+        {meters.map((meter) => {
+          const tone = slotTone(meter);
+          const label = platformLabel(meter.platform);
+          const percent =
+            meter.limit === null || meter.limit === 0
+              ? meter.used > 0
+                ? 100
+                : 0
+              : Math.min(100, (meter.used / meter.limit) * 100);
+          return (
+            <li key={meter.platform} className="min-w-0" data-platform={meter.platform}>
+              <div className="flex items-baseline justify-between gap-2 text-xs">
+                <span className="truncate font-medium">{label}</span>
+                <span className={cn('tabular-nums text-muted-foreground', TONE_TEXT[tone])}>
+                  {meter.limit === null
+                    ? t('unlimited', { used: format(meter.used) })
+                    : t('usage', { used: format(meter.used), limit: format(meter.limit) })}
+                </span>
+              </div>
+              {meter.limit !== null && (
+                <div
+                  className="mt-1 h-1 overflow-hidden rounded-full bg-muted"
+                  role="progressbar"
+                  aria-label={t('meter', { platform: label })}
+                  aria-valuemin={0}
+                  aria-valuemax={meter.limit}
+                  aria-valuenow={Math.min(meter.used, meter.limit)}
+                >
+                  <div
+                    className={cn('h-full rounded-full', TONE_BAR[tone])}
+                    style={{ width: `${percent}%` }}
+                  />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -537,12 +574,12 @@ function UsageCard({
   children: ReactNode;
 }) {
   const labelClass =
-    'block h-4 truncate text-left text-[11px] tracking-wide text-muted-foreground uppercase ' +
+    'block h-4 truncate text-start text-[11px] tracking-wide text-muted-foreground uppercase ' +
     "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none";
   return (
     <div
       className={cn(
-        'relative min-w-0 border-r px-4 py-3.5 last:border-r-0 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-inset',
+        'relative min-w-0 border-e px-4 py-3.5 last:border-e-0 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-inset',
         (onSelect || href) && 'hover:bg-muted/40',
         selected && 'shadow-[inset_0_-2px_0_var(--foreground)]',
       )}

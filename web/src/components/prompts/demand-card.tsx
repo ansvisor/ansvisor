@@ -1,11 +1,13 @@
 'use client';
 
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Loader2, Plug } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,6 +23,7 @@ import {
   formatChange,
   gscSignalState,
   paidSignalState,
+  shownPaidSignals,
   type PaidDemandSignal,
   type PromptDemand,
 } from '@/lib/prompt-demand';
@@ -28,37 +31,6 @@ import { INTEGRATIONS_SETTINGS_PATH, type GoogleSourceStatus } from '@/lib/traff
 import { cn } from '@/lib/utils';
 
 const bold = (chunks: ReactNode) => <strong className="font-semibold">{chunks}</strong>;
-
-/**
- * "Measured": the demand level and its signals are read from real searches,
- * so they never carry the Estimate badge (PROMPT-013's rule).
- */
-export function MeasuredBadge({ className }: { className?: string }) {
-  const t = useTranslations('promptDemand');
-  return (
-    <span
-      title={t('measuredTitle')}
-      className={cn(
-        'inline-flex items-center rounded-md border px-1.5 text-[11px] font-medium leading-5 text-muted-foreground',
-        className,
-      )}
-    >
-      {t('measured')}
-    </span>
-  );
-}
-
-/** The KPI row's value: "High", measured. */
-export function DemandLevelValue({ demand }: { demand: PromptDemand }) {
-  const t = useTranslations('promptDemand');
-  if (!demand.level) return null;
-  return (
-    <span className="flex flex-col items-start gap-1">
-      <span>{t(`level.${demand.level}`)}</span>
-      <MeasuredBadge />
-    </span>
-  );
-}
 
 /** One of the four cards: title, what it covers, the data or its state, and its source and date. */
 function SignalCard({
@@ -95,22 +67,11 @@ function PaidState({ demand, signal }: { demand: PromptDemand; signal: PaidDeman
   const t = useTranslations('promptDemand.paid');
   const state = paidSignalState(demand, signal);
   if (state === 'data') return null;
-  if (state === 'noVolume') {
-    return (
-      <>
-        <StateText>{t('noVolume')}</StateText>
-        <Link
-          href="/dashboard/prompts/insights"
-          className="text-xs font-medium text-foreground underline underline-offset-2"
-        >
-          {t('noVolumeLink')}
-        </Link>
-      </>
-    );
-  }
+  // No keyword analysis yet: the nightly one reads it, with nothing to press.
+  if (state === 'noVolume') return <StateText>{t('noVolume')}</StateText>;
   return (
     <StateText>
-      {state === 'pending' && <Loader2 className="mr-1 inline h-3 w-3 animate-spin" />}
+      {state === 'pending' && <Loader2 className="me-1 inline h-3 w-3 animate-spin" />}
       {t(state)}
     </StateText>
   );
@@ -280,16 +241,22 @@ function PaaCard({
   // A brand with no topic yet: Track asks for one first.
   const topicFirst = useTopicFirstDialog();
   const showWaiting = useWaitingForSpotToast();
+  const { askPlatforms } = usePlatformConfirm();
   const paa = demand.paa;
 
   const track = async (question: string) => {
+    // The platforms first (owner, 2026-12-23): nothing starts until picked.
+    const engines = await askPlatforms(1);
+    if (!engines) return;
     setTracking(question);
-    const outcome = await trackDemandQuestion(brandId, question, topic).catch((err: Error) => ({
-      promptIds: [] as string[],
-      error: err.message,
-      code: undefined,
-      alreadyTracked: false,
-    }));
+    const outcome = await trackDemandQuestion(brandId, question, topic, engines).catch(
+      (err: Error) => ({
+        promptIds: [] as string[],
+        error: err.message,
+        code: undefined,
+        alreadyTracked: false,
+      }),
+    );
     setTracking(null);
     if (outcome.promptIds.length > 0 || outcome.alreadyTracked) {
       setTracked((prev) => new Set(prev).add(question));
@@ -324,23 +291,29 @@ function PaaCard({
               return (
                 <li key={question} className="flex items-start justify-between gap-2">
                   <span className="min-w-0 break-words text-sm">{question}</span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-6 shrink-0 px-2 text-xs"
-                    disabled={!canManage || done || tracking !== null}
-                    title={canManage ? undefined : t('paa.trackNotAllowed')}
-                    aria-label={
-                      done ? t('paa.trackedLabel', { question }) : t('paa.trackLabel', { question })
-                    }
-                    onClick={() => void track(question)}
+                  <DisabledReason
+                    reason={canManage ? null : t('paa.trackNotAllowed')}
+                    className="shrink-0"
                   >
-                    {tracking === question
-                      ? t('paa.tracking')
-                      : done
-                        ? t('paa.tracked')
-                        : t('paa.track')}
-                  </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-6 shrink-0 px-2 text-xs"
+                      disabled={!canManage || done || tracking !== null}
+                      aria-label={
+                        done
+                          ? t('paa.trackedLabel', { question })
+                          : t('paa.trackLabel', { question })
+                      }
+                      onClick={() => void track(question)}
+                    >
+                      {tracking === question
+                        ? t('paa.tracking')
+                        : done
+                          ? t('paa.tracked')
+                          : t('paa.track')}
+                    </Button>
+                  </DisabledReason>
                 </li>
               );
             })}
@@ -420,7 +393,8 @@ function YoutubeCard({ demand }: { demand: PromptDemand }) {
 
 /**
  * "Demand · is this asked for real?" (PROMPT-014, mockup screen 2): the
- * prompt's four demand signals in a 2×2 grid, each with its source and the
+ * prompt's demand signals in a 2×2 grid (Search Console alone while this
+ * server doesn't read the other three), each with its source and the
  * day it was read, or what to do to get it, and what the level does to the
  * prompt's Priority Score. A People Also Ask question is tracked in one click.
  */
@@ -446,6 +420,8 @@ export function DemandSection({
   onGscConnected: () => void;
 }) {
   const t = useTranslations('promptDemand');
+  // Cards that would only say "not read on this server" are left out.
+  const paid = demand ? shownPaidSignals(demand) : [];
   return (
     <section className="space-y-3" aria-label={t('title')}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -468,16 +444,18 @@ export function DemandSection({
         </div>
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className={cn('grid gap-4', paid.length > 0 && 'md:grid-cols-2')}>
             <GscCard
               demand={demand}
               gscStatus={gscStatus}
               canManage={canManage}
               onConnected={onGscConnected}
             />
-            <TrendsCard demand={demand} />
-            <PaaCard demand={demand} brandId={brandId} topic={topic} canManage={canManage} />
-            <YoutubeCard demand={demand} />
+            {paid.includes('trends') && <TrendsCard demand={demand} />}
+            {paid.includes('paa') && (
+              <PaaCard demand={demand} brandId={brandId} topic={topic} canManage={canManage} />
+            )}
+            {paid.includes('youtube') && <YoutubeCard demand={demand} />}
           </div>
           <p className="text-xs text-muted-foreground">
             {demand.level ? t.rich(`note.${demand.level}`, { b: bold }) : t('note.none')}

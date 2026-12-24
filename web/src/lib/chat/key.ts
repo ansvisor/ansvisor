@@ -49,6 +49,8 @@ export class OwnKeyUnreadableError extends Error {
 /** What decides whether a workspace's own key may run Chat. */
 export interface OwnKeyOrg {
   plan: string | null;
+  /** An agency contract plan (00618): Enterprise billed by contract, without own keys. */
+  contract_plan?: string | null;
   legacy_key_grandfathered: boolean | null;
   /** When a kept key's days end; null until Chat first needs it (00414). */
   legacy_key_until: string | null;
@@ -60,10 +62,11 @@ export const LEGACY_KEY_DAYS = 30;
 /**
  * Own keys come with Enterprise only (CHAT-16 item 19, owner decision
  * 2026-10-30): on Growth they would take the place of AI credit packs.
- * Enterprise trials are a deal's, with its terms.
+ * Enterprise trials are a deal's, with its terms. An agency contract plan
+ * (00618) is Enterprise with Growth's features: no own keys.
  */
-export function ownKeyInPlan(org: Pick<OwnKeyOrg, 'plan'>): boolean {
-  return org.plan === 'enterprise';
+export function ownKeyInPlan(org: Pick<OwnKeyOrg, 'plan' | 'contract_plan'>): boolean {
+  return org.plan === 'enterprise' && !org.contract_plan;
 }
 
 /**
@@ -127,7 +130,7 @@ export async function ownKeyAccess(organizationId: string): Promise<OwnKeyAccess
   if (!isCloud() || !chatAgenticEnabled(organizationId)) return { state: 'open' };
   const { data: org, error } = await supabaseAdmin
     .from('organizations')
-    .select('plan, legacy_key_grandfathered, legacy_key_until')
+    .select('plan, contract_plan, legacy_key_grandfathered, legacy_key_until')
     .eq('id', organizationId)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -209,7 +212,8 @@ export async function resolveChatModelKey(
  *   3. Ansvisor's key for the provider (ANTHROPIC_API_KEY or
  *      OPENROUTER_API_KEY), on the AI budget.
  * Steps 1 and 2 are pickedModelKeyOrder's, which the model menu's "Your key"
- * and an agent's Model step read too (pickedModelOwnKey).
+ * and an agent's Model step read too (pickedModelOwnKey); a model called on
+ * its provider's API only (`directOnly`) skips step 2.
  * A key for the step that can't be read stops it, as the active key does:
  * never Ansvisor's in its place. `ansvisorOnly`: the person chose "Use
  * Ansvisor's limit" after their key failed. Null when no key is there.
@@ -217,11 +221,14 @@ export async function resolveChatModelKey(
 export async function resolvePickedModelKey(
   organizationId: string,
   provider: OfferedModelProvider,
-  { ansvisorOnly = false }: { ansvisorOnly?: boolean } = {},
+  {
+    ansvisorOnly = false,
+    directOnly = false,
+  }: { ansvisorOnly?: boolean; directOnly?: boolean } = {},
 ): Promise<ChatModelKey | null> {
   const access = ansvisorOnly ? null : await ownKeyAccess(organizationId);
   if (access?.state === 'plan' || access?.state === 'kept') {
-    for (const candidate of pickedModelKeyOrder(provider)) {
+    for (const candidate of pickedModelKeyOrder(provider, directOnly)) {
       const own = await readProviderKey(organizationId, candidate);
       if (own.state === 'unreadable') {
         await markKeyFailing(organizationId, own.provider, {

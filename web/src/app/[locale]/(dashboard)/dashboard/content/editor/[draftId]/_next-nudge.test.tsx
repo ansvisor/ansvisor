@@ -74,7 +74,7 @@ function Harness({ todos, author }: { todos: QualityTodo[]; author: ContentAutho
           author,
           team: 'Acme Team',
           canEdit: true,
-          brandFactsPath: '/dashboard/brands/b1/settings?tab=facts',
+          brandFactsPath: '/dashboard/settings/brands/b1?tab=facts',
         }}
         onShowPlaceholder={onShowPlaceholder}
         onPickAuthor={onPickAuthor}
@@ -162,7 +162,7 @@ describe('NextNudge', () => {
       'Next for you: approve 2 brand facts · 1 of 1Review nowLater',
     );
     expect(button('Review now').getAttribute('href')).toBe(
-      '/dashboard/brands/b1/settings?tab=facts',
+      '/dashboard/settings/brands/b1?tab=facts',
     );
   });
 

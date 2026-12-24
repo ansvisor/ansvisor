@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Loader2, MessageSquare, Plus } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -16,7 +17,9 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import type { ActionItem } from '@/lib/actions/action-center';
 import type { CompatibleAgents } from '@/lib/chat/agent-action';
 import type { ChatDenialCard } from '@/lib/chat/events';
+import { actionCodeNo } from '@/lib/action-center/action-ref';
 import { PickerLoading } from './run-agent-button';
+import { announceActionRun } from './action-runs-section';
 import { useShowChat } from './use-show-chat';
 
 /**
@@ -43,13 +46,13 @@ const ENDED = ['stopped', 'failed', 'skipped'];
 type Busy = { kind: 'agent'; id: string } | { kind: 'chat' } | null;
 
 const ROW =
-  'flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50';
+  'flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-start text-[13px] outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50';
 
 export function RunAgentPicker({
   action,
   onClose,
 }: {
-  action: Pick<ActionItem, 'id' | 'actionNo'>;
+  action: Pick<ActionItem, 'id' | 'actionNo' | 'brandNo'>;
   /** Closes the popover. */
   onClose: () => void;
 }) {
@@ -57,9 +60,11 @@ export function RunAgentPicker({
   const tCategories = useTranslations('actionCenter.actionCategories');
   const tModes = useTranslations('chatAgents.modes');
   const tActions = useTranslations('readOnly.actions');
+  const serverError = useServerErrorText();
   const { openUpgrade } = useUpgradeGate();
   const [picker, setPicker] = useState<Picker>({ kind: 'loading' });
   const [busy, setBusy] = useState<Busy>(null);
+  const no = actionCodeNo(action);
 
   // Read each time it opens: agents change, and so does what was last used. A
   // workspace gone read-only since the page loaded gets the upgrade dialog.
@@ -72,12 +77,13 @@ export function RunAgentPicker({
         onClose();
         openUpgrade(tActions('runAgentOnAction'));
       } else if (answer.denial) setPicker({ kind: 'denied', denial: answer.denial });
-      else setPicker({ kind: 'failed', message: answer.message });
+      else
+        setPicker({ kind: 'failed', message: serverError(answer, answer.message ?? t('failed')) });
     });
     return () => {
       live = false;
     };
-  }, [action.id, onClose, openUpgrade, tActions]);
+  }, [action.id, onClose, openUpgrade, tActions, serverError, t]);
 
   /** The run's chat: in the side panel beside the action, else on Chat's own page. */
   const showChat = useShowChat();
@@ -90,10 +96,10 @@ export function RunAgentPicker({
       } else if (answer.denial) {
         setPicker({ kind: 'denied', denial: answer.denial });
       } else {
-        toast.error(answer.message ?? t('toast.failed'));
+        toast.error(serverError(answer, answer.message ?? t('toast.failed')));
       }
     },
-    [onClose, openUpgrade, t, tActions],
+    [onClose, openUpgrade, t, tActions, serverError],
   );
 
   const runAgent = useCallback(
@@ -104,8 +110,9 @@ export function RunAgentPicker({
         const answer = await runAgentOnAction(agent.id, action.id);
         if (!answer.ok) return refused(answer);
         onClose();
+        announceActionRun(action.id);
         const run = answer.runs[0];
-        const words = { agent: agent.name, no: action.actionNo };
+        const words = { agent: agent.name, no };
         // Ended before it started (the action closed meanwhile): say why, not "queued".
         if (run && ENDED.includes(run.status)) {
           toast.error(t('toast.didntStart', { reason: answer.stopReason ?? 'other' }));
@@ -123,7 +130,7 @@ export function RunAgentPicker({
         setBusy(null);
       }
     },
-    [busy, action.id, action.actionNo, refused, onClose, showChat, t],
+    [busy, action.id, no, refused, onClose, showChat, t],
   );
 
   const runChat = useCallback(async () => {
@@ -134,7 +141,8 @@ export function RunAgentPicker({
       const answer = await runChatOnAction(action.id, timezone);
       if (!answer.ok) return refused(answer);
       onClose();
-      const words = { no: action.actionNo };
+      announceActionRun(action.id);
+      const words = { no };
       toast(
         answer.repeated
           ? t('toast.repeated')
@@ -146,7 +154,7 @@ export function RunAgentPicker({
     } finally {
       setBusy(null);
     }
-  }, [busy, action.id, action.actionNo, refused, onClose, showChat, t]);
+  }, [busy, action.id, no, refused, onClose, showChat, t]);
 
   if (picker.kind === 'denied') return <AgentDenial denial={picker.denial} onClose={onClose} />;
 

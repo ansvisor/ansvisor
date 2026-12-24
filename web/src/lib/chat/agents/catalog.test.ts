@@ -4,7 +4,12 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../messages/en.json';
 import { presetTriggerDraft, triggerError, triggerInputOf } from '../agent-form';
-import { DEFAULT_AGENT_SETTINGS, agentTriggerSchema, modeDenial } from '../agent-rules';
+import {
+  DEFAULT_AGENT_SETTINGS,
+  agentTriggerSchema,
+  modeDenial,
+  operatorDenial,
+} from '../agent-rules';
 import { ANSVISOR_SKILLS, skillConnections } from '../agent-skills';
 import { planFactsFromOrgRow, planGateLock } from '../plan-facts';
 import { SKILL_LIBRARY } from '../skills/library';
@@ -22,8 +27,11 @@ import {
   presetFilterOptions,
   presetFit,
   presetCardHref,
+  isOperatorPreset,
   presetGate,
   presetSameness,
+  presetOnInstall,
+  presetsOnInstall,
   readyPreset,
   recommendedPresets,
   type AgentPreset,
@@ -91,18 +99,28 @@ describe('the preset files', () => {
       'fanout-gap-filler',
       'prompt-portfolio',
       'onboarding-help',
+      'shopping-readiness',
+      'localization',
+      'aeo-operator',
+      'technical-fixer',
+      'agency-reporter',
+      'paid-opportunity',
       'product-answer-pages',
+      'shopping-feed-advisor',
+      'seasonal-prompt-planner',
       'feature-question-coverage',
       'alternatives-comparison-pages',
       'integration-questions',
       'social-proof-pages',
+      'content-plan-builder',
       'narrative-sentiment-watch',
       'source-outreach-list',
       'ceo-brief',
+      'ai-traffic-signups',
       'unmet-needs-miner',
       'market-source-finder',
     ]);
-    expect(AGENT_PRESETS.filter((preset) => preset.status === 'soon')).toHaveLength(18);
+    expect(AGENT_PRESETS.filter((preset) => preset.status === 'soon')).toHaveLength(9);
   });
 
   it('have the business-type packs: three agents for each type, in the plan’s order', () => {
@@ -289,11 +307,196 @@ describe('a ready preset', () => {
     expect(chatAgents.presets['onboarding-help'].description).toContain('3 to 5 agents');
   });
 
+  it('plans the week’s pages as Content Plan Builder: /content-plan on Mondays, in Auto', () => {
+    // AGENTS plan §8.3, the content team's: its own skill, weekly. Auto, as the other agents that
+    // start drafts: a draft never goes live, and starting one asks unless allowed.
+    const preset = readyPreset('content-plan-builder')!;
+    expect(preset).toMatchObject({
+      goal: 'content',
+      roles: ['content'],
+      skills: ['content-plan'],
+      triggers: [{ kind: 'schedule', repeat: 'MO', time: '09:00' }],
+      mode: 'auto',
+      connections: [],
+      needs: [],
+    });
+    expect(presetGate(preset)).toBeNull();
+    const body = SKILL_LIBRARY.find((skill) => skill.name === 'content-plan')?.body ?? '';
+    for (const tool of [
+      'list_content_opportunities',
+      'get_fanout_gaps',
+      'list_action_center_tasks',
+      'list_drafts',
+      'create_draft',
+      'create_action',
+    ]) {
+      expect(body).toContain(`\`${tool}\``);
+    }
+    expect(body).toContain('Write a brief for each page');
+    expect(body).toContain('Lead with what changed since last week');
+    expect(chatAgents.presets['content-plan-builder'].description).toContain('a brief for each');
+  });
+
+  it('readies an online store for its seasons as Seasonal Prompt Planner: /seasonal monthly', () => {
+    // AGENTS plan §8.1, e-commerce's: the first of the month, on Ask me first (the owner's
+    // choice, as Prompt Portfolio Manager): every prompt it adds is a card; Search Console is
+    // Optional, read for the searches a season brings.
+    const preset = readyPreset('seasonal-prompt-planner')!;
+    expect(preset).toMatchObject({
+      goal: 'visibility',
+      businessTypes: ['ecommerce'],
+      skills: ['seasonal'],
+      triggers: [{ kind: 'schedule', repeat: 'month_first', time: '09:00' }],
+      mode: 'ask_first',
+      connections: [{ key: 'google_search_console', required: false }],
+      needs: [],
+    });
+    expect(presetGate(preset)).toBeNull();
+    const body = SKILL_LIBRARY.find((skill) => skill.name === 'seasonal')?.body ?? '';
+    expect(body).toContain('`add_prompts`');
+    expect(body).toContain('`get_gsc_queries`');
+    expect(body).toContain('These dates are fixed');
+    expect(body).toContain('Never give one of them a date, a week or a month yourself');
+    expect(body).toContain('Lead with what changed since last month');
+    // The card's own examples move every year: the skill gives them no date.
+    for (const moving of ['Black Friday', 'back-to-school']) {
+      expect(body).toContain(moving);
+      expect(chatAgents.presets['seasonal-prompt-planner'].description).toContain(moving);
+    }
+  });
+
+  it('reports AI visits and the sign-ups Analytics counts as AI Traffic → Signups, on Mondays', () => {
+    // AGENTS plan §8.3, the growth team's. Google Analytics is Optional: without it, sign-ups are
+    // "Not measured", and no read gives them by assistant, landing page or prompt.
+    const preset = readyPreset('ai-traffic-signups')!;
+    expect(preset).toMatchObject({
+      goal: 'reporting',
+      roles: ['growth'],
+      skills: ['traffic'],
+      triggers: [{ kind: 'schedule', repeat: 'MO', time: '09:00' }],
+      mode: 'auto',
+      connections: [{ key: 'google_analytics', required: false }],
+      needs: [],
+    });
+    expect(presetGate(preset)).toBeNull();
+    const body = SKILL_LIBRARY.find((skill) => skill.name === 'traffic')?.body ?? '';
+    expect(body).toContain('`get_ai_traffic_summary`');
+    expect(body).toContain('`get_ga_summary`');
+    expect(body).toContain('"Not measured: connect Google Analytics"');
+    expect(body).toContain('Sign-ups by assistant and by landing page: not measured');
+    expect(body).toContain('The prompt behind a visit: not measured');
+    expect(body).toContain('Lead with what changed since last week');
+    // The card promises only what the reads give: no prompts behind a visit.
+    const line = chatAgents.presets['ai-traffic-signups'].description ?? '';
+    expect(line).toContain('Google Analytics counts');
+    expect(line).not.toMatch(/prompt/i);
+  });
+
   it('is found by its id; a soon one, or no id, is not', () => {
     expect(readyPreset('weekly-report')?.id).toBe('weekly-report');
-    expect(readyPreset('localization')).toBeNull();
+    expect(readyPreset('ticket-loop')).toBeNull();
     expect(readyPreset('nope')).toBeNull();
     expect(readyPreset(null)).toBeNull();
+  });
+});
+
+describe('the Paid Opportunity agent (Ads Phase 0 PR 18)', () => {
+  const PAID = 'paid-opportunity';
+  const paid = AGENT_PRESETS.find((preset) => preset.id === PAID)!;
+  const viewer = { siteType: null, workAreas: [] };
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('reads earn or pay and the paid overlap, then drafts ads, on Mondays as AI Ads Watch would, asking before changes', () => {
+    expect(paid).toMatchObject({
+      goal: 'visibility',
+      skills: ['earn-or-pay', 'paid-overlap', 'ad-drafts'],
+      triggers: [{ kind: 'schedule', repeat: 'MO', time: '09:00' }],
+      mode: 'auto',
+      connections: [],
+      status: 'ready',
+      needs: [],
+    });
+    expect(presetGate(paid)).toBeNull();
+    // AI Ads Watch still waits for ads read from AI answers.
+    expect(AGENT_PRESETS.find((p) => p.id === 'ai-ads-watch')).toMatchObject({
+      status: 'soon',
+      needs: ['ads_data'],
+      triggers: paid.triggers,
+    });
+    expect(JSON.stringify(chatAgents.presets[PAID])).not.toMatch(/phase|\d/i);
+  });
+
+  it('is in no list while Ads is off: Ready to use, New agent, the recommendations', () => {
+    vi.stubEnv('ADS_ENABLED', '');
+    vi.stubEnv('CHAT_OPERATOR', 'true');
+    const ids = presetsOnInstall().map((preset) => preset.id);
+    expect(ids).toEqual(AGENT_PRESETS.map((p) => p.id).filter((id) => id !== PAID));
+    expect(readyPreset(PAID)).toBeNull();
+    expect(recommendedPresets(viewer, [paid])).toEqual([]);
+    expect(recommendedPresets(viewer).map(({ preset }) => preset.id)).not.toContain(PAID);
+  });
+
+  it('is in each with Ads on, without /paid-overlap while Google Ads isn’t live (ChatGPT Ads only)', () => {
+    vi.stubEnv('ADS_ENABLED', 'true');
+    vi.stubEnv('CHAT_OPERATOR', 'true');
+    const offered = { ...paid, skills: ['earn-or-pay', 'ad-drafts'] };
+    expect(presetsOnInstall().map((preset) => preset.id)).toEqual([...PRESET_ORDER]);
+    expect(presetsOnInstall().find((p) => p.id === PAID)?.skills).toEqual(offered.skills);
+    // The preset itself keeps it, for when Google Ads is live: the form opens it as offered.
+    expect(presetOnInstall(paid)).toEqual(offered);
+    expect(readyPreset(PAID)).toBe(paid);
+    expect(recommendedPresets(viewer, [paid])).toEqual([{ preset: paid, fit: null }]);
+  });
+});
+
+describe('the AEO Operator (AEO Operator plan §4.3, PR 6)', () => {
+  const OPERATOR = 'aeo-operator';
+  const operator = AGENT_PRESETS.find((preset) => preset.id === OPERATOR)!;
+  const ORG_A = '11111111-1111-4111-8111-111111111111';
+  const ORG_B = '22222222-2222-4222-8222-222222222222';
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('is ready: /operator alone, weekdays at 07:00 on the creator’s clock, in Auto, needing nothing', () => {
+    expect(operator).toMatchObject({
+      goal: 'tasks',
+      skills: ['operator'],
+      triggers: [{ kind: 'schedule', repeat: 'weekdays', time: '07:00' }],
+      mode: 'auto',
+      connections: [],
+      status: 'ready',
+      needs: [],
+    });
+    expect(isOperatorPreset(operator)).toBe(true);
+    // Growth and up, whatever its mode; never recommended at setup: it runs the others.
+    expect(presetGate(operator)).toEqual({ minPlan: 'growth' });
+    vi.stubEnv('CHAT_OPERATOR', 'true');
+    expect(
+      recommendedPresets({ siteType: null, workAreas: [] }).map(({ preset }) => preset.id),
+    ).not.toContain(OPERATOR);
+    // No preset waits on sub-agents any more.
+    expect(AGENT_PRESETS.some((preset) => preset.needs.includes('sub_agents'))).toBe(false);
+  });
+
+  it('is in no list while CHAT_OPERATOR is off, nor for a workspace CHAT_OPERATOR_ORGS leaves out', () => {
+    vi.stubEnv('CHAT_OPERATOR', '');
+    expect(presetsOnInstall().map((p) => p.id)).not.toContain(OPERATOR);
+    expect(presetsOnInstall(AGENT_PRESETS, ORG_A).map((p) => p.id)).not.toContain(OPERATOR);
+    expect(readyPreset(OPERATOR)).toBeNull();
+    expect(readyPreset(OPERATOR, ORG_A)).toBeNull();
+    vi.stubEnv('CHAT_OPERATOR', 'true');
+    expect(presetsOnInstall().map((p) => p.id)).toContain(OPERATOR);
+    expect(readyPreset(OPERATOR)).toBe(operator);
+    vi.stubEnv('CHAT_OPERATOR_ORGS', ORG_A);
+    expect(presetsOnInstall(AGENT_PRESETS, ORG_A).map((p) => p.id)).toContain(OPERATOR);
+    expect(presetsOnInstall(AGENT_PRESETS, ORG_B).map((p) => p.id)).not.toContain(OPERATOR);
+    // A workspace that couldn't be read is left out where the flag names workspaces.
+    expect(presetsOnInstall(AGENT_PRESETS, null).map((p) => p.id)).not.toContain(OPERATOR);
+    expect(readyPreset(OPERATOR, ORG_A)).toBe(operator);
+    expect(readyPreset(OPERATOR, ORG_B)).toBeNull();
+    // Every other preset is offered the same to any workspace.
+    expect(presetsOnInstall(AGENT_PRESETS, ORG_B).length).toBe(
+      presetsOnInstall(AGENT_PRESETS, ORG_A).length - 1,
+    );
   });
 });
 
@@ -307,7 +510,7 @@ describe('a soon preset', () => {
   });
 
   it('is refused as a file when it needs nothing, as a ready one that needs something is', () => {
-    const base = AGENT_PRESETS.find((preset) => preset.id === 'localization')!;
+    const base = AGENT_PRESETS.find((preset) => preset.id === 'ticket-loop')!;
     expect(() => buildPresetCatalog([{ file: 'x.json', json: { ...base, needs: [] } }])).toThrow(
       /needs/,
     );
@@ -375,7 +578,10 @@ describe('the plan a preset needs', () => {
       const facts = planFactsFromOrgRow(row);
       for (const preset of AGENT_PRESETS) {
         const lock = planGateLock(facts, presetGate(preset));
-        const denial = modeDenial(preset.mode, facts, DEFAULT_AGENT_SETTINGS, 'admin');
+        // The AEO Operator: Growth and up whatever its mode (operatorDenial, PR 4).
+        const denial =
+          modeDenial(preset.mode, facts, DEFAULT_AGENT_SETTINGS, 'admin') ??
+          (isOperatorPreset(preset) ? operatorDenial('operator', facts) : null);
         const refused = denial?.denial.code === 'plan_locked' ? denial.denial.needs : null;
         expect(lock, `${preset.id} on ${row.plan} ${row.subscription_status}`).toBe(refused);
       }
@@ -386,7 +592,28 @@ describe('the plan a preset needs', () => {
     expect(presetGate({ mode: 'full_auto' })).toEqual({ minPlan: 'growth' });
     expect(presetGate({ mode: 'auto' })).toBeNull();
     expect(presetGate({ mode: 'ask_first' })).toBeNull();
+    // The AEO Operator is Growth's whatever its mode (AEO Operator plan §4.5), by its id or skill.
+    expect(presetGate(AGENT_PRESETS.find((p) => p.id === 'aeo-operator')!)).toEqual({
+      minPlan: 'growth',
+    });
+    expect(presetGate({ mode: 'auto', skills: ['operator'] })).toEqual({ minPlan: 'growth' });
+    expect(presetGate({ mode: 'auto', skills: ['operator', 'faq'] })).toBeNull();
     expect(readyPreset('weekly-report')?.mode).toBe('full_auto');
+  });
+
+  it('locks the ready AEO Operator’s card below a paid Growth, though it runs in Auto', () => {
+    const operator = AGENT_PRESETS.find((p) => p.id === 'aeo-operator')!;
+    expect(operator).toMatchObject({ status: 'ready', mode: 'auto' });
+    for (const row of workspaces) {
+      const facts = planFactsFromOrgRow(row);
+      expect(modeDenial(operator.mode, facts, DEFAULT_AGENT_SETTINGS, 'admin')).toBeNull();
+      // Starter, and any plan's free trial, as Full auto and Can call are.
+      const locked = row.plan === 'starter' || row.subscription_status === 'trialing';
+      expect(
+        planGateLock(facts, presetGate(operator)),
+        `${row.plan} ${row.subscription_status}`,
+      ).toBe(locked ? 'growth' : null);
+    }
   });
 
   it('is open off the cloud', () => {
@@ -515,11 +742,13 @@ describe('the filters', () => {
   it('put the packs for an e-commerce brand and a product person first in the catalog', () => {
     const viewer = { siteType: 'ecommerce', workAreas: ['product'] };
     const ready = filterPresets(AGENT_PRESETS, {}, viewer).filter((p) => p.status === 'ready');
-    expect(ready.slice(0, 2).map((p) => [p.id, presetFit(p, viewer)])).toEqual([
+    expect(ready.slice(0, 4).map((p) => [p.id, presetFit(p, viewer)])).toEqual([
       ['product-answer-pages', 'siteType'],
+      ['shopping-feed-advisor', 'siteType'],
+      ['seasonal-prompt-planner', 'siteType'],
       ['unmet-needs-miner', 'role'],
     ]);
-    expect(ready[2].id).toBe('visibility-watch');
+    expect(ready[4].id).toBe('visibility-watch');
   });
 });
 
@@ -541,12 +770,21 @@ describe('the agents setup recommends (AGENTS plan §8)', () => {
   const ids = (viewer: { siteType: string | null; workAreas: string[] }, list?: AgentPreset[]) =>
     recommendedPresets(viewer, list).map(({ preset, fit }) => [preset.id, fit]);
 
+  it('never include the AEO Operator, even ready: it runs the others (AEO Operator plan §4.3)', () => {
+    const operator = fake('aeo-operator', { skills: ['operator'] });
+    const bySkill = fake('my-operator', { skills: ['operator'] });
+    expect(ids({ siteType: null, workAreas: [] }, [operator, bySkill, fake('faq-only')])).toEqual([
+      ['faq-only', null],
+    ]);
+  });
+
   it('are Ready to use’s first for the person: what fits, then the launch set, 3 to 5', () => {
     // A B2B brand and a content person: what fits, in the catalog's order, as Ready to use shows it.
     expect(ids({ siteType: 'b2b', workAreas: ['content'] })).toEqual([
       ['content-freshness', 'role'],
       ['alternatives-comparison-pages', 'siteType'],
       ['integration-questions', 'siteType'],
+      ['content-plan-builder', 'role'],
     ]);
     // A B2B brand alone: its two packs, then the launch set's first to make three.
     expect(ids({ siteType: 'b2b', workAreas: [] })).toEqual([
@@ -563,8 +801,9 @@ describe('the agents setup recommends (AGENTS plan §8)', () => {
     // An e-commerce brand and a product person.
     expect(ids({ siteType: 'ecommerce', workAreas: ['product'] })).toEqual([
       ['product-answer-pages', 'siteType'],
+      ['shopping-feed-advisor', 'siteType'],
+      ['seasonal-prompt-planner', 'siteType'],
       ['unmet-needs-miner', 'role'],
-      ['visibility-watch', null],
     ]);
     // Many fits: the first five.
     expect(ids({ siteType: 'b2b', workAreas: ['leaders', 'brand', 'bizdev', 'product'] })).toEqual([

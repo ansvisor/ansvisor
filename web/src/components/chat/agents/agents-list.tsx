@@ -21,13 +21,23 @@ import { track } from '@/lib/analytics';
 import type { AgentListView } from '@/lib/chat/agent-rules';
 import type { AgentListItem, AgentListResult } from '@/lib/chat/agents';
 import { AGENT_TABS, averageShare, barWidth, percentOf, writesAgents } from '@/lib/chat/agent-view';
+import { viewRows, type ChatPageView } from '@/lib/chat/page-view';
 import { cn } from '@/lib/utils';
 import { AgentDot, agentDotOf } from './agent-dot';
-import { AgentDenial, FormulaChips, GoLiveBadge, StatusLine, liveRunOf } from './agent-parts';
+import {
+  AgentDenial,
+  CHIP,
+  FormulaChips,
+  GoLiveBadge,
+  OperatorBadge,
+  StatusLine,
+  liveRunOf,
+} from './agent-parts';
 import { readAgents } from './agent-requests';
 import { AgentsKeyBanner } from '@/components/chat/own-key-notice';
 import { useAgentWords, type AgentWords } from './agent-words';
 import { useAgentActions } from './use-agent-actions';
+import { RunNowDialog } from './run-now-dialog';
 
 /**
  * Agent Center's Your agents tab (CHAT-21 §B; governance mockup `#g-agents`;
@@ -36,7 +46,9 @@ import { useAgentActions } from './use-agent-actions';
  * Archived with their counts, and a search by name or skill. One card per
  * agent: its state, skills and mode, its triggers in short, next run,
  * scope, last run, the last 30 days' outcomes and its AI use as a share of
- * the monthly limit with a thin bar. Each card's Run now and Pause / Resume
+ * the monthly limit with a thin bar. An AEO Operator's card also has its
+ * badge, its daily budget and a line for today's plan (AEO Operator plan
+ * §4.3). Each card's Run now and Pause / Resume
  * are the ones the server's `can` gives the row. Analysts and Agency
  * partners read, and start on Workspace. A card's first button opens its
  * run in Chat (runInChatOf).
@@ -114,6 +126,38 @@ function AiUseCell({ agent }: { agent: AgentListItem }) {
   );
 }
 
+/**
+ * An AEO Operator's lines on its card: the badge and "Daily budget 5%", then
+ * today's plan from its chat_agent_plans row, "Today: 4 agents · waiting for
+ * you", in amber while it waits on the person.
+ */
+function OperatorLines({ agent, words }: { agent: AgentListItem; words: AgentWords }) {
+  const today = agent.operator?.today ?? null;
+  return (
+    <>
+      <div data-slot="agent-operator" className="flex min-w-0 flex-wrap items-center gap-1.5">
+        <OperatorBadge />
+        <span data-slot="agent-daily-budget" className={cn(CHIP, 'tabular-nums')}>
+          {words.dailyBudget(agent.maxRunShare)}
+        </span>
+      </div>
+      {today && (
+        <p
+          data-slot="agent-operator-today"
+          data-state={today.state}
+          title={words.operatorToday(today)}
+          className={cn(
+            'truncate text-xs font-medium',
+            today.state === 'waiting' ? 'text-amber-700 dark:text-amber-400' : 'text-foreground/80',
+          )}
+        >
+          {words.operatorToday(today)}
+        </p>
+      )}
+    </>
+  );
+}
+
 function AgentCard({
   agent,
   words,
@@ -182,6 +226,7 @@ function AgentCard({
       {agent.goLiveLimit !== undefined && (
         <GoLiveBadge limit={agent.goLiveLimit} className="w-fit" />
       )}
+      {agent.operator && <OperatorLines agent={agent} words={words} />}
 
       <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
         {cell(tList('cells.trigger'), value(words.triggersShort(agent.triggers)), 'trigger')}
@@ -230,7 +275,7 @@ function AgentCard({
             {t('actions.runNow')}
           </Button>
         )}
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ms-auto flex items-center gap-1.5">
           {(can.pause || can.resume) && (
             <Button
               size="sm"
@@ -256,11 +301,17 @@ export function AgentsList({
   now: nowProp,
   timeZone,
   onSummary,
+  onChatView,
 }: {
   now?: Date;
   timeZone?: string;
   /** The agents on and the plan's most, for Agent Center's count beside its title. */
   onSummary?: (summary: { active: number; activeLimit: number | null }) => void;
+  /**
+   * What Chat's side panel sees of the list (the owner's plan of 2026-11-16, step 9): the
+   * tab, the search, and once read the agents listed by id, with how many the tab has.
+   */
+  onChatView?: (view: ChatPageView | null) => void;
 }) {
   const tList = useTranslations('chatAgents.list');
   const { role } = useContext(RoleContext);
@@ -313,11 +364,32 @@ export function AgentsList({
     if (data) onSummary?.({ active: data.active, activeLimit: data.activeLimit });
   }, [data, onSummary]);
 
+  // By value: the list is a new array with every read.
+  const chatView = JSON.stringify({
+    tab,
+    ...(q ? { search: q } : {}),
+    ...(list.status === 'ready' && data
+      ? {
+          rows: viewRows(data.agents, (agent) => ({ ref: agent.id, label: agent.name })),
+          total: data.counts[tab],
+        }
+      : {}),
+  } satisfies ChatPageView);
+  useEffect(() => {
+    onChatView?.(JSON.parse(chatView) as ChatPageView);
+  }, [onChatView, chatView]);
+  useEffect(() => () => onChatView?.(null), [onChatView]);
+
   return (
     <div>
       {data?.keyFailure && <AgentsKeyBanner failing={data.keyFailure} />}
 
       {actions.denial && <AgentDenial denial={actions.denial} onClose={actions.clearDenial} />}
+      <RunNowDialog
+        ask={actions.runAsk}
+        onConfirm={actions.confirmRun}
+        onCancel={actions.cancelRun}
+      />
 
       <div className="my-3 flex flex-wrap items-center gap-1.5">
         <input
@@ -349,7 +421,7 @@ export function AgentsList({
                 <i
                   data-slot="tab-count"
                   className={cn(
-                    'ml-1 rounded-md px-[5px] text-[11px] font-medium not-italic tabular-nums',
+                    'ms-1 rounded-md px-[5px] text-[11px] font-medium not-italic tabular-nums',
                     tab === view ? 'bg-background/20' : 'bg-foreground/10 text-foreground/80',
                   )}
                 >

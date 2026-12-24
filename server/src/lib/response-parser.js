@@ -4,14 +4,25 @@
  */
 
 import { stripEntityMarkup } from './entity-markup.js';
+import { ownBrandNames } from './brand-aliases.js';
+
+const WORD_CHAR = /[\p{L}\p{N}_]/u;
+const WORD_END = /[\p{L}\p{N}_]$/u;
+const WORD_START = /^[\p{L}\p{N}_]/u;
 
 /**
  * Strip markdown link URLs so only display text remains.
  * "[label](https://example.com/path)" → "label"
+ * A link glued to a word keeps a space between them, so the word stays a
+ * whole word: "Acme[acme.com](https://acme.com)" → "Acme acme.com".
  * Also removes bare URLs (https://...) that aren't inside markdown links.
  */
 function stripUrls(text) {
-  let cleaned = text.replace(/\[([^\]]*)\]\([^)]+\)/g, '$1');
+  let cleaned = text.replace(/\[([^\]]*)\]\([^)]+\)/g, (link, label, at, whole) => {
+    const before = WORD_END.test(whole.slice(Math.max(0, at - 2), at)) ? ' ' : '';
+    const after = WORD_START.test(whole.slice(at + link.length, at + link.length + 2)) ? ' ' : '';
+    return `${before}${label}${after}`;
+  });
   cleaned = cleaned.replace(/https?:\/\/[^\s)>\]]+/g, '');
   return cleaned;
 }
@@ -25,7 +36,6 @@ function matchableText(text) {
   return stripUrls(stripEntityMarkup(text));
 }
 
-const WORD_CHAR = /[\p{L}\p{N}_]/u;
 // Scripts written without spaces between words (Chinese, Japanese, Thai…) and
 // Korean, whose particles attach to the noun: a name there is always flanked
 // by other letters, so a boundary check would never let it match.
@@ -58,6 +68,40 @@ function countOccurrences(text, term) {
 }
 
 /**
+ * Where any of the brand's names (ownBrandNames: its name, that name without
+ * a bracketed note, its other names) appears, as [start, end) ranges in order.
+ * Names found at the same place count once, the longest there: "Lacoste
+ * (Eren)" is one mention, not one for each of its names. With one name, the
+ * same matches as countOccurrences.
+ */
+function ownNameRanges(text, brand) {
+  const found = [];
+  for (const name of ownBrandNames(brand)) {
+    for (const match of text.matchAll(nameRegex(name, 'gi'))) {
+      found.push([match.index, match.index + match[0].length]);
+    }
+  }
+  found.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const ranges = [];
+  let end = -1;
+  for (const range of found) {
+    if (range[0] < end) continue;
+    ranges.push(range);
+    end = range[1];
+  }
+  return ranges;
+}
+
+/** How many times the brand's names and domains appear (on matchable text). */
+function countOwnMentions(cleanText, brand) {
+  let count = ownNameRanges(cleanText, brand).length;
+  for (const domain of brand.domains || []) {
+    count += countOccurrences(cleanText, domain);
+  }
+  return count;
+}
+
+/**
  * A short quote of the answer around the brand's first mention, for the
  * Action Center's mention evidence (AC-001): the same name and domain
  * matching as the mention count, on the answer stripped of links and
@@ -76,7 +120,7 @@ export function mentionExcerpt(text, brand, radius = 110) {
     .trim();
   let at = -1;
   let length = 0;
-  for (const term of [brand?.brandName, ...(brand?.domains ?? [])].filter(Boolean)) {
+  for (const term of [...ownBrandNames(brand), ...(brand?.domains ?? [])].filter(Boolean)) {
     const index = firstOccurrenceIndex(clean, term);
     if (index >= 0 && (at < 0 || index < at)) {
       at = index;
@@ -151,27 +195,87 @@ export function countOwnDomainCitations(citations, brandDomains) {
 }
 
 /**
- * Count how many times the brand (name or any of its domains) is mentioned
+ * A source's identity within one answer: the same page cited twice (a
+ * provider repeats a URL for each passage it supports) is one source. Host
+ * without "www.", lowercased; path, query kept; the fragment and a trailing
+ * slash dropped.
+ */
+function sourceKey(rawUrl) {
+  const url = String(rawUrl).trim();
+  try {
+    const parsed = new URL(url);
+    let host = parsed.hostname.toLowerCase();
+    if (host.startsWith('www.')) host = host.slice(4);
+    const path = parsed.pathname.replace(/\/+$/, '');
+    return `${host}${path}${parsed.search}`;
+  } catch {
+    return url
+      .toLowerCase()
+      .replace(/^(?:https?:\/\/)?(?:www\.)?/, '')
+      .replace(/#.*$/, '')
+      .replace(/\/+$/, '');
+  }
+}
+
+/**
+ * Citation position (#3646): where the brand's own site first appears among
+ * an answer's sources, 1 being the first source shown. Sources are counted in
+ * the provider's order (the stored array), each distinct page once: a page
+ * repeated further down keeps its first place and doesn't push the ones after
+ * it back. Entries with no URL are not sources. Of several pages on the
+ * brand's domains, the first one counts. Null when the answer cites none of
+ * them, so it is set exactly when citation_count is above 0 (the same
+ * ownDomainMatcher decides both).
+ */
+export function ownCitationPosition(citations, brandDomains) {
+  if (!Array.isArray(citations) || citations.length === 0) return null;
+  const isOwn = ownDomainMatcher(brandDomains);
+  const seen = new Set();
+  let rank = 0;
+  for (const cite of citations) {
+    const url = typeof cite?.url === 'string' ? cite.url.trim() : '';
+    if (!url) continue;
+    const key = sourceKey(url);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rank += 1;
+    if (isOwn(url)) return rank;
+  }
+  return null;
+}
+
+/**
+ * Count how many times the brand (any of its names or domains) is mentioned
  * in an AI response. URL-stripped to avoid double-counting citations.
  * Used to short-circuit sentiment analysis when the brand isn't mentioned.
  */
 export function countBrandMentions(text, brand) {
-  const cleanText = matchableText(text);
-  let count = countOccurrences(cleanText, brand.brandName);
-  for (const domain of brand.domains) {
-    count += countOccurrences(cleanText, domain);
-  }
-  return count;
+  return countOwnMentions(matchableText(text), brand);
 }
 
 /**
- * Where the brand (name or any of its domains) appears in the text, as
+ * The sentiment an answer is saved with when no model is asked, or null when
+ * one should be: neutral when the answer doesn't name the brand, or when
+ * Ansvisor staff turned sentiment off for the brand (`sentimentEnabled`
+ * false, from brands.sentiment_enabled, 00622).
+ */
+export function unanalysedSentiment(mentionCount, brand) {
+  if (mentionCount <= 0)
+    return { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
+  if (brand?.sentimentEnabled === false) {
+    return { sentiment: 'neutral', confidence: 0, reason: 'Sentiment is off for this brand' };
+  }
+  return null;
+}
+
+/**
+ * Where the brand (any of its names or domains) appears in the text, as
  * [start, end) character ranges in order. Same matching as countBrandMentions,
  * but on the text as given, so the ranges index into it.
  */
 export function brandMentionRanges(text, brand) {
-  const ranges = [];
-  for (const term of [brand.brandName, ...(brand.domains || [])]) {
+  const ranges = ownNameRanges(text, brand);
+  for (const term of brand.domains || []) {
     if (!term) continue;
     for (const match of text.matchAll(nameRegex(term, 'gi'))) {
       ranges.push([match.index, match.index + match[0].length]);
@@ -187,6 +291,44 @@ function firstOccurrenceIndex(text, term) {
   if (!term) return -1;
   const match = nameRegex(term, 'i').exec(text);
   return match ? match.index : -1;
+}
+
+/**
+ * The names a competitor is matched by: its name and domain, as always, and
+ * (00543) the names and domains of the competitors merged into it, which
+ * count as its own from the merge on (competitor-aliases.js). A merged name
+ * or domain is taken once, and not when it is one of the kept one's own, so
+ * it isn't counted twice.
+ */
+function competitorTerms(comp) {
+  const own = [comp.name, ...(comp.domain ? [comp.domain] : [])];
+  return [...own, ...mergedTerms(own, [...(comp.aliases || []), ...(comp.aliasDomains || [])])];
+}
+
+/** A competitor's domains: its own and (00543) those merged into it. */
+function competitorDomains(comp) {
+  const own = comp.domain ? [comp.domain] : [];
+  return [...own, ...mergedTerms(own, comp.aliasDomains || [])];
+}
+
+/** The merged names not already among `own`, each once, case aside. */
+function mergedTerms(own, merged) {
+  const seen = new Set(
+    own.map((term) =>
+      String(term ?? '')
+        .trim()
+        .toLowerCase(),
+    ),
+  );
+  const out = [];
+  for (const raw of merged) {
+    const term = typeof raw === 'string' ? raw.trim() : '';
+    const key = term.toLowerCase();
+    if (!term || seen.has(key)) continue;
+    seen.add(key);
+    out.push(term);
+  }
+  return out;
 }
 
 /**
@@ -220,11 +362,11 @@ export function computeMentionPosition(text, brand, competitors = []) {
     return best;
   };
 
-  const brandIndex = entityFirstIndex([brand.brandName, ...(brand.domains || [])]);
+  const brandIndex = entityFirstIndex([...ownBrandNames(brand), ...(brand.domains || [])]);
   const mentionedCompetitors = (competitors || [])
     .map((comp) => ({
       id: comp.id,
-      index: entityFirstIndex([comp.name, ...(comp.domain ? [comp.domain] : [])]),
+      index: entityFirstIndex(competitorTerms(comp)),
     }))
     .filter((comp) => comp.index >= 0);
 
@@ -245,23 +387,22 @@ export function computeMentionPosition(text, brand, competitors = []) {
  * Parse the AI response and compute visibility metrics for a brand.
  * Sentiment must be provided externally (from AI analysis).
  * @param {{ text: string, citations: Array<{ url: string, title: string, startIndex: number, endIndex: number }> }} response
- * @param {{ brandName: string, domains: string[] }} brand
+ * @param {{ brandName: string, domains: string[], aliases?: string[] }} brand - aliases: its other names (00575), matched as its name, as is the name without a bracketed note
  * @param {'positive'|'neutral'|'negative'} sentiment - AI-analyzed sentiment
- * @param {Array<{ id: string, name: string, domain: string }>} [competitors] - Optional competitor list
- * @returns {{ mentionCount: number, citationCount: number, sentiment: string, visibilityScore: number, competitorMentions: Array, mentionPosition: number | null, mentionedEntityCount: number }}
+ * @param {Array<{ id: string, name: string, domain: string, aliases?: string[], aliasDomains?: string[] }>} [competitors] - Optional competitor list; aliases and aliasDomains are the names and domains merged into it (00543), matched as its own
+ * @returns {{ mentionCount: number, citationCount: number, citationPosition: number | null, sentiment: string, visibilityScore: number, competitorMentions: Array, mentionPosition: number | null, mentionedEntityCount: number }}
  */
 export function parseResponse(response, brand, sentiment = 'neutral', competitors = []) {
   const { text, citations } = response;
   const cleanText = matchableText(text);
 
   // --- Brand mention count (on URL-stripped text to avoid double-counting) ---
-  let mentionCount = countOccurrences(cleanText, brand.brandName);
-  for (const domain of brand.domains) {
-    mentionCount += countOccurrences(cleanText, domain);
-  }
+  const mentionCount = countOwnMentions(cleanText, brand);
 
   // --- Brand citation count (hostname-based, see countOwnDomainCitations) ---
   const citationCount = countOwnDomainCitations(citations, brand.domains);
+  // --- Where the brand's first source sits among the answer's (#3646) ---
+  const citationPosition = ownCitationPosition(citations, brand.domains);
 
   // --- Visibility Score (0-100) ---
   const visibilityScore = computeVisibilityScore({
@@ -280,18 +421,20 @@ export function parseResponse(response, brand, sentiment = 'neutral', competitor
 
   // --- Competitor mentions (on URL-stripped text) ---
   const competitorMentions = competitors.map((comp) => {
-    let compMentions = countOccurrences(cleanText, comp.name);
-    if (comp.domain) {
-      compMentions += countOccurrences(cleanText, comp.domain);
+    let compMentions = 0;
+    for (const term of competitorTerms(comp)) {
+      compMentions += countOccurrences(cleanText, term);
     }
 
+    // Same hostname rule as own citations and the Citations page: the old
+    // substring check (url.includes(domain)) also matched the competitor's
+    // domain inside another site's host, path or query string.
     let compCitations = 0;
-    if (comp.domain) {
+    const compDomains = competitorDomains(comp);
+    if (compDomains.length > 0) {
+      const isCompetitorCitation = ownDomainMatcher(compDomains);
       for (const cite of citations) {
-        const url = (cite.url || '').toLowerCase();
-        if (url.includes(comp.domain.toLowerCase())) {
-          compCitations++;
-        }
+        if (isCompetitorCitation(cite?.url)) compCitations++;
       }
     }
 
@@ -316,6 +459,7 @@ export function parseResponse(response, brand, sentiment = 'neutral', competitor
   return {
     mentionCount,
     citationCount,
+    citationPosition,
     sentiment,
     visibilityScore,
     competitorMentions,
@@ -342,8 +486,30 @@ function computeVisibilityScore({ mentionCount, citationCount, totalCitations, s
   }
 
   // Sentiment bonus (max 15 pts)
-  if (sentiment === 'positive') score += 15;
-  else if (sentiment === 'neutral' && mentionCount > 0) score += 7;
+  score += sentimentBonus(sentiment, mentionCount);
 
   return Math.min(score, 100);
+}
+
+/**
+ * The part of an answer's visibility score its sentiment adds: 15 when
+ * positive, 7 when neutral and the brand is named, 0 otherwise. The database
+ * keeps the same rule for a person's correction (sentiment_visibility_bonus,
+ * 00160).
+ */
+export function sentimentBonus(sentiment, mentionCount) {
+  if (sentiment === 'positive') return 15;
+  if (sentiment === 'neutral' && mentionCount > 0) return 7;
+  return 0;
+}
+
+/**
+ * A stored visibility score with its sentiment bonus swapped from `from` to
+ * `to`, as a correction swaps it (00160). Exact: the other parts add up to at
+ * most 85, so the cap of 100 never cut the bonus.
+ */
+export function rescoreForSentiment(visibilityScore, mentionCount, from, to) {
+  const score =
+    (visibilityScore ?? 0) - sentimentBonus(from, mentionCount) + sentimentBonus(to, mentionCount);
+  return Math.max(0, Math.min(100, score));
 }

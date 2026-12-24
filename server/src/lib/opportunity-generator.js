@@ -6,6 +6,10 @@
  * that have no opportunity yet and asks the model to write one opportunity
  * per cluster. A cluster that needs the same content as an existing
  * opportunity in another topic is merged into it instead.
+ *
+ * In a brand's first week, until its answers firm the ranking up, a run
+ * writes from demand and marks what it writes as a preview; the first run
+ * after firms those up (opportunity-preview.js).
  */
 
 import { generateObject } from 'ai';
@@ -22,6 +26,7 @@ import {
   coveredClusterIds,
   openOpportunityOn,
   openlyCoveredClusterIds,
+  impactOfScore,
   opportunityScore,
   pickClusters,
   requestScope,
@@ -37,7 +42,14 @@ import {
   mergeOpportunity,
 } from './opportunity-same-question.js';
 import { loadClusters } from './prompt-clusters.js';
-import { cleanOpportunityText } from './opportunity-text.js';
+import { cleanOpportunityText, withoutPanelFigures } from './opportunity-text.js';
+import {
+  opportunityKeywords,
+  sameTitleAs,
+  trackedEngineNames,
+  trackedPlatforms,
+  untrackedEngines,
+} from './opportunity-quality.js';
 import { yearRule } from './current-year.js';
 import {
   focusClusters,
@@ -46,6 +58,7 @@ import {
   pickPageCluster,
 } from './opportunity-page-focus.js';
 import { reopenStrengthened } from './opportunity-reopen.js';
+import { mentionsTopic, topicFocusInstruction, topicPages } from './opportunity-topic-focus.js';
 import {
   NIGHTLY_ANGLES,
   angleCandidates,
@@ -60,13 +73,27 @@ import {
 import {
   DECISIONS,
   MAX_SUPPORTING_ASSETS,
+  PAGE_NOTE_MAX,
   assetTypes,
   buildAssets,
   candidatePages,
+  consideredPages,
+  markChosen,
 } from './page-matching.js';
+import { sitemapPages } from './site-pages.js';
 import { SITE_TYPE_NAMES, sitePageTypeLines, siteTypeOf } from './content-page-types.js';
 import { brandRulesSection } from './brand-rules.js';
 import { readBrandRules } from './brand-rules-read.js';
+import { loadBrandAnswerDays } from './brand-answer-days.js';
+import { opportunityStageInstruction, stageOfIntent } from './opportunity-stage.js';
+import {
+  firmUpPreviews,
+  isPreview,
+  opportunityMaturity,
+  previewMark,
+  previewSource,
+  suggestedDemand,
+} from './opportunity-preview.js';
 
 /** Existing opportunities shown to the model for the cross-topic check. */
 const EXISTING_SHOWN = 60;
@@ -76,6 +103,13 @@ const EXISTING_SHOWN = 60;
  * neighbouring needs turns into a catch-all no single page can answer.
  */
 export const MAX_MERGED_CLUSTERS = 3;
+/**
+ * What the model is told in a brand's first week (opportunity-preview.js):
+ * the clusters are ranked on demand, and no answers say how visible it is.
+ */
+export const PREVIEW_INSTRUCTION =
+  "These clusters are a preview, ranked on demand: the brand's first week of AI answers is still coming in. Write from the need, its prompts and searches, and the brand's pages. Don't state or guess the brand's visibility or a competitor's.";
+
 /** Included fan-out queries kept on an opportunity, most searched first. */
 const QUERIES_KEPT = 15;
 const PROMPTS_SHOWN = 12;
@@ -94,7 +128,8 @@ Rules:
   - refresh: a listed page covers the need but is out of date (old year, old last-modified date, stale facts).
   - consolidate: two or more listed pages are each mainly about this same need, close to duplicates, and split its signals. Merge them into one. Pages of different kinds (a head-to-head comparison and a general list, a glossary entry and a guide) are not duplicates: pick the page closest to the need and expand or optimize it instead.
   - defend: the brand is already visible for this need and a listed page answers it. Keep it ahead of competitors.
-  Set pageIndexes to the bracketed P indexes of the pages the decision is about, and leave it empty for create. The title should say what to do with which page, for example "Expand the AI rank tracker comparison with Google AI Overviews coverage".
+  Set pageIndexes to the bracketed P indexes of the pages the decision is about, and leave it empty for create. The title should say what to do with which page, for example "Expand the pricing comparison page with a plan-by-plan feature table".
+  For each listed page the decision does not act on, add a pageNote: its P index and one plain sentence (under ${PAGE_NOTE_MAX} characters) on why it was set aside, for example "A pricing page: it never compares trackers." The marketing team reads these to see which pages were weighed. Leave pageNotes empty when no page is listed.
 - The opportunity is the primary asset above. Set assetType to what that content is: the content type, of those listed for the brand's site, that answers this need there.
 - Add supporting assets only when the data calls for them, up to ${MAX_SUPPORTING_ASSETS}, each a different piece of work. Owned ones are of the brand's content types too. For example: a comparison or alternatives page when people compare named products; a definition or FAQ page for a term the main content relies on; an earned third-party article when competitors are visible and the brand is not; a backlink when the brand's page exists but is not cited. Give each a short title saying what to make or do. Most opportunities need none or one.
 - Earned assets (third_party_article, backlink) live on other sites: set their channel to "earned", decision to "create" and pageIndexes to empty.
@@ -104,7 +139,7 @@ Rules:
 - When BRAND RULES are given, every opportunity follows them: shape it to fit a rule, and when no opportunity for a cluster can, write the closest one that does, never one against a rule.`;
 
 /** @param {string[]} types - what an asset can be on the brand's site (assetTypes) */
-function buildSchema(count, types) {
+export function buildSchema(count, types) {
   return z.object({
     opportunities: z
       .array(
@@ -117,13 +152,32 @@ function buildSchema(count, types) {
           title: z.string().describe('A specific, actionable content recommendation'),
           description: z
             .string()
-            .describe('1-2 sentences on why it matters, referencing the metrics'),
+            .describe(
+              '1-2 sentences on why it matters, in words: no search volumes, percentages or gaps (the page shows them)',
+            ),
           type: z.enum(['owned', 'earned']),
-          impact: z.enum(['high', 'medium', 'low']),
           decision: z.enum(DECISIONS),
           pageIndexes: z
             .array(z.number())
             .describe('The P indexes of the existing pages the decision is about'),
+          pageNotes: z
+            .array(
+              z.object({
+                // A note that doesn't read is dropped on its own (consideredPages).
+                pageIndex: z.number().catch(-1).describe('The P index of a listed page'),
+                reason: z
+                  .string()
+                  .catch('')
+                  .describe(
+                    `One plain sentence, under ${PAGE_NOTE_MAX} characters, on why the page was set aside`,
+                  ),
+              }),
+            )
+            .optional()
+            // Notes are a trail, never a reason to lose the opportunity:
+            // missing or malformed ones read as none.
+            .catch(undefined)
+            .describe('Why each listed page the decision does not act on was set aside'),
           assetType: z.enum(types).describe('What the primary content is'),
           supportingAssets: z
             .array(
@@ -159,7 +213,12 @@ function sourceData({ clusters, topicName, metrics, components, queries }) {
     topCompetitorVisibility: metrics.topCompetitorVisibility,
     competitorGap: metrics.competitorGap,
     intent: metrics.intent,
-    keywords: metrics.keywords,
+    // Its prompts' and fan-outs' words, not the keyword tool's alone (Content test 2026-11-19, item 16).
+    keywords: opportunityKeywords({
+      keywords: metrics.keywords,
+      prompts: clusters.flatMap((c) => c.promptTexts),
+      queries: (queries?.top ?? []).map((q) => q.query),
+    }),
     competitorsCited: metrics.competitorsCited,
     queries,
     scoreComponents: components,
@@ -284,18 +343,20 @@ export async function mergeSameQuestion(
     open.splice(open.indexOf(cand), 1);
     // Already in it: its AI searches count once.
     if (holder) continue;
+    const source_data = sourceData({
+      clusters: [c],
+      topicName,
+      metrics: cand.metrics,
+      components: cand.components,
+      queries: basketSummary([c.id], basketRows),
+    });
     const update = mergeOpportunity(
       target,
       {
         cluster_id: c.id,
         opportunity_score: cand.score,
-        source_data: sourceData({
-          clusters: [c],
-          topicName,
-          metrics: cand.metrics,
-          components: cand.components,
-          queries: basketSummary([c.id], basketRows),
-        }),
+        // A preview carries no answer figures (opportunity-preview.js).
+        source_data: cand.preview ? previewSource(source_data, cand.preview) : source_data,
       },
       { source, clusterId: c.id, question: question?.text ?? null },
     );
@@ -338,11 +399,35 @@ async function loadPromptTexts(promptIds) {
 /**
  * The clusters a run may write for: those with answers to go on that aren't
  * covered yet, within the request's focus. "Another angle" (CONTENT-006) is
- * for its own cluster only.
+ * for its own cluster only. In a brand's first week (`preview`) demand is
+ * enough: no answers are waited for.
  */
-export function openCandidates(candidates, { covered, inFocus, alternativeOf = null }) {
+export function openCandidates(
+  candidates,
+  { covered, inFocus, alternativeOf = null, preview = false },
+) {
   if (alternativeOf) return candidates.filter((c) => c.id === alternativeOf.clusterId);
-  return candidates.filter((c) => c.metrics.tested > 0 && !covered.has(c.id) && inFocus(c));
+  return candidates.filter(
+    (c) => (preview || c.metrics.tested > 0) && !covered.has(c.id) && inFocus(c),
+  );
+}
+
+/**
+ * The brand's suggested prompts still open, whose demand a preview counts
+ * (opportunity-preview.js). Unread, a preview goes on without them.
+ */
+async function loadOpenSuggestions(brandId) {
+  const { data, error } = await supabaseAdmin
+    .from('prompt_suggestions')
+    .select('suggested_text, topic_id, est_volume')
+    .eq('brand_id', brandId)
+    .eq('status', 'new')
+    .limit(500);
+  if (error) {
+    logger.warn({ err: error, brandId }, '[opportunities] suggested prompts unread for a preview');
+    return [];
+  }
+  return data || [];
 }
 
 /**
@@ -378,6 +463,7 @@ export const IDEA_MAX_LENGTH = 500;
  *   explicit?: boolean,
  *   pagePath?: string | null,
  *   nightly?: boolean,
+ *   stage?: 'learn' | 'compare' | 'choose' | null,
  * }} [opts] - `count`, the focus (`topicId` / `promptId`) and `idea` come from
  *   an on-demand request (CONTENT-003); the nightly run passes none of them.
  *   `alternativeOf` asks for one more opportunity on that opportunity's
@@ -399,6 +485,10 @@ export const IDEA_MAX_LENGTH = 500;
  *   A New request (`count`, no prompt or page) that runs out of needs with
  *   no opportunity writes the rest as another angle on needs the brand is
  *   still barely seen for (opportunity-angles.js); `angles` names them.
+ *   `stage` keeps a New request to the needs at one funnel stage (owner,
+ *   2026-12-13): a need's stage is its question's intent's (opportunity-
+ *   stage.js), which the new opportunity keeps as source_data.intent, so
+ *   the list's stage label and filter show it. Without one, as before.
  *   `nightly` marks the nightly cron run (tracking-worker.js): only it may
  *   write an angle with no count, at most NIGHTLY_ANGLES a night.
  * @returns {Promise<{ generated: number, merged: number, reopened?: number, duplicates?: number, sameQuestion?: number, limited?: boolean, noMatch?: boolean, opportunityIds?: string[], existingId?: string, angles?: { need: string, of: string }[], scope?: { focus: string, requested: number, needs: number, covered: number, noAnswers: number } }>}
@@ -417,6 +507,7 @@ export async function generateContentOpportunities(
     explicit = false,
     pagePath = null,
     nightly = false,
+    stage = null,
   } = {},
 ) {
   // The user asked for this cluster, or this page, by name: the duplicate
@@ -470,6 +561,8 @@ export async function generateContentOpportunities(
     ]);
   if (volumes.error) throw new Error(volumes.error.message);
   if (pagesRes.error) throw new Error(pagesRes.error.message);
+  // The sitemap's other pages too (00581), matched on their address alone.
+  const sitePages = [...(pagesRes.data || []), ...(await sitemapPages(brandId))];
   const competitorNamesList = (competitorsRes.data || []).map((c) => c.name);
   if (metricsRes.error) throw new Error(metricsRes.error.message);
 
@@ -483,6 +576,8 @@ export async function generateContentOpportunities(
 
   const topicNames = new Map((topicsRes.data || []).map((t) => [t.id, t.name]));
   const topicName = (c) => (c.topic_id ? topicNames.get(c.topic_id) || null : null);
+  // A request for one topic keeps it as the subject (opportunity-topic-focus.js).
+  const focusTopic = topicId ? topicNames.get(topicId) || null : null;
   const clusterById = new Map(
     clusters.map((c) => [
       c.id,
@@ -510,6 +605,47 @@ export async function generateContentOpportunities(
     return { metrics, components, score: opportunityScore(components) };
   };
 
+  // A brand's first week: until every tracked prompt × platform has a
+  // week of answers, opportunities are written from demand and marked as a
+  // preview; the first run after firms them up (opportunity-preview.js).
+  // Unread, the run goes on as it always has.
+  const answerDays = await loadBrandAnswerDays(brandId).catch((err) => {
+    logger.error({ err, brandId }, '[opportunities] answer days unread');
+    return null;
+  });
+  if (answerDays?.firm && existing.some(isPreview)) {
+    try {
+      const firmed = await firmUpPreviews(brandId, { measure, answerDays });
+      logger.info({ brandId, firmed }, '[opportunities] previews firmed up');
+      for (const o of existing) o.preview = null;
+    } catch (err) {
+      logger.error({ err, brandId }, '[opportunities] firming previews up failed');
+    }
+  }
+  const preview =
+    opportunityMaturity({
+      answerDays,
+      rankedOnAnswers: existing.some((o) => !isPreview(o)),
+    }) === 'preview';
+  const suggested = preview
+    ? suggestedDemand([...clusterById.values()], await loadOpenSuggestions(brandId))
+    : new Map();
+  /** A cluster group's figures and score: a preview's in the first week. */
+  const scoreOf = (clusterIds) => {
+    const measured = measure(clusterIds);
+    if (!preview) return measured;
+    const demand = { count: 0, volume: 0 };
+    for (const id of clusterIds) {
+      demand.count += suggested.get(id)?.count ?? 0;
+      demand.volume += suggested.get(id)?.volume ?? 0;
+    }
+    const { score, mark } = previewMark(measured.metrics, demand, answerDays);
+    return { ...measured, score, preview: mark };
+  };
+  /** What a new or merged opportunity stores: a preview leaves out the answer figures. */
+  const sourceOf = (scored, args) =>
+    scored.preview ? previewSource(sourceData(args), scored.preview) : sourceData(args);
+
   // Finished opportunities whose signals moved go back to New before any new
   // ones are written; they keep their clusters, so nothing is duplicated. A
   // run asked for one cluster leaves that to the next regular run: reopening
@@ -529,7 +665,7 @@ export async function generateContentOpportunities(
     }
   }
 
-  const candidates = clusters.map((c) => ({ id: c.id, topicId: c.topic_id, ...measure([c.id]) }));
+  const candidates = clusters.map((c) => ({ id: c.id, topicId: c.topic_id, ...scoreOf([c.id]) }));
   // A prompt's own request may revisit a cluster whose opportunity was
   // dismissed or finished, never one with an open opportunity.
   const covered =
@@ -541,8 +677,9 @@ export async function generateContentOpportunities(
   const inFocus = (c) =>
     (!topicId || c.topicId === topicId) &&
     (!promptId || clusterById.get(c.id).prompt_ids.includes(promptId)) &&
-    (!focusIds || focusIds.includes(c.id));
-  const open = openCandidates(candidates, { covered, inFocus, alternativeOf });
+    (!focusIds || focusIds.includes(c.id)) &&
+    (!stage || stageOfIntent(c.metrics.intent) === stage);
+  const open = openCandidates(candidates, { covered, inFocus, alternativeOf, preview });
   // Coverage before this run's own checks merge anything: another angle is
   // only for needs whose opportunity has had its chance.
   const coveredBefore = new Set(covered);
@@ -556,6 +693,7 @@ export async function generateContentOpportunities(
           inFocus,
           requested: count ?? OPPORTUNITIES_PER_RUN,
           focus: pagePath ? 'page' : promptId ? 'prompt' : topicId ? 'topic' : 'auto',
+          preview,
         }),
       };
   // A page's request goes to its best-matching cluster that has an open
@@ -600,6 +738,7 @@ export async function generateContentOpportunities(
     ? open.slice(0, count ?? 1)
     : pickClusters(open, covered, count ?? OPPORTUNITIES_PER_RUN, {
         fill: count !== undefined,
+        preview,
       });
   // A New request that runs out of needs without an opportunity writes the
   // rest as another angle on needs the brand is still barely seen for
@@ -610,8 +749,10 @@ export async function generateContentOpportunities(
   // legacy generate route) write none. A prompt's or a page's request is for
   // its need.
   const atNight = count === undefined && nightly;
+  // A preview writes no angle: one is for a need the brand is barely seen
+  // for, and its answers haven't shown that yet.
   const angleRoom =
-    targeted || promptId
+    targeted || promptId || preview
       ? 0
       : count !== undefined
         ? count - fresh.length
@@ -689,13 +830,24 @@ export async function generateContentOpportunities(
     .sort((a, b) => b.opportunity_score - a.opportunity_score)
     .slice(0, EXISTING_SHOWN);
 
+  // A topic the brand is seen in none of the answers for is written on a
+  // page about that topic, else on a new page.
+  const unseenTopic =
+    !preview && !!focusTopic && picked.every((cand) => !(cand.metrics.visibility > 0));
   // Each cluster's candidate pages, by the words its need shares with them.
   const pagesFor = new Map(
     picked.map((cand) => {
       const c = clusterById.get(cand.id);
       const basket = basketSummary([c.id], basketRows || []);
-      const need = [c.label, c.primary_intent, ...c.promptTexts, ...basket.top.map((q) => q.query)];
-      const pages = candidatePages(need.join(' '), pagesRes.data || []);
+      const need = [
+        focusTopic,
+        c.label,
+        c.primary_intent,
+        ...c.promptTexts,
+        ...basket.top.map((q) => q.query),
+      ].filter(Boolean);
+      const matched = candidatePages(need.join(' '), sitePages);
+      const pages = unseenTopic ? topicPages(matched, focusTopic) : matched;
       // The page asked about leads, so the model can work on it ([P0]).
       return [
         cand.id,
@@ -719,7 +871,11 @@ ${c.promptTexts
   .map((t) => `- ${t}`)
   .join('\n')}
 Searches AI engines ran for these prompts: ${basket.top.map((q) => q.query).join('; ') || 'none recorded'}
-Brand visibility: ${m.visibility}% | Strongest competitor: ${m.topCompetitorVisibility}% | Competitors visible: ${m.competitorsCited.join(', ') || 'none'}
+${
+  cand.preview
+    ? `Brand visibility: not measured yet | Competitors cited in the first answers: ${m.competitorsCited.join(', ') || 'none yet'} | Suggested prompts about this need: ${cand.preview.suggestions}`
+    : `Brand visibility: ${m.visibility}% | Strongest competitor: ${m.topCompetitorVisibility}% | Competitors visible: ${m.competitorsCited.join(', ') || 'none'}`
+}
 Brand pages that may cover this need:
 ${pages.map(pageLine).join('\n') || 'none found'}${cand.angleOf ? `\n${angleLine(cand.angleOf)}` : ''}`;
   };
@@ -733,11 +889,15 @@ ${pages.map(pageLine).join('\n') || 'none found'}${cand.angleOf ? `\n${angleLine
   });
   const types = assetTypes(siteType);
 
+  // The engines the brand's active prompts run on: an opportunity names no other (item 15).
+  const platforms = await trackedPlatforms(brandId).catch(() => null);
+  const engines = trackedEngineNames(platforms);
+
   const userPrompt = `Brand: ${brand.name}
 Industry: ${brand.industry || 'Not specified'}
 Domain: ${(domainsRes.data || []).map((d) => d.domain).join(', ') || 'N/A'}
 Site type: ${SITE_TYPE_NAMES[siteType]}
-${brandRules ? `\n${brandRules}\n` : ''}
+${engines.length ? `AI engines the brand tracks: ${engines.join(', ')}. Name no other engine in a title or description.\n` : ''}${brandRules ? `\n${brandRules}\n` : ''}
 Content types for the brand's site (owned assets):
 ${sitePageTypeLines(siteType)}
 
@@ -748,15 +908,17 @@ Existing opportunities in other topics:
 ${shown.map((o, i) => `[E${i}] ${o.title} (topic: ${topicName(clusterById.get(o.cluster_id)) || 'none'})`).join('\n') || 'none'}
 
 ${alternativeOf ? `${alternativeInstruction(alternativeOf)}\n\n` : ''}${
-    focus ? `${pageFocusInstruction(focus.page)}\n\n` : ''
-  }${
+    focusTopic ? `${topicFocusInstruction({ name: focusTopic, unseen: unseenTopic })}\n\n` : ''
+  }${focus ? `${pageFocusInstruction(focus.page)}\n\n` : ''}${
+    stage ? `${opportunityStageInstruction(stage)}\n\n` : ''
+  }${preview ? `${PREVIEW_INSTRUCTION}\n\n` : ''}${
     idea
       ? `The user asked for ideas around: "${idea.slice(0, IDEA_MAX_LENGTH)}". Shape the opportunities toward it wherever the clusters' prompts allow; never invent a need the data doesn't show.\n\n`
       : ''
   }Year rule for titles and descriptions:
 ${yearRule()}
 
-Write every title and description in ${getLanguageName(brand.language)}.`;
+Write every title, description and page note in ${getLanguageName(brand.language)}.`;
 
   onProgress?.({ phase: 'analyzing', message: 'Generating opportunities with AI...' });
   const { object } = await generateObject({
@@ -774,6 +936,10 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
   const done = new Set();
   const inserts = [];
   let merged = 0;
+  // The titles still to do: a new one saying the same in other words isn't kept.
+  const openTitles = existing
+    .filter((o) => !['done', 'dismissed', 'archived'].includes(o.status))
+    .map((o) => o.title);
 
   for (const opp of object.opportunities) {
     const cand = picked[opp.clusterIndex];
@@ -792,7 +958,8 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
         bare: true,
       });
     opp.title = clean(opp.title);
-    opp.description = clean(opp.description);
+    // The panel shows its numbers: a sentence stating one goes (Content test 2026-11-19, item 10).
+    opp.description = withoutPanelFigures(clean(opp.description));
     opp.supportingAssets = (opp.supportingAssets || []).map((a) => ({
       ...a,
       title: clean(a.title),
@@ -805,14 +972,16 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
       const ids = [target.cluster_id, ...(target.related_cluster_ids || []), cand.id].filter((id) =>
         clusterById.has(id),
       );
-      const { metrics, components, score } = measure(ids);
+      const scored = scoreOf(ids);
+      const { metrics, components, score } = scored;
       const { error } = await supabaseAdmin
         .from('content_opportunities')
         .update({
           related_cluster_ids: ids.slice(1),
           opportunity_score: score,
+          impact: impactOfScore(score),
           source_data: {
-            ...sourceData({
+            ...sourceOf(scored, {
               clusters: ids.map((id) => clusterById.get(id)),
               topicName,
               metrics,
@@ -822,6 +991,7 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
             // The decision, its pages and the assets stay as first made.
             ...(target.targetPages ? { targetPages: target.targetPages } : {}),
             ...(target.assets ? { assets: target.assets } : {}),
+            ...(target.consideredPages ? { consideredPages: target.consideredPages } : {}),
           },
           updated_at: new Date().toISOString(),
         })
@@ -833,7 +1003,32 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
       continue;
     }
 
+    // Not one about an engine the brand doesn't track, nor an open one's
+    // title in other words (Content test 2026-11-19, item 15).
+    const paused = untrackedEngines(`${opp.title} ${opp.description ?? ''}`, platforms);
+    if (paused.length) {
+      logger.info(
+        { brandId, engines: paused },
+        '[opportunities] one on an untracked engine skipped',
+      );
+      continue;
+    }
+    // Asked for a topic: one whose title is about something else isn't it.
+    if (focusTopic && !mentionsTopic(opp.title, focusTopic)) {
+      logger.info({ brandId, topicId }, '[opportunities] one off the topic asked for skipped');
+      continue;
+    }
+    const sameAs = sameTitleAs(opp.title, [...openTitles, ...inserts.map((row) => row.title)]);
+    if (sameAs) {
+      logger.info({ brandId }, '[opportunities] one repeating an open one in other words skipped');
+      continue;
+    }
+
     const c = clusterById.get(cand.id);
+    // The pages weighed and why (#2394), taken before buildAssets: an
+    // unusable decision there falls back to create with no pages, and the
+    // trail of what was considered has to survive that.
+    const considered = consideredPages(pagesFor.get(cand.id), opp.pageNotes, clean);
     const assets = buildAssets(
       {
         type: opp.assetType,
@@ -854,13 +1049,14 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
       title: opp.title,
       description: opp.description,
       type: opp.type,
-      impact: opp.impact,
+      // Read from the score, never rated apart (00605 keeps every row so).
+      impact: impactOfScore(cand.score),
       opportunity_score: cand.score,
       status: 'new',
       source,
       decision: primary.decision,
       source_data: {
-        ...sourceData({
+        ...sourceOf(cand, {
           clusters: [c],
           topicName,
           metrics: cand.metrics,
@@ -869,6 +1065,7 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
         }),
         targetPages: primary.pages,
         assets,
+        ...(considered.length ? { consideredPages: markChosen(considered, primary.pages) } : {}),
         ...(alternativeOf || cand.angleOf
           ? {
               alternativeOf: {

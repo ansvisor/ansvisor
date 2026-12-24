@@ -6,6 +6,7 @@ import type { TeamRole } from '@/components/providers/role-provider';
 import type { ChatTool } from './define-tool';
 import { clientEventProblems, type ChatEvent } from '../events';
 import { pageExists } from '@/lib/app-pages';
+import { actionRef } from '@/lib/action-center/action-ref';
 
 /**
  * The registry's rows (CHAT-20 §9, §21): each has its label and a fixture,
@@ -15,11 +16,61 @@ import { pageExists } from '@/lib/app-pages';
  */
 
 const calls = vi.hoisted(() => [] as { from: string; args: unknown[] }[]);
+/**
+ * What the functions of the list reads return here, empty: the row makes a
+ * page of it (lib/mcp/list-page.ts), so it returns that page, not this.
+ */
+const pageSources = vi.hoisted((): Record<string, unknown> => {
+  const counted = { rows: [], total: 0 };
+  return {
+    // The MCP reads Chat wraps (mcp-wrapped-reads.ts): a page of each list.
+    'mcp/data.listTopicSuggestionsFor': [],
+    'mcp/task-reviews.listTaskReviewsFor': [],
+    'mcp/content-plan.getContentPlanFor': { counts: {}, hidden: 0, rows: [] },
+    'mcp/catalog.listCatalogProductsFor': { total: 0, products: [], next_offset: null },
+    'mcp/product-visibility.getShoppingShelfFor': { total: 0, shelves: [], next_offset: null },
+    'mcp/prompt-locations.getPromptLocationsFor': {
+      total: 0,
+      locations: [],
+      ignored_locations: [],
+      averages: {},
+      prompts: [],
+      next_offset: null,
+    },
+    'mcp/data.listBrandsFor': [],
+    'mcp/data.listTopicsFor': [],
+    'mcp/data.listCompetitorsFor': [],
+    'mcp/data.listPromptSuggestionsForAgents': { suggestions: [], stale: false },
+    'mcp/data.getPromptPerformanceFor': { total: 0, prompts: [] },
+    'mcp/data.listCitationsFor': { totals: { domains: 0, urls: 0 }, top_domains: [], top_urls: [] },
+    'mcp/mentions.listMentionsFor': { total: 0, prompts: 0, mentions: [] },
+    'mcp/data.actionHistoryPageFor': counted,
+    'mcp/data.contentOpportunitiesPageFor': counted,
+    'mcp/data.promptVolumesPageFor': counted,
+    'mcp/data.promptsPageFor': counted,
+    'mcp/data.reportsPageFor': counted,
+    'mcp/data.siteAuditsPageFor': counted,
+    'mcp/content.contentDraftsPageFor': counted,
+  };
+});
+/**
+ * What the functions of the reads Chat reshapes return here, and what the
+ * row makes of it: a trend's every bucket with how many (trendForChat).
+ */
+const shapedSources = vi.hoisted(
+  (): Record<string, { from: unknown; to: unknown }> => ({
+    'mcp/data.getVisibilityTrendFor': {
+      from: { granularity: 'week', buckets: [] },
+      to: { granularity: 'week', note: 'No week with answers in this period.', buckets: [] },
+    },
+  }),
+);
 const tracked = vi.hoisted(() => {
   const track = (from: string) =>
     vi.fn(async (...args: unknown[]) => {
       calls.push({ from, args });
-      return { from };
+      if (from in shapedSources) return shapedSources[from].from;
+      return from in pageSources ? pageSources[from] : { from };
     });
   return {
     track,
@@ -62,6 +113,13 @@ vi.mock('@/lib/mcp/action-center-reads', async (importOriginal) =>
 vi.mock('@/lib/mcp/google-reads', async (importOriginal) =>
   tracked.all('mcp/google-reads', await importOriginal<Record<string, unknown>>()),
 );
+// Customers and revenue from AI visits: each read pages itself (lib/mcp/list-page.ts).
+vi.mock('@/lib/mcp/ai-conversions', async (importOriginal) =>
+  tracked.all('mcp/ai-conversions', await importOriginal<Record<string, unknown>>()),
+);
+vi.mock('@/lib/mcp/tracking-setup', async (importOriginal) =>
+  tracked.all('mcp/tracking-setup', await importOriginal<Record<string, unknown>>()),
+);
 vi.mock('@/lib/mcp/workspace-reads', async (importOriginal) =>
   tracked.all('mcp/workspace-reads', await importOriginal<Record<string, unknown>>()),
 );
@@ -74,12 +132,58 @@ vi.mock('@/lib/mcp/why', async (importOriginal) =>
 vi.mock('@/lib/mcp/brand-facts-reads', async (importOriginal) =>
   tracked.all('mcp/brand-facts-reads', await importOriginal<Record<string, unknown>>()),
 );
+// The MCP reads Chat wraps (mcp-wrapped-reads.ts), from their own modules.
+vi.mock('@/lib/mcp/learning', async (importOriginal) =>
+  tracked.all('mcp/learning', await importOriginal<Record<string, unknown>>()),
+);
+vi.mock('@/lib/mcp/task-reviews', async (importOriginal) =>
+  tracked.all('mcp/task-reviews', await importOriginal<Record<string, unknown>>()),
+);
+vi.mock('@/lib/mcp/content-plan', async (importOriginal) =>
+  tracked.all('mcp/content-plan', await importOriginal<Record<string, unknown>>()),
+);
+vi.mock('@/lib/mcp/catalog', async (importOriginal) =>
+  tracked.all('mcp/catalog', await importOriginal<Record<string, unknown>>()),
+);
+vi.mock('@/lib/mcp/crawler-access', async (importOriginal) =>
+  tracked.all('mcp/crawler-access', await importOriginal<Record<string, unknown>>()),
+);
+vi.mock('@/lib/mcp/product-visibility', async (importOriginal) =>
+  tracked.all('mcp/product-visibility', await importOriginal<Record<string, unknown>>()),
+);
+vi.mock('@/lib/mcp/prompt-locations', async (importOriginal) =>
+  tracked.all('mcp/prompt-locations', await importOriginal<Record<string, unknown>>()),
+);
 vi.mock('@/lib/mcp/whats-new', async (importOriginal) =>
   tracked.all('mcp/whats-new', await importOriginal<Record<string, unknown>>()),
 );
 vi.mock('@/lib/mcp/ready-agents', async (importOriginal) =>
   tracked.all('mcp/ready-agents', await importOriginal<Record<string, unknown>>()),
 );
+vi.mock('@/lib/mcp/signal-page', async (importOriginal) =>
+  tracked.all('mcp/signal-page', await importOriginal<Record<string, unknown>>()),
+);
+// Today, History, the Signals summary and Agents, from their pages' own reads (plan step 6b).
+vi.mock('@/lib/mcp/today-reads', async (importOriginal) =>
+  tracked.all('mcp/today-reads', await importOriginal<Record<string, unknown>>()),
+);
+vi.mock('@/lib/mcp/playbook-reads', async (importOriginal) =>
+  tracked.all('mcp/playbook-reads', await importOriginal<Record<string, unknown>>()),
+);
+vi.mock('@/lib/mcp/agent-reads', async (importOriginal) =>
+  tracked.all('mcp/agent-reads', await importOriginal<Record<string, unknown>>()),
+);
+// What Visibility, Prompts, Competitors and AI Traffic show: each pages itself.
+vi.mock('@/lib/mcp/visibility-extra-reads', async (importOriginal) =>
+  tracked.all('mcp/visibility-extra-reads', await importOriginal<Record<string, unknown>>()),
+);
+vi.mock('@/lib/mcp/ads-reads', () => ({
+  getAdsOpportunitiesFor: tracked.track('mcp/ads-reads.getAdsOpportunitiesFor'),
+  getAdsPaidOverlapFor: tracked.track('mcp/ads-reads.getAdsPaidOverlapFor'),
+}));
+vi.mock('@/lib/actions/ads-drafts', () => ({
+  saveAdDrafts: tracked.track('actions/ads-drafts.saveAdDrafts'),
+}));
 // A page's check against its rules (W4-12b part 2): Chat's own, over the editor's rule functions.
 vi.mock('@/lib/chat/page-check', async (importOriginal) =>
   tracked.all('chat/page-check', await importOriginal<Record<string, unknown>>()),
@@ -94,6 +198,9 @@ vi.mock('@/lib/chat/images/chat-images', () => ({
   makeChatImages: tracked.track('chat/images.makeChatImages'),
   imageCostLine: tracked.track('chat/images.imageCostLine'),
   imagePrecheck: tracked.track('chat/images.imagePrecheck'),
+}));
+vi.mock('@/lib/chat/presentation-run', () => ({
+  makeChatPresentation: tracked.track('chat/presentation.makeChatPresentation'),
 }));
 vi.mock('@/lib/actions/content', () => ({
   updateOpportunityStatus: tracked.track('actions/content.updateOpportunityStatus'),
@@ -143,6 +250,13 @@ vi.mock('@/lib/actions/chat-schedules', () => ({
 vi.mock('@/lib/actions/chat-agent-calls', () => ({
   runAgentFromChat: tracked.track('actions/chat-agent-calls.runAgentFromChat'),
 }));
+// The AEO Operator's card (PR 4): its server action, and its plan's read.
+vi.mock('@/lib/actions/chat-operator', () => ({
+  approveAgentPlanFromChat: tracked.track('actions/chat-operator.approveAgentPlanFromChat'),
+}));
+vi.mock('@/lib/mcp/agent-plan-reads', () => ({
+  getAgentPlanFor: tracked.track('mcp/agent-plan-reads.getAgentPlanFor'),
+}));
 vi.mock('@/lib/actions/chat-access-requests', () => ({
   requestAccess: tracked.track('actions/chat-access-requests.requestAccess'),
 }));
@@ -161,6 +275,13 @@ vi.mock('@/lib/actions/topic', () => ({
   addBrandTopic: tracked.track('actions/topic.addBrandTopic'),
   renameBrandTopic: tracked.track('actions/topic.renameBrandTopic'),
 }));
+// Playbook's writes (the owner's request of 2026-12-05), the page's own actions.
+vi.mock('@/lib/actions/playbooks', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  startPlaybook: tracked.track('actions/playbooks.startPlaybook'),
+  assignPlaybookStep: tracked.track('actions/playbooks.assignPlaybookStep'),
+  skipPlaybookStep: tracked.track('actions/playbooks.skipPlaybookStep'),
+}));
 vi.mock('@/lib/actions/competitor', () => ({
   addCompetitors: tracked.track('actions/competitor.addCompetitors'),
   removeBrandCompetitor: tracked.track('actions/competitor.removeBrandCompetitor'),
@@ -173,11 +294,13 @@ vi.mock('@/lib/actions/chat-action-center', () => ({
   checkChatActionCover: tracked.track('actions/chat-action-center.checkChatActionCover'),
 }));
 
-const { CHAT_TOOLS, chatTool, chatToolByKey, registryCatalog } = await import('./tools');
+const { CHAT_TOOLS, chatTool, chatToolByKey, listedTools, registryCatalog } =
+  await import('./tools');
 const chatTool_ = (name: string) => chatTool(name)!;
 const { BRAND_LOOKUP_TABLES, FIXTURE_IDS, defineTool, runsWithoutSession } =
   await import('./define-tool');
-const { DEFAULT_CHAT_SETTINGS, allowedRoles, allowedTools } = await import('../precedence');
+const { DEFAULT_CHAT_SETTINGS, allowedRoles, allowedTools, decideToolCall } =
+  await import('../precedence');
 const { planFactsFromOrgRow } = await import('../plan-facts');
 
 const ctx = {
@@ -198,6 +321,8 @@ const SESSION_FREE = [
   // An agent's Ready for review in Full auto (owner decision 2026-11-03).
   'set_task_ready_for_review',
   'update_draft',
+  // The AEO Operator's plan, approved from Slack (AEO Operator plan §4.2 step 6).
+  'run_agent_plan',
 ];
 /** A run's place, as runLoggedWrite gives a write. */
 const place = {
@@ -312,10 +437,21 @@ describe('the Chat tool registry', () => {
         return;
       }
       expect(calls).toHaveLength(1);
-      expect(result).toEqual({ from: calls[0].from });
+      if (calls[0].from in pageSources) {
+        // A list read: a page of what its function returned, with its total and no next page.
+        expect(result).toMatchObject({ total: 0, offset: 0, next_offset: null });
+      } else if (calls[0].from in shapedSources) {
+        expect(result).toEqual(shapedSources[calls[0].from].to);
+      } else {
+        expect(result).toEqual({ from: calls[0].from });
+      }
       if (tool.area === 'images') {
         // Chat's own image functions, with the member's context.
         expect(calls[0].from).toMatch(/^chat\/images\./);
+        expect(calls[0].args[0]).toBe(ctx);
+      } else if (tool.name === 'make_presentation') {
+        // Chat's own deck maker (issue #2298): the run's context, as the images'.
+        expect(calls[0].from).toMatch(/^chat\/presentation\./);
         expect(calls[0].args[0]).toBe(ctx);
       } else if (CHAT_PAGE_ROWS.has(tool.name)) {
         // A page's version in Chat (W4-12b part 2): Chat's own, with the member's context.
@@ -331,6 +467,33 @@ describe('the Chat tool registry', () => {
       }
     },
   );
+
+  it('pages the list reads: a whole list cut to a page, a counted one by its offset', async () => {
+    const run = (name: string, input: Record<string, unknown>) => {
+      const tool = chatTool(name)!;
+      return tool.run(ctx, tool.inputSchema.parse(input));
+    };
+    const { brand } = FIXTURE_IDS;
+    const topics = Array.from({ length: 120 }, (_, i) => ({ id: `t${i}`, name: `Topic ${i}` }));
+    pageSources['mcp/data.listTopicsFor'] = topics;
+    try {
+      expect(await run('list_topics', { brand_id: brand, offset: 100 })).toEqual({
+        total: 120,
+        offset: 100,
+        next_offset: null,
+        note: 'Showing 101–120 of 120 topics. This is the last page.',
+        topics: topics.slice(100),
+      });
+    } finally {
+      pageSources['mcp/data.listTopicsFor'] = [];
+    }
+    calls.length = 0;
+    await run('get_reports', { brand_id: brand, offset: 50 });
+    expect(calls[0]).toMatchObject({ from: 'mcp/data.reportsPageFor', args: [ctx, brand, 50, 50] });
+    calls.length = 0;
+    await run('list_mentions', { brand_id: brand, offset: 70 });
+    expect(calls[0].args[1]).toMatchObject({ brandId: brand, limit: 50, offset: 70 });
+  });
 
   it('hands the app the same arguments its pages pass', async () => {
     const run = (name: string, input: unknown) => {
@@ -747,6 +910,253 @@ describe('the Chat tool registry', () => {
     }
   });
 
+  it('reads the actions a page at a time, all of them ranked, and asks for titles (owner, 2026-11-14)', async () => {
+    const tool = chatTool_('list_action_center_tasks');
+    const brand = FIXTURE_IDS.brand;
+    await tool.run(ctx, tool.inputSchema.parse({ brand_id: brand, offset: 50 }));
+    expect(calls.map((call) => [call.from, call.args])).toEqual([
+      [
+        'mcp/action-center-reads.listActionsPageFor',
+        [
+          ctx,
+          {
+            brandId: brand,
+            status: undefined,
+            category: undefined,
+            sort: undefined,
+            limit: undefined,
+            offset: 50,
+          },
+        ],
+      ],
+    ]);
+    // A page is at most 50 rows; the rest come by offset. Open actions unless one status is asked.
+    expect(tool.inputSchema.safeParse({ brand_id: brand, limit: 50 }).success).toBe(true);
+    expect(tool.inputSchema.safeParse({ brand_id: brand, limit: 51 }).success).toBe(false);
+    expect(tool.inputSchema.safeParse({ brand_id: brand, status: 'open' }).success).toBe(true);
+    expect(tool.inputSchema.safeParse({ brand_id: brand, offset: -1 }).success).toBe(false);
+    // What the model is told: judge the whole page, say "N of M", and name actions by title.
+    expect(tool.description).toContain(
+      'every one that matches is counted and ranked on the server',
+    );
+    expect(tool.description).toContain('read the default page (50 rows) before you judge');
+    expect(tool.description).toContain('say how many you judged ("the top 50 of 53")');
+    expect(tool.description).toContain('or read the next page with next_offset');
+    expect(tool.description).toContain(`ref (its number, as ${actionRef(12)})`);
+    expect(tool.description).toContain(
+      'Name each action by its title, with its ref after it: never a ref alone.',
+    );
+  });
+
+  it('reads actions by the codes a person wrote, in one read, and never answers with others (owner, 2026-11-16)', async () => {
+    const tool = chatTool_('list_action_center_tasks');
+    const brand = FIXTURE_IDS.brand;
+    calls.length = 0;
+    await tool.run(
+      ctx,
+      tool.inputSchema.parse({ brand_id: brand, codes: [' AC 481 ', 'AC-63'], status: 'open' }),
+    );
+    // By code, every status: the page's inputs don't apply.
+    expect(calls.map((call) => [call.from, call.args])).toEqual([
+      [
+        'mcp/action-center-reads.listActionsByCodeFor',
+        [ctx, { brandId: brand, codes: ['AC 481', 'AC-63'] }],
+      ],
+    ]);
+    const parses = (codes: unknown) =>
+      tool.inputSchema.safeParse({ brand_id: brand, codes }).success;
+    expect(parses(['AC-481', 'AC 481', 'ac481', '#481', '481', 'AC-07', 'AC-7'])).toBe(true);
+    expect(parses([])).toBe(false);
+    expect(parses(Array.from({ length: 11 }, (_, i) => `AC-${i + 1}`))).toBe(false);
+    // Read the code first, say "not found" plainly, never the closest, never "doesn't exist".
+    expect(tool.description).toContain(
+      'When the person names an action by its code (AC-12, "AC 12", "#12", or a number they clearly mean as one), read that code first: codes, every code of the message in one read.',
+    );
+    expect(tool.description).toContain('every status, Completed and Dismissed included');
+    expect(tool.description).toContain(
+      'a code that names two actions returns both: name both, never pick one',
+    );
+    expect(tool.description).toContain(
+      'say this brand has no action with that code (codes are per brand), and never offer other actions as the closest',
+    );
+    expect(tool.description).toContain(
+      "Never say an action doesn't exist because a page of the list didn't show it.",
+    );
+    expect(chatTool_('get_action').description).toContain(
+      "an action the person names by its code is read with list_action_center_tasks' codes first",
+    );
+  });
+
+  // The owner's plan (2026-11-16, item 2): "what is X?" never depends on X being on a page.
+  it('looks an item up by the code, id, words, domain or address the person named', async () => {
+    const { brand } = FIXTURE_IDS;
+    const id = (n: number) => `a1000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+    const run = async (name: string, input: Record<string, unknown>) => {
+      const tool = chatTool_(name);
+      calls.length = 0;
+      await tool.run(ctx, tool.inputSchema.parse({ brand_id: brand, ...input }));
+      return calls.map((call) => [call.from, call.args]);
+    };
+    // A lookup's inputs only: the list's own filters, sort and page don't apply.
+    expect(
+      await run('list_signals', {
+        codes: [' S 7 ', '#12'],
+        status: 'new',
+        date_from: '2026-11-01',
+      }),
+    ).toEqual([
+      [
+        'mcp/signal-page.lookUpSignalsFor',
+        [ctx, { brandId: brand, codes: ['S 7', '#12'], ids: undefined }],
+      ],
+    ]);
+    expect(await run('list_signals', { ids: [id(1)] })).toEqual([
+      [
+        'mcp/signal-page.lookUpSignalsFor',
+        [ctx, { brandId: brand, codes: undefined, ids: [id(1)] }],
+      ],
+    ]);
+    expect(
+      await run('list_prompts', {
+        search: ' skip a month ',
+        topic_id: id(2),
+        is_active: true,
+        offset: 50,
+      }),
+    ).toEqual([
+      [
+        'mcp/data.lookUpPromptsFor',
+        [ctx, { brandId: brand, ids: undefined, search: 'skip a month', offset: 50 }],
+      ],
+    ]);
+    expect(
+      await run('get_prompt_performance', {
+        prompt_ids: [id(3)],
+        topic_id: id(2),
+        sort_by: 'mentions',
+        date_from: '2026-10-01',
+        date_to: '2026-10-31',
+        region: 'US',
+      }),
+    ).toEqual([
+      [
+        'mcp/data.lookUpPromptPerformanceFor',
+        [
+          ctx,
+          {
+            brandId: brand,
+            dateFrom: '2026-10-01',
+            dateTo: '2026-10-31',
+            model: undefined,
+            region: 'US',
+            promptIds: [id(3)],
+            // Each prompt's Visibility as the Prompts page shows it (the owner's plan, item 7).
+            withScore: true,
+          },
+        ],
+      ],
+    ]);
+    expect(
+      await run('list_citations', {
+        domains: ['www.example.com'],
+        urls: ['https://example.com/a/'],
+        source_filter: 'owned',
+        topic_id: id(2),
+        date_from: '2026-10-01',
+      }),
+    ).toEqual([
+      [
+        'mcp/data.lookUpCitationsFor',
+        [
+          ctx,
+          {
+            brandId: brand,
+            dateFrom: '2026-10-01',
+            dateTo: undefined,
+            model: undefined,
+            region: undefined,
+            topicId: id(2),
+            domains: ['www.example.com'],
+            urls: ['https://example.com/a/'],
+          },
+        ],
+      ],
+    ]);
+    expect(
+      await run('list_content_opportunities', {
+        search: 'storage guide',
+        status: 'new',
+        impact: 'high',
+      }),
+    ).toEqual([
+      [
+        'mcp/data.lookUpOpportunitiesFor',
+        [ctx, { brandId: brand, ids: undefined, search: 'storage guide', offset: undefined }],
+      ],
+    ]);
+    expect(await run('list_drafts', { ids: [id(4)], status: 'in_review' })).toEqual([
+      [
+        'mcp/content.lookUpDraftsFor',
+        [ctx, { brandId: brand, ids: [id(4)], search: undefined, offset: undefined }],
+      ],
+    ]);
+    expect(await run('get_reports', { search: 'benchmark' })).toEqual([
+      [
+        'mcp/data.lookUpReportsFor',
+        [ctx, { brandId: brand, ids: undefined, search: 'benchmark', offset: undefined }],
+      ],
+    ]);
+    // Without one, each reads its page as before.
+    expect((await run('list_signals', {}))[0][0]).toBe('mcp/signal-page.listSignalsPageFor');
+    expect((await run('get_reports', { search: '' }))[0][0]).toBe('mcp/data.reportsPageFor');
+
+    // What the model may send: codes as typed, ids as ids, short words, at most 10 of each.
+    const parses = (name: string, input: Record<string, unknown>) =>
+      chatTool_(name).inputSchema.safeParse({ brand_id: brand, ...input }).success;
+    expect(parses('list_signals', { codes: ['S-07', 'S 7', 's7', '#7', '7'] })).toBe(true);
+    expect(parses('list_signals', { codes: Array.from({ length: 11 }, (_, i) => `S-${i}`) })).toBe(
+      false,
+    );
+    expect(parses('list_prompts', { ids: ['not-an-id'] })).toBe(false);
+    expect(parses('list_prompts', { search: 'x'.repeat(201) })).toBe(false);
+    expect(parses('list_citations', { domains: [] })).toBe(false);
+
+    // Each read says to read by what was named first, and never to answer with the closest.
+    for (const name of [
+      'list_signals',
+      'list_prompts',
+      'get_prompt_performance',
+      'list_citations',
+      'list_content_opportunities',
+      'list_drafts',
+      'get_reports',
+    ]) {
+      const { description } = chatTool_(name);
+      expect(description, name).toMatch(/read (?:that|prompt_ids) first/);
+      expect(description, name).toMatch(/never offer (?:other [\w ]+? |others )as the closest/);
+    }
+    expect(chatTool_('list_signals').description).toContain(
+      'When the person names a signal by its code (S-07, "S 7", "s7", "#7", or a number they clearly mean as one) or its id, read that first',
+    );
+    expect(chatTool_('list_signals').description).toContain('every status and every date');
+    expect(chatTool_('list_signals').description).toContain('(codes are per brand)');
+    expect(chatTool_('list_prompts').description).toContain(
+      "A lookup reads every topic and state, active and paused (topic_id and is_active don't apply)",
+    );
+    expect(chatTool_('list_citations').description).toContain(
+      "A lookup reads every source type (source_filter and the page don't apply)",
+    );
+    expect(chatTool_('list_content_opportunities').description).toContain(
+      "A lookup reads every status, archived included (status, impact and type don't apply)",
+    );
+    expect(chatTool_('list_drafts').description).toContain(
+      "archived drafts included and marked archived (status doesn't apply)",
+    );
+    expect(chatTool_('get_prompt_performance').description).toContain(
+      "whatever their topic (topic_id, sort, order and the page don't apply)",
+    );
+  });
+
   it('never offers a tool that marks a task done (CHAT-09 item 15)', () => {
     const names = CHAT_TOOLS.map((tool) => tool.name).join(' ');
     expect(names).not.toMatch(/complete|mark_done|dismiss_action|delete_action|close_task/);
@@ -794,6 +1204,9 @@ describe('approval policies', () => {
     expect(Object.fromEntries(writes.map((t) => [t.name, allowedRoles(t)]))).toEqual({
       create_draft: ['admin', 'manager', 'analyst', 'agency_partner'],
       update_opportunity: ['admin', 'manager'],
+      set_playbook_goal: ['admin', 'manager'],
+      assign_playbook_step: ['admin', 'manager'],
+      skip_playbook_step: ['admin', 'manager'],
       dismiss_prompt_suggestion: ['admin', 'manager', 'analyst'],
       request_access: ['admin', 'manager', 'analyst', 'agency_partner'],
       // The brand's tracking setup (W2-06): Admins and Managers, as the app (00382, #1762).
@@ -820,6 +1233,8 @@ describe('approval policies', () => {
       // Take down (AUTONOMOUS-GO-LIVE PR 10): as the API's route, a Manager even while publishing is off.
       unpublish_cms: ['admin', 'manager'],
       build_report: ['admin', 'manager'],
+      // A saved report as a deck (issue #2298): as build_report.
+      make_presentation: ['admin', 'manager'],
       run_site_audit: ['admin', 'manager'],
       // Images (CHAT-20 §9 row 70, W4-08): Admins and Managers, as a report.
       generate_image: ['admin', 'manager'],
@@ -833,9 +1248,18 @@ describe('approval policies', () => {
       forget_memory: ['admin', 'manager', 'analyst', 'agency_partner'],
       // An agent running another agent (CHAT-27 phase 2): Admins and Managers, as agents are.
       run_agent: ['admin', 'manager'],
+      // The AEO Operator's plan card (PR 4): Admins and Managers, as agents are.
+      run_agent_plan: ['admin', 'manager'],
+      // Ad drafts (Ads Phase 0 PR 15): Admins and Managers, as the Pay card's route.
+      save_ad_drafts: ['admin', 'manager'],
     });
+    // Every read is every role's but tasks waiting for review: Admins' and Managers', as MCP's.
     for (const tool of CHAT_TOOLS.filter((t) => t.class === 'read')) {
-      expect(allowedRoles(tool)).toEqual(['admin', 'manager', 'analyst', 'agency_partner']);
+      expect(allowedRoles(tool), tool.name).toEqual(
+        tool.name === 'list_task_reviews'
+          ? ['admin', 'manager']
+          : ['admin', 'manager', 'analyst', 'agency_partner'],
+      );
     }
   });
 
@@ -1077,7 +1501,7 @@ describe('approval policies', () => {
 
 describe('registryCatalog', () => {
   it('lists every row as plain data, in registry order, with no code in it', () => {
-    const catalog = registryCatalog();
+    const catalog = registryCatalog(CHAT_TOOLS);
     expect(catalog.map((entry) => entry.key)).toEqual(CHAT_TOOLS.map((tool) => tool.labelKey));
     expect(JSON.parse(JSON.stringify(catalog))).toEqual(catalog);
     for (const entry of catalog) {
@@ -1107,11 +1531,23 @@ describe('registryCatalog', () => {
       if (value && typeof value === 'object') Object.values(value).forEach(walk);
       else values.push(value);
     };
-    const catalog = registryCatalog();
+    const catalog = registryCatalog(CHAT_TOOLS);
     walk(catalog);
     expect(values.filter((value) => typeof value === 'string' && names.has(value))).toEqual([]);
     const asEvent = { type: 'next_moves', seq: 1, data: { catalog } } as unknown as ChatEvent;
     expect(clientEventProblems(asEvent)).toEqual([]);
+  });
+
+  it("lists Ads' rows on no page until ADS_ENABLED is on (Ads Phase 0 PR 15)", () => {
+    const ads = ['adsOpportunities', 'adsPaidOverlap', 'adDrafts'];
+    const keys = () => registryCatalog().map((entry) => entry.key);
+    vi.stubEnv('ADS_ENABLED', '');
+    expect(keys().filter((key) => ads.includes(key))).toEqual([]);
+    expect(listedTools().length).toBe(CHAT_TOOLS.length - 3);
+    vi.stubEnv('ADS_ENABLED', 'true');
+    expect(keys().filter((key) => ads.includes(key))).toEqual(ads);
+    expect(listedTools()).toBe(CHAT_TOOLS);
+    vi.unstubAllEnvs();
   });
 
   it('leads a key from the browser back to its row on the server', () => {
@@ -1171,32 +1607,44 @@ describe("the model's tool list on the registry's rows", () => {
   const writes = CHAT_TOOLS.filter((tool) => tool.class !== 'read').map((tool) => tool.name);
   const starter = facts({ plan: 'starter', subscription_status: 'active' });
   const growth = facts({ plan: 'growth', subscription_status: 'active' });
-  const withoutShopping = reads.filter((name) => name !== 'get_shopping_visibility');
+  // Starter's plan opens neither Product Visibility nor the AI-sourced pipeline (CRM
+  // integrations), as their pages (the catalog's own reads are every plan's, as MCP's). Ads' read
+  // has no plan gate: the server shows Starter its first rows, as on the Ads page.
+  const shopping = [
+    'get_shopping_visibility',
+    'get_shopping_shelf',
+    'get_shopping_readiness',
+    'get_product_ai_says',
+    'list_shopping_cards',
+  ];
+  const starterReads = reads.filter((name) => ![...shopping, 'get_ai_pipeline'].includes(name));
+  // Tasks waiting for review are Admins' and Managers' (mcp-wrapped-reads.ts).
+  const memberReads = (names: string[]) => names.filter((name) => name !== 'list_task_reviews');
 
   it('gives every role the reads its plan opens, and Analysts and Agency partners daily work only', () => {
     // Memory (W3-11): everyone keeps their own Me.
     const memory = ['save_memory', 'forget_memory'];
     expect(list('analyst', starter)).toEqual([
-      ...withoutShopping,
+      ...memberReads(starterReads),
       'create_draft',
       'dismiss_prompt_suggestion',
       'request_access',
       ...memory,
     ]);
     expect(list('agency_partner', growth)).toEqual([
-      ...reads,
+      ...memberReads(reads),
       'create_draft',
       'request_access',
       ...memory,
     ]);
-    // Running another agent is Growth and up (CHAT-27 decision 4).
+    // Running another agent and saving ad drafts are Growth and up (CHAT-27 decision 4, ADS-01 §8).
     expect(list('manager', starter)).toEqual([
-      ...withoutShopping,
-      ...writes.filter((name) => name !== 'run_agent'),
+      ...starterReads,
+      ...writes.filter((name) => !['run_agent', 'run_agent_plan', 'save_ad_drafts'].includes(name)),
     ]);
     expect(list('admin', growth)).toEqual([...reads, ...writes]);
     expect(list('analyst', facts(null, false))).toEqual([
-      ...reads,
+      ...memberReads(reads),
       'create_draft',
       'dismiss_prompt_suggestion',
       'request_access',
@@ -1208,7 +1656,7 @@ describe("the model's tool list on the registry's rows", () => {
     const ended = facts({ plan: 'growth', subscription_status: 'canceled' });
     // Work in parts runs a model in each part, which neither may spend (CHAT-27).
     const free = (names: string[]) => names.filter((name) => name !== 'run_subtasks');
-    expect(list('admin', ended)).toEqual(free(withoutShopping));
+    expect(list('admin', ended)).toEqual(free(starterReads));
     expect(list('admin', growth, { brandId: FIXTURE_IDS.brand, brandIsDemo: true })).toEqual(
       free(reads),
     );
@@ -1217,7 +1665,7 @@ describe("the model's tool list on the registry's rows", () => {
   it("lists nothing for a brand outside the person's scope", () => {
     expect(list('agency_partner', growth, undefined, [])).toEqual([]);
     expect(list('agency_partner', growth, undefined, [FIXTURE_IDS.brand])).toEqual([
-      ...reads,
+      ...memberReads(reads),
       'create_draft',
       'request_access',
       'save_memory',
@@ -1314,10 +1762,83 @@ describe('the reads that run only within a skill', () => {
 });
 
 describe('add_prompts over the plan limit (Simplify PR 15)', () => {
-  it('says the prompts past the limit wait for a spot, apart from the added ones', async () => {
+  it('says the prompts past the limit wait (plan full), apart from the added ones', async () => {
     const { PROMPT_TOOLS } = await import('./prompt-tools');
     expect(PROMPT_TOOLS.find((tool) => tool.name === 'add_prompts')!.description).toContain(
-      "When the plan's prompt locations run out, the rest are saved waiting for a spot: listed in `waiting`, not in `added`",
+      "When the plan's prompt locations run out, the rest are saved as waiting (the plan is full): listed in `waiting`, not in `added`",
     );
+  });
+});
+
+/**
+ * The Paid Opportunity agent (Ads Phase 0 PR 18; ADS-01 §7a.2 rules 2 and 3):
+ * its run gets only the rows its skills name that the plan opens, never an
+ * EXECUTE, and its ad drafts wait on a card when no one's session is behind it.
+ */
+describe("the Paid Opportunity agent's run", () => {
+  const named = async () => {
+    const { SKILL_LIBRARY: library } = await import('../skills/library');
+    const bodies = ['earn-or-pay', 'ad-drafts'].map(
+      (name) => library.find((skill) => skill.name === name)?.body ?? '',
+    );
+    const names = bodies.flatMap((body) => [...body.matchAll(/`([a-z_]+)`/g)].map((m) => m[1]));
+    return CHAT_TOOLS.filter((tool) => names.includes(tool.name));
+  };
+  const plan = (row: { plan: string; subscription_status: string }) => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    try {
+      return planFactsFromOrgRow(row);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  };
+  const agentRun = (
+    row: { plan: string; subscription_status: string },
+    mode: 'auto' | 'full_auto',
+  ) => ({
+    organizationId: 'org-1',
+    role: 'admin' as const,
+    plan: plan(row),
+    settings: DEFAULT_CHAT_SETTINGS,
+    mode,
+    surface: 'chat' as const,
+    autoChoices: new Set<string>(),
+    brandAccess: 'all' as const,
+    injectionDetected: false,
+    agentRun: true,
+  });
+  const scope = { brandId: FIXTURE_IDS.brand as string, brandIsDemo: false };
+
+  it('names reads and writes inside Ansvisor only: no EXECUTE, and nothing that goes live', async () => {
+    const tools = await named();
+    expect(tools.map((tool) => tool.name)).toEqual(
+      expect.arrayContaining(['get_ads_opportunities', 'save_ad_drafts', 'create_action']),
+    );
+    for (const tool of tools) {
+      expect(tool.class, tool.name).not.toBe('execute');
+      expect(tool.goLive, tool.name).toBeUndefined();
+    }
+    expect(CHAT_TOOLS.filter((tool) => tool.area === 'ads' && tool.class === 'execute')).toEqual(
+      [],
+    );
+  });
+
+  it("gets what the plan opens: Starter reads its rows, Growth's drafts ask, and wait with no session", async () => {
+    const tools = await named();
+    const names = (ctx: ReturnType<typeof agentRun>) =>
+      allowedTools(tools, ctx, scope).map((tool) => tool.name);
+    const starter = names(agentRun({ plan: 'starter', subscription_status: 'active' }, 'auto'));
+    expect(starter).toContain('get_ads_opportunities');
+    expect(starter).not.toContain('save_ad_drafts');
+    const growth = agentRun({ plan: 'growth', subscription_status: 'active' }, 'auto');
+    expect(names(growth)).toContain('save_ad_drafts');
+    const save = chatTool('save_ad_drafts')!;
+    const call = { ...scope, tainted: false };
+    // Auto, ask before changes: a card. A draft written from an AI answer asks in Full auto too.
+    expect(decideToolCall(save, growth, call).kind).toBe('ask');
+    const fullAuto = agentRun({ plan: 'growth', subscription_status: 'active' }, 'full_auto');
+    expect(decideToolCall(save, fullAuto, { ...call, tainted: true }).kind).toBe('ask');
+    // A scheduled run has no one's session: the engine holds the save for its card.
+    expect(runsWithoutSession(save)).toBe(false);
   });
 });

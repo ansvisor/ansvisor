@@ -11,7 +11,7 @@ import { fetchPage } from '../../lib/safe-fetch.js';
  */
 
 export const FEED_MAX_BYTES = 50 * 1024 * 1024;
-export const FEED_TIMEOUT_MS = 60_000;
+const FEED_TIMEOUT_MS = 60_000;
 
 /** What a feed is served as: XML, CSV or text, or a generic file type. */
 export const FEED_TYPES =

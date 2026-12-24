@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { track } from '@/lib/analytics';
 import type { FocusArea } from '@/lib/chat/focus';
 import {
@@ -12,6 +12,7 @@ import {
   type FocusShortcut,
 } from '@/lib/chat/focus-home';
 import type { ShortcutId } from '@/lib/chat/shortcuts';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 /** Chips at most, Ask anything included; More ▾ after them (CHAT-08 v2: max 6 + More). */
@@ -94,6 +95,7 @@ export function ForYouNow({
 }: ForYouNowProps) {
   const t = useTranslations('chatShell.home.forYou');
   const tf = useTranslations('chatShell.home.byFocus.shortcuts');
+  const locale = useLocale();
   const titleId = useId();
   const tasks: Job | null =
     dueTasks && canChange
@@ -124,13 +126,15 @@ export function ForYouNow({
           message: t('publishMessage', { count: readyDrafts }),
         }
       : null;
-  // Its day, in the person's own time: "Mon".
+  // Its day, in the person's own time and language: "Mon".
   const report: Job | null = nextReport
     ? {
         key: 'weeklyReport',
         skill: 'report',
         label: tf('weeklyReport'),
-        count: new Date(nextReport).toLocaleDateString('en-US', { weekday: 'short' }),
+        count: new Date(nextReport).toLocaleDateString(intlLocaleOf(locale), {
+          weekday: 'short',
+        }),
         message: tf('weeklyReportMessage'),
       }
     : null;

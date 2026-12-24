@@ -4,6 +4,7 @@ import messages from '../../../messages/en.json';
 import { getDateRange } from '@/lib/date-range';
 import {
   RANGE_PRESETS,
+  pageDatesOf,
   pageRangeOf,
   parseRange,
   rangeCommand,
@@ -82,6 +83,10 @@ describe('presets', () => {
     expect(rangeWords('2026-10-01/2026-10-15', say, { now: NOW })).toBe('Oct 1 – Oct 15');
     expect(rangeWords('2025-12-20/2026-01-05', say, { now: NOW })).toBe(
       'Dec 20, 2025 – Jan 5, 2026',
+    );
+    // A custom range's days in the interface language, when given.
+    expect(rangeWords('2026-10-01/2026-10-15', say, { now: NOW, locale: 'tr' })).toBe(
+      '1 Eki – 15 Eki',
     );
     // As the models are told it, in English.
     expect(rangePhrase('7d', NOW)).toBe('the last 7 days');
@@ -173,6 +178,17 @@ describe("the page's range and the card's buttons", () => {
     expect(pageRangeOf(chip('/'), NOW)).toBeNull();
     expect(pageRangeOf([{ key: 'page' }], NOW)).toBeNull();
     expect(pageRangeOf(undefined, NOW)).toBeNull();
+  });
+
+  it("reads the page's dates a question takes: its range, or its All time", () => {
+    const chip = (value: string) => [{ key: 'page' }, { key: 'dates', value }];
+    expect(pageDatesOf(chip('24h/'), NOW)).toBe('24h');
+    expect(pageDatesOf(chip('2026-10-01/2026-10-15'), NOW)).toBe('2026-10-01/2026-10-15');
+    expect(pageDatesOf(chip('all/'), NOW)).toBe('all');
+    // A custom range not picked yet, or one past today: none.
+    expect(pageDatesOf(chip('/'), NOW)).toBeNull();
+    expect(pageDatesOf(chip('2026-10-01/2099-01-01'), NOW)).toBeNull();
+    expect(pageDatesOf([{ key: 'page' }], NOW)).toBeNull();
   });
 
   it("puts the page's range first, without its preset twice", () => {

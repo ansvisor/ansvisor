@@ -1,0 +1,98 @@
+# Render Blueprint for Ansvisor (self-hosted).
+# Guide: docs/self-host/render.mdx
+# Spec:  https://render.com/docs/blueprint-spec
+#
+# Two Docker services built from the repo, the same two that docker-compose.yml
+# starts. The database is a Supabase project you create yourself (see the
+# guide). No value is stored in this file: every `sync: false` variable is
+# asked for in the Render dashboard when you deploy.
+#
+# Plans: both services use Render's Free plan so you can try Ansvisor at no
+# cost. A Free service sleeps after 15 idle minutes, and the server's nightly
+# tracking run only fires while it is awake. For daily tracking, change the
+# server's `plan` to a paid one (for example `0.5c-512mb`).
+services:
+  - type: web
+    name: ansvisor-server
+    runtime: docker
+    rootDir: server
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Render sends traffic to $PORT (10000 by default), not to port 80.
+      - key: PORT
+        value: "10000"
+      - key: IS_CLOUD
+        value: "false"
+      # Supabase: Project Settings > API (same project as the web service).
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      # The web service's public URL, e.g. https://ansvisor-web.onrender.com
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # At least one AI provider key. Leave empty what you do not use.
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GOOGLE_GENERATIVE_AI_API_KEY
+        sync: false
+      # Answer provider for tracking (cloro or anakin) and its key.
+      - key: PLATFORM_PROVIDER
+        value: cloro
+      - key: CLORO_API_KEY
+        sync: false
+      # Shared secret between web and server; any long random string.
+      - key: CRON_SECRET
+        generateValue: true
+      # Nightly tracking time (UTC), run by the server itself.
+      - key: DAILY_CRON_SCHEDULE
+        value: "0 6 * * *"
+
+  - type: web
+    name: ansvisor-web
+    runtime: docker
+    rootDir: web
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: NEXT_PUBLIC_IS_CLOUD
+        value: "false"
+      # Supabase. The NEXT_PUBLIC_* values are baked into the browser bundle
+      # at build time (web/Dockerfile), so change them, then redeploy.
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      # This service's own public URL, e.g. https://ansvisor-web.onrender.com
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      # The server's public URL, e.g. https://ansvisor-server.onrender.com
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+      # At least one AI provider key (the web app's names differ from the server's).
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GOOGLE_GEMINI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # Must equal the server's CRON_SECRET: copy it from the server after the first deploy.
+      - key: CRON_SECRET
+        sync: false

@@ -4,9 +4,9 @@ import {
   affectedChips,
   affectedCounts,
   affectedOf,
+  affectedPromptIds,
   affectedSummary,
   affectedTotal,
-  demandPromptIds,
   leaderText,
   type Affected,
 } from './affected';
@@ -339,10 +339,10 @@ describe('affectedOf', () => {
     ).toHaveLength(1);
   });
 
-  it("reads demand for the rows' prompts and those the signals name outside the kept list", () => {
+  it("reads Demand levels for the rows' prompts only, each once", () => {
     const signals = [
       signal({ payload: { promptId: P1, promptText: 'Which tools track AI search?' } }),
-      // Named by the signals (and so by the Why), never kept by the action.
+      // Named by the signals, never kept by the action: not a row, so no level.
       signal({ id: 's2', payload: { promptId: P9, promptText: 'Cheapest AI rank tracker?' } }),
       // Removed since: in neither.
       signal({ id: 's3', payload: { promptId: P2, promptText: 'Best AI rank tracker?' } }),
@@ -353,7 +353,7 @@ describe('affectedOf', () => {
       keptPrompt(P2, 'Best AI rank tracker?', true),
     ]);
     expect(affected.prompts.map((p) => p.id)).toEqual([P1]);
-    expect(demandPromptIds(affected, signals, payload)).toEqual([P1, P9]);
+    expect(affectedPromptIds(affected)).toEqual([P1]);
   });
 
   it('is empty for an action with nothing to list', () => {

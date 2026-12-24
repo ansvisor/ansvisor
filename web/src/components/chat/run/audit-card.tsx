@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { AlertTriangle, ArrowUpRight, Gauge } from 'lucide-react';
 import { ScoreGauge } from '@/components/audit/audit-report';
 import { useScoreRangeTip } from '@/components/audit/score-range';
@@ -8,6 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { asScoreRange } from '@/lib/audit/score-range';
 import { isChatHref, type ChatAuditCard } from '@/lib/chat/events';
 import { stampParts } from '@/lib/chat/stamp';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 const OPEN =
@@ -35,6 +36,7 @@ export function AuditCard({
 }) {
   const t = useTranslations('chatRun.audit');
   const tAudit = useTranslations('audit');
+  const locale = intlLocaleOf(useLocale());
   const rangeTip = useScoreRangeTip();
   const zone = timeZone ?? undefined;
   const range = card.partial ? null : asScoreRange(card.range);
@@ -68,7 +70,7 @@ export function AuditCard({
         <div className="min-w-0 flex-1 space-y-1.5 text-xs text-muted-foreground">
           {isDate(card.auditedAt) && (
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span>{t('audited', { date: stampParts(card.auditedAt, zone).date })}</span>
+              <span>{t('audited', { date: stampParts(card.auditedAt, zone, locale).date })}</span>
               {change && (
                 <span
                   data-slot="audit-change"
@@ -81,7 +83,7 @@ export function AuditCard({
                 >
                   {tAudit('scoreChange', {
                     change: change.points > 0 ? `+${change.points}` : String(change.points),
-                    date: stampParts(change.since, zone).day,
+                    date: stampParts(change.since, zone, locale).day,
                   })}
                 </span>
               )}

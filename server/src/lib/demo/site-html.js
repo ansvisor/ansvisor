@@ -108,13 +108,23 @@ const footer = () =>
     ([path, label]) => `<a href="${pageUrl(path)}">${label}</a>`,
   ).join(' ')}</nav><p>&copy; ${BRAND.name}</p></footer>`;
 
-function sectionHtml(section) {
+/** Whether a section's table is still a picture of it in this round (`since.tableAsText`). */
+const tableAsImage = (page, section, round) =>
+  Boolean(section.table?.image) && !has(page, 'tableAsText', round);
+
+/**
+ * A section's HTML. A table not yet on the page as text (`asImage`) is
+ * a picture of it, as the page first shipped it: text AI crawlers can't read.
+ */
+function sectionHtml(section, asImage = false) {
   const parts = [`<h2>${esc(section.h2)}</h2>`];
   for (const p of section.p ?? []) parts.push(`<p>${esc(p)}</p>`);
   if (section.list) {
     parts.push(`<ul>${section.list.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`);
   }
-  if (section.table) {
+  if (section.table && asImage) {
+    parts.push(`<img src="/img/${section.table.image}" alt="${esc(section.h2)}">`);
+  } else if (section.table) {
     parts.push(
       `<table><thead><tr>${section.table.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${section.table.rows
         .map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`)
@@ -223,7 +233,8 @@ function articleBody(page, round, now) {
     );
   }
   parts.push(`<p>${esc(page.intro)}</p>`);
-  for (const section of page.sections) parts.push(sectionHtml(section));
+  for (const section of page.sections)
+    parts.push(sectionHtml(section, tableAsImage(page, section, round)));
   if (page.quote && has(page, 'quote', round)) {
     parts.push(
       `<blockquote><p>${esc(page.quote[0])}</p><cite>${esc(page.quote[1])}</cite></blockquote>`,
@@ -259,6 +270,12 @@ const ORGANIZATION = {
   foundingDate: '2016',
 };
 
+/** The brand's official profiles, in its Organization markup once a page has them (`since.sameAs`). */
+const PROFILES = [
+  'https://www.instagram.com/brewline',
+  'https://www.linkedin.com/company/brewline',
+];
+
 /**
  * One audited page's HTML as it stood in audit round `round`.
  *
@@ -284,7 +301,9 @@ export function pageHtml(page, { round, now }) {
     jsonLd.push(article.jsonLd);
   } else {
     const parts = [`<h1>${esc(h1)}</h1>`, `<p>${esc(page.intro)}</p>`];
-    for (const section of page.sections ?? []) parts.push(sectionHtml(section));
+    for (const section of page.sections ?? []) {
+      parts.push(sectionHtml(section, tableAsImage(page, section, round)));
+    }
     if (page.products) {
       parts.push(`<ul>${page.products.map(productOf).map(productCard).join('')}</ul>`);
       jsonLd.push({
@@ -306,7 +325,11 @@ export function pageHtml(page, { round, now }) {
       );
       jsonLd.push({ '@type': 'ContactPage', name: h1 });
     }
-    if (page.kind === 'home' || page.kind === 'about') jsonLd.push(ORGANIZATION);
+    if (page.kind === 'home' || page.kind === 'about') {
+      jsonLd.push(
+        has(page, 'sameAs', round) ? { ...ORGANIZATION, sameAs: PROFILES } : ORGANIZATION,
+      );
+    }
     if (page.kind === 'home') {
       jsonLd.push({ '@type': 'WebSite', name: BRAND.name, url: SITE_URL });
     }

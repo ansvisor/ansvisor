@@ -1,6 +1,7 @@
 /**
  * A brand's first tracking run, folded into the daily rollups while its
- * answers are still landing.
+ * answers are still landing; and any full run on the brand's first day, as
+ * one asked for after prompts were added later that day.
  *
  * The rollups (Insights 00066, Citations 00118, Mentions 00157) take a run's
  * days once it stamps (run-settlement.js), so a half-delivered run never
@@ -51,6 +52,27 @@ export async function isFirstRun(brandId) {
     .limit(1);
   if (error) {
     logger.warn({ err: error, brandId }, 'could not tell whether this is the first run');
+    return false;
+  }
+  return (data ?? []).length === 0;
+}
+
+/**
+ * Whether no run of the brand stamped before today (UTC): its first day, when
+ * it has no complete day to keep, so a full run then folds its answers in as
+ * they land too, as its first run did. A failed read says no.
+ */
+export async function isFirstDay(brandId, now = new Date()) {
+  const today = `${now.toISOString().slice(0, 10)}T00:00:00Z`;
+  const { data, error } = await supabaseAdmin
+    .from('tracking_runs')
+    .select('id')
+    .eq('brand_id', brandId)
+    .not('completed_at', 'is', null)
+    .lt('completed_at', today)
+    .limit(1);
+  if (error) {
+    logger.warn({ err: error, brandId }, 'could not tell whether this is the first day');
     return false;
   }
   return (data ?? []).length === 0;

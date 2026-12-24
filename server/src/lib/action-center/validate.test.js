@@ -1217,12 +1217,15 @@ describe('validateAction', () => {
 });
 
 describe('sweepActionValidation', () => {
-  it("never reads a demo brand's actions (00380): their outcomes are written with them", async () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  function mockSweep() {
     const asked = [];
     from.mockImplementation((table) => {
       const builder = {
         select: (columns) => (asked.push(['select', table, columns]), builder),
         eq: (column, value) => (asked.push(['eq', column, value]), builder),
+        in: (column, values) => (asked.push(['in', column, values]), builder),
         or: () => builder,
         not: () => builder,
         lte: () => builder,
@@ -1232,9 +1235,40 @@ describe('sweepActionValidation', () => {
       };
       return builder;
     });
+    return asked;
+  }
+
+  it("never reads a demo brand's actions (00380): their outcomes are written with them", async () => {
+    const asked = mockSweep();
 
     expect(await sweepActionValidation({ now: NOW })).toEqual({ measured: 0, failed: 0 });
-    expect(asked[0][2]).toContain('brands!inner(is_demo)');
+    expect(asked[0][2]).toContain('brands!inner(is_demo');
     expect(asked).toContainEqual(['eq', 'brands.is_demo', false]);
+  });
+
+  it("never reads a paused brand's actions, nor, on the cloud, one off a plan", async () => {
+    vi.stubEnv('IS_CLOUD', 'true');
+    const asked = mockSweep();
+
+    await sweepActionValidation({ now: NOW });
+    expect(asked[0][2]).toContain(
+      'brands!inner(is_demo, is_active, organizations!inner(subscription_status))',
+    );
+    expect(asked).toContainEqual(['eq', 'brands.is_active', true]);
+    expect(asked).toContainEqual([
+      'in',
+      'brands.organizations.subscription_status',
+      ['active', 'trialing'],
+    ]);
+  });
+
+  it("self-hosted, never a paused brand's, with no plan to read", async () => {
+    vi.stubEnv('IS_CLOUD', 'false');
+    const asked = mockSweep();
+
+    await sweepActionValidation({ now: NOW });
+    expect(asked[0][2]).toContain('brands!inner(is_demo, is_active)');
+    expect(asked).toContainEqual(['eq', 'brands.is_active', true]);
+    expect(asked.some(([kind]) => kind === 'in')).toBe(false);
   });
 });

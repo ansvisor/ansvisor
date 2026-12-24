@@ -20,11 +20,11 @@ vi.mock('next-themes', () => ({
 let container: HTMLDivElement;
 let root: Root;
 
-function render() {
+function render(props: { tooltip?: boolean } = {}) {
   act(() => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages}>
-        <ThemeToggle />
+        <ThemeToggle {...props} />
       </NextIntlClientProvider>,
     );
   });
@@ -58,5 +58,14 @@ describe('ThemeToggle', () => {
     expect(button.getAttribute('aria-label')).toBe('Switch to light mode');
     act(() => button.click());
     expect(theme.set).toHaveBeenCalledWith('light');
+  });
+
+  it('says what it does on hover, unless told not to, keeping its name either way', () => {
+    theme.resolved = 'light';
+    expect(render().getAttribute('title')).toBe('Switch to dark mode');
+    // The sidebar's bottom row: no hover labels there.
+    const plain = render({ tooltip: false });
+    expect(plain.getAttribute('title')).toBeNull();
+    expect(plain.getAttribute('aria-label')).toBe('Switch to dark mode');
   });
 });

@@ -4,13 +4,21 @@ import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { brandRulesSection } from './brand-rules.js';
 import { readBrandRules } from './brand-rules-read.js';
+import { bannedPhrasesIn, readBrandStandards } from './content-rules.js';
 import { resolveModel } from './ai-provider.js';
+import {
+  STATS_RULE,
+  competitorLine,
+  readSuggestionGuards,
+  statKnown,
+} from './content-suggestion-guards.js';
 import {
   ATTRIBUTION_RULE,
   attributableSources,
   bannedWordsOf,
   placeholderAttributionsInHtml,
   FANOUT_RULE,
+  FANOUT_WORDING,
   HEADING_LIMITS,
   HEADING_RULE,
   LINK_RULE,
@@ -18,6 +26,8 @@ import {
   draftPassages,
   hasOpenSuggestions,
   keepSuggestions,
+  passageLinks,
+  withPageLinks,
   passageKey,
   promptPassages,
   readPrompts,
@@ -42,6 +52,7 @@ import {
   withoutHealthFinds,
 } from './content-health.js';
 import { inputSources, readDraftInputs } from './content-inputs.js';
+import { brandFactSources } from './content-brand-facts.js';
 import {
   RESEARCH_RULE,
   applyEdits,
@@ -56,7 +67,38 @@ import {
   withFactLinks,
 } from './content-research.js';
 import { draftLanguage } from './content-language.js';
+import { fitSources } from './content-query-fit.js';
 import { linkAllowList, linkTargetsPrompt, readLinkTargets } from './content-links.js';
+import {
+  catalogProductsSchema,
+  catalogPrompt,
+  missingProductBlock,
+  pickCatalogProducts,
+  productBlockElement,
+  resolveCatalogBlock,
+  withFreshProductBlock,
+  withProductBlock,
+  withoutProductPrices,
+} from './content-catalog-products.js';
+import {
+  FAQ_HTML_PROMPT,
+  FAQ_PROMPT,
+  enoughFaq,
+  enoughFaqHtml,
+  faqExtendSchema,
+  faqMinimum,
+} from './content-faq.js';
+import {
+  applyHtmlHeadings,
+  applyPageHeadings,
+  dropMetaLines,
+  dropMetaLinesHtml,
+  faqInHtml,
+  headingsPrompt,
+  headingsSchema,
+  copiedHtmlHeadings,
+  copiedSectionHeadings,
+} from './content-page-checks.js';
 import { insertProductGrid } from './shopping-blocks.js';
 import {
   linkShoppingPath,
@@ -65,7 +107,12 @@ import {
   shoppingPrompt,
   withShopping,
 } from './shopping-links.js';
-import { siteTypeLine, pageTypeFormat } from './content-page-types.js';
+import {
+  WEIGHING_PAGE_TYPES,
+  namedCompetitors,
+  siteTypeLine,
+  pageTypeFormat,
+} from './content-page-types.js';
 import { authorWords, guardPeople, guardPeopleInHtml, knownPeople } from './content-people.js';
 import {
   INPUT_RULE,
@@ -105,6 +152,13 @@ import {
   stopIfStopped,
 } from './content-runs.js';
 import { getLanguageName } from './languages.js';
+import {
+  MAX_TABLE_COLUMNS,
+  MAX_TABLE_ROWS,
+  numberedLists,
+  tableHtml,
+  tableLine,
+} from './content-lists.js';
 import { logger } from './logger.js';
 import { reserveAiBudget } from './plan-guard.js';
 import { objectOptions } from './structured-output.js';
@@ -185,12 +239,25 @@ export const pageSchema = z.object({
         heading: z.string().describe('The H2.'),
         paragraphs: z.array(z.string()).max(6),
         bullets: z.array(z.string()).max(10).describe('A list after the paragraphs, or none.'),
+        numbered: z
+          .boolean()
+          .describe('Whether the list is steps in order or a ranking: a numbered list.'),
+        table: z
+          .object({
+            columns: z.array(z.string()).max(MAX_TABLE_COLUMNS),
+            rows: z.array(z.array(z.string()).max(MAX_TABLE_COLUMNS)).max(MAX_TABLE_ROWS),
+          })
+          .nullable()
+          .describe(
+            'A table after the list: the options in rows, first column the name, the criteria in columns; null for none.',
+          ),
       }),
     )
     .min(2)
     .max(12),
   faqHeading: z.string().describe('The FAQ section heading, in the page language, or "".'),
   faq: z.array(z.object({ question: z.string(), answer: z.string() })).max(8),
+  catalogProducts: catalogProductsSchema,
 });
 
 export const WRITE_SYSTEM_PROMPT = `You are the Content Agent for Answer Engine Optimization (AEO). You write one web page so AI assistants (ChatGPT, Perplexity, Gemini, Copilot, Google's AI Overviews) understand it, trust it and cite it. A person reviews it before it is published.
@@ -198,9 +265,11 @@ export const WRITE_SYSTEM_PROMPT = `You are the Content Agent for Answer Engine 
 How to write:
 - Answer first: the opening paragraphs answer the page's main question directly.
 - Follow the outline when there is one; each H2 answers one of the questions or AI searches given.
-- Short paragraphs and plain sentences. Lists where a reader compares or follows steps.
+- Section headings (H2, H3) are natural and short (aim at 70 characters or fewer) in the brand's voice ("Pique knit's standout features"). Never paste a prompt or fan-out in as it is, and never "Step N:" followed by one. Statement headings are the default ("Pique knit's standout features"). A body H2 may be a question only when it maps to a real prompt or fan-out of the page, and at most one third of the body H2s and H3s together (rounded down, 1 when there are two or more) are questions. The H1 is never a question. FAQ questions stay questions.
+- Never tell the reader to check sources, look at the brand's own sources or verify elsewhere; if a fact is not in your data, leave it out.
+- Short paragraphs and plain sentences. Lists where a reader compares or follows steps: steps in order and rankings as a numbered list ("numbered": true), the items without numbers of their own; never start paragraphs with "1.", "2.". A comparison of options by the same criteria as a table.
 - Follow the brand's rules first, then every rule listed and the writer's own rules; when they disagree, the brand's rule wins.
-- For each fan-out a rule names, use its words, not questions of your own: a section heading for fanoutH2, an FAQ question ending in "?" for fanoutFaq.
+- For each fan-out a rule names, use it, not questions of your own: a section heading for fanoutH2, an FAQ question ending in "?" for fanoutFaq. ${FANOUT_WORDING}
 - Use only facts from the brand, the brief and your data, and the ones you ask to have looked up. Never invent numbers, prices, dates, names, customers, sources or quotes.
 ${RESEARCH_RULE}
 ${HEALTH_RULE}
@@ -212,7 +281,7 @@ ${HEALTH_RULE}
  * kept short (the editor's limits), and the guardrail.
  */
 const WRITE_RULES_2026 = `- Follow the brief's section plans when it has them: each section's answer first, its format, the facts it names (from your data, else looked up with {{find: …}}), the names as written.
-- Headings are one short line: the title up to ${HEADING_LIMITS.h1} characters, each section heading about 8 to 15 words (a fan-out's own words, when shorter) and under ${HEADING_LIMITS.other} characters. Never put a sentence or an answer in a heading.
+- Headings are one short line: the title up to ${HEADING_LIMITS.h1} characters, each section heading about 8 to 15 words (a fan-out as a natural heading, when shorter) and under ${HEADING_LIMITS.other} characters. Never put a sentence or an answer in a heading.
 ${WRITING_GUARDRAIL}`;
 
 /** The prompts as the run uses them: version 1's, or with the brief rules (2026) on, theirs too. */
@@ -231,7 +300,7 @@ const SUGGEST_SYSTEM_PROMPT = `You are the Content Agent for Answer Engine Optim
 Rules for your suggestions:
 - Make the page answer the questions and AI searches listed, follow the brief when there is one, and meet the rules listed.
 - A replace changes words inside one passage: copy "before" exactly as that passage has it (a phrase or a sentence), and write "after" as plain text that fits in its place, with links only as the links rule below says.
-- An insert adds new blocks after a passage, as simple HTML (h2, h3, p, ul, ol, li, strong, em, and a for links): a missing section, a direct answer, an FAQ.
+- An insert adds new blocks after a passage, as simple HTML (h2, h3, p, ul, ol, li, table, tr, th, td, strong, em, and a for links): a missing section, a direct answer, an FAQ, a comparison table. Steps in order and rankings go in an <ol>, its items without numbers of their own.
 ${HEADING_RULE}
 ${LINK_RULE}
 ${FANOUT_RULE}
@@ -242,6 +311,7 @@ ${RESEARCH_RULE}
 ${HEALTH_RULE}
 ${SOURCES_RULE}
 ${ATTRIBUTION_RULE}
+${STATS_RULE}
 - Keep the page's voice. The most useful changes first, at most ${MAX_AGENT_SUGGESTIONS}.
 - "reason" says in a few words what the change does, e.g. "answer the search 'x' (fan-out)".
 - Write in the language asked for.`;
@@ -276,17 +346,30 @@ export function headingCase(text, language) {
  * each heading starting with a capital (headingCase). Every text is escaped:
  * the model writes text, never markup.
  */
-export function renderPage(page, { language = null } = {}) {
+export function renderPage(page, { language = null, productBlock = null } = {}) {
   const p = (text) => (clean(text) ? `<p>${escapeText(clean(text))}</p>` : '');
   const h = (level, text) => `<h${level}>${escapeText(headingCase(text, language))}</h${level}>`;
   const parts = [h(1, page.title), ...page.intro.map(p)];
+  // The brand's product cards (content-catalog-products.js): after the section
+  // the writer named, else in a section of their own before the FAQ.
+  const cards = productBlock ? productBlockElement(productBlock.cards, productBlock.more) : '';
+  let sectionNumber = 0;
   for (const section of page.sections) {
     if (!clean(section.heading)) continue;
+    sectionNumber += 1;
     parts.push(h(2, section.heading), ...section.paragraphs.map(p));
     const bullets = section.bullets.filter((b) => clean(b));
     if (bullets.length) {
-      parts.push(`<ul>${bullets.map((b) => `<li>${p(b)}</li>`).join('')}</ul>`);
+      const tag = section.numbered ? 'ol' : 'ul';
+      parts.push(`<${tag}>${bullets.map((b) => `<li>${p(b)}</li>`).join('')}</${tag}>`);
     }
+    // A comparison as a table (Content test 2026-11-19, item 12).
+    parts.push(tableHtml(section.table));
+    if (cards && productBlock.after === sectionNumber) parts.push(cards);
+  }
+  if (cards && !(productBlock.after > 0 && productBlock.after <= sectionNumber)) {
+    if (clean(productBlock.heading)) parts.push(h(2, productBlock.heading));
+    parts.push(cards);
   }
   const faq = page.faq.filter((item) => clean(item.question) && clean(item.answer));
   if (faq.length && clean(page.faqHeading)) {
@@ -295,8 +378,18 @@ export function renderPage(page, { language = null } = {}) {
       parts.push(h(3, item.question), p(item.answer));
     }
   }
-  return parts.filter(Boolean).join('');
+  // Numbered paragraphs, or numbers written into a list's items: a numbered list.
+  return numberedLists(parts.filter(Boolean).join(''));
 }
+
+/** A section's table with `fix` on each cell; none stays none. */
+const tableWith = (table, fix) =>
+  table
+    ? {
+        columns: (table.columns ?? []).map((text) => fix(text)),
+        rows: (table.rows ?? []).map((row) => row.map((text) => fix(text))),
+      }
+    : null;
 
 const list = (items) => (items.length ? items.map((item) => `- ${item}`).join('\n') : '- none');
 
@@ -318,6 +411,7 @@ export function sourcedPage(page, known, people = knownPeople()) {
       heading: heading(section.heading),
       paragraphs: section.paragraphs.map((text) => fix(text)),
       bullets: section.bullets.map((text) => fix(text)),
+      table: tableWith(section.table, fix),
     })),
     faqHeading: heading(page.faqHeading),
     faq: page.faq.map((item) => ({ question: heading(item.question), answer: fix(item.answer) })),
@@ -342,6 +436,7 @@ export function editPage(page, editsFor) {
       heading: heading(section.heading),
       paragraphs: section.paragraphs.map((text) => fix(text)),
       bullets: section.bullets.map((text) => fix(text)),
+      table: tableWith(section.table, fix),
     })),
     faqHeading: heading(page.faqHeading),
     faq: page.faq.map((item) => ({ question: heading(item.question), answer: fix(item.answer) })),
@@ -453,6 +548,7 @@ export function buildWritePrompt({
   lockedKeys,
   linkTargets = '',
   current = null,
+  ownPage = '',
 }) {
   const { sources } = input;
   // An existing page's length now, when its Length is among the rules (as
@@ -468,6 +564,11 @@ export function buildWritePrompt({
   const own = input.textRules.map((text) => `- ${text}`);
   // The brand's rules (Settings › Content, 00450): before the writer's own, which they outrank.
   const brandRules = brandRulesSection(brand.rules, "The brand's rules, which come first:");
+  // Settings › Content's banned phrases (brands.content_rules): never in the page, nor its title.
+  const banned = brand?.bannedPhrases ?? [];
+  const bannedLine = banned.length
+    ? `Never use these phrases, in the page or its title: ${banned.map((p) => `"${p}"`).join(', ')}. Say it in other words.`
+    : '';
   // Brief › Your input, the person's own (CE-048): with what to do with it.
   const given = of('input').map(
     (s) => `${s.id} "${s.label}" (${s.detail})${s.note ? ` — ${s.note}` : ''}`,
@@ -487,9 +588,9 @@ export function buildWritePrompt({
   return `Brand: ${brand?.name || 'Unknown'}
 Industry: ${brand?.industry || 'Not specified'}
 ${siteTypeLine(brand)}Description: ${brand?.description || 'N/A'}
-
+${brand?.standards ? `\n${brand.standards}\n` : ''}
 Page type: ${pageTypeFormat(draft.page_type)}
-Length: ${lengthLine(sources)}${now === null ? '' : ` ${lengthNow(now, sources.length, sources.lengthBand)}`}
+${tableLine(draft.page_type)}${namedLine(brand?.namedCompetitors)}Length: ${lengthLine(sources)}${now === null ? '' : ` ${lengthNow(now, sources.length, sources.lengthBand)}`}
 
 Brief:
 ${brief}
@@ -510,10 +611,27 @@ ${list(of('cited_page').map((s) => `${s.id} ${s.label}`))}
 ${given.length ? `\nYour input, the person's own for this page:\n${given.join('\n')}\n${INPUT_RULE}\n` : ''}
 Rules (key: rule — what it asks):
 ${list(rules)}
-${brandRules ? `\n${brandRules}\n` : ''}${own.length ? `\nThe writer's own rules:\n${own.join('\n')}\n` : ''}${linkTargets ? `\n${linkTargets}\n` : ''}
+${brandRules ? `\n${brandRules}\n` : ''}${current && brand?.standards ? `\n${REWRITE_VOICE}\n` : ''}${bannedLine ? `\n${bannedLine}\n` : ''}${ownPage ? `\n${ownPage}\n` : ''}${own.length ? `\nThe writer's own rules:\n${own.join('\n')}\n` : ''}${linkTargets ? `\n${linkTargets}\n` : ''}
 ${page}
 
 Write in ${current ? "the page's own language" : getLanguageName(brand?.language)}.`;
+}
+
+/**
+ * A rewrite's reminder, by the rules, that the brand's standards set the
+ * voice: the page it starts from may have another.
+ */
+const REWRITE_VOICE =
+  'Rewrite in the voice and standards the brand set above (its tone, its always and never rules, its own terms), even where the page now reads otherwise.';
+
+/**
+ * The options a page weighing them must cover, as a line of the prompt, or ''
+ * (Content test 2026-11-19, item 14).
+ */
+export function namedLine(names = []) {
+  return names.length
+    ? `Options the page must cover, each in its own section or table row, written as here: ${names.join(', ')}. Leave none out.\n`
+    : '';
 }
 
 /** The page a rewrite starts from: its HTML with kept lines, and what each holds. */
@@ -638,6 +756,10 @@ export async function startDraftWriting({ draftId, brandId, input, rewrite = fal
   if (brandError) throw brandError;
   // The brand's rules (00450), read here: the prompts put them first.
   brand.rules = await readBrandRules(brandId);
+  // Its banned phrases, its plain "never" terms and its standards block (Settings › Content rules).
+  const standards = await readBrandStandards(brandId);
+  brand.bannedPhrases = standards.bannedPhrases;
+  brand.standards = standards.block;
   const modelId = contentWriteModelId();
   // Held on the budget now, for the run below: starts at once can't pass it.
   const budget = await reserveAiBudget(brand.organization_id, {
@@ -791,8 +913,16 @@ async function rewritePage({
   health,
   brief,
   run,
+  catalog = [],
+  questions = [],
 }) {
-  const page = keepBlocks(draft.body_html, new Set(input.locked.map(passageKey)));
+  // A store's new page gets today's product cards in its old cards' place,
+  // kept from there as any block is: never yesterday's cards word for word.
+  const body =
+    draft.method === 'create' && catalog.length
+      ? withFreshProductBlock(draft.body_html, catalog)
+      : draft.body_html;
+  const page = keepBlocks(body, new Set(input.locked.map(passageKey)));
   const ruleKeys = new Set(input.rules.map((r) => r.key));
   // The Length rule's target; with Length off, the page keeps its length.
   const length = ruleKeys.has('length') ? input.sources.length : textLength(draft.body_html);
@@ -821,7 +951,13 @@ async function rewritePage({
         numbered,
         brief,
         input: { ...input, sources: { ...input.sources, length } },
-        linkTargets: linkTargetsPrompt(targets, ruleKeys),
+        linkTargets: [
+          linkTargetsPrompt(targets, ruleKeys),
+          // A new page's FAQ (content-faq.js); its product cards are added below.
+          draft.method === 'create' ? FAQ_HTML_PROMPT : '',
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
         current: page,
       }),
       abortSignal,
@@ -829,10 +965,38 @@ async function rewritePage({
   );
   await budget.charge(usage);
   if (!isPageHtml(object.html)) throw new Error('The agent answered with no page in HTML');
-  // Well past its Length: one more pass that only cuts.
-  const answer = ruleKeys.has('length')
-    ? await cutToLength({ answer: object, page, length, band, brand, draft, model, modelId, run })
-    : object;
+  // Well past its Length: one more pass that only cuts, within the rules.
+  const cut = { page, length, band, brand, draft, model, modelId, run, rules: input.rules };
+  const within = ruleKeys.has('length') ? await cutToLength({ answer: object, ...cut }) : object;
+  // A banned phrase that slipped through: those sentences once more, before
+  // the guards below read it (as a new page's, withoutBanned).
+  const banned = await rewriteWithoutBanned({
+    answer: within,
+    page,
+    brand,
+    draft,
+    model,
+    modelId,
+    run,
+  });
+  // A new page's own words: no sentence sending the reader to the sources,
+  // headings that paste in a prompt made natural, a FAQ of enough questions (the same
+  // checks as a page written whole).
+  const answer =
+    draft.method === 'create'
+      ? await ownPageChecks({
+          answer: banned,
+          draft,
+          brand,
+          language,
+          model,
+          modelId,
+          run,
+          input,
+          catalog,
+          questions,
+        })
+      : banned;
   await advanceRun(run, 3);
 
   // No invented person or quote (CE-044): read in its words as written,
@@ -878,10 +1042,22 @@ async function rewritePage({
     '[content-writer] facts settled',
   );
   const linked = linkFacts(sweepHtml(checked, looked.own), looked.links);
-  const { html, missing } = restoreKept(linked, page.kept, {
+  const restored = restoreKept(linked, page.kept, {
     word: page.word,
     h1Token: page.h1Token,
   });
+  const { missing } = restored;
+  // A store's new page keeps its product cards (a kept block counts), or gets
+  // them before the FAQ, as a page written whole does (catalogBody).
+  const html =
+    draft.method === 'create' && catalog.length
+      ? catalogBody({
+          html: restored.html,
+          catalog,
+          faqHeading: faqHeadingOf(restored.html),
+          path: null,
+        })
+      : restored.html;
   if (missing.length) {
     throw new Error(`The rewrite left out ${missing.length} kept block(s)`);
   }
@@ -937,6 +1113,100 @@ async function rewritePage({
   return { rewritten: true };
 }
 
+/** The H2 of a rewritten page's FAQ, or ''. */
+function faqHeadingOf(html) {
+  return faqInHtml(html)?.heading ?? '';
+}
+
+/**
+ * The headings-only call: the model gives only the question headings
+ * (`found`: [{ index, text }]) as statements. Null when it fails.
+ */
+function headingsCall({ found, context, language, brand, draft, model, modelId, run }) {
+  return bannedCall({
+    brand,
+    draft,
+    model,
+    modelId,
+    run,
+    schema: headingsSchema,
+    system: writeSystemPrompt(),
+    prompt: headingsPrompt({ headings: found, context, language: getLanguageName(language) }),
+  });
+}
+
+/** A page object whose question headings are statements (one headings-only call). */
+async function naturalHeadings({ page, questions, draft, brand, language, model, modelId, run }) {
+  const found = copiedSectionHeadings(page, questions);
+  if (!found.length) return page;
+  const object = await headingsCall({
+    found,
+    context: page.sections.map((s) => `${s.heading}: ${clean(s.paragraphs?.[0])}`).join('\n'),
+    language,
+    brand,
+    draft,
+    model,
+    modelId,
+    run,
+  });
+  return applyPageHeadings(page, object, questions);
+}
+
+/**
+ * A rewrite of a new page, checked like a page written whole: meta lines
+ * dropped, body headings that paste in a prompt rewritten (one
+ * cheap call, the page kept as it is when it fails), and a FAQ of enough
+ * questions (one pass). Kept lines are tokens here, so never touched.
+ */
+async function ownPageChecks({
+  answer,
+  draft,
+  brand,
+  language,
+  model,
+  modelId,
+  run,
+  input,
+  catalog,
+  questions,
+}) {
+  let html = dropMetaLinesHtml(answer.html);
+  const found = copiedHtmlHeadings(html, questions);
+  if (found.length) {
+    const object = await headingsCall({
+      found,
+      context: clean(htmlText(html)).slice(0, 1500),
+      language,
+      brand,
+      draft,
+      model,
+      modelId,
+      run,
+    });
+    html = applyHtmlHeadings(html, object, questions);
+  }
+  html = await enoughFaqHtml({
+    html,
+    title: draft.title,
+    minimum: faqMinimum(input.rules),
+    questions,
+    products: catalog.map((p) => p.title),
+    language: getLanguageName(language),
+    ask: (prompt) =>
+      bannedCall({
+        brand,
+        draft,
+        model,
+        modelId,
+        run,
+        schema: faqExtendSchema,
+        system: writeSystemPrompt(),
+        prompt,
+      }),
+  });
+  return { ...answer, html: dropMetaLinesHtml(html) };
+}
+
 /**
  * One more pass when a rewrite came past the top of its Length's band
  * (editor test 2026-10-25, where rewrites for 4,000 came to 5,468, 6,843
@@ -945,11 +1215,24 @@ async function rewritePage({
  * Any way past it, not only well past (editor test 2026-11-03: a rewrite
  * left a little long was taken as the most a rewrite reaches, so the
  * Length set was never met). On its own hold on the budget, so a budget
- * the first pass used up skips it. The cut is taken only when it is
- * shorter and keeps every kept line; else, or when it fails, the first
- * rewrite stands (logged). A stop goes through.
+ * the first pass used up skips it. It is told the rules, and keeps every
+ * section they ask for (editor test 2026-11-12: a cut dropped the FAQ and
+ * fan-out sections). The cut is taken only when it is shorter, keeps every
+ * kept line and, with a rule asking for sections, every heading; else, or
+ * when it fails, the first rewrite stands (logged). A stop goes through.
  */
-async function cutToLength({ answer, page, length, band, brand, draft, model, modelId, run }) {
+async function cutToLength({
+  answer,
+  page,
+  length,
+  band,
+  brand,
+  draft,
+  model,
+  modelId,
+  run,
+  rules,
+}) {
   const total = ownText({ ...page, html: answer.html }) + page.keptChars;
   const max = band?.max ?? Math.round(length * (1 + LENGTH_TOLERANCE));
   if (total <= max) return answer;
@@ -971,7 +1254,7 @@ async function cutToLength({ answer, page, length, band, brand, draft, model, mo
         model,
         ...objectOptions(modelId, rewriteSchema, { maxOutputTokens: CONTENT_WRITE_MAX_TOKENS }),
         system: rewriteSystemPrompt(),
-        prompt: cutPrompt({ html: answer.html, page, total, length, max }),
+        prompt: cutPrompt({ html: answer.html, page, total, length, max, rules }),
         abortSignal,
       }),
     );
@@ -985,7 +1268,11 @@ async function cutToLength({ answer, page, length, band, brand, draft, model, mo
       cut < Infinity &&
       restoreKept(object.html, page.kept, { word: page.word, h1Token: page.h1Token }).missing
         .length === 0;
-    if (cut >= total || !keepsAll) {
+    // No section a rule asks for dropped: as many headings as the first pass wrote.
+    const keepsSections =
+      !rules.some((r) => SECTION_RULES.has(r.key)) ||
+      headings(object.html) >= headings(answer.html);
+    if (cut >= total || !keepsAll || !keepsSections) {
       logger.info(
         { draftId: draft.id, total, cut },
         '[content-writer] the cut pass kept nothing shorter',
@@ -1009,12 +1296,154 @@ async function cutToLength({ answer, page, length, band, brand, draft, model, mo
   }
 }
 
-/** What the cut pass is told: its own page, how long it is and the Length to cut it to. */
-function cutPrompt({ html, page, total, length, max }) {
+const bannedIn = (brand, page, title) =>
+  bannedPhrasesIn([title, renderPage(page)], brand.bannedPhrases ?? []);
+
+/**
+ * The new page without the brand's banned phrases (Settings › Content): the
+ * prompt asks, this checks. Found one, the model rewrites only the
+ * sentences that have it, once, on its own hold on the budget; the page is
+ * checked again. A failed rewrite, or a phrase left, keeps the page as
+ * written and logs the count (never the phrases). A stop goes through.
+ */
+async function withoutBanned({
+  written,
+  title,
+  brand,
+  draft,
+  language,
+  model,
+  modelId,
+  run,
+  known,
+  people,
+}) {
+  const same = { written, title };
+  const found = bannedIn(brand, written, title);
+  if (!found.length) return same;
+  let result = same;
+  const object = await bannedCall({
+    brand,
+    draft,
+    model,
+    modelId,
+    run,
+    schema: pageSchema,
+    system: writeSystemPrompt(),
+    prompt: `The page below uses phrases the brand never uses: ${found.map((p) => `"${p}"`).join(', ')}. Rewrite only the sentences (and the title or headings) that contain them, in other words. Keep everything else exactly as it is: the facts, links, placeholders in square brackets, {{find: …}} and {{ask: …}} markers. Return the whole page.\n\n${JSON.stringify(written)}\n\nWrite in the page's own language.`,
+  });
+  if (object) {
+    const next = sourcedPage(object, known, people);
+    result = {
+      written: next,
+      title: headingCase(clean(next.title).slice(0, 300), language) || title,
+    };
+  }
+  const left = bannedIn(brand, result.written, result.title);
+  if (left.length) {
+    logger.warn(
+      { brandId: draft.brand_id, count: left.length },
+      '[content-writer] banned phrases left in the page, saved anyway',
+    );
+  }
+  return result;
+}
+
+/**
+ * The banned-phrase pass's one call, on its own hold on the budget: its
+ * answer, or null without budget or when it fails. A stop goes through.
+ */
+async function bannedCall({ brand, draft, model, modelId, run, schema, system, prompt }) {
+  const budget = await reserveAiBudget(brand.organization_id, {
+    feature: 'content',
+    modelId,
+    draftId: draft.id,
+  }).catch(() => null);
+  if (!budget) return null;
+  try {
+    const { object, usage } = await runCall(run, budget, CALL_TIMEOUT_MS, (abortSignal) =>
+      generateObject({
+        model,
+        ...objectOptions(modelId, schema, { maxOutputTokens: CONTENT_WRITE_MAX_TOKENS }),
+        system,
+        prompt,
+        abortSignal,
+      }),
+    );
+    await budget.charge(usage);
+    return object;
+  } catch (err) {
+    if (isStop(err, run)) throw err;
+    if (NoObjectGeneratedError.isInstance(err) && err.usage) await budget.charge(err.usage);
+    else await budget.release();
+    return null;
+  } finally {
+    await budget.release();
+  }
+}
+
+/**
+ * A rewrite without the brand's banned phrases, as a new page is
+ * (withoutBanned): its own words are checked, never the kept lines, which
+ * are the person's. Found one, the model rewrites only those sentences,
+ * once; taken when it keeps every kept line and heading, else the rewrite
+ * stands. A phrase left is offered anyway, logged with the count.
+ */
+async function rewriteWithoutBanned({ answer, page, brand, draft, model, modelId, run }) {
+  const banned = brand.bannedPhrases ?? [];
+  const found = bannedPhrasesIn([answer.html], banned);
+  if (!found.length) return answer;
+  const object = await bannedCall({
+    brand,
+    draft,
+    model,
+    modelId,
+    run,
+    schema: rewriteSchema,
+    system: rewriteSystemPrompt(),
+    prompt: `The page below uses phrases the brand never uses: ${found.map((p) => `"${p}"`).join(', ')}. Rewrite only the sentences (and headings) that contain them, in other words. Keep everything else exactly as it is: every heading and section, every [[${page.word} n]] line exactly as it is and on its own, the links on their words, the facts, placeholders in square brackets, {{find: …}} and {{ask: …}} markers. Return the whole page.\n\n${answer.html}\n\nWrite in the page's own language.`,
+  });
+  const keeps =
+    object &&
+    isPageHtml(object.html) &&
+    restoreKept(object.html, page.kept, { word: page.word, h1Token: page.h1Token }).missing
+      .length === 0 &&
+    headings(object.html) >= headings(answer.html);
+  const next = keeps ? { ...answer, html: object.html } : answer;
+  const left = bannedPhrasesIn([next.html], banned);
+  if (left.length) {
+    logger.warn(
+      { brandId: draft.brand_id, count: left.length },
+      '[content-writer] banned phrases left in the rewrite, offered anyway',
+    );
+  }
+  return next;
+}
+
+/** The rules whose sections a cut keeps: fan-out H2s, FAQ, summary, direct answers. */
+const SECTION_RULES = new Set([
+  'fanoutH2',
+  'fanoutFaq',
+  'faq',
+  'buyingFaq',
+  'summary',
+  'h2Answer',
+  'first40Words',
+]);
+const headings = (html) => (String(html).match(/<h[23][\s>]/gi) ?? []).length;
+
+/**
+ * What the cut pass is told: its own page, how long it is, the Length to
+ * cut it to, and the rules it is written to (Length aside, said above).
+ */
+function cutPrompt({ html, page, total, length, max, rules = [] }) {
+  const meets = rules
+    .filter((r) => r.key !== 'length')
+    .map((r) => `- ${r.key}: ${r.name}${r.detail ? ` — ${r.detail}` : ''}`);
   return `Your rewrite below is about ${total} characters of text, ${page.keptChars} of them in kept blocks, which count toward Length. Its Length is ${length} characters, up to ${max}. Cut it to about ${length}.
 
-Cut repetition, filler, long examples and the least useful detail first. Keep the H1, a short answer under each heading you keep (merge or drop the least useful sections when the Length can't hold them all), every [[${page.word} n]] line exactly as it is and on its own, the links on their words, the facts, each {{find: …}} and {{ask: …}} exactly as it is, and any placeholders in square brackets. Add nothing new. Return the whole page.
-
+Cut repetition, filler, long examples and the least useful detail first. Keep the H1, a short answer under each heading, every [[${page.word} n]] line exactly as it is and on its own, the links on their words, the facts, each {{find: …}} and {{ask: …}} exactly as it is, and any placeholders in square brackets. Keep every section the rules require; shorten inside sections instead. Add nothing new. Return the whole page.
+${meets.length ? `\nThe rules the page is written to (key: rule — what it asks):\n${meets.join('\n')}\n` : ''}
 ${html}
 
 Write in the page's own language.`;
@@ -1102,10 +1531,23 @@ function startWritingRun(draft, input, rewrite) {
   });
 }
 
+/**
+ * A new page's body with its product cards: the quality check (a shop's
+ * page on a topic its catalog has products for, with no block) puts the best
+ * products before the FAQ; with cards on it, the shopping path's own grid
+ * (with prices) isn't added over them.
+ */
+export function catalogBody({ html, catalog, faqHeading, path }) {
+  const body = missingProductBlock(html, catalog)
+    ? withProductBlock(html, catalog, faqHeading)
+    : html;
+  return catalog.length ? body : insertProductGrid(body, path);
+}
+
 /** The run itself, step by step: nothing is kept once it is stopped. */
 async function writeWithRun({ draft, brand, model, modelId, input, budget, rewrite, run }) {
   await advanceRun(run, 1);
-  const [prompts, inputRow, opportunityRes, shoppingPath] = await Promise.all([
+  const [prompts, inputRow, opportunityRes, shoppingPath, competitorsRes] = await Promise.all([
     readPrompts(draft.brand_id, input.sources.promptIds),
     readDraftInputs(draft.id),
     draft.opportunity_id && !draft.brief
@@ -1118,8 +1560,19 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
       : Promise.resolve({ data: null, error: null }),
     // Its shopping path, checked: none when it isn't one (shopping path, part 4).
     shoppingPathFor(draft),
+    // The options a page weighing them must cover (namedCompetitors).
+    WEIGHING_PAGE_TYPES.has(draft.page_type)
+      ? supabaseAdmin.from('competitors').select('name').eq('brand_id', draft.brand_id)
+      : Promise.resolve({ data: [], error: null }),
   ]);
   if (opportunityRes.error) throw opportunityRes.error;
+  // A failed read of the competitors names none, as the brief's does.
+  if (competitorsRes.error) {
+    logger.warn(
+      { err: competitorsRes.error, draftId: draft.id },
+      '[content-writer] competitors not read',
+    );
+  }
   // A new page's writer has no links rule: the brief's planned links are left out for it.
   const brief = briefText(draft.brief, opportunityRes.data?.brief, {
     links: rewrite || draft.method !== 'create',
@@ -1128,19 +1581,53 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
   // "/top-37-tools", "/interview-with-john-smith"), as sourceWords keeps a
   // cited page's out.
   const briefGiven = brief.replace(/https?:\/\/\S+/g, ' ');
+  // The options it names in its title, prompts or brief: each one on the page.
+  brand.namedCompetitors = namedCompetitors(
+    draft.page_type,
+    (competitorsRes.error ? [] : (competitorsRes.data ?? [])).map((c) => c.name),
+    [draft.title, ...prompts.map((p) => p.text), briefGiven],
+    draft.brief?.entities?.competitors ?? [],
+  );
   // The shopping path's prices and names (shopping path, part 4): the catalog's, written unmarked.
   const shopping = shoppingGiven(shoppingPath);
   // The data it writes from, numbered (CE-033), Brief › Your input last
   // (CE-048); the numbers a suggestion may write unmarked (the page's, the
   // brand's, the brief's, the rules', today's), and those a page written
   // whole may (the sources' words too).
+  // Only the searches in the page's language, and the Search Console
+  // queries about this page: its title, prompts and brief (content-query-fit.js).
+  const language = await draftLanguage(draft, brand);
+  const fitted = fitSources(input.sources, {
+    language,
+    focus: [draft.title, ...prompts.map((p) => p.text), briefGiven],
+  });
   const numbered = numberSources({
     prompts,
-    fanouts: input.sources.fanouts,
+    fanouts: fitted.fanouts,
     pages: input.sources.pages,
-    queries: input.sources.queries,
-    inputs: inputSources(inputRow, brand.name),
+    queries: fitted.queries,
+    // The brand's approved facts beside Your input.
+    inputs: [
+      ...inputSources(inputRow, brand.name),
+      ...(await brandFactSources({ id: draft.brand_id, name: brand.name }, draft)),
+    ],
   });
+  // The brand's own products for a new page of an online shop (none for any
+  // other brand): their names are the page's own words, like the path's.
+  const questionSources = numbered.filter((s) => s.kind === 'prompt' || s.kind === 'fanout');
+  const catalog =
+    draft.method === 'create'
+      ? await pickCatalogProducts({
+          brand,
+          brandId: draft.brand_id,
+          pageType: draft.page_type,
+          title: draft.title,
+          brief: draft.brief ?? opportunityRes.data?.brief ?? null,
+          questions: questionSources.map((s) => s.label),
+          prefer: (shoppingPath?.products ?? []).map((p) => p.id),
+        })
+      : [];
+  shopping.names.push(...catalog.map((p) => p.title));
   const known = withNamedNumbers(
     knownNumbers(
       htmlText(draft.body_html),
@@ -1153,6 +1640,8 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
       ...input.rules.flatMap((r) => [r.name, r.detail]),
       ...input.textRules,
       ...(brand.rules ?? []),
+      // Its standards (Settings › Content rules): the brand's own words, its products' names too.
+      brand.standards,
       todayText(),
     ),
     shopping.names,
@@ -1194,7 +1683,6 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
   });
   // The sources a claim may be given to: the ones the page gives claims to,
   // its Your input and authors (editor test 2026-10-25).
-  const language = await draftLanguage(draft, brand);
   const attributable = attributableSources(draft.body_html, numbered, authors, language, [
     brand.name,
   ]);
@@ -1216,12 +1704,14 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
       health,
       brief,
       run,
+      catalog,
+      questions: questionSources.map((s) => s.label),
     });
   }
 
   if (draft.method === 'create') {
     await advanceRun(run, 2);
-    const { object, usage } = await runCall(run, budget, CALL_TIMEOUT_MS, (abortSignal) =>
+    const { object: answered, usage } = await runCall(run, budget, CALL_TIMEOUT_MS, (abortSignal) =>
       generateObject({
         model,
         ...objectOptions(modelId, pageSchema, { maxOutputTokens: CONTENT_WRITE_MAX_TOKENS }),
@@ -1232,13 +1722,48 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
           numbered,
           brief,
           input,
-          linkTargets: shoppingPrompt(shoppingPath),
+          // The shopping path, the catalog's product cards, the FAQ (content-catalog-products.js, content-faq.js).
+          linkTargets: [shoppingPrompt(shoppingPath), catalogPrompt(catalog), FAQ_PROMPT]
+            .filter(Boolean)
+            .join('\n\n'),
         }),
         abortSignal,
       }),
     );
     await budget.charge(usage);
     await advanceRun(run, 3);
+    // No price for a catalog product, and a FAQ of enough questions (one
+    // pass to extend it), before the guards below read the page.
+    const checked = await naturalHeadings({
+      questions: questionSources.map((s) => s.label),
+      page: dropMetaLines(withoutProductPrices(answered, catalog)),
+      draft,
+      brand,
+      language,
+      model,
+      modelId,
+      run,
+    });
+    const faqReady = await enoughFaq({
+      page: checked,
+      minimum: faqMinimum(input.rules),
+      questions: questionSources.map((s) => s.label),
+      products: catalog.map((p) => p.title),
+      language: getLanguageName(language),
+      ask: (prompt) =>
+        bannedCall({
+          brand,
+          draft,
+          model,
+          modelId,
+          run,
+          schema: faqExtendSchema,
+          system: writeSystemPrompt(),
+          prompt,
+        }),
+    });
+    // The extension's own answers are checked for meta lines too.
+    const object = dropMetaLines(faqReady);
     // No health claim the brand didn't make, nor a {{find: …}} for one,
     // before anything is looked up (content-health.js).
     const stats = { health: 0 };
@@ -1275,6 +1800,20 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
     );
     // The title column as the H1 reads it: a capital first (headingCase).
     const title = headingCase(clean(written.title).slice(0, 300), language) || draft.title;
+    // A banned phrase that slipped through: one rewrite of those sentences,
+    // checked again; a phrase left is saved anyway, with a warning.
+    const page = await withoutBanned({
+      written,
+      title,
+      brand,
+      draft,
+      language,
+      model,
+      modelId,
+      run,
+      known: knownInPage,
+      people,
+    });
     // Stopped meanwhile: the page stays as it was, and History with it.
     await stopIfStopped(run);
     // Try again over a page the person has written in: History keeps it
@@ -1289,16 +1828,27 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
     const saved = await finish(
       draft,
       {
-        title,
+        title: page.title,
         // The shopping path's names it wrote, linked (shopping-links.js), and
         // its products as a grid where the page names them most (shopping-blocks.js).
-        body_html: insertProductGrid(
-          linkShoppingPath(
-            linkFacts(renderPage({ ...written, title }, { language }), looked.links),
+        body_html: catalogBody({
+          html: linkShoppingPath(
+            linkFacts(
+              renderPage(
+                { ...page.written, title: page.title },
+                {
+                  language,
+                  productBlock: resolveCatalogBlock(page.written.catalogProducts, catalog),
+                },
+              ),
+              looked.links,
+            ),
             shoppingPath,
           ).html,
-          shoppingPath && { ...shoppingPath, pageType: draft.page_type },
-        ),
+          catalog,
+          faqHeading: page.written.faqHeading,
+          path: shoppingPath && { ...shoppingPath, pageType: draft.page_type },
+        }),
         status: 'in_review',
         author: 'agent',
         agent_state: null,
@@ -1324,6 +1874,14 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
     }),
     shoppingPath,
   );
+  // The brand's competitors, source rules and domains (content-suggestion-guards.js),
+  // by the draft's brand; and the figures a new statistic may use with no
+  // link, read before the research pass adds what it finds.
+  const guards = await readSuggestionGuards(draft.brand_id, {
+    pageType: draft.page_type,
+    brandName: brand.name,
+  });
+  const statsKnown = statKnown(known, numbered);
   await advanceRun(run, 2);
   const { object, usage } = await runCall(run, budget, CALL_TIMEOUT_MS, (abortSignal) =>
     generateObject({
@@ -1340,6 +1898,7 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
         more,
         lockedKeys,
         linkTargets: linkTargetsPrompt(targets, ruleKeys),
+        ownPage: competitorLine(guards.competitors),
       }),
       abortSignal,
     }),
@@ -1367,8 +1926,22 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
     passages,
     lockedKeys,
     ruleKeys,
-    withFactLinks(linkAllowList(targets), looked.links),
-    { numbered, known, people, attributable, banned: bannedWordsOf(input.rules), health },
+    withPageLinks(withFactLinks(linkAllowList(targets), looked.links), draft.body_html),
+    {
+      pageLinks: passageLinks(draft.body_html),
+      numbered,
+      known,
+      people,
+      attributable,
+      banned: bannedWordsOf(input.rules),
+      health,
+      bannedPhrases: brand.bannedPhrases ?? [],
+      competitors: guards.competitors,
+      sourceRules: guards.sourceRules,
+      ownDomains: guards.ownDomains,
+      statKnown: statsKnown,
+      draftId: draft.id,
+    },
   );
   // Stopped meanwhile: nothing it wrote is kept.
   await stopIfStopped(run);

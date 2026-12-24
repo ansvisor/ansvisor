@@ -1,11 +1,11 @@
 ---
 title: What visibility, position, mentions and citations mean
 route: /dashboard/insights
-keywords: [visibility score, position, mentions, citations, coverage, share of voice, citation rate, net sentiment, performance]
-synonyms: [metrics explained, what is visibility, ranking in AI answers, why is my score zero, what is coverage, what is share of voice]
+keywords: [visibility score, citation position, rank among sources, platform filter, position, mentions, citations, coverage, share of voice, citation rate, net sentiment, performance, named first, citation share, win rate]
+synonyms: [metrics explained, where is my site among the sources, first source, what is visibility, ranking in AI answers, why is my score zero, what is coverage, what is share of voice, how often am I named first, share of cited links]
 plan: all
-updated: 2026-11-06
-last_checked: 2026-11-06
+updated: 2026-12-23
+last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -42,9 +42,15 @@ The key metric cards on the **Visibility** page also show:
 - **Share of voice**: your mentions out of all mentions of tracked brands.
 - **Avg. position**: where you're named in the answers that name you. Lower is better.
 - **Citation rate**: the share of answers that cite your domain.
+- **Named first**: of the answers that name you, the share that name you before any other brand.
+- **Citation share**: of every link the answers cite, the share that points to your site. Citation rate counts answers; this counts links.
 - **Net sentiment**: the positive minus the negative share of the answers that name you.
 
-A rate based on fewer than 20 answers says **Low sample** and shows no change.
+A rate based on fewer than 20 answers, or for Citation share 20 links, says **Low sample** and shows no change.
+
+## One platform at a time
+
+The **AI model** filter on the **Visibility** page narrows every key metric card to one platform's answers. While it is set, a line above the cards says so, such as **ChatGPT only**, and the **Tracked AI answers** card says it too, so a smaller answer count isn't read as every platform's. **Show all platforms** clears the filter.
 
 ## Position and Performance
 
@@ -53,7 +59,7 @@ Position is where your brand is named among the brands an AI answer lists; named
 - **Best**: named in the first third of the brands an answer lists.
 - **Good**: in the middle third.
 - **Late**: in the last third.
-- **Missing**: named in fewer than half the answers.
+- **Missing**: named in fewer than one in five answers, or never.
 
 A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform.
 
@@ -62,6 +68,12 @@ A prompt with no answers in the range, such as a new one, has no performance yet
 A mention is each time an AI answer names your brand or your domain; one answer can add several. The **Mentions** card counts them. Mention detection ignores upper and lower case, so name the brand exactly as it's named in the wild, not by an abbreviation.
 
 A citation is a source page that comes with an AI answer. The **Citations** card counts how often answers cited your pages, and the **Citations** tab of the **Visibility** page shows which domains and pages AI engines cite for your prompts.
+
+## Citation position
+
+Citation position is where your site sits among the sources of an AI answer that cites it: 1 means your page is the first source shown. Each answer counts the rank of your first page; a page the answer lists twice counts once, at its first place. The figure is the average over the answers that cite your domain, so lower is better, and answers that don't cite you aren't in it.
+
+It shows as the **Citation position** card on the **Citations** tab and as an optional **Citation position** column in **Tracked Prompts**, each with its change against the period before. A green arrow means your site moved up the list. Hover the card or a cell for each platform's figure.
 
 ## Prompts that skew your metrics
 

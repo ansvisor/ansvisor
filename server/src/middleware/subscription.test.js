@@ -170,6 +170,8 @@ describe('requireActiveSubscription', () => {
       ['DELETE', '/bots/connections/b1/c1'],
       // A store's sign-in is revoked at the store as it is removed.
       ['DELETE', '/catalog/sources/9b2c1e40-0000-4000-8000-000000000003'],
+      // A keyword import's round of writing (#3645): no more model calls.
+      ['POST', '/keyword-imports/9b2c1e40-0000-4000-8000-000000000005/stop'],
     ];
     for (const [method, path] of open) {
       const { res, next } = await run({ method, path });
@@ -215,13 +217,18 @@ describe('requireActiveSubscription', () => {
       ['PUT', '/catalog/sources/s1/credentials'],
       ['DELETE', '/catalog/sources/s1/extra'],
       ['POST', '/catalog/upload'],
+      ['POST', '/keyword-imports'],
+      ['POST', '/keyword-imports/k1/start'],
+      ['POST', '/keyword-imports/k1/next'],
+      ['PUT', '/keyword-imports/k1/chunks/0'],
+      ['POST', '/keyword-imports/k1/stop/again'],
     ]) {
       const { res, next } = await run({ method, path });
       expect(next, `${method} ${path}`).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(402);
     }
     // Both Google disconnects are one route.
-    expect(COST_STOPPING).toHaveLength(12);
+    expect(COST_STOPPING).toHaveLength(13);
   });
 
   it('lets an organization off a plan delete a brand, and nothing near it', async () => {
@@ -243,7 +250,25 @@ describe('requireActiveSubscription', () => {
       expect(next, `${method} ${path}`).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(402);
     }
-    expect(DATA_REMOVAL).toHaveLength(1);
+    expect(DATA_REMOVAL).toHaveLength(2);
+  });
+
+  it('lets an organization off a plan delete its workspace and account, and nothing near it', async () => {
+    org = ended;
+    for (const path of ['/account/workspace', '/account/workspace/']) {
+      const { res, next } = await run({ method: 'DELETE', path });
+      expect(next, path).toHaveBeenCalledOnce();
+      expect(res.status).not.toHaveBeenCalled();
+    }
+    for (const [method, path] of [
+      ['POST', '/account/workspace'],
+      ['DELETE', '/account'],
+      ['DELETE', '/account/workspace/brands'],
+    ]) {
+      const { res, next } = await run({ method, path });
+      expect(next, `${method} ${path}`).not.toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(402);
+    }
   });
 
   it('lets an organization off a plan, or never on one, open and hide the demo brand', async () => {
@@ -552,7 +577,7 @@ describe('when the check cannot be read', () => {
  * webhooks are mounted outside /api.
  */
 describe("server.js's mount", () => {
-  it('puts every API route in its request’s store, behind the person, the demo brand and then the plan', async () => {
+  it('puts every API route in its request’s store, behind the person, the IP allowlist, the demo brand and then the plan', async () => {
     const source = await readFile(new URL('../server.js', import.meta.url), 'utf8');
     // One call per line, however Prettier wraps it.
     const flat = source
@@ -564,13 +589,21 @@ describe("server.js's mount", () => {
       .map((line) => line.trim())
       .filter((line) => /^app\.use\(.*\broutes\);$/.test(line));
     expect(mounts).toEqual([
-      "app.use('/api', requestScope, Middleware.decodeToken.bind(Middleware), refuseDemoBrandWrites, requireActiveSubscription, routes);",
+      "app.use('/api', requestScope, Middleware.decodeToken.bind(Middleware), refuseOutsideIpAllowlist, refuseDemoBrandWrites, requireActiveSubscription, refuseCustomRoleWrites, routes);",
     ]);
     expect(source).toMatch(
       /import \{[^}]*\brefuseDemoBrandWrites\b[^}]*\} from '\.\/middleware\/demo-brand\.js';/,
     );
+    // The workspace's IP allowlist (00684), right after the person is known.
+    expect(source).toMatch(
+      /import \{ refuseOutsideIpAllowlist \} from '\.\/middleware\/ip-allowlist\.js';/,
+    );
     expect(source).toMatch(
       /import \{ requireActiveSubscription \} from '\.\/middleware\/subscription\.js';/,
+    );
+    // A custom role's permissions (00670), last: after the plan, before any route.
+    expect(source).toMatch(
+      /import \{ refuseCustomRoleWrites \} from '\.\/middleware\/custom-role\.js';/,
     );
     expect(source).toMatch(/app\.use\('\/webhooks\/content-drafts', /);
   });

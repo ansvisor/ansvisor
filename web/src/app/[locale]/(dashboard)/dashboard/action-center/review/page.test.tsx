@@ -54,6 +54,11 @@ const { toast } = vi.hoisted(() => ({
 }));
 vi.mock('sonner', () => ({ toast }));
 
+const { chatPage } = vi.hoisted(() => ({ chatPage: vi.fn() }));
+vi.mock('@/components/chat/panel/chat-panel-context', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useChatPageContext: chatPage,
+}));
 import ActionCenterReviewPage from './page';
 
 const review: TaskReview = {
@@ -220,5 +225,44 @@ describe('Needs review, reached from Today', () => {
     const back = container.querySelector('[data-action="review.backToToday"]');
     expect(back?.getAttribute('href')).toBe('/dashboard/action-center/today');
     expect(back?.textContent).toBe('Back to Today');
+  });
+});
+
+describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
+  it('sends the tasks waiting for review by id, each with its action’s code', async () => {
+    getTaskReviews.mockResolvedValue([review]);
+    await render();
+    expect(chatPage.mock.lastCall![0]).toEqual({
+      pageName: 'Needs review',
+      view: {
+        rows: [{ ref: review.id, label: 'AC-12 · Add a pricing FAQ to /pricing' }],
+        total: 1,
+      },
+    });
+  });
+
+  it('sends no rows while it reads, nor to someone who may not review', async () => {
+    getTaskReviews.mockReturnValue(new Promise(() => {}));
+    await render();
+    expect(chatPage.mock.lastCall![0].view).toEqual({});
+    canManage = false;
+    getTaskReviews.mockResolvedValue([review]);
+    await render();
+    expect(chatPage.mock.lastCall![0].view).toEqual({});
+  });
+});
+
+/** The redesign's header: one title for the Action Center, the page's name leading its line. */
+describe('Needs review header', () => {
+  it('titles the page Action Center and keeps Needs review in view, no tab showing it', async () => {
+    await render();
+    const h1 = container.querySelector('h1')!;
+    expect(h1.textContent).toBe('Action Center: Needs review');
+    expect(h1.querySelector('.sr-only')?.textContent).toBe(': Needs review');
+    const line = h1.nextElementSibling!;
+    expect(line.querySelector('.font-medium')?.textContent).toBe('Needs review');
+    expect(line.textContent).toBe(`Needs review · ${messages.actionCenter.reviewPage.subtitle}`);
+    // Back to Today stays above it.
+    expect(container.querySelector('[data-action="review.backToToday"]')).not.toBeNull();
   });
 });

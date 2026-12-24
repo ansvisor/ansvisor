@@ -21,15 +21,22 @@
 
 import 'dotenv/config';
 import supabaseAdmin from '../config/supabase.js';
+import { allBrandIds } from '../lib/all-brand-ids.js';
 import { refreshMentionHistory, refreshPerceptionSnapshots } from '../lib/mentions-rollups.js';
 
 const PAUSE_MS = Number.parseInt(process.env.MENTIONS_BACKFILL_PAUSE ?? '250', 10);
 const ONLY_BRAND = process.env.MENTIONS_BACKFILL_BRAND ?? null;
 
 async function main() {
-  const query = supabaseAdmin.from('brands').select('id');
-  const { data: brands, error } = ONLY_BRAND ? await query.eq('id', ONLY_BRAND) : await query;
-  if (error) throw new Error(error.message);
+  let brands;
+  if (ONLY_BRAND) {
+    const { data, error } = await supabaseAdmin.from('brands').select('id').eq('id', ONLY_BRAND);
+    if (error) throw new Error(error.message);
+    brands = data ?? [];
+  } else {
+    // Every brand: a plain select would stop at the API's 1,000 rows without saying so.
+    brands = (await allBrandIds(supabaseAdmin)).map((id) => ({ id }));
+  }
 
   let done = 0;
   let failed = 0;

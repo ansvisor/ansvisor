@@ -2,6 +2,14 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Background reads run at once here; in the browser they wait for idle (lib/when-idle).
+vi.mock('@/lib/when-idle', () => ({
+  whenIdle: (run: () => void) => {
+    run();
+    return () => {};
+  },
+}));
+
 /**
  * Opening a page that carries a menu dot clears it (SIMPLE_NAV, PR 13): at
  * once on this device, and on the server for the next read (markSeen).

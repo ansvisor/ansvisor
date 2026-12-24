@@ -43,8 +43,8 @@ export function modelFamilyValue(value: string, families: readonly string[]): st
     return asked.every((slug) => members.includes(slug));
   });
   if (containing) return containing;
-  // Only a slug with a label of its own: an unknown one would fall back to
-  // ChatGPT's name (resolveAIProvider's default) and open ChatGPT's numbers.
+  // Only a slug with a label of its own stands for a family; an unknown one
+  // is kept as it is.
   const known = isSingleModel(value) && (MODEL_PROVIDER_LABELS[value] ?? PLATFORM_LABELS[value]);
   if (!known) return value;
   return families.find((family) => modelLabel(family.split(',')[0]) === known) ?? value;

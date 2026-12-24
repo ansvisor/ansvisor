@@ -13,14 +13,8 @@ import type { Topic } from '@/types';
 import { cn } from '@/lib/utils';
 import type { CitationsDatePreset } from '@/lib/actions/citations';
 import { modelLabel } from '@/lib/model-families';
-import { DateRangeFilter } from '@/components/filters/date-range-filter';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { FilterSelect } from '@/components/brand-visibility/filter-select';
+import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
 import {
   Combobox,
   ComboboxCollection,
@@ -54,7 +48,9 @@ export const DEFAULT_CITATIONS_FILTERS: CitationsUIFilters = {
   region: '',
   topic: '',
   prompt: '',
-  sourceScope: 'own',
+  // Every source first: the brand's own pages alone are often few, and the
+  // page opened looking empty. Brand is one click away.
+  sourceScope: 'all',
 };
 
 export type SourceScope = CitationsUIFilters['sourceScope'];
@@ -253,8 +249,10 @@ export function CitationsFilterBar({
   );
 
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <DateRangeFilter
+    <div className="flex flex-wrap items-end gap-2">
+      {/* On Visibility's Citations tab its buttons sit on the tabs' row; on a
+          cited URL's page, here. */}
+      <TabDateRange
         value={filters.datePreset}
         presets={DATE_PRESETS}
         onChange={(datePreset) => onChange({ datePreset })}
@@ -264,124 +262,73 @@ export function CitationsFilterBar({
         onToChange={(dateTo) => onChange({ dateTo })}
       />
 
+      {/* Compact buttons with their name inside ("Topic: All"), as on the Overview. */}
       {topics.length > 0 && (
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-            {t('topic')}
-          </label>
-          <Select
-            value={filters.topic || null}
-            onValueChange={(v) => onChange({ topic: !v || v === '__all__' ? '' : v })}
-          >
-            <SelectTrigger className="h-8 w-40 text-xs">
-              <SelectValue placeholder={t('allTopics')}>
-                {(value) =>
-                  value && value !== '__all__'
-                    ? (topics.find((t) => t.id === value)?.name ?? t('allTopics'))
-                    : t('allTopics')
-                }
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__all__">{t('allTopics')}</SelectItem>
-              {topics.map((topic) => (
-                <SelectItem key={topic.id} value={topic.id}>
-                  {topic.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <FilterSelect
+          label={t('topic')}
+          value={filters.topic}
+          allLabel={t('allTopics')}
+          options={topics.map((topic) => ({ value: topic.id, label: topic.name }))}
+          display={(id) => topics.find((topic) => topic.id === id)?.name ?? t('allTopics')}
+          onChange={(topic) => onChange({ topic })}
+        />
       )}
 
       {prompts.length > 0 && (
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-            {t('prompt')}
-          </label>
-          <Combobox
-            items={promptComboboxItems}
-            value={
-              filters.prompt
-                ? (promptComboboxItems.find((item) => item.value === filters.prompt) ?? null)
-                : null
-            }
-            onValueChange={(item: PromptComboboxItem | null) =>
-              onChange({
-                prompt: !item || item.value === '__all__' ? '' : item.value,
-              })
-            }
-          >
-            <ComboboxTrigger className="h-8 w-56 text-xs">
-              <ComboboxValue placeholder={t('allPrompts')} />
-            </ComboboxTrigger>
-            <ComboboxContent>
-              <ComboboxInput placeholder={t('searchPrompts')} />
-              <ComboboxList>
-                <ComboboxEmpty>{t('noPromptsMatch')}</ComboboxEmpty>
-                <ComboboxCollection>
-                  {(item: PromptComboboxItem) => (
-                    <ComboboxItem key={item.value} value={item} title={item.fullText}>
-                      {item.label}
-                    </ComboboxItem>
-                  )}
-                </ComboboxCollection>
-              </ComboboxList>
-            </ComboboxContent>
-          </Combobox>
-        </div>
+        <Combobox
+          items={promptComboboxItems}
+          value={
+            filters.prompt
+              ? (promptComboboxItems.find((item) => item.value === filters.prompt) ?? null)
+              : null
+          }
+          onValueChange={(item: PromptComboboxItem | null) =>
+            onChange({
+              prompt: !item || item.value === '__all__' ? '' : item.value,
+            })
+          }
+        >
+          <ComboboxTrigger aria-label={t('prompt')} className="h-8 max-w-64 bg-card text-xs">
+            <span className="shrink-0 text-muted-foreground">{t('prompt')}:</span>
+            <span className="min-w-0 flex-1 truncate text-start">
+              <ComboboxValue placeholder={t('all')} />
+            </span>
+          </ComboboxTrigger>
+          <ComboboxContent>
+            <ComboboxInput placeholder={t('searchPrompts')} />
+            <ComboboxList>
+              <ComboboxEmpty>{t('noPromptsMatch')}</ComboboxEmpty>
+              <ComboboxCollection>
+                {(item: PromptComboboxItem) => (
+                  <ComboboxItem key={item.value} value={item} title={item.fullText}>
+                    {item.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxCollection>
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
       )}
 
-      <div>
-        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-          {t('platform')}
-        </label>
-        <Select
-          value={filters.platform || null}
-          onValueChange={(v) => onChange({ platform: !v || v === '__all__' ? '' : v })}
-        >
-          <SelectTrigger className="h-8 w-40 text-xs">
-            <SelectValue placeholder={t('allPlatforms')}>
-              {(value) =>
-                value && value !== '__all__'
-                  ? (platforms.find((platform) => platform.value === value)?.label ??
-                    getGroupedPlatformLabel(value))
-                  : t('allPlatforms')
-              }
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__all__">{t('allPlatforms')}</SelectItem>
-            {platforms.map((platform) => (
-              <SelectItem key={platform.value} value={platform.value}>
-                {platform.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <FilterSelect
+        label={t('platform')}
+        value={filters.platform}
+        allLabel={t('allPlatforms')}
+        options={platforms}
+        display={(value) =>
+          platforms.find((platform) => platform.value === value)?.label ??
+          getGroupedPlatformLabel(value)
+        }
+        onChange={(platform) => onChange({ platform })}
+      />
 
-      <div>
-        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-          {t('region')}
-        </label>
-        <Select
-          value={filters.region || null}
-          onValueChange={(v) => onChange({ region: !v || v === '__all__' ? '' : v })}
-        >
-          <SelectTrigger className="h-8 w-32 text-xs">
-            <SelectValue placeholder={t('allRegions')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__all__">{t('allRegions')}</SelectItem>
-            {regions.map((r) => (
-              <SelectItem key={r} value={r}>
-                {r}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <FilterSelect
+        label={t('region')}
+        value={filters.region}
+        allLabel={t('allRegions')}
+        options={regions.map((r) => ({ value: r, label: r }))}
+        onChange={(region) => onChange({ region })}
+      />
     </div>
   );
 }

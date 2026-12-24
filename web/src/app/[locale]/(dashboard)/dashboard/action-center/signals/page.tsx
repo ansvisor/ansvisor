@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import {
   AlertCircle,
@@ -16,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { getTrackingWindow } from '@/lib/visibility-reads';
 import type { Brand } from '@/types';
 import {
   getSignals,
@@ -38,7 +40,9 @@ import { signalAffected, signalTexts } from '@/lib/signals/display';
 import { isOnPlatform, locationName, platformName } from '@/lib/signals/names';
 import { groupSignals } from '@/lib/signals/group';
 import { getAIProviderDisplayName, type AIProviderKey } from '@/components/ai-provider-avatar';
+import { ActionCenterHeader } from '@/components/action-center/action-center-header';
 import { ActionCenterTabs } from '@/components/action-center/action-center-tabs';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { isSuperseded, SignalTable } from '@/components/action-center/signal-table';
 import { SignalDrawer } from '@/components/action-center/signal-drawer';
 import { Button } from '@/components/ui/button';
@@ -53,13 +57,19 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { rangePresetShortLabel } from '@/lib/date-range-labels';
+import { intlLocaleOf } from '@/lib/format';
 import { toCsv } from '@/lib/csv';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { exportFileName } from '@/lib/white-label/export-name';
 import type { KpiTrendPoint } from '@/lib/actions/kpis';
+import { KPI_TREND_TINTS } from '../../(brand-visibility)/insights/_kpi-cards';
 import { signalChangeTone, signedPercent, type SignalMetric } from '@/lib/signals/metrics';
-import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { matchesSignalCode, signalCode } from '@/lib/signals/signal-code';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
+import { rangeChipLabel, type ChatPageFilter } from '@/lib/chat/page-context';
+import { viewRows } from '@/lib/chat/page-view';
 
 const SIGNAL_EXPORT_HEADERS = [
   'title',
@@ -100,26 +110,53 @@ function utcDay(offset = 0): string {
   return new Date(Date.now() - offset * DAY_MS).toISOString().slice(0, 10);
 }
 
+/**
+ * When the brand's latest AI answer run finished (AC-40): signals come from
+ * the nightly run, not in real time, so the subtitle says how old they are.
+ * Null before the first run, or when it can't be read.
+ */
+function useLastRunAt(brandId: string | undefined): string | null {
+  const [read, setRead] = useState<{ brandId: string; at: string | null } | null>(null);
+  useEffect(() => {
+    if (!brandId) return;
+    let live = true;
+    getTrackingWindow(brandId)
+      .then((win) => {
+        if (live) setRead({ brandId, at: win.lastRunAt });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [brandId]);
+  return read && read.brandId === brandId ? read.at : null;
+}
+
 export default function ActionCenterSignalsPage() {
   const brand = useBrandStore((s) => s.getActiveBrand());
   const t = useTranslations('actionCenter.signalsPage');
+  const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
+  const lastRunAt = useLastRunAt(brand?.id);
+  const subtitle = lastRunAt
+    ? t('subtitleRun', { ago: format.relativeTime(new Date(lastRunAt), now) })
+    : t('subtitle');
 
   return (
     <div className="space-y-6">
-      <HeaderWithAiUsage>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
-        </div>
-      </HeaderWithAiUsage>
-      <ActionCenterTabs />
+      {/* One title for the Action Center (the redesign); this tab's line under it. */}
+      <ActionCenterHeader page={t('title')} subtitle={subtitle} />
       {brand ? (
+        // The tabs come with the content: the range and Export sit at their right.
         <SignalsContent key={brand.id} brand={brand} />
       ) : (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <h2 className="text-lg font-semibold">{t('noBrand.title')}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t('noBrand.description')}</p>
-        </div>
+        <>
+          <ActionCenterTabs />
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <h2 className="text-lg font-semibold">{t('noBrand.title')}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t('noBrand.description')}</p>
+          </div>
+        </>
       )}
     </div>
   );
@@ -134,6 +171,7 @@ function SignalsContent({ brand }: { brand: Brand }) {
   const common = useTranslations('common');
   const tTexts = useTranslations('actionCenter.signalTexts');
   const tCategories = useTranslations('actionCenter.signalCategories');
+  const locale = intlLocaleOf(useLocale());
 
   const [signals, setSignals] = useState<Signal[] | null>(null);
   const [summary, setSummary] = useState<SignalsSummary | null>(null);
@@ -249,7 +287,8 @@ function SignalsContent({ brand }: { brand: Brand }) {
       if (status !== 'all' && signal.status !== status) return false;
       if (source !== 'all' && !signal.source.includes(source)) return false;
       if (platform !== 'all' && !isOnPlatform(signal.where.platforms, platform)) return false;
-      if (needle) {
+      // "S-12", "s12" or "12" finds the signal by its code (00534).
+      if (needle && !matchesSignalCode(signal, needle)) {
         const texts = signalTexts(signal, tTexts);
         const affected = signalAffected(signal, t);
         const where = [
@@ -309,6 +348,43 @@ function SignalsContent({ brand }: { brand: Brand }) {
   const groups = useMemo(() => groupSignals(visible), [visible]);
   const allGroups = useMemo(() => groupSignals(signals ?? []), [signals]);
 
+  // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9): its window, its
+  // filters, and once read, the signals on screen by the code each row shows, with how many.
+  const tChatRange = useTranslations('chatPanel.range');
+  const serverError = useServerErrorText();
+  const chatFilters: ChatPageFilter[] = [
+    ...(category !== 'all'
+      ? [{ key: 'category', label: tCategories(category), value: category }]
+      : []),
+    ...(impact !== 'all' ? [{ key: 'impact', label: t(`impact.${impact}`), value: impact }] : []),
+    ...(status !== 'all' ? [{ key: 'status', label: t(`status.${status}`), value: status }] : []),
+    ...(source !== 'all' ? [{ key: 'source', label: t(`sources.${source}`), value: source }] : []),
+    ...(platform !== 'all'
+      ? [{ key: 'platform', label: getAIProviderDisplayName(platform), value: platform }]
+      : []),
+  ];
+  useChatPageContext({
+    pageName: t('title'),
+    dateRange: {
+      from: datePreset,
+      to: null,
+      label: rangeChipLabel(datePreset, {}, (key, values) => tChatRange(key, values)),
+    },
+    filters: chatFilters,
+    view: {
+      ...(search.trim() ? { search: search.trim() } : {}),
+      ...(signals && !isLoading
+        ? {
+            rows: viewRows(groups, ({ signals: [lead] }) => ({
+              ref: signalCode(lead) ?? lead.id,
+              label: signalTexts(lead, tTexts).title,
+            })),
+            total: groups.length,
+          }
+        : {}),
+    },
+  });
+
   const categoryCounts = useMemo(() => {
     const counts = new Map<SignalCategory, number>();
     for (const { signals: members } of allGroups) {
@@ -335,13 +411,13 @@ function SignalsContent({ brand }: { brand: Brand }) {
   // like the mockup rather than as a relative phrase.
   const prevRangeLabel = useMemo(() => {
     const fmt = (day: string) =>
-      new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
+      new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
         month: 'short',
         day: 'numeric',
         timeZone: 'UTC',
       });
     return `${fmt(utcDay(windowDays * 2 - 1))} – ${fmt(utcDay(windowDays))}`;
-  }, [windowDays]);
+  }, [windowDays, locale]);
 
   const countsNote =
     allGroups.length < (signals?.length ?? 0) ? t('grouped.countsNote') : undefined;
@@ -388,15 +464,64 @@ function SignalsContent({ brand }: { brand: Brand }) {
           : s;
       setSignals((prev) => (prev ?? []).map(patch));
       setSelected((prev) => (prev && ids.has(prev.id) ? patch(prev) : prev));
-    } catch {
-      toast.error(t('statusChangeFailed'));
+    } catch (err) {
+      toast.error(serverError(err, t('statusChangeFailed')));
     } finally {
       withBusy(false);
     }
   };
 
+  // At the tabs' right (the redesign's header): the date range, and Export CSV
+  // as an icon named on hover. Both stay while the window reads, empty or not.
+  const headerActions = (
+    <>
+      <div
+        className="flex h-8 overflow-hidden rounded-md border"
+        role="group"
+        aria-label={t('table.detected')}
+      >
+        {DATE_PRESETS.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            onClick={() => setDatePreset(preset)}
+            aria-pressed={datePreset === preset}
+            className={cn(
+              'px-3 text-xs font-medium transition-colors',
+              datePreset === preset
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-card text-foreground hover:bg-muted',
+            )}
+          >
+            {rangePresetShortLabel(preset, common)}
+          </button>
+        ))}
+      </div>
+      <HeaderIconAction label={common('exportCsv')}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={common('exportCsv')}
+          data-action="signals.exportCsv"
+          className="ms-1 text-muted-foreground"
+          onClick={handleExportCsv}
+          disabled={isLoading || loadFailed || visible.length === 0}
+        >
+          <Download className="h-4 w-4" />
+        </Button>
+      </HeaderIconAction>
+    </>
+  );
+  const frame = (body: React.ReactNode) => (
+    <>
+      <ActionCenterTabs actions={headerActions} />
+      {body}
+    </>
+  );
+
   if (isLoading) {
-    return (
+    return frame(
       <div className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {[0, 1, 2, 3, 4].map((i) => (
@@ -408,33 +533,33 @@ function SignalsContent({ brand }: { brand: Brand }) {
             <Skeleton key={i} className="h-12 w-full" />
           ))}
         </div>
-      </div>
+      </div>,
     );
   }
 
   if (loadFailed) {
-    return (
+    return frame(
       <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-20 text-center">
         <AlertCircle className="h-8 w-8 text-muted-foreground" />
         <h2 className="mt-4 font-semibold">{t('error.title')}</h2>
         <Button variant="outline" className="mt-4" onClick={() => void load()}>
           {t('error.retry')}
         </Button>
-      </div>
+      </div>,
     );
   }
 
   if (!signals?.length && !hasActiveFilters) {
-    return (
+    return frame(
       <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-20 text-center">
         <Radar className="h-8 w-8 text-muted-foreground" />
         <h2 className="mt-4 font-semibold">{t('empty.title')}</h2>
         <p className="mt-1 max-w-md text-sm text-muted-foreground">{t('empty.description')}</p>
-      </div>
+      </div>,
     );
   }
 
-  return (
+  return frame(
     <div className="space-y-4">
       {summary && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -476,136 +601,112 @@ function SignalsContent({ brand }: { brand: Brand }) {
             prev={summary.prevResolved}
             rangeLabel={prevRangeLabel}
             spark={sparkSeries(summary.byDayResolved)}
-            note={countsNote}
+            // Resolved can pass New (AC-42): it counts signals opened before the period too.
+            note={[t('cards.resolvedNote'), countsNote].filter(Boolean).join(' ')}
           />
           <AvgImpactCard summary={summary} days={windowDays} />
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <CategoryPill
-            label={t('allSignals')}
-            count={allGroups.length}
-            isActive={category === 'all'}
-            onClick={() => setCategory('all')}
-          />
-          {SIGNAL_CATEGORIES.filter((key) => (categoryCounts.get(key) ?? 0) > 0).map((key) => (
+      {/* The list's card holds its own controls (owner, 11 Dec 2026), as
+          Actions' does: the categories, then the filters and search. The rows
+          scroll inside the card under a header that stays, so the controls
+          stay in view all the way down. */}
+      <Card data-slot="signals-list" className="gap-0 py-0">
+        <div data-slot="signals-toolbar" className="space-y-3 border-b px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2">
             <CategoryPill
-              key={key}
-              label={tCategories(key)}
-              count={categoryCounts.get(key) ?? 0}
-              isActive={category === key}
-              onClick={() => setCategory(key)}
+              label={t('allSignals')}
+              count={allGroups.length}
+              isActive={category === 'all'}
+              onClick={() => setCategory('all')}
             />
-          ))}
-          {countsNote && (
-            <span className="flex items-center text-muted-foreground" title={countsNote}>
-              <Info className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="sr-only">{countsNote}</span>
-            </span>
-          )}
-        </div>
-        <div
-          className="flex h-8 overflow-hidden rounded-md border"
-          role="group"
-          aria-label={t('table.detected')}
-        >
-          {DATE_PRESETS.map((preset) => (
-            <button
-              key={preset}
-              type="button"
-              onClick={() => setDatePreset(preset)}
-              aria-pressed={datePreset === preset}
-              className={cn(
-                'px-3 text-xs font-medium transition-colors',
-                datePreset === preset
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-card text-foreground hover:bg-muted',
-              )}
-            >
-              {preset}
-            </button>
-          ))}
-        </div>
-      </div>
+            {SIGNAL_CATEGORIES.filter((key) => (categoryCounts.get(key) ?? 0) > 0).map((key) => (
+              <CategoryPill
+                key={key}
+                label={tCategories(key)}
+                count={categoryCounts.get(key) ?? 0}
+                isActive={category === key}
+                onClick={() => setCategory(key)}
+              />
+            ))}
+            {countsNote && (
+              <span className="flex items-center text-muted-foreground" title={countsNote}>
+                <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="sr-only">{countsNote}</span>
+              </span>
+            )}
+          </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <FilterSelect
-          label={t('filters.impact')}
-          value={impact}
-          onChange={(v) => setImpact(v as SignalImpact | 'all')}
-          options={SIGNAL_IMPACTS.map((v) => ({ value: v, label: t(`impact.${v}`) }))}
-          allLabel={t('filters.all')}
-        />
-        <FilterSelect
-          label={t('filters.status')}
-          value={status}
-          onChange={(v) => setStatus(v as SignalStatus | 'all')}
-          options={SIGNAL_STATUSES.map((v) => ({ value: v, label: t(`status.${v}`) }))}
-          allLabel={t('filters.all')}
-        />
-        <FilterSelect
-          label={t('filters.source')}
-          value={source}
-          onChange={(v) => setSource(v as SignalSource | 'all')}
-          options={SIGNAL_SOURCES.map((v) => ({ value: v, label: t(`sources.${v}`) }))}
-          allLabel={t('filters.all')}
-        />
-        <FilterSelect
-          label={t('filters.platform')}
-          value={platform}
-          onChange={(v) => setPlatform(v as AIProviderKey | 'all')}
-          options={platformOptions}
-          allLabel={t('filters.all')}
-        />
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('filters.search')}
-            className="h-8 w-56 pl-8 text-xs"
+          <div className="flex flex-wrap items-center gap-2">
+            <FilterSelect
+              label={t('filters.impact')}
+              value={impact}
+              onChange={(v) => setImpact(v as SignalImpact | 'all')}
+              options={SIGNAL_IMPACTS.map((v) => ({ value: v, label: t(`impact.${v}`) }))}
+              allLabel={t('filters.all')}
+            />
+            <FilterSelect
+              label={t('filters.status')}
+              value={status}
+              onChange={(v) => setStatus(v as SignalStatus | 'all')}
+              options={SIGNAL_STATUSES.map((v) => ({ value: v, label: t(`status.${v}`) }))}
+              allLabel={t('filters.all')}
+            />
+            <FilterSelect
+              label={t('filters.source')}
+              value={source}
+              onChange={(v) => setSource(v as SignalSource | 'all')}
+              options={SIGNAL_SOURCES.map((v) => ({ value: v, label: t(`sources.${v}`) }))}
+              allLabel={t('filters.all')}
+            />
+            <FilterSelect
+              label={t('filters.platform')}
+              value={platform}
+              onChange={(v) => setPlatform(v as AIProviderKey | 'all')}
+              options={platformOptions}
+              allLabel={t('filters.all')}
+            />
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" className="text-xs" onClick={clearFilters}>
+                <X className="h-3.5 w-3.5" />
+                {t('filters.clear')}
+              </Button>
+            )}
+            {/* Search at the row's end, longer, as on Actions. */}
+            <div className="relative ms-auto w-full sm:w-72">
+              <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('filters.search')}
+                className="h-8 ps-8 text-xs"
+              />
+            </div>
+          </div>
+        </div>
+
+        {visible.length > 0 ? (
+          <SignalTable
+            groups={groups}
+            onSelect={selectSignal}
+            onStatusChange={guard(
+              (targets: Signal[], next: SignalStatus) => void handleStatusChange(targets, next),
+              { action: tActions('changeSignalStatus') },
+            )}
+            busyIds={busyIds}
+            selectedId={selected?.id ?? null}
           />
-        </div>
-        {hasActiveFilters && (
-          <Button variant="ghost" size="sm" className="text-xs" onClick={clearFilters}>
-            <X className="h-3.5 w-3.5" />
-            {t('filters.clear')}
-          </Button>
+        ) : (
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <p className="text-sm text-muted-foreground">{t('noResults')}</p>
+            <Button variant="outline" size="sm" className="mt-3" onClick={clearFilters}>
+              {t('filters.clear')}
+            </Button>
+          </div>
         )}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="ml-auto gap-2 text-xs"
-          onClick={handleExportCsv}
-          disabled={visible.length === 0}
-        >
-          <Download className="h-3.5 w-3.5" />
-          {common('exportCsv')}
-        </Button>
-      </div>
-
-      {visible.length > 0 ? (
-        <SignalTable
-          groups={groups}
-          onSelect={selectSignal}
-          onStatusChange={guard(
-            (targets: Signal[], next: SignalStatus) => void handleStatusChange(targets, next),
-            { action: tActions('changeSignalStatus') },
-          )}
-          busyIds={busyIds}
-          selectedId={selected?.id ?? null}
-        />
-      ) : (
-        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
-          <p className="text-sm text-muted-foreground">{t('noResults')}</p>
-          <Button variant="outline" size="sm" className="mt-3" onClick={clearFilters}>
-            {t('filters.clear')}
-          </Button>
-        </div>
-      )}
+      </Card>
 
       <SignalDrawer
         brandId={brand.id}
@@ -619,9 +720,21 @@ function SignalsContent({ brand }: { brand: Brand }) {
         )}
         isBusy={selected ? busyIds.has(selected.id) : false}
       />
-    </div>
+    </div>,
   );
 }
+
+/**
+ * Each summary card's top stripe, in the KPI cards' colours (owner's mockup,
+ * 22 Dec 2026): Total amber, the rest orange, as each counts what needs you.
+ */
+const SUMMARY_TONES: Record<SignalMetric | 'impact', keyof typeof KPI_TREND_TINTS> = {
+  total: 'neutral',
+  important: 'bad',
+  new: 'bad',
+  resolved: 'bad',
+  impact: 'bad',
+};
 
 function SummaryCard({
   metric,
@@ -647,7 +760,10 @@ function SummaryCard({
   const t = useTranslations('actionCenter.signalsPage');
   const change = prev > 0 ? Math.round(((value - prev) / prev) * 100) : null;
   return (
-    <Card>
+    <Card
+      data-tone={SUMMARY_TONES[metric]}
+      className={cn('relative overflow-hidden', KPI_TREND_TINTS[SUMMARY_TONES[metric]].card)}
+    >
       <CardContent className="p-4">
         <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
           {label}
@@ -716,7 +832,10 @@ function AvgImpactCard({ summary, days }: { summary: SignalsSummary; days: numbe
           : t('cards.impactLower', { days });
   const filled = level === 'high' ? 10 : level === 'medium' ? 6 : 3;
   return (
-    <Card>
+    <Card
+      data-tone={SUMMARY_TONES.impact}
+      className={cn('relative overflow-hidden', KPI_TREND_TINTS[SUMMARY_TONES.impact].card)}
+    >
       <CardContent className="p-4">
         <p className="text-xs font-medium text-muted-foreground">{t('cards.avgImpact')}</p>
         <p className="mt-1 text-2xl font-bold">{t(`impact.${level}`)}</p>

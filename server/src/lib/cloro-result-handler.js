@@ -12,11 +12,13 @@
  *   4. Inserts a `prompt_results` row
  *   5. Normalizes any captured shopping_cards, then ChatGPT's inline products,
  *      into prompt_result_shopping_cards
+ *   6. Outside a full run in progress, notes the answer so the brand's
+ *      rollups take it within a minute (out-of-run-rollups.js)
  */
 
 import supabaseAdmin from '../config/supabase.js';
 import { analyzeSentimentAI } from './ai-tracker.js';
-import { parseResponse, countBrandMentions } from './response-parser.js';
+import { parseResponse, countBrandMentions, unanalysedSentiment } from './response-parser.js';
 import {
   normalizeShoppingCards,
   normalizeInlineProducts,
@@ -25,8 +27,11 @@ import {
 import { updateTargetUrlStats } from './target-url-stats.js';
 import { persistCitationRows } from './citation-rows.js';
 import { logger } from './logger.js';
+import { queueFanoutIntents } from './fanout-intent-cache.js';
 import { classifyMerchant } from './merchant-detection.js';
 import { catalogIndexFor, matchCard } from './catalog/card-match.js';
+import { noteAnswerOutsideRun } from './out-of-run-rollups.js';
+import { noteSentimentResult } from './sentiment-failures.js';
 
 /**
  * @param {object} args
@@ -36,7 +41,8 @@ import { catalogIndexFor, matchCard } from './catalog/card-match.js';
  * @param {string} args.promptId
  * @param {string} args.brandId
  * @param {string|null} args.region
- * @param {{ brandName: string, domains: string[] }} args.brandInfo
+ * @param {{ brandName: string, domains: string[], aliases?: string[] }} args.brandInfo
+ *   aliases: the brand's other names (00575), matched as its name
  * @param {Array<{ id: string, name: string, domain: string }>} args.competitors
  * @returns {Promise<{ inserted: boolean }>}
  */
@@ -50,10 +56,20 @@ export async function handleScraperResult({
   competitors,
 }) {
   const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+  // Neutral, with no model asked, when the answer doesn't name the brand or
+  // staff turned its sentiment off (response-parser.js).
+  const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
   const sentimentResult =
-    mentionCount > 0
-      ? await analyzeSentimentAI(aiResponse.text, brandInfo.brandName, brandInfo.domains)
-      : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
+    unanalysed ??
+    (await analyzeSentimentAI(
+      aiResponse.text,
+      brandInfo.brandName,
+      brandInfo.domains,
+      brandInfo.aliases,
+    ));
+  // A failed analysis is saved neutral, and counted: the brand's run reports
+  // it when it settles (sentiment-failures.js).
+  if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
 
   const metrics = parseResponse(aiResponse, brandInfo, sentimentResult.sentiment, competitors);
 
@@ -70,6 +86,9 @@ export async function handleScraperResult({
 
   // Best-effort: mark target URLs cited by this answer (00032).
   await updateTargetUrlStats(promptId, aiResponse.citations, new Date().toISOString());
+
+  // Its sub-queries' intents, classified in the background (Query Fan-out reads them).
+  queueFanoutIntents(aiResponse.search_queries);
 
   // Expand the citation array into rows (#732). Best-effort for the same
   // reason as the line above: the answer is already stored, and the jsonb
@@ -93,9 +112,16 @@ export async function handleScraperResult({
     region,
     rawCards: aiResponse.shopping_cards ?? [],
     rawInlineProducts: aiResponse.inline_products ?? [],
-    brandInfo: { brandId, brandName: brandInfo.brandName, domains: brandInfo.domains },
+    brandInfo: { brandId, ...brandInfo },
     competitors,
   });
+
+  // Outside a full run in progress (Track now, a prompt analyzed when added,
+  // an answer after its run stamped), the brand's day is refreshed within a
+  // minute rather than the next morning (out-of-run-rollups.js). Before the
+  // callback drops its pending row, so a worker waiting on that row flushes
+  // with this answer noted. Never throws.
+  await noteAnswerOutsideRun(brandId, inserted.created_at);
 
   return { inserted: true };
 }
@@ -106,7 +132,7 @@ export async function handleScraperResult({
  * (lib/demo) are stored in exactly the shape tracking stores.
  *
  * @param {object} args
- * @param {{ text: string, citations: Array, model: string, shopping_cards?: Array, inline_products?: Array, search_queries?: Array }} args.aiResponse
+ * @param {{ text: string, citations: Array, model: string, shopping_cards?: Array, inline_products?: Array, search_queries?: Array, follow_up_questions?: string[] }} args.aiResponse
  * @param {string} args.scraperId
  * @param {string} args.promptId
  * @param {string} args.brandId
@@ -122,9 +148,15 @@ export function resultRow({ aiResponse, scraperId, promptId, brandId, region, me
     citations: aiResponse.citations,
     mention_count: metrics.mentionCount,
     citation_count: metrics.citationCount,
+    citation_position: metrics.citationPosition ?? null,
     sentiment: metrics.sentiment,
     visibility_score: metrics.visibilityScore,
     model_used: aiResponse.model,
+    // The entities the answer names (#3533); null when it named none.
+    answer_entities:
+      Array.isArray(aiResponse.entities) && aiResponse.entities.length > 0
+        ? aiResponse.entities
+        : null,
     region: region ?? null,
     competitor_mentions: metrics.competitorMentions,
     mention_position: metrics.mentionPosition,
@@ -132,6 +164,11 @@ export function resultRow({ aiResponse, scraperId, promptId, brandId, region, me
     shopping_cards: aiResponse.shopping_cards ?? [],
     inline_products: aiResponse.inline_products ?? [],
     search_queries: Array.isArray(aiResponse.search_queries) ? aiResponse.search_queries : [],
+    // ChatGPT's suggested follow-up questions (#3530); null when it gave none.
+    follow_up_questions:
+      Array.isArray(aiResponse.follow_up_questions) && aiResponse.follow_up_questions.length > 0
+        ? aiResponse.follow_up_questions
+        : null,
   };
 }
 

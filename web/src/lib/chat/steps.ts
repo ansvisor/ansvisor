@@ -46,7 +46,7 @@ const isStatus = (status: string): status is ChatStepStatus =>
 const text = (value: unknown) =>
   typeof value === 'string' && value !== '' ? maskIds(value) : undefined;
 
-/** scope_json's names (subject, dateRange, platforms, brand, unit), and nothing else it may hold. */
+/** scope_json's names (subject, dateRange, platforms, brand, unit, record), and nothing else it may hold. */
 function scopeOf(json: unknown): ChatStepScope | undefined {
   if (!json || typeof json !== 'object' || Array.isArray(json)) return undefined;
   const raw = json as Record<string, unknown>;
@@ -54,6 +54,7 @@ function scopeOf(json: unknown): ChatStepScope | undefined {
   const subject = text(raw.subject);
   const dateRange = text(raw.dateRange);
   const brand = text(raw.brand);
+  const record = text(raw.record);
   const platforms = Array.isArray(raw.platforms)
     ? raw.platforms.map(text).filter((name): name is string => !!name)
     : [];
@@ -61,8 +62,26 @@ function scopeOf(json: unknown): ChatStepScope | undefined {
   if (dateRange) scope.dateRange = dateRange;
   if (platforms.length > 0) scope.platforms = platforms;
   if (brand) scope.brand = brand;
+  if (record) scope.record = record;
   if (raw.unit === 'items' || raw.unit === 'parts') scope.unit = raw.unit;
   return Object.keys(scope).length > 0 ? scope : undefined;
+}
+
+/** The row count a read step's words ended with before (" · 42 rows", "0 rows"). */
+const ROW_COUNT = /(?:^| · )(\d[\d,]*) rows?$/;
+
+/**
+ * A read step's words without the row count steps kept in them before
+ * ("Last 30 days · ChatGPT · 0 rows" → "Last 30 days · ChatGPT"): a count
+ * is never shown, an older step's neither. Only the count it read, which
+ * row_count still holds; other words stay as they are.
+ */
+export function withoutRowCount(detail: string, rowCount: number | null): string {
+  const found = ROW_COUNT.exec(detail);
+  if (!found || rowCount === null || Number(found[1].replace(/,/g, '')) !== rowCount) {
+    return detail;
+  }
+  return detail.slice(0, found.index);
 }
 
 /**
@@ -70,8 +89,9 @@ function scopeOf(json: unknown): ChatStepScope | undefined {
  * reload (CHAT-03 items 1 and 21) — the one way steps leave the server.
  * Built field by field, never spread from the row, so a row read with the
  * service role gives up its `tool` and `debug_json` here too; a uuid in its
- * words shows as "…". Null for a kind or status this build doesn't know (a
- * newer server's), which the browser skips, as it skips an unknown event.
+ * words shows as "…", and an older read's row count goes (withoutRowCount).
+ * Null for a kind or status this build doesn't know (a newer server's),
+ * which the browser skips, as it skips an unknown event.
  */
 export function toClientStep(row: ChatRunStepMemberRow): ChatStep | null {
   if (!isKind(row.kind) || !isStatus(row.status)) return null;
@@ -81,7 +101,9 @@ export function toClientStep(row: ChatRunStepMemberRow): ChatStep | null {
     status: row.status,
     label: maskIds(row.label),
   };
-  const detail = text(row.detail);
+  const detail = text(
+    row.kind === 'read' && row.detail ? withoutRowCount(row.detail, row.row_count) : row.detail,
+  );
   const scope = scopeOf(row.scope_json);
   if (detail) step.detail = detail;
   if (scope) step.scope = scope;

@@ -321,6 +321,29 @@ describe('categoryPages', () => {
     ]);
   });
 
+  it('matches a page the sitemap lists past the 500 read, on its address', async () => {
+    const fake = fakeDb();
+    fake
+      .rows('site_sitemap_urls')
+      .push(
+        { id: 's1', brand_id: 'b1', url: 'https://s.example/collections/hiking-boots' },
+        { id: 's2', brand_id: 'b2', url: 'https://other.example/collections/socks' },
+      );
+    const rpc = vi.fn(async () => ({
+      data: [
+        { category: 'Hiking Boots', products: 4, in_stock: 4 },
+        { category: 'Socks', products: 1, in_stock: 1 },
+      ],
+      error: null,
+    }));
+    const categories = await categoryPages('b1', { db: { ...fake.db, rpc } });
+    expect(categories.map((c) => [c.name, c.page?.url ?? null, c.how])).toEqual([
+      ['Hiking Boots', 'https://s.example/collections/hiking-boots', 'address'],
+      // Another brand's sitemap is never read.
+      ['Socks', null, null],
+    ]);
+  });
+
   it("doesn't read the site's pages when no category is left to match", async () => {
     const fake = fakeDb();
     const from = vi.fn(fake.db.from);

@@ -1,6 +1,6 @@
 ---
-title: "Visibility"
-description: "The Visibility page is your daily view of how AI answers treat your brand."
+title: "AI Visibility"
+description: "Your AI visibility score, rank, coverage and share of voice on every AI platform: the Visibility page is your daily view of how AI answers treat your brand."
 ---
 
 ## What you see
@@ -16,7 +16,7 @@ description: "The Visibility page is your daily view of how AI answers treat you
 
 **Product Visibility** shows for a brand with Shopping mode on, or whose site type is an online store, on a plan with Product Visibility (Growth and Enterprise). It was a page of its own in the sidebar; its address and its `?tab=` views (`shelf`, `categories`, `products`, `readiness`, `competitors`) still open it. When the site is an online store but Shopping mode is off, the tab says so and offers admins and managers **Turn on Shopping mode**. It keeps its own filters (date range, platform, region and the ChatGPT Shopping market).
 
-The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics** is a group with the same entries (Product Visibility is **Products** there), open whenever one of them is showing. Each tab loads its own data only when you open it, and shows a skeleton until it arrives: a tab never says there is no data before its read is back, and a read that fails says so with **Retry**, without touching the other tabs. A date range you picked, and the AI platform, region and topic, stay set from tab to tab. Without a picked range each tab opens on its own default (the latest run on the Overview and Citations, 30 days on Mentions), and Mentions, which has no **All**, opens its 30 days for it.
+The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics & Data** is a group with the same entries (Product Visibility is **Products** there), open whenever one of them is showing. Each tab loads its own data only when you open it, and shows a skeleton until it arrives: a tab never says there is no data before its read is back, and a read that fails says so with **Retry**, without touching the other tabs. A date range you picked, and the AI platform, region and topic, stay set from tab to tab. Without a picked range each tab opens on its own default (the latest run on the Overview and Citations, 30 days on Mentions), and Mentions, which has no **All**, opens its 30 days for it.
 
 The Overview, from top to bottom:
 
@@ -28,12 +28,15 @@ The Overview, from top to bottom:
     One line with your Visibility score and its change, your rank and the gap to the brand next to you, and the platforms that moved most. The copy button puts the line on your clipboard.
   </Step>
   <Step title="Key metrics">
-    Nine cards. Most show their change **vs previous period** and a small daily line:
+    Nine cards, most with their change **vs previous period** and a small daily line. Four larger cards come first:
 
     - **Visibility** — your score from 0 to 100, and your rank among the tracked brands. Click it to open the breakdown panel.
-    - **Tracked prompts** — prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.
     - **Mentions** and **Citations** — how often answers named your brand and cited your pages. They open the **Mentions** and **Citations** tabs.
     - **Net sentiment** — the positive minus the negative share of the answers that name you. It opens the **Mentions** tab.
+
+    Then five smaller cards:
+
+    - **Tracked prompts** — prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.
     - **Coverage** — the share of answered prompts where you appear at least once.
     - **Share of voice** — your mentions out of all mentions of tracked brands.
     - **Avg. position** — where you're named in the answers that name you. Lower is better.
@@ -42,7 +45,7 @@ The Overview, from top to bottom:
     A rate based on fewer than 20 answers says **Low sample** and shows no change.
   </Step>
   <Step title="Visibility trend and Leaderboard">
-    Shown once you track competitors; until then, a card links you to adding them. The trend draws your Visibility over the range next to your competitors' lines. Admins and managers can **Pin** up to 5 competitors to keep on the chart; without pins, the strongest four are shown. Outside the 24-hour view, it also marks the days prompts were added and your Action Center goal for AI visibility, if one is set.
+    Shown once you track competitors; until then, a card links you to adding them. The trend draws your Visibility over the range next to your competitors' lines. Admins and managers can **Pin** up to 5 competitors to keep on the chart; without pins, the strongest four are shown. Outside the 24-hour view, it also marks the days prompts were added and your Action Center goal for AI visibility, if one is set. Switch between **Rolling** (the default: each point is the score over the window ending that day) and **Daily** (each day's own answers, with low-sample days flagged; daily moves can reflect a different prompt or platform mix, or unfinished runs). The headline stays the score for the whole period.
 
     The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Under your row it shows the gap to the brand ahead and the platform where that brand leads you most. **Head-to-Head** opens Competitors.
 

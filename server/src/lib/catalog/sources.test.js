@@ -24,6 +24,7 @@ import { saveCredentials } from './credentials.js';
 import feedUrl, { FEED_MAX_BYTES, FEED_TYPES } from '../../connectors/feed-url/index.js';
 import { PlanLimitError } from '../plan-guard.js';
 import {
+  categoriesOf,
   failureOf,
   inLine,
   productRoom,
@@ -52,7 +53,7 @@ beforeEach(() => {
   };
   fake
     .rows('catalog_sources')
-    .push({ ...source, last_synced_at: null, brands: { is_demo: false } });
+    .push({ ...source, last_synced_at: null, brands: { is_demo: false, is_active: true } });
 });
 afterEach(() => {
   delete process.env.IS_CLOUD;
@@ -68,7 +69,44 @@ describe('sourceKey', () => {
   });
 });
 
+describe('categoriesOf', () => {
+  it("counts the categories a read's items name, each once", () => {
+    expect(
+      categoriesOf([
+        { productType: 'Shoes' },
+        { productTypes: ['Shoes', 'Bags'] },
+        { productType: ' Bags ' },
+        { productType: null },
+        {},
+      ]),
+    ).toBe(2);
+    expect(categoriesOf([])).toBe(0);
+  });
+});
+
 describe('syncSource', () => {
+  it('marks the source as reading while it reads, and clears the mark with the outcome', async () => {
+    let during;
+    const fetch = vi.fn().mockImplementation(async () => {
+      during = kept().sync_started_at;
+      return { html: fixture('google-feed.xml') };
+    });
+    const outcome = await syncSource(source, { db: fake.db, now: NOW, fetch });
+    expect(during).toBe(NOW.toISOString());
+    expect(kept().sync_started_at).toBeNull();
+    expect(outcome.counts.categories).toBe(1);
+  });
+
+  it('clears the reading mark after a failed read too', async () => {
+    const fetch = vi
+      .fn()
+      .mockRejectedValue(
+        new PageFetchError('http_error', 'The page answered 404', { status: 404 }),
+      );
+    await syncSource(source, { db: fake.db, now: NOW, fetch });
+    expect(kept()).toMatchObject({ last_status: 'failed', sync_started_at: null });
+  });
+
   it('reads a feed through its connector, safely, and records how it went', async () => {
     const fetch = vi.fn().mockResolvedValue({ html: fixture('google-feed.xml') });
     const outcome = await syncSource(source, { db: fake.db, now: NOW, fetch });
@@ -158,6 +196,37 @@ describe('syncSource', () => {
       afterSync,
     });
     expect(afterSync).not.toHaveBeenCalled();
+  });
+
+  it("tells Chat's agents of a sync that changed products, not of one that changed none (00558)", async () => {
+    const onChanged = vi.fn();
+    const sync = () =>
+      syncSource(source, {
+        db: fake.db,
+        now: NOW,
+        fetch: async () => ({ html: fixture('google-feed.xml') }),
+        afterSync: vi.fn(),
+        onChanged,
+      });
+    await sync();
+    expect(onChanged).toHaveBeenCalledWith({
+      brandId: 'brand-1',
+      sourceId: source.id,
+      syncedAt: NOW.toISOString(),
+    });
+    onChanged.mockClear();
+    // The same feed again: every product unchanged.
+    await sync();
+    expect(onChanged).not.toHaveBeenCalled();
+    // A feed that doesn't read changes nothing either.
+    await syncSource(source, {
+      db: fake.db,
+      now: NOW,
+      fetch: async () => ({ html: 'name,email\nAda,ada@example.com' }),
+      afterSync: vi.fn(),
+      onChanged,
+    });
+    expect(onChanged).not.toHaveBeenCalled();
   });
 });
 
@@ -552,7 +621,11 @@ describe('sweepCatalogSources', () => {
   it("syncs the due feeds, and records that an inactive workspace's were not read", async () => {
     process.env.IS_CLOUD = 'true';
     const [first] = fake.rows('catalog_sources');
-    first.brands = { is_demo: false, organizations: { subscription_status: 'active' } };
+    first.brands = {
+      is_demo: false,
+      is_active: true,
+      organizations: { subscription_status: 'active' },
+    };
     fake.rows('catalog_sources').push({
       id: '1b8d6a1e-2a3c-4d5e-8f90-123456789abc',
       brand_id: 'brand-2',
@@ -560,7 +633,11 @@ describe('sweepCatalogSources', () => {
       format: 'auto',
       url: 'https://other.example/feed.xml',
       last_synced_at: null,
-      brands: { is_demo: false, organizations: { subscription_status: 'canceled' } },
+      brands: {
+        is_demo: false,
+        is_active: true,
+        organizations: { subscription_status: 'canceled' },
+      },
     });
     const fetch = vi.fn().mockResolvedValue({ html: fixture('google-feed.xml') });
     const result = await sweepCatalogSources({ db: fake.db, now: NOW, fetch });
@@ -590,7 +667,11 @@ describe('sweepCatalogSources', () => {
 
     process.env.IS_CLOUD = 'true';
     const [first] = fake.rows('catalog_sources');
-    first.brands = { is_demo: false, organizations: { subscription_status: 'past_due' } };
+    first.brands = {
+      is_demo: false,
+      is_active: true,
+      organizations: { subscription_status: 'past_due' },
+    };
     first.last_synced_at = null;
     fake.writes.length = 0;
     const fetch = vi.fn();
@@ -611,7 +692,7 @@ describe('sweepCatalogSources', () => {
         format: 'auto',
         url: null,
         last_synced_at: null,
-        brands: { is_demo: false },
+        brands: { is_demo: false, is_active: true },
       },
       {
         id: '4b8d6a1e-2a3c-4d5e-8f90-123456789abc',
@@ -620,7 +701,7 @@ describe('sweepCatalogSources', () => {
         format: 'auto',
         url: null,
         last_synced_at: null,
-        brands: { is_demo: false },
+        brands: { is_demo: false, is_active: true },
       },
     );
     const fetch = vi.fn().mockResolvedValue({ html: fixture('google-feed.xml') });
@@ -639,8 +720,40 @@ describe('sweepCatalogSources', () => {
     ]);
   });
 
+  it("never reads a paused brand's sources, nor lets them hold the line, nor says so", async () => {
+    for (const cloud of ['true', 'false']) {
+      process.env.IS_CLOUD = cloud;
+      const [first] = fake.rows('catalog_sources');
+      first.brands = {
+        is_demo: false,
+        is_active: false,
+        organizations: { subscription_status: 'active' },
+      };
+      const fetch = vi.fn();
+      expect(await sweepCatalogSources({ db: fake.db, now: NOW, fetch })).toEqual({
+        due: 0,
+        synced: 0,
+        inactive: 0,
+      });
+      expect(fetch).not.toHaveBeenCalled();
+      // Left as it was: first in line once the brand is tracked again.
+      expect(kept().last_synced_at).toBeNull();
+      expect(kept().last_status).toBeUndefined();
+    }
+  });
+
+  it("self-hosted, reads a brand's sources with no plan to read", async () => {
+    process.env.IS_CLOUD = 'false';
+    const fetch = vi.fn().mockResolvedValue({ html: fixture('google-feed.xml') });
+    expect(await sweepCatalogSources({ db: fake.db, now: NOW, fetch })).toEqual({
+      due: 1,
+      synced: 1,
+      inactive: 0,
+    });
+  });
+
   it("never reads a demo brand's sources (00380), nor lets them hold the line", async () => {
-    fake.rows('catalog_sources')[0].brands = { is_demo: true };
+    fake.rows('catalog_sources')[0].brands = { is_demo: true, is_active: true };
     const fetch = vi.fn();
     expect(await sweepCatalogSources({ db: fake.db, now: NOW, fetch })).toEqual({
       due: 0,

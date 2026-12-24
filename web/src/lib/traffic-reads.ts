@@ -1,5 +1,9 @@
 import type * as traffic from '@/lib/actions/traffic';
 import type * as aiBots from '@/lib/actions/ai-bots';
+import type * as gscGenAi from '@/lib/actions/gsc-gen-ai';
+import type * as trafficSurvey from '@/lib/actions/traffic-survey';
+import type * as ledgerSetup from '@/lib/actions/ledger-setup';
+import { keepTrafficRead, peekTrafficRead, trafficReadGeneration } from '@/lib/traffic-read-cache';
 
 /**
  * The AI Traffic page's reads, from the browser, through one route
@@ -20,16 +24,57 @@ export const TRAFFIC_READS = [
   'pages',
   'conversions',
   'aiPipeline',
+  'ledger',
+  'ledgerSetup',
+  'changeRevenue',
+  'visibility',
+  'survey',
   'googleTotals',
   'googleTrend',
   'googlePages',
+  'googleGenAi',
   'untrackedQueries',
   'bots',
   'botConnections',
 ] as const;
 export type TrafficRead = (typeof TRAFFIC_READS)[number];
 
+/**
+ * The reads a tab's sections make, kept while the page is open
+ * (traffic-read-cache.ts): back on a tab, they answer from what was read.
+ * The page's own reads (sources, summary, trend, visits) stay mounted with
+ * it, so they aren't kept; nor is the ledger's set-up list, which changes
+ * in Settings.
+ */
+const KEPT_READS = new Set<TrafficRead>([
+  'pages',
+  'conversions',
+  'aiPipeline',
+  'ledger',
+  'changeRevenue',
+  'visibility',
+  'survey',
+  'googleTotals',
+  'googleTrend',
+  'googlePages',
+  'googleGenAi',
+  'untrackedQueries',
+  'bots',
+  'botConnections',
+]);
+
+/** A read that answered with an error of its own is no one's to keep. */
+function answered(data: unknown): boolean {
+  return !(data !== null && typeof data === 'object' && 'error' in data);
+}
+
 async function read<T>(name: TrafficRead, args: unknown[]): Promise<T> {
+  const kept = KEPT_READS.has(name);
+  if (kept) {
+    const hit = peekTrafficRead<T>(name, args);
+    if (hit !== undefined) return hit;
+  }
+  const startedIn = trafficReadGeneration();
   const res = await fetch('/api/traffic/read', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -37,6 +82,7 @@ async function read<T>(name: TrafficRead, args: unknown[]): Promise<T> {
   });
   const body = (await res.json().catch(() => ({}))) as { data?: T; error?: string };
   if (!res.ok) throw new Error(body.error || `Failed to load ${name}`);
+  if (kept && answered(body.data)) keepTrafficRead(name, args, body.data, startedIn);
   return body.data as T;
 }
 
@@ -54,13 +100,19 @@ export const getTrafficLogs = via<typeof traffic.getTrafficLogs>('logs');
 const readTrafficPages = via<typeof traffic.getTrafficPages>('pages');
 export const getTrafficConversions = via<typeof traffic.getTrafficConversions>('conversions');
 export const getTrafficAiPipeline = via<typeof traffic.getTrafficAiPipeline>('aiPipeline');
+export const getTrafficLedger = via<typeof traffic.getTrafficLedger>('ledger');
+export const getLedgerSetup = via<typeof ledgerSetup.getLedgerSetup>('ledgerSetup');
+export const getTrafficChangeRevenue = via<typeof traffic.getTrafficChangeRevenue>('changeRevenue');
+export const getTrafficVisibility = via<typeof traffic.getTrafficVisibility>('visibility');
 export const getTrafficGoogleTotals = via<typeof traffic.getTrafficGoogleTotals>('googleTotals');
 export const getTrafficGoogleTrend = via<typeof traffic.getTrafficGoogleTrend>('googleTrend');
 export const getTrafficGooglePages = via<typeof traffic.getTrafficGooglePages>('googlePages');
+export const getTrafficGoogleGenAi = via<typeof gscGenAi.getTrafficGoogleGenAi>('googleGenAi');
 const readUntrackedGoogleQueries =
   via<typeof traffic.getUntrackedGoogleQueries>('untrackedQueries');
 export const getTrafficBots = via<typeof traffic.getTrafficBots>('bots');
 export const getBotConnections = via<typeof aiBots.getBotConnections>('botConnections');
+export const getTrafficSurvey = via<typeof trafficSurvey.getTrafficSurvey>('survey');
 
 /**
  * A count another section's read already carries is taken from it. The
@@ -111,9 +163,12 @@ export async function getTrafficPageCounts(
   brandId: string,
   window: traffic.TrafficDateWindow | undefined,
 ): Promise<traffic.TrafficPages['counts']> {
+  const startedIn = trafficReadGeneration();
   const pages =
     (await sharedRead<traffic.TrafficPages>(shareKey('pages', brandId, window))) ??
     (await readTrafficPages(brandId, window, { tab: 'citedNotClicked', limit: 0 }));
+  // Kept as the summary line peeks for it (traffic-read-cache.ts).
+  keepTrafficRead('pageCounts', [brandId, window], pages.counts, startedIn);
   return pages.counts;
 }
 
@@ -122,8 +177,11 @@ export async function getUntrackedQueryCount(
   brandId: string,
   window: traffic.TrafficDateWindow | undefined,
 ): Promise<{ count: number; capped: boolean }> {
+  const startedIn = trafficReadGeneration();
   const queries =
     (await sharedRead<traffic.TrafficUntrackedQueries>(shareKey('untracked', brandId, window))) ??
     (await readUntrackedGoogleQueries(brandId, window, { limit: 0 }));
-  return { count: queries.count, capped: queries.capped };
+  const count = { count: queries.count, capped: queries.capped };
+  keepTrafficRead('untrackedCount', [brandId, window], count, startedIn);
+  return count;
 }

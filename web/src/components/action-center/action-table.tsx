@@ -1,9 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   BarChart3,
   Check,
   CirclePlay,
@@ -24,10 +27,19 @@ import {
   X,
 } from 'lucide-react';
 import { RemovedNote } from '@/components/action-center/removed-note';
+import { PRIORITY_BADGE } from './priority-tone';
+import { LowConfidenceTag } from '@/components/action-center/low-confidence-tag';
+import { signedIn } from '@/components/reports/impact-parts';
+import type { ProofTag } from '@/lib/impact/proof';
+import { PastResultTag } from '@/components/action-center/past-result-tag';
 import { RunAgentButton } from '@/components/action-center/run-agent-button';
+import { useDotViewer } from '@/components/layout/menu-dot';
+import { PageDot } from '@/components/layout/page-dot';
+import { actionDots, localDay, pickDot } from '@/lib/page-dots';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogClose,
@@ -67,10 +79,25 @@ import {
   assigneeLabel,
   labelInitials,
 } from '@/lib/action-center/display';
-import { STALE_AFTER_DAYS, isStale, type PriorityLevel } from '@/lib/action-center/priority';
+import {
+  STALE_AFTER_DAYS,
+  isStale,
+  quietDays,
+  type PriorityLevel,
+} from '@/lib/action-center/priority';
+import { actionCode } from '@/lib/action-center/action-ref';
+import {
+  columnSortDirection,
+  nextColumnSort,
+  type ActionSort,
+  type ActionSortColumn,
+} from '@/lib/action-center/sort';
 import { formatRelative } from '@/lib/format-relative';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
+import { useActionAiText } from '@/hooks/use-action-ai-text';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { SourceBadge } from './source-badge';
 
 type IconComponent = React.ComponentType<{ className?: string }>;
 
@@ -135,6 +162,53 @@ export function ActionStatusBadge({ status }: { status: ActionStatus }) {
 }
 
 /**
+ * What the impact ledger says of the change an action shipped (Proof Engine
+ * PR 3): Proven with its net effect, for a Medium or High confidence
+ * Improved, or Measuring while it is Pending. Nothing for any other.
+ */
+export function ProofTagBadge({ tag }: { tag: ProofTag | undefined }) {
+  const t = useTranslations('actionCenter.actionsPage.proofTag');
+  const locale = intlLocaleOf(useLocale());
+  if (!tag) return null;
+  return tag.kind === 'proven' ? (
+    <Badge
+      variant="outline"
+      data-proof-tag="proven"
+      title={t('provenHint')}
+      className="border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950/30 dark:text-green-300"
+    >
+      {t('proven', { value: signedIn(tag.effect, locale) })}
+    </Badge>
+  ) : (
+    <Badge
+      variant="outline"
+      data-proof-tag="measuring"
+      title={t('measuringHint')}
+      className="text-muted-foreground"
+    >
+      {t('measuring')}
+    </Badge>
+  );
+}
+
+/**
+ * Created since the person's last visit to the list. Not the New status:
+ * a mark beside the title, gone on the next visit.
+ */
+export function NewMark() {
+  const t = useTranslations('actionCenter.actionsPage');
+  return (
+    <span
+      data-new-mark=""
+      title={t('newMark.hint')}
+      className="shrink-0 rounded-full bg-primary px-1.5 py-px text-[10px] font-semibold text-primary-foreground"
+    >
+      {t('newMark.label')}
+    </span>
+  );
+}
+
+/**
  * Stale (00432): New for a month with no one on it. Amber, as On Hold: it
  * waits on someone.
  */
@@ -152,12 +226,28 @@ export function StalePill() {
   );
 }
 
-export const PRIORITY_BADGE: Record<PriorityLevel, string> = {
-  critical: 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
-  high: 'border-orange-500/30 bg-orange-500/10 text-orange-600 dark:text-orange-400',
-  medium: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400',
-  low: 'border-border bg-muted/50 text-muted-foreground',
-};
+/**
+ * A stale action's row (AC-10): one status badge, and under it how long no
+ * one has updated it, as a hint rather than a second status. The Stale filter
+ * lists them all.
+ */
+export function StaleHint({ action }: { action: { status: string; staleAt?: string | null } }) {
+  const t = useTranslations('actionCenter.actionsPage');
+  const days = quietDays(action);
+  if (days === null) return null;
+  return (
+    <p
+      data-stale-hint=""
+      className="mt-1 inline-flex items-center gap-1 text-[10px] text-amber-700 dark:text-amber-400"
+      title={t('stale.hint', { days: STALE_AFTER_DAYS })}
+    >
+      <Clock aria-hidden="true" className="h-3 w-3" />
+      {t('stale.quiet', { days })}
+    </p>
+  );
+}
+
+export { PRIORITY_BADGE };
 
 /**
  * The priority score (AC-006), coloured by its level, and the level's name:
@@ -220,7 +310,7 @@ export function AssigneeAvatar({ assignee }: { assignee: ActionItem['assignee'] 
  * Opaque, with the row's hover tint, so it covers what scrolls under it.
  */
 const MENU_CELL =
-  'sticky right-0 z-[5] w-10 bg-card [tr:hover>&]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]';
+  'sticky end-0 z-[5] w-10 bg-card [tr:hover>&]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]';
 
 /** The statuses the row menu sets, in its order. */
 const MENU_STATUSES = [
@@ -236,7 +326,7 @@ const MENU_STATUSES = [
  * the drawer. The status it already has is off; Delete asks first, and is
  * off for members who can't delete.
  */
-function ActionMenu({
+export function ActionMenu({
   action,
   title,
   canDelete,
@@ -350,6 +440,48 @@ function ActionMenu({
   );
 }
 
+/**
+ * A header that sorts the list on a click (the Updated and Priority Score
+ * columns): most recent or highest first, then the other way round. Its
+ * arrow and `aria-sort` say how the list is sorted now.
+ */
+function SortHead({
+  column,
+  label,
+  sort,
+  onSortChange,
+}: {
+  column: ActionSortColumn;
+  label: string;
+  sort?: ActionSort;
+  onSortChange?: (sort: ActionSort) => void;
+}) {
+  const t = useTranslations('actionCenter.actionsPage');
+  if (!sort || !onSortChange) return <TableHead className="text-xs">{label}</TableHead>;
+  const direction = columnSortDirection(sort, column);
+  const next = nextColumnSort(sort, column);
+  const Arrow = direction === 'ascending' ? ArrowUp : direction ? ArrowDown : ArrowUpDown;
+  return (
+    <TableHead className="text-xs" aria-sort={direction ?? undefined}>
+      <button
+        type="button"
+        onClick={() => onSortChange(next)}
+        title={t('table.sortTo', { sort: t(`sort.${next}`) })}
+        className="group inline-flex items-center gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {label}
+        <Arrow
+          aria-hidden="true"
+          className={cn(
+            'h-3 w-3',
+            !direction && 'text-muted-foreground opacity-50 group-hover:opacity-100',
+          )}
+        />
+      </button>
+    </TableHead>
+  );
+}
+
 export function ActionTable({
   actions,
   onSelect,
@@ -359,8 +491,28 @@ export function ActionTable({
   onStartNow,
   canDelete = false,
   busyIds,
+  sort,
+  onSortChange,
+  newIds,
+  checkedIds,
+  onCheckedChange,
+  proofs,
+  showResult = false,
 }: {
   actions: ActionItem[];
+  /**
+   * The Result column (History moved into Actions, PR 6b): what was measured
+   * once an action closed, for the lists that hold closed ones.
+   */
+  showResult?: boolean;
+  /** Each action's proof tag, by id (Proof Engine PR 3); none until read. */
+  proofs?: Record<string, ProofTag>;
+  /** With onCheckedChange, each row gets a box and the header one ticks all rows shown. */
+  checkedIds?: Set<string>;
+  /** Ticks (on) or clears the actions with these ids. */
+  onCheckedChange?: (ids: string[], on: boolean) => void;
+  /** Actions created since the person's last visit: their rows say New. */
+  newIds?: Set<string>;
   onSelect: (action: ActionItem) => void;
   /** With these, each row gets its menu (status changes and Delete). */
   onStatusChange?: (
@@ -376,24 +528,58 @@ export function ActionTable({
   canDelete?: boolean;
   /** Actions with a change in flight: their menu waits. */
   busyIds?: Set<string>;
+  /** The list's sort: with onSortChange, the Updated and Priority Score headers set it. */
+  sort?: ActionSort;
+  onSortChange?: (sort: ActionSort) => void;
 }) {
   const t = useTranslations('actionCenter.actionsPage');
   const withMenu = Boolean(onStatusChange && onDelete);
   const tTexts = useTranslations('actionCenter.actionTexts');
+  // Written titles in the reader's language (LOC-010).
+  const shownAction = useActionAiText(actions);
   const tCategories = useTranslations('actionCenter.actionCategories');
   const tCommon = useTranslations('common');
+  const tOutcome = useTranslations('actionCenter.actionOutcome');
+  const locale = intlLocaleOf(useLocale());
+  const viewer = useDotViewer();
+  const today = localDay(new Date());
+  const ids = actions.map((action) => action.id);
+  const ticked = checkedIds ? ids.filter((id) => checkedIds.has(id)).length : 0;
 
   return (
-    <div className="overflow-x-auto rounded-lg border bg-card">
-      <Table>
+    // On the list's card (owner, 11 Dec 2026): the rows scroll inside it under
+    // a header that stays, so the card's filters stay in view down the list.
+    <div data-slot="action-table">
+      <Table stickyHeader scrollHint>
         <TableHeader>
           <TableRow>
+            {checkedIds && onCheckedChange && (
+              <TableHead className="w-10 pe-0">
+                <Checkbox
+                  aria-label={t('bulk.selectAll')}
+                  data-action="actions.selectAll"
+                  checked={ticked === 0 ? false : ticked === ids.length ? true : 'indeterminate'}
+                  onCheckedChange={(checked) => onCheckedChange(ids, checked === true)}
+                />
+              </TableHead>
+            )}
             <TableHead className="text-xs">{t('table.action')}</TableHead>
-            <TableHead className="text-xs">{t('table.priority')}</TableHead>
+            <SortHead
+              column="priority"
+              label={t('table.priority')}
+              sort={sort}
+              onSortChange={onSortChange}
+            />
             <TableHead className="text-xs">{t('table.status')}</TableHead>
+            {showResult && <TableHead className="text-xs">{t('table.result')}</TableHead>}
             <TableHead className="text-xs">{t('table.assignee')}</TableHead>
             <TableHead className="text-xs">{t('table.dueDate')}</TableHead>
-            <TableHead className="text-xs">{t('table.updated')}</TableHead>
+            <SortHead
+              column="updated"
+              label={t('table.updated')}
+              sort={sort}
+              onSortChange={onSortChange}
+            />
             {withMenu && (
               <TableHead className={MENU_CELL}>
                 <span className="sr-only">{t('table.actions')}</span>
@@ -403,10 +589,26 @@ export function ActionTable({
         </TableHeader>
         <TableBody>
           {actions.map((action) => {
-            const texts = actionTexts(action, tTexts);
+            const texts = actionTexts(shownAction(action), tTexts);
             const tags = actionContextTags(action, t);
             return (
-              <TableRow key={action.id} className="cursor-pointer" onClick={() => onSelect(action)}>
+              <TableRow
+                key={action.id}
+                className="cursor-pointer"
+                data-state={checkedIds?.has(action.id) ? 'selected' : undefined}
+                onClick={() => onSelect(action)}
+              >
+                {checkedIds && onCheckedChange && (
+                  // Ticking a box doesn't open the drawer.
+                  <TableCell className="w-10 pe-0" onClick={(e) => e.stopPropagation()}>
+                    <Checkbox
+                      aria-label={t('bulk.selectRow', { title: texts.title })}
+                      data-action="actions.select"
+                      checked={checkedIds.has(action.id)}
+                      onCheckedChange={(checked) => onCheckedChange([action.id], checked === true)}
+                    />
+                  </TableCell>
+                )}
                 <TableCell className="max-w-[380px]">
                   <div className="flex items-start gap-3">
                     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border bg-muted/40">
@@ -419,6 +621,10 @@ export function ActionTable({
                     <div className="min-w-0">
                       <div className="flex min-w-0 items-center gap-1">
                         <p className="truncate text-sm font-medium">{texts.title}</p>
+                        {newIds?.has(action.id) && <NewMark />}
+                        <PageDot
+                          dot={pickDot(actionDots(action, action.dotFacts, today), viewer)}
+                        />
                         <AskAboutThis
                           reference={{ type: 'task', id: action.id, label: texts.title }}
                           className="shrink-0"
@@ -431,7 +637,12 @@ export function ActionTable({
                         />
                       </div>
                       <p className="truncate text-xs text-muted-foreground">{texts.description}</p>
-                      <div className="mt-1 flex flex-wrap gap-1">
+                      <div className="mt-1 flex flex-wrap items-center gap-1">
+                        {/* Its number, as Chat names it ("AC-251"): kept whole when the row is narrow. */}
+                        <span className="whitespace-nowrap text-[10px] tabular-nums text-muted-foreground">
+                          {actionCode(action)}
+                        </span>
+                        <SourceBadge action={action} hideManual />
                         <Badge variant="outline" className="text-[10px]">
                           {tCategories(action.category)}
                         </Badge>
@@ -440,19 +651,24 @@ export function ActionTable({
                             {tag}
                           </Badge>
                         ))}
-                        <RemovedNote payload={action.payload ?? {}} />
+                        <RemovedNote action={action} />
                       </div>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <PriorityBadge score={action.priorityScore} level={action.priorityLevel} />
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <PriorityBadge score={action.priorityScore} level={action.priorityLevel} />
+                    <LowConfidenceTag confidence={action.priorityReason?.confidence} />
+                    <PastResultTag reason={action.priorityReason} />
+                  </div>
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap items-center gap-1">
                     <ActionStatusBadge status={action.status} />
-                    {isStale(action) && <StalePill />}
+                    <ProofTagBadge tag={proofs?.[action.id]} />
                   </div>
+                  <StaleHint action={action} />
                   {action.taskTotal > 0 && (
                     <div className="mt-1.5 w-24">
                       <p className="text-[10px] text-muted-foreground">
@@ -472,12 +688,31 @@ export function ActionTable({
                     </div>
                   )}
                 </TableCell>
+                {showResult && (
+                  <TableCell data-slot="action-result" className="text-xs">
+                    {action.status === 'completed' && action.outcome ? (
+                      <span
+                        className={cn(
+                          action.outcome === 'improved'
+                            ? 'font-medium text-emerald-700 dark:text-emerald-400'
+                            : action.outcome === 'declined'
+                              ? 'font-medium text-red-700 dark:text-red-400'
+                              : 'text-muted-foreground',
+                        )}
+                      >
+                        {tOutcome(action.outcome)}
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
+                )}
                 <TableCell>
                   <AssigneeAvatar assignee={action.assignee} />
                 </TableCell>
                 <TableCell className="text-xs tabular-nums text-muted-foreground">
                   {action.dueDate
-                    ? new Date(`${action.dueDate}T00:00:00Z`).toLocaleDateString('en-US', {
+                    ? new Date(`${action.dueDate}T00:00:00Z`).toLocaleDateString(locale, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',

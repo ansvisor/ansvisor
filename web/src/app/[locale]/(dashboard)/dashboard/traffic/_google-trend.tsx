@@ -1,13 +1,15 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { intlLocaleOf } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatTrafficBucketDate, GoogleTrendChart } from './_charts';
 import { googleTrend, googleTrendDays } from '@/lib/traffic-google-trend';
 import { type TrafficGoogleTrend, type TrafficTrendPoint } from '@/lib/actions/traffic';
 import { getTrafficGoogleTrend } from '@/lib/traffic-reads';
+import { fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
 
 /** Search Console's part when it isn't connected: no clicks, no days. */
@@ -41,6 +43,7 @@ export function GoogleTrendView({
   onShowWeek: () => void;
 }) {
   const t = useTranslations('traffic.trend.google');
+  const locale = intlLocaleOf(useLocale());
   const days = useMemo(() => googleTrendDays(trend, rangeStart), [trend, rangeStart]);
   const since = days?.[0];
   const until = days?.[days.length - 1];
@@ -48,7 +51,11 @@ export function GoogleTrendView({
   // The loaded data carries the request it answers, so a new range never
   // draws the previous one's Google line.
   const [loaded, setLoaded] = useState<{ key: string; data: TrafficGoogleTrend | null } | null>(
-    null,
+    () =>
+      fromKeptRead('googleTrend', [brandId, since, until], (data: TrafficGoogleTrend) => ({
+        key,
+        data,
+      })),
   );
 
   useEffect(() => {
@@ -93,7 +100,7 @@ export function GoogleTrendView({
       : !view.hasGoogle
         ? t('noClicks')
         : view.googleUntil
-          ? t('until', { day: formatTrafficBucketDate(view.googleUntil) })
+          ? t('until', { day: formatTrafficBucketDate(view.googleUntil, { locale }) })
           : null;
 
   return (

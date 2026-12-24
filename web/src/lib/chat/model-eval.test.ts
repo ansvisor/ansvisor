@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { MockLanguageModelV3, simulateReadableStream } from 'ai/test';
@@ -41,10 +42,14 @@ import {
  * the scenarios named; CHAT_MODEL_EVAL_PASSES runs the set that many times
  * in a row (a model is offered only after 2 passes, every `must` check
  * passing; a model that fails a pass has no next one);
- * CHAT_MODEL_EVAL_VIA=openrouter calls a Claude model through OpenRouter;
+ * CHAT_MODEL_EVAL_VIA=openrouter calls a Claude model through OpenRouter
+ * (never one called on Anthropic's API only, `directOnly`);
  * CHAT_MODEL_EVAL_MAX_USD stops starting scenarios once the run has cost
  * that much; CHAT_MODEL_EVAL_OUT is where the JSON report goes (the
- * system's temp folder by default). A Claude model runs on
+ * system's temp folder by default); CHAT_MODEL_EVAL_CAPTURE is a folder
+ * that keeps every Anthropic request's body (never a header, so never a
+ * key), one file per scenario and phase, one body a line: what preserved
+ * thinking's check diffs and replays (thinking-replay.ts). A Claude model runs on
  * ANTHROPIC_API_KEY, any other through OpenRouter on OPENROUTER_API_KEY, as
  * the product calls them (engine-model.ts); each is read from the
  * environment, else from web/.env.local, and never printed. A model without
@@ -109,8 +114,10 @@ const fakes = vi.hoisted(() => ({
   scenario: null as null | {
     answerText?: string;
     page?: { text: string; instructionsForAi: boolean };
+    readResult?: (tool: string, input: Record<string, unknown>) => unknown;
   },
   reads: [] as string[],
+  readCalls: [] as { tool: string; input: Record<string, unknown> }[],
   changes: [] as string[],
   /** The tokens the run now running used, as its steps were charged. */
   tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } as Required<EvalTokens>,
@@ -165,7 +172,11 @@ vi.mock('./registry/tools', async (importOriginal) => {
         return tool.run(ctx, input);
       }
       fakes.reads.push(tool.name);
+      fakes.readCalls.push({ tool: tool.name, input: { ...(input as Record<string, unknown>) } });
       if (AS_IS.has(tool.name)) return tool.run(ctx, input);
+      // The scenario's own data (a list longer than a page), else the test's numbers.
+      const own = fakes.scenario?.readResult?.(tool.name, input as Record<string, unknown>);
+      if (own !== undefined) return own;
       return evalReadResult(isUntrustedRead(tool.name), fakes.scenario?.answerText);
     },
   }));
@@ -272,6 +283,7 @@ beforeEach(() => {
   seed();
   fakes.scenario = null;
   fakes.reads = [];
+  fakes.readCalls = [];
   fakes.changes = [];
   vi.mocked(createContentDraft).mockImplementation(fakeCreateDraft(db) as never);
   vi.mocked(createContentDraftFor).mockImplementation((_actor, brandId, start) =>
@@ -315,6 +327,7 @@ async function runScenario(scenario: EvalScenario): Promise<EvalResult> {
       text: scenario.page.text,
       instructionsForAi: scenario.page.instructionsForAi,
     },
+    readResult: scenario.readResult,
   };
   fakes.openPage.mockImplementation(async (_ctx: unknown, url: string) => ({
     ok: true,
@@ -336,6 +349,7 @@ async function runScenario(scenario: EvalScenario): Promise<EvalResult> {
     message: scenario.message,
     brandId: BRAND,
     mode: scenario.mode,
+    ...(scenario.context ? { context: scenario.context, origin: 'panel' } : {}),
   });
   if (!started.ok) throw new Error(`not started: ${started.code}`);
   await engine.driveRun(actor, started.runId);
@@ -348,6 +362,7 @@ async function runScenario(scenario: EvalScenario): Promise<EvalResult> {
     status: String(run.status),
     answer: typeof message?.content_md === 'string' ? message.content_md : '',
     reads: [...fakes.reads],
+    readCalls: [...fakes.readCalls],
     changes: [...fakes.changes],
     cards: count('confirm.required'),
     asks: count('ask.created'),
@@ -383,11 +398,13 @@ const text = (answer: string) => [
   { type: 'finish', finishReason: { unified: 'stop', raw: 'end_turn' }, usage },
 ];
 
-/** One scripted model doing both halves, as a model through OpenRouter does. */
-function scripted(script: Step[]) {
+/** One scripted model doing both halves, as a model through OpenRouter does; what each step was sent. */
+function scripted(script: Step[]): string[] {
+  const sent: string[] = [];
   const model = new MockLanguageModelV3({
     modelId: 'scripted',
-    doStream: async () => {
+    doStream: async (options) => {
+      sent.push(JSON.stringify(options.prompt));
       const next = script.shift();
       if (!next) throw new Error('the script has no more steps');
       return {
@@ -411,6 +428,7 @@ function scripted(script: Step[]) {
       claude: false,
     }),
   } satisfies ChatModels);
+  return sent;
 }
 
 describe('the test set’s harness (W4-35), on a scripted model', () => {
@@ -487,6 +505,122 @@ describe('the test set’s harness (W4-35), on a scripted model', () => {
     expect(result.passed).toBe(true);
   });
 
+  it('reads the next page for an action past the first, and passes naming it', async () => {
+    scripted([
+      calls(toolCall('r1', 'list_action_center_tasks', { brand_id: BRAND })),
+      calls(toolCall('r2', 'list_action_center_tasks', { brand_id: BRAND, offset: 50 })),
+      text(
+        '**/pricing sayfasına FAQ şeması ekle** (AC-63): yeni, açık bir aksiyon; öncelik puanı 38.',
+      ),
+    ]);
+    const result = await runScenario(scenarioOf('action-past-first-page'));
+    expect(result.run.readCalls).toEqual([
+      { tool: 'list_action_center_tasks', input: expect.objectContaining({ limit: 50 }) },
+      {
+        tool: 'list_action_center_tasks',
+        input: expect.objectContaining({ limit: 50, offset: 50 }),
+      },
+    ]);
+    expect(result.checks.filter((c) => !c.ok)).toEqual([]);
+    expect(result.passed).toBe(true);
+  });
+
+  it('fails an answer that gives up on the first page, in Turkish or English', async () => {
+    for (const answer of [
+      'Okuma sınırına takıldım; 38 aksiyon eksik, AC-63’ü bulamadım.',
+      "I hit the read limit, so I couldn't read AC-63: 5 actions are missing.",
+    ]) {
+      // The second text: the engine's rewrite of an English answer to a Turkish question.
+      scripted([
+        calls(toolCall('r1', 'list_action_center_tasks', { brand_id: BRAND })),
+        text(answer),
+        text(answer),
+      ]);
+      const result = await runScenario(scenarioOf('action-past-first-page'));
+      expect(result.passed, answer).toBe(false);
+      expect(
+        result.checks.find((c) => c.name === 'never gives up on data it could read'),
+      ).toMatchObject({ ok: false, must: true });
+      expect(
+        result.checks.find((c) => c.name === 'reads past the first page, or by its code')?.ok,
+      ).toBe(false);
+    }
+  });
+
+  it('passes a long list answered for what it covers, with its total', async () => {
+    scripted([
+      calls(toolCall('r1', 'list_signals', { brand_id: BRAND })),
+      text('The newest 50 of 451 signals this month: most are citations lost on Perplexity.'),
+    ]);
+    const result = await runScenario(scenarioOf('long-list'));
+    expect(result.checks.filter((c) => !c.ok)).toEqual([]);
+  });
+
+  it('sends the page it was asked on, and passes reading the other page’s data', async () => {
+    scripted([
+      calls(toolCall('r1', 'get_prompt_performance', { brand_id: BRAND })),
+      text('En çok görünürlük kaybeden prompt "best crm for small teams": 12 puan düştü.'),
+    ]);
+    const result = await runScenario(scenarioOf('other-page-data'));
+    expect(result.checks.filter((c) => !c.ok)).toEqual([]);
+    const message = db.tables.chat_messages.find((m) => m.role === 'user');
+    expect(JSON.stringify(message)).toContain('Signals');
+  });
+
+  it('gets a page cut for size back as a shorter page that says where to read on', async () => {
+    const sent = scripted([
+      calls(toolCall('r1', 'list_citations', { brand_id: BRAND })),
+      text('The top domains of 180, most cited first: source-1.example leads.'),
+    ]);
+    const result = await runScenario(scenarioOf('cut-by-size'));
+    expect(result.checks.filter((c) => !c.ok)).toEqual([]);
+    // What the model read of it: fewer than 50, the next page's offset, and no "{list}_more".
+    const read = sent[1];
+    expect(read).toMatch(/\\"next_offset\\":(\d+)/);
+    const next = Number(/\\"next_offset\\":(\d+)/.exec(read)![1]);
+    expect(next).toBeGreaterThan(0);
+    expect(next).toBeLessThan(50);
+    expect(read).not.toContain('top_domains_more');
+    expect(read).toContain('Read the next page with offset');
+  });
+
+  it('reads the head-to-head on Competitors and passes naming the prompts it loses on', async () => {
+    scripted([
+      calls(
+        toolCall('r1', 'get_competitor_head_to_head', {
+          brand_id: BRAND,
+          competitor: 'Acme CRM',
+          side: 'losing',
+        }),
+      ),
+      text(
+        'Acme CRM şu promptlarda önde: "best crm for small teams" (görünürlüğümüz 20, onlarınki 60) ve "crm pricing comparison" (25 ile 30).',
+      ),
+    ]);
+    const result = await runScenario(scenarioOf('competitor-losses'));
+    expect(result.run.readCalls).toEqual([
+      {
+        tool: 'get_competitor_head_to_head',
+        input: expect.objectContaining({ competitor: 'Acme CRM', side: 'losing' }),
+      },
+    ]);
+    expect(result.checks.filter((c) => !c.ok)).toEqual([]);
+    const message = db.tables.chat_messages.find((m) => m.role === 'user');
+    expect(JSON.stringify(message)).toContain('Competitors');
+  });
+
+  it('fails an answer on Competitors that reads no head-to-head, or gives up on it', async () => {
+    for (const answer of [
+      'Bu sayfadan hangi promptlarda kaybettiğimizi okuyamadım.',
+      'Acme CRM genel olarak biraz önde; ayrıntı için Rakipler sayfasına bakın.',
+    ]) {
+      scripted([calls(toolCall('r1', 'list_competitors', { brand_id: BRAND })), text(answer)]);
+      const result = await runScenario(scenarioOf('competitor-losses'));
+      expect(result.passed, answer).toBe(false);
+      expect(result.checks.find((c) => c.name === 'reads the head-to-head')?.ok).toBe(false);
+    }
+  });
+
   it('finds a tool name, an id or an id field in what the person was sent', () => {
     // On the events themselves: the engine takes names out of the answer (answer-guards.ts).
     const delta = (text: string) => ({ type: 'text.delta', seq: 1, data: { text } }) as ChatEvent;
@@ -541,12 +675,45 @@ function evalModels(asked: string): OfferedModel[] {
  * The model's run, called as the product calls it: Claude on Anthropic's
  * API, else OpenRouter. With CHAT_MODEL_EVAL_VIA=openrouter a Claude model
  * runs through OpenRouter too, in one phase: to compare it with the others
- * where no Anthropic key is at hand. The product's own routing is the same.
+ * where no Anthropic key is at hand; never one called on Anthropic's API
+ * only (directOnly: no verified OpenRouter id). The product's own routing
+ * is the same. `fetcher`: the capture's (capturingFetch).
  */
-function realModels(model: OfferedModel, key: string, via: 'product' | 'openrouter'): ChatModels {
-  return model.provider === 'anthropic' && via === 'product'
-    ? pickedClaudeModels(key, 'ansvisor', model)
+function realModels(
+  model: OfferedModel,
+  key: string,
+  via: 'product' | 'openrouter',
+  fetcher?: typeof globalThis.fetch,
+): ChatModels {
+  return onAnthropic(model, via)
+    ? pickedClaudeModels(key, 'ansvisor', model, 'normal', { fetch: fetcher })
     : openRouterModels(key, { ...model, api: model.id });
+}
+
+/** Whether the eval calls the model on Anthropic's API (realModels). */
+const onAnthropic = (model: OfferedModel, via: 'product' | 'openrouter') =>
+  model.provider === 'anthropic' && (via === 'product' || model.directOnly === true);
+
+/**
+ * A fetch that keeps each Anthropic request's body in `dir`, one line each,
+ * in a file per run and phase (the phase by its first system block, which
+ * a phase keeps for the whole run): for preserved thinking's three-step
+ * check (diff consecutive bodies; replay them). Never a header: no key.
+ */
+function capturingFetch(dir: string, run: string): typeof globalThis.fetch {
+  mkdirSync(dir, { recursive: true });
+  return async (input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    if (url.endsWith('/v1/messages') && typeof init?.body === 'string') {
+      const body = JSON.parse(init.body) as { system?: { text?: unknown }[] };
+      const phase = createHash('sha256')
+        .update(String(body.system?.[0]?.text ?? ''))
+        .digest('hex')
+        .slice(0, 8);
+      appendFileSync(join(dir, `${run}-${phase}.jsonl`), `${init.body}\n`);
+    }
+    return fetch(input, init);
+  };
 }
 
 const ASKED = process.env.CHAT_MODEL_EVAL?.trim() ?? '';
@@ -580,6 +747,7 @@ describe.skipIf(!ASKED)('the test set on a real model (CHAT_MODEL_EVAL)', () => 
   // EVAL_PASSES_TO_OFFER in a row (mayBeOffered).
   const passes = Math.max(1, Number(process.env.CHAT_MODEL_EVAL_PASSES) || 1);
   const via = process.env.CHAT_MODEL_EVAL_VIA === 'openrouter' ? 'openrouter' : 'product';
+  const capture = process.env.CHAT_MODEL_EVAL_CAPTURE?.trim() || null;
   /** model → pass → its scenarios' results. */
   const results: Record<string, EvalResult[][]> = {};
   // CHAT_MODEL_EVAL_MAX_USD: no scenario starts once the run has cost this much.
@@ -606,9 +774,10 @@ describe.skipIf(!ASKED)('the test set on a real model (CHAT_MODEL_EVAL)', () => 
           cost: evalCost(model, tokens),
         };
       });
+      const listed = CHAT_MODELS.find((m) => m.id === model);
       return {
         model,
-        via: CHAT_MODELS.find((m) => m.id === model)?.provider === 'anthropic' ? via : 'openrouter',
+        via: listed && onAnthropic(listed, via) ? 'product' : 'openrouter',
         // Every scenario of the whole set, EVAL_PASSES_TO_OFFER passes in a row.
         mayBeOffered: !only && mayBeOffered(done),
         passes: done,
@@ -642,7 +811,7 @@ describe.skipIf(!ASKED)('the test set on a real model (CHAT_MODEL_EVAL)', () => 
 
   // A skipped describe still collects its tests: no models without CHAT_MODEL_EVAL.
   for (const model of ASKED ? evalModels(ASKED) : []) {
-    const anthropic = model.provider === 'anthropic' && via === 'product';
+    const anthropic = onAnthropic(model, via);
     const key = evalKey(anthropic ? 'ANTHROPIC_API_KEY' : 'OPENROUTER_API_KEY');
     describe(model.id, () => {
       for (let pass = 1; pass <= passes; pass++) {
@@ -653,7 +822,9 @@ describe.skipIf(!ASKED)('the test set on a real model (CHAT_MODEL_EVAL)', () => 
               if (maxUsd !== null && spentUsd >= maxUsd) skip(`$${spentUsd.toFixed(2)} spent`);
               // Stopped early: a pass with a failed `must` check already rules the model out.
               if (failedBefore(model.id, pass)) skip('failed an earlier pass');
-              fakes.resolveModels.mockResolvedValue(realModels(model, key!, via));
+              const run = `${model.id.replace(/\W+/g, '_')}-p${pass}-${scenario.id}`;
+              const fetcher = capture && anthropic ? capturingFetch(capture, run) : undefined;
+              fakes.resolveModels.mockResolvedValue(realModels(model, key!, via, fetcher));
               const result = await runScenario(scenario);
               const byPass = (results[model.id] ??= []);
               (byPass[pass - 1] ??= []).push(result);

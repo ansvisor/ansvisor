@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { dbClient } from '@/lib/supabase/scoped';
 import { expandDateToEndOfDay } from '@/lib/dates';
 import {
   classifyDomain,
@@ -9,10 +10,44 @@ import {
   type SourceCategory,
   SOURCE_CATEGORIES,
 } from '@/lib/citations/classify';
+import { readCitationList } from '@/lib/citations/aggregate-reads';
 import { classifyArticleType } from '@/lib/citations/article-type';
+import { readSiteRoles } from '@/lib/citations/site-roles';
+import { isStoreSite } from '@/lib/citations/stores';
 import { scopeDomainArgs, type CitationsSourceScope } from '@/lib/citations/scope';
 import { citationUrlMatchKey, normalizeCitationUrl } from '@/lib/citations/normalize';
 import { rollupDayWindow, runDayWindow, type DayWindow } from '@/lib/citations/rollup-window';
+import { competitorDomainRows, mergedCompetitorDomains } from '@/lib/competitor-merge';
+import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
+import { summarizeCitationPositions, type CitationPositionSummary } from '@/lib/citation-position';
+import { readCitationPositions } from '@/lib/citation-position-read';
+import { previousWindow } from '@/lib/prompt-position-summary';
+import {
+  groupYoutubeUrls,
+  youtubeVideoId,
+  YOUTUBE_DOMAINS,
+  type YoutubePage,
+  type YoutubeVideo,
+} from '@/lib/citations/youtube';
+import {
+  groupSocialUrls,
+  SOCIAL_CHANNEL_IDS,
+  type SocialChannelId,
+  type SocialPage,
+  type SocialPost,
+} from '@/lib/citations/social-channels';
+import {
+  compareDecay,
+  dailySeries,
+  DECAY_WINDOW_DAYS,
+  decayDayWindow,
+  fillDays,
+  hasEnoughTrackingDays,
+  pageDecay,
+  type DecayDay,
+  type DecayResult,
+  type DecayWindow,
+} from '@/lib/citations/decay';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -75,7 +110,15 @@ export interface CitationUrlRow {
 
 export interface CitationsSourceBreakdown {
   category: SourceCategory;
+  /** The type's sites (domains). */
   count: number;
+  /** The citations of those sites. */
+  citations: number;
+  /**
+   * The type's share of the period's citations, as Source classes reads it,
+   * so "You" here is "Yours" there (owner, 12 Dec 2026). It was a share of
+   * the sites: one site of a thousand read as 0.1% beside Yours' 3%.
+   */
   pct: number;
 }
 
@@ -158,6 +201,63 @@ function dailyArgs(brandId: string, filters: CitationsFilters, window: DayWindow
     p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
     p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
   };
+}
+
+// ─── Source classes over time ─────────────────────────────────────────────────
+
+/** Days the Source classes trend covers (owner's mockup, 21 Dec 2026). */
+const CLASS_TREND_DAYS = 30;
+
+export interface CitationClassDay {
+  /** 'YYYY-MM-DD', UTC. */
+  day: string;
+  yours: number;
+  earned: number;
+  social: number;
+  competitor: number;
+  gap: number;
+}
+
+/**
+ * Citations › Source classes over time (00651): each day's citations by
+ * class over the 30 days ending with the selected range, under its platform,
+ * country and topic filters. The page sends the domains of Yours,
+ * Competitor, Gap and Social as it classified them for the card; every
+ * other domain is Earned, with the window's last day. Days without citations
+ * are left out. Null before 00651 is applied (PGRST202).
+ */
+export async function getCitationClassTrend(
+  brandId: string,
+  filters: CitationsFilters,
+  classes: { yours: string[]; competitor: string[]; gap: string[]; social: string[] },
+): Promise<{ dayTo: string; days: CitationClassDay[] } | null> {
+  const supabase = await dbClient();
+  const window = await rollupWindow(supabase, brandId, filters);
+  const dayTo = window?.dayTo ?? new Date().toISOString().slice(0, 10);
+  const from = new Date(`${dayTo}T00:00:00Z`);
+  from.setUTCDate(from.getUTCDate() - (CLASS_TREND_DAYS - 1));
+  const dayFrom = from.toISOString().slice(0, 10);
+  const { data, error } = await supabase.rpc('citation_classes_by_day_daily', {
+    ...dailyArgs(brandId, filters, { dayFrom, dayTo }),
+    p_day_from: dayFrom,
+    p_day_to: dayTo,
+    p_yours: classes.yours,
+    p_competitor: classes.competitor,
+    p_gap: classes.gap,
+    p_social: classes.social,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  const num = (v: unknown) => Number(v) || 0;
+  const days = (Array.isArray(data) ? (data as Record<string, unknown>[]) : []).map((d) => ({
+    day: String(d.day ?? ''),
+    yours: num(d.yours),
+    earned: num(d.earned),
+    social: num(d.social),
+    competitor: num(d.competitor),
+    gap: num(d.gap),
+  }));
+  return { dayTo, days };
 }
 
 // ─── Main action ──────────────────────────────────────────────────────────────
@@ -245,11 +345,14 @@ export async function getCitationsOverview(
   brandId: string,
   filters: CitationsFilters,
 ): Promise<CitationsOverview> {
-  const supabase = await createClient();
+  // dbClient: the person's own client; the Visibility result cache runs it
+  // with the service role, after its own brand check (lib/visibility-cache).
+  const supabase = await dbClient();
 
   const [{ data: brandDomainRows }, { data: competitorRows }, window] = await Promise.all([
     supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
-    supabase.from('competitors').select('domain').eq('brand_id', brandId),
+    // With the merged ones' (00543): the kept competitor's sites too.
+    competitorDomainRows(supabase, brandId),
     rollupWindow(supabase, brandId, filters),
   ]);
 
@@ -267,18 +370,59 @@ export async function getCitationsOverview(
     ? null
     : overviewArgs(brandId, filters, await resolveTopicPromptIds(supabase, filters));
   const daily = window ? dailyArgs(brandId, filters, window) : null;
+  // Every domain: PostgREST answers at most 1000 rows, and a page past the
+  // largest brands' top 1000 used to vanish, capping Unique domains, the
+  // citations total and Source types at that slice. The *_json functions
+  // (00569) return the whole list as one value, so the aggregate runs once;
+  // before 00569 is applied, the rows are read page by page, ordered to the
+  // last key so a page never repeats or skips a domain.
   const readDomains = () =>
-    daily
-      ? supabase.rpc('citations_domains_daily', daily)
-      : supabase.rpc('citations_domains', rawArgs!);
+    readCitationList<DomainAggRow>({
+      jsonFunction: daily ? 'citations_domains_daily_json' : 'citations_domains_json',
+      json: () =>
+        daily
+          ? supabase.rpc('citations_domains_daily_json', daily)
+          : supabase.rpc('citations_domains_json', rawArgs!),
+      page: (from, to) =>
+        (daily
+          ? supabase.rpc('citations_domains_daily', daily)
+          : supabase.rpc('citations_domains', rawArgs!)
+        )
+          .order('total_citations', { ascending: false })
+          .order('domain', { ascending: true })
+          .range(from, to),
+    }).then(
+      (data) => ({ data, error: null }),
+      (err: Error) => ({ data: null, error: { message: err.message } }),
+    );
   const readStats = () =>
     daily
       ? supabase.rpc('citations_window_stats_daily', daily)
       : supabase.rpc('citations_window_stats', rawArgs!);
-  const readUrls = (extra: { p_domains?: string[]; p_exclude_domains?: string[] } = {}) =>
-    daily
-      ? supabase.rpc('citations_urls_daily', { ...daily, p_limit: CITATIONS_URL_LIMIT, ...extra })
-      : supabase.rpc('citations_urls', { ...rawArgs!, p_limit: CITATIONS_URL_LIMIT, ...extra });
+  // The top CITATIONS_URL_LIMIT URLs, which PostgREST would cut to 1000.
+  const readUrls = (extra: { p_domains?: string[]; p_exclude_domains?: string[] } = {}) => {
+    const args = daily
+      ? { ...daily, p_limit: CITATIONS_URL_LIMIT, ...extra }
+      : { ...rawArgs!, p_limit: CITATIONS_URL_LIMIT, ...extra };
+    return readCitationList<UrlAggRow>({
+      jsonFunction: daily ? 'citations_urls_daily_json' : 'citations_urls_json',
+      // Literal names in each branch: the subscription guard's scan reads the
+      // function name to tell a read from a write.
+      json: () =>
+        daily
+          ? supabase.rpc('citations_urls_daily_json', args)
+          : supabase.rpc('citations_urls_json', args),
+      page: (from, to) =>
+        (daily ? supabase.rpc('citations_urls_daily', args) : supabase.rpc('citations_urls', args))
+          .order('total_citations', { ascending: false })
+          .order('url', { ascending: true })
+          .range(from, to),
+      maxRows: CITATIONS_URL_LIMIT,
+    }).then(
+      (data) => ({ data, error: null }),
+      (err: Error) => ({ data: null, error: { message: err.message } }),
+    );
+  };
   const scoped = Boolean(filters.sourceScope && filters.sourceScope !== 'all');
 
   // A scope is resolved from the classified domain list, so a scoped URL query
@@ -352,16 +496,20 @@ export async function getCitationsOverview(
 
   const citations = rows.reduce((sum, row) => sum + row.totalCitations, 0);
 
-  const categoryCounts = new Map<SourceCategory, number>();
+  const categoryCounts = new Map<SourceCategory, { sites: number; citations: number }>();
   for (const row of rows) {
-    categoryCounts.set(row.category, (categoryCounts.get(row.category) ?? 0) + 1);
+    const entry = categoryCounts.get(row.category) ?? { sites: 0, citations: 0 };
+    entry.sites += 1;
+    entry.citations += row.totalCitations;
+    categoryCounts.set(row.category, entry);
   }
   const sourceTypeBreakdown: CitationsSourceBreakdown[] = SOURCE_CATEGORIES.map((category) => {
-    const count = categoryCounts.get(category) ?? 0;
+    const entry = categoryCounts.get(category) ?? { sites: 0, citations: 0 };
     return {
       category,
-      count,
-      pct: rows.length > 0 ? Math.round((count / rows.length) * 1000) / 10 : 0,
+      count: entry.sites,
+      citations: entry.citations,
+      pct: citations > 0 ? Math.round((entry.citations / citations) * 1000) / 10 : 0,
     };
   }).filter((b) => b.count > 0);
 
@@ -395,6 +543,39 @@ async function resolveTopicPromptIds(
   const ids = ((data ?? []) as { id: string }[]).map((p) => p.id);
   // An empty result must exclude everything rather than filter nothing.
   return ids.length > 0 ? ids : ['00000000-0000-0000-0000-000000000000'];
+}
+
+// ─── Citation position (#3646) ──────────────────────────────────────────────
+
+/**
+ * Citations › Citation position: the average rank of the brand's first source
+ * among its answers' sources over the page's window and filters, with the
+ * change against the period of the same length before (none for All time),
+ * and per platform. Through the member's session: the function checks brand
+ * access. Answers stored before 00662 have no rank and don't count.
+ */
+export async function getCitationPositionSummary(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<CitationPositionSummary> {
+  const supabase = await dbClient();
+  const { from, to } = resolveDateRange(filters);
+  const end = expandDateToEndOfDay(to) ?? new Date().toISOString();
+  const start = from ? new Date(Date.parse(from)).toISOString() : new Date(0).toISOString();
+  const before = from ? previousWindow({ from: start, to: end }) : null;
+  const promptIds =
+    (await resolveTopicPromptIds(supabase, filters)) ??
+    (filters.promptIds && filters.promptIds.length > 0 ? filters.promptIds : null);
+  const rows = await readCitationPositions(supabase, {
+    brandId,
+    from: start,
+    to: end,
+    prevFrom: before?.from ?? null,
+    models: modelFilterList(filters.platforms),
+    regions: filters.regions ?? null,
+    promptIds,
+  });
+  return summarizeCitationPositions(rows);
 }
 
 // ─── Competitor Gaps (#300) ─────────────────────────────────────────────────
@@ -465,7 +646,9 @@ export async function getCitationGaps(
   brandId: string,
   filters: CitationsFilters,
 ): Promise<CitationGaps> {
-  const supabase = await createClient();
+  // dbClient: the person's own client; Chat's read runs it with the service role
+  // (asService), which the gap functions let through since 00541.
+  const supabase = await dbClient();
 
   const [{ data: brandDomainRows }, { data: competitorRows }, window] = await Promise.all([
     supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
@@ -480,7 +663,13 @@ export async function getCitationGaps(
     name: string;
     domain: string;
   }>;
-  const competitorDomains = competitorList.map((c) => normalizeDomain(c.domain)).filter(Boolean);
+  // With the merged ones' (00543): the kept competitor's sites too.
+  const competitorDomains = [
+    ...competitorList.map((c) => c.domain),
+    ...(await mergedCompetitorDomains(supabase, brandId)),
+  ]
+    .map((domain) => normalizeDomain(domain))
+    .filter(Boolean);
   const competitorNameById = new Map(
     competitorList.map((c) => [c.id, (c.name || '').trim() || 'Competitor']),
   );
@@ -593,6 +782,997 @@ export async function getCitationGaps(
     totalAnswers > 0 && ourAnswerCount / totalAnswers < GAP_LOW_VISIBILITY_RATIO;
 
   return { gapDomains, byCompetitor, competitors, ourAnswerCount, totalAnswers, lowVisibility };
+}
+
+// ─── Outreach list (growth plan items 13–14) ─────────────────────────────────
+
+/** A page of an outreach site, cited in that many of the site's answers. */
+export interface CitationOutreachPage {
+  url: string;
+  title: string;
+  answers: number;
+}
+
+/** A prompt an outreach site was cited on, in that many of its answers. */
+export interface CitationOutreachPrompt {
+  id: string;
+  text: string;
+  answers: number;
+}
+
+/**
+ * A third-party site AI answers cite when they name a competitor and leave
+ * the brand out, and never where the brand is (Competitor Gaps' rule).
+ */
+export interface CitationOutreachRow {
+  domain: string;
+  category: SourceCategory;
+  /** Answers citing it that name a competitor and not the brand. */
+  answers: number;
+  /** When one of those answers was last given; null when none is left to read. */
+  lastSeen: string | null;
+  /** The competitors those answers name. */
+  competitors: string[];
+  /** Its pages cited most (20 at most), and how many it has in all. */
+  pages: CitationOutreachPage[];
+  pageCount: number;
+  /** The prompts it was cited on most (20 at most), and how many in all. */
+  prompts: CitationOutreachPrompt[];
+  promptCount: number;
+}
+
+export interface CitationOutreach {
+  rows: CitationOutreachRow[];
+  /** Sites that qualify in all, stores left out; the list stops at OUTREACH_MAX_ROWS. */
+  total: number;
+  /** Stores, marketplaces and companies' own sites left out of the list (stores.ts). */
+  stores: number;
+}
+
+const OUTREACH_MAX_ROWS = 200;
+
+interface OutreachDbRow {
+  domain: string;
+  answers: number;
+  last_seen: string | null;
+  competitors: string[] | null;
+  pages: unknown;
+  page_count: number;
+  prompts: unknown;
+  prompt_count: number;
+  total_domains: number;
+}
+
+/** The function's jsonb lists, read defensively: an entry without its key is dropped. */
+function outreachPages(value: unknown): CitationOutreachPage[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    const page = entry as { url?: unknown; title?: unknown; answers?: unknown };
+    if (typeof page?.url !== 'string' || !page.url) return [];
+    return [
+      {
+        url: page.url,
+        title: typeof page.title === 'string' ? page.title : '',
+        answers: Number(page.answers ?? 0),
+      },
+    ];
+  });
+}
+
+function outreachPrompts(value: unknown): CitationOutreachPrompt[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    const prompt = entry as { id?: unknown; text?: unknown; answers?: unknown };
+    if (typeof prompt?.id !== 'string' || typeof prompt.text !== 'string') return [];
+    return [{ id: prompt.id, text: prompt.text, answers: Number(prompt.answers ?? 0) }];
+  });
+}
+
+/**
+ * The Citations Outreach list: the third-party sites AI answers cite next to
+ * a competitor and never next to the brand, with their pages, the prompts
+ * they were cited on, the competitors named, the answers and when last seen
+ * (citation_outreach, 00601). Only what the answers cite: no contact details.
+ *
+ * The sites are Competitor Gaps' (the same rule and daily rollups), over the
+ * same whole UTC days as the other tabs; a single-prompt filter, or 24h before
+ * the brand's first completed run, reads the days the filters cover. Read as
+ * the member: the function checks the brand is theirs.
+ */
+export async function getCitationOutreach(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<CitationOutreach> {
+  const supabase = await dbClient();
+
+  const [{ data: brandDomainRows }, { data: competitorRows }, window] = await Promise.all([
+    supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
+    // With the merged ones' (00543): the kept competitor's sites too.
+    competitorDomainRows(supabase, brandId),
+    rollupWindow(supabase, brandId, filters),
+  ]);
+  const brandDomains = (brandDomainRows ?? [])
+    .map((r) => normalizeDomain((r as { domain: string }).domain))
+    .filter(Boolean);
+  const competitorDomains = (competitorRows ?? [])
+    .map((r) => normalizeDomain(r.domain))
+    .filter(Boolean);
+
+  // Days, as the rollups read them; without a rollup window, the days the
+  // filters' own range covers.
+  let days: DayWindow;
+  if (window) {
+    days = window;
+  } else {
+    const { from, to } = resolveDateRange(filters);
+    days = { dayFrom: from?.slice(0, 10), dayTo: to?.slice(0, 10) };
+  }
+
+  const { data, error } = await supabase.rpc('citation_outreach', {
+    p_brand_id: brandId,
+    p_day_from: days.dayFrom,
+    p_day_to: days.dayTo,
+    p_models: modelFilterList(filters.platforms) ?? undefined,
+    p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+    p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+    p_prompt_ids: filters.promptIds && filters.promptIds.length > 0 ? filters.promptIds : undefined,
+    p_brand_domains: brandDomains,
+    p_competitor_domains: competitorDomains,
+    p_min_answers: GAP_MIN_COMPETITOR_ANSWERS,
+    p_limit: OUTREACH_MAX_ROWS,
+  });
+  if (error) throw new Error(error.message);
+
+  const dbRows = (data as OutreachDbRow[] | null) ?? [];
+  const classifyCtx = { brandDomains, competitorDomains };
+  const listed: CitationOutreachRow[] = dbRows.map((row) => ({
+    domain: row.domain,
+    category: classifyDomain(row.domain, classifyCtx),
+    answers: Number(row.answers),
+    lastSeen: row.last_seen ?? null,
+    competitors: row.competitors ?? [],
+    pages: outreachPages(row.pages),
+    pageCount: Number(row.page_count),
+    prompts: outreachPrompts(row.prompts),
+    promptCount: Number(row.prompt_count),
+  }));
+
+  // Stores, marketplaces and companies' own sites won't list the brand: not
+  // sites to reach out to (stores.ts). Known from the roles the source
+  // signals already read, or the pages cited: nothing new is read or paid for.
+  const roles = await readSiteRoles(
+    listed.filter((row) => row.category === 'other').map((row) => row.domain),
+  );
+  const rows = listed.filter(
+    (row) =>
+      !isStoreSite({ category: row.category, role: roles.get(row.domain), pages: row.pages }),
+  );
+  const stores = listed.length - rows.length;
+  // Only the sites read can be checked: the total leaves out the stores among them.
+  const total = Math.max(rows.length, Number(dbRows[0]?.total_domains ?? 0) - stores);
+
+  return { rows, total, stores };
+}
+
+// ─── YouTube (#3535) ──────────────────────────────────────────────────────────
+
+/** The YouTube addresses read for the view: past them the long tail is a cited-once video. */
+const YOUTUBE_URL_LIMIT = 2000;
+
+export interface CitationYoutube {
+  /** Cited videos, folded across their addresses, most cited first. */
+  videos: YoutubeVideo[];
+  /** Cited YouTube pages that show no video: channels, playlists, searches. */
+  pages: YoutubePage[];
+  totals: {
+    /** Citations of every YouTube address read. */
+    citations: number;
+    /** Answers in the window, for each video's share. */
+    results: number;
+  };
+}
+
+/**
+ * Citations › YouTube (#3535): the YouTube videos AI answers cite under the
+ * tab's filters, each folded from its `watch?v=`, `youtu.be/`, `shorts/` and
+ * `embed/` addresses to its video id. Read from the stored citations only,
+ * through the same URL list the URLs tab reads (citations_urls(_daily),
+ * narrowed to YouTube's hosts), as the member: the function checks the brand
+ * is theirs. No call to YouTube and no model.
+ */
+export async function getCitationYoutube(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<CitationYoutube> {
+  const supabase = await dbClient();
+  const window = await rollupWindow(supabase, brandId, filters);
+  const rawArgs = window
+    ? null
+    : overviewArgs(brandId, filters, await resolveTopicPromptIds(supabase, filters));
+  const daily = window ? dailyArgs(brandId, filters, window) : null;
+  const args = {
+    ...(daily ?? rawArgs!),
+    p_limit: YOUTUBE_URL_LIMIT,
+    p_domains: [...YOUTUBE_DOMAINS],
+  };
+
+  const [urlRows, statsRes] = await Promise.all([
+    readCitationList<UrlAggRow>({
+      jsonFunction: daily ? 'citations_urls_daily_json' : 'citations_urls_json',
+      // Literal names in each branch: the subscription guard's scan reads the
+      // function name to tell a read from a write.
+      json: () =>
+        daily
+          ? supabase.rpc('citations_urls_daily_json', args)
+          : supabase.rpc('citations_urls_json', args),
+      page: (from, to) =>
+        (daily ? supabase.rpc('citations_urls_daily', args) : supabase.rpc('citations_urls', args))
+          .order('total_citations', { ascending: false })
+          .order('url', { ascending: true })
+          .range(from, to),
+      maxRows: YOUTUBE_URL_LIMIT,
+    }),
+    daily
+      ? supabase.rpc('citations_window_stats_daily', daily)
+      : supabase.rpc('citations_window_stats', rawArgs!),
+  ]);
+  if (statsRes.error) throw new Error(statsRes.error.message);
+  const stats = (statsRes.data as { results: number }[] | null)?.[0];
+
+  const { videos, pages } = groupYoutubeUrls(
+    urlRows.map((row) => ({
+      url: row.url,
+      title: row.title,
+      totalCitations: Number(row.total_citations),
+      resultsCiting: Number(row.results_citing),
+      models: row.models ?? [],
+    })),
+  );
+  const citations =
+    videos.reduce((sum, v) => sum + v.citations, 0) +
+    pages.reduce((sum, p) => sum + p.citations, 0);
+  return { videos, pages, totals: { citations, results: Number(stats?.results ?? 0) } };
+}
+
+/** The prompts a video is cited on, under the tab's filters. */
+export interface CitationYoutubePrompt {
+  promptId: string;
+  promptText: string;
+  /** Answers to it citing the video. */
+  answers: number;
+}
+
+/** The prompts listed under a video. */
+const YOUTUBE_PROMPT_LIMIT = 10;
+
+/**
+ * Citations › YouTube: the prompts one video is cited on most (#3535), read
+ * when its row is opened. The brand's stored YouTube addresses
+ * (citation_url_candidates) are folded to their video id here, with the same
+ * function the list uses, and the ones that show this video go to
+ * citation_url_occurrences under the tab's filters. Both functions check the
+ * brand is the member's; an id that matches nothing reads as no prompts.
+ */
+export async function getCitationYoutubePrompts(
+  brandId: string,
+  videoId: string,
+  filters: CitationsFilters,
+): Promise<CitationYoutubePrompt[]> {
+  const supabase = await dbClient();
+
+  interface CandidateRow {
+    id: number;
+    url: string;
+  }
+  const candidates = await Promise.all(
+    YOUTUBE_DOMAINS.map((domain) =>
+      readAllRpcRows<CandidateRow>((from, to) =>
+        supabase
+          .rpc('citation_url_candidates', { p_brand_id: brandId, p_domain: domain })
+          .order('id', { ascending: true })
+          .range(from, to),
+      ),
+    ),
+  );
+  const urlIds = candidates
+    .flat()
+    .filter((row) => youtubeVideoId(row.url) === videoId)
+    .map((row) => row.id);
+  if (urlIds.length === 0) return [];
+
+  const args = {
+    ...overviewArgs(brandId, filters, await resolveTopicPromptIds(supabase, filters)),
+    p_url_ids: urlIds,
+  };
+  const occurrences = await readAllRpcRows<{
+    result_id: string;
+    prompt_id: string;
+    prompt_text: string | null;
+  }>((from, to) =>
+    supabase
+      .rpc('citation_url_occurrences', args)
+      .order('result_id', { ascending: true })
+      .range(from, to),
+  );
+
+  const prompts = new Map<string, CitationYoutubePrompt>();
+  for (const row of occurrences) {
+    if (!row.prompt_id) continue;
+    const entry = prompts.get(row.prompt_id) ?? {
+      promptId: row.prompt_id,
+      promptText: row.prompt_text ?? '',
+      answers: 0,
+    };
+    entry.answers += 1;
+    prompts.set(row.prompt_id, entry);
+  }
+  return [...prompts.values()]
+    .sort((a, b) => b.answers - a.answers || a.promptText.localeCompare(b.promptText))
+    .slice(0, YOUTUBE_PROMPT_LIMIT);
+}
+
+// ─── Social (#3647) ───────────────────────────────────────────────────────────
+
+/** The social addresses read for the view: past them the long tail is a cited-once post. */
+const SOCIAL_URL_LIMIT = 3000;
+/** Domains a channel map may carry: the page sends the ones it saw cited. */
+const SOCIAL_DOMAIN_LIMIT = 500;
+/** Days of each channel's trend line, and as many before them for its change. */
+const SOCIAL_TREND_DAYS = 30;
+
+/** A channel's (or community's) citations over the trend window. */
+export interface CitationSocialTrend {
+  /** Citations per day, oldest first, SOCIAL_TREND_DAYS of them. */
+  days: number[];
+  /** Citations over those days. */
+  last: number;
+  /** Citations over as many days before them. */
+  previous: number;
+}
+
+/** Of the answers citing a channel, those naming the brand and each competitor. */
+export interface CitationSocialShare {
+  answers: number;
+  brand: number;
+  /** By competitor id. */
+  competitors: Record<string, number>;
+}
+
+export interface CitationSocial {
+  /** Cited posts across the channels, folded across their addresses, most cited first. */
+  posts: SocialPost[];
+  /** Cited pages without a post: profiles, companies, communities. */
+  pages: SocialPage[];
+  /** Per channel id; null before 00664 is applied. */
+  trends: Record<string, CitationSocialTrend> | null;
+  /**
+   * Per channel id, over the range; null before 00664, or when a filter needs
+   * the raw answers (a single prompt, the latest run with none recorded).
+   */
+  shares: Record<string, CitationSocialShare> | null;
+  /** Per Reddit community, lowercased; null before 00664. */
+  communityTrends: Record<string, CitationSocialTrend> | null;
+  /** The brand's competitors, for the shares' names. */
+  competitors: Array<{ id: string; name: string }>;
+}
+
+/** The channel map the page sends, kept to known channels and domain-shaped strings. */
+function socialChannelMap(raw: unknown): Record<string, string[]> {
+  const map: Record<string, string[]> = {};
+  if (!raw || typeof raw !== 'object') return map;
+  let count = 0;
+  for (const id of SOCIAL_CHANNEL_IDS) {
+    const list = (raw as Record<string, unknown>)[id];
+    if (!Array.isArray(list)) continue;
+    const domains = [
+      ...new Set(
+        list
+          .filter((d): d is string => typeof d === 'string')
+          .map((d) => normalizeDomain(d))
+          .filter((d) => /^[a-z0-9.-]+\.[a-z0-9-]+$/.test(d)),
+      ),
+    ].slice(0, Math.max(0, SOCIAL_DOMAIN_LIMIT - count));
+    count += domains.length;
+    if (domains.length > 0) map[id] = domains;
+  }
+  return map;
+}
+
+/** The days of a trend window, ending dayTo, oldest first. */
+function trendDays(dayTo: string, count: number): string[] {
+  const end = new Date(`${dayTo}T00:00:00Z`);
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(end);
+    d.setUTCDate(d.getUTCDate() - (count - 1 - i));
+    return d.toISOString().slice(0, 10);
+  });
+}
+
+/** Rows of one key's citations per day, folded to trend lines. */
+function foldTrends(
+  rows: Array<{ key: string; day: string; citations: number }>,
+  days: string[],
+): Record<string, CitationSocialTrend> {
+  const index = new Map(days.map((day, i) => [day, i]));
+  const series = new Map<string, number[]>();
+  for (const row of rows) {
+    const i = index.get(String(row.day).slice(0, 10));
+    if (i === undefined || !row.key) continue;
+    let list = series.get(row.key);
+    if (!list) {
+      list = days.map(() => 0);
+      series.set(row.key, list);
+    }
+    list[i] += Number(row.citations) || 0;
+  }
+  const split = days.length - SOCIAL_TREND_DAYS;
+  const out: Record<string, CitationSocialTrend> = {};
+  for (const [key, list] of series) {
+    const recent = list.slice(split);
+    out[key] = {
+      days: recent,
+      last: recent.reduce((a, b) => a + b, 0),
+      previous: list.slice(0, split).reduce((a, b) => a + b, 0),
+    };
+  }
+  return out;
+}
+
+/**
+ * Citations › Social (#3647): the posts and pages AI answers cite on the
+ * social and community channels, under the tab's filters, each post folded
+ * across its addresses; each channel's 30-day trend; and, over the range,
+ * its answers naming the brand and each competitor. The page sends each
+ * channel's cited domains (it classifies "Other communities"), so the URL
+ * list's own functions are narrowed to them, and citation_social_channels_daily
+ * (00664) reads the trends and shares from the daily rollups. Read from the
+ * stored citations only, as the member; the functions check the brand is
+ * theirs. No call to any social site and no model.
+ */
+export async function getCitationSocial(
+  brandId: string,
+  filters: CitationsFilters,
+  channels: Record<string, string[]>,
+): Promise<CitationSocial> {
+  const supabase = await dbClient();
+  const map = socialChannelMap(channels);
+  const domains = Object.values(map).flat();
+  const [window, { data: competitorRows }] = await Promise.all([
+    rollupWindow(supabase, brandId, filters),
+    supabase.from('competitors').select('id, name').eq('brand_id', brandId),
+  ]);
+  const competitors = ((competitorRows ?? []) as Array<{ id: string; name: string | null }>).map(
+    (c) => ({ id: c.id, name: (c.name || '').trim() || 'Competitor' }),
+  );
+  if (domains.length === 0) {
+    return { posts: [], pages: [], trends: {}, shares: {}, communityTrends: {}, competitors };
+  }
+
+  const rawArgs = window
+    ? null
+    : overviewArgs(brandId, filters, await resolveTopicPromptIds(supabase, filters));
+  const daily = window ? dailyArgs(brandId, filters, window) : null;
+  const args = { ...(daily ?? rawArgs!), p_limit: SOCIAL_URL_LIMIT, p_domains: domains };
+
+  // The trend: the 30 days ending with the range (today for all time), and
+  // the 30 before them for its change, under the platform, country and topic
+  // filters, as Source classes' trend.
+  const dayTo = window?.dayTo ?? new Date().toISOString().slice(0, 10);
+  const days = trendDays(dayTo, SOCIAL_TREND_DAYS * 2);
+  const reddit = map.reddit ?? null;
+
+  const [urlRows, channelRes] = await Promise.all([
+    readCitationList<UrlAggRow>({
+      jsonFunction: daily ? 'citations_urls_daily_json' : 'citations_urls_json',
+      // Literal names in each branch: the subscription guard's scan reads the
+      // function name to tell a read from a write.
+      json: () =>
+        daily
+          ? supabase.rpc('citations_urls_daily_json', args)
+          : supabase.rpc('citations_urls_json', args),
+      page: (from, to) =>
+        (daily ? supabase.rpc('citations_urls_daily', args) : supabase.rpc('citations_urls', args))
+          .order('total_citations', { ascending: false })
+          .order('url', { ascending: true })
+          .range(from, to),
+      maxRows: SOCIAL_URL_LIMIT,
+    }),
+    supabase.rpc('citation_social_channels_daily', {
+      p_brand_id: brandId,
+      // Null reads every day: the function takes it, the generated types don't say so.
+      p_day_from: (window?.dayFrom ?? null) as string,
+      p_day_to: (window?.dayTo ?? null) as string,
+      p_trend_from: days[0],
+      p_trend_to: dayTo,
+      p_channels: map,
+      p_models: modelFilterList(filters.platforms) ?? undefined,
+      p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+      p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+      p_reddit_domains: reddit ?? undefined,
+    }),
+  ]);
+
+  const channelOf = new Map<string, string>();
+  for (const [id, list] of Object.entries(map)) for (const d of list) channelOf.set(d, id);
+  const { posts, pages } = groupSocialUrls(
+    urlRows.map((row) => ({
+      url: row.url,
+      domain: normalizeDomain(row.domain || row.url),
+      title: row.title,
+      totalCitations: Number(row.total_citations),
+      resultsCiting: Number(row.results_citing),
+      models: row.models ?? [],
+    })),
+    (domain) => (channelOf.get(domain) as SocialChannelId | undefined) ?? null,
+  );
+
+  // Before 00664 the list stands alone: no trend, no shares.
+  if (channelRes.error?.code === 'PGRST202') {
+    return { posts, pages, trends: null, shares: null, communityTrends: null, competitors };
+  }
+  if (channelRes.error) throw new Error(channelRes.error.message);
+  const read = (channelRes.data ?? {}) as {
+    days?: Array<{ channel: string; day: string; citations: number }>;
+    answers?: Array<{ channel: string; answers: number }>;
+    brand?: Array<{ channel: string; answers: number }>;
+    competitors?: Array<{ channel: string; competitor_id: string; answers: number }>;
+    community_days?: Array<{ community: string; day: string; citations: number }>;
+  };
+
+  const trends = foldTrends(
+    (read.days ?? []).map((r) => ({ key: r.channel, day: r.day, citations: r.citations })),
+    days,
+  );
+  const communityTrends = foldTrends(
+    (read.community_days ?? []).map((r) => ({
+      key: r.community,
+      day: r.day,
+      citations: r.citations,
+    })),
+    days,
+  );
+  // The rollups keep whole days: a range they can't answer (a single prompt)
+  // has no shares rather than the wrong ones.
+  let shares: Record<string, CitationSocialShare> | null = null;
+  if (window) {
+    shares = {};
+    const share = (id: string) => (shares![id] ??= { answers: 0, brand: 0, competitors: {} });
+    for (const r of read.answers ?? []) share(r.channel).answers += Number(r.answers) || 0;
+    for (const r of read.brand ?? []) share(r.channel).brand += Number(r.answers) || 0;
+    const known = new Set(competitors.map((c) => c.id));
+    for (const r of read.competitors ?? []) {
+      if (!known.has(r.competitor_id)) continue;
+      const entry = share(r.channel);
+      entry.competitors[r.competitor_id] =
+        (entry.competitors[r.competitor_id] ?? 0) + (Number(r.answers) || 0);
+    }
+  }
+  return { posts, pages, trends, shares, communityTrends, competitors };
+}
+
+/** The prompts a social post is cited on, under the tab's filters. */
+export interface CitationSocialPrompt {
+  promptId: string;
+  promptText: string;
+  /** Answers to it citing the post. */
+  answers: number;
+  /** Of those, the answers that name the brand. */
+  named: number;
+  /** The platforms (models) of those answers. */
+  models: string[];
+}
+
+/** The prompts listed under a post, and the addresses a post may carry. */
+const SOCIAL_PROMPT_LIMIT = 10;
+const SOCIAL_POST_URL_LIMIT = 50;
+
+/**
+ * Citations › Social: the prompts one post is cited on most (#3647), read
+ * when its row is opened. The page sends the post's stored addresses; the
+ * brand's stored addresses on their domains (citation_url_candidates) are
+ * matched against them, and the ones found go to citation_url_occurrences
+ * under the tab's filters. Both functions check the brand is the member's;
+ * an address the brand never cited reads as no prompts.
+ */
+export async function getCitationSocialPrompts(
+  brandId: string,
+  urls: string[],
+  filters: CitationsFilters,
+): Promise<CitationSocialPrompt[]> {
+  const wanted = new Set(
+    (Array.isArray(urls) ? urls : [])
+      .filter((u): u is string => typeof u === 'string')
+      .slice(0, SOCIAL_POST_URL_LIMIT),
+  );
+  const domains = [...new Set([...wanted].map((u) => normalizeDomain(u)).filter(Boolean))];
+  if (domains.length === 0) return [];
+  const supabase = await dbClient();
+
+  const candidates = await Promise.all(
+    domains.map((domain) =>
+      readAllRpcRows<{ id: number; url: string }>((from, to) =>
+        supabase
+          .rpc('citation_url_candidates', { p_brand_id: brandId, p_domain: domain })
+          .order('id', { ascending: true })
+          .range(from, to),
+      ),
+    ),
+  );
+  const urlIds = candidates
+    .flat()
+    .filter((row) => wanted.has(row.url))
+    .map((row) => row.id);
+  if (urlIds.length === 0) return [];
+
+  const args = {
+    ...overviewArgs(brandId, filters, await resolveTopicPromptIds(supabase, filters)),
+    p_url_ids: urlIds,
+  };
+  const occurrences = await readAllRpcRows<{
+    result_id: string;
+    prompt_id: string;
+    prompt_text: string | null;
+    platform: string | null;
+    model_used: string | null;
+    brand_mentioned: boolean | null;
+  }>((from, to) =>
+    supabase
+      .rpc('citation_url_occurrences', args)
+      .order('result_id', { ascending: true })
+      .range(from, to),
+  );
+
+  const prompts = new Map<string, CitationSocialPrompt & { seen: Set<string> }>();
+  for (const row of occurrences) {
+    if (!row.prompt_id) continue;
+    let entry = prompts.get(row.prompt_id);
+    if (!entry) {
+      entry = {
+        promptId: row.prompt_id,
+        promptText: row.prompt_text ?? '',
+        answers: 0,
+        named: 0,
+        models: [],
+        seen: new Set(),
+      };
+      prompts.set(row.prompt_id, entry);
+    }
+    // One answer citing two of the post's addresses is one answer.
+    if (entry.seen.has(row.result_id)) continue;
+    entry.seen.add(row.result_id);
+    entry.answers += 1;
+    if (row.brand_mentioned) entry.named += 1;
+    const model = row.model_used || row.platform;
+    if (model && !entry.models.includes(model)) entry.models.push(model);
+  }
+  return [...prompts.values()]
+    .map((entry) => ({
+      promptId: entry.promptId,
+      promptText: entry.promptText,
+      answers: entry.answers,
+      named: entry.named,
+      models: entry.models.sort(),
+    }))
+    .sort((a, b) => b.answers - a.answers || a.promptText.localeCompare(b.promptText))
+    .slice(0, SOCIAL_PROMPT_LIMIT);
+}
+
+/** One Reddit community's answers naming the brand and each competitor. */
+export interface CitationRedditCommunity {
+  /** Lowercased, as `/r/<name>` writes it. */
+  name: string;
+  answers: number;
+  brand: number;
+  /** By competitor id. */
+  competitors: Record<string, number>;
+}
+
+/**
+ * Citations › Social › Reddit communities (#3647): per community, the
+ * answers of the range citing it, and those naming the brand and each
+ * competitor, read when the Communities view opens. The page sends Reddit's
+ * cited domains; citation_reddit_communities (00664) reads the answers, as
+ * the member (it checks the brand is theirs). Null before 00664 is applied.
+ */
+export async function getCitationRedditCommunities(
+  brandId: string,
+  filters: CitationsFilters,
+  domains: string[],
+): Promise<CitationRedditCommunity[] | null> {
+  const list = socialChannelMap({ reddit: domains }).reddit ?? [];
+  if (list.length === 0) return [];
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('citation_reddit_communities', {
+    ...overviewArgs(brandId, filters, await resolveTopicPromptIds(supabase, filters)),
+    p_domains: list,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return (
+    (data ?? []) as Array<{
+      community: string;
+      answers: number;
+      brand: number;
+      competitors: Record<string, number> | null;
+    }>
+  ).map((row) => ({
+    name: row.community,
+    answers: Number(row.answers) || 0,
+    brand: Number(row.brand) || 0,
+    competitors: Object.fromEntries(
+      Object.entries(row.competitors ?? {}).map(([id, n]) => [id, Number(n) || 0]),
+    ),
+  }));
+}
+
+// ─── Citation decay (#3648) ───────────────────────────────────────────────────
+
+/** Who a decaying page belongs to. */
+export type CitationDecayOwner = 'you' | 'competitor' | 'other';
+
+export interface CitationDecayPage extends DecayResult {
+  url: string;
+  domain: string;
+  title: string | null;
+  owner: CitationDecayOwner;
+  /** The competitor's name, for owner 'competitor'. */
+  competitor: string | null;
+  /** Daily citations over the last 30 days of the period; null where no run. */
+  daily: (number | null)[];
+  /** The peak day's index in `daily`, or -1 when it is older. */
+  peakIndex: number;
+}
+
+export interface CitationDecay {
+  /**
+   * 'ok', or why the rule can't judge: a single-prompt filter (the daily
+   * rollups carry no prompt) or too few tracking days.
+   */
+  status: 'ok' | 'promptFilter' | 'notEnoughDays';
+  window: DecayWindow;
+  pages: CitationDecayPage[];
+  totals: {
+    pages: number;
+    yours: number;
+    /** Citations a week fewer than at each page's peak, summed. */
+    lostPerWeek: number;
+  };
+}
+
+/** Pages read for the rule: past them a page never had 5 citations to lose. */
+const DECAY_URL_LIMIT = 1000;
+
+/**
+ * Who a domain belongs to, for Decay's badges: the brand, a tracked (or
+ * merged) competitor, with its name, or anyone else.
+ */
+async function decayOwnership(
+  supabase: Awaited<ReturnType<typeof dbClient>>,
+  brandId: string,
+): Promise<(domain: string) => { owner: CitationDecayOwner; competitor: string | null }> {
+  const [{ data: brandDomainRows }, { data: competitorRows }, merged] = await Promise.all([
+    supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
+    supabase.from('competitors').select('name, domain').eq('brand_id', brandId),
+    mergedCompetitorDomains(supabase, brandId),
+  ]);
+  const brandDomains = (brandDomainRows ?? [])
+    .map((r) => normalizeDomain((r as { domain: string }).domain))
+    .filter(Boolean);
+  const competitors = ((competitorRows ?? []) as { name: string | null; domain: string | null }[])
+    .map((c) => ({ name: (c.name || '').trim() || null, domain: normalizeDomain(c.domain) }))
+    .filter((c) => c.domain);
+  const classifyCtx = {
+    brandDomains,
+    competitorDomains: [...competitors.map((c) => c.domain), ...merged.map(normalizeDomain)].filter(
+      Boolean,
+    ),
+  };
+  return (domain) => {
+    const category = classifyDomain(domain, classifyCtx);
+    const owner: CitationDecayOwner =
+      category === 'you' ? 'you' : category === 'competitor' ? 'competitor' : 'other';
+    const competitor =
+      owner === 'competitor'
+        ? (competitors.find((c) => domain === c.domain || domain.endsWith(`.${c.domain}`))?.name ??
+          null)
+        : null;
+    return { owner, competitor };
+  };
+}
+
+/**
+ * Citations › Decay (#3648): the cited pages whose citations fell over the
+ * period, with the day they peaked, the last day they were cited and how fast
+ * they declined. The daily rollups are read through citation_url_decay
+ * (00667), as the member: the function checks the brand is theirs. The rule
+ * (lib/citations/decay.ts) runs here. No fetching and no model.
+ */
+export async function getCitationDecay(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<CitationDecay> {
+  const window = decayDayWindow(filters);
+  const empty = (status: CitationDecay['status']): CitationDecay => ({
+    status,
+    window,
+    pages: [],
+    totals: { pages: 0, yours: 0, lostPerWeek: 0 },
+  });
+  if (filters.promptIds && filters.promptIds.length > 0) return empty('promptFilter');
+
+  const supabase = await dbClient();
+  const [ownerOf, decayRes] = await Promise.all([
+    decayOwnership(supabase, brandId),
+    supabase.rpc('citation_url_decay', {
+      p_brand_id: brandId,
+      p_day_from: window.dayFrom,
+      p_day_to: window.dayTo,
+      p_models: modelFilterList(filters.platforms) ?? undefined,
+      p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+      p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+      p_limit: DECAY_URL_LIMIT,
+    }),
+  ]);
+  if (decayRes.error) throw new Error(decayRes.error.message);
+  const data = (decayRes.data ?? { days: [], urls: [] }) as unknown as {
+    days: DecayDay[];
+    urls: {
+      url: string;
+      domain: string;
+      title: string | null;
+      days: string[];
+      counts: number[];
+    }[];
+  };
+
+  const days = fillDays(window.dayFrom, window.dayTo, data.days ?? []);
+  if (!hasEnoughTrackingDays(days)) return empty('notEnoughDays');
+
+  const pages: CitationDecayPage[] = [];
+  for (const row of data.urls ?? []) {
+    const cited = new Map(row.days.map((day, i) => [day, Number(row.counts[i] ?? 0)]));
+    const decay = pageDecay(days, cited);
+    if (!decay) continue;
+    const domain = normalizeDomain(row.domain);
+    pages.push({
+      ...decay,
+      url: row.url,
+      domain,
+      title: row.title,
+      ...ownerOf(domain),
+      daily: dailySeries(days, cited),
+      peakIndex: days.slice(-30).findIndex((d) => d.day === decay.peakDay),
+    });
+  }
+  pages.sort(compareDecay);
+
+  return {
+    status: 'ok',
+    window,
+    pages,
+    totals: {
+      pages: pages.length,
+      yours: pages.filter((p) => p.owner === 'you').length,
+      lostPerWeek: pages.reduce((sum, p) => sum + p.peakCitations - p.nowCitations, 0),
+    },
+  };
+}
+
+/** A page cited instead, in Decay's drawer. */
+export interface CitationDecayInstead {
+  url: string;
+  domain: string;
+  title: string | null;
+  citations: number;
+  owner: CitationDecayOwner;
+  competitor: string | null;
+}
+
+/** One prompt on one platform in Decay's drawer. */
+export interface CitationDecayPair {
+  promptId: string;
+  promptText: string;
+  /** The model the answers were stored under (prompt_results.model_used). */
+  model: string;
+  /** The page's citations there before its latest 7 days, and in them. */
+  before: number;
+  now: number;
+  lastCited: string;
+  /** Where it is no longer cited: the answers since its last citation and the
+   *  3 pages they cite most (empty: they cite nothing). Null while still cited. */
+  answersSince: number | null;
+  instead: CitationDecayInstead[];
+}
+
+export interface CitationDecayDetail {
+  pairs: CitationDecayPair[];
+  prompts: number;
+  platforms: number;
+  /** Pairs on which the page is still cited in its latest 7 days. */
+  stillCited: number;
+}
+
+/**
+ * Decay's drawer (#3648): for one page, on which prompts and platforms
+ * answers stopped citing it, the last day each did and the pages those
+ * answers cite now. Read through citation_url_decay_detail (00668) as the
+ * member, over the window the list used; the function checks the brand is
+ * theirs. Only stored citations: no fetching and no model.
+ */
+export async function getCitationDecayDetail(
+  brandId: string,
+  url: string,
+  filters: CitationsFilters,
+): Promise<CitationDecayDetail> {
+  if (typeof url !== 'string' || !url)
+    return { pairs: [], prompts: 0, platforms: 0, stillCited: 0 };
+  const window = decayDayWindow(filters);
+  const supabase = await dbClient();
+  const [ownerOf, res] = await Promise.all([
+    decayOwnership(supabase, brandId),
+    supabase.rpc('citation_url_decay_detail', {
+      p_brand_id: brandId,
+      p_url: url,
+      p_day_from: window.dayFrom,
+      p_day_to: window.dayTo,
+      p_models: modelFilterList(filters.platforms) ?? undefined,
+      p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+      p_prompt_ids:
+        filters.promptIds && filters.promptIds.length > 0 ? filters.promptIds : undefined,
+      p_recent_days: DECAY_WINDOW_DAYS,
+    }),
+  ]);
+  if (res.error) throw new Error(res.error.message);
+  const data = (res.data ?? { pairs: [], replacements: [] }) as unknown as {
+    pairs: {
+      prompt_id: string;
+      prompt_text: string | null;
+      model: string | null;
+      citations: number;
+      recent: number;
+      last_cited: string;
+    }[];
+    replacements: {
+      prompt_id: string;
+      model: string | null;
+      answers: number;
+      urls: { url: string; domain: string | null; title: string | null; citations: number }[];
+    }[];
+  };
+
+  const pairKey = (promptId: string, model: string | null) => `${promptId}|${model ?? ''}`;
+  const replacements = new Map(
+    (data.replacements ?? []).map((r) => [pairKey(r.prompt_id, r.model), r]),
+  );
+  const pairs: CitationDecayPair[] = (data.pairs ?? []).map((p) => {
+    const replaced = p.recent > 0 ? undefined : replacements.get(pairKey(p.prompt_id, p.model));
+    return {
+      promptId: p.prompt_id,
+      promptText: p.prompt_text ?? '',
+      model: p.model ?? '',
+      before: p.citations - p.recent,
+      now: p.recent,
+      lastCited: p.last_cited,
+      answersSince: p.recent > 0 ? null : (replaced?.answers ?? 0),
+      instead: (replaced?.urls ?? []).map((u) => {
+        const domain = normalizeDomain(u.domain ?? extractHostname(u.url) ?? '');
+        return {
+          url: u.url,
+          domain,
+          title: u.title,
+          citations: u.citations,
+          ...ownerOf(domain),
+        };
+      }),
+    };
+  });
+
+  return {
+    pairs,
+    prompts: new Set(pairs.map((p) => p.promptId)).size,
+    platforms: new Set(pairs.map((p) => p.model)).size,
+    stillCited: pairs.filter((p) => p.now > 0).length,
+  };
 }
 
 // ─── Existence check (#485) ───────────────────────────────────────────────────
@@ -728,7 +1908,8 @@ export async function getCitationUrlDetail(
   // Brand + competitor domains → category (same context as the overview).
   const [{ data: brandDomainRows }, { data: competitorRows }] = await Promise.all([
     supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
-    supabase.from('competitors').select('domain').eq('brand_id', brandId),
+    // With the merged ones' (00543): the kept competitor's sites too.
+    competitorDomainRows(supabase, brandId),
   ]);
   const brandDomains = (brandDomainRows ?? [])
     .map((r) => normalizeDomain((r as { domain: string }).domain))

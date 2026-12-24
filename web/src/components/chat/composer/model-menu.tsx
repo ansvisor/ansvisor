@@ -6,7 +6,7 @@ import { Check } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
 import type { ChatModelAccess } from '@/app/api/chat/models/route';
-import { percentLabel } from '@/lib/billing/ai-usage';
+import { aiUsageTone, percentLabel } from '@/lib/billing/ai-usage';
 import type { ChatModelMenu, ModelTone } from '@/lib/chat/model-menu';
 import { AUTO_MODEL, CHAT_EFFORTS, offeredModel, type ChatModelChoice } from '@/lib/chat/models';
 import { formatMonthDay } from '@/lib/format';
@@ -53,8 +53,9 @@ type Loaded =
  * The composer's model menu (CHAT-16 §A–C, W4-02; mockup #s-limits): Auto
  * (Default, Haiku reads and Sonnet writes, 1x), the offered models with their
  * multipliers, ✓ on the chat's pick, the catalog's line ("Prices from
- * OpenRouter, updated today. 1x = Auto."), the effort, the own-key row, this
- * month's AI usage and the plan. No dollar anywhere (the 2026-10-27
+ * OpenRouter, updated today. 1x = Auto."), the effort, the own-key row and
+ * the plan, then this month's AI usage with its meter (it left the line
+ * under the box on 2026-11-14). No dollar anywhere (the 2026-10-27
  * decision). In the free trial only Auto at Normal (Wave 4 decision 2 B).
  * The pick goes with each message of the chat; Auto stays the default.
  */
@@ -72,6 +73,7 @@ export function ModelMenu({
 }) {
   const t = useTranslations('chatComposer.modelMenu');
   const { usage } = useAiUsage();
+  const usageTone = usage && !usage.unlimited ? aiUsageTone(usage) : null;
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' });
   const root = useRef<HTMLDivElement>(null);
 
@@ -121,7 +123,7 @@ export function ModelMenu({
   const updated = ready?.menu.updatedAt;
   const today = updated ? new Date(updated).toDateString() === new Date().toDateString() : false;
   const row =
-    'flex w-full items-center gap-2 rounded-[9px] px-2 py-[7px] text-left text-[13px] hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent';
+    'flex w-full items-center gap-2 rounded-[9px] px-2 py-[7px] text-start text-[13px] hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent';
 
   const pick = (model: string) => {
     onChange({ model, effort: choice.effort });
@@ -134,7 +136,7 @@ export function ModelMenu({
       role="dialog"
       aria-label={t('label')}
       data-slot="model-menu"
-      className="absolute right-0 bottom-full z-30 mb-2 w-[min(340px,calc(100vw-2rem))] rounded-[14px] border bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_rgba(10,10,10,.12)]"
+      className="absolute start-0 bottom-full z-30 mb-2 w-[min(340px,calc(100vw-2rem))] rounded-[14px] border bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_rgba(10,10,10,.12)]"
     >
       <div className="px-2 pt-1 pb-1.5 text-xs font-semibold">{t('title')}</div>
       {loaded.state === 'loading' && (
@@ -193,7 +195,7 @@ export function ModelMenu({
                 <span className="min-w-0 flex-1">
                   {offeredModel(model.id)?.label ?? model.name}
                   {model.yourKey && (
-                    <i className="ml-1.5 rounded-[5px] border px-1 text-[10px] text-muted-foreground not-italic">
+                    <i className="ms-1.5 rounded-[5px] border px-1 text-[10px] text-muted-foreground not-italic">
                       {t('yourKey')}
                     </i>
                   )}
@@ -223,7 +225,7 @@ export function ModelMenu({
           <div className="border-t px-2 pt-2 pb-1.5">
             <div className="mb-1 flex items-center text-xs font-semibold">
               {t('effortTitle')}
-              <span className="ml-auto font-normal text-muted-foreground">{t('effortHint')}</span>
+              <span className="ms-auto font-normal text-muted-foreground">{t('effortHint')}</span>
             </div>
             <span
               role="radiogroup"
@@ -259,7 +261,7 @@ export function ModelMenu({
               <div className="flex items-center gap-2">
                 <span className="font-medium">{t('ownKey')}</span>
                 {ready.access.ownKeys.state === 'locked' ? (
-                  <span className="ml-auto text-right text-muted-foreground">
+                  <span className="ms-auto text-end text-muted-foreground">
                     {t('ownKeyLocked', { plan: ready.access.planName ?? '' })}
                   </span>
                 ) : onOpenKeys ? (
@@ -270,7 +272,7 @@ export function ModelMenu({
                       onClose();
                       onOpenKeys();
                     }}
-                    className="ml-auto text-right text-foreground underline underline-offset-2"
+                    className="ms-auto text-end text-foreground underline underline-offset-2"
                   >
                     {ready.access.ownKeys.state === 'kept' && ready.access.ownKeys.until
                       ? t('ownKeyUntil', { date: formatMonthDay(ready.access.ownKeys.until) })
@@ -280,26 +282,13 @@ export function ModelMenu({
                   <Link
                     data-action="model.ownKeys"
                     href={AI_PROVIDERS_HREF}
-                    className="ml-auto text-right text-foreground underline underline-offset-2"
+                    className="ms-auto text-end text-foreground underline underline-offset-2"
                   >
                     {ready.access.ownKeys.state === 'kept' && ready.access.ownKeys.until
                       ? t('ownKeyUntil', { date: formatMonthDay(ready.access.ownKeys.until) })
                       : t('ownKeyIncluded')}
                   </Link>
                 )}
-              </div>
-            )}
-            {usage && !usage.unlimited && usage.percentUsed !== null && (
-              <div className="flex items-center gap-2">
-                <span className="font-medium">{t('usage')}</span>
-                <span className="ml-auto text-muted-foreground">
-                  {usage.periodEnd
-                    ? t('usageLine', {
-                        percent: percentLabel(usage.percentUsed),
-                        date: formatMonthDay(usage.periodEnd),
-                      })
-                    : percentLabel(usage.percentUsed)}
-                </span>
               </div>
             )}
             {ready.access.planName && (
@@ -313,7 +302,7 @@ export function ModelMenu({
                 <Link
                   data-action="model.seePlans"
                   href={BILLING_HREF}
-                  className="ml-auto text-foreground underline underline-offset-2"
+                  className="ms-auto text-foreground underline underline-offset-2"
                 >
                   {t('seePlans')}
                 </Link>
@@ -321,6 +310,42 @@ export function ModelMenu({
             )}
           </div>
         </>
+      )}
+      {/* Last, after a divider: this month's AI usage, with the meter that was under the box. */}
+      {usage && usageTone && usage.percentUsed !== null && (
+        <div data-slot="model-usage" className="border-t px-2 pt-2 pb-1.5 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="font-medium">{t('usage')}</span>
+            <span className="ms-auto text-muted-foreground tabular-nums">
+              {usage.periodEnd
+                ? t('usageLine', {
+                    percent: percentLabel(usage.percentUsed),
+                    date: formatMonthDay(usage.periodEnd),
+                  })
+                : percentLabel(usage.percentUsed)}
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label={t('usage')}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.floor(Math.min(100, usage.percentUsed))}
+            aria-valuetext={percentLabel(usage.percentUsed)}
+            className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted"
+          >
+            {/* Coloured as the header's meter: amber from 80%, red once used up. */}
+            <div
+              data-tone={usageTone}
+              className={cn(
+                'h-full rounded-full bg-foreground',
+                usageTone === 'warning' && 'bg-amber-500',
+                usageTone === 'exhausted' && 'bg-red-500',
+              )}
+              style={{ width: `${Math.min(100, usage.percentUsed)}%` }}
+            />
+          </div>
+        </div>
       )}
     </div>
   );

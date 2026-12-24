@@ -1,10 +1,11 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { computeAiVisibilityScore } from '../../config/visibility-score.js';
 import { chunkIds, selectInChunks } from '../chunked-in.js';
-import { UNAVAILABLE_PLATFORMS } from '../cloro-scraper.js';
+import { unavailablePlatforms } from '../answer-providers/index.js';
 import { logger } from '../logger.js';
 import { readAllRpcRows } from '../rpc-pages.js';
 import { resolve } from '../../config/action-engine.js';
+import { standing } from './rivals.js';
 
 /**
  * Daily Pulse metric computation (#540).
@@ -59,9 +60,15 @@ const { detection, noise } = resolve();
 // listed — so it stays here.
 const MOVER_LIMIT = 3;
 
+// Prompts a brand-wide fall names as its targets: what its action is about.
+const FALLEN_PROMPT_LIMIT = 50;
+
 // Cloro scraper platforms, as stored in prompt_results.platform. Keep in
 // sync with SCRAPER_TASK_TYPES in ../cloro-scraper.js (minus shopping,
-// which is excluded from Insights per #155).
+// which is excluded from Insights per #155). Meta AI (`meta-ai-web`) is left
+// out on purpose: logged out it gives no answer to some product prompts
+// (#2779), so its volume moves with the prompts, not with an outage, and only
+// the workspaces that bought its slots track it.
 const TRACKED_PLATFORMS = [
   'chatgpt-web',
   'google-aio',
@@ -73,14 +80,15 @@ const TRACKED_PLATFORMS = [
 ];
 
 /**
- * The platforms the outage guard watches: the tracked ones but those Cloro
- * cannot deliver (UNAVAILABLE_PLATFORMS). A paused platform's volume falls to
- * none by design, so counting it would read the pause as an outage and hold
- * back the drop and lost-citation warnings for every brand.
+ * The platforms the outage guard watches: the tracked ones but those the
+ * answer provider cannot deliver (unavailablePlatforms). A paused platform's
+ * volume falls to none by design, so counting it would read the pause as an
+ * outage and hold back the drop and lost-citation warnings for every brand.
  */
-const OUTAGE_WATCHED_PLATFORMS = TRACKED_PLATFORMS.filter(
-  (platform) => !UNAVAILABLE_PLATFORMS.includes(platform),
-);
+function outageWatchedPlatforms() {
+  const paused = unavailablePlatforms();
+  return TRACKED_PLATFORMS.filter((platform) => !paused.includes(platform));
+}
 
 function round1(n) {
   return Math.round(n * 10) / 10;
@@ -182,7 +190,29 @@ async function visibilityRate(brandId, from, to, days = null) {
       citationAnswers: vis?.citation_answers ?? 0,
       positionFactor: vis?.position_factor ?? null,
     }) ?? 0;
-  return { visible, total, rate: score };
+  return { visible, total, rate: score, answers: vis?.answers ?? 0 };
+}
+
+/**
+ * The visibility score of each of the trailing `length` whole UTC days, oldest
+ * first, from the daily rollups (cheap: a day each). For the weekly e-mail's
+ * bar per day; a day without answers, or one that fails to read, is null.
+ * @returns {Promise<Array<{ day: string, rate: number | null }>>}
+ */
+export async function dailyScores(brandId, { now = new Date(), length = 7 } = {}) {
+  const { cur } = trailingDayWindows(now, length);
+  const days = Array.from({ length }, (_, i) => addDays(cur.from, i));
+  return series(
+    days.map((day) => async () => {
+      try {
+        const { rate, answers } = await visibilityRate(brandId, null, null, { from: day, to: day });
+        return { day, rate: answers > 0 ? rate : null };
+      } catch (err) {
+        logger.warn({ err, brandId, day }, '[pulse] a day of the weekly scores failed');
+        return { day, rate: null };
+      }
+    }),
+  );
 }
 
 /**
@@ -195,6 +225,16 @@ export function positiveSentimentPct(agg) {
   return named > 0 ? Math.round(((agg?.positive_count ?? 0) / named) * 100) : 0;
 }
 
+/**
+ * A pulse's metrics without sentiment, for a brand whose sentiment staff
+ * turned off (brands.sentiment_enabled, 00622): the e-mail and the Slack
+ * message leave the line out. No metrics, nothing to do.
+ */
+export function withoutSentiment(metrics) {
+  if (metrics) Object.assign(metrics.kpis, { sentimentPct: null, sentimentChange: null });
+  return metrics;
+}
+
 async function insightsWindow(brandId, from, to, days = null) {
   const agg = await rpc(daily('insights_aggregates', days), windowParams(brandId, from, to, days));
   return {
@@ -205,7 +245,13 @@ async function insightsWindow(brandId, from, to, days = null) {
   };
 }
 
-async function competitorRates(brandId, from, to, days = null) {
+/**
+ * The brand's visibility score and each competitor's over a window, on the
+ * same base as the web leaderboard, with the brand's answers in it. Exported
+ * for the monthly summary (notifications/monthly-summary-send.js), which
+ * reads a calendar month the same way.
+ */
+export async function competitorRates(brandId, from, to, days = null) {
   const agg = await rpc(
     daily('ai_visibility_aggregates', days),
     windowParams(brandId, from, to, days),
@@ -233,7 +279,7 @@ async function competitorRates(brandId, from, to, days = null) {
         }) ?? 0,
     });
   }
-  return { brandRate, competitors };
+  return { brandRate, competitors, answers };
 }
 
 /**
@@ -413,7 +459,7 @@ export async function degradedPlatforms(now) {
   const dayAgo = new Date(now.getTime() - DAY_MS).toISOString();
   const weekAgo = new Date(now.getTime() - 8 * DAY_MS).toISOString();
   const degraded = [];
-  for (const platform of OUTAGE_WATCHED_PLATFORMS) {
+  for (const platform of outageWatchedPlatforms()) {
     const [{ count: today }, { count: baseline }] = await Promise.all([
       supabaseAdmin
         .from('prompt_results')
@@ -498,6 +544,45 @@ export function classifyVisibilityFall({ from, to, promptCount, outage = false }
     return { type: 'visibility_slipping', drop };
   }
   return null;
+}
+
+/**
+ * The prompts behind a brand-wide fall: those whose AI Visibility Score fell
+ * by at least `minFall` points week over week, the biggest fall first, as a
+ * signal's targets. A fall names them so its action is about named prompts,
+ * not "your visibility" (AC maturity plan, PR 3: an action without targets
+ * stays a signal). A prompt with no answers this week (paused, removed) isn't
+ * one: nothing says it fell.
+ *
+ * @param {Map<string, {score: number}>} cur
+ * @param {Map<string, {score: number}>} prev
+ * @param {Map<string, {text?: string}>} promptById
+ * @returns {{ id: string, label: string, before: number, now: number }[]}
+ */
+export function fallenPrompts(
+  cur,
+  prev,
+  promptById,
+  { minFall = detection.moverMinGain, limit = FALLEN_PROMPT_LIMIT } = {},
+) {
+  const fallen = [];
+  for (const [promptId, now] of cur) {
+    const before = prev.get(promptId);
+    if (!before) continue;
+    const fall = round1(before.score - now.score);
+    if (fall < minFall) continue;
+    fallen.push({
+      id: promptId,
+      label: promptById.get(promptId)?.text ?? '',
+      before: round1(before.score),
+      now: round1(now.score),
+      fall,
+    });
+  }
+  return fallen
+    .sort((a, b) => b.fall - a.fall || a.id.localeCompare(b.id))
+    .slice(0, limit)
+    .map(({ fall: _fall, ...target }) => target);
 }
 
 export async function computePulseMetrics(brandId, { windowDays = 1, now = new Date() } = {}) {
@@ -666,6 +751,7 @@ export async function computePulseMetrics(brandId, { windowDays = 1, now = new D
       from: prevWeekRate.rate,
       to: weekRate.rate,
       drop: fall.drop,
+      targets: fallenPrompts(weekPromptAvg, prevWeekPromptAvg, promptById),
     });
   }
 
@@ -718,5 +804,7 @@ export async function computePulseMetrics(brandId, { windowDays = 1, now = new D
     highlights,
     warnings,
     degradedPlatforms: degraded,
+    // A weekly pulse's place on the leaderboard, for its Rivals part (rivals.js).
+    ...(windowDays === 7 ? { leaderboard: standing(weekComp, prevWeekComp) } : {}),
   };
 }

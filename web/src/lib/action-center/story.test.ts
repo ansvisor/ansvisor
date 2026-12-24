@@ -2,8 +2,8 @@ import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 import messages from '../../../messages/en.json';
 import type { Signal } from '@/lib/signals/map';
-import { actionStory, storyFamily, type StoryFamily } from './story';
-import type { VolumeEstimate } from '@/lib/volume-estimate';
+import { actionStory, goalDatePassed, storyFamily, type StoryFamily } from './story';
+import { affectedOf } from './affected';
 
 // Days are read where the reader is; pin it so the fixtures' days hold anywhere.
 process.env.TZ = 'UTC';
@@ -43,28 +43,10 @@ const signal = (over: Partial<Signal> = {}): Signal =>
     ...over,
   }) as Signal;
 
-/** A prompt's volume as an estimate (PROMPT-013): ±20% around it, medium. */
-const est = (value: number): VolumeEstimate => ({
-  basis: 'keywords',
-  value,
-  low: value * 0.8,
-  high: value * 1.2,
-  confidence: 'medium',
-  measured: 3,
-  keywords: 5,
-  rate: 0.45,
-  asOf: '2026-10-10T00:00:00Z',
-  stale: false,
-});
-
-const tell = (
-  signals: Signal[],
-  opts: { volumes?: Map<string, VolumeEstimate>; dueDate?: string | null } = {},
-) =>
+const tell = (signals: Signal[], opts: { dueDate?: string | null } = {}) =>
   actionStory(
     {
       signals,
-      volumes: opts.volumes ?? null,
       createdAt: '2026-10-09T12:00:00Z',
       dueDate: opts.dueDate ?? null,
     },
@@ -94,13 +76,12 @@ const lostSeven = Array.from({ length: 7 }, (_, i) =>
 );
 
 describe('actionStory', () => {
-  it('names the prompts, their topic and demand, the domain, the platforms and the days', () => {
-    const volumes = new Map(lostSeven.map((_, i) => [`p${i}`, est(5_000)]));
-    const told = tell(lostSeven, { volumes })!;
+  it('names the prompts, their topic, the domain, the platforms and the days', () => {
+    const told = tell(lostSeven)!;
 
     expect(told.family).toBe('citationLoss');
     expect(told.why).toBe(
-      '7 prompts in AI Rank Tracker (28–42k AI searches a month, estimated) lost their citations to acme.example on Gemini, Google AI Overviews, and ChatGPT between Oct 2 and Oct 9.',
+      '7 prompts in AI Rank Tracker lost their citations to acme.example on Gemini, Google AI Overviews, and ChatGPT between Oct 2 and Oct 9.',
     );
     // 70% of 7, rounded up; 30 days after the action was raised.
     expect(told.goal).toBe('Citations back on ≥5 of 7 prompts by Nov 8.');
@@ -112,7 +93,7 @@ describe('actionStory', () => {
     );
   });
 
-  it('leaves the demand out when it covers only some of the prompts', () => {
+  it("counts a grouped signal's prompts and agrees with them", () => {
     const grouped = signal({
       category: 'visibility',
       kind: 'prompt_visibility_gap',
@@ -122,7 +103,7 @@ describe('actionStory', () => {
       },
       currentValue: 60,
     });
-    const told = tell([grouped], { volumes: new Map([['p1', est(9_000)]]) })!;
+    const told = tell([grouped])!;
     expect(told.why).toBe('Your brand is missing from AI answers to 60 prompts on Oct 9.');
     expect(told.goal).toBe('In AI answers to ≥42 of 60 prompts by Nov 8.');
   });
@@ -229,6 +210,31 @@ describe('actionStory', () => {
     expect(broken.family).toBe('brokenLinks');
     expect(broken.why).toBe("AI visitors landed on 2 pages on Oct 9, and they don't exist.");
     expect(broken.goal).toBe('Working redirects for both pages by Nov 8.');
+
+    // Found by the site reads alone (#3523): no visitor landed on them.
+    const read = tell([
+      signal({
+        category: 'technical',
+        kind: 'broken_citation_target',
+        payload: {
+          entity: 'pages',
+          targets: [
+            {
+              id: '/old-menu',
+              label: '/old-menu',
+              visits: 0,
+              status: '404',
+              redirectTo: '/menu',
+              foundBy: 'site_read',
+            },
+          ],
+        },
+        currentValue: 1,
+      }),
+    ])!;
+    expect(read.family).toBe('brokenLinks');
+    expect(read.why).toBe('AI answers cite /old-menu, and our last read found it gone on Oct 9.');
+    expect(read.goal).toBe('Working redirects for /old-menu by Nov 8.');
 
     const unread = tell([
       signal({
@@ -425,5 +431,46 @@ describe('storyFamily', () => {
         expect(copy.goal).toHaveProperty(key);
       }
     }
+  });
+});
+
+describe('actionStory over the Affected tab’s set (UX audit AC-20, AC-23)', () => {
+  it('counts and scopes the goal over the set it is given', () => {
+    // The drawer's Affected set: the first five of the seven, as the tab lists them.
+    const affected = affectedOf(lostSeven.slice(0, 5));
+    const told = actionStory(
+      {
+        signals: lostSeven,
+        createdAt: '2026-10-09T12:00:00Z',
+        dueDate: null,
+        affected,
+      },
+      t,
+      format,
+    )!;
+    // Five prompts and the goal out of five; no estimated AI searches (owner, 2026-12-14).
+    expect(told.why).toMatch(/^5 prompts in AI Rank Tracker lost/);
+    expect(told.why).not.toContain('AI searches');
+    expect(told.goal).toBe('Citations back on ≥4 of 5 prompts by Nov 8.');
+  });
+});
+
+describe('a passed goal date (UX audit AC-21, decision D9)', () => {
+  const now = new Date(2026, 10, 19, 15, 0);
+  it('is flagged on an open action once the day has gone, never moved', () => {
+    const told = tell(lostSeven)!;
+    // Raised Oct 9: the goal day is Nov 8, as the sentence says, and stays so.
+    expect(told.goal).toBe('Citations back on ≥5 of 7 prompts by Nov 8.');
+    expect(goalDatePassed(told, 'in_progress', now)).toBe(true);
+    expect(goalDatePassed(told, 'on_hold', now)).toBe(true);
+  });
+
+  it('is not flagged on its day, before it, or on a closed action', () => {
+    const due = (dueDate: string) => tell(lostSeven, { dueDate })!;
+    expect(goalDatePassed(due('2026-11-19'), 'new', now)).toBe(false);
+    expect(goalDatePassed(due('2026-11-25'), 'new', now)).toBe(false);
+    expect(goalDatePassed(due('2026-11-01'), 'completed', now)).toBe(false);
+    expect(goalDatePassed(due('2026-11-01'), 'dismissed', now)).toBe(false);
+    expect(goalDatePassed(null, 'new', now)).toBe(false);
   });
 });

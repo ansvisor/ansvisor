@@ -1,35 +1,35 @@
 {
-  "version": "v1.4",
-  "description": "49-signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
-  "totalSignals": 49,
+  "version": "v1.5",
+  "description": "50+ signal AEO/GEO scoring rubric for measuring whether a page will get cited by AI answer engines. Each signal carries an evidence level; informational signals are shown but left out of the score.",
+  "totalSignals": 66,
   "categories": [
     {
       "key": "structure",
       "label": "Structure",
       "weight": 0.25,
       "description": "How parseable your page is to an AI engine. Schema, headings, lists, tables, alt-text, OG meta. The substrate that makes everything else legible.",
-      "signalCount": 14
+      "signalCount": 22
     },
     {
       "key": "authority",
       "label": "Authority",
       "weight": 0.2,
       "description": "Whether your page reads as authored by an expert, citing real sources. Bylines, citations, statistics, quotations, freshness, technical terms.",
-      "signalCount": 8
+      "signalCount": 10
     },
     {
       "key": "content",
       "label": "Content",
       "weight": 0.25,
       "description": "Whether the page actually answers the buyer query — directly, completely, in the right register. BLUF, query coverage, sub-question coverage, readability, and on product pages the description's opening.",
-      "signalCount": 12
+      "signalCount": 16
     },
     {
       "key": "trust",
       "label": "Trust",
       "weight": 0.1,
-      "description": "Crawl-time + share-time trust signals: HTTPS, canonical, viewport, AI-bot access via robots.txt and a live fetch as each AI bot, Twitter card, meta description. llms.txt is shown for information only.",
-      "signalCount": 7
+      "description": "Crawl-time + share-time trust signals: HTTPS, canonical, hreflang, Bing content controls, viewport, AI-bot access via robots.txt and a live fetch as each AI bot, Twitter card, meta description. llms.txt is shown for information only.",
+      "signalCount": 10
     },
     {
       "key": "eeat",
@@ -85,6 +85,17 @@
       "evidenceLevel": "strong"
     },
     {
+      "key": "embedded-main-content",
+      "category": "structure",
+      "label": "Content not locked in embeds",
+      "what": "The main content isn't locked in an iframe, canvas, object or embed, a PDF or an image of a table or chart without a text alternative. Video players are left out.",
+      "why": "AI crawlers read the page's HTML. They don't open iframes or PDFs and can't read a canvas or a chart drawn as an image, so content kept there is content they never see.",
+      "howToFix": "Put the content in the page's HTML as text or a table, or add a caption, a data table or a text version beside the element named in the finding.",
+      "source": "Microsoft Advertising, optimizing content for AI search answers (Oct 2025)",
+      "impactTier": "medium",
+      "evidenceLevel": "likely"
+    },
+    {
       "key": "json-ld-presence",
       "category": "structure",
       "label": "JSON-LD presence",
@@ -118,6 +129,17 @@
       "evidenceLevel": "hygiene"
     },
     {
+      "key": "visible-facts",
+      "category": "structure",
+      "label": "Facts visible, not only in markup",
+      "what": "The key facts set in JSON-LD are also in the text a reader sees: the date, the author, the publisher or organization name, and on a product its price, availability and rating.",
+      "why": "AI engines read a page's visible text and skip its structured data. A fact that is only in the markup is one they never see.",
+      "howToFix": "Show each fact named in the finding on the page: the date and author in the byline, the price, stock status and rating near the product name.",
+      "source": "searchVIU AI fetcher structured data test (Oct 2025); Ahrefs schema and AI citations study (May 2026)",
+      "impactTier": "high",
+      "evidenceLevel": "strong"
+    },
+    {
       "key": "faq-schema",
       "category": "structure",
       "label": "FAQ schema",
@@ -126,6 +148,61 @@
       "howToFix": "Add FAQPage schema with 3–5 question/answer pairs that mirror real buyer queries.",
       "source": "Google SGE evaluation guide",
       "impactTier": "medium",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "product-structured-data",
+      "category": "structure",
+      "label": "Product structured data",
+      "what": "Product or ProductGroup JSON-LD includes name, image, description, brand, identifier (gtin, mpn, or sku), and complete offers (price, priceCurrency, availability), plus valid aggregateRating/review when present.",
+      "why": "AI shopping answers and product rich results rely on complete, valid Product schema to quote price, availability, and ratings accurately.",
+      "howToFix": "Fill in the missing or invalid Product JSON-LD fields (including Offer, AggregateOffer, or ProductGroup variant fields).",
+      "source": "Google Product structured data documentation",
+      "impactTier": "medium",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "organization-same-as",
+      "category": "structure",
+      "label": "Organization profile links (sameAs)",
+      "what": "The site's Organization JSON-LD (or a subtype such as LocalBusiness) lists at least two of the brand's official profiles in sameAs: https links on other sites, such as Wikidata, Wikipedia, LinkedIn or the brand's social accounts. Pages without Organization markup are n/a.",
+      "why": "AI engines tie a site to the brand's entity partly through these links, so they can tell your brand apart from others with a similar name and trust what they know about it.",
+      "howToFix": "Add a sameAs array to your Organization JSON-LD with the full https:// URLs of the brand's official profiles: Wikidata, Wikipedia, LinkedIn, Crunchbase, app stores and social accounts.",
+      "source": "Google Organization structured data documentation; schema.org sameAs",
+      "impactTier": "standard",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "article-attribution",
+      "category": "structure",
+      "label": "Article headline, image and publisher",
+      "what": "Article markup (Article, BlogPosting, NewsArticle, TechArticle and other subtypes) has a headline of at most 110 characters, an image, and a publisher Organization with a name; a publisher logo adds to the score. Dates and the author are checked elsewhere. Pages without article markup are n/a.",
+      "why": "AI engines and Google use these fields to attribute an article to its publisher and to show it with its title and picture.",
+      "howToFix": "In your article JSON-LD, set headline to the article's title (110 characters or fewer), image to the main picture's full URL, and publisher to your Organization with its name and logo.",
+      "source": "Google Article structured data documentation",
+      "impactTier": "standard",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "breadcrumb-structured-data",
+      "category": "structure",
+      "label": "Breadcrumb structured data",
+      "what": "BreadcrumbList JSON-LD has at least two ListItems, each with a position (1, 2, 3… in order), a name and an item: an absolute URL on the page's own host. The last item may leave out its item.",
+      "why": "A valid breadcrumb trail tells engines where the page sits in the site, which helps them pick the right page for a question.",
+      "howToFix": "List every level from the home page down as a ListItem, numbered from 1 with no gaps, each with its name and full https:// URL on your own site.",
+      "source": "Google Breadcrumb structured data documentation",
+      "impactTier": "standard",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "title-tag",
+      "category": "structure",
+      "label": "Page title tag",
+      "what": "Exactly one non-empty <title> in <head>, 15–65 characters after collapsing whitespace, and not only the site or brand name. Titles inside inline <svg> elements are ignored.",
+      "why": "Search and AI engines use the page title as a primary label for the page's topic. Missing, duplicate, truncated, or generic brand-only titles make it harder to pick and cite the right page.",
+      "howToFix": "Add one descriptive <title> tag in <head> of 15–65 characters that names what this specific page is about, not just your site name.",
+      "source": "Google title link best practices",
+      "impactTier": "standard",
       "evidenceLevel": "hygiene"
     },
     {
@@ -148,6 +225,17 @@
       "howToFix": "Break content into 3–6 H2 subsections, each addressing a sub-question.",
       "source": "Aggarwal et al. NeurIPS 2024",
       "impactTier": "medium",
+      "evidenceLevel": "likely"
+    },
+    {
+      "key": "question-headings",
+      "category": "structure",
+      "label": "Question headings",
+      "what": "At least two H2 or H3 headings are phrased as a question, such as How do I export my data? The H1 never counts. Pages with fewer than three H2s are n/a.",
+      "why": "People ask AI engines questions, and engines often quote the passage under a heading that matches the question.",
+      "howToFix": "Rephrase two or more subheadings as the questions your readers ask, and answer each one in the first sentence under it.",
+      "source": "Growth Memo ChatGPT citation analysis (Feb 2026); Semrush AI search content study (Jan 2026)",
+      "impactTier": "standard",
       "evidenceLevel": "likely"
     },
     {
@@ -176,7 +264,7 @@
       "key": "alt-text",
       "category": "structure",
       "label": "Alt-text",
-      "what": "≥80% of <img> tags have non-empty alt attributes.",
+      "what": "≥80% of meaningful <img> tags have non-empty alt attributes. Decorative images (alt=\"\", role=\"presentation\" or aria-hidden) are left out.",
       "why": "Multi-modal engines (Gemini, Claude, GPT-4o) read alt-text as page semantic context.",
       "howToFix": "Add descriptive alt to every meaningful image. Decorative images get alt=\"\".",
       "source": "Google SGE evaluation guide",
@@ -272,6 +360,28 @@
       "evidenceLevel": "strong"
     },
     {
+      "key": "stale-year",
+      "category": "authority",
+      "label": "Out-of-date year",
+      "what": "The newest year named in the title, the H1 and og:title is the current or next year, or none is named. A range counts as its end; the year a business began (since 1998) is left out.",
+      "why": "A title such as Best CRMs of 2024 tells readers and AI engines the page is out of date, even when its text was updated since.",
+      "howToFix": "Review the page, then update the year in its title, H1 and og:title, or leave the year out when the page isn't tied to one.",
+      "source": "Ahrefs AI citation freshness study (Jul 2025)",
+      "impactTier": "standard",
+      "evidenceLevel": "likely"
+    },
+    {
+      "key": "visible-date",
+      "category": "authority",
+      "label": "Visible date",
+      "what": "An article shows a published or updated date a reader can see, in its byline, a time element or a line such as Updated 3 Dec 2026, in the first quarter of its text, and at most two years old. Pages that aren't articles are n/a.",
+      "why": "AI engines read dates as text and favour recent pages. A date only in the markup is one most of them never see.",
+      "howToFix": "Show the published or last updated date in the byline under the title, and update it when you revise the page.",
+      "source": "Ahrefs AI citation freshness study (Jul 2025); Fang et al., date cues in LLM reranking (2025)",
+      "impactTier": "medium",
+      "evidenceLevel": "strong"
+    },
+    {
       "key": "technical-terms",
       "category": "authority",
       "label": "Technical term density",
@@ -338,6 +448,39 @@
       "evidenceLevel": "hygiene"
     },
     {
+      "key": "section-length",
+      "category": "content",
+      "label": "Section length",
+      "what": "Share of H2 and H3 sections with 50–400 words. Longer sections also qualify if they contain a list or table.",
+      "why": "Short fragments can lack context. Long passages without structure make individual answers harder to find and quote.",
+      "howToFix": "Check the shortest and longest sections first. Expand thin answers with an example or merge them. Split long passages at a change of topic, or use a list or table where it helps.",
+      "source": "SE Ranking, ChatGPT ranking factors study (November 2025). The thresholds are audit heuristics.",
+      "impactTier": "standard",
+      "evidenceLevel": "likely"
+    },
+    {
+      "key": "section-answers",
+      "category": "content",
+      "label": "Answer-first sections",
+      "what": "Share of H2 and H3 sections that open with a short answer: a paragraph of 4–60 words, not a list, whose first sentence is a statement, not a question.",
+      "why": "AI engines quote the passage right under a heading. A section that opens with its answer gives them a clean passage to cite.",
+      "howToFix": "Open each section named in the finding with a short paragraph that answers its heading in one or two sentences, then add the detail.",
+      "source": "Growth Memo ChatGPT citation analysis (Feb 2026); Semrush AI search content study (Jan 2026). The thresholds are audit heuristics.",
+      "impactTier": "high",
+      "evidenceLevel": "likely"
+    },
+    {
+      "key": "promotional-tone",
+      "category": "content",
+      "label": "Promotional tone",
+      "what": "Hype words (best-in-class, revolutionary, eşsiz, rakipsiz…) and exclamation marks stay under 6 per 1,000 words of the page's own text; quotes and reviews are left out. Never fails; pages under 300 words or in a language without a word list are n/a.",
+      "why": "AI engines favour pages that inform over pages that sell: promotional copy is cited less often.",
+      "howToFix": "Replace the hype words named in the finding with facts: a number, a comparison or a named result. Keep exclamation marks for real emphasis.",
+      "source": "Semrush AI search content study (Jan 2026); Aggarwal et al., GEO (KDD 2024). The word lists and threshold are audit heuristics.",
+      "impactTier": "standard",
+      "evidenceLevel": "likely"
+    },
+    {
       "key": "length",
       "category": "content",
       "label": "Page length",
@@ -378,6 +521,17 @@
       "why": "Multi-modal engines weight pages with on-topic video. 0.737 correlation with citation rate.",
       "howToFix": "Create or embed a 2–4 minute video on the page topic. Mark up with VideoObject schema.",
       "source": "Ahrefs 2025 study",
+      "impactTier": "standard",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "episode-page",
+      "category": "content",
+      "label": "Episode transcript and chapters",
+      "what": "On a podcast or video episode page, a transcript is on the page, with chapters or timestamps and the speakers named, and a podcast has PodcastEpisode markup with name, datePublished and associatedMedia. Other pages, including ones that only embed a video, are n/a.",
+      "why": "AI engines can't listen to audio or watch video. A transcript and chapters give them text from the episode they can quote and link to.",
+      "howToFix": "Publish the episode's transcript on the page under a Transcript heading, with each speaker's name at the start of their turns, list chapters with timestamps from 00:00, and add PodcastEpisode markup.",
+      "source": "Google podcast and video structured data documentation",
       "impactTier": "standard",
       "evidenceLevel": "hygiene"
     },
@@ -460,6 +614,39 @@
       "evidenceLevel": "hygiene"
     },
     {
+      "key": "hreflang",
+      "category": "trust",
+      "label": "Hreflang annotations",
+      "what": "Valid BCP 47 <link rel=\"alternate\" hreflang=\"…\" href=\"…\"> tags with a self-reference and x-default on multi-language or multi-country pages. Single-language pages show n/a.",
+      "why": "Valid hreflang tags tell search and AI engines which language or region version to serve and avoid splitting authority across translations.",
+      "howToFix": "Use valid BCP 47 language-region codes (e.g. en-GB, not en-UK), include a self-referencing alternate link for the current page, and add an x-default fallback.",
+      "source": "Google localized versions (hreflang) docs",
+      "impactTier": "standard",
+      "evidenceLevel": "hygiene"
+    },
+    {
+      "key": "bing-content-controls",
+      "category": "trust",
+      "label": "Bing content controls",
+      "what": "Checks robots and bingbot meta tags and the X-Robots-Tag header for noarchive, nocache, nosnippet, or max-snippet under 50. googlebot-only tags are ignored.",
+      "why": "Microsoft Copilot builds answers from Bing's index. A noarchive or nosnippet rule can keep a page out of Copilot answers; nocache limits it to title, URL, and snippet.",
+      "howToFix": "Remove noarchive, nosnippet, and low max-snippet limits from robots, bingbot, and X-Robots-Tag rules. Use nocache only if you want Bing to show a title, URL, and snippet without full caching.",
+      "source": "Microsoft Bing webmaster documentation (noarchive / nocache)",
+      "impactTier": "medium",
+      "evidenceLevel": "strong"
+    },
+    {
+      "key": "gated-content",
+      "category": "trust",
+      "label": "Main text not behind a wall",
+      "what": "The page's main text can be read without signing in or subscribing. Gated pages warn when they keep a readable lead of 150 words or more and fail without one.",
+      "why": "AI engines can only quote and cite text they can read. A paywall or login wall leaves them nothing past the wall, however the page looks to a signed-in owner.",
+      "howToFix": "Keep a readable lead of at least 150 words above the wall, and mark the gated part with isAccessibleForFree and hasPart in the page's structured data. Take the wall off pages meant to be cited.",
+      "source": "Google Search Central, structured data for subscription and paywalled content",
+      "impactTier": "medium",
+      "evidenceLevel": "likely"
+    },
+    {
       "key": "viewport",
       "category": "trust",
       "label": "Viewport meta",
@@ -518,7 +705,7 @@
       "key": "author-credentials",
       "category": "eeat",
       "label": "Author credentials",
-      "what": "Author has visible credentials — years of experience, prior role, education, certifications.",
+      "what": "Author has visible credentials — years of experience, prior role, education, certifications — in a byline, an author box anywhere on the page, or Person JSON-LD (jobTitle, description).",
       "why": "Anonymous bylines fail E-E-A-T. Credentialed authors get treated as expert sources.",
       "howToFix": "Each author page lists credentials, prior roles, years in field, links to LinkedIn/Twitter.",
       "source": "Google E-E-A-T guidelines (Quality Rater Guidelines §3.2)",
@@ -529,7 +716,7 @@
       "key": "byline-depth",
       "category": "eeat",
       "label": "Byline depth",
-      "what": "Byline links to a real author bio page with sufficient detail.",
+      "what": "Byline links to a real author bio page with sufficient detail, or to the author's profile elsewhere (LinkedIn, Person JSON-LD sameAs).",
       "why": "Byline → bio page → credentialed author chain is the E-E-A-T graph engines trace.",
       "howToFix": "Make every byline link to /authors/[name] with bio, photo, credentials, prior work.",
       "source": "Google E-E-A-T guidelines",
@@ -540,9 +727,9 @@
       "key": "brand-entity",
       "category": "eeat",
       "label": "Brand entity in Wikidata",
-      "what": "Brand has a Wikidata entity (Q-number) that AI engines can dereference.",
+      "what": "The brand has a Wikidata item whose official website is the brand’s domain, with its logo, founding date, country and social accounts filled in.",
       "why": "Wikidata is the canonical entity database — engines use it to validate brand identity. No entity = no trust anchor.",
-      "howToFix": "Get a Wikidata entry: requires 2–3 press mentions as citations. Submit at wikidata.org.",
+      "howToFix": "Create or correct the brand’s Wikidata item: its official website (the brand’s domain), logo, inception, country and social accounts, each with a source. A new item needs at least one serious, public source about the brand, such as a press article.",
       "source": "Wikidata + knowledge graph literature",
       "impactTier": "medium",
       "evidenceLevel": "hygiene"

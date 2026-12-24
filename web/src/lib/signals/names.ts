@@ -3,6 +3,7 @@ import {
   resolveAIProvider,
   type AIProviderKey,
 } from '@/components/ai-provider-avatar';
+import { isGeminiAppModel } from '@/lib/gemini-app-models';
 import { MODEL_PROVIDER_LABELS, PLATFORM_LABELS } from '@/config/platform-labels';
 import { regionLabel } from '@/lib/region';
 
@@ -21,6 +22,7 @@ const PLATFORM_SLUGS = new Set([
   'perplexity-web',
   'copilot-web',
   'grok-web',
+  'meta-ai-web',
   'perplexity',
   'copilot',
   'grok',
@@ -36,13 +38,17 @@ const API_PLATFORMS = new Set(['chatgpt', 'gemini', 'claude']);
 const MODEL_PREFIXES = ['gpt-', 'claude-', 'gemini-', 'grok-', 'sonar', 'llama-'];
 
 function isModel(slug: string): boolean {
-  return slug in MODEL_PROVIDER_LABELS || MODEL_PREFIXES.some((prefix) => slug.startsWith(prefix));
+  return (
+    slug in MODEL_PROVIDER_LABELS ||
+    MODEL_PREFIXES.some((prefix) => slug.startsWith(prefix)) ||
+    isGeminiAppModel(slug)
+  );
 }
 
 /**
  * The engine a platform or model belongs to (`gemini-web` and `gemini` are
- * both Google's Gemini), or null for a slug we don't know — the shared
- * resolver would call it ChatGPT.
+ * both Google's Gemini), or null for a slug we don't know, which the
+ * Platform filter can't name.
  */
 export function platformFamily(slug: string): AIProviderKey | null {
   if (PLATFORM_SLUGS.has(slug) || API_PLATFORMS.has(slug) || isModel(slug)) {
@@ -60,11 +66,10 @@ export function platformFamily(slug: string): AIProviderKey | null {
  */
 export function platformName(slug: string): string {
   const family = platformFamily(slug);
-  if (!family) return PLATFORM_LABELS[slug] ?? slug;
-  const name = getAIProviderDisplayName(family);
-  if (PLATFORM_SLUGS.has(slug)) return name;
-  if (API_PLATFORMS.has(slug)) return `${name} API`;
-  return `${name} (${slug})`;
+  if (!family || PLATFORM_SLUGS.has(slug) || API_PLATFORMS.has(slug)) {
+    return PLATFORM_LABELS[slug] ?? slug;
+  }
+  return `${getAIProviderDisplayName(family)} (${slug})`;
 }
 
 /** Whether a signal's place includes an engine, for the Platform filter. */

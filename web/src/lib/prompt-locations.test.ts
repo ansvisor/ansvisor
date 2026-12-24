@@ -13,7 +13,12 @@ import { PLANS } from '@/config/plans';
 
 const starter = PLANS.starter; // maxPrompts: 50
 const selfHosted = PLANS.self_hosted; // maxPrompts: -1
-const enterprise = PLANS.enterprise; // maxPrompts: -1
+// An Enterprise contract with no prompt limit (what 00548 keeps for existing
+// customers); a new Enterprise starts at 3,000.
+const enterprise = {
+  ...PLANS.enterprise,
+  limits: { ...PLANS.enterprise.limits, maxPrompts: -1 },
+};
 
 describe('promptLocationCount', () => {
   it('counts one location per region entry', () => {
@@ -25,6 +30,13 @@ describe('promptLocationCount', () => {
     expect(promptLocationCount([])).toBe(1);
     expect(promptLocationCount(null)).toBe(1);
     expect(promptLocationCount(undefined)).toBe(1);
+  });
+
+  it('counts a weekly prompt a fifth of its locations, whatever its runs (00659)', () => {
+    expect(promptLocationCount(['US'], 1, 'weekly')).toBe(0.2);
+    expect(promptLocationCount(['US', 'DE', 'TR', 'FR', 'GB'], 3, 'weekly')).toBe(1);
+    expect(promptLocationCount(['US', 'DE'], 2, 'daily')).toBe(4);
+    expect(promptLocationCount(['US'], 1, 'monthly')).toBe(1);
   });
 });
 
@@ -120,6 +132,20 @@ describe('activationDelta', () => {
     // the old ten would need 10 more, which the plan doesn't have.
     const resuming = Array.from({ length: 10 }, () => ({ isActive: false, regions: ['US'] }));
     expect(locationLimitMessage(starter, 50, activationDelta(resuming))).not.toBeNull();
+  });
+
+  it('brings a weekly prompt back at a fifth (00659)', () => {
+    const resuming = Array.from({ length: 5 }, () => ({
+      isActive: false,
+      regions: ['US'],
+      trackingFrequency: 'weekly',
+    }));
+    expect(activationDelta(resuming)).toBeCloseTo(1);
+    // Room for fractions only while the whole count stays within the plan.
+    expect(locationLimitMessage(starter, 49, 0.4)).toBeNull();
+    expect(locationLimitMessage(starter, 50, 0.2)).toMatch(
+      /would use 51 \(50 in place \+ 1 added\)/,
+    );
   });
 });
 
@@ -226,7 +252,7 @@ describe('planBulkLocationChange on paused prompts', () => {
   });
 });
 
-describe('waiting for a spot (Simplify PR 15)', () => {
+describe('waiting (plan full) (Simplify PR 15)', () => {
   it('tracks every prompt that fits, landing exactly on the cap included', () => {
     expect(promptsThatFit(starter, 47, [1, 1, 1])).toBe(3);
     expect(placeNewPrompt(starter, 49, 1)).toBe('track');
@@ -265,5 +291,32 @@ describe('waiting for a spot (Simplify PR 15)', () => {
       is_active: false,
       waiting_since: '2026-11-11T10:00:00.000Z',
     });
+  });
+});
+
+describe('runs per day (00638)', () => {
+  it('counts a prompt’s locations once for each run a day', () => {
+    expect(promptLocationCount(['TR', 'DE'], 3)).toBe(6);
+    expect(promptLocationCount([], 2)).toBe(2);
+    expect(promptLocationCount(['TR'], undefined)).toBe(1);
+    // Not a number of runs: one run, as the column's default.
+    expect(promptLocationCount(['TR'], 9)).toBe(1);
+  });
+
+  it('brings a paused prompt’s runs back when it is resumed', () => {
+    expect(activationDelta([{ isActive: false, regions: ['TR', 'DE'], dailyRuns: 2 }])).toBe(4);
+  });
+
+  it('prices a location added to a prompt on more runs once a run', () => {
+    const plan = planBulkLocationChange(
+      [
+        { id: 'a', regions: ['TR'], dailyRuns: 3 },
+        { id: 'b', regions: ['TR'] },
+      ],
+      'add',
+      ['DE'],
+    );
+    expect(plan.changes.map((c) => c.delta)).toEqual([3, 1]);
+    expect(plan.delta).toBe(4);
   });
 });

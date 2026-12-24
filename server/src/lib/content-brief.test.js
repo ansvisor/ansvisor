@@ -544,6 +544,20 @@ describe('briefFit (editor UX review 2026-11-03, decision b)', () => {
     expect(briefFit(100)).toEqual({ sections: 1, keyPoints: 2 });
   });
 
+  it('puts the brand’s standards in the prompt when it has some', () => {
+    const prompt = (standards) =>
+      buildBriefPrompt({
+        brand: { name: 'Acme', language: 'en', standards },
+        draft: { title: 'Office coffee', page_type: null, method: 'create', source_url: null },
+        prompts: [],
+        sources: sources({ length: 800 }),
+      });
+    expect(prompt("The brand's standards. x:\nVoice and style: Warm.")).toContain(
+      'Voice and style: Warm.',
+    );
+    expect(prompt(undefined)).not.toContain("The brand's standards");
+  });
+
   it('asks the model for that many, and keeps no more of what it answers', async () => {
     // The ask is version 2's: version 1's words stay as its eval baseline has them.
     process.env.CONTENT_BRIEF_RULES = 'true';
@@ -1568,7 +1582,9 @@ describe('briefForWriter', () => {
       `- ${sample.outline[0].heading} — answer first: ${sample.outline[0].answer}`,
     );
     // A table the writer can't make is a comparison set out point by point.
-    expect(text).toContain('show as a comparison, the same points for each option in turn');
+    expect(text).toContain(
+      'show as a table: a row per option (its name first), a column per criterion',
+    );
     // A fact the brief has no source for is looked up (content-research.js), never a placeholder.
     expect(text).toContain('(study, look it up with {{find: …}})');
     expect(text).toContain('(statistic, from Your input "Forecast error by month")');

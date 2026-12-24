@@ -11,8 +11,9 @@ import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
  * (member_brands), and everyone the demo brand (00380, sample data): the
  * database's can_access_brand, which canAccessBrand asks, and which
  * readBrandAccess reads from the same tables, as the API server's
- * lib/access.js does. Everyone starts with All brands, so until the Team
- * screen narrows someone every answer is the organization's.
+ * lib/access.js does. A person's team (00670, 00672) adds its brands: All
+ * brands, or the team's (teamReach). Everyone starts with All brands, so
+ * until the Team screen narrows someone every answer is the organization's.
  *
  * Read fresh on each call, with the service role: access taken away counts
  * from the next call. Before 00388 there is no brand_scope and everyone has
@@ -62,6 +63,63 @@ export async function readAccessProfile(userId: string): Promise<AccessProfile |
   return profile ? { ...profile, brand_scope: 'all' } : null;
 }
 
+/** What a person's team gives them (00670): every brand, or these. */
+export interface TeamReach {
+  all: boolean;
+  brandIds: Set<string>;
+}
+
+/**
+ * What each person's team gives them in the organization (00672, as
+ * can_access_brand reads it): every brand when the team has All brands, else
+ * the team's brands. People without a team aren't in the map. With `userId`,
+ * that person's only. Read with the service role; a read that fails throws.
+ */
+export async function teamReach(
+  organizationId: string,
+  userId?: string,
+): Promise<Map<string, TeamReach>> {
+  const memberRows = await readAllRpcRows<{ user_id: string; team_id: string }>((from, to) => {
+    const query = supabaseAdmin
+      .from('team_members')
+      .select('user_id, team_id')
+      .eq('organization_id', organizationId);
+    return (userId ? query.eq('user_id', userId) : query).order('user_id').range(from, to);
+  });
+  // No one in a team (most workspaces): nothing more to read.
+  if (memberRows.length === 0) return new Map();
+  const teamIds = [...new Set(memberRows.map((row) => row.team_id))];
+  const [teamRows, brandRows] = await Promise.all([
+    supabaseAdmin
+      .from('teams')
+      .select('id, brand_scope')
+      .eq('organization_id', organizationId)
+      .in('id', teamIds),
+    readAllRpcRows<{ team_id: string; brand_id: string }>((from, to) =>
+      supabaseAdmin
+        .from('team_brands')
+        .select('team_id, brand_id')
+        .eq('organization_id', organizationId)
+        .in('team_id', teamIds)
+        .order('team_id')
+        .order('brand_id')
+        .range(from, to),
+    ),
+  ]);
+  if (teamRows.error) throw new Error(`Could not read the teams: ${teamRows.error.message}`);
+  const teams = new Map<string, TeamReach>();
+  for (const team of (teamRows.data ?? []) as { id: string; brand_scope: string }[]) {
+    teams.set(team.id, { all: team.brand_scope === 'all', brandIds: new Set() });
+  }
+  for (const row of brandRows) teams.get(row.team_id)?.brandIds.add(row.brand_id);
+  const reach = new Map<string, TeamReach>();
+  for (const row of memberRows) {
+    const team = teams.get(row.team_id);
+    if (team) reach.set(row.user_id, team);
+  }
+  return reach;
+}
+
 /**
  * All brands: an Admin always (D3), and a profile whose scope says 'all'.
  * Anything else, a scope it doesn't know included, has Selected brands.
@@ -83,7 +141,7 @@ export async function brandAccessOf(
 ): Promise<BrandAccess | null> {
   if (!profile?.organization_id || profile.organization_id !== organizationId) return null;
   if (hasAllBrands(profile)) return 'all';
-  const [grants, demo] = await Promise.all([
+  const [grants, demo, team] = await Promise.all([
     supabaseAdmin
       .from('member_brands')
       .select('brand_id')
@@ -94,13 +152,17 @@ export async function brandAccessOf(
       .select('id')
       .eq('organization_id', organizationId)
       .eq('is_demo', true),
+    teamReach(organizationId, userId).then((reach) => reach.get(userId) ?? null),
   ]);
   if (grants.error) throw new Error(`Could not read brand access: ${grants.error.message}`);
   if (demo.error) throw new Error(`Could not read brand access: ${demo.error.message}`);
+  // A team with All brands gives every brand (00672).
+  if (team?.all) return 'all';
   return [
     ...new Set([
       ...((grants.data ?? []) as { brand_id: string }[]).map((g) => g.brand_id),
       ...((demo.data ?? []) as { id: string }[]).map((b) => b.id),
+      ...(team?.brandIds ?? []),
     ]),
   ];
 }
@@ -222,13 +284,14 @@ export async function brandReaders(
   const ids = [...new Set(brandIds)].filter((id) => uuid.safeParse(id).success);
   const readers = new Map<string, Set<string>>();
   if (ids.length === 0) return readers;
-  const [brandsRead, members] = await Promise.all([
+  const [brandsRead, members, teams] = await Promise.all([
     supabaseAdmin
       .from('brands')
       .select('id, is_demo')
       .eq('organization_id', organizationId)
       .in('id', ids),
     readMemberScopes(organizationId),
+    teamReach(organizationId),
   ]);
   if (brandsRead.error) throw new Error(`Could not read the brands: ${brandsRead.error.message}`);
   const brands = (brandsRead.data ?? []) as { id: string; is_demo: boolean | null }[];
@@ -255,10 +318,17 @@ export async function brandReaders(
   }
 
   for (const member of members) {
-    const all = hasAllBrands(member);
+    const team = teams.get(member.id);
+    const all = hasAllBrands(member) || team?.all === true;
     const reach = new Set(
       brands
-        .filter((b) => all || b.is_demo === true || granted.get(member.id)?.has(b.id))
+        .filter(
+          (b) =>
+            all ||
+            b.is_demo === true ||
+            granted.get(member.id)?.has(b.id) ||
+            team?.brandIds.has(b.id),
+        )
         .map((b) => b.id),
     );
     if (reach.size > 0) readers.set(member.id, reach);

@@ -116,14 +116,14 @@ const trackButton = () =>
   )!;
 
 describe('PagePromptsDialog', () => {
-  it("shows the page's suggestions, all ticked, and says which wait for a spot past the plan's slots", async () => {
+  it("shows the page's suggestions, all ticked, and says which wait (plan full) past the plan's slots", async () => {
     await render();
     expect(suggestPagePrompts).toHaveBeenCalledWith(BRAND, WEEK, '/gifts');
     expect(text()).toContain('The page: Coffee gifts');
     expect(text()).toContain('What coffee gift box should I buy for a coffee lover?');
     expect(text()).toContain('From Search Console: “coffee gift box ideas” · 1,400 impressions');
     expect(ticked()).toEqual([true, true, true]);
-    expect(text()).toContain("1 prompt past your plan's limit will be saved as waiting for a spot");
+    expect(text()).toContain("1 prompt past your plan's limit will be saved as waiting");
     expect(trackButton().textContent).toBe('Track 3 prompts');
     expect(trackButton().disabled).toBe(false);
     await act(async () => boxes()[2].click());
@@ -143,10 +143,15 @@ describe('PagePromptsDialog', () => {
     await act(async () => boxes()[2].click());
     await act(async () => trackButton().click());
 
-    expect(trackPagePrompts).toHaveBeenCalledWith(BRAND, 'https://acme-coffee.example.com/gifts', [
-      { text: SUGGESTIONS[0].text, topic: 'Gift Ideas' },
-      { text: SUGGESTIONS[1].text, topic: 'Gift Ideas' },
-    ]);
+    expect(trackPagePrompts).toHaveBeenCalledWith(
+      BRAND,
+      'https://acme-coffee.example.com/gifts',
+      [
+        { text: SUGGESTIONS[0].text, topic: 'Gift Ideas' },
+        { text: SUGGESTIONS[1].text, topic: 'Gift Ideas' },
+      ],
+      expect.objectContaining({ platforms: expect.any(Array) }),
+    );
     expect(toast.success).toHaveBeenCalledWith(
       'Now tracking 2 prompts',
       expect.objectContaining({

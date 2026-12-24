@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { HEADING_LIMITS, passageKey } from './content-agent.js';
 import { HEALTH_RULE } from './content-health.js';
 import { RESEARCH_RULE } from './content-research.js';
+import { numberedLists } from './content-lists.js';
 import { linkKey } from './content-links.js';
 import { sourcesField } from './content-sources.js';
 import { textLength } from './page-content.js';
@@ -42,6 +43,13 @@ const PAGE_TAGS = new Set([
   'ul',
   'ol',
   'li',
+  // A comparison as a table (Content test 2026-11-19, item 12).
+  'table',
+  'thead',
+  'tbody',
+  'tr',
+  'th',
+  'td',
   'strong',
   'em',
   'b',
@@ -62,17 +70,20 @@ export const REWRITE_SYSTEM_PROMPT = `You are the Content Agent for Answer Engin
 
 How to rewrite:
 - Meet the brand's rules first, then every rule listed and the writer's own rules; when they disagree, the brand's rule wins. Aim at the Length given: the page's whole text, kept blocks included, within 20% of it. When the page is too long, cut repetition, filler and the least useful parts first, and keep its answers, facts and data. When the Length can't hold every section, merge or drop the least useful ones rather than go past it: the Length is the person's choice.
-- Keep the page's facts and voice. Use only facts from the page, the brand, the brief and your data, and the ones you ask to have looked up. Never invent numbers, prices, dates, names, customers, sources or quotes. Keep each placeholder the page has in square brackets as it is: the person fills it.
+- Keep the page's facts. Write in the brand's voice and standards when they're given, even where the page's own voice differs; else keep the page's voice. Use only facts from the page, the brand, the brief and your data, and the ones you ask to have looked up. Never invent numbers, prices, dates, names, customers, sources or quotes. Keep each placeholder the page has in square brackets as it is: the person fills it.
 ${RESEARCH_RULE}
 ${HEALTH_RULE}
 - Put the numbers (S1, S2…) of the data the page uses in "sources".
 - Never give a claim to a source that neither the page nor Your input gives ("According to X…", "X says…"): you don't see what a cited page or a link says. Keep every name the page has (a product, a brand, a person) where it lists or claims it.
 - One H1, the page's title, first. Sections are H2s; questions and sub-sections are H3s.
+- On a page the agent wrote (a new page), section headings (H2, H3) are natural and short (aim at 70 characters or fewer) in the brand's voice; never paste a prompt or fan-out in as it is, nor "Step N:" followed by one. Statement headings are the default; a body H2 may be a question only when it maps to a real prompt or fan-out of the page, and at most one third of the body H2s and H3s together (rounded down, 1 when there are two or more) are questions. The H1 is never a question. FAQ questions stay questions.
+- Never tell the reader to check sources, look at the brand's own sources or verify elsewhere; if a fact is not in your data, leave it out.
 - Answer first: under each heading, a short paragraph that answers it, then the detail.
 - Headings are one short line: an H1 up to ${HEADING_LIMITS.h1} characters, others up to ${HEADING_LIMITS.other}. Never put a sentence or an answer in a heading.
 - Each kept line, e.g. <p>[[KEEP 1]]</p>, stands for a block kept word for word: a passage AI assistants quote today, a table, an image, an HTML block or a quote, described under the page. Write it exactly as <p>[[KEEP n]]</p>, on its own, outside lists and paragraphs, once each, where it fits the page; never change, split, merge or drop one, and don't repeat what it says.
 - Keep the page's links on the words they explain. Link only to a URL the page already links to or one listed for you to link to, copied exactly, as <a href="URL">the words</a>. Never invent a URL, and never link a heading.
-- HTML only: h1, h2, h3, p, ul, ol, li, strong, em and a. No Markdown, no code fences, no classes, styles or other tags.
+- Steps in order and rankings as an <ol>, its items without numbers of their own: never paragraphs starting "1.", "2.". A comparison of options by the same criteria as a table, a row per option, the first column its name.
+- HTML only: h1, h2, h3, p, ul, ol, li, table, tr, th, td, strong, em and a. No Markdown, no code fences, no classes, styles or other tags.
 - "reason" says in one short sentence what you changed, e.g. "cut to about 8,000 characters and answered each heading first".
 - Write in the page's own language.`;
 
@@ -256,7 +267,8 @@ export function cleanPageHtml(html, links, { h1Kept = false, originalH1 = null }
   }
   if (run.length) flush(null);
   if (!h1Kept && !$('h1').length && originalH1) root.prepend(originalH1);
-  return $.html().trim();
+  // Numbered paragraphs, or numbers written into a list's items: a numbered list.
+  return numberedLists($.html().trim());
 }
 
 /** Whether the model's answer is a page in HTML, not Markdown or plain text. */

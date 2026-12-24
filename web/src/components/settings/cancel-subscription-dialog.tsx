@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,10 +23,12 @@ import {
   type CancelReason,
 } from '@/lib/billing/cancel-feedback';
 import { trackCancelClosed, trackCanceled, trackWaitRequested } from '@/lib/billing/cancel-events';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-const formatDate = (date: Date) =>
-  date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+/** "November 3, 2026", in the interface language. */
+const formatDate = (date: Date, locale: string) =>
+  date.toLocaleDateString(intlLocaleOf(locale), { year: 'numeric', month: 'long', day: 'numeric' });
 
 /**
  * Cancel Subscription asks what went wrong first: reasons to tick and a
@@ -51,6 +53,7 @@ export function CancelSubscriptionDialog({
   onCancel: () => Promise<boolean>;
 }) {
   const t = useTranslations('settings');
+  const locale = useLocale();
   const [reasons, setReasons] = useState<CancelReason[]>([]);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState<'cancel' | 'wait' | null>(null);
@@ -128,7 +131,7 @@ export function CancelSubscriptionDialog({
             <DialogHeader>
               <DialogTitle>{t('cancelWaitSentTitle')}</DialogTitle>
               <DialogDescription>
-                {t('cancelWaitSent', { date: formatDate(answerBy) })}
+                {t('cancelWaitSent', { date: formatDate(answerBy, locale) })}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -186,7 +189,7 @@ export function CancelSubscriptionDialog({
                 <p className="rounded-md border bg-muted/30 p-3 text-sm">
                   {t.rich('cancelWaitOffer', {
                     days: WAIT_DAYS,
-                    date: formatDate(waitUntil()),
+                    date: formatDate(waitUntil(), locale),
                     b: (chunks) => <span className="font-medium">{chunks}</span>,
                   })}
                   {!said && (

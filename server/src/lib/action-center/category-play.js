@@ -27,9 +27,9 @@ import { PRODUCTS_FOR } from '../shopping-path.js';
  */
 
 /** The page type a category page is written as (content-page-types.js). */
-export const CATEGORY_PAGE_TYPE = 'category_page';
+const CATEGORY_PAGE_TYPE = 'category_page';
 /** The page a topic writes when its category has no page (EC-1). */
-export const BUYING_GUIDE_TYPE = 'buying_guide';
+const BUYING_GUIDE_TYPE = 'buying_guide';
 /** Best sellers read at most, to keep the ones in stock. */
 const CANDIDATES = 40;
 /** Days of AI visits and orders the best sellers are ranked by. */

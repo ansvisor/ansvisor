@@ -1,0 +1,25 @@
+meta {
+  name: Visibility trend
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base_url}}/api/v1/visibility-trend?brand_id={{brand_id}}&granularity=day
+  body: none
+  auth: inherit
+}
+
+params:query {
+  brand_id: {{brand_id}}
+  granularity: day
+  ~date_from: 2026-06-01
+  ~date_to: 2026-06-30
+  ~model: gpt-5
+  ~region: US
+  ~topic_id:
+}
+
+docs {
+  Time-bucketed visibility for charting — the endpoint to join against GA4 date series. `granularity` is `day` (default) or `week` (ISO Monday buckets). Supports `date_from`, `date_to`, `model`, `region`, `topic_id`.
+}

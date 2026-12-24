@@ -100,6 +100,20 @@ export function syncCatalogSource(id: string): Promise<CatalogSyncResult> {
   return call(`/sources/${encodeURIComponent(id)}/sync`, { method: 'POST' });
 }
 
+/**
+ * Starts reading a feed or a store, without waiting for it (00656): the API
+ * answers once the read has started, and the source's row says it's reading
+ * until its outcome is recorded.
+ */
+export async function startCatalogRead(
+  id: string,
+): Promise<{ ok: true } | { ok: false; code: CatalogSyncError }> {
+  const result = await call(`/sources/${encodeURIComponent(id)}/sync?background=1`, {
+    method: 'POST',
+  });
+  return result.ok ? { ok: true } : result;
+}
+
 /** Imports a file as the brand's upload: up to 4 MB, CSV or a Google feed's XML. */
 export async function uploadCatalogFile(
   brandId: string,
@@ -356,16 +370,21 @@ const CATEGORY_KNOWN: readonly CategoryPageError[] = [
   'forbidden',
 ];
 
+/** The focus picker's refusals: the category routes' and more than the plan keeps (scale PR 24). */
+export type FocusSaveError = CategoryPageError | 'too_many';
+const FOCUS_KNOWN: readonly FocusSaveError[] = [...CATEGORY_KNOWN, 'too_many'];
+
 /**
  * `whenMissing`: what a 404 with no code of ours means, the route not there
  * yet (an API older than the web).
  */
-async function categoryCall<T>(
+async function categoryCall<T, E extends string = CategoryPageError>(
   path: string,
   init: RequestInit,
   read: (body: Record<string, unknown>) => T,
   whenMissing?: T,
-): Promise<{ ok: true; value: T } | { ok: false; code: CategoryPageError }> {
+  known: readonly (E | CategoryPageError)[] = CATEGORY_KNOWN,
+): Promise<{ ok: true; value: T } | { ok: false; code: E | CategoryPageError }> {
   try {
     const {
       data: { session },
@@ -384,8 +403,8 @@ async function categoryCall<T>(
     if (res.status === 404 && body.code === undefined && whenMissing !== undefined) {
       return { ok: true, value: whenMissing };
     }
-    const known = CATEGORY_KNOWN.find((c) => c === body.code);
-    if (known) return { ok: false, code: known };
+    const code = known.find((c) => c === body.code);
+    if (code) return { ok: false, code };
     const general = apiFailure(res.status, body);
     return {
       ok: false,
@@ -477,5 +496,106 @@ export function resetTopicCategory(brandId: string, topicId: string, categoryId:
     `/topic-categories?${new URLSearchParams({ brandId, topicId, categoryId })}`,
     { method: 'DELETE' },
     () => true,
+  );
+}
+
+/** The order the catalog's other categories take turns in (scale PR 24). */
+export type FocusOrder = 'best_selling' | 'largest';
+
+/** A catalog category as the focus picker shows it. */
+export interface FocusCategory {
+  id: string;
+  name: string;
+  products: number;
+  /** Units sold (AI-attributed orders and GA items purchased), last 30 days. */
+  sales: number;
+  cards: number;
+  priceLow: number | null;
+  priceHigh: number | null;
+  currency: string | null;
+}
+
+/** The focus of a brand's catalog suggestions, the next in turn and the plan's limits. */
+export interface SuggestionFocus {
+  focus: FocusCategory[];
+  order: FocusOrder;
+  next: FocusCategory[];
+  /** Where the round is: categories already taken, of rotationTotal. */
+  position: number;
+  rotationTotal: number;
+  round: number;
+  products: number;
+  categories: number;
+  limits: { maxFocus: number; perRefresh: number };
+}
+
+/** The brand's suggestion focus; null while the API has no such route. */
+export function getSuggestionFocus(brandId: string) {
+  return categoryCall<SuggestionFocus | null>(
+    `/suggestion-focus?${new URLSearchParams({ brandId })}`,
+    { signal: AbortSignal.timeout(INTEGRATION_READ_TIMEOUT_MS) },
+    (body) => body as unknown as SuggestionFocus,
+    null,
+  );
+}
+
+/** A page of the brand's categories to pick from, without those picked (`exclude`). */
+export function listFocusCategories(
+  brandId: string,
+  {
+    search,
+    order,
+    offset,
+    exclude,
+  }: { search: string; order: FocusOrder; offset: number; exclude: string[] },
+) {
+  const query = new URLSearchParams({ brandId, order, offset: String(offset) });
+  if (search.trim()) query.set('search', search.trim());
+  if (exclude.length) query.set('exclude', exclude.join(','));
+  return categoryCall<{ categories: FocusCategory[]; total: number }>(
+    `/suggestion-focus/categories?${query}`,
+    { signal: AbortSignal.timeout(INTEGRATION_READ_TIMEOUT_MS) },
+    (body) => ({
+      categories: (body.categories as FocusCategory[] | undefined) ?? [],
+      total: Number(body.total ?? 0),
+    }),
+  );
+}
+
+/** A catalog product as the suggestion picker shows it (owner, 2026-12-22). */
+export interface PickerProduct {
+  id: string;
+  title: string;
+  /** The lowest price of its variants, sale price first. */
+  price: number | null;
+  currency: string | null;
+  category: string | null;
+}
+
+/** A page of the brand's products to pick a suggestion list from, by title. */
+export function listPickerProducts(
+  brandId: string,
+  { search, offset }: { search: string; offset: number },
+) {
+  const query = new URLSearchParams({ brandId, offset: String(offset) });
+  if (search.trim()) query.set('search', search.trim());
+  return categoryCall<{ products: PickerProduct[]; total: number }>(
+    `/suggestion-products?${query}`,
+    { signal: AbortSignal.timeout(INTEGRATION_READ_TIMEOUT_MS) },
+    (body) => ({
+      products: (body.products as PickerProduct[] | undefined) ?? [],
+      total: Number(body.total ?? 0),
+    }),
+  );
+}
+
+/** The focus categories and the rotation's order saved: `too_many` past the plan's limit. */
+export function saveSuggestionFocus(brandId: string, categoryIds: string[], order: FocusOrder) {
+  return categoryCall<true, FocusSaveError>(
+    '/suggestion-focus',
+    { method: 'PUT', body: JSON.stringify({ brandId, categoryIds, order }) },
+    () => true,
+    undefined,
+    FOCUS_KNOWN,
   );
 }

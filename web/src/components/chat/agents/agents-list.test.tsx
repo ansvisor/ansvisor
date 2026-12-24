@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../messages/en.json';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
 import type { AgentListResult } from '@/lib/chat/agents';
+import type { OperatorTodayLine } from '@/lib/chat/operator/views';
 import { AGENT_ID, NOW, listItem, listResult } from '@/lib/chat/testing/agent-fixtures';
 
 /**
@@ -54,6 +55,11 @@ vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
 const schedules = vi.hoisted(() => ({ listChatSchedules: vi.fn(async () => ({ ok: false })) }));
 vi.mock('@/lib/actions/chat-schedules', () => schedules);
 
+const { chatPage } = vi.hoisted(() => ({ chatPage: vi.fn() }));
+vi.mock('@/components/chat/panel/chat-panel-context', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useChatPageContext: chatPage,
+}));
 const { AgentCenter } = await import('./agent-center');
 const { track } = await import('@/lib/analytics');
 
@@ -69,10 +75,10 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => answer(url, i
 async function settle() {
   await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 }
-async function render(role: TeamRole = 'manager') {
+async function render(role: TeamRole = 'manager', locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <RoleProvider role={role}>
           <AgentCenter now={NOW} timeZone="UTC" />
         </RoleProvider>
@@ -184,6 +190,13 @@ describe('AgentsList (Agent Center › Your agents)', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('writes the next and last run in the interface language', async () => {
+    await render('manager', 'tr');
+    const [first] = cards();
+    expect(cell(first, 'nextRun')).toBe('Next runPzt 09:00');
+    expect(cell(first, 'lastRun')).toContain('Today 09:14');
   });
 
   it("shows each card's state, skills, triggers, next run, scope, last run and outcomes", async () => {
@@ -327,13 +340,26 @@ describe('AgentsList (Agent Center › Your agents)', () => {
             { status: 202 },
           )
         : Response.json({ ok: true, ...page });
+    page.agents[0] = { ...page.agents[0], runBrands: 1 };
     await render();
     await click(cards()[0].querySelector<HTMLElement>('[data-action="agents.run"]')!);
+    // It asks first (UX-03): nothing is queued before the yes.
+    const dialog = document.body.querySelector('[data-slot="agent-run-dialog"]');
+    expect(dialog?.textContent).toContain('Runs on 1 brand');
+    expect(dialog?.textContent).toContain("Uses your plan's AI usage");
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      `/api/chat/agents/${AGENT_ID}/run`,
+      expect.anything(),
+    );
+    await click(document.body.querySelector<HTMLElement>('[data-action="agent.runConfirm"]')!);
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/chat/agents/${AGENT_ID}/run`,
       expect.objectContaining({ method: 'POST' }),
     );
-    expect(toast).toHaveBeenCalledWith('Run queued for Ansvisor');
+    expect(toast).toHaveBeenCalledWith(
+      'Run queued for Ansvisor',
+      expect.objectContaining({ action: expect.objectContaining({ label: 'Open runs' }) }),
+    );
     expect(listCalls()).toHaveLength(2);
   });
 
@@ -547,8 +573,10 @@ describe('Action Center › Agents', () => {
     expect(container.querySelector('[data-slot="agents-count"]')?.textContent).toBe('4');
     expect(cards()).toHaveLength(2);
     // Ask Chat to make one only fills Chat's box: the person reads it and sends it.
+    // An icon named on hover (the redesign's header), named for screen readers too.
     const ask = action('agents.askChat')[0];
-    expect(ask.textContent).toBe('Ask Chat to make one');
+    expect(ask.textContent).toBe('');
+    expect(ask.getAttribute('aria-label')).toBe('Ask Chat to make one');
     expect(ask.getAttribute('href')).toBe(
       `/dashboard/chat?${new URLSearchParams({
         compose:
@@ -614,5 +642,101 @@ describe('Action Center › Agents', () => {
     expect(container.querySelector('[data-slot="agents-read-only"]')).not.toBeNull();
     expect(action('agents.askChat')).toHaveLength(0);
     expect(action('agents.new')).toHaveLength(0);
+  });
+});
+
+describe('an AEO Operator’s card (AEO Operator plan §4.3)', () => {
+  const operator = (today: OperatorTodayLine | null) =>
+    listItem({
+      id: 'aaaaaaaa-0000-4000-8000-0000000000a0',
+      name: 'AEO Operator',
+      skills: ['operator'],
+      maxRunShare: 0.05,
+      operator: { today },
+    });
+
+  it('shows the Operator badge, its daily budget and today’s plan in each state', async () => {
+    const lines: [OperatorTodayLine, string][] = [
+      [{ state: 'waiting', agents: 4, started: 0, done: 0 }, 'Today: 4 agents · waiting for you'],
+      [{ state: 'starting', agents: 4, started: 0, done: 0 }, 'Today: approved, starting 4 agents'],
+      [{ state: 'approved', agents: 4, started: 4, done: 2 }, 'Today: approved, 2 of 4 done'],
+      [
+        { state: 'approved', agents: 2, started: 0, done: 0 },
+        'Today: approved, no agent could start',
+      ],
+      [{ state: 'nothing', agents: 0, started: 0, done: 0 }, 'Today: nothing to do'],
+      [{ state: 'skipped', agents: 3, started: 0, done: 0 }, 'Today: skipped'],
+      [{ state: 'expired', agents: 3, started: 0, done: 0 }, 'Today: not answered'],
+    ];
+    page = listResult([
+      ...lines.map(([line], i) => ({ ...operator(line), id: `op-${i}` })),
+      listItem(),
+    ]);
+    await render();
+    const shown = cards();
+    expect(shown).toHaveLength(lines.length + 1);
+    lines.forEach(([line, text], i) => {
+      const card = shown[i];
+      expect(card.querySelector('[data-slot="agent-operator-badge"]')?.textContent).toBe(
+        'Operator',
+      );
+      expect(card.querySelector('[data-slot="agent-daily-budget"]')?.textContent).toBe(
+        'Daily budget 5%',
+      );
+      const today = card.querySelector('[data-slot="agent-operator-today"]')!;
+      expect(today.textContent, line.state).toBe(text);
+      expect(today.getAttribute('data-state')).toBe(line.state);
+    });
+    // Any other agent: no badge, no budget line.
+    expect(shown[lines.length].querySelector('[data-slot="agent-operator"]')).toBeNull();
+  });
+
+  it('shows no line for today before its plan', async () => {
+    page = listResult([operator(null)]);
+    await render();
+    expect(cards()[0].querySelector('[data-slot="agent-operator-badge"]')).not.toBeNull();
+    expect(cards()[0].querySelector('[data-slot="agent-operator-today"]')).toBeNull();
+  });
+});
+
+describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
+  const view = () => chatPage.mock.lastCall![0].view;
+
+  it('sends the tab, the search and once read the agents listed by id, with the tab’s count', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      await render();
+      expect(chatPage.mock.lastCall![0].pageName).toBe('Agents');
+      expect(view()).toEqual({
+        tab: 'mine',
+        rows: [
+          { ref: AGENT_ID, label: 'Citation win-back' },
+          { ref: 'aaaaaaaa-0000-4000-8000-000000000002', label: 'Weekly report' },
+        ],
+        total: 2,
+      });
+      await click(action('agents.filter')[2]);
+      expect(view()).toMatchObject({ tab: 'paused', total: 1 });
+      // The search as the list reads it: once the typing stops, without a skill's slash.
+      const input = action('agents.search')[0] as HTMLInputElement;
+      await act(async () => {
+        const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+        set.call(input, '/winback');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(300);
+      });
+      await settle();
+      expect(view()).toMatchObject({ tab: 'paused', search: 'winback' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('sends no rows while the list reads', async () => {
+    answer = () => new Promise<Response>(() => {}) as unknown as Response;
+    await render();
+    expect(view()).toEqual({ tab: 'mine' });
   });
 });

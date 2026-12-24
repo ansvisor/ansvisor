@@ -149,6 +149,9 @@ describe('sendAuditToActionCenter', () => {
       kpi_keys: ['citations', 'ai_referral_traffic'],
       baseline: { score: 0.42, failing: 2 },
       dedup_key: auditDedupKey(URL_),
+      // Sent by a person: taken on at once, so it never waits in Suggested.
+      accepted_by: 'u1',
+      accepted_at: expect.any(String),
     });
     expect(action.payload).toMatchObject({
       auditId: AUDIT,
@@ -199,6 +202,42 @@ describe('sendAuditToActionCenter', () => {
       sendAuditToActionCenter('b1', { auditId: AUDIT, userId: 'u1' }),
     ).rejects.toMatchObject({ status: 409, code: 'nothing_to_fix' });
     expect(db.inserts).toEqual([]);
+  });
+
+  it('sends the Google eligibility checks the page fails too, its warnings not', async () => {
+    const audit = db.rows.site_audits;
+    db.rows.site_audits = (f) => {
+      const row = audit(f);
+      return row && f.id !== undefined
+        ? {
+            ...row,
+            google_eligibility: {
+              checks: [
+                { key: 'google-indexable', status: 'fail' },
+                { key: 'google-googlebot-access', status: 'warn' },
+                { key: 'google-snippet', status: 'pass' },
+              ],
+            },
+          }
+        : row;
+    };
+    await sendAuditToActionCenter('b1', { auditId: AUDIT, userId: 'u1' });
+    const action = db.inserts.find((i) => i.table === 'actions').row;
+    expect(action.payload.checks).toContainEqual({ key: 'google-indexable', label: 'Indexable' });
+    expect(action.payload.targets[0].checks).toEqual([
+      'faq-schema',
+      'json-ld-validity',
+      'google-indexable',
+    ]);
+    expect(action.baseline).toEqual({ score: 0.42, failing: 3 });
+
+    // Failing Google's checks alone is still something to fix.
+    db.inserts = [];
+    db.rows.audit_signal_results = () => [{ signal_key: 'h1-quality', status: 'pass' }];
+    await sendAuditToActionCenter('b1', { auditId: AUDIT, userId: 'u1' });
+    expect(db.inserts.find((i) => i.table === 'actions').row.payload.targets[0].checks).toEqual([
+      'google-indexable',
+    ]);
   });
 
   it('returns the action the other of two sends at once opened', async () => {

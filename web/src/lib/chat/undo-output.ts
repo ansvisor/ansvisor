@@ -2,7 +2,7 @@ import { CMS_NAMES } from '@/lib/content/cms-names';
 import type { CmsTarget } from '@/lib/content/cms-send-client';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { summaryValue } from './activity';
-import { draftTitle, listWords } from './registry/targets';
+import { draftTitleOfOrganization, listWords } from './registry/targets';
 import type { UndoRule, WriteRecord } from './undo';
 import { DAY_MS, asObject, check, textOf } from './undo-parts';
 
@@ -71,9 +71,12 @@ const cmsName = (key: string | null) =>
 const pushCmsDraft: UndoRule = {
   ...NO_UNDO,
   targetType: 'content_draft',
-  async record(input, output): Promise<WriteRecord> {
+  async record(input, output, _before, organizationId): Promise<WriteRecord> {
     const { draft_id: id, destination } = asObject(input);
-    const title = typeof id === 'string' ? await draftTitle(id).catch(() => null) : null;
+    const title =
+      typeof id === 'string'
+        ? await draftTitleOfOrganization(id, organizationId).catch(() => null)
+        : null;
     return {
       target: { type: 'content_draft', id: textOf(id) },
       summaryParams: {
@@ -91,9 +94,12 @@ const pushCmsDraft: UndoRule = {
 const suggestDraftChanges: UndoRule = {
   ...NO_UNDO,
   targetType: 'content_draft',
-  async record(input): Promise<WriteRecord> {
+  async record(input, _output, _before, organizationId): Promise<WriteRecord> {
     const { draft_id: id } = asObject(input);
-    const title = typeof id === 'string' ? await draftTitle(id).catch(() => null) : null;
+    const title =
+      typeof id === 'string'
+        ? await draftTitleOfOrganization(id, organizationId).catch(() => null)
+        : null;
     return {
       target: { type: 'content_draft', id: textOf(id) },
       summaryParams: { title: summaryValue(title) },
@@ -139,6 +145,23 @@ const runAgent: UndoRule = {
   href: (id) => `/dashboard/agents/${id}`,
 };
 
+// ─── run_agent_plan: recorded, no Undo (each agent it started keeps its own run) ─
+
+const runAgentPlan: UndoRule = {
+  ...NO_UNDO,
+  targetType: 'agent_plan',
+  async record(input, output): Promise<WriteRecord> {
+    const made = asObject(output);
+    const count = (value: unknown) => String(typeof value === 'number' ? value : 0);
+    return {
+      target: { type: 'agent_plan', id: textOf(asObject(input).plan_id) },
+      summaryParams: { started: count(made.started), skipped: count(made.skipped) },
+      undo: null,
+    };
+  },
+  href: () => '/dashboard/agents',
+};
+
 // ─── generate_image: recorded, no Undo (§9 row 70: the set is deleted in Files) ─
 
 const generateImage: UndoRule = {
@@ -158,6 +181,36 @@ const generateImage: UndoRule = {
   href: () => '/dashboard/chat/files',
 };
 
+// ─── make_presentation: recorded, no Undo (the deck is deleted in Files, as an image set) ─
+
+const makePresentation: UndoRule = {
+  ...NO_UNDO,
+  targetType: 'chat_file',
+  async record(input, output): Promise<WriteRecord> {
+    const made = asObject(output);
+    return {
+      target: { type: 'chat_file', id: textOf(made.file_id) },
+      summaryParams: {
+        title: summaryValue(textOf(made.title)),
+      },
+      undo: null,
+    };
+  },
+  href: () => '/dashboard/chat/files',
+};
+
+// ─── save_ad_drafts: recorded, no Undo (a newer draft takes its place on the Pay card) ─
+
+const saveAdDrafts: UndoRule = {
+  ...NO_UNDO,
+  targetType: 'prompt',
+  async record(input): Promise<WriteRecord> {
+    const target = { type: 'prompt', id: textOf(asObject(input).prompt_id) };
+    return { target, summaryParams: {}, undo: null };
+  },
+  href: () => '/dashboard/ads',
+};
+
 /** The output rows' records and Undo, by tool name (undo.ts UNDO_RULES). */
 export const OUTPUT_UNDO_RULES: Readonly<Record<string, UndoRule>> = {
   build_report: buildReport,
@@ -172,5 +225,10 @@ export const OUTPUT_UNDO_RULES: Readonly<Record<string, UndoRule>> = {
   suggest_draft_changes: suggestDraftChanges,
   run_site_audit: runSiteAudit,
   run_agent: runAgent,
+  // The AEO Operator's plan, started (AEO Operator PR 4).
+  run_agent_plan: runAgentPlan,
   generate_image: generateImage,
+  make_presentation: makePresentation,
+  // Ad drafts saved through the claims gate (Ads Phase 0 PR 15).
+  save_ad_drafts: saveAdDrafts,
 };

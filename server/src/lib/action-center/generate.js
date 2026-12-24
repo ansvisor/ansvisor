@@ -24,7 +24,19 @@
  *    one execution cycle;
  *  - closing frees the definition's slot. Once the rest window has passed, a
  *    still firing condition opens a NEW action beside the old one, with its
- *    own baseline, tasks and outcome.
+ *    own baseline, tasks and outcome;
+ *  - a NEW SUBJECT gets its own action: a still open action keeps its scope,
+ *    and signals of its kind outside it (other prompts, another platform)
+ *    open another action of that kind beside it, up to
+ *    noise.maxActivePerKind open at once and when they are enough
+ *    (noise.minSignalsForExtraCycle, or one of high impact). Its dedup key
+ *    is the definition's with `#2`, `#3`; past the cap, or for a lone low
+ *    signal, newcomers are linked as the newest action's evidence;
+ *  - a STALE action (stale.js: still New, nobody's event for staleAfterDays)
+ *    gives way: when its definition still matches tonight, it is dismissed
+ *    as `replaced` and a new action opens from tonight's signals, the old
+ *    one's still-open signals included (00563). Nobody
+ *    was executing against it, so nothing is taken from anyone.
  *
  * Two questions, answered in that order (#818 phase 6). *What did we find?*
  * writes a candidate for every definition that matched, every night, whether
@@ -34,12 +46,14 @@
  * and then forgotten, because the next cycle was built from whatever happened
  * to be open on the night the slot freed up.
  *
- * Three things stop a candidate being promoted, and they are counted
+ * Five things stop a candidate being promoted, and they are counted
  * separately so a quiet night is legible: the brand lacks the data the
  * definition needs (`ineligible`), the last cycle closed too recently
- * (`resting`), or the brand has already had its day's worth (`capped`). None
- * of them loses the finding — it stays in the queue, and its wait is what
- * lifts it up the order.
+ * (`resting`), its evidence isn't mature yet (`watching`, maturity.js), the
+ * action it would open can't name its targets, a place, a done-when or its
+ * evidence (`held`, net-action.js), or the brand has already had its day's
+ * worth (`capped`). None of them loses the finding — it stays
+ * in the queue, and its wait is what lifts it up the order.
  *
  * `baseline` snapshots the linked signals' measured values at creation —
  * the "before" half of the validation comparison (#818, phase 2).
@@ -47,14 +61,21 @@
 
 import supabaseAdmin from '../../config/supabase.js';
 import { logger } from '../logger.js';
+import { captureWorkspaceEvent } from '../core-loop-events.js';
 import { resolve } from '../../config/action-engine.js';
 import { isEligible, loadDefinitions } from './definitions/index.js';
+import { collectTargets, coverageKey } from './definitions/_helpers.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { netAction } from './net-action.js';
+import { maturityOf, TREND_SOURCES } from './maturity.js';
+import { readMaturityFacts } from './maturity-read.js';
+import { brandLanguage } from './brand-language.js';
 import { orderByPriority, scoreCandidate } from './candidates.js';
 import { priorityColumns, promptIdsOf, scorePriority } from './priority.js';
 import { kindTrackOrNone, loadPromptDemand } from './priority-data.js';
 import { withWorkScope } from './work-scope.js';
+import { readWorkContext } from './tasks/work-context.js';
 import { PLAY_DEFINITIONS, categoryPagePlay, choosePlay } from './playbooks.js';
 import { categoryPageFor } from './category-play.js';
 import { siteTypeOf } from '../content-page-types.js';
@@ -64,9 +85,58 @@ const DAY_MS = 86_400_000;
 const CATEGORY_PLAY_DEFINITION = 'create_content_for_topics';
 
 // Thresholds live in config/action-engine.js (#818 phase 2.5).
-const { noise } = resolve();
+const { noise, maturity: maturityThresholds } = resolve();
+
+/** Watched findings a night's record keeps for Today, the most important first. */
+const MAX_WATCHED = 10;
+
+/**
+ * What data maturity is judged from (maturity-read.js), read once a night.
+ * Best effort: a failed read judges nothing, and the night publishes as it
+ * did before maturity.
+ */
+async function maturityFactsOrNone(brandId, available, now) {
+  try {
+    return await readMaturityFacts(brandId, {
+      now,
+      sources: TREND_SOURCES.filter((source) => available.has(source)),
+    });
+  } catch (err) {
+    logger.warn({ brandId, err: err.message }, '[actions] data maturity not read');
+    return null;
+  }
+}
 
 const IMPACT_RANK = { high: 3, medium: 2, low: 1 };
+
+/** Between a definition's id and a further open cycle's number in its dedup key. */
+const CYCLE_SEPARATOR = '#';
+
+/** Whether an active action holds one of a definition's slots (its own key, or `#n`). */
+function holdsSlot(row, definitionId) {
+  const key = row.dedup_key ?? '';
+  return key === definitionId || key.startsWith(`${definitionId}${CYCLE_SEPARATOR}`);
+}
+
+/** The definition a dedup key belongs to: the part before `#n`. */
+export function slotDefinition(key) {
+  return String(key ?? '').split(CYCLE_SEPARATOR)[0];
+}
+
+/** The first free dedup key of a definition, beside the open actions' keys. */
+export function nextSlotKey(definitionId, openRows) {
+  const used = new Set(openRows.map((row) => row.dedup_key));
+  if (!used.has(definitionId)) return definitionId;
+  for (let n = 2; ; n += 1) {
+    const key = `${definitionId}${CYCLE_SEPARATOR}${n}`;
+    if (!used.has(key)) return key;
+  }
+}
+
+/** Whether newcomers are enough to open another action of their kind beside an open one. */
+export function opensExtraCycle(signals, minSignals = noise.minSignalsForExtraCycle) {
+  return signals.length >= minSignals || signals.some((signal) => signal.impact === 'high');
+}
 
 function buildBaseline(signals) {
   return {
@@ -87,6 +157,23 @@ function groupByKind(signals) {
     byKind.set(signal.kind, [...(byKind.get(signal.kind) ?? []), signal]);
   }
   return byKind;
+}
+
+/**
+ * What a fallback definition leaves to the rest of its category (F01, AC
+ * queue 0): every target tonight's open signals give the others that can run
+ * here. A page a specific fix names is that fix's, whether or not an action
+ * holds it yet.
+ */
+function coveredTargets(fallback, definitions, signals, available) {
+  const keys = new Set();
+  for (const other of definitions) {
+    if (other === fallback || other.fallback || other.enabled === false) continue;
+    if (other.category !== fallback.category || !isEligible(other, available)) continue;
+    const matched = signals.filter((signal) => other.signalKinds.includes(signal.kind));
+    for (const target of collectTargets(groupByKind(matched))) keys.add(coverageKey(target));
+  }
+  return keys;
 }
 
 async function logEvent(actionId, event, data = {}) {
@@ -122,6 +209,46 @@ async function linkSignals(actionId, signals, linkedAt) {
   if (error) throw new Error(error.message);
   for (const signal of signals) signal.action_id = actionId;
   return signals.length;
+}
+
+/**
+ * Whether an active action gives way to a new one of its kind: stale
+ * (stale.js marks only an action still New that nobody had an event on for
+ * staleAfterDays, and clears the mark when someone acts) and still New.
+ */
+export function isReplaceable(action) {
+  return action.status === 'new' && Boolean(action.stale_at);
+}
+
+/**
+ * Dismisses a stale action as replaced. Only while it is still New and
+ * stale: someone who acted on it since keeps it, and the replacement waits.
+ * True when it was closed.
+ */
+async function retireStale(actionId, nowIso) {
+  const { data, error } = await supabaseAdmin
+    .from('actions')
+    .update({
+      status: 'dismissed',
+      dismiss_reason: 'replaced',
+      completed_at: null,
+      updated_at: nowIso,
+    })
+    .eq('id', actionId)
+    .eq('status', 'new')
+    .not('stale_at', 'is', null)
+    .select('id');
+  if (error) throw new Error(error.message);
+  return (data ?? []).length > 0;
+}
+
+/** Puts back a stale action whose replacement could not be opened. */
+async function restoreStale(actionId) {
+  const { error } = await supabaseAdmin
+    .from('actions')
+    .update({ status: 'new', dismiss_reason: null })
+    .eq('id', actionId);
+  if (error) logger.warn({ actionId, err: error.message }, '[actions] stale action not restored');
 }
 
 function startOfUtcDay(now) {
@@ -225,21 +352,66 @@ async function playedPayload(brandId, definitionId, payload) {
   }
 }
 
-async function openCycle({
+/**
+ * What the tasks can name beyond the payload (tasks/work-context.js): its
+ * prompts' texts, the brand's kind of site and, for a page to write, the
+ * brand's pages; for some page actions, by kind, the checks their pages
+ * fail, the prompts mapped to them and the pages to link from; for a
+ * competitor action, its prompts' Target URLs; for a third-party source
+ * action, the competitor its citing answers name. Best effort: a failed
+ * read plans the tasks as before.
+ */
+async function workContext(brandId, definitionId, payload, signals) {
+  try {
+    return await readWorkContext(brandId, payload, { kind: definitionId, signals });
+  } catch (err) {
+    logger.warn(
+      { brandId, definitionId, err: err.message },
+      "[actions] tasks' prompts and pages not read",
+    );
+    return null;
+  }
+}
+
+/**
+ * The action a candidate would open, before anything is written: its payload
+ * scoped and played, its tasks planned, and whether it is net enough to
+ * publish (net-action.js).
+ */
+async function prepareCycle({
   brandId,
   definition,
   signals,
-  impact,
   available,
   payload: found,
-  priority,
-  now,
+  language = null,
 }) {
   const payload = await playedPayload(
     brandId,
     definition.id,
     await scopedPayload(brandId, definition.id, found),
   );
+  // The plan follows from what this brand has and what this action is about
+  // — not from the kind alone (#818 phase 5). Two brands with the same
+  // problem and different integrations get different lists here. Its tasks
+  // are written in the brand's language.
+  const work = await workContext(brandId, definition.id, payload, signals);
+  const plan = planTasks(definition, { sources: available, payload, signals, language, work });
+  return { payload, plan, net: netAction({ kind: definition.id, payload, plan, signals }) };
+}
+
+async function openCycle({
+  brandId,
+  definition,
+  signals,
+  impact,
+  payload,
+  plan,
+  net,
+  priority,
+  now,
+  dedupKey = definition.id,
+}) {
   const { data: inserted, error } = await supabaseAdmin
     .from('actions')
     .insert({
@@ -251,17 +423,13 @@ async function openCycle({
       payload,
       kpi_keys: [...new Set(signals.flatMap((signal) => signal.kpi_keys ?? []))],
       baseline: buildBaseline(signals),
-      dedup_key: definition.id,
+      dedup_key: dedupKey,
       ...priorityColumns(priority, now),
     })
     .select('id')
     .single();
   if (error) throw new Error(error.message);
 
-  // The plan follows from what this brand has and what this action is about
-  // — not from the kind alone (#818 phase 5). Two brands with the same
-  // problem and different integrations get different lists here.
-  const plan = planTasks(definition, { sources: available, payload, signals });
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({
       action_id: inserted.id,
@@ -283,6 +451,14 @@ async function openCycle({
     signalCount: signals.length,
     definitionVersion: definition.version,
     taskCount: plan.length,
+    // What the net rule measures but doesn't hold for yet: whether a working
+    // step names its targets, and whether its place is an address or a site.
+    named: net.named,
+  });
+  void captureWorkspaceEvent(brandId, 'action_created', {
+    source: 'signals',
+    kind: definition.id,
+    task_count: plan.length,
   });
   await linkSignals(inserted.id, signals, now.toISOString());
   return inserted.id;
@@ -295,7 +471,7 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   const { data: openSignals, error: signalsErr } = await supabaseAdmin
     .from('signals')
     .select(
-      'id, kind, impact, kpi_keys, payload, previous_value, current_value, change_value, action_id, source, detected_at',
+      'id, kind, impact, kpi_keys, payload, previous_value, current_value, change_value, action_id, source, detected_at, last_detected_at',
     )
     .eq('brand_id', brandId)
     .in('status', ['new', 'acknowledged'])
@@ -307,12 +483,13 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   // has no bearing on what happens tonight beyond the rest window below.
   const { data: activeRows, error: actionsErr } = await supabaseAdmin
     .from('actions')
-    .select('id, dedup_key, status, created_at, kind, category, impact, payload, baseline')
+    .select(
+      'id, dedup_key, status, created_at, stale_at, kind, category, impact, payload, baseline',
+    )
     .eq('brand_id', brandId)
     .not('status', 'in', '("completed","dismissed")')
     .limit(1000);
   if (actionsErr) throw new Error(actionsErr.message);
-  const active = new Map((activeRows ?? []).map((row) => [row.dedup_key, row]));
   // A signal is taken while an active action holds it. One whose action has
   // closed is free again: if it is still open, the condition is still firing,
   // and it is evidence for the definition's next cycle (AC-007). Before,
@@ -322,9 +499,8 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   // What active actions cover: the signals each was created from. A signal
   // linked to one later is its evidence, not its scope, so it is still what
   // the next cycle is for (#818 phase 6).
-  const inScope = new Set(
-    (activeRows ?? []).flatMap((row) => (row.baseline?.signals ?? []).map((s) => s.id)),
-  );
+  const scopeOf = (row) => (row.baseline?.signals ?? []).map((s) => s.id);
+  const inScope = new Set((activeRows ?? []).flatMap(scopeOf));
 
   // How recently each definition was closed, so a condition that is still
   // firing does not reopen as a fresh action the very next night.
@@ -339,9 +515,9 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   const lastClosedAt = new Map();
   for (const row of closedRows ?? []) {
     const closed = Date.parse(row.completed_at ?? row.updated_at ?? '') || 0;
-    if (closed > (lastClosedAt.get(row.dedup_key) ?? 0)) {
-      lastClosedAt.set(row.dedup_key, closed);
-    }
+    // By definition: a closed `#2` cycle rests its kind like the first.
+    const slot = slotDefinition(row.dedup_key);
+    if (closed > (lastClosedAt.get(slot) ?? 0)) lastClosedAt.set(slot, closed);
   }
 
   // The day's budget, counted from rows already fetched rather than asked
@@ -383,8 +559,10 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   }
   // How each kind did here before (learning B4), read once for the night.
   const track = await kindTrackOrNone(brandId, now);
+  const facts = await maturityFactsOrNone(brandId, available, now);
   const ready = [];
   const seen = new Set();
+  const watching = [];
   let refreshed = 0;
   let resting = 0;
   let ineligible = 0;
@@ -399,8 +577,26 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
     );
     if (matched.length === 0) continue;
 
-    const current = active.get(definition.id);
-    if (current) {
+    // The definition's open actions, oldest first.
+    const actives = (activeRows ?? [])
+      .filter((row) => holdsSlot(row, definition.id))
+      .sort(
+        (a, b) => (Date.parse(a.created_at ?? '') || 0) - (Date.parse(b.created_at ?? '') || 0),
+      );
+    // Stale and untouched: tonight's signals go to the action replacing it.
+    const replacing = actives.find(isReplaceable) ?? null;
+    // The newest one still being kept: where evidence goes.
+    const current = actives.filter((row) => row !== replacing).at(-1) ?? null;
+    // Outside every open action's scope: a new subject.
+    const outside = matched.filter((signal) => !inScope.has(signal.id));
+    // A new subject beside open actions of its kind gets an action of its own.
+    const extraCycle =
+      !replacing &&
+      actives.length > 0 &&
+      actives.length < noise.maxActivePerKind &&
+      outside.length > 0 &&
+      opensExtraCycle(outside);
+    if (current && !replacing && !extraCycle) {
       // An active action keeps the scope it was created with. Signals that
       // arrived since are linked as evidence — they are why this action
       // exists — but `payload` is the work package someone may already be
@@ -427,7 +623,11 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
     // already accounted for. The queue therefore cannot drift out of step
     // with what is actually true tonight — and a newcomer stays in it on the
     // nights after it was linked, not only the first.
-    const unclaimed = matched.filter((signal) => !inScope.has(signal.id));
+    // A replacement covers everything that still fires, its old scope too.
+    // A replacement covers what still fires in its own scope and outside any
+    // other open action's: never another action's work.
+    const othersScope = new Set(actives.filter((row) => row !== replacing).flatMap(scopeOf));
+    const unclaimed = replacing ? matched.filter((signal) => !othersScope.has(signal.id)) : outside;
     if (unclaimed.length === 0) continue;
 
     const impact = unclaimed
@@ -435,7 +635,12 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
       .sort((a, b) => IMPACT_RANK[b] - IMPACT_RANK[a])[0];
     const payload = {
       signalCount: unclaimed.length,
-      ...definition.payload(groupByKind(unclaimed)),
+      ...definition.payload(
+        groupByKind(unclaimed),
+        definition.fallback
+          ? { covered: coveredTargets(definition, definitions, openSignals ?? [], available) }
+          : undefined,
+      ),
     };
 
     const existing = waiting.get(definition.id);
@@ -487,16 +692,34 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
     // Whether it can be promoted tonight is a separate question from whether
     // it is real, and it is asked after the queue is written — so a finding
     // that cannot be acted on now is still recorded as found.
-    if (current) continue;
+    if (current && !replacing && !extraCycle) continue;
 
     if (!isEligible(definition, available)) {
       ineligible += 1;
       continue;
     }
 
-    const closedAt = lastClosedAt.get(definition.id) ?? 0;
+    // The rest window is for a cycle someone closed with none of its kind
+    // left open; a replacement or a new subject beside an open one has none.
+    const closedAt = replacing || extraCycle ? 0 : (lastClosedAt.get(definition.id) ?? 0);
     if (closedAt && now.getTime() - closedAt < noise.restAfterCloseDays * DAY_MS) {
       resting += 1;
+      continue;
+    }
+
+    // Published once its evidence is mature (maturity.js): until then the
+    // finding is watched, shown on Today with how far it has come, and its
+    // candidate keeps waiting.
+    const maturity = facts
+      ? maturityOf(definition, { ...facts, signals: unclaimed, now }, maturityThresholds)
+      : { mature: true };
+    if (!maturity.mature) {
+      watching.push({
+        kind: definition.id,
+        signals: unclaimed.length,
+        wait: maturity.wait,
+        priority: priority.score,
+      });
       continue;
     }
 
@@ -511,6 +734,9 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
       // What the queue's order reads, beside the time waited.
       priorityScore: priority.score,
       firstSeenAt,
+      replaces: replacing?.id ?? null,
+      // The replaced action's key, else the definition's first free one.
+      dedupKey: replacing ? replacing.dedup_key : nextSlotKey(definition.id, actives),
     });
   }
 
@@ -532,10 +758,45 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
 
   const room = Math.max(0, noise.maxNewActionsPerDay - createdToday);
   const ordered = orderByPriority(ready, now);
-  const opening = ordered.slice(0, room);
 
-  for (const candidate of opening) {
-    const actionId = await openCycle({ brandId, available, now, ...candidate });
+  const replaced = new Set();
+  let opened = 0;
+  let held = 0;
+  let tried = 0;
+  // The language the new actions' tasks are written in: read once, and only
+  // when there is one to open.
+  const language = room > 0 && ordered.length > 0 ? await brandLanguage(brandId) : null;
+  for (const candidate of ordered) {
+    if (opened >= room) break;
+    tried += 1;
+    // Only a net action is published (net-action.js): one that can't name
+    // its targets, a place, a done-when or its evidence stays a signal. Its
+    // candidate keeps waiting, its signals stay open and unlinked, and the
+    // next in line takes its place tonight.
+    const cycle = await prepareCycle({ brandId, available, language, ...candidate });
+    if (cycle.net.missing.length > 0) {
+      held += 1;
+      logger.info(
+        { brandId, definitionId: candidate.definitionId, missing: cycle.net.missing },
+        '[actions] held as a signal',
+      );
+      continue;
+    }
+    // The stale action steps aside first: its key is the new one's.
+    if (candidate.replaces && !(await retireStale(candidate.replaces, nowIso))) continue;
+    let actionId;
+    try {
+      actionId = await openCycle({ brandId, now, ...candidate, ...cycle });
+    } catch (err) {
+      if (candidate.replaces) await restoreStale(candidate.replaces);
+      throw err;
+    }
+    opened += 1;
+    if (candidate.replaces) {
+      replaced.add(candidate.replaces);
+      await logEvent(candidate.replaces, 'replaced', { by: actionId });
+      await logEvent(actionId, 'replaces', { action: candidate.replaces });
+    }
     const { error } = await supabaseAdmin
       .from('action_candidates')
       .update({
@@ -554,6 +815,8 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   // that cannot be written is logged, never a reason to fail the night.
   let rescored = 0;
   for (const row of activeRows ?? []) {
+    // Replaced tonight: closed, no longer ranked.
+    if (replaced.has(row.id)) continue;
     // Including the signals linked to it tonight: the rows in hand say so.
     const evidence = (openSignals ?? []).filter((signal) => signal.action_id === row.id);
     const priority = scorePriority({ action: row, signals: evidence, prompts: demand, track }, now);
@@ -572,16 +835,37 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   }
 
   const summary = {
-    created: opening.length,
+    created: opened,
+    replaced: replaced.size,
     rescored,
     refreshed,
     resting,
     ineligible,
-    capped: ordered.length - opening.length,
+    watching: watching.length,
+    held,
+    capped: ordered.length - tried,
     queued,
-    waiting: (waitingRows ?? []).length - gone.length + queued - opening.length,
+    waiting: (waitingRows ?? []).length - gone.length + queued - opened,
     stale: gone.length,
   };
   logger.info({ brandId, ...summary }, '[actions] generated');
+  // What Today's data status reads, kept with the night's record
+  // (signal_runs.detail.actions): how far the brand's data has come, and the
+  // findings watched until it is mature.
+  if (facts) {
+    summary.maturity = {
+      runs: { have: facts.runs, need: maturityThresholds.answerRuns },
+      days: Object.fromEntries(
+        Object.entries(facts.days).map(([source, have]) => [
+          source,
+          { have, need: maturityThresholds.trendDays },
+        ]),
+      ),
+      watching: watching
+        .sort((a, b) => b.priority - a.priority)
+        .slice(0, MAX_WATCHED)
+        .map(({ priority: _priority, ...watched }) => watched),
+    };
+  }
   return summary;
 }

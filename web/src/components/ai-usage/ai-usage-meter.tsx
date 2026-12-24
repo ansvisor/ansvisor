@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
+import { usePlanContext } from '@/components/providers/plan-provider';
 import { AiUsageBanner } from './ai-usage-banner';
 import { AiUsageGetMore, ownKeyOffered } from './ai-usage-get-more';
 import { StartPlanNowDialog } from './start-plan-now';
@@ -25,6 +26,7 @@ import type { UsageTone } from '@/lib/content-usage';
 import { formatMonthDay, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { isCloud } from '@/config/plans';
 
 /** Black under 80%, amber from 80%, red once used up (AI usage spec §4). */
 const METER_CLASS: Record<UsageTone, string> = {
@@ -41,6 +43,14 @@ const FILL_CLASS: Record<UsageTone, string> = {
   unlimited: 'bg-muted-foreground/30',
 };
 
+/** The ring's share, in the bar's colours (the Content Editor's status group). */
+const STROKE_CLASS: Record<UsageTone, string> = {
+  normal: 'stroke-foreground',
+  warning: 'stroke-amber-500',
+  exhausted: 'stroke-red-500',
+  unlimited: 'stroke-muted-foreground/30',
+};
+
 const LABEL_KEY = {
   normal: 'meter.label',
   warning: 'meter.labelWarning',
@@ -48,13 +58,16 @@ const LABEL_KEY = {
   unlimited: 'meter.label',
 } as const satisfies Record<UsageTone, string>;
 
-const ALIGN_CLASS = { start: 'sm:items-start', end: 'sm:items-end' } as const;
+const ALIGN_CLASS = { start: 'items-start', end: 'items-end' } as const;
 
 /**
  * A page's header row with the AI usage meter at its far right, on the
  * title's line (AI usage spec §3.1): the same place on every page, however
- * the row's own buttons wrap beside it. On a phone it goes under the row, on
- * the right, so the row keeps the whole width for its buttons. From 80% of
+ * the row's own buttons wrap beside it. When the row has too little room for
+ * the title's side to keep 22rem (a phone, or the sidebar and Chat open on
+ * a laptop), the pair goes under it, on the right: by the row's own width,
+ * not the window's, so a narrow page never squeezes the title (owner, 24 Dec
+ * 2026). From 80% of
  * the month's allowance the banner follows the row (spec §4), spaced as the
  * page spaces its parts; `banner={false}` leaves it to the page, for a row
  * with more of its header under it. Chat's "Ask Chat" follows the meter, at
@@ -63,29 +76,57 @@ const ALIGN_CLASS = { start: 'sm:items-start', end: 'sm:items-end' } as const;
  * page's own header buttons line up with them when they are one too and sit
  * where `align` puts them: at the top, on the title's line (most pages), or
  * at the bottom, beside controls with a label above them (a date range).
+ * `reserveMeter` keeps the meter's room on the row from a phone's width up
+ * whatever the read says, for a page whose tabs share the header: the row
+ * looks the same while the read runs, once it lands, and when there is
+ * nothing to meter, on every tab. The meter is the Content Editor's narrow
+ * one (a ring and "AI 6%", no border; owner's call 2026-11-21) unless
+ * `compactMeter={false}`.
  */
 export function HeaderWithAiUsage({
   children,
   banner = true,
   askChat = true,
   align = 'start',
+  reserveMeter = false,
+  compactMeter = true,
   className,
 }: {
   children: ReactNode;
   banner?: boolean;
   askChat?: boolean;
   align?: 'start' | 'end';
+  /** Keep the meter's room on the row even when it shows nothing (Ansvisor Cloud only). */
+  reserveMeter?: boolean;
+  /** The Content Editor's narrow meter (AiUsageMeter's `compact`); on by default. */
+  compactMeter?: boolean;
   /** On the header row: room for a drawer's close button, for one. */
   className?: string;
 }) {
+  const meter = <AiUsageMeter compact={compactMeter} />;
   return (
     <>
-      <div
-        className={cn('flex flex-col gap-2 sm:flex-row sm:gap-3', ALIGN_CLASS[align], className)}
-      >
-        <div className="min-w-0 sm:flex-1">{children}</div>
-        <AiUsageMeter className="self-end sm:self-auto" />
-        {askChat && <AskChatButton className="self-end sm:self-auto" />}
+      <div className={cn('flex flex-wrap gap-x-3 gap-y-2', ALIGN_CLASS[align], className)}>
+        {/* The title's side keeps 22rem, or the whole row when it has less. */}
+        <div data-slot="header-main" className="min-w-[min(100%,22rem)] flex-1">
+          {children}
+        </div>
+        {/* The meter and Ask Chat centred on each other (the meter is a little
+            shorter), the pair placed as the row's align says; under the
+            title, on the right, when the row is too narrow for both. */}
+        <div data-slot="header-aside" className="ms-auto flex shrink-0 items-center gap-3">
+          {reserveMeter && isCloud() ? (
+            <div
+              data-ai-meter-slot
+              className={cn('flex justify-end', compactMeter ? 'min-w-[5.5rem]' : 'min-w-[8.5rem]')}
+            >
+              {meter}
+            </div>
+          ) : (
+            meter
+          )}
+          {askChat && <AskChatButton />}
+        </div>
       </div>
       {banner && <AiUsageBanner />}
     </>
@@ -101,10 +142,10 @@ export function HeaderWithAiUsage({
  * and where to get more: getting more and an own key are an admin's to
  * change, so other members are told to ask one. Nothing on a plan without an
  * allowance; while the first read runs, an empty box of its size keeps the
- * header row from shifting. In the Content Editor's header (Next step spec
- * §3b) it is `compact`, the header's button height, and the percent alone
- * narrower than 1280px, as the Next button's label goes; with the page's
- * `draftId` the popover adds the page's own share of the month. Once an
+ * header row from shifting. In the Content Editor's header it is `compact`
+ * (the owner's layout, 2026-11-14): in the status group after "Saved", a
+ * 16 px ring and "AI 4.7%" with no border, amber or red as the bar; with
+ * the page's `draftId` the popover adds the page's own share of the month. Once an
  * agent the member may see has used some, a line names the top one
  * (CHAT-27 item 28).
  */
@@ -122,6 +163,7 @@ export function AiUsageMeter({
   const tCommon = useTranslations('common');
   const { usage, refresh } = useAiUsage();
   const { canAdmin } = useUserRole();
+  const { contractPlan } = usePlanContext();
   const brandId = useBrandStore((s) => s.activeBrandId);
   const [open, setOpen] = useState(false);
   // Start my plan now's dialog, outside the popover: the popover closes as it opens.
@@ -142,7 +184,7 @@ export function AiUsageMeter({
         aria-hidden
         className={cn(
           'hidden shrink-0 sm:inline-block',
-          compact ? 'h-7 w-[3.625rem] xl:w-[8.25rem]' : 'h-8 w-[8.5rem]',
+          compact ? 'h-7 w-[5.5rem]' : 'h-8 w-[8.5rem]',
           className,
         )}
       />
@@ -194,38 +236,58 @@ export function AiUsageMeter({
           title={compact && !trial ? t(LABEL_KEY[tone], { percent: used }) : undefined}
           className={cn(
             'inline-flex shrink-0 items-center gap-2 rounded-full border bg-background text-xs font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-muted',
-            compact ? 'h-7 px-2.5' : 'h-8 px-3',
+            compact ? 'h-7 gap-1.5 rounded-md px-1.5 font-normal' : 'h-8 px-3',
             METER_CLASS[tone],
+            compact && 'border-transparent bg-transparent',
+            compact && tone === 'normal' && 'text-muted-foreground',
             className,
           )}
         >
-          <span aria-hidden className={cn(compact && 'hidden xl:inline')}>
-            {t('meter.ai')}
-          </span>
+          {compact && !trial && (
+            <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 shrink-0 -rotate-90">
+              <circle cx="8" cy="8" r="6" fill="none" strokeWidth="2.5" className="stroke-muted" />
+              <circle
+                cx="8"
+                cy="8"
+                r="6"
+                fill="none"
+                strokeWidth="2.5"
+                pathLength={100}
+                strokeDasharray={`${Math.min(100, percent)} 100`}
+                className={STROKE_CLASS[tone]}
+              />
+            </svg>
+          )}
+          <span aria-hidden>{t('meter.ai')}</span>
           {trial ? (
             <span aria-hidden>{t(`meter.trial.${tone}`)}</span>
           ) : (
             <>
+              {!compact && (
+                <span
+                  aria-hidden
+                  className="block h-1.5 w-11 overflow-hidden rounded-full bg-muted"
+                >
+                  <span
+                    className={cn('block h-full rounded-full', FILL_CLASS[tone])}
+                    style={{ width }}
+                  />
+                </span>
+              )}
+              {/* As wide as "99.9%": the button keeps its width as the tenths move. */}
               <span
                 aria-hidden
-                className={cn(
-                  'block h-1.5 w-11 overflow-hidden rounded-full bg-muted',
-                  compact && 'hidden xl:block',
-                )}
+                className={cn('inline-block min-w-9 tabular-nums', !compact && 'text-end')}
               >
-                <span
-                  className={cn('block h-full rounded-full', FILL_CLASS[tone])}
-                  style={{ width }}
-                />
-              </span>
-              {/* As wide as "99.9%": the button keeps its width as the tenths move. */}
-              <span aria-hidden className="inline-block min-w-9 text-right tabular-nums">
                 {used}
               </span>
             </>
           )}
         </PopoverTrigger>
-        <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] text-sm">
+        <PopoverContent
+          align={compact ? 'start' : 'end'}
+          className="w-80 max-w-[calc(100vw-2rem)] text-sm"
+        >
           <PopoverTitle className="text-xs font-normal text-muted-foreground">
             {usage.planName
               ? t(usage.trial ? 'popover.titleTrial' : 'popover.title', { plan: usage.planName })
@@ -361,7 +423,13 @@ export function AiUsageMeter({
 
           {!canAdmin && (
             <p className="mt-3 text-xs text-muted-foreground">
-              {t(trial ? 'askAdminStart' : ownKeyOffered(usage) ? 'askAdmin' : 'askAdminNoKey')}
+              {t(
+                trial
+                  ? 'askAdminStart'
+                  : ownKeyOffered({ ...usage, contractPlan })
+                    ? 'askAdmin'
+                    : 'askAdminNoKey',
+              )}
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-1.5">

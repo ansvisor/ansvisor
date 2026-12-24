@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import type { PlanFacts } from './plan-facts';
+import { capsPlanId, type PlanFacts } from './plan-facts';
 
 /**
  * Chat's limits (CHAT-20 §14, CHAT-04 item 5), checked on the server before
@@ -24,10 +24,15 @@ const WORKSPACE_RUNS: Record<string, number> = {
 /** Runs working at once per person (§14). */
 export const RUNS_PER_USER = 5;
 
-/** A workspace's concurrent runs on its plan: the trial's, whatever plan it tries. */
-export function workspaceRunLimit(plan: Pick<PlanFacts, 'planId' | 'isTrial'>): number {
+/**
+ * A workspace's concurrent runs on its plan: the trial's, whatever plan it
+ * tries; Growth's on an agency contract plan (00618).
+ */
+export function workspaceRunLimit(
+  plan: Pick<PlanFacts, 'planId' | 'isTrial' | 'contractPlan'>,
+): number {
   if (plan.isTrial) return WORKSPACE_RUNS.trial;
-  return WORKSPACE_RUNS[plan.planId] ?? WORKSPACE_RUNS.starter;
+  return WORKSPACE_RUNS[capsPlanId(plan)] ?? WORKSPACE_RUNS.starter;
 }
 
 /** The counts a new message is checked against (chat_run_limits). */
@@ -50,7 +55,7 @@ export type StartDecision =
 
 export function startDecision(
   counts: RunCounts,
-  plan: Pick<PlanFacts, 'planId' | 'isTrial'>,
+  plan: Pick<PlanFacts, 'planId' | 'isTrial' | 'contractPlan'>,
 ): StartDecision {
   if (counts.messagesDay >= MESSAGES_PER_DAY) return { kind: 'refuse', reason: 'day' };
   if (counts.messagesHour >= MESSAGES_PER_HOUR) return { kind: 'refuse', reason: 'hour' };
@@ -98,6 +103,66 @@ export function readBudget(
     historyChars: 24_000 * scale,
   };
 }
+
+/**
+ * One result's share of the run, by tool, where the whole page is the point
+ * of the read: a page of 50 actions with their titles (list_action_center_tasks)
+ * is about 15,000 characters, and an answer about "the most important" judges
+ * all of it (the owner's report, 2026-11-14). Never less than the run's own.
+ */
+export const RESULT_CHARS: Readonly<Record<string, number>> = {
+  // A saved report is read whole: its sections are the point (mcp-wrapped-reads.ts).
+  get_report: 20_000,
+  // One action whole: its affected prompts by name beside its tasks, signals and events (CH-02).
+  get_action: 20_000,
+  list_action_center_tasks: 20_000,
+  // Every day of a trend (scope.ts TREND_ROWS): 90 days by day, as the Overview's trend, whole.
+  get_visibility_trend: 20_000,
+};
+
+/**
+ * A page of any list read's share (scope.ts pagedRead): a page of 50 compact
+ * items, so an answer about "all of them" judges the page it read, and a
+ * page cut for size still ends where the next one starts (fit.ts).
+ */
+export const PAGE_CHARS = 20_000;
+
+/** How many characters one result of this tool may send the model; `paged`: a list read's page. */
+export function resultCharsFor(
+  budget: Pick<ReadBudget, 'resultChars'>,
+  toolName: string,
+  paged = false,
+): number {
+  return Math.max(budget.resultChars, RESULT_CHARS[toolName] ?? 0, paged ? PAGE_CHARS : 0);
+}
+
+/**
+ * A next page of a list (a paged read with an offset past 0, of a list this
+ * run already read) counts lightly against the run's reads: PAGES_PER_READ
+ * next pages cost one read (the owner's rule, 2026-11-16: reading on
+ * through a list beats guessing). MAX_NEXT_PAGES is the hard ceiling, so a
+ * run can't page forever; the data budget (dataChars) still holds too.
+ */
+export const PAGES_PER_READ = 4;
+export const MAX_NEXT_PAGES = 12;
+
+/** The reads a run has used: its reads, and its next pages at PAGES_PER_READ to a read. */
+export function readsUsed(progress: { reads: number; pages?: number }): number {
+  return progress.reads + Math.floor((progress.pages ?? 0) / PAGES_PER_READ);
+}
+
+/**
+ * What the model is told when a run's reads are used up (its reads, its next
+ * pages or its data): what to do with what it read, never "a limit". An
+ * agent's run still makes the changes its task asks for (the agents' test
+ * set, 2026-11-03: "answer" alone read as "stop").
+ */
+export const READS_USED_UP =
+  'Reads for this run are used up. Go on with what was read: make the changes the task asks for with their tools, then answer. Say what the answer covers in plain words ("the newest 50 of 451 signals") and offer the rest as a next move; never mention a limit or reading.';
+
+/** A read with its own cap per run (READ_CAPS) used up. */
+export const TOOL_READS_USED_UP =
+  'Enough of these for this run: answer from what they gave and offer more as a next move; never mention a limit.';
 
 /**
  * WRITE caps per run (§14), by tool name; a write not named here gets
@@ -174,7 +239,7 @@ export async function readRunCounts(
  */
 export async function claimRunSlot(
   runId: string,
-  plan: Pick<PlanFacts, 'planId' | 'isTrial'>,
+  plan: Pick<PlanFacts, 'planId' | 'isTrial' | 'contractPlan'>,
 ): Promise<boolean> {
   const { data, error } = await supabaseAdmin.rpc('chat_claim_run_slot', {
     p_run_id: runId,

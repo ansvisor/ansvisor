@@ -1,8 +1,8 @@
 import type { Signal } from '@/lib/signals/map';
+import { OPEN_ACTION_STATUSES } from './registry';
 import { signalWhereValue } from '@/lib/signals/detail';
 import { SIGNAL_KINDS, isSignalKind } from '@/lib/signals/registry';
 import { platformName } from '@/lib/signals/names';
-import { formatEstimateRange, sumEstimates, type VolumeEstimate } from '@/lib/volume-estimate';
 import { affectedOf, bareUrl, hostOf, type Affected } from './affected';
 import { removedOnly } from './entity-counts';
 
@@ -82,6 +82,21 @@ const PAGE_FIRST: readonly StoryFamily[] = [
 
 /** Brand-wide rates, in percent, whose before and after the sentence can quote. */
 const RATE_KINDS = ['sharp_drop', 'visibility_slipping'];
+
+/** A broken-pages signal whose every page the site reads found, none an AI visitor (#3523). */
+function foundBySiteRead(signal: Pick<Signal, 'payload'>): boolean {
+  const targets = signal.payload?.targets;
+  return (
+    Array.isArray(targets) &&
+    targets.length > 0 &&
+    targets.every(
+      (target) =>
+        !!target &&
+        typeof target === 'object' &&
+        (target as { foundBy?: unknown }).foundBy === 'site_read',
+    )
+  );
+}
 
 /** The situation one signal describes. */
 export function storyFamily(signal: Pick<Signal, 'category' | 'kind'>): StoryFamily {
@@ -201,6 +216,23 @@ export interface ActionStory {
   family: StoryFamily;
   why: string;
   goal: string;
+  /** The day the goal is set for: the due date, or 30 days after the action was raised. */
+  goalDate: Date;
+}
+
+/**
+ * Whether an open action's goal date has passed (UX audit AC-21, decision
+ * D9): the day is before today. It is flagged, never moved: the date stays
+ * what was set, so a missed goal stays visible and the scorecard keeps it.
+ */
+export function goalDatePassed(
+  story: Pick<ActionStory, 'goalDate'> | null,
+  status: string,
+  now: Date = new Date(),
+): boolean {
+  if (!story || !(OPEN_ACTION_STATUSES as readonly string[]).includes(status)) return false;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return story.goalDate.getTime() < today.getTime();
 }
 
 /**
@@ -210,19 +242,24 @@ export interface ActionStory {
 export function actionStory(
   {
     signals,
-    volumes,
     createdAt,
     dueDate,
     payload = {},
+    affected: shown,
   }: {
     /** The signals the Affected list was built from. */
     signals: Signal[];
-    /** Estimated monthly AI searches per prompt id, when read (PROMPT-013). */
-    volumes: Map<string, VolumeEstimate> | null;
     createdAt: string;
     dueDate: string | null;
     /** The action as it reads now (AC-009): what was removed since isn't told. */
     payload?: Record<string, unknown>;
+    /**
+     * The Affected tab's set (affectedOf over every evidence signal, the
+     * action's kept rows and its removals). Given, the counts, the goal's
+     * "N of M" are told from it, so they match the tab and the
+     * title (UX audit AC-20, AC-23); without it, from the lead family alone.
+     */
+    affected?: Affected;
   },
   t: Translator,
   format: StoryFormat,
@@ -232,13 +269,12 @@ export function actionStory(
   // Told from the lead family's signals alone, so the counts match the verb:
   // a competitor's prompts are not "lost citations".
   const mine = signals.filter((signal) => storyFamily(signal) === family);
-  const affected = affectedOf(mine, removedOnly(payload));
+  const affected = shown ?? affectedOf(mine, removedOnly(payload));
   const subject = subjectOf(affected, family, mine);
 
-  // The subject: "7 prompts in AI Rank Tracker (28–42k AI searches a month, estimated)".
-  // The goal names the same items without their demand.
+  // The subject: "7 prompts in AI Rank Tracker". No estimated AI searches
+  // (owner, 2026-12-14): the Affected tab gives each prompt's Demand level.
   let named = '';
-  let demand = '';
   if (subject?.entity === 'topics') {
     named = subject.label
       ? t('subject.topic', { label: subject.label })
@@ -265,17 +301,6 @@ export function actionStory(
       shared ??
       (affected.prompts.length === 0 && affected.topics.length === 1 ? affected.topics[0] : null);
     if (topic) named += t('subject.inTopic', { topic });
-    // Only when every prompt is listed: a sum over the first 50 would undercount.
-    if (volumes && affected.prompts.length === affected.promptTotal) {
-      // An estimate, so a range: the prompts' lows to their highs.
-      const total = sumEstimates(
-        affected.prompts.flatMap((row) => {
-          const estimate = row.id ? volumes.get(row.id) : undefined;
-          return estimate ? [estimate] : [];
-        }),
-      );
-      if (total.value > 0) demand = t('subject.volume', { volume: formatEstimateRange(total) });
-    }
   }
 
   // Where: the engines, and the brand's domain for a lost citation.
@@ -340,7 +365,7 @@ export function actionStory(
     : new Date(new Date(createdAt).getTime() + GOAL_DAYS * 86_400_000);
 
   const values = {
-    subject: named + demand,
+    subject: named,
     // Verb agreement: topics read as "prompts in …", plural.
     count: subject ? (subject.entity === 'topics' ? 2 : subject.count) : 0,
     entity: subject?.entity ?? 'prompts',
@@ -360,6 +385,9 @@ export function actionStory(
     before: before ?? 0,
     now: now ?? 0,
   };
-  const key = subject ? family : `${family}All`;
-  return { family, why: t(`why.${key}`, values), goal: t(`goal.${key}`, values) };
+  // Broken pages only the site reads found (#3523): no AI visitor landed on
+  // them, so the sentence says the last read found them gone.
+  const stem = family === 'brokenLinks' && mine.every(foundBySiteRead) ? 'brokenLinksRead' : family;
+  const key = subject ? stem : `${stem}All`;
+  return { family, why: t(`why.${key}`, values), goal: t(`goal.${key}`, values), goalDate };
 }

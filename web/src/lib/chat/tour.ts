@@ -35,7 +35,7 @@ export const TOUR_PAGES: Readonly<Record<TourTopic, `/dashboard/${string}`>> = {
 export const TOUR_TARGETS: Readonly<Record<TourTopic, string>> = {
   // Visibility's KPI cards: the score, the rank and what changed.
   visibility: '[data-tour="visibility"]',
-  // The Prompts section's tabs: Prompts, Topics, Query Fan-Out, Insights.
+  // The Prompts section's tabs: Tracked, Suggestions, Topics, Fan-outs, Volumes.
   prompts: '[data-tour="prompts"]',
   // Tracked Prompts' table, with its Positions column.
   positions: '[data-tour="positions"]',

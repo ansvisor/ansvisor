@@ -4,6 +4,7 @@ import trackingRoutes from './tracking.js';
 import volumeRoutes from './volumes.js';
 import contentRoutes from './content.js';
 import contentPageRoutes from './content-pages.js';
+import aiTextRoutes from './ai-text.js';
 import contentDraftRoutes from './content-drafts.js';
 import competitorRoutes from './competitors.js';
 import topicRoutes from './topics.js';
@@ -12,12 +13,14 @@ import reportRoutes from './reports.js';
 import integrationRoutes from './integrations.js';
 import mentionRoutes from './mentions.js';
 import brandRoutes from './brands.js';
+import accountRoutes from './account.js';
 import actionCenterRoutes from './action-center.js';
 import botRoutes from './bots.js';
 import billingRoutes from './billing.js';
 import brandFactRoutes from './brand-facts.js';
 import businessHubRoutes from './business-hub.js';
 import catalogRoutes from './catalog.js';
+import keywordImportRoutes from './keyword-imports.js';
 import cmsRoutes from './cms.js';
 import cmsWordPressRoutes from './cms-wordpress.js';
 import cmsFramerRoutes from './cms-framer.js';
@@ -28,6 +31,8 @@ import demoRoutes from './demo.js';
 import chatOutboundRoutes from './chat-outbound.js';
 import slackRoutes from './slack.js';
 import adsRoutes from './ads.js';
+import adsAccountsRoutes from './ads-accounts.js';
+import adsEarlyAccessRoutes from './ads-early-access.js';
 
 const router = Router();
 
@@ -36,6 +41,7 @@ router.use('/tracking', trackingRoutes);
 router.use('/volumes', volumeRoutes);
 router.use('/content', contentRoutes);
 router.use('/content-pages', contentPageRoutes);
+router.use('/ai-text', aiTextRoutes);
 router.use('/content-drafts', contentDraftRoutes);
 router.use('/competitors', competitorRoutes);
 router.use('/topics', topicRoutes);
@@ -44,6 +50,7 @@ router.use('/reports', reportRoutes);
 router.use('/integrations', integrationRoutes);
 router.use('/mentions', mentionRoutes);
 router.use('/brands', brandRoutes);
+router.use('/account', accountRoutes);
 router.use('/action-center', actionCenterRoutes);
 router.use('/bots', botRoutes);
 router.use('/billing', billingRoutes);
@@ -51,6 +58,7 @@ router.use('/brand-facts', brandFactRoutes);
 // ChatGPT Business Hub numbers: not found unless the server's BUSINESS_HUB_ENABLED is on.
 router.use('/business-hub', businessHubRoutes);
 router.use('/catalog', catalogRoutes);
+router.use('/keyword-imports', keywordImportRoutes);
 router.use('/cms', cmsRoutes);
 router.use('/cms', cmsWordPressRoutes);
 router.use('/cms', cmsFramerRoutes);
@@ -61,6 +69,10 @@ router.use('/demo', demoRoutes);
 router.use('/chat-outbound', chatOutboundRoutes);
 router.use('/slack', slackRoutes);
 // Ads (ADS-01), in development: not found unless the server's ADS_ENABLED is on.
+// A brand's ad accounts (Ads Phase 1), hidden with Ads (ADS_ENABLED) like /ads.
+router.use('/ads/accounts', adsAccountsRoutes);
+// Contact us on the cloud's Ads page, only while Ads is off: before /ads, which is then not found.
+router.use('/ads/early-access', adsEarlyAccessRoutes);
 router.use('/ads', adsRoutes);
 
 router.get('/health', (req, res) => {

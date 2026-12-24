@@ -1,9 +1,16 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import {
   buildRequestBody,
+  failureIsNoAnswer,
+  isLegacyChatgptTask,
+  isNoAnswer,
+  NO_ANSWER_ON_FAILURE,
+  noAnswerError,
   parseScraperResponse,
   pollScraperResult,
+  SCRAPER_TASK_TYPES,
   submitPromptTask,
+  UNAVAILABLE_PLATFORMS,
 } from './cloro-scraper.js';
 
 const log = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }));
@@ -772,5 +779,179 @@ describe('cloro-scraper – pollScraperResult', () => {
       taskFailed: true,
       message: 'Cloro task task-1 failed: legacy unavailable',
     });
+  });
+});
+
+/**
+ * Meta AI through Cloro's META_AI task (#2779): the answer meta.ai gives a
+ * logged-out visitor, in Bing AI Mode's shape. A fixture shaped like Cloro's
+ * response; no real call is made.
+ */
+describe('cloro-scraper – Meta AI (META_AI)', () => {
+  const META_AI_RESPONSE = {
+    success: true,
+    result: {
+      text: 'Acme and Northwind are popular picks. Acme is cheaper.',
+      markdown:
+        '**Acme** and **Northwind** are popular picks. [Acme](https://acme.example) is cheaper.',
+      sources: [
+        { position: 1, label: 'Acme', url: 'https://acme.example/pricing' },
+        { position: 2, label: 'Review site', url: 'https://reviews.example/crm' },
+      ],
+      citationPills: [
+        {
+          position: 1,
+          label: 'Acme',
+          url: 'https://acme.example/pricing',
+          domain: 'acme.example',
+          citationPillId: 'pill-1',
+        },
+      ],
+    },
+  };
+
+  it('maps meta-ai-web to the META_AI task type', () => {
+    expect(SCRAPER_TASK_TYPES['meta-ai-web']).toBe('META_AI');
+    expect(UNAVAILABLE_PLATFORMS).not.toContain('meta-ai-web');
+  });
+
+  it("sends Bing AI Mode's fields: prompt, country, markdown, and a US state (+2 credits)", () => {
+    expect(buildRequestBody('p', 'meta-ai-web', 'DE')).toEqual({
+      prompt: 'p',
+      country: 'DE',
+      include: { html: false, markdown: true },
+    });
+    expect(buildRequestBody('p', 'meta-ai-web', 'US', 'CA')).toEqual({
+      prompt: 'p',
+      country: 'US',
+      state: 'CA',
+      include: { html: false, markdown: true },
+    });
+    // A state outside the US isn't sent, and no Google `location` either.
+    expect(buildRequestBody('p', 'meta-ai-web', 'DE', 'CA', 'Berlin,Germany')).toEqual({
+      prompt: 'p',
+      country: 'DE',
+      include: { html: false, markdown: true },
+    });
+  });
+
+  it("reads the answer as Bing AI Mode's, stored under meta-ai-web", () => {
+    expect(parseScraperResponse(META_AI_RESPONSE, 'meta-ai-web')).toEqual({
+      text: '**Acme** and **Northwind** are popular picks. [Acme](https://acme.example) is cheaper.',
+      citations: [
+        { url: 'https://acme.example/pricing', title: 'Acme', startIndex: 0, endIndex: 50 },
+        {
+          url: 'https://reviews.example/crm',
+          title: 'Review site',
+          startIndex: 100,
+          endIndex: 150,
+        },
+      ],
+      model: 'meta-ai-web',
+      shopping_cards: [],
+      search_queries: [],
+    });
+  });
+
+  it('falls back to the plain text without markdown', () => {
+    const { markdown: _markdown, ...plain } = META_AI_RESPONSE.result;
+    expect(parseScraperResponse({ result: plain }, 'meta-ai-web').text).toBe(plain.text);
+  });
+
+  it('reads a completed task without any answer as no answer, never an empty row', () => {
+    for (const result of [{ text: '', sources: [] }, { markdown: '   ', text: '' }, {}]) {
+      let thrown;
+      try {
+        parseScraperResponse({ result }, 'meta-ai-web');
+      } catch (err) {
+        thrown = err;
+      }
+      expect(isNoAnswer(thrown)).toBe(true);
+    }
+    // Bing AI Mode keeps its behaviour.
+    expect(parseScraperResponse({ result: { text: '' } }, 'copilot-web').text).toBe('');
+  });
+
+  it('only Meta AI reads a failed task as no answer', () => {
+    expect(NO_ANSWER_ON_FAILURE).toEqual(['meta-ai-web']);
+    expect(failureIsNoAnswer('meta-ai-web')).toBe(true);
+    for (const id of ['chatgpt-web', 'copilot-web', 'google-aio', 'gemini-web']) {
+      expect(failureIsNoAnswer(id)).toBe(false);
+    }
+    expect(isNoAnswer(new Error('x'))).toBe(false);
+    expect(isNoAnswer(noAnswerError('x'))).toBe(true);
+  });
+
+  describe('a failed task', () => {
+    beforeEach(() => {
+      log.error.mockClear();
+      log.info.mockClear();
+      vi.stubEnv('CLORO_API_KEY', 'test-key');
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => ({
+          ok: true,
+          json: async () => ({
+            task: { status: 'FAILED', failedReason: 'no answer generated' },
+          }),
+        })),
+      );
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+      log.error.mockClear();
+      log.info.mockClear();
+    });
+
+    it("is the prompt's no answer, logged as such, not as an error", async () => {
+      await expect(pollScraperResult('task-9', 'meta-ai-web')).rejects.toMatchObject({
+        noAnswer: true,
+        message: 'Cloro task task-9: no answer (no answer generated)',
+      });
+      expect(log.error).not.toHaveBeenCalled();
+      expect(log.info).toHaveBeenCalledWith(
+        expect.objectContaining({ taskId: 'task-9', scraperId: 'meta-ai-web' }),
+        'cloro task: no answer',
+      );
+    });
+
+    it('is never asked again: it is not a legacy ChatGPT task', async () => {
+      const err = await pollScraperResult('task-9', 'meta-ai-web').catch((e) => e);
+      expect(isLegacyChatgptTask({ scraperId: 'meta-ai-web', legacy: false })).toBe(false);
+      expect(err.taskFailed).toBe(true);
+      expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays a failure on the other engines', async () => {
+      const err = await pollScraperResult('task-9', 'copilot-web').catch((e) => e);
+      expect(err.noAnswer).toBeUndefined();
+      expect(log.error).toHaveBeenCalled();
+    });
+  });
+
+  it("submits a META_AI task with the prompt's US state", async () => {
+    vi.stubEnv('CLORO_API_KEY', 'test-key');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true, json: async () => ({ success: true, task: { id: 't-1' } }) })),
+    );
+    try {
+      await submitPromptTask({ promptText: 'best crm', scraperId: 'meta-ai-web', region: 'US-TX' });
+      const body = JSON.parse(fetch.mock.calls[0][1].body);
+      expect(body).toEqual({
+        taskType: 'META_AI',
+        payload: {
+          prompt: 'best crm',
+          country: 'US',
+          state: 'TX',
+          include: { html: false, markdown: true },
+        },
+      });
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
   });
 });

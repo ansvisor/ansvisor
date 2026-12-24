@@ -52,9 +52,7 @@ export type ActionKind =
   | 'expand_platform_visibility'
   | 'expand_country_visibility'
   | 'strengthen_emerging_content'
-  | 'expand_brand_associations'
   | 'convert_search_demand'
-  | 'expand_organic_pages'
   | 'scale_ai_landing_pages'
   | 'create_content_for_demand'
   | 'create_content_for_topics'
@@ -91,11 +89,12 @@ export type ActionKind =
   | 'fix_structured_data'
   // Canonical tags missing or pointing where they shouldn't (F14, AC plan P-11).
   | 'fix_canonical_tags'
+  // Google ads on prompts AI already picks the brand for (F15, Ads Phase 1 P4).
+  | 'review_paid_overlap'
   | 'fix_content_gaps'
   | 'fix_outdated_content'
   | 'fix_entity_signals'
   | 'fix_broken_citation_targets'
-  | 'fix_brand_inconsistency'
   | 'fix_underperforming_ai_landing_pages'
   | 'fix_internal_connectivity'
   | 'fix_prompt_content_coverage'
@@ -168,6 +167,37 @@ export const ACTION_STATUSES: readonly ActionStatus[] = [
 /** Statuses of an action still to be worked on. */
 export const OPEN_ACTION_STATUSES: readonly ActionStatus[] = ['new', 'in_progress', 'on_hold'];
 
+/** Whether an action is still to be worked on: new, in progress or on hold. */
+export const isOpenAction = (status: ActionStatus): boolean =>
+  OPEN_ACTION_STATUSES.includes(status);
+
+/**
+ * "Open actions", the one count Today's Actions step and the Actions list's
+ * All pill show (AC-01): new, in progress and on hold, whoever they're
+ * assigned to. With it, the on-hold ones and the person's own, for the line
+ * under the count ("2 on hold · 5 yours").
+ */
+export interface OpenActionCounts {
+  open: number;
+  onHold: number;
+  /** Assigned to the person. */
+  mine: number;
+}
+
+export function countOpenActions(
+  actions: readonly { status: ActionStatus; assigneeId: string | null }[],
+  userId: string | null,
+): OpenActionCounts {
+  const counts: OpenActionCounts = { open: 0, onHold: 0, mine: 0 };
+  for (const action of actions) {
+    if (!isOpenAction(action.status)) continue;
+    counts.open += 1;
+    if (action.status === 'on_hold') counts.onHold += 1;
+    if (userId && action.assigneeId === userId) counts.mine += 1;
+  }
+  return counts;
+}
+
 export const ACTION_OUTCOMES: readonly ActionOutcome[] = [
   'pending_measurement',
   'improved',
@@ -189,6 +219,18 @@ export const ACTION_DISMISS_REASONS = [
   'not_now',
 ] as const;
 export type ActionDismissReason = (typeof ACTION_DISMISS_REASONS)[number];
+
+/**
+ * Why a dismissed action closed, as History says it: a person's reason, or
+ * `replaced` when the nightly pass replaced it with a new one of its kind
+ * after it went stale untouched (00563). Never offered to a person.
+ */
+export type ActionClosedReason = ActionDismissReason | 'replaced';
+
+/** A stored dismiss reason as History reads it: a person's, or `replaced`; null otherwise. */
+export function closedReasonOf(value: unknown): ActionClosedReason | null {
+  return value === 'replaced' ? 'replaced' : dismissReasonOf(value);
+}
 
 /** A stored dismiss reason, if it is one of ACTION_DISMISS_REASONS; null otherwise. */
 export function dismissReasonOf(value: unknown): ActionDismissReason | null {
@@ -252,9 +294,7 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'expand_platform_visibility',
   'expand_country_visibility',
   'strengthen_emerging_content',
-  'expand_brand_associations',
   'convert_search_demand',
-  'expand_organic_pages',
   'scale_ai_landing_pages',
   'create_content_for_demand',
   'create_content_for_topics',
@@ -288,11 +328,11 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'fix_crawler_access',
   'fix_structured_data',
   'fix_canonical_tags',
+  'review_paid_overlap',
   'fix_content_gaps',
   'fix_outdated_content',
   'fix_entity_signals',
   'fix_broken_citation_targets',
-  'fix_brand_inconsistency',
   'fix_underperforming_ai_landing_pages',
   'fix_internal_connectivity',
   'fix_prompt_content_coverage',
@@ -338,10 +378,3 @@ export const FROM_PRODUCTS_KINDS: readonly string[] = ['shopping_product', 'shop
 export function isActionKind(value: string): value is ActionKind {
   return (ACTION_KINDS as readonly string[]).includes(value);
 }
-
-/**
- * Sort orders the toolbar offers. Priority is the server's score (AC-006),
- * which already weighs impact in, so impact is not an order of its own.
- */
-export type ActionSort = 'priority' | 'newest' | 'due_date' | 'updated';
-export const ACTION_SORTS: readonly ActionSort[] = ['priority', 'newest', 'due_date', 'updated'];

@@ -53,15 +53,17 @@ async function render({
   planEndsAt = ENDS,
   status = 'active',
   active = true,
+  locale = 'en',
 }: {
   role?: TeamRole;
   planEndsAt?: string | null;
   status?: string;
   active?: boolean;
+  locale?: string;
 } = {}) {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         <PlanProvider
           planId="growth"
           subscriptionActive={active}
@@ -137,6 +139,11 @@ describe('PlanEndsBanner', () => {
       );
       expect(button('Keep my plan')).toBeUndefined();
     }
+  });
+
+  it('writes the end date in the interface language', async () => {
+    await render({ locale: 'tr' });
+    expect(container.textContent).toContain('20 Kasım 2099');
   });
 
   it('says a canceled trial’s plan won’t start', async () => {

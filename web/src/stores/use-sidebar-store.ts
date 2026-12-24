@@ -8,6 +8,8 @@ interface SidebarStore {
   open: () => void;
   close: () => void;
   toggleCollapse: () => void;
+  /** Settings › Appearance › Sidebar: Auto-hide (true) or Keep open, the pin's two states. */
+  setCollapsed: (isCollapsed: boolean) => void;
 }
 
 export const useSidebarStore = create<SidebarStore>()(
@@ -21,6 +23,7 @@ export const useSidebarStore = create<SidebarStore>()(
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
       toggleCollapse: () => set((state) => ({ isCollapsed: !state.isCollapsed })),
+      setCollapsed: (isCollapsed) => set({ isCollapsed }),
     }),
     {
       name: 'sidebar-store',

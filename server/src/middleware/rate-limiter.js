@@ -109,6 +109,22 @@ export const linkCheckLimiter = rateLimit({
   },
 });
 
+// AI-written text in the reader's language (LOC-010): asked on views of
+// opportunities, Action Center and Site Audit; a new translation costs a
+// model call, so a person has a bucket of their own.
+export const aiTextLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  keyGenerator: apiLimiterKey,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    code: 'rate_limited',
+    message: 'Too many requests, please try again later.',
+  },
+});
+
 // The Content Editor's Quality checks read by AI (CE-046 part b on): the
 // editor asks a few seconds after a save. Each ask can cost model calls
 // (a call a site, MAX_SOURCE_SITES at most), so it has its own bucket,
@@ -372,7 +388,11 @@ export const trafficLimiter = rateLimit({
   handler: (_req, res) => res.status(204).end(),
 });
 
-/** Whether a beacon is a journey's pageview or conversion (CE-017), as the route reads its body. */
+/**
+ * Whether a beacon is a journey's pageview or conversion (CE-017), or the
+ * thank-you survey's question or answer that follows a conversion (00613),
+ * as the route reads its body.
+ */
 export function isJourneyBeacon(body) {
   let read = body;
   if (typeof read === 'string') {
@@ -382,7 +402,7 @@ export function isJourneyBeacon(body) {
       return false;
     }
   }
-  return read?.k === 'pv' || read?.k === 'cv';
+  return ['pv', 'cv', 'sq', 'sv'].includes(read?.k);
 }
 
 /** A journey event's bucket: its tracking code, whatever address sends it. */

@@ -50,7 +50,11 @@ export interface PlatformDot {
  * - best     named in the first third of the brands an answer lists
  * - good     named in the middle third, or named with no stored position
  * - late     named in the last third
- * - missing  named in fewer than half the runs, or never
+ * - missing  named in fewer than one in five runs, or never
+ *
+ * The prompt's bar is lower than a dot's: a prompt tracked on many platforms
+ * is rarely named on all of them, so half its runs would call #1 on the
+ * platforms that matter "missing". The dots keep the Improve tab's half.
  */
 export type PromptPerformance = 'best' | 'good' | 'late' | 'missing';
 
@@ -63,6 +67,9 @@ export interface PromptPositionCell {
   /** Null when nothing was tracked in the window. */
   performance: PromptPerformance | null;
 }
+
+/** Below this share of a prompt's runs naming the brand, the prompt is missing. */
+export const PROMPT_MISSING_RATE = 0.2;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -77,7 +84,7 @@ function performanceOf(rows: PlatformPositionRow[]): PromptPerformance | null {
     rows.reduce((a, r) => a + r[key], 0);
   const runs = sum('runs');
   if (runs === 0) return null;
-  if (sum('mentionAnswers') < runs * MIN_MENTION_RATE) return 'missing';
+  if (sum('mentionAnswers') < runs * PROMPT_MISSING_RATE) return 'missing';
   const count = sum('positionCount');
   if (count === 0) return 'good';
   const rank = sum('positionSum') / count;

@@ -9,8 +9,12 @@ import {
   PromptUsageCards,
   countByStatus,
   locationQuotaFromUsage,
+  locationsLeftOnPlan,
+  locationsWarning,
+  planEnded,
   matchesStatusFilter,
   newFirst,
+  planUsageHref,
   promptStatus,
   type PromptUsageState,
 } from './_usage-cards';
@@ -37,8 +41,9 @@ let container: HTMLDivElement;
 let root: Root;
 const onFilter = vi.fn();
 const onRetry = vi.fn();
+const onHide = vi.fn();
 
-function render(state: PromptUsageState, newCount = 0, { open = true } = {}) {
+function render(state: PromptUsageState, newCount = 0) {
   // Added an hour before the provider's clock, so they read as New.
   const prompts = Array.from({ length: newCount }, () => ({
     isActive: true,
@@ -55,18 +60,15 @@ function render(state: PromptUsageState, newCount = 0, { open = true } = {}) {
         <PromptUsageCards
           state={state}
           brandName="Acme Coffee"
-          readOnly={false}
           prompts={prompts}
           filter="tracked"
           onFilter={onFilter}
           onRetry={onRetry}
+          onHide={onHide}
         />
       </NextIntlClientProvider>,
     );
   });
-  // The cards open folded; most tests read them open.
-  const toggle = container.querySelector('button[aria-expanded]') as HTMLButtonElement;
-  if (open && toggle.getAttribute('aria-expanded') === 'false') act(() => toggle.click());
 }
 
 const values = () =>
@@ -153,6 +155,25 @@ describe('PromptUsageCards', () => {
     expect(contact?.getAttribute('target')).toBe('_blank');
   });
 
+  it('names an agency contract plan (00618) in place of Enterprise', () => {
+    render({
+      status: 'ready',
+      usage: summary({
+        plan: {
+          key: 'enterprise',
+          name: 'Enterprise plan',
+          contractPlan: 'agency_10',
+          locationLimit: 1000,
+          cta: 'contact',
+        },
+        brand: { active: 40, paused: 0, total: 40 },
+        account: { activePrompts: 120, brands: 4, locationsUsed: 300 },
+      }),
+    });
+    expect(container.textContent).toContain('Agency 10 plan');
+    expect(container.textContent).not.toContain('Enterprise');
+  });
+
   it('says Unlimited on self-hosted, with no plan page to link to', () => {
     render({
       status: 'ready',
@@ -190,7 +211,7 @@ describe('PromptUsageCards', () => {
     expect(onFilter).toHaveBeenLastCalledWith('new');
   });
 
-  it('leaves the prompts waiting for a spot out of the paused count, as they have a filter', () => {
+  it('leaves the prompts waiting (plan full) out of the paused count, as they have a filter', () => {
     const waiting = { isActive: false, createdAt: '2026-10-01T00:00:00.000Z', waitingSince: 'x' };
     act(() => {
       root.render(
@@ -201,11 +222,11 @@ describe('PromptUsageCards', () => {
               usage: summary({ brand: { active: 44, paused: 3, total: 47 } }),
             }}
             brandName="Acme Coffee"
-            readOnly={false}
             prompts={[waiting, waiting]}
             filter="tracked"
             onFilter={onFilter}
             onRetry={onRetry}
+            onHide={onHide}
           />
         </NextIntlClientProvider>,
       );
@@ -233,85 +254,18 @@ describe('PromptUsageCards', () => {
     expect(container.textContent).toContain('of 500 on Team plan');
   });
 
-  it('opens folded, with Show on the right after Plan & usage, and the whole bar opens it', () => {
-    render({ status: 'ready', usage: summary() }, 0, { open: false });
-    const toggle = container.querySelector('button[aria-expanded]') as HTMLButtonElement;
-    expect(toggle.textContent).toBe('Tracked Prompts: Show');
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    const body = document.getElementById(toggle.getAttribute('aria-controls')!)!;
-    expect(body.className).toContain('hidden');
-    // Show sits after Plan & usage, at the bar's right end.
-    const plan = [...container.querySelectorAll('a')].find(
-      (a) => a.textContent === 'Plan & usage',
-    )!;
-    expect(plan.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-
-    act(() => toggle.click());
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(toggle.textContent).toBe('Tracked Prompts: Hide');
-    expect(body.className).not.toContain('hidden');
-    expect(values()[0]).toBe('44');
-
-    // The bar itself, e.g. its title, folds it again.
-    act(() => (container.querySelector('h2') as HTMLElement).click());
-    expect(body.className).toContain('hidden');
-
-    // Plan & usage goes to its page without folding or unfolding.
-    plan.addEventListener('click', (e) => e.preventDefault());
-    act(() => plan.click());
-    expect(body.className).toContain('hidden');
-  });
-
-  it('says in the folded title when the prompt locations are nearly or fully used', () => {
-    render({ status: 'ready', usage: summary() }, 0, { open: false });
-    const pill = () =>
-      [...container.querySelectorAll('h2 ~ span')].find((el) =>
-        el.textContent?.includes('prompt locations'),
-      ) as HTMLElement | undefined;
-    expect(pill()?.textContent).toBe('46 / 50 prompt locations');
-    expect(pill()?.className).toContain('amber');
-
-    render(
-      {
-        status: 'ready',
-        usage: summary({ account: { activePrompts: 50, brands: 1, locationsUsed: 52 } }),
-      },
-      0,
-      { open: false },
+  it('is a labelled panel with no title bar, and Hide folds it away', () => {
+    render({ status: 'ready', usage: summary() });
+    const panel = container.querySelector('section')!;
+    expect(panel.getAttribute('aria-label')).toBe('Prompt usage');
+    // The Tracked Prompts bar is gone: its Plan & usage and Show are in the page's "…" menu.
+    expect(container.querySelector('h2')).toBeNull();
+    expect(container.textContent).not.toContain('Every tracked prompt for this brand');
+    expect([...container.querySelectorAll('a')].map((a) => a.textContent)).not.toContain(
+      'Plan & usage',
     );
-    expect(pill()?.textContent).toBe('52 / 50 prompt locations');
-    expect(pill()?.className).toContain('red');
-
-    // Open, the cards carry it instead.
-    act(() => (container.querySelector('button[aria-expanded]') as HTMLButtonElement).click());
-    expect(pill()).toBeUndefined();
-  });
-
-  it('adds nothing to the folded title well under the limit, or with no limit', () => {
-    render(
-      {
-        status: 'ready',
-        usage: summary({ account: { activePrompts: 10, brands: 1, locationsUsed: 10 } }),
-      },
-      0,
-      { open: false },
-    );
-    expect(container.querySelector('h2')?.parentElement?.textContent).not.toContain(
-      'prompt locations',
-    );
-    render(
-      {
-        status: 'ready',
-        usage: summary({
-          plan: { key: 'self_hosted', name: 'Self-Hosted', locationLimit: null, cta: null },
-        }),
-      },
-      0,
-      { open: false },
-    );
-    expect(container.querySelector('h2')?.parentElement?.textContent).not.toContain(
-      'prompt locations',
-    );
+    act(() => button('Hide').click());
+    expect(onHide).toHaveBeenCalledOnce();
   });
 
   it('shows skeletons, not zeros, while loading', () => {
@@ -322,6 +276,114 @@ describe('PromptUsageCards', () => {
   });
 });
 
+describe("the menu's Plan & usage and Show usage", () => {
+  it('links Plan & usage to billing once the counts are read, and never on self-hosted', () => {
+    expect(planUsageHref({ status: 'ready', usage: summary() })).toBe(
+      '/dashboard/settings?tab=billing',
+    );
+    expect(planUsageHref({ status: 'loading' })).toBeUndefined();
+    expect(planUsageHref({ status: 'error' })).toBeUndefined();
+    expect(
+      planUsageHref({
+        status: 'ready',
+        usage: summary({
+          plan: { key: 'self_hosted', name: 'Self-Hosted plan', locationLimit: null, cta: null },
+        }),
+      }),
+    ).toBeUndefined();
+  });
+
+  it('says when the prompt locations are nearly or fully used', () => {
+    expect(locationsWarning({ status: 'ready', usage: summary() })).toEqual({
+      used: 46,
+      limit: 50,
+      tone: 'warning',
+    });
+    expect(
+      locationsWarning({
+        status: 'ready',
+        usage: summary({ account: { activePrompts: 50, brands: 1, locationsUsed: 52 } }),
+      }),
+    ).toEqual({ used: 52, limit: 50, tone: 'full' });
+  });
+
+  it('says nothing well under the limit, with no limit, or before the counts are read', () => {
+    expect(
+      locationsWarning({
+        status: 'ready',
+        usage: summary({ account: { activePrompts: 10, brands: 1, locationsUsed: 10 } }),
+      }),
+    ).toBeNull();
+    expect(
+      locationsWarning({
+        status: 'ready',
+        usage: summary({
+          plan: { key: 'self_hosted', name: 'Self-Hosted', locationLimit: null, cta: null },
+        }),
+      }),
+    ).toBeNull();
+    expect(locationsWarning({ status: 'loading' })).toBeNull();
+  });
+
+  it('says the plan ended instead of a count against Starter’s limit', () => {
+    // A Growth trial that ended: Stripe's webhook leaves the plan as Starter,
+    // so its 73 locations would read as 73 / 50.
+    const ended = summary({
+      plan: {
+        key: 'starter',
+        name: 'Starter plan',
+        locationLimit: 50,
+        cta: 'upgrade_growth',
+        ended: true,
+      },
+      account: { activePrompts: 73, brands: 1, locationsUsed: 73 },
+    });
+    expect(locationsWarning({ status: 'ready', usage: ended })).toBeNull();
+    expect(planEnded({ status: 'ready', usage: ended })).toBe(true);
+    expect(planEnded({ status: 'ready', usage: summary() })).toBe(false);
+    expect(planEnded({ status: 'loading' })).toBe(false);
+  });
+});
+
+describe('the prompt locations left on the plan, under the title', () => {
+  it("counts what the plan's limit leaves, and 0 when full or over", () => {
+    expect(locationsLeftOnPlan({ status: 'ready', usage: summary() })).toBe(4);
+    expect(
+      locationsLeftOnPlan({
+        status: 'ready',
+        usage: summary({ account: { activePrompts: 50, brands: 1, locationsUsed: 52 } }),
+      }),
+    ).toBe(0);
+  });
+
+  it('says nothing with no limit, once the plan ended, or before the counts are read', () => {
+    expect(
+      locationsLeftOnPlan({
+        status: 'ready',
+        usage: summary({
+          plan: { key: 'self_hosted', name: 'Self-Hosted', locationLimit: null, cta: null },
+        }),
+      }),
+    ).toBeNull();
+    expect(
+      locationsLeftOnPlan({
+        status: 'ready',
+        usage: summary({
+          plan: {
+            key: 'starter',
+            name: 'Starter plan',
+            locationLimit: 50,
+            cta: 'choose_plan',
+            ended: true,
+          },
+        }),
+      }),
+    ).toBeNull();
+    expect(locationsLeftOnPlan({ status: 'loading' })).toBeNull();
+    expect(locationsLeftOnPlan({ status: 'error' })).toBeNull();
+  });
+});
+
 describe('locationQuotaFromUsage', () => {
   it('gives the Add Prompt dialog the same limit and usage as the cards', () => {
     expect(locationQuotaFromUsage(summary())).toEqual({
@@ -329,6 +391,7 @@ describe('locationQuotaFromUsage', () => {
       used: 46,
       planId: 'starter',
       planName: 'Starter',
+      maxDailyRuns: 1,
     });
     expect(
       locationQuotaFromUsage(
@@ -389,7 +452,7 @@ describe('the table status filter', () => {
     });
   });
 
-  it('reads a prompt waiting for a spot as Waiting, apart from the paused and the tracked', () => {
+  it('reads a prompt waiting (plan full) as Waiting, apart from the paused and the tracked', () => {
     const waiting = { isActive: false, createdAt: old, waitingSince: '2026-10-17T09:00:00.000Z' };
     expect(promptStatus(waiting, now)).toBe('waiting');
     expect(promptStatus({ ...waiting, waitingSince: null }, now)).toBe('paused');
@@ -426,5 +489,35 @@ describe('the table status filter', () => {
       'paused-today',
       'good',
     ]);
+  });
+});
+
+describe('tracking slots per platform (00564)', () => {
+  it('shows each platform’s slots, amber near full and red when full, with Add slots', () => {
+    render({
+      status: 'ready',
+      usage: summary({
+        plan: { key: 'growth', name: 'Growth plan', locationLimit: 300, cta: 'add_more' },
+        slots: [
+          { platform: 'chatgpt-web', used: 120, limit: 250 },
+          { platform: 'gemini-web', used: 230, limit: 250 },
+          { platform: 'claude-web', used: 300, limit: 300 },
+        ],
+      }),
+    });
+    const meters = container.querySelector('[data-slot="slot-meters"]')!;
+    expect(meters.textContent).toContain('Slots');
+    expect(meters.textContent).toContain('ChatGPT120 / 250');
+    expect(meters.querySelector('a')?.getAttribute('href')).toContain('#plan-add-ons');
+    const tone = (platform: string) =>
+      meters.querySelector(`[data-platform="${platform}"] .tabular-nums`)!.className;
+    expect(tone('chatgpt-web')).not.toMatch(/amber|red/);
+    expect(tone('gemini-web')).toMatch(/amber/);
+    expect(tone('claude-web')).toMatch(/red/);
+  });
+
+  it('shows no meters on a plan without slots', () => {
+    render({ status: 'ready', usage: summary() });
+    expect(container.querySelector('[data-slot="slot-meters"]')).toBeNull();
   });
 });

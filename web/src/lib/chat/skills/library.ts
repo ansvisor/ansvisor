@@ -82,6 +82,24 @@ export const SKILL_ORDER = [
   'prompts',
   // A 30-day plan whose actions go to the Action Center (create_action).
   'plan',
+  // AGENTS plan §8.3 and §8.1: the Content Plan Builder's, the Seasonal Prompt
+  // Planner's and AI Traffic → Signups'.
+  'content-plan',
+  'seasonal',
+  'traffic',
+  // Customers and revenue from AI visits: what brings them, and what to set up to measure it.
+  'ai-revenue',
+  // AGENTS plan §8: the Shopping Feed Advisor's, what the feed misses for AI shopping answers.
+  'feed-advisor',
+  // AGENTS plan §8: the Crawler & Technical Fixer's, what keeps AI crawlers out of the site.
+  'tech-fix',
+  // Ads Phase 0 PR 15: only with Ads on (flagged.ts ADS_SKILLS).
+  'earn-or-pay',
+  'ad-drafts',
+  // Ads Phase 1 P3: Google spend matched to the prompts, only with Ads on.
+  'paid-overlap',
+  // AEO Operator plan §4.2 step 4: the Operator's own, agent-only, with CHAT_OPERATOR on.
+  'operator',
 ] as const;
 
 export interface LibrarySkill {
@@ -94,6 +112,12 @@ export interface LibrarySkill {
   filters: SkillFilter[];
   /** Its instructions, loaded only when it is used. */
   body: string;
+  /**
+   * `metadata.agent_only: "true"`: an agent's own skill (the AEO Operator's
+   * /operator), loaded only in that agent's runs. Never in the / menu, the
+   * Skills page, a prompt's <available_skills> or a person's /name.
+   */
+  agentOnly?: true;
 }
 
 /** A shortcut's playbook: a hidden library skill, with the reads its data plan allows. */
@@ -146,6 +170,7 @@ export function buildSkillLibrary(files: readonly { folder: string; text: string
         description: skill.description ?? '',
         filters: listOf(skill.metadata.filters) as SkillFilter[],
         body: skill.body.trim(),
+        ...(skill.metadata.agent_only === 'true' ? { agentOnly: true as const } : {}),
       },
     };
   });
@@ -174,8 +199,13 @@ export function enabledSkills(
   organizationId: string | null,
   skills: readonly LibrarySkill[] = SKILL_LIBRARY,
 ): readonly LibrarySkill[] {
-  return chatAgenticEnabled(organizationId) ? skills.filter((s) => skillFlagOn(s.name)) : [];
+  return chatAgenticEnabled(organizationId)
+    ? skills.filter((s) => skillFlagOn(s.name, organizationId))
+    : [];
 }
+
+/** Whether a person may pick a skill (the / menu, a /name, use_skill): not an agent's own. */
+export const personSkill = (skill: { agentOnly?: true }) => skill.agentOnly !== true;
 
 /**
  * A shortcut's playbook for a workspace (W2-09): none while the new Chat is

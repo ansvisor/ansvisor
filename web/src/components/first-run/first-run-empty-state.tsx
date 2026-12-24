@@ -3,18 +3,47 @@
 import { useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
 import type { FirstRun } from '@/hooks/use-first-run';
+import type { PlatformFill } from '@/lib/first-run-fill';
 import { cn } from '@/lib/utils';
+import { InfoTip } from '@/components/settings/info-tip';
+import { SegmentedProgress } from './segmented-progress';
+
+/**
+ * A run bringing answers in, as much of it as is known: queued, or how many
+ * answers are in of those expected and about how long is left. `first`: the
+ * brand's first answers (the default), else more of them (Track now, Run
+ * All, the daily run).
+ */
+export type ArrivingRun = Pick<FirstRun, 'queued' | 'progress' | 'left'> & { first?: boolean };
 
 /**
  * In place of an empty page, a 0 or a step's way to it while the brand's
  * first tracking run goes on: "Your first answers are arriving (18 of 40) ·
  * ~6 min. This fills in when tracking finishes." So a page with nothing in
  * it yet doesn't read as a product that doesn't work. The run comes from
- * useFirstRun, the same reading as the Action Center's line.
+ * useFirstRun, the same reading as the Action Center's line, or from
+ * Visibility's run (`first` false: "New answers are arriving (3 of 40)").
+ * `live`: the page shows the answers as they land (Tracked Prompts), so it
+ * says so in place of "This fills in when tracking finishes." or "The
+ * numbers here update when tracking finishes."
+ * `platforms`: each platform's answers in so far (platformFill), shown as a
+ * bar of one segment per platform (SegmentedProgress), its explanation
+ * behind an (i); it keeps its room from the start, so the page below doesn't
+ * move as it fills.
  */
-export function FirstRunEmptyState({ run, className }: { run: FirstRun; className?: string }) {
+export function FirstRunEmptyState({
+  run,
+  className,
+  live = false,
+  platforms,
+}: {
+  run: ArrivingRun;
+  className?: string;
+  live?: boolean;
+  platforms?: PlatformFill[];
+}) {
   const t = useTranslations('firstRun');
-  const { progress, left } = run;
+  const { progress, left, first = true } = run;
   const count =
     progress && progress.total > 0
       ? ` ${t('count', { current: progress.current, total: progress.total })}`
@@ -30,12 +59,23 @@ export function FirstRunEmptyState({ run, className }: { run: FirstRun; classNam
       )}
     >
       <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-primary" aria-hidden />
-      <p>
-        <span className="font-medium tabular-nums">
-          {run.queued ? t('queued') : `${t('arriving')}${count}${time}`}.
-        </span>{' '}
-        <span className="text-muted-foreground">{t('fillsIn')}</span>
-      </p>
+      <div className="min-w-0 flex-1">
+        <p>
+          <span className="font-medium tabular-nums">
+            {run.queued
+              ? t(first ? 'queued' : 'moreQueued')
+              : `${t(first ? 'arriving' : 'moreArriving')}${count}${time}`}
+            .
+          </span>{' '}
+          <span className="text-muted-foreground">
+            {t(live ? 'fillsLive' : first ? 'fillsIn' : 'updates')}
+          </span>
+          {platforms && (
+            <InfoTip label={t('segmentsLabel')} text={t('segmentsHint')} className="ms-1.5" />
+          )}
+        </p>
+        {platforms && <SegmentedProgress platforms={platforms} className="mt-2.5" />}
+      </div>
     </div>
   );
 }

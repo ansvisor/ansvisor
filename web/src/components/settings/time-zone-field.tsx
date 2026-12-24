@@ -10,7 +10,7 @@ import { viewerTimeZone } from '@/lib/time-zone';
 import { TimeZonePicker } from './time-zone-picker';
 
 /**
- * Settings › Account › Time zone (00468): the person's own clock.
+ * Settings › Language & time › Time zone (00468): the person's own clock.
  * Automatic, the default, is their browser's zone, shown beside it; or a
  * fixed IANA zone. Saved as it changes. New scheduled jobs, Chat's dates and
  * times and the daily suggestions' morning use it; jobs already made keep

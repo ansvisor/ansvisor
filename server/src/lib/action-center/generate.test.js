@@ -10,8 +10,21 @@ vi.mock('../logger.js', () => ({
 // A store's topic with a live category page (AC plan P-7): none unless a test says.
 const categoryPageFor = vi.hoisted(() => vi.fn());
 vi.mock('./category-play.js', () => ({ categoryPageFor: (...a) => categoryPageFor(...a) }));
+// How far the brand's data has come (maturity-read.js): a brand long past
+// every wait unless a test says.
+const MATURE = { runs: 60, days: { search_console: 90, analytics: 90, ai_traffic: 90 } };
+const readMaturityFacts = vi.hoisted(() => vi.fn());
+vi.mock('./maturity-read.js', () => ({
+  readMaturityFacts: (...a) => readMaturityFacts(...a),
+}));
 
-import { generateActionsForBrand } from './generate.js';
+import {
+  generateActionsForBrand,
+  isReplaceable,
+  nextSlotKey,
+  opensExtraCycle,
+  slotDefinition,
+} from './generate.js';
 import { ENGINE_THRESHOLDS } from '../../config/action-engine.js';
 
 const { maxNewActionsPerDay } = ENGINE_THRESHOLDS.noise;
@@ -38,6 +51,10 @@ function mockDb({
   promptVolumes = [],
   failActionUpdates = false,
   brand = null,
+  // Someone acted on the stale action before tonight's pass replaced it.
+  staleKept = false,
+  // Any other table's rows, or `{ error }` for a failed read.
+  tables = {},
 } = {}) {
   // `log` keeps the order of the writes across tables.
   const writes = { inserted: [], updated: [], upserted: [], log: [] };
@@ -56,6 +73,7 @@ function mockDb({
         return builder;
       },
       in: () => builder,
+      neq: () => builder,
       gte: () => builder,
       order: () => builder,
       limit: () => builder,
@@ -90,6 +108,9 @@ function mockDb({
       if (state.op === 'insert') return { data: { id: `new-${table}` }, error: null };
       if (state.op === 'upsert') return { data: null, error: null };
       if (state.op === 'update') {
+        if (table === 'actions' && state.payload.dismiss_reason === 'replaced') {
+          return { data: staleKept ? [] : [{ id: 'stale' }], error: null };
+        }
         const failed =
           failActionUpdates && table === 'actions' && 'priority_score' in state.payload;
         return { data: null, error: failed ? { message: 'column does not exist' } : null };
@@ -100,6 +121,8 @@ function mockDb({
       }
       if (table === 'action_candidates') return { data: candidates, error: null };
       if (table === 'prompt_volumes') return { data: promptVolumes, error: null };
+      if (tables[table]?.error) return { data: null, error: tables[table].error };
+      if (tables[table]) return { data: tables[table], error: null };
       return { data: [], error: null };
     }
 
@@ -114,7 +137,11 @@ const signal = (over = {}) => ({
   kind: 'sharp_drop',
   impact: 'high',
   kpi_keys: ['ai_visibility'],
-  payload: {},
+  // The prompt that fell: a drop names it, so its action can be published
+  // (net-action.js).
+  payload: { targets: [{ id: 'p-fell', label: 'Best AI rank tracker?' }] },
+  // Found three nights ago: a brand-wide drop that has held its nights.
+  detected_at: new Date(NOW.getTime() - 2 * 86_400_000).toISOString(),
   previous_value: 40,
   current_value: 20,
   change_value: -20,
@@ -127,6 +154,7 @@ const daysAgo = (n) => new Date(NOW.getTime() - n * 86_400_000).toISOString();
 beforeEach(() => {
   from.mockReset();
   categoryPageFor.mockReset().mockResolvedValue(null);
+  readMaturityFacts.mockReset().mockResolvedValue(MATURE);
   vi.useFakeTimers();
   vi.setSystemTime(NOW);
 });
@@ -163,15 +191,16 @@ describe('generateActionsForBrand', () => {
       .rows.map((r) => r.task_key);
     expect(keys).toContain('validate_ai_visibility');
     expect(keys.at(-1)).toBe('measure_action_outcome');
-    // Each with its template's check (AC-010); the analysis none.
+    // Each with its template's check (AC-010); the analysis none, only what
+    // it names (the prompt that fell).
     const rows = writes.inserted.find((w) => w.table === 'action_tasks').rows;
-    expect(rows.find((r) => r.task_key === 'validate_ai_visibility').details).toEqual({
+    expect(rows.find((r) => r.task_key === 'validate_ai_visibility').details).toMatchObject({
       check: 'rerun',
       source: 'template',
     });
     const analysis = rows.find((r) => r.task_key.startsWith('analyze_'));
     expect(analysis).toBeDefined();
-    expect(analysis.details).toBeNull();
+    expect(analysis.details).not.toHaveProperty('check');
   });
 
   /**
@@ -181,7 +210,7 @@ describe('generateActionsForBrand', () => {
    */
   it('never rewrites an active action’s scope', async () => {
     const writes = mockDb({
-      signals: [signal({ id: 's2' })],
+      signals: [signal({ id: 's2', impact: 'medium' })],
       activeActions: [{ id: 'a1', dedup_key: 'recover_visibility', status: 'in_progress' }],
     });
 
@@ -201,7 +230,7 @@ describe('generateActionsForBrand', () => {
 
   it('links new signals to the active action as evidence', async () => {
     const writes = mockDb({
-      signals: [signal({ id: 's3' })],
+      signals: [signal({ id: 's3', impact: 'medium' })],
       activeActions: [{ id: 'a1', dedup_key: 'recover_visibility', status: 'new' }],
     });
 
@@ -248,10 +277,21 @@ describe('generateActionsForBrand', () => {
   it('makes one action of two similar prompts with the same root cause', async () => {
     const writes = mockDb({
       signals: [
-        signal({ id: 'best', payload: { promptText: 'What is the best AI rank tracker?' } }),
+        signal({
+          id: 'best',
+          payload: {
+            promptText: 'What is the best AI rank tracker?',
+            targets: [{ id: 'p-best', label: 'What is the best AI rank tracker?' }],
+          },
+        }),
         signal({
           id: 'accurate',
-          payload: { promptText: 'What are the most accurate AI rank tracker tools?' },
+          payload: {
+            promptText: 'What are the most accurate AI rank tracker tools?',
+            targets: [
+              { id: 'p-accurate', label: 'What are the most accurate AI rank tracker tools?' },
+            ],
+          },
         }),
       ],
     });
@@ -357,14 +397,26 @@ describe('generateActionsForBrand', () => {
 
     expect(summary).toEqual({
       created: 0,
+      replaced: 0,
       rescored: 0,
       refreshed: 0,
       resting: 0,
       ineligible: 0,
+      watching: 0,
+      held: 0,
       capped: 0,
       queued: 0,
       waiting: 0,
       stale: 0,
+      maturity: {
+        runs: { have: 60, need: 7 },
+        days: {
+          search_console: { have: 90, need: 28 },
+          analytics: { have: 90, need: 28 },
+          ai_traffic: { have: 90, need: 28 },
+        },
+        watching: [],
+      },
     });
     expect(writes.inserted).toHaveLength(0);
   });
@@ -375,9 +427,129 @@ describe('generateActionsForBrand', () => {
  * tested here is the part it still owns — whether a brand may have this
  * definition at all, and how many it may have in one day.
  */
+describe('a stale action', () => {
+  const stale = (over = {}) => ({
+    id: 'a1',
+    dedup_key: 'recover_visibility',
+    status: 'new',
+    created_at: daysAgo(45),
+    stale_at: daysAgo(10),
+    baseline: { signals: [{ id: 's1' }] },
+    ...over,
+  });
+  const events = (writes) =>
+    writes.inserted
+      .filter((w) => w.table === 'action_events')
+      .map((w) => [w.rows[0].action_id, w.rows[0].event, w.rows[0].data]);
+
+  it('is replaced by a new action of its kind, its still-open signals included', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 's1', action_id: 'a1' }), signal({ id: 's2' })],
+      activeActions: [stale()],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary).toMatchObject({ created: 1, replaced: 1, refreshed: 0 });
+    const retired = writes.updated.find(
+      (w) => w.table === 'actions' && w.patch.dismiss_reason === 'replaced',
+    );
+    expect(retired.patch).toMatchObject({ status: 'dismissed', completed_at: null });
+    const opened = writes.inserted.find((w) => w.table === 'actions');
+    expect(opened).toBeDefined();
+    // Both signals: the old scope and the newcomer.
+    const links = writes.upserted.filter((w) => w.table === 'action_signals');
+    expect(links.flatMap((w) => w.rows.map((r) => r.signal_id)).sort()).toEqual(['s1', 's2']);
+    expect(events(writes)).toEqual(
+      expect.arrayContaining([
+        ['a1', 'replaced', { by: 'new-actions' }],
+        ['new-actions', 'replaces', { action: 'a1' }],
+      ]),
+    );
+    // Its evidence went to the new action, not onto the old one.
+    expect(events(writes).some(([id, event]) => id === 'a1' && event === 'signals_linked')).toBe(
+      false,
+    );
+  });
+
+  it('closes before the new one opens: one active action per kind', async () => {
+    const writes = mockDb({ signals: [signal({ id: 's2' })], activeActions: [stale()] });
+
+    await generateActionsForBrand(BRAND, { now: NOW });
+
+    const retiredAt = writes.log.indexOf('update actions');
+    const linkedAt = writes.log.indexOf('upsert action_signals');
+    expect(retiredAt).toBeGreaterThanOrEqual(0);
+    expect(retiredAt).toBeLessThan(linkedAt);
+  });
+
+  it('is replaced even when the kind closed a cycle recently: nobody closed this one', async () => {
+    mockDb({
+      signals: [signal({ id: 's2' })],
+      activeActions: [stale()],
+      closedActions: [
+        { dedup_key: 'recover_visibility', completed_at: daysAgo(3), updated_at: daysAgo(3) },
+      ],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary).toMatchObject({ created: 1, replaced: 1, resting: 0 });
+  });
+
+  it('is kept when someone is working on it', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 's2', impact: 'medium' })],
+      activeActions: [stale({ status: 'in_progress' })],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary).toMatchObject({ created: 0, replaced: 0, refreshed: 1 });
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+  });
+
+  it('is kept when it is not stale', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 's2', impact: 'medium' })],
+      activeActions: [stale({ stale_at: null })],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary).toMatchObject({ created: 0, replaced: 0, refreshed: 1 });
+    expect(writes.updated.some((w) => w.patch.dismiss_reason === 'replaced')).toBe(false);
+  });
+
+  it('opens nothing when someone acted on it before the pass closed it', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 's2' })],
+      activeActions: [stale()],
+      staleKept: true,
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary).toMatchObject({ created: 0, replaced: 0 });
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+  });
+});
+
+describe('isReplaceable', () => {
+  it('takes a stale action still New, and nothing else', () => {
+    expect(isReplaceable({ status: 'new', stale_at: daysAgo(1) })).toBe(true);
+    expect(isReplaceable({ status: 'new', stale_at: null })).toBe(false);
+    expect(isReplaceable({ status: 'on_hold', stale_at: daysAgo(1) })).toBe(false);
+  });
+});
+
 describe('eligibility', () => {
+  // A page opportunity names its landing page (signals/record.js).
+  const opportunity = () =>
+    signal({ kind: 'page_opportunity', impact: 'medium', payload: { landingPage: '/pricing' } });
+
   it('does not raise a definition the brand has no data for', async () => {
-    const writes = mockDb({ signals: [signal({ kind: 'page_opportunity', impact: 'medium' })] });
+    const writes = mockDb({ signals: [opportunity()] });
 
     // Page opportunities are landing pages read from an analytics connection.
     const summary = await generateActionsForBrand(BRAND, {
@@ -391,7 +563,7 @@ describe('eligibility', () => {
   });
 
   it('raises it once the source is connected', async () => {
-    const writes = mockDb({ signals: [signal({ kind: 'page_opportunity', impact: 'medium' })] });
+    const writes = mockDb({ signals: [opportunity()] });
 
     const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
 
@@ -436,7 +608,17 @@ describe('the daily cap', () => {
       'audit_low_score',
       'competitor_citation_gap',
       'competitor_surge',
-    ].map((kind, index) => signal({ id: `s${index}`, kind, impact: 'medium' }));
+    ].map((kind, index) =>
+      signal({
+        id: `s${index}`,
+        kind,
+        impact: 'medium',
+        // Site Audit's low scores name pages by address, as record.js stores them.
+        ...(kind === 'audit_low_score'
+          ? { payload: { urls: [{ url: 'https://site.example/slow', score: 0.3 }] } }
+          : {}),
+      }),
+    );
 
   it('stops at the configured number of new actions a day', async () => {
     const writes = mockDb({ signals: oneOfEachKind() });
@@ -549,7 +731,11 @@ describe('the task plan the action is created with', () => {
   /** Task Library acceptance tests 1 and 2: G17 without Search Console gets
    *  no Search Console task; with it, the planner may include one. */
   const underperforming = () =>
-    signal({ kind: 'content_underperforming', impact: 'medium', payload: { targets: [] } });
+    signal({
+      kind: 'content_underperforming',
+      impact: 'medium',
+      payload: { targets: [{ id: 'https://brand.example/guide', label: 'The guide' }] },
+    });
 
   it('plans a Search Console task for a brand that has Search Console', async () => {
     const writes = mockDb({ signals: [underperforming()] });
@@ -836,6 +1022,63 @@ describe('the task plan the action is created with', () => {
       });
       expect(categoryPageFor).not.toHaveBeenCalled();
     });
+
+    /** Its prompts by name, a new page's address and the proof a store needs (AC maturity PR 2). */
+    const PROMPTS = [
+      {
+        id: '44444444-4444-4444-8444-444444444441',
+        text: 'how to make cold brew',
+        is_active: true,
+      },
+      { id: '44444444-4444-4444-8444-444444444442', text: 'cold brew ratio', is_active: true },
+    ];
+    const task = (writes, key) =>
+      writes.inserted
+        .find((w) => w.table === 'action_tasks')
+        .rows.find((row) => row.task_key === key);
+
+    it("names its prompts and the new page's address in its tasks", async () => {
+      const writes = mockDb({
+        signals: [topicSignal()],
+        brand: { site_type: 'ecommerce' },
+        tables: {
+          prompts: PROMPTS,
+          site_pages: [{ url: 'https://shop.example/journal/espresso-guide', title: 'Espresso' }],
+        },
+      });
+      await generateActionsForBrand(BRAND, {
+        now: NOW,
+        sources: new Set([...ALL_SOURCES, 'topics']),
+      });
+      const brief = task(writes, 'create_content_brief');
+      expect(brief.details.where).toBe('New page · suggested address /guides/cold-brew');
+      expect(brief.details.how).toContain(
+        'Make each prompt a heading: “how to make cold brew” and “cold brew ratio”',
+      );
+      expect(task(writes, 'create_content_draft').details.how).toContain(
+        'Show the products that fit each prompt, with price and the feature that decides it',
+      );
+    });
+
+    it('plans its tasks as before when they cannot be read', async () => {
+      const { logger } = await import('../logger.js');
+      logger.warn.mockClear();
+      const writes = mockDb({
+        signals: [topicSignal()],
+        brand: { site_type: 'ecommerce' },
+        tables: { prompts: PROMPTS, site_pages: { error: { message: 'timeout' } } },
+      });
+      await generateActionsForBrand(BRAND, {
+        now: NOW,
+        sources: new Set([...ALL_SOURCES, 'topics']),
+      });
+      expect(taskRows(writes)).toContain('create_content_brief');
+      expect(task(writes, 'create_content_brief').details.where).not.toContain('suggested address');
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.objectContaining({ err: 'site_pages read: timeout' }),
+        "[actions] tasks' prompts and pages not read",
+      );
+    });
   });
 
   it('opens other kinds without a play', async () => {
@@ -896,6 +1139,26 @@ describe('the task plan the action is created with', () => {
       .rows.find((row) => row.task_key === 'analyze_platform_gap');
     expect(compare.title_params).toEqual({ count: 1, entity: 'platforms' });
   });
+
+  it("writes a task's title and spec in the brand's language", async () => {
+    const platformGap = signal({
+      kind: 'platform_gap',
+      impact: 'medium',
+      payload: { platform: 'gemini-web', bestPlatform: 'chatgpt-web' },
+    });
+    const titleOf = (writes) =>
+      writes.inserted
+        .find((w) => w.table === 'action_tasks')
+        .rows.find((row) => row.task_key === 'analyze_platform_gap').title;
+
+    const turkish = mockDb({ signals: [platformGap], brand: { language: 'tr' } });
+    await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+    expect(titleOf(turkish)).toBe('Gemini yanıtlarının nerede adınızı anmayı bıraktığını görün');
+
+    const english = mockDb({ signals: [platformGap] });
+    await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+    expect(titleOf(english)).toBe('See where Gemini stopped naming you');
+  });
 });
 
 /**
@@ -905,6 +1168,179 @@ describe('the task plan the action is created with', () => {
  * forgotten, because the next cycle was built from whatever happened to be
  * open on the night the slot freed up.
  */
+/**
+ * Data maturity (maturity.js, AC maturity plan PR 4): a kind waits for its
+ * evidence before it is published, and is watched until then.
+ */
+describe('data maturity', () => {
+  const platformGap = () =>
+    signal({
+      id: 'gemini',
+      kind: 'platform_gap',
+      impact: 'medium',
+      payload: {
+        targets: [{ id: 'gemini-web', label: 'gemini-web' }],
+        platform: 'gemini-web',
+        bestPlatform: 'chatgpt-web',
+      },
+    });
+
+  it('watches an AI-answer finding until the brand has had its 7 runs', async () => {
+    readMaturityFacts.mockResolvedValue({ runs: 3, days: {} });
+    const writes = mockDb({ signals: [platformGap()] });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 0, watching: 1, queued: 1, waiting: 1 });
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+    expect(writes.updated.find((w) => w.table === 'signals')).toBeUndefined();
+    // Kept with the night's record, for Today's data status.
+    expect(summary.maturity).toEqual({
+      runs: { have: 3, need: 7 },
+      days: {},
+      watching: [
+        {
+          kind: 'expand_platform_visibility',
+          signals: 1,
+          wait: { unit: 'runs', have: 3, need: 7 },
+        },
+      ],
+    });
+  });
+
+  it('publishes it on the 7th run', async () => {
+    readMaturityFacts.mockResolvedValue({ runs: 7, days: {} });
+    mockDb({ signals: [platformGap()] });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 1, watching: 0 });
+  });
+
+  it('publishes a Site Audit finding on day 0', async () => {
+    readMaturityFacts.mockResolvedValue({ runs: 1, days: {} });
+    mockDb({
+      signals: [
+        signal({
+          kind: 'canonical_issue',
+          impact: 'medium',
+          payload: { targets: [{ id: 'https://brand.example/guide', label: 'The guide' }] },
+        }),
+      ],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 1, watching: 0 });
+  });
+
+  it('opens a brand-wide drop once it has held 3 nights, and watches it before', async () => {
+    readMaturityFacts.mockResolvedValue({ runs: 60, days: {} });
+    mockDb({
+      signals: [signal({ detected_at: new Date(NOW.getTime() - 86_400_000).toISOString() })],
+    });
+
+    const second = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(second).toMatchObject({ created: 0, watching: 1 });
+    expect(second.maturity.watching[0]).toMatchObject({
+      kind: 'recover_visibility',
+      wait: { unit: 'nights', have: 2, need: 3 },
+    });
+
+    mockDb({ signals: [signal()] });
+    const third = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+    expect(third).toMatchObject({ created: 1, watching: 0 });
+  });
+
+  it('publishes as before when the maturity read fails', async () => {
+    readMaturityFacts.mockRejectedValue(new Error('timeout'));
+    mockDb({ signals: [platformGap()] });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 1, watching: 0 });
+    expect(summary).not.toHaveProperty('maturity');
+  });
+});
+
+/**
+ * The net action rule (net-action.js, AC maturity plan PR 3): an action that
+ * can't name its targets, a place, a done-when or its evidence isn't
+ * published. Its finding stays a signal.
+ */
+describe('the net action rule', () => {
+  /** A brand-wide drop with no prompt that fell enough to name. */
+  const namesNothing = () => signal({ id: 'vague', payload: {} });
+
+  it('holds an action that names no target: its finding stays a signal', async () => {
+    const writes = mockDb({ signals: [namesNothing()] });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 0, held: 1, capped: 0, queued: 1, waiting: 1 });
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+    expect(writes.inserted.find((w) => w.table === 'action_tasks')).toBeUndefined();
+    // Its signal stays open, linked to nothing; its candidate keeps waiting.
+    expect(writes.updated.find((w) => w.table === 'signals')).toBeUndefined();
+    expect(writes.upserted.find((w) => w.table === 'action_signals')).toBeUndefined();
+    expect(
+      writes.updated.some((w) => w.table === 'action_candidates' && w.patch.status === 'promoted'),
+    ).toBe(false);
+    expect(writes.inserted.find((w) => w.table === 'action_candidates').rows[0]).toMatchObject({
+      definition_id: 'recover_visibility',
+      status: 'waiting',
+      signal_ids: ['vague'],
+    });
+  });
+
+  it("gives a held action's slot to the next in line", async () => {
+    const spent = Array.from({ length: maxNewActionsPerDay - 1 }, (_, i) => ({
+      id: `spent-${i}`,
+      dedup_key: `unrelated-${i}`,
+      status: 'new',
+      created_at: NOW.toISOString(),
+    }));
+    const writes = mockDb({
+      signals: [
+        namesNothing(),
+        signal({
+          id: 'gemini',
+          kind: 'platform_gap',
+          impact: 'low',
+          payload: {
+            targets: [{ id: 'gemini-web', label: 'gemini-web' }],
+            platform: 'gemini-web',
+            bestPlatform: 'chatgpt-web',
+          },
+        }),
+      ],
+      activeActions: spent,
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 1, held: 1, capped: 0 });
+    const actions = writes.inserted.filter((w) => w.table === 'actions');
+    expect(actions).toHaveLength(1);
+    expect(actions[0].rows[0].kind).toBe('expand_platform_visibility');
+  });
+
+  it("keeps on the created event whether its steps name their targets, to measure each kind's gap", async () => {
+    const writes = mockDb({ signals: [signal()] });
+
+    await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    const created = writes.inserted.find(
+      (w) => w.table === 'action_events' && w.rows[0].event === 'created',
+    );
+    expect(created.rows[0].data.named).toEqual({
+      steps: expect.any(Boolean),
+      address: expect.any(Boolean),
+    });
+  });
+});
+
 describe('the candidate queue', () => {
   const queueWrites = (writes) => [
     ...writes.inserted.filter((w) => w.table === 'action_candidates'),
@@ -913,7 +1349,7 @@ describe('the candidate queue', () => {
 
   it('queues a finding it cannot act on, instead of only logging it as evidence', async () => {
     const writes = mockDb({
-      signals: [signal({ id: 'newcomer' })],
+      signals: [signal({ id: 'newcomer', impact: 'medium' })],
       activeActions: [{ id: 'a1', dedup_key: 'recover_visibility', status: 'in_progress' }],
     });
 
@@ -1001,7 +1437,7 @@ describe('the candidate queue', () => {
    */
   it('keeps a newcomer queued on the nights after it was linked', async () => {
     const writes = mockDb({
-      signals: [signal({ id: 'newcomer', action_id: 'a1' })],
+      signals: [signal({ id: 'newcomer', action_id: 'a1', impact: 'medium' })],
       activeActions: [
         {
           id: 'a1',
@@ -1184,6 +1620,8 @@ describe('the priority score', () => {
           category: 'recover',
           impact: 'high',
           payload: {},
+          // Its own scope: the signal is its evidence, not a new subject.
+          baseline: { signals: [{ id: 's9' }] },
         },
       ],
       promptVolumes: VOLUMES,
@@ -1221,5 +1659,502 @@ describe('the priority score', () => {
 
     const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
     expect(summary.rescored).toBe(0);
+  });
+});
+
+describe('a new subject beside an open action of its kind', () => {
+  const open = (over = {}) => ({
+    id: 'a1',
+    dedup_key: 'recover_visibility',
+    kind: 'recover_visibility',
+    status: 'in_progress',
+    created_at: daysAgo(10),
+    baseline: { signals: [{ id: 'old' }] },
+    ...over,
+  });
+
+  it('opens an action of its own, keyed #2, leaving the open one as it is', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 'old', action_id: 'a1' }), signal({ id: 'n1' }), signal({ id: 'n2' })],
+      activeActions: [open()],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary.created).toBe(1);
+    const action = writes.inserted.find((w) => w.table === 'actions').rows[0];
+    expect(action.dedup_key).toBe('recover_visibility#2');
+    // Its scope is the new subject only, never the open action's.
+    expect(action.baseline.signals.map((s) => s.id)).toEqual(['n1', 'n2']);
+    expect(writes.updated.some((w) => w.patch.dismiss_reason)).toBe(false);
+  });
+
+  it('opens one for a lone signal of high impact, not for a lone lower one', async () => {
+    let writes = mockDb({ signals: [signal({ id: 'n1' })], activeActions: [open()] });
+    expect((await generateActionsForBrand(BRAND, { now: NOW })).created).toBe(1);
+
+    writes = mockDb({
+      signals: [signal({ id: 'n1', impact: 'medium' })],
+      activeActions: [open()],
+    });
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+    expect(summary).toMatchObject({ created: 0, refreshed: 1 });
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+  });
+
+  it('stops at the open actions a kind may have, linking newcomers as evidence', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 'n1' }), signal({ id: 'n2' })],
+      activeActions: [
+        open(),
+        open({ id: 'a2', dedup_key: 'recover_visibility#2', baseline: { signals: [] } }),
+        open({ id: 'a3', dedup_key: 'recover_visibility#3', baseline: { signals: [] } }),
+      ],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary.created).toBe(0);
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+    expect(
+      writes.inserted.some(
+        (w) => w.table === 'action_events' && w.rows[0].event === 'signals_linked',
+      ),
+    ).toBe(true);
+  });
+
+  it('ignores the rest window of a closed cycle while one of its kind is open', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 'n1' })],
+      activeActions: [open()],
+      closedActions: [
+        { dedup_key: 'recover_visibility#2', completed_at: daysAgo(1), created_at: daysAgo(9) },
+      ],
+    });
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+    expect(summary.created).toBe(1);
+    expect(writes.inserted.find((w) => w.table === 'actions').rows[0].dedup_key).toBe(
+      'recover_visibility#2',
+    );
+  });
+
+  it('rests the kind after a closed #2 cycle when none is open', async () => {
+    mockDb({
+      signals: [signal({ id: 'n1' })],
+      closedActions: [
+        { dedup_key: 'recover_visibility#2', completed_at: daysAgo(1), created_at: daysAgo(9) },
+      ],
+    });
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+    expect(summary).toMatchObject({ created: 0, resting: 1 });
+  });
+});
+
+describe('slot keys', () => {
+  it('numbers further open cycles of a definition', () => {
+    expect(nextSlotKey('k', [])).toBe('k');
+    expect(nextSlotKey('k', [{ dedup_key: 'k' }])).toBe('k#2');
+    expect(nextSlotKey('k', [{ dedup_key: 'k' }, { dedup_key: 'k#2' }])).toBe('k#3');
+    expect(nextSlotKey('k', [{ dedup_key: 'k#2' }])).toBe('k');
+    expect(slotDefinition('k#3')).toBe('k');
+    expect(slotDefinition('k')).toBe('k');
+  });
+
+  it('opens an extra cycle for enough newcomers, or one of high impact', () => {
+    expect(opensExtraCycle([{ impact: 'low' }, { impact: 'low' }])).toBe(true);
+    expect(opensExtraCycle([{ impact: 'high' }])).toBe(true);
+    expect(opensExtraCycle([{ impact: 'medium' }])).toBe(false);
+  });
+});
+
+/**
+ * AC queue 0 (12-10): definitions that planned the same work are merged, and
+ * F01 is the fixes' fallback.
+ */
+describe('merged and fallback definitions', () => {
+  const created = (writes) =>
+    writes.inserted.filter((w) => w.table === 'actions').flatMap((w) => w.rows);
+
+  it('gives a gaining competitor one action, from the pulse and the library alike', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'surge',
+          kind: 'competitor_surge',
+          payload: { competitorId: 'c1', competitorName: 'Rival' },
+        }),
+        signal({
+          id: 'momentum',
+          kind: 'competitor_momentum',
+          impact: 'medium',
+          payload: { targets: [{ id: 'c1', label: 'Rival' }] },
+        }),
+      ],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    expect(created(writes)).toHaveLength(1);
+    expect(created(writes)[0]).toMatchObject({
+      kind: 'respond_to_competitor_momentum',
+      // The surge's impact still counts.
+      impact: 'high',
+      payload: { targetCount: 1, competitorNames: ['Rival'] },
+    });
+    expect(created(writes)[0].baseline.signals).toHaveLength(2);
+  });
+
+  const lowScores = (...urls) =>
+    signal({
+      id: 'low',
+      kind: 'audit_low_score',
+      impact: 'medium',
+      payload: { urls: urls.map((url) => ({ url, score: 0.3 })) },
+    });
+  const structuredData = (url) =>
+    signal({
+      id: 'schema',
+      kind: 'structured_data_issue',
+      impact: 'medium',
+      payload: { targets: [{ id: url, label: url }] },
+    });
+
+  it('lists only the low-scoring pages no specific fix names', async () => {
+    const writes = mockDb({
+      signals: [
+        lowScores('https://a.example/x/', 'https://a.example/y'),
+        structuredData('https://a.example/x'),
+      ],
+    });
+
+    await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    const byKind = new Map(created(writes).map((row) => [row.kind, row]));
+    expect(byKind.get('fix_structured_data')?.payload.targets).toEqual([
+      { id: 'https://a.example/x', label: 'https://a.example/x' },
+    ]);
+    expect(byKind.get('fix_low_scores')?.payload).toMatchObject({
+      targets: [{ id: 'https://a.example/y' }],
+      pageCount: 1,
+    });
+  });
+
+  it('keeps the low scores a signal when a specific fix names every page', async () => {
+    const writes = mockDb({
+      signals: [lowScores('https://a.example/x'), structuredData('https://a.example/x')],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(created(writes).map((row) => row.kind)).toEqual(['fix_structured_data']);
+    expect(summary.held).toBe(1);
+  });
+});
+
+/** AC queue 1: a technical fix is published only with steps that name its pages. */
+describe('steps that name their targets', () => {
+  const schema = (targets) =>
+    signal({ id: 'schema', kind: 'structured_data_issue', impact: 'medium', payload: { targets } });
+
+  it('writes the structured data fix’s steps about its pages', async () => {
+    const writes = mockDb({
+      signals: [schema([{ id: 'https://site.example/p', label: 'https://site.example/p' }])],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    expect(tasks.map((row) => row.title)).toContain('Fix the structured data on /p');
+  });
+
+  /** AC queue 1b: the work context is read for the action's kind. */
+  it('names the checks a low-scoring page fails, read from its latest audit', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'low',
+          kind: 'audit_low_score',
+          impact: 'medium',
+          payload: { urls: [{ url: 'https://site.example/slow', score: 0.3 }] },
+        }),
+      ],
+      tables: {
+        site_audits: [
+          {
+            id: 'a1',
+            url: 'https://site.example/slow',
+            final_url: null,
+            completed_at: '2026-12-01',
+          },
+        ],
+        audit_signal_results: [{ audit_id: 'a1', signal_key: 'freshness' }],
+      },
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const audit = tasks.find((row) => row.task_key === 'analyze_site_audit');
+    expect(JSON.stringify(audit.details)).toMatch(/Note where each of these fails: \w/);
+  });
+
+  it('holds one whose pages have no address to write its steps about', async () => {
+    const writes = mockDb({ signals: [schema([{ id: 'pricing', label: 'Pricing' }])] });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 0, held: 1 });
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+  });
+});
+
+/** AC queue 2: an AI traffic action's steps name its pages and their AI visits. */
+describe('AI traffic steps that name their targets', () => {
+  it('writes the AI visits to the page, and where they came from', async () => {
+    const page = 'https://site.example/pricing';
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'slip',
+          kind: 'ai_traffic_slipping',
+          impact: 'medium',
+          payload: {
+            entity: 'pages',
+            targets: [{ id: page, label: page, before: 40, now: 12 }],
+            referrals: [
+              {
+                page,
+                sessions: 12,
+                before: 40,
+                platforms: [{ platform: 'chatgpt.com', sessions: 12, before: 40 }],
+              },
+            ],
+          },
+        }),
+      ],
+    });
+
+    // P03 needs AI visits counted (ai_traffic).
+    const sources = new Set([...ALL_SOURCES, 'ai_traffic']);
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const traffic = tasks.find((row) => row.task_key === 'analyze_ai_traffic');
+    expect(traffic.title).toBe('Read the AI visits to /pricing');
+    expect(JSON.stringify(traffic.details)).toContain('fell from 40 to 12');
+    expect(JSON.stringify(traffic.details)).toContain('ChatGPT');
+  });
+});
+
+/** AC queue 3: a competitor action's steps name its lead, and the brand's page for it. */
+describe('competitor steps that name their targets', () => {
+  const P1 = '11111111-1111-4111-8111-111111111111';
+
+  it('writes where the competitor leads, and the page the prompt targets', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'lead',
+          kind: 'competitor_leads',
+          impact: 'medium',
+          previous_value: 40,
+          current_value: 95,
+          payload: {
+            competitorName: 'Rival One',
+            competitorId: 'c1',
+            entity: 'competitors',
+            targets: [{ id: 'c1', label: 'Rival One' }],
+            positions: [
+              {
+                promptId: P1,
+                promptText: 'best crm for agencies',
+                platform: 'chatgpt-web',
+                competitor: { now: 1.5, before: 2 },
+                you: { now: null, before: 4 },
+              },
+            ],
+            winningSources: [{ domain: 'reviews.example', answers: 7, answersRead: 12 }],
+          },
+        }),
+      ],
+      tables: {
+        prompts: [{ id: P1, text: 'best crm for agencies' }],
+        prompt_target_urls: [
+          { prompt_id: P1, url: 'https://site.example/guides/crm', created_at: '2026-12-01' },
+        ],
+      },
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const visibility = tasks.find((row) => row.task_key === 'analyze_competitor_visibility');
+    expect(JSON.stringify(visibility.details)).toContain(
+      'Rival One has 95 mentions in AI answers, you have 40',
+    );
+    const optimize = tasks.find((row) => row.task_key === 'optimize_content');
+    expect(optimize.title).toBe('Update /guides/crm to answer “best crm for agencies”');
+  });
+});
+
+describe('third-party source steps that name their site', () => {
+  const P1 = '11111111-1111-4111-8111-111111111111';
+
+  it('writes the site, its figures and pages, and the competitor named there', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'source',
+          kind: 'competitor_winning_source',
+          impact: 'medium',
+          previous_value: 0,
+          current_value: 14,
+          change_value: 9,
+          payload: {
+            domain: 'reviews.example',
+            prompts: 4,
+            results: 14,
+            role: 'review',
+            entity: 'sources',
+            targets: [{ id: 'reviews.example', label: 'reviews.example' }],
+            exampleUrls: [{ url: 'https://reviews.example/best-crm', answers: 8 }],
+            examplePrompts: [{ id: P1, text: 'best crm for agencies', answers: 6 }],
+          },
+        }),
+      ],
+      tables: {
+        prompt_results: [
+          {
+            competitor_mentions: [{ competitor_id: 'c1', mention_count: 2 }],
+            citations: [{ url: 'https://www.reviews.example/best-crm' }],
+          },
+        ],
+        competitors: [{ id: 'c1', name: 'Rival One' }],
+      },
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const analyze = tasks.find((row) => row.task_key === 'analyze_third_party_sources');
+    expect(analyze.title).toBe('See how AI answers use reviews.example');
+    const how = JSON.stringify(analyze.details);
+    expect(how).toContain(
+      'reviews.example is cited in 14 AI answers to your prompts: none names you, and a competitor is named in 9',
+    );
+    expect(how).toContain('Rival One is named in 1 of the 1 latest answers citing reviews.example');
+    const path = tasks.find((row) => row.task_key === 'identify_inclusion_path');
+    expect(JSON.stringify(path.details)).toContain(
+      'Check whether you have a listing on reviews.example',
+    );
+    const outreach = tasks.find((row) => row.task_key === 'prepare_outreach');
+    expect(JSON.stringify(outreach.details)).toContain('reviews.example/best-crm');
+  });
+});
+
+describe('search steps that name their queries', () => {
+  const P1 = '11111111-1111-4111-8111-111111111111';
+
+  it('writes the query, its clicks and the page its prompt targets', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'decline',
+          kind: 'gsc_decline',
+          impact: 'medium',
+          current_value: 1,
+          payload: {
+            entity: 'queries',
+            targets: [
+              {
+                id: 'crm for agencies',
+                label: 'crm for agencies',
+                impressions: 4200,
+                clicks: 38,
+                prompt: 'best crm for agencies',
+                promptId: P1,
+                position: 4.3,
+                prevClicks: 120,
+              },
+            ],
+          },
+        }),
+      ],
+      tables: {
+        prompts: [{ id: P1, text: 'best crm for agencies' }],
+        prompt_target_urls: [
+          { prompt_id: P1, url: 'https://site.example/guides/crm', created_at: '2026-12-01' },
+        ],
+      },
+    });
+
+    const summary = await generateActionsForBrand(BRAND, {
+      now: NOW,
+      sources: new Set([...ALL_SOURCES, 'search_console']),
+    });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const demand = tasks.find((row) => row.task_key === 'analyze_gsc_demand');
+    expect(demand.title).toBe('See how people search for “crm for agencies” in Google');
+    expect(JSON.stringify(demand.details)).toContain('Clicks fell from 120 to 38');
+    const validate = tasks.find((row) => row.task_key === 'validate_gsc');
+    expect(JSON.stringify(validate.details)).toContain(
+      'Clicks on “crm for agencies” are back to 120 a week.',
+    );
+    const pages = tasks.find((row) => row.task_key === 'identify_target_pages');
+    expect(pages.title).toContain('/guides/crm');
+  });
+});
+
+describe('country steps that name the region and its prompts', () => {
+  const P1 = '11111111-1111-4111-8111-111111111111';
+
+  it('writes the region, both rates and the prompts named elsewhere first', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'country',
+          kind: 'country_gap',
+          impact: 'medium',
+          previous_value: 48,
+          current_value: 12.5,
+          payload: {
+            entity: 'regions',
+            targets: [{ id: 'DE', label: 'DE' }],
+            region: 'DE',
+            bestRegion: 'US-CA',
+          },
+        }),
+      ],
+      tables: {
+        prompts: [{ id: P1, text: 'best crm for agencies' }],
+        insights_prompt_daily: [
+          { prompt_id: P1, day: '2026-09-15', region: 'DE', has_mention: false },
+          { prompt_id: P1, day: '2026-09-15', region: 'US-CA', has_mention: true },
+        ],
+      },
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const gap = tasks.find((row) => row.task_key === 'analyze_country_gap');
+    expect(gap.title).toBe('See why AI names you less in Germany');
+    expect(JSON.stringify(gap.details)).toContain(
+      'You’re named in 12.5% of AI answers in Germany, against 48% in California',
+    );
+    expect(JSON.stringify(gap.details)).toContain('without naming you: “best crm for agencies”');
+    const validate = tasks.find((row) => row.task_key === 'validate_country_visibility');
+    expect(JSON.stringify(validate.details)).toContain(
+      'You’re named in more than 12.5% of AI answers in Germany.',
+    );
   });
 });

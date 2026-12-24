@@ -15,20 +15,23 @@ import {
 import { Link } from '@/i18n/navigation';
 import { presetTriggerDraft, triggerInputOf } from '@/lib/chat/agent-form';
 import {
-  AGENT_PRESETS,
   filterPresets,
+  isOperatorPreset,
   presetAnchor,
   presetFilterOptions,
   presetFit,
+  presetsOnInstall,
   type AgentPreset,
   type PresetFilter,
   type PresetFit,
   type PresetLock,
 } from '@/lib/chat/agents/catalog';
+import { startHerePresets } from '@/lib/chat/agents/start-here';
 import { siteTypeOf } from '@/lib/content/page-types';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { FormulaChips } from './agent-parts';
+import { StartHere } from './start-here';
 import type { AgentWords } from './agent-words';
 
 /**
@@ -102,7 +105,7 @@ function FilterMenu({
         data-filter={filter}
         data-picked={picked ?? undefined}
         className={cn(
-          'inline-flex h-7 max-w-full items-center gap-1 rounded-full border bg-card pr-2 pl-2.5 text-[12.5px] outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 data-popup-open:bg-accent',
+          'inline-flex h-7 max-w-full items-center gap-1 rounded-full border bg-card pe-2 ps-2.5 text-[12.5px] outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 data-popup-open:bg-accent',
           picked &&
             'border-foreground bg-foreground text-background hover:bg-foreground/90 data-popup-open:bg-foreground/90',
         )}
@@ -192,7 +195,12 @@ function PresetCard({
       {ready && lock && (
         <span
           data-slot="preset-lock"
-          title={t('fallbackTip')}
+          // The AEO Operator is Growth's whatever its mode: no other mode to fall back on.
+          title={
+            isOperatorPreset(preset) && lock.kind === 'plan'
+              ? t('operatorLockTip', { plan: lock.plan })
+              : t('fallbackTip')
+          }
           className="inline-flex w-fit max-w-full items-center gap-1 rounded-full bg-muted px-2 py-px text-[11px] text-foreground/70"
         >
           <Lock className="size-3 shrink-0" aria-hidden />
@@ -249,12 +257,15 @@ function PresetCard({
   );
 }
 
+/** The catalog as the browser reads the flags, all off: the page hands the server's own. */
+const OFFERED = presetsOnInstall();
+
 export function ReadyAgents({
   locks,
   writer,
   words,
   workAreas = [],
-  presets = AGENT_PRESETS,
+  presets = OFFERED,
 }: {
   locks: Record<string, PresetLock>;
   /** Admins and Managers: they make agents. */
@@ -262,10 +273,12 @@ export function ReadyAgents({
   words: AgentWords;
   /** The person's work areas (Settings › Menu access). */
   workAreas?: readonly string[];
-  /** The catalog; a test's own list otherwise. */
+  /** The catalog as this install offers it (presetsOnInstall); a test's own list otherwise. */
   presets?: readonly AgentPreset[];
 }) {
-  const options = useMemo(() => presetFilterOptions(presets), [presets]);
+  // A Soon preset (status 'soon') isn't listed (UX-16): only the agents someone can use.
+  const usable = useMemo(() => presets.filter((preset) => preset.status === 'ready'), [presets]);
+  const options = useMemo(() => presetFilterOptions(usable), [usable]);
   const [picked, setPicked] = useState<Partial<Record<PresetFilter, string | null>>>({});
   // The one filter whose options are open.
   const [openFilter, setOpenFilter] = useState<PresetFilter | null>(null);
@@ -273,7 +286,9 @@ export function ReadyAgents({
   const brandsLoaded = useBrandStore((s) => s.loaded);
   // The brand on screen's site type, guessed while it isn't set; none before the brands load.
   const viewer = { siteType: activeBrand ? siteTypeOf(activeBrand) : null, workAreas };
-  const shown = filterPresets(presets, picked, viewer);
+  const shown = filterPresets(usable, picked, viewer);
+  // Three to begin with for that site type, above the list (start-here.ts).
+  const startHere = startHerePresets(viewer.siteType, usable);
   const pick = (filter: PresetFilter, value: string | null) =>
     setPicked((was) => ({ ...was, [filter]: value }));
 
@@ -288,6 +303,12 @@ export function ReadyAgents({
 
   return (
     <div>
+      <StartHere
+        presets={startHere}
+        siteType={viewer.siteType}
+        loading={!brandsLoaded}
+        writer={writer}
+      />
       <div data-slot="ready-filters" className="my-3 flex flex-wrap items-center gap-1.5">
         {options.map(({ filter, values }) => (
           <FilterMenu

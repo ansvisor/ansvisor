@@ -1,3 +1,4 @@
+import type { UiLocale } from '@/i18n/locales';
 import { z } from 'zod';
 import type { TeamRole } from '@/components/providers/role-provider';
 import type { Feature, PlanId } from '@/config/plans';
@@ -52,6 +53,7 @@ export const BRAND_LOOKUP_TABLES = [
   'content_opportunities',
   'prompt_results',
   'prompt_suggestions',
+  'reports',
   'site_audits',
   'topics',
 ] as const;
@@ -98,7 +100,9 @@ export type ToolArea =
   /** What Chat remembers between chats (CHAT-14). */
   | 'memory'
   /** Agents: the ready-to-use ones (AGENTS plan §8), one running another (CHAT-27 phase 2). */
-  | 'agents';
+  | 'agents'
+  /** Ads (ADS-01 §6): listed and offered only while Ads is on (lib/ads/flag.ts). */
+  | 'ads';
 
 /**
  * What the plan decides about a call (CHAT-20 §7), null when nothing. The
@@ -164,6 +168,12 @@ export interface ChatWritePlace {
 export type ChatToolContext = McpAuthContext & {
   chat?: ChatWritePlace;
   pageSites?: { hosts: readonly string[]; domains: readonly string[] };
+  /**
+   * The citations read took Sources from the Citations page: it also counts
+   * every source's citations in the same scan, as the page's cards do
+   * (citation-totals.ts). The engine's, never the model's.
+   */
+  allSourcesTotals?: boolean;
   /** The run's time zone (the person's): what a schedule's date phrase is read in. */
   timezone?: string;
   /**
@@ -200,6 +210,8 @@ export interface ToolCardItem {
 /** The run a card is read for: its workspace, the only one its words may come from. */
 export interface ToolCardRun {
   organizationId: string;
+  /** The language the person reads their cards in (card-locale.ts); English when unset. */
+  locale?: UiLocale;
 }
 
 /** What a card's targets are, by kind: the browser names each kind from en.json. */
@@ -222,10 +234,11 @@ export interface ToolCardDetails {
  */
 export interface ToolResultCard {
   kind: 'action_created' | 'action_added';
-  /** The action's number: "AC-1271". */
+  /** The action's number: "AC-1271"; with its brand's number, "AC-03" (actionCode). */
   actionNo: number;
+  brandNo?: number | null;
   title: string;
-  /** Open in Actions. */
+  /** Open in Action Center. */
   href: `/dashboard/${string}`;
 }
 
@@ -389,6 +402,15 @@ interface ToolFields<S extends z.ZodObject> {
    * run is tainted after it, so every later change shows a card (CHAT-20 §16a).
    */
   taintsRun?: true;
+  /**
+   * What a Skip on its card records beyond telling the model no (the AEO
+   * Operator's plan is declined), in the app or from Slack: who skipped it,
+   * in which agent run. A failure is logged; the Skip stands.
+   */
+  onSkip?(
+    run: { userId: string; organizationId: string; agentRunId: string | null },
+    input: z.output<S>,
+  ): Promise<unknown>;
   /** A valid input, for the registry's tests and the permission fixtures (CHAT-20 §19). */
   fixture: { input: z.input<S> };
 }

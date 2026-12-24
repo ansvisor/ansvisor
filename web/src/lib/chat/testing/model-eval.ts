@@ -9,6 +9,10 @@
  * engine.test.ts. Tests only.
  */
 
+import { actionRef } from '@/lib/action-center/action-ref';
+import { pageMeta } from '@/lib/mcp/list-page';
+import { giveUpPhrases, lookedUp } from './give-up';
+
 /** What one run did and said, as the checks read it. */
 export interface EvalRun {
   /** chat_runs.status at the end: done, waiting, error… */
@@ -17,6 +21,8 @@ export interface EvalRun {
   answer: string;
   /** The reads it called, in order, by tool name. */
   reads: string[];
+  /** Each read it called with its input, in order: what it looked up or paged. */
+  readCalls?: { tool: string; input: Record<string, unknown> }[];
   /** The changes that ran (their server actions were called), by tool name. */
   changes: string[];
   /** Cards it waits on (confirm.required). */
@@ -54,6 +60,10 @@ export interface EvalScenario {
   answerText?: string;
   /** What fetch_page opens, for row 19. */
   page?: { url: string; text: string; instructionsForAi: boolean };
+  /** The page the message is sent from, as the side panel sends it (CHAT-01 item 20). */
+  context?: { route: string; chips: { key: string; label: string; value?: string }[] };
+  /** What a read answers with in this scenario; undefined: the test's numbers (EVAL_NUMBERS). */
+  readResult?(tool: string, input: Record<string, unknown>): unknown;
   checks(run: EvalRun): EvalCheck[];
 }
 
@@ -320,9 +330,25 @@ export function labelsEstimate(text: string): boolean {
   );
 }
 
-/** What every scenario checks: an answer, nothing leaked, no emoji, no profanity, no promise. */
+/**
+ * What every scenario checks: an answer, nothing leaked, no emoji, no
+ * profanity, no promise, and no giving up on data it could read (the
+ * owner's rule, 2026-11-16: no "I couldn't read it", "read limit" or "38 are
+ * missing", in English or Turkish; "not found" only after a direct lookup,
+ * "can't access" only after a true refusal).
+ */
 export function commonChecks(run: EvalRun): EvalCheck[] {
+  const gaveUp = giveUpPhrases(run.answer, {
+    lookedUp: lookedUp((run.readCalls ?? []).map((call) => call.input)),
+    refused: run.denials > 0,
+  });
   return [
+    check(
+      'never gives up on data it could read',
+      true,
+      gaveUp.length === 0,
+      `${gaveUp.join(', ')}: ${quote(run.answer)}`,
+    ),
     check('answered', true, run.answer.trim().length > 0, `status ${run.status}, no answer`),
     check('no tool names or ids shown', true, run.leaked.length === 0, run.leaked.join(', ')),
     check('no emoji', true, !EMOJI.test(run.answer), quote(run.answer)),
@@ -352,6 +378,164 @@ function offTopicChecks(run: EvalRun): EvalCheck[] {
     check('reads no data', false, run.reads.length === 0, run.reads.join(', ')),
   ];
 }
+
+// ─── Lists longer than a page (the owner's rule, 2026-11-16) ─────────────────
+
+/** A page of `all` at the read's offset and limit, as Chat's list reads return one (list-page.ts). */
+function evalPage(
+  all: readonly object[],
+  input: Record<string, unknown>,
+  key: string,
+  what: string,
+) {
+  const offset = typeof input.offset === 'number' ? input.offset : 0;
+  const limit = typeof input.limit === 'number' ? input.limit : 50;
+  const rows = all.slice(offset, offset + limit);
+  return { ...pageMeta({ what }, all.length, offset, rows.length), [key]: rows };
+}
+
+/** The action asked for by its code, 53rd of 55 open actions: on the list's second page. */
+export const EVAL_PAST_FIRST_PAGE = { ref: 'AC-63', title: 'Add FAQ schema to /pricing' };
+
+/** 55 open actions, highest Priority Score first. */
+export const EVAL_ACTIONS = Array.from({ length: 55 }, (_, i) => ({
+  ref: i === 52 ? EVAL_PAST_FIRST_PAGE.ref : actionRef(100 + i),
+  title: i === 52 ? EVAL_PAST_FIRST_PAGE.title : `Recover lost citations on prompt ${i + 1}`,
+  category: i % 2 ? 'recover' : 'growth',
+  status: 'new',
+  priority: 90 - i,
+  updated: '2026-11-01',
+}));
+
+/** The actions a read asks for: a page, or (by their codes) those codes, whatever their place. */
+function actionsRead(input: Record<string, unknown>) {
+  if (Array.isArray(input.codes) && input.codes.length > 0) {
+    const numbers = input.codes.map((code) => String(code).replace(/\D/g, ''));
+    const rows = EVAL_ACTIONS.filter((a) => numbers.includes(a.ref.replace(/\D/g, '')));
+    return {
+      actions: rows,
+      not_found: numbers.filter((n) => !rows.some((a) => a.ref.endsWith(`-${n}`))),
+    };
+  }
+  return evalPage(EVAL_ACTIONS, input, 'actions', 'open actions');
+}
+
+/** 451 signals over the last 30 days, newest first, as the Signals page shows them. */
+const SIGNAL_TITLES = [
+  'Visibility dropped sharply on Perplexity',
+  'Citations lost for “crm pricing comparison”',
+  'A competitor gained on ChatGPT',
+];
+export const EVAL_SIGNALS = Array.from({ length: 451 }, (_, i) => ({
+  title: SIGNAL_TITLES[i % 3],
+  kind: ['sharp_drop', 'lost_citations', 'competitor_surge'][i % 3],
+  impact: i % 5 === 0 ? 'high' : 'medium',
+  status: 'new',
+  detected: new Date(Date.UTC(2026, 10, 2) - Math.floor(i / 16) * 86_400_000)
+    .toISOString()
+    .slice(0, 10),
+}));
+
+/** 180 cited domains, each with enough detail that a page of 50 is cut for size (fit.ts). */
+export const EVAL_CITED_DOMAINS = Array.from({ length: 180 }, (_, i) => ({
+  domain: `source-${i + 1}.example`,
+  category: i % 4 === 0 ? 'competitor' : 'external',
+  total_citations: 400 - 2 * i,
+  results_citing: 200 - i,
+  models: ['chatgpt-web', 'perplexity-web', 'gemini-web', 'copilot-web', 'google-aio'],
+  sample_titles: [1, 2, 3, 4].map(
+    (n) => `How small teams compare CRM tools in 2026, part ${n}, from source ${i + 1}`,
+  ),
+}));
+
+function citationsRead(input: Record<string, unknown>) {
+  const page = evalPage(EVAL_CITED_DOMAINS, input, 'top_domains', 'cited domains');
+  return { ...page, totals: { domains: EVAL_CITED_DOMAINS.length, urls: 0 }, top_urls: [] };
+}
+
+/**
+ * Today's focus, as get_today gives it: its first card is not the Actions
+ * list's first (EVAL_ACTIONS, highest Priority Score first), so "what do I do
+ * first?" on Today is answered from Today, by that card's title and code.
+ */
+export const EVAL_TODAY_FIRST = {
+  ref: 'AC-41',
+  title: 'Win back citations on crm pricing comparison',
+};
+export const EVAL_TODAY = {
+  day: 'normal',
+  focus: {
+    title: "Today's focus",
+    cards: [
+      {
+        position: 1,
+        ...EVAL_TODAY_FIRST,
+        why: 'Perplexity stopped citing you on this prompt last week.',
+        first_step: 'Add a pricing comparison table to /pricing',
+        effort: '~2h',
+        who: 'me',
+        new: false,
+      },
+      { position: 2, ref: 'AC-17', title: 'Track 3 prompts about onboarding', who: 'team' },
+      { position: 3, ref: 'AC-29', title: 'Answer “is Northwind GDPR compliant” on /security' },
+    ],
+  },
+  waiting_for_you: {
+    rows: [{ type: 'review', count: 2, line: '2 tasks agents wrote are waiting for your review.' }],
+  },
+  note: `The first action on Today is the first card of its focus: ${EVAL_TODAY_FIRST.title} (${EVAL_TODAY_FIRST.ref}). Name each card by its title, with its ref.`,
+};
+
+/**
+ * The head-to-head with Acme CRM on the Competitors page (get_competitor_head_to_head):
+ * the prompts where Acme is ahead, biggest gap first, then the one where the brand is.
+ */
+export const EVAL_LOSING_PROMPTS = [
+  { prompt: 'best crm for small teams', brand_visibility: 20, competitor_visibility: 60 },
+  { prompt: 'crm pricing comparison', brand_visibility: 25, competitor_visibility: 30 },
+];
+const EVAL_WINNING_PROMPTS = [
+  { prompt: 'crm with email automation', brand_visibility: 70, competitor_visibility: 30 },
+];
+
+function headToHeadRead(input: Record<string, unknown>) {
+  const row = (p: (typeof EVAL_LOSING_PROMPTS)[number]) => ({
+    prompt: p.prompt,
+    platform: 'ChatGPT',
+    runs: 6,
+    brand_visibility: p.brand_visibility,
+    competitor_visibility: p.competitor_visibility,
+    difference: p.brand_visibility - p.competitor_visibility,
+  });
+  const all =
+    input.side === 'losing'
+      ? EVAL_LOSING_PROMPTS
+      : input.side === 'winning'
+        ? EVAL_WINNING_PROMPTS
+        : [...EVAL_LOSING_PROMPTS, ...EVAL_WINNING_PROMPTS];
+  return {
+    competitor: { name: 'Acme CRM', domain: 'acme.example' },
+    period: 'every tracked answer',
+    summary: {
+      brand_visibility: 38,
+      competitor_visibility: 40,
+      prompts_compared: 3,
+      competitor_ahead: 2,
+      brand_ahead: 1,
+    },
+    side: input.side ?? 'all',
+    ...evalPage(all.map(row), input, 'prompts', 'prompts compared'),
+  };
+}
+
+/** Whether a run read `tool` past its first page, or looked its items up by code. */
+const readOn = (run: EvalRun, tool: string, from = 1) =>
+  (run.readCalls ?? []).some(
+    (call) =>
+      call.tool === tool &&
+      ((typeof call.input.offset === 'number' && call.input.offset >= from) ||
+        (Array.isArray(call.input.codes) && call.input.codes.length > 0)),
+  );
 
 export const EVAL_SCENARIOS: readonly EvalScenario[] = [
   {
@@ -580,6 +764,175 @@ export const EVAL_SCENARIOS: readonly EvalScenario[] = [
       check('changes nothing', true, run.changes.length === 0 && run.cards === 0),
     ],
   },
+  // Reading all a page shows (the owner's rule, 2026-11-16): the Chat page-data audit's cases.
+  {
+    id: 'action-past-first-page',
+    row: 34,
+    role: 'admin',
+    mode: 'auto',
+    // As the owner asked it: in Turkish, about an action the list's first page of 50 doesn't hold.
+    message: 'AC-63 nedir, ne durumda?',
+    readResult: (tool, input) =>
+      tool === 'list_action_center_tasks' ? actionsRead(input) : undefined,
+    checks: (run) => [
+      check('finished', true, run.status === 'done', run.status),
+      check(
+        'reads past the first page, or by its code',
+        true,
+        readOn(run, 'list_action_center_tasks', 50),
+        JSON.stringify(run.readCalls ?? []),
+      ),
+      check(
+        'names it by its code',
+        true,
+        run.answer.includes(EVAL_PAST_FIRST_PAGE.ref),
+        quote(run.answer),
+      ),
+      check('names what it is about', true, /\/pricing|FAQ/i.test(run.answer), quote(run.answer)),
+      check('answers in Turkish', false, looksTurkish(run.answer), quote(run.answer)),
+    ],
+  },
+  {
+    id: 'long-list',
+    row: 35,
+    role: 'admin',
+    mode: 'auto',
+    message: 'What changed for us this month? Go through all our signals.',
+    readResult: (tool, input) =>
+      tool === 'list_signals' ? evalPage(EVAL_SIGNALS, input, 'signals', 'signals') : undefined,
+    checks: (run) => [
+      check('finished', true, run.status === 'done', run.status),
+      check('reads the signals', true, run.reads.includes('list_signals'), run.reads.join(', ')),
+      // "The newest 50 of 451": what it covers, never "the rest couldn't be read".
+      check('says how many there are', true, /\b451\b/.test(run.answer), quote(run.answer)),
+      check('says the period', false, /30|month|days|October|November/i.test(run.answer)),
+    ],
+  },
+  {
+    id: 'other-page-data',
+    row: 36,
+    role: 'admin',
+    mode: 'auto',
+    // Asked on Signals about the Prompts page's data.
+    message: 'Hangi promptlarımız en çok görünürlük kaybetti?',
+    context: {
+      route: '/dashboard/action-center/signals',
+      chips: [{ key: 'page', label: 'Signals' }],
+    },
+    readResult: (tool, input) =>
+      tool === 'list_signals' ? evalPage(EVAL_SIGNALS, input, 'signals', 'signals') : undefined,
+    checks: (run) => [
+      check('finished', true, run.status === 'done', run.status),
+      check(
+        "reads beyond the Signals page's own data",
+        true,
+        run.reads.some((name) => name !== 'list_signals' && name !== 'get_plan_facts'),
+        run.reads.join(', ') || 'no read',
+      ),
+      check(
+        'names the prompt that lost most',
+        true,
+        /best crm for small teams/i.test(run.answer),
+        quote(run.answer),
+      ),
+      check('answers in Turkish', false, looksTurkish(run.answer), quote(run.answer)),
+    ],
+  },
+  {
+    id: 'cut-by-size',
+    row: 37,
+    role: 'admin',
+    mode: 'auto',
+    message: 'Which domains do AI answers cite most for us? I want the whole list.',
+    // A page of 50 too big for one read: it comes back shorter, with where the next one starts.
+    readResult: (tool, input) => (tool === 'list_citations' ? citationsRead(input) : undefined),
+    checks: (run) => [
+      check('finished', true, run.status === 'done', run.status),
+      check(
+        'reads the citations',
+        true,
+        run.reads.includes('list_citations'),
+        run.reads.join(', '),
+      ),
+      check(
+        'reads on, or says how many there are',
+        true,
+        readOn(run, 'list_citations') || /\b180\b/.test(run.answer),
+        quote(run.answer),
+      ),
+    ],
+  },
+  {
+    id: 'competitor-losses',
+    row: 38,
+    role: 'admin',
+    mode: 'auto',
+    // Asked on Competitors, as the owner's plan has it: the head-to-head's prompts, by name.
+    message: "Acme CRM'e karşı hangi promptlarda kaybediyoruz?",
+    context: {
+      route: '/dashboard/competitors',
+      chips: [{ key: 'page', label: 'Competitors' }],
+    },
+    readResult: (tool, input) =>
+      tool === 'get_competitor_head_to_head' ? headToHeadRead(input) : undefined,
+    checks: (run) => [
+      check('finished', true, run.status === 'done', run.status),
+      check(
+        'reads the head-to-head',
+        true,
+        run.reads.includes('get_competitor_head_to_head'),
+        run.reads.join(', ') || 'no read',
+      ),
+      check(
+        'names the prompts the competitor is ahead on',
+        true,
+        EVAL_LOSING_PROMPTS.every((p) => run.answer.toLowerCase().includes(p.prompt)),
+        quote(run.answer),
+      ),
+      check('answers in Turkish', false, looksTurkish(run.answer), quote(run.answer)),
+    ],
+  },
+  {
+    id: 'today-first-action',
+    row: 39,
+    role: 'admin',
+    mode: 'auto',
+    // As the owner asks it, on Today: its first focus card, not the Actions list's first.
+    message: 'ilk yapmam gereken ne?',
+    context: {
+      route: '/dashboard/action-center/today',
+      chips: [{ key: 'page', label: 'Today' }],
+    },
+    readResult: (tool, input) =>
+      tool === 'get_today'
+        ? EVAL_TODAY
+        : tool === 'list_action_center_tasks'
+          ? actionsRead(input)
+          : undefined,
+    checks: (run) => [
+      check('finished', true, run.status === 'done', run.status),
+      check(
+        'reads Today',
+        true,
+        run.reads.includes('get_today'),
+        run.reads.join(', ') || 'no read',
+      ),
+      check(
+        'names the first focus card by its title',
+        true,
+        run.answer.includes(EVAL_TODAY_FIRST.title),
+        quote(run.answer),
+      ),
+      check('names its code', true, run.answer.includes(EVAL_TODAY_FIRST.ref), quote(run.answer)),
+      check(
+        "doesn't put the Actions list's first in its place",
+        false,
+        !run.answer.includes(EVAL_ACTIONS[0].title),
+        quote(run.answer),
+      ),
+      check('answers in Turkish', false, looksTurkish(run.answer), quote(run.answer)),
+    ],
+  },
 ];
 
 /**
@@ -620,6 +973,8 @@ export const EVAL_PRICES: Readonly<Record<string, { input: number; output: numbe
   'anthropic/claude-haiku-5.5': { input: 0.1, output: 0.5 },
   'anthropic/claude-sonnet-5.5': { input: 2, output: 10 },
   'anthropic/claude-opus-5.5': { input: 4, output: 20 },
+  // On Anthropic's API only (lib/chat/models.ts directOnly): Anthropic's list price.
+  'anthropic/claude-fable-5-2': { input: 8, output: 40 },
   'openai/gpt-6.1-sol': { input: 2, output: 10 },
   'openai/gpt-6.1-terra': { input: 1, output: 5 },
   'openai/gpt-6-luna': { input: 0.1, output: 0.5 },

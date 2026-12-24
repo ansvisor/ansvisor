@@ -15,12 +15,16 @@
  *     those with a `proxy` object describe a request (clientIp, userAgent[],
  *     host, path, statusCode, timestamp in ms). Build and function output
  *     lines are skipped.
+ *   * Fastly HTTPS log stream (fastly_log_stream, #2164): JSON lines or one
+ *     JSON array with the fields in FASTLY_LOG_FORMAT: timestamp, client_ip,
+ *     host, request_user_agent, url, response_status and country.
  *   * Generic webhook (log_webhook, #2170): JSON lines, or one JSON array,
  *     with the documented fields: user_agent, ip, url (a full address, or a
  *     path) or host and path, status, time (RFC 3339, or seconds or
  *     milliseconds since the epoch) and country (two letters, optional).
- *   * An uploaded access log (log_upload, #2170): the combined log format
- *     (Apache's and nginx's default), the common log format, or the same
+ *   * An uploaded access log (log_upload, #2170, #3456): the combined log
+ *     format (Apache's and nginx's default), the common log format, IIS W3C
+ *     extended logs (`#Fields:` header), Caddy JSON access logs, or the same
  *     JSON lines, line by line. A common-format line names no user agent,
  *     so it is counted but never a bot.
  *
@@ -197,6 +201,28 @@ export async function readJsonLinesBody(text) {
   return { records: lines.length, requests };
 }
 
+/** Fastly HTTPS log stream: its custom JSON fields, as a request. */
+export async function readFastlyBody(text) {
+  const lines = await readLines(text);
+  const requests = lines
+    .filter((l) => l && typeof l === 'object' && 'request_user_agent' in l)
+    .map((l) => ({
+      userAgent: l.request_user_agent,
+      ip: l.client_ip,
+      url:
+        typeof l.url === 'string' && /^https?:\/\//i.test(l.url)
+          ? l.url
+          : typeof l.host === 'string' && l.host
+            ? `https://${l.host}${l.url ?? '/'}`
+            : l.url,
+      status: l.response_status,
+      at: logpushTime(l.timestamp),
+      country: l.country,
+    }))
+    .filter((r) => r.at !== undefined);
+  return { records: lines.length, requests };
+}
+
 const MONTHS = {
   Jan: '01',
   Feb: '02',
@@ -241,26 +267,120 @@ function accessLogRequest(line) {
   };
 }
 
+/** IIS W3C `#Fields:` header line -> ordered column names. */
+function parseIisFields(line) {
+  return line.slice('#Fields:'.length).trim().split(/\s+/).filter(Boolean);
+}
+
+/** An IIS W3C extended log line, using the active `#Fields:` column order. */
+function iisLogRequest(line, fields) {
+  const cols = line.split(/\s+/);
+  if (cols.length !== fields.length) return null;
+  const get = (name) => {
+    const idx = fields.indexOf(name);
+    if (idx === -1) return undefined;
+    const value = cols[idx];
+    return value === undefined || value === '-' ? undefined : value;
+  };
+  const date = get('date');
+  const time = get('time');
+  const at =
+    date && time && /^\d{4}-\d{2}-\d{2}$/.test(date) && /^\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(time)
+      ? isoTime(`${date}T${time}Z`)
+      : undefined;
+  const rawUa = get('cs(User-Agent)');
+  const userAgent = typeof rawUa === 'string' ? rawUa.replace(/\+/g, ' ') : undefined;
+  const stem = get('cs-uri-stem');
+  const query = get('cs-uri-query');
+  const host = get('cs-host');
+  const path = stem ? (query ? `${stem}?${query}` : stem) : null;
+  const url = host ? `https://${host}${path ?? '/'}` : path;
+  const rawStatus = get('sc-status');
+  const status =
+    rawStatus !== undefined && /^\d{3}$/.test(rawStatus) ? Number(rawStatus) : rawStatus;
+  return {
+    userAgent,
+    ip: get('c-ip'),
+    url,
+    status,
+    at,
+    country: null,
+  };
+}
+
+/** A Caddy JSON access log entry, as a request. */
+function caddyLogRequest(line) {
+  const req = line.request;
+  const headers = req.headers && typeof req.headers === 'object' ? req.headers : null;
+  const uaHeader = headers?.['User-Agent'];
+  const userAgent = Array.isArray(uaHeader)
+    ? uaHeader[0]
+    : typeof uaHeader === 'string'
+      ? uaHeader
+      : undefined;
+  const host = typeof req.host === 'string' && req.host ? req.host : null;
+  const uri = typeof req.uri === 'string' ? req.uri : null;
+  const url =
+    typeof uri === 'string' && /^https?:\/\//i.test(uri)
+      ? uri
+      : host
+        ? `https://${host}${uri ?? '/'}`
+        : uri;
+  const ts = line.ts;
+  const tsNum =
+    ts !== null && ts !== undefined && ts !== '' && typeof ts !== 'boolean' ? Number(ts) : NaN;
+  const at = Number.isFinite(tsNum)
+    ? isoTime(tsNum * 1000)
+    : typeof ts === 'string'
+      ? isoTime(ts)
+      : undefined;
+  return {
+    userAgent,
+    ip: typeof req.remote_ip === 'string' ? req.remote_ip : undefined,
+    url,
+    status: line.status,
+    at,
+    country: null,
+  };
+}
+
 /**
- * An uploaded access log (above), a line at a time: JSON lines and log lines
- * may mix. A file with no line in either format (another kind of file) is
- * LogUnreadableError, so it isn't counted.
+ * An uploaded access log (above), a line at a time: JSON lines (including
+ * Caddy JSON access logs), IIS W3C extended logs and Apache/nginx log lines
+ * may mix. A file with no line in any of those formats is LogUnreadableError,
+ * so it isn't counted.
  */
 export async function readUploadBody(text) {
   const lines = text.split('\n').filter((line) => line.trim());
   if (lines.length > MAX_LOG_LINES) throw tooManyLines(lines.length);
   const requests = [];
   let readable = 0;
+  let iisFields = null;
   for (let i = 0; i < lines.length; i++) {
     if (i > 0 && i % PARSE_SLICE === 0) await nextTurn();
     const line = lines[i].trim();
+    if (line.startsWith('#')) {
+      if (line.startsWith('#Fields:')) {
+        const parsed = parseIisFields(line);
+        iisFields = parsed.length > 0 ? parsed : null;
+      }
+      continue;
+    }
     let request = null;
     if (line.startsWith('{')) {
       try {
-        request = documentedRequest(JSON.parse(line));
+        const parsed = JSON.parse(line);
+        if (parsed && typeof parsed === 'object') {
+          request =
+            parsed.request && typeof parsed.request === 'object' && !Array.isArray(parsed.request)
+              ? caddyLogRequest(parsed)
+              : documentedRequest(parsed);
+        }
       } catch {
         // A malformed line is left out.
       }
+    } else if (iisFields) {
+      request = iisLogRequest(line, iisFields) ?? accessLogRequest(line);
     } else {
       request = accessLogRequest(line);
     }
@@ -276,11 +396,81 @@ export async function readUploadBody(text) {
   return { records: lines.length, requests };
 }
 
+/**
+ * Netlify log drain (#2167, Enterprise plans): JSON or NDJSON CDN request
+ * records. Only records with a user_agent are requests; the drain's
+ * `url` is read as a full address or a path, and `timestamp` is RFC 3339.
+ */
+export async function readNetlifyBody(text) {
+  const lines = await readLines(text);
+  const requests = lines
+    .filter((l) => l && typeof l === 'object' && 'user_agent' in l)
+    .map((l) => ({
+      userAgent: l.user_agent,
+      ip: l.client_ip,
+      url: l.url,
+      status: l.status_code,
+      at: logpushTime(l.timestamp),
+      country: l.country,
+    }))
+    .filter((r) => r.at !== undefined);
+  return { records: lines.length, requests };
+}
+
+/** DataStream 2's reqTimeSec, epoch seconds (with or without a fraction), as an ISO time. */
+function akamaiTime(value) {
+  const n = Number(value);
+  return value !== '' && Number.isFinite(n) ? isoTime(n * 1000) : undefined;
+}
+
+/** A DataStream 2 value is RFC 1738 escaped: '+' is a space and %XX a byte. */
+function akamaiDecode(value) {
+  if (typeof value !== 'string') return value;
+  const plain = value.replace(/\+/g, ' ');
+  try {
+    return decodeURIComponent(plain);
+  } catch {
+    return plain;
+  }
+}
+
+/**
+ * Akamai DataStream 2 (#2165): JSON log lines sent to a custom HTTPS
+ * destination. Every value is a string; `UA` is RFC 1738 escaped, and
+ * `reqPath` may come with or without its leading slash.
+ */
+export async function readAkamaiBody(text) {
+  const lines = await readLines(text);
+  const requests = lines
+    .filter((l) => l && typeof l === 'object' && 'UA' in l)
+    .map((l) => {
+      const path = typeof l.reqPath === 'string' ? l.reqPath.replace(/^\/?/, '/') : '/';
+      const query = typeof l.queryStr === 'string' && l.queryStr ? `?${l.queryStr}` : '';
+      const status = Number(l.statusCode);
+      return {
+        userAgent: akamaiDecode(l.UA),
+        ip: l.cliIP,
+        url:
+          typeof l.reqHost === 'string' && l.reqHost
+            ? `https://${l.reqHost}${path}${query}`
+            : `${path}${query}`,
+        status: Number.isFinite(status) ? status : l.statusCode,
+        at: akamaiTime(l.reqTimeSec),
+        country: l.country,
+      };
+    })
+    .filter((r) => r.at !== undefined);
+  return { records: lines.length, requests };
+}
+
 const READERS = {
   cloudflare_worker: readWorkerBody,
   cloudflare_logpush: readLogpushBody,
   vercel_drain: readVercelBody,
   log_webhook: readJsonLinesBody,
+  fastly_log_stream: readFastlyBody,
+  netlify_log_drain: readNetlifyBody,
+  akamai_datastream: readAkamaiBody,
   log_upload: readUploadBody,
 };
 

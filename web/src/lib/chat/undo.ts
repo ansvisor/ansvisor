@@ -9,6 +9,7 @@ import { logActivity, summaryValue, type ActivityPlace } from './activity';
 import { buildDenial, type ChatDenial } from './denial';
 import type { ChatHref } from './events';
 import { idempotencyKey, requestHash, withIdempotencyKey } from './idempotency';
+import { inRunLocale } from './run-locale';
 import { decideToolCall, type ChatSurface } from './precedence';
 import { readPrecedenceContext, readToolCall } from './precedence-context';
 import type { ChatTool } from './registry/define-tool';
@@ -19,6 +20,7 @@ import { SKILL_UNDO_RULES } from './undo-skills';
 import { MEMORY_UNDO_RULES } from './undo-memory';
 import { SETUP_UNDO_RULES } from './undo-setup';
 import { ACTION_CENTER_UNDO_RULES } from './undo-action-center';
+import { PLAYBOOK_UNDO_RULES } from './undo-playbook';
 import { scheduleUndo } from './schedule/undo';
 import { followUpUndo } from './schedule/followup-undo';
 
@@ -74,7 +76,12 @@ export interface UndoRule {
   /** Read just before the change: the state Undo restores. */
   before(input: unknown): Promise<Snapshot | null>;
   /** Read just after it: what the row records. */
-  record(input: unknown, output: unknown, before: Snapshot | null): Promise<WriteRecord>;
+  record(
+    input: unknown,
+    output: unknown,
+    before: Snapshot | null,
+    organizationId: string,
+  ): Promise<WriteRecord>;
   /**
    * The inverse, once the target is as the change left it. userId: who
    * clicked Undo, for a target whose own trail names who (Action History).
@@ -537,6 +544,7 @@ export const UNDO_RULES: Readonly<Record<string, UndoRule>> = {
   set_draft_ready: setDraftReady,
   ...SETUP_UNDO_RULES,
   ...ACTION_CENTER_UNDO_RULES,
+  ...PLAYBOOK_UNDO_RULES,
   ...OUTPUT_UNDO_RULES,
   create_schedule: scheduleUndo,
   set_follow_up_check: followUpUndo,
@@ -586,7 +594,11 @@ export type UndoOutcome =
 /** An outcome, with what the person reads. */
 export type UndoResult = UndoOutcome & { message: string };
 
-const undoT = createTranslator({ locale: 'en', messages, namespace: 'chatActivity.undo' });
+/** What Undo says to the person who clicked it: their language inside withRunLocale. */
+const undoT = inRunLocale(
+  createTranslator({ locale: 'en', messages, namespace: 'chatActivity.undo' }),
+  'chatActivity.undo',
+);
 
 /** What Undo says: "Undone.", or why not, from messages/en.json. */
 export function undoMessage(outcome: UndoOutcome): string {

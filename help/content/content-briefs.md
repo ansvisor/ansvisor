@@ -4,8 +4,8 @@ route: /dashboard/content
 keywords: [content brief, generate brief, brief generated, outline, target keywords, send to workflow, webhook settings]
 synonyms: [writing brief, article brief, content outline, brief for writers, rebuild brief]
 plan: all
-updated: 2026-10-31
-last_checked: 2026-10-31
+updated: 2026-11-28
+last_checked: 2026-11-28
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,9 +15,9 @@ A content brief tells a writer what to write to close an opportunity's gap: the 
 
 ## Generate a brief
 
-On **Opportunities**, click an opportunity's title. The panel shows its source data and any brief it already has. Admins and managers click **Generate Brief**.
+On **Opportunities**, click an opportunity's title. The panel shows its source data and any brief it already has. Admins and managers click **Build brief**.
 
-A brief is written once per opportunity: the button then reads **Brief Generated**. Each brief counts toward the month's content briefs, and on plans with monthly limits **This billing period** shows how many are left.
+A brief is written once per opportunity: the button then reads **Brief built**. Each brief counts toward the month's content briefs, and on plans with monthly limits **This billing period** shows how many are left.
 
 ## What a brief holds
 
@@ -32,7 +32,7 @@ A brief is written once per opportunity: the button then reads **Brief Generated
 ## Write it, or hand it on
 
 - **Send to Editor** opens **New content** with the opportunity picked; the draft starts with the brief's outline and keywords.
-- **Send to Actions** puts the work in the Action Center.
+- **Send to Action Center** puts the work in the Action Center.
 - **Send to Workflow** sends it to your workflow tool.
 
 Earned opportunities don't go to the editor: send them to the Action Center or your workflow tool.
@@ -43,7 +43,7 @@ An opportunity's brief is written once and stays as it is. Once the page is in t
 
 ## Send it to your workflow
 
-In the opportunity's **…** menu, click **Send to Workflow**. Ansvisor sends the opportunity, the data behind it and its brief, if it has one, and its status becomes **Sent to Workflow**. The button then reads **Send Again**. To send several at once, tick them on the list and click **Send All**.
+Click **Send to Workflow** in a row's **…** menu on the list or in the opportunity's panel, and confirm: the question names your webhook's site. Ansvisor sends the opportunity, the data behind it and its brief, if it has one, and its status becomes **Sent to Workflow**. The panel's button then reads **Send to Workflow again**. To send several at once, tick them on the list and click **Send N to Workflow**. With no webhook set up for opportunities, the list and its panel offer **Connect a workflow** instead.
 
 The webhook needs **Opportunity sent** ticked. An address that redirects isn't followed, so nothing is sent: use the address it redirects to.
 

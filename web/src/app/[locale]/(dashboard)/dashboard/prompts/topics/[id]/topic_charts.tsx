@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 
 import type { VisibilityTrendPoint } from '@/lib/actions/tracking';
@@ -11,6 +12,7 @@ export function VisibilityTrendChartView({
   width: number;
   data: VisibilityTrendPoint[];
 }) {
+  const t = useTranslations('topics.detail');
   return (
     <AreaChart
       width={width}
@@ -65,7 +67,7 @@ export function VisibilityTrendChartView({
         strokeOpacity={0.8}
         strokeWidth={1.5}
         fill="url(#compTopic)"
-        name="Competitors avg"
+        name={t('competitorsAvg')}
         strokeDasharray="4 4"
         dot={false}
       />
@@ -76,7 +78,7 @@ export function VisibilityTrendChartView({
         stroke="#6366f1"
         strokeWidth={2}
         fill="url(#brandTopic)"
-        name="Brand"
+        name={t('brand')}
         dot={false}
         activeDot={{ r: 4 }}
       />

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import { FlaskConical, Loader2, Play, StopCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -41,15 +42,18 @@ export function RunSinglePromptDialog({
   >([]);
   const [loading, setLoading] = useState(false);
   const [runningId, setRunningId] = useState<string | null>(null);
+  const t = useTranslations('runSingle');
+  const caughtError = useCaughtErrorText();
+  const serverError = useServerErrorText();
 
   useEffect(() => {
     if (!open) return;
     setLoading(true);
     getBrandPrompts(brandId)
       .then(setPrompts)
-      .catch(() => toast.error('Failed to load prompts'))
+      .catch((err: unknown) => toast.error(serverError(err, t('loadFailed'))))
       .finally(() => setLoading(false));
-  }, [open, brandId]);
+  }, [open, brandId, serverError, t]);
 
   const handleRun = async (promptId: string) => {
     setRunningId(promptId);
@@ -58,7 +62,7 @@ export function RunSinglePromptDialog({
       onClose();
       onJobStarted(jobId);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to run prompt');
+      toast.error(caughtError(err, t('runFailed')));
     } finally {
       setRunningId(null);
     }
@@ -70,11 +74,9 @@ export function RunSinglePromptDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <FlaskConical className="h-4 w-4" />
-            Run Single Prompt
+            {t('title')}
           </DialogTitle>
-          <p className="text-sm text-muted-foreground">
-            Pick a prompt to test. Only that prompt will run across your enabled platforms.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('description')}</p>
         </DialogHeader>
 
         <div className="space-y-2 pt-2">
@@ -87,9 +89,7 @@ export function RunSinglePromptDialog({
           )}
 
           {!loading && prompts.length === 0 && (
-            <p className="text-sm text-muted-foreground py-6 text-center">
-              No active prompts found. Add prompts in brand settings first.
-            </p>
+            <p className="text-sm text-muted-foreground py-6 text-center">{t('empty')}</p>
           )}
 
           {!loading &&
@@ -118,7 +118,7 @@ export function RunSinglePromptDialog({
                   ) : (
                     <Play className="h-3.5 w-3.5" />
                   )}
-                  Run
+                  {t('run')}
                 </Button>
               </div>
             ))}
@@ -130,18 +130,28 @@ export function RunSinglePromptDialog({
 
 // ─── Tracking Progress ────────────────────────────────────────────────────────
 
+/**
+ * The band of a run this browser started (Run All, Track now, the first run
+ * after setup), as Tracked Prompts says it: "Your first answers are arriving
+ * (16 of 300)", or "New answers are arriving (3 of 40)" for a brand that
+ * has answers, then about how long is left at its pace, a bar and Stop.
+ */
 export function TrackingProgressBanner({
   jobStatus,
   pace,
+  firstRun = false,
   onStop,
 }: {
   jobStatus: TrackingJobStatus | null;
   /** The run's progress readings while this page polls it, for the time left. */
   pace: ProgressSample[];
+  /** The brand has no completed run yet: its first answers. */
+  firstRun?: boolean;
   /** Stop: admins and managers only, as the run's start. */
   onStop?: () => void;
 }) {
   const t = useTranslations('insights.tracking');
+  const tArriving = useTranslations('firstRun');
   if (!jobStatus) return null;
 
   const isActive = jobStatus.status === 'active' || jobStatus.status === 'waiting';
@@ -151,14 +161,21 @@ export function TrackingProgressBanner({
   const pct = progress ? Math.round((progress.current / progress.total) * 100) : 0;
   const eta = progress ? minutesLeft(pace, progress.total) : null;
   const left = eta === null ? null : etaParts(eta);
+  // Answers in of those expected, once the job says.
+  const count =
+    progress && progress.total > 0
+      ? ` ${tArriving('count', { current: progress.current, total: progress.total })}`
+      : '';
 
   return (
     <div className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
-          <span className="text-sm font-medium">
-            {jobStatus.status === 'waiting' ? t('queued') : t('analyzing')}
+          <span className="text-sm font-medium tabular-nums">
+            {jobStatus.status === 'waiting'
+              ? t('queued')
+              : `${tArriving(firstRun ? 'arriving' : 'moreArriving')}${count}`}
           </span>
         </div>
         {onStop && (

@@ -12,7 +12,7 @@ The fastest way to start. No infrastructure, no env files.
 
 <Steps>
   <Step title="Sign up for the cloud">
-    Create an account at [app.ansvisor.com/sign-up](https://app.ansvisor.com/sign-up). All paid plans include a 14-day free trial.
+    Create an account at [app.ansvisor.com/sign-up](https://app.ansvisor.com/sign-up). All paid plans include a 7-day free trial.
   </Step>
   <Step title="Add your first brand">
     On the onboarding screen, enter your brand name, primary domain, and industry. Ansvisor auto-suggests starter prompts based on your industry — you can edit them or accept all.
@@ -38,7 +38,7 @@ For teams who want full control and zero per-seat pricing.
     cp web/.env.example web/.env
     cp server/.env.example server/.env
     ```
-    Fill in Supabase URL/keys, at least one AI provider key, and Cloro API key.
+    Fill in Supabase URL/keys, at least one AI provider key, and a Cloro or Anakin API key (`PLATFORM_PROVIDER` picks which; Cloro by default).
     See [Self-host → Env variables](/self-host/env-variables) for the full reference.
   </Step>
   <Step title="Run database migrations">

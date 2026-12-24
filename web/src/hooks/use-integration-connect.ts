@@ -89,7 +89,7 @@ export function useIntegrationConnect(
         const result = await readIntegrationStatus(provider);
         if (result.ok && result.value === 'connected') {
           onStatus('connected');
-          toast.success(`${label} connected`);
+          toast.success(t('integrations_connectedToast', { label }));
           popup.close();
           return;
         }
@@ -100,13 +100,13 @@ export function useIntegrationConnect(
           const status = final.ok ? final.value : 'not_connected';
           onStatus(status);
           if (status === 'connected') {
-            toast.success(`${label} connected`);
+            toast.success(t('integrations_connectedToast', { label }));
           }
           return;
         }
       }
       if (pollGen.current === gen) {
-        toast.error('Connection timed out — try again.');
+        toast.error(t('integrations_timedOut'));
       }
     } catch (err) {
       console.error(`Failed to connect ${provider}:`, err);

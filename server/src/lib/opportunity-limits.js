@@ -45,6 +45,16 @@ function mostFrequent(values, limit) {
     .map(([v]) => v);
 }
 
+/** A cluster's intent: its member prompts' most frequent one, `other` when they have none. */
+export function mainIntent(intents) {
+  return (
+    mostFrequent(
+      intents.map((intent) => intent || 'other'),
+      1,
+    )[0] || 'other'
+  );
+}
+
 /**
  * A cluster's figures from its member prompts.
  *
@@ -71,15 +81,13 @@ export function clusterMetrics(promptIds, prompts) {
 
   return {
     tested: tested.length,
+    // Members the brand was seen for in the window (Preview → Firm says it).
+    seen: tested.filter((m) => m.metrics.visibility > 0).length,
     demand: members.reduce((s, m) => s + volume(m), 0),
     visibility,
     topCompetitorVisibility,
     competitorGap: round1(topCompetitorVisibility - visibility),
-    intent:
-      mostFrequent(
-        members.map((m) => m.volume?.intent || 'other'),
-        1,
-      )[0] || 'other',
+    intent: mainIntent(members.map((m) => m.volume?.intent)),
     keywords: mostFrequent(
       members.flatMap((m) => m.volume?.keywords || []),
       8,
@@ -109,6 +117,24 @@ export function scoreComponents({ demand, visibility, competitorGap, intent }) {
 /** The weighted total of the components, 0–100. */
 export function opportunityScore(components) {
   return round(weightedScore(components, SCORE_WEIGHTS, 100).total);
+}
+
+/**
+ * Where an opportunity's impact starts, by its score: the Action Center's
+ * priority cut-offs (web/src/lib/action-center/priority.ts LEVEL_CUTOFFS).
+ */
+export const IMPACT_CUTOFFS = { high: 75, medium: 50 };
+
+/**
+ * An opportunity's impact, read from its score so the two never disagree
+ * (00605's content_opportunity_impact, which a trigger applies to every row,
+ * says the same). Rounded first, as the page shows the score.
+ */
+export function impactOfScore(score) {
+  const shown = Math.round(Number(score) || 0);
+  if (shown >= IMPACT_CUTOFFS.high) return 'high';
+  if (shown >= IMPACT_CUTOFFS.medium) return 'medium';
+  return 'low';
 }
 
 const DAY_MS = 86_400_000;
@@ -145,12 +171,14 @@ export function coveredClusterIds(rows, now = Date.now()) {
  * came back than were asked for: the needs (clusters) in its focus, how many
  * of them already have an opportunity, and how many have no tracked answers
  * to write from yet. Read before the run's own duplicate checks add to
- * `covered`; the run reports those separately.
+ * `covered`; the run reports those separately. A brand's first week
+ * (`preview`, opportunity-preview.js) writes from demand, so no need lacks
+ * answers then.
  *
  * @param {{ id: string, metrics: { tested: number } }[]} candidates
- * @param {{ covered: Set<string>, inFocus: (c: object) => boolean, requested: number, focus: string }} opts
+ * @param {{ covered: Set<string>, inFocus: (c: object) => boolean, requested: number, focus: string, preview?: boolean }} opts
  */
-export function requestScope(candidates, { covered, inFocus, requested, focus }) {
+export function requestScope(candidates, { covered, inFocus, requested, focus, preview = false }) {
   const needs = candidates.filter(inFocus);
   const isCovered = (c) => covered.has(c.id);
   return {
@@ -158,9 +186,12 @@ export function requestScope(candidates, { covered, inFocus, requested, focus })
     requested,
     needs: needs.length,
     covered: needs.filter(isCovered).length,
-    noAnswers: needs.filter((c) => !isCovered(c) && !(c.metrics.tested > 0)).length,
+    noAnswers: preview ? 0 : needs.filter((c) => !isCovered(c) && !hasAnswers(c)).length,
   };
 }
+
+/** A need with tracked answers in the window to write from. */
+export const hasAnswers = (c) => c.metrics.tested > 0;
 
 /** Statuses that still stand for a need's content work. */
 export const OPEN_OPPORTUNITY_STATUSES = ['new', 'reviewed', 'sent', 'in_progress'];
@@ -192,18 +223,19 @@ export function openOpportunityOn(rows, clusterId) {
  * one per topic, so a run's few suggestions spread across the brand's topics
  * instead of all landing in its strongest one. The no-topic scope (null)
  * counts as one topic. With `fill`, a request for more than one per topic
- * is topped up from the best of the rest.
+ * is topped up from the best of the rest. In a brand's first week
+ * (`preview`) a cluster needs no answers: it is ranked on demand.
  */
 export function pickClusters(
   candidates,
   covered,
   count = OPPORTUNITIES_PER_RUN,
-  { fill = false } = {},
+  { fill = false, preview = false } = {},
 ) {
   const topics = new Set();
   const picked = [];
   const ranked = [...candidates]
-    .filter((c) => c.metrics.tested > 0 && !covered.has(c.id))
+    .filter((c) => (preview || hasAnswers(c)) && !covered.has(c.id))
     .sort((a, b) => b.score - a.score);
   for (const c of ranked) {
     const topic = c.topicId ?? null;

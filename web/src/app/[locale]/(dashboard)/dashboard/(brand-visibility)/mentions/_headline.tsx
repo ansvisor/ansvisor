@@ -1,7 +1,10 @@
 'use client';
 
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { Fragment } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { AskWhyInChat } from '@/components/brand-visibility/ask-why-in-chat';
+import { GoalCard } from '@/components/ui/goal-card';
 import { cn } from '@/lib/utils';
 import { mentionPlatformLabel, mentionsHeadline } from '@/lib/mentions-headline';
 import type { MentionsOverview } from '@/lib/mentions-overview';
@@ -44,22 +47,30 @@ export interface HeadlineSentence {
 /**
  * The summary line's sentences as messages, chosen once for the page (with
  * bold and coloured parts) and Copy summary (as plain text), so the two
- * can't drift apart.
+ * can't drift apart. Without `sentiment` (staff turned the brand's sentiment
+ * off, 00622), no Net sentiment and no platform behind its change.
  */
 export function headlineSentences(
   overview: MentionsOverview,
   brand: string,
   locale: string,
   t: Translate,
+  stale = false,
+  sentiment = true,
 ): HeadlineSentence[] {
-  const { net, lowSample, netChange, mover, companions } = mentionsHeadline(overview);
+  const headline = mentionsHeadline(overview);
+  const { net, lowSample, netChange, companions } = headline;
+  // A brand whose figures are old (lib/brand-freshness): no change and no mover.
+  const mover = stale ? null : headline.mover;
   const { window: w, current } = overview;
   const period = w.source === 'answers' ? t('period24h') : t('period', { days: w.days });
-  const change = arrowChange(netChange, locale);
+  const change = stale ? null : arrowChange(netChange, locale);
   const sentences: HeadlineSentence[] = [];
 
   if (net === null) sentences.push({ key: 'noMentions', values: { brand } });
-  else if (change) {
+  else if (!sentiment) {
+    // Net sentiment and the platform behind its change say nothing here.
+  } else if (change) {
     sentences.push({
       key: 'netChange',
       values: { net: signedValue(net, locale), change: change.text, period },
@@ -72,7 +83,7 @@ export function headlineSentences(
     });
   } else sentences.push({ key: 'net', values: { net: signedValue(net, locale) } });
 
-  if (mover) {
+  if (mover && sentiment) {
     sentences.push({
       key: mover.change < 0 ? 'moverDown' : 'moverUp',
       values: {
@@ -96,40 +107,67 @@ export function headlineSentences(
  * The Overview's summary line (MS-06), as in the mockup: net sentiment and
  * its change, the platform behind most of it, and the brands AI names you
  * beside. Written from the aggregates by a fixed template, never an LLM, and
- * says so with the window and the responses it rests on.
+ * says so with the window and the responses it rests on. At its end (the
+ * redesign), "Ask why in Chat" opens Chat's side panel with the question and
+ * the line in its box, unsent.
+ *
+ * It sits on the dark goal card (the owner's call, 5 Dec 2026), as the
+ * Visibility summary does with its suggestions hidden; gains stay green and
+ * drops red there (their dark: colours).
  */
-export function Headline({ overview, brand }: { overview: MentionsOverview; brand: string }) {
+export function Headline({
+  overview,
+  brand,
+  stale = false,
+}: {
+  overview: MentionsOverview;
+  brand: string;
+  /** The brand's figures are old (lib/brand-freshness): the line shows no change. */
+  stale?: boolean;
+}) {
   const t = useTranslations('mentions.overview.headline');
   const locale = useLocale();
+  const sentimentShown = useSentimentShown();
   const b = (chunks: React.ReactNode) => <b className="font-semibold">{chunks}</b>;
+  const sentences = headlineSentences(overview, brand, locale, t, stale, sentimentShown);
+  // The line as text, as Copy summary writes it.
+  const text = sentences
+    .map((s) => t.markup(s.key, { ...s.values, b: (chunks) => chunks, tone: (chunks) => chunks }))
+    .join(' ');
 
   return (
-    <section
+    <GoalCard
       aria-label={t('label')}
-      className="rounded-xl border border-l-[3px] border-l-foreground bg-card px-4 py-3 text-sm"
+      data-slot="mentions-headline"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm sm:px-4 sm:py-3"
     >
-      <p>
-        {headlineSentences(overview, brand, locale, t).map((s, i) => (
-          <Fragment key={s.key}>
-            {i > 0 && ' '}
-            {t.rich(s.key, {
-              ...s.values,
-              b,
-              tone: (chunks) => (
-                <span className={cn('font-medium', TONE_TEXT[s.tone ?? 'neutral'])}>{chunks}</span>
-              ),
-            })}
-          </Fragment>
-        ))}
-      </p>
-      <p className="mt-1 text-xs text-muted-foreground">
-        {t('basis', {
-          range: windowRange(overview.window, locale),
-          answers: overview.current.answers,
-          // As Total mentions counts them: every time a response names the brand.
-          mentions: overview.current.occurrences,
-        })}
-      </p>
-    </section>
+      <div className="min-w-0 flex-1 basis-72">
+        <p>
+          {sentences.map((s, i) => (
+            <Fragment key={s.key}>
+              {i > 0 && ' '}
+              {t.rich(s.key, {
+                ...s.values,
+                b,
+                tone: (chunks) => (
+                  <span className={cn('font-medium', TONE_TEXT[s.tone ?? 'neutral'])}>
+                    {chunks}
+                  </span>
+                ),
+              })}
+            </Fragment>
+          ))}
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {t('basis', {
+            range: windowRange(overview.window, locale),
+            answers: overview.current.answers,
+            // As Total mentions counts them: every time a response names the brand.
+            mentions: overview.current.occurrences,
+          })}
+        </p>
+      </div>
+      <AskWhyInChat action="mentions.askWhy" question={t('askWhyText', { summary: text })} />
+    </GoalCard>
   );
 }

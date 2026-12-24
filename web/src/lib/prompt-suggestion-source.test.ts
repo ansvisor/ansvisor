@@ -4,10 +4,17 @@ import {
   businessHubSourceData,
   catalogProductSourceData,
   catalogSourceData,
+  chatGptFanoutSourceData,
+  chatGptFollowUpSourceData,
   fromBusinessHub,
+  fromChatGptFanouts,
+  fromChatGptFollowUps,
+  columnRefused,
   fromCatalog,
+  fromKeywordImport,
   fromYourData,
   gaSourceData,
+  keywordImportSourceData,
   gscSourceData,
   promptSourceData,
   sourceDataRefused,
@@ -161,6 +168,38 @@ describe('businessHubSourceData and fromBusinessHub (Business Hub plan, PR 6)', 
   });
 });
 
+describe('keywordImportSourceData and fromKeywordImport (#3645)', () => {
+  const groupData = {
+    group: 'term:tent',
+    groupLabel: 'Tent',
+    keywords: ['2 person tent', 'tent for camping'],
+    coversMore: 3,
+  };
+
+  it('reads the keyword group when the source and shape agree', () => {
+    expect(keywordImportSourceData({ source: 'keyword_import', sourceData: groupData })).toBe(
+      groupData,
+    );
+    expect(keywordImportSourceData({ source: 'llm', sourceData: groupData })).toBeNull();
+    expect(
+      keywordImportSourceData({ source: 'keyword_import', sourceData: categoryData }),
+    ).toBeNull();
+    expect(keywordImportSourceData({ source: 'keyword_import', sourceData: null })).toBeNull();
+  });
+
+  it('takes every keyword import row for its filter, and none other', () => {
+    expect(fromKeywordImport({ source: 'keyword_import', sourceData: null })).toBe(true);
+    expect(fromKeywordImport({ source: 'business_hub', sourceData: null })).toBe(false);
+  });
+
+  it('keeps nothing on the prompt it becomes, and is neither Shopping nor Google data', () => {
+    const s = { source: 'keyword_import' as const, sourceData: groupData };
+    expect(promptSourceData({ ...s, generatedAt: SUGGESTED_AT })).toBeNull();
+    expect(fromCatalog(s)).toBe(false);
+    expect(fromYourData(s)).toBe(false);
+  });
+});
+
 describe('promptSourceData', () => {
   it('keeps the product and its category for a prompt accepted from a product', () => {
     expect(
@@ -172,6 +211,27 @@ describe('promptSourceData', () => {
       category: 'Bags > Hiking backpacks',
       suggested_at: SUGGESTED_AT,
     });
+  });
+
+  it('keeps both products for a prompt accepted from a comparison (scale PR 23)', () => {
+    const OTHER_ID = '7a1c2b9e-3333-4c3d-8e9f-000000000003';
+    const pair: CatalogProductSuggestionSourceData = {
+      ...productData,
+      pairWith: { product: 'Exos 48', productId: OTHER_ID, cardPrompts: 0, orders: 8 },
+      basis: 'orders',
+    };
+    const s = { source: 'catalog' as const, sourceData: pair };
+    expect(catalogProductSourceData(s)).toBe(pair);
+    expect(fromCatalog(s)).toBe(true);
+    const kept = promptSourceData({ ...s, generatedAt: SUGGESTED_AT });
+    expect(kept).toEqual({
+      kind: 'catalog_product',
+      product_ids: [PRODUCT_ID, OTHER_ID],
+      category_id: CATEGORY_ID,
+      category: 'Bags > Hiking backpacks',
+      suggested_at: SUGGESTED_AT,
+    });
+    expect(validPromptSourceData(kept)).toEqual(kept);
   });
 
   it('keeps the category, by name too, for one accepted from a category', () => {
@@ -251,5 +311,59 @@ describe('sourceDataRefused', () => {
     ).toBe(true);
     expect(sourceDataRefused({ code: '23505', message: 'duplicate key' })).toBe(false);
     expect(sourceDataRefused(null)).toBe(false);
+  });
+});
+
+describe('columnRefused', () => {
+  it('reads only the column named as refused', () => {
+    const missing = {
+      code: 'PGRST204',
+      message: "Could not find the 'funnel_stage' column of 'prompts' in the schema cache",
+    };
+    expect(columnRefused(missing, 'funnel_stage')).toBe(true);
+    expect(columnRefused(missing, 'source_data')).toBe(false);
+    expect(columnRefused({ code: '23505', message: 'funnel_stage' }, 'funnel_stage')).toBe(false);
+  });
+});
+
+describe('ChatGPT follow-up suggestions (#3530)', () => {
+  const followUp = { question: 'Would you like me to compare these tools?', answers: 9 };
+
+  it('reads the question when the source and shape agree', () => {
+    expect(chatGptFollowUpSourceData({ source: 'chatgpt', sourceData: followUp })).toBe(followUp);
+    expect(chatGptFollowUpSourceData({ source: 'llm', sourceData: followUp })).toBeNull();
+    expect(chatGptFollowUpSourceData({ source: 'chatgpt', sourceData: gscData })).toBeNull();
+    expect(chatGptFollowUpSourceData({ source: 'chatgpt', sourceData: null })).toBeNull();
+  });
+
+  it('takes every follow-up row for its filter, and is neither Shopping nor your data', () => {
+    const s = { source: 'chatgpt' as const, sourceData: followUp };
+    expect(fromChatGptFollowUps(s)).toBe(true);
+    expect(fromChatGptFollowUps({ source: 'chatgpt', sourceData: null })).toBe(true);
+    expect(fromChatGptFollowUps({ source: 'gsc', sourceData: gscData })).toBe(false);
+    expect(fromCatalog(s)).toBe(false);
+    expect(fromYourData(s)).toBe(false);
+    expect(promptSourceData({ ...s, generatedAt: '2026-12-22T00:00:00.000Z' })).toBeNull();
+  });
+});
+
+describe('ChatGPT fan-out suggestions', () => {
+  const data = {
+    query: 'best ultralight tent',
+    answers: 9,
+    prompts: 3,
+    examplePrompt: 'solo tent',
+  };
+  it('reads the search a fan-out suggestion came in as', () => {
+    const s = { source: 'fanout' as const, sourceData: data };
+    expect(chatGptFanoutSourceData(s)).toEqual(data);
+    expect(fromChatGptFanouts(s)).toBe(true);
+    expect(fromChatGptFollowUps(s)).toBe(false);
+    expect(fromYourData(s)).toBe(false);
+  });
+  it('reads none from another source or a row without its search', () => {
+    expect(chatGptFanoutSourceData({ source: 'chatgpt', sourceData: data })).toBeNull();
+    expect(chatGptFanoutSourceData({ source: 'fanout', sourceData: null })).toBeNull();
+    expect(fromChatGptFanouts({ source: 'fanout', sourceData: null })).toBe(true);
   });
 });

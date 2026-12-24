@@ -15,7 +15,7 @@ import {
   sectionsNeeding,
   sourceHost,
 } from '@/lib/traffic-sources';
-import { MetricCard } from '../(brand-visibility)/insights/_kpi-cards';
+import { KPI_TREND_TINTS, MetricCard } from '../(brand-visibility)/insights/_kpi-cards';
 
 /**
  * What a section that needs Google Analytics or Google Search Console shows
@@ -29,12 +29,24 @@ import { MetricCard } from '../(brand-visibility)/insights/_kpi-cards';
 
 const isGa = (provider: IntegrationProvider) => provider === 'google-analytics';
 
-/** "Needs Google Analytics": shown even when connected, so users learn where each number comes from. */
-export function NeedsTag({ provider }: { provider: IntegrationProvider }) {
+/**
+ * Where a section's numbers come from, shown always so users learn it:
+ * "From Google Analytics" once the source is connected, else "Needs Google
+ * Analytics", which read as a warning beside data it had already brought.
+ */
+export function NeedsTag({
+  provider,
+  connected = false,
+}: {
+  provider: IntegrationProvider;
+  /** The source is connected and synced (googleSourceStatus). */
+  connected?: boolean;
+}) {
   const t = useTranslations('traffic');
+  const source = isGa(provider) ? t('sources.ga') : t('sources.gsc');
   return (
     <span className="whitespace-nowrap rounded-md border px-1.5 text-[11px] font-medium leading-4 text-muted-foreground">
-      {t('gate.needs', { source: isGa(provider) ? t('sources.ga') : t('sources.gsc') })}
+      {connected ? t('gate.from', { source }) : t('gate.needs', { source })}
     </span>
   );
 }
@@ -58,7 +70,7 @@ function StateBlock({
         {icon}
         {title}
       </div>
-      <p className="max-w-[460px] text-xs text-muted-foreground">{body}</p>
+      <p className="max-w-3xl text-xs text-muted-foreground">{body}</p>
       {action}
       {footer && <p className="text-xs text-muted-foreground">{footer}</p>}
     </div>
@@ -252,6 +264,8 @@ export function SourceKpiCard({
       icon={icon}
       value="—"
       sub={sub}
+      // No figure, so no change: the rail's plain stripe.
+      tint={KPI_TREND_TINTS.none}
       // The sparkline's height, so a card with a button and one without line up.
       footer={footer ?? <div className="h-6" aria-hidden />}
     />

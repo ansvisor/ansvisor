@@ -347,8 +347,8 @@ describe('ChatShell with a page open (?page=)', () => {
   });
 
   it('with no room for both, shows the page full width; Back to chat shows the chat and keeps the page', async () => {
-    // 1100px less the chat menu's 256px: 844px, under 300 + 600.
-    width = 1100;
+    // The frame's own width (Chat's menu is in the app sidebar, beside it): under 300 + 600.
+    width = 844;
     await render(shell());
     const editor = one('[data-testid="surface"]')!;
     let page = pane()!;
@@ -382,20 +382,34 @@ describe('ChatShell with a page open (?page=)', () => {
   });
 
   it('goes side by side again once there is room: a wider window, or the menu hidden', async () => {
-    width = 1100;
+    width = 844;
     await render(shell());
     expect(action('pagePane.backToChat')).not.toBeNull();
     await resize(1440);
     expect(action('pagePane.backToChat')).toBeNull();
     expect(column().className).toContain('w-[420px]');
-    await resize(1100);
+    await resize(844);
     expect(action('pagePane.backToChat')).not.toBeNull();
-    // Ctrl+\ hides the menu: its 256px go to the chat and the page.
+    // Ctrl+\ hides the menu: the shell's frame keeps its width until the sidebar narrows.
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: '\\', ctrlKey: true }));
     });
+    expect(action('pagePane.backToChat')).not.toBeNull();
+    // The sidebar goes from Chat's menu (256px) to its icon rail (64px): the frame gets those 192px.
+    await resize(844 + 192);
     expect(action('pagePane.backToChat')).toBeNull();
     expect(pane()!.className).toContain('min-w-[600px]');
+  });
+
+  it("measures the chat and the page's room on the frame alone, the menu taking none of it", async () => {
+    // Wide enough for both: 300 + 600, with or without the menu shown.
+    width = 900;
+    await render(shell());
+    expect(action('pagePane.backToChat')).toBeNull();
+    expect(column().className).toContain('w-[420px]');
+    expect(pane()!.className).toContain('min-w-[600px]');
+    await resize(899);
+    expect(action('pagePane.backToChat')).not.toBeNull();
   });
 
   it("is the one pane on the right: Chat's side panel stays off, and a new page takes the old one's place", async () => {
@@ -425,7 +439,7 @@ describe('ChatShell with a page open (?page=)', () => {
         <ChatSidePanelSlot />
       </ChatPanelProvider>
     );
-    width = 1100;
+    width = 844;
     await render(app());
     // Ctrl J on Chat's routes goes to the composer, and nothing opens the panel there.
     await act(async () => {

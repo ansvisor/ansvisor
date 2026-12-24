@@ -1,22 +1,33 @@
 import { describe, expect, it } from 'vitest';
-import { parseListTab, withListTab } from './_list-tab';
+import { parseAuditTab, withAuditTab } from './_list-tab';
 
-describe('parseListTab', () => {
-  it('reads the two lists and nothing else', () => {
-    expect(parseListTab('pages')).toBe('pages');
-    expect(parseListTab('opportunities')).toBe('opportunities');
-    expect(parseListTab(null)).toBeNull();
-    expect(parseListTab('settings')).toBeNull();
+describe('parseAuditTab', () => {
+  it('reads the three tabs and nothing else', () => {
+    expect(parseAuditTab('overview')).toBe('overview');
+    expect(parseAuditTab('pages')).toBe('pages');
+    expect(parseAuditTab('issues')).toBe('issues');
+    expect(parseAuditTab(null)).toBeNull();
+    expect(parseAuditTab('settings')).toBeNull();
+  });
+
+  it('opens Issues from the address the Opportunities list had', () => {
+    expect(parseAuditTab('opportunities')).toBe('issues');
   });
 });
 
-describe('withListTab', () => {
+describe('withAuditTab', () => {
   it('sets the tab and keeps the rest of the address', () => {
-    expect(withListTab('https://app.example.com/dashboard/audit', 'pages')).toBe(
+    expect(withAuditTab('https://app.example.com/dashboard/audit', 'pages')).toBe(
       '/dashboard/audit?tab=pages',
     );
     expect(
-      withListTab('https://app.example.com/tr/dashboard/audit?tab=pages&x=1#top', 'opportunities'),
-    ).toBe('/tr/dashboard/audit?tab=opportunities&x=1#top');
+      withAuditTab('https://app.example.com/tr/dashboard/audit?tab=pages&x=1#top', 'issues'),
+    ).toBe('/tr/dashboard/audit?tab=issues&x=1#top');
+  });
+
+  it('leaves the tab out for Overview, the page as it opens', () => {
+    expect(withAuditTab('https://app.example.com/dashboard/audit?tab=issues&x=1', 'overview')).toBe(
+      '/dashboard/audit?x=1',
+    );
   });
 });

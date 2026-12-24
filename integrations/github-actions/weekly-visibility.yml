@@ -1,0 +1,226 @@
+# Weekly AI visibility report for one Ansvisor brand.
+#
+# Copy this file to .github/workflows/ in your own repository, then add:
+#   - the repository secret   ANSVISOR_API_KEY   (an `ans_` key from Settings → MCP & API Keys)
+#   - the repository variable ANSVISOR_BRAND_ID  (the brand's id from GET /api/v1/brands)
+# Optional repository variables:
+#   - ANSVISOR_BASE_URL       your self-hosted web app's URL (default https://app.ansvisor.com)
+#   - ANSVISOR_OPEN_ISSUE     'true' to open an issue with the report on scheduled runs
+#   - ANSVISOR_COMMIT_REPORT  'true' to commit the report to ansvisor-reports/ on scheduled runs
+#
+# Every Monday it reads the Public Metrics API for the last 7 complete UTC days and
+# the 7 days before, and writes a Markdown report to the job summary. Docs:
+# https://docs.ansvisor.com/guides/github-actions
+name: Ansvisor weekly visibility
+
+on:
+  schedule:
+    - cron: '0 7 * * 1' # Mondays 07:00 UTC
+  workflow_dispatch:
+    inputs:
+      open_issue:
+        description: Also open an issue with the report
+        type: boolean
+        default: false
+      commit_report:
+        description: Also commit the report to ansvisor-reports/
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ansvisor-weekly-visibility
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: Build the report
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      title: ${{ steps.report.outputs.title }}
+      date: ${{ steps.report.outputs.date }}
+      markdown: ${{ steps.report.outputs.markdown }}
+    steps:
+      - name: Read the Ansvisor Metrics API
+        id: report
+        env:
+          # The key is passed to curl through a header file, never on the command
+          # line, and GitHub masks secrets in logs. Do not add `set -x` here.
+          ANSVISOR_API_KEY: ${{ secrets.ANSVISOR_API_KEY }}
+          ANSVISOR_BRAND_ID: ${{ vars.ANSVISOR_BRAND_ID }}
+          ANSVISOR_BASE_URL: ${{ vars.ANSVISOR_BASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ -z "${ANSVISOR_API_KEY:-}" ]; then
+            echo "::error::Add the ANSVISOR_API_KEY repository secret (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          if ! [[ "${ANSVISOR_BRAND_ID:-}" =~ ^[0-9A-Fa-f-]{36}$ ]]; then
+            echo "::error::Set the ANSVISOR_BRAND_ID repository variable to your brand's id (a UUID)."
+            exit 1
+          fi
+          base_url="${ANSVISOR_BASE_URL:-https://app.ansvisor.com}"
+          base_url="${base_url%/}"
+
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+
+          # The last 7 complete UTC days, and the 7 days before them (YYYY-MM-DD, inclusive).
+          read -r cur_from cur_to prev_from prev_to < <(jq -rn '
+            def day: todate[0:10];
+            (now | floor) as $t | ($t - ($t % 86400)) as $today
+            | [$today - 7*86400, $today - 86400, $today - 14*86400, $today - 8*86400]
+            | map(day) | @tsv')
+
+          # GET /api/v1/<path>, saved to $tmp/<name>.json. Stops the job on an error.
+          api() {
+            local name="$1" path="$2" query="$3" status message
+            status=$(curl -sS --retry 3 --max-time 60 \
+              -o "$tmp/$name.json" -w '%{http_code}' \
+              -H @<(printf 'Authorization: Bearer %s\n' "$ANSVISOR_API_KEY") \
+              "$base_url/api/v1/$path?brand_id=$ANSVISOR_BRAND_ID&$query") || {
+              echo "::error::Could not reach $base_url"
+              exit 1
+            }
+            if [ "$status" != "200" ]; then
+              message=$(jq -r '.error // empty' "$tmp/$name.json" 2>/dev/null | tr -d '\r\n' || true)
+              echo "::error::GET /api/v1/$path answered HTTP $status${message:+: $message}"
+              exit 1
+            fi
+          }
+
+          cur="date_from=$cur_from&date_to=$cur_to"
+          prev="date_from=$prev_from&date_to=$prev_to"
+          api cur_summary visibility-summary "$cur"
+          api prev_summary visibility-summary "$prev"
+          api cur_comparison competitor-comparison "$cur"
+          api prev_comparison competitor-comparison "$prev"
+          api citations citations "$cur&limit=5"
+
+          jq -rn \
+            --slurpfile cs "$tmp/cur_summary.json" \
+            --slurpfile ps "$tmp/prev_summary.json" \
+            --slurpfile cc "$tmp/cur_comparison.json" \
+            --slurpfile pc "$tmp/prev_comparison.json" \
+            --slurpfile ci "$tmp/citations.json" \
+            --arg cf "$cur_from" --arg ct "$cur_to" --arg pf "$prev_from" --arg pt "$prev_to" '
+            def cell: tostring | gsub("\\|"; "\\|") | gsub("[\\r\\n]+"; " ");
+            def f1: if type == "number" then
+                (. * 10 | round) as $n | (if $n < 0 then 0 - $n else $n end) as $a
+                | (if $n < 0 then "-" else "" end) + ($a / 10 | floor | tostring) + "." + ($a % 10 | tostring)
+              else "n/a" end;
+            def f0: if type == "number" then (round | tostring) else "n/a" end;
+            def pct: if type == "number" then f1 + "%" else "n/a" end;
+            def change($a; $b; $digits; $suffix):
+              if ($a | type) == "number" and ($b | type) == "number" then
+                ($a - $b) as $d
+                | (if $d > 0 then "+" else "" end) + (if $digits == 0 then ($d | f0) else ($d | f1) end) + $suffix
+              else "n/a" end;
+
+            $cs[0] as $cur | $ps[0] as $prev | $cc[0].share_of_voice as $sov
+            | (if $prev.totals.resultCount > 0 then $prev.totals else null end) as $p
+            | (if $prev.totals.resultCount > 0 then $pc[0].share_of_voice else null end) as $psov
+            | $cur.totals as $t
+            | [
+                "## AI visibility: \($cur.brand.name | cell)",
+                "",
+                "Last 7 days (\($cf) to \($ct)), compared with the 7 days before (\($pf) to \($pt)).",
+                ""
+              ]
+            + if $t.resultCount > 0 | not then
+                ["No AI answers were tracked for this brand in the last 7 days. Check back after the next tracking run.", ""]
+              else
+                [
+                  "| Metric | Last 7 days | Previous 7 days | Change |",
+                  "|---|---:|---:|---:|",
+                  "| AI visibility score (0-100) | \($t.aiVisibilityScore | f1) | \($p.aiVisibilityScore | f1) | \(change($t.aiVisibilityScore; $p.aiVisibilityScore; 1; "")) |",
+                  "| Share of voice | \($sov.overall_sov_pct | pct) | \($psov.overall_sov_pct | pct) | \(change($sov.overall_sov_pct; $psov.overall_sov_pct; 1; " pts")) |",
+                  "| Mentions | \($t.totalMentions | f0) | \($p.totalMentions | f0) | \(change($t.totalMentions; $p.totalMentions; 0; "")) |",
+                  "| Citations | \($t.totalCitations | f0) | \($p.totalCitations | f0) | \(change($t.totalCitations; $p.totalCitations; 0; "")) |",
+                  "| AI answers | \($t.resultCount | f0) | \($p.resultCount | f0) | \(change($t.resultCount; $p.resultCount; 0; "")) |",
+                  ""
+                ]
+                + ["### Top competitors by share of voice", ""]
+                + (($sov.total_brand_mentions + $sov.total_competitor_mentions) as $all
+                  | [$cc[0].competitors[] | select(.total_mentions > 0)]
+                  | sort_by(-.total_mentions) | .[:3]
+                  | if length == 0 then ["No competitor was named in AI answers this week."]
+                    else to_entries | map(
+                      "\(.key + 1). \(.value.name | cell): \(if $all > 0 then .value.total_mentions / $all * 100 else 0 end | pct) (\(.value.total_mentions) mentions)")
+                    end)
+                + ["", "### Top cited domains", ""]
+                + ($ci[0].top_domains[:5]
+                  | if length == 0 then ["No domains were cited in AI answers this week."]
+                    else
+                      ["| Domain | Source | Citations | Answers citing |", "|---|---|---:|---:|"]
+                      + map("| \(.domain | cell) | \(.category | cell) | \(.total_citations) | \(.results_citing) |")
+                    end)
+                + [""]
+              end
+            | join("\n")' > "$tmp/report.md"
+
+          cat "$tmp/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+          brand=$(jq -r '.brand.name' "$tmp/cur_summary.json" | tr -d '\r\n')
+          delimiter="ANSVISOR_$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')"
+          {
+            echo "title=AI visibility: $brand, $cur_from to $cur_to"
+            echo "date=$cur_to"
+            echo "markdown<<$delimiter"
+            cat "$tmp/report.md"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+  open-issue:
+    name: Open an issue
+    needs: report
+    if: inputs.open_issue || vars.ANSVISOR_OPEN_ISSUE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ needs.report.outputs.title }}
+          REPORT: ${{ needs.report.outputs.markdown }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$REPORT" > report.md
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file report.md
+
+  commit-report:
+    name: Commit the report
+    needs: report
+    if: inputs.commit_report || vars.ANSVISOR_COMMIT_REPORT == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Commit ansvisor-reports/<date>.md
+        env:
+          REPORT_DATE: ${{ needs.report.outputs.date }}
+          REPORT: ${{ needs.report.outputs.markdown }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ansvisor-reports
+          printf '%s\n' "$REPORT" > "ansvisor-reports/$REPORT_DATE.md"
+          git add "ansvisor-reports/$REPORT_DATE.md"
+          if git diff --cached --quiet; then
+            echo "The report for $REPORT_DATE is already committed."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          git commit -m "docs: add the Ansvisor visibility report for $REPORT_DATE"
+          git push

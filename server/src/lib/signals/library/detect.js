@@ -33,6 +33,13 @@ import { chooseBridgeLinks } from '../../action-center/bridge-links.js';
 import { chooseProductPages } from '../../action-center/product-page-groups.js';
 import { pageKey } from '../../audit/history.js';
 import { siteTypeOf } from '../../content-page-types.js';
+import { ownDomainMatcher } from '../../response-parser.js';
+import { decayRule, fillDays as fillDecayDays, pageDecay } from '../../citations/decay.js';
+import { mergedCompetitorDomains } from '../../competitor-aliases.js';
+import { readSourceRules, sourceAllowed } from '../../content-rules.js';
+import { readPaidWatch } from '../../ads/paid-watch.js';
+import { EARNABLE_ROLES, readSiteRoles } from '../source-roles.js';
+import { GONE_STATUSES, brokenFromSiteReads, pagePath } from '../broken-cited-pages.js';
 
 const { library: t } = resolve();
 const DAY_MS = 86_400_000;
@@ -40,11 +47,14 @@ const DAY_MS = 86_400_000;
 const BRIDGE_PAGES_LIMIT = 1000;
 /** Days of shopping cards, AI visits and sales the product pages are chosen on. */
 const PRODUCT_PAGES_DAYS = 30;
+/** Prompts a product page's target names it is asked in, by text (AC queue 2). */
+const PRODUCT_ASKED_IN = 3;
 
 const AI = ['ai_results'];
 const GSC = ['gsc'];
 const GA = ['ga4'];
 const AUDIT = ['site_audit'];
+const GOOGLE_ADS = ['google_ads'];
 
 /** Midnight UTC `daysAgo` days before today's: whole days, so a pass early in
  *  the morning compares full weeks rather than a few hours of today. */
@@ -109,6 +119,78 @@ async function selectAll(build) {
   }
 }
 
+/** Owned pages whose "cited there now" pages are read, the biggest losses first. */
+const DECAY_DETAIL_PAGES = 5;
+/** Prompts a stopped page names, the ones it was cited on most first. */
+const DECAY_DETAIL_PROMPTS = 5;
+
+/**
+ * The brand's own pages that stopped being cited (#3648), by the rule
+ * Citations › Decay uses (lib/citations/decay.js), over the last
+ * decayLookbackDays of the daily rollups (citation_url_decay, 00667). For the
+ * biggest losses, the pages the same prompts and platforms cite since
+ * (citation_url_decay_detail, 00668). Only stored citations are read.
+ */
+async function stoppedOwnedPages(ctx) {
+  const dayTo = ctx.now.toISOString().slice(0, 10);
+  const dayFrom = new Date(ctx.now.getTime() - (t.decayLookbackDays - 1) * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+  const [read, domainRows] = await Promise.all([
+    rpc('citation_url_decay', {
+      p_brand_id: ctx.brandId,
+      p_day_from: dayFrom,
+      p_day_to: dayTo,
+      p_min_citations: t.decayMinPeakCitations,
+    }),
+    selectAll(() =>
+      supabaseAdmin.from('brand_domains').select('domain').eq('brand_id', ctx.brandId).order('id'),
+    ),
+  ]);
+  const isOwn = ownDomainMatcher(domainRows.map((row) => row.domain));
+  const days = fillDecayDays(dayFrom, dayTo, read?.days ?? []);
+  const rule = decayRule(t);
+  const stopped = [];
+  for (const row of read?.urls ?? []) {
+    if (!isOwn(row.url)) continue;
+    const cited = new Map(row.days.map((day, i) => [day, Number(row.counts[i] ?? 0)]));
+    const decay = pageDecay(days, cited, rule);
+    if (decay?.status === 'stopped') {
+      stopped.push({ url: row.url, ...decay, citedInstead: [], prompts: [], platforms: [] });
+    }
+  }
+  stopped.sort((a, b) => b.peakCitations - a.peakCitations || a.url.localeCompare(b.url));
+
+  for (const page of stopped.slice(0, DECAY_DETAIL_PAGES)) {
+    const detail = await rpc('citation_url_decay_detail', {
+      p_brand_id: ctx.brandId,
+      p_url: page.url,
+      p_day_from: dayFrom,
+      p_day_to: dayTo,
+      p_recent_days: t.decayWindowDays,
+    });
+    const counts = new Map();
+    for (const rep of detail?.replacements ?? []) {
+      for (const u of rep.urls ?? []) counts.set(u.url, (counts.get(u.url) ?? 0) + u.citations);
+    }
+    // Where it stopped: the prompts and platforms not citing it lately.
+    const gone = (detail?.pairs ?? []).filter((pair) => pair.recent === 0);
+    const prompts = new Map();
+    for (const pair of gone) {
+      if (pair.prompt_id && !prompts.has(pair.prompt_id)) {
+        prompts.set(pair.prompt_id, { id: pair.prompt_id, text: pair.prompt_text ?? '' });
+      }
+    }
+    page.prompts = [...prompts.values()].slice(0, DECAY_DETAIL_PROMPTS);
+    page.platforms = [...new Set(gone.map((pair) => pair.model).filter(Boolean))];
+    page.citedInstead = [...counts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 3)
+      .map(([url]) => url);
+  }
+  return stopped;
+}
+
 /**
  * A finding about a group — prompts, pages, queries — as one signal. It
  * names its first 50 targets; a bigger group lists every target's id too
@@ -171,6 +253,55 @@ export function cap(candidates, score) {
 }
 
 /**
+ * Whether a competitor id is one the brand still tracks: a deleted one, or
+ * one merged into another (00543), keeps its rollup rows (its history) but
+ * raises no signal. A context without the read (a test's) takes every id.
+ */
+async function trackedCompetitors(ctx) {
+  if (typeof ctx.liveCompetitorIds !== 'function') return () => true;
+  const ids = await ctx.liveCompetitorIds();
+  return (id) => ids.has(id);
+}
+
+/**
+ * What a source signal is about, beyond the site's name (00580): its most
+ * cited pages and the prompts whose answers cite it most, in the window.
+ * Best effort: without them the signal still names its site.
+ */
+async function attachSourcePages(ctx, candidates) {
+  if (!candidates.length) return;
+  let read;
+  let texts;
+  try {
+    [read, texts] = await Promise.all([
+      rpc('ae_source_pages', {
+        p_brand_id: ctx.brandId,
+        p_from: new Date(ctx.now.getTime() - t.windowDays * DAY_MS).toISOString(),
+        p_domains: [...new Set(candidates.map((x) => x.payload.domain))],
+      }),
+      ctx.promptTexts(),
+    ]);
+  } catch (err) {
+    logger.warn({ err, brandId: ctx.brandId }, '[signals] source pages not read');
+    return;
+  }
+  for (const candidate of candidates) {
+    const entry = read?.[candidate.payload.domain];
+    if (!entry) continue;
+    candidate.payload.exampleUrls = (entry.pages ?? [])
+      .filter((page) => typeof page?.url === 'string')
+      .map((page) => ({ url: page.url, answers: Number(page.answers) || 0 }));
+    candidate.payload.examplePrompts = (entry.prompts ?? [])
+      .filter((prompt) => texts.has(prompt?.id))
+      .map((prompt) => ({
+        id: prompt.id,
+        text: texts.get(prompt.id),
+        answers: Number(prompt.answers) || 0,
+      }));
+  }
+}
+
+/**
  * Lazily-loaded, memoised reads shared between families, so the prompt
  * summary two families need is fetched once.
  */
@@ -195,6 +326,25 @@ function context(brandId, now, sources) {
     week,
     prompts: () => once('prompts', () => rpc('ae_prompt_stats', week)),
     dimensions: () => once('dimensions', () => rpc('ae_dimension_stats', week)),
+    organizationId: () =>
+      once('organizationId', async () => {
+        const { data, error } = await supabaseAdmin
+          .from('brands')
+          .select('organization_id')
+          .eq('id', brandId)
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+        return data?.organization_id ?? null;
+      }),
+    // The brand's tracked competitors: one deleted, or merged into another
+    // (00543), is out of the table, and its past rollup rows raise nothing.
+    liveCompetitorIds: () =>
+      once('liveCompetitorIds', async () => {
+        const rows = await selectAll(() =>
+          supabaseAdmin.from('competitors').select('id').eq('brand_id', brandId).order('id'),
+        );
+        return new Set(rows.map((r) => r.id));
+      }),
     promptTexts: () =>
       once('promptTexts', async () => {
         const sets = await selectAll(() =>
@@ -258,6 +408,45 @@ function context(brandId, now, sources) {
           p_offset: 0,
         }),
       ),
+    // The brand's cited pages whose last read found them gone (#3523), with
+    // the working pages a redirect may point to: site_pages read 2xx, and
+    // the sitemap's addresses. Stored statuses only; nothing is fetched.
+    citedPageReads: () =>
+      once('citedPageReads', async () => {
+        const pages = await selectAll(() =>
+          supabaseAdmin
+            .from('site_pages')
+            .select('url, fetch_status, ai_citations')
+            .eq('brand_id', brandId)
+            .gt('ai_citations', 0)
+            .in('fetch_status', GONE_STATUSES)
+            .order('url'),
+        );
+        if (pages.length === 0) return { pages, live: [] };
+        const [read, listed] = await Promise.all([
+          selectAll(() =>
+            supabaseAdmin
+              .from('site_pages')
+              .select('url, ga_sessions')
+              .eq('brand_id', brandId)
+              .gte('fetch_status', 200)
+              .lte('fetch_status', 299)
+              .order('url'),
+          ),
+          selectAll(() =>
+            supabaseAdmin
+              .from('site_sitemap_urls')
+              .select('url')
+              .eq('brand_id', brandId)
+              .order('url'),
+          ),
+        ]);
+        const live = [
+          ...read.map((r) => ({ url: r.url, weight: Number(r.ga_sessions) || 0 })),
+          ...listed.map((r) => ({ url: r.url, weight: 0 })),
+        ];
+        return { pages, live };
+      }),
     // The AI bot report's alert: cited pages no search bot read in the last
     // 30 days (AT-011, 00185). Its window is its own, whatever days are asked.
     botReport: () =>
@@ -430,10 +619,10 @@ const FAMILIES = [
     requires: ['tracking', 'competitors'],
     kinds: ['competitor_leads', 'competitor_momentum'],
     async run(ctx) {
-      const dims = await ctx.dimensions();
+      const [dims, live] = await Promise.all([ctx.dimensions(), trackedCompetitors(ctx)]);
       const brandMentions = (dims.platforms ?? []).reduce((s, p) => s + (p.cur_mentions ?? 0), 0);
       const found = [];
-      for (const competitor of dims.competitors ?? []) {
+      for (const competitor of (dims.competitors ?? []).filter((x) => live(x.key))) {
         for (const kind of c.classifyCompetitor(competitor, brandMentions, t)) {
           found.push(
             single(
@@ -463,12 +652,14 @@ const FAMILIES = [
     requires: ['tracking', 'competitors'],
     kinds: ['competitor_high_value_lead', 'competitor_topic_lead', 'competitor_uncovered_topic'],
     async run(ctx) {
-      const [prompts, compRows, texts, dims] = await Promise.all([
+      const [prompts, allCompRows, texts, dims, live] = await Promise.all([
         ctx.prompts(),
         rpc('ae_competitor_prompt_stats', ctx.week),
         ctx.promptTexts(),
         ctx.dimensions(),
+        trackedCompetitors(ctx),
       ]);
+      const compRows = allCompRows.filter((row) => live(row.competitor_id));
       const names = new Map((dims.competitors ?? []).map((x) => [x.key, x.name]));
       const leader = new Map();
       for (const row of compRows) {
@@ -488,6 +679,19 @@ const FAMILIES = [
         if (ahead) leader.set(row.prompt_id, row);
       }
       const present = new Set(leader.keys());
+      // The competitor that leads more than half of these prompts, by name, so
+      // the signal can say who; '' when no one does (an even split names no one).
+      const leadingCompetitor = (promptIds) => {
+        const counts = new Map();
+        for (const id of promptIds) {
+          const competitorId = leader.get(id)?.competitor_id;
+          if (competitorId) counts.set(competitorId, (counts.get(competitorId) ?? 0) + 1);
+        }
+        for (const [competitorId, count] of counts) {
+          if (count * 2 > promptIds.length) return names.get(competitorId) ?? '';
+        }
+        return '';
+      };
       const found = [];
 
       if (ctx.sources.has('volumes')) {
@@ -510,6 +714,7 @@ const FAMILIES = [
                 competitor: names.get(leader.get(p.prompt_id)?.competitor_id) ?? '',
               }),
               AI,
+              { competitorName: leadingCompetitor(contested.map((p) => p.prompt_id)) },
             ),
           );
         }
@@ -520,6 +725,10 @@ const FAMILIES = [
         for (const topic of c.topicCoverage(prompts, t)) {
           const kind = c.classifyCompetitorTopic(topic, present, t);
           if (!kind) continue;
+          // The prompts it lost: tracked, not naming the brand, a competitor present.
+          const lost = topic.prompts.filter(
+            (p) => c.isTracked(p, t) && p.cur_mention_days === 0 && present.has(p.prompt_id),
+          );
           found.push(
             single(
               kind,
@@ -531,7 +740,10 @@ const FAMILIES = [
               },
               AI,
               { current: topic.tracked },
-              { topicName: topicNames.get(topic.topicId) ?? '' },
+              {
+                topicName: topicNames.get(topic.topicId) ?? '',
+                competitorName: leadingCompetitor(lost.map((p) => p.prompt_id)),
+              },
             ),
           );
         }
@@ -551,31 +763,86 @@ const FAMILIES = [
       'competitor_winning_source',
     ],
     async run(ctx) {
-      const domains = await rpc('ae_citation_sources', {
-        p_brand_id: ctx.brandId,
-        p_from: new Date(ctx.now.getTime() - t.windowDays * DAY_MS).toISOString(),
-      });
-      const found = [];
+      const [domains, competitors, mergedDomains] = await Promise.all([
+        rpc('ae_citation_sources', {
+          p_brand_id: ctx.brandId,
+          p_from: new Date(ctx.now.getTime() - t.windowDays * DAY_MS).toISOString(),
+        }),
+        selectAll(() =>
+          supabaseAdmin
+            .from('competitors')
+            .select('domain')
+            .eq('brand_id', ctx.brandId)
+            .order('id'),
+        ),
+        mergedCompetitorDomains(ctx.brandId),
+      ]);
+      // A tracked competitor's own site (its blog too) is never a source to
+      // earn a link or a citation from: same host rule as the brand's own.
+      // Nor is a merged one's (00543): it is the kept competitor's site.
+      const isCompetitor = ownDomainMatcher([
+        ...competitors.map((row) => row.domain),
+        ...mergedDomains,
+      ]);
+      // The brand's Content rules: never a blocked domain; "only these" keeps its allowed ones
+      // and its own site.
+      const rules = await readSourceRules(ctx.brandId);
+      const own = rules.onlyAllowedDomains
+        ? (
+            await selectAll(() =>
+              supabaseAdmin
+                .from('brand_domains')
+                .select('domain')
+                .eq('brand_id', ctx.brandId)
+                .order('id'),
+            )
+          ).map((row) => row.domain)
+        : [];
+      const permitted = sourceAllowed(rules, own);
+      const classified = [];
       for (const d of domains) {
+        if (isCompetitor(d.domain) || !permitted(d.domain)) continue;
         const kind = c.classifySource(d, t);
-        if (!kind) continue;
-        found.push(
-          single(
-            kind,
-            d.domain,
-            'sources',
-            { id: d.domain, label: d.domain },
-            AI,
-            {
-              current: d.results,
-              previous: d.with_brand,
-              change: d.competitor_only,
-            },
-            { domain: d.domain, prompts: d.prompts, results: d.results },
-          ),
-        );
+        if (kind) classified.push({ d, kind });
       }
-      return cap(found, (x) => x.currentValue ?? 0);
+      // Only a site the brand can earn a place on raises one: a store, a
+      // retailer or a marketplace is a commercial deal, not content work
+      // (00579). One it had raised before is withdrawn, not resolved: nothing
+      // was solved. A site not read yet, or one the model doesn't know,
+      // raises nothing new and keeps what it had open.
+      const roles = classified.length
+        ? await readSiteRoles({
+            orgId: await ctx.organizationId(),
+            sites: classified.map(({ d }) => d.domain),
+          })
+        : new Map();
+      const found = [];
+      const held = [];
+      for (const { d, kind } of classified) {
+        const role = roles.get(d.domain) ?? 'unknown';
+        const candidate = single(
+          kind,
+          d.domain,
+          'sources',
+          { id: d.domain, label: d.domain },
+          AI,
+          {
+            current: d.results,
+            previous: d.with_brand,
+            change: d.competitor_only,
+          },
+          { domain: d.domain, prompts: d.prompts, results: d.results, role },
+        );
+        if (EARNABLE_ROLES.has(role)) found.push(candidate);
+        else if (role === 'commerce') held.push({ ...candidate, withdraw: true });
+        else held.push({ ...candidate, overflow: true });
+      }
+      const capped = cap(found, (x) => x.currentValue ?? 0);
+      await attachSourcePages(
+        ctx,
+        capped.filter((x) => !x.overflow),
+      );
+      return [...capped, ...held];
     },
   },
 
@@ -584,30 +851,55 @@ const FAMILIES = [
     requires: ['tracking'],
     kinds: ['page_citation_slipping', 'owned_page_citation_lost'],
     async run(ctx) {
-      const urls = await rpc('ae_owned_citations', {
-        p_brand_id: ctx.brandId,
-        p_cur_from: new Date(ctx.now.getTime() - t.windowDays * DAY_MS).toISOString(),
-        p_prev_from: new Date(ctx.now.getTime() - 2 * t.windowDays * DAY_MS).toISOString(),
-      });
-      const groups = {};
-      for (const u of urls) {
-        const kind = c.classifyOwnedPage(u, t);
-        if (kind) (groups[kind] ??= []).push(u);
-      }
-      return Object.entries(groups).map(([kind, rows]) =>
-        group(
-          kind,
-          'pages',
-          rows,
-          (u) => ({
-            id: u.url,
-            label: u.url,
-            before: u.prev_citations,
-            now: u.cur_citations,
-          }),
-          AI,
-        ),
+      const [urls, stopped] = await Promise.all([
+        rpc('ae_owned_citations', {
+          p_brand_id: ctx.brandId,
+          p_cur_from: new Date(ctx.now.getTime() - t.windowDays * DAY_MS).toISOString(),
+          p_prev_from: new Date(ctx.now.getTime() - 2 * t.windowDays * DAY_MS).toISOString(),
+        }),
+        stoppedOwnedPages(ctx),
+      ]);
+      // "Lost" is Citations › Decay's Stopped (#3648): a page cited 5 times on
+      // 3 days in a week, then not once in the last 7 tracking days. The
+      // week-on-week read keeps only "slipping", for pages not already lost.
+      const lost = new Set(stopped.map((p) => p.url));
+      const slipping = urls.filter(
+        (u) => !lost.has(u.url) && c.classifyOwnedPage(u, t) === 'page_citation_slipping',
       );
+      const found = [];
+      if (slipping.length > 0) {
+        found.push(
+          group(
+            'page_citation_slipping',
+            'pages',
+            slipping,
+            (u) => ({ id: u.url, label: u.url, before: u.prev_citations, now: u.cur_citations }),
+            AI,
+          ),
+        );
+      }
+      if (stopped.length > 0) {
+        found.push(
+          group(
+            'owned_page_citation_lost',
+            'pages',
+            stopped,
+            (p) => ({
+              id: p.url,
+              label: p.url,
+              before: p.peakCitations,
+              now: 0,
+              peakDay: p.peakDay,
+              lastCited: p.lastCited,
+              ...(p.prompts.length > 0 ? { prompts: p.prompts } : {}),
+              ...(p.platforms.length > 0 ? { platforms: p.platforms } : {}),
+              ...(p.citedInstead.length > 0 ? { citedInstead: p.citedInstead } : {}),
+            }),
+            AI,
+          ),
+        );
+      }
+      return found;
     },
   },
 
@@ -632,7 +924,15 @@ const FAMILIES = [
             kind,
             'queries',
             rows,
-            (q) => ({ id: q.query, label: q.query, prompts: q.prompts }),
+            // How many answers ran it, and how many of those name a
+            // competitor and not the brand, for the steps (AC queue 5).
+            (q) => ({
+              id: q.query,
+              label: q.query,
+              prompts: q.prompts,
+              answers: q.results,
+              competitorOnly: q.competitor_only,
+            }),
             AI,
           ),
         );
@@ -670,6 +970,14 @@ const FAMILIES = [
             impressions: q.cur_impressions,
             clicks: q.cur_clicks,
             prompt: String(texts.get(promptId) ?? '').slice(0, 160),
+            // For the steps (AC queue 5): the matched prompt, to read back as
+            // the brand's own and its Target URL; the average position; and
+            // last week's clicks, which a decline is measured against.
+            promptId: promptId ?? null,
+            position: Number.isFinite(Number(q.cur_position))
+              ? Math.round(Number(q.cur_position) * 10) / 10
+              : null,
+            prevClicks: q.prev_clicks ?? null,
           }),
           GSC,
         ),
@@ -795,8 +1103,9 @@ const FAMILIES = [
         p_from: since,
       });
       if (!candidates?.length) return [];
-      const [prompts, drafts] = await Promise.all([
+      const [prompts, texts, drafts] = await Promise.all([
         ctx.prompts(),
+        ctx.promptTexts(),
         selectAll(() =>
           supabaseAdmin
             .from('content_drafts')
@@ -820,8 +1129,17 @@ const FAMILIES = [
           'product_pages_to_optimize',
           'pages',
           products,
-          // The score only orders them.
-          ({ url, title, score: _score, ...figures }) => ({ id: url, label: title, ...figures }),
+          // The score only orders them. The prompts it is asked in most, by
+          // text, for the action's steps to name (AC queue 2).
+          ({ url, title, score: _score, promptIds, ...figures }) => ({
+            id: url,
+            label: title,
+            ...figures,
+            askedIn: promptIds
+              .map((id) => String(texts.get(id) ?? '').slice(0, 160))
+              .filter(Boolean)
+              .slice(0, PRODUCT_ASKED_IN),
+          }),
           AI,
         ),
       ];
@@ -834,7 +1152,7 @@ const FAMILIES = [
   {
     name: 'aiTrafficAlerts',
     requires: ['ai_traffic'],
-    kinds: ['ai_visits_weekly_drop', 'broken_citation_target'],
+    kinds: ['ai_visits_weekly_drop'],
     async run(ctx) {
       const found = [];
       const { cur, prev } = await ctx.weeklyVisits();
@@ -863,39 +1181,68 @@ const FAMILIES = [
         });
       }
 
-      // Each missing page with what AI visitors got and the working page to
-      // redirect it to; the snippet is the only source (§3.8b). A page AI
-      // answers cite counts from its first visit; any other needs
+      return found;
+    },
+  },
+
+  // Cited pages on the brand's site that are gone (F07). Two sources, one
+  // signal (its dedup key is its kind): the pages AI visitors landed on that
+  // answered 404 or 410, from the tracking snippet (AT-012, §3.8b), and the
+  // cited pages whose last site read answered 404 or 410 (#3523), so a brand
+  // without the snippet hears too. A page both found is told as the snippet
+  // saw it.
+  {
+    name: 'brokenCitationTargets',
+    requires: ['tracking'],
+    kinds: ['broken_citation_target'],
+    async run(ctx) {
+      // A page AI answers cite counts from its first visit; any other needs
       // brokenLinkMinVisits, so a single 404 visit from the public beacon,
       // stray or made up, raises no high-impact signal.
-      const broken = await ctx.brokenLinks();
+      const broken = ctx.sources?.has('ai_traffic') ? await ctx.brokenLinks() : null;
       const listed = Array.isArray(broken?.rows) ? broken.rows : [];
-      const rows = listed.filter(
+      const seen = listed.filter(
         (r) => (Number(r.citations) || 0) > 0 || (Number(r.visits) || 0) >= t.brokenLinkMinVisits,
       );
-      if (rows.length > 0) {
-        found.push({
-          ...group(
-            'broken_citation_target',
-            'pages',
-            rows,
-            (r) => ({
-              id: r.page,
-              label: r.page,
-              visits: Number(r.visits) || 0,
-              status: r.status,
-              citations: Number(r.citations) || 0,
-              redirectTo: r.target ?? null,
-            }),
-            AI,
-          ),
-          // The function's count covers every page past its row limit; once
+      const seenKeys = new Set(seen.map((r) => pagePath(r.page).toLowerCase()));
+
+      const { pages, live } = await ctx.citedPageReads();
+      const read = brokenFromSiteReads(pages, live).filter(
+        (r) => !seenKeys.has(r.page.toLowerCase()),
+      );
+
+      const rows = [
+        ...seen.map((r) => ({
+          id: r.page,
+          label: r.page,
+          visits: Number(r.visits) || 0,
+          status: r.status,
+          citations: Number(r.citations) || 0,
+          redirectTo: r.target ?? null,
+        })),
+        ...read.map((r) => ({
+          id: r.page,
+          label: r.page,
+          visits: 0,
+          status: String(r.status),
+          citations: r.citations,
+          redirectTo: r.target,
+          // Not seen by AI visitors: the last read of the page found it gone.
+          foundBy: 'site_read',
+        })),
+      ];
+      if (rows.length === 0) return [];
+      return [
+        {
+          ...group('broken_citation_target', 'pages', rows, (r) => r, AI),
+          // The snippet's count covers every page past its row limit; once
           // the filter drops some, the pages kept are the count.
           currentValue:
-            rows.length === listed.length ? Number(broken.count) || rows.length : rows.length,
-        });
-      }
-      return found;
+            (seen.length === listed.length && broken
+              ? Number(broken.count) || seen.length
+              : seen.length) + read.length,
+        },
+      ];
     },
   },
 
@@ -1097,6 +1444,33 @@ const FAMILIES = [
       return found;
     },
   },
+  // Ads Phase 1 P4: Google spend rising on prompts AI already picks the brand
+  // for (lib/ads/paid-watch.js). `google_ads` is a source only while Ads is on.
+  {
+    name: 'ads',
+    requires: ['tracking', 'google_ads'],
+    kinds: ['paid_overlap'],
+    async run(ctx) {
+      const rows = await readPaidWatch(ctx.brandId, { now: ctx.now });
+      if (rows.length === 0) return [];
+      return [
+        group(
+          'paid_overlap',
+          'prompts',
+          rows,
+          (r) => ({
+            id: r.promptId,
+            label: r.text,
+            spend: r.spend,
+            previousSpend: r.previousSpend,
+            clicks: r.clicks,
+            terms: r.terms,
+          }),
+          GOOGLE_ADS,
+        ),
+      ];
+    },
+  },
 ];
 
 /** Every kind a library family can emit — what the registry checks against. */
@@ -1113,22 +1487,28 @@ export class DataNotWhole extends Error {}
  * Run every family the brand has the data for.
  *
  * `overflow` holds findings still detected but past their kind's cap. They
- * are not written as new signals; they keep open ones open.
+ * are not written as new signals; they keep open ones open. `withdrawn`
+ * holds findings that should never have been raised (a store's site, for
+ * the source signals): their open signals are withdrawn.
  *
- * @returns {Promise<{ candidates: object[], overflow: object[], unreadKinds: Set<string> }>}
+ * @returns {Promise<{ candidates: object[], overflow: object[], withdrawn: object[], unreadKinds: Set<string> }>}
  */
 export async function libraryCandidates(brandId, { now = new Date(), sources } = {}) {
   const available = sources ?? (await resolveBrandSources(brandId));
   const ctx = context(brandId, now, available);
   const candidates = [];
   const overflow = [];
+  const withdrawn = [];
   const unreadKinds = new Set();
 
   for (const family of FAMILIES) {
     if (!family.requires.every((s) => available.has(s))) continue;
     try {
       for (const found of await family.run(ctx)) {
-        if (found.overflow) {
+        if (found.withdraw) {
+          const { withdraw: _, ...candidate } = found;
+          withdrawn.push(candidate);
+        } else if (found.overflow) {
           const { overflow: _, ...candidate } = found;
           overflow.push(candidate);
         } else {
@@ -1148,7 +1528,7 @@ export async function libraryCandidates(brandId, { now = new Date(), sources } =
       }
     }
   }
-  return { candidates, overflow, unreadKinds };
+  return { candidates, overflow, withdrawn, unreadKinds };
 }
 
 export { FAMILIES as LIBRARY_FAMILIES };

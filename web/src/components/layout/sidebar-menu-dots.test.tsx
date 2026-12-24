@@ -3,17 +3,26 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
-import type { MenuState } from '@/lib/menu-dots';
+import type { DotArea, MenuState } from '@/lib/menu-dots';
+
+// Background reads run at once here; in the browser they wait for idle (lib/when-idle).
+vi.mock('@/lib/when-idle', () => ({
+  whenIdle: (run: () => void) => {
+    run();
+    return () => {};
+  },
+}));
 
 /**
- * The simplified menu's dots and the Action Center's count (SIMPLE_NAV,
- * PR 13), on the real menus: green "New results" and yellow "Needs you" on
- * the entries, on a closed submenu's or an icon's item, on a folded group's
- * title; never colour alone. One read per brand, again only once it is 5
- * minutes old. Yellow for admins and managers only, none off the menu, and
- * nothing at all without the flag.
+ * The menu's dots, on the real menus: green "New results" and yellow "Needs
+ * you" on each item, its own or the strongest of its pages', and on the icon
+ * when collapsed; never colour alone, no words beside them and no counts.
+ * One read per brand, again only once it is 5 minutes old. Yellow for admins
+ * and managers only, and none off the menu.
  */
 
+// Settings' dots, for the sidebar's Settings menu: a server read, none here.
+vi.mock('@/lib/actions/settings-state', () => ({ getSettingsState: async () => null }));
 vi.mock('next/image', () => ({
   default: ({ alt }: { alt: string }) => <span data-image={alt} />,
 }));
@@ -22,7 +31,7 @@ vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams()
 const nav = vi.hoisted(() => ({ pathname: '/dashboard/action-center/today' }));
 vi.mock('@/i18n/navigation', () => ({
   usePathname: () => nav.pathname,
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), prefetch: vi.fn() }),
   Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...rest}>
       {children}
@@ -40,7 +49,7 @@ vi.mock('@/hooks/use-feature-gate', () => ({
 }));
 vi.mock('@/hooks/use-agent-key-status', () => ({ useAgentKeyStatus: () => 'configured' }));
 vi.mock('@/lib/actions/chat-prefs', () => ({
-  saveChatRailOpen: vi.fn(async () => ({ ok: true })),
+  saveChatMenuOpen: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/components/layout/brand-switcher', () => ({ BrandSwitcher: () => null }));
 vi.mock('@/components/layout/user-profile-nav-item', () => ({ UserProfileNavItem: () => null }));
@@ -77,7 +86,6 @@ function afterNight(): MenuState {
     newActionAt: '2026-11-11T04:00:00.000Z',
     newOpportunityAt: '2026-11-11T04:30:00.000Z',
     traffic: { connectedAt: null },
-    openActions: 3,
     navSeen: {
       insights: BEFORE,
       mentions: BEFORE,
@@ -143,10 +151,6 @@ async function render({ role = 'manager', hidden = [], demo = false, mobile = fa
 }
 
 const link = (href: string) => container.querySelector<HTMLAnchorElement>(`a[href="${href}"]`);
-const parent = (href: string) =>
-  container.querySelector<HTMLButtonElement>(`button[data-submenu="${href}"]`);
-const groupHeader = (title: string) =>
-  container.querySelector<HTMLButtonElement>(`button[data-nav-group="${title}"]`);
 const dotIn = (el: Element | null) =>
   el?.querySelector<HTMLElement>('[data-menu-dot]')?.dataset.menuDot ?? null;
 /** Every entry with a dot, as its route and colour. */
@@ -154,14 +158,28 @@ const dotted = (scope: ParentNode = container) =>
   Object.fromEntries(
     [...scope.querySelectorAll<HTMLElement>('[data-menu-dot]')].map((dot) => [
       dot.closest('a')?.getAttribute('href') ??
-        dot.closest('button')?.dataset.submenu ??
-        dot.closest('button')?.dataset.navGroup,
+        dot.closest<HTMLElement>('[data-nav-group]')?.dataset.navGroup,
       dot.dataset.menuDot,
     ]),
   );
+/** After the night, these pages opened since: their dots are out. */
+function seenSince(...areas: string[]): MenuState {
+  const night = afterNight();
+  const later = '2026-11-11T05:00:00.000Z';
+  return {
+    ...night,
+    navSeen: { ...night.navSeen, ...Object.fromEntries(areas.map((area) => [area, later])) },
+  };
+}
+/** A fresh mount, the store's read dropped: the next render reads again. */
+function remount() {
+  act(() => root.unmount());
+  useMenuStateStore.setState({ read: null, pending: null });
+  root = createRoot(container);
+}
 
 describe('the dots after a nightly run', () => {
-  it('reads the brand’s state once, for the areas on the menu and the count', async () => {
+  it('reads the brand’s state once, for the areas on the menu', async () => {
     await render();
     expect(getMenuState).toHaveBeenCalledTimes(1);
     expect(getMenuState).toHaveBeenCalledWith(BRAND, {
@@ -179,74 +197,86 @@ describe('the dots after a nightly run', () => {
         'agents',
         'audit',
       ],
-      count: true,
       waiting: true,
       red: true,
     });
   });
 
-  it('shows green on what has new results and yellow on what needs you', async () => {
+  it('shows green on what has new results and yellow on what needs you, on the items', async () => {
+    // Off every area, so each is closed and carries its pages' dot.
+    nav.pathname = '/dashboard/reports';
     await render();
     expect(dotted()).toEqual({
-      '/dashboard/action-center/actions': 'yellow',
-      '/dashboard/prompts/tracked': 'green',
-      '/dashboard/prompts/suggestions': 'yellow',
+      // Prompt Suggestions' yellow over Tracked Prompts' green.
+      '/dashboard/prompts': 'yellow',
       '/dashboard/insights': 'green',
-      '/dashboard/mentions': 'green',
-      '/dashboard/citations': 'green',
       '/dashboard/traffic': 'yellow',
+      '/dashboard/action-center': 'yellow',
       '/dashboard/content': 'yellow',
     });
   });
 
-  it('turns Tracked Prompts yellow while prompts wait for a spot (PR 16)', async () => {
-    menu.state = { ...afterNight(), waitingPrompts: 2 };
+  it('moves an open area’s dot to its pages under it', async () => {
     await render();
-    expect(dotted()['/dashboard/prompts/tracked']).toBe('yellow');
+    // The Action Center, shown, is open: its pages carry the dots.
+    expect(dotIn(link('/dashboard/action-center'))).toBeNull();
+    const pages = container.querySelector('[data-nav-pages="/dashboard/action-center"]')!;
+    expect(Object.values(dotted(pages))).toContain('yellow');
+  });
+
+  it('turns Prompts yellow while prompts wait (plan full) (PR 16)', async () => {
+    // Suggestions seen: Tracked Prompts' green alone lights Prompts.
+    menu.state = seenSince('prompts/suggestions');
+    await render();
+    expect(dotIn(link('/dashboard/prompts'))).toBe('green');
+    remount();
+    menu.state = { ...seenSince('prompts/suggestions'), waitingPrompts: 2 };
+    await render();
+    expect(dotIn(link('/dashboard/prompts'))).toBe('yellow');
     expect(
-      link('/dashboard/prompts/tracked')!.querySelector('[data-menu-dot]')!.getAttribute('title'),
+      link('/dashboard/prompts')!.querySelector('[data-menu-dot]')!.getAttribute('title'),
     ).toBe('Needs you');
   });
 
   it('says each in words on hover and to screen readers, never colour alone', async () => {
     await render();
-    const green = link('/dashboard/mentions')!.querySelector('[data-menu-dot]')!;
+    const green = link('/dashboard/insights')!.querySelector('[data-menu-dot]')!;
     expect(green.getAttribute('role')).toBe('img');
     expect(green.getAttribute('aria-label')).toBe('New results');
     expect(green.getAttribute('title')).toBe('New results');
-    const yellow = link('/dashboard/prompts/suggestions')!.querySelector('[data-menu-dot]')!;
+    const yellow = link('/dashboard/prompts')!.querySelector('[data-menu-dot]')!;
     expect(yellow.getAttribute('aria-label')).toBe('Needs you');
     expect(yellow.getAttribute('title')).toBe('Needs you');
   });
 
-  it('says "New results" beside Visibility, and counts the open actions on the Action Center', async () => {
+  it('shows dots alone: no words beside Visibility, no count, none on a group’s title', async () => {
+    nav.pathname = '/dashboard/reports';
     await render();
-    expect(parent('/dashboard/insights')?.textContent).toBe('VisibilityNew results');
-    expect(dotIn(parent('/dashboard/insights'))).toBe('green');
-    const count = parent('/dashboard/action-center')!.querySelector('[data-open-actions]')!;
-    expect(count.textContent).toBe('33 open actions, unassigned or yours');
-    expect(count.getAttribute('title')).toBe('3 open actions, unassigned or yours');
-    // An open submenu leaves its dots on its entries.
-    expect(dotIn(parent('/dashboard/prompts'))).toBeNull();
+    expect(link('/dashboard/insights')!.textContent).toBe('Visibility');
+    expect(dotIn(link('/dashboard/insights'))).toBe('green');
+    // Owner's feedback (14 Nov): its dots say what is new or waiting, not a number.
+    expect(link('/dashboard/action-center')!.textContent).toBe('Action Center');
+    expect(dotIn(link('/dashboard/action-center'))).toBe('yellow');
+    expect(container.querySelector('[data-nav-group] [data-menu-dot]')).toBeNull();
   });
 
-  it('puts a closed submenu’s strongest dot on its icon, yellow over green', async () => {
+  it('gives an item the strongest dot of its pages, yellow over green, beside its name', async () => {
     await render();
-    await act(async () => parent('/dashboard/prompts')!.click());
-    expect(dotIn(parent('/dashboard/prompts'))).toBe('yellow');
-    await act(async () => parent('/dashboard/insights')!.click());
-    expect(dotIn(parent('/dashboard/insights'))).toBe('green');
-    expect(parent('/dashboard/insights')?.className).toContain('relative');
-  });
-
-  it('puts a folded group’s dot on its title', async () => {
-    await render();
-    expect(dotIn(groupHeader('More'))).toBeNull();
-    await act(async () => groupHeader('More')!.click());
-    expect(dotIn(groupHeader('More'))).toBe('yellow');
-    expect(groupHeader('More')?.querySelector('[data-menu-dot]')?.getAttribute('aria-label')).toBe(
-      'Needs you',
+    const prompts = () => link('/dashboard/prompts')!.querySelector<HTMLElement>('[data-menu-dot]');
+    expect(prompts()?.dataset.menuDot).toBe('yellow');
+    // Beside the name, not on the icon (that is for icons alone).
+    expect(prompts()?.className).not.toContain('absolute');
+    // Suggestions opened: Tracked Prompts' green is left.
+    await act(async () =>
+      useMenuStateStore
+        .getState()
+        .markOpened(BRAND, 'prompts/suggestions', new Date().toISOString()),
     );
+    expect(prompts()?.dataset.menuDot).toBe('green');
+    await act(async () =>
+      useMenuStateStore.getState().markOpened(BRAND, 'prompts/tracked', new Date().toISOString()),
+    );
+    expect(prompts()).toBeNull();
   });
 
   it('draws red with a "!" and grey pulsing, each saying why, on the entry and the icon', async () => {
@@ -279,6 +309,29 @@ describe('the dots after a nightly run', () => {
     expect(link('/dashboard/audit')?.getAttribute('aria-label')).toBe('Audit, Needs attention');
   });
 
+  it('draws tracking under way as a grey ring, "Sent · waiting for answers", apart from other work', async () => {
+    menu.state = {
+      ...seenSince('insights', 'mentions', 'citations', 'prompts/tracked'),
+      working: { insights: 'trackingRunning', 'content/editor': 'writing' },
+    };
+    await render({ role: 'analyst' });
+    const waiting = container.querySelector<HTMLElement>('[data-dot-waiting]')!;
+    expect(waiting.dataset.menuDot).toBe('grey');
+    expect(waiting.getAttribute('aria-label')).toBe('Sent · waiting for answers');
+    expect(waiting.getAttribute('title')).toBe('Sent · waiting for answers');
+    // A ring, not grey's filled dot, and still for less motion.
+    expect(waiting.className).toContain('border-2');
+    expect(waiting.className).not.toContain('bg-neutral-500');
+    expect(waiting.className).toContain('motion-reduce:animate-none');
+    // Grey's other work keeps its dot and words.
+    const working = [
+      ...container.querySelectorAll<HTMLElement>('[data-menu-dot="grey"]:not([data-dot-waiting])'),
+    ];
+    expect(working.map((dot) => dot.getAttribute('aria-label'))).toContain(
+      'Working on it: the Content Agent is writing a page',
+    );
+  });
+
   it('puts them on the icons when collapsed, the item named with its dot', async () => {
     useSidebarStore.setState({ isCollapsed: true });
     await render();
@@ -290,20 +343,24 @@ describe('the dots after a nightly run', () => {
       'Action Center, Needs you',
     );
     expect(link('/dashboard/traffic')?.getAttribute('aria-label')).toBe(
-      'AI Referral Traffic, Needs you',
+      'AI Traffic & Revenue, Needs you',
     );
-    expect(link('/dashboard/audit')?.getAttribute('aria-label')).toBeNull();
-    // No count on an icon.
-    expect(container.querySelector('[data-open-actions]')).toBeNull();
+    // An icon without a dot is named plainly (UX audit CH-01).
+    expect(link('/dashboard/audit')?.getAttribute('aria-label')).toBe('Audit');
   });
 
-  it('clears a dot at once when its page is opened here', async () => {
+  it('clears a dot at once when its pages are opened here', async () => {
     await render();
-    await act(async () =>
-      useMenuStateStore.getState().markOpened(BRAND, 'mentions', new Date().toISOString()),
-    );
-    expect(dotIn(link('/dashboard/mentions'))).toBeNull();
-    expect(dotIn(link('/dashboard/citations'))).toBe('green');
+    const opened = (area: DotArea) =>
+      act(async () =>
+        useMenuStateStore.getState().markOpened(BRAND, area, new Date().toISOString()),
+      );
+    await opened('mentions');
+    // Overview and Citations still have new results.
+    expect(dotIn(link('/dashboard/insights'))).toBe('green');
+    await opened('insights');
+    await opened('citations');
+    expect(dotIn(link('/dashboard/insights'))).toBeNull();
   });
 
   it('reads again on a page change only once the read is 5 minutes old, or on a brand switch', async () => {
@@ -333,9 +390,10 @@ describe('the dots after a nightly run', () => {
       'menu_dot_shown',
       { area: 'mentions', colour: 'green', collapsed: false },
     ]);
-    await act(async () => link('/dashboard/mentions')!.click());
+    // Visibility's dot is its first page's with new results: Overview's.
+    await act(async () => link('/dashboard/insights')!.click());
     expect(track).toHaveBeenCalledWith('menu_dot_clicked', {
-      area: 'mentions',
+      area: 'insights',
       colour: 'green',
       collapsed: false,
     });
@@ -346,10 +404,8 @@ describe('who sees which dot', () => {
   it('shows a member the green ones alone, and reads nothing only yellow would use', async () => {
     await render({ role: 'analyst' });
     expect(dotted()).toEqual({
-      '/dashboard/prompts/tracked': 'green',
+      '/dashboard/prompts': 'green',
       '/dashboard/insights': 'green',
-      '/dashboard/mentions': 'green',
-      '/dashboard/citations': 'green',
     });
     expect(getMenuState).toHaveBeenCalledWith(BRAND, {
       // No Library: it is only ever red, and red is for admins and managers.
@@ -363,7 +419,6 @@ describe('who sees which dot', () => {
         'agents',
         'audit',
       ],
-      count: true,
       waiting: false,
       red: false,
     });
@@ -371,20 +426,24 @@ describe('who sees which dot', () => {
 
   it('shows the demo brand the green ones alone', async () => {
     await render({ demo: true });
-    expect(Object.values(dotted())).toEqual(['green', 'green', 'green', 'green']);
+    expect(Object.values(dotted())).toEqual(['green', 'green']);
   });
 
-  it('shows no dot for a section off the person’s menu, on itself or its parent', async () => {
+  it('shows no dot for a section off the person’s menu, on itself or its item', async () => {
+    // Mentions' green would be Visibility's only dot, Content's yellow Content's.
+    menu.state = seenSince('insights', 'citations', 'action-center/actions');
+    await render();
+    expect(dotIn(link('/dashboard/insights'))).toBe('green');
+    remount();
     await render({ hidden: ['mentions', 'content'] });
-    expect(link('/dashboard/mentions')).toBeNull();
-    await act(async () => groupHeader('More')!.click());
-    expect(dotIn(groupHeader('More'))).toBeNull();
-    expect(dotIn(link('/dashboard/citations'))).toBe('green');
+    expect(link('/dashboard/content')).toBeNull();
+    expect(dotIn(link('/dashboard/insights'))).toBeNull();
+    expect(dotIn(link('/dashboard/action-center'))).toBeNull();
   });
 });
 
 describe('the mobile menu', () => {
-  it('shows the same dots on its entries, "New results" by Visibility and the count', async () => {
+  it('shows the same dots on its entries, "New results" by Visibility, and no count', async () => {
     await render({ mobile: true });
     await act(async () =>
       container
@@ -405,6 +464,8 @@ describe('the mobile menu', () => {
     expect(sheet.querySelector('a[href="/dashboard/insights"]')?.textContent).toContain(
       'New results',
     );
-    expect(sheet.querySelector('[data-open-actions]')?.textContent).toContain('3');
+    expect(sheet.querySelector('a[href="/dashboard/action-center"]')?.textContent).toBe(
+      'Action Center',
+    );
   });
 });

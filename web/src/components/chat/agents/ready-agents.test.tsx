@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../messages/en.json';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
-import type { PresetLock } from '@/lib/chat/agents/catalog';
+import { AGENT_PRESETS, type AgentPreset, type PresetLock } from '@/lib/chat/agents/catalog';
 import { NOW, listResult } from '@/lib/chat/testing/agent-fixtures';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { Brand } from '@/types';
@@ -61,18 +61,28 @@ let root: Root;
 const fetchMock = vi.fn(async () => Response.json({ ok: true, ...listResult([]) }));
 
 async function settle() {
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  // A menu moves the focus a frame after it opens or closes: wait for that frame too.
+  await act(
+    async () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0))),
+  );
 }
 async function render(
   role: TeamRole = 'manager',
   locks: Record<string, PresetLock> = {},
   workAreas: string[] = [],
+  presets?: readonly AgentPreset[],
 ) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <RoleProvider role={role}>
-          <AgentCenter locks={locks} workAreas={workAreas} now={NOW} timeZone="UTC" />
+          <AgentCenter
+            locks={locks}
+            workAreas={workAreas}
+            presets={presets}
+            now={NOW}
+            timeZone="UTC"
+          />
         </RoleProvider>
       </NextIntlClientProvider>,
     );
@@ -137,7 +147,7 @@ afterEach(() => {
 });
 
 describe('Ready to use', () => {
-  it('shows the eight launch agents first, then the ready packs, then the Soon ones', async () => {
+  it('shows the eight launch agents first, then the ready packs, and no Soon ones (UX-16)', async () => {
     await render();
     const shown = cards();
     expect(shown.slice(0, 8).map((c) => c.getAttribute('data-preset'))).toEqual([
@@ -151,15 +161,55 @@ describe('Ready to use', () => {
       'brand-facts-guardian',
     ]);
     // Fan-out Gap Filler, Prompt Portfolio Manager and Onboarding & Help, the next core
-    // agents ready, then the packs.
+    // agents ready, then the packs, Content Plan Builder, Seasonal Prompt Planner and
+    // AI Traffic → Signups among them.
     expect(shown[8].getAttribute('data-preset')).toBe('fanout-gap-filler');
     expect(shown[9].getAttribute('data-preset')).toBe('prompt-portfolio');
     expect(shown[10].getAttribute('data-preset')).toBe('onboarding-help');
-    expect(shown.slice(8, 21).every((c) => c.getAttribute('data-status') === 'ready')).toBe(true);
-    expect(shown.slice(21).every((c) => c.getAttribute('data-status') === 'soon')).toBe(true);
-    expect(shown).toHaveLength(39);
+    expect(shown.every((c) => c.getAttribute('data-status') === 'ready')).toBe(true);
+    // Not the AEO Operator: the browser reads CHAT_OPERATOR off, and the page hands it in when on.
+    expect(shown).toHaveLength(29);
+    expect(ids()).not.toContain('aeo-operator');
     // No brand on screen and no work areas: nothing is marked.
     expect(all('[data-slot="preset-fit"]')).toHaveLength(0);
+  });
+
+  it('shows the Paid Opportunity agent only when the page hands it in (Ads on)', async () => {
+    await render();
+    expect(ids()).not.toContain('paid-opportunity');
+    await render('manager', {}, [], AGENT_PRESETS);
+    expect(card('paid-opportunity').querySelector('[data-slot="agent-formula"]')?.textContent).toBe(
+      '/earn-or-pay/paid-overlap/ad-draftsAuto, ask before changes',
+    );
+  });
+
+  it('shows the AEO Operator ready, weekdays at 07:00, with its Growth lock, when the page hands it in', async () => {
+    // CHAT_OPERATOR on for the workspace: the page hands the whole catalog in.
+    await render(
+      'manager',
+      { 'aeo-operator': { kind: 'plan', plan: 'Growth', current: 'Starter' } },
+      [],
+      AGENT_PRESETS,
+    );
+    const operator = card('aeo-operator');
+    expect(operator.getAttribute('data-status')).toBe('ready');
+    expect(operator.querySelector('h3')?.textContent).toBe('AEO Operator');
+    expect(operator.querySelector('[data-slot="agent-formula"]')?.textContent).toBe(
+      '/operatorAuto, ask before changes',
+    );
+    expect(operator.querySelector('[data-cell="trigger"]')?.textContent).toBe(
+      'TriggerWeekdays 07:00',
+    );
+    expect(operator.querySelector('[data-slot="preset-soon"]')).toBeNull();
+    const lock = operator.querySelector<HTMLElement>('[data-slot="preset-lock"]')!;
+    expect(lock.textContent).toBe('Needs Growth · you’re on Starter');
+    // No mode to fall back on: it is Growth's whatever its mode.
+    expect(lock.title).toBe('The AEO Operator runs other agents, which needs Growth');
+    expect(operator.querySelector('[data-action="agents.usePreset"]')?.getAttribute('href')).toBe(
+      '/dashboard/agents/new?preset=aeo-operator',
+    );
+    // Among the ready ones, after Onboarding & Help and Localization, as the catalog orders them.
+    expect(ids().indexOf('aeo-operator')).toBe(ids().indexOf('localization') + 1);
   });
 
   it('gives a ready card its line, skills, mode and triggers, and Use this agent into New agent', async () => {
@@ -184,7 +234,15 @@ describe('Ready to use', () => {
     expect(card('ready-to-publish').querySelector('[data-cell="trigger"]')?.textContent).toBe(
       'TriggerManual only',
     );
-    expect(action('agents.usePreset')).toHaveLength(21);
+    // Localization (00558): /translate on each page that goes live in the brand's CMS.
+    expect(card('localization').querySelector('[data-cell="trigger"]')?.textContent).toBe(
+      'TriggerWhen a page is published',
+    );
+    // Shopping Readiness (00558): /shopping on each catalog sync that changes products.
+    expect(card('shopping-readiness').querySelector('[data-cell="trigger"]')?.textContent).toBe(
+      'TriggerWhen the catalog syncs',
+    );
+    expect(action('agents.usePreset')).toHaveLength(29);
 
     // Fan-out Gap Filler: its skills on Mondays, in its mode.
     const added = card('fanout-gap-filler');
@@ -215,21 +273,35 @@ describe('Ready to use', () => {
     expect(portfolio.querySelector('[data-action="agents.usePreset"]')?.getAttribute('href')).toBe(
       '/dashboard/agents/new?preset=prompt-portfolio',
     );
+
+    // The packs' three made ready: each its own skill, on its schedule; Seasonal asks first, as Prompt Portfolio does.
+    for (const [id, formula, trigger] of [
+      ['content-plan-builder', '/content-planAuto, ask before changes', 'TriggerEvery Mon 09:00'],
+      ['seasonal-prompt-planner', '/seasonalAsk me first', null],
+      ['ai-traffic-signups', '/trafficAuto, ask before changes', 'TriggerEvery Mon 09:00'],
+    ] as const) {
+      const ready = card(id);
+      expect(ready.getAttribute('data-status'), id).toBe('ready');
+      expect(ready.querySelector('[data-slot="agent-formula"]')?.textContent, id).toBe(formula);
+      if (trigger) {
+        expect(ready.querySelector('[data-cell="trigger"]')?.textContent, id).toBe(trigger);
+      }
+      expect(ready.querySelector('[data-slot="preset-soon"]'), id).toBeNull();
+      expect(ready.querySelector('[data-action="agents.usePreset"]')?.getAttribute('href')).toBe(
+        `/dashboard/agents/new?preset=${id}`,
+      );
+    }
   });
 
-  it('says what a Soon card waits for, and opens nothing from it', async () => {
+  it('lists no agent still to come: a Soon preset stays in the catalog, off the list (UX-16)', async () => {
     await render();
-    const localization = card('localization');
-    expect(localization.querySelector('[data-slot="preset-soon"]')?.textContent).toBe(
-      'SoonNeeds a page-published trigger',
-    );
-    expect(localization.querySelector('a')).toBeNull();
-    expect(localization.querySelector('button')).toBeNull();
-    expect(card('aeo-operator').textContent).toContain('Needs sub-agents');
-    expect(card('revenue-attribution').textContent).toContain('Needs HubSpot');
-    for (const soon of cards().filter((c) => c.getAttribute('data-status') === 'soon')) {
-      expect(soon.querySelector('[data-action="agents.usePreset"]')).toBeNull();
-    }
+    expect(container.querySelector('[data-preset="ticket-loop"]')).toBeNull();
+    expect(container.querySelector('[data-preset="revenue-attribution"]')).toBeNull();
+    expect(container.querySelector('[data-slot="preset-soon"]')).toBeNull();
+    expect(container.textContent).not.toContain('Soon');
+    expect(container.textContent).not.toContain('Needs HubSpot');
+    // The AEO Operator is ready, and shown only while it is on.
+    expect(container.querySelector('[data-preset="aeo-operator"]')).toBeNull();
   });
 
   it('shows the plan a mode needs where the workspace’s plan keeps it closed', async () => {
@@ -310,20 +382,14 @@ describe('Ready to use', () => {
     expect(header('goal').getAttribute('aria-expanded')).toBe('false');
     expect(header('goal').textContent).toBe('Goal: Reporting');
     expect(header('goal').getAttribute('data-picked')).toBe('reporting');
-    expect(ids()).toEqual([
-      'weekly-report',
-      'ceo-brief',
-      'revenue-attribution',
-      'agency-reporter',
-      'ai-traffic-signups',
-    ]);
+    expect(ids()).toEqual(['weekly-report', 'agency-reporter', 'ceo-brief', 'ai-traffic-signups']);
 
     await click(header('goal'));
     expect(option('Reporting').getAttribute('aria-checked')).toBe('true');
     await click(option('All'));
     expect(header('goal').textContent).toBe('Goal');
     expect(header('goal').getAttribute('data-picked')).toBeNull();
-    expect(cards()).toHaveLength(39);
+    expect(cards()).toHaveLength(29);
   });
 
   it('opens one panel at a time, and closes it with Escape or a click outside', async () => {
@@ -350,7 +416,7 @@ describe('Ready to use', () => {
     expect(panels()).toHaveLength(0);
     expect(header('businessType').getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(header('businessType'));
-    expect(cards()).toHaveLength(39);
+    expect(cards()).toHaveLength(29);
 
     // A click outside closes it too.
     await click(header('role'));
@@ -363,7 +429,7 @@ describe('Ready to use', () => {
     await settle();
     expect(panels()).toHaveLength(0);
     expect(header('role').getAttribute('aria-expanded')).toBe('false');
-    expect(cards()).toHaveLength(39);
+    expect(cards()).toHaveLength(29);
   });
 
   it('works with the keyboard: the arrow keys open a header and move through its options', async () => {
@@ -399,10 +465,7 @@ describe('Ready to use', () => {
 
     await pick('businessType', 'B2C');
     expect(header('businessType').textContent).toBe('Business type: B2C');
-    expect(ids()).toEqual(['social-proof-pages', 'reviews-ugc-watch', 'local-store-locator']);
-    expect(card('reviews-ugc-watch').textContent).toContain(
-      'Needs review site data and Reddit and YouTube',
-    );
+    expect(ids()).toEqual(['social-proof-pages']);
     // Two filters at once keep what both match, and the row names both.
     await pick('goal', 'Content');
     expect(ids()).toEqual(['social-proof-pages']);
@@ -425,10 +488,11 @@ describe('Ready to use', () => {
   it('puts the agents for the brand’s site type and the person’s work areas first, marked', async () => {
     onBrand('b2b');
     await render('manager', {}, ['product', 'content']);
-    expect(ids().slice(0, 5)).toEqual([
+    expect(ids().slice(0, 6)).toEqual([
       'content-freshness',
       'alternatives-comparison-pages',
       'integration-questions',
+      'content-plan-builder',
       'unmet-needs-miner',
       'visibility-watch',
     ]);
@@ -436,15 +500,10 @@ describe('Ready to use', () => {
     expect(fit('alternatives-comparison-pages')).toBe('For your site type');
     expect(fit('unmet-needs-miner')).toBe('For your role');
     expect(fit('content-freshness')).toBe('For your role');
+    expect(fit('content-plan-builder')).toBe('For your role');
     expect(fit('visibility-watch')).toBeUndefined();
     expect(fit('product-answer-pages')).toBeUndefined();
-    // The Soon ones still come last, theirs first among them.
-    const soon = cards().filter((c) => c.getAttribute('data-status') === 'soon');
-    expect(soon.slice(0, 2).map((c) => c.getAttribute('data-preset'))).toEqual([
-      'review-site-presence',
-      'content-plan-builder',
-    ]);
-    expect(cards()).toHaveLength(39);
+    expect(cards()).toHaveLength(29);
   });
 
   it('reads a brand without a site type as its guess, and an e-commerce brand gets its pack', async () => {
@@ -493,5 +552,87 @@ describe('Ready to use', () => {
     } finally {
       delete (HTMLElement.prototype as { scrollIntoView?: unknown }).scrollIntoView;
     }
+  });
+});
+
+// Three agents to begin with, by the brand's site type, above the list (start-here.ts).
+describe('Ready to use › Start here', () => {
+  const row = () => container.querySelector<HTMLElement>('[data-slot="start-here"]');
+  const starts = () =>
+    all('[data-slot="start-here-card"]').map((c) => c.getAttribute('data-start-here'));
+  const start = (id: string) => container.querySelector<HTMLElement>(`[data-start-here="${id}"]`)!;
+
+  it('shows the e-commerce three above the filters, and leaves the list as it was', async () => {
+    onBrand('ecommerce');
+    await render();
+    expect(row()?.textContent).toContain('Start here');
+    expect(starts()).toEqual([
+      'product-answer-pages',
+      'seasonal-prompt-planner',
+      'competitor-watch',
+    ]);
+    // Above the filters; the full list below keeps every card and its order.
+    const filters = container.querySelector('[data-slot="ready-filters"]')!;
+    expect(row()!.compareDocumentPosition(filters) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(cards()).toHaveLength(29);
+    expect(ids()[0]).toBe('product-answer-pages');
+  });
+
+  it('gives each its name, line, a link to its card and Use this agent', async () => {
+    onBrand('b2b');
+    await render();
+    expect(starts()).toEqual([
+      'alternatives-comparison-pages',
+      'integration-questions',
+      'competitor-watch',
+    ]);
+    const first = start('alternatives-comparison-pages');
+    const preset = messages.chatAgents.presets['alternatives-comparison-pages'];
+    // The name gets the card's room; what the agent does is on its full card.
+    const open = first.querySelector<HTMLElement>('[data-action="agents.startHereOpen"]')!;
+    expect(open.textContent).toBe(preset.name);
+    expect(open.getAttribute('href')).toBe('#preset-alternatives-comparison-pages');
+    expect(open.getAttribute('title')).toBe(preset.description);
+    expect(open.className).toContain('line-clamp-2');
+    // A short label, so it doesn't take the name's room; its full name for screen readers.
+    const use = first.querySelector<HTMLElement>('[data-action="agents.startHereUse"]')!;
+    expect(use.getAttribute('href')).toBe(
+      '/dashboard/agents/new?preset=alternatives-comparison-pages',
+    );
+    expect(use.textContent).toBe('Use');
+    expect(use.getAttribute('aria-label')).toBe(`Use this agent: ${preset.name}`);
+    // Why these three, behind the (i).
+    expect(row()?.querySelector('[data-slot="info-tip"]')?.getAttribute('aria-label')).toBe(
+      'Why these agents',
+    );
+    expect(row()?.textContent).toContain('Picked for your site type, B2B');
+  });
+
+  it('offers Use this agent to Admins and Managers only, as the full cards do', async () => {
+    onBrand('b2c');
+    // A mode the plan keeps closed: still usable, on a mode the plan has.
+    await render('manager', {
+      'brand-facts-guardian': { kind: 'plan', plan: 'Growth', current: 'Starter' },
+    });
+    expect(starts()).toEqual(['social-proof-pages', 'brand-facts-guardian', 'citation-winback']);
+    expect(action('agents.startHereUse')).toHaveLength(3);
+
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await render('analyst');
+    expect(starts()).toHaveLength(3);
+    expect(action('agents.startHereUse')).toHaveLength(0);
+  });
+
+  it('keeps its place while the brands load, and shows nothing with no brand', async () => {
+    await render();
+    expect(all('[data-slot="start-here-placeholder"]')).toHaveLength(3);
+    expect(starts()).toEqual([]);
+
+    await act(async () =>
+      useBrandStore.setState({ brands: [], activeBrandId: null, loaded: true }),
+    );
+    await settle();
+    expect(row()).toBeNull();
   });
 });

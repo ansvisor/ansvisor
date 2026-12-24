@@ -71,6 +71,11 @@ export interface ChatStepScope {
   /** Only when the read isn't for the chat's brand. */
   brand?: string;
   /**
+   * The one record a read read, by name, once it is done: "AC-12" for an
+   * action. "Data used" names it rather than the source (UX audit CH-10).
+   */
+  record?: string;
+  /**
    * What rowCount counts when it isn't rows: saved notes ("Memory · 3 items",
    * CHAT-14 item 17), or the parts a run split its work into (CHAT-27 item 7).
    */
@@ -111,9 +116,10 @@ export interface ChatStep {
   status: ChatStepStatus;
   /** "Read Citations" */
   label: string;
-  /** "Pricing prompts · Last 30 days · ChatGPT, Perplexity · 42 rows", or an error's plain reason. */
+  /** "Pricing prompts · Last 30 days · ChatGPT, Perplexity", or an error's plain reason. */
   detail?: string;
   scope?: ChatStepScope;
+  /** How many rows a read returned: never shown, unless scope.unit counts items or parts. */
   rowCount?: number;
   /** The newest data the read used, ISO (CHAT-20 §15a). */
   dataAsOf?: string;
@@ -188,6 +194,8 @@ export interface ChatConfirm {
    * (CHAT-09 item 18), each with its new text in full (`body`).
    */
   items?: { title: string; detail?: string; body?: string }[];
+  /** The full text of the content draft this approval puts live, read-only, behind Show full text. */
+  fullText?: string;
   /** Why the change: the finding. */
   why?: string;
   /** What it aims at. */
@@ -244,12 +252,13 @@ export interface ChatConfirmForm {
 
 /**
  * What a change sent to the Action Center (CHAT-09 item 19): a new action,
- * or a finding added to one that already covered it, with Open in Actions.
+ * or a finding added to one that already covered it, with Open in Action Center.
  */
 export interface ChatActionSent {
   kind: 'action_created' | 'action_added';
-  /** "AC-1271" */
+  /** "AC-1271"; with its brand's number, "AC-03" (actionCode). */
   actionNo: number;
+  brandNo?: number | null;
   /** The new action's title, or the finding added. */
   title: string;
   href: ChatHref;
@@ -420,7 +429,7 @@ export interface ChatUsage {
 export interface ChatRunSummary {
   workingMs: number;
   stepCount: number;
-  /** The "Data used" chips: "Citations · 42". */
+  /** Rows read by source ("Citations", 42): the app's count, never shown as one. */
   sources: { label: string; count: number }[];
   /** "Thought for N s" above the answer: the work before its first words; only when shown. */
   thoughtMs?: number;

@@ -56,6 +56,7 @@ import {
 import { frictionFlow } from '@/lib/friction-events';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useReportIntegration } from './integration-status';
 
 /** How long the popup's sign-in is waited for, and how often it's checked. */
 const CONNECT_DEADLINE_MS = 120_000;
@@ -189,11 +190,12 @@ export function HubspotCard() {
   const connection = value?.connection ?? null;
   const setValue = (next: HubspotRead) =>
     setRead((r) => (r && r.brandId === next.brandId ? { ...r, value: next } : r));
-  const brandNames = (ids: string[]) =>
+  // The other brands' names, the demo brand never among them.
+  const namedBrands = (ids: string[]) =>
     ids
-      .map((id) => brands.find((b) => b.id === id)?.name)
-      .filter((name): name is string => Boolean(name))
-      .join(', ');
+      .map((id) => brands.find((b) => b.id === id && !b.isDemo)?.name)
+      .filter((name): name is string => Boolean(name));
+  const brandNames = (ids: string[]) => namedBrands(ids).join(', ');
 
   const connect = async (consent: HubspotConsent, accountId: string | null) => {
     if (!activeBrandId) return;
@@ -283,6 +285,32 @@ export function HubspotCard() {
   const paused = Boolean(value && !value.allowed && connection);
   const locked = Boolean(value && !value.allowed && !connection);
   const refused = Boolean(connection && !connection.connected);
+
+  // Its state for its card on Settings › Integrations, as this card reads it.
+  const tCards = useTranslations('settings.integrationCards');
+  useReportIntegration(
+    'hubspot',
+    !activeBrandId
+      ? { state: 'no_brand' }
+      : !current
+        ? { state: 'checking' }
+        : !value
+          ? { state: 'unavailable' }
+          : !value.configured
+            ? { state: 'not_configured' }
+            : locked
+              ? { state: 'locked', label: tCards('status.planNeeded', { plan }) }
+              : paused
+                ? { state: 'attention', label: t('paused') }
+                : refused
+                  ? { state: 'attention', label: t('reconnectBadge') }
+                  : connection
+                    ? {
+                        state: 'connected',
+                        meta: connection.label ? t('account', { label: connection.label }) : null,
+                      }
+                    : { state: 'not_connected' },
+  );
 
   let body: ReactNode = null;
   if (!activeBrandId) {
@@ -508,7 +536,7 @@ export function HubspotCard() {
                 <DisconnectButton
                   brandName={brand?.name ?? ''}
                   shared={shared}
-                  sharedCount={connection.sharedWith.length}
+                  sharedCount={namedBrands(connection.sharedWith).length}
                   busy={busy === 'disconnect'}
                   onConfirm={disconnect}
                 />
@@ -830,7 +858,7 @@ function ConsentDialog({
           {!contacts && !pages && <p className="text-xs text-muted-foreground">{t('pickOne')}</p>}
         </div>
         <DialogFooter className="items-center">
-          {!accountId && <span className="mr-auto text-xs text-muted-foreground">{t('next')}</span>}
+          {!accountId && <span className="me-auto text-xs text-muted-foreground">{t('next')}</span>}
           <DialogClose render={<Button variant="outline" />}>{t('cancel')}</DialogClose>
           <Button
             disabled={(!contacts && !pages) || busy}
@@ -870,7 +898,7 @@ function ConsentOption({
         <label htmlFor={id} className="text-sm font-medium">
           {title}
         </label>
-        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-muted-foreground">
+        <ul className="mt-1 list-disc space-y-0.5 ps-4 text-xs text-muted-foreground">
           {children}
         </ul>
       </div>

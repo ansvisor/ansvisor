@@ -1,9 +1,11 @@
 'use client';
 
+import { DatePicker } from '@/components/ui/date-picker';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Textarea } from '@/components/ui/textarea';
 import { ACTION_CATEGORIES } from '@/lib/action-center/registry';
@@ -34,12 +36,13 @@ import type { AgentWords } from './agent-words';
  * set the selected trigger's kind (Manual: none, Run now only); and the
  * rule box — WHEN or EVERY for the selected trigger, FOR the scope (brands,
  * platforms, and topics, prompt tags and URLs that narrow it), THEN Run
- * agent.
+ * agent. An AEO Operator's (`operator`): schedules only, the days and time
+ * it plans, FOR one brand, THEN Plan today (AEO Operator plan §4.3).
  */
 
 /** The mockup's `.opt`, in both themes. */
 export const OPT =
-  'relative flex min-w-0 flex-col gap-[3px] rounded-xl border bg-card px-3 py-2.5 text-left text-[13px] outline-none transition-[border-color,box-shadow] hover:border-foreground/25 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none';
+  'relative flex min-w-0 flex-col gap-[3px] rounded-xl border bg-card px-3 py-2.5 text-start text-[13px] outline-none transition-[border-color,box-shadow] hover:border-foreground/25 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none';
 export const OPT_ON = 'border-foreground ring-1 ring-foreground hover:border-foreground';
 export const OPT_OFF =
   'cursor-not-allowed bg-muted/50 hover:border-border [&_b]:text-muted-foreground';
@@ -121,7 +124,7 @@ export function SectionTitle({
           {count}
         </span>
       )}
-      {children && <div className="ml-auto flex items-center gap-2">{children}</div>}
+      {children && <div className="ms-auto flex items-center gap-2">{children}</div>}
     </div>
   );
 }
@@ -162,7 +165,7 @@ export function FormSwitch({
         aria-hidden
         className={cn(
           'absolute top-0.5 size-3.5 rounded-full bg-background transition-[left] duration-200 motion-reduce:transition-none',
-          checked ? 'left-[14px]' : 'left-0.5',
+          checked ? 'start-[14px]' : 'start-0.5',
         )}
       />
     </button>
@@ -233,9 +236,20 @@ function Check({
 /**
  * The trigger kinds a kept trigger can be (Manual is always there, as its
  * own line). When a brand is added needs All brands: its note says so, and
- * the brands next to FOR are marked until they are.
+ * the brands next to FOR are marked until they are. When a page is
+ * published and When the catalog syncs fire on the brands next to FOR.
  */
-const KINDS = ['schedule', 'signal', 'kpi', 'watch_rule', 'brand_added'] as const;
+const KINDS = [
+  'schedule',
+  'signal',
+  'kpi',
+  'watch_rule',
+  'brand_added',
+  'page_published',
+  'catalog_synced',
+] as const;
+/** An AEO Operator plans on its schedule's days and time: its quiet days are the ones it skips. */
+const OPERATOR_KINDS = ['schedule'] as const;
 
 /** The control a trigger's problem is about, so it is marked and read with it. */
 const PROBLEM_CONTROL: Record<string, 'date' | 'time' | 'category' | 'kpi' | 'threshold'> = {
@@ -264,6 +278,7 @@ export function TriggerStep({
   onAdd,
   onRemove,
   onTrigger,
+  operator = false,
 }: {
   state: AgentFormState;
   update: (patch: Partial<AgentFormState>) => void;
@@ -281,8 +296,11 @@ export function TriggerStep({
   onAdd: () => void;
   onRemove: (key: string) => void;
   onTrigger: (key: string, patch: Partial<TriggerDraft>) => void;
+  /** An AEO Operator's form: schedules and one brand only. */
+  operator?: boolean;
 }) {
   const t = useTranslations('chatAgents.form');
+  const tOperator = useTranslations('chatAgents.form.operator');
   const tAgents = useTranslations('chatAgents');
   const tErrors = useTranslations('chatAgents.form.errors');
   const tCategories = useTranslations('actionCenter.actionCategories');
@@ -292,7 +310,14 @@ export function TriggerStep({
   // The selected trigger's problem: marked on its control and read with it.
   const draftProblem = draft && shown ? problems.triggers[draft.key] : undefined;
   const invalidOn = (control: 'date' | 'time' | 'category' | 'kpi' | 'threshold') => {
-    if (!draft || !draftProblem || draft.kind === 'watch_rule' || draft.kind === 'brand_added') {
+    if (
+      !draft ||
+      !draftProblem ||
+      draft.kind === 'watch_rule' ||
+      draft.kind === 'brand_added' ||
+      draft.kind === 'page_published' ||
+      draft.kind === 'catalog_synced'
+    ) {
       return {};
     }
     const target = PROBLEM_CONTROL[draftProblem] ?? KIND_CONTROL[draft.kind];
@@ -377,17 +402,18 @@ export function TriggerStep({
         title={t('trigger.list')}
         count={t('trigger.count', { count: state.triggers.length })}
       >
-        <Button
-          size="sm"
-          variant="outline"
-          data-action="agentNew.addTrigger"
-          disabled={full}
-          title={full ? t('trigger.max') : undefined}
-          onClick={onAdd}
-        >
-          <Plus aria-hidden />
-          {t('trigger.add')}
-        </Button>
+        <DisabledReason reason={full ? t('trigger.max') : null}>
+          <Button
+            size="sm"
+            variant="outline"
+            data-action="agentNew.addTrigger"
+            disabled={full}
+            onClick={onAdd}
+          >
+            <Plus aria-hidden />
+            {t('trigger.add')}
+          </Button>
+        </DisabledReason>
       </SectionTitle>
 
       <div data-slot="agent-form-triggers" className={BOX}>
@@ -430,7 +456,7 @@ export function TriggerStep({
                 aria-pressed={d.key === selected}
                 title={t('trigger.select')}
                 onClick={() => onSelect(d.key)}
-                className="min-w-0 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="min-w-0 rounded-md text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 <b className="block truncate font-medium">
                   {input ? words.trigger(input) : tAgents(`trigger.types.${d.kind}`)}
@@ -474,7 +500,7 @@ export function TriggerStep({
         onKeyDown={radioKeys}
         className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2"
       >
-        {KINDS.map((kind, i) => {
+        {(operator ? OPERATOR_KINDS : KINDS).map((kind, i) => {
           const on = draft?.kind === kind;
           // Watch rules are chosen on the rule (CHAT-22): a kept one stays, no new one here.
           const locked =
@@ -504,6 +530,15 @@ export function TriggerStep({
           );
         })}
       </div>
+
+      {operator && (
+        <p
+          data-slot="agent-form-operator-days"
+          className="mt-2 text-[11.5px] text-muted-foreground"
+        >
+          {tOperator('schedule.note')}
+        </p>
+      )}
 
       <div
         data-slot="agent-form-rule"
@@ -545,14 +580,13 @@ export function TriggerStep({
               {draft.repeat === 'once' && (
                 <>
                   <span>{t('trigger.on')}</span>
-                  <input
-                    type="date"
+                  <DatePicker
                     aria-label={t('trigger.dateLabel')}
                     data-action="agentNew.date"
                     {...invalidOn('date')}
-                    value={draft.date}
-                    onChange={(event) => onTrigger(draft.key, { date: event.target.value })}
-                    className={TOK}
+                    value={draft.date || null}
+                    onChange={(day) => onTrigger(draft.key, { date: day ?? '' })}
+                    className="h-7 w-auto max-w-full text-[12.5px]"
                   />
                 </>
               )}
@@ -685,6 +719,18 @@ export function TriggerStep({
               <span>{t('trigger.brandAddedWhen')}</span>
             </>
           )}
+          {draft?.kind === 'page_published' && (
+            <>
+              <span className={KW}>{t('trigger.kw.when')}</span>
+              <span>{t('trigger.pagePublishedWhen')}</span>
+            </>
+          )}
+          {draft?.kind === 'catalog_synced' && (
+            <>
+              <span className={KW}>{t('trigger.kw.when')}</span>
+              <span>{t('trigger.catalogSyncedWhen')}</span>
+            </>
+          )}
         </div>
         {draft && shown && problems.triggers[draft.key] && (
           <FieldError field={`trigger-${draft.key}`}>
@@ -692,111 +738,140 @@ export function TriggerStep({
           </FieldError>
         )}
 
-        <div className={ROW}>
-          <span className={KW}>{t('trigger.kw.for')}</span>
-          <TokenPanel
-            label={t('scope.brands')}
-            text={brandsText}
-            action="agentNew.brands"
-            invalid={shown && !!problems.fields.brands}
-            field="brands"
-          >
-            <Check
-              checked={state.allBrands}
-              label={t('scope.allBrands')}
-              action="agentNew.allBrands"
-              onChange={(on) => setBrands(on, on ? [] : state.brandIds)}
-            />
-            {setup.brands.map((brand) => (
-              <Check
-                key={brand.id}
-                checked={!state.allBrands && state.brandIds.includes(brand.id)}
-                label={brand.name}
-                action="agentNew.brand"
-                onChange={(on) =>
-                  setBrands(false, toggle(state.allBrands ? [] : state.brandIds, brand.id, on))
-                }
-              />
-            ))}
-          </TokenPanel>
-          <TokenPanel
-            label={t('scope.engines')}
-            text={enginesText}
-            action="agentNew.engines"
-            invalid={shown && !!problems.fields.engines}
-            field="engines"
-          >
-            <Check
-              checked={state.engines.length === 0}
-              label={t('scope.allEngines')}
-              action="agentNew.allEngines"
-              onChange={(on) => on && update({ engines: [] })}
-            />
-            {setup.engines.map((id) => (
-              <Check
-                key={id}
-                checked={state.engines.includes(id)}
-                label={engineName(id)}
-                action="agentNew.engine"
-                onChange={(on) => update({ engines: toggle(state.engines, id, on) })}
-              />
-            ))}
-          </TokenPanel>
-          {(topics.length > 0 || state.topicIds.length > 0) && (
-            <TokenPanel label={t('scope.topics')} text={topicsText} action="agentNew.topics">
-              {topics.length === 0 && (
-                <p className="px-2 py-1.5 text-xs text-muted-foreground">{t('scope.noTopics')}</p>
+        {operator ? (
+          <div className={ROW}>
+            <span className={KW}>{t('trigger.kw.for')}</span>
+            {/* One brand (AEO Operator plan §4.3, decision 1): no engines, topics, tags or URLs. */}
+            <select
+              aria-label={tOperator('brand.label')}
+              data-action="agentNew.operatorBrand"
+              aria-invalid={(shown && !!problems.fields.brands) || undefined}
+              aria-describedby={shown && problems.fields.brands ? errorId('brands') : undefined}
+              value={!state.allBrands && state.brandIds.length === 1 ? state.brandIds[0] : ''}
+              onChange={(event) =>
+                event.target.value &&
+                update({ allBrands: false, brandIds: [event.target.value], topicIds: [] })
+              }
+              className={TOK}
+            >
+              {(state.allBrands || state.brandIds.length !== 1) && (
+                <option value="">{tOperator('brand.pick')}</option>
               )}
-              {topics.map((topic) => (
+              {setup.brands.map((brand) => (
+                <option key={brand.id} value={brand.id}>
+                  {brand.name}
+                </option>
+              ))}
+            </select>
+            <span className="text-xs text-muted-foreground">{tOperator('brand.note')}</span>
+          </div>
+        ) : (
+          <div className={ROW}>
+            <span className={KW}>{t('trigger.kw.for')}</span>
+            <TokenPanel
+              label={t('scope.brands')}
+              text={brandsText}
+              action="agentNew.brands"
+              invalid={shown && !!problems.fields.brands}
+              field="brands"
+            >
+              <Check
+                checked={state.allBrands}
+                label={t('scope.allBrands')}
+                action="agentNew.allBrands"
+                onChange={(on) => setBrands(on, on ? [] : state.brandIds)}
+              />
+              {setup.brands.map((brand) => (
                 <Check
-                  key={topic.id}
-                  checked={state.topicIds.includes(topic.id)}
-                  label={topic.name}
-                  action="agentNew.topic"
-                  onChange={(on) => update({ topicIds: toggle(state.topicIds, topic.id, on) })}
+                  key={brand.id}
+                  checked={!state.allBrands && state.brandIds.includes(brand.id)}
+                  label={brand.name}
+                  action="agentNew.brand"
+                  onChange={(on) =>
+                    setBrands(false, toggle(state.allBrands ? [] : state.brandIds, brand.id, on))
+                  }
                 />
               ))}
             </TokenPanel>
-          )}
-          <TokenPanel
-            label={t('scope.tags')}
-            text={
-              tags.length === 0 ? t('scope.anyTag') : t('scope.tagCount', { count: tags.length })
-            }
-            action="agentNew.tags"
-            invalid={shown && !!problems.fields.tags}
-            field="tags"
-          >
-            <Textarea
-              aria-label={t('scope.tags')}
-              data-action="agentNew.tagsText"
-              rows={4}
-              value={state.tagsText}
-              onChange={(event) => update({ tagsText: event.target.value })}
-              className="text-[13px]"
-            />
-            <p className="px-1 pt-1 text-[11.5px] text-muted-foreground">{t('scope.tagsNote')}</p>
-          </TokenPanel>
-          <TokenPanel
-            label={t('scope.urls')}
-            text={
-              urls.length === 0 ? t('scope.anyUrl') : t('scope.urlCount', { count: urls.length })
-            }
-            action="agentNew.urls"
-            invalid={shown && !!problems.fields.urls}
-            field="urls"
-          >
-            <Textarea
-              aria-label={t('scope.urls')}
-              data-action="agentNew.urlsText"
-              rows={4}
-              value={state.urlsText}
-              onChange={(event) => update({ urlsText: event.target.value })}
-              className="text-[13px]"
-            />
-            <p className="px-1 pt-1 text-[11.5px] text-muted-foreground">{t('scope.urlsNote')}</p>
-          </TokenPanel>
-        </div>
+            <TokenPanel
+              label={t('scope.engines')}
+              text={enginesText}
+              action="agentNew.engines"
+              invalid={shown && !!problems.fields.engines}
+              field="engines"
+            >
+              <Check
+                checked={state.engines.length === 0}
+                label={t('scope.allEngines')}
+                action="agentNew.allEngines"
+                onChange={(on) => on && update({ engines: [] })}
+              />
+              {setup.engines.map((id) => (
+                <Check
+                  key={id}
+                  checked={state.engines.includes(id)}
+                  label={engineName(id)}
+                  action="agentNew.engine"
+                  onChange={(on) => update({ engines: toggle(state.engines, id, on) })}
+                />
+              ))}
+            </TokenPanel>
+            {(topics.length > 0 || state.topicIds.length > 0) && (
+              <TokenPanel label={t('scope.topics')} text={topicsText} action="agentNew.topics">
+                {topics.length === 0 && (
+                  <p className="px-2 py-1.5 text-xs text-muted-foreground">{t('scope.noTopics')}</p>
+                )}
+                {topics.map((topic) => (
+                  <Check
+                    key={topic.id}
+                    checked={state.topicIds.includes(topic.id)}
+                    label={topic.name}
+                    action="agentNew.topic"
+                    onChange={(on) => update({ topicIds: toggle(state.topicIds, topic.id, on) })}
+                  />
+                ))}
+              </TokenPanel>
+            )}
+            <TokenPanel
+              label={t('scope.tags')}
+              text={
+                tags.length === 0 ? t('scope.anyTag') : t('scope.tagCount', { count: tags.length })
+              }
+              action="agentNew.tags"
+              invalid={shown && !!problems.fields.tags}
+              field="tags"
+            >
+              <Textarea
+                aria-label={t('scope.tags')}
+                data-action="agentNew.tagsText"
+                rows={4}
+                value={state.tagsText}
+                onChange={(event) => update({ tagsText: event.target.value })}
+                className="text-[13px]"
+              />
+              <p className="px-1 pt-1 text-[11.5px] text-muted-foreground">{t('scope.tagsNote')}</p>
+            </TokenPanel>
+            <TokenPanel
+              label={t('scope.urls')}
+              text={
+                urls.length === 0 ? t('scope.anyUrl') : t('scope.urlCount', { count: urls.length })
+              }
+              action="agentNew.urls"
+              invalid={shown && !!problems.fields.urls}
+              field="urls"
+            >
+              <Textarea
+                aria-label={t('scope.urls')}
+                data-action="agentNew.urlsText"
+                rows={4}
+                value={state.urlsText}
+                onChange={(event) => update({ urlsText: event.target.value })}
+                className="text-[13px]"
+              />
+              <p className="px-1 pt-1 text-[11.5px] text-muted-foreground">{t('scope.urlsNote')}</p>
+            </TokenPanel>
+          </div>
+        )}
         {(['brands', 'engines', 'tags', 'urls'] as const).map((field) => (
           <span key={field} className="contents">
             {error(problems.fields[field], field)}
@@ -805,7 +880,9 @@ export function TriggerStep({
 
         <div className={ROW}>
           <span className={KW}>{t('trigger.kw.then')}</span>
-          <span className={cn(TOK, 'bg-muted hover:border-border')}>{t('trigger.runAgent')}</span>
+          <span className={cn(TOK, 'bg-muted hover:border-border')}>
+            {operator ? tOperator('schedule.then') : t('trigger.runAgent')}
+          </span>
         </div>
       </div>
     </>

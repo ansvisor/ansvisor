@@ -15,6 +15,7 @@ import { siteTypeOf } from '@/lib/content/page-types';
 import { formatNumber } from '@/lib/format';
 import { getPlatformName, isNamedPlatform } from '@/lib/traffic-platforms';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { brandSettingsPath } from '@/lib/brand-path';
 
 /** An amount in its currency, in the app's number format; the code itself where it isn't one. */
 function money(value: number, currency: string): string {
@@ -62,7 +63,7 @@ export function ImpactConversions({
         <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
           {t('off')}{' '}
           <Link
-            href={`/dashboard/brands/${brandId}/settings?tab=tracking`}
+            href={brandSettingsPath(brandId, 'tracking')}
             className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
           >
             {t('turnOn')}
@@ -88,10 +89,10 @@ export function ImpactConversions({
               <caption className="sr-only">{t('bySource')}</caption>
               <thead>
                 <tr className="border-b text-muted-foreground">
-                  <th scope="col" className="py-1.5 text-left font-medium">
+                  <th scope="col" className="py-1.5 text-start font-medium">
                     {t('columns.source')}
                   </th>
-                  <th scope="col" className="py-1.5 text-right font-medium">
+                  <th scope="col" className="py-1.5 text-end font-medium">
                     {t('columns.conversions')}
                   </th>
                 </tr>
@@ -99,10 +100,10 @@ export function ImpactConversions({
               <tbody className="tabular-nums">
                 {sources.map((row) => (
                   <tr key={row.name ?? 'other'} className="border-b last:border-b-0">
-                    <th scope="row" className="py-1.5 text-left font-normal">
+                    <th scope="row" className="py-1.5 text-start font-normal">
                       {row.name ?? t('other')}
                     </th>
-                    <td className="py-1.5 text-right">{formatNumber(row.conversions)}</td>
+                    <td className="py-1.5 text-end">{formatNumber(row.conversions)}</td>
                   </tr>
                 ))}
               </tbody>

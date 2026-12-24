@@ -18,13 +18,22 @@ vi.mock('../../config/supabase.js', () => ({
         }
         db.queries.push(q);
         if (table === 'brand_cms_connections') {
-          return { data: q.single ? db.connection : db.brands, error: null };
+          // The connections whose brand passes the read's filters on it (`brands.…`).
+          const kept = db.brands.filter((row) =>
+            q.filters.every(([kind, col, value]) => {
+              if (!col?.startsWith('brands.')) return true;
+              const at = col.split('.').reduce((v, key) => v?.[key], row);
+              return kind === 'in' ? value.includes(at) : kind !== 'eq' || at === value;
+            }),
+          );
+          return { data: q.single ? db.connection : kept, error: null };
         }
         return { data: db.sends, error: null };
       };
       const chain = {
         select: () => chain,
         eq: (col, value) => (q.filters.push(['eq', col, value]), chain),
+        in: (col, values) => (q.filters.push(['in', col, values]), chain),
         not: (col, op, value) => (q.filters.push(['not', col, op, value]), chain),
         gte: (col, value) => (q.filters.push(['gte', col, value]), chain),
         order: () => chain,
@@ -425,9 +434,30 @@ describe('checkFramerPublished', () => {
 describe('sweepFramerPublished', () => {
   it('reads the brands of active subscriptions, going on past one that fails', async () => {
     db.brands = [
-      { brand_id: 'b1', brands: { organizations: { subscription_status: 'active' } } },
-      { brand_id: 'b2', brands: { organizations: { subscription_status: 'canceled' } } },
-      { brand_id: 'b3', brands: { organizations: { subscription_status: 'trialing' } } },
+      {
+        brand_id: 'b1',
+        brands: {
+          is_demo: false,
+          is_active: true,
+          organizations: { subscription_status: 'active' },
+        },
+      },
+      {
+        brand_id: 'b2',
+        brands: {
+          is_demo: false,
+          is_active: true,
+          organizations: { subscription_status: 'canceled' },
+        },
+      },
+      {
+        brand_id: 'b3',
+        brands: {
+          is_demo: false,
+          is_active: true,
+          organizations: { subscription_status: 'trialing' },
+        },
+      },
     ];
     db.sends = [send('d1', 'dr1')];
     readPublished.mockResolvedValue(project({ 'item-d1': { slug: 'cold-brew', draft: false } }));
@@ -440,10 +470,14 @@ describe('sweepFramerPublished', () => {
     expect(logged.error).toHaveLength(1);
     expect(logged.error[0]).toMatch(/"brandId":"b[13]"/);
     expect(readPublished).toHaveBeenCalledTimes(2);
-    // The connections read: Framer's, connected, with a collection pages go to.
+    // The connections read: of tracked brands (on a plan, not a demo, not
+    // paused), Framer's, connected, with a collection pages go to.
     expect(db.queries[0]).toMatchObject({
       table: 'brand_cms_connections',
       filters: [
+        ['eq', 'brands.is_demo', false],
+        ['eq', 'brands.is_active', true],
+        ['in', 'brands.organizations.subscription_status', ['active', 'trialing']],
         ['eq', 'provider', 'framer'],
         ['eq', 'status', 'connected'],
         ['not', 'collection_id', 'is', null],
@@ -457,5 +491,41 @@ describe('sweepFramerPublished', () => {
     configured.on = false;
     expect(await sweepFramerPublished()).toEqual({ brands: 0, published: 0 });
     expect(db.queries).toEqual([]);
+  });
+});
+
+/** Only tracked brands (2026-12-12): never a paused one; self-hosted, no plan to read. */
+describe('sweepFramerPublished: which brands', () => {
+  const brand = (id, over = {}) => ({
+    brand_id: id,
+    brands: {
+      is_demo: false,
+      is_active: true,
+      organizations: { subscription_status: 'active' },
+      ...over,
+    },
+  });
+
+  it("never checks a paused brand's connection, on the cloud or self-hosted", async () => {
+    for (const cloud of ['true', 'false']) {
+      db.connection = null;
+      db.brands = [brand('b1'), brand('b-paused', { is_active: false })];
+      vi.stubEnv('IS_CLOUD', cloud);
+      expect(await sweepFramerPublished()).toEqual({ brands: 1, published: 0 });
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('self-hosted, checks a brand whatever its plan says, as there is none', async () => {
+    db.connection = null;
+    db.brands = [
+      brand('b1'),
+      brand('b-canceled', { organizations: { subscription_status: 'canceled' } }),
+    ];
+    vi.stubEnv('IS_CLOUD', 'false');
+    expect(await sweepFramerPublished()).toEqual({ brands: 2, published: 0 });
+    vi.stubEnv('IS_CLOUD', 'true');
+    expect(await sweepFramerPublished()).toEqual({ brands: 1, published: 0 });
+    vi.unstubAllEnvs();
   });
 });

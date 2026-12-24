@@ -176,3 +176,49 @@ describe('SignalTable groups', () => {
     expect(onStatusChange).toHaveBeenCalledWith([copies[0]], 'resolved');
   });
 });
+
+// The owner's ask (14 Nov): each brand numbers its signals from S-01 (00534).
+describe("SignalTable's codes", () => {
+  it("shows a numbered signal's code beside its title, small and muted, and none before", () => {
+    render(
+      <SignalTable
+        groups={groupSignals([{ ...copy('a', 'Coffee', 'new'), brandNo: 3 }])}
+        onSelect={vi.fn()}
+        onStatusChange={vi.fn()}
+        busyIds={new Set()}
+      />,
+    );
+    const code = [...container.querySelectorAll('span')].find((el) => el.textContent === 'S-03');
+    expect(code?.className).toContain('text-muted-foreground');
+
+    render(
+      <SignalTable
+        groups={groupSignals([copy('b', 'Coffee', 'new')])}
+        onSelect={vi.fn()}
+        onStatusChange={vi.fn()}
+        busyIds={new Set()}
+      />,
+    );
+    expect(container.textContent).not.toMatch(/S-\d/);
+  });
+});
+
+describe("on the list's card (owner, 11 Dec 2026)", () => {
+  it('scrolls its rows inside the card under a header that stays, with no frame of its own', () => {
+    render(
+      <SignalTable
+        groups={groupSignals([copy('a', 'Gifts', 'new')])}
+        onSelect={vi.fn()}
+        onStatusChange={vi.fn()}
+        busyIds={new Set()}
+      />,
+    );
+    const scroller = container.querySelector<HTMLElement>('[data-slot="table-container"]')!;
+    expect(scroller.className).toContain('overflow-auto');
+    expect(scroller.className).toContain('max-h-[calc(100dvh-12rem)]');
+    expect(container.querySelector('table')!.className).toContain('[&_thead_th]:sticky');
+    expect(container.querySelector('[data-slot="signal-table"]')!.className).not.toContain(
+      'border',
+    );
+  });
+});

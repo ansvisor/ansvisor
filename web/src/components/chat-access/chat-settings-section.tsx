@@ -49,10 +49,12 @@ const PRECEDENCE = ['hard', 'plan', 'role', 'policy', 'mode', 'dontAsk'] as cons
  * Settings › Chat (CHAT-20 §5, §8b; mockup #g-policy): the rules Chat
  * follows here. Everyone reads them; an Admin changes the workspace's, only
  * to what each tool and the plan allow; everyone removes their own "Don't
- * ask again" ticks. Tools go by their labels, never their names.
+ * ask again" ticks. Tools go by their labels, never their names. In Chat's
+ * Settings it is the Tool policy tab, and says so (`heading="policy"`).
  */
-export function ChatSettingsSection() {
+export function ChatSettingsSection({ heading = 'chat' }: { heading?: 'chat' | 'policy' }) {
   const t = useTranslations('chatAccess.settings');
+  const tMenu = useTranslations('chatShell.menu');
   const tAccess = useTranslations('chatAccess');
   const tTools = useTranslations('chatTools');
   const tActions = useTranslations('readOnly.actions');
@@ -119,7 +121,9 @@ export function ChatSettingsSection() {
       {view.plan && <YourPlanCard plan={view.plan} isAdmin={isAdmin} />}
 
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold">{t('title')}</h2>
+        <h2 className="text-lg font-semibold">
+          {heading === 'policy' ? tMenu('policy') : t('title')}
+        </h2>
         <p className="text-sm text-muted-foreground">{t('lead')}</p>
         <Link
           href="/dashboard/chat/activity"
@@ -135,7 +139,7 @@ export function ChatSettingsSection() {
           <Info className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="font-medium">{t('readOnly')}</span>
           <span className="text-muted-foreground">{t('readOnlyNote')}</span>
-          <span className="ml-auto">
+          <span className="ms-auto">
             <AskAdminButton
               asked={tAccess('askAdmin.defaults.role')}
               ruleKind="policy"
@@ -244,7 +248,7 @@ export function ChatSettingsSection() {
             <Button
               size="sm"
               variant="outline"
-              className="ml-auto"
+              className="ms-auto"
               disabled={saving || view.rows.every((row) => !row.changed)}
               onClick={() => change(resetToolPolicies, t('policy.resetDone'))}
             >

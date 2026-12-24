@@ -1,5 +1,6 @@
 import supabaseAdmin from '../config/supabase.js';
 import {
+  applyNoCardTrial,
   getPlan,
   hasFeature,
   isWithinLimit,
@@ -18,6 +19,7 @@ import {
 import { logger } from './logger.js';
 import { chatAgenticEnabled } from './chat-flag.js';
 import { creditRoomUsd, creditsLeftUsd, drawCredits } from './ai-credits.js';
+import { actorTeam, teamOf, teamShareFits } from './team-ai-share.js';
 import { RELEVANCE_BUDGET_SHARE } from './suggestion-relevance.js';
 import { AUDIT_RUN_TIMEOUT_MS } from './audit/history.js';
 import {
@@ -110,7 +112,9 @@ async function resolveOrgPlanByOrgId(orgId, { readOnly = false } = {}) {
 
   const { data: org } = await supabaseAdmin
     .from('organizations')
-    .select('plan, subscription_status, plan_overrides')
+    .select(
+      'plan, subscription_status, plan_overrides, subscription_ends_at, trial_without_card, no_card_trial_plan, no_card_trial_extended_at',
+    )
     .eq('id', orgId)
     .single();
 
@@ -127,7 +131,69 @@ async function resolveOrgPlanByOrgId(orgId, { readOnly = false } = {}) {
     );
   }
 
-  return applyTrialAiBudget(applyPlanOverrides(getPlan(org.plan), org), org);
+  // A free trial without a card tracks less until the card is added (00582).
+  const plan = applyNoCardTrial(
+    applyTrialAiBudget(applyPlanOverrides(getPlan(org.plan), org), org),
+    org,
+  );
+  return applyTopUps(plan, await topUpsThisPeriod(orgId, org));
+}
+
+/**
+ * The AI top-ups paid in the organization's current quota window and not
+ * refunded (00546 usage_top_ups), summed; null without any. A read that
+ * fails is logged and counts as none: a top-up must never stop the plan
+ * from being read.
+ */
+async function topUpsThisPeriod(orgId, org, now = new Date()) {
+  try {
+    const endsAt = org?.subscription_ends_at ? new Date(org.subscription_ends_at) : null;
+    const since =
+      endsAt && !Number.isNaN(endsAt.getTime())
+        ? anchoredPeriodStart(endsAt, now)
+        : startOfCurrentMonth(now);
+    const { data, error } = await supabaseAdmin
+      .from('usage_top_ups')
+      .select('ai_usd, briefs, opportunities, multiplier')
+      .eq('organization_id', orgId)
+      .gte('paid_at', since.toISOString())
+      .is('refunded_at', null);
+    if (error) throw new Error(error.message);
+    if (!data?.length) return null;
+    return data.reduce(
+      (sum, row) => ({
+        aiUsd: sum.aiUsd + (Number(row.ai_usd) || 0),
+        briefs: sum.briefs + (Number(row.briefs) || 0),
+        opportunities: sum.opportunities + (Number(row.opportunities) || 0),
+        multiplier: sum.multiplier + (Number(row.multiplier) || 0),
+      }),
+      { aiUsd: 0, briefs: 0, opportunities: 0, multiplier: 0 },
+    );
+  } catch (err) {
+    logger.error({ err, orgId }, '[plan-guard] AI top-ups not read; the plan counts none');
+    return null;
+  }
+}
+
+/**
+ * The plan with this period's AI top-ups (00546): their AI dollars on the
+ * monthly AI budget, their briefs and opportunities on the month's limits.
+ * An unlimited limit (-1) stays so. `topUp` marks the plan with the "+Nx"
+ * bought this period, for what shows it.
+ */
+export function applyTopUps(plan, topUps) {
+  if (!topUps) return plan;
+  const add = (base, extra) => (typeof base !== 'number' || base === -1 ? base : base + extra);
+  return {
+    ...plan,
+    topUp: { multiplier: topUps.multiplier },
+    limits: {
+      ...plan.limits,
+      improveMonthlyBudgetUsd: add(plan.limits.improveMonthlyBudgetUsd, topUps.aiUsd),
+      maxBriefGenerations: add(plan.limits.maxBriefGenerations, topUps.briefs),
+      maxOpportunitiesPerMonth: add(plan.limits.maxOpportunitiesPerMonth, topUps.opportunities),
+    },
+  };
 }
 
 /**
@@ -137,7 +203,9 @@ async function resolveOrgPlanByOrgId(orgId, { readOnly = false } = {}) {
  * keeps its own: its trials are a deal's, with its budget.
  */
 export function applyTrialAiBudget(plan, org) {
-  if (org?.subscription_status !== 'trialing' || org.plan === 'enterprise') return plan;
+  // A trial without a card is one while its flag is on (00582), even read active.
+  const trialing = org?.subscription_status === 'trialing' || org?.trial_without_card === true;
+  if (!trialing || org.plan === 'enterprise') return plan;
   const budget = plan.limits.improveMonthlyBudgetUsd ?? -1;
   if (budget === -1) return plan;
   return {
@@ -203,50 +271,6 @@ export async function enforceLimit(userId, limitKey, currentCount) {
     );
   }
   return plan;
-}
-
-/**
- * Enforce monthly volume analysis quota.
- * Returns { plan, remaining, orgId } on success, throws PlanLimitError if quota exceeded.
- */
-export async function enforceVolumeQuota(userId) {
-  const plan = await resolveOrgPlan(userId);
-  const maxAnalyses = plan.limits.maxVolumeAnalyses;
-  if (maxAnalyses === -1) {
-    const { data: profile } = await supabaseAdmin
-      .from('profiles')
-      .select('organization_id')
-      .eq('id', userId)
-      .single();
-    return { plan, remaining: -1, orgId: profile?.organization_id };
-  }
-
-  const { data: profile } = await supabaseAdmin
-    .from('profiles')
-    .select('organization_id')
-    .eq('id', userId)
-    .single();
-
-  if (!profile?.organization_id) {
-    throw new PlanLimitError('No organization found for user.', 400);
-  }
-
-  const periodStart = await quotaPeriodStart(profile.organization_id);
-
-  const { count } = await supabaseAdmin
-    .from('volume_usage')
-    .select('*', { count: 'exact', head: true })
-    .eq('organization_id', profile.organization_id)
-    .gte('used_at', periodStart.toISOString());
-
-  const used = count || 0;
-  if (used >= maxAnalyses) {
-    throw new PlanLimitError(
-      `Monthly volume analysis limit reached (${used}/${maxAnalyses}). Resets when your subscription renews.`,
-    );
-  }
-
-  return { plan, remaining: maxAnalyses - used, orgId: profile.organization_id };
 }
 
 /**
@@ -453,30 +477,54 @@ export async function getImproveQuotaStatus(orgId, modelId, { readOnly = false }
  * §F) are on the budget too: the hold passes on them once the included
  * budget is spent, and the held row's cost past the included budget is drawn
  * from them when it is charged or kept.
+ *
+ * The call's team (00673): the team of `userId`, else of the person the
+ * request is for (team-ai-share.js). Its rows keep the team, and with a share
+ * the hold must fit the team's part too: past it, teamShareUsedUp (429).
  */
 export async function reserveAiBudget(
   orgId,
-  { feature, modelId, promptId = null, actionId = null, draftId = null, holdUsd = null },
+  {
+    feature,
+    modelId,
+    promptId = null,
+    actionId = null,
+    draftId = null,
+    holdUsd = null,
+    userId = undefined,
+  },
 ) {
   const plan = await resolveOrgPlanByOrgId(orgId);
   const budget = plan.limits.improveMonthlyBudgetUsd ?? -1;
+  const team = await actorTeam(orgId, userId);
+  // Only with a team: a server deployed with an older database never sends it.
+  const teamId = team ? { team_id: team.id } : {};
   let reservedId = null;
   let since = null;
   if (budget !== -1) {
     since = (await quotaPeriodStart(orgId)).toISOString();
+    const budgetUsd = budget + (await creditRoomUsd(orgId, since));
+    const costUsd = holdUsd ?? (await holdCostUsd(orgId, modelId, since));
     const { data, error } = await supabaseAdmin.rpc('reserve_ai_usage', {
       p_organization_id: orgId,
       p_since: since,
-      p_budget: budget + (await creditRoomUsd(orgId, since)),
-      p_cost: holdUsd ?? (await holdCostUsd(orgId, modelId, since)),
+      p_budget: budgetUsd,
+      p_cost: costUsd,
       p_feature: feature,
       p_model: modelId,
       p_prompt_id: promptId,
       p_action_id: actionId,
       p_content_draft_id: draftId,
+      ...(team ? { p_team_id: team.id } : {}),
     });
     if (error) throw new Error(error.message);
-    if (!data) throw aiBudgetUsedUp(plan);
+    if (!data) {
+      // Which limit: the team's share, or the workspace's budget.
+      if (!(await teamShareFits(orgId, team, { since, budgetUsd, costUsd }))) {
+        throw teamShareUsedUp(team);
+      }
+      throw aiBudgetUsedUp(plan);
+    }
     reservedId = data;
   }
 
@@ -499,6 +547,7 @@ export async function reserveAiBudget(
             prompt_id: promptId,
             action_id: actionId,
             content_draft_id: draftId,
+            ...teamId,
             ...cost,
           });
       if (error) logger.error({ err: error, orgId, feature }, '[ai-budget] usage write failed');
@@ -534,6 +583,7 @@ export async function reserveAiBudget(
         prompt_id: promptId,
         action_id: actionId,
         content_draft_id: draftId,
+        ...teamId,
         model: modelId,
         cost_usd: holdUsd ?? (await holdCostUsd(orgId, modelId, periodStart)),
       });
@@ -558,6 +608,20 @@ export function aiBudgetUsedUp(plan) {
 }
 
 /**
+ * A team's share of the AI usage is used up (00673; 429, code
+ * `team_ai_share`): only its people's AI pauses, until the period renews or
+ * an Admin raises the share. Tracking never stops for it.
+ */
+export function teamShareUsedUp(team) {
+  const err = new PlanLimitError(
+    `Your team (${team.name}) has used its share of this month's AI usage. It resets when the period renews, or an Admin can raise it in Team & access.`,
+    429,
+  );
+  err.code = 'team_ai_share';
+  return err;
+}
+
+/**
  * The workspace's AI budget as a hold is taken on it: the plan (402 without
  * an active one, as reserveAiBudget), its budget in USD and the period's
  * start, from which the spend counts; both null when the budget is
@@ -574,6 +638,33 @@ export async function aiBudgetOf(orgId, { credits = true } = {}) {
   const since = (await quotaPeriodStart(orgId)).toISOString();
   const room = credits ? await creditRoomUsd(orgId, since) : 0;
   return { plan, budgetUsd: budget + room, includedUsd: budget, since };
+}
+
+/**
+ * Whether the workspace's AI budget is used up, for a scheduled job (a
+ * nightly sweep) before it spends on the workspace's brands: the period's
+ * spend, holds in flight included and own-key steps left out
+ * (ai_usage_by_feature), has reached the budget, purchased credits included
+ * as a hold's check counts them (aiBudgetOf). True too without an active
+ * plan (cloud), where reserveAiBudget refuses every call. An unlimited
+ * budget (self-hosted) is never used up, and reads nothing more.
+ */
+export async function aiBudgetSpent(orgId) {
+  let budget;
+  try {
+    budget = await aiBudgetOf(orgId);
+  } catch (err) {
+    if (err instanceof PlanLimitError) return true;
+    throw err;
+  }
+  if (budget.budgetUsd === null) return false;
+  const { data, error } = await supabaseAdmin.rpc('ai_usage_by_feature', {
+    p_organization_id: orgId,
+    p_since: budget.since,
+  });
+  if (error) throw new Error(error.message);
+  const spent = (data ?? []).reduce((sum, row) => sum + (Number(row.cost_usd) || 0), 0);
+  return spent >= budget.budgetUsd;
 }
 
 /**
@@ -612,8 +703,8 @@ async function holdCostUsd(orgId, modelId, since) {
  * each, as prompt_improve_usage.feature says (00242): the Content Editor's
  * quality checks ('quality', 00264) are its AI too, so they count in its
  * row. Chat's model steps have theirs (00405), with Chat on: Chat's runs,
- * then its agents, scheduled runs and images, as they come. 'other' is spend
- * whose feature isn't known.
+ * then its agents, scheduled runs and images, as they come. Ads' ad drafts
+ * have theirs (00532), with Ads on. 'other' is spend whose feature isn't known.
  */
 export const AI_USAGE_FEATURES = {
   improve: ['improve'],
@@ -623,6 +714,7 @@ export const AI_USAGE_FEATURES = {
   agent: ['agent'],
   schedule: ['schedule'],
   image: ['image'],
+  ads: ['ads'],
   other: ['other'],
 };
 
@@ -651,8 +743,13 @@ const tenths = (n) => Math.round(n * 10) / 10;
  * pages' own read (agentSharesSince), scaled as the features are; a null
  * agentId is the deleted agents' runs together. `chat` is what Chat used
  * outside any agent's run: Chat's features less the agents' share.
+ * With `userId` (the page's person, 00673): `byTeam`, each team that used
+ * some, its share of the budget, scaled as the features are (Settings'
+ * Teams tab shows it against the team's share); and `team`, when they are in
+ * a team with a share: its name, the share and how much of it is used (100
+ * once used up), for their banner. Without, neither is read.
  */
-export async function getAiUsage(orgId, { estimates = {} } = {}) {
+export async function getAiUsage(orgId, { estimates = {}, userId = null } = {}) {
   const plan = await resolveOrgPlanByOrgId(orgId);
   const periodStart = await quotaPeriodStart(orgId);
   const base = {
@@ -668,14 +765,22 @@ export async function getAiUsage(orgId, { estimates = {} } = {}) {
   if (budget === -1) return { ...base, unlimited: true, percentUsed: null, features: [] };
 
   const byAgentShown = base.chatMetered && !base.trial && budget > 0;
-  const [{ data, error }, agentShares] = await Promise.all([
+  const [{ data, error }, agentShares, teamSpend, myTeam] = await Promise.all([
     supabaseAdmin.rpc('ai_usage_by_feature', {
       p_organization_id: orgId,
       p_since: base.periodStart,
     }),
     byAgentShown ? agentSharesSince(orgId, base.periodStart, budget) : null,
+    userId
+      ? supabaseAdmin.rpc('team_ai_usage', { p_organization_id: orgId, p_since: base.periodStart })
+      : null,
+    teamOf(orgId, userId),
   ]);
   if (error) throw new Error(error.message);
+  if (teamSpend?.error) throw new Error(teamSpend.error.message);
+  const spentByTeam = new Map(
+    (teamSpend?.data ?? []).map((r) => [r.team_id, Number(r.cost_usd) || 0]),
+  );
   const spentOn = new Map((data ?? []).map((r) => [r.feature, Number(r.cost_usd) || 0]));
   const spent = [...spentOn.values()].reduce((a, b) => a + b, 0);
   const scale = budget > 0 && spent > budget ? budget / spent : 1;
@@ -695,6 +800,22 @@ export async function getAiUsage(orgId, { estimates = {} } = {}) {
     key,
     budget > 0 ? tenths((usd * 100) / budget) : 0,
   ]);
+  const byTeam = [...spentByTeam]
+    .filter(([, usd]) => usd > 0)
+    .map(([teamId, usd]) => ({ teamId, percent: percentOf(usd) }))
+    .sort((a, b) => b.percent - a.percent);
+  // The caller's team's share used: 100 only once it's spent, as the hold stops there.
+  let team;
+  if (myTeam && myTeam.sharePct !== null) {
+    const capUsd = (budget * myTeam.sharePct) / 100;
+    const usedUsd = spentByTeam.get(myTeam.id) ?? 0;
+    team = {
+      name: myTeam.name,
+      sharePct: myTeam.sharePct,
+      percentUsed:
+        capUsd <= 0 || usedUsd >= capUsd ? 100 : Math.min(99.9, tenths((usedUsd * 100) / capUsd)),
+    };
+  }
   const features = Object.entries(AI_USAGE_FEATURES)
     .map(([feature, from]) => [feature, from.reduce((usd, f) => usd + (spentOn.get(f) ?? 0), 0)])
     .filter(([, usd]) => usd > 0)
@@ -711,6 +832,8 @@ export async function getAiUsage(orgId, { estimates = {} } = {}) {
     percentUsed:
       budget <= 0 || spent >= budget ? 100 : Math.min(99.9, tenths((spent * 100) / budget)),
     features,
+    ...(userId ? { byTeam } : {}),
+    ...(team ? { team } : {}),
     ...(byAgent ? { byAgent } : {}),
     ...(shares.length ? { estimates: Object.fromEntries(shares) } : {}),
   };
@@ -1161,6 +1284,16 @@ export async function getBotCaps(orgId, { readOnly = false } = {}) {
     rawCap: plan.limits.maxBotRawRecordsPerMonth ?? 0,
     ...noPlanMark(plan),
   };
+}
+
+/**
+ * The organization's plan with its overrides, as its features are checked
+ * (resolveOrgPlanByOrgId): for work that runs without a person, such as a
+ * suggestion refresh sizing its list by the plan. Throws PlanLimitError
+ * without an active subscription.
+ */
+export async function getOrgPlan(orgId) {
+  return resolveOrgPlanByOrgId(orgId);
 }
 
 /**

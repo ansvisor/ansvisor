@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
+import { IntegrationReportContext, type IntegrationReport } from './integration-status';
 import type { HubspotConnection, HubspotError, HubspotRead } from '@/lib/hubspot-client';
 
 const client = vi.hoisted(() => ({
@@ -41,6 +42,8 @@ vi.mock('@/stores/use-brand-store', () => ({
     brands: [
       { id: 'b1', name: 'Acme' },
       { id: 'b2', name: 'Beta' },
+      // The demo brand: never named in an account's brands.
+      { id: 'b3', name: 'Brewline Coffee', isDemo: true },
     ],
   }),
 }));
@@ -86,7 +89,7 @@ const CONNECTION: HubspotConnection = {
   status: 'connected',
   connected: true,
   portal: { id: 4412893, currency: 'USD', uiDomain: 'app-eu1.hubspot.com' },
-  sharedWith: ['b2'],
+  sharedWith: ['b2', 'b3'],
   consent: { contacts: true, pages: false, by: 'Ayşe Demir', at: '2026-11-09T10:00:00.000Z' },
   blog: null,
   properties: { ready: true, at: '2026-11-09T10:00:01.000Z', error: null },
@@ -106,11 +109,22 @@ const read = (over: Partial<HubspotRead> = {}): { ok: true } & HubspotRead => ({
 let container: HTMLDivElement;
 let root: Root;
 
+/** What the card reports for its own card on Settings › Integrations (integration-status.tsx). */
+let reported: IntegrationReport | null = null;
+const reporter = {
+  report: (_key: string, report: IntegrationReport | null) => {
+    reported = report;
+  },
+  meta: () => {},
+};
+
 async function render() {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <HubspotCard />
+        <IntegrationReportContext.Provider value={reporter}>
+          <HubspotCard />
+        </IntegrationReportContext.Provider>
       </NextIntlClientProvider>,
     );
   });
@@ -168,6 +182,24 @@ afterEach(async () => {
 });
 
 describe('HubspotCard', () => {
+  it('reports its state to its card on Settings › Integrations, from what it read', async () => {
+    client.readHubspot.mockResolvedValue(read({ allowed: false }));
+    await render();
+    expect(reported).toEqual({ state: 'locked', label: 'Growth plan', meta: null });
+
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    client.readHubspot.mockResolvedValue(read({ connection: CONNECTION }));
+    await render();
+    expect(reported).toEqual({ state: 'connected', label: null, meta: 'Account: Hub ID 4412893' });
+
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    client.readHubspot.mockResolvedValue(read({ connection: { ...CONNECTION, connected: false } }));
+    await render();
+    expect(reported).toEqual({ state: 'attention', label: 'Reconnect', meta: null });
+  });
+
   it('says when the server has no Composio keys for HubSpot', async () => {
     client.readHubspot.mockResolvedValue(read({ configured: false }));
     await render();
@@ -271,7 +303,7 @@ describe('HubspotCard', () => {
 
   it('uses the HubSpot account another brand uses, with consent', async () => {
     client.readHubspot.mockResolvedValue(
-      read({ usable: [{ accountId: 'acc-2', label: 'Hub ID 7', brandIds: ['b2'] }] }),
+      read({ usable: [{ accountId: 'acc-2', label: 'Hub ID 7', brandIds: ['b2', 'b3'] }] }),
     );
     client.chooseHubspotAccount.mockResolvedValue(read({ connection: CONNECTION }));
     await render();

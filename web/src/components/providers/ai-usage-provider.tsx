@@ -22,6 +22,7 @@ import {
   type AiUsage,
 } from '@/lib/billing/ai-usage';
 import { readAiUsage } from '@/lib/billing/ai-usage-client';
+import { whenIdle } from '@/lib/when-idle';
 
 /** A read this old is read again when the member opens another page or comes back to the tab. */
 export const AI_USAGE_STALE_MS = 60_000;
@@ -73,7 +74,13 @@ export function AiUsageProvider({ children }: { children: ReactNode }) {
   }, [metered]);
 
   useEffect(() => {
-    if (Date.now() - readAt.current >= AI_USAGE_STALE_MS) void read();
+    if (Date.now() - readAt.current < AI_USAGE_STALE_MS) return;
+    // The first read waits for the page's own, as the browser is idle (or
+    // IDLE_WAIT_MS at most): the meter is a status beside the page,
+    // and read at once it competed with what the page opens with (Content
+    // test 2026-11-19, item 9). Later reads go at once.
+    if (readAt.current === 0) return whenIdle(() => void read());
+    void read();
   }, [pathname, read]);
 
   useEffect(() => {

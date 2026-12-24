@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -10,6 +11,7 @@ import { getGenerationJobStatus, suggestContentForPrompt } from '@/lib/actions/c
 import { sendMentionsToActionCenter } from '@/lib/actions/mentions';
 import { suggestForPrompt } from '@/lib/content-job';
 import type { MentionRow } from '@/lib/mentions-list';
+import { actionCodeNo } from '@/lib/action-center/action-ref';
 
 /** The server calls behind "Suggest content", as on the Prompts page (PROMPT-006). */
 const SUGGEST_CALLS = { start: suggestContentForPrompt, getStatus: getGenerationJobStatus };
@@ -27,6 +29,7 @@ export function useMentionActions(brandId: string) {
   const failureToast = useFailureToast();
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const serverError = useServerErrorText();
   const [sending, setSending] = useState(false);
   const [suggesting, setSuggesting] = useState<string | null>(null);
 
@@ -41,7 +44,10 @@ export function useMentionActions(brandId: string) {
           rows.map((r) => ({ id: r.id, excerpt: r.excerpt })),
         );
         if ('error' in result) {
-          toast.error(t('sendFailed'), { id: toastId, description: result.error });
+          toast.error(t('sendFailed'), {
+            id: toastId,
+            description: serverError(result, result.error, result.status),
+          });
           return false;
         }
         const open = {
@@ -51,27 +57,27 @@ export function useMentionActions(brandId: string) {
         if (result.created) {
           toast.success(t('sent'), {
             id: toastId,
-            description: t('sentDescription', { number: result.actionNo, count: rows.length }),
+            description: t('sentDescription', { number: actionCodeNo(result), count: rows.length }),
             duration: 10_000,
             action: open,
           });
         } else {
           toast.info(t('alreadySent'), {
             id: toastId,
-            description: t('alreadySentDescription', { number: result.actionNo }),
+            description: t('alreadySentDescription', { number: actionCodeNo(result) }),
             duration: 10_000,
             action: open,
           });
         }
         return true;
-      } catch {
-        toast.error(t('sendFailed'), { id: toastId });
+      } catch (err) {
+        toast.error(serverError(err, t('sendFailed')), { id: toastId });
         return false;
       } finally {
         setSending(false);
       }
     },
-    [brandId, router, t],
+    [brandId, router, t, serverError],
   );
 
   const suggest = useCallback(

@@ -31,6 +31,7 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useDemoBrand } from '@/components/providers/demo-brand-provider';
 import { DEMO_WEBFLOW_COLLECTION, demoIntegration } from '@/lib/demo/integrations';
 import { SampleDataBadge } from './sample-data-badge';
+import { useReportIntegration } from './integration-status';
 import {
   WEBFLOW_PARTS,
   WEBFLOW_PART_TYPES,
@@ -153,6 +154,37 @@ export function WebflowCard() {
   const connection = current?.connection ?? null;
   const setConnection = (next: WebflowConnection | null) =>
     setRead((r) => (r && r.brandId === activeBrandId ? { ...r, connection: next } : r));
+
+  // Its state for its card on Settings › Integrations, as this card reads it.
+  const tCards = useTranslations('settings.integrationCards');
+  useReportIntegration(
+    'webflow',
+    !activeBrandId
+      ? { state: 'no_brand' }
+      : !current
+        ? { state: 'checking' }
+        : current.failed
+          ? { state: 'unavailable' }
+          : !current.configured
+            ? { state: 'not_configured' }
+            : !connection
+              ? { state: 'not_connected' }
+              : connection.status === 'auth_failed'
+                ? { state: 'attention', label: t('refused') }
+                : !connection.collectionId
+                  ? { state: 'attention', label: t('setupNotFinished') }
+                  : {
+                      state: 'connected',
+                      meta: demo
+                        ? tCards('meta.sampleData')
+                        : [
+                            connection.siteName && t('site', { site: connection.siteName }),
+                            connection.collectionName,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ') || null,
+                    },
+  );
 
   const disconnect = async () => {
     if (!activeBrandId) return;
@@ -395,7 +427,7 @@ function TokenForm({
       <ol
         id={`webflow-token-steps-${brandId}`}
         aria-label={t('tokenSteps.label')}
-        className="list-decimal space-y-0.5 pl-4 text-xs text-muted-foreground"
+        className="list-decimal space-y-0.5 ps-4 text-xs text-muted-foreground"
       >
         {TOKEN_STEPS.map((step) => (
           <li key={step}>{t(`tokenSteps.${step}`)}</li>
@@ -696,7 +728,7 @@ function WebflowMapping({
           {map.jsonLd && <p className="text-xs text-muted-foreground">{t('jsonLdHint')}</p>}
           {map.date && <p className="text-xs text-muted-foreground">{t('dateHint')}</p>}
           {problems.length > 0 && (
-            <ul role="alert" className="list-disc space-y-1 pl-5 text-xs text-destructive">
+            <ul role="alert" className="list-disc space-y-1 ps-5 text-xs text-destructive">
               {problems.map((p) => (
                 <li key={p}>{problemText(p)}</li>
               ))}

@@ -73,5 +73,5 @@ export function productBlockHtml(products: BlockProduct[]): string {
       : '';
     return `<a class="ansvisor-product" href="${escape(p.url!)}" style="display:block;border:1px solid #e5e5e5;border-radius:12px;padding:12px;text-decoration:none;color:inherit">${image}<strong style="display:block;margin-top:8px">${escape(p.title.trim())}</strong>${price}</a>`;
   });
-  return `<div class="ansvisor-products" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin:16px 0">${cards.join('\n')}</div>`;
+  return `<div class="ansvisor-products" style="display:grid;grid-template-columns:repeat(${items.length === 3 ? 3 : items.length === 1 ? 1 : 2},1fr);gap:16px;margin:16px 0">${cards.join('\n')}</div>`;
 }

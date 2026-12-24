@@ -1,6 +1,6 @@
 import { NextResponse, after } from 'next/server';
 import type { ApiFailure } from '@/lib/api-failure';
-import { DEMO_BRAND, SUBSCRIPTION_INACTIVE } from '@/lib/subscription-guard';
+import { BRAND_STOPPED, DEMO_BRAND, SUBSCRIPTION_INACTIVE } from '@/lib/subscription-guard';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { driveRun, type ChatActor, type EngineFailure, type ResumeAction } from './engine';
@@ -43,8 +43,9 @@ export const apiKeyRefusal = () =>
  * (402, the server's demo_brand body, which opens the plans) before
  * anything is kept or run. The demo's chats are sample data (the server's
  * lib/demo/chat.js), and an answer on the demo brand would still use the
- * workspace's AI. Null when the chat or brand is another, or isn't there
- * (the engine answers for that).
+ * workspace's AI. A chat on a brand Ansvisor staff stopped (00624) is
+ * refused too (403 brand_stopped): nothing new runs for it. Null when the
+ * chat or brand is another, or isn't there (the engine answers for that).
  */
 export async function demoBrandRefusal(
   actor: ChatActor,
@@ -63,8 +64,22 @@ export async function demoBrandRefusal(
     if (error) throw new Error(`Could not read the chat's brand: ${error.message}`);
     brand = data?.brand_id ?? brand;
   }
-  if (!brand || !(await readBrandIsDemo(brand))) return null;
-  return NextResponse.json({ ok: false, failure: 'subscription', ...DEMO_BRAND }, { status: 402 });
+  if (!brand) return null;
+  if (await readBrandIsDemo(brand)) {
+    return NextResponse.json(
+      { ok: false, failure: 'subscription', ...DEMO_BRAND },
+      { status: 402 },
+    );
+  }
+  const { data: stopped, error: stoppedError } = await supabaseAdmin
+    .from('brands')
+    .select('staff_stopped_at')
+    .eq('id', brand)
+    .eq('organization_id', actor.organizationId)
+    .maybeSingle();
+  if (stoppedError) throw new Error(`Could not read the brand: ${stoppedError.message}`);
+  if (!stopped?.staff_stopped_at) return null;
+  return runFailure(403, 'failed', BRAND_STOPPED.code, BRAND_STOPPED.message);
 }
 
 /**

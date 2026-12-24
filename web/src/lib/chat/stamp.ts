@@ -5,17 +5,22 @@
  * place for the answer, the result card and the downloads.
  */
 
-/** "Oct 26, 2026", "14:32", "Oct 26" and the GMT offset of an instant, in a time zone. */
-export function stampParts(iso: string, timeZone?: string) {
+/**
+ * "Oct 26, 2026", "14:32", "Oct 26" and the GMT offset of an instant, in a
+ * time zone. The date, day and time are in `locale` (an Intl locale:
+ * intlLocaleOf the interface language), en-US when not given, as the files
+ * keep them; the offset is always "GMT+3".
+ */
+export function stampParts(iso: string, timeZone?: string, locale = 'en-US') {
   const at = new Date(iso);
-  const date = at.toLocaleDateString('en-US', {
+  const date = at.toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
     timeZone,
   });
-  const day = at.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone });
-  const time = at.toLocaleTimeString('en-US', {
+  const day = at.toLocaleDateString(locale, { month: 'short', day: 'numeric', timeZone });
+  const time = at.toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',

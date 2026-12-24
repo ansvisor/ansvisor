@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import supabaseAdmin from '../config/supabase.js';
-import { assertBrandAccess } from '../lib/access.js';
+import { MANAGER_ROLES, allowRole, assertBrandAccess } from '../lib/access.js';
 import { deleteBrand } from '../lib/brand-delete.js';
+import { detailText, recordActivity } from '../lib/activity-log.js';
+import { RECOUNT_DAYS, startBrandRecount } from '../lib/brand-recount.js';
+import { startShoppingCardRematch } from '../lib/shopping-card-rematch.js';
 import { applySiteTypeDetection } from '../lib/site-type-detect.js';
 import { checkTrackingSnippet } from '../lib/tracking-snippet-check.js';
 import { snippetCheckLimiter } from '../middleware/rate-limiter.js';
@@ -24,11 +27,11 @@ const WAIT_MS = 20_000;
 router.delete('/:id', async (req, res) => {
   try {
     const brandId = req.params.id;
-    await assertBrandAccess(brandId, req.user.id);
+    const { orgId } = await assertBrandAccess(brandId, req.user.id);
 
     const { data: target, error: targetError } = await supabaseAdmin
       .from('brands')
-      .select('is_demo')
+      .select('is_demo, name')
       .eq('id', brandId)
       .single();
     if (targetError) throw targetError;
@@ -47,7 +50,18 @@ router.delete('/:id', async (req, res) => {
       return res.status(403).json({ error: 'Only admins can delete a brand.' });
     }
 
-    const job = deleteBrand(brandId);
+    // Logged once it is gone (00602), with its name: the brand row isn't there to read then,
+    // so the row has no brand_id (its foreign key would refuse it); target_id names the brand.
+    const job = deleteBrand(brandId).then(() =>
+      recordActivity({
+        orgId,
+        brandId: null,
+        actorId: req.user.id,
+        action: 'brand.deleted',
+        target: { type: 'brand', id: brandId },
+        details: { name: detailText(target?.name) },
+      }),
+    );
     const outcome = await Promise.race([
       job.then(() => 'deleted'),
       new Promise((resolve) => setTimeout(() => resolve('pending'), WAIT_MS)),
@@ -129,6 +143,42 @@ router.post('/:id/tracking-snippet/check', snippetCheckLimiter, async (req, res)
     req.log.error({ err: error }, 'tracking snippet check error');
     return res.status(error.status || 500).json({
       error: error.status ? error.message : 'Failed to check the tracking snippet.',
+    });
+  }
+});
+
+/**
+ * POST /api/brands/:id/recount
+ * Counts the brand's last RECOUNT_DAYS of answers again with its names as
+ * they are now, then refreshes what the Visibility pages read
+ * (lib/brand-recount.js), and matches its stored shopping cards again
+ * (lib/shopping-card-rematch.js, 00577), so the Shelf finds the brand's own
+ * products under its new names. Settings › General asks for it after a save
+ * that changed the brand's name or its other names (00575). Admins and managers,
+ * who may change a brand. Answers 202 at once, `queued` when a recount of
+ * the brand was already running (it runs once more when that one ends).
+ */
+router.post('/:id/recount', async (req, res) => {
+  try {
+    const brandId = req.params.id;
+    await assertBrandAccess(brandId, req.user.id);
+    if (
+      !(await allowRole(
+        res,
+        req.user.id,
+        MANAGER_ROLES,
+        'Only admins and managers can change a brand.',
+      ))
+    ) {
+      return undefined;
+    }
+    const { started } = startBrandRecount(brandId);
+    startShoppingCardRematch(brandId);
+    return res.status(202).json({ started, queued: !started, days: RECOUNT_DAYS });
+  } catch (error) {
+    req.log.error({ err: error }, 'brand recount error');
+    return res.status(error.status || 500).json({
+      error: error.status ? error.message : 'Failed to count the answers again.',
     });
   }
 });

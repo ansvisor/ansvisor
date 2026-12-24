@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { useRouter } from '@/i18n/navigation';
 import { saveChatGeneralSettings } from '@/lib/actions/chat-prefs';
 import { DRAFT_CHIP } from '@/lib/chat/editor-page';
@@ -47,6 +48,7 @@ import { dropChatUpload, uploadChatFile } from '@/lib/chat/upload-client';
 import type { SentFile } from '@/lib/chat/uploads';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { ChatReference } from '@/lib/chat/references';
+import type { ChatPageView } from '@/lib/chat/page-view';
 import {
   ChatComposer,
   type ComposerChip,
@@ -55,6 +57,7 @@ import {
   type ComposerVariant,
 } from './composer/chat-composer';
 import { useUserRole } from '@/hooks/use-user-role';
+import { OtherBrandChatNote } from './chat-brand-scope';
 import { ActionSentCard } from './run/action-sent-card';
 import { ScheduleMadeCards } from './run/schedule-made-cards';
 import { ReadyByLine } from './run/ready-by-line';
@@ -70,6 +73,7 @@ import type { ShortcutId } from '@/lib/chat/shortcuts';
 import { useFormAssist } from './run/form-assist';
 import { NextMoves } from './run/next-moves';
 import { OpenPageCard, type OpenPageChoice } from './run/open-page-card';
+import { OpenWorkspacePageCard } from './run/open-workspace-page-card';
 import { RememberThis } from './run/remember-this';
 import { RunAnswer } from './run/run-answer';
 import { StaffDebug } from './run/staff-debug';
@@ -79,6 +83,9 @@ import type { FailingKey } from '@/lib/chat/key-health';
 import { ChatKeyNotice } from './own-key-notice';
 import { ChatUsageNotice, ComposerUsageMeter, chatAtCap } from './chat-usage';
 import { SentFiles } from './sent-files';
+import { WorkspacePagePicker } from './composer/workspace-page-picker';
+import { useChatPanel } from './panel/chat-panel-context';
+import type { WorkspacePage } from '@/lib/chat/workspace-pages';
 
 interface Turn {
   key: string;
@@ -219,6 +226,7 @@ export function ChatThreadView({
   onRemoveChip: ownRemoveChip,
   pageReferences,
   pageRoute: ownRoute,
+  pageView,
   draft,
   onOwnKey = false,
   keyFailure = null,
@@ -237,8 +245,14 @@ export function ChatThreadView({
   fullAutoOffByAdmin?: boolean;
   /** In the side panel: the chat's id after each message it takes, instead of the address changing. */
   onConversation?: (conversationId: string) => void;
-  /** What shows before the first message (the side panel's greeting). */
-  empty?: ReactNode;
+  /**
+   * What shows before the first message (the side panel's greeting). As a
+   * function, it gets `send` and `disabled` as `afterLast` does, for
+   * questions that send at once (Ask Ansvisor's how-to questions).
+   */
+  empty?:
+    | ReactNode
+    | ((actions: { send: (message: string) => void; disabled: boolean }) => ReactNode);
   /** The AI usage period whose 80% line the person already saw. */
   usageNoticeSeen?: string | null;
   /** The page's context as chips (the side panel, CHAT-01 item 20). */
@@ -248,6 +262,8 @@ export function ChatThreadView({
   pageReferences?: ChatReference[];
   /** The page the message is sent from, kept with it. */
   pageRoute?: string;
+  /** What the page on `route` shows as the message goes (its tab, sort, search, rows, URL state). */
+  pageView?: (route?: string) => ChatPageView | undefined;
   /** A question or an object the page hands the box. */
   draft?: ComposerDraft | null;
   /** Chat runs on the workspace's own key: a used-up allowance doesn't pause it. */
@@ -275,21 +291,38 @@ export function ChatThreadView({
 }) {
   const t = useTranslations('chatPage');
   const tLimit = useTranslations('chatComposer.limit');
+  const serverError = useServerErrorText();
+  const tRun = useTranslations('agentic.runSteps');
   // A page open beside the chat on its own page (Open here, W4-15c): its chip
   // is the box's, sent from the page's editor as the Content Editor's Chat
   // sends "This draft", so a request comes back as suggestions there (W4-14).
   const beside = usePageChip();
   const besideChip = ownChips ? null : (beside?.chip ?? null);
-  const chips = ownChips ?? (besideChip ? [besideChip] : undefined);
+  // A page picked with "Add workspace page" (Chat's own page, the owner's
+  // request of 2026-12-05): its chip in the box, and its address as the page
+  // the message comes from, so Chat reads that page as it does beside it.
+  // Not where a page gives its own chips, nor in a teammate's shared chat.
+  const tPicker = useTranslations('chatPagePicker');
+  const [workspacePage, setWorkspacePage] = useState<WorkspacePage | null>(null);
+  const pickerOn = variant !== 'panel' && !ownChips && !besideChip && (!thread || thread.mine);
+  const picked = pickerOn ? workspacePage : null;
+  const chips =
+    ownChips ??
+    (besideChip ? [besideChip] : picked ? [{ key: 'page', label: picked.label }] : undefined);
   const onRemoveChip =
     ownRemoveChip ??
     (besideChip
       ? (key: string) => {
           if (key === DRAFT_CHIP) beside?.removeChip();
         }
-      : undefined);
+      : picked
+        ? (key: string) => {
+            if (key === 'page') setWorkspacePage(null);
+          }
+        : undefined);
   const pageRoute =
-    ownRoute ?? (besideChip ? `${CONTENT_EDITOR_PATH}/${besideChip.value}` : undefined);
+    ownRoute ??
+    (besideChip ? `${CONTENT_EDITOR_PATH}/${besideChip.value}` : (picked?.href ?? undefined));
   const onSuggestions = ownSuggestions ?? beside?.suggested;
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   const { isLocked, openUpgrade } = useUpgradeGate();
@@ -364,12 +397,37 @@ export function ChatThreadView({
   // the choice, and a saved Open here or Content Editor opens it as its run
   // ends here.
   const router = useRouter();
+  // "Open with Chat" from Add workspace page (2026-12-05): the page opens with
+  // the side panel, on this chat once it has one, else as the panel opens there.
+  const panel = useChatPanel();
+  const openWithChat = useCallback(
+    (page: WorkspacePage) => {
+      if (!panel) return;
+      if (conversationId) panel.openChat(conversationId);
+      else panel.show();
+      router.push(page.href);
+    },
+    [panel, conversationId, router],
+  );
   const tPage = useTranslations('chatRun.openPage');
   const [pagePref, setPagePref] = useState<PageOpen>(pageOpen);
   const [pageAnswered, setPageAnswered] = useState<ReadonlySet<string>>(() => new Set());
   const [pageSaving, setPageSaving] = useState(false);
   const ownChat = !thread || thread.mine;
   const lastPage = last?.run?.status === 'done' ? pageHrefOf(last.run.deliverables) : null;
+  // The page picked in Add workspace page, offered under an answer to a
+  // question sent with it (2026-12-05): until "Keep chatting here" for it.
+  const [keptHere, setKeptHere] = useState<string | null>(null);
+  const askedWith = turns.length > 1 ? turns[turns.length - 2].resend?.route : undefined;
+  const offerPage =
+    picked &&
+    panel?.setup.enabled &&
+    last?.run?.status === 'done' &&
+    askedWith === picked.href &&
+    keptHere !== picked.href &&
+    !lastPage
+      ? picked
+      : null;
   const askPage =
     !!lastPage && !!last?.runId && pagePref === 'ask' && ownChat && !pageAnswered.has(last.runId);
   // Answered in this browser before (a reload): read after mount, as storage is the browser's.
@@ -630,7 +688,9 @@ export function ChatThreadView({
           : {}),
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         ...(sent.attachments.length > 0 ? { attachmentIds: sent.attachments } : {}),
-        ...(sent.context.length > 0 ? { context: { route, chips: sent.context } } : {}),
+        ...(sent.context.length > 0
+          ? { context: { route, chips: sent.context, view: pageView?.(route) } }
+          : {}),
         ...(sent.references.length > 0 ? { references: sent.references } : {}),
         ...(fromRunId ? { fromRunId } : {}),
         ...(keySource ? { keySource } : {}),
@@ -645,7 +705,7 @@ export function ChatThreadView({
       setTurns((all) => all.filter((turn) => turn.key !== answerKey && turn.key !== questionKey));
       // A read-only workspace, or a chat on the demo brand: the plans.
       if (body?.code === 'subscription_inactive' || body?.code === 'demo_brand') openUpgrade();
-      else toast.error(body?.error ?? t('sendFailed'));
+      else toast.error(serverError(body, body?.error ?? t('sendFailed'), res?.status));
       return false;
     }
     const chatId = res.headers.get('x-chat-conversation');
@@ -866,7 +926,16 @@ export function ChatThreadView({
               'mx-auto flex min-h-full w-full max-w-[760px] flex-col gap-5 px-5 py-6'
       }
     >
-      {turns.length === 0 && empty}
+      {/* On the Chat page; the side panel says it over its own chat. */}
+      {variant === 'dock' && thread?.brandId && <OtherBrandChatNote chatBrandId={thread.brandId} />}
+      {turns.length === 0 &&
+        (typeof empty === 'function'
+          ? empty({
+              send: (message) =>
+                void send(message, { context: chips ?? [], references: [], attachments: [] }),
+              disabled: atCap,
+            })
+          : empty)}
       {turns.length > 0 && (
         <ol className="m-0 flex list-none flex-col gap-5 p-0">
           {turns.map((turn, index) => [
@@ -926,6 +995,13 @@ export function ChatThreadView({
                     }
                   />
                 )}
+                {turn === last && offerPage && (
+                  <OpenWorkspacePageCard
+                    page={offerPage.label}
+                    onOpen={() => openWithChat(offerPage)}
+                    onKeep={() => setKeptHere(offerPage.href)}
+                  />
+                )}
                 {turn === last && (
                   <RememberThis
                     text={remember}
@@ -983,19 +1059,27 @@ export function ChatThreadView({
             <ChatUsageNotice seenPeriod={usageNoticeSeen} onOwnKey={onOwnKey} />
           </>
         )}
+        {working && !asking && last?.run?.status === 'waiting' && (
+          <p className="text-muted-foreground px-3 pb-1 text-xs">{tRun('waiting')}</p>
+        )}
         <ChatComposer
           variant={layout}
           mode={mode}
           onModeChange={setMode}
           fullAutoOpen={fullAutoOpen}
           fullAutoOffByAdmin={fullAutoOffByAdmin}
-          running={working && !asking}
+          running={working && !asking && last?.run?.status !== 'waiting'}
           answering={!!asking}
           maxLength={asking ? ANSWER_MAX : undefined}
           ghost={asking ? recommendedLabel(asking) : ghostOf(nextMoves)}
           sharedReadOnly={!!thread && !thread.mine}
           disabled={atCap}
-          placeholder={atCap ? tLimit(usage?.trial ? 'trial' : 'paid') : placeholder}
+          placeholder={
+            atCap
+              ? tLimit(usage?.trial ? 'trial' : 'paid')
+              : (placeholder ??
+                (picked ? tPicker('placeholder', { page: picked.label }) : undefined))
+          }
           usage={<ComposerUsageMeter />}
           modelChoice={modelChoice}
           onModelChoice={(choice) => {
@@ -1008,6 +1092,15 @@ export function ChatThreadView({
           // An answer is its text only: no page chips, @ data or files go with it.
           chips={asking ? undefined : chips}
           onRemoveChip={onRemoveChip}
+          pagePicker={
+            pickerOn && !picked && !asking ? (
+              <WorkspacePagePicker
+                onPick={setWorkspacePage}
+                onOpen={panel?.setup.enabled ? openWithChat : undefined}
+                disabled={atCap}
+              />
+            ) : undefined
+          }
           references={asking ? undefined : pageReferences}
           skills={skills}
           draft={boxDraft}

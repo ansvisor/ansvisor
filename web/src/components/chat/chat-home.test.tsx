@@ -144,10 +144,10 @@ afterEach(() => {
   host.remove();
 });
 
-async function render(node: ReactNode, role: TeamRole = 'manager') {
+async function render(node: ReactNode, role: TeamRole = 'manager', locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         <RoleProvider role={role}>{node}</RoleProvider>
       </NextIntlClientProvider>,
     );
@@ -350,6 +350,11 @@ describe('Since you left', () => {
     expect(host.querySelector('[data-action="win.open"]')?.textContent).toBe('Which ones?');
   });
 
+  it('writes the first day in the interface language', async () => {
+    await render(view({ since: SINCE }), 'manager', 'tr');
+    expect(text()).toContain('19 Eki → yesterday');
+  });
+
   it('writes a big move with thousands', async () => {
     await render(
       view({ since: { ...SINCE, drop: { engine: 'google-aio', before: 1500, now: 266 } } }),
@@ -414,7 +419,8 @@ describe('ChatHome', () => {
     const calls: { url: string; body: unknown }[] = [];
     globalThis.fetch = vi.fn(async (url: string, init?: RequestInit) => {
       calls.push({ url, body: JSON.parse(String(init?.body)) });
-      return new Response('', {
+      // The run's stream stays open: the chat opens on the headers, not at its end.
+      return new Response(new ReadableStream(), {
         status: 200,
         headers: { 'x-chat-conversation': 'cccccccc-0000-4000-8000-000000000001' },
       });
@@ -589,10 +595,8 @@ describe('ChatInboxView', () => {
         ]}
       />,
     );
-    expect(text()).toContain(
-      '1 needs you · 1 running · 1 done today. Results from your agents land here.',
-    );
-    expect(text()).toContain('Needs your OK · step 4 of 6');
+    expect(text()).toContain('1 needs you. Results from your agents land here.');
+    expect(text()).toContain('Waiting for your OK · step 4 of 6');
     expect(text()).toContain('10 min ago');
     const buttons = [...host.querySelectorAll('[data-action^="inbox."]')]
       .map((el) => (el as HTMLElement).dataset.action)
@@ -731,7 +735,7 @@ describe('Home by focus (CHAT-24 §4)', () => {
       ['Which competitors moved in AI answers this week, and on which prompts?', 'analyze'],
       ['Which sources do AI engines cite for our competitors but not for us?', 'opportunities'],
       [
-        '/questions Group the questions buyers ask AI in our category by topic, with search volume and who AI recommends.',
+        '/questions Group the questions buyers ask AI in our category by topic, with demand and who AI recommends.',
         undefined,
       ],
     ]);
@@ -783,6 +787,10 @@ describe('Home by focus (CHAT-24 §4)', () => {
     expect(host.querySelector('h1 + p')?.textContent).toBe(
       'Kestrel CRM’s mention rate rose 4 points this week.',
     );
+    // The rival opens its numbers on Competitors (CH-06).
+    const rival = host.querySelector<HTMLAnchorElement>('[data-action="home.openRival"]')!;
+    expect(rival.textContent).toBe('Kestrel CRM');
+    expect(rival.getAttribute('href')).toBe('/dashboard/competitors');
     await render(
       view({
         focus: focus('comp'),
@@ -946,6 +954,42 @@ describe('a chat started from ChatHome', () => {
     expect(urls).toContain('/api/chat/runs');
     expect(host.querySelector('h1')).not.toBeNull();
   });
+
+  it("goes on in the person's What's new chat when they have one, never a new one", async () => {
+    const bodies: unknown[] = [];
+    globalThis.fetch = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.startsWith('/api/chat/whats-new')) {
+        return Response.json({ ok: true, hasUnread: false, entries: [] });
+      }
+      if (url.startsWith('/api/chat/conversations/ask-again?')) {
+        return Response.json({ ok: true, id: 'chat-wn' });
+      }
+      if (url === '/api/chat/runs') {
+        bodies.push(JSON.parse(String(init?.body)));
+        return new Response('', { headers: { 'x-chat-conversation': 'chat-wn' } });
+      }
+      return Response.json({ ok: false });
+    }) as unknown as typeof fetch;
+    await render(
+      <HomeDraftProvider>
+        <ChatHome firstName="Alex" />
+        <Chat />
+      </HomeDraftProvider>,
+    );
+    await act(async () => undefined);
+    await act(async () =>
+      host.querySelector<HTMLElement>('[data-action="home.whatsNew"]')!.click(),
+    );
+    await act(async () => undefined);
+    expect(sent).toEqual([]);
+    expect(bodies).toEqual([
+      expect.objectContaining({
+        message: 'What’s new in Ansvisor and how can it help me?',
+        conversationId: 'chat-wn',
+      }),
+    ]);
+    expect(nav.push).toHaveBeenCalledWith('/dashboard/chat/chat-wn');
+  });
 });
 
 describe('Agents for you (AGENTS plan §8, #11)', () => {
@@ -982,7 +1026,7 @@ describe('Agents for you (AGENTS plan §8, #11)', () => {
     ).toEqual(['For your site type', 'For your role', 'For every brand']);
     expect(section()?.textContent).not.toContain('Ask your Admin');
     expect(cards()[0].querySelector('a')?.getAttribute('aria-label')).toBe(
-      'Alternatives & Comparison Pages: see it in Agent Center',
+      'Alternatives & Comparison Pages: see it in Agents',
     );
   });
 

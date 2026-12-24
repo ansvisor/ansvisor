@@ -394,7 +394,7 @@ export const AUDITED_PAGES = [
       'Specialty coffee roasted to order and shipped within a day of roasting. Whole beans by the bag or on a flexible subscription you can pause anytime.',
     h1: 'Fresh Roasted Coffee, Shipped the Day After Roasting',
     rounds: [0, 1, 2],
-    since: { metaDescription: 1, faqSchema: 2, twitterCard: 1 },
+    since: { metaDescription: 1, faqSchema: 2, twitterCard: 1, sameAs: 2 },
     intro:
       'Brewline roasts specialty coffee to order in small batches and ships every bag within 24 hours of roasting. Pick a single origin, a house blend or a subscription you can pause, skip or cancel anytime.',
     sections: [
@@ -444,7 +444,7 @@ export const AUDITED_PAGES = [
       'Coffee subscriptions from $18 a bag: House Blend, Single Origin Club and Espresso Club, delivered weekly, every two weeks or monthly. Pause anytime.',
     h1: 'Coffee Subscriptions, Roasted to Order',
     rounds: [0, 1, 2],
-    since: { faqSchema: 1, twitterCard: 2 },
+    since: { faqSchema: 1, twitterCard: 2, tableAsText: 2 },
     intro:
       'A Brewline subscription sends freshly roasted coffee on your schedule. Every plan ships within a day of roasting, and you can pause, skip or cancel anytime.',
     sections: [
@@ -459,6 +459,7 @@ export const AUDITED_PAGES = [
       {
         h2: 'Compare plans',
         table: {
+          image: 'compare-plans.png',
           head: ['Plan', 'Price per bag', 'Coffee', 'Best for'],
           rows: [
             ['House Blend Subscription', '$18', 'House Blend', 'Daily drip or French press'],
@@ -635,7 +636,7 @@ export const AUDITED_PAGES = [
       'Coffee beans taste best 4 to 21 days after roasting. Here is how to read a roast date, store beans and tell when coffee has gone stale.',
     h1: 'How Fresh Should Coffee Beans Be When They Arrive?',
     rounds: [0, 1, 2],
-    since: { faqSchema: 1, quote: 2 },
+    since: { faqSchema: 1, quote: 2, tableAsText: 2 },
     intro:
       'Coffee beans taste best between 4 and 21 days after their roast date. Before day 4 they are still releasing carbon dioxide, and after about three weeks the aromatics fade. When we tested the same Colombia Huila every few days for six weeks, our team found the sweetest cups between day 7 and day 14.',
     sections: [
@@ -649,6 +650,8 @@ export const AUDITED_PAGES = [
       {
         h2: 'The freshness window by brew method',
         table: {
+          // Shipped first as a picture of the table, as text from the latest round.
+          image: 'freshness-window-chart.png',
           head: ['Brew method', 'Rest after roasting', 'Best within'],
           rows: [
             ['Pour-over and drip', '3 to 5 days', '21 days'],

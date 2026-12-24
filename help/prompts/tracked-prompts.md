@@ -1,17 +1,57 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [tracked prompts, prompt status, columns, performance filter, paused prompts, waiting for a spot, free up a spot]
+keywords: [select all matching, select all prompts, every page, bulk pause all, clear selection, tracked prompts, citation position column, visibility change, visibility arrow, score went up, score went down, previous period, more filters, more menu, filter toolbar, toolbar, add column, plus button, four columns, simple table, first results, who is ahead of me, competitor ahead, fix this first, see answer, first days, first answers arriving, first run progress, new answers arriving, answers per platform, progress bar, segments, segmented bar, just in, what the ai said, answer quote, quote from the answer, see the full answer, large brand, figures updated daily, 1000 prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, lost prompts, won prompts, prompts i lost, prompts i won, moved up, dropped out, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, resume tracks now, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, on a phone, mobile, menu bar hides, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand bars, demand level, google keywords, keyword planner, monthly searches, not enough data, sort by demand, competition column, show competition, rows per page, show more rows, 1000 rows, platform filter, all platforms, filter by platform, one platform, chatgpt only, figures for one platform]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
-updated: 2026-11-11
-last_checked: 2026-11-11
+updated: 2026-12-24
+last_checked: 2026-12-24
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
-**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It sits on the **Prompts** tab of the **Prompts** page: a switch above the filters picks **Tracked Prompts** or **Prompt Suggestions**. A range you pick carries over to Topics and Query Fan-out.
+
+**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics** and **Fan-outs**, with the date range at their right. A range you pick carries over to Topics and Fan-outs.
+
+## What a prompt is, and the guide
+
+A prompt is a question or a request your potential customers type into an AI assistant. The **(i)** beside the **Prompts** title explains this, with examples, and how Ansvisor works: it finds the best prompts, you pick what to track, it asks the AI platforms every day, builds your own data, and smart AI systems show you what to do next. They work for you in the background, every day.
+
+**Open the step-by-step guide**, at its bottom, opens the steps to find the best prompts and get positioned in their answers, such as connecting Search Console and Analytics, adding the AI traffic code and running Site Audit.
+
+## Work through the guide
+
+Each step's button opens its page in one tab beside the Prompts page, the same tab for every step, so the guide stays open. Steps your brand's data already shows are ticked.
+
+A step that doesn't fit you has **Skip**; **Track more prompts** has **Mark done**, since the data can't show it. Skips and marks are kept for the brand, for everyone in it. A skipped step can still be done later. The two **Coming soon** steps don't count.
+
+Once every step is done or skipped, the guide says you've finished it, with **Finish**. **Close guide** at its bottom, or a click outside it, closes it any time.
+
+## The line under the title, and the counts
+
+Under the **Prompts** title, a line says how many prompts are tracked and, on a plan with a limit, how many are left on it, such as **760 left on your plan**. Its (i) says what that counts: each prompt once for every location it tracks, paused prompts not at all. For a paused brand, the line counts all its prompts instead, with **tracking paused**. The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics.
+
+## Where the page's actions are
+
+You manage the brand's prompts on this page. At the right of the tabs, after the date range:
+
+- **Export CSV**, the download icon, downloads the list.
+- The **…** menu (More actions) holds **Plan & usage**, which opens your plan and billing, and **Show usage**, which opens cards with this brand's active and total prompts, and your account's prompt locations and slots left. Click a brand card to filter the table; **Hide** folds them away.
+- Admins and managers have **Add prompt** last.
+
+When your prompt locations are nearly or fully used, a line under the filters says so, with **Plan & usage**, and the menu says so under **Show usage**. Once your plan has ended, the line says so instead, since nothing is tracked until you choose a plan.
+
+The **Location** filter, for a brand tracked in more than one place, sits in the table's filter row, after the platform filter.
+
+## The table's toolbar
+
+The toolbar above the table has two lines that never wrap:
+
+- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) at the left and the search button (**Search prompts**) at the right, which opens the box in its place; **×** closes it and clears the words.
+- **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, the platform filter (**All platforms**), **Location**, the funnel stage, **Tags** and **Work**. **Suggest prompts** is always at the right end.
+
+When the window or an open menu leaves too little room, filters move from the end into **More**, **Work** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on.
 
 ## Prompt statuses
 
@@ -20,19 +60,121 @@ Each row has a status:
 - **New** (amber): added in the last 24 hours. New prompts lead the table until you sort by a column; after a day they read as Active.
 - **Active**: tracked on its schedule.
 - **Paused**: kept, but not tracked.
-- **Waiting for a spot**: saved past your plan's limit, not tracked and not counted. It never starts by itself.
+- **Waiting · plan full**: saved past your plan's limit, not tracked and not counted. If your plan shrinks, the newest prompts past it wait. It never starts by itself.
 
-While prompts wait, a yellow banner above the table says how many; admins and managers get **Free up a spot**, which lists prompts you could pause, least useful first, and **Pause it and track this one**. The table opens on **Active + New**. The **Status** filter, or the cards under **Plan & usage** (click **Show**), show one status or all of them.
+While prompts wait, a yellow banner says how many, and why; admins and managers get **Make room**, which lists prompts you could pause, least useful first, and **Pause it and track this one**. On Growth, **Add more tracking** opens your plan's add-ons in **Settings › Billing**. The table opens on **Active + New**. The **Status** filter, or the usage cards (**…** › **Show usage**), show one status or all of them.
+
+## The count above the table
+The title above the table counts what it shows out of all your brand's prompts, such as **243 of 750 prompts**. With every status shown, it reads **All prompts (750)**, or **All prompts (51 of 750)** while another filter narrows the list.
+
+Beside it, each filter that's on (filter chips) shows as a chip, such as **Status: Active + New** or **Performance: Lost**. Its **×** takes that filter off. **Clear filters** takes them all off at once, the search included, and shows every status.
+
+## Track new prompts now
+
+A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears. During a new brand's first run, the line is hidden; the rows fill in as answers come in.
+
+The line then says **Tracking N prompts now**. Their rows say **Arriving now** and fill in as answers come in, also after you refresh the page. **See answers** opens **Visibility**, which counts the answers as they arrive. A pulsing grey ring in the menu means **Sent · waiting for answers**. Your plan sets how many runs you can start a day, and the wait between them; the message says so when you reach either.
+
+## New answers as they arrive
+
+While the prompts you tracked with **Track now** get their answers, a line above the table says **New answers are arriving**, with how many of them are in. Under it, the same bar as a new brand's first run has one segment per platform, and each fills as that platform answers those prompts. The line goes away once every platform has answered them all.
+
+## Once a day
+
+Each prompt is asked once a day on each platform and location. A run started later the same day leaves out what was already answered that day (UTC), so tracking a prompt twice never doubles its answers.
+
+For a brand with 1,000 prompts or more, the default 30-day view's figures are worked out once a day, after the day's tracking, so the table opens quickly. Answers that arrive later that day, such as from **Track now**, show up there the next day. Prompts added since then, other date ranges and a single location show the latest answers.
 
 ## Rows without figures
 
+An active prompt with no volume yet is tracked as usual; only its **Stage**, **Demand** and **Competition** cells wait for its volume analysis, which runs within minutes of adding it, however you add it. Until then **Demand** says **Not enough data**. While it runs, those cells say **Analyzing...**, a spinner under **Stage**, until the figures arrive.
+
 A new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today.
+
+## Your first answers as they arrive
+
+While a new brand's first tracking runs, the line above the table counts the answers in, with about how long is left. The bar under it has one segment per platform, ChatGPT, Gemini and Google AI Overviews first, and each segment fills as that platform answers. It's gold while answers come in, green once they're all in, and grey before the first one. Under each segment, such as **ChatGPT 10/10**, you see that platform's answers so far. With more than six platforms, or when the page is narrow, such as with Chat open beside it, the names sit in a row of their own under the bar. The **(i)** beside the line explains the bar. Each row fills in as its answers land, and a row that just got its first ones is lit for a few seconds with **Just in**, so you can spot it.
+
+## Your first results
+
+In a brand's first three days, once its first tracking is done, the line above the table says how many of your first answers name you and which competitor is ahead of you on the most prompts. A competitor is ahead when the AI names it and not you, or ranks it above you. **Show these prompts** narrows the table to them; **Show all** brings the rest back.
+
+Until you pick a column, the table lists the prompts you're furthest behind on first. Under **Positions**, a row names the competitor ahead there, such as **Profound #1**, and **See answer** opens what the AI said. One row, where a competitor leads and you're furthest behind, says **Fix this first**: it opens that prompt's Improve tab.
+
+## Read each prompt in full
+
+The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, as you scroll sideways (not on a phone). Its **(i)** says what a prompt is: what people ask AI. The **(i)** beside **Topic** says what a topic is: the subject they ask about.
+
+On a narrower screen, such as a laptop, the table is wider than its box. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Demand or Last run. Scroll or swipe sideways to see them; the fade goes once you reach the table's end.
+
+Prompts show in full, wrapping onto as many lines as they need, in the table and in the **Locations** view.
+
+## On a phone
+
+On a phone, the **Prompt** column doesn't stay put: it scrolls away with the rest of the table, so you can swipe sideways to every column. A fade on the left edge shows there is more back that way.
+
+The bar at the top with the menu button slides away as you scroll down, so the table gets the whole screen. Scroll up a little and it comes back.
+
+## The toolbar stays in sight
+
+On a computer, the toolbar above the table (the views, the search, the filters and the count) stays at the top of the window while you scroll down the page (sticky toolbar). Under it, the table's column headers stay pinned while its rows scroll, so you always see what each figure is and which filters are on. On a phone, the toolbar scrolls away with the page to leave room for the rows.
+
+## Rows per page
+
+The table shows 100 prompts a page. Under it, **Rows per page** shows 50, 250, 500 or 1,000 instead; this browser remembers your choice. Ticking the box in the header selects every prompt on the page, so with 1,000 rows a page you can pause, tag or move up to 1,000 prompts at once. Many rows take a moment longer to show.
 
 ## Choose your columns
 
-**Columns**, beside the search box, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status.
+**Columns**, first on the filters' line, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its Google searches (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. **Platforms** shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. **Work**, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden; **Demand** and **Competition** show from the start.
 
 Your columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**.
+
+## Citation position column
+
+**Citation position** starts hidden: show it from **Columns** or the **+** at the end of the header. It shows where your site sits, on average, among the sources of the prompt's answers that cite it, over the selected range and location; 1 means your page is the first source. Lower is better. A green arrow shows it moved up against the period before, a red one that it moved down. Hover it for each platform's figure. With the platform filter set, it shows that platform's. A prompt whose answers don't cite your site shows a dash.
+
+## What each column means
+
+Each column header has a **(?)** that explains the column. On a computer it shows when you point at the header, or reach it with the Tab key, so the header row stays calm (column help). Point at the **(?)** to read the hint. On a phone or tablet, the **(?)** always shows.
+
+## How Visibility changed
+
+Next to each prompt's **Visibility** score, a small arrow shows how it moved against the period before, as long as the range you picked. For the last 30 days, that is the 30 days before. A green arrow with a number means the score went up by that many points; a red one means it went down. Point at it to read the change.
+
+There's no arrow when the score didn't change, or when the prompt had no answers in the period before, such as a new prompt. On a brand with 1,000 or more prompts, the arrows show from the next daily update.
+
+## Add a column in one click
+
+The **+** at the end of the table's header lists the columns that are hidden: click one to show it. It's saved for you, as **Columns** saves it. In a brand's first three days the table starts with four columns, **Prompt**, **Platforms**, **Visibility** and **Positions**, unless you or the brand saved a view; add the others with **+** or **Columns**.
+
+## Demand
+
+**Demand** shows how much each prompt is searched on Google, compared with your other prompts, as five green bars. Search Console doesn't move it.
+
+Point at the bars for its Google keywords and their monthly searches from Google Keyword Planner, in your brand's country:
+
+- **From your prompt**: searches made of the prompt's own words, marked green in it. They set the bars.
+- **Broader searches that feed it**: wider searches on its topic. They don't move the bars.
+
+Active prompts are ranked by their own searches in fifths: the most searched fifth gets 5 bars, the least 1, and a paused prompt is placed among the active ones. Own words searched too little leave them empty: a niche question. Before its analysis it says **Not enough data**. An older analysis shows one list, all counted, until it's redone at night.
+
+Demand isn't a count of AI searches. Click it to sort.
+
+## See prompts as a board
+
+The **Table | Locations | Board** switch, above the table, opens **Board**: one column per work status, **No status**, **To do**, **In progress** and **Done**, each with its count. A column keeps the table's order and shows 20 prompts; **Show more** adds the next ones. Its columns sit in one row, their titles in view as you scroll down; scroll sideways when they don't fit.
+
+A card shows the prompt's **Visibility**, its performance (**Best**, **Good**, **Late** or **Missing**) and its topic; click the prompt to open it. Admins and managers move a card on with its button: no status to **To do**, **To do** to **In progress**, **In progress** to **Done**. Its **Work** chip sets any status, or clears it.
+
+The filters work as on the table, apart from **Work**: the columns are the work statuses. **Columns**, the page numbers and the bar for selected prompts belong to the table.
+
+## Get prompt suggestions
+
+**Suggest prompts**, at the right end of the filters' line, opens the **Suggestions** tab: prompts people ask AI about your topics that you don't track yet. When suggestions are waiting, the button says how many are ready. There you can add them, dismiss them or get **New prompts**.
+
+## What the Runs column counts
+
+The **Runs** column counts the answers collected in the date range: one from each AI platform every time the prompt is asked, so 5 platforms asked once a day make 5 a day. Hover a number to see its sum, such as **5 platforms × 2 = 10**.
 
 ## Share a column view with the brand
 
@@ -45,12 +187,83 @@ The **Performance** filter groups prompts by where your brand is named in their 
 - **Best**: named in the first third of the brands an answer lists.
 - **Good**: named in the middle third.
 - **Late**: named in the last third.
-- **Missing**: named in fewer than half the answers.
+- **Missing**: named in fewer than one in five answers, or never.
 
-Late and Missing list the furthest behind first. A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform, or use its chart button to open the positions panel.
+Late and Missing list the furthest behind first. A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform, or use its chart button to open the positions panel. Clicking a free part of a row opens it too; the prompt text, checkbox and menus keep their own clicks. The panel's **See AI answers** opens the prompt's answers; so does **See AI answers** in each row's menu.
+
+## Lost and Won
+
+The **Performance** filter also has **Lost** and **Won**, after **Missing**, each with its count, such as **Lost · 12**:
+
+- **Lost**: the prompts the **Lost prompts** page lists, where your brand dropped out of an AI platform's answers or is named 2 or more places lower.
+- **Won**: the opposite, where your brand is newly named on a platform or 2 or more places higher.
+
+They compare the period closest to your date range with the one before it: **24h** your latest tracked day with the day before, **7d** the last 7 days with the 7 before, **30d** and **90d** the last 30 days with the 30 before. Hover the filter to see which. A prompt can be in both, lost on one platform and won on another. For a brand with more than 1,000 prompts, **Won** isn't counted over 30 days: pick **7d**.
+
+## Filter by platform
+
+The platform filter, **All platforms**, after **Performance**, shows one AI platform at a time. Its menu lists the platforms your plan includes that your prompts track, each with its logo and how many prompts track it. **Bing AI Mode** and **Microsoft Copilot** are listed apart.
+
+Pick one, such as **ChatGPT**, and the table keeps only the prompts tracking it. **Visibility**, **Mentions**, **Citations**, **Positions**, **Runs** and the **Performance** counts, **Lost** and **Won** included, then come from that platform's answers only; the **(?)** beside the count says so. In **Platforms**, the other logos fade.
+
+The filter shows as **Platform: ChatGPT** beside the count. Its **×**, the **×** in the filter or **Clear filters** brings every platform back. A shared link keeps the platform. With a location picked, **Visibility**, **Mentions** and **Citations** show a dash: they aren't kept per platform and location.
+
+## Filter by funnel stage
+
+Each prompt falls into a funnel stage by its intent, as on **Visibility**:
+
+- **Learn · TOFU**: how-to, what-is and problem-solving questions.
+- **Compare · MOFU**: comparisons and X vs Y questions.
+- **Choose · BOFU**: best-of and recommendation questions, the closest to a purchase.
+
+The stage filter (**All stages**), beside **Performance**, shows one stage. Its menu gives each stage its prompts and their average visibility, so you can see where you're strong. The two filters work together: pick **Choose · BOFU** and **Missing** to see the buying questions where AI doesn't name you.
+
+A prompt gets its stage from its intent when its volume is analyzed, within minutes of adding it. Until then, one added from a suggestion, **By topic** or setup shows the stage it was written for. Others sit under **No stage yet**, with a dash. Hover a stage code for its questions.
+
+## Platforms in the positions panel
+
+The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them. Open a platform to see every day in the range on its own row: the date, whether you were mentioned and cited, and how many runs that day had, lined up in the same columns from day to day.
+
+The panel's header shows the prompt's work status beside its topic; admins and managers change it there.
+
+## What the AI said, in the positions panel
+
+Under **Platform results**, each platform's card quotes a few lines of its latest answer, so you can read what the AI actually said. The quote starts around the first place the answer names your brand, or at the answer's beginning when it doesn't name you. Your brand's names are marked green and your competitors' red, as the key above the cards says. **See the full answer** under the quote opens the prompt's page with that answer already open. A card has no quote when its latest answer's text is no longer kept, as happens after 13 months.
+
+## Organize with tags
+
+Tags label prompts with your own words, such as a campaign or product line. A prompt carries up to 10 tags, each up to 50 characters. Admins and managers tag one from **Edit** on its **…** menu, under **Tags**: type and press Enter. Tags show beside the prompt's text in the table.
+
+To tag many at once, tick their rows and open **Tags** in the bar that appears: **Add tags** puts them on every selected prompt, leaving one that would go over 10 alone, and **Remove tags** takes the picked tags off. The dialog says how many prompts will change before you save.
+
+The **Tags** filter, in the filter row, narrows the table to one or more tags. With several picked, **Match all** keeps prompts carrying every one; **Match any** keeps those carrying at least one. It works with other filters and the search, and may sit in **More**.
+
+## Tracking slots per platform
+
+On Growth and Enterprise, **Show usage** also lists **Tracking slots**: each platform's slots in use against the slots you have, amber near full and red when full. A slot is one prompt in one location on one platform. **Add slots** opens **Settings › Billing**.
+
+To track prompts on another platform, tick their rows and open **Platforms** in the bar: **Add platforms** offers the platforms you have slots on, each with its free slots, and says if one has too few for the selection. **Remove platforms** takes a platform off, freeing its slots; a prompt it would leave with nothing to run is left alone. When a platform runs out of slots, the newest prompts wait on it; adding it again here runs it again.
+
+## Find and replace text in several prompts
+
+Select prompts and choose **Find and replace**. For example, find **Paris** and replace it with **Lyon**. Turn on **Match case** or **Whole word** to narrow the matches. Review the before and after text, uncheck any edits you want to leave out, and choose **Apply**. Duplicate and invalid prompts are skipped.
+
+## Select every prompt matching the filters
+
+The box at the top of the **Prompt** column ticks every prompt on the page. When more prompts match your search and filters than one page shows, a line above the table says so: **Select all N matching prompts** ticks them all, on every page. Then **Pause**, **Resume**, **Tags**, **Platforms**, **Locations** and **Delete** act on all of them, and the selection stays while the table reloads after a change. **Clear selection**, or changing a filter or the search, starts over.
+
+## Pause or resume several prompts
+
+Tick prompts in the table to open the bar of bulk actions. **Pause** stops tracking the selected prompts; paused prompts don't count against your plan. **Resume** starts them again, and each one counts once for every location it tracks.
+
+Before you click **Resume**, the bar says what it uses, such as "Uses 3 of your 10 prompt locations left". When the selected prompts need more prompt locations than you have left, the bar says how many they need, **Resume** stays off, and a button shows the way to more: see Growth on Starter, add tracking on Growth, or contact us on Enterprise. Nothing is resumed until all of them fit, so pick fewer prompts, pause others first, or raise your limit.
+
+Resumed prompts are tracked straight away, not at the next daily run. One already answered today isn't asked again.
 
 ## Open a prompt or act on it
 
-Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft**) and **Delete**.
+Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.
 
-**Export CSV** downloads the list. Estimated volumes in it are marked as estimates, with their confidence and range, so a spreadsheet doesn't read them as counts.
+When an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.
+
+**Export CSV** downloads the list. Its **demand** column has each prompt's demand level, **high**, **medium** or **low**, and is empty for a prompt without enough data. The file has no search counts.

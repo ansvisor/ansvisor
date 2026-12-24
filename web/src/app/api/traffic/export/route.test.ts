@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
+import type { TrafficAiValue } from '@/lib/traffic-ai-value';
 import type { SourceState } from '@/lib/actions/integrations';
 import { TRAFFIC_EXPORT_MAX_ROWS } from '@/lib/traffic-export';
+import { LEDGER_EXPORT_LIMIT } from '@/lib/ai-ledger';
+import { fullLedger, gaKeysLedger } from '@/lib/__fixtures__/ai-ledger';
 
 /**
  * GET /api/traffic/export (AT-015): the page as a file, built on the server
@@ -40,10 +43,36 @@ const loaders = vi.hoisted(() => ({
   getUntrackedGoogleQueries: vi.fn(),
   getTrafficBots: vi.fn(),
   getTrafficBrokenLinks: vi.fn(),
+  getTrafficGoogleTotals: vi.fn(),
+  getTrafficLedger: vi.fn(),
 }));
 vi.mock('@/lib/actions/traffic', () => loaders);
 
 const { GET } = await import('./route');
+
+const figures = (sessions: number, revenue: number, transactions: number) => ({
+  sessions,
+  keyEvents: transactions * 2,
+  keyEventSessions: transactions,
+  transactions,
+  revenue,
+});
+/** Revenue from AI, from Google Analytics (00570). */
+const AI_VALUE: TrafficAiValue = {
+  through: '2026-10-17',
+  firstDay: '2026-07-01',
+  hasPurchases: true,
+  ai: figures(150, 300, 6),
+  prev: null,
+  organic: figures(1000, 500, 10),
+  days: [
+    { day: '2026-10-16', platform: 'chatgpt.com', ...figures(100, 250, 5) },
+    { day: '2026-10-17', platform: 'perplexity.ai', ...figures(50, 50, 1) },
+  ],
+  pageCount: 0,
+  pages: [],
+  snippet: null,
+};
 
 const BRAND = '33333333-3333-3333-3333-333333333333';
 const ga = (over: Partial<SourceState> = {}): SourceState => ({
@@ -122,6 +151,8 @@ beforeEach(() => {
   });
   loaders.getTrafficBots.mockResolvedValue(null);
   loaders.getTrafficBrokenLinks.mockResolvedValue({ count: 0, rows: [] });
+  loaders.getTrafficGoogleTotals.mockResolvedValue({ ga: null, gsc: null, value: AI_VALUE });
+  loaders.getTrafficLedger.mockResolvedValue(fullLedger());
   loaders.getUntrackedGoogleQueries.mockResolvedValue({
     lastDay: '2026-10-17',
     since: '2026-10-11',
@@ -173,11 +204,13 @@ describe('GET /api/traffic/export', () => {
     expect(sheets).toEqual([
       'Filters',
       'KPIs',
+      'Revenue from AI',
       'Trend',
       'Platforms',
       'Top landing pages',
+      'Revenue ledger',
       'Top converting pages',
-      'Answers that bring buyers',
+      'Topics citing converting pages',
       'Pages by status',
       'Broken AI links',
       'Is AI taking Google clicks',
@@ -206,6 +239,69 @@ describe('GET /api/traffic/export', () => {
     );
   });
 
+  it('exports revenue from AI by assistant, with Google organic on the same days', async () => {
+    const res = await get({ format: 'csv', section: 'aiValue', from: WINDOW.dateFrom });
+    const csv = await csvOf(res);
+    expect(csv.text.split('\n').filter(Boolean)).toEqual([
+      'Platform,Sessions,Revenue,Purchases,Revenue per session,Key events,Rate (%),Note',
+      'ChatGPT,100,250,5,2.5,10,5,',
+      'Perplexity,50,50,1,1,2,2,',
+      'Google organic,1000,500,10,0.5,20,1,"Same days, for comparison"',
+    ]);
+    // One read, with the value, and no landing pages.
+    expect(loaders.getTrafficGoogleTotals).toHaveBeenCalledWith(
+      BRAND,
+      { ...WINDOW, dateTo: undefined },
+      { ga: true, gsc: false, gscLatestDays: null, value: true, valuePages: 0 },
+    );
+    expect(loaders.getTrafficSummary).not.toHaveBeenCalled();
+  });
+
+  it('exports the Revenue ledger, as many records as the function reads (00612)', async () => {
+    const res = await get({ format: 'csv', section: 'ledger' });
+
+    expect(res.headers.get('Content-Disposition')).toContain(
+      'acme-coffee-revenue-ledger-all-time_',
+    );
+    const csv = await csvOf(res);
+    const lines = csv.text.split('\n');
+    expect(lines[0]).toBe(
+      'Time (UTC),Record,Goal or form,Status,Platform,Page,Amount,Currency,Purchases,Key events,Source,Action,Change on the page,Proof',
+    );
+    expect(lines[1]).toBe(
+      '2026-12-10 14:32,Order,order,,ChatGPT,/gift-guide,120.5,EUR,,,Tracking snippet,AC-03,Add a comparison table,"Proven, +7.3 pts"',
+    );
+    expect(lines).toHaveLength(6);
+    expect(loaders.getTrafficLedger).toHaveBeenCalledWith(
+      BRAND,
+      { dateFrom: undefined, dateTo: undefined },
+      { limit: LEDGER_EXPORT_LIMIT },
+    );
+    expect(loaders.getTrafficSummary).not.toHaveBeenCalled();
+  });
+
+  it('exports Google Analytics’ key-event days with their count and no amount (00614)', async () => {
+    loaders.getTrafficLedger.mockResolvedValue(gaKeysLedger());
+    const res = await get({ format: 'csv', section: 'ledger' });
+    const lines = (await csvOf(res)).text.split('\n');
+    expect(lines.slice(1)).toEqual([
+      '2026-12-10,Google Analytics key events,,,ChatGPT,,,,,3,Google Analytics,,,',
+      '2026-12-09,Google Analytics key events,,,Perplexity,,,,,2,Google Analytics,,,',
+    ]);
+  });
+
+  it('exports the rest when the Revenue ledger fails, and says it went unread', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    loaders.getTrafficLedger.mockRejectedValue(new Error('statement timeout'));
+    const res = await get({ format: 'zip' });
+    expect(res.status).toBe(200);
+    const files = unzipSync(new Uint8Array(await res.arrayBuffer()));
+    expect(strFromU8(files['revenue-ledger.csv'])).toContain(
+      "Couldn't read this section; export again to include it",
+    );
+    expect(strFromU8(files['visits.csv'])).toContain('Gemini');
+  });
+
   it('zips one CSV per section, each with a byte order mark', async () => {
     const res = await get({ format: 'zip', platform: 'gemini.google.com', search: 'menu' });
 
@@ -215,11 +311,13 @@ describe('GET /api/traffic/export', () => {
     expect(Object.keys(files)).toEqual([
       'filters.csv',
       'kpis.csv',
+      'revenue-from-ai.csv',
       'trend.csv',
       'platforms.csv',
       'top-landing-pages.csv',
+      'revenue-ledger.csv',
       'top-converting-pages.csv',
-      'answers-that-bring-buyers.csv',
+      'topics-citing-converting-pages.csv',
       'pages-by-status.csv',
       'broken-ai-links.csv',
       'is-ai-taking-google-clicks.csv',

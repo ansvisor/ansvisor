@@ -1,9 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
-import { Check, Copy, Loader2, TriangleAlert, Upload } from 'lucide-react';
+import { Bot, Check, Copy, Loader2, TriangleAlert, Upload } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -15,7 +16,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
 import {
   botsCardState,
@@ -33,6 +34,7 @@ import {
 } from '@/lib/actions/ai-bots';
 import { SourceCard } from './_source-card';
 import { getBotConnections } from '@/lib/traffic-reads';
+import { forgetTrafficReads } from '@/lib/traffic-read-cache';
 import {
   BOT_LOG_UPLOAD_ACCEPT,
   BOT_LOG_UPLOAD_MAX_BYTES,
@@ -47,6 +49,9 @@ const KINDS: BotConnectionKind[] = [
   'cloudflare_worker',
   'cloudflare_logpush',
   'vercel_drain',
+  'fastly_log_stream',
+  'netlify_log_drain',
+  'akamai_datastream',
   'log_webhook',
 ];
 
@@ -104,7 +109,7 @@ function CopyBlock({
   );
 }
 
-/** What to do in Cloudflare, Vercel or a log shipper with the new connection's secret, shown once. */
+/** What to do in Cloudflare, Vercel or Fastly with the new connection's secret, shown once. */
 function SetupSteps({ created }: { created: NewBotConnection }) {
   const t = useTranslations('traffic.bots');
   const kind = created.connection.kind;
@@ -114,7 +119,7 @@ function SetupSteps({ created }: { created: NewBotConnection }) {
         <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         {t('secretOnce')}
       </p>
-      <ol className="list-decimal space-y-1 pl-5 text-xs text-muted-foreground">
+      <ol className="list-decimal space-y-1 ps-5 text-xs text-muted-foreground">
         {(t.raw(`steps.${kind}`) as string[]).map((step) => (
           <li key={step}>{step}</li>
         ))}
@@ -156,6 +161,27 @@ function SetupSteps({ created }: { created: NewBotConnection }) {
           <p className="text-xs text-muted-foreground">
             {t('vercelFormat', { sources: created.vercelDrain.sources.join(', ') })}
           </p>
+        </>
+      )}
+      {kind === 'fastly_log_stream' && created.fastlyLogFormat && (
+        <>
+          <CopyBlock label={t('copyEndpoint')} value={created.endpoint} />
+          <CopyBlock label={t('copyHeader')} value={`Authorization: Bearer ${created.secret}`} />
+          <CopyBlock label={t('copyFastlyFormat')} value={created.fastlyLogFormat} code />
+        </>
+      )}
+      {kind === 'netlify_log_drain' && created.netlifyDrain && (
+        <>
+          <CopyBlock label={t('copyEndpoint')} value={created.netlifyDrain.endpoint} />
+          <CopyBlock label={t('copyHeader')} value={created.netlifyDrain.headers.join('\n')} />
+        </>
+      )}
+      {kind === 'akamai_datastream' && created.akamaiStream && (
+        <>
+          <CopyBlock label={t('copyEndpoint')} value={created.akamaiStream.endpoint} />
+          <CopyBlock label={t('copyUsername')} value={created.akamaiStream.username} />
+          <CopyBlock label={t('copyPassword')} value={created.akamaiStream.password} />
+          <CopyBlock label={t('copyAkamaiFields')} value={created.akamaiStream.fields.join(', ')} />
         </>
       )}
     </div>
@@ -291,6 +317,7 @@ export function BotsDialog({
 }) {
   const t = useTranslations('traffic.bots');
   const tCommon = useTranslations('common');
+  const locale = intlLocaleOf(useLocale());
   const [kind, setKind] = useState<BotConnectionKind>('cloudflare_worker');
   const [creating, setCreating] = useState(false);
   const [created, setCreated] = useState<NewBotConnection | null>(null);
@@ -301,6 +328,7 @@ export function BotsDialog({
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
   const tReadOnly = useTranslations('readOnly');
+  const serverError = useServerErrorText();
 
   const close = (next: boolean) => {
     if (!next) {
@@ -316,7 +344,11 @@ export function BotsDialog({
       const result = await createBotConnection(brandId, kind);
       setCreating(false);
       if ('error' in result) {
-        toast.error(result.code === 'plan_limit' ? t('planLimit') : result.error);
+        toast.error(
+          result.code === 'plan_limit'
+            ? t('planLimit')
+            : serverError(result, result.error, result.status),
+        );
         return;
       }
       setCreated(result);
@@ -331,7 +363,7 @@ export function BotsDialog({
     setRevoking(null);
     setConfirming(null);
     if ('error' in result) {
-      toast.error(result.error);
+      toast.error(serverError(result, result.error, result.status));
       return;
     }
     toast.success(t('revoked'));
@@ -342,7 +374,7 @@ export function BotsDialog({
   const pausedUntil = rowsPausedUntil(usage);
   const logsPaused = logsPausedUntil(info);
   const shortDay = (day: string) =>
-    new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
+    new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
       month: 'short',
       day: 'numeric',
       timeZone: 'UTC',
@@ -454,7 +486,7 @@ export function BotsDialog({
                     aria-checked={kind === k}
                     onClick={() => setKind(k)}
                     className={cn(
-                      'rounded-md border px-3 py-2 text-left transition-colors',
+                      'rounded-md border px-3 py-2 text-start transition-colors',
                       kind === k ? 'border-primary bg-primary/5' : 'hover:bg-muted/50',
                     )}
                   >
@@ -550,6 +582,7 @@ export function BotsSource({
   if (!info) {
     return (
       <SourceCard
+        icon={Bot}
         tone="off"
         title={title}
         line={current?.failed ? t('botsFailed') : t('botsLoading')}
@@ -572,9 +605,10 @@ export function BotsSource({
   return (
     <>
       {current?.failed ? (
-        <SourceCard tone="off" title={title} line={t('botsFailed')} />
+        <SourceCard tone="off" icon={Bot} title={title} line={t('botsFailed')} />
       ) : state === 'locked' ? (
         <SourceCard
+          icon={Bot}
           tone="off"
           title={title}
           line={t('botsLocked')}
@@ -589,6 +623,7 @@ export function BotsSource({
         />
       ) : state === 'off' ? (
         <SourceCard
+          icon={Bot}
           tone="off"
           title={title}
           line={t('botsNotConnected')}
@@ -597,6 +632,7 @@ export function BotsSource({
             <span title={canConnect ? undefined : t('connectNotAllowed')}>
               <Button
                 size="sm"
+                variant="outline"
                 className="h-7 text-xs"
                 disabled={!canConnect}
                 onClick={() => setOpen(true)}
@@ -608,6 +644,7 @@ export function BotsSource({
         />
       ) : (
         <SourceCard
+          icon={Bot}
           tone={state === 'on' ? 'on' : 'sync'}
           title={title}
           line={
@@ -625,7 +662,12 @@ export function BotsSource({
           info={info}
           canConnect={canConnect}
           onOpenChange={setOpen}
-          onChanged={() => (onChanged ? onChanged() : load())}
+          onChanged={() => {
+            // A connection changed: the page's kept reads are out of date.
+            forgetTrafficReads();
+            if (onChanged) onChanged();
+            else load();
+          }}
         />
       )}
     </>

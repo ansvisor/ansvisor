@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, ChevronDown, CircleAlert, CirclePlay, Loader2, Lock } from 'lucide-react';
+import { Check, ChevronDown, CircleAlert, Loader2, Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { usePlanFeatures } from '@/components/settings/plan-features';
+import { ExpandableMark } from '@/components/settings/plan-feature-mark';
 import {
   FIRST_MONTH_OFFER,
+  NO_CARD_TRIAL,
   PLANS,
   SUBSCRIBABLE_PLANS,
   firstMonthOfferOn,
@@ -20,6 +22,7 @@ import {
   choicePeriod,
   dueToday,
   periodPrice,
+  trialOffer,
   type BillingInterval,
   type CheckoutMode,
   type StartChoice,
@@ -28,6 +31,7 @@ import { discountedPrice, type PromoOffer } from '@/lib/billing/promo-code';
 import { TRIAL_DAYS, trialEndDate } from '@/lib/billing/trial';
 import { formatMonthDay, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 /**
  * How a plan starts, the same on the plan dialog (ChoosePlanDialog), on
@@ -36,7 +40,8 @@ import { cn } from '@/lib/utils';
  * offer, or a year up front), then on each card what is due today and one
  * button to Stripe Checkout, with a card either way. Buying now gives the
  * full plan from day one; the free trial, for a workspace that never had a
- * plan, comes with limited AI usage and no offer.
+ * plan, comes with limited AI usage and the first-month offer on its first
+ * paid month.
  */
 
 /** Dollars as the cards show them: whole dollars bare, anything else to the cent. */
@@ -144,6 +149,44 @@ export function useStartChoice(trialOffered: boolean, initial: StartChoice = 'mo
 /** How long Checkout may take to open before the button gives up and says so. */
 const CHECKOUT_TIMEOUT_MS = 30_000;
 
+/** How starting the trial without a card went (api/stripe/trial). */
+export type NoCardOutcome =
+  | { kind: 'started'; url: string }
+  /** The trial takes a card today: Checkout opens instead. */
+  | { kind: 'card' }
+  | { kind: 'refused'; code: string | null };
+
+/** The codes with which the no-card route sends the trial to Checkout. */
+const CARD_TRIAL_CODES = new Set(['no_card_off', 'daily_cap']);
+
+/** Starts the free trial without a card, for `planId` (the plan clicked). */
+export async function startNoCardTrial(
+  planId: PlanId,
+  organizationId: string,
+): Promise<NoCardOutcome> {
+  try {
+    const res = await fetch('/api/stripe/trial', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ planId, organizationId }),
+      signal:
+        typeof AbortSignal.timeout === 'function'
+          ? AbortSignal.timeout(CHECKOUT_TIMEOUT_MS)
+          : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && typeof data.url === 'string') return { kind: 'started', url: data.url };
+    if (CARD_TRIAL_CODES.has(data.code)) return { kind: 'card' };
+    // Our own failure: the trial starts with a card instead, so a sign-up
+    // never stops here.
+    if (res.status >= 500) return { kind: 'card' };
+    return { kind: 'refused', code: typeof data.code === 'string' ? data.code : null };
+  } catch {
+    // Offline, or no answer in time: the card trial, as above.
+    return { kind: 'card' };
+  }
+}
+
 /**
  * Opens Stripe Checkout for a new subscription: a plan, in `period`, bought
  * now (with `promotionCode`, if any) or as the free trial. A canceled
@@ -152,7 +195,9 @@ const CHECKOUT_TIMEOUT_MS = 30_000;
  * `onCodeRefused`, so the page can say so by its field; a trial found used
  * goes to `onTrialUsed`. Any failure, or no answer in time, ends the wait:
  * `failed` says why, by the plan's button. `checkout` is the plan whose
- * Checkout is opening, and how it starts.
+ * Checkout is opening, and how it starts. `start` may be handed the
+ * organization when it was made just now (onboarding's choice), before the
+ * page has it.
  */
 export function useStartCheckout({
   organizationId,
@@ -160,33 +205,68 @@ export function useStartCheckout({
   returnTo = 'billing',
   onCodeRefused,
   onTrialUsed,
+  noCard = false,
 }: {
   organizationId: string | null;
   period: BillingInterval;
   returnTo?: 'billing' | null;
   onCodeRefused?: (code: string) => void;
   onTrialUsed?: () => void;
+  /**
+   * The free trial starts without a card (api/stripe/trial): no Checkout,
+   * unless the route says the trial takes a card today (off, or the day's
+   * no-card trials started), when Checkout opens as before.
+   */
+  noCard?: boolean;
 }) {
   const tSettings = useTranslations('settings');
   const tOffer = useTranslations('planOffer');
   const [checkout, setCheckout] = useState<{ planId: PlanId; mode: CheckoutMode } | null>(null);
   const [failed, setFailed] = useState<{ planId: PlanId; message: string } | null>(null);
 
-  async function start(planId: PlanId, mode: CheckoutMode, promotionCode?: string) {
-    if (!organizationId || checkout) return;
+  async function start(
+    planId: PlanId,
+    mode: CheckoutMode,
+    promotionCode?: string,
+    forOrganization: string | null = organizationId,
+  ) {
+    if (!forOrganization || checkout) return;
     setCheckout({ planId, mode });
     setFailed(null);
     // Why it didn't open, in words for the person buying: a refusal the
     // route named (a trial used, a subscription there already), or that it
     // couldn't open at all (Stripe down or not set up, no answer in time).
     let message = tSettings('checkoutFailed');
+    if (mode === 'trial' && noCard) {
+      const outcome = await startNoCardTrial(planId, forOrganization);
+      if (outcome.kind === 'started') {
+        window.location.href = outcome.url;
+        // No reset: the page is leaving for the workspace.
+        return;
+      }
+      if (outcome.kind === 'refused') {
+        if (outcome.code === 'trial_unavailable') onTrialUsed?.();
+        setFailed({
+          planId,
+          message:
+            outcome.code === 'trial_unavailable'
+              ? tOffer('trialUsed')
+              : outcome.code === 'bad_email' || outcome.code === 'disposable_email'
+                ? tOffer('noCardWorkEmail')
+                : message,
+        });
+        setCheckout(null);
+        return;
+      }
+      // 'card': the trial takes a card today, through Checkout below.
+    }
     try {
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           planId,
-          organizationId,
+          organizationId: forOrganization,
           interval: period,
           ...(returnTo ? { returnTo } : {}),
           mode,
@@ -227,24 +307,25 @@ export function useStartCheckout({
 /**
  * The one choice above the plan cards: the free trial (when `trialOffered`),
  * monthly (what a code takes off shows on the cards), or a year up front with
- * its saving. The cards' prices and buttons follow it. With `demo`
- * (onboarding's plan step), the demo brand comes after a thin line, as one
- * more way in; while it is chosen, none of the others is.
+ * its saving. The cards' prices and buttons follow it.
  */
 export function StartChoicePicker({
   choice,
   onChange,
   trialOffered,
   centered = false,
-  demo,
+  monthOffer = null,
 }: {
   choice: StartChoice;
   onChange: (choice: StartChoice) => void;
   trialOffered: boolean;
+  /**
+   * The first-month offer monthly is bought with: its word on Monthly
+   * whichever choice is made, so it's seen while the trial is chosen too.
+   */
+  monthOffer?: PromoOffer | null;
   /** Centered in its row (onboarding), not at its start. */
   centered?: boolean;
-  /** The demo brand as a choice of its own, and whether it is the one chosen. */
-  demo?: { chosen: boolean; onChoose: () => void };
 }) {
   const tSettings = useTranslations('settings');
   const tOffer = useTranslations('planOffer');
@@ -256,34 +337,24 @@ export function StartChoicePicker({
       // On the chosen one's light fill (dark theme), a solid ground keeps it legible.
       selected && 'dark:bg-emerald-950',
     );
-  const chosen = (value: StartChoice) => !demo?.chosen && choice === value;
+  const chosen = (value: StartChoice) => choice === value;
   const choiceClass = (selected: boolean) =>
     cn(
       'inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
       // The chosen one filled, as the site's other toggles (date range,
       // market): dark on light, light on dark.
-      selected
-        ? 'bg-primary text-primary-foreground shadow-sm'
-        : 'text-muted-foreground hover:text-foreground',
+      selected ? SEGMENT_ON : SEGMENT_OFF,
     );
 
   // In a narrow space (Billing beside the settings menu, a phone) the choices
-  // keep one row, each with its word under its name, rather than wrapping;
-  // the demo, if offered, takes a row of its own under them.
+  // keep one row, each with its word under its name, rather than wrapping.
   return (
     <div className={cn('@container min-w-0 flex-1', centered && 'text-center')}>
       <div
         role="group"
         aria-label={tOffer('choice.label')}
         data-slot="start-choice"
-        className={cn(
-          'inline-flex rounded-lg border bg-muted/40 p-0.5 @max-lg:grid @max-lg:w-full',
-          !demo
-            ? '@max-lg:auto-cols-fr @max-lg:grid-flow-col'
-            : trialOffered
-              ? '@max-lg:grid-cols-3'
-              : '@max-lg:grid-cols-2',
-        )}
+        className="inline-flex rounded-lg border p-0.5 bg-transparent dark:bg-muted/40 @max-lg:grid @max-lg:w-full @max-lg:auto-cols-fr @max-lg:grid-flow-col"
       >
         {choices.map((value) => (
           <button
@@ -302,6 +373,11 @@ export function StartChoicePicker({
               : value === 'month'
                 ? tOffer('choice.month')
                 : tOffer('choice.year')}
+            {value === 'month' && monthOffer && (
+              <span data-slot="month-offer" className={pill(chosen(value))}>
+                {tOffer('choice.monthOffer', { discount: discountOf(monthOffer) })}
+              </span>
+            )}
             {value === 'year' && saving > 0 && (
               <span className={pill(chosen(value))}>
                 {tSettings('savePercent', { percent: saving })}
@@ -309,42 +385,6 @@ export function StartChoicePicker({
             )}
           </button>
         ))}
-        {demo && (
-          <>
-            <span
-              aria-hidden
-              data-slot="start-choice-divider"
-              className="mx-1 my-1.5 w-px bg-border @max-lg:col-span-full @max-lg:mx-1.5 @max-lg:my-0.5 @max-lg:h-px @max-lg:w-auto"
-            />
-            <button
-              type="button"
-              data-choice="demo"
-              aria-pressed={demo.chosen}
-              onClick={demo.onChoose}
-              className={cn(
-                choiceClass(demo.chosen),
-                // Not chosen, it reads as plainly as a plan's name: a way in, not a setting.
-                !demo.chosen && 'text-foreground',
-                '@max-lg:col-span-full',
-              )}
-            >
-              <CirclePlay className="size-3.5 shrink-0" aria-hidden />
-              <span>
-                {tOffer.rich('choice.demo', {
-                  note: (chunks) => (
-                    <span
-                      className={
-                        demo.chosen ? 'text-primary-foreground/70' : 'text-muted-foreground'
-                      }
-                    >
-                      {chunks}
-                    </span>
-                  ),
-                })}
-              </span>
-            </button>
-          </>
-        )}
       </div>
     </div>
   );
@@ -438,7 +478,7 @@ export function PlanPrice({
 /**
  * How a plan starts with the choice made above the cards, for an admin: what
  * is due today (nothing for the free trial, which says when it ends and what
- * it costs then; the first month with the code on a monthly plan), one
+ * it costs then, its first paid month with the first-month offer; the first month with the code on a monthly plan), one
  * button to Stripe Checkout, and a word on that checkout beside it — or,
  * once Checkout didn't open, why.
  */
@@ -451,11 +491,18 @@ export function PlanStart({
   disabled,
   error = null,
   onStart,
+  onPickMonth,
+  noCard = false,
 }: {
   planId: PlanId;
   choice: StartChoice;
   /** The code a monthly plan is bought with, if any. */
   offer: PromoOffer | null;
+  /**
+   * Monthly chosen instead of the trial: with an offer, the trial's card says
+   * what starting now costs, and a click on it picks Monthly.
+   */
+  onPickMonth?: () => void;
   /** The workspace never had a plan: buying now says it's the full plan. */
   trialOffered: boolean;
   /** How this plan's Checkout is opening, if it is. */
@@ -464,6 +511,11 @@ export function PlanStart({
   /** Why this plan's Checkout didn't open, the last time it was tried. */
   error?: string | null;
   onStart: (mode: CheckoutMode) => void;
+  /**
+   * The free trial starts without a card (lib/billing/no-card-trial.ts): its
+   * terms say so, and what it tracks until a card is added.
+   */
+  noCard?: boolean;
 }) {
   const tSettings = useTranslations('settings');
   const tPlans = useTranslations('readOnly.plans');
@@ -472,6 +524,8 @@ export function PlanStart({
   const mode = choiceMode(choice);
   const due = dueToday(planId, choice, offer);
   const monthly = periodPrice(planId, 'month');
+  // The trial's first paid month with the first-month offer, while it's on.
+  const trialDeal = trialOffer(offer);
 
   return (
     <div className="space-y-2">
@@ -486,13 +540,48 @@ export function PlanStart({
             {due != null ? money(due) : '—'}
           </span>
         </p>
-        {choice === 'trial' ? (
+        {choice === 'trial' && noCard ? (
           <p data-slot="start-terms" className="mt-0.5">
-            {tOffer('freeUntil', {
-              date: formatMonthDay(trialEndDate().toISOString()),
-              price: monthly != null ? money(monthly) : '—',
-            })}
+            {tOffer('noCardFree', { days: TRIAL_DAYS })}
+            <span className="block">
+              {tOffer('noCardLimits', {
+                prompts: NO_CARD_TRIAL.maxPrompts,
+                // Started from Growth, the trial also tracks Google AI Overviews.
+                engines: plan.id === 'growth' ? 'aio' : 'base',
+                plan: plan.name,
+                planPrompts: formatNumber(plan.limits.maxPrompts),
+                platforms: plan.limits.maxPlatforms,
+                planBrands: plan.limits.maxBrands,
+              })}
+            </span>
+          </p>
+        ) : choice === 'trial' ? (
+          <p data-slot="start-terms" className="mt-0.5">
+            {trialDeal && monthly != null
+              ? tOffer('freeUntilOffer', {
+                  date: formatMonthDay(trialEndDate().toISOString()),
+                  first: money(discountedPrice(monthly, trialDeal)),
+                  code: trialDeal.code,
+                  price: money(monthly),
+                })
+              : tOffer('freeUntil', {
+                  date: formatMonthDay(trialEndDate().toISOString()),
+                  price: monthly != null ? money(monthly) : '—',
+                })}
             <span className="block">{tOffer('limitedAi', { days: TRIAL_DAYS })}</span>
+            {offer && onPickMonth && monthly != null && (
+              <button
+                type="button"
+                data-slot="start-now-offer"
+                onClick={onPickMonth}
+                className="mt-1 block text-start font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-400"
+              >
+                {tOffer('orStartNow', {
+                  price: money(discountedPrice(monthly, offer)),
+                  code: offer.code,
+                })}
+              </button>
+            )}
           </p>
         ) : (
           trialOffered && (
@@ -533,9 +622,9 @@ export function PlanStart({
         </p>
       ) : (
         <p data-slot="trust-line" className="text-center text-xs text-muted-foreground">
-          <Lock className="-mt-0.5 mr-1 inline size-3" aria-hidden />
+          <Lock className="-mt-0.5 me-1 inline size-3" aria-hidden />
           {/* It breaks between its two parts, never inside one. */}
-          {tOffer.rich('trustLine', {
+          {tOffer.rich(choice === 'trial' && noCard ? 'noCardTrustLine' : 'trustLine', {
             part: (chunks) => <span className="whitespace-nowrap">{chunks}</span>,
           })}
         </p>
@@ -600,7 +689,7 @@ export function PlanDetailsList({
   points,
 }: {
   tagline: string;
-  points: { text: string; hint?: string }[];
+  points: { text: string; hint?: string; expandable?: boolean }[];
 }) {
   return (
     <div className="space-y-2 text-xs">
@@ -619,6 +708,7 @@ export function PlanDetailsList({
             >
               {point.text}
             </span>
+            {point.expandable && <ExpandableMark />}
           </li>
         ))}
       </ul>
@@ -664,7 +754,7 @@ export function PlanStartCard({
       )}
     >
       {plan.highlighted && (
-        <Badge className="absolute -top-2.5 left-4">{tSettings('popular')}</Badge>
+        <Badge className="absolute -top-2.5 start-4">{tSettings('popular')}</Badge>
       )}
       <h3 id={headingId} className="text-base font-semibold">
         {plan.name}

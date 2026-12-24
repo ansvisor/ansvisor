@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Plus, Send } from 'lucide-react';
@@ -51,6 +51,7 @@ import { readFirstAiCrawls } from '@/lib/content/first-ai-crawl';
 import {
   AGENT_POLL_MS,
   CREATED_RANGES,
+  DRAFT_STATUSES,
   LIBRARY_ACTION_PARAM,
   LIBRARY_TABS,
   MADE_IN_FILTERS,
@@ -76,12 +77,14 @@ import {
 } from '@/lib/content/shopping-check';
 import { formatNumber } from '@/lib/format';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
+import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
+import { viewRows } from '@/lib/chat/page-view';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { BulkSendDialog } from './_bulk-send-dialog';
 import { readCmsSources } from '@/lib/content/cms-sources';
 import { LibraryExportMenu, useLibraryExport } from './_library-export';
 import { LibraryTable, type LibraryRowActions, type LibrarySelection } from './_library-table';
-import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { ContentHeader } from '@/components/content/content-header';
 
 /** A read of the brand's drafts: null until it comes back. */
 interface LibraryRead {
@@ -104,6 +107,7 @@ interface LibraryRead {
  */
 export default function ContentLibraryPage() {
   const t = useTranslations('contentEditor.library');
+  const tNav = useTranslations('nav');
   const tMadeIn = useTranslations('contentEditor.library.madeIn');
   const router = useRouter();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
@@ -449,14 +453,6 @@ export default function ContentLibraryPage() {
     writeUrlParams({ shopping: next }, { shopping: 'all' });
   };
 
-  if (!activeBrandId) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <p className="text-muted-foreground">{t('selectBrand')}</p>
-      </div>
-    );
-  }
-
   // A read for another brand (just switched) counts as still loading.
   const current = read?.brandId === activeBrandId ? read : null;
   const drafts = current?.drafts ?? null;
@@ -478,6 +474,84 @@ export default function ContentLibraryPage() {
   // to export or pick.
   const sendsRead = sent === 'all' || !drafts || drafts.every((draft) => cmsReadFor.has(draft.id));
   const listed = sendsRead ? draftsLastSent(shopped, cms, sent) : [];
+
+  // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9): the tab (a draft
+  // status, which list_drafts takes), the other filters as words, and once read the drafts
+  // listed by id, with how many.
+  const unfiltered =
+    created === 'all' &&
+    madeIn === 'all' &&
+    sent === 'all' &&
+    shoppingFilter === 'all' &&
+    !actionFilter;
+  const isStatus = (DRAFT_STATUSES as readonly string[]).includes(tab);
+  useChatPageContext(
+    activeBrandId
+      ? {
+          pageName: t('title'),
+          filters: [
+            ...(isStatus ? [{ key: 'status', label: t(`tabs.${tab}`), value: tab }] : []),
+            ...(created !== 'all'
+              ? [
+                  {
+                    key: 'created',
+                    label: `${t('created.label')}: ${t(`created.${created}`)}`,
+                    value: created,
+                  },
+                ]
+              : []),
+            ...(madeIn !== 'all'
+              ? [{ key: 'madeIn', label: `${tMadeIn('label')}: ${tMadeIn(madeIn)}`, value: madeIn }]
+              : []),
+            ...(sent !== 'all'
+              ? [
+                  {
+                    key: 'sent',
+                    label: `${t('lastSend.label')}: ${t(`lastSend.${sent}`)}`,
+                    value: sent,
+                  },
+                ]
+              : []),
+            ...(shoppingFilter !== 'all'
+              ? [
+                  {
+                    key: 'shopping',
+                    label: `${t('shopping.label')}: ${t(`shopping.filters.${shoppingFilter}`)}`,
+                    value: shoppingFilter,
+                  },
+                ]
+              : []),
+          ],
+          view: {
+            tab,
+            ...(drafts && sendsRead
+              ? {
+                  rows: viewRows(listed, (draft) => ({ ref: draft.id, label: titleOf(draft) })),
+                  total:
+                    unfiltered && counts ? Math.max(counts[tab], listed.length) : listed.length,
+                }
+              : {}),
+          },
+        }
+      : null,
+  );
+
+  // Content's header: its title, this page's line, and the tabs row.
+  const header = (actions?: ReactNode) => (
+    <ContentHeader page={tNav('contentLibrary')} subtitle={t('description')} actions={actions} />
+  );
+
+  if (!activeBrandId) {
+    return (
+      <div className="space-y-6">
+        {header()}
+        <div className="flex min-h-[400px] items-center justify-center">
+          <p className="text-muted-foreground">{t('selectBrand')}</p>
+        </div>
+      </div>
+    );
+  }
+
   // Any of this brand's drafts sent: the sends of the last brand don't count.
   const anySent = !!drafts?.some((draft) => cms.has(draft.id));
   // Picked rows still listed (a read may have moved some), never archived ones.
@@ -501,28 +575,23 @@ export default function ContentLibraryPage() {
 
   return (
     <div className="space-y-6">
-      <HeaderWithAiUsage>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-            <p className="text-sm text-muted-foreground">{t('description')}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <LibraryExportMenu
-              disabled={listed.length === 0}
-              exporting={exporting}
-              onExport={(format) => void exportList(listed, tab, format)}
-            />
-            <Button
-              className="gap-2"
-              onClick={guard(() => setStarting(true), { action: tActions('createContent') })}
-            >
-              <Plus className="h-4 w-4" />
-              {t('newContent')}
-            </Button>
-          </div>
-        </div>
-      </HeaderWithAiUsage>
+      {/* At the tabs' right: Export as an icon named on hover, then New content, the one word button. */}
+      {header(
+        <>
+          <LibraryExportMenu
+            disabled={listed.length === 0}
+            exporting={exporting}
+            onExport={(format) => void exportList(listed, tab, format)}
+          />
+          <Button
+            className="ms-1 gap-2"
+            onClick={guard(() => setStarting(true), { action: tActions('createContent') })}
+          >
+            <Plus className="h-4 w-4" />
+            {t('newContent')}
+          </Button>
+        </>,
+      )}
       <NewContentDialog
         open={starting}
         onOpenChange={setStarting}
@@ -551,9 +620,11 @@ export default function ContentLibraryPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-col items-start gap-3">
+        {/* The status tab shown is a white chip, as a tab's own views are
+            elsewhere (Mentions' Summary / Answers), owner 22 Dec 2026. */}
         <Tabs value={tab} onValueChange={(v) => changeTab(v as LibraryTab)}>
-          <TabsList variant="line" aria-label={t('tabsLabel')}>
+          <TabsList variant="sub" aria-label={t('tabsLabel')}>
             {LIBRARY_TABS.map((id) => (
               <TabsTrigger key={id} value={id}>
                 {t(`tabs.${id}`)}
@@ -562,8 +633,9 @@ export default function ContentLibraryPage() {
             ))}
           </TabsList>
         </Tabs>
-        {/* On the tabs' line when they fit, else on their own, on the right. */}
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+        {/* Under the tabs, from the start of the line (owner, 30 Nov 2026): read
+            first, where the eye starts, rather than pushed to the far side. */}
+        <div className="flex flex-wrap items-center gap-2">
           {/* Once a page of the brand's was sent, or while the URL names one. */}
           {(anySent || sent !== 'all') && (
             <Select
@@ -571,13 +643,14 @@ export default function ContentLibraryPage() {
               onValueChange={(value) => changeSent(value as SendFilter)}
               items={SEND_FILTERS.map((filter) => ({
                 value: filter,
-                label: `${t('lastSend.label')}: ${t(`lastSend.${filter}`)}`,
+                label: t(`lastSend.${filter}`),
               }))}
             >
-              <SelectTrigger size="sm" aria-label={t('lastSend.label')}>
+              <SelectTrigger className="h-8 text-xs" aria-label={t('lastSend.label')}>
+                <span className="text-muted-foreground">{t('lastSend.label')}:</span>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent align="end">
+              <SelectContent align="start">
                 {SEND_FILTERS.map((filter) => (
                   <SelectItem key={filter} value={filter}>
                     {t(`lastSend.${filter}`)}
@@ -592,13 +665,18 @@ export default function ContentLibraryPage() {
               onValueChange={(value) => changeMadeIn(value as MadeInFilter)}
               items={MADE_IN_FILTERS.map((filter) => ({
                 value: filter,
-                label: `${tMadeIn('label')}: ${tMadeIn(filter)}`,
+                label: tMadeIn(filter),
               }))}
             >
-              <SelectTrigger size="sm" aria-label={tMadeIn('label')} data-action="library.madeIn">
+              <SelectTrigger
+                className="h-8 text-xs"
+                aria-label={tMadeIn('label')}
+                data-action="library.madeIn"
+              >
+                <span className="text-muted-foreground">{tMadeIn('label')}:</span>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent align="end">
+              <SelectContent align="start">
                 {MADE_IN_FILTERS.map((filter) => (
                   <SelectItem key={filter} value={filter}>
                     {tMadeIn(filter)}
@@ -612,13 +690,14 @@ export default function ContentLibraryPage() {
             onValueChange={(value) => changeCreated(value as CreatedRange)}
             items={CREATED_RANGES.map((range) => ({
               value: range,
-              label: `${t('created.label')}: ${t(`created.${range}`)}`,
+              label: t(`created.${range}`),
             }))}
           >
-            <SelectTrigger size="sm" aria-label={t('created.label')}>
+            <SelectTrigger className="h-8 text-xs" aria-label={t('created.label')}>
+              <span className="text-muted-foreground">{t('created.label')}:</span>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent align="end">
+            <SelectContent align="start">
               {CREATED_RANGES.map((range) => (
                 <SelectItem key={range} value={range}>
                   {t(`created.${range}`)}
@@ -632,13 +711,14 @@ export default function ContentLibraryPage() {
               onValueChange={(value) => changeShopping(value as ShoppingFilter)}
               items={SHOPPING_FILTERS.map((filter) => ({
                 value: filter,
-                label: `${t('shopping.label')}: ${t(`shopping.filters.${filter}`)}`,
+                label: t(`shopping.filters.${filter}`),
               }))}
             >
-              <SelectTrigger size="sm" aria-label={t('shopping.label')}>
+              <SelectTrigger className="h-8 text-xs" aria-label={t('shopping.label')}>
+                <span className="text-muted-foreground">{t('shopping.label')}:</span>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent align="end">
+              <SelectContent align="start">
                 {SHOPPING_FILTERS.map((filter) => (
                   <SelectItem key={filter} value={filter}>
                     {t(`shopping.filters.${filter}`)}
@@ -661,7 +741,7 @@ export default function ContentLibraryPage() {
                 {t('bulk.tooMany', { max: CMS_PAGES_PER_SEND })}
               </span>
             )}
-            <div className="ml-auto flex items-center gap-1">
+            <div className="ms-auto flex items-center gap-1">
               <Button
                 variant="outline"
                 size="sm"
@@ -788,7 +868,7 @@ export default function ContentLibraryPage() {
       <Dialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
         <DialogContent className="grid-cols-[minmax(0,1fr)] sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="pr-6 leading-snug [overflow-wrap:anywhere]">
+            <DialogTitle className="pe-6 leading-snug [overflow-wrap:anywhere]">
               {t('deleteDialog.title', { title: deleting ? titleOf(deleting) : '' })}
             </DialogTitle>
             <DialogDescription>{t('deleteDialog.description')}</DialogDescription>

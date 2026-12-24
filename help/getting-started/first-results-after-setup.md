@@ -4,20 +4,20 @@ route: /dashboard/insights
 keywords: [first results, after onboarding, first run, first tracking, visibility zero, brand name prompts, tracking snippet]
 synonyms: [no data yet, empty dashboard, why is my score zero, what happens next, how long until results]
 plan: all
-updated: 2026-11-11
-last_checked: 2026-11-11
+updated: 2026-12-15
+last_checked: 2026-12-15
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/add-your-first-brand.mdx]
 ---
-When you finish setting up a brand, the first round of questions to the AI engines starts on its own and Ansvisor opens. On a self-hosted install it starts right away. On the cloud it starts after the plan and checkout step, whether you start a free trial there or buy the plan. Either way, Ansvisor then opens on the Action Center's **Today** tab, as it does each time you come back. If you explore the demo brand instead, Today shows the demo's sample data, and your brand's first run starts when you pick a plan.
+When you finish setting up a brand, the first round of questions to the AI engines starts on its own and Ansvisor opens on **Prompts › Tracked Prompts**, as it does each time you come back. On the cloud you start the free trial or buy a plan first, so the run starts as soon as setup ends. If your workspace set up its brand before choosing a plan, it starts after checkout instead. If you explore the sample brand, it opens there too, with sample data; once you pick a plan, you set up your own brand and its first run starts.
 
 ## How long the first run takes
 
 The first run can take anywhere from a few minutes to one or two hours at busy times. **Visibility** shows that the first tracking is in progress, and fills in with your results as they come back.
 
-You can leave the page: the run keeps going in the background. When your workspace's first results are ready, everyone in it gets one e-mail, **Your first results are ready**, where e-mail is set up, as on the cloud. It's sent once, not for every brand you add.
+You can leave the page: the run keeps going in the background. When your workspace's first results are ready, everyone in it gets one e-mail, **Your first results are ready**, where e-mail is set up, as on the cloud. It's sent once, not for every brand you add. If you get it, the brand's first Daily Pulse isn't sent to you as well: yours starts with the next one.
 
 ## Where results appear first
 
@@ -29,13 +29,13 @@ While you wait:
 
 ## Add another brand
 
-To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps as your first brand: brand basics, region and language, topics, prompts and competitors. Its first run starts when you finish. Your plan sets how many brands you can have.
+To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps as your first brand: brand basics, region and language, topics, prompts and competitors. In the prompts step, tick the prompts you want to track: only ticked ones are saved. Its first run starts when you finish, and Ansvisor opens on the new brand's **Prompts › Tracked Prompts**, where the run's progress shows, even when your other brands already have answers. Your plan sets how many brands you can have.
 
 ## Add the tracking snippet
 
-Setup doesn't include the tracking snippet. It's an optional step you do separately for **AI Referral Traffic**: real visits that arrive on your site from AI answer engines.
+The optional tracking snippet fills **AI Traffic & Revenue**: real visits that arrive on your site from AI answer engines. Setup doesn't ask for it: add it whenever you're ready, once you've seen your first results. To add it:
 
-1. Pick **AI Referral Traffic** in the sidebar. Until the snippet sends its first visit, the code is shown at the top of the page. After that, **Code** beside **Tracking snippet** in the **Data sources** strip shows it again.
+1. Pick **AI Traffic & Revenue** in the sidebar. Until the snippet sends its first visit, the code is shown at the top of the page. After that, **Code** beside **Tracking snippet** in the **Data sources** strip shows it again.
 2. Copy the snippet.
 3. Paste it into the head section of your site's pages, just before the head closes. On WordPress, use a header injection plugin; on a static site, edit your template.
 
@@ -43,7 +43,13 @@ Once the snippet sends a visit, **Tracking snippet** in the **Data sources** str
 
 ## While the first tracking runs
 
-The **Visibility** page says **First tracking in progress** at the top until its first results are in. Above the **Tracked Prompts** table, a note says "Your first answers are arriving", with how many are in and about how long is left, and rows still without results say **Arriving now**. Everything fills in when tracking finishes. Meanwhile, check the prompts we track and do the set-up steps of **Finish setting up** on the Action Center's **Today** tab. When tracking finishes, the app says **Your first results are ready**.
+The **Visibility** page says **First tracking in progress** at the top until its first results are in, or, for a run started in your browser, **Your first answers are arriving** with how many are in; its tabs and **Competitors** say the same where they have nothing to show yet. Above the **Tracked Prompts** table, a note says "Your first answers are arriving", with how many are in and about how long is left, and rows still without results say **Arriving now**. While the page is open, the rows fill in as answers come in, so you see them arrive one by one. Meanwhile, check the prompts we track and do the set-up steps of **Finish setting up** on the Action Center's **Today** tab. When tracking finishes, the app says **Your first results are ready**.
+
+## Visibility says No tracking data yet
+
+On the cloud, Ansvisor asks your prompts once a day, so the first answers arrive within a day of adding prompts. There is nothing to run by hand. **Add prompts** opens **Prompts › Tracked Prompts**. If your plan's prompt locations are all in use, the page says how many prompts wait because the plan is full, and **See waiting prompts** opens them, so you can pause one you need less or raise your plan's limit.
+
+A self-hosted install has **Run Prompts Now** instead, for admins and managers to start a run.
 
 ## My visibility score is 0
 

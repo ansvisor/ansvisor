@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { logCmsConnection } from '../lib/activity-log.js';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { AI_SOURCES_VERSION } from '../lib/ai-sources.js';
@@ -379,11 +380,23 @@ router.post('/brands/:brandId/activate', needsPlan, async (req, res) => {
     );
     if (status !== 'connected') return res.json({ status });
     await settle(brand, req.user.id, body.data.consent);
+    await logHubspot(brand, req.user.id, true);
     return res.json({ status });
   } catch (err) {
     return sendError(req, res, err, 'hubspot activate error');
   }
 });
+
+/** HubSpot connected to the brand, or disconnected, in the activity log (00602). */
+function logHubspot(brand, userId, connected) {
+  return logCmsConnection({
+    orgId: brand.organization_id,
+    brandId: brand.id,
+    actorId: userId,
+    provider: 'hubspot',
+    connected,
+  });
+}
 
 /**
  * The brand's new HubSpot account, set up: the consent given now (a new
@@ -420,6 +433,7 @@ router.post('/brands/:brandId/use', needsPlan, async (req, res) => {
       { deleteRemote: deleteConnection },
     );
     await settle(brand, req.user.id, body.data.consent);
+    await logHubspot(brand, req.user.id, true);
     return res.json(await cardOf(req, brand));
   } catch (err) {
     return sendError(req, res, err, 'hubspot use error');
@@ -522,6 +536,7 @@ router.delete('/brands/:brandId', async (req, res) => {
   try {
     const brand = await brandFor(req, { write: true });
     await removeBrandAccount({ brand, provider: HUBSPOT }, { deleteRemote: deleteConnection });
+    await logHubspot(brand, req.user.id, false);
     return res.json({ success: true });
   } catch (err) {
     return sendError(req, res, err, 'hubspot disconnect error');

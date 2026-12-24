@@ -39,9 +39,88 @@ const SCHEMA = join(__dirname, '../../../supabase/schema.sql');
  * deletes) is named here when the API keeps that route open too.
  */
 const OPEN_ACTIONS: Record<string, string> = {
+  // Settings › Organization › Export your data (00642): taking your data is a right
+  // (owner, 2026-12-17), so a workspace whose plan ended may still export it.
+  'account-exports.ts:startAccountExport':
+    "an Admin's export of the workspace's own data (GDPR / KVKK portability), open on every plan and while read-only; one at a time, three in seven days",
+  'account-exports.ts:cancelAccountExport':
+    "an Admin cancels the workspace's own data export; nothing that runs or costs",
+  'account-exports.ts:retryAccountExport':
+    "an Admin starts the workspace's own data export again (portability), under the same one-at-a-time and weekly limits",
   'organization.ts:updateAccountName': "the person's own profile",
+  // Settings › Team & access › Sign-in & security (00684): turning the IP allowlist
+  // off is how a workspace undoes the rule, so it stays open while read-only.
+  'ip-allowlist.ts:disableIpAllowlist':
+    "an Admin turns off the workspace's own IP allowlist (a lock-out's undo), nothing that runs or costs",
+  // Two-factor (00679, #3482): the person's own account security, open on every plan.
+  'two-factor.ts:createRecoveryCodes':
+    "the person's own two-factor recovery codes, nothing that runs or costs",
+  'two-factor.ts:turnOffTwoFactor':
+    'the person turns off their own two-factor, nothing that runs or costs',
+  'two-factor.ts:redeemRecoveryCode':
+    'the person signs in with one of their own recovery codes; a read-only workspace must still let them in',
+  'ga4-events.ts:claimGa4Events':
+    "the person's own record of an analytics event handed out (sign_up, trial_start), nothing that runs or costs",
   'organization.ts:updateAccountTimeZone':
     "the person's own profile: the time zone their own times are read in, nothing that costs",
+  'kpi-pins.ts:saveKpiPins':
+    "the person's own profile: the metric cards they keep in Visibility's row (00586), nothing that costs",
+  'ui-language.ts:setUiLanguage':
+    "the person's own profile: the language of their own screens (00549), nothing that costs",
+  'translation-suggestions-review.ts:reviewTranslationSuggestion':
+    "Ansvisor staff's own review queue (STAFF_EMAILS), never a customer's workspace; nothing that runs or costs",
+  // The staff Accounts page (00618): Ansvisor staff set a workspace's plan from its
+  // Stripe subscription, which is what a read-only workspace may need to come back.
+  'staff-accounts.ts:assignContractPlan':
+    "Ansvisor staff only (STAFF_EMAILS): links a workspace to its own Stripe subscription's contract plan; nothing that runs or costs",
+  'staff-accounts.ts:changeContractPlan':
+    'Ansvisor staff only (STAFF_EMAILS): moves a contract plan to the other preset of its Stripe subscription; nothing that runs or costs',
+  'staff-accounts.ts:removeContractPlan':
+    "Ansvisor staff only (STAFF_EMAILS): puts a workspace back on its Stripe subscription's standard plan; nothing that runs or costs",
+  'staff-accounts.ts:setAgencyPlans':
+    "Ansvisor staff only (STAFF_EMAILS): shows or hides the agency plans on a workspace's Billing (00621); nothing that runs or costs",
+  // The staff Accounts page (00625): staff stop a whole account, or start it again.
+  'staff-accounts.ts:stopAccount':
+    'Ansvisor staff only (STAFF_EMAILS): makes a workspace read-only so nothing that costs runs for it; columns the client may not write',
+  'staff-accounts.ts:startAccount':
+    'Ansvisor staff only (STAFF_EMAILS): puts back the status a workspace staff stopped had; columns the client may not write',
+  // The staff Accounts page (scale PR 8): a hand-made Enterprise contract's own limits.
+  // The staff Accounts page (00639): a workspace's company sign-in (SAML SSO).
+  'staff-sso.ts:saveSsoConnection':
+    "Ansvisor staff only (STAFF_EMAILS): adds or changes a workspace's company sign-in in Supabase Auth and sso_connections; nothing that runs or costs",
+  'staff-sso.ts:removeSsoConnection':
+    "Ansvisor staff only (STAFF_EMAILS): removes a workspace's company sign-in; people keep their accounts; nothing that runs or costs",
+  'staff-accounts.ts:setPlanLimit':
+    "Ansvisor staff only (STAFF_EMAILS): sets a hand-made Enterprise contract's own limits in plan_overrides, a column the client may not write; nothing that runs or costs",
+  // The staff Sentiment page (00622): the API analyses again the answers saved
+  // neutral while the sentiment analysis failed, across every workspace.
+  'sentiment-repair.ts:startSentimentRepair':
+    "Ansvisor staff only (STAFF_EMAILS): repairs answers the sentiment outage saved as neutral, in every workspace, never one customer's write",
+  // The same page (00622): staff turn one brand's sentiment analysis off or on.
+  'staff-brand-sentiment.ts:setBrandSentiment':
+    'Ansvisor staff only (STAFF_EMAILS): turns a brand’s sentiment analysis off or on, a column the client may not write; nothing that runs or costs',
+  // The staff account page (00631): staff turn a workspace's automatic jobs off or cap them.
+  'staff-automation.ts:saveAutomationSettings':
+    "Ansvisor staff only (STAFF_EMAILS): turns off or caps a workspace's automatic jobs, a column the client may not write; it only lowers what runs",
+  // The staff Tracking health page (00632): the provider's balance after a top-up and the alert limits.
+  'staff-tracking-health.ts:saveTrackingSettings':
+    "Ansvisor staff only (STAFF_EMAILS): the scraping provider's balance and the staff alerts' limits, a table only the server reads; no customer's data, nothing that runs or costs",
+  // The staff account page (00638): staff allow a workspace's prompts more runs a day, or turn it off.
+  'staff-daily-runs.ts:saveDailyRuns':
+    "Ansvisor staff only (STAFF_EMAILS): how many runs a day a workspace's prompts may have, a column the client may not write; the customer's own prompts then count each run against their plan",
+  // The staff account page (00659): staff give a workspace weekly tracking, or take it away.
+  'staff-weekly-tracking.ts:saveWeeklyTracking':
+    "Ansvisor staff only (STAFF_EMAILS): whether a workspace's prompts may run weekly, a column the client may not write; taking it away moves weekly prompts back to daily",
+  // A brand's page on the staff Accounts page (00624): staff stop a brand, or start it again.
+  'staff-brand-stop.ts:setBrandStopped':
+    'Ansvisor staff only (STAFF_EMAILS): stops a brand so nothing that costs runs for it, or starts it again; a column the client may not write',
+  // The staff account page (00677): staff extend, end or delete a workspace's pitch project.
+  'staff-pitch-projects.ts:extendPitchProject':
+    'Ansvisor staff only (STAFF_EMAILS): gives a pitch project its one extension; columns the client may not write',
+  'staff-pitch-projects.ts:endPitchProject':
+    'Ansvisor staff only (STAFF_EMAILS): ends a pitch project now so nothing that costs runs for it; columns the client may not write',
+  'staff-pitch-projects.ts:deletePitchProject':
+    'Ansvisor staff only (STAFF_EMAILS): deletes a pitch project and everything under it; nothing that runs or costs',
   'chat-notices.ts:markChatNoticesRead':
     "the person's own record of seeing a notice (00441), nothing that runs or costs",
   'chat-notices.ts:closeChatNotice':
@@ -55,6 +134,10 @@ const OPEN_ACTIONS: Record<string, string> = {
   'team.ts:acceptInvitation': "the invited person's own account joins",
   'team.ts:revokeInvitation': 'takes back access, never gives it',
   'team.ts:removeMember': 'takes back access, never gives it',
+  'teams.ts:deleteTeam': 'takes away the brands a team gave, never gives any',
+  'scim.ts:revokeScimToken': 'stops the SCIM token, so the identity provider can change no one',
+  'account.ts:deleteMyAccount':
+    "deletes the person's own account and what they gave us: leaving needs no purchase",
   'getting-started.ts:markGettingStartedPageOpened': 'a trace of reading a page',
   'content-images.ts:prepareImageUpload':
     'checks the plan itself (isSubscriptionActive), to answer "plan" instead of throwing',
@@ -71,6 +154,10 @@ const OPEN_ACTIONS: Record<string, string> = {
     "the person's own Today focus: which open actions they keep in view, nothing that costs",
   'user-brand-state.ts:hideCard':
     "the person's own hidden or snoozed Today cards, nothing that costs",
+  'user-brand-state.ts:showCard':
+    "the person's own hidden Today card shown again, nothing that costs",
+  'user-brand-state.ts:markPageSeen':
+    "the person's own record of opening an action or an Audit tab (a page dot clears), nothing that costs",
   'menu-access.ts:setMyWorkAreas':
     "the person's own profile: their work areas only narrow their own menu",
   'chat-uploads.ts:prepareChatUpload':
@@ -97,6 +184,10 @@ const OPEN_ACTIONS: Record<string, string> = {
   'chat-prefs.ts:skipChatFocus': "the person's own Chat focus left empty, nothing that costs",
   'chat-prefs.ts:markFocusPrompted':
     "the person's own record of being asked their focus, nothing that costs",
+  'chat-prefs.ts:saveOpenIn':
+    "the person's own Open Ansvisor in (00572): where their sign-in opens, nothing that costs",
+  'chat-prefs.ts:saveLastMode':
+    "the person's own record of the mode they were in (00572), nothing that costs",
   'chat-range.ts:saveChatDateRange':
     "the person's own Chat date range (00528): it only sets the period a run reads, nothing that costs",
   // requestAccess writes through lib/chat/access-request-store.ts: asking an Admin
@@ -118,6 +209,9 @@ const OPEN_ACTIONS: Record<string, string> = {
   // An add-on pack (CHAT-18): only on an active, paid plan.
   'add-ons.ts:startAddOnPurchase':
     'checks the plan itself (subscription_status active), answering trial or no_plan',
+  // Client approval (00606): a client answers a shared draft without signing in.
+  'content-share-answer.ts:answerSharedDraft':
+    "no one is signed in (a client's answer through a draft's share link): it checks the draft's workspace plan itself (subscriptionActiveFor), answering readOnly",
 };
 
 /** Actions that take a brand's own id under another name: file:function → the parameter. */
@@ -131,9 +225,24 @@ const OPEN_ROUTES: Record<string, string> = {
   'aeo/[...path]:PUT': 'a proxy to the API, which answers 402 itself',
   'aeo/[...path]:PATCH': 'a proxy to the API, which answers 402 itself',
   'aeo/[...path]:DELETE': 'a proxy to the API, which answers 402 itself',
+  // Company sign-in (00639): the log-in page asks whether a domain has SSO.
+  'auth/sso:POST': 'before sign-in, only reads whether a domain has company sign-in: no write',
   'agent/conversations/[id]:DELETE': 'deleting a conversation starts no cost',
   'keys:POST': 'a key costs nothing and only reads while read-only (2026-10-14 decision)',
   'keys/[id]:DELETE': 'revoking a key takes back access',
+  // SCIM (#3483 part 6): authenticateScim('give') and scimPlanGives refuse
+  // adding or turning someone back on while read-only; the rest takes access away.
+  'scim/v2/Users:POST': 'adding someone is refused while read-only (authenticateScim give)',
+  'scim/v2/Users/[id]:PUT':
+    'turning someone back on is refused while read-only (scimPlanGives); the rest takes access away or renames',
+  'scim/v2/Users/[id]:PATCH':
+    'turning someone back on is refused while read-only (scimPlanGives); the rest takes access away or renames',
+  'scim/v2/Users/[id]:DELETE': 'takes someone out of the workspace: access away, none given',
+  // SCIM Groups (#3483 part 7): members get a mapped team and role.
+  'scim/v2/Groups:POST': 'a group is refused while read-only (authenticateScim give)',
+  'scim/v2/Groups/[id]:PUT': 'members are refused while read-only (authenticateScim give)',
+  'scim/v2/Groups/[id]:PATCH': 'members are refused while read-only (authenticateScim give)',
+  'scim/v2/Groups/[id]:DELETE': 'deleting a group takes its access away, gives none',
   'mcp:POST': 'its tools are gated one by one (gateWriteTools)',
   'mcp:DELETE': 'ends an MCP session',
   // MCP over OAuth (#2141): no person is signed in here, and no workspace is
@@ -143,14 +252,21 @@ const OPEN_ROUTES: Record<string, string> = {
     'an app redeems a code or refreshes its tokens; the MCP calls check the plan (oauthMcpAccess)',
   'oauth/revoke:POST': 'an app ends its own connection: takes back access',
   'settings/ai-providers:DELETE': 'removing a key takes back access',
+  'stripe/add-card:POST': 'billing: starting the plan from a trial without a card',
+  'stripe/agency:POST': 'billing: buying an agency plan',
   'stripe/checkout:POST': 'billing: choosing a plan',
   'stripe/portal:POST': 'billing: the payment method',
   'stripe/promo-code:POST': 'billing: checking a promo code',
   'stripe/subscription:PATCH': 'billing: changing the plan',
   'stripe/subscription:DELETE': 'billing: canceling the plan',
+  'stripe/trial:POST': 'billing: starting the free trial without a card',
   'stripe/webhook:POST': "Stripe's own calls",
+  'content/read:POST': 'reads only',
   'traffic/read:POST': 'reads only',
   'visibility/read:POST': 'reads only',
+  'prompts/read:POST': 'reads only (Tracked Prompts: the table and its volumes)',
+  'content/drafts/[id]/export-images:POST':
+    "reads only: a draft's public images for its export, nothing stored or charged",
   // Settings › Connected apps (MCP over OAuth, #2141): Disconnect ends one of
   // the person's own connections.
   'oauth/connections/[id]:DELETE': 'disconnecting an app takes back access',
@@ -162,6 +278,8 @@ const OPEN_ROUTES: Record<string, string> = {
     'pinning, renaming, sharing or archiving your own chat starts no cost',
   'chat/conversations/[id]:DELETE':
     'deleting your own chat starts no cost, as the old Agent chats (#1613)',
+  'chat/conversations/bulk:POST':
+    'clearing your own chats, or undoing that, starts no cost, as Delete does for one',
   // Memory (W3-11): a person's own Me lines are their personal data (KVKK/GDPR).
   'chat/memory/[id]:DELETE':
     "deleting your own Me memory line stays open; the store answers 402 for a brand's or the workspace's",
@@ -190,6 +308,8 @@ const OPEN_ROUTES: Record<string, string> = {
     "the server's cron; it starts no agent run in a read-only workspace",
   'internal/chat/agents/signals:POST':
     "the server's signal hook; it starts no agent run in a read-only workspace",
+  'internal/chat/agents/events:POST':
+    "the server's event hook (a page published); it starts no agent run in a read-only workspace",
   // The same cron after the agents': a read-only workspace's due job is kept as
   // Skipped, and runs nothing (fireDueJobs).
   'internal/chat/schedules/tick:POST':
@@ -200,6 +320,16 @@ const OPEN_ROUTES: Record<string, string> = {
   // The API server's daily suggestions job (CRON_SECRET): words an action for its Slack post (#2139).
   'internal/slack/suggestion:POST':
     "words an action for the API server's Slack post; reads only, nothing written",
+  // The API server's Slack message for an agent run that waits (#2139): reads the card only.
+  // Its Approve and Reject (internal/chat/slack/decide) check the plan.
+  'internal/chat/slack/card:POST':
+    "reads the card an agent run waits on for the API server's Slack message; nothing written",
+  // The API server, after a run's stamp (CRON_SECRET): fills the Visibility result cache.
+  'internal/visibility-prewarm:POST':
+    "warms the Visibility cache with reads after the server's run stamp; no table written",
+  // The API server, after counting a brand's answers again (CRON_SECRET): drops its cached results.
+  'internal/visibility-invalidate:POST':
+    "drops the brand's cached Visibility results after the server's recount; no table written",
 };
 
 /** What checks a route's plan before it writes. */

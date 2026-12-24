@@ -4,8 +4,8 @@ route: /dashboard/settings/integrations
 keywords: [hubspot, connect hubspot, crm, ai-sourced contacts, ansvisor properties, hubspot consent]
 synonyms: [link hubspot, hubspot integration, crm integration, mark ai contacts in hubspot, disconnect hubspot]
 plan: growth
-updated: 2026-11-10
-last_checked: 2026-11-10
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ HubSpot shows which contacts, deals and revenue a brand's AI answers bring. Each
 
 ## Connect HubSpot
 
-Open **Settings › Integrations** and find **HubSpot** under **CRM**. Admins and managers click **Connect HubSpot**. Ansvisor first asks what it may do in HubSpot:
+Open **Settings › Integrations** and click the **HubSpot** card, under **Alerts & CRM**: its panel opens on the side. Admins and managers click **Connect HubSpot**. Ansvisor first asks what it may do in HubSpot:
 
 - **Mark contacts who came from an AI answer**: Ansvisor creates a property group called **Ansvisor** with six contact properties, fills them on contacts who first came from an AI answer and then converted, and reads those contacts and their deals for its report. A contact that already has an AI source keeps it.
 - **Send pages to HubSpot as drafts**: lets Send to CMS create draft pages. You publish them in HubSpot.

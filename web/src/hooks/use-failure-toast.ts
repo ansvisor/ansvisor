@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useRouter } from '@/i18n/navigation';
 import { useUpgradeDialog } from '@/components/providers/upgrade-gate';
 import type { ApiFailure } from '@/lib/api-failure';
+import { BRANDS_SETTINGS_PATH } from '@/lib/brand-path';
 
 /**
  * A failed call as a toast (BUG-001): the reason in plain words and the one
@@ -32,7 +33,7 @@ export function useFailureToast() {
           case 'session':
             return { label: t('signIn'), onClick: () => router.push('/sign-in') };
           case 'workspace':
-            return { label: t('yourBrands'), onClick: () => router.push('/dashboard/brands') };
+            return { label: t('yourBrands'), onClick: () => router.push(BRANDS_SETTINGS_PATH) };
           case 'not_found':
             return { label: t('reload'), onClick: () => window.location.reload() };
           case 'subscription':

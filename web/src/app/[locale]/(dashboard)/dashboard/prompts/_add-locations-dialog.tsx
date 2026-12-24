@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -78,6 +79,8 @@ export function AddLocationsDialog({
   onDone: () => void;
 }) {
   const t = useTranslations('prompts.addLocations');
+  const locale = useLocale();
+  const serverError = useServerErrorText();
   const [mode, setMode] = useState<Mode>('add');
   const [locations, setLocations] = useState<string[]>([]);
   const [scope, setScope] = useState<Scope>('all');
@@ -137,7 +140,12 @@ export function AddLocationsDialog({
       .map((code) => ({ code, count: 0 })),
   ];
   const change = planBulkLocationChange(
-    targets.map((p) => ({ id: p.id, regions: p.regions, isActive: p.isActive })),
+    targets.map((p) => ({
+      id: p.id,
+      regions: p.regions,
+      isActive: p.isActive,
+      dailyRuns: p.dailyRuns,
+    })),
     mode,
     locations,
   );
@@ -166,7 +174,7 @@ export function AddLocationsDialog({
         locations,
       );
       if ('error' in result) {
-        setError(result.error);
+        setError(serverError(result, result.error));
         return;
       }
       toast.success(t(removing ? 'removed' : 'done', { count: result.updated }));
@@ -252,7 +260,7 @@ export function AddLocationsDialog({
                         key={code}
                         type="button"
                         aria-pressed={on}
-                        aria-label={t('removeChip', { location: regionLabel(code), count })}
+                        aria-label={t('removeChip', { location: regionLabel(code, locale), count })}
                         onClick={() =>
                           setLocations((prev) =>
                             on ? prev.filter((c) => c !== code) : [...prev, code],
@@ -265,7 +273,7 @@ export function AddLocationsDialog({
                             : 'text-muted-foreground hover:border-foreground/40 hover:text-foreground',
                         )}
                       >
-                        {`${regionFlag(code)} ${regionLabel(code)}`.trim()}
+                        {`${regionFlag(code)} ${regionLabel(code, locale)}`.trim()}
                         <span className="tabular-nums opacity-70">{count}</span>
                       </button>
                     );

@@ -6,9 +6,19 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { readMemberEmails } from '@/lib/member-emails';
-import { brandReaders, readMemberBrandAccess } from '@/lib/brand-access';
+import {
+  brandAccessOf,
+  brandReaders,
+  readMemberBrandAccess,
+  type BrandAccess,
+} from '@/lib/brand-access';
+import { customRolePermissionsOf, mayDoAdminWork } from '@/lib/custom-role-permissions';
+import { ROLE_DEFAULT_PERMISSIONS, type Permission } from '@/lib/permissions';
 import { enforceLimit, getOrgPlan } from '@/lib/guards/plan-guard';
+import { hasFeature } from '@/config/plans';
 import { assertWritable } from '@/lib/subscription-guard';
+import { recordActivity } from '@/lib/activity-log/record';
+import { sendInviteEmail } from '@/lib/invite-email';
 
 export type TeamRole = 'admin' | 'manager' | 'analyst' | 'agency_partner';
 
@@ -31,6 +41,8 @@ export interface TeamMember {
   fullName: string | null;
   avatarUrl: string | null;
   role: TeamRole;
+  /** The custom role they hold on that role (00670), or null. */
+  customRoleId: string | null;
   createdAt: string;
   isCurrentUser: boolean;
   /**
@@ -79,6 +91,11 @@ const ALL_BRANDS: BrandAccessChoice = { scope: 'all', brandIds: [] };
 /** Brand ids a choice may name: a few hundred at most, each a uuid. */
 const brandIdsSchema = z.array(z.guid()).max(500);
 
+/** Brand access as the activity log keeps it: All brands, or how many. */
+function brandAccessDetails(access: BrandAccessChoice): { brands: 'all' | number } {
+  return { brands: access.scope === 'all' ? 'all' : access.brandIds.length };
+}
+
 async function getCurrentUserAndOrg() {
   const supabase = await createClient();
   const {
@@ -101,12 +118,76 @@ async function getCurrentUserAndOrg() {
   };
 }
 
-async function requireAdmin() {
+// A stable code as the digest too: production keeps only that, and the
+// browser says it in the person's language (serverErrors.admin_required, LOC-008).
+const adminRequired = () =>
+  Object.assign(new Error('Only admins can manage team members'), {
+    code: 'admin_required',
+    digest: 'admin_required',
+  });
+
+/**
+ * What a member who manages the team without being an Admin may give: their
+ * own permissions and brands. Null for an Admin, who may give anything.
+ */
+type TeamManagerLimits = { permissions: readonly Permission[]; brands: BrandAccess } | null;
+
+/**
+ * Someone who may manage the team (#3649): an Admin, or a Manager whose
+ * custom role (00670) holds `members`. Such a Manager acts within their own
+ * access: never on an Admin or an Admin's invitation, never giving a role
+ * with a permission they lack (Admin never), and never sharing a brand they
+ * can't open themselves (mayGiveRole, withinOwnBrands).
+ */
+async function requireTeamManager() {
   const { user, profile } = await getCurrentUserAndOrg();
-  if (profile.role !== 'admin') {
-    throw new Error('Only admins can manage team members');
-  }
-  return { user, profile };
+  if (profile.role === 'admin') return { user, profile, limits: null as TeamManagerLimits };
+  if (profile.role !== 'manager') throw adminRequired();
+  const permissions = await customRolePermissionsOf(user.id, profile.organization_id, 'manager');
+  if (!permissions?.includes('members')) throw adminRequired();
+  const { data: own, error } = await supabaseAdmin
+    .from('profiles')
+    .select('role, organization_id, brand_scope')
+    .eq('id', user.id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  const brands = await brandAccessOf(own, user.id, profile.organization_id);
+  if (!brands) throw adminRequired();
+  return { user, profile, limits: { permissions, brands } as TeamManagerLimits };
+}
+
+/** Whether the role is one the team manager may give: every permission of it theirs. */
+function mayGiveRole(limits: TeamManagerLimits, role: TeamRole): boolean {
+  if (!limits) return true;
+  if (role === 'admin') return false;
+  const needs = ROLE_DEFAULT_PERMISSIONS[role] as readonly Permission[] | undefined;
+  return !!needs && needs.every((permission) => limits.permissions.includes(permission));
+}
+
+/** Whether the brands are all ones the team manager may open themselves. */
+function withinOwnBrands(limits: TeamManagerLimits, access: BrandAccessChoice): boolean {
+  if (!limits || limits.brands === 'all') return true;
+  const own = limits.brands;
+  return access.scope === 'selected' && access.brandIds.every((id) => own.includes(id));
+}
+
+/** A member the team manager may act on: in the workspace, and no Admin unless they are one. */
+async function memberRoleFor(
+  organizationId: string,
+  userId: string,
+  limits: TeamManagerLimits,
+): Promise<{ role: TeamRole; customRoleId: string | null } | null> {
+  const { data, error } = await supabaseAdmin
+    .from('profiles')
+    .select('role, custom_role_id')
+    .eq('id', userId)
+    .eq('organization_id', organizationId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const role = data.role as TeamRole;
+  if (limits && role === 'admin') throw adminRequired();
+  return { role, customRoleId: (data.custom_role_id as string | null) ?? null };
 }
 
 export async function getTeamInfo(): Promise<TeamInfo> {
@@ -147,8 +228,11 @@ export async function getTeamInfo(): Promise<TeamInfo> {
  * not the demo brand, which everyone sees. Admins only.
  */
 export async function listShareableBrands(): Promise<ShareableBrand[]> {
-  const { profile } = await requireAdmin();
-  return readShareableBrands(profile.organization_id);
+  const { profile, limits } = await requireTeamManager();
+  const brands = await readShareableBrands(profile.organization_id);
+  // A Manager who manages the team shares only their own brands.
+  const own = limits?.brands;
+  return !own || own === 'all' ? brands : brands.filter((b) => own.includes(b.id));
 }
 
 async function readShareableBrands(organizationId: string): Promise<ShareableBrand[]> {
@@ -182,6 +266,13 @@ async function checkedChoice(
 
 export async function listMembers(): Promise<TeamMember[]> {
   const { user, profile } = await getCurrentUserAndOrg();
+  // Who sees everyone's brands: an Admin, or a custom role with `members` (00670).
+  const managesTeam = await mayDoAdminWork(
+    user.id,
+    profile.organization_id,
+    profile.role,
+    'members',
+  );
   const [members, access] = await Promise.all([
     readMembers(user.id, profile.organization_id),
     readMemberBrandAccess(profile.organization_id),
@@ -189,9 +280,7 @@ export async function listMembers(): Promise<TeamMember[]> {
   return members.map((member) => ({
     ...member,
     brandAccess:
-      profile.role === 'admin' || member.isCurrentUser
-        ? (access.get(member.userId) ?? ALL_BRANDS)
-        : ALL_BRANDS,
+      managesTeam || member.isCurrentUser ? (access.get(member.userId) ?? ALL_BRANDS) : ALL_BRANDS,
   }));
 }
 
@@ -288,7 +377,7 @@ async function readMembers(
 ): Promise<Omit<TeamMember, 'brandAccess'>[]> {
   const { data, error } = await supabaseAdmin
     .from('profiles')
-    .select('id, full_name, avatar_url, role, created_at')
+    .select('id, full_name, avatar_url, role, custom_role_id, created_at')
     .eq('organization_id', organizationId)
     .order('created_at', { ascending: true });
 
@@ -305,6 +394,7 @@ async function readMembers(
     fullName: (p.full_name as string | null) ?? null,
     avatarUrl: (p.avatar_url as string | null) ?? null,
     role: p.role as TeamRole,
+    customRoleId: (p.custom_role_id as string | null) ?? null,
     createdAt: p.created_at as string,
     isCurrentUser: p.id === userId,
   }));
@@ -317,8 +407,9 @@ async function readMembers(
  * token or the brands.
  */
 export async function listInvitations(): Promise<TeamInvitation[]> {
-  const { profile } = await getCurrentUserAndOrg();
-  const isAdmin = profile.role === 'admin';
+  const { user, profile } = await getCurrentUserAndOrg();
+  // An Admin, or a custom role with `members` (00670): who sees what an invitation shares.
+  const isAdmin = await mayDoAdminWork(user.id, profile.organization_id, profile.role, 'members');
 
   const { data, error } = await supabaseAdmin
     .from('invitations')
@@ -347,7 +438,19 @@ export async function listInvitations(): Promise<TeamInvitation[]> {
   }));
 }
 
-export type InviteMemberResult = { inviteLink: string; emailSent: boolean } | { error: string };
+/** A refusal's stable code, for the browser to say it in the person's language (LOC-008). */
+export type TeamErrorCode =
+  | 'invalid_email'
+  | 'no_brands'
+  | 'already_member'
+  | 'already_invited'
+  | 'admin_all_brands'
+  | 'beyond_own_access'
+  | 'not_found';
+
+export type InviteMemberResult =
+  | { inviteLink: string; emailSent: boolean }
+  | { error: string; code?: TeamErrorCode };
 
 /**
  * User-facing failures (bad email, existing member, duplicate pending invite,
@@ -356,22 +459,75 @@ export type InviteMemberResult = { inviteLink: string; emailSent: boolean } | { 
  * already exists for this email") would otherwise reach users as the
  * meaningless digest string (#550).
  */
+/**
+ * Where Supabase's invite e-mail sends the invitee: /auth/confirm, which
+ * verifies the e-mail's OTP (signing a new invitee in) and then forwards to
+ * the invitation page. The live Invite User template appends
+ * `&token_hash=…&type=invite` to `{{ .RedirectTo }}`, so it must already
+ * carry a query string: the bare /invite/{token} link (#3320) arrived as
+ * /invite/{token}&token_hash=…, an invitation that doesn't exist. The
+ * invitation page still repairs such links (app/[locale]/invite/[token]).
+ */
+function inviteEmailRedirect(appUrl: string, token: string): string {
+  return `${appUrl}/auth/confirm?next=${encodeURIComponent(`/invite/${token}`)}`;
+}
+
+/**
+ * E-mail an invitation; true when one went out. Supabase's invite mail goes
+ * only to BRAND-NEW addresses: for one already registered it answers with an
+ * error (in `error`, it doesn't throw), so that person got nothing and
+ * couldn't join. Then the API sends our own invite e-mail, with the same
+ * link (sendInviteEmail). False when neither went out, so the UI tells the
+ * inviter to share the link. Logs the invitation and organization ids, never
+ * the address (PII in persistent logs).
+ */
+async function emailInvitation(
+  invitationId: string,
+  email: string,
+  redirectTo: string,
+  token: string,
+  organizationId: string,
+): Promise<boolean> {
+  let supabaseError: unknown = null;
+  try {
+    const { error } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+      redirectTo,
+      data: { invitation_token: token },
+    });
+    supabaseError = error ?? null;
+  } catch (err) {
+    supabaseError = err;
+  }
+  if (!supabaseError) return true;
+  const sent = await sendInviteEmail(invitationId);
+  if (!sent) {
+    console.warn(
+      `[invite] invite email not sent (invitation=${invitationId}, org=${organizationId})`,
+      supabaseError,
+    );
+  }
+  return sent;
+}
+
 export async function inviteMember(
   email: string,
   role: TeamRole,
   brands: BrandAccessChoice = ALL_BRANDS,
 ): Promise<InviteMemberResult> {
   await assertWritable();
-  const { user, profile } = await requireAdmin();
+  const { user, profile, limits } = await requireTeamManager();
   const normalizedEmail = email.trim().toLowerCase();
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-    return { error: 'Invalid email address' };
+    return { error: 'Invalid email address', code: 'invalid_email' };
   }
 
   // The brands it shares, kept by the invitation until it is accepted.
   const access = await checkedChoice(profile.organization_id, role, brands);
-  if (!access) return { error: 'Choose at least one brand' };
+  if (!access) return { error: 'Choose at least one brand', code: 'no_brands' };
+  if (!mayGiveRole(limits, role) || !withinOwnBrands(limits, access)) {
+    return { error: 'You can only give access you have yourself', code: 'beyond_own_access' };
+  }
 
   const [{ count: memberCount }, { count: inviteCount }] = await Promise.all([
     supabaseAdmin
@@ -404,7 +560,7 @@ export async function inviteMember(
         .eq('id', matched.id)
         .maybeSingle();
       if (matchedProfile?.organization_id === profile.organization_id) {
-        return { error: 'This user is already a member of your team' };
+        return { error: 'This user is already a member of your team', code: 'already_member' };
       }
     }
   }
@@ -417,19 +573,14 @@ export async function inviteMember(
   // invitation up by token and routes to sign-up/accept on its own, so it
   // NEVER depends on Supabase's email OTP params.
   //
-  // Previously this returned the /auth/confirm base below, which only works
+  // Previously this returned an /auth/confirm link, which only works
   // once the invite EMAIL template appends token_hash + type. Opened directly
   // (which is exactly what the "share this link" affordance does) it has
   // neither, so /auth/confirm bounced to /sign-in?error=auth_confirm_missing_params.
   // resendInvitation already returned this direct form; inviteMember now matches.
   const shareLink = `${appUrl}/invite/${token}`;
 
-  // What we hand to Supabase as `redirectTo` for the invite EMAIL only. It
-  // becomes `{{ .RedirectTo }}` in the Invite User template, which appends
-  // token_hash + type; /auth/confirm then verifies the OTP server-side and
-  // forwards to /invite/{token}. The prefix is this environment's appUrl, so
-  // one template works for both dev and prod.
-  const emailRedirectTo = `${appUrl}/auth/confirm?next=${encodeURIComponent(`/invite/${token}`)}`;
+  const emailRedirectTo = inviteEmailRedirect(appUrl, token);
 
   const { data: invitation, error: insertError } = await supabaseAdmin
     .from('invitations')
@@ -447,32 +598,30 @@ export async function inviteMember(
 
   if (insertError) {
     if (insertError.code === '23505') {
-      return { error: 'A pending invitation already exists for this email' };
+      return {
+        error: 'A pending invitation already exists for this email',
+        code: 'already_invited',
+      };
     }
     return { error: insertError.message };
   }
 
-  // inviteUserByEmail only emails BRAND-NEW addresses — it errors for an email
-  // that's already registered (Supabase can't "create" that user), so existing
-  // users never get the Supabase invite mail. Surface whether it actually sent
-  // so the UI can be honest ("share this link" vs. "email sent") instead of
-  // always claiming an email went out.
-  let emailSent = false;
-  try {
-    await supabaseAdmin.auth.admin.inviteUserByEmail(normalizedEmail, {
-      redirectTo: emailRedirectTo,
-      data: { invitation_token: token },
-    });
-    emailSent = true;
-  } catch (err) {
-    // Existing-user or SMTP failure — the invitation row is saved and the admin
-    // shares `shareLink` directly. Log the invitation/org id (not the invitee's
-    // email — that's PII in persistent logs) plus the error for diagnostics.
-    console.warn(
-      `[invite] Supabase invite email not sent (invitation=${invitation.id}, org=${profile.organization_id}) — existing user or SMTP`,
-      err,
-    );
-  }
+  const emailSent = await emailInvitation(
+    invitation.id as string,
+    normalizedEmail,
+    emailRedirectTo,
+    token,
+    profile.organization_id,
+  );
+
+  // The activity log (00602): the role and brands it gives, never the address.
+  await recordActivity({
+    organizationId: profile.organization_id,
+    actorId: user.id,
+    action: 'team.member_invited',
+    target: { type: 'invitation', id: invitation.id as string },
+    details: { role, ...brandAccessDetails(access) },
+  });
 
   revalidatePath('/dashboard/settings');
   return { inviteLink: shareLink, emailSent };
@@ -480,22 +629,35 @@ export async function inviteMember(
 
 /** Open while the workspace is read-only: it takes back access, never gives it. */
 export async function revokeInvitation(invitationId: string) {
-  const { profile } = await requireAdmin();
-  const supabase = await createClient();
+  const { user, profile, limits } = await requireTeamManager();
 
-  const { error } = await supabase
-    .from('invitations')
-    .update({ status: 'revoked' })
-    .eq('id', invitationId)
-    .eq('organization_id', profile.organization_id);
+  // An Admin by their own access; a Manager who manages the team never an Admin's invitation.
+  const { error } = limits
+    ? await supabaseAdmin
+        .from('invitations')
+        .update({ status: 'revoked' })
+        .eq('id', invitationId)
+        .eq('organization_id', profile.organization_id)
+        .neq('role', 'admin')
+    : await (await createClient())
+        .from('invitations')
+        .update({ status: 'revoked' })
+        .eq('id', invitationId)
+        .eq('organization_id', profile.organization_id);
 
   if (error) throw new Error(error.message);
+  await recordActivity({
+    organizationId: profile.organization_id,
+    actorId: user.id,
+    action: 'team.invite_revoked',
+    target: { type: 'invitation', id: invitationId },
+  });
   revalidatePath('/dashboard/settings');
 }
 
 export async function resendInvitation(invitationId: string) {
   await assertWritable();
-  const { profile } = await requireAdmin();
+  const { profile, limits } = await requireTeamManager();
 
   const { data: invitation, error } = await supabaseAdmin
     .from('invitations')
@@ -508,6 +670,14 @@ export async function resendInvitation(invitationId: string) {
   if (invitation.status !== 'pending') {
     throw new Error('Only pending invitations can be resent');
   }
+  // Sending it again gives its access again: only access the sender may give.
+  const invited: BrandAccessChoice =
+    invitation.brand_scope === 'selected'
+      ? { scope: 'selected', brandIds: (invitation.brand_ids as string[] | null) ?? [] }
+      : ALL_BRANDS;
+  if (!mayGiveRole(limits, invitation.role as TeamRole) || !withinOwnBrands(limits, invited)) {
+    throw adminRequired();
+  }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
   const inviteLink = `${appUrl}/invite/${invitation.token}`;
@@ -518,38 +688,104 @@ export async function resendInvitation(invitationId: string) {
     .update({ expires_at: newExpiresAt })
     .eq('id', invitationId);
 
-  try {
-    await supabaseAdmin.auth.admin.inviteUserByEmail(invitation.email as string, {
-      redirectTo: inviteLink,
-      data: { invitation_token: invitation.token },
-    });
-  } catch {
-    // Ignore: link is still valid regardless of email delivery outcome.
-  }
+  // The link stays valid whether or not an e-mail goes out.
+  const emailSent = await emailInvitation(
+    invitation.id as string,
+    invitation.email as string,
+    inviteEmailRedirect(appUrl, invitation.token as string),
+    invitation.token as string,
+    profile.organization_id,
+  );
 
   revalidatePath('/dashboard/settings');
-  return { inviteLink };
+  return { inviteLink, emailSent };
 }
 
-export async function updateMemberRole(userId: string, role: TeamRole) {
+/**
+ * A member's role: a built-in role, or a custom role of the workspace
+ * (00670), which sets its base as their role. A built-in role takes their
+ * custom role away. A custom role needs the plan's custom roles; a Manager
+ * who manages the team gives only one whose permissions are all theirs.
+ */
+export async function updateMemberRole(
+  userId: string,
+  role: TeamRole,
+  customRoleId: string | null = null,
+) {
   await assertWritable();
-  const { user, profile } = await requireAdmin();
+  const { user, profile, limits } = await requireTeamManager();
 
   if (userId === user.id) {
     throw new Error('You cannot change your own role');
   }
 
+  let customRole: { name: string } | null = null;
+  if (customRoleId) {
+    const picked = await readCustomRole(profile.organization_id, customRoleId);
+    if (!picked) throw new Error('Role not found');
+    if (!hasFeature(await getOrgPlan(profile.organization_id), 'custom_roles')) {
+      throw new Error('Custom roles come with Enterprise and agency plans');
+    }
+    if (limits && !picked.permissions.every((p) => limits.permissions.includes(p))) {
+      throw adminRequired();
+    }
+    role = picked.baseRole;
+    customRole = { name: picked.name };
+  } else if (!mayGiveRole(limits, role)) {
+    throw adminRequired();
+  }
+
+  // The role before, for the activity log: only a member of this workspace
+  // (never an Admin for a Manager who manages the team).
+  const before = await memberRoleFor(profile.organization_id, userId, limits);
+
   const { error } = await supabaseAdmin
     .from('profiles')
-    .update({ role })
+    .update({ role, custom_role_id: customRoleId })
     .eq('id', userId)
     .eq('organization_id', profile.organization_id);
 
   if (error) throw new Error(error.message);
+  if (before && (before.role !== role || before.customRoleId !== customRoleId)) {
+    await recordActivity({
+      organizationId: profile.organization_id,
+      actorId: user.id,
+      action: 'team.role_changed',
+      target: { type: 'member', id: userId },
+      details: {
+        role,
+        previousRole: before.role as string,
+        ...(customRole ? { customRole: customRole.name } : {}),
+      },
+    });
+  }
   revalidatePath('/dashboard/settings');
 }
 
-export type SetMemberBrandsResult = { brandAccess: BrandAccessChoice } | { error: string };
+/** One of the workspace's custom roles, as a member is given it; null when it isn't one. */
+async function readCustomRole(
+  organizationId: string,
+  roleId: string,
+): Promise<{ name: string; baseRole: TeamRole; permissions: Permission[] } | null> {
+  if (!z.guid().safeParse(roleId).success) return null;
+  const { data, error } = await supabaseAdmin
+    .from('custom_roles')
+    .select('name, base_role, permissions')
+    .eq('id', roleId)
+    .eq('organization_id', organizationId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  return {
+    name: data.name as string,
+    baseRole: data.base_role as TeamRole,
+    permissions: (data.permissions as Permission[] | null) ?? [],
+  };
+}
+
+export type SetMemberBrandsResult =
+  | { brandAccess: BrandAccessChoice }
+  | { error: string; code?: TeamErrorCode };
 
 /**
  * An admin's Edit brands (BRAND-ACCESS §3.2, Q2: admins only): All brands,
@@ -563,8 +799,9 @@ export async function setMemberBrands(
   brands: BrandAccessChoice,
 ): Promise<SetMemberBrandsResult> {
   await assertWritable();
-  const { user, profile } = await requireAdmin();
-  if (userId === user.id) return { error: 'Admins always have All brands' };
+  const { user, profile, limits } = await requireTeamManager();
+  if (userId === user.id)
+    return { error: 'Admins always have All brands', code: 'admin_all_brands' };
 
   const { data: member, error: memberError } = await supabaseAdmin
     .from('profiles')
@@ -573,11 +810,16 @@ export async function setMemberBrands(
     .eq('organization_id', profile.organization_id)
     .maybeSingle();
   if (memberError) throw new Error(memberError.message);
-  if (!member) return { error: 'Member not found' };
-  if (member.role === 'admin') return { error: 'Admins always have All brands' };
+  if (!member) return { error: 'Member not found', code: 'not_found' };
+  if (member.role === 'admin') {
+    return { error: 'Admins always have All brands', code: 'admin_all_brands' };
+  }
 
   const access = await checkedChoice(profile.organization_id, member.role as TeamRole, brands);
-  if (!access) return { error: 'Choose at least one brand' };
+  if (!access) return { error: 'Choose at least one brand', code: 'no_brands' };
+  if (!withinOwnBrands(limits, access)) {
+    return { error: 'You can only give access you have yourself', code: 'beyond_own_access' };
+  }
 
   const { data, error } = await supabaseAdmin.rpc('set_member_brand_access', {
     p_organization_id: profile.organization_id,
@@ -587,6 +829,14 @@ export async function setMemberBrands(
     p_granted_by: user.id,
   });
   if (error) return { error: error.message };
+
+  await recordActivity({
+    organizationId: profile.organization_id,
+    actorId: user.id,
+    action: 'team.brand_access_changed',
+    target: { type: 'member', id: userId },
+    details: brandAccessDetails(access),
+  });
 
   revalidatePath('/dashboard/settings');
   return {
@@ -599,11 +849,13 @@ export async function setMemberBrands(
 
 /** Open while the workspace is read-only: it takes back access, never gives it. */
 export async function removeMember(userId: string) {
-  const { user, profile } = await requireAdmin();
+  const { user, profile, limits } = await requireTeamManager();
 
   if (userId === user.id) {
     throw new Error('You cannot remove yourself from the team');
   }
+  // A Manager who manages the team never removes an Admin.
+  if (limits) await memberRoleFor(profile.organization_id, userId, limits);
 
   const { error } = await supabaseAdmin
     .from('profiles')
@@ -624,6 +876,12 @@ export async function removeMember(userId: string) {
     .eq('user_id', userId);
 
   if (authorError) throw new Error(authorError.message);
+  await recordActivity({
+    organizationId: profile.organization_id,
+    actorId: user.id,
+    action: 'team.member_removed',
+    target: { type: 'member', id: userId },
+  });
   revalidatePath('/dashboard/settings');
 }
 

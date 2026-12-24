@@ -7,6 +7,7 @@
 import type { SiteType } from './page-types';
 import type { DraftRules } from '@/lib/content/rules';
 import type { DraftShopping } from '@/lib/content/shopping-check';
+import type { ClientApproval } from '@/lib/content/client-approval';
 
 /** Draft → In review (an agent's draft waiting for a person) → Ready → Published. */
 export const DRAFT_STATUSES = ['draft', 'in_review', 'ready', 'published'] as const;
@@ -162,8 +163,10 @@ export interface ContentDraftListItem {
   origin: DraftOrigin;
   /** The chat it was made in, when the member may open it; null otherwise. */
   conversation: DraftConversation | null;
-  /** The Action Center action it is the work of (CE-022), by id and number; null for none. */
-  action?: { id: string; number: number } | null;
+  /** The Action Center action it is the work of (CE-022), by id and the number its code shows ("03", actionCodeNo); null for none. */
+  action?: { id: string; number: number | string } | null;
+  /** Its client's latest answer through an approval link (00606); null for none. */
+  clientApproval?: ClientApproval | null;
 }
 
 /**
@@ -259,8 +262,8 @@ export interface ContentDraft {
    * names (00271): a real person, and their profile with a bio and links.
    */
   authorConfirmed: { real: boolean; profile: boolean };
-  /** The Action Center action the draft is the work of (CE-022), shown as "from Action AC-214". */
-  action: { id: string; number: number } | null;
+  /** The Action Center action the draft is the work of (CE-022), shown as "from Action AC-03" (number: actionCodeNo). */
+  action: { id: string; number: number | string } | null;
   /** The chat it was made in (W4-10), shown as "From chat: {title}"; null for none or another's. */
   conversation: DraftConversation | null;
   /** Where the Content Agent is on it (CE-015): the editor waits while it writes. */
@@ -282,6 +285,25 @@ export interface ContentDraft {
    * sends and exports (00448): their CMS writes its own.
    */
   schemaLeftOut: boolean;
+  /**
+   * The brand's banned phrases (Brand settings › Content rules, 00538): the
+   * Rules tab checks the page against them. None when it has none, or they
+   * couldn't be read.
+   */
+  bannedPhrases?: string[];
+  /**
+   * The agent card shows as the editor opens (its latest batch, unless a
+   * restore since closed it with none open): the editor keeps its place from
+   * the first paint. False when it doesn't, or that couldn't be read.
+   */
+  agentCardShown?: boolean;
+  /** The author's name as the draft was read: the header's chip before the authors are. */
+  authorName?: string | null;
+  /**
+   * Its client's latest answer through an approval link (00606), beside its
+   * status: null for none, or when the answers couldn't be read.
+   */
+  clientApproval?: ClientApproval | null;
 }
 
 /**
@@ -322,6 +344,26 @@ export interface DraftStart {
   origin?: DraftOrigin;
   /** The chat it is made in (Chat's create_draft). */
   conversationId?: string | null;
+  /**
+   * Who the page brought in by its URL says it is by: the draft's author
+   * (CE-038), the organization's of that name or a new one. None: the
+   * brand's default author, else its byline ("{Brand} Team").
+   */
+  pageAuthor?: ImportedAuthor | null;
+}
+
+/**
+ * The person a page brought in by its URL is by, as its Person schema or
+ * its byline names them (server/src/lib/page-structure.js): what a new
+ * author in Settings › Authors starts with.
+ */
+export interface ImportedAuthor {
+  name: string;
+  /** Their job title ("Co-founder at Ansvisor"). */
+  title: string | null;
+  photoUrl: string | null;
+  /** Profile links (LinkedIn, X…), https only. */
+  sameAs: string[];
 }
 
 /** A page of the brand's brought in by its URL (CE-003): main content, title and schema. */
@@ -330,6 +372,25 @@ export interface ImportedPage {
   url: string;
   title: string;
   html: string;
+  /** Who the page says it is by; null when it names nobody. */
+  author: ImportedAuthor | null;
+  /** Only the page's start was read: it is longer than a read takes. */
+  partial?: boolean;
+}
+
+/** The author the API read from a page, or null for anything that isn't one. */
+export function importedAuthor(value: unknown): ImportedAuthor | null {
+  if (!value || typeof value !== 'object') return null;
+  const { name, title, photoUrl, sameAs } = value as Record<string, unknown>;
+  if (typeof name !== 'string' || !name.trim()) return null;
+  const https = (link: unknown): link is string =>
+    typeof link === 'string' && /^https:\/\/\S+$/i.test(link);
+  return {
+    name: name.trim(),
+    title: typeof title === 'string' && title.trim() ? title.trim() : null,
+    photoUrl: https(photoUrl) ? photoUrl : null,
+    sameAs: Array.isArray(sameAs) ? sameAs.filter(https) : [],
+  };
 }
 
 /** Why a page couldn't be brought in, as the API names it ('failed' for anything else). */

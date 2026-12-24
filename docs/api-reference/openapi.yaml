@@ -1,0 +1,1588 @@
+openapi: 3.1.0
+info:
+  title: Ansvisor Public Metrics API
+  version: "1.0.0"
+  summary: Read-only AI visibility metrics for a brand.
+  description: |
+    The Public Metrics API is the read-only, versioned REST surface under `/api/v1/*` on the
+    Ansvisor **web app**. It gives the same aggregates the dashboard shows (visibility KPIs,
+    trends, share of voice, citations, AI traffic, prompt performance, shopping cards) and every
+    stored AI answer in full.
+
+    - Every request needs an Ansvisor API key (prefix `ans_`) as a Bearer token. Create one under
+      **Settings → MCP & API Keys**. App sign-in tokens (`ans_oat_…`) are refused here.
+    - A key acts as the person who created it: their organization and the brands they may use.
+      A `brand_id` outside that set answers `404`.
+    - `date_from` / `date_to` take `YYYY-MM-DD`; the `date_to` day is included through
+      23:59:59 UTC. `/api/v1/answers` also takes a full ISO timestamp.
+    - Each key may make 120 requests a minute (self-hosted: `MCP_RATE_LIMIT_PER_MINUTE`). Over it
+      the API answers `429` with `Retry-After`.
+
+    On a self-hosted install the base URL is your web app's domain.
+  license:
+    name: MIT
+    url: https://github.com/ansvisor/ansvisor/blob/main/LICENSE
+  contact:
+    name: Ansvisor
+    url: https://github.com/ansvisor/ansvisor
+externalDocs:
+  description: Metrics API guide
+  url: https://docs.ansvisor.com/api-reference/metrics
+servers:
+  - url: https://app.ansvisor.com
+    description: Ansvisor Cloud
+  - url: "{baseUrl}"
+    description: Self-hosted web app
+    variables:
+      baseUrl:
+        default: http://localhost:3000
+        description: Your web app's URL, without a trailing slash.
+security:
+  - bearerAuth: []
+tags:
+  - name: Account
+    description: The key's identity and brands.
+  - name: Visibility
+    description: Visibility, competitors and prompts.
+  - name: Sources
+    description: Citations and AI-referred traffic.
+  - name: Shopping
+    description: Product cards from AI shopping answers.
+  - name: Answers
+    description: Every stored AI answer in full.
+
+paths:
+  /api/v1/whoami:
+    get:
+      operationId: getWhoami
+      tags: [Account]
+      summary: Who the key acts as
+      description: >-
+        The person the API key belongs to, their organization, role and work areas. Use it as a
+        connection test.
+      responses:
+        "200":
+          description: The key's identity.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Whoami"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AccessUnavailable"
+
+  /api/v1/brands:
+    get:
+      operationId: listBrands
+      tags: [Account]
+      summary: List brands
+      description: >-
+        The organization's brands the key's person may use, newest first. The demo brand is one
+        of them (`is_demo: true`) unless the organization hid it.
+      responses:
+        "200":
+          description: The brands.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [brands]
+                properties:
+                  brands:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Brand"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AccessUnavailable"
+
+  /api/v1/visibility-summary:
+    get:
+      operationId: getVisibilitySummary
+      tags: [Visibility]
+      summary: Visibility summary
+      description: >-
+        Overall KPIs for the window: answer count, the AI Visibility Score and its components,
+        mentions, citations, prompt coverage, and the top 5 competitors by mentions.
+      parameters:
+        - $ref: "#/components/parameters/BrandId"
+        - $ref: "#/components/parameters/DateFrom"
+        - $ref: "#/components/parameters/DateTo"
+        - $ref: "#/components/parameters/Model"
+        - $ref: "#/components/parameters/Region"
+      responses:
+        "200":
+          description: The summary.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VisibilitySummary"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/BrandNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AccessUnavailable"
+
+  /api/v1/visibility-trend:
+    get:
+      operationId: getVisibilityTrend
+      tags: [Visibility]
+      summary: Visibility trend
+      description: >-
+        Time-bucketed visibility for charting, to join against GA4 or Search Console date series.
+        `ai_visibility_score` is only filled for `day` granularity.
+      parameters:
+        - $ref: "#/components/parameters/BrandId"
+        - $ref: "#/components/parameters/Format"
+        - $ref: "#/components/parameters/DateFrom"
+        - $ref: "#/components/parameters/DateTo"
+        - $ref: "#/components/parameters/Model"
+        - $ref: "#/components/parameters/Region"
+        - $ref: "#/components/parameters/TopicId"
+        - name: granularity
+          in: query
+          required: false
+          description: "`day`, or `week` (buckets keyed by their ISO Monday)."
+          schema:
+            type: string
+            enum: [day, week]
+            default: day
+      responses:
+        "200":
+          description: The buckets, oldest first.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VisibilityTrend"
+            text/csv:
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/BrandNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AccessUnavailable"
+
+  /api/v1/competitor-comparison:
+    get:
+      operationId: getCompetitorComparison
+      tags: [Visibility]
+      summary: Competitor comparison and share of voice
+      description: >-
+        The brand's benchmark row, one row per competitor and a `share_of_voice` block with the
+        overall share and a per-platform split.
+      parameters:
+        - $ref: "#/components/parameters/BrandId"
+        - $ref: "#/components/parameters/Format"
+        - $ref: "#/components/parameters/DateFrom"
+        - $ref: "#/components/parameters/DateTo"
+        - $ref: "#/components/parameters/Model"
+        - $ref: "#/components/parameters/Region"
+        - $ref: "#/components/parameters/TopicId"
+        - name: type
+          in: query
+          required: false
+          description: >-
+            Only competitors of this type: a type's name or key as the Competitors page shows it
+            (any case), or `none` for competitors without a type. Adds
+            `share_of_voice.of_type`.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The comparison.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompetitorComparison"
+            text/csv:
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/BrandNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AccessUnavailable"
+
+  /api/v1/citations:
+    get:
+      operationId: listCitations
+      tags: [Sources]
+      summary: Citations
+      description: >-
+        The domains and URLs AI engines cite around the brand: totals, a source-type breakdown,
+        `top_domains` and `top_urls`, most cited first.
+      parameters:
+        - $ref: "#/components/parameters/BrandId"
+        - $ref: "#/components/parameters/Format"
+        - $ref: "#/components/parameters/DateFrom"
+        - $ref: "#/components/parameters/DateTo"
+        - $ref: "#/components/parameters/Model"
+        - $ref: "#/components/parameters/Region"
+        - $ref: "#/components/parameters/TopicId"
+        - name: source_filter
+          in: query
+          required: false
+          description: >-
+            `owned` (the brand's own domains), `competitor` (a tracked competitor's domains),
+            `external` (everything else) or `all`.
+          schema:
+            type: string
+            enum: [all, owned, competitor, external]
+            default: all
+        - name: limit
+          in: query
+          required: false
+          description: The most rows in `top_domains` and in `top_urls`.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        "200":
+          description: The citations overview.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CitationsOverview"
+            text/csv:
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/BrandNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AccessUnavailable"
+
+  /api/v1/ai-traffic:
+    get:
+      operationId: getAiTraffic
+      tags: [Sources]
+      summary: AI traffic
+      description: >-
+        Visits referred by AI platforms, counted by the tracking snippet: total, per platform,
+        the top 10 pages and per country. `tracking` says whether the snippet is installed, so a
+        `total_visits` of 0 can be read correctly.
+      parameters:
+        - $ref: "#/components/parameters/BrandId"
+        - $ref: "#/components/parameters/Format"
+        - $ref: "#/components/parameters/DateFrom"
+        - $ref: "#/components/parameters/DateTo"
+      responses:
+        "200":
+          description: The traffic breakdown.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiTraffic"
+            text/csv:
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/BrandNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AccessUnavailable"
+
+  /api/v1/prompt-performance:
+    get:
+      operationId: getPromptPerformance
+      tags: [Visibility]
+      summary: Prompt performance
+      description: >-
+        Per-prompt aggregates for the window: answers, average visibility, mentions, citations and
+        the average competitor score. `total` counts every prompt with answers in the window, not
+        only this response's.
+      parameters:
+        - $ref: "#/components/parameters/BrandId"
+        - $ref: "#/components/parameters/Format"
+        - $ref: "#/components/parameters/DateFrom"
+        - $ref: "#/components/parameters/DateTo"
+        - $ref: "#/components/parameters/Model"
+        - $ref: "#/components/parameters/Region"
+        - $ref: "#/components/parameters/TopicId"
+        - name: sort_by
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [visibility, mentions, citations, appearances]
+            default: visibility
+        - name: order
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [desc, asc]
+            default: desc
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        "200":
+          description: The prompts.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromptPerformance"
+            text/csv:
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/BrandNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AccessUnavailable"
+
+  /api/v1/shopping-cards:
+    get:
+      operationId: listShoppingCards
+      tags: [Shopping]
+      summary: Shopping cards
+      description: >-
+        Product cards captured from AI shopping answers, newest first, cursor-paged: pass
+        `next_cursor` as `cursor` until it is `null`. Shopping analytics comes with the Growth
+        plan and above; on Starter the endpoint answers `403`.
+      parameters:
+        - $ref: "#/components/parameters/BrandId"
+        - $ref: "#/components/parameters/Format"
+        - name: role
+          in: query
+          required: false
+          description: Only cards matched to the brand (`own`), to a competitor, or to neither.
+          schema:
+            type: string
+            enum: [own, competitor, other]
+        - name: platform
+          in: query
+          required: false
+          description: Only cards from this platform, for example `chatgpt`.
+          schema:
+            type: string
+        - $ref: "#/components/parameters/Region"
+        - name: limit
+          in: query
+          required: false
+          description: Page size. A value outside 1–200 is clamped into it, not refused.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: cursor
+          in: query
+          required: false
+          description: >-
+            The `next_cursor` of the last page. A cursor that can't be read is ignored and the
+            first page is returned.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A page of cards.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShoppingCardsPage"
+            text/csv:
+              schema:
+                type: string
+          headers:
+            Link:
+              description: "With `format=csv`: the next page, as `rel=\"next\"`; absent on the last one."
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The workspace's plan doesn't include shopping analytics.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanLimitError"
+        "404":
+          $ref: "#/components/responses/BrandNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AccessUnavailable"
+
+  /api/v1/answers:
+    get:
+      operationId: listAnswers
+      tags: [Answers]
+      summary: AI answers
+      description: |
+        Every stored AI answer of the brand in full, oldest first, for moving them into your own
+        systems. Pages are cursor-based in a stable order (`created_at`, then `id`): pass the
+        `next_cursor` of a page as `cursor`, with the same filters, until `next_cursor` is `null`.
+
+        To pick up new answers later, start again with `date_from` set to the `created_at` of the
+        last answer you stored (URL-encode its `+` as `%2B`) and skip the ids you already have.
+        On Ansvisor Cloud an answer's full text is kept for 13 months; `response` is empty for an
+        older answer.
+      parameters:
+        - name: brand_id
+          in: query
+          required: true
+          description: The brand's id, from `GET /api/v1/brands`.
+          schema:
+            type: string
+            format: uuid
+        - name: date_from
+          in: query
+          required: false
+          description: First day (`YYYY-MM-DD`) or exact time (ISO 8601 timestamp).
+          schema:
+            type: string
+          example: "2026-12-01"
+        - name: date_to
+          in: query
+          required: false
+          description: Last day (`YYYY-MM-DD`, included) or exact time (ISO 8601 timestamp).
+          schema:
+            type: string
+          example: "2026-12-07"
+        - name: platform
+          in: query
+          required: false
+          description: Only answers from this platform, for example `chatgpt` or `perplexity`.
+          schema:
+            type: string
+            pattern: "^[a-z0-9-]{1,40}$"
+        - name: prompt_id
+          in: query
+          required: false
+          description: Only answers to this prompt.
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          required: false
+          description: Page size.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 100
+        - name: cursor
+          in: query
+          required: false
+          description: The `next_cursor` of the last page. Any other value answers `400`.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A page of answers.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnswersPage"
+            text/csv:
+              schema:
+                type: string
+          headers:
+            Link:
+              description: "With `format=csv`: the next page, as `rel=\"next\"`; absent on the last one."
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/BrandNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          $ref: "#/components/responses/AccessUnavailable"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: ans_…
+      description: "An Ansvisor API key: `Authorization: Bearer ans_...`."
+
+  parameters:
+    BrandId:
+      name: brand_id
+      in: query
+      required: true
+      description: The brand's id, from `GET /api/v1/brands`.
+      schema:
+        type: string
+        format: uuid
+    Format:
+      name: format
+      in: query
+      required: false
+      description: >-
+        `json`, or `csv` for a table with a header row. The CSV leaves out totals, shares of
+        voice and the `answers_cut` note, so it does not say when the figures start at
+        `counted_from`. Long text columns, such as `response` in `answers` and `raw` in
+        `shopping-cards`, can pass Excel's 32,767-character cell limit.
+      schema:
+        type: string
+        enum: [json, csv]
+        default: json
+    DateFrom:
+      name: date_from
+      in: query
+      required: false
+      description: First day of the window (`YYYY-MM-DD`, UTC).
+      schema:
+        type: string
+        format: date
+    DateTo:
+      name: date_to
+      in: query
+      required: false
+      description: Last day of the window (`YYYY-MM-DD`, UTC), included through 23:59:59.
+      schema:
+        type: string
+        format: date
+    Model:
+      name: model
+      in: query
+      required: false
+      description: Comma-separated model slugs, for example `gpt-4o,claude-sonnet-4-6`.
+      schema:
+        type: string
+    Region:
+      name: region
+      in: query
+      required: false
+      description: Only answers tracked in this region, for example `US`.
+      schema:
+        type: string
+    TopicId:
+      name: topic_id
+      in: query
+      required: false
+      description: Only prompts in this topic.
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    BadRequest:
+      description: A query parameter is missing or not valid.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: brand_id is required
+    Unauthorized:
+      description: The API key is missing, malformed, revoked or unknown.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Invalid API key
+    BrandNotFound:
+      description: The brand doesn't exist or the key's person may not use it.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Brand not found
+    RateLimited:
+      description: The key made too many requests this minute.
+      headers:
+        Retry-After:
+          description: Seconds to wait before the next request.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RateLimitError"
+    ServerError:
+      description: The read failed.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    AccessUnavailable:
+      description: The key owner's access couldn't be read. Try again.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Could not read access, try again
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    RateLimitError:
+      type: object
+      required: [error, code, limit, retry_after_seconds]
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+          const: rate_limited
+        limit:
+          type: integer
+          description: Requests allowed a minute.
+        retry_after_seconds:
+          type: integer
+
+    PlanLimitError:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          const: plan_limit
+        message:
+          type: string
+
+    Whoami:
+      type: object
+      required:
+        [
+          userId,
+          email,
+          organizationId,
+          organizationName,
+          role,
+          workAreas,
+          canManageMenus,
+        ]
+      properties:
+        userId:
+          type: string
+          format: uuid
+        email:
+          type: [string, "null"]
+        organizationId:
+          type: [string, "null"]
+          format: uuid
+        organizationName:
+          type: [string, "null"]
+        role:
+          type: [string, "null"]
+          enum: [admin, manager, analyst, agency_partner, null]
+        workAreas:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id:
+                type: string
+                enum:
+                  [
+                    leaders,
+                    aeo,
+                    content,
+                    brand,
+                    growth,
+                    product,
+                    bizdev,
+                    developers,
+                    analytics,
+                  ]
+              name:
+                type: string
+        canManageMenus:
+          type: boolean
+          description: Whether the person may choose who sees which menu sections.
+
+    Brand:
+      type: object
+      required: [id, name, slug, industry, region, created_at, is_demo]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        industry:
+          type: [string, "null"]
+        region:
+          type: [string, "null"]
+        created_at:
+          type: string
+          format: date-time
+        is_demo:
+          type: boolean
+          description: The demo brand, with sample data.
+
+    VisibilitySummary:
+      type: object
+      required: [brand, totals, topCompetitors]
+      properties:
+        brand:
+          type: object
+          required: [id, name]
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+        totals:
+          type: object
+          required:
+            - resultCount
+            - avgVisibility
+            - totalMentions
+            - totalCitations
+            - visiblePrompts
+            - promptCount
+            - visibilityRatePct
+            - aiVisibilityScore
+            - mentionAnswers
+            - citationAnswers
+            - positionFactor
+          properties:
+            resultCount:
+              type: integer
+              description: Answers in the window.
+            avgVisibility:
+              type: number
+              deprecated: true
+              description: Legacy 0-100 intensity average. Prefer `aiVisibilityScore`.
+            totalMentions:
+              type: integer
+            totalCitations:
+              type: integer
+            visiblePrompts:
+              type: integer
+              description: Distinct prompts where the brand was mentioned or cited.
+            promptCount:
+              type: integer
+              description: Distinct prompts with answers (shopping excluded).
+            visibilityRatePct:
+              type: number
+              deprecated: true
+              description: "`visiblePrompts / promptCount × 100`. Prefer `aiVisibilityScore`."
+            aiVisibilityScore:
+              type: [number, "null"]
+              minimum: 0
+              maximum: 100
+              description: >-
+                The dashboard's Visibility number: 0.6 × mention rate + 0.25 × citation rate +
+                0.15 × position factor. `null` with no answers.
+            mentionAnswers:
+              type: integer
+              description: Answers mentioning the brand.
+            citationAnswers:
+              type: integer
+              description: Answers citing the brand's own domain.
+            positionFactor:
+              type: [number, "null"]
+              description: Mean of 1/position over mentioning answers; `null` when never mentioned.
+        topCompetitors:
+          type: array
+          description: The top 5 competitors by mentions.
+          items:
+            type: object
+            required: [name, mentions, avgVisibility, score]
+            properties:
+              name:
+                type: string
+              mentions:
+                type: integer
+              avgVisibility:
+                type: number
+                deprecated: true
+              score:
+                type: [number, "null"]
+                description: AI Visibility Score over the brand's answers.
+        roundedToDays:
+          type: object
+          description: >-
+            Present when the window started or ended inside a day and was longer than a day: the
+            whole UTC days read instead.
+          properties:
+            dayFrom:
+              type: string
+              format: date
+            dayTo:
+              type: string
+              format: date
+        note:
+          type: string
+          description: Why the summary covers other times than the window asked, when it does.
+
+    VisibilityTrend:
+      type: object
+      required: [granularity, buckets]
+      properties:
+        granularity:
+          type: string
+          enum: [day, week]
+        buckets:
+          type: array
+          items:
+            type: object
+            required:
+              - date
+              - result_count
+              - avg_visibility_score
+              - total_mentions
+              - total_citations
+              - avg_competitor_score
+              - ai_visibility_score
+            properties:
+              date:
+                type: string
+                format: date
+                description: UTC day, or the ISO Monday of a week bucket.
+              result_count:
+                type: integer
+              avg_visibility_score:
+                type: integer
+                deprecated: true
+                description: Legacy intensity average. Prefer `ai_visibility_score`.
+              total_mentions:
+                type: integer
+              total_citations:
+                type: integer
+              avg_competitor_score:
+                type: [integer, "null"]
+                deprecated: true
+              ai_visibility_score:
+                type: [number, "null"]
+                minimum: 0
+                maximum: 100
+                description: The day's AI Visibility Score; `null` on week buckets.
+          example:
+            - date: "2026-06-01"
+              result_count: 24
+              ai_visibility_score: 21.4
+              avg_visibility_score: 47
+              total_mentions: 31
+              total_citations: 12
+              avg_competitor_score: 39
+
+    CompetitorComparison:
+      type: object
+      required: [brand, competitors, share_of_voice]
+      properties:
+        brand:
+          type: object
+          required:
+            - id
+            - name
+            - avg_visibility_score
+            - total_mentions
+            - total_citations
+            - appearance_count
+            - visible_prompts
+            - prompt_count
+            - visibility_rate_pct
+            - ai_visibility_score
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            avg_visibility_score:
+              type: number
+              deprecated: true
+            total_mentions:
+              type: integer
+            total_citations:
+              type: integer
+            appearance_count:
+              type: integer
+            visible_prompts:
+              type: integer
+            prompt_count:
+              type: integer
+              description: Distinct prompts with answers; the shared denominator for every row.
+            visibility_rate_pct:
+              type: number
+              deprecated: true
+            ai_visibility_score:
+              type: [number, "null"]
+              minimum: 0
+              maximum: 100
+        competitors:
+          type: array
+          items:
+            type: object
+            required:
+              - competitor_id
+              - name
+              - avg_visibility_score
+              - total_mentions
+              - total_citations
+              - appearance_count
+              - visible_prompts
+              - visibility_rate_pct
+              - prompt_count
+              - ai_visibility_score
+              - type
+            properties:
+              competitor_id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              avg_visibility_score:
+                type: number
+                deprecated: true
+              total_mentions:
+                type: integer
+              total_citations:
+                type: integer
+              appearance_count:
+                type: integer
+              visible_prompts:
+                type: integer
+              visibility_rate_pct:
+                type: number
+                deprecated: true
+              prompt_count:
+                type: integer
+              ai_visibility_score:
+                type: [number, "null"]
+              type:
+                type: [string, "null"]
+                description: The competitor's type as the Competitors page names it.
+        share_of_voice:
+          type: object
+          required:
+            [
+              overall_sov_pct,
+              total_brand_mentions,
+              total_competitor_mentions,
+              by_platform,
+            ]
+          properties:
+            overall_sov_pct:
+              type: number
+            total_brand_mentions:
+              type: integer
+            total_competitor_mentions:
+              type: integer
+            by_platform:
+              type: array
+              items:
+                type: object
+                required:
+                  [
+                    model_used,
+                    platform,
+                    brand_mentions,
+                    competitor_mentions,
+                    sov_pct,
+                  ]
+                properties:
+                  model_used:
+                    type: [string, "null"]
+                  platform:
+                    type: [string, "null"]
+                  brand_mentions:
+                    type: integer
+                  competitor_mentions:
+                    type: integer
+                  sov_pct:
+                    type: number
+            of_type:
+              type: object
+              description: With `type`, the brand's mentions against only that type's competitors.
+              required:
+                [
+                  type,
+                  overall_sov_pct,
+                  total_brand_mentions,
+                  total_competitor_mentions,
+                ]
+              properties:
+                type:
+                  type: string
+                overall_sov_pct:
+                  type: number
+                total_brand_mentions:
+                  type: integer
+                total_competitor_mentions:
+                  type: integer
+
+    SourceCategory:
+      type: string
+      enum:
+        [
+          you,
+          competitor,
+          forum,
+          social,
+          review,
+          institutional,
+          editorial,
+          other,
+        ]
+      description: "`you` is the brand's own domain."
+
+    CitationPosition:
+      type: object
+      description: >-
+        Where the brand's own site ranks among the sources of the answers that
+        cite it: the rank of its first source in each answer (1 is the first
+        source shown; a page cited twice counts once), averaged over those
+        answers. Lower is better. Answers tracked before the metric shipped
+        count once their rank is filled in.
+      required: [avg, previous, change, cited_answers, by_platform]
+      properties:
+        avg:
+          type: [number, "null"]
+          description: Average rank over the window's cited answers; null when none cite the brand.
+        previous:
+          type: [number, "null"]
+          description: >-
+            The same over the period of the same length just before
+            `date_from`; null without `date_from` or cited answers then.
+        change:
+          type: [number, "null"]
+          description: "`previous` minus `avg`: above 0 means the brand's site moved up."
+        cited_answers:
+          type: integer
+          description: Answers in the window citing the brand, which the average is over.
+        by_platform:
+          type: array
+          description: The same per AI platform, best first.
+          items:
+            type: object
+            required: [platform, avg, previous, change, cited_answers]
+            properties:
+              platform:
+                type: string
+                example: chatgpt-web
+              avg:
+                type: [number, "null"]
+              previous:
+                type: [number, "null"]
+              change:
+                type: [number, "null"]
+              cited_answers:
+                type: integer
+
+    CitationsOverview:
+      type: object
+      required: [totals, source_type_breakdown, top_domains, top_urls]
+      properties:
+        totals:
+          type: object
+          required:
+            [
+              domains,
+              urls,
+              citations,
+              results_with_citations,
+              avg_citations_per_result,
+              citation_position,
+            ]
+          properties:
+            domains:
+              type: integer
+            urls:
+              type: integer
+            citations:
+              type: integer
+            results_with_citations:
+              type: integer
+            avg_citations_per_result:
+              type: number
+            citation_position:
+              $ref: "#/components/schemas/CitationPosition"
+        source_type_breakdown:
+          type: array
+          items:
+            type: object
+            required: [category, count, pct]
+            properties:
+              category:
+                $ref: "#/components/schemas/SourceCategory"
+              count:
+                type: integer
+              pct:
+                type: number
+        top_domains:
+          type: array
+          items:
+            type: object
+            required:
+              - domain
+              - category
+              - total_citations
+              - results_citing
+              - usage_pct
+              - models
+              - article_types
+            properties:
+              domain:
+                type: string
+              category:
+                $ref: "#/components/schemas/SourceCategory"
+              total_citations:
+                type: integer
+              results_citing:
+                type: integer
+                description: Answers citing the domain.
+              usage_pct:
+                type: number
+              models:
+                type: array
+                items:
+                  type: string
+              article_types:
+                type: array
+                items:
+                  type: object
+                  required: [type, count]
+                  properties:
+                    type:
+                      type: string
+                    count:
+                      type: integer
+        top_urls:
+          type: array
+          items:
+            type: object
+            required:
+              - url
+              - domain
+              - category
+              - title
+              - total_citations
+              - results_citing
+              - usage_pct
+              - article_type
+            properties:
+              url:
+                type: string
+                format: uri
+              domain:
+                type: string
+              category:
+                $ref: "#/components/schemas/SourceCategory"
+              title:
+                type: string
+              total_citations:
+                type: integer
+              results_citing:
+                type: integer
+              usage_pct:
+                type: number
+              article_type:
+                type: [string, "null"]
+        answers_cut:
+          type: object
+          description: >-
+            Present when the window held more answers than one read takes: the figures read
+            from answers cover the period from `counted_from` on.
+          required: [counted_from, note]
+          properties:
+            counted_from:
+              type: [string, "null"]
+              format: date-time
+            note:
+              type: string
+
+    AiTraffic:
+      type: object
+      required:
+        [
+          tracking,
+          total_visits,
+          platform_breakdown,
+          top_pages,
+          country_breakdown,
+        ]
+      properties:
+        tracking:
+          type: string
+          enum: [not_detected, installed_quiet, active]
+          description: >-
+            `not_detected`: the snippet wasn't seen on the site, so nothing is measured yet.
+            `installed_quiet`: installed, no AI visit in the last 7 days. `active`: visits are
+            coming in.
+        total_visits:
+          type: integer
+        platform_breakdown:
+          type: array
+          items:
+            type: object
+            required: [platform, visits]
+            properties:
+              platform:
+                type: string
+              visits:
+                type: integer
+        top_pages:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [url, visits]
+            properties:
+              url:
+                type: string
+              visits:
+                type: integer
+        country_breakdown:
+          type: array
+          items:
+            type: object
+            required: [country, visits]
+            properties:
+              country:
+                type: string
+              visits:
+                type: integer
+
+    PromptPerformance:
+      type: object
+      required: [brand, window, total, prompts]
+      properties:
+        brand:
+          type: object
+          required: [id, name]
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+        window:
+          type: object
+          required: [dateFrom, dateTo]
+          properties:
+            dateFrom:
+              type: [string, "null"]
+            dateTo:
+              type: [string, "null"]
+        total:
+          type: integer
+          description: Every prompt with answers in the window.
+        prompts:
+          type: array
+          items:
+            type: object
+            required:
+              - prompt_id
+              - prompt_text
+              - topic_name
+              - result_count
+              - avg_visibility
+              - total_mentions
+              - total_citations
+              - avg_competitor_score
+              - avg_citation_position
+              - citation_position_change
+            properties:
+              prompt_id:
+                type: string
+                format: uuid
+              prompt_text:
+                type: string
+              topic_name:
+                type: [string, "null"]
+              result_count:
+                type: integer
+                description: Answers to the prompt (its appearances).
+              avg_visibility:
+                type: number
+              total_mentions:
+                type: integer
+              total_citations:
+                type: integer
+              avg_competitor_score:
+                type: number
+              avg_citation_position:
+                type: [number, "null"]
+                description: >-
+                  Citation position: the average rank of the brand's first
+                  own-domain source among the sources of the prompt's answers
+                  that cite it (1 is the first source; lower is better). Null
+                  when no answer in the window cites the brand.
+              citation_position_change:
+                type: [number, "null"]
+                description: >-
+                  The previous period's citation position minus this one's,
+                  over a period of the same length just before `date_from`:
+                  above 0 means the brand's site moved up. Null without
+                  `date_from` or cited answers in both periods.
+
+    ShoppingCard:
+      type: object
+      required:
+        - id
+        - prompt_result_id
+        - brand_id
+        - position
+        - product_title
+        - product_brand
+        - price_amount
+        - price_currency
+        - image_url
+        - merchant_url
+        - merchant_domain
+        - rating
+        - review_count
+        - raw
+        - matched_brand_id
+        - matched_brand_role
+        - platform
+        - region
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        prompt_result_id:
+          type: string
+          format: uuid
+          description: The answer the card came from.
+        brand_id:
+          type: string
+          format: uuid
+        position:
+          type: integer
+          description: The card's place in the answer, 1 first.
+        product_title:
+          type: [string, "null"]
+        product_brand:
+          type: [string, "null"]
+        price_amount:
+          type: [number, "null"]
+        price_currency:
+          type: [string, "null"]
+        image_url:
+          type: [string, "null"]
+        merchant_url:
+          type: [string, "null"]
+        merchant_domain:
+          type: [string, "null"]
+        rating:
+          type: [number, "null"]
+        review_count:
+          type: [integer, "null"]
+        raw:
+          type: object
+          additionalProperties: true
+          description: The card as the platform gave it.
+        matched_brand_id:
+          type: [string, "null"]
+          format: uuid
+        matched_brand_role:
+          type: string
+          description: "`own`, `competitor` or `other`."
+        platform:
+          type: string
+        region:
+          type: [string, "null"]
+        created_at:
+          type: string
+          format: date-time
+
+    ShoppingCardsPage:
+      type: object
+      required: [cards, next_cursor]
+      properties:
+        cards:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShoppingCard"
+        next_cursor:
+          type: [string, "null"]
+          description: Pass as `cursor` for the next page; `null` on the last one.
+
+    Answer:
+      type: object
+      required:
+        - id
+        - prompt
+        - platform
+        - model
+        - region
+        - created_at
+        - run
+        - response
+        - citations
+        - brand
+        - competitors
+        - visibility_score
+        - sentiment
+      properties:
+        id:
+          type: string
+          format: uuid
+        prompt:
+          type: object
+          required: [id, text]
+          properties:
+            id:
+              type: string
+              format: uuid
+            text:
+              type: [string, "null"]
+        platform:
+          type: string
+          examples: [chatgpt]
+        model:
+          type: [string, "null"]
+        region:
+          type: [string, "null"]
+        created_at:
+          type: string
+          format: date-time
+        run:
+          type: integer
+          minimum: 1
+          description: >-
+            Which of its UTC day's answers to the same prompt, platform, model and region this
+            is: 1 for the first.
+        response:
+          type: string
+          description: The full answer text; empty when older than the retention period.
+        citations:
+          type: array
+          items:
+            type: object
+            required: [position, url, title]
+            properties:
+              position:
+                type: integer
+                description: 1 for the first source the answer cites.
+              url:
+                type: string
+              title:
+                type: [string, "null"]
+        brand:
+          type: object
+          required: [mention_count, position, brands_named]
+          properties:
+            mention_count:
+              type: integer
+            position:
+              type: [integer, "null"]
+              description: Where the answer first names the brand among the brands it names.
+            brands_named:
+              type: [integer, "null"]
+              description: How many brands the answer names, the brand and competitors included.
+        competitors:
+          type: array
+          description: The competitors the answer names or cites, by their current name.
+          items:
+            type: object
+            required:
+              [competitor_id, name, mention_count, citation_count, position]
+            properties:
+              competitor_id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              mention_count:
+                type: integer
+              citation_count:
+                type: integer
+              position:
+                type: [integer, "null"]
+        visibility_score:
+          type: number
+        sentiment:
+          type: [string, "null"]
+          enum: [positive, neutral, negative, null]
+          description: "`null` when sentiment analysis is off for the brand."
+
+    AnswersPage:
+      type: object
+      required: [answers, next_cursor]
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Answer"
+        next_cursor:
+          type: [string, "null"]
+          description: Pass as `cursor` for the next page; `null` on the last one.
+        sentiment_note:
+          type: string
+          description: Present when sentiment analysis is off for the brand.

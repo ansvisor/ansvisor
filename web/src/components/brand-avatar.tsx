@@ -78,6 +78,8 @@ export function advance(current: Stage, primaryDomain: string | undefined): Stag
  *   3. /favicon.ico    (direct fetch from primary domain)
  *   4. Initials        (AvatarFallback — always available)
  *
+ * Every logo sits on white, so a black or see-through one shows in dark mode.
+ *
  * Uses Base UI's onLoadingStatusChange (not onError on the <img>) because
  * AvatarImage preloads with new Image() and unmounts the <img> on error,
  * so the two handlers would race on the same request.
@@ -139,14 +141,18 @@ function BrandAvatarInner({
   const initials = getInitials(name);
 
   return (
-    <Avatar className={className}>
+    // A white backing, in both themes: a black logo on a clear background
+    // would vanish on the dark theme's cards (owner's call, 5 Dec 2026). The
+    // logo and its border take the backing's shape (a caller's rounded-md),
+    // so no white corner shows outside a round border (owner, 6 Dec 2026).
+    <Avatar className={cn('bg-white after:rounded-[inherit]', className)}>
       {src && (
         <AvatarImage
           key={src}
           src={src}
           alt={name}
           onLoadingStatusChange={handleLoadingStatusChange}
-          className={cn('object-contain p-0.5', imageClassName)}
+          className={cn('rounded-[inherit] object-contain p-0.5', imageClassName)}
         />
       )}
       <AvatarFallback

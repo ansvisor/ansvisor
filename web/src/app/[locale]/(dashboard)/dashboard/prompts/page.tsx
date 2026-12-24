@@ -1,19 +1,17 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { Fragment, useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
+import { useServerErrorText } from '@/hooks/use-server-error';
+import { useStuck } from '@/hooks/use-stuck';
 import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { PROMPTS_BASE, sectionFor, sectionFromPath } from '@/lib/prompts-routes';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const PlatformVolumeChart = dynamic(() => import('./_charts').then((m) => m.PlatformVolumeChart), {
-  ssr: false,
-  loading: () => <Skeleton className="h-64 w-full" />,
-});
 import { QueryFanoutTab } from './_fanout-tab';
 // The Topics tab loads as its own chunk, only when it is shown, so it
 // adds nothing to the other tabs' first load.
@@ -25,18 +23,30 @@ import {
   PromptUsageCards,
   countByStatus,
   locationQuotaFromUsage,
-  matchesStatusFilter,
-  newFirst,
+  locationsLeftOnPlan,
+  locationsWarning,
+  planEnded,
+  planUsageHref,
   promptStatus,
   usePromptUsage,
   type PromptStatus,
   type PromptStatusFilter,
 } from './_usage-cards';
-import { INTENT_LABELS, INTENT_COLORS } from '@/config/intent-labels';
+import {
+  LocationFilter,
+  LocationsWarningLine,
+  PlanEndedLine,
+  PromptsExportButton,
+  PromptsMoreMenu,
+  PromptsSummaryLine,
+  PromptsTabs,
+  usePromptListCounts,
+} from './_prompts-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { CollapsedSearch } from '@/components/ui/collapsed-search';
 import { Label } from '@/components/ui/label';
 import {
   Table,
@@ -47,7 +57,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger, tabsListVariants } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Dialog,
   DialogContent,
@@ -60,123 +70,158 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
 import { CompetitionBars } from '@/components/ui/competition-bars';
-import { WorkStatusBadge } from '@/components/prompts/work-status';
+import { WORK_STATUS_ORDER, WorkStatusBadge } from '@/components/prompts/work-status';
+import {
+  AIProviderAvatar,
+  getAIProviderDisplayName,
+  resolveAIProvider,
+  type AIProviderKey,
+} from '@/components/ai-provider-avatar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { PromptBoard } from '@/components/prompts/prompt-board';
+import { PROMPT_LAYOUTS, type PromptLayout } from '@/lib/prompt-board';
+import { MapPin, SquareKanban, Table2, type LucideIcon } from 'lucide-react';
+
+/** Each view's icon on the Table · Locations · Board switch. */
+const LAYOUT_ICONS: Record<PromptLayout, LucideIcon> = {
+  table: Table2,
+  locations: MapPin,
+  board: SquareKanban,
+};
 import { BulkImportPrompts } from '@/components/prompts/bulk-import-prompts';
+import { createPromptSimilarityIndex } from '@/lib/prompt-similarity';
 import { AddTopicLink, TopicFirstNotice } from '@/components/prompts/topic-first';
 import { isNoTopics } from '@/lib/topics-required';
 import { promptKey } from '@/lib/prompt-import';
+import { ExtensionSlot } from '@/components/extensions/extension-slot';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { setPromptWorkStatus, type PromptWorkStatus } from '@/lib/actions/prompt-workflow';
 import {
   TrendingUp,
-  Search,
   AlertCircle,
   BarChart3,
   Layers,
-  Eye,
   HelpCircle,
   Loader2,
-  RefreshCw,
   Pencil,
   Plus,
-  Settings2,
-  Download,
   ChevronUp,
   ChevronDown,
   Trash2,
   X,
-  ListChecks,
-  Sparkles,
   ArrowUp,
   ArrowDown,
   MoreHorizontal,
   Pause,
+  Repeat,
   Play,
   Lightbulb,
   FilePlus,
   FileText,
   RotateCw,
+  MessageSquareText,
+  Sparkles,
+  Check,
+  ListChecks,
 } from 'lucide-react';
 import { NewContentDialog, type DialogPreset } from '@/components/content/new-content-dialog';
 import { getDraftForPrompt } from '@/lib/actions/content-drafts';
 import { contentEditorPath } from '@/lib/content/drafts';
 import { siteTypeOf } from '@/lib/content/page-types';
 import { cn } from '@/lib/utils';
+import { forgetReads, peekRead, readKey, rememberRead } from '@/lib/read-cache';
+import { visibilityBarClass, visibilityColorClass } from '@/lib/visibility-tone';
+import { rangePresetPhrase } from '@/lib/date-range-labels';
 import {
-  compareLateness,
   opensPositionsPanel,
   positionCellKind,
   type PlatformDot,
   type PlatformDotState,
-  type PromptPerformance,
   type PromptPositionCell,
 } from '@/lib/prompt-position-summary';
-import { mentionRateLabel } from '@/lib/prompt-improve';
 import { useBrandStore } from '@/stores/use-brand-store';
-import { useFirstRun } from '@/hooks/use-first-run';
+import { FIRST_RUN_ROWS_POLL_MS, onFirstRunFinished, useFirstRun } from '@/hooks/use-first-run';
+import { FirstResultsLine } from '@/components/prompts/first-results-line';
+import { getFirstResults } from '@/lib/actions/first-results';
+import { fixFirst, inFirstDays, type FirstResults, type PromptLeader } from '@/lib/first-results';
+import { useJustIn } from '@/hooks/use-just-in';
+import { fillDone, fillProgress, platformFill } from '@/lib/first-run-fill';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
-import {
-  startPromptVolumeAnalysis,
-  getVolumeAnalysisStatus,
-  refreshVolumes,
-  type VolumeQuota,
-  type VolumeErrorCode,
-} from '@/lib/actions/volumes';
+import { viewRows, type ChatPageView } from '@/lib/chat/page-view';
+import { getVolumeAnalysisStatus, type VolumeAnalysisStatus } from '@/lib/actions/volumes';
 import {
   deletePrompt,
   deletePrompts,
-  getPromptsPageData,
   importPrompts,
   setPromptActive,
   setPromptsActive,
   updatePrompt,
   type LocationQuota,
 } from '@/lib/actions/prompt';
+import type { CitationPositionSummary } from '@/lib/citation-position';
+import { platformLabel } from '@/config/platform-labels';
+import {
+  readPromptCitationPositions,
+  readPromptMoves,
+  readPromptPlatformFigures,
+  readPromptsPageData,
+  readPromptVolumes,
+  SERVER_PAGING_OVER,
+  VOLUME_READ_RETRIES,
+} from '@/lib/prompts-reads';
+import type { PromptRosterSummary, PromptTableQuery } from '@/lib/prompt-table-page';
+import {
+  expectsServerPaging,
+  rememberServerPaging,
+  tableQueryKey,
+  useServerTablePage,
+  type Query as ServerTableQuery,
+  type ServerTableSource,
+} from './_server-table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useUserRole } from '@/hooks/use-user-role';
-import { usePlanContext } from '@/components/providers/plan-provider';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { isNoPlan } from '@/lib/billing/no-plan';
 import {
   MODEL_GROUPS,
   ALL_MODELS,
-  SCRAPER_GROUPS,
-  ALL_SCRAPERS,
+  PROMPT_SCRAPER_GROUPS,
+  PROMPT_SCRAPERS,
   PROMPT_RANGE_PRESETS,
   DEFAULT_PROMPT_RANGE_PRESET,
   isPromptRangePreset,
-  promptRangeLabel,
   resolvePromptRange,
   type PromptRangePreset,
 } from '@/config/prompt-options';
 import { DateRangeFilter } from '@/components/filters/date-range-filter';
-import { getBrandFilterOptions } from '@/lib/actions/tracking';
-import { formatRegionDisplay, isValidLocation, locationCode, regionLabel } from '@/lib/region';
+// Through /api/visibility/read, as the Visibility tabs read it: a fetch, beside the table's.
+import { getBrandFilterOptions } from '@/lib/visibility-reads';
+import { formatRegionDisplay, regionLabel } from '@/lib/region';
 import { SuggestionsTab } from './_suggestions-tab';
-import { PLANS } from '@/config/plans';
+import { showDataSources } from './_data-sources-panel';
+import { brandLocation, useAllowedEngines } from './_prompt-defaults';
+import { TrackNowLine, useTrackNow } from './_track-now';
 import { getPromptUsage, isPromptLimitReached } from '@/lib/prompt-usage';
 import { getTopics } from '@/lib/actions/topic';
 import type { PromptVisibilitySummary } from '@/lib/actions/tracking';
-import { aggregatePromptVolumeClusters } from '@/lib/prompt-volume-clusters';
-import {
-  OPPORTUNITY_HIGH_VOLUME,
-  OPPORTUNITY_MIN_VOLUME,
-  opportunityLevel,
-} from '@/lib/prompt-volume-opportunity';
 import type { PromptVolume, Prompt, Topic } from '@/types';
 import { toast } from 'sonner';
 import {
@@ -196,20 +241,22 @@ import {
   runInTurn,
   toggleAll,
 } from '@/lib/prompt-bulk-actions';
+import { GoogleSheetsExport, type ExportTable } from '@/components/google-sheets-export';
 import { toCsv } from '@/lib/csv';
 import { formatRelative } from '@/lib/format-relative';
 import { frictionFlow } from '@/lib/friction-events';
-import {
-  compareNullsLast,
-  comparePromptSortRows,
-  isAllPromptsSortKey,
-  type AllPromptsSortKey,
-  type SortDir,
-} from './prompt-sort';
+import { isAllPromptsSortKey, type AllPromptsSortKey, type SortDir } from './prompt-sort';
 import { BulkActionBar } from './_bulk-action-bar';
-import { ColumnsPanel } from './_columns-panel';
+import { resumeQuota } from './_resume-quota';
+import { FilterOverflow } from './_filter-overflow';
+import { TagFilter } from './_tag-filter';
+import { PlatformFilter } from './_platform-filter';
+import { AddColumnButton, ColumnsPanel } from './_columns-panel';
+import { FilterChips, type FilterChip } from './_filter-chips';
+import { VisibilityChange } from './_visibility-change';
 import { PlanLimitButtons } from './_plan-limit-buttons';
 import { PromptLimitDialog } from './_prompt-limit-dialog';
+import { ImprovingLink, useImprovingPrompts } from './_improving-link';
 import { WaitingBanner, oldestWaiting } from './_waiting-banner';
 import {
   LocationMatrix,
@@ -218,7 +265,14 @@ import {
   loadLocationMatrix,
 } from './_location-matrix';
 import { AddLocationsDialog, type AddLocationsPreset } from './_add-locations-dialog';
-import { getPromptTableViews, type PromptTableViews } from '@/lib/actions/prompt-table-views';
+import { FindReplaceDialog } from './_find-replace-dialog';
+import { BulkTagsDialog, type BulkTagsPreset } from './_bulk-tags-dialog';
+import { FrequencyDialog } from './_frequency-dialog';
+import { weeklyDayDate } from '@/lib/weekly-tracking';
+import { BulkPlatformsDialog, type BulkPlatformsPreset } from './_bulk-platforms-dialog';
+import type { SlotMeter } from '@/lib/prompt-usage-summary';
+import type { PromptTableViews } from '@/lib/actions/prompt-table-views';
+import type { ImprovingAction } from '@/lib/improve-outcome';
 import {
   effectiveView,
   parseLocationColumn,
@@ -226,6 +280,35 @@ import {
   visibleColumns,
   type PromptColumnId,
 } from '@/lib/prompt-table-columns';
+import { stageOfIntent } from '@/lib/funnel-stages';
+import { moveSets, movesPeriodForDays, type PromptMoves } from '@/lib/prompt-moves';
+import type { LostPeriod } from '@/lib/lost-prompts';
+import {
+  PERFORMANCE_FILTERS,
+  activeSortOf,
+  countPerformance,
+  isBehind,
+  isLatenessOrder,
+  isMoveFilter,
+  orderPrompts,
+  performanceFilterOf,
+  performancePrompts,
+  searchPrompts,
+  stagePrompts,
+  tagOptionsOf,
+  type PerformanceFilter,
+} from '@/lib/prompt-table';
+import { STAGE_FILTERS, stageSummaries, type StageFilter } from '@/lib/prompt-stage-filter';
+import {
+  countPlatforms,
+  includedPlatformsOf,
+  platformFigures,
+  platformFilterLabel,
+  platformFilterOf,
+  platformOptions,
+  platformPrompts,
+  type PlatformFigureRows,
+} from '@/lib/prompt-platform-filter';
 import {
   awaitsFirstAnswers,
   matrixLocations,
@@ -234,27 +317,25 @@ import {
 } from '@/lib/prompt-location-matrix';
 import { readUrlChoice } from '@/lib/url-state';
 import { promptsTableState } from './table-state';
-import { formatCompactNumber, formatDate, formatNumber } from '@/lib/format';
-import {
-  AI_ADOPTION_RATE,
-  averageEstimate,
-  promptVolumeEstimate,
-  sumEstimates,
-  type VolumeEstimate,
-} from '@/lib/volume-estimate';
-import {
-  EstimateBadge,
-  EstimateNoteTooltip,
-  EstimateRange,
-  createEstimateNoteHandle,
-} from '@/components/prompts/volume-estimate';
-import { usePagination, TablePager } from '@/components/table-pager';
+import { formatDate, formatNumber, intlLocaleOf } from '@/lib/format';
+import { promptDemandDetails, type PromptDemandDetail } from '@/lib/prompt-demand-level';
+import { usePagination, usePageSize, TablePager } from '@/components/table-pager';
 import { PromptPositionsSheet } from '@/components/prompts/prompt-positions-sheet';
+import { isRowOwnClick } from '@/lib/row-click';
+import { promptAnswersHref } from '@/lib/prompt-answers-link';
 import {
   ClampedText,
+  ClampedTextPreview,
   ClampedTextTooltip,
   createClampedTextHandle,
+  useTextCut,
+  type ClampedTextHandle,
 } from '@/components/prompts/clamped-text';
+import {
+  DemandCardTooltip,
+  DemandCell,
+  createDemandCardHandle,
+} from '@/components/prompts/demand-bars';
 import {
   panelRangeFromTable,
   parsePositionsRange,
@@ -264,10 +345,18 @@ import {
 import { viewerTimeZone } from '@/lib/time-zone';
 import { exportFileName } from '@/lib/white-label/export-name';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { PromptsInfo } from './_prompts-guide';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 // ─── Info Tooltip ─────────────────────────────────────────────────────────────
 
-function InfoTip({ content }: { content: string }) {
+/**
+ * A (?) with its hint on hover or focus. In a column header (`inHeader`) the
+ * (?) shows only while the header is hovered or focused, on a device that can
+ * hover, so the header row reads calmer; its place is kept, nothing moves
+ * (owner, 22 Dec 2026). A touch screen keeps it in sight.
+ */
+function InfoTip({ content, inHeader = false }: { content: string; inHeader?: boolean }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -282,7 +371,17 @@ function InfoTip({ content }: { content: string }) {
         ref={ref}
         onMouseEnter={show}
         onMouseLeave={() => setPos(null)}
-        className="inline-flex items-center cursor-help"
+        onFocus={show}
+        onBlur={() => setPos(null)}
+        tabIndex={0}
+        role="img"
+        aria-label={content}
+        data-header-hint={inHeader || undefined}
+        className={cn(
+          'inline-flex items-center cursor-help rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+          inHeader &&
+            'transition-opacity [@media(hover:hover)]:opacity-0 group-hover/head:opacity-100 group-focus-within/head:opacity-100',
+        )}
       >
         <HelpCircle className="h-3 w-3 text-muted-foreground/60 hover:text-muted-foreground transition-colors" />
       </span>
@@ -310,10 +409,10 @@ function ColHead({
   className?: string;
 }) {
   return (
-    <TableHead className={className}>
+    <TableHead className={cn('group/head', className)}>
       <span className="inline-flex items-center gap-1">
         {children}
-        <InfoTip content={tooltip} />
+        <InfoTip content={tooltip} inHeader />
       </span>
     </TableHead>
   );
@@ -343,17 +442,18 @@ function SortableHead({
   dir: SortDir;
   onSort: (key: AllPromptsSortKey) => void;
 }) {
+  const t = useTranslations('prompts.table');
   const active = activeSort === sortKey;
   return (
     <TableHead
-      className={className}
+      className={cn('group/head', className)}
       aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
     >
       <span className="inline-flex items-center gap-1">
         <button
           type="button"
           onClick={() => onSort(sortKey)}
-          aria-label={`Sort by ${typeof children === 'string' ? children : sortKey}`}
+          aria-label={t('sortBy', { column: typeof children === 'string' ? children : sortKey })}
           className={cn(
             'inline-flex items-center gap-1 transition-colors hover:text-foreground',
             active ? 'text-foreground' : 'text-muted-foreground',
@@ -367,7 +467,7 @@ function SortableHead({
               <ChevronDown className="h-3.5 w-3.5" />
             ))}
         </button>
-        <InfoTip content={tooltip} />
+        <InfoTip content={tooltip} inHeader />
       </span>
     </TableHead>
   );
@@ -389,14 +489,9 @@ const promptExportHeaders = (suffix: string) => [
   'regions',
   'is_active',
   'created_at',
-  'est_ai_volume',
-  // PROMPT-013: the AI volume is an estimate; these say how sure it is.
-  'volume_type',
-  'volume_confidence',
-  'est_ai_volume_low',
-  'est_ai_volume_high',
-  'volume_date',
-  'total_google_volume',
+  // High, medium or low (lib/prompt-demand-level.ts): no AI volume number
+  // leaves the app (owner, 2026-12-14).
+  'demand',
   'intent',
   `ai_visibility_score_${suffix}`,
   `visibility_rate_${suffix}`,
@@ -406,13 +501,23 @@ const promptExportHeaders = (suffix: string) => [
   `total_citations_${suffix}`,
   `runs_${suffix}`,
   'last_run_at',
+  // Citation position (#3646): where the brand's site ranks among the sources.
+  `avg_citation_position_${suffix}`,
 ];
-
-const PROMPT_EXPORT_HINT = 'No prompts yet - add prompts first.';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const VALID_TABS = ['all', 'topics', 'fanout', 'insights'] as const;
+const VALID_TABS = ['all', 'topics', 'fanout'] as const;
+
+/** Today's columns: no view of the person's or the brand's (PROMPT-015a). */
+const NO_TABLE_VIEWS: PromptTableViews = { mine: null, brand: null };
+/** No Improve action tracked for any prompt (PROMPT-008). */
+const NO_IMPROVING: Record<string, ImprovingAction> = {};
+const NO_PROMPTS: Prompt[] = [];
+const NO_FIGURES: Record<string, PromptVisibilitySummary> = {};
+const NO_POSITIONS: Record<string, PromptPositionCell> = {};
+/** A large brand's Board shows this many prompts at most; a note says to narrow them. */
+const BOARD_SERVER_ROWS = 500;
 
 /**
  * The window a tab opens on. Query Fan-out opens on 7 days: one day of
@@ -426,58 +531,33 @@ type TabId = (typeof VALID_TABS)[number];
 
 /**
  * Whether a tab reads the Location filter: only All Prompts' table does.
- * Topics and Query Fan-out read every location and Insights' volumes carry
- * none, so the filter and Chat's location chip are left off there.
+ * Topics and Query Fan-out read every location, so the filter and Chat's
+ * location chip are left off there.
  */
 function tabUsesLocation(tab: TabId): boolean {
   return tab === 'all';
 }
 
+/**
+ * A tab's panel, drawn only while its tab is open (the tabs are links:
+ * PromptsTabs), in the look TabsContent gave it.
+ */
+function TabPanel({
+  open,
+  className,
+  children,
+}: {
+  open: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return open ? <div className={cn('flex-1 text-sm', className)}>{children}</div> : null;
+}
+
 const PROMPT_VIEWS = ['tracked', 'suggestions'] as const;
 type PromptsView = (typeof PROMPT_VIEWS)[number];
 
-function visibilityColorClass(score: number): string {
-  if (score >= 70) return 'text-emerald-600 dark:text-emerald-400';
-  if (score >= 40) return 'text-amber-600 dark:text-amber-400';
-  return 'text-red-600 dark:text-red-400';
-}
-
-function visibilityBarClass(score: number): string {
-  if (score >= 70) return 'bg-emerald-500';
-  if (score >= 40) return 'bg-amber-500';
-  return 'bg-red-500';
-}
-
 // ─── Sub-components ───────────────────────────────────────────────────────────
-
-/**
- * Plan- and brand-scoped engine lists shared by the Add / Edit prompt dialogs.
- * Shopping tracking is opt-in per brand (#155): the engine is hidden entirely
- * when the pref is off. The write actions strip it server-side too.
- */
-function useAllowedEngines(shoppingEnabled: boolean) {
-  const { planId, allowedModelIds: planAllowedModelIds } = usePlanContext();
-
-  const allowedScraperIds = useMemo(() => {
-    const allowed = PLANS[planId].limits.allowedScrapers;
-    const ids = allowed ? [...allowed] : ALL_SCRAPERS.map((s) => s.id);
-    return shoppingEnabled ? ids : ids.filter((id) => id !== 'chatgpt-shopping');
-  }, [planId, shoppingEnabled]);
-  const allowedModelIds = useMemo(
-    () => planAllowedModelIds ?? ALL_MODELS.map((m) => m.id),
-    [planAllowedModelIds],
-  );
-  const visibleScrapers = useMemo(
-    () => ALL_SCRAPERS.filter((s) => allowedScraperIds.includes(s.id)),
-    [allowedScraperIds],
-  );
-  const visibleModels = useMemo(
-    () => ALL_MODELS.filter((m) => allowedModelIds.includes(m.id)),
-    [allowedModelIds],
-  );
-
-  return { allowedScraperIds, allowedModelIds, visibleScrapers, visibleModels };
-}
 
 /**
  * Shared form body of the Add / Edit prompt dialogs (#460, #484): text input,
@@ -500,6 +580,7 @@ function PromptFormFields({
   visibleModels,
   saving,
   autoFocus,
+  inputRef,
 }: {
   text: string;
   onTextChange: (value: string) => void;
@@ -511,16 +592,21 @@ function PromptFormFields({
   models: string[];
   setScrapers: React.Dispatch<React.SetStateAction<string[]>>;
   setModels: React.Dispatch<React.SetStateAction<string[]>>;
-  visibleScrapers: typeof ALL_SCRAPERS;
+  visibleScrapers: typeof PROMPT_SCRAPERS;
   visibleModels: typeof ALL_MODELS;
   saving: boolean;
   autoFocus?: boolean;
+  /** The prompt field, for a dialog that puts the cursor back in it. */
+  inputRef?: React.Ref<HTMLInputElement>;
 }) {
+  const t = useTranslations('prompts.form');
+  const tSuggestions = useTranslations('prompts.suggestions');
   return (
     <>
       <Input
+        ref={inputRef}
         autoFocus={autoFocus}
-        placeholder="e.g. Best project management tools for startups"
+        placeholder={t('placeholder')}
         value={text}
         onChange={(e) => onTextChange(e.target.value)}
         onKeyDown={(e) => {
@@ -531,11 +617,13 @@ function PromptFormFields({
 
       {/* Topic */}
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Topic</label>
+        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+          {tSuggestions('topic')}
+        </label>
         {topics.length > 0 ? (
           <Select value={category || null} onValueChange={(v) => v && onCategoryChange(String(v))}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select a topic" />
+            <SelectTrigger className="w-full" aria-label={tSuggestions('topic')}>
+              <SelectValue placeholder={tSuggestions('selectTopic')} />
             </SelectTrigger>
             <SelectContent>
               {topics.map((topic) => (
@@ -546,16 +634,14 @@ function PromptFormFields({
             </SelectContent>
           </Select>
         ) : (
-          <p className="text-xs text-muted-foreground py-2">
-            No topics defined yet. Add topics in brand settings.
-          </p>
+          <p className="text-xs text-muted-foreground py-2">{t('noTopics')}</p>
         )}
       </div>
 
       {/* Platform & Models — combined select, same as brands/[id]/prompts */}
       <div>
         <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-          Platform & Models
+          {tSuggestions('platformsAndModels')}
         </label>
         <Select
           value="__placeholder__"
@@ -569,15 +655,15 @@ function PromptFormFields({
             }
           }}
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger className="w-full" aria-label={tSuggestions('platformsAndModels')}>
             <span className="truncate text-muted-foreground">
               {models.length + scrapers.length > 0
-                ? `${models.length + scrapers.length} selected`
-                : 'Select platform & models'}
+                ? tSuggestions('selectedCount', { count: models.length + scrapers.length })
+                : tSuggestions('selectPlatformsAndModels')}
             </span>
           </SelectTrigger>
           <SelectContent>
-            {SCRAPER_GROUPS.map((group) => {
+            {PROMPT_SCRAPER_GROUPS.map((group) => {
               const groupScrapers = group.scrapers.filter((s) =>
                 visibleScrapers.some((vs) => vs.id === s.id),
               );
@@ -585,7 +671,7 @@ function PromptFormFields({
               return (
                 <div key={group.provider}>
                   <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-                    {group.provider} (Scraper)
+                    {t('scraperGroup', { provider: group.provider })}
                   </div>
                   {groupScrapers.map((s) => (
                     <SelectItem key={s.id} value={s.id} disabled={scrapers.includes(s.id)}>
@@ -606,7 +692,7 @@ function PromptFormFields({
               return (
                 <div key={group.provider}>
                   <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-                    {group.provider} (API)
+                    {t('apiGroup', { provider: group.provider })}
                   </div>
                   {groupModels.map((m) => (
                     <SelectItem key={m.id} value={m.id} disabled={models.includes(m.id)}>
@@ -624,15 +710,16 @@ function PromptFormFields({
         {(models.length > 0 || scrapers.length > 0) && (
           <div className="mt-1.5 flex flex-wrap gap-1">
             {scrapers.map((id) => {
-              const s = ALL_SCRAPERS.find((as_) => as_.id === id);
+              const s = PROMPT_SCRAPERS.find((as_) => as_.id === id);
               return (
                 <Badge key={id} variant="outline" className="gap-1 text-xs">
                   {s?.label ?? id}
                   <button
                     type="button"
+                    aria-label={t('removePlatform', { name: s?.label ?? id })}
                     onClick={() => setScrapers((p) => p.filter((i) => i !== id))}
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-3 w-3" aria-hidden />
                   </button>
                 </Badge>
               );
@@ -642,8 +729,12 @@ function PromptFormFields({
               return (
                 <Badge key={id} variant="secondary" className="gap-1 text-xs">
                   {m?.label ?? id}
-                  <button type="button" onClick={() => setModels((p) => p.filter((i) => i !== id))}>
-                    <X className="h-3 w-3" />
+                  <button
+                    type="button"
+                    aria-label={t('removePlatform', { name: m?.label ?? id })}
+                    onClick={() => setModels((p) => p.filter((i) => i !== id))}
+                  >
+                    <X className="h-3 w-3" aria-hidden />
                   </button>
                 </Badge>
               );
@@ -653,13 +744,6 @@ function PromptFormFields({
       </div>
     </>
   );
-}
-
-/** The brand's tracking location, as new prompts get it (addPromptToSet). */
-function brandLocation(region: string | undefined, state: string | undefined): string {
-  const country = region ?? 'US';
-  const candidate = locationCode(country, state ?? null);
-  return isValidLocation(candidate) ? candidate : country;
 }
 
 // ─── Tracked prompt limit (PROMPT-009) ────────────────────────────────────────
@@ -709,6 +793,9 @@ function AddPromptDialog({
   const { allowedScraperIds, allowedModelIds, visibleScrapers, visibleModels } =
     useAllowedEngines(shoppingEnabled);
   const tCommon = useTranslations('common');
+  const t = useTranslations('prompts.addDialog');
+  const tForm = useTranslations('prompts.form');
+  const serverError = useServerErrorText();
 
   const [text, setText] = useState('');
   const [category, setCategory] = useState('');
@@ -718,6 +805,7 @@ function AddPromptDialog({
   // The brand has no topic yet: the dialog asks for one instead of the form.
   const [noTopics, setNoTopics] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dismissedNearKey, setDismissedNearKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [mode, setMode] = useState<'single' | 'bulk'>('single');
   // Prompts queued with "Add to list", not saved yet: each keeps the topic and
@@ -725,6 +813,16 @@ function AddPromptDialog({
   const [staged, setStaged] = useState<
     { key: string; text: string; category: string; platforms: string[]; models: string[] }[]
   >([]);
+  // Once a prompt is queued, or saved with the dialog left open, the cursor
+  // goes back to the prompt field, ready for the next one; the topic stays as
+  // picked. The button pressed is disabled by then (nothing left to add), and
+  // focus left on it fell out of the form: the topic select then took two
+  // clicks to open.
+  const textRef = useRef<HTMLInputElement>(null);
+  const [refocusText, setRefocusText] = useState(0);
+  useEffect(() => {
+    if (refocusText > 0 && !saving) textRef.current?.focus();
+  }, [refocusText, saving]);
 
   // Reset to a fresh form on every open: all allowed engines pre-selected
   // (matching the brand page's defaults) and topics fetched lazily — the
@@ -734,6 +832,7 @@ function AddPromptDialog({
     PROMPT_ADD.started();
     setText('');
     setError(null);
+    setDismissedNearKey(null);
     setNoTopics(false);
     setMode('single');
     setStaged([]);
@@ -761,14 +860,21 @@ function AddPromptDialog({
   };
 
   const enginesChosen = scrapers.length > 0 || models.length > 0;
-  const takenKeys = new Set([...existingTexts, ...staged.map((s) => s.text)].map(promptKey));
+  const takenKeys = useMemo(
+    () => new Set([...existingTexts, ...staged.map((s) => s.text)].map(promptKey)),
+    [existingTexts, staged],
+  );
+  const similarityIndex = useMemo(
+    () => createPromptSimilarityIndex([...existingTexts, ...staged.map((s) => s.text)]),
+    [existingTexts, staged],
+  );
 
   /** Queue the typed prompt below the form and clear the field for the next one. */
   const addToList = () => {
     const value = text.trim().replace(/\s+/g, ' ');
     if (!value || !enginesChosen || saving) return;
     if (takenKeys.has(promptKey(value))) {
-      setError('This prompt is already tracked or in the list.');
+      setError(t('duplicate'));
       return;
     }
     setStaged((list) => [
@@ -777,11 +883,18 @@ function AddPromptDialog({
     ]);
     setText('');
     setError(null);
+    setDismissedNearKey(null);
+    setRefocusText((n) => n + 1);
   };
 
   // What a save writes: the list, plus a typed prompt not queued yet.
   const typed = text.trim().replace(/\s+/g, ' ');
-  const typedCounts = !!typed && enginesChosen && !takenKeys.has(promptKey(typed));
+  const typedKey = typed ? promptKey(typed) : '';
+  const typedCounts = !!typed && enginesChosen && !takenKeys.has(typedKey);
+  const typedNearMatch = useMemo(
+    () => (typed && !takenKeys.has(typedKey) ? similarityIndex.findMatch(typed) : null),
+    [typed, typedKey, takenKeys, similarityIndex],
+  );
   const toSave = [
     ...staged,
     ...(typedCounts ? [{ key: 'typed', text: typed, category, platforms: scrapers, models }] : []),
@@ -794,7 +907,7 @@ function AddPromptDialog({
   const handleSave = async (closeAfter: boolean) => {
     if (toSave.length === 0 || saving) return;
     if (typed && !typedCounts && staged.length === 0) {
-      setError('This prompt is already tracked or in the list.');
+      setError(t('duplicate'));
       return;
     }
     setSaving(true);
@@ -814,7 +927,7 @@ function AddPromptDialog({
       if ('error' in result) {
         PROMPT_ADD.failed(result.code);
         if (isNoTopics(result)) setNoTopics(true);
-        else setError(result.error);
+        else setError(serverError(result, result.error));
         return;
       }
       const added = result.importedIdx.length;
@@ -822,29 +935,25 @@ function AddPromptDialog({
       const waiting = result.waitingIdx?.length ?? 0;
       if (added === 0) {
         PROMPT_ADD.failed('none_added');
-        setError(
-          'Nothing was added: your plan limit is reached, or these prompts are already tracked.',
-        );
+        setError(t('noneAdded'));
         return;
       }
       if (!showWaiting('dialog', added - waiting, waiting)) {
         toast.success(
-          `${added} prompt${added === 1 ? '' : 's'} added${skipped ? ` · ${skipped} not added (plan limit or duplicate)` : ''}`,
-          {
-            description: result.analysisStarted
-              ? 'Analyzing them now.'
-              : 'They will be picked up by the next tracking run.',
-          },
+          skipped ? t('addedSkipped', { count: added, skipped }) : t('added', { count: added }),
+          { description: result.analysisStarted ? t('analyzingNow') : t('nextRun') },
         );
       }
       PROMPT_ADD.completed();
       setStaged([]);
       setText('');
+      setDismissedNearKey(null);
       if (closeAfter) onClose();
+      else setRefocusText((n) => n + 1);
       onAdded();
     } catch {
       PROMPT_ADD.failed();
-      setError('Failed to add prompts. Please try again.');
+      setError(t('addFailed'));
     } finally {
       setSaving(false);
     }
@@ -861,11 +970,9 @@ function AddPromptDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <Plus className="h-4 w-4" />
-            Add Prompt
+            {t('title')}
           </DialogTitle>
-          <DialogDescription>
-            Track a new prompt for this brand across the selected platforms.
-          </DialogDescription>
+          <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
         {noTopics ? (
           <>
@@ -880,8 +987,8 @@ function AddPromptDialog({
         ) : (
           <Tabs value={mode} onValueChange={(v) => setMode(v as 'single' | 'bulk')}>
             <TabsList>
-              <TabsTrigger value="single">Single</TabsTrigger>
-              <TabsTrigger value="bulk">Bulk import</TabsTrigger>
+              <TabsTrigger value="single">{t('single')}</TabsTrigger>
+              <TabsTrigger value="bulk">{t('bulk')}</TabsTrigger>
             </TabsList>
             <TabsContent value="single" className="mt-3 space-y-4">
               {planFull && (
@@ -892,6 +999,7 @@ function AddPromptDialog({
               <div className="space-y-3">
                 <PromptFormFields
                   autoFocus
+                  inputRef={textRef}
                   text={text}
                   onTextChange={(value) => {
                     setText(value);
@@ -917,16 +1025,44 @@ function AddPromptDialog({
                   onClick={addToList}
                   disabled={saving || !text.trim() || !enginesChosen}
                 >
-                  <Plus className="mr-1 h-3.5 w-3.5" />
-                  Add to list
+                  <Plus className="me-1 h-3.5 w-3.5" />
+                  {t('addToList')}
                 </Button>
 
                 {error && <p className="text-xs text-red-500">{error}</p>}
 
+                {typedNearMatch && dismissedNearKey !== typedKey && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                    <span className="min-w-0 flex-1 break-words">
+                      {t('similar.label', { match: typedNearMatch.text })}
+                    </span>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setText('');
+                          setDismissedNearKey(null);
+                          setRefocusText((n) => n + 1);
+                        }}
+                        className="font-medium underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-100"
+                      >
+                        {t('similar.skip')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDismissedNearKey(typedKey)}
+                        className="font-medium underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-100"
+                      >
+                        {t('similar.addAnyway')}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {staged.length > 0 && (
                   <div className="space-y-1.5">
                     <p className="text-xs font-medium text-muted-foreground">
-                      Ready to save ({staged.length})
+                      {t('readyToSave', { count: staged.length })}
                     </p>
                     <ul className="max-h-48 divide-y overflow-y-auto rounded-md border">
                       {staged.map((s) => (
@@ -941,7 +1077,7 @@ function AddPromptDialog({
                             type="button"
                             size="icon-xs"
                             variant="ghost"
-                            aria-label={`Remove "${s.text}" from the list`}
+                            aria-label={t('removeStaged', { text: s.text })}
                             disabled={saving}
                             onClick={() =>
                               setStaged((list) => list.filter((item) => item.key !== s.key))
@@ -957,7 +1093,7 @@ function AddPromptDialog({
               </div>
               <DialogFooter className="gap-2 sm:gap-2">
                 <Button type="button" variant="outline" onClick={handleClose} disabled={saving}>
-                  Cancel
+                  {tCommon('cancel')}
                 </Button>
                 <Button
                   type="button"
@@ -965,7 +1101,7 @@ function AddPromptDialog({
                   onClick={() => handleSave(false)}
                   disabled={saving || toSave.length === 0}
                 >
-                  Save &amp; add more
+                  {t('saveAndMore')}
                 </Button>
                 <Button
                   type="button"
@@ -974,13 +1110,15 @@ function AddPromptDialog({
                 >
                   {saving ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Saving…
+                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                      {tForm('saving')}
                     </>
                   ) : (
                     <>
-                      <Plus className="mr-2 h-4 w-4" />
-                      {toSave.length > 1 ? `Save ${toSave.length} & close` : 'Save & close'}
+                      <Plus className="me-2 h-4 w-4" />
+                      {toSave.length > 1
+                        ? t('saveCountAndClose', { count: toSave.length })
+                        : t('saveAndClose')}
                     </>
                   )}
                 </Button>
@@ -990,7 +1128,9 @@ function AddPromptDialog({
               <BulkImportPrompts
                 brandId={brandId}
                 existingTexts={existingTexts}
-                defaults={{ platforms: scrapers, models }}
+                topics={topics}
+                platformChoices={visibleScrapers.filter((e) => e.id !== 'chatgpt-shopping')}
+                modelChoices={visibleModels}
                 defaultRegion={defaultRegion}
                 quota={locationQuota}
                 limitActions={
@@ -1000,9 +1140,9 @@ function AddPromptDialog({
                 }
                 onImported={() => {
                   PROMPT_ADD.completed();
-                  onClose();
                   onAdded();
                 }}
+                onDone={onClose}
               />
             </TabsContent>
           </Tabs>
@@ -1037,6 +1177,11 @@ function EditPromptDialog({
   const { allowedScraperIds, allowedModelIds, visibleScrapers, visibleModels } =
     useAllowedEngines(shoppingEnabled);
   const tTags = useTranslations('prompts.tags');
+  const tErrors = useTranslations('prompts.errors');
+  const t = useTranslations('prompts.editDialog');
+  const tForm = useTranslations('prompts.form');
+  const tCommon = useTranslations('common');
+  const serverError = useServerErrorText();
 
   const [text, setText] = useState('');
   const [category, setCategory] = useState('');
@@ -1099,11 +1244,7 @@ function EditPromptDialog({
       if (isActive !== prompt.isActive) {
         const result = await setPromptActive(prompt.id, isActive);
         if ('error' in result) {
-          setError(
-            result.code === 'plan_limit'
-              ? result.error
-              : 'Failed to update prompt. Please try again.',
-          );
+          setError(serverError(result, tErrors('updateFailed')));
           return;
         }
         activeChanged = true;
@@ -1116,10 +1257,10 @@ function EditPromptDialog({
         tags,
       });
       onClose();
-      toast.success('Prompt updated.');
+      toast.success(t('updated'));
       onChanged();
-    } catch {
-      setError('Failed to update prompt. Please try again.');
+    } catch (err) {
+      setError(serverError(err, tErrors('updateFailed')));
       // The pause or resume already went through; show it in the table.
       if (activeChanged) onChanged();
     } finally {
@@ -1134,10 +1275,10 @@ function EditPromptDialog({
     try {
       await deletePrompt(prompt.id);
       onClose();
-      toast.success('Prompt deleted.');
+      toast.success(t('deleted'));
       onChanged();
     } catch {
-      setError('Failed to delete prompt. Please try again.');
+      setError(t('deleteFailed'));
     } finally {
       setDeleting(false);
     }
@@ -1149,11 +1290,9 @@ function EditPromptDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <Pencil className="h-4 w-4" />
-            Edit Prompt
+            {t('title')}
           </DialogTitle>
-          <DialogDescription>
-            Changes apply from the next tracking run; past results stay attached to this prompt.
-          </DialogDescription>
+          <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <PromptFormFields
@@ -1180,7 +1319,7 @@ function EditPromptDialog({
             {tags.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {tags.map((tag) => (
-                  <Badge key={tag} variant="secondary" className="gap-1 pr-1.5">
+                  <Badge key={tag} variant="secondary" className="gap-1 pe-1.5">
                     {tag}
                     <button
                       type="button"
@@ -1219,7 +1358,7 @@ function EditPromptDialog({
               onCheckedChange={(v) => setIsActive(v === true)}
               disabled={busy}
             />
-            <span>Active — included in tracking runs</span>
+            <span>{t('active')}</span>
           </label>
 
           {error && <p className="text-xs text-red-500">{error}</p>}
@@ -1227,7 +1366,7 @@ function EditPromptDialog({
         <DialogFooter className="gap-2">
           {confirmingDelete ? (
             <div className="flex w-full flex-wrap items-center justify-between gap-2">
-              <p className="text-xs text-red-500">Delete this prompt and its tracking history?</p>
+              <p className="text-xs text-red-500">{t('confirmDelete')}</p>
               <div className="flex gap-2">
                 <Button
                   type="button"
@@ -1236,7 +1375,7 @@ function EditPromptDialog({
                   onClick={() => setConfirmingDelete(false)}
                   disabled={deleting}
                 >
-                  Keep it
+                  {t('keep')}
                 </Button>
                 <Button
                   type="button"
@@ -1246,11 +1385,11 @@ function EditPromptDialog({
                   disabled={deleting}
                 >
                   {deleting ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
                   ) : (
-                    <Trash2 className="mr-2 h-4 w-4" />
+                    <Trash2 className="me-2 h-4 w-4" />
                   )}
-                  Delete
+                  {tCommon('delete')}
                 </Button>
               </div>
             </div>
@@ -1259,15 +1398,15 @@ function EditPromptDialog({
               <Button
                 type="button"
                 variant="ghost"
-                className="text-red-500 hover:text-red-600 sm:mr-auto"
+                className="text-red-500 hover:text-red-600 sm:me-auto"
                 onClick={() => setConfirmingDelete(true)}
                 disabled={busy}
               >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Delete
+                <Trash2 className="me-2 h-4 w-4" />
+                {tCommon('delete')}
               </Button>
               <Button type="button" variant="outline" onClick={handleClose} disabled={busy}>
-                Cancel
+                {tCommon('cancel')}
               </Button>
               <Button
                 type="button"
@@ -1276,11 +1415,11 @@ function EditPromptDialog({
               >
                 {saving ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving…
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                    {tForm('saving')}
                   </>
                 ) : (
-                  'Save changes'
+                  t('save')
                 )}
               </Button>
             </>
@@ -1288,42 +1427,6 @@ function EditPromptDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function KpiCard({
-  title,
-  icon: Icon,
-  value,
-  sub,
-  subPositive,
-}: {
-  title: string;
-  icon: React.ElementType;
-  value: React.ReactNode;
-  sub: React.ReactNode;
-  subPositive?: boolean;
-}) {
-  return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
-        <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          {title}
-        </CardTitle>
-        <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-      </CardHeader>
-      <CardContent>
-        <div className="text-3xl font-bold">{value}</div>
-        <p
-          className={cn(
-            'text-xs mt-1 flex items-center gap-0.5',
-            subPositive ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground',
-          )}
-        >
-          {sub}
-        </p>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -1341,44 +1444,36 @@ const VOLUME_POLL_MS = 10_000;
  */
 const VOLUME_WATCH_MS = 30 * 60_000;
 
-/**
- * Wording for the closed set of failure codes. Server text never reaches a
- * customer: it names batch sizes, upstream APIs and Postgres columns, none of
- * which mean anything to the person reading the toast.
- */
-function volumeErrorMessage(code: VolumeErrorCode, fallback: string): string {
-  switch (code) {
-    case 'quota_exceeded':
-      return 'Monthly volume analysis limit reached. Upgrade your plan for more.';
-    case 'plan_limit':
-      return 'Volume analysis is not part of your current plan.';
-    default:
-      return fallback;
-  }
-}
-
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function PromptsPage() {
-  const [search, setSearch] = useState('');
   const [volumes, setVolumes] = useState<PromptVolume[]>([]);
   const [allPrompts, setAllPrompts] = useState<Prompt[]>([]);
+  // A large brand (over SERVER_PAGING_OVER prompts): its table pages on the
+  // server, and the page keeps this summary in place of the roster. Version:
+  // bumped with each read, so the table reads its page again.
+  const [serverRead, setServerRead] = useState<{
+    brandId: string;
+    summary: PromptRosterSummary;
+    version: number;
+    seed: ServerTableSource['seed'];
+  } | null>(null);
+  // The table's search, filters, sort and page as it last rendered: a large
+  // brand's read asks for that page with the summary, in one request.
+  const tableQueryRef = useRef<ServerTableQuery | null>(null);
   const [visibility, setVisibility] = useState<Record<string, PromptVisibilitySummary>>({});
   const [positions, setPositions] = useState<Record<string, PromptPositionCell>>({});
   const [loading, setLoading] = useState(true);
   // The last read failed: the table says so, rather than that there are no prompts.
   const [loadFailed, setLoadFailed] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
-  const [analysisProgress, setAnalysisProgress] = useState<{
-    done: number;
-    total: number;
-  } | null>(null);
   // Bumped whenever a run is superseded or the brand changes, so a poll that is
   // still in flight cannot write progress for a brand no longer on screen.
   const analysisGenRef = useRef(0);
-  const [refreshing, setRefreshing] = useState(false);
-  const [quota, setQuota] = useState<VolumeQuota | null>(null);
   const [addPromptOpen, setAddPromptOpen] = useState(false);
+  // The usage cards (PROMPT-012), opened from the "…" menu's Show usage:
+  // folded whenever the page opens, so the table sits right under the controls.
+  const [usageOpen, setUsageOpen] = useState(false);
   // "Add a topic" was asked for on a tab: the Topics tab opens Add Topic once it shows.
   const [addTopicPending, setAddTopicPending] = useState(false);
   // Where a tab's own buttons go: beside the tabs, as the Prompts tab's do.
@@ -1389,22 +1484,20 @@ export default function PromptsPage() {
   // runs open the upgrade dialog instead.
   const { guard, isLocked } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
-  const tReadOnly = useTranslations('readOnly');
-  const failureToast = useFailureToast();
   const openAddPrompt = guard(() => setAddPromptOpen(true), { action: tActions('addPrompts') });
 
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
+  // A paused brand tracks none of its prompts: the line under the title counts them all.
+  const brandPaused = useBrandStore(
+    (s) => s.brands.find((b) => b.id === s.activeBrandId)?.isActive === false,
+  );
   // The brand's first run while it goes on: the table's answers are still coming.
   const firstRun = useFirstRun();
-  const tCommon = useTranslations('common');
-  const tNav = useTranslations('nav');
   const tPrompts = useTranslations('prompts');
-  const tVolumes = useTranslations('prompts.volumeInsights');
+  const locale = useLocale();
+  const tCommon = useTranslations('common');
   const tChat = useTranslations('chatPanel.suggest');
   const tChatRange = useTranslations('chatPanel.range');
-  // One method note per table: these tables list every analyzed prompt.
-  const volumeTableNote = useMemo(() => createEstimateNoteHandle(), []);
-  const opportunityTableNote = useMemo(() => createEstimateNoteHandle(), []);
   const activeBrand = useBrandStore(
     (s) => s.brands.find((brand) => brand.id === s.activeBrandId) ?? null,
   );
@@ -1414,8 +1507,16 @@ export default function PromptsPage() {
   const [usageVersion, setUsageVersion] = useState(0);
   const { state: usageState, retry: retryUsage } = usePromptUsage(activeBrandId, usageVersion);
   const usage = usageState.status === 'ready' ? usageState.usage : null;
+  // Suggestions' and Topics' counts beside their tabs, read again with the usage.
+  const listCounts = usePromptListCounts(activeBrandId, usageVersion);
+  const tHeader = useTranslations('prompts.header');
+  const tVolumeOutcome = useTranslations('prompts.outcomes.volumes');
+  const now = useNow({ updateInterval: 60_000 });
   const locationQuota = useMemo(() => (usage ? locationQuotaFromUsage(usage) : null), [usage]);
   const searchParams = useSearchParams();
+  // `?paging=server` pages any brand's table on the server: both ways
+  // measured on one brand before the threshold moves.
+  const serverPagingOver = searchParams.get('paging') === 'server' ? 1 : SERVER_PAGING_OVER;
   // Prompts saved past the plan's limit wait for a spot (00535), with their
   // own Status, a banner, and the swap dialog. Today's "Free up a spot"
   // opens the waiting prompts, and the dialog for the oldest.
@@ -1424,7 +1525,7 @@ export default function PromptsPage() {
   );
   const swapAsked = useRef(searchParams.get('swap') === '1');
   const [swapFor, setSwapFor] = useState<string | null>(null);
-  // On /dashboard/prompts/{tracked,suggestions,topics,fan-outs,insights} the route
+  // On /dashboard/prompts/{tracked,suggestions,topics,fan-outs} the route
   // names the view (PROMPT-001); ?tab= / ?view= are the older links' shape.
   const section = sectionFromPath(usePathname());
 
@@ -1455,6 +1556,10 @@ export default function PromptsPage() {
     return 'tracked';
   })();
   const [view, setView] = useState<PromptsView>(initialView);
+  // What Chat's side panel sees of the Tracked table, which keeps its own sort and search.
+  const [tableView, setTableView] = useState<ChatPageView | null>(null);
+  // And the Topics table's (step 9).
+  const [topicsView, setTopicsView] = useState<ChatPageView | null>(null);
 
   const initialRange: PromptRangePreset = (() => {
     const raw = searchParams.get('range');
@@ -1471,6 +1576,9 @@ export default function PromptsPage() {
   // routes from the sidebar (PROMPT-001).
   const [regionFilter, setRegionFilter] = useState(() => searchParams.get('region') ?? '');
   const [availableRegions, setAvailableRegions] = useState<string[]>([]);
+  // The brand whose locations have been read: until then the Location filter
+  // keeps its place for a brand whose prompts track more than one.
+  const [regionsFor, setRegionsFor] = useState<string | null>(null);
   const [customFrom, setCustomFrom] = useState(() => searchParams.get('from') ?? '');
   const [customTo, setCustomTo] = useState(() => searchParams.get('to') ?? '');
 
@@ -1484,7 +1592,8 @@ export default function PromptsPage() {
         : resolvePromptRange(rangePreset, { from: customFrom, to: customTo }),
     [rangePreset, customFrom, customTo],
   );
-  const rangeLabel = promptRangeLabel(rangePreset);
+  // The window in words, in the viewer's language ("last 24 hours", "son 24 saat").
+  const rangeLabel = rangePresetPhrase(rangePreset, tCommon);
   // The Positions panel reads the window the table's columns were computed
   // over. An empty custom range loads the table's 30-day default, so the
   // panel follows it there too.
@@ -1499,7 +1608,7 @@ export default function PromptsPage() {
   // the URL with no server request; Next's router syncs with the History API.
   //
   // The tab and view live in the path (PROMPT-001): /dashboard/prompts/tracked,
-  // /suggestions, /topics, /fan-outs, /insights — the routes the sidebar's
+  // /suggestions, /topics, /fan-outs — the routes the sidebar's
   // Prompts submenu links to, so the sidebar and these tabs always agree. The
   // path is rewritten in place under any locale prefix.
   const writeUrl = useCallback(
@@ -1587,21 +1696,49 @@ export default function PromptsPage() {
     showSection('topics', view);
   }, [showSection, view]);
 
-  // Deep link from the Insights Recommendations row (#459): the target card
-  // only exists once the Insights tab's volume data has rendered, so a bare
-  // anchor never scrolls on its own — re-apply the hash after loading ends.
+  // The table's column views (PROMPT-015a), read with the brand's first rows
+  // so the table opens on its own columns; Columns' changes land here too.
+  const [columnViews, setColumnViews] = useState<{
+    brandId: string;
+    views: PromptTableViews;
+  } | null>(null);
+  // The Improve actions still tracked, by prompt id (PROMPT-008), read with the rows.
+  const [improvingRead, setImprovingRead] = useState<{
+    brandId: string;
+    byPrompt: Record<string, ImprovingAction>;
+  } | null>(null);
+  // The active prompts with no answers yet (Track now), read with the rows;
+  // null when that read failed.
+  const [withoutAnswers, setWithoutAnswers] = useState<{
+    brandId: string;
+    ids: string[] | null;
+  } | null>(null);
   useEffect(() => {
-    if (tab !== 'insights' || loading) return;
-    if (window.location.hash === '#topic-opportunities') {
-      document.getElementById('topic-opportunities')?.scrollIntoView();
-    }
-  }, [tab, loading]);
+    if (columnViews)
+      rememberRead(readKey(columnViews.brandId, 'promptTableViews'), columnViews.views);
+  }, [columnViews]);
+  // The brand, location and range the rows on screen were read for: an
+  // export waits for the read of the ones picked now.
+  const exportKey = JSON.stringify([activeBrandId, regionFilter, range]);
+  const [loadedExportKey, setLoadedExportKey] = useState('');
+  // The brand whose first read (with its column views) came back.
+  const firstReadFor = useRef<string | null>(null);
+  // The latest table read: one sent earlier that lands after it is dropped,
+  // so a slow read of the old range never overwrites the new one's rows.
+  const loadSeq = useRef(0);
 
+  // `quiet`: a read while a first run fills the table in. The rows stay up
+  // (no spinner) and a failed or degraded read says nothing: the next one, or
+  // the read at the run's end, brings them.
   const loadData = useCallback(
-    async (isCancelled?: () => boolean) => {
+    async (
+      isCancelled?: () => boolean,
+      { quiet = false, fromCache = false }: { quiet?: boolean; fromCache?: boolean } = {},
+    ) => {
+      const seq = ++loadSeq.current;
+      const stale = () => seq !== loadSeq.current || Boolean(isCancelled?.());
       if (!activeBrandId) {
-        if (isCancelled?.()) return;
-        setVolumes([]);
+        if (stale()) return;
         setAllPrompts([]);
         setVisibility({});
         setPositions({});
@@ -1609,64 +1746,256 @@ export default function PromptsPage() {
         return;
       }
 
-      setLoading(true);
-      setLoadFailed(false);
-      try {
-        // One consolidated server action: Next.js queues client-fired server
-        // actions sequentially, so the old three separate calls cost their
-        // SUM on a cold load — the main culprit behind the slow first paint.
-        const page = await getPromptsPageData(activeBrandId, {
-          days: range?.days,
-          from: range?.from,
-          to: range?.to,
-          region: regionFilter || undefined,
-        });
-        if (isCancelled?.()) return;
-        setVolumes(page.volumes);
-        if (page.quota) setQuota(page.quota);
-        const prompts = page.promptSets.flatMap((ps) => ps.prompts);
-        setAllPrompts(prompts);
+      const brandId = activeBrandId;
+      const first = firstReadFor.current !== brandId;
+      const args = {
+        days: range?.days,
+        from: range?.from,
+        to: range?.to,
+        region: regionFilter || undefined,
+        withoutAnswers: canManage,
+        serverOver: serverPagingOver,
+      };
+      const key = readKey(brandId, 'promptsPage', args);
+      // A brand expected to page on the server sends its table's query, and
+      // the first page comes back with the summary.
+      const table =
+        serverPagingOver !== undefined && (serverPagingOver === 1 || expectsServerPaging(brandId))
+          ? tableQueryRef.current
+          : null;
+      const apply = (
+        page: Awaited<ReturnType<typeof readPromptsPageData>>,
+        isFirst: boolean,
+        sent: ServerTableQuery | null = null,
+      ) => {
+        setServerRead((prev) =>
+          page.server
+            ? {
+                brandId,
+                summary: page.server,
+                version: (prev?.version ?? 0) + 1,
+                seed:
+                  sent && page.serverPage
+                    ? { key: tableQueryKey(sent), page: page.serverPage }
+                    : null,
+              }
+            : null,
+        );
+        setAllPrompts(page.promptSets.flatMap((ps) => ps.prompts));
         setVisibility(page.visibility);
         setPositions(page.positions);
-        // A read-only workspace's volumes are refused (402): their columns
-        // stay empty, without a warning that something broke.
-        if (page.volumesDegraded && !isLocked) {
-          toast.warning('Volume data is temporarily unavailable — showing prompts without it.');
+        setImprovingRead({ brandId, byPrompt: page.improving ?? {} });
+        if (page.withoutAnswers !== undefined) {
+          setWithoutAnswers({ brandId, ids: page.withoutAnswers });
         }
-        if (page.visibilityDegraded) toast.warning(tPrompts('visibilityDegraded'));
+        if (isFirst) {
+          firstReadFor.current = brandId;
+          setColumnViews(page.tableViews ? { brandId, views: page.tableViews } : null);
+        }
+      };
+      let silent = quiet;
+      // Opening the page again: the last read shows at once and this one
+      // replaces it quietly, with no spinner. Never after a change (fromCache
+      // off): the rows before it would show for a moment.
+      const kept = quiet || !fromCache ? undefined : peekRead<Parameters<typeof apply>[0]>(key);
+      if (kept) {
+        // The column views are kept apart (below), as Columns last left them.
+        const views = peekRead<PromptTableViews>(readKey(brandId, 'promptTableViews'));
+        apply({ ...kept, tableViews: views }, first && views !== undefined);
+        setLoadFailed(false);
+        setLoading(false);
+        silent = true;
+      }
+      if (!silent) {
+        setLoading(true);
+        setLoadFailed(false);
+      }
+      try {
+        // Everything the table shows in one read, run in parallel on the
+        // server, through /api/prompts/read: a fetch, so it doesn't wait in
+        // Next's server-action queue behind the menu's and the page's other
+        // actions, as it did as a server action. The volumes are read beside
+        // it (loadVolumes), so the rows never wait for the volumes API.
+        const page = await readPromptsPageData(brandId, {
+          ...args,
+          first,
+          volumes: false,
+          // After a change, the server's minute of cache predates it.
+          fresh: !fromCache,
+          table: table ?? undefined,
+        });
+        if (stale()) return;
+        if (serverPagingOver !== undefined) rememberServerPaging(brandId, Boolean(page.server));
+        // A degraded read isn't kept: the next visit reads it whole.
+        if (!page.visibilityDegraded) rememberRead(key, page);
+        setLoadedExportKey(exportKey);
+        apply(page, first, table);
+        if (page.visibilityDegraded && !silent) toast.warning(tPrompts('visibilityDegraded'));
       } catch (err) {
-        if (isCancelled?.()) return;
+        if (stale()) return;
         console.error('Failed to load prompt data:', err);
+        if (silent) return;
         setLoadFailed(true);
-        toast.error('Failed to load prompt data');
+        toast.error(tPrompts('page.loadFailed'));
       } finally {
-        if (!isCancelled?.()) setLoading(false);
+        if (!stale()) setLoading(false);
       }
     },
-    [activeBrandId, range, regionFilter, tPrompts, isLocked],
+    [activeBrandId, range, regionFilter, tPrompts, canManage, serverPagingOver, exportKey],
   );
 
   useEffect(() => {
     if (!promptDataWanted) return undefined;
     let cancelled = false;
-    loadData(() => cancelled);
+    loadData(() => cancelled, { fromCache: true });
     return () => {
       cancelled = true;
     };
   }, [loadData, promptDataWanted]);
 
+  // The volumes, read beside the rows. They have no date, so a range or
+  // location change doesn't read them again. 'loading' until the brand's are
+  // in: the Volume and Competition cells wait in place. A failed read is tried
+  // once more before the page says so ('failed'). A read-only workspace's
+  // volumes are refused (402): their columns stay empty, without a warning
+  // that something broke.
+  const [volumesState, setVolumesState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const volumesSeq = useRef(0);
+  // The brand whose volumes are on screen: read again, they stay up meanwhile.
+  const volumesFor = useRef<string | null>(null);
+  // Whether a volume analysis was running when the brand's volumes first came.
+  const [arrivalStatus, setArrivalStatus] = useState<{
+    brandId: string;
+    status: VolumeAnalysisStatus | null;
+  } | null>(null);
+  // Set when prompts were added: the next read follows an analysis it finds
+  // running, the one the API starts for new prompts (lib/new-prompt-volumes.ts)
+  // included, so their stages and Demand fill in without a reload.
+  const watchNextReadRef = useRef(false);
+  const loadVolumes = useCallback(async () => {
+    const seq = ++volumesSeq.current;
+    const watch = watchNextReadRef.current;
+    watchNextReadRef.current = false;
+    const stale = () => seq !== volumesSeq.current;
+    if (!activeBrandId) return;
+    const brandId = activeBrandId;
+    const volumesKey = readKey(brandId, 'promptVolumes');
+    let shown = volumesFor.current === brandId;
+    // Opening the page again: the last volumes show while they're read anew.
+    const keptVolumes = shown ? undefined : peekRead<PromptVolume[]>(volumesKey);
+    if (keptVolumes) {
+      volumesFor.current = brandId;
+      setVolumes(keptVolumes);
+      setVolumesState('ready');
+      shown = true;
+    }
+    if (!shown) setVolumesState('loading');
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        const read = await readPromptVolumes(brandId);
+        if (stale()) return;
+        volumesFor.current = brandId;
+        rememberRead(volumesKey, read.volumes);
+        setVolumes(read.volumes);
+        setVolumesState('ready');
+        setArrivalStatus((prev) =>
+          prev?.brandId === brandId && !(watch && read.status?.running)
+            ? prev
+            : { brandId, status: read.status ?? null },
+        );
+        return;
+      } catch (err) {
+        if (stale()) return;
+        if (isLocked) {
+          volumesFor.current = brandId;
+          setVolumes([]);
+          setVolumesState('ready');
+          return;
+        }
+        if (attempt < VOLUME_READ_RETRIES) continue;
+        console.error('Failed to load volumes:', err);
+        toast.warning(tPrompts('page.volumesUnavailable'));
+        // A failed re-read keeps the volumes already shown.
+        if (!shown) {
+          setVolumes([]);
+          setVolumesState('failed');
+        }
+        return;
+      }
+    }
+  }, [activeBrandId, isLocked, tPrompts]);
+
+  useEffect(() => {
+    if (!promptDataWanted) return undefined;
+    void loadVolumes();
+    return () => {
+      volumesSeq.current += 1;
+    };
+  }, [loadVolumes, promptDataWanted]);
+
   // After prompts are added, paused, resumed, deleted or retargeted: reload
-  // the table and the usage cards together, and read the locations' figures
-  // (PROMPT-015b) anew.
+  // the table, its volumes and the usage cards together, and read the
+  // locations' figures (PROMPT-015b) anew.
   const reloadAfterChange = useCallback(() => {
     clearLocationMatrixCache();
+    // The brand's kept reads predate the change: the next visit reads anew.
+    if (activeBrandId) forgetReads(activeBrandId);
     setUsageVersion((v) => v + 1);
+    watchNextReadRef.current = true;
+    void loadVolumes();
     return loadData();
-  }, [loadData]);
+  }, [activeBrandId, loadData, loadVolumes]);
+
+  // The brand's first tracking run, once it's done: its answers are read in
+  // (visibility, mentions, citations, positions) with no reload.
+  useEffect(
+    () =>
+      onFirstRunFinished((finished) => {
+        if (finished === activeBrandId) void reloadAfterChange();
+      }),
+    [activeBrandId, reloadAfterChange],
+  );
 
   // The swap dialog is for those who can act, on a plan that hasn't ended.
   const canSwap = canManage && !isLocked;
-  const waitingFirst = useMemo(() => oldestWaiting(allPrompts), [allPrompts]);
+  const server = serverRead?.brandId === activeBrandId ? serverRead : null;
+  // One array per change, so the add dialog's similarity index isn't rebuilt
+  // on every render of the page.
+  const existingPromptTexts = useMemo(
+    () => (server ? server.summary.texts : allPrompts.map((p) => p.text)),
+    [server, allPrompts],
+  );
+
+  // Performance › Lost and Won: the prompts lost and won over the period
+  // closest to the range (a day, 7 days or 30 days against the ones before),
+  // read beside the rows. A large brand's table reads them on the server
+  // with its page. A failed read leaves both empty.
+  const movesPeriod = movesPeriodForDays(range?.days);
+  const movesKey = activeBrandId ? `${activeBrandId}:${movesPeriod}:${regionFilter}` : null;
+  const [movesRead, setMovesRead] = useState<{ key: string; moves: PromptMoves | null } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!promptDataWanted || !activeBrandId || !movesKey || server) return undefined;
+    let cancelled = false;
+    readPromptMoves(activeBrandId, { period: movesPeriod, region: regionFilter || null }).then(
+      (moves) => {
+        if (!cancelled) setMovesRead({ key: movesKey, moves });
+      },
+      (err) => {
+        console.error('Failed to load lost and won prompts:', err);
+        if (!cancelled) setMovesRead({ key: movesKey, moves: null });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [promptDataWanted, activeBrandId, movesKey, movesPeriod, regionFilter, server]);
+  const promptMoves = movesRead?.key === movesKey ? movesRead.moves : null;
+  // What the banners and cards see of every prompt: the roster, or a large
+  // brand's New and Waiting prompts from the summary.
+  const notablePrompts = server ? server.summary.notable : allPrompts;
+  const waitingFirst = useMemo(() => oldestWaiting(notablePrompts), [notablePrompts]);
   // Opened with ?swap=1 (Today's "Free up a spot"): once the prompts are in,
   // the dialog for the prompt waiting longest. The link's words then leave the URL.
   useEffect(() => {
@@ -1695,12 +2024,18 @@ export default function PromptsPage() {
     }
     if (!promptDataWanted) return;
     let cancelled = false;
-    getBrandFilterOptions(activeBrandId)
+    const brandId = activeBrandId;
+    getBrandFilterOptions(brandId)
       .then((options) => {
         if (cancelled) return;
         setAvailableRegions([...options.regions].sort((a, b) => a.localeCompare(b)));
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setAvailableRegions([]);
+      })
+      .finally(() => {
+        if (!cancelled) setRegionsFor(brandId);
+      });
     return () => {
       cancelled = true;
     };
@@ -1714,12 +2049,12 @@ export default function PromptsPage() {
     }
   }, [availableRegions, regionFilter]);
 
-  // loadData changes identity whenever the date range does. The watch below
-  // must not restart for that, so it reaches the current one through a ref.
-  const loadDataRef = useRef(loadData);
+  // The watch below reaches the current loadVolumes through a ref, so it
+  // doesn't restart when that changes.
+  const loadVolumesRef = useRef(loadVolumes);
   useEffect(() => {
-    loadDataRef.current = loadData;
-  }, [loadData]);
+    loadVolumesRef.current = loadVolumes;
+  }, [loadVolumes]);
 
   /**
    * Follow a run that is already going.
@@ -1745,7 +2080,6 @@ export default function PromptsPage() {
       if (analysisGenRef.current !== gen) return { finished: false, superseded: true };
 
       if (!status) break;
-      setAnalysisProgress(status.done === null ? null : { done: status.done, total: status.total });
       if (!status.running) {
         finished = true;
         break;
@@ -1761,207 +2095,44 @@ export default function PromptsPage() {
    * reopened, a return to this brand — the page has to ask whether one is
    * already going. Without this it offers the Analyze button again while the
    * work is still in flight, which reads as though nothing were happening.
+   * The answer comes with the brand's first volumes read (loadVolumes), not
+   * as a server action of its own.
    *
    * Leaving the brand ends the watch. The run itself carries on; only this
    * page's narration of it stops.
    */
+  const arrival = arrivalStatus?.brandId === activeBrandId ? arrivalStatus : null;
   useEffect(() => {
-    if (!activeBrandId || !promptDataWanted) return undefined;
-
-    const brandId = activeBrandId;
+    if (!arrival?.status?.running) return undefined;
+    const { brandId } = arrival;
     const gen = ++analysisGenRef.current;
+    setAnalyzing(true);
 
     (async () => {
-      const status = await getVolumeAnalysisStatus(brandId);
-      if (analysisGenRef.current !== gen || !status?.running) return;
-
-      setAnalyzing(true);
-      setAnalysisProgress(status.done === null ? null : { done: status.done, total: status.total });
-
       const { finished, superseded } = await watchVolumeAnalysis(brandId, gen);
       if (superseded || analysisGenRef.current !== gen) return;
 
       setAnalyzing(false);
-      setAnalysisProgress(null);
       if (finished) {
-        await loadDataRef.current();
-        toast.success('Volume analysis finished.');
+        await loadVolumesRef.current();
+        toast.success(tVolumeOutcome('finished'));
       }
     })();
 
     return () => {
       analysisGenRef.current += 1;
       setAnalyzing(false);
-      setAnalysisProgress(null);
     };
-  }, [activeBrandId, promptDataWanted, watchVolumeAnalysis]);
+  }, [arrival, watchVolumeAnalysis, tVolumeOutcome]);
 
-  /**
-   * Start a run, then follow it to the end.
-   *
-   * The work outlives the request that starts it: every prompt costs an LLM
-   * call plus a DataForSEO call and they run in order, which measures at a 6.4s
-   * median — about eleven minutes for a 100-prompt brand. Holding the request
-   * open for that would be cut by the platform long before the run finished,
-   * and the old shape sent the prompts inline and was refused outright past 50
-   * of them. So the server answers as soon as the work is queued and
-   * this polls its count; each prompt is saved on its own row as it lands, so
-   * whatever finished is kept even if this page goes away.
-   */
-  const runVolumeAnalysis = async (force: boolean) => {
-    if (!activeBrandId) return;
-
-    if (!allPrompts.some((p) => p.isActive)) {
-      toast.error('No active prompts to analyze. Add prompts to a brand first.');
-      return;
-    }
-
-    const gen = ++analysisGenRef.current;
-    setAnalyzing(true);
-    setAnalysisProgress(null);
-
-    try {
-      const started = await startPromptVolumeAnalysis(activeBrandId, force);
-
-      if (!started.ok) {
-        // The plan ended meanwhile: the upgrade dialog, not "not in your plan".
-        if (started.code === 'subscription_inactive') {
-          failureToast('subscription');
-        } else {
-          toast.error(
-            volumeErrorMessage(
-              started.code,
-              'Volume analysis could not be started. Please try again.',
-            ),
-          );
-        }
-        return;
-      }
-
-      if (!started.running && started.started === 0) {
-        toast.success('Every active prompt already has volume data.');
-        return;
-      }
-
-      if (started.remaining !== undefined && quota) {
-        setQuota({
-          ...quota,
-          remaining: started.remaining,
-          used: quota.limit === -1 ? 0 : quota.limit - started.remaining,
-        });
-      }
-
-      toast.success(
-        started.started > 0
-          ? `Analyzing ${started.started} prompt${started.started === 1 ? '' : 's'} — this keeps running in the background.`
-          : 'Volume analysis is already running for this brand.',
-      );
-
-      const { finished, superseded } = await watchVolumeAnalysis(activeBrandId, gen);
-      if (superseded) return;
-
-      await loadData();
-      if (analysisGenRef.current === gen) {
-        toast.success(
-          finished
-            ? 'Volume analysis finished.'
-            : 'Still analyzing in the background — reopen this page later for the rest.',
-        );
-      }
-    } catch (err) {
-      console.error('Volume analysis failed:', err);
-      toast.error('Volume analysis could not be started. Please try again.');
-    } finally {
-      if (analysisGenRef.current === gen) {
-        setAnalyzing(false);
-        setAnalysisProgress(null);
-      }
-    }
-  };
-
-  const handleAnalyzeNew = guard(() => runVolumeAnalysis(false), {
-    action: tActions('analyzePrompts'),
-  });
-
-  const handleRefreshVolumes = async () => {
-    if (!activeBrandId || volumes.length === 0) return;
-
-    setRefreshing(true);
-    try {
-      const result = await refreshVolumes(activeBrandId);
-      if (!result.ok) {
-        if (result.code === 'subscription_inactive') {
-          failureToast('subscription');
-        } else {
-          toast.error(
-            volumeErrorMessage(result.code, 'Volumes could not be refreshed. Please try again.'),
-          );
-        }
-        return;
-      }
-      if (result.remaining !== undefined && quota) {
-        setQuota({
-          ...quota,
-          remaining: result.remaining,
-          used: quota.limit === -1 ? 0 : quota.limit - result.remaining,
-        });
-      }
-      toast.success(`Refreshed volumes for ${result.refreshed} prompts`);
-      await loadData();
-    } catch (err: unknown) {
-      console.error('Volume refresh failed:', err);
-      toast.error('Volumes could not be refreshed. Please try again.');
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
-  // Volumes are bought per prompt: admins and managers analyze them (2026-11-03); the buttons below follow.
-  const handleReanalyzeAll = guard(() => runVolumeAnalysis(true), {
-    action: tActions('analyzePrompts'),
-  });
-
-  // Each volume as an estimate: a range and how sure it is (PROMPT-013).
-  const estimateByPromptId = useMemo(() => {
-    const m = new Map<string, VolumeEstimate>();
-    for (const v of volumes) m.set(v.promptId, promptVolumeEstimate(v));
-    return m;
-  }, [volumes]);
-  const totalGoogleVol = volumes.reduce((s, v) => s + v.totalGoogleVolume, 0);
-  const totalAiVol = volumes.reduce((s, v) => s + v.estAiVolume, 0);
-  const totalEstimate = sumEstimates(volumes.map((v) => estimateByPromptId.get(v.promptId)!));
-  const averagePerPrompt = averageEstimate(totalEstimate);
-  // The rate the volumes were estimated with, as the AI Adoption Rate card
-  // and the Prompt Volumes caption both say it.
-  const adoptionRate = `${((volumes[0]?.aiVolumeMultiplier ?? AI_ADOPTION_RATE) * 100).toFixed(0)}%`;
-  const estimateOf = (v: PromptVolume) => estimateByPromptId.get(v.promptId)!;
-  // High Opportunity Prompts: a low-confidence estimate isn't listed on its own.
-  const opportunityRows = volumes
-    .filter((v) => opportunityLevel(v.estAiVolume, estimateOf(v).confidence))
-    .sort((a, b) => b.estAiVolume - a.estAiVolume);
-  // Distinct keywords: prompts share many, as Similar Topics counts them.
-  const totalKeywords = new Set(
-    volumes.flatMap((v) => v.keywords.map((k) => k.trim().toLowerCase())),
-  ).size;
-
-  const filtered = volumes.filter(
-    (v) =>
-      v.promptText.toLowerCase().includes(search.toLowerCase()) ||
-      v.intent.toLowerCase().includes(search.toLowerCase()),
+  // Another brand ends any watch of this one's run, the page's own included.
+  useEffect(
+    () => () => {
+      analysisGenRef.current += 1;
+      setAnalyzing(false);
+    },
+    [activeBrandId],
   );
-
-  // Without an active plan the quota reads 0 of 0: not used up. The analyses
-  // stay clickable, and open the plan dialog.
-  const noPlan = isNoPlan(quota, isLocked);
-  const quotaExhausted = !noPlan && quota !== null && quota.limit !== -1 && quota.remaining <= 0;
-
-  // Reads "Analyzing 32/100..." once the first poll lands, so a run measured in
-  // minutes shows movement instead of an indefinite spinner. A count is only
-  // shown while it is one: a server that does not report live progress leaves
-  // it out rather than parking on 0/100, which says less than no number at all.
-  const analyzingLabel = analysisProgress
-    ? `Analyzing ${analysisProgress.done}/${analysisProgress.total}...`
-    : 'Analyzing...';
 
   // Join prompts with their volume + visibility summaries once, reused by the
   // All Prompts table.
@@ -1970,21 +2141,167 @@ export default function PromptsPage() {
     for (const v of volumes) m.set(v.promptId, v);
     return m;
   }, [volumes]);
-
-  // Active prompts that have no volume row yet — their Volume/Competition cells
-  // render blank. Drives the "unanalyzed keywords" banner + one-click Analyze.
-  const unanalyzedCount = useMemo(
-    () => allPrompts.filter((p) => p.isActive && !volumeByPromptId.has(p.id)).length,
+  // Each prompt's Demand, in place of an estimated AI volume (owner,
+  // 2026-12-14): its keywords' Google searches added up, and where that
+  // stands among the brand's active prompts. Search Console doesn't move it.
+  // None: not enough data yet.
+  const demandByPromptId = useMemo(
+    () => promptDemandDetails(allPrompts, volumeByPromptId),
     [allPrompts, volumeByPromptId],
   );
 
-  const canExport = !loading && allPrompts.length > 0;
+  // Track now (moved from the brand's Manage prompts page): the active
+  // prompts with no answers yet, for admins and managers, who can track them
+  // now. They come with the table's read (getPromptsPageData), again after
+  // a change, rather than from a read of their own once the table is in.
+  // A large brand's are its prompts without answers, which are active.
+  const activePromptIds = useMemo(
+    () =>
+      server
+        ? new Set(withoutAnswers?.brandId === activeBrandId ? withoutAnswers.ids : [])
+        : new Set(allPrompts.filter((p) => p.isActive).map((p) => p.id)),
+    [allPrompts, server, withoutAnswers, activeBrandId],
+  );
+  const trackNow = useTrackNow({
+    brandId: activeBrandId,
+    ids: canManage && withoutAnswers?.brandId === activeBrandId ? withoutAnswers.ids : null,
+    activeIds: activePromptIds,
+    now: now.getTime(),
+  });
 
-  const handleExportCsv = useCallback(async () => {
-    if (!canExport) return;
+  // While the brand's first run, or a Track now run, brings answers in, they
+  // show as they land: the table is read again quietly every
+  // FIRST_RUN_ROWS_POLL_MS, so the rows saying "Arriving now" fill in one by
+  // one. Not while a read is under way or the tab is hidden.
+  const filling =
+    Boolean(firstRun && !firstRun.queued && firstRun.brandId === activeBrandId) ||
+    trackNow.arriving.size > 0 ||
+    trackNow.settling;
+  useEffect(() => {
+    if (!filling || !promptDataWanted || loading) return undefined;
+    const timer = setInterval(() => {
+      if (!document.hidden) void loadData(undefined, { quiet: true });
+    }, FIRST_RUN_ROWS_POLL_MS);
+    return () => clearInterval(timer);
+  }, [filling, promptDataWanted, loading, loadData]);
+  // The first run's answers as they land: each platform's count beside the
+  // banner, and the rows that just got theirs lit for a moment.
+  const answeredIds = useMemo(() => new Set(Object.keys(visibility)), [visibility]);
+  const justIn = useJustIn(answeredIds, filling);
+  const firstRunPlatforms = useMemo(
+    () =>
+      firstRun && !firstRun.queued && !server ? platformFill(allPrompts, positions) : undefined,
+    [firstRun, server, allPrompts, positions],
+  );
+  // New prompts tracked with Track now, while their answers land: the same
+  // strip and bar as the first run, "New answers are arriving (3 of 12)",
+  // counting those prompts' answers only. Gone once every platform has all
+  // of them, or when they stop being said to be arriving.
+  const newAnswersPlatforms = useMemo(() => {
+    if (firstRun || server || trackNow.askedIds.size === 0) return undefined;
+    const fill = platformFill(
+      allPrompts.filter((p) => trackNow.askedIds.has(p.id)),
+      positions,
+    );
+    return fill.length > 0 && !fillDone(fill) ? fill : undefined;
+  }, [firstRun, server, trackNow.askedIds, allPrompts, positions]);
+  const startTrackNow = guard((ids: string[]) => void trackNow.start(ids), {
+    action: tActions('trackPrompts'),
+  });
 
+  // The period beside the tabs: on Tracked, Topics and Query Fan-out, the
+  // tabs whose figures are read over it.
+  const showsRange = tab === 'topics' || tab === 'fanout' || (tab === 'all' && view === 'tracked');
+
+  // The export carries the volumes: it waits for them, as the table's cells do.
+  const promptCount = server ? server.summary.promptCount : allPrompts.length;
+
+  // A brand's first days (inFirstDays): once its first run is done, the line
+  // above the table says how its first answers went and who leads; the table
+  // lists the prompts it's furthest behind on first, each row naming the
+  // competitor ahead there. Not for a large brand read through the server.
+  const firstDays = !server && inFirstDays(allPrompts, now.getTime());
+  const firstRunGoing = Boolean(firstRun);
+  const answeredCount = Object.keys(visibility).length;
+  const [firstResults, setFirstResults] = useState<{
+    brandId: string;
+    results: FirstResults;
+  } | null>(null);
+  useEffect(() => {
+    if (!firstDays || firstRunGoing || !activeBrandId || answeredCount === 0) return undefined;
+    let live = true;
+    getFirstResults(activeBrandId)
+      .then((results) => {
+        if (live) setFirstResults({ brandId: activeBrandId, results });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [firstDays, firstRunGoing, activeBrandId, answeredCount]);
+  const shownFirstResults =
+    firstDays && firstResults?.brandId === activeBrandId ? firstResults.results : null;
+  // "Show these 14 prompts": the table narrowed to them, until Show all.
+  const [onlyPrompts, setOnlyPrompts] = useState<{
+    brandId: string;
+    ids: ReadonlySet<string>;
+  } | null>(null);
+  const onlyPromptIds =
+    shownFirstResults && onlyPrompts?.brandId === activeBrandId ? onlyPrompts.ids : null;
+  const canExport =
+    loadedExportKey === exportKey &&
+    !loadFailed &&
+    !loading &&
+    volumesState !== 'loading' &&
+    promptCount > 0;
+
+  // Tracked's count beside its tab and under the title: the table's own
+  // (Active + New), once the prompts are read.
+  const trackedCount =
+    promptCount > 0 || (!loading && !loadFailed)
+      ? server
+        ? server.summary.statusCounts.tracked
+        : countByStatus(allPrompts, now.getTime()).tracked
+      : undefined;
+  // The plan's prompt locations once nearly or fully used: said beside the
+  // menu's Show usage and in the table's status line. Plan & usage's link.
+  const usageWarning = locationsWarning(usageState);
+  const planHref = planUsageHref(usageState);
+
+  // The rows the Tracked table shows after its filters, set by the table.
+  const currentPromptRows = useRef<Prompt[] | null>(null);
+  // The rows and columns both exports carry: CSV and Google Sheets.
+  const exportTable = useCallback(async (): Promise<ExportTable> => {
     const rangeSuffix = rangePreset;
-    const rows = allPrompts.map((p) => ({
+    // A large brand's table holds one page: the export reads every prompt.
+    let prompts = view === 'tracked' ? (currentPromptRows.current ?? allPrompts) : allPrompts;
+    let figures = visibility;
+    let demand = demandByPromptId;
+    if (server && activeBrandId) {
+      const page = await readPromptsPageData(activeBrandId, {
+        days: range?.days,
+        from: range?.from,
+        to: range?.to,
+        region: regionFilter || undefined,
+        volumes: false,
+      });
+      prompts = page.promptSets.flatMap((ps) => ps.prompts);
+      figures = page.visibility;
+      demand = promptDemandDetails(prompts, volumeByPromptId);
+    }
+    // Citation position (#3646) over the same window: empty when it can't be read.
+    const citationPositions = activeBrandId
+      ? await readPromptCitationPositions(activeBrandId, {
+          days: range?.days,
+          from: range?.from,
+          to: range?.to,
+          region: regionFilter || undefined,
+        }).catch((err) => {
+          console.error('Failed to read the citation positions for the export:', err);
+          return {} as Record<string, CitationPositionSummary>;
+        })
+      : {};
+    const rows = prompts.map((p) => ({
       text: p.text,
       topic_id: p.topicId ?? '',
       category: p.category ?? '',
@@ -1993,25 +2310,58 @@ export default function PromptsPage() {
       regions: p.regions.join(', '),
       is_active: p.isActive,
       created_at: p.createdAt,
-      est_ai_volume: volumeByPromptId.get(p.id)?.estAiVolume ?? '',
-      volume_type: estimateByPromptId.has(p.id) ? 'estimate' : '',
-      volume_confidence: estimateByPromptId.get(p.id)?.confidence ?? '',
-      est_ai_volume_low: estimateByPromptId.get(p.id)?.low ?? '',
-      est_ai_volume_high: estimateByPromptId.get(p.id)?.high ?? '',
-      volume_date: volumeByPromptId.get(p.id)?.fetchedAt ?? '',
-      total_google_volume: volumeByPromptId.get(p.id)?.totalGoogleVolume ?? '',
+      demand: demand.get(p.id)?.level ?? '',
       intent: volumeByPromptId.get(p.id)?.intent ?? '',
-      [`ai_visibility_score_${rangeSuffix}`]: visibility[p.id]?.score ?? '',
-      [`visibility_rate_${rangeSuffix}`]: visibility[p.id]?.visibilityRate ?? '',
-      [`visible_runs_${rangeSuffix}`]: visibility[p.id]?.visibleRuns ?? '',
-      [`avg_visibility_${rangeSuffix}`]: visibility[p.id]?.avgVisibility ?? '',
-      [`total_mentions_${rangeSuffix}`]: visibility[p.id]?.totalMentions ?? '',
-      [`total_citations_${rangeSuffix}`]: visibility[p.id]?.totalCitations ?? '',
-      [`runs_${rangeSuffix}`]: visibility[p.id]?.runs ?? '',
-      last_run_at: visibility[p.id]?.lastRunAt ?? '',
+      [`ai_visibility_score_${rangeSuffix}`]: figures[p.id]?.score ?? '',
+      [`visibility_rate_${rangeSuffix}`]: figures[p.id]?.visibilityRate ?? '',
+      [`visible_runs_${rangeSuffix}`]: figures[p.id]?.visibleRuns ?? '',
+      [`avg_visibility_${rangeSuffix}`]: figures[p.id]?.avgVisibility ?? '',
+      [`total_mentions_${rangeSuffix}`]: figures[p.id]?.totalMentions ?? '',
+      [`total_citations_${rangeSuffix}`]: figures[p.id]?.totalCitations ?? '',
+      [`runs_${rangeSuffix}`]: figures[p.id]?.runs ?? '',
+      last_run_at: figures[p.id]?.lastRunAt ?? '',
+      [`avg_citation_position_${rangeSuffix}`]: citationPositions[p.id]?.avg ?? '',
     }));
+    return { rows, headers: promptExportHeaders(rangeSuffix) };
+  }, [
+    activeBrandId,
+    allPrompts,
+    visibility,
+    volumeByPromptId,
+    demandByPromptId,
+    rangePreset,
+    server,
+    range,
+    regionFilter,
+    view,
+  ]);
 
-    const csv = toCsv(rows, promptExportHeaders(rangeSuffix));
+  // Suggestions' Export CSV: the Suggestions card sets it, with the list's
+  // filters, while it's open. It reads every open suggestion of the brand.
+  const suggestionsExport = useRef<(() => Promise<ExportTable>) | null>(null);
+  const onSuggestions = tab === 'all' && view === 'suggestions';
+  const canExportSuggestions = (listCounts.suggestions ?? 0) > 0;
+
+  const handleExportCsv = useCallback(async () => {
+    const exportSuggestions = onSuggestions;
+    if (exportSuggestions ? !canExportSuggestions : !canExport) return;
+    const readTable = exportSuggestions ? suggestionsExport.current : exportTable;
+    if (!readTable) return;
+
+    let table: ExportTable;
+    try {
+      table = await readTable();
+    } catch (err) {
+      console.error(
+        `Failed to read the ${exportSuggestions ? 'suggestions' : 'prompts'} for the export:`,
+        err,
+      );
+      toast.error(
+        exportSuggestions ? tPrompts('suggestions.exportFailed') : tPrompts('page.loadFailed'),
+      );
+      return;
+    }
+    const csv = toCsv(table.rows, table.headers);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -2019,27 +2369,24 @@ export default function PromptsPage() {
     const slug = activeBrand?.slug ?? 'brand';
 
     link.href = url;
-    link.download = await exportFileName(`${slug}_prompts_${date}.csv`);
+    link.download = await exportFileName(
+      `${slug}_${exportSuggestions ? 'suggestions' : 'prompts'}_${date}.csv`,
+    );
     link.click();
 
     URL.revokeObjectURL(url);
-  }, [
-    activeBrand?.slug,
-    canExport,
-    allPrompts,
-    visibility,
-    volumeByPromptId,
-    estimateByPromptId,
-    rangePreset,
-  ]);
+  }, [activeBrand?.slug, canExport, canExportSuggestions, exportTable, onSuggestions, tPrompts]);
 
   // Chat's side panel sees the page (W1-08): its range, its location where
   // the tab reads one, and a tracked prompt the brand doesn't show up for
   // (the one asked most).
-  const unseen = allPrompts
-    .filter((prompt) => (visibility[prompt.id]?.runs ?? 0) > 0)
-    .filter((prompt) => visibility[prompt.id].visibleRuns === 0)
-    .sort((a, b) => visibility[b.id].runs - visibility[a.id].runs)[0];
+  const tracked = tab === 'all' && view === 'tracked';
+  const unseen = server
+    ? server.summary.unseen
+    : allPrompts
+        .filter((prompt) => (visibility[prompt.id]?.runs ?? 0) > 0)
+        .filter((prompt) => visibility[prompt.id].visibleRuns === 0)
+        .sort((a, b) => visibility[b.id].runs - visibility[a.id].runs)[0];
   useChatPageContext(
     activeBrandId
       ? {
@@ -2052,13 +2399,27 @@ export default function PromptsPage() {
           },
           filters:
             regionFilter && tabUsesLocation(tab)
-              ? [{ key: 'region', label: formatRegionDisplay(regionFilter), value: regionFilter }]
+              ? [
+                  {
+                    key: 'region',
+                    label: formatRegionDisplay(regionFilter, locale),
+                    value: regionFilter,
+                  },
+                ]
               : [],
           suggestions: [
             ...(unseen ? [tChat('promptUnseen', { prompt: unseen.text })] : []),
             tChat('promptsNext'),
             tChat('actions'),
           ],
+          // And what else it shows (the owner's plan, item 8): the open tab, and on Tracked
+          // the table's sort, search, the prompts on screen and how many match; on Topics
+          // (step 9) its sort, its topics in the table's order and how many.
+          view: {
+            tab: tab === 'all' ? view : tab,
+            ...(tracked && tableView ? tableView : {}),
+            ...(tab === 'topics' && topicsView ? topicsView : {}),
+          },
         }
       : null,
   );
@@ -2066,165 +2427,118 @@ export default function PromptsPage() {
   if (!activeBrandId) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <p className="text-muted-foreground">Select a brand to view prompts.</p>
+        <p className="text-muted-foreground">{tPrompts('page.selectBrand')}</p>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <HeaderWithAiUsage>
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Prompts</h1>
-            <p className="text-muted-foreground text-sm">
-              Manage every tracked prompt and review estimated AI demand
-            </p>
-          </div>
+      {/* Header: the title and its line, with the AI meter and Ask Chat at the right.
+          The meter keeps its room on every tab, read or not, so the row never moves. */}
+      <HeaderWithAiUsage reserveMeter>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-bold tracking-tight">{tHeader('title')}</h1>
+          <PromptsInfo brandId={activeBrandId} />
         </div>
+        <PromptsSummaryLine
+          tracked={trackedCount}
+          // Every prompt, paused ones too, as Visibility counts them for a paused brand.
+          pausedBrandPrompts={brandPaused && trackedCount !== undefined ? promptCount : undefined}
+          locationsLeft={locationsLeftOnPlan(usageState)}
+        />
       </HeaderWithAiUsage>
 
-      <Tabs value={tab} onValueChange={(v) => showSection(v as TabId, view)}>
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <TabsList data-tour="prompts">
-            <TabsTrigger value="all">Prompts</TabsTrigger>
-            <TabsTrigger value="topics">{tNav('topics')}</TabsTrigger>
-            <TabsTrigger value="fanout">Query Fan-out</TabsTrigger>
-            <TabsTrigger value="insights">Insights</TabsTrigger>
-          </TabsList>
-          <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-2">
+        {/* One row (the owner's mockup, 2026-11-30): the five tabs on the left;
+            on the right the period, then the tab's actions. The range governs
+            Tracked, Topics and Query Fan-out. It is left off Suggestions and
+            Volumes: suggestions aren't read over a period, and Volumes shows
+            keyword volume estimates, which carry no date dimension, so a range
+            there would be a control that changes nothing. Location, which
+            only the table reads, is in the table's own filter row. */}
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <div data-tour="prompts" className="min-w-0 max-w-full">
+            <PromptsTabs
+              current={sectionFor(tab, view).slug}
+              onSelect={(next) => showSection(next.tab, next.view)}
+              counts={{
+                tracked: trackedCount,
+                suggestions: listCounts.suggestions,
+                topics: listCounts.topics,
+              }}
+            />
+          </div>
+          <div className="ms-auto flex flex-wrap items-end justify-end gap-x-1 gap-y-2">
+            {showsRange && (
+              // Its own group, so a custom range's From and To keep their room.
+              <div className="flex flex-wrap items-end gap-3">
+                <DateRangeFilter
+                  value={rangePreset}
+                  presets={PROMPT_RANGE_PRESETS}
+                  onChange={setRangePreset}
+                  from={customFrom}
+                  to={customTo}
+                  onFromChange={setCustomFrom}
+                  onToChange={setCustomTo}
+                  labelHidden
+                />
+              </div>
+            )}
+            {showsRange && (tab === 'all' || tab === 'topics' || tab === 'fanout') && (
+              <span aria-hidden className="mx-2 mb-1.5 h-5 w-px bg-border" />
+            )}
             {/* A tab's own buttons, portalled in (Topics). `contents` keeps
                 them in this row's flex and gap. */}
             <div ref={setHeaderActions} className="contents" />
-            {tab === 'all' && canManage && (
-              <Button type="button" size="sm" className="gap-2" onClick={openAddPrompt}>
-                <Plus className="h-4 w-4" />
-                Add prompt
-              </Button>
+            {/* Tracked's and Suggestions': Export CSV, "…" (Plan & usage and
+                the usage cards), then Add prompt. Topics has its own buttons
+                in their place, and Query Fan-out its Export CSV; Volumes has none here. */}
+            {tab === 'all' && view === 'tracked' && activeBrandId && (
+              <GoogleSheetsExport
+                key={activeBrandId}
+                brandId={activeBrandId}
+                view="prompts"
+                disabled={!canExport}
+                table={exportTable}
+              />
             )}
             {tab === 'all' && (
-              <span title={!canExport ? PROMPT_EXPORT_HINT : undefined}>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="gap-2"
-                  onClick={handleExportCsv}
-                  disabled={!canExport}
-                >
-                  <Download className="h-4 w-4" />
-                  {tCommon('exportCsv')}
-                </Button>
-              </span>
+              <PromptsExportButton
+                onExport={handleExportCsv}
+                disabled={onSuggestions ? !canExportSuggestions : !canExport}
+                reason={onSuggestions ? tPrompts('suggestions.exportHint') : undefined}
+              />
             )}
-
-            {/* Topics has Manage topics in its place. */}
-            {tab !== 'topics' && (
-              <Link
-                href={`/dashboard/brands/${activeBrandId}/prompts`}
-                className={buttonVariants({ variant: 'outline', size: 'sm' })}
-              >
-                <Settings2 className="h-4 w-4" />
-                Manage prompts
-              </Link>
+            {tab === 'all' && (
+              <PromptsMoreMenu
+                planHref={planHref}
+                usage={
+                  view === 'tracked'
+                    ? {
+                        open: usageOpen,
+                        onToggle: () => setUsageOpen((o) => !o),
+                        warning: usageWarning,
+                      }
+                    : undefined
+                }
+                onShowSources={() => {
+                  showDataSources();
+                  if (view !== 'suggestions') showSection('all', 'suggestions');
+                }}
+              />
+            )}
+            {tab === 'all' && canManage && (
+              <Button type="button" className="ms-1 gap-2" onClick={openAddPrompt}>
+                <Plus className="h-4 w-4" />
+                {tHeader('addPrompt')}
+              </Button>
             )}
           </div>
         </div>
 
-        {/* Tracked vs suggested: two views of the same roster. A segmented
-            control rather than a second Tabs, so it reads as a filter on
-            this panel and not as another level of page navigation. It sits
-            above the filter bar so the controls go from general to specific:
-            which area, which list, then which period. It looks like the tabs
-            above it (the muted track, the selected item a card), so the
-            selected item reads the same in both. */}
-        {tab === 'all' && (
-          <div
-            className={cn(tabsListVariants(), 'mt-4 h-8')}
-            role="tablist"
-            aria-label="Prompt view"
-          >
-            {(
-              [
-                { id: 'tracked' as const, label: 'Tracked Prompts', Icon: ListChecks },
-                { id: 'suggestions' as const, label: 'Prompt Suggestions', Icon: Sparkles },
-              ] satisfies { id: PromptsView; label: string; Icon: typeof ListChecks }[]
-            ).map(({ id, label, Icon }) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={view === id}
-                onClick={() => showSection(tab, id)}
-                className={cn(
-                  'flex h-[calc(100%-1px)] items-center gap-2 rounded-md border border-transparent px-2.5 text-sm font-medium transition-all',
-                  view === id
-                    ? 'bg-card text-foreground shadow-sm dark:border-input dark:bg-input/30'
-                    : 'text-foreground/60 hover:text-foreground dark:text-muted-foreground dark:hover:text-foreground',
-                )}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Filter bar — same shape and position as Visibility and Citations
-            (#713). It sits outside the tab panels because the range governs
-            All Prompts, Topics and Query Fan-out. Location doesn't apply to
-            Topics or Query Fan-out (it reads every location), so it is left
-            off there.
-            Hidden on Insights: that tab shows keyword volume estimates, which
-            carry no date dimension, so a range there would be a control that
-            changes nothing. */}
-        {tab !== 'insights' && (
-          <div className="mt-4 flex flex-wrap items-end gap-3">
-            <DateRangeFilter
-              value={rangePreset}
-              presets={PROMPT_RANGE_PRESETS}
-              onChange={setRangePreset}
-              from={customFrom}
-              to={customTo}
-              onFromChange={setCustomFrom}
-              onToChange={setCustomTo}
-            />
-
-            {availableRegions.length > 1 && tabUsesLocation(tab) && (
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                  Location
-                </label>
-                <Select
-                  value={regionFilter || null}
-                  onValueChange={(v) => setRegionFilter(!v || v === '__all__' ? '' : String(v))}
-                >
-                  <SelectTrigger className="h-8 w-48 text-xs">
-                    <SelectValue placeholder="All Locations">
-                      {(value) =>
-                        value && value !== '__all__'
-                          ? formatRegionDisplay(String(value))
-                          : 'All Locations'
-                      }
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__all__">All Locations</SelectItem>
-                    {availableRegions.map((r) => (
-                      <SelectItem key={r} value={r}>
-                        {formatRegionDisplay(r)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-          </div>
-        )}
-
         {/* ─── All Prompts tab ─────────────────────────────────────────── */}
-        <TabsContent value="all" className="mt-4 space-y-4">
+        <TabPanel open={tab === 'all'} className="mt-4 space-y-4">
           {view === 'suggestions' ? (
             activeBrandId && (
               <>
@@ -2232,6 +2546,8 @@ export default function PromptsPage() {
                   brandId={activeBrandId}
                   onAccepted={reloadAfterChange}
                   onAddTopic={addTopicInPlace}
+                  onCountChange={(count) => listCounts.report('suggestions', count)}
+                  exportRef={suggestionsExport}
                   limitActions={
                     locationQuota ? (
                       <PlanLimitButtons
@@ -2246,78 +2562,148 @@ export default function PromptsPage() {
             )
           ) : (
             <>
-              {activeBrandId && (
+              {usageOpen && (
                 <PromptUsageCards
                   state={usageState}
                   brandName={activeBrand?.name}
-                  readOnly={!canManage}
-                  prompts={allPrompts}
+                  prompts={notablePrompts}
                   filter={statusFilter}
                   onFilter={setStatusFilter}
                   onRetry={retryUsage}
+                  onHide={() => setUsageOpen(false)}
                 />
               )}
               {!loading && waitingFirst && (
                 <WaitingBanner
-                  prompts={allPrompts}
+                  prompts={notablePrompts}
                   quota={locationQuota}
                   onShow={() => setStatusFilter('waiting')}
                   onFreeUp={canSwap ? () => setSwapFor(waitingFirst.id) : undefined}
+                  addMore={canSwap && locationQuota?.planId === 'growth'}
                 />
               )}
-              {!loading && unanalyzedCount > 0 && (
-                <div className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900/50 dark:bg-amber-950/30">
-                  <div className="flex items-start gap-2.5">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500" />
-                    <div className="text-sm">
-                      <p className="font-medium text-amber-900 dark:text-amber-200">
-                        {unanalyzedCount} prompt{unanalyzedCount === 1 ? '' : 's'} haven&apos;t been
-                        analyzed yet
-                      </p>
-                      <p className="text-amber-800/80 dark:text-amber-300/80">
-                        {quotaExhausted
-                          ? 'Their Volume & Competition stay empty until analyzed — but your monthly volume analysis limit is reached. Upgrade your plan to analyze more.'
-                          : 'Run volume analysis to fill in their Volume & Competition.'}
-                      </p>
-                    </div>
-                  </div>
-                  {canManage && (
-                    <Button
-                      size="sm"
-                      className="shrink-0"
-                      onClick={handleAnalyzeNew}
-                      disabled={analyzing || quotaExhausted}
-                    >
-                      {analyzing ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          {analyzingLabel}
-                        </>
-                      ) : (
-                        <>
-                          <BarChart3 className="mr-2 h-4 w-4" />
-                          Analyze {unanalyzedCount} prompt{unanalyzedCount === 1 ? '' : 's'}
-                        </>
-                      )}
-                    </Button>
-                  )}
-                </div>
+              {firstRun && promptCount > 0 && (
+                <FirstRunEmptyState run={firstRun} live platforms={firstRunPlatforms} />
               )}
-              {firstRun && allPrompts.length > 0 && <FirstRunEmptyState run={firstRun} />}
+              {newAnswersPlatforms && (
+                <FirstRunEmptyState
+                  run={{
+                    queued: false,
+                    progress: fillProgress(newAnswersPlatforms),
+                    left: null,
+                    first: false,
+                  }}
+                  live
+                  platforms={newAnswersPlatforms}
+                />
+              )}
+              {!firstRun && shownFirstResults && shownFirstResults.answers > 0 && (
+                <FirstResultsLine
+                  results={shownFirstResults}
+                  showing={onlyPromptIds !== null}
+                  onShow={(ids) => setOnlyPrompts({ brandId: activeBrandId, ids: new Set(ids) })}
+                  onShowAll={() => setOnlyPrompts(null)}
+                />
+              )}
               <AllPromptsTab
+                exportRows={currentPromptRows}
+                suggestionCount={listCounts.suggestions}
+                onSuggestPrompts={() => showSection('all', 'suggestions')}
+                slots={usage?.slots}
+                locationQuota={locationQuota}
                 loading={loading}
                 failed={loadFailed}
                 onRetry={() => void loadData()}
                 prompts={allPrompts}
+                tableQueryRef={tableQueryRef}
+                server={
+                  server
+                    ? {
+                        brandId: server.brandId,
+                        summary: server.summary,
+                        version: server.version,
+                        seed: server.seed,
+                        options: {
+                          days: range?.days,
+                          from: range?.from,
+                          to: range?.to,
+                          region: regionFilter || undefined,
+                          withoutAnswers: canManage,
+                        },
+                      }
+                    : null
+                }
                 activeBrandId={activeBrandId}
                 volumeByPromptId={volumeByPromptId}
-                estimateByPromptId={estimateByPromptId}
+                demandByPromptId={demandByPromptId}
                 visibility={visibility}
                 positions={positions}
                 rangeLabel={rangeLabel}
                 positionsWindow={positionsWindow}
                 positionsPreset={range ? rangePreset : '30d'}
                 regionFilter={regionFilter}
+                tableViews={
+                  columnViews?.brandId === activeBrandId ? columnViews.views : NO_TABLE_VIEWS
+                }
+                onTableViewsChange={(views) => setColumnViews({ brandId: activeBrandId, views })}
+                improvingSeed={
+                  improvingRead?.brandId === activeBrandId ? improvingRead.byPrompt : NO_IMPROVING
+                }
+                volumesPending={volumesState === 'loading'}
+                volumesAnalyzing={analyzing}
+                // Location, in the table's filter row: for a brand tracked in more than one.
+                // Until the brand's locations are read, a brand whose prompts
+                // track more than one keeps the filter's place.
+                locationFilterActive={regionFilter !== ''}
+                locationFilter={
+                  !tabUsesLocation(tab) ? null : availableRegions.length > 1 ? (
+                    <LocationFilter
+                      regions={availableRegions}
+                      value={regionFilter}
+                      onChange={setRegionFilter}
+                    />
+                  ) : regionsFor !== activeBrandId &&
+                    (server ? server.summary.locations : matrixLocations(allPrompts)).length > 1 ? (
+                    <Skeleton data-location-filter-pending className="h-8 w-32" />
+                  ) : null
+                }
+                // The status line's quiet notes: the plan's prompt locations
+                // near the limit, kept in sight with the usage cards folded;
+                // and active prompts with no answers yet, which Track now runs.
+                notices={
+                  <>
+                    {usageWarning && (
+                      <LocationsWarningLine warning={usageWarning} planHref={planHref} />
+                    )}
+                    {planEnded(usageState) && <PlanEndedLine planHref={planHref} />}
+                    {/* Not while the first run asks them: their answers are coming. */}
+                    {!loading && canManage && !firstRun && (
+                      <TrackNowLine
+                        count={trackNow.noAnswers.size}
+                        starting={trackNow.starting}
+                        startedCount={trackNow.startedCount}
+                        onTrack={() => startTrackNow([...trackNow.noAnswers])}
+                      />
+                    )}
+                  </>
+                }
+                firstDays={firstDays}
+                firstResults={shownFirstResults}
+                onlyPromptIds={onlyPromptIds}
+                moves={promptMoves}
+                movesPeriod={movesPeriod}
+                justIn={justIn}
+                trackNow={
+                  canManage
+                    ? {
+                        noAnswers: trackNow.noAnswers,
+                        arriving: trackNow.arriving,
+                        busy: trackNow.starting,
+                        onTrack: (prompts: Prompt[]) => startTrackNow(prompts.map((p) => p.id)),
+                        onResumed: (ids: string[]) => void trackNow.start(ids, { resumed: true }),
+                      }
+                    : undefined
+                }
                 statusFilter={statusFilter}
                 onStatusFilterChange={setStatusFilter}
                 onSwap={canSwap ? (p: Prompt) => setSwapFor(p.id) : undefined}
@@ -2330,13 +2716,14 @@ export default function PromptsPage() {
                     : undefined
                 }
                 onChanged={reloadAfterChange}
+                onChatView={setTableView}
               />
             </>
           )}
-        </TabsContent>
+        </TabPanel>
 
         {/* ─── Topics tab ───────────────────────────────────────────────── */}
-        <TabsContent value="topics" className="mt-4">
+        <TabPanel open={tab === 'topics'} className="mt-4">
           {tab === 'topics' && (
             <TopicsTab
               actionsSlot={headerActions}
@@ -2345,14 +2732,16 @@ export default function PromptsPage() {
               customFrom={customFrom}
               customTo={customTo}
               onLoaded={() => setPromptDataWanted(true)}
+              onCountChange={(count) => listCounts.report('topics', count)}
               openAddTopic={addTopicPending}
               onAddTopicOpened={() => setAddTopicPending(false)}
+              onChatView={setTopicsView}
             />
           )}
-        </TabsContent>
+        </TabPanel>
 
         {/* ─── Query Fan-out tab ───────────────────────────────────────── */}
-        <TabsContent value="fanout" className="mt-4">
+        <TabPanel open={tab === 'fanout'} className="mt-4">
           {activeBrandId && (
             <QueryFanoutTab
               brandId={activeBrandId}
@@ -2360,385 +2749,19 @@ export default function PromptsPage() {
               rangeLabel={rangeLabel}
               onTracked={reloadAfterChange}
               onAddTopic={addTopicInPlace}
+              actionsSlot={headerActions}
+              rangePreset={rangePreset}
             />
           )}
-        </TabsContent>
-
-        {/* ─── Insights tab ────────────────────────────────────────────── */}
-        <TabsContent value="insights" className="mt-4">
-          {/* Action toolbar */}
-          <div className="flex items-center justify-end gap-2 flex-wrap mb-4">
-            {quota && quota.limit !== -1 && (
-              <span
-                className={cn(
-                  'text-xs tabular-nums',
-                  quotaExhausted ? 'text-red-500' : 'text-muted-foreground',
-                )}
-              >
-                {noPlan ? tReadOnly('noPlan') : `${quota.remaining}/${quota.limit} analyses left`}
-              </span>
-            )}
-            {volumes.length > 0 && canManage && (
-              <>
-                <Button
-                  onClick={guard(handleRefreshVolumes, { action: tActions('refreshVolumes') })}
-                  disabled={refreshing || analyzing || loading || quotaExhausted}
-                  size="sm"
-                  variant="outline"
-                  className="gap-2"
-                >
-                  {refreshing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <RefreshCw className="h-4 w-4" />
-                  )}
-                  {refreshing ? 'Refreshing...' : 'Refresh Volumes'}
-                </Button>
-                <Button
-                  onClick={handleReanalyzeAll}
-                  disabled={analyzing || refreshing || loading || quotaExhausted}
-                  size="sm"
-                  variant="outline"
-                  className="gap-2"
-                >
-                  {analyzing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <BarChart3 className="h-4 w-4" />
-                  )}
-                  {analyzing ? analyzingLabel : 'Re-analyze Keywords'}
-                </Button>
-              </>
-            )}
-            {volumes.length > 0 &&
-              canManage &&
-              allPrompts.filter((p) => p.isActive && !volumes.find((v) => v.promptId === p.id))
-                .length > 0 && (
-                <Button
-                  onClick={handleAnalyzeNew}
-                  disabled={analyzing || refreshing || loading || quotaExhausted}
-                  size="sm"
-                  className="gap-2"
-                >
-                  {analyzing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <BarChart3 className="h-4 w-4" />
-                  )}
-                  {analyzing ? analyzingLabel : 'Analyze New Prompts'}
-                </Button>
-              )}
-          </div>
-
-          {loading ? (
-            <div className="flex items-center justify-center py-10">
-              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-            </div>
-          ) : volumes.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center justify-center py-16 gap-4">
-                <BarChart3 className="h-12 w-12 text-muted-foreground/40" />
-                <div className="text-center space-y-1">
-                  <p className="text-sm font-medium">No volume data yet</p>
-                  <p className="text-xs text-muted-foreground">
-                    {allPrompts.length > 0
-                      ? 'Click "Analyze Volumes" to fetch search volume data for your prompts.'
-                      : 'Add prompts to your brand first, then analyze their volumes.'}
-                  </p>
-                </div>
-                {allPrompts.length > 0 && canManage && (
-                  <>
-                    <Button
-                      onClick={handleAnalyzeNew}
-                      disabled={analyzing || quotaExhausted}
-                      size="sm"
-                      className="gap-2"
-                    >
-                      {analyzing ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <BarChart3 className="h-4 w-4" />
-                      )}
-                      {analyzing ? analyzingLabel : 'Analyze Volumes'}
-                    </Button>
-                    {quotaExhausted && (
-                      <p className="text-xs text-red-500">
-                        Monthly analysis limit reached. Resets when your subscription renews.
-                      </p>
-                    )}
-                    {quota && quota.limit !== -1 && !quotaExhausted && (
-                      <p className="text-xs text-muted-foreground">
-                        {noPlan
-                          ? tReadOnly('noPlan')
-                          : `${quota.remaining}/${quota.limit} analyses remaining this month`}
-                      </p>
-                    )}
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-6">
-              {/* KPI Cards */}
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                <KpiCard
-                  title="Prompts Analyzed"
-                  icon={Layers}
-                  value={volumes.length}
-                  sub={`across ${totalKeywords} keywords`}
-                />
-                <KpiCard
-                  title={tVolumes('totalTitle')}
-                  icon={BarChart3}
-                  value={
-                    // The range, then its Estimate badge beneath (PROMPT-013 mockup).
-                    <span className="flex flex-col items-start gap-1">
-                      <EstimateRange estimate={totalEstimate} kind="total" className="text-2xl" />
-                      <EstimateBadge estimate={totalEstimate} kind="total" />
-                    </span>
-                  }
-                  sub={tVolumes('totalSub', { google: formatCompactNumber(totalGoogleVol) })}
-                />
-                <KpiCard
-                  title="AI Adoption Rate"
-                  icon={TrendingUp}
-                  value={adoptionRate}
-                  sub="of Google search volume"
-                />
-                <KpiCard
-                  title={tVolumes('averageTitle')}
-                  icon={BarChart3}
-                  value={
-                    <span className="flex flex-col items-start gap-1">
-                      <EstimateRange
-                        estimate={averagePerPrompt}
-                        kind="average"
-                        className="text-2xl"
-                      />
-                      <EstimateBadge estimate={averagePerPrompt} kind="average" />
-                    </span>
-                  }
-                  sub={tVolumes('averageSub')}
-                />
-              </div>
-
-              {/* Charts row */}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <Card className="lg:col-span-2">
-                  <CardHeader className="pb-2">
-                    {/* The chart splits the total estimate: the same badge and note as its card. */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <CardTitle className="text-sm font-medium">Prompt Volumes</CardTitle>
-                      {totalAiVol > 0 && <EstimateBadge estimate={totalEstimate} kind="total" />}
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {tVolumes('chartCaption', { rate: adoptionRate })}
-                    </p>
-                  </CardHeader>
-                  <CardContent>
-                    <PlatformVolumeChart totalVolume={totalAiVol} totalRange={totalEstimate} />
-                  </CardContent>
-                </Card>
-
-                <Card id="topic-opportunities">
-                  <CardHeader className="pb-2">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <CardTitle className="text-sm font-medium">Similar Topics</CardTitle>
-                        <p className="text-xs text-muted-foreground">
-                          Most-searched keyword clusters across all prompts
-                        </p>
-                      </div>
-                      <Link
-                        href="/dashboard/prompts/similar-topics"
-                        className="shrink-0 text-xs font-medium text-primary underline-offset-2 hover:underline"
-                      >
-                        See all
-                      </Link>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <SimilarTopicsList volumes={volumes} />
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Prompt Volume Table */}
-              <Card>
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between gap-4 flex-wrap">
-                    <CardTitle className="text-sm font-medium">Prompt Volumes</CardTitle>
-                    <div className="relative w-60">
-                      <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-                      <Input
-                        placeholder="Search prompts…"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="pl-8 h-8 text-xs"
-                      />
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="pl-6">Prompt</TableHead>
-
-                        <ColHead className="text-right" tooltip={tVolumes('googleTip')}>
-                          {tVolumes('googleColumn')}
-                        </ColHead>
-                        <ColHead className="text-right" tooltip={tVolumes('aiTip')}>
-                          {tVolumes('aiColumn')}
-                        </ColHead>
-                        <ColHead
-                          className="text-center"
-                          tooltip="The search intent detected by AI analysis. Different intents indicate how users frame their queries."
-                        >
-                          Intent
-                        </ColHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filtered.map((row) => (
-                        <TableRow key={row.id} className="hover:bg-muted/50">
-                          <TableCell className="pl-6 font-medium text-sm max-w-[280px]">
-                            <span className="line-clamp-1">{row.promptText}</span>
-                          </TableCell>
-
-                          <TableCell className="text-right tabular-nums text-sm text-muted-foreground">
-                            {formatNumber(row.totalGoogleVolume)}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <EstimateRange
-                              estimate={estimateOf(row)}
-                              handle={volumeTableNote}
-                              className="text-sm font-semibold"
-                            />
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                'text-xs whitespace-nowrap',
-                                INTENT_COLORS[row.intent] || '',
-                              )}
-                            >
-                              {INTENT_LABELS[row.intent] || row.intent}
-                            </Badge>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                  <EstimateNoteTooltip handle={volumeTableNote} />
-                  {filtered.length === 0 && (
-                    <div className="py-10 text-center text-sm text-muted-foreground">
-                      No prompts match your search.
-                    </div>
-                  )}
-                  <div className="px-6 py-2 border-t">
-                    <p className="text-xs text-muted-foreground">{tVolumes('footnote')}</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* High Opportunity Prompts */}
-              {opportunityRows.length > 0 && (
-                <Card>
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center gap-2">
-                      <Eye className="h-4 w-4 text-emerald-500" />
-                      <CardTitle className="text-sm font-medium">
-                        High Opportunity Prompts
-                      </CardTitle>
-                      <span className="text-xs text-muted-foreground ml-1">
-                        Prompts with highest estimated AI search demand
-                      </span>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-0">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead className="pl-6">Prompt</TableHead>
-                          <ColHead
-                            className="text-right"
-                            tooltip={tVolumes('opportunityVolumeTip')}
-                          >
-                            Est. AI Volume
-                          </ColHead>
-                          <ColHead className="text-center" tooltip="The detected search intent.">
-                            Intent
-                          </ColHead>
-                          <ColHead
-                            className="text-right pr-6"
-                            tooltip={tVolumes('opportunityLevelTip', {
-                              high: formatCompactNumber(OPPORTUNITY_HIGH_VOLUME),
-                              min: formatCompactNumber(OPPORTUNITY_MIN_VOLUME),
-                            })}
-                          >
-                            Opportunity
-                          </ColHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {opportunityRows.map((row) => (
-                          <TableRow key={row.id} className="hover:bg-muted/50">
-                            <TableCell className="pl-6 font-medium text-sm">
-                              {row.promptText}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <EstimateRange
-                                estimate={estimateOf(row)}
-                                handle={opportunityTableNote}
-                                className="text-sm font-semibold"
-                              />
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <Badge
-                                variant="outline"
-                                className={cn('text-xs', INTENT_COLORS[row.intent] || '')}
-                              >
-                                {INTENT_LABELS[row.intent] || row.intent}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-right pr-6">
-                              <Badge
-                                variant="outline"
-                                className={cn(
-                                  'text-xs',
-                                  opportunityLevel(row.estAiVolume, estimateOf(row).confidence) ===
-                                    'high'
-                                    ? 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
-                                    : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
-                                )}
-                              >
-                                {opportunityLevel(row.estAiVolume, estimateOf(row).confidence) ===
-                                'high'
-                                  ? 'High'
-                                  : 'Medium'}
-                              </Badge>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                    <EstimateNoteTooltip handle={opportunityTableNote} />
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-          )}
-        </TabsContent>
-      </Tabs>
+        </TabPanel>
+      </div>
 
       {activeBrandId && (
         <AddPromptDialog
           brandId={activeBrandId}
           shoppingEnabled={!!activeBrand?.shoppingModeEnabled}
           locationQuota={locationQuota}
-          existingTexts={allPrompts.map((p) => p.text)}
+          existingTexts={existingPromptTexts}
           defaultRegion={brandLocation(activeBrand?.region, activeBrand?.state)}
           open={addPromptOpen}
           onClose={() => setAddPromptOpen(false)}
@@ -2776,6 +2799,23 @@ export default function PromptsPage() {
  * prompt that was tracked but never named reads "Not mentioned", not the "—"
  * of a prompt with no answers.
  */
+/** In a brand's first days, the competitor ahead on a prompt: "Profound #1". */
+function LeaderLine({ leader }: { leader: PromptLeader | undefined }) {
+  const t = useTranslations('prompts.firstResults');
+  if (!leader) return null;
+  return (
+    <span
+      className="block max-w-[5.5rem] truncate text-[11px] font-medium text-red-700 dark:text-red-400"
+      title={t('leaderTip', { name: leader.name })}
+      data-leader
+    >
+      {leader.position === null
+        ? t('leaderUnranked', { name: leader.name })
+        : t('leader', { name: leader.name, position: leader.position })}
+    </span>
+  );
+}
+
 function PositionValue({
   cell,
   vis,
@@ -2803,7 +2843,7 @@ function PositionValue({
     return <span className="text-xs text-muted-foreground">—</span>;
   }
   const delta = cell.delta;
-  const breakdown = cell.dots.map((d) => `${d.label}: ${dotDetail(d)}`).join('\n');
+  const breakdown = cell.dots.map((d) => `${d.label}: ${dotDetail(d, t)}`).join('\n');
   return (
     <span className="inline-flex items-center gap-1 tabular-nums" title={breakdown}>
       <span className="text-sm font-semibold">#{cell.avg.toFixed(1)}</span>
@@ -2822,18 +2862,177 @@ function PositionValue({
   );
 }
 
-const DOT_LABEL: Record<PlatformDotState, string> = {
-  early: 'named early',
-  late: 'named further down',
-  mentioned: 'mentioned, position unknown',
-  missing: 'not mentioned',
-  no_runs: 'no runs',
+/**
+ * The Citation position cell (#3646): the average rank of the brand's first
+ * source among the answers' sources, its change against the period before,
+ * and each platform's on hover; one platform's with the platform filter.
+ */
+function CitationPositionValue({
+  summary,
+  loading,
+  platform,
+}: {
+  summary: CitationPositionSummary | undefined;
+  loading: boolean;
+  platform: string | null;
+}) {
+  const t = useTranslations('prompts.citationPosition');
+  if (loading) return <span className="text-xs text-muted-foreground">…</span>;
+  const figure = platform ? summary?.platforms.find((p) => p.platform === platform) : summary;
+  if (!figure || figure.avg === null) {
+    return (
+      <span className="text-xs text-muted-foreground" title={t('noneTitle')}>
+        —
+      </span>
+    );
+  }
+  const delta = figure.delta;
+  const lines = [
+    t('answers', { count: figure.answers }),
+    ...(figure.previous !== null ? [t('previous', { position: figure.previous.toFixed(1) })] : []),
+    ...(platform
+      ? []
+      : (summary?.platforms ?? [])
+          .filter((p) => p.avg !== null)
+          .map((p) =>
+            t('platform', {
+              platform: platformLabel(p.platform),
+              position: p.avg!.toFixed(1),
+              count: p.answers,
+            }),
+          )),
+  ];
+  return (
+    <span className="inline-flex items-center gap-1 tabular-nums" title={lines.join('\n')}>
+      <span className="text-sm font-semibold">#{figure.avg.toFixed(1)}</span>
+      {delta !== null && delta !== 0 && (
+        <span
+          className={cn(
+            'inline-flex items-center text-[10px] font-medium',
+            delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
+          )}
+        >
+          {delta > 0 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
+          {Math.abs(delta).toFixed(1)}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Each dot state's words, under prompts.positions.dot. */
+const DOT_LABEL_KEY: Record<PlatformDotState, string> = {
+  early: 'dot.early',
+  late: 'dot.late',
+  mentioned: 'dot.mentioned',
+  missing: 'dot.missing',
+  no_runs: 'dot.no_runs',
 };
 
 /** Like the Improve tab, "not mentioned" says how often it was. */
-function dotDetail(d: PlatformDot): string {
-  if (d.state === 'missing') return `${DOT_LABEL.missing} · ${mentionRateLabel(d)}`;
-  return `${DOT_LABEL[d.state]}${d.avg !== null ? ` (#${d.avg.toFixed(1)})` : ''}`;
+function dotDetail(
+  d: PlatformDot,
+  t: (key: string, values?: Record<string, string | number>) => string,
+): string {
+  if (d.state === 'missing') {
+    return t('dot.missingRate', { mentioned: d.mentionedRuns, runs: d.runs });
+  }
+  const label = t(DOT_LABEL_KEY[d.state]);
+  return d.avg !== null ? t('dot.withAverage', { label, avg: d.avg.toFixed(1) }) : label;
+}
+
+/** The platforms the Platforms cell shows first, in this order; others follow. */
+const PLATFORM_MARK_ORDER: readonly AIProviderKey[] = [
+  'openai',
+  'google',
+  'googleAio',
+  'googleAiMode',
+  'perplexity',
+  'copilot',
+  'anthropic',
+  'xai',
+  'meta',
+];
+/** The logos a Platforms cell shows before "+N more". */
+const PLATFORM_MARKS_SHOWN = 3;
+
+/** A prompt's platforms, one per engine, in PLATFORM_MARK_ORDER. */
+function platformMarks(platforms: readonly string[]): AIProviderKey[] {
+  const rank = (p: AIProviderKey) => {
+    const i = PLATFORM_MARK_ORDER.indexOf(p);
+    return i === -1 ? PLATFORM_MARK_ORDER.length : i;
+  };
+  return [...new Set(platforms.map((id) => resolveAIProvider(id, id)))].sort(
+    (a, b) => rank(a) - rank(b),
+  );
+}
+
+/**
+ * The Platforms cell: the AI platforms a prompt is tracked on, as their logos
+ * in the text's colour (black on light, white on dark), one per engine; hovering
+ * a logo names it. Small and on one line, so rows line up: past three, "+N more"
+ * lists the rest on hover (owner, 2026-12-11).
+ */
+function PlatformMarks({
+  platforms,
+  picked = null,
+}: {
+  platforms: readonly string[];
+  /** The platform filter's platform: the other logos are dimmed. */
+  picked?: string | null;
+}) {
+  const t = useTranslations('prompts.table');
+  const providers = platformMarks(platforms);
+  if (providers.length === 0) return <span className="text-xs text-muted-foreground">—</span>;
+  const shown = providers.slice(0, PLATFORM_MARKS_SHOWN);
+  const rest = providers.slice(PLATFORM_MARKS_SHOWN);
+  const pickedProvider = picked ? resolveAIProvider(picked, picked) : null;
+  const dim = (provider: AIProviderKey) => pickedProvider !== null && provider !== pickedProvider;
+  return (
+    <div data-platforms className="inline-flex flex-nowrap items-center gap-1.5">
+      {shown.map((provider) => (
+        <AIProviderAvatar
+          key={provider}
+          provider={provider}
+          plain
+          className={cn('h-3 w-3', dim(provider) && 'opacity-25')}
+        />
+      ))}
+      {rest.length > 0 && (
+        <Tooltip>
+          <TooltipTrigger
+            delay={150}
+            closeDelay={0}
+            render={
+              <button
+                type="button"
+                data-platforms-more
+                aria-label={t('morePlatformsLabel', {
+                  names: rest.map(getAIProviderDisplayName).join(', '),
+                })}
+                className={cn(
+                  'cursor-default rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+                  pickedProvider !== null && rest.every(dim) && 'opacity-50',
+                )}
+              />
+            }
+          >
+            {t('morePlatforms', { count: rest.length })}
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <ul className="space-y-1">
+              {rest.map((provider) => (
+                <li key={provider} className="flex items-center gap-1.5">
+                  <AIProviderAvatar provider={provider} plain className="h-3 w-3" />
+                  {getAIProviderDisplayName(provider)}
+                </li>
+              ))}
+            </ul>
+          </TooltipContent>
+        </Tooltip>
+      )}
+    </div>
+  );
 }
 
 /** How long a row deleted from its menu can be restored (PROMPT-006). */
@@ -2853,6 +3052,9 @@ function RowActionsMenu({
   brandId,
   onEdit,
   onToggleActive,
+  onFrequency,
+  workStatus,
+  onWorkStatusChange,
   onImprove,
   onSuggestContent,
   onOpenSuggestion,
@@ -2866,6 +3068,11 @@ function RowActionsMenu({
   brandId: string;
   onEdit: () => void;
   onToggleActive: () => void;
+  /** Opens Frequency for this prompt (00638, 00659); absent where there is nothing to choose. */
+  onFrequency?: () => void;
+  /** The prompt's work status, set from its own submenu (the Work column starts hidden). */
+  workStatus: PromptWorkStatus | null;
+  onWorkStatusChange: (status: PromptWorkStatus | null) => void;
   onImprove: () => void;
   /** One content opportunity for this prompt (PROMPT-006). */
   onSuggestContent: () => void;
@@ -2883,14 +3090,18 @@ function RowActionsMenu({
 }) {
   const t = useTranslations('prompts.content');
   const tWaiting = useTranslations('prompts.waiting');
+  const tSheet = useTranslations('prompts.positionsSheet');
+  const tMenu = useTranslations('prompts.rowMenu');
+  const tWork = useTranslations('prompts.workStatus');
+  const tCommon = useTranslations('common');
   const router = useRouter();
   // With the month's quota used up, or without an active plan, a prompt that
   // already has a suggestion can still open it, which costs nothing; the menu
   // asks as it opens.
   const [openSuggestionId, setOpenSuggestionId] = useState<string | null>(null);
   const canOpenSuggestion = suggestDisabledReason !== null || noPlan;
-  // A draft already being written for the prompt opens instead of a second
-  // one; undefined while the menu asks.
+  // A draft already being written for the prompt: Open draft, with New
+  // article beside it for a second page; undefined while the menu asks.
   const [draftId, setDraftId] = useState<string | null | undefined>(undefined);
   const lookUp = (open: boolean) => {
     if (!open) return;
@@ -2906,31 +3117,65 @@ function RowActionsMenu({
     <DropdownMenu onOpenChange={lookUp}>
       <DropdownMenuTrigger
         className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-        aria-label={`Actions for ${prompt.text}`}
+        aria-label={tMenu('label', { prompt: prompt.text })}
       >
         <MoreHorizontal className="h-4 w-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuItem
+          className="gap-2"
+          onClick={() => router.push(promptAnswersHref(prompt.id))}
+        >
+          <MessageSquareText className="h-3.5 w-3.5" />
+          {tSheet('seeAnswers')}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem className="gap-2" onClick={onEdit}>
           <Pencil className="h-3.5 w-3.5" />
-          Edit
+          {tCommon('edit')}
         </DropdownMenuItem>
         <DropdownMenuItem className="gap-2" onClick={onToggleActive}>
           {prompt.isActive ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           {prompt.isActive
-            ? 'Pause tracking'
+            ? tMenu('pause')
             : prompt.waitingSince
               ? tWaiting('track')
-              : 'Resume tracking'}
+              : tMenu('resume')}
         </DropdownMenuItem>
+        {onFrequency && (
+          <DropdownMenuItem className="gap-2" onClick={onFrequency}>
+            <Repeat className="h-3.5 w-3.5" />
+            {tMenu('frequency')}
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="gap-2">
+            <ListChecks className="h-3.5 w-3.5" />
+            {tWork('setLabel')}
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            {[...WORK_STATUS_ORDER, null].map((s) => (
+              <DropdownMenuItem
+                key={s ?? 'none'}
+                className="gap-2"
+                onClick={() => onWorkStatusChange(s)}
+              >
+                <Check
+                  className={cn('h-3.5 w-3.5', workStatus === s ? 'opacity-100' : 'opacity-0')}
+                />
+                {s ? tWork(s) : tWork('none')}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         <DropdownMenuItem className="gap-2" onClick={onImprove}>
           <TrendingUp className="h-3.5 w-3.5" />
-          Improve position…
+          {tMenu('improve')}
         </DropdownMenuItem>
         {canOpenSuggestion && openSuggestionId ? (
           <DropdownMenuItem className="gap-2" onClick={() => onOpenSuggestion(openSuggestionId)}>
             <Lightbulb className="h-3.5 w-3.5" />
-            Open content suggestion
+            {tMenu('openSuggestion')}
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem
@@ -2944,7 +3189,7 @@ function RowActionsMenu({
               <Lightbulb className="h-3.5 w-3.5" />
             )}
             <span className="flex flex-col">
-              <span>{suggesting ? 'Writing a suggestion…' : 'Suggest content'}</span>
+              <span>{suggesting ? tMenu('suggesting') : tMenu('suggest')}</span>
               {suggestDisabledReason && (
                 <span className="text-[11px] text-muted-foreground">{suggestDisabledReason}</span>
               )}
@@ -2952,13 +3197,19 @@ function RowActionsMenu({
           </DropdownMenuItem>
         )}
         {draftId ? (
-          <DropdownMenuItem
-            className="gap-2"
-            onClick={() => router.push(contentEditorPath(draftId))}
-          >
-            <FileText className="h-3.5 w-3.5" />
-            {t('openDraft')}
-          </DropdownMenuItem>
+          <>
+            <DropdownMenuItem
+              className="gap-2"
+              onClick={() => router.push(contentEditorPath(draftId))}
+            >
+              <FileText className="h-3.5 w-3.5" />
+              {t('openDraft')}
+            </DropdownMenuItem>
+            <DropdownMenuItem className="gap-2" onClick={onCreateContent}>
+              <FilePlus className="h-3.5 w-3.5" />
+              {t('createAnother')}
+            </DropdownMenuItem>
+          </>
         ) : (
           <DropdownMenuItem
             className="gap-2"
@@ -2973,13 +3224,23 @@ function RowActionsMenu({
             {t('create')}
           </DropdownMenuItem>
         )}
+        <ExtensionSlot
+          name="prompts.tracked.rowMenu"
+          props={{
+            brandId,
+            promptId: prompt.id,
+            promptText: prompt.text,
+            topicId: prompt.topicId ?? null,
+            regions: prompt.regions,
+          }}
+        />
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="gap-2 text-red-600 focus:text-red-600 dark:text-red-400"
           onClick={onDelete}
         >
           <Trash2 className="h-3.5 w-3.5" />
-          Delete
+          {tCommon('delete')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -3006,42 +3267,103 @@ const STATUS_FILTERS: PromptStatusFilter[] = [
   'all',
 ];
 
-type PerformanceFilter = 'all' | PromptPerformance;
-
-const PERFORMANCE_FILTERS: PerformanceFilter[] = ['all', 'best', 'good', 'late', 'missing'];
-
-/** Late and Missing order the table furthest behind first (see compareLateness). */
-const isBehind = (filter: PerformanceFilter) => filter === 'late' || filter === 'missing';
-
+/** The Work filter's options, each named by its key under prompts. */
 const WORK_FILTER_LABELS: Record<string, string> = {
-  all: 'All work',
-  todo: 'To do',
-  in_progress: 'In progress',
-  done: 'Done',
-  none: 'No status',
+  all: 'workFilter.all',
+  todo: 'workStatus.todo',
+  in_progress: 'workStatus.in_progress',
+  done: 'workStatus.done',
+  none: 'workStatus.none',
 };
 
+/**
+ * The prompt cell's text: the link keeps its navigation. Full text (the
+ * default) wraps it onto as many lines as it needs, so it reads without a
+ * hover; Compact cuts it at two lines. When the cell cuts the text a "Show
+ * full text" preview button appears next to it (the hover/focus tooltip from
+ * ClampedText stays as a shortcut).
+ */
+function PromptCellText({
+  handle,
+  id,
+  text,
+  previewLabel,
+}: {
+  handle: ClampedTextHandle;
+  id: string;
+  text: string;
+  previewLabel: string;
+}) {
+  const [ref, cut] = useTextCut<HTMLAnchorElement>();
+  return (
+    <>
+      <ClampedText
+        handle={handle}
+        text={text}
+        render={
+          <Link
+            ref={ref}
+            href={`/dashboard/prompts/${id}`}
+            data-prompt-text=""
+            className="min-w-0 flex-1 wrap-break-word whitespace-normal transition-colors hover:text-primary hover:underline"
+          />
+        }
+      />
+      {cut ? <ClampedTextPreview label={previewLabel} heading={text} /> : null}
+    </>
+  );
+}
+
 function AllPromptsTab({
+  exportRows,
   loading,
   failed,
   onRetry,
-  prompts: allRows,
+  prompts: rosterRows,
   activeBrandId,
-  volumeByPromptId,
-  estimateByPromptId,
-  visibility,
-  positions,
+  volumeByPromptId: rosterVolumes,
+  demandByPromptId: rosterDemand,
+  visibility: rosterVisibility,
+  positions: rosterPositions,
   rangeLabel,
   positionsWindow,
   positionsPreset,
   regionFilter,
+  tableViews,
+  onTableViewsChange,
+  improvingSeed,
+  volumesPending,
+  volumesAnalyzing = false,
+  locationFilter,
+  locationFilterActive = false,
+  notices,
+  trackNow,
+  firstDays = false,
+  firstResults = null,
+  onlyPromptIds = null,
+  moves = null,
+  movesPeriod = 'day',
+  justIn,
   statusFilter,
   onStatusFilterChange,
   onSwap,
   onAddPrompt,
   onEditPrompt,
   onChanged,
+  onChatView,
+  slots,
+  locationQuota = null,
+  suggestionCount = null,
+  onSuggestPrompts,
+  server = null,
+  tableQueryRef,
 }: {
+  /** Set to the rows the table shows after its filters, for the exports. */
+  exportRows: React.RefObject<Prompt[] | null>;
+  /** Suggestions waiting on the Suggestions tab, for the Suggest prompts button; null until read. */
+  suggestionCount?: number | null;
+  /** Opens the Suggestions tab: the Suggest prompts button by Columns, always in sight. */
+  onSuggestPrompts?: () => void;
   loading: boolean;
   /** The last read failed: say so and offer to read again, never "No prompts yet". */
   failed: boolean;
@@ -3049,8 +3371,8 @@ function AllPromptsTab({
   prompts: Prompt[];
   activeBrandId: string;
   volumeByPromptId: Map<string, PromptVolume>;
-  /** Each volume as an estimate, keyed like volumeByPromptId (PROMPT-013). */
-  estimateByPromptId: Map<string, VolumeEstimate>;
+  /** Each prompt's Demand; a prompt with none has not enough data yet. */
+  demandByPromptId: Map<string, PromptDemandDetail>;
   visibility: Record<string, PromptVisibilitySummary>;
   /** The Positions column per prompt id. */
   positions: Record<string, PromptPositionCell>;
@@ -3061,6 +3383,57 @@ function AllPromptsTab({
   positionsPreset: PromptRangePreset;
   /** Selected location; empty means every location. */
   regionFilter: string;
+  /**
+   * The columns' views (PROMPT-015a), read with the rows: the person's, the
+   * brand's, or none (today's columns). Columns' changes go back up.
+   */
+  tableViews: PromptTableViews;
+  onTableViewsChange: (views: PromptTableViews) => void;
+  /** The Improve actions still tracked, by prompt id, read with the rows (PROMPT-008). */
+  improvingSeed: Record<string, ImprovingAction>;
+  /** The volumes aren't in yet: Volume and Competition wait in their cells. */
+  volumesPending: boolean;
+  /**
+   * A volume analysis is running (the nightly one, or a new brand's first):
+   * the cells it is filling in say their figures are on their way.
+   */
+  volumesAnalyzing?: boolean;
+  /** The page's Location filter, in the filter row; null when there is one location. */
+  locationFilter?: React.ReactNode;
+  /** A location is picked: More shows a dot while the Location filter is in it. */
+  locationFilterActive?: boolean;
+  /**
+   * Quiet notes under the filter row, at the right of the count: the prompt
+   * locations near the plan's limit, and the prompts not analyzed yet.
+   */
+  notices?: React.ReactNode;
+  /**
+   * Track now in the bulk bar, for the selected prompts with no answers yet;
+   * undefined for those who can't track.
+   */
+  /** A brand's first days: the furthest behind first until a column is picked. */
+  firstDays?: boolean;
+  /** Its first results (getFirstResults): who leads each prompt, and so which to fix first. */
+  firstResults?: FirstResults | null;
+  /** Only these prompts, from the first results' line; null for all. */
+  onlyPromptIds?: ReadonlySet<string> | null;
+  /** Performance › Lost and Won's prompts; null until read (a large brand's come with its page). */
+  moves?: PromptMoves | null;
+  /** The period Lost and Won compare, the closest to the range. */
+  movesPeriod?: LostPeriod;
+  /** Prompts whose first answers just landed (useJustIn): lit for a moment. */
+  justIn?: ReadonlySet<string>;
+  trackNow?: {
+    /** The active prompts with no answers yet. */
+    noAnswers: ReadonlySet<string>;
+    /** Asked for with Track now and still without answers: "Arriving now". */
+    arriving: ReadonlySet<string>;
+    /** A run is starting: the button waits for it. */
+    busy: boolean;
+    onTrack: (prompts: Prompt[]) => void;
+    /** Prompts just resumed: tracked now rather than at the next daily run. */
+    onResumed: (ids: string[]) => void;
+  };
   /** Which rows show, set by the usage cards above (PROMPT-012) or the Status filter. */
   statusFilter: PromptStatusFilter;
   onStatusFilterChange: (filter: PromptStatusFilter) => void;
@@ -3069,6 +3442,13 @@ function AllPromptsTab({
    * tracking a waiting one or resuming a paused one past the limit. Undefined
    * keeps the refusal's toast (flag off, members, a plan that ended).
    */
+  /**
+   * Tracking slots per platform (00564), from the usage cards: the bulk bar
+   * offers Platforms only where the plan has them.
+   */
+  slots?: SlotMeter[];
+  /** The plan's prompt locations, for the bulk bar's Resume line (UX-04). */
+  locationQuota?: LocationQuota | null;
   onSwap?: (prompt: Prompt) => void;
   /** Opens the Add Prompt dialog; undefined when the user can't write (member role). */
   onAddPrompt?: () => void;
@@ -3076,24 +3456,151 @@ function AllPromptsTab({
   onEditPrompt?: (prompt: Prompt) => void;
   /** Reloads the page data after a row is paused, resumed or deleted from its menu. */
   onChanged: () => void;
+  /** What Chat's side panel sees of the table (its sort, search and rows on screen); null when gone. */
+  onChatView?: (view: ChatPageView | null) => void;
+  /**
+   * A large brand: the table reads its page from the server (Scale PR 5),
+   * and `prompts` and the figures are empty. Null: the roster, as before.
+   */
+  server?: (ServerTableSource & { summary: PromptRosterSummary }) | null;
+  /** Where the table leaves its query, for the page's next read (Scale PR 5). */
+  tableQueryRef?: { current: ServerTableQuery | null };
 }) {
   const tCommon = useTranslations('common');
+  const tManagers = useTranslations('managersOnly');
   const failureToast = useFailureToast();
   const tPrompts = useTranslations('prompts');
-  const tTags = useTranslations('prompts.tags');
+  const tFirstResults = useTranslations('prompts.firstResults');
+  const tFirstRun = useTranslations('firstRun');
+  const tVolumes = useTranslations('prompts.volumeInsights');
+  // A large brand's page, read from the server for the search, filters, sort
+  // and page set below (serverQuery). The rows and their figures stand in
+  // for the roster's; the menus' counts come with them.
+  const [serverQuery, setServerQuery] = useState<(PromptTableQuery & { volumes: boolean }) | null>(
+    null,
+  );
+  const serverTable = useServerTablePage(server, server ? serverQuery : null);
+  const serverPage = serverTable.page;
+  const allRows = server ? (serverPage?.rows ?? NO_PROMPTS) : rosterRows;
+  // The platform filter (owner, 22 Dec 2026): one AI platform's prompts, kept
+  // in the URL as `?platform=chatgpt-web`; an unknown one is All.
+  const urlParams = useSearchParams();
+  const [platformFilter, setPlatformFilter] = useState<string | null>(() =>
+    platformFilterOf(urlParams.get('platform')),
+  );
+  const changePlatform = useCallback((next: string | null) => {
+    setPlatformFilter(next);
+    const params = new URLSearchParams(window.location.search);
+    if (next) params.set('platform', next);
+    else params.delete('platform');
+    window.history.replaceState(null, '', `?${params.toString()}${window.location.hash}`);
+  }, []);
+  // With a platform picked, each prompt and platform's sums over the window,
+  // read once for every platform (a large brand's come with its page), and
+  // again, behind the ones on screen, when the rows are read again.
+  const platformReadKey =
+    platformFilter && !server && !loading && activeBrandId
+      ? JSON.stringify([
+          activeBrandId,
+          positionsWindow.from,
+          positionsWindow.to ?? '',
+          regionFilter,
+        ])
+      : null;
+  const [platformRead, setPlatformRead] = useState<{
+    key: string;
+    rows: PlatformFigureRows | null;
+  } | null>(null);
+  const tPlatform = useTranslations('prompts.platformFilter');
+  useEffect(() => {
+    if (!platformReadKey) return undefined;
+    let cancelled = false;
+    readPromptPlatformFigures(activeBrandId, {
+      from: positionsWindow.from,
+      to: positionsWindow.to,
+      region: regionFilter || undefined,
+    }).then(
+      (rows) => {
+        if (!cancelled) setPlatformRead({ key: platformReadKey, rows });
+      },
+      (err) => {
+        console.error('Failed to read the platform figures:', err);
+        if (cancelled) return;
+        // The columns then read —, rather than every platform's figures.
+        setPlatformRead({ key: platformReadKey, rows: null });
+        toast.error(tPlatform('failed'));
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+    // The window and location are in the key; the roster's figures say the rows were read again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [platformReadKey, rosterVisibility]);
+  const platformRows = platformRead?.key === platformReadKey ? platformRead : null;
+  const platformPending = platformReadKey !== null && platformRows === null;
+  const platformScoped = useMemo(
+    () =>
+      platformFilter && platformRows?.rows
+        ? platformFigures(platformRows.rows, platformFilter, rosterRows)
+        : null,
+    [platformFilter, platformRows, rosterRows],
+  );
+  const visibility = server
+    ? (serverPage?.visibility ?? NO_FIGURES)
+    : platformFilter
+      ? (platformScoped?.visibility ?? NO_FIGURES)
+      : rosterVisibility;
+  const positions = server
+    ? (serverPage?.positions ?? NO_POSITIONS)
+    : platformFilter
+      ? (platformScoped?.positions ?? NO_POSITIONS)
+      : rosterPositions;
+  const serverVolumes = useMemo(
+    () => new Map((serverPage?.volumes ?? []).map((v) => [v.promptId, v])),
+    [serverPage],
+  );
+  const serverDemand = useMemo(
+    () => new Map(Object.entries(serverPage?.demand ?? {})),
+    [serverPage],
+  );
+  const volumeByPromptId = server ? serverVolumes : rosterVolumes;
+  const demandByPromptId = server ? serverDemand : rosterDemand;
+  // The active prompts a running analysis is filling in: their Volume and
+  // Competition cells say the figures are on their way, not a dash.
+  const volumeOnItsWay = (p: Prompt) =>
+    volumesAnalyzing && p.isActive && !volumeByPromptId.has(p.id);
   // One tooltip for every prompt and topic the table cuts short.
   const fullText = useMemo(() => createClampedTextHandle(), []);
-  const volumeNote = useMemo(() => createEstimateNoteHandle(), []);
+  // One Demand card for every row's bars.
+  const demandCard = useMemo(() => createDemandCardHandle(), []);
   const tUsage = useTranslations('prompts.usage');
   const format = useFormatter();
+  const locale = intlLocaleOf(useLocale());
+  const tSuggest = useTranslations('prompts.outcomes.suggest');
+  const tBulk = useTranslations('prompts.outcomes.bulk');
   const tDelete = useTranslations('prompts.bulkDelete');
+  const tErrors = useTranslations('prompts.errors');
+  const serverError = useServerErrorText();
   const tPerformance = useTranslations('prompts.performance');
+  const tStage = useTranslations('prompts.stage');
+  const tFunnel = useTranslations('insights.funnel');
   const tStatus = useTranslations('prompts.status');
+  const tChips = useTranslations('prompts.filterChips');
   const tWaiting = useTranslations('prompts.waiting');
   const statusLabel = (value: PromptStatusFilter) =>
     value === 'waiting' ? tWaiting('status') : tStatus(value);
   const tColumns = useTranslations('prompts.columns');
   const tTips = useTranslations('prompts.columns.tips');
+  // A Runs cell's sum: "5 platforms × 2 = 10" for one location, or "9 answers
+  // from 5 platforms" when the platforms changed in the window, an answer is
+  // missing or several locations add up.
+  const runsCellTitle = (runs: number, platforms: number, oneLocation: boolean) => {
+    if (platforms < 1) return undefined;
+    return oneLocation && runs % platforms === 0
+      ? tColumns('runsCell.even', { platforms, times: runs / platforms, runs })
+      : tColumns('runsCell.uneven', { platforms, runs });
+  };
   const now = useNow({ updateInterval: 60_000 }).getTime();
   // A read-only workspace (plan not active): the row menu's and the bulk
   // bar's actions open the upgrade dialog instead.
@@ -3104,31 +3611,74 @@ function AllPromptsTab({
     (st) => st.brands.find((b) => b.id === activeBrandId)?.name ?? '',
   );
   // The columns shown and their order (PROMPT-015a): the person's view, else
-  // the brand's shared one, else today's. Today's until read.
-  const [columnViews, setColumnViews] = useState<{
-    brandId: string;
-    views: PromptTableViews;
+  // the brand's shared one, else today's. Read with the rows, so the table
+  // opens on them.
+  // Frequency (00638, 00659): its column and action only where the workspace
+  // may run prompts more than once a day or weekly, or a prompt still does.
+  const maxDailyRuns = locationQuota?.maxDailyRuns ?? 1;
+  const weeklyTracking = locationQuota?.weeklyTracking ?? false;
+  const frequencyChoices = maxDailyRuns > 1 || weeklyTracking;
+  const runsShown =
+    frequencyChoices ||
+    (server
+      ? server.summary.multipleRuns || server.summary.weeklyPrompts
+      : allRows.some((p) => (p.dailyRuns ?? 1) > 1 || p.trackingFrequency === 'weekly'));
+  const brandZone = useBrandStore(
+    (st) => st.brands.find((b) => b.id === activeBrandId)?.trackingTimeZone ?? null,
+  );
+  const columns = visibleColumns(
+    effectiveView(tableViews.mine, tableViews.brand, firstDays),
+  ).filter((id) => runsShown || id !== 'perDay');
+  // The Improve link sits in the Work cell; with Work hidden (the default),
+  // under the prompt's position, whose panel it opens.
+  const workShown = columns.includes('work');
+  // Citation position (#3646): read only while its column shows, over the
+  // table's window and location; it reads — until then, and if it fails.
+  const citationPositionKey =
+    columns.includes('citationPosition') && activeBrandId
+      ? JSON.stringify([
+          activeBrandId,
+          positionsWindow.from,
+          positionsWindow.to ?? '',
+          regionFilter,
+        ])
+      : null;
+  const [citationPositionRead, setCitationPositionRead] = useState<{
+    key: string;
+    byPrompt: Record<string, CitationPositionSummary>;
   } | null>(null);
   useEffect(() => {
+    if (!citationPositionKey) return undefined;
     let cancelled = false;
-    getPromptTableViews(activeBrandId)
-      .then((views) => {
-        if (!cancelled) setColumnViews({ brandId: activeBrandId, views });
-      })
-      .catch((err) => console.error('Failed to read the Tracked Prompts columns:', err));
+    readPromptCitationPositions(activeBrandId, {
+      from: positionsWindow.from,
+      to: positionsWindow.to,
+      region: regionFilter || undefined,
+    }).then(
+      (byPrompt) => {
+        if (!cancelled) setCitationPositionRead({ key: citationPositionKey, byPrompt });
+      },
+      (err) => {
+        console.error('Failed to read the citation positions:', err);
+        if (!cancelled) setCitationPositionRead({ key: citationPositionKey, byPrompt: {} });
+      },
+    );
     return () => {
       cancelled = true;
     };
-  }, [activeBrandId]);
-  const tableViews =
-    columnViews?.brandId === activeBrandId ? columnViews.views : { mine: null, brand: null };
-  const columns = visibleColumns(effectiveView(tableViews.mine, tableViews.brand));
+    // The window and location are in the key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [citationPositionKey]);
+  const citationPositions =
+    citationPositionRead?.key === citationPositionKey ? citationPositionRead.byPrompt : null;
   const tLocations = useTranslations('prompts.locations');
+  const tBoard = useTranslations('prompts.board');
   const tMetrics = useTranslations('prompts.locations.metrics');
-  // Table, or the Locations view (PROMPT-015b), kept in the URL (?layout=locations).
-  const [layout, setLayout] = useState<'table' | 'locations'>('table');
+  // Table, the Locations view (PROMPT-015b) or the Board (one column per work
+  // status), kept in the URL (?layout=locations, ?layout=board).
+  const [layout, setLayout] = useState<PromptLayout>('table');
   useEffect(() => {
-    setLayout(readUrlChoice('layout', ['table', 'locations'] as const, 'table'));
+    setLayout(readUrlChoice('layout', PROMPT_LAYOUTS, 'table'));
   }, []);
   const prefetchLocations = () => {
     const regions = matrixLocations(filtered);
@@ -3136,7 +3686,7 @@ function AllPromptsTab({
       loadLocationMatrix(activeBrandId, positionsWindow, regions).catch(() => {});
     }
   };
-  const changeLayout = (next: 'table' | 'locations') => {
+  const changeLayout = (next: PromptLayout) => {
     setLayout(next);
     const params = new URLSearchParams(window.location.search);
     if (next === 'table') params.delete('layout');
@@ -3145,7 +3695,10 @@ function AllPromptsTab({
     window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
   };
   // The locations the prompts track, for the Locations view and location columns.
-  const trackedLocations = useMemo(() => matrixLocations(allRows), [allRows]);
+  const trackedLocations = useMemo(
+    () => (server ? server.summary.locations : matrixLocations(allRows)),
+    [server, allRows],
+  );
   // Location columns in the Table view read their figures, once per location shown.
   const columnRegions = [
     ...new Set(columns.map((id) => parseLocationColumn(id)?.region).filter(Boolean)),
@@ -3270,13 +3823,13 @@ function AllPromptsTab({
         queueDelete(ids);
       }, DELETE_UNDO_MS);
       deleteTimers.current.set(key, { ids, timer });
-      toast(ids.length === 1 ? 'Prompt deleted' : `${ids.length} prompts deleted`, {
+      toast(tPrompts('table.deleted', { count: ids.length }), {
         description: ids.length === 1 ? list[0].text : undefined,
         duration: DELETE_UNDO_MS,
-        action: { label: 'Undo', onClick: () => undoDelete(key) },
+        action: { label: tPrompts('improve.undo'), onClick: () => undoDelete(key) },
       });
     },
-    [queueDelete, undoDelete],
+    [queueDelete, undoDelete, tPrompts],
   );
 
   // A pending delete still lands if the table unmounts inside the window
@@ -3311,27 +3864,34 @@ function AllPromptsTab({
           }
           // Resuming needs a free slot on the plan; the message says how many.
           toast.error(
-            result.code === 'plan_limit'
-              ? 'Not enough room to resume'
-              : 'Failed to update the prompt.',
-            { description: result.code === 'plan_limit' ? result.error : prompt.text },
+            result.code === 'plan_limit' ? tErrors('noRoomToResume') : tErrors('updateFailed'),
+            {
+              description:
+                result.code === 'plan_limit' ? serverError(result, result.error) : prompt.text,
+            },
           );
+          return;
+        }
+        onChanged();
+        // Resumed by someone who can track: its tracking starts now, and
+        // that toast says it was resumed.
+        if (!prompt.isActive && trackNow) {
+          trackNow.onResumed([prompt.id]);
           return;
         }
         toast.success(
           prompt.isActive
-            ? 'Tracking paused'
+            ? tPrompts('rowMenu.paused')
             : prompt.waitingSince
               ? tWaiting('tracked')
-              : 'Tracking resumed',
+              : tPrompts('rowMenu.resumed'),
           { description: prompt.text },
         );
-        onChanged();
-      } catch {
-        toast.error('Failed to update the prompt.');
+      } catch (err) {
+        toast.error(serverError(err, tErrors('updateFailed')));
       }
     },
-    [onChanged, onSwap, tWaiting],
+    [onChanged, onSwap, tWaiting, tErrors, serverError, tPrompts, trackNow],
   );
 
   // Bulk Pause / Resume: one write for the selected prompts that change.
@@ -3350,25 +3910,32 @@ function AllPromptsTab({
           // Resuming needs free slots on the plan; the message says how many.
           const planLimit = 'code' in result && result.code === 'plan_limit';
           toast.error(
-            planLimit ? 'Not enough room to resume' : `Failed to ${verb} the prompts.`,
-            planLimit ? { description: result.error } : undefined,
+            planLimit ? tErrors('noRoomToResume') : tErrors('bulkFailed', { action: verb }),
+            planLimit ? { description: serverError(result, result.error) } : undefined,
           );
           return;
         }
         if (result.updated > 0) {
-          toast.success(
-            `Tracking ${isActive ? 'resumed' : 'paused'} for ${result.updated} prompt${result.updated === 1 ? '' : 's'}`,
-          );
+          // Resumed by someone who can track: tracking starts now, and that
+          // toast says they were resumed.
+          if (isActive && trackNow) trackNow.onResumed(ids);
+          else toast.success(tPrompts('table.bulkDone', { action: verb, count: result.updated }));
         }
         if (result.updated < ids.length) {
-          toast.error(`${ids.length - result.updated} of ${ids.length} couldn't be ${verb}d.`);
+          toast.error(
+            tErrors('bulkPartial', {
+              action: verb,
+              failed: ids.length - result.updated,
+              total: ids.length,
+            }),
+          );
         }
         onChanged();
       } finally {
         setBulkBusy(false);
       }
     },
-    [onChanged],
+    [onChanged, tErrors, serverError, tPrompts, trackNow],
   );
 
   // "Suggest content" (PROMPT-006): one content opportunity for a prompt,
@@ -3380,7 +3947,12 @@ function AllPromptsTab({
   const [contentUsageFailed, setContentUsageFailed] = useState(false);
   const [usageVersion, setUsageVersion] = useState(0);
   const [suggestingIds, setSuggestingIds] = useState<Set<string>>(new Set());
+  // Only the row menu and the bulk bar use it: read once the rows are in,
+  // not before them, where it held the table's read up in the action queue.
+  const [contentUsageWanted, setContentUsageWanted] = useState(false);
+  if (!loading && !contentUsageWanted) setContentUsageWanted(true);
   useEffect(() => {
+    if (!contentUsageWanted) return undefined;
     let cancelled = false;
     getContentUsage().then(
       (usage) => {
@@ -3397,7 +3969,7 @@ function AllPromptsTab({
     return () => {
       cancelled = true;
     };
-  }, [activeBrandId, usageVersion]);
+  }, [activeBrandId, usageVersion, contentUsageWanted]);
   const hasOpportunityLimit =
     hasContentQuota(contentUsage) && contentUsage.opportunities.limit !== -1;
   // Without an active plan the quota reads 0 of 0: Suggest content stays
@@ -3406,12 +3978,14 @@ function AllPromptsTab({
   const suggestDisabledReason =
     hasOpportunityLimit && !contentNoPlan && contentUsage.opportunities.remaining <= 0
       ? contentUsage.periodEnd
-        ? `Limit reached · resets ${new Date(contentUsage.periodEnd).toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            timeZone: 'UTC',
-          })}`
-        : 'Monthly limit reached'
+        ? tSuggest('limitResets', {
+            date: format.dateTime(new Date(contentUsage.periodEnd), {
+              month: 'short',
+              day: 'numeric',
+              timeZone: 'UTC',
+            }),
+          })
+        : tSuggest('monthlyLimit')
       : null;
 
   const openOpportunity = useCallback(
@@ -3432,11 +4006,9 @@ function AllPromptsTab({
   const suggestContent = useCallback(
     async (prompt: Prompt) => {
       // Only a plan with a monthly limit has a quota to say was left alone.
-      const quotaUntouched = hasOpportunityLimit
-        ? 'Nothing was used from your monthly content quota.'
-        : undefined;
+      const quotaUntouched = hasOpportunityLimit ? tSuggest('quotaUntouched') : undefined;
       markSuggesting([prompt.id], true);
-      const toastId = toast.loading('Writing a content suggestion…', {
+      const toastId = toast.loading(tSuggest('writing'), {
         description: prompt.text,
       });
       const outcome = await suggestForPrompt(prompt.id, SUGGEST_CALLS);
@@ -3444,38 +4016,36 @@ function AllPromptsTab({
       setUsageVersion((v) => v + 1);
       switch (outcome.kind) {
         case 'created':
-          toast.success('Content suggestion created', {
-            id: toastId,
-            description: prompt.text,
-            duration: 10_000,
-            action: { label: 'Open', onClick: () => openOpportunity(outcome.opportunityId) },
-          });
-          break;
-        case 'existing':
-          // CONTENT-004: an open suggestion already answers this prompt.
-          toast.info('This prompt already has a content suggestion', {
+          toast.success(tSuggest('created'), {
             id: toastId,
             description: prompt.text,
             duration: 10_000,
             action: {
-              label: 'Open existing',
+              label: tSuggest('open'),
+              onClick: () => openOpportunity(outcome.opportunityId),
+            },
+          });
+          break;
+        case 'existing':
+          // CONTENT-004: an open suggestion already answers this prompt.
+          toast.info(tSuggest('existing'), {
+            id: toastId,
+            description: prompt.text,
+            duration: 10_000,
+            action: {
+              label: tSuggest('openExisting'),
               onClick: () => openOpportunity(outcome.opportunityId),
             },
           });
           break;
         case 'limited':
-          toast.error('Monthly content limit reached.', { id: toastId, description: prompt.text });
+          toast.error(tSuggest('limited'), { id: toastId, description: prompt.text });
           break;
         case 'nothing':
-          toast.info("Couldn't write a suggestion for this prompt yet", {
+          toast.info(tSuggest('nothing'), {
             id: toastId,
             // Not grouped with other prompts yet, or no answers to go on.
-            description: [
-              'It needs tracked answers and a prompt group first; both come with its next tracking run.',
-              quotaUntouched,
-            ]
-              .filter(Boolean)
-              .join(' '),
+            description: [tSuggest('nothingWhy'), quotaUntouched].filter(Boolean).join(' '),
           });
           break;
         case 'failed':
@@ -3484,20 +4054,20 @@ function AllPromptsTab({
             failureToast(outcome.failure, { id: toastId, description: prompt.text });
             break;
           }
-          toast.error("Couldn't write a content suggestion", {
+          toast.error(tSuggest('failed'), {
             id: toastId,
             description: [outcome.message, quotaUntouched].filter(Boolean).join(' ') || undefined,
           });
           break;
         case 'timeout':
-          toast.info('Still writing the content suggestion', {
+          toast.info(tSuggest('timeout'), {
             id: toastId,
-            description: 'It will appear in Content when it is done.',
+            description: tSuggest('timeoutWhy'),
           });
           break;
       }
     },
-    [failureToast, hasOpportunityLimit, markSuggesting, openOpportunity],
+    [failureToast, hasOpportunityLimit, markSuggesting, openOpportunity, tSuggest],
   );
 
   // Bulk "Suggest content": one prompt after another (runInTurn), so a
@@ -3512,12 +4082,12 @@ function AllPromptsTab({
         list.map((p) => p.id),
         true,
       );
-      const toastId = toast.loading(`Writing content suggestions… 1 of ${list.length}`, {
+      const toastId = toast.loading(tSuggest('writingOf', { done: 1, total: list.length }), {
         description: list[0].text,
       });
       const tally = await runInTurn(list, async (prompt, i) => {
         if (i > 0) {
-          toast.loading(`Writing content suggestions… ${i + 1} of ${list.length}`, {
+          toast.loading(tSuggest('writingOf', { done: i + 1, total: list.length }), {
             id: toastId,
             description: prompt.text,
           });
@@ -3533,7 +4103,7 @@ function AllPromptsTab({
       setBulkSuggesting(false);
       setUsageVersion((v) => v + 1);
 
-      const summary = bulkSuggestSummary(tally);
+      const summary = bulkSuggestSummary(tally, (key, values) => tBulk(key, values));
       const opened = tally.created.length > 0 ? tally.created : tally.existing;
       toast[summary.tone](summary.title, {
         id: toastId,
@@ -3542,22 +4112,41 @@ function AllPromptsTab({
         action:
           opened.length === 1
             ? {
-                label: tally.created.length > 0 ? 'Open' : 'Open existing',
+                label: tally.created.length > 0 ? tSuggest('open') : tSuggest('openExisting'),
                 onClick: () => openOpportunity(opened[0]),
               }
             : opened.length > 1
-              ? { label: 'Open Content', onClick: () => router.push('/dashboard/content') }
+              ? {
+                  label: tSuggest('openContent'),
+                  onClick: () => router.push('/dashboard/content'),
+                }
               : undefined,
       });
     },
-    [markSuggesting, openOpportunity, router],
+    [markSuggesting, openOpportunity, router, tSuggest, tBulk],
   );
   const [search, setSearch] = useState('');
+  // Whether the card's header is pinned at the top of the page (from md up).
+  const { markerRef: toolbarMarker, stuck: toolbarStuck } = useStuck();
   const [workFilter, setWorkFilter] = useState<'all' | 'none' | PromptWorkStatus>('all');
   // Where the brand stands in each prompt's answers: Best, Good, Late, Missing.
-  const [performanceFilter, setPerformanceFilter] = useState<PerformanceFilter>('all');
+  // A link may open it on one, as `?performance=lost` (Visibility's Lost and Won card).
+  const performanceParam = useSearchParams().get('performance');
+  const [performanceFilter, setPerformanceFilter] = useState<PerformanceFilter>(() =>
+    performanceFilterOf(performanceParam),
+  );
+  // Lost and Won's prompts as sets, for the filter and the counts.
+  const movedPrompts = useMemo(() => moveSets(moves, platformFilter), [moves, platformFilter]);
+  // The funnel stage by each prompt's intent: Learn (TOFU), Compare (MOFU), Choose (BOFU).
+  const [stageFilter, setStageFilter] = useState<StageFilter>('all');
   // Custom tags (#2151): all prompts, or only those carrying one.
-  const [tagFilter, setTagFilter] = useState<string>('all');
+  // Custom tags (#2151, #2378): any set of them, all or any matching.
+  const [tagFilter, setTagFilter] = useState<string[]>([]);
+  const [tagMatch, setTagMatch] = useState<'all' | 'any'>('all');
+  // The brand the picked tags belong to: a brand switch swaps the whole
+  // roster, so the filter starts over instead of pointing at the old brand's
+  // tags.
+  const [tagFilterBrand, setTagFilterBrand] = useState(activeBrandId);
   // Optimistic per-row status overrides — the prompts prop belongs to the
   // parent's load cycle; a full reload for a one-column change would flash
   // the whole table.
@@ -3584,10 +4173,14 @@ function AllPromptsTab({
     [positionsRange],
   );
   // A brand switch or reload that drops the prompt must not leave its panel up.
-  const openPositions = useMemo(() => {
-    const p = positionsId ? prompts.find((row) => row.id === positionsId) : undefined;
-    return p ? { id: p.id, text: p.text } : null;
-  }, [positionsId, prompts]);
+  const positionsRow = useMemo(
+    () => (positionsId ? prompts.find((row) => row.id === positionsId) : undefined),
+    [positionsId, prompts],
+  );
+  const openPositions = useMemo(
+    () => (positionsRow ? { id: positionsRow.id, text: positionsRow.text } : null),
+    [positionsRow],
+  );
   // Adjust-state-during-render (as in usePagination): clear the id once the
   // list has loaded without it, so the URL drops it too.
   if (!loading && positionsId && !openPositions) setPositionsId(null);
@@ -3600,6 +4193,22 @@ function AllPromptsTab({
     open: boolean;
     preset: AddLocationsPreset | null;
   }>({ open: false, preset: null });
+  // Add or remove custom tags on the selected prompts (#2378), from the bulk
+  // bar; each opener is guarded, as the locations dialog's.
+  const [replacing, setReplacing] = useState(false);
+  const [bulkTags, setBulkTags] = useState<{
+    open: boolean;
+    preset: BulkTagsPreset | null;
+  }>({ open: false, preset: null });
+  // Add or remove platforms on the selected prompts (00564), where the plan
+  // has tracking slots.
+  // How often the selected prompts, or one row's, run (00638, 00659).
+  const [frequencyFor, setFrequencyFor] = useState<ReadonlySet<string> | null>(null);
+  const [bulkPlatforms, setBulkPlatforms] = useState<{
+    open: boolean;
+    preset: BulkPlatformsPreset | null;
+  }>({ open: false, preset: null });
+  const { visibleScrapers: platformChoices, allowedScraperIds } = useAllowedEngines(false);
   // A Locations view cell opens the panel on its location (PROMPT-015b).
   const [panelRegion, setPanelRegion] = useState<string | null>(null);
   const openPositionsPanel = useCallback(
@@ -3643,18 +4252,18 @@ function AllPromptsTab({
       setStatusOverrides((prev) => new Map(prev).set(prompt.id, status));
       setPromptWorkStatus(prompt.id, status).catch(() => {
         setStatusOverrides((prev) => new Map(prev).set(prompt.id, previous));
-        toast.error('Failed to update status');
+        toast.error(tPrompts('workStatus.updateFailed'));
       });
     },
-    [statusOverrides],
+    [statusOverrides, tPrompts],
   );
 
   const rawSort = searchParams.get('sort');
-  const activeSort: AllPromptsSortKey = isAllPromptsSortKey(rawSort) ? rawSort : 'visibility';
+  const activeSort: AllPromptsSortKey = activeSortOf(rawSort);
   const dir: SortDir = searchParams.get('dir') === 'asc' ? 'asc' : 'desc';
   // With Late or Missing picked and no column, the furthest behind come first
   // (see compareLateness).
-  const latenessOrder = isBehind(performanceFilter) && !isAllPromptsSortKey(rawSort);
+  const latenessOrder = isLatenessOrder(performanceFilter, rawSort, firstDays);
 
   // Click a header to sort: a new column starts at desc ("show me the extremes");
   // re-clicking the active column toggles desc⇄asc. Persisted to the URL so the
@@ -3692,6 +4301,12 @@ function AllPromptsTab({
     const wasBehind = isBehind(performanceNow.current);
     performanceNow.current = next;
     setPerformanceFilter(next);
+    // The link's pick is done with once another is made.
+    const linked = new URLSearchParams(window.location.search);
+    if (linked.has('performance')) {
+      linked.delete('performance');
+      window.history.replaceState(null, '', `?${linked.toString()}`);
+    }
     if (wasBehind === isBehind(next)) return;
     const turningOn = isBehind(next);
     const params = new URLSearchParams(window.location.search);
@@ -3710,45 +4325,127 @@ function AllPromptsTab({
   }, []);
 
   // Search, prompt status and work status first: the Performance counts are
-  // out of these.
-  const searched = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    let list = [...prompts];
-    if (q) {
-      list = list.filter(
-        (p) => p.text.toLowerCase().includes(q) || (p.category ?? '').toLowerCase().includes(q),
-      );
-    }
-    list = list.filter((p) => matchesStatusFilter(p, statusFilter, now));
-    if (workFilter !== 'all') {
-      list = list.filter((p) =>
-        workFilter === 'none' ? statusOf(p) === null : statusOf(p) === workFilter,
-      );
-    }
-    if (tagFilter !== 'all') {
-      list = list.filter((p) => (p.tags ?? []).includes(tagFilter));
-    }
-    return list;
-  }, [prompts, search, statusFilter, workFilter, tagFilter, statusOf, now]);
-  const tagOptions = useMemo(
-    () => [...new Set(prompts.flatMap((p) => p.tags ?? []))].sort(),
-    [prompts],
+  // out of these. The Board has no Work filter: its columns are the statuses.
+  const board = layout === 'board';
+  const searched = useMemo(
+    () =>
+      server
+        ? prompts
+        : searchPrompts(
+            prompts,
+            { search, status: statusFilter, work: workFilter, tags: tagFilter, tagMatch, board },
+            statusOf,
+            now,
+          ),
+    [server, prompts, search, statusFilter, workFilter, board, tagFilter, tagMatch, statusOf, now],
   );
+  // The platform filter after them: its counts are out of the search and Status.
+  const platformed = useMemo(
+    () => (server ? searched : platformPrompts(searched, platformFilter)),
+    [server, searched, platformFilter],
+  );
+  const platformCounts = useMemo(
+    () => (server ? (serverPage?.platformCounts ?? {}) : countPlatforms(searched)),
+    [server, serverPage, searched],
+  );
+  // The platforms the plan includes, as the Positions dots list them (a large
+  // brand's counts hold only those); the plan's engines when they aren't read.
+  const includedPlatforms = useMemo(() => includedPlatformsOf(rosterPositions), [rosterPositions]);
+  const platformItems = platformOptions(
+    platformCounts,
+    server
+      ? Object.keys(platformCounts)
+      : includedPlatforms.length > 0
+        ? includedPlatforms
+        : allowedScraperIds,
+    platformFilter,
+  );
+  const platformName = platformFilter ? platformFilterLabel(platformFilter) : null;
+  // A large brand's tags come with its page: none to prune by until it's read.
+  const tagOptions = useMemo(
+    () => (server ? (serverPage?.tagOptions ?? null) : tagOptionsOf(prompts)),
+    [server, serverPage, prompts],
+  );
+  // A bulk removal can take the last prompt carrying a filtered tag, and the
+  // popover lists only live options, so the filter would stick on a tag that
+  // can't be cleared — with no tags left it would vanish while the table
+  // stays empty. Prune the filter to the live options; on a brand switch,
+  // start over. Adjust-state-during-render, like the positions panel above.
+  if (tagFilterBrand !== activeBrandId) {
+    setTagFilterBrand(activeBrandId);
+    if (tagFilter.length > 0) setTagFilter([]);
+  } else if (tagFilter.length > 0 && tagOptions) {
+    const live = tagFilter.filter((tag) => tagOptions.includes(tag));
+    if (live.length !== tagFilter.length) setTagFilter(live);
+  }
 
-  const performanceCounts = useMemo(() => {
-    const counts: Record<PerformanceFilter, number> = {
-      all: searched.length,
-      best: 0,
-      good: 0,
-      late: 0,
-      missing: 0,
-    };
-    for (const p of searched) {
-      const performance = positions[p.id]?.performance;
-      if (performance) counts[performance] += 1;
-    }
-    return counts;
-  }, [searched, positions]);
+  // Each prompt's funnel stage, by the intent its volume analysis read. Until
+  // then, the stage it was written for, when it came from a staged suggestion,
+  // By topic or setup (00610); else none.
+  const stageOf = useCallback(
+    (p: Prompt) => stageOfIntent(volumeByPromptId.get(p.id)?.intent) ?? p.funnelStage ?? null,
+    [volumeByPromptId],
+  );
+  // The two menus count for each other: Performance out of the stage picked,
+  // the stages out of the performance picked.
+  const staged = useMemo(
+    () => (server ? platformed : stagePrompts(platformed, stageFilter, stageOf)),
+    [server, platformed, stageFilter, stageOf],
+  );
+  const stageSummary = useMemo(
+    () =>
+      server && serverPage
+        ? serverPage.stageSummary
+        : stageSummaries(
+            performancePrompts(platformed, performanceFilter, positions, movedPrompts),
+            stageOf,
+            // A prompt with no answers in the range shows a dash, so it isn't averaged in.
+            (p) => (visibility[p.id] ? (visibility[p.id].score ?? 0) : null),
+          ),
+    [
+      server,
+      serverPage,
+      platformed,
+      performanceFilter,
+      positions,
+      movedPrompts,
+      stageOf,
+      visibility,
+    ],
+  );
+  const stageName = (stage: StageFilter) =>
+    stage === 'all' || stage === 'none'
+      ? tStage(stage)
+      : tFunnel('stageLabel', {
+          name: tFunnel(`stage.${stage}.name`),
+          code: tFunnel(`stage.${stage}.code`),
+        });
+  // The trigger names the choice; the menu adds its prompts and their average
+  // visibility, which wait for the volumes: until then no prompt has a stage.
+  const stageItems = STAGE_FILTERS.map((value) => ({ value, label: stageName(value) }));
+  const stageNumbers = (value: StageFilter) => {
+    if (volumesPending) return null;
+    const { count, visibility: average } = stageSummary[value];
+    return average === null || value === 'all' || value === 'none'
+      ? format.number(count)
+      : tStage('summary', {
+          count: format.number(count),
+          visibility: format.number(average, { maximumFractionDigits: 0 }),
+        });
+  };
+
+  const performanceCounts = useMemo(
+    () =>
+      server && serverPage
+        ? serverPage.performanceCounts
+        : countPerformance(staged, positions, movedPrompts),
+    [server, serverPage, staged, positions, movedPrompts],
+  );
+  // Lost and Won wait for their read (a large brand's come with its page);
+  // Won has none for 30 days of a brand too large to read them.
+  const moveCountShown = (value: PerformanceFilter) =>
+    !isMoveFilter(value) ||
+    (server ? serverPage !== null : moves !== null && !(value === 'won' && moves.wonUnavailable));
   // The menu's options, each with its count, as the old "Late or missing · N" read.
   const performanceItems = PERFORMANCE_FILTERS.map((value) => ({
     value,
@@ -3757,82 +4454,179 @@ function AllPromptsTab({
         ? tPerformance('all')
         : tPerformance('option', {
             label: tPerformance(value),
-            count: format.number(performanceCounts[value]),
+            count: moveCountShown(value)
+              ? format.number(performanceCounts[value] ?? 0)
+              : tPerformance('noCount'),
           }),
   }));
+  // The menu's hint: the four places, then the period Lost and Won compare.
+  const performanceTitle = [
+    tPerformance('title'),
+    tPerformance(`movesTitle.${movesPeriod}`),
+    tPerformance('movesRule'),
+    ...(!server && moves?.wonUnavailable ? [tPerformance('wonTooLarge')] : []),
+  ].join(' ');
 
-  const filtered = useMemo(() => {
-    const list =
-      performanceFilter === 'all'
-        ? [...searched]
-        : searched.filter((p) => positions[p.id]?.performance === performanceFilter);
-    if (latenessOrder) {
-      // Equally far behind: the more visible prompt first, as the table opens.
-      const score = (p: Prompt) => visibility[p.id]?.score ?? 0;
-      return list.sort(
-        (a, b) =>
-          compareLateness(positions[a.id], positions[b.id]) ||
-          compareNullsLast(score(a), score(b), 'desc'),
-      );
-    }
+  const filtered = useMemo(
+    () =>
+      server
+        ? staged
+        : orderPrompts(
+            onlyPromptIds ? staged.filter((p) => onlyPromptIds.has(p.id)) : staged,
+            { performance: performanceFilter, rawSort, dir, firstDays },
+            {
+              visibility,
+              positions,
+              demandOf: (id) => demandByPromptId.get(id)?.total ?? null,
+              moves: movedPrompts,
+            },
+            now,
+          ),
+    [
+      server,
+      staged,
+      onlyPromptIds,
+      performanceFilter,
+      rawSort,
+      dir,
+      firstDays,
+      visibility,
+      positions,
+      demandByPromptId,
+      movedPrompts,
+      now,
+    ],
+  );
+  // The one prompt to start on: a competitor leads it and the brand is
+  // furthest behind there ("Fix this first").
+  const fixFirstId = useMemo(
+    () =>
+      firstResults
+        ? fixFirst(
+            firstResults,
+            Object.fromEntries(Object.entries(positions).map(([id, c]) => [id, c?.avg ?? null])),
+          )
+        : null,
+    [firstResults, positions],
+  );
+  // The rows matching the search and filters: a large brand's, on every page.
+  const matchCount = server ? (serverPage?.total ?? 0) : filtered.length;
+  // A filter past the status one (performance, stage, work, tags, search, a
+  // card's prompts) narrows the list: the heading counts what it shows, out of
+  // the status' count ("Tracked prompts (51 of 243)"), not the status' count alone.
+  const narrowed =
+    platformFilter !== null ||
+    performanceFilter !== 'all' ||
+    stageFilter !== 'all' ||
+    workFilter !== 'all' ||
+    tagFilter.length > 0 ||
+    search.trim() !== '' ||
+    onlyPromptIds !== null;
+  const listLoaded = !server || serverPage != null;
 
-    const rowOf = (p: Prompt) => {
-      const volume = volumeByPromptId.get(p.id);
-      return {
-        createdAt: p.createdAt,
-        visibility: visibility[p.id],
-        position: positions[p.id],
-        volume: volume && {
-          estAiVolume: volume.estAiVolume,
-          confidence: estimateByPromptId.get(p.id)?.confidence,
-        },
-      };
+  useEffect(() => {
+    exportRows.current = server ? null : filtered;
+    return () => {
+      exportRows.current = null;
     };
-
-    const sorted = list.sort((a, b) => comparePromptSortRows(activeSort, rowOf(a), rowOf(b), dir));
-    // Until a column is picked, prompts added within the last day lead: Track
-    // on Insights opens this table to show them.
-    return isAllPromptsSortKey(rawSort) ? sorted : newFirst(sorted, now);
-  }, [
-    searched,
-    performanceFilter,
-    latenessOrder,
-    rawSort,
-    activeSort,
-    dir,
-    visibility,
-    positions,
-    volumeByPromptId,
-    estimateByPromptId,
-    now,
-  ]);
+  }, [exportRows, filtered, server]);
 
   // Pagination for the main prompt list.  resetKey encodes every variable that
   // changes the visible row set (search text, sort column, sort direction, work
   // status filter) so usePagination jumps back to page 0 automatically when
   // any filter or sort changes — satisfying the issue's acceptance criteria.
-  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${activeSort}::${dir}`;
+  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${platformFilter ?? 'all'}::${stageFilter}::${activeSort}::${dir}::${onlyPromptIds?.size ?? 'all'}`;
   // From every row, pending deletes included, so the title agrees with the
   // usage cards until a delete actually lands after its Undo window.
-  const statusCounts = useMemo(() => countByStatus(allRows, now), [allRows, now]);
-  const promptsPager = usePagination(filtered.length, promptsResetKey);
+  const statusCounts = useMemo(
+    () =>
+      server
+        ? (serverPage?.statusCounts ?? server.summary.statusCounts)
+        : countByStatus(allRows, now),
+    [server, serverPage, allRows, now],
+  );
+  // Rows per page, as picked under the table (Search Console's choice:
+  // 50 to 1,000), kept in this browser.
+  const [pageSize, setPageSize] = usePageSize('ansvisor.prompts.pageSize');
+  const promptsPager = usePagination(matchCount, `${promptsResetKey}::${pageSize}`, pageSize);
+  // A large brand's page holds just the rows on screen; the Board shows the
+  // first BOARD_SERVER_ROWS, with a note to narrow them.
+  const shownRows = server ? filtered : filtered.slice(promptsPager.start, promptsPager.end);
+  const tableQuery: ServerTableQuery = {
+    page: board ? 0 : promptsPager.page,
+    pageSize: board ? BOARD_SERVER_ROWS : pageSize,
+    search: search.trim(),
+    status: statusFilter,
+    work: workFilter,
+    tags: tagFilter,
+    tagMatch,
+    stage: stageFilter,
+    performance: performanceFilter,
+    platform: platformFilter,
+    sort: rawSort,
+    dir,
+    board,
+    volumes: true,
+  };
+  const nextServerQuery = server ? tableQuery : null;
+  useEffect(() => {
+    if (tableQueryRef) tableQueryRef.current = tableQuery;
+  });
+  if (JSON.stringify(nextServerQuery) !== JSON.stringify(serverQuery)) {
+    setServerQuery(nextServerQuery);
+  }
 
-  // Rows ticked for the bulk action bar. Only rows on screen can be ticked,
-  // so the selection starts over whenever the rows on screen change.
+  // What Chat's side panel sees of the table (the owner's plan, item 8): the sort picked (none
+  // until a header is), the search, the page of prompts on screen and how many match.
+  const chatView = loading
+    ? null
+    : JSON.stringify({
+        ...(isAllPromptsSortKey(rawSort)
+          ? { sort: { key: activeSort, dir } }
+          : latenessOrder
+            ? { sort: { key: 'behind', dir: 'desc' } }
+            : {}),
+        ...(search.trim() ? { search: search.trim() } : {}),
+        rows: viewRows(shownRows, (p) => ({
+          ref: p.id,
+          label: p.text,
+        })),
+        total: matchCount,
+      } satisfies ChatPageView);
+  useEffect(() => {
+    onChatView?.(chatView ? (JSON.parse(chatView) as ChatPageView) : null);
+  }, [onChatView, chatView]);
+  useEffect(() => () => onChatView?.(null), [onChatView]);
+
+  // Rows ticked for the bulk action bar: the rows on screen, so the
+  // selection starts over whenever they change; or every row matching the
+  // filters ("Select all N matching", owner 12-23), kept across pages and
+  // reloads until a filter changes.
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
-  const selectionKey = [
+  const filterKey = [
     activeBrandId,
     promptsResetKey,
-    promptsPager.page,
     regionFilter,
     positionsWindow.from,
     positionsWindow.to ?? '',
   ].join('::');
+  const [matchingKey, setMatchingKey] = useState<string | null>(null);
+  const allMatching = matchingKey === filterKey;
+  const selectionKey = `${filterKey}::${allMatching ? 'all' : promptsPager.page}`;
   const [prevSelectionKey, setPrevSelectionKey] = useState(selectionKey);
   if (prevSelectionKey !== selectionKey) {
     setPrevSelectionKey(selectionKey);
     setSelectedIds(new Set());
   }
+  const selectAllMatching = (ids: string[]) => {
+    setMatchingKey(filterKey);
+    setPrevSelectionKey(`${filterKey}::all`);
+    setSelectedIds(new Set(ids));
+  };
+  const clearSelection = () => {
+    setMatchingKey(null);
+    setSelectedIds(new Set());
+  };
   const toggleRow = useCallback((id: string, on: boolean) => {
     setSelectedIds((set) => {
       const next = new Set(set);
@@ -3842,7 +4636,25 @@ function AllPromptsTab({
     });
   }, []);
 
-  const state = promptsTableState({ loading, failed, rows: prompts.length });
+  // Improve actions still tracked for the rows on screen (PROMPT-008), one
+  // read a page: a link under the Work chip opens the Improve tab.
+  const improving = useImprovingPrompts(
+    activeBrandId,
+    !loading && layout === 'table' && columns.includes('work') ? shownRows.map((p) => p.id) : [],
+    positionsId !== null,
+    improvingSeed,
+  );
+
+  // Sorted by volume, the rows wait for the volumes rather than move when they come.
+  const state = promptsTableState({
+    loading:
+      loading ||
+      platformPending ||
+      (server !== null && serverPage === null && !serverTable.failed) ||
+      (!server && volumesPending && activeSort === 'volume' && !latenessOrder),
+    failed: failed || (server !== null && serverPage === null && serverTable.failed),
+    rows: server ? server.summary.promptCount : prompts.length,
+  });
   if (state === 'loading') {
     return (
       <div className="flex items-center justify-center py-10">
@@ -3857,7 +4669,12 @@ function AllPromptsTab({
         <CardContent className="py-14 text-center text-sm">
           <AlertCircle className="mx-auto h-9 w-9 text-destructive/60" />
           <p className="mt-2 font-medium">{tPrompts('loadError')}</p>
-          <Button className="mt-4 gap-2" size="sm" variant="outline" onClick={onRetry}>
+          <Button
+            className="mt-4 gap-2"
+            size="sm"
+            variant="outline"
+            onClick={server && !failed ? serverTable.retry : onRetry}
+          >
             <RotateCw className="h-4 w-4" />
             {tCommon('retry')}
           </Button>
@@ -3872,136 +4689,166 @@ function AllPromptsTab({
         <CardContent className="flex flex-col items-center justify-center py-16 gap-4">
           <Layers className="h-12 w-12 text-muted-foreground/40" />
           <div className="text-center space-y-1">
-            <p className="text-sm font-medium">No prompts yet</p>
-            <p className="text-xs text-muted-foreground">
-              Add prompts to your brand to start tracking their AI visibility.
-            </p>
+            <p className="text-sm font-medium">{tPrompts('table.emptyTitle')}</p>
+            <p className="text-xs text-muted-foreground">{tPrompts('table.emptyBody')}</p>
           </div>
-          <div className="flex items-center gap-2">
-            {onAddPrompt && (
-              <Button size="sm" className="gap-2" onClick={onAddPrompt}>
-                <Plus className="h-4 w-4" />
-                Add prompt
-              </Button>
-            )}
-            <Link href={`/dashboard/brands/${activeBrandId}/prompts`}>
-              <Button size="sm" variant={onAddPrompt ? 'outline' : 'default'} className="gap-2">
-                <Pencil className="h-4 w-4" />
-                Manage prompts
-              </Button>
-            </Link>
-          </div>
+          {onAddPrompt ? (
+            <Button size="sm" className="gap-2" onClick={onAddPrompt}>
+              <Plus className="h-4 w-4" />
+              {tPrompts('header.addPrompt')}
+            </Button>
+          ) : (
+            <p className="text-xs text-muted-foreground">{tManagers('addPrompts')}</p>
+          )}
         </CardContent>
       </Card>
     );
   }
 
-  const pageRows = filtered.slice(promptsPager.start, promptsPager.end);
+  const pageRows = shownRows;
   const pageIds = pageRows.map((p) => p.id);
-  const selectedPrompts = pageRows.filter((p) => selectedIds.has(p.id));
+  // From every matching row: a selection may reach past this page.
+  const selectedPrompts = filtered.filter((p) => selectedIds.has(p.id));
+  // The page is ticked and more rows match: offer them all (not while the server pages).
+  const offerAllMatching =
+    !server &&
+    layout === 'table' &&
+    pageIds.length > 0 &&
+    filtered.length > pageIds.length &&
+    allSelected(pageIds, selectedIds);
+  const bulkResumeQuota = resumeQuota(selectedPrompts, locationQuota);
+  // The selected prompts Track now can start: active, with no answers yet.
+  const trackable = trackNow ? selectedPrompts.filter((p) => trackNow.noAnswers.has(p.id)) : [];
   // A delete that fits in one call is over before the bar could say so.
   const showDeleteProgress = deleteProgress !== null && deleteProgress.total > PROMPT_DELETE_BATCH;
 
   // The columns, by id, in today's order; the view picks and orders them (PROMPT-015a).
   const headCells: Record<PromptColumnId, React.ReactNode> = {
-    topic: <TableHead key="topic">Topic</TableHead>,
+    topic: (
+      <ColHead key="topic" tooltip={tTips('topic')}>
+        {tColumns('labels.topic')}
+      </ColHead>
+    ),
+    stage: (
+      <ColHead key="stage" className="text-center" tooltip={tTips('stage')}>
+        {tColumns('labels.stage')}
+      </ColHead>
+    ),
     status: (
       <ColHead key="status" className="text-center" tooltip={tTips('status')}>
-        Status
+        {tColumns('labels.status')}
+      </ColHead>
+    ),
+    platforms: (
+      <ColHead key="platforms" tooltip={tTips('platforms')}>
+        {tColumns('labels.platforms')}
+      </ColHead>
+    ),
+    perDay: (
+      <ColHead key="perDay" className="text-center" tooltip={tTips('perDay')}>
+        {tColumns('labels.perDay')}
       </ColHead>
     ),
     work: (
       <ColHead key="work" className="text-center" tooltip={tTips('work')}>
-        Work
+        {tColumns('labels.work')}
       </ColHead>
     ),
     visibility: (
       <SortableHead
         key="visibility"
-        className="text-right"
+        className="text-end"
         tooltip={tTips('visibility', { range: rangeLabel })}
         sortKey="visibility"
         activeSort={latenessOrder ? null : activeSort}
         dir={dir}
         onSort={handleSort}
       >
-        Visibility
+        {tColumns('labels.visibility')}
       </SortableHead>
     ),
     mentions: (
       <SortableHead
         key="mentions"
-        className="text-right"
+        className="text-end"
         tooltip={tTips('mentions', { range: rangeLabel })}
         sortKey="mentions"
         activeSort={latenessOrder ? null : activeSort}
         dir={dir}
         onSort={handleSort}
       >
-        Mentions
+        {tColumns('labels.mentions')}
       </SortableHead>
     ),
     citations: (
       <SortableHead
         key="citations"
-        className="text-right"
+        className="text-end"
         tooltip={tTips('citations', { range: rangeLabel })}
         sortKey="citations"
         activeSort={latenessOrder ? null : activeSort}
         dir={dir}
         onSort={handleSort}
       >
-        Citations
+        {tColumns('labels.citations')}
       </SortableHead>
     ),
     positions: (
       <SortableHead
         key="positions"
-        className="pl-8"
+        className="ps-8"
         tooltip={tTips('positions', { range: rangeLabel })}
         sortKey="position"
         activeSort={latenessOrder ? null : activeSort}
         dir={dir}
         onSort={handleSort}
       >
-        Positions
+        {tColumns('labels.positions')}
       </SortableHead>
+    ),
+    citationPosition: (
+      <ColHead
+        key="citationPosition"
+        className="text-end"
+        tooltip={tTips('citationPosition', { range: rangeLabel })}
+      >
+        {tColumns('labels.citationPosition')}
+      </ColHead>
     ),
     volume: (
       <SortableHead
         key="volume"
-        className="text-right"
         tooltip={tTips('volume')}
         sortKey="volume"
         activeSort={latenessOrder ? null : activeSort}
         dir={dir}
         onSort={handleSort}
       >
-        Volume
+        {tColumns('labels.volume')}
       </SortableHead>
     ),
     competition: (
       <ColHead key="competition" className="text-center" tooltip={tTips('competition')}>
-        Competition
+        {tColumns('labels.competition')}
       </ColHead>
     ),
     runs: (
       <SortableHead
         key="runs"
-        className="text-right"
+        className="text-end"
         tooltip={tTips('runs', { range: rangeLabel })}
         sortKey="runs"
         activeSort={latenessOrder ? null : activeSort}
         dir={dir}
         onSort={handleSort}
       >
-        Runs
+        {tColumns('labels.runs')}
       </SortableHead>
     ),
     added: (
       <SortableHead
         key="added"
-        className="text-right"
+        className="text-end"
         tooltip={tTips('added')}
         sortKey="added"
         activeSort={latenessOrder ? null : activeSort}
@@ -4014,172 +4861,428 @@ function AllPromptsTab({
     lastRun: (
       <SortableHead
         key="lastRun"
-        className="text-right"
+        className="text-end"
         tooltip={tTips('lastRun')}
         sortKey="lastRun"
         activeSort={latenessOrder ? null : activeSort}
         dir={dir}
         onSort={handleSort}
       >
-        Last run
+        {tColumns('labels.lastRun')}
       </SortableHead>
     ),
   };
 
+  // The filters on now, beside the count, each with × (owner, 22 Dec 2026).
+  const filterChips: FilterChip[] = [
+    ...(statusFilter !== 'all'
+      ? [
+          {
+            key: 'status',
+            name: tStatus('label'),
+            value: statusLabel(statusFilter),
+            onRemove: () => onStatusFilterChange('all'),
+          },
+        ]
+      : []),
+    ...(performanceFilter !== 'all'
+      ? [
+          {
+            key: 'performance',
+            name: tPerformance('label'),
+            value: tPerformance(performanceFilter),
+            onRemove: () => changePerformance('all'),
+          },
+        ]
+      : []),
+    ...(platformName
+      ? [
+          {
+            key: 'platform',
+            name: tChips('platform'),
+            value: platformName,
+            onRemove: () => changePlatform(null),
+          },
+        ]
+      : []),
+    ...(stageFilter !== 'all'
+      ? [
+          {
+            key: 'stage',
+            name: tChips('stage'),
+            value: stageName(stageFilter),
+            onRemove: () => setStageFilter('all'),
+          },
+        ]
+      : []),
+    ...(tagFilter.length > 0
+      ? [
+          {
+            key: 'tags',
+            name: tChips('tags'),
+            value: tagFilter.join(', '),
+            onRemove: () => setTagFilter([]),
+          },
+        ]
+      : []),
+    ...(!board && workFilter !== 'all'
+      ? [
+          {
+            key: 'work',
+            name: tChips('work'),
+            value: tPrompts(WORK_FILTER_LABELS[workFilter] ?? 'workFilter.all'),
+            onRemove: () => setWorkFilter('all'),
+          },
+        ]
+      : []),
+    ...(search.trim() !== ''
+      ? [
+          {
+            key: 'search',
+            name: tChips('search'),
+            value: tChips('searchValue', { text: search.trim() }),
+            onRemove: () => setSearch(''),
+          },
+        ]
+      : []),
+  ];
+  const clearFilters = () => {
+    onStatusFilterChange('all');
+    changePerformance('all');
+    changePlatform(null);
+    setStageFilter('all');
+    setWorkFilter('all');
+    setTagFilter([]);
+    setSearch('');
+  };
+
   return (
-    <Card data-tour="positions">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-            <CardTitle className="text-sm font-medium">
-              {statusFilter === 'waiting'
-                ? tWaiting('table', { count: format.number(statusCounts.waiting) })
-                : tUsage(`table.${statusFilter}`, {
-                    count: format.number(statusCounts[statusFilter]),
-                  })}
-            </CardTitle>
-            {statusFilter !== 'all' && (
-              <span className="text-xs text-muted-foreground">
-                {tUsage('table.filtered')} ·{' '}
-                <button
-                  type="button"
-                  onClick={() => onStatusFilterChange('all')}
-                  className="underline underline-offset-2 hover:text-foreground"
-                >
-                  {tUsage('table.showAll', { count: format.number(statusCounts.all) })}
-                </button>
-              </span>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+    // overflow-clip, not hidden: the card still rounds its corners, and its
+    // header can pin to the page's scroller. From md up the header (the
+    // toolbar and the count) stays at the top while the page scrolls (owner,
+    // 22 Dec 2026); the table's own header pins under it, in its scroller.
+    <Card
+      data-tour="positions"
+      data-toolbar-stuck={toolbarStuck || undefined}
+      className="overflow-clip pt-0 [&>[data-slot=card-header]]:bg-card [&>[data-slot=card-header]]:pt-4 md:[&>[data-slot=card-header]]:sticky md:[&>[data-slot=card-header]]:top-0 md:[&>[data-slot=card-header]]:z-20 md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:rounded-none md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.18)] dark:md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.6)]"
+    >
+      {/* Out of the card's flow (no extra gap): only marks where the header starts. */}
+      <div ref={toolbarMarker} aria-hidden data-toolbar-marker className="absolute h-px w-px" />
+      {/* The filters first, then what they show: the count, the status
+          filter's note and, at the right, the quiet notes. The line sits
+          apart from the filters, with the table. */}
+      <CardHeader className="gap-2 pb-2">
+        {/* Two lines that never wrap (owner, 22 Dec 2026): the views and the
+            search, then Columns, the filters and, pinned at the right,
+            Suggest prompts. Filters that don't fit move, from the end, into More. */}
+        {/* min-w-0: at 1024px the row shrinks inside the card instead of
+            pushing Suggest prompts past its edge. */}
+        <div className="flex min-w-0 flex-col gap-2" data-filter-row>
+          <div className="flex min-w-0 items-center gap-2" data-toolbar-views>
             <div
               role="group"
               aria-label={tLocations('view')}
-              className="inline-flex gap-0.5 rounded-full bg-muted p-0.5"
+              // Bigger, with an icon each, on a muted track (owner, 22 Dec 2026).
+              className="inline-flex shrink-0 gap-0.5 rounded-full bg-muted p-[3px] dark:bg-muted/40"
             >
-              {(['table', 'locations'] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  aria-pressed={layout === l}
-                  onClick={() => changeLayout(l)}
-                  // Read ahead, so the Locations view opens on its data.
-                  onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
-                  onFocus={l === 'locations' ? prefetchLocations : undefined}
-                  className={cn(
-                    'h-7 rounded-full px-3 text-xs transition-colors',
-                    layout === l
-                      ? 'bg-background font-medium text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  {tLocations(l)}
-                </button>
-              ))}
+              {PROMPT_LAYOUTS.map((l) => {
+                const Icon = LAYOUT_ICONS[l];
+                return (
+                  <button
+                    key={l}
+                    type="button"
+                    aria-pressed={layout === l}
+                    onClick={() => changeLayout(l)}
+                    // Read ahead, so the Locations view opens on its data.
+                    onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
+                    onFocus={l === 'locations' ? prefetchLocations : undefined}
+                    className={cn(
+                      'inline-flex h-[34px] items-center gap-1.5 rounded-full px-4 text-sm transition-colors',
+                      layout === l ? SEGMENT_ON + ' font-semibold' : SEGMENT_OFF,
+                    )}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden />
+                    {l === 'board' ? tBoard('layout') : tLocations(l)}
+                  </button>
+                );
+              })}
             </div>
-            <Select
-              value={statusFilter}
-              onValueChange={(v) => onStatusFilterChange((v as PromptStatusFilter | null) ?? 'all')}
-              items={STATUS_FILTERS.map((value) => ({ value, label: statusLabel(value) }))}
-            >
-              <SelectTrigger
-                // "Waiting for a spot" needs the room.
-                className="h-8 w-40 text-xs"
-                aria-label={tStatus('label')}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STATUS_FILTERS.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {statusLabel(value)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select
-              value={workFilter}
-              onValueChange={(v) => setWorkFilter((v as typeof workFilter) ?? 'all')}
-            >
-              <SelectTrigger className="h-8 w-32 text-xs">
-                <SelectValue placeholder="All work">
-                  {(value) => WORK_FILTER_LABELS[(value as string) ?? 'all'] ?? 'All work'}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All work</SelectItem>
-                <SelectItem value="todo">To do</SelectItem>
-                <SelectItem value="in_progress">In progress</SelectItem>
-                <SelectItem value="done">Done</SelectItem>
-                <SelectItem value="none">No status</SelectItem>
-              </SelectContent>
-            </Select>
-            {tagOptions.length > 0 && (
-              <Select
-                value={tagFilter}
-                onValueChange={(v) => setTagFilter(v ?? 'all')}
-                items={[
-                  { value: 'all', label: tTags('allTags') },
-                  ...tagOptions.map((tag) => ({ value: tag, label: tag })),
-                ]}
-              >
-                <SelectTrigger className="h-8 w-32 text-xs" aria-label={tTags('allTags')}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{tTags('allTags')}</SelectItem>
-                  {tagOptions.map((tag) => (
-                    <SelectItem key={tag} value={tag}>
-                      {tag}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-            <Select
-              value={performanceFilter}
-              onValueChange={(v) => changePerformance((v as PerformanceFilter | null) ?? 'all')}
-              items={performanceItems}
-            >
-              <SelectTrigger
-                className="h-8 w-36 text-xs"
-                aria-label={tPerformance('label')}
-                title={tPerformance('title')}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {performanceItems.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <div className="relative w-60">
-              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-              <Input
-                placeholder="Search prompts…"
+            {/* A small search button at the right that opens the field (owner, 22 Dec 2026). */}
+            <div data-search className="ms-auto flex min-w-0 shrink justify-end">
+              <CollapsedSearch
+                label={tCommon('searchPromptsLabel')}
+                closeLabel={tCommon('closeSearch')}
+                placeholder={tCommon('searchPrompts')}
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-8 h-8 text-xs"
+                onChange={setSearch}
               />
             </div>
+          </div>
+          <div className="flex min-w-0 items-center gap-1.5" data-toolbar-filters>
             {layout === 'table' && (
               <ColumnsPanel
                 brandId={activeBrandId}
                 brandName={brandName}
                 canManage={canManage}
                 views={tableViews}
-                onViewsChange={(views) => setColumnViews({ brandId: activeBrandId, views })}
+                onViewsChange={onTableViewsChange}
                 locations={trackedLocations}
+                runsShown={runsShown}
+                simple={firstDays}
               />
             )}
+            {layout === 'table' && (
+              <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-border" />
+            )}
+            <FilterOverflow
+              pinned={2}
+              filters={[
+                {
+                  key: 'status',
+                  active: statusFilter !== 'tracked',
+                  node: (
+                    <Select
+                      value={statusFilter}
+                      onValueChange={(v) =>
+                        onStatusFilterChange((v as PromptStatusFilter | null) ?? 'all')
+                      }
+                      items={STATUS_FILTERS.map((value) => ({ value, label: statusLabel(value) }))}
+                    >
+                      {/* Each filter is as wide as its choice (owner, 12 Dec 2026), so
+                          Columns and Prompt öner fit on the filters' row. */}
+                      <SelectTrigger className="h-8 text-xs" aria-label={tStatus('label')}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {STATUS_FILTERS.map((value) => (
+                          <SelectItem key={value} value={value}>
+                            {statusLabel(value)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ),
+                },
+                {
+                  key: 'performance',
+                  active: performanceFilter !== 'all',
+                  node: (
+                    <Select
+                      value={performanceFilter}
+                      onValueChange={(v) =>
+                        changePerformance((v as PerformanceFilter | null) ?? 'all')
+                      }
+                      items={performanceItems}
+                    >
+                      <SelectTrigger
+                        className="h-8 text-xs"
+                        aria-label={tPerformance('label')}
+                        title={performanceTitle}
+                      >
+                        <SelectValue>
+                          {(value) =>
+                            value === 'all'
+                              ? tPerformance('label')
+                              : (performanceItems.find((item) => item.value === value)?.label ??
+                                null)
+                          }
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {performanceItems.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ),
+                },
+                // With no platform to pick (none of the prompts' engines read yet), none.
+                ...(platformItems.length > 0
+                  ? [
+                      {
+                        key: 'platform',
+                        active: platformFilter !== null,
+                        node: (
+                          <PlatformFilter
+                            value={platformFilter}
+                            options={platformItems}
+                            onChange={changePlatform}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
+                ...(locationFilter
+                  ? [{ key: 'location', active: locationFilterActive, node: locationFilter }]
+                  : []),
+                {
+                  key: 'stage',
+                  active: stageFilter !== 'all',
+                  node: (
+                    <Select
+                      value={stageFilter}
+                      onValueChange={(v) => setStageFilter((v as StageFilter | null) ?? 'all')}
+                      items={stageItems}
+                    >
+                      <SelectTrigger
+                        className="h-8 text-xs"
+                        aria-label={tFunnel('filter')}
+                        title={tStage('title')}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {stageItems.map((item) => (
+                          <Fragment key={item.value}>
+                            {item.value === 'none' && <SelectSeparator />}
+                            <SelectItem
+                              value={item.value}
+                              title={
+                                item.value === 'all'
+                                  ? undefined
+                                  : item.value === 'none'
+                                    ? tStage('noneHint')
+                                    : tFunnel(`stage.${item.value}.hint`)
+                              }
+                            >
+                              <span>{item.label}</span>
+                              {stageNumbers(item.value) !== null && (
+                                <span
+                                  data-stage-numbers
+                                  className="ms-auto ps-4 text-xs text-muted-foreground tabular-nums"
+                                >
+                                  {stageNumbers(item.value)}
+                                </span>
+                              )}
+                            </SelectItem>
+                            {item.value === 'all' && <SelectSeparator />}
+                          </Fragment>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ),
+                },
+                ...((tagOptions ?? tagFilter).length > 0
+                  ? [
+                      {
+                        key: 'tags',
+                        active: tagFilter.length > 0,
+                        node: (
+                          <TagFilter
+                            tagOptions={tagOptions ?? tagFilter}
+                            tagFilter={tagFilter}
+                            tagMatch={tagMatch}
+                            onFilterChange={setTagFilter}
+                            onMatchChange={setTagMatch}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
+                // The Board has no Work filter: its columns are the work statuses.
+                // Last, so it is the first to move into More.
+                ...(board
+                  ? []
+                  : [
+                      {
+                        key: 'work',
+                        active: workFilter !== 'all',
+                        node: (
+                          <Select
+                            value={workFilter}
+                            onValueChange={(v) => setWorkFilter((v as typeof workFilter) ?? 'all')}
+                          >
+                            <SelectTrigger
+                              className="h-8 text-xs"
+                              aria-label={tPrompts('filterChips.work')}
+                            >
+                              <SelectValue placeholder={tPrompts('workFilter.all')}>
+                                {(value) =>
+                                  tPrompts(
+                                    WORK_FILTER_LABELS[(value as string) ?? 'all'] ??
+                                      'workFilter.all',
+                                  )
+                                }
+                              </SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              {Object.entries(WORK_FILTER_LABELS).map(([value, key]) => (
+                                <SelectItem key={value} value={value}>
+                                  {tPrompts(key)}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        ),
+                      },
+                    ]),
+              ]}
+            />
+            {onSuggestPrompts && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-action="prompts.suggestPrompts"
+                title={tPrompts('suggestButton.title')}
+                onClick={onSuggestPrompts}
+                className="ms-auto h-8 shrink-0 gap-1.5 border-gold text-xs shadow-[0_0_0_1px_var(--gold)] hover:bg-[color-mix(in_oklab,var(--gold)_10%,var(--card))]"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                {tPrompts('suggestButton.label')}
+                {suggestionCount ? (
+                  <span className="rounded-full bg-[color-mix(in_oklab,var(--gold)_22%,var(--card))] px-1.5 py-px text-[11px] font-semibold tabular-nums">
+                    {tPrompts('suggestButton.ready', { count: suggestionCount })}
+                  </span>
+                ) : null}
+              </Button>
+            )}
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+            <CardTitle className="text-sm font-medium">
+              {statusFilter === 'waiting'
+                ? tWaiting('table', { count: format.number(statusCounts.waiting) })
+                : statusFilter === 'all'
+                  ? tUsage('table.all', {
+                      count:
+                        narrowed && listLoaded
+                          ? tUsage('table.shownOf', {
+                              shown: format.number(matchCount),
+                              count: format.number(statusCounts.all),
+                            })
+                          : format.number(statusCounts.all),
+                    })
+                  : // What the table shows out of all the brand's prompts (owner, 22 Dec 2026).
+                    tUsage('table.ofAll', {
+                      shown: format.number(
+                        narrowed && listLoaded ? matchCount : statusCounts[statusFilter],
+                      ),
+                      count: format.number(statusCounts.all),
+                    })}
+            </CardTitle>
+            {platformName && (
+              <span data-platform-hint className="inline-flex self-center">
+                <InfoTip
+                  content={[
+                    tPlatform('hint', { platform: platformName }),
+                    ...(regionFilter ? [tPlatform('noVisibilityForLocation')] : []),
+                  ].join(' ')}
+                />
+              </span>
+            )}
+            <FilterChips chips={filterChips} onClear={clearFilters} />
+          </div>
+          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1" data-notices>
+            {notices}
           </div>
         </div>
       </CardHeader>
       <CardContent className="p-0">
-        {onEditPrompt && (selectedPrompts.length > 0 || showDeleteProgress) && (
+        {onEditPrompt && !board && (selectedPrompts.length > 0 || showDeleteProgress) && (
           <BulkActionBar
             count={selectedPrompts.length}
             activeCount={selectedPrompts.filter((p) => p.isActive).length}
@@ -4188,22 +5291,40 @@ function AllPromptsTab({
             suggestBlockedReason={
               suggestDisabledReason ??
               (!bulkSuggesting && suggestingIds.size > 0
-                ? 'Wait for the suggestion being written'
-                : bulkSuggestBlock(selectedPrompts.length, contentUsage, {
-                    unavailable: contentUsageFailed,
-                    isLocked,
-                  }))
+                ? tPrompts('table.waitForSuggestion')
+                : bulkSuggestBlock(
+                    selectedPrompts.length,
+                    contentUsage,
+                    { unavailable: contentUsageFailed, isLocked },
+                    (key, values) => tBulk(key, values),
+                  ))
             }
             deleting={showDeleteProgress ? deleteProgress : null}
+            trackNowCount={trackable.length}
+            trackNowBusy={trackNow?.busy ?? false}
+            onTrackNow={trackNow ? () => trackNow.onTrack(trackable) : undefined}
             onPause={guard(() => void setActiveFor(selectedPrompts, false), {
               action: tActions('pausePrompts'),
             })}
             onResume={guard(() => void setActiveFor(selectedPrompts, true), {
               action: tActions('resumePrompts'),
             })}
+            resumeQuota={bulkResumeQuota}
+            resumeUpgrade={
+              locationQuota ? (
+                <PlanLimitButtons planId={locationQuota.planId} source="resume" size="sm" />
+              ) : undefined
+            }
             onSuggestContent={guard(() => void suggestFor(selectedPrompts), {
               action: tActions('suggestContent'),
             })}
+            onFrequency={
+              frequencyChoices
+                ? guard(() => setFrequencyFor(new Set(selectedIds)), {
+                    action: tActions('setFrequency'),
+                  })
+                : undefined
+            }
             onAddLocations={guard(() => setAddLocations({ open: true, preset: { mode: 'add' } }), {
               action: tActions('changeLocations'),
             })}
@@ -4211,11 +5332,62 @@ function AllPromptsTab({
               () => setAddLocations({ open: true, preset: { mode: 'remove' } }),
               { action: tActions('removeLocations') },
             )}
+            onReplace={guard(() => setReplacing(true), { action: tActions('editPrompts') })}
+            onAddTags={guard(() => setBulkTags({ open: true, preset: { mode: 'add' } }), {
+              action: tActions('changeTags'),
+            })}
+            onRemoveTags={guard(() => setBulkTags({ open: true, preset: { mode: 'remove' } }), {
+              action: tActions('removeTags'),
+            })}
+            onAddPlatforms={
+              slots
+                ? guard(() => setBulkPlatforms({ open: true, preset: { mode: 'add' } }), {
+                    action: tActions('changePlatforms'),
+                  })
+                : undefined
+            }
+            onRemovePlatforms={
+              slots
+                ? guard(() => setBulkPlatforms({ open: true, preset: { mode: 'remove' } }), {
+                    action: tActions('changePlatforms'),
+                  })
+                : undefined
+            }
             onDelete={guard(() => setConfirmDelete(selectedPrompts), {
               action: tActions('deletePrompts'),
             })}
-            onClear={() => setSelectedIds(new Set())}
+            onClear={clearSelection}
           />
+        )}
+        {onEditPrompt && offerAllMatching && (
+          <div
+            data-slot="select-all-matching"
+            className="flex flex-wrap items-center justify-center gap-x-2 border-b bg-muted/40 px-6 py-2 text-xs text-muted-foreground"
+          >
+            {selectedPrompts.length < filtered.length ? (
+              <>
+                <span>{tPrompts('table.pageSelected', { count: pageIds.length })}</span>
+                <button
+                  type="button"
+                  className="font-medium text-foreground underline-offset-2 hover:underline"
+                  onClick={() => selectAllMatching(filtered.map((p) => p.id))}
+                >
+                  {tPrompts('table.selectAllMatching', { count: filtered.length })}
+                </button>
+              </>
+            ) : (
+              <>
+                <span>{tPrompts('table.allMatchingSelected', { count: filtered.length })}</span>
+                <button
+                  type="button"
+                  className="font-medium text-foreground underline-offset-2 hover:underline"
+                  onClick={clearSelection}
+                >
+                  {tPrompts('table.clearSelection')}
+                </button>
+              </>
+            )}
+          </div>
         )}
         {layout === 'locations' ? (
           <LocationMatrix
@@ -4256,50 +5428,97 @@ function AllPromptsTab({
                 : undefined
             }
           />
+        ) : board ? (
+          filtered.length > 0 && (
+            <div className="px-4 pb-4 pt-1 sm:px-6">
+              {server && matchCount > BOARD_SERVER_ROWS && (
+                <p data-board-first-shown className="pb-2 text-xs text-muted-foreground">
+                  {tBoard('firstShown', {
+                    shown: format.number(BOARD_SERVER_ROWS),
+                    total: format.number(matchCount),
+                  })}
+                </p>
+              )}
+              <PromptBoard
+                prompts={filtered}
+                statusOf={statusOf}
+                visibility={visibility}
+                positions={positions}
+                onStatusChange={
+                  onEditPrompt
+                    ? guard(
+                        (prompt: Prompt, status: PromptWorkStatus | null) =>
+                          handleStatusChange(prompt, status),
+                        { action: tActions('setWorkStatus') },
+                      )
+                    : undefined
+                }
+              />
+            </div>
+          )
         ) : (
-          <Table stickyHeader stickyFirstColumn>
+          <Table stickyHeader stickyFirstColumn scrollHint>
             {latenessOrder && (
               <TableCaption className="sr-only">{tPerformance('order')}</TableCaption>
             )}
             <TableHeader>
               <TableRow>
-                <TableHead className="pl-6">
+                <TableHead className="group/head ps-6">
                   {onEditPrompt ? (
                     <div className="flex items-center gap-3">
                       <Checkbox
                         checked={allSelected(pageIds, selectedIds)}
-                        onCheckedChange={() => setSelectedIds(toggleAll(pageIds, selectedIds))}
-                        aria-label="Select every prompt on this page"
+                        onCheckedChange={() =>
+                          allMatching
+                            ? clearSelection()
+                            : setSelectedIds(toggleAll(pageIds, selectedIds))
+                        }
+                        aria-label={tPrompts('table.selectPage')}
                       />
-                      Prompt
+                      <span className="inline-flex items-center gap-1">
+                        {tCommon('prompt')}
+                        <InfoTip content={tTips('prompt')} inHeader />
+                      </span>
                     </div>
                   ) : (
-                    'Prompt'
+                    <span className="inline-flex items-center gap-1">
+                      {tCommon('prompt')}
+                      <InfoTip content={tTips('prompt')} inHeader />
+                    </span>
                   )}
                 </TableHead>
                 {columns.map((id) => {
                   const loc = parseLocationColumn(id);
                   return loc ? (
-                    <TableHead key={id} className="bg-muted/40 text-right">
+                    <TableHead key={id} className="bg-muted/40 text-end">
                       <span className="block text-xs font-medium">{tMetrics(loc.metric)}</span>
                       <span className="block text-[11px] font-normal text-muted-foreground">
-                        {regionLabel(loc.region)}
+                        {regionLabel(loc.region, locale)}
                       </span>
                     </TableHead>
                   ) : (
                     headCells[id as PromptColumnId]
                   );
                 })}
-                {onEditPrompt && (
-                  <TableHead className="text-right pr-6 w-[60px]">
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
-                )}
+                {/* + Add column, then the row menus' column. */}
+                <TableHead className="text-end pe-6 w-[60px]">
+                  <AddColumnButton
+                    brandId={activeBrandId}
+                    canManage={canManage}
+                    views={tableViews}
+                    onViewsChange={onTableViewsChange}
+                    runsShown={runsShown}
+                    simple={firstDays}
+                  />
+                  {onEditPrompt && <span className="sr-only">{tPrompts('table.actions')}</span>}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {pageRows.map((p) => {
                 const vol = volumeByPromptId.get(p.id);
+                const demand = demandByPromptId.get(p.id);
+                const stage = stageOf(p);
                 const vis = visibility[p.id];
                 const status = promptStatus(p, now);
                 // With no answers (in a location column, or at all), it waits for
@@ -4325,6 +5544,7 @@ function AllPromptsTab({
                       region={regionFilter || undefined}
                       window={positionsWindow}
                       awaiting={awaiting}
+                      trackedNow={trackNow?.arriving.has(p.id)}
                     />
                   ) : (
                     <span className="text-xs text-muted-foreground">—</span>
@@ -4347,6 +5567,36 @@ function AllPromptsTab({
                       )}
                     </TableCell>
                   ),
+                  stage: (
+                    <TableCell key="stage" className="text-center">
+                      {volumesPending ? (
+                        <Skeleton data-volume-pending className="mx-auto h-4 w-10" />
+                      ) : !stage && volumeOnItsWay(p) ? (
+                        // Read from the prompt's intent by the analysis on its way.
+                        <span
+                          data-stage-analyzing
+                          role="img"
+                          aria-label={tVolumes('analyzing')}
+                          title={tVolumes('analyzing')}
+                          className="inline-flex text-muted-foreground"
+                        >
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        </span>
+                      ) : stage ? (
+                        <span
+                          className="text-xs font-medium text-muted-foreground"
+                          title={tStage('cell', {
+                            stage: stageName(stage),
+                            hint: tFunnel(`stage.${stage}.hint`),
+                          })}
+                        >
+                          {tFunnel(`stage.${stage}.code`)}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
+                  ),
                   status: (
                     <TableCell key="status" className="text-center">
                       <Badge
@@ -4362,6 +5612,33 @@ function AllPromptsTab({
                       >
                         {statusLabel(status)}
                       </Badge>
+                    </TableCell>
+                  ),
+                  platforms: (
+                    <TableCell key="platforms" className="whitespace-nowrap">
+                      <PlatformMarks platforms={p.platforms} picked={platformFilter} />
+                    </TableCell>
+                  ),
+                  perDay: (
+                    <TableCell
+                      key="perDay"
+                      className={cn(
+                        'whitespace-nowrap text-center text-xs tabular-nums',
+                        (p.dailyRuns ?? 1) > 1 || p.trackingFrequency === 'weekly'
+                          ? 'font-medium'
+                          : 'text-muted-foreground',
+                      )}
+                      data-daily-runs={p.dailyRuns ?? 1}
+                      data-frequency={p.trackingFrequency ?? 'daily'}
+                    >
+                      {p.trackingFrequency === 'weekly'
+                        ? tPrompts('frequency.cellWeekly', {
+                            day: format.dateTime(weeklyDayDate(p.weeklyDay), {
+                              weekday: 'short',
+                              timeZone: 'UTC',
+                            }),
+                          })
+                        : tPrompts('frequency.cellDaily', { count: p.dailyRuns ?? 1 })}
                     </TableCell>
                   ),
                   work: (
@@ -4385,24 +5662,43 @@ function AllPromptsTab({
                                 ? 'text-emerald-600 dark:text-emerald-400'
                                 : 'text-muted-foreground',
                             )}
-                            title={`${p.citedUrlCount} of ${p.targetUrlCount} target URLs cited in AI answers`}
+                            title={tPrompts('table.citedTitle', {
+                              cited: p.citedUrlCount,
+                              total: p.targetUrlCount,
+                            })}
                           >
-                            {p.citedUrlCount}/{p.targetUrlCount} cited
+                            {tPrompts('table.cited', {
+                              cited: p.citedUrlCount,
+                              total: p.targetUrlCount,
+                            })}
                           </span>
+                        )}
+                        {improving[p.id] && (
+                          <ImprovingLink
+                            action={improving[p.id]}
+                            onOpen={() => openPositionsPanel(p.id, 'improve')}
+                          />
                         )}
                       </div>
                     </TableCell>
                   ),
                   visibility: (
-                    <TableCell key="visibility" className="text-right">
+                    <TableCell key="visibility" className="text-end">
                       {vis ? (
                         <div
-                          className="inline-flex items-center gap-2 justify-end min-w-[110px]"
-                          title={`Mentioned in ${vis.mentionAnswers} of ${vis.runs} answers (${rangeLabel}) · cited in ${vis.citationAnswers}${
+                          className="inline-flex items-center gap-2 justify-end min-w-[146px]"
+                          title={tPrompts(
                             vis.positionFactor !== null
-                              ? ` · position factor ${vis.positionFactor.toFixed(2)}`
-                              : ''
-                          } · coverage ${vis.visibilityRate}% (${vis.visibleRuns}/${vis.runs} runs)`}
+                              ? 'table.visibilityTitleFactor'
+                              : 'table.visibilityTitle',
+                            {
+                              mentioned: vis.mentionAnswers,
+                              runs: vis.runs,
+                              range: rangeLabel,
+                              cited: vis.citationAnswers,
+                              factor: vis.positionFactor?.toFixed(2) ?? '',
+                            },
+                          )}
                         >
                           <span
                             className={cn(
@@ -4423,42 +5719,79 @@ function AllPromptsTab({
                               }}
                             />
                           </div>
+                          <VisibilityChange score={vis.score} previous={vis.previousScore} />
                         </div>
                       ) : (
                         noAnswers('visibility')
                       )}
                     </TableCell>
                   ),
+                  citationPosition: (
+                    <TableCell key="citationPosition" className="text-end">
+                      {pendingAt === 'citationPosition' ? (
+                        noAnswers('citationPosition')
+                      ) : (
+                        <CitationPositionValue
+                          summary={citationPositions?.[p.id]}
+                          loading={citationPositions === null}
+                          platform={platformFilter}
+                        />
+                      )}
+                    </TableCell>
+                  ),
                   mentions: (
-                    <TableCell key="mentions" className="text-right tabular-nums text-sm">
+                    <TableCell key="mentions" className="text-end tabular-nums text-sm">
                       {vis ? formatNumber(vis.totalMentions) : noAnswers('mentions')}
                     </TableCell>
                   ),
                   citations: (
-                    <TableCell key="citations" className="text-right tabular-nums text-sm">
+                    <TableCell key="citations" className="text-end tabular-nums text-sm">
                       {vis ? formatNumber(vis.totalCitations) : noAnswers('citations')}
                     </TableCell>
                   ),
                   positions: (
-                    <TableCell key="positions" className="pl-8">
+                    <TableCell key="positions" className="ps-8">
                       {/* Fixed widths so the value, dots and See line up on every row. */}
                       <div className="inline-flex items-center gap-2">
                         <div className="w-[5.5rem] whitespace-nowrap">
                           {pendingAt === 'positions' ? (
                             noAnswers('positions')
                           ) : (
-                            <PositionValue cell={positions[p.id]} vis={vis} />
+                            <>
+                              <PositionValue cell={positions[p.id]} vis={vis} />
+                              <LeaderLine leader={firstResults?.leaders[p.id]} />
+                            </>
+                          )}
+                          {!workShown && improving[p.id] && (
+                            <div>
+                              <ImprovingLink
+                                action={improving[p.id]}
+                                onOpen={() => openPositionsPanel(p.id, 'improve')}
+                              />
+                            </div>
                           )}
                         </div>
-                        <div className="w-6">
-                          {/* Whenever it has answers: a prompt never named is the one to open. */}
-                          {opensPositionsPanel(vis) && (
+                        <div className={firstDays ? undefined : 'w-6'}>
+                          {/* Whenever it has answers: a prompt never named is the one to open.
+                              In the first days it says so in words: See answer. */}
+                          {opensPositionsPanel(vis) && firstDays && (
+                            <Button
+                              type="button"
+                              size="xs"
+                              variant="outline"
+                              aria-label={tPrompts('table.viewPositions', { prompt: p.text })}
+                              onClick={() => openPositionsPanel(p.id)}
+                            >
+                              {tFirstResults('seeAnswer')}
+                            </Button>
+                          )}
+                          {opensPositionsPanel(vis) && !firstDays && (
                             <Button
                               type="button"
                               size="icon-xs"
                               variant="outline"
-                              aria-label={`View positions for ${p.text}`}
-                              title="See positions"
+                              aria-label={tPrompts('table.viewPositions', { prompt: p.text })}
+                              title={tPrompts('table.seePositions')}
                               onClick={() => openPositionsPanel(p.id)}
                             >
                               <BarChart3 />
@@ -4469,38 +5802,76 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   volume: (
-                    <TableCell key="volume" className="text-right">
-                      {vol ? (
-                        <EstimateRange
-                          estimate={estimateByPromptId.get(p.id)!}
-                          handle={volumeNote}
-                          className="text-sm font-semibold"
-                        />
+                    <TableCell key="volume">
+                      {volumesPending ? (
+                        <Skeleton data-volume-pending className="h-4 w-16" />
+                      ) : demand ? (
+                        <DemandCell handle={demandCard} prompt={p.text} detail={demand} />
+                      ) : volumeOnItsWay(p) ? (
+                        <span
+                          data-volume-analyzing
+                          title={tVolumes('cellAnalyzingHint')}
+                          className="inline-flex items-center gap-1 text-xs text-muted-foreground"
+                        >
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                          {tVolumes('analyzing')}
+                        </span>
                       ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
+                        <span data-demand-none className="text-xs text-muted-foreground">
+                          {tColumns('demandNone')}
+                        </span>
                       )}
                     </TableCell>
                   ),
                   competition: (
                     <TableCell key="competition" className="text-center">
                       <div className="flex justify-center">
-                        <CompetitionBars
-                          index={vol?.competitionIndex ?? null}
-                          label={vol?.competition ?? null}
-                        />
+                        {volumesPending ? (
+                          <Skeleton data-volume-pending className="h-4 w-10" />
+                        ) : !vol && volumeOnItsWay(p) ? (
+                          // Empty bars, pulsing: the figure is on its way.
+                          <div
+                            data-volume-analyzing
+                            role="img"
+                            aria-label={tVolumes('analyzing')}
+                            title={tVolumes('cellAnalyzingHint')}
+                            className="inline-flex animate-pulse items-center gap-0.5"
+                          >
+                            {Array.from({ length: 5 }, (_, i) => (
+                              <div key={i} className="h-4 w-1 rounded-sm bg-muted-foreground/25" />
+                            ))}
+                          </div>
+                        ) : (
+                          <CompetitionBars
+                            index={vol?.competitionIndex ?? null}
+                            label={vol?.competition ?? null}
+                          />
+                        )}
                       </div>
                     </TableCell>
                   ),
                   runs: (
-                    <TableCell key="runs" className="text-right tabular-nums text-sm">
+                    <TableCell
+                      key="runs"
+                      className="text-end tabular-nums text-sm"
+                      title={
+                        vis
+                          ? runsCellTitle(
+                              vis.runs,
+                              platformFilter ? 1 : p.platforms.length,
+                              Boolean(regionFilter) || p.regions.length <= 1,
+                            )
+                          : undefined
+                      }
+                    >
                       {vis ? formatNumber(vis.runs) : noAnswers('runs')}
                     </TableCell>
                   ),
                   added: (
                     <TableCell
                       key="added"
-                      className="text-right text-xs whitespace-nowrap text-muted-foreground"
-                      title={new Date(p.createdAt).toLocaleString('en-US', {
+                      className="text-end text-xs whitespace-nowrap text-muted-foreground"
+                      title={new Date(p.createdAt).toLocaleString(locale, {
                         dateStyle: 'medium',
                         timeStyle: 'short',
                       })}
@@ -4509,40 +5880,86 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   lastRun: (
-                    <TableCell key="lastRun" className="text-right text-xs text-muted-foreground">
+                    <TableCell key="lastRun" className="text-end text-xs text-muted-foreground">
                       {pendingAt === 'lastRun'
                         ? noAnswers('lastRun')
                         : formatRelative(vis?.lastRunAt, tCommon)}
+                      {/* A weekly prompt (00659): the day it runs next. */}
+                      {p.trackingFrequency === 'weekly' && p.isActive && (
+                        <span className="block text-[11px]" data-slot="next-run">
+                          {tPrompts('frequency.next', {
+                            day: format.dateTime(weeklyDayDate(p.weeklyDay), {
+                              weekday: 'short',
+                              timeZone: 'UTC',
+                            }),
+                          })}
+                        </span>
+                      )}
                     </TableCell>
                   ),
                 };
                 return (
-                  <TableRow key={p.id} className="hover:bg-muted/50">
-                    <TableCell className="pl-6 font-medium text-sm max-w-[320px]">
-                      <div className="flex items-start gap-3">
+                  <TableRow
+                    key={p.id}
+                    className={cn(
+                      'hover:bg-muted/50 transition-colors duration-700',
+                      opensPositionsPanel(vis) && 'cursor-pointer',
+                      justIn?.has(p.id) && 'bg-[var(--gold-glow)]',
+                    )}
+                    data-just-in={justIn?.has(p.id) || undefined}
+                    data-state={selectedIds.has(p.id) ? 'selected' : undefined}
+                    // A click on the row's free space opens See positions, as the
+                    // chart button does (which stays, for the keyboard).
+                    onClick={(event) => {
+                      if (opensPositionsPanel(vis) && isRowOwnClick(event, window.getSelection()))
+                        openPositionsPanel(p.id);
+                    }}
+                  >
+                    {/* Pinned on the left with the checkbox (stickyFirstColumn, from md up), on the
+                        card's background, so the prompt stays in view as the table
+                        scrolls sideways; the widest column, never narrower than 320px. */}
+                    {/* Compact cuts it at two lines; its own "Show full text" tooltip then
+                        says it in full (no title on top of it). */}
+                    <TableCell className="ps-6 font-medium text-sm" data-prompt-cell>
+                      <div className="flex min-w-[320px] items-start gap-3">
                         {onEditPrompt && (
                           <Checkbox
                             className="mt-0.5"
                             checked={selectedIds.has(p.id)}
                             onCheckedChange={(v) => toggleRow(p.id, v === true)}
-                            aria-label={`Select ${p.text}`}
+                            aria-label={tPrompts('table.selectRow', { prompt: p.text })}
                           />
                         )}
-                        <ClampedText
+                        <PromptCellText
                           handle={fullText}
+                          id={p.id}
                           text={p.text}
-                          render={
-                            <Link
-                              href={`/dashboard/prompts/${p.id}`}
-                              className="line-clamp-2 transition-colors hover:text-primary hover:underline"
-                            />
-                          }
+                          previewLabel={tPrompts('showFullText')}
                         />
                         <AskAboutThis
                           reference={{ type: 'prompt', id: p.id, label: p.text }}
                           className="-mt-0.5 shrink-0"
                         />
+                        {justIn?.has(p.id) && (
+                          <Badge
+                            variant="secondary"
+                            className="shrink-0 bg-[var(--gold-glow)] text-[10px] text-gold-foreground"
+                          >
+                            {tFirstRun('justIn')}
+                          </Badge>
+                        )}
                       </div>
+                      {fixFirstId === p.id && (
+                        <button
+                          type="button"
+                          className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-gold/20 px-2.5 py-0.5 text-[11px] font-semibold text-gold-foreground hover:bg-gold/30"
+                          title={tFirstResults('fixFirstTip')}
+                          onClick={() => openPositionsPanel(p.id, 'improve')}
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden />
+                          {tFirstResults('fixFirst')}
+                        </button>
+                      )}
                       {(p.tags ?? []).length > 0 && (
                         <div className="mt-1 flex flex-wrap gap-1">
                           {(p.tags ?? []).map((tag) => (
@@ -4566,7 +5983,7 @@ function AllPromptsTab({
                       return (
                         <TableCell
                           key={id}
-                          className="bg-muted/20 text-right text-sm font-semibold tabular-nums"
+                          className="bg-muted/20 text-end text-sm font-semibold tabular-nums"
                         >
                           {pending ? (
                             <LocationPending
@@ -4574,6 +5991,7 @@ function AllPromptsTab({
                               region={loc.region}
                               window={positionsWindow}
                               awaiting={awaiting}
+                              trackedNow={trackNow?.arriving.has(p.id)}
                               className="font-normal"
                             />
                           ) : value === null ? (
@@ -4587,7 +6005,7 @@ function AllPromptsTab({
                       );
                     })}
                     {onEditPrompt && (
-                      <TableCell className="text-right pr-6">
+                      <TableCell className="text-end pe-6">
                         <RowActionsMenu
                           prompt={p}
                           brandId={activeBrandId}
@@ -4595,6 +6013,18 @@ function AllPromptsTab({
                           onToggleActive={guard(() => void toggleActive(p), {
                             action: tActions(p.isActive ? 'pausePrompts' : 'resumePrompts'),
                           })}
+                          onFrequency={
+                            frequencyChoices
+                              ? guard(() => setFrequencyFor(new Set([p.id])), {
+                                  action: tActions('setFrequency'),
+                                })
+                              : undefined
+                          }
+                          workStatus={statusOf(p)}
+                          onWorkStatusChange={guard(
+                            (s: PromptWorkStatus | null) => handleStatusChange(p, s),
+                            { action: tActions('setWorkStatus') },
+                          )}
                           onImprove={() => openPositionsPanel(p.id, 'improve')}
                           onSuggestContent={guard(() => void suggestContent(p), {
                             action: tActions('suggestContent'),
@@ -4604,7 +6034,7 @@ function AllPromptsTab({
                           noPlan={contentNoPlan}
                           suggestDisabledReason={
                             suggestDisabledReason ??
-                            (bulkSuggesting ? 'Wait for the selected prompts' : null)
+                            (bulkSuggesting ? tPrompts('table.waitForSelected') : null)
                           }
                           onCreateContent={guard(
                             () =>
@@ -4629,17 +6059,33 @@ function AllPromptsTab({
           </Table>
         )}
         <ClampedTextTooltip handle={fullText} />
-        <EstimateNoteTooltip handle={volumeNote} />
-        <TablePager
-          page={promptsPager.page}
-          totalPages={promptsPager.totalPages}
-          total={filtered.length}
-          start={promptsPager.start}
-          end={promptsPager.end}
-          onPage={promptsPager.setPage}
-        />
+        <DemandCardTooltip handle={demandCard} />
+        {!board && (
+          <TablePager
+            page={promptsPager.page}
+            totalPages={promptsPager.totalPages}
+            total={matchCount}
+            start={promptsPager.start}
+            end={promptsPager.end}
+            onPage={promptsPager.setPage}
+            pageSize={pageSize}
+            onPageSize={setPageSize}
+          />
+        )}
         {filtered.length === 0 &&
-          (performanceFilter !== 'all' && searched.length > 0 ? (
+          (stageFilter !== 'all' && searched.length > 0 && staged.length === 0 ? (
+            // Rows are there, just none at this stage: lead back to them.
+            <div className="py-10 text-center text-sm text-muted-foreground">
+              {tStage('empty', { stage: stageFilter, label: stageName(stageFilter) })}{' '}
+              <button
+                type="button"
+                onClick={() => setStageFilter('all')}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {tStage('showAll')}
+              </button>
+            </div>
+          ) : performanceFilter !== 'all' && staged.length > 0 ? (
             // Rows are there, just none in this group: lead back to them.
             <div className="py-10 text-center text-sm text-muted-foreground">
               {tPerformance('none', { label: tPerformance(performanceFilter) })}{' '}
@@ -4653,7 +6099,7 @@ function AllPromptsTab({
             </div>
           ) : statusFilter === 'all' ? (
             <div className="py-10 text-center text-sm text-muted-foreground">
-              No prompts match your search.
+              {tPrompts('noSearchMatch')}
             </div>
           ) : (
             // The table opens on Tracked: a brand whose prompts are all paused
@@ -4671,19 +6117,64 @@ function AllPromptsTab({
           ))}
       </CardContent>
       {onEditPrompt && (
-        <AddLocationsDialog
-          open={addLocations.open}
-          onOpenChange={(open) => setAddLocations((prev) => ({ ...prev, open }))}
-          brandId={activeBrandId}
-          prompts={filtered}
-          selectedIds={selectedIds}
-          preset={addLocations.preset}
-          onDone={() => {
-            // The prompts' locations changed: read the matrix again.
-            clearLocationMatrixCache();
-            onChanged();
-          }}
-        />
+        <>
+          <AddLocationsDialog
+            open={addLocations.open}
+            onOpenChange={(open) => setAddLocations((prev) => ({ ...prev, open }))}
+            brandId={activeBrandId}
+            prompts={filtered}
+            selectedIds={selectedIds}
+            preset={addLocations.preset}
+            onDone={() => {
+              // The prompts' locations changed: read the matrix again.
+              clearLocationMatrixCache();
+              onChanged();
+            }}
+          />
+          {replacing && (
+            <FindReplaceDialog
+              selected={selectedPrompts}
+              existing={server ? server.summary.texts : rosterRows.map((p) => p.text)}
+              onClose={() => setReplacing(false)}
+              onDone={onChanged}
+            />
+          )}
+          <BulkTagsDialog
+            open={bulkTags.open}
+            onOpenChange={(open) => setBulkTags((prev) => ({ ...prev, open }))}
+            prompts={filtered}
+            selectedIds={selectedIds}
+            preset={bulkTags.preset}
+            onDone={onChanged}
+          />
+          {frequencyChoices && (
+            <FrequencyDialog
+              open={frequencyFor !== null}
+              onOpenChange={(open) => {
+                if (!open) setFrequencyFor(null);
+              }}
+              prompts={filtered}
+              selectedIds={frequencyFor ?? selectedIds}
+              maxRuns={maxDailyRuns}
+              weekly={weeklyTracking}
+              zone={brandZone}
+              quota={locationQuota}
+              onDone={onChanged}
+            />
+          )}
+          {slots && (
+            <BulkPlatformsDialog
+              open={bulkPlatforms.open}
+              onOpenChange={(open) => setBulkPlatforms((prev) => ({ ...prev, open }))}
+              prompts={filtered}
+              selectedIds={selectedIds}
+              preset={bulkPlatforms.preset}
+              platforms={platformChoices}
+              slots={slots}
+              onDone={onChanged}
+            />
+          )}
+        </>
       )}
       <PromptPositionsSheet
         prompt={openPositions}
@@ -4698,6 +6189,15 @@ function AllPromptsTab({
         brandId={activeBrandId}
         onStartContent={setContentPreset}
         contentSent={contentSent}
+        workStatus={positionsRow ? statusOf(positionsRow) : null}
+        // Admins and managers set it in the header, as from the row menu.
+        onWorkStatusChange={
+          onEditPrompt && positionsRow
+            ? guard((s: PromptWorkStatus | null) => handleStatusChange(positionsRow, s), {
+                action: tActions('setWorkStatus'),
+              })
+            : undefined
+        }
       />
       <NewContentDialog
         open={contentPreset !== null}
@@ -4712,23 +6212,21 @@ function AllPromptsTab({
           <DialogHeader>
             <DialogTitle className="text-base">
               {confirmDelete && confirmDelete.length > 1
-                ? `Delete ${confirmDelete.length} prompts and their history?`
-                : 'Delete prompt and its history?'}
+                ? tPrompts('deleteDialog.titleMany', { count: confirmDelete.length })
+                : tPrompts('deleteDialog.titleOne')}
             </DialogTitle>
             <DialogDescription className="break-words">
-              {confirmDelete && confirmDelete.length > 1 ? (
-                <>These prompts and their tracking results will be removed.</>
-              ) : (
-                <>
-                  &ldquo;{confirmDelete?.[0]?.text}&rdquo; and its tracking results will be removed.
-                </>
-              )}{' '}
-              You can undo for 10 seconds.
+              {confirmDelete && confirmDelete.length > 1
+                ? tPrompts('deleteDialog.bodyMany')
+                : tPrompts('deleteDialog.bodyOne', { text: confirmDelete?.[0]?.text ?? '' })}{' '}
+              {tPrompts('deleteDialog.undoHint')}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setConfirmDelete(null)}>
-              {confirmDelete && confirmDelete.length > 1 ? 'Keep them' : 'Keep it'}
+              {confirmDelete && confirmDelete.length > 1
+                ? tPrompts('deleteDialog.keepThem')
+                : tPrompts('editDialog.keep')}
             </Button>
             <Button
               type="button"
@@ -4745,8 +6243,8 @@ function AllPromptsTab({
                 setConfirmDelete(null);
               }}
             >
-              <Trash2 className="mr-2 h-4 w-4" />
-              Delete
+              <Trash2 className="me-2 h-4 w-4" />
+              {tCommon('delete')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -4756,45 +6254,3 @@ function AllPromptsTab({
 }
 
 // ─── Similar Topics List ──────────────────────────────────────────────────────
-
-/**
- * Aggregates related keyword clusters across all prompts. Keywords can appear
- * in multiple prompts (e.g. "most reliable luxury cars"), so we sum their
- * volumes and keep a unique row per normalised keyword to avoid duplicate
- * React keys and double-counted totals.
- */
-function SimilarTopicsList({ volumes }: { volumes: PromptVolume[] }) {
-  const sorted = aggregatePromptVolumeClusters(volumes).slice(0, 8);
-
-  const maxVol = sorted[0]?.volume || 1;
-
-  return (
-    <div className="w-full space-y-2">
-      {sorted.map((item) => {
-        const key = item.keyword.trim().toLowerCase();
-        return (
-          <div key={key} className="flex items-center gap-2 text-xs">
-            <span
-              className="w-32 shrink-0 text-muted-foreground truncate"
-              title={`${item.keyword}${item.occurrences > 1 ? ` (in ${item.occurrences} prompts)` : ''}`}
-            >
-              {item.keyword}
-            </span>
-            <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
-              <div
-                className="h-full rounded-full bg-foreground/60 transition-all"
-                style={{ width: `${(item.volume / maxVol) * 100}%` }}
-              />
-            </div>
-            <span className="w-12 text-right font-medium tabular-nums text-foreground">
-              {formatCompactNumber(item.volume)}
-            </span>
-          </div>
-        );
-      })}
-      {sorted.length === 0 && (
-        <p className="text-xs text-muted-foreground text-center py-4">No keyword data yet</p>
-      )}
-    </div>
-  );
-}

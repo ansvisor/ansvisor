@@ -21,11 +21,14 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { priorityOnCreate } from './priority-data.js';
 import { resolveBrandSources } from './sources.js';
+import { brandLanguage } from './brand-language.js';
 import { planTasks } from './tasks/plan.js';
 import { getTask } from './tasks/registry.js';
+import { brandNoOf } from './action-code.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const PRODUCT_ACTION_KIND = 'shopping_product';
-export const CATEGORY_ACTION_KIND = 'shopping_category';
+const CATEGORY_ACTION_KIND = 'shopping_category';
 export const PRODUCT_WORK_TYPES = ['optimize_page', 'create_content', 'get_listed', 'technical'];
 
 /** The library tasks each work type plans, in order. */
@@ -67,11 +70,11 @@ export function modeFor(taskKey, who) {
  * line on it ("Rewrite the page for women's fit and weight") as the task's
  * why, and the product's page where it's done on the page.
  */
-export function productTasks(work, { sources, payload }) {
+export function productTasks(work, { sources, payload, language = null }) {
   const keys = work.flatMap((item) => WORK_TASKS[item.type] ?? []);
   const plan = planTasks(
     { id: PRODUCT_ACTION_KIND, tasks: keys.map((id) => ({ id })) },
-    { sources, payload },
+    { sources, payload, language },
   );
   return plan.map((item) => {
     const from = work.find((w) => WORK_TASKS[w.type]?.includes(item.taskKey));
@@ -126,7 +129,7 @@ export async function sendProductActions(brandId, { target, work, promptIds, use
   const openAction = async () => {
     const { data } = await supabaseAdmin
       .from('actions')
-      .select('id, action_no')
+      .select('id, action_no, brand_no')
       .eq('brand_id', brandId)
       .eq('dedup_key', dedupKey)
       .in('status', ACTIVE)
@@ -134,7 +137,13 @@ export async function sendProductActions(brandId, { target, work, promptIds, use
     return data;
   };
   const open = await openAction();
-  if (open) return { actionId: open.id, actionNo: Number(open.action_no), created: false };
+  if (open)
+    return {
+      actionId: open.id,
+      actionNo: Number(open.action_no),
+      ...brandNoOf(open),
+      created: false,
+    };
 
   // Only the brand's own questions are kept.
   const ids = [...new Set(promptIds)].slice(0, MAX_PROMPTS);
@@ -162,8 +171,12 @@ export async function sendProductActions(brandId, { target, work, promptIds, use
   };
 
   // Planned before the action opens: one without a task isn't opened.
-  const sources = await resolveBrandSources(brandId);
-  const plan = productTasks(work, { sources, payload });
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(brandId),
+    brandLanguage(brandId),
+  ]);
+  const plan = productTasks(work, { sources, payload, language });
   if (!plan.length) {
     throw httpError('None of the work picked has a task to plan for this brand.', 422);
   }
@@ -174,6 +187,7 @@ export async function sendProductActions(brandId, { target, work, promptIds, use
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category,
       kind,
@@ -185,14 +199,19 @@ export async function sendProductActions(brandId, { target, work, promptIds, use
       dedup_key: dedupKey,
       ...(await priorityOnCreate({ kind, category, impact, payload })),
     })
-    .select('id, action_no')
+    .select('id, action_no, brand_no')
     .single();
   if (error) {
     // Two sends at once: the other one opened it (the open-action dedup index, 00084).
     if (error.code === '23505') {
       const winner = await openAction();
       if (winner) {
-        return { actionId: winner.id, actionNo: Number(winner.action_no), created: false };
+        return {
+          actionId: winner.id,
+          actionNo: Number(winner.action_no),
+          ...brandNoOf(winner),
+          created: false,
+        };
       }
     }
     throw new Error(error.message);
@@ -222,5 +241,10 @@ export async function sendProductActions(brandId, { target, work, promptIds, use
     data: { source: 'shopping', target: payload.target, taskCount: plan.length },
   });
 
-  return { actionId: action.id, actionNo: Number(action.action_no), created: true };
+  return {
+    actionId: action.id,
+    actionNo: Number(action.action_no),
+    ...brandNoOf(action),
+    created: true,
+  };
 }

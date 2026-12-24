@@ -10,28 +10,77 @@
 /** Tables a demo brand never has rows in, and why. */
 export const SKIPPED = {
   cloro_pending_tasks: "Tracking's queue of scraper tasks: a demo brand is never tracked.",
+  answer_exports:
+    'Answer exports (00633): files a person asks for; a demo brand starts none (its writes are refused).',
   jobs: 'The tracking and content job queue: no job runs for a demo brand.',
+  brand_pitches:
+    'Pitch projects (00677): a row per pitch an agency started; the demo brand is never one.',
+  keyword_imports:
+    'Keyword imports (00666): files a person imports into Suggestions; a demo brand starts none (its writes are refused).',
+  keyword_import_groups:
+    "A keyword import's groups (00666): only an import makes them, and a demo brand has none.",
+  keyword_import_rounds: "A brand's keyword import rounds a day (00666): a demo brand runs none.",
   sent_pulses: 'Pulse e-mails sent: nobody is mailed about a demo brand.',
   slack_posts:
     "Messages posted to a brand's Slack channel (00515): a demo brand never posts to Slack; its card shows sample data from the web's own list (web lib/demo/integrations.ts).",
   pulse_settings:
     'Pulse e-mail settings: a demo brand is never mailed; its settings show the defaults.',
   ai_traffic_digests: 'Weekly AI traffic e-mails sent: never for a demo brand.',
+  ai_survey_answers:
+    "Thank-you survey answers (00613) come only from a site's own visitors once the brand turns the survey on, which a demo brand never does: AI Traffic's survey card stays hidden without answers.",
+  brand_thank_you_pages:
+    "A brand's thank-you pages (00616), added by an Admin or a Manager, which is refused on a demo brand: its conversions are the sample journeys' own, and the Thank-you pages table starts empty.",
   suggestion_relevance_usage:
     'AI spend on suggestion relevance: nothing is spent for a demo brand.',
+  visibility_lost_month_snapshots:
+    "Lost's stored 30 days (00598), kept for brands past 1,000 prompts: a demo brand is smaller, so its tab reads the 30 days live.",
+  prompt_summaries_30d:
+    "Tracked Prompts' stored 30 days (00630), kept for brands past 1,000 prompts: a demo brand is smaller, so its table reads its answers live.",
+  prompt_summaries_30d_brands:
+    "When each brand's Tracked Prompts 30 days were stored (00630): never for a demo brand, which is smaller than 1,000 prompts and left out of the nightly sweep.",
+  fast_rollups_ready:
+    'The brands whose Topics and Perception reads use the summed rollups (00536), listed by the backfill script (src/scripts/backfill-fast-rollups.js), which leaves demo brands out: a demo brand is small, and reads the rollups it always has.',
+  brand_number_counters:
+    "Each brand's last action and signal number (00534), kept by the insert trigger as the demo's rows are written: nothing is built for it.",
+  mentions_terms_packed_ready:
+    'The brands whose live Perception read sums the packed terms (00540), listed by the backfill script (src/scripts/backfill-perception-packed.js), which walks only brands in fast_rollups_ready: never a demo brand, which reads the rollups it always has.',
+  brand_filter_values:
+    "The region and model filter options' counts (00544), kept by the triggers on prompt_results as the demo's answers are written: nothing is built for it, and a write of its own would make its counts wrong.",
+  brand_filter_values_backfill:
+    'Where each brand stands in the filter options backfill (00544): a demo brand made after 00544 is listed ready by the brands trigger, and one from before by the backfill script (src/scripts/backfill-filter-values.js); nothing is built for it.',
   webhook_configs: 'Outgoing webhooks: a demo brand never calls out.',
+  webhook_deliveries:
+    'Webhook sends (00682): a demo brand has no webhook and never calls out, so it has no history.',
+  warehouse_export_files:
+    "Each brand's day written to a workspace's bucket (00645): the sweep leaves demo brands out, so nothing is ever written for one.",
+  notification_preferences:
+    "A person's own e-mail choices (00554), made with their own clicks: nobody is mailed about a demo brand, and Settings › Notifications doesn't list it.",
+  notification_sends:
+    'Which notification e-mail went to whom (00556): written as an e-mail goes, and nobody is mailed about a demo brand.',
+  brand_visibility_alerts:
+    "A brand's Visibility score alert line (00607), set by an Admin or a Manager: nobody is mailed about a demo brand, and Settings › Notifications doesn't list it.",
   prompt_table_views:
     "A person's saved Tracked Prompts columns (00363): the demo brand starts on the default ones.",
   sentiment_overrides:
     "A person's sentiment corrections on Mentions: the demo's answers carry their own.",
+  merged_competitors:
+    "A brand's merged competitors (00543): a merge is a person's own click, refused on a demo brand, whose competitors are the sample ones.",
   user_brand_state:
     "A person's own Today and menu state on a brand (00529): their visits, focus and hidden cards, made by their own clicks, never sample data; on the demo brand everyone starts with none.",
+  integration_requests:
+    "A person's own requests for integrations still to come (00571), made with their own clicks and refused on a demo brand, whose I want this opens the plan dialog.",
 
   // demo-site
   brand_cms_connections:
     "A CMS connection holds a Composio account's ids, which reach a real CMS account; the demo's Webflow shows as connected from the web's own list (web lib/demo/integrations.ts), and nothing is ever sent.",
   content_draft_deliveries:
     "Drafts sent to a webhook or a CMS: a demo brand never sends anything out (its drafts are the Content module's).",
+  dashboards:
+    'Custom dashboards (00665): saved views a person builds with their own clicks, refused on a demo brand, so it has none.',
+  content_share_links:
+    "A draft's client approval links (00606): made with an Admin's or a Manager's click, which is refused on a demo brand, so it has none and no client is ever sent a demo draft.",
+  brand_catalog_focus:
+    "A store's focus categories for catalog prompt suggestions (00635): the demo's sample catalog keeps the default turn order, and its writes are refused.",
   catalog_images:
     'Product images: the demo shows none, so no page of it ever loads an image from outside.',
   catalog_orders:
@@ -54,12 +103,26 @@ export const SKIPPED = {
     "The nightly engine's queue of findings not yet raised as actions: no page reads it, and the engine never runs for a demo brand.",
   action_task_runs:
     "The audit trail of the agent's tool runs on a task: no page reads it, and no agent runs for a demo brand.",
+  site_sitemap_urls:
+    "Every page address a brand's sitemap lists (00581), written when the page inventory refreshes from the live site: a demo brand's site_pages are built, and with no sitemap past them it keeps none.",
   signal_runs:
     "The nightly signal pass's run log (one row per tracking run it covered): no page reads it, and the pass never runs for a demo brand.",
   content_author_defaults:
     "A brand's default author points at one of the organization's own content_authors: the demo adds no people to the person's organization, so its drafts name no author.",
   chat_activity_log:
     "Chat's log of the changes it made (00402): Chat's precedence refuses every change on a demo brand, so none is logged.",
+  ads_activity_log:
+    "Ads' append-only log of changes (00530): every Ads change on a demo brand is refused, so none is logged, and a row could never be removed again.",
+  workspace_activity_log:
+    "The workspace's append-only log of its people's changes (00602): every change a person makes on a demo brand is refused (00381, the API's 402 demo_brand), so none is logged, and a row could never be removed again.",
+  ads_decision_overrides:
+    "A person's decision on an Ads prompt (00531): made with their click, and refused on a demo brand, whose decisions are the rule's.",
+  ads_opportunity_snapshots:
+    "Each Ads prompt's weekly decision (00531): never written for a demo brand, whose sample data doesn't change week to week.",
+  ads_ad_drafts:
+    "Ads' ad drafts (00532): written by a model call a person starts, which is refused on a demo brand, so it has none.",
+  ads_accounts:
+    "Ads Phase 1's ad accounts (00560): each reaches a real Google Ads or ChatGPT Ads account through a person's own sign-in or key, and connecting one is refused on a demo brand.",
   chat_access_requests:
     "A person's request to their Admins for a Chat change (00403): theirs, not sample data, and a demo brand's refusal offers no Ask your Admin.",
   chat_tool_cache:
@@ -70,6 +133,8 @@ export const SKIPPED = {
     'What agents published or sent on their own (00443): no agent runs for a demo brand, and nothing is ever published or sent for one.',
   chat_agent_trigger_claims:
     "An agent's fire once per brand, When a brand is added (00482): the demo brand is made by the API server, not added by a person, and no trigger ever fires for it.",
+  chat_agent_plans:
+    "An AEO Operator run's daily plan (00545): made only when an Operator's schedule fires, and no agent runs for a demo brand, so it has none.",
   chat_notices:
     "A person's notes from the system (00446): one about a brand tells of an agent going live on its own, which never happens for a demo brand.",
   chat_why_analyses:
@@ -85,8 +150,16 @@ export const SKIPPED = {
     "What Chat remembers (00459): saved only with a person's click, never sample data, and Chat's precedence refuses saving on a demo brand.",
   gsc_shopping_page_stats:
     "Search Console's shopping results by page (00377): the sync that reads them never runs for a demo brand, and with the brand's gsc_shopping_synced_at left empty, Readiness shows that item as not read yet and leaves it out of the score.",
+  gsc_gen_ai_daily:
+    "Search Console's Generative AI report by day (00583): uploaded by hand from a CSV, and import_gsc_gen_ai refuses a demo brand's rows, so the demo brand shows the upload prompt.",
+  gsc_gen_ai_pages:
+    "Search Console's Generative AI report by page (00583): from the same hand upload, which a demo brand can't make.",
+  gsc_gen_ai_imports:
+    'The latest Generative AI report upload (00583): a demo brand never uploads, so it has none.',
   member_brands:
     "The brands shared with a Selected-brands person (00388): the organization's own people, set by its admins; everyone sees the demo brand without a row.",
+  team_brands:
+    "The brands a Selected-brands team gives its people (00670): the organization's own teams, set by its admins; everyone sees the demo brand without a row.",
   agent_conversations:
     "The old Agent chat's conversations (00009): with the new Chat on, the demo brand shows Chat's own sample chats (chat.js) and the old Agent chat page isn't shown.",
   brand_integrations:

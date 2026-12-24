@@ -110,6 +110,51 @@ async function cloroResearch(modelString, prompt, query) {
   }
 }
 
+/** Research through Context's query-relevant Highlights, only when explicitly configured. */
+async function contextResearch(modelString, prompt, query) {
+  const key = process.env.CONTEXT_DEV_API_KEY;
+  if (!key) return null;
+  try {
+    if (!query) throw new Error('empty search query');
+    const res = await fetch('https://api.context.dev/v1/web/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ query, numResults: 8, highlightsOptions: { enabled: true } }),
+      signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
+      redirect: 'error',
+    });
+    if (!res.ok) throw new Error(`Context search HTTP ${res.status}`);
+    const data = await res.json();
+    if ((data?.partial !== undefined && data.partial !== false) || !Array.isArray(data?.results)) {
+      throw new Error('Context search did not return complete results');
+    }
+    const rows = data.results
+      .flatMap((r) => {
+        if (
+          typeof r?.url !== 'string' ||
+          !URL.canParse(r.url) ||
+          typeof r.title !== 'string' ||
+          r.highlights?.code !== 'SUCCESS' ||
+          !Array.isArray(r.highlights.highlights)
+        ) {
+          return [];
+        }
+        const url = new URL(r.url);
+        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return [];
+        const content = r.highlights.highlights
+          .filter((text) => typeof text === 'string' && text.trim())
+          .join('\n');
+        return content ? [[r.title, r.url, content]] : [];
+      })
+      .slice(0, 8);
+    if (!rows.length) throw new Error('Context returned no usable Highlights');
+    return await synthesize(modelString, prompt, rows, rows.length);
+  } catch {
+    logger.warn('context research failed; falling back');
+    return null;
+  }
+}
+
 /**
  * Research via Scrape.do's Google SERP plugin when `SCRAPEDO_API_KEY` is set.
  * The free tier bills 10 credits per search out of 1,000 a month, so it is
@@ -145,6 +190,261 @@ async function scrapedoResearch(modelString, prompt, query) {
 }
 
 /**
+ * Research via Firecrawl's search endpoint when `FIRECRAWL_API_KEY` is set,
+ * for installs that already hold a Firecrawl key for Site Audit. Same
+ * distill-search-synthesize shape as Tavily; any failure returns null so the
+ * caller falls through.
+ */
+async function firecrawlResearch(modelString, prompt, query) {
+  const key = process.env.FIRECRAWL_API_KEY;
+  if (!key) return null;
+  try {
+    if (!query) throw new Error('empty search query');
+    const res = await fetch('https://api.firecrawl.dev/v2/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({ query, limit: 8, origin: 'ansvisor' }),
+      signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`Firecrawl search HTTP ${res.status}`);
+    const data = await res.json();
+    const results = Array.isArray(data?.data?.web) ? data.data.web : [];
+    if (!results.length) throw new Error('Firecrawl returned no results');
+    return await synthesize(
+      modelString,
+      prompt,
+      results.map((r) => [r.title, r.url, r.description || '']),
+      results.length,
+    );
+  } catch (err) {
+    logger.warn({ err: err?.message }, 'firecrawl research failed; falling back');
+    return null;
+  }
+}
+
+/**
+ * Research via Keenable's search API, only when `WEB_RESEARCH_PROVIDERS` names
+ * `keenable`. Keenable answers without a key on its public endpoint (rate
+ * limited per IP, no charge), so a self-host install can get searched
+ * suggestions without signing up for anything; with `KEENABLE_API_KEY` set the
+ * keyed endpoint is used instead. Cards (answers Keenable writes itself at
+ * short-lived cards.keenable.ai URLs) are turned off so every source is a page
+ * that can be cited. Same distill-search-synthesize shape as Tavily; any
+ * failure returns null so the caller falls through.
+ */
+async function keenableResearch(modelString, prompt, query) {
+  const key = process.env.KEENABLE_API_KEY;
+  try {
+    if (!query) throw new Error('empty search query');
+    const headers = { 'Content-Type': 'application/json', 'X-Keenable-Title': 'Ansvisor' };
+    if (key) headers['X-API-Key'] = key;
+    const res = await fetch(
+      key ? 'https://api.keenable.ai/v1/search' : 'https://api.keenable.ai/v1/search/public',
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          query,
+          max_results: 8,
+          snippet_max_length: 1000,
+          disable_cards: true,
+        }),
+        signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
+        redirect: 'error',
+      },
+    );
+    if (!res.ok) throw new Error(`Keenable search HTTP ${res.status}`);
+    const data = await res.json();
+    const results = (Array.isArray(data?.results) ? data.results : []).filter(
+      (r) => typeof r?.url === 'string' && URL.canParse(r.url),
+    );
+    if (!results.length) throw new Error('Keenable returned no results');
+    return await synthesize(
+      modelString,
+      prompt,
+      results.map((r) => [
+        typeof r.title === 'string' ? r.title : '',
+        r.url,
+        typeof r.snippet === 'string' ? r.snippet : '',
+      ]),
+      results.length,
+    );
+  } catch (err) {
+    logger.warn({ err: err?.message }, 'keenable research failed; falling back');
+    return null;
+  }
+}
+
+/**
+ * Research via SpecStream's web search API when `SPECSTREAM_API_KEY` is set,
+ * only when `WEB_RESEARCH_PROVIDERS` names `specstream`. Uses the fast tier
+ * (`speed=fast`). Results sit under `data.sources`; a row's text is its
+ * snippet, or its highlights when the snippet is empty. A failed call's
+ * `error.message` is kept in the log. Same distill-search-synthesize shape as
+ * Tavily; any failure returns null so the caller falls through.
+ */
+async function specstreamResearch(modelString, prompt, query) {
+  const key = process.env.SPECSTREAM_API_KEY;
+  if (!key) return null;
+  try {
+    if (!query) throw new Error('empty search query');
+    const params = new URLSearchParams({ q: query, num: '8', speed: 'fast' });
+    const res = await fetch(`https://api.specstream.ai/v1/web-search?${params}`, {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
+      redirect: 'error',
+    });
+    if (!res.ok) {
+      let message = '';
+      try {
+        const body = await res.json();
+        if (typeof body?.error?.message === 'string') message = body.error.message;
+      } catch {
+        // not JSON: the status alone says enough
+      }
+      throw new Error(`SpecStream search HTTP ${res.status}${message ? `: ${message}` : ''}`);
+    }
+    const data = await res.json();
+    const rows = (Array.isArray(data?.data?.sources) ? data.data.sources : []).flatMap((r) => {
+      if (typeof r?.url !== 'string' || !URL.canParse(r.url)) return [];
+      const snippet =
+        typeof r.snippet === 'string' && r.snippet.trim()
+          ? r.snippet
+          : (Array.isArray(r.highlights) ? r.highlights : [])
+              .filter((text) => typeof text === 'string' && text.trim())
+              .join(' ');
+      return [[typeof r.title === 'string' ? r.title : '', r.url, snippet]];
+    });
+    if (!rows.length) throw new Error('SpecStream returned no results');
+    return await synthesize(modelString, prompt, rows, rows.length);
+  } catch (err) {
+    logger.warn({ err: err?.message }, 'specstream research failed; falling back');
+    return null;
+  }
+}
+
+/**
+ * Research via TinySearch (TinyFish) when `TINYFISH_API_KEY` is set, only when
+ * `WEB_RESEARCH_PROVIDERS` names `tinyfish`. One page of results, with no
+ * count parameter, so rows are cut to 8 like the others. `WEB_RESEARCH_COUNTRY`
+ * is sent as `location` and the language is pinned to English, as for
+ * Scrape.do. A key with characters a header cannot hold is refused before the
+ * request, since fetch would echo it in the error. Same distill-search-
+ * synthesize shape as Tavily; any failure returns null so the caller falls
+ * through.
+ */
+async function tinyfishResearch(modelString, prompt, query) {
+  if (!process.env.TINYFISH_API_KEY) return null;
+  const key = process.env.TINYFISH_API_KEY.trim();
+  try {
+    if (!key) throw new Error('TINYFISH_API_KEY is blank');
+    if (!/^[!-~]+$/.test(key)) throw new Error('TINYFISH_API_KEY has invalid characters');
+    if (!query) throw new Error('empty search query');
+    const params = new URLSearchParams({ query });
+    const country = process.env.WEB_RESEARCH_COUNTRY?.trim().toUpperCase();
+    params.set('location', country || 'US');
+    params.set('language', 'en');
+    const res = await fetch(`https://api.search.tinyfish.ai/?${params}`, {
+      headers: { 'X-API-Key': key, 'X-TF-Client-Name': 'Ansvisor' },
+      signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
+      redirect: 'error',
+    });
+    if (!res.ok) {
+      let message = '';
+      try {
+        const body = await res.json();
+        if (typeof body?.error?.message === 'string') message = body.error.message.slice(0, 300);
+      } catch {
+        // not JSON: the status alone says enough
+      }
+      throw new Error(`TinyFish search HTTP ${res.status}${message ? `: ${message}` : ''}`);
+    }
+    const data = await res.json();
+    const rows = (Array.isArray(data?.results) ? data.results : [])
+      .flatMap((r) => {
+        if (typeof r?.url !== 'string' || !URL.canParse(r.url)) return [];
+        const url = new URL(r.url);
+        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return [];
+        return [
+          [
+            typeof r.title === 'string' ? r.title : '',
+            r.url,
+            typeof r.snippet === 'string' ? r.snippet : '',
+          ],
+        ];
+      })
+      .slice(0, 8);
+    if (!rows.length) throw new Error('TinyFish returned no results');
+    return await synthesize(modelString, prompt, rows, rows.length);
+  } catch (err) {
+    logger.warn({ err: err?.message }, 'tinyfish research failed; falling back');
+    return null;
+  }
+}
+
+/**
+ * Research via SearchApi's Google engine when `SEARCHAPI_API_KEY` is set, only
+ * when `WEB_RESEARCH_PROVIDERS` names `searchapi`. One page of results, cut to
+ * 8 rows like the others. `WEB_RESEARCH_COUNTRY` is sent as `gl` and the
+ * language is pinned to English, as for Scrape.do. Some links are Google
+ * redirects that hide the site, so those rows name it in the title. A key a
+ * header cannot hold is refused before the request, since fetch would echo it
+ * in the error. Same distill-search-synthesize shape as Tavily; any failure
+ * returns null so the caller falls through.
+ */
+async function searchapiResearch(modelString, prompt, query) {
+  if (!process.env.SEARCHAPI_API_KEY) return null;
+  const key = process.env.SEARCHAPI_API_KEY.trim();
+  try {
+    if (!key) throw new Error('SEARCHAPI_API_KEY is blank');
+    if (!/^[!-~]+$/.test(key)) throw new Error('SEARCHAPI_API_KEY has invalid characters');
+    if (!query) throw new Error('empty search query');
+    const params = new URLSearchParams({ engine: 'google', q: query });
+    params.set('gl', process.env.WEB_RESEARCH_COUNTRY?.trim().toLowerCase() || 'us');
+    params.set('hl', 'en');
+    const res = await fetch(`https://www.searchapi.io/api/v1/search?${params}`, {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
+      redirect: 'error',
+    });
+    if (!res.ok) throw new Error(`SearchApi search HTTP ${res.status}`);
+    let data;
+    try {
+      data = await res.json();
+    } catch (err) {
+      // A JSON parse error quotes the body; a timeout keeps its own message.
+      throw err instanceof SyntaxError ? new Error('SearchApi returned invalid JSON') : err;
+    }
+    // A search that matched nothing also arrives as `error` on a 200.
+    if (data?.error && data.error !== "Google didn't return any results.") {
+      throw new Error('SearchApi reported an error');
+    }
+    const rows = (Array.isArray(data?.organic_results) ? data.organic_results : [])
+      .flatMap((r) => {
+        if (typeof r?.link !== 'string' || !URL.canParse(r.link)) return [];
+        const url = new URL(r.link);
+        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return [];
+        const title = typeof r.title === 'string' ? r.title : '';
+        const site = typeof r.domain === 'string' ? r.domain.trim() : '';
+        const redirect = url.pathname === '/goto' && /(^|\.)google\.com$/.test(url.hostname);
+        return [
+          [
+            redirect && site ? `${title} (${site})`.trim() : title,
+            r.link,
+            typeof r.snippet === 'string' ? r.snippet : '',
+          ],
+        ];
+      })
+      .slice(0, 8);
+    if (!rows.length) throw new Error('SearchApi returned no results');
+    return await synthesize(modelString, prompt, rows, rows.length);
+  } catch (err) {
+    logger.warn({ err: err?.message }, 'searchapi research failed; falling back');
+    return null;
+  }
+}
+
+/**
  * The plain-model synthesis every SERP provider shares: turn the fetched
  * results into the research answer the caller asked for.
  */
@@ -159,21 +459,32 @@ async function synthesize(modelString, prompt, rows, sources) {
   return { text, searched: true, sources };
 }
 
-/** The SERP providers that can carry the search, each behind its own key. */
+/**
+ * The SERP providers that can carry the search, each behind its own key.
+ * `keyless` providers also run without their key once they are named in
+ * `WEB_RESEARCH_PROVIDERS`; the key only lifts their limits.
+ */
 const SERP_PROVIDERS = [
   { name: 'tavily', keyEnv: 'TAVILY_API_KEY', search: tavilyResearch },
   { name: 'cloro', keyEnv: 'CLORO_API_KEY', search: cloroResearch },
+  { name: 'context', keyEnv: 'CONTEXT_DEV_API_KEY', search: contextResearch },
   { name: 'scrapedo', keyEnv: 'SCRAPEDO_API_KEY', search: scrapedoResearch },
+  { name: 'firecrawl', keyEnv: 'FIRECRAWL_API_KEY', search: firecrawlResearch },
+  { name: 'keenable', keyEnv: 'KEENABLE_API_KEY', keyless: true, search: keenableResearch },
+  { name: 'specstream', keyEnv: 'SPECSTREAM_API_KEY', search: specstreamResearch },
+  { name: 'tinyfish', keyEnv: 'TINYFISH_API_KEY', search: tinyfishResearch },
+  { name: 'searchapi', keyEnv: 'SEARCHAPI_API_KEY', search: searchapiResearch },
 ];
 
 /**
  * The providers that will actually run, in order: `WEB_RESEARCH_PROVIDERS`
  * (comma-separated, default `tavily`) names them and their
- * order, so Cloro and Scrape.do are opt-in
- * (`WEB_RESEARCH_PROVIDERS=tavily,cloro,scrapedo`): an install that already
- * holds a Cloro or Scrape.do key for tracking or Site Audit should not start
+ * order, so Cloro, Context, Scrape.do, Firecrawl, Keenable, SpecStream, TinyFish and SearchApi are opt-in
+ * (`WEB_RESEARCH_PROVIDERS=tavily,cloro,context,scrapedo,firecrawl,keenable,specstream,tinyfish,searchapi`): an install that
+ * already holds one of those keys for tracking or Site Audit should not start
  * spending those credits on suggestion research it never signed up for.
- * Unknown names are ignored and a provider without its API key is skipped, so
+ * Unknown names are ignored and a provider without its API key is skipped
+ * (Keenable, which has a keyless endpoint, runs either way once named), so
  * an install that holds only a Tavily key behaves exactly as it did before
  * this chain existed.
  * @returns {Array<{ name: string, keyEnv: string, search: (modelString: string, prompt: string, query: string) => Promise<{ text: string, searched: boolean, sources: number } | null> }>}
@@ -184,14 +495,16 @@ export function serpProviderOrder() {
     .map((name) => name.trim().toLowerCase())
     .filter(Boolean);
   const byName = new Map(SERP_PROVIDERS.map((provider) => [provider.name, provider]));
-  return requested.map((name) => byName.get(name)).filter((p) => p && process.env[p.keyEnv]);
+  return requested
+    .map((name) => byName.get(name))
+    .filter((p) => p && (p.keyless || process.env[p.keyEnv]));
 }
 
 /**
  * The research phase of the suggestion routes: one generateText call, with web
- * search attached when available — the SERP providers in `WEB_RESEARCH_PROVIDERS`
- * order (Tavily by default; Cloro and Scrape.do opt-in), then the provider's own
- * tool. The search query is distilled once for the whole chain, not once per
+ * search attached when available — the SERP providers in
+ * `WEB_RESEARCH_PROVIDERS` order (Tavily by default; Cloro, Context, Scrape.do,
+ * Firecrawl, Keenable, SpecStream, TinyFish and SearchApi opt-in), then the provider's own tool. The search query is distilled once for the whole chain, not once per
  * provider, so a quota wall on that call cannot repeat itself down the line.
  * Returns the text plus how many sources the answer drew on, so callers can
  * log it — a research step that silently stops searching shows up as

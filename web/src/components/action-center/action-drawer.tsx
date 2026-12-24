@@ -1,16 +1,44 @@
 'use client';
 
+import { brandGoalText } from '@/lib/kpis/brand-goal';
+import { intlLocaleOf } from '@/lib/format';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { useRouter } from '@/i18n/navigation';
 import { toast } from 'sonner';
-import { ChevronRight, Paperclip, Plus, Trash2 } from 'lucide-react';
+import {
+  ChevronRight,
+  CircleDot,
+  Clock,
+  Copy,
+  Download,
+  FileSpreadsheet,
+  History,
+  MoreHorizontal,
+  Paperclip,
+  Plus,
+  Ticket,
+  Trash2,
+  Bot,
+  UserRound,
+} from 'lucide-react';
 import { RemovedNote } from '@/components/action-center/removed-note';
+import { LowConfidenceTag } from '@/components/action-center/low-confidence-tag';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { WentLiveDialog, useMarkLive } from '@/components/action-center/went-live-dialog';
+import { liveChangeTypeOf, livePageOf, liveTargetPrompts } from '@/lib/action-center/went-live';
 import { Badge } from '@/components/ui/badge';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Select,
   SelectContent,
@@ -42,6 +70,7 @@ import {
   type ActionTask,
 } from '@/lib/actions/action-center';
 import type { TeamMember } from '@/lib/actions/team';
+import type { DemandLevel } from '@/lib/prompt-demand';
 import { DismissReasonDialog } from './dismiss-reason-dialog';
 import {
   ACTION_STATUSES,
@@ -58,12 +87,13 @@ import {
   actionTexts,
   memberLabel,
   pickedAssignee,
+  singleTargetName,
   taskText,
 } from '@/lib/action-center/display';
 import { signalTexts } from '@/lib/signals/display';
 import { isKpiKey } from '@/lib/kpis/registry';
 import { isSuperseded, SignalStatusBadge } from './signal-table';
-import { ActionIcon, PriorityBadge, StalePill } from './action-table';
+import { ActionIcon } from './action-table';
 import {
   STALE_AFTER_DAYS,
   isStale,
@@ -71,12 +101,17 @@ import {
   priorityReasonText,
 } from '@/lib/action-center/priority';
 import { OpportunityContext } from './opportunity-context';
-import { ActionExportButtons } from './action-export-buttons';
-import { RunAgentButton } from './run-agent-button';
+import { useActionExport } from './action-export-buttons';
+import { RunAgentPopover, useCanRunAgent } from './run-agent-button';
+import { DoItForMeButton } from './do-it-for-me';
 import { SupportingSignals } from './supporting-signals';
 import { AffectedTab } from './affected-tab';
-import { affectedChips, affectedTotal } from '@/lib/action-center/affected';
-import { useActionStory } from './use-action-story';
+import { TopicTargetsSummary, useActionTargets } from './topic-targets';
+import { ProofCard } from './proof-card';
+import { ActionResultSection } from './action-result-section';
+import { affectedCounts, affectedTotal, type Affected } from '@/lib/action-center/affected';
+import { useActionStory, useAffectedDemand } from './use-action-story';
+import { goalDatePassed, type ActionStory } from '@/lib/action-center/story';
 import { ImproveContext } from './improve-context';
 import { TopicGapContext } from './topic-gap-context';
 import { TopicOpportunityContext } from './topic-opportunity-context';
@@ -98,7 +133,9 @@ import {
   type TaskSendOptions,
   useMissingText,
 } from './task-detail';
-import { hasActiveWebhook, sendActionTask } from '@/lib/actions/action-task-send';
+import { getTaskWebhook, sendActionTask } from '@/lib/actions/action-task-send';
+import type { WorkflowDestination } from '@/lib/content/workflow-destination';
+import { TaskWebhookDialog } from './task-webhook-dialog';
 import { useUserRole } from '@/hooks/use-user-role';
 import { checkActionTask } from '@/lib/actions/action-task-check';
 import { getActionDrafts, startDraftFromAction } from '@/lib/actions/content-drafts';
@@ -110,7 +147,9 @@ import {
 } from '@/lib/content/action-drafts';
 import { StartNowBlock } from './start-now';
 import { PlaySection } from './play-section';
+import { ACTION_RUN_STARTED_EVENT, ActionRunsSection } from './action-runs-section';
 import { actionPlay } from '@/lib/action-center/play';
+import { actionCode, previousActionCode } from '@/lib/action-center/action-ref';
 import { contentEditorPath } from '@/lib/content/drafts';
 import { RegenerateTasks, taskWriterEnabled } from './regenerate-tasks';
 import {
@@ -123,20 +162,26 @@ import {
 } from '@/lib/action-center/task-details';
 import { ImproveOutcomeCard } from './improve-outcome-card';
 import { improvePlatformLabels } from '@/lib/improve-outcome';
+import { PanelSizeButtons, useSheetSize, useSheetSizesShown } from '@/components/ui/panel-size';
 import { cn } from '@/lib/utils';
+import { useDotViewer } from '@/components/layout/menu-dot';
+import { PageDot } from '@/components/layout/page-dot';
+import { actionDots, localDay, pickDot } from '@/lib/page-dots';
+import { useActionAiText } from '@/hooks/use-action-ai-text';
 
 type DrawerTab = 'overview' | 'affected' | 'tasks' | 'signals' | 'history';
 const TABS: DrawerTab[] = ['overview', 'tasks', 'signals', 'history'];
 /** With something to list, Affected follows Overview (AC-003). */
 const TABS_WITH_AFFECTED: DrawerTab[] = ['overview', 'affected', 'tasks', 'signals', 'history'];
 
-/**
- * How long a due date has to stay put before it is saved. A date typed digit
- * by digit passes through other valid dates on its way (day 1 before 18):
- * only the one it settles on is saved.
- */
-const DUE_DATE_SETTLE_MS = 800;
-/** A year typed digit by digit starts at 0002; these keep it from being saved. */
+/** The header's counts, in the order they show (mockup 3). */
+const STAT_ENTITIES = ['prompts', 'pages', 'platforms', 'competitors', 'topics'] as const;
+
+/** Status, assignee and due date as small chips under the title (mockup 4). */
+const CHIP =
+  'h-7 gap-1 rounded-md border-dashed px-2 text-xs hover:bg-muted/50 [&_svg:not([class*=size-])]:size-3';
+
+/** The days the due date's picker offers. */
 const DUE_DATE_MIN = '2000-01-01';
 const DUE_DATE_MAX = '2100-12-31';
 
@@ -164,13 +209,19 @@ export function ActionDrawer({
   onPatched: (actionId: string, patch: Partial<ActionItem>) => void;
 }) {
   const t = useTranslations('actionCenter.actionsPage');
+  const sheetSize = useSheetSize('action');
+  // In Full screen the task list sits beside the other tabs (mockup
+  // panel-sizes 5), so ticking a task doesn't mean leaving the evidence.
+  const tasksBeside = useSheetSizesShown() && sheetSize.size === 'full';
   const tTexts = useTranslations('actionCenter.actionTexts');
   const tSignalTexts = useTranslations('actionCenter.signalTexts');
   const tCategories = useTranslations('actionCenter.actionCategories');
   const tRegistry = useTranslations('actionCenter.registry');
+  const dotViewer = useDotViewer();
   const tTasks = useTranslations('actionCenter.actionTasks');
   const tTaskStatus = useTranslations('actionCenter.taskStatus');
   const tPriority = useTranslations('actionCenter.actionsPage.priority');
+  const locale = intlLocaleOf(useLocale());
 
   const router = useRouter();
   const [tab, setTab] = useState<DrawerTab>('overview');
@@ -184,22 +235,27 @@ export function ActionDrawer({
   const tActions = useTranslations('readOnly.actions');
   // Check now (AC-010): the task being checked, and the card's words.
   const tTaskCard = useTranslations('actionCenter.actionsPage.drawer.task');
+  const serverError = useServerErrorText();
   const missingText = useMissingText();
   const [checking, setChecking] = useState<string | null>(null);
   // Dismissed from the status select: why, first (learning A5).
   const [dismissing, setDismissing] = useState(false);
+  // Completing asks when its change went live (Proof Engine PR 2).
+  const [goingLive, setGoingLive] = useState(false);
+  const [liveBusy, setLiveBusy] = useState(false);
+  const markLive = useMarkLive(brandId);
   // The drafts written for the action's writing tasks (CE-022), once read.
   const [drafts, setDrafts] = useState<ActionDraft[]>([]);
 
-  // Whether a task can go to the brand's webhook (AC-004). Best effort: no
-  // answer is no button.
-  const [webhookReady, setWebhookReady] = useState(false);
+  // Whether a task can go to the brand's webhook (AC-004), and its host for
+  // the question first (UX-02). Best effort: no answer is no button.
+  const [webhook, setWebhook] = useState<WorkflowDestination | null>(null);
   const { canManage } = useUserRole();
   useEffect(() => {
     let cancelled = false;
-    hasActiveWebhook(brandId).then(
-      (ready) => {
-        if (!cancelled) setWebhookReady(ready);
+    getTaskWebhook(brandId).then(
+      (destination) => {
+        if (!cancelled) setWebhook(destination);
       },
       () => undefined,
     );
@@ -207,6 +263,8 @@ export function ActionDrawer({
       cancelled = true;
     };
   }, [brandId]);
+  // The task Send to webhook asks about: it goes only on Send.
+  const [askingSend, setAskingSend] = useState<{ taskId: string; text: string } | null>(null);
 
   // Traceability: a signal card jumps to the Signals page with that signal's
   // drawer open — the evidence must be one click from the action it created.
@@ -228,25 +286,32 @@ export function ActionDrawer({
       if (openId.current !== id) return null;
       setDetail(next);
       return next;
-    } catch {
-      toast.error(t('error.title'));
+    } catch (err) {
+      toast.error(serverError(err, t('error.title')));
       return null;
     }
-  }, [brandId, action, t]);
-
-  // A due date being typed, until it is saved (null: the saved one shows).
-  const [dueDraft, setDueDraft] = useState<string | null>(null);
-  const dueTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  }, [brandId, action, t, serverError]);
 
   useEffect(() => {
     openId.current = action?.id ?? null;
     setTab('overview');
     setDetail(null);
-    setDueDraft(null);
     setDrafts([]);
     if (action) void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [action?.id]);
+
+  // A run Run agent or Run with Chat just started on this action lists at
+  // once (UX-13): the drawer reads the action again.
+  useEffect(() => {
+    if (!action) return;
+    const id = action.id;
+    const onRun = (event: Event) => {
+      if ((event as CustomEvent<{ actionId?: string }>).detail?.actionId === id) void load();
+    };
+    window.addEventListener(ACTION_RUN_STARTED_EVENT, onRun);
+    return () => window.removeEventListener(ACTION_RUN_STARTED_EVENT, onRun);
+  }, [action, load]);
 
   // Read once the action shows a writing task: its buttons open the draft
   // already written rather than starting another. Best effort: without an
@@ -266,26 +331,35 @@ export function ActionDrawer({
 
   // The signals the action rests on, what they affect, their prompts' demand
   // and the Why and Goal they tell (AC-003), as the History drawer reads them.
-  const { affected, volumes, story, ready } = useActionStory(
-    brandId,
-    action,
-    detail?.signals ?? null,
-    detail?.entities ?? null,
-  );
+  // Its written title, "why" and goal in the reader's language (LOC-010).
+  const shownAction = useActionAiText([action]);
+
+  // A topic action's prompts per topic, their visibility and pages (AC maturity PR 1).
+  const targets = useActionTargets(brandId, action);
+
+  const {
+    affected,
+    story,
+    ready: storyReady,
+  } = useActionStory(action, detail?.signals ?? null, detail?.entities ?? null);
+  // Each affected prompt's Demand level; the exports wait for it.
+  const { demand, details: demandDetails, read: demandRead } = useAffectedDemand(brandId, affected);
+  const ready = storyReady && demandRead;
 
   if (!action) return null;
-  const texts = actionTexts(action, tTexts);
+  const texts = actionTexts(shownAction(action), tTexts);
   const tags = actionContextTags(action, t);
   const tabs = affected && affectedTotal(affected) > 0 ? TABS_WITH_AFFECTED : TABS;
-  // Once the detail is in, each count opens the list behind it (AC-003).
-  const chips =
-    detail && affected
-      ? affectedChips(detail.signals, affected, action.id).map((chip) => ({
-          key: chip.entity,
-          label: t(`tags.${chip.entity}`, { count: chip.count }),
-          tab: chip.tab as DrawerTab,
-        }))
-      : [];
+  // Once the detail is in, what it is about as counts, each opening the
+  // Affected tab (AC-003); signals are counted on their own tab.
+  const counts = detail && affected ? affectedCounts(affected) : null;
+  const stats = counts
+    ? STAT_ENTITIES.filter((entity) => counts[entity] > 0).map((entity) => ({
+        key: entity,
+        count: counts[entity],
+        label: t(`drawer.stats.${entity}`, { count: counts[entity] }),
+      }))
+    : [];
   const relatedKpis: string[] = action.kpiKeys.filter(isKpiKey);
   // Start now (AC-ACTION-PLAN spec §10): an open action's writing work, at the top of Overview.
   const startNow =
@@ -295,7 +369,12 @@ export function ActionDrawer({
   const startNowBlock = startNow ? (
     <StartNowBlock
       brandId={brandId}
-      action={{ id: action.id, actionNo: action.actionNo, title: texts.title }}
+      action={{
+        id: action.id,
+        actionNo: action.actionNo,
+        brandNo: action.brandNo,
+        title: texts.title,
+      }}
       work={startNow}
       drafts={drafts}
     />
@@ -323,7 +402,7 @@ export function ActionDrawer({
             ? tSend(result.error)
             : result.code && SEND_ERRORS.includes(result.code)
               ? tSend(`errors.${result.code}`)
-              : result.message,
+              : serverError(result, result.message),
         );
         return;
       }
@@ -396,8 +475,8 @@ export function ActionDrawer({
     setIsBusy(true);
     try {
       await fn();
-    } catch {
-      toast.error(t('updateFailed'));
+    } catch (err) {
+      toast.error(serverError(err, t('updateFailed')));
       setIsBusy(false);
       return false;
     }
@@ -430,22 +509,115 @@ export function ActionDrawer({
     onPatched(action.id, { ...patch, staleAt: null, updatedAt: new Date().toISOString() });
     try {
       await save();
-    } catch {
-      toast.error(t('updateFailed'));
+    } catch (err) {
+      toast.error(serverError(err, t('updateFailed')));
       onChanged();
       return;
     }
     void load();
   };
 
-  /** Saves a due date the field settled on, if it changed. */
-  const commitDueDate = (value: string) => {
-    clearTimeout(dueTimer.current);
-    setDueDraft(null);
-    const dueDate = value || null;
+  /** Saves the due date picked (null: cleared), if it changed; shown at once. */
+  const commitDueDate = (dueDate: string | null) => {
     if (dueDate === action.dueDate) return;
     void changeField({ dueDate }, () => setActionDueDate(brandId, action.id, dueDate));
   };
+
+  /** The Tasks tab's list; in Full screen it also sits beside the other tabs. */
+  const tasksSection = (detail: ActionDetail) => (
+    <section>
+      {/* Canceled tasks leave the denominator — the work was called
+                  off, so it should not hold the action short of done. */}
+      <p className="text-xs text-muted-foreground">
+        {t('drawer.tasksProgress', taskProgress(detail.tasks.map((task) => task.status)))}
+      </p>
+      <div className="mt-3 space-y-2">
+        {detail.tasks.map((task) => {
+          const method = draftMethodForTask(task.taskKey);
+          const draftWork: TaskDraftWork | undefined = method
+            ? {
+                method,
+                pages: method === 'optimize' ? actionPages(action.payload) : [],
+                drafts,
+                onStart: guard((page: string | null) => void startDraft(task.id, page), {
+                  action: tActions(method === 'optimize' ? 'optimizeContent' : 'createContent'),
+                }),
+              }
+            : undefined;
+          return (
+            <TaskRow
+              key={task.id}
+              task={task}
+              disabled={isBusy}
+              text={taskText(task, tTasks, singleTargetName(action.payload))}
+              statusLabel={tTaskStatus}
+              t={t}
+              onStatusChange={(status, skipReason) =>
+                void mutate(() => updateTaskStatus(brandId, action.id, task.id, status, skipReason))
+              }
+              onEdit={(edit) => mutate(() => updateTaskDetails(brandId, action.id, task.id, edit))}
+              onDelete={() => void mutate(() => deleteTask(brandId, action.id, task.id))}
+              send={{
+                // A content task, unless the action itself came from Content.
+                content: task.details?.type === 'content' && !opportunityId,
+                // The webhook is for admins and managers, as the server allows it.
+                webhook: canManage && webhook?.ready === true,
+                // The webhook sets off an outside workflow: it asks first (UX-02).
+                onSend: guard(
+                  (to: 'content' | 'webhook') => {
+                    const text = taskText(task, tTasks, singleTargetName(action.payload));
+                    if (to === 'webhook') setAskingSend({ taskId: task.id, text });
+                    else void sendTask(task.id, text, to);
+                  },
+                  { action: tActions('sendTasks') },
+                ),
+              }}
+              // An open task the API checks on its page (AC-010).
+              check={
+                (task.status === 'todo' || task.status === 'in_progress') &&
+                pageCheckable(task, action.kind)
+                  ? {
+                      onCheck: guard(() => void checkTask(task.id), {
+                        action: tActions('checkTasks'),
+                      }),
+                      busy: checking === task.id,
+                    }
+                  : undefined
+              }
+              draftWork={draftWork}
+            />
+          );
+        })}
+      </div>
+      <AddTaskForm
+        disabled={isBusy}
+        t={t}
+        onAdd={(title) => void mutate(() => addTask(brandId, action.id, title))}
+      />
+      {/* Written from the action's evidence (AC-004): not for an
+                  action a person sent, which carries its own, nor a closed one;
+                  nor a bridge links action, whose tasks are its pairs', nor a
+                  product pages action, whose tasks are its plan's. */}
+      {taskWriterEnabled() &&
+        action.kind !== 'prompt_improve' &&
+        action.kind !== 'bridge_links' &&
+        action.kind !== 'product_pages_optimize' &&
+        !opportunityId &&
+        action.status !== 'completed' &&
+        action.status !== 'dismissed' &&
+        detail.signals.length > 0 && (
+          <RegenerateTasks
+            actionId={action.id}
+            disabled={isBusy}
+            onBusyChange={setIsBusy}
+            onDone={async () => {
+              await load();
+              onChanged();
+            }}
+          />
+        )}
+    </section>
+  );
 
   return (
     <Sheet open={Boolean(action)} onOpenChange={onOpenChange}>
@@ -460,37 +632,105 @@ export function ActionDrawer({
           }
         />
       )}
-      <SheetContent className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
-        {/* pt-3: the top row's buttons line up with the sheet's close button. */}
-        <SheetHeader className="border-b px-6 pt-3 pb-4 pr-12">
-          {/* One row at 1024px too (W2-17): beside Run agent the action's number
-              alone, its "Action ID" label kept for hover and screen readers. */}
-          <div className="group/top flex flex-wrap items-center gap-2 text-xs">
+      {action && (
+        <WentLiveDialog
+          open={goingLive}
+          onOpenChange={setGoingLive}
+          busy={liveBusy}
+          defaults={{
+            changeType: liveChangeTypeOf(
+              (detail?.tasks ?? []).map((task) => task.details?.type ?? null),
+            ),
+            url: livePageOf(
+              detail?.entities,
+              (detail?.tasks ?? []).map((task) => task.details?.url ?? null),
+            ),
+            targetPrompts: liveTargetPrompts(
+              action.payload,
+              detail?.entities,
+              targets?.promptCount,
+            ),
+          }}
+          onSkip={() => {
+            setGoingLive(false);
+            void changeField({ status: 'completed' }, () =>
+              updateActionStatus(brandId, action.id, 'completed'),
+            );
+          }}
+          onStart={async (input) => {
+            setLiveBusy(true);
+            const measured = await markLive(action.id, input);
+            setLiveBusy(false);
+            if (!measured) return;
+            setGoingLive(false);
+            void changeField({ status: 'completed' }, () =>
+              updateActionStatus(brandId, action.id, 'completed'),
+            );
+          }}
+        />
+      )}
+      <TaskWebhookDialog
+        open={askingSend !== null}
+        host={webhook?.host ?? null}
+        onCancel={() => setAskingSend(null)}
+        onConfirm={() => {
+          const asked = askingSend;
+          setAskingSend(null);
+          if (asked) void sendTask(asked.taskId, asked.text, 'webhook');
+        }}
+      />
+      <SheetContent
+        style={sheetSize.style}
+        className={cn(
+          'flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl',
+          sheetSize.className,
+        )}
+      >
+        <PanelSizeButtons size={sheetSize.size} onResize={sheetSize.resize} />
+        {/* pt-3: the top row lines up with the sheet's close button. */}
+        <SheetHeader className="border-b px-6 pt-3 pb-4 pe-12 min-[760px]:pe-36">
+          {/* One quiet line (UX: drawer mockup 1): kind, priority and the
+              action's number; Run agent, Copy Data, Export and its previous
+              number sit in the ⋯ menu, so the title comes first. Do it for me
+              sits beside it, on an action a ready-made agent fits. */}
+          <div className="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
             <Badge variant="outline" className="text-[10px]">
               {tCategories(action.category)}
             </Badge>
-            {action.priorityScore !== null && (
-              <PriorityBadge score={action.priorityScore} level={action.priorityLevel} />
-            )}
-            <div className="ml-auto flex items-center gap-2">
-              <RunAgentButton action={action} title={texts.title} variant="drawer" />
-              <ActionExportButtons
-                action={action}
-                detail={ready ? detail : null}
-                affected={affected}
-                volumes={volumes}
-                story={story}
-              />
+            {action.priorityScore !== null && action.priorityLevel !== null && (
               <span
-                className="whitespace-nowrap text-muted-foreground"
-                title={`${t('drawer.actionId')}: AC-${action.actionNo}`}
+                data-priority-line=""
+                title={
+                  action.priorityReason?.confidence
+                    ? priorityConfidenceText(action.priorityReason.confidence, tPriority)
+                    : undefined
+                }
               >
-                <span className="group-has-[[data-run-agent]]/top:sr-only">
-                  {t('drawer.actionId')}:{' '}
-                </span>
-                AC-{action.actionNo}
+                {t.rich('drawer.priorityLine', {
+                  score: action.priorityScore,
+                  level: tPriority(`levels.${action.priorityLevel}`),
+                  b: (chunks) => (
+                    <b className="font-semibold text-foreground tabular-nums">{chunks}</b>
+                  ),
+                })}
               </span>
-            </div>
+            )}
+            <span
+              className="whitespace-nowrap"
+              title={`${t('drawer.actionId')}: ${actionCode(action)}`}
+            >
+              <span aria-hidden>· </span>
+              <span className="sr-only">{t('drawer.actionId')}: </span>
+              {actionCode(action)}
+            </span>
+            <ActionMoreMenu
+              action={action}
+              title={texts.title}
+              detail={ready ? detail : null}
+              affected={affected}
+              demand={demand}
+              story={story}
+            />
           </div>
           <div className="flex items-start gap-3">
             <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border bg-muted/40">
@@ -501,71 +741,74 @@ export function ActionDrawer({
               />
             </div>
             <div className="min-w-0">
-              <SheetTitle>{texts.title}</SheetTitle>
+              <SheetTitle className="flex items-center gap-2 text-base">
+                {texts.title}
+                <PageDot
+                  dot={pickDot(
+                    actionDots(action, action.dotFacts, localDay(new Date())),
+                    dotViewer,
+                  )}
+                />
+              </SheetTitle>
               <SheetDescription>
                 {ready ? (story?.why ?? texts.description) : null}
               </SheetDescription>
             </div>
           </div>
-          <div className="flex flex-wrap gap-1">
-            {chips.length > 0
-              ? chips.map((chip) => (
-                  <Badge
-                    key={chip.key}
-                    variant="outline"
-                    className="cursor-pointer text-[10px] hover:bg-muted"
-                    render={<button type="button" onClick={() => setTab(chip.tab)} />}
-                  >
-                    {chip.label}
-                  </Badge>
-                ))
-              : tags.map((tag) => (
+          {/* What it is about, as counts (mockup 3): each opens the list behind it. */}
+          {stats.length > 0 ? (
+            <div className="grid grid-cols-3 gap-2" data-drawer-stats="">
+              {stats.map((stat) => (
+                <button
+                  key={stat.key}
+                  type="button"
+                  onClick={() => setTab('affected')}
+                  className="rounded-md bg-muted/60 px-3 py-2 text-start transition-colors hover:bg-muted"
+                >
+                  <span className="block text-lg font-semibold leading-tight tabular-nums">
+                    {stat.count}
+                  </span>
+                  <span className="block truncate text-[11px] text-muted-foreground">
+                    {stat.label}
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            !detail &&
+            tags.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {tags.map((tag) => (
                   <Badge key={tag} variant="outline" className="text-[10px]">
                     {tag}
                   </Badge>
                 ))}
-            <RemovedNote payload={action.payload ?? {}} />
-            {isStale(action) && <StalePill />}
-          </div>
-        </SheetHeader>
-
-        {isStale(action) && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-amber-500/30 bg-amber-500/10 px-6 py-2.5 text-xs">
-            <p className="min-w-0 flex-1 text-amber-700 dark:text-amber-400">
-              {t('stale.notice', { days: STALE_AFTER_DAYS })}
-            </p>
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-7 text-xs"
-              onClick={guard(
-                () =>
-                  void changeField({ staleAt: null }, () => keepActionRelevant(brandId, action.id)),
-                { action: tActions('changeActionStatus') },
-              )}
-            >
-              {t('stale.keep')}
-            </Button>
-          </div>
-        )}
-
-        {/* Who has it, where it stands and by when: ahead of the tabs, so they
-            read and change without scrolling past the content. */}
-        <div className="grid gap-3 border-b px-6 py-3 sm:grid-cols-3">
-          <div>
-            <Label htmlFor="action-drawer-status" className="text-xs text-muted-foreground">
-              {t('drawer.statusLabel')}
-            </Label>
+              </div>
+            )
+          )}
+          <RemovedNote
+            action={action}
+            onReplanned={async () => {
+              await load();
+              onChanged();
+            }}
+          />
+          {/* Who has it, where it stands and by when (mockup 4): small chips
+              on one line that open the same choices. */}
+          <div className="flex flex-wrap items-center gap-1.5" data-drawer-fields="">
             <Select
               value={action.status}
               onValueChange={guard(
                 (value: string | null) =>
-                  // Dismissing asks why first (learning A5).
+                  // Dismissing asks why first (learning A5); completing, when
+                  // its change went live, so it can be measured.
                   value === 'dismissed'
                     ? setDismissing(true)
-                    : void changeField({ status: value as ActionStatus }, () =>
-                        updateActionStatus(brandId, action.id, value as ActionStatus),
-                      ),
+                    : value === 'completed' && action.status !== 'completed'
+                      ? setGoingLive(true)
+                      : void changeField({ status: value as ActionStatus }, () =>
+                          updateActionStatus(brandId, action.id, value as ActionStatus),
+                        ),
                 { action: tActions('changeActionStatus') },
               )}
               items={ACTION_STATUSES.map((status) => ({
@@ -573,7 +816,14 @@ export function ActionDrawer({
                 label: t(`status.${status}`),
               }))}
             >
-              <SelectTrigger id="action-drawer-status" className="mt-1 h-8 w-full text-xs">
+              <SelectTrigger
+                id="action-drawer-status"
+                size="sm"
+                aria-label={t('drawer.statusLabel')}
+                title={t('drawer.statusLabel')}
+                className={CHIP}
+              >
+                <CircleDot aria-hidden className="size-3 text-muted-foreground" />
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -584,11 +834,6 @@ export function ActionDrawer({
                 ))}
               </SelectContent>
             </Select>
-          </div>
-          <div>
-            <Label htmlFor="action-drawer-assignee" className="text-xs text-muted-foreground">
-              {t('drawer.assignee')}
-            </Label>
             <Select
               value={action.assignee?.id ?? 'unassigned'}
               onValueChange={guard(
@@ -608,7 +853,14 @@ export function ActionDrawer({
                 })),
               ]}
             >
-              <SelectTrigger id="action-drawer-assignee" className="mt-1 h-8 w-full text-xs">
+              <SelectTrigger
+                id="action-drawer-assignee"
+                size="sm"
+                aria-label={t('drawer.assignee')}
+                title={t('drawer.assignee')}
+                className={CHIP}
+              >
+                <UserRound aria-hidden className="size-3 text-muted-foreground" />
                 <SelectValue placeholder={t('drawer.assignTo')} />
               </SelectTrigger>
               <SelectContent>
@@ -620,392 +872,405 @@ export function ActionDrawer({
                 ))}
               </SelectContent>
             </Select>
-          </div>
-          <div>
-            <Label htmlFor="action-drawer-due-date" className="text-xs text-muted-foreground">
-              {t('drawer.dueDate')}
-            </Label>
-            <Input
+            {/* The app's own date picker, in its language (UX audit AC-25). */}
+            <DatePicker
               id="action-drawer-due-date"
-              type="date"
-              className="mt-1 h-8 text-xs"
+              aria-label={t('drawer.dueDate')}
+              className={cn(CHIP, 'w-auto')}
               min={DUE_DATE_MIN}
               max={DUE_DATE_MAX}
-              value={dueDraft ?? action.dueDate ?? ''}
-              onChange={guard(
-                (e: React.ChangeEvent<HTMLInputElement>) => {
-                  const { value, validity } = e.target;
-                  setDueDraft(value);
-                  clearTimeout(dueTimer.current);
-                  // Cleared, or a whole date in range: saved once it settles.
-                  if (validity.valid) {
-                    dueTimer.current = setTimeout(() => commitDueDate(value), DUE_DATE_SETTLE_MS);
-                  }
-                },
-                { action: tActions('setDueDate') },
-              )}
-              onBlur={(e) => {
-                if (dueDraft === null) return;
-                // Leaving the field saves what it holds now; a half-typed or
-                // out-of-range date goes back to the saved one.
-                if (e.target.validity.valid) commitDueDate(e.target.value);
-                else {
-                  clearTimeout(dueTimer.current);
-                  setDueDraft(null);
-                }
-              }}
+              clearable
+              placeholder={t('drawer.addDueDate')}
+              value={action.dueDate ?? null}
+              onChange={guard((day: string | null) => commitDueDate(day), {
+                action: tActions('setDueDate'),
+              })}
             />
           </div>
-        </div>
+          {/* Stale (mockup 5): one sentence, keep it or dismiss it. */}
+          {isStale(action) && (
+            <div
+              data-stale-notice=""
+              className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs"
+            >
+              <p
+                className="flex min-w-0 flex-1 items-center gap-1.5 text-amber-700 dark:text-amber-400"
+                title={t('stale.hint', { days: STALE_AFTER_DAYS })}
+              >
+                <Clock aria-hidden className="size-3.5 shrink-0" />
+                {t('stale.notice', { days: STALE_AFTER_DAYS })}
+              </p>
+              <div className="flex items-center gap-1.5">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-6 text-xs"
+                  title={t('stale.keepHint')}
+                  onClick={guard(
+                    () =>
+                      void changeField({ staleAt: null }, () =>
+                        keepActionRelevant(brandId, action.id),
+                      ),
+                    { action: tActions('changeActionStatus') },
+                  )}
+                >
+                  {t('stale.keep')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-6 text-xs"
+                  onClick={guard(() => setDismissing(true), {
+                    action: tActions('changeActionStatus'),
+                  })}
+                >
+                  {t('stale.dismiss')}
+                </Button>
+              </div>
+            </div>
+          )}
+        </SheetHeader>
 
         <nav className="flex gap-4 border-b px-6" aria-label={t('table.action')}>
-          {tabs.map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              aria-current={tab === key ? 'page' : undefined}
-              className={cn(
-                '-mb-px border-b-2 py-2 text-xs font-medium transition-colors',
-                tab === key
-                  ? 'border-foreground text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {t(`drawer.tabs.${key}`)}
-              {key === 'tasks' && detail ? ` (${detail.tasks.length})` : ''}
-              {key === 'affected' && affected ? ` (${affectedTotal(affected)})` : ''}
-            </button>
-          ))}
+          {tabs
+            .filter((key) => !(tasksBeside && key === 'tasks'))
+            .map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                aria-current={tab === key ? 'page' : undefined}
+                className={cn(
+                  '-mb-px border-b-2 py-2 text-xs font-medium transition-colors',
+                  tab === key
+                    ? 'border-foreground text-foreground'
+                    : 'border-transparent text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {key === 'tasks' && detail
+                  ? // Progress, not only how many (mockup: "Tasks 0/8").
+                    t(
+                      'drawer.tabs.tasksProgress',
+                      taskProgress(detail.tasks.map((task) => task.status)),
+                    )
+                  : t(`drawer.tabs.${key}`)}
+                {key === 'affected' && affected ? ` (${affectedTotal(affected)})` : ''}
+                {key === 'signals' && detail && detail.signals.length > 0
+                  ? ` (${detail.signals.length})`
+                  : ''}
+              </button>
+            ))}
         </nav>
 
-        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-4 text-sm">
-          {!detail || !ready ? (
-            <div className="space-y-3">
-              {[0, 1, 2].map((i) => (
-                <Skeleton key={i} className="h-16 w-full" />
-              ))}
-            </div>
-          ) : tab === 'overview' ? (
-            <>
-              {(play || startNow) && (
-                <>
-                  {play ? <PlaySection play={play}>{startNowBlock}</PlaySection> : startNowBlock}
-                  <Separator />
-                </>
-              )}
-              {action.priorityReason && (
-                <>
-                  <section>
-                    <p className="text-xs font-medium text-muted-foreground">{t('priority.why')}</p>
-                    <p className="mt-1">{priorityReasonText(action.priorityReason, tPriority)}</p>
-                    {action.priorityReason.confidence && (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {priorityConfidenceText(action.priorityReason.confidence, tPriority)}
-                      </p>
-                    )}
-                  </section>
-                  <Separator />
-                </>
-              )}
-              <section>
-                <p className="text-xs font-medium text-muted-foreground">{t('drawer.why')}</p>
-                <p className="mt-1">{story?.why ?? texts.description}</p>
-                {detail.signals.length > 0 && (
-                  <SupportingSignals
-                    actionId={action.id}
-                    signals={detail.signals}
-                    onOpenSignal={openSignal}
-                    onShowAll={() => setTab('signals')}
-                  />
+        <div className="flex min-h-0 flex-1">
+          <div className="min-w-0 flex-1 space-y-5 overflow-y-auto px-6 py-4 text-sm">
+            {!detail || !ready ? (
+              <div className="space-y-3">
+                {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} className="h-16 w-full" />
+                ))}
+              </div>
+            ) : tab === 'overview' || (tab === 'tasks' && tasksBeside) ? (
+              <>
+                {/* What its shipped change did (Proof Engine PR 3): the outcome first. */}
+                {detail.proof && (
+                  <>
+                    <ProofCard proof={detail.proof} revenue={detail.proofRevenue ?? null} />
+                    <Separator />
+                  </>
                 )}
-              </section>
-              <Separator />
-              <section>
-                <p className="text-xs font-medium text-muted-foreground">{t('drawer.goal')}</p>
-                <p className="mt-1">
-                  {story?.goal ?? actionGoal(action.kind, tTexts, action.payload)}
-                </p>
-              </section>
-              <Separator />
-              <section>
-                <p className="text-xs font-medium text-muted-foreground">{t('drawer.kpis')}</p>
-                {detail.kpis.filter((kpi) => relatedKpis.includes(kpi.kpiKey)).length > 0 ? (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {detail.kpis
-                      .filter((kpi) => relatedKpis.includes(kpi.kpiKey) && isKpiKey(kpi.kpiKey))
-                      .map((kpi) => (
-                        <div key={kpi.kpiKey} className="rounded-md border px-3 py-2">
-                          <p className="text-xs font-medium">{tRegistry(`${kpi.kpiKey}.name`)}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {t('drawer.kpiTarget', { target: kpi.target })}
-                          </p>
-                        </div>
-                      ))}
-                  </div>
-                ) : (
-                  <p className="mt-1 text-xs text-muted-foreground">{t('drawer.noKpis')}</p>
+                {/* A closed action's result, as History's drawer showed it (unified work). */}
+                {(action.status === 'completed' || action.status === 'dismissed') && (
+                  <>
+                    <ActionResultSection brandId={brandId} actionId={action.id} />
+                    <Separator />
+                  </>
                 )}
-              </section>
-              {/* What a person sent the action from; a detected action's
-                  evidence is its supporting signals, above. */}
-              {action.kind === 'prompt_improve' ? (
-                <>
-                  <Separator />
-                  {detail.positionOutcome && (
-                    <>
-                      <ImproveOutcomeCard
-                        outcome={detail.positionOutcome}
-                        labels={improvePlatformLabels(action.payload)}
-                      />
-                      <Separator />
-                    </>
+                {(play || startNow) && (
+                  <>
+                    {play ? <PlaySection play={play}>{startNowBlock}</PlaySection> : startNowBlock}
+                    <Separator />
+                  </>
+                )}
+                {detail.runs && detail.runs.length > 0 && (
+                  <>
+                    <ActionRunsSection runs={detail.runs} />
+                    <Separator />
+                  </>
+                )}
+                {/* What happened (mockup 7): why it ranks where it does and the
+                  signals behind it, in one place. The Why itself is under the
+                  title, so it isn't said twice. */}
+                {(action.priorityReason || detail.signals.length > 0) && (
+                  <>
+                    <section>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          {t('drawer.whatHappened')}
+                        </p>
+                        <LowConfidenceTag confidence={action.priorityReason?.confidence} />
+                      </div>
+                      {action.priorityReason && (
+                        <p className="mt-1">
+                          {priorityReasonText(action.priorityReason, tPriority)}
+                        </p>
+                      )}
+                      {detail.signals.length > 0 ? (
+                        <SupportingSignals
+                          actionId={action.id}
+                          signals={detail.signals}
+                          onOpenSignal={openSignal}
+                          onShowAll={() => setTab('signals')}
+                        />
+                      ) : null}
+                    </section>
+                    <Separator />
+                  </>
+                )}
+                {targets && targets.topics.length > 0 && (
+                  <>
+                    <TopicTargetsSummary targets={targets} onShowAll={() => setTab('affected')} />
+                    <Separator />
+                  </>
+                )}
+                <section>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t('drawer.doneWhen')}
+                  </p>
+                  <p className="mt-1">
+                    {story?.goal ?? actionGoal(action.kind, tTexts, shownAction(action).payload)}
+                  </p>
+                  {/* A passed goal date is said, never moved (UX audit AC-21, D9). */}
+                  {goalDatePassed(story, action.status) && (
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-amber-700 dark:text-amber-400">
+                      <span className="font-medium">{t('drawer.goalPassed')}</span>
+                      <button
+                        type="button"
+                        className="underline underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300"
+                        onClick={() => {
+                          const field = document.getElementById(
+                            'action-drawer-due-date',
+                          ) as HTMLInputElement | null;
+                          field?.focus();
+                          try {
+                            field?.showPicker?.();
+                          } catch {
+                            // Not every browser opens the picker on request; the field has focus.
+                          }
+                        }}
+                      >
+                        {t('drawer.setNewDate')}
+                      </button>
+                    </p>
                   )}
-                  <ImproveContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'topic_competitor_gap' ? (
-                <>
-                  <Separator />
-                  <TopicGapContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'topic_opportunity' ? (
-                <>
-                  <Separator />
-                  <TopicOpportunityContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'mention_review' ? (
-                <>
-                  <Separator />
-                  <MentionReviewContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'traffic_pages' ? (
-                <>
-                  <Separator />
-                  <TrafficPagesContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'content_draft' ? (
-                <>
-                  <Separator />
-                  <ContentDraftContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'shopping_links' ? (
-                <>
-                  <Separator />
-                  <ShoppingLinksContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'business_hub_setup' || action.kind === 'business_hub_numbers' ? (
-                <>
-                  <Separator />
-                  <BusinessHubContext
-                    payload={action.payload ?? {}}
-                    reminder={action.kind === 'business_hub_numbers'}
-                  />
-                </>
-              ) : action.kind === 'bridge_links' ? (
-                <>
-                  <Separator />
-                  <BridgeLinksContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'product_pages_optimize' ? (
-                <>
-                  <Separator />
-                  <ProductPagesContext
-                    payload={action.payload ?? {}}
-                    brandId={brandId}
-                    actionId={action.id}
-                    editable={action.status !== 'completed' && action.status !== 'dismissed'}
-                    onChanged={async () => {
-                      await load();
-                      onChanged();
-                    }}
-                  />
-                </>
-              ) : action.kind === 'audit_page' ? (
-                <>
-                  <Separator />
-                  <AuditPageContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'chat_finding' ? (
-                <>
-                  <Separator />
-                  <ChatFindingContext
-                    payload={action.payload ?? {}}
-                    chatHref={detail.chatHref ?? null}
-                  />
-                </>
-              ) : opportunityId ? (
-                <>
-                  <Separator />
-                  <OpportunityContext
-                    opportunityId={opportunityId}
-                    pageUrls={action.payload?.assetKey ? opportunityPages : undefined}
-                  />
-                </>
-              ) : null}
-            </>
-          ) : tab === 'affected' && affected ? (
-            <AffectedTab affected={affected} volumes={volumes} />
-          ) : tab === 'tasks' ? (
-            <section>
-              {/* Canceled tasks leave the denominator — the work was called
-                  off, so it should not hold the action short of done. */}
-              <p className="text-xs text-muted-foreground">
-                {t('drawer.tasksProgress', taskProgress(detail.tasks.map((task) => task.status)))}
-              </p>
-              <div className="mt-3 space-y-2">
-                {detail.tasks.map((task) => {
-                  const method = draftMethodForTask(task.taskKey);
-                  const draftWork: TaskDraftWork | undefined = method
-                    ? {
-                        method,
-                        pages: method === 'optimize' ? actionPages(action.payload) : [],
-                        drafts,
-                        onStart: guard((page: string | null) => void startDraft(task.id, page), {
-                          action: tActions(
-                            method === 'optimize' ? 'optimizeContent' : 'createContent',
-                          ),
-                        }),
-                      }
-                    : undefined;
-                  return (
-                    <TaskRow
-                      key={task.id}
-                      task={task}
-                      disabled={isBusy}
-                      text={taskText(task, tTasks)}
-                      statusLabel={tTaskStatus}
-                      t={t}
-                      onStatusChange={(status, skipReason) =>
-                        void mutate(() =>
-                          updateTaskStatus(brandId, action.id, task.id, status, skipReason),
-                        )
-                      }
-                      onEdit={(edit) =>
-                        mutate(() => updateTaskDetails(brandId, action.id, task.id, edit))
-                      }
-                      onDelete={() => void mutate(() => deleteTask(brandId, action.id, task.id))}
-                      send={{
-                        // A content task, unless the action itself came from Content.
-                        content: task.details?.type === 'content' && !opportunityId,
-                        // The webhook is for admins and managers, as the server allows it.
-                        webhook: canManage && webhookReady,
-                        onSend: guard(
-                          (to: 'content' | 'webhook') =>
-                            void sendTask(task.id, taskText(task, tTasks), to),
-                          { action: tActions('sendTasks') },
-                        ),
-                      }}
-                      // An open task the API checks on its page (AC-010).
-                      check={
-                        (task.status === 'todo' || task.status === 'in_progress') &&
-                        pageCheckable(task, action.kind)
-                          ? {
-                              onCheck: guard(() => void checkTask(task.id), {
-                                action: tActions('checkTasks'),
-                              }),
-                              busy: checking === task.id,
-                            }
-                          : undefined
-                      }
-                      draftWork={draftWork}
+                </section>
+                <Separator />
+                <section>
+                  <p className="text-xs font-medium text-muted-foreground">{t('drawer.kpis')}</p>
+                  {detail.kpis.filter((kpi) => relatedKpis.includes(kpi.kpiKey)).length > 0 ? (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {detail.kpis
+                        .filter((kpi) => relatedKpis.includes(kpi.kpiKey) && isKpiKey(kpi.kpiKey))
+                        .map((kpi) => (
+                          <div key={kpi.kpiKey} className="rounded-md border px-3 py-2">
+                            <p className="text-xs font-medium">{tRegistry(`${kpi.kpiKey}.name`)}</p>
+                            {/* The brand's monthly goal, said so (AC-22, D11). */}
+                            <p className="text-xs text-muted-foreground">
+                              {t('drawer.kpiBrandGoal', {
+                                target: brandGoalText(kpi.kpiKey, kpi.target),
+                                timeframe: kpi.timeframe,
+                              })}
+                            </p>
+                          </div>
+                        ))}
+                    </div>
+                  ) : (
+                    <p className="mt-1 text-xs text-muted-foreground">{t('drawer.noKpis')}</p>
+                  )}
+                </section>
+                {/* What a person sent the action from; a detected action's
+                  evidence is its supporting signals, above. */}
+                {action.kind === 'prompt_improve' ? (
+                  <>
+                    <Separator />
+                    {detail.positionOutcome && (
+                      <>
+                        <ImproveOutcomeCard
+                          outcome={detail.positionOutcome}
+                          labels={improvePlatformLabels(action.payload)}
+                        />
+                        <Separator />
+                      </>
+                    )}
+                    <ImproveContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'topic_competitor_gap' ? (
+                  <>
+                    <Separator />
+                    <TopicGapContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'topic_opportunity' ? (
+                  <>
+                    <Separator />
+                    <TopicOpportunityContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'mention_review' ? (
+                  <>
+                    <Separator />
+                    <MentionReviewContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'traffic_pages' ? (
+                  <>
+                    <Separator />
+                    <TrafficPagesContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'content_draft' ? (
+                  <>
+                    <Separator />
+                    <ContentDraftContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'shopping_links' ? (
+                  <>
+                    <Separator />
+                    <ShoppingLinksContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'business_hub_setup' ||
+                  action.kind === 'business_hub_numbers' ? (
+                  <>
+                    <Separator />
+                    <BusinessHubContext
+                      payload={action.payload ?? {}}
+                      reminder={action.kind === 'business_hub_numbers'}
                     />
+                  </>
+                ) : action.kind === 'bridge_links' ? (
+                  <>
+                    <Separator />
+                    <BridgeLinksContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'product_pages_optimize' ? (
+                  <>
+                    <Separator />
+                    <ProductPagesContext
+                      payload={action.payload ?? {}}
+                      brandId={brandId}
+                      actionId={action.id}
+                      editable={action.status !== 'completed' && action.status !== 'dismissed'}
+                      onChanged={async () => {
+                        await load();
+                        onChanged();
+                      }}
+                    />
+                  </>
+                ) : action.kind === 'audit_page' ? (
+                  <>
+                    <Separator />
+                    <AuditPageContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'chat_finding' ? (
+                  <>
+                    <Separator />
+                    <ChatFindingContext
+                      payload={action.payload ?? {}}
+                      chatHref={detail.chatHref ?? null}
+                    />
+                  </>
+                ) : opportunityId ? (
+                  <>
+                    <Separator />
+                    <OpportunityContext
+                      opportunityId={opportunityId}
+                      pageUrls={action.payload?.assetKey ? opportunityPages : undefined}
+                    />
+                  </>
+                ) : null}
+              </>
+            ) : tab === 'affected' && affected ? (
+              <AffectedTab affected={affected} demand={demandDetails} targets={targets} />
+            ) : tab === 'tasks' && !tasksBeside ? (
+              tasksSection(detail)
+            ) : tab === 'signals' ? (
+              <section className="space-y-2">
+                {detail.signals.length === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    {action.kind === 'prompt_improve'
+                      ? t('drawer.noSignalsImprove')
+                      : action.kind === 'topic_competitor_gap'
+                        ? t('drawer.noSignalsTopicGap')
+                        : action.kind === 'topic_opportunity'
+                          ? t('drawer.noSignalsTopicOpportunity')
+                          : action.kind === 'mention_review'
+                            ? t('drawer.noSignalsMentionReview')
+                            : action.kind === 'traffic_pages'
+                              ? t('drawer.noSignalsTrafficPages')
+                              : action.kind === 'audit_page'
+                                ? t('drawer.noSignalsAuditPage')
+                                : action.kind === 'shopping_links'
+                                  ? t('drawer.noSignalsShoppingLinks')
+                                  : action.kind === 'chat_finding'
+                                    ? action.payload?.source === 'manual'
+                                      ? t('drawer.noSignalsManual')
+                                      : t('drawer.noSignalsChat')
+                                    : action.kind === 'business_hub_setup'
+                                      ? t('drawer.noSignalsBusinessHub')
+                                      : action.kind === 'business_hub_numbers'
+                                        ? t('drawer.noSignalsBusinessHubNumbers')
+                                        : opportunityId
+                                          ? t('drawer.noSignalsOpportunity')
+                                          : t('drawer.noSignals')}
+                  </p>
+                )}
+                {detail.signals.map((signal) => {
+                  const st = signalTexts(signal, tSignalTexts);
+                  return (
+                    <button
+                      key={signal.id}
+                      type="button"
+                      onClick={() => openSignal(signal.id)}
+                      className="block w-full rounded-md border px-3 py-2 text-start transition-colors hover:bg-muted/40"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="truncate text-xs font-medium">{st.title}</p>
+                        <SignalStatusBadge
+                          status={signal.status}
+                          superseded={isSuperseded(signal)}
+                        />
+                      </div>
+                      <p className="truncate text-xs text-muted-foreground">{st.description}</p>
+                    </button>
                   );
                 })}
-              </div>
-              <AddTaskForm
-                disabled={isBusy}
-                t={t}
-                onAdd={(title) => void mutate(() => addTask(brandId, action.id, title))}
-              />
-              {/* Written from the action's evidence (AC-004): not for an
-                  action a person sent, which carries its own, nor a closed one;
-                  nor a bridge links action, whose tasks are its pairs', nor a
-                  product pages action, whose tasks are its plan's. */}
-              {taskWriterEnabled() &&
-                action.kind !== 'prompt_improve' &&
-                action.kind !== 'bridge_links' &&
-                action.kind !== 'product_pages_optimize' &&
-                !opportunityId &&
-                action.status !== 'completed' &&
-                action.status !== 'dismissed' &&
-                detail.signals.length > 0 && (
-                  <RegenerateTasks
-                    actionId={action.id}
-                    disabled={isBusy}
-                    onBusyChange={setIsBusy}
-                    onDone={async () => {
-                      await load();
-                      onChanged();
-                    }}
-                  />
-                )}
-            </section>
-          ) : tab === 'signals' ? (
-            <section className="space-y-2">
-              {detail.signals.length === 0 && (
-                <p className="text-xs text-muted-foreground">
-                  {action.kind === 'prompt_improve'
-                    ? t('drawer.noSignalsImprove')
-                    : action.kind === 'topic_competitor_gap'
-                      ? t('drawer.noSignalsTopicGap')
-                      : action.kind === 'topic_opportunity'
-                        ? t('drawer.noSignalsTopicOpportunity')
-                        : action.kind === 'mention_review'
-                          ? t('drawer.noSignalsMentionReview')
-                          : action.kind === 'traffic_pages'
-                            ? t('drawer.noSignalsTrafficPages')
-                            : action.kind === 'audit_page'
-                              ? t('drawer.noSignalsAuditPage')
-                              : action.kind === 'shopping_links'
-                                ? t('drawer.noSignalsShoppingLinks')
-                                : action.kind === 'chat_finding'
-                                  ? t('drawer.noSignalsChat')
-                                  : action.kind === 'business_hub_setup'
-                                    ? t('drawer.noSignalsBusinessHub')
-                                    : action.kind === 'business_hub_numbers'
-                                      ? t('drawer.noSignalsBusinessHubNumbers')
-                                      : opportunityId
-                                        ? t('drawer.noSignalsOpportunity')
-                                        : t('drawer.noSignals')}
-                </p>
-              )}
-              {detail.signals.map((signal) => {
-                const st = signalTexts(signal, tSignalTexts);
-                return (
-                  <button
-                    key={signal.id}
-                    type="button"
-                    onClick={() => openSignal(signal.id)}
-                    className="block w-full rounded-md border px-3 py-2 text-left transition-colors hover:bg-muted/40"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-xs font-medium">{st.title}</p>
-                      <SignalStatusBadge status={signal.status} superseded={isSuperseded(signal)} />
+              </section>
+            ) : (
+              <section className="space-y-3">
+                {detail.events.map((event) => (
+                  <div key={event.id} className="flex gap-3">
+                    <div className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/50" />
+                    <div>
+                      <p className="text-xs font-medium">{actionEventText(event, t, tTasks)}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(event.createdAt).toLocaleDateString(locale, {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: 'numeric',
+                          minute: '2-digit',
+                        })}
+                      </p>
                     </div>
-                    <p className="truncate text-xs text-muted-foreground">{st.description}</p>
-                  </button>
-                );
-              })}
-            </section>
-          ) : (
-            <section className="space-y-3">
-              {detail.events.map((event) => (
-                <div key={event.id} className="flex gap-3">
-                  <div className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/50" />
-                  <div>
-                    <p className="text-xs font-medium">{actionEventText(event, t, tTasks)}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(event.createdAt).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        hour: 'numeric',
-                        minute: '2-digit',
-                      })}
-                    </p>
                   </div>
-                </div>
-              ))}
-            </section>
+                ))}
+              </section>
+            )}
+          </div>
+          {tasksBeside && detail && ready && (
+            <aside
+              data-slot="tasks-beside"
+              aria-label={t('drawer.tabs.tasks')}
+              className="w-[420px] shrink-0 space-y-3 overflow-y-auto border-s px-6 py-4 text-sm"
+            >
+              <h3 className="text-sm font-semibold">{t('drawer.tabs.tasks')}</h3>
+              {tasksSection(detail)}
+            </aside>
           )}
         </div>
       </SheetContent>
@@ -1093,7 +1358,7 @@ function TaskRow({
           onClick={() => !editing && setOpen((current) => !current)}
           aria-expanded={open}
           title={open ? t('drawer.task.hideDetails') : t('drawer.task.showDetails')}
-          className="flex min-w-0 flex-1 items-start gap-1 rounded px-1 py-1 text-left text-sm leading-snug hover:bg-muted/60"
+          className="flex min-w-0 flex-1 items-start gap-1 rounded px-1 py-1 text-start text-sm leading-snug hover:bg-muted/60"
         >
           <ChevronRight
             className={cn(
@@ -1276,7 +1541,7 @@ function AddTaskForm({
         onClick={guard(() => setDraft(''), { action: tActions('addTasks') })}
         className="mt-3 h-8 w-full text-xs"
       >
-        <Plus className="mr-1.5 h-3.5 w-3.5" />
+        <Plus className="me-1.5 h-3.5 w-3.5" />
         {t('drawer.addTask')}
       </Button>
     );
@@ -1328,6 +1593,108 @@ function AddTaskForm({
       >
         {t('drawer.addTaskCancel')}
       </Button>
+    </div>
+  );
+}
+
+/**
+ * The header's ⋯ menu (mockup 1): Run agent, Copy Data, Export CSV and Excel,
+ * and the number the action had before, in one place rather than a row of
+ * buttons ahead of the title. Run agent opens its picker under the menu's
+ * button; Copy Data its dialog.
+ */
+function ActionMoreMenu({
+  action,
+  title,
+  detail,
+  affected,
+  demand,
+  story,
+}: {
+  action: ActionItem;
+  title: string;
+  detail: ActionDetail | null;
+  affected: Affected | null;
+  demand: Map<string, DemandLevel> | null;
+  story: ActionStory | null;
+}) {
+  const t = useTranslations('actionCenter.actionsPage');
+  const tExport = useTranslations('actionCenter.actionsPage.export');
+  const tRun = useTranslations('actionCenter.actionsPage.runAgent');
+  const tActions = useTranslations('readOnly.actions');
+  const { isLocked, openUpgrade } = useUpgradeGate();
+  const canRunAgent = useCanRunAgent(action);
+  const [picking, setPicking] = useState(false);
+  const pick = useCallback(() => setPicking(true), []);
+  const anchor = useRef<HTMLButtonElement>(null);
+  const exports = useActionExport({ action, detail, affected, demand, story });
+  const previous = previousActionCode(action);
+
+  return (
+    <div className="ms-auto flex items-center gap-1.5">
+      {/* One click for a ready-made agent; with none for the action's type, Run agent below. */}
+      <DoItForMeButton action={action} title={title} onNoFit={pick} />
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          ref={anchor}
+          data-action-more=""
+          aria-label={t('drawer.more')}
+          title={t('drawer.more')}
+          render={<Button variant="outline" size="icon" className="h-7 w-7" />}
+        >
+          <MoreHorizontal className="h-3.5 w-3.5" aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-48">
+          {canRunAgent && (
+            <>
+              <DropdownMenuItem
+                data-action="actionCenter.runAgent"
+                aria-label={tRun('buttonLabel', { title })}
+                onClick={() =>
+                  isLocked ? openUpgrade(tActions('runAgentOnAction')) : setPicking(true)
+                }
+              >
+                <Bot className="me-2 h-4 w-4" aria-hidden />
+                {tRun('button')}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          )}
+          <DropdownMenuItem disabled={exports.disabled} onClick={exports.copyData}>
+            <Copy className="me-2 h-4 w-4" aria-hidden />
+            {tExport('copyAll')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            data-action="actionCenter.copyTicket"
+            disabled={exports.disabled}
+            onClick={exports.copyTicket}
+          >
+            <Ticket className="me-2 h-4 w-4" aria-hidden />
+            {tExport('ticket.menu')}
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled={exports.disabled} onClick={exports.downloadCsv}>
+            <Download className="me-2 h-4 w-4" aria-hidden />
+            {tExport('csv')}
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled={exports.disabled} onClick={exports.downloadExcel}>
+            <FileSpreadsheet className="me-2 h-4 w-4" aria-hidden />
+            {tExport('excel')}
+          </DropdownMenuItem>
+          {previous && (
+            <>
+              <DropdownMenuSeparator />
+              <p className="flex items-center px-1.5 py-1 text-xs text-muted-foreground">
+                <History className="me-2 h-3.5 w-3.5" aria-hidden />
+                {t('drawer.previousCode', { code: previous })}
+              </p>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {canRunAgent && (
+        <RunAgentPopover action={action} open={picking} onOpenChange={setPicking} anchor={anchor} />
+      )}
+      {exports.dialog}
     </div>
   );
 }

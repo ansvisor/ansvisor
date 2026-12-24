@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import messages from '../../../messages/en.json';
+import trMessages from '../../../messages/tr.json';
 import type { FirstRun } from '@/hooks/use-first-run';
 import { FirstRunEmptyState } from './first-run-empty-state';
 
@@ -17,12 +18,13 @@ import { FirstRunEmptyState } from './first-run-empty-state';
 let container: HTMLDivElement;
 let root: Root;
 
-async function text(run: Partial<FirstRun>) {
+async function text(run: Partial<FirstRun> & { first?: boolean }, live = false) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <FirstRunEmptyState
           run={{ brandId: 'b1', queued: false, progress: null, left: null, ...run }}
+          live={live}
         />
       </NextIntlClientProvider>,
     );
@@ -62,7 +64,42 @@ describe('FirstRunEmptyState', () => {
 
   it('says when it waits for a slot', async () => {
     expect(await text({ queued: true })).toBe(
-      'Your first tracking starts as soon as a slot opens. This fills in when tracking finishes.',
+      'Your first tracking starts as soon as its turn comes. This fills in when tracking finishes.',
     );
+  });
+
+  it('says new answers are arriving for a brand that has some (Track now, Run All)', async () => {
+    expect(
+      await text({ first: false, progress: { current: 3, total: 40 }, left: { minutes: 2 } }),
+    ).toBe(
+      'New answers are arriving (3 of 40) · ~2 min. The numbers here update when tracking finishes.',
+    );
+    expect(await text({ first: false, queued: true })).toBe(
+      'Your tracking starts as soon as its turn comes. The numbers here update when tracking finishes.',
+    );
+  });
+
+  it('says rows fill in live for new prompts on Tracked Prompts (Track now)', async () => {
+    expect(await text({ first: false, progress: { current: 6, total: 12 } }, true)).toBe(
+      'New answers are arriving (6 of 12). Rows fill in as answers come in.',
+    );
+  });
+
+  it('ends the Turkish time with one dot, not "dk.."', async () => {
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="tr" messages={trMessages} timeZone="UTC">
+          <FirstRunEmptyState
+            run={{
+              queued: false,
+              progress: { current: 12, total: 40 },
+              left: { minutes: 5 },
+            }}
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(container.textContent).toContain('(12 / 40) · ~5 dk.');
+    expect(container.textContent).not.toContain('dk..');
   });
 });

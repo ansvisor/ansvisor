@@ -11,9 +11,11 @@ const {
   SetupDailyLimitError,
   detectSiteType,
   generatePromptsFromTopics,
+  setupSiteType,
   suggestCompetitors,
   suggestFailure,
   suggestTopics,
+  topicsPerCall,
 } = await import('./ai-brand-setup');
 
 /** Setup's suggestion calls send no more than the API takes (#1611 follow-up). */
@@ -69,6 +71,36 @@ describe('the setup suggestion calls', () => {
   });
 });
 
+describe("the brand's kind of site", () => {
+  const brand = {
+    brandName: 'Lacoste',
+    description: '',
+    website: 'lacoste.com.tr',
+    language: 'tr',
+  };
+
+  it('is sent with the topics and prompts calls once known', async () => {
+    await suggestTopics({ ...brand, siteType: 'ecommerce' });
+    expect(sent().siteType).toBe('ecommerce');
+    fetchMock.mockClear();
+    await generatePromptsFromTopics({ ...brand, siteType: 'ecommerce' }, ['polo']);
+    expect(sent().siteType).toBe('ecommerce');
+  });
+
+  it('is left out while unknown', async () => {
+    await suggestTopics(brand);
+    expect('siteType' in sent()).toBe(false);
+  });
+
+  it('is only a kind the API takes', () => {
+    expect(setupSiteType('ecommerce')).toBe('ecommerce');
+    expect(setupSiteType('b2b')).toBe('b2b');
+    expect(setupSiteType('agency')).toBeUndefined();
+    expect(setupSiteType(null)).toBeUndefined();
+    expect(setupSiteType(undefined)).toBeUndefined();
+  });
+});
+
 describe('prompts for many topics', () => {
   /** /prompts/from-topics as the API parses it: past its limits, a 400. */
   function api(_url: string, init: { body: string }) {
@@ -115,6 +147,39 @@ describe('prompts for many topics', () => {
       expect(body.description).toBe(`${'d'.repeat(1999)}☕`);
       expect(body.industry).toHaveLength(BRAND_SETUP_LIMITS.industry);
     }
+  });
+
+  it('asks setup’s call as before: no count, no brand, 20 topics a call', async () => {
+    fetchMock.mockImplementation(api);
+    await generatePromptsFromTopics(long, topics);
+    for (const [, init] of fetchMock.mock.calls) {
+      const body = JSON.parse(init.body);
+      expect(body).not.toHaveProperty('count');
+      expect(body).not.toHaveProperty('brandId');
+    }
+    expect(fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body).topics.length)).toEqual([
+      20, 1,
+    ]);
+  });
+
+  it('asks "By topic"’s count for its brand, in calls of at most 100 prompts', async () => {
+    expect([undefined, 5, 10, 25].map((count) => topicsPerCall(count as 5 | undefined))).toEqual([
+      20, 20, 10, 4,
+    ]);
+    fetchMock.mockImplementation(api);
+    const nine = topics.slice(0, 9);
+    const { topicPrompts } = await generatePromptsFromTopics(long, nine, {
+      count: 25,
+      brandId: 'b1',
+    });
+    const bodies = fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body));
+    expect(bodies.map((body) => body.topics)).toEqual([
+      nine.slice(0, 4),
+      nine.slice(4, 8),
+      nine.slice(8),
+    ]);
+    expect(bodies.every((body) => body.count === 25 && body.brandId === 'b1')).toBe(true);
+    expect(topicPrompts.map((group) => group.topic)).toEqual(nine);
   });
 
   it('fails when a batch fails, and asks nothing for no topics', async () => {
@@ -224,5 +289,40 @@ describe('detectSiteType', () => {
       json: async () => ({ code: 'onboarding_daily_limit' }),
     });
     await expect(detectSiteType('b1')).rejects.toBeInstanceOf(SetupDailyLimitError);
+  });
+});
+
+describe('generatePromptsFromTopics at a funnel stage', () => {
+  it('asks for the stage picked, and reads each prompt’s stage', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        topicPrompts: [
+          { topic: 'coffee', prompts: ['a', 'b', 'c'], stages: ['learn', 'choose', 'bofu'] },
+        ],
+      }),
+    });
+    const { topicPrompts } = await generatePromptsFromTopics(
+      { brandName: 'Acme', description: '', website: '', language: 'en' },
+      ['coffee'],
+      { count: 5, brandId: 'b1', stage: 'balanced' },
+    );
+    expect(sent()).toMatchObject({ count: 5, brandId: 'b1', stage: 'balanced' });
+    expect(topicPrompts).toEqual([
+      { topic: 'coffee', prompts: ['a', 'b', 'c'], stages: ['learn', 'choose', null] },
+    ]);
+  });
+
+  it('asks no stage when none is picked, and reads none back', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ topicPrompts: [{ topic: 'coffee', prompts: ['a'] }] }),
+    });
+    const { topicPrompts } = await generatePromptsFromTopics(
+      { brandName: 'Acme', description: '', website: '', language: 'en' },
+      ['coffee'],
+    );
+    expect(sent()).not.toHaveProperty('stage');
+    expect(topicPrompts).toEqual([{ topic: 'coffee', prompts: ['a'] }]);
   });
 });

@@ -33,6 +33,19 @@ export function signedChange(n: number, locale = 'en'): string {
   return numberFormat(locale).signed(n);
 }
 
+/**
+ * A count given only as "at least" (owner, 14 Dec 2026: Tracked AI
+ * answers is never an exact number): rounded down to two figures, short,
+ * with "+" when anything was cut: 19,200 → "19K+", 1,672 → "1.6K+",
+ * 337 → "330+". Under 100, and a count that is already round, as it is.
+ */
+export function atLeastCount(n: number, locale = 'en'): string {
+  const step = n < 100 ? 1 : 10 ** (Math.floor(Math.log10(n)) - 1);
+  const shown = Math.floor(n / step) * step;
+  const text = numberFormat(locale).compact(shown);
+  return shown < n ? `${text}+` : text;
+}
+
 /** A value that can be negative, like Net sentiment: "+34", "−6", "0". */
 export function signedValue(n: number, locale = 'en'): string {
   return n === 0 ? numberFormat(locale).number(0) : signedChange(n, locale);
@@ -81,22 +94,33 @@ export function arrowChange(change: number | null, locale = 'en'): Change | null
 /** A rate card's sample: how many answers its rate is taken over, and which ones. */
 export interface RateSample {
   count: number;
-  /** 'all' answers, those that 'named' the brand, or those that 'placed' it. */
-  of: 'all' | 'named' | 'placed';
+  /**
+   * 'all' answers, those that 'named' the brand, those that 'placed' it, or
+   * the 'links' every answer cites (Citation share).
+   */
+  of: 'all' | 'named' | 'placed' | 'links';
 }
 
 /**
  * Each rate card's sample (VIS-005: "Every rate comes with its sample size;
  * under 20 is Low sample"). Net sentiment is a share of the answers that name
  * the brand and Avg. position an average over those that place it, so they
- * can rest on far fewer answers than the period has.
+ * can rest on far fewer answers than the period has. Named first shares Avg.
+ * position's sample; Citation share is a share of cited links.
  */
 export function rateSamples(s: {
   totalResults: number;
   mentioningResults: number;
   positionedResults: number;
+  citationLinks?: number;
 }): Record<
-  'visibility' | 'shareOfVoice' | 'citationRate' | 'netSentiment' | 'avgPosition',
+  | 'visibility'
+  | 'shareOfVoice'
+  | 'citationRate'
+  | 'netSentiment'
+  | 'avgPosition'
+  | 'firstPlace'
+  | 'citationShare',
   RateSample
 > {
   const all: RateSample = { count: s.totalResults, of: 'all' };
@@ -106,6 +130,8 @@ export function rateSamples(s: {
     citationRate: all,
     netSentiment: { count: s.mentioningResults, of: 'named' },
     avgPosition: { count: s.positionedResults, of: 'placed' },
+    firstPlace: { count: s.positionedResults, of: 'placed' },
+    citationShare: { count: s.citationLinks ?? 0, of: 'links' },
   };
 }
 

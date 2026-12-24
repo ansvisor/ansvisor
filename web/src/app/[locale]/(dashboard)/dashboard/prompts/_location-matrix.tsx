@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Clock, Lock, MoreHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -140,6 +140,7 @@ export function LocationPending({
   region,
   window,
   awaiting,
+  trackedNow = false,
   className,
 }: {
   prompt: Pick<Prompt, 'isActive' | 'platforms' | 'models' | 'waitingSince'>;
@@ -152,10 +153,13 @@ export function LocationPending({
    * If not, an active prompt just had none there in this window: a dash.
    */
   awaiting: boolean;
+  /** Track now asks it now (useTrackNow's arriving): its answers are on their way. */
+  trackedNow?: boolean;
   className?: string;
 }) {
   const t = useTranslations('prompts.locations');
   const tWaiting = useTranslations('prompts.waiting');
+  const locale = useLocale();
   const countries = useTrackingCountries();
   const firstRun = useFirstRun();
   const tipId = useId();
@@ -168,7 +172,7 @@ export function LocationPending({
         : 'paused'
       : parsed && !answersFrom(prompt, parsed, countries)
         ? 'noEngine'
-        : awaiting
+        : awaiting || trackedNow
           ? 'pending'
           : null;
   if (!state) {
@@ -181,15 +185,16 @@ export function LocationPending({
       </span>
     );
   }
-  // A new prompt in the brand's first run: asked now, not by the next daily run.
-  const arriving = state === 'pending' && firstRun !== null;
+  // A new prompt in the brand's first run, or one Track now asks: asked now,
+  // not by the next daily run.
+  const arriving = state === 'pending' && (firstRun !== null || trackedNow);
   const tip = arriving
-    ? t('arrivingTip')
+    ? t(firstRun !== null ? 'arrivingTip' : 'trackedNowTip')
     : state === 'waiting'
       ? tWaiting('cellTip')
       : !region && state === 'pending'
         ? t('promptPendingTip')
-        : t(`${state}Tip`, { location: region ? regionLabel(region) : '' });
+        : t(`${state}Tip`, { location: region ? regionLabel(region, locale) : '' });
   // Why, on hover and on keyboard focus; and for a screen reader, as the
   // label's description.
   return (
@@ -268,6 +273,7 @@ export function LocationMatrix({
 }) {
   const t = useTranslations('prompts.locations');
   const tAdd = useTranslations('prompts.addLocations');
+  const locale = useLocale();
   const [metric, setMetric] = useState<LocationMetric>('visibility');
   const allRegions = matrixLocations(rows);
   const regions = allRegions.slice(0, MATRIX_REGIONS);
@@ -349,7 +355,7 @@ export function LocationMatrix({
   const insights = matrixInsights(matrix, rows, regions);
   const shown = (v: number) =>
     metric === 'position' ? `#${v.toFixed(1)}` : formatNumber(Math.round(v));
-  const label = (r: string) => `${regionFlag(r)} ${regionLabel(r)}`.trim();
+  const label = (r: string) => `${regionFlag(r)} ${regionLabel(r, locale)}`.trim();
 
   return (
     <div className="space-y-4 pt-2">
@@ -420,19 +426,19 @@ export function LocationMatrix({
             <p className="text-xs text-muted-foreground">
               {t('widestBody', {
                 low: insights.widest.low,
-                lowAt: regionLabel(insights.widest.lowAt),
+                lowAt: regionLabel(insights.widest.lowAt, locale),
                 high: insights.widest.high,
-                highAt: regionLabel(insights.widest.highAt),
+                highAt: regionLabel(insights.widest.highAt, locale),
               })}
             </p>
           </div>
         )}
       </div>
 
-      <Table stickyHeader stickyFirstColumn>
+      <Table stickyHeader stickyFirstColumn scrollHint>
         <TableHeader>
           <TableRow>
-            <TableHead className="pl-6">{t('prompt')}</TableHead>
+            <TableHead className="ps-6">{t('prompt')}</TableHead>
             <TableHead>{t('topic')}</TableHead>
             {regions.map((r) => (
               <TableHead key={r} className="min-w-[96px] text-center">
@@ -442,13 +448,13 @@ export function LocationMatrix({
                     <DropdownMenu>
                       <DropdownMenuTrigger
                         className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                        aria-label={t('columnMenu', { location: regionLabel(r) })}
+                        aria-label={t('columnMenu', { location: regionLabel(r, locale) })}
                       >
                         <MoreHorizontal className="h-3.5 w-3.5" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-56">
                         <DropdownMenuItem onClick={() => onStopTracking(null, r)}>
-                          {t('stopColumn', { location: regionLabel(r) })}
+                          {t('stopColumn', { location: regionLabel(r, locale) })}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -467,14 +473,14 @@ export function LocationMatrix({
                 )}
               </TableHead>
             ))}
-            <TableHead className="pr-6 text-right" title={t('gapTip')}>
+            <TableHead className="pe-6 text-end" title={t('gapTip')}>
               {t('gap')}
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow className="bg-muted/30 hover:bg-muted/30">
-            <TableCell className="pl-6 text-sm font-medium">{t('average')}</TableCell>
+            <TableCell className="ps-6 text-sm font-medium">{t('average')}</TableCell>
             <TableCell className="text-xs text-muted-foreground">—</TableCell>
             {averages.map((v, i) => (
               <TableCell key={regions[i]} className="px-1 py-1.5">
@@ -488,7 +494,7 @@ export function LocationMatrix({
                 </div>
               </TableCell>
             ))}
-            <TableCell className="pr-6 text-right text-xs text-muted-foreground">—</TableCell>
+            <TableCell className="pe-6 text-end text-xs text-muted-foreground">—</TableCell>
           </TableRow>
           {pageRows.map((p) => {
             const values = valuesOf(p);
@@ -501,8 +507,12 @@ export function LocationMatrix({
             );
             return (
               <TableRow key={p.id}>
-                <TableCell className="max-w-[320px] pl-6 text-sm font-medium">
-                  <span className="line-clamp-2" title={p.text}>
+                {/* Pinned on the left (stickyFirstColumn), never narrower than 320px. */}
+                <TableCell className="ps-6 text-sm font-medium" data-prompt-cell>
+                  <span
+                    data-prompt-text=""
+                    className="block min-w-[320px] wrap-break-word whitespace-normal"
+                  >
                     {p.text}
                   </span>
                 </TableCell>
@@ -514,7 +524,7 @@ export function LocationMatrix({
                 {regions.map((r, i) => {
                   const cell = matrix[p.id]?.[r];
                   const v = values[i];
-                  const where = regionLabel(r);
+                  const where = regionLabel(r, locale);
                   if (!p.regions.includes(r)) {
                     return (
                       <TableCell key={r} className="px-1 py-1.5">
@@ -559,7 +569,7 @@ export function LocationMatrix({
                       aria-label={t('stopLabel', { prompt: p.text, location: where })}
                       title={t('stop')}
                       onClick={() => onStopTracking(p, r)}
-                      className="pointer-events-none absolute right-1.5 top-2 inline-flex h-4 w-4 items-center justify-center rounded-full border bg-background text-muted-foreground opacity-0 shadow-sm transition-opacity hover:text-foreground focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 group-hover/cell:pointer-events-auto group-hover/cell:opacity-100"
+                      className="pointer-events-none absolute end-1.5 top-2 inline-flex h-4 w-4 items-center justify-center rounded-full border bg-background text-muted-foreground opacity-0 shadow-sm transition-opacity hover:text-foreground focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 group-hover/cell:pointer-events-auto group-hover/cell:opacity-100"
                     >
                       <X className="h-2.5 w-2.5" aria-hidden />
                     </button>
@@ -595,7 +605,7 @@ export function LocationMatrix({
                     </TableCell>
                   );
                 })}
-                <TableCell className="pr-6 text-right text-sm font-semibold tabular-nums">
+                <TableCell className="pe-6 text-end text-sm font-semibold tabular-nums">
                   {gap === null ? (
                     <span className="text-xs font-normal text-muted-foreground">—</span>
                   ) : metric === 'position' ? (

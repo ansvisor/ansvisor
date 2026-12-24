@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { useCaughtErrorText } from '@/hooks/use-server-error';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,20 +18,23 @@ import {
   updateOrganizationName,
   type OrganizationInfo,
 } from '@/lib/actions/organization';
+import { AccountExportSection } from '@/components/settings/account-export-section';
 
 /**
  * Settings → Organization.
  *
  * Replaces the inert "Project" tab (#753).  Admins can rename the
- * organisation; all other fields are read-only.  The slug is intentionally
- * not exposed for editing — it is used in external integrations and must
- * remain stable.
+ * organisation; all other fields are read-only.  The slug isn't shown: it's
+ * made from the name the workspace was first created with, never changes on
+ * a rename, and nothing reads it, so it only confused people.
  *
  * Follows the TeamSection / AiProvidersSection pattern exactly:
  *   - load via useEffect / useCallback
  *   - Skeleton while loading
  *   - admin-gate via useUserRole().canAdmin
  *   - toast on success / error, saving spinner on the button
+ *
+ * Under it, for Admins, Export your data (account-export-section.tsx).
  */
 export function OrganizationSection() {
   const t = useTranslations('settings');
@@ -43,6 +47,7 @@ export function OrganizationSection() {
   // A read-only workspace (plan not active): Save opens the upgrade dialog instead.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const caughtError = useCaughtErrorText();
 
   const loadOrg = useCallback(async () => {
     try {
@@ -68,7 +73,7 @@ export function OrganizationSection() {
       setOrg((prev) => (prev ? { ...prev, name: nameInput.trim() } : prev));
       toast.success(t('saved'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('org_saveFailed'));
+      toast.error(caughtError(err, t('org_saveFailed')));
     } finally {
       setSaving(false);
     }
@@ -114,13 +119,6 @@ export function OrganizationSection() {
             )}
           </div>
 
-          {/* Slug — always read-only */}
-          <div className="space-y-2">
-            <Label htmlFor="org-slug">{t('org_slug')}</Label>
-            <Input id="org-slug" value={org?.slug ?? ''} disabled />
-            <p className="text-xs text-muted-foreground">{t('org_slugHint')}</p>
-          </div>
-
           <Separator />
 
           {/* Read-only stats */}
@@ -140,7 +138,7 @@ export function OrganizationSection() {
               onClick={guard(handleSave, { action: tActions('renameOrganization') })}
               disabled={saving || !nameInput.trim() || nameInput.trim() === org?.name}
             >
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
               {t('save')}
             </Button>
           ) : (
@@ -151,6 +149,8 @@ export function OrganizationSection() {
           )}
         </CardContent>
       </Card>
+      {/* Export your data (00642): Admins only, open while read-only too. */}
+      {canAdmin && <AccountExportSection />}
     </div>
   );
 }

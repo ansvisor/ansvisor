@@ -17,6 +17,7 @@ describe('fanoutSharing', () => {
       'google-aimode',
       'gemini-web',
       'copilot-web',
+      'meta-ai-web',
       'claude',
       'gemini',
     ]) {

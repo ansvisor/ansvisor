@@ -2,9 +2,9 @@
  * Which of a brand's existing pages (lib/site-pages.js) might already cover a
  * cluster's need, and what to do about it (#857, Phase 2).
  *
- * Matching is lexical and cheap: it only narrows 500 pages down to a handful
- * of candidates. The model then reads those candidates next to the cluster
- * and makes the call — create, optimize, expand, refresh, consolidate or
+ * Matching is lexical and cheap, in any language (tokens): it only narrows
+ * the site's pages down to a handful of candidates. The model then reads
+ * those candidates next to the cluster and makes the call — create, optimize, expand, refresh, consolidate or
  * defend — so a near-miss here costs nothing worse than a candidate it
  * ignores.
  */
@@ -16,24 +16,73 @@ export const CANDIDATES_PER_CLUSTER = 8;
 
 export const DECISIONS = ['create', 'optimize', 'expand', 'refresh', 'consolidate', 'defend'];
 
-const STOPWORDS = new Set(
-  (
+/**
+ * The filler words of the languages brands write in, folded as tokens are
+ * (fold): question words, articles, "best", "guide" and the like, which
+ * every page and every need shares.
+ */
+const FILLER = {
+  en:
     'the and for with what which who how why when where are was were can could should would ' +
     'does did best top your you our their this that these those from into about than then ' +
     'them they its has have had not but all any more most some such only also very just ' +
-    'use using used get make way ways vs versus guide list 2024 2025 2026 2027'
-  ).split(' '),
+    'use using used get make way ways vs versus guide list',
+  tr:
+    've ile icin bir bu su ne nasil neden niye hangi hangisi en daha cok az gibi olan olarak ' +
+    'mi mu ki ya veya ama fakat her tum hepsi kadar sonra once ise iyi rehber rehberi liste ' +
+    'listesi nedir nelerdir neler nerede zaman sizin bizim icinde uzerine hakkinda',
+  de:
+    'und der die das den dem des ein eine einen einem einer fur mit wie was wer welche welcher ' +
+    'ist sind von zum zur auf bei aus nach uber oder aber auch beste besten ihr ihre unsere',
+  fr:
+    'les des une pour avec comment quel quelle quels quelles dans sur par est sont aux qui que ' +
+    'quoi meilleur meilleure meilleurs meilleures votre vos notre nos guide liste',
+  es:
+    'los las una unos unas para con como cual cuales que del por son mejor mejores sus nuestro ' +
+    'nuestra guia lista',
+  it: 'gli una per con come quale quali che del della dei delle sono migliore migliori nostro',
+  pt: 'uma para com como qual quais que dos das sao melhor melhores nosso nossa guia lista',
+  nl: 'het een voor met hoe wat welke van zijn beste onze',
+};
+
+/**
+ * A word as matching reads it: lower case, accents and marks taken off
+ * ("görünürlük" and a slug's "gorunurluk" alike), the Turkish dotless ı as
+ * i, ß as ss.
+ */
+export function fold(word) {
+  return String(word ?? '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/\p{M}+/gu, '')
+    .replace(/ı/g, 'i')
+    .replace(/ß/g, 'ss');
+}
+
+const STOPWORDS = new Set(
+  Object.values(FILLER).join(' ').split(' ').map(fold).concat(['2024', '2025', '2026', '2027']),
 );
 
-/** Lower-cased word tokens worth matching on: three letters or more, no filler words. */
+/**
+ * A word's stem, cheaply and for any language: its first seven letters. An
+ * agglutinating language's endings (Turkish "ayakkabılar", "ayakkabıları")
+ * and a compound's or plural's (German, English) mostly start after them,
+ * and a near-miss costs only a candidate the model ignores.
+ */
+const STEM_LENGTH = 7;
+
+/**
+ * Word tokens worth matching on, in any language: folded (fold), three
+ * letters or more, no filler words, each cut to its stem.
+ */
 export function tokens(text) {
   const out = [];
-  for (const raw of String(text ?? '')
-    .toLowerCase()
-    .match(/[\p{L}\p{N}]+/gu) || []) {
+  for (const raw of fold(text).match(/[\p{L}\p{N}]+/gu) || []) {
     if (raw.length < 3 || STOPWORDS.has(raw)) continue;
     // A plain plural matches its singular: "tools" and "tool".
-    out.push(raw.length > 4 && raw.endsWith('s') && !raw.endsWith('ss') ? raw.slice(0, -1) : raw);
+    const word =
+      raw.length > 4 && raw.endsWith('s') && !raw.endsWith('ss') ? raw.slice(0, -1) : raw;
+    out.push(word.slice(0, STEM_LENGTH));
   }
   return out;
 }
@@ -122,6 +171,58 @@ const toPage = (p) => ({
   gaSessions: p.ga_sessions,
   lastmod: p.lastmod,
 });
+
+/** A page note's reason is one short sentence, at most this many characters. */
+export const PAGE_NOTE_MAX = 160;
+
+/**
+ * A model-written page note as plain text: markup and markdown taken out,
+ * whitespace collapsed, cut at a word to PAGE_NOTE_MAX characters. Anything
+ * that is not a non-empty string is no reason (null).
+ */
+export function noteReason(text) {
+  if (typeof text !== 'string') return null;
+  const plain = text
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*`~]+/g, '')
+    .replace(/^\s*(?:[#>]+|[-+]\s)\s*/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!plain) return null;
+  if (plain.length <= PAGE_NOTE_MAX) return plain;
+  const cut = plain.slice(0, PAGE_NOTE_MAX - 1);
+  const atWord = cut.replace(/\s+\S*$/, '');
+  return `${(atWord.length > PAGE_NOTE_MAX / 2 ? atWord : cut).replace(/[\s,;:.]+$/, '')}…`;
+}
+
+/**
+ * The candidate pages the model weighed for a cluster (#2394), each in the
+ * stored page shape with the model's one-line reason (null when it gave
+ * none). Notes on an index outside the candidates, or a second note on the
+ * same page, are dropped. Built from the candidates and the notes alone, so
+ * the trail is the same whatever resolveDecision makes of the decision.
+ *
+ * @param {object[]} candidates - the cluster's candidate pages, as shown to the model
+ * @param {unknown} pageNotes - the model's { pageIndex, reason }[]; anything else reads as none
+ * @param {(text: string) => string} [cleanReason] - e.g. resolving a leaked [P2] to its page
+ */
+export function consideredPages(candidates, pageNotes, cleanReason = (text) => text) {
+  const reasons = new Map();
+  for (const note of Array.isArray(pageNotes) ? pageNotes : []) {
+    const i = note?.pageIndex;
+    if (!Number.isInteger(i) || i < 0 || i >= candidates.length || reasons.has(i)) continue;
+    const reason = typeof note.reason === 'string' ? noteReason(cleanReason(note.reason)) : null;
+    if (reason) reasons.set(i, reason);
+  }
+  return candidates.map((p, i) => ({ ...toPage(p), reason: reasons.get(i) ?? null }));
+}
+
+/** The considered pages with the ones the decision acts on marked `chosen: true`. */
+export function markChosen(considered, chosen) {
+  const urls = new Set((chosen || []).map((p) => p.url));
+  return considered.map((p) => (urls.has(p.url) ? { ...p, chosen: true } : p));
+}
 
 /**
  * An opportunity's assets, primary first, each with a stable key, its type,

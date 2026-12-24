@@ -6,8 +6,11 @@ import {
   LogUnreadableError,
   MAX_INFLATED_BYTES,
   MAX_LOG_LINES,
+  readFastlyBody,
   readJsonLinesBody,
   readLogpushBody,
+  readAkamaiBody,
+  readNetlifyBody,
   readSenderBody,
   readUploadBody,
   readVercelBody,
@@ -100,6 +103,147 @@ describe('readVercelBody', () => {
     ]);
     const fromLines = await readVercelBody(`${JSON.stringify(entry())}\n${JSON.stringify(build)}`);
     expect(fromLines).toEqual(fromArray);
+  });
+});
+
+describe('readFastlyBody (#2164)', () => {
+  it('reads Fastly JSON lines and arrays into the shared request shape', async () => {
+    const lines = fixture('fastly.jsonl');
+    const parsed = await readFastlyBody(lines);
+    expect(parsed.records).toBe(2);
+    expect(parsed.requests).toEqual([
+      {
+        userAgent: expect.stringContaining('GPTBot/1.2'),
+        ip: '20.171.206.9',
+        url: 'https://acme.example/pricing?from=fastly',
+        status: 200,
+        at: new Date(1792400000 * 1000).toISOString(),
+        country: 'US',
+      },
+      {
+        userAgent: 'Mozilla/5.0 Chrome/129',
+        ip: '203.0.113.9',
+        url: 'https://acme.example/about',
+        status: 404,
+        at: new Date(1792400001 * 1000).toISOString(),
+        country: 'GB',
+      },
+    ]);
+    expect(await readFastlyBody(JSON.stringify([JSON.parse(lines.split('\n')[0])]))).toMatchObject({
+      records: 1,
+      requests: [expect.objectContaining({ ip: '20.171.206.9' })],
+    });
+    const throughReader = await readSenderBody('fastly_log_stream', Buffer.from(lines));
+    expect(throughReader.requests).toHaveLength(2);
+  });
+
+  it('drops Fastly records without a readable timestamp', async () => {
+    const parsed = await readFastlyBody(
+      JSON.stringify({
+        timestamp: 'not-a-time',
+        client_ip: '1.2.3.4',
+        request_user_agent: 'GPTBot',
+        url: '/',
+        response_status: 200,
+      }),
+    );
+    expect(parsed).toEqual({ records: 1, requests: [] });
+  });
+});
+
+describe('Netlify log drain', () => {
+  it('reads NDJSON drain records, and drops a record without a readable time', async () => {
+    const lines = [
+      JSON.stringify({
+        client_ip: '20.171.206.9',
+        user_agent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2)',
+        url: 'https://acme.example/pricing',
+        status_code: 200,
+        timestamp: '2026-11-06T09:15:02.831Z',
+        country: 'US',
+      }),
+      JSON.stringify({
+        client_ip: '203.0.113.9',
+        user_agent: 'Mozilla/5.0 Chrome/129',
+        url: '/about',
+        status_code: 404,
+        timestamp: 'not-a-time',
+      }),
+    ].join('\n');
+    const parsed = await readNetlifyBody(lines);
+    expect(parsed).toEqual({
+      records: 2,
+      requests: [
+        {
+          userAgent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2)',
+          ip: '20.171.206.9',
+          url: 'https://acme.example/pricing',
+          status: 200,
+          at: '2026-11-06T09:15:02.831Z',
+          country: 'US',
+        },
+      ],
+    });
+    const throughReader = await readSenderBody('netlify_log_drain', Buffer.from(lines));
+    expect(throughReader.requests).toHaveLength(1);
+  });
+});
+
+describe('Akamai DataStream 2 (#2165)', () => {
+  it('reads JSON log lines: decodes the user agent, joins host, path and query, and drops a record without a time', async () => {
+    const lines = [
+      JSON.stringify({
+        version: '1',
+        reqTimeSec: '1794990000',
+        cliIP: '20.171.206.9',
+        UA: 'Mozilla%2F5.0+AppleWebKit%2F537.36+%28KHTML%2C+like+Gecko%3B+compatible%3B+GPTBot%2F1.2%29',
+        reqHost: 'acme.example',
+        reqPath: 'pricing/plans',
+        queryStr: 'ref=nav',
+        statusCode: '200',
+        country: 'US',
+      }),
+      JSON.stringify({
+        reqTimeSec: '1794990061.25',
+        cliIP: '203.0.113.9',
+        UA: 'Mozilla%2F5.0+Chrome%2F129',
+        reqPath: '/about',
+        statusCode: '404',
+      }),
+      JSON.stringify({ reqTimeSec: '-', cliIP: '203.0.113.10', UA: 'curl%2F8.0', reqPath: '/' }),
+      JSON.stringify({ version: '1', streamId: '58736' }),
+    ].join('\n');
+    const parsed = await readAkamaiBody(lines);
+    expect(parsed).toEqual({
+      records: 4,
+      requests: [
+        {
+          userAgent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2)',
+          ip: '20.171.206.9',
+          url: 'https://acme.example/pricing/plans?ref=nav',
+          status: 200,
+          at: '2026-11-18T08:20:00.000Z',
+          country: 'US',
+        },
+        {
+          userAgent: 'Mozilla/5.0 Chrome/129',
+          ip: '203.0.113.9',
+          url: '/about',
+          status: 404,
+          at: '2026-11-18T08:21:01.250Z',
+          country: undefined,
+        },
+      ],
+    });
+    const throughReader = await readSenderBody('akamai_datastream', Buffer.from(lines));
+    expect(throughReader.requests).toHaveLength(2);
+  });
+
+  it('keeps a user agent with a malformed escape as sent, with its plus signs as spaces', async () => {
+    const parsed = await readAkamaiBody(
+      JSON.stringify({ reqTimeSec: '1794990000', cliIP: '1.1.1.1', UA: 'Bot+100%', reqPath: '/' }),
+    );
+    expect(parsed.requests[0].userAgent).toBe('Bot 100%');
   });
 });
 
@@ -254,5 +398,77 @@ describe('readUploadBody (an uploaded access log, #2170)', () => {
     await expect(readUploadBody(line.repeat(MAX_LOG_LINES + 1))).rejects.toBeInstanceOf(
       LogTooLargeError,
     );
+  });
+
+  it('reads IIS W3C extended logs using #Fields: headers and decodes + in user agents (#3456)', async () => {
+    const { records, requests } = await readUploadBody(fixture('iis-w3c.txt'));
+    expect(records).toBe(11);
+    expect(requests).toEqual([
+      {
+        userAgent: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2)',
+        ip: '203.0.113.10',
+        url: 'https://example.com/pricing?ref=ai',
+        status: 200,
+        at: '2026-11-04T09:15:02.000Z',
+        country: null,
+      },
+      {
+        userAgent: 'Mozilla/5.0 (compatible; ClaudeBot/1.0)',
+        ip: '203.0.113.11',
+        url: '/about',
+        status: 404,
+        at: '2026-11-04T09:16:10.000Z',
+        country: null,
+      },
+      {
+        userAgent: 'PerplexityBot/1.0 (test)',
+        ip: '203.0.113.15',
+        url: 'https://www.example.com/docs',
+        status: 201,
+        at: '2026-11-04T09:18:00.000Z',
+        country: null,
+      },
+    ]);
+    const throughReader = await readSenderBody(
+      'log_upload',
+      gzipSync(Buffer.from(fixture('iis-w3c.txt'))),
+    );
+    expect(throughReader.requests).toHaveLength(3);
+  });
+
+  it('reads IIS W3C logs with Windows CRLF line endings (#3456)', async () => {
+    const crlf = fixture('iis-w3c.txt').replace(/\n/g, '\r\n');
+    expect((await readUploadBody(crlf)).requests).toHaveLength(3);
+  });
+
+  it('refuses an IIS W3C file with only header comments and no data lines (#3456)', async () => {
+    const headerOnly =
+      '#Software: Microsoft Internet Information Services 10.0\n#Fields: date time c-ip\n';
+    await expect(readUploadBody(headerOnly)).rejects.toBeInstanceOf(LogUnreadableError);
+  });
+
+  it('reads Caddy JSON access logs with fractional epoch timestamps (#3456)', async () => {
+    const { records, requests } = await readUploadBody(fixture('caddy.jsonl'));
+    expect(records).toBe(6);
+    expect(requests).toEqual([
+      {
+        userAgent: 'Mozilla/5.0 (compatible; GPTBot/1.2)',
+        ip: '203.0.113.20',
+        url: 'https://example.com/pricing?ref=ai',
+        status: 200,
+        at: new Date(1793783702.125 * 1000).toISOString(),
+        country: null,
+      },
+      {
+        userAgent: 'Mozilla/5.0 (compatible; ClaudeBot/1.0)',
+        ip: '203.0.113.21',
+        url: '/about',
+        status: 404,
+        at: new Date(1793783760.5 * 1000).toISOString(),
+        country: null,
+      },
+    ]);
+    const throughReader = await readSenderBody('log_upload', Buffer.from(fixture('caddy.jsonl')));
+    expect(throughReader.requests).toHaveLength(2);
   });
 });

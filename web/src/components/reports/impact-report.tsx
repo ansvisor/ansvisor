@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, Info } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -12,10 +12,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
+import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { readImpactReport, type ImpactRange, type ImpactReport } from '@/lib/actions/impact-report';
 import { saveBlob } from '@/lib/download';
+import { formatMoney, intlLocaleOf } from '@/lib/format';
 import {
   CHECKPOINT_DAYS,
   baselineDays,
@@ -23,15 +26,18 @@ import {
   impactCsv,
   localDay,
   outcomeCounts,
-  type CheckpointMark,
+  reportsRevenue,
   type ImpactOutcome,
   type ImpactRow,
 } from '@/lib/impact/report';
+import { formatAmount } from '@/lib/traffic-ai-value';
+import { InfoTip } from '@/components/settings/info-tip';
+import { actionCode } from '@/lib/action-center/action-ref';
+import { ACTION_CENTER_TODAY } from '@/lib/action-center/tabs';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { ARROW, CheckpointStrip } from './checkpoint-strip';
 import { OUTCOME_PILL, PILL, outcomeLabel, signed, type ImpactWords } from './impact-parts';
-
-const CHIP = 'inline-flex items-center rounded-full border bg-muted/40 px-2 py-0.5 text-xs';
 
 /** A month the page shows: its year and month (0–11), in the browser's time. */
 interface Month {
@@ -52,18 +58,25 @@ function rangeOf(month: Month): ImpactRange {
   };
 }
 
-const monthName = (month: Month, shift = 0, style: 'long' | 'short' = 'long') =>
-  monthStart(month, shift).toLocaleDateString('en-US', {
-    month: style,
+// Dates in the interface language (`locale` is an Intl locale: intlLocaleOf).
+/** "October 2026" (long), "October" (name) or "Oct" (short). */
+const monthName = (
+  month: Month,
+  locale: string,
+  shift = 0,
+  style: 'long' | 'name' | 'short' = 'long',
+) =>
+  monthStart(month, shift).toLocaleDateString(locale, {
+    month: style === 'short' ? 'short' : 'long',
     ...(style === 'long' ? { year: 'numeric' } : {}),
   });
-const dayOf = (iso: string) =>
-  new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('en-US', {
+const dayOf = (iso: string, locale: string) =>
+  new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
   });
-const timeOf = (iso: string) =>
-  new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+const timeOf = (iso: string, locale: string) =>
+  new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false });
 
 /**
  * Reports › "What Ansvisor did for you" (CHAT-22 feature 2 item 5, mockup
@@ -76,6 +89,8 @@ const timeOf = (iso: string) =>
  */
 export function ImpactReportView() {
   const t = useTranslations('reports.impact');
+  const tReports = useTranslations('reports');
+  const locale = intlLocaleOf(useLocale());
   const brandId = useBrandStore((s) => s.activeBrandId);
   const brands = useBrandStore((s) => s.brands);
   const brandName = brands.find((b) => b.id === brandId)?.name ?? null;
@@ -157,65 +172,77 @@ export function ImpactReportView() {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-          <p className="text-muted-foreground">
-            {brandName ? t('subtitle', { brand: brandName }) : t('subtitleNoBrand')}
-          </p>
-          {report && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t('generated', {
-                date: dayOf(report.generatedAt),
-                time: timeOf(report.generatedAt),
-              })}
-              {report.dataAsOf &&
-                ` · ${t('dataAsOf', { date: dayOf(report.dataAsOf), time: timeOf(report.dataAsOf) })}`}
+      {/* The usual header (UX audit RP-15): Back to Reports, then the AI usage
+          meter and Ask Chat beside the page's own controls. */}
+      <HeaderWithAiUsage>
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <Link
+              href="/dashboard/reports"
+              data-action="impact.backToReports"
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden />
+              {tReports('backToReports')}
+            </Link>
+            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+            <p className="text-muted-foreground">
+              {brandName ? t('subtitle', { brand: brandName }) : t('subtitleNoBrand')}
             </p>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-lg border">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              data-action="impact.changeMonth"
-              aria-label={t('previousMonth')}
-              onClick={() => setMonth((m) => normalize(m, -1))}
-            >
-              <ChevronLeft aria-hidden />
-            </Button>
-            <span data-slot="month" className="min-w-[120px] px-1 text-center text-sm">
-              {monthName(month)}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              data-action="impact.changeMonth"
-              aria-label={t('nextMonth')}
-              disabled={atCurrent}
-              onClick={() => setMonth((m) => normalize(m, 1))}
-            >
-              <ChevronRight aria-hidden />
-            </Button>
+            {report && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t('generated', {
+                  date: dayOf(report.generatedAt, locale),
+                  time: timeOf(report.generatedAt, locale),
+                })}
+                {report.dataAsOf &&
+                  ` · ${t('dataAsOf', { date: dayOf(report.dataAsOf, locale), time: timeOf(report.dataAsOf, locale) })}`}
+              </p>
+            )}
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              data-action="impact.export"
-              disabled={!report || report.rows.length === 0}
-              className={buttonVariants({ variant: 'outline' })}
-            >
-              {t('export')} ▾
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuItem data-action="impact.exportCsv" onClick={exportCsv}>
-                <Download aria-hidden />
-                {t('exportCsv')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </header>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center rounded-lg border">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                data-action="impact.changeMonth"
+                aria-label={t('previousMonth')}
+                onClick={() => setMonth((m) => normalize(m, -1))}
+              >
+                <ChevronLeft aria-hidden />
+              </Button>
+              <span data-slot="month" className="min-w-[120px] px-1 text-center text-sm">
+                {monthName(month, locale)}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                data-action="impact.changeMonth"
+                aria-label={t('nextMonth')}
+                disabled={atCurrent}
+                onClick={() => setMonth((m) => normalize(m, 1))}
+              >
+                <ChevronRight aria-hidden />
+              </Button>
+            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                data-action="impact.export"
+                disabled={!report || report.rows.length === 0}
+                className={buttonVariants({ variant: 'outline' })}
+              >
+                {t('export')} ▾
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem data-action="impact.exportCsv" onClick={exportCsv}>
+                  <Download aria-hidden />
+                  {t('exportCsv')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </header>
+      </HeaderWithAiUsage>
 
       {state.kind === 'loading' && (
         <div className="space-y-3" data-slot="impact-loading">
@@ -237,24 +264,26 @@ export function ImpactReportView() {
         </div>
       )}
 
-      {report && counts && (
+      {report && !report.everShipped && (
+        // Nothing has shipped on the brand yet: a short note, not a page of zeros.
+        <div
+          data-slot="impact-first-ship"
+          className="rounded-lg border bg-card px-4 py-6 text-center text-sm text-muted-foreground"
+        >
+          <p className="font-medium text-foreground">{t('firstShip.title')}</p>
+          <p className="mt-1">{t('firstShip.body')}</p>
+        </div>
+      )}
+
+      {report && report.everShipped && counts && (
         <>
           <Kpis report={report} month={month} />
           {report.capped && (
             <p data-slot="impact-capped" className="text-xs text-muted-foreground">
-              {t('capped', { count: report.rows.length, month: monthName(month) })}
+              {t('capped', { count: report.rows.length, month: monthName(month, locale) })}
             </p>
           )}
-          <div role="group" aria-label={t('method.label')} className="flex flex-wrap gap-1.5">
-            <span className={CHIP}>{t('method.baseline')}</span>
-            <span className={CHIP} title={t('method.checkpointsTip')}>
-              {t('method.checkpoints')}
-            </span>
-            <span className={CHIP}>{t('method.control')}</span>
-            <span className={CHIP}>{t('method.minChange')}</span>
-            <span className={CHIP}>{t('method.noCost')}</span>
-            <span className={CHIP}>{t('method.correlation')}</span>
-          </div>
+          <HowWeMeasure />
           <div role="group" aria-label={t('filterLabel')} className="flex flex-wrap gap-1.5">
             {(['all', ...OUTCOMES] as const).map((key) => (
               <button
@@ -279,9 +308,24 @@ export function ImpactReportView() {
           <ImpactTable
             rows={rows}
             empty={
-              report.rows.length === 0
-                ? t('empty', { month: monthName(month) })
-                : t('emptyFilter', { month: monthName(month) })
+              report.rows.length === 0 ? (
+                // Nothing shipped yet: say what starts it, and where (RP-15).
+                <>
+                  <span className="block">{t('empty', { month: monthName(month, locale) })}</span>
+                  <span className="mt-1 block">
+                    {t('emptyNext')}{' '}
+                    <Link
+                      href={ACTION_CENTER_TODAY}
+                      data-action="impact.openFocus"
+                      className="text-foreground underline underline-offset-2"
+                    >
+                      {t('emptyNextLink')}
+                    </Link>
+                  </span>
+                </>
+              ) : (
+                t('emptyFilter', { month: monthName(month, locale) })
+              )
             }
             onOpen={setOpened}
           />
@@ -297,16 +341,64 @@ export function ImpactReportView() {
   );
 }
 
+/**
+ * How the page measures (UX audit RP-15): what "shipped" means, the baseline,
+ * checkpoints, control, minimum change and cost, and that a result is a
+ * correlation. In a popover rather than a row of chips the reader has to decode.
+ */
+function HowWeMeasure() {
+  const t = useTranslations('reports.impact');
+  const items = [
+    t('method.shippedDefinition'),
+    `${t('method.baseline')}. ${t('method.baselineHelp')}`,
+    `${t('method.checkpoints')}. ${t('method.checkpointsTip')}`,
+    `${t('method.control')}. ${t('method.controlHelp')}`,
+    t('method.minChange'),
+    t('method.noCost'),
+    `${t('method.correlation')}. ${t('method.correlationHelp')}`,
+  ];
+  return (
+    <Popover>
+      <PopoverTrigger
+        data-action="impact.howWeMeasure"
+        className="inline-flex items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        <Info className="size-4" aria-hidden />
+        {t('method.howWeMeasure')}
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-80" data-slot="impact-method">
+        <PopoverTitle>{t('method.howWeMeasure')}</PopoverTitle>
+        <ul className="mt-2 list-disc space-y-1.5 ps-4 text-[13px] text-muted-foreground">
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 /** The month before or after. */
 function normalize(month: Month, shift: number): Month {
   const at = monthStart(month, shift);
   return { year: at.getFullYear(), month: at.getMonth() };
 }
 
-/** The headline (item 5): changes shipped, Improved X of Y (Medium and High only), AI traffic. */
+/**
+ * The headline (item 5): changes shipped, Improved X of Y (Medium and High
+ * only), AI traffic, and, when Google Analytics reports purchases, the AI
+ * revenue those pages brought (growth plan item 11). When a change with
+ * proven lift had AI orders or won deals on its page (00620, the owner's
+ * ledger mockup, section 4), the revenue card says so in a sentence, and
+ * takes a row of its own to say it: the lift is proven, the revenue only
+ * shown beside the 30 days before.
+ */
 function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
   const t = useTranslations('reports.impact');
+  const locale = intlLocaleOf(useLocale());
   const { summary, traffic } = report;
+  const revenue = traffic && reportsRevenue(traffic) ? traffic : null;
+  const proofRevenue = report.proofRevenue ?? null;
   const card = 'rounded-xl border bg-card p-3.5';
   const label = 'text-xs text-muted-foreground';
   const value = 'mt-1 block text-2xl font-semibold tabular-nums';
@@ -316,14 +408,20 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
       ? Math.round(((traffic.current - traffic.previous) / traffic.previous) * 100)
       : null;
   return (
-    <div className="grid gap-3 sm:grid-cols-3" data-slot="impact-kpis">
+    <div
+      className={cn(
+        'grid gap-3',
+        revenue && !proofRevenue ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3',
+      )}
+      data-slot="impact-kpis"
+    >
       <div className={card}>
         <small className={label}>{t('kpi.shipped')}</small>
         <b className={value}>{summary.shipped}</b>
         {summary.previous !== null && (
           <em className={cn(sub, 'not-italic')}>
             {t('kpi.shippedBefore', {
-              month: monthName(month, -1, 'short'),
+              month: monthName(month, locale, -1, 'short'),
               count: summary.previous,
             })}
           </em>
@@ -335,7 +433,12 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
           {t('kpi.improvedValue', { improved: summary.improved, judged: summary.judged })}
         </b>
         <em className={cn(sub, 'not-italic')}>
-          {t('kpi.improvedSub', { pending: summary.pending })}
+          {typeof summary.averageEffect === 'number'
+            ? t('kpi.improvedSubAverage', {
+                value: summary.averageEffect,
+                pending: summary.pending,
+              })
+            : t('kpi.improvedSub', { pending: summary.pending })}
         </em>
       </div>
       <div className={card}>
@@ -350,7 +453,7 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
                 : `${signed(change)}%`}
             </b>
             <em className={cn(sub, 'not-italic')}>
-              {t('kpi.trafficSub', { month: monthName(month, -1, 'long').split(' ')[0] })}
+              {t('kpi.trafficSub', { month: monthName(month, locale, -1, 'name') })}
             </em>
           </>
         ) : (
@@ -366,6 +469,48 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
           </span>
         )}
       </div>
+      {(revenue || proofRevenue) && (
+        <div className={cn(card, proofRevenue && 'sm:col-span-3')} data-slot="impact-revenue">
+          <small className={cn(label, 'flex items-center gap-1')}>
+            {t('kpi.revenue')}
+            <InfoTip
+              label={t('kpi.revenueAbout')}
+              text={[
+                ...(revenue ? [t('kpi.revenueTip')] : []),
+                ...(proofRevenue ? [t('kpi.revenueProofTip')] : []),
+              ]}
+            />
+          </small>
+          {revenue && (
+            <>
+              <b className={value}>{formatAmount(revenue.revenue.current, 0, locale)}</b>
+              <em className={cn(sub, 'not-italic')}>
+                {t('kpi.revenueSub', {
+                  purchases: revenue.purchases.current,
+                  month: monthName(month, locale, -1, 'short'),
+                  before: formatAmount(revenue.revenue.previous, 0, locale),
+                })}
+              </em>
+            </>
+          )}
+          {proofRevenue && (
+            <p data-slot="impact-revenue-proof" className="mt-1.5 text-sm">
+              {t.rich('kpi.revenueProof', {
+                page: proofRevenue.page,
+                kind: proofRevenue.kind,
+                amount: formatMoney(
+                  proofRevenue.amount.amount,
+                  proofRevenue.amount.currency,
+                  locale,
+                ),
+                before: formatMoney(proofRevenue.before, proofRevenue.amount.currency, locale),
+                days: proofRevenue.days,
+                b: (chunks) => <b className="font-semibold">{chunks}</b>,
+              })}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -377,11 +522,11 @@ function ImpactTable({
   onOpen,
 }: {
   rows: readonly ImpactRow[];
-  empty: string;
+  empty: ReactNode;
   onOpen: (row: ImpactRow) => void;
 }) {
   const t = useTranslations('reports.impact');
-  const head = 'px-3 py-2 text-left text-xs font-medium text-muted-foreground';
+  const head = 'px-3 py-2 text-start text-xs font-medium text-muted-foreground';
   return (
     <div className="overflow-x-auto rounded-xl border">
       <table className="w-full min-w-[880px] text-sm">
@@ -422,6 +567,7 @@ function ImpactTable({
 
 function ImpactTableRow({ row, onOpen }: { row: ImpactRow; onOpen: (row: ImpactRow) => void }) {
   const t = useTranslations('reports.impact');
+  const locale = intlLocaleOf(useLocale());
   const percent = (value: number | null) => (value === null ? '–' : t('percent', { value }));
   const measured = row.before !== null && row.after !== null;
   return (
@@ -431,13 +577,13 @@ function ImpactTableRow({ row, onOpen }: { row: ImpactRow; onOpen: (row: ImpactR
           type="button"
           data-action="impact.openEvidence"
           onClick={() => onOpen(row)}
-          className="text-left font-medium underline-offset-2 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="text-start font-medium underline-offset-2 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           {row.title}
         </button>
         <span className="block text-xs text-muted-foreground">{sourceLine(row, t)}</span>
         <span className="block text-xs text-muted-foreground">
-          {t('shipped', { date: dayOf(row.shippedAt) })} ·{' '}
+          {t('shipped', { date: dayOf(row.shippedAt, locale) })} ·{' '}
           {t('prompts', { count: row.targetPrompts })}
         </span>
       </td>
@@ -493,7 +639,7 @@ function sourceLine(row: ImpactRow, t: T): string {
           ? t('by.teammate', { name: row.by.name })
           : t('by.teammateUnnamed');
   return [
-    row.actionNo !== null ? `AC-${row.actionNo}` : null,
+    row.actionNo !== null ? actionCode({ ...row, actionNo: row.actionNo }) : null,
     t(`source.${row.source}`),
     `${t(`kind.${row.kind}`)} ${by}`,
   ]
@@ -502,87 +648,10 @@ function sourceLine(row: ImpactRow, t: T): string {
 }
 
 /** Day 7's direction, its only reading (an early signal, no points). */
-const ARROW = { up: '▲', flat: '–', down: '▼' } as const;
-
-/** One checkpoint's box, as wide as "Nov 30" (the mockup's 38px). */
-const CHECKPOINT =
-  'flex h-7 items-center justify-center rounded-md text-[10.5px] whitespace-nowrap tabular-nums';
-
-/** The 7d · 14d · 30d · 90d strip: each checkpoint's effect, its due day, or none. */
-function CheckpointStrip({ marks }: { marks: readonly CheckpointMark[] }) {
-  const t = useTranslations('reports.impact');
-  return (
-    <span
-      role="group"
-      aria-label={t('columns.checkpoints')}
-      className="grid grid-cols-[repeat(4,38px)] gap-1"
-    >
-      {marks.map((mark) => {
-        const day = CHECKPOINT_DAYS[mark.checkpoint];
-        if (mark.state === 'due') {
-          const label = t('checkpoint.due', { day, date: dayOf(mark.dueOn) });
-          return (
-            <span
-              key={mark.checkpoint}
-              data-checkpoint={mark.checkpoint}
-              data-state="due"
-              title={label}
-              role="img"
-              aria-label={label}
-              className={cn(CHECKPOINT, 'border border-dashed text-muted-foreground')}
-            >
-              {dayOf(mark.dueOn)}
-            </span>
-          );
-        }
-        if (mark.state === 'none') {
-          const label = t('checkpoint.none', { day });
-          return (
-            <span
-              key={mark.checkpoint}
-              data-checkpoint={mark.checkpoint}
-              data-state="none"
-              title={label}
-              role="img"
-              aria-label={label}
-              className={cn(CHECKPOINT, 'text-muted-foreground')}
-            >
-              –
-            </span>
-          );
-        }
-        const label = mark.lasting
-          ? t('checkpoint.measuredLasting', {
-              day,
-              outcome: t(`outcome.${mark.outcome}`),
-              lasting: t(`lasting.${mark.lasting}`),
-            })
-          : t('checkpoint.measured', { day, outcome: t(`outcome.${mark.outcome}`) });
-        return (
-          <span
-            key={mark.checkpoint}
-            data-checkpoint={mark.checkpoint}
-            data-state="measured"
-            title={label}
-            role="img"
-            aria-label={label}
-            className={cn(CHECKPOINT, 'border', OUTCOME_PILL[mark.outcome])}
-          >
-            {mark.checkpoint === 'd7' && mark.direction
-              ? ARROW[mark.direction]
-              : mark.effect !== null
-                ? signed(mark.effect)
-                : '–'}
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
 /** A row's evidence (item 5's row detail): its windows, numbers, outcome, other changes and checkpoints. */
 function Evidence({ row }: { row: ImpactRow }) {
   const t = useTranslations('reports.impact');
+  const locale = intlLocaleOf(useLocale());
   const percent = (value: number | null) => (value === null ? '–' : t('percent', { value }));
   const baseline = row.window
     ? { from: row.window.preStart, to: row.window.preEnd }
@@ -590,7 +659,10 @@ function Evidence({ row }: { row: ImpactRow }) {
   const items: [string, string][] = [
     [
       t('drawer.baseline'),
-      t('drawer.baselineValue', { from: dayOf(baseline.from), to: dayOf(baseline.to) }),
+      t('drawer.baselineValue', {
+        from: dayOf(baseline.from, locale),
+        to: dayOf(baseline.to, locale),
+      }),
     ],
     [t('drawer.targets'), t('drawer.targetsValue', { count: row.targetPrompts })],
     ...(row.pages.length
@@ -644,10 +716,10 @@ function Evidence({ row }: { row: ImpactRow }) {
   ];
   return (
     <div className="flex h-full flex-col overflow-y-auto" data-slot="impact-evidence">
-      <SheetHeader className="pr-12">
+      <SheetHeader className="pe-12">
         <SheetTitle>{row.title}</SheetTitle>
         <p className="text-xs text-muted-foreground">
-          {t('shipped', { date: dayOf(row.shippedAt) })}
+          {t('shipped', { date: dayOf(row.shippedAt, locale) })}
         </p>
       </SheetHeader>
       <dl className="grid grid-cols-[120px_minmax(0,1fr)] gap-x-3 gap-y-2 px-4 text-sm">
@@ -673,7 +745,7 @@ function Evidence({ row }: { row: ImpactRow }) {
             <span>{t(`drawer.checkpointRow.${mark.checkpoint}`)}</span>
             <span className="text-xs text-muted-foreground tabular-nums">
               {mark.state === 'due'
-                ? t('drawer.dueOn', { date: dayOf(mark.dueOn) })
+                ? t('drawer.dueOn', { date: dayOf(mark.dueOn, locale) })
                 : mark.state === 'none'
                   ? '–'
                   : [

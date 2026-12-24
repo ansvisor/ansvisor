@@ -33,9 +33,29 @@ import type { GoLiveFacts } from './precedence';
  * and no event names a tool or carries an id.
  */
 
+// The build's extension list (src/extensions/server.ts): empty, as in the public build, unless
+// a test lists one.
+const extensionList = vi.hoisted(() => [] as import('@/lib/extensions/types').ServerExtension[]);
+vi.mock('@/extensions/server', () => ({ default: extensionList }));
 vi.mock('@/lib/supabase/admin', async () => ({
   supabaseAdmin: (await import('@/lib/chat/testing/fake-supabase')).createFakeSupabase(),
 }));
+// A German with two texts, for a person who picked it (the person's language, below).
+vi.mock('@/i18n/messages', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/i18n/messages')>();
+  return {
+    ...actual,
+    loadMessages: async (locale: Parameters<typeof actual.loadMessages>[0]) =>
+      locale === 'de'
+        ? actual.mergeMessages(await actual.loadMessages('en'), {
+            chatEngine: {
+              error: { notFound: 'Diesen Chat gibt es nicht mehr.' },
+              step: { askStopped: 'Frage übersprungen' },
+            },
+          })
+        : actual.loadMessages(locale),
+  };
+});
 vi.mock('@/lib/actions/content-drafts', () => ({
   createContentDraft: vi.fn(),
   updateContentDraft: vi.fn(),
@@ -278,6 +298,8 @@ vi.mock('./budget', async (importOriginal) => ({
   fitChatUnits: fakes.fit,
 }));
 // Images on the server (chat-images.test.ts reads them): what the engine and the rows call.
+const presentationFakes = vi.hoisted(() => ({ make: vi.fn() }));
+vi.mock('./presentation-run', () => ({ makeChatPresentation: presentationFakes.make }));
 const imageFakes = vi.hoisted(() => ({ fit: vi.fn(), make: vi.fn() }));
 vi.mock('./images/chat-images', () => ({
   fitImageParts: imageFakes.fit,
@@ -348,12 +370,30 @@ vi.mock('./registry/tools', async (importOriginal) => {
   });
   // The same read under a name the engine trusts: the workspace's own numbers (§16a).
   const ownNumbers = { ...readVisibility, name: 'get_visibility_summary' };
-  // A read that lists cited pages in its structured fields (CHAT-10 item 11).
-  const citations = { ...readVisibility, name: 'list_citations' };
+  // A read that lists cited pages in its structured fields (CHAT-10 item 11), on its page's Sources.
+  const citations = {
+    ...readVisibility,
+    name: 'list_citations',
+    route: '/dashboard/citations',
+    inputSchema: readVisibility.inputSchema.extend({
+      source_filter: z.enum(['all', 'owned', 'competitor', 'external']).optional(),
+    }),
+  };
   // One Site Audit in full, whose result shows as its card.
   const audit = { ...readVisibility, name: 'list_site_audit_issues' };
+  // A list read a page at a time (scope.ts pagedRead): its next pages count lightly.
+  const pages = {
+    ...readVisibility,
+    name: 'read_pages',
+    inputSchema: z.object({
+      brand_id: z.string(),
+      limit: z.number().int().min(1).max(50).optional(),
+      offset: z.number().int().min(0).optional(),
+    }),
+  };
   const tools = [
     readVisibility,
+    pages,
     ownNumbers,
     citations,
     audit,
@@ -372,9 +412,22 @@ vi.mock('./registry/tools', async (importOriginal) => {
         t.name === 'fetch_page' ||
         t.name === 'explain_change' ||
         // A page checked against its rules, read through the faked reads (W4-12b part 2).
-        t.name === 'check_draft_rules',
+        t.name === 'check_draft_rules' ||
+        // An AEO Operator's plan (PR 4): offered only in an Operator's run.
+        t.name === 'get_agent_plan',
     ),
     publishPage,
+    // Ads' read of a named period, as its row has it, only with Ads on (ADS_ENABLED).
+    {
+      ...readVisibility,
+      name: 'get_ads_opportunities',
+      route: '/dashboard/ads',
+      inputSchema: z.object({
+        brand_id: z.string(),
+        period: z.enum(['7d', '30d', '90d']).optional(),
+      }),
+      offerIn: async () => process.env.ADS_ENABLED === 'true',
+    },
     {
       ...real.chatTool('run_subtasks')!,
       offerIn: async (run: { parentRunId?: string | null }) => subtaskTests.on && !run.parentRunId,
@@ -416,7 +469,12 @@ const { readRunEvents } = await import('./engine-store');
 const { runFromEvents } = await import('./run-state');
 const { toClientStep } = await import('./steps');
 const { CHAT_TOOLS } = await import('./registry/tools');
+const { CHAT_MODELS, runChoiceOf } = await import('./models');
+const { pickedClaudeModels } = await import('./engine-model');
+const { fakeAnthropic } = await import('./testing/fake-anthropic');
 const { readPrecedenceContext } = await import('./precedence-context');
+const { READ_FAILED, READ_TIMED_OUT, READ_TIMED_OUT_AGAIN } = await import('./read-attempt');
+const { MAX_NEXT_PAGES, READS_USED_UP, TOOL_READS_USED_UP } = await import('./run-limits');
 const { ANSWER_NOTE, INJECTION_NOTE, PERSONA_RULES, UNTRUSTED_RULES } = await import('./rules');
 const { ATTACHMENTS_NOTE, ATTACHMENTS_ONLY, IMAGE_TOKENS, PDF_PAGE_TOKENS, earlierFilesLine } =
   await import('./attachments');
@@ -712,6 +770,7 @@ describe('a turn', () => {
     const read = haiku.seen[0];
     expect(read.tools?.map((t) => t.name)).toEqual([
       'read_visibility',
+      'read_pages',
       'get_visibility_summary',
       'list_citations',
       'list_site_audit_issues',
@@ -758,7 +817,7 @@ describe('a turn', () => {
       status: 'done',
       rowCount: 3,
       dataAsOf: DATA_AS_OF,
-      detail: 'Last 30 days · ChatGPT · 3 rows',
+      detail: 'Last 30 days · ChatGPT',
       scope: { dateRange: 'Last 30 days', platforms: ['ChatGPT'] },
     });
     expect(
@@ -803,7 +862,7 @@ describe('a turn', () => {
     const rebuilt = runFromEvents(await eventsOf(runId));
     const stored = stepsOf(runId).map((row) => toClientStep(row as never));
     expect(rebuilt.steps).toEqual(stored);
-    expect(rebuilt.steps[0].detail).toBe('Oct 1 – Oct 15 · 3 rows');
+    expect(rebuilt.steps[0].detail).toBe('Oct 1 – Oct 15');
     expect(rebuilt.text).toBe('Done.');
     expect(rebuilt.status).toBe('done');
     // Replaying twice, or from the middle, changes nothing.
@@ -852,7 +911,85 @@ describe("a read's scope (W1-17)", () => {
     const runId = await turn(ADMIN, 'How have we done since we started?');
     expect(readInput().date_from).toBeUndefined();
     expect(readInput().date_to).toBeUndefined();
-    expect(stepsOf(runId)[0].detail).toBe('All time · 3 rows');
+    expect(stepsOf(runId)[0].detail).toBe('All time');
+  });
+
+  describe('no row count shown', () => {
+    /** What the person can see of the run: its steps' words and its events' steps. */
+    const shown = async (runId: string) => {
+      const events = await eventsOf(runId);
+      return JSON.stringify([
+        stepsOf(runId).map((row) => [row.label, row.detail]),
+        [...ofType(events, 'step.started'), ...ofType(events, 'step.finished')].map((e) => [
+          e.data.step.label,
+          e.data.step.detail,
+        ]),
+      ]);
+    };
+
+    it('shows a read that found nothing as a normal step, with no 0 anywhere', async () => {
+      fakes.readRun.mockResolvedValue({ rows: [], data_as_of: DATA_AS_OF });
+      const { sonnet } = useModels(
+        [calls(toolCall('r1', 'read_visibility', { brand_id: BRAND })), READY],
+        [text('Nothing yet.')],
+      );
+      const runId = await turn(ADMIN, 'How are we doing?');
+      const step = stepsOf(runId)[0];
+      expect(step).toMatchObject({
+        kind: 'read',
+        status: 'done',
+        label: 'Read Visibility',
+        detail: 'Last 30 days',
+        // Still counted, for the app: never in its words.
+        row_count: 0,
+      });
+      const words = await shown(runId);
+      expect(words).not.toMatch(/\brows?\b/);
+      expect(words).not.toMatch(/\b0\b/);
+      // The model's note is what it was: the period and dates, beside the empty list.
+      const sent = JSON.stringify(sonnet.seen[0].prompt);
+      expect(sent).toContain(
+        `\\"scope\\":{\\"period\\":\\"Last 30 days\\",\\"dates\\":{\\"from\\":\\"${day(-29)}\\",\\"to\\":\\"${day(0)}\\"}}`,
+      );
+      expect(sent).toContain('\\"rows\\":[]');
+    });
+
+    it('shows a read of 50 rows with its period and platform only, and keeps the count for the run', async () => {
+      fakes.readRun.mockResolvedValue({
+        rows: Array.from({ length: 60 }, (_, i) => ({ prompt: `prompt ${i}` })),
+        data_as_of: DATA_AS_OF,
+      });
+      const { sonnet } = useModels(
+        [
+          calls(toolCall('r1', 'read_visibility', { brand_id: BRAND, platform: 'chatgpt-web' })),
+          READY,
+        ],
+        [text('Ok.')],
+      );
+      const runId = await turn(ADMIN, 'Which prompts on ChatGPT?');
+      expect(stepsOf(runId)[0]).toMatchObject({
+        status: 'done',
+        detail: 'Last 30 days · ChatGPT',
+        row_count: 50,
+      });
+      const words = await shown(runId);
+      expect(words).not.toMatch(/\brows?\b/);
+      expect(words).not.toContain('50');
+      const events = await eventsOf(runId);
+      expect(ofType(events, 'step.finished')[0].data.step).toMatchObject({
+        detail: 'Last 30 days · ChatGPT',
+        rowCount: 50,
+      });
+      // The run's own count of what it read, and the model's note and rows, as before.
+      expect(ofType(events, 'run.finished')[0].data.sources).toEqual([
+        { label: 'Visibility', count: 50 },
+      ]);
+      const sent = JSON.stringify(sonnet.seen[0].prompt);
+      expect(sent).toContain('\\"period\\":\\"Last 30 days\\"');
+      expect(sent).toContain('\\"platforms\\":[\\"ChatGPT\\"]');
+      expect(sent).toContain('\\"rows_more\\":10');
+      expect(sent).toContain('prompt 49');
+    });
   });
 
   it("doesn't read a platform the plan doesn't track, and tells the model why", async () => {
@@ -1071,25 +1208,93 @@ describe('a read that runs out of time (2026-11-11)', () => {
     readLimits.short = false;
   });
 
-  it("isn't read again, and the writer is told what couldn't be read", async () => {
+  it('is tried once more, narrower, and the writer is told what to say, never "couldn\'t read"', async () => {
     readLimits.short = true;
     fakes.readRun.mockImplementation(() => new Promise(() => {}));
+    const narrower = { brand_id: BRAND, date_from: '2026-11-09' };
     const { haiku, sonnet } = useModels(
-      [calls(toolCall('r1', 'read_visibility', { brand_id: BRAND })), READY],
-      [text("Visibility couldn't be read just now.")],
+      [
+        calls(toolCall('r1', 'read_visibility', { brand_id: BRAND })),
+        calls(toolCall('r2', 'read_visibility', narrower)),
+        calls(toolCall('r3', 'read_visibility', { brand_id: BRAND, date_from: '2026-11-15' })),
+        READY,
+      ],
+      [text("Visibility isn't available right now: ask again in a moment.")],
     );
     const runId = await turn(ADMIN, 'Make me a 30-day plan to raise visibility');
 
     expect(runRow(runId).status).toBe('done');
-    // Once: the same read would take as long again, while the first still runs.
-    expect(fakes.readRun).toHaveBeenCalledTimes(1);
-    expect(stepsOf(runId)).toHaveLength(1);
-    expect(stepsOf(runId)[0]).toMatchObject({ status: 'error', detail: 'Timed out' });
-    // The reader is told not to read it again, and the writer that it wasn't read.
-    expect(JSON.stringify(haiku.seen[1].prompt)).toContain('took too long and was stopped');
+    // Twice: the first, then one narrower try. A third isn't run.
+    expect(fakes.readRun).toHaveBeenCalledTimes(2);
+    expect(stepsOf(runId)).toHaveLength(2);
+    expect(stepsOf(runId)[0]).toMatchObject({ status: 'error', detail: 'Took too long this time' });
+    const told = (i: number) => JSON.stringify(haiku.seen[i].prompt);
+    expect(told(1)).toContain(READ_TIMED_OUT);
+    expect(told(2)).toContain(READ_TIMED_OUT_AGAIN);
+    expect(told(3).split(READ_TIMED_OUT_AGAIN)).toHaveLength(3);
+    // The writer reads both, and the rule for what to say.
     const written = JSON.stringify(sonnet.seen[0].prompt);
     expect(written).toContain('read_visibility');
-    expect(written).toContain('took too long and was stopped');
+    expect(written).toContain("isn't available right now");
+    for (const said of [READ_TIMED_OUT, READ_TIMED_OUT_AGAIN]) {
+      expect(said).not.toMatch(/couldn't be read now|say in the answer that this data/);
+    }
+  });
+
+  it('tells the model what to do after a read that failed, and the writer which figure it was', async () => {
+    readLimits.short = true;
+    fakes.readRun.mockRejectedValue(new Error('connection reset'));
+    const { haiku, sonnet } = useModels(
+      [calls(toolCall('r1', 'read_visibility', { brand_id: BRAND })), READY],
+      [text("Visibility isn't available right now.")],
+    );
+    const runId = await turn(ADMIN, 'How visible are we?');
+    expect(stepsOf(runId)[0]).toMatchObject({ status: 'error', detail: 'Not available right now' });
+    expect(JSON.stringify(haiku.seen[1].prompt)).toContain(READ_FAILED);
+    expect(JSON.stringify(sonnet.seen[0].prompt)).toContain(READ_FAILED);
+  });
+
+  it('reads the next pages of a list lightly, and stops paging at its ceiling', async () => {
+    const page = (id: string, offset: number) =>
+      toolCall(id, 'read_pages', { brand_id: BRAND, offset });
+    const nextPages = Array.from({ length: MAX_NEXT_PAGES }, (_, i) => page(`n${i}`, 50 * (i + 1)));
+    const { haiku } = useModels(
+      [
+        calls(page('p0', 0)),
+        // 12 next pages cost 3 of the run's 6 reads, not 12.
+        calls(...nextPages),
+        // Past the ceiling: no more pages; a read of another kind still runs.
+        calls(
+          page('past', 50 * (MAX_NEXT_PAGES + 1)),
+          toolCall('v1', 'read_visibility', { brand_id: BRAND }),
+        ),
+        READY,
+      ],
+      [text('The newest 650 of 900 signals.')],
+    );
+    await turn(ADMIN, 'Go through all our signals');
+    expect(fakes.readRun).toHaveBeenCalledTimes(1 + MAX_NEXT_PAGES + 1);
+    const told = JSON.stringify(haiku.seen[3].prompt);
+    expect(told).toContain(READS_USED_UP.split(' (')[0]);
+    expect(READS_USED_UP).not.toMatch(/Reading is done/);
+  });
+
+  it('counts a first page as a read, and pages past the reads left are refused', async () => {
+    const reads = [1, 2, 3, 4, 5].map((i) =>
+      toolCall(`v${i}`, 'read_visibility', { brand_id: BRAND, date_from: `2026-11-0${i}` }),
+    );
+    const { haiku } = useModels(
+      [
+        calls(toolCall('p0', 'read_pages', { brand_id: BRAND }), ...reads),
+        calls(toolCall('p1', 'read_pages', { brand_id: BRAND, offset: 50 })),
+        READY,
+      ],
+      [text('Ok.')],
+    );
+    await turn(ADMIN, 'Go through all our signals');
+    // Six reads: the run's budget is used, so even a light next page waits for another run.
+    expect(fakes.readRun).toHaveBeenCalledTimes(6);
+    expect(JSON.stringify(haiku.seen[2].prompt)).toContain(READS_USED_UP.split(' (')[0]);
   });
 
   it('still reads a failed read once more', async () => {
@@ -1696,8 +1901,13 @@ describe('the fact check (W1-21)', () => {
       .join('');
     expect(streamed).toBe('Visibility is up 12% on ChatGPT and [real metric] on Perplexity.');
     expect(streamed).not.toContain('37');
+    // Then the line with the placeholder goes from the answer kept and shown (placeholders.ts).
     const answer = db.tables.chat_messages.find((m) => m.role === 'assistant')!;
-    expect(answer.content_md).toBe(streamed);
+    // Nothing else is left, so a line naming the missing fact stands in for it.
+    const note =
+      "I left this out: it needs facts I don't have (real metric). Add them to Brand facts or tell me, and I'll fill it in.";
+    expect(answer.content_md).toBe(note);
+    expect(ofType(events, 'text.replaced').at(-1)!.data.text).toBe(note);
 
     const check = stepsOf(runId).at(-1)!;
     expect(check).toMatchObject({
@@ -1723,6 +1933,21 @@ describe('the fact check (W1-21)', () => {
     expect(streamed).toBe(
       'Over the last 30 days you are up [real metric], with [real metric] visits.',
     );
+  });
+
+  it('takes no figure from today’s date: on November 30, 30 and 11 are still metrics', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true });
+    vi.setSystemTime(new Date('2026-11-30T12:00:00.000Z'));
+    try {
+      useModels([READY], [text('Today you had 30 visits and 11 sign-ups.')]);
+      const runId = await turn(ADMIN, 'How are we doing?');
+      const streamed = ofType(await eventsOf(runId), 'text.delta')
+        .map((e) => e.data.text)
+        .join('');
+      expect(streamed).toBe('Today you had [real metric] visits and [real metric] sign-ups.');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('keeps a link whole when the stream is cut just before its figure', async () => {
@@ -3408,7 +3633,7 @@ describe('opening a page (W2-08)', () => {
     await engine.driveRun(ADMIN, started.runId);
 
     expect(fakes.openPage).toHaveBeenCalledTimes(10);
-    expect(JSON.stringify(haiku.seen[1].prompt)).toContain('No more of these in this run.');
+    expect(JSON.stringify(haiku.seen[1].prompt)).toContain(TOOL_READS_USED_UP);
   });
 
   it('is off when an Admin switched it off', async () => {
@@ -4349,6 +4574,10 @@ describe('who may do what (W1-22: CHAT-05 test set 27–30, CHAT-20 §4c, §5)',
     'attach_to_action',
     'attach_file_to_task',
     'set_task_ready_for_review',
+    // Playbook's writes (2026-12-05): Admins and Managers only.
+    'set_playbook_goal',
+    'assign_playbook_step',
+    'skip_playbook_step',
     // W2-07's content rows: Admins and Managers only.
     'update_draft',
     'suggest_draft_changes',
@@ -4360,6 +4589,8 @@ describe('who may do what (W1-22: CHAT-05 test set 27–30, CHAT-20 §4c, §5)',
     'trigger_content_webhook',
     'unpublish_cms',
     'build_report',
+    // A saved report as a deck (issue #2298): Admins and Managers, as build_report.
+    'make_presentation',
     'run_site_audit',
     // W4-08's images: Admins and Managers only.
     'generate_image',
@@ -4374,6 +4605,10 @@ describe('who may do what (W1-22: CHAT-05 test set 27–30, CHAT-20 §4c, §5)',
     'forget_memory',
     // W4-26: an agent's run only, for the agents its Can call names.
     'run_agent',
+    // AEO Operator PR 4: an Operator's run only, its plan's card.
+    'run_agent_plan',
+    // Ads Phase 0 PR 15: Admins and Managers, only with Ads on (off here).
+    'save_ad_drafts',
   ];
   const dismiss = toolCall('w1', 'update_opportunity', {
     opportunity_id: OPPORTUNITY,
@@ -4444,13 +4679,19 @@ describe('who may do what (W1-22: CHAT-05 test set 27–30, CHAT-20 §4c, §5)',
     }
     // The explainer comes with something left out, to say why: nothing is, for Admins and Managers.
     expect(explains).toEqual({ admin: false, manager: false, analyst: true, agency_partner: true });
-    // Suggestions in the editor come only with the page open there beside the chat (W4-14).
-    const anyPage = CHANGES.filter((name) => name !== 'suggest_draft_changes');
+    // Suggestions in the editor come only with the page open there beside the chat (W4-14);
+    // ad drafts only with Ads on (ADS_ENABLED, off here).
+    const anyPage = CHANGES.filter(
+      (name) => name !== 'suggest_draft_changes' && name !== 'save_ad_drafts',
+    );
     expect(offered).toEqual({
       // Admins have no one to ask: no request to the Admins, and nothing to explain about it.
       // run_agent only in an agent's run with an agent to call: never a person's own chat.
-      admin: anyPage.filter((name) => name !== 'request_access' && name !== 'run_agent').sort(),
-      manager: anyPage.filter((name) => name !== 'run_agent').sort(),
+      // run_agent_plan only in an AEO Operator's run.
+      admin: anyPage
+        .filter((name) => !['request_access', 'run_agent', 'run_agent_plan'].includes(name))
+        .sort(),
+      manager: anyPage.filter((name) => !['run_agent', 'run_agent_plan'].includes(name)).sort(),
       // A Manager's write and going live stay out for both; an Agency partner doesn't dismiss
       // suggestions.
       analyst: [
@@ -4652,6 +4893,40 @@ describe('who may do what (W1-22: CHAT-05 test set 27–30, CHAT-20 §4c, §5)',
       });
       expect(updateOpportunityStatus).not.toHaveBeenCalled();
       expect(updateOpportunityStatusFor).not.toHaveBeenCalled();
+    });
+
+    it('makes it on Slack’s Approve as the run’s person, with no session, once, logged from Slack', async () => {
+      const asked = await driven(ADMIN, 'ask_first', null, [calls(draft), text('Saved.')]);
+      expect(asked).toMatchObject({ status: 'waiting' });
+      const card = asked.cards[0] as { n: number; digest: string };
+      const prepared = await engine.prepareResume(ADMIN, asked.runId, 'approve', card);
+      if (!prepared.ok) throw new Error(prepared.code);
+      if (prepared.resume.kind !== 'approve') throw new Error(prepared.resume.kind);
+      // slack-approval.ts: the app's own Approve, marked as Slack's, driven with no session.
+      await engine.driveRun(
+        ADMIN,
+        asked.runId,
+        { ...prepared.resume, via: 'slack' },
+        { sessionUserId: null },
+      );
+      expect(createContentDraft).not.toHaveBeenCalled();
+      expect(createContentDraftFor).toHaveBeenCalledTimes(1);
+      expect(runRow(asked.runId).status).toBe('done');
+      const logged = db.tables.chat_activity_log.filter((r) => r.kind === 'change');
+      expect(logged).toEqual([
+        expect.objectContaining({
+          user_id: PEOPLE.admin,
+          approval_kind: 'ask',
+          tool_key: 'saveDraft',
+        }),
+      ]);
+      expect(logged[0].summary_params).toMatchObject({ via: 'slack' });
+      // A second click on the same card: one decision only.
+      expect(await engine.prepareResume(ADMIN, asked.runId, 'approve', card)).toMatchObject({
+        ok: false,
+        code: 'not_waiting',
+      });
+      expect(createContentDraftFor).toHaveBeenCalledTimes(1);
     });
 
     describe('through the API server as the run’s person (CHAT_ACTING_SECRET)', () => {
@@ -5678,6 +5953,74 @@ describe('starting', () => {
     }
   });
 
+  it("tells both models the page's list order beside its context (the owner's plan, item 7)", async () => {
+    const { haiku, sonnet } = useModels([READY], [text('Your latest actions.')]);
+    const started = await engine.startChatRun(ADMIN, {
+      message: 'What are the first ones on the page?',
+      brandId: BRAND,
+      context: {
+        route: '/dashboard/action-center/actions',
+        chips: [{ key: 'page', label: 'Actions' }],
+      },
+    });
+    if (!started.ok) throw new Error('not started');
+    await engine.driveRun(ADMIN, started.runId);
+    for (const prompt of [haiku.seen[0].prompt, sonnet.seen[0].prompt]) {
+      const seen = JSON.stringify(prompt);
+      expect(seen).toContain('The page lists its actions, most recently updated first');
+      expect(seen).toContain('status \\"all\\" and sort \\"updated\\"');
+    }
+    // The writer says which order a list is in.
+    expect(JSON.stringify(sonnet.seen[0].prompt)).toContain(
+      'When you list items, say once in which order',
+    );
+  });
+
+  it("gives both models the page's view as untrusted data, with its chosen sort (the owner's plan, item 8)", async () => {
+    const { haiku, sonnet } = useModels([READY], [text('Your three actions.')]);
+    const view = {
+      sort: { key: 'priority', dir: 'desc' },
+      rows: [
+        { ref: 'AC-41', label: 'Win back citations' },
+        { ref: 'AC-42', label: 'Close the gift box gap' },
+      ],
+      total: 2,
+      query: { status: 'new', token: 'tok-9f8e7d' },
+    };
+    const started = await engine.startChatRun(ADMIN, {
+      message: 'What are these?',
+      brandId: BRAND,
+      context: {
+        route: '/dashboard/action-center/actions',
+        chips: [{ key: 'page', label: 'Actions' }],
+        view,
+      },
+    });
+    if (!started.ok) throw new Error('not started');
+    const question = db.tables.chat_messages.find((m) => m.content_md === 'What are these?');
+    // Kept with the message, its URL keys the page's own.
+    expect(question?.context_json).toMatchObject({
+      context: { view: { ...view, query: { status: 'new' } } },
+    });
+    await engine.driveRun(ADMIN, started.runId);
+    for (const prompt of [haiku.seen[0].prompt, sonnet.seen[0].prompt]) {
+      const seen = JSON.stringify(prompt);
+      expect(seen).toContain('<page_view>\\n<untrusted_data source=\\"page_view\\">');
+      expect(seen).toContain('AC-41 — Win back citations\\nAC-42 — Close the gift box gap');
+      expect(seen).not.toContain('tok-9f8e7d');
+      // The context block itself no longer carries the view.
+      const context = seen.slice(seen.indexOf('<page_context>'), seen.indexOf('</page_context>'));
+      expect(context).not.toContain('AC-41');
+      // The person's sort over the page's default.
+      expect(seen).toContain('highest Priority Score first, as the person sorted it');
+      expect(seen).toContain('status \\"all\\" and sort \\"priority\\"');
+    }
+    expect(JSON.stringify(haiku.seen[0].prompt)).toContain('read those rows by their refs');
+    expect(JSON.stringify(sonnet.seen[0].prompt)).toContain(
+      'Never say how many rows were read or sent',
+    );
+  });
+
   it('starts a server’s run tainted, its scope read as untrusted data (Run with Chat, W2-17)', async () => {
     const { haiku } = useModels([READY], [text('On it.')]);
     const started = await engine.startChatRun(
@@ -6231,7 +6574,9 @@ describe('files attached to a message (00409; owner bug report 2026-11-06)', () 
     });
     expect(
       db.tables.chat_messages.find((m) => m.id === runRow(started.runId).message_id)?.content_md,
-    ).toBe('Sessions were [real metric] last week.');
+    ).toBe(
+      "I left this out: it needs facts I don't have (real metric). Add them to Brand facts or tell me, and I'll fill it in.",
+    );
     // The reading step still sees the image.
     expect(filesOf(userParts(haiku.seen[1]))).toHaveLength(1);
     expect(holds[0].release).toHaveBeenCalled();
@@ -6310,7 +6655,7 @@ describe('Send to Action Center (CHAT-09 §E, CHAT-20 §12)', () => {
     expectClean(events);
   });
 
-  it('lists its tasks on the card, then sends it as the person approved it, with Open in Actions', async () => {
+  it('lists its tasks on the card, then sends it as the person approved it, with Open in Action Center', async () => {
     useModels([READY], [calls(sendCall), text('Sent.')]);
     const runId = await turn(ADMIN, 'Send this to Action Center', 'auto');
     const confirm = ofType(await eventsOf(runId), 'confirm.required')[0].data;
@@ -7109,6 +7454,16 @@ describe('the /tasks task strip (W2-11, CHAT-09 §B)', () => {
         1,
       );
     }
+  });
+
+  it('names the action it read on its step, for Data used (UX audit CH-10)', async () => {
+    fakes.readRun.mockResolvedValueOnce({ id: 'a-top', code: 'AC-12', data_as_of: DATA_AS_OF });
+    useModels(
+      [calls(toolCall('r1', 'get_action', { brand_id: BRAND, action_id: 'a-top' })), READY],
+      [text('AC-12 is about /pricing.')],
+    );
+    const runId = await turn(ADMIN, 'What is AC-12?');
+    expect(stepsOf(runId)[0].scope_json).toMatchObject({ record: 'AC-12' });
   });
 
   it('queues the week’s tasks, marks the opened action Writing, and settles as the run ends', async () => {
@@ -8554,6 +8909,7 @@ describe('a page’s versions in chat (CHAT-25 §6, W4-12a)', () => {
     '<h2>Which AI platforms does it track?</h2><p>Six of them.</p>',
     '<h2>Can I get a refund?</h2><p>Yes, within [REFUND PERIOD] of your first payment.</p>',
   ].join('');
+  const FILLED = PAGE.replace('[REFUND PERIOD]', '30 days');
 
   beforeEach(() => {
     seedDraft(db);
@@ -8572,10 +8928,26 @@ describe('a page’s versions in chat (CHAT-25 §6, W4-12a)', () => {
     });
   });
 
+  it('never saves a page with a placeholder: the model is told which facts are missing', async () => {
+    const { sonnet } = useModels(
+      [READY],
+      [calls(toolCall('w1', 'update_draft', { draft_id: DRAFT, body_html: PAGE })), text('Asked.')],
+    );
+    await turn(ADMIN, 'Add a refunds question', 'full_auto');
+    expect(updateContentDraft).not.toHaveBeenCalled();
+    expect(db.tables.content_draft_versions).toEqual([]);
+    const told = JSON.stringify(sonnet.seen[1].prompt);
+    expect(told).toContain('[REFUND PERIOD]');
+    expect(told).toContain('Ask the person for these facts in one question');
+  });
+
   it('shows a change to a Library page as version 2, with what changed, and Undo kept on the server', async () => {
     useModels(
       [READY],
-      [calls(toolCall('w1', 'update_draft', { draft_id: DRAFT, body_html: PAGE })), text('Done.')],
+      [
+        calls(toolCall('w1', 'update_draft', { draft_id: DRAFT, body_html: FILLED })),
+        text('Done.'),
+      ],
     );
     const runId = await turn(ADMIN, 'Add a refunds question', 'full_auto');
     expect(runRow(runId).status).toBe('done');
@@ -8594,7 +8966,7 @@ describe('a page’s versions in chat (CHAT-25 §6, W4-12a)', () => {
         changes: {
           shortened: [],
           added: ['Which AI platforms does it track?', 'Can I get a refund?'],
-          placeholders: ['[REFUND PERIOD]'],
+          placeholders: [],
         },
         canUndo: true,
       },
@@ -8605,12 +8977,6 @@ describe('a page’s versions in chat (CHAT-25 §6, W4-12a)', () => {
     expect((state.progress as { pageUndos?: unknown }).pageUndos).toEqual({
       [file.id as string]: { draftId: DRAFT, versionId: BEFORE },
     });
-    // Filling the placeholder comes first among the next moves.
-    expect(
-      db.tables.chat_next_moves
-        .filter((m) => m.run_id === runId)
-        .sort((a, b) => (a.rank as number) - (b.rank as number))[0],
-    ).toMatchObject({ prompt: 'Fill the refund period', class: 'write', ghost_ok: true });
   });
 
   it('makes no card for a change of the title alone', async () => {
@@ -8625,6 +8991,61 @@ describe('a page’s versions in chat (CHAT-25 §6, W4-12a)', () => {
     const events = await eventsOf(runId);
     expect(ofType(events, 'deliverable.updated')).toEqual([]);
     expect(ofType(events, 'deliverable.created')).toEqual([]);
+  });
+
+  /** Approves the card the run waits on and drives on, keeping what onCard was told. */
+  async function approveTold(runId: string): Promise<boolean[]> {
+    const confirm = ofType(await eventsOf(runId), 'confirm.required').at(-1)!.data;
+    const prepared = await engine.prepareResume(ADMIN, runId, 'approve', {
+      n: confirm.n,
+      digest: confirm.digest,
+    });
+    if (!prepared.ok) throw new Error(`not approved: ${prepared.code}`);
+    const told: boolean[] = [];
+    await engine.driveRun(ADMIN, runId, prepared.resume, { onCard: (made) => told.push(made) });
+    return told;
+  }
+
+  it('makes the page its card stored: two cards from one page overwrite each other, in turn too (Approve all)', async () => {
+    const TEAMS = `${FILLED}<h2>Plans for teams</h2><p>Per seat.</p>`;
+    const LINKS = `${FILLED}<h2>Sources</h2><p>Our docs.</p>`;
+    useModels(
+      [READY, READY],
+      [
+        calls(toolCall('w1', 'update_draft', { draft_id: DRAFT, body_html: TEAMS })),
+        calls(toolCall('w1', 'update_draft', { draft_id: DRAFT, body_html: LINKS })),
+        text('Done.'),
+        text('Done.'),
+      ],
+    );
+    const first = await turn(ADMIN, 'Add a teams section', 'ask_first');
+    const second = await turn(ADMIN, 'Add a sources section', 'ask_first');
+    expect([runRow(first).status, runRow(second).status]).toEqual(['waiting', 'waiting']);
+    // One after another, each run makes the whole page its card holds, not one made from now.
+    expect(await approveTold(first)).toEqual([true]);
+    expect(await approveTold(second)).toEqual([true]);
+    const page = db.tables.content_drafts.find((d) => d.id === DRAFT)!.body_html as string;
+    expect(page).toBe(LINKS);
+    expect(page).not.toContain('Plans for teams');
+  });
+
+  it('tells onCard, once, that an approved change wasn’t made', async () => {
+    useModels(
+      [READY],
+      [
+        calls(toolCall('w1', 'update_draft', { draft_id: DRAFT, body_html: FILLED })),
+        text('It changed meanwhile.'),
+      ],
+    );
+    const runId = await turn(ADMIN, 'Fill the refund period', 'ask_first');
+    vi.mocked(updateContentDraft).mockResolvedValueOnce({
+      ok: false,
+      reason: 'conflict',
+      message: 'The page changed while Chat was saving it. Open it to see the latest.',
+    });
+    expect(await approveTold(runId)).toEqual([false]);
+    expect(stepsOf(runId)[0]).toMatchObject({ status: 'error' });
+    expect(runRow(runId).status).toBe('done');
   });
 
   it('offers Mark ready after a version with nothing left to fill, not once it is Ready (W4-12b)', async () => {
@@ -8917,7 +9338,10 @@ describe('a page’s versions in chat (CHAT-25 §6, W4-12a)', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     useModels(
       [READY],
-      [calls(toolCall('w1', 'update_draft', { draft_id: DRAFT, body_html: PAGE })), text('Done.')],
+      [
+        calls(toolCall('w1', 'update_draft', { draft_id: DRAFT, body_html: FILLED })),
+        text('Done.'),
+      ],
     );
     const runId = await turn(ADMIN, 'Add a refunds question', 'full_auto');
     const [card] = ofType(await eventsOf(runId), 'deliverable.created').map((e) => e.data);
@@ -9535,7 +9959,7 @@ describe('the date range Chat asks for (owner request 2026-11-11)', () => {
         label: 'Which time range should I use?',
         detail: 'Last 7 days · your default from now on',
       },
-      { kind: 'read', status: 'done', detail: 'Last 7 days · 3 rows' },
+      { kind: 'read', status: 'done', detail: 'Last 7 days' },
     ]);
     // The reading went on where it stopped: its second step has the first's read.
     expect(haiku.seen).toHaveLength(2);
@@ -9596,8 +10020,8 @@ describe('the date range Chat asks for (owner request 2026-11-11)', () => {
     expect(readInput()).toMatchObject({ date_from: day(-89), date_to: day(0) });
   });
 
-  it("offers the page's own range first in the side panel, so the numbers match the screen", async () => {
-    useModels([read(), READY], [text('Up 12%.')]);
+  it("reads the page's own range in the side panel without asking, and keeps no default", async () => {
+    const { sonnet } = useModels([read(), READY], [text('Up 12%.')]);
     const started = await engine.startChatRun(ADMIN, {
       message: 'Why did visibility drop?',
       brandId: BRAND,
@@ -9613,18 +10037,19 @@ describe('the date range Chat asks for (owner request 2026-11-11)', () => {
     });
     if (!started.ok) throw new Error('not started');
     await engine.driveRun(ADMIN, started.runId);
-    expect((await cardsOf(started.runId))[0].options).toEqual([
-      { label: "This page's range: last 7 days", recommended: true },
-      { label: 'Last 24 hours', recommended: false },
-      { label: 'Last 30 days', recommended: false },
-      { label: 'Last 90 days', recommended: false },
-    ]);
-    expect(await pick(ADMIN, started.runId, { selected: [0] })).toMatchObject({ ok: true });
-    expect(savedRange()).toBe('7d');
+    expect(await cardsOf(started.runId)).toEqual([]);
     expect(readInput()).toMatchObject({ date_from: day(-6), date_to: day(0) });
+    expect(stepsOf(started.runId)[0]).toMatchObject({ kind: 'read', detail: 'Last 7 days' });
+    expect(savedRange()).toBeNull();
+    expect(runRow(started.runId).status).toBe('done');
+    // The writer is told the period is the page's, to say once what the answer covers.
+    const written = promptOf(sonnet.seen[0]);
+    expect(written).toContain('\\"from_page\\":{\\"took\\":[\\"period\\"]}');
+    expect(written).toContain('as on the page');
+    expect(written).toContain('with any filter of the page no read took');
+    expect(written).toContain('never how many rows were read');
 
-    // A page's custom range is the first of five.
-    db.tables.chat_user_prefs = [];
+    // A page's custom range, and its All time: read as the page shows them.
     useModels([read(), READY], [text('Up 12%.')]);
     const custom = await engine.startChatRun(ADMIN, {
       message: 'Why did visibility drop?',
@@ -9634,30 +10059,257 @@ describe('the date range Chat asks for (owner request 2026-11-11)', () => {
     });
     if (!custom.ok) throw new Error('not started');
     await engine.driveRun(ADMIN, custom.runId);
-    const options = (await cardsOf(custom.runId))[0].options;
-    expect(options).toHaveLength(5);
-    expect(options[0]).toMatchObject({ recommended: true });
-    expect(options[0].label).toMatch(/^This page's range: \w{3} \d+ – \w{3} \d+$/);
-    expect((asksOf(custom.runId)[0].options_json as unknown[])[0]).toMatchObject({
-      range: `${day(-14)}/${day(-1)}`,
-    });
-  });
+    expect(await cardsOf(custom.runId)).toEqual([]);
+    expect(readInput()).toMatchObject({ date_from: day(-14), date_to: day(-1) });
 
-  it("doesn't take the page's range as dates: the reader is told the app sets the period", async () => {
-    db.tables.chat_user_prefs = [{ user_id: PEOPLE.admin, date_range: '30d' }];
-    const { haiku } = useModels([read(), READY], [text('Up 12%.')]);
-    const started = await engine.startChatRun(ADMIN, {
-      message: 'How are we doing?',
+    useModels([read(), READY], [text('Up 12%.')]);
+    const all = await engine.startChatRun(ADMIN, {
+      message: 'Why did visibility drop?',
       brandId: BRAND,
       origin: 'panel',
-      context: { chips: [{ key: 'dates', label: 'Last 7 days', value: '7d/' }] },
+      context: { chips: [{ key: 'dates', label: 'All time', value: 'all/' }] },
+    });
+    if (!all.ok) throw new Error('not started');
+    await engine.driveRun(ADMIN, all.runId);
+    expect(await cardsOf(all.runId)).toEqual([]);
+    expect(readInput()).not.toHaveProperty('date_from');
+    expect(savedRange()).toBeNull();
+
+    // A page with no dates still asks.
+    useModels([read(), READY], [text('Up 12%.')]);
+    const plain = await engine.startChatRun(ADMIN, {
+      message: 'Why did visibility drop?',
+      brandId: BRAND,
+      origin: 'panel',
+      context: { chips: [{ key: 'page', label: 'Actions' }] },
+    });
+    if (!plain.ok) throw new Error('not started');
+    await engine.driveRun(ADMIN, plain.runId);
+    expect(await cardsOf(plain.runId)).toHaveLength(1);
+  });
+
+  it("reads the page's range before the person's default; a period the message names wins", async () => {
+    db.tables.chat_user_prefs = [{ user_id: PEOPLE.admin, date_range: '30d' }];
+    const ask = async (message: string, dates?: string) => {
+      const started = await engine.startChatRun(ADMIN, {
+        message,
+        brandId: BRAND,
+        origin: 'panel',
+        context: {
+          chips: [
+            { key: 'page', label: 'Visibility' },
+            ...(dates ? [{ key: 'dates', label: 'Page range', value: dates }] : []),
+          ],
+        },
+      });
+      if (!started.ok) throw new Error('not started');
+      await engine.driveRun(ADMIN, started.runId);
+    };
+    const { haiku } = useModels([read(), READY], [text('Up 12%.')]);
+    await ask('How are we doing?', '7d/');
+    const seen = promptOf(haiku.seen[0]);
+    expect(readInput()).toMatchObject({ date_from: day(-6), date_to: day(0) });
+    expect(seen).toContain("the page's dates when the question came from a page");
+    expect(seen).toContain("applies the page's filters (platform, region, topic, status");
+    expect(seen).toContain('give dates only when the person');
+    expect(seen).toContain('the app reads over its date range and applies its filters');
+    expect(seen).not.toContain("except its date range: the app sets each read's period");
+
+    useModels([read(), READY], [text('Up 12%.')]);
+    await ask('How did we do in the last 90 days?', '7d/');
+    expect(readInput()).toMatchObject({ date_from: day(-89), date_to: day(0) });
+    expect(savedRange()).toBe('30d');
+
+    useModels([read(), READY], [text('Up 12%.')]);
+    await ask('How are we doing?');
+    expect(readInput()).toMatchObject({ date_from: day(-29), date_to: day(0) });
+  });
+
+  it("reads Ads over its own page's period, and off that page over 30 days, whatever the default", async () => {
+    vi.stubEnv('ADS_ENABLED', 'true');
+    const ASK = 'Which prompts should we pay for?';
+    const cases: {
+      message: string;
+      dates?: string;
+      route?: string;
+      saved: string;
+      period: string | null;
+    }[] = [
+      // On Ads: the page's period, over the person's default.
+      { message: ASK, dates: '90d/', route: '/dashboard/ads', saved: '7d', period: '90d' },
+      { message: ASK, dates: '7d/', route: '/dashboard/ads', saved: '90d', period: '7d' },
+      // Off Ads: its own 30 days, never the default or another page's range.
+      { message: ASK, saved: '7d', period: null },
+      { message: ASK, saved: '90d', period: null },
+      { message: ASK, dates: '7d/', route: '/dashboard/citations', saved: '7d', period: null },
+      // A period the message names, anywhere.
+      { message: `${ASK.slice(0, -1)} in the last 90 days?`, saved: '7d', period: '90d' },
+    ];
+    // Not a hook: a script for each case's model (useModels).
+    const script = useModels;
+    for (const { message, dates, route, saved, period } of cases) {
+      db.tables.chat_user_prefs = [{ user_id: PEOPLE.admin, date_range: saved }];
+      fakes.readRun.mockClear();
+      script(
+        [calls(toolCall('r1', 'get_ads_opportunities', { brand_id: BRAND })), READY],
+        [text('Pay on two prompts.')],
+      );
+      const started = await engine.startChatRun(ADMIN, {
+        message,
+        brandId: BRAND,
+        ...(route
+          ? {
+              origin: 'panel' as const,
+              context: {
+                route,
+                chips: [
+                  { key: 'brand', label: 'Northwind', value: BRAND },
+                  ...(dates ? [{ key: 'dates', label: 'Page range', value: dates }] : []),
+                ],
+              },
+            }
+          : {}),
+      });
+      if (!started.ok) throw new Error('not started');
+      await engine.driveRun(ADMIN, started.runId);
+      expect(readInput().period ?? null, `${message} ${route ?? 'Chat'} ${saved}`).toBe(period);
+    }
+  });
+
+  it("lists Citations' Sources from the page beside the citations of every source, as the page does", async () => {
+    db.tables.chat_user_prefs = [{ user_id: PEOPLE.admin, date_range: '30d' }];
+    fakes.readRun.mockClear();
+    // The read counts every source in the scan of its filtered lists when asked (citation-totals.ts).
+    fakes.readRun.mockImplementation(async (ctx: { allSourcesTotals?: boolean }) => ({
+      totals: { domains: 1, citations: 3, avg_citations_per_result: 0.8 },
+      top_domains: [{ domain: 'northwind.example', total_citations: 3 }],
+      ...(ctx.allSourcesTotals
+        ? { all_sources_totals: { citations: 6, avg_citations_per_result: 1.5 } }
+        : {}),
+    }));
+    const { sonnet } = useModels(
+      [calls(toolCall('r1', 'list_citations', { brand_id: BRAND })), READY],
+      [
+        text(
+          'Last 7 days, as on the page: citation counts for all sources, lists for Brand sources.',
+        ),
+      ],
+    );
+    const started = await engine.startChatRun(ADMIN, {
+      message: 'How many citations do we have, and which domains?',
+      brandId: BRAND,
+      origin: 'panel',
+      context: {
+        route: '/dashboard/citations',
+        chips: [
+          { key: 'page', label: 'Citations' },
+          { key: 'brand', label: 'Northwind', value: BRAND },
+          { key: 'dates', label: 'Last 7 days', value: '7d/' },
+          { key: 'filter:sources', label: 'Brand', value: 'own' },
+        ],
+      },
     });
     if (!started.ok) throw new Error('not started');
     await engine.driveRun(ADMIN, started.runId);
-    const seen = promptOf(haiku.seen[0]);
-    expect(seen).toContain('give dates only when the person');
-    expect(seen).toContain("except its date range: the app sets each read's period");
-    expect(readInput()).toMatchObject({ date_from: day(-29), date_to: day(0) });
+    // One read: the lists on Brand, asked for the totals of every source from the same scan.
+    expect(fakes.readRun).toHaveBeenCalledTimes(1);
+    const [ctx, input] = fakes.readRun.mock.calls[0] as [Record<string, unknown>, unknown];
+    expect(input).toMatchObject({ source_filter: 'owned', date_from: day(-6) });
+    expect(ctx.allSourcesTotals).toBe(true);
+    // One step: the person sees one read.
+    expect(stepsOf(started.runId).filter((s) => s.kind === 'read')).toHaveLength(1);
+    const written = promptOf(sonnet.seen[0]);
+    expect(written).toContain(
+      '\\"all_sources_totals\\":{\\"citations\\":6,\\"avg_citations_per_result\\":1.5}',
+    );
+    expect(written).toContain('\\"from_page\\":{\\"took\\":[\\"period\\",\\"sources\\"]}');
+    expect(written).toContain('citation counts for all sources, lists for Brand sources');
+    const message = db.tables.chat_runs.find((r) => r.id === started.runId)!.message_id;
+    expect(db.tables.chat_messages.find((m) => m.id === message)!.content_md).toContain(
+      'citation counts for all sources, lists for Brand sources',
+    );
+
+    // Sources the person named: their own totals, nothing of every source.
+    fakes.readRun.mockClear();
+    useModels(
+      [calls(toolCall('r1', 'list_citations', { brand_id: BRAND, source_filter: 'owned' })), READY],
+      [text('Brand sources only.')],
+    );
+    const own = await engine.startChatRun(ADMIN, {
+      message: 'How many citations from our own sites?',
+      brandId: BRAND,
+      origin: 'panel',
+      context: {
+        route: '/dashboard/citations',
+        chips: [
+          { key: 'brand', label: 'Northwind', value: BRAND },
+          { key: 'filter:sources', label: 'All', value: 'all' },
+        ],
+      },
+    });
+    if (!own.ok) throw new Error('not started');
+    await engine.driveRun(ADMIN, own.runId);
+    expect(fakes.readRun).toHaveBeenCalledTimes(1);
+    expect(fakes.readRun.mock.calls[0][0]).not.toHaveProperty('allSourcesTotals');
+  });
+
+  it("applies the page's filters to the reads that take them; the person's own words win", async () => {
+    db.tables.chat_user_prefs = [{ user_id: PEOPLE.admin, date_range: '30d' }];
+    const reads = (call: Record<string, unknown> = {}) => [
+      calls(toolCall('r1', 'read_visibility', { brand_id: BRAND, ...call })),
+      READY,
+    ];
+    const ask = async (
+      message: string,
+      brand: { label: string; value: string } = { label: 'Northwind', value: BRAND },
+    ) => {
+      const started = await engine.startChatRun(ADMIN, {
+        message,
+        brandId: BRAND,
+        origin: 'panel',
+        context: {
+          route: '/dashboard/mentions',
+          chips: [
+            { key: 'page', label: 'Mentions & Sentiment' },
+            { key: 'brand', ...brand },
+            { key: 'filter:platform', label: 'ChatGPT', value: 'chatgpt-web' },
+            { key: 'filter:priority', label: 'High', value: 'high' },
+          ],
+        },
+      });
+      if (!started.ok) throw new Error('not started');
+      await engine.driveRun(ADMIN, started.runId);
+      return started.runId;
+    };
+    // None given: the page's platform, and the writer told it came from the page.
+    const { sonnet } = useModels(reads(), [text('Up 12%.')]);
+    const runId = await ask('How are we doing?');
+    expect(readInput()).toMatchObject({ brand_id: BRAND, platform: 'chatgpt-web' });
+    expect(stepsOf(runId)[0]).toMatchObject({ detail: 'Last 30 days · ChatGPT' });
+    expect(promptOf(sonnet.seen[0])).toContain('\\"from_page\\":{\\"took\\":[\\"platform\\"]}');
+
+    // The model's own platform, or "" for all of them, wins.
+    useModels(reads({ platform: 'gemini-web' }), [text('Up 12%.')]);
+    await ask('How are we doing on Gemini?');
+    expect(readInput()).toMatchObject({ platform: 'gemini-web' });
+    useModels(reads({ platform: '' }), [text('Up 12%.')]);
+    await ask('How are we doing?');
+    expect(readInput()).not.toHaveProperty('platform');
+    // A question for all platforms drops the chip.
+    useModels(reads(), [text('Up 12%.')]);
+    await ask('How are we doing on all platforms?');
+    expect(readInput()).not.toHaveProperty('platform');
+    // Posted from a page of another brand: its filters are words only.
+    useModels(reads(), [text('Up 12%.')]);
+    await ask('How are we doing?', { label: 'Elsewhere', value: OTHER_BRAND });
+    expect(readInput()).not.toHaveProperty('platform');
+    const question = db.tables.chat_messages.findLast((m) => m.content_md === 'How are we doing?');
+    expect((question?.context_json as { context: { chips: unknown[] } }).context.chips).toEqual([
+      { key: 'page', label: 'Mentions & Sentiment' },
+      { key: 'brand', label: 'Northwind', value: BRAND },
+      { key: 'filter:platform', label: 'ChatGPT' },
+      { key: 'filter:priority', label: 'High' },
+    ]);
   });
 
   it('changes the default at once on a short range, and answers the chat’s question again', async () => {
@@ -9677,7 +10329,7 @@ describe('the date range Chat asks for (owner request 2026-11-11)', () => {
     expect(savedRange()).toBe('7d');
     expect(await cardsOf(runId)).toEqual([]);
     // No Help answer for it: it reads the earlier question again over the new range.
-    expect(stepsOf(runId)[0]).toMatchObject({ kind: 'read', detail: 'Last 7 days · 3 rows' });
+    expect(stepsOf(runId)[0]).toMatchObject({ kind: 'read', detail: 'Last 7 days' });
     expect(stepsOf(runId).map((s) => s.label)).not.toContain('Read Ansvisor Help');
     expect(readInput()).toMatchObject({ date_from: day(-6), date_to: day(0) });
     expect(promptOf(haiku.seen[0])).toContain('only changes their default date range');
@@ -9836,5 +10488,577 @@ describe('the date range Chat asks for (owner request 2026-11-11)', () => {
     expect(runRow(runId).status).toBe('done');
     expect(await cardsOf(runId)).toEqual([]);
     expect(readInput()).toMatchObject({ date_from: day(-29) });
+  });
+});
+
+// ─── Claude Fable 5.2 (lib/chat/models.ts: listed, not offered until its test set passes) ──────
+
+describe('Claude Fable 5.2 on Anthropic’s API, through its SDK, against a fake of the API', () => {
+  const FABLE = CHAT_MODELS.find((model) => model.id === 'anthropic/claude-fable-5-2')!;
+  type Body = import('./testing/fake-anthropic').WireBody;
+  type Reply = import('./testing/fake-anthropic').FakeReply;
+
+  /** Fable 5.2 for both phases, as the engine resolves a pick of it, through the fake API. */
+  function useFable(replies: Reply[], options: { source?: 'own' | 'ansvisor' } = {}) {
+    const api = fakeAnthropic(replies);
+    fakes.resolveModels.mockResolvedValue(
+      pickedClaudeModels('sk-test', options.source ?? 'ansvisor', FABLE, 'normal', {
+        fetch: api.fetch,
+      }),
+    );
+    return api;
+  }
+  const READ = (id: string) => ({
+    tools: [{ id, name: 'read_visibility', input: { brand_id: BRAND } }],
+  });
+  const READY_REPLY = { text: '{"ready":true}' };
+  /** A body's parts as the check compares them: no cache marks. */
+  const unmarked = (value: unknown): unknown =>
+    JSON.parse(JSON.stringify(value), (key, item) => (key === 'cache_control' ? undefined : item));
+  const thinkingOf = (body: Body) =>
+    body.messages.flatMap((m) =>
+      typeof m.content === 'string'
+        ? []
+        : m.content.filter((b) => b.type === 'thinking').map((b) => b.signature),
+    );
+  /** The run's requests in a phase: its system prompt's first block is the phase's rules. */
+  const phases = (bodies: Body[]) => {
+    const by = new Map<string, Body[]>();
+    for (const body of bodies) {
+      const rules = String(body.system?.[0]?.text ?? '');
+      by.set(rules, [...(by.get(rules) ?? []), body]);
+    }
+    return [...by.values()];
+  };
+
+  it('is listed, not offered: a run that asks for it runs Auto', () => {
+    expect(FABLE).toMatchObject({ api: 'claude-fable-5-2', tested: false, directOnly: true });
+    expect(runChoiceOf({ model: FABLE.id, effort: 'high' }, true)).toEqual({
+      model: 'auto',
+      effort: 'high',
+    });
+  });
+
+  it('sends no sampling setting, no thinking setting, no prefill, tool_choice auto and its effort', async () => {
+    const api = useFable([
+      READ('toolu_r1'),
+      READY_REPLY,
+      {
+        tools: [
+          {
+            id: 'toolu_r2',
+            name: 'read_visibility',
+            input: { brand_id: BRAND, platform: 'chatgpt-web' },
+          },
+        ],
+      },
+      { text: 'Visibility is up 12%.' },
+    ]);
+    const runId = await turn(ADMIN, 'Why did citations fall?');
+    expect(api.rejected).toEqual([]);
+    expect(runRow(runId).status).toBe('done');
+    expect(api.bodies).toHaveLength(4);
+    for (const body of api.bodies) {
+      expect(body.model).toBe('claude-fable-5-2');
+      for (const key of ['temperature', 'top_p', 'top_k', 'thinking']) {
+        expect(body, key).not.toHaveProperty(key);
+      }
+      expect(JSON.stringify(body)).not.toContain('budget_tokens');
+      expect([undefined, 'auto']).toContain((body.tool_choice as { type?: string })?.type);
+      expect(body.output_config).toMatchObject({ effort: 'high' });
+      // No prefill: the last message is always the person's turn or the tools' results.
+      expect(body.messages.at(-1)!.role).toBe('user');
+    }
+  });
+
+  it('keeps the history append-only inside the tool loop, its thinking sent back as it came', async () => {
+    const api = useFable([
+      READ('toolu_r1'),
+      READ('toolu_r2'),
+      READY_REPLY,
+      {
+        tools: [
+          {
+            id: 'toolu_r3',
+            name: 'read_visibility',
+            input: { brand_id: BRAND, platform: 'chatgpt-web' },
+          },
+        ],
+      },
+      {
+        tools: [
+          {
+            id: 'toolu_r4',
+            name: 'read_visibility',
+            input: { brand_id: BRAND, platform: 'perplexity' },
+          },
+        ],
+      },
+      { text: 'Up 12%.' },
+    ]);
+    const runId = await turn(ADMIN, 'Why did citations fall?');
+    expect(api.rejected).toEqual([]);
+    expect(runRow(runId).status).toBe('done');
+    const [read, write] = phases(api.bodies);
+    expect(read).toHaveLength(3);
+    expect(write).toHaveLength(3);
+    for (const requests of [read, write]) {
+      for (let i = 1; i < requests.length; i++) {
+        const [before, after] = [requests[i - 1], requests[i]];
+        // The same system prompt and tools for the loop's every request.
+        expect(unmarked(after.system)).toEqual(unmarked(before.system));
+        expect(unmarked(after.tools)).toEqual(unmarked(before.tools));
+        // Earlier messages byte for byte; the reply and its results only appended.
+        expect(JSON.stringify(unmarked(after.messages.slice(0, before.messages.length)))).toBe(
+          JSON.stringify(unmarked(before.messages)),
+        );
+        expect(after.messages.length).toBe(before.messages.length + 2);
+        // Each earlier reply's thinking block goes back, unchanged.
+        expect(thinkingOf(after)).toEqual([...thinkingOf(before), expect.stringMatching(/^sig-/)]);
+      }
+    }
+  });
+
+  /** The same run on Fable 5.2 without its preserved-thinking rule: what it would send. */
+  function useFableUnbound(replies: Reply[]) {
+    const api = fakeAnthropic(replies);
+    fakes.resolveModels.mockResolvedValue(
+      pickedClaudeModels('sk-test', 'ansvisor', { ...FABLE, boundThinking: false }, 'normal', {
+        fetch: api.fetch,
+      }),
+    );
+    return api;
+  }
+
+  it('leaves out the thinking made before the system prompt changed, so the API takes the request', async () => {
+    // A skill loaded mid-run adds its body below the rules from the next step (CHAT-13 item 6).
+    vi.stubEnv('CHAT_AGENTIC', 'true');
+    vi.stubEnv('CHAT_AGENTIC_ORGS', '');
+    const replies = (): Reply[] => [
+      { tools: [{ id: 'toolu_s1', name: USE_SKILL_TOOL, input: { name: 'winback' } }] },
+      READ('toolu_r1'),
+      READY_REPLY,
+      { text: 'Two pages lost most of it.' },
+    ];
+    const api = useFable(replies());
+    const runId = await turn(ADMIN, 'Why did citations fall?');
+    expect(api.rejected).toEqual([]);
+    expect(runRow(runId).status).toBe('done');
+    const [read] = phases(api.bodies);
+    expect(read).toHaveLength(3);
+    expect(JSON.stringify(read[1].system)).toContain('<skill name=\\"winback\\">');
+    expect(JSON.stringify(read[0].system)).not.toContain('<skill name=');
+    // The block made on the old prompt is left out; the one made on the new prompt goes back.
+    expect(thinkingOf(read[1])).toEqual([]);
+    expect(thinkingOf(read[2])).toHaveLength(1);
+    // Nothing else changed: the messages are the same, less that block.
+    expect(read[1].messages).toHaveLength(3);
+
+    // Without the rule, the same run sends the stale block back and the API refuses it.
+    const unsafe = useFableUnbound(replies());
+    await turn(ADMIN, 'Why did citations fall?');
+    expect(unsafe.rejected[0]).toContain('bound to a different conversation');
+  });
+
+  it('leaves out the thinking made before the tools changed, so the API takes the request', async () => {
+    // A reply with next moves and no words: one more step, without the next moves tool (modelLoop).
+    const move = {
+      label: 'See the pages',
+      prompt: 'Which pages lost citations?',
+      kind: 'deepen',
+      class: 'read',
+    };
+    const replies = (): Reply[] => [
+      READY_REPLY,
+      { tools: [{ id: 'toolu_m1', name: NEXT_MOVES_TOOL, input: { moves: [move] } }] },
+      { text: 'Two pages lost most of it.' },
+    ];
+    const api = useFable(replies());
+    const runId = await turn(ADMIN, 'Why did citations fall?');
+    expect(api.rejected).toEqual([]);
+    expect(runRow(runId).status).toBe('done');
+    const [, write] = phases(api.bodies);
+    expect(write).toHaveLength(2);
+    const names = (body: Body) => (body.tools ?? []).map((tool) => tool.name);
+    expect(names(write[0])).toContain(NEXT_MOVES_TOOL);
+    expect(names(write[1])).not.toContain(NEXT_MOVES_TOOL);
+    expect(thinkingOf(write[1])).toEqual([]);
+
+    const unsafe = useFableUnbound(replies());
+    await turn(ADMIN, 'Why did citations fall?');
+    expect(unsafe.rejected[0]).toContain('bound to a different conversation');
+  });
+
+  it('ends on a refusal in plain words, the refused words taken back, the step charged', async () => {
+    const api = useFable([READY_REPLY, { text: 'Here is how to', stop: 'refusal' }]);
+    const runId = await turn(ADMIN, 'Why did citations fall?');
+    expect(api.bodies).toHaveLength(2);
+    expect(runRow(runId)).toMatchObject({ status: 'error', error: 'failed' });
+    const events = await eventsOf(runId);
+    expect(ofType(events, 'run.error')[0].data.reason).toBe(
+      "Fable 5.2 turned this request down, so Chat stopped here. What's done so far is kept. Ask another way, or pick another model.",
+    );
+    expect(ofType(events, 'text.replaced').at(-1)!.data.text).toBe('');
+    expect(runFromEvents(events).text).toBe('');
+    expect(holds.at(-1)!.charge).toHaveBeenCalled();
+    expectClean(events);
+  });
+
+  it('stops at a refusal while reading, without a writing step', async () => {
+    const api = useFable([{ stop: 'refusal' }, { text: 'never' }]);
+    const runId = await turn(ADMIN, 'Why did citations fall?');
+    expect(api.bodies).toHaveLength(1);
+    expect(runRow(runId).status).toBe('error');
+    expect(ofType(await eventsOf(runId), 'run.error')[0].data.reason).toContain(
+      'Fable 5.2 turned this request down',
+    );
+  });
+
+  it('says plainly when the Anthropic account has zero data retention, and leaves the key working', async () => {
+    const zdr = {
+      error: {
+        status: 400,
+        type: 'invalid_request_error',
+        message:
+          'In order to access this model, your organization or workspace must have data retention enabled.',
+      },
+    };
+    useFable([zdr], { source: 'own' });
+    const own = await turn(ADMIN, 'Why did citations fall?');
+    expect(runRow(own)).toMatchObject({ status: 'error', error: 'failed' });
+    expect(ofType(await eventsOf(own), 'run.error')[0].data.reason).toBe(
+      "Fable 5.2 needs 30-day data retention, and your workspace's Anthropic key is on an account with zero data retention, so Chat stopped here. Pick another model, or an Admin can turn on 30-day retention for that key's workspace in the Anthropic Console.",
+    );
+    expect(fakes.markFailing).not.toHaveBeenCalled();
+
+    useFable([zdr]);
+    const ours = await turn(ADMIN, 'Why did citations fall?');
+    expect(ofType(await eventsOf(ours), 'run.error')[0].data.reason).toContain(
+      'Fable 5.2 needs 30-day data retention on the Anthropic account it runs on',
+    );
+  });
+
+  it('goes on after its card on the same model, the thinking made before it still taken', async () => {
+    const api = useFable([
+      READY_REPLY,
+      {
+        tools: [
+          {
+            id: 'toolu_w1',
+            name: 'publish_page',
+            input: { brand_id: BRAND, title: 'Pricing FAQ' },
+          },
+        ],
+      },
+      { text: 'Published.' },
+    ]);
+    const runId = await turn(ADMIN, 'Publish the pricing FAQ', 'full_auto');
+    expect(runRow(runId).status).toBe('waiting');
+    // The run picks up in another request: its prompt is rendered again, the same.
+    expect((await approve(ADMIN, runId)).ok).toBe(true);
+    expect(api.rejected).toEqual([]);
+    expect(runRow(runId).status).toBe('done');
+    expect(thinkingOf(api.bodies.at(-1)!)).toEqual(['sig-2']);
+  });
+
+  it('goes on without failing when the chat moves to another model, mid-run or the next turn', async () => {
+    useFable([
+      READY_REPLY,
+      {
+        tools: [
+          {
+            id: 'toolu_w1',
+            name: 'publish_page',
+            input: { brand_id: BRAND, title: 'Pricing FAQ' },
+          },
+        ],
+      },
+    ]);
+    const runId = await turn(ADMIN, 'Publish the pricing FAQ', 'full_auto');
+    expect(runRow(runId).status).toBe('waiting');
+
+    // Resumed on another model (Fable dropped while the card waited): its thinking goes as it is,
+    // for that model's API to leave out unread; nothing is stripped, and the request runs.
+    const { sonnet } = useModels([READY], [text('Published.')]);
+    expect((await approve(ADMIN, runId)).ok).toBe(true);
+    expect(runRow(runId).status).toBe('done');
+    const kept = JSON.stringify(sonnet.seen[0].prompt);
+    expect(kept).toContain('"type":"reasoning"');
+    expect(kept).toContain('sig-2');
+
+    // The chat's next turn on another model: the chat so far is words, no Fable thinking.
+    const next = useModels([READY], [text('Still published.')]);
+    const again = await engine.startChatRun(ADMIN, {
+      message: 'Is it live?',
+      conversationId: runRow(runId).conversation_id as string,
+    });
+    if (!again.ok) throw new Error('not started');
+    await engine.driveRun(ADMIN, again.runId);
+    expect(runRow(again.runId).status).toBe('done');
+    expect(JSON.stringify(next.sonnet.seen[0].prompt)).not.toContain('"type":"reasoning"');
+  });
+});
+
+// ─── An AEO Operator's run (AEO Operator plan §4.2 step 4; PR 4) ────────────
+
+describe('an AEO Operator’s run', () => {
+  const models = useModels;
+  const OPERATOR_RUN = 'abababab-0000-4000-8000-0000000000e1';
+  const OPERATOR = 'abababab-0000-4000-8000-0000000000f1';
+
+  beforeEach(() => {
+    db.tables.chat_agent_runs = [
+      { id: OPERATOR_RUN, organization_id: ORG, agent_id: OPERATOR, agent_version: 1 },
+    ];
+    db.tables.chat_agents = [
+      { id: OPERATOR, organization_id: ORG, name: 'AEO Operator', kind: 'operator' },
+    ];
+  });
+
+  /** An Admin's turn in a chat that is the Operator's run (or, `kind`, another agent's). */
+  async function operatorTurn(kind: 'operator' | 'agent' = 'operator', progress = {}) {
+    db.tables.chat_agents[0].kind = kind;
+    const { haiku, sonnet } = models([READY], [text('Done.')]);
+    const started = await engine.startChatRun(ADMIN, { message: '/operator', brandId: BRAND });
+    if (!started.ok) throw new Error(`not started: ${started.code}`);
+    db.tables.chat_conversations.find((c) => c.id === started.conversationId)!.agent_run_id =
+      OPERATOR_RUN;
+    const state = db.tables.chat_run_state.find((s) => s.run_id === started.runId)!;
+    state.progress = { ...(state.progress as object), ...progress };
+    await engine.driveRun(ADMIN, started.runId, undefined, { sessionUserId: null });
+    return {
+      read: (haiku.seen[0]?.tools ?? []).map((tool) => tool.name).sort(),
+      write: (sonnet.seen[0]?.tools ?? []).map((tool) => tool.name).sort(),
+    };
+  }
+
+  it('is offered its plan’s card, its plan’s read and the question card: nothing else', async () => {
+    const offered = await operatorTurn();
+    expect(offered.write).toEqual([ASK_TOOL, 'get_agent_plan', 'run_agent_plan'].sort());
+    // While reading: its plan's read only (a part, a skill or another read never).
+    expect(offered.read.filter((name) => name !== 'final_answer')).toEqual(
+      offered.read.includes('get_agent_plan') ? ['get_agent_plan'] : [],
+    );
+    expect(engine.OPERATOR_RUN_TOOLS).toEqual(new Set(['run_agent_plan', 'get_agent_plan']));
+  });
+
+  it('keeps them out of every other run, and an agent’s run keeps its own', async () => {
+    const other = await operatorTurn('agent');
+    expect(other.write).not.toContain('run_agent_plan');
+    expect(other.write).not.toContain('get_agent_plan');
+    expect(other.write).toContain('create_draft');
+    const { sonnet } = models([READY], [text('Hi.')]);
+    await turn(ADMIN, 'What can you change?');
+    const own = (sonnet.seen[0].tools ?? []).map((tool) => tool.name);
+    expect(own).not.toContain('run_agent_plan');
+    expect(own).not.toContain('get_agent_plan');
+  });
+
+  it('holds to its own tools when its driver marked it, even if its agent can’t be read', async () => {
+    db.failures.chat_agents = { message: 'down' };
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const offered = await operatorTurn('operator', { operatorRun: true });
+    errors.mockRestore();
+    expect(offered.write).toEqual([ASK_TOOL]);
+    delete db.failures.chat_agents;
+  });
+
+  it('filters the rows a run is offered (offeredInRun): an Operator’s keeps its own two', async () => {
+    const tools = {
+      offered: CHAT_TOOLS.filter((tool) =>
+        ['create_draft', 'run_agent_plan', 'get_agent_plan', 'read_visibility'].includes(tool.name),
+      ),
+      refused: [],
+    } as unknown as Parameters<typeof engine.offeredInRun>[0];
+    const shown = await engine.offeredInRun(tools, {
+      agentRunId: OPERATOR_RUN,
+      parentRunId: null,
+      operator: true,
+    });
+    expect(shown.offered.map((tool) => tool.name).sort()).toEqual([
+      'get_agent_plan',
+      'run_agent_plan',
+    ]);
+  });
+});
+
+describe("the person's language (profiles.ui_language)", () => {
+  const pick = (person: string, language: string | null) => {
+    const profile = db.tables.profiles.find((p) => p.id === person) as Record<string, unknown>;
+    profile.ui_language = language;
+  };
+
+  it('writes the run’s steps and refusals in it, and English with no pick', async () => {
+    const ask = {
+      question: 'Which page?',
+      options: [{ label: '/pricing', recommended: true }, { label: '/features' }],
+    };
+    useModels([READY], [calls(toolCall('q1', ASK_TOOL, ask))]);
+    const runId = await turn(ADMIN, 'Write a FAQ');
+    expect(runRow(runId).status).toBe('waiting');
+    expect(await engine.stopChatRun(ANALYST, runId)).toMatchObject({
+      status: 404,
+      message: "This chat isn't there any more.",
+    });
+    pick(PEOPLE.analyst, 'de');
+    expect(await engine.stopChatRun(ANALYST, runId)).toMatchObject({
+      status: 404,
+      message: 'Diesen Chat gibt es nicht mehr.',
+    });
+    pick(PEOPLE.admin, 'de');
+    expect(await engine.stopChatRun(ADMIN, runId)).toEqual({ ok: true });
+    expect(stepsOf(runId)[0]).toMatchObject({ status: 'skipped', label: 'Frage übersprungen' });
+  });
+});
+
+describe('a saved report as an editable deck (issue #2298)', () => {
+  const REPORT = 'eeeeeeee-0000-4000-8000-000000000001';
+  const made = {
+    ok: true,
+    file_id: 'file-deck',
+    title: 'Presentation · Weekly Visibility Summary',
+    report_id: REPORT,
+    slides: 8,
+  };
+  const deck = () => calls(toolCall('p1', 'make_presentation', { report_id: REPORT }));
+
+  beforeEach(() => {
+    presentationFakes.make.mockResolvedValue(made);
+    db.tables.reports.push({ id: REPORT, brand_id: BRAND, title: 'Weekly Visibility Summary' });
+  });
+
+  it('makes and files the deck in Full auto: the card shows it, the engine files nothing again', async () => {
+    useModels([READY], [deck(), text('Here is your deck.')]);
+    const runId = await turn(ADMIN, 'Turn the October report into slides', 'full_auto');
+    expect(presentationFakes.make).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizationId: ORG,
+        chat: expect.objectContaining({ runId }),
+      }),
+      expect.objectContaining({ report_id: REPORT }),
+    );
+    // The run filed the deck itself: the engine names it, and files nothing again.
+    expect((db.tables.chat_files ?? []).filter((f) => f.run_id === runId)).toEqual([]);
+    expect(uploads).toEqual([]);
+    expect(ofType(await eventsOf(runId), 'deliverable.created').map((c) => c.data)).toEqual([
+      {
+        title: 'Presentation · Weekly Visibility Summary',
+        type: 'report',
+        formats: ['pptx'],
+        status: 'draft',
+        filed: 'in_files',
+      },
+    ]);
+    expect(runRow(runId).status).toBe('done');
+    expectClean(await eventsOf(runId));
+  });
+
+  it('asks first in Ask first, with the report on the card, then runs on the approval', async () => {
+    useModels([READY], [deck(), text('Here is your deck.')]);
+    const runId = await turn(ADMIN, 'Turn the October report into slides', 'ask_first');
+    expect(presentationFakes.make).not.toHaveBeenCalled();
+    const [card] = ofType(await eventsOf(runId), 'confirm.required').map((e) => e.data);
+    expect(card.action).toBe('Make presentations');
+
+    expect((await approve(ADMIN, runId)).ok).toBe(true);
+    expect(presentationFakes.make).toHaveBeenCalledTimes(1);
+    expect(ofType(await eventsOf(runId), 'deliverable.created').map((c) => c.data)).toEqual([
+      {
+        title: 'Presentation · Weekly Visibility Summary',
+        type: 'report',
+        formats: ['pptx'],
+        status: 'draft',
+        filed: 'in_files',
+      },
+    ]);
+    expectClean(await eventsOf(runId));
+  });
+
+  it('shows no output card when the report is gone, and tells the model why', async () => {
+    presentationFakes.make.mockResolvedValue({
+      ok: false,
+      reason: 'not_found',
+      message: 'That report was not found. List the saved reports, then pick one.',
+    });
+    const { sonnet } = useModels([READY], [deck(), text('I could not find that report.')]);
+    const runId = await turn(ADMIN, 'Turn the October report into slides', 'full_auto');
+    expect(ofType(await eventsOf(runId), 'deliverable.created')).toEqual([]);
+    expect(JSON.stringify(sonnet.seen[1].prompt.at(-1))).toContain('not_found');
+  });
+});
+
+describe('extension Chat tools (registry/extension-tools.ts)', () => {
+  // Not a React hook: a name the hooks rule doesn't read as one (as the Operator's tests do).
+  const models = useModels;
+  const extensionRead = vi.fn(async () => ({ rows: [] }));
+  const extensionWrite = vi.fn(async () => ({ ok: true }));
+  const on = (orgs: string) => {
+    vi.stubEnv('EXTENSIONS_ENABLED', 'true');
+    vi.stubEnv('EXTENSIONS_ORGS', orgs);
+  };
+  const list = async () => {
+    const fake = await import('@/lib/extensions/testing/fake-extension');
+    extensionList.splice(0, extensionList.length, {
+      id: fake.FAKE_EXTENSION_ID,
+      chatTools: [
+        { ...fake.fakeReadTool, run: extensionRead },
+        { ...fake.fakeWriteTool, run: extensionWrite },
+      ],
+    });
+  };
+  /** Every tool name the run's models could call, reading and writing. */
+  const toolsSeen = async (actor: ChatActor = ADMIN) => {
+    const { haiku, sonnet } = models([READY], [text('Done.')]);
+    await turn(actor, 'Hi');
+    return [...haiku.seen, ...sonnet.seen]
+      .flatMap((options) => (options.tools ?? []).map((tool) => tool.name))
+      .filter((name, i, all) => all.indexOf(name) === i)
+      .sort();
+  };
+
+  afterEach(() => {
+    extensionList.length = 0;
+    vi.unstubAllEnvs();
+    extensionRead.mockClear();
+    extensionWrite.mockClear();
+  });
+
+  it("leaves Chat's tools as they are with no extension, or with the flags off", async () => {
+    const { runChatTools } = await import('./registry/extension-tools');
+    on('');
+    expect(runChatTools(ORG)).toBe(CHAT_TOOLS);
+    const none = await toolsSeen();
+    await list();
+    vi.unstubAllEnvs();
+    expect(runChatTools(ORG)).toBe(CHAT_TOOLS);
+    expect(await toolsSeen()).toEqual(none);
+  });
+
+  it('lists an extension tool only in a workspace it is on for, to the roles its row allows', async () => {
+    await list();
+    on(OTHER_ORG);
+    const elsewhere = await toolsSeen();
+    expect(elsewhere).not.toContain('demo_read');
+    expect(elsewhere).not.toContain('demo_write');
+    on(ORG);
+    const here = await toolsSeen();
+    expect(here).toEqual([...elsewhere, 'demo_read', 'demo_write'].sort());
+    // demo_write is for Managers and up: an Analyst gets the read only.
+    const analyst = await toolsSeen(ANALYST);
+    expect(analyst).toContain('demo_read');
+    expect(analyst).not.toContain('demo_write');
+  });
+
+  it('asks before an extension change, even in Full auto, and runs it once approved', async () => {
+    await list();
+    on(ORG);
+    useModels([READY], [calls(toolCall('w1', 'demo_write', { brand_id: BRAND })), text('Saved.')]);
+    const runId = await turn(ADMIN, 'Save a note', 'full_auto');
+    expect(runRow(runId).status).toBe('waiting');
+    expect(ofType(await eventsOf(runId), 'confirm.required')).toHaveLength(1);
+    expect(extensionWrite).not.toHaveBeenCalled();
+    expect((await approve(ADMIN, runId)).ok).toBe(true);
+    expect(extensionWrite).toHaveBeenCalledTimes(1);
+    expect(runRow(runId).status).toBe('done');
   });
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ExternalLink, Loader2, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { AskAdminButton } from '@/components/chat-access/ask-admin-button';
@@ -21,6 +21,7 @@ import { CONTACT_SALES_URL } from '@/config/plans';
 import { Link } from '@/i18n/navigation';
 import { setBrandGaProperty, setBrandGscProperty } from '@/lib/actions/integrations';
 import type { ConnectionCategory, ConnectionRecord } from '@/lib/chat/connections';
+import { intlLocaleOf } from '@/lib/format';
 import { disconnectFramer } from '@/lib/framer-client';
 import { disconnectWebflow } from '@/lib/webflow-client';
 import { disconnectWix } from '@/lib/wix-client';
@@ -119,7 +120,7 @@ export function ChatConnections() {
             {brand ? t('page.subtitle', { brand: brand.name }) : t('page.subtitleNoBrand')}
           </p>
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-2">
           <a
             href={CONTACT_SALES_URL}
             target="_blank"
@@ -182,7 +183,7 @@ export function ChatConnections() {
             <div className="relative w-full max-w-[260px]">
               <Search
                 aria-hidden
-                className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute top-1/2 start-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
               />
               <Input
                 type="search"
@@ -191,10 +192,16 @@ export function ChatConnections() {
                 placeholder={t('page.search')}
                 aria-label={t('page.search')}
                 data-action="integrations.search"
-                className="h-8 pl-8 text-[13px]"
+                className="h-8 ps-8 text-[13px]"
               />
             </div>
-            {(['all', ...CATEGORIES] as const).map((key) => (
+            {(
+              [
+                'all',
+                // A category with no tool listed (its tools are all to come) has no chip.
+                ...CATEGORIES.filter((key) => read.connections.some((row) => row.category === key)),
+              ] as const
+            ).map((key) => (
               <button
                 key={key}
                 type="button"
@@ -259,10 +266,10 @@ export function ChatConnections() {
   );
 }
 
-/** "Oct 2", or "Oct 2, 2025" for another year. */
-function dayOf(iso: string): string {
+/** "Oct 2", or "Oct 2, 2025" for another year, in the interface language. */
+function dayOf(iso: string, locale: string): string {
   const date = new Date(iso);
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(intlLocaleOf(locale), {
     month: 'short',
     day: 'numeric',
     ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
@@ -279,13 +286,14 @@ function ConnectionCard({
   onDisconnect: () => void;
 }) {
   const t = useTranslations('chatConnections');
+  const locale = useLocale();
   const name = t(`tools.${row.key}.name`);
   const on = row.status === 'connected' || row.status === 'failing';
   const facts = on
     ? [
         row.account,
         row.connectedBy ? t('card.by', { name: row.connectedBy }) : null,
-        row.connectedAt ? dayOf(row.connectedAt) : null,
+        row.connectedAt ? dayOf(row.connectedAt, locale) : null,
         row.access ? t(`access.${row.access}`) : null,
       ].filter(Boolean)
     : [];
@@ -447,7 +455,7 @@ function DisconnectDialog({
         {row && row.stops.length > 0 && (
           <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
             <p className="font-medium">{t('stops', { count: row.stops.length })}</p>
-            <ul className="mt-1 list-disc pl-5">
+            <ul className="mt-1 list-disc ps-5">
               {row.stops.map((agent) => (
                 <li key={agent}>{agent}</li>
               ))}

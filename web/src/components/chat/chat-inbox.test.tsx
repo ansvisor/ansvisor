@@ -81,6 +81,10 @@ const notices = vi.hoisted(() => ({
   read: vi.fn(async () => true),
   close: vi.fn(async () => true),
 }));
+vi.mock('@/lib/actions/chat-approve-all', () => ({
+  listDraftApprovalGroups: async () => ({ ok: true, groups: [] }),
+  approveGroup: async () => ({ ok: false, reason: 'not_found' }),
+}));
 vi.mock('@/lib/actions/chat-notices', () => ({
   markChatNoticesRead: notices.read,
   closeChatNotice: notices.close,
@@ -222,10 +226,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function render(node: ReactNode) {
+async function render(node: ReactNode, locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         {node}
       </NextIntlClientProvider>,
     );
@@ -244,13 +248,13 @@ const rowTitles = () =>
   );
 
 describe('the topic tabs', () => {
-  it('shows All, Daily suggestions, Needs you and Runs with their counts, and the week in the subtitle', async () => {
+  it('shows All, Daily suggestions, Needs you and Runs with their counts, and only the Needs you count in the subtitle', async () => {
     await render(<ChatInbox suggestions={ok()} />);
     expect(tabs()).toEqual(['All5', 'Daily suggestions3', 'Needs you1', 'Runs1']);
     expect(text()).not.toContain('Reports');
     expect(text()).not.toContain('Alerts');
     expect(text()).toContain(
-      '1 needs you · 1 running · 3 suggestions this week. Results from your agents and daily suggestions land here.',
+      '1 needs you. Results from your agents and daily suggestions land here.',
     );
     expect(host.querySelector('[aria-selected="true"]')?.textContent).toBe('All5');
   });
@@ -309,7 +313,7 @@ describe('notices (AGENT-OWN-KEY §5.3, 00441)', () => {
   it('leads Needs you and All with the key’s notice, counted in both, with Fix it', async () => {
     await render(<ChatInbox suggestions={ok()} notices={withNotice()} />);
     expect(tabs()).toEqual(['All6', 'Daily suggestions3', 'Needs you2', 'Runs1']);
-    expect(text()).toContain('2 need you · 1 running · 3 suggestions this week.');
+    expect(text()).toContain('2 need you. Results');
     const [row] = noticeRows();
     expect(row.textContent).toContain('Your OpenAI key isn’t working · agents are paused');
     expect(row.textContent).toContain('Your OpenAI account is out of credit.');
@@ -419,6 +423,58 @@ describe('notices (AGENT-OWN-KEY §5.3, 00441)', () => {
     expect(notices.read).toHaveBeenCalledExactlyOnceWith([wentLive.id]);
     await act(async () => page.click());
     expect(notices.close).toHaveBeenCalledExactlyOnceWith(wentLive.id);
+  });
+
+  it('tells of an AEO Operator’s summary, where its agents are, with Open summary that closes it (00545)', async () => {
+    notices.close.mockClear();
+    const summary = {
+      id: '1a2b3c4d-1b2c-4d3e-8f90-123456789abc',
+      kind: 'agent_plan_summary' as const,
+      agent: 'AEO Operator',
+      agentId: 'abababab-0000-4000-8000-0000000000ff',
+      chatId: 'eeeeeeee-0000-4000-8000-0000000000ff',
+      day: '2026-11-18',
+      total: 4,
+      done: 2,
+      waiting: 1,
+      failed: 0,
+      stopped: 1,
+      working: 0,
+      notStarted: 0,
+      createdAt: '2026-11-18T15:00:00Z',
+      read: false,
+    };
+    const quiet = {
+      ...summary,
+      id: '2b3c4d5e-2c3d-4e5f-9a01-23456789abcd',
+      chatId: null,
+      total: 0,
+      done: 0,
+      waiting: 0,
+      stopped: 0,
+      read: true,
+    };
+    await render(
+      <ChatInbox suggestions={ok()} notices={{ ok: true, notices: [summary, quiet] }} />,
+    );
+    const [row, none] = noticeRows();
+    expect(row.getAttribute('data-kind')).toBe('agent_plan_summary');
+    expect(row.textContent).toContain('AEO Operator · what the Nov 18 plan’s agents did');
+    expect(row.textContent).toContain('2 of 4 done · 1 waits for you · 1 stopped');
+    // Something waits for the person: amber, as the Inbox's other rows that wait on them.
+    expect(row.className).toContain('border-amber-200');
+    const open = row.querySelector<HTMLAnchorElement>('[data-action="inbox.openPlanSummary"]')!;
+    expect(open.textContent).toBe('Open summary');
+    expect(open.getAttribute('href')).toBe(`/dashboard/chat/${summary.chatId}`);
+    expect(none.textContent).toContain('No agent was started');
+    expect(none.className).not.toContain('border-amber-200');
+    // No chat found: Open summary opens the Operator.
+    expect(none.querySelector('[data-action="inbox.openPlanSummary"]')!.getAttribute('href')).toBe(
+      `/dashboard/agents/${quiet.agentId}`,
+    );
+    expect(notices.read).toHaveBeenCalledExactlyOnceWith([summary.id]);
+    await act(async () => open.click());
+    expect(notices.close).toHaveBeenCalledExactlyOnceWith(summary.id);
   });
 
   it('tells of a page an agent published live on its own, Open page opening the live page (PR 9)', async () => {
@@ -749,6 +805,17 @@ describe('the daily suggestions', () => {
     ]);
   });
 
+  it('writes the days they were sent in the interface language', async () => {
+    await render(<ChatInbox suggestions={ok()} />, 'tr');
+    await openTab('suggestions');
+    const rows = [...host.querySelectorAll('[data-suggestion]')];
+    expect(rows.map((row) => row.querySelector('.whitespace-nowrap')?.textContent)).toEqual([
+      'Today · 29 Eki',
+      '28 Eki',
+      '27 Eki',
+    ]);
+  });
+
   it('says so when none came in the last 7 days', async () => {
     await render(<ChatInbox suggestions={ok({ suggestions: [] })} />);
     await openTab('suggestions');
@@ -861,7 +928,7 @@ describe('who gets them', () => {
       <ChatInbox suggestions={ok({ roleFeed: 'never', state: 'none', suggestions: [] })} />,
     );
     expect(tabs()).toEqual(['All2', 'Needs you1', 'Runs1']);
-    expect(text()).toContain('1 needs you · 1 running. Results from your agents land here.');
+    expect(text()).toContain('1 needs you. Results from your agents land here.');
     expect(server.start).not.toHaveBeenCalled();
     expect(server.seen).not.toHaveBeenCalled();
   });
@@ -1059,11 +1126,25 @@ describe('a row', () => {
   });
 });
 
+describe('the active brand', () => {
+  it('lists its own chats and those of no brand, not another brand’s', async () => {
+    list.chats = [
+      chat('mine', { state: 'needsYou', brandId: 'brand-a' }),
+      chat('other', { state: 'needsYou', brandId: 'brand-b' }),
+      chat('none', { state: 'running', brandId: null }),
+    ];
+    await render(<ChatInbox suggestions={{ ok: false, failure: 'chat_off' }} />);
+    expect(text()).toContain('Chat mine');
+    expect(text()).toContain('Chat none');
+    expect(text()).not.toContain('Chat other');
+  });
+});
+
 describe('more than the read lists', () => {
   it('counts them all, and says how many the list shows', async () => {
     await render(<ChatInbox suggestions={ok({ total: 140 })} />);
     expect(tabs()).toEqual(['All142', 'Daily suggestions140', 'Needs you1', 'Runs1']);
-    expect(text()).toContain('140 suggestions this week');
+    expect(text()).toContain('Daily suggestions140');
     expect(text()).toContain('Showing the newest 3 of 140.');
     await openTab('suggestions');
     expect(text()).toContain('Showing the newest 3 of 140.');

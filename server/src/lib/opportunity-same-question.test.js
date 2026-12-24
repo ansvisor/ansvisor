@@ -187,8 +187,9 @@ describe('mergeOpportunity', () => {
       },
       { source: 'action', taskId: 't1' },
     );
-    // The score stays with the signal its breakdown shows; the impact is the higher.
-    expect(update).toMatchObject({ opportunity_score: 60, impact: 'high' });
+    // The score stays with the signal its breakdown shows, and the impact is
+    // read from that score, not from what joined (00605).
+    expect(update).toMatchObject({ opportunity_score: 60, impact: 'medium' });
     expect(update.source_data.estAiVolume).toBe(4973);
     expect(update.source_data.pastActions).toEqual(['a7']);
   });

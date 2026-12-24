@@ -81,6 +81,8 @@ describe('sectionsNeeding', () => {
   it('lists the sections a source unlocks, in the page order (AT-016, AT-017)', () => {
     expect(TRAFFIC_SECTION_SOURCES.pageValue).toBe('google-analytics');
     expect(sectionsNeeding('google-analytics')).toEqual([
+      // The KPI row's first card (00570).
+      'aiRevenue',
       'aiShare',
       'engagedVisits',
       'keyEvents',

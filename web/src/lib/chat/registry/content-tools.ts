@@ -13,9 +13,12 @@ import { MAX_BODY_HTML_LENGTH, MAX_TITLE_LENGTH } from '@/lib/content/editor';
 import { sanitizeDraftHtml } from '@/lib/content/sanitize-draft-html';
 import { contentUuid } from '@/lib/mcp/content-schemas';
 import { OPTIMIZE_TOOL, optimizeDraftHere, type OptimizeResult } from '../page-optimize';
+import { refuseBannedPhrases } from '../banned-guard';
+import { refuseChatSentenceTitle } from '../page-title';
+import { refuseMissingFacts } from '../placeholders';
 import { readPageVersion } from '../page-versions';
 import { FIXTURE_IDS, defineTool, type ChatToolContext } from './define-tool';
-import { draftPage, draftTitle, pageChanges } from './targets';
+import { draftPageOfOrganization, draftTitleOfOrganization, pageChanges } from './targets';
 
 /**
  * Chat's Content Library rows beyond create_draft (CHAT-20 §9 rows 55, 57, 58):
@@ -94,11 +97,15 @@ export const CONTENT_TOOLS = [
       })
       .refine((input) => input.title !== undefined || input.body_html !== undefined, {
         message: 'Change the title, the page, or both.',
-      }),
-    run: (_ctx, input) =>
+      })
+      .superRefine(refuseChatSentenceTitle)
+      .superRefine(refuseMissingFacts),
+    run: async (_ctx, input) =>
+      (await refuseBannedPhrases({ draftId: input.draft_id }, [input.title, input.body_html])) ??
       updateContentDraft(input.draft_id, { title: input.title, bodyHtml: input.body_html }),
     sessionFree: true,
     runFor: async (ctx, input) =>
+      (await refuseBannedPhrases({ draftId: input.draft_id }, [input.title, input.body_html])) ??
       updateContentDraftFor(actorOf(ctx), input.draft_id, {
         title: input.title,
         bodyHtml: input.body_html,
@@ -127,8 +134,8 @@ export const CONTENT_TOOLS = [
             run: place.run,
           })
         : Promise.resolve(null),
-    target: async (input) => {
-      const now = await draftPage(input.draft_id);
+    target: async (input, run) => {
+      const now = await draftPageOfOrganization(input.draft_id, run.organizationId);
       if (!now) return input.title ? `“${input.title}”` : null;
       const title =
         input.title && input.title !== now.title
@@ -149,7 +156,7 @@ export const CONTENT_TOOLS = [
     class: 'write',
     area: 'content',
     description:
-      'For the page open in the Content Editor beside this chat (the page context’s draft chip): pass the person’s request in their own words; the Content Agent leaves suggestions in the editor for them to accept or reject, with the editor’s guards (kept quotes, known links, no invented facts). The page doesn’t change until they accept. One request a call.',
+      'For the page open in the Content Editor beside this chat (the page context’s draft chip): pass the person’s request in their own words; the Content Agent leaves suggestions in the editor for them to accept or reject, with the editor’s guards (kept quotes, known links, no invented facts). The page doesn’t change until they accept. When they quote a passage (lines starting with “> ”), keep the quote in the request: only that passage changes. One request a call.',
     defaultPolicy: 'ask_full_auto',
     maxPolicy: 'always',
     minRole: 'manager',
@@ -170,8 +177,8 @@ export const CONTENT_TOOLS = [
         .describe('What the person asked to change, in their words.'),
     }),
     run: (_ctx, input) => suggestDraftChanges(input.draft_id, input.request),
-    target: async (input) => {
-      const title = await draftTitle(input.draft_id);
+    target: async (input, run) => {
+      const title = await draftTitleOfOrganization(input.draft_id, run.organizationId);
       return title ? `“${title}”` : null;
     },
     fixture: { input: { draft_id: ITEM, request: 'Make answer 3 shorter' } },
@@ -222,8 +229,8 @@ export const CONTENT_TOOLS = [
             run: place.run,
           })
         : Promise.resolve(null),
-    target: async (input) => {
-      const title = await draftTitle(input.draft_id);
+    target: async (input, run) => {
+      const title = await draftTitleOfOrganization(input.draft_id, run.organizationId);
       return title ? `“${title}”` : null;
     },
     fixture: { input: { draft_id: ITEM } },
@@ -249,8 +256,8 @@ export const CONTENT_TOOLS = [
       draft_id: contentUuid.describe('The draft, from list_content_drafts.'),
     }),
     run: (_ctx, input) => setContentDraftReady(input.draft_id),
-    target: async (input) => {
-      const title = await draftTitle(input.draft_id);
+    target: async (input, run) => {
+      const title = await draftTitleOfOrganization(input.draft_id, run.organizationId);
       return title ? `“${title}”` : null;
     },
     fixture: { input: { draft_id: ITEM } },
@@ -283,8 +290,8 @@ export const CONTENT_TOOLS = [
     }),
     run: (ctx, input) => sendDraftToCms(input.draft_id, input.destination, viaAgentRun(ctx)),
     goLive: (input) => ({ kind: 'cms_draft', draftId: input.draft_id, target: input.destination }),
-    target: async (input) => {
-      const title = await draftTitle(input.draft_id);
+    target: async (input, run) => {
+      const title = await draftTitleOfOrganization(input.draft_id, run.organizationId);
       return [title ? `“${title}”` : null, `→ ${CMS_NAMES[input.destination]}`]
         .filter(Boolean)
         .join(' ');
@@ -316,8 +323,8 @@ export const CONTENT_TOOLS = [
     }),
     run: (ctx, input) => publishDraftToCms(input.draft_id, input.destination, viaAgentRun(ctx)),
     goLive: (input) => ({ kind: 'publish', draftId: input.draft_id, target: input.destination }),
-    target: async (input) => {
-      const title = await draftTitle(input.draft_id);
+    target: async (input, run) => {
+      const title = await draftTitleOfOrganization(input.draft_id, run.organizationId);
       return [title ? `“${title}”` : null, `→ ${CMS_NAMES[input.destination]}`]
         .filter(Boolean)
         .join(' ');
@@ -348,8 +355,8 @@ export const CONTENT_TOOLS = [
     }),
     run: (ctx, input) => sendDraftToWebhook(input.draft_id, viaAgentRun(ctx)),
     goLive: (input) => ({ kind: 'webhook', draftId: input.draft_id, target: 'webhook' }),
-    target: async (input) => {
-      const title = await draftTitle(input.draft_id);
+    target: async (input, run) => {
+      const title = await draftTitleOfOrganization(input.draft_id, run.organizationId);
       return [title ? `“${title}”` : null, `→ ${CMS_NAMES.webhook}`].filter(Boolean).join(' ');
     },
     fixture: { input: { draft_id: ITEM } },
@@ -375,8 +382,8 @@ export const CONTENT_TOOLS = [
       draft_id: contentUuid.describe('The published draft, from list_content_drafts.'),
     }),
     run: (_ctx, input) => takeDownDraft(input.draft_id),
-    target: async (input) => {
-      const title = await draftTitle(input.draft_id);
+    target: async (input, run) => {
+      const title = await draftTitleOfOrganization(input.draft_id, run.organizationId);
       return title ? `“${title}”` : null;
     },
     fixture: { input: { draft_id: ITEM } },

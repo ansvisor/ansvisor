@@ -1,4 +1,5 @@
 import { act, type ReactElement, type ReactNode } from 'react';
+import { pickDate } from '@/components/ui/date-picker-testing';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -56,9 +57,9 @@ afterEach(() => {
   container.remove();
 });
 
-function tree(ui: ReactElement, isLocked: boolean) {
+function tree(ui: ReactElement, isLocked: boolean, locale = 'en') {
   return (
-    <NextIntlClientProvider locale="en" messages={messages}>
+    <NextIntlClientProvider locale={locale} messages={messages}>
       <UpgradeDialogContext.Provider
         value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
       >
@@ -68,8 +69,8 @@ function tree(ui: ReactElement, isLocked: boolean) {
   );
 }
 
-async function render(ui: ReactElement, { isLocked = false } = {}) {
-  await act(async () => root.render(tree(ui, isLocked)));
+async function render(ui: ReactElement, { isLocked = false, locale = 'en' } = {}) {
+  await act(async () => root.render(tree(ui, isLocked, locale)));
 }
 
 const $ = <T extends Element = HTMLElement>(selector: string) =>
@@ -334,7 +335,12 @@ describe('ApprovalCard', () => {
     };
     await render(<ApprovalCard {...props} disabledReason="After the draft is approved" />);
     expect(action('exec.publish')!.disabled).toBe(true);
-    expect(action('exec.publish')!.title).toBe('After the draft is approved');
+    // The reason shows on hover and focus of the span around it (UX-07).
+    const publish = action('exec.publish')!;
+    expect(publish.closest('[data-slot="disabled-reason"]')).not.toBeNull();
+    expect(document.getElementById(publish.getAttribute('aria-describedby')!)!.textContent).toBe(
+      'After the draft is approved',
+    );
     expect(container.textContent).toContain('After the draft is approved');
     await render(<ApprovalCard {...props} status="saving" />);
     expect(action('exec.publish')!.textContent).toBe('Publishing…');
@@ -372,6 +378,21 @@ describe('RunSteps', () => {
     step(1, 'done', 'Read Action Center'),
     step(2, 'running', 'Read Citations', { detail: 'Last 30 days' }),
   ];
+
+  it('says "Waiting for your OK" by a yellow dot while it waits on the person, never "Working on it"', async () => {
+    await render(
+      <RunSteps
+        status="waiting"
+        steps={[step(1, 'done', 'Read Action Center'), step(2, 'waiting', 'Approve the change')]}
+        workingMs={63_000}
+      />,
+    );
+    const header = $('button')!;
+    expect(header.textContent).toContain('Waiting for your OK');
+    expect(container.textContent).not.toContain('Working on it');
+    expect($('[data-slot="list-dot"]')!.getAttribute('data-state')).toBe('needsYou');
+    expect($('[aria-live]')!.textContent).toBe('Step 2: Approve the change');
+  });
 
   it('is open while it runs, with the step count and the clock, and says each new step', async () => {
     expect(runClock(41_000)).toBe('0:41');
@@ -434,19 +455,41 @@ describe('RunSteps', () => {
     expect($('button')!.textContent).not.toContain('sources');
   });
 
-  it('shows a one-step run as that step’s line, and its rows', async () => {
+  it('shows a one-step run as that step’s line, never its rows, 0 or 50', async () => {
+    for (const rowCount of [0, 18, 50]) {
+      await render(
+        <RunSteps
+          status="done"
+          steps={[
+            step(1, 'done', 'Read Citations', { detail: 'Perplexity · Last 30 days', rowCount }),
+          ]}
+          workingMs={4_000}
+          sources={1}
+        />,
+      );
+      const header = $('button')!.textContent;
+      expect(header).toContain('Read Citations · Perplexity · Last 30 days');
+      expect(header).not.toMatch(/\brows?\b/);
+      expect(header).not.toMatch(new RegExp(`\\b${rowCount}\\b`));
+    }
+  });
+
+  it('shows a one-step run’s saved notes, which are counted', async () => {
     await render(
       <RunSteps
         status="done"
         steps={[
-          step(1, 'done', 'Read Citations', { detail: 'Perplexity · Last 30 days', rowCount: 18 }),
+          {
+            ...step(1, 'done', 'Used memory'),
+            scope: { subject: 'Memory', unit: 'items' },
+            rowCount: 3,
+          },
         ]}
-        workingMs={4_000}
-        sources={1}
+        workingMs={1_000}
       />,
     );
-    expect($('button')!.textContent).toContain('Read Citations · Perplexity · Last 30 days');
-    expect($('button')!.textContent).toContain('18 rows');
+    expect($('button')!.textContent).toContain('Used memory');
+    expect($('button')!.textContent).toContain('3 items');
   });
 
   it('says a stop and an error, and shows nothing without steps', async () => {
@@ -489,6 +532,13 @@ describe('ResultCard', () => {
     );
     await render(<ResultCard state="done" {...base} dataAsOf={null} />);
     expect(container.textContent).not.toContain('Data as of');
+  });
+
+  it('writes the times in the interface language', async () => {
+    await render(<ResultCard state="done" {...base} />, { locale: 'tr' });
+    const head = $('[data-slot="agent-head"]')!;
+    expect(head.textContent).toContain('Generated 26 Eki 2026 · 14:32');
+    expect(head.textContent).toContain('Data as of 26 Eki, 08:00');
   });
 
   it('opens files only at a path in the app', async () => {
@@ -945,12 +995,6 @@ describe('QuestionCard as the range card (owner request 2026-11-11)', () => {
   };
   const day = (offset: number) =>
     new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
-  const setDate = async (input: HTMLInputElement, value: string) => {
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-  };
   const ranges = () => $$('[data-action="question.pickRange"]') as HTMLButtonElement[];
   const press = async (k: string) => {
     await act(async () => {
@@ -998,16 +1042,23 @@ describe('QuestionCard as the range card (owner request 2026-11-11)', () => {
     const onAnswer = vi.fn();
     await render(<QuestionCard ask={RANGE} onAnswer={onAnswer} />);
     await click(action('question.customRange'));
-    const [from, to] = $$('[data-slot="range-custom"] input') as HTMLInputElement[];
-    expect(to.max).toBe(day(0));
+    const pickers = () =>
+      $$('[data-slot="range-custom"] [data-slot="date-picker"]') as HTMLElement[];
     expect(action('question.useDates')!.disabled).toBe(true);
-    await setDate(from, day(-5));
-    await setDate(to, day(-10));
+    await pickDate(pickers()[0], day(-5));
+    // The app's date picker (AC-25) won't take a last day before the first: the
+    // day is off or not shown (in the month before, early in a month), so
+    // nothing is picked.
+    await act(async () => pickers()[1].click());
+    const early = document.querySelector<HTMLButtonElement>(`[data-day="${day(-10)}"]`);
+    if (early) {
+      expect(early.getAttribute('aria-disabled')).toBe('true');
+      await act(async () => early.click());
+    }
+    expect(pickers()[1].dataset.value).toBe('');
     expect(action('question.useDates')!.disabled).toBe(true);
-    expect($('[data-slot="range-custom"] [role="alert"]')!.textContent).toContain(
-      'the first not after the last',
-    );
-    await setDate(to, day(-1));
+    await act(async () => pickers()[1].click());
+    await pickDate(pickers()[1], day(-1));
     await click(action('question.useDates'));
     expect(onAnswer).toHaveBeenCalledWith({
       selected: [],

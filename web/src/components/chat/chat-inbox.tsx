@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
   type KeyboardEvent,
 } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Inbox as InboxIcon } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ListProgress } from '@/components/agentic/list-dot';
@@ -19,36 +19,30 @@ import type { ChatNotice } from '@/lib/actions/chat-notices';
 import type { OutsideEmail } from '@/lib/actions/chat-outbound';
 import type { ChatListItem } from '@/lib/chat/conversations';
 import { agoOf } from '@/lib/chat/home';
-import { chatMenuLists } from '@/lib/chat/menu-groups';
+import { inboxChats } from '@/lib/chat/menu-groups';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import type { ChatListStatus } from './chat-list-provider';
 import { INBOX_ROW, SuggestionRows, SuggestionsPanel, type InboxDaily } from './inbox-suggestions';
 import { NoticeRows } from './inbox-notices';
+import { InboxDraftGroups } from './inbox-draft-groups';
 import { OutsideEmailRows } from './inbox-outside';
 
 /**
  * The Inbox's rows: what needs the person, what runs, and unread results —
- * their own chats in Agents at work. A teammate's shared chat waits on its
+ * their own chats (inboxChats). A teammate's shared chat waits on its
  * author, who alone can answer it, so it is never one that "needs you".
  */
-export function inboxItems(chats: ChatListItem[], now = new Date()): ChatListItem[] {
-  return chatMenuLists(chats, now).atWork.filter((chat) => chat.mine);
+export function inboxItems(chats: ChatListItem[]): ChatListItem[] {
+  return inboxChats(chats);
 }
 
-/** The Inbox's counts: needs you, running, and results that came in today. */
-export function inboxCounts(items: ChatListItem[], now = new Date()) {
-  const today = now.toDateString();
-  return {
-    total: items.length,
-    needsYou: items.filter((c) => c.state === 'needsYou').length,
-    running: items.filter((c) => c.state === 'running' || c.state === 'paused').length,
-    doneToday: items.filter(
-      (c) =>
-        (c.state === 'done' || c.state === 'failed') &&
-        !!c.finishedAt &&
-        new Date(c.finishedAt).toDateString() === today,
-    ).length,
-  };
+/**
+ * The active brand's chats, and those of no brand: another brand's work
+ * stays on that brand's Inbox. No active brand yet, all of them.
+ */
+export function ofBrand(chats: ChatListItem[], brandId: string | null | undefined) {
+  return brandId ? chats.filter((chat) => !chat.brandId || chat.brandId === brandId) : chats;
 }
 
 /**
@@ -107,6 +101,7 @@ function useNow(): Date | null {
 function InboxRow({ chat, now }: { chat: ChatListItem; now: Date | null }) {
   const t = useTranslations('chatShell.inbox');
   const tLine = useTranslations('chatShell.menu');
+  const locale = intlLocaleOf(useLocale());
   const router = useRouter();
   const href = `/dashboard/chat/${chat.id}`;
   const step = chat.progress ? Math.min(chat.progress.done + 1, chat.progress.total) : 0;
@@ -131,7 +126,7 @@ function InboxRow({ chat, now }: { chat: ChatListItem; now: Date | null }) {
     : ago.kind === 'minutes'
       ? t('ago.minutes', { minutes: ago.minutes })
       : ago.kind === 'day'
-        ? ago.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+        ? ago.date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })
         : t(`ago.${ago.kind}`);
 
   return (
@@ -218,6 +213,8 @@ export interface ChatInboxViewProps {
   notices?: ChatNotice[];
   /** Their jobs' e-mails to people outside the workspace, waiting for a Send (W4-28), in Needs you. */
   outside?: OutsideEmail[];
+  /** The active brand: its drafts several runs wait on get one Approve all. */
+  brandId?: string | null;
 }
 
 /**
@@ -243,16 +240,12 @@ function PlainInboxView({
   onRetry,
   notices = [],
   outside = [],
+  brandId,
 }: Omit<ChatInboxViewProps, 'daily' | 'initialTab'>) {
   const t = useTranslations('chatShell.inbox');
-  const counts = inboxCounts(items, now ?? new Date());
   const waiting = notices.length + outside.length;
-  const needsYou = counts.needsYou + waiting;
-  const summary = [
-    needsYou ? t('summary.needsYou', { count: needsYou }) : null,
-    counts.running ? t('summary.running', { count: counts.running }) : null,
-    counts.doneToday ? t('summary.doneToday', { count: counts.doneToday }) : null,
-  ].filter(Boolean);
+  // One number, the one Needs you holds (UX audit CH-04).
+  const needsYou = items.filter((c) => c.state === 'needsYou').length + waiting;
 
   return (
     <div className="max-w-[880px]">
@@ -261,7 +254,7 @@ function PlainInboxView({
       </div>
       {status === 'ready' && items.length + waiting > 0 && (
         <p className="-mt-1 mb-3.5 text-[13px] text-muted-foreground">
-          {summary.length > 0 && `${summary.join(' · ')}. `}
+          {needsYou > 0 && `${t('summary.needsYou', { count: needsYou })}. `}
           {t('lands')}
         </p>
       )}
@@ -294,6 +287,7 @@ function PlainInboxView({
         <div className="flex flex-col gap-2">
           <NoticeRows notices={notices} />
           <OutsideEmailRows emails={outside} />
+          <InboxDraftGroups brandId={brandId} />
           {items.map((chat) => (
             <InboxRow key={chat.id} chat={chat} now={now} />
           ))}
@@ -305,7 +299,7 @@ function PlainInboxView({
 
 /**
  * The Inbox in topic tabs (CHAT-26 §2.1, §2.2; mockup #d-inbox): the
- * subtitle keeps its counts, with the week's suggestions; each tab shows
+ * subtitle gives one number, Needs you's (UX audit CH-04); each tab shows
  * its count and only its rows. All opens first, or the topic the address
  * names (`?tab=`), which the address keeps as the person moves between
  * them, so coming back from a row opens the same one. The arrow keys move
@@ -322,6 +316,7 @@ function TabbedInboxView({
   initialTab = 'all',
   notices = [],
   outside = [],
+  brandId,
 }: Omit<ChatInboxViewProps, 'daily'> & { daily: InboxDaily }) {
   const t = useTranslations('chatShell.inbox');
   const gets = daily.read.roleFeed !== 'never';
@@ -339,14 +334,7 @@ function TabbedInboxView({
   const suggestionsTotal = gets ? daily.read.total : 0;
   const tabs = INBOX_TABS.filter((name) => gets || name !== 'suggestions');
   const ready = status === 'ready';
-  const counts = inboxCounts(items, now ?? new Date());
   const tabCounts = inboxTabCounts(items, suggestionsTotal, notices.length + outside.length);
-  const summary = [
-    tabCounts.needsYou ? t('summary.needsYou', { count: tabCounts.needsYou }) : null,
-    counts.running ? t('summary.running', { count: counts.running }) : null,
-    counts.doneToday ? t('summary.doneToday', { count: counts.doneToday }) : null,
-    suggestionsTotal ? t('summary.suggestions', { count: suggestionsTotal }) : null,
-  ].filter(Boolean);
 
   const switchTab = (next: InboxTab) => {
     setTab(next);
@@ -403,7 +391,9 @@ function TabbedInboxView({
       </div>
       {ready && (
         <p className="-mt-1 mb-3.5 text-[13px] text-muted-foreground">
-          {summary.length > 0 ? `${summary.join(' · ')}. ` : `${t('nothingNeedsYou')} `}
+          {tabCounts.needsYou > 0
+            ? `${t('summary.needsYou', { count: tabCounts.needsYou })}. `
+            : `${t('nothingNeedsYou')} `}
           {t(gets ? 'landsWithSuggestions' : 'lands')}
         </p>
       )}
@@ -431,7 +421,7 @@ function TabbedInboxView({
           >
             {t(`tabs.${name}`)}
             {(ready || name === 'suggestions') && (
-              <span className="ml-[5px] text-muted-foreground tabular-nums">
+              <span className="ms-[5px] text-muted-foreground tabular-nums">
                 {tabCounts[name].toLocaleString('en-US')}
               </span>
             )}
@@ -471,6 +461,7 @@ function TabbedInboxView({
               <div className="flex flex-col gap-2">
                 <NoticeRows notices={noticesShown} />
                 <OutsideEmailRows emails={outsideShown} />
+                {(tab === 'all' || tab === 'needsYou') && <InboxDraftGroups brandId={brandId} />}
                 {chats.map((chat) => (
                   <InboxRow key={chat.id} chat={chat} now={now} />
                 ))}

@@ -14,6 +14,19 @@ import {
   type ExportLabel,
   type TrafficExportData,
 } from './traffic-export';
+import {
+  emptyValue,
+  gaRevenueValue,
+  mixedCurrencyValue,
+  snippetDemandValue,
+} from './__fixtures__/traffic-ai-value';
+import {
+  emptyLedger,
+  fullLedger,
+  gaKeysLedger,
+  ledgerChange,
+  ledgerEntry,
+} from './__fixtures__/ai-ledger';
 
 /**
  * AT-015: the AI Traffic page as files. Every section as a table with the
@@ -777,17 +790,279 @@ describe('filtersTable', () => {
   });
 });
 
+describe('trafficTable: Revenue from AI (00570)', () => {
+  it('lists Analytics revenue by assistant, with Google organic on the same days', () => {
+    const table = trafficTable('aiValue', data({ aiValue: gaRevenueValue() }), label);
+    expect(table.headers).toEqual([
+      'Platform',
+      'Sessions',
+      'Revenue',
+      'Purchases',
+      'Revenue per session',
+      'Key events',
+      'Rate (%)',
+      'Note',
+    ]);
+    expect(table.rows).toEqual([
+      ['ChatGPT', 280, 900, 18, 3.21, 28, 7.5, null],
+      ['Perplexity', 100, 300, 6, 3, 10, 8, null],
+      ['Other', 20, 0, 0, 0, 2, 5, null],
+      ['Google organic', 4000, 2000, 40, 0.5, 200, 4, 'Same days, for comparison'],
+    ]);
+  });
+
+  it("adds the snippet's conversions as their own column, never to key events", () => {
+    const table = trafficTable('aiValue', data({ aiValue: snippetDemandValue() }), label);
+    expect(table.headers).toContain('Conversions (Ansvisor tracking)');
+    expect(table.rows[0]).toEqual(['ChatGPT', 300, 0, 0, 0, 50, 11.3, 38, null]);
+  });
+
+  it("lists the snippet's and Shopify's orders per assistant and currency", () => {
+    const table = trafficTable('aiValue', data({ aiValue: mixedCurrencyValue() }), label);
+    expect(table.headers).toEqual(['Platform', 'Currency', 'Revenue', 'Orders']);
+    expect(table.rows).toEqual([
+      ['ChatGPT', 'EUR', 4210, 3],
+      ['Claude', 'USD', 1180, 2],
+    ]);
+  });
+
+  it('says when there is nothing to show, or the read failed', () => {
+    expect(trafficTable('aiValue', data({ aiValue: null }), label).rows).toEqual([
+      ['No revenue or conversions from AI visits to show yet'],
+    ]);
+    expect(trafficTable('aiValue', data({ aiValue: emptyValue() }), label).rows[0][0]).toBe(
+      'No revenue or conversions from AI visits to show yet',
+    );
+    expect(
+      trafficTable('aiValue', data({ aiValue: gaRevenueValue(), unread: ['aiValue'] }), label)
+        .rows[0][0],
+    ).toBe("Couldn't read this section; export again to include it");
+  });
+});
+
+describe('trafficTable: Revenue ledger (00612)', () => {
+  it('lists every record with its own currency, its change and its proof', () => {
+    const table = trafficTable('ledger', data({ ledger: fullLedger() }), label);
+    expect(table.headers).toEqual([
+      'Time (UTC)',
+      'Record',
+      'Goal or form',
+      'Status',
+      'Platform',
+      'Page',
+      'Amount',
+      'Currency',
+      'Purchases',
+      'Key events',
+      'Source',
+      'Action',
+      'Change on the page',
+      'Proof',
+    ]);
+    expect(table.rows).toEqual([
+      [
+        '2026-12-10 14:32',
+        'Order',
+        'order',
+        null,
+        'ChatGPT',
+        '/gift-guide',
+        120.5,
+        'EUR',
+        null,
+        null,
+        'Tracking snippet',
+        'AC-03',
+        'Add a comparison table',
+        'Proven, +7.3 pts',
+      ],
+      [
+        '2026-12-09 10:00',
+        'Order',
+        'order',
+        null,
+        'Perplexity',
+        '/pricing',
+        40,
+        'USD',
+        null,
+        null,
+        'Shopify pixel',
+        'AC-03',
+        'Add a comparison table',
+        'Measuring',
+      ],
+      [
+        '2026-12-08 08:15',
+        'Form',
+        'pricing-demo',
+        null,
+        'Gemini',
+        '/demo',
+        null,
+        null,
+        null,
+        null,
+        'Tracking snippet',
+        null,
+        null,
+        null,
+      ],
+      [
+        '2026-12-07 00:00',
+        'Deal',
+        null,
+        'Won',
+        'ChatGPT',
+        '/pricing',
+        5000,
+        'EUR',
+        null,
+        null,
+        'HubSpot',
+        null,
+        null,
+        null,
+      ],
+      [
+        '2026-12-06 00:00',
+        'Deal',
+        null,
+        'Open',
+        'Claude',
+        '/enterprise',
+        9000,
+        'EUR',
+        null,
+        null,
+        'HubSpot',
+        null,
+        null,
+        null,
+      ],
+    ]);
+  });
+
+  it("writes Analytics' days as whole days, with their purchases and no currency", () => {
+    const ledger = emptyLedger({
+      entries: [
+        ledgerEntry({
+          id: 'ga-1',
+          occurredAt: '2026-12-10T00:00:00Z',
+          kind: 'ga_day',
+          landing: null,
+          value: 310,
+          currency: null,
+          source: 'ga4',
+          goal: null,
+          purchases: 4,
+        }),
+      ],
+      counts: { order: 0, form: 0, deal: 0, ga_day: 1, ga_key: 0 },
+    });
+    const [row] = trafficTable('ledger', data({ ledger }), label).rows;
+    expect(row.slice(0, 11)).toEqual([
+      '2026-12-10',
+      'Google Analytics day',
+      null,
+      null,
+      'ChatGPT',
+      null,
+      310,
+      null,
+      4,
+      null,
+      'Google Analytics',
+    ]);
+  });
+
+  it("writes Analytics' key-event days as whole days, with their count and no amount (00614)", () => {
+    const { rows } = trafficTable('ledger', data({ ledger: gaKeysLedger() }), label);
+    expect(rows).toEqual([
+      [
+        '2026-12-10',
+        'Google Analytics key events',
+        null,
+        null,
+        'ChatGPT',
+        null,
+        null,
+        null,
+        null,
+        3,
+        'Google Analytics',
+        null,
+        null,
+        null,
+      ],
+      [
+        '2026-12-09',
+        'Google Analytics key events',
+        null,
+        null,
+        'Perplexity',
+        null,
+        null,
+        null,
+        null,
+        2,
+        'Google Analytics',
+        null,
+        null,
+        null,
+      ],
+    ]);
+  });
+
+  it('tags a change measured without one No meaningful change, and a decline not at all', () => {
+    const [first, second] = fullLedger().entries;
+    const ledger = fullLedger({
+      entries: [
+        { ...first, change: ledgerChange({ outcome: 'no_meaningful_change', effect: 0.4 }) },
+        { ...second, change: ledgerChange({ outcome: 'declined', effect: -3 }) },
+      ],
+      counts: { order: 2, form: 0, deal: 0, ga_day: 0, ga_key: 0 },
+    });
+    const { rows } = trafficTable('ledger', data({ ledger }), label);
+    expect(rows.map((row) => row.at(-1))).toEqual(['No meaningful change', null]);
+  });
+
+  it('says when the range holds more records than the export read, in the page’s number format', () => {
+    const ledger = fullLedger({ counts: { order: 2000, form: 1, deal: 2, ga_day: 0, ga_key: 0 } });
+    const { rows } = trafficTable('ledger', data({ ledger }), label);
+    expect(rows.at(-1)?.[0]).toBe('Only the newest 5 of 2,003 records');
+    expect(
+      rows
+        .at(-1)
+        ?.slice(1)
+        .every((cell) => cell === null),
+    ).toBe(true);
+  });
+
+  it('says when there is nothing to show, or the read failed', () => {
+    expect(trafficTable('ledger', data({ ledger: null }), label).rows).toEqual([
+      ['No orders, forms or deals from AI visits in this range'],
+    ]);
+    expect(trafficTable('ledger', data({ ledger: emptyLedger() }), label).rows).toHaveLength(1);
+    expect(
+      trafficTable('ledger', data({ ledger: fullLedger(), unread: ['ledger'] }), label).rows[0][0],
+    ).toBe("Couldn't read this section; export again to include it");
+  });
+});
+
 describe('trafficWorkbook', () => {
   it('puts the Filters sheet first and one sheet per section after it', () => {
     const sheets = trafficWorkbook(data(), TRAFFIC_EXPORT_SECTIONS, label, { withFilters: true });
     expect(sheets.map((s) => s.sheet)).toEqual([
       'Filters',
       'KPIs',
+      'Revenue from AI',
       'Trend',
       'Platforms',
       'Top landing pages',
+      'Revenue ledger',
       'Top converting pages',
-      'Answers that bring buyers',
+      'Topics citing converting pages',
       'Pages by status',
       'Broken AI links',
       'Is AI taking Google clicks',
@@ -798,8 +1073,8 @@ describe('trafficWorkbook', () => {
       'Visits',
     ]);
     // A bold header row, then the rows with their numbers as numbers.
-    expect(sheets[3].data[0][0]).toEqual({ value: 'Platform', fontWeight: 'bold' });
-    expect(sheets[3].data[1]).toEqual(['ChatGPT', 40, 33, 21, 72.7, 75, 6, null]);
+    expect(sheets[4].data[0][0]).toEqual({ value: 'Platform', fontWeight: 'bold' });
+    expect(sheets[4].data[1]).toEqual(['ChatGPT', 40, 33, 21, 72.7, 75, 6, null]);
   });
 
   it('holds only the table for a single table', () => {

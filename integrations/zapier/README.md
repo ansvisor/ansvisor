@@ -12,7 +12,7 @@ Each trigger is a REST Hook. When a Zap is enabled, the app registers an event-s
 
 The dashboard's **Test Webhook** button tests the dashboard's Default webhook URL; it does not broadcast to API-managed Zapier subscriptions. Zapier's trigger setup uses the representative sample payload in this app. To verify live delivery, enable the Zap and send a real event from Ansvisor.
 
-Every event verifies X-Webhook-Secret using a constant-time comparison. The content_draft.sent event additionally verifies X-Ansvisor-Signature as HMAC-SHA256 over the exact raw request body exposed by Zapier as bundle.rawRequest.
+Every event verifies X-Webhook-Secret using a constant-time comparison. The content_draft.sent event additionally verifies X-Ansvisor-Signature as HMAC-SHA256 over the exact raw request body exposed by Zapier as bundle.rawRequest. Zapier subscriptions receive the notification without the dashboard workflow’s publishing-status callback.
 
 ## Searches and actions
 

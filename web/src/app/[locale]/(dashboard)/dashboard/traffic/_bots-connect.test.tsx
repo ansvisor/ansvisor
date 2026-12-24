@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { PlanProvider } from '@/components/providers/plan-provider';
+import { loadMessages } from '@/i18n/messages';
 import type { PlanId } from '@/config/plans';
 import type { BotConnections, NewBotConnection } from '@/lib/actions/ai-bots';
 
@@ -111,7 +112,7 @@ describe('BotsSource', () => {
   it('offers Upgrade on a plan without the bot report', async () => {
     getBotConnections.mockResolvedValue(info({ usage: { ...info().usage, cap: 0 } }));
     await render();
-    expect(card()).toContain('Cloudflare / Vercel · Growth+');
+    expect(card()).toContain('Cloudflare / Vercel / Fastly · Growth+');
     expect(container.querySelector('a')?.getAttribute('href')).toBe(
       '/dashboard/settings?tab=billing',
     );
@@ -138,6 +139,9 @@ describe('BotsSource', () => {
         headers: ['Authorization: Bearer abot_s3cret'],
         sources: ['static', 'lambda'],
       },
+      fastlyLogFormat: null,
+      netlifyDrain: null,
+      akamaiStream: null,
     };
     createBotConnection.mockResolvedValue(created);
     const vercel = [...document.querySelectorAll('[role="radio"]')].find((r) =>
@@ -169,7 +173,7 @@ describe('BotsSource', () => {
       }),
     );
     await render(true, true, 'growth');
-    expect(card()).toContain('Cloudflare / Vercel · last event 1h ago');
+    expect(card()).toContain('Cloudflare / Vercel / Fastly · last event 1h ago');
     expect(card()).not.toContain('Growth+');
     expect(container.querySelector('a[href="/dashboard/settings?tab=billing"]')).toBeNull();
     await act(async () => button('Manage')!.click());
@@ -185,7 +189,7 @@ describe('BotsSource', () => {
       info({ usage: { ...info().usage, cap: 0, rawCap: 0, noPlan: true } }),
     );
     await render(true, true, 'starter');
-    expect(card()).toContain('Cloudflare / Vercel · Growth+');
+    expect(card()).toContain('Cloudflare / Vercel / Fastly · Growth+');
     expect(container.querySelector('a')?.getAttribute('href')).toBe(
       '/dashboard/settings?tab=billing',
     );
@@ -213,12 +217,15 @@ describe('BotsSource', () => {
       workerSecretName: 'ANSVISOR_BOT_SECRET',
       logpushJob: null,
       vercelDrain: null,
+      fastlyLogFormat: null,
+      netlifyDrain: null,
+      akamaiStream: null,
     } satisfies NewBotConnection);
     getBotConnections.mockResolvedValue({ error: 'Server error: 502' });
     await act(async () => button('Create connection')!.click());
 
     expect(getBotConnections).toHaveBeenCalledTimes(2);
-    expect(card()).toContain("Cloudflare / Vercel · couldn't be read");
+    expect(card()).toContain("Cloudflare / Vercel / Fastly · couldn't be read");
     expect(page()).toContain("the secret in them isn't shown again");
     expect(page()).toContain('abot_s3cret');
   });
@@ -236,6 +243,9 @@ describe('BotsSource', () => {
       workerSecretName: 'ANSVISOR_BOT_SECRET',
       logpushJob: null,
       vercelDrain: null,
+      fastlyLogFormat: null,
+      netlifyDrain: null,
+      akamaiStream: null,
     } satisfies NewBotConnection);
     await act(async () => button('Create connection')!.click());
     expect(createBotConnection).toHaveBeenCalledWith('b1', 'cloudflare_worker');
@@ -259,6 +269,9 @@ describe('BotsSource', () => {
           'https://api.example/bots/ingest?header_Authorization=Bearer%20abot_s3cret',
       },
       vercelDrain: null,
+      fastlyLogFormat: null,
+      netlifyDrain: null,
+      akamaiStream: null,
     } satisfies NewBotConnection);
     const logpush = [...document.querySelectorAll('[role="radio"]')].find((r) =>
       r.textContent?.includes('Cloudflare Logpush'),
@@ -290,7 +303,7 @@ describe('BotsSource', () => {
       }),
     );
     await render();
-    expect(card()).toContain('Cloudflare / Vercel · last event 1h ago');
+    expect(card()).toContain('Cloudflare / Vercel / Fastly · last event 1h ago');
     await act(async () => button('Manage')!.click());
     expect(page()).toContain('This month: 2,000,000 of 2,000,000 detailed rows.');
     expect(page()).toContain('Detailed rows paused until Nov 1, totals still counted.');
@@ -325,7 +338,7 @@ describe('BotsSource', () => {
     await act(async () => button('Manage')!.click());
     expect(page()).toContain('Log records this month: 20,000,400 of 20,000,000.');
     expect(page()).toContain(
-      "Log files paused until Nov 1: this month's log records are used up, so requests from Logpush, the Vercel drain, the webhook or an upload aren't read until then.",
+      "Log files paused until Nov 1: this month's log records are used up, so requests from Fastly, Logpush, the Vercel drain, the webhook or an upload aren't read until then.",
     );
   });
 
@@ -372,6 +385,9 @@ describe('BotsDialog: any server, by webhook or a log file (#2170)', () => {
       workerSecretName: null,
       logpushJob: null,
       vercelDrain: null,
+      fastlyLogFormat: null,
+      netlifyDrain: null,
+      akamaiStream: null,
     } satisfies NewBotConnection);
     const webhook = [...document.querySelectorAll('[role="radio"]')].find((r) =>
       r.textContent?.includes('Any server (webhook)'),
@@ -391,6 +407,49 @@ describe('BotsDialog: any server, by webhook or a log file (#2170)', () => {
     );
     expect(JSON.parse(example!.textContent!)).toMatchObject({ ip: '20.171.207.12', status: 200 });
     expect(page()).not.toContain('traffic.bots.');
+  });
+
+  it("lists a connection's setup steps in the screen's language (Turkish), not English", async () => {
+    // The messages as the app loads them: tr.json laid over English.
+    const tr = (await loadMessages('tr')) as unknown as typeof messages;
+    createBotConnection.mockResolvedValue({
+      connection: { id: 'c5', kind: 'netlify_log_drain', createdAt: 't', lastEventAt: null },
+      secret: 'abot_s3cret',
+      endpoint: 'https://api.example/bots/ingest',
+      workerScript: null,
+      workerSecretName: null,
+      logpushJob: null,
+      vercelDrain: null,
+      fastlyLogFormat: null,
+      netlifyDrain: {
+        endpoint: 'https://api.example/bots/ingest',
+        format: 'json',
+        headers: ['Authorization: Bearer abot_s3cret'],
+      },
+      akamaiStream: null,
+    } satisfies NewBotConnection);
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="tr" messages={tr} timeZone="UTC">
+          <UpgradeDialogContext.Provider
+            value={{ isLocked: false, reason: 'ended', adminName: null, openUpgrade }}
+          >
+            <BotsSource brandId="b1" canConnect />
+          </UpgradeDialogContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+    await act(async () => button(tr.traffic.sources.connect)!.click());
+    const netlify = [...document.querySelectorAll('[role="radio"]')].find((r) =>
+      r.textContent?.includes(tr.traffic.bots.kinds.netlify_log_drain.name),
+    ) as HTMLElement;
+    await act(async () => netlify.click());
+    await act(async () => button(tr.traffic.bots.create)!.click());
+    expect(createBotConnection).toHaveBeenCalledWith('b1', 'netlify_log_drain');
+    const steps = [...document.querySelectorAll('ol > li')].map((li) => li.textContent);
+    expect(steps).toEqual(tr.traffic.bots.steps.netlify_log_drain);
+    expect(steps[0]).toContain("Netlify'da");
+    expect(steps).not.toEqual(messages.traffic.bots.steps.netlify_log_drain);
   });
 
   it('uploads a log file and says what it held, then reads the report again', async () => {

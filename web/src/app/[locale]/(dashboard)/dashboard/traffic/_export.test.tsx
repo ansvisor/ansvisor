@@ -13,7 +13,7 @@ import messages from '../../../../../../messages/en.json';
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
-const { TableExport, attachmentName, useTrafficExport } = await import('./_export');
+const { ExportMenu, TableExport, attachmentName, useTrafficExport } = await import('./_export');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -120,6 +120,75 @@ describe('table export', () => {
     await render();
     await act(async () => buttons()[0].click());
     expect(toast.error).toHaveBeenCalledWith('The export failed. Please try again.');
+  });
+});
+
+describe('the header’s Export menu', () => {
+  function MenuHarness() {
+    const exporter = useTrafficExport({
+      brandId: 'b1',
+      dateWindow: { dateFrom: '2026-10-11T09:00:00.000Z' },
+      rangeLabel: 'last 7 days',
+      platform: '',
+      search: '',
+    });
+    return <ExportMenu exporter={exporter} />;
+  }
+
+  async function renderMenu() {
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <MenuHarness />
+        </NextIntlClientProvider>,
+      );
+    });
+  }
+
+  const trigger = () => container.querySelector<HTMLButtonElement>('button[aria-label="Export"]')!;
+  const items = () => [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+
+  it('is an icon named Export on hover', async () => {
+    await renderMenu();
+    expect(trigger().textContent).toBe('');
+    const span = trigger().closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+    await act(async () => {
+      span.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      span.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+      span.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+    expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe('Export');
+  });
+
+  it('opens the same menu, with both formats, and exports the whole page', async () => {
+    fetchMock.mockResolvedValue(
+      new Response('xlsx', {
+        status: 200,
+        headers: { 'Content-Disposition': 'attachment; filename="ai-traffic.xlsx"' },
+      }),
+    );
+    await renderMenu();
+    await act(async () => trigger().click());
+    expect(items().map((item) => item.textContent)).toEqual([
+      'Excel (.xlsx)Whole page, one sheet per section',
+      'CSV (.zip)One CSV per section',
+    ]);
+    await act(async () => items()[0].click());
+    const url = new URL(fetchMock.mock.calls[0][0] as string, 'http://localhost');
+    // The whole page: no one section asked for.
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      brandId: 'b1',
+      format: 'xlsx',
+      rangeLabel: 'last 7 days',
+      from: '2026-10-11T09:00:00.000Z',
+    });
+    expect(clicked).toEqual([{ href: 'blob:export', download: 'ai-traffic.xlsx' }]);
+
+    await act(async () => trigger().click());
+    await act(async () => items()[1].click());
+    const zip = new URL(fetchMock.mock.calls[1][0] as string, 'http://localhost');
+    expect(zip.searchParams.get('format')).toBe('zip');
   });
 });
 

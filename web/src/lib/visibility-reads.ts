@@ -1,5 +1,7 @@
 import type * as citations from '@/lib/actions/citations';
 import type * as competitor from '@/lib/actions/competitor';
+import type * as dataHealth from '@/lib/actions/data-health';
+import type * as lostPrompts from '@/lib/actions/lost-prompts';
 import type * as mentions from '@/lib/actions/mentions';
 import type * as shopping from '@/lib/actions/shopping';
 import type * as shoppingMarket from '@/lib/actions/shopping-market';
@@ -23,7 +25,13 @@ import type * as shoppingPage from '@/lib/shopping/page-reads';
 
 export const VISIBILITY_READS = [
   'insights',
+  // Overview's retry of the sections whose read failed.
+  'insightsSections',
   'insightsOpportunities',
+  // Lost this week.
+  'lostPrompts',
+  'lostAnswers',
+  'dataHealth',
   'filterOptions',
   'trackingWindow',
   'prompts',
@@ -34,6 +42,22 @@ export const VISIBILITY_READS = [
   'mentionsPerception',
   'citationsOverview',
   'citationGaps',
+  // Citations › Source classes over time (00651).
+  'citationClassTrend',
+  // Citations › Citation position (#3646).
+  'citationPosition',
+  // Citations › Outreach list.
+  'citationOutreach',
+  // Citations › YouTube (#3535): the videos, and one video's prompts.
+  'citationYoutube',
+  'citationYoutubePrompts',
+  // Citations › Social (#3647): the channels, one post's prompts, Reddit's communities.
+  'citationSocial',
+  'citationSocialPrompts',
+  'citationRedditCommunities',
+  // Citations › Decay (#3648): the pages AI stopped citing.
+  'citationDecay',
+  'citationDecayDetail',
   'hasCitations',
   // Product Visibility (Visibility's fourth tab).
   'shoppingMarket',
@@ -74,8 +98,12 @@ const via =
     read<Awaited<ReturnType<F>>>(name, args);
 
 export const getInsightsData = via<typeof tracking.getInsightsData>('insights');
+export const getInsightsSections = via<typeof tracking.getInsightsSections>('insightsSections');
 export const getInsightsOpportunities =
   via<typeof tracking.getInsightsOpportunities>('insightsOpportunities');
+export const getLostPrompts = via<typeof lostPrompts.getLostPrompts>('lostPrompts');
+export const getLostAnswers = via<typeof lostPrompts.getLostAnswers>('lostAnswers');
+export const getDataHealth = via<typeof dataHealth.getDataHealth>('dataHealth');
 export const getBrandFilterOptions = via<typeof tracking.getBrandFilterOptions>('filterOptions');
 export const getTrackingWindow = via<typeof tracking.getTrackingWindow>('trackingWindow');
 export const getBrandPrompts = via<typeof tracking.getBrandPrompts>('prompts');
@@ -87,6 +115,23 @@ export const getMentionsPerception =
   via<typeof mentions.getMentionsPerception>('mentionsPerception');
 export const getCitationsOverview = via<typeof citations.getCitationsOverview>('citationsOverview');
 export const getCitationGaps = via<typeof citations.getCitationGaps>('citationGaps');
+export const getCitationClassTrend =
+  via<typeof citations.getCitationClassTrend>('citationClassTrend');
+export const getCitationPositionSummary =
+  via<typeof citations.getCitationPositionSummary>('citationPosition');
+export const getCitationOutreach = via<typeof citations.getCitationOutreach>('citationOutreach');
+export const getCitationYoutube = via<typeof citations.getCitationYoutube>('citationYoutube');
+export const getCitationYoutubePrompts =
+  via<typeof citations.getCitationYoutubePrompts>('citationYoutubePrompts');
+export const getCitationSocial = via<typeof citations.getCitationSocial>('citationSocial');
+export const getCitationSocialPrompts =
+  via<typeof citations.getCitationSocialPrompts>('citationSocialPrompts');
+export const getCitationRedditCommunities = via<typeof citations.getCitationRedditCommunities>(
+  'citationRedditCommunities',
+);
+export const getCitationDecay = via<typeof citations.getCitationDecay>('citationDecay');
+export const getCitationDecayDetail =
+  via<typeof citations.getCitationDecayDetail>('citationDecayDetail');
 export const brandHasCitations = via<typeof citations.brandHasCitations>('hasCitations');
 
 // Product Visibility.

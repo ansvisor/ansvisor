@@ -9,10 +9,15 @@ vi.mock('@/lib/supabase/admin', async () => {
   return { supabaseAdmin: db.fake };
 });
 
-const { CONNECTION_TOOLS, connectionRecords, readBrandAgents, readConnections } =
-  await import('./connections');
+const {
+  CONNECTION_TOOLS,
+  connectionRecords,
+  connectionToolName,
+  readBrandAgents,
+  readConnections,
+} = await import('./connections');
 const { readBrandConnections } = await import('./agent-connections');
-const { NO_CONNECTION_ROWS } = await import('./connection-rows');
+const { NO_CONNECTION_ROWS, readConnectionRows } = await import('./connection-rows');
 
 /**
  * Connections (W4-24): one list of a brand's tools from the one read the
@@ -45,8 +50,8 @@ describe('connectionRecords', () => {
       settingsHref: '/dashboard/settings/integrations#webflow',
       disconnect: 'cms',
     });
-    expect(byKey(records, 'hubspot')).toEqual({
-      key: 'hubspot',
+    expect(byKey(records, 'salesforce')).toEqual({
+      key: 'salesforce',
       category: 'crm',
       status: 'soon',
       account: null,
@@ -59,8 +64,16 @@ describe('connectionRecords', () => {
       settingsHref: null,
       disconnect: null,
     });
+    // HubSpot is live: connected in Settings › Integrations.
+    expect(byKey(records, 'hubspot')).toMatchObject({
+      status: 'not_connected',
+      access: 'read_only',
+      settingsHref: '/dashboard/settings/integrations#hubspot',
+    });
     // Merchant Center only where this deployment offers it.
     expect(byKey(records, 'merchant_center')).toBeUndefined();
+    expect(byKey(records, 'bigcommerce')).toMatchObject({ status: 'not_connected' });
+    expect(byKey(records, 'squarespace')).toMatchObject({ status: 'not_connected' });
     expect(
       byKey(
         connectionRecords({ rows: NO_CONNECTION_ROWS, merchantCenterOffered: true }),
@@ -95,11 +108,12 @@ describe('connectionRecords', () => {
       connectedBy: 'Sam Lee',
       connectedAt: '2026-10-02T09:00:00Z',
       access: 'read_only',
-      uses: ['/winback', '/report', '/prompts'],
+      uses: ['/winback', '/report', '/prompts', '/seasonal'],
       suggested: false,
     });
     expect(byKey(records, 'google_analytics')).toMatchObject({
       status: 'not_connected',
+      uses: ['/traffic', '/ai-revenue'],
       suggested: true,
     });
   });
@@ -171,6 +185,8 @@ describe('connectionRecords', () => {
           { kind: 'upload', last_status: 'ok' },
           { kind: 'feed_url', last_status: 'ok', label: 'Spring', url: 'https://x.example/s.xml' },
           { kind: 'woocommerce', last_status: 'auth_failed', account: 'shop.acme.com' },
+          { kind: 'bigcommerce', last_status: 'ok', account: 'catalog.acme.com' },
+          { kind: 'squarespace', last_status: 'ok', account: 'studio.acme.com' },
         ],
       },
       names: new Map([['u1', 'Sam Lee']]),
@@ -194,12 +210,28 @@ describe('connectionRecords', () => {
       account: 'feeds.acme.com, Uploaded file +1',
       connectedAt: '2026-10-03T00:00:00Z',
       settingsHref: '/dashboard/settings/integrations#product-catalog',
-      uses: ['/shopping'],
+      uses: ['/shopping', '/feed-advisor'],
     });
     expect(byKey(records, 'woocommerce')).toMatchObject({
       status: 'failing',
       account: 'shop.acme.com',
     });
+    expect(byKey(records, 'bigcommerce')).toMatchObject({
+      status: 'connected',
+      account: 'catalog.acme.com',
+      access: 'read_only',
+      settingsHref: '/dashboard/settings/integrations#product-catalog',
+      uses: ['/shopping', '/feed-advisor'],
+    });
+    expect(byKey(records, 'squarespace')).toMatchObject({
+      status: 'connected',
+      account: 'studio.acme.com',
+      access: 'read_only',
+      settingsHref: '/dashboard/settings/integrations#product-catalog',
+      uses: ['/shopping', '/feed-advisor'],
+    });
+    expect(connectionToolName('bigcommerce')).toBe('BigCommerce');
+    expect(connectionToolName('squarespace')).toBe('Squarespace');
     // A failed sign-in counts as connected nowhere: Merchant Center shows once the brand has it.
     expect(byKey(records, 'merchant_center')).toBeUndefined();
   });
@@ -467,10 +499,56 @@ describe('readConnections and readBrandConnections', () => {
     );
   });
 
+  it('does not present Zapier-managed subscriptions as dashboard workflows', async () => {
+    fake().tables.webhook_configs = [
+      {
+        brand_id: BRAND,
+        name: 'Zapier:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        events: ['content_draft.sent'],
+        is_active: true,
+      },
+    ];
+    expect((await readConnectionRows([BRAND])).get(BRAND)?.webhooks).toEqual([]);
+    expect(await readBrandConnections(BRAND)).toEqual(new Set());
+    fake().tables.webhook_configs.push({
+      brand_id: BRAND,
+      name: 'Default',
+      events: ['content_draft.sent'],
+      is_active: true,
+    });
+    expect((await readConnectionRows([BRAND])).get(BRAND)?.webhooks).toEqual([
+      expect.objectContaining({ name: 'Default' }),
+    ]);
+    expect(await readBrandConnections(BRAND)).toEqual(new Set(['cms']));
+  });
+
   it('throws when a read fails, as the agents’ checks did', async () => {
     fake().failures.catalog_sources = { message: 'down' };
     await expect(readBrandConnections(BRAND)).rejects.toThrow(
       "Could not read the brand's connections: down",
     );
+  });
+});
+
+describe('HubSpot on the Connections page', () => {
+  it('shows the brand’s HubSpot account as connected, or failing once HubSpot refused it', () => {
+    const at = '2026-11-20T10:00:00.000Z';
+    const connected = connectionRecords({
+      rows: {
+        ...NO_CONNECTION_ROWS,
+        hubspot: { status: 'connected', label: '12345678', connected_by: 'u1', created_at: at },
+      },
+    }).find((r) => r.key === 'hubspot');
+    expect(connected).toMatchObject({ status: 'connected', account: '12345678', connectedAt: at });
+
+    const failing = connectionRecords({
+      rows: { ...NO_CONNECTION_ROWS, hubspot: { status: 'auth_failed', label: '12345678' } },
+    }).find((r) => r.key === 'hubspot');
+    expect(failing?.status).toBe('failing');
+
+    const pending = connectionRecords({
+      rows: { ...NO_CONNECTION_ROWS, hubspot: { status: 'pending', label: null } },
+    }).find((r) => r.key === 'hubspot');
+    expect(pending?.status).toBe('not_connected');
   });
 });

@@ -102,6 +102,36 @@ describe('auditRecheck', () => {
     expect(reads.some((r) => r.table === 'audit_signal_results')).toBe(false);
   });
 
+  it('reads a Google eligibility check from the audit’s group, as Mark fixed left it', async () => {
+    const google = (status) => ({ checks: [{ key: 'google-indexable', status }] });
+    tables.site_audits = [
+      { id: 'au3', url: 'https://acme.example/pricing', google_eligibility: google('pass') },
+      { id: 'au2', url: 'https://acme.example/faq', google_eligibility: google('fail') },
+    ];
+    const fix = action({
+      kind: 'audit_page',
+      payload: {
+        targets: [
+          { id: 'https://acme.example/pricing', checks: ['json-ld-validity', 'google-indexable'] },
+          { id: 'https://acme.example/faq', checks: ['google-indexable'] },
+        ],
+      },
+    });
+    expect(await auditRecheck(fix)).toEqual({ pages: 2, audited: 2, passed: 1 });
+    // Only the rubric's checks are read from the signal results.
+    const signals = reads.find((r) => r.table === 'audit_signal_results').filters;
+    expect(signals).toContainEqual(['in', 'signal_key', ['json-ld-validity']]);
+
+    // A fix naming none of the rubric's checks reads no signal results.
+    reads.length = 0;
+    const googleOnly = action({
+      kind: 'audit_page',
+      payload: { targets: [{ id: 'https://acme.example/faq', checks: ['google-indexable'] }] },
+    });
+    expect(await auditRecheck(googleOnly)).toEqual({ pages: 1, audited: 1, passed: 0 });
+    expect(reads.some((r) => r.table === 'audit_signal_results')).toBe(false);
+  });
+
   it('is null with no page it can tell about, and says when none was audited again', async () => {
     expect(
       await auditRecheck(action({ payload: { targets: [{ id: 'https://acme.example/x' }] } })),

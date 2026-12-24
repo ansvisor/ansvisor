@@ -70,9 +70,22 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  *   topic:<key>    "New area to track", Not now; the key names the topic:
  *                  1–120 characters, no control characters, trimmed
  *   skip:<id>      a focus card's "Skip for now"; the id is the action's
+ *   first-moves-open
+ *                  Brand Visibility › Overview's goal band, opened with Show
+ *                  suggestions: kept the other way round (FIRST_MOVES_OPEN)
+ *   first-moves    the key the band hid under before it started as one line:
+ *                  still accepted, so a page loaded before a release still
+ *                  saves and a rollback finds it, but no longer read
+ *   new-areas      Today's "Open a new area", a brand's first days, Not now
+ *   this-month-card
+ *                  Brand Visibility › Overview's "Ansvisor this month for you"
+ *   earned-card    Brand Visibility › Overview's "What we earned you"
+ *   ledger-setup-card
+ *                  AI Traffic › Revenue ledger's ways to track revenue,
+ *                  hidden with × (LEDGER_SETUP_CARD)
  */
 const HIDDEN_KEY =
-  /^(?:setup|prompts_check|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
+  /^(?:setup|prompts_check|first-moves|first-moves-open|new-areas|this-month-card|earned-card|this-month-card-open|earned-card-open|ledger-setup-card|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
 
 export function isNavArea(value: unknown): value is NavArea {
   return typeof value === 'string' && (NAV_AREAS as readonly string[]).includes(value);
@@ -87,6 +100,42 @@ export const isUuid = (value: unknown): value is string =>
 
 /** The key a focus card's "Skip for now" hides. */
 export const skipKey = (actionId: string) => `skip:${actionId.toLowerCase()}`;
+
+/**
+ * The key the Overview's goal band is kept open under, for good until hidden
+ * again. The band starts as one line (the owner, 12 Dec 2026), so what is
+ * kept is the opening, not the hiding: Show suggestions keeps the key
+ * (hideCard) and Hide drops it (showCard). No key is one line, for someone
+ * who never chose and someone who hid it alike. A key of its own, not a
+ * value: a value in `hidden` is when a card shows again, and a new key needs
+ * no migration (a few bytes of STATE_MAX_BYTES). The key the band hid under
+ * before, `first-moves`, is still accepted (see HIDDEN_KEY) but no longer
+ * read: whoever hid the band sees it as one line anyway.
+ */
+export const FIRST_MOVES_OPEN = 'first-moves-open';
+
+/** The key Today's "Open a new area" (a brand's first days) hides under when Not now is clicked. */
+export const NEW_AREAS_CARD = 'new-areas';
+
+/**
+ * The key AI Traffic › Revenue ledger's ways to track revenue hide under,
+ * for good until the tab's … menu shows them again.
+ */
+export const LEDGER_SETUP_CARD = 'ledger-setup-card';
+
+/** The keys the Overview's value cards hide under, for good until shown again. */
+export const VALUE_CARD_KEYS = { thisMonth: 'this-month-card', earned: 'earned-card' } as const;
+
+/**
+ * The keys the Overview's value cards are kept open under, past a brand's
+ * first days, where they start as one hidden line (the owner, 21 Dec 2026):
+ * Show keeps the key (hideCard) and Hide drops it, as FIRST_MOVES_OPEN does.
+ * A card hidden under VALUE_CARD_KEYS stays hidden either way.
+ */
+export const VALUE_CARD_OPEN_KEYS = {
+  thisMonth: 'this-month-card-open',
+  earned: 'earned-card-open',
+} as const;
 
 /** The key "New area to track"'s Not now snoozes. */
 export const topicKey = (key: string) => `topic:${key.trim()}`;
@@ -167,9 +216,71 @@ export function isCardHidden(
   return until === null || Date.parse(until) > now.getTime();
 }
 
-/** nav_seen with `area` seen at `at`. */
+/**
+ * nav_seen's other keys (the pages' own dots, components/layout/page-dot.tsx):
+ * when the person last looked at a part of a page, or opened one action.
+ *   audit/auto           the Audit page, for its Auto-audit line
+ *   audit/opportunities  the Audit page's Opportunities tab
+ *   action:<id>          an action's drawer
+ */
+export const PAGE_SEEN_KEYS = ['audit/auto', 'audit/opportunities'] as const;
+export type PageSeenKey = (typeof PAGE_SEEN_KEYS)[number];
+
+const ACTION_SEEN_KEY = /^action:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** The key an action's drawer keeps its last opening under. */
+export const actionSeenKey = (actionId: string) => `action:${actionId.toLowerCase()}`;
+
+export function isSeenKey(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    ((PAGE_SEEN_KEYS as readonly string[]).includes(value) || ACTION_SEEN_KEY.test(value))
+  );
+}
+
+/**
+ * An action's opening is kept this long, and for this many actions at most,
+ * so nav_seen stays small (about 5 KB of its 8). An action's green dot only
+ * compares an outcome measured within as long (ITEM_SEEN_DAYS): one opened
+ * before that was opened before the outcome too.
+ */
+export const ITEM_SEEN_DAYS = 30;
+export const ITEM_SEEN_MAX = 60;
+
+/** The page keys the row names, with a readable time; anything else is left out. */
+export function readSeenKeys(value: unknown): Record<string, string> {
+  if (!isObject(value)) return {};
+  const seen: Record<string, string> = {};
+  for (const [key, at] of Object.entries(value)) {
+    const time = isoTime(at);
+    if (isSeenKey(key) && time) seen[key] = time;
+  }
+  return seen;
+}
+
+/** The page keys, less actions opened over ITEM_SEEN_DAYS ago or beyond the newest ITEM_SEEN_MAX. */
+function prunedSeenKeys(seen: Record<string, string>, now: Date): Record<string, string> {
+  const since = now.getTime() - ITEM_SEEN_DAYS * 24 * 60 * 60_000;
+  const actions = Object.keys(seen)
+    .filter((key) => key.startsWith('action:') && Date.parse(seen[key]) >= since)
+    .sort((a, b) => Date.parse(seen[b]) - Date.parse(seen[a]))
+    .slice(0, ITEM_SEEN_MAX);
+  const kept: Record<string, string> = {};
+  for (const key of Object.keys(seen)) {
+    if (!key.startsWith('action:') || actions.includes(key)) kept[key] = seen[key];
+  }
+  return kept;
+}
+
+/** nav_seen with `area` seen at `at`; the page keys stay. */
 export function withSeen(current: unknown, area: NavArea, at: Date): Record<string, string> {
-  return { ...readNavSeen(current), [area]: at.toISOString() };
+  return { ...readSeenKeys(current), ...readNavSeen(current), [area]: at.toISOString() };
+}
+
+/** nav_seen with the page key `key` seen at `at`; the menu areas stay. */
+export function withSeenKey(current: unknown, key: string, at: Date): Record<string, string> {
+  const seen = prunedSeenKeys({ ...readSeenKeys(current), [key]: at.toISOString() }, at);
+  return { ...readNavSeen(current), ...seen };
 }
 
 /** The focus as the database keeps it. */
@@ -210,5 +321,16 @@ export function withHidden(
   while (jsonbTextBytes(hidden) > STATE_MAX_BYTES && others.length > 0) {
     delete hidden[others.shift()!];
   }
+  return hidden;
+}
+
+/** hidden with `key` showing again; what has expired goes too. */
+export function withoutHidden(
+  current: unknown,
+  key: string,
+  now: Date,
+): Record<string, string | null> {
+  const hidden = readHidden(current, now);
+  delete hidden[key];
   return hidden;
 }

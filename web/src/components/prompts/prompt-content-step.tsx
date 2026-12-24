@@ -97,15 +97,34 @@ export function PromptContentStep({
         </p>
       </div>
       {draftId ? (
-        <Button
-          size="sm"
-          variant="outline"
-          className="shrink-0 gap-1.5"
-          onClick={() => router.push(contentEditorPath(draftId))}
-        >
-          <FileText className="h-3.5 w-3.5" />
-          {t('openDraft')}
-        </Button>
+        // The draft first; a second page stays a click away.
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-1.5"
+            onClick={() => router.push(contentEditorPath(draftId))}
+          >
+            <FileText className="h-3.5 w-3.5" />
+            {t('openDraft')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="gap-1.5"
+            data-action="prompts.contentStep.createAnother"
+            onClick={guard(start, {
+              action: tActions(step.kind === 'create' ? 'createContent' : 'optimizeContent'),
+            })}
+          >
+            {step.kind === 'create' ? (
+              <FilePlus className="h-3.5 w-3.5" />
+            ) : (
+              <FilePen className="h-3.5 w-3.5" />
+            )}
+            {step.kind === 'create' ? t('createAnother') : t('optimize')}
+          </Button>
+        </div>
       ) : (
         <Button
           size="sm"

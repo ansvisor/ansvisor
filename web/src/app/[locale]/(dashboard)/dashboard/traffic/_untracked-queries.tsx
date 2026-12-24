@@ -1,10 +1,13 @@
 'use client';
 
+import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { useEffect, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -16,33 +19,27 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { getLocationQuota } from '@/lib/actions/prompt';
 import { trackPagePrompts } from '@/lib/actions/prompt-suggestions';
 import { type TrafficDateWindow, type TrafficUntrackedQueries } from '@/lib/actions/traffic';
 import { formatTrafficBucketDate } from './_charts';
 import { getUntrackedGoogleQueries } from '@/lib/traffic-reads';
+import { forgetTrafficReads, fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useTopicFirstDialog } from '@/components/prompts/topic-first';
 import { isNoTopics } from '@/lib/topics-required';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
-
-/**
- * Prompt slots left on the plan: null when the plan has no cap, or it
- * couldn't be read (the server still checks each prompt).
- */
-function slotsLeftOf(quota: { maxPrompts: number; used: number } | null): number | null {
-  if (!quota || quota.maxPrompts === -1) return null;
-  return Math.max(0, quota.maxPrompts - quota.used);
-}
+import { PromptRoomLine, roomLeftOf } from '@/components/prompts/prompt-room';
 
 /**
  * Google queries you don't track yet (AT-009, spec §3.6), beside "Is AI
  * taking Google clicks?" in the Google Search Console section: the top
  * Search Console queries by clicks that no tracked prompt covers. Track adds
- * a query as a prompt; Track all adds the listed ones, as many as the plan's
- * prompt slots allow (PROMPT-012). A tracked query leaves the list.
+ * a query as a prompt; Track these N adds the listed ones. Each uses one of
+ * the plan's prompt locations, and past what's left the rest wait for a spot
+ * (PROMPT-012): the button says so first (UX-01). A tracked query leaves the list.
  */
 export function UntrackedQueriesCard({
   brandId,
@@ -61,10 +58,14 @@ export function UntrackedQueriesCard({
   actions?: ReactNode;
 }) {
   const t = useTranslations('traffic.google.untracked');
+  const locale = intlLocaleOf(useLocale());
   // A read-only workspace (plan not active): Track and Track all open the
   // upgrade dialog instead.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const tRoom = useTranslations('prompts.room');
+  const caughtError = useCaughtErrorText();
+  const serverError = useServerErrorText();
   // A brand with no topic yet: Track asks for one first.
   const topicFirst = useTopicFirstDialog();
   // Tracking reads the list again: the tracked queries leave it.
@@ -73,11 +74,16 @@ export function UntrackedQueriesCard({
   const [loaded, setLoaded] = useState<{
     key: string;
     result: TrafficUntrackedQueries | null;
-  } | null>(null);
-  // The prompt slots left don't depend on the range: read again only after
-  // a Track.
+  } | null>(() =>
+    fromKeptRead('untrackedQueries', [brandId, dateWindow], (result: TrafficUntrackedQueries) => ({
+      key,
+      result,
+    })),
+  );
+  // The prompt locations left don't depend on the range: read again only
+  // after a Track.
   const quotaKey = `${brandId}|${reloads}`;
-  const [quota, setQuota] = useState<{ key: string; slotsLeft: number | null } | null>(null);
+  const [quota, setQuota] = useState<{ key: string; left: number | null } | null>(null);
   const [tracking, setTracking] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -101,7 +107,7 @@ export function UntrackedQueriesCard({
     getLocationQuota(brandId)
       .catch(() => null)
       .then((q) => {
-        if (!cancelled) setQuota({ key: quotaKey, slotsLeft: slotsLeftOf(q) });
+        if (!cancelled) setQuota({ key: quotaKey, left: roomLeftOf(q) });
       });
     return () => {
       cancelled = true;
@@ -111,19 +117,28 @@ export function UntrackedQueriesCard({
   useRangeReady('untrackedQueries', loaded?.key === key && quota?.key === quotaKey);
   const current = loaded?.key === key && quota?.key === quotaKey ? loaded : null;
   const result = current?.result ?? null;
-  const slotsLeft = current ? (quota?.slotsLeft ?? null) : null;
+  const left = current ? (quota?.left ?? null) : null;
   const busy = tracking.size > 0;
-  // No free slot doesn't stop Track; the prompts wait for a spot.
+  // No free prompt location doesn't stop Track; the prompts wait for a spot.
   const showWaiting = useWaitingForSpotToast();
 
+  const { askPlatforms } = usePlatformConfirm();
   const track = guard(
     async (queries: string[]) => {
+      // The platforms first (owner, 2026-12-23): nothing starts until picked.
+      const engines = await askPlatforms(queries.length);
+      if (!engines) return;
       setTracking(new Set(queries));
       const outcome = await trackPagePrompts(
         brandId,
         null,
         queries.map((text) => ({ text, topic: '' })),
-      ).catch((err: Error) => ({ promptIds: [] as string[], error: err.message, code: undefined }));
+        engines,
+      ).catch((err: unknown) => ({
+        promptIds: [] as string[],
+        error: caughtError(err, t('trackFailed')),
+        code: undefined,
+      }));
       setTracking(new Set());
       const tracked = outcome.promptIds.length;
       const waiting = ('waitingIds' in outcome && outcome.waitingIds?.length) || 0;
@@ -136,10 +151,12 @@ export function UntrackedQueriesCard({
         toast.error(
           outcome.code === 'plan_limit'
             ? t('planLimit', { count: queries.length - tracked })
-            : outcome.error,
+            : serverError(outcome, outcome.error),
         );
       }
       if (tracked > 0) {
+        // The page's kept reads are out of date (traffic-read-cache.ts).
+        forgetTrafficReads();
         setReloads((n) => n + 1);
         onTracked?.();
       }
@@ -147,7 +164,10 @@ export function UntrackedQueriesCard({
     { action: tActions('trackPrompts') },
   );
 
-  const trackTitle = !canTrack ? t('trackNotAllowed') : undefined;
+  // Why Track is off; DisabledReason shows it, as a disabled button gets no hover.
+  const trackReason = !canTrack ? t('trackNotAllowed') : undefined;
+  // A full plan: said before the click that a Track saves it waiting.
+  const trackHint = canTrack && left === 0 ? tRoom('savedWaiting') : undefined;
   const trackable = canTrack && !busy;
   const allCount = result ? result.rows.length : 0;
 
@@ -168,40 +188,40 @@ export function UntrackedQueriesCard({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="pl-6">{t('columns.query')}</TableHead>
-          <TableHead className="text-right">{t('columns.clicks')}</TableHead>
-          <TableHead className="text-right">{t('columns.impressions')}</TableHead>
-          <TableHead className="pr-6" />
+          <TableHead className="ps-6">{t('columns.query')}</TableHead>
+          <TableHead className="text-end">{t('columns.clicks')}</TableHead>
+          <TableHead className="text-end">{t('columns.impressions')}</TableHead>
+          <TableHead className="pe-6" />
         </TableRow>
       </TableHeader>
       <TableBody>
         {result.rows.map((row) => (
           <TableRow key={row.query} className="hover:bg-muted/50">
-            <TableCell className="pl-6 max-w-[200px] xl:max-w-[280px]">
+            <TableCell className="ps-6 max-w-[200px] xl:max-w-[280px]">
               <span className="line-clamp-1 text-sm" title={row.query}>
                 {row.query}
               </span>
             </TableCell>
-            <TableCell className="text-right text-sm font-semibold tabular-nums">
+            <TableCell className="text-end text-sm font-semibold tabular-nums">
               {formatNumber(row.clicks)}
             </TableCell>
-            <TableCell className="text-right text-sm tabular-nums">
+            <TableCell className="text-end text-sm tabular-nums">
               {formatNumber(row.impressions)}
             </TableCell>
-            <TableCell className="pr-6 text-right">
-              {/* A span carries the tooltip: a disabled button gets no hover. */}
-              <span title={trackTitle}>
+            <TableCell className="pe-6 text-end">
+              <DisabledReason reason={trackReason}>
                 <Button
                   size="sm"
                   variant="outline"
                   className="h-7 gap-1.5 text-xs"
+                  title={trackHint}
                   disabled={!trackable}
                   onClick={() => void track([row.query])}
                 >
                   {tracking.has(row.query) && <Loader2 className="h-3 w-3 animate-spin" />}
                   {t('track')}
                 </Button>
-              </span>
+              </DisabledReason>
             </TableCell>
           </TableRow>
         ))}
@@ -218,8 +238,8 @@ export function UntrackedQueriesCard({
             {result?.until && (
               <span className="text-xs text-muted-foreground">
                 {result.since
-                  ? `${formatTrafficBucketDate(result.since)} – ${formatTrafficBucketDate(result.until)}`
-                  : t('untilDay', { day: formatTrafficBucketDate(result.until) })}
+                  ? `${formatTrafficBucketDate(result.since, { locale })} – ${formatTrafficBucketDate(result.until, { locale })}`
+                  : t('untilDay', { day: formatTrafficBucketDate(result.until, { locale }) })}
               </span>
             )}
           </div>
@@ -236,23 +256,28 @@ export function UntrackedQueriesCard({
                 count: `${formatNumber(result.count)}${result.capped ? '+' : ''}`,
               })}
             </span>
-            <span title={trackTitle}>
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-7 gap-1.5 text-xs"
-                disabled={!trackable || allCount === 0}
-                onClick={() => void track(result.rows.slice(0, allCount).map((r) => r.query))}
-              >
-                {busy && tracking.size > 1 && <Loader2 className="h-3 w-3 animate-spin" />}
-                {t('trackAll', { count: allCount })}
-              </Button>
-            </span>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {canTrack && <PromptRoomLine count={allCount} left={left} />}
+              <DisabledReason reason={trackReason}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 gap-1.5 text-xs"
+                  title={trackHint}
+                  disabled={!trackable || allCount === 0}
+                  onClick={() => void track(result.rows.slice(0, allCount).map((r) => r.query))}
+                >
+                  {busy && tracking.size > 1 && <Loader2 className="h-3 w-3 animate-spin" />}
+                  {t('trackThese', { count: allCount })}
+                </Button>
+              </DisabledReason>
+            </div>
           </div>
         )}
         <p className="px-6 py-3 text-xs text-muted-foreground">
-          {slotsLeft !== null
-            ? `${t('legend')} ${t('slotsLeft', { count: slotsLeft })}`
+          {/* The count left, unless the line beside Track these N already says it. */}
+          {left !== null && !(canTrack && allCount > 0)
+            ? `${t('legend')} ${t('locationsLeft', { count: left })}`
             : t('legend')}
         </p>
         {topicFirst.dialog}

@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ChatListItem } from '@/lib/chat/conversations';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useChatList } from './chat-list-provider';
 import { chatLineOf } from './chat-row';
@@ -98,7 +99,7 @@ export const CHAT_SEARCH_PAGES: ChatSearchPage[] = [
 
 /** The menus' look (mockup `.pop2`, `.mi2`): opaque, 14px corners, soft shadow. */
 const ITEM =
-  'flex w-full min-w-0 items-center gap-2 rounded-[9px] px-2 py-[7px] text-left text-[13px] text-foreground outline-none hover:bg-accent';
+  'flex w-full min-w-0 items-center gap-2 rounded-[9px] px-2 py-[7px] text-start text-[13px] text-foreground outline-none hover:bg-accent';
 const HEAD = 'px-2 pt-2 pb-1 text-[11px] tracking-[.4px] text-muted-foreground uppercase';
 
 type PaletteItem =
@@ -135,6 +136,7 @@ export function ChatSearchPalette({
 }: ChatSearchPaletteProps) {
   const t = useTranslations('chatShell.search');
   const tMenu = useTranslations('chatShell.menu');
+  const locale = intlLocaleOf(useLocale());
   const isMac = useIsMac();
   const router = useRouter();
   const { chats: recent } = useChatList();
@@ -260,7 +262,7 @@ export function ChatSearchPalette({
           )}
           <div className={HEAD}>{t('chats')}</div>
           {chats.map((chat, i) => {
-            const { line } = chatLineOf(chat, tMenu);
+            const { line } = chatLineOf(chat, tMenu, undefined, locale);
             return row(
               items[i + 1],
               i + 1,

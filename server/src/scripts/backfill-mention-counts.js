@@ -56,9 +56,12 @@
  */
 import 'dotenv/config';
 import supabaseAdmin from '../config/supabase.js';
+import { brandsOfPayingOrgs } from '../lib/paying-org-brands.js';
 import { IN_FILTER_CHUNK, selectInChunks } from '../lib/chunked-in.js';
 import { addDays, dayChunks, resultDayBound } from '../lib/citations-rollups.js';
 import { recountRow } from '../lib/mention-recount.js';
+import { readMergedCompetitors, withMergedNames } from '../lib/competitor-aliases.js';
+import { cleanBrandAliases } from '../lib/brand-aliases.js';
 
 const BATCH_SIZE = 250;
 const BATCH_PAUSE_MS = 250;
@@ -97,23 +100,15 @@ async function withRetry(fn, label) {
 const isAffectedName = (name) => Boolean(name) && !/^\w[\s\S]*\w$|^\w$/.test(name);
 
 async function brandsInScope() {
-  let query = supabaseAdmin.from('brands').select('id, name, organization_id');
   if (brandArg) {
-    query = query.eq('id', brandArg);
-  } else {
-    const { data: orgs, error: orgErr } = await supabaseAdmin
-      .from('organizations')
-      .select('id')
-      .in('subscription_status', ['active', 'trialing']);
-    if (orgErr) throw new Error(orgErr.message);
-    query = query.in(
-      'organization_id',
-      (orgs ?? []).map((o) => o.id),
-    );
+    const { data, error } = await supabaseAdmin
+      .from('brands')
+      .select('id, name, organization_id, aliases')
+      .eq('id', brandArg);
+    if (error) throw new Error(error.message);
+    return data ?? [];
   }
-  const { data: brands, error } = await query;
-  if (error) throw new Error(error.message);
-  return brands ?? [];
+  return brandsOfPayingOrgs(supabaseAdmin, 'id, name, organization_id, aliases');
 }
 
 /**
@@ -139,13 +134,16 @@ async function brandContext(brand) {
     brandInfo: {
       brandName: brand.name,
       domains: (domainsRes.data ?? []).map((d) => d.domain),
+      // Its other names (00575), matched as its name.
+      aliases: cleanBrandAliases(brand.aliases),
     },
-    competitors: competitorsRes.data ?? [],
+    // With the names merged into each (00543), counted from their merge on.
+    competitors: withMergedNames(competitorsRes.data ?? [], await readMergedCompetitors(brand.id)),
   };
 }
 
 const ROW_COLUMNS =
-  'id, response, citations, sentiment, mention_count, visibility_score, mention_position, mentioned_entity_count, competitor_mentions';
+  'id, created_at, response, citations, sentiment, mention_count, visibility_score, mention_position, mentioned_entity_count, competitor_mentions';
 
 /** Rows a dry run prints per brand, before → after. */
 const DRY_RUN_SAMPLES = 3;

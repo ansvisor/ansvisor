@@ -10,6 +10,13 @@ describe('resolveSettingsSection', () => {
     expect(resolveSettingsSection('notifications', selfHost)).toBe('notifications');
   });
 
+  it('opens Language & time and Appearance at their own addresses (2026-11-30)', () => {
+    expect(resolveSettingsSection('language', cloud)).toBe('language');
+    expect(resolveSettingsSection('appearance', selfHost)).toBe('appearance');
+    // Account's address still opens it (Profile on the menu).
+    expect(resolveSettingsSection('account', selfHost)).toBe('account');
+  });
+
   it('reads the older names an address may carry', () => {
     expect(resolveSettingsSection('agent', cloud)).toBe('ai-providers');
     expect(resolveSettingsSection('project', selfHost)).toBe('organization');
@@ -42,13 +49,10 @@ describe('Authors (CE-037)', () => {
 describe('Content (CE-051)', () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("is there with Content Editor Quality's phase 2, as its hand-off is", () => {
-    vi.stubEnv('NEXT_PUBLIC_CONTENT_QUALITY_PHASE', '1');
-    expect(hasSettingsSection('content', selfHost)).toBe(false);
-    expect(resolveSettingsSection('content', cloud)).toBe('account');
-    vi.stubEnv('NEXT_PUBLIC_CONTENT_QUALITY_PHASE', '2');
+  it('is always there: Site Audit and Chat link to its trusted sources and rules (2026-11-19)', () => {
+    vi.stubEnv('NEXT_PUBLIC_CONTENT_QUALITY_PHASE', '0');
     expect(hasSettingsSection('content', selfHost)).toBe(true);
-    expect(resolveSettingsSection('content', selfHost)).toBe('content');
+    expect(resolveSettingsSection('content', cloud)).toBe('content');
   });
 });
 
@@ -61,6 +65,16 @@ describe('White label (00429)', () => {
   it('is there on a self-host too, whose plan has white label', () => {
     expect(hasSettingsSection('white-label', selfHost)).toBe(true);
     expect(resolveSettingsSection('white-label', selfHost)).toBe('white-label');
+  });
+});
+
+describe('Brands (2026-12-01)', () => {
+  it('is a section everywhere, at its own address', () => {
+    expect(hasSettingsSection('brands', selfHost)).toBe(true);
+    expect(resolveSettingsSection('brands', cloud)).toBe('brands');
+    expect(settingsSectionPath('/tr/dashboard/settings/team', 'brands')).toBe(
+      '/tr/dashboard/settings/brands',
+    );
   });
 });
 

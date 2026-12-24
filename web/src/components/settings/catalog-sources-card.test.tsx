@@ -16,6 +16,7 @@ vi.mock('@/lib/actions/catalog', () => ({
   removeCatalogSource: (...args: unknown[]) => removeCatalogSource(...args),
 }));
 const syncCatalogSource = vi.fn();
+const startCatalogRead = vi.fn();
 const uploadCatalogFile = vi.fn();
 const listStoreConnectors = vi.fn();
 const connectStore = vi.fn();
@@ -23,6 +24,7 @@ const updateStoreSignIn = vi.fn();
 const removeStore = vi.fn();
 vi.mock('@/lib/catalog-client', () => ({
   syncCatalogSource: (...args: unknown[]) => syncCatalogSource(...args),
+  startCatalogRead: (...args: unknown[]) => startCatalogRead(...args),
   uploadCatalogFile: (...args: unknown[]) => uploadCatalogFile(...args),
   listStoreConnectors: (...args: unknown[]) => listStoreConnectors(...args),
   connectStore: (...args: unknown[]) => connectStore(...args),
@@ -73,6 +75,7 @@ const FEED: CatalogSource = {
     products: { added: 2, changed: 0, removed: 0, unchanged: 0 },
     variants: { added: 3, changed: 0, removed: 0, unchanged: 0 },
   },
+  syncStartedAt: null,
   products: 2,
 };
 
@@ -186,6 +189,8 @@ beforeEach(() => {
     error: null,
     counts: { items: 12 },
   });
+  startCatalogRead.mockReset().mockResolvedValue({ ok: true });
+  window.localStorage.clear();
   uploadCatalogFile.mockReset();
   listStoreConnectors.mockReset().mockResolvedValue({ connectors: [], ready: true, signIns: [] });
   connectStore.mockReset().mockResolvedValue({ ok: true });
@@ -236,7 +241,7 @@ describe('CatalogSourcesCard', () => {
     expect(row).not.toContain('Synced ');
   });
 
-  it('adds a feed URL and reads it at once', async () => {
+  it('adds a feed URL and reads it in the background, waiting for it in this browser', async () => {
     await render();
     const input = container.querySelector<HTMLInputElement>('input[type="url"]')!;
     await act(async () => {
@@ -250,9 +255,57 @@ describe('CatalogSourcesCard', () => {
         .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
     expect(addFeedSource).toHaveBeenCalledWith('b1', 'https://shop.example/meta.csv');
-    expect(syncCatalogSource).toHaveBeenCalledWith('s2');
-    expect(toast.success).toHaveBeenCalledWith('12 products read');
+    expect(startCatalogRead).toHaveBeenCalledWith('s2');
+    expect(syncCatalogSource).not.toHaveBeenCalled();
+    expect(toast.success).not.toHaveBeenCalled();
     expect(listCatalogSources).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(window.localStorage.getItem('ansvisor.catalogReads')!)).toEqual([
+      { sourceId: 's2', brandId: 'b1', at: expect.any(Number), before: null },
+    ]);
+  });
+
+  it('shows a reading source with when it started and that the page can be left', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-22T10:00:40Z'));
+    try {
+      listCatalogSources.mockResolvedValue([{ ...FEED, syncStartedAt: '2026-12-22T10:00:00Z' }]);
+      await render();
+      const row = container.querySelector('li')!.textContent ?? '';
+      expect(row).toContain('Reading');
+      expect(row).toContain('Reading · started 40 s ago');
+      expect(row).toContain(
+        "Usually under a minute; a large catalog can take up to 5 minutes. You can leave this page: we'll tell you when it's done.",
+      );
+      expect(button('Sync now')!.disabled).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows a feed this browser just added as reading before its row says so', async () => {
+    window.localStorage.setItem(
+      'ansvisor.catalogReads',
+      JSON.stringify([{ sourceId: 's2', brandId: 'b1', at: Date.now() - 3000, before: null }]),
+    );
+    listCatalogSources.mockResolvedValue([
+      { ...FEED, id: 's2', lastSyncedAt: null, lastStatus: null, lastCounts: null, products: 0 },
+    ]);
+    await render();
+    expect(container.querySelector('li')!.textContent).toContain('Reading · started 3 s ago');
+  });
+
+  it("says why a feed's background read couldn't start", async () => {
+    startCatalogRead.mockResolvedValue({ ok: false, code: 'too_many' });
+    await render();
+    const input = container.querySelector<HTMLInputElement>('input[type="url"]')!;
+    await type(input, 'https://shop.example/meta.csv');
+    await act(async () => {
+      container
+        .querySelector('form')!
+        .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(toast.error).toHaveBeenCalledWith(messages.settings.catalog.errors.too_many);
+    expect(window.localStorage.getItem('ansvisor.catalogReads')).toBeNull();
   });
 
   it('adds, syncs, uploads and removes nothing on a read-only workspace', async () => {

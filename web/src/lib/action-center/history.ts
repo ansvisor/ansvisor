@@ -25,7 +25,7 @@
 
 import type {
   ActionCategory,
-  ActionDismissReason,
+  ActionClosedReason,
   ActionOutcome,
   ActionStatus,
   TaskStatus,
@@ -50,7 +50,8 @@ export interface ActionResultMetric {
   after?: number;
   delta?: number;
   deltaPercent?: number;
-  unit: 'percent' | 'number' | 'sessions' | 'citations' | 'mentions' | 'prompts';
+  /** `points`: the Visibility score, out of 100, never shown with a % (AC-02, D2). */
+  unit: 'percent' | 'points' | 'number' | 'sessions' | 'citations' | 'mentions' | 'prompts';
   direction: 'higher_is_better' | 'lower_is_better';
 }
 
@@ -83,6 +84,36 @@ export interface ActionHistoryTask {
  * B1): the API's validation.finalReadingDay (server config/action-engine.js).
  */
 export const FINAL_READING_DAY = 30;
+
+/**
+ * Days after closing before the first reading can be taken: the week after
+ * the close has to be over, then the nightly sweep reads it (server
+ * validate.js VALIDATION_WAIT_DAYS = MEASUREMENT_WINDOW_DAYS + 1).
+ */
+export const FIRST_READING_WAIT_DAYS = 8;
+
+/** A nightly run of slack before a missing first reading counts as late. */
+const FIRST_READING_GRACE_DAYS = 2;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * When a completed action's first reading comes, or that it's late: for a
+ * completed action not measured yet, with no reading. Null otherwise (a
+ * dismissed action is never measured; one with a reading shows it).
+ */
+export function firstReadingState(
+  item: Pick<ActionHistoryItem, 'status' | 'outcome' | 'readings' | 'completedAt'>,
+  now: Date = new Date(),
+): { kind: 'due'; on: Date } | { kind: 'late' } | null {
+  if (item.status !== 'completed' || item.outcome !== 'pending_measurement') return null;
+  if (item.readings?.length) return null;
+  const closedAt = Date.parse(item.completedAt ?? '');
+  if (!Number.isFinite(closedAt)) return null;
+  const on = new Date(closedAt + FIRST_READING_WAIT_DAYS * DAY_MS);
+  if (now.getTime() > on.getTime() + FIRST_READING_GRACE_DAYS * DAY_MS) return { kind: 'late' };
+  return { kind: 'due', on };
+}
 
 /** One reading of an action's effect: the day after closing, and its verdict. */
 export interface OutcomeReading {
@@ -152,6 +183,8 @@ export interface SignalOutcome {
 export interface ActionHistoryItem {
   id: string;
   actionNo: number;
+  /** Its number in its brand (00534); null until its brand is numbered (actionCode). */
+  brandNo?: number | null;
   kind: string;
   /** Grow / Recover / Protect / Fix / Compete — the module's one classification. */
   type: ActionCategory;
@@ -177,8 +210,11 @@ export interface ActionHistoryItem {
    */
   readings?: OutcomeReading[];
   outcomeFinal?: boolean;
-  /** Why it was dismissed, when someone said (learning A5). */
-  dismissReason?: ActionDismissReason | null;
+  /**
+   * Why it was dismissed, when someone said (learning A5), or `replaced`
+   * when a new action of its kind replaced it after it went stale (00563).
+   */
+  dismissReason?: ActionClosedReason | null;
   /** Its signals when it was measured; absent before, or with no signal behind it. */
   signalsAfter?: SignalOutcome | null;
   /**
@@ -220,6 +256,9 @@ export interface HistorySummary {
   completedPercent: number;
   inProgress: number;
   inProgressPercent: number;
+  /** On hold: counted in the total, so it has a tile of its own (AC-61). */
+  onHold: number;
+  onHoldPercent: number;
   noImprovement: number;
   noImprovementPercent: number;
   dismissed: number;
@@ -237,6 +276,27 @@ export const HISTORY_STATUSES: readonly ActionStatus[] = [
   'completed',
   'dismissed',
 ];
+
+/**
+ * History's range as a PostgREST `or` filter (UX audit AC-60, decision D13):
+ * a completed action by when it was completed; a dismissed one, and one
+ * still in progress or on hold, by its last change (dismissing sets no
+ * completed_at). Null without a bound.
+ */
+export function historyWindowFilter(from?: string, to?: string): string | null {
+  if (!from && !to) return null;
+  const within = (column: string) =>
+    [from ? `${column}.gte."${from}"` : null, to ? `${column}.lte."${to}"` : null]
+      .filter(Boolean)
+      .join(',');
+  return [
+    `and(status.eq.completed,${within('completed_at')})`,
+    `and(status.in.(dismissed,in_progress,on_hold),${within('updated_at')})`,
+  ].join(',');
+}
+
+/** The statuses an action is closed in: the Scorecard counts these alone. */
+export const CLOSED_STATUSES: readonly ActionStatus[] = ['completed', 'dismissed'];
 
 export const HISTORY_SORTS = ['newest', 'oldest', 'priority'] as const;
 export type HistorySort = (typeof HISTORY_SORTS)[number];
@@ -260,6 +320,42 @@ export function compareHistory(sort: HistorySort) {
   };
 }
 
+/** History's filters, as its bar sets them: 'all' or left out lets every row through. */
+export interface HistoryFilters {
+  status?: ActionStatus | 'all';
+  /** The bar's Type: an action's category. */
+  type?: ActionCategory | 'all';
+  priority?: PriorityLevel | 'all';
+  source?: SignalSource | 'all';
+  search?: string;
+}
+
+/**
+ * The rows History lists for its filters, in its order for `sort`: the
+ * page's own narrowing, shared with Chat's read of it (get_action_history).
+ * `searchText` is what a row renders (its title, description and code),
+ * since titles are composed from i18n templates and never stored as text.
+ */
+export function filterHistory(
+  items: readonly ActionHistoryItem[],
+  filters: HistoryFilters,
+  sort: HistorySort,
+  searchText: (item: ActionHistoryItem) => string,
+): ActionHistoryItem[] {
+  const needle = (filters.search ?? '').trim().toLowerCase();
+  const on = <T extends string>(value: T | 'all' | undefined): value is T =>
+    value !== undefined && value !== 'all';
+  return items
+    .filter((item) => {
+      if (on(filters.status) && item.status !== filters.status) return false;
+      if (on(filters.type) && item.type !== filters.type) return false;
+      if (on(filters.priority) && item.priorityLevel !== filters.priority) return false;
+      if (on(filters.source) && !item.sources.includes(filters.source)) return false;
+      return !needle || searchText(item).toLowerCase().includes(needle);
+    })
+    .sort(compareHistory(sort));
+}
+
 const pct = (part: number, total: number) => (total === 0 ? 0 : Math.round((part / total) * 100));
 
 export function summarize(items: ActionHistoryItem[]): HistorySummary {
@@ -267,6 +363,7 @@ export function summarize(items: ActionHistoryItem[]): HistorySummary {
   const count = (status: ActionStatus) => items.filter((i) => i.status === status).length;
   const completed = count('completed');
   const inProgress = count('in_progress');
+  const onHold = count('on_hold');
   // An outcome, not a status: an action reaches it by being completed and
   // then measured, so it is counted from the outcome column.
   const noImprovement = items.filter((i) => i.outcome === 'no_meaningful_change').length;
@@ -278,6 +375,8 @@ export function summarize(items: ActionHistoryItem[]): HistorySummary {
     completedPercent: pct(completed, total),
     inProgress,
     inProgressPercent: pct(inProgress, total),
+    onHold,
+    onHoldPercent: pct(onHold, total),
     noImprovement,
     noImprovementPercent: pct(noImprovement, total),
     dismissed,
@@ -291,3 +390,22 @@ export function daysBetween(fromIso: string, toIso: string): number {
   const ms = new Date(toIso).getTime() - new Date(fromIso).getTime();
   return Math.max(0, Math.floor(ms / 86_400_000));
 }
+
+/** A closed action's result alone: what the Actions drawer's Result section shows. */
+export type ActionResult = Pick<
+  ActionHistoryItem,
+  | 'status'
+  | 'outcome'
+  | 'results'
+  | 'readings'
+  | 'outcomeFinal'
+  | 'dismissReason'
+  | 'signalsAfter'
+  | 'measuredOn'
+  | 'dataGaps'
+  | 'primaryMetric'
+  | 'auditAfter'
+  | 'brandWideResults'
+  | 'controlNet'
+  | 'timeToCloseDays'
+>;

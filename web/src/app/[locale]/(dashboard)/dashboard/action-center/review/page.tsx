@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -16,12 +17,15 @@ import {
 } from '@/lib/actions/action-task-reviews';
 import type { TaskDetailsEdit } from '@/lib/action-center/task-details';
 import { ACTION_CENTER_TODAY } from '@/lib/action-center/tabs';
+import { actionCode } from '@/lib/action-center/action-ref';
+import { ActionCenterHeader } from '@/components/action-center/action-center-header';
 import { ActionCenterTabs } from '@/components/action-center/action-center-tabs';
 import { TaskDetailForm, TaskDetailView } from '@/components/action-center/task-detail';
-import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
+import { viewRows } from '@/lib/chat/page-view';
 
 /**
  * Needs review (AC-010): tasks an agent wrote without the exact page, the
@@ -44,12 +48,14 @@ export default function ActionCenterReviewPage() {
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
         {tToday('backToToday')}
       </Link>
-      <HeaderWithAiUsage>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
-        </div>
-      </HeaderWithAiUsage>
+      {/* One title for the Action Center (the redesign); this page's line under it,
+          led by its name, since no tab shows it. */}
+      <ActionCenterHeader
+        page={t('title')}
+        subtitle={t.rich('subtitleNamed', {
+          name: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+        })}
+      />
       <ActionCenterTabs />
       {brand ? (
         <ReviewContent key={brand.id} brandId={brand.id} />
@@ -71,6 +77,7 @@ function ReviewContent({ brandId }: { brandId: string }) {
   // open the upgrade dialog instead.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const serverError = useServerErrorText();
 
   const load = useCallback(async () => {
     try {
@@ -78,13 +85,33 @@ function ReviewContent({ brandId }: { brandId: string }) {
     } catch (err) {
       console.error('Failed to load the tasks waiting for review:', err);
       setReviews([]);
-      toast.error(t('loadFailed'));
+      toast.error(serverError(err, t('loadFailed')));
     }
-  }, [brandId, t]);
+  }, [brandId, t, serverError]);
 
   useEffect(() => {
     if (canManage) void load();
   }, [canManage, load]);
+
+  // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9): once read, the
+  // tasks waiting for review by id, each with its action's code, and how many.
+  const tTabs = useTranslations('actionCenter.tabs');
+  useChatPageContext({
+    pageName: tTabs('review'),
+    view:
+      canManage && reviews
+        ? {
+            rows: viewRows(reviews, (review) => ({
+              ref: review.id,
+              label:
+                review.actionNo !== null
+                  ? `${actionCode({ ...review, actionNo: review.actionNo })} · ${review.title}`
+                  : review.title,
+            })),
+            total: reviews.length,
+          }
+        : {},
+  });
 
   if (!canManage) {
     return <p className="py-20 text-center text-sm text-muted-foreground">{t('managersOnly')}</p>;
@@ -102,7 +129,8 @@ function ReviewContent({ brandId }: { brandId: string }) {
     return <p className="py-20 text-center text-sm text-muted-foreground">{t('empty')}</p>;
   }
 
-  const ref = (review: TaskReview) => (review.actionNo !== null ? `AC-${review.actionNo}` : '');
+  const ref = (review: TaskReview) =>
+    review.actionNo !== null ? actionCode({ ...review, actionNo: review.actionNo }) : '';
   const gone = (id: string) => {
     setReviews((list) => (list ?? []).filter((r) => r.id !== id));
   };
@@ -136,7 +164,7 @@ function ReviewContent({ brandId }: { brandId: string }) {
       }
     } catch (err) {
       console.error('Failed to approve the task:', err);
-      toast.error(t('failed'));
+      toast.error(serverError(err, t('failed')));
     } finally {
       setBusy(null);
     }
@@ -151,7 +179,7 @@ function ReviewContent({ brandId }: { brandId: string }) {
       gone(review.id);
     } catch (err) {
       console.error('Failed to dismiss the task:', err);
-      toast.error(t('failed'));
+      toast.error(serverError(err, t('failed')));
     } finally {
       setBusy(null);
     }

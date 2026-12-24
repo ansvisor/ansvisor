@@ -30,7 +30,7 @@ const GOOGLE_CALL_TIMEOUT_MS = 20_000;
 export type IntegrationFailure = 'timeout' | 'forbidden' | 'subscription' | 'failed';
 export type IntegrationResult<T> =
   | { ok: true; value: T }
-  | { ok: false; reason: IntegrationFailure; error?: string };
+  | { ok: false; reason: IntegrationFailure; error?: string; code?: string };
 
 /** Which integrations this server has credentials for: env only, no Composio round trip. */
 export interface IntegrationsConfig {
@@ -77,6 +77,8 @@ async function call<T>(
       ok: false,
       reason: 'failed',
       ...(typeof body.error === 'string' ? { error: body.error } : {}),
+      // Its stable code, for the page to say it in the person's language (LOC-008).
+      ...(typeof body.code === 'string' ? { code: body.code } : {}),
     };
   } catch (err) {
     if (isTimeout(err)) return { ok: false, reason: 'timeout' };
@@ -273,5 +275,39 @@ export function readBrandGaProperties(brandId: string): Promise<IntegrationResul
     {},
     GOOGLE_CALL_TIMEOUT_MS,
     (body) => (Array.isArray(body.properties) ? (body.properties as GaProperty[]) : []),
+  );
+}
+
+/** What an export sends: the caller's own account, the spreadsheet's name and the rows. */
+export interface SheetExportBody {
+  accountId: string;
+  title: string;
+  values: (string | number | boolean)[][];
+  spreadsheetId?: string;
+}
+
+/** Writes a report to a new spreadsheet, or a new tab of one, in the caller's own Drive. */
+export function writeGoogleSheet(
+  brandId: string,
+  body: SheetExportBody,
+): Promise<IntegrationResult<string>> {
+  return call(
+    '/google-sheets/brands/' + brandId + '/export',
+    { method: 'POST', body: JSON.stringify(body) },
+    120_000,
+    (data) => (typeof data.url === 'string' ? data.url : undefined),
+  );
+}
+
+/** Whether this brand's reports can go to Sheets, and the caller's own account, if connected. */
+export function readSheetStatus(brandId: string) {
+  return call(
+    '/google-sheets/brands/' + brandId + '/status',
+    {},
+    INTEGRATION_READ_TIMEOUT_MS,
+    (body) => ({
+      configured: body.configured === true,
+      accountId: typeof body.accountId === 'string' ? body.accountId : null,
+    }),
   );
 }

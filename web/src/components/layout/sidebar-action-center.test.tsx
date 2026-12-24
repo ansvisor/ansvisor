@@ -5,15 +5,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 
 /**
- * The simplified menu (SIMPLE_NAV), on the real menus: Chat; the Action
- * Center with Today, Actions, Signals, Agents and History under it;
- * ANALYTICS (Prompts, Visibility, AI Referral Traffic, Ads last); MORE
- * (Content, Audit, Reports, Competitors). With the flag off, the menu as it
- * was. Every behaviour of the menu stays: collapsing to icons, opening on
- * hover, pinning, folding groups and submenus, the arrow keys, plan locks,
- * menu access and the Tracked Prompts count.
+ * The left menu, on the real menus, analytics before execution (the owner's
+ * mockup, 2026-11-17): Chat (with the new Chat on, the Chat / Workspace
+ * switch at the top, not a row); ANALYTICS (Visibility, Prompts, Competitors,
+ * AI Referral Traffic, Ads last); EXECUTION (the Action Center, Content,
+ * Audit, Reports); Connect AI apps at its foot. One line per area: the
+ * Action Center's Today, Actions, Signals, Agents and History are the tabs
+ * on its page (ActionCenterTabs, tested there). Every other behaviour of
+ * the menu stays: collapsing to icons, opening on hover, pinning, the arrow
+ * keys, plan locks and menu access.
  */
 
+// Settings' dots, for the sidebar's Settings menu: a server read, none here.
+vi.mock('@/lib/actions/settings-state', () => ({ getSettingsState: async () => null }));
 vi.mock('next/image', () => ({
   default: ({ alt }: { alt: string }) => <span data-image={alt} />,
 }));
@@ -22,7 +26,7 @@ vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams()
 const nav = vi.hoisted(() => ({ pathname: '/dashboard/insights' }));
 vi.mock('@/i18n/navigation', () => ({
   usePathname: () => nav.pathname,
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), prefetch: vi.fn() }),
   Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...rest}>
       {children}
@@ -42,7 +46,7 @@ vi.mock('@/hooks/use-feature-gate', () => ({
 }));
 vi.mock('@/hooks/use-agent-key-status', () => ({ useAgentKeyStatus: () => 'configured' }));
 vi.mock('@/lib/actions/chat-prefs', () => ({
-  saveChatRailOpen: vi.fn(async () => ({ ok: true })),
+  saveChatMenuOpen: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/components/layout/brand-switcher', () => ({ BrandSwitcher: () => null }));
 vi.mock('@/components/layout/user-profile-nav-item', () => ({ UserProfileNavItem: () => null }));
@@ -117,78 +121,70 @@ async function render({
   });
 }
 
-/** The menu's rows, top to bottom: group titles in capitals' place, items and submenu entries. */
+/** The menu's rows, top to bottom: group titles in capitals' place, then items. */
 function rows(): string[] {
-  return [
-    ...container.querySelectorAll<HTMLElement>(
-      'button[data-nav-group], [data-nav-item="parent"], [data-nav-item="link"], [data-nav-item="child"]',
-    ),
-  ].map((el) => {
-    const label = (el.querySelector('.truncate') ?? el).textContent ?? '';
-    if (el.dataset.navGroup) return `# ${label}`;
-    return el.dataset.navItem === 'child' ? `  ${label}` : label;
-  });
+  return [...container.querySelectorAll<HTMLElement>('[data-nav-group], [data-nav-item]')].map(
+    (el) => {
+      const label = (el.querySelector('.truncate') ?? el).textContent ?? '';
+      return el.dataset.navGroup ? `# ${label}` : label;
+    },
+  );
 }
 
-const parent = (href: string) =>
-  container.querySelector<HTMLButtonElement>(`button[data-submenu="${href}"]`);
 const link = (href: string) => container.querySelector<HTMLAnchorElement>(`a[href="${href}"]`);
 const groupHeader = (title: string) =>
-  container.querySelector<HTMLButtonElement>(`button[data-nav-group="${title}"]`);
+  container.querySelector<HTMLElement>(`[data-nav-group="${title}"]`);
 
 describe('the menu', () => {
-  it('is Chat, the Action Center with its tabs, ANALYTICS with Prompts first, and MORE', async () => {
+  it('is ANALYTICS with Visibility first, EXECUTION with the Action Center first, and MCP at its foot, Chat the switch above', async () => {
     await render();
+    // With the new Chat on, Chat is a mode beside the logo, not a row (the redesign).
+    expect(container.querySelector('[data-mode="chat"]')?.getAttribute('href')).toBe(
+      '/dashboard/chat',
+    );
+    // Visibility, the area shown, with its pages open under it (owner, 2026-12-16).
     expect(rows()).toEqual([
-      'Chat',
-      'Action Center',
-      '  Today',
-      '  Actions',
-      '  Signals',
-      '  Agents',
-      '  History',
-      '# Analytics',
-      'Prompts',
-      '  Tracked Prompts',
-      '  Prompt Suggestions',
-      '  Topics',
-      '  Query Fan-outs',
-      '  Insights',
+      '# Analytics & Data',
       'Visibility',
-      '  Overview',
-      '  Mentions',
-      '  Citations',
-      'AI Referral Traffic',
-      '# More',
+      'Overview',
+      'Mentions',
+      'Citations',
+      'Prompts',
+      'Competitors',
+      'AI Traffic & Revenue',
+      'Dashboards',
+      '# Execution',
+      'Action Center',
       'Content',
-      '  Opportunities',
-      '  Plan',
-      '  Editor',
-      '  Library',
       'Audit',
       'Reports',
-      'Competitors',
+      'MCP',
     ]);
-    const tabs = [...container.querySelectorAll('#submenu--dashboard-action-center a')].map((a) =>
-      a.getAttribute('href'),
-    );
-    expect(tabs).toEqual([
-      '/dashboard/action-center/today',
-      '/dashboard/action-center/actions',
-      '/dashboard/action-center/signals',
-      '/dashboard/agents',
-      '/dashboard/action-center/history',
-    ]);
-    // Agent Center is no item of its own: Agents, under the Action Center.
+    expect(container.textContent).not.toContain('More');
+    // Agent Center is no item of its own: Agents is the Action Center's tab (ActionCenterTabs).
     expect(container.textContent).not.toContain('Agent Center');
-    expect(container.querySelectorAll('a[href="/dashboard/agents"]')).toHaveLength(1);
+    expect(link('/dashboard/agents')).toBeNull();
+    expect(link('/dashboard/action-center/today')).toBeNull();
   });
 
-  it('keeps Ads last in ANALYTICS, with its New pill, only with Ads on', async () => {
+  it('shows Reports at the menu’s foot, right above MCP, out of EXECUTION', async () => {
+    await render();
+    const reports = link('/dashboard/reports');
+    expect(reports).not.toBeNull();
+    // Not among EXECUTION's areas: in the foot, beside Connect AI apps.
+    expect(reports?.closest('nav')).toBeNull();
+    expect(reports?.hasAttribute('data-nav-foot')).toBe(true);
+    const mcp = container.querySelector('[data-action="connect-ai-apps.open"]');
+    expect(reports?.parentElement).toBe(mcp?.parentElement);
+    expect(reports?.nextElementSibling).toBe(mcp);
+  });
+
+  it('keeps Ads after AI Traffic & Revenue, Dashboards closing ANALYTICS, with its New pill, only with Ads on', async () => {
     await render({ ads: true });
     const all = rows();
-    expect(all.indexOf('Ads')).toBe(all.indexOf('AI Referral Traffic') + 1);
-    expect(all.indexOf('# More')).toBe(all.indexOf('Ads') + 1);
+    expect(all.indexOf('Ads')).toBe(all.indexOf('AI Traffic & Revenue') + 1);
+    expect(all.indexOf('Dashboards')).toBe(all.indexOf('Ads') + 1);
+    expect(all.indexOf('# Execution')).toBe(all.indexOf('Dashboards') + 1);
     expect(link('/dashboard/ads')?.querySelector('[data-slot="new-pill"]')?.textContent).toBe(
       'New',
     );
@@ -196,149 +192,153 @@ describe('the menu', () => {
     expect(link('/dashboard/ads')).toBeNull();
   });
 
-  it('leaves Agents out without the new Chat; the Action Center stays', async () => {
+  it('keeps the Action Center one link without the new Chat too, Chat the first row then', async () => {
     await render({ chatAgentic: false });
+    const all = rows();
+    expect(all[0]).toBe('Chat');
+    expect(container.querySelector('[data-mode]')).toBeNull();
+    const at = all.indexOf('Action Center');
+    expect(all.slice(at - 1, at + 2)).toEqual(['# Execution', 'Action Center', 'Content']);
+    expect(link('/dashboard/action-center')?.dataset.navItem).toBe('link');
     expect(link('/dashboard/agents')).toBeNull();
-    expect(rows().slice(0, 6)).toEqual([
-      'Chat',
-      'Action Center',
-      '  Today',
-      '  Actions',
-      '  Signals',
-      '  History',
-    ]);
   });
 
-  it('leaves Agents out when its section is off the menu, and counts it there', async () => {
+  it('counts Agents off the menu when its section is, the Action Center staying', async () => {
     await render({ hidden: ['agents'] });
-    expect(link('/dashboard/agents')).toBeNull();
-    expect(link('/dashboard/action-center/today')).not.toBeNull();
+    expect(link('/dashboard/action-center')).not.toBeNull();
     expect(container.textContent).toContain('1 section off your menu.');
   });
 
   it('never takes the Action Center off a menu, and drops a group all off it', async () => {
-    await render({ hidden: ['content', 'audit', 'reports', 'competitors'] });
-    expect(groupHeader('More')).toBeNull();
-    expect(parent('/dashboard/action-center')).not.toBeNull();
-    expect(container.textContent).toContain('4 sections off your menu.');
+    await render({
+      hidden: [
+        'agents',
+        'content',
+        'audit',
+        'reports',
+        'prompts',
+        'insights',
+        'mentions',
+        'citations',
+        'shopping',
+        'competitors',
+        'traffic',
+        'dashboards',
+      ],
+    });
+    // Execution keeps the Action Center, so its title stays; Analytics goes.
+    expect(groupHeader('Analytics')).toBeNull();
+    expect(groupHeader('Execution')).not.toBeNull();
+    expect(link('/dashboard/action-center')).not.toBeNull();
+    expect(link('/dashboard/content')).toBeNull();
   });
 
-  it('hides Agents on a plan without agents, and locks Chat with its crown as before', async () => {
+  it('locks Chat and AI Referral Traffic with the plan they need, the Action Center open', async () => {
     gate.isCloud = true;
     gate.features = ['basic_insights', 'content_optimization', 'competitor_tracking'];
     await render();
-    expect(link('/dashboard/agents')).toBeNull();
     expect(link('/dashboard/chat')).toBeNull();
-    // Locked items show the plan they need; AI Referral Traffic needs one too.
+    // Locked items show the plan they need, with the crown.
     expect(container.textContent).toContain('ChatGrowth');
-    expect(container.textContent).toContain('AI Referral TrafficGrowth');
-    expect(link('/dashboard/action-center/today')).not.toBeNull();
+    expect(container.textContent).toContain('AI Traffic & RevenueGrowth');
+    const locked = [...container.querySelectorAll('aside span.cursor-not-allowed')];
+    expect(locked.map((el) => el.querySelector('[data-slot="badge"]')?.textContent)).toEqual([
+      'Growth',
+      'Growth',
+    ]);
+    for (const el of locked) expect(el.querySelector('[data-slot="badge"] svg')).not.toBeNull();
+    expect(link('/dashboard/action-center')).not.toBeNull();
   });
 
-  it('marks the tab of the page shown, Agents on its pages too, History on KPIs', async () => {
-    nav.pathname = '/dashboard/agents/new';
-    await render();
-    expect(link('/dashboard/agents')?.getAttribute('aria-current')).toBe('page');
-    expect(parent('/dashboard/action-center')?.className).toContain('text-primary');
-    nav.pathname = '/dashboard/action-center/today';
-    await render();
-    expect(link('/dashboard/action-center/today')?.getAttribute('aria-current')).toBe('page');
-    expect(link('/dashboard/agents')?.getAttribute('aria-current')).toBeNull();
-    // KPIs, one of History's views: History is current, as its tab is.
-    nav.pathname = '/dashboard/action-center/kpis';
-    await render();
-    expect(link('/dashboard/action-center/history')?.getAttribute('aria-current')).toBe('page');
-    expect(
-      [...container.querySelectorAll('[aria-current="page"]')].map((a) => a.getAttribute('href')),
-    ).toEqual(['/dashboard/action-center/history']);
+  it('opens the Action Center on each of its pages, the page shown its entry: Agents’ too, and KPIs Actions’', async () => {
+    for (const [path, entry] of [
+      ['/dashboard/action-center/today', '/dashboard/action-center/today'],
+      ['/dashboard/action-center/signals', '/dashboard/action-center/signals'],
+      ['/dashboard/agents/new', '/dashboard/agents'],
+      ['/dashboard/action-center/kpis', '/dashboard/action-center/actions'],
+    ]) {
+      nav.pathname = path;
+      await render();
+      expect(
+        [...container.querySelectorAll('[aria-current="page"]')].map((a) => a.getAttribute('href')),
+        path,
+      ).toEqual([entry]);
+      // The area keeps the current page's words, without its card.
+      expect(link('/dashboard/action-center')!.firstElementChild!.className, path).toContain(
+        'font-semibold',
+      );
+    }
   });
 
-  it('shows the tracked prompts’ count beside Tracked Prompts', async () => {
+  it('shows no count beside Prompts, and reads none', async () => {
     await render();
-    expect(getTrackedPromptCount).toHaveBeenCalledWith('brand-1');
-    expect(link('/dashboard/prompts/tracked')?.textContent).toBe('Tracked Prompts12');
+    expect(getTrackedPromptCount).not.toHaveBeenCalled();
+    expect(link('/dashboard/prompts')?.textContent).toBe('Prompts');
   });
 
-  it('folds the Action Center like any submenu, remembered in this browser', async () => {
+  it('moves between the links with the up and down arrows, to MCP at the foot', async () => {
     await render();
-    const ac = parent('/dashboard/action-center')!;
-    expect(ac.getAttribute('aria-expanded')).toBe('true');
-    await act(async () => ac.click());
-    expect(ac.getAttribute('aria-expanded')).toBe('false');
-    expect(link('/dashboard/action-center/today')).toBeNull();
-    expect(stored.get('ansvisor.sidebar.action-centerOpen')).toBe('0');
-
-    act(() => root.unmount());
-    root = createRoot(container);
-    await render();
-    expect(parent('/dashboard/action-center')?.getAttribute('aria-expanded')).toBe('false');
-    // It opens when one of its pages shows.
-    act(() => root.unmount());
-    root = createRoot(container);
-    nav.pathname = '/dashboard/action-center/signals';
-    await render();
-    expect(parent('/dashboard/action-center')?.getAttribute('aria-expanded')).toBe('true');
+    const press = (key: string) =>
+      act(async () => {
+        document.activeElement!.dispatchEvent(
+          new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+        );
+      });
+    link('/dashboard/action-center')!.focus();
+    await press('ArrowDown');
+    expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/content');
+    await press('ArrowUp');
+    await press('ArrowUp');
+    expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/dashboards');
+    link('/dashboard/reports')!.focus();
+    await press('ArrowDown');
+    expect(document.activeElement?.getAttribute('data-action')).toBe('connect-ai-apps.open');
+    // The last stays where it is.
+    await press('ArrowDown');
+    expect(document.activeElement?.getAttribute('data-action')).toBe('connect-ai-apps.open');
   });
 
-  it('folds MORE under its title, open by default and remembered', async () => {
-    await render();
-    expect(groupHeader('More')?.getAttribute('aria-expanded')).toBe('true');
-    await act(async () => groupHeader('More')!.click());
-    expect(groupHeader('More')?.getAttribute('aria-expanded')).toBe('false');
-    expect(link('/dashboard/audit')).toBeNull();
-    expect(stored.get('ansvisor.sidebar.group.moreOpen')).toBe('0');
-    // Analytics keeps its own.
-    expect(groupHeader('Analytics')?.getAttribute('aria-expanded')).toBe('true');
-  });
-
-  it('keeps the folds already stored for Prompts and Analytics', async () => {
-    stored.set('ansvisor.sidebar.promptsOpen', '0');
-    stored.set('ansvisor.sidebar.group.analyticsOpen', '0');
-    nav.pathname = '/dashboard/action-center/today';
-    await render();
-    expect(groupHeader('Analytics')?.getAttribute('aria-expanded')).toBe('false');
-    await act(async () => groupHeader('Analytics')!.click());
-    expect(parent('/dashboard/prompts')?.getAttribute('aria-expanded')).toBe('false');
-  });
-
-  it('opens and closes the Action Center with the arrow keys', async () => {
-    await render();
-    const ac = parent('/dashboard/action-center')!;
-    ac.focus();
-    await act(async () => {
-      ac.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
-    });
-    expect(ac.getAttribute('aria-expanded')).toBe('false');
-    await act(async () => {
-      ac.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    });
-    expect(ac.getAttribute('aria-expanded')).toBe('true');
-    // Down from it goes into its tabs.
-    await act(async () => {
-      ac.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    });
-    expect(document.activeElement?.getAttribute('href')).toBe('/dashboard/action-center/today');
-  });
-
-  it('collapses to icons, the Action Center one link to its first tab, and opens on hover', async () => {
+  it('collapses to icons, the Action Center one link, and opens on hover', async () => {
     vi.useFakeTimers();
     useSidebarStore.setState({ isCollapsed: true });
     await render();
     const aside = container.querySelector('aside')!;
     expect(aside.className).toContain('w-16');
     expect(groupHeader('More')).toBeNull();
-    const ac = link('/dashboard/action-center')!;
-    expect(ac.querySelector('[title="Action Center"]')).not.toBeNull();
-    expect(link('/dashboard/action-center/today')).toBeNull();
+    expect(
+      link('/dashboard/action-center')!.querySelector('[title="Action Center"]'),
+    ).not.toBeNull();
 
     await act(async () => {
       aside.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, relatedTarget: null }));
     });
+    // It opens once the pointer rests on it (300 ms, UX audit CH-01).
     await act(async () => {
-      vi.advanceTimersByTime(200);
+      vi.advanceTimersByTime(300);
     });
     expect(aside.className).toContain('w-60');
-    expect(link('/dashboard/action-center/today')).not.toBeNull();
+    expect(link('/dashboard/action-center')?.textContent).toBe('Action Center');
+    expect(link('/dashboard/action-center/today')).toBeNull();
+  });
+
+  it('lists the icons alone in the same order, Analytics before Execution', async () => {
+    useSidebarStore.setState({ isCollapsed: true });
+    await render();
+    expect(groupHeader('Analytics')).toBeNull();
+    const icons = [...container.querySelectorAll<HTMLAnchorElement>('a[data-nav-item="link"]')].map(
+      (a) => a.getAttribute('href'),
+    );
+    expect(icons).toEqual([
+      '/dashboard/insights',
+      '/dashboard/prompts',
+      '/dashboard/competitors',
+      '/dashboard/traffic',
+      '/dashboard/dashboards',
+      '/dashboard/action-center',
+      '/dashboard/content',
+      '/dashboard/audit',
+      '/dashboard/reports',
+    ]);
   });
 
   it('is pinned open or closed with the button at its foot, as before', async () => {
@@ -353,28 +353,39 @@ describe('the menu', () => {
 });
 
 describe('the mobile menu', () => {
-  it('lists the same menu, the Action Center’s tabs under it', async () => {
-    await render({ mobile: true });
+  it('lists the same menu in the same order, the Action Center’s tabs under it', async () => {
+    await render({ mobile: true, ads: true });
     const trigger = container.querySelector<HTMLButtonElement>(
       'button[aria-label="Toggle navigation menu"]',
     )!;
     await act(async () => trigger.click());
     const hrefs = [...document.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     const at = (href: string) => hrefs.indexOf(href);
-    expect(at('/dashboard/chat')).toBeGreaterThan(-1);
-    expect(at('/dashboard/action-center')).toBe(at('/dashboard/chat') + 1);
+    // The menu's items, top to bottom, as the sidebar lists them.
+    const items = [
+      '/dashboard/chat',
+      '/dashboard/insights',
+      '/dashboard/prompts',
+      '/dashboard/competitors',
+      '/dashboard/traffic',
+      '/dashboard/ads',
+      '/dashboard/action-center',
+      '/dashboard/content',
+      '/dashboard/audit',
+      '/dashboard/reports',
+    ];
+    const positions = items.map(at);
+    expect(positions.every((p) => p > -1)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     expect(
       hrefs.slice(at('/dashboard/action-center') + 1, at('/dashboard/action-center') + 6),
     ).toEqual([
+      '/dashboard/action-center/playbook',
       '/dashboard/action-center/today',
       '/dashboard/action-center/actions',
       '/dashboard/action-center/signals',
       '/dashboard/agents',
-      '/dashboard/action-center/history',
     ]);
-    expect(at('/dashboard/prompts')).toBeLessThan(at('/dashboard/insights'));
-    expect(at('/dashboard/traffic')).toBeLessThan(at('/dashboard/content'));
-    expect(at('/dashboard/reports')).toBeLessThan(at('/dashboard/competitors'));
     expect(document.body.textContent).not.toContain('Agent Center');
   });
 });

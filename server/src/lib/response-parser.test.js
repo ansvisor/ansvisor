@@ -5,6 +5,10 @@ import {
   countBrandMentions,
   parseResponse,
   mentionExcerpt,
+  ownCitationPosition,
+  rescoreForSentiment,
+  sentimentBonus,
+  unanalysedSentiment,
 } from './response-parser.js';
 
 describe('response-parser', () => {
@@ -37,6 +41,16 @@ describe('response-parser', () => {
       expect(countBrandMentions(text, brand)).toBe(1);
     });
 
+    it('counts a name glued to a markdown link before or after it', () => {
+      const brand = { brandName: 'Acme University', aliases: [], domains: [] };
+      expect(
+        countBrandMentions('Acme University[example.com](https://example.com/x) is good', brand),
+      ).toBe(1);
+      expect(
+        countBrandMentions('See [example.com](https://example.com/x)Acme University today', brand),
+      ).toBe(1);
+    });
+
     it('should return 0 if there are no brand mentions or domains in the text', () => {
       const brand = {
         brandName: 'Acme',
@@ -44,6 +58,31 @@ describe('response-parser', () => {
       };
       const text = 'Some other text about Globex and globex.com.';
       expect(countBrandMentions(text, brand)).toBe(0);
+    });
+  });
+
+  describe('unanalysedSentiment', () => {
+    const brand = { brandName: 'Acme', domains: [] };
+
+    it('is neutral when the answer doesn’t name the brand', () => {
+      expect(unanalysedSentiment(0, brand)).toEqual({
+        sentiment: 'neutral',
+        confidence: 0,
+        reason: 'Brand not mentioned',
+      });
+    });
+
+    it('is neutral when staff turned the brand’s sentiment off (00622)', () => {
+      expect(unanalysedSentiment(3, { ...brand, sentimentEnabled: false })).toEqual({
+        sentiment: 'neutral',
+        confidence: 0,
+        reason: 'Sentiment is off for this brand',
+      });
+    });
+
+    it('asks for a model when the brand is named and its sentiment is on, or not said', () => {
+      expect(unanalysedSentiment(1, { ...brand, sentimentEnabled: true })).toBeNull();
+      expect(unanalysedSentiment(1, brand)).toBeNull();
     });
   });
 
@@ -240,6 +279,25 @@ describe('response-parser', () => {
         expect(initechResult.mention_count).toBe(2);
         expect(initechResult.citation_count).toBe(0);
         expect(initechResult.visibility_score).toBe(27);
+      });
+
+      it('counts competitor citations by hostname, not substring', () => {
+        const comps = [{ id: '1', name: 'Globex', domain: 'globex.com' }];
+        const response = {
+          text: 'Globex compared.',
+          citations: [
+            // exact host, subdomain and www all count, like the brand rule
+            { url: 'https://globex.com/about', title: 'a' },
+            { url: 'https://blog.globex.com/post', title: 'b' },
+            { url: 'https://www.globex.com/pricing', title: 'c' },
+            // domain inside another site's host, path or query does not
+            { url: 'https://notglobex.com/', title: 'd' },
+            { url: 'https://news.com/story?src=globex.com', title: 'e' },
+            { url: 'https://news.com/globex.com-review', title: 'f' },
+          ],
+        };
+        const result = parseResponse(response, brand, 'neutral', comps);
+        expect(result.competitorMentions[0].citation_count).toBe(3);
       });
     });
 
@@ -464,6 +522,49 @@ describe('response-parser', () => {
   });
 });
 
+describe('sentimentBonus and rescoreForSentiment', () => {
+  const brand = { brandName: 'Acme', domains: ['acme.com'] };
+
+  it('is the part of the visibility score the sentiment adds', () => {
+    expect(sentimentBonus('positive', 2)).toBe(15);
+    expect(sentimentBonus('neutral', 2)).toBe(7);
+    expect(sentimentBonus('neutral', 0)).toBe(0);
+    expect(sentimentBonus('negative', 2)).toBe(0);
+  });
+
+  it('swaps the bonus to the score tracking would have stored', () => {
+    const response = {
+      text: 'Acme Acme Acme Acme',
+      citations: [
+        { url: 'https://acme.com', title: 'Link 1' },
+        { url: 'https://other.com', title: 'Link 2' },
+      ],
+    };
+    const score = (sentiment) => parseResponse(response, brand, sentiment).visibilityScore;
+
+    for (const to of ['positive', 'negative', 'neutral']) {
+      expect(rescoreForSentiment(score('neutral'), 4, 'neutral', to)).toBe(score(to));
+    }
+    // At the cap too: the other parts add up to at most 85.
+    const full = {
+      text: 'Acme Acme Acme Acme Acme',
+      citations: [
+        { url: 'https://acme.com', title: 'Link 1' },
+        { url: 'https://acme.com/b', title: 'Link 2' },
+      ],
+    };
+    const fullScore = (sentiment) => parseResponse(full, brand, sentiment).visibilityScore;
+    expect(rescoreForSentiment(fullScore('neutral'), 5, 'neutral', 'positive')).toBe(100);
+    expect(fullScore('positive')).toBe(100);
+  });
+
+  it('stays within 0 and 100', () => {
+    expect(rescoreForSentiment(3, 1, 'neutral', 'negative')).toBe(0);
+    expect(rescoreForSentiment(null, 1, 'neutral', 'positive')).toBe(8);
+    expect(rescoreForSentiment(100, 1, 'neutral', 'positive')).toBe(100);
+  });
+});
+
 describe('brandMentionRanges', () => {
   it('finds the name and the domains as whole words, in order', () => {
     const text = 'Acme leads. See acme.com. Acmeville is a town. ACME again.';
@@ -506,5 +607,154 @@ describe('mentionExcerpt', () => {
     );
     expect(mentionExcerpt('No brand here.', brand)).toBeNull();
     expect(mentionExcerpt(null, brand)).toBeNull();
+  });
+});
+
+describe("the brand's other names (00575)", () => {
+  const eren = { brandName: 'Lacoste (Eren)', domains: ['lacoste.com.tr'] };
+
+  it('counts the name without its note in brackets, as answers name the brand', () => {
+    const text = 'Lacoste and Tommy Hilfiger make the best polos. Lacoste is pricier.';
+    expect(countBrandMentions(text, eren)).toBe(2);
+    expect(parseResponse({ text, citations: [] }, eren).mentionCount).toBe(2);
+  });
+
+  it('counts the full name once, not once for each of its names', () => {
+    const text = 'Lacoste (Eren) sells Lacoste polos.';
+    expect(countBrandMentions(text, eren)).toBe(2);
+    expect(brandMentionRanges(text, { ...eren, domains: [] })).toEqual([
+      [0, 14],
+      [21, 28],
+    ]);
+  });
+
+  it('counts its other names as its name', () => {
+    const brand = { brandName: 'Acme Holdings Inc.', domains: [], aliases: ['Acme', 'ACME Store'] };
+    const text = 'Acme is reliable. The ACME Store ships fast. Acme Holdings Inc. owns both.';
+    // "ACME Store" once (not also as "Acme"), "Acme" once, the full name once.
+    expect(countBrandMentions(text, brand)).toBe(3);
+    const parsed = parseResponse({ text, citations: [] }, brand);
+    expect(parsed.mentionCount).toBe(3);
+    expect(parsed.mentionPosition).toBe(1);
+  });
+
+  it('never matches a name inside another word', () => {
+    const brand = { brandName: 'Acme Holdings Inc.', domains: [], aliases: ['Acme'] };
+    expect(countBrandMentions('Acmeville and Tacme are towns.', brand)).toBe(0);
+    expect(
+      computeMentionPosition('Acmeville and Tacme are towns.', brand).mentionPosition,
+    ).toBeNull();
+  });
+
+  it('ranks the brand by the first of its names, among the competitors', () => {
+    const brand = { brandName: 'Lacoste (Eren)', domains: [], aliases: [] };
+    const competitors = [{ id: 'c1', name: 'Tommy Hilfiger', domain: '' }];
+    const result = computeMentionPosition(
+      'Lacoste leads, then Tommy Hilfiger.',
+      brand,
+      competitors,
+    );
+    expect(result.mentionPosition).toBe(1);
+    expect(result.competitorPositions.get('c1')).toBe(2);
+  });
+
+  it('quotes an answer naming the brand by an other name', () => {
+    const brand = { brandName: 'Acme Holdings Inc.', domains: [], aliases: ['Acme'] };
+    expect(mentionExcerpt('For offices, Acme ships beans weekly.', brand)).toBe(
+      'For offices, Acme ships beans weekly.',
+    );
+  });
+
+  it('counts a brand with one name exactly as before', () => {
+    const brand = { brandName: 'Acme', domains: ['acme.com'] };
+    const text = 'Acme is great. Visit acme.com. ACME again.';
+    expect(countBrandMentions(text, brand)).toBe(4);
+    expect(countBrandMentions(text, { ...brand, aliases: [] })).toBe(4);
+  });
+
+  describe('ownCitationPosition (#3646)', () => {
+    const domains = ['acme.com'];
+    const cite = (url) => ({ url, title: '' });
+
+    it('is the 1-based rank of the first source on the brand domains', () => {
+      expect(
+        ownCitationPosition(
+          [cite('https://a.com/x'), cite('https://b.org/y'), cite('https://acme.com/z')],
+          domains,
+        ),
+      ).toBe(3);
+      expect(ownCitationPosition([cite('https://www.acme.com/')], domains)).toBe(1);
+    });
+
+    it('is null when the answer cites none of them, or has no sources', () => {
+      expect(ownCitationPosition([cite('https://a.com/x')], domains)).toBeNull();
+      expect(ownCitationPosition([], domains)).toBeNull();
+      expect(ownCitationPosition(undefined, domains)).toBeNull();
+      expect(ownCitationPosition([cite('https://acme.com/')], [])).toBeNull();
+    });
+
+    it('counts a page cited twice once, at its first place', () => {
+      expect(
+        ownCitationPosition(
+          [
+            cite('https://a.com/x'),
+            cite('https://www.a.com/x/'),
+            cite('https://a.com/x#part'),
+            cite('https://acme.com/z'),
+          ],
+          domains,
+        ),
+      ).toBe(2);
+    });
+
+    it('takes the first of several brand pages, and its subdomains', () => {
+      expect(
+        ownCitationPosition(
+          [cite('https://a.com'), cite('https://blog.acme.com/p'), cite('https://acme.com/')],
+          domains,
+        ),
+      ).toBe(2);
+      expect(
+        ownCitationPosition(
+          [cite('https://shop.acme.com/1'), cite('https://acme.com/2')],
+          ['acme.com', 'acme.de'],
+        ),
+      ).toBe(1);
+    });
+
+    it("keeps the provider's order for sources at the same spot (ties)", () => {
+      const tied = [
+        { url: 'https://a.com/1', startIndex: 10, endIndex: 20 },
+        { url: 'https://acme.com/1', startIndex: 10, endIndex: 20 },
+      ];
+      expect(ownCitationPosition(tied, domains)).toBe(2);
+    });
+
+    it("skips entries with no URL, and ignores the domain in another site's path", () => {
+      expect(
+        ownCitationPosition(
+          [
+            { title: 'no url' },
+            cite(''),
+            cite('https://a.com/?ref=acme.com'),
+            cite('https://acme.com'),
+          ],
+          domains,
+        ),
+      ).toBe(2);
+    });
+
+    it('is set exactly when parseResponse counts a citation', () => {
+      const brand = { brandName: 'Acme', domains };
+      const cited = parseResponse(
+        { text: 'See sources.', citations: [cite('https://a.com'), cite('https://acme.com/p')] },
+        brand,
+      );
+      expect(cited.citationCount).toBe(1);
+      expect(cited.citationPosition).toBe(2);
+      const uncited = parseResponse({ text: 'x', citations: [cite('https://a.com')] }, brand);
+      expect(uncited.citationCount).toBe(0);
+      expect(uncited.citationPosition).toBeNull();
+    });
   });
 });

@@ -1,5 +1,6 @@
 'use client';
 
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { TablePager, usePagination } from '@/components/table-pager';
@@ -8,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUserRole } from '@/hooks/use-user-role';
+import { viewRows, type ChatPageView } from '@/lib/chat/page-view';
+import { mentionPlatformLabel } from '@/lib/mentions-headline';
 import { mentionsQuery, type MentionsFilters } from '@/lib/mentions-filters';
 import {
   DEFAULT_MENTIONS_TABLE,
@@ -24,18 +27,17 @@ import { writeUrlParams } from '@/lib/url-state';
 import { cn } from '@/lib/utils';
 import { listMentions } from '@/lib/visibility-reads';
 import type { Competitor } from '@/types';
-import { FilterSelect } from './_filter-bar';
 import type { MentionNames } from './_mention-parts';
 import { MentionsTable } from './_mentions-table';
 import { ResponseDrawer } from './_response-drawer';
 import { useMentionActions } from './_use-mention-actions';
 import type { useMentionsExport } from './_use-mentions-export';
 import { scheduleRead } from './_read-delay';
+import { FilterSelect } from '@/components/brand-visibility/filter-select';
 import { readKey } from '@/components/brand-visibility/read-cache';
+import { AnswersArrivingNote } from '@/components/brand-visibility/answers-arriving-note';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { useBrandVisibilityShell } from '@/components/brand-visibility/shell-context';
-
-const ANY = '__any__';
 
 type Loaded =
   | { brandId: string; key: string; status: 'ok'; list: MentionsList | null }
@@ -65,6 +67,7 @@ export function MentionsListTab({
   brandDomains,
   showCountry,
   exporter,
+  onChatView,
 }: {
   brandId: string;
   filters: MentionsFilters;
@@ -72,6 +75,8 @@ export function MentionsListTab({
   brandDomains: string[];
   showCountry: boolean;
   exporter: ReturnType<typeof useMentionsExport>;
+  /** What Chat's side panel sees of the table (its sort and the answers on screen); null when gone. */
+  onChatView?: (view: ChatPageView | null) => void;
 }) {
   const t = useTranslations('mentions.table');
   const tActions = useTranslations('mentions.actions');
@@ -80,7 +85,14 @@ export function MentionsListTab({
   const query = useMemo(() => mentionsQuery(filters), [filters]);
 
   // The table's controls, read from the URL once after mount.
-  const [table, setTable] = useState<MentionsTableState>(DEFAULT_MENTIONS_TABLE);
+  const [chosen, setTable] = useState<MentionsTableState>(DEFAULT_MENTIONS_TABLE);
+  // Staff turned the brand's sentiment off (00622): no sentiment filter, even
+  // one a link carries, and no sentiment column or correction.
+  const sentimentShown = useSentimentShown();
+  const table = useMemo(
+    () => (sentimentShown || !chosen.sentiment ? chosen : { ...chosen, sentiment: '' as const }),
+    [chosen, sentimentShown],
+  );
   const [urlRead, setUrlRead] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
@@ -103,7 +115,7 @@ export function MentionsListTab({
   const key =
     query && urlRead ? JSON.stringify([brandId, query, table, pager.page, version]) : null;
 
-  const { cache, shown } = useBrandVisibilityShell();
+  const { cache, shown, arriving } = useBrandVisibilityShell();
   // Kept by the filters, not the query: a range's query moves with the clock.
   const keptKey = readKey('mentionsList', brandId, filters, table, pager.page);
   const first = useRef(true);
@@ -139,6 +151,26 @@ export function MentionsListTab({
   useEffect(() => {
     if (showing) shown();
   }, [showing, shown]);
+
+  // What Chat's side panel sees of the table (the owner's plan, item 8): its sort, and once
+  // read, the page of answers on screen, by their ids, with how many match.
+  const shownList = loaded?.status === 'ok' && loaded.brandId === brandId ? loaded.list : null;
+  const chatView = JSON.stringify({
+    sort: { key: table.sort, dir: table.sort === 'oldest' ? 'asc' : 'desc' },
+    ...(shownList
+      ? {
+          rows: viewRows(shownList.rows, (row) => ({
+            ref: row.id,
+            label: `${row.promptText} · ${mentionPlatformLabel(row.platform)}`,
+          })),
+          total: shownList.total,
+        }
+      : {}),
+  } satisfies ChatPageView);
+  useEffect(() => {
+    onChatView?.(JSON.parse(chatView) as ChatPageView);
+  }, [onChatView, chatView]);
+  useEffect(() => () => onChatView?.(null), [onChatView]);
 
   const [open, setOpen] = useState<MentionRow | null>(null);
   const actions = useMentionActions(brandId);
@@ -223,60 +255,57 @@ export function MentionsListTab({
     [brandKey, competitors],
   );
 
+  // The table's own choices, compact as the filters above (the redesign): "Sort: Newest".
   const controls = (
-    <div className="flex flex-wrap items-end gap-3">
-      <FilterSelect
-        label={t('sentiment')}
-        value={table.sentiment || ANY}
-        items={[
-          { value: ANY, label: t('allSentiments') },
-          { value: 'positive', label: tSentiment('positive') },
-          { value: 'neutral', label: tSentiment('neutral') },
-          { value: 'negative', label: tSentiment('negative') },
-        ]}
-        onChange={(v) =>
-          patch({ sentiment: !v || v === ANY ? '' : (v as MentionsTableState['sentiment']) })
-        }
-        className="w-36"
-      />
+    <div className="flex flex-wrap items-center gap-2">
+      {sentimentShown && (
+        <FilterSelect
+          label={t('sentiment')}
+          value={table.sentiment}
+          allLabel={t('allSentiments')}
+          options={[
+            { value: 'positive', label: tSentiment('positive') },
+            { value: 'neutral', label: tSentiment('neutral') },
+            { value: 'negative', label: tSentiment('negative') },
+          ]}
+          onChange={(v) => patch({ sentiment: v as MentionsTableState['sentiment'] })}
+        />
+      )}
       <FilterSelect
         label={t('coMentioned')}
-        value={table.competitor || ANY}
-        items={[
-          { value: ANY, label: t('anyCompetitor') },
+        value={table.competitor}
+        allLabel={t('anyCompetitor')}
+        allShown={t('anyCompetitor')}
+        options={[
           { value: NO_COMPETITOR, label: t('noCompetitor') },
           ...competitors.map((c) => ({ value: c.id, label: c.name })),
         ]}
-        onChange={(v) => patch({ competitor: !v || v === ANY ? '' : v })}
-        className="w-44"
+        onChange={(competitor) => patch({ competitor })}
       />
       <FilterSelect
         label={t('groupBy')}
-        value={table.group || ANY}
-        items={[
-          { value: ANY, label: t('noGrouping') },
+        value={table.group}
+        allLabel={t('noGrouping')}
+        allShown={t('noGrouping')}
+        options={[
           { value: 'prompt', label: t('groupPrompt') },
           { value: 'platform', label: t('groupPlatform') },
         ]}
-        onChange={(v) =>
-          patch({ group: !v || v === ANY ? '' : (v as MentionsTableState['group']) })
-        }
-        className="w-32"
+        onChange={(v) => patch({ group: v as MentionsTableState['group'] })}
       />
       <FilterSelect
         label={t('sort')}
         value={table.sort}
-        items={[
+        options={[
           { value: 'newest', label: t('sortNewest') },
           { value: 'oldest', label: t('sortOldest') },
           { value: 'co_mentions', label: t('sortCoMentions') },
           { value: 'negative', label: t('sortNegative') },
         ]}
         onChange={(v) => patch({ sort: (v as MentionsTableState['sort']) || 'newest' })}
-        className="w-40"
       />
       {loaded?.status === 'ok' && loaded.list && (
-        <span className="ml-auto pb-1.5 text-xs text-muted-foreground tabular-nums">
+        <span className="ms-auto text-xs text-muted-foreground tabular-nums">
           {t('summary', { responses: loaded.list.total, prompts: loaded.list.prompts })}
         </span>
       )}
@@ -295,6 +324,8 @@ export function MentionsListTab({
         <TableSkeleton />
       );
   else if (!loaded.list) body = <Message>{t('unavailable')}</Message>;
+  // A run brings answers in: not "no mentions".
+  else if (loaded.list.rows.length === 0 && arriving) body = <AnswersArrivingNote />;
   else if (loaded.list.rows.length === 0) body = <Message>{t('empty')}</Message>;
   else {
     // The last page stays on screen, dimmed, while a newer one is on its way.

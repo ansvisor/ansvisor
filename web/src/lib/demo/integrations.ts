@@ -5,10 +5,11 @@
  *   - 'connected': live today, so its own card shows as connected, the way
  *     it looks with a real connection, with sample data and a "Sample data"
  *     mark; its buttons open the plan dialog.
- *   - 'soon': not live yet, so it says Coming soon.
+ *   - 'soon': not live yet, so it is listed in Coming soon
+ *     (config/integrations-soon.ts), where I want this opens the plan dialog.
  *
- * `group`: an integration with no card of its own in Settings yet; the demo
- * shows a Coming soon row for it in that group. When one goes live, its line
+ * `group`: an integration with no card of its own in Settings yet, whatever
+ * the brand; Coming soon lists it on every brand. When one goes live, its line
  * here becomes `{ id, state: 'connected' }` and its new card reads
  * demoIntegration(id), as the cards below do.
  *
@@ -26,6 +27,7 @@ export interface DemoIntegration {
 export const DEMO_INTEGRATIONS: readonly DemoIntegration[] = [
   { id: 'google-search-console', state: 'connected' },
   { id: 'google-analytics', state: 'connected' },
+  { id: 'google-sheets', state: 'connected' },
   { id: 'google-merchant-center', state: 'soon' },
   { id: 'shopify', state: 'soon', group: 'stores' },
   { id: 'webflow', state: 'connected' },

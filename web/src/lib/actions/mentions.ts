@@ -2,7 +2,9 @@
 
 import { API_BASE_URL } from '@/config/api';
 import { createClient } from '@/lib/supabase/server';
+import { dbClient } from '@/lib/supabase/scoped';
 import { mentionExcerpt } from '@/lib/mention-match';
+import { timed } from '@/lib/perf/read-timing';
 import { MENTIONS_EXPORT_CAP } from '@/lib/mentions-export';
 import type { MentionsQuery } from '@/lib/mentions-filters';
 import {
@@ -32,7 +34,7 @@ export async function getMentionsOverview(
   brandId: string,
   query: MentionsQuery,
 ): Promise<MentionsOverview | null> {
-  const supabase = await createClient();
+  const supabase = await dbClient();
   const { data, error } = await supabase.rpc('mentions_overview', {
     p_brand_id: brandId,
     p_date_from: query.from,
@@ -61,10 +63,10 @@ export async function listMentions(
   table: MentionsTableState,
   page: number,
 ): Promise<MentionsList | null> {
-  const supabase = await createClient();
+  const supabase = await dbClient();
   const [list, brandTerms] = await Promise.all([
-    readMentionsPage(supabase, brandId, query, table, page),
-    readBrandTerms(supabase, brandId),
+    timed('page', () => readMentionsPage(supabase, brandId, query, table, page)),
+    timed('brandTerms', () => readBrandTerms(supabase, brandId)),
   ]);
   if (list.error?.code === 'PGRST202') return null;
   if (list.error) throw new Error(list.error.message);
@@ -251,7 +253,10 @@ export async function overrideMentionSentiment(
 export async function sendMentionsToActionCenter(
   brandId: string,
   mentions: { id: string; excerpt: string }[],
-): Promise<{ actionId: string; actionNo: number; created: boolean } | { error: string }> {
+): Promise<
+  | { actionId: string; actionNo: number; brandNo?: number | null; created: boolean }
+  | { error: string; code?: string; status?: number }
+> {
   const supabase = await createClient();
   const {
     data: { session },
@@ -274,7 +279,12 @@ export async function sendMentionsToActionCenter(
   // Returned, not thrown: a thrown error's message is masked in production.
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    return { error: body.details || body.error || `Server error: ${res.status}` };
+    return {
+      error: body.details || body.error || `Server error: ${res.status}`,
+      // The stable code too, for the browser to say it in the person's language (LOC-008).
+      ...(typeof body.code === 'string' ? { code: body.code } : {}),
+      status: res.status,
+    };
   }
   return res.json();
 }
@@ -290,7 +300,7 @@ export async function getMentionsPerception(
   brandId: string,
   query: MentionsQuery,
 ): Promise<MentionsPerception | null> {
-  const supabase = await createClient();
+  const supabase = await dbClient();
   const { data, error } = await supabase.rpc('mentions_perception', {
     p_brand_id: brandId,
     p_date_from: query.from,

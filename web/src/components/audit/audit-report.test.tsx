@@ -4,11 +4,18 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import type { AuditRecommendation, AuditResult, AuditSignal } from '@/lib/actions/audits';
-import { AuditReport } from './audit-report';
+import { AuditReport, barColor, scoreBand, scoreColor } from './audit-report';
 
 // Outbound authority links' way to Settings (00449).
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, ...props }: React.ComponentProps<'a'>) => <a {...props}>{children}</a>,
+}));
+
+// AI-written text in the reader's language (LOC-010): the API, mocked.
+const readAiText = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/i18n/ai-text-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/i18n/ai-text-client')>()),
+  readAiTextTranslations: (...args: unknown[]) => readAiText(...args),
 }));
 
 (
@@ -33,7 +40,17 @@ const rec = (over: Partial<AuditRecommendation> = {}): AuditRecommendation => ({
 const audit = (
   recommendations: AuditRecommendation[],
   previous: Partial<
-    Pick<AuditResult, 'previousScore' | 'previousCreatedAt' | 'signals' | 'partial' | 'pageTrend'>
+    Pick<
+      AuditResult,
+      | 'previousScore'
+      | 'previousSignals'
+      | 'previousCreatedAt'
+      | 'signals'
+      | 'partial'
+      | 'pageTrend'
+      | 'categoryScores'
+      | 'totalScore'
+    >
   > = {},
 ): AuditResult => ({
   id: 'a1',
@@ -74,7 +91,17 @@ let root: Root;
 function render(
   recommendations: AuditRecommendation[],
   previous: Partial<
-    Pick<AuditResult, 'previousScore' | 'previousCreatedAt' | 'signals' | 'partial' | 'pageTrend'>
+    Pick<
+      AuditResult,
+      | 'previousScore'
+      | 'previousSignals'
+      | 'previousCreatedAt'
+      | 'signals'
+      | 'partial'
+      | 'pageTrend'
+      | 'categoryScores'
+      | 'totalScore'
+    >
   > = {},
 ) {
   act(() => {
@@ -145,6 +172,23 @@ describe('AuditReport recommendations', () => {
 });
 
 describe('AuditReport score change', () => {
+  it('offers a collapsed comparison only with stored earlier signals', () => {
+    render([], { signals: [signal({})] });
+    expect(container.textContent).not.toContain('Compare with previous');
+    render([], {
+      previousScore: 0.5,
+      previousCreatedAt: '2026-09-28T09:00:00.000Z',
+      previousSignals: [{ key: 'readability', status: 'fail', score: 0 }],
+      signals: [signal({})],
+    });
+    const summary = Array.from(container.querySelectorAll('summary')).find((el) =>
+      el.textContent?.includes('Compare with previous'),
+    );
+    expect(summary?.closest('details')?.open).toBe(false);
+    expect(summary?.closest('details')?.textContent).toContain('Improved');
+    expect(summary?.closest('details')?.textContent).toContain('Fail');
+  });
+
   it('shows a positive percentage-point delta and the previous audit date', () => {
     render([], {
       previousScore: 0.56,
@@ -405,6 +449,33 @@ describe('AI bot access (SA-008)', () => {
       li.className.includes('destructive'),
     ]);
 
+  it('says why it warns when nothing is blocked: robots.txt doesn’t name the bots', () => {
+    render([], {
+      signals: [
+        access(
+          {
+            liveTest: 'inconclusive',
+            control: 403,
+            aiBotsMentioned: [],
+            blocked: false,
+            bots: bots({
+              gptbot: { http: null, live: 'inconclusive' },
+              'oai-searchbot': { http: null, live: 'inconclusive' },
+              'chatgpt-user': { http: null, live: 'inconclusive' },
+              perplexitybot: { http: null, live: 'inconclusive' },
+              claudebot: { http: null, live: 'inconclusive' },
+            }),
+          },
+          'warn',
+        ),
+      ],
+    });
+    open();
+    expect(panel()?.textContent).toContain(
+      "robots.txt doesn't name the AI bots, so the audit can't confirm they're welcome.",
+    );
+  });
+
   it('lists each bot with its answer, and names a CDN or firewall block', () => {
     render([], {
       signals: [
@@ -470,6 +541,50 @@ describe('AI bot access (SA-008)', () => {
       "Finding: Your site turned away Ansvisor's own request (403), so the bots weren't tested.",
     );
     expect(cells().map(([text]) => text)).toContain('GPTBotAllowed');
+  });
+
+  it('builds robots.txt rules from what the audit saw, and from a pasted file (#3479)', () => {
+    render([], {
+      signals: [
+        access({
+          liveTest: 'done',
+          control: 200,
+          bots: bots({ gptbot: { robots: 'blocked' } }),
+        }),
+      ],
+    });
+    open();
+    const builder = () => container.querySelector('[data-slot="robots-builder"]');
+    const output = () =>
+      container.querySelector('[data-slot="robots-builder-output"]')?.textContent ?? '';
+    const button = (label: string) =>
+      [...(builder()?.querySelectorAll('button') ?? [])].find((b) => b.textContent === label);
+    expect(output()).toBe('');
+    act(() => button('Build robots.txt rules')?.click());
+    // GPTBot starts kept out, as robots.txt keeps it out; the rest let in.
+    expect(output()).toContain('User-agent: GPTBot\nDisallow: /');
+    expect(output()).toContain('User-agent: ClaudeBot\n');
+    expect(builder()?.textContent).toContain('Training bots');
+
+    act(() => button('Block training bots only')?.click());
+    expect(output()).toContain(
+      'User-agent: GPTBot\nUser-agent: ClaudeBot\nUser-agent: Google-Extended\nDisallow: /',
+    );
+
+    const textarea = builder()?.querySelector('textarea') as HTMLTextAreaElement;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(
+        textarea,
+        'User-agent: *\nDisallow: /admin\n\nSitemap: https://example.com/sitemap.xml',
+      );
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(output().startsWith('User-agent: *\nDisallow: /admin\n\nSitemap:')).toBe(true);
+    expect(output()).toContain('User-agent: OAI-SearchBot');
+    // The bots the file lets in follow its * rules, now by name.
+    expect(output()).toContain('User-agent: Perplexity-User\nDisallow: /admin');
+    // The cells above stay the audit's.
+    expect(cells()).toHaveLength(6);
   });
 
   it('shows an audit from before the live test as it was', () => {
@@ -540,5 +655,138 @@ describe('main text without JavaScript (SA-009)', () => {
   it('shows no finding for a page it could not compare', () => {
     render([], { signals: [noJs({ compared: false }, 'na')] });
     expect(opened()).not.toContain('Finding');
+  });
+});
+
+describe('AuditReport in the reader’s language', () => {
+  it('shows each recommendation’s explanation translated, its draft as written', async () => {
+    readAiText.mockResolvedValue({ a1: { recommendation_b: 'Yazarı belirtin.' } });
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="tr" messages={messages} timeZone="UTC">
+          <AuditReport
+            audit={audit([
+              rec(),
+              rec({
+                signalKey: 'author-byline',
+                label: 'Author byline',
+                recommendation: 'Name the author.',
+                draft: 'By Ada Lovelace',
+              }),
+            ])}
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+    await act(async () => {});
+
+    expect(readAiText).toHaveBeenCalledWith('audit', ['a1'], 'tr');
+    expect(container.textContent).toContain('Yazarı belirtin.');
+    expect(container.textContent).not.toContain('Name the author.');
+    // Not translated: stays in English.
+    expect(container.textContent).toContain('Add one real customer result next to the plans.');
+    expect(container.querySelector('pre')?.textContent).toBe('By Ada Lovelace');
+  });
+});
+
+describe('Google AI Overviews & AI Mode eligibility', () => {
+  const group = {
+    version: 1,
+    checkedAt: '2026-12-01T09:00:00.000Z',
+    info: ['search_console'],
+    checks: [
+      {
+        key: 'google-indexable',
+        status: 'fail' as const,
+        findings: [
+          {
+            code: 'meta_noindex',
+            status: 'fail' as const,
+            params: { source: 'robots', directive: 'noindex' },
+          },
+        ],
+        fixes: [{ key: 'remove_noindex_meta' }],
+      },
+    ],
+  };
+
+  it('is its own section, out of the summary of the signals and the score', () => {
+    const signals = [signal({ key: 'readability', status: 'pass' })];
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <AuditReport audit={{ ...audit([], { signals }), googleEligibility: group }} />
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(container.textContent).toContain('Google AI Overviews & AI Mode eligibility');
+    expect(container.textContent).toContain('Not part of the score');
+    // The signals' summary counts the signals alone: its failed count stays 0.
+    expect(container.textContent).toContain('1 passed');
+    expect(container.textContent).toContain('0 failed');
+  });
+
+  it('shows nothing for an audit from before the group', () => {
+    render([]);
+    expect(container.textContent).not.toContain('Google AI Overviews & AI Mode eligibility');
+  });
+});
+
+describe('a score’s band', () => {
+  it('follows the number shown: the same 70 is never two bands', () => {
+    expect(scoreBand(0.696)).toBe('good');
+    expect(scoreBand(0.704)).toBe('good');
+    expect(scoreBand(0.694)).toBe('needsWork');
+    expect(scoreBand(0.396)).toBe('needsWork');
+    expect(scoreBand(0.394)).toBe('poor');
+    expect(scoreBand(null)).toBeNull();
+    expect(scoreColor(0.696)).toBe(scoreColor(0.704));
+    expect(barColor(0.696)).toBe('bg-foreground');
+  });
+
+  it('draws scores and bars in one ink tone, red only under 40', () => {
+    expect(barColor(0.95)).toBe('bg-foreground');
+    expect(barColor(0.48)).toBe('bg-foreground');
+    expect(barColor(0.22)).toBe('bg-destructive');
+    expect(scoreColor(0.46)).toBe('text-foreground');
+    expect(scoreColor(0.22)).toBe('text-destructive');
+    expect(barColor(null)).toBe('bg-muted');
+  });
+});
+
+describe('the next goal under the category bars (mockup idea 8)', () => {
+  const issues = {
+    totalScore: 0.5,
+    categoryScores: { eeat: { score: 0.25, evaluated: 4, total: 4 } },
+    signals: [
+      signal({ key: 'a', category: 'eeat', status: 'fail', score: 0 }),
+      signal({ key: 'b', category: 'eeat', status: 'fail', score: 0 }),
+      signal({ key: 'c', category: 'eeat', status: 'fail', score: 0 }),
+      signal({ key: 'd', category: 'eeat', status: 'pass', score: 1 }),
+    ],
+  };
+
+  it('says how many issues of which category to fix, and the score that reaches', () => {
+    render([], issues);
+    const goal = container.querySelector('[data-slot="audit-next-goal"]')!;
+    // eeat alone is scored: fixing three lifts it, and the total, by 3/4.
+    expect(goal.textContent).toContain('Fix 3 E-E-A-T issues to reach 100');
+    expect(goal.hasAttribute('data-goal-card')).toBe(true);
+  });
+
+  it('See the fixes shows only the issues', () => {
+    render([], issues);
+    const button = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'See the fixes',
+    )!;
+    act(() => button.click());
+    expect(container.textContent).toContain('All signals');
+  });
+
+  it('has no goal without an issue, or on a partial audit', () => {
+    render([], { ...issues, signals: [signal({ category: 'eeat' })] });
+    expect(container.querySelector('[data-slot="audit-next-goal"]')).toBeNull();
+    render([], { ...issues, partial: true });
+    expect(container.querySelector('[data-slot="audit-next-goal"]')).toBeNull();
   });
 });

@@ -7,9 +7,35 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 const rpc = vi.fn();
+/** Each table's rows and the filters asked of it: the brand, and HubSpot's won deals. */
+const tables: Record<string, unknown> = {};
+const filters: [string, string, unknown][] = [];
+function from(table: string) {
+  const query = {
+    select: () => query,
+    eq: (col: string, v: unknown) => (filters.push([table, `eq.${col}`, v]), query),
+    gte: (col: string, v: unknown) => (filters.push([table, `gte.${col}`, v]), query),
+    lt: (col: string, v: unknown) => (filters.push([table, `lt.${col}`, v]), query),
+    limit: async () => ({ data: tables[table] ?? [], error: null }),
+    maybeSingle: async () => ({ data: tables[table] ?? null, error: null }),
+  };
+  return query;
+}
+const plan = { crm: true };
+vi.mock('@/lib/guards/plan-guard', () => ({ getOrgPlan: async () => ({ crm: plan.crm }) }));
+vi.mock('@/config/plans', async (orig) => ({
+  ...(await orig<typeof import('@/config/plans')>()),
+  hasFeature: (p: { crm: boolean }, feature: string) => feature === 'crm_integrations' && p.crm,
+}));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
-    rpc: (fn: string, args: Record<string, unknown>) => ({ single: () => rpc(fn, args) }),
+    from,
+    // .single() for the totals; awaited as it is for ga_ai_value's one jsonb.
+    rpc: (fn: string, args: Record<string, unknown>) => ({
+      single: () => rpc(fn, args),
+      then: (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) =>
+        rpc(fn, args).then(resolve, reject),
+    }),
   }),
 }));
 vi.mock('@/config/api', () => ({ API_BASE_URL: 'http://api.test' }));
@@ -40,6 +66,9 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-10-18T12:30:00.000Z'));
   rpc.mockReset();
+  for (const k of Object.keys(tables)) delete tables[k];
+  filters.length = 0;
+  plan.crm = true;
   rpc.mockImplementation(async (fn: string) => ({
     data: fn === 'ga_traffic_totals' ? GA_ROW : GSC_ROW,
     error: null,
@@ -152,6 +181,116 @@ describe('getTrafficGoogleTotals', () => {
       },
     );
     expect(totals.gsc).toMatchObject({ since: null, prevClicks: null });
+  });
+
+  it('still loads the Google totals when the AI value read fails, as before 00570 is applied', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    rpc.mockImplementation(async (fn: string) =>
+      fn === 'ga_ai_value'
+        ? {
+            data: null,
+            error: { message: 'Could not find the function public.ga_ai_value', code: 'PGRST202' },
+          }
+        : { data: fn === 'ga_traffic_totals' ? GA_ROW : GSC_ROW, error: null },
+    );
+    const totals = await getTrafficGoogleTotals('b1', DAY, {
+      ga: true,
+      gsc: false,
+      gscLatestDays: 1,
+      value: true,
+    });
+    expect(totals.ga).not.toBeNull();
+    expect(totals.value).toBeNull();
+    expect(err).toHaveBeenCalledWith('[traffic] ga_ai_value read failed', expect.any(String));
+    err.mockRestore();
+  });
+
+  it('reads what AI visits are worth in the same call, with or without Analytics (00570)', async () => {
+    rpc.mockImplementation(async (fn: string) => ({
+      data:
+        fn === 'ga_ai_value'
+          ? {
+              through: '2026-10-17',
+              has_purchases: true,
+              ai: { sessions: 4, revenue: 149.9, transactions: 1 },
+              days: [],
+              pages: [],
+              snippet: null,
+            }
+          : fn === 'ga_traffic_totals'
+            ? GA_ROW
+            : GSC_ROW,
+      error: null,
+    }));
+    const totals = await getTrafficGoogleTotals('b1', DAY, {
+      ga: true,
+      gsc: false,
+      gscLatestDays: 1,
+      value: true,
+    });
+    expect(rpc).toHaveBeenCalledWith('ga_ai_value', {
+      p_brand_id: 'b1',
+      p_since: '2026-10-17',
+      p_until: '2026-10-18',
+      p_limit: 10,
+    });
+    expect(totals.value).toMatchObject({
+      through: '2026-10-17',
+      hasPurchases: true,
+      ai: { sessions: 4, revenue: 149.9, transactions: 1 },
+    });
+
+    // Without Analytics: the snippet's and Shopify's orders still count.
+    rpc.mockClear();
+    const snippetOnly = await getTrafficGoogleTotals('b1', DAY, {
+      ga: false,
+      gsc: false,
+      gscLatestDays: 1,
+      value: true,
+      valuePages: 0,
+    });
+    expect(rpc.mock.calls.map((c) => c[0])).toEqual(['ga_ai_value']);
+    expect(rpc).toHaveBeenCalledWith('ga_ai_value', expect.objectContaining({ p_limit: 0 }));
+    expect(snippetOnly.ga).toBeNull();
+    expect(snippetOnly.value).not.toBeNull();
+  });
+
+  it("reads HubSpot's AI deals won in the range with the value, on a plan with the CRM (owner, 22 Dec 2026)", async () => {
+    rpc.mockResolvedValue({ data: null, error: null });
+    tables.brands = { organization_id: 'o1' };
+    tables.hubspot_ai_deals = [
+      { amount: '1200.50', currency: 'USD' },
+      { amount: 300, currency: 'EUR' },
+      { amount: null, currency: null },
+    ];
+    const opts = { ga: false, gsc: false, gscLatestDays: 1, value: true };
+    const totals = await getTrafficGoogleTotals('b1', DAY, opts);
+    expect(totals.wonDeals).toEqual({
+      count: 3,
+      amounts: [
+        { currency: 'USD', amount: 1200.5 },
+        { currency: 'EUR', amount: 300 },
+      ],
+    });
+    expect(filters).toEqual(
+      expect.arrayContaining([
+        ['hubspot_ai_deals', 'eq.brand_id', 'b1'],
+        ['hubspot_ai_deals', 'eq.is_won', true],
+        ['hubspot_ai_deals', 'gte.close_date', '2026-10-17T00:00:00.000Z'],
+        ['hubspot_ai_deals', 'lt.close_date', '2026-10-19T00:00:00.000Z'],
+      ]),
+    );
+
+    // None won, or a plan without the CRM: no line.
+    tables.hubspot_ai_deals = [];
+    expect((await getTrafficGoogleTotals('b1', DAY, opts)).wonDeals).toBeNull();
+    tables.hubspot_ai_deals = [{ amount: 5, currency: 'USD' }];
+    plan.crm = false;
+    expect((await getTrafficGoogleTotals('b1', DAY, opts)).wonDeals).toBeNull();
+    // Not read at all without the value.
+    expect('wonDeals' in (await getTrafficGoogleTotals('b1', DAY, { ...opts, value: false }))).toBe(
+      false,
+    );
   });
 
   it('fails loudly when a read fails', async () => {

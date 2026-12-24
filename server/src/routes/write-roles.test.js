@@ -21,6 +21,9 @@ import { describe, expect, it } from 'vitest';
 
 /** Open to every member of the brand's workspace, each with its reason. */
 const OPEN = {
+  // Delete account (account.js): the person's own account, any role, only
+  // when they are the workspace's only person.
+  'DELETE /api/account/workspace': "Deletes the person's own workspace and account.",
   // Action Center: working on actions and tasks is daily work (actions RLS).
   'POST /api/action-center/signals/:id/rescore': 'Scores a signal again, no model.',
   'POST /api/action-center/tasks/:id/check': 'Check now on a task.',
@@ -28,6 +31,8 @@ const OPEN = {
   'POST /api/action-center/audits': 'Send to Action Center from Site Audit.',
   'POST /api/action-center/content-drafts': 'Send to Action Center from a draft.',
   'POST /api/action-center/products': 'Send to Action Center from Product Visibility.',
+  'POST /api/action-center/actions/:id/went-live':
+    "Marks an action's change live as it is completed: measured, no model.",
   'POST /api/content/:id/action': 'Send an opportunity to the Action Center.',
   'POST /api/mentions/action': 'Send mentions to the Action Center.',
   'POST /api/topics/:id/gap-action': "Send a topic's biggest gap to the Action Center.",
@@ -35,6 +40,8 @@ const OPEN = {
   // Site Audit: running an audit stays open (2026-10-29).
   'POST /api/audits': 'Runs a Site Audit.',
   'POST /api/audits/bulk': 'Re-audits the pages picked.',
+  'POST /api/audits/:id/google-eligibility/recheck':
+    "Mark fixed: re-checks one page's Google AI eligibility.",
   // Content Editor: writing stays open (2026-10-29); each AI step is metered.
   'POST /api/content-drafts/:draftId/brief': "Writes the draft's brief.",
   'POST /api/content-drafts/:draftId/shopping-path': "Reads the draft's shopping path.",
@@ -50,6 +57,8 @@ const OPEN = {
   'POST /api/content-drafts/wix-status': 'Reads where a page stands in Wix.',
   'POST /api/content-drafts/hubspot-status': 'Reads where a page stands in HubSpot.',
   'POST /api/content-pages/import': 'Imports a page into the editor.',
+  'POST /api/ai-text/translate':
+    "Reads AI-written text in the person's interface language (LOC-010): any member reads it.",
   'POST /api/content-pages/links': "Reads the draft's links.",
   'POST /api/content-pages/source-classes': "Classifies the draft's sources.",
   'POST /api/content-pages/claims': "Reads the draft's claims for Trust.",
@@ -65,6 +74,10 @@ const OPEN = {
   'POST /api/prompts/fanout-intents': 'The Fan-out tab calls it on its own.',
   'POST /api/reports/summary': "A report's AI summary stays open (2026-11-03).",
   'POST /api/demo': 'Opens the demo brand, for any member.',
+  // Ads: asking to hear when a later ad platform is ready is anyone's (ADS-01 §3.5).
+  'POST /api/ads/connections/notify': 'Notify me: logged once per person; nothing runs or costs.',
+  'POST /api/ads/early-access':
+    'Contact us for Ads early access: logged once per person and e-mailed to the team; nothing runs or costs.',
 };
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');

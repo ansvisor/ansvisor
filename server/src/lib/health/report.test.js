@@ -27,6 +27,7 @@ vi.mock('../email.js', () => ({ sendEmail: vi.fn() }));
 
 const { probeStatus, findIssues, renderHealthEmail, collectHealthReport, fanoutDropped, PROBES } =
   await import('./report.js');
+const { noteSentimentResult, resetSentimentFailures } = await import('../sentiment-failures.js');
 
 /** The read probes' calls, without the fan-out check's. */
 const probeCalls = () => db.rpc.mock.calls.filter(([name]) => name === 'health_probe');
@@ -178,6 +179,47 @@ describe('collectHealthReport', () => {
     expect(nightly.restartKills).toBe(1);
     expect(nightly.stuck).toEqual([{ brand: 'Stuck Co', status: 'waiting' }]);
     expect(nightly.missing.sort()).toEqual(['Killed Co', 'Manual Co', 'Stuck Co']);
+  });
+
+  describe('a brand with a tracking time zone (00627)', () => {
+    // Zone UTC runs at 03:00 UTC: three hours before this 06:00 report.
+    const zonedJobs = (brandId, ...runs) =>
+      runs.map(([created, status]) => ({
+        brand_id: brandId,
+        status,
+        created_at: hoursAgo(created),
+        updated_at: hoursAgo(Math.max(created - 1, 1)),
+        data: {},
+      }));
+
+    beforeEach(() => {
+      db.rpc.mockResolvedValue({ data: 0.1, error: null });
+      db.tables.jobs = [
+        // tonight's run still going; the one before, 27h ago, completed
+        ...zonedJobs('running', [51, 'completed'], [27, 'completed'], [3, 'active']),
+        // no run since two days ago
+        ...zonedJobs('gone', [75, 'completed'], [51, 'completed']),
+      ];
+      db.tables.brands = [
+        { id: 'running', name: 'Running Co', tracking_time_zone: 'UTC' },
+        { id: 'gone', name: 'Gone Co', tracking_time_zone: 'UTC' },
+      ];
+    });
+
+    afterEach(() => {
+      delete process.env.IS_CLOUD;
+    });
+
+    it('is judged by its run of the day before until its own start has had the grace', async () => {
+      process.env.IS_CLOUD = 'true';
+      const { nightly } = await collectHealthReport(NOW);
+      expect(nightly.missing).toEqual(['Gone Co']);
+    });
+
+    it('is judged by the last 24h off the cloud, where every brand runs in one batch', async () => {
+      const { nightly } = await collectHealthReport(NOW);
+      expect(nightly.missing.sort()).toEqual(['Gone Co', 'Running Co']);
+    });
   });
 
   it('keeps reporting when one check fails', async () => {
@@ -446,6 +488,72 @@ describe('query fan-out', () => {
     );
     const report = await collectHealthReport(NOW);
     expect(findIssues(report)).toContain('Query fan-out could not be checked: timeout');
+  });
+});
+
+describe('sentiment analysis', () => {
+  const clean = {
+    generatedAt: '2026-12-13T06:00:00.000Z',
+    serverUptimeHours: 30,
+    probes: { results: [] },
+    nightly: { counts: {}, failed: [], stuck: [], missing: [], restartKills: 0 },
+    cloro: { pendingOverAnHour: 0 },
+  };
+
+  beforeEach(resetSentimentFailures);
+
+  it("reports the last day's analyses on this server", async () => {
+    noteSentimentResult('b1', { sentiment: 'positive' }, NOW - 3600_000);
+    noteSentimentResult(
+      'b1',
+      { sentiment: 'neutral', failed: true, error: 'chat model (openai/gpt-5-mini): 401' },
+      NOW,
+    );
+
+    const report = await collectHealthReport(NOW);
+
+    expect(report.sentiment).toEqual({
+      analysed: 2,
+      failed: 1,
+      hours: 24,
+      lastError: 'chat model (openai/gpt-5-mini): 401',
+      lastErrorAt: new Date(NOW).toISOString(),
+      lastSteps: [],
+      usage: {},
+    });
+  });
+
+  it('flags an outage: answers saved neutral because their analysis failed', () => {
+    const { subject, issues, html } = renderHealthEmail({
+      ...clean,
+      sentiment: {
+        analysed: 194,
+        failed: 194,
+        hours: 24,
+        lastError: 'decision model (openrouter): 402 <Insufficient credits>',
+        lastErrorAt: '2026-12-13T05:59:00.000Z',
+      },
+    });
+    expect(subject.startsWith('[ISSUES]')).toBe(true);
+    expect(issues).toEqual([
+      '194 of 194 sentiment analyses failed in the last 24h, so those answers were saved as ' +
+        'neutral — check the sentiment models (DECIDER_PROVIDER, SENTIMENT_MODEL) and their ' +
+        'keys, then repair the answers on the staff Sentiment page (/dashboard/admin/sentiment). ' +
+        'Last error: decision model (openrouter): 402 <Insufficient credits>',
+    ]);
+    expect(html).toContain('194 answers analysed, 194 failed (saved as neutral).');
+    expect(html).toContain(
+      'Last error (2026-12-13T05:59:00.000Z): decision model (openrouter): 402 &lt;Insufficient credits&gt;',
+    );
+  });
+
+  it('lets the odd failure pass, and a report from before the tally', () => {
+    expect(findIssues({ ...clean, sentiment: { analysed: 400, failed: 3, hours: 24 } })).toEqual(
+      [],
+    );
+    expect(findIssues({ ...clean, sentiment: { analysed: 0, failed: 0, hours: 24 } })).toEqual([]);
+    expect(findIssues(clean)).toEqual([]);
+    expect(renderHealthEmail(clean).html).toContain('Not checked.');
   });
 });
 

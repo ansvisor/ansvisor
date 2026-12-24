@@ -65,8 +65,8 @@ export const LIBRARY_KINDS = Object.freeze({
   authority_citation_gap: meta('citation', 'medium', ['citations']),
   third_party_citation_gap: meta('citation', 'medium', ['citations']),
   third_party_presence_gap: meta('citation', 'medium', ['mentions', 'citations']),
-  competitor_cited_source: meta('competitor', 'medium', ['citations', 'share_of_voice']),
-  competitor_winning_source: meta('competitor', 'medium', ['mentions', 'share_of_voice']),
+  competitor_cited_source: meta('citation', 'medium', ['citations', 'share_of_voice']),
+  competitor_winning_source: meta('citation', 'medium', ['mentions', 'share_of_voice']),
 
   // ── Owned pages ───────────────────────────────────────────────────────────
   page_citation_slipping: meta('citation', 'medium', ['citations']),
@@ -114,6 +114,11 @@ export const LIBRARY_KINDS = Object.freeze({
   weak_entity: meta('technical', 'medium', ['mentions']),
   weak_internal_links: meta('technical', 'low', []),
   content_gap: meta('technical', 'medium', ['ai_visibility']),
+
+  // ── Ads ───────────────────────────────────────────────────────────────────
+  // Google spend rising on prompts AI already picks the brand for (Ads Phase
+  // 1 P4, lib/ads/paid-watch.js): only while Ads is on and Google is read.
+  paid_overlap: meta('visibility', 'medium', ['ai_visibility']),
 });
 
 /**

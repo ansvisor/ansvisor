@@ -1,11 +1,11 @@
 ---
 title: "Site Audit"
-description: "Score any page for AI search readiness across 49 signals, and get page-specific fixes you can paste."
+description: "Score any page for AI search readiness across 50+ signals, and get page-specific fixes you can paste."
 ---
 
 ## What it does
 
-The **Site Audit** page (`/dashboard/audit`) checks how ready a page is to be cited by AI answer engines. It fetches the page, runs **49 signals** in five categories, scores the page out of 100, and writes fixes for what failed: an improved H1, a meta description, an opening paragraph that leads with the answer, FAQ markup and more.
+The **Site Audit** page (`/dashboard/audit`) checks how ready a page is to be cited by AI answer engines. It fetches the page, runs **50+ signals** in five categories, scores the page out of 100, and writes fixes for what failed: an improved H1, a meta description, an opening paragraph that leads with the answer, FAQ markup and more.
 
 You find it in the sidebar under **Execution**, after **Content**. It is available on plans that include Content Optimization.
 
@@ -18,7 +18,7 @@ You can audit any URL: your own pages, or a competitor's page to see what it doe
     The field at the top is filled in with your brand's primary domain. Replace it with the page you want to check and click **Run Audit**.
   </Step>
   <Step title="Wait for the report">
-    The report page opens right away and follows the audit through its stages: **Fetching the page…**, **Analyzing 49 signals…** and **Generating AI recommendations…**. An audit usually takes about 30 seconds. If it is still running after two minutes, the page says **This audit is taking longer than expected.** Click **Check again** to look again.
+    The report page opens right away and follows the audit through its stages: **Fetching the page…**, **Analyzing 50+ signals…** and **Generating AI recommendations…**. An audit usually takes about 30 seconds. If it is still running after two minutes, the page says **This audit is taking longer than expected.** Click **Check again** to look again.
   </Step>
   <Step title="Read the report and fix">
     Start with the **AI Recommendations**, then open the failing signals. When you've made changes, click the re-run icon at the top of the report to audit the page again.
@@ -31,7 +31,7 @@ You can also start audits from:
 - the **Pages** tab, with **Re-audit** on the pages you select;
 
 A bulk audit asks first: it lists the pages, says how many of the month's audits it uses, and leaves out pages audited in the last 7 days unless you include them. With fewer audits left than pages, the most valuable go now (on Pages, the first in the list) and the rest wait.
-- the **AI Referral Traffic** page, with **Audit page** on a landing page;
+- the **AI Traffic & Revenue** page, with **Audit page** on a landing page;
 - auto-audit, which audits your top-priority pages on its own (see [Auto-audit and settings](#auto-audit-and-settings));
 - the [MCP server](/guides/mcp-server#site-audit), with `run_site_audit`.
 
@@ -40,7 +40,7 @@ Audits started in bulk run a few at a time.
 A page has one audit running at a time: starting it again, from any of these places and however its address is written (with or without www, a last slash or a tracking parameter), opens the audit already running and uses no audit. When a page was audited in the last 10 minutes, Site Audit asks first: **Open it** shows that audit, and **Audit again** starts a new one. Pages started together leave those out and say so, with **Audit again**.
 
 <Note>
-Each completed audit uses one of your plan's monthly audits. An audit still running already counts; a failed one doesn't. The **Audits this month** card shows what's left. Self-hosted instances have no monthly limit, but they need a Scrape.do key to fetch pages — see [Environment variables](/self-host/env-variables).
+Each completed audit uses one of your plan's monthly audits. An audit still running already counts; a failed one doesn't. The **Audits this month** card shows what's left. Self-hosted instances have no monthly limit, but they need a Scrape.do key to fetch pages — see [Environment variables](/self-host/env-variables). To fetch pages through Firecrawl instead of Scrape.do, set `FIRECRAWL_API_KEY` and `AUDIT_FETCHER=firecrawl`.
 </Note>
 
 ## The Site Audit page
@@ -97,7 +97,7 @@ Each audit has its own report at `/dashboard/audit/[id]`. The icons at the top r
 
 ### Total score
 
-The gauge shows the page's score out of 100 and a grade: **Good** (70 and above), **Needs work** (40–69) or **Poor** (below 40). Beside it are the number of signals that **passed**, raised **warnings** or **failed**, and how many of the 49 signals were evaluated.
+The gauge shows the page's score out of 100 and a grade: **Good** (70 and above), **Needs work** (40–69) or **Poor** (below 40). Beside it are the number of signals that **passed**, raised **warnings** or **failed**, and how many of the rubric's signals were evaluated.
 
 Once a page has three audits, the gauge shows its score with a range, such as **64 ± 2**: half the gap between the lowest and highest score of its last five audits (partial ones aren't counted), rounded up. A line beside it gives those two scores. It's worked out from the page's own audits, with no AI call. Changes you made to the page count too, so after a fix that lifts the score the range stays wide until the older scores leave the last five; a page that didn't change usually shows ± 0. The Pages export has it as its last column, `score_range`. Chat (on the audit's card under its answer, with the change since the page's audit before and **Open report**), the MCP `get_site_audit` tool (`scoreRange`) and a report's **Site Audit Score** give the same range, the report's from the page's audits up to its end date.
 
@@ -107,23 +107,51 @@ Once a page has three audits, the gauge shows its score with a range, such as **
 
 | Category | Weight | What it checks | Examples |
 |---|---|---|---|
-| **Structure** | 25% | Whether an AI engine can parse the page | Heading hierarchy, JSON-LD, FAQ schema, lists and tables, alt text, Open Graph |
-| **Content** | 25% | Whether the page answers its question directly and completely | Direct answer, BLUF, sub-query coverage, in-line definitions, readability |
-| **Authority** | 20% | Whether the page reads as expert and sourced | Author byline, citations, statistics, quotations, freshness |
+| **Structure** | 25% | Whether an AI engine can parse the page | Heading hierarchy, question headings, JSON-LD, facts visible beyond the markup, FAQ schema, lists and tables, alt text, Open Graph |
+| **Content** | 25% | Whether the page answers its question directly and completely | Direct answer, BLUF, answer-first sections, sub-query coverage, in-line definitions, readability, promotional tone |
+| **Authority** | 20% | Whether the page reads as expert and sourced | Author byline, citations, statistics, quotations, freshness, visible dates, out-of-date years |
 | **E-E-A-T** | 20% | Experience, expertise and trust signals | First-person evidence, case studies, author credentials, your brand in Wikidata, privacy and contact pages |
-| **Trust** | 10% | Crawl-time and share-time basics | AI bot access (robots.txt and a live test), HTTPS, canonical URL, meta description (llms.txt is shown for information only) |
+| **Trust** | 10% | Crawl-time and share-time basics | AI bot access (robots.txt and a live test), HTTPS, canonical URL, hreflang annotations, Bing content controls, main text behind a wall, meta description (llms.txt is shown for information only) |
 
 A category's score is the average of its signals, each counting the same; the total is the weighted average of the categories. A signal that couldn't be evaluated (**n/a**) is left out, so it never lowers the score. **Formula**, beside **Category breakdown**, shows the weights.
 
-**AI bot access** reads robots.txt for GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot and Google-Extended, then asks the page once as each of the first five (Google-Extended has no crawler of its own), to catch a CDN or firewall that turns them away. A bot robots.txt keeps out fails the check. A bot refused with a 4xx while robots.txt lets it in raises a warning, not a fail: the requests come from Ansvisor's servers, and a firewall that checks a crawler's published IP ranges refuses a request that only names the bot while it may let the real crawler in, so the check can't tell. A slow, busy (429) or failing (5xx) answer isn't counted as a refusal. Ansvisor asks as itself first: if the site turns that request away too, the bots aren't asked.
+**AI bot access** reads robots.txt for GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot and Google-Extended, then asks the page once as each of the first five (Google-Extended has no crawler of its own), to catch a CDN or firewall that turns them away. A bot robots.txt keeps out fails the check. A bot refused with a 4xx while robots.txt lets it in raises a warning, not a fail: the requests come from Ansvisor's servers, and a firewall that checks a crawler's published IP ranges refuses a request that only names the bot while it may let the real crawler in, so the check can't tell. A slow, busy (429) or failing (5xx) answer isn't counted as a refusal. Ansvisor asks as itself first: if the site turns that request away too, the bots aren't asked. That request comes as AnsvisorBot: [AnsvisorBot](/guides/ansvisor-bot) shows how to let it in.
 
 **Main text without JavaScript** compares the page's main text, as a browser renders it, with the HTML the first AI bot let in got during the live test, before any JavaScript ran. AI crawlers don't run JavaScript, so text only a script writes is text they never see. Menus and footers don't count; 10% or less missing passes, up to 30% warns, and more fails. With no AI bot let in, it shows n/a, and so it does when the bot got bot protection's own page with a 200 (a challenge or block page, much shorter than the page and marked as one) instead of the page, rather than counting the page's text as JavaScript's.
 
+**Content not locked in embeds** looks in the main area (not the header, menus or footer) for content AI crawlers can't read: an `<iframe>`, `<canvas>`, `<object>` or `<embed>`, an image named as a table or chart (in its alt text, file name or class), and a linked PDF. YouTube and Vimeo players and hidden or one-pixel frames are left out. Main text under 150 words beside any of them, a PDF link included, fails. Otherwise an embed or chart image with no text alternative warns: an alternative is its own fallback text, alt text, a caption or a described-by text of at least five words, or a table beside it. The finding lists each element with its `src`. The page's linked files aren't fetched.
+
 **llms.txt presence** doesn't count toward the score: there's little evidence it helps (most llms.txt files are never requested by AI crawlers, and Google says it has no effect). The report still shows whether the site has one.
+
+**Out-of-date year** reads the years named in the page's `<title>`, first H1 and `og:title`, from 1990 up to next year, and compares the newest with the year the audit ran. No year, the current year or the next one passes; last year warns; an older one fails. A range counts as its end ("2019–2026" is 2026). The year a business began, such as "since 1998", "founded in 2005" or "1998'den beri", is left out (English and Turkish). The finding names the year and the fields it is in.
+
+**Visible date** looks, on article pages, for a published or updated date a reader can see: a `<time>` element's text, a date in a short byline line, or a date after a label such as "Updated", "Published" or "Güncellendi". Dates are read in English and Turkish (and German, French and Spanish month names), written out or as ISO and numeric dates. Menus and the site header don't count. A date in the first quarter of the page's text, no older than two years and not in the future, passes. A date only further down, or an older one, warns; no visible date fails. Pages that aren't articles (no `Article`, `BlogPosting` or `NewsArticle` JSON-LD and no `og:type` of `article`), the home page and product pages show n/a.
+
+On multi-language or multi-country pages, **Hreflang annotations** checks `<link rel="alternate" hreflang="…" href="…">` tags for valid BCP 47 language-region codes (rejecting mistakes such as `en-UK` or `english`), a self-referencing link, and an `x-default` fallback. Return links on other pages aren't fetched during a single-page audit. Single-language pages with no hreflang tags show this signal as n/a.
+
+**Bing content controls** checks `robots` and `bingbot` meta tags and the `X-Robots-Tag` response header for `noarchive`, `nocache`, `nosnippet`, and `max-snippet` values under 50 (ignoring `googlebot`-only rules). Microsoft Copilot answers draw from Bing's index, so `noarchive` without `nocache`, or `nosnippet`, fails the check. `nocache` (alone or paired with `noarchive`) and `max-snippet` under 50 raise a warning.
+
+**Main text not behind a wall** looks for a paywall or login wall: JSON-LD `isAccessibleForFree: false` (on a node or a `hasPart` with a `cssSelector`), a wall phrase in the main area such as "subscribe to continue", "sign in to read" or "devamını okumak için" (English and Turkish lists), or a password field there beside thin text. A login form in the header and a newsletter box don't count. No sign of a wall passes. A gated page with a readable lead of at least 150 words warns, and says to add `isAccessibleForFree` when it's missing; gated main text without such a lead fails.
 
 On a product page (one with Product structured data), **Product description opening** checks that the description's first 40 words, or 250 characters, name the product type and at least two key attributes: a measure such as 268 g, a material, a fit or a use. ChatGPT appears to read only about that much of a description when it matches products to a shopping question. The finding shows where the opening ends. Other pages show this signal as n/a.
 
-Most signals are read straight from the page, its robots.txt and its llms.txt. Thirteen, such as **Direct answer to query** and **Case study evidence**, are judged by an AI model that first works out what the page itself is about, so a page is never judged against a topic it isn't trying to cover. **Brand entity in Wikidata** looks your brand up in Wikidata.
+Also on product pages, **Product structured data** checks that `Product` or `ProductGroup` JSON-LD (including `@graph`, multiple offers, `AggregateOffer`, and variants) provides `name`, `image`, `description`, `brand`, an identifier (`sku`, `mpn`, or `gtin*`), offer `price`, `priceCurrency`, and `availability`, plus valid `aggregateRating` and `review` values when present. Non-product pages show this signal as n/a.
+
+**Breadcrumb structured data** checks a page's `BreadcrumbList` JSON-LD (including `@graph`): at least two `ListItem`s, each with a `position` (1, 2, 3… in order), a `name` and an `item`, an absolute URL on the page's own host, given as a URL or as an object with `@id`. The last item may leave out `item`. Positions out of order and relative or off-site URLs warn; fewer than two items, or one missing a required part, fails. If the page has several trails, the best one counts. The URLs are not fetched. The home page and pages without breadcrumb markup show this signal as n/a.
+
+**Organization profile links (sameAs)** reads the page's top-level `Organization` JSON-LD, or a subtype such as `Corporation`, `LocalBusiness` or `OnlineStore` (including `@graph`). Its `sameAs` (a single URL or a list) should name the brand's official profiles. Distinct `https` hosts other than the site's own count: two or more pass, one warns, none fails. The finding lists the hosts and names common profiles that are missing (Wikidata, Wikipedia, LinkedIn, Crunchbase, X, Facebook, Instagram, YouTube). An Organization nested as an article's `publisher` doesn't count, and pages without an Organization node show n/a; whether the page has JSON-LD at all is **JSON-LD presence**'s job. The links are not fetched.
+
+**Brand entity in Wikidata** searches Wikidata's public API for the brand's name (and its domain's first label, `acme` for `acme.com`) and takes the item whose official website (P856) is on one of the brand's domains, never a match by name alone. It reads the item's logo (P154), inception (P571, deprecated values skipped), country (P17), social accounts (X, Instagram, LinkedIn, Facebook, YouTube, TikTok) and its English and brand-language Wikipedia articles. On the brand's own pages it compares the founding year and accounts with the top-level `Organization` JSON-LD (`foundingDate`, `sameAs`). It passes when the facts are there and agree, warns when one is missing or differs, or when only an item with the brand's exact name and another website exists, and fails with no item. Brands without a domain, and Wikidata errors, show n/a. Each brand is looked up at most once a day; Ansvisor never edits Wikidata.
+
+**Article headline, image and publisher** reads a page's article markup (`Article`, `BlogPosting`, `NewsArticle`, `TechArticle` and the other `Article` subtypes, including `@graph` and nested nodes) for three fields: a non-empty `headline` of at most 110 characters, an `image` (a URL, a list or an `ImageObject`), and a `publisher` that is an `Organization` (or a subtype) with a `name`. A publisher or image given by `@id` is looked up in the page's other nodes. All three pass; two warn; fewer fail. Each counts 0.3 of the score and a publisher `logo` the last 0.1. If the page has several articles, the best one counts. Dates and the author are left to the date and author checks. Pages without article markup show n/a.
+
+**Facts visible, not only in markup** reads the key facts set in the page's JSON-LD (including `@graph` and nested nodes) and checks that the page's visible text states each one: the date (`datePublished` or `dateModified`, a day either side allowed for time zones), the author's name, the publisher or organization name (with or without "Inc." or "A.Ş."), and on a product its price (from `offers`, an object or a list, or an `AggregateOffer`), availability ("in stock", "sepete ekle", "tükendi"…) and rating. Prices match with or without a currency symbol and thousands separators, and dates in any written format the audit reads. All visible passes; one missing warns; two or more, or a missing price, fail. Pages with no such facts in JSON-LD show n/a. The finding names each fact, its markup value and whether it was found.
+
+**Question headings** counts the H2 and H3 headings phrased as a question, outside menus, the site header and the footer. The H1 never counts. A heading counts when it ends in a question mark, in any language; in English and Turkish, also when it starts with a question word ("How to", "What is", "Can I") or uses one ("nasıl", "nedir", "hangi", the "mı/mi/mu/mü" particle). Two or more pass; one or none warns. The check never fails, and pages with fewer than three H2s show n/a. The finding names up to three of the question headings.
+
+**Page title tag** checks the `<title>` element in `<head>` (ignoring `<title>` inside inline `<svg>` elements), collapsing whitespace before measuring length. One non-empty title between 15 and 65 characters that is not only the site name passes. Titles shorter than 15 or longer than 65 characters, duplicate `<title>` tags, or titles matching only `og:site_name` or an `Organization` name in JSON-LD warn; a missing or empty title fails.
+
+Most signals are read straight from the page, its robots.txt and its llms.txt. Thirteen, such as **Direct answer to query** and **Case study evidence**, are judged by an AI model that first works out what the page itself is about, so a page is never judged against a topic it isn't trying to cover. **Brand entity in Wikidata** looks your brand up in Wikidata, by its domain.
 
 The AI keeps its verdict on each of its thirteen signals until the part of the page that signal reads changes, so a page audited again with no changes gets the same score; a page that changed is judged again only on the signals whose part changed. If the AI checks can't run, the page keeps the verdicts of its last audit. A page with none, such as one audited for the first time, gets a partial score: the report says the AI checks couldn't run, and the score leaves them out and isn't compared with your other audits (previous score, change and trend). A partial audit doesn't use one of your monthly audits.
 
@@ -134,6 +162,33 @@ The **Signals** section lists every check by category, each with a pass, warning
 - **Finding** — what this audit saw on the page, when the check reports it;
 - what the signal measures, and **Why** it matters to AI engines;
 - **Recommended fix** — the page-specific AI recommendation, with any draft or code to paste; or **Fix** — the general fix, for signals without one.
+
+### Section length
+
+Under **Content**, each H2 or H3 starts a section. The heading and the introduction before the first section do not count. A section passes the length check with 50–400 words, or with more than 400 words if it includes a list or table.
+
+The signal passes when at least 70% of sections qualify, warns at 40% to under 70%, and fails below 40%. It stays unscored with fewer than three sections or when Readability cannot count words in the page language. The evidence names the shortest and longest sections by heading so you can find passages to expand, merge or split.
+
+### Answer-first sections
+
+Also under **Content**, **Answer-first sections** checks that each H2 or H3 section opens with its answer, with no AI model involved. A section does when the first block under its heading is a paragraph of 4 to 60 words, not a list, whose first sentence is a statement rather than a question. Sentences are split the way **Readability** splits them, in the page's language. A heading with nothing under it before the next one only groups the headings below it and isn't counted.
+
+The signal passes when at least 70% of sections open with an answer, warns at 40% to under 70%, and fails below 40%. It's n/a with fewer than two sections, or in a language written without spaces between words. The finding names up to five sections that don't, and why.
+
+### Promotional tone
+
+**Promotional tone** counts hype words and phrases ("best-in-class", "revolutionary", "world-class", "#1"; in Turkish "eşsiz", "rakipsiz", "en iyi", "devrim niteliğinde"…) and exclamation marks in the main area's own text, per 1,000 words. Matching is case-insensitive and whole-word. Quotations (`<blockquote>`, `<q>`), customer reviews and testimonials, the site's header, menus and footer, forms and buttons are left out. Six or more per 1,000 words warns; the check never fails, since a word list is a crude measure. Pages under 300 words, or in a language without a list (English and Turkish so far), show n/a. The finding names the five most frequent phrases.
+
+### Episode transcript and chapters
+
+**Episode transcript and chapters** applies only to episode pages: `PodcastEpisode` markup, an `<audio>` element (not a read-aloud widget) or a podcast player's embed (Spotify, Apple Podcasts…) make a podcast page, and `VideoObject` markup with a `duration` over five minutes a video page. Other pages, an embedded video alone included, are n/a. It checks for:
+
+- a transcript of 150+ words: an element whose id or class names it, a `<details>` or heading saying "Transcript", or the markup's `transcript`;
+- chapters: two or more `Clip` nodes, or three timestamps in the text, one of them `0:00`;
+- two or more speakers, each opening at least two transcript lines ("Jane Doe: …");
+- on a podcast, `PodcastEpisode` markup with `name`, `datePublished` and `associatedMedia`.
+
+A transcript and all but one of the rest pass; a transcript or chapters warn; neither fails. Media files aren't fetched.
 
 ### AI Recommendations
 

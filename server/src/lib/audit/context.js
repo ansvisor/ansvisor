@@ -9,9 +9,11 @@
  */
 
 import * as cheerio from 'cheerio';
-import { fetchViaScrapeDo, fetchText } from './fetcher.js';
+import { fetchViaScrapeDo } from './fetcher.js';
 import { probeBotAccess } from './bot-access.js';
+import { createSiteFiles } from './site-files.js';
 import { canonicalHref, probeAuditCanonical } from './canonical.js';
+import { canonicalAuditUrl } from './audit-address.js';
 
 /**
  * Normalize user-supplied input into an absolute http(s) URL.
@@ -57,19 +59,28 @@ export function normalizeUrl(raw) {
  * @property {Awaited<ReturnType<typeof probeAuditCanonical>>} [canonicalTarget]
  *   where the page's canonical tag points, read once when it isn't the page
  *   (AC plan P-11, canonical.js); absent for a page not fetched
+ * @property {Awaited<ReturnType<typeof import('./bot-access.js').probeGooglebot>> | null} [googlebot]
+ *   the page asked as Googlebot, for Google's eligibility checks
+ *   (google-eligibility.js); absent for a page not fetched
+ * @property {{ listed: boolean, lastmod?: string|null } | null} [sitemapEntry]
+ *   the page in its site's sitemap (site-files.js), null when none could be
+ *   read; absent for a page not fetched
  */
 
 /**
  * @param {string} rawUrl
- * @param {{ query?: string|null }} [opts]
+ * @param {{ query?: string|null, siteFiles?: ReturnType<typeof createSiteFiles> }} [opts]
+ *   `siteFiles`: the run's site files (site-files.js), so the pages of one
+ *   run read each site's robots.txt, llms.txt and sitemap once
  * @returns {Promise<AuditContext>}
  */
-export async function buildAuditContext(rawUrl, { query = null } = {}) {
-  const url = normalizeUrl(rawUrl);
-  const u = new URL(url);
-  const origin = `${u.protocol}//${u.host}`;
+export async function buildAuditContext(
+  rawUrl,
+  { query = null, siteFiles = createSiteFiles() } = {},
+) {
+  const fetched = normalizeUrl(rawUrl);
 
-  const page = await fetchViaScrapeDo(url, { render: true });
+  const page = await fetchViaScrapeDo(fetched, { render: true });
   if (page.error === 'too_deep') {
     throw Object.assign(new Error('The page nests its elements too deeply to read'), {
       status: 422,
@@ -79,26 +90,39 @@ export async function buildAuditContext(rawUrl, { query = null } = {}) {
     throw Object.assign(new Error(`Failed to fetch page (status ${page.status})`), { status: 502 });
   }
 
-  const read = auditContextOf({
-    url,
+  const first = auditContextOf({
+    url: fetched,
     statusCode: page.status,
     html: page.html,
     robotsTxt: null,
     llmsTxt: null,
     query,
   });
-  // The live bot test (SA-008) asks the page itself, alongside the two
-  // files; and the canonical tag's target is read once (AC plan P-11).
-  const [robotsTxt, llmsTxt, botAccess, canonicalTarget] = await Promise.all([
-    fetchText(`${origin}/robots.txt`),
-    fetchText(`${origin}/llms.txt`),
-    probeBotAccess(url).catch(() => null),
+  // The page's own address, as its canonical tag gives it (www or not): the
+  // audit is of that page, so the files, the bot test and the canonical read
+  // go to it, not to the address that redirected, and it is the address stored
+  // and shown (final_url).
+  const url = canonicalAuditUrl(fetched, canonicalHref(first.$));
+  const u = new URL(url);
+  const origin = `${u.protocol}//${u.host}`;
+  const read =
+    url === fetched ? first : { ...first, url, origin, protocol: u.protocol.slice(0, -1) };
+  // The live bot test (SA-008) asks the page itself, Googlebot last, alongside
+  // the two files; the canonical tag's target is read once (AC plan P-11),
+  // and the page looked up in its site's sitemap, read once a run.
+  const robotsRead = siteFiles.robotsTxt(origin);
+  const [robotsTxt, llmsTxt, botAccess, canonicalTarget, sitemapEntry] = await Promise.all([
+    robotsRead,
+    siteFiles.llmsTxt(origin),
+    probeBotAccess(url, { googlebot: true }).catch(() => null),
     probeAuditCanonical(url, canonicalHref(read.$)).catch(() => null),
+    robotsRead.then((robots) => siteFiles.sitemapEntry(origin, robots, url)).catch(() => null),
   ]);
 
   // The HTML the first AI bot let in got, before any JavaScript ran, for the
-  // no-JS check (SA-009); the bot check keeps the answers.
-  const { page: rawPage = null, ...access } = botAccess ?? {};
+  // no-JS check (SA-009); the bot check keeps the answers, and Google's
+  // eligibility checks Googlebot's.
+  const { page: rawPage = null, googlebot = null, ...access } = botAccess ?? {};
   return {
     ...read,
     robotsTxt,
@@ -106,6 +130,8 @@ export async function buildAuditContext(rawUrl, { query = null } = {}) {
     botAccess: botAccess ? access : null,
     rawPage,
     canonicalTarget,
+    googlebot,
+    sitemapEntry,
   };
 }
 

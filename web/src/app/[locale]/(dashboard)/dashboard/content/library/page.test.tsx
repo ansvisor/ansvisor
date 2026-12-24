@@ -6,6 +6,11 @@ import messages from '../../../../../../../messages/en.json';
 import { libraryTabCounts, type ContentDraftListItem } from '@/lib/content/drafts';
 import ContentLibraryPage from './page';
 
+const { chatPage } = vi.hoisted(() => ({ chatPage: vi.fn() }));
+vi.mock('@/components/chat/panel/chat-panel-context', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useChatPageContext: chatPage,
+}));
 const getContentDrafts = vi.fn();
 const getContentStartOptions = vi.fn();
 const markContentDraftReady = vi.fn();
@@ -13,6 +18,10 @@ const setContentDraftStatus = vi.fn();
 const archiveContentDraft = vi.fn();
 const deleteContentDraft = vi.fn();
 const getContentDraftPages = vi.fn();
+const getDraftHowMade = vi.fn();
+vi.mock('@/lib/actions/content-how-made', () => ({
+  getDraftHowMade: (...args: unknown[]) => getDraftHowMade(...args),
+}));
 // No white label kit: downloads keep Ansvisor's names (export-name.test.ts has a kit's).
 vi.mock('@/lib/actions/white-label', () => ({
   getExportBranding: async () => ({ ok: true, branding: null }),
@@ -42,12 +51,19 @@ vi.mock('@/lib/actions/team', () => ({ listBrandMembers: vi.fn(async () => []) }
 vi.mock('@/lib/actions/action-center', () => ({ assignAction: vi.fn() }));
 const push = vi.fn();
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/dashboard/content',
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>
       {children}
     </a>
   ),
   useRouter: () => ({ push }),
+}));
+// Content's tabs are section-tabs.test.tsx's: here, where the header draws them.
+vi.mock('@/components/layout/section-tabs', () => ({
+  SectionTabs: ({ section }: { section: string }) => (
+    <nav data-testid="content-tabs" data-section={section} />
+  ),
 }));
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
@@ -218,6 +234,7 @@ beforeEach(() => {
   setContentDraftStatus.mockReset().mockResolvedValue(undefined);
   archiveContentDraft.mockReset().mockResolvedValue(undefined);
   deleteContentDraft.mockReset().mockResolvedValue(undefined);
+  getDraftHowMade.mockReset().mockResolvedValue(null);
   getContentDraftPages.mockReset().mockImplementation(async (_brand: string, ids: string[]) => ({
     pages: ids.map((id) => ({
       id,
@@ -265,6 +282,7 @@ describe('the Content Library', () => {
         isMine: false,
         createdBy: { id: 'u2', fullName: null, avatarUrl: null, email: 'grace@acme.com' },
         createdAt: '2025-12-30T10:00:00Z',
+        updatedAt: '2025-12-31T10:00:00Z',
       }),
     ]);
     await renderPage();
@@ -279,31 +297,33 @@ describe('the Content Library', () => {
     const rows = [...container.querySelectorAll('tbody tr')].map((tr) =>
       [...tr.querySelectorAll('td')].slice(1).map((td) => td.textContent),
     );
-    // Created and Updated where the AEO score was; the last cell is the row menu.
+    // Few enough columns to fit a laptop: Updated, with the day it was created
+    // in its tip; the last cell is the row menu.
     expect(rows[0]).toEqual([
       'Pipeline forecasting',
       'Feature page',
       'Optimize',
       'AL' + 'You',
-      // Made in (W4-10).
-      'Content Editor',
       'In review',
-      'Oct 18',
       'Oct 20',
       '',
     ]);
-    expect(rows[1].slice(0, 6)).toEqual([
+    expect(rows[1].slice(0, 5)).toEqual([
       'Northwind vs HubSpot',
       'Comparison',
       'Create',
       'Content Agent',
-      'Content Editor',
       'In review',
     ]);
+    const dates = [...container.querySelectorAll('tbody time')].map((time) =>
+      time.getAttribute('title'),
+    );
+    expect(dates[0]).toBe('Created Oct 18, 2026 · Updated Oct 20, 2026');
     // No title yet; a teammate with no name is named by e-mail.
     expect(rows[2][0]).toBe('Untitled');
     expect(rows[2][3]).toBe('Ggrace@acme.com');
-    expect(rows[2][6]).toBe('Dec 30, 2025');
+    expect(rows[2][5]).toBe('Dec 31, 2025');
+    expect(dates[2]).toBe('Created Dec 30, 2025 · Updated Dec 31, 2025');
     expect([...container.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual([
       // The box to pick every row listed.
       '',
@@ -311,9 +331,7 @@ describe('the Content Library', () => {
       'Type',
       'Method',
       'By',
-      'Made in',
       'Status',
-      'Created',
       'Updated',
       'Row actions',
     ]);
@@ -365,7 +383,7 @@ describe('the Content Library', () => {
       ]);
       await renderPage();
       const status = [...container.querySelectorAll('tbody tr')].map(
-        (tr) => tr.querySelectorAll('td')[6].textContent,
+        (tr) => tr.querySelectorAll('td')[5].textContent,
       );
       expect(status).toEqual(['Agent writing…', 'Agent failed', 'Ready']);
       expect(getContentDrafts).toHaveBeenCalledTimes(1);
@@ -373,7 +391,7 @@ describe('the Content Library', () => {
       getContentDrafts.mockResolvedValue([row({ status: 'in_review', author: 'agent' })]);
       await act(async () => void (await vi.advanceTimersByTimeAsync(5_000)));
       expect(getContentDrafts).toHaveBeenCalledTimes(2);
-      expect(container.querySelector('tbody tr td:nth-child(7)')!.textContent).toBe('In review');
+      expect(container.querySelector('tbody tr td:nth-child(6)')!.textContent).toBe('In review');
       await act(async () => void (await vi.advanceTimersByTimeAsync(10_000)));
       expect(getContentDrafts).toHaveBeenCalledTimes(2);
     } finally {
@@ -585,6 +603,17 @@ describe('Send to CMS from a Library row (#1331)', () => {
       ['A', expect.stringMatching(/^Published Oct 24, 2026/)],
     ]);
     expect(marks[1].getAttribute('href')).toBe('https://acme.example/churn');
+  });
+
+  it('shows the client’s latest answer beside a draft’s status (00606)', async () => {
+    getContentDrafts.mockResolvedValue([
+      row({ clientApproval: { decision: 'changes_requested', at: '2026-12-10T09:00:00Z' } }),
+      row({ id: 'd2', title: 'Churn guide' }),
+    ]);
+    await renderPage();
+    const badges = [...container.querySelectorAll('[data-testid="client-approval-badge"]')];
+    expect(badges.map((el) => el.textContent)).toEqual(['Changes requested']);
+    expect(badges[0].closest('tr')!.textContent).toContain('Pipeline forecasting');
   });
 
   it('says when an AI bot first came to a page that went live, from the brand’s own bot logs (#2142)', async () => {
@@ -1396,6 +1425,37 @@ describe('a Library row’s menu (00233)', () => {
     expect(await readText(blob)).toBe('# Pipeline forecasting\n\nTeams trust it.\n');
   });
 
+  it('ends a row’s HTML export with the page on how it was made, and not its Markdown', async () => {
+    getContentDrafts.mockResolvedValue([row({})]);
+    getDraftHowMade.mockResolvedValue({
+      method: 'optimize',
+      opportunity: null,
+      prompts: ['best forecasting tool'],
+      fanouts: [],
+      brief: null,
+      standards: null,
+      rules: null,
+      products: [],
+      sources: [],
+      quality: null,
+      createdAt: '2026-10-18T09:00:00Z',
+      updatedAt: '2026-10-19T09:00:00Z',
+    });
+    await renderPage();
+    await pick('Pipeline forecasting', 'Export HTML');
+    await act(async () => {});
+    expect(getDraftHowMade).toHaveBeenCalledWith('d1');
+    const html = await readText(saveBlob.mock.calls[0][0] as Blob);
+    expect(html).toContain('page-break-before:always');
+    expect(html).toContain('How this content was made');
+    expect(html).toContain('best forecasting tool');
+
+    getDraftHowMade.mockClear();
+    await pick('Pipeline forecasting', 'Export Markdown');
+    await act(async () => {});
+    expect(getDraftHowMade).not.toHaveBeenCalled();
+  });
+
   it("gives an optimize draft's CSV the live page's slug, for a CMS import to update it", async () => {
     getContentDrafts.mockResolvedValue([row({})]);
     await renderPage();
@@ -1423,7 +1483,7 @@ describe('a Library row’s menu (00233)', () => {
 describe('the Library’s Export and Created filter (CE-002)', () => {
   const openExport = async () => {
     const trigger = [...container.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.textContent === 'Export',
+      (b) => b.getAttribute('aria-label') === 'Export',
     )!;
     await act(async () => {
       trigger.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
@@ -1541,8 +1601,14 @@ describe('the Library’s Export and Created filter (CE-002)', () => {
     expect(container.textContent).not.toContain('Sent page');
     expect(container.textContent).not.toContain('Unsent page');
     expect(container.querySelector('[aria-label="Last send"]')!.textContent).toContain(
-      'Last send: Failed',
+      'Last send:Failed',
     );
+    // Signals' filter look (owner, 22 Dec 2026): the name grey, then the choice.
+    expect(
+      container.querySelector('[aria-label="Last send"] .text-muted-foreground')?.textContent,
+    ).toBe('Last send:');
+    // The status tab shown is a white chip, as a tab's own views are.
+    expect(container.querySelector('[role="tablist"]')?.getAttribute('data-variant')).toBe('sub');
 
     const items = await openExport();
     await act(async () => csvItem(items).click());
@@ -1574,7 +1640,7 @@ describe('the Library’s Export and Created filter (CE-002)', () => {
     readCmsStatuses.mockResolvedValue(new Map([['d1', sendOf('sent')]]));
     await renderPage();
     expect(container.querySelector('[aria-label="Last send"]')!.textContent).toContain(
-      'Last send: Any',
+      'Last send:Any',
     );
   });
 
@@ -1601,7 +1667,7 @@ describe('the Library’s Export and Created filter (CE-002)', () => {
     readCmsStatuses.mockReturnValue(new Promise(() => {}));
     await renderPage();
     const exportButton = [...container.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.textContent === 'Export',
+      (b) => b.getAttribute('aria-label') === 'Export',
     )!;
     expect(exportButton.disabled).toBe(true);
   });
@@ -1649,7 +1715,7 @@ describe('the Library’s Export and Created filter (CE-002)', () => {
     await renderPage();
     expect(container.textContent).toContain('Nothing in this tab was created in this period.');
     const exportButton = [...container.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.textContent === 'Export',
+      (b) => b.getAttribute('aria-label') === 'Export',
     )!;
     expect(exportButton.disabled).toBe(true);
   });
@@ -1764,16 +1830,23 @@ describe('the Library’s Shopping path column (00352)', () => {
     ];
   });
 
-  it('shows on an online shop what each page’s links do with its shopping path', async () => {
+  it('shows on an online shop, under each checked page’s status, what its links do', async () => {
     shop();
     getContentDrafts.mockResolvedValue(drafts);
     await renderPage();
+    // No column of its own: a line under Status, only for a page checked.
     const headers = [...container.querySelectorAll('th')].map((th) => th.textContent);
-    expect(headers).toContain('Shopping path');
-    const cells = [...container.querySelectorAll('tbody tr')].map(
-      (tr) => tr.querySelectorAll('td')[7]?.textContent,
-    );
-    expect(cells).toEqual(['2 sold out', 'OK', 'None', 'Not checked yet']);
+    expect(headers).not.toContain('Shopping path');
+    const marks = [...container.querySelectorAll('tbody tr')].map((tr) => {
+      const mark = tr.querySelectorAll('td')[5].querySelector('[data-slot="shopping-path"]');
+      return mark && [mark.textContent, mark.querySelector('button')?.getAttribute('aria-label')];
+    });
+    expect(marks).toEqual([
+      ['2 sold out', 'Shopping path: 2 sold out'],
+      ['OK', 'Shopping path: OK'],
+      null,
+      null,
+    ]);
   });
 
   it('lists the pages that need attention when the URL asks, and says so when there are none', async () => {
@@ -1795,14 +1868,28 @@ describe('the Library’s Shopping path column (00352)', () => {
     window.history.replaceState(null, '', '/dashboard/content/library?shopping=attention');
     getContentDrafts.mockResolvedValue(drafts);
     await renderPage();
-    expect([...container.querySelectorAll('th')].map((th) => th.textContent)).not.toContain(
-      'Shopping path',
-    );
+    expect(container.querySelector('[data-slot="shopping-path"]')).toBeNull();
     expect(container.querySelectorAll('tbody tr')).toHaveLength(4);
   });
 });
 
-describe('the Library’s Made in column and filter (00463, W4-10)', () => {
+describe('the Library table wider than its card', () => {
+  it('shows it scrolls sideways: a scrollbar that stays and a fade over hidden columns', async () => {
+    getContentDrafts.mockResolvedValue([row({})]);
+    await renderPage();
+    const frame = container.querySelector('[data-slot="table-frame"]')!;
+    expect(frame.querySelector('[data-slot="table-container"]')?.className).toContain(
+      'table-scroll',
+    );
+    expect(
+      [...frame.querySelectorAll<HTMLElement>('[data-slot="table-scroll-fade"]')].map(
+        (fade) => fade.dataset.edge,
+      ),
+    ).toEqual(['start', 'end']);
+  });
+});
+
+describe('the Library’s Made in line and filter (00463, W4-10)', () => {
   const CHAT = 'cccccccc-0000-4000-8000-000000000001';
   const madeIn = () =>
     [...container.querySelectorAll<HTMLElement>('[data-slot="made-in"]')].map(
@@ -1827,21 +1914,20 @@ describe('the Library’s Made in column and filter (00463, W4-10)', () => {
       row({ id: 'd3', title: 'From a teammate’s chat', origin: 'chat', conversation: null }),
     ]);
     await renderPage();
-    expect(madeIn()).toEqual(['Chat', 'Action Center', 'Chat']);
-    // Below xl, the same on a line under By: only for a draft made outside the editor.
+    // On a line under By, in that row's By cell, with no column of its own.
+    expect(madeIn()).toEqual(['in Chat', 'in Action Center', 'in Chat']);
     expect(
-      [...container.querySelectorAll('[data-slot="made-in-short"]')].map((el) => el.textContent),
-    ).toEqual(['in Chat', 'in Action Center', 'in Chat']);
-    // In its column, and on that line: the one chat the member may open.
-    const links = [...container.querySelectorAll('[data-action="library.openChat"]')];
-    expect(links).toHaveLength(2);
-    for (const link of links) {
-      expect(link.getAttribute('href')).toBe(`/dashboard/chat/${CHAT}`);
-      expect(link.textContent).toBe('Open chat');
-    }
-    expect(container.querySelector('[aria-label="Made in"]')!.textContent).toContain(
-      'Made in: All',
+      container.querySelector('tbody tr td:nth-child(5) [data-slot="made-in"]')?.textContent,
+    ).toBe('in Chat');
+    expect([...container.querySelectorAll('th')].map((th) => th.textContent)).not.toContain(
+      'Made in',
     );
+    // The one chat the member may open.
+    const links = [...container.querySelectorAll('[data-action="library.openChat"]')];
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe(`/dashboard/chat/${CHAT}`);
+    expect(links[0].textContent).toBe('Open chat');
+    expect(container.querySelector('[aria-label="Made in"]')!.textContent).toContain('Made in:All');
   });
 
   it('has no Open chat with the new Chat off', async () => {
@@ -1849,15 +1935,15 @@ describe('the Library’s Made in column and filter (00463, W4-10)', () => {
       row({ origin: 'chat', conversation: { id: CHAT, title: 'Pricing FAQ', mine: true } }),
     ]);
     await renderPage();
-    expect(madeIn()).toEqual(['Chat']);
+    expect(madeIn()).toEqual(['in Chat']);
     expect(container.querySelector('[data-action="library.openChat"]')).toBeNull();
   });
 
   it('leaves the filter out while every draft was made in the editor', async () => {
     getContentDrafts.mockResolvedValue([row({})]);
     await renderPage();
-    expect(madeIn()).toEqual(['Content Editor']);
-    expect(container.querySelector('[data-slot="made-in-short"]')).toBeNull();
+    // Made in the editor, as most drafts: no line.
+    expect(madeIn()).toEqual([]);
     expect(container.querySelector('[aria-label="Made in"]')).toBeNull();
   });
 
@@ -1871,7 +1957,127 @@ describe('the Library’s Made in column and filter (00463, W4-10)', () => {
     expect(container.textContent).toContain('Chat page');
     expect(container.textContent).not.toContain('Editor page');
     expect(container.querySelector('[aria-label="Made in"]')!.textContent).toContain(
-      'Made in: Chat',
+      'Made in:Chat',
     );
+  });
+});
+
+describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
+  const view = () => chatPage.mock.lastCall![0];
+
+  it('sends the tab, its status as a filter, and once read the drafts listed by id', async () => {
+    getContentDrafts.mockResolvedValue([
+      row({ id: 'd1' }),
+      row({ id: 'd2', title: 'Office coffee guide', status: 'draft' }),
+    ]);
+    await renderPage();
+    expect(view()).toEqual({
+      pageName: 'Library',
+      filters: [],
+      view: {
+        tab: 'all',
+        rows: [
+          { ref: 'd1', label: 'Pipeline forecasting' },
+          { ref: 'd2', label: 'Office coffee guide' },
+        ],
+        total: 2,
+      },
+    });
+    act(() => root.unmount());
+    root = createRoot(container);
+    window.history.replaceState(null, '', '/dashboard/content/library?tab=in_review');
+    await renderPage();
+    expect(view().filters).toEqual([{ key: 'status', label: 'In review', value: 'in_review' }]);
+    expect(view().view).toEqual({
+      tab: 'in_review',
+      rows: [{ ref: 'd1', label: 'Pipeline forecasting' }],
+      total: 1,
+    });
+  });
+
+  it('sends no rows while it reads, and no status for Archived', async () => {
+    getContentDrafts.mockReturnValue(new Promise(() => {}));
+    window.history.replaceState(null, '', '/dashboard/content/library?tab=archived');
+    await renderPage();
+    expect(view().filters).toEqual([]);
+    expect(view().view).toEqual({ tab: 'archived' });
+  });
+});
+
+/**
+ * The redesign's header: "Content" with the Library's line under it, then
+ * Content's tabs and, at their right, Export as an icon named on hover and
+ * New content, the one word button. The Library's own tabs and filters stay
+ * under it.
+ */
+describe('the header', () => {
+  const headerRow = () => container.querySelector<HTMLElement>('[data-slot="content-tabs-row"]')!;
+  const actions = () => headerRow().querySelector<HTMLElement>('[data-slot="content-actions"]')!;
+  const tip = () => document.querySelector('[data-slot="tooltip-content"]');
+
+  it('titles the area Content, names the Library for screen readers, and keeps its line', async () => {
+    getContentDrafts.mockResolvedValue([row({})]);
+    await renderPage();
+    const h1 = container.querySelector('h1')!;
+    expect(h1.textContent).toBe('Content: Library');
+    expect(h1.querySelector('.sr-only')?.textContent).toBe(': Library');
+    expect(container.textContent).toContain('Everything you and the agents wrote or changed.');
+    // The Library's status tabs stay, with their counts.
+    expect(tab('All')).toBeDefined();
+  });
+
+  it('puts the tabs, Export and New content in one row, New content last', async () => {
+    getContentDrafts.mockResolvedValue([row({})]);
+    await renderPage();
+    expect(
+      headerRow().querySelector('[data-testid="content-tabs"]')?.getAttribute('data-section'),
+    ).toBe('/dashboard/content');
+    const buttons = [...actions().querySelectorAll('button')];
+    expect(buttons.map((b) => b.textContent || b.getAttribute('aria-label'))).toEqual([
+      'Export',
+      'New content',
+    ]);
+  });
+
+  it('shows Export as an icon named on hover, with what it downloads, opening the three formats', async () => {
+    getContentDrafts.mockResolvedValue([row({})]);
+    await renderPage();
+    const trigger = actions().querySelector<HTMLButtonElement>('button[aria-label="Export"]')!;
+    expect(trigger.textContent).toBe('');
+    expect(trigger.disabled).toBe(false);
+    const span = trigger.closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+    expect(span).not.toBeNull();
+    // Never pinned open; named on hover, and told to screen readers too.
+    expect(tip()).toBeNull();
+    await act(async () => {
+      span.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      span.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+      span.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+    expect(tip()?.textContent).toBe('ExportDownload the drafts listed here, with their pages');
+    const described = (trigger.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(' ');
+    expect(described).toContain('Download the drafts listed here, with their pages');
+
+    await act(async () => {
+      trigger.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      trigger.click();
+    });
+    expect(
+      [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')].map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(['Export Word', 'Export Excel', 'Export CSV']);
+  });
+
+  it('keeps the title and the tabs without a brand', async () => {
+    brandState.activeBrandId = null;
+    await renderPage();
+    expect(container.querySelector('h1')?.textContent).toBe('Content: Library');
+    expect(headerRow().querySelector('[data-testid="content-tabs"]')).not.toBeNull();
+    expect(container.textContent).toContain('Select a brand to see its content.');
   });
 });

@@ -11,13 +11,16 @@ import type { Signal } from '@/lib/signals/map';
 import { buildGettingStarted, type GettingStartedFacts } from '@/lib/getting-started/steps';
 import { UpgradeDialogContext, type UpgradeDialogState } from '@/components/providers/upgrade-gate';
 import { useMenuStateStore } from '@/stores/use-menu-state-store';
+import { parseAiLedger } from '@/lib/ai-ledger';
 import messages from '../../../../../../../messages/en.json';
 
 /**
  * Action Center › Today (SIMPLE_NAV): not found while the simplified layout
  * is off; with it on, the Action Center's header with the day, brand and
- * when answers came in, the loop strip, Today's focus, Where you stand, the
- * parts still being built, and Ask Chat. Each part reads on its own.
+ * when answers came in, the loop strip, the summary row (Waiting for you,
+ * Where you stand), then Since yesterday and Today's focus across the page.
+ * Ask Chat is the header's. The reads start together (getTodayStart, run
+ * here as it is), and each part shows when its own read is in.
  */
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -46,17 +49,35 @@ vi.mock('@/components/action-center/agent-work-gear', () => ({
 }));
 // The brand on screen; a test switches it and draws again.
 let activeBrandId = 'b1';
+// Whether the brand on screen tracks: a test pauses it and draws again.
+let brandActive = true;
+const { setActiveBrand } = vi.hoisted(() => ({ setActiveBrand: vi.fn() }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (
-    selector: (state: { activeBrandId: string; brands: { id: string; name: string }[] }) => unknown,
+    selector: (state: {
+      activeBrandId: string;
+      brands: { id: string; name: string; isActive: boolean }[];
+      setActiveBrand: (id: string) => void;
+    }) => unknown,
   ) =>
     selector({
       activeBrandId,
       brands: [
-        { id: 'b1', name: 'Brewline Coffee' },
-        { id: 'b2', name: 'Other Roasters' },
+        { id: 'b1', name: 'Brewline Coffee', isActive: brandActive },
+        { id: 'b2', name: 'Other Roasters', isActive: true },
       ],
+      setActiveBrand,
     }),
+}));
+// Whether the brand's figures are old (lib/brand-freshness): current unless a test says so.
+const fresh = vi.hoisted(() => ({
+  value: { stale: false, paused: false, lastDataAt: null as string | null },
+  day: null as string | null,
+}));
+vi.mock('@/components/providers/brand-freshness-provider', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useBrandFreshness: () => fresh.value,
+  useStaleDay: () => fresh.day,
 }));
 let firstRun: { progress: { current: number; total: number } | null } | null = null;
 vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => firstRun }));
@@ -65,7 +86,11 @@ vi.mock('@/components/providers/chat-agentic-provider', () => ({
   useChatAgentic: () => chatOn,
 }));
 const panel = { available: true, open: false, fill: vi.fn(), toggle: vi.fn() };
-vi.mock('@/components/chat/panel/chat-panel-context', () => ({ useChatPanel: () => panel }));
+const { chatPage } = vi.hoisted(() => ({ chatPage: vi.fn() }));
+vi.mock('@/components/chat/panel/chat-panel-context', () => ({
+  useChatPanel: () => panel,
+  useChatPageContext: chatPage,
+}));
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/lib/analytics', () => ({ track }));
 const { toast } = vi.hoisted(() => ({
@@ -73,11 +98,22 @@ const { toast } = vi.hoisted(() => ({
 }));
 vi.mock('sonner', () => ({ toast }));
 
+// A fixed Tuesday for the whole file, fixtures included: on a real Monday
+// Today also reads Monday's parts (Last week, the topic card), which most
+// tests here don't mock. The Monday tests below set their own Monday.
+const TUESDAY = new Date('2026-11-17T09:00:00Z');
+vi.useFakeTimers({ toFake: ['Date'] });
+vi.setSystemTime(TUESDAY);
+
 const reads = vi.hoisted(() => ({
+  getPlaybook: vi.fn(async (): Promise<unknown> => null),
+  // How far the brand's data has come: none kept unless a test says.
+  getTodayDataStatus: vi.fn(async (): Promise<unknown> => null),
   getTodayOverview: vi.fn(),
   getTodayStanding: vi.fn(),
   getTodayFocus: vi.fn(),
   skipTodayFocus: vi.fn(),
+  getTodayQueue: vi.fn(),
   readUserBrandState: vi.fn(),
   markSeen: vi.fn(async () => ({ ok: true })),
   getTodayChanges: vi.fn(),
@@ -86,6 +122,7 @@ const reads = vi.hoisted(() => ({
   skipGettingStarted: vi.fn(),
   startGettingStarted: vi.fn(),
   hideCard: vi.fn(),
+  showCard: vi.fn(),
   getTodayFirstDay: vi.fn(),
   markPromptsChecked: vi.fn(),
   setPromptActive: vi.fn(),
@@ -94,9 +131,31 @@ const reads = vi.hoisted(() => ({
   getTodayLastWeek: vi.fn(),
   getTodayEnded: vi.fn(),
   getTodayTopic: vi.fn(),
+  getTodayNewAreas: vi.fn(),
   openTopicCard: vi.fn(),
   writeTopicPrompts: vi.fn(),
   trackTopicPrompts: vi.fn(),
+  // Yesterday in the Revenue ledger and the conversion set-up facts: none unless a test says.
+  getTrafficLedger: vi.fn(async (): Promise<unknown> => null),
+  readConversionSetup: vi.fn(async (): Promise<unknown> => null),
+  // The Actions list, for Today's Board and today's done rows: none unless a test says.
+  getActions: vi.fn(async (): Promise<unknown[]> => []),
+  updateActionStatus: vi.fn(async () => undefined),
+}));
+vi.mock('@/lib/actions/traffic', () => ({ getTrafficLedger: reads.getTrafficLedger }));
+vi.mock('@/lib/actions/action-center', () => ({
+  getActions: reads.getActions,
+  updateActionStatus: reads.updateActionStatus,
+  markActionLive: vi.fn(),
+}));
+vi.mock('@/lib/conversion-setup', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/conversion-setup')>()),
+  readConversionSetup: reads.readConversionSetup,
+}));
+// The set-up facts' client: the read itself is the mock above.
+vi.mock('@/lib/supabase/scoped', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/supabase/scoped')>()),
+  dbClient: async () => ({}),
 }));
 vi.mock('@/lib/actions/today-topic', () => ({
   getTodayTopic: reads.getTodayTopic,
@@ -104,6 +163,7 @@ vi.mock('@/lib/actions/today-topic', () => ({
   writeTopicPrompts: reads.writeTopicPrompts,
   trackTopicPrompts: reads.trackTopicPrompts,
 }));
+vi.mock('@/lib/actions/today-new-areas', () => ({ getTodayNewAreas: reads.getTodayNewAreas }));
 vi.mock('@/lib/actions/today-week', () => ({
   getTodayLastWeek: reads.getTodayLastWeek,
   getTodayEnded: reads.getTodayEnded,
@@ -119,6 +179,10 @@ vi.mock('@/lib/actions/prompt', () => ({
 vi.mock('@/lib/actions/prompt-suggestions', () => ({ acceptSuggestion: reads.acceptSuggestion }));
 const tour = { available: true, show: vi.fn(async () => {}) };
 vi.mock('@/components/chat/tour/chat-tour', () => ({ useChatTour: () => tour }));
+vi.mock('@/lib/actions/playbooks', () => ({ getPlaybook: reads.getPlaybook }));
+vi.mock('@/lib/actions/today-data-status', () => ({
+  getTodayDataStatus: reads.getTodayDataStatus,
+}));
 vi.mock('@/lib/actions/getting-started', () => ({
   getGettingStarted: reads.getGettingStarted,
   skipGettingStarted: reads.skipGettingStarted,
@@ -140,10 +204,12 @@ vi.mock('@/lib/actions/today-focus', () => ({
   getTodayFocus: reads.getTodayFocus,
   skipTodayFocus: reads.skipTodayFocus,
 }));
+vi.mock('@/lib/actions/today-queue', () => ({ getTodayQueue: reads.getTodayQueue }));
 vi.mock('@/lib/actions/user-brand-state', () => ({
   readUserBrandState: reads.readUserBrandState,
   markSeen: reads.markSeen,
   hideCard: reads.hideCard,
+  showCard: reads.showCard,
 }));
 
 const { default: ActionCenterTodayPage } = await import('./page');
@@ -188,6 +254,7 @@ const overview: TodayOverview = {
   lastRunAt: new Date(Date.now() - 3600_000).toISOString(),
   trackedPrompts: 12,
   openActions: 3,
+  openBreakdown: { onHold: 1, mine: 2 },
   doneThisWeek: 1,
 };
 const standing: TodayStanding = {
@@ -195,6 +262,8 @@ const standing: TodayStanding = {
   change: 0.4,
   rank: 2,
   of: 5,
+  set: 'rivals',
+  runAt: '2026-11-17T06:00:00Z',
   neighbour: { name: 'Northbound Roasters', gap: 6.2, ahead: false },
   competitors: [],
 };
@@ -222,6 +291,8 @@ function signal(id: string, overrides: Partial<Signal> = {}): Signal {
 }
 
 const changes = {
+  period: 'yesterday',
+  defaultPeriod: 'yesterday',
   since: new Date(Date.now() - 6 * 3600_000).toISOString(),
   items: [
     signal('s1'),
@@ -243,6 +314,13 @@ const changes = {
   ],
   total: 3,
   small: 2,
+  seen: {} as Record<string, { seen: number; runs: number; lasting: boolean }>,
+  standing: null as null | {
+    score: number;
+    change: number | null;
+    rank: number;
+    rankBefore: number | null;
+  },
 };
 
 const waiting = {
@@ -288,6 +366,8 @@ const setUp = (over: Partial<GettingStartedFacts> = {}) =>
     audits: 0,
     draftsCreated: 0,
     draftsOptimized: 0,
+    sellsOnline: false,
+    catalogSynced: false,
     ...over,
   });
 
@@ -295,6 +375,10 @@ let container: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(TUESDAY);
+  fresh.value = { stale: false, paused: false, lastDataAt: null };
+  fresh.day = null;
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -309,13 +393,16 @@ beforeEach(() => {
     card('a3', { action: action('a3', { taskCompleted: 2 }) }),
   ]);
   reads.skipTodayFocus.mockResolvedValue({ ok: true });
+  reads.getTodayQueue.mockResolvedValue({ upNext: [], suggestedId: null, more: 0 });
   reads.getTodayChanges.mockResolvedValue(changes);
   reads.getTodayWaiting.mockResolvedValue(waiting);
   reads.getGettingStarted.mockResolvedValue(setUp({ records: { ga: 'skipped' } }));
   reads.skipGettingStarted.mockResolvedValue(undefined);
   reads.startGettingStarted.mockResolvedValue(undefined);
   reads.hideCard.mockResolvedValue({ ok: true });
+  reads.showCard.mockResolvedValue({ ok: true });
   reads.getTodayTopic.mockResolvedValue(null);
+  reads.getTodayNewAreas.mockResolvedValue(null);
   chats = [
     {
       id: 'c1',
@@ -379,7 +466,17 @@ async function draw() {
 }
 
 const text = (selector: string) => container.querySelector(selector)?.textContent;
-const titles = () => [...container.querySelectorAll('section h2')].map((h) => h.textContent);
+const summaryRow = () =>
+  [...container.querySelectorAll('[data-today-row="summary"] > section')].map((section) =>
+    section.getAttribute('data-today-part'),
+  );
+// A title's own words: an (i)'s hidden explanation isn't part of it.
+const titles = () =>
+  [...container.querySelectorAll('section h2')].map((h) => {
+    const copy = h.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll('[data-slot="info-tip-text"]').forEach((tip) => tip.remove());
+    return copy.textContent;
+  });
 const button = (label: string) =>
   [...container.querySelectorAll('button')].find((b) => b.textContent === label);
 
@@ -391,7 +488,9 @@ describe('Action Center › Today', () => {
 
   it('heads the page with the day, the brand and when AI answers came in, then the loop', async () => {
     await draw();
-    expect(text('h1')).toBe('Action Center');
+    // One title for the area; the tab's name follows it for screen readers only.
+    expect(text('h1')).toBe('Action Center: Today');
+    expect(container.querySelector('h1 .sr-only')?.textContent).toBe(': Today');
     expect(text('header p')).toMatch(
       /^\w+day, \w{3} \d{1,2} · Brewline Coffee · AI answers updated 1 hour ago$/,
     );
@@ -402,14 +501,18 @@ describe('Action Center › Today', () => {
     expect(cells).toEqual([
       '1 · Prompts12 tracked',
       '2 · AI answersUpdated today',
-      '3 · Actions3 open',
+      '3 · Actions3 open1 on hold · 2 yours',
       '4 · Done1 this week',
-      '5 · Results53.9 +0.4',
+      '5 · Results53.9/100 +0.4',
     ]);
     expect(container.querySelector('[aria-current="step"]')?.getAttribute('data-loop-step')).toBe(
       'actions',
     );
     expect(reads.getTodayOverview).toHaveBeenCalledWith('b1', expect.any(String));
+    // Each step's top stripe, in the KPI cards' colours (owner, 22 Dec 2026).
+    expect(
+      [...container.querySelectorAll('[data-loop-step]')].map((c) => c.getAttribute('data-tone')),
+    ).toEqual(['none', 'good', 'neutral', 'none', 'bad']);
   });
 
   it("shows a first run's answers coming in", async () => {
@@ -418,15 +521,19 @@ describe('Action Center › Today', () => {
     expect(text('[data-loop-step="answers"]')).toBe('2 · AI answers7 of 44 in');
   });
 
-  it('lays out the parts as the mockup does, each named by its title', async () => {
+  it("puts Today's focus first, then Waiting for you and Where you stand in a summary row, the rest across the page", async () => {
     await draw();
     expect(titles()).toEqual([
-      'Since yesterday',
       "Today's focus",
       'Waiting for you',
-      'Finish setting up',
       'Where you stand',
+      'Since yesterday · 3',
+      'Finish setting up',
     ]);
+    expect(summaryRow()).toEqual(['waiting', 'stand']);
+    expect(
+      text('[data-today-part="waiting"] a[href="/dashboard/content/library?tab=in_review"]'),
+    ).toBe('Review 2 drafts');
     for (const section of container.querySelectorAll('section')) {
       const id = section.getAttribute('aria-labelledby');
       expect(id && container.querySelector(`[id="${id}"]`)).toBeTruthy();
@@ -435,6 +542,136 @@ describe('Action Center › Today', () => {
       [...container.querySelectorAll('a')].find((a) => a.textContent === label);
     expect(link('All signals')?.getAttribute('href')).toBe('/dashboard/action-center/signals');
     expect(link('All actions')?.getAttribute('href')).toBe('/dashboard/action-center/actions');
+  });
+
+  it('puts the playbook’s next step first, linked to the step', async () => {
+    reads.getPlaybook.mockResolvedValueOnce({
+      started: true,
+      option: { key: 'shelf', goal: 'shelf_share' },
+      recommendation: { option: 'shelf', share: null },
+      day: 3,
+      complete: 4,
+      total: 14,
+      next: { key: 'google', owner: 'tech' },
+    });
+    await draw();
+    expect(titles()).toEqual([
+      "Today's focus",
+      'Waiting for you',
+      'Where you stand',
+      'Since yesterday · 3',
+      'Your playbook',
+    ]);
+    // The playbook's setup phase took Getting started's place: no Finish setting up beside it.
+    expect(container.querySelector('[data-today-part="setup"]')).toBeNull();
+    expect(container.querySelector('[data-setup-reopen]')).toBeNull();
+    const card = container.querySelector('[data-today-part="playbook"]')!;
+    expect(card.textContent).toContain(
+      'Get onto AI shopping shelves · Day 3 of 14 · 4 of 14 steps done',
+    );
+    expect(card.textContent).toContain('Connect Search Console and Google Analytics');
+    expect(card.querySelector('a')?.getAttribute('href')).toBe(
+      '/dashboard/action-center/playbook#playbook-step-google',
+    );
+  });
+
+  it('asks for a goal before one is picked, naming the recommended one', async () => {
+    reads.getPlaybook.mockResolvedValueOnce({
+      started: false,
+      option: { key: 'rival', goal: 'comparison_visibility' },
+      recommendation: { option: 'rival', share: 0.4 },
+      day: null,
+      complete: 2,
+      total: 14,
+      next: null,
+    });
+    await draw();
+    const card = container.querySelector('[data-today-part="playbook"]')!;
+    expect(card.textContent).toContain('Recommended route: Beat your rival');
+    expect(card.querySelector('a')?.textContent).toBe('Choose a route');
+  });
+
+  it('shows how far a new brand’s data has come, above the summary', async () => {
+    reads.getTodayDataStatus.mockResolvedValueOnce({
+      runs: { have: 3, need: 7 },
+      watching: [
+        { kind: 'create_content_for_topics', signals: 2, wait: { unit: 'runs', have: 3, need: 7 } },
+      ],
+    });
+    await draw();
+    const bar = container.querySelector('[data-today-part="data-status"]')!;
+    expect(bar.textContent).toContain('Collecting data · 3/7 runs');
+    expect(bar.querySelector('[data-watched="create_content_for_topics"]')).not.toBeNull();
+    expect(
+      bar.compareDocumentPosition(container.querySelector('[data-today-row="summary"]')!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('leaves the data status out once the data is mature', async () => {
+    reads.getTodayDataStatus.mockResolvedValueOnce({ runs: { have: 30, need: 7 }, watching: [] });
+    await draw();
+    expect(container.querySelector('[data-today-part="data-status"]')).toBeNull();
+  });
+
+  describe('what AI brought yesterday (AI Revenue Ledger PR 5)', () => {
+    const setupFacts = {
+      firstVisitAt: '2026-11-01T09:00:00Z',
+      visits7d: 31,
+      sources: { conversions: false, google_analytics: false, hubspot: false, shopify: false },
+      ready: false,
+    };
+
+    it('says it above the summary, from yesterday in the ledger, with no set-up line beside it', async () => {
+      reads.getTrafficLedger.mockResolvedValueOnce(
+        parseAiLedger({
+          counts: { order: 3 },
+          totals: {
+            orders: { count: 3, revenue: [{ currency: 'TRY', count: 3, amount: 5630 }] },
+          },
+        }),
+      );
+      reads.readConversionSetup.mockResolvedValueOnce(setupFacts);
+      await draw();
+      const line = container.querySelector('[data-today-part="ai-revenue"]')!;
+      expect(line.textContent).toContain('Yesterday AI brought 3 orders, TRY\u00a05,630.');
+      expect(line.getAttribute('href')).toBe('/dashboard/traffic?tab=conversions');
+      expect(
+        line.compareDocumentPosition(container.querySelector('[data-today-row="summary"]')!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(container.querySelector('[data-today-part="conversion-setup"]')).toBeNull();
+      // Tuesday 17 Nov on a UTC clock: Monday 16 Nov, as AI Traffic reads it.
+      expect(reads.getTrafficLedger).toHaveBeenCalledWith(
+        'b1',
+        { dateFrom: '2026-11-16T00:00:00.000Z', dateTo: '2026-11-16' },
+        { limit: 0 },
+      );
+    });
+
+    it('leaves it out when yesterday has nothing, and the set-up line shows instead', async () => {
+      reads.getTrafficLedger.mockResolvedValueOnce(parseAiLedger({ counts: {}, totals: {} }));
+      reads.readConversionSetup.mockResolvedValueOnce(setupFacts);
+      await draw();
+      expect(container.querySelector('[data-today-part="ai-revenue"]')).toBeNull();
+      expect(text('[data-today-part="conversion-setup"]')).toContain(
+        '31 AI visits in the last 7 days, 0 measured conversions',
+      );
+    });
+  });
+
+  it('leaves the playbook out once every step is done', async () => {
+    reads.getPlaybook.mockResolvedValueOnce({
+      started: true,
+      option: { key: 'rival', goal: 'comparison_visibility' },
+      recommendation: { option: 'rival', share: 0.4 },
+      day: 14,
+      complete: 14,
+      total: 14,
+      next: null,
+    });
+    await draw();
+    expect(container.querySelector('[data-today-part="playbook"]')).toBeNull();
   });
 
   it("lists the focus with why, impact, effort and steps, and opens each action's drawer", async () => {
@@ -517,7 +754,7 @@ describe('Action Center › Today', () => {
     await draw();
     expect(reads.getTodayFocus).toHaveBeenCalledWith('b1', '2026-11-10T08:00:00.000Z');
     expect(reads.markSeen).toHaveBeenCalledWith('b1', 'today');
-    expect(reads.getTodayChanges).toHaveBeenCalledWith('b1', '2026-11-10T08:00:00.000Z', []);
+    expect(reads.getTodayChanges).toHaveBeenCalledWith('b1', '2026-11-10T08:00:00.000Z', [], null);
     // setup_done comes along when Finish setting up has read by then.
     expect(track).toHaveBeenCalledWith(
       'today_viewed',
@@ -580,17 +817,70 @@ describe('Action Center › Today', () => {
   it('says where the brand stands', async () => {
     await draw();
     const stand = container.querySelector('[data-today-part="stand"]');
-    expect(stand?.textContent).toContain('53.9 +0.4 since yesterday');
-    expect(stand?.textContent).toContain('#2 of 5 brands. 6.2 points behind Northbound Roasters.');
+    // The Visibility score out of 100, ranked among the primary rivals, from the latest run (AC-02).
+    expect(stand?.textContent).toContain('Visibility score53.9/100 +0.4 since yesterday');
+    expect(stand?.textContent).toContain(
+      '#2 of 5 with your primary rivals. 6.2 points behind Northbound Roasters.',
+    );
+    expect(stand?.textContent).toMatch(/From the latest run, Nov 1[67]/);
+  });
+
+  it('dates where a paused brand stands by its last run, with no change (owner, 11 Dec 2026)', async () => {
+    fresh.value = { stale: true, paused: true, lastDataAt: '2026-10-08T03:00:00Z' };
+    fresh.day = 'Oct 8';
+    await draw();
+    const stand = container.querySelector('[data-today-part="stand"]');
+    expect(stand?.querySelector('[data-stand="stale"]')?.textContent).toBe(
+      'tracking paused · last run Oct 8',
+    );
+    expect(stand?.textContent).toContain('Visibility score53.9/100');
+    expect(stand?.textContent).not.toContain('since yesterday');
+    expect(stand?.textContent).not.toContain('From the latest run');
+    expect(text('[data-loop-step="results"]')?.trim()).toBe('5 · Results53.9/100');
+  });
+
+  it('says no new run came in for a brand with none in 36 hours', async () => {
+    fresh.value = { stale: true, paused: false, lastDataAt: '2026-10-08T03:00:00Z' };
+    fresh.day = 'Oct 8';
+    await draw();
+    const stand = container.querySelector('[data-today-part="stand"]');
+    expect(stand?.querySelector('[data-stand="stale"]')?.textContent).toBe(
+      'no new run since Oct 8',
+    );
   });
 
   it('hides only the part whose read failed', async () => {
     reads.getTodayFocus.mockRejectedValue(new Error('down'));
     reads.getTodayStanding.mockRejectedValue(new Error('down'));
     await draw();
-    expect(titles()).toEqual(['Since yesterday', 'Waiting for you', 'Finish setting up']);
+    expect(titles()).toEqual(['Waiting for you', 'Since yesterday · 3', 'Finish setting up']);
     expect(text('[data-loop-step="results"]')).toBe('5 · Results—');
     expect(text('[data-loop-step="prompts"]')).toBe('1 · Prompts12 tracked');
+  });
+
+  it('says how many shipped changes are being measured under Done, linked to Reports (Proof Engine PR 3)', async () => {
+    reads.getTodayOverview.mockResolvedValue({ ...overview, measuring: 2 });
+    await draw();
+    expect(text('[data-loop-step="done"]')).toBe('4 · Done1 this week2 changes being measured');
+    expect(container.querySelector('[data-loop-measuring]')?.getAttribute('href')).toBe(
+      '/dashboard/reports/impact',
+    );
+  });
+
+  it('says nothing more under Done with none being measured', async () => {
+    reads.getTodayOverview.mockResolvedValue({ ...overview, measuring: 0 });
+    await draw();
+    expect(text('[data-loop-step="done"]')).toBe('4 · Done1 this week');
+  });
+
+  it('says Paused for a paused brand’s prompts, not 0 tracked', async () => {
+    brandActive = false;
+    try {
+      await draw();
+      expect(text('[data-loop-step="prompts"]')).toBe('1 · PromptsPaused');
+    } finally {
+      brandActive = true;
+    }
   });
 
   it('says so when nothing is in focus', async () => {
@@ -599,26 +889,209 @@ describe('Action Center › Today', () => {
     expect(text('[data-today-part="focus"]')).toContain('Nothing to focus on right now.');
   });
 
-  it('hands a question to Chat’s side panel with Chat on, and has no box without it', async () => {
+  it('has no Ask Chat bar of its own: Ask Chat is in the header on every page', async () => {
     await draw();
-    const input = container.querySelector<HTMLInputElement>('#today-ask')!;
-    await act(async () => {
-      const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
-      setValue.call(input, 'why did my score change?');
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await act(async () => {
-      input.form?.requestSubmit();
-    });
-    expect(panel.fill).toHaveBeenCalledWith('why did my score change?');
-    expect(panel.toggle).toHaveBeenCalled();
+    expect(container.querySelector('form')).toBeNull();
+    expect(container.querySelector('input')).toBeNull();
+    expect(container.textContent).not.toContain('Ask Ansvisor');
+    expect(panel.fill).not.toHaveBeenCalled();
 
     act(() => root.unmount());
     root = createRoot(container);
     chatOn = false;
     await draw();
-    expect(container.querySelector('#today-ask')).toBeNull();
     expect(container.querySelector('[data-testid="gear"]')).toBeNull();
+  });
+
+  describe("Today's queue (development plan, item 02)", () => {
+    const queued = () => ({
+      upNext: [
+        {
+          id: 'n1',
+          action: action('n1', {
+            category: 'growth',
+            kind: 'content_opportunity',
+            payload: { title: 'Answer the decaf thread' },
+            priorityScore: 74,
+            taskTotal: 3,
+            taskCompleted: 1,
+          }),
+        },
+        {
+          id: 'n2',
+          action: action('n2', { category: 'fix', kind: 'audit_page', priorityScore: 63 }),
+        },
+      ],
+      suggestedId: 'a2',
+      more: 5,
+    });
+    const chips = () =>
+      [...container.querySelectorAll('[data-chip]')].map(
+        (chip) => `${chip.getAttribute('data-chip')} ${chip.lastElementChild?.textContent}`,
+      );
+    const focusIds = () =>
+      [...container.querySelectorAll('[data-focus-id]')].map((row) =>
+        row.getAttribute('data-focus-id'),
+      );
+    const upNextIds = () =>
+      [...container.querySelectorAll('[data-up-next-id]')].map((row) =>
+        row.getAttribute('data-up-next-id'),
+      );
+
+    it('reads what is up next after the focus, tags each action with its source, and counts the chips', async () => {
+      reads.getTodayQueue.mockResolvedValue(queued());
+      await draw();
+      expect(reads.getTodayQueue).toHaveBeenCalledWith('b1', ['a1', 'a2', 'a3']);
+      // All, then each source with an action: no Content Plan chip without one.
+      expect(chips()).toEqual(['all 5', 'lost 3', 'opportunities 1', 'site_audit 1', 'daily 1']);
+      expect(focusIds()).toEqual(['a1', 'a2', 'a3']);
+      const tags = (selector: string) =>
+        [...container.querySelectorAll(`${selector} [data-source]`)].map((tag) => tag.textContent);
+      expect(tags('[data-focus-id="a2"]')).toEqual(['Lost', 'Daily suggestion']);
+      expect(upNextIds()).toEqual(['n1', 'n2']);
+      const next = container.querySelector('[data-slot="today-up-next"]');
+      expect(next?.textContent).toContain('Up next · 2');
+      const first = container.querySelector('[data-up-next-id="n1"]');
+      expect(first?.textContent).toContain('74');
+      expect(first?.textContent).toContain('Opportunities');
+      expect(first?.textContent).toContain('1 of 3 steps done');
+      expect(first?.querySelector('a')?.textContent).toBe('Continue');
+      expect(first?.querySelector('a')?.getAttribute('href')).toBe(
+        '/dashboard/action-center/actions?action=n1',
+      );
+      expect(tags('[data-up-next-id="n2"]')).toEqual(['Site Audit']);
+      const later = container.querySelector('[data-slot="today-later"]');
+      expect(later?.textContent).toBe('Later: 5 more · Show on the Board');
+      expect(later?.getAttribute('href')).toBe('/dashboard/action-center/actions?view=board');
+    });
+
+    it('shows only the actions from a chip’s source, in the same order, and All again', async () => {
+      reads.getTodayQueue.mockResolvedValue(queued());
+      await draw();
+      const chip = (key: string) =>
+        container.querySelector<HTMLButtonElement>(`[data-chip="${key}"]`);
+      await act(async () => chip('site_audit')?.click());
+      expect(track).toHaveBeenCalledWith('today_queue_chip', { chip: 'site_audit' });
+      expect(chip('site_audit')?.getAttribute('aria-pressed')).toBe('true');
+      expect(focusIds()).toEqual([]);
+      expect(upNextIds()).toEqual(['n2']);
+      expect(container.querySelector('[data-slot="today-later"]')).toBeNull();
+
+      await act(async () => chip('daily')?.click());
+      expect(focusIds()).toEqual(['a2']);
+      expect(upNextIds()).toEqual([]);
+
+      await act(async () => chip('all')?.click());
+      expect(focusIds()).toEqual(['a1', 'a2', 'a3']);
+      expect(upNextIds()).toEqual(['n1', 'n2']);
+    });
+
+    it('shows the focus on its own when the queue can’t be read, or has nothing after it', async () => {
+      reads.getTodayQueue.mockRejectedValue(new Error('down'));
+      await draw();
+      expect(focusIds()).toEqual(['a1', 'a2', 'a3']);
+      expect(container.querySelector('[data-chip]')).toBeNull();
+      expect(container.querySelector('[data-slot="today-up-next"]')).toBeNull();
+
+      act(() => root.unmount());
+      root = createRoot(container);
+      reads.getTodayQueue.mockResolvedValue({ upNext: [], suggestedId: null, more: 0 });
+      reads.getTodayFocus.mockResolvedValue([
+        card('a1', { action: action('a1', { category: 'growth', kind: 'close_citation_gap' }) }),
+      ]);
+      await draw();
+      // No action from a source: no chips, and nothing for Later.
+      expect(focusIds()).toEqual(['a1']);
+      expect(container.querySelector('[data-chip]')).toBeNull();
+      expect(container.querySelector('[data-slot="today-later"]')).toBeNull();
+    });
+  });
+
+  describe('the summary row', () => {
+    const stand = () => text('[data-today-part="stand"]');
+
+    it('keeps both cards with nothing waiting and no score yet, and says so', async () => {
+      const none = { drafts: [], actions: [], reviews: null, ideas: null };
+      reads.getTodayWaiting.mockResolvedValue({ ...waiting, ...none });
+      reads.getTodayStanding.mockResolvedValue(null);
+      chats = [];
+      await draw();
+      expect(summaryRow()).toEqual(['waiting', 'stand']);
+      expect(text('[data-today-part="waiting"]')).toContain('Nothing is waiting for you.');
+      expect(stand()).toContain('No score yet.');
+    });
+
+    it('shows both on the demo brand, which is the normal day while read-only', async () => {
+      upgrade = {
+        isLocked: true,
+        isDemo: true,
+        reason: 'ended',
+        adminName: null,
+        openUpgrade: vi.fn(),
+      };
+      await draw();
+      expect(summaryRow()).toEqual(['waiting', 'stand']);
+      expect(stand()).toContain('#2 of 5 with your primary rivals.');
+    });
+  });
+
+  describe('while it reads', () => {
+    const pending = () => new Promise<never>(() => {});
+    const rows = (part: string) =>
+      [...container.querySelectorAll(`[data-skeleton="${part}"] > li`)].map((li) => li.className);
+
+    it('shows the normal day at its final shape before the overview is in', async () => {
+      reads.getTodayOverview.mockImplementation(pending);
+      await draw();
+      expect(titles()).toEqual([
+        "Today's focus",
+        'Waiting for you',
+        'Where you stand',
+        'Since yesterday',
+      ]);
+      expect(summaryRow()).toEqual(['waiting', 'stand']);
+      // Nothing of the normal day is read before the overview says it is one.
+      expect(reads.getTodayFocus).not.toHaveBeenCalled();
+      expect(reads.getTodayWaiting).not.toHaveBeenCalled();
+      expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('gives each part rows shaped as its answer, so nothing moves when it comes', async () => {
+      reads.getTodayOverview.mockImplementation(pending);
+      await draw();
+      expect(rows('since')).toEqual(Array(3).fill('flex items-center gap-3 border-t py-3'));
+      expect(rows('focus')).toEqual(Array(3).fill('flex items-center gap-3.5 border-t py-3.5'));
+      expect(rows('waiting')).toEqual(['flex flex-col gap-1.5']);
+      // The score's line (text-3xl) and the rank's (text-sm), at their heights.
+      const bars = container.querySelectorAll('[data-skeleton="stand"] > *');
+      expect([...bars].map((bar) => bar.className.match(/ (h-\d+) /)?.[1])).toEqual(['h-9', 'h-5']);
+    });
+
+    it('starts every part together, and shows each as soon as its own read is in', async () => {
+      let focusIn: (cards: FocusCard[]) => void = () => {};
+      reads.getTodayFocus.mockImplementation(
+        () => new Promise<FocusCard[]>((resolve) => (focusIn = resolve)),
+      );
+      await draw();
+      for (const read of [
+        reads.getTodayOverview,
+        reads.readUserBrandState,
+        reads.getTodayFocus,
+        reads.getTodayChanges,
+        reads.getTodayWaiting,
+        reads.getGettingStarted,
+        reads.getTodayStanding,
+      ]) {
+        expect(read).toHaveBeenCalledTimes(1);
+      }
+      // The focus still reads; the parts that are in show.
+      expect(container.querySelector('[data-skeleton="focus"]')).not.toBeNull();
+      expect(text('[data-today-part="since"]')).toContain('Up');
+      expect(text('[data-today-part="waiting"]')).toContain('Review 2 drafts');
+      await act(async () => focusIn([card('a1')]));
+      expect(container.querySelector('[data-skeleton="focus"]')).toBeNull();
+      expect(container.querySelector('[data-focus-id="a1"]')).not.toBeNull();
+    });
   });
 
   it('lists what waits for the person, each row with its link, and counts them in the header', async () => {
@@ -634,8 +1107,12 @@ describe('Action Center › Today', () => {
     const link = (type: string) => container.querySelector(`[data-waiting="${type}"] a`);
     expect(rows[0].textContent).toContain('An agent is waiting for your OK on “Comparison page”.');
     expect(link('agent')?.getAttribute('href')).toBe('/dashboard/chat/c1');
+    // Every draft in review, whoever wrote it, linked to Library › In review (AC-03).
+    expect(rows[1].textContent).toContain(
+      '2 drafts waiting for your review. Nothing goes live without your OK.',
+    );
     expect(link('drafts')?.textContent).toBe('Review 2 drafts');
-    expect(link('drafts')?.getAttribute('href')).toBe('/dashboard/content/library');
+    expect(link('drafts')?.getAttribute('href')).toBe('/dashboard/content/library?tab=in_review');
     expect(rows[2].textContent).toContain('Due today: Validate across AI platforms.');
     expect(link('due')?.getAttribute('href')).toBe('/dashboard/action-center/actions?action=a7');
     expect(link('review')?.getAttribute('href')).toBe('/dashboard/action-center/review');
@@ -649,7 +1126,7 @@ describe('Action Center › Today', () => {
   it('lists what broke first, "Fix this", from the menu’s own read', async () => {
     useMenuStateStore.setState({
       read: {
-        key: 'b1|traffic|count||red',
+        key: 'b1|traffic||red',
         brandId: 'b1',
         at: Date.now(),
         state: {
@@ -657,7 +1134,6 @@ describe('Action Center › Today', () => {
           newSuggestionAt: null,
           newActionAt: null,
           newOpportunityAt: null,
-          openActions: null,
           navSeen: null,
           broken: { traffic: 'searchConsole' },
         },
@@ -720,7 +1196,7 @@ describe('Action Center › Today', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('says prompts wait for a spot, with Free up a spot and, on Starter, See Growth', async () => {
+  it('says prompts wait (plan full), with Make room and, on Starter, See Growth', async () => {
     reads.getTodayWaiting.mockResolvedValue({
       ...waiting,
       prompts: { count: 3, free: 0, fits: false, plan: 'starter' },
@@ -731,10 +1207,10 @@ describe('Action Center › Today', () => {
     );
     expect(types).toEqual(['agent', 'drafts', 'due', 'review', 'prompts', 'ideas']);
     const row = container.querySelector('[data-waiting="prompts"]')!;
-    expect(row.textContent).toContain('3 prompts are waiting for a spot.');
+    expect(row.textContent).toContain('3 prompts are waiting · plan full.');
     const links = [...row.querySelectorAll('a')];
     expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['Free up a spot', '/dashboard/prompts/tracked?status=waiting&swap=1'],
+      ['Make room', '/dashboard/prompts/tracked?status=waiting&swap=1'],
       ['See Growth', '/dashboard/settings?tab=billing'],
     ]);
     await act(async () => links[1].click());
@@ -750,7 +1226,7 @@ describe('Action Center › Today', () => {
     });
     await draw();
     const row = container.querySelector('[data-waiting="prompts"]')!;
-    expect(row.textContent).toContain('1 spot free · 2 prompts wait for one.');
+    expect(row.textContent).toContain('1 prompt location free · 2 prompts wait for one.');
     expect(
       [...row.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')]),
     ).toEqual([['Track a waiting prompt', '/dashboard/prompts/tracked?status=waiting&swap=1']]);
@@ -790,10 +1266,10 @@ describe('Action Center › Today', () => {
     expect(rows[2].textContent).toContain('Morning Ritual Co.');
     // The change and its action read as two sentences, not one run-on line.
     expect(rows[1].textContent).toBe(
-      'UpFirst citation for beanbulletin.example. An action was added.',
+      'UpFirst citation for beanbulletin.example. An action was added.Why?',
     );
     expect(rows[0].textContent).toBe(
-      'UpVisibility gained for “best whole bean coffee for espresso”',
+      'UpVisibility gained for “best whole bean coffee for espresso”Why?',
     );
     const added = rows[1].querySelector('a');
     expect(added?.textContent).toBe('An action was added');
@@ -805,9 +1281,46 @@ describe('Action Center › Today', () => {
       target: 'action',
     });
     expect(text('header')).toContain('Since yesterday: 3 changes');
-    expect(reads.getTodayChanges).toHaveBeenCalledWith('b1', '2026-11-10T08:00:00.000Z', [
-      'traffic',
-    ]);
+    expect(reads.getTodayChanges).toHaveBeenCalledWith(
+      'b1',
+      '2026-11-10T08:00:00.000Z',
+      ['traffic'],
+      null,
+    );
+  });
+
+  it('reads near-identical changes as one row, with its one action and each change under Show all (AC-06)', async () => {
+    const rival = (id: string, name: string) =>
+      signal(id, {
+        category: 'competitor',
+        kind: 'competitor_leads',
+        impact: 'high',
+        actionId: 'a7',
+        previousValue: 3,
+        currentValue: 40,
+        payload: { entity: 'competitors', targets: [{ label: name }] },
+      });
+    reads.getTodayChanges.mockResolvedValue({
+      ...changes,
+      items: [rival('c1', 'Northbound'), rival('c2', 'Morning Ritual'), rival('c3', 'Bean Co')],
+      total: 3,
+    });
+    await draw();
+    const part = container.querySelector('[data-today-part="since"]')!;
+    const row = part.querySelector('[data-signal-group="competitor_leads"]')!;
+    expect(row.textContent).toContain('3 rivals are mentioned far more than you · 1 action');
+    const link = row.querySelector('a')!;
+    expect(link.textContent).toBe('1 action');
+    expect(link.getAttribute('href')).toBe('/dashboard/action-center/actions?action=a7');
+    const toggle = row.querySelector('button')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    await act(async () => toggle.click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const each = [...row.querySelectorAll('ul li')];
+    expect(each).toHaveLength(3);
+    expect(each[1].textContent).toBe(
+      'Morning Ritual is mentioned far more than you. An action was added. Why?',
+    );
   });
 
   it('names the day the window starts when it is before yesterday', async () => {
@@ -815,8 +1328,50 @@ describe('Action Center › Today', () => {
     reads.getTodayChanges.mockResolvedValue({ ...changes, since: friday.toISOString() });
     await draw();
     const day = friday.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-    expect(text('#today-since-title')).toBe(`Since ${day}`);
+    expect(text('#today-since-title')).toContain(`Since ${day} · 3`);
     expect(text('header')).toContain(`Since ${day}: 3 changes`);
+  });
+
+  it('lists the last 7 days with how often each change was seen, and reads again over a new period', async () => {
+    const kept = new Map<string, string>();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation((key, value) => {
+      kept.set(key, value);
+    });
+    reads.getTodayChanges.mockResolvedValue({
+      ...changes,
+      period: '7d',
+      defaultPeriod: '7d',
+      seen: {
+        s1: { seen: 5, runs: 5, lasting: true },
+        s2: { seen: 1, runs: 5, lasting: false },
+      },
+      standing: { score: 42.1, change: 3.2, rank: 3, rankBefore: 6 },
+    });
+    await draw();
+    const part = container.querySelector('[data-today-part="since"]')!;
+    expect(titles()).toContain('Changes in the last 7 days · 3');
+    const rows = [...part.querySelectorAll(':scope li')];
+    expect(rows[0].textContent).toContain('Seen in 5 of 5 runsLasting change');
+    expect(rows[1].textContent).toContain('Seen in 1 of 5 runs');
+    expect(rows[1].textContent).not.toContain('Lasting change');
+    expect(rows[2].textContent).not.toContain('Seen in');
+    const why = [...rows[0].querySelectorAll('a')].find((a) => a.textContent === 'Why?');
+    expect(why?.getAttribute('href')).toBe('/dashboard/action-center/signals?signal=s1');
+    expect(part.querySelector('[data-since-standing]')?.textContent).toBe(
+      '7-day average: 42.1 (+3.2)·Rank#6→#3',
+    );
+    const pressed = () =>
+      [...part.querySelectorAll('[aria-pressed="true"]')].map((b) => b.textContent);
+    expect(pressed()).toEqual(['7 days']);
+
+    reads.getTodayChanges.mockClear();
+    const month = part.querySelector<HTMLButtonElement>('[data-action="today.since.period.30d"]')!;
+    await act(async () => month.click());
+    expect(pressed()).toEqual(['30 days']);
+    expect(reads.getTodayChanges).toHaveBeenCalledWith('b1', '2026-11-10T08:00:00.000Z', [], '30d');
+    expect(kept.get('aeo:today-changes-period:b1')).toBe('30d');
+    expect(track).toHaveBeenCalledWith('today_since_period', { period: '30d' });
+    vi.mocked(Storage.prototype.setItem).mockRestore();
   });
 
   it('says a quiet day is quiet, with the score held and small moves in all signals', async () => {
@@ -838,22 +1393,66 @@ describe('Action Center › Today', () => {
       '/dashboard/action-center/signals',
     );
     expect(text('header')).toContain('Since yesterday: no big changes');
+    // No count after the title when nothing changed.
+    expect(titles()).toContain('Since yesterday');
   });
-  it('lists the next 2 set-up steps with how long each takes, and all 7 on request', async () => {
+  it('lists the next 2 set-up steps, the snippet first, with how long each takes, and all 7 on request', async () => {
     await draw();
     const part = container.querySelector('[data-today-part="setup"]')!;
     expect(part.textContent).toContain('Finish setting up5 of 7');
     const steps = () => [...part.querySelectorAll('[data-setup-step]')].map((li) => li.textContent);
     expect(steps()).toEqual([
-      'Connect Google Search Console2 min',
       'Add the AI Traffic snippet5 min',
+      'Connect Google Search Console2 min',
     ]);
+    expect(part.querySelector('[data-setup-step="snippet"] a')?.getAttribute('href')).toBe(
+      '/dashboard/traffic',
+    );
     expect(part.querySelector('[data-setup-step="gsc"] a')?.getAttribute('href')).toBe(
       '/dashboard/settings?tab=integrations',
     );
     await act(async () => button('Show all steps')?.click());
     expect(steps()).toHaveLength(7);
-    expect(steps()[5]).toBe('Connect Google AnalyticsSkipped');
+    expect(steps()[6]).toBe('Connect Google AnalyticsSkipped');
+  });
+
+  it('opens the topics and prompts steps on the Prompts page, picking the brand as they open', async () => {
+    reads.getGettingStarted.mockResolvedValue(
+      setUp({ firstVisit: true, gsc: true, topicPrompts: [3, 1] }),
+    );
+    await draw();
+    const part = container.querySelector('[data-today-part="setup"]')!;
+    const link = (key: string) =>
+      part.querySelector<HTMLAnchorElement>(`[data-setup-step="${key}"] a`)!;
+    // The next two open steps: topics and prompts.
+    expect(link('topics').getAttribute('href')).toBe('/dashboard/prompts/topics');
+    expect(link('prompts').getAttribute('href')).toBe('/dashboard/prompts/suggestions');
+    await act(async () => button('Show all steps')?.click());
+    const hrefs = [...part.querySelectorAll('[data-setup-step] a')].map((a) =>
+      a.getAttribute('href'),
+    );
+    expect(hrefs.filter((href) => href?.startsWith('/dashboard/brands/'))).toEqual([]);
+
+    // A click, here or with Ctrl/Cmd for a new tab, picks the card's brand.
+    // (jsdom doesn't navigate: the clicks stay on the page.)
+    container.addEventListener('click', (event) => event.preventDefault());
+    await act(async () => link('prompts').click());
+    expect(setActiveBrand).toHaveBeenCalledWith('b1');
+    expect(track).toHaveBeenCalledWith('today_setup_step_clicked', { step: 'prompts' });
+    setActiveBrand.mockClear();
+    // A middle click opens a new tab: it picks the brand too; a right click doesn't.
+    await act(async () => {
+      link('topics').dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    });
+    expect(setActiveBrand).not.toHaveBeenCalled();
+    await act(async () => {
+      link('topics').dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 1 }));
+    });
+    expect(setActiveBrand).toHaveBeenCalledWith('b1');
+    setActiveBrand.mockClear();
+    // A step off the Prompts page picks nothing: its page shows the brand on screen.
+    await act(async () => link('competitors').click());
+    expect(setActiveBrand).not.toHaveBeenCalled();
   });
 
   it('hides the steps for the brand when an admin or manager hides them', async () => {
@@ -889,6 +1488,102 @@ describe('Action Center › Today', () => {
     reads.getGettingStarted.mockResolvedValue(setUp({ dismissedAt: '2026-10-21T00:00:00Z' }));
     await draw();
     expect(container.querySelector('[data-today-part="setup"]')).toBeNull();
+  });
+
+  it('adds the product feed after the snippet for an online store, opening the product catalog', async () => {
+    reads.getGettingStarted.mockResolvedValue(setUp({ sellsOnline: true }));
+    await draw();
+    const part = container.querySelector('[data-today-part="setup"]')!;
+    expect(part.textContent).toContain('Finish setting up4 of 8');
+    expect([...part.querySelectorAll('[data-setup-step]')].map((li) => li.textContent)).toEqual([
+      'Add the AI Traffic snippet5 min',
+      'Add your product feed3 min',
+    ]);
+    expect(part.querySelector('[data-setup-step="feed"] a')?.getAttribute('href')).toBe(
+      '/dashboard/settings/integrations?integration=product-catalog',
+    );
+  });
+
+  describe('Getting started in the header, once the card is hidden', () => {
+    const reopen = () => container.querySelector<HTMLButtonElement>('[data-setup-reopen]');
+    const setupCard = () => container.querySelector('[data-today-part="setup"]');
+
+    it('is not there while the card shows', async () => {
+      await draw();
+      expect(setupCard()).not.toBeNull();
+      expect(reopen()).toBeNull();
+    });
+
+    it('brings back the steps an admin or manager hid, running Getting started again', async () => {
+      await draw();
+      await act(async () => button('Hide')?.click());
+      expect(setupCard()).toBeNull();
+      expect(reopen()?.textContent).toBe('Getting started · 2 steps left');
+      await act(async () => reopen()!.click());
+      expect(reads.startGettingStarted).toHaveBeenCalledWith('b1');
+      expect(reads.showCard).not.toHaveBeenCalled();
+      expect(track).toHaveBeenCalledWith('today_setup_reopened', { by: 'brand' });
+      expect(setupCard()).not.toBeNull();
+      expect(reopen()).toBeNull();
+    });
+
+    it('shows the card again for a person who hid it on an earlier visit', async () => {
+      canManage = false;
+      reads.readUserBrandState.mockResolvedValue({
+        navSeen: {},
+        focus: [],
+        hidden: { setup: null },
+      });
+      await draw();
+      expect(setupCard()).toBeNull();
+      await act(async () => reopen()!.click());
+      expect(reads.showCard).toHaveBeenCalledWith('b1', 'setup');
+      expect(reads.startGettingStarted).not.toHaveBeenCalled();
+      expect(setupCard()).not.toBeNull();
+      expect(reopen()).toBeNull();
+    });
+
+    it('runs a brand’s skipped Getting started again for an admin or manager, and reads the steps again', async () => {
+      reads.getGettingStarted
+        .mockResolvedValueOnce(setUp({ dismissedAt: '2026-10-21T00:00:00Z' }))
+        .mockResolvedValue(setUp());
+      await draw();
+      expect(setupCard()).toBeNull();
+      await act(async () => reopen()!.click());
+      expect(reads.startGettingStarted).toHaveBeenCalledWith('b1');
+      expect(reads.getGettingStarted).toHaveBeenCalledTimes(2);
+      expect(setupCard()).not.toBeNull();
+    });
+
+    it('is not offered for a brand’s skip the person can’t undo, nor with every step done', async () => {
+      canManage = false;
+      reads.getGettingStarted.mockResolvedValue(setUp({ dismissedAt: '2026-10-21T00:00:00Z' }));
+      await draw();
+      expect(reopen()).toBeNull();
+      act(() => root.unmount());
+      root = createRoot(container);
+      canManage = true;
+      reads.getGettingStarted.mockResolvedValue(
+        setUp({ gsc: true, ga: true, firstVisit: true, dismissedAt: '2026-10-21T00:00:00Z' }),
+      );
+      await draw();
+      expect(reopen()).toBeNull();
+    });
+
+    it('says so when it can’t bring the card back, and keeps the link', async () => {
+      canManage = false;
+      reads.readUserBrandState.mockResolvedValue({
+        navSeen: {},
+        focus: [],
+        hidden: { setup: null },
+      });
+      reads.showCard.mockResolvedValue({ ok: false, error: 'failed' });
+      await draw();
+      await act(async () => reopen()!.click());
+      expect(toast.error).toHaveBeenCalledWith("Couldn't show it. Try again.");
+      expect(setupCard()).toBeNull();
+      expect(reopen()).not.toBeNull();
+    });
   });
 
   it('asks an admin or manager whether to run it for a brand added beside others', async () => {
@@ -963,11 +1658,14 @@ describe('Action Center › Today', () => {
       const rows = [...container.querySelectorAll('[data-prompt-id]')].map((li) => li.textContent);
       expect(rows[0]).toBe('Best whole bean coffee for espresso?Espresso · high demand');
       expect(text('[data-today-part="worth"]')).toContain(
-        'From your website. 28 of 50 spots left on Starter.',
+        'From your website. 28 of 50 prompt locations left on Starter.',
       );
-      // No normal day's parts, and no reads for them.
+      // No normal day's parts, no summary row, and no reads for them.
+      expect(container.querySelector('[data-today-row="summary"]')).toBeNull();
       expect(reads.getTodayFocus).not.toHaveBeenCalled();
       expect(reads.getTodayStanding).not.toHaveBeenCalled();
+      expect(reads.getTodayWaiting).not.toHaveBeenCalled();
+      expect(fetch).not.toHaveBeenCalled();
       expect(track).toHaveBeenCalledWith('today_viewed', { state: 'day1' });
       expect(reads.markSeen).toHaveBeenCalledWith('b1', 'today');
     });
@@ -989,7 +1687,10 @@ describe('Action Center › Today', () => {
     it('tracks a stored suggestion, and reads the day again', async () => {
       await draw();
       await act(async () => button('Track')?.click());
-      expect(reads.acceptSuggestion).toHaveBeenCalledWith('s1');
+      expect(reads.acceptSuggestion).toHaveBeenCalledWith(
+        's1',
+        expect.objectContaining({ platforms: expect.any(Array) }),
+      );
       expect(reads.getTodayFirstDay).toHaveBeenCalledTimes(2);
     });
 
@@ -1074,6 +1775,7 @@ describe('Action Center › Today', () => {
           change: 3.5,
           rank: 2,
           of: 5,
+          set: 'top',
           neighbour: { name: 'Northbound Roasters', gap: 6.2, ahead: false },
           competitors: [],
         },
@@ -1115,10 +1817,13 @@ describe('Action Center › Today', () => {
         'Northbound Roasters still leads by 6.2 points. 3 actions are ready to close it.',
       );
       expect(text('[data-today-part="saved"]')).toContain(
-        '1 draft from your agent: The low-acid buying guide.',
+        '1 draft waiting for your review: The low-acid buying guide.',
       );
       // The focus is read-only: no Skip, no Start; "Needs a plan" opens the upgrade dialog.
       expect(button('Skip for now')).toBeUndefined();
+      // Nor Today's queue: no chips, Up next or Later while read-only.
+      expect(reads.getTodayQueue).not.toHaveBeenCalled();
+      expect(container.querySelector('[data-chip]')).toBeNull();
       await act(async () => button('Needs a plan')?.click());
       expect(openUpgrade).toHaveBeenCalledTimes(1);
       await act(async () =>
@@ -1139,6 +1844,68 @@ describe('Action Center › Today', () => {
       await draw();
       expect(titles()).toContain("Today's focus");
       expect(reads.getTodayEnded).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Open a new area, a brand's first days (topic suggestions mockup, 2026-12-11)", () => {
+    const step = () => container.querySelector('[data-today-part="new-areas"]');
+
+    it('names the catalog categories no topic covers and links to the ideas', async () => {
+      reads.getTodayNewAreas.mockResolvedValue({
+        total: 4,
+        catalog: 2,
+        names: ['School uniforms', 'Kids swimwear'],
+      });
+      await draw();
+      expect(reads.getTodayNewAreas).toHaveBeenCalledWith('b1');
+      expect(step()!.textContent).toContain('Next step');
+      expect(step()!.textContent).toContain('Open a new area');
+      expect(step()!.textContent).toContain(
+        'Your catalog has 2 categories no topic covers. Add a topic and see whether AI answers show you there too.',
+      );
+      expect(step()!.querySelector('a')?.getAttribute('href')).toBe(
+        '/dashboard/prompts/suggestions#discover-topics',
+      );
+      expect(track).toHaveBeenCalledWith('today_new_areas_shown', { catalog: true });
+    });
+
+    it('names the ideas when none is from the catalog', async () => {
+      reads.getTodayNewAreas.mockResolvedValue({
+        total: 3,
+        catalog: 0,
+        names: ['Raincoats', 'Organic cotton'],
+      });
+      await draw();
+      expect(step()!.textContent).toContain(
+        '3 topic ideas are ready, such as Raincoats, Organic cotton.',
+      );
+    });
+
+    it('hides for the person for 30 days with Not now', async () => {
+      reads.getTodayNewAreas.mockResolvedValue({ total: 1, catalog: 0, names: ['Raincoats'] });
+      await draw();
+      await act(async () =>
+        [...step()!.querySelectorAll('button')].find((b) => b.textContent === 'Not now')!.click(),
+      );
+      expect(step()).toBeNull();
+      const [brand, key, until] = reads.hideCard.mock.calls.at(-1)!;
+      expect([brand, key]).toEqual(['b1', 'new-areas']);
+      expect(
+        Date.parse(String(until instanceof Date ? until.toISOString() : until)),
+      ).toBeGreaterThan(Date.now() + 29 * 86_400_000);
+    });
+
+    it('is only for admins and managers, and not read without Prompts on the menu', async () => {
+      canManage = false;
+      await draw();
+      expect(step()).toBeNull();
+      expect(reads.getTodayNewAreas).not.toHaveBeenCalled();
+      act(() => root.unmount());
+      root = createRoot(container);
+      canManage = true;
+      hidden = new Set(['prompts']);
+      await draw();
+      expect(reads.getTodayNewAreas).not.toHaveBeenCalled();
     });
   });
 
@@ -1181,11 +1948,11 @@ describe('Action Center › Today', () => {
       reads.trackTopicPrompts.mockResolvedValue({ ok: true, added: 3, waiting: 1 });
     });
 
-    it("offers a topic on the person's Monday, under Waiting for you, with why and the spots", async () => {
+    it("offers a topic on the person's Monday, under Since yesterday, with why and the spots", async () => {
       await draw();
       expect(reads.getTodayTopic).toHaveBeenCalledWith('b1');
-      const aside = titles();
-      expect(aside.indexOf('Cold brew')).toBe(aside.indexOf('Waiting for you') + 1);
+      const parts = titles();
+      expect(parts.indexOf('Cold brew')).toBe(parts.indexOf('Since yesterday · 3') + 1);
       expect(card()!.className).toContain('border-dashed');
       expect(card()!.textContent).toContain('New area to track');
       expect(card()!.textContent).toContain(
@@ -1193,7 +1960,7 @@ describe('Action Center › Today', () => {
           'People look for it: 3 prompt ideas from your Search Console are about it. ' +
           'AI answers name Northbound Roasters and Kettle & Crate here.',
       );
-      expect(card()!.textContent).toContain('Needs 5 prompt spots · 3 left on Starter');
+      expect(card()!.textContent).toContain('Needs 5 prompt locations · 3 left on Starter');
       expect(button('Suggest 5 prompts')).toBeDefined();
       expect(track).toHaveBeenCalledWith('today_topic_card_shown', { source: 'catalog' });
     });
@@ -1255,7 +2022,7 @@ describe('Action Center › Today', () => {
       ]);
       expect(waits()).toEqual([false, false, false, true]);
       expect(card()!.textContent).toContain(
-        "1 prompt past your plan's limit will be saved as waiting for a spot",
+        "1 prompt past your plan's limit will be saved as waiting",
       );
       // One unticked: the rest fit in the 3 spots.
       await act(async () => boxes()[1].click());
@@ -1267,13 +2034,16 @@ describe('Action Center › Today', () => {
         'b1',
         'topic-9',
         ideas.map((idea) => ({ ideaId: idea.id, text: idea.text })),
+        expect.objectContaining({ platforms: expect.any(Array) }),
       );
-      expect(card()!.textContent).toContain('3 added to Cold brew, 1 waiting for a spot.');
+      expect(card()!.textContent).toContain(
+        '3 added to Cold brew, 1 waiting because your plan is full.',
+      );
       expect(card()!.querySelector('a')?.getAttribute('href')).toBe(
         '/dashboard/prompts/topics/topic-9',
       );
       expect(toast.warning).toHaveBeenCalledWith(
-        '3 added, 1 waiting for a spot',
+        '3 added, 1 waiting · plan full',
         expect.anything(),
       );
       expect(track).toHaveBeenCalledWith('prompt_saved_waiting', { path: 'topic_card', count: 1 });
@@ -1296,10 +2066,15 @@ describe('Action Center › Today', () => {
       expect(reads.writeTopicPrompts).toHaveBeenCalledWith('b1', 'topic-9');
       expect(card()!.textContent).toContain('Written just now for this topic.');
       await act(async () => button('Track 2 prompts')?.click());
-      expect(reads.trackTopicPrompts).toHaveBeenCalledWith('b1', 'topic-9', [
-        { ideaId: null, text: 'best cold brew maker' },
-        { ideaId: null, text: 'is cold brew less acidic' },
-      ]);
+      expect(reads.trackTopicPrompts).toHaveBeenCalledWith(
+        'b1',
+        'topic-9',
+        [
+          { ideaId: null, text: 'best cold brew maker' },
+          { ideaId: null, text: 'is cold brew less acidic' },
+        ],
+        expect.objectContaining({ platforms: expect.any(Array) }),
+      );
       expect(card()!.textContent).toContain('2 prompts added to Cold brew.');
       expect(toast.warning).not.toHaveBeenCalled();
     });
@@ -1321,6 +2096,46 @@ describe('Action Center › Today', () => {
       await act(async () => button('Try again')?.click());
       expect(reads.writeTopicPrompts).toHaveBeenCalledTimes(2);
       expect(button('Track 1 prompt')).toBeDefined();
+    });
+  });
+  describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
+    const view = () => chatPage.mock.lastCall![0].view;
+
+    it("sends each part's rows once it has read, by the code each shows, with its part", async () => {
+      reads.getTodayFocus.mockResolvedValue([
+        card('a1', { action: action('a1', { brandNo: 4 }) }),
+        card('a2', { action: action('a2', { brandNo: 12 }) }),
+      ]);
+      reads.getTodayChanges.mockResolvedValue({
+        ...changes,
+        items: [signal('s1', { brandNo: 7 }), signal('s2')],
+      });
+      await draw();
+      const page = chatPage.mock.lastCall![0];
+      expect(page.pageName).toBe('Today');
+      // Focus by AC code, Since yesterday by S- code (else its id), Waiting's draft by id and its
+      // due action by code; an agent's run, reviews and ideas carry no ref a read takes.
+      expect(view().rows.map((row: { ref: string }) => row.ref)).toEqual([
+        'AC-04',
+        'AC-12',
+        'S-07',
+        's2',
+        'd1',
+        'AC-1',
+      ]);
+      expect(view().rows[0].label).toMatch(/^Today's focus: /);
+      expect(view().rows[2].label).toMatch(/^Since yesterday: /);
+      expect(view().rows[4]).toEqual({ ref: 'd1', label: 'Waiting for you: Low-acid guide' });
+      // A page of parts, not one list: no count.
+      expect(view()).not.toHaveProperty('total');
+    });
+
+    it('sends no rows while its parts read, and none of another brand', async () => {
+      reads.getTodayFocus.mockReturnValue(new Promise(() => {}));
+      reads.getTodayChanges.mockReturnValue(new Promise(() => {}));
+      reads.getTodayWaiting.mockReturnValue(new Promise(() => {}));
+      await draw();
+      expect(view()).toEqual({});
     });
   });
 });

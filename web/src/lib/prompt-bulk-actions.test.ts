@@ -19,6 +19,23 @@ import {
   toggleAll,
 } from './prompt-bulk-actions';
 import type { PromptSuggestionOutcome } from '@/lib/content-job';
+import { createTranslator } from 'next-intl';
+import messages from '../../messages/en.json';
+import trMessages from '../../messages/tr.json';
+import type { BulkWords } from './prompt-bulk-actions';
+
+const wordsIn = (m: typeof messages): BulkWords => {
+  const t = createTranslator({ locale: 'en', messages: m, namespace: 'prompts.outcomes.bulk' });
+  return (key, values) => t(key as never, values as never);
+};
+const words = wordsIn(messages);
+const block = (
+  count: number,
+  usage: ContentUsage | null,
+  opts: { unavailable?: boolean; isLocked?: boolean } = {},
+) => bulkSuggestBlock(count, usage, opts, words);
+const summary = (tally: Parameters<typeof bulkSuggestSummary>[0]) =>
+  bulkSuggestSummary(tally, words);
 
 const usage = (remaining: number, perRequest = 3, limit = 10): ContentUsage => ({
   plan: 'starter',
@@ -47,36 +64,34 @@ describe('selecting the page', () => {
 
 describe('bulkSuggestBlock', () => {
   test('allows up to what one "+ New" request may ask for', () => {
-    expect(bulkSuggestBlock(3, usage(10))).toBeNull();
-    expect(bulkSuggestBlock(4, usage(10))).toBe('Select up to 3 to suggest content');
+    expect(block(3, usage(10))).toBeNull();
+    expect(block(4, usage(10))).toBe('Select up to 3 to suggest content');
   });
 
   test('never more than is left of the month', () => {
-    expect(bulkSuggestBlock(2, usage(1))).toBe('Select up to 1 to suggest content');
-    expect(bulkSuggestBlock(1, usage(0))).toBe('Monthly limit reached');
+    expect(block(2, usage(1))).toBe('Select up to 1 to suggest content');
+    expect(block(1, usage(0))).toBe('Monthly limit reached');
   });
 
   test('an unlimited plan still takes the per-request cap', () => {
-    expect(bulkSuggestBlock(5, usage(-1, 5, -1))).toBeNull();
-    expect(bulkSuggestBlock(6, usage(-1, 5, -1))).toBe('Select up to 5 to suggest content');
+    expect(block(5, usage(-1, 5, -1))).toBeNull();
+    expect(block(6, usage(-1, 5, -1))).toBe('Select up to 5 to suggest content');
   });
 
   test('never blocks without an active plan: 0 of 0 is no plan, and the click opens its dialog', () => {
-    expect(bulkSuggestBlock(1, { ...usage(0, 0, 0), noPlan: true })).toBeNull();
+    expect(block(1, { ...usage(0, 0, 0), noPlan: true })).toBeNull();
     // A read-only workspace reads the same, marked or not.
-    expect(bulkSuggestBlock(1, usage(0, 0, 0), { isLocked: true })).toBeNull();
-    expect(bulkSuggestBlock(1, usage(0, 0, 0))).toBe('Monthly limit reached');
+    expect(block(1, usage(0, 0, 0), { isLocked: true })).toBeNull();
+    expect(block(1, usage(0, 0, 0))).toBe('Monthly limit reached');
   });
 
   test('waits for the quota before asking for anything', () => {
-    expect(bulkSuggestBlock(1, null)).toBe('Checking your content quota…');
+    expect(block(1, null)).toBe('Checking your content quota…');
   });
 
   test("falls back to the smallest cap when the quota can't be read", () => {
-    expect(bulkSuggestBlock(3, null, { unavailable: true })).toBeNull();
-    expect(bulkSuggestBlock(4, null, { unavailable: true })).toBe(
-      'Select up to 3 to suggest content',
-    );
+    expect(block(3, null, { unavailable: true })).toBeNull();
+    expect(block(4, null, { unavailable: true })).toBe('Select up to 3 to suggest content');
   });
 });
 
@@ -89,7 +104,7 @@ describe('bulkSuggestSummary', () => {
 
   test('leads with what was written and lists the rest', () => {
     expect(
-      bulkSuggestSummary(
+      summary(
         run(
           { kind: 'created', opportunityId: 'o1' },
           { kind: 'created', opportunityId: 'o2' },
@@ -106,7 +121,7 @@ describe('bulkSuggestSummary', () => {
 
   test('says when every prompt already had one', () => {
     expect(
-      bulkSuggestSummary(
+      summary(
         run({ kind: 'existing', opportunityId: 'o1' }, { kind: 'existing', opportunityId: 'o2' }),
       ),
     ).toMatchObject({ tone: 'info', title: 'These prompts already have content suggestions' });
@@ -116,7 +131,7 @@ describe('bulkSuggestSummary', () => {
     const tally = emptyTally(3);
     tallyOutcome(tally, { kind: 'created', opportunityId: 'o1' });
     tallyOutcome(tally, { kind: 'limited' });
-    expect(bulkSuggestSummary(tally)).toEqual({
+    expect(summary(tally)).toEqual({
       tone: 'success',
       title: '1 content suggestion created',
       description: 'Monthly limit reached · 2 not started',
@@ -126,7 +141,7 @@ describe('bulkSuggestSummary', () => {
   test('reports a limit hit before anything as an error', () => {
     const tally = emptyTally(2);
     tallyOutcome(tally, { kind: 'limited' });
-    expect(bulkSuggestSummary(tally)).toMatchObject({
+    expect(summary(tally)).toMatchObject({
       tone: 'error',
       title: 'Monthly content limit reached.',
     });
@@ -134,7 +149,7 @@ describe('bulkSuggestSummary', () => {
 
   test('reports a run where everything failed as an error', () => {
     expect(
-      bulkSuggestSummary(run({ kind: 'failed', message: 'x' }, { kind: 'failed', message: null })),
+      summary(run({ kind: 'failed', message: 'x' }, { kind: 'failed', message: null })),
     ).toEqual({
       tone: 'error',
       title: "Couldn't write content suggestions",
@@ -143,7 +158,7 @@ describe('bulkSuggestSummary', () => {
   });
 
   test('keeps jobs still being written apart from failures', () => {
-    expect(bulkSuggestSummary(run({ kind: 'timeout' }, { kind: 'nothing' }))).toEqual({
+    expect(summary(run({ kind: 'timeout' }, { kind: 'nothing' }))).toEqual({
       tone: 'info',
       title: 'No new content suggestions',
       description: '1 needs tracked answers and a prompt group first · 1 still being written',
@@ -174,12 +189,12 @@ describe('runInTurn', () => {
       return item === 1 ? { kind: 'created', opportunityId: 'o1' } : stop;
     });
     expect(seen).toEqual([1, 2]);
-    expect(bulkSuggestSummary(tally).description).toBe(
+    expect(summary(tally).description).toBe(
       stop.kind === 'limited'
         ? 'Monthly limit reached · 2 not started'
         : '1 still being written · 1 not started',
     );
-    expect(bulkSuggestSummary({ ...tally, created: [] }).title).toBe(title);
+    expect(summary({ ...tally, created: [] }).title).toBe(title);
   });
 });
 
@@ -264,5 +279,20 @@ describe('deleteInBatches', () => {
     });
     expect(calls).toBe(0);
     expect(result).toEqual({ deletedIds: [], keptIds: [], failed: false });
+  });
+});
+
+describe('the bar’s words in the person’s language (UX-17)', () => {
+  test('come from the messages, not English in the code', () => {
+    const tr = wordsIn(trMessages as unknown as typeof messages);
+    const tally = emptyTally(2);
+    tallyOutcome(tally, { kind: 'created', opportunityId: 'o1' });
+    tallyOutcome(tally, { kind: 'failed', message: null });
+    expect(bulkSuggestSummary(tally, tr)).toEqual({
+      tone: 'success',
+      title: '1 içerik önerisi oluşturuldu',
+      description: '1 tanesi başarısız oldu',
+    });
+    expect(bulkSuggestBlock(4, usage(10), {}, tr)).toBe('İçerik önermek için en fazla 3 seçin');
   });
 });

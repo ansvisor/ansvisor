@@ -114,7 +114,7 @@ describe('PromptLimitDialog', () => {
     expect(dialog().textContent).toContain('Prompt limit reached · 50 of 50');
     expect(dialog().textContent).toContain('Saved, but not tracked yet');
     expect(dialog().textContent).toContain(
-      '“Best cold brew concentrate for home” is in Tracked Prompts as Waiting for a spot. Your Starter plan tracks up to 50 prompt locations, and all 50 are in use. To track it, pause a prompt you need less, or move to a bigger plan.',
+      '“Best cold brew concentrate for home” is in Tracked Prompts as Waiting · plan full. Your Starter plan tracks up to 50 prompt locations, and all 50 are in use. To track it, pause a prompt you need less, or move to a bigger plan.',
     );
     expect(analytics.track).toHaveBeenCalledWith('upgrade_wall_shown', {
       feature: 'max_prompts',
@@ -167,8 +167,10 @@ describe('PromptLimitDialog', () => {
     swap.swapPrompts.mockResolvedValue({ ok: true, prompt: { id: 'w' }, paused: 2 });
     await open();
     expect(dialog().textContent).toContain('and 49 are in use.');
-    expect(dialog().textContent).toContain("It's tracked in 3 locations, so it needs 3 spots.");
-    expect(dialog().textContent).toContain('pick enough to free 2 spots');
+    expect(dialog().textContent).toContain(
+      "It's tracked in 3 locations, so it needs 3 prompt locations.",
+    );
+    expect(dialog().textContent).toContain('pick enough to free 2 prompt locations');
     expect(input('ethical').type).toBe('checkbox');
     expect(rows().filter((row) => row.querySelector('input')!.checked)).toHaveLength(2);
 
@@ -197,7 +199,7 @@ describe('PromptLimitDialog', () => {
     expect(swap.getSwapOptions).toHaveBeenCalledTimes(2);
   });
 
-  it('offers Starter Growth in billing, and anyone else Contact us, beside Keep it waiting', async () => {
+  it('offers Starter Growth, Growth more tracking and Enterprise Contact us, beside Keep it waiting', async () => {
     await open();
     const growth = [...dialog().querySelectorAll('a')].find((a) =>
       a.textContent?.includes('See Growth'),
@@ -215,8 +217,21 @@ describe('PromptLimitDialog', () => {
       options({ plan: { id: 'growth', name: 'Growth', max: 200, used: 200 } }),
     );
     await open();
-    expect(dialog().textContent).toContain('or contact us to raise your limit.');
+    expect(dialog().textContent).toContain('or add more tracking to your plan.');
     expect(dialog().textContent).not.toContain('See Growth');
+    const more = dialog().querySelector('a')!;
+    expect(more.textContent).toBe('Add more tracking');
+    expect(more.getAttribute('href')).toBe('/dashboard/settings/billing?add=tracking#plan-add-ons');
+    await act(async () => more.click());
+    expect(analytics.track).toHaveBeenCalledWith('add_on_entry', { source: 'dialog' });
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    swap.getSwapOptions.mockResolvedValue(
+      options({ plan: { id: 'enterprise', name: 'Enterprise', max: 1000, used: 1000 } }),
+    );
+    await open();
+    expect(dialog().textContent).toContain('or contact us to raise your limit.');
     expect(dialog().querySelector('a')?.textContent).toBe('Contact us');
   });
 
@@ -226,7 +241,7 @@ describe('PromptLimitDialog', () => {
     );
     swap.swapPrompts.mockResolvedValue({ ok: true, prompt: { id: 'w' }, paused: 0 });
     await open();
-    expect(dialog().textContent).toContain("There's a spot for it now");
+    expect(dialog().textContent).toContain('A prompt location is free for it now');
     expect(rows()).toHaveLength(0);
     await act(async () => button('Track it')!.click());
     expect(swap.swapPrompts).toHaveBeenCalledWith('w', []);
@@ -238,7 +253,7 @@ describe('PromptLimitDialog', () => {
       options({ prompt: { ...options().prompt, waiting: false } }),
     );
     await open();
-    expect(dialog().textContent).toContain('No spot free to resume it');
+    expect(dialog().textContent).toContain("Your plan is full, so it can't resume");
     expect(dialog().textContent).toContain('“Best cold brew concentrate for home” is paused.');
     expect(button('Keep it paused')).toBeDefined();
   });

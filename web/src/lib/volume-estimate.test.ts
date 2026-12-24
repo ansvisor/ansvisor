@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setFormatLocale } from './format';
 import {
   averageEstimate,
   formatEstimateRange,
@@ -30,7 +31,7 @@ describe('promptVolumeEstimate', () => {
     expect(e).toMatchObject({ confidence: 'high', measured: 3, keywords: 3, value: 855 });
     // The quartiles 1,750–2,750 × 45%, widened to at least ±25% and rounded outwards.
     expect([e.low, e.high]).toEqual([640, 1300]);
-    expect(formatEstimateRange(e)).toBe('640–1.3k');
+    expect(formatEstimateRange(e)).toBe('640–1,300');
   });
 
   it('is medium when their middle half differs by more, and spans it', () => {
@@ -39,7 +40,7 @@ describe('promptVolumeEstimate', () => {
     expect(e.confidence).toBe('medium');
     // 540–2,700 × 45%, kept within ½× to 2× of 900.
     expect([e.low, e.high]).toEqual([540, 1800]);
-    expect(formatEstimateRange(e)).toBe('540–1.8k');
+    expect(formatEstimateRange(e)).toBe('540–1,800');
   });
 
   it('reads past one broad head term, which the median already ignores', () => {
@@ -95,7 +96,7 @@ describe('sumEstimates', () => {
       count: 2,
       byConfidence: { high: 1, medium: 1, low: 0 },
     });
-    expect(formatEstimateRange(total)).toBe('1.2–3.1k');
+    expect(formatEstimateRange(total)).toBe('1,180–3,100');
   });
 
   it('is as confident as most of its volume', () => {
@@ -125,7 +126,7 @@ describe('keywordVolumeEstimate', () => {
   it("is medium, ±25%, from one keyword's measured volume", () => {
     const e = keywordVolumeEstimate(22_200, 0.45, '2026-10-10T19:28:41Z', NOW);
     expect(e).toMatchObject({ basis: 'keyword', value: 9990, confidence: 'medium', measured: 1 });
-    expect(formatEstimateRange(e)).toBe('7.4–13k');
+    expect(formatEstimateRange(e)).toBe('7,400–13,000');
   });
 
   it('is low with no volume, or over six months old', () => {
@@ -141,6 +142,58 @@ describe('guessedVolumeEstimate', () => {
   it("is always low, half to twice an AI's guess", () => {
     const e = guessedVolumeEstimate(1200, '2026-10-22T08:00:00Z');
     expect(e).toMatchObject({ basis: 'guess', confidence: 'low', low: 600, high: 2400 });
-    expect(formatEstimateRange(e)).toBe('600–2.4k');
+    expect(formatEstimateRange(e)).toBe('600–2,400');
+  });
+});
+
+describe('formatEstimateRange in full numbers', () => {
+  afterEach(() => setFormatLocale('en'));
+
+  it('writes thousands out in full in Turkish, never "B"', () => {
+    setFormatLocale('tr');
+    expect(formatEstimateRange({ low: 1600, high: 6200 })).toBe('1.600–6.200');
+    expect(formatEstimateRange({ low: 6200, high: 95_000 })).toBe('6.200–95.000');
+  });
+
+  it('does the same in English and goes compact from a million', () => {
+    setFormatLocale('en');
+    expect(formatEstimateRange({ low: 1600, high: 6200 })).toBe('1,600–6,200');
+    expect(formatEstimateRange({ low: 800_000, high: 1_200_000 })).toBe('800k–1.2M');
+    setFormatLocale('tr');
+    expect(formatEstimateRange({ low: 1_200_000, high: 2_500_000 })).toMatch(/Mn|Mio|milyon/i);
+  });
+});
+
+describe('formatEstimateRange, compact (Prompts › Volumes)', () => {
+  afterEach(() => setFormatLocale('en'));
+
+  it('writes both ends short, each with its unit, as the chart axis does', () => {
+    setFormatLocale('en');
+    expect(formatEstimateRange({ low: 78_967, high: 212_346 }, { compact: true })).toBe(
+      '79k–212.3k',
+    );
+    expect(formatEstimateRange({ low: 1_300, high: 3_600 }, { compact: true })).toBe('1.3k–3.6k');
+    expect(formatEstimateRange({ low: 640, high: 1_300 }, { compact: true })).toBe('640–1.3k');
+    expect(formatEstimateRange({ low: 800_000, high: 1_200_000 }, { compact: true })).toBe(
+      '800k–1.2M',
+    );
+  });
+
+  it('uses the language’s own short form: "B" for bin in Turkish', () => {
+    setFormatLocale('tr');
+    expect(formatEstimateRange({ low: 78_967, high: 212_346 }, { compact: true })).toMatch(
+      /^79\sB–212,3\sB$/,
+    );
+  });
+
+  it('writes one number when both ends read the same, and 0 for nothing', () => {
+    setFormatLocale('en');
+    expect(formatEstimateRange({ low: 1_010, high: 1_040 }, { compact: true })).toBe('1k');
+    expect(formatEstimateRange({ low: 0, high: 0 }, { compact: true })).toBe('0');
+  });
+
+  it('leaves the default in full numbers', () => {
+    setFormatLocale('en');
+    expect(formatEstimateRange({ low: 78_967, high: 212_346 })).toBe('78,967–212,346');
   });
 });

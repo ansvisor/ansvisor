@@ -17,8 +17,7 @@
 
 import { NoObjectGeneratedError, generateObject } from 'ai';
 import supabaseAdmin from '../../../config/supabase.js';
-import { isCloud } from '../../../config/plans.js';
-import { ACTIVE_SUBSCRIPTION_STATUSES } from '../../active-subscriptions.js';
+import { onlyTrackedBrands, trackedBrandColumns } from '../../active-subscriptions.js';
 import { logger } from '../../logger.js';
 import { resolveModel } from '../../ai-provider.js';
 import { withRetry } from '../../retry.js';
@@ -43,6 +42,8 @@ import {
   taskProblems,
 } from './quality.js';
 import { buildRetryPrompt, buildTaskWriterPrompt, taskWriterSchema } from './prompt.js';
+import { recordJobUnits } from '../../automation-jobs.js';
+import { sweepBudgetCheck } from '../../sweep-ai-budget.js';
 
 /** Whether this deployment writes tasks at all. */
 export function isTaskWriterEnabled() {
@@ -131,10 +132,12 @@ async function loadAction(actionId) {
   if (error) throw new Error(error.message);
   if (!action) throw new TaskWriterError('not_found', 'Action not found', 404);
 
-  const [brandRes, domainsRes, signalsRes, definitions] = await Promise.all([
+  const [brandRes, domainsRes, signalsRes, definitions, removedPrompts] = await Promise.all([
     supabaseAdmin
       .from('brands')
-      .select('id, name, description, organization_id, site_type, industry, shopping_mode_enabled')
+      .select(
+        'id, name, description, organization_id, site_type, industry, shopping_mode_enabled, language',
+      )
       .eq('id', action.brand_id)
       .single(),
     supabaseAdmin.from('brand_domains').select('domain').eq('brand_id', action.brand_id),
@@ -144,6 +147,7 @@ async function loadAction(actionId) {
       .eq('brand_id', action.brand_id)
       .eq('action_signals.action_id', actionId),
     loadDefinitions(),
+    loadRemovedPrompts(actionId),
   ]);
   if (brandRes.error) throw new Error(brandRes.error.message);
   if (signalsRes.error) throw new Error(signalsRes.error.message);
@@ -160,7 +164,24 @@ async function loadAction(actionId) {
     domains: (domainsRes.data ?? []).map((row) => row.domain),
     signals: supporting.length > 0 ? supporting : all,
     name: definition?.name ?? action.kind,
+    removedPrompts,
   };
+}
+
+/**
+ * The prompts deleted or paused since the action was created (action_entities,
+ * 00244), by id and by text: its tasks are written about the ones left
+ * (AC-13). Keyed by the action already loaded; none when the list can't be read.
+ */
+async function loadRemovedPrompts(actionId) {
+  const { data, error } = await supabaseAdmin
+    .from('action_entities')
+    .select('entity_key, label')
+    .eq('action_id', actionId)
+    .eq('entity_type', 'prompts')
+    .not('removed_at', 'is', null);
+  if (error) return new Set();
+  return new Set((data ?? []).flatMap((row) => [row.entity_key, row.label]).filter(Boolean));
 }
 
 /**
@@ -260,23 +281,46 @@ export async function writeTasksForAction(
   actionId,
   { trigger = 'auto', userId = null, dryRun = false, now = new Date() } = {},
 ) {
-  const { action, brand, domains, signals, name } = await loadAction(actionId);
+  const { action, brand, domains, signals, name, removedPrompts } = await loadAction(actionId);
   if (SENT_KINDS.has(action.kind)) {
     throw new TaskWriterError('sent', 'This action carries the tasks it was sent with.');
   }
   if (CLOSED.has(action.status)) throw new TaskWriterError('closed', 'This action is closed.');
-  if (dryRun) return compose({ action, brand, domains, signals, name, dryRun, now });
+  if (dryRun) {
+    return compose({ action, brand, domains, signals, name, removedPrompts, dryRun, now });
+  }
 
   await claim(actionId, now);
   try {
-    return await compose({ action, brand, domains, signals, name, trigger, userId, now });
+    return await compose({
+      action,
+      brand,
+      domains,
+      signals,
+      name,
+      removedPrompts,
+      trigger,
+      userId,
+      now,
+    });
   } finally {
     await release(actionId);
   }
 }
 
 /** The writing itself, once the action is this writer's. */
-async function compose({ action, brand, domains, signals, name, trigger, userId, dryRun, now }) {
+async function compose({
+  action,
+  brand,
+  domains,
+  signals,
+  name,
+  removedPrompts,
+  trigger,
+  userId,
+  dryRun,
+  now,
+}) {
   const actionId = action.id;
   if (!dryRun && trigger === 'auto') {
     // The night leaves alone a plan someone is already working through.
@@ -291,7 +335,7 @@ async function compose({ action, brand, domains, signals, name, trigger, userId,
     }
   }
 
-  const evidence = buildEvidence(signals, { domains });
+  const evidence = buildEvidence(signals, { domains, removedPrompts });
   if (!hasTargets(evidence)) {
     if (!dryRun) await markWritten(actionId, now);
     return { status: 'skipped', reason: 'no_targets', costUsd: 0 };
@@ -329,6 +373,8 @@ async function compose({ action, brand, domains, signals, name, trigger, userId,
         name: brand.name,
         description: brand.description,
         domains,
+        // Its tasks are written, and stored, in the brand's language.
+        language: brand.language,
         // The kind of site, chosen, detected or guessed: tasks speak its language.
         siteType: siteTypeOf({
           siteType: brand.site_type,
@@ -517,26 +563,34 @@ const SWEEP_LIMIT = 20;
 /**
  * Write the tasks of recent actions that have none written yet. Runs after
  * a brand's signal pass and once a day for the ones it missed. An
- * organization whose budget is spent is skipped for the rest of the sweep.
- * On the cloud, only for organizations still on a plan (2026-10-27):
- * filtered in the query, so the actions of one whose plan ended can't take
- * the sweep's places, each one only to be refused its budget.
+ * organization whose AI budget is already used up is skipped before any
+ * action is read (`budgetSpent`, once per organization a sweep); one whose
+ * budget runs out during the sweep, for the rest of it. So is one whose
+ * Action Center job staff turned off or capped a month (scale plan PR 6);
+ * the tasks written count toward the cap.
+ * Only for tracked brands (onlyTrackedBrands): on the cloud, of
+ * organizations still on a plan (2026-10-27); never a demo brand's actions
+ * (00380), which are sample data; never a paused brand's (2026-12-12).
+ * Filtered in the query, so the actions of a brand nothing may run for
+ * can't take the sweep's places, each one only to be refused its budget.
  *
  * @param {{ brandId?: string, now?: Date, limit?: number }} [options]
  */
-export async function sweepActionTasks({ brandId, now = new Date(), limit = SWEEP_LIMIT } = {}) {
+export async function sweepActionTasks({
+  brandId,
+  now = new Date(),
+  limit = SWEEP_LIMIT,
+  budgetSpent = sweepBudgetCheck('[task-writer]', { job: 'action_center' }),
+  record = recordJobUnits,
+} = {}) {
   if (!isTaskWriterEnabled()) return { skipped: 'disabled' };
-  // Never a demo brand's actions (00380): they are sample data.
-  let query = supabaseAdmin.from('actions');
-  query = isCloud()
-    ? query
-        .select(
-          'id, brand_id, kind, status, brands!inner(is_demo, organizations!inner(subscription_status))',
-        )
-        .in('brands.organizations.subscription_status', ACTIVE_SUBSCRIPTION_STATUSES)
-    : query.select('id, brand_id, kind, status, brands!inner(is_demo)');
-  query = query
-    .eq('brands.is_demo', false)
+  let query = onlyTrackedBrands(
+    supabaseAdmin
+      .from('actions')
+      .select(
+        `id, brand_id, kind, status, brands!inner(organization_id, ${trackedBrandColumns()})`,
+      ),
+  )
     .is('tasks_generated_at', null)
     .gte('created_at', new Date(now.getTime() - SWEEP_WINDOW_MS).toISOString())
     .not('status', 'in', '("completed","dismissed")')
@@ -551,10 +605,17 @@ export async function sweepActionTasks({ brandId, now = new Date(), limit = SWEE
   const outcome = { written: 0, skipped: 0, failed: 0 };
   for (const action of actions ?? []) {
     if (spent.has(action.brand_id)) continue;
+    if (await budgetSpent(action.brands?.organization_id)) {
+      spent.add(action.brand_id);
+      outcome.skipped += 1;
+      continue;
+    }
     try {
       const result = await writeTasksForAction(action.id, { trigger: 'auto', now });
-      if (result.status === 'written') outcome.written += 1;
-      else outcome.skipped += 1;
+      if (result.status === 'written') {
+        outcome.written += 1;
+        await record(action.brands?.organization_id, 'action_center', result.tasks?.length ?? 1);
+      } else outcome.skipped += 1;
     } catch (err) {
       if (err instanceof PlanLimitError) {
         spent.add(action.brand_id);

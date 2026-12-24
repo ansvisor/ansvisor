@@ -101,25 +101,20 @@ API directly from this skill (that's a different skill).
 - Sentiment is measured for the **brand only**. Competitors have
   mentions and co-mentions, not a tone.
 
-**AI search volumes** (from `get_prompt_volumes`):
+**Demand** (from `get_prompt_volumes`):
 
-- `est_ai_volume` is an **estimate**, not a measurement: AI engines
-  publish no search volumes (`volume_type` is always `"estimate"`). It
-  is the prompt's Google volume (the median of its keywords' volumes)
-  × the share of Google searches that now get an AI answer
-  (`ai_volume_multiplier`).
-- Quote its range, `est_ai_volume_low`–`est_ai_volume_high`, and say
-  "estimated": "3.3–8.2k AI searches a month, estimated", never "5,400
-  searches". Add `volume_confidence` when it isn't `high`.
-- `volume_confidence` is `high` when at least three keywords were
-  measured and agree, `medium` with two or more that roughly agree,
-  and `low` otherwise. It drops one level once the volumes are over six
-  months old (`fetched_at`). Don't rank prompts on a `low` number alone:
-  the dashboard shows them in grey and sorts them after the others.
-- A content opportunity's `source_data.estAiVolume` is the sum of its
-  prompts' estimates kept when it was made or last updated: an
-  estimate, possibly out of date. For its demand now, read its prompts'
-  rows in `get_prompt_volumes`.
+- Each prompt's `demand` is **High**, **Medium** or **Low**, from the
+  bars the dashboard's Tracked Prompts shows: its keywords' monthly
+  Google searches added up and ranked among the brand's active prompts
+  in fifths (4 or 5 bars High, 2 or 3 Medium, fewer Low).
+  `measured_demand` (Search Console, Google Trends, People Also Ask,
+  YouTube) doesn't change it. `null` means not enough data yet.
+- AI engines publish no search volumes, so there is no number of AI
+  searches to quote: never state, estimate or work one out. Say "High
+  demand", never "5,400 searches".
+- Prompt suggestions (`list_prompt_suggestions`) carry a `demand`
+  level among the pending suggestions, from an AI guess: call it rough
+  until the prompt is tracked.
 
 ## Tools available (from the Ansvisor MCP server)
 
@@ -146,7 +141,8 @@ timestamps (`date_from` / `date_to`).
 - **`list_citations`** — which domains and URLs AI cites alongside the
   brand, classified by source type (news, review, owned, social, forum,
   competitor, you). Filter with `source_filter`: `all`, `owned`,
-  `competitor` or `external`.
+  `competitor` or `external`. `domains` or `urls` read the ones the
+  user names, in every source type, with the prompts citing each.
 - **`get_ai_traffic`** — visits referred by AI engines: per platform,
   top landing pages, countries. Read `tracking` first: `not_detected`
   (the tracking snippet isn't seen on the brand's site, so 0 visits
@@ -155,10 +151,35 @@ timestamps (`date_from` / `date_to`).
   the last 7 days) or `active`.
 - **`list_reports`** — the brand's saved reports, newest first: `id`,
   `title`, `template`, `date_from` / `date_to` and `created_at`.
-  `limit` (default 50, max 100).
+  `limit` (default 50, max 100). `search` (title words) or `ids` read
+  the ones the user names.
 - **`get_report`** — one saved report in full, with its stored
   `payload`. It doesn't regenerate: the numbers are its own window's,
   as they were when it was made, so don't quote them as today's.
+
+**Customers and revenue from AI**
+
+Which pages and assistants bring customers, sign-ups, orders and
+revenue. Read `get_tracking_setup` first and lead with what is missing.
+When a read says `measured: false`, say "Not measured" with its
+`next_step` and `where` (a link), never 0. Give each currency on its
+own, never added to another. Lists page by `limit` / `offset`, with
+`total`, `next_offset` and `note`.
+
+- **`get_tracking_setup`** — what the brand set up to measure
+  customers from AI visits, each item with its state and, when
+  missing, its step.
+- **`get_ai_conversions`** — conversions from AI visits by type,
+  revenue per currency, by assistant, by label and by landing page.
+- **`get_ai_converting_pages`** — Google Analytics' top converting
+  pages from AI, and which topics' answers bring buyers.
+- **`get_ai_pipeline`** — HubSpot contacts, deals and revenue from AI
+  visits (Growth and above; `plan_limit` otherwise).
+- **`list_ai_visits`** — the AI visit log, newest first; `assistant`
+  and `search` narrow it.
+- **`get_prompt_conversions`** — prompts whose answers cite pages that
+  converted: an association, always with its `label`. Never say a
+  prompt brought a sale.
 
 **Mentions & sentiment**
 
@@ -196,15 +217,16 @@ answers; no LLM is called.
   coverage audits.
 - **`list_prompts`** — tracked prompts with text, topic, platforms,
   models, regions and active flag. Filters: `topic_id`, `is_active`,
-  `limit` (default 100, max 500).
+  `limit` (default 100, max 500). `search` (words of the prompt) or
+  `ids` read the ones the user names, active and paused.
 - **`get_prompt_performance`** — per-prompt visibility, mentions,
   citations and competitor score for a window. Sort with `sort_by`
   (`visibility`, `mentions`, `citations`, `appearances`) and `order`.
-  Use for "best / worst prompt this week?".
-- **`get_prompt_volumes`** — per-prompt search demand: Google volumes,
-  `est_ai_volume` with its range (`est_ai_volume_low` / `_high`) and
-  `volume_confidence`, and competition. Use to prioritise, quoting the
-  range (see *AI search volumes* above).
+  Use for "best / worst prompt this week?". `prompt_ids` reads the
+  prompts the user names, whatever their topic.
+- **`get_prompt_volumes`** — per-prompt demand: its `demand` level
+  (High / Medium / Low), the measured signs (`measured_demand`), its
+  keywords and competition. Use to prioritise (see *Demand* above).
 - **`get_prompt_usage`** — the plan's prompt allowance, as on the
   Tracked Prompts usage cards: the brand's `active`, `paused` and
   `total` prompts, and the account's `activePrompts` across `brands`
@@ -221,12 +243,11 @@ answers; no LLM is called.
   **`accept_topic_suggestion`** / **`dismiss_topic_suggestion`** act on
   one *(writes)*.
 - **`list_prompt_suggestions`** — pending AI prompt suggestions:
-  `suggested_text`, topic, `reason`, `est_volume`, `relevance`,
+  `suggested_text`, topic, `reason`, `demand`, `relevance`,
   `generated_at` and `expires_at`, with `stale: true` when there are
-  none or all have expired. `est_volume` is an AI guess, not a
-  measurement: quote it as low confidence, likely anywhere from half to
-  twice the number. New suggestions are generated in the dashboard, not
-  over MCP.
+  none or all have expired. `demand` is High, Medium or Low among the
+  pending suggestions, from an AI guess: call it rough. New suggestions
+  are generated in the dashboard, not over MCP.
 - **`accept_prompt_suggestion`** — tracks one as a new active prompt,
   on the platforms and models of the brand's latest active prompt
   (ChatGPT when there is none) that the plan allows, in the brand's own
@@ -241,9 +262,10 @@ answers; no LLM is called.
 **Content & pages**
 
 - **`list_content_opportunities`** — content gaps ranked by opportunity
-  score. Filters: `status`, `impact`, `type`.
+  score. Filters: `status`, `impact`, `type`. `search` (title words) or
+  `ids` read the ones the user names, archived too.
 - **`get_content_opportunity`** — one gap in full, including an
-  existing brief. Its `source_data.estAiVolume` is a kept estimate.
+  existing brief. Its `source_data` has no AI search counts.
 - **`generate_content_brief`** — writes a fresh AI brief, overwriting
   the old one. Costs an LLM call *(write)*.
 - **`update_opportunity_status`** — move a gap through `new`,
@@ -270,7 +292,8 @@ accepts it.
   `published`), `method` (`create` a new page, or `optimize` the live
   page at `source_url`), `page_type`, `author` (`user` or `agent`),
   `open_suggestions` (how many wait for review) and `editor_path`.
-  Filter: `status`.
+  Filter: `status`. `search` (title words) or `ids` read the ones the
+  user names, archived too.
 - **`get_content_draft`** — one draft: `body_html`, the page as
   numbered `passages` (`locked: true` = AI answers quote it today),
   `published_url` and `published_at` (where and since when the page is
@@ -327,7 +350,8 @@ accepts it.
   it rests on; null until scored. Also impact, status and task
   progress. Filters: `status`, `category`; `sort: "updated"` lists the
   most recently updated first.
-- **`get_action`** — one action in full: priority, payload, triggering
+- **`get_action`** — one action in full: priority, payload, `affected`
+  (its prompts by name, pages, competitors and topics), triggering
   signals, tasks and events. Each task has `mode` (system, agent, human,
   human_or_agent) and `permission` (read, write, execute). Its
   `details`, when it has them, say where to act and how:
@@ -360,6 +384,9 @@ accepts it.
   - `evidence`: when it was detected, and app paths to the answers
     behind it;
   - `used_by_actions`: the actions built on it.
+
+  `codes` (`S-07`) or `ids` read the signals the user names, in every
+  status and date.
 - **`list_action_history`** — closed actions with their measured
   `outcome` (improved, mixed, no_meaningful_change, declined,
   not_measurable, pending_measurement) and before/after `results`. An
@@ -401,6 +428,13 @@ an admin can upgrade in **Settings → Billing**; keep answering with the
 instead.
 
 ## Core workflows
+
+The server also ships three MCP prompts the user can pick in their client:
+`weekly-visibility-review` (`brand`), `competitor-check` (`brand`,
+`competitor`, optional `days`) and `content-gaps` (`brand`, optional
+`days`). Each one spells out the read tools to call and the date ranges; when
+the user starts one, follow its steps, and use the workflows below for
+everything else.
 
 ### 1. Brand snapshot ("how am I doing?")
 
@@ -531,8 +565,8 @@ or any "do I have gaps" question:
    rather than inventing topics. The same goes for prompts with
    `list_prompt_suggestions` (workflow 11).
 5. `get_prompt_volumes` tells you which prompts carry real demand —
-   use it to say which gaps matter most. Quote the estimated range, and
-   lean less on `low`-confidence rows.
+   use it to say which gaps matter most: High first. A prompt with
+   `demand: null` has no level yet; don't rank it on a guess.
 6. Before suggesting new prompts, call `get_prompt_usage(brand_id)`
    to see how many slots are left. A `null` `plan.locationLimit` means
    no limit (self-hosted, or an Enterprise account whose limit isn't
@@ -672,8 +706,8 @@ When the user asks how AI describes the brand, why sentiment moved
 1. Call `list_prompt_suggestions(brand_id)`. With `stale: true` there is
    nothing current to offer: new suggestions are generated in the
    dashboard, not over MCP.
-2. Show the best few: text, topic, `reason`, and `est_volume` as a
-   rough AI guess, never as measured demand.
+2. Show the best few: text, topic, `reason`, and its `demand` level
+   as a rough AI guess, never as measured demand.
 3. Call `get_prompt_usage` first: each accepted suggestion uses one
    prompt location (see workflow 5, step 6).
 4. Act only on the suggestions the user names, after they confirm:
@@ -737,8 +771,8 @@ When the user asks how AI describes the brand, why sentiment moved
 - **Don't mix windows in the same sentence.** Pick one frame per claim.
 - **Don't quote deprecated fields.** `avgVisibility` is not the
   dashboard's Visibility number; `aiVisibilityScore` is.
-- **Don't present an AI search volume as measured.** It is an estimate:
-  give its range and say so.
+- **Don't give a number of AI searches.** AI engines publish none: give
+  the Demand level (High, Medium or Low) instead.
 - **Don't claim a citation count is good or bad in isolation.** It
   only matters relative to mentions (see scoring reference).
 - **Don't read 0 AI visits as no AI traffic.** When `get_ai_traffic`
@@ -746,6 +780,10 @@ When the user asks how AI describes the brand, why sentiment moved
   tracking snippet isn't installed instead.
 - **Don't call a write tool to "check" something.** Read tools exist
   for every write; use them.
+- **Don't call something missing because a list didn't show it.** When
+  the user names a signal code, a prompt, a domain or page, an
+  opportunity, a draft or a report, read it by that first; one in
+  `not_found` gets a plain "not found", never the closest one.
 - **Don't recommend "improve SEO" — this is not SEO.** AEO is about
   being cited inside AI-generated answers. Recommendations should be
   about content structure (definition-first paragraphs, FAQ blocks,

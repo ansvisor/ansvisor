@@ -34,12 +34,13 @@ import { z } from 'zod';
 import { openPage } from '../lib/page-open.js';
 import { PageFetchError } from '../lib/safe-fetch.js';
 import { readSkillsShSource } from '../lib/skills-sh.js';
+import { webhookSecretsMatch } from '../lib/webhook-secret.js';
 
 const router = Router();
 
 router.use((req, res, next) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
   return next();

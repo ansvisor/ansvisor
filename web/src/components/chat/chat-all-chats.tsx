@@ -1,14 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { ChatListItem, ChatListResult } from '@/lib/chat/conversations';
 import { agoOf } from '@/lib/chat/home';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
+import { useChatActions } from './chat-actions';
 import { useChatList } from './chat-list-provider';
 import { ChatDot } from './chat-dot';
 import { useNow } from './chat-inbox';
@@ -19,8 +22,9 @@ import { useChatSearch } from './chat-search';
  * All chats (CHAT-01 agentic update; CHAT-23 `allChats.*`; mockup
  * #s-allchats): every chat the person sees, under Active and Archived, with
  * a search over titles and results, the filters All · Running · Needs you ·
- * Done · Mine · Team, and Archive selected (Unarchive selected under
- * Archived) for the person's own chats. A row opens its chat.
+ * Done · Mine · Team, a header box that ticks all own chats shown, and
+ * Archive selected (Unarchive selected under Archived) for the person's own
+ * chats. A row opens its chat.
  */
 
 export type AllChatsTab = 'active' | 'archived';
@@ -82,9 +86,11 @@ export function ChatAllChats({
   const t = useTranslations('chatShell.allChats');
   const tMenu = useTranslations('chatShell.menu');
   const tActions = useTranslations('chatShell.actions');
+  const locale = intlLocaleOf(useLocale());
   const router = useRouter();
   const now = useNow();
   const { refresh: refreshMenu } = useChatList();
+  const actions = useChatActions();
   const [tab, setTab] = useState<AllChatsTab>(initialTab);
   const [filter, setFilter] = useState<AllChatsFilter>('all');
   const [query, setQuery] = useState('');
@@ -138,6 +144,15 @@ export function ChatAllChats({
     };
   }, [lists, tab]);
   const filtered = searching || filter !== 'all';
+  // Delete selected takes the person's own chats among the ones ticked.
+  const selectedOwn = useMemo(
+    () =>
+      [...lists.active, ...lists.archived, ...found.chats].filter(
+        (chat, i, all) =>
+          chat.mine && selected.has(chat.id) && all.findIndex((c) => c.id === chat.id) === i,
+      ),
+    [lists, found.chats, selected],
+  );
   const loading =
     lists.status === 'loading' || (searching && found.status === 'loading' && rows.length === 0);
 
@@ -154,6 +169,21 @@ export function ChatAllChats({
       // The address only remembers the tab; the page works without it.
     }
   };
+
+  // The header box ticks every chat of the person's own among the rows shown
+  // (after the filter and search), or clears them all once all are ticked.
+  const ownShown = rows.filter((chat) => chat.mine);
+  const tickedShown = ownShown.filter((chat) => selected.has(chat.id)).length;
+  const allShownTicked = ownShown.length > 0 && tickedShown === ownShown.length;
+  const toggleAllShown = () =>
+    setSelected((was) => {
+      const next = new Set(was);
+      for (const chat of ownShown) {
+        if (allShownTicked) next.delete(chat.id);
+        else next.add(chat.id);
+      }
+      return next;
+    });
 
   const toggle = (id: string) =>
     setSelected((was) => {
@@ -194,25 +224,46 @@ export function ChatAllChats({
     if (ago.kind === 'now') return t('ago.now');
     if (ago.kind === 'minutes') return t('ago.minutes', { minutes: ago.minutes });
     if (ago.kind === 'yesterday') return t('ago.yesterday');
-    return rowTime(iso, now);
+    return rowTime(iso, now, locale);
   };
 
   return (
     <div className="max-w-[1100px]">
       <div className="mb-3.5 flex items-center gap-3">
         <h1 className="text-2xl font-bold tracking-[-.6px]">{t('title')}</h1>
-        <div className="ml-auto flex items-center gap-2">
-          <Button
-            variant="outline"
-            data-action={
-              tab === 'active' ? 'allChats.archiveSelected' : 'allChats.unarchiveSelected'
-            }
-            disabled={selected.size === 0 || busy}
-            title={selected.size === 0 ? t('selectFirst') : undefined}
-            onClick={() => void bulk()}
-          >
-            {t(tab === 'active' ? 'archiveSelected' : 'unarchiveSelected')}
-          </Button>
+        <div className="ms-auto flex items-center gap-2">
+          <DisabledReason reason={selected.size === 0 ? t('selectFirst') : null}>
+            <Button
+              variant="outline"
+              data-action={
+                tab === 'active' ? 'allChats.archiveSelected' : 'allChats.unarchiveSelected'
+              }
+              disabled={selected.size === 0 || busy}
+              onClick={() => void bulk()}
+            >
+              {t(tab === 'active' ? 'archiveSelected' : 'unarchiveSelected')}
+            </Button>
+          </DisabledReason>
+          {actions && (
+            <DisabledReason reason={selectedOwn.length === 0 ? t('selectFirst') : null}>
+              <Button
+                variant="outline"
+                data-action="allChats.deleteSelected"
+                disabled={!selectedOwn.length || busy}
+                onClick={() =>
+                  actions.askDeleteMany(selectedOwn, {
+                    onDone: () => {
+                      setSelected(new Set());
+                      void load();
+                    },
+                  })
+                }
+                className="text-red-700 hover:text-red-700 dark:text-red-400 dark:hover:text-red-400"
+              >
+                {t('deleteSelected')}
+              </Button>
+            </DisabledReason>
+          )}
         </div>
       </div>
 
@@ -237,7 +288,7 @@ export function ChatAllChats({
           >
             {t(`tabs.${view}`)}
             {lists.status === 'ready' && (
-              <i className="ml-1 rounded-md bg-foreground/10 px-[5px] text-[11px] font-medium not-italic text-foreground/80 tabular-nums">
+              <i className="ms-1 rounded-md bg-foreground/10 px-[5px] text-[11px] font-medium not-italic text-foreground/80 tabular-nums">
                 {(view === 'active' ? lists.total : lists.archivedCount).toLocaleString('en-US')}
               </i>
             )}
@@ -271,7 +322,7 @@ export function ChatAllChats({
             >
               {t(`filters.${f}`)}
               {count > 0 && (
-                <i className="ml-1 rounded-md bg-foreground/10 px-[5px] text-[11px] font-medium not-italic text-foreground/80 tabular-nums">
+                <i className="ms-1 rounded-md bg-foreground/10 px-[5px] text-[11px] font-medium not-italic text-foreground/80 tabular-nums">
                   {count}
                 </i>
               )}
@@ -287,7 +338,21 @@ export function ChatAllChats({
             'bg-muted/50 py-2.5 text-[11px] tracking-[.3px] text-muted-foreground uppercase max-[900px]:hidden',
           )}
         >
-          <span />
+          <span>
+            {!loading && lists.status === 'ready' && ownShown.length > 0 && (
+              <input
+                type="checkbox"
+                data-action="allChats.selectAll"
+                aria-label={t('selectAll')}
+                checked={allShownTicked}
+                ref={(box) => {
+                  if (box) box.indeterminate = tickedShown > 0 && !allShownTicked;
+                }}
+                onChange={toggleAllShown}
+                className="size-3.5 accent-foreground"
+              />
+            )}
+          </span>
           <span>{t('columns.chat')}</span>
           <span>{t('columns.skill')}</span>
           <span>{t('columns.owner')}</span>
@@ -315,7 +380,7 @@ export function ChatAllChats({
         {!loading &&
           lists.status === 'ready' &&
           rows.map((chat) => {
-            const { line, tone } = chatLineOf(chat, tMenu, now ?? undefined);
+            const { line, tone } = chatLineOf(chat, tMenu, now ?? undefined, locale);
             const href = `/dashboard/chat/${chat.id}`;
             return (
               <div

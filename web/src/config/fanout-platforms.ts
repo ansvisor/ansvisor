@@ -37,6 +37,8 @@ export const FANOUT_NOT_SHARED_PLATFORMS: readonly string[] = [
   'gemini-web',
   // Copilot, asked through Bing AI Mode since 2026-11-06: no searches.
   'copilot-web',
+  // Meta AI (#2779): Bing AI Mode's answer shape, no searches.
+  'meta-ai-web',
   'claude',
   'gemini',
 ];
@@ -47,9 +49,6 @@ export const FANOUT_NOT_SHARED_PLATFORMS: readonly string[] = [
  * few answers with none is ordinary chance on a small brand.
  */
 export const FANOUT_MIN_SILENT_ANSWERS = 20;
-
-/** The API-model platforms, whose labels match a scraper's ("ChatGPT"). */
-export const API_MODEL_PLATFORMS: readonly string[] = ['claude', 'gemini', 'chatgpt'];
 
 export type FanoutSharing = 'shares' | 'not-shared' | 'unknown';
 

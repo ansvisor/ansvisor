@@ -13,6 +13,7 @@ export function mapVolumeRow(saved) {
     promptId: saved.prompt_id,
     intent: saved.intent,
     keywords: saved.keywords,
+    promptKeywords: saved.prompt_keywords ?? null,
     googleVolumes: saved.google_volumes,
     totalGoogleVolume: saved.total_google_volume,
     aiVolumeMultiplier: parseFloat(saved.ai_volume_multiplier),
@@ -74,7 +75,7 @@ async function fetchVolumesForKeywords(keywords, { locationCode, languageCode })
 /**
  * A prompt's Google volume: the median of its keywords that have any, rounded.
  *
- * The keywords are five head terms for the prompt's category
+ * The keywords are short Google searches for the prompt and its topic
  * (intent-extraction.js), and they overlap: summing them counted the same
  * searchers several times over, and one very broad term (a product name such
  * as "google gemini", 5M a month) could set the whole figure. The median keeps
@@ -145,7 +146,18 @@ export function summarizeVolumes(keywords, volumes) {
   };
 }
 
-async function saveVolumeRow(promptId, intent, keywords, summary, locationCode, languageCode) {
+/**
+ * `promptKeywords`: which of `keywords` are made of the prompt's own words
+ * (00626), or null for an analysis from before them, which the nightly sweep
+ * replaces (volume-sweep.js).
+ */
+async function saveVolumeRow(
+  promptId,
+  { intent, keywords, promptKeywords = null },
+  summary,
+  locationCode,
+  languageCode,
+) {
   const { data: saved, error: dbError } = await supabaseAdmin
     .from('prompt_volumes')
     .upsert(
@@ -153,6 +165,7 @@ async function saveVolumeRow(promptId, intent, keywords, summary, locationCode, 
         prompt_id: promptId,
         intent,
         keywords,
+        prompt_keywords: promptKeywords,
         google_volumes: summary.googleVolumes,
         total_google_volume: summary.totalGoogleVolume,
         ai_volume_multiplier: AI_VOLUME_MULTIPLIER,
@@ -170,22 +183,6 @@ async function saveVolumeRow(promptId, intent, keywords, summary, locationCode, 
 
   if (dbError) throw new Error(dbError.message);
   return saved;
-}
-
-/**
- * Single-prompt path (POST /api/volumes/analyze). One prompt is one request
- * either way, so there is nothing to batch here.
- */
-export async function fetchAndSaveVolumes(promptId, keywords, intent, locationCode, languageCode) {
-  const { volumes } = await fetchVolumesForKeywords(keywords, { locationCode, languageCode });
-  return saveVolumeRow(
-    promptId,
-    intent,
-    keywords,
-    summarizeVolumes(keywords, volumes),
-    locationCode,
-    languageCode,
-  );
 }
 
 /**
@@ -215,12 +212,11 @@ async function fetchAndStore(prepared, { locationCode, languageCode, brandId }) 
   const lookupMs = Date.now() - lookupStart;
   const writeStart = Date.now();
 
-  for (const { promptId, intent, keywords } of prepared) {
+  for (const { promptId, intent, keywords, promptKeywords } of prepared) {
     try {
       const saved = await saveVolumeRow(
         promptId,
-        intent,
-        keywords,
+        { intent, keywords, promptKeywords },
         summarizeVolumes(keywords, volumes),
         locationCode,
         languageCode,
@@ -304,7 +300,7 @@ function activePromptsQuery(setIds) {
 function existingVolumesQuery(setIds) {
   return supabaseAdmin
     .from('prompt_volumes')
-    .select('prompt_id, intent, keywords, prompts!inner(prompt_set_id)')
+    .select('prompt_id, intent, keywords, prompt_keywords, prompts!inner(prompt_set_id)')
     .in('prompts.prompt_set_id', setIds)
     .order('prompt_id', { ascending: true });
 }
@@ -316,27 +312,65 @@ function existingVolumesQuery(setIds) {
  */
 export async function getVolumeProgress(brandId) {
   const setIds = await fetchPromptSetIds(brandId);
-  if (setIds.length === 0) return { total: 0, analyzed: 0 };
+  if (setIds.length === 0) return { total: 0, analyzed: 0, outdated: 0 };
 
-  const [{ count: total }, { count: analyzed }] = await Promise.all([
+  const analyzedQuery = () =>
+    supabaseAdmin
+      .from('prompt_volumes')
+      .select('prompts!inner(prompt_set_id, is_active)', { count: 'exact', head: true })
+      .in('prompts.prompt_set_id', setIds)
+      .eq('prompts.is_active', true);
+  const [{ count: total }, { count: analyzed }, { count: outdated }] = await Promise.all([
     supabaseAdmin
       .from('prompts')
       .select('*', { count: 'exact', head: true })
       .in('prompt_set_id', setIds)
       .eq('is_active', true),
-    supabaseAdmin
-      .from('prompt_volumes')
-      .select('prompts!inner(prompt_set_id, is_active)', { count: 'exact', head: true })
-      .in('prompts.prompt_set_id', setIds)
-      .eq('prompts.is_active', true),
+    analyzedQuery(),
+    // Analyzed before the prompt's own keywords were (00626): the sweep
+    // analyzes these again.
+    analyzedQuery().is('prompt_keywords', null),
   ]);
 
-  return { total: total || 0, analyzed: analyzed || 0 };
+  return { total: total || 0, analyzed: analyzed || 0, outdated: outdated || 0 };
 }
 
+/**
+ * When the oldest of a brand's active prompts' volumes was fetched, or null
+ * when none has any: the nightly sweep (volume-sweep.js) reads the brand's
+ * volumes again once it is too old.
+ */
+export async function oldestVolumeFetch(brandId) {
+  const setIds = await fetchPromptSetIds(brandId);
+  if (setIds.length === 0) return null;
+
+  const { data, error } = await supabaseAdmin
+    .from('prompt_volumes')
+    .select('fetched_at, prompts!inner(prompt_set_id, is_active)')
+    .in('prompts.prompt_set_id', setIds)
+    .eq('prompts.is_active', true)
+    .order('fetched_at', { ascending: true })
+    .limit(1);
+
+  if (error) throw new Error(error.message);
+  return data?.[0]?.fetched_at ?? null;
+}
+
+/**
+ * `onlyMissing`: only the active prompts with no analysis. `outdated` with
+ * it: also those analyzed before the prompt's own keywords were (00626),
+ * whose keywords are made again.
+ */
 export async function analyzeBrandVolumes(
   brandId,
-  { locationCode, languageCode, force = false, onlyMissing = false, onProgress } = {},
+  {
+    locationCode,
+    languageCode,
+    force = false,
+    onlyMissing = false,
+    outdated = false,
+    onProgress,
+  } = {},
 ) {
   const { data: brand, error: brandError } = await supabaseAdmin
     .from('brands')
@@ -380,17 +414,25 @@ export async function analyzeBrandVolumes(
 
   const existingMap = {};
   const existingPromptIds = new Set();
+  const outdatedPromptIds = new Set();
 
   if (!force || onlyMissing) {
     const existingRows = await fetchAllPages(() => existingVolumesQuery(setIds));
 
     for (const row of existingRows) {
       existingPromptIds.add(row.prompt_id);
+      // An analysis from before the prompt's own keywords (00626) is made
+      // again: its keywords are its category's, not the prompt's.
+      if (!Array.isArray(row.prompt_keywords)) {
+        outdatedPromptIds.add(row.prompt_id);
+        continue;
+      }
 
       if (row.keywords?.length) {
         existingMap[row.prompt_id] = {
           intent: row.intent,
           keywords: row.keywords,
+          promptKeywords: row.prompt_keywords,
         };
       }
     }
@@ -399,7 +441,9 @@ export async function analyzeBrandVolumes(
   let promptsToAnalyze = prompts;
 
   if (onlyMissing) {
-    promptsToAnalyze = prompts.filter(({ id }) => !existingPromptIds.has(id));
+    promptsToAnalyze = prompts.filter(
+      ({ id }) => !existingPromptIds.has(id) || (outdated && outdatedPromptIds.has(id)),
+    );
   }
 
   const aiModel = resolveModel();
@@ -419,10 +463,13 @@ export async function analyzeBrandVolumes(
     try {
       const cached = existingMap[promptId];
       if (cached) {
-        prepared.push({ promptId, intent: cached.intent, keywords: cached.keywords });
+        prepared.push({ promptId, ...cached });
       } else {
-        const { intent, keywords } = await extractIntentKeywords(promptText, aiModel);
-        prepared.push({ promptId, intent, keywords });
+        const { intent, keywords, promptKeywords } = await extractIntentKeywords(
+          promptText,
+          aiModel,
+        );
+        prepared.push({ promptId, intent, keywords, promptKeywords });
       }
     } catch (err) {
       logger.error({ err, promptId }, 'keyword extraction failed for prompt');
@@ -477,7 +524,12 @@ export async function refreshBrandVolumes(brandId, { locationCode, languageCode 
   const rows = await fetchAllPages(() => existingVolumesQuery(setIds));
   const prepared = rows
     .filter((row) => row.keywords?.length)
-    .map((row) => ({ promptId: row.prompt_id, intent: row.intent, keywords: row.keywords }));
+    .map((row) => ({
+      promptId: row.prompt_id,
+      intent: row.intent,
+      keywords: row.keywords,
+      promptKeywords: row.prompt_keywords ?? null,
+    }));
 
   return fetchAndStore(prepared, {
     locationCode: resolvedLocationCode,

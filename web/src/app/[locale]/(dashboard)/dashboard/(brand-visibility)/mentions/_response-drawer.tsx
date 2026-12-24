@@ -1,5 +1,6 @@
 'use client';
 
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowUpRight, ChevronDown, Copy, ExternalLink, Send, Sparkles } from 'lucide-react';
@@ -21,7 +22,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/navigation';
 import { useUserRole } from '@/hooks/use-user-role';
 import { getMentionResponse } from '@/lib/actions/mentions';
-import { classifyDomain, extractHostname, SOURCE_CATEGORY_LABELS } from '@/lib/citations/classify';
+import { classifyDomain, extractHostname } from '@/lib/citations/classify';
 import { stripEntityMarkup } from '@/lib/entity-markup';
 import { mentionPlatformLabel } from '@/lib/mentions-headline';
 import type { MentionRow, MentionSentiment, SentimentOverride } from '@/lib/mentions-list';
@@ -104,6 +105,9 @@ export function ResponseDrawer({
 }) {
   const t = useTranslations('mentions.drawer');
   const tActions = useTranslations('mentions.actions');
+  const tCategories = useTranslations('citations.categories');
+  // No sentiment or its correction when staff turned the brand's sentiment off (00622).
+  const sentimentShown = useSentimentShown();
   // Suggesting content costs AI: admins and managers start it.
   const { canManage } = useUserRole();
   const locale = useLocale();
@@ -197,7 +201,7 @@ export function ResponseDrawer({
       >
         {row && (
           <>
-            <SheetHeader className="gap-2 border-b px-5 py-4 pr-12">
+            <SheetHeader className="gap-2 border-b px-5 py-4 pe-12">
               <SheetDescription className="flex flex-wrap items-center gap-1.5 text-foreground">
                 <span className={chip}>
                   <AIProviderAvatar
@@ -207,14 +211,16 @@ export function ResponseDrawer({
                   />
                   {row.model ? `${platform} · ${row.model}` : platform}
                 </span>
-                {row.region && <span className={chip}>{formatRegionDisplay(row.region)}</span>}
+                {row.region && (
+                  <span className={chip}>{formatRegionDisplay(row.region, locale)}</span>
+                )}
                 <span className={chip}>{when}</span>
               </SheetDescription>
               <SheetTitle className="text-base leading-snug break-words">
                 {row.promptText}
               </SheetTitle>
               <div className="flex flex-wrap items-center gap-1.5">
-                <SentimentPill sentiment={row.sentiment} />
+                {sentimentShown && <SentimentPill sentiment={row.sentiment} />}
                 {row.position !== null && (
                   <span className={chip}>
                     {row.brandsNamed
@@ -236,19 +242,21 @@ export function ResponseDrawer({
             </SheetHeader>
 
             <div className="flex-1 space-y-6 overflow-y-auto px-5 py-4">
-              <SentimentCorrection
-                key={row.id}
-                row={row}
-                override={override}
-                canCorrect={canCorrect}
-                onCorrected={(sentiment, next) => {
-                  setCorrected({ id: row.id, override: next });
-                  onSentimentChanged(row.id, sentiment);
-                }}
-              />
+              {sentimentShown && (
+                <SentimentCorrection
+                  key={row.id}
+                  row={row}
+                  override={override}
+                  canCorrect={canCorrect}
+                  onCorrected={(sentiment, next) => {
+                    setCorrected({ id: row.id, override: next });
+                    onSentimentChanged(row.id, sentiment);
+                  }}
+                />
+              )}
 
               <Section title={t('mention')}>
-                <blockquote className="rounded-md border-l-2 border-primary bg-muted/40 px-3 py-2 text-sm leading-relaxed">
+                <blockquote className="rounded-md border-s-2 border-primary bg-muted/40 px-3 py-2 text-sm leading-relaxed">
                   <Highlighted text={row.excerpt} names={names} />
                 </blockquote>
                 <p className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
@@ -286,7 +294,7 @@ export function ResponseDrawer({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="-ml-2 h-7 px-2 text-xs"
+                  className="-ms-2 h-7 px-2 text-xs"
                   aria-expanded={showResponse}
                   onClick={() => setShowResponse((v) => !v)}
                 >
@@ -358,7 +366,7 @@ export function ResponseDrawer({
                                     'border-primary/30 bg-primary/10 text-foreground',
                                 )}
                               >
-                                {SOURCE_CATEGORY_LABELS[category]}
+                                {tCategories(category)}
                               </Badge>
                             </a>
                           </li>

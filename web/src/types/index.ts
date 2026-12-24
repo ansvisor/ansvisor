@@ -1,3 +1,5 @@
+import type { FunnelStage } from '@/lib/funnel-stages';
+
 export interface Organization {
   id: string;
   name: string;
@@ -22,9 +24,17 @@ export interface Brand {
   region?: string;
   /** Optional US state (USPS code) for state-level geo-targeting; US brands only (#554). */
   state?: string;
+  /** Other names AI answers may use for the brand, counted as its name (00575). */
+  aliases?: string[];
   language?: string;
   trackingCode?: string;
   shoppingModeEnabled: boolean;
+  /**
+   * False when Ansvisor staff turned the brand's sentiment analysis off
+   * (00622): its answers are saved neutral and the app hides sentiment.
+   * Unset (an older row or a hand-made brand) counts as on.
+   */
+  sentimentEnabled?: boolean;
   /** b2b, ecommerce, b2c or app (Content Editor page types); unset = guessed (siteTypeOf). */
   siteType?: string;
   /** auto = detected from the brand's site at setup or by its catalog; manual = a person chose it (00379). */
@@ -33,7 +43,25 @@ export interface Brand {
   conversionsEnabled?: boolean;
   /** 'wait' keeps the snippet's visitor id only after the site's consent, 'always' at once. */
   conversionsConsent?: 'wait' | 'always';
+  /** The thank-you survey after a conversion (00613); off by default, asked only with conversions on. */
+  surveyEnabled?: boolean;
+  /**
+   * The IANA time zone the brand's daily tracking follows (00627): on the
+   * cloud it runs at about 03:00 there. Null or absent: with the 02:00 UTC
+   * batch.
+   */
+  trackingTimeZone?: string | null;
   isActive: boolean;
+  /**
+   * When Ansvisor staff stopped the brand (00624): it stays paused, and only
+   * staff start it again. Null or absent while it isn't.
+   */
+  staffStoppedAt?: string | null;
+  /**
+   * A pitch project (00677): when it ends. Outside the plan's brands and
+   * prompts; null or absent on an ordinary brand and on a converted pitch.
+   */
+  pitchExpiresAt?: string | null;
   /**
    * The workspace's demo brand: sample data in the real tables, shown as the
    * product is, with every action opening the plan dialog (00380).
@@ -87,6 +115,23 @@ export interface Prompt {
    * limit, inactive and not tracked. Absent when it isn't waiting.
    */
   waitingSince?: string | null;
+  /**
+   * The funnel stage it was written for, when it was added from a staged
+   * suggestion, By topic or setup (00610). Absent otherwise.
+   */
+  funnelStage?: FunnelStage | null;
+  /**
+   * How many times a day it is asked (00638), when more than once: each run
+   * counts its locations against the plan. Absent on one run a day.
+   */
+  dailyRuns?: number;
+  /**
+   * 'weekly' when it is asked once a week (00659), on `weeklyDay`; absent
+   * on a daily prompt.
+   */
+  trackingFrequency?: 'weekly';
+  /** The ISO weekday a weekly prompt runs on: 1 is Monday, 7 Sunday. */
+  weeklyDay?: number;
 }
 
 export interface Topic {
@@ -159,6 +204,8 @@ export interface PromptResult {
   region?: string;
   competitorMentions?: CompetitorMention[];
   searchQueries?: ObservedSearchQuery[];
+  /** 1-based place of the brand among the brands the answer names (00038); null when not named. */
+  mentionPosition?: number | null;
   createdAt: string;
 }
 
@@ -169,6 +216,8 @@ export interface CompetitorMention {
   mention_count: number;
   citation_count: number;
   visibility_score: number;
+  /** 1-based place among the brands the answer names (00038); null when not named or not computed. */
+  mention_position?: number | null;
 }
 
 export interface Competitor {
@@ -176,6 +225,12 @@ export interface Competitor {
   brandId: string;
   name: string;
   domain: string;
+  /**
+   * What kind of competitor it is (00542): a generic type's key ('direct',
+   * 'marketplace', 'publisher', 'other') or the brand's own label; null for
+   * none. competitorTypeLabel (lib/competitor-types) says how it reads.
+   */
+  type: string | null;
 }
 
 export interface PromptVolume {
@@ -184,7 +239,14 @@ export interface PromptVolume {
   promptText: string;
   promptCategory: string;
   intent: string;
+  /** Every keyword: the prompt's own first, then the broader ones that feed it. */
   keywords: string[];
+  /**
+   * The prompt's own keywords, made of its words, which its Demand bars
+   * count (00626); null: an analysis from before, whose keywords aren't told
+   * apart.
+   */
+  promptKeywords?: string[] | null;
   /** Each keyword's monthly Google volume, under the provider's spelling. */
   googleVolumes: Record<string, number>;
   /**
@@ -250,12 +312,18 @@ export interface ContentOpportunitySourceData {
   };
   windowDays?: number;
   /**
-   * Its question's estimated AI volume when it was made: what its volume
-   * reads as (question-volume.ts). `estAiVolume` is its prompts' sum, which
-   * the score's demand weighs.
+   * Its question's estimated AI volume when it was made. `estAiVolume` is
+   * its prompts' sum, which the score's demand weighs. Internal: no page,
+   * Chat or MCP read shows either (owner, 2026-12-14).
    */
   questionVolume?: number;
   targetPages?: OpportunityPage[];
+  /**
+   * The candidate pages the generator weighed (#2394), each with the model's
+   * one-line reason; `chosen` on the ones the decision acts on. Absent on
+   * rows made before it was recorded.
+   */
+  consideredPages?: ConsideredPage[];
   assets?: OpportunityAsset[];
   /** Action Center actions sent from this opportunity, by asset key ('all' for the whole). */
   actions?: Record<string, string>;
@@ -279,6 +347,8 @@ export interface ContentOpportunitySourceData {
   fromAction?: {
     actionId: string;
     actionNo: number | null;
+    /** Its number in its brand (00534) when sent; the code reads it (actionCode). */
+    brandNo?: number | null;
     taskId: string;
     task?: {
       /** The exact page, and the change to make there (AC-010). */
@@ -294,6 +364,26 @@ export interface ContentOpportunitySourceData {
   };
   /** Why it was dismissed, when the user said (CONTENT-006). */
   dismissReason?: 'not_relevant' | 'wrong_angle';
+  /**
+   * Written in the brand's first week from demand alone, ranked on it
+   * (Preview, opportunity-preview.js): the answer days it had, of `need`.
+   */
+  preview?: {
+    answerDays: number;
+    need: number;
+    components?: { demand: number; earlyCitations: number; intent: number };
+    suggestions?: number;
+  };
+  /** A preview once its answers were in: when, and its place before and after. */
+  firmed?: {
+    at: string;
+    answerDays: number;
+    from?: number;
+    to?: number;
+    prompts?: number;
+    seen?: number;
+    competitor?: string;
+  };
   /** Why a finished opportunity went back to New (#857, Phase 4). */
   reopened?: {
     at: string;
@@ -314,6 +404,7 @@ export interface OpportunityMerge {
   title?: string;
   actionId?: string;
   actionNo?: number | null;
+  brandNo?: number | null;
   taskId?: string;
 }
 
@@ -323,6 +414,12 @@ export interface OpportunityPage {
   aiCitations: number;
   gaSessions: number;
   lastmod: string | null;
+}
+
+/** A candidate page an opportunity weighed, and why it was set aside (#2394). */
+export interface ConsideredPage extends OpportunityPage {
+  reason: string | null;
+  chosen?: boolean;
 }
 
 /**

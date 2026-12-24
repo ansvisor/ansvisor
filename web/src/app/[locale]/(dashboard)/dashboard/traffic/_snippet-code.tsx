@@ -2,29 +2,53 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, Code, Copy, Loader2, RefreshCw } from 'lucide-react';
+import { Check, Code, Copy, Loader2, Mail, RefreshCw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { getPublicApiBaseUrl } from '@/config/api';
+import { track } from '@/lib/analytics';
 import { trackingSnippetTag, type ConversionsConsent } from '@/lib/conversion-tracking';
 import { formatRelative } from '@/lib/format-relative';
+import { cn } from '@/lib/utils';
 import { checkTrackingSnippet, type SnippetCheckStatus } from '@/lib/traffic-snippet-client';
+import { snippetMailto, snippetMessage } from '@/lib/traffic-snippet-message';
 
 /**
  * The tracking snippet tag for a brand, with conversions when it has them on
- * (CE-017), or null without a code or an API URL.
+ * (CE-017) and the thank-you survey's data-s when that's on too (00613), or
+ * null without a code or an API URL.
  */
-function snippetTag(trackingCode?: string, conversions?: ConversionsConsent | null): string | null {
-  return trackingSnippetTag(getPublicApiBaseUrl(), trackingCode, conversions ?? null);
+function snippetTag(
+  trackingCode?: string,
+  conversions?: ConversionsConsent | null,
+  survey?: boolean,
+): string | null {
+  return trackingSnippetTag(
+    getPublicApiBaseUrl(),
+    trackingCode,
+    conversions ?? null,
+    survey === true,
+  );
 }
 
 /**
  * Where the tag goes, the tag, and a copy button. The tag wraps inside its
  * box, and the block can shrink below the tag's width: in the dialog's grid
- * it would otherwise widen the dialog past the screen.
+ * it would otherwise widen the dialog past the screen. Under the tag, the
+ * message for the developer who edits the site (DeveloperMessage).
  */
-function SnippetCode({ snippet }: { snippet: string }) {
+function SnippetCode({
+  snippet,
+  domain,
+  onEmailed,
+  onMessageCopied,
+}: {
+  snippet: string;
+  /** The brand's domain, which the message names; none: "our website". */
+  domain?: string;
+} & SnippetMessageEvents) {
   const t = useTranslations('traffic');
   const [copied, setCopied] = useState(false);
 
@@ -43,22 +67,93 @@ function SnippetCode({ snippet }: { snippet: string }) {
             code: (chunks) => <code className="text-[11px]">{chunks}</code>,
           })}
         </p>
-        <pre className="mt-2 rounded-md bg-muted/50 px-3 py-2 font-mono text-[11px] break-all whitespace-pre-wrap">
-          {snippet}
-        </pre>
+        {/* Copy sits in the code's own corner, by what it copies. */}
+        <div className="relative mt-2">
+          <pre className="rounded-lg border bg-muted/40 py-2.5 ps-3 pe-11 font-mono text-[11px] break-all whitespace-pre-wrap">
+            {snippet}
+          </pre>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute end-1 top-1 h-8 w-8"
+            onClick={handleCopy}
+            aria-label={t('copySnippet')}
+          >
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-green-500" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" />
+            )}
+          </Button>
+        </div>
+        <DeveloperMessage
+          snippet={snippet}
+          domain={domain}
+          onEmailed={onEmailed}
+          onMessageCopied={onMessageCopied}
+        />
       </div>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8 shrink-0"
-        onClick={handleCopy}
-        aria-label={t('copySnippet')}
-      >
+    </div>
+  );
+}
+
+/** The message's analytics: AI Traffic's (trafficMessageEvents). */
+interface SnippetMessageEvents {
+  /** "Email this to my developer" opened the person's mail app. */
+  onEmailed?: () => void;
+  /** "Copy message" copied the message. */
+  onMessageCopied?: () => void;
+}
+
+/** AI Traffic's Install (the banner and the dialog) counts the message as its own. */
+const trafficMessageEvents: Required<SnippetMessageEvents> = {
+  onEmailed: () => track('traffic_snippet_emailed'),
+  onMessageCopied: () => track('traffic_snippet_message_copied'),
+};
+
+/**
+ * "Email this to my developer" and "Copy message" (traffic-snippet-message.ts):
+ * most owners don't edit their site's code. The link opens the person's own
+ * mail app with the tag and the steps, no recipient; nothing is sent from
+ * here. Copy gives the same text, for someone without a mail app.
+ */
+function DeveloperMessage({
+  snippet,
+  domain,
+  onEmailed,
+  onMessageCopied,
+}: { snippet: string; domain?: string } & SnippetMessageEvents) {
+  const t = useTranslations('traffic.snippetMessage');
+  const [copied, setCopied] = useState(false);
+  const message = snippetMessage((key, values) => t(key, values), snippet, domain);
+  const mailto = snippetMailto(message);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(message.body);
+    setCopied(true);
+    onMessageCopied?.();
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div data-slot="snippet-message" className="mt-2 flex flex-wrap items-center gap-2">
+      {mailto && (
+        <a
+          href={mailto}
+          onClick={() => onEmailed?.()}
+          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-7 gap-1.5 text-xs')}
+        >
+          <Mail className="h-3 w-3" aria-hidden />
+          {t('email')}
+        </a>
+      )}
+      <Button variant="ghost" size="sm" className="h-7 gap-1.5 text-xs" onClick={handleCopy}>
         {copied ? (
-          <Check className="h-3.5 w-3.5 text-green-500" />
+          <Check className="h-3 w-3 text-green-500" aria-hidden />
         ) : (
-          <Copy className="h-3.5 w-3.5" />
+          <Copy className="h-3 w-3" aria-hidden />
         )}
+        {copied ? t('copied') : t('copy')}
       </Button>
     </div>
   );
@@ -151,24 +246,32 @@ function CheckAgain({ brandId, domain, checkedAt, busy = false, onFound }: Snipp
 export function SnippetBanner({
   trackingCode,
   conversions,
+  survey,
   check,
 }: {
   trackingCode?: string;
   /** The brand's consent mode when it has conversions on, else null. */
   conversions?: ConversionsConsent | null;
+  /** The brand has the thank-you survey on (00613): the tag says data-s="1". */
+  survey?: boolean;
   /** Not detected on the site: the steps and Check again; absent when the state couldn't be read. */
   check?: SnippetCheckProps;
 }) {
   const t = useTranslations('traffic');
-  const snippet = snippetTag(trackingCode, conversions);
+  const snippet = snippetTag(trackingCode, conversions, survey);
   if (!snippet) return null;
 
   return (
-    <Card className="border-blue-500/20 bg-blue-500/5">
-      <CardContent className="flex items-start gap-3 px-4 py-3">
-        <Code className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+    <Card>
+      <CardContent className="flex items-start gap-3 px-4 py-4 sm:px-5">
+        <span
+          aria-hidden
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground/70"
+        >
+          <Code className="size-4" />
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="mb-0.5 text-sm font-medium">
+          <p className="mb-1 text-sm font-semibold">
             {!check
               ? t('snippetTitle')
               : check.domain
@@ -176,7 +279,7 @@ export function SnippetBanner({
                 : t('snippetCheck.titleNoDomain')}
           </p>
           {check && (
-            <ol className="mb-2 list-decimal space-y-0.5 pl-5 text-xs text-muted-foreground">
+            <ol className="mb-2 list-decimal space-y-0.5 ps-5 text-xs text-muted-foreground">
               <li>{t('snippetCheck.stepCopy')}</li>
               <li>
                 {t.rich('snippetCheck.stepPaste', {
@@ -187,7 +290,7 @@ export function SnippetBanner({
               <li>{t('snippetCheck.stepCheck')}</li>
             </ol>
           )}
-          <SnippetCode snippet={snippet} />
+          <SnippetCode snippet={snippet} domain={check?.domain} {...trafficMessageEvents} />
           {check && (
             <>
               <CheckAgain {...check} />
@@ -204,17 +307,23 @@ export function SnippetBanner({
 export function SnippetDialog({
   trackingCode,
   conversions,
+  survey,
+  domain,
   open,
   onOpenChange,
 }: {
   trackingCode?: string;
   /** The brand's consent mode when it has conversions on, else null. */
   conversions?: ConversionsConsent | null;
+  /** The brand has the thank-you survey on (00613): the tag says data-s="1". */
+  survey?: boolean;
+  /** The brand's primary domain, which the developer's message names. */
+  domain?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations('traffic');
-  const snippet = snippetTag(trackingCode, conversions);
+  const snippet = snippetTag(trackingCode, conversions, survey);
   if (!snippet) return null;
 
   return (
@@ -223,7 +332,7 @@ export function SnippetDialog({
         <DialogHeader>
           <DialogTitle>{t('snippetTitle')}</DialogTitle>
         </DialogHeader>
-        <SnippetCode snippet={snippet} />
+        <SnippetCode snippet={snippet} domain={domain} {...trafficMessageEvents} />
       </DialogContent>
     </Dialog>
   );

@@ -54,6 +54,8 @@ export const BILLING_ROUTES = [
 export const COST_STOPPING = [
   // Cancels a tracking job (tracking.js): no more scraping or answers to analyze.
   { method: 'DELETE', path: /^\/tracking\/job\/[^/]+\/?$/ },
+  // Stops a keyword import's round of writing (keyword-imports.js, #3645).
+  { method: 'POST', path: /^\/keyword-imports\/[^/]+\/stop\/?$/ },
   // Stops the Content Agent's run on a draft (content-drafts.js, CE-027).
   { method: 'POST', path: /^\/content-drafts\/[^/]+\/stop\/?$/ },
   // Takes a published page down to a draft in its CMS (content-drafts.js,
@@ -89,6 +91,9 @@ export const COST_STOPPING = [
 export const DATA_REMOVAL = [
   // Deletes a brand and all its data (brands.js); admins only, as before.
   { method: 'DELETE', path: /^\/brands\/[^/]+\/?$/ },
+  // Deletes the person's workspace with all its data, then their account
+  // (account.js), when they are its only person.
+  { method: 'DELETE', path: /^\/account\/workspace\/?$/ },
 ];
 
 /**

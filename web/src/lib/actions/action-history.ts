@@ -14,11 +14,11 @@
  * not been measured yet carries no results and says so.
  */
 
-import { createClient } from '@/lib/supabase/server';
+import { dbClient } from '@/lib/supabase/scoped';
 import type { ActionCategory } from '@/lib/action-center/registry';
 import {
   ACTION_OUTCOMES,
-  dismissReasonOf,
+  closedReasonOf,
   missingDismissReason,
   type ActionOutcome,
   type ActionStatus,
@@ -30,9 +30,11 @@ import { storedPriorityLevel } from '@/lib/action-center/priority';
 import { readEntityCounts, withEntityCounts } from '@/lib/action-center/entity-counts';
 import {
   HISTORY_STATUSES,
+  historyWindowFilter,
   controlNetOf,
   daysBetween,
   type ActionHistoryItem,
+  type ActionResult,
   type ActionHistoryTask,
   type ActionResultMetric,
   type AffectedEntity,
@@ -44,6 +46,7 @@ import {
 interface HistoryRow {
   id: string;
   action_no: number;
+  brand_no?: number | null;
   category: string;
   kind: string;
   status: string;
@@ -64,7 +67,7 @@ interface HistoryRow {
 }
 
 const HISTORY_COLUMNS_BEFORE_00366 =
-  'id, action_no, category, kind, status, outcome, validation, position_outcome, payload, kpi_keys, assignee_id, due_date, created_at, completed_at, updated_at, priority_score, priority_level';
+  'id, action_no, brand_no, category, kind, status, outcome, validation, position_outcome, payload, kpi_keys, assignee_id, due_date, created_at, completed_at, updated_at, priority_score, priority_level';
 
 const HISTORY_COLUMNS = `${HISTORY_COLUMNS_BEFORE_00366}, dismiss_reason`;
 
@@ -192,7 +195,8 @@ function resultsFrom(validation: ValidationSnapshot | null): ActionResultMetric[
         ...(before === 0
           ? {}
           : { deltaPercent: Math.round(((after - before) / before) * 1000) / 10 }),
-        unit: m.unit as ActionResultMetric['unit'],
+        // The sweep stores the Visibility score as 'percent'; it is a score (D2).
+        unit: m.metric === 'ai_visibility' ? 'points' : (m.unit as ActionResultMetric['unit']),
         // Every metric the sweep measures reads higher-is-better.
         direction: 'higher_is_better',
       } satisfies ActionResultMetric;
@@ -251,11 +255,72 @@ function affectedFrom(
  * is actually looking at; search runs client-side, because an action's title
  * is composed from i18n templates and never stored as text.
  */
+/** What a closed action's validation says it did, as the drawers show it. */
+function resultOf(row: HistoryRow): Omit<ActionResult, 'status' | 'outcome'> {
+  const results = resultsFrom(row.validation);
+  return {
+    results,
+    // Only while it is dismissed: another status leaves an earlier reason in place.
+    dismissReason: row.status === 'dismissed' ? closedReasonOf(row.dismiss_reason) : null,
+    signalsAfter: signalsFrom(row.validation),
+    measuredOn: measuredOnFrom(row.validation),
+    auditAfter: auditFrom(row.validation),
+    dataGaps: gapsFrom(row.validation),
+    readings: readingsFrom(row.validation),
+    outcomeFinal: row.validation?.final === true,
+    // Shown only when it was measured: a main metric with no pair says nothing.
+    primaryMetric: results.some((m) => m.metric === row.validation?.primary)
+      ? (row.validation?.primary ?? null)
+      : null,
+    brandWideResults: resultsFrom(
+      row.validation?.brandWide ? { ...row.validation, metrics: row.validation.brandWide } : null,
+    ),
+    controlNet: controlNetOf(row.validation),
+    timeToCloseDays: row.completed_at ? daysBetween(row.created_at, row.completed_at) : null,
+  };
+}
+
+const RESULT_COLUMNS_BEFORE_00366 = 'id, status, outcome, validation, created_at, completed_at';
+const RESULT_COLUMNS = `${RESULT_COLUMNS_BEFORE_00366}, dismiss_reason`;
+
+/**
+ * One closed action's result, for the Actions drawer (the History drawer's
+ * readings, net of untouched prompts, and what its signals did): read as the
+ * person, within the brand. Null when it isn't completed or dismissed, or
+ * isn't found.
+ */
+export async function getActionResult(
+  brandId: string,
+  actionId: string,
+): Promise<ActionResult | null> {
+  const supabase = await dbClient();
+  const read = (columns: string) =>
+    supabase
+      .from('actions')
+      .select(columns)
+      .eq('brand_id', brandId)
+      .eq('id', actionId)
+      .in('status', ['completed', 'dismissed'])
+      .is('deleted_at', null)
+      .maybeSingle();
+  let { data, error } = await read(RESULT_COLUMNS);
+  if (missingDismissReason(error)) ({ data, error } = await read(RESULT_COLUMNS_BEFORE_00366));
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const row = data as unknown as HistoryRow;
+  return {
+    status: row.status as ActionStatus,
+    outcome: row.outcome as ActionOutcome,
+    ...resultOf(row),
+  };
+}
+
 export async function getActionHistory(
   brandId: string,
   opts?: { from?: string; to?: string },
 ): Promise<ActionHistoryItem[]> {
-  const supabase = await createClient();
+  // The person's own client, or Chat's (get_action_history: the service role, after its brand check).
+  const supabase = await dbClient();
 
   const read = (columns: string) => {
     let query = supabase
@@ -263,13 +328,16 @@ export async function getActionHistory(
       .select(columns)
       .eq('brand_id', brandId)
       .in('status', HISTORY_STATUSES as string[])
-      .order('created_at', { ascending: false })
+      .order('updated_at', { ascending: false })
       .limit(500);
 
-    // The window covers when an action closed, falling back to when it was
-    // raised for one still running — which is the date the row shows.
-    if (opts?.from) query = query.gte('created_at', opts.from);
-    if (opts?.to) query = query.lte('created_at', opts.to);
+    // The window is when it happened (UX audit AC-60, decision D13): a
+    // completed action by when it was completed, a dismissed one by when it
+    // was dismissed (its last change: dismissing sets no completed_at), and
+    // one still in progress or on hold by its last change, however long ago
+    // it was raised.
+    const window = historyWindowFilter(opts?.from, opts?.to);
+    if (window) query = query.or(window);
     return query;
   };
 
@@ -349,11 +417,11 @@ export async function getActionHistory(
 
   return rows.map((row) => {
     const triggerSignals = signalsByAction.get(row.id) ?? [];
-    const results = resultsFrom(row.validation);
     const score = row.priority_score === null ? null : Number(row.priority_score);
     return {
       id: row.id,
       actionNo: Number(row.action_no),
+      brandNo: row.brand_no ?? null,
       kind: row.kind,
       type: row.category as ActionCategory,
       priorityScore: score,
@@ -366,29 +434,12 @@ export async function getActionHistory(
       sources: [...(sourcesByAction.get(row.id) ?? [])],
       triggerSignals,
       affected: affectedFrom(row.kind, row.payload ?? {}, triggerSignals.length),
-      results,
-      // Only while it is dismissed: another status leaves an earlier reason in place.
-      dismissReason: row.status === 'dismissed' ? dismissReasonOf(row.dismiss_reason) : null,
-      signalsAfter: signalsFrom(row.validation),
-      measuredOn: measuredOnFrom(row.validation),
-      auditAfter: auditFrom(row.validation),
-      dataGaps: gapsFrom(row.validation),
-      readings: readingsFrom(row.validation),
-      outcomeFinal: row.validation?.final === true,
-      // Shown only when it was measured: a main metric with no pair says nothing.
-      primaryMetric: resultsFrom(row.validation).some((m) => m.metric === row.validation?.primary)
-        ? (row.validation?.primary ?? null)
-        : null,
-      brandWideResults: resultsFrom(
-        row.validation?.brandWide ? { ...row.validation, metrics: row.validation.brandWide } : null,
-      ),
-      controlNet: controlNetOf(row.validation),
+      ...resultOf(row),
       tasks: tasksByAction.get(row.id) ?? [],
       assignee: row.assignee_id ? (profiles.get(row.assignee_id) ?? null) : null,
       dueDate: row.due_date ?? null,
       createdAt: row.created_at,
       completedAt: row.completed_at,
-      timeToCloseDays: row.completed_at ? daysBetween(row.created_at, row.completed_at) : null,
     };
   });
 }

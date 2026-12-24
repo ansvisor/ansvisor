@@ -37,6 +37,25 @@ describe('aiEstimateCosts', () => {
     expect(editorRewrite).toBeLessThan(editorWrite);
   });
 
+  it('prices a keyword import round on the plan: its cap per import, in calls (#3645)', () => {
+    vi.stubEnv('PROMPT_SUGGESTION_MODEL', 'google/gemini-3-flash-preview');
+    const call = generationCostUsd('google/gemini-3-flash-preview', {
+      inputTokens: 5_000,
+      outputTokens: 3_000,
+    });
+    // Growth: 250 prompts, 50 groups of 5 in 10 calls; 83 groups of 3 in 17.
+    const growth = aiEstimateCosts({ plan: { limits: { maxPrompts: 250 } } });
+    expect(growth.keywordImport5).toBeCloseTo(10 * call, 6);
+    expect(growth.keywordImport3).toBeCloseTo(17 * call, 6);
+    // A trial without a card: 25 prompts, one call.
+    const noCard = aiEstimateCosts({ plan: { noCardTrial: true, trial: true, limits: {} } });
+    expect(noCard.keywordImport5).toBeCloseTo(call, 6);
+    // About half a percent of Growth's budget, as the window rounds to "under 1%".
+    expect((growth.keywordImport5 * 100) / 25).toBeLessThan(1);
+    // Without a plan, no keyword import estimate.
+    expect(aiEstimateCosts()).not.toHaveProperty('keywordImport5');
+  });
+
   it('follows the write model a server runs on', () => {
     vi.stubEnv('CONTENT_READ_MODEL', 'anthropic/claude-haiku-5-5');
     vi.stubEnv('CONTENT_WRITE_MODEL', 'anthropic/claude-haiku-5-5');

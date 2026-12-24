@@ -6,7 +6,8 @@ import { clearDemoData } from './index.js';
  * A demo brand nobody opened for a while doesn't keep its sample data
  * (00380): every organization gets one, so the rows would pile up for
  * workspaces that left. A visit rebuilds the demo every few days
- * (DEMO_MAX_AGE_MS), so one built over IDLE_DAYS ago wasn't opened since.
+ * (DEMO_MAX_AGE_MS, and daily once a newer run is due), so one built over
+ * IDLE_DAYS ago wasn't opened since.
  * The daily run clears its data the way a rebuild does (clearDemoData, in
  * the modules' reverse order, so rows go before the rows they point to)
  * and keeps the brand row with no version and no build time: the next

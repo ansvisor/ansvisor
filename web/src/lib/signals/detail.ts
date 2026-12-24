@@ -4,6 +4,7 @@ import { getPlatformName } from '@/lib/traffic-platforms';
 import { isLibrarySignalKind, type SignalCategory, type SignalKind } from './registry';
 import { libraryTargetCount } from './display';
 import { parseTimelineEvents, type CompetitorPageEvent } from '@/lib/competitor-timeline';
+import { citationDropOf, type AuditCitationDrop } from '@/lib/audit/citation-drop';
 
 /**
  * What a signal's detail says, as data (AC-001): where it happened, what
@@ -502,6 +503,8 @@ export interface CitedPage {
   answers?: number;
   /** Of how many answers read back: a sample of the quiet days' answers. */
   answersRead?: number;
+  /** The page's text changed before its citations dropped (#3534). */
+  contentChange?: AuditCitationDrop;
 }
 
 function citedPages(value: unknown): CitedPage[] {
@@ -514,6 +517,9 @@ function citedPages(value: unknown): CitedPage[] {
       ...(typeof v.lastCitedAt === 'string' ? { lastCitedAt: v.lastCitedAt } : {}),
       ...(typeof v.answers === 'number' ? { answers: v.answers } : {}),
       ...(typeof v.answersRead === 'number' ? { answersRead: v.answersRead } : {}),
+      ...(citationDropOf(v.contentChange)
+        ? { contentChange: citationDropOf(v.contentChange)! }
+        : {}),
     }));
 }
 
@@ -793,6 +799,16 @@ const NEW_AI_PLATFORM_LAYOUT: WhereFieldKey[] = ['scope'];
 // A first citation is a gain: the page and the prompt, not who replaced it.
 const FIRST_CITATION_LAYOUT: WhereFieldKey[] = ['url', 'prompt', 'platforms', 'locations'];
 
+// A cited site (00580): the site, its pages AI answers cite, and the
+// prompts whose answers cite it, whatever category it was filed under.
+const SOURCE_LAYOUT: WhereFieldKey[] = [
+  'domain',
+  'exampleUrls',
+  'prompts',
+  'platforms',
+  'locations',
+];
+
 const CITATION_LOSS_LAYOUT: WhereFieldKey[] = [
   'prompt',
   'prompts',
@@ -819,6 +835,7 @@ const OPTIONAL: ReadonlySet<WhereFieldKey> = new Set([
   'locations',
   'engagementRank',
   'issue',
+  'exampleUrls',
 ]);
 
 interface Target {
@@ -881,6 +898,20 @@ function fieldValue(signal: Signal, key: WhereFieldKey): WhereValue | null {
     case 'prompts': {
       if (entity === 'topics' && typeof p.prompts === 'number') {
         return { type: 'prompts', items: [], total: p.prompts };
+      }
+      // A cited source's prompts whose answers cite it most (00580); `prompts`
+      // counts them all.
+      if (entity === 'sources' && Array.isArray(p.examplePrompts)) {
+        const items = (p.examplePrompts as { id?: unknown; text?: unknown }[])
+          .filter((x) => typeof x?.text === 'string' && x.text)
+          .map((x) => ({ id: typeof x.id === 'string' ? x.id : null, text: x.text as string }));
+        return items.length
+          ? {
+              type: 'prompts',
+              items,
+              total: Math.max(items.length, typeof p.prompts === 'number' ? p.prompts : 0),
+            }
+          : null;
       }
       if (entity !== 'prompts' || targets.length === 0) {
         const ids = Array.isArray(p.promptIds) ? p.promptIds : [];
@@ -981,6 +1012,19 @@ function fieldValue(signal: Signal, key: WhereFieldKey): WhereValue | null {
       return signal.kind === 'owned_page_citation_lost' && targets.length
         ? { type: 'list', items: targets.map(label), total }
         : null;
+    }
+    case 'exampleUrls': {
+      // A cited source's pages AI answers cite most, and in how many answers (00580).
+      const pages = Array.isArray(p.exampleUrls)
+        ? (p.exampleUrls as { url?: unknown; answers?: unknown }[])
+            .filter((x) => typeof x?.url === 'string' && x.url)
+            .map((x) => ({
+              url: x.url as string,
+              position: null,
+              ...(typeof x.answers === 'number' ? { answers: x.answers } : {}),
+            }))
+        : [];
+      return pages.length ? { type: 'citations', items: pages } : null;
     }
     case 'citedNow': {
       const now = citedPages(p.citedNow);
@@ -1099,13 +1143,15 @@ export function signalWhereFields(signal: Signal): WhereField[] {
         ? CRAWLER_LAYOUT
         : CITATION_LOSS.includes(signal.kind)
           ? CITATION_LOSS_LAYOUT
-          : AI_TRAFFIC_PAGE_FINDINGS.includes(signal.kind)
-            ? AI_TRAFFIC_PAGES_LAYOUT
-            : signal.kind === 'ai_platform_new'
-              ? NEW_AI_PLATFORM_LAYOUT
-              : signal.category === 'traffic' && isSiteWide(signal)
-                ? SITE_TRAFFIC_LAYOUT
-                : LAYOUT[signal.category];
+          : str(signal.payload ?? {}, 'entity') === 'sources'
+            ? SOURCE_LAYOUT
+            : AI_TRAFFIC_PAGE_FINDINGS.includes(signal.kind)
+              ? AI_TRAFFIC_PAGES_LAYOUT
+              : signal.kind === 'ai_platform_new'
+                ? NEW_AI_PLATFORM_LAYOUT
+                : signal.category === 'traffic' && isSiteWide(signal)
+                  ? SITE_TRAFFIC_LAYOUT
+                  : LAYOUT[signal.category];
   const named = namedPlaces(signal);
   // A mention's position, sentiment and quote are given per prompt when the
   // evidence is recorded; asked for on their own only when it is not.
@@ -1300,6 +1346,8 @@ function apiValue(value: WhereValue): unknown {
 export interface SignalActionRef {
   id: string;
   action_no: number;
+  /** "AC-03", as the app shows it (actionCode). */
+  code?: string;
   kind: string;
   status: string;
 }

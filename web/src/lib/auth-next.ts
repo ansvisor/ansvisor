@@ -9,6 +9,18 @@
 
 export const DEFAULT_NEXT = '/dashboard';
 
+/** The search parameter that marks /dashboard as a sign-in's landing. */
+export const START_PARAM = 'start';
+
+/**
+ * Where a sign-in with no page asked for (no `next`) lands: the dashboard,
+ * marked, so it opens the mode the person chose in Settings › Appearance
+ * (Open Ansvisor in; lib/chat/open-in.ts). A bare /dashboard (the Workspace
+ * switch, ‹ Settings, onboarding, a new brand, an accepted invitation) keeps
+ * opening their home among the areas.
+ */
+export const START_PATH = `${DEFAULT_NEXT}?${START_PARAM}=1`;
+
 /** The cookie that carries `next` through an OAuth round trip (10 minutes). */
 export const NEXT_COOKIE = 'auth_next';
 export const NEXT_COOKIE_MAX_AGE = 600;
@@ -28,6 +40,17 @@ export function safeNextPath(value: string | null | undefined): string {
   } catch {
     return DEFAULT_NEXT;
   }
+}
+
+/**
+ * Where a sign-in goes on (the sign-in form, the OAuth callback): the page
+ * asked for (`next`, through safeNextPath), or, with none asked for, the
+ * dashboard marked as a sign-in's landing (START_PATH), which opens where
+ * the person chose in Settings › Appearance (Open Ansvisor in). A `next`
+ * always wins.
+ */
+export function signInNextPath(value: string | null | undefined): string {
+  return value ? safeNextPath(value) : START_PATH;
 }
 
 /**

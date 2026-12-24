@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { PLANS, type Plan } from '@/config/plans';
-import { fetchPromptUsageRow, toPromptUsageSummary, usagePlan } from './prompt-usage-summary';
+import {
+  fetchPromptUsageRow,
+  slotMeters,
+  toPromptUsageSummary,
+  usagePlan,
+} from './prompt-usage-summary';
 
 const withLimit = (plan: Plan, maxPrompts: number): Plan => ({
   ...plan,
@@ -18,8 +23,8 @@ describe('usagePlan', () => {
     expect(usagePlan(PLANS.growth)).toEqual({
       key: 'growth',
       name: 'Growth plan',
-      locationLimit: 200,
-      cta: 'upgrade',
+      locationLimit: 250,
+      cta: 'add_more',
     });
   });
 
@@ -32,8 +37,21 @@ describe('usagePlan', () => {
     });
   });
 
+  it('names an agency contract plan (00618) for the cards, only when there is one', () => {
+    expect(usagePlan({ ...withLimit(PLANS.enterprise, 1000), contractPlan: 'agency_10' })).toEqual({
+      key: 'enterprise',
+      name: 'Enterprise plan',
+      contractPlan: 'agency_10',
+      locationLimit: 1000,
+      cta: 'contact',
+    });
+    expect(usagePlan(PLANS.enterprise)).not.toHaveProperty('contractPlan');
+  });
+
   it('reports no limit, rather than -1, while none is set', () => {
-    expect(usagePlan(PLANS.enterprise).locationLimit).toBeNull();
+    // Enterprise starts at 3,000 (00548); a contract with no limit sets -1.
+    expect(usagePlan(PLANS.enterprise).locationLimit).toBe(3000);
+    expect(usagePlan(withLimit(PLANS.enterprise, -1)).locationLimit).toBeNull();
     expect(usagePlan(PLANS.self_hosted)).toEqual({
       key: 'self_hosted',
       name: 'Self-Hosted plan',
@@ -90,5 +108,30 @@ describe('fetchPromptUsageRow', () => {
   it('throws when the RPC fails', async () => {
     const rpc = vi.fn(async () => ({ data: null, error: { message: 'boom' } }));
     await expect(fetchPromptUsageRow({ rpc } as never, 'b1')).rejects.toThrow('boom');
+  });
+});
+
+describe('slotMeters', () => {
+  it('lists each platform with slots or in use, in the config’s order', () => {
+    expect(
+      slotMeters(
+        { 'claude-web': 300, 'chatgpt-web': 250, 'gemini-web': 250, 'grok-web': 0 },
+        new Map([
+          ['chatgpt-web', 212],
+          ['perplexity-web', 4],
+        ]),
+      ),
+    ).toEqual([
+      { platform: 'chatgpt-web', used: 212, limit: 250 },
+      { platform: 'gemini-web', used: 0, limit: 250 },
+      { platform: 'perplexity-web', used: 4, limit: 0 },
+      { platform: 'claude-web', used: 0, limit: 300 },
+    ]);
+  });
+
+  it('reads no limit as null', () => {
+    expect(slotMeters({ 'chatgpt-web': -1 }, new Map())).toEqual([
+      { platform: 'chatgpt-web', used: 0, limit: null },
+    ]);
   });
 });

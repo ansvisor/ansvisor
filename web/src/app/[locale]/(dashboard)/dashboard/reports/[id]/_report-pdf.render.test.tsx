@@ -121,4 +121,60 @@ describe('reportPdf', () => {
     expect(text).toContain(squash('ChatGPT71$38,900'));
     expect(text).toContain(squash('HubSpot also counts 12 contacts'));
   }, 30_000);
+
+  it('fits the board report on one page, AI revenue included (growth plan item 17)', async () => {
+    const board = report(
+      'Board Report',
+      'Brewline',
+      'AI visibility rose 4 points to 46 and AI visits grew 12%, bringing 12,480 in purchases. ChatGPT drove most of it. Next: close the gap on Gemini.',
+    );
+    board.template = 'board_report';
+    const day = (i: number) => `2026-10-${String(i + 1).padStart(2, '0')}`;
+    board.payload = {
+      ...board.payload,
+      insights: {
+        totalMentions: 1240,
+        mentionsChange: 8,
+        totalCitations: 310,
+        citationsChange: -3,
+        positiveSentimentPct: 72,
+        sentimentChange: 2,
+      },
+      visibilityRate: { visiblePrompts: 61, promptCount: 120, ratePct: 50.8, score: 46 },
+      visibilityTrend: Array.from({ length: 31 }, (_, i) => ({
+        date: day(i),
+        score: 40 + (i % 7),
+        competitors: 38 + (i % 5),
+      })),
+      shareOfVoice: {
+        overallSov: 31,
+        overallSovChange: 2.5,
+        byPlatform: [
+          { provider: 'chatgpt', sov: 40 },
+          { provider: 'claude', sov: 30 },
+          { provider: 'gemini', sov: 22 },
+          { provider: 'ai_mode', sov: 18 },
+          { provider: 'perplexity', sov: 12 },
+        ],
+      },
+      aiTraffic: {
+        totalVisits: 1840,
+        change: 12,
+        platformBreakdown: [
+          { platform: 'chatgpt', visits: 900 },
+          { platform: 'perplexity', visits: 500 },
+          { platform: 'gemini', visits: 300 },
+        ],
+        topPages: [],
+      },
+      aiRevenue: { revenue: 12480.4, revenuePrev: 9984, sessions: 3120 },
+    } as unknown as Report['payload'];
+    const pdf = await reportPdf(board, null, FONTS);
+    const raw = new TextDecoder('latin1').decode(new Uint8Array(await pdf.arrayBuffer()));
+    expect(raw.match(/\/Type\s*\/Page(?![s\w])/g)).toHaveLength(1);
+    const text = await shown(pdf);
+    expect(text).toContain(squash('AI Revenue — 12,480'));
+    expect(text).toContain('+25%');
+    expect(text).toContain(squash('From Google Analytics · 3,120 AI sessions'));
+  }, 30_000);
 });

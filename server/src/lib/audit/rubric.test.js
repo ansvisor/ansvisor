@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { createRequire } from 'module';
 import { evidenceLevels, isScored, RUBRIC_VERSION, signalsByKey, TOTAL_SIGNALS } from './rubric.js';
+
+const rubricJson = createRequire(import.meta.url)('./rubric.json');
 
 /**
  * Evidence levels (Site Audit spec §6.2, SA-010): each signal says how strong
@@ -14,8 +17,8 @@ const levelOf = (level) =>
     .sort();
 
 describe('rubric evidence levels', () => {
-  it('is rubric v1.4 (v1.2 evidence levels, v1.3 the live bot test, v1.4 the no-JS check) with the four levels, of which only informational is not scored', () => {
-    expect(RUBRIC_VERSION).toBe('v1.4');
+  it('is rubric v1.4 (v1.2 evidence levels, v1.3 the live bot test, v1.4 the no-JS check, v1.5 breadcrumb and hreflang) with the four levels, of which only informational is not scored', () => {
+    expect(RUBRIC_VERSION).toBe('v1.5');
     expect(evidenceLevels.map((l) => [l.key, l.scored])).toEqual([
       ['strong', true],
       ['likely', true],
@@ -28,6 +31,7 @@ describe('rubric evidence levels', () => {
     const keys = new Set(evidenceLevels.map((l) => l.key));
     const signals = Object.values(signalsByKey);
     expect(signals).toHaveLength(TOTAL_SIGNALS);
+    expect(rubricJson.totalSignals).toBe(TOTAL_SIGNALS);
     for (const s of signals) expect(keys.has(s.evidenceLevel), s.key).toBe(true);
   });
 
@@ -35,12 +39,15 @@ describe('rubric evidence levels', () => {
     expect(levelOf('strong')).toEqual(
       [
         'ai-bot-access',
+        'bing-content-controls',
         'freshness',
         'statistic-density',
         'quotations',
         'citation-density',
         'outbound-authority-links',
         'no-js-content',
+        'visible-date',
+        'visible-facts',
       ].sort(),
     );
   });
@@ -51,6 +58,12 @@ describe('rubric evidence levels', () => {
         'direct-answer',
         'bluf-answer',
         'h2-coverage',
+        'question-headings',
+        'embedded-main-content',
+        'gated-content',
+        'section-length',
+        'section-answers',
+        'promotional-tone',
         'sub-query-coverage',
         'lists',
         'tables',
@@ -60,12 +73,20 @@ describe('rubric evidence levels', () => {
         'byline-depth',
         'first-person',
         'case-study-evidence',
+        'stale-year',
       ].sort(),
     );
   });
 
   it('keeps schema as hygiene, as the research found it a weak citation lever', () => {
-    for (const key of ['json-ld-presence', 'json-ld-validity', 'json-ld-relevance', 'faq-schema']) {
+    for (const key of [
+      'json-ld-presence',
+      'json-ld-validity',
+      'json-ld-relevance',
+      'faq-schema',
+      'organization-same-as',
+      'article-attribution',
+    ]) {
       expect(signalsByKey[key].evidenceLevel, key).toBe('hygiene');
     }
   });

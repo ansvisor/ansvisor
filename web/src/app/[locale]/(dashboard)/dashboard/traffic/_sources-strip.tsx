@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Code, Loader2 } from 'lucide-react';
+import { BarChart3, Code, Loader2, Search } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -46,6 +46,7 @@ export function GoogleSource({
   const tCommon = useTranslations('common');
   const isGa = provider === 'google-analytics';
   const title = isGa ? t('ga') : t('gsc');
+  const icon = isGa ? BarChart3 : Search;
   const { connecting, connect } = useIntegrationConnect(provider, {
     label: title,
     callbackUrl: () => window.location.href,
@@ -69,6 +70,7 @@ export function GoogleSource({
     return (
       <SourceCard
         tone={status === 'connected' ? 'on' : 'sync'}
+        icon={icon}
         title={title}
         line={
           status === 'connected'
@@ -85,14 +87,15 @@ export function GoogleSource({
     );
   }
   if (status === 'unmapped') {
-    return <SourceCard tone="off" title={title} line={t('unmapped')} action={manage} />;
+    return <SourceCard tone="off" icon={icon} title={title} line={t('unmapped')} action={manage} />;
   }
   if (status === 'not_configured') {
-    return <SourceCard tone="off" title={title} line={t('notConfigured')} />;
+    return <SourceCard tone="off" icon={icon} title={title} line={t('notConfigured')} />;
   }
   return (
     <SourceCard
       tone="off"
+      icon={icon}
       title={title}
       line={pitch ?? (isGa ? t('notConnectedGa') : t('notConnectedGsc'))}
       action={
@@ -100,6 +103,7 @@ export function GoogleSource({
         <span title={canConnect ? undefined : t('connectNotAllowed')}>
           <Button
             size="sm"
+            variant="outline"
             className="h-7 gap-1.5 text-xs"
             disabled={!canConnect || connecting}
             onClick={() => void connect()}
@@ -165,10 +169,11 @@ export function SourcesStrip({
       aria-label={t('label')}
       // The 1px gaps over the border colour draw the lines between cards, in
       // one row of four on a wide screen and two by two below it.
-      className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 min-[75rem]:grid-cols-4"
+      className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 min-[90rem]:grid-cols-4"
     >
       <SourceCard
         tone={seen ? 'on' : checking ? 'sync' : 'off'}
+        icon={Code}
         title={t('snippet')}
         line={
           checking

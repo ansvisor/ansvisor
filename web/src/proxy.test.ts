@@ -10,7 +10,8 @@ import { NextRequest, NextResponse } from 'next/server';
 // The locale routing isn't what's tested here (and its ESM build doesn't load in Vitest).
 vi.mock('next-intl/middleware', () => ({ default: () => () => NextResponse.next() }));
 const session = vi.hoisted(() => ({
-  user: null as { id: string } | null,
+  user: null as { id: string; factors?: { factor_type: string; status: string }[] } | null,
+  aal: 'aal1',
   organizationId: 'org-1' as string | null,
 }));
 vi.mock('@/lib/supabase/middleware', () => ({
@@ -18,6 +19,11 @@ vi.mock('@/lib/supabase/middleware', () => ({
     supabaseResponse: NextResponse.next(),
     user: session.user,
     supabase: {
+      auth: {
+        getSession: async () => ({
+          data: { session: { access_token: `h.${btoa(JSON.stringify({ aal: session.aal }))}.s` } },
+        }),
+      },
       from: () => ({
         select: () => ({
           eq: () => ({
@@ -30,6 +36,19 @@ vi.mock('@/lib/supabase/middleware', () => ({
       }),
     },
   }),
+}));
+
+// The IP allowlist (#3491): whether the workspace lets this address in.
+const ip = vi.hoisted(() => ({
+  allowed: true,
+  refusals: [] as { userId: string | null; via: string }[],
+}));
+vi.mock('@/lib/ip-allowlist/access', () => ({
+  ipAccessForUser: async () =>
+    ip.allowed ? { allowed: true } : { allowed: false, organizationId: 'org-1', ip: null },
+  logIpRefusal: async (_refusal: unknown, entry: { userId: string | null; via: string }) => {
+    ip.refusals.push(entry);
+  },
 }));
 
 const { proxy } = await import('./proxy');
@@ -50,6 +69,37 @@ describe('proxy', () => {
     expect(new URL(res.headers.get('location')!).searchParams.get('next')).toBe(
       '/dashboard/traffic',
     );
+  });
+
+  it('opens the landing a signed-in person chose from the app’s address and the sign-in pages', async () => {
+    session.user = { id: 'user-1' };
+    try {
+      for (const url of [
+        'https://app.example.com/',
+        'https://app.example.com/sign-in',
+        'https://app.example.com/en/sign-up',
+      ]) {
+        const res = await proxy(new NextRequest(url));
+        const location = new URL(res.headers.get('location')!);
+        expect(`${location.pathname}${location.search}`, url).toBe('/dashboard?start=1');
+      }
+    } finally {
+      session.user = null;
+    }
+    // Signed out, the app's address is the sign-in page, as before.
+    const res = await proxy(new NextRequest('https://app.example.com/'));
+    expect(new URL(res.headers.get('location')!).pathname).toBe('/sign-in');
+  });
+
+  it('keeps an ad click on the way from the app’s address to sign-in', async () => {
+    const res = await proxy(
+      new NextRequest('https://app.example.com/?gclid=Cj0_abc&_gl=1*x9*_ga*MTE&ft_src=google'),
+    );
+    const location = new URL(res.headers.get('location')!);
+    expect(location.pathname).toBe('/sign-in');
+    expect(location.searchParams.get('gclid')).toBe('Cj0_abc');
+    expect(location.searchParams.get('_gl')).toBe('1*x9*_ga*MTE');
+    expect(location.searchParams.get('ft_src')).toBe('google');
   });
 });
 
@@ -94,5 +144,116 @@ describe('proxy: the old Agent addresses', () => {
     const res = await proxy(new NextRequest('https://app.example.com/dashboard/agent'));
     expect(res.status).toBe(307);
     expect(new URL(res.headers.get('location')!).pathname).toBe('/sign-in');
+  });
+});
+/**
+ * The IP allowlist (#3491): a signed-in person whose workspace doesn't allow
+ * their network gets the page that says so; a server action or the app's own
+ * /api route a 403. The page itself, and routes with their own check, stay open.
+ */
+describe('proxy: the IP allowlist', () => {
+  afterEach(() => {
+    session.user = null;
+    ip.allowed = true;
+    ip.refusals = [];
+  });
+
+  const withSession = (url: string, init?: ConstructorParameters<typeof NextRequest>[1]) => {
+    const req = new NextRequest(url, init);
+    req.cookies.set('sb-abc-auth-token', 'x');
+    return req;
+  };
+
+  it('sends a dashboard page to the blocked page, and logs it', async () => {
+    session.user = { id: 'user-1' };
+    ip.allowed = false;
+    const res = await proxy(new NextRequest('https://app.example.com/dashboard/prompts'));
+    expect(res.status).toBe(307);
+    expect(new URL(res.headers.get('location')!).pathname).toBe('/network-blocked');
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(ip.refusals).toEqual([{ userId: 'user-1', via: 'dashboard' }]);
+  });
+
+  it('answers a server action with a 403', async () => {
+    session.user = { id: 'user-1' };
+    ip.allowed = false;
+    const res = await proxy(
+      new NextRequest('https://app.example.com/dashboard', {
+        method: 'POST',
+        headers: { 'next-action': 'abc' },
+      }),
+    );
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: 'ip_not_allowed' });
+  });
+
+  it('leaves the blocked page open, and lets a listed address through', async () => {
+    session.user = { id: 'user-1' };
+    ip.allowed = false;
+    const blocked = await proxy(new NextRequest('https://app.example.com/network-blocked'));
+    expect(blocked.headers.get('location')).toBeNull();
+    ip.allowed = true;
+    const ok = await proxy(new NextRequest('https://app.example.com/dashboard/prompts'));
+    expect(ok.headers.get('location')).toBeNull();
+  });
+
+  it("refuses the app's own /api route with the session, not one with its own check", async () => {
+    session.user = { id: 'user-1' };
+    ip.allowed = false;
+    const own = await proxy(withSession('https://app.example.com/api/brands'));
+    expect(own.status).toBe(403);
+    for (const url of [
+      'https://app.example.com/api/v1/brands',
+      'https://app.example.com/api/mcp',
+      'https://app.example.com/api/scim/v2/Users',
+    ]) {
+      const res = await proxy(withSession(url));
+      expect(res.status, url).toBe(200);
+    }
+    // No session cookie: an API key or another server, left to the route.
+    const keyed = await proxy(new NextRequest('https://app.example.com/api/brands'));
+    expect(keyed.status).toBe(200);
+  });
+});
+
+describe('proxy: two-factor (#3482)', () => {
+  const withApp = { id: 'user-1', factors: [{ factor_type: 'totp', status: 'verified' }] };
+  afterEach(() => {
+    session.user = null;
+    session.aal = 'aal1';
+  });
+
+  it('sends a session that has not entered its code to the code page, and back after', async () => {
+    session.user = withApp;
+    const res = await proxy(new NextRequest('https://app.example.com/dashboard/traffic?x=1'));
+    expect(res.status).toBe(307);
+    const location = new URL(res.headers.get('location')!);
+    expect(location.pathname).toBe('/two-factor');
+    expect(location.searchParams.get('next')).toBe('/dashboard/traffic?x=1');
+  });
+
+  it('refuses its server actions with mfa_required', async () => {
+    session.user = withApp;
+    const res = await proxy(
+      new NextRequest('https://app.example.com/dashboard', {
+        method: 'POST',
+        headers: { 'next-action': 'abc' },
+      }),
+    );
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ code: 'mfa_required' });
+  });
+
+  it('keeps the code page open, and lets an aal2 session or a person without an app through', async () => {
+    session.user = withApp;
+    expect((await proxy(new NextRequest('https://app.example.com/two-factor'))).status).toBe(200);
+    const goesTo = async () =>
+      (await proxy(new NextRequest('https://app.example.com/dashboard'))).headers.get('location') ??
+      '';
+    session.aal = 'aal2';
+    expect(await goesTo()).not.toContain('/two-factor');
+    session.aal = 'aal1';
+    session.user = { id: 'user-2' };
+    expect(await goesTo()).not.toContain('/two-factor');
   });
 });

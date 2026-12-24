@@ -3,6 +3,7 @@ import { FIRST_MONTH_OFFER, firstMonthOfferOn } from '@/config/plans';
 import {
   FIRST_MONTH_CODE,
   annualSaving,
+  checkoutCode,
   choiceMode,
   choicePeriod,
   dueToday,
@@ -13,6 +14,7 @@ import {
   planRequestSchema,
   subscriptionEnded,
   takesPromoCode,
+  trialOffer,
 } from './plan-purchase';
 import type { PromoOffer } from './promo-code';
 
@@ -112,6 +114,38 @@ describe('takesPromoCode', () => {
   it('takes a code with a monthly plan only: a year has its own discount', () => {
     expect(takesPromoCode('month')).toBe(true);
     expect(takesPromoCode('year')).toBe(false);
+  });
+});
+
+describe('the first-month offer on the free trial', () => {
+  const save50: PromoOffer = {
+    code: 'save50',
+    percentOff: 50,
+    amountOff: null,
+    duration: 'once',
+    durationInMonths: null,
+  };
+  const welcome: PromoOffer = { ...save50, code: 'WELCOME10', percentOff: 10 };
+
+  it('carries the first-month offer, and no other code, while the offer is on', () => {
+    expect(trialOffer(save50, true)).toBe(save50);
+    expect(trialOffer(welcome, true)).toBeNull();
+    expect(trialOffer(save50, false)).toBeNull();
+    expect(trialOffer(null, true)).toBeNull();
+  });
+
+  it('sends Checkout the code for the choice: monthly any, the trial the offer, a year none', () => {
+    expect(checkoutCode('month', welcome, true)).toBe('WELCOME10');
+    expect(checkoutCode('month', save50, false)).toBe('save50');
+    expect(checkoutCode('trial', save50, true)).toBe('save50');
+    expect(checkoutCode('trial', welcome, true)).toBeUndefined();
+    expect(checkoutCode('trial', save50, false)).toBeUndefined();
+    expect(checkoutCode('year', save50, true)).toBeUndefined();
+    expect(checkoutCode('month', null, true)).toBeUndefined();
+  });
+
+  it('still charges nothing today for the trial', () => {
+    expect(dueToday('starter', 'trial', save50)).toBe(0);
   });
 });
 

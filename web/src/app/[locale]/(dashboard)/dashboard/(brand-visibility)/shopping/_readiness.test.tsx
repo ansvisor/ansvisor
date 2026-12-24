@@ -69,9 +69,9 @@ describe('ReadinessTab', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('Market: Europe.');
     expect(text).toContain(
-      'ChatGPT ShoppingTracked, yours not shownGoogle Shopping · via Merchant Center',
+      'ChatGPT ShoppingTracked, yours not shownProducts come from: Google Shopping, via Merchant Center',
     );
-    expect(text).toContain('Google GeminiShowing your productsGoogle Shopping Graph');
+    expect(text).toContain('GeminiShowing your productsProducts come from: Google Shopping Graph');
     expect(text).toContain('Google AI ModeNot tracked');
     // Copilot isn't a channel while Cloro doesn't serve it (#2181).
     expect(text).not.toContain('Microsoft Copilot');
@@ -81,9 +81,11 @@ describe('ReadinessTab', () => {
     expect(text).toContain(
       'Wrong price in AI answers · 2 productsAI shows $139 for Trail Runner X, your price is $129.',
     );
-    expect(container.querySelector('a[href="/dashboard/settings/integrations"]')?.textContent).toBe(
-      'Connect',
-    );
+    expect(
+      container.querySelector(
+        'a[href="/dashboard/settings/integrations?integration=product-catalog"]',
+      )?.textContent,
+    ).toBe('Connect');
     act(() => (container.querySelector('button') as HTMLButtonElement).click());
     expect(onProducts).toHaveBeenCalled();
   });
@@ -149,10 +151,10 @@ describe('ReadinessTab', () => {
   });
 
   it("doesn't call a channel without the brand's products while every channel's shelves are read, or unread", () => {
-    expect(renderTab({})).toContain('Google GeminiTracked, yours not shown');
+    expect(renderTab({})).toContain('GeminiTracked, yours not shown');
     const reading = renderTab({ channelsRead: 'loading' });
     expect(reading).not.toContain('Tracked, yours not shown');
     expect(reading).not.toContain('Not tracked');
-    expect(renderTab({ channelsRead: 'failed' })).toContain("Google GeminiCouldn't read");
+    expect(renderTab({ channelsRead: 'failed' })).toContain("GeminiCouldn't read");
   });
 });

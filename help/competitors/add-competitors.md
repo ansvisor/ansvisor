@@ -1,17 +1,17 @@
 ---
 title: Add competitors to track
 route: /dashboard/competitors
-keywords: [add competitor, track competitors, suggest competitors, remove competitor, competitor domain, competitors page]
-synonyms: [new competitor, follow a rival, competitor list, delete a competitor, where is the competitors page, find competitors]
+keywords: [add competitor, track competitors, suggest competitors, remove competitor, competitor domain, competitors page, competitor type]
+synonyms: [new competitor, follow a rival, competitor list, delete a competitor, where is the competitors page, find competitors, kind of competitor, competitor category, set type]
 plan: all
-updated: 2026-11-11
-last_checked: 2026-11-11
+updated: 2026-12-09
+last_checked: 2026-12-09
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/competitors.mdx, docs/guides/citations.mdx, docs/guides/add-your-first-brand.mdx]
 ---
-Competitors are the brands Ansvisor compares with yours in AI answers to your tracked prompts. You add and remove them on the **Competitors** page, right under **Reports** in the sidebar, and each one then appears in **Tracked Competitors** for a head-to-head comparison.
+Competitors are the brands Ansvisor compares with yours in AI answers to your tracked prompts. You add and remove them on the **Competitors** page, under **Analytics & Data** in the sidebar, right after **Prompts**, and each one then appears in **Tracked Competitors** for a head-to-head comparison.
 
 ## Open the Competitors page
 
@@ -27,16 +27,25 @@ Only admins and managers add, suggest and remove competitors; other members see 
 
 ## Add a competitor
 
-Click **Add Competitor** and fill in:
+Click **Add**, at the right of the date range under the page's title, and fill in:
 
 - **Name**: as AI answers write it, not the web address. Ansvisor looks for the name in every answer.
 - **Domain** (optional): Ansvisor also looks for the domain in answers, counts citations of the competitor's pages, and marks those pages **Competitor** on Visibility's **Citations** tab. The card that follows the competitor's pages over time needs it too.
+- **Type** (optional): what kind of competitor it is. See **Competitor types** below.
 
 Click **Add**.
 
+## Competitor types
+
+A type says what kind of competitor each one is, so you can filter and group your list by it. Pick **Direct competitor**, **Marketplace / aggregator**, **Publisher / review site** or **Other**, or choose **New type…** and name your own, such as a kind of company in your industry. A type you name is offered for your other competitors too.
+
+To set or change one, click the tag icon (**Set type for** the competitor) on its card in **Tracked Competitors**, or beside it on the **Competitors** tab of the brand's settings. Pick the type and click **Save**; **No type** clears it.
+
+A type is only a label: it doesn't change how Ansvisor finds the competitor in answers or scores it. Only admins and managers set types.
+
 ## Suggest competitors
 
-**Suggest competitors** researches your brand on the web, from its website, region and language, and lists competitors with their domains. The ones you already track are left out.
+**Suggest competitors**, the button with the sparkle icon beside **Add**, researches your brand on the web, from its website, region and language, and lists competitors with their domains. The ones you already track are left out.
 
 All suggestions come ticked: untick the ones you don't want and click **Add N competitors**. **Refresh suggestions** asks again. The brand needs a website first.
 
@@ -62,4 +71,4 @@ Hover the competitor's card in **Tracked Competitors**, click the bin icon, then
 
 ## When the workspace is read-only
 
-On Ansvisor Cloud, while the workspace is read-only, **Add Competitor**, **Suggest competitors** and removing a competitor open the plan dialog instead.
+On Ansvisor Cloud, while the workspace is read-only, **Add**, **Suggest competitors** and removing a competitor open the plan dialog instead.

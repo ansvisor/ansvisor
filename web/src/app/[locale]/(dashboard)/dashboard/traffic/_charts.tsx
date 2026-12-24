@@ -1,10 +1,10 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { getPlatformName, type PlatformSurface } from '@/lib/traffic-platforms';
-import { formatNumber } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { getPlatformColor } from '@/lib/platform-colors';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import {
   AreaChart,
   Area,
@@ -56,39 +56,13 @@ function ChartContainer({
 
 // ─── Platform colors ─────────────────────────────────────────────────────────
 //
-// Keys are the AI source list's (`server/src/lib/ai-sources.json`), which the
-// tracking snippet and the Analytics sync both store: every key there needs a
-// color here and a name in `@/lib/traffic-platforms`, otherwise it renders as
-// a grey raw hostname (traffic-platforms.test.ts checks). The other ChatGPT
-// hosts are kept for rows from before the list (AT-004), and `unknown` for
-// rows that predate #288 (null source_platform).
-//
-// In the brand's colors rather than shades of one violet: the most common
-// engine in ink (the theme's primary, black on light and near-white on dark),
-// the others in warm, earthy tones that read on both themes and apart from
-// one another.
-
-const PLATFORM_COLORS: Record<string, string> = {
-  'chatgpt.com': 'var(--primary)',
-  'chat.openai.com': 'var(--primary)',
-  'search.chatgpt.com': 'var(--primary)',
-  'perplexity.ai': '#3f6f68',
-  'claude.ai': '#c2603f',
-  'gemini.google.com': '#c9973b',
-  'copilot.microsoft.com': '#5f7f9a',
-  'you.com': '#7a8450',
-  'phind.com': '#c9b79c',
-  'meta.ai': '#8c5e73',
-  'poe.com': '#9a4a2e',
-  'labs.google': '#d4b26a',
-  'bing.com': '#6b8a99',
-  'grok.com': '#a08c74',
-  'deepseek.com': '#4f6f8f',
-  unknown: '#a8a29a',
-};
+// The product's platform palette (`@/lib/platform-colors`), shared with the
+// Prompts › Insights chart so a platform has one color on both pages. Every
+// key on the AI source list needs a color there (traffic-platforms.test.ts
+// checks).
 
 export function getColor(platform: string): string {
-  return PLATFORM_COLORS[platform] ?? '#a8a29a';
+  return getPlatformColor(platform);
 }
 
 /**
@@ -110,24 +84,29 @@ export function getPlatformFilterItems(
  * A trend bucket's label. A day reads "Oct 12", in UTC because the day
  * buckets are UTC days. An hour (the 24-hour range, AT-017) reads "13:00" on
  * the axis and "Oct 17, 13:00" in the tooltip, in the member's own time zone.
- * English like the rest of the UI, not the browser's language (F7).
+ * In the interface language (`locale`, an Intl locale), never the browser's
+ * (F7); en-US when not given.
  */
 export function formatTrafficBucketDate(
   value: string,
-  { withDay = false, timeZone }: { withDay?: boolean; timeZone?: string } = {},
+  {
+    withDay = false,
+    timeZone,
+    locale = 'en-US',
+  }: { withDay?: boolean; timeZone?: string; locale?: string } = {},
 ): string {
   const date = new Date(value);
   if (!value.includes('T')) {
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    return date.toLocaleDateString(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' });
   }
-  const hour = date.toLocaleTimeString('en-US', {
+  const hour = date.toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
     timeZone,
   });
   if (!withDay) return hour;
-  return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone })}, ${hour}`;
+  return `${date.toLocaleDateString(locale, { month: 'short', day: 'numeric', timeZone })}, ${hour}`;
 }
 
 // ─── Custom Tooltips ──────────────────────────────────────────────────────────
@@ -145,11 +124,12 @@ export function AreaTooltip({
   analyticsDays?: Set<string>;
 }) {
   const t = useTranslations('traffic.trend');
+  const locale = intlLocaleOf(useLocale());
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-lg border bg-background px-3 py-2 shadow-md text-xs">
       <p className="font-medium text-foreground mb-1">
-        {label ? formatTrafficBucketDate(label, { withDay: true }) : ''}
+        {label ? formatTrafficBucketDate(label, { withDay: true, locale }) : ''}
         {label && analyticsDays?.has(label) && (
           <span className="font-normal text-muted-foreground"> · {t('fromAnalytics')}</span>
         )}
@@ -196,7 +176,7 @@ function PieTooltip({
 function BarList({
   data,
 }: {
-  /** `sub`: a surface's bar, under its platform's (ChatGPT Shopping, #1283). */
+  /** `sub`: a surface's bar, under its platform's (ChatGPT Shopping, #1283), named in full. */
   data: { key: string; name: string; value: number; color: string; sub?: boolean; tip?: string }[];
 }) {
   const max = Math.max(...data.map((d) => d.value), 1);
@@ -204,10 +184,7 @@ function BarList({
     <div className="w-full space-y-2">
       {data.map((item) => (
         <div key={item.key} className="flex items-center gap-2 text-xs">
-          <span
-            className={cn('w-20 shrink-0 text-muted-foreground truncate', item.sub && 'pl-3')}
-            title={item.tip}
-          >
+          <span className="w-28 shrink-0 truncate text-muted-foreground" title={item.tip}>
             {item.name}
           </span>
           <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
@@ -238,6 +215,7 @@ export function ReferralTrendChart({
   /** Days filled from Google Analytics, named in the tooltip (AT-004). */
   analyticsDays?: string[];
 }) {
+  const locale = intlLocaleOf(useLocale());
   if (!data.length) return null;
   const fromAnalytics = new Set(analyticsDays);
 
@@ -268,7 +246,7 @@ export function ReferralTrendChart({
             tickLine={false}
             axisLine={false}
             className="fill-muted-foreground"
-            tickFormatter={(v: string) => formatTrafficBucketDate(v)}
+            tickFormatter={(v: string) => formatTrafficBucketDate(v, { locale })}
           />
           <YAxis
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
@@ -325,6 +303,7 @@ function GoogleTrendTooltip({
   hasGoogle: boolean;
 }) {
   const t = useTranslations('traffic.trend.google');
+  const locale = intlLocaleOf(useLocale());
   if (!active || !payload?.length || !label) return null;
   const point = payload[0].payload;
   const line = (color: string, name: string, value: string) => (
@@ -344,7 +323,7 @@ function GoogleTrendTooltip({
   return (
     <div className="rounded-lg border bg-background px-3 py-2 shadow-md text-xs">
       <p className="font-medium text-foreground mb-1">
-        {formatTrafficBucketDate(label, { withDay: true })}
+        {formatTrafficBucketDate(label, { withDay: true, locale })}
       </p>
       {line(AI_LINE, t('aiLine'), indexed(point.visits, point.ai))}
       {hasGoogle &&
@@ -381,6 +360,7 @@ export function GoogleTrendChart({
   googleUntil: string | null;
 }) {
   const t = useTranslations('traffic.trend.google');
+  const locale = intlLocaleOf(useLocale());
   if (!points.length) return null;
   const markerDays = points.filter((p) => p.actions > 0 || p.prompts > 0).map((p) => p.date);
   // Without Google's days (no Search Console) the legend shows the AI line alone.
@@ -402,7 +382,7 @@ export function GoogleTrendChart({
             tickLine={false}
             axisLine={false}
             className="fill-muted-foreground"
-            tickFormatter={(v: string) => formatTrafficBucketDate(v)}
+            tickFormatter={(v: string) => formatTrafficBucketDate(v, { locale })}
           />
           <YAxis
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
@@ -482,7 +462,8 @@ export function PlatformBreakdownChart({
         { key: d.platform, name, value: share(d.visits), color },
         ...(d.surfaces ?? []).map((s) => ({
           key: `${d.platform}|${s.surface}`,
-          name: t(`surfaces.${s.surface}`),
+          // Its own full name ("ChatGPT Shopping"), aligned with the platforms.
+          name: t(`surfaceNames.${s.surface}`, { platform: name }),
           value: share(s.visits),
           color,
           sub: true,

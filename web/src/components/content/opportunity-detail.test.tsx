@@ -1,11 +1,10 @@
-import { act, type ReactNode } from 'react';
+import { act, type ComponentProps, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import type { ContentOpportunity } from '@/types';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
-import { keywordVolumeEstimate } from '@/lib/volume-estimate';
 
 /**
  * The opportunity panel on a read-only workspace (plan not active): its
@@ -18,11 +17,19 @@ const content = vi.hoisted(() => ({
   generateBrief: vi.fn(),
   updateOpportunityStatus: vi.fn(),
   sendToWebhook: vi.fn(),
+  getWorkflowDestination: vi.fn(
+    async (): Promise<{ ready: boolean; host: string | null }> => ({
+      ready: true,
+      host: 'hooks.example',
+    }),
+  ),
   sendOpportunityToActionCenter: vi.fn(),
   suggestAlternative: vi.fn(),
   getGenerationJobStatus: vi.fn(),
 }));
 vi.mock('@/lib/actions/content', () => content);
+// The workflow's read goes through a route (content-reads.ts): the same mock answers.
+vi.mock('@/lib/content-reads', () => ({ getWorkflowDestination: content.getWorkflowDestination }));
 vi.mock('@/lib/actions/fanout', () => ({
   getPromptFanout: vi.fn(async () => ({ subQueries: [] })),
 }));
@@ -34,10 +41,8 @@ const plan = vi.hoisted(() => ({
   setPlanRowPriority: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/actions/content-plan', () => plan);
-const NO_VOLUME = { basket: null, basketFailed: false, volume: null, question: null, prompts: 1 };
-const volumeRead = vi.hoisted(() => ({ value: null as unknown }));
-vi.mock('@/hooks/use-opportunity-volume', () => ({
-  useOpportunityVolume: () => volumeRead.value ?? NO_VOLUME,
+vi.mock('@/hooks/use-opportunity-basket', () => ({
+  useOpportunityBasket: () => ({ basket: null, basketFailed: false }),
 }));
 // An admin or a manager unless a test says otherwise.
 const viewer = vi.hoisted(() => ({ canManage: true }));
@@ -95,14 +100,17 @@ let container: HTMLDivElement;
 let root: Root;
 const openUpgrade = vi.fn();
 
-async function render(isLocked: boolean) {
+async function render(
+  isLocked: boolean,
+  props: Partial<ComponentProps<typeof OpportunityDetail>> = {},
+) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
-          <OpportunityDetail id="o1" inDrawer />
+          <OpportunityDetail id="o1" inDrawer {...props} />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
     );
@@ -126,7 +134,6 @@ const moreItem = async (item: string) => {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  volumeRead.value = null;
   viewer.canManage = true;
   newContent.open = false;
   content.getOpportunity.mockResolvedValue(OPPORTUNITY);
@@ -154,11 +161,64 @@ afterEach(() => {
 });
 
 describe('the opportunity panel on a read-only workspace', () => {
+  it('shows the page an opportunity works on, without a group of prompts too (Content test 2026-11-19)', async () => {
+    content.getOpportunity.mockResolvedValue({
+      ...OPPORTUNITY,
+      decision: 'optimize',
+      sourceData: {
+        targetPages: [
+          {
+            url: 'https://acme.example/guides/espresso',
+            title: 'Espresso guide',
+            aiCitations: 3,
+            gaSessions: 40,
+          },
+        ],
+      },
+    });
+    await render(false);
+    const link = container.querySelector('a[href="https://acme.example/guides/espresso"]');
+    expect(link?.textContent).toContain('Espresso guide');
+    expect(container.textContent).toContain('Your Site');
+  });
+
+  it('keeps the action bar at the top of the drawer while it scrolls, not on the page', async () => {
+    await render(false);
+    const bar = container.querySelector('[data-slot="opportunity-actions"]')!;
+    expect(bar.className).toContain('sticky');
+    expect(bar.className).toContain('min-[760px]:-top-12');
+    // A sticky element only sticks inside its parent: the bar sits in the
+    // whole detail, not in the short header block (it scrolled away on prod).
+    expect(bar.parentElement!.className).toContain('@container');
+    expect(bar.textContent).toContain('Write this');
+
+    await render(false, { inDrawer: false });
+    expect(container.querySelector('[data-slot="opportunity-actions"]')!.className).not.toContain(
+      'sticky',
+    );
+  });
+
+  it('shows no page for a new one', async () => {
+    content.getOpportunity.mockResolvedValue({ ...OPPORTUNITY, decision: 'create' });
+    await render(false);
+    expect(container.textContent).not.toContain('Your Site');
+  });
+
+  it('shows the competitor gap in points, never past 100 (Content test 2026-11-19)', async () => {
+    content.getOpportunity.mockResolvedValue({
+      ...OPPORTUNITY,
+      sourceData: { competitorGap: 153.4, topCompetitorVisibility: 100 },
+    });
+    await render(false);
+    expect(container.textContent).toContain('+100 pts');
+    expect(container.textContent).not.toContain('153');
+  });
+
   it('opens the upgrade dialog from its actions, and runs none', async () => {
     await render(true);
-    await act(async () => buttonNamed('Send to Actions').click());
+    await act(async () => buttonNamed('Send to Action Center').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Sending actions needs a plan');
-    await act(async () => buttonNamed('Generate Brief').click());
+    await act(async () => buttonNamed('Build brief').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Generating a brief needs a plan');
     await act(async () => buttonNamed('Send to Editor').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Creating content needs a plan');
@@ -176,7 +236,7 @@ describe('the opportunity panel on a read-only workspace', () => {
 
   it('generates the brief on an active plan', async () => {
     await render(false);
-    await act(async () => buttonNamed('Generate Brief').click());
+    await act(async () => buttonNamed('Build brief').click());
     expect(content.generateBrief).toHaveBeenCalledWith('o1');
     expect(openUpgrade).not.toHaveBeenCalled();
   });
@@ -190,9 +250,9 @@ describe('the brief quota without an active plan', () => {
     expect(container.textContent).toContain('No active plan');
     expect(container.textContent).not.toContain('Monthly Brief Limit Reached');
     expect(container.textContent).not.toContain('0/0');
-    const generate = buttonNamed('Generate Content Brief');
+    const generate = buttonNamed('Build brief');
     expect(generate.disabled).toBe(false);
-    expect(buttonNamed('Generate Brief').disabled).toBe(false);
+    expect(buttonNamed('Build brief').disabled).toBe(false);
     await act(async () => generate.click());
     expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Generating a brief needs a plan');
     expect(content.generateBrief).not.toHaveBeenCalled();
@@ -203,7 +263,61 @@ describe('the brief quota without an active plan', () => {
     await render(false);
     expect(container.textContent).toContain('Monthly Brief Limit Reached');
     expect(container.textContent).not.toContain('No active plan');
-    expect(buttonNamed('Generate Brief').disabled).toBe(true);
+    expect(buttonNamed('Build brief').disabled).toBe(true);
+  });
+});
+
+describe("the panel's words come from the messages (2026-11-30)", () => {
+  it('shows the score, intent and brief from en.json, so a language can translate them', async () => {
+    content.getOpportunity.mockResolvedValue({
+      ...OPPORTUNITY,
+      sourceData: { intent: 'how-to' },
+      brief: {
+        suggestedTitle: 'Office coffee subscriptions',
+        contentType: 'how-to',
+        targetWordCount: 1200,
+        outline: [{ heading: 'Why subscribe', keyPoints: ['Less waste'] }],
+        targetKeywords: ['office coffee'],
+        competitorInsights: 'Rivals list prices.',
+        callToAction: 'Start a trial',
+      },
+    });
+    await render(false);
+    const text = container.textContent ?? '';
+    expect(text).toContain('Score: 74');
+    expect(text).toContain(messages.content.detail.intents.howTo);
+    expect(text).toContain('Content Brief');
+    expect(text).toContain('~1,200 words');
+    expect(text).toContain('CTA');
+    expect(text).toContain('Brief Outline');
+    expect(text).toContain('Competitor Insights');
+  });
+
+  it('shows its funnel stage among the badges and beside its intent (owner, 12 Dec 2026)', async () => {
+    content.getOpportunity.mockResolvedValue({
+      ...OPPORTUNITY,
+      sourceData: { intent: 'vs-review' },
+    });
+    await render(false);
+    const stages = [...container.querySelectorAll('[data-stage="compare"]')];
+    // One among the badges under the title, one in Source Data.
+    expect(stages.map((s) => s.textContent)).toEqual(['Compare · MOFU', 'Compare · MOFU']);
+    expect(stages[0].getAttribute('title')).toBe('Comparisons and X vs Y questions');
+    const stat = stages[1].closest('div.rounded-lg')!;
+    expect(stat.textContent).toBe('Funnel StageCompare · MOFU');
+  });
+
+  it('shows no funnel stage without an intent', async () => {
+    await render(false);
+    expect(container.querySelector('[data-stage]')).toBeNull();
+    expect(container.textContent).not.toContain('Funnel Stage');
+  });
+
+  it('shows the briefs left this period', async () => {
+    content.getBriefQuota.mockResolvedValue({ used: 3, limit: 10, remaining: 7 });
+    await render(false);
+    expect(container.textContent).toContain('No Content Brief Yet');
+    expect(container.textContent).toContain('7/10 briefs remaining this billing period');
   });
 });
 
@@ -215,10 +329,10 @@ describe("the opportunity panel's costly AI work", () => {
   const openMore = () =>
     act(async () => container.querySelector<HTMLElement>('[aria-label="More actions"]')!.click());
 
-  it('offers an admin or a manager Generate Brief and Another angle', async () => {
+  it('offers an admin or a manager Build brief and Another angle', async () => {
     await render(false);
-    expect(labels()).toContain('Generate Brief');
-    expect(labels()).toContain('Generate Content Brief');
+    expect(labels()).toContain('Build brief');
+    expect(labels()).toContain('Build brief');
     await openMore();
     expect(labels()).toContain('Another angle');
   });
@@ -226,8 +340,8 @@ describe("the opportunity panel's costly AI work", () => {
   it('leaves them out for an analyst or an agency partner, saying who generates a brief', async () => {
     viewer.canManage = false;
     await render(false);
-    expect(labels()).not.toContain('Generate Brief');
-    expect(labels()).not.toContain('Generate Content Brief');
+    expect(labels()).not.toContain('Build brief');
+    expect(labels()).not.toContain('Build brief');
     expect(container.textContent).toContain('Ask an admin or a manager to generate a brief.');
     await openMore();
     expect(labels()).not.toContain('Another angle');
@@ -260,30 +374,153 @@ describe("the opportunity panel's Send to Workflow and Dismiss", () => {
   });
 });
 
-describe("the opportunity's volume (2026-11-01)", () => {
-  it("is its question's, one of its prompts, from head terms with the closest measured phrase", async () => {
-    const now = new Date('2026-11-01T00:00:00Z');
-    const question = 'What are the best coffee subscription services in 2026?';
-    volumeRead.value = {
-      ...NO_VOLUME,
-      volume: keywordVolumeEstimate(6751, 0.45, '2026-10-20T00:00:00Z', now),
-      question: {
-        question,
-        estimate: keywordVolumeEstimate(6751, 0.45, '2026-10-20T00:00:00Z', now),
-        fromHeadTerms: true,
-        closest: {
-          phrase: 'best coffee subscription 2026',
-          estimate: keywordVolumeEstimate(1300, 0.45, '2026-10-20T00:00:00Z', now),
-        },
+// The bulk Dismiss says dismissed ones can be restored (UX-08).
+describe("a dismissed opportunity's Restore", () => {
+  const menuItems = async () => {
+    await act(async () =>
+      container.querySelector<HTMLElement>('[aria-label="More actions"]')!.click(),
+    );
+    return [...document.body.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent);
+  };
+
+  it('brings it back as New for an admin or a manager', async () => {
+    content.getOpportunity.mockResolvedValue({ ...OPPORTUNITY, status: 'dismissed' });
+    content.updateOpportunityStatus.mockResolvedValue({ ...OPPORTUNITY, status: 'new' });
+    await render(false);
+    await moreItem('Restore');
+    expect(content.updateOpportunityStatus).toHaveBeenCalledWith('o1', 'new');
+  });
+
+  it('is left out for an analyst or an agency partner', async () => {
+    viewer.canManage = false;
+    content.getOpportunity.mockResolvedValue({ ...OPPORTUNITY, status: 'dismissed' });
+    await render(false);
+    expect(await menuItems()).not.toContain('Restore');
+  });
+});
+
+describe("the panel's Send to Workflow asks first (UX-02)", () => {
+  const dialogText = () => document.body.querySelector('[role="dialog"]')?.textContent ?? '';
+  const dialogButton = (name: string) =>
+    [...document.body.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
+      (b) => b.textContent?.trim() === name,
+    )!;
+  const items = () =>
+    [...document.body.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent);
+
+  it('on its own page: names the host and sends only once confirmed', async () => {
+    content.sendToWebhook.mockResolvedValue({ success: true, webhookStatus: 200 });
+    await render(false);
+    await moreItem('Send to Workflow');
+    expect(dialogText()).toContain('Send this opportunity to your workflow?');
+    expect(dialogText()).toContain('hooks.example');
+    expect(content.sendToWebhook).not.toHaveBeenCalled();
+    await act(async () => dialogButton('Send').click());
+    expect(content.sendToWebhook).toHaveBeenCalledExactlyOnceWith('o1');
+  });
+
+  it('on its own page: leaves Send out while no webhook takes opportunities', async () => {
+    content.getWorkflowDestination.mockResolvedValueOnce({ ready: false, host: null });
+    await render(false);
+    await act(async () =>
+      container.querySelector<HTMLElement>('[aria-label="More actions"]')!.click(),
+    );
+    expect(items()).not.toContain('Send to Workflow');
+  });
+
+  it("in the list's drawer: asks with the list's question, and offers Connect a workflow", async () => {
+    content.sendToWebhook.mockResolvedValue({ success: true, webhookStatus: 200 });
+    const ask = vi.fn();
+    const connect = vi.fn();
+    await render(false, { workflowSend: { missing: false, ask, connect } });
+    // The list reads the webhook: the panel doesn't.
+    expect(content.getWorkflowDestination).not.toHaveBeenCalled();
+    await moreItem('Send to Workflow');
+    expect(content.sendToWebhook).not.toHaveBeenCalled();
+    expect(ask).toHaveBeenCalledTimes(1);
+    await act(async () => ask.mock.calls[0][0]());
+    expect(content.sendToWebhook).toHaveBeenCalledExactlyOnceWith('o1');
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render(false, { workflowSend: { missing: true, ask, connect } });
+    await moreItem('Connect a workflow');
+    expect(connect).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('no estimated AI searches (owner, 2026-12-14)', () => {
+  it('shows the source data without the AI volume it kept', async () => {
+    content.getOpportunity.mockResolvedValue({
+      ...OPPORTUNITY,
+      sourceData: {
+        promptText: 'Which coffee subscription is best for an office?',
+        estAiVolume: 12000,
+        questionVolume: 3000,
+        visibilityScore: 40,
       },
-      prompts: 3,
-    };
+    });
     await render(false);
     const text = container.textContent ?? '';
-    expect(text).toContain('Estimate');
-    expect(text).toContain(`For “${question}”, one of 3 prompts`);
-    expect(text).toContain(
-      'From head terms. Closest measured phrase: “best coffee subscription 2026”',
+    expect(text).toContain('Which coffee subscription is best for an office?');
+    expect(text).toContain('40%');
+    expect(text).not.toContain('Est. AI Volume');
+    expect(text).not.toContain('/mo');
+    expect(text).not.toMatch(/12,000|3,000/);
+  });
+});
+
+describe("its own page (the owner's plan, step 9's detail pages)", () => {
+  it('hands the page the opportunity once read, for Chat’s side panel', async () => {
+    const onOpportunity = vi.fn();
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <OpportunityDetail id="o1" onOpportunity={onOpportunity} />
+        </NextIntlClientProvider>,
+      );
+    });
+    await act(async () => {});
+    expect(onOpportunity).toHaveBeenLastCalledWith(OPPORTUNITY);
+  });
+});
+
+describe("the panel's Mark as reviewed", () => {
+  const menuItems = async () => {
+    await act(async () =>
+      container.querySelector<HTMLElement>('[aria-label="More actions"]')!.click(),
     );
+    const items = [...document.body.querySelectorAll('[role="menuitem"]')].map(
+      (el) => el.textContent,
+    );
+    await act(async () => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    return items;
+  };
+
+  it('shows Reviewed at once and keeps the copy the server saved, with no second read', async () => {
+    let save!: (saved: ContentOpportunity) => void;
+    content.updateOpportunityStatus.mockReturnValueOnce(
+      new Promise<ContentOpportunity>((resolve) => (save = resolve)),
+    );
+    const onChanged = vi.fn();
+    await render(false, { onChanged });
+    const reads = content.getOpportunity.mock.calls.length;
+    await moreItem('Mark as reviewed');
+
+    expect(content.updateOpportunityStatus).toHaveBeenCalledExactlyOnceWith('o1', 'reviewed');
+    expect(await menuItems()).not.toContain('Mark as reviewed');
+    await act(async () => save({ ...OPPORTUNITY, status: 'reviewed' }));
+    expect(onChanged).toHaveBeenCalledOnce();
+    expect(content.getOpportunity.mock.calls.length).toBe(reads);
+  });
+
+  it('goes back to New when the review is not saved', async () => {
+    content.updateOpportunityStatus.mockRejectedValueOnce(new Error('down'));
+    await render(false);
+    await moreItem('Mark as reviewed');
+    await act(async () => {});
+    expect(await menuItems()).toContain('Mark as reviewed');
   });
 });

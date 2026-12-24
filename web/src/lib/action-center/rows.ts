@@ -8,6 +8,7 @@ import type {
 import type {
   ActionCategory,
   ActionImpact,
+  ActionOutcome,
   ActionStatus,
   TaskStatus,
 } from '@/lib/action-center/registry';
@@ -31,6 +32,8 @@ import { WINNING_TASK_KEY, parseWinningFindings } from './winning-findings';
 export interface ActionRow {
   id: string;
   action_no: number;
+  /** Its number in its brand (00534); null until its brand is numbered. */
+  brand_no?: number | null;
   category: string;
   kind: string;
   impact: string;
@@ -38,6 +41,8 @@ export interface ActionRow {
   payload: Record<string, unknown>;
   kpi_keys: string[];
   assignee_id: string | null;
+  /** When a person took it on (00644); null when it waits in Suggested or wasn't recorded. */
+  accepted_at?: string | null;
   due_date: string | null;
   created_at: string;
   updated_at: string;
@@ -46,10 +51,16 @@ export interface ActionRow {
   priority_reason: unknown;
   priority_updated_at: string | null;
   stale_at?: string | null;
+  /** Why it was dismissed (00366); `replaced` when the nightly pass refreshed it (00563). */
+  dismiss_reason?: string | null;
+  /** When it was completed; null while open or dismissed. */
+  completed_at?: string | null;
+  /** What its validation measured once closed (00084); `pending_measurement` until read. */
+  outcome?: string | null;
 }
 
 export const ACTION_COLUMNS =
-  'id, action_no, category, kind, impact, status, payload, kpi_keys, assignee_id, due_date, created_at, updated_at, priority_score, priority_level, priority_reason, priority_updated_at, stale_at';
+  'id, action_no, brand_no, category, kind, impact, status, payload, kpi_keys, assignee_id, due_date, created_at, updated_at, priority_score, priority_level, priority_reason, priority_updated_at, stale_at, dismiss_reason, completed_at, outcome, accepted_at';
 
 export const TASK_COLUMNS =
   'id, position, task_key, title, status, skip_reason, title_params, depends_on, details, output';
@@ -73,6 +84,7 @@ export function actionItemFromRow(
   return {
     id: row.id,
     actionNo: Number(row.action_no),
+    brandNo: row.brand_no ?? null,
     category: row.category as ActionCategory,
     kind: row.kind,
     impact: row.impact as ActionImpact,
@@ -80,6 +92,7 @@ export function actionItemFromRow(
     payload,
     kpiKeys: row.kpi_keys ?? [],
     assignee: extra.assignee,
+    acceptedAt: row.accepted_at ?? null,
     dueDate: row.due_date,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -87,6 +100,9 @@ export function actionItemFromRow(
     taskCompleted: extra.taskCompleted,
     signalCount: extra.signalCount,
     staleAt: row.stale_at ?? null,
+    completedAt: row.completed_at ?? null,
+    outcome: (row.outcome as ActionOutcome | null | undefined) ?? null,
+    replaced: row.status === 'dismissed' && row.dismiss_reason === 'replaced',
     priorityScore: score,
     priorityLevel: storedPriorityLevel(row.priority_level, score),
     // "Lost ground on 12 prompts", as the title counts them (AC-009).

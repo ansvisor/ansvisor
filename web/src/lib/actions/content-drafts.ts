@@ -14,6 +14,7 @@ import {
   agentStateOf,
   draftConversationOf,
   draftOriginOf,
+  importedAuthor,
   libraryTabCounts,
   type ContentDraft,
   type ContentDraftListItem,
@@ -26,11 +27,11 @@ import {
   type LibraryTab,
   type PageImportError,
   type PageType,
-  isPageType,
   missingSchemaLeftOut,
   PAGE_IMPORT_ERRORS,
 } from '@/lib/content/drafts';
 import { escapeHtml } from '@/lib/content/attachments';
+import { blockedPhrasesOf, contentRulesOf } from '@/lib/content/content-rules';
 import { IMPACT_PERIODS, type ContentImpact, type ContentResults } from '@/lib/content/impact';
 import type { ContentConversions } from '@/lib/content/conversions';
 import { MAX_TITLE_LENGTH, type SaveDraftResult } from '@/lib/content/editor';
@@ -60,6 +61,7 @@ import {
   ruleLength,
   ruleSet,
   ruleSetFits,
+  ruleSetType,
   savedRuleSetSchema,
   startingRules,
   type DraftRules,
@@ -140,9 +142,11 @@ import {
   insertDraft,
   isDraftId,
   keepVersion,
+  pageAuthorId,
   promptsFor,
   saveDraft,
   startInput,
+  startOpportunity,
   type UpdateContentDraftResult,
 } from '@/lib/content/draft-writes';
 import { assertWritable } from '@/lib/subscription-guard';
@@ -150,6 +154,12 @@ import { isManager } from '@/lib/session-role';
 import { refreshYears } from '@/lib/content/current-year';
 import { withContentDom } from '@/lib/content/server-dom';
 import { readDraftBriefWith, readDraftSourcesWith } from '@/lib/content/draft-reads';
+import { actionCodeNo } from '@/lib/action-center/action-ref';
+import { latestApprovals, type ClientApproval } from '@/lib/content/client-approval';
+
+/** The number a draft's action's code shows ("03", actionCodeNo), as its "AC-{no}" chips read it. */
+const draftActionNo = (action: { action_no: number; brand_no?: number | null }) =>
+  actionCodeNo({ actionNo: Number(action.action_no), brandNo: action.brand_no });
 
 /**
  * Content drafts (Content Editor, CE-002), read through the signed-in member's
@@ -226,6 +236,50 @@ async function readShoppingChecks(
   return checks;
 }
 
+/** The newest client answers (00606) the Library reads for a brand: about one per draft answered. */
+const APPROVALS_READ = 1000;
+
+/**
+ * Each of the brand's drafts' latest client answer (00606), by draft id, in
+ * one read of its newest answers through the member's session. Read apart
+ * from the drafts, so the Library still lists them when the answers can't
+ * be read (00606 not applied yet, or a read that fails): none is then shown.
+ */
+async function readClientApprovals(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  brandId: string,
+): Promise<Map<string, ClientApproval>> {
+  try {
+    const { data, error } = await supabase
+      .from('content_client_reviews')
+      .select('draft_id, decision, created_at, content_drafts!inner(brand_id)')
+      .eq('content_drafts.brand_id', brandId)
+      .order('created_at', { ascending: false })
+      .limit(APPROVALS_READ);
+    return error ? new Map() : latestApprovals(data ?? []);
+  } catch {
+    return new Map();
+  }
+}
+
+/** A draft's latest client answer (00606), as readClientApprovals reads it: null for none. */
+async function readClientApproval(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  id: string,
+): Promise<ClientApproval | null> {
+  try {
+    const { data, error } = await supabase
+      .from('content_client_reviews')
+      .select('draft_id, decision, created_at')
+      .eq('draft_id', id)
+      .order('created_at', { ascending: false })
+      .limit(1);
+    return error ? null : (latestApprovals(data ?? []).get(id) ?? null);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The brand's drafts for the Library, the latest LIBRARY_LIMIT, with who
  * started each, and each tab's count of all its drafts.
@@ -237,7 +291,7 @@ export async function getContentDrafts(brandId: string): Promise<ContentLibrary>
     supabase
       .from('content_drafts')
       .select(
-        `id, title, page_type, method, status, author, created_by, agent_state, agent_state_at, created_at, updated_at, archived_at, shopping_built:shopping_path->>builtAt, origin, action_id, actions(action_no), ${DRAFT_CHAT}` as const,
+        `id, title, page_type, method, status, author, created_by, agent_state, agent_state_at, created_at, updated_at, archived_at, shopping_built:shopping_path->>builtAt, origin, action_id, actions(action_no, brand_no), ${DRAFT_CHAT}` as const,
       )
       .eq('brand_id', brandId)
       .order('updated_at', { ascending: false })
@@ -247,7 +301,7 @@ export async function getContentDrafts(brandId: string): Promise<ContentLibrary>
   const rows = draftsRes.data ?? [];
   const me = userRes.data.user?.id ?? null;
 
-  const [people, checks] = await Promise.all([
+  const [people, checks, approvals] = await Promise.all([
     // A profile is readable only by its owner, so other members are named
     // through the same reader as Action Center's assignees.
     readAssignees(
@@ -259,6 +313,7 @@ export async function getContentDrafts(brandId: string): Promise<ContentLibrary>
       supabase,
       rows.flatMap((row) => (row.shopping_built ? [row.id] : [])),
     ),
+    readClientApprovals(supabase, brandId),
   ]);
 
   const drafts = rows.map(
@@ -280,8 +335,9 @@ export async function getContentDrafts(brandId: string): Promise<ContentLibrary>
       conversation: draftConversationOf(row.conversation, me),
       action:
         row.action_id && row.actions
-          ? { id: row.action_id, number: Number(row.actions.action_no) }
+          ? { id: row.action_id, number: draftActionNo(row.actions) }
           : null,
+      clientApproval: approvals.get(row.id) ?? null,
     }),
   );
   // Under the cap the rows are every draft; at it, each tab is counted on its own.
@@ -306,16 +362,74 @@ const keptSource = z
 /** One draft for the editor (CE-004), or null when it isn't the member's to read. */
 /** The draft as the editor reads it; before 00448, without schema_left_out. */
 const DRAFT_COLUMNS_BEFORE_00448 =
-  `id, brand_id, title, page_type, page_type_source, method, status, body_html, author, author_id, reviewer_id, source_url, published_url, rules, kept_sources, author_real_at, author_profile_at, action_id, agent_state, agent_state_at, agent_run, updated_at, archived_at, quality_handoff, ${BRAND_SITE}, actions(action_no), ${DRAFT_CHAT}` as const;
+  `id, brand_id, title, page_type, page_type_source, method, status, body_html, author, author_id, reviewer_id, source_url, published_url, rules, kept_sources, author_real_at, author_profile_at, action_id, agent_state, agent_state_at, agent_run, updated_at, archived_at, quality_handoff, ${BRAND_SITE}, actions(action_no, brand_no), ${DRAFT_CHAT}` as const;
 const DRAFT_COLUMNS = `${DRAFT_COLUMNS_BEFORE_00448}, schema_left_out` as const;
+
+/**
+ * What the editor's first paint shows that it reads again later (no jump):
+ * whether the agent card shows, as the editor decides it once its batch is
+ * read (getDraftSuggestions, getLastRestoreAt), and the author's name. As
+ * the member may read them; a read that fails shows nothing ahead, never a guess.
+ */
+async function readOpening(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  id: string,
+): Promise<{ agentCardShown: boolean; authorName: string | null }> {
+  try {
+    const [draft, latest] = await Promise.all([
+      supabase
+        .from('content_drafts')
+        .select('restored_at, page_author:content_authors!content_drafts_author_id_fkey(name)')
+        .eq('id', id)
+        .maybeSingle(),
+      // The latest batch's rows come first; no text is read.
+      supabase
+        .from('content_draft_suggestions')
+        .select('batch_id, status, created_at')
+        .eq('draft_id', id)
+        .order('created_at', { ascending: false })
+        .limit(MAX_DECIDE),
+    ]);
+    const statuses: readonly string[] = SUGGESTION_STATUSES;
+    const rows = latest.error ? [] : (latest.data ?? []);
+    const batch = rows.filter(
+      (r) => r.batch_id === rows[0]?.batch_id && statuses.includes(r.status),
+    );
+    const restoredAt = draft.error ? undefined : (draft.data?.restored_at ?? null);
+    const ranAt = Date.parse(batch[0]?.created_at ?? '');
+    return {
+      agentCardShown:
+        batch.some((r) => r.status === 'open') ||
+        (batch.length > 0 &&
+          restoredAt !== undefined &&
+          !(restoredAt && ranAt < Date.parse(restoredAt))),
+      authorName: draft.data?.page_author?.name ?? null,
+    };
+  } catch {
+    return { agentCardShown: false, authorName: null };
+  }
+}
 
 export async function getContentDraft(id: string): Promise<ContentDraft | null> {
   if (!draftId.safeParse(id).success) return null;
   const supabase = await createClient();
-  // Who reads it: whether the chat that made it is theirs (W4-16).
-  const [userRes, read] = await Promise.all([
+  // Who reads it: whether the chat that made it is theirs (W4-16). The
+  // brand's banned phrases, through the draft (its brand, as the member may
+  // read it): a read that fails leaves the rule out, never the draft.
+  const [userRes, read, contentRules, opening, clientApproval] = await Promise.all([
     supabase.auth.getUser(),
     supabase.from('content_drafts').select(DRAFT_COLUMNS).eq('id', id).maybeSingle(),
+    supabase
+      .from('content_drafts')
+      .select('brands(content_rules)')
+      .eq('id', id)
+      .maybeSingle()
+      .then(
+        ({ data }) => blockedPhrasesOf(contentRulesOf(data?.brands?.content_rules)),
+        () => [],
+      ),
+    readOpening(supabase, id),
+    readClientApproval(supabase, id),
   ]);
   // The web ahead of 00448: the draft without it, as not left out.
   const { data, error } = missingSchemaLeftOut(read.error)
@@ -347,7 +461,7 @@ export async function getContentDraft(id: string): Promise<ContentDraft | null> 
     authorConfirmed: { real: !!data.author_real_at, profile: !!data.author_profile_at },
     action:
       data.action_id && data.actions
-        ? { id: data.action_id, number: data.actions.action_no }
+        ? { id: data.action_id, number: draftActionNo(data.actions) }
         : null,
     conversation: draftConversationOf(data.conversation, userRes.data.user?.id ?? null),
     agentState: agentStateOf(data.agent_state, data.agent_state_at),
@@ -357,6 +471,9 @@ export async function getContentDraft(id: string): Promise<ContentDraft | null> 
     archivedAt: data.archived_at,
     qualityHandoff: data.quality_handoff === true,
     schemaLeftOut: 'schema_left_out' in data && data.schema_left_out === true,
+    bannedPhrases: contentRules,
+    ...opening,
+    clientApproval,
   };
 }
 
@@ -663,6 +780,8 @@ export async function importContentPage(
         url: String(body.url),
         title: String(body.title ?? ''),
         html: String(body.html ?? ''),
+        author: importedAuthor(body.author),
+        ...(body.partial === true && { partial: true }),
       },
     };
   } catch (err) {
@@ -828,7 +947,10 @@ export async function checkDraftClaims(
 export async function sendContentDraftToActionCenter(
   brandId: string,
   id: string,
-): Promise<{ actionId: string; actionNo: number; created: boolean } | { error: string }> {
+): Promise<
+  | { actionId: string; actionNo: number; brandNo?: number | null; created: boolean }
+  | { error: string }
+> {
   if (!draftId.safeParse(brandId).success || !draftId.safeParse(id).success) {
     return { error: 'invalid' };
   }
@@ -853,6 +975,7 @@ export async function sendContentDraftToActionCenter(
     return {
       actionId: String(body.actionId),
       actionNo: Number(body.actionNo),
+      ...(typeof body.brandNo === 'number' ? { brandNo: body.brandNo } : {}),
       created: Boolean(body.created),
     };
   } catch (err) {
@@ -998,11 +1121,16 @@ export async function startDraftFromAction(
     let pageTitle: string | null = null;
     let bodyHtml: string | undefined;
     let importFailed = false;
+    let authorId: string | null = null;
     if (page) {
       const imported = await importContentPage(brandId, page);
       if ('page' in imported) {
         bodyHtml = imported.page.html;
         pageTitle = imported.page.title;
+        // The person the page says it is by, as the member: their organization's author.
+        if (imported.page.author) {
+          authorId = await pageAuthorId(supabase, brandId, user.id, imported.page.author);
+        }
       } else {
         importFailed = true;
       }
@@ -1112,6 +1240,7 @@ export async function startDraftFromAction(
         body_html: body,
         opportunity_id: opportunityRow?.id ?? null,
         source_url: page,
+        ...(authorId ? { author_id: authorId } : {}),
         prompt_ids: [...new Set(prompts.map((p) => p.id))],
         action_id: actionId,
         // A page brought in to optimize aims at its own length, not a new page's.
@@ -1154,6 +1283,7 @@ export async function startDraftFromAction(
         );
       if (inputsError) console.error("Failed to put the page's links in Your input:", inputsError);
     }
+    if (opportunityRow?.id) await startOpportunity(supabase, brandId, opportunityRow.id);
     if (taskRes.data.status === 'todo') {
       // The draft is started either way; the task's status can be set in the drawer.
       await setDraftTasksStatus(
@@ -1321,7 +1451,17 @@ export async function getContentOverlap(
     p_brand_id: brandId,
     p_prompt_ids: prompts,
   });
-  if (error) throw new Error(error.message);
+  if (error) {
+    // Production hides a server action's error from the browser (React #441):
+    // said here, with what was read, so the server's log shows why.
+    console.error('[content] pages cited for the prompts not read:', {
+      brandId,
+      source: parsed.data,
+      prompts: prompts.length,
+      error: error.message,
+    });
+    throw new Error(error.message);
+  }
   return {
     totalPrompts: prompts.length,
     pages: (data ?? []).map((row) => ({
@@ -1957,12 +2097,12 @@ export async function keepAgentBeforeVersion(id: string): Promise<void> {
  */
 export async function getLastPageRewrite(
   id: string,
-): Promise<(LastRewrite & { html: string }) | null> {
+): Promise<(LastRewrite & { html: string; beforeHtml: string | null }) | null> {
   if (!draftId.safeParse(id).success) throw new Error('invalid');
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('content_draft_suggestions')
-    .select('after_text, after_chars, length_target, kept_chars')
+    .select('after_text, before_html, after_chars, length_target, kept_chars')
     .eq('draft_id', id)
     .eq('kind', 'page')
     .order('created_at', { ascending: false })
@@ -1975,6 +2115,8 @@ export async function getLastPageRewrite(
     target: data.length_target,
     kept: data.kept_chars,
     html: data.after_text,
+    // The page it rewrote, for whether it met fewer rules (rewriteAdvice).
+    beforeHtml: data.before_html ?? null,
   };
 }
 
@@ -1999,7 +2141,7 @@ export async function getDraftSuggestions(id: string): Promise<DraftSuggestion[]
   const { data, error } = await supabase
     .from('content_draft_suggestions')
     .select(
-      'id, batch_id, action_id, kind, block_text, before_text, before_html, after_text, after_links, reason, rule_keys, position, status, created_at, sources, source_marks, actions(action_no)',
+      'id, batch_id, action_id, kind, block_text, before_text, before_html, after_text, after_links, reason, rule_keys, position, status, created_at, sources, source_marks, actions(action_no, brand_no)',
     )
     .eq('draft_id', id)
     .eq('batch_id', latest.batch_id)
@@ -2012,6 +2154,7 @@ export async function getDraftSuggestions(id: string): Promise<DraftSuggestion[]
     .map((row) => {
       const action = (Array.isArray(row.actions) ? row.actions[0] : row.actions) as {
         action_no: number;
+        brand_no: number | null;
       } | null;
       // What it was written from (00248); an insert's marks are by its text,
       // within its HTML's length. A page names its sources, with no marks.
@@ -2024,7 +2167,7 @@ export async function getDraftSuggestions(id: string): Promise<DraftSuggestion[]
         id: row.id,
         batchId: row.batch_id,
         actionId: row.action_id,
-        actionNo: action?.action_no ?? null,
+        actionNo: action ? draftActionNo(action) : null,
         kind: row.kind === 'insert' || row.kind === 'page' ? row.kind : 'replace',
         blockText: row.block_text,
         beforeText: row.before_text,
@@ -2463,7 +2606,7 @@ export async function suggestDraftChanges(
     if (!draft) {
       return { ok: false, reason: 'not_found', message: 'That draft isn’t in the Library.' };
     }
-    const setType = draft.rules.set ?? (isPageType(draft.pageType) ? draft.pageType : null);
+    const setType = ruleSetType(draft.rules, draft.pageType);
     // Without the workspace's rules, the page type's defaults still apply.
     const mine = await getMyRuleSets(draft.brandId).catch(
       (): Awaited<ReturnType<typeof getMyRuleSets>> => ({}),

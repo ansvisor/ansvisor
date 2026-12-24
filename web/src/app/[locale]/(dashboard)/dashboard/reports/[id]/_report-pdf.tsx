@@ -30,12 +30,16 @@ import {
   Image,
 } from '@react-pdf/renderer';
 import type { Report, ReportPromptPerf } from '@/lib/actions/reports';
-import { formatDate, formatMoney, percentChange } from '@/lib/format';
+import { formatDate, formatMoney, formatNumber, percentChange } from '@/lib/format';
 import { getPlatformName } from '@/lib/traffic-platforms';
 import { withInter } from '@/lib/pdf-font';
 import { auditScoreView } from '@/lib/reports/audit-score';
+import { shownMentionEvidence } from '@/lib/reports/mention-evidence';
+import { visibilityKpis } from '@/lib/reports/visibility-kpis';
 import type { ScoreRange } from '@/lib/audit/score-range';
 import { reportLook, type ReportBranding } from '@/lib/white-label/kit';
+import { LEADERBOARD_MIN_PROMPTS, leaderboardRows } from '@/lib/reports/leaderboard';
+import { formatAmount } from '@/lib/traffic-ai-value';
 
 // Word-splitting hyphenation looks broken in tables; wrap whole words only.
 Font.registerHyphenationCallback((word) => [word]);
@@ -152,7 +156,7 @@ function DeltaText({
   unit?: '%' | '';
 }) {
   if (zeroBaseCount !== undefined) {
-    return <Text style={[styles.delta, { color: GREEN }]}>+{zeroBaseCount} new</Text>;
+    return <Text style={[styles.delta, { color: GREEN }]}>+{formatNumber(zeroBaseCount)} new</Text>;
   }
   if (value === null) return null;
   const up = value >= 0;
@@ -267,7 +271,7 @@ function PromptTable({ title, prompts }: { title: string; prompts: ReportPromptP
                 : `${p.avgVisibility}/100`}
           </Text>
           <Text style={[styles.cell, { width: 40, textAlign: 'right', color: MUTED }]}>
-            {p.runs}
+            {formatNumber(p.runs)}
           </Text>
         </View>
       ))}
@@ -295,8 +299,8 @@ export function ReportPdfDocument({
   const maxSov = Math.max(...(payload.shareOfVoice?.byPlatform.map((p) => p.sov) ?? []), 1);
   const trend = payload.visibilityTrend ?? [];
   const hasCompetitorTrend = trend.some((d) => d.competitors !== null);
-  // Reports generated before #492 have no `visibilityRate` — fall back to
-  // the old score-only KPI box so those snapshots keep rendering unchanged.
+  // The Visibility score (out of 100, no %) and Prompts with a mention lead,
+  // as on the report page; reports from before a field have only what they kept.
   const kpiEntries: {
     label: string;
     value: string;
@@ -305,33 +309,19 @@ export function ReportPdfDocument({
     sub?: string;
   }[] = payload.insights
     ? [
-        ...(payload.visibilityRate
-          ? [
-              {
-                label: 'Visibility',
-                value:
-                  typeof payload.visibilityRate.score === 'number'
-                    ? String(payload.visibilityRate.score)
-                    : `${payload.visibilityRate.ratePct}%`,
+        ...visibilityKpis(payload.visibilityRate).map((tile) =>
+          tile.kind === 'score'
+            ? { label: 'Visibility score', value: `${tile.score}/100`, change: null }
+            : {
+                label: 'Prompts with a mention',
+                value: `${tile.ratePct}%`,
                 change: null,
-                sub: `${payload.visibilityRate.visiblePrompts}/${payload.visibilityRate.promptCount} prompts`,
+                sub: `${tile.visible} of ${tile.total} prompts`,
               },
-              {
-                label: 'Avg. Score',
-                value: `${payload.insights.avgVisibilityScore}%`,
-                change: payload.insights.visibilityChange,
-              },
-            ]
-          : [
-              {
-                label: 'Visibility',
-                value: `${payload.insights.avgVisibilityScore}%`,
-                change: payload.insights.visibilityChange,
-              },
-            ]),
+        ),
         {
           label: 'Mentions',
-          value: String(payload.insights.totalMentions),
+          value: formatNumber(payload.insights.totalMentions),
           change: payload.insights.mentionsChange,
           zeroBaseCount:
             Object.hasOwn(payload.insights, 'prevMentions') &&
@@ -342,7 +332,7 @@ export function ReportPdfDocument({
         },
         {
           label: 'Brand Citations',
-          value: String(payload.insights.totalCitations),
+          value: formatNumber(payload.insights.totalCitations),
           change: payload.insights.citationsChange,
           zeroBaseCount:
             Object.hasOwn(payload.insights, 'prevCitations') &&
@@ -351,11 +341,16 @@ export function ReportPdfDocument({
               ? payload.insights.totalCitations
               : undefined,
         },
-        {
-          label: 'Positive Sentiment',
-          value: `${payload.insights.positiveSentimentPct}%`,
-          change: payload.insights.sentimentChange,
-        },
+        // Not when staff had turned the brand's sentiment off (00622).
+        ...(payload.sentimentOff
+          ? []
+          : [
+              {
+                label: 'Positive Sentiment',
+                value: `${payload.insights.positiveSentimentPct}%`,
+                change: payload.insights.sentimentChange,
+              },
+            ]),
       ]
     : [];
   // Reports generated before #492 stored competitor entries without these
@@ -366,6 +361,7 @@ export function ReportPdfDocument({
     typeof payload.competitors[0].visibilityRate === 'number' &&
     typeof payload.competitors[0].promptCount === 'number',
   );
+  const hasCompetitorScore = Boolean(payload.competitors?.some((c) => typeof c.score === 'number'));
 
   return (
     <Document title={report.title} author={look.author} creator={look.author}>
@@ -472,10 +468,20 @@ export function ReportPdfDocument({
         {payload.competitors && payload.competitors.length > 0 && (
           <View style={styles.section} wrap={false}>
             <Text style={styles.sectionTitle}>Competitor Leaderboard</Text>
+            {payload.competitors.some((c) => typeof c.score === 'number') && (
+              <Text style={{ fontSize: 8, color: MUTED, marginBottom: 6 }}>
+                Ranked by Visibility score. Brands named in fewer than {LEADERBOARD_MIN_PROMPTS}{' '}
+                prompts are listed last as Low sample.
+              </Text>
+            )}
             <View style={styles.tableHeader}>
               <Text style={[styles.tableHeaderCell, { flex: 1 }]}>Brand</Text>
               <Text style={[styles.tableHeaderCell, { width: 60, textAlign: 'right' }]}>
-                Visibility
+                {hasCompetitorScore
+                  ? 'Visibility score'
+                  : hasCompetitorVisibilityRate
+                    ? 'Prompts with a mention'
+                    : 'Avg. Score'}
               </Text>
               <Text style={[styles.tableHeaderCell, { width: 50, textAlign: 'right' }]}>
                 Change
@@ -487,7 +493,7 @@ export function ReportPdfDocument({
                 Citations
               </Text>
             </View>
-            {payload.competitors.map((c) => (
+            {leaderboardRows(payload.competitors).map(({ entry: c, lowSample }) => (
               <View key={c.name} style={styles.tableRow}>
                 <Text
                   style={[
@@ -498,12 +504,15 @@ export function ReportPdfDocument({
                 >
                   {c.name}
                   {c.isOwnBrand ? ' (you)' : ''}
+                  {lowSample ? ' · Low sample' : ''}
                 </Text>
                 <View style={{ width: 60, alignItems: 'flex-end' }}>
                   <Text style={styles.cell}>
                     {typeof c.score === 'number'
                       ? c.score
-                      : `${hasCompetitorVisibilityRate ? c.visibilityRate : c.avgVisibilityScore}%`}
+                      : hasCompetitorVisibilityRate
+                        ? `${c.visibilityRate}%`
+                        : c.avgVisibilityScore}
                   </Text>
                   {hasCompetitorVisibilityRate && (
                     <Text style={styles.kpiSub}>
@@ -512,13 +521,13 @@ export function ReportPdfDocument({
                   )}
                 </View>
                 <View style={{ width: 50, alignItems: 'flex-end' }}>
-                  <DeltaText value={c.change} />
+                  <DeltaText value={typeof c.score === 'number' ? c.scoreChange : c.change} />
                 </View>
                 <Text style={[styles.cell, { width: 55, textAlign: 'right' }]}>
-                  {c.totalMentions}
+                  {formatNumber(c.totalMentions)}
                 </Text>
                 <Text style={[styles.cell, { width: 55, textAlign: 'right' }]}>
-                  {c.totalCitations}
+                  {formatNumber(c.totalCitations)}
                 </Text>
               </View>
             ))}
@@ -580,7 +589,7 @@ export function ReportPdfDocument({
               <Text style={[styles.tableHeaderCell, { width: 50 }]}>Date</Text>
               <Text style={[styles.tableHeaderCell, { flex: 1 }]}>How you were mentioned</Text>
             </View>
-            {payload.mentionEvidence.map((m, idx) => (
+            {shownMentionEvidence(payload.mentionEvidence).map((m, idx) => (
               <View key={`${m.promptText}-${idx}`} style={styles.tableRow}>
                 <Text style={[styles.cell, { width: 130, paddingRight: 6 }]}>{m.promptText}</Text>
                 <Text style={[styles.cell, { width: 60, color: MUTED }]}>{m.platform}</Text>
@@ -609,7 +618,7 @@ export function ReportPdfDocument({
                   {q.engines.join(', ')}
                 </Text>
                 <Text style={[styles.cell, { width: 60, textAlign: 'right' }]}>
-                  {q.timesSearched}
+                  {formatNumber(q.timesSearched)}
                 </Text>
               </View>
             ))}
@@ -621,7 +630,7 @@ export function ReportPdfDocument({
           <View style={styles.section} wrap={false}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
               <Text style={styles.sectionTitle}>
-                AI Traffic — {payload.aiTraffic.totalVisits} visits
+                AI Traffic — {formatNumber(payload.aiTraffic.totalVisits)} visits
               </Text>
               <View style={{ marginBottom: 6 }}>
                 <DeltaText value={payload.aiTraffic.change} />
@@ -637,7 +646,9 @@ export function ReportPdfDocument({
             {payload.aiTraffic.platformBreakdown.map((p) => (
               <View key={p.platform} style={styles.tableRow}>
                 <Text style={[styles.cell, { flex: 1 }]}>{p.platform}</Text>
-                <Text style={[styles.cell, { width: 60, textAlign: 'right' }]}>{p.visits}</Text>
+                <Text style={[styles.cell, { width: 60, textAlign: 'right' }]}>
+                  {formatNumber(p.visits)}
+                </Text>
               </View>
             ))}
             {payload.aiTraffic.topPages.length > 0 && (
@@ -651,11 +662,34 @@ export function ReportPdfDocument({
                 {payload.aiTraffic.topPages.map((p) => (
                   <View key={p.url} style={styles.tableRow}>
                     <Text style={[styles.cell, { flex: 1, paddingRight: 8 }]}>{p.url}</Text>
-                    <Text style={[styles.cell, { width: 60, textAlign: 'right' }]}>{p.visits}</Text>
+                    <Text style={[styles.cell, { width: 60, textAlign: 'right' }]}>
+                      {formatNumber(p.visits)}
+                    </Text>
                   </View>
                 ))}
               </View>
             )}
+          </View>
+        )}
+
+        {/* What AI visits bought, from Google Analytics (growth plan item 17) */}
+        {payload.aiRevenue && (
+          <View style={styles.section} wrap={false}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
+              <Text style={styles.sectionTitle}>
+                AI Revenue — {formatAmount(payload.aiRevenue.revenue)}
+              </Text>
+              <View style={{ marginBottom: 6 }}>
+                <DeltaText
+                  value={percentChange(payload.aiRevenue.revenue, payload.aiRevenue.revenuePrev)}
+                />
+              </View>
+            </View>
+            <Text style={{ fontSize: 8, color: MUTED }}>
+              From Google Analytics · {formatNumber(payload.aiRevenue.sessions)} AI sessions ·{' '}
+              {formatAmount(payload.aiRevenue.revenuePrev)} the period before · in the Analytics
+              property&apos;s currency
+            </Text>
           </View>
         )}
 
@@ -667,7 +701,7 @@ export function ReportPdfDocument({
               {[
                 {
                   label: 'AI-sourced contacts',
-                  value: String(payload.aiPipeline.totals.contacts),
+                  value: formatNumber(payload.aiPipeline.totals.contacts),
                   change: percentChange(
                     payload.aiPipeline.totals.contacts,
                     payload.aiPipeline.totals.contactsPrev,
@@ -675,7 +709,7 @@ export function ReportPdfDocument({
                 },
                 {
                   label: 'AI-influenced deals',
-                  value: String(payload.aiPipeline.totals.deals),
+                  value: formatNumber(payload.aiPipeline.totals.deals),
                   change: null,
                 },
                 {
@@ -722,7 +756,7 @@ export function ReportPdfDocument({
                   <View key={e.source} style={styles.tableRow}>
                     <Text style={[styles.cell, { flex: 1 }]}>{getPlatformName(e.source)}</Text>
                     <Text style={[styles.cell, { width: 60, textAlign: 'right' }]}>
-                      {e.contacts}
+                      {formatNumber(e.contacts)}
                     </Text>
                     <Text style={[styles.cell, { width: 80, textAlign: 'right' }]}>
                       {formatMoney(e.wonRevenue, payload.aiPipeline!.currency)}
@@ -783,7 +817,9 @@ export function ReportPdfDocument({
               </View>
               <View style={styles.kpiBox}>
                 <Text style={styles.kpiLabel}>Products Surfaced</Text>
-                <Text style={styles.kpiValue}>{payload.shoppingVisibility.productsSurfaced}</Text>
+                <Text style={styles.kpiValue}>
+                  {formatNumber(payload.shoppingVisibility.productsSurfaced)}
+                </Text>
               </View>
               <View style={styles.kpiBox}>
                 <Text style={styles.kpiLabel}>Card Rate</Text>
@@ -831,8 +867,8 @@ export function ReportPdfDocument({
         {payload.citations && (
           <View style={styles.section} wrap={false}>
             <Text style={styles.sectionTitle}>
-              Top Citation Sources — {payload.citations.totals.domains} domains ·{' '}
-              {payload.citations.totals.citations} citations
+              Top Citation Sources — {formatNumber(payload.citations.totals.domains)} domains ·{' '}
+              {formatNumber(payload.citations.totals.citations)} citations
             </Text>
             {payload.citations.topDomains.length > 0 && (
               <View style={{ marginTop: 8 }}>
@@ -851,7 +887,7 @@ export function ReportPdfDocument({
                     <Text style={[styles.cell, { flex: 1, paddingRight: 8 }]}>{d.domain}</Text>
                     <Text style={[styles.cell, { width: 80, color: MUTED }]}>{d.category}</Text>
                     <Text style={[styles.cell, { width: 60, textAlign: 'right' }]}>
-                      {d.totalCitations}
+                      {formatNumber(d.totalCitations)}
                     </Text>
                     <Text style={[styles.cell, { width: 50, textAlign: 'right' }]}>
                       {d.usagePct}%
@@ -881,7 +917,7 @@ export function ReportPdfDocument({
                   <Text style={[styles.cell, { color: MUTED, fontSize: 7 }]}>{c.url}</Text>
                 </View>
                 <Text style={[styles.cell, { width: 55, textAlign: 'right' }]}>
-                  {c.totalCitations}
+                  {formatNumber(c.totalCitations)}
                 </Text>
                 <Text style={[styles.cell, { width: 170, color: MUTED, fontSize: 7 }]}>
                   {c.sourcedPrompts.join(' · ')}

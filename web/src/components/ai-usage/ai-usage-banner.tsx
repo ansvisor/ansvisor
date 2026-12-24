@@ -4,9 +4,10 @@ import { AlertCircle, AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
+import { usePlanContext } from '@/components/providers/plan-provider';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { useUserRole } from '@/hooks/use-user-role';
-import { aiUsageTone, percentLabel } from '@/lib/billing/ai-usage';
+import { aiUsageTone, percentLabel, teamShareTone, type AiUsage } from '@/lib/billing/ai-usage';
 import { formatMonthDay } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { AiUsageGetMore, ownKeyOffered } from './ai-usage-get-more';
@@ -19,15 +20,30 @@ import { StartPlanNow } from './start-plan-now';
  * are told to ask an admin). Nothing below 80%. In the free trial it names
  * no share, and an admin can start the plan here (Start my plan now). With
  * the new Chat on, it says Chat goes on only on the workspace's own key.
+ * While the workspace's usage needs none, the person's team's AI share does
+ * the same (00673): amber from 80% of the share, red once it's used up.
  */
 export function AiUsageBanner({ className }: { className?: string }) {
   const t = useTranslations('aiUsage');
   const { usage } = useAiUsage();
   const { canAdmin } = useUserRole();
+  const { contractPlan } = usePlanContext();
   if (!usage || usage.unlimited) return null;
 
   const tone = aiUsageTone(usage);
   const resets = usage.periodEnd ? formatMonthDay(usage.periodEnd) : null;
+
+  if (tone === 'normal' && usage.team) {
+    return (
+      <TeamShareBanner
+        usage={usage}
+        team={usage.team}
+        resets={resets}
+        canAdmin={canAdmin}
+        className={className}
+      />
+    );
+  }
 
   if (tone === 'warning') {
     return (
@@ -78,7 +94,13 @@ export function AiUsageBanner({ className }: { className?: string }) {
         {!canAdmin && (
           <>
             {' '}
-            {t(usage.trial ? 'askAdminStart' : ownKeyOffered(usage) ? 'askAdmin' : 'askAdminNoKey')}
+            {t(
+              usage.trial
+                ? 'askAdminStart'
+                : ownKeyOffered({ ...usage, contractPlan })
+                  ? 'askAdmin'
+                  : 'askAdminNoKey',
+            )}
           </>
         )}
       </p>
@@ -90,6 +112,67 @@ export function AiUsageBanner({ className }: { className?: string }) {
           primary
         />
       </div>
+    </div>
+  );
+}
+
+/** The person's team's AI share, once it needs attention (00673). */
+function TeamShareBanner({
+  usage,
+  team,
+  resets,
+  canAdmin,
+  className,
+}: {
+  usage: AiUsage;
+  team: NonNullable<AiUsage['team']>;
+  resets: string | null;
+  canAdmin: boolean;
+  className?: string;
+}) {
+  const t = useTranslations('aiUsage.teamBanner');
+  const tone = teamShareTone(usage);
+  if (tone === 'normal') return null;
+  const exhausted = tone === 'exhausted';
+  const Icon = exhausted ? AlertCircle : AlertTriangle;
+  return (
+    <div
+      data-slot="team-share-banner"
+      className={cn(
+        'flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3 py-2 text-sm',
+        exhausted
+          ? 'border-red-200 bg-red-50 dark:border-red-900/50 dark:bg-red-950/30'
+          : 'border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/30',
+        className,
+      )}
+    >
+      <Icon
+        className={cn(
+          'h-4 w-4 shrink-0',
+          exhausted ? 'text-red-600 dark:text-red-500' : 'text-amber-600 dark:text-amber-500',
+        )}
+      />
+      <p
+        className={cn(
+          'min-w-0 flex-1',
+          exhausted ? 'text-red-900 dark:text-red-200' : 'text-amber-900 dark:text-amber-200',
+        )}
+      >
+        {exhausted
+          ? resets
+            ? t('exhausted', { team: team.name, date: resets })
+            : t('exhaustedNoDate', { team: team.name })
+          : t('warning', { team: team.name, percent: percentLabel(team.percentUsed) })}
+        {!canAdmin && <> {t('askAdmin')}</>}
+      </p>
+      {canAdmin && (
+        <Link
+          href="/dashboard/settings/roles-access?view=teams"
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+        >
+          {t('changeShare')}
+        </Link>
+      )}
     </div>
   );
 }

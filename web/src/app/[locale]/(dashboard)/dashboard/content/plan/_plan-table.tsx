@@ -1,5 +1,9 @@
 'use client';
 
+import { useDotViewer } from '@/components/layout/menu-dot';
+import { PageDot } from '@/components/layout/page-dot';
+import type { DotViewer } from '@/lib/menu-dots';
+import { draftDots, pickDot, weekEnd } from '@/lib/page-dots';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Bot, EyeOff, MoreHorizontal, Star, User, UserPlus } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -24,6 +28,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PriorityBadge } from '@/components/action-center/action-table';
 import { DRAFT_METHOD_BADGE, DRAFT_STATUS_BADGE } from '@/components/content/draft-badges';
+import { PreviewBadge } from '@/components/content/maturity-notice';
 import { contentEditorPath, isPageType } from '@/lib/content/drafts';
 import { platformNames } from '@/lib/content/impact';
 import { pagePath } from '@/lib/content/overlap';
@@ -53,6 +58,25 @@ export const PLAN_ACTION_BADGE: Record<PlanAction, string> = {
  * menu: assign it to a teammate, and for admins and managers, mark it as a
  * priority or hide it.
  */
+/**
+ * A row's dot, from its draft: grey while the Content Agent writes it; yellow
+ * in review, or due by the end of this week and not started; red when its
+ * latest send to the CMS failed. None for a row with no draft yet.
+ */
+export function planRowDot(row: PlanRow, week: string, viewer: DotViewer) {
+  const draft = row.draft;
+  if (!draft?.status) return null;
+  return pickDot(
+    draftDots({
+      status: draft.status,
+      writing: draft.writing ?? false,
+      sendFailed: draft.sendFailed ?? false,
+      dueThisWeek: !!draft.dueDate && draft.dueDate <= week,
+    }),
+    viewer,
+  );
+}
+
 export function PlanTable({
   rows,
   days,
@@ -72,12 +96,17 @@ export function PlanTable({
 }) {
   const t = useTranslations('contentEditor.plan');
   const tTypes = useTranslations('contentEditor.pageTypes');
+  const viewer = useDotViewer();
+  const now = new Date();
+  const week = weekEnd(now);
 
   return (
-    <Table>
+    // On the list's card: the rows scroll inside it under a header that stays
+    // (owner, 11 Dec 2026), so the card's tabs and chips stay in view.
+    <Table stickyHeader scrollHint>
       <TableHeader>
         <TableRow>
-          <TableHead className="w-10 pl-6">#</TableHead>
+          <TableHead className="w-10 ps-6">#</TableHead>
           {/* Narrow windows: two lines, and the score without its level's name. */}
           <TableHead className="w-16 whitespace-normal leading-tight xl:w-auto xl:whitespace-nowrap">
             {t('columns.score')}
@@ -90,7 +119,7 @@ export function PlanTable({
           <TableHead>
             <span className="sr-only">{t('columns.start')}</span>
           </TableHead>
-          <TableHead className="w-8 pl-0 pr-3">
+          <TableHead className="w-8 ps-0 pe-3">
             <span className="sr-only">{t('columns.menu')}</span>
           </TableHead>
         </TableRow>
@@ -98,7 +127,7 @@ export function PlanTable({
       <TableBody>
         {rows.map((row, i) => (
           <TableRow key={row.key}>
-            <TableCell className="pl-6 tabular-nums text-muted-foreground">{i + 1}</TableCell>
+            <TableCell className="ps-6 tabular-nums text-muted-foreground">{i + 1}</TableCell>
             <TableCell>
               <ScoreBadge row={row} />
             </TableCell>
@@ -108,12 +137,15 @@ export function PlanTable({
                 <span className="truncate" title={row.title}>
                   {row.title}
                 </span>
+                <PageDot dot={planRowDot(row, week, viewer)} className="shrink-0" />
                 {row.priority && (
                   <Badge variant="outline" className="shrink-0 gap-1 font-normal">
                     <Star aria-hidden className="h-3 w-3" />
                     {t('priority')}
                   </Badge>
                 )}
+                {/* From an opportunity written on demand in the brand's first week. */}
+                {row.preview && <PreviewBadge className="shrink-0" />}
               </p>
               <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                 {isPageType(row.pageType) && (
@@ -133,52 +165,17 @@ export function PlanTable({
             </TableCell>
             <TableCell className="min-w-[200px] max-w-[320px] whitespace-normal">
               <WhyText why={row.why} />
-              <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
+              <span className="ms-1.5 rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
                 {t(`sources.${row.source}`)}
               </span>
             </TableCell>
             <TableCell className="hidden text-muted-foreground xl:table-cell">
-              {row.draft?.assignee ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <User aria-hidden className="h-3.5 w-3.5" />
-                  {row.draft.assignee.name}
-                </span>
-              ) : row.draft ? (
-                <span className="inline-flex items-center gap-1.5">
-                  {row.draft.author === 'agent' ? (
-                    <Bot aria-hidden className="h-3.5 w-3.5" />
-                  ) : (
-                    <User aria-hidden className="h-3.5 w-3.5" />
-                  )}
-                  {row.draft.author === 'agent'
-                    ? t('who.agent')
-                    : row.draft.isMine
-                      ? t('who.you')
-                      : t('who.team')}
-                </span>
-              ) : (
-                '—'
-              )}
+              <PlanRowWho row={row} />
             </TableCell>
-            <TableCell className="text-right">
-              {row.draft ? (
-                <Link
-                  href={contentEditorPath(row.draft.id)}
-                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
-                >
-                  {t('openDraft')}
-                </Link>
-              ) : (
-                <Button
-                  size="sm"
-                  variant={row.action === 'protect' ? 'outline' : 'default'}
-                  onClick={() => onStart(row)}
-                >
-                  {t(`start.${row.action}`)}
-                </Button>
-              )}
+            <TableCell className="text-end">
+              <PlanRowStart row={row} onStart={onStart} />
             </TableCell>
-            <TableCell className="pl-0 pr-3">
+            <TableCell className="ps-0 pe-3">
               <RowMenu
                 row={row}
                 canManage={canManage}
@@ -194,7 +191,65 @@ export function PlanTable({
   );
 }
 
-function RowMenu({
+/** Who is on a row: its task's assignee, else who writes its draft; a dash before a draft. */
+export function PlanRowWho({ row }: { row: PlanRow }) {
+  const t = useTranslations('contentEditor.plan');
+  if (row.draft?.assignee) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <User aria-hidden className="h-3.5 w-3.5" />
+        {row.draft.assignee.name}
+      </span>
+    );
+  }
+  if (!row.draft) return <>—</>;
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {row.draft.author === 'agent' ? (
+        <Bot aria-hidden className="h-3.5 w-3.5" />
+      ) : (
+        <User aria-hidden className="h-3.5 w-3.5" />
+      )}
+      {row.draft.author === 'agent'
+        ? t('who.agent')
+        : row.draft.isMine
+          ? t('who.you')
+          : t('who.team')}
+    </span>
+  );
+}
+
+/** A row's button: Open draft once one is being written, else the one that starts it. */
+export function PlanRowStart({
+  row,
+  onStart,
+  className,
+}: {
+  row: PlanRow;
+  onStart: (row: PlanRow) => void;
+  className?: string;
+}) {
+  const t = useTranslations('contentEditor.plan');
+  return row.draft ? (
+    <Link
+      href={contentEditorPath(row.draft.id)}
+      className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), className)}
+    >
+      {t('openDraft')}
+    </Link>
+  ) : (
+    <Button
+      size="sm"
+      variant={row.action === 'protect' ? 'outline' : 'default'}
+      className={className}
+      onClick={() => onStart(row)}
+    >
+      {t(`start.${row.action}`)}
+    </Button>
+  );
+}
+
+export function RowMenu({
   row,
   canManage,
   onAssign,
@@ -244,7 +299,7 @@ function RowMenu({
  * colours but at the Plan's own cut-offs (planPriorityLevel), and on hover or
  * focus what it is made of.
  */
-function ScoreBadge({ row }: { row: PlanRow }) {
+export function ScoreBadge({ row }: { row: PlanRow }) {
   const t = useTranslations('contentEditor.plan.score');
   const score = Math.round(row.score);
   return (
@@ -308,7 +363,7 @@ function ScorePartText({ part }: { part: PlanScorePart }) {
   return t('points', { text, points: formatNumber(part.points), max: part.max });
 }
 
-function WhyText({ why }: { why: PlanWhy }) {
+export function WhyText({ why }: { why: PlanWhy }) {
   const t = useTranslations('contentEditor.plan.why');
   const format = useFormatter();
   switch (why.kind) {

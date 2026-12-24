@@ -1,12 +1,16 @@
 /**
- * Bulk import of prompts from a spreadsheet (PROMPT-005): reading the rows,
- * and the preview that decides, before anything is written, which rows are
- * imported, skipped or left out by the plan limit.
+ * Bulk import of prompts from a spreadsheet or pasted text (PROMPT-005):
+ * reading the rows, and the preview that decides, before anything is written,
+ * which rows are imported, skipped or left out by the plan limit.
  *
  * The file is one column of prompts, one per row, with an optional "Prompt"
- * header — the shape a list exported from another tool already has. Topic and
- * location are set afterwards from each prompt's Edit; imported prompts get
- * the dialog's platforms and the brand's location, like a single add.
+ * header — the shape a list exported from another tool already has. With a
+ * header, optional "Topic" and "Tags" columns go with each prompt (scale plan
+ * PR 10): a row's topic wins over the one picked for the batch, and its tags
+ * are split on commas, semicolons or "|". Pasted text is one prompt per line
+ * (spreadsheet cells pasted keep their columns). Imported prompts get the
+ * dialog's platforms and the brand's location, like a single add; each
+ * prompt's Edit changes them afterwards.
  *
  * Pure on purpose. The dialog runs it to show the preview; the server action
  * re-runs the limit inside one locked database call, so the preview is a
@@ -16,12 +20,25 @@
  * enforced in (prompt-locations.ts). Every imported row tracks one location.
  */
 
+import { normalizeTags } from '@/lib/prompt-tags';
+
 /** Rows a single file may carry; larger files are split by the user. */
-export const MAX_IMPORT_ROWS = 1000;
+export const MAX_IMPORT_ROWS = 10_000;
+/**
+ * Rows sent to the server per call. A long file goes in chunks, one after
+ * another, so each call stays small and quick; one that fails leaves the
+ * chunks before it saved, and importing the file again skips them as
+ * duplicates.
+ */
+export const IMPORT_CHUNK_SIZE = 500;
 /** Longest prompt text accepted. */
 export const MAX_PROMPT_LENGTH = 500;
+/** Longest topic name kept, as the server keeps it. */
+export const MAX_TOPIC_LENGTH = 60;
 
 export const TEMPLATE_HEADER = 'Prompt';
+export const TOPIC_HEADER = 'Topic';
+export const TAGS_HEADER = 'Tags';
 
 export type ImportRowStatus = 'valid' | 'duplicate' | 'error' | 'over_limit';
 
@@ -29,6 +46,10 @@ export interface ImportRow {
   /** 1-based row number in the file, header excluded. */
   row: number;
   text: string;
+  /** The row's Topic cell; null when the file has none or the cell is empty. */
+  topic: string | null;
+  /** The row's Tags cell, split and cleaned (at most 10). */
+  tags: string[];
   status: ImportRowStatus;
   /** Why a row is skipped; null for valid rows. */
   reason: string | null;
@@ -90,6 +111,19 @@ export function parseCsv(input: string): string[][] {
   return rows.filter((r) => r.some((c) => c.trim() !== ''));
 }
 
+/**
+ * Pasted text as rows: one prompt per line, blank lines dropped. Lines copied
+ * from a spreadsheet keep their cells (tab-separated), so a pasted "Prompt"
+ * column is read as a file's would be.
+ */
+export function parsePasted(text: string): string[][] {
+  return text
+    .replace(/^\uFEFF/, '')
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.split('\t').map((c) => c.trim()))
+    .filter((r) => r.some((c) => c !== ''));
+}
+
 /** Spreadsheet cells (numbers, dates, booleans, nulls) as trimmed text. */
 export function cellsToText(rows: unknown[][]): string[][] {
   return rows
@@ -98,6 +132,8 @@ export function cellsToText(rows: unknown[][]): string[][] {
 }
 
 const PROMPT_HEADERS = new Set(['prompt', 'prompts']);
+const TOPIC_HEADERS = new Set(['topic', 'topics', 'category']);
+const TAGS_HEADERS = new Set(['tag', 'tags']);
 
 /**
  * Where the prompts are. A first row naming a "Prompt" column is a header and
@@ -108,6 +144,32 @@ export function promptColumn(sheet: string[][]): { column: number; hasHeader: bo
   const first = sheet[0] ?? [];
   const i = first.findIndex((c) => PROMPT_HEADERS.has(c.trim().toLowerCase()));
   return i >= 0 ? { column: i, hasHeader: true } : { column: 0, hasHeader: false };
+}
+
+export interface ImportColumns {
+  column: number;
+  hasHeader: boolean;
+  /** The Topic column, when the header names one. */
+  topic: number | null;
+  /** The Tags column, when the header names one. */
+  tags: number | null;
+}
+
+/** The prompt column, and the Topic and Tags columns a header may name beside it. */
+export function importColumns(sheet: string[][]): ImportColumns {
+  const { column, hasHeader } = promptColumn(sheet);
+  if (!hasHeader) return { column, hasHeader, topic: null, tags: null };
+  const header = (sheet[0] ?? []).map((c) => c.trim().toLowerCase());
+  const find = (names: Set<string>) => {
+    const i = header.findIndex((c, idx) => idx !== column && names.has(c));
+    return i >= 0 ? i : null;
+  };
+  return { column, hasHeader, topic: find(TOPIC_HEADERS), tags: find(TAGS_HEADERS) };
+}
+
+/** A Tags cell as tags: split on commas, semicolons or "|", cleaned as the tag editor cleans them. */
+export function parseTagCell(cell: string): string[] {
+  return normalizeTags(cell.split(/[,;|]/));
 }
 
 // ─── Preview ──────────────────────────────────────────────────────────────────
@@ -130,31 +192,44 @@ export interface PreviewContext {
  * every valid row is "over limit".
  */
 export function buildPreview(sheet: string[][], ctx: PreviewContext): ImportPreview {
-  const { column, hasHeader } = promptColumn(sheet);
+  const columns = importColumns(sheet);
+  const { column, hasHeader } = columns;
   const body = hasHeader ? sheet.slice(1) : sheet;
   const truncated = Math.max(0, body.length - MAX_IMPORT_ROWS);
   const data = body.slice(0, MAX_IMPORT_ROWS);
-  const extraColumns = sheet.some((r) => r.some((c, i) => i !== column && c.trim() !== ''));
+  const read = new Set([column, columns.topic, columns.tags]);
+  const extraColumns = sheet.some((r) => r.some((c, i) => !read.has(i) && c.trim() !== ''));
 
   const seen = new Set(ctx.existingTexts.map(promptKey));
   let used = 0;
   const rows: ImportRow[] = data.map((r, i) => {
     const text = (r[column] ?? '').trim().replace(/\s+/g, ' ');
-    const row = i + 1;
-    if (!text) return { row, text, status: 'error', reason: 'Empty prompt' };
+    const topicCell =
+      columns.topic === null ? '' : (r[columns.topic] ?? '').trim().replace(/\s+/g, ' ');
+    const cells = {
+      row: i + 1,
+      text,
+      topic: topicCell ? topicCell.slice(0, MAX_TOPIC_LENGTH) : null,
+      tags: columns.tags === null ? [] : parseTagCell(r[columns.tags] ?? ''),
+    };
+    if (!text) return { ...cells, status: 'error', reason: 'Empty prompt' };
     if (text.length > MAX_PROMPT_LENGTH) {
-      return { row, text, status: 'error', reason: `Longer than ${MAX_PROMPT_LENGTH} characters` };
+      return {
+        ...cells,
+        status: 'error',
+        reason: `Longer than ${MAX_PROMPT_LENGTH} characters`,
+      };
     }
     const key = promptKey(text);
     if (seen.has(key)) {
-      return { row, text, status: 'duplicate', reason: 'Already tracked or repeated in the file' };
+      return { ...cells, status: 'duplicate', reason: 'Already tracked or repeated in the file' };
     }
     seen.add(key);
     if (ctx.freeSlots === -1 || used < ctx.freeSlots) {
       used += 1;
-      return { row, text, status: 'valid', reason: null };
+      return { ...cells, status: 'valid', reason: null };
     }
-    return { row, text, status: 'over_limit', reason: 'Over plan limit' };
+    return { ...cells, status: 'over_limit', reason: 'Over plan limit' };
   });
 
   const importable = rows.filter((r) => r.status === 'valid');
@@ -172,17 +247,44 @@ export function buildPreview(sheet: string[][], ctx: PreviewContext): ImportPrev
   };
 }
 
-/** Rows as a one-column file, for the "not imported" and error downloads. */
+/** The columns a file of prompts is written with: the template's, and the downloads'. */
+export const FILE_HEADERS = [TEMPLATE_HEADER, TOPIC_HEADER, TAGS_HEADER];
+
+/**
+ * Rows as a file in the template's shape, for the "not imported" and error
+ * downloads, so a fixed file can be imported again as it is.
+ */
 export function rowsForCsv(rows: ImportRow[], withReason: boolean): Record<string, string>[] {
   return rows.map((r) => ({
     [TEMPLATE_HEADER]: r.text,
+    [TOPIC_HEADER]: r.topic ?? '',
+    [TAGS_HEADER]: r.tags.join(', '),
     ...(withReason ? { reason: r.reason ?? '' } : {}),
   }));
 }
 
-/** The downloadable template: the header and a few example prompts. */
+/** Items in groups of `size`, in order: a long import's server calls. */
+export function chunks<T>(items: readonly T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
+/** The downloadable template: the headers and a few example prompts. */
 export const TEMPLATE_ROWS: Record<string, string>[] = [
-  { [TEMPLATE_HEADER]: 'Best project management tools for startups' },
-  { [TEMPLATE_HEADER]: 'En iyi proje yönetim araçları hangileri?' },
-  { [TEMPLATE_HEADER]: 'Which CRM is best for small businesses?' },
+  {
+    [TEMPLATE_HEADER]: 'Best project management tools for startups',
+    [TOPIC_HEADER]: 'Project management',
+    [TAGS_HEADER]: 'startups, comparison',
+  },
+  {
+    [TEMPLATE_HEADER]: 'En iyi proje yönetim araçları hangileri?',
+    [TOPIC_HEADER]: 'Project management',
+    [TAGS_HEADER]: 'tr',
+  },
+  {
+    [TEMPLATE_HEADER]: 'Which CRM is best for small businesses?',
+    [TOPIC_HEADER]: 'CRM',
+    [TAGS_HEADER]: '',
+  },
 ];

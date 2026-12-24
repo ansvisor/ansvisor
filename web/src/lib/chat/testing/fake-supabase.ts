@@ -33,8 +33,21 @@ export interface FakeSupabase {
    */
   maxRows?: number;
   from(table: string): Builder;
-  rpc(name: string, args?: Record<string, unknown>): Promise<Result>;
+  // Typed as a plain promise so a test can still stub it with an async
+  // function; the fake itself returns an RpcBuilder.
+  rpc(name: string, args?: Record<string, unknown>): PromiseLike<Result>;
 }
+
+/** A function's rows, ordered and sliced as PostgREST does (and cut at maxRows). */
+interface RpcBuilder extends PromiseLike<Result> {
+  order(column: string, options?: { ascending?: boolean }): RpcBuilder;
+  range(from: number, to: number): RpcBuilder;
+}
+
+/** Primary keys other than `id`, for an upsert that names no onConflict. */
+const PRIMARY_KEYS: Record<string, string> = {
+  chat_agent_trigger_claims: 'agent_id,kind,brand_id,ref',
+};
 
 interface Builder extends PromiseLike<Result> {
   select(columns?: string, options?: { count?: 'exact'; head?: boolean }): Builder;
@@ -46,6 +59,11 @@ interface Builder extends PromiseLike<Result> {
   eq(column: string, value: unknown): Builder;
   neq(column: string, value: unknown): Builder;
   in(column: string, values: unknown[]): Builder;
+  /**
+   * PostgREST's `ilike`: the pattern's `%` (and the `*` PostgREST reads as
+   * one) any text, `_` one character, `\` the next one as written; any case.
+   */
+  ilike(column: string, pattern: string): Builder;
   is(column: string, value: null): Builder;
   not(column: string, operator: 'is', value: null): Builder;
   lt(column: string, value: string): Builder;
@@ -83,10 +101,20 @@ export const fakeId = () => {
 
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-/** A filter's column of a row: a JSON field (`data->>key`, `data->a->>b`) as PostgREST reads it. */
+/**
+ * A filter's column of a row: a JSON field (`data->>key`, `data->a->>b`) as
+ * PostgREST reads it, or an embedded row's (`prompt_sets.brand_id`, a join's
+ * filter) from the row's nested object, the first of a list.
+ */
 function cellOf(row: Row, column: string): unknown {
   const [base, ...keys] = column.split(/->>?/);
-  let value: unknown = row[base];
+  let value: unknown =
+    base in row || !base.includes('.')
+      ? row[base]
+      : base.split('.').reduce<unknown>((at, key) => {
+          const one = Array.isArray(at) ? at[0] : at;
+          return one && typeof one === 'object' ? (one as Row)[key] : undefined;
+        }, row);
   for (const key of keys) {
     value = value && typeof value === 'object' ? (value as Row)[key] : undefined;
   }
@@ -124,13 +152,53 @@ export function createFakeSupabase(): FakeSupabase {
     failures: {},
     log: [],
     rpcs: {},
-    async rpc(name, args = {}) {
-      await tick();
-      fake.log.push([name, 'rpc']);
-      const fn = fake.rpcs[name];
-      // As PostgREST answers a function it doesn't know (a migration not applied yet).
-      if (!fn) return { data: null, error: { code: 'PGRST202', message: `No function ${name}` } };
-      return { data: await fn(args), error: null };
+    rpc(name, args = {}) {
+      const sorts: { column: string; ascending: boolean }[] = [];
+      let slice: [number, number] | null = null;
+      const run = async (): Promise<Result> => {
+        await tick();
+        fake.log.push([name, 'rpc']);
+        const fn = fake.rpcs[name];
+        // As PostgREST answers a function it doesn't know (a migration not applied yet).
+        if (!fn) return { data: null, error: { code: 'PGRST202', message: `No function ${name}` } };
+        const data = await fn(args);
+        // A function returning one jsonb value (the *_json ones, e.g. 00153,
+        // 00569) is a scalar to PostgREST: max_rows doesn't cut its array.
+        const scalar = name.endsWith('_json');
+        if (
+          scalar ||
+          !Array.isArray(data) ||
+          (sorts.length === 0 && !slice && fake.maxRows === undefined)
+        ) {
+          return { data, error: null } as Result;
+        }
+        let rows = [...(data as Row[])];
+        if (sorts.length) {
+          rows.sort((a, b) => {
+            for (const { column, ascending } of sorts) {
+              const [x, y] = [a[column], b[column]] as [never, never];
+              if (x === y) continue;
+              return (x < y ? -1 : 1) * (ascending ? 1 : -1);
+            }
+            return 0;
+          });
+        }
+        if (slice) rows = rows.slice(slice[0], slice[1] + 1);
+        if (fake.maxRows !== undefined) rows = rows.slice(0, fake.maxRows);
+        return { data: rows, error: null } as Result;
+      };
+      const builder: RpcBuilder = {
+        order(column, options) {
+          sorts.push({ column, ascending: options?.ascending ?? true });
+          return builder;
+        },
+        range(from, to) {
+          slice = [from, to];
+          return builder;
+        },
+        then: (resolve, reject) => run().then(resolve, reject),
+      };
+      return builder;
     },
     from(table) {
       let kind: 'select' | 'insert' | 'upsert' | 'update' | 'delete' = 'select';
@@ -251,7 +319,10 @@ export function createFakeSupabase(): FakeSupabase {
           kind = 'upsert';
           payload = rowsIn;
           conflict = {
-            columns: (options?.onConflict ?? 'id').split(',').map((c) => c.trim()),
+            // No onConflict: the table's primary key, as PostgREST does.
+            columns: (options?.onConflict ?? PRIMARY_KEYS[table] ?? 'id')
+              .split(',')
+              .map((c) => c.trim()),
             ignore: options?.ignoreDuplicates ?? false,
           };
           return builder;
@@ -266,7 +337,15 @@ export function createFakeSupabase(): FakeSupabase {
           return builder;
         },
         eq(column, value) {
-          filters.push((row) => cellOf(row, column) === value);
+          filters.push((row) => {
+            // An inner join on the row's brand (`brands!inner(...)`): its organization,
+            // unless the row names one in a column of its own.
+            if (column === 'brands.organization_id' && !(column in row)) {
+              const brand = (fake.tables.brands ?? []).find((b) => b.id === row.brand_id);
+              return brand?.organization_id === value;
+            }
+            return cellOf(row, column) === value;
+          });
           return builder;
         },
         neq(column, value) {
@@ -275,6 +354,24 @@ export function createFakeSupabase(): FakeSupabase {
         },
         in(column, values) {
           filters.push((row) => values.includes(cellOf(row, column)));
+          return builder;
+        },
+        ilike(column, pattern) {
+          let source = '';
+          for (let i = 0; i < pattern.length; i += 1) {
+            const ch = pattern[i];
+            if (ch === '\\' && i + 1 < pattern.length) {
+              i += 1;
+              source += pattern[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            } else if (ch === '%' || ch === '*') source += '.*';
+            else if (ch === '_') source += '.';
+            else source += ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          }
+          const like = new RegExp(`^${source}$`, 'is');
+          filters.push(
+            (row) =>
+              typeof cellOf(row, column) === 'string' && like.test(cellOf(row, column) as string),
+          );
           return builder;
         },
         is(column, value) {

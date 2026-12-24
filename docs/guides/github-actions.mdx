@@ -1,0 +1,41 @@
+---
+title: "GitHub Actions weekly report"
+description: "Post your brand's AI visibility to a GitHub job summary every Monday, with the change against last week."
+---
+
+A ready-made GitHub Actions workflow reads the [Metrics API](/api-reference/metrics) every Monday and writes your brand's AI visibility to the run's job summary. Your team sees it where it already works, with no server or dashboard to set up.
+
+The report covers the last 7 complete UTC days against the 7 days before:
+
+- AI visibility score, share of voice, mentions, citations and AI answers, with the change
+- The top 3 competitors by share of voice
+- The top 5 domains AI answers cite
+
+It can also open an issue with the report, or commit it to `ansvisor-reports/<date>.md` in the repository.
+
+## Set it up
+
+1. In Ansvisor, open **Settings → MCP & API Keys** and create an API key. Copy the `ans_...` key; it is shown only once.
+2. Find your brand's id: the `id` in [`GET /api/v1/brands`](/api-reference/brands).
+3. In your GitHub repository, open **Settings → Secrets and variables → Actions**. Add the secret `ANSVISOR_API_KEY` with the key, and the variable `ANSVISOR_BRAND_ID` with the brand's id.
+4. Copy [`weekly-visibility.yml`](https://github.com/ansvisor/ansvisor/blob/main/integrations/github-actions/weekly-visibility.yml) to `.github/workflows/` in your repository.
+5. Open **Actions → Ansvisor weekly visibility → Run workflow** to try it. The report is on the run's summary page.
+
+On a self-hosted install, also add the variable `ANSVISOR_BASE_URL` with your web app's URL.
+
+## Issues and committed reports
+
+| Variable | What it does |
+|---|---|
+| `ANSVISOR_OPEN_ISSUE` | `true` opens an issue with the report on every scheduled run |
+| `ANSVISOR_COMMIT_REPORT` | `true` commits the report to `ansvisor-reports/<date>.md` |
+
+A run started by hand has a box for each.
+
+The workflow's token only reads the repository. Only the job that opens an issue gets `issues: write`, and only the job that commits gets `contents: write`, each only when it is turned on.
+
+## Your API key
+
+The key stays in the repository secret. GitHub masks it in logs, and the workflow passes it to `curl` in a header file, never on the command line or in the output. The key only reads metrics, for the brands its creator may use.
+
+The [README](https://github.com/ansvisor/ansvisor/tree/main/integrations/github-actions) shows an example report and which API field each row comes from.

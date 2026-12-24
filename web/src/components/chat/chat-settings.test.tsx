@@ -1,4 +1,5 @@
 import { act, type ReactNode } from 'react';
+import { pickDate } from '@/components/ui/date-picker-testing';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -109,10 +110,11 @@ async function render(
   access = OPEN,
   focus: FocusArea[] = [],
   view: HomeView = focus.length ? 'focus' : 'default',
+  locale = 'en',
 ) {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         <ChatSettings initial={settings} access={access} focus={focus} view={view} />
       </NextIntlClientProvider>,
     );
@@ -125,7 +127,9 @@ const modes = () => [...action('chatSettings.defaultMode')];
 describe('ChatSettings', () => {
   it("shows the General settings as the mockup does, with the person's choices", async () => {
     await render();
-    expect(host.querySelector('h1')?.textContent).toBe('Settings');
+    // The title and the tabs are the Settings frame's (chat-settings-frame.test.tsx).
+    expect(host.querySelector('h1')).toBeNull();
+    expect(host.querySelector('nav')).toBeNull();
     expect(host.querySelector('h2')?.textContent).toBe('General');
     expect(modes().map((m) => m.textContent)).toEqual([
       'Ask me first',
@@ -136,7 +140,8 @@ describe('ChatSettings', () => {
     expect(action('chatSettings.toggleAskChatEverywhere')[0].getAttribute('aria-checked')).toBe(
       'true',
     );
-    expect(action('policy.open')[0].getAttribute('href')).toBe('/dashboard/settings/chat');
+    // Tool policy, the Settings tab beside General.
+    expect(action('policy.open')[0].getAttribute('href')).toBe('/dashboard/chat/policy');
   });
 
   it('shows "Thought for N s" as a switch, on by default, and keeps a change at once', async () => {
@@ -415,25 +420,22 @@ describe('ChatSettings › Date range (owner request 2026-11-11)', () => {
     expect(select().value).toBe('');
   });
 
+  it("writes a custom range's days in the interface language", async () => {
+    range.read.mockResolvedValue({ ok: true, range: '2025-10-01/2025-10-15' });
+    await render(SETTINGS, OPEN, [], 'default', 'tr');
+    expect(select().value).toBe('custom');
+    expect(select().selectedOptions[0].textContent).toBe('1 Eki 2025 – 15 Eki 2025');
+  });
+
   it('keeps two days picked under Custom', async () => {
     range.read.mockResolvedValue({ ok: true, range: '30d' });
     await render();
     await choose('custom');
-    const [from, to] = [
-      ...host.querySelectorAll<HTMLInputElement>('[data-slot="range-custom"] input'),
+    const pickers = () => [
+      ...host.querySelectorAll<HTMLElement>('[data-slot="range-custom"] [data-slot="date-picker"]'),
     ];
-    for (const [input, value] of [
-      [from, day(-9)],
-      [to, day(-2)],
-    ] as const) {
-      await act(async () => {
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
-          input,
-          value,
-        );
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-      });
-    }
+    await pickDate(pickers()[0], day(-9));
+    await pickDate(pickers()[1], day(-2));
     await act(async () => action('chatSettings.dateRangeDates')[0].click());
     expect(range.save).toHaveBeenLastCalledWith(`${day(-9)}/${day(-2)}`);
     expect(host.querySelector('[data-slot="range-custom"]')).toBeNull();

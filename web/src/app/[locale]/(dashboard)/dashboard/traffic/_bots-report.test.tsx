@@ -40,7 +40,14 @@ const WEEK: TrafficDateWindow = { dateFrom: '2026-10-12T09:00:00.000Z' };
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 
 const info = (over: Partial<BotConnections> = {}): BotConnections => ({
-  connections: [{ id: 'c1', kind: 'cloudflare_worker', createdAt: 't', lastEventAt: hoursAgo(1) }],
+  connections: [
+    {
+      id: 'c1',
+      kind: 'cloudflare_worker',
+      createdAt: 't',
+      lastEventAt: hoursAgo(1),
+    },
+  ],
   usage: {
     month: '2026-10-01',
     stored: 10,
@@ -64,12 +71,24 @@ const report = (over: Partial<TrafficBots> = {}): TrafficBots => ({
       lastSeen: hoursAgo(2),
       bots: ['gptbot', 'claudebot'],
     },
-    { type: 'search', hits: 400, pages: 120, lastSeen: hoursAgo(1), bots: ['oai-searchbot'] },
+    {
+      type: 'search',
+      hits: 400,
+      pages: 120,
+      lastSeen: hoursAgo(1),
+      bots: ['oai-searchbot'],
+    },
   ],
   bots: [],
   pageCount: 14,
   pages: [
-    { page: '/menu', hits: 90, trainingLast: hoursAgo(2), searchLast: null, userLast: hoursAgo(1) },
+    {
+      page: '/menu',
+      hits: 90,
+      trainingLast: hoursAgo(2),
+      searchLast: null,
+      userLast: hoursAgo(1),
+    },
   ],
   uncrawledCount: 3,
   uncrawled: [{ page: '/gifts', citations: 14 }],
@@ -97,10 +116,10 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-async function render(canConnect = true, revision = 0, onChanged?: () => void) {
+async function render(canConnect = true, revision = 0, onChanged?: () => void, locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <BotsReportSection
           brandId="b1"
           dateWindow={WEEK}
@@ -147,7 +166,12 @@ describe('BotsReportSection', () => {
     getBotConnections.mockResolvedValue(info({ connections: [] }));
     getTrafficBots.mockResolvedValue(report({ lastSeen: null }));
     createBotConnection.mockResolvedValue({
-      connection: { id: 'c9', kind: 'cloudflare_worker', createdAt: 't', lastEventAt: null },
+      connection: {
+        id: 'c9',
+        kind: 'cloudflare_worker',
+        createdAt: 't',
+        lastEventAt: null,
+      },
       secret: 'abot_new_secret',
       endpoint: 'https://api.example/bots/ingest',
       workerScript: 'const SECRET = "abot_new_secret";',
@@ -178,7 +202,9 @@ describe('BotsReportSection', () => {
   it('shows the bot types, the pages each type last read, and the search-bot alert', async () => {
     await render();
     expect(getTrafficBots).toHaveBeenCalledWith('b1', WEEK);
-    expect(text()).toContain("Growth and above · needs Cloudflare, Vercel or your server's logs");
+    expect(text()).toContain(
+      "Growth and above · needs Cloudflare, Vercel, Fastly or your server's logs",
+    );
     expect(rows()).toEqual([
       ['Training (GPTBot, ClaudeBot)', '1,200', '300', '2h ago'],
       ['Search index (OAI-SearchBot)', '400', '120', '1h ago'],
@@ -202,6 +228,30 @@ describe('BotsReportSection', () => {
     expect(text()).toContain('Every page AI answers cited in the last 30 days was read');
   });
 
+  it('writes the days in the interface language', async () => {
+    getTrafficBots.mockResolvedValue(report({ uncrawledCount: null, uncrawled: null }));
+    getBotConnections.mockResolvedValue(
+      info({
+        connections: [
+          { id: 'c1', kind: 'cloudflare_logpush', createdAt: 't', lastEventAt: hoursAgo(30) },
+        ],
+        usage: {
+          month: '2026-10-01',
+          stored: 10,
+          counted: 10,
+          cappedAt: null,
+          cap: 2_000_000,
+          raw: 20_000_400,
+          rawCappedAt: '2026-10-18T09:00:00Z',
+          rawCap: 20_000_000,
+        },
+      }),
+    );
+    await render(true, 0, undefined, 'tr');
+    expect(text()).toContain('The search-bot alert starts on 30 Eyl');
+    expect(text()).toContain('Log files paused until 1 Kas:');
+  });
+
   it("pauses the alert while the bot data isn't whole, rather than listing every cited page", async () => {
     getTrafficBots.mockResolvedValue(
       report({ alertState: 'stale', uncrawledCount: null, uncrawled: null }),
@@ -215,7 +265,12 @@ describe('BotsReportSection', () => {
     getBotConnections.mockResolvedValue(
       info({
         connections: [
-          { id: 'c1', kind: 'cloudflare_logpush', createdAt: 't', lastEventAt: hoursAgo(30) },
+          {
+            id: 'c1',
+            kind: 'cloudflare_logpush',
+            createdAt: 't',
+            lastEventAt: hoursAgo(30),
+          },
         ],
         usage: {
           month: '2026-10-01',
@@ -286,14 +341,14 @@ describe('BotsReportSection', () => {
     getBotConnections.mockResolvedValue(info({ connections: [] }));
     getTrafficBots.mockResolvedValue(report({ lastSeen: null, types: [], pages: [] }));
     await render();
-    expect(text()).toContain('Connect Cloudflare or Vercel in 2 minutes, or upload');
+    expect(text()).toContain('Connect Cloudflare, Vercel or Fastly in 2 minutes, or upload');
     const preview = [...container.querySelectorAll('button')].find(
       (b) => b.textContent === 'Preview with sample data',
     )!;
     await act(async () => preview.click());
-    expect(text()).not.toContain('Connect Cloudflare or Vercel in 2 minutes, or upload');
+    expect(text()).not.toContain('Connect Cloudflare, Vercel or Fastly in 2 minutes, or upload');
     expect(text()).toContain(
-      'Sample data: connect Cloudflare or Vercel, or upload a log file, to see yours.',
+      'Sample data: connect Cloudflare, Vercel or Fastly, or upload a log file, to see yours.',
     );
 
     await remount(false);

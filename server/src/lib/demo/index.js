@@ -17,12 +17,13 @@
 
 import supabaseAdmin from '../../config/supabase.js';
 import { logger } from '../logger.js';
+import { requestVisibilityCacheDrop } from '../visibility-prewarm.js';
 import { actionCenter } from './action-center.js';
 import { BRAND } from './brewline.js';
 import { agents, hideDemoAgents } from './agents.js';
 import { chat, hideDemoChats } from './chat.js';
 import { content } from './content.js';
-import { core } from './core.js';
+import { core, latestRunStart } from './core.js';
 // demo-site: AI Referral Traffic, Site Audit, the catalog and fan-out intents.
 import { catalog } from './catalog.js';
 import { fanoutIntents } from './fanout-intents.js';
@@ -45,10 +46,18 @@ import { demoWriter } from './write.js';
  * 9: Action Center › Today (SIMPLE_NAV): the build night's Up, Down and Rival, a topic
  *    gap and a product sent this week, a result in last week, the weekly Business Hub
  *    reminder (with BUSINESS_HUB_ENABLED).
+ * 11: Chat's read steps say their period and platforms, never how many rows they read.
+ * 12: Action Center › Playbook filled: the brand on day 10 of the shelf goal (00584).
+ * 13: Answers every day, not every third (the days between the runs), and Lost's story:
+ *     prompts lost to a rival this week, one dropped, two won back.
  */
-export const DEMO_VERSION = 10;
+export const DEMO_VERSION = 13;
 
-/** Data older than this is rebuilt, so the demo's latest run stays recent. */
+/**
+ * Data older than this is rebuilt, so the demo's latest run stays recent. A
+ * demo is also rebuilt once a newer daily run is due (demoState), so its
+ * latest run is always within the last day and the 24h views aren't empty.
+ */
 export const DEMO_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
 
 /**
@@ -158,7 +167,12 @@ export function demoState(brand, now = new Date()) {
   // A newer server's demo is left to it.
   if (brand.demo_version > DEMO_VERSION) return 'fresh';
   if (brand.demo_version < DEMO_VERSION) return 'stale';
-  return age < DEMO_MAX_AGE_MS ? 'fresh' : 'stale';
+  if (age >= DEMO_MAX_AGE_MS) return 'stale';
+  // A newer daily run is due since it was built: rebuilt, so the latest
+  // run stays within the last day and 24h reads aren't empty.
+  return latestRunStart(now).getTime() > latestRunStart(new Date(builtAt)).getTime()
+    ? 'stale'
+    : 'fresh';
 }
 
 /**
@@ -283,6 +297,10 @@ async function build(brandId, now, modules, { rebuild }) {
     .update({ demo_version: DEMO_VERSION, demo_built_at: now.toISOString() })
     .eq('id', brandId);
   if (error) throw new Error(`demo build stamp: ${error.message}`);
+  // The web's Visibility cache keys a result by the brand's latest answer and
+  // run stamp, which a rebuild writes again as they were: a page read while
+  // the demo was being built would be served for hours after it.
+  requestVisibilityCacheDrop(brandId);
   logger.info({ brandId, built, ms: Date.now() - started }, '[demo] demo brand built');
 }
 

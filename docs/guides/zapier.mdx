@@ -40,7 +40,7 @@ The **Test Webhook** control in Ansvisor tests the dashboard's Default webhook U
 
 Every supported event must include X-Webhook-Secret, which the trigger compares with the configured brand secret using a constant-time comparison.
 
-The content_draft.sent event also includes X-Ansvisor-Signature: sha256=<hex>. The trigger verifies HMAC-SHA256 against the original raw request body exposed by Zapier before returning the payload to the workflow. Daily Pulse and Action Center events do not require this additional signature.
+The content_draft.sent event also includes X-Ansvisor-Signature: sha256=<hex>. The trigger verifies HMAC-SHA256 against the original raw request body exposed by Zapier before returning the payload to the workflow. Daily Pulse and Action Center events do not require this additional signature. Zapier subscriptions receive a notification, not the dashboard workflow’s publishing-status callback.
 
 Use an HTTPS webhook URL. Do not share the API key or brand webhook secret.
 

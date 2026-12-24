@@ -27,6 +27,7 @@ import { dispatchBrandWebhook } from '../webhook-dispatch.js';
 import { ownDomainMatcher } from '../response-parser.js';
 import { loadOpportunityBaskets } from '../open-opportunities.js';
 import { findSameQuestion, mergeOpportunity } from '../opportunity-same-question.js';
+import { impactOfScore } from '../opportunity-limits.js';
 import { OPPORTUNITY_ACTION_KIND } from './from-opportunity.js';
 import { TASK_CHECKS } from './task-writer/quality.js';
 import { UUID } from './validate.js';
@@ -69,7 +70,7 @@ export async function loadTask(taskId) {
   const { data: action, error: actionError } = await supabaseAdmin
     .from('actions')
     .select(
-      'id, action_no, brand_id, kind, category, impact, status, priority_score, priority_level, deleted_at',
+      'id, action_no, brand_no, brand_id, kind, category, impact, status, priority_score, priority_level, deleted_at',
     )
     .eq('id', task.action_id)
     .single();
@@ -129,7 +130,8 @@ export function opportunityFromTask({ task, title, action, brandDomains, questio
     title,
     description: text(d.why) || null,
     type: 'owned',
-    impact: action.impact,
+    // Read from the score, as every opportunity's is (00605).
+    impact: impactOfScore(action.priority_score),
     opportunity_score: action.priority_score ?? 0,
     status: 'new',
     source: 'action',
@@ -145,6 +147,7 @@ export function opportunityFromTask({ task, title, action, brandDomains, questio
       fromAction: {
         actionId: action.id,
         actionNo: action.action_no,
+        brandNo: action.brand_no ?? null,
         taskId: task.id,
         task: {
           url: text(d.url),
@@ -268,13 +271,13 @@ async function joinOpportunity(target, { task, action, title, question }) {
     target,
     {
       opportunity_score: action.priority_score ?? 0,
-      impact: action.impact,
       source_data: { promptText: question.text },
     },
     {
       source: 'action',
       actionId: action.id,
       actionNo: action.action_no ?? null,
+      brandNo: action.brand_no ?? null,
       taskId: task.id,
       title,
     },

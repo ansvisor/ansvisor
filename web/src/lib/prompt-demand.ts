@@ -102,6 +102,18 @@ export function paidSignalState(demand: PromptDemand, signal: PaidDemandSignal):
 }
 
 /**
+ * The paid cards (Trends, People Also Ask, YouTube) the Demand section
+ * shows. One that would only say "not read on this server" is left out, so
+ * a server without the weekly reads shows Search Console alone; the cards
+ * come back once the reads are on, or a card keeps showing data it has.
+ */
+export function shownPaidSignals(demand: PromptDemand): PaidDemandSignal[] {
+  return (['trends', 'paa', 'youtube'] as const).filter(
+    (signal) => paidSignalState(demand, signal) !== 'off',
+  );
+}
+
+/**
  * What the Search Console card shows: its data, or the source's state
  * (AI Traffic's, googleSourceStatus) — not connected, no property for this
  * brand, the first sync running, a server without Search Console — or not

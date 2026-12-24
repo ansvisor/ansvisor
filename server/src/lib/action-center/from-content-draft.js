@@ -15,8 +15,11 @@ import { assetTasks } from './from-opportunity.js';
 import { priorityOnCreate } from './priority-data.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { brandLanguage } from './brand-language.js';
+import { brandNoOf } from './action-code.js';
+import { acceptedOnCreate } from './accepted.js';
 
-export const CONTENT_DRAFT_ACTION_KIND = 'content_draft';
+const CONTENT_DRAFT_ACTION_KIND = 'content_draft';
 
 const ACTIVE = ['new', 'in_progress', 'on_hold'];
 const KPI_KEYS = ['ai_visibility', 'citations', 'mentions'];
@@ -30,7 +33,7 @@ function httpError(message, status) {
 }
 
 /** One action per draft: sending it again finds the one still open. */
-export function contentDraftDedupKey(draftId) {
+function contentDraftDedupKey(draftId) {
   return `${CONTENT_DRAFT_ACTION_KIND}:${draftId}`;
 }
 
@@ -60,7 +63,7 @@ export async function sendContentDraftToActionCenter(brandId, { draftId, userId 
   const openAction = async () => {
     const { data } = await supabaseAdmin
       .from('actions')
-      .select('id, action_no')
+      .select('id, action_no, brand_no')
       .eq('brand_id', brandId)
       .eq('dedup_key', dedupKey)
       .in('status', ACTIVE)
@@ -68,7 +71,13 @@ export async function sendContentDraftToActionCenter(brandId, { draftId, userId 
     return data;
   };
   const open = await openAction();
-  if (open) return { actionId: open.id, actionNo: Number(open.action_no), created: false };
+  if (open)
+    return {
+      actionId: open.id,
+      actionNo: Number(open.action_no),
+      ...brandNoOf(open),
+      created: false,
+    };
 
   const promptIds = [...new Set(draft.prompt_ids ?? [])];
   const { data: prompts, error: promptsErr } = promptIds.length
@@ -101,6 +110,7 @@ export async function sendContentDraftToActionCenter(brandId, { draftId, userId 
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category,
       kind: CONTENT_DRAFT_ACTION_KIND,
@@ -118,23 +128,32 @@ export async function sendContentDraftToActionCenter(brandId, { draftId, userId 
         payload,
       })),
     })
-    .select('id, action_no')
+    .select('id, action_no, brand_no')
     .single();
   if (error) {
     // Two sends at once: the other one opened it (the open-action dedup index, 00084).
     if (error.code === '23505') {
       const winner = await openAction();
       if (winner) {
-        return { actionId: winner.id, actionNo: Number(winner.action_no), created: false };
+        return {
+          actionId: winner.id,
+          actionNo: Number(winner.action_no),
+          ...brandNoOf(winner),
+          created: false,
+        };
       }
     }
     throw new Error(error.message);
   }
 
-  const sources = await resolveBrandSources(brandId);
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(brandId),
+    brandLanguage(brandId),
+  ]);
   const plan = planTasks(
     { id: CONTENT_DRAFT_ACTION_KIND, tasks: contentDraftTasks(draft.method) },
-    { sources, payload },
+    { sources, payload, language },
   );
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({
@@ -172,5 +191,10 @@ export async function sendContentDraftToActionCenter(brandId, { draftId, userId 
     .eq('id', draft.id);
   if (linkErr) throw new Error(linkErr.message);
 
-  return { actionId: action.id, actionNo: Number(action.action_no), created: true };
+  return {
+    actionId: action.id,
+    actionNo: Number(action.action_no),
+    ...brandNoOf(action),
+    created: true,
+  };
 }

@@ -109,6 +109,7 @@ describe('the product pages definition (G21)', () => {
         revenue: null,
         currency: null,
         itemRevenue: 0,
+        askedIn: i === 6 ? ['best gooseneck kettle', '', 7] : undefined,
       })),
     },
   };
@@ -134,7 +135,10 @@ describe('the product pages definition (G21)', () => {
       revenue: null,
       currency: null,
       itemRevenue: 0,
+      // The prompts it is asked in, by text: only the texts kept (AC queue 2).
+      askedIn: ['best gooseneck kettle'],
     });
+    expect(payload.products[0].askedIn).toEqual([]);
   });
 
   it('optimizes the pages in the Content Editor, publishes them and measures them', () => {

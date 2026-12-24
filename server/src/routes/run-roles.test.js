@@ -18,10 +18,7 @@ const cancelJob = vi.fn();
 const getJob = vi.fn(async () => ({ id: 'j1', brand_id: 'b1' }));
 const generateObject = vi.fn();
 const webResearch = vi.fn();
-const fetchAndSaveVolumes = vi.fn();
 const analyzeBrandVolumes = vi.fn();
-const refreshBrandVolumes = vi.fn(async () => []);
-const enforceVolumeQuota = vi.fn(async () => ({ remaining: 100, orgId: 'o1' }));
 const enforceOnDemandTrackingQuota = vi.fn();
 const readBrandFacts = vi.fn(async () => ({ facts: [] }));
 const setFactStatus = vi.fn(async () => ({}));
@@ -74,7 +71,6 @@ async function startApp() {
   vi.doMock('../lib/plan-guard.js', async (importOriginal) => ({
     ...(await importOriginal()),
     requireFeature: () => (req, res, next) => next(),
-    enforceVolumeQuota,
     getVolumeQuotaStatus: vi.fn(),
   }));
   // The real role check, on the profile above; the organization checks pass.
@@ -91,9 +87,7 @@ async function startApp() {
   }));
   vi.doMock('../lib/volume-analysis.js', () => ({
     mapVolumeRow: vi.fn(),
-    fetchAndSaveVolumes,
     analyzeBrandVolumes,
-    refreshBrandVolumes,
     getVolumeProgress: vi.fn(),
   }));
   vi.doMock('ai', () => ({ generateObject, NoObjectGeneratedError: class extends Error {} }));
@@ -151,25 +145,7 @@ const ROUTES = [
   ['DELETE', '/audits/a1', null, 'Only admins and managers can delete an audit.'],
   [
     'POST',
-    '/volumes/analyze',
-    { promptId: 'p1', promptText: 'best office coffee' },
-    'Only admins and managers can analyze search volumes.',
-  ],
-  [
-    'POST',
-    '/volumes/analyze-batch',
-    { brandId: 'b1' },
-    'Only admins and managers can analyze search volumes.',
-  ],
-  [
-    'POST',
     '/volumes/bootstrap',
-    { brandId: 'b1' },
-    'Only admins and managers can analyze search volumes.',
-  ],
-  [
-    'POST',
-    '/volumes/refresh',
     { brandId: 'b1' },
     'Only admins and managers can analyze search volumes.',
   ],
@@ -227,9 +203,7 @@ describe('the routes that spend, delete or decide', () => {
         cancelJob,
         generateObject,
         webResearch,
-        fetchAndSaveVolumes,
         analyzeBrandVolumes,
-        refreshBrandVolumes,
         readBrandFacts,
         setFactStatus,
       ]) {

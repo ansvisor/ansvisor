@@ -8,9 +8,9 @@ import { seededRandom } from '@/lib/seeded-random';
  * The landing page's CTA animation behind sign-up and sign-in (owner-approved,
  * 2026-11-10): prompt dots, and the grey "Ansvisor" agent with its pulse ring,
  * which wanders the side gutters on its own and follows the pointer. It sends
- * green sparks to the dots near it; a dot it wins turns green and draws a
- * faint line to its AI engine, three hubs on each side, and now and then a
- * green tag floats up from it.
+ * gold sparks to the dots near it; a dot it wins turns gold (the logo dot's
+ * #E3B66A, 2026-12-05) and draws a faint line to its AI engine, three hubs on
+ * each side, and now and then a gold tag floats up from it.
  *
  * Nothing sits on the page's text, form or links: AuthShell marks them
  * data-keep-clear and their boxes are measured from the real layout (again on
@@ -100,7 +100,7 @@ type Palette = {
   ink: Rgb;
   dot: number;
   near: number;
-  green: Rgb;
+  gold: Rgb;
   spark: string;
   hubText: Rgb;
   hubIdle: string;
@@ -109,26 +109,26 @@ type Palette = {
   agentLabel: string;
 };
 
-/** The mockup's colours: white dots, green accents, a grey agent. */
+/** The mockup's colours: white dots, the logo dot's gold, a grey agent. */
 const DARK: Palette = {
   ink: [255, 255, 255],
   dot: 0.22,
   near: 0.1,
-  green: [74, 222, 128],
-  spark: 'rgba(134,239,172,0.95)',
+  gold: [227, 182, 106],
+  spark: 'rgba(232,201,141,0.95)',
   hubText: [255, 255, 255],
   hubIdle: 'rgba(255,255,255,0.35)',
   agent: '#d6d3d1',
   agentRing: [214, 211, 209],
   agentLabel: '#a8a29e',
 };
-/** The light theme's: the page's ink and muted text, a deeper green, a darker agent. */
+/** The light theme's: the page's ink and muted text, the same gold, a darker agent. */
 const LIGHT: Palette = {
   ink: [10, 10, 10],
   dot: 0.16,
   near: 0.07,
-  green: [34, 197, 94],
-  spark: 'rgba(34,197,94,0.95)',
+  gold: [227, 182, 106],
+  spark: 'rgba(227,182,106,0.95)',
   hubText: [92, 92, 92],
   hubIdle: 'rgba(10,10,10,0.3)',
   agent: '#78716c',
@@ -401,7 +401,7 @@ export function runAgent(canvas: HTMLCanvasElement, wrap: HTMLElement, words: Ag
     for (const n of nodes) {
       const h = hubs[n.hub];
       if (n.w > 0.05 && h) {
-        ctx.strokeStyle = rgba(c.green, 0.22 * n.w);
+        ctx.strokeStyle = rgba(c.gold, 0.22 * n.w);
         ctx.beginPath();
         ctx.moveTo(n.x, n.y);
         ctx.lineTo(h.x, h.y);
@@ -420,7 +420,7 @@ export function runAgent(canvas: HTMLCanvasElement, wrap: HTMLElement, words: Ag
     }
     for (const n of nodes) {
       const g = n.w;
-      ctx.fillStyle = g > 0.02 ? rgba(mix(c.ink, c.green, g), 0.25 + 0.6 * g) : rgba(c.ink, c.dot);
+      ctx.fillStyle = g > 0.02 ? rgba(mix(c.ink, c.gold, g), 0.25 + 0.6 * g) : rgba(c.ink, c.dot);
       ctx.beginPath();
       ctx.arc(n.x, n.y, 1.6 + 1.2 * g, 0, 6.283);
       ctx.fill();
@@ -442,7 +442,7 @@ export function runAgent(canvas: HTMLCanvasElement, wrap: HTMLElement, words: Ag
       ctx.beginPath();
       ctx.arc(h.x, h.y, 8 + 4 * h.p, 0, 6.283);
       ctx.stroke();
-      ctx.fillStyle = h.p > 0.05 ? rgba(c.green, 0.5 + 0.5 * h.p) : c.hubIdle;
+      ctx.fillStyle = h.p > 0.05 ? rgba(c.gold, 0.5 + 0.5 * h.p) : c.hubIdle;
       ctx.beginPath();
       ctx.arc(h.x, h.y, 3.5, 0, 6.283);
       ctx.fill();
@@ -474,12 +474,13 @@ export function runAgent(canvas: HTMLCanvasElement, wrap: HTMLElement, words: Ag
       const a = g.t < 0.2 ? g.t / 0.2 : 1 - (g.t - 0.2) / 0.8;
       const y = g.y - 10 - g.t * 22;
       const w = ctx.measureText(g.txt).width + 20;
-      ctx.fillStyle = `rgba(22,163,74,${(0.85 * a).toFixed(3)})`;
+      ctx.fillStyle = `rgba(227,182,106,${(0.9 * a).toFixed(3)})`;
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(g.x - w / 2, y - 12, w, 24, 12);
       else ctx.rect(g.x - w / 2, y - 12, w, 24);
       ctx.fill();
-      ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
+      // Ink on gold: white would be too faint on it.
+      ctx.fillStyle = `rgba(28,26,23,${a.toFixed(3)})`;
       ctx.fillText(g.txt, g.x, y + 0.5);
     }
 

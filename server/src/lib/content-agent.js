@@ -13,6 +13,18 @@ import {
   rebuildSources,
 } from './content-brief.js';
 import { inputSources, readDraftInputs } from './content-inputs.js';
+import { brandFactSources } from './content-brand-facts.js';
+import { bannedPhrasesIn, readBrandStandards, sourceAllowed } from './content-rules.js';
+import {
+  STATS_RULE,
+  competitorLine,
+  competitorLink,
+  competitorsAdded,
+  insertLines,
+  readSuggestionGuards,
+  statKnown,
+  statSourced,
+} from './content-suggestion-guards.js';
 import {
   RESEARCH_RULE,
   lookUpSuggestionFacts,
@@ -60,11 +72,14 @@ import {
   withNamedNumbers,
 } from './content-sources.js';
 import { draftLanguage } from './content-language.js';
+import { fitSources } from './content-query-fit.js';
 import { editSpans } from './edit-spans.js';
 import { getLanguageName } from './languages.js';
 import { PlanLimitError, reserveAiBudget } from './plan-guard.js';
 import { carefulLine, carefulRules } from './content-suggestion-stats.js';
 import { livePageLine, readLivePage } from './content-live-page.js';
+import { factsForPage, pageNames } from './fact-scope.js';
+import { numberedLists } from './content-lists.js';
 import { logger } from './logger.js';
 import { objectOptions } from './structured-output.js';
 
@@ -107,10 +122,18 @@ export const headingLimit = (tag) => (tag === 'h1' ? HEADING_LIMITS.h1 : HEADING
 export const HEADING_RULE = `- A heading stays a heading: one short line, an H1 up to ${HEADING_LIMITS.h1} characters and other headings up to ${HEADING_LIMITS.other}. Never write an answer, a sentence or a FAQ into a heading's replace; to answer under a heading, insert a paragraph after it.`;
 
 /** The fan-outs rule both agent prompts give the model: the ones named, in their words. */
-export const FANOUT_RULE = `- Fan-outs are the searches AI engines run for the page's questions. For each fan-out a rule names, in its words ("aeo tracker" → "What is an AEO tracker?"), not questions of your own: fanoutH2 wants an H2, fanoutFaq a question ending in "?" under the FAQ heading. Add it as its own question: after the paragraph that ends an existing answer, insert a heading at the level of the FAQ's other questions (an H3 under an H2 FAQ) and a paragraph that answers it. Reword an existing question into a fan-out's words only when its answer still answers it, replacing that question alone. One question per heading: never add a question to a heading. Call a change a fan-out answer only when it uses a fan-out listed.`;
+/**
+ * How a fan-out goes into a heading or a question (Content test 2026-11-19,
+ * item 3): a search is often a string of keywords, pasted as it is it made
+ * an H2 of 17 words no one would write.
+ */
+export const FANOUT_WORDING = `A fan-out is a search, often a string of keywords: write it as a short, natural heading or question a person would write (about 6 to 12 words), keeping its main terms ("2026 ai seo geo brand monitoring tools platforms pricing features" → "Which AI SEO and GEO brand monitoring tools should you compare in 2026?"). Never paste a fan-out as it is, and never put a word in another language than the page's into a heading.`;
+
+export const FANOUT_RULE = `- Fan-outs are the searches AI engines run for the page's questions. For each fan-out a rule names, with its main terms ("aeo tracker" → "What is an AEO tracker?"), not questions of your own: fanoutH2 wants an H2, fanoutFaq a question ending in "?" under the FAQ heading. ${FANOUT_WORDING} Add it as its own question: after the paragraph that ends an existing answer, insert a heading at the level of the FAQ's other questions (an H3 under an H2 FAQ) and a paragraph that answers it. Reword an existing question to carry a fan-out's main terms only when its answer still answers it, replacing that question alone. One question per heading: never add a question to a heading. Call a change a fan-out answer only when it uses a fan-out listed.`;
 
 /** The links rule both agent prompts give the model: only the URLs listed, never invented. */
-export const LINK_RULE = `- Links: link only to a URL listed under the pages or sources you may link to, copied exactly, as <a href="URL">the words it explains</a>, in a replace's "after" or in an insert. Cite a source by linking the words it supports. Never invent a URL, never link a heading, and when no listed page fits, add no link.`;
+export const LINK_RULE = `- Links: link only to a URL listed under the pages or sources you may link to, copied exactly, as <a href="URL">the words it explains</a>, in a replace's "after" or in an insert. Cite a source by linking the words it supports. Never invent a URL, never link a heading, and when no listed page fits, add no link.
+- Keep the page's links: a replace whose "before" has linked words keeps each link in "after", to the same URL, on the words it explains (a shorter sentence too).`;
 
 /** What the agent may say of a source, and the names a list keeps (editor test 2026-10-25). */
 export const ATTRIBUTION_RULE = `- Never give a claim to a source that neither the page nor Your input gives ("According to X…", "X says…", "X found that…"): you don't see what a cited page or a link says. A link goes on the words it explains, never as a source for a claim. Keep every name a list has (products, brands, people): never drop one.`;
@@ -192,7 +215,7 @@ export const suggestionsSchema = z.object({
         after: z
           .string()
           .describe(
-            `replace: the new words, as plain text with links only as <a href> to the URLs listed (a heading stays one line: an H1 up to ${HEADING_LIMITS.h1} characters, others up to ${HEADING_LIMITS.other}); insert: the blocks to add, as simple HTML (h2, h3, p, ul, ol, li, strong, em, a).`,
+            `replace: the new words, as plain text with links only as <a href> to the URLs listed (a heading stays one line: an H1 up to ${HEADING_LIMITS.h1} characters, others up to ${HEADING_LIMITS.other}); insert: the blocks to add, as simple HTML (h2, h3, p, ul, ol, li, table, tr, th, td, strong, em, a).`,
           ),
         reason: z.string().describe('What the change does, in a few words.'),
         rules: z.array(z.string()).describe('The keys of the rules it fixes.'),
@@ -200,7 +223,9 @@ export const suggestionsSchema = z.object({
         marks: marksField,
       }),
     )
-    .max(MAX_AGENT_SUGGESTIONS),
+    // Told, never checked: a ninth would throw the whole answer away
+    // (NoObjectGeneratedError), and keepSuggestions keeps the first eight.
+    .describe(`(at most ${MAX_AGENT_SUGGESTIONS} items)`),
 });
 
 export const SYSTEM_PROMPT = `You are the Content Agent for Answer Engine Optimization (AEO). You improve one web page so it meets its writing rules, by suggesting small changes that a person reviews.
@@ -208,7 +233,7 @@ export const SYSTEM_PROMPT = `You are the Content Agent for Answer Engine Optimi
 Rules for your suggestions:
 - Fix only the rules listed. Each suggestion fixes one or more of them; put their keys in "rules".
 - A replace changes words inside one passage: copy "before" exactly as that passage has it (a phrase or a sentence), and write "after" as plain text that fits in its place, with links only as the links rule below says.
-- An insert adds new blocks after a passage, as simple HTML (h2, h3, p, ul, ol, li, strong, em, and a for links).
+- An insert adds new blocks after a passage, as simple HTML (h2, h3, p, ul, ol, li, table, tr, th, td, strong, em, and a for links). Steps in order and rankings go in an <ol>, its items without numbers of their own; a comparison of options by the same criteria in a table, a row per option.
 ${HEADING_RULE}
 ${LINK_RULE}
 ${FANOUT_RULE}
@@ -218,6 +243,7 @@ ${RESEARCH_RULE}
 ${HEALTH_RULE}
 ${SOURCES_RULE}
 ${ATTRIBUTION_RULE}
+${STATS_RULE}
 - Keep the page's voice and change as little as each rule needs. At most ${MAX_AGENT_SUGGESTIONS} suggestions.
 - "reason" says in a few words what the change does and why, e.g. "add a dated data point (rule)".
 - Write in the language asked for.`;
@@ -237,6 +263,94 @@ export function passageKey(text) {
 }
 
 /** The page's passages as the editor reads them: headings and paragraphs, in order. */
+/**
+ * Each passage's links, keyed as passageKey keys its words: the words each
+ * links and where to (Content test 2026-11-19, item 7: a shortened sentence
+ * lost its outbound link).
+ */
+export function passageLinks(html) {
+  const $ = cheerio.load(html || '', null, false);
+  const byPassage = new Map();
+  $('h1, h2, h3, h4, h5, h6, p').each((_, el) => {
+    const links = $(el)
+      .find('a[href]')
+      .toArray()
+      .map((a) => ({ text: $(a).text(), href: String($(a).attr('href') ?? '').trim() }))
+      .filter((link) => link.text.trim() && link.href);
+    if (!links.length) return;
+    const key = passageKey($(el).text());
+    byPassage.set(key, [...(byPassage.get(key) ?? []), ...links]);
+  });
+  return byPassage;
+}
+
+/**
+ * A replace's links with the passage's own kept: each link on the words
+ * `before` changes goes on the same words in `words` when they are still
+ * there; null when one would be lost (its words gone, or linked elsewhere).
+ */
+export function keepPassageLinks(passageText, links, before, words, wordLinks) {
+  const at = passageText.indexOf(before);
+  if (at < 0 || !links?.length) return wordLinks;
+  const end = at + before.length;
+  const kept = [...wordLinks];
+  let from = 0;
+  for (const link of links) {
+    const start = passageText.indexOf(link.text, from);
+    if (start < 0) continue;
+    from = start + link.text.length;
+    // Untouched by the change: the editor keeps it.
+    if (start >= end || start + link.text.length <= at) continue;
+    const key = linkKey(link.href) ?? link.href;
+    if (kept.some((l) => (linkKey(l.href) ?? l.href) === key)) continue;
+    const place = words.indexOf(link.text.trim());
+    const free =
+      place >= 0 && !kept.some((l) => l.start < place + link.text.trim().length && place < l.end);
+    if (!free) return null;
+    kept.push({ start: place, end: place + link.text.trim().length, href: link.href });
+  }
+  return kept.sort((a, b) => a.start - b.start);
+}
+
+const YEAR = /(?<!\d)(?:19|20)\d{2}(?!\d)/g;
+const yearsIn = (text) => String(text ?? '').match(YEAR) ?? [];
+
+/**
+ * The rules whose claim a change's own words can show (Content test
+ * 2026-11-19, item 7: a change named "add dated data point" only took a
+ * placeholder out): a dated point brings a year its words didn't have, a
+ * link rule a link the passage didn't have.
+ */
+const SHOWN_BY_CHANGE = {
+  datedPoint: ({ before, added }) => yearsIn(added).some((year) => !yearsIn(before).includes(year)),
+  outboundLinks: ({ newLinks }) => newLinks > 0,
+  internalLinks: ({ newLinks }) => newLinks > 0,
+  citeInline: ({ newLinks }) => newLinks > 0,
+};
+
+/**
+ * The rules a suggestion's changes show, of those it names: each one
+ * SHOWN_BY_CHANGE reads that its words don't show goes. Null when it named
+ * rules and none is left: its label says what it doesn't do.
+ */
+export function shownRules(rules, change) {
+  const shown = rules.filter((key) => !SHOWN_BY_CHANGE[key] || SHOWN_BY_CHANGE[key](change));
+  return rules.length && !shown.length ? null : shown;
+}
+
+/** The links an agent may write with the page's own added: it may keep each where it is. */
+export function withPageLinks(allow, html) {
+  if (!allow) return allow;
+  const out = new Map(allow);
+  for (const links of passageLinks(html).values()) {
+    for (const link of links) {
+      const key = linkKey(link.href);
+      if (key && !out.has(key)) out.set(key, link.href);
+    }
+  }
+  return out;
+}
+
 export function draftPassages(html) {
   const $ = cheerio.load(html || '', null, false);
   const passages = [];
@@ -255,6 +369,13 @@ const INSERT_TAGS = new Set([
   'ul',
   'ol',
   'li',
+  // A comparison as a table (Content test 2026-11-19, item 12).
+  'table',
+  'thead',
+  'tbody',
+  'tr',
+  'th',
+  'td',
   'strong',
   'em',
   'b',
@@ -291,7 +412,8 @@ export function cleanInsertHtml(html, links = null) {
     }
     for (const name of Object.keys(el.attribs ?? {})) $(el).removeAttr(name);
   }
-  return $.html().trim();
+  // Numbered paragraphs, or numbers written into a list's items: a numbered list.
+  return numberedLists($.html().trim());
 }
 
 /**
@@ -820,6 +942,17 @@ export function dropsName(passageText, before, words, rules = [], blocksText = '
 }
 
 /**
+ * The brand's banned phrases (Settings › Content rules) a change brings in:
+ * in its new text and not in its old, as the editor and Chat find them
+ * (whole words, any case). Pure.
+ */
+export function bannedAdded(phrases, before, after) {
+  if (!phrases.length) return [];
+  const had = bannedPhrasesIn([before], phrases);
+  return bannedPhrasesIn([after], phrases).filter((p) => !had.includes(p));
+}
+
+/**
  * Whether a replace makes a heading ask more than one question: an FAQ
  * question with a fan-out's question added to it ("What is X? What is an
  * AEO tracker?"). A new question goes in as its own heading and answer.
@@ -921,6 +1054,22 @@ export function keepSuggestions(raw, passages, lockedKeys, ruleKeys, links = nul
   const banned = sourcing.banned ?? [];
   // A health brand's guard (content-health.js healthGuard): null for any other brand.
   const health = sourcing.health ?? null;
+  // The brand's banned phrases (Content rules): no change brings one in.
+  const bannedPhrases = sourcing.bannedPhrases ?? [];
+  // The brand's own page (content-suggestion-guards.js): its competitors'
+  // guard (null on a page weighing options), its source rules and domains,
+  // and the figures a statistic may use with no link (null: not checked).
+  const rivals = sourcing.competitors ?? null;
+  const ownDomains = sourcing.ownDomains ?? [];
+  const sourceRules = sourcing.sourceRules ?? null;
+  const linkPermitted = sourceRules ? sourceAllowed(sourceRules, ownDomains) : () => true;
+  const statsKnown = sourcing.statKnown ?? null;
+  let droppedBanned = 0;
+  let droppedRivals = 0;
+  let droppedRuled = 0;
+  let droppedStats = 0;
+  let droppedLinks = 0;
+  let droppedLabels = 0;
   const kept = [];
   const seen = new Set();
   for (const answer of raw) {
@@ -935,6 +1084,21 @@ export function keepSuggestions(raw, passages, lockedKeys, ruleKeys, links = nul
     // The card shows it: a source number the model wrote in ("(S2)") goes.
     const reason = stripSourceIds(s.reason).trim().slice(0, 300);
     if (!passage || !reason || passage.text.length > MAX_PASSAGE_CHARS) continue;
+    // One that brings in a banned phrase, in its words or the passage as
+    // changed, goes whole: never half a change.
+    const said = s.kind === 'replace' ? s.before.trim() : '';
+    if (
+      bannedAdded(bannedPhrases, said, s.after).length ||
+      (said &&
+        bannedAdded(
+          bannedPhrases,
+          passage.text,
+          passage.text.replace(said, () => s.after),
+        ).length)
+    ) {
+      droppedBanned += 1;
+      continue;
+    }
     const rules = [...new Set(s.rules.filter((key) => ruleKeys.has(key)))];
     // Blocks read line by line (htmlLines): compact HTML
     // ("<li>ChatGPT</li><li>Gemini</li>") never runs their words together,
@@ -971,8 +1135,21 @@ export function keepSuggestions(raw, passages, lockedKeys, ruleKeys, links = nul
       if (!before || !passage.text.includes(before)) continue;
       const split = splitReplace(s.after, passage.tag, links);
       const { words, blocks } = split;
-      // As many as a suggestion may keep (00240).
-      const wordLinks = split.links.slice(0, MAX_LINKS);
+      // The passage's own links on the words it changes stay, on the same
+      // words; a change that would lose one isn't kept (Content test
+      // 2026-11-19, item 7). As many as a suggestion may keep (00240).
+      const withOwn = keepPassageLinks(
+        passage.text,
+        sourcing.pageLinks?.get(passageKey(passage.text)),
+        before,
+        words,
+        split.links,
+      );
+      if (!withOwn) {
+        droppedLinks += 1;
+        continue;
+      }
+      const wordLinks = withOwn.slice(0, MAX_LINKS);
       // Linking words the passage already has is a change too.
       const changed = words && (words !== before || wordLinks.length > 0);
       // Read in what is kept: the passage's new words, and the blocks after it.
@@ -1021,6 +1198,63 @@ export function keepSuggestions(raw, passages, lockedKeys, ruleKeys, links = nul
     }
     changes = changes.filter(Boolean);
     if (!changes.length || changes.some((c) => seen.has(c.id))) continue;
+    // Its rules as its words show them: a label it doesn't live up to goes,
+    // and the change with it when none is left.
+    const ownHrefs = new Set(
+      (sourcing.pageLinks?.get(passageKey(passage.text)) ?? []).map(
+        (link) => linkKey(link.href) ?? link.href,
+      ),
+    );
+    const hrefsOf = (row) =>
+      row.kind === 'insert'
+        ? [...String(row.after_text).matchAll(/<a\s[^>]*href="([^"]+)"/gi)].map((m) => m[1])
+        : (row.after_links ?? []).map((l) => l.href);
+    const newHrefs = changes
+      .flatMap((c) => hrefsOf(c.row))
+      .filter((href) => !ownHrefs.has(linkKey(href) ?? href));
+    const added = changes.map((c) => htmlLines(c.row.after_text).join(' ')).join(' ');
+    // On the brand's own page, no competitor it didn't name already, and no
+    // link to a competitor's site or a ranking article (owner, 2026-12-01).
+    if (
+      competitorsAdded(rivals, added, said).length ||
+      newHrefs.some((href) => competitorLink(rivals, href))
+    ) {
+      droppedRivals += 1;
+      continue;
+    }
+    // No new link to a domain the brand blocked, or outside its allowed ones
+    // with "only these" on (Settings › Content rules).
+    if (newHrefs.some((href) => !linkPermitted(href))) {
+      droppedRuled += 1;
+      continue;
+    }
+    // A new statistic only with a link, in its sentence, to a source a
+    // reader can trust: its data owner's, an official or a reputable one.
+    if (
+      statsKnown &&
+      !statSourced(
+        changes.flatMap((c) =>
+          c.row.kind === 'insert'
+            ? insertLines(c.row.after_text)
+            : [{ text: c.row.after_text, links: c.row.after_links ?? [] }],
+        ),
+        statsKnown,
+        { ownDomains, rules: sourceRules },
+      )
+    ) {
+      droppedStats += 1;
+      continue;
+    }
+    const shown = shownRules(rules, {
+      before: s.kind === 'replace' ? s.before : '',
+      added,
+      newLinks: newHrefs.length,
+    });
+    if (!shown) {
+      droppedLabels += 1;
+      continue;
+    }
+    for (const c of changes) c.row.rule_keys = shown;
     if (kept.length + changes.length > MAX_AGENT_SUGGESTIONS) continue;
     // What it used (v1.1 CE-033), and no number without a source.
     const rows = changes.map((c) => withSources(c.row, s, numbered, known));
@@ -1029,6 +1263,37 @@ export function keepSuggestions(raw, passages, lockedKeys, ruleKeys, links = nul
       seen.add(c.id);
       kept.push(rows[i]);
     });
+  }
+  if (droppedLabels) {
+    logger.info(
+      { draftId: sourcing.draftId, labels: droppedLabels },
+      '[content-agent] suggestions not doing what they say dropped',
+    );
+  }
+  if (droppedLinks) {
+    logger.info(
+      { draftId: sourcing.draftId, links: droppedLinks },
+      '[content-agent] suggestions losing a link dropped',
+    );
+  }
+  // Counted, never the names or the links.
+  if (droppedRivals || droppedRuled || droppedStats) {
+    logger.info(
+      {
+        draftId: sourcing.draftId,
+        competitors: droppedRivals,
+        sourceRules: droppedRuled,
+        stats: droppedStats,
+      },
+      '[content-agent] suggestions naming a competitor or citing a weak source dropped',
+    );
+  }
+  // Counted, never the phrases.
+  if (droppedBanned) {
+    logger.info(
+      { draftId: sourcing.draftId, banned: droppedBanned },
+      '[content-agent] suggestions adding a banned phrase dropped',
+    );
   }
   return kept;
 }
@@ -1199,6 +1464,7 @@ export function buildFixPrompt({
   handoff = false,
   careful = '',
   livePage = '',
+  ownPage = '',
 }) {
   const lines = passages.map((p, i) => {
     const locked = lockedKeys.has(passageKey(p.text)) ? ', LOCKED' : '';
@@ -1212,6 +1478,11 @@ export function buildFixPrompt({
     brand.rules,
     "The brand's rules, to follow in every change, before the writer's own:",
   );
+  // Its banned phrases (Settings › Content rules): said only when it has some.
+  const banned = brand?.bannedPhrases ?? [];
+  const bannedLine = banned.length
+    ? `The brand never uses these phrases: ${banned.map((p) => `"${p}"`).join(', ')}. Never write one in a change.`
+    : '';
   // Said only when the Length isn't among the rules: the line says it isn't.
   // Else the room it leaves (lengthCap).
   const over =
@@ -1220,13 +1491,13 @@ export function buildFixPrompt({
   return `Brand: ${brand?.name || 'Unknown'}
 Industry: ${brand?.industry || 'Not specified'}
 ${siteTypeLine(brand)}Description: ${brand?.description || 'N/A'}
-
+${brand?.standards ? `\n${brand.standards}\n` : ''}
 Page: ${draft.title || 'Untitled'}
 Page type: ${pageTypeFormat(draft.page_type)}
 
 Rules the page doesn't meet yet (key: rule — what it asks and how the page reads now):
 ${rules.join('\n')}
-${over ? `${over}\n` : ''}${careful ? `${careful}\n` : ''}${livePage ? `${livePage}\n` : ''}${handoff ? `${KEEP_PLACEHOLDERS}\n` : ''}${brandRules ? `\n${brandRules}\n` : ''}${own.length ? `\nThe writer's own rules, to follow in every change:\n${own.join('\n')}\n` : ''}${sources ? `\n${sources}\n` : ''}${linkTargets ? `\n${linkTargets}\n` : ''}
+${over ? `${over}\n` : ''}${careful ? `${careful}\n` : ''}${livePage ? `${livePage}\n` : ''}${handoff ? `${KEEP_PLACEHOLDERS}\n` : ''}${brandRules ? `\n${brandRules}\n` : ''}${bannedLine ? `\n${bannedLine}\n` : ''}${ownPage ? `\n${ownPage}\n` : ''}${own.length ? `\nThe writer's own rules, to follow in every change:\n${own.join('\n')}\n` : ''}${sources ? `\n${sources}\n` : ''}${linkTargets ? `\n${linkTargets}\n` : ''}
 The page, passage by passage:
 ${lines.join('\n')}
 
@@ -1299,7 +1570,7 @@ export async function fixDraftRules({ draftId, brandId, input, handoff = null })
   const { data: draft, error: draftError } = await supabaseAdmin
     .from('content_drafts')
     .select(
-      `id, brand_id, title, body_html, page_type, rules, action_id, status, source_url, published_url, agent_state, agent_state_at, shopping_path${handoff ? ', quality_handoff' : ''}`,
+      `id, brand_id, title, body_html, page_type, rules, action_id, status, source_url, published_url, slug, agent_state, agent_state_at, shopping_path${handoff ? ', quality_handoff' : ''}`,
     )
     .eq('id', draftId)
     .maybeSingle();
@@ -1353,6 +1624,10 @@ export async function fixDraftRules({ draftId, brandId, input, handoff = null })
   if (brandError) throw brandError;
   // The brand's rules (00450), read here: the prompt puts them first.
   brand.rules = await readBrandRules(brandId);
+  // Its banned phrases: the prompt names them, and no suggestion brings one in.
+  const standards = await readBrandStandards(brandId);
+  brand.bannedPhrases = standards.bannedPhrases;
+  brand.standards = standards.block;
   // Turned off since the draft was made: its automatic hand-off doesn't run.
   if (handoff?.origin === 'auto' && brand.content_quality_handoff !== true) {
     throw Object.assign(new Error('The brand hands off no quality fixes'), {
@@ -1416,16 +1691,27 @@ const SOURCE_CHECKS = new Set([
   'trust:noBrokenLinks',
 ]);
 
-/** The brand's approved facts still on its site (CE-047), as their words. */
-async function approvedFacts(brandId) {
+/**
+ * The brand's approved facts still on its site (CE-047), as their words:
+ * the brand-wide ones and those whose scope the page names (00539), so one
+ * island's price never goes on another's page.
+ */
+async function approvedFacts(brandId, draft) {
   const { data, error } = await supabaseAdmin
     .from('brand_facts')
-    .select('quote')
+    .select('quote, scope')
     .eq('brand_id', brandId)
     .eq('status', 'approved')
     .is('gone_at', null);
   if (error) throw error;
-  return (data ?? []).map((f) => f.quote).filter(Boolean);
+  const names = pageNames({
+    html: draft.body_html,
+    title: draft.title,
+    urls: [draft.slug, draft.published_url, draft.source_url],
+  });
+  return factsForPage(data ?? [], names)
+    .map((f) => f.quote)
+    .filter(Boolean);
 }
 
 /** Fix open rules' run itself, step by step: nothing is kept once it is stopped. */
@@ -1497,12 +1783,27 @@ async function fixWithRun({
       },
     };
   }
+  // Only the searches in the page's language, and the Search Console
+  // queries about this page (content-query-fit.js).
+  const fitted = fitSources(input.sources, {
+    language: await draftLanguage(draft, brand),
+    focus: [
+      draft.title,
+      ...prompts.map((p) => p.text),
+      draft.brief?.goal,
+      ...(draft.brief?.keywords ?? []),
+    ],
+  });
   const numbered = numberSources({
     prompts,
-    fanouts: input.sources?.fanouts,
+    fanouts: fitted?.fanouts,
     pages: input.sources?.pages,
-    queries: input.sources?.queries,
-    inputs: inputSources(inputRow, brand.name),
+    queries: fitted?.queries,
+    // The brand's approved facts beside Your input.
+    inputs: [
+      ...inputSources(inputRow, brand.name),
+      ...(await brandFactSources({ id: brandId, name: brand.name }, draft)),
+    ],
   });
   // A hand-off's details and the person's and brand's rules are the editor's
   // words: no fact the agent may write. The brand's approved facts are, read here.
@@ -1513,7 +1814,8 @@ async function fixWithRun({
         ...input.textRules,
         ...(brand.rules ?? []),
       ];
-  const facts = handoff && ruleKeys.has('trust:brandFacts') ? await approvedFacts(brandId) : [];
+  const facts =
+    handoff && ruleKeys.has('trust:brandFacts') ? await approvedFacts(brandId, draft) : [];
   // The shopping path's prices and names: the catalog's, written unmarked.
   const shopping = shoppingGiven(shoppingPath);
   const known = withNamedNumbers(
@@ -1526,10 +1828,20 @@ async function fixWithRun({
       ...ruleWords,
       ...facts,
       shopping.prices,
+      // Its standards (Settings › Content rules): the brand's own words, its products' names too.
+      brand.standards,
       todayText(),
     ),
     shopping.names,
   );
+  // The figures a new statistic may use with no link: read before the
+  // research pass adds the ones it found (content-suggestion-guards.js).
+  const statsKnown = statKnown(known, numbered);
+  // The brand's competitors, source rules and domains, by the run's brand.
+  const guards = await readSuggestionGuards(brandId, {
+    pageType: draft.page_type,
+    brandName: brand.name,
+  });
   // The people and quotes it may name: the same words, its data's and the authors' (CE-044).
   const authors = await authorWords(supabaseAdmin, brand.organization_id);
   const people = knownPeople(
@@ -1609,6 +1921,7 @@ async function fixWithRun({
           handoff,
           careful: carefulLine(careful),
           livePage: livePageLine(livePage),
+          ownPage: competitorLine(guards.competitors),
         }),
         abortSignal,
       }),
@@ -1660,8 +1973,9 @@ async function fixWithRun({
     passages,
     lockedKeys,
     ruleKeys,
-    withFactLinks(linkAllowList(targets), looked.links),
+    withPageLinks(withFactLinks(linkAllowList(targets), looked.links), draft.body_html),
     {
+      pageLinks: passageLinks(draft.body_html),
       numbered,
       known,
       people,
@@ -1669,6 +1983,12 @@ async function fixWithRun({
       keepPlaceholders: handoff,
       banned: bannedWordsOf(input.rules),
       health,
+      bannedPhrases: brand.bannedPhrases,
+      competitors: guards.competitors,
+      sourceRules: guards.sourceRules,
+      ownDomains: guards.ownDomains,
+      statKnown: statsKnown,
+      draftId,
     },
   );
   // Never past the Length the person set (decision b): what doesn't fit goes.

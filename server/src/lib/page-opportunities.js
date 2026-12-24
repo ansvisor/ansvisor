@@ -29,7 +29,9 @@
 import supabaseAdmin from '../config/supabase.js';
 import { activeOrgFilter } from './active-subscriptions.js';
 import { isExcludedPath } from './page-paths.js';
+import { recordJobUnits } from './automation-jobs.js';
 import { logger } from './logger.js';
+import { sweepBudgetCheck } from './sweep-ai-budget.js';
 import { resolve } from '../config/action-engine.js';
 
 // Thresholds live in config/action-engine.js (#818 phase 2.5).
@@ -333,7 +335,18 @@ export async function detectPageOpportunitiesInWindow(
  * optionally scoped to one organization. Per-brand failures are logged and
  * skipped.
  */
-export async function runPageOpportunityDetection({ organizationId } = {}) {
+export async function runPageOpportunityDetection({
+  organizationId,
+  // A workspace whose page opportunities staff turned off or capped a month
+  // (scale plan PR 6) is passed over; each brand's run counts one toward
+  // the cap (a page found again each night would count again).
+  // No AI budget check: detection asks no model.
+  skipOrg = sweepBudgetCheck('[page-opportunities]', {
+    job: 'page_opportunities',
+    budget: false,
+  }),
+  record = recordJobUnits,
+} = {}) {
   let brandQuery = supabaseAdmin
     .from('brands')
     .select('id, organization_id')
@@ -351,9 +364,14 @@ export async function runPageOpportunityDetection({ organizationId } = {}) {
 
   const results = [];
   for (const brand of brands) {
+    if (await skipOrg(brand.organization_id)) {
+      results.push({ brandId: brand.id, skipped: true });
+      continue;
+    }
     try {
       const outcome = await detectForBrand(brand.id);
       results.push({ brandId: brand.id, ...outcome });
+      await record(brand.organization_id, 'page_opportunities', 1);
     } catch (err) {
       logger.error({ err, brandId: brand.id }, '[page-opportunities] detection failed');
       results.push({ brandId: brand.id, error: err.message });

@@ -2,14 +2,15 @@
 
 import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { FilePen, Loader2, MessageSquare } from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
 import { WriteThisConfirm } from '@/components/content/write-this-dialog';
 import { runChatOnAction } from '@/components/chat/agents/agent-requests';
+import { announceActionRun } from './action-runs-section';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useUserRole } from '@/hooks/use-user-role';
 import {
@@ -28,6 +29,7 @@ import {
 } from '@/lib/content/action-drafts';
 import { actionLibraryPath, contentEditorPath, startedDraftPath } from '@/lib/content/drafts';
 import { pagePath } from '@/lib/content/overlap';
+import { actionCodeNo } from '@/lib/action-center/action-ref';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useShowChat } from './use-show-chat';
 
@@ -35,6 +37,7 @@ import { useShowChat } from './use-show-chat';
 export interface StartNowAction {
   id: string;
   actionNo: number;
+  brandNo?: number | null;
   title: string;
 }
 
@@ -193,6 +196,7 @@ function useChatStart(action: StartNowAction) {
   const t = useTranslations('actionCenter.actionsPage.runAgent');
   const tStart = useTranslations('actionCenter.actionsPage.startNow');
   const tActions = useTranslations('readOnly.actions');
+  const serverError = useServerErrorText();
   const { openUpgrade } = useUpgradeGate();
   const showChat = useShowChat();
   const [busy, setBusy] = useState(false);
@@ -206,10 +210,11 @@ function useChatStart(action: StartNowAction) {
       );
       if (!answer.ok) {
         if (answer.failure === 'subscription') openUpgrade(tActions('runAgentOnAction'));
-        else toast.error(answer.message ?? tStart('chatFailed'));
+        else toast.error(serverError(answer, answer.message ?? tStart('chatFailed')));
         return;
       }
-      const words = { no: action.actionNo };
+      announceActionRun(action.id);
+      const words = { no: actionCodeNo(action) };
       toast(
         answer.repeated
           ? t('toast.repeated')
@@ -302,23 +307,8 @@ export function StartNowBlock({
               ? t('editorSeveral', { count: pages.length })
               : t('editor')}
         </Button>
-        {!chatOn ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="h-8 gap-1.5 text-xs"
-            disabled
-            title={t('chatSoonHint')}
-            data-action="actionCenter.startNow.chat"
-          >
-            <MessageSquare className="h-3.5 w-3.5" aria-hidden />
-            {t('chat')}
-            <Badge variant="outline" className="text-[10px]">
-              {t('soon')}
-            </Badge>
-          </Button>
-        ) : canManage ? (
+        {/* Until Chat is on for the workspace there's no Chat button (UX-16: no Soon). */}
+        {!chatOn ? null : canManage ? (
           <Button
             type="button"
             size="sm"

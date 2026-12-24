@@ -4,6 +4,12 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig: NextConfig = {
+  // The production build doesn't type-check again: CI's `yarn typecheck`
+  // job checks every commit, and Release ships only a commit whose CI
+  // passed. The check is the build's heaviest step; on Vercel's build
+  // machine, smaller than CI's runner, it is the likely reason two
+  // production builds failed on 13 Dec 2026 while CI's build passed.
+  typescript: { ignoreBuildErrors: true },
   // Chat's PDF downloads (CHAT-06 item 32) render on the server with
   // @react-pdf/renderer, which reads Inter from public/fonts at run time:
   // the package stays outside the server bundle, and the fonts go with the

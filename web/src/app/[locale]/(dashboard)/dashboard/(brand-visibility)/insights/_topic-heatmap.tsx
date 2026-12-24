@@ -6,7 +6,8 @@ import { Link } from '@/i18n/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { numberFormat } from '@/lib/number-format';
-import { HEAT_SHADES, heatShade, topicHeatmap, type TopicCompetitors } from '@/lib/insights-topics';
+import { HEAT_PILL, amberHeat } from '@/lib/heat-pill';
+import { topicHeatmap, type TopicCompetitors } from '@/lib/insights-topics';
 import { TONE_TEXT } from './kpi-format';
 
 /** Rows shown before "Show all". */
@@ -15,8 +16,9 @@ const VISIBLE_ROWS = 6;
 /**
  * "Topics vs competitors" (VIS-010), as in the v2 mockup: a row per topic,
  * a column for you and each competitor on the trend (pinned, or the
- * strongest four), each cell the topic's Visibility score shaded light to
- * dark, and the gap to the topic's leader. A cell opens the topic.
+ * strongest four), each cell the topic's Visibility score as an amber pill,
+ * stronger the higher it is (the same pills as You vs. rivals, owner 21 Dec
+ * 2026), and the gap to the topic's leader. A cell opens the topic.
  */
 export function TopicHeatmap({
   topics,
@@ -41,51 +43,66 @@ export function TopicHeatmap({
     columns.map((c) => c.key),
   );
   const shown = expanded ? rows : rows.slice(0, VISIBLE_ROWS);
-  // The tones spread over the scores of every row, so folding doesn't shift them.
-  const named = rows.flatMap((r) => r.scores).filter((v) => v > 0);
-  const [low, high] = [Math.min(...named), Math.max(...named)];
+  // Against the best score of every row, so folding doesn't shift the pills.
+  const max = Math.max(0, ...rows.flatMap((r) => r.scores));
   return (
     <Card className={className}>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
       </CardHeader>
-      <CardContent className="overflow-x-auto">
+      <CardContent className="@container overflow-x-auto">
         {/* Fixed layout: every brand column gets the same width, as in the mockup. */}
         <table className="w-full min-w-[520px] table-fixed text-sm" aria-label={t('tableLabel')}>
           <thead>
             <tr className="border-b text-[11px] uppercase tracking-wide text-muted-foreground">
-              <th className="w-[30%] py-2 pr-3 text-left font-medium">{t('topic')}</th>
+              <th className="w-[26%] py-2 pe-3 text-start font-medium @2xl:w-[30%]">
+                {t('topic')}
+              </th>
               {columns.map((c) => (
-                <th key={c.key} className="px-1 py-2 text-center font-medium">
-                  <span className="block truncate" title={c.name}>
+                <th key={c.key} className="px-1 py-2 text-center align-bottom font-medium">
+                  {/* A brand as it writes itself, not in capitals, which made
+                      "PROFOUND" too wide for a narrow card (sidebar and Chat
+                      open); up to two lines, broken between words. */}
+                  <span
+                    data-slot="heatmap-brand"
+                    className={cn('line-clamp-2', c.key !== 'you' && 'normal-case tracking-normal')}
+                    title={c.name}
+                  >
                     {c.key === 'you' ? t('you') : c.name}
                   </span>
                 </th>
               ))}
-              <th className="w-24 py-2 pl-2 text-right font-medium">{t('gap')}</th>
+              <th className="w-16 py-2 ps-2 text-end align-bottom font-medium @2xl:w-24">
+                {t('gap')}
+              </th>
             </tr>
           </thead>
           <tbody>
             {shown.map((row) => (
               <tr key={row.topicId} className="border-b last:border-b-0">
-                <td className="truncate py-1.5 pr-3 font-medium" title={row.name}>
+                <td className="py-1.5 pe-3 font-medium" title={row.name}>
+                  {/* The whole name, broken between words: one line cut a
+                      long topic to "AI visibility softwa…" on a narrow card. */}
                   <Link
                     href={`/dashboard/prompts/topics/${row.topicId}`}
-                    className="hover:underline"
+                    data-slot="heatmap-topic"
+                    className="break-words hover:underline"
                   >
                     {row.name}
                   </Link>
                 </td>
                 {row.scores.map((value, i) => (
-                  <td key={columns[i].key} className="px-1 py-1.5">
+                  <td key={columns[i].key} className="px-1 py-1.5 text-center">
                     {/* The topic name is the keyboard stop; cells are a mouse shortcut to it. */}
                     <Link
                       href={`/dashboard/prompts/topics/${row.topicId}`}
                       tabIndex={-1}
                       title={t('openTopic', { topic: row.name })}
+                      data-slot="topic-cell"
+                      style={amberHeat(value, max)}
                       className={cn(
-                        'block rounded-md px-1 py-1.5 text-center font-semibold tabular-nums transition-opacity hover:opacity-80',
-                        HEAT_SHADES[heatShade(value, low, high)],
+                        HEAT_PILL,
+                        'transition-opacity hover:opacity-80',
                         // Too few answers to read much into: shown, but faded.
                         row.status === 'lowSample' && 'opacity-50',
                       )}
@@ -96,7 +113,7 @@ export function TopicHeatmap({
                 ))}
                 <td
                   className={cn(
-                    'whitespace-nowrap py-1.5 pl-2 text-right font-semibold tabular-nums',
+                    'whitespace-nowrap py-1.5 ps-2 text-end font-semibold tabular-nums',
                     row.status === 'lead'
                       ? TONE_TEXT.good
                       : row.status === 'behind'

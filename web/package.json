@@ -1,6 +1,6 @@
 {
   "name": "@ansvisor/ansvisor-web",
-  "version": "0.3.0",
+  "version": "0.5.0",
   "private": true,
   "repository": {
     "type": "git",
@@ -18,7 +18,8 @@
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"messages/**/*.json\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"messages/**/*.json\"",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.58",
@@ -51,7 +52,7 @@
     "lucide-react": "^0.577.0",
     "mammoth": "1.13.0",
     "marked": "^18.0.0",
-    "next": "16.4.2",
+    "next": "16.4.6",
     "next-intl": "^4.8.3",
     "next-themes": "^0.4.6",
     "posthog-js": "^1.373.4",
@@ -76,6 +77,7 @@
     "zustand": "^5.0.11"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.19",
     "@types/node": "^20",

@@ -54,6 +54,23 @@ const plan = (
 ) => buildPlan({ pages, answers, opportunities, drafts, marks, siteType: 'b2b' });
 
 describe('buildPlan', () => {
+  it('marks a row whose opportunity is a Preview or was firmed up from one (maturity.ts)', () => {
+    const { rows } = plan(
+      [],
+      [
+        opportunity('o1', { preview: true }),
+        opportunity('o2', { firmed: true }),
+        opportunity('o3'),
+      ],
+    );
+    const byId = Object.fromEntries(rows.map((r) => [r.opportunityId, r]));
+    expect(byId.o1.preview).toBe(true);
+    expect(byId.o1.firmed).toBeUndefined();
+    expect(byId.o2.firmed).toBe(true);
+    expect(byId.o3).not.toHaveProperty('preview');
+    expect(byId.o3).not.toHaveProperty('firmed');
+  });
+
   it('creates a new page for an opportunity, named by its brief, with its evidence', () => {
     const { rows, counts } = plan(
       [],

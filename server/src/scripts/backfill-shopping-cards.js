@@ -20,6 +20,7 @@
 import 'dotenv/config';
 import supabaseAdmin from '../config/supabase.js';
 import { persistShoppingCards } from '../lib/cloro-result-handler.js';
+import { readBrandAliases } from '../lib/brand-aliases-read.js';
 
 const DAYS = Number.parseInt(process.env.SHOPPING_BACKFILL_DAYS ?? '90', 10);
 const BATCH = Number.parseInt(process.env.SHOPPING_BACKFILL_BATCH ?? '200', 10);
@@ -29,11 +30,13 @@ const BATCH = Number.parseInt(process.env.SHOPPING_BACKFILL_BATCH ?? '200', 10);
  * @returns {Promise<{ brandInfo: { brandId: string, brandName: string, domains: string[] }|null, competitors: Array<{ id: string, name: string, domain: string|null }> }>}
  */
 async function loadBrandContext(brandId) {
-  const [{ data: brand }, { data: domainRows }, { data: competitorRows }] = await Promise.all([
-    supabaseAdmin.from('brands').select('id, name').eq('id', brandId).maybeSingle(),
-    supabaseAdmin.from('brand_domains').select('domain').eq('brand_id', brandId),
-    supabaseAdmin.from('competitors').select('id, name, domain').eq('brand_id', brandId),
-  ]);
+  const [{ data: brand }, { data: domainRows }, { data: competitorRows }, aliases] =
+    await Promise.all([
+      supabaseAdmin.from('brands').select('id, name').eq('id', brandId).maybeSingle(),
+      supabaseAdmin.from('brand_domains').select('domain').eq('brand_id', brandId),
+      supabaseAdmin.from('competitors').select('id, name, domain').eq('brand_id', brandId),
+      readBrandAliases(brandId),
+    ]);
 
   if (!brand) return { brandInfo: null, competitors: [] };
 
@@ -42,6 +45,7 @@ async function loadBrandContext(brandId) {
       brandId: brand.id,
       brandName: brand.name,
       domains: (domainRows ?? []).map((d) => d.domain).filter(Boolean),
+      aliases,
     },
     competitors: (competitorRows ?? []).map((c) => ({
       id: c.id,

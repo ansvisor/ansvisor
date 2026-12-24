@@ -1,11 +1,9 @@
-import { rankable, type EstimateConfidence } from '@/lib/volume-estimate';
-
 export type SortDir = 'asc' | 'desc';
 
 /**
  * Compare two numeric (or null) column values for the All Prompts table.
  *
- * Missing values (`null` — e.g. an unanalysed prompt with no volume/visibility)
+ * Missing values (`null` — e.g. a prompt with no Demand level or visibility)
  * always sort to the bottom in BOTH directions, so ascending ("weakest first")
  * doesn't push empty rows to the top. Non-null values sort ascending/descending
  * per `dir`.
@@ -19,7 +17,11 @@ export function compareNullsLast(av: number | null, bv: number | null, dir: Sort
   return av < bv ? -factor : factor;
 }
 
-/** The All Prompts table's sortable columns, as the URL's ?sort= names them. */
+/**
+ * The All Prompts table's sortable columns, as the URL's ?sort= names them.
+ * `volume` is the Demand column (2026-12-14), which kept the Volume column's
+ * name so saved sorts and links still sort by it.
+ */
 export type AllPromptsSortKey =
   | 'visibility'
   | 'mentions'
@@ -56,7 +58,11 @@ export interface PromptSortRow {
     lastRunAt: string;
   };
   position?: { avg: number | null };
-  volume?: { estAiVolume: number; confidence?: EstimateConfidence };
+  /**
+   * The prompt's Demand: its keywords' monthly Google searches added up
+   * (lib/prompt-demand-level.ts), the total its bars rank; none sorts last.
+   */
+  demand?: number | null;
 }
 
 /** A row's value in a column; null when it has none, so it sorts last. */
@@ -72,7 +78,7 @@ export function promptSortValue(key: AllPromptsSortKey, row: PromptSortRow): num
     case 'position':
       return row.position?.avg ?? null;
     case 'volume':
-      return row.volume ? row.volume.estAiVolume : null;
+      return row.demand ?? null;
     case 'runs':
       return vis ? vis.runs : null;
     case 'added':
@@ -82,23 +88,12 @@ export function promptSortValue(key: AllPromptsSortKey, row: PromptSortRow): num
   }
 }
 
-/**
- * Two rows in a column's order. By volume, a low-confidence estimate isn't
- * ranked on its own (PROMPT-013): it sorts after the confident ones in both
- * directions, and before the rows with no volume at all.
- */
+/** Two rows in a column's order. */
 export function comparePromptSortRows(
   key: AllPromptsSortKey,
   a: PromptSortRow,
   b: PromptSortRow,
   dir: SortDir,
 ): number {
-  const av = promptSortValue(key, a);
-  const bv = promptSortValue(key, b);
-  if (key === 'volume' && av !== null && bv !== null) {
-    const aLow = !rankable({ confidence: a.volume?.confidence ?? 'medium' });
-    const bLow = !rankable({ confidence: b.volume?.confidence ?? 'medium' });
-    if (aLow !== bLow) return aLow ? 1 : -1;
-  }
-  return compareNullsLast(av, bv, dir);
+  return compareNullsLast(promptSortValue(key, a), promptSortValue(key, b), dir);
 }

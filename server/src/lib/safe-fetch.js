@@ -36,7 +36,8 @@ export const MAX_REDIRECTS = 5;
 const HTML_TYPES = /^\s*(text\/html|application\/xhtml\+xml)\b/i;
 const HTML_ACCEPT = 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.1';
 
-export const USER_AGENT = 'Mozilla/5.0 (compatible; AnsvisorBot/1.0; +https://ansvisor.com)';
+export const USER_AGENT =
+  'Mozilla/5.0 (compatible; AnsvisorBot/1.0; +https://docs.ansvisor.com/guides/ansvisor-bot)';
 
 export class PageFetchError extends Error {
   /**
@@ -167,9 +168,10 @@ function decode(buffer, contentType) {
 
 /**
  * One request, no redirects followed: the response, or where it redirects to.
- * A body over `maxBytes` is refused, or with `truncate` cut off there.
+ * A body over `maxBytes` is refused, or with `truncate` cut off there; with
+ * `raw`, it comes back as its bytes, not decoded as text.
  */
-function requestOnce(url, { signal, lookup, maxBytes, truncate, types, accept, userAgent }) {
+function requestOnce(url, { signal, lookup, maxBytes, truncate, raw, types, accept, userAgent }) {
   return new Promise((resolve, reject) => {
     const client = url.protocol === 'https:' ? https : http;
     const req = client.request(
@@ -233,7 +235,12 @@ function requestOnce(url, { signal, lookup, maxBytes, truncate, types, accept, u
             if (truncate) {
               // The start of the page, up to the cap: the rest is never read.
               chunks.push(chunk.subarray(0, chunk.length - (size - maxBytes)));
-              resolve({ status, contentType, body: decode(Buffer.concat(chunks), contentType) });
+              resolve({
+                status,
+                contentType,
+                headers: res.headers,
+                body: raw ? Buffer.concat(chunks) : decode(Buffer.concat(chunks), contentType),
+              });
               return;
             }
             reject(new PageFetchError('too_large', 'The page is too large to read'));
@@ -242,7 +249,12 @@ function requestOnce(url, { signal, lookup, maxBytes, truncate, types, accept, u
           chunks.push(chunk);
         });
         body.on('end', () =>
-          resolve({ status, contentType, body: decode(Buffer.concat(chunks), contentType) }),
+          resolve({
+            status,
+            contentType,
+            headers: res.headers,
+            body: raw ? Buffer.concat(chunks) : decode(Buffer.concat(chunks), contentType),
+          }),
         );
         body.on('error', (err) => reject(err));
       },
@@ -256,10 +268,12 @@ function requestOnce(url, { signal, lookup, maxBytes, truncate, types, accept, u
  * A web page's HTML, fetched safely (see above).
  *
  * @param {string} address
- * @param {{ timeoutMs?: number, maxBytes?: number, truncate?: boolean, maxRedirects?: number, lookup?: Function, ports?: string[], signal?: AbortSignal, types?: RegExp, accept?: string, allowUrl?: (url: URL) => boolean, userAgent?: string }} [opts]
+ * @param {{ timeoutMs?: number, maxBytes?: number, truncate?: boolean, raw?: boolean, maxRedirects?: number, lookup?: Function, ports?: string[], signal?: AbortSignal, types?: RegExp, accept?: string, allowUrl?: (url: URL) => boolean, userAgent?: string, headers?: boolean }} [opts]
  *   `signal` ends the read early too (a run's Stop), as its timeout does.
  *   `truncate` reads a page over `maxBytes` up to it, instead of refusing it
  *   ('too_large'), for a caller that needs only its start.
+ *   `raw` gives the body as its bytes (`body`, a Buffer) in place of its
+ *   text (`html`), for a file that isn't text (a gzipped sitemap).
  *   `lookup` and `ports` replace the public-only lookup and the web ports;
  *   tests use them to reach a local server.
  *   `types` and `accept` read something other than a web page (a product
@@ -269,13 +283,16 @@ function requestOnce(url, { signal, lookup, maxBytes, truncate, types, accept, u
  *   keeps a page's redirects on the sites a run may open with it.
  *   `userAgent` replaces AnsvisorBot's: Site Audit's bot access test asks
  *   the page as each AI bot (SA-008).
- * @returns {Promise<{ url: string, status: number, html: string }>} url is the address after redirects
+ *   `headers` returns the answer's headers too (Site Audit reads its
+ *   X-Robots-Tag for Google's eligibility checks).
+ * @returns {Promise<{ url: string, status: number, html?: string, body?: Buffer, headers?: Record<string, string|string[]> }>} url is the address after redirects
  */
 export async function fetchPage(address, opts = {}) {
   const {
     timeoutMs = FETCH_TIMEOUT_MS,
     maxBytes = MAX_PAGE_BYTES,
     truncate = false,
+    raw = false,
     types = HTML_TYPES,
     accept = HTML_ACCEPT,
     maxRedirects = MAX_REDIRECTS,
@@ -284,6 +301,7 @@ export async function fetchPage(address, opts = {}) {
     signal: outer = null,
     allowUrl = null,
     userAgent = USER_AGENT,
+    headers: withHeaders = false,
   } = opts;
   const signal = outer
     ? AbortSignal.any([outer, AbortSignal.timeout(timeoutMs)])
@@ -303,6 +321,7 @@ export async function fetchPage(address, opts = {}) {
         lookup,
         maxBytes,
         truncate,
+        raw,
         types,
         accept,
         userAgent,
@@ -318,10 +337,17 @@ export async function fetchPage(address, opts = {}) {
       );
     }
     if (!res.redirect) {
-      if (types === HTML_TYPES && nestsTooDeep(res.body)) {
+      if (types === HTML_TYPES && !raw && nestsTooDeep(res.body)) {
         throw new PageFetchError('too_deep', 'The page nests its elements too deeply to read');
       }
-      return { url: url.toString(), status: res.status, html: res.body };
+      return {
+        url: url.toString(),
+        status: res.status,
+        // A raw read's bytes, else the page's text.
+        ...(raw ? { body: res.body } : { html: res.body }),
+        // The answer's headers, for a caller that reads them (Site Audit's X-Robots-Tag).
+        ...(withHeaders ? { headers: res.headers } : {}),
+      };
     }
     if (hops >= maxRedirects) {
       throw new PageFetchError('too_many_redirects', 'The page redirects too many times');

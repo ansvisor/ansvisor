@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { HEAT_SHADES, heatShade } from '@/lib/insights-topics';
 import { numberFormat } from '@/lib/number-format';
 import {
   attributeShares,
@@ -68,12 +69,12 @@ export function TermsCard({
                 const share = shareOf(term.answers, mentions);
                 return (
                   <tr key={term.term} className="border-b last:border-b-0">
-                    <td className="py-1.5 pr-3 font-medium">{term.term}</td>
+                    <td className="py-1.5 pe-3 font-medium">{term.term}</td>
                     <td className="w-[40%] px-2 py-1.5">
                       <Bar value={term.answers} max={max} />
                     </td>
                     <td
-                      className="w-24 px-2 py-1.5 text-right text-xs text-muted-foreground tabular-nums"
+                      className="w-24 px-2 py-1.5 text-end text-xs text-muted-foreground tabular-nums"
                       title={
                         share === null
                           ? undefined
@@ -82,7 +83,7 @@ export function TermsCard({
                     >
                       {t('responses', { count: term.answers })}
                     </td>
-                    <td className="w-14 py-1.5 pl-2 text-right text-xs tabular-nums">
+                    <td className="w-14 py-1.5 ps-2 text-end text-xs tabular-nums">
                       <Change now={term.answers} before={term.previousAnswers} />
                     </td>
                   </tr>
@@ -110,6 +111,10 @@ export function HeatmapCard({
   const t = useTranslations('mentions.perception.heatmap');
   const f = numberFormat(useLocale());
   const rows = attributeShares(perception);
+  // The same warm sand steps as Topics vs competitors, spread over the shares shown.
+  const shown = rows.flatMap((r) => r.shares).filter((v): v is number => !!v && v > 0);
+  const lo = shown.length ? Math.min(...shown) : 0;
+  const hi = shown.length ? Math.max(...shown) : 0;
 
   return (
     <Card className={className}>
@@ -124,7 +129,7 @@ export function HeatmapCard({
           <table className="w-full min-w-[420px] text-sm" aria-label={t('tableLabel')}>
             <thead>
               <tr className="border-b text-[11px] uppercase tracking-wide text-muted-foreground">
-                <th className="py-2 pr-3 text-left font-medium">{t('attribute')}</th>
+                <th className="py-2 pe-3 text-start font-medium">{t('attribute')}</th>
                 {perception.entities.map((e) => (
                   <th key={e.entity} className="px-2 py-2 text-center font-medium">
                     <span className="line-clamp-2 normal-case tracking-normal">
@@ -137,20 +142,15 @@ export function HeatmapCard({
             <tbody>
               {rows.map((row) => (
                 <tr key={row.term} className="border-b last:border-b-0">
-                  <td className="py-1.5 pr-3 font-medium">{row.term}</td>
+                  <td className="py-1.5 pe-3 font-medium">{row.term}</td>
                   {row.shares.map((share, i) => (
                     <td
                       key={perception.entities[i].entity}
-                      className="px-2 py-1.5 text-center text-xs tabular-nums"
-                      // The share as a neutral tint (the brand has no colour on this
-                      // page, only ink), readable on both themes.
-                      style={
-                        share
-                          ? {
-                              backgroundColor: `rgba(120, 113, 108, ${Math.min(0.45, share / 150)})`,
-                            }
-                          : undefined
-                      }
+                      data-shade={heatShade(share ?? 0, lo, hi)}
+                      className={cn(
+                        'px-2 py-1.5 text-center text-xs tabular-nums',
+                        HEAT_SHADES[heatShade(share ?? 0, lo, hi)],
+                      )}
                     >
                       {share === null ? '—' : f.percent(share, 0)}
                     </td>
@@ -194,14 +194,14 @@ export function CoMentionsCard({
             <tbody>
               {shown.map((c) => (
                 <tr key={c.competitorId} className="border-b last:border-b-0">
-                  <td className="py-1.5 pr-3 font-medium">{c.name}</td>
+                  <td className="py-1.5 pe-3 font-medium">{c.name}</td>
                   <td className="w-[45%] px-2 py-1.5">
                     <Bar value={c.coMentions} max={max} />
                   </td>
-                  <td className="w-24 px-2 py-1.5 text-right text-xs text-muted-foreground tabular-nums">
+                  <td className="w-24 px-2 py-1.5 text-end text-xs text-muted-foreground tabular-nums">
                     {t('responses', { count: c.coMentions })}
                   </td>
-                  <td className="w-14 py-1.5 pl-2 text-right text-xs tabular-nums">
+                  <td className="w-14 py-1.5 ps-2 text-end text-xs tabular-nums">
                     <Change now={c.coMentions} before={c.previousCoMentions} />
                   </td>
                 </tr>

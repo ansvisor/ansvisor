@@ -7,7 +7,12 @@
 import type { ApiFailure } from './api-failure';
 import { describe, expect, test } from 'vitest';
 import type { GenerationJobStatus, OnDemandRequest } from '@/lib/actions/content';
-import { suggestForPage, suggestForPrompt, waitForContentJob } from './content-job';
+import {
+  suggestForPage,
+  suggestForPrompt,
+  waitForContentJob,
+  waitForDraftWriting,
+} from './content-job';
 
 const status = (s: Partial<GenerationJobStatus>): GenerationJobStatus => ({
   status: 'active',
@@ -207,5 +212,44 @@ describe('suggestForPage (AT-006 part B3)', () => {
       message: 'nope',
       failure: 'workspace',
     });
+  });
+});
+
+describe('waitForDraftWriting (first moves’ Create content)', () => {
+  test('is ready once the agent lets go of the draft, through blips', async () => {
+    const seen: ('writing' | 'failed' | null | undefined)[] = [
+      'writing',
+      undefined,
+      'writing',
+      null,
+    ];
+    const outcome = await waitForDraftWriting('d1', {
+      getState: async () => seen.shift(),
+      ...fakeClock(),
+    });
+    expect(outcome).toBe('ready');
+    expect(seen).toEqual([]);
+  });
+
+  test('says failed when the agent marks the draft so', async () => {
+    expect(
+      await waitForDraftWriting('d1', { getState: async () => 'failed', ...fakeClock() }),
+    ).toBe('failed');
+  });
+
+  test('stops waiting while it still writes, and a read that throws is a blip', async () => {
+    let reads = 0;
+    const outcome = await waitForDraftWriting('d1', {
+      getState: async () => {
+        reads += 1;
+        if (reads === 1) throw new Error('down');
+        return 'writing';
+      },
+      intervalMs: 1000,
+      timeoutMs: 10_000,
+      ...fakeClock(),
+    });
+    expect(outcome).toBe('timeout');
+    expect(reads).toBe(10);
   });
 });

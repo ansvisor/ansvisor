@@ -12,6 +12,7 @@
 
 import supabaseAdmin from '../../config/supabase.js';
 import { mentionExcerpt } from '../response-parser.js';
+import { readBrandAliases } from '../brand-aliases-read.js';
 
 const DAY_MS = 86_400_000;
 
@@ -57,7 +58,7 @@ export function summarizeMentions(rows) {
 
 /**
  * The mention evidence for the first prompts of an uncited-mentions signal,
- * in their order. Four reads: the brand's name and domains, the prompts'
+ * in their order. Five reads: the brand's name, other names and domains, the prompts'
  * texts, their uncited answers over the window (columns only), and the text
  * of the newest such answer per prompt.
  */
@@ -66,11 +67,13 @@ export async function mentionEvidence(brandId, promptIds, { now, windowDays }) {
   if (ids.length === 0) return [];
   const since = new Date(now.getTime() - windowDays * DAY_MS).toISOString();
 
-  const [brandRes, domainsRes, promptsRes, answers] = await Promise.all([
+  const [brandRes, domainsRes, promptsRes, answers, aliases] = await Promise.all([
     supabaseAdmin.from('brands').select('name').eq('id', brandId).maybeSingle(),
     supabaseAdmin.from('brand_domains').select('domain').eq('brand_id', brandId),
     supabaseAdmin.from('prompts').select('id, text').in('id', ids),
     uncitedAnswers(brandId, ids, since),
+    // Its other names (00575): a quote may name the brand by one.
+    readBrandAliases(brandId),
   ]);
   for (const res of [brandRes, domainsRes, promptsRes]) {
     if (res.error) throw new Error(`mention evidence read failed: ${res.error.message}`);
@@ -79,6 +82,7 @@ export async function mentionEvidence(brandId, promptIds, { now, windowDays }) {
   const brand = {
     brandName: brandRes.data?.name ?? '',
     domains: (domainsRes.data ?? []).map((r) => r.domain),
+    aliases,
   };
   const texts = new Map(
     (promptsRes.data ?? []).map((p) => [p.id, String(p.text ?? '').slice(0, 160)]),

@@ -54,8 +54,11 @@ vi.mock('@/hooks/use-user-role', () => ({
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => children,
 }));
+// The tabs as a row: their right holds the page's range and header actions.
 vi.mock('@/components/action-center/action-center-tabs', () => ({
-  ActionCenterTabs: () => null,
+  ActionCenterTabs: ({ actions }: { actions?: React.ReactNode }) => (
+    <div data-testid="tabs-row">{actions}</div>
+  ),
 }));
 
 vi.mock('@/i18n/navigation', () => ({
@@ -66,9 +69,11 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 
-vi.mock('@/components/action-center/kpi-framework-drawer', () => ({
-  KpiFrameworkDrawer: () => null,
+// The KPI drawer as the page opens it.
+const { KpiFrameworkDrawer } = vi.hoisted(() => ({
+  KpiFrameworkDrawer: vi.fn<(props: { open: boolean }) => null>(() => null),
 }));
+vi.mock('@/components/action-center/kpi-framework-drawer', () => ({ KpiFrameworkDrawer }));
 
 const { KpiTable } = vi.hoisted(() => ({ KpiTable: vi.fn<(props: unknown) => null>(() => null) }));
 vi.mock('@/components/action-center/kpi-table', () => ({ KpiTable }));
@@ -79,6 +84,11 @@ vi.mock('sonner', () => ({
   },
 }));
 
+const { chatPage } = vi.hoisted(() => ({ chatPage: vi.fn() }));
+vi.mock('@/components/chat/panel/chat-panel-context', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useChatPageContext: chatPage,
+}));
 import ActionCenterKpisPage from './page';
 
 beforeEach(() => {
@@ -148,6 +158,22 @@ describe('the ready-made KPIs', () => {
     await act(async () => root.unmount());
   });
 
+  it('lists no Positive sentiment when staff turned the brand’s sentiment off (00622)', async () => {
+    brand.sentimentEnabled = false;
+    try {
+      getKpiSnapshots.mockResolvedValue({
+        configured: true,
+        kpis: [snapshot('mentions'), snapshot('positive_sentiment')],
+      });
+      const { root } = await renderPage();
+      const props = KpiTable.mock.calls.at(-1)?.[0] as { kpis: { key: string }[] };
+      expect(props.kpis.map((k) => k.key)).toEqual(['mentions']);
+      await act(async () => root.unmount());
+    } finally {
+      delete brand.sentimentEnabled;
+    }
+  });
+
   it('shows them unsaved, without editing, to a member who cannot set KPIs', async () => {
     canManage = false;
     getKpiSnapshots.mockResolvedValue({ configured: false, kpis: [], everSetUp: false });
@@ -180,9 +206,7 @@ describe('the ready-made KPIs', () => {
     openUpgrade.mockReset();
     getKpiSnapshots.mockResolvedValue({ configured: true, kpis: [snapshot('mentions')] });
     const { container, root } = await renderPage(true);
-    const edit = [...container.querySelectorAll('button')].find(
-      (b) => b.textContent === 'editKpis',
-    )!;
+    const edit = container.querySelector<HTMLButtonElement>('button[aria-label="editKpis"]')!;
     await act(async () => edit.click());
     expect(openUpgrade).toHaveBeenLastCalledWith('editKpis');
     const props = KpiTable.mock.calls.at(-1)?.[0] as { onRemove: (key: string) => void };
@@ -201,7 +225,7 @@ describe('the ready-made KPIs', () => {
     await act(async () => root.unmount());
   });
 
-  it("keeps the note when a second read races the setup, as React's development double run does", async () => {
+  it("sets up once and keeps the note when React's development double run loads twice", async () => {
     getKpiSnapshots
       .mockResolvedValueOnce({ configured: false, kpis: [], everSetUp: false })
       .mockResolvedValueOnce({ configured: false, kpis: [], everSetUp: false })
@@ -218,7 +242,8 @@ describe('the ready-made KPIs', () => {
       );
     });
 
-    expect(seedKpiPresets).toHaveBeenCalledTimes(2);
+    // The first run's load is stale once the second starts: it sets up nothing.
+    expect(seedKpiPresets).toHaveBeenCalledTimes(1);
     expect(container.textContent).toContain('presets.setUp');
     await act(async () => root.unmount());
   });
@@ -274,20 +299,137 @@ describe('KPIs status filter', () => {
   });
 });
 
-describe('KPIs, one of History’s views', () => {
-  it('shows KPIs current, the others linking back to History', async () => {
+describe('KPIs, opened from Actions › Summary', () => {
+  it('leads back to the Summary', async () => {
     const { container, root } = await renderPage();
-    const group = container.querySelector('[role="group"][aria-label="view.label"]')!;
-    const views = [...group.children].map((v) => [
-      v.textContent,
-      v.getAttribute('href'),
-      v.getAttribute('aria-current'),
+    const back = container.querySelector('a[data-action="kpis.back.summary"]');
+    expect(back?.getAttribute('href')).toBe('/dashboard/action-center/actions?view=summary');
+    expect(container.querySelector('[role="group"][aria-label="view.label"]')).toBeNull();
+    await act(async () => root.unmount());
+  });
+});
+
+describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
+  it('sends its range, its filters and once read the KPIs listed by key, with how many', async () => {
+    getKpiSnapshots.mockResolvedValue({
+      configured: true,
+      kpis: [snapshot('ai_visibility'), snapshot('citations')],
+    });
+    await renderPage();
+    expect(chatPage.mock.lastCall![0]).toEqual({
+      pageName: 'title',
+      dateRange: { from: '30d', to: null, label: 'days' },
+      filters: [],
+      view: {
+        rows: [
+          { ref: 'ai_visibility', label: 'ai_visibility.name' },
+          { ref: 'citations', label: 'citations.name' },
+        ],
+        total: 2,
+      },
+    });
+  });
+
+  it('sends no rows while it reads', async () => {
+    getKpiSnapshots.mockReturnValue(new Promise(() => {}));
+    await renderPage();
+    expect(chatPage.mock.lastCall![0].view).toEqual({});
+  });
+});
+
+describe('a KPI whose source could not be read', () => {
+  it('shows the rest and says which could not be read, with Try again', async () => {
+    getKpiSnapshots.mockResolvedValue({
+      configured: true,
+      kpis: [snapshot('mentions')],
+      unread: ['ai_visibility'],
+    });
+    const { container, root } = await renderPage();
+    const note = container.querySelector('[role="status"]');
+    expect(note?.textContent).toContain('unread');
+    const props = KpiTable.mock.calls.at(-1)?.[0] as { kpis: unknown[] };
+    expect(props.kpis).toHaveLength(1);
+
+    getKpiSnapshots.mockResolvedValue({ configured: true, kpis: [snapshot('mentions')] });
+    const retry = [...(note?.querySelectorAll('button') ?? [])].find(
+      (b) => b.textContent === 'error.retry',
+    ) as HTMLElement;
+    await act(async () => retry.click());
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    await act(async () => root.unmount());
+  });
+});
+
+describe('a KPI read that fails or comes back late', () => {
+  it('reads once more before saying it could not load', async () => {
+    getKpiSnapshots
+      .mockRejectedValueOnce(new Error('canceling statement due to statement timeout'))
+      .mockResolvedValue({ configured: true, kpis: [snapshot('mentions')] });
+    const { container, root } = await renderPage();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+    });
+    expect(getKpiSnapshots).toHaveBeenCalledTimes(2);
+    expect(container.textContent).not.toContain('error.title');
+    await act(async () => root.unmount());
+  });
+
+  it('says it could not load when the second read fails too', async () => {
+    getKpiSnapshots.mockRejectedValue(new Error('down'));
+    const { container, root } = await renderPage();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+    });
+    expect(container.textContent).toContain('error.title');
+    await act(async () => root.unmount());
+  });
+});
+
+/**
+ * The redesign's header: the range at the tabs' right, then Edit KPIs as an
+ * icon named on hover and Add KPI the one word button; both open the drawer.
+ */
+describe('KPIs header actions', () => {
+  const row = (container: HTMLElement) => container.querySelector('[data-testid="tabs-row"]')!;
+  const drawerOpen = () => KpiFrameworkDrawer.mock.calls.at(-1)?.[0].open;
+
+  it('puts the range, Edit KPIs as an icon and Add KPI at the tabs’ right, both opening the drawer', async () => {
+    getKpiSnapshots.mockResolvedValue({ configured: true, kpis: [snapshot('mentions')] });
+    const { container, root } = await renderPage();
+    const range = row(container).querySelector('[role="group"][aria-label="dateRangeAria"]')!;
+    // next-intl is mocked: each preset reads as its message's key (7d, 30d, 90d).
+    expect([...range.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+      'rangePreset.days',
+      'rangePreset.days',
+      'rangePreset.days',
     ]);
-    expect(views).toEqual([
-      ['view.actions', '/dashboard/action-center/history', null],
-      ['view.scorecard', '/dashboard/action-center/history?view=scorecard', null],
-      ['view.kpis', null, 'page'],
-    ]);
+
+    const edit = row(container).querySelector<HTMLButtonElement>('button[aria-label="editKpis"]')!;
+    expect(edit.textContent).toBe('');
+    expect(edit.closest('[data-slot="header-icon-action"]')).not.toBeNull();
+    const add = row(container).querySelector<HTMLButtonElement>('[data-action="kpis.add"]')!;
+    expect(add.textContent).toBe('addKpi');
+
+    expect(drawerOpen()).toBe(false);
+    await act(async () => edit.click());
+    expect(drawerOpen()).toBe(true);
+    await act(async () => root.unmount());
+
+    KpiFrameworkDrawer.mockClear();
+    const again = await renderPage();
+    await act(async () =>
+      row(again.container).querySelector<HTMLButtonElement>('[data-action="kpis.add"]')!.click(),
+    );
+    expect(drawerOpen()).toBe(true);
+    await act(async () => again.root.unmount());
+  });
+
+  it('keeps the range while the KPIs read, and offers Edit and Add only once they are set up', async () => {
+    getKpiSnapshots.mockReturnValue(new Promise(() => {}));
+    const { container, root } = await renderPage();
+    expect(row(container).querySelector('[role="group"]')).not.toBeNull();
+    expect(row(container).querySelector('button[aria-label="editKpis"]')).toBeNull();
+    expect(row(container).querySelector('[data-action="kpis.add"]')).toBeNull();
     await act(async () => root.unmount());
   });
 });

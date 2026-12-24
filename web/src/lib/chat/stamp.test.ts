@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fileStamp } from './stamp';
+import { fileStamp, stampParts } from './stamp';
 
 /** A file's time line (CHAT-06 items 38–42), from the stored times, in their time zone. */
 
@@ -17,5 +17,22 @@ describe('fileStamp', () => {
     expect(
       fileStamp(t, '2026-10-26T06:14:00.000Z', '2026-10-26T03:00:00.000Z', 'Europe/Istanbul'),
     ).toBe('Generated Oct 26, 2026 · 09:14 GMT+3 · Data as of Oct 26, 2026 · 06:00 GMT+3');
+  });
+});
+
+describe('stampParts', () => {
+  it('words the date in English unless the interface language is given', () => {
+    expect(stampParts('2026-11-03T06:14:00.000Z', 'Europe/Istanbul')).toEqual({
+      date: 'Nov 3, 2026',
+      day: 'Nov 3',
+      time: '09:14',
+      offset: 'GMT+3',
+    });
+    expect(stampParts('2026-11-03T06:14:00.000Z', 'Europe/Istanbul', 'tr')).toEqual({
+      date: '3 Kas 2026',
+      day: '3 Kas',
+      time: '09:14',
+      offset: 'GMT+3',
+    });
   });
 });

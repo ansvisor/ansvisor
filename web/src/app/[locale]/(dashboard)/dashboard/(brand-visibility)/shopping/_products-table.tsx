@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ShoppingBag } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -28,6 +27,8 @@ import {
   type ProductView,
 } from '@/lib/shopping/products';
 import { priceText } from '@/lib/shopping/price';
+import { viewRows as chatViewRows, type ChatPageView } from '@/lib/chat/page-view';
+import { ProductImage } from './_product-image';
 
 /** Rows shown before "Show more". */
 const ROWS_SHOWN = 50;
@@ -87,20 +88,12 @@ function ProductCell({ row }: { row: ProductRow }) {
   const { product } = row;
   return (
     <div className="flex min-w-0 items-center gap-2.5">
-      <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-md border bg-muted/50">
-        {product.image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- catalog images from the brand's store
-          <img
-            src={product.image}
-            alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <ShoppingBag className="h-4 w-4 text-muted-foreground/40" aria-hidden />
-        )}
-      </div>
+      <ProductImage
+        src={product.image}
+        title={product.title}
+        className="h-10 w-10 rounded-md border"
+        imgClassName="p-0.5"
+      />
       <div className="min-w-0">
         <Link
           href={`/dashboard/shopping/products/${product.id}`}
@@ -132,13 +125,34 @@ function ProductCell({ row }: { row: ProductRow }) {
 export function ProductsTable({
   products,
   loading,
+  onChatView,
 }: {
   products: ShoppingProducts | null;
   loading: boolean;
+  /**
+   * What Chat's side panel sees of the table (the owner's plan of 2026-11-16, step 9): once
+   * read, the products on screen by their catalog id, with how many the view has.
+   */
+  onChatView?: (view: ChatPageView | null) => void;
 }) {
   const t = useTranslations('shopping.products');
   const [view, setView] = useState<ProductView>('all');
   const [shown, setShown] = useState(ROWS_SHOWN);
+
+  const chatView =
+    loading || !products
+      ? null
+      : JSON.stringify({
+          rows: chatViewRows(viewRows(products.rows, view).slice(0, shown), (row) => ({
+            ref: row.product.id,
+            label: row.product.title,
+          })),
+          total: viewCounts(products.rows, products.total)[view],
+        } satisfies ChatPageView);
+  useEffect(() => {
+    onChatView?.(chatView ? (JSON.parse(chatView) as ChatPageView) : null);
+  }, [onChatView, chatView]);
+  useEffect(() => () => onChatView?.(null), [onChatView]);
 
   if (loading || !products) {
     return <Skeleton className="h-[320px] w-full" />;
@@ -191,43 +205,43 @@ export function ProductsTable({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="pl-4">{t('columns.product')}</TableHead>
-                <TableHead className="text-right">{t('columns.shelves')}</TableHead>
-                <TableHead className="text-right">{t('columns.winRate')}</TableHead>
-                <TableHead className="text-right">{t('columns.avgRank')}</TableHead>
-                <TableHead className="text-right">{t('columns.aiVisits')}</TableHead>
-                <TableHead className="text-right">{t('columns.orders')}</TableHead>
-                <TableHead className="text-right">{t('columns.revenue')}</TableHead>
-                <TableHead className="pr-4 text-right">{t('columns.readiness')}</TableHead>
+                <TableHead className="ps-4">{t('columns.product')}</TableHead>
+                <TableHead className="text-end">{t('columns.shelves')}</TableHead>
+                <TableHead className="text-end">{t('columns.winRate')}</TableHead>
+                <TableHead className="text-end">{t('columns.avgRank')}</TableHead>
+                <TableHead className="text-end">{t('columns.aiVisits')}</TableHead>
+                <TableHead className="text-end">{t('columns.orders')}</TableHead>
+                <TableHead className="text-end">{t('columns.revenue')}</TableHead>
+                <TableHead className="pe-4 text-end">{t('columns.readiness')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.slice(0, shown).map((row) => (
                 <TableRow key={row.product.id}>
-                  <TableCell className="max-w-[180px] pl-4 xl:max-w-[360px]">
+                  <TableCell className="max-w-[180px] ps-4 xl:max-w-[360px]">
                     <ProductCell row={row} />
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-end tabular-nums">
                     {formatNumber(row.shelves)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-end tabular-nums">
                     {row.winRate === null ? '—' : `${Math.round(row.winRate * 100)}%`}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-end tabular-nums">
                     {row.avgRank === null ? '—' : row.avgRank.toFixed(1)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-end tabular-nums">
                     {formatNumber(row.aiVisits)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-end tabular-nums">
                     {formatNumber(row.orders)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-end tabular-nums">
                     {row.orders && row.revenue !== null
                       ? priceText(Math.round(row.revenue), row.currency)
                       : '—'}
                   </TableCell>
-                  <TableCell className="pr-4 text-right">
+                  <TableCell className="pe-4 text-end">
                     <Readiness row={row} />
                   </TableCell>
                 </TableRow>

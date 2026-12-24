@@ -6,8 +6,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatNumber } from '@/lib/format';
 import { getPlatformName } from '@/lib/traffic-platforms';
 import { summaryLine } from '@/lib/traffic-summary-line';
-import { type TrafficDateWindow, type TrafficSummary } from '@/lib/actions/traffic';
+import {
+  type TrafficDateWindow,
+  type TrafficPages,
+  type TrafficSummary,
+} from '@/lib/actions/traffic';
 import { getTrafficPageCounts, getUntrackedQueryCount } from '@/lib/traffic-reads';
+import { fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
 
 /**
@@ -49,7 +54,13 @@ export function SummaryLine({
   const t = useTranslations('traffic.summaryLine');
   const key = `${brandId}|${dateWindow.dateFrom ?? ''}|${dateWindow.dateTo ?? ''}`;
   // The Cited, not clicked count for the range (AT-006), as the Pages tab counts it.
-  const [cited, setCited] = useState<{ key: string; count: number | null } | null>(null);
+  // Back on Overview, it starts on the counts it read a moment ago (traffic-read-cache.ts).
+  const [cited, setCited] = useState<{ key: string; count: number | null } | null>(() =>
+    fromKeptRead('pageCounts', [brandId, dateWindow], (counts: TrafficPages['counts']) => ({
+      key,
+      count: counts.citedNotClicked,
+    })),
+  );
 
   // Google queries no prompt tracks (AT-009), when Search Console is connected.
   const untrackedKey = `${key}|${queriesRevision}`;
@@ -57,7 +68,13 @@ export function SummaryLine({
     key: string;
     count: number | null;
     capped: boolean;
-  } | null>(null);
+  } | null>(() =>
+    fromKeptRead(
+      'untrackedCount',
+      [brandId, dateWindow],
+      (queries: { count: number; capped: boolean }) => ({ key: untrackedKey, ...queries }),
+    ),
+  );
 
   useEffect(() => {
     if (!gscReady) return;

@@ -1,5 +1,7 @@
+import bigCommerce from './bigcommerce/index.js';
 import feedUrl from './feed-url/index.js';
 import merchantCenter from './merchant-center/index.js';
+import squarespace from './squarespace/index.js';
 import wooCommerce from './woocommerce/index.js';
 
 /**
@@ -58,6 +60,8 @@ export const CONNECTORS = {
   [feedUrl.kind]: feedUrl,
   [merchantCenter.kind]: merchantCenter,
   [wooCommerce.kind]: wooCommerce,
+  [bigCommerce.kind]: bigCommerce,
+  [squarespace.kind]: squarespace,
 };
 
 /** The connector for a source's kind, or null. */

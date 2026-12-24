@@ -100,25 +100,17 @@ Hold it in execution memory for the session.
 - Sentiment is measured for the **brand only**. Competitors have
   mentions and co-mentions, not a tone.
 
-**AI search volumes** (from `GET /prompt-volumes`):
+**Demand** (from `GET /prompt-volumes`):
 
-- `est_ai_volume` is an **estimate**, not a measurement: AI engines
-  publish no search volumes (`volume_type` is always `"estimate"`). It
-  is the prompt's Google volume (the median of its keywords' volumes)
-  × the share of Google searches that now get an AI answer
-  (`ai_volume_multiplier`).
-- Quote its range, `est_ai_volume_low`–`est_ai_volume_high`, and say
-  "estimated": "3.3–8.2k AI searches a month, estimated", never "5,400
-  searches". Add `volume_confidence` when it isn't `high`.
-- `volume_confidence` is `high` when at least three keywords were
-  measured and agree, `medium` with two or more that roughly agree,
-  and `low` otherwise. It drops one level once the volumes are over six
-  months old (`fetched_at`). Don't rank prompts on a `low` number alone:
-  the dashboard shows them in grey and sorts them after the others.
-- A content opportunity's `source_data.estAiVolume` is the sum of its
-  prompts' estimates kept when it was made or last updated: an
-  estimate, possibly out of date. For its demand now, read its prompts'
-  rows in `GET /prompt-volumes`.
+- Each prompt's `demand` is **High**, **Medium** or **Low**, from the
+  bars the dashboard's Tracked Prompts shows: its keywords' monthly
+  Google searches added up and ranked among the brand's active prompts
+  in fifths (4 or 5 bars High, 2 or 3 Medium, fewer Low).
+  `measured_demand` (Search Console, Google Trends, People Also Ask,
+  YouTube) doesn't change it. `null` means not enough data yet.
+- AI engines publish no search volumes, so there is no number of AI
+  searches to quote: never state, estimate or work one out. Say "High
+  demand", never "5,400 searches".
 
 ## Endpoints available
 
@@ -136,6 +128,7 @@ mirrors the MCP tool of the same purpose and returns the same data.
 | `GET /visibility-trend` | `brand_id`, `granularity` (`day`/`week`), dates, `model`, `region`, `topic_id` | buckets over time, with an average competitor score |
 | `GET /competitor-comparison` | `brand_id`, dates, `model`, `region`, `topic_id` | per-entry `visibility_rate_pct`, mentions, citations, share of voice, split per model and platform |
 | `GET /citations` | `brand_id`, dates, `model`, `region`, `topic_id`, `limit`, `source_filter` (`all`/`owned`/`competitor`/`external`) | source-type breakdown, top domains and URLs |
+| `GET /answers` | `brand_id`, dates, `platform`, `prompt_id`, `limit` (default 100, max 500), `cursor` | `{ answers: [...], next_cursor }`: the stored AI answers in full, oldest first, each with its prompt, response text, citations, competitors named, the brand's mentions and position, visibility score and sentiment. For exports; for a question about one answer use `GET /mentions/{id}` |
 | `GET /ai-traffic` | `brand_id`, dates | AI-referred visits per platform, landing pages, countries, and `tracking`: `not_detected` (the tracking snippet isn't seen on the brand's site, so 0 visits means nothing is measured yet: say so and point to installing it on the AI Traffic page), `installed_quiet` (installed, no AI visit in the last 7 days) or `active` |
 
 **Mentions & sentiment**
@@ -161,7 +154,7 @@ text. They read the stored answers; no LLM is called.
 | `GET /topics` | `brand_id` | `{ topics: [...] }` with `prompt_count` |
 | `GET /prompts` | `brand_id`, `topic_id`, `is_active`, `limit` (default 100, max 500) | `{ prompts: [...] }` |
 | `GET /prompt-performance` | `brand_id`, dates, `topic_id`, `sort_by` (`visibility`/`mentions`/`citations`/`appearances`), `order`, `limit`, `model`, `region` | per-prompt visibility, mentions, citations, competitor score |
-| `GET /prompt-volumes` | `brand_id`, `limit` | `{ volumes: [...] }` — Google volumes, `est_ai_volume` with its range (`est_ai_volume_low` / `_high`) and `volume_confidence`, competition |
+| `GET /prompt-volumes` | `brand_id`, `limit` | `{ volumes: [...] }` — each prompt's `demand` level (High / Medium / Low), `measured_demand`, keywords and competition, most demand first |
 | `GET /prompt-usage` | `brand_id` | `{ plan: { key, name, locationLimit, cta, ended? }, brand: { active, paused, total }, account: { activePrompts, brands, locationsUsed }, updatedAt }` — the plan's prompt allowance, as on the Tracked Prompts usage cards. The limit counts prompt **locations** account-wide (one slot per location of each active prompt; paused prompts use none, and resuming one needs free slots like adding one); `locationLimit: null` = unlimited. With `plan.ended: true` the plan has ended (`plan` is the one it was on, `cta` is `choose_plan`): 0 slots are left until a plan is chosen |
 | `GET /topic-suggestions` | `brand_id` | `{ suggestions: [...] }` pending topic ideas |
 | `POST /topic-suggestions/{id}/accept` *(write)* | — | creates one topic |
@@ -172,7 +165,7 @@ text. They read the stored answers; no LLM is called.
 | Endpoint | Query / body | Returns |
 | --- | --- | --- |
 | `GET /content-opportunities` | `brand_id`, `status`, `impact`, `type`, `limit` | `{ opportunities: [...] }` ranked by score |
-| `GET /content-opportunities/{id}` | — | `{ opportunity }` incl. an existing brief; `source_data.estAiVolume` is a kept estimate |
+| `GET /content-opportunities/{id}` | — | `{ opportunity }` incl. an existing brief; `source_data` has no AI search counts |
 | `POST /content-opportunities/{id}/brief` *(write, LLM call)* | — | a fresh brief, overwriting the old one |
 | `PATCH /content-opportunities/{id}/status` *(write)* | `{ status }`: `new`, `reviewed`, `sent`, `in_progress`, `done`, `dismissed` | the updated row |
 | `GET /site-audits/quota` | — | `{ used, limit, remaining }` (`-1` = unlimited) |
@@ -390,8 +383,8 @@ or any "do I have gaps" question:
    `GET /topic-suggestions` may already hold ideas; offer to accept one
    rather than inventing topics.
 5. `GET /prompt-volumes` tells you which prompts carry real demand —
-   use it to say which gaps matter most. Quote the estimated range, and
-   lean less on `low`-confidence rows.
+   use it to say which gaps matter most: High first. A prompt with
+   `demand: null` has no level yet; don't rank it on a guess.
 6. Before suggesting new prompts, call `GET /prompt-usage?brand_id=…`
    to see how many slots are left (`locationLimit − locationsUsed`,
    never below 0). A `null` `plan.locationLimit` means no limit
@@ -552,8 +545,8 @@ When the user asks how AI describes the brand, why sentiment moved
 - **Don't mix windows in the same sentence.** Pick one frame per claim.
 - **Don't quote deprecated fields.** `avgVisibility` is not the
   dashboard's Visibility number; `aiVisibilityScore` is.
-- **Don't present an AI search volume as measured.** It is an estimate:
-  give its range and say so.
+- **Don't give a number of AI searches.** AI engines publish none: give
+  the Demand level (High, Medium or Low) instead.
 - **Don't claim a citation count is good or bad in isolation.** It
   only matters relative to mentions (see scoring reference).
 - **Don't read 0 AI visits as no AI traffic.** When `GET /ai-traffic`

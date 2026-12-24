@@ -3,18 +3,24 @@ import { createClient } from '@/lib/supabase/server';
 import {
   getTrafficAiPipeline,
   getTrafficBots,
+  getTrafficChangeRevenue,
   getTrafficConversions,
   getTrafficGooglePages,
   getTrafficGoogleTotals,
   getTrafficGoogleTrend,
+  getTrafficLedger,
   getTrafficLogs,
   getTrafficPages,
   getTrafficSources,
   getTrafficSummary,
   getTrafficTrend,
+  getTrafficVisibility,
   getUntrackedGoogleQueries,
 } from '@/lib/actions/traffic';
 import { getBotConnections } from '@/lib/actions/ai-bots';
+import { getLedgerSetup } from '@/lib/actions/ledger-setup';
+import { getTrafficGoogleGenAi } from '@/lib/actions/gsc-gen-ai';
+import { getTrafficSurvey } from '@/lib/actions/traffic-survey';
 import { TRAFFIC_READS, type TrafficRead } from '@/lib/traffic-reads';
 
 /**
@@ -39,9 +45,15 @@ const READS: Record<TrafficRead, (brandId: string, ...rest: any[]) => Promise<un
   pages: getTrafficPages,
   conversions: getTrafficConversions,
   aiPipeline: getTrafficAiPipeline,
+  ledger: getTrafficLedger,
+  ledgerSetup: getLedgerSetup,
+  changeRevenue: getTrafficChangeRevenue,
+  visibility: getTrafficVisibility,
+  survey: getTrafficSurvey,
   googleTotals: getTrafficGoogleTotals,
   googleTrend: getTrafficGoogleTrend,
   googlePages: getTrafficGooglePages,
+  googleGenAi: getTrafficGoogleGenAi,
   untrackedQueries: getUntrackedGoogleQueries,
   bots: getTrafficBots,
   botConnections: getBotConnections,

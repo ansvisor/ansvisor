@@ -1,3 +1,4 @@
+import { ENGINE_NAMES } from '@/config/platform-labels';
 import { dayRangeBounds, viewerTimeZone } from '@/lib/time-zone';
 
 export const REGIONS = [
@@ -170,18 +171,48 @@ export const SCRAPER_GROUPS = [
   {
     provider: 'Cloro',
     scrapers: [
-      { id: 'chatgpt-web', label: 'ChatGPT (Web)', platform: 'chatgpt' },
-      { id: 'chatgpt-shopping', label: 'ChatGPT Shopping', platform: 'chatgpt-shopping' },
-      { id: 'google-aio', label: 'Google AI Overviews', platform: 'google-ai-overviews' },
-      { id: 'google-aimode', label: 'Google AI Mode', platform: 'google-ai-mode' },
-      { id: 'copilot-web', label: 'Microsoft Copilot', platform: 'copilot' },
-      { id: 'grok-web', label: 'Grok', platform: 'grok' },
-      { id: 'gemini-web', label: 'Google Gemini', platform: 'gemini' },
+      { id: 'chatgpt-web', label: ENGINE_NAMES['chatgpt-web'], platform: 'chatgpt' },
+      {
+        id: 'chatgpt-shopping',
+        label: ENGINE_NAMES['chatgpt-shopping'],
+        platform: 'chatgpt-shopping',
+      },
+      { id: 'google-aio', label: ENGINE_NAMES['google-aio'], platform: 'google-ai-overviews' },
+      { id: 'google-aimode', label: ENGINE_NAMES['google-aimode'], platform: 'google-ai-mode' },
+      { id: 'copilot-web', label: ENGINE_NAMES['copilot-web'], platform: 'copilot' },
+      { id: 'grok-web', label: ENGINE_NAMES['grok-web'], platform: 'grok' },
+      { id: 'gemini-web', label: ENGINE_NAMES['gemini-web'], platform: 'gemini' },
     ],
   },
 ] as const;
 
 export const ALL_SCRAPERS = SCRAPER_GROUPS.flatMap((g) =>
+  g.scrapers.map((s) => ({ ...s, provider: g.provider })),
+);
+
+/**
+ * The platforms sold only as tracking slots (00564), beyond the plans' own
+ * engines above. A prompt is offered one only where its workspace has slots
+ * for it (promptPlatformsAllowed); nothing else lists them, so every screen
+ * that reads ALL_SCRAPERS stays as it is.
+ */
+export const ADD_ON_SCRAPER_GROUP = {
+  provider: 'Tracking slots',
+  scrapers: [
+    { id: 'perplexity-web', label: ENGINE_NAMES['perplexity-web'], platform: 'perplexity' },
+    { id: 'claude-web', label: ENGINE_NAMES['claude-web'], platform: 'claude' },
+    { id: 'copilot-app', label: ENGINE_NAMES['copilot-app'], platform: 'copilot-app' },
+    { id: 'chatgpt-ads', label: ENGINE_NAMES['chatgpt-ads'], platform: 'chatgpt-ads' },
+    { id: 'meta-ai-web', label: ENGINE_NAMES['meta-ai-web'], platform: 'meta-ai' },
+    { id: 'naver-web', label: ENGINE_NAMES['naver-web'], platform: 'naver' },
+    { id: 'wenxin-web', label: ENGINE_NAMES['wenxin-web'], platform: 'wenxin' },
+  ],
+} as const;
+
+/** Every engine a prompt can be set to: the plans' own and the slot-only ones. */
+export const PROMPT_SCRAPER_GROUPS = [...SCRAPER_GROUPS, ADD_ON_SCRAPER_GROUP] as const;
+
+export const PROMPT_SCRAPERS = PROMPT_SCRAPER_GROUPS.flatMap((g) =>
   g.scrapers.map((s) => ({ ...s, provider: g.provider })),
 );
 
@@ -258,11 +289,4 @@ export function resolvePromptRange(
 
   const days = preset === '24h' ? 1 : Number(preset.slice(0, -1));
   return { from: new Date(now - days * dayMs).toISOString(), days };
-}
-
-/** Human label for the resolved window, used in table tooltips and exports. */
-export function promptRangeLabel(preset: PromptRangePreset): string {
-  if (preset === '24h') return 'last 24 hours';
-  if (preset === 'custom') return 'the selected range';
-  return `last ${preset.slice(0, -1)} days`;
 }

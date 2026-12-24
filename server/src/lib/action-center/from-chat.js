@@ -25,6 +25,8 @@
  *    engine scores it on creation (priority.js sentByHand).
  *  - History gets `created` with source `chat`, the conversation, the run
  *    and how it was approved (`execution.mode`: assisted or automated).
+ *    Ads' Earn card sends through here too, with source `ads`: its action,
+ *    tasks and History event say so, and name no conversation or run.
  *
  * Tasks follow AC-004: each names its page or where it is done, says when it
  * is done, and none is an analyze / identify / validate / measure to-do or a
@@ -37,13 +39,18 @@ import supabaseAdmin from '../../config/supabase.js';
 import { selectInChunks } from '../chunked-in.js';
 import { resolve } from '../../config/action-engine.js';
 import { logger } from '../logger.js';
+import { captureWorkspaceEvent } from '../core-loop-events.js';
 import { measureBasket } from './basket-metrics.js';
 import { readPlatformStates } from './improve-outcome.js';
 import { priorityOnCreate } from './priority-data.js';
+import { actionCode } from './action-code.js';
+import { acceptedOnCreate } from './accepted.js';
 
 export const CHAT_ACTION_KIND = 'chat_finding';
 /** The `source` Chat's actions and History events carry (CHAT-20 §10a). */
 export const CHAT_SOURCE = 'chat';
+/** Where else a send comes from: Ads' Earn card (ADS-01 §3.2). */
+const SOURCES = [CHAT_SOURCE, 'ads'];
 
 export const CHAT_CATEGORIES = ['growth', 'protect', 'recover', 'fix', 'compete'];
 export const CHAT_TASK_TYPES = ['content', 'on_page', 'technical', 'outreach', 'pr', 'product'];
@@ -56,7 +63,7 @@ export const MAX_CHAT_ENTITIES = 20;
 export const BASELINE_DAYS = 14;
 /** Prompts whose state per platform the baseline keeps. */
 const BASELINE_PLATFORM_PROMPTS = 5;
-const KPI_KEYS = ['ai_visibility', 'citations', 'mentions'];
+export const KPI_KEYS = ['ai_visibility', 'citations', 'mentions'];
 const ACTIVE = ['new', 'in_progress', 'on_hold'];
 const DAY_MS = 86_400_000;
 /** New actions a brand gets a day; every one counts, sent or raised (generate.js). */
@@ -278,7 +285,7 @@ export function coverage(keys, action, dedupKey) {
 }
 
 /** The brand's own hosts: its domains without scheme or www. */
-async function brandHosts(brandId) {
+export async function brandHosts(brandId) {
   const { data, error } = await supabaseAdmin
     .from('brand_domains')
     .select('domain, is_primary, created_at')
@@ -321,7 +328,7 @@ export async function findCoveringActions(brandId, entities, { category } = {}) 
 
   const { data: actions, error } = await supabaseAdmin
     .from('actions')
-    .select('id, action_no, kind, category, status, payload, dedup_key, priority_score')
+    .select('id, action_no, brand_no, kind, category, status, payload, dedup_key, priority_score')
     .eq('brand_id', brandId)
     .in('status', ACTIVE)
     .is('deleted_at', null)
@@ -359,6 +366,7 @@ export async function findCoveringActions(brandId, entities, { category } = {}) 
     covering.push({
       actionId: action.id,
       actionNo: Number(action.action_no),
+      brandNo: action.brand_no ?? null,
       title: typeof action.payload?.title === 'string' ? action.payload.title : null,
       kind: action.kind,
       category: action.category,
@@ -379,7 +387,7 @@ export async function findCoveringActions(brandId, entities, { category } = {}) 
 // ─── Creating ───────────────────────────────────────────────────────────────
 
 /** The brand's prompts among the ids: their texts, in the ids' order. */
-async function brandPrompts(brandId, promptIds) {
+export async function brandPrompts(brandId, promptIds) {
   if (!promptIds.length) return [];
   const { data: sets, error: setsError } = await supabaseAdmin
     .from('prompt_sets')
@@ -421,7 +429,7 @@ export function baselineWindow(now, days = BASELINE_DAYS) {
  * per named platform, as read now. A read that fails leaves its part null:
  * the action is never refused for its baseline.
  */
-async function readBaseline(brandId, { promptIds, pages, platforms }, now) {
+export async function readBaseline(brandId, { promptIds, pages, platforms }, now) {
   const window = baselineWindow(now);
   let metrics = null;
   try {
@@ -456,7 +464,7 @@ async function readBaseline(brandId, { promptIds, pages, platforms }, now) {
 }
 
 /** One task row per proposed task, in its order, with AC-004's details. */
-export function chatTaskRows(actionId, tasks) {
+export function chatTaskRows(actionId, tasks, source = CHAT_SOURCE) {
   return tasks.map((task, i) => ({
     action_id: actionId,
     position: i + 1,
@@ -476,7 +484,7 @@ export function chatTaskRows(actionId, tasks) {
         ? { change: { before: task.change.before || null, after: task.change.after } }
         : {}),
       check: task.check ?? 'manual',
-      source: CHAT_SOURCE,
+      source,
     },
   }));
 }
@@ -485,7 +493,7 @@ export function chatTaskRows(actionId, tasks) {
 async function sentWithKey(brandId, idempotencyKey) {
   const { data, error } = await supabaseAdmin
     .from('actions')
-    .select('id, action_no, status, deleted_at')
+    .select('id, action_no, brand_no, status, deleted_at')
     .eq('brand_id', brandId)
     .eq('kind', CHAT_ACTION_KIND)
     .eq('payload->>idempotencyKey', idempotencyKey)
@@ -575,10 +583,11 @@ export async function verifiedPlace(userId, { conversationId, runId, idempotency
 
 /** A duplicate, as the route answers it (409) and Chat says it (CHAT-20 §11a `duplicate`). */
 function duplicateError(found) {
-  return httpError(`AC-${found.actionNo} already covers this.`, 409, 'duplicate', {
+  return httpError(`${actionCode(found)} already covers this.`, 409, 'duplicate', {
     action: {
       id: found.actionId,
       no: found.actionNo,
+      brandNo: found.brandNo ?? null,
       title: found.title,
       covers: found.covers,
     },
@@ -598,7 +607,8 @@ function duplicateError(found) {
  * @param {'assisted' | 'automated' | null} [opts.executionMode] - read again here (verifiedPlace)
  * @param {string} opts.idempotencyKey - one per approval: a retry finds what it made
  * @param {boolean} [opts.createAnyway] - the person chose Create anyway (entities differ)
- * @returns {Promise<{ actionId: string, actionNo: number, created: boolean,
+ * @param {'chat' | 'ads'} [opts.source] - `ads`: Ads' Earn card, with no conversation or run
+ * @returns {Promise<{ actionId: string, actionNo: number, brandNo: number|null, created: boolean,
  *   dailyLimit?: { used: number, limit: number, reached: boolean } }>}
  */
 export async function sendChatAction(
@@ -610,18 +620,30 @@ export async function sendChatAction(
     runId = null,
     idempotencyKey,
     createAnyway = false,
+    source = CHAT_SOURCE,
     now = new Date(),
   },
 ) {
+  if (!SOURCES.includes(source)) throw new Error(`Unknown source: ${source}`);
   const problems = proposalProblems(proposal);
   if (problems.length) {
     throw httpError(problems.join(' '), 400, 'invalid', { problems });
   }
-  // Where it was sent from and how it was approved, as the database has them.
-  const place = await verifiedPlace(userId, { conversationId, runId, idempotencyKey });
+  // Where it was sent from and how it was approved, as the database has them; Ads names neither.
+  const place = await verifiedPlace(
+    userId,
+    source === CHAT_SOURCE ? { conversationId, runId, idempotencyKey } : {},
+  );
 
   const again = await sentWithKey(brandId, idempotencyKey);
-  if (again) return { actionId: again.id, actionNo: Number(again.action_no), created: false };
+  if (again) {
+    return {
+      actionId: again.id,
+      actionNo: Number(again.action_no),
+      brandNo: again.brand_no ?? null,
+      created: false,
+    };
+  }
 
   const { keys, dedupKey, covering } = await findCoveringActions(brandId, proposal.entities, {
     category: proposal.category,
@@ -655,7 +677,7 @@ export async function sendChatAction(
         : competitors;
 
   const payload = {
-    source: CHAT_SOURCE,
+    source,
     title: proposal.title,
     why: proposal.why,
     ...(proposal.goal ? { goal: proposal.goal } : {}),
@@ -686,6 +708,7 @@ export async function sendChatAction(
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
+      ...acceptedOnCreate(userId),
       brand_id: brandId,
       category: proposal.category,
       kind: CHAT_ACTION_KIND,
@@ -705,7 +728,7 @@ export async function sendChatAction(
         payload,
       })),
     })
-    .select('id, action_no')
+    .select('id, action_no, brand_no')
     .single();
   if (error) {
     // The same proposal sent twice at once: the open-action dedup index (00084) let one in.
@@ -720,7 +743,7 @@ export async function sendChatAction(
 
   const { error: tasksError } = await supabaseAdmin
     .from('action_tasks')
-    .insert(chatTaskRows(action.id, proposal.tasks));
+    .insert(chatTaskRows(action.id, proposal.tasks, source));
   if (tasksError) {
     // Never an action without the tasks the person approved: it goes again,
     // with its kept list, so the same approval tried again makes it whole.
@@ -739,7 +762,7 @@ export async function sendChatAction(
     event: 'created',
     actor_id: userId,
     data: {
-      source: CHAT_SOURCE,
+      source,
       conversationId: place.conversationId,
       runId: place.runId,
       execution: place.executionMode ? { mode: place.executionMode } : null,
@@ -750,12 +773,19 @@ export async function sendChatAction(
     },
   });
   if (eventError) logger.warn({ err: eventError.message }, '[chat-action] created event not kept');
+  void captureWorkspaceEvent(
+    brandId,
+    'action_created',
+    { source, kind: CHAT_ACTION_KIND, task_count: proposal.tasks.length },
+    { userId },
+  );
 
   // Counted with the day's new actions, as every send is: said once they are reached.
   const used = await actionsToday(brandId, now);
   return {
     actionId: action.id,
     actionNo: Number(action.action_no),
+    brandNo: action.brand_no ?? null,
     created: true,
     ...(used === null
       ? {}

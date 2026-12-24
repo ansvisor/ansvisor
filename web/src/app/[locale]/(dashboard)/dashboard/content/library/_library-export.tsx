@@ -2,9 +2,12 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
+import { useHowMadeBlocks } from '@/hooks/use-how-made';
 import { toast } from 'sonner';
-import { ChevronDown, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { ExportFormatIcon } from '@/components/content/export-format-icon';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -19,6 +22,7 @@ import { getContentDraftPages, type DraftPage } from '@/lib/actions/content-draf
 import { publishableHtml } from '@/lib/content/clean-html';
 import {
   draftExportBlob,
+  exportImages,
   draftExportFileName,
   libraryCsv,
   libraryDocx,
@@ -46,7 +50,9 @@ export function useLibraryExport(brandId: string | null) {
   const tStatus = useTranslations('contentEditor.status');
   const tMethod = useTranslations('contentEditor.method');
   const tTypes = useTranslations('contentEditor.pageTypes');
+  const serverError = useServerErrorText();
   const [exporting, setExporting] = useState(false);
+  const howMadeFor = useHowMadeBlocks();
 
   const titleOf = (draft: ContentDraftListItem) => draft.title.trim() || t('untitled');
   const item = (draft: ContentDraftListItem, page: DraftPage): LibraryExportItem => ({
@@ -104,7 +110,7 @@ export function useLibraryExport(brandId: string | null) {
       }
     } catch (err) {
       console.error('Failed to export the Library:', err);
-      toast.error(t('export.failed'));
+      toast.error(serverError(err, t('export.failed')));
     } finally {
       setExporting(false);
     }
@@ -118,20 +124,25 @@ export function useLibraryExport(brandId: string | null) {
       } = await getContentDraftPages(brandId, [draft.id]);
       if (!page) throw new Error('not_found');
       const title = titleOf(draft);
+      const html = publishableHtml(page.bodyHtml);
       saveBlob(
         await draftExportBlob(
           format,
           title,
-          publishableHtml(page.bodyHtml),
+          html,
           undefined,
           page.sourceUrl,
           await exportAuthor(),
+          // Word and HTML end with the page on how it was made, as Export's dialog does.
+          format === 'docx' || format === 'html' ? await howMadeFor(draft.id) : undefined,
+          // Their images too, written into the file.
+          format === 'docx' || format === 'html' ? await exportImages(draft.id, html) : undefined,
         ),
         draftExportFileName(title, format, await exportFileWord()),
       );
     } catch (err) {
       console.error('Failed to export the draft:', err);
-      toast.error(t('export.failed'));
+      toast.error(serverError(err, t('export.failed')));
     }
   };
 
@@ -141,7 +152,11 @@ export function useLibraryExport(brandId: string | null) {
 /** The formats, in the order the editor's Export lists them. */
 const FORMATS = ['docx', 'xlsx', 'csv'] as const satisfies readonly LibraryExportFormat[];
 
-/** Export in the Library's header: the drafts listed, as Word, Excel or CSV. */
+/**
+ * Export in the Library's header: the drafts listed, as Word, Excel or CSV.
+ * An icon named on hover, with what it downloads under its name (the
+ * redesign's header), opening the same menu.
+ */
 export function LibraryExportMenu({
   disabled,
   exporting,
@@ -154,15 +169,22 @@ export function LibraryExportMenu({
   const t = useTranslations('contentEditor.library.export');
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button variant="outline" className="gap-2" />}
-        disabled={disabled || exporting}
-        title={t('hint')}
-      >
-        {exporting ? <LoadingDots /> : <Download className="h-4 w-4" />}
-        {t('button')}
-        <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-      </DropdownMenuTrigger>
+      <HeaderIconAction label={t('button')} hint={t('hint')}>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t('button')}
+              aria-busy={exporting || undefined}
+              className="text-muted-foreground"
+            />
+          }
+          disabled={disabled || exporting}
+        >
+          {exporting ? <LoadingDots /> : <Download className="h-4 w-4" />}
+        </DropdownMenuTrigger>
+      </HeaderIconAction>
       <DropdownMenuContent align="end" className="w-44">
         {FORMATS.map((format) => (
           <DropdownMenuItem key={format} className="gap-2" onClick={() => onExport(format)}>

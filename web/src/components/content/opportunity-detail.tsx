@@ -3,12 +3,12 @@
 import { useState, useEffect } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
+import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   ArrowLeft,
-  TrendingUp,
   Eye,
   Users,
   Search,
@@ -20,6 +20,7 @@ import {
   ListOrdered,
   Crown,
   Info,
+  Funnel,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
@@ -36,8 +37,6 @@ import {
   getGenerationJobStatus,
   type BriefQuota,
 } from '@/lib/actions/content';
-import { EstimateBadge, EstimateRange } from '@/components/prompts/volume-estimate';
-import { Skeleton } from '@/components/ui/skeleton';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import {
   AlternativeDialog,
@@ -54,8 +53,7 @@ import {
   TargetPagesCard,
 } from '@/components/content/opportunity-basket';
 import { opportunityDocument, opportunityToMarkdown } from '@/lib/content/opportunity-markdown';
-import { useOpportunityVolume } from '@/hooks/use-opportunity-volume';
-import type { QuestionVolume } from '@/lib/content/question-volume';
+import { useOpportunityBasket } from '@/hooks/use-opportunity-basket';
 import {
   opportunityCsv,
   opportunityDocx,
@@ -75,74 +73,37 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { isNoPlan } from '@/lib/billing/no-plan';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useAiText } from '@/hooks/use-ai-text';
 import { OpportunityActions } from '@/components/content/opportunity-actions';
+import {
+  WorkflowSendDialog,
+  useWorkflowDestination,
+  workflowHost,
+  workflowMissing,
+} from '@/components/content/workflow-send';
 import { NewContentDialog, type DialogPreset } from '@/components/content/new-content-dialog';
 import { WriteThisDialog } from '@/components/content/write-this-dialog';
 import { useAssetTypeLabel } from '@/hooks/use-asset-type-label';
 import { toast } from 'sonner';
 import { suggestedDate } from '@/lib/suggested-date';
 import { formatNumber } from '@/lib/format';
+import { actionCode } from '@/lib/action-center/action-ref';
+import { DotBadge } from '@/components/ui/dot-badge';
+import { IMPACT_DOT, STATUS_DOT } from './opportunity-badges';
+import { OpportunityStageBadge } from './opportunity-stages';
+import { opportunityStage } from '@/lib/content/opportunity-stage';
 
-export const IMPACT_COLORS: Record<string, string> = {
-  high: 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
-  medium: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
-  low: 'border-slate-500/30 bg-slate-500/10 text-slate-600 dark:text-slate-400',
+/** A search intent's label, as its key under content.detail.intents. */
+const INTENT_KEYS: Record<string, string> = {
+  comparison: 'comparison',
+  'how-to': 'howTo',
+  'what-is': 'whatIs',
+  'best-top': 'bestTop',
+  'vs-review': 'vsReview',
+  recommendation: 'recommendation',
+  'problem-solving': 'problemSolving',
+  other: 'other',
 };
-
-const STATUS_COLORS: Record<string, string> = {
-  new: 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400',
-  reviewed: 'border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400',
-  sent: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-  in_progress: 'border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400',
-  done: 'border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400',
-  dismissed: 'border-zinc-500/30 bg-zinc-500/10 text-zinc-500 dark:text-zinc-400',
-  archived: 'border-zinc-500/30 bg-zinc-500/5 text-zinc-500 dark:text-zinc-400',
-};
-
-const INTENT_LABELS: Record<string, string> = {
-  comparison: 'Comparison',
-  'how-to': 'How-to',
-  'what-is': 'What is',
-  'best-top': 'Best / Top',
-  'vs-review': 'vs. / Review',
-  recommendation: 'Recommendation',
-  'problem-solving': 'Problem Solving',
-  other: 'Other',
-};
-
-/**
- * What the volume is of: the question the opportunity is shown with, one of
- * its prompts, and for a long question, that it is read from head terms, with
- * the measured phrase closest to its words.
- */
-function QuestionVolumeNote({
-  question,
-  prompts,
-}: {
-  question: QuestionVolume | null;
-  prompts: number;
-}) {
-  const t = useTranslations('content.detail');
-  return (
-    <span className="block max-w-72 space-y-0.5 text-xs font-normal text-muted-foreground">
-      <span className="block">
-        {question
-          ? t('volumeOfQuestion', { question: question.question, count: prompts })
-          : t('volumeOfPrompts', { count: prompts })}
-      </span>
-      {question?.fromHeadTerms && (
-        <span className="block">
-          {question.closest
-            ? t.rich('volumeHeadTerms', {
-                phrase: question.closest.phrase,
-                range: () => <EstimateRange estimate={question.closest!.estimate} perMonth />,
-              })
-            : t('volumeHeadTermsOnly')}
-        </span>
-      )}
-    </span>
-  );
-}
 
 function StatCard({
   icon: Icon,
@@ -179,6 +140,8 @@ export function OpportunityDetail({
   inDrawer = false,
   onChanged,
   onPrioritized,
+  onOpportunity,
+  workflowSend,
 }: {
   id: string;
   /** In the list's drawer: no back link, and the layout follows the drawer's width. */
@@ -190,9 +153,24 @@ export function OpportunityDetail({
    * rows' marks (they aren't read again on a refresh), so its menu agrees.
    */
   onPrioritized?: (id: string) => void;
+  /** Its own page: the opportunity as read, for Chat's side panel (the page sends it). */
+  onOpportunity?: (opportunity: ContentOpportunity) => void;
+  /**
+   * In the list's drawer, the list's Send to workflow (UX-02): its question
+   * (`ask` runs the send once confirmed) and, while no webhook takes
+   * opportunities, Connect a workflow. null while the list hasn't read the
+   * webhook. Left out on its own page, which asks with its own read.
+   */
+  workflowSend?: {
+    missing: boolean;
+    ask: (send: () => void) => void;
+    connect: () => void;
+  } | null;
 }) {
   const t = useTranslations('content');
   const failureToast = useFailureToast();
+  const serverError = useServerErrorText();
+  const caughtError = useCaughtErrorText();
   const assetTypeLabel = useAssetTypeLabel();
   const locale = useLocale();
   // A read-only workspace (plan not active): every action here opens the
@@ -203,13 +181,18 @@ export function OpportunityDetail({
   const tManagers = useTranslations('managersOnly');
 
   const [opportunity, setOpportunity] = useState<ContentOpportunity | null>(null);
+  useEffect(() => {
+    if (opportunity) onOpportunity?.(opportunity);
+  }, [opportunity, onOpportunity]);
+  // Its title and reason in the person's interface language (LOC-010).
+  const aiText = useAiText('opportunity', opportunity ? [opportunity.id] : []);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [generatingBrief, setGeneratingBrief] = useState(false);
   const [brief, setBrief] = useState<ContentBrief | null>(null);
   const [quota, setQuota] = useState<BriefQuota | null>(null);
   const [fanoutQueries, setFanoutQueries] = useState<FanoutSubQuery[]>([]);
-  const { basket, basketFailed, volume, question, prompts } = useOpportunityVolume(opportunity);
+  const { basket, basketFailed } = useOpportunityBasket(opportunity);
   const router = useRouter();
   // Start's page types are the opportunity's brand's, which may not be the
   // active one (/dashboard/content/[id] opens any of the org's brands).
@@ -260,6 +243,10 @@ export function OpportunityDetail({
       cancelled = true;
     };
   }, [brandId, id, canManage]);
+  // Send to workflow on its own page asks with its own read (UX-02); in the
+  // list's drawer the list's question and read are used instead.
+  const ownWorkflow = useWorkflowDestination(brandId, canManage && workflowSend === undefined);
+  const [askSend, setAskSend] = useState(false);
   const handleSendToPlan = async () => {
     if (!brandId) return;
     try {
@@ -269,8 +256,8 @@ export function OpportunityDetail({
       toast.success(t('sentToPlan'), {
         action: { label: t('openPlan'), onClick: () => router.push('/dashboard/content/plan') },
       });
-    } catch {
-      toast.error(t('sendToPlanError'));
+    } catch (err) {
+      toast.error(serverError(err, t('sendToPlanError')));
     }
   };
 
@@ -289,7 +276,7 @@ export function OpportunityDetail({
       })
       .catch((err) => {
         console.error('Failed to load opportunity:', err);
-        toast.error(t('loadOpportunityError'));
+        toast.error(serverError(err, t('loadOpportunityError')));
       })
       .finally(() => setLoading(false));
 
@@ -297,14 +284,18 @@ export function OpportunityDetail({
     getBriefQuota()
       .then(setQuota)
       .catch(() => setQuota(null));
-  }, [id, t]);
+  }, [id, t, serverError]);
 
   const handleSend = async () => {
     setSending(true);
     try {
       const result = await sendToWebhook(id);
       if (result.success === false) {
-        toast.error(result.error);
+        toast.error(
+          result.code === 'no_webhook'
+            ? t('noWorkflowConnected')
+            : serverError(result, result.error, result.status),
+        );
       } else {
         toast.success(t('sentToWorkflow'));
         const updated = await getOpportunity(id);
@@ -313,19 +304,24 @@ export function OpportunityDetail({
       }
     } catch (err) {
       console.error('Send failed:', err);
-      toast.error(t('sendError'));
+      toast.error(serverError(err, t('sendError')));
     } finally {
       setSending(false);
     }
   };
 
+  // Reviewed shows at once; the saved copy the server sends back replaces it
+  // (no second read), and the panel goes back if it isn't saved.
   const handleReviewed = async () => {
+    const before = opportunity;
+    if (!before) return;
+    setOpportunity({ ...before, status: 'reviewed' });
     try {
-      await updateOpportunityStatus(id, 'reviewed');
-      setOpportunity(await getOpportunity(id));
+      setOpportunity(await updateOpportunityStatus(id, 'reviewed'));
       onChanged?.();
-    } catch {
-      toast.error(t('reviewedError'));
+    } catch (err) {
+      setOpportunity(before);
+      toast.error(serverError(err, t('reviewedError')));
     }
   };
 
@@ -369,7 +365,7 @@ export function OpportunityDetail({
       idempotencyKey: crypto.randomUUID(),
     }).catch((err: unknown) => ({
       ok: false as const,
-      error: err instanceof Error ? err.message : t('alternative.failed'),
+      error: caughtError(err, t('alternative.failed')),
       failure: 'failed' as const,
       quotaExhausted: false,
       noCluster: false,
@@ -403,14 +399,14 @@ export function OpportunityDetail({
               const restored = await getOpportunity(id);
               setOpportunity(restored);
               onChanged?.();
-            } catch {
-              toast.error(t('undoFailed'));
+            } catch (err) {
+              toast.error(serverError(err, t('undoFailed')));
             }
           },
         },
       });
-    } catch {
-      toast.error(t('dismissError'));
+    } catch (err) {
+      toast.error(serverError(err, t('dismissError')));
     }
   };
 
@@ -421,14 +417,14 @@ export function OpportunityDetail({
     try {
       const result = await sendOpportunityToActionCenter(id, assetKey);
       if ('error' in result) {
-        toast.error(result.error);
+        toast.error(serverError(result, result.error, result.status));
         return;
       }
       toast.success(result.created ? t('sentToActionCenter') : t('alreadyInActionCenter'));
       setOpportunity(await getOpportunity(id));
       onChanged?.();
-    } catch {
-      toast.error(t('sendToActionCenterError'));
+    } catch (err) {
+      toast.error(serverError(err, t('sendToActionCenterError')));
     } finally {
       setSendingAction(null);
     }
@@ -440,8 +436,8 @@ export function OpportunityDetail({
       setOpportunity(await getOpportunity(id));
       onChanged?.();
       toast.success(t('restoredToast'));
-    } catch {
-      toast.error(t('restoreError'));
+    } catch (err) {
+      toast.error(serverError(err, t('restoreError')));
     }
   };
 
@@ -455,7 +451,7 @@ export function OpportunityDetail({
       toast.success(t('briefGeneratedToast'));
     } catch (err) {
       console.error('Brief generation failed:', err);
-      toast.error(err instanceof Error ? err.message : t('briefGenerateError'));
+      toast.error(caughtError(err, t('briefGenerateError')));
       // Refresh the counter — the failure may have been a quota rejection.
       getBriefQuota()
         .then(setQuota)
@@ -476,7 +472,7 @@ export function OpportunityDetail({
   if (!opportunity) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <p className="text-muted-foreground">Opportunity not found.</p>
+        <p className="text-muted-foreground">{t('detail.notFound')}</p>
       </div>
     );
   }
@@ -494,9 +490,28 @@ export function OpportunityDetail({
   // Sending to the webhook is for admins and managers, as the server allows it.
   const canSendToWorkflow = canManage && !['dismissed', 'archived'].includes(opportunity.status);
 
+  // Send to workflow asks first (UX-02): the list's question in its drawer,
+  // its own here; with no webhook for opportunities, the drawer offers
+  // Connect a workflow and its own page leaves Send out.
+  const sendItem = (ask: () => void) => ({
+    sending,
+    sentBefore: !!opportunity.webhookSentAt,
+    onSend: guard(ask, { action: tActions('sendToWorkflow') }),
+  });
+  const workflowItem =
+    workflowSend !== undefined
+      ? workflowSend === null
+        ? null
+        : workflowSend.missing
+          ? { onConnect: workflowSend.connect }
+          : sendItem(() => workflowSend.ask(() => void handleSend()))
+      : ownWorkflow === null || workflowMissing(ownWorkflow)
+        ? null
+        : sendItem(() => setAskSend(true));
+
   // Export (the user's spec): what Copy All Data copies, as a file.
   const handleExport = async (format: OpportunityExportFormat) => {
-    const doc = opportunityDocument(opportunity, brief, fanoutQueries, assetTypeLabel, volume);
+    const doc = opportunityDocument(opportunity, brief, fanoutQueries, assetTypeLabel);
     try {
       const fileName = opportunityExportFileName(doc, format, await exportFileWord());
       if (format === 'csv') {
@@ -512,14 +527,14 @@ export function OpportunityDetail({
       }
     } catch (err) {
       console.error('Export failed:', err);
-      toast.error(t('exportOne.failed'));
+      toast.error(serverError(err, t('exportOne.failed')));
     }
   };
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(
-        opportunityToMarkdown(opportunity, brief, fanoutQueries, assetTypeLabel, volume),
+        opportunityToMarkdown(opportunity, brief, fanoutQueries, assetTypeLabel),
       );
       toast.success(t('copiedToast'));
     } catch {
@@ -534,26 +549,28 @@ export function OpportunityDetail({
       <div className="space-y-3">
         {/* The month's AI usage at the row's right, as on every page, also in
             the drawer, which covers the Content page's header; there it
-            leaves room for the drawer's close button (top-3 right-3, 28 px).
+            leaves room for the drawer's close button (top-3 end-3, 28 px).
             The banner follows the whole header block. */}
         <HeaderWithAiUsage
           banner={false}
           askChat={!inDrawer}
-          className={inDrawer ? 'pr-8' : undefined}
+          className={inDrawer ? 'pe-8' : undefined}
         >
           <div className="flex items-start gap-3">
             {!inDrawer && (
               <Link href="/dashboard/content">
-                <Button variant="ghost" size="icon" aria-label="Go back to content list">
+                <Button variant="ghost" size="icon" aria-label={t('detail.backAria')}>
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
               </Link>
             )}
             <div className="min-w-0 flex-1">
-              <h1 className="text-xl font-bold tracking-tight">{opportunity.title}</h1>
+              <h1 className="text-xl font-bold tracking-tight">
+                {aiText(opportunity.id, 'title', opportunity.title)}
+              </h1>
               {sd.alternativeOf && (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  <Badge variant="outline" className="mr-1.5 text-[10px] font-normal">
+                  <Badge variant="outline" className="me-1.5 text-[10px] font-normal">
                     {t('alternative.badge')}
                   </Badge>
                   {t('alternative.of')}{' '}
@@ -566,7 +583,9 @@ export function OpportunityDetail({
                 </p>
               )}
               {opportunity.description && (
-                <p className="text-sm text-muted-foreground mt-1">{opportunity.description}</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {aiText(opportunity.id, 'description', opportunity.description)}
+                </p>
               )}
             </div>
           </div>
@@ -585,18 +604,20 @@ export function OpportunityDetail({
               {primaryType}
             </Badge>
           )}
-          <Badge variant="outline" className={cn('text-xs', IMPACT_COLORS[opportunity.impact])}>
+          <DotBadge tone={IMPACT_DOT[opportunity.impact] ?? 'muted'}>
             {t(`impact.${opportunity.impact}` as 'impact.high' | 'impact.medium' | 'impact.low')}
-          </Badge>
-          <Badge variant="outline" className={cn('text-xs', STATUS_COLORS[opportunity.status])}>
+          </DotBadge>
+          {/* The funnel stage of its question (owner, 12 Dec 2026). */}
+          <OpportunityStageBadge opportunity={opportunity} />
+          <DotBadge tone={STATUS_DOT[opportunity.status] ?? 'muted'}>
             {t(`status.${opportunity.status}` as `status.${typeof opportunity.status}`)}
-          </Badge>
+          </DotBadge>
           <Badge variant="outline" className="text-xs tabular-nums">
-            Score: {Math.round(opportunity.opportunityScore)}
+            {t('detail.scoreBadge', { score: Math.round(opportunity.opportunityScore) })}
           </Badge>
           {/* The UI's language, not the browser's: an English page showed "25 Eyl". */}
           <span
-            className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground"
+            className="ms-auto flex items-center gap-1.5 text-xs text-muted-foreground"
             title={suggestedDate(opportunity.createdAt, locale).full}
           >
             <Clock className="h-3.5 w-3.5" />
@@ -607,6 +628,22 @@ export function OpportunityDetail({
             })}
           </span>
         </div>
+      </div>
+      {/* Out of the header block, so in the drawer it can stay at the top
+          of the whole panel (a sticky element only sticks inside its parent).
+          In the drawer the bar stays at the top while the basket and
+          the score scroll under it (mockup panel-sizes 7), clear of the
+          close and size buttons; on the page it scrolls as before. */}
+      <div
+        data-slot="opportunity-actions"
+        className={cn(
+          '-mt-3',
+          // Its top is the panel's own top padding pulled back (p-6, then
+          // pt-12 from 760px), so nothing scrolls into view above it.
+          inDrawer &&
+            'sticky -top-6 z-[5] -mx-6 bg-card px-6 py-2 pe-14 min-[760px]:-top-12 min-[760px]:pe-40',
+        )}
+      >
         <OpportunityActions
           actionId={actionId ?? null}
           sendToActions={
@@ -666,24 +703,20 @@ export function OpportunityDetail({
                 }
               : null
           }
-          workflow={
-            canSendToWorkflow
-              ? {
-                  sending,
-                  sentBefore: !!opportunity.webhookSentAt,
-                  onSend: guard(() => void handleSend(), { action: tActions('sendToWorkflow') }),
-                }
-              : null
-          }
+          workflow={canSendToWorkflow ? workflowItem : null}
           onCopy={() => void handleCopy()}
           onExport={(format) => void handleExport(format)}
           onReviewed={
             opportunity.status === 'new'
-              ? guard(() => void handleReviewed(), { action: tActions('markOpportunityReviewed') })
+              ? guard(() => void handleReviewed(), {
+                  action: tActions('markOpportunityReviewed'),
+                })
               : undefined
           }
+          // A dismissed one comes back too: the bulk Dismiss says it can (UX-08),
+          // and bringing it back is for admins and managers, as the server allows it.
           onRestore={
-            opportunity.status === 'archived'
+            opportunity.status === 'archived' || (canManage && opportunity.status === 'dismissed')
               ? guard(() => void handleRestore(), { action: tActions('restoreOpportunities') })
               : undefined
           }
@@ -753,6 +786,16 @@ export function OpportunityDetail({
         </div>
       )}
 
+      {/* An opportunity on a page of the brand's, from before groups of prompts
+          (no cluster): its page here too, as Write this opens it (Content
+          test 2026-11-19, item 17: the target URL showed only in Write this). */}
+      {!opportunity.clusterId &&
+        opportunity.decision &&
+        opportunity.decision !== 'create' &&
+        (sd.targetPages ?? []).some((p) => p?.url) && (
+          <TargetPagesCard decision={opportunity.decision} sourceData={sd} />
+        )}
+
       {opportunity.clusterId && (
         <div className="grid grid-cols-1 gap-4 @5xl:grid-cols-3">
           <div className="space-y-4 @5xl:col-span-2">
@@ -797,26 +840,6 @@ export function OpportunityDetail({
               )}
 
               <div className="grid grid-cols-2 gap-3">
-                {(sd.estAiVolume !== undefined || volume !== null) && (
-                  <StatCard
-                    icon={TrendingUp}
-                    label={t('detail.estAiVolume')}
-                    value={
-                      volume === undefined ? (
-                        <Skeleton className="h-6 w-24" />
-                      ) : volume === null ? (
-                        '—'
-                      ) : (
-                        // Its question's estimate, one of its prompts (question-volume.ts).
-                        <span className="flex flex-col items-start gap-1">
-                          <EstimateRange estimate={volume} perMonth />
-                          <EstimateBadge estimate={volume} />
-                          <QuestionVolumeNote question={question} prompts={prompts} />
-                        </span>
-                      )
-                    }
-                  />
-                )}
                 {sd.visibilityScore !== undefined && (
                   <StatCard
                     icon={Eye}
@@ -828,7 +851,10 @@ export function OpportunityDetail({
                   <StatCard
                     icon={Users}
                     label={t('detail.competitorGap')}
-                    value={`${sd.competitorGap > 0 ? '+' : ''}${Math.round(sd.competitorGap)}%`}
+                    // Points between two visibilities, never a % past 100 (Content test 2026-11-19).
+                    value={`${sd.competitorGap > 0 ? '+' : ''}${t('detail.gapPoints', {
+                      gap: Math.round(Math.max(-100, Math.min(100, sd.competitorGap))),
+                    })}`}
                   />
                 )}
                 {sd.topCompetitorVisibility !== undefined && (
@@ -838,11 +864,22 @@ export function OpportunityDetail({
                     value={`${Math.round(sd.topCompetitorVisibility)}%`}
                   />
                 )}
+                {opportunityStage(opportunity) && (
+                  <StatCard
+                    icon={Funnel}
+                    label={t('detail.funnelStage')}
+                    value={<OpportunityStageBadge opportunity={opportunity} />}
+                  />
+                )}
                 {sd.intent && (
                   <StatCard
                     icon={Tag}
                     label={t('detail.intent')}
-                    value={INTENT_LABELS[sd.intent] || sd.intent}
+                    value={
+                      INTENT_KEYS[sd.intent]
+                        ? t(`detail.intents.${INTENT_KEYS[sd.intent]}`)
+                        : sd.intent
+                    }
                   />
                 )}
               </div>
@@ -862,14 +899,14 @@ export function OpportunityDetail({
 
               {fanoutQueries.length > 0 && (
                 <div>
-                  <p className="text-xs text-muted-foreground mb-1.5">Observed fan-out queries</p>
+                  <p className="text-xs text-muted-foreground mb-1.5">{t('detail.fanoutTitle')}</p>
                   <div className="flex flex-wrap gap-1">
                     {fanoutQueries.map((sq) => (
                       <Badge
                         key={sq.query}
                         variant="outline"
                         className="text-xs border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400 gap-1"
-                        title={`Searched ${sq.timesSearched}× by answer engines`}
+                        title={t('detail.fanoutSearched', { count: sq.timesSearched })}
                       >
                         <Search className="h-2.5 w-2.5 shrink-0" />
                         {sq.query}
@@ -907,7 +944,7 @@ export function OpportunityDetail({
             <CardHeader className="pb-3">
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-primary" />
-                <CardTitle className="text-sm font-medium">Content Brief</CardTitle>
+                <CardTitle className="text-sm font-medium">{t('detail.brief.title')}</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -918,7 +955,7 @@ export function OpportunityDetail({
                     {brief.contentType.replace(/-/g, ' ')}
                   </Badge>
                   <Badge variant="outline" className="text-xs tabular-nums">
-                    ~{formatNumber(brief.targetWordCount)} words
+                    {t('detail.brief.words', { count: formatNumber(brief.targetWordCount) })}
                   </Badge>
                 </div>
               </div>
@@ -926,7 +963,7 @@ export function OpportunityDetail({
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
                   <Target className="h-3.5 w-3.5 text-muted-foreground" />
-                  <p className="text-xs font-medium">Keywords</p>
+                  <p className="text-xs font-medium">{t('detail.keywords')}</p>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {brief.targetKeywords.map((kw) => (
@@ -942,7 +979,7 @@ export function OpportunityDetail({
               </div>
 
               <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
-                <p className="text-xs text-muted-foreground mb-0.5">CTA</p>
+                <p className="text-xs text-muted-foreground mb-0.5">{t('detail.brief.cta')}</p>
                 <p className="text-xs font-medium">{brief.callToAction}</p>
               </div>
             </CardContent>
@@ -953,27 +990,22 @@ export function OpportunityDetail({
               {quotaExhausted ? (
                 <>
                   <Crown className="h-10 w-10 text-amber-500/60 mb-3" />
-                  <h3 className="text-sm font-medium mb-1">Monthly Brief Limit Reached</h3>
+                  <h3 className="text-sm font-medium mb-1">{t('detail.brief.limitTitle')}</h3>
                   <p className="text-xs text-muted-foreground mb-4 max-w-sm">
-                    You&apos;ve used all {quota.limit} content briefs included in your plan this
-                    billing period. Upgrade for a higher limit, or wait until your subscription
-                    renews and the quota resets.
+                    {t('detail.brief.limitBody', { limit: quota.limit })}
                   </p>
                   <Link href="/dashboard/settings?tab=billing">
                     <Button className="gap-2">
                       <Crown className="h-4 w-4" />
-                      Upgrade Plan
+                      {t('detail.brief.upgrade')}
                     </Button>
                   </Link>
                 </>
               ) : (
                 <>
                   <Sparkles className="h-10 w-10 text-muted-foreground/40 mb-3" />
-                  <h3 className="text-sm font-medium mb-1">No Content Brief Yet</h3>
-                  <p className="text-xs text-muted-foreground mb-4 max-w-sm">
-                    Generate an AI-powered content brief with a suggested title, outline, target
-                    keywords, and competitor insights.
-                  </p>
+                  <h3 className="text-sm font-medium mb-1">{t('detail.brief.emptyTitle')}</h3>
+                  <p className="text-xs text-muted-foreground mb-4 max-w-sm">{t('briefEmpty')}</p>
                   {canManage ? (
                     <Button
                       onClick={guard(handleGenerateBrief, { action: tActions('generateBrief') })}
@@ -981,7 +1013,7 @@ export function OpportunityDetail({
                       className="gap-2"
                     >
                       {generatingBrief ? <LoadingDots /> : <Sparkles className="h-4 w-4" />}
-                      {generatingBrief ? 'Generating...' : 'Generate Content Brief'}
+                      {generatingBrief ? t('generatingBrief') : t('generateBrief')}
                     </Button>
                   ) : (
                     <p className="text-xs text-muted-foreground">{tManagers('generateBrief')}</p>
@@ -990,7 +1022,10 @@ export function OpportunityDetail({
                     <p className="text-xs text-muted-foreground mt-3 tabular-nums">
                       {noPlan
                         ? tReadOnly('noPlan')
-                        : `${quota.remaining}/${quota.limit} briefs remaining this billing period`}
+                        : t('detail.brief.remaining', {
+                            remaining: quota.remaining,
+                            limit: quota.limit,
+                          })}
                     </p>
                   )}
                 </>
@@ -1006,7 +1041,7 @@ export function OpportunityDetail({
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
               <ListOrdered className="h-4 w-4 text-primary" />
-              <CardTitle className="text-sm font-medium">Brief Outline</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('detail.brief.outline')}</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -1016,7 +1051,7 @@ export function OpportunityDetail({
                   <p className="text-sm font-medium mb-1.5">
                     {idx + 1}. {section.heading}
                   </p>
-                  <ul className="space-y-1 ml-4">
+                  <ul className="space-y-1 ms-4">
                     {section.keyPoints.map((point, pIdx) => (
                       <li key={pIdx} className="text-xs text-muted-foreground list-disc">
                         {point}
@@ -1030,7 +1065,7 @@ export function OpportunityDetail({
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Users className="h-4 w-4 text-muted-foreground" />
-                <p className="text-sm font-medium">Competitor Insights</p>
+                <p className="text-sm font-medium">{t('detail.brief.competitorInsights')}</p>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {brief.competitorInsights}
@@ -1062,6 +1097,17 @@ export function OpportunityDetail({
         onOpenChange={setWriteThisOpen}
         siteType={siteTypeOf(opportunityBrand ?? {})}
       />
+      {workflowSend === undefined && (
+        <WorkflowSendDialog
+          count={askSend ? 1 : null}
+          host={workflowHost(ownWorkflow)}
+          onConfirm={() => {
+            setAskSend(false);
+            void handleSend();
+          }}
+          onCancel={() => setAskSend(false)}
+        />
+      )}
     </div>
   );
 }
@@ -1079,7 +1125,9 @@ function FromTaskCard({
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium">
-          {from.actionNo !== null ? t('title', { ref: `AC-${from.actionNo}` }) : t('titleNoRef')}
+          {from.actionNo !== null
+            ? t('title', { ref: actionCode({ ...from, actionNo: from.actionNo }) })
+            : t('titleNoRef')}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -1127,7 +1175,7 @@ function FromTaskCard({
             <>
               <dt className="text-muted-foreground">{t('how')}</dt>
               <dd>
-                <ol className="list-decimal space-y-0.5 pl-4">
+                <ol className="list-decimal space-y-0.5 ps-4">
                   {task.how.map((step, i) => (
                     <li key={i}>{step}</li>
                   ))}

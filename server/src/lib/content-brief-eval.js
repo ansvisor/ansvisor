@@ -324,6 +324,26 @@ export function readJudged(answer, brief) {
 }
 
 /**
+ * A JSON schema as the version below reads it: a union of types written as
+ * `anyOf`, one member each and first in its object, the way zod writes every
+ * other union (`format`, an enum or null). zod writes a nullable type either
+ * way — as `anyOf` up to 4.4, as `"type": ["string", "null"]` from 4.5 — so
+ * reading it one way keeps the version a fact about the brief's schema and
+ * not about zod's own spelling.
+ */
+function unionsAsAnyOf(node) {
+  if (Array.isArray(node)) return node.map(unionsAsAnyOf);
+  if (node === null || typeof node !== 'object') return node;
+  const entries = Object.entries(node).map(([key, value]) => [key, unionsAsAnyOf(value)]);
+  const types = entries.find(([key]) => key === 'type')?.[1];
+  if (!Array.isArray(types)) return Object.fromEntries(entries);
+  return Object.fromEntries([
+    ['anyOf', types.map((type) => ({ type }))],
+    ...entries.filter(([key]) => key !== 'type'),
+  ]);
+}
+
+/**
  * The brief's prompt as recorded: a hash of its rules, its schema and the
  * prompt each case gets, under Quality's phase (the site type line shows from
  * phase 2) and with the brief rules (2026) on or off (CONTENT_BRIEF_RULES:
@@ -340,7 +360,7 @@ export function promptVersion(cases, { phase = qualityPhase(), rules = briefRule
   try {
     const hash = createHash('sha256')
       .update(briefSystemPrompt())
-      .update(JSON.stringify(z.toJSONSchema(briefSchema())));
+      .update(JSON.stringify(unionsAsAnyOf(z.toJSONSchema(briefSchema()))));
     for (const c of cases) hash.update(buildBriefPrompt(c));
     return hash.digest('hex').slice(0, 12);
   } finally {

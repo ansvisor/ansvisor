@@ -57,6 +57,7 @@ const deliverEmail = vi.fn();
 const getAiUsage = vi.fn();
 const getDraftAiUsage = vi.fn();
 const getOrgIdForUser = vi.fn();
+const getOrgPlan = vi.fn();
 const assertBrandAccess = vi.fn();
 // The analysis reads PostHog and asks the AI: both stand in here, the rest is real.
 const readPersonRows = vi.fn();
@@ -85,6 +86,7 @@ vi.mock('../lib/plan-guard.js', () => ({
   getAiUsage: (...args) => getAiUsage(...args),
   getDraftAiUsage: (...args) => getDraftAiUsage(...args),
   getOrgIdForUser: (...args) => getOrgIdForUser(...args),
+  getOrgPlan: (...args) => getOrgPlan(...args),
 }));
 
 const { default: router } = await import('./billing.js');
@@ -391,6 +393,7 @@ describe('GET /ai-usage', () => {
   it('reads this period’s AI usage for the member’s organization', async () => {
     const usage = { plan: 'starter', unlimited: false, percentUsed: 42.5, features: [] };
     getOrgIdForUser.mockResolvedValue('o1');
+    getOrgPlan.mockResolvedValue({ id: 'growth', limits: { maxPrompts: 250 } });
     getAiUsage.mockResolvedValue(usage);
     const res = await fetch(`${baseUrl}/ai-usage`);
     expect(res.status).toBe(200);
@@ -406,9 +409,23 @@ describe('GET /ai-usage', () => {
         editorFix: expect.any(Number),
         editorRewrite: expect.any(Number),
         editorWrite: expect.any(Number),
+        // A keyword import's round on the plan (#3645), at 3 and 5 prompts a group.
+        keywordImport3: expect.any(Number),
+        keywordImport5: expect.any(Number),
       },
+      // The caller, for their team's share (00673).
+      userId: 'u1',
     });
     expect(getAiUsage.mock.calls[0][1].estimates.writeThis).toBeGreaterThan(0);
+  });
+
+  it('leaves the keyword import estimate out when the plan can’t be read', async () => {
+    getOrgIdForUser.mockResolvedValue('o1');
+    getOrgPlan.mockRejectedValue(new PlanLimitError('Choose a plan', 402));
+    getAiUsage.mockResolvedValue({ plan: 'starter', unlimited: false, features: [] });
+    const res = await fetch(`${baseUrl}/ai-usage`);
+    expect(res.status).toBe(200);
+    expect(getAiUsage.mock.calls.at(-1)[1].estimates).not.toHaveProperty('keywordImport5');
   });
 
   it('has no budget to show without an organization (self-hosted)', async () => {

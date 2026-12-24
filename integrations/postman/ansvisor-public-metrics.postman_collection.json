@@ -1,0 +1,505 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-0000-4000-8000-000000003540",
+    "name": "Ansvisor Public Metrics API",
+    "description": "Read-only Public Metrics API (`/api/v1/*`) hosted on the Ansvisor web app. Authenticate with an `ans_` API key created under Settings -> MCP & API Keys. Set `base_url`, `api_key`, and `brand_id` in the accompanying environment before sending requests.\n\nDocumentation: https://github.com/ansvisor/ansvisor/blob/main/docs/api-reference/metrics.mdx",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{api_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Whoami",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/whoami",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "whoami"
+          ]
+        },
+        "description": "Echoes the resolved identity for the API key (userId, email, organizationId, organizationName, role, workAreas, canManageMenus). Useful as a connection test."
+      },
+      "response": []
+    },
+    {
+      "name": "List brands",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/brands",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "brands"
+          ]
+        },
+        "description": "Returns `{ \"brands\": [{ \"id\", \"name\", \"slug\", \"industry\", \"region\", \"created_at\" }] }` for the caller's organization. Call this first to get a `brand_id`."
+      },
+      "response": []
+    },
+    {
+      "name": "Visibility summary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/visibility-summary?brand_id={{brand_id}}&date_from=2026-06-01&date_to=2026-06-30",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "visibility-summary"
+          ],
+          "query": [
+            {
+              "key": "brand_id",
+              "value": "{{brand_id}}",
+              "description": "Required. Brand UUID from GET /api/v1/brands."
+            },
+            {
+              "key": "date_from",
+              "value": "2026-06-01",
+              "description": "Optional start date (YYYY-MM-DD)."
+            },
+            {
+              "key": "date_to",
+              "value": "2026-06-30",
+              "description": "Optional end date (YYYY-MM-DD, included through 23:59:59 UTC)."
+            },
+            {
+              "key": "model",
+              "value": "gpt-5",
+              "description": "Optional comma-separated model slugs.",
+              "disabled": true
+            },
+            {
+              "key": "region",
+              "value": "US",
+              "description": "Optional region filter.",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Overall KPIs for the window: result count, average visibility score, total mentions, total citations, plus the top 5 competitors by mentions. Supports `model`, `region`."
+      },
+      "response": []
+    },
+    {
+      "name": "Visibility trend",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/visibility-trend?brand_id={{brand_id}}&granularity=day",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "visibility-trend"
+          ],
+          "query": [
+            {
+              "key": "brand_id",
+              "value": "{{brand_id}}",
+              "description": "Required. Brand UUID from GET /api/v1/brands."
+            },
+            {
+              "key": "granularity",
+              "value": "day",
+              "description": "Optional bucket size: `day` (default) or `week` (ISO Monday buckets)."
+            },
+            {
+              "key": "date_from",
+              "value": "2026-06-01",
+              "description": "Optional start date (YYYY-MM-DD).",
+              "disabled": true
+            },
+            {
+              "key": "date_to",
+              "value": "2026-06-30",
+              "description": "Optional end date (YYYY-MM-DD, included through 23:59:59 UTC).",
+              "disabled": true
+            },
+            {
+              "key": "model",
+              "value": "gpt-5",
+              "description": "Optional comma-separated model slugs.",
+              "disabled": true
+            },
+            {
+              "key": "region",
+              "value": "US",
+              "description": "Optional region filter.",
+              "disabled": true
+            },
+            {
+              "key": "topic_id",
+              "value": "",
+              "description": "Optional topic UUID filter.",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Time-bucketed visibility for charting — the endpoint to join against GA4 date series. `granularity` is `day` (default) or `week` (ISO Monday buckets). Supports `date_from`, `date_to`, `model`, `region`, `topic_id`."
+      },
+      "response": []
+    },
+    {
+      "name": "Competitor comparison",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/competitor-comparison?brand_id={{brand_id}}&date_from=2026-06-01&date_to=2026-06-30",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "competitor-comparison"
+          ],
+          "query": [
+            {
+              "key": "brand_id",
+              "value": "{{brand_id}}",
+              "description": "Required. Brand UUID from GET /api/v1/brands."
+            },
+            {
+              "key": "date_from",
+              "value": "2026-06-01",
+              "description": "Optional start date (YYYY-MM-DD)."
+            },
+            {
+              "key": "date_to",
+              "value": "2026-06-30",
+              "description": "Optional end date (YYYY-MM-DD, included through 23:59:59 UTC)."
+            },
+            {
+              "key": "model",
+              "value": "gpt-5",
+              "description": "Optional comma-separated model slugs.",
+              "disabled": true
+            },
+            {
+              "key": "region",
+              "value": "US",
+              "description": "Optional region filter.",
+              "disabled": true
+            },
+            {
+              "key": "topic_id",
+              "value": "",
+              "description": "Optional topic UUID filter.",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "The brand's benchmark row, one row per competitor (visibility, mentions, citations, appearances), and a `share_of_voice` block with the overall SoV percentage and a per-platform split. Supports `model`, `region`, `topic_id`."
+      },
+      "response": []
+    },
+    {
+      "name": "Citations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/citations?brand_id={{brand_id}}&source_filter=external&limit=50",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "citations"
+          ],
+          "query": [
+            {
+              "key": "brand_id",
+              "value": "{{brand_id}}",
+              "description": "Required. Brand UUID from GET /api/v1/brands."
+            },
+            {
+              "key": "source_filter",
+              "value": "external",
+              "description": "Optional: `all` (default), `owned`, `competitor`, or `external`."
+            },
+            {
+              "key": "limit",
+              "value": "50",
+              "description": "Optional cap for top lists (default 50, max 200)."
+            },
+            {
+              "key": "date_from",
+              "value": "2026-06-01",
+              "description": "Optional start date (YYYY-MM-DD).",
+              "disabled": true
+            },
+            {
+              "key": "date_to",
+              "value": "2026-06-30",
+              "description": "Optional end date (YYYY-MM-DD, included through 23:59:59 UTC).",
+              "disabled": true
+            },
+            {
+              "key": "model",
+              "value": "gpt-5",
+              "description": "Optional comma-separated model slugs.",
+              "disabled": true
+            },
+            {
+              "key": "region",
+              "value": "US",
+              "description": "Optional region filter.",
+              "disabled": true
+            },
+            {
+              "key": "topic_id",
+              "value": "",
+              "description": "Optional topic UUID filter.",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Domains and URLs AI engines cite around the brand: totals, source-type breakdown, `top_domains`, and `top_urls`. `source_filter` is `all` (default), `owned`, `competitor`, or `external`; `limit` defaults to 50 (max 200)."
+      },
+      "response": []
+    },
+    {
+      "name": "AI traffic",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/ai-traffic?brand_id={{brand_id}}&date_from=2026-06-01&date_to=2026-06-30",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ai-traffic"
+          ],
+          "query": [
+            {
+              "key": "brand_id",
+              "value": "{{brand_id}}",
+              "description": "Required. Brand UUID from GET /api/v1/brands."
+            },
+            {
+              "key": "date_from",
+              "value": "2026-06-01",
+              "description": "Optional start date (YYYY-MM-DD)."
+            },
+            {
+              "key": "date_to",
+              "value": "2026-06-30",
+              "description": "Optional end date (YYYY-MM-DD, included through 23:59:59 UTC)."
+            }
+          ]
+        },
+        "description": "Visits referred by AI platforms, collected by the tracking pixel: `tracking`, `total_visits`, `platform_breakdown`, `top_pages` (top 10 paths), and `country_breakdown`."
+      },
+      "response": []
+    },
+    {
+      "name": "Prompt performance",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/prompt-performance?brand_id={{brand_id}}&sort_by=visibility&order=desc&limit=10",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "prompt-performance"
+          ],
+          "query": [
+            {
+              "key": "brand_id",
+              "value": "{{brand_id}}",
+              "description": "Required. Brand UUID from GET /api/v1/brands."
+            },
+            {
+              "key": "sort_by",
+              "value": "visibility",
+              "description": "Optional: `visibility` (default), `mentions`, `citations`, or `appearances`."
+            },
+            {
+              "key": "order",
+              "value": "desc",
+              "description": "Optional: `desc` (default) or `asc`."
+            },
+            {
+              "key": "limit",
+              "value": "10",
+              "description": "Optional: 1-100 (default 10)."
+            },
+            {
+              "key": "date_from",
+              "value": "2026-06-01",
+              "description": "Optional start date (YYYY-MM-DD).",
+              "disabled": true
+            },
+            {
+              "key": "date_to",
+              "value": "2026-06-30",
+              "description": "Optional end date (YYYY-MM-DD, included through 23:59:59 UTC).",
+              "disabled": true
+            },
+            {
+              "key": "model",
+              "value": "gpt-5",
+              "description": "Optional comma-separated model slugs.",
+              "disabled": true
+            },
+            {
+              "key": "region",
+              "value": "US",
+              "description": "Optional region filter.",
+              "disabled": true
+            },
+            {
+              "key": "topic_id",
+              "value": "",
+              "description": "Optional topic UUID filter.",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Per-prompt aggregates for the window: average visibility, mentions, citations, appearance count, and average competitor score per prompt."
+      },
+      "response": []
+    },
+    {
+      "name": "Shopping cards",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/shopping-cards?brand_id={{brand_id}}&role=own&limit=50",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "shopping-cards"
+          ],
+          "query": [
+            {
+              "key": "brand_id",
+              "value": "{{brand_id}}",
+              "description": "Required. Brand UUID from GET /api/v1/brands."
+            },
+            {
+              "key": "role",
+              "value": "own",
+              "description": "Optional: `own`, `competitor`, or `other`."
+            },
+            {
+              "key": "limit",
+              "value": "50",
+              "description": "Optional page size (default 50, max 200)."
+            },
+            {
+              "key": "cursor",
+              "value": "",
+              "description": "Optional cursor from the previous page's `next_cursor`.",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Normalized shopping-card rows captured from AI shopping surfaces. Cursor-paginated via `limit` and `next_cursor`. Requires Growth plan or above (returns 403 `plan_limit` on Starter)."
+      },
+      "response": []
+    },
+    {
+      "name": "AI answers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/answers?brand_id={{brand_id}}&date_from=2026-12-01&date_to=2026-12-07&limit=500",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "answers"
+          ],
+          "query": [
+            {
+              "key": "brand_id",
+              "value": "{{brand_id}}",
+              "description": "Required. Brand UUID from GET /api/v1/brands."
+            },
+            {
+              "key": "date_from",
+              "value": "2026-12-01",
+              "description": "Optional start date (YYYY-MM-DD or full ISO timestamp; URL-encode `+` as `%2B`)."
+            },
+            {
+              "key": "date_to",
+              "value": "2026-12-07",
+              "description": "Optional end date (YYYY-MM-DD or full ISO timestamp; URL-encode `+` as `%2B`)."
+            },
+            {
+              "key": "limit",
+              "value": "500",
+              "description": "Optional page size (default 100, max 500)."
+            },
+            {
+              "key": "platform",
+              "value": "chatgpt",
+              "description": "Optional platform filter (for example `chatgpt`, `perplexity`).",
+              "disabled": true
+            },
+            {
+              "key": "prompt_id",
+              "value": "",
+              "description": "Optional prompt UUID filter.",
+              "disabled": true
+            },
+            {
+              "key": "cursor",
+              "value": "",
+              "description": "Optional cursor from the previous page's `next_cursor`.",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Every stored AI answer of the brand in full, oldest first, cursor-paginated via `next_cursor`."
+      },
+      "response": []
+    }
+  ]
+}

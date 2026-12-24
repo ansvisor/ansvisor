@@ -1,3 +1,5 @@
+import { customRolePermissionsOf } from '@/lib/custom-role-permissions';
+import type { Permission } from '@/lib/permissions';
 import { createHash, randomBytes } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { brandAccessOf, readAccessProfile, type BrandAccess } from '@/lib/brand-access';
@@ -9,6 +11,10 @@ import {
   subscriptionInactiveResponse,
   type OAuthMcpAccess,
 } from '@/lib/mcp/subscription-gate';
+import { hitMcpRateLimit, rateLimitedResponse } from '@/lib/mcp/rate-limit';
+import { ipAccessForOrganization, logIpRefusal } from '@/lib/ip-allowlist/access';
+import { clientIpFromHeaders } from '@/lib/ip-allowlist/client-ip';
+import { IP_REFUSED_CODE } from '@/lib/ip-allowlist/constants';
 import { unauthorizedWithChallenge } from '@/lib/mcp-oauth/challenge';
 import { mcpOAuthEnabled, mcpResourceUrl, oauthIssuer } from '@/lib/mcp-oauth/config';
 import { logOAuthEvent } from '@/lib/mcp-oauth/events';
@@ -37,6 +43,12 @@ export interface McpAuthContext {
   organizationId: string | null;
   /** The user's role in the organization: the tools that need one check it (lib/mcp/role-gate.ts). */
   role: UserRole | null;
+  /**
+   * The user's custom role's permissions (00670), when they hold one: a tool
+   * that needs a permission checks it with the role (lib/mcp/role-gate.ts).
+   * Absent or null: the built-in role's rule is the whole answer.
+   */
+  permissions?: readonly Permission[] | null;
   apiKeyId: string;
   /**
    * The brands the user may use, when the caller read them already (an API
@@ -56,6 +68,26 @@ export interface McpAuthContext {
   oauthAccess?: OAuthMcpAccess;
 }
 
+/**
+ * The IP allowlist (00684, #3491): a key or app connection of a workspace
+ * that limits where it's used from answers 403 from anywhere else, before
+ * any tool runs. The refusal is logged (at most hourly per person).
+ */
+async function ipRefusal(
+  req: Request,
+  organizationId: string | null,
+  userId: string,
+): Promise<NextResponse | null> {
+  const access = await ipAccessForOrganization(organizationId, clientIpFromHeaders(req.headers));
+  if (access.allowed) return null;
+  const via = new URL(req.url).pathname.startsWith('/api/mcp') ? 'mcp' : 'api';
+  await logIpRefusal(access, { userId, via });
+  return NextResponse.json(
+    { error: "This workspace doesn't allow access from this network", code: IP_REFUSED_CODE },
+    { status: 403 },
+  );
+}
+
 /** The methods that change something: a read-only workspace's REST routes refuse them. */
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -69,6 +101,12 @@ const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
  * MCP over OAuth on (mcpOAuthEnabled: unless MCP_OAUTH_ENABLED=false), it
  * also takes an app's access token (`ans_oat_`), and its 401s carry the
  * WWW-Authenticate that starts an app's sign-in.
+ *
+ * Every signed-in request counts toward its credential's limit (API key or
+ * app connection; lib/mcp/rate-limit.ts, 120 a minute unless
+ * MCP_RATE_LIMIT_PER_MINUTE says otherwise). Over it, the request answers 429
+ * with Retry-After before anything runs: a JSON-RPC error at the MCP endpoint
+ * (`allowOAuth`), `{ error, code: 'rate_limited' }` on a REST route.
  *
  * A key belongs to a person, so it carries their brand access (BRAND-ACCESS
  * §5.3): All brands, or the ones shared with them, read once per request
@@ -95,7 +133,7 @@ export async function authenticateMcpRequest(
 
   // An app's token is never looked up as an API key, here or elsewhere.
   if (token && isOAuthSecret(token)) {
-    if (issuer && isAccessToken(token)) return authenticateOAuth(req, token, issuer);
+    if (issuer && isAccessToken(token)) return authenticateOAuth(req, token, issuer, allowOAuth);
     return unauthorized(
       issuer ? 'Invalid access token' : 'This address takes an API key',
       'invalid_token',
@@ -118,13 +156,23 @@ export async function authenticateMcpRequest(
     return unauthorized('Invalid API key', 'invalid_token');
   }
 
+  // The request limit, before any other read: 429 with how long to wait.
+  const rate = await hitMcpRateLimit(key.id);
+  if (!rate.ok) return rateLimitedResponse(req, rate, { jsonRpc: allowOAuth });
+
   // Resolve the owning user, their organization and the brands they may use, so handlers don't have to.
   let profile: Awaited<ReturnType<typeof readAccessProfile>>;
   let brandAccess: BrandAccess | null = null;
+  let permissions: readonly Permission[] | null = null;
   try {
     profile = await readAccessProfile(key.user_id);
     if (profile?.organization_id) {
       brandAccess = await brandAccessOf(profile, key.user_id, profile.organization_id);
+      permissions = await customRolePermissionsOf(
+        key.user_id,
+        profile.organization_id,
+        (profile.role as UserRole | null | undefined) ?? null,
+      );
     }
   } catch (err) {
     console.error("[mcp-auth] Could not read the key owner's access:", err);
@@ -132,6 +180,8 @@ export async function authenticateMcpRequest(
   }
 
   const organizationId = profile?.organization_id ?? null;
+  const ipRefused = await ipRefusal(req, organizationId, key.user_id);
+  if (ipRefused) return ipRefused;
   if (gateWrites && WRITE_METHODS.has(req.method.toUpperCase())) {
     const access = await mcpWriteAccess(organizationId);
     if (access === 'inactive') return subscriptionInactiveResponse();
@@ -145,6 +195,7 @@ export async function authenticateMcpRequest(
     .eq('id', key.id)
     .then(() => {});
 
+  const role = (profile?.role as UserRole | null | undefined) ?? null;
   const {
     data: { user },
   } = await supabaseAdmin.auth.admin.getUserById(key.user_id);
@@ -153,7 +204,8 @@ export async function authenticateMcpRequest(
     userId: key.user_id,
     email: user?.email ?? null,
     organizationId,
-    role: (profile?.role as UserRole | null | undefined) ?? null,
+    role,
+    permissions,
     apiKeyId: key.id,
     brandAccess,
     via: 'api_key',
@@ -177,6 +229,7 @@ async function authenticateOAuth(
   req: Request,
   token: string,
   issuer: string,
+  jsonRpc: boolean,
 ): Promise<McpAuthContext | NextResponse> {
   let check: Awaited<ReturnType<typeof checkAccessToken>>;
   try {
@@ -190,9 +243,13 @@ async function authenticateOAuth(
   }
   const { grant, scopes } = check;
 
+  const rate = await hitMcpRateLimit(`oauth:${grant.id}`);
+  if (!rate.ok) return rateLimitedResponse(req, rate, { jsonRpc });
+
   let profile: Awaited<ReturnType<typeof readAccessProfile>>;
   let brandAccess: BrandAccess | null = null;
   let oauthAccess: OAuthMcpAccess;
+  let permissions: readonly Permission[] | null;
   try {
     profile = await readAccessProfile(grant.user_id);
     if (profile?.organization_id !== grant.organization_id) {
@@ -209,13 +266,22 @@ async function authenticateOAuth(
     }
     brandAccess = await brandAccessOf(profile, grant.user_id, grant.organization_id);
     oauthAccess = await oauthMcpAccess(grant.organization_id);
+    permissions = await customRolePermissionsOf(
+      grant.user_id,
+      grant.organization_id,
+      (profile?.role as UserRole | null | undefined) ?? null,
+    );
   } catch (err) {
     console.error("[mcp-auth] Could not read the connection's access:", err);
     return NextResponse.json({ error: 'Could not read access, try again' }, { status: 503 });
   }
 
+  const ipRefused = await ipRefusal(req, grant.organization_id, grant.user_id);
+  if (ipRefused) return ipRefused;
+
   touchGrant(grant);
 
+  const role = (profile?.role as UserRole | null | undefined) ?? null;
   const {
     data: { user },
   } = await supabaseAdmin.auth.admin.getUserById(grant.user_id);
@@ -224,7 +290,8 @@ async function authenticateOAuth(
     userId: grant.user_id,
     email: user?.email ?? null,
     organizationId: grant.organization_id,
-    role: (profile?.role as UserRole | null | undefined) ?? null,
+    role,
+    permissions,
     apiKeyId: `oauth:${grant.id}`,
     brandAccess,
     via: 'oauth',

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
+import crypto from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 /**
  * The first run after a payment, asked for by the Stripe return page and the
@@ -22,6 +24,8 @@ vi.mock('../middleware/demo-brand.js', () => ({
 }));
 
 const { default: router } = await import('./internal-trigger-tracking.js');
+const { claimVolumeAnalysis, liveVolumeAnalysis, releaseVolumeAnalysis } =
+  await import('../lib/volume-claims.js');
 
 const io = { emit: vi.fn() };
 const log = { error: vi.fn() };
@@ -71,7 +75,35 @@ describe('POST /api/internal/trigger-tracking', () => {
     expect(startFirstRun).toHaveBeenCalledWith({ brandId: 'b1', since });
     // Ahead of the queue (job-runner.js).
     expect(runTrackingJob).toHaveBeenCalledWith('job1', io, { priority: true });
-    expect(analyzeBrandVolumes).toHaveBeenCalledWith('b1', { onlyMissing: true });
+    expect(analyzeBrandVolumes).toHaveBeenCalledWith('b1', {
+      onlyMissing: true,
+      onProgress: expect.any(Function),
+    });
+  });
+
+  it('claims the volume analysis, so the status read sees it going, until it ends', async () => {
+    let finish;
+    analyzeBrandVolumes.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await send({ brandId: 'b1' });
+
+    expect(liveVolumeAnalysis('b1')).toEqual({ done: 0, total: 0 });
+    analyzeBrandVolumes.mock.calls[0][1].onProgress({ done: 3, total: 15 });
+    expect(liveVolumeAnalysis('b1')).toEqual({ done: 3, total: 15 });
+    // A click on Analyze meanwhile finds it claimed.
+    expect(claimVolumeAnalysis('b1')).toBe(false);
+
+    finish([]);
+    await vi.waitFor(() => expect(liveVolumeAnalysis('b1')).toBeUndefined());
+  });
+
+  it('starts no second volume analysis while one is going', async () => {
+    expect(claimVolumeAnalysis('b2')).toBe(true);
+    const res = await send({ brandId: 'b2' });
+
+    expect(res.status).toBe(200);
+    expect(runTrackingJob).toHaveBeenCalled();
+    expect(analyzeBrandVolumes).not.toHaveBeenCalled();
+    releaseVolumeAnalysis('b2');
   });
 
   it('hands back the run already started, and starts nothing more', async () => {
@@ -126,5 +158,27 @@ describe('POST /api/internal/trigger-tracking', () => {
 
     expect(res.status).toBe(500);
     expect(runTrackingJob).not.toHaveBeenCalled();
+  });
+
+  it('checks the bearer secret in constant time', async () => {
+    const spy = vi.spyOn(crypto, 'timingSafeEqual');
+    try {
+      expect((await send({ brandId: 'b1' }, 'secreu')).status).toBe(401);
+      expect((await send({ brandId: 'b1' }, 'secret')).status).toBe(200);
+      expect(spy).toHaveBeenCalledTimes(2);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('no internal CRON_SECRET check compares with !==', () => {
+    for (const file of [
+      '../server.js',
+      './internal-trigger-tracking.js',
+      './internal-chat-pages.js',
+    ]) {
+      const src = readFileSync(new URL(file, import.meta.url), 'utf8');
+      expect(src, file).not.toMatch(/!==\s*process\.env\.CRON_SECRET/);
+    }
   });
 });

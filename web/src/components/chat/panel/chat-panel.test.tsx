@@ -42,6 +42,12 @@ vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (pick: (s: unknown) => unknown) =>
     pick({ brands: [{ id: 'brand-1', name: 'Acme Coffee' }], activeBrandId: 'brand-1' }),
 }));
+/** The page's view as the panel hands the chat a way to read it, as a message goes. */
+const handed = vi.hoisted(() => ({
+  pageView: undefined as ((route?: string) => unknown) | undefined,
+  /** What the empty chat sent at once (Ask Ansvisor's questions). */
+  sent: [] as string[],
+}));
 vi.mock('../chat-thread-view', () => ({
   ChatThreadView: ({
     thread,
@@ -52,6 +58,7 @@ vi.mock('../chat-thread-view', () => ({
     onRemoveChip,
     pageReferences,
     pageRoute,
+    pageView,
     draft,
     pageOpen,
     afterLast,
@@ -60,51 +67,60 @@ vi.mock('../chat-thread-view', () => ({
   }: {
     thread: ChatThread | null;
     variant: string;
-    empty?: ReactNode;
+    empty?:
+      | ReactNode
+      | ((actions: { send: (message: string) => void; disabled: boolean }) => ReactNode);
     onConversation?: (id: string) => void;
     chips?: { key: string; label: string; value?: string }[];
     onRemoveChip?: (key: string) => void;
     pageReferences?: ChatReference[];
     pageRoute?: string;
+    pageView?: (route?: string) => unknown;
     draft?: PanelDraft | null;
     pageOpen?: string;
     afterLast?: (actions: { send: (message: string) => void; disabled: boolean }) => ReactNode;
     afterTurn?: number;
     markedTurn?: number | null;
-  }) => (
-    <div
-      data-testid="thread"
-      data-after-turn={afterTurn ?? ''}
-      data-marked-turn={markedTurn ?? ''}
-      data-variant={variant}
-      data-route={pageRoute}
-      data-page-open={pageOpen ?? 'ask'}
-    >
-      {(thread?.messages.length ?? 0) === 0 && empty}
-      <ul data-testid="chips">
-        {chips?.map((chip) => (
-          <li key={chip.key}>
-            {chip.label}
-            <button type="button" data-chip={chip.key} onClick={() => onRemoveChip?.(chip.key)}>
-              ×
-            </button>
-          </li>
+  }) => {
+    handed.pageView = pageView;
+    return (
+      <div
+        data-testid="thread"
+        data-after-turn={afterTurn ?? ''}
+        data-marked-turn={markedTurn ?? ''}
+        data-variant={variant}
+        data-route={pageRoute}
+        data-page-open={pageOpen ?? 'ask'}
+      >
+        {(thread?.messages.length ?? 0) === 0 &&
+          (typeof empty === 'function'
+            ? empty({ send: (message) => void handed.sent.push(message), disabled: false })
+            : empty)}
+        <ul data-testid="chips">
+          {chips?.map((chip) => (
+            <li key={chip.key}>
+              {chip.label}
+              <button type="button" data-chip={chip.key} onClick={() => onRemoveChip?.(chip.key)}>
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p data-testid="refs">{pageReferences?.map((r) => r.label).join('|')}</p>
+        <p data-testid="draft">
+          {draft ? `${draft.text ?? ''}${draft.reference ? `@${draft.reference.label}` : ''}` : ''}
+        </p>
+        {thread?.messages.map((m, i) => (
+          <p key={i}>{m.text}</p>
         ))}
-      </ul>
-      <p data-testid="refs">{pageReferences?.map((r) => r.label).join('|')}</p>
-      <p data-testid="draft">
-        {draft ? `${draft.text ?? ''}${draft.reference ? `@${draft.reference.label}` : ''}` : ''}
-      </p>
-      {thread?.messages.map((m, i) => (
-        <p key={i}>{m.text}</p>
-      ))}
-      {afterLast?.({ send: () => undefined, disabled: false })}
-      <textarea data-action="composer.input" />
-      <button type="button" data-testid="send" onClick={() => onConversation?.('chat-new')}>
-        send
-      </button>
-    </div>
-  ),
+        {afterLast?.({ send: () => undefined, disabled: false })}
+        <textarea data-action="composer.input" />
+        <button type="button" data-testid="send" onClick={() => onConversation?.('chat-new')}>
+          send
+        </button>
+      </div>
+    );
+  },
 }));
 
 // An in-memory localStorage: the test environment has none.
@@ -123,14 +139,23 @@ const { ChatPanelPage, ChatPanelProvider } = await import('./chat-panel-provider
 const { ChatSidePanel } = await import('./chat-side-panel');
 const { AskChatButton } = await import('./ask-chat-button');
 const { AskAboutThis } = await import('./ask-about-this');
-const { useChatPageContext } = await import('./chat-panel-context');
+const { useChatPageContext, useChatPanel } = await import('./chat-panel-context');
 
 const CHART: ChatReference = { type: 'chart', id: 'mentions-trend', label: 'Mentions over time' };
 /** What the page on screen tells the panel; none by default. */
 let pageContext: ChatPageContext | null = null;
 function Page() {
   useChatPageContext(pageContext);
-  return <AskAboutThis reference={CHART} />;
+  const panelState = useChatPanel();
+  return (
+    <>
+      <AskAboutThis reference={CHART} />
+      {/* Ask Ansvisor in the account menu (user-profile-nav-item.tsx). */}
+      <button type="button" data-testid="ask-ansvisor" onClick={() => panelState?.openHelp()}>
+        Ask Ansvisor
+      </button>
+    </>
+  );
 }
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -187,8 +212,13 @@ const TOUR_MESSAGES = [
   line('user', 'Next: Topics and prompts', 'prompts'),
   line('assistant', 'This is Prompts.'),
 ];
+/** The page's newest panel chat, as /api/chat/conversations/panel answers it. */
+let pageChat: string | null = null;
 const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
   calls.push(init?.method ? `${init.method} ${url}` : url);
+  if (url.startsWith('/api/chat/conversations/panel?')) {
+    return Response.json({ ok: true, id: pageChat });
+  }
   if (init?.method === 'PATCH') {
     const patch = JSON.parse(String(init.body)) as Record<string, unknown>;
     return Response.json({ ok: true, chat: { ...chatRow(CHAT, 'Citations drop'), ...patch } });
@@ -273,7 +303,9 @@ beforeEach(() => {
   route.pathname = '/dashboard/mentions';
   route.push.mockClear();
   pageContext = null;
+  handed.sent = [];
   chatMessages = null;
+  pageChat = null;
   calls = [];
   fetchMock.mockClear();
   prefs.saveChatPanelSize.mockClear();
@@ -294,7 +326,7 @@ afterEach(() => {
 describe('Ask Chat and Ctrl J', () => {
   it('opens and closes the panel from the header, filled while open', async () => {
     await render();
-    expect(ask()!.textContent).toBe('Ask ChatCtrl J');
+    expect(ask()!.textContent).toBe('Ask AnsvisorCtrl J');
     expect(ask()!.getAttribute('aria-pressed')).toBe('false');
     expect(panel()).toBeNull();
 
@@ -310,6 +342,21 @@ describe('Ask Chat and Ctrl J', () => {
     expect(shown()).toBe(false);
     // The page is the same one, and focus is back on Ask Chat.
     expect(document.activeElement).toBe(ask());
+  });
+
+  it('is the shining main button on Action Center › Today only, while the panel is closed', async () => {
+    route.pathname = '/dashboard/action-center/today';
+    await render();
+    expect(ask()!.className).toContain('glow-pulse');
+    await click(ask());
+    expect(ask()!.className).not.toContain('glow-pulse');
+    act(() => root.unmount());
+    root = createRoot(container);
+    route.pathname = '/dashboard/insights';
+    await render();
+    // Other pages: no ring or looping band, only the gold tint with the brand's hover light.
+    expect(ask()!.className).not.toContain('glow-');
+    expect(ask()!.className).toContain('brand-shine');
   });
 
   it('toggles with Ctrl J from a page input, without the browser’s own action', async () => {
@@ -413,6 +460,22 @@ describe('the panel’s chat', () => {
     expect(panel()!.textContent).toContain('Why did citations drop?');
   });
 
+  it("carries on the page's own latest panel chat after 30 minutes", async () => {
+    localStorage.setItem(
+      PANEL_LAST_CHAT_KEY,
+      JSON.stringify({ id: 'older', at: Date.now() - 2 * 24 * 60 * 60_000 }),
+    );
+    pageChat = CHAT;
+    await render();
+    await click(ask());
+    expect(calls).toEqual([
+      '/api/chat/conversations/panel?page=%2Fdashboard%2Fmentions&brandId=brand-1',
+      `/api/chat/conversations/${CHAT}`,
+    ]);
+    expect(panel()!.textContent).toContain('Why did citations drop?');
+    expect(JSON.parse(localStorage.getItem(PANEL_LAST_CHAT_KEY)!).id).toBe(CHAT);
+  });
+
   it('opens by itself on the tour’s chat, on the turn about the page, marked (00486)', async () => {
     chatMessages = TOUR_MESSAGES;
     route.pathname = '/dashboard/insights';
@@ -480,7 +543,10 @@ describe('the panel’s chat', () => {
     );
     await render();
     await click(ask());
-    expect(calls).toEqual([]);
+    // Only the page's own chat is looked for; the page has none yet.
+    expect(calls).toEqual([
+      '/api/chat/conversations/panel?page=%2Fdashboard%2Fmentions&brandId=brand-1',
+    ]);
     await click(container.querySelector('[data-testid="send"]'));
     expect(JSON.parse(localStorage.getItem(PANEL_LAST_CHAT_KEY)!).id).toBe('chat-new');
   });
@@ -536,6 +602,45 @@ describe('the panel’s chat', () => {
     answer(Response.json({ ok: true, chats: [chatRow(CHAT, 'Citations drop')] }));
     await settle();
     expect(container.querySelector('[data-action="panel.openChat"]')).toBeNull();
+    expect(panel()!.textContent).toContain('Hi Sam');
+  });
+});
+
+describe('Ask Ansvisor (account menu)', () => {
+  const helpStart = () => panel()!.querySelector('[data-slot="help-start"]');
+
+  it("opens a new chat with Help's questions, which send at once, and all Help articles", async () => {
+    localStorage.setItem(PANEL_LAST_CHAT_KEY, JSON.stringify({ id: CHAT, at: Date.now() }));
+    await render();
+    await click(container.querySelector('[data-testid="ask-ansvisor"]'));
+    expect(shown()).toBe(true);
+    // Not the last chat, though it is recent: a new one.
+    expect(calls).not.toContain(`/api/chat/conversations/${CHAT}`);
+    expect(helpStart()!.textContent).toContain('Ask anything, or pick one below');
+    const questions = [
+      ...helpStart()!.querySelectorAll<HTMLButtonElement>('[data-action="panel.helpQuestion"]'),
+    ];
+    expect(questions.map((q) => q.textContent)).toEqual([
+      'How do I add prompts to track?',
+      'What does the AI Visibility Score mean?',
+      'How do I invite my team?',
+      'How do I connect my site to publish pages?',
+    ]);
+    const all = helpStart()!.querySelector('[data-action="panel.allHelp"]')!;
+    expect(all.textContent).toBe('All Help articles');
+    expect(all.getAttribute('href')).toBe('https://docs.ansvisor.com');
+    expect(all.getAttribute('target')).toBe('_blank');
+
+    await click(questions[0]);
+    expect(handed.sent).toEqual(['How do I add prompts to track?']);
+  });
+
+  it("starts over on the page's greeting with New chat", async () => {
+    await render();
+    await click(container.querySelector('[data-testid="ask-ansvisor"]'));
+    expect(helpStart()).not.toBeNull();
+    await click(container.querySelector('[data-action="panel.newChat"][aria-label]'));
+    expect(helpStart()).toBeNull();
     expect(panel()!.textContent).toContain('Hi Sam');
   });
 });
@@ -611,7 +716,8 @@ describe('the page’s context (W1-08)', () => {
     expect(container.querySelector('[data-testid="draft"]')!.textContent).toBe(
       'Turn this page into actions',
     );
-    expect(calls).toEqual([]);
+    // Nothing sent: only the look for the page's own chat, which has none.
+    expect(calls.filter((url) => !url.startsWith('/api/chat/conversations/panel?'))).toEqual([]);
   });
 
   it('opens the panel from Ask about this with the object attached', async () => {
@@ -626,6 +732,42 @@ describe('the page’s context (W1-08)', () => {
     // New chat leaves the object with the chat it was for.
     await click(container.querySelector('[data-action="panel.newChat"][aria-label]'));
     expect(container.querySelector('[data-testid="draft"]')!.textContent).toBe('');
+  });
+
+  it("hands the chat the page's view with its URL's own keys, read as the message goes (item 8)", async () => {
+    pageContext = {
+      ...mentions('All platforms'),
+      view: {
+        tab: 'mentions',
+        sort: { key: 'oldest', dir: 'asc' },
+        rows: [{ ref: '11111111-1111-4111-8111-111111111111', label: 'Best coffee · ChatGPT' }],
+        total: 1,
+        // A page's own query is the URL's: the panel sets it.
+        query: { token: 'x' },
+      },
+    };
+    window.history.replaceState(
+      null,
+      '',
+      `/dashboard/mentions?tab=mentions&sort=oldest&q=${'d'.repeat(400)}&token=abc&code=123&next=%2Fx&utm_source=mail`,
+    );
+    await render();
+    await click(ask());
+    expect(handed.pageView!('/dashboard/mentions')).toEqual({
+      tab: 'mentions',
+      sort: { key: 'oldest', dir: 'asc' },
+      rows: [{ ref: '11111111-1111-4111-8111-111111111111', label: 'Best coffee · ChatGPT' }],
+      total: 1,
+      query: { tab: 'mentions', sort: 'oldest', q: 'd'.repeat(300) },
+    });
+    // Read as the message goes: the URL as it is then.
+    window.history.replaceState(null, '', '/dashboard/mentions?sort=newest');
+    expect(handed.pageView!('/dashboard/mentions')).toMatchObject({ query: { sort: 'newest' } });
+    // A Retry from another page sends none; nor once the page's chip is off.
+    expect(handed.pageView!('/dashboard/citations')).toBeUndefined();
+    await click(container.querySelector('[data-chip="page"]'));
+    expect(handed.pageView!('/dashboard/mentions')).toBeUndefined();
+    window.history.replaceState(null, '', '/');
   });
 
   it('has no Ask about this where the panel isn’t', async () => {

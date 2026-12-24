@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
@@ -15,34 +16,33 @@ import {
 } from '@/components/ui/dialog';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
-import {
-  createContentDraft,
-  importContentPage,
-  startAgentWriting,
-} from '@/lib/actions/content-drafts';
 import { percentLabel } from '@/lib/billing/ai-usage';
-import { agentWriteRequest, useRuleDescriber } from '@/lib/content/agent-write';
-import { cleanHtml } from '@/lib/content/clean-html';
+import { useRuleDescriber } from '@/lib/content/agent-write';
 import { contentEditorPath } from '@/lib/content/drafts';
-import { frictionFlow } from '@/lib/friction-events';
 import { pagePath } from '@/lib/content/overlap';
 import type { SiteType } from '@/lib/content/page-types';
-import { startingRules } from '@/lib/content/rules';
-import { writeThisPrompts, writeThisStart } from '@/lib/content/write-this';
+import { startWriteThis } from '@/lib/content/start-write-this';
+import {
+  similarPages,
+  writeThisNewPage,
+  writeThisPrompts,
+  writeThisStart,
+  type WriteThisPage,
+} from '@/lib/content/write-this';
+import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { ContentOpportunity } from '@/types';
-
-/** content_generate: Write this, until the Content Agent writes the page. */
-const CONTENT_GENERATE = frictionFlow('content_generate');
 
 /**
  * Write this (customer priorities item 9): an opportunity to a page to
  * review in one go. The dialog says what happens (the brief, the page from
  * it, the person's review) and what it takes of the month's AI usage; Write
  * this starts the draft as Start would, and the Content Agent builds the
- * brief and writes from it in one run (content-writer.js briefThenWrite),
- * while the editor shows it at work. An opportunity on an existing page has
- * that page read first, and the agent leaves suggestions on it.
+ * brief and writes from it in one run (startWriteThis), while the editor
+ * shows it at work. An opportunity on an existing page has
+ * that page read first, and the agent leaves suggestions on it. A new page
+ * whose topic the brand's site already has a page like offers to expand
+ * that page instead (item 10): the person picks, nothing is hidden.
  */
 export function WriteThisDialog({
   opportunity,
@@ -56,14 +56,31 @@ export function WriteThisDialog({
 }) {
   const t = useTranslations('content.writeThis');
   const tStart = useTranslations('contentEditor.newContent.start');
+  const serverError = useServerErrorText();
   const router = useRouter();
   const describeRule = useRuleDescriber();
   const brandId = opportunity?.brandId;
   // The Language rule's default for the agent: the brand's language.
   const language = useBrandStore((s) => s.brands.find((b) => b.id === brandId)?.language);
   const [starting, setStarting] = useState(false);
+  // The similar page picked to expand, for the opportunity it was picked on.
+  const [picked, setPicked] = useState<{ id: string; page: WriteThisPage } | null>(null);
+  // A new page on the topic instead of the brand's page, for the opportunity it was picked on.
+  const [newPageFor, setNewPageFor] = useState<string | null>(null);
 
-  const start = opportunity ? writeThisStart(opportunity, siteType) : null;
+  const similar = opportunity ? similarPages(opportunity) : [];
+  const expand =
+    picked && picked.id === opportunity?.id && similar.some((p) => p.url === picked.page.url)
+      ? picked.page
+      : null;
+  // The brand's page the opportunity is on, when it is: improve it, or write a new page.
+  const ownPage = opportunity ? (writeThisStart(opportunity, siteType).page ?? null) : null;
+  const newPage = ownPage !== null && newPageFor === opportunity?.id;
+  const start = opportunity
+    ? newPage
+      ? writeThisNewPage(opportunity, siteType)
+      : writeThisStart(opportunity, siteType, expand)
+    : null;
   const prompts = opportunity ? writeThisPrompts(opportunity) : null;
 
   const close = (open: boolean) => {
@@ -73,73 +90,45 @@ export function WriteThisDialog({
   const write = async () => {
     if (!opportunity || !start || !brandId) return;
     setStarting(true);
-    CONTENT_GENERATE.started();
-    let id: string;
-    let bodyHtml: string | undefined;
-    try {
-      // An existing page is read first: the agent's suggestions are on its live text.
-      if (start.page) {
-        const read = await importContentPage(brandId, start.page.url);
-        if (!('page' in read)) {
-          CONTENT_GENERATE.failed('page_unread');
-          toast.error(t('pageUnread', { page: pagePath(start.page.url) }));
-          setStarting(false);
-          return;
-        }
-        bodyHtml = cleanHtml(read.page.html, { keepImages: true }).html;
-      }
-      id = await createContentDraft(brandId, {
-        method: start.method,
-        title: start.title,
-        pageType: start.pageType,
-        typePicked: false,
-        source: { kind: 'opportunity', id: opportunity.id },
-        bodyHtml,
-        sourceUrl: start.page?.url,
-      });
-    } catch (err) {
-      console.error('Failed to start a draft for Write this:', err);
-      CONTENT_GENERATE.failed();
-      toast.error(tStart('failed'));
+    const outcome = await startWriteThis({
+      opportunity,
+      siteType,
+      language,
+      describeRule,
+      expand,
+      newPage,
+    });
+    if (outcome.kind === 'draftFailed') {
+      toast.error(serverError(outcome.error, tStart('failed')));
       setStarting(false);
       return;
     }
-    const openDraft = {
-      label: tStart('openDraft'),
-      onClick: () => router.push(contentEditorPath(id)),
-    };
-    let started: Awaited<ReturnType<typeof startAgentWriting>>;
-    try {
-      const request = await agentWriteRequest(
-        {
-          id,
-          brandId,
-          title: start.title,
-          pageType: start.pageType,
-          method: start.method,
-          sourceUrl: start.page?.url ?? null,
-          bodyHtml: bodyHtml ?? '',
-          rules: startingRules(start.method, bodyHtml),
-          language,
-        },
-        describeRule,
-      );
-      started = await startAgentWriting(id, brandId, { ...request, buildBrief: true });
-    } catch (err) {
-      console.error('Failed to hand Write this to the Content Agent:', err);
-      started = { error: 'failed' };
-    }
-    if ('error' in started) {
-      CONTENT_GENERATE.failed(started.error);
+    const draftId = outcome.draftId;
+    if (outcome.kind === 'agentFailed') {
       // The draft stays in the Library, to open and start again.
       setStarting(false);
       onOpenChange(false);
-      toast.error(tStart(`agentErrors.${started.error}`), { action: openDraft });
+      toast.error(tStart(`agentErrors.${outcome.error}`), {
+        action: {
+          label: tStart('openDraft'),
+          onClick: () => router.push(contentEditorPath(draftId)),
+        },
+      });
       return;
     }
-    CONTENT_GENERATE.completed();
+    // The page couldn't be read: the agent writes a new version, and says why.
+    if (outcome.unread) {
+      toast.info(
+        t('pageUnread', { page: pagePath(outcome.unread.url), why: outcome.unread.reason }),
+        { duration: 12_000 },
+      );
+    }
+    // A long page: only its start is in the draft.
+    if (outcome.partial) {
+      toast.warning(t('pagePartial', { page: pagePath(outcome.partial) }), { duration: 12_000 });
+    }
     // As Start's Agent: the dialog stays busy until the editor shows the agent at work.
-    router.push(contentEditorPath(id));
+    router.push(contentEditorPath(draftId));
   };
 
   return (
@@ -148,6 +137,14 @@ export function WriteThisDialog({
       title={opportunity?.title}
       prompts={prompts}
       page={start?.page?.url ?? null}
+      similar={similar}
+      ownPage={ownPage?.url ?? null}
+      newPage={newPage}
+      onNewPageChange={(next) => setNewPageFor(next && opportunity ? opportunity.id : null)}
+      expandUrl={expand?.url ?? null}
+      onExpandChange={(page) =>
+        setPicked(page && opportunity ? { id: opportunity.id, page } : null)
+      }
       ready={start !== null}
       starting={starting}
       onOpenChange={close}
@@ -167,6 +164,12 @@ export function WriteThisConfirm({
   title,
   prompts,
   page,
+  similar = [],
+  ownPage = null,
+  newPage = false,
+  onNewPageChange,
+  expandUrl = null,
+  onExpandChange,
   ready = true,
   starting,
   onOpenChange,
@@ -179,6 +182,16 @@ export function WriteThisConfirm({
   prompts: number | null;
   /** The live page it suggests changes to; null for a new page. */
   page: string | null;
+  /** The brand's pages like the new page's topic, to expand one instead (similarPages). */
+  similar?: (WriteThisPage & { reason: string | null })[];
+  /** The brand's page the opportunity is on, offered against a new page on its topic. */
+  ownPage?: string | null;
+  /** A new page on the topic is picked instead of improving ownPage. */
+  newPage?: boolean;
+  onNewPageChange?: (newPage: boolean) => void;
+  /** The similar page picked to expand; null writes the new page. */
+  expandUrl?: string | null;
+  onExpandChange?: (page: WriteThisPage | null) => void;
   /** False while there is nothing to write yet. */
   ready?: boolean;
   starting: boolean;
@@ -222,6 +235,76 @@ export function WriteThisConfirm({
             </li>
           ))}
         </ol>
+        {ownPage && onNewPageChange && (
+          <div
+            role="radiogroup"
+            aria-label={t('own.label')}
+            data-slot="write-this-own"
+            className="space-y-1.5"
+          >
+            {[false, true].map((option) => (
+              <button
+                key={String(option)}
+                type="button"
+                role="radio"
+                aria-checked={option === newPage}
+                disabled={starting}
+                data-action={option ? 'content.writeThis.newOnTopic' : 'content.writeThis.improve'}
+                onClick={() => onNewPageChange(option)}
+                className={cn(
+                  'block w-full rounded-lg border px-3 py-2 text-start transition-colors hover:bg-muted/50',
+                  option === newPage && 'border-foreground ring-1 ring-inset ring-foreground',
+                )}
+              >
+                <span className="block text-sm font-medium [overflow-wrap:anywhere]">
+                  {option ? t('own.newPage') : t('own.improve', { page: pagePath(ownPage) })}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {option ? t('own.newPageHint') : t('own.improveHint')}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+        {similar.length > 0 && onExpandChange && (
+          <div data-slot="write-this-similar" className="space-y-2">
+            <div className="space-y-0.5">
+              <p className="text-sm font-medium">{t('similar.title', { count: similar.length })}</p>
+              <p className="text-xs text-muted-foreground">{t('similar.hint')}</p>
+            </div>
+            <div role="radiogroup" aria-label={t('similar.label')} className="space-y-1.5">
+              {[null, ...similar].map((option) => {
+                const checked = (option?.url ?? null) === expandUrl;
+                return (
+                  <button
+                    key={option?.url ?? 'new'}
+                    type="button"
+                    role="radio"
+                    aria-checked={checked}
+                    disabled={starting}
+                    data-action={option ? 'content.writeThis.expand' : 'content.writeThis.newPage'}
+                    onClick={() =>
+                      onExpandChange(option ? { url: option.url, title: option.title } : null)
+                    }
+                    className={cn(
+                      'block w-full rounded-lg border px-3 py-2 text-start transition-colors hover:bg-muted/50',
+                      checked && 'border-foreground ring-1 ring-inset ring-foreground',
+                    )}
+                  >
+                    <span className="block text-sm font-medium [overflow-wrap:anywhere]">
+                      {option
+                        ? t('similar.expand', { page: option.title || pagePath(option.url) })
+                        : t('similar.newPage')}
+                    </span>
+                    <span className="block text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                      {option ? option.reason || pagePath(option.url) : t('similar.newPageHint')}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         {estimate !== undefined && usage && (
           <p className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
             {t.rich(estimate >= 1 ? 'usage' : 'usageSmall', {

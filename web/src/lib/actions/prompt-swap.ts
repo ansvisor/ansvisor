@@ -65,13 +65,15 @@ type PromptRow = {
   id: string;
   text: string;
   regions: string[] | null;
+  daily_runs?: number | null;
+  tracking_frequency?: string | null;
   is_active: boolean;
   waiting_since: string | null;
   prompt_sets: { brand_id: string; brands: { organization_id: string; is_demo: boolean | null } };
 };
 
 const PROMPT_COLUMNS =
-  'id, text, regions, is_active, waiting_since, prompt_sets!inner(brand_id, brands!inner(organization_id, is_demo))';
+  'id, text, regions, daily_runs, tracking_frequency, is_active, waiting_since, prompt_sets!inner(brand_id, brands!inner(organization_id, is_demo))';
 
 const one = <T>(value: T | T[] | null | undefined): T | undefined =>
   Array.isArray(value) ? value[0] : (value ?? undefined);
@@ -133,7 +135,7 @@ export async function getSwapOptions(promptId: string): Promise<SwapOptions | { 
         id: row.id,
         text: row.text,
         brandId,
-        locations: promptLocationCount(row.regions),
+        locations: promptLocationCount(row.regions, row.daily_runs, row.tracking_frequency),
         waiting: row.waiting_since !== null,
       },
       plan: {
@@ -160,7 +162,7 @@ async function readCandidates(
   if (brands.length === 0) return [];
   const { data, error } = await supabase
     .from('prompts')
-    .select('id, text, regions, prompt_sets!inner(brand_id)')
+    .select('id, text, regions, daily_runs, tracking_frequency, prompt_sets!inner(brand_id)')
     .in(
       'prompt_sets.brand_id',
       brands.map((brand) => brand.id),
@@ -172,6 +174,8 @@ async function readCandidates(
     id: string;
     text: string;
     regions: string[] | null;
+    daily_runs?: number | null;
+    tracking_frequency?: string | null;
     prompt_sets: { brand_id: string } | { brand_id: string }[];
   }[];
   const byBrand = new Map<string, typeof rows>();
@@ -210,7 +214,7 @@ async function readCandidates(
             brandId: brand.id,
             brandName: brand.name,
             current: brand.id === currentBrandId,
-            locations: promptLocationCount(row.regions),
+            locations: promptLocationCount(row.regions, row.daily_runs, row.tracking_frequency),
             demand: tiers.get(row.id) ?? null,
             mentions: answers[row.id]?.mentionAnswers ?? 0,
             answers: answers[row.id]?.runs ?? 0,
@@ -284,11 +288,19 @@ export async function swapPrompts(waitingId: string, pauseIds: string[]): Promis
     getOrgPlan(orgId),
     getOrgLocationUsage(supabase, orgId),
   ]);
-  const freed = pauses.reduce((sum, row) => sum + promptLocationCount(row.regions), 0);
+  // Pausing weekly prompts (00659) frees a fifth of their locations, which
+  // the plan's count rounds up: only whole ones are counted as freed.
+  const freedDaily = pauses
+    .filter((row) => row.tracking_frequency !== 'weekly')
+    .reduce((sum, row) => sum + promptLocationCount(row.regions, row.daily_runs), 0);
+  const freedWeekly = pauses
+    .filter((row) => row.tracking_frequency === 'weekly')
+    .reduce((sum, row) => sum + promptLocationCount(row.regions, 1, 'weekly'), 0);
+  const freed = freedDaily + Math.floor(freedWeekly);
   const refused = locationLimitMessage(
     plan,
     usage.total - freed,
-    promptLocationCount(waiting.regions),
+    promptLocationCount(waiting.regions, waiting.daily_runs, waiting.tracking_frequency),
   );
   if (refused) return { ok: false, code: 'not_enough', error: refused };
 

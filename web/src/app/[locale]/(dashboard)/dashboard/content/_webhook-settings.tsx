@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
+import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import {
   Dialog,
   DialogContent,
@@ -13,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import {
@@ -24,18 +26,21 @@ import {
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 import { toast } from 'sonner';
+import { WebhookDeliveries } from './_webhook-deliveries';
 
 const WEBHOOK_EVENTS = [
   { value: 'opportunity.sent', label: 'eventOpportunitySent' },
   { value: 'daily_pulse.created', label: 'eventDailyPulseCreated' },
   { value: 'action_task.sent', label: 'eventActionTaskSent' },
   { value: 'content_draft.sent', label: 'eventContentDraftSent' },
+  { value: 'tracking_run.completed', label: 'eventTrackingRunCompleted' },
 ] as const;
 
-// Pages sent to the CMS (#1331) are opt-in, as in the column's default: a
-// workflow set up for opportunities doesn't expect them.
+// Pages sent to the CMS (#1331) and "data ready" are opt-in, as in the
+// column's default: a workflow set up for opportunities doesn't expect them.
+const OPT_IN_EVENTS: readonly string[] = ['content_draft.sent', 'tracking_run.completed'];
 const DEFAULT_WEBHOOK_EVENTS = WEBHOOK_EVENTS.map(({ value }) => value).filter(
-  (value) => value !== 'content_draft.sent',
+  (value) => !OPT_IN_EVENTS.includes(value),
 );
 
 interface WebhookSettingsDialogProps {
@@ -51,6 +56,8 @@ export function WebhookSettingsDialog({ open, onOpenChange, brandId }: WebhookSe
   // Save open the upgrade dialog instead.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const caughtError = useCaughtErrorText();
+  const serverError = useServerErrorText();
   // Only admins and managers save the webhook (RLS) and test it (the API):
   // a member sees it, and why it can't be changed, before pressing anything.
   const { canManage } = useUserRole();
@@ -60,6 +67,9 @@ export function WebhookSettingsDialog({ open, onOpenChange, brandId }: WebhookSe
   const [secret, setSecret] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [events, setEvents] = useState<string[]>([...DEFAULT_WEBHOOK_EVENTS]);
+  // The saved webhook's state, not the switch's: a resend goes to what is saved.
+  const [savedActive, setSavedActive] = useState(false);
+  const [tab, setTab] = useState<'settings' | 'history'>('settings');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -72,6 +82,7 @@ export function WebhookSettingsDialog({ open, onOpenChange, brandId }: WebhookSe
     if (open && brandId) {
       setLoading(true);
       setTestResult(null);
+      setTab('settings');
       getWebhookConfig(brandId)
         .then((config) => {
           if (config) {
@@ -79,11 +90,13 @@ export function WebhookSettingsDialog({ open, onOpenChange, brandId }: WebhookSe
             setSecret(config.webhookSecret || '');
             setIsActive(config.isActive);
             setEvents(config.events ?? [...DEFAULT_WEBHOOK_EVENTS]);
+            setSavedActive(config.isActive);
           } else {
             setUrl('');
             setSecret('');
             setIsActive(true);
             setEvents([...DEFAULT_WEBHOOK_EVENTS]);
+            setSavedActive(false);
           }
         })
         .catch(console.error)
@@ -112,7 +125,7 @@ export function WebhookSettingsDialog({ open, onOpenChange, brandId }: WebhookSe
       onOpenChange(false);
     } catch (err) {
       console.error('Save webhook failed:', err);
-      toast.error(t('saveError'));
+      toast.error(serverError(err, t('saveError')));
     } finally {
       setSaving(false);
     }
@@ -143,7 +156,7 @@ export function WebhookSettingsDialog({ open, onOpenChange, brandId }: WebhookSe
     } catch (err) {
       setTestResult({
         success: false,
-        message: err instanceof Error ? err.message : 'Test failed',
+        message: caughtError(err, t('testNotRun')),
       });
     } finally {
       setTesting(false);
@@ -152,7 +165,7 @@ export function WebhookSettingsDialog({ open, onOpenChange, brandId }: WebhookSe
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
@@ -163,129 +176,150 @@ export function WebhookSettingsDialog({ open, onOpenChange, brandId }: WebhookSe
             <LoadingDots size="md" label={t('loading')} className="text-muted-foreground" />
           </div>
         ) : (
-          <div className="space-y-4">
-            {readOnly && (
-              <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-                {t('readOnly')}
-              </p>
-            )}
-            <div className="space-y-2">
-              <Label htmlFor="webhook-url">{t('url')}</Label>
-              <Input
-                id="webhook-url"
-                type="url"
-                placeholder={t('urlPlaceholder')}
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                disabled={readOnly}
+          <Tabs value={tab} onValueChange={(value) => setTab(value as 'settings' | 'history')}>
+            <TabsList aria-label={t('tabsLabel')}>
+              <TabsTrigger value="settings" className="px-3">
+                {t('tabSettings')}
+              </TabsTrigger>
+              <TabsTrigger value="history" className="px-3">
+                {t('tabHistory')}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="history" className="pt-2">
+              <WebhookDeliveries
+                brandId={brandId}
+                canResend={canManage}
+                webhookActive={savedActive}
               />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="webhook-secret">{t('secret')}</Label>
-              <Input
-                id="webhook-secret"
-                type="password"
-                placeholder={t('secretPlaceholder')}
-                value={secret}
-                onChange={(e) => setSecret(e.target.value)}
-                disabled={readOnly}
-              />
-            </div>
-
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">{t('eventsTitle')}</legend>
-              <p className="text-xs text-muted-foreground">{t('eventsDescription')}</p>
-              <div className="space-y-2 rounded-md border p-3">
-                {WEBHOOK_EVENTS.map((eventOption) => (
-                  <div key={eventOption.value} className="flex items-center gap-2">
-                    <Checkbox
-                      id={`webhook-event-${eventOption.value}`}
-                      checked={events.includes(eventOption.value)}
-                      disabled={readOnly}
-                      onCheckedChange={(checked) =>
-                        setEvents((current) =>
-                          checked === true
-                            ? Array.from(new Set([...current, eventOption.value]))
-                            : current.filter((value) => value !== eventOption.value),
-                        )
-                      }
-                    />
-                    <Label
-                      htmlFor={`webhook-event-${eventOption.value}`}
-                      className="cursor-pointer font-normal"
-                    >
-                      {t(eventOption.label)}
-                    </Label>
-                  </div>
-                ))}
-              </div>
-              {events.length === 0 && (
-                <p className="text-xs text-destructive" role="alert">
-                  {t('eventRequired')}
-                </p>
-              )}
-            </fieldset>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={isActive}
-                disabled={readOnly}
-                onClick={() => setIsActive(!isActive)}
-                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                  isActive ? 'bg-primary' : 'bg-muted'
-                }`}
-              >
-                <span
-                  className={`pointer-events-none block h-3.5 w-3.5 rounded-full bg-background shadow-lg transition-transform ${
-                    isActive ? 'translate-x-4' : 'translate-x-0.5'
-                  }`}
-                />
-              </button>
-              <span className="text-sm">{isActive ? t('active') : t('inactive')}</span>
-            </div>
-
-            {testResult && (
-              <div
-                className={`flex items-center gap-2 rounded-md border p-3 text-sm ${
-                  testResult.success
-                    ? 'border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400'
-                    : 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
-                }`}
-              >
-                {testResult.success ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
-                ) : (
-                  <XCircle className="h-4 w-4 shrink-0" />
+            </TabsContent>
+            <TabsContent value="settings" className="pt-2">
+              <div className="space-y-4">
+                {readOnly && (
+                  <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
+                    {t('readOnly')}
+                  </p>
                 )}
-                {testResult.message}
-              </div>
-            )}
+                <div className="space-y-2">
+                  <Label htmlFor="webhook-url">{t('url')}</Label>
+                  <Input
+                    id="webhook-url"
+                    type="url"
+                    placeholder={t('urlPlaceholder')}
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    disabled={readOnly}
+                  />
+                </div>
 
-            <div className="flex justify-between gap-2 pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={guard(handleTest, { action: tActions('testWorkflow') })}
-                disabled={readOnly || testing || !url.trim()}
-                className="gap-2"
-              >
-                {testing && <LoadingDots />}
-                {testing ? t('testing') : t('test')}
-              </Button>
-              <Button
-                size="sm"
-                onClick={guard(handleSave, { action: tActions('saveWorkflow') })}
-                disabled={readOnly || saving || !url.trim()}
-                className="gap-2"
-              >
-                {saving && <LoadingDots />}
-                {saving ? t('saving') : t('save')}
-              </Button>
-            </div>
-          </div>
+                <div className="space-y-2">
+                  <Label htmlFor="webhook-secret">{t('secret')}</Label>
+                  <Input
+                    id="webhook-secret"
+                    type="password"
+                    placeholder={t('secretPlaceholder')}
+                    value={secret}
+                    onChange={(e) => setSecret(e.target.value)}
+                    disabled={readOnly}
+                  />
+                </div>
+
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-medium">{t('eventsTitle')}</legend>
+                  <p className="text-xs text-muted-foreground">{t('eventsDescription')}</p>
+                  <div className="space-y-2 rounded-md border p-3">
+                    {WEBHOOK_EVENTS.map((eventOption) => (
+                      <div key={eventOption.value} className="flex items-center gap-2">
+                        <Checkbox
+                          id={`webhook-event-${eventOption.value}`}
+                          checked={events.includes(eventOption.value)}
+                          disabled={readOnly}
+                          onCheckedChange={(checked) =>
+                            setEvents((current) =>
+                              checked === true
+                                ? Array.from(new Set([...current, eventOption.value]))
+                                : current.filter((value) => value !== eventOption.value),
+                            )
+                          }
+                        />
+                        <Label
+                          htmlFor={`webhook-event-${eventOption.value}`}
+                          className="cursor-pointer font-normal"
+                        >
+                          {t(eventOption.label)}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                  {events.length === 0 && (
+                    <p className="text-xs text-destructive" role="alert">
+                      {t('eventRequired')}
+                    </p>
+                  )}
+                </fieldset>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={isActive}
+                    disabled={readOnly}
+                    onClick={() => setIsActive(!isActive)}
+                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                      isActive ? 'bg-primary' : 'bg-muted'
+                    }`}
+                  >
+                    <span
+                      className={`pointer-events-none block h-3.5 w-3.5 rounded-full bg-background shadow-lg transition-transform ${
+                        isActive
+                          ? 'translate-x-4 rtl:-translate-x-4' // rtl-ok
+                          : 'translate-x-0.5 rtl:-translate-x-0.5' // rtl-ok: the thumb flips
+                      }`}
+                    />
+                  </button>
+                  <span className="text-sm">{isActive ? t('active') : t('inactive')}</span>
+                </div>
+
+                {testResult && (
+                  <div
+                    className={`flex items-center gap-2 rounded-md border p-3 text-sm ${
+                      testResult.success
+                        ? 'border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400'
+                        : 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
+                    }`}
+                  >
+                    {testResult.success ? (
+                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    ) : (
+                      <XCircle className="h-4 w-4 shrink-0" />
+                    )}
+                    {testResult.message}
+                  </div>
+                )}
+
+                <div className="flex justify-between gap-2 pt-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={guard(handleTest, { action: tActions('testWorkflow') })}
+                    disabled={readOnly || testing || !url.trim()}
+                    className="gap-2"
+                  >
+                    {testing && <LoadingDots />}
+                    {testing ? t('testing') : t('test')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={guard(handleSave, { action: tActions('saveWorkflow') })}
+                    disabled={readOnly || saving || !url.trim()}
+                    className="gap-2"
+                  >
+                    {saving && <LoadingDots />}
+                    {saving ? t('saving') : t('save')}
+                  </Button>
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
         )}
       </DialogContent>
     </Dialog>

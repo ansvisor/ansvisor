@@ -4,8 +4,8 @@ route: /dashboard/insights
 keywords: [report card, free report card, ai visibility report, report card pdf, value table, revenue scenario, report language]
 synonyms: [free audit from the website, the pdf you e-mailed me, visibility report card, free ai report, report card in french, report card in german]
 plan: all
-updated: 2026-11-11
-last_checked: 2026-11-11
+updated: 2026-11-16
+last_checked: 2026-11-16
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -46,8 +46,8 @@ The card asks each question once, on one day. In Ansvisor, your tracked prompts 
 
 ## Measure your own questions every day
 
-The card asks its questions once. To measure them every day, and questions of your own, start the free trial: add your brand in the setup wizard, then add the card's questions and yours as prompts in **Tracked Prompts**, in the same country. Starter tracks 50 prompts a day in ChatGPT and Gemini. **Visibility**, **Competitors** and **Citations** then show the same kind of figures for every day, and the **Action Center** ranks what to do next.
+The card asks its questions once. To measure them every day, and questions of your own, start the free trial and set up your brand in the wizard that follows, then add the card's questions and yours as prompts in **Tracked Prompts**, in the same country. Starter tracks 50 prompts a day in ChatGPT and Gemini. **Visibility**, **Competitors** and **Citations** then show the same kind of figures for every day, and the **Action Center** ranks what to do next.
 
 ## The value table and the revenue scenario
 
-The last page adds up the Google searches your questions' keywords get a month in your country, and prices 2%, 5% and 10% of them as AI visits at the median Google Ads cost per click of those keywords. It does so only when at least five keywords have a cost per click and the median looks plausible (up to $100 a click). When those clicks cost less than Starter, the card says so instead of claiming a saving. A revenue line appears only if you gave an average order or deal value, and its conversion rate is an assumption. Both are scenarios, not a forecast or a guarantee. **AI Referral Traffic** measures your real visits from AI answers once it's set up.
+The last page adds up the Google searches your questions' keywords get a month in your country, and prices 2%, 5% and 10% of them as AI visits at the median Google Ads cost per click of those keywords. It does so only when at least five keywords have a cost per click and the median looks plausible (up to $100 a click). When those clicks cost less than Starter, the card says so instead of claiming a saving. A revenue line appears only if you gave an average order or deal value, and its conversion rate is an assumption. Both are scenarios, not a forecast or a guarantee. **AI Traffic & Revenue** measures your real visits from AI answers once it's set up.

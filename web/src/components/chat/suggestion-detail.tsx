@@ -1,9 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Check, Inbox } from 'lucide-react';
 import { toast } from 'sonner';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { Link, useRouter } from '@/i18n/navigation';
 import { AgentAvatar } from '@/components/agentic/agent-avatar';
 import { useActionStory } from '@/components/action-center/use-action-story';
@@ -26,8 +27,9 @@ import { actionPromptCount, sentDay } from '@/lib/chat/daily-suggestions';
 import { actionPages } from '@/lib/content/action-drafts';
 import { contentEditorPath } from '@/lib/content/drafts';
 import { pagePath } from '@/lib/content/overlap';
-import { formatMonthDay } from '@/lib/format';
+import { formatMonthDay, intlLocaleOf } from '@/lib/format';
 import type { Signal } from '@/lib/signals/map';
+import { actionCode } from '@/lib/action-center/action-ref';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useChatCrumb } from './chat-crumb';
@@ -87,12 +89,13 @@ export function SuggestionDetailView({
   const tTexts = useTranslations('actionCenter.actionTexts');
   const tPriority = useTranslations('actionCenter.actionsPage.priority');
   const tPage = useTranslations('chatPage');
+  const locale = intlLocaleOf(useLocale());
   const cardId = useId();
   const { suggestion, action, pick, start, auditedAt, today } = detail;
   const closed = suggestion.closed;
-  const number = `AC-${action.actionNo}`;
+  const number = actionCode(action);
   const title = actionTexts(action, tTexts).title;
-  const sent = sentDay(suggestion.sentOn, today);
+  const sent = sentDay(suggestion.sentOn, today, locale);
   // The person's own day once their clock is known; the server's (UTC) until then.
   const day = (iso: string) => formatMonthDay(iso, now ? undefined : 'UTC');
   const pages = actionPages(action.payload);
@@ -143,7 +146,7 @@ export function SuggestionDetailView({
   const morePages = pages.length - shownPages.length;
 
   const nextCard =
-    'rounded-[14px] border bg-card px-3 py-2.5 text-left text-[13px] shadow-[0_1px_2px_rgba(10,10,10,.04)] transition-[transform,box-shadow] duration-200 ease-out outline-none [overflow-wrap:anywhere] hover:-translate-y-px hover:shadow-[0_4px_14px_rgba(10,10,10,.06)] focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:hover:translate-y-0';
+    'rounded-[14px] border bg-card px-3 py-2.5 text-start text-[13px] shadow-[0_1px_2px_rgba(10,10,10,.04)] transition-[transform,box-shadow] duration-200 ease-out outline-none [overflow-wrap:anywhere] hover:-translate-y-px hover:shadow-[0_4px_14px_rgba(10,10,10,.06)] focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:hover:translate-y-0';
   const chip =
     'inline-flex max-w-full items-center gap-1 rounded-full border bg-muted/50 px-2 py-0.5 text-xs text-foreground/80';
 
@@ -199,13 +202,13 @@ export function SuggestionDetailView({
               {closed ? (
                 <span
                   data-slot="closed"
-                  className="ml-auto rounded-full border px-2 py-0.5 text-[11px] text-muted-foreground"
+                  className="ms-auto rounded-full border px-2 py-0.5 text-[11px] text-muted-foreground"
                 >
                   {t(`card.closed.${closed}`)}
                 </span>
               ) : (
                 pick.waitingDays !== null && (
-                  <span className="ml-auto rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+                  <span className="ms-auto rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
                     {t('card.waiting', { days: pick.waitingDays })}
                   </span>
                 )
@@ -249,7 +252,7 @@ export function SuggestionDetailView({
                 <span className="text-xs text-muted-foreground">
                   {t('card.mode', { mode: modeLabel })}
                 </span>
-                <div className="ml-auto flex flex-wrap gap-2">
+                <div className="ms-auto flex flex-wrap gap-2">
                   {start && (
                     <button
                       type="button"
@@ -395,6 +398,8 @@ export function ChatSuggestion({
   const tModes = useTranslations('chatComposer.mode');
   const tReadOnly = useTranslations('readOnly.actions');
   const tDrawer = useTranslations('actionCenter.actionsPage.drawer');
+  const locale = intlLocaleOf(useLocale());
+  const serverError = useServerErrorText();
   const router = useRouter();
   const now = useNow();
   const { isLocked, openUpgrade, guard } = useUpgradeGate();
@@ -404,7 +409,7 @@ export function ChatSuggestion({
   const { suggestion, action, start } = detail;
   const brandId = suggestion.brandId;
   const brand = brands.find((b) => b.id === brandId) ?? null;
-  const number = `AC-${action.actionNo}`;
+  const number = actionCode(action);
   const title = actionTexts(action, tTexts).title;
   const route = `/dashboard/chat/inbox/${suggestion.id}`;
   const { busy, begin, end } = useOneMove();
@@ -414,7 +419,7 @@ export function ChatSuggestion({
   const opened = useRef(false);
   const firstStart = useFirstTime();
 
-  useChatCrumb(t('crumb', { date: sentDay(suggestion.sentOn, detail.today).date }));
+  useChatCrumb(t('crumb', { date: sentDay(suggestion.sentOn, detail.today, locale).date }));
 
   // The suggestion's brand on screen as the page opens, so a chat started
   // here runs on it; a brand the person picks afterwards stays theirs.
@@ -452,7 +457,7 @@ export function ChatSuggestion({
     }),
     [action],
   );
-  const { story, ready } = useActionStory(brandId, storyAction, signals);
+  const { story, ready } = useActionStory(storyAction, signals);
   const why = ready ? (story?.why ?? actionTexts(action, tTexts).description) : null;
 
   const chips = useMemo<ComposerChip[]>(
@@ -497,7 +502,7 @@ export function ChatSuggestion({
         error?: string;
       } | null;
       if (body?.code === 'subscription_inactive') openUpgrade(tReadOnly('startChat'));
-      else toast.error(body?.error ?? t('startFailed'));
+      else toast.error(serverError(body, body?.error ?? t('startFailed'), res?.status));
       return;
     }
     // The run goes on without this page: the chat picks up its stream.
@@ -520,9 +525,9 @@ export function ChatSuggestion({
       await startedDailySuggestion(suggestion.id, 'editor').catch(() => undefined);
       if (result.importFailed) toast.warning(tDrawer('task.pageNotRead'));
       router.push(contentEditorPath(result.draftId));
-    } catch {
+    } catch (err) {
       end();
-      toast.error(t('editorFailed'));
+      toast.error(serverError(err, t('editorFailed')));
     }
   }
 
@@ -542,9 +547,9 @@ export function ChatSuggestion({
       }
       toast.success(done);
       router.push(INBOX_HREF);
-    } catch {
+    } catch (err) {
       end();
-      toast.error(t('changeFailed'));
+      toast.error(serverError(err, t('changeFailed')));
     }
   }
 

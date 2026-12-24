@@ -11,6 +11,16 @@ Thank you for your interest in contributing to Ansvisor! This guide will help yo
 - **Integrations** — a CMS target for Send to CMS, an AI bot log source, a data read or an export; see [Adding an integration](docs/contributing/adding-an-integration.md).
 - **Documentation** — improve guides, fix typos, add examples.
 
+## Open in GitHub Codespaces
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ansvisor/ansvisor?quickstart=1)
+
+The fastest way to start: the repo has a Dev Container (`.devcontainer/`). A Codespace (or VS Code with the Dev Containers extension) gets Node 20, Yarn, npm and Docker, then runs `bash scripts/quickstart.sh --detach`: a local Supabase with the demo data, the web app on port 3000 and the API on port 8080. Sign in with **`demo@ansvisor.local` / `demo123`**. No API keys needed.
+
+Choose a 4-core / 16 GB machine. Signing in calls the local Supabase on port 54321 from your browser, so use VS Code (desktop) connected to the Codespace, or run `gh codespace ports forward 3000:3000 54321:54321 8080:8080` on your computer and open http://localhost:3000. After a stopped Codespace restarts, run `bash scripts/quickstart.sh --detach` again. Details: [.devcontainer/README.md](.devcontainer/README.md).
+
+For a setup on your own computer, follow the steps below.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) >= 20
@@ -190,6 +200,8 @@ We follow [GitHub Flow](https://docs.github.com/en/get-started/using-github/gith
 
 8. Wait for review, address feedback, and your PR will be merged.
 
+Dependabot opens one grouped pull request a month for GitHub Actions updates (see `.github/dependabot.yml`); review it like any other PR and check CI before merging.
+
 ### Checking for schema drift
 
 A migration that was committed but never applied leaves the database missing
@@ -204,6 +216,24 @@ It reads the repo and writes a read-only query — no credentials, no
 connection, nothing written. An empty result means no drift; any row is
 something the code expects and that database does not have. Worth running
 after applying a migration, and after pulling a batch of merged changes.
+
+### End-to-end smoke test
+
+`web/e2e/` holds a small [Playwright](https://playwright.dev/) test: it signs
+in as the demo user in a real Chromium, checks the dashboard shows the demo
+brand and opens Prompts. It runs against an app that is already up with the
+demo data, so start the quickstart first:
+
+```bash
+bash scripts/quickstart.sh --detach
+cd web
+yarn playwright install chromium   # once; the browser goes to Playwright's own cache
+yarn test:e2e                      # E2E_BASE_URL=… points it at another address
+```
+
+`yarn test` (Vitest) skips `web/e2e/`. The Quickstart workflow runs the smoke
+test after a fresh install and keeps the trace when it fails. Use roles and
+labels in selectors (`getByRole`, `getByLabel`), not CSS classes.
 
 ## Commit Messages
 

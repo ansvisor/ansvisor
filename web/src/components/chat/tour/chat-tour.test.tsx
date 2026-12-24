@@ -85,6 +85,8 @@ const panel = (enabled = true) =>
     ask: vi.fn(),
     fill: vi.fn(),
     openChat,
+    show: vi.fn(),
+    openHelp: vi.fn(),
   }) as ChatPanelState;
 
 let root: Root;

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { ArrowLeft, FileText, X } from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
@@ -59,11 +60,13 @@ import {
   type DraftMethod,
   type DraftSource,
   type DraftStartOptions,
+  type ImportedAuthor,
   type OverlapPage,
   type PageImportError,
   type PageType,
 } from '@/lib/content/drafts';
 import { DOCUMENT_ACCEPT, readDocumentFile } from '@/lib/content/import-document';
+import { pageUnreadReason } from '@/lib/content/write-this';
 import {
   overlapOptions,
   pagePath,
@@ -82,6 +85,7 @@ import {
 import { formatNumber } from '@/lib/format';
 import { frictionFlow } from '@/lib/friction-events';
 import { cn } from '@/lib/utils';
+import { actionCodeNo } from '@/lib/action-center/action-ref';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 
@@ -105,6 +109,8 @@ interface BroughtContent extends ContentSummary {
   fileName?: string;
   /** The page's address, for content read from a URL. */
   sourceUrl?: string;
+  /** Who the page read from a URL says it is by. */
+  author?: ImportedAuthor | null;
   imagesRemoved: number;
 }
 
@@ -122,6 +128,8 @@ interface StartChoice {
   bodyHtml?: string;
   /** The page the content was read from, for content brought by URL. */
   sourceUrl?: string;
+  /** Who that page says it is by: the draft's author. */
+  pageAuthor?: ImportedAuthor | null;
   pageType: PageType;
   detectedFrom: DetectedFrom;
   /** The person picked the type from the chips; otherwise it follows the page. */
@@ -152,6 +160,12 @@ export type DialogPreset = (
       method: 'create' | 'optimize';
       page?: { url: string; title: string | null } | null;
     }
+  /**
+   * From a playbook step: how the page starts (write a new one, or optimize
+   * one), and the page type Start opens on when the site type has it, kept
+   * over what the title or content reads as.
+   */
+  | { kind: 'start'; method: 'create' | 'optimize'; pageType?: PageType }
 ) & {
   /** Opened to assign the work (the Plan's "Assign to…"): Start chooses Team. */
   who?: 'team';
@@ -212,6 +226,7 @@ export function NewContentDialog({
   // Open editor do too.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const serverError = useServerErrorText();
 
   const [options, setOptions] = useState<DraftStartOptions | null>(null);
   const [optionsFailed, setOptionsFailed] = useState(false);
@@ -274,9 +289,20 @@ export function NewContentDialog({
   // to optimize is picked once, when its read lands. A pick of the person's
   // own, or a retry, leaves the choice to them.
   const optimizeOnce = useRef(false);
+  // A playbook step's page type: Start opens on it, as if picked.
+  const presetType = useRef<PageType | null>(null);
   useEffect(() => {
     if (!open || !preset || presetApplied.current) return;
     if (preset.who === 'team') setWho('team');
+    if (preset.kind === 'start') {
+      presetApplied.current = true;
+      setMethod(preset.method);
+      presetType.current =
+        preset.pageType && SITE_PAGE_TYPES[siteType].includes(preset.pageType)
+          ? preset.pageType
+          : null;
+      return;
+    }
     if (preset.kind === 'page') {
       presetApplied.current = true;
       setMethod('optimize');
@@ -311,11 +337,17 @@ export function NewContentDialog({
   // source.
   const startSource = start?.source;
   const overlapKey = startSource && startSource.kind !== 'content' ? sourceKey(startSource) : null;
+  // The source as it was when its key changed: read once per source (and per
+  // Try again), never again because Start's object was rebuilt (content test
+  // 2026-11-19: one Try again sent five reads).
+  const sourceRef = useRef(startSource);
+  sourceRef.current = startSource;
   useEffect(() => {
-    if (!startSource || startSource.kind === 'content') return;
-    const key = sourceKey(startSource);
+    const source = sourceRef.current;
+    if (!overlapKey || !source || source.kind === 'content') return;
+    const key = overlapKey;
     let cancelled = false;
-    getContentOverlap(brandId, startSource)
+    getContentOverlap(brandId, source)
       .then((overlap) => {
         if (cancelled) return;
         setOverlapRead({ key, overlap, failed: false });
@@ -332,10 +364,11 @@ export function NewContentDialog({
     return () => {
       cancelled = true;
     };
-  }, [brandId, startSource, siteType, overlapAttempt]);
+  }, [brandId, overlapKey, siteType, overlapAttempt]);
 
   const reset = () => {
     presetApplied.current = false;
+    presetType.current = null;
     optimizeOnce.current = false;
     setMethod('create');
     setKind('opportunity');
@@ -361,8 +394,15 @@ export function NewContentDialog({
     : kind === 'opportunity'
       ? options.opportunities.map((o) => opportunityItem(o, siteType))
       : kind === 'prompt'
-        ? // A prompt the brand is already named in or cited for needs no new page.
-          options.prompts.filter((p) => !p.seen).map((p) => ({ value: p.id, label: p.text }))
+        ? // A prompt the brand is already named in or cited for comes last,
+          // marked: it rarely needs a new page, but the choice is the person's.
+          [...options.prompts.filter((p) => !p.seen), ...options.prompts.filter((p) => p.seen)].map(
+            (p) => ({
+              value: p.id,
+              label: p.text,
+              ...(p.seen ? { meta: t('sources.prompt.seenMeta') } : {}),
+            }),
+          )
         : options.topics.map((topic) => ({
             value: topic.id,
             label: topic.name,
@@ -372,7 +412,12 @@ export function NewContentDialog({
   const bring = (
     incoming: string,
     imagesRemoved: number,
-    origin: { fileName?: string; sourceUrl?: string; title?: string } = {},
+    origin: {
+      fileName?: string;
+      sourceUrl?: string;
+      title?: string;
+      author?: ImportedAuthor | null;
+    } = {},
   ) => {
     // One H1 per page, its title, whichever way the page comes in.
     const html = oneH1Html(incoming);
@@ -397,9 +442,16 @@ export function NewContentDialog({
         return;
       }
       const cleaned = cleanHtml(read.page.html, { keepImages: true });
+      // A long page: only its start is brought in.
+      if (read.page.partial) {
+        toast.warning(t('start.pagePartial', { page: pagePath(read.page.url) }), {
+          duration: 12_000,
+        });
+      }
       bring(cleaned.html, cleaned.imagesRemoved, {
         sourceUrl: read.page.url,
         title: read.page.title,
+        author: read.page.author,
       });
     } finally {
       setReading(false);
@@ -448,13 +500,15 @@ export function NewContentDialog({
   const startFrom = (item: PickerItem, from: SourceKind, page?: OverlapPage) => {
     const title = item.pageTitle ?? item.label;
     const type = startPageType({ title }, siteType);
-    const newPageType = item.pageType
-      ? { pageType: item.pageType, detectedFrom: 'opportunity' as const, picked: false }
-      : {
-          pageType: type.pageType,
-          detectedFrom: type.detected ? ('title' as const) : null,
-          picked: false,
-        };
+    const newPageType = presetType.current
+      ? { pageType: presetType.current, detectedFrom: null, picked: true }
+      : item.pageType
+        ? { pageType: item.pageType, detectedFrom: 'opportunity' as const, picked: false }
+        : {
+            pageType: type.pageType,
+            detectedFrom: type.detected ? ('title' as const) : null,
+            picked: false,
+          };
     const next: StartChoice = {
       method: 'create',
       title,
@@ -481,17 +535,24 @@ export function NewContentDialog({
       { title: brought.title, html: brought.html, url: sourceUrl },
       siteType,
     );
-    const newPageType = {
-      pageType: type.pageType,
-      detectedFrom: type.detected ? (sourceUrl ? ('page' as const) : ('content' as const)) : null,
-      picked: false,
-    };
+    const newPageType = presetType.current
+      ? { pageType: presetType.current, detectedFrom: null, picked: true }
+      : {
+          pageType: type.pageType,
+          detectedFrom: type.detected
+            ? sourceUrl
+              ? ('page' as const)
+              : ('content' as const)
+            : null,
+          picked: false,
+        };
     setStart({
       method,
       title: brought.title,
       source: { kind: 'content' },
       bodyHtml: brought.html,
       sourceUrl,
+      pageAuthor: 'author' in brought ? brought.author : undefined,
       ...newPageType,
       newPageType,
       choice: { kind: 'create' },
@@ -509,31 +570,48 @@ export function NewContentDialog({
     CONTENT_GENERATE.started();
     try {
       // An existing page Start chose to optimize brings its live text; if it
-      // can't be read, the draft starts with its title, and says so.
+      // can't be read, the draft starts with its title, and says so. The
+      // agent has nothing to suggest changes to then: it writes a new
+      // version of the page instead.
       let bodyHtml = start.bodyHtml;
+      let pageAuthor = existing ? undefined : start.pageAuthor;
+      let method = startMethod;
       if (existing) {
         const read = await importContentPage(brandId, existing.url);
-        if ('page' in read) bodyHtml = cleanHtml(read.page.html, { keepImages: true }).html;
-        else {
+        if ('page' in read) {
+          bodyHtml = cleanHtml(read.page.html, { keepImages: true }).html;
+          pageAuthor = read.page.author;
+          if (read.page.partial) {
+            toast.warning(t('start.pagePartial', { page: pagePath(existing.url) }), {
+              duration: 12_000,
+            });
+          }
+        } else {
           bodyHtml = undefined;
-          toast.warning(t('start.pageUnread', { page: pagePath(existing.url) }));
+          const page = pagePath(existing.url);
+          const why = pageUnreadReason(read.error, read.status);
+          if (who === 'agent') {
+            method = 'create';
+            toast.info(t('start.pageUnreadAgent', { page, why }), { duration: 12_000 });
+          } else toast.warning(t('start.pageUnread', { page }));
         }
       }
       const id = await createContentDraft(brandId, {
-        method: startMethod,
+        method,
         title: startTitle,
         pageType: start.pageType,
         typePicked: start.picked,
         source: start.source,
         bodyHtml,
         sourceUrl: existing?.url ?? start.sourceUrl,
+        pageAuthor,
       });
       if (who === 'team') {
         await sendToTeam(id);
         return;
       }
       if (who === 'agent') {
-        await sendToAgent(id, bodyHtml);
+        await sendToAgent(id, bodyHtml, method);
         return;
       }
       CONTENT_GENERATE.completed();
@@ -541,7 +619,7 @@ export function NewContentDialog({
     } catch (err) {
       console.error('Failed to start a draft:', err);
       CONTENT_GENERATE.failed();
-      toast.error(t('start.failed'));
+      toast.error(serverError(err, t('start.failed')));
       setOpening(false);
     }
   };
@@ -553,7 +631,7 @@ export function NewContentDialog({
    * dialog stays until it does. It stays in the Library as a draft if it
    * can't start.
    */
-  const sendToAgent = async (id: string, bodyHtml: string | undefined) => {
+  const sendToAgent = async (id: string, bodyHtml: string | undefined, method: DraftMethod) => {
     const openDraft = {
       label: t('start.openDraft'),
       onClick: () => router.push(contentEditorPath(id)),
@@ -566,11 +644,11 @@ export function NewContentDialog({
           brandId,
           title: startTitle,
           pageType: start?.pageType ?? null,
-          method: startMethod,
+          method,
           sourceUrl: existing?.url ?? start?.sourceUrl ?? null,
           bodyHtml: bodyHtml ?? '',
           // As the draft started: a page brought in aims at its own length.
-          rules: startingRules(startMethod, bodyHtml),
+          rules: startingRules(method, bodyHtml),
           language: brandLanguage,
         },
         describeRule,
@@ -620,7 +698,7 @@ export function NewContentDialog({
     }
     CONTENT_GENERATE.completed();
     toast.success(t('start.sent'), {
-      description: t('start.sentDescription', { number: sent.actionNo }),
+      description: t('start.sentDescription', { number: actionCodeNo(sent) }),
       duration: 10_000,
       action: {
         label: t('start.openAction'),
@@ -642,7 +720,7 @@ export function NewContentDialog({
         {start ? (
           <>
             <DialogHeader>
-              <DialogTitle className="truncate pr-8" title={startTitle}>
+              <DialogTitle className="truncate pe-8" title={startTitle}>
                 {t(startMethod === 'create' ? 'start.titleCreate' : 'start.titleOptimize', {
                   title: startTitle || t('start.untitled'),
                 })}
@@ -709,7 +787,7 @@ export function NewContentDialog({
                     aria-checked={who === value}
                     onClick={() => setWho(value)}
                     className={cn(
-                      'flex items-start gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors hover:bg-muted/50',
+                      'flex items-start gap-2 rounded-xl border px-3 py-2.5 text-start transition-colors hover:bg-muted/50',
                       who === value && 'border-foreground ring-1 ring-inset ring-foreground',
                     )}
                   >
@@ -812,7 +890,7 @@ export function NewContentDialog({
                   aria-checked={method === value}
                   onClick={() => setMethod(value)}
                   className={cn(
-                    'rounded-xl border px-3 py-2.5 text-left transition-colors hover:bg-muted/50',
+                    'rounded-xl border px-3 py-2.5 text-start transition-colors hover:bg-muted/50',
                     method === value && 'border-foreground ring-1 ring-inset ring-foreground',
                   )}
                 >
@@ -866,7 +944,7 @@ export function NewContentDialog({
                       title={picked?.label}
                     >
                       {options ? (
-                        <span className="min-w-0 flex-1 truncate text-left">
+                        <span className="min-w-0 flex-1 truncate text-start">
                           <ComboboxValue placeholder={t(`sources.${kind}.placeholder`)} />
                         </span>
                       ) : (
@@ -879,12 +957,7 @@ export function NewContentDialog({
                     <ComboboxContent>
                       <ComboboxInput placeholder={t(`sources.${kind}.search`)} />
                       <ComboboxList>
-                        <ComboboxEmpty>
-                          {/* "All seen" only when nothing is left to list, not on a search miss. */}
-                          {kind === 'prompt' && items.length === 0 && options?.promptsSeen
-                            ? t('sources.prompt.allSeen')
-                            : t(`sources.${kind}.empty`)}
-                        </ComboboxEmpty>
+                        <ComboboxEmpty>{t(`sources.${kind}.empty`)}</ComboboxEmpty>
                         <ComboboxCollection>
                           {(item: PickerItem) => (
                             <ComboboxItem key={item.value} value={item} title={item.label}>
@@ -1179,7 +1252,7 @@ function OverlapCheck({
             aria-checked={chosen}
             onClick={() => onChoose(option.choice)}
             className={cn(
-              'flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors hover:bg-muted/50',
+              'flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-start transition-colors hover:bg-muted/50',
               chosen && 'border-foreground ring-1 ring-inset ring-foreground',
             )}
           >
@@ -1228,34 +1301,32 @@ function OverlapCheck({
                 <table className="mt-2 w-full table-fixed text-xs">
                   <thead className="text-[11px] tracking-wide whitespace-nowrap text-muted-foreground uppercase">
                     <tr>
-                      <th className="py-1 text-left font-medium">{t('columns.page')}</th>
-                      <th className="w-28 py-1 pl-3 text-right font-medium">
+                      <th className="py-1 text-start font-medium">{t('columns.page')}</th>
+                      <th className="w-28 py-1 ps-3 text-end font-medium">
                         {t('columns.prompts')}
                       </th>
-                      <th className="w-28 py-1 pl-3 text-right font-medium">
+                      <th className="w-28 py-1 ps-3 text-end font-medium">
                         {t('columns.citations')}
                       </th>
-                      <th className="w-24 py-1 pl-3 text-right font-medium">
-                        {t('columns.google')}
-                      </th>
+                      <th className="w-24 py-1 ps-3 text-end font-medium">{t('columns.google')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {shown.map((page) => (
                       <tr key={page.url} className="border-t">
-                        <td className="truncate py-1.5 pr-2" title={page.url}>
+                        <td className="truncate py-1.5 pe-2" title={page.url}>
                           {pagePath(page.url)}
                         </td>
-                        <td className="py-1.5 pl-3 text-right tabular-nums">
+                        <td className="py-1.5 ps-3 text-end tabular-nums">
                           {t('promptsValue', {
                             count: page.promptsInCommon,
                             total: overlap.totalPrompts,
                           })}
                         </td>
-                        <td className="py-1.5 pl-3 text-right tabular-nums">
+                        <td className="py-1.5 ps-3 text-end tabular-nums">
                           {formatNumber(page.citations)}
                         </td>
-                        <td className="py-1.5 pl-3 text-right tabular-nums">
+                        <td className="py-1.5 ps-3 text-end tabular-nums">
                           {page.gscPosition == null ? '—' : `#${Math.round(page.gscPosition)}`}
                         </td>
                       </tr>

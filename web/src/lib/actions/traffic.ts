@@ -12,6 +12,23 @@ import { getSuggestionSourceStates, type SourceState } from '@/lib/actions/integ
 import { readSnippet } from '@/lib/traffic-snippet';
 import { isPlatformSurface, type PlatformSurface } from '@/lib/traffic-platforms';
 import { NO_TOPICS } from '@/lib/topics-required';
+import {
+  parseAiValue,
+  wonDealsOf,
+  type TrafficAiValue,
+  type WonDeals,
+} from '@/lib/traffic-ai-value';
+import { LEDGER_LIMIT, markThankYouPages, parseAiLedger, type AiLedger } from '@/lib/ai-ledger';
+import {
+  CHANGE_REVENUE_DAYS,
+  CHANGE_REVENUE_LIMIT,
+  parseChangeRevenue,
+  type AiChangeRevenue,
+} from '@/lib/ai-ledger-changes';
+import { getOrgPlan } from '@/lib/guards/plan-guard';
+import { hasFeature } from '@/config/plans';
+import { coveringDayWindow, deltaDayWindows, type DayWindow } from '@/lib/insights-windows';
+import { computeAiVisibilityScore } from '@/lib/visibility-score';
 
 export interface TrafficDateWindow {
   dateFrom?: string;
@@ -462,7 +479,7 @@ export async function getTrafficLogs(
     dateTo?: string;
   },
 ): Promise<{ logs: TrafficLog[]; total: number; pageviews: number }> {
-  const supabase = await createClient();
+  const supabase = await dbClient();
   const limit = opts?.limit ?? 20;
   const offset = opts?.offset ?? 0;
   const platform = opts?.platform;
@@ -782,7 +799,10 @@ export async function sendTrafficPagesToActionCenter(
   window: TrafficDateWindow | undefined,
   pages: string[],
   reason: TrafficPagesReason,
-): Promise<{ actionId: string; actionNo: number; created: boolean } | { error: string }> {
+): Promise<
+  | { actionId: string; actionNo: number; brandNo?: number | null; created: boolean }
+  | { error: string; code?: string; status?: number }
+> {
   const supabase = await createClient();
   const {
     data: { session },
@@ -802,7 +822,12 @@ export async function sendTrafficPagesToActionCenter(
   // Returned, not thrown: a thrown error's message is masked in production.
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    return { error: body.details || body.error || `Server error: ${res.status}` };
+    return {
+      error: body.details || body.error || `Server error: ${res.status}`,
+      // The stable code too, for the browser to say it in the person's language (LOC-008).
+      ...(typeof body.code === 'string' ? { code: body.code } : {}),
+      status: res.status,
+    };
   }
   return res.json();
 }
@@ -959,7 +984,7 @@ export async function getTrafficConversions(
   window: TrafficDateWindow | undefined,
   { limit = 10 }: { limit?: number } = {},
 ): Promise<TrafficConversions> {
-  const supabase = await createClient();
+  const supabase = await dbClient();
   const { from, to } = resolveTrafficWindow(window);
   const inRange = await readConversions(
     supabase,
@@ -1030,7 +1055,7 @@ export async function getTrafficAiPipeline(
   brandId: string,
   window: TrafficDateWindow | undefined,
 ): Promise<TrafficAiPipeline | null> {
-  const supabase = await createClient();
+  const supabase = await dbClient();
   const { from, to } = resolveTrafficWindow(window);
   const { data, error } = await supabase.rpc('brand_ai_pipeline', {
     p_brand_id: brandId,
@@ -1085,6 +1110,152 @@ export async function getTrafficAiPipeline(
   };
 }
 
+/**
+ * AI Traffic › Revenue ledger (00612): the orders, forms and deals AI
+ * assistants brought in the page's range, the newest first, each with the
+ * last change shipped on its page, and the totals per currency against the
+ * period before (lib/ai-ledger.ts). HubSpot's deals are the plan's
+ * crm_integrations, as the AI-sourced pipeline below it: the plan is read
+ * here and decides whether the function reads them. The records thank-you
+ * pages counted (00616) read as theirs. Null for a brand the person can't
+ * see.
+ */
+export async function getTrafficLedger(
+  brandId: string,
+  window: TrafficDateWindow | undefined,
+  { limit = LEDGER_LIMIT }: { limit?: number } = {},
+): Promise<AiLedger | null> {
+  const supabase = await dbClient();
+  const { data: brand, error: brandError } = await supabase
+    .from('brands')
+    .select('organization_id')
+    .eq('id', brandId)
+    .maybeSingle();
+  if (brandError) throw new Error(brandError.message);
+  if (!brand?.organization_id) return null;
+  const deals = hasFeature(
+    await getOrgPlan(brand.organization_id as string, supabase),
+    'crm_integrations',
+  );
+  const { from, to } = resolveTrafficWindow(window);
+  const { data, error } = await supabase.rpc('ai_revenue_ledger', {
+    p_brand_id: brandId,
+    p_since: from ?? null,
+    p_until: to ?? null,
+    p_deals: deals,
+    p_limit: limit,
+  });
+  if (error) throw new Error(error.message);
+  const ledger = parseAiLedger(data);
+  if (!ledger?.entries.some((e) => e.source === 'snippet')) return ledger;
+  // The snippet's records thank-you pages counted (00616), by their ids: the newest of the
+  // range, as many as the ledger lists, through the conversions index.
+  let pages = supabase
+    .from('ai_traffic_events')
+    .select('id')
+    .eq('brand_id', brandId)
+    .eq('kind', 'conversion')
+    .eq('origin', 'page');
+  if (from) pages = pages.gte('occurred_at', from);
+  if (to) pages = pages.lt('occurred_at', to);
+  const { data: pageRows, error: pagesError } = await pages
+    .order('occurred_at', { ascending: false })
+    .limit(limit);
+  // Without them the records read as the snippet's, as they are.
+  if (pagesError) console.error('[traffic] thank-you page records read failed', pagesError);
+  return markThankYouPages(ledger, new Set((pagesError ? [] : (pageRows ?? [])).map((r) => r.id)));
+}
+
+/**
+ * Revenue ledger › AI revenue on changed pages (00620): the changes the
+ * Proof Engine logged with a page address in the last 90 days, each with the
+ * AI orders, forms and deals on its page in the 30 days before it went live
+ * and the 30 days after it (lib/ai-ledger-changes.ts). The page's date range
+ * doesn't apply: the windows are the change's own. HubSpot's deals are the
+ * plan's crm_integrations, as the ledger's. Null for a brand the person
+ * can't see.
+ */
+export async function getTrafficChangeRevenue(brandId: string): Promise<AiChangeRevenue | null> {
+  const supabase = await dbClient();
+  const { data: brand, error: brandError } = await supabase
+    .from('brands')
+    .select('organization_id')
+    .eq('id', brandId)
+    .maybeSingle();
+  if (brandError) throw new Error(brandError.message);
+  if (!brand?.organization_id) return null;
+  const deals = hasFeature(
+    await getOrgPlan(brand.organization_id as string, supabase),
+    'crm_integrations',
+  );
+  const { data, error } = await supabase.rpc('ai_revenue_by_change', {
+    p_brand_id: brandId,
+    p_shipped_from: new Date(Date.now() - CHANGE_REVENUE_DAYS * 86_400_000).toISOString(),
+    p_deals: deals,
+    p_limit: CHANGE_REVENUE_LIMIT,
+  });
+  if (error) throw new Error(error.message);
+  return parseChangeRevenue(data);
+}
+
+/** The Revenue ledger's first step: the brand's AI visibility score for the range. */
+export interface TrafficVisibility {
+  /** 0–100, one decimal: the Visibility page's AI visibility score. */
+  score: number;
+  /** In points against as many days before; null for all time, or without answers then. */
+  change: number | null;
+}
+
+/**
+ * The first step of the Revenue ledger's strip, from score to revenue: the
+ * brand's AI visibility score over the whole UTC days the range touches, and
+ * its change against as many days before. Read from the daily rollups, as
+ * Portfolio reads a week (ai_visibility_aggregates_daily), with the score's
+ * own formula; as the person, so RLS decides the brand. Null without answers
+ * in the range: the strip then leaves the step out.
+ */
+export async function getTrafficVisibility(
+  brandId: string,
+  window: TrafficDateWindow | undefined,
+): Promise<TrafficVisibility | null> {
+  const supabase = await dbClient();
+  const { from, to } = resolveTrafficWindow(window);
+  const days = coveringDayWindow(from, to ?? new Date().toISOString());
+  if (!days) return null;
+  const scoreOf = async (d: DayWindow) => {
+    const { data, error } = await supabase.rpc('ai_visibility_aggregates_daily', {
+      p_brand_id: brandId,
+      p_day_from: d.dayFrom,
+      p_day_to: d.dayTo,
+    });
+    if (error) throw new Error(error.message);
+    const row = (data ?? {}) as {
+      answers?: number;
+      mention_answers?: number;
+      citation_answers?: number;
+      position_factor?: number | null;
+    };
+    return computeAiVisibilityScore({
+      answers: Number(row.answers ?? 0),
+      mentionAnswers: Number(row.mention_answers ?? 0),
+      citationAnswers: Number(row.citation_answers ?? 0),
+      positionFactor:
+        row.position_factor === null || row.position_factor === undefined
+          ? null
+          : Number(row.position_factor),
+    });
+  };
+  const [score, before] = await Promise.all([
+    scoreOf(days),
+    days.dayFrom ? scoreOf(deltaDayWindows(days).prev) : null,
+  ]);
+  if (score === null) return null;
+  return {
+    score,
+    change: before === null ? null : Math.round((score - before) * 10) / 10,
+  };
+}
+
 /** Analytics' engagement figures for one group of sessions (AT-005). */
 export interface TrafficEngagement {
   sessions: number;
@@ -1121,6 +1292,55 @@ export interface TrafficGoogleTotals {
     /** The same-length period before; null for all time. */
     prevClicks: number | null;
   } | null;
+  /**
+   * What AI visits are worth (00570), for the first card and the section
+   * under the cards: only when asked for (`value`).
+   */
+  value?: TrafficAiValue | null;
+  /**
+   * HubSpot's AI-sourced deals won in the range, read with the value on a
+   * plan with crm_integrations; null with none, or when the read failed.
+   */
+  wonDeals?: WonDeals | null;
+}
+
+/** The most won deals the first card's line sums. */
+const WON_DEALS_LIMIT = 2000;
+
+/**
+ * HubSpot's AI-sourced deals closed won on the range's days (00520), as the
+ * Revenue ledger reads them: only on a plan with crm_integrations. A brand
+ * that never connected HubSpot has none, so this costs one small read. Null
+ * with none; errors are logged and read as none, as the AI value's are.
+ */
+async function readWonDeals(
+  supabase: Awaited<ReturnType<typeof dbClient>>,
+  brandId: string,
+  since: string | null,
+  until: string,
+): Promise<WonDeals | null> {
+  const { data: brand, error: brandError } = await supabase
+    .from('brands')
+    .select('organization_id')
+    .eq('id', brandId)
+    .maybeSingle();
+  if (brandError || !brand?.organization_id) return null;
+  const plan = await getOrgPlan(brand.organization_id as string, supabase);
+  if (!hasFeature(plan, 'crm_integrations')) return null;
+  const end = new Date(Date.parse(`${until}T00:00:00Z`) + 86_400_000).toISOString();
+  let query = supabase
+    .from('hubspot_ai_deals')
+    .select('amount, currency')
+    .eq('brand_id', brandId)
+    .eq('is_won', true)
+    .lt('close_date', end);
+  if (since) query = query.gte('close_date', `${since}T00:00:00.000Z`);
+  const { data, error } = await query.limit(WON_DEALS_LIMIT);
+  if (error) {
+    console.error('[traffic] won deals read failed', error.message);
+    return null;
+  }
+  return wonDealsOf(data ?? []);
 }
 
 export async function getTrafficGoogleTotals(
@@ -1135,6 +1355,10 @@ export async function getTrafficGoogleTotals(
      * late (spec §3.01). Null reads the range as it is.
      */
     gscLatestDays: number | null;
+    /** Also what AI visits are worth: revenue, conversions, by day, assistant and page. */
+    value?: boolean;
+    /** Landing pages the value lists (default 10). */
+    valuePages?: number;
   },
 ): Promise<TrafficGoogleTotals> {
   const supabase = await dbClient();
@@ -1144,7 +1368,7 @@ export async function getTrafficGoogleTotals(
   const shift = (day: string, days: number) =>
     new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
-  const [ga, gsc] = await Promise.all([
+  const [ga, gsc, value, wonDeals] = await Promise.all([
     opts.ga
       ? supabase
           .rpc('ga_traffic_totals', { p_brand_id: brandId, p_since: since, p_until: until })
@@ -1160,9 +1384,25 @@ export async function getTrafficGoogleTotals(
           })
           .single()
       : null,
+    // In the same request as the totals, so the card and the section add no
+    // read. Without Analytics too: the snippet's and Shopify's orders count.
+    opts.value
+      ? supabase.rpc('ga_ai_value', {
+          p_brand_id: brandId,
+          p_since: since,
+          p_until: until,
+          p_limit: opts.valuePages ?? 10,
+        })
+      : null,
+    // HubSpot's won deals, for a line on the same card: never added to revenue.
+    opts.value ? readWonDeals(supabase, brandId, since, until).catch(() => null) : null,
   ]);
   if (ga?.error) throw new Error(ga.error.message);
   if (gsc?.error) throw new Error(gsc.error.message);
+  // The AI value read is extra: if it fails (ga_ai_value not applied yet,
+  // 00570, or a slow read), the first card shows "—" and the rest of the
+  // Google totals still load.
+  if (value?.error) console.error('[traffic] ga_ai_value read failed', value.error.message);
 
   const gaRow = ga?.data;
   const gscRow = gsc?.data;
@@ -1191,6 +1431,8 @@ export async function getTrafficGoogleTotals(
           prevClicks: gscRow.prev_clicks === null ? null : Number(gscRow.prev_clicks) || 0,
         }
       : null,
+    ...(value ? { value: value.error ? null : parseAiValue(value.data) } : {}),
+    ...(opts.value ? { wonDeals } : {}),
   };
 }
 
@@ -1280,7 +1522,7 @@ export async function getTrafficGooglePages(
   window: TrafficDateWindow | undefined,
   { limit = 10 }: { limit?: number } = {},
 ): Promise<TrafficGooglePages> {
-  const supabase = await createClient();
+  const supabase = await dbClient();
   const { from, to } = resolveTrafficWindow(window);
   const { since, until } = googlePagesWindow(from, to);
 
@@ -1445,7 +1687,7 @@ export async function getTrafficBots(
   window: TrafficDateWindow | undefined,
   { limit = 10 }: { limit?: number } = {},
 ): Promise<TrafficBots> {
-  const supabase = await createClient();
+  const supabase = await dbClient();
   const { from, to } = resolveTrafficWindow(window);
   const { data, error } = await supabase.rpc('ai_bot_report', {
     p_brand_id: brandId,

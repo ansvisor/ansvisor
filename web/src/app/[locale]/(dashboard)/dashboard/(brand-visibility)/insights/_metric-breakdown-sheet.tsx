@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useCaughtErrorText } from '@/hooks/use-server-error';
 import { TrendingDown, TrendingUp, Minus, AlertTriangle } from 'lucide-react';
 import {
   Sheet,
@@ -26,19 +27,16 @@ import {
   type InsightsBreakdown,
 } from '@/lib/insights-breakdown';
 import { sortBreakdownRowsForDisplay } from './breakdown-display';
+import { AnswersTab } from './_answers-tab';
 
-/** The panel's tabs: each kind of slice it lists. */
-export type BreakdownTab = 'prompts' | 'platforms' | 'topics';
+/** The panel's tabs: each kind of slice it lists, and the answers behind the number. */
+export type BreakdownTab = 'prompts' | 'platforms' | 'topics' | 'answers';
 
-const METRIC_TITLE: Record<BreakdownMetric, string> = {
-  mentions: 'Mentions',
-  visibility: 'Visibility',
-};
+type SheetT = ReturnType<typeof useTranslations<'insights.breakdownSheet'>>;
 
-const METRIC_UNIT: Record<BreakdownMetric, string> = {
-  mentions: '',
-  visibility: ' pts',
-};
+/** The unit after a metric's value: " pts" for Visibility, none for counts. */
+const unitOf = (metric: BreakdownMetric, t: SheetT) =>
+  metric === 'visibility' ? ` ${t('pts')}` : '';
 
 interface Props {
   brandId: string | null;
@@ -58,7 +56,9 @@ export function MetricBreakdownSheet({
   initialTab,
 }: Props) {
   const open = Boolean(brandId && metric);
+  const t = useTranslations('insights.breakdownSheet');
   const locale = useLocale();
+  const caughtError = useCaughtErrorText();
   const [data, setData] = useState<InsightsBreakdown | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export function MetricBreakdownSheet({
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load breakdown');
+          setError(caughtError(err, t('loadFailed')));
         }
       })
       .finally(() => {
@@ -96,21 +96,19 @@ export function MetricBreakdownSheet({
     };
     // filtersKey is the stable dependency; `filters` is intentionally omitted.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, brandId, metric, filtersKey, locale]);
-
-  const title = metric ? METRIC_TITLE[metric] : '';
+  }, [open, brandId, metric, filtersKey, locale, caughtError, t]);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
         <SheetHeader className="border-b px-5 py-4">
-          <SheetTitle className="text-base">{title} Breakdown</SheetTitle>
+          <SheetTitle className="text-base">{metric ? t('title', { metric }) : ''}</SheetTitle>
           <SheetDescription className="text-xs">
             {!data
-              ? 'Comparing the selected window with the previous equal-length window.'
+              ? t('compareHint')
               : data.windowDays === null
-                ? 'All time. There is no earlier period of the same length to compare.'
-                : `Last ${data.windowDays} day${data.windowDays !== 1 ? 's' : ''} vs previous ${data.windowDays} day${data.windowDays !== 1 ? 's' : ''}`}
+                ? t('allTimeHint')
+                : t('lastVsPrevious', { days: data.windowDays })}
           </SheetDescription>
         </SheetHeader>
 
@@ -125,7 +123,13 @@ export function MetricBreakdownSheet({
           )}
 
           {!loading && !error && data && metric && (
-            <BreakdownBody data={data} metric={metric} initialTab={initialTab} />
+            <BreakdownBody
+              data={data}
+              metric={metric}
+              initialTab={initialTab}
+              brandId={brandId!}
+              filters={filters}
+            />
           )}
         </div>
       </SheetContent>
@@ -150,18 +154,24 @@ function BreakdownBody({
   data,
   metric,
   initialTab,
+  brandId,
+  filters,
 }: {
   data: InsightsBreakdown;
   metric: BreakdownMetric;
   initialTab?: BreakdownTab;
+  brandId: string;
+  filters?: BreakdownFilters;
 }) {
   const [tab, setTab] = useState<BreakdownTab>(initialTab ?? 'prompts');
+  const t = useTranslations('insights.breakdownSheet');
   const f = numberFormat(useLocale());
   const samePrompts = data.comparison?.basis === 'same';
   const newCount = data.comparison?.newPrompts ?? 0;
 
   const pickRows = () =>
     tab === 'prompts' ? data.byPrompt : tab === 'platforms' ? data.byPlatform : data.byTopic;
+  const sliceKind = tab === 'answers' ? 'prompts' : tab;
 
   return (
     <div className="space-y-4">
@@ -170,37 +180,34 @@ function BreakdownBody({
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-xs uppercase tracking-wide text-muted-foreground">
-              {data.windowDays === null ? 'All time' : `Current ${data.windowDays}d`}
+              {data.windowDays === null ? t('allTime') : t('current', { days: data.windowDays })}
             </div>
             <div className="text-2xl font-semibold tabular-nums">
               {formatValue(data.curTotal, metric, f)}
-              <span className="text-sm font-normal text-muted-foreground">
-                {METRIC_UNIT[metric]}
-              </span>
+              <span className="text-sm font-normal text-muted-foreground">{unitOf(metric, t)}</span>
             </div>
             {data.windowDays !== null && (
               <div className="text-xs text-muted-foreground">
                 {samePrompts && data.comparison!.samePrompts === 0 ? (
-                  'No prompt was answered in both periods'
+                  t('noSamePrompt')
                 ) : samePrompts ? (
                   <>
-                    Same {data.comparison!.samePrompts}{' '}
-                    {data.comparison!.samePrompts === 1 ? 'prompt' : 'prompts'}:{' '}
+                    {t('samePrompts', { count: data.comparison!.samePrompts })}{' '}
                     <span className="tabular-nums">
                       {data.prevTotal === null ? '—' : formatValue(data.prevTotal, metric, f)} →{' '}
                       {formatValue(data.comparedCur, metric, f)}
-                      {METRIC_UNIT[metric]}
+                      {unitOf(metric, t)}
                     </span>
                   </>
                 ) : (
                   <>
-                    vs previous{' '}
+                    {t('vsPrevious')}{' '}
                     {data.prevTotal === null ? (
-                      'no data'
+                      t('noData')
                     ) : (
                       <span className="tabular-nums">
                         {formatValue(data.prevTotal, metric, f)}
-                        {METRIC_UNIT[metric]}
+                        {unitOf(metric, t)}
                       </span>
                     )}
                   </>
@@ -216,8 +223,8 @@ function BreakdownBody({
         {newCount > 0 && (
           <div className="mt-2 border-t pt-2 text-xs text-muted-foreground">
             {samePrompts
-              ? `Not counted in the change: ${newCount} new ${newCount === 1 ? 'prompt' : 'prompts'} this period.`
-              : `The change includes ${newCount} new ${newCount === 1 ? 'prompt' : 'prompts'} added this period.`}
+              ? t('newNotCounted', { count: newCount })
+              : t('newIncluded', { count: newCount })}
           </div>
         )}
       </div>
@@ -226,32 +233,37 @@ function BreakdownBody({
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
         <TabsList className="w-full">
           <TabsTrigger value="prompts">
-            Prompts
-            <Badge variant="secondary" className="ml-1.5 h-5 px-1.5 text-[10px]">
+            {t('tabs.prompts')}
+            <Badge variant="secondary" className="ms-1.5 h-5 px-1.5 text-[10px]">
               {data.byPrompt.length}
             </Badge>
           </TabsTrigger>
           <TabsTrigger value="platforms">
-            Platforms
-            <Badge variant="secondary" className="ml-1.5 h-5 px-1.5 text-[10px]">
+            {t('tabs.platforms')}
+            <Badge variant="secondary" className="ms-1.5 h-5 px-1.5 text-[10px]">
               {data.byPlatform.length}
             </Badge>
           </TabsTrigger>
           <TabsTrigger value="topics">
-            Topics
-            <Badge variant="secondary" className="ml-1.5 h-5 px-1.5 text-[10px]">
+            {t('tabs.topics')}
+            <Badge variant="secondary" className="ms-1.5 h-5 px-1.5 text-[10px]">
               {data.byTopic.length}
             </Badge>
           </TabsTrigger>
+          <TabsTrigger value="answers">{t('tabs.answers')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value={tab} className="mt-3">
-          <BreakdownTable
-            rows={pickRows()}
-            metric={metric}
-            kind={tab}
-            comparable={data.windowDays !== null}
-          />
+          {tab === 'answers' ? (
+            <AnswersTab brandId={brandId} metric={metric} filters={filters} />
+          ) : (
+            <BreakdownTable
+              rows={pickRows()}
+              metric={metric}
+              kind={sliceKind}
+              comparable={data.windowDays !== null}
+            />
+          )}
         </TabsContent>
       </Tabs>
     </div>
@@ -259,6 +271,7 @@ function BreakdownBody({
 }
 
 function RootCauseSummary({ data, metric }: { data: InsightsBreakdown; metric: BreakdownMetric }) {
+  const t = useTranslations('insights.breakdownSheet');
   const f = numberFormat(useLocale());
   const isDrop = (data.delta ?? 0) < 0;
   const topPrompt = pickDriver(data.byPrompt, data.delta);
@@ -272,19 +285,22 @@ function RootCauseSummary({ data, metric }: { data: InsightsBreakdown; metric: B
 
   return (
     <div className="mt-2 text-xs text-muted-foreground leading-relaxed">
-      {isDrop ? 'Biggest drop' : 'Biggest gain'}:{' '}
+      {t('biggest', { direction: isDrop ? 'down' : 'up' })}{' '}
       <Link
         href={`/dashboard/prompts/${topPrompt.id}`}
         className="font-medium text-foreground underline-offset-2 hover:underline"
       >
         &quot;{truncate(topPrompt.label, 60)}&quot;
       </Link>{' '}
-      {formatContribution(topPrompt, metric, f)}.
+      {formatContribution(topPrompt, metric, f, t)}.
       {topPlatform && (
         <>
           {' '}
-          Top platform {isDrop ? 'drop' : 'gain'}: {topPlatform.label}{' '}
-          {formatContribution(topPlatform, metric, f)}.
+          {t('topPlatform', {
+            direction: isDrop ? 'down' : 'up',
+            platform: topPlatform.label,
+          })}{' '}
+          {formatContribution(topPlatform, metric, f, t)}.
         </>
       )}
     </div>
@@ -304,13 +320,10 @@ function BreakdownTable({
   comparable: boolean;
 }) {
   const t = useTranslations('insights.breakdown');
+  const tSheet = useTranslations('insights.breakdownSheet');
   const f = numberFormat(useLocale());
   if (rows.length === 0) {
-    return (
-      <div className="py-10 text-center text-sm text-muted-foreground">
-        No data in this window yet.
-      </div>
-    );
+    return <div className="py-10 text-center text-sm text-muted-foreground">{tSheet('empty')}</div>;
   }
 
   return (
@@ -318,10 +331,14 @@ function BreakdownTable({
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b bg-muted/40 text-[11px] uppercase tracking-wide text-muted-foreground">
-            <th className="text-left font-medium px-3 py-2">Name</th>
-            {comparable && <th className="text-right font-medium px-2 py-2 w-16">Prev</th>}
-            <th className="text-right font-medium px-2 py-2 w-16">Cur</th>
-            {comparable && <th className="text-right font-medium px-2 py-2 w-24">Change</th>}
+            <th className="text-start font-medium px-3 py-2">{tSheet('columns.name')}</th>
+            {comparable && (
+              <th className="text-end font-medium px-2 py-2 w-16">{tSheet('columns.prev')}</th>
+            )}
+            <th className="text-end font-medium px-2 py-2 w-16">{tSheet('columns.cur')}</th>
+            {comparable && (
+              <th className="text-end font-medium px-2 py-2 w-24">{tSheet('columns.change')}</th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -345,7 +362,7 @@ function BreakdownTable({
               {/* A window without answers for the row is "No data", never a 0
                   to change from; a score on under 20 answers is a low sample (VIS-005). */}
               {comparable && (
-                <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
+                <td className="px-2 py-2 text-end tabular-nums text-muted-foreground">
                   {r.prev === null ? (
                     '—'
                   ) : r.prevRuns === 0 ? (
@@ -357,7 +374,7 @@ function BreakdownTable({
               )}
               <td
                 className={cn(
-                  'px-2 py-2 text-right tabular-nums',
+                  'px-2 py-2 text-end tabular-nums',
                   r.curRuns === 0 && 'text-muted-foreground',
                 )}
               >
@@ -368,7 +385,7 @@ function BreakdownTable({
                 )}
               </td>
               {comparable && (
-                <td className="px-2 py-2 text-right">
+                <td className="px-2 py-2 text-end">
                   {r.prevRuns === 0 || r.curRuns === 0 ? (
                     <span className="text-xs text-muted-foreground">—</span>
                   ) : metric === 'visibility' &&
@@ -398,6 +415,7 @@ function DeltaPill({
   metric: BreakdownMetric;
   big?: boolean;
 }) {
+  const t = useTranslations('insights.breakdownSheet');
   const f = numberFormat(useLocale());
   if (delta === 0) {
     return (
@@ -424,7 +442,7 @@ function DeltaPill({
   const primary = showPct
     ? `${sign}${f.percent(Math.abs(deltaPct))}`
     : metric === 'visibility'
-      ? `${sign}${f.number(Math.abs(delta))} pts`
+      ? t('signedPts', { value: `${sign}${f.number(Math.abs(delta))}` })
       : `${sign}${f.number(Math.abs(delta))}`;
   const secondary = showPct ? `${sign}${f.number(Math.abs(delta))}` : null;
 
@@ -451,18 +469,21 @@ function formatValue(value: number, metric: BreakdownMetric, f: NumberFormat): s
   return f.number(metric === 'visibility' ? Math.round(value * 10) / 10 : value);
 }
 
-function formatContribution(row: BreakdownRow, metric: BreakdownMetric, f: NumberFormat): string {
+function formatContribution(
+  row: BreakdownRow,
+  metric: BreakdownMetric,
+  f: NumberFormat,
+  t: SheetT,
+): string {
   const delta = row.delta ?? 0;
-  const isLoss = delta < 0;
+  const direction = delta < 0 ? 'down' : 'up';
   const abs = Math.abs(delta);
 
   if (metric === 'visibility') {
-    const verb = isLoss ? 'dropped' : 'rose';
-    return `${verb} ${f.number(Math.round(abs * 10) / 10)} pts`;
+    return t('contributionPts', { direction, value: f.number(Math.round(abs * 10) / 10) });
   }
 
-  const verb = isLoss ? 'lost' : 'gained';
-  const core = `${verb} ${f.number(abs)} mention${abs !== 1 ? 's' : ''}`;
+  const core = t('contributionMentions', { direction, count: abs });
   if (row.deltaPct === null) return core;
   const sign = row.deltaPct < 0 ? '−' : '+';
   return `${core} (${sign}${f.percent(Math.abs(row.deltaPct))})`;

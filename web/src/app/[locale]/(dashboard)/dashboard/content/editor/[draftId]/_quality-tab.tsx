@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -21,7 +21,12 @@ import {
 import type { QualityTodo } from '@/lib/content/quality-todos';
 import type { AiCheck } from '@/lib/content/page-read';
 import type { Readability } from '@/lib/content/readability';
-import { SITE_TRUST_PATH, siteTrustMissing, type SiteTrust } from '@/lib/content/site-trust';
+import {
+  SITE_TRUST_PATH,
+  siteTrustMissing,
+  siteTrustOutOf,
+  type SiteTrust,
+} from '@/lib/content/site-trust';
 import { CATALOG_SETTINGS_PATH } from '@/lib/content/feed-match';
 import { cn } from '@/lib/utils';
 import {
@@ -63,6 +68,8 @@ export interface QualityRead {
   readability: Readability | null;
   /** E-E-A-T from the author, or null before the authors are read. */
   eeat: Score<EeatCheckId> | null;
+  /** No author yet: E-E-A-T asks for one instead of showing a 0 (eeatAwaitsAuthor). */
+  eeatAwaitsAuthor?: boolean;
   /** Trust from the page's figures and links, its score null until a figure or a dated source is read. */
   trust: TrustRead | null;
   /** The page's author, or null for the organization byline. */
@@ -148,7 +155,6 @@ export function QualityTab({
   handOff = null,
   onConfirmAuthor,
   onChangeType,
-  auditEstimate = null,
 }: {
   quality: QualityRead;
   /**
@@ -156,8 +162,6 @@ export function QualityTab({
    * marked a moment, Quality open already or not (editor test 2026-11-03).
    */
   focusRequest?: { to: QualityFocus; n: number } | null;
-  /** Site Audit's estimate of the page (customer priorities item 9), under the scores. */
-  auditEstimate?: ReactNode;
   /** Opens the header's page type menu: the checks and weights follow the type (CE-052). */
   onChangeType?: () => void;
   /** Scrolls the draft to a passage and marks it. */
@@ -198,7 +202,11 @@ export function QualityTab({
   const { readability, eeat, trust, siteTrust, weightsFor } = quality;
   const siteMissing = siteTrust ? siteTrustMissing(siteTrust) : [];
   const scores: { name: ScoreName; score: number | null; empty: string }[] = [
-    { name: 'eeat', score: eeat?.score ?? null, empty: t('notScored') },
+    // Only the author's checks to score: it waits for one rather than showing a 0.
+    quality.eeatAwaitsAuthor &&
+    (eeat?.checks ?? []).every((c) => c.id === 'byline' || c.id === 'authorBio')
+      ? { name: 'eeat', score: null, empty: t('needsAuthor') }
+      : { name: 'eeat', score: eeat?.score ?? null, empty: t('notScored') },
     { name: 'trust', score: trust?.score ?? null, empty: t('notScored') },
     { name: 'readability', score: readability?.score ?? null, empty: t('tooShortShort') },
   ];
@@ -268,7 +276,6 @@ export function QualityTab({
             )}
           </p>
         )}
-        {auditEstimate}
         {quality.feed && (
           <p className="text-xs text-muted-foreground">
             {t(`feed.${quality.feed}`)}
@@ -351,7 +358,7 @@ export function QualityTab({
                     <p className="font-medium [overflow-wrap:anywhere]">
                       {s.line}
                       {s.ai && (
-                        <span className="ml-1.5 inline-block rounded border px-1 align-middle text-[10.5px] font-normal text-muted-foreground">
+                        <span className="ms-1.5 inline-block rounded border px-1 align-middle text-[10.5px] font-normal text-muted-foreground">
                           {t('aiCheck')}
                         </span>
                       )}
@@ -430,7 +437,9 @@ export function QualityTab({
           aria-label={t('site.label')}
           className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t pt-3 text-xs"
         >
-          <span className="font-medium">{t('site.score', { score: siteTrust.score })}</span>
+          <span className="font-medium">
+            {t('site.score', { score: siteTrust.score, outOf: siteTrustOutOf(siteTrust) })}
+          </span>
           {siteMissing.length > 0 && (
             <span className="min-w-0 text-muted-foreground [overflow-wrap:anywhere]">
               <span aria-hidden>· </span>
@@ -442,7 +451,7 @@ export function QualityTab({
           {siteMissing.length > 0 && (
             <Link
               href={SITE_TRUST_PATH}
-              className="ml-auto font-medium text-foreground underline-offset-2 hover:underline"
+              className="ms-auto font-medium text-foreground underline-offset-2 hover:underline"
             >
               {t('site.fix')}
             </Link>

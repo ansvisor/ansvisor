@@ -107,7 +107,7 @@ describe('AiUsageBanner', () => {
     );
     expect(container.firstElementChild!.className).toContain('bg-red-50');
     expect(links()).toEqual([
-      ['Get more AI usage', '/dashboard/settings/billing'],
+      ['Get more AI usage', '/dashboard/settings/billing#plan-add-ons'],
       ['Use your own key', '/dashboard/settings/ai-providers'],
     ]);
   });
@@ -119,7 +119,7 @@ describe('AiUsageBanner', () => {
     expect(container.textContent).toContain(
       "You've used this month's AI limit. AI features stop until Nov 20; Chat keeps working only where it runs on your workspace's own AI key.",
     );
-    expect(links()).toEqual([['Get more AI usage', '/dashboard/settings/billing']]);
+    expect(links()).toEqual([['Get more AI usage', '/dashboard/settings/billing#plan-add-ons']]);
 
     state.usage = usage({
       plan: 'enterprise',
@@ -199,5 +199,41 @@ describe('AiUsageBanner', () => {
       "You've used this month's AI limit. AI features stop until it resets; Agent Chat on your own AI key keeps working. To get more AI usage or use your own key, ask an admin of your workspace.",
     );
     expect(links()).toEqual([]);
+  });
+});
+
+describe('AiUsageBanner: the team’s AI share (00673)', () => {
+  const team = (percentUsed: number) => ({ name: 'EMEA', sharePct: 20, percentUsed });
+
+  it('shows nothing below 80% of the share', async () => {
+    state.usage = usage({ percentUsed: 30, team: team(79.9) });
+    await render();
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('warns in amber from 80% of the share, with where an Admin changes it', async () => {
+    state.usage = usage({ percentUsed: 30, team: team(85) });
+    await render();
+    expect(container.textContent).toContain(
+      'Your team (EMEA) has used 85% of its AI share this month.',
+    );
+    expect(container.firstElementChild!.className).toContain('bg-amber-50');
+    expect(links()).toEqual([['Change share', '/dashboard/settings/roles-access?view=teams']]);
+  });
+
+  it('says in red once used up, and tells other members to ask an Admin', async () => {
+    state.usage = usage({ percentUsed: 30, team: team(100) });
+    await render('analyst');
+    expect(container.textContent).toContain(
+      'Your team (EMEA) has used its AI share for this month. Your AI features pause until Nov 20; tracking goes on. To raise it, ask an Admin of your workspace.',
+    );
+    expect(container.firstElementChild!.className).toContain('bg-red-50');
+    expect(links()).toEqual([]);
+  });
+
+  it('leaves the workspace’s banner first', async () => {
+    state.usage = usage({ percentUsed: 100, team: team(100) });
+    await render();
+    expect(container.textContent).not.toContain('Your team');
   });
 });

@@ -28,6 +28,11 @@ let positionsNull = false;
 let jsonRpcMissing = false;
 /** The brand read is the organization's demo brand (00380). */
 let brandIsDemo = false;
+// Tracked Prompts' stored 30 days (00630): what prompt_summaries_30d_read and
+// prompt_summaries_live return, and how each was called.
+let storedSummaries: Record<string, unknown> | null = null;
+let liveSummaryRows: Record<string, unknown>[] = [];
+let summaryCalls: { fn: string; args?: Record<string, unknown> }[] = [];
 /** The position RPC calls, and whether any asked for a slice. */
 let positionCalls: { fn: string; ranged: boolean }[] = [];
 /** The brand's organization, as its row embeds it for the Positions column's plan. */
@@ -37,8 +42,22 @@ let brandReadError: string | null = null;
 /** When set, each heavy read takes a moment, counted while it runs. */
 let slowReads: { running: number; most: number } | null = null;
 /** The prompts a bulk location change reads, and what it writes back. */
-let bulkRows: { id: string; regions: string[]; is_active: boolean }[] = [];
+let bulkRows: {
+  id: string;
+  regions: string[];
+  is_active: boolean;
+  tags?: string[];
+  platforms?: string[];
+  waiting_platforms?: string[];
+  models?: string[];
+}[] = [];
+/** Slots in use per platform, as org_platform_slot_usage answers (00564). */
+let slotUsageRows: { platform: string; slots: number }[] = [];
+const capacity = vi.hoisted(() => ({ settleSlots: vi.fn() }));
+vi.mock('@/lib/prompt-capacity', () => capacity);
 let appliedLocations: unknown[] = [];
+/** Ids whose tag writes RLS turns away: the update matches no row. */
+let blockedTagWrites = new Set<string>();
 const slowRead = async <T>(read: () => T | Promise<T>): Promise<T> => {
   if (!slowReads) return read();
   const reads = slowReads;
@@ -51,6 +70,21 @@ const slowRead = async <T>(read: () => T | Promise<T>): Promise<T> => {
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/actions/volumes', () => ({ getPromptVolumes: vi.fn() }));
 vi.mock('@/lib/actions/tracking', () => ({ getPromptVisibilitySummaries: vi.fn() }));
+// What the table's first read brings besides the rows (getPromptsPageData).
+const extras = vi.hoisted(() => ({
+  readBrandImprovingActions: vi.fn(),
+  readUnansweredPromptIds: vi.fn(),
+  getPromptTableViews: vi.fn(),
+}));
+vi.mock('@/lib/improving-actions', () => ({
+  readBrandImprovingActions: extras.readBrandImprovingActions,
+}));
+vi.mock('@/lib/prompts-without-answers', () => ({
+  readUnansweredPromptIds: extras.readUnansweredPromptIds,
+}));
+vi.mock('@/lib/actions/prompt-table-views', () => ({
+  getPromptTableViews: extras.getPromptTableViews,
+}));
 
 vi.mock('@/lib/guards/plan-guard', () => ({
   getOrgPlan: vi.fn(async () => plan),
@@ -66,7 +100,10 @@ vi.mock('@/lib/supabase/server', () => ({
     rpc: (fn: string, args?: { p_date_to?: string; p_updates?: unknown[] }) => {
       const call = { fn, ranged: false };
       if (fn.startsWith('prompt_position_summaries')) positionCalls.push(call);
+      if (fn.startsWith('prompt_summaries_')) summaryCalls.push({ fn, args });
       const result = () => {
+        if (fn === 'prompt_summaries_30d_read') return { data: storedSummaries, error: null };
+        if (fn === 'prompt_summaries_live') return { data: liveSummaryRows, error: null };
         if (fn === 'prompt_position_summaries_json' && jsonRpcMissing) {
           return {
             data: null,
@@ -82,6 +119,7 @@ vi.mock('@/lib/supabase/server', () => ({
         if (fn === 'prompt_position_summaries') {
           return { data: positionData.slice(0, 1000), error: null };
         }
+        if (fn === 'org_platform_slot_usage') return { data: slotUsageRows, error: null };
         if (fn === 'apply_prompt_locations') {
           appliedLocations.push(args?.p_updates);
           return { data: args?.p_updates?.length ?? 0, error: null };
@@ -105,13 +143,36 @@ vi.mock('@/lib/supabase/server', () => ({
     },
     from: (table: string) => ({
       select: () => ({
-        in: async () => ({
-          data: bulkRows.map((row) => ({
-            ...row,
-            prompt_sets: { brands: { organization_id: 'org-1' } },
-          })),
-          error: null,
-        }),
+        in: (column: string, ids: string[]) => {
+          // getPromptSets reads the sets' prompts on their own, a page at a time.
+          if (table === 'prompts' && column === 'prompt_set_id') {
+            const rows = (promptSetRows as { id: string; prompts?: unknown[] }[])
+              .filter((set) => ids.includes(set.id))
+              .flatMap((set) =>
+                (set.prompts ?? []).map((row) => ({
+                  ...(row as object),
+                  prompt_set_id: set.id,
+                })),
+              );
+            const page = {
+              order: () => page,
+              range: async (from: number, to: number) => ({
+                data: rows.slice(from, to + 1),
+                error: null,
+              }),
+            };
+            return page;
+          }
+          return Promise.resolve({
+            data: bulkRows
+              .filter((row) => ids.includes(row.id))
+              .map((row) => ({
+                ...row,
+                prompt_sets: { brands: { organization_id: 'org-1' } },
+              })),
+            error: null,
+          });
+        },
         eq: () => ({
           order: async () =>
             table === 'prompt_sets'
@@ -136,13 +197,24 @@ vi.mock('@/lib/supabase/server', () => ({
       update: (payload: Record<string, unknown>) => {
         writes.push(payload);
         return {
-          eq: () => ({
-            select: () => ({
-              single: async () => ({
-                data: { id: 'p1', ...promptRow, ...payload },
+          eq: (_column: string, value: string) => ({
+            // .select().single() reads the row back; .select('id'), awaited,
+            // is how bulkUpdatePromptTags counts what RLS let through.
+            select: (columns?: string) => {
+              const single = async () => ({
+                data: { id: value, ...promptRow, ...payload },
                 error: null,
-              }),
-            }),
+              });
+              if (columns !== 'id') return { single };
+              return {
+                single,
+                then: (resolve: (v: unknown) => unknown) =>
+                  resolve({
+                    data: blockedTagWrites.has(value) ? [] : [{ id: value }],
+                    error: null,
+                  }),
+              };
+            },
           }),
         };
       },
@@ -151,7 +223,9 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 
 const {
+  bulkUpdatePromptPlatforms,
   bulkUpdatePromptLocations,
+  bulkUpdatePromptTags,
   getPromptLocationMatrix,
   getPromptsPageData,
   setPromptActive,
@@ -189,11 +263,11 @@ describe('setPromptActive', () => {
     const result = await setPromptActive('p1', true);
 
     expect(result).toMatchObject({ prompt: { id: 'p1', isActive: true } });
-    // Resuming also ends any wait for a spot (00535's check refuses an active waiting prompt).
+    // Resuming also ends any wait (plan full) (00535's check refuses an active waiting prompt).
     expect(writes).toEqual([{ is_active: true, waiting_since: null }]);
   });
 
-  it('tracks a prompt waiting for a spot once there is room, ending its wait', async () => {
+  it('tracks a prompt waiting (plan full) once there is room, ending its wait', async () => {
     promptRow = { regions: ['US'], is_active: false };
     usedLocations = 49;
 
@@ -245,7 +319,7 @@ describe('setPromptActive', () => {
 
     const result = await setPromptActive('p1', true);
 
-    expect(result).toEqual({ error: 'Prompt not found' });
+    expect(result).toEqual({ error: 'Prompt not found', code: 'not_found' });
     expect(writes).toEqual([]);
   });
 
@@ -255,7 +329,10 @@ describe('setPromptActive', () => {
 
     const result = await setPromptActive('p1', true);
 
-    expect(result).toEqual({ error: "Couldn't check your plan's prompt limit. Please try again." });
+    expect(result).toEqual({
+      error: "Couldn't check your plan's prompt locations. Try again.",
+      code: 'limit_check_failed',
+    });
     expect(writes).toEqual([]);
   });
 });
@@ -310,8 +387,159 @@ describe('bulkUpdatePromptLocations (PROMPT-015)', () => {
   it('still refuses to add one, and writes nothing', async () => {
     const result = await bulkUpdatePromptLocations(['p1'], 'add', ['TR~ATLANTIS', 'DE']);
 
-    expect(result).toEqual({ error: 'Unknown location code: TR~ATLANTIS' });
+    expect(result).toEqual({
+      error: 'Unknown location code: TR~ATLANTIS',
+      code: 'unknown_location',
+      values: { codes: 'TR~ATLANTIS', count: 1 },
+    });
     expect(appliedLocations).toEqual([]);
+  });
+});
+
+describe('bulkUpdatePromptTags (#2378)', () => {
+  beforeEach(() => {
+    writes = [];
+    blockedTagWrites = new Set();
+    bulkRows = [
+      { id: 'p1', regions: ['US'], is_active: true, tags: ['campaign-x'] },
+      { id: 'p2', regions: ['US'], is_active: true, tags: ['campaign-x', 'bottom-funnel'] },
+      {
+        id: 'p3',
+        regions: ['US'],
+        is_active: true,
+        tags: Array.from({ length: 10 }, (_, i) => `t${i + 1}`),
+      },
+    ];
+  });
+
+  it('adds the missing tags only, and skips a prompt at the cap', async () => {
+    const result = await bulkUpdatePromptTags(['p1', 'p2', 'p3'], 'add', ['priority']);
+
+    expect(result).toEqual({ updated: 2, unchanged: 0, blocked: 1 });
+    expect(writes).toEqual([
+      { tags: ['campaign-x', 'priority'] },
+      { tags: ['campaign-x', 'bottom-funnel', 'priority'] },
+    ]);
+  });
+
+  it('takes tags off, counting prompts without them as unchanged', async () => {
+    const result = await bulkUpdatePromptTags(['p1', 'p2'], 'remove', ['campaign-x']);
+
+    expect(result).toEqual({ updated: 2, unchanged: 0, blocked: 0 });
+    expect(writes).toEqual([{ tags: [] }, { tags: ['bottom-funnel'] }]);
+  });
+
+  it('writes nothing when every prompt already has the tags', async () => {
+    const result = await bulkUpdatePromptTags(['p1', 'p2'], 'add', ['campaign-x']);
+
+    expect(result).toEqual({ updated: 0, unchanged: 2, blocked: 0 });
+    expect(writes).toEqual([]);
+  });
+
+  it('refuses an empty tag list before reading anything', async () => {
+    const result = await bulkUpdatePromptTags(['p1'], 'add', ['  ', '']);
+
+    expect(result).toEqual({ error: 'Enter at least one tag.', code: 'no_tag' });
+    expect(writes).toEqual([]);
+  });
+
+  it('counts only the rows the write actually changed when RLS blocks one', async () => {
+    blockedTagWrites = new Set(['p2']);
+
+    const result = await bulkUpdatePromptTags(['p1', 'p2'], 'add', ['priority']);
+
+    // Both updates are attempted; the count is what the database applied.
+    expect(writes).toHaveLength(2);
+    expect(result).toEqual({ updated: 1, unchanged: 0, blocked: 0 });
+  });
+
+  it('reports zero updated when RLS turns every write away, not a silent success', async () => {
+    blockedTagWrites = new Set(['p1', 'p2']);
+
+    const result = await bulkUpdatePromptTags(['p1', 'p2'], 'remove', ['campaign-x']);
+
+    expect(writes).toHaveLength(2);
+    expect(result).toEqual({ updated: 0, unchanged: 0, blocked: 0 });
+  });
+});
+
+describe('bulkUpdatePromptPlatforms (00564)', () => {
+  // Growth with 300 Claude slots bought: ChatGPT 250, Claude 300, Grok none.
+  const growthWithClaude = (): Plan => ({
+    ...PLANS.growth,
+    slots: {
+      'chatgpt-web': 250,
+      'gemini-web': 250,
+      'google-aio': 250,
+      'google-aimode': 250,
+      'copilot-web': 250,
+      'claude-web': 300,
+    },
+  });
+
+  beforeEach(() => {
+    writes = [];
+    blockedTagWrites = new Set();
+    capacity.settleSlots.mockClear();
+    plan = growthWithClaude();
+    slotUsageRows = [{ platform: 'claude-web', slots: 296 }];
+    bulkRows = [
+      { id: 'p1', regions: ['US', 'GB'], is_active: true, platforms: ['chatgpt-web'] },
+      {
+        id: 'p2',
+        regions: ['US'],
+        is_active: true,
+        platforms: ['chatgpt-web'],
+        waiting_platforms: ['claude-web'],
+      },
+    ];
+  });
+
+  it('adds a platform with free slots, runs a waiting one again, and settles', async () => {
+    const result = await bulkUpdatePromptPlatforms(['p1', 'p2'], 'add', ['claude-web']);
+
+    expect(result).toEqual({ updated: 2, unchanged: 0, blocked: 0 });
+    expect(writes).toEqual([
+      { platforms: ['chatgpt-web', 'claude-web'], waiting_platforms: [] },
+      { platforms: ['chatgpt-web', 'claude-web'], waiting_platforms: [] },
+    ]);
+    expect(capacity.settleSlots).toHaveBeenCalled();
+  });
+
+  it('refuses the whole change when a platform has too few free slots', async () => {
+    slotUsageRows = [{ platform: 'claude-web', slots: 298 }];
+    const result = await bulkUpdatePromptPlatforms(['p1', 'p2'], 'add', ['claude-web']);
+
+    expect(result).toMatchObject({ code: 'slots' });
+    expect('error' in result && result.error).toContain('Claude needs 3 slots and has 2 free.');
+    expect(writes).toEqual([]);
+  });
+
+  it('refuses a platform the plan has no slots for', async () => {
+    const result = await bulkUpdatePromptPlatforms(['p1'], 'add', ['grok-web']);
+
+    expect(result).toMatchObject({ code: 'plan_limit' });
+    expect(writes).toEqual([]);
+  });
+
+  it('removes a platform, never leaving a prompt with nothing to run', async () => {
+    bulkRows = [
+      { id: 'p1', regions: ['US'], is_active: true, platforms: ['chatgpt-web', 'claude-web'] },
+      { id: 'p2', regions: ['US'], is_active: true, platforms: ['claude-web'] },
+    ];
+    const result = await bulkUpdatePromptPlatforms(['p1', 'p2'], 'remove', ['claude-web']);
+
+    expect(result).toEqual({ updated: 1, unchanged: 0, blocked: 1 });
+    expect(writes).toEqual([{ platforms: ['chatgpt-web'], waiting_platforms: [] }]);
+    expect(capacity.settleSlots).not.toHaveBeenCalled();
+  });
+
+  it('takes no unknown platform and no ChatGPT Shopping', async () => {
+    const result = await bulkUpdatePromptPlatforms(['p1'], 'add', [
+      'chatgpt-shopping',
+      'not-a-platform',
+    ]);
+    expect(result).toEqual({ error: 'Select at least one platform.', code: 'no_platform' });
   });
 });
 
@@ -360,10 +588,77 @@ describe('getPromptsPageData', () => {
     positionsNull = false;
     jsonRpcMissing = false;
     positionCalls = [];
+    storedSummaries = null;
+    liveSummaryRows = [];
+    summaryCalls = [];
     vi.mocked(getPromptVolumes).mockResolvedValue({ volumes: [], quota: {} as VolumeQuota });
     vi.mocked(getPromptVisibilitySummaries).mockResolvedValue({});
+    extras.readBrandImprovingActions.mockReset().mockResolvedValue(new Map());
+    extras.readUnansweredPromptIds.mockReset().mockResolvedValue([]);
+    extras.getPromptTableViews.mockReset().mockResolvedValue({ mine: null, brand: null });
     // The location quota fails here (no brand row), which the page also absorbs.
     vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  const AC12 = { actionId: 'a12', actionNo: 1497, brandNo: 12, avgBefore: null, avgAfter: null };
+  const VIEW = { order: ['topic'], hidden: [] };
+
+  it('brings the Improve links with the rows, and the rest only when asked', async () => {
+    extras.readBrandImprovingActions.mockResolvedValue(new Map([['p1', AC12]]));
+    const page = await getPromptsPageData('b1');
+
+    expect(page.improving).toEqual({ p1: AC12 });
+    expect(extras.readBrandImprovingActions).toHaveBeenCalledWith(expect.anything(), 'b1');
+    expect(page).not.toHaveProperty('withoutAnswers');
+    expect(page).not.toHaveProperty('tableViews');
+    expect(extras.readUnansweredPromptIds).not.toHaveBeenCalled();
+    expect(extras.getPromptTableViews).not.toHaveBeenCalled();
+    // The volumes, as before, unless left out.
+    expect(getPromptVolumes).toHaveBeenCalledOnce();
+  });
+
+  it("reads the columns and Track now's prompts in the same round, on request", async () => {
+    extras.readUnansweredPromptIds.mockResolvedValue(['p1']);
+    extras.getPromptTableViews.mockResolvedValue({ mine: VIEW, brand: null });
+    const page = await getPromptsPageData('b1', { first: true, withoutAnswers: true });
+
+    expect(page.withoutAnswers).toEqual(['p1']);
+    expect(page.tableViews).toEqual({ mine: VIEW, brand: null });
+    expect(extras.getPromptTableViews).toHaveBeenCalledWith('b1');
+  });
+
+  it('reads the stage a prompt was written for, and no other value (00610)', async () => {
+    const [p1] = promptSetRows[0].prompts as Record<string, unknown>[];
+    (promptSetRows[0].prompts as Record<string, unknown>[]).push(
+      { ...p1, id: 'p2', funnel_stage: 'choose' },
+      { ...p1, id: 'p3', funnel_stage: 'bogus' },
+    );
+    const page = await getPromptsPageData('b1');
+    const prompts = page.promptSets[0].prompts;
+    // p1: a database before 00610 has no column at all.
+    expect(prompts.map((p) => p.funnelStage)).toEqual([undefined, 'choose', undefined]);
+  });
+
+  it('leaves the volumes out with volumes: false, without calling the volumes API', async () => {
+    const page = await getPromptsPageData('b1', { volumes: false });
+
+    expect(getPromptVolumes).not.toHaveBeenCalled();
+    expect(page.volumes).toEqual([]);
+    expect(page.quota).toBeNull();
+    expect(page.volumesDegraded).toBe(false);
+    expect(page.promptSets[0].prompts.map((p) => p.id)).toEqual(['p1']);
+  });
+
+  it('keeps the rows when an extra fails, each said unread on its own', async () => {
+    extras.readBrandImprovingActions.mockRejectedValue(new Error('timeout'));
+    extras.readUnansweredPromptIds.mockRejectedValue(new Error('timeout'));
+    extras.getPromptTableViews.mockRejectedValue(new Error('timeout'));
+    const page = await getPromptsPageData('b1', { first: true, withoutAnswers: true });
+
+    expect(page.promptSets[0].prompts.map((p) => p.id)).toEqual(['p1']);
+    expect(page.improving).toEqual({});
+    expect(page.withoutAnswers).toBeNull();
+    expect(page.tableViews).toBeNull();
   });
 
   afterEach(() => {
@@ -477,6 +772,154 @@ describe('getPromptsPageData', () => {
       expect.stringContaining('position summaries'),
       expect.any(Error),
     );
+  });
+
+  /** One prompt and engine's stored sums (00630): 4 answers, named #2 each time. */
+  const summaryRow = (promptId: string, extra: Record<string, unknown> = {}) => ({
+    prompt_id: promptId,
+    platform: 'chatgpt-web',
+    runs: 4,
+    visible_runs: 4,
+    mention_answers: 4,
+    citation_answers: 0,
+    sum_visibility: 200,
+    sum_visibility_visible: 200,
+    total_mentions: 6,
+    total_citations: 0,
+    sum_inv_position: 2,
+    inv_position_count: 4,
+    last_run_at: '2026-12-14T03:00:00+00:00',
+    position_sum: 8,
+    position_count: 4,
+    entity_sum: 20,
+    entity_count: 4,
+    prev_runs: 4,
+    prev_position_sum: 12,
+    prev_position_count: 4,
+    ...extra,
+  });
+  const stored = (rows: Record<string, unknown>[]) => ({
+    computed_at: '2026-12-14T04:00:00+00:00',
+    window_from: '2026-11-14T04:00:00+00:00',
+    window_to: '2026-12-14T04:00:00+00:00',
+    rows,
+  });
+
+  it("reads a large brand's stored 30 days instead of its answers (00630)", async () => {
+    storedSummaries = stored([summaryRow('p1')]);
+
+    const page = await getPromptsPageData('b1');
+
+    expect(page.visibility.p1).toMatchObject({
+      runs: 4,
+      mentionAnswers: 4,
+      totalMentions: 6,
+      avgVisibility: 50,
+      positionFactor: 0.5,
+    });
+    expect(page.visibilityDegraded).toBe(false);
+    // #2 now, #3 in the 30 days before: up 1, as the live reads give it.
+    expect(page.positions.p1).toMatchObject({ avg: 2, delta: 1 });
+    expect(getPromptVisibilitySummaries).not.toHaveBeenCalled();
+    expect(positionCalls).toEqual([]);
+    expect(summaryCalls.map((c) => c.fn)).toEqual(['prompt_summaries_30d_read']);
+  });
+
+  it('reads the answers of the prompts added since, and only theirs', async () => {
+    const [p1] = promptSetRows[0].prompts as Record<string, unknown>[];
+    (promptSetRows[0].prompts as Record<string, unknown>[]).push({
+      ...p1,
+      id: 'p2',
+      created_at: '2026-12-14T09:00:00.000Z',
+    });
+    storedSummaries = stored([summaryRow('p1')]);
+    liveSummaryRows = [summaryRow('p2', { position_sum: 4, prev_runs: 0 })];
+
+    const page = await getPromptsPageData('b1');
+
+    expect(summaryCalls[1]).toMatchObject({
+      fn: 'prompt_summaries_live',
+      args: { p_brand_id: 'b1', p_prompt_ids: ['p2'] },
+    });
+    expect(page.positions.p1.avg).toBe(2);
+    expect(page.positions.p2).toMatchObject({ avg: 1, delta: null });
+    expect(page.visibility.p2.runs).toBe(4);
+  });
+
+  it('reads the answers for any other window or a location, and without fresh rows', async () => {
+    storedSummaries = stored([summaryRow('p1')]);
+    await getPromptsPageData('b1', { days: 7 });
+    await getPromptsPageData('b1', { region: 'US' });
+    await getPromptsPageData('b1', { from: '2026-11-01T00:00:00Z' });
+    expect(summaryCalls).toEqual([]);
+    // Each window and the one before it, for the Visibility change.
+    expect(getPromptVisibilitySummaries).toHaveBeenCalledTimes(6);
+
+    storedSummaries = null;
+    const page = await getPromptsPageData('b1');
+    expect(summaryCalls.map((c) => c.fn)).toEqual(['prompt_summaries_30d_read']);
+    expect(getPromptVisibilitySummaries).toHaveBeenCalledTimes(8);
+    expect(page.positions.p1.avg).toBe(2);
+  });
+
+  it("puts each prompt's score over the 30 days before on its figures, from the stored rows (00654)", async () => {
+    const [p1] = promptSetRows[0].prompts as Record<string, unknown>[];
+    (promptSetRows[0].prompts as Record<string, unknown>[]).push({ ...p1, id: 'p2' });
+    const prev = {
+      prev_mention_answers: 2,
+      prev_citation_answers: 0,
+      prev_sum_inv_position: 1,
+      prev_inv_position_count: 2,
+    };
+    storedSummaries = stored([
+      summaryRow('p1', { ...prev, prev_visibility_stored: true }),
+      // Stored before 00654: its previous parts aren't known yet.
+      summaryRow('p2', { ...prev, prev_visibility_stored: false }),
+    ]);
+
+    const page = await getPromptsPageData('b1');
+
+    expect(page.visibility.p1.previousScore).toEqual(expect.any(Number));
+    expect(page.visibility.p1.previousScore).toBeLessThan(page.visibility.p1.score!);
+    expect(page.visibility.p2).not.toHaveProperty('previousScore');
+    expect(getPromptVisibilitySummaries).not.toHaveBeenCalled();
+  });
+
+  it('reads the period before as long beside the window, for the Visibility change', async () => {
+    vi.mocked(getPromptVisibilitySummaries).mockImplementation(async (_brand, opts) =>
+      opts?.from === '2026-11-01T00:00:00.000Z'
+        ? ({ p1: { score: 40, runs: 4 } } as unknown as Record<string, PromptVisibilitySummary>)
+        : ({ p1: { score: 25, runs: 4 } } as unknown as Record<string, PromptVisibilitySummary>),
+    );
+
+    const page = await getPromptsPageData('b1', {
+      from: '2026-11-01T00:00:00.000Z',
+      to: '2026-11-11T00:00:00.000Z',
+      region: 'US',
+    });
+
+    expect(vi.mocked(getPromptVisibilitySummaries).mock.calls[1][1]).toEqual({
+      from: '2026-10-22T00:00:00.000Z',
+      to: '2026-11-01T00:00:00.000Z',
+      region: 'US',
+    });
+    expect(page.visibility.p1).toMatchObject({ score: 40, previousScore: 25 });
+  });
+
+  it('keeps the visibility, with no change, when the period before fails to read', async () => {
+    vi.mocked(getPromptVisibilitySummaries).mockImplementation(async (_brand, opts) => {
+      if (opts?.to === '2026-11-01T00:00:00.000Z') throw new Error('statement timeout');
+      return { p1: { score: 40, runs: 4 } } as unknown as Record<string, PromptVisibilitySummary>;
+    });
+
+    const page = await getPromptsPageData('b1', {
+      from: '2026-11-01T00:00:00.000Z',
+      to: '2026-11-11T00:00:00.000Z',
+    });
+
+    expect(page.visibility.p1.score).toBe(40);
+    expect(page.visibility.p1).not.toHaveProperty('previousScore');
+    expect(page.visibilityDegraded).toBe(false);
   });
 
   it('shows the prompts without their visibility when that read times out, and says so', async () => {

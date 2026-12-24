@@ -57,7 +57,10 @@ function query(table: string): unknown {
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
-    auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
+    auth: {
+      getUser: async () => ({ data: { user: { id: 'u1' } } }),
+      getSession: async () => ({ data: { session: { access_token: 'token' } } }),
+    },
     from: (table: string) => query(table),
     rpc: async (fn: string, args: Record<string, unknown>) => {
       calls.push({ fn, args });
@@ -70,6 +73,10 @@ vi.mock('@/lib/supabase/server', () => ({
     },
   })),
 }));
+
+// The topic of an opportunity's suggestions, found or made (lib/topics/suggested-topics).
+const topicOfSuggestions = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/topics/suggested-topics', () => ({ topicOfSuggestions }));
 
 const { getTopicsOverview } = await import('./topic');
 
@@ -207,5 +214,69 @@ describe('deleteTopic', () => {
     expect(schema).toMatch(
       /"prompts_topic_id_fkey" FOREIGN KEY \("topic_id"\) REFERENCES "public"\."topics"\("id"\) ON DELETE SET NULL/,
     );
+  });
+});
+
+/**
+ * Send action on an Insights Opportunities topic: a list of suggestions makes
+ * no topic, so one whose topic isn't saved yet is made now, and taken back
+ * when the send fails.
+ */
+describe('sendTopicOpportunityToActionCenter', () => {
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
+    writes = [];
+    topicOfSuggestions.mockReset();
+    fetchMock.mockReset().mockResolvedValue(
+      new Response(JSON.stringify({ actionId: 'a1', actionNo: 7, created: true }), {
+        status: 201,
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  const sentTo = () => String(fetchMock.mock.calls[0]?.[0]);
+
+  it('sends a saved topic as it is, making nothing', async () => {
+    const { sendTopicOpportunityToActionCenter } = await import('./topic');
+    expect(await sendTopicOpportunityToActionCenter('b1', 't1', ['s1', 's2'])).toEqual({
+      actionId: 'a1',
+      actionNo: 7,
+      created: true,
+    });
+    expect(topicOfSuggestions).not.toHaveBeenCalled();
+    expect(sentTo()).toMatch(/\/api\/topics\/t1\/opportunity-action$/);
+  });
+
+  it('makes a topic not saved yet, then sends it', async () => {
+    topicOfSuggestions.mockResolvedValue({ topicId: 'new-topic', madeTopicId: 'new-topic' });
+    const { sendTopicOpportunityToActionCenter } = await import('./topic');
+    expect(await sendTopicOpportunityToActionCenter('b1', null, ['s1', 's2'])).toMatchObject({
+      actionId: 'a1',
+    });
+    expect(topicOfSuggestions).toHaveBeenCalledWith(expect.anything(), 'b1', ['s1', 's2']);
+    expect(sentTo()).toMatch(/\/api\/topics\/new-topic\/opportunity-action$/);
+    expect(writes).toEqual([]);
+  });
+
+  it('takes back the topic it made when the send fails', async () => {
+    topicOfSuggestions.mockResolvedValue({ topicId: 'new-topic', madeTopicId: 'new-topic' });
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ error: 'down' }), { status: 500 }));
+    const { sendTopicOpportunityToActionCenter } = await import('./topic');
+    expect(await sendTopicOpportunityToActionCenter('b1', null, ['s1'])).toMatchObject({
+      error: 'down',
+      status: 500,
+    });
+    expect(writes).toEqual([{ table: 'topics', op: 'delete' }]);
+  });
+
+  it('says the suggestions changed when none is still open, sending nothing', async () => {
+    topicOfSuggestions.mockResolvedValue(null);
+    const { sendTopicOpportunityToActionCenter } = await import('./topic');
+    expect(await sendTopicOpportunityToActionCenter('b1', null, ['s1'])).toMatchObject({
+      code: 'stale',
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

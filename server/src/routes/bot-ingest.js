@@ -1,11 +1,12 @@
 /**
  * POST /bots/ingest — AI-bot requests from a brand's own edge (AT-010, spec
- * §6.1). Public, outside /api: the sender is the customer's Cloudflare or
- * Vercel, authenticated by its connection secret (Authorization: Bearer)
+ * §6.1). Public, outside /api: the sender is the customer's Cloudflare,
+ * Vercel, Fastly, Netlify or Akamai, authenticated by its connection secret
+ * (Authorization: Bearer, or Basic authentication's password for Akamai)
  * before its body is read, so a caller without one can't make the server
  * take in 20 MB. The body is read by the connection's kind
- * (bot-log-formats.js): a Worker's JSON batch, a Logpush file, or a Vercel
- * drain's log entries. A log sender's file is claimed, counted against the
+ * (bot-log-formats.js): a Worker's JSON batch, a Logpush file, a Vercel
+ * drain's entries or Fastly's JSON log stream. A log sender's file is claimed, counted against the
  * month's raw cap and written in one transaction, so a file it sends again
  * (after timing out, say) is read once, and a read that fails leaves nothing
  * for the retry to count twice.
@@ -32,6 +33,13 @@ import { markBotSenderVerified } from '../middleware/verified-tokens.js';
 
 const router = Router();
 
+// Fastly's domain-control challenge (RFC 8615): `*` permits any Fastly service
+// to use the public endpoint. The actual ingest route still requires a
+// connection-specific bearer secret before it reads a request body.
+router.get('/.well-known/fastly/logging/challenge', (_req, res) => {
+  res.type('text/plain').send('*');
+});
+
 // Raw: each kind has its own body, and a Logpush file comes gzipped. A body
 // sent with Content-Encoding: gzip is inflated here, within the limit.
 // Mounted before the app's JSON parser (server.js), so this reads it.
@@ -45,9 +53,23 @@ export const NOT_STORED = { received: 0, verified: 0, stored: 0, inactive: true 
  * otherwise. Once the organization's plan has ended, 200 with nothing read
  * (whether it has is remembered a few minutes, active-subscriptions.js).
  */
+/**
+ * The connection secret from an Authorization header: a bearer token, or the
+ * password of Basic authentication, for a sender that can't set a custom
+ * Authorization header (Akamai DataStream 2, #2165).
+ */
+export function senderSecret(authorization) {
+  const header = typeof authorization === 'string' ? authorization.trim() : '';
+  const basic = /^Basic\s+(\S+)$/i.exec(header);
+  if (!basic) return header.replace(/^Bearer\s+/i, '');
+  const decoded = Buffer.from(basic[1], 'base64').toString('utf8');
+  const colon = decoded.indexOf(':');
+  return colon === -1 ? '' : decoded.slice(colon + 1);
+}
+
 async function sender(req, res, next) {
   try {
-    const secret = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    const secret = senderSecret(req.headers.authorization);
     const connection = await connectionForSecret(secret);
     if (!connection) return res.status(401).json({ error: 'unknown_connection' });
     // Its next requests count against the connection's bucket, not the IP's.

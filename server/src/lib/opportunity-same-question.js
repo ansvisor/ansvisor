@@ -21,7 +21,7 @@
  */
 
 import { normalize } from './opportunity-dedup.js';
-import { OPEN_OPPORTUNITY_STATUSES } from './opportunity-limits.js';
+import { OPEN_OPPORTUNITY_STATUSES, impactOfScore } from './opportunity-limits.js';
 
 /** Merges an opportunity keeps a record of, the latest last. */
 export const MERGED_KEPT = 20;
@@ -172,7 +172,6 @@ const SIGNAL_FIELDS = [
   'scoreComponents',
   'windowDays',
 ];
-const IMPACT_RANK = { low: 0, medium: 1, high: 2 };
 
 /**
  * What the open opportunity `target` becomes when `incoming` (a cluster's
@@ -195,13 +194,10 @@ export function mergeOpportunity(target, incoming, entry, at = new Date().toISOS
   const measured = (sd) => Boolean(sd.scoreComponents) || sd.estAiVolume !== undefined;
   const stronger = incomingScore > targetScore && (measured(s) || !measured(t));
   const signal = stronger ? s : t;
+  const score = stronger ? incomingScore : targetScore;
   const related = [
     ...new Set([...(target.related_cluster_ids || []), ...clustersOf(incoming)]),
   ].filter((id) => id !== target.cluster_id);
-  const impact =
-    (IMPACT_RANK[incoming.impact] ?? -1) > (IMPACT_RANK[target.impact] ?? -1)
-      ? incoming.impact
-      : target.impact;
 
   const sourceData = {
     ...t,
@@ -230,8 +226,9 @@ export function mergeOpportunity(target, incoming, entry, at = new Date().toISOS
   return {
     source_data: sourceData,
     related_cluster_ids: related,
-    opportunity_score: stronger ? incomingScore : targetScore,
-    impact: impact ?? target.impact,
+    opportunity_score: score,
+    // Read from the score it keeps (00605), so the two agree.
+    impact: impactOfScore(score),
   };
 }
 

@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation';
-import { DASHBOARD_HOME } from '@/config/home';
+import { actionCenterLanding } from '@/lib/playbooks/landing';
 
-// Today is the Action Center's first tab.
-export default function ActionCenterPage() {
-  redirect(DASHBOARD_HOME);
+// The Action Center's own address, not the home (config/home.ts): the
+// menu's Action Center opens the brand's playbook until its first wins are
+// complete, Today after (actionCenterLanding).
+export default async function ActionCenterPage() {
+  redirect(await actionCenterLanding());
 }

@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Plan, PlanId } from '@/config/plans';
+import type { ContractPlanId } from '@/lib/agency-plans';
 import type { Database } from '@/types/supabase';
+import { SLOT_PLATFORMS } from '@/config/tracking-slots';
 
 /**
  * The Tracked Prompts usage cards (PROMPT-012): a brand's active and paused
@@ -11,30 +13,68 @@ import type { Database } from '@/types/supabase';
  */
 
 /** Where the Slots left card sends the user: billing to upgrade, or sales. */
-export type PromptUsageCta = 'upgrade_growth' | 'upgrade' | 'contact' | 'choose_plan';
+export type PromptUsageCta = 'upgrade_growth' | 'add_more' | 'upgrade' | 'contact' | 'choose_plan';
 
 export interface PromptUsageSummary {
   plan: {
     key: PlanId;
     /** "Starter plan", "Enterprise plan"… */
     name: string;
+    /** An agency contract plan (00618): the cards name it in place of Enterprise. */
+    contractPlan?: ContractPlanId;
     /** Active prompt locations the plan allows; null = unlimited. */
     locationLimit: number | null;
     /** null on self-hosted, where there is no plan to change. */
     cta: PromptUsageCta | null;
     /** The organization's plan has ended: it's the plan it was on, to choose again. */
     ended?: true;
+    /**
+     * The most runs a day its prompts may have (00638), when Ansvisor staff
+     * allowed more than one. Absent: once a day.
+     */
+    maxDailyRuns?: number;
   };
   brand: { active: number; paused: number; total: number };
   account: { activePrompts: number; brands: number; locationsUsed: number };
+  /**
+   * Tracking slots per platform (00564), on Growth and Enterprise: each
+   * platform with slots or in use. Absent where the plan has none.
+   */
+  slots?: SlotMeter[];
   /** When the counts were read. */
   updatedAt: string;
+}
+
+/** One platform's tracking slots: in use and the plan's (included and bought); null limit = no limit. */
+export interface SlotMeter {
+  platform: string;
+  used: number;
+  limit: number | null;
+}
+
+/**
+ * The slot meters for a plan's slots and the slots in use, in the config's
+ * platform order: every platform with slots, and any in use without.
+ */
+export function slotMeters(
+  slots: Readonly<Record<string, number>>,
+  used: ReadonlyMap<string, number>,
+): SlotMeter[] {
+  const meters: SlotMeter[] = [];
+  for (const { id } of SLOT_PLATFORMS) {
+    const limit = slots[id] ?? 0;
+    const inUse = used.get(id) ?? 0;
+    if (limit === 0 && inUse === 0) continue;
+    meters.push({ platform: id, used: inUse, limit: limit < 0 ? null : limit });
+  }
+  return meters;
 }
 
 const PLAN_CTA: Record<PlanId, PromptUsageCta | null> = {
   self_hosted: null,
   starter: 'upgrade_growth',
-  growth: 'upgrade',
+  // Growth buys more tracking on Billing's add-ons card (00546).
+  growth: 'add_more',
   // Ansvisor sets each Enterprise customer's limit (plan_overrides).
   enterprise: 'contact',
 };
@@ -49,6 +89,7 @@ export function usagePlan(plan: Plan, ended = false): PromptUsageSummary['plan']
   return {
     key: plan.id,
     name: `${plan.name} plan`,
+    ...(plan.contractPlan ? { contractPlan: plan.contractPlan } : {}),
     locationLimit: max === -1 ? null : max,
     cta: ended ? 'choose_plan' : PLAN_CTA[plan.id],
     ...(ended ? { ended: true as const } : {}),
@@ -79,10 +120,18 @@ export function toPromptUsageSummary(
   row: PromptUsageRow,
   plan: Plan,
   now: Date = new Date(),
-  { ended = false }: { ended?: boolean } = {},
+  {
+    ended = false,
+    slots,
+    maxDailyRuns = 1,
+  }: { ended?: boolean; slots?: SlotMeter[]; maxDailyRuns?: number } = {},
 ): PromptUsageSummary {
   return {
-    plan: usagePlan(plan, ended),
+    ...(slots ? { slots } : {}),
+    plan: {
+      ...usagePlan(plan, ended),
+      ...(maxDailyRuns > 1 && !ended ? { maxDailyRuns } : {}),
+    },
     brand: {
       active: row.brand_active,
       paused: row.brand_paused,

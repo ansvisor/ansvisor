@@ -6,13 +6,16 @@
  * the provider adds reads right without a list here.
  */
 
-/** The provider's engines, as the location picker names them. */
+import { ENGINE_NAMES } from '@/config/platform-labels';
+
+/** The provider's engines, as the location picker names them: each by its scraper's name. */
 export const ENGINE_LABELS: Record<string, string> = {
-  chatgpt: 'ChatGPT',
-  gemini: 'Gemini',
-  aimode: 'Google AI Mode',
-  aioverview: 'Google AI Overview',
-  bing_aimode: 'Microsoft Copilot',
+  chatgpt: ENGINE_NAMES['chatgpt-web'],
+  gemini: ENGINE_NAMES['gemini-web'],
+  aimode: ENGINE_NAMES['google-aimode'],
+  aioverview: ENGINE_NAMES['google-aio'],
+  bing_aimode: ENGINE_NAMES['copilot-web'],
+  meta_ai: ENGINE_NAMES['meta-ai-web'],
 };
 
 /** The provider's model for each scraper, as the API's CLORO_COUNTRY_MODELS. */
@@ -24,6 +27,8 @@ export const PLATFORM_MODELS: Record<string, string> = {
   'google-aio': 'aioverview',
   // Copilot is asked through Bing AI Mode, whose list this is.
   'copilot-web': 'bing_aimode',
+  // Meta AI, sold as tracking slots (#2779).
+  'meta-ai-web': 'meta_ai',
 };
 
 /** Engines that answer from a city, by the provider's model name (PROMPT-015d). */
@@ -62,6 +67,32 @@ export function countryName(code: string): string {
   } catch {
     return code;
   }
+}
+
+/**
+ * The engines' countries when the second answer provider answers
+ * (PLATFORM_PROVIDER): it asks every engine from each of `providerCountries`
+ * except Gemini, which answers only where the read lists say. Countries only
+ * the read lists name stay as they are.
+ */
+export function withProviderCountries(
+  read: readonly TrackingCountry[],
+  providerCountries: readonly string[],
+  engines: readonly string[],
+): TrackingCountry[] {
+  const gemini = new Set(read.filter((c) => c.models.includes('gemini')).map((c) => c.code));
+  const byCode = new Map(read.map((c) => [c.code, [...c.models]]));
+  const others = engines.filter((m) => m !== 'gemini');
+  for (const code of providerCountries) {
+    const models = new Set([...(byCode.get(code) ?? []), ...others]);
+    if (gemini.has(code)) models.add('gemini');
+    else models.delete('gemini');
+    byCode.set(
+      code,
+      engines.filter((m) => models.has(m)),
+    );
+  }
+  return [...byCode].map(([code, models]) => ({ code, models }));
 }
 
 /** The engines a country isn't answered by, among those any country is. */

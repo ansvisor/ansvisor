@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Loader2, Send } from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
@@ -10,6 +11,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { sendShoppingActions } from '@/lib/actions/shopping';
 import type { PlannedWork } from '@/lib/shopping/action-plan';
 import { cn } from '@/lib/utils';
+import { actionCodeNo } from '@/lib/action-center/action-ref';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 /**
  * "Actions to get on the shelf" (ECOM-013): the proposed work for a product
@@ -32,6 +35,7 @@ export function ActionPlan({
   onSent?: () => void;
 }) {
   const t = useTranslations('shopping.plan');
+  const serverError = useServerErrorText();
   const router = useRouter();
   const [rows, setRows] = useState(() => plan.map((work) => ({ ...work, picked: true })));
   const [sending, setSending] = useState(false);
@@ -52,7 +56,10 @@ export function ActionPlan({
         promptIds,
       );
       if ('error' in result) {
-        toast.error(t('failed'), { id: toastId, description: result.error });
+        toast.error(t('failed'), {
+          id: toastId,
+          description: serverError(result, result.error, result.status),
+        });
         return;
       }
       const open = {
@@ -61,13 +68,13 @@ export function ActionPlan({
       };
       (result.created ? toast.success : toast.info)(
         result.created
-          ? t('sent', { number: result.actionNo })
-          : t('alreadySent', { number: result.actionNo }),
+          ? t('sent', { number: actionCodeNo(result) })
+          : t('alreadySent', { number: actionCodeNo(result) }),
         { id: toastId, duration: 10_000, action: open },
       );
       onSent?.();
-    } catch {
-      toast.error(t('failed'), { id: toastId });
+    } catch (err) {
+      toast.error(serverError(err, t('failed')), { id: toastId });
     } finally {
       setSending(false);
     }
@@ -100,7 +107,7 @@ export function ActionPlan({
             <div
               role="group"
               aria-label={t('who')}
-              className="inline-flex shrink-0 rounded-full border bg-muted/40 p-0.5"
+              className="inline-flex shrink-0 rounded-full border p-0.5 bg-transparent dark:bg-muted/40"
             >
               {(['me', 'agent'] as const).map((who) => (
                 <button
@@ -112,9 +119,7 @@ export function ActionPlan({
                   onClick={() => setRows((all) => all.map((r, j) => (j === i ? { ...r, who } : r)))}
                   className={cn(
                     'rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-                    row.who === who
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground',
+                    row.who === who ? SEGMENT_ON : SEGMENT_OFF,
                   )}
                 >
                   {t(`whos.${who}`)}

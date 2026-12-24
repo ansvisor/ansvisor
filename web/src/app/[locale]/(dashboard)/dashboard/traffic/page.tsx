@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react';
+import { ChartDownload } from '@/components/chart-download';
 import { getPlatformFilterItems } from './_charts';
 import { getPlatformName, movedPlatformOf, platformTableRows } from '@/lib/traffic-platforms';
 import dynamic from 'next/dynamic';
@@ -21,6 +22,7 @@ import { useTranslations } from 'next-intl';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
+import { trafficChatView } from './_chat-view';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import type { Brand } from '@/types';
 import {
@@ -38,6 +40,11 @@ import {
 import { PagesCard } from './_pages-card';
 import { ConversionsSection } from './_conversions';
 import { AiPipelineSection } from './_ai-pipeline';
+import { RevenueLedgerSection } from './_revenue-ledger';
+import { LedgerSetupMenu } from './_ledger-setup';
+import { useLedgerSetupHidden } from './_use-ledger-setup-hidden';
+import { ChangeRevenueCard } from './_change-revenue';
+import { SurveyCard } from './_survey-card';
 import { TrafficKpis } from './_kpis';
 import { VisitListSourceNote } from './_visit-list-note';
 import { EngagedCell, KeyEventsCell, PlatformValueNote } from './_platform-value';
@@ -55,6 +62,8 @@ import { useLatestRequest } from '@/hooks/use-latest-request';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { writeUrlParams } from '@/lib/url-state';
+import { DEFAULT_TRAFFIC_TAB, TRAFFIC_TABS, trafficTabOf, type TrafficTab } from './_tabs';
 import {
   Table,
   TableBody,
@@ -79,7 +88,7 @@ import { formatNumber } from '@/lib/format';
 import { visitChange } from '@/lib/traffic-change';
 import { browserStorage, readTrafficRange, writeTrafficRange } from '@/lib/traffic-range';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { CollapsedSearch } from '@/components/ui/collapsed-search';
 import {
   Select,
   SelectContent,
@@ -93,6 +102,7 @@ import {
   getTrafficSummary,
   getTrafficTrend,
 } from '@/lib/traffic-reads';
+import { forgetTrafficReads } from '@/lib/traffic-read-cache';
 import { RangeReadyProvider, rangeKeyOf, useRangeGate } from './_range-ready';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 
@@ -173,21 +183,20 @@ function TrafficFilterBar({
   isLoading: boolean;
 }) {
   const t = useTranslations('traffic');
+  const tCommon = useTranslations('common');
   const hasActiveFilters = filters.platform || filters.search;
   const platformItems = getPlatformFilterItems(platforms, t('allPlatforms'));
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div className="relative flex-1 min-w-[240px]">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-        <Input
-          type="text"
-          placeholder={t('searchPlaceholder')}
-          value={searchInput}
-          onChange={(e) => onSearchInputChange(e.target.value)}
-          className="pl-9 h-9 text-sm"
-        />
-      </div>
+      {/* A small search button that opens the field (owner, 22 Dec 2026). */}
+      <CollapsedSearch
+        label={t('searchLabel')}
+        closeLabel={tCommon('closeSearch')}
+        placeholder={t('searchPlaceholder')}
+        value={searchInput}
+        onChange={onSearchInputChange}
+      />
 
       <Select
         value={filters.platform || ''}
@@ -244,12 +253,13 @@ function TablePager({
   onPage: (p: number) => void;
   isLoading: boolean;
 }) {
+  const t = useTranslations('traffic.page');
   if (totalPages <= 1) return null;
 
   return (
     <div className="flex items-center justify-between border-t px-4 py-3">
       <span className="text-xs text-muted-foreground tabular-nums">
-        {start + 1}–{end} of {total}
+        {t('range', { start: start + 1, end, total })}
       </span>
       <div className="flex items-center gap-2">
         <Button
@@ -259,7 +269,7 @@ function TablePager({
           disabled={page === 0 || isLoading}
           onClick={() => onPage(page - 1)}
         >
-          Previous
+          {t('previous')}
         </Button>
         <span className="text-xs text-muted-foreground tabular-nums">
           {page + 1} / {totalPages}
@@ -271,7 +281,7 @@ function TablePager({
           disabled={page >= totalPages - 1 || isLoading}
           onClick={() => onPage(page + 1)}
         >
-          Next
+          {t('next')}
         </Button>
       </div>
     </div>
@@ -363,42 +373,67 @@ function getDateRange(preset: DatePreset, custom: { from: string; to: string }):
   return { dateFrom: from.toISOString() };
 }
 
-function getRangeSubLabel(preset: DatePreset, custom: { from: string; to: string }): string {
+/** The page's `traffic` translator. */
+type Translator = (key: string, values?: Record<string, string | number>) => string;
+
+function getRangeSubLabel(
+  preset: DatePreset,
+  custom: { from: string; to: string },
+  t: Translator,
+): string {
   switch (preset) {
     case '24h':
-      return 'last 24 hours';
+      return t('range.24h');
     case '7d':
-      return 'last 7 days';
+      return t('range.7d');
     case '30d':
-      return 'last 30 days';
+      return t('range.30d');
     case '90d':
-      return 'last 90 days';
+      return t('range.90d');
     case 'all':
-      return 'all time';
+      return t('kpis.allTime');
     case 'custom':
-      if (custom.from && custom.to) return `${custom.from} – ${custom.to}`;
-      if (custom.from) return `from ${custom.from}`;
-      if (custom.to) return `through ${custom.to}`;
-      return 'selected period';
+      if (custom.from && custom.to) return t('range.custom', { from: custom.from, to: custom.to });
+      if (custom.from) return t('range.customFrom', { from: custom.from });
+      if (custom.to) return t('range.customTo', { to: custom.to });
+      return t('range.selected');
   }
 }
 
-function getTrendTitle(preset: DatePreset, custom: { from: string; to: string }): string {
+function getTrendTitle(
+  preset: DatePreset,
+  custom: { from: string; to: string },
+  t: Translator,
+): string {
   switch (preset) {
     case '24h':
-      return 'AI Referral Trend — Last 24 Hours';
+      return t('trend.titles.24h');
     case '7d':
-      return 'AI Referral Trend — Last 7 Days';
+      return t('trend.titles.7d');
     case '30d':
-      return 'AI Referral Trend — Last 30 Days';
+      return t('trend.titles.30d');
     case '90d':
-      return 'AI Referral Trend — Last 90 Days';
+      return t('trend.titles.90d');
     case 'all':
-      return 'AI Referral Trend — All Time';
+      return t('trend.titles.all');
     case 'custom':
-      if (custom.from && custom.to) return `AI Referral Trend — ${custom.from} – ${custom.to}`;
-      return 'AI Referral Trend';
+      if (custom.from && custom.to) {
+        return t('trend.titles.custom', { from: custom.from, to: custom.to });
+      }
+      return t('trend.titles.plain');
   }
+}
+
+// ─── Tabs ─────────────────────────────────────────────────────────────────────
+
+/** One tab's sections, under the tabs; only the open tab's are drawn, and read. */
+function TrafficTabPanel({ id, children }: { id: TrafficTab; children: ReactNode }) {
+  const t = useTranslations('traffic.tabs');
+  return (
+    <div role="tabpanel" aria-label={t(id)} data-tab-panel={id} className="space-y-6">
+      {children}
+    </div>
+  );
 }
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
@@ -424,6 +459,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
   const tCommon = useTranslations('common');
   const tVisits = useTranslations('traffic.visits');
   const tTrend = useTranslations('traffic.trend');
+  const trendChartRef = useRef<HTMLDivElement>(null);
   const tChat = useTranslations('chatPanel.suggest');
   const tChatRange = useTranslations('chatPanel.range');
   // The page opens on the member's last range, or the last 24 hours (AT-017,
@@ -440,8 +476,8 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
     () => getDateRange(datePreset, { from: customFrom, to: customTo }),
     [datePreset, customFrom, customTo],
   );
-  const rangeSubLabel = getRangeSubLabel(datePreset, { from: customFrom, to: customTo });
-  const trendTitle = getTrendTitle(datePreset, { from: customFrom, to: customTo });
+  const rangeSubLabel = getRangeSubLabel(datePreset, { from: customFrom, to: customTo }, t);
+  const trendTitle = getTrendTitle(datePreset, { from: customFrom, to: customTo }, t);
   const [summary, setSummary] = useState<TrafficSummary | null>(null);
   const [trend, setTrend] = useState<TrafficTrendPoint[]>([]);
   const [trendView, setTrendView] = useState<'platforms' | 'google'>('platforms');
@@ -465,6 +501,18 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
   const [sourcesFailed, setSourcesFailed] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);
   const { canManage } = useUserRole();
+  // The tab shown, kept in the address (?tab=pages): a link or a reload opens
+  // it again, and a link to a section's anchor opens its tab. Read once, as
+  // the range is: this renders only in the browser.
+  const [tab, setTab] = useState<TrafficTab>(() =>
+    typeof window === 'undefined'
+      ? DEFAULT_TRAFFIC_TAB
+      : trafficTabOf(window.location.search, window.location.hash),
+  );
+  const showTab = useCallback((next: TrafficTab) => {
+    setTab(next);
+    writeUrlParams({ tab: next }, { tab: DEFAULT_TRAFFIC_TAB });
+  }, []);
 
   const loadSources = useCallback(async () => {
     try {
@@ -480,9 +528,23 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
     void loadSources();
   }, [loadSources]);
 
+  // What the tabs read is kept while the page is open (traffic-read-cache.ts):
+  // a connection or the AI bots changing forgets it, and so does leaving.
+  useEffect(() => () => forgetTrafficReads(), []);
+  const refreshSources = useCallback(() => {
+    forgetTrafficReads();
+    void loadSources();
+  }, [loadSources]);
+  const botsChanged = useCallback(() => {
+    forgetTrafficReads();
+    setBotsRevision((n) => n + 1);
+  }, []);
+
   const [filters, setFilters] = useState<TrafficFilters>({ platform: '', search: '' });
   const [searchInput, setSearchInput] = useState(filters.search);
   const [page, setPage] = useState(0);
+  // The Revenue ledger's ways to track revenue, hidden or not for the person on the brand.
+  const ledgerSetup = useLedgerSetupHidden(brand.id);
   // The page as files (AT-015): the same range, and the visit list's filters.
   const exporter = useTrafficExport({
     brandId: brand.id,
@@ -615,8 +677,8 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
     </div>
   );
 
-  // No early spinner for the first read: the gate shows it, and the sections
-  // stay mounted behind it, so they read alongside the summary.
+  // No early spinner for the first read: the gate shows it, and the open
+  // tab's sections stay mounted behind it, so they read alongside the summary.
   const totalVisits = summary?.totalVisits ?? 0;
   // From the summary, not the selected range: while a new range loads, the
   // numbers on screen are still the previous range's.
@@ -640,11 +702,6 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
   const hasAnyData = summary?.hasAnyData ?? false;
   const trulyEmpty = isEmpty && !hasAnyData;
 
-  // Pages: which answers send visitors (AT-006), in the page's range. It
-  // replaces "Pages AI engines aren't sending traffic to" (#719, AT-002),
-  // whose list is now its No AI traffic tab, and reads the snippet,
-  // Analytics, citations and the sitemap; without Analytics it says what's
-  // partial rather than hiding.
   // Where AI visitors convert (AT-014, spec §3.4b): Google Analytics' own
   // sessions, so it shows even when the snippet saw no visit in the range; a
   // thin range reads the last 30 days.
@@ -656,22 +713,40 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
       source={sourcesFailed ? null : (sources?.ga ?? null)}
       domain={primaryDomain}
       canConnect={canManage}
-      onConnected={() => void loadSources()}
+      onConnected={refreshSources}
       pagesActions={<TableExport exporter={exporter} section="convertingPages" />}
       answersActions={<TableExport exporter={exporter} section="buyerAnswers" />}
     />
   );
 
-  // HubSpot's AI-sourced contacts, deals and revenue (#2140), after the conversions.
-  const pipelineSection = (
-    <AiPipelineSection
+  // The Revenue ledger (00612): what AI visitors brought, at the top of its
+  // tab, above the two cards the tab held before, which stay as they were.
+  const ledgerSection = (
+    <RevenueLedgerSection
       brandId={brand.id}
-      brandName={brand.name}
       dateWindow={dateWindow}
       rangeLabel={rangeSubLabel}
+      summary={summary}
+      ga={sourcesFailed ? null : (sources?.ga ?? null)}
+      canConnect={canManage}
+      onConnected={refreshSources}
+      conversionsEnabled={conversions !== null}
+      setupHidden={ledgerSetup.hidden}
+      onHideSetup={ledgerSetup.hide}
+      exportActions={<TableExport exporter={exporter} section="ledger" />}
     />
   );
 
+  // HubSpot's AI-sourced contacts, deals and revenue (#2140), after the conversions.
+  const pipelineSection = (
+    <AiPipelineSection brandId={brand.id} dateWindow={dateWindow} rangeLabel={rangeSubLabel} />
+  );
+
+  // Pages: which answers send visitors (AT-006), in the page's range. It
+  // replaces "Pages AI engines aren't sending traffic to" (#719, AT-002),
+  // whose list is now its No AI traffic tab, and reads the snippet,
+  // Analytics, citations and the sitemap; without Analytics it says what's
+  // partial rather than hiding.
   const pagesCard = (
     <PagesCard
       brandId={brand.id}
@@ -696,9 +771,12 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
       source={sourcesFailed ? null : (sources?.gsc ?? null)}
       domain={primaryDomain}
       canConnect={canManage}
-      onConnected={() => void loadSources()}
+      onConnected={refreshSources}
       canTrack={canManage}
-      onQueriesTracked={() => setQueriesRevision((n) => n + 1)}
+      onQueriesTracked={() => {
+        forgetTrafficReads();
+        setQueriesRevision((n) => n + 1);
+      }}
       pagesActions={<TableExport exporter={exporter} section="googlePages" />}
       queriesActions={<TableExport exporter={exporter} section="googleQueries" />}
     />
@@ -714,7 +792,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
       rangeLabel={datePreset === '24h' ? t('botReport.yesterdayAndToday') : rangeSubLabel}
       canConnect={canManage}
       revision={botsRevision}
-      onChanged={() => setBotsRevision((n) => n + 1)}
+      onChanged={botsChanged}
       typesActions={<TableExport exporter={exporter} section="bots" />}
       pagesActions={<TableExport exporter={exporter} section="botPages" />}
     />
@@ -753,23 +831,60 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
       { type: 'table', id: 'traffic-platforms', label: t('chat.platformsTable') },
       { type: 'table', id: 'traffic-pages', label: t('chat.pagesTable') },
     ],
+    // And what else it shows (the owner's plan, item 8): the visit list's search, and once
+    // read, its visits on screen with how many match.
+    view: trafficChatView(filters.search, isLoadingLogs ? null : { logs, total: logsTotal }),
   });
+
+  // A range with no visits: said once on Overview, and on Visits in the list's place.
+  const emptyState = trulyEmpty ? (
+    <Card>
+      <CardContent className="py-16 text-center">
+        <Globe className="h-10 w-10 mx-auto text-muted-foreground/50" />
+        <h3 className="text-lg font-semibold mt-4">{t('noDataTitle')}</h3>
+        <p className="text-sm text-muted-foreground mt-1 max-w-md mx-auto">
+          {snippet === 'not_detected' ? t('noDataDescriptionNoSnippet') : t('noVisitsDescription')}
+        </p>
+      </CardContent>
+    </Card>
+  ) : isEmpty ? (
+    <NoTrafficForPeriod
+      rangeLabel={rangeSubLabel}
+      onReset={() => handleDatePresetChange('all')}
+      onShowWeek={datePreset === '24h' ? () => handleDatePresetChange('7d') : undefined}
+    />
+  ) : null;
 
   return (
     <div className="space-y-6">
-      {/* Header: the meter and Ask Chat at its bottom, beside the range's buttons. */}
-      <HeaderWithAiUsage align="end">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">AI Traffic Analytics</h1>
-            <p className="text-muted-foreground text-sm">
-              {primaryDomain ? `${primaryDomain} · ` : ''}AI-referred visits to your website
-            </p>
-          </div>
-          {/* items-end, not items-center: the range control is two rows tall
-              (its label sits above the buttons), so centring left the Export
-              button floating above the segmented control's baseline. */}
-          <div className="flex flex-wrap items-end gap-3">
+      {/* Header: the title and the site, the meter and Ask Chat at its end. */}
+      <HeaderWithAiUsage>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+          <p className="text-muted-foreground text-sm">
+            {primaryDomain ? `${primaryDomain} · ` : ''}
+            {t('page.subtitle')}
+          </p>
+        </div>
+      </HeaderWithAiUsage>
+
+      {/* The tabs, and at their row's right the range (it applies to every
+          tab) and Export, an icon named on hover (the redesign's header). */}
+      <Tabs value={tab} onValueChange={(v) => showTab(v as TrafficTab)}>
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <TabsList
+            variant="area"
+            aria-label={t('tabs.label')}
+            className="max-w-full justify-start overflow-x-auto"
+          >
+            {TRAFFIC_TABS.map((id) => (
+              <TabsTrigger key={id} value={id} data-tab={id}>
+                {t(`tabs.${id}`)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {/* items-end: a custom range's From and To have their labels above. */}
+          <div data-slot="traffic-actions" className="flex flex-wrap items-end gap-2">
             <DateRangeFilter
               value={datePreset}
               presets={DATE_PRESETS}
@@ -778,239 +893,263 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
               to={customTo}
               onFromChange={handleCustomFromChange}
               onToChange={handleCustomToChange}
+              labelHidden
             />
             <ExportMenu exporter={exporter} />
+            {/* The Revenue ledger's … menu: shows its ways to track revenue again. */}
+            {tab === 'conversions' && (
+              <LedgerSetupMenu
+                hidden={ledgerSetup.hidden}
+                onShow={ledgerSetup.show}
+                onHide={ledgerSetup.hide}
+              />
+            )}
           </div>
         </div>
-      </HeaderWithAiUsage>
+      </Tabs>
 
       {!rangeGate.settled && rangeSpinner}
       <RangeReadyProvider value={rangeGate.value}>
-        {/* Kept mounted while hidden, so every section reads the new range
-            side by side; laid out at full width, so charts measure right. */}
+        {/* Kept mounted while hidden, so the open tab's sections read the new
+            range side by side; laid out at full width, so charts measure
+            right. Only the open tab's sections are drawn, and read. */}
         <div
           className={cn('space-y-6', !rangeGate.settled && 'invisible h-0 overflow-hidden')}
           aria-hidden={!rangeGate.settled || undefined}
         >
-          {!sourcesFailed && (
-            <SourcesStrip
-              brandId={brand.id}
-              sources={sources}
-              domain={primaryDomain}
-              snippetChecking={snippetChecking}
-              hasTrackingCode={Boolean(brand.trackingCode)}
-              canConnect={canManage}
-              onShowCode={() => setCodeOpen(true)}
-              onConnected={() => void loadSources()}
-              botsRevision={botsRevision}
-              onBotsChanged={() => setBotsRevision((n) => n + 1)}
-            />
-          )}
-          {/* The code stays open only while the snippet isn't seen on the site (F3, 00433). */}
-          {(sourcesFailed || snippet === 'not_detected') && (
-            <SnippetBanner
-              trackingCode={brand.trackingCode}
-              conversions={conversions}
-              check={
-                sources
-                  ? {
-                      brandId: brand.id,
-                      domain: primaryDomain,
-                      checkedAt: sources.snippetCheckedAt,
-                      busy: snippetChecking,
-                      onFound: () => void loadSources(),
-                    }
-                  : undefined
-              }
-            />
-          )}
+          {/* The Data sources strip's Install / Code opens it. */}
           <SnippetDialog
             trackingCode={brand.trackingCode}
             conversions={conversions}
+            survey={brand.surveyEnabled}
+            domain={primaryDomain}
             open={codeOpen}
             onOpenChange={setCodeOpen}
           />
 
-          {trulyEmpty ? (
-            <Card>
-              <CardContent className="py-16 text-center">
-                <Globe className="h-10 w-10 mx-auto text-muted-foreground/50" />
-                <h3 className="text-lg font-semibold mt-4">{t('noDataTitle')}</h3>
-                <p className="text-sm text-muted-foreground mt-1 max-w-md mx-auto">
-                  {snippet === 'not_detected'
-                    ? t('noDataDescriptionNoSnippet')
-                    : t('noVisitsDescription')}
-                </p>
-              </CardContent>
-            </Card>
-          ) : isEmpty ? (
-            <NoTrafficForPeriod
-              rangeLabel={rangeSubLabel}
-              onReset={() => handleDatePresetChange('all')}
-              onShowWeek={datePreset === '24h' ? () => handleDatePresetChange('7d') : undefined}
-            />
-          ) : null}
-          {!isEmpty && (
-            <>
-              {/* KPI cards: two rows of four (AT-017, spec §3.2). */}
-              <TrafficKpis
-                brandId={brand.id}
-                rangeLabel={rangeSubLabel}
-                dateWindow={dateWindow}
-                preset={datePreset}
-                summary={summary}
-                summaryLoading={isLoadingSummary}
-                sources={sources}
-                sourcesFailed={sourcesFailed}
-                canConnect={canManage}
-                onConnected={() => void loadSources()}
-                onRangeChange={handleDatePresetChange}
-                queriesRevision={queriesRevision}
-              />
+          {tab === 'overview' && (
+            <TrafficTabPanel id="overview">
+              {!sourcesFailed && (
+                <SourcesStrip
+                  brandId={brand.id}
+                  sources={sources}
+                  domain={primaryDomain}
+                  snippetChecking={snippetChecking}
+                  hasTrackingCode={Boolean(brand.trackingCode)}
+                  canConnect={canManage}
+                  onShowCode={() => setCodeOpen(true)}
+                  onConnected={refreshSources}
+                  botsRevision={botsRevision}
+                  onBotsChanged={botsChanged}
+                />
+              )}
+              {/* The code stays open only while the snippet isn't seen on the site (F3, 00433). */}
+              {(sourcesFailed || snippet === 'not_detected') && (
+                <SnippetBanner
+                  trackingCode={brand.trackingCode}
+                  conversions={conversions}
+                  survey={brand.surveyEnabled}
+                  check={
+                    sources
+                      ? {
+                          brandId: brand.id,
+                          domain: primaryDomain,
+                          checkedAt: sources.snippetCheckedAt,
+                          busy: snippetChecking,
+                          onFound: () => void loadSources(),
+                        }
+                      : undefined
+                  }
+                />
+              )}
 
-              {/* Charts row */}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <Card className="lg:col-span-2">
-                  <CardHeader className="pb-2">
-                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                      <div className="flex items-center gap-2">
-                        <CardTitle className="font-medium text-sm">{trendTitle}</CardTitle>
-                        {trendView === 'google' && <NeedsTag provider="google-search-console" />}
-                      </div>
-                      {/* By platform, or AI visits against Google clicks (AT-008, spec §3.3). */}
-                      <Tabs
-                        value={trendView}
-                        onValueChange={(v) => setTrendView(v as 'platforms' | 'google')}
-                      >
-                        <TabsList variant="line" aria-label={trendTitle}>
-                          <TabsTrigger value="platforms">{tTrend('tabs.platforms')}</TabsTrigger>
-                          <TabsTrigger value="google">{tTrend('tabs.google')}</TabsTrigger>
-                        </TabsList>
-                      </Tabs>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    {trendView === 'google' ? (
-                      <GoogleTrendView
-                        brandId={brand.id}
-                        trend={trend}
-                        rangeStart={dateWindow.dateFrom}
-                        gscConnected={gscConnected}
-                        onShowWeek={() => handleDatePresetChange('7d')}
-                      />
-                    ) : (
-                      <ReferralTrendChart data={trend} analyticsDays={summary?.analyticsDays} />
-                    )}
-                  </CardContent>
-                </Card>
+              {emptyState}
+              {!isEmpty && (
+                <>
+                  {/* KPI cards: two rows of four (AT-017, spec §3.2). */}
+                  <TrafficKpis
+                    brandId={brand.id}
+                    rangeLabel={rangeSubLabel}
+                    dateWindow={dateWindow}
+                    preset={datePreset}
+                    summary={summary}
+                    summaryLoading={isLoadingSummary}
+                    sources={sources}
+                    sourcesFailed={sourcesFailed}
+                    canConnect={canManage}
+                    onConnected={refreshSources}
+                    onRangeChange={handleDatePresetChange}
+                    queriesRevision={queriesRevision}
+                    conversionsOn={Boolean(brand.conversionsEnabled)}
+                    valueActions={<TableExport exporter={exporter} section="aiValue" />}
+                  />
 
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium">Platform Breakdown</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <PlatformBreakdownChart data={summary?.platformBreakdown ?? []} />
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Tables row: side by side from 1,280px. The platform table's five
-              columns (AT-005) need more than half the page below that, and
-              numeric cells never wrap (spec §3.2). */}
-              <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                {/* Platform table */}
-                <Card>
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1">
-                        <CardTitle className="text-sm font-medium">Referrals by Platform</CardTitle>
-                        <AskAboutThis
-                          reference={{
-                            type: 'table',
-                            id: 'traffic-platforms',
-                            label: t('chat.platformsTable'),
-                          }}
-                        />
-                      </div>
-                      <TableExport exporter={exporter} section="platforms" />
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-0">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead className="pl-6">Platform</TableHead>
-                          <TableHead className="text-right">Visits</TableHead>
-                          <TableHead className="text-right">Change</TableHead>
-                          {/* From Google Analytics (AT-005). */}
-                          <TableHead className="text-right">{t('platforms.engaged')}</TableHead>
-                          <TableHead className="text-right pr-6">
-                            {t('platforms.keyEvents')}
-                          </TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {platformTableRows(summary?.platformBreakdown ?? []).map((row) => (
-                          <TableRow
-                            key={`${row.platform}|${row.surface ?? ''}`}
-                            className="hover:bg-muted/50"
+                  {/* Charts row */}
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                    <Card className="lg:col-span-2">
+                      <CardHeader className="pb-2">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                          <div className="flex items-center gap-2">
+                            <CardTitle className="font-medium text-sm">{trendTitle}</CardTitle>
+                            <ChartDownload
+                              chart={trendView === 'google' ? 'ai-vs-google' : 'ai-traffic-trend'}
+                              targetRef={trendChartRef}
+                            />
+                            {trendView === 'google' && (
+                              <NeedsTag
+                                provider="google-search-console"
+                                connected={
+                                  sources !== null &&
+                                  googleSourceStatus(sources.gsc) === 'connected'
+                                }
+                              />
+                            )}
+                          </div>
+                          {/* By platform, or AI visits against Google clicks (AT-008, spec §3.3). */}
+                          <Tabs
+                            value={trendView}
+                            onValueChange={(v) => setTrendView(v as 'platforms' | 'google')}
                           >
-                            <TableCell className={row.surface ? 'pl-10' : 'pl-6'}>
-                              {row.surface ? (
-                                // Part of its platform's row above (#1283).
-                                <span
-                                  className="text-sm text-muted-foreground"
-                                  title={t(`platforms.surfaceTips.${row.surface}`, {
-                                    platform: getPlatformName(row.platform),
-                                  })}
-                                >
-                                  {t(`platforms.surfaceNames.${row.surface}`, {
-                                    platform: getPlatformName(row.platform),
-                                  })}
-                                </span>
-                              ) : (
-                                <span className="font-medium text-sm">
-                                  {getPlatformName(row.platform)}
-                                </span>
-                              )}
-                            </TableCell>
-                            <TableCell
-                              className={cn(
-                                'text-right tabular-nums',
-                                row.surface ? 'text-muted-foreground' : 'font-semibold',
-                              )}
-                            >
-                              {formatNumber(row.visits)}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <div className="flex justify-end">
-                                <DeltaBadge
-                                  current={row.visits}
-                                  previous={row.visitsPrev}
-                                  comparable={comparable}
-                                />
-                              </div>
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <EngagedCell analytics={gaMissing ? null : row.analytics} />
-                            </TableCell>
-                            <TableCell className="text-right pr-6">
-                              <KeyEventsCell analytics={gaMissing ? null : row.analytics} />
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                    {gaMissing && <PlatformValueNote />}
-                  </CardContent>
-                </Card>
+                            <TabsList variant="line" aria-label={trendTitle}>
+                              <TabsTrigger value="platforms">
+                                {tTrend('tabs.platforms')}
+                              </TabsTrigger>
+                              <TabsTrigger value="google">{tTrend('tabs.google')}</TabsTrigger>
+                            </TabsList>
+                          </Tabs>
+                        </div>
+                      </CardHeader>
+                      <CardContent ref={trendChartRef}>
+                        {trendView === 'google' ? (
+                          <GoogleTrendView
+                            brandId={brand.id}
+                            trend={trend}
+                            rangeStart={dateWindow.dateFrom}
+                            gscConnected={gscConnected}
+                            onShowWeek={() => handleDatePresetChange('7d')}
+                          />
+                        ) : (
+                          <ReferralTrendChart data={trend} analyticsDays={summary?.analyticsDays} />
+                        )}
+                      </CardContent>
+                    </Card>
 
-                {/* Top Pages */}
+                    <Card>
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-sm font-medium">
+                          {t('page.platformBreakdown')}
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <PlatformBreakdownChart data={summary?.platformBreakdown ?? []} />
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Platform table: numeric cells never wrap (spec §3.2). */}
+                  <Card>
+                    <CardHeader className="pb-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1">
+                          <CardTitle className="text-sm font-medium">
+                            {t('page.referralsByPlatform')}
+                          </CardTitle>
+                          <AskAboutThis
+                            reference={{
+                              type: 'table',
+                              id: 'traffic-platforms',
+                              label: t('chat.platformsTable'),
+                            }}
+                          />
+                        </div>
+                        <TableExport exporter={exporter} section="platforms" />
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="ps-6">{t('page.columns.platform')}</TableHead>
+                            <TableHead className="text-end">{t('page.columns.visits')}</TableHead>
+                            <TableHead className="text-end">{t('page.columns.change')}</TableHead>
+                            {/* From Google Analytics (AT-005). */}
+                            <TableHead className="text-end">{t('platforms.engaged')}</TableHead>
+                            <TableHead className="text-end pe-6">
+                              {t('platforms.keyEvents')}
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {platformTableRows(summary?.platformBreakdown ?? []).map((row) => (
+                            <TableRow
+                              key={`${row.platform}|${row.surface ?? ''}`}
+                              className="hover:bg-muted/50"
+                            >
+                              <TableCell className="ps-6">
+                                {row.surface ? (
+                                  // Part of its platform's row above (#1283).
+                                  <span
+                                    className="text-sm text-muted-foreground"
+                                    title={t(`platforms.surfaceTips.${row.surface}`, {
+                                      platform: getPlatformName(row.platform),
+                                    })}
+                                  >
+                                    {t(`platforms.surfaceNames.${row.surface}`, {
+                                      platform: getPlatformName(row.platform),
+                                    })}
+                                  </span>
+                                ) : (
+                                  <span className="font-medium text-sm">
+                                    {getPlatformName(row.platform)}
+                                  </span>
+                                )}
+                              </TableCell>
+                              <TableCell
+                                className={cn(
+                                  'text-end tabular-nums',
+                                  row.surface ? 'text-muted-foreground' : 'font-semibold',
+                                )}
+                              >
+                                {formatNumber(row.visits)}
+                              </TableCell>
+                              <TableCell className="text-end">
+                                <div className="flex justify-end">
+                                  <DeltaBadge
+                                    current={row.visits}
+                                    previous={row.visitsPrev}
+                                    comparable={comparable}
+                                  />
+                                </div>
+                              </TableCell>
+                              <TableCell className="text-end">
+                                <EngagedCell analytics={gaMissing ? null : row.analytics} />
+                              </TableCell>
+                              <TableCell className="text-end pe-6">
+                                <KeyEventsCell analytics={gaMissing ? null : row.analytics} />
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                      {gaMissing && <PlatformValueNote />}
+                    </CardContent>
+                  </Card>
+                </>
+              )}
+            </TrafficTabPanel>
+          )}
+
+          {tab === 'pages' && (
+            <TrafficTabPanel id="pages">
+              {/* Top landing pages, from the summary: only for a range with visits. */}
+              {!isEmpty && (
                 <Card>
                   <CardHeader className="pb-2">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1">
-                        <CardTitle className="text-sm font-medium">Top Landing Pages</CardTitle>
+                        <CardTitle className="text-sm font-medium">
+                          {t('page.topLandingPages')}
+                        </CardTitle>
                         <AskAboutThis
                           reference={{
                             type: 'table',
@@ -1026,11 +1165,11 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead className="pl-6">Page</TableHead>
-                          <TableHead className="text-right">Visits</TableHead>
-                          <TableHead className="text-right">Change</TableHead>
+                          <TableHead className="ps-6">{t('page.columns.page')}</TableHead>
+                          <TableHead className="text-end">{t('page.columns.visits')}</TableHead>
+                          <TableHead className="text-end">{t('page.columns.change')}</TableHead>
                           {/* How often tracked AI answers cite the page (AT-006). */}
-                          <TableHead className="text-right pr-6">
+                          <TableHead className="text-end pe-6">
                             {t('pageList.columns.citedInAnswers')}
                           </TableHead>
                         </TableRow>
@@ -1038,15 +1177,15 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                       <TableBody>
                         {(summary?.topPages ?? []).map((row) => (
                           <TableRow key={row.url} className="hover:bg-muted/50">
-                            <TableCell className="pl-6 max-w-[200px]">
+                            <TableCell className="ps-6 max-w-[200px]">
                               <span className="font-mono text-xs text-muted-foreground line-clamp-1">
                                 {row.url}
                               </span>
                             </TableCell>
-                            <TableCell className="text-right font-semibold tabular-nums text-sm">
+                            <TableCell className="text-end font-semibold tabular-nums text-sm">
                               {formatNumber(row.visits)}
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="text-end">
                               <div className="flex justify-end">
                                 <DeltaBadge
                                   current={row.visits}
@@ -1055,7 +1194,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                                 />
                               </div>
                             </TableCell>
-                            <TableCell className="text-right pr-6 tabular-nums text-sm">
+                            <TableCell className="text-end pe-6 tabular-nums text-sm">
                               {formatNumber(row.citations)}
                             </TableCell>
                           </TableRow>
@@ -1064,156 +1203,178 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                     </Table>
                   </CardContent>
                 </Card>
-              </div>
-            </>
+              )}
+              {/* Shown whether the range has visits or not: it reads Analytics,
+                  citations and the sitemap too. */}
+              {pagesCard}
+            </TrafficTabPanel>
           )}
-          {/* In one place whether the range has visits or not, so a range
-              that has none (or some again) keeps these sections and their
-              data rather than mounting them anew and reading it again. */}
-          {conversionsSection}
-          {pipelineSection}
-          {pagesCard}
-          {googleSection}
-          {botsSection}
-          {!isEmpty && (
-            <>
-              {/* Recent Visit Log with filtering and pagination*/}
-              <Card>
-                <CardHeader className="pb-3">
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <LayoutList className="h-4 w-4 text-muted-foreground" />
-                        <CardTitle className="text-sm font-medium">
-                          Recent AI Referral Visits
-                        </CardTitle>
+
+          {tab === 'conversions' && (
+            <TrafficTabPanel id="conversions">
+              {ledgerSection}
+              {/* Under the ledger: each changed page's AI revenue, 30 days before and after (00620). */}
+              <ChangeRevenueCard brandId={brand.id} />
+              {conversionsSection}
+              {pipelineSection}
+              <SurveyCard brand={brand} dateWindow={dateWindow} rangeLabel={rangeSubLabel} />
+            </TrafficTabPanel>
+          )}
+
+          {tab === 'google' && <TrafficTabPanel id="google">{googleSection}</TrafficTabPanel>}
+
+          {tab === 'bots' && <TrafficTabPanel id="bots">{botsSection}</TrafficTabPanel>}
+
+          {tab === 'visits' && (
+            <TrafficTabPanel id="visits">
+              {isEmpty ? (
+                emptyState
+              ) : (
+                /* Recent Visit Log with filtering and pagination */
+                <Card>
+                  <CardHeader className="pb-3">
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <LayoutList className="h-4 w-4 text-muted-foreground" />
+                          <CardTitle className="text-sm font-medium">
+                            {t('page.recentVisits')}
+                          </CardTitle>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          {logsTotal > 0 && (
+                            <Badge variant="secondary" className="text-xs">
+                              {tVisits('listTotal', {
+                                visits: logsTotal,
+                                pageviews: logsPageviews,
+                              })}
+                            </Badge>
+                          )}
+                          <TableExport exporter={exporter} section="visits" />
+                        </div>
                       </div>
-                      <div className="flex flex-wrap items-center justify-end gap-2">
-                        {logsTotal > 0 && (
-                          <Badge variant="secondary" className="text-xs">
-                            {tVisits('listTotal', { visits: logsTotal, pageviews: logsPageviews })}
-                          </Badge>
-                        )}
-                        <TableExport exporter={exporter} section="visits" />
+                      <TrafficFilterBar
+                        filters={filters}
+                        searchInput={searchInput}
+                        onSearchInputChange={setSearchInput}
+                        onChange={handleFiltersChange}
+                        platforms={summary?.platformBreakdown.map((p) => p.platform) ?? []}
+                        isLoading={isLoadingLogs}
+                      />
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    {isLoadingLogs ? (
+                      <div className="flex items-center justify-center py-8">
+                        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
                       </div>
-                    </div>
-                    <TrafficFilterBar
-                      filters={filters}
-                      searchInput={searchInput}
-                      onSearchInputChange={setSearchInput}
-                      onChange={handleFiltersChange}
-                      platforms={summary?.platformBreakdown.map((p) => p.platform) ?? []}
-                      isLoading={isLoadingLogs}
-                    />
-                  </div>
-                </CardHeader>
-                <CardContent className="p-0">
-                  {isLoadingLogs ? (
-                    <div className="flex items-center justify-center py-8">
-                      <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-                    </div>
-                  ) : (filters.platform || filters.search) && logs.length === 0 ? (
-                    <EmptyLogsState hasFilters={true} />
-                  ) : logs.length === 0 ? (
-                    <EmptyLogsState hasFilters={false} />
-                  ) : (
-                    <>
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead className="pl-6 w-[100px]">Time</TableHead>
-                            <TableHead>Platform</TableHead>
-                            <TableHead>Page</TableHead>
-                            <TableHead className="text-right pr-6">Country</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {logs.map((row) => (
-                            <TableRow key={row.id} className="hover:bg-muted/50">
-                              <TableCell className="pl-6 text-xs text-muted-foreground whitespace-nowrap">
-                                {formatRelative(row.createdAt, tCommon)}
-                              </TableCell>
-                              <TableCell>
-                                <span className="text-sm">
-                                  {getPlatformName(row.sourcePlatform ?? 'unknown')}
-                                </span>
-                              </TableCell>
-                              <TableCell>
-                                <div className="flex min-w-0 items-center gap-1.5">
-                                  <span className="font-mono text-xs text-muted-foreground line-clamp-1">
-                                    {(() => {
-                                      try {
-                                        return new URL(row.url).pathname;
-                                      } catch {
-                                        return row.url;
-                                      }
-                                    })()}
-                                  </span>
-                                  {/* A reload or a further link in the same visit (AT-003). */}
-                                  {row.pageviews > 1 && (
-                                    <span className="shrink-0 whitespace-nowrap rounded-full bg-muted px-1.5 text-[11px] font-medium leading-4 text-muted-foreground">
-                                      {tVisits('rowPageviews', { count: row.pageviews })}
-                                    </span>
-                                  )}
-                                </div>
-                              </TableCell>
-                              <TableCell className="text-right pr-6">
-                                <span className="text-xs text-muted-foreground">
-                                  {row.country ?? '—'}
-                                </span>
-                              </TableCell>
+                    ) : (filters.platform || filters.search) && logs.length === 0 ? (
+                      <EmptyLogsState hasFilters={true} />
+                    ) : logs.length === 0 ? (
+                      <EmptyLogsState hasFilters={false} />
+                    ) : (
+                      <>
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead className="ps-6 w-[100px]">
+                                {t('page.columns.time')}
+                              </TableHead>
+                              <TableHead>{t('page.columns.platform')}</TableHead>
+                              <TableHead>{t('page.columns.page')}</TableHead>
+                              <TableHead className="text-end pe-6">
+                                {t('page.columns.country')}
+                              </TableHead>
                             </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                      {(() => {
-                        const totalPages = Math.max(1, Math.ceil(logsTotal / PAGE_SIZE));
-                        const clampedPage = Math.min(page, totalPages - 1);
-                        const start = clampedPage * PAGE_SIZE;
-                        const end = Math.min(start + PAGE_SIZE, logsTotal);
-                        return (
-                          <TablePager
-                            page={clampedPage}
-                            totalPages={totalPages}
-                            total={logsTotal}
-                            start={start}
-                            end={end}
-                            onPage={setPage}
-                            isLoading={isLoadingLogs}
-                          />
-                        );
-                      })()}
-                      {/* What the list covers, and a wider range when it is a short one
-                      (AT-017, spec §3.01). */}
-                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-6 pb-1 text-xs text-muted-foreground">
-                        <span>
-                          {tVisits('listRange', {
-                            visits: logsTotal,
-                            pageviews: logsPageviews,
-                            range: rangeSubLabel,
-                            preset:
-                              datePreset === 'custom' || datePreset === 'all' ? 'other' : 'last',
-                          })}
-                        </span>
-                        {datePreset === '24h' && (
-                          <button
-                            type="button"
-                            onClick={() => handleDatePresetChange('7d')}
-                            className="font-medium text-foreground underline-offset-4 hover:underline"
-                          >
-                            {tVisits('showLast7Days')}
-                          </button>
-                        )}
-                      </div>
-                      <VisitListSourceNote analyticsDays={summary?.analyticsDays.length ?? 0} />
-                      <p className="px-6 pb-4 text-xs text-muted-foreground">
-                        {tVisits('listNote')}
-                      </p>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-            </>
+                          </TableHeader>
+                          <TableBody>
+                            {logs.map((row) => (
+                              <TableRow key={row.id} className="hover:bg-muted/50">
+                                <TableCell className="ps-6 text-xs text-muted-foreground whitespace-nowrap">
+                                  {formatRelative(row.createdAt, tCommon)}
+                                </TableCell>
+                                <TableCell>
+                                  <span className="text-sm">
+                                    {getPlatformName(row.sourcePlatform ?? 'unknown')}
+                                  </span>
+                                </TableCell>
+                                <TableCell>
+                                  <div className="flex min-w-0 items-center gap-1.5">
+                                    <span className="font-mono text-xs text-muted-foreground line-clamp-1">
+                                      {(() => {
+                                        try {
+                                          return new URL(row.url).pathname;
+                                        } catch {
+                                          return row.url;
+                                        }
+                                      })()}
+                                    </span>
+                                    {/* A reload or a further link in the same visit (AT-003). */}
+                                    {row.pageviews > 1 && (
+                                      <span className="shrink-0 whitespace-nowrap rounded-full bg-muted px-1.5 text-[11px] font-medium leading-4 text-muted-foreground">
+                                        {tVisits('rowPageviews', { count: row.pageviews })}
+                                      </span>
+                                    )}
+                                  </div>
+                                </TableCell>
+                                <TableCell className="text-end pe-6">
+                                  <span className="text-xs text-muted-foreground">
+                                    {row.country ?? '—'}
+                                  </span>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                        {(() => {
+                          const totalPages = Math.max(1, Math.ceil(logsTotal / PAGE_SIZE));
+                          const clampedPage = Math.min(page, totalPages - 1);
+                          const start = clampedPage * PAGE_SIZE;
+                          const end = Math.min(start + PAGE_SIZE, logsTotal);
+                          return (
+                            <TablePager
+                              page={clampedPage}
+                              totalPages={totalPages}
+                              total={logsTotal}
+                              start={start}
+                              end={end}
+                              onPage={setPage}
+                              isLoading={isLoadingLogs}
+                            />
+                          );
+                        })()}
+                        {/* What the list covers, and a wider range when it is a short one
+                        (AT-017, spec §3.01). */}
+                        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-6 pb-1 text-xs text-muted-foreground">
+                          <span>
+                            {tVisits('listRange', {
+                              visits: logsTotal,
+                              pageviews: logsPageviews,
+                              range: rangeSubLabel,
+                              preset:
+                                datePreset === 'custom' || datePreset === 'all' ? 'other' : 'last',
+                            })}
+                          </span>
+                          {datePreset === '24h' && (
+                            <button
+                              type="button"
+                              onClick={() => handleDatePresetChange('7d')}
+                              className="font-medium text-foreground underline-offset-4 hover:underline"
+                            >
+                              {tVisits('showLast7Days')}
+                            </button>
+                          )}
+                        </div>
+                        <VisitListSourceNote analyticsDays={summary?.analyticsDays.length ?? 0} />
+                        <p className="px-6 pb-4 text-xs text-muted-foreground">
+                          {tVisits('listNote')}
+                        </p>
+                      </>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+            </TrafficTabPanel>
           )}
         </div>
       </RangeReadyProvider>

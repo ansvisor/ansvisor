@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SITE_TYPES } from './content-page-types.js';
 
 /**
  * The brand as setup's suggestion routes put it into a model's prompt
@@ -28,6 +29,9 @@ export const brandSetupSchema = z.object({
   website: text(BRAND_SETUP_LIMITS.website),
   language: text(20),
   region: text(20),
+  // The brand's kind of site when setup knows it (00379): an online store's
+  // topics and prompts ask buying questions (setup-buying-questions.js).
+  siteType: z.enum(SITE_TYPES).nullish(),
 });
 
 /** The body of /prompts/from-topics: the brand and the topics chosen. */

@@ -11,6 +11,7 @@ import {
   NOTHING_CAN,
   NOW,
   detail,
+  operatorDetail,
   run,
 } from '@/lib/chat/testing/agent-fixtures';
 
@@ -38,6 +39,11 @@ vi.mock('@/lib/actions/chat-access-requests', () => ({
   requestAccess: vi.fn(async () => ({ ok: true, id: 'request-1' })),
 }));
 
+const { chatPage } = vi.hoisted(() => ({ chatPage: vi.fn() }));
+vi.mock('@/components/chat/panel/chat-panel-context', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useChatPageContext: chatPage,
+}));
 const { AgentDetail } = await import('./agent-detail');
 const { UpgradeDialogContext } = await import('@/components/providers/upgrade-gate');
 
@@ -93,6 +99,11 @@ async function click(el: HTMLElement) {
     el.click();
   });
   await settle();
+}
+/** Run now, and yes to its question (UX-03): the dialog is a portal on the page. */
+async function runNow() {
+  await click(action('agent.runNow')[0]);
+  await click(document.body.querySelector<HTMLElement>('[data-action="agent.runConfirm"]')!);
 }
 const posts = () =>
   fetchMock.mock.calls
@@ -340,8 +351,8 @@ describe('AgentDetail', () => {
             )
           : (base(url) as Response);
     await render();
-    await click(action('agent.runNow')[0]);
-    expect(toast).toHaveBeenCalledWith('2 runs queued, one a brand');
+    await runNow();
+    expect(toast).toHaveBeenCalledWith('2 runs queued, one a brand', expect.anything());
     expect(
       fetchMock.mock.calls.filter(([url]) => url === `/api/chat/agents/${AGENT_ID}`),
     ).toHaveLength(2);
@@ -352,12 +363,125 @@ describe('AgentDetail', () => {
     expect(nav.push).toHaveBeenCalledWith('/dashboard/agents/aaaaaaaa-0000-4000-8000-000000000009');
   });
 
+  describe('Run now asks first (UX-03)', () => {
+    const dialog = () => document.body.querySelector<HTMLElement>('[data-slot="agent-run-dialog"]');
+    const confirm = () =>
+      document.body.querySelector<HTMLElement>('[data-action="agent.runConfirm"]')!;
+    const ran = (url: string) =>
+      url.endsWith('/run')
+        ? Response.json(
+            {
+              ok: true,
+              runs: [
+                { brand: 'Ansvisor', status: 'queued', repeated: false, coalesced: false },
+                { brand: 'Brand B', status: 'queued', repeated: false, coalesced: false },
+              ],
+            },
+            { status: 202 },
+          )
+        : (base(url) as Response);
+
+    it('says on how many brands it runs and what it uses of the AI limit, and runs nothing until yes', async () => {
+      agent = detail({ can: { ...ADMIN_CAN }, runBrands: 2, keyProvider: null });
+      answer = ran;
+      await render();
+      await click(action('agent.runNow')[0]);
+      expect(dialog()?.textContent).toContain('Run Citation win-back now?');
+      expect(dialog()?.textContent).toContain('Runs on 2 brands, one run each');
+      expect(dialog()?.textContent).toContain(
+        "Uses your plan's AI usage: at most 10% of your monthly AI limit a run.",
+      );
+      expect(dialog()?.textContent).toContain(
+        'Its runs used about 0.9% each over the last 30 days.',
+      );
+      // Its 30-day average times its 2 runs, one a brand.
+      expect(dialog()?.textContent).toContain('Estimate: about 1.7% of your monthly AI limit');
+      expect(posts()).toEqual([]);
+
+      await click(confirm());
+      expect(posts()).toEqual(['run']);
+      expect(dialog()).toBeNull();
+    });
+
+    it('says the own key pays, by its provider, instead of the AI limit', async () => {
+      agent = detail({ can: { ...ADMIN_CAN }, runBrands: 1, keyProvider: 'anthropic' });
+      await render();
+      await click(action('agent.runNow')[0]);
+      expect(dialog()?.textContent).toContain('Runs on 1 brand');
+      expect(dialog()?.textContent).toContain(
+        "Billed to your Anthropic key, not your plan's AI usage.",
+      );
+      expect(dialog()?.textContent).not.toContain('monthly AI limit');
+    });
+
+    it('makes up no figure it doesn’t have: an unmetered plan gets the plain line', async () => {
+      agent = detail({ can: { ...ADMIN_CAN }, usage30d: null });
+      await render();
+      await click(action('agent.runNow')[0]);
+      expect(dialog()?.textContent).toContain("Uses your plan's AI usage.");
+      expect(dialog()?.textContent).not.toContain('%');
+      expect(dialog()?.textContent).not.toContain('brand');
+    });
+
+    it('runs nothing when cancelled', async () => {
+      agent = detail({ can: { ...ADMIN_CAN }, runBrands: 2 });
+      await render();
+      await click(action('agent.runNow')[0]);
+      await click(document.body.querySelector<HTMLElement>('[data-action="agent.runCancel"]')!);
+      expect(dialog()).toBeNull();
+      expect(posts()).toEqual([]);
+    });
+
+    it('lands on the Runs block when the page opens at #runs, once the runs are read', async () => {
+      const scroll = vi.fn();
+      Element.prototype.scrollIntoView = scroll;
+      window.history.replaceState(null, '', `/dashboard/agents/${AGENT_ID}#runs`);
+      agent = detail({ can: { ...ADMIN_CAN } });
+      try {
+        await render();
+        expect(scroll).toHaveBeenCalledTimes(1);
+        expect(scroll.mock.instances[0]).toBe(one('#runs'));
+        // A later read of the agent doesn't pull the page back.
+        await click(action('agent.pause')[0]);
+        expect(scroll).toHaveBeenCalledTimes(1);
+      } finally {
+        window.history.replaceState(null, '', '/');
+        // jsdom has no scrollIntoView of its own.
+        delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+      }
+    });
+
+    it('doesn’t scroll without #runs', async () => {
+      const scroll = vi.fn();
+      Element.prototype.scrollIntoView = scroll;
+      try {
+        await render();
+        expect(scroll).not.toHaveBeenCalled();
+      } finally {
+        delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+      }
+    });
+
+    it('links its toast to the agent’s runs', async () => {
+      agent = detail({ can: { ...ADMIN_CAN }, runBrands: 2 });
+      answer = ran;
+      await render();
+      await runNow();
+      const [, options] = toast.mock.calls.find(([text]) => text === '2 runs queued, one a brand')!;
+      const open = (options as { action: { label: string; onClick: () => void } }).action;
+      expect(open.label).toBe('Open runs');
+      open.onClick();
+      expect(nav.push).toHaveBeenCalledWith(`/dashboard/agents/${AGENT_ID}#runs`);
+      expect(one('#runs')).not.toBeNull();
+    });
+  });
+
   // Agent Center (/dashboard/agents): its own page now, out of Chat's header; the agents are its Your agents tab.
   it('leads back to Agent Center from the top, on Your agents', async () => {
     await render();
     const back = action('agents.back')[0];
     expect(back.getAttribute('href')).toBe('/dashboard/agents?tab=yours');
-    expect(back.textContent).toBe('Back to Agent Center');
+    expect(back.textContent).toBe('Back to Agents');
   });
 
   // Out of Chat, the dashboard's read-only state (plan ended, trial over) still holds.
@@ -482,7 +606,7 @@ describe('AgentDetail', () => {
       return base(url) as Response;
     };
     await render();
-    await click(action('agent.runNow')[0]);
+    await runNow();
     await click(action('agent.pause')[0]);
     expect(action('agent.resume')).toHaveLength(1);
     await act(async () => finish(Response.json({ ok: true, agent })));
@@ -515,8 +639,23 @@ describe('AgentDetail', () => {
     runs = [
       run({
         calls: [
-          { agent: 'FAQ writer', status: 'done', usageShare: 0.015, maxShare: 0.06 },
-          { agent: 'Rival brief', status: 'failed', usageShare: 0.002, maxShare: 0.05 },
+          {
+            agent: 'FAQ writer',
+            agentId: 'cccccccc-0000-4000-8000-000000000001',
+            chatId: null,
+            status: 'done',
+            usageShare: 0.015,
+            maxShare: 0.06,
+          },
+          {
+            agent: '',
+            agentId: null,
+            chatId: null,
+            hidden: true,
+            status: 'failed',
+            usageShare: 0.002,
+            maxShare: 0.05,
+          },
         ],
       }),
       run({ triggerKind: 'agent', calledBy: 'Weekly report', chatId: null }),
@@ -535,7 +674,11 @@ describe('AgentDetail', () => {
     expect(called[0].textContent).toContain('Ran FAQ writer');
     expect(called[0].textContent).toContain('Done');
     expect(called[0].textContent).toContain('1.5% of 6%');
+    // One the person can't see is never named.
+    expect(called[1].textContent).toContain('An agent you can’t see');
+    expect(called[1].textContent).not.toContain('Ran');
     expect(called[1].textContent).toContain('Failed');
+    expect(called[1].querySelector('a')).toBeNull();
     await click(action('agent.toggleRunCalls')[0]);
     expect(all('[data-slot="agent-run-call"]')).toHaveLength(0);
   });
@@ -601,7 +744,7 @@ describe('AgentDetail', () => {
             )
           : (base(url) as Response);
     await render();
-    await click(action('agent.runNow')[0]);
+    await runNow();
     const denial = one('[data-slot="agent-denial"]')!;
     expect(denial.getAttribute('role')).toBe('alert');
     expect(denial.textContent).toContain('You asked: Run an agent now');
@@ -707,5 +850,177 @@ describe('AgentDetail', () => {
     expect(toast.error).toHaveBeenCalledWith("This agent is paused, so it can't do that now.");
     expect(nav.push).not.toHaveBeenCalled();
     expect(one('h1')?.textContent).toBe('Citation win-back');
+  });
+});
+
+describe('AgentDetail: an AEO Operator (AEO Operator plan §4.3)', () => {
+  const CHILD = 'aaaaaaaa-0000-4000-8000-0000000000b1';
+
+  it('shows its badge, daily budget, agents and count in place of connections, model and Can call', async () => {
+    agent = operatorDetail();
+    runs = [];
+    await render();
+    expect(one('[data-slot="agent-meta"] [data-slot="agent-operator-badge"]')?.textContent).toBe(
+      'Operator',
+    );
+    expect(one('[data-slot="agent-meta"] [data-slot="agent-daily-budget"]')?.textContent).toBe(
+      'Daily budget 5%',
+    );
+    const fields = all('[data-field]').map((f) => f.getAttribute('data-field'));
+    expect(fields).toEqual(['skills', 'mode', 'agents', 'maxRuns']);
+    expect(one('[data-field="agents"]')?.textContent).toContain('All your active agents');
+    expect(one('[data-field="maxRuns"]')?.textContent).toContain('At most 5 agents a day');
+    expect(one('[data-row="canCall"]')).toBeNull();
+    expect(one('[data-row="operatorAgents"]')?.textContent).toBe('All your active agents');
+    expect(one('[data-row="engines"]')).toBeNull();
+    expect(one('[data-row="perRun"]')?.previousElementSibling?.textContent).toBe('Daily budget');
+  });
+
+  it('shows today’s plan: each agent, why, its run, the budget used, and Review in Chat', async () => {
+    agent = operatorDetail();
+    runs = [];
+    await render();
+    const panel = one('[data-slot="operator-today"]')!;
+    expect(panel.getAttribute('data-state')).toBe('waiting');
+    expect(panel.querySelector('[data-slot="operator-today-state"]')?.textContent).toBe(
+      'Waiting for you',
+    );
+    expect(panel.querySelector('[data-slot="operator-budget"]')?.textContent).toContain(
+      '0.2% of 5% used',
+    );
+    const review = panel.querySelector<HTMLElement>('[data-action="operator.openPlan"]')!;
+    expect(review.textContent).toBe('Review in Chat');
+    expect(review.getAttribute('href')).toBe(
+      '/dashboard/chat/cccccccc-0000-4000-8000-0000000000a1',
+    );
+    const items = [...panel.querySelectorAll<HTMLElement>('[data-slot="operator-item"]')];
+    expect(items).toHaveLength(2);
+    const link = items[0].querySelector<HTMLElement>('[data-action="operator.openAgent"]')!;
+    expect(link.textContent).toBe('Citation Win-back');
+    expect(link.getAttribute('href')).toBe(`/dashboard/agents/${CHILD}`);
+    expect(items[0].querySelector('[data-slot="operator-item-why"]')?.textContent).toBe(
+      '3 open Recover actions · last ran 9 days ago',
+    );
+    expect(items[0].querySelector('[data-slot="operator-item-status"]')?.textContent).toBe(
+      'Starts once you approve',
+    );
+    expect(items[0].querySelector('[data-slot="operator-item-ai-use"]')?.textContent).toBe(
+      'up to 2%',
+    );
+    // One the person can't see: never named, never linked.
+    expect(items[1].textContent).toContain('An agent you can’t see');
+    expect(items[1].querySelector('a')).toBeNull();
+    expect(panel.querySelector('[data-slot="operator-passed"]')?.textContent).toBe(
+      '3 other agents wait for another day.',
+    );
+  });
+
+  it('shows each started agent’s run and chat once approved, and why one didn’t start', async () => {
+    const day = operatorDetail().operatorDay!;
+    const [first, second] = day.today!.items;
+    agent = operatorDetail({
+      operatorDay: {
+        ...day,
+        today: {
+          ...day.today!,
+          status: 'dispatched',
+          state: 'approved',
+          usedShare: 0.021,
+          items: [
+            {
+              ...first,
+              status: 'done',
+              usageShare: 0.012,
+              chatId: 'cccccccc-0000-4000-8000-0000000000c9',
+            },
+            { ...second, hidden: undefined, agentId: CHILD, agent: 'Rival brief', skipped: 'busy' },
+          ],
+        },
+      },
+    });
+    runs = [];
+    await render();
+    const items = all('[data-slot="operator-item"]');
+    expect(items[0].querySelector('[data-slot="operator-item-status"]')?.textContent).toBe('Done');
+    expect(items[0].querySelector('[data-action="operator.openChat"]')?.getAttribute('href')).toBe(
+      '/dashboard/chat/cccccccc-0000-4000-8000-0000000000c9',
+    );
+    expect(items[0].querySelector('[data-slot="operator-item-ai-use"]')?.textContent).toBe(
+      '1.2% of 2%',
+    );
+    expect(items[1].textContent).toContain('Not started');
+    expect(items[1].textContent).toContain(
+      'It already has a run waiting or working on this brand.',
+    );
+    expect(one('[data-action="operator.openPlan"]')?.textContent).toBe('Open its chat');
+  });
+
+  it('says when it plans next before today’s plan, and lists its last 7 plans', async () => {
+    agent = operatorDetail({
+      operatorDay: { ...operatorDetail().operatorDay!, today: null },
+    });
+    runs = [];
+    await render();
+    expect(one('[data-slot="operator-today-empty"]')?.textContent).toContain('No plan yet today.');
+    const rows = all('[data-slot="operator-history-row"]');
+    expect(rows.map((r) => r.getAttribute('data-state'))).toEqual([
+      'waiting',
+      'approved',
+      'skipped',
+    ]);
+    expect(rows[1].textContent).toContain('Thu, Oct 29');
+    expect(rows[1].textContent).toContain('Approved');
+    expect(rows[1].textContent).toContain('3');
+    expect(rows[1].textContent).toContain('3.1% of 5%');
+  });
+
+  it('links each agent a run started to its chat and its page', async () => {
+    agent = operatorDetail();
+    runs = [
+      run({
+        calls: [
+          {
+            agent: 'Citation Win-back',
+            agentId: CHILD,
+            chatId: 'cccccccc-0000-4000-8000-0000000000c9',
+            status: 'running',
+            usageShare: 0.004,
+            maxShare: 0.02,
+          },
+        ],
+      }),
+    ];
+    await render();
+    await click(action('agent.toggleRunCalls')[0]);
+    const row = one('[data-slot="agent-run-call"]')!;
+    expect(row.textContent).toContain('Ran Citation Win-back');
+    expect(row.querySelector('[data-action="agent.openCallAgent"]')?.getAttribute('href')).toBe(
+      `/dashboard/agents/${CHILD}`,
+    );
+    expect(row.querySelector('[data-action="agent.openCallChat"]')?.getAttribute('href')).toBe(
+      '/dashboard/chat/cccccccc-0000-4000-8000-0000000000c9',
+    );
+    expect(row.textContent).toContain('0.4% of 2%');
+  });
+});
+
+describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
+  it('holds the agent open by id, so its runs are this agent’s, with the runs’ filter picked', async () => {
+    await render();
+    expect(chatPage.mock.lastCall![0]).toEqual({
+      pageName: agent.name,
+      view: { open: { ref: AGENT_ID, label: agent.name } },
+    });
+    await click(action('agent.filterRuns')[2]);
+    expect(chatPage.mock.lastCall![0].view).toEqual({
+      tab: 'pending',
+      open: { ref: AGENT_ID, label: agent.name },
+    });
+  });
+
+  it('says nothing while the agent reads', async () => {
+    answer = () => new Promise<Response>(() => {}) as unknown as Response;
+    await render();
+    expect(chatPage.mock.lastCall![0]).toBeNull();
   });
 });

@@ -1,0 +1,74 @@
+---
+title: "Deploy on Render"
+description: "Run Ansvisor on Render with a Blueprint and a Supabase project."
+---
+
+The repo's `render.yaml` Blueprint starts the same two services as `docker-compose.yml`, built from `web/Dockerfile` and `server/Dockerfile`. The database stays a Supabase project that you create.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ansvisor/ansvisor)
+
+## Before you start
+
+- A [Render](https://render.com/) account
+- A [Supabase](https://supabase.com/) project (the free tier works)
+- A key for at least one AI provider (OpenAI, Anthropic or Google Gemini)
+
+## Steps
+
+<Steps>
+  <Step title="Prepare Supabase">
+    Create the project and copy its URL, `anon` key and `service_role` key from **Project Settings → API**. Then paste `supabase/schema.sql` into the SQL Editor and run it. See [Supabase setup](/self-host/supabase-setup).
+  </Step>
+  <Step title="Deploy the Blueprint">
+    Click the button above (for a fork, use `https://render.com/deploy?repo=` plus your fork's URL). Render reads `render.yaml` and asks for each variable marked `sync: false`. Nothing secret is stored in the repo.
+  </Step>
+  <Step title="Fill in the variables">
+    | Service | Variable | Value |
+    |---|---|---|
+    | both | Supabase URL, `anon` key, `service_role` key | From step 1. The web names are `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`; the server's are `SUPABASE_URL` and `SUPABASE_ANON_KEY` |
+    | web | `NEXT_PUBLIC_APP_URL` | The web service's URL, such as `https://ansvisor-web.onrender.com` |
+    | web | `NEXT_PUBLIC_API_URL` | The server's URL, such as `https://ansvisor-server.onrender.com` |
+    | server | `ALLOWED_ORIGINS` | The web service's URL |
+    | both | AI provider keys | At least one. The web app's Google key is `GOOGLE_GEMINI_API_KEY`; the server's is `GOOGLE_GENERATIVE_AI_API_KEY` |
+    | server | `CLORO_API_KEY` | Needed for tracking with the default provider (or set `PLATFORM_PROVIDER=anakin` and add `ANAKIN_API_KEY`) |
+    | web | `CRON_SECRET` | The server's `CRON_SECRET` (Render generates it; copy it from the server's **Environment** tab) |
+
+    Render shows each service's URL only after it is created. If a name is taken, Render adds a suffix. Leave the two URL fields empty, let the first deploy finish, then fill them in and redeploy.
+    See [Env variables](/self-host/env-variables) for every other setting.
+  </Step>
+  <Step title="Allow the web URL in Supabase">
+    In Supabase, **Authentication → URL Configuration**: set **Site URL** to the web service's URL and add `<web URL>/auth/callback` as a Redirect URL.
+  </Step>
+  <Step title="Sign up">
+    Open `<web URL>/sign-up` and register. The first user becomes org admin.
+  </Step>
+</Steps>
+
+<Note>
+`NEXT_PUBLIC_*` values are baked into the web app when Render builds it. After changing one, use **Manual Deploy → Deploy latest commit** on the web service.
+</Note>
+
+## Daily tracking
+
+Self-hosted servers run the nightly tracking run themselves, at `DAILY_CRON_SCHEDULE` (default `0 6 * * *`, 06:00 UTC), so you need no separate Render cron job. The run only happens while the server is awake.
+
+## What the Free plan can and cannot do
+
+The Blueprint uses Render's Free plan so you can try Ansvisor at no cost. Per [Render's Free plan docs](https://render.com/docs/free):
+
+- A Free web service spins down after 15 minutes without traffic and takes about a minute to wake. **A sleeping server misses the nightly run.**
+- Each workspace gets 750 free instance hours a month, shared by all its Free services. Two services awake all month use more than that, so they are suspended when it runs out.
+- Free services have no persistent disk. Ansvisor keeps its data in Supabase, so nothing is lost.
+
+For real tracking, set the server's `plan` in `render.yaml` (or in the dashboard) to a paid one, such as `0.5c-512mb`, so it stays on. The web app can stay on Free: it only sleeps between visits.
+
+## Updating
+
+Auto-deploy is off so a push to the repo does not redeploy your instances. To upgrade, merge the new release into your fork and use **Manual Deploy**. Apply new files from `supabase/migrations/` first; see [Upgrading](/self-host/upgrading).
+
+## Sources
+
+- [Blueprint spec](https://render.com/docs/blueprint-spec)
+- [Deploy to Render button](https://render.com/docs/deploy-to-render)
+- [Docker on Render](https://render.com/docs/docker) (env vars reach the build as build args)
+- [Free instances](https://render.com/docs/free)

@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { toast } from 'sonner';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { Link, useRouter } from '@/i18n/navigation';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -17,7 +18,7 @@ import type { AgentForYou } from '@/lib/chat/agents-for-you';
 import type { FocusArea } from '@/lib/chat/focus';
 import type { ChatStartAudience } from '@/lib/chat/start-audience';
 import { TOUR_PAGES } from '@/lib/chat/tour';
-import { startChatRun } from '@/lib/chat/start-chat';
+import { findAskAgainChat, startChatRun } from '@/lib/chat/start-chat';
 import {
   focusGreeting,
   focusNews,
@@ -28,7 +29,7 @@ import {
   type RivalMove,
 } from '@/lib/chat/focus-home';
 import { dayPartOf, endOfWeek } from '@/lib/chat/home';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import type { ShortcutId } from '@/lib/chat/shortcuts';
 import type { SinceMove, SinceYouLeft } from '@/lib/chat/since';
 import { platformName } from '@/lib/signals/names';
@@ -37,7 +38,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import { NewPill } from '@/components/agentic/new-pill';
 import { useFillHomeDraft, useHomeChat } from './home-draft';
 import { useChatList } from './chat-list-provider';
-import { inboxItems, useNow } from './chat-inbox';
+import { inboxItems, ofBrand, useNow } from './chat-inbox';
 import { FocusPill, useChatFocus } from './focus-picker';
 import { AgentsForYou } from './agents-for-you';
 import { ForYouNow } from './for-you-now';
@@ -182,7 +183,7 @@ function NewForYou({
               track('chat_focus_new_clicked', { area: pick.area, skill: pick.skill });
               onAsk(`/${pick.skill}`);
             }}
-            className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5 rounded-xl border bg-card px-3 py-2.5 text-left outline-none hover:border-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
+            className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5 rounded-xl border bg-card px-3 py-2.5 text-start outline-none hover:border-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
           >
             <span className="rounded-md border px-1.5 py-px text-[10.5px] tracking-[.05em] text-muted-foreground uppercase">
               {t('skill')}
@@ -241,7 +242,7 @@ function StartWithQuestion({
                 track('chat_starter_clicked', { area: pick.area, index });
                 onAsk(question);
               }}
-              className="flex items-start gap-2 rounded-xl border bg-card px-3 py-2.5 text-left text-[13px] leading-[1.4] outline-none hover:border-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
+              className="flex items-start gap-2 rounded-xl border bg-card px-3 py-2.5 text-start text-[13px] leading-[1.4] outline-none hover:border-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
             >
               <span aria-hidden="true" className="text-muted-foreground">
                 ›
@@ -255,8 +256,8 @@ function StartWithQuestion({
   );
 }
 
-const shortDay = (date: Date, utc = false) =>
-  date.toLocaleDateString('en-US', {
+const shortDay = (date: Date, locale: string, utc = false) =>
+  date.toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
     ...(utc ? { timeZone: 'UTC' } : {}),
@@ -283,11 +284,12 @@ function SinceBlock({
   onAsk: (message: string) => void;
 }) {
   const t = useTranslations('chatShell.home.since');
+  const locale = intlLocaleOf(useLocale());
   const engine = platformName(move.engine);
-  const day = shortDay(new Date(`${since.from}T00:00:00Z`), true);
+  const day = shortDay(new Date(`${since.from}T00:00:00Z`), locale, true);
   const count = Math.abs(move.now - move.before);
   const Arrow = kind === 'drop' ? ArrowDownRight : ArrowUpRight;
-  const lastVisit = new Date(since.seenAt).toLocaleDateString('en-US', {
+  const lastVisit = new Date(since.seenAt).toLocaleDateString(locale, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -297,7 +299,7 @@ function SinceBlock({
       <small className="mb-1 flex items-baseline gap-1.5 text-[11px] tracking-[.4px] text-muted-foreground uppercase">
         {label}
         <span
-          className="ml-auto tracking-normal normal-case"
+          className="ms-auto tracking-normal normal-case"
           title={t('lastVisit', { date: lastVisit })}
         >
           {t('when', { day })}
@@ -314,7 +316,7 @@ function SinceBlock({
         </span>
         <span
           className={cn(
-            'inline-flex items-center gap-[3px] rounded-full py-1 pr-[9px] pl-1.5 text-[13px] leading-none font-semibold tabular-nums',
+            'inline-flex items-center gap-[3px] rounded-full py-1 pe-[9px] ps-1.5 text-[13px] leading-none font-semibold tabular-nums',
             kind === 'drop'
               ? 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400'
               : 'bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-400',
@@ -432,7 +434,15 @@ export function ChatHomeView({
               .
             </>
           ) : focusLine ? (
-            t(`byFocus.${focusLine.key}`, focusLine.values)
+            // The rival links to its numbers on Competitors (UX audit CH-06).
+            t.rich(`byFocus.${focusLine.key}`, {
+              ...focusLine.values,
+              link: (chunks) => (
+                <Link href="/dashboard/competitors" data-action="home.openRival" className={LINK}>
+                  {chunks}
+                </Link>
+              ),
+            })
           ) : inbox > 0 ? (
             t('workedWhileAway')
           ) : (
@@ -540,6 +550,7 @@ export function ChatHome({
   newMember?: boolean;
 }) {
   const t = useTranslations('chatShell.home');
+  const serverError = useServerErrorText();
   const router = useRouter();
   const welcome = useChatWelcome(audience);
   const tour = useChatTour();
@@ -580,7 +591,7 @@ export function ChatHome({
   const plain = focusCtx !== null && focusCtx.focus.length === 0;
   const focusKey = plain ? DEFAULT_LINE.join(',') : (focusCtx?.focus.join(',') ?? '');
   const wordsKey = `${brandId}|${focusKey}`;
-  const items = useMemo(() => inboxItems(chats), [chats]);
+  const items = useMemo(() => inboxItems(ofBrand(chats, brandId)), [chats, brandId]);
   const needsYou = items.filter((c) => c.state === 'needsYou').length;
   const weekEnd = now ? endOfWeek(now) : null;
 
@@ -705,6 +716,20 @@ export function ChatHome({
       openUpgrade();
       return;
     }
+    // What's new has one chat: asked again, it goes on in the person's
+    // What's new chat rather than adding one each time.
+    if (message === t('forYou.whatsNewMessage')) {
+      setStarting(true);
+      const chatId = await findAskAgainChat(message, brandId ?? null);
+      if (chatId) {
+        const started = await startChatRun(message, brandId ?? null, { conversationId: chatId });
+        if (started.ok) {
+          router.push(`/dashboard/chat/${started.chatId}`);
+          return;
+        }
+      }
+      setStarting(false);
+    }
     // Home's chat below takes it at once: the page gives way and the question shows with the
     // run's first step while it starts (owner, 2026-11-09).
     if (homeChat?.send(message, shortcutId)) return;
@@ -714,7 +739,7 @@ export function ChatHome({
       setStarting(false);
       // A read-only workspace, or a chat on the demo brand: the plans.
       if (started.code === 'subscription_inactive' || started.code === 'demo_brand') openUpgrade();
-      else toast.error(started.error ?? t('startFailed'));
+      else toast.error(serverError(started, started.error ?? t('startFailed')));
       return;
     }
     // The run goes on without this page: the chat picks up its stream.

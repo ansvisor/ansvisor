@@ -1,8 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/ui/date-picker';
 import { cn } from '@/lib/utils';
+import { rangePresetShortLabel } from '@/lib/date-range-labels';
 import type { DateRangePreset } from '@/config/date-presets';
 
 /**
@@ -21,13 +22,7 @@ import type { DateRangePreset } from '@/config/date-presets';
 
 export { ALL_DATE_PRESETS, type DateRangePreset } from '@/config/date-presets';
 
-export function dateRangePresetLabel(preset: DateRangePreset, t: (key: string) => string): string {
-  if (preset === 'custom') return t('custom');
-  if (preset === 'all') return t('all');
-  return preset;
-}
-
-interface DateRangeFilterProps<P extends string = DateRangePreset> {
+export interface DateRangeFilterProps<P extends string = DateRangePreset> {
   value: P;
   onChange: (preset: P) => void;
   /** Presets this page offers, in display order. */
@@ -47,6 +42,11 @@ interface DateRangeFilterProps<P extends string = DateRangePreset> {
   labelHidden?: boolean;
   /** Each preset button's `data-action` id, for a page that names its controls (Ads). */
   action?: string;
+  /**
+   * The 24h preset's label in place of "24h", where it is the latest run's
+   * figures and they are old (lib/brand-freshness): "Last data: Oct 8".
+   */
+  latestRunLabel?: string;
   className?: string;
 }
 
@@ -67,6 +67,7 @@ export function DateRangeFilter<P extends string = DateRangePreset>({
   disabled = false,
   labelHidden = false,
   action,
+  latestRunLabel,
   className,
 }: DateRangeFilterProps<P>) {
   const t = useTranslations('common');
@@ -95,6 +96,7 @@ export function DateRangeFilter<P extends string = DateRangePreset>({
               disabled={disabled}
               aria-pressed={value === preset}
               data-action={action}
+              data-preset={preset}
               className={cn(
                 'px-3 py-1.5 text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-50',
                 value === preset
@@ -102,38 +104,65 @@ export function DateRangeFilter<P extends string = DateRangePreset>({
                   : 'bg-card hover:bg-muted text-foreground',
               )}
             >
-              {dateRangePresetLabel(preset as DateRangePreset, t)}
+              {preset === '24h' && latestRunLabel
+                ? latestRunLabel
+                : rangePresetShortLabel(preset, t)}
             </button>
           ))}
         </div>
       </div>
 
       {showCustom && (
-        <>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-              {t('from')}
-            </label>
-            <Input
-              type="date"
-              value={from ?? ''}
-              onChange={(e) => onFromChange(e.target.value)}
-              className="h-8 w-36 text-xs"
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-              {t('to')}
-            </label>
-            <Input
-              type="date"
-              value={to ?? ''}
-              onChange={(e) => onToChange(e.target.value)}
-              className="h-8 w-36 text-xs"
-            />
-          </div>
-        </>
+        <CustomRangeInputs
+          from={from}
+          to={to}
+          onFromChange={onFromChange}
+          onToChange={onToChange}
+        />
       )}
+    </>
+  );
+}
+
+/**
+ * A custom range's From and To, as sibling blocks: under DateRangeFilter's
+ * buttons, or by themselves where the buttons sit elsewhere (Visibility's
+ * tabs row, whose tab keeps the dates in its filter row).
+ */
+export function CustomRangeInputs({
+  from,
+  to,
+  onFromChange,
+  onToChange,
+}: {
+  from?: string;
+  to?: string;
+  onFromChange: (value: string) => void;
+  onToChange: (value: string) => void;
+}) {
+  const t = useTranslations('common');
+  return (
+    <>
+      <div>
+        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+          {t('from')}
+        </label>
+        <DatePicker
+          aria-label={t('from')}
+          value={from || null}
+          onChange={(day) => onFromChange(day ?? '')}
+          className="w-36"
+        />
+      </div>
+      <div>
+        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">{t('to')}</label>
+        <DatePicker
+          aria-label={t('to')}
+          value={to || null}
+          onChange={(day) => onToChange(day ?? '')}
+          className="w-36"
+        />
+      </div>
     </>
   );
 }

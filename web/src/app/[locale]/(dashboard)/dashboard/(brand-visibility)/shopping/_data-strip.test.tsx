@@ -63,6 +63,7 @@ const source = (over: Partial<CatalogSource>): CatalogSource => ({
   lastStatus: 'ok',
   lastError: null,
   lastCounts: null,
+  syncStartedAt: null,
   products: 200,
   ...over,
 });
@@ -112,9 +113,11 @@ describe('ProductDataStrip', () => {
     expect(text).toContain('320 products · synced');
     expect(text).toContain('Not connected · see the path from AI visit to order');
     expect(text).toContain('Not connected · shopping questions from your real searches');
-    expect(container.querySelector('a[href="/dashboard/settings/integrations"]')?.textContent).toBe(
-      'Manage',
-    );
+    expect(
+      container.querySelector(
+        'a[href="/dashboard/settings/integrations?integration=product-catalog"]',
+      )?.textContent,
+    ).toBe('Manage');
   });
 
   it('asks for the catalog when there is none, with Connect for those who may connect it', () => {
@@ -130,20 +133,23 @@ describe('ProductDataStrip', () => {
     );
   });
 
-  it('marks Merchant Center connected when it is a catalog source, and the marketplaces as to come', () => {
+  it('marks Merchant Center connected when it is a catalog source, and lists no marketplace with no connector', () => {
     render([source({})]);
     expect(chip('merchant_center')).toContain('Connect');
-    expect(chip('amazon')).toBe('aAmazonSoon');
-    expect(chip('hepsiburada')).toBe('HHepsiburadaSoon');
+    expect(chip('amazon')).toBeUndefined();
+    expect(chip('hepsiburada')).toBeUndefined();
+    expect(container.textContent).not.toContain('Soon');
     render([source({ kind: 'merchant_center' })]);
     expect(chip('merchant_center')).toBe('GGoogle Merchant CenterConnected');
     render([source({})], false);
     expect(chip('merchant_center')).toBe('GGoogle Merchant CenterNot connected');
   });
 
-  it("calls Merchant Center Soon where this server doesn't offer it, unless the brand has it", () => {
+  it("hides Merchant Center where this server doesn't offer it, unless the brand has it", () => {
     render([source({})], true, true, false);
-    expect(chip('merchant_center')).toBe('GGoogle Merchant CenterSoon');
+    expect(chip('merchant_center')).toBeUndefined();
+    // Nothing left to list: the marketplaces line goes too.
+    expect(container.textContent).not.toContain('Marketplaces & feeds');
     render([source({ kind: 'merchant_center' })], true, true, false);
     expect(chip('merchant_center')).toBe('GGoogle Merchant CenterConnected');
   });

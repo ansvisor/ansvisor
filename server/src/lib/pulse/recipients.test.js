@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Daily Pulse's and the AI Traffic digest's recipients (brand access, spec
@@ -9,7 +9,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 const emails = { u1: 'ana@acme.test', u2: 'bo@acme.test', u3: 'Cem@Acme.test' };
-const db = vi.hoisted(() => ({ lookups: [], tables: [], inserts: [], updates: [] }));
+const db = vi.hoisted(() => ({
+  lookups: [],
+  tables: [],
+  inserts: [],
+  updates: [],
+  // pulse_settings' row, and people's own choices (notification_preferences, 00554).
+  settings: null,
+  prefs: [],
+  windows: [],
+  // The brand's earlier pulses, and who got "Your first results are ready"
+  // lately (profiles.first_results_emailed_at, 00385).
+  pulses: 0,
+  welcomed: [],
+  welcomedError: null,
+  since: [],
+}));
 vi.mock('../../config/supabase.js', () => ({
   default: {
     from: (table) => {
@@ -17,7 +32,10 @@ vi.mock('../../config/supabase.js', () => ({
       const chain = {
         select: () => chain,
         eq: () => chain,
-        gte: () => chain,
+        gte: (column, value) => (
+          column === 'first_results_emailed_at' && db.since.push(value),
+          chain
+        ),
         limit: () => chain,
         insert: (row) => (db.inserts.push([table, row]), chain),
         update: (patch) => (db.updates.push([table, patch]), chain),
@@ -30,8 +48,20 @@ vi.mock('../../config/supabase.js', () => ({
             : table === 'organizations'
               ? { data: { subscription_status: 'active' }, error: null }
               : { data: { id: 'pulse-1' }, error: null },
-        maybeSingle: async () => ({ data: null, error: null }),
-        then: (resolve) => resolve({ data: [], count: 0, error: null }),
+        maybeSingle: async () => ({
+          data: table === 'pulse_settings' ? db.settings : null,
+          error: null,
+        }),
+        then: (resolve) =>
+          resolve(
+            table === 'profiles'
+              ? { data: db.welcomed, error: db.welcomedError }
+              : {
+                  data: table === 'notification_preferences' ? db.prefs : [],
+                  count: table === 'sent_pulses' ? db.pulses : 0,
+                  error: null,
+                },
+          ),
       };
       return chain;
     },
@@ -63,12 +93,17 @@ vi.mock('../access.js', () => ({
 vi.mock('../../config/plans.js', () => ({
   isCloud: () => true,
   isSubscriptionActive: () => true,
+  isSubscriptionPaid: () => true,
 }));
 const logger = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }));
 vi.mock('../logger.js', () => ({ logger, default: logger }));
-vi.mock('../webhook-dispatch.js', () => ({ dispatchBrandWebhook: async () => ({ sent: 1 }) }));
+const hooks = vi.hoisted(() => ({ calls: 0 }));
+vi.mock('../webhook-dispatch.js', () => ({
+  dispatchBrandWebhook: async () => (hooks.calls++, { sent: 1 }),
+}));
 vi.mock('./metrics.js', () => ({
-  computePulseMetrics: async () => ({
+  computePulseMetrics: async (_brandId, { windowDays }) => ({
+    windowDays: db.windows.push(windowDays) && windowDays,
     kpis: { totalResults: 12 },
     highlights: [],
     warnings: [],
@@ -91,8 +126,11 @@ vi.mock('../slack/deliver.js', () => ({
 }));
 
 const { generatePulseForBrand, resolveRecipients } = await import('./engine.js');
+const { carriedOverChoices, emailsOf, forgetEmails, outsideAddresses, teamChoices } =
+  await import('./audience.js');
 
 beforeEach(() => {
+  forgetEmails();
   asked.calls = [];
   asked.readers = new Map([
     ['u1', new Set(['b1'])],
@@ -104,6 +142,14 @@ beforeEach(() => {
   db.tables = [];
   db.inserts = [];
   db.updates = [];
+  db.settings = null;
+  db.prefs = [];
+  db.windows = [];
+  db.pulses = 0;
+  db.welcomed = [];
+  db.welcomedError = null;
+  db.since = [];
+  hooks.calls = 0;
   sent.to = [];
   slack.calls = [];
   slack.answer = { status: 'skipped', reason: 'not_connected' };
@@ -140,9 +186,17 @@ describe('resolveRecipients', () => {
 });
 
 describe('generatePulseForBrand', () => {
-  it('mails the brand’s readers', async () => {
+  it('mails the brand’s readers while its Pulse is Daily', async () => {
+    db.settings = { frequency: 'daily', recipients: null };
     expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: true });
     expect(sent.to).toEqual([['ana@acme.test', 'bo@acme.test']]);
+  });
+
+  it('leaves the team to the weekly e-mail under When notable, the default', async () => {
+    expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: false });
+    expect(sent.to).toEqual([]);
+    // The webhook still goes at the brand's own frequency.
+    expect(hooks.calls).toBe(1);
   });
 
   it('claims nothing when the recipients can’t be read, so the catch-up sweep sends it', async () => {
@@ -171,5 +225,222 @@ describe('generatePulseForBrand', () => {
     slack.answer = { status: 'sent', ts: '1.2' };
     expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, slackSent: true });
     expect(db.updates).toContainEqual(['sent_pulses', { slack_sent: true }]);
+  });
+});
+
+describe("people's own choices (00554)", () => {
+  const MONDAY = new Date('2026-11-16T09:00:00Z');
+  const TUESDAY = new Date('2026-11-17T09:00:00Z');
+  const pref = (user_id, frequency, brand_id = null) => ({ user_id, brand_id, frequency });
+
+  afterEach(() => vi.useRealTimers());
+
+  it('mails exactly the people it did before while nobody has saved', async () => {
+    db.settings = { frequency: 'daily', recipients: ['ana@acme.test', 'client@partner.test'] };
+    expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: true });
+    expect(sent.to).toEqual([['ana@acme.test', 'client@partner.test']]);
+    // Nobody's e-mail is looked up for it, as before.
+    expect(db.lookups).toEqual([]);
+    expect(db.tables).toContain('notification_preferences');
+  });
+
+  it("leaves out a teammate who turned it off, and keeps the brand's list for the rest", async () => {
+    db.settings = { frequency: 'daily', recipients: null };
+    db.prefs = [pref('u1', 'off')];
+    expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: true });
+    expect(sent.to).toEqual([['bo@acme.test']]);
+
+    // On a set list too: their address no longer speaks for them.
+    sent.to = [];
+    db.settings = { frequency: 'notable', recipients: ['ana@acme.test', 'client@partner.test'] };
+    await generatePulseForBrand('b1');
+    expect(sent.to).toEqual([['client@partner.test']]);
+  });
+
+  it("sends it to a teammate who picked it while the brand's own is off, without webhook or Slack", async () => {
+    db.settings = { frequency: 'off', recipients: null };
+    db.prefs = [pref('u2', 'daily')];
+    expect(await generatePulseForBrand('b1')).toMatchObject({
+      generated: true,
+      emailSent: true,
+      webhooksSent: 0,
+      slackSent: false,
+    });
+    expect(sent.to).toEqual([['bo@acme.test']]);
+    expect(hooks.calls).toBe(0);
+    expect(slack.calls).toEqual([]);
+    expect(db.inserts[0][1]).toMatchObject({ frequency: 'daily' });
+  });
+
+  it('sends nothing, and reads no recipients, while the brand and everyone are off', async () => {
+    db.settings = { frequency: 'off', recipients: null };
+    db.prefs = [pref('u1', 'off'), pref('u2', 'off')];
+    expect(await generatePulseForBrand('b1')).toEqual({ skipped: 'off' });
+    expect(db.inserts).toEqual([]);
+    expect(sent.to).toEqual([]);
+  });
+
+  it("takes a brand's own row over All my brands", async () => {
+    db.settings = { frequency: 'daily', recipients: null };
+    db.prefs = [pref('u1', 'off'), pref('u1', 'daily', 'b1'), pref('u2', 'daily', 'other')];
+    await generatePulseForBrand('b1');
+    // Bo saved, but only for another brand: the brand's list no longer speaks
+    // for him, and he chose nothing here.
+    expect(sent.to).toEqual([['ana@acme.test']]);
+  });
+
+  it('leaves a Weekly pick to the weekly e-mail, on Mondays too', async () => {
+    db.settings = { frequency: 'daily', recipients: null };
+    db.prefs = [pref('u1', 'weekly')];
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(TUESDAY);
+    await generatePulseForBrand('b1');
+    expect(sent.to).toEqual([['bo@acme.test']]);
+    expect(db.windows).toEqual([1]);
+
+    sent.to = [];
+    db.windows = [];
+    vi.setSystemTime(MONDAY);
+    await generatePulseForBrand('b1');
+    // No 7-day pulse of its own: Ana reads it in the weekly e-mail.
+    expect(sent.to).toEqual([['bo@acme.test']]);
+    expect(db.windows).toEqual([1]);
+  });
+
+  it("keeps a Weekly brand's Pulse for its outside recipients only", async () => {
+    db.settings = { frequency: 'weekly', recipients: ['ana@acme.test', 'client@partner.test'] };
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(MONDAY);
+    await generatePulseForBrand('b1');
+    expect(sent.to).toEqual([['client@partner.test']]);
+    expect(db.windows).toEqual([7]);
+  });
+});
+
+describe('the first pulse after "Your first results are ready"', () => {
+  const NOW = new Date('2026-11-17T09:00:00Z');
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    db.settings = { frequency: 'daily', recipients: null };
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('leaves out whoever got it in the last 24 hours, and still records the pulse', async () => {
+    db.welcomed = [{ id: 'u1' }];
+    expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: true });
+    expect(sent.to).toEqual([['bo@acme.test']]);
+    // Only the last 24 hours count.
+    expect(db.since).toEqual(['2026-11-16T09:00:00.000Z']);
+    // Recorded as the brand's first, so the next pulse is no longer one.
+    expect(db.inserts).toHaveLength(1);
+    expect(hooks.calls).toBe(1);
+  });
+
+  it('records the first pulse even when everyone just got it', async () => {
+    db.welcomed = [{ id: 'u1' }, { id: 'u2' }];
+    expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: false });
+    expect(sent.to).toEqual([]);
+    expect(db.inserts).toHaveLength(1);
+  });
+
+  it('matches a set list whatever its case', async () => {
+    db.settings = { frequency: 'daily', recipients: ['ANA@acme.test', 'client@partner.test'] };
+    db.welcomed = [{ id: 'u1' }];
+    await generatePulseForBrand('b1');
+    expect(sent.to).toEqual([['client@partner.test']]);
+  });
+
+  it('mails everyone when nobody got it lately (older or never)', async () => {
+    // The read answers only the last 24 hours: older stamps and none are not in it.
+    db.welcomed = [];
+    await generatePulseForBrand('b1');
+    expect(sent.to).toEqual([['ana@acme.test', 'bo@acme.test']]);
+  });
+
+  it('mails everyone when the read fails', async () => {
+    db.welcomedError = { code: '503' };
+    db.welcomed = null;
+    await generatePulseForBrand('b1');
+    expect(sent.to).toEqual([['ana@acme.test', 'bo@acme.test']]);
+  });
+
+  it('leaves later pulses alone, and does not read the stamps for them', async () => {
+    db.pulses = 3;
+    db.welcomed = [{ id: 'u1' }];
+    await generatePulseForBrand('b1');
+    expect(sent.to).toEqual([['ana@acme.test', 'bo@acme.test']]);
+    expect(db.since).toEqual([]);
+  });
+});
+
+describe('emailsOf', () => {
+  it('reads each person once, keeps their order and skips those without an e-mail', async () => {
+    expect(await emailsOf(['u3', 'u1', 'u9', 'u1'])).toEqual([
+      'Cem@Acme.test',
+      'ana@acme.test',
+      'ana@acme.test',
+    ]);
+    expect(db.lookups).toEqual(['u3', 'u1', 'u9']);
+  });
+
+  it('answers a later ask for the same people without reading them again', async () => {
+    await emailsOf(['u1', 'u2']);
+    expect(await emailsOf(['u2', 'u1'])).toEqual(['bo@acme.test', 'ana@acme.test']);
+    expect(db.lookups).toEqual(['u1', 'u2']);
+    forgetEmails();
+    await emailsOf(['u1']);
+    expect(db.lookups).toEqual(['u1', 'u2', 'u1']);
+  });
+});
+
+describe('carriedOverChoices', () => {
+  it("counts When notable, the default, as Weekly, and keeps the brand's other frequencies", () => {
+    expect(carriedOverChoices(null, 'ana@acme.test')).toEqual({
+      pulse: 'weekly',
+      traffic: 'weekly',
+    });
+    expect(carriedOverChoices({ frequency: 'daily' }, 'ana@acme.test')).toEqual({
+      pulse: 'daily',
+      traffic: 'weekly',
+    });
+    expect(carriedOverChoices({ frequency: 'off' }, 'ana@acme.test')).toEqual({
+      pulse: 'off',
+      traffic: 'off',
+    });
+    expect(carriedOverChoices({ traffic_digest: false }, 'ana@acme.test')).toEqual({
+      pulse: 'weekly',
+      traffic: 'off',
+    });
+  });
+
+  it('gives nothing to a teammate a set list leaves out, whatever its case', () => {
+    const settings = { frequency: 'notable', recipients: ['ANA@acme.test'] };
+    expect(carriedOverChoices(settings, 'ana@acme.test').pulse).toBe('weekly');
+    expect(carriedOverChoices(settings, 'bo@acme.test')).toEqual({ pulse: 'off', traffic: 'off' });
+  });
+});
+
+describe('teamChoices', () => {
+  it("takes a teammate's own choice, else the brand's, for each reader", async () => {
+    db.prefs = [{ user_id: 'u1', brand_id: null, frequency: 'daily' }];
+    const team = await teamChoices('org-1', 'b1', { frequency: 'notable', recipients: null });
+    // The mock answers both kinds with the same rows: Ana saved, Bo didn't.
+    expect(team.get('u1')).toEqual({ pulse: 'daily', traffic: 'daily' });
+    expect(team.get('u2')).toEqual({ pulse: 'weekly', traffic: 'weekly' });
+  });
+});
+
+describe('outsideAddresses', () => {
+  it("keeps only the addresses of no one in the workspace, those who can't see the brand included", async () => {
+    asked.outsiders = ['u3'];
+    expect(
+      await outsideAddresses('org-1', 'b1', [
+        'ANA@acme.test',
+        'client@partner.test',
+        'cem@acme.test',
+      ]),
+    ).toEqual(['client@partner.test']);
   });
 });

@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-let configs: { id: string; events?: string[] }[] = [];
-let limitCalls = 0;
+let configs: { webhook_url?: string; events?: string[] }[] = [];
 let filters: [string, unknown][] = [];
 let selected = '';
 vi.mock('@/lib/supabase/server', () => ({
@@ -11,10 +10,6 @@ vi.mock('@/lib/supabase/server', () => ({
       const chain = {
         select: (columns: string) => ((selected = columns), chain),
         eq: (column: string, value: unknown) => (filters.push([column, value]), chain),
-        limit: async () => {
-          limitCalls += 1;
-          return { data: configs, error: null };
-        },
         then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
           Promise.resolve({ data: configs, error: null }).then(resolve, reject),
       };
@@ -24,32 +19,46 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/config/api', () => ({ API_BASE_URL: 'https://api.example' }));
 
-const { hasActiveWebhook, sendActionTask } = await import('./action-task-send');
+const { getTaskWebhook, sendActionTask } = await import('./action-task-send');
 
 afterEach(() => {
   vi.unstubAllGlobals();
   configs = [];
   filters = [];
-  limitCalls = 0;
 });
 
-describe('hasActiveWebhook', () => {
-  it('asks only whether an active one exists, never for its secret', async () => {
+describe('getTaskWebhook', () => {
+  it('says whether an active one takes tasks, and only its host, never its secret', async () => {
     configs = [
-      { id: 'zapier', events: ['daily_pulse.created'] },
-      { id: 'w1', events: ['action_task.sent'] },
+      { webhook_url: 'https://unrelated.example/hook', events: ['daily_pulse.created'] },
+      {
+        webhook_url: 'https://hooks.zapier.com/hooks/catch/123/abc?token=x',
+        events: ['action_task.sent'],
+      },
     ];
-    expect(await hasActiveWebhook('b1')).toBe(true);
-    expect(selected).toBe('id, events');
+    expect(await getTaskWebhook('b1')).toEqual({ ready: true, host: 'hooks.zapier.com' });
+    expect(selected).toBe('webhook_url, events');
     expect(filters).toEqual([
       ['brand_id', 'b1'],
       ['is_active', true],
     ]);
-    expect(limitCalls).toBe(0);
-    configs = [{ id: 'w1', events: ['opportunity.sent'] }];
-    expect(await hasActiveWebhook('b1')).toBe(false);
+    configs = [{ webhook_url: 'https://hooks.zapier.com/x', events: ['opportunity.sent'] }];
+    expect(await getTaskWebhook('b1')).toEqual({ ready: false, host: null });
     configs = [];
-    expect(await hasActiveWebhook('b1')).toBe(false);
+    expect(await getTaskWebhook('b1')).toEqual({ ready: false, host: null });
+  });
+
+  it('does not show just one host when tasks are sent to multiple destinations', async () => {
+    configs = [
+      { webhook_url: 'https://hooks.example/task', events: ['action_task.sent'] },
+      { webhook_url: 'https://hooks.zapier.com/task', events: ['action_task.sent'] },
+    ];
+    expect(await getTaskWebhook('b1')).toEqual({ ready: true, host: null });
+  });
+
+  it('is ready without a host when the address is unreadable', async () => {
+    configs = [{ webhook_url: 'not a url', events: ['action_task.sent'] }];
+    expect(await getTaskWebhook('b1')).toEqual({ ready: true, host: null });
   });
 });
 

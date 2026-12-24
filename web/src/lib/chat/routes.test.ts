@@ -22,6 +22,14 @@ describe('routeRegistry', () => {
       name: 'AI Providers',
       section: 'Settings',
     });
+    expect(routeById('settings/language', routes)).toMatchObject({
+      name: 'Language & time',
+      section: 'Settings',
+    });
+    expect(routeById('settings/appearance', routes)).toMatchObject({
+      name: 'Appearance',
+      section: 'Settings',
+    });
     expect(routeById('action-center/signals')).toMatchObject({
       name: 'Signals',
       section: 'Action Center',
@@ -117,8 +125,8 @@ describe('routeRegistry', () => {
   });
 
   // The menu's pages in its order, the Action Center's tabs under it, Agents among them.
-  it('reads the menu: the tabs under the Action Center, Prompts before Visibility', () => {
-    for (const id of ['action-center/actions', 'action-center/signals', 'action-center/history']) {
+  it('reads the menu: the tabs under the Action Center, Visibility before Prompts', () => {
+    for (const id of ['action-center/actions', 'action-center/signals']) {
       expect(routeById(id, routes)).toMatchObject({ section: 'Action Center' });
     }
     // KPIs, no tab, is still a page Chat opens.
@@ -127,8 +135,9 @@ describe('routeRegistry', () => {
     expect(routeRequest('open agent center', routes)?.route.href).toBe('/dashboard/agents');
     expect(routeRequest('open my agents', routes)?.route.href).toBe('/dashboard/agents');
     const ids = routes.map((r) => r.id);
-    expect(ids.indexOf('prompts')).toBeLessThan(ids.indexOf('insights'));
-    expect(ids.indexOf('action-center/today')).toBe(ids.indexOf('action-center') + 1);
+    expect(ids.indexOf('insights')).toBeLessThan(ids.indexOf('prompts'));
+    expect(ids.indexOf('action-center/playbook')).toBe(ids.indexOf('action-center') + 1);
+    expect(ids.indexOf('action-center/today')).toBe(ids.indexOf('action-center') + 2);
     // "Actions" opens the Actions tab, not the Action Center.
     expect(routeRequest('open actions', routes)?.route.href).toBe(
       '/dashboard/action-center/actions',
@@ -152,8 +161,9 @@ describe('routeRegistry', () => {
       href: '/dashboard/insights?range=30d',
       applied: [{ key: 'range', value: '30d' }],
     });
+    // Competitors offers the Overview's presets, 24h among them, and no platform.
     expect(hrefWithFilters(routeById('competitors')!, { range: '24h', platform: 'x' }).href).toBe(
-      '/dashboard/competitors',
+      '/dashboard/competitors?preset=24h',
     );
     // A platform the pages don't filter by isn't set.
     expect(hrefWithFilters(insights, { platform: 'javascript:alert(1)' }).href).toBe(
@@ -185,9 +195,14 @@ describe('routeRequest', () => {
     expect(to('take me to my agents')).toBe('/dashboard/agents');
   });
 
-  it('takes the longest name it finds: Prompts Insights over Insights', () => {
-    expect(to('open prompt insights')).toBe('/dashboard/prompts/insights');
+  it('takes the longest name it finds: Content Plan over Plan', () => {
     expect(to('open content plan')).toBe('/dashboard/content/plan');
+  });
+
+  // Prompts › Volumes was removed on 2026-12-14: no page answers to it.
+  it('opens no Volumes page', () => {
+    expect(to('take me to volumes')).toBeNull();
+    expect(to('open prompt volumes')).not.toBe('/dashboard/prompts/insights');
   });
 
   it('leaves two pages of the same name to the model', () => {
@@ -196,8 +211,10 @@ describe('routeRequest', () => {
     expect(routeRequest('open plan', routeRegistry({ cloud: false }))?.route.id).toBe(
       'content/plan',
     );
-    // Visibility's address, or Prompts › Insights.
-    expect(to('open insights')).toBeNull();
+  });
+
+  it('takes "insights" alone to Visibility', () => {
+    expect(to('open insights')).toBe('/dashboard/insights');
   });
 
   it('opens no address it was given, only pages it knows', () => {

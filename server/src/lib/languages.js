@@ -14,8 +14,30 @@ export const LANGUAGE_NAMES = {
   ar: 'Arabic',
 };
 
+const DISPLAY_NAMES = new Intl.DisplayNames(['en'], { type: 'language' });
+
+/**
+ * A language's English name from its ISO 639 code ("pl" → "Polish"), or null
+ * when the code names no language. Brands and suggestions may be in any
+ * language, not only the ones the app's screens are in.
+ */
+function displayName(code) {
+  if (typeof code !== 'string' || !/^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/.test(code)) return null;
+  try {
+    const name = DISPLAY_NAMES.of(code);
+    return name && name !== code ? name : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether a code names a language: one of the list above, or any ISO 639 code. */
+export function isLanguageCode(code) {
+  return Object.hasOwn(LANGUAGE_NAMES, code) || displayName(code) !== null;
+}
+
 export function getLanguageName(code) {
-  return LANGUAGE_NAMES[code] || 'English';
+  return LANGUAGE_NAMES[code] || displayName(code) || 'English';
 }
 
 /**

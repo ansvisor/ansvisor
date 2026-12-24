@@ -123,6 +123,8 @@ describe('readToday', () => {
     expect(result.today.map((item) => item.id)).toEqual(['a', 'b', 'c']);
     expect(ids(result)).toEqual('abcdefghij'.split(''));
     expect(suggestedIds(result)).toEqual([]);
+    // Today's "Later" line: the two ranked after those ten.
+    expect(result.more).toBe(2);
   });
 
   it('ranks with the wait and Start now lifts, as the daily suggestion does', async () => {
@@ -242,7 +244,7 @@ describe('readToday', () => {
 
   it('reads nothing more when no action is open', async () => {
     const db = fakeDb({ actions: [] });
-    expect(await read(db)).toEqual({ today: [], next: [] });
+    expect(await read(db)).toEqual({ today: [], next: [], more: 0 });
     // The open actions only: the unassigned ones and the person's own.
     expect(new Set(db.reads)).toEqual(new Set(['actions']));
   });
