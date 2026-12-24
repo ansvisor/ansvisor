@@ -91,6 +91,11 @@
       "custom": "het geselecteerde bereik"
     }
   },
+  "marketPicker": {
+    "searchCountries": "Landen zoeken",
+    "searchLanguages": "Talen zoeken",
+    "empty": "Geen resultaat"
+  },
   "locationPicker": {
     "label": "Locaties",
     "tracked": "gevolgd",
@@ -440,6 +445,7 @@
       "seePlans": "Abonnementen bekijken"
     },
     "dialog": {
+      "eyebrow": "Nog één stap om door te gaan",
       "title": {
         "ended": "Kies een abonnement om door te gaan",
         "payment_failed": "Werk uw betaalmethode bij om door te gaan"
@@ -644,6 +650,7 @@
       "changeFocusCategories": "Focuscategorieën wijzigen vereist een abonnement",
       "connectCms": "Uw CMS koppelen vereist een abonnement",
       "setUpIndexNow": "IndexNow instellen vereist een abonnement",
+      "setUpBingWebmaster": "Bing Webmaster Tools instellen vereist een abonnement",
       "saveCmsSettings": "CMS-instellingen opslaan vereist een abonnement",
       "saveNotifications": "Meldingsinstellingen opslaan vereist een abonnement",
       "addAuthors": "Auteurs toevoegen vereist een abonnement",
@@ -942,6 +949,9 @@
     "fillsIn": "Dit wordt ingevuld wanneer de tracking is voltooid.",
     "fillsLive": "De rijen vullen zich zodra er antwoorden binnenkomen.",
     "platformCount": "{platform} {done}/{total}",
+    "fraction": "{done}/{total}",
+    "segmentsLabel": "Over de voortgangsbalk",
+    "segmentsHint": "Elk segment is één AI-platform. Het vult zich naarmate dat platform uw prompts beantwoordt en wordt groen zodra alle antwoorden binnen zijn. De resterende tijd is een schatting op basis van het tempo tot nu toe.",
     "justIn": "Net binnen",
     "ready": "Uw eerste resultaten zijn gereed",
     "moreArriving": "Nieuwe antwoorden komen binnen",
@@ -1233,7 +1243,8 @@
     "whatsNewUnread": "Nieuwe updates",
     "language": "Taal",
     "askAnsvisor": "Vraag het Ansvisor",
-    "signOut": "Uitloggen"
+    "signOut": "Uitloggen",
+    "staff": "Medewerkers"
   },
   "settingsDots": {
     "people": "{count, plural, one {# persoon} other {# personen}}",
@@ -11204,6 +11215,14 @@
     "deleteAudit": "Audit verwijderen",
     "loadFailed": "Kan deze audit niet laden",
     "reaudit": "Audit opnieuw uitvoeren",
+    "print": {
+      "button": "PDF opslaan",
+      "hint": "Druk het rapport af of sla het op als PDF",
+      "reportTitle": "Site-auditrapport",
+      "audited": "Geaudit op {date}",
+      "printed": "Afgedrukt op {date}",
+      "documentTitle": "Site-auditrapport - {page}"
+    },
     "sendToAction": {
       "button": "Naar Actiecentrum sturen",
       "sending": "Versturen naar het Actiecentrum…",
@@ -11272,6 +11291,8 @@
     },
     "scoreOverTime": "Score in de loop van de tijd",
     "categoryBreakdown": "Verdeling per categorie",
+    "nextGoal": "Los {count, plural, one {# {category}-probleem} other {# {category}-problemen}} op om {score} te bereiken",
+    "seeTheFixes": "Bekijk de oplossingen",
     "inRange": "binnen bereik",
     "trendNeedsMore": "Voer minimaal twee audits van uw homepage uit om de trend te zien.",
     "noBrand": "Selecteer eerst een merk.",
@@ -11370,6 +11391,68 @@
       "informational": "Hygiëne / informatief"
     },
     "evidenceNote": "Bewijs",
+    "brandEntity": {
+      "found": "Wikidata-item <item>{name}</item> vermeldt {domain} als officiële website.",
+      "agree": "De feiten komen overeen met deze pagina.",
+      "complete": "Alle gecontroleerde feiten zijn aanwezig.",
+      "gaps": {
+        "both": "{differs, plural, one {# feit wijkt af} other {# feiten wijken af}} van deze pagina en {missing, plural, one {# ontbreekt} other {# ontbreken}}.",
+        "differs": "{differs, plural, one {# feit wijkt af} other {# feiten wijken af}} van deze pagina.",
+        "missing": "{missing, plural, one {# feit ontbreekt} other {# feiten ontbreken}}."
+      },
+      "none": "Geen enkel Wikidata-item vermeldt {domain} als officiële website.",
+      "namesakes": "{count, plural, one {Een item heeft een vergelijkbare naam, maar het is niet dit merk: {items}.} other {# items hebben vergelijkbare namen, maar geen ervan is dit merk: {items}.}}",
+      "nameOnly": "Wikidata-item <item>{name}</item> heeft de naam van het merk, maar de officiële website is {website}, niet {domain}.",
+      "note": "Eén keer per dag per merk gecontroleerd op Wikidata; vergeleken met de Organization-markup van deze pagina.",
+      "noteNoPage": "Eén keer per dag per merk gecontroleerd op Wikidata. Deze pagina heeft geen Organization-markup van het merk om mee te vergelijken.",
+      "fact": {
+        "website": "Officiële website",
+        "founded": "Opgericht",
+        "logo": "Logo",
+        "country": "Land",
+        "x": "X",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "facebook": "Facebook",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "wikipedia": "Wikipedia"
+      },
+      "value": {
+        "missing": "Ontbreekt",
+        "missingPageHas": "Ontbreekt · pagina heeft {page}",
+        "differs": "{wikidata} · pagina zegt {page}",
+        "added": "Toegevoegd",
+        "noArticle": "geen {language}",
+        "noArticles": "Geen"
+      },
+      "inSentence": {
+        "founded": "de oprichtingsdatum",
+        "logo": "het logo",
+        "country": "het land",
+        "x": "het X-account",
+        "instagram": "het Instagram-account",
+        "linkedin": "de LinkedIn-pagina",
+        "facebook": "de Facebook-pagina",
+        "youtube": "het YouTube-kanaal",
+        "tiktok": "het TikTok-account"
+      },
+      "fix": {
+        "create": "Maak een Wikidata-item voor {brand} aan als het merk voldoet aan het relevantiebeleid van Wikidata: er is minstens één serieuze, openbare bron over nodig, zoals een persartikel. Geef het deze feiten, elk met een bron: is een (bedrijf), officiële website (https://{domain}), logo, oprichting (oprichtingsdatum), land en de sociale accounts van het merk. Een item zonder bronnen wordt vaak verwijderd.",
+        "nameOnly": "Als {qid} dit merk is, voeg dan https://{domain} toe als officiële website, met een bron. Zo niet, maak dan een item aan voor {brand}.",
+        "check": "Controleer op het Wikidata-item {facts}: corrigeer wat onjuist is en geef de Wikidata-waarde een bron.",
+        "checkFact": "{fact} (Wikidata {wikidata}, deze pagina {page})",
+        "add": "Voeg {facts} toe.",
+        "sources": "Bewerk met bronnen, zoals Wikidata vraagt aan mensen die dicht bij een bedrijf staan."
+      },
+      "link": {
+        "notability": "Relevantiebeleid",
+        "createItem": "Een item aanmaken",
+        "conflict": "Belangenverstrengeling",
+        "open": "{qid} openen op Wikidata",
+        "sources": "Bronnen toevoegen"
+      }
+    },
     "botAccess": {
       "firewall": "{count, plural, one {{bots} wordt} other {{bots} worden}} geblokkeerd door uw CDN of firewall, hoewel robots.txt {count, plural, one {deze} other {ze}} toestaat.",
       "robots": "robots.txt houdt {bots} tegen.",
@@ -11737,6 +11820,12 @@
         "why": "AI-crawlers zoals GPTBot, ClaudeBot en PerplexityBot voeren geen JavaScript uit: tekst die pas verschijnt zodra JavaScript draait, zien ze nooit.",
         "howToFix": "Render de hoofdcontent op de server (server-side rendering of statische pagina's) of prerender die voor bots, in plaats van de content met JavaScript te laden."
       },
+      "embedded-main-content": {
+        "label": "Content niet opgesloten in embeds",
+        "what": "De hoofdcontent zit niet opgesloten in een iframe, canvas, object of embed, een PDF of een afbeelding van een tabel of grafiek zonder tekstalternatief. Videospelers tellen niet mee.",
+        "why": "AI-crawlers lezen de HTML van de pagina. Ze openen geen iframes of PDF's en kunnen geen canvas of als afbeelding getekende grafiek lezen, dus content die daar staat, zien ze nooit.",
+        "howToFix": "Zet de content als tekst of tabel in de HTML van de pagina, of voeg een bijschrift, een datatabel of een tekstversie toe naast het element dat in de bevinding wordt genoemd."
+      },
       "json-ld-presence": {
         "label": "Aanwezigheid van JSON-LD",
         "what": "Of de pagina minstens één schema.org JSON-LD-blok bevat.",
@@ -11755,11 +11844,47 @@
         "why": "Schema van het verkeerde type wordt genegeerd — Article-markup op een homepage wordt als ruis geïnterpreteerd.",
         "howToFix": "Kies het schema.org-type dat het best past bij de daadwerkelijke inhoud van de pagina, niet een algemeen vangnet."
       },
+      "visible-facts": {
+        "label": "Feiten zichtbaar, niet alleen in markup",
+        "what": "De belangrijkste feiten uit de JSON-LD staan ook in de tekst die een lezer ziet: de datum, de auteur, de naam van de uitgever of organisatie, en bij een product de prijs, beschikbaarheid en beoordeling.",
+        "why": "AI-engines lezen de zichtbare tekst van een pagina en slaan de gestructureerde gegevens over. Een feit dat alleen in de markup staat, zien ze nooit.",
+        "howToFix": "Toon elk feit dat in de bevinding wordt genoemd op de pagina: de datum en auteur in de byline, de prijs, voorraadstatus en beoordeling bij de productnaam."
+      },
       "faq-schema": {
         "label": "FAQ-schema",
         "what": "FAQPage JSON-LD met minimaal 2 vraag-en-antwoordparen.",
         "why": "Volgens Google's eigen SGE-richtlijnen levert FAQPage de grootste winst op van alle typen voor citaties in AI Overviews.",
         "howToFix": "Voeg FAQPage-schema toe met 3–5 vraag-en-antwoordparen die echte zoekvragen van kopers weerspiegelen."
+      },
+      "product-structured-data": {
+        "label": "Gestructureerde productgegevens",
+        "what": "Product- of ProductGroup-JSON-LD bevat name, image, description, brand, een identifier (gtin, mpn of sku) en volledige offers (price, priceCurrency, availability), plus geldige aggregateRating/review indien aanwezig.",
+        "why": "AI-shoppingantwoorden en uitgebreide productresultaten zijn afhankelijk van een volledig, geldig Product-schema om prijs, beschikbaarheid en beoordelingen correct te vermelden.",
+        "howToFix": "Vul de ontbrekende of ongeldige Product-JSON-LD-velden in (inclusief Offer-, AggregateOffer- of ProductGroup-variantvelden)."
+      },
+      "organization-same-as": {
+        "label": "Profiellinks van de organisatie (sameAs)",
+        "what": "De Organization-JSON-LD van de site (of een subtype zoals LocalBusiness) vermeldt in sameAs minstens twee officiële profielen van het merk: https-links op andere sites, zoals Wikidata, Wikipedia, LinkedIn of de sociale accounts van het merk. Pagina's zonder Organization-markup zijn n.v.t.",
+        "why": "AI-engines koppelen een site deels via deze links aan de entiteit van het merk, zodat ze uw merk kunnen onderscheiden van andere met een vergelijkbare naam en kunnen vertrouwen op wat ze erover weten.",
+        "howToFix": "Voeg een sameAs-array toe aan uw Organization-JSON-LD met de volledige https://-URL's van de officiële profielen van het merk: Wikidata, Wikipedia, LinkedIn, Crunchbase, appstores en sociale accounts."
+      },
+      "article-attribution": {
+        "label": "Kop, afbeelding en uitgever van het artikel",
+        "what": "Artikelmarkup (Article, BlogPosting, NewsArticle, TechArticle en andere subtypes) heeft een headline van maximaal 110 tekens, een image en een publisher-Organization met een naam; een uitgeverslogo verhoogt de score. Datums en de auteur worden elders gecontroleerd. Pagina's zonder artikelmarkup zijn n.v.t.",
+        "why": "AI-engines en Google gebruiken deze velden om een artikel aan de uitgever toe te schrijven en het met titel en afbeelding te tonen.",
+        "howToFix": "Stel in uw artikel-JSON-LD headline in op de titel van het artikel (110 tekens of minder), image op de volledige URL van de hoofdafbeelding en publisher op uw Organization met naam en logo."
+      },
+      "breadcrumb-structured-data": {
+        "label": "Gestructureerde breadcrumbgegevens",
+        "what": "BreadcrumbList-JSON-LD heeft minstens twee ListItems, elk met een position (1, 2, 3… op volgorde), een name en een item: een absolute URL op de eigen host van de pagina. Het laatste item mag zijn item weglaten.",
+        "why": "Een geldig breadcrumbpad laat engines zien waar de pagina in de site staat, waardoor ze de juiste pagina voor een vraag kunnen kiezen.",
+        "howToFix": "Vermeld elk niveau vanaf de homepage omlaag als ListItem, genummerd vanaf 1 zonder gaten, elk met naam en volledige https://-URL op uw eigen site."
+      },
+      "title-tag": {
+        "label": "Paginatiteltag",
+        "what": "Precies één niet-lege <title> in <head>, 15–65 tekens na het samenvoegen van witruimte, en niet alleen de site- of merknaam. Titels in inline <svg>-elementen worden genegeerd.",
+        "why": "Zoek- en AI-engines gebruiken de paginatitel als primair label voor het onderwerp van de pagina. Ontbrekende, dubbele, afgekapte of generieke titels met alleen de merknaam maken het moeilijker om de juiste pagina te kiezen en te citeren.",
+        "howToFix": "Voeg één beschrijvende <title>-tag van 15–65 tekens toe in <head> die zegt waar deze specifieke pagina over gaat, niet alleen uw sitenaam."
       },
       "h1-quality": {
         "label": "H1-kwaliteit",
@@ -11772,6 +11897,12 @@
         "what": "≥3 H2-subsecties die de inhoud opdelen voor vlot scannen.",
         "why": "AI-engines gebruiken H2's als sectie-ankers — pagina's zonder H2's zijn moeilijker samen te vatten.",
         "howToFix": "Verdeel de inhoud in 3–6 H2-subsecties, die elk een deelvraag beantwoorden."
+      },
+      "question-headings": {
+        "label": "Koppen als vraag",
+        "what": "Minstens twee H2- of H3-koppen zijn als vraag geformuleerd, zoals Hoe exporteer ik mijn gegevens? De H1 telt nooit mee. Pagina's met minder dan drie H2's zijn n.v.t.",
+        "why": "Mensen stellen AI-engines vragen, en engines citeren vaak de passage onder een kop die bij de vraag past.",
+        "howToFix": "Herformuleer twee of meer tussenkoppen als de vragen die uw lezers stellen, en beantwoord elke vraag in de eerste zin eronder."
       },
       "lists": {
         "label": "Lijsten",
@@ -11839,6 +11970,18 @@
         "why": "Verouderde content zakt in de rangschikking bij tijdgevoelige zoekopdrachten. Door datums opnieuw te publiceren begint de teller opnieuw.",
         "howToFix": "Ververs uw topPagina's minstens jaarlijks en werk dan dateModified bij."
       },
+      "stale-year": {
+        "label": "Verouderd jaartal",
+        "what": "Het nieuwste jaartal in de titel, de H1 en og:title is het huidige of volgende jaar, of er wordt geen jaartal genoemd. Een bereik telt als het eindjaar; het jaar waarin een bedrijf begon (sinds 1998) telt niet mee.",
+        "why": "Een titel zoals Beste CRM's van 2024 vertelt lezers en AI-engines dat de pagina verouderd is, ook als de tekst sindsdien is bijgewerkt.",
+        "howToFix": "Controleer de pagina en werk dan het jaartal bij in de titel, H1 en og:title, of laat het jaartal weg als de pagina niet aan een jaar gebonden is."
+      },
+      "visible-date": {
+        "label": "Zichtbare datum",
+        "what": "Een artikel toont een publicatie- of bijwerkdatum die een lezer kan zien, in de byline, een time-element of een regel zoals Bijgewerkt op 3 dec 2026, in het eerste kwart van de tekst, en maximaal twee jaar oud. Pagina's die geen artikel zijn, zijn n.v.t.",
+        "why": "AI-engines lezen datums als tekst en geven de voorkeur aan recente pagina's. Een datum die alleen in de markup staat, zien de meeste nooit.",
+        "howToFix": "Toon de publicatie- of laatste bijwerkdatum in de byline onder de titel, en werk die bij wanneer u de pagina herziet."
+      },
       "technical-terms": {
         "label": "Dichtheid van vakterminologie",
         "what": "Vakspecifieke terminologie die echte expertise aantoont, in plaats van oppervlakkig geschreven tekst.",
@@ -11875,6 +12018,24 @@
         "why": "Engines halen informatie uit content die mensen kunnen lezen. Dichte, academische tekst presteert slechter; in het Engels kan zeer eenvoudige tekst (boven 70) de details missen die lezers verwachten.",
         "howToFix": "Onder het doel: kort zinnen in en gebruik eenvoudigere woorden, ongeveer 16 woorden per zin. Engels boven 70: schrijf vollere zinnen met de details die lezers verwachten."
       },
+      "section-length": {
+        "label": "Sectielengte",
+        "what": "Aandeel H2- en H3-secties met 50–400 woorden. Langere secties tellen ook mee als ze een lijst of tabel bevatten.",
+        "why": "Korte fragmenten kunnen context missen. Lange passages zonder structuur maken afzonderlijke antwoorden moeilijker te vinden en te citeren.",
+        "howToFix": "Controleer eerst de kortste en langste secties. Vul dunne antwoorden aan met een voorbeeld of voeg ze samen. Splits lange passages bij een onderwerpwisseling, of gebruik een lijst of tabel waar dat helpt."
+      },
+      "section-answers": {
+        "label": "Secties die met het antwoord beginnen",
+        "what": "Aandeel H2- en H3-secties dat opent met een kort antwoord: een alinea van 4–60 woorden, geen lijst, waarvan de eerste zin een bewering is, geen vraag.",
+        "why": "AI-engines citeren de passage direct onder een kop. Een sectie die met het antwoord begint, geeft ze een schone passage om te citeren.",
+        "howToFix": "Open elke sectie die in de bevinding wordt genoemd met een korte alinea die de kop in één of twee zinnen beantwoordt, en voeg daarna de details toe."
+      },
+      "promotional-tone": {
+        "label": "Promotionele toon",
+        "what": "Hypewoorden (best-in-class, revolutionair, eşsiz, rakipsiz…) en uitroeptekens blijven onder 6 per 1.000 woorden van de eigen tekst van de pagina; citaten en reviews tellen niet mee. Faalt nooit; pagina's onder 300 woorden of in een taal zonder woordenlijst zijn n.v.t.",
+        "why": "AI-engines geven de voorkeur aan pagina's die informeren boven pagina's die verkopen: promotionele tekst wordt minder vaak geciteerd.",
+        "howToFix": "Vervang de hypewoorden uit de bevinding door feiten: een getal, een vergelijking of een concreet resultaat. Bewaar uitroeptekens voor echte nadruk."
+      },
       "length": {
         "label": "Paginalengte",
         "what": "Aantal woorden in de hoofdcontent (doel 800–3000).",
@@ -11898,6 +12059,12 @@
         "what": "Ingesloten YouTube-video naast het artikel.",
         "why": "Multimodale engines wegen pagina's met onderwerpgerelateerde video zwaarder. Correlatie van 0,737 met citatiegraad.",
         "howToFix": "Maak of sluit een video van 2–4 minuten over het paginaonderwerp in. Markeer deze met VideoObject-schema."
+      },
+      "episode-page": {
+        "label": "Transcript en hoofdstukken van de aflevering",
+        "what": "Op een pagina met een podcast- of videoaflevering staat een transcript, met hoofdstukken of tijdstempels en de sprekers bij naam, en een podcast heeft PodcastEpisode-markup met name, datePublished en associatedMedia. Andere pagina's, ook pagina's die alleen een video insluiten, zijn n.v.t.",
+        "why": "AI-engines kunnen geen audio beluisteren of video bekijken. Een transcript en hoofdstukken geven ze tekst uit de aflevering die ze kunnen citeren en waarnaar ze kunnen linken.",
+        "howToFix": "Publiceer het transcript van de aflevering op de pagina onder een kop Transcript, met de naam van elke spreker aan het begin van diens beurt, vermeld hoofdstukken met tijdstempels vanaf 00:00 en voeg PodcastEpisode-markup toe."
       },
       "product-description-opening": {
         "label": "Opening van productbeschrijving",
@@ -11941,6 +12108,24 @@
         "what": "<link rel=canonical> die naar de voorkeurs-URL van de pagina verwijst.",
         "why": "Zonder canonical kunnen AI-engines citaties over dubbele URL's verdelen en elke URL lager rangschikken.",
         "howToFix": "Voeg <link rel=canonical href=…> toe aan elke pagina. Gebruik een zelfverwijzende canonical op canonical pagina's."
+      },
+      "hreflang": {
+        "label": "Hreflang-annotaties",
+        "what": "Geldige BCP 47-tags <link rel=\"alternate\" hreflang=\"…\" href=\"…\"> met een zelfverwijzing en x-default op pagina's voor meerdere talen of landen. Pagina's in één taal tonen n.v.t.",
+        "why": "Geldige hreflang-tags vertellen zoek- en AI-engines welke taal- of regioversie ze moeten tonen en voorkomen dat autoriteit over vertalingen wordt verdeeld.",
+        "howToFix": "Gebruik geldige BCP 47-taal-regiocodes (bijv. en-GB, niet en-UK), voeg een alternate-link naar de huidige pagina zelf toe en voeg een x-default als terugval toe."
+      },
+      "bing-content-controls": {
+        "label": "Bing-contentinstellingen",
+        "what": "Controleert robots- en bingbot-metatags en de X-Robots-Tag-header op noarchive, nocache, nosnippet of max-snippet onder 50. Tags alleen voor googlebot worden genegeerd.",
+        "why": "Microsoft Copilot bouwt antwoorden op uit de index van Bing. Een noarchive- of nosnippet-regel kan een pagina buiten Copilot-antwoorden houden; nocache beperkt die tot titel, URL en fragment.",
+        "howToFix": "Verwijder noarchive, nosnippet en lage max-snippet-limieten uit robots-, bingbot- en X-Robots-Tag-regels. Gebruik nocache alleen als u wilt dat Bing een titel, URL en fragment toont zonder volledige caching."
+      },
+      "gated-content": {
+        "label": "Hoofdtekst niet achter een muur",
+        "what": "De hoofdtekst van de pagina is leesbaar zonder in te loggen of een abonnement te nemen. Afgeschermde pagina's geven een waarschuwing als ze een leesbare intro van 150 woorden of meer hebben en falen zonder.",
+        "why": "AI-engines kunnen alleen tekst citeren die ze kunnen lezen. Een betaalmuur of inlogmuur laat ze niets achter de muur, hoe de pagina er ook uitziet voor een ingelogde eigenaar.",
+        "howToFix": "Houd een leesbare intro van minstens 150 woorden boven de muur en markeer het afgeschermde deel met isAccessibleForFree en hasPart in de gestructureerde gegevens van de pagina. Haal de muur weg van pagina's die geciteerd moeten worden."
       },
       "viewport": {
         "label": "Viewport-meta",
@@ -11986,7 +12171,9 @@
       },
       "brand-entity": {
         "label": "Merkentiteit in Wikidata",
-        "why": "Wikidata is de canonieke entiteitendatabase: engines gebruiken die om merkidentiteit te valideren. Geen entiteit = geen vertrouwensanker."
+        "what": "Het merk heeft een Wikidata-item met het domein van het merk als officiële website, met logo, oprichtingsdatum, land en sociale accounts ingevuld.",
+        "why": "Wikidata is de canonieke entiteitendatabase: engines gebruiken die om merkidentiteit te valideren. Geen entiteit = geen vertrouwensanker.",
+        "howToFix": "Maak het Wikidata-item van het merk aan of corrigeer het: officiële website (het domein van het merk), logo, oprichting, land en sociale accounts, elk met een bron. Een nieuw item heeft minstens één serieuze, openbare bron over het merk nodig, zoals een persartikel."
       },
       "press-mentions": {
         "label": "Vermeldingen in de pers",
@@ -12066,6 +12253,9 @@
     "noCardNeeded": "Geen creditcard nodig om te beginnen",
     "loggingIn": "Inloggen...",
     "signingUp": "Account aanmaken...",
+    "signedIn": "Ingelogd",
+    "accountCreated": "Account aangemaakt",
+    "passwordStrength": "Wachtwoordsterkte",
     "emailPlaceholder": "u@bedrijf.com",
     "passwordPlaceholder": "••••••••",
     "showPassword": "Wachtwoord tonen",
@@ -12413,6 +12603,8 @@
       "notNamedSub": "Verschijnt zodra AI-antwoorden je noemen",
       "showAll": "Alle {count} statistieken tonen",
       "showLess": "Minder tonen",
+      "railNext": "Meer statistieken tonen",
+      "railPrev": "Vorige statistieken tonen",
       "pinHint": "Zet tot {max} statistieken vast om ze in de bovenste rij te houden, in de volgorde waarin je ze vastzet. Nog één vastzetten schuift de oudste omlaag.",
       "pinLabel": "{metric} vastzetten in de bovenste rij",
       "unpinLabel": "{metric} losmaken",
@@ -12441,6 +12633,9 @@
       "trackedAnswers": "Gevolgde AI-antwoorden",
       "trackedAnswersTip": "AI-antwoorden op uw gevolgde prompts in deze periode, op alle platforms en locaties, naar beneden afgerond. De verandering is ten opzichte van de vorige periode.",
       "trackedAnswersSub": "AI-antwoorden in deze periode",
+      "platformOnly": "Alleen {platform}",
+      "platformNote": "elke kaart telt antwoorden van {platform}, niet van alle platforms.",
+      "showAllPlatforms": "Alle platforms tonen",
       "slotsLeft": "{count, plural, one {Nog # prompt/locatie toe te voegen} other {Nog # prompts/locaties toe te voegen}}",
       "limitReached": "Abonnementslimiet bereikt",
       "overLimit": "{count, plural, other {# boven uw abonnementslimiet}}",
@@ -12468,6 +12663,7 @@
       "coverage": "Dekking",
       "coverageTip": "Aandeel van beantwoorde prompts waarin u minstens één keer voorkomt.",
       "coverageSub": "{visible} van {active} prompts",
+      "pointsChange": "{value} ptn",
       "shareOfVoice": "Share of voice",
       "shareOfVoiceTip": "Uw vermeldingen gedeeld door vermeldingen van alle gevolgde merken.",
       "shareOfVoiceSub": "van merkvermeldingen",
@@ -12555,6 +12751,19 @@
       "noRuns": "Geen runs in deze periode",
       "biggestDrop": "grootste daling"
     },
+    "moves": {
+      "title": "Verloren en gewonnen prompts",
+      "period": {
+        "day": "Uw laatst gevolgde dag vergeleken met de dag ervoor",
+        "week": "De laatste 7 dagen vergeleken met de 7 dagen ervoor",
+        "month": "De laatste 30 dagen vergeleken met de 30 dagen ervoor"
+      },
+      "lost": "Verloren prompts",
+      "won": "Gewonnen prompts",
+      "noCount": "–",
+      "open": "Prompts bekijken",
+      "details": "Verloren prompts in detail"
+    },
     "dataHealth": {
       "title": "Gegevensgezondheid",
       "summary": "{range} · {percent} van de verwachte antwoorden ontvangen",
@@ -12563,6 +12772,8 @@
       "platform": "Platform",
       "expected": "Verwacht",
       "received": "Ontvangen",
+      "caughtUp": "Bijgewerkt",
+      "caughtUpNote": "{count, plural, one {# antwoord} other {# antwoorden}} die de run miste, werden opnieuw gevraagd en kwamen dezelfde dag binnen.",
       "missing": "Ontbrekend",
       "lastAnswer": "Laatste antwoord",
       "none": "Nog geen",
@@ -12581,7 +12792,68 @@
         "90d": "Laatste 90 dagen",
         "all": "Altijd",
         "custom": "{from} – {to}"
+      },
+      "gaps": {
+        "title": "Prompts die een platform steeds leeg laat",
+        "infoLabel": "Over prompts die een platform steeds leeg laat",
+        "info": "Een prompt wordt vermeld als hetzelfde platform er op 2 of meer van de laatste 7 dagen geen antwoord op had. Ansvisor heeft hem dezelfde dag al vanzelf opnieuw gevraagd. Die dagen tellen als niet gevolgd, nooit als niet genoemd.",
+        "listLabel": "Prompts met herhaalde lege dagen",
+        "days": "{count, plural, one {# lege dag} other {# lege dagen}}",
+        "reason": {
+          "failed": "platform antwoordde niet",
+          "no_answer": "er kwam geen antwoord terug",
+          "wrong_location": "beantwoord vanuit een ander land"
+        },
+        "noOverviewTitle": "Geen AI-antwoord getoond",
+        "noOverviewInfoLabel": "Over dagen zonder getoond AI-antwoord",
+        "noOverviewInfo": "Op deze dagen toonde het platform geen AI-antwoord voor de prompt, zoals een Google-zoekopdracht zonder AI Overview. Dat is een resultaat, geen fout, dus het wordt niet opnieuw gevraagd.",
+        "noOverviewListLabel": "Prompts met dagen zonder getoond AI-antwoord",
+        "noOverviewDays": "{count, plural, one {# dag} other {# dagen}} zonder",
+        "showAll": "Alles tonen",
+        "showLess": "Minder tonen"
       }
+    },
+    "rivals": {
+      "title": "U vs. rivalen",
+      "tip": "Elk gevolgd merk op één statistiek over de gekozen periode, uw merk gemarkeerd. Zichtbaarheid wordt ook per AI-platform uitgesplitst.",
+      "metricLabel": "Statistiek",
+      "metric": {
+        "visibility": "Zichtbaarheid",
+        "shareOfVoice": "Share of voice",
+        "position": "Positie"
+      },
+      "about": {
+        "visibility": "Het aandeel beantwoorde prompts waarin elk merk voorkomt, in totaal en per AI-platform.",
+        "shareOfVoice": "De vermeldingen van elk merk van alle vermeldingen van gevolgde merken.",
+        "position": "Waar AI elk merk meestal noemt in zijn antwoorden: #1 wordt als eerste genoemd, dus lager is beter. Beste eerst."
+      },
+      "brand": "Merk",
+      "all": "Alle",
+      "place": "#{place}",
+      "vsLeader": "vs. de koploper",
+      "leader": "Koploper",
+      "behind": "{places} plaatsen achter",
+      "you": "U",
+      "platformsNote": "{count, plural, one {# AI-platform} other {# AI-platforms}} · scroll opzij als ze niet allemaal passen"
+    },
+    "sovCard": {
+      "title": "AI-share of voice",
+      "tip": "Van alle gevolgde merken die AI in de antwoorden op uw prompts noemt: hoe vaak het elk merk noemt, over de gekozen periode. De wijziging vergelijkt met de even lange periode direct ervoor.",
+      "donutLabel": "Uw share of voice: {share}",
+      "others": "Overige",
+      "trendLabel": "Uw share of voice tegenover alle rivalen samen, dag voor dag",
+      "you": "U",
+      "allRivals": "Alle rivalen",
+      "tableLabel": "Share of voice per merk",
+      "brand": "Merk",
+      "mentions": "Vermeldingen",
+      "share": "Aandeel",
+      "vsPrevious": "vs. vorige",
+      "leadsOn": "Leidt bij",
+      "leadsOnTip": "Prompts waarvan de antwoorden dit merk in de periode vaker noemen dan enig ander gevolgd merk. Bij een gelijkspel leidt niemand.",
+      "points": "{value} ptn",
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "nextStep": "{rival} leidt bij {count, plural, one {# prompt} other {# prompts}}, meer dan enig ander merk: in die antwoorden kan uw aandeel groeien."
     },
     "leaderboard": {
       "title": "Leaderboard",
@@ -12655,6 +12927,17 @@
       "goalLegend": "Doel in actiecentrum",
       "actionCompleted": "Afgerond: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# actie afgerond} other {# acties afgerond}} · {date}"
+    },
+    "newBrand": {
+      "ring": "{day}/{days}",
+      "title": "Dag {day} van {days}: uw eerste resultaten komen binnen",
+      "body": "Op dag {days} ziet u hier wat Ansvisor voor u heeft gedaan en wat het u heeft opgeleverd. Een taak afronden in het Actiecentrum brengt dat sneller hier.",
+      "steps": {
+        "answers": "Eerste AI-antwoorden binnen",
+        "task": "Rond een taak af in het Actiecentrum",
+        "report": "Uw resultaten op dag {days}"
+      },
+      "cta": "Actiecentrum openen"
     },
     "valueCards": {
       "hiddenLine": "Verborgen: {cards}",
@@ -13355,6 +13638,7 @@
   },
   "contentEditor": {
     "publish": {
+      "eyebrow": "Gaat live",
       "title": "Markeren als gepubliceerd",
       "description": "Waar staat de pagina live? Het tabblad Livepagina meet dit adres, en een actie waar het vandaan komt telt de resultaten vanaf daar.",
       "label": "Live-adres",
@@ -13810,6 +14094,12 @@
         "answered": "De webhook antwoordde met {status}.",
         "onItsOwn": "Verzonden door {agent} · autonoom",
         "onItsOwnUnnamed": "Verzonden door een agent · autonoom",
+        "bing": {
+          "submitted": "Ingediend bij Bing Webmaster Tools",
+          "quota": "Niet ingediend bij Bing Webmaster Tools: de daglimiet voor deze site is bereikt",
+          "refused": "Bing Webmaster Tools heeft het niet geaccepteerd",
+          "failed": "Bing Webmaster Tools antwoordde niet, dus het is niet ingediend"
+        },
         "firstCrawl": {
           "minutes": "Eerste AI-crawl: {bot}, {count, plural, one {# minuut} other {# minuten}} nadat deze live ging",
           "hours": "Eerste AI-crawl: {bot}, {count, plural, one {# uur} other {# uur}} nadat deze live ging",
@@ -13846,6 +14136,13 @@
           "published": "Gepubliceerd {when}",
           "taken_down": "Offline gehaald {when}: weer een conceptblogbericht in HubSpot"
         },
+        "github": {
+          "queued": "Wordt verzonden naar GitHub sinds {when}",
+          "sent": "In GitHub als open pull request sinds {when}",
+          "failed": "De laatste verzending naar GitHub is mislukt, {when}",
+          "published": "Gepubliceerd {when}",
+          "taken_down": "Offline gehaald {when}"
+        },
         "framer": {
           "queued": "Wordt verzonden naar Framer sinds {when}",
           "sent": "In Framer als conceptitem sinds {when}",
@@ -13866,6 +14163,7 @@
         "descriptionWordPress": "Elke pagina wordt verzonden naar {site} in WordPress als conceptbericht, zodra deze klaar is voor publicatie, met de slug en metabeschrijving (als samenvatting) van de laatste verzending, anders die van de pagina. Open een pagina in de editor om deze te wijzigen. Een pagina waarvan het bericht al is gepubliceerd of gepland, wordt verzonden als een nieuw conceptbericht. De metatitel en JSON-LD worden niet verzonden: stel deze in via uw SEO-plugin.",
         "descriptionWix": "Elke pagina wordt verzonden naar de Wix Blog van {site} als conceptbericht, zodra deze klaar is voor publicatie, met de slug, metatitel, metabeschrijving en JSON-LD als SEO-instellingen van het bericht. Afbeeldingen worden niet verzonden: voeg deze toe in Wix. Voor een pagina waarvan het bericht al is gepubliceerd, wordt het concept daar bijgewerkt; u publiceert de wijzigingen in Wix.",
         "descriptionHubspot": "Elke pagina wordt verzonden naar {blog}, uw HubSpot-blog, als conceptbericht, zodra deze klaar is voor publicatie, met de slug, metatitel en metabeschrijving, de JSON-LD in de header van het bericht en de uitgelichte afbeelding. Voor een eerder verzonden pagina wordt het conceptbericht daar bijgewerkt; u publiceert het in HubSpot.",
+        "descriptionGitHub": "Elke pagina gaat als Markdown-bestand naar {repository}, met de slug en meta van de laatste verzending, anders die van de pagina, in een eigen pull request op een nieuwe branch. Een pagina waarvan de pull request nog openstaat, voegt er een commit aan toe. U beoordeelt en merget ze op GitHub.",
         "descriptionFramer": "Elke pagina wordt verzonden naar {collection} in Framer als conceptitem, zodra deze klaar is voor publicatie, met de slug en meta van de laatste verzending, anders die van de pagina. Open een pagina in de editor om deze te wijzigen. Een pagina waarvan het item geen concept is, wordt daar bijgewerkt: de wijziging wordt live gezet bij de volgende publicatie van de site. Afbeeldingen worden nog niet verzonden.",
         "readFailed": "Kon de pagina's niet laden. Probeer het opnieuw.",
         "retry": "Opnieuw proberen",
@@ -13900,6 +14198,7 @@
         "inProgressWordPress": "Er wordt al een pagina verzonden naar WordPress. Wacht hierop en verzend dan opnieuw.",
         "inProgressWix": "Er wordt al een pagina verzonden naar Wix. Wacht hierop en verzend dan opnieuw.",
         "inProgressHubspot": "Er wordt al een pagina verzonden naar HubSpot. Wacht hierop en verzend dan opnieuw.",
+        "inProgressGitHub": "Er is al een pagina onderweg naar GitHub. Wacht daarop en verzend daarna opnieuw.",
         "inProgressFramer": "Er wordt al een pagina verzonden naar Framer. Wacht hierop en verzend dan opnieuw.",
         "close": "Sluiten",
         "cancel": "Annuleren",
@@ -14839,11 +15138,13 @@
           "categories": {
             "you": "van u",
             "competitor": "concurrent",
+            "news": "nieuwssite",
             "editorial": "publicatie",
             "forum": "forum",
             "social": "sociale media",
             "review": "beoordelingssite",
             "institutional": "instelling",
+            "corporate": "bedrijfssite",
             "other": "overig"
           }
         },
@@ -15135,6 +15436,7 @@
         "descriptionWordPress": "De pagina wordt naar {site} in WordPress verzonden als conceptbericht, met slug en de metabeschrijving als samenvatting. De metatitel wordt niet meegestuurd: stel deze in via uw SEO-plugin. U publiceert het bericht in WordPress.",
         "descriptionWix": "De pagina wordt naar de Wix Blog van {site} verzonden als conceptbericht, met slug en de metatitel, metabeschrijving en JSON-LD als SEO-instellingen van het bericht. U publiceert het bericht in Wix.",
         "descriptionHubspot": "De pagina wordt naar {blog}, uw HubSpot-blog, verzonden als conceptbericht, met slug, metatitel en metabeschrijving, JSON-LD in de head van het bericht en de uitgelichte afbeelding. U publiceert het bericht in HubSpot.",
+        "descriptionGitHub": "De pagina gaat als Markdown-bestand naar {repository}, met slug en meta in de front matter, in een pull request op een nieuwe branch. U beoordeelt en merget die op GitHub: Ansvisor merget nooit.",
         "descriptionFramer": "De pagina wordt naar {collection} in Framer verzonden als conceptitem, met slug en meta. Afbeeldingen worden nog niet verzonden. U publiceert deze in Framer.",
         "descriptionReading": "De pagina wordt naar uw CMS verzonden met slug en meta, behouden op de pagina.",
         "target": {
@@ -15166,6 +15468,11 @@
             "hint": "Een conceptblogbericht op {blog}",
             "notReady": "Niet gereed: kies de blog of verbind HubSpot opnieuw via Instellingen › Integraties"
           },
+          "github": {
+            "title": "GitHub",
+            "hint": "Een pull request naar {repository}",
+            "notReady": "Niet gereed: kies waar pagina's naartoe gaan, of verbind GitHub opnieuw, via Instellingen › Integraties"
+          },
           "webhook": {
             "title": "Uw workflow",
             "hint": "De webhook van het merk (Zapier, Make, n8n)"
@@ -15174,6 +15481,7 @@
           "uncheckedWordPress": "Kon WordPress zojuist niet controleren, dus deze verzending gaat naar uw workflow.",
           "uncheckedWix": "Kon Wix zojuist niet controleren, dus deze verzending gaat naar uw workflow.",
           "uncheckedHubspot": "Kon HubSpot zojuist niet controleren, dus deze verzending gaat naar uw workflow.",
+          "uncheckedGitHub": "Kon GitHub zojuist niet controleren, dus deze verzending gaat naar uw workflow.",
           "uncheckedFramer": "Kon Framer zojuist niet controleren, dus deze verzending gaat naar uw workflow.",
           "retry": "Opnieuw proberen"
         },
@@ -15230,6 +15538,12 @@
           "failed": "De laatste verzending naar HubSpot is mislukt, {when}.",
           "published": "Gepubliceerd {when}."
         },
+        "lastGitHub": {
+          "queued": "Laatst verzonden naar GitHub {when}, nog onderweg.",
+          "sent": "Sinds {when} in een open pull request op GitHub. Opnieuw verzenden voegt er een commit aan toe.",
+          "failed": "De laatste verzending naar GitHub is mislukt, {when}.",
+          "published": "Gepubliceerd {when}."
+        },
         "lastFramer": {
           "queued": "Laatst verzonden naar Framer {when}, nog onderweg.",
           "sent": "Sinds {when} als conceptitem in Framer.",
@@ -15258,14 +15572,20 @@
           "wordpressFailed": "WordPress heeft de pagina niet geaccepteerd: {reason}",
           "wixFailed": "Wix heeft de pagina niet geaccepteerd: {reason}",
           "hubspotFailed": "HubSpot heeft de pagina niet geaccepteerd: {reason}",
+          "githubFailed": "GitHub heeft de pagina niet geaccepteerd: {reason}",
           "hubspot_not_configured": "HubSpot is niet geconfigureerd op deze server. Verzend in plaats daarvan naar uw workflow.",
           "no_hubspot": "Verbind eerst HubSpot via Instellingen › Integraties.",
           "hubspot_plan": "Pagina's verzenden naar HubSpot is inbegrepen bij het Growth-abonnement.",
           "hubspot_refused": "HubSpot heeft de aanmelding geweigerd. Koppel opnieuw via Instellingen › Integraties.",
           "hubspot_no_consent": "Geef toestemming voor het verzenden van pagina's als concept op de HubSpot-kaart via Instellingen › Integraties.",
           "hubspot_not_ready": "Kies de HubSpot-blog waarnaar pagina's worden verzonden via Instellingen › Integraties.",
+          "github_not_configured": "GitHub is niet ingesteld op deze server. Verzend in plaats daarvan naar uw workflow.",
+          "no_github": "Koppel eerst GitHub via Instellingen › Integraties.",
+          "github_refused": "GitHub heeft de token geweigerd. Koppel opnieuw via Instellingen › Integraties.",
           "in_progressHubspot": "Deze pagina wordt al verzonden naar HubSpot. Wacht even en probeer het daarna opnieuw.",
+          "in_progressGitHub": "Deze pagina is al onderweg naar GitHub. Wacht daarop en verzend daarna opnieuw.",
           "no_webhookHubspot": "De HubSpot van dit merk is nog niet gereed en er is geen webhook. Kies de bijbehorende blog of koppel HubSpot opnieuw via Instellingen › Integraties.",
+          "no_webhookGitHub": "De GitHub van dit merk is nog niet gereed en er is geen webhook. Kies waar pagina's naartoe gaan, of verbind GitHub opnieuw, via Instellingen › Integraties.",
           "wordpress_not_configured": "WordPress is niet ingesteld op deze server. Verzend in plaats daarvan naar uw workflow.",
           "no_wordpress": "Koppel eerst WordPress via Instellingen › Integraties.",
           "wordpress_refused": "WordPress heeft de aanmelding geweigerd. Koppel opnieuw via Instellingen › Integraties.",
@@ -15303,6 +15623,10 @@
         "sentWixUpdated": "Conceptbericht bijgewerkt in Wix",
         "sentHubspot": "Verzonden naar HubSpot als conceptblogbericht",
         "sentHubspotUpdated": "Conceptblogbericht bijgewerkt in HubSpot",
+        "sentGitHub": "Pull request geopend op GitHub",
+        "sentGitHubUpdated": "Pull request bijgewerkt op GitHub",
+        "githubMerge": "Beoordeel en merge deze op GitHub om de pagina te publiceren.",
+        "openPullRequest": "Openen",
         "wixImages": "{images, plural, one {# afbeelding is niet verzonden: voeg deze toe in Wix.} other {# afbeeldingen zijn niet verzonden: voeg deze toe in Wix.}}"
       },
       "rulesChip": "{met}/{total} regels",
@@ -16878,6 +17202,7 @@
       "eventActionTaskSent": "Actiecentrum-taak verzonden",
       "eventContentDraftSent": "Contentpagina verzonden",
       "eventTrackingRunCompleted": "Trackinggegevens klaar",
+      "eventChangeAlertDetected": "Veranderingsmelding gedetecteerd",
       "url": "Webhook-URL",
       "urlPlaceholder": "https://uw-n8n-instantie.nl/webhook/...",
       "secret": "Geheime sleutel (optioneel)",
@@ -17572,6 +17897,9 @@
       "copyEndpoint": "Eindpunt-URL",
       "copyHeader": "Aangepaste header",
       "copyFastlyFormat": "Fastly JSON-logindeling",
+      "copyUsername": "Gebruikersnaam",
+      "copyPassword": "Wachtwoord",
+      "copyAkamaiFields": "Datasetvelden om te loggen",
       "vercelFormat": "Indeling: JSON. Logbronnen: {sources}.",
       "done": "Klaar",
       "kinds": {
@@ -17599,6 +17927,11 @@
           "name": "Netlify-logdrain",
           "what": "Netlify stuurt de verzoeklogs van uw site via HTTPS naar Ansvisor; alleen AI-bots met een geverifieerde user agent en bron-IP worden geteld.",
           "cost": "Netlify-logdrains zijn beschikbaar in Enterprise-abonnementen. Alle binnenkomende logrecords tellen mee voor de maandelijkse limiet voor ruwe logs, ook verzoeken die geen AI-bots zijn."
+        },
+        "akamai_datastream": {
+          "name": "Akamai DataStream 2",
+          "what": "Akamai DataStream 2 stuurt de verzoeklogs van uw property via HTTPS naar Ansvisor; alleen AI-bots met een geverifieerde user agent en bron-IP worden geteld.",
+          "cost": "DataStream 2 maakt deel uit van uw Akamai-contract. Alle binnenkomende logrecords tellen mee voor de maandelijkse limiet voor ruwe logs, ook verzoeken die geen AI-bots zijn."
         },
         "log_webhook": {
           "name": "Elke server (webhook)",
@@ -17632,6 +17965,11 @@
           "Open in Netlify de Log drains van uw site (Enterprise-abonnementen) en voeg een General HTTP endpoint-drain toe.",
           "Stel hieronder de endpoint-URL in en kies JSON als formaat. Voeg daarna de onderstaande aangepaste Authorization-header toe.",
           "Ansvisor leest user_agent, client_ip, url, status_code, timestamp en country van elk record en bewaart alleen de AI-bots."
+        ],
+        "akamai_datastream": [
+          "Maak in Akamai Control Center een DataStream 2-stream aan voor de property van uw site en vink de onderstaande datasetvelden aan.",
+          "Kies JSON als logindeling, daarna Custom HTTPS als bestemming, en stel de onderstaande eindpunt-URL in.",
+          "Stel Authentication in op Basic met de onderstaande gebruikersnaam en het wachtwoord. DataStream verstuurt geen aangepaste Authorization-header, dus het geheim gaat mee als wachtwoord."
         ],
         "log_webhook": [
           "Voeg in uw log-shipper (Vector, Fluent Bit, Logstash of uw eigen script) een HTTP-uitvoer toe die via POST naar het onderstaande eindpunt verstuurt.",
@@ -18914,6 +19252,14 @@
     },
     "title": "Prompt-volumes",
     "showFullText": "Volledige tekst tonen",
+    "focusMode": {
+      "enter": "Focusmodus",
+      "enterHint": "Alleen de tabel, in het hele venster",
+      "exit": "Sluiten",
+      "exitLabel": "Focusmodus verlaten",
+      "exitHint": "Het menu en de paginakop weer tonen",
+      "escKey": "Esc"
+    },
     "description": "Ontdek zoekvolumes en trends op AI-platforms.",
     "volumesFailed": {
       "title": "Volumedata kon niet worden geladen.",
@@ -19657,6 +20003,7 @@
         "new": "Nieuwe Prompts ({count})",
         "paused": "Gepauzeerde Prompts ({count})",
         "all": "Alle Prompts ({count})",
+        "shownOf": "{shown} van {count}",
         "ofAll": "{shown} van {count} prompts",
         "showAll": "Toon alle {count}",
         "none": {
@@ -19678,6 +20025,51 @@
     },
     "fanout": {
       "exportHint": "Nog geen zoekopdrachten om te exporteren: wijzig het datumbereik of de engine, of start eerst de tracking.",
+      "words": {
+        "title": "Woorden die AI aan uw prompts toevoegt",
+        "description": "De woorden die AI in zijn webzoekopdrachten voor uw prompts gebruikt. Pagina's die ze bevatten, worden gevonden; pagina's zonder worden overgeslagen.",
+        "about": "Over deze woorden",
+        "aboutLong": "Toegevoegde woorden staan in de zoekopdrachten van AI en niet in uw prompt, behouden woorden staan in beide, en weggelaten woorden staan in uw prompt en niet in de zoekopdracht. Elk woord wordt geteld per zoekopdracht die het in deze periode gebruikte.",
+        "siteNote": "Op uw site leest de pagina's die uw Site-audit heeft gecontroleerd; audit meer pagina's om meer van uw site te controleren.",
+        "kpi": {
+          "answersSearched": "Antwoorden die zochten",
+          "ofAnswers": "van {answers, number} gevolgde antwoorden",
+          "searchesPerAnswer": "Zoekopdrachten per antwoord",
+          "searchesPerAnswerSub": "wanneer AI zocht",
+          "wordsAdded": "Woorden toegevoegd door AI",
+          "wordsAddedSub": "in {pct} van de zoekopdrachten of meer",
+          "onYourPages": "Op uw pagina's",
+          "ofWords": "{found, number} van {words, number}",
+          "toAdd": "{count, plural, =0 {alles gedekt} other {# toe te voegen}}",
+          "noAudits": "Audit uw pagina's om te controleren"
+        },
+        "listTitle": "Woorden, op hoe vaak AI ermee zoekt",
+        "kindsLabel": "Soort woord",
+        "kind": {
+          "added": "Toegevoegd",
+          "kept": "Behouden",
+          "dropped": "Weggelaten"
+        },
+        "empty": {
+          "added": "De zoekopdrachten van AI voegen in deze periode geen woorden aan uw prompts toe.",
+          "kept": "De zoekopdrachten van AI behouden in deze periode geen enkel woord uit uw prompts.",
+          "dropped": "De zoekopdrachten van AI laten in deze periode geen enkel woord uit uw prompts weg."
+        },
+        "col": {
+          "word": "Woord",
+          "searchesWith": "Zoekopdrachten met",
+          "searchesWithout": "Zoekopdrachten zonder",
+          "onSite": "Op uw site",
+          "action": "Actie"
+        },
+        "none": "Geen",
+        "pages": "{count, plural, one {# pagina} other {# pagina's}}",
+        "create": "Maken",
+        "createLabel": "Maak een pagina met \"{word}\" voor \"{prompt}\"",
+        "hoverSearches": "Zoekopdrachten: {queries}",
+        "hoverPrompts": "Prompts: {prompts}",
+        "hoverNote": "Wijs een woord aan voor de zoekopdrachten waar het vandaan komt en de prompts erachter."
+      },
       "engines": "Zoekmachines",
       "allEngines": "Alle zoekmachines",
       "share": "{percent} van de antwoorden",
@@ -19958,6 +20350,16 @@
       "late": "Laat",
       "missing": "Ontbrekend",
       "option": "{label} · {count}",
+      "lost": "Verloren",
+      "won": "Gewonnen",
+      "noCount": "–",
+      "movesTitle": {
+        "day": "Verloren en Gewonnen vergelijken uw laatst gevolgde dag met de dag ervoor.",
+        "week": "Verloren en Gewonnen vergelijken de laatste 7 dagen met de 7 dagen ervoor.",
+        "month": "Verloren en Gewonnen vergelijken de laatste 30 dagen met de 30 dagen ervoor."
+      },
+      "movesRule": "Verloren: de prompts op de pagina Verloren Prompts, waar uw merk uit de antwoorden van een AI-platform is verdwenen of 2 of meer plaatsen lager wordt genoemd. Gewonnen: nieuw genoemd op een AI-platform, of 2 of meer plaatsen hoger.",
+      "wonTooLarge": "Gewonnen wordt niet over 30 dagen geteld voor een merk met meer dan 1.000 prompts: kies 7 dagen.",
       "none": "Geen enkele prompt is {label} in dit bereik.",
       "showAll": "Toon alle prestaties",
       "order": "Grootste achterstand eerst: laat of ontbrekend op de meeste AI-platforms, daarna de slechtste gemiddelde positie."
@@ -20199,6 +20601,35 @@
       "remove": "{name} verwijderen",
       "add": "{name} toevoegen",
       "none": "Kies minstens één platform om op te volgen."
+    },
+    "library": {
+      "intro": "Kant-en-klare prompts per branche, uit de open promptbibliotheek van Ansvisor. Kies een branche en vink de prompts aan die passen. Er wordt niets toegevoegd tot u op Toevoegen klikt.",
+      "contribute": "Voeg uw branche toe op GitHub",
+      "industry": "Branche",
+      "industryPlaceholder": "Kies een branche",
+      "category": "Categorie",
+      "categoryPlaceholder": "Wat u verkoopt, in een paar woorden",
+      "categoryExample": "Bijvoorbeeld: {example}",
+      "categoryHint": "De categorie is wat u verkoopt, in een paar woorden. Die komt in de prompts die een categorie noemen; de naam van uw merk komt in de prompts die een merk noemen.",
+      "topic": "Onderwerp",
+      "libraryTopics": "De onderwerpen van de bibliotheek",
+      "setInfo": "{count, plural, one {# prompt} other {# prompts}} · {language}",
+      "trackedCount": "· {count, number} al gevolgd",
+      "stageFilter": "Funnelfase",
+      "allStages": "Alle fasen",
+      "needsCategory": "Typ een categorie om de prompts met Categorie nodig te kiezen.",
+      "selectAll": "Alle getoonde prompts selecteren",
+      "selected": "{count, plural, =0 {Niets geselecteerd} one {# geselecteerd} other {# geselecteerd}}",
+      "pickPrompt": "\"{prompt}\" selecteren",
+      "status": {
+        "tracked": "Al gevolgd",
+        "needs_category": "Categorie nodig",
+        "too_long": "Te lang",
+        "repeat": "Gelijk aan een andere prompt"
+      },
+      "platforms": "Volgen op",
+      "addButton": "{count, plural, =0 {Prompts toevoegen} one {# prompt toevoegen} other {# prompts toevoegen}}",
+      "loadFailed": "De promptbibliotheek kon niet worden geladen. Sluit dit venster en probeer het opnieuw."
     },
     "bulkImport": {
       "platforms": "Volgen op",
@@ -20447,6 +20878,7 @@
       "description": "Volg een nieuwe Prompt voor dit merk op de geselecteerde platforms.",
       "single": "Enkel",
       "bulk": "Bulkimport",
+      "library": "Uit de bibliotheek",
       "addToList": "Aan lijst toevoegen",
       "readyToSave": "Klaar om op te slaan ({count})",
       "removeStaged": "\"{text}\" uit de lijst verwijderen",
@@ -20825,6 +21257,7 @@
       },
       "trend": {
         "title": "Vermeldingen en sentiment in de loop van de tijd",
+        "titleWithoutSentiment": "Vermeldingen in de loop van de tijd",
         "metricLabel": "Trendstatistiek",
         "mentions": "Vermeldingen",
         "rate": "Vermeldingspercentage",
@@ -20845,6 +21278,35 @@
         "lowSample": "Kleine steekproef",
         "negativeNet": "negatief nettosentiment",
         "disagree": "Platforms verschillen van mening: {high} is {highNet}, maar {low} is {lowNet}."
+      },
+      "reach": {
+        "title": "{share} van de AI-antwoorden noemt u",
+        "of": "{named} van {answers} antwoorden",
+        "tip": "Elk AI-antwoord op uw gevolgde prompts in deze periode, verdeeld in antwoorden die {brand} noemen, per toon, en antwoorden die dat niet doen. De rivaal is degene die het vaakst wordt genoemd in antwoorden die u overslaan.",
+        "barLabel": "{named} van {answers} antwoorden noemen u, {skipped} slaan u over",
+        "namesYou": "Noemen u",
+        "skipYou": "Slaan u over",
+        "rivalIn": "{rival} genoemd in {shown} daarvan"
+      },
+      "says": {
+        "title": "Wat AI over u zegt",
+        "tip": "De passages rond {brand} in de nieuwste AI-antwoorden die het noemen, gegroepeerd op de toon van het antwoord. Oplossen stuurt kritiek naar het Actiecentrum.",
+        "groupsLabel": "Toon",
+        "group": {
+          "positive": "Lof",
+          "neutral": "Neutraal",
+          "negative": "Kritiek"
+        },
+        "empty": {
+          "positive": "Geen enkel antwoord prijst u in deze periode.",
+          "neutral": "Geen neutraal antwoord in deze periode.",
+          "negative": "Geen enkel antwoord bekritiseert u in deze periode."
+        },
+        "loadError": "Deze antwoorden konden niet worden gelezen. Probeer het zo opnieuw.",
+        "fix": "Oplossen",
+        "fixLabel": "Oplossen: stuur de kritiek op \"{prompt}\" naar het Actiecentrum",
+        "fixNote": "Oplossen stuurt het antwoord als één actie naar het Actiecentrum, met de geciteerde passage en de bronnen die het antwoord aanhaalt om mee aan de slag te gaan.",
+        "seeAll": "Alle {count, number} bekijken"
       },
       "competitors": {
         "title": "Positionering ten opzichte van concurrenten",
@@ -21054,6 +21516,16 @@
     "mentions": "Vermeldingen",
     "citations": "Citaties",
     "trackedCompetitors": "Gevolgde concurrenten",
+    "sentiment": {
+      "label": "Sentiment",
+      "positive": "Positief",
+      "neutral": "Neutraal",
+      "negative": "Negatief",
+      "splitLabel": "Sentiment: {positive} positief, {neutral} neutraal, {negative} negatief, over {n, plural, one {# antwoord} other {# antwoorden}}",
+      "cardTip": "Sentiment over {n, plural, one {# antwoord} other {# antwoorden}} die dit merk noemen",
+      "infoLabel": "Over sentiment",
+      "info": "Elke balk toont hoe AI-antwoorden over dat merk praten: positief, neutraal of negatief. Het wordt in dezelfde analyse gelezen als uw eigen sentiment, uit de antwoorden die het merk noemen, over de periode hierboven. Antwoorden van vóór 24 december 2026 hebben geen sentiment voor concurrenten, dus de balken vullen zich naarmate er nieuwe antwoorden binnenkomen."
+    },
     "selectToCompare": "Selecteer een concurrent om een directe vergelijking te zien.",
     "windowLastDays": "{days, plural, one {Scores omvatten de afgelopen dag.} other {Scores omvatten de afgelopen # dagen.}}",
     "windowLatestRun": "Scores omvatten de afgelopen 24 uur: uw laatste tracking-run.",
@@ -21360,6 +21832,14 @@
       "clear": "Klassefilter wissen: {name}",
       "gapsFailed": "De concurrentiekloven die de klassen nodig hebben, konden niet worden gelezen.",
       "retry": "Opnieuw proberen",
+      "trend": {
+        "title": "Wie AI in de loop van de tijd citeert",
+        "label": "Aandeel citaties per bronklasse per dag, {from} tot {to}",
+        "yoursChange": "Eigen {points} ptn sinds de eerste week",
+        "yoursFlat": "Eigen onveranderd sinds de eerste week",
+        "noCitations": "{day}: geen citaties",
+        "note": "De laatste 30 dagen van het bereik, één kolom per dag; de klassen zijn die van de kaarten hierboven."
+      },
       "ugc": {
         "title": "Gebruikerscontent in uw markten",
         "description": "De belangrijkste forums en reviewsites van de markten die u volgt, en hoe vaak AI ze in deze periode citeerde.",
@@ -21432,11 +21912,13 @@
     "categories": {
       "you": "U",
       "competitor": "Concurrent",
+      "news": "Nieuws",
       "editorial": "Redactioneel",
       "forum": "Forum",
       "social": "Social",
       "review": "Review",
       "institutional": "Institutioneel",
+      "corporate": "Bedrijf",
       "other": "Overig"
     },
     "page": {
@@ -21719,6 +22201,51 @@
         "noneCited": "Geen bron geciteerd",
         "close": "Sluiten"
       }
+    },
+    "googleVsAi": {
+      "tab": "Google vs. AI",
+      "readError": "Kon Google vs. AI niet laden",
+      "filter": {
+        "all": "Alle pagina's"
+      },
+      "label": {
+        "googleOnly": "Alleen Google",
+        "aiOnly": "Alleen AI",
+        "both": "Sterk op beide"
+      },
+      "lead": "<b>{pages, plural, one {# pagina} other {# pagina's}}</b> {pages, plural, one {staat} other {staan}} op de eerste pagina van Google en {pages, plural, one {bracht} other {brachten}} <b>{clicks, plural, one {# klik} other {# klikken}}</b> in 28 dagen, maar geen enkel AI-antwoord citeert {pages, plural, one {deze} other {ze}}. Begin hiermee.",
+      "showThem": "Tonen",
+      "summary": "{pages, plural, one {# pagina} other {# pagina's}} · {googleOnly} alleen Google · {aiOnly} alleen AI · {both} sterk op beide",
+      "summaryNone": "Geen pagina om te vergelijken",
+      "method": "Een pagina is sterk op Google als de gemiddelde positie over de 28 dagen 10 of beter is en ze minstens 10 klikken kreeg. Ze is sterk op AI als een gevolgd AI-antwoord haar in dezelfde dagen minstens één keer citeerde. Afreken-, inlog- en juridische pagina's tellen niet mee. Gelezen uit de Search Console-gegevens en citaties die Ansvisor al opslaat.",
+      "weakOnBoth": "{count, plural, one {Nog # pagina is} other {Nog # pagina's zijn}} zwak op beide en niet vermeld.",
+      "window": "Laatste 28 dagen aan Search Console-gegevens ({from} – {to}). Het datumbereik hierboven geldt hier niet; de andere filters gelden voor AI-citaties.",
+      "columns": {
+        "page": "Pagina",
+        "google": "Google",
+        "googleSub": "Gem. positie · klikken",
+        "ai": "AI-citaties",
+        "aiSub": "Zelfde 28 dagen",
+        "status": "Status",
+        "action": "Actie"
+      },
+      "clicks": "{count, plural, one {# klik} other {# klikken}}",
+      "answers": "in {answers, plural, one {# antwoord} other {# antwoorden}} · {platforms, plural, one {# platform} other {# platforms}}",
+      "notCited": "Niet geciteerd",
+      "notInSearchConsole": "Niet in Search Console",
+      "optimize": "Optimaliseren",
+      "openPage": "Pagina openen",
+      "notConnected": "Koppel Search Console om Google en AI te vergelijken",
+      "notConnectedBody": "Zie welke van uw pagina's al op Google ranken maar niet door AI-antwoorden worden geciteerd. Dat zijn de pagina's die het snelst te winnen zijn, omdat de content al werkt.",
+      "connect": "Koppelen",
+      "notSynced": "Search Console-gegevens zijn onderweg",
+      "notSyncedBody": "De eerste synchronisatie kan tot een dag duren. Uw pagina's verschijnen hier zodra de cijfers van Google binnen zijn.",
+      "promptFilter": "Google vs. AI kijkt naar alle prompts",
+      "promptFilterBody": "Wis het promptfilter om uw pagina's op Google en in AI-antwoorden te vergelijken.",
+      "empty": "Geen pagina om te vergelijken in deze 28 dagen",
+      "emptyBody": "Nog geen van uw pagina's staat met klikken op de eerste pagina van Google of wordt geciteerd door een gevolgd AI-antwoord.",
+      "emptyView": "Geen pagina in deze weergave",
+      "emptyViewBody": "Kies Alle pagina's om de andere te zien."
     }
   },
   "shopping": {
@@ -21878,6 +22405,10 @@
           "pass": "Bezoeken en verkopen via ChatGPT Shopping worden apart geteld.",
           "warn": "{count, plural, one {# productlink is niet} other {# productlinks zijn niet}} getagd. Voeg utm_source=chatgpt.com&utm_medium=feed toe aan de productlinks in uw feed.",
           "fail": "Zonder dit kunnen verkopen via ChatGPT Shopping niet worden onderscheiden van andere AI-bezoeken. Voeg utm_source=chatgpt.com&utm_medium=feed toe aan de productlinks in uw feed."
+        },
+        "colorsSeparate": {
+          "title": "Kleuren en modellen apart vermeld · {count, plural, one {# product} other {# producten}}",
+          "warn": "{product} vermeldt {colors} in één item. Geef elke kleur een eigen item onder dezelfde item_group_id, met de bijbehorende maten, zoals de productgegevensspecificatie van Google vraagt."
         },
         "wrongPrice": {
           "title": "{count, plural, =0 {Prijzen in AI-antwoorden komen overeen met die van u} one {Verkeerde prijs in AI-antwoorden · # product} other {Verkeerde prijs in AI-antwoorden · # producten}}",
@@ -23908,6 +24439,7 @@
         "agents": "Agents en chat",
         "audit": "Site-audit",
         "content": "Content",
+        "trial": "Gratis proefperiode",
         "account": "Account"
       },
       "kinds": {
@@ -23918,6 +24450,10 @@
         "visibility_threshold": {
           "name": "Visibility score-waarschuwing",
           "description": "De Visibility score van het brand is onder de grens gezakt die de Admins en Managers hebben ingesteld. Eén keer per daling."
+        },
+        "change_alerts": {
+          "name": "Veranderingsmeldingen",
+          "description": "De cijfers van een merk of concurrent zijn op een AI-platform sterk veranderd, aangehouden over meerdere dagen. Maximaal één per dag."
         },
         "monthly_summary": {
           "name": "Maandoverzicht",
@@ -23958,6 +24494,10 @@
         "ai_usage": {
           "name": "AI-gebruik",
           "description": "Bij 80% en 100% van de maandelijkse AI-limiet."
+        },
+        "trial_tips": {
+          "name": "Tips voor de proefperiode",
+          "description": "Een paar e-mails tijdens uw gratis proefperiode met ideeën uit uw eigen gegevens, zoals uw 100 promptideeën."
         }
       },
       "links": {
@@ -24500,6 +25040,7 @@
     "checkoutFailed": "Kan de checkout niet openen. Probeer het opnieuw.",
     "planAdminOnly": "Alleen beheerders kunnen het abonnement kopen of wijzigen. Vraag het een beheerder in uw organisatie.",
     "planManaged": "Uw abonnement wordt via een contract beheerd. Neem contact met ons op om het te wijzigen.",
+    "planManagedContract": "Uw {plan}-abonnement wordt beheerd via een contract. Neem contact met ons op om het te wijzigen.",
     "contactToChangeOrCancel": "Neem contact met ons op om uw abonnement te wijzigen of op te zeggen",
     "seeAllPlanFeatures": "Bekijk wat elk abonnement bevat",
     "switchToAnnual": "Overstappen naar jaarlijkse facturering",
@@ -25467,6 +26008,143 @@
         "failed": "Kon Wix niet bereiken. Probeer het later opnieuw."
       }
     },
+    "github": {
+      "title": "GitHub",
+      "description": "Verzenden naar CMS plaatst pagina's van {brand} als Markdown-bestanden in de GitHub-repository van het merk, elk in een pull request. U beoordeelt en merget die op GitHub.",
+      "noBrand": "Kies een merk om de bijbehorende GitHub-repository te koppelen.",
+      "unavailable": "De GitHub-verbinding kon op dit moment niet worden gelezen.",
+      "notConfigured": "GitHub is nog niet ingesteld op deze server.",
+      "connected": "Verbonden",
+      "refused": "Token geweigerd",
+      "notReady": "Kies waar pagina's naartoe gaan",
+      "repository": "Repository: {repository}",
+      "account": "logt in als @{account}",
+      "expires": "token verloopt op {date}",
+      "expiringSoon": "Het token verloopt op {date}. Maak een nieuw token op GitHub en plak het via Token wijzigen, anders gaan er geen pagina's meer naartoe.",
+      "expired": "Het token is verlopen op {date}. Maak een nieuw token op GitHub en plak het via Token wijzigen.",
+      "notConnectedMember": "Niet verbonden. Beheerders en managers kunnen GitHub verbinden.",
+      "refusedMember": "GitHub heeft het token geweigerd. Pagina's kunnen daar pas naartoe zodra een Beheerder of Manager opnieuw verbindt.",
+      "notReadyMember": "Verbonden, maar er is nog niet gekozen waar pagina's naartoe gaan. Beheerders en managers kiezen dat hier.",
+      "pagesGoTo": "Pagina's gaan naar {folder} in {repository} als pull requests naar {branch}.",
+      "rootFolder": "de hoofdmap",
+      "repositoryLabel": "Repository",
+      "repositoryPlaceholder": "eigenaar/naam",
+      "tokenLabel": "Fine-grained access token",
+      "tokenPlaceholder": "github_pat_…",
+      "tokenHint": "Op GitHub: Settings › Developer settings › Fine-grained tokens › Generate new token. Kies onder Repository access Only select repositories en alleen deze repository. Geef onder Permissions Contents en Pull requests \"Read and write\"; verder niets. Ansvisor opent alleen pull requests op nieuwe branches: het pusht nooit naar uw hoofdbranch en merget nooit. Het token wordt versleuteld bewaard door onze API en nooit meer getoond.",
+      "connect": "Verbinden",
+      "connecting": "Repository controleren…",
+      "connectedToast": "GitHub verbonden. Kies nu waar pagina's naartoe gaan.",
+      "refusedNote": "GitHub heeft het opgeslagen token geweigerd, of het is verlopen. Verbind opnieuw om pagina's te verzenden.",
+      "replace": "Token wijzigen",
+      "edit": "Waar pagina's naartoe gaan",
+      "cancel": "Annuleren",
+      "disconnect": "Ontkoppelen",
+      "disconnectTitle": "GitHub ontkoppelen?",
+      "disconnectDescription": "Pagina's gaan niet meer naar GitHub en Ansvisor vergeet het token. Pull requests die al openstaan, blijven op GitHub. Verwijder het token ook op GitHub: Settings › Developer settings › Fine-grained tokens.",
+      "disconnected": "GitHub ontkoppeld. Verwijder het token ook op GitHub.",
+      "where": {
+        "title": "Waar pagina's naartoe gaan",
+        "branch": "Pull requests naar",
+        "branchesFailed": "Kon de branches niet lezen: typ de naam van de branch.",
+        "framework": "Site gebouwd met",
+        "frameworks": {
+          "astro": "Astro",
+          "hugo": "Hugo",
+          "nextjs": "Next.js",
+          "docusaurus": "Docusaurus",
+          "jekyll": "Jekyll",
+          "other": "Anders"
+        },
+        "folder": "Map",
+        "folderPlaceholder": "src/content/blog",
+        "fileName": "Bestandsnaam",
+        "liveUrl": "Live-adres",
+        "tokens": "Bestandsnaam en adres accepteren {slug}, {date} ({example}), {year} en {month}. Een bestandsnaam eindigt op .md of .mdx. Zodra een pull request is gemerged, telt de pagina als gepubliceerd op het live-adres.",
+        "frontMatter": "Front matter",
+        "fields": {
+          "title": "Titel",
+          "description": "Metabeschrijving",
+          "date": "Datum",
+          "author": "Auteur",
+          "slug": "Slug"
+        },
+        "keyPlaceholder": "Leeg laten om over te slaan",
+        "frontMatterHint": "YAML tussen ---regels. Laat een sleutel leeg om dat veld weg te laten.",
+        "preview": "Voorbeeld",
+        "previewTitle": "De titel van uw pagina",
+        "previewDescription": "De metabeschrijving",
+        "previewAuthor": "De auteur",
+        "previewBody": "De pagina, als Markdown…",
+        "save": "Opslaan",
+        "saving": "Opslaan…",
+        "saved": "Bestemming van pagina's opgeslagen"
+      },
+      "errors": {
+        "not_configured": "GitHub is nog niet ingesteld op deze server.",
+        "invalid": "Voer de repository in als eigenaar/naam, en een fine-grained token dat begint met github_pat_.",
+        "invalid_path": "Controleer de map, bestandsnaam en het live-adres.",
+        "forbidden": "Alleen beheerders en managers kunnen de GitHub-verbinding wijzigen.",
+        "classic_token": "Dat is een klassiek token: het heeft toegang tot elke repository waar u bij kunt. Maak een fine-grained token dat beperkt is tot deze repository.",
+        "too_broad": "Dit token heeft ook toegang tot andere repositories. Maak er een dat alleen tot deze repository beperkt is.",
+        "no_repo": "Er is geen repository met deze naam die dit token kan zien. Controleer de naam (eigenaar/naam) en of het token er toegang toe heeft gekregen.",
+        "no_write": "Het token kan niet naar de repository schrijven. Geef het Contents en Pull requests \"Read and write\".",
+        "auth_failed": "GitHub heeft het token geweigerd, of het is verlopen. Maak een nieuw token en plak het hier.",
+        "no_branch": "De repository heeft geen branch met deze naam. Kies een van de branches.",
+        "not_found": "GitHub is niet meer verbonden voor dit merk.",
+        "unreachable": "GitHub kon niet worden bereikt. Probeer het zo opnieuw.",
+        "session": "Uw sessie is verlopen. Log opnieuw in.",
+        "workspace": "Dit merk staat niet in uw werkruimte.",
+        "busy": "Te veel verzoeken. Wacht een paar minuten.",
+        "failed": "Kon GitHub niet bereiken. Probeer het later opnieuw."
+      }
+    },
+    "bingWebmaster": {
+      "title": "Bing Webmaster Tools",
+      "description": "Dient elke pagina van {brand} die via Verzenden naar CMS live gaat in bij Bing Webmaster Tools, met uw eigen API-sleutel. IndexNow blijft gewoon werken.",
+      "noBrand": "Kies een merk om Bing Webmaster Tools in te stellen.",
+      "on": "Aan",
+      "noDomain": "Voeg het domein van uw site toe in de merkinstellingen om Bing Webmaster Tools te gebruiken.",
+      "notConfigured": "Deze server kan nog geen API-sleutels bewaren, dus Bing Webmaster Tools blijft uit.",
+      "stepVerify": "Voeg {host} toe en verifieer het in <link>Bing Webmaster Tools</link>.",
+      "stepKey": "Open in Bing Webmaster Tools Settings › API access en genereer een API-sleutel.",
+      "stepPaste": "Plak deze hier:",
+      "keyLabel": "API-sleutel",
+      "save": "Opslaan",
+      "saving": "Opslaan…",
+      "keyNote": "De sleutel wordt versleuteld opgeslagen en nooit meer getoond. Bing bepaalt hoeveel pagina's per dag het van uw site accepteert.",
+      "saved": "Sleutel opgeslagen. Bing Webmaster Tools staat aan.",
+      "site": "Site",
+      "apiKey": "API-sleutel",
+      "keySaved": "Opgeslagen {date} · verborgen",
+      "today": "Vandaag",
+      "quotaLeft": "{count, plural, one {# pagina} other {# pagina's}} over",
+      "quotaUnknown": "Bing heeft de daglimiet van vandaag niet gedeeld",
+      "onNote": "Pagina's op {host} die via Verzenden naar CMS live gaan, worden één keer ingediend. Dit gebruikt geen AI en houdt een publicatie nooit op.",
+      "keyRefused": "Bing accepteert deze sleutel niet meer sinds {date}. Sla een nieuwe op om pagina's te blijven indienen.",
+      "replaceKey": "Sleutel vervangen",
+      "cancel": "Annuleren",
+      "turnOff": "Uitschakelen",
+      "turnOffTitle": "Bing Webmaster Tools uitschakelen?",
+      "turnOffDescription": "Pagina's die live gaan, worden niet meer ingediend bij Bing Webmaster Tools en de sleutel wordt verwijderd. IndexNow verandert niet.",
+      "turnedOff": "Bing Webmaster Tools staat uit.",
+      "memberOff": "Niet ingesteld. Een Beheerder of Manager kan het inschakelen.",
+      "memberOn": "Aan: pagina's op {host} die live gaan, worden één keer bij Bing ingediend.",
+      "unavailable": "Bing Webmaster Tools kon niet worden gelezen. Probeer het later opnieuw.",
+      "errors": {
+        "invalid_key": "Dat lijkt geen Bing API-sleutel. Kopieer hem opnieuw uit Settings › API access.",
+        "key": "Bing heeft deze sleutel niet geaccepteerd. Kopieer hem opnieuw uit Settings › API access.",
+        "site": "Uw site is niet geverifieerd in het Bing Webmaster Tools-account waartoe deze sleutel hoort. Verifieer de site daar en sla daarna opnieuw op.",
+        "unreachable": "Bing antwoordde niet. Probeer het zo opnieuw.",
+        "no_domain": "Voeg eerst het domein van uw site toe in de merkinstellingen.",
+        "not_configured": "Deze server kan nog geen API-sleutels bewaren.",
+        "forbidden": "Alleen beheerders en managers kunnen Bing Webmaster Tools instellen.",
+        "session": "Uw sessie is beëindigd. Log opnieuw in.",
+        "workspace": "Uw werkruimte kon niet worden gelezen. Probeer het opnieuw.",
+        "busy": "Te veel pogingen. Wacht een minuut en probeer het opnieuw.",
+        "failed": "Dat is niet gelukt. Probeer het opnieuw."
+      }
+    },
     "indexnow": {
       "title": "IndexNow",
       "description": "Laat Bing, Yandex en andere zoekmachines weten wanneer een pagina van {brand} live gaat via Naar CMS verzenden, zodat ze niet wachten op een crawl.",
@@ -25588,7 +26266,9 @@
         "wordpress": "Verzenden naar CMS zet pagina's als conceptberichten op uw site.",
         "framer": "Verzenden naar CMS zet pagina's als concept in een Framer CMS-collectie.",
         "wix": "Verzenden naar CMS zet pagina's als concept op de blog van uw site.",
+        "github": "Verzenden naar CMS opent een pull request met elke pagina als Markdown-bestand.",
         "indexnow": "Laat zoekmachines weten wanneer een pagina live gaat.",
+        "bing-webmaster-tools": "Dient livepagina's in bij Bing met uw eigen sleutel.",
         "slack": "Dagelijkse Pulse en meldingen in een Slack-kanaal.",
         "hubspot": "Contacten, deals en omzet uit AI-antwoorden.",
         "warehouse-export": "Elke ochtend de dag van elk merk in uw eigen S3- of GCS-bucket, of direct in BigQuery."
@@ -25654,7 +26334,6 @@
           "aws-cloudfront": "AI-botbezoeken uit uw CDN-logs.",
           "google-cloud-cdn": "AI-botbezoeken uit uw CDN-logs.",
           "wordpress-plugin": "AI-botbezoeken gelogd door uw site.",
-          "google-sheets": "Exporteer Prompts, citaten en kansen.",
           "zapier": "Koppel Ansvisor aan duizenden apps."
         }
       }
@@ -27143,6 +27822,26 @@
         "name": "BigCommerce",
         "description": "De producten van uw winkel, gelezen met een eigen aanmelding."
       },
+      "squarespace": {
+        "name": "Squarespace",
+        "description": "De producten van uw winkel, gelezen met de eigen aanmelding van de winkel."
+      },
+      "opencart": {
+        "name": "OpenCart",
+        "description": "De producten van uw winkel, gelezen met de eigen aanmelding van de winkel."
+      },
+      "trendyol": {
+        "name": "Trendyol",
+        "description": "Uw Trendyol-producten en ordertotalen, gelezen met uw API-sleutel als verkoper."
+      },
+      "hepsiburada": {
+        "name": "Hepsiburada",
+        "description": "Uw Hepsiburada-aanbiedingen en ordertotalen, gelezen met uw servicesleutel."
+      },
+      "n11": {
+        "name": "n11",
+        "description": "Uw n11-producten en ordertotalen, gelezen met uw API-sleutel."
+      },
       "product_feed": {
         "name": "Productfeed of -bestand",
         "description": "Een dagelijks uitgelezen productfeed of een bestand dat u uploadt."
@@ -27283,6 +27982,713 @@
     "accepted": "Gemarkeerd als geaccepteerd",
     "rejected": "Afgewezen",
     "failed": "Opslaan is mislukt. Mogelijk is dit al beoordeeld."
+  },
+  "contractPlans": {
+    "agency_10": "Agency 10",
+    "agency_25": "Agency 25"
+  },
+  "staffAccounts": {
+    "badge": "Medewerkers",
+    "title": "Accounts",
+    "description": "Zoek een account om het abonnement te zien, wat het recent heeft gebruikt en ons heeft gekost, en koppel het aan het abonnement in Stripe.",
+    "sentimentLink": "Sentiment",
+    "trackingHealthLink": "Trackingstatus",
+    "searchLabel": "Accounts zoeken",
+    "searchPlaceholder": "Accountnaam, e-mail, account-ID of Stripe-klant (cus_…)",
+    "search": "Zoeken",
+    "searchFirst": "Zoek op accountnaam, het e-mailadres van een lid, de account-ID of de Stripe-klant.",
+    "noResults": "Geen account komt overeen met “{query}”.",
+    "limitNote": "Maximaal {count} resultaten.",
+    "views": {
+      "label": "Te tonen accounts",
+      "search": "Zoeken",
+      "handMade": "Handmatige Enterprise",
+      "starter": "Starter",
+      "growth": "Growth",
+      "trial": "Gratis proefperiode"
+    },
+    "handMadeIntro": "Enterprise-accounts die handmatig zijn ingesteld, zonder contractabonnement, zoals de proefversies die we openden zodat mensen het product konden uitproberen. De duurste van de laatste {days} dagen eerst.",
+    "handMadeEmpty": "Geen enkel account heeft een handmatig ingesteld Enterprise-abonnement.",
+    "planTabs": {
+      "intro": {
+        "starter": "Elk account op Starter, en elke aanmelding die nog geen abonnement heeft gekozen, de nieuwste eerst, met de bijbehorende merken. Accounts die nog in hun gratis proefperiode zitten, staan onder Gratis proefperiode.",
+        "growth": "Elk account op Growth, de nieuwste eerst, met de bijbehorende merken. Accounts die nog in hun gratis proefperiode zitten, staan onder Gratis proefperiode.",
+        "trial": "Elk account in de gratis proefperiode, op Starter of Growth, de nieuwste eerst, met de bijbehorende merken."
+      },
+      "empty": {
+        "starter": "Geen enkel account zit op Starter.",
+        "growth": "Geen enkel account zit op Growth.",
+        "trial": "Geen enkel account zit in een gratis proefperiode."
+      },
+      "total": "{count, plural, one {# account.} other {# accounts.}}",
+      "pages": "Pagina's",
+      "range": "{from}–{to} van {total}",
+      "previous": "Vorige",
+      "next": "Volgende"
+    },
+    "columns": {
+      "account": "Account",
+      "plan": "Abonnement",
+      "status": "Status",
+      "brands": "Merken",
+      "answers": "AI-antwoorden",
+      "aiUses": "AI-gebruik",
+      "estCost": "Geschatte kosten",
+      "stripeCustomer": "Stripe-klant",
+      "agencyPlans": "Agency-abonnementen"
+    },
+    "on": "Aan",
+    "off": "Uit",
+    "none": "—",
+    "unlimited": "Onbeperkt",
+    "usedOfLimit": "{used} / {limit}",
+    "noCard": "Geen kaart",
+    "status": {
+      "active": "Actief",
+      "trialing": "Proefperiode",
+      "trialDaysLeft": "{days, plural, =0 {Proefperiode · eindigt vandaag} one {Proefperiode · nog # dag} other {Proefperiode · nog # dagen}}",
+      "past_due": "Betaling mislukt",
+      "canceled": "Beëindigd",
+      "incomplete": "Niet gestart",
+      "stopped": "Gestopt door Ansvisor",
+      "other": "{status}"
+    },
+    "back": "Accounts",
+    "ownerLine": "Eigenaar {email} · {count, plural, one {# lid} other {# leden}}",
+    "noOwnerLine": "{count, plural, one {# lid} other {# leden}}",
+    "subscription": {
+      "title": "Abonnement",
+      "plan": "Abonnement",
+      "status": "Status",
+      "renews": "verlengt op {date}",
+      "ends": "eindigt op {date}",
+      "trialEnds": "proefperiode eindigt op {date}",
+      "stripeCustomer": "Stripe-klant",
+      "openInStripe": "Openen in Stripe ↗",
+      "usage": "Merken · prompts",
+      "usageValue": "{brands} van {brandLimit} · {prompts} van {promptLimit}"
+    },
+    "agencyPlans": {
+      "title": "Agency-abonnementen",
+      "toggle": "Agency-abonnementen tonen op de facturatiepagina van dit account",
+      "hint": "Agency 10 en Agency 25 verschijnen naast Growth in Instellingen › Abonnementen en facturatie. De klant kiest er een en betaalt één keer in Stripe; het abonnement en de limieten worden vanzelf geopend.",
+      "note": "Hier wordt niets in rekening gebracht. Uitschakelen verbergt de kaarten; een abonnement dat de klant heeft gekocht, blijft."
+    },
+    "contract": {
+      "title": "Contractabonnement",
+      "info": "Voor een klant die handmatig in Stripe wordt gefactureerd",
+      "description": "Voor een klant die in Stripe betaalt buiten de facturatiepagina. Op die pagina staat dan dat het abonnement via een contract wordt beheerd.",
+      "presets": "Contractabonnement",
+      "stripeCustomer": "Stripe-klant",
+      "prefilled": "Ingevuld vanuit het account",
+      "limit": "Limiet",
+      "now": "Nu",
+      "after": "Daarna",
+      "rows": {
+        "brands": "Merken",
+        "prompts": "Prompts",
+        "platforms": "AI-platforms",
+        "aiUsage": "AI-gebruik",
+        "briefs": "Contentbriefings / maand",
+        "opportunities": "Contentkansen / maand",
+        "siteAudits": "Site-audits / maand",
+        "volumeAnalyses": "Volumeanalyses / maand",
+        "runNow": "Nu uitvoeren / merk / dag",
+        "features": "Functies"
+      },
+      "aiUsageValue": "{count}x",
+      "assign": "{plan} toewijzen",
+      "handMade": "Dit account heeft een handmatig ingesteld Enterprise-contract. Wijzig het handmatig: een contractabonnement hier toewijzen zou de limieten vervangen.",
+      "since": "Sinds",
+      "sinceValue": "{date} · door {email}",
+      "limits": "Limieten",
+      "limitsValue": "{brands} merken · {prompts} prompts · {ai}x AI-gebruik",
+      "changeTo": "Wijzigen naar {plan}",
+      "remove": "Contractabonnement verwijderen"
+    },
+    "accountStop": {
+      "title": "Dit account stoppen",
+      "description": "Stopt alles wat ons voor dit account kost: tracking, AI, agents en nachtelijk werk. De gegevens blijven zichtbaar en de mensen krijgen een abonnement aangeboden. Alleen voor een account dat Stripe niet factureert, zoals een handmatig ingestelde Enterprise.",
+      "stop": "Dit account stoppen",
+      "stopped": "Gestopt door Ansvisor op {date}. Het account is alleen-lezen: er draait niets dat kosten maakt, de gegevens blijven zichtbaar en de mensen krijgen een abonnement aangeboden. Een abonnement dat ze kopen, start het weer.",
+      "start": "Opnieuw starten",
+      "readOnly": "Dit account is al alleen-lezen, dus er draait niets dat kosten maakt."
+    },
+    "confirm": {
+      "assignTitle": "{plan} toewijzen aan {name}?",
+      "assignBody": "Het account gaat naar een contractabonnement met de limieten van {plan}, gekoppeld aan Stripe-klant {customer}. Hier wordt niets in rekening gebracht: zorg dat het {plan}-abonnement van de klant in Stripe is ingesteld.",
+      "changeTitle": "{name} wijzigen naar {plan}?",
+      "changeBody": "De limieten van het account worden die van {plan}. Hier wordt niets in rekening gebracht: zorg dat het abonnement van de klant in Stripe de prijs van {plan} heeft.",
+      "removeTitle": "Het contractabonnement van {name} verwijderen?",
+      "removeBody": "Het account gaat terug naar het abonnement dat bij de prijs van het Stripe-abonnement hoort, Starter of Growth, en de limieten daarvan. Er wordt niets verwijderd: prompts boven de nieuwe limiet wachten op een plek.",
+      "typeName": "Typ de accountnaam om te bevestigen.",
+      "nameLabel": "Accountnaam",
+      "cancel": "Annuleren",
+      "assign": "Abonnement toewijzen",
+      "change": "Abonnement wijzigen",
+      "remove": "Contractabonnement verwijderen",
+      "stopTitle": "{name} stoppen?",
+      "stopBody": "Het account wordt meteen alleen-lezen: tracking, AI, agents en nachtelijk werk stoppen voor al zijn merken. Er wordt niets verwijderd, en Opnieuw starten zet alles terug zoals het was.",
+      "stop": "Account stoppen",
+      "startTitle": "{name} opnieuw starten?",
+      "startBody": "Het account gaat terug naar hoe het was vóór de stop, en tracking en AI draaien weer.",
+      "start": "Opnieuw starten",
+      "working": "Opslaan…"
+    },
+    "done": {
+      "assigned": "{plan} toegewezen.",
+      "changed": "Gewijzigd naar {plan}.",
+      "removed": "Contractabonnement verwijderd.",
+      "agencyPlansOn": "Agency-abonnementen worden getoond op de facturatiepagina van dit account.",
+      "agencyPlansOff": "Agency-abonnementen zijn verborgen op de facturatiepagina van dit account.",
+      "accountStopped": "Account gestopt. Het is nu alleen-lezen.",
+      "accountStarted": "Account opnieuw gestart."
+    },
+    "errors": {
+      "invalid": "Er klopt iets niet in het verzoek. Laad de pagina opnieuw en probeer het nog eens.",
+      "not_found": "Dit account bestaat niet meer.",
+      "name_mismatch": "De getypte naam is niet de naam van het account.",
+      "hand_made_enterprise": "Dit account heeft een handmatig ingesteld Enterprise-contract. Wijzig het handmatig.",
+      "has_contract_plan": "Dit account heeft al een contractabonnement. Wijzig of verwijder dat in plaats daarvan.",
+      "no_contract_plan": "Dit account heeft geen contractabonnement.",
+      "same_plan": "Dit account zit al op dat abonnement.",
+      "invalid_customer": "Voer een Stripe-klant-ID in die begint met cus_.",
+      "customer_linked": "Deze Stripe-klant hoort bij een ander account.",
+      "customer_missing": "Stripe heeft geen klant met deze ID, of de klant is verwijderd.",
+      "no_subscription": "Deze klant heeft geen actief abonnement of abonnement in proefperiode in Stripe. Stel dat daar eerst in.",
+      "several_subscriptions": "Deze klant heeft meer dan één actief abonnement of abonnement in proefperiode in Stripe. Houd alleen dat van het contract over en probeer het opnieuw.",
+      "no_card_trial": "Het abonnement van deze klant is een gratis proefperiode zonder kaart, die Stripe aan het einde annuleert. Stel eerst het abonnement van het contract in Stripe in.",
+      "non_standard_price": "Wijzig het abonnement in Stripe eerst naar een Starter- of Growth-prijs.",
+      "not_running": "Dit account is al alleen-lezen, dus er is niets te stoppen.",
+      "stripe_subscription": "Stripe factureert dit account. Annuleer in plaats daarvan het abonnement in Stripe, anders zou Stripe het weer openen.",
+      "not_stopped": "Dit account is niet gestopt.",
+      "not_hand_made_enterprise": "Alleen een handmatig ingesteld Enterprise-contract heeft eigen limieten. De limieten van een contractabonnement zijn die van de voorinstelling.",
+      "failed": "Kon dat niet opslaan: {error}"
+    },
+    "usage": {
+      "title": "Gebruik · laatste {days} dagen",
+      "info": "Geteld uit wat het account al heeft gedaan: er wordt niets uitgevoerd om het te tellen.",
+      "figures": {
+        "answers": "Verzamelde AI-antwoorden",
+        "aiUses": "AI-gebruik",
+        "contentDrafts": "Contentconcepten",
+        "opportunities": "Contentkansen",
+        "siteAudits": "Site-audits",
+        "estCost": "Geschatte kosten voor ons"
+      },
+      "estCostInfo": "AI-antwoorden × het antwoordtarief dat op de server is ingesteld, plus de AI-uitgaven die we registreren. Een aanroep met de eigen sleutel van de klant kost ons niets. Een schatting.",
+      "note": "Gebruik in de laatste {days} dagen. Geschatte kosten: AI-antwoorden × het antwoordtarief van de server, plus de AI-uitgaven die we registreren.",
+      "noRate": "Er is geen antwoordtarief ingesteld op de server (STAFF_ANSWER_COST_USD), dus er is geen schatting.",
+      "lessThanOneDollar": "<$1"
+    },
+    "brands": {
+      "title": "Merken",
+      "subtitle": "Gebruik in de laatste {days} dagen",
+      "empty": "Nog geen merken.",
+      "columns": {
+        "brand": "Merk",
+        "status": "Status",
+        "answers": "AI-antwoorden",
+        "aiUses": "AI-gebruik",
+        "content": "Contentconcepten",
+        "siteAudits": "Site-audits",
+        "estCost": "Geschatte kosten"
+      },
+      "running": "Actief",
+      "paused": "Gepauzeerd door de klant",
+      "notTied": "Niet gekoppeld aan een merk (Chat, briefings)",
+      "stopped": "Gestopt door Ansvisor",
+      "actionsLabel": "Stoppen of starten",
+      "stop": "Stoppen",
+      "start": "Opnieuw starten",
+      "stopTitle": "{brand} stoppen?",
+      "stopBody": "Er draait niets meer dat kosten maakt: dagelijkse tracking, achtergrondtaken en Nu uitvoeren stoppen. De gegevens blijven leesbaar. De klant kan het merk niet hervatten: in de instellingen staat dat Ansvisor het heeft gestopt. De andere merken van het account gaan door.",
+      "startTitle": "{brand} opnieuw starten?",
+      "startBody": "De tracking wordt hervat bij de volgende dagelijkse run, en de klant kan het merk weer pauzeren en hervatten.",
+      "confirmStop": "Merk stoppen",
+      "confirmStart": "Opnieuw starten",
+      "doneStopped": "{brand} is gestopt.",
+      "doneStarted": "{brand} draait weer.",
+      "notFound": "Dit merk staat niet meer in dit account."
+    },
+    "automation": {
+      "title": "Automatische taken",
+      "subtitle": "AI-werk dat vanzelf draait voor dit account · laatste {days} dagen",
+      "description": "Schakel een taak uit die dit account niet nodig heeft, of stel een maandlimiet in. Elke taak stopt ook zodra het AI-budget op is.",
+      "columns": {
+        "job": "Taak",
+        "runs": "Runs",
+        "aiUses": "AI-gebruik",
+        "estCost": "Geschatte kosten",
+        "cap": "Maandlimiet",
+        "on": "Aan"
+      },
+      "jobs": {
+        "sentiment": {
+          "name": "Sentiment",
+          "note": "Per merk: de Sentiment-schakelaar van het merk",
+          "runs": "Elke trackingrun, antwoorden die het merk noemen"
+        },
+        "content_opportunities": {
+          "name": "Contentkansen",
+          "runs": "Na elke trackingrun, met clusters en crawl van sitepagina's"
+        },
+        "prompt_suggestions": {
+          "name": "Wekelijkse promptsuggesties",
+          "runs": "Na de nachtelijke tracking, één keer per week"
+        },
+        "demand_analysis": {
+          "name": "Vraaganalyse",
+          "runs": "Elke nacht en elke 10 minuten, {prompts, number} prompts per nacht"
+        },
+        "action_center": {
+          "name": "Actiecentrum",
+          "runs": "Elke nacht een signaalronde, daarna de taken die daaruit volgen"
+        },
+        "competitor_timeline": {
+          "name": "Tijdlijn van concurrenten",
+          "runs": "Elke nacht"
+        },
+        "brand_facts": {
+          "name": "Merkfeiten",
+          "runs": "Eén keer per week gelezen"
+        },
+        "page_opportunities": {
+          "name": "Paginakansen",
+          "runs": "Elke nacht"
+        },
+        "site_audit": {
+          "name": "Site-audit",
+          "note": "Klantinstelling: Instellingen › Site-audit",
+          "runs": "Volgens het schema van de klant"
+        }
+      },
+      "noCap": "Geen limiet",
+      "capLabel": "Maandlimiet voor {job}",
+      "switchLabel": "{job} aan",
+      "perBrand": "Per merk",
+      "customer": "Klant",
+      "footer": "Uit: de taak draait niet voor dit account. Een limiet stopt de taak voor de rest van de maand (kansen, taken of runs, afhankelijk van hoe elke taak telt). De tracking zelf wordt geregeld met Stoppen bij elk merk.",
+      "save": "Opslaan",
+      "saving": "Opslaan…",
+      "saved": "Automatische taken opgeslagen.",
+      "invalidCap": "Een limiet is een geheel getal van 0 tot {max, number}; laat het leeg voor geen limiet."
+    },
+    "dailyRuns": {
+      "title": "Runs per dag",
+      "description": "Laat dit account een prompt vaker dan één keer per dag stellen. Uit, tenzij de klant erom vraagt.",
+      "toggle": "Meer dan één run per dag toestaan",
+      "most": "Maximaal aantal runs per prompt",
+      "inUse": "Nu in gebruik",
+      "inUseLine": "{prompts} prompts op 2+ runs · +{locations} promptlocaties",
+      "note": "Elke extra run telt als één extra promptlocatie binnen de promptlimiet van dit account. Uitschakelen of verlagen brengt elke prompt erboven meteen omlaag; er wordt niets verwijderd.",
+      "planOnly": "Alleen Growth- en Enterprise-accounts kunnen meer dan één run per dag hebben.",
+      "saved": "Prompts kunnen nu tot {runs} keer per dag draaien.",
+      "turnedOff": "Runs per dag staat uit: elke prompt draait één keer per dag."
+    },
+    "weeklyTracking": {
+      "title": "Wekelijkse tracking",
+      "description": "Laat dit account prompts één keer per week uitvoeren. Een wekelijkse prompt telt als een vijfde promptlocatie.",
+      "allowed": "Toegestaan",
+      "planDefault": "{on, select, on {Standaard van abonnement · aan} other {Standaard van abonnement · uit}}",
+      "on": "Aan",
+      "off": "Uit",
+      "inUse": "Nu in gebruik",
+      "inUseLine": "{prompts} wekelijkse prompts · gebruiken {locations} promptlocaties",
+      "note": "Growth en Enterprise hebben het standaard. “Aan” geeft het aan een ander abonnement; “Uit” zet elke wekelijkse prompt terug naar dagelijks. Er wordt niets verwijderd.",
+      "savedOn": "Dit account kan prompts wekelijks uitvoeren.",
+      "savedOff": "Wekelijkse tracking staat uit: elke wekelijkse prompt draait nu dagelijks."
+    },
+    "planLimits": {
+      "title": "Aangepaste limieten",
+      "description": "De eigen limieten van dit Enterprise-contract. Een limiet die hier niet is ingesteld, is de standaard van het Enterprise-abonnement.",
+      "limit": "Limiet",
+      "planDefault": "Standaard van abonnement",
+      "thisAccount": "Dit account",
+      "custom": "Aangepast",
+      "usesDefault": "Standaard van abonnement",
+      "set": "Instellen",
+      "change": "Wijzigen",
+      "useDefault": "Standaard van abonnement gebruiken",
+      "save": "Opslaan",
+      "cancel": "Annuleren",
+      "range": "1 tot {max}",
+      "saved": "{limit} ingesteld op {value}.",
+      "reset": "{limit} staat weer op de standaard van het abonnement.",
+      "note": "Een limiet verlagen verwijdert niets wat de klant al heeft toegevoegd; de klant kan pas meer toevoegen als die eronder zit. Gekochte add-ons komen erbovenop.",
+      "rows": {
+        "maxBrands": "Merken",
+        "maxPrompts": "Prompts",
+        "maxPlatforms": "AI-platforms",
+        "maxTeamMembers": "Teamleden",
+        "maxDomainsPerBrand": "Domeinen per merk"
+      }
+    },
+    "sso": {
+      "title": "Inloggen met bedrijfsaccount (SSO)",
+      "description": "Laat de mensen van deze werkruimte inloggen via de identiteitsprovider van hun bedrijf (SAML 2.0: Okta, Microsoft Entra ID, Google Workspace en andere).",
+      "statusOn": "Verbonden",
+      "statusOff": "Niet verbonden",
+      "planOnly": "Alleen een abonnement met SSO (Enterprise) kan inloggen met bedrijfsaccount hebben.",
+      "notConfigured": "Inloggen met bedrijfsaccount is nog niet ingesteld op deze server: SUPABASE_ACCESS_TOKEN en SUPABASE_PROJECT_REF ontbreken, of SAML SSO staat uit in Supabase.",
+      "acsUrl": "Onze ACS-URL",
+      "entityId": "Onze Entity ID",
+      "copy": "{what} kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "Kopiëren mislukt. Selecteer het en kopieer het handmatig.",
+      "metadata": "Hun metadata-URL of XML",
+      "metadataPlaceholder": "https://company.okta.com/app/…/sso/saml/metadata, of plak de XML",
+      "metadataKeep": "Leeg laten om de huidige metadata te behouden",
+      "domains": "E-maildomeinen",
+      "domainsHint": "Mensen met deze adressen loggen hier in. Een domein hoort bij één werkruimte; openbare maildomeinen (gmail.com…) zijn niet toegestaan.",
+      "role": "Nieuwe mensen worden",
+      "roles": {
+        "analyst": "Analist",
+        "manager": "Manager"
+      },
+      "brands": "Merken voor nieuwe mensen",
+      "scope": {
+        "all": "Alle merken",
+        "selected": "Geselecteerde merken"
+      },
+      "noBrands": "Deze werkruimte heeft nog geen merken.",
+      "note": "Iemand die al met hetzelfde e-mailadres in de werkruimte zit, behoudt zijn rol en merken. Mensen worden alleen toegevoegd zolang het abonnement plekken heeft.",
+      "connect": "Verbinden",
+      "save": "Opslaan",
+      "working": "Opslaan…",
+      "connected": "Inloggen met bedrijfsaccount verbonden",
+      "saved": "Inloggen met bedrijfsaccount opgeslagen",
+      "remove": "Verwijderen",
+      "removeConfirm": "Inloggen met bedrijfsaccount verwijderen? Mensen behouden hun accounts.",
+      "removeYes": "Verwijderen",
+      "cancel": "Annuleren",
+      "removed": "Inloggen met bedrijfsaccount verwijderd",
+      "errors": {
+        "plan": "Alleen een abonnement met SSO (Enterprise) kan inloggen met bedrijfsaccount hebben.",
+        "metadata": "Plak hun metadata: een https-URL of de XML.",
+        "domains_empty": "Voer minstens één e-maildomein in.",
+        "domains_invalid": "“{domain}” is geen domein.",
+        "domains_too_many": "Maximaal 20 domeinen.",
+        "domains_public": "{domain} is een openbaar maildomein; iedereen kan daar een adres hebben.",
+        "domain_taken": "{domain} logt al in bij een andere werkruimte.",
+        "brands": "Kies minstens één merk van deze werkruimte.",
+        "not_configured": "Inloggen met bedrijfsaccount is nog niet ingesteld op deze server.",
+        "rejected": "Supabase heeft het geweigerd: {message}",
+        "unreachable": "Kon Supabase niet bereiken. Probeer het opnieuw."
+      }
+    },
+    "pitches": {
+      "title": "Pitchprojecten",
+      "subtitle": "Pitches die dit account heeft gestart, nieuwste eerst",
+      "empty": "Nog geen pitchprojecten.",
+      "columns": {
+        "pitch": "Pitch",
+        "state": "Staat",
+        "started": "Gestart",
+        "ends": "Eindigt"
+      },
+      "state": {
+        "running": "Actief",
+        "ended": "Afgelopen",
+        "converted": "Omgezet",
+        "deleted": "Verwijderd"
+      },
+      "extendedOnce": "Eén keer verlengd",
+      "deletes": "Verwijderd op {date}",
+      "actionsLabel": "Verlengen, beëindigen of verwijderen",
+      "extend": "Verlengen +{days} dagen",
+      "end": "Nu beëindigen",
+      "delete": "Nu verwijderen",
+      "confirmTitle": {
+        "extend": "{brand} verlengen?",
+        "end": "{brand} nu beëindigen?",
+        "delete": "{brand} nu verwijderen?"
+      },
+      "confirmBody": {
+        "extend": "Het loopt nog {days} dagen vanaf het einde, of vanaf vandaag als het al is afgelopen, en de klant krijgt de herinneringen opnieuw voor het nieuwe einde. Een pitch kan één keer worden verlengd.",
+        "end": "De tracking stopt vandaag, net als aan het einde. De klant kan het nog 14 dagen omzetten; daarna wordt het verwijderd. Er wordt geen e-mail verstuurd: laat het de klant weten.",
+        "delete": "Het merk en alles erin worden nu definitief verwijderd. Het telt nog mee voor de pitches van deze maand en voor de 90 dagen van de website."
+      },
+      "confirmButton": {
+        "extend": "Verlengen +{days} dagen",
+        "end": "Nu beëindigen",
+        "delete": "Nu verwijderen"
+      },
+      "done": {
+        "extend": "{brand} is verlengd.",
+        "end": "{brand} is beëindigd.",
+        "delete": "{brand} is verwijderd."
+      },
+      "notFound": "Deze pitch staat niet meer in dit account.",
+      "notAllowed": "Dit kan niet meer met deze pitch. Vernieuw de pagina."
+    },
+    "log": {
+      "title": "Wijzigingen door medewerkers",
+      "empty": "Nog geen wijzigingen.",
+      "assigned": "{plan} toegewezen (contract), Stripe-klant {customer}",
+      "changed": "Contractabonnement gewijzigd van {from} naar {to}",
+      "removed": "Contractabonnement {from} verwijderd; terug op {to}",
+      "agencyPlansOn": "Agency-abonnementen ingeschakeld",
+      "agencyPlansOff": "Agency-abonnementen uitgeschakeld",
+      "brandSentimentOff": "Sentiment uitgeschakeld voor {brand}",
+      "brandSentimentOn": "Sentiment ingeschakeld voor {brand}",
+      "brandStopped": "{brand} gestopt",
+      "brandStarted": "{brand} opnieuw gestart",
+      "accountStopped": "Account gestopt (was {status})",
+      "accountStarted": "Account opnieuw gestart ({status})",
+      "automationChanged": "Automatische taken gewijzigd",
+      "dailyRunsChanged": "Runs per dag gewijzigd van {from} naar {to}",
+      "weeklyTrackingChanged": "Wekelijkse tracking gewijzigd van {from, select, on {aan} off {uit} other {die van het abonnement}} naar {to, select, on {aan} off {uit} other {die van het abonnement}}",
+      "limitChanged": "{limit} gewijzigd van {from} naar {to}",
+      "ssoConnected": "Inloggen met bedrijfsaccount verbonden ({domains})",
+      "ssoChanged": "Inloggen met bedrijfsaccount gewijzigd ({domains})",
+      "ssoDisconnected": "Inloggen met bedrijfsaccount verwijderd ({domains})",
+      "pitchExtended": "Pitchproject {brand} verlengd tot {date}",
+      "pitchEnded": "Pitchproject {brand} beëindigd",
+      "pitchDeleted": "Pitchproject {brand} verwijderd",
+      "planDefault": "de standaard van het abonnement"
+    }
+  },
+  "staffTrackingHealth": {
+    "accountsLink": "Accounts",
+    "title": "Trackingstatus",
+    "description": "Of de tracking van vandaag voor elk merk wordt afgerond, wat de scrapingprovider heeft geweigerd en hoe groot de antwoordtabellen zijn. Medewerkers krijgen een e-mail wanneer iets hieronder aandacht nodig heeft.",
+    "unavailable": "De API-server antwoordde niet. Mogelijk is hij offline, of nog niet op deze release.",
+    "refusing": {
+      "title": "De scrapingprovider weigert taken vanwege credits.",
+      "body": "{count} taken vandaag geweigerd, de laatste om {time}. Geen enkel merk op deze provider krijgt nieuwe antwoorden tot de credits zijn aangevuld.",
+      "balance": "Het gemelde saldo: {balance}."
+    },
+    "provider": {
+      "title": "Scrapingprovider",
+      "unreadable": "Kon de tellingen van de provider niet lezen.",
+      "refusedCredits": "Vandaag geweigerd vanwege credits",
+      "firstAt": "Eerste om {time}",
+      "otherRefusals": "Andere weigeringen vandaag",
+      "otherNote": "Rate limit {rateLimit} · serverfout {server} · overig {other}",
+      "creditsToday": "Credits vandaag gebruikt",
+      "average": "{credits} per dag over de laatste 7 dagen",
+      "creditsLeft": "Geschatte resterende credits",
+      "noBalance": "Voer het saldo in na een aanvulling",
+      "fromBalance": "Uit het ingevoerde saldo",
+      "usedUp": "Op: vul aan en voer daarna het nieuwe saldo in",
+      "daysLeft": "Ongeveer {days} dagen bij dit gebruik",
+      "estimate": "De provider heeft geen saldo-API. De schatting is het saldo dat na de laatste aanvulling is ingevoerd, min de credits die de taken vanaf die dag hebben gemeld. Het bericht van een geweigerde taak bevat het echte saldo."
+    },
+    "settings": {
+      "balance": "Saldo na aanvulling",
+      "warnDays": "Waarschuwen bij minder resterende dagen dan",
+      "disk": "Databaseschijf (GB)",
+      "save": "Opslaan",
+      "saved": "Opgeslagen.",
+      "hint": "Laat het saldo leeg om het opgeslagen saldo te behouden.",
+      "lastTopUp": "Laatste aanvulling: {balance}, opgeslagen {time}. Laat het saldo leeg om dit te behouden.",
+      "invalid": "Gebruik gehele getallen: een saldo van 0 of meer, 1–60 dagen en een schijf van 1 GB of meer.",
+      "recipients": "Waarschuwingsmails gaan naar",
+      "recipientsPlaceholder": "ops@ansvisor.com, cto@ansvisor.com",
+      "recipientsHint": "Leeg: de lijst van de API-server wordt gebruikt. Scheid adressen met komma's.",
+      "invalidRecipients": "Gebruik e-mailadressen gescheiden door komma's, maximaal 20.",
+      "recipientsSaved": "{count, plural, one {# adres opgeslagen} other {# adressen opgeslagen}}; maak het veld leeg om de lijst van de API-server te gebruiken.",
+      "failed": "Kon niet opslaan. Probeer het opnieuw."
+    },
+    "runs": {
+      "title": "Runs van vandaag",
+      "unreadable": "Kon de runs van vandaag niet lezen.",
+      "due": "Geplande merken",
+      "done": "Klaar",
+      "running": "Nog bezig",
+      "notStarted": "Niet gestart",
+      "notStartedNote": "{hours} u na de starttijd",
+      "failed": "Mislukt",
+      "planned": "Gevraagde taken",
+      "answered": "Beantwoord",
+      "waiting": "Wacht op antwoord",
+      "waitingNote": "{count} langer dan een uur",
+      "caughtUpNote": "{count} extra dezelfde dag ingehaald",
+      "missing": "Ontbrekend (geweigerd of verloren)",
+      "none": "Nog geen enkel merk wordt dagelijks gevolgd.",
+      "noProblems": "Niets mis met de runs van vandaag.",
+      "brand": "Merk",
+      "ran": "Gedraaid",
+      "notYet": "Niet gestart",
+      "answeredColumn": "Beantwoord",
+      "waitingColumn": "Wachtend",
+      "missingColumn": "Ontbrekend",
+      "statusColumn": "Status",
+      "folded": "Problemen eerst. {count, plural, =0 {Er is geen merk ingeklapt.} one {# merk zonder problemen is ingeklapt.} other {# merken zonder problemen zijn ingeklapt.}} Tijden staan in de eigen tijdzone van elk merk.",
+      "showingAll": "Alle merken, problemen eerst. Tijden staan in de eigen tijdzone van elk merk.",
+      "showAll": "Alle {count} tonen",
+      "problemsOnly": "Alleen problemen",
+      "status": {
+        "done": "Klaar",
+        "running": "Bezig",
+        "queued": "In de wachtrij",
+        "not_started": "Niet gestart",
+        "failed": "Mislukt",
+        "cancelled": "Geannuleerd",
+        "late": "Te laat",
+        "missing": "{count} ontbrekend"
+      }
+    },
+    "zones": {
+      "title": "Laatste run per tijdzone",
+      "zone": "Tijdzone",
+      "brands": "Merken",
+      "start": "Start (lokaal)",
+      "lastDone": "Laatste merk klaar (lokaal)",
+      "took": "Duurde",
+      "tasks": "Taken",
+      "stillRunning": "Nog bezig",
+      "note": "Rood wanneer het laatste merk meer dan {hours} uur na de start klaar is."
+    },
+    "database": {
+      "title": "Databasegrootte",
+      "unreadable": "Kon de grootte van de database niet lezen.",
+      "table": "Tabel",
+      "size": "Grootte",
+      "rows": "Rijen (schatting)",
+      "growth": "Laatste 7 dagen",
+      "share": "Aandeel van de schijf",
+      "other": "Al het andere",
+      "database": "Database",
+      "ofDisk": "{percent}% van {disk}",
+      "weeksToFull": "Bij de groei van deze week is de schijf over ongeveer {weeks} weken vol. Medewerkers krijgen een e-mail bij {percent}%.",
+      "noGrowth": "De groei van de week verschijnt zodra er een paar dagen aan groottes zijn. Medewerkers krijgen een e-mail bij {percent}%."
+    },
+    "alerts": {
+      "title": "Waarschuwingen aan medewerkers",
+      "description": "Per e-mail naar het team: meteen, en daarna maximaal één keer per uur zolang het duurt (een late run maximaal elke 8 uur).",
+      "when": "Wanneer",
+      "lastSent": "Laatst verzonden",
+      "kinds": {
+        "credits": "De scrapingprovider weigert een taak vanwege credits",
+        "low_credits": "Geschatte credits gaan minder dagen mee dan de limiet hierboven",
+        "late_run": "De run van een merk is {hours} uur na de start nog niet klaar",
+        "backlog": "Meer dan {count} taken wachten langer dan een uur",
+        "disk": "Database boven {percent}% van de schijf"
+      }
+    }
+  },
+  "staffSentiment": {
+    "accountsLink": "Accounts",
+    "title": "Sentiment",
+    "description": "Wanneer de sentimentanalyse mislukt, worden antwoorden die een merk noemen als neutraal opgeslagen. Bekijk waarom het mislukt op de API-server en analyseer die antwoorden opnieuw.",
+    "unavailable": "De API-server antwoordde niet. Mogelijk is hij offline, of nog niet op deze release.",
+    "failures": {
+      "title": "Sentimentanalyse",
+      "tally": "{analysed} geanalyseerd / {failed} mislukt in de laatste {hours} uur",
+      "sinceStart": "Geteld sinds de server is gestart, {time}.",
+      "nothingYet": "Nog geen antwoord geanalyseerd. De volgende trackingrun vult dit in.",
+      "working": "Geen fouten: de analyse werkt. Tel, en voer daarna het herstel hieronder uit.",
+      "lastError": "Laatste fout, {time}:",
+      "step": {
+        "decider": "Beslismodel",
+        "chat": "Chatmodel"
+      },
+      "noReason": "Er is geen reden vastgelegd.",
+      "cause": {
+        "key": "{provider} heeft de sleutel geweigerd. Wie het {provider}-account beheert, moet deze vervangen. Een herstelrun komt hier niet voorbij: wacht tot de fouten stoppen.",
+        "credit": "Het {provider}-account heeft geen tegoed meer. Wie het {provider}-account beheert, moet het aanvullen. Een herstelrun komt hier niet voorbij: wacht tot de fouten stoppen.",
+        "missing": "Deze server heeft geen {provider}-sleutel. Wie de server beheert, moet die toevoegen. Een herstelrun komt hier niet voorbij."
+      }
+    },
+    "repair": {
+      "title": "Opnieuw analyseren",
+      "description": "Stuurt de antwoorden die een merk noemen en op deze dagen als neutraal zijn opgeslagen opnieuw ter analyse. Een nieuw oordeel vervangt neutraal en werkt de visibility score van het antwoord en de rapporten bij. Antwoorden die nog steeds mislukken, blijven zoals ze zijn, en een run stopt vanzelf als de modellen nog steeds falen.",
+      "from": "Van (UTC)",
+      "to": "Tot (UTC)",
+      "maxCalls": "Maximaal aantal antwoorden in deze run",
+      "count": "Tellen",
+      "run": "Uitvoeren",
+      "countHint": "Tellen toont hoeveel antwoorden een run zou analyseren, zonder een model aan te roepen.",
+      "busy": "Er loopt een taak. Deze pagina wordt vanzelf bijgewerkt.",
+      "memory": "Taken staan in het geheugen van de API-server: een release wist deze lijst. Een run daarna slaat de al herstelde antwoorden nog steeds over.",
+      "refused": {
+        "invalid": "Controleer de dagen (Van vóór Tot, maximaal {days} dagen) en het aantal antwoorden (1 tot {max}).",
+        "running": "Er loopt al een taak. Wacht tot die klaar is.",
+        "unavailable": "De API-server heeft de taak niet aangenomen. Mogelijk is hij offline, of nog niet op deze release."
+      }
+    },
+    "confirm": {
+      "title": "Deze antwoorden opnieuw analyseren?",
+      "body": "Tot {max} antwoorden van {from} tot {to} (UTC) gaan naar het sentimentmodel, één aanroep per antwoord. Nieuwe oordelen worden opgeslagen en de rapporten vernieuwd.",
+      "counted": "De laatste telling vond er {count} om te analyseren.",
+      "cancel": "Annuleren",
+      "run": "Uitvoeren",
+      "working": "Starten…"
+    },
+    "job": {
+      "title": "Laatste taak",
+      "none": "Geen taak sinds de server is gestart.",
+      "kind": {
+        "count": "Tellen",
+        "run": "Uitvoeren"
+      },
+      "status": {
+        "running": "Bezig",
+        "done": "Voltooid",
+        "failed": "Mislukt"
+      },
+      "meta": "{kind} door {email} · {from} → {to} · gestart {time}",
+      "toCheck": "Te analyseren",
+      "brands": "Merken",
+      "corrected": "Door een persoon gecorrigeerd (overgeslagen)",
+      "checked": "Gecontroleerd",
+      "positive": "Naar positief",
+      "negative": "Naar negatief",
+      "unchanged": "Nog steeds neutraal",
+      "failed": "Mislukt",
+      "stoppedFailing": "Gestopt: de sentimentmodellen falen nog steeds. Laatste fout: {error}",
+      "stoppedCap": "Gestopt bij de limiet van {max} antwoorden. Voer opnieuw uit om door te gaan: voltooide dagen worden overgeslagen.",
+      "someFailed": "{count, plural, one {# antwoord is mislukt en bleef zoals het was.} other {# antwoorden zijn mislukt en bleven zoals ze waren.}} Voer opnieuw uit om het nog eens te proberen.",
+      "failedError": "De taak is mislukt: {error}",
+      "refreshFailed": "De rapporten van {count, plural, one {# merk zijn} other {# merken zijn}} niet vernieuwd. Voer opnieuw uit om het nog eens te proberen.",
+      "lines": "Log",
+      "updated": "Bijgewerkt {time}"
+    },
+    "usage": {
+      "title": "Tokens en kosten",
+      "model": "Model",
+      "analyses": "Analyses",
+      "input": "Invoertokens",
+      "output": "Uitvoertokens",
+      "cost": "Geschatte kosten",
+      "perAnswer": "Per antwoord",
+      "note": "Geschat op basis van de tokens die elk model meldde, tegen de catalogusprijs. Uitvoertokens omvatten het denkwerk van het model. Alleen analyses die een antwoord kregen, worden geteld."
+    },
+    "brands": {
+      "title": "Sentiment per merk",
+      "description": "Schakel sentimentanalyse uit voor één merk terwijl de andere de hunne houden. Uit worden de antwoorden van het merk zonder modelaanroep als neutraal opgeslagen, en de app verbergt sentiment ervoor: Vermeldingen, Zichtbaarheid en de pulse-e-mail. Antwoorden die al zijn geanalyseerd, houden hun sentiment. Schakelt u het weer in, analyseer de dagen dan hierboven opnieuw.",
+      "searchLabel": "Een merk zoeken",
+      "searchPlaceholder": "Merknaam, minstens 2 letters",
+      "search": "Zoeken",
+      "noResults": "Geen merk heeft dat in zijn naam.",
+      "offTitle": "Sentiment uit",
+      "noneOff": "Elk merk heeft sentiment aan.",
+      "brand": "Merk",
+      "workspace": "Werkruimte",
+      "sentiment": "Sentiment",
+      "on": "Aan",
+      "off": "Uit",
+      "turnOff": "Uitschakelen",
+      "turnOn": "Inschakelen",
+      "turnedOff": "Sentiment staat uit voor {brand}.",
+      "turnedOn": "Sentiment staat aan voor {brand}.",
+      "failed": "Dat is niet gelukt. Probeer het opnieuw."
+    },
+    "history": {
+      "title": "Eerdere taken",
+      "columns": {
+        "started": "Gestart",
+        "by": "Door",
+        "kind": "Soort",
+        "days": "Dagen",
+        "status": "Status",
+        "result": "Resultaat"
+      },
+      "countResult": "{count} te analyseren",
+      "runResult": "{checked} gecontroleerd · {changed} gewijzigd · {failed} mislukt"
+    }
   },
   "reportCardAdmin": {
     "title": "Gratis rapportkaarten",
