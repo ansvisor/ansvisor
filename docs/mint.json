@@ -127,6 +127,7 @@
         "guides/google-sheets",
         "guides/n8n",
         "guides/github-actions",
+        "guides/ai-readiness-github-action",
         "guides/grafana",
         "guides/screaming-frog",
         "guides/warehouse-export"
