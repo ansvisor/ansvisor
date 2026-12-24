@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – Oportunidades de contenido"
     }
   },
+  "docs": {
+    "name": "Google Docs",
+    "description": "Tu propia cuenta de Google, para enviar briefs y borradores a tu Drive como Docs nuevos. Solo tú puedes usarla.",
+    "access": "Ansvisor solo ve los Docs que crea para ti, nunca tus otros archivos.",
+    "disconnectDescription": "Tu cuenta de Google se quita solo de tus envíos a Docs. Tu equipo conserva las suyas. Puedes volver a conectarla cuando quieras.",
+    "send": "Enviar a Google Docs",
+    "sending": "Enviando…",
+    "connect": "Conectar Google Docs",
+    "copyInstead": "Copiar en su lugar",
+    "hintConnect": "Conecta tu cuenta de Google una vez y cada envío crea un Doc nuevo en tu Drive. O copia y pega en un Google Doc nuevo.",
+    "hintConnected": "Un Doc nuevo en tu Drive, con los mismos títulos, listas, enlaces, tablas e imágenes que el archivo de Word. Cada envío crea un Doc nuevo: ninguno se sobrescribe.",
+    "lastSent": "Último envío {date}",
+    "open": "Abrir",
+    "sent": "“{title}” está en tu Drive.",
+    "openInDocs": "Abrir en Google Docs",
+    "sendAgain": "Enviar de nuevo",
+    "close": "Cerrar",
+    "failed": "No se pudo enviar a Google Docs. Revisa tu conexión de Google Docs en Ajustes › Integraciones e inténtalo de nuevo.",
+    "briefSent": "Brief enviado a Google Docs",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Sin título"
+  },
   "apiFailure": {
     "session": "Su sesión ha caducado. Inicie sesión de nuevo.",
     "workspace": "Esta marca no está en su espacio de trabajo. Cambie a una de sus marcas.",
@@ -25487,7 +25509,6 @@
           "google-cloud-cdn": "Visitas de bots de IA desde sus logs de CDN.",
           "wordpress-plugin": "Visitas de bots de IA registradas por su sitio.",
           "google-sheets": "Exporte Prompts, citas y oportunidades.",
-          "google-docs": "Envíe un brief o un borrador a Google Docs.",
           "notion": "Envíe un brief o un borrador a Notion.",
           "zapier": "Conecte Ansvisor con miles de apps."
         }

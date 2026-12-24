@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – コンテンツの機会"
     }
   },
+  "docs": {
+    "name": "Google ドキュメント",
+    "description": "ブリーフや下書きを新しいドキュメントとしてドライブに送るための、あなた自身の Google アカウント。あなただけが使えます。",
+    "access": "Ansvisor が見られるのは、あなたのために作成したドキュメントだけです。ほかのファイルは見ません。",
+    "disconnectDescription": "Google アカウントはあなたのドキュメント送信からのみ削除されます。チームメンバーのアカウントはそのままです。いつでも再接続できます。",
+    "send": "Google ドキュメントに送信",
+    "sending": "送信中…",
+    "connect": "Google ドキュメントを接続",
+    "copyInstead": "代わりにコピー",
+    "hintConnect": "Google アカウントを一度接続すると、送信するたびにドライブに新しいドキュメントが作成されます。または、コピーして新しい Google ドキュメントに貼り付けます。",
+    "hintConnected": "Word ファイルと同じ見出し、リスト、リンク、表、画像を含む新しいドキュメントをドライブに作成します。送信のたびに新しいドキュメントが作られ、上書きされることはありません。",
+    "lastSent": "前回の送信 {date}",
+    "open": "開く",
+    "sent": "「{title}」がドライブに保存されました。",
+    "openInDocs": "Google ドキュメントで開く",
+    "sendAgain": "もう一度送信",
+    "close": "閉じる",
+    "failed": "Google ドキュメントに送信できませんでした。設定 › 連携 で Google ドキュメントの接続を確認してから、もう一度お試しください。",
+    "briefSent": "ブリーフを Google ドキュメントに送信しました",
+    "briefTitle": "ブリーフ – {title}",
+    "untitled": "無題"
+  },
   "apiFailure": {
     "session": "セッションの有効期限が切れました。再度サインインしてください。",
     "workspace": "このブランドはワークスペースにありません。所有するブランドに切り替えてください。",
@@ -25482,7 +25504,6 @@
           "google-cloud-cdn": "CDNログからのAIボット訪問。",
           "wordpress-plugin": "サイトが記録したAIボット訪問。",
           "google-sheets": "Prompt、引用、オポチュニティをエクスポート。",
-          "google-docs": "ブリーフや下書きをGoogle Docsに送信。",
           "notion": "ブリーフや下書きをNotionに送信。",
           "zapier": "Ansvisorを数千のアプリに連携。"
         }

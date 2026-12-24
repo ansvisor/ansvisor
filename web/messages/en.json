@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – Content opportunities"
     }
   },
+  "docs": {
+    "name": "Google Docs",
+    "description": "Your own Google account, for sending briefs and drafts to your Drive as new Docs. Only you can use it.",
+    "access": "Ansvisor sees only the Docs it creates for you, never your other files.",
+    "disconnectDescription": "Your Google account is removed from your Docs sends only. Teammates keep theirs. You can reconnect at any time.",
+    "send": "Send to Google Docs",
+    "sending": "Sending…",
+    "connect": "Connect Google Docs",
+    "copyInstead": "Copy instead",
+    "hintConnect": "Connect your Google account once, then each send makes a new Doc in your Drive. Or copy, then paste into a new Google Doc.",
+    "hintConnected": "A new Doc in your Drive, with the same headings, lists, links, tables and images as the Word file. Each send makes a new Doc: none is overwritten.",
+    "lastSent": "Last sent {date}",
+    "open": "Open",
+    "sent": "“{title}” is in your Drive.",
+    "openInDocs": "Open in Google Docs",
+    "sendAgain": "Send again",
+    "close": "Close",
+    "failed": "Couldn't send to Google Docs. Check your Google Docs connection in Settings › Integrations, then try again.",
+    "briefSent": "Brief sent to Google Docs",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Untitled"
+  },
   "apiFailure": {
     "session": "Your session expired. Sign in again.",
     "workspace": "This brand isn't in your workspace. Switch to one of your brands.",
@@ -25658,7 +25680,6 @@
           "aws-cloudfront": "AI bot visits from your CDN logs.",
           "google-cloud-cdn": "AI bot visits from your CDN logs.",
           "wordpress-plugin": "AI bot visits logged by your site.",
-          "google-docs": "Send a brief or draft to Google Docs.",
           "notion": "Send a brief or draft to Notion.",
           "zapier": "Connect Ansvisor to thousands of apps."
         }

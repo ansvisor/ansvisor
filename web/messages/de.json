@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – Content-Chancen"
     }
   },
+  "docs": {
+    "name": "Google Docs",
+    "description": "Ihr eigenes Google-Konto, um Briefings und Entwürfe als neue Docs in Ihr Drive zu senden. Nur Sie können es verwenden.",
+    "access": "Ansvisor sieht nur die Docs, die es für Sie erstellt, nie Ihre anderen Dateien.",
+    "disconnectDescription": "Ihr Google-Konto wird nur aus Ihren Docs-Sendungen entfernt. Ihr Team behält seine Konten. Sie können es jederzeit erneut verbinden.",
+    "send": "An Google Docs senden",
+    "sending": "Wird gesendet…",
+    "connect": "Google Docs verbinden",
+    "copyInstead": "Stattdessen kopieren",
+    "hintConnect": "Verbinden Sie Ihr Google-Konto einmal, dann erstellt jede Sendung ein neues Doc in Ihrem Drive. Oder kopieren und in ein neues Google Doc einfügen.",
+    "hintConnected": "Ein neues Doc in Ihrem Drive mit denselben Überschriften, Listen, Links, Tabellen und Bildern wie die Word-Datei. Jede Sendung erstellt ein neues Doc: Keines wird überschrieben.",
+    "lastSent": "Zuletzt gesendet {date}",
+    "open": "Öffnen",
+    "sent": "„{title}“ ist in Ihrem Drive.",
+    "openInDocs": "In Google Docs öffnen",
+    "sendAgain": "Erneut senden",
+    "close": "Schließen",
+    "failed": "Senden an Google Docs fehlgeschlagen. Prüfen Sie Ihre Google-Docs-Verbindung unter Einstellungen › Integrationen und versuchen Sie es erneut.",
+    "briefSent": "Briefing an Google Docs gesendet",
+    "briefTitle": "Briefing – {title}",
+    "untitled": "Ohne Titel"
+  },
   "apiFailure": {
     "session": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
     "workspace": "Diese Marke befindet sich nicht in Ihrem Arbeitsbereich. Wechseln Sie zu einer Ihrer Marken.",
@@ -25493,7 +25515,6 @@
           "google-cloud-cdn": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",
           "wordpress-plugin": "Von Ihrer Website protokollierte Besuche von KI-Bots.",
           "google-sheets": "Prompts, Zitierungen und Chancen exportieren.",
-          "google-docs": "Ein Briefing oder einen Entwurf an Google Docs senden.",
           "notion": "Ein Briefing oder einen Entwurf an Notion senden.",
           "zapier": "Ansvisor mit Tausenden Apps verbinden."
         }

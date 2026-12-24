@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – İçerik fırsatları"
     }
   },
+  "docs": {
+    "name": "Google Docs",
+    "description": "Brief'leri ve taslakları Drive'ınıza yeni Doc olarak göndermek için kendi Google hesabınız. Yalnızca siz kullanabilirsiniz.",
+    "access": "Ansvisor yalnızca sizin için oluşturduğu Doc'ları görür, diğer dosyalarınızı asla görmez.",
+    "disconnectDescription": "Google hesabınız yalnızca sizin Docs gönderimlerinizden kaldırılır. Ekip arkadaşlarınızınki kalır. İstediğiniz zaman yeniden bağlayabilirsiniz.",
+    "send": "Google Docs'a gönder",
+    "sending": "Gönderiliyor…",
+    "connect": "Google Docs'u bağla",
+    "copyInstead": "Bunun yerine kopyala",
+    "hintConnect": "Google hesabınızı bir kez bağlayın; her gönderim Drive'ınızda yeni bir Doc oluşturur. Ya da kopyalayıp yeni bir Google Doc'a yapıştırın.",
+    "hintConnected": "Drive'ınızda Word dosyasıyla aynı başlıklar, listeler, linkler, tablolar ve görsellerle yeni bir Doc. Her gönderim yeni bir Doc oluşturur: hiçbirinin üzerine yazılmaz.",
+    "lastSent": "Son gönderim {date}",
+    "open": "Aç",
+    "sent": "“{title}” Drive'ınızda.",
+    "openInDocs": "Google Docs'ta aç",
+    "sendAgain": "Yeniden gönder",
+    "close": "Kapat",
+    "failed": "Google Docs'a gönderilemedi. Ayarlar › Entegrasyonlar'da Google Docs bağlantınızı kontrol edip yeniden deneyin.",
+    "briefSent": "Brief Google Docs'a gönderildi",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Başlıksız"
+  },
   "apiFailure": {
     "session": "Oturumunuzun süresi doldu. Tekrar giriş yapın.",
     "workspace": "Bu marka çalışma alanınızda değil. Markalarınızdan birine geçiş yapın.",
@@ -25717,7 +25739,6 @@
           "google-cloud-cdn": "CDN günlüklerinizden AI botu ziyaretleri.",
           "wordpress-plugin": "Sitenizin kaydettiği AI botu ziyaretleri.",
           "google-sheets": "Prompt'ları, atıfları ve fırsatları dışa aktarın.",
-          "google-docs": "Bir brief'i veya taslağı Google Docs'a gönderin.",
           "notion": "Bir brief'i veya taslağı Notion'a gönderin.",
           "zapier": "Ansvisor'ı binlerce uygulamaya bağlayın."
         }

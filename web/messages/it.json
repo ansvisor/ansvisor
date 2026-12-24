@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – Opportunità di contenuto"
     }
   },
+  "docs": {
+    "name": "Google Docs",
+    "description": "Il tuo account Google, per inviare brief e bozze al tuo Drive come nuovi Docs. Solo tu puoi usarlo.",
+    "access": "Ansvisor vede solo i Docs che crea per te, mai gli altri tuoi file.",
+    "disconnectDescription": "Il tuo account Google viene rimosso solo dai tuoi invii a Docs. I colleghi mantengono i loro. Puoi ricollegarlo in qualsiasi momento.",
+    "send": "Invia a Google Docs",
+    "sending": "Invio…",
+    "connect": "Collega Google Docs",
+    "copyInstead": "Copia invece",
+    "hintConnect": "Collega il tuo account Google una volta, poi ogni invio crea un nuovo Doc nel tuo Drive. Oppure copia e incolla in un nuovo Google Doc.",
+    "hintConnected": "Un nuovo Doc nel tuo Drive, con gli stessi titoli, elenchi, link, tabelle e immagini del file Word. Ogni invio crea un nuovo Doc: nessuno viene sovrascritto.",
+    "lastSent": "Ultimo invio {date}",
+    "open": "Apri",
+    "sent": "“{title}” è nel tuo Drive.",
+    "openInDocs": "Apri in Google Docs",
+    "sendAgain": "Invia di nuovo",
+    "close": "Chiudi",
+    "failed": "Impossibile inviare a Google Docs. Controlla la connessione a Google Docs in Impostazioni › Integrazioni e riprova.",
+    "briefSent": "Brief inviato a Google Docs",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Senza titolo"
+  },
   "apiFailure": {
     "session": "La sessione è scaduta. Accedi di nuovo.",
     "workspace": "Questo brand non è nel tuo spazio di lavoro. Passa a uno dei tuoi brand.",
@@ -25492,7 +25514,6 @@
           "google-cloud-cdn": "Visite di bot IA dai tuoi log CDN.",
           "wordpress-plugin": "Visite di bot IA registrate dal tuo sito.",
           "google-sheets": "Esporta Prompt, citazioni e opportunità.",
-          "google-docs": "Invia un brief o una bozza a Google Docs.",
           "notion": "Invia un brief o una bozza a Notion.",
           "zapier": "Collega Ansvisor a migliaia di app."
         }

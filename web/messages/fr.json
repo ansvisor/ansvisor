@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – Opportunités de contenu"
     }
   },
+  "docs": {
+    "name": "Google Docs",
+    "description": "Votre propre compte Google, pour envoyer briefs et brouillons dans votre Drive sous forme de nouveaux Docs. Vous seul pouvez l'utiliser.",
+    "access": "Ansvisor ne voit que les Docs qu'il crée pour vous, jamais vos autres fichiers.",
+    "disconnectDescription": "Votre compte Google est retiré de vos envois vers Docs uniquement. Vos collègues gardent le leur. Vous pouvez le reconnecter à tout moment.",
+    "send": "Envoyer vers Google Docs",
+    "sending": "Envoi…",
+    "connect": "Connecter Google Docs",
+    "copyInstead": "Copier plutôt",
+    "hintConnect": "Connectez votre compte Google une fois, puis chaque envoi crée un nouveau Doc dans votre Drive. Ou copiez, puis collez dans un nouveau Google Doc.",
+    "hintConnected": "Un nouveau Doc dans votre Drive, avec les mêmes titres, listes, liens, tableaux et images que le fichier Word. Chaque envoi crée un nouveau Doc : aucun n'est écrasé.",
+    "lastSent": "Dernier envoi {date}",
+    "open": "Ouvrir",
+    "sent": "« {title} » est dans votre Drive.",
+    "openInDocs": "Ouvrir dans Google Docs",
+    "sendAgain": "Renvoyer",
+    "close": "Fermer",
+    "failed": "Impossible d'envoyer vers Google Docs. Vérifiez votre connexion Google Docs dans Paramètres › Intégrations, puis réessayez.",
+    "briefSent": "Brief envoyé vers Google Docs",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Sans titre"
+  },
   "apiFailure": {
     "session": "Votre session a expiré. Reconnectez-vous.",
     "workspace": "Cette marque ne fait pas partie de votre espace de travail. Basculez vers l'une de vos marques.",
@@ -25496,7 +25518,6 @@
           "google-cloud-cdn": "Visites de robots IA issues de vos logs CDN.",
           "wordpress-plugin": "Visites de robots IA consignées par votre site.",
           "google-sheets": "Exporter Prompts, citations et opportunités.",
-          "google-docs": "Envoyer un brief ou un brouillon vers Google Docs.",
           "notion": "Envoyer un brief ou un brouillon vers Notion.",
           "zapier": "Connectez Ansvisor à des milliers d'apps."
         }
