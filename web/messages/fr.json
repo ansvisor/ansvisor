@@ -12679,6 +12679,39 @@
       "see": "Voir",
       "close": "Fermer l’alerte sur {name} pendant une semaine"
     },
+    "changeAlerts": {
+      "label": "Changements marqués",
+      "title": "Changements marqués",
+      "held": "maintenus sur les 3 ou 7 derniers jours par rapport aux 28 jours précédents",
+      "infoLabel": "À propos des changements marqués",
+      "info": "Vérifié une fois par jour après la dernière exécution de la marque. Chaque plateforme d'IA est comparée séparément, donc un jour atypique n'apparaît jamais ici. Un changement reste listé 7 jours. Les seuils se règlent dans Paramètres › Notifications.",
+      "settings": "Paramètres des alertes",
+      "metrics": {
+        "visibility": "Visibilité",
+        "share_of_voice": "Part de voix",
+        "negative_sentiment": "Sentiment négatif",
+        "average_position": "Position moyenne",
+        "citation_share": "Part des citations"
+      },
+      "windows": {
+        "3d": "3 derniers jours",
+        "7d": "7 derniers jours"
+      },
+      "rose": "{metric} a augmenté de {change} pts sur {platform}",
+      "fell": "{metric} a baissé de {change} pts sur {platform}",
+      "positionWorse": "La position moyenne a reculé de {change} sur {platform}",
+      "positionBetter": "La position moyenne a progressé de {change} sur {platform}",
+      "rivalUp": "{name} a gagné {change} pts sur {platform}",
+      "rivalDown": "{name} a perdu {change} pts sur {platform}",
+      "detail": "{current} sur les {window} vs {baseline} sur les 28 jours précédents · {answers} réponses",
+      "rivalDetail": "leur {metric} : {current} sur les {window} vs {baseline} avant · {answers} réponses",
+      "answers": "Voir les réponses",
+      "compare": "Comparer",
+      "close": "Masquer ce changement pendant une semaine",
+      "more": "Afficher {count} de plus",
+      "fewer": "Afficher moins",
+      "closeAll": "Tout masquer pendant une semaine"
+    },
     "earned": {
       "title": "Ce que nous vous avons fait gagner",
       "hide": "Masquer la carte",
@@ -23196,7 +23229,10 @@
       "enforceHint": "Les personnes de {domains} ne peuvent pas se connecter avec un mot de passe, Google ou GitHub. Les administrateurs le peuvent toujours, pour que vous puissiez revenir.",
       "role": "Rôle à la première connexion",
       "brands": "Marques visibles",
-      "scope": { "all": "Toutes les marques", "selected": "Marques sélectionnées" },
+      "scope": {
+        "all": "Toutes les marques",
+        "selected": "Marques sélectionnées"
+      },
       "note": "Cela ne concerne que les personnes qui se connectent pour la première fois. Vous pourrez modifier le rôle de chacun plus tard dans Membres.",
       "save": "Enregistrer",
       "saving": "Enregistrement…",
@@ -24001,6 +24037,59 @@
         "below": "Vérifié le {checked} : score {score}, sous le seuil. L’e-mail part à la prochaine vérification quotidienne.",
         "alerted": "E-mail envoyé le {sent}. Aucun autre tant que le score reste sous {threshold} ; l’alerte se réarme une fois qu’il remonte."
       }
+    },
+    "changeAlerts": {
+      "title": "Alertes de changement",
+      "editors": "Administrateurs et Gestionnaires",
+      "new": "Nouveau",
+      "description": "Soyez prévenu quand les chiffres d'une marque ou d'un concurrent bougent fortement sur une plateforme d'IA. Vérifié une fois par jour après la dernière exécution de la marque : les 3 et 7 derniers jours par rapport aux 28 jours précédents, donc un jour atypique ne déclenche jamais d'alerte.",
+      "infoLabel": "Comment les changements sont détectés",
+      "info": "Chaque plateforme d'IA est comparée séparément. Un changement est signalé une fois ; le même mouvement n'est pas signalé à nouveau pendant 7 jours. Une période avec trop peu de réponses n'est pas comparée.",
+      "competitorsTracked": "{count, plural, =0 {Aucun concurrent suivi} one {# concurrent suivi} other {# concurrents suivis}}",
+      "toggle": "Alertes de changement pour {brand}",
+      "on": "Activées",
+      "off": "Désactivées",
+      "offNote": "Cette marque n'est pas vérifiée tant que les alertes de changement sont désactivées.",
+      "metrics": {
+        "visibility": {
+          "name": "Score de visibilité",
+          "note": "Marque et concurrents"
+        },
+        "share_of_voice": {
+          "name": "Part de voix",
+          "note": "Marque et concurrents"
+        },
+        "negative_sentiment": {
+          "name": "Sentiment négatif",
+          "note": "Part des réponses qui vous citent"
+        },
+        "average_position": {
+          "name": "Position moyenne",
+          "note": "Marque uniquement"
+        },
+        "citation_share": {
+          "name": "Part des citations",
+          "note": "Marque et concurrents"
+        }
+      },
+      "movesBy": "varie de",
+      "points": "pts",
+      "places": "places",
+      "competitors": "Surveiller aussi les concurrents",
+      "competitorsNote": "Score de visibilité, part de voix et part des citations {count, plural, =0 {des concurrents} one {du # concurrent} other {des # concurrents}} que vous suivez.",
+      "minAnswersBefore": "Comparer seulement avec au moins",
+      "minAnswersAfter": "réponses par plateforme, de chaque côté",
+      "notChecked": "Vérifié une fois par jour après la dernière exécution de la marque, à partir de la prochaine vérification.",
+      "checked": "Dernière vérification : {day}",
+      "recent": "{count, plural, =0 {aucun changement ces 7 derniers jours} one {# changement ces 7 derniers jours} other {# changements ces 7 derniers jours}}",
+      "reset": "Rétablir les valeurs par défaut",
+      "save": "Enregistrer",
+      "saved": "Alertes de changement enregistrées pour {brand}",
+      "saveFailed": "Impossible d'enregistrer les alertes de changement. Veuillez réessayer.",
+      "loadFailed": "Impossible de charger les alertes de changement.",
+      "invalid": "Saisissez un nombre supérieur à 0 avec au plus une décimale (jusqu'à 100 points ou 20 places), ou laissez vide pour désactiver l'indicateur, et de 10 à 100 000 réponses.",
+      "noBrands": "Ajoutez une marque pour configurer ses alertes de changement.",
+      "who": "Qui est prévenu : les personnes de la marque qui gardent <b>Alertes de changement</b> activé dans Vos e-mails, au plus un e-mail par jour et par marque, et les webhooks de la marque qui cochent <b>Alerte de changement détectée</b>. Les changements apparaissent aussi dans Visibilité › Vue d'ensemble."
     },
     "outsideEmails": {
       "title": "Envoyer aux personnes extérieures à l'espace de travail",

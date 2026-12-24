@@ -5967,9 +5967,18 @@
       "name": "Playbook 읽기",
       "step": "Playbook 읽기"
     },
-    "playbookGoal": { "name": "Playbook 목표 설정", "step": "Playbook 목표를 설정함" },
-    "playbookAssign": { "name": "Playbook 단계 배정", "step": "Playbook 단계를 배정함" },
-    "playbookSkip": { "name": "Playbook 단계 건너뛰기", "step": "Playbook 단계를 변경함" },
+    "playbookGoal": {
+      "name": "Playbook 목표 설정",
+      "step": "Playbook 목표를 설정함"
+    },
+    "playbookAssign": {
+      "name": "Playbook 단계 배정",
+      "step": "Playbook 단계를 배정함"
+    },
+    "playbookSkip": {
+      "name": "Playbook 단계 건너뛰기",
+      "step": "Playbook 단계를 변경함"
+    },
     "today": {
       "name": "오늘 읽기",
       "step": "오늘 읽기 완료"
@@ -12640,6 +12649,39 @@
       "more": "+{count}개 더",
       "see": "보기",
       "close": "{name} 알림을 1주일 동안 닫기"
+    },
+    "changeAlerts": {
+      "label": "급격한 변화",
+      "title": "급격한 변화",
+      "held": "최근 3일 또는 7일 동안 유지됨, 그 전 28일 대비",
+      "infoLabel": "급격한 변화 안내",
+      "info": "브랜드의 마지막 실행 후 하루에 한 번 확인합니다. AI 플랫폼마다 따로 비교하므로 하루만 튀는 값은 여기에 표시되지 않습니다. 변화는 7일 동안 표시됩니다. 기준값은 설정 › 알림에서 정합니다.",
+      "settings": "알림 설정",
+      "metrics": {
+        "visibility": "가시성",
+        "share_of_voice": "점유율",
+        "negative_sentiment": "부정적 감성",
+        "average_position": "평균 순위",
+        "citation_share": "인용 점유율"
+      },
+      "windows": {
+        "3d": "최근 3일",
+        "7d": "최근 7일"
+      },
+      "rose": "{platform}에서 {metric}이(가) {change}p 상승했습니다",
+      "fell": "{platform}에서 {metric}이(가) {change}p 하락했습니다",
+      "positionWorse": "{platform}에서 평균 순위가 {change}만큼 나빠졌습니다",
+      "positionBetter": "{platform}에서 평균 순위가 {change}만큼 좋아졌습니다",
+      "rivalUp": "{name}이(가) {platform}에서 {change}p 올랐습니다",
+      "rivalDown": "{name}이(가) {platform}에서 {change}p 떨어졌습니다",
+      "detail": "{window} {current}, 그 전 28일 {baseline} · 답변 {answers}개",
+      "rivalDetail": "{metric}: {window} {current}, 이전 {baseline} · 답변 {answers}개",
+      "answers": "답변 보기",
+      "compare": "비교",
+      "close": "이 변화를 일주일 동안 숨기기",
+      "more": "{count}개 더 보기",
+      "fewer": "간단히 보기",
+      "closeAll": "모두 일주일 동안 숨기기"
     },
     "earned": {
       "title": "Ansvisor가 만든 성과",
@@ -23158,7 +23200,10 @@
       "enforceHint": "{domains} 사용자는 비밀번호, Google, GitHub로 로그인할 수 없습니다. 관리자는 항상 가능하니 다시 들어올 수 있습니다.",
       "role": "처음 로그인할 때의 역할",
       "brands": "볼 수 있는 브랜드",
-      "scope": { "all": "모든 브랜드", "selected": "선택한 브랜드" },
+      "scope": {
+        "all": "모든 브랜드",
+        "selected": "선택한 브랜드"
+      },
       "note": "처음 로그인하는 사람에게만 적용됩니다. 역할은 나중에 멤버에서 바꿀 수 있습니다.",
       "save": "저장",
       "saving": "저장 중…",
@@ -23963,6 +24008,59 @@
         "below": "{checked} 확인: 점수 {score}, 기준 미만입니다. 다음 일일 확인 때 이메일이 발송됩니다.",
         "alerted": "{sent}에 이메일을 보냈습니다. 점수가 {threshold} 미만인 동안에는 다시 보내지 않으며, 점수가 회복되면 알림이 다시 켜집니다."
       }
+    },
+    "changeAlerts": {
+      "title": "변화 알림",
+      "editors": "관리자 및 매니저",
+      "new": "새 기능",
+      "description": "브랜드나 경쟁사의 수치가 AI 플랫폼에서 급격히 바뀌면 알려 드립니다. 브랜드의 마지막 실행 후 하루에 한 번, 최근 3일과 7일을 그 전 28일과 비교하므로 하루만 튀는 값으로는 알림이 가지 않습니다.",
+      "infoLabel": "변화를 찾는 방법",
+      "info": "AI 플랫폼마다 따로 비교합니다. 변화는 한 번만 알리며, 같은 변화는 7일 동안 다시 알리지 않습니다. 답변이 너무 적은 기간은 비교하지 않습니다.",
+      "competitorsTracked": "{count, plural, =0 {추적 중인 경쟁사 없음} other {경쟁사 #개 추적 중}}",
+      "toggle": "{brand} 변화 알림",
+      "on": "켜짐",
+      "off": "꺼짐",
+      "offNote": "변화 알림이 꺼져 있는 동안에는 이 브랜드를 확인하지 않습니다.",
+      "metrics": {
+        "visibility": {
+          "name": "가시성 점수",
+          "note": "브랜드 및 경쟁사"
+        },
+        "share_of_voice": {
+          "name": "점유율",
+          "note": "브랜드 및 경쟁사"
+        },
+        "negative_sentiment": {
+          "name": "부정적 감성",
+          "note": "나를 언급한 답변 중 비율"
+        },
+        "average_position": {
+          "name": "평균 순위",
+          "note": "브랜드만"
+        },
+        "citation_share": {
+          "name": "인용 점유율",
+          "note": "브랜드 및 경쟁사"
+        }
+      },
+      "movesBy": "변동 폭",
+      "points": "p",
+      "places": "계단",
+      "competitors": "경쟁사도 지켜보기",
+      "competitorsNote": "추적 중인 {count, plural, =0 {경쟁사} other {경쟁사 #개}}의 가시성 점수, 점유율, 인용 점유율.",
+      "minAnswersBefore": "다음 조건일 때만 비교: 최소",
+      "minAnswersAfter": "개 답변(플랫폼별, 양쪽 기간 각각)",
+      "notChecked": "다음 확인부터 브랜드의 마지막 실행 후 하루에 한 번 확인합니다.",
+      "checked": "마지막 확인 {day}",
+      "recent": "{count, plural, =0 {최근 7일간 변화 없음} other {최근 7일간 변화 #건}}",
+      "reset": "기본값으로 재설정",
+      "save": "저장",
+      "saved": "{brand}의 변화 알림을 저장했습니다",
+      "saveFailed": "변화 알림을 저장하지 못했습니다. 다시 시도해 주세요.",
+      "loadFailed": "변화 알림을 불러오지 못했습니다.",
+      "invalid": "0보다 크고 소수점 한 자리까지인 숫자(최대 100p 또는 20계단)를 입력하거나, 지표를 끄려면 비워 두세요. 답변 수는 10~100,000개로 입력하세요.",
+      "noBrands": "변화 알림을 설정하려면 브랜드를 추가하세요.",
+      "who": "알림 받는 사람: 내 이메일에서 <b>변화 알림</b>을 켜 둔 브랜드 구성원(브랜드당 하루 최대 이메일 한 통), 그리고 <b>변화 알림 감지됨</b>을 선택한 브랜드 웹훅. 변화는 가시성 › 개요에도 표시됩니다."
     },
     "outsideEmails": {
       "title": "워크스페이스 외부 사용자에게 보내기",

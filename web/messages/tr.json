@@ -5993,9 +5993,18 @@
       "name": "Playbook’u oku",
       "step": "Playbook’u oku"
     },
-    "playbookGoal": { "name": "Playbook hedefini belirle", "step": "Playbook hedefini belirledi" },
-    "playbookAssign": { "name": "Playbook adımlarını ata", "step": "Playbook adımını atadı" },
-    "playbookSkip": { "name": "Playbook adımlarını atla", "step": "Playbook adımını değiştirdi" },
+    "playbookGoal": {
+      "name": "Playbook hedefini belirle",
+      "step": "Playbook hedefini belirledi"
+    },
+    "playbookAssign": {
+      "name": "Playbook adımlarını ata",
+      "step": "Playbook adımını atadı"
+    },
+    "playbookSkip": {
+      "name": "Playbook adımlarını atla",
+      "step": "Playbook adımını değiştirdi"
+    },
     "today": {
       "name": "Bugün'ü oku",
       "step": "Bugün okundu"
@@ -12740,6 +12749,39 @@
       "more": "+{count} daha",
       "see": "Gör",
       "close": "{name} uyarısını bir hafta kapat"
+    },
+    "changeAlerts": {
+      "label": "Keskin değişimler",
+      "title": "Keskin değişimler",
+      "held": "son 3 veya 7 gündür süren (önceki 28 güne göre)",
+      "infoLabel": "Keskin değişimler hakkında",
+      "info": "Markanın son çalıştırmasından sonra günde bir kez kontrol edilir. Her AI platformu kendi içinde karşılaştırılır, bu yüzden tek bir sıra dışı gün burada asla görünmez. Bir değişim 7 gün boyunca listelenir. Eşikler Ayarlar › Bildirimler'den belirlenir.",
+      "settings": "Uyarı ayarları",
+      "metrics": {
+        "visibility": "Görünürlük",
+        "share_of_voice": "Ses payı",
+        "negative_sentiment": "Olumsuz duygu",
+        "average_position": "Ortalama sıra",
+        "citation_share": "Kaynak payı"
+      },
+      "windows": {
+        "3d": "son 3 gün",
+        "7d": "son 7 gün"
+      },
+      "rose": "{platform} üzerinde {metric} {change} puan arttı",
+      "fell": "{platform} üzerinde {metric} {change} puan düştü",
+      "positionWorse": "{platform} üzerinde ortalama sıra {change} kötüleşti",
+      "positionBetter": "{platform} üzerinde ortalama sıra {change} iyileşti",
+      "rivalUp": "{name}, {platform} üzerinde {change} puan kazandı",
+      "rivalDown": "{name}, {platform} üzerinde {change} puan kaybetti",
+      "detail": "{window}: {current}, önceki 28 gün: {baseline} · {answers} yanıt",
+      "rivalDetail": "{metric}: {window} içinde {current}, öncesinde {baseline} · {answers} yanıt",
+      "answers": "Yanıtları gör",
+      "compare": "Karşılaştır",
+      "close": "Bu değişimi bir hafta gizle",
+      "more": "{count} tane daha göster",
+      "fewer": "Daha az göster",
+      "closeAll": "Tümünü bir hafta gizle"
     },
     "earned": {
       "title": "Kazandırdıklarımız",
@@ -23424,7 +23466,10 @@
       "enforceHint": "{domains} adresleri şifre, Google veya GitHub ile giriş yapamaz. Adminler her zaman yapabilir, böylece hesaba geri dönebilirsiniz.",
       "role": "İlk girişte verilecek rol",
       "brands": "Görecekleri markalar",
-      "scope": { "all": "Tüm markalar", "selected": "Seçili markalar" },
+      "scope": {
+        "all": "Tüm markalar",
+        "selected": "Seçili markalar"
+      },
       "note": "Bu yalnızca ilk kez giriş yapanlara uygulanır. Rolleri sonra Üyeler sekmesinden değiştirebilirsiniz.",
       "save": "Kaydet",
       "saving": "Kaydediliyor…",
@@ -24229,6 +24274,59 @@
         "below": "{checked} kontrolü: skor {score}, sınırın altında. E-posta bir sonraki günlük kontrolde gider.",
         "alerted": "E-posta {sent} tarihinde gönderildi. Skor {threshold} altında kaldıkça yenisi gitmez; skor geri gelince uyarı yeniden kurulur."
       }
+    },
+    "changeAlerts": {
+      "title": "Değişim uyarıları",
+      "editors": "Adminler ve Yöneticiler",
+      "new": "Yeni",
+      "description": "Bir markanın veya rakibin bir AI platformundaki sayıları keskin biçimde değiştiğinde haberiniz olsun. Markanın son çalıştırmasından sonra günde bir kez kontrol edilir: son 3 ve 7 gün, önceki 28 günle karşılaştırılır; böylece tek bir sıra dışı gün asla uyarı oluşturmaz.",
+      "infoLabel": "Değişimler nasıl bulunur",
+      "info": "Her AI platformu kendi içinde karşılaştırılır. Bir değişim bir kez bildirilir; aynı hareket 7 gün boyunca tekrar bildirilmez. Yanıt sayısı çok az olan bir dönem karşılaştırılmaz.",
+      "competitorsTracked": "{count, plural, =0 {Takip edilen rakip yok} one {# rakip takip ediliyor} other {# rakip takip ediliyor}}",
+      "toggle": "{brand} için değişim uyarıları",
+      "on": "Açık",
+      "off": "Kapalı",
+      "offNote": "Değişim uyarıları kapalıyken bu marka kontrol edilmez.",
+      "metrics": {
+        "visibility": {
+          "name": "Görünürlük skoru",
+          "note": "Marka ve rakipler"
+        },
+        "share_of_voice": {
+          "name": "Ses payı",
+          "note": "Marka ve rakipler"
+        },
+        "negative_sentiment": {
+          "name": "Olumsuz duygu",
+          "note": "Adınızı geçiren yanıtların oranı"
+        },
+        "average_position": {
+          "name": "Ortalama sıra",
+          "note": "Yalnızca marka"
+        },
+        "citation_share": {
+          "name": "Kaynak payı",
+          "note": "Marka ve rakipler"
+        }
+      },
+      "movesBy": "değişim eşiği",
+      "points": "puan",
+      "places": "sıra",
+      "competitors": "Rakipleri de izle",
+      "competitorsNote": "Takip ettiğiniz {count, plural, =0 {rakiplerin} one {# rakibin} other {# rakibin}} Görünürlük skoru, ses payı ve kaynak payı.",
+      "minAnswersBefore": "Yalnızca her iki dönemde de platform başına en az",
+      "minAnswersAfter": "yanıt varsa karşılaştır",
+      "notChecked": "Bir sonraki kontrolden itibaren markanın son çalıştırmasından sonra günde bir kez kontrol edilir.",
+      "checked": "Son kontrol: {day}",
+      "recent": "{count, plural, =0 {son 7 günde değişim yok} one {son 7 günde # değişim} other {son 7 günde # değişim}}",
+      "reset": "Varsayılanlara dön",
+      "save": "Kaydet",
+      "saved": "{brand} için değişim uyarıları kaydedildi",
+      "saveFailed": "Değişim uyarıları kaydedilemedi. Lütfen tekrar deneyin.",
+      "loadFailed": "Değişim uyarıları yüklenemedi.",
+      "invalid": "0'dan büyük ve en fazla bir ondalık basamaklı bir sayı girin (en fazla 100 puan veya 20 sıra) ya da metriği kapatmak için boş bırakın; yanıt sayısı 10 ile 100.000 arasında olmalı.",
+      "noBrands": "Değişim uyarıları ayarlamak için bir marka ekleyin.",
+      "who": "Kimler haberdar olur: E-postalarınız bölümünde <b>Değişim uyarıları</b> açık olan marka ekibi (marka başına günde en fazla bir e-posta) ve <b>Değişim uyarısı tespit edildi</b> seçeneği işaretli marka webhook'ları. Değişimler ayrıca Görünürlük › Genel Bakış'ta görünür."
     },
     "outsideEmails": {
       "title": "Çalışma alanı dışındaki kişilere gönder",

@@ -5985,7 +5985,10 @@
       "name": "Playbookを読む",
       "step": "Playbookを読む"
     },
-    "playbookGoal": { "name": "Playbook の目標を設定", "step": "Playbook の目標を設定しました" },
+    "playbookGoal": {
+      "name": "Playbook の目標を設定",
+      "step": "Playbook の目標を設定しました"
+    },
     "playbookAssign": {
       "name": "Playbook のステップを割り当て",
       "step": "Playbook のステップを割り当てました"
@@ -12664,6 +12667,39 @@
       "more": "ほか{count}件",
       "see": "見る",
       "close": "{name}のアラートを1週間閉じる"
+    },
+    "changeAlerts": {
+      "label": "急な変化",
+      "title": "急な変化",
+      "held": "過去3日間または7日間に続いた変化（その前の28日間との比較）",
+      "infoLabel": "急な変化について",
+      "info": "ブランドの最後の実行後に1日1回確認します。AIプラットフォームごとに個別に比較するため、1日だけの異常値がここに表示されることはありません。変化は7日間表示されます。しきい値は 設定 › 通知 で設定します。",
+      "settings": "アラート設定",
+      "metrics": {
+        "visibility": "可視性",
+        "share_of_voice": "シェア・オブ・ボイス",
+        "negative_sentiment": "ネガティブなセンチメント",
+        "average_position": "平均順位",
+        "citation_share": "引用シェア"
+      },
+      "windows": {
+        "3d": "過去3日間",
+        "7d": "過去7日間"
+      },
+      "rose": "{platform}で{metric}が{change} pt上昇",
+      "fell": "{platform}で{metric}が{change} pt低下",
+      "positionWorse": "{platform}で平均順位が{change}悪化",
+      "positionBetter": "{platform}で平均順位が{change}改善",
+      "rivalUp": "{name}が{platform}で{change} pt上昇",
+      "rivalDown": "{name}が{platform}で{change} pt低下",
+      "detail": "{window}は{current}、その前の28日間は{baseline} · {answers}件の回答",
+      "rivalDetail": "{metric}: {window}は{current}、それ以前は{baseline} · {answers}件の回答",
+      "answers": "回答を見る",
+      "compare": "比較",
+      "close": "この変化を1週間非表示",
+      "more": "さらに{count}件表示",
+      "fewer": "表示を減らす",
+      "closeAll": "すべて1週間非表示"
     },
     "earned": {
       "title": "Ansvisor がもたらした成果",
@@ -23182,7 +23218,10 @@
       "enforceHint": "{domains} の方は、パスワード、Google、GitHub ではログインできません。管理者は常にログインできるので、元に戻せます。",
       "role": "初回ログイン時のロール",
       "brands": "表示するブランド",
-      "scope": { "all": "すべてのブランド", "selected": "選択したブランド" },
+      "scope": {
+        "all": "すべてのブランド",
+        "selected": "選択したブランド"
+      },
       "note": "初めてログインする方にのみ適用されます。ロールは後からメンバーで変更できます。",
       "save": "保存",
       "saving": "保存中…",
@@ -23987,6 +24026,59 @@
         "below": "{checked} に確認：スコア {score}、ライン未満です。次回の日次チェックでメールが送信されます。",
         "alerted": "{sent} にメールを送信しました。スコアが {threshold} 未満の間は再送されず、回復すると再びアラートが有効になります。"
       }
+    },
+    "changeAlerts": {
+      "title": "変化アラート",
+      "editors": "管理者とマネージャー",
+      "new": "新機能",
+      "description": "AIプラットフォームでブランドまたは競合の数値が急に動いたときに通知を受け取れます。ブランドの最後の実行後に1日1回、過去3日間と7日間をその前の28日間と比較するため、1日だけの異常値でアラートが出ることはありません。",
+      "infoLabel": "変化の検出方法",
+      "info": "AIプラットフォームごとに個別に比較します。変化は1回だけ通知され、同じ動きは7日間再通知されません。回答数が少なすぎる期間は比較しません。",
+      "competitorsTracked": "{count, plural, =0 {追跡中の競合なし} other {#件の競合を追跡中}}",
+      "toggle": "{brand}の変化アラート",
+      "on": "オン",
+      "off": "オフ",
+      "offNote": "変化アラートがオフの間、このブランドは確認されません。",
+      "metrics": {
+        "visibility": {
+          "name": "可視性スコア",
+          "note": "ブランドと競合"
+        },
+        "share_of_voice": {
+          "name": "シェア・オブ・ボイス",
+          "note": "ブランドと競合"
+        },
+        "negative_sentiment": {
+          "name": "ネガティブなセンチメント",
+          "note": "あなたに言及した回答に占める割合"
+        },
+        "average_position": {
+          "name": "平均順位",
+          "note": "ブランドのみ"
+        },
+        "citation_share": {
+          "name": "引用シェア",
+          "note": "ブランドと競合"
+        }
+      },
+      "movesBy": "変動幅",
+      "points": "pt",
+      "places": "位",
+      "competitors": "競合も監視する",
+      "competitorsNote": "追跡中の{count, plural, =0 {競合} other {#件の競合}}の可視性スコア、シェア・オブ・ボイス、引用シェア。",
+      "minAnswersBefore": "比較する条件: 最低",
+      "minAnswersAfter": "件の回答（プラットフォームごと、比較する両期間それぞれ）",
+      "notChecked": "次回の確認から、ブランドの最後の実行後に1日1回確認します。",
+      "checked": "最終確認: {day}",
+      "recent": "{count, plural, =0 {過去7日間の変化なし} other {過去7日間の変化: #件}}",
+      "reset": "デフォルトに戻す",
+      "save": "保存",
+      "saved": "{brand}の変化アラートを保存しました",
+      "saveFailed": "変化アラートを保存できませんでした。もう一度お試しください。",
+      "loadFailed": "変化アラートを読み込めませんでした。",
+      "invalid": "0より大きく、小数点以下1桁までの数値（最大100ポイントまたは20位）を入力するか、空欄にして指標をオフにしてください。回答数は10〜100,000件で指定してください。",
+      "noBrands": "変化アラートを設定するには、ブランドを追加してください。",
+      "who": "通知を受け取るのは、「自分のメール」で<b>変化アラート</b>をオンにしているブランドのメンバー（ブランドごとに最大1日1通）と、<b>変化アラートを検出</b>にチェックを入れたブランドの Webhook です。変化は 視認性 › 概要 にも表示されます。"
     },
     "outsideEmails": {
       "title": "ワークスペース外の人に送信",

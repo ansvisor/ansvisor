@@ -5940,9 +5940,18 @@
       "name": "读取 Playbook",
       "step": "读取 Playbook"
     },
-    "playbookGoal": { "name": "设置 Playbook 目标", "step": "已设置 Playbook 目标" },
-    "playbookAssign": { "name": "分配 Playbook 步骤", "step": "已分配 Playbook 步骤" },
-    "playbookSkip": { "name": "跳过 Playbook 步骤", "step": "已更改 Playbook 步骤" },
+    "playbookGoal": {
+      "name": "设置 Playbook 目标",
+      "step": "已设置 Playbook 目标"
+    },
+    "playbookAssign": {
+      "name": "分配 Playbook 步骤",
+      "step": "已分配 Playbook 步骤"
+    },
+    "playbookSkip": {
+      "name": "跳过 Playbook 步骤",
+      "step": "已更改 Playbook 步骤"
+    },
     "today": {
       "name": "读取今日概览",
       "step": "已读取今日概览"
@@ -12613,6 +12622,39 @@
       "more": "另外 {count} 个",
       "see": "查看",
       "close": "将 {name} 的提醒关闭一周"
+    },
+    "changeAlerts": {
+      "label": "显著变化",
+      "title": "显著变化",
+      "held": "在最近 3 天或 7 天持续，与之前 28 天相比",
+      "infoLabel": "关于显著变化",
+      "info": "每天在品牌最后一次运行后检查一次。每个 AI 平台单独比较，因此某一天的异常不会显示在这里。每项变化会列出 7 天。阈值在“设置 › 通知”中设置。",
+      "settings": "提醒设置",
+      "metrics": {
+        "visibility": "可见度",
+        "share_of_voice": "声量份额",
+        "negative_sentiment": "负面情感",
+        "average_position": "平均排名",
+        "citation_share": "引用份额"
+      },
+      "windows": {
+        "3d": "最近 3 天",
+        "7d": "最近 7 天"
+      },
+      "rose": "{metric}在 {platform} 上上升了 {change} 个百分点",
+      "fell": "{metric}在 {platform} 上下降了 {change} 个百分点",
+      "positionWorse": "{platform} 上的平均排名下滑了 {change}",
+      "positionBetter": "{platform} 上的平均排名提升了 {change}",
+      "rivalUp": "{name} 在 {platform} 上增加了 {change} 个百分点",
+      "rivalDown": "{name} 在 {platform} 上减少了 {change} 个百分点",
+      "detail": "{window}为 {current}，之前 28 天为 {baseline} · {answers} 个回答",
+      "rivalDetail": "其{metric}{window}为 {current}，之前为 {baseline} · {answers} 个回答",
+      "answers": "查看回答",
+      "compare": "比较",
+      "close": "隐藏此变化一周",
+      "more": "再显示 {count} 项",
+      "fewer": "收起",
+      "closeAll": "全部隐藏一周"
     },
     "earned": {
       "title": "我们为您带来的成果",
@@ -23131,7 +23173,10 @@
       "enforceHint": "{domains} 的用户无法使用密码、Google 或 GitHub 登录。管理员始终可以，这样你不会被锁在外面。",
       "role": "首次登录时的角色",
       "brands": "可见的品牌",
-      "scope": { "all": "所有品牌", "selected": "选定的品牌" },
+      "scope": {
+        "all": "所有品牌",
+        "selected": "选定的品牌"
+      },
       "note": "这只适用于首次登录的人。之后可以在成员中更改任何人的角色。",
       "save": "保存",
       "saving": "保存中…",
@@ -23936,6 +23981,59 @@
         "below": "{checked} 检查：得分 {score}，低于提醒线。邮件将在下一次每日检查时发送。",
         "alerted": "已于 {sent} 发送邮件。得分低于 {threshold} 期间不会再发；得分回升后提醒会重新生效。"
       }
+    },
+    "changeAlerts": {
+      "title": "变化提醒",
+      "editors": "管理员和经理",
+      "new": "新",
+      "description": "当某个品牌或竞争对手在某个 AI 平台上的数据出现显著变化时收到通知。每天在品牌最后一次运行后检查一次：将最近 3 天和 7 天与之前 28 天比较，因此某一天的异常不会触发提醒。",
+      "infoLabel": "如何发现变化",
+      "info": "每个 AI 平台单独比较。每项变化只通知一次；同样的变化 7 天内不会再次通知。回答过少的时间窗口不参与比较。",
+      "competitorsTracked": "{count, plural, =0 {未跟踪竞争对手} other {已跟踪 # 个竞争对手}}",
+      "toggle": "{brand} 的变化提醒",
+      "on": "开",
+      "off": "关",
+      "offNote": "变化提醒关闭期间不检查此品牌。",
+      "metrics": {
+        "visibility": {
+          "name": "可见度得分",
+          "note": "品牌和竞争对手"
+        },
+        "share_of_voice": {
+          "name": "声量份额",
+          "note": "品牌和竞争对手"
+        },
+        "negative_sentiment": {
+          "name": "负面情感",
+          "note": "占提到您的回答的比例"
+        },
+        "average_position": {
+          "name": "平均排名",
+          "note": "仅品牌"
+        },
+        "citation_share": {
+          "name": "引用份额",
+          "note": "品牌和竞争对手"
+        }
+      },
+      "movesBy": "变化达到",
+      "points": "个百分点",
+      "places": "位",
+      "competitors": "同时关注竞争对手",
+      "competitorsNote": "您所跟踪的{count, plural, =0 {竞争对手} other { # 个竞争对手}}的可见度得分、声量份额和引用份额。",
+      "minAnswersBefore": "仅在至少有",
+      "minAnswersAfter": "个回答（每个平台、比较双方各自）时比较",
+      "notChecked": "从下次检查开始，每天在品牌最后一次运行后检查一次。",
+      "checked": "上次检查：{day}",
+      "recent": "{count, plural, =0 {最近 7 天无变化} other {最近 7 天有 # 项变化}}",
+      "reset": "恢复默认值",
+      "save": "保存",
+      "saved": "已保存 {brand} 的变化提醒",
+      "saveFailed": "无法保存变化提醒。请重试。",
+      "loadFailed": "无法加载变化提醒。",
+      "invalid": "请输入大于 0 且最多一位小数的数字（最多 100 个百分点或 20 位），或留空以关闭该指标；回答数为 10 到 100,000。",
+      "noBrands": "添加品牌后即可为其设置变化提醒。",
+      "who": "接收对象：在“您的电子邮件”中保持开启<b>变化提醒</b>的品牌成员（每个品牌每天最多一封电子邮件），以及勾选了<b>检测到变化提醒</b>的品牌 Webhook。变化也会显示在“可见度 › 概览”中。"
     },
     "outsideEmails": {
       "title": "发送给工作区以外的人员",

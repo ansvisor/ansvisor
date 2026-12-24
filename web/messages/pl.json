@@ -5986,9 +5986,18 @@
       "name": "Odczytaj playbook",
       "step": "Odczytaj playbook"
     },
-    "playbookGoal": { "name": "Ustaw cel Playbook", "step": "Ustawiono cel Playbook" },
-    "playbookAssign": { "name": "Przypisuj kroki Playbook", "step": "Przypisano krok Playbook" },
-    "playbookSkip": { "name": "Pomijaj kroki Playbook", "step": "Zmieniono krok Playbook" },
+    "playbookGoal": {
+      "name": "Ustaw cel Playbook",
+      "step": "Ustawiono cel Playbook"
+    },
+    "playbookAssign": {
+      "name": "Przypisuj kroki Playbook",
+      "step": "Przypisano krok Playbook"
+    },
+    "playbookSkip": {
+      "name": "Pomijaj kroki Playbook",
+      "step": "Zmieniono krok Playbook"
+    },
     "today": {
       "name": "Odczytaj: Dzisiaj",
       "step": "Odczytano: Dzisiaj"
@@ -12659,6 +12668,39 @@
       "more": "+{count} więcej",
       "see": "Zobacz",
       "close": "Zamknij alert o {name} na tydzień"
+    },
+    "changeAlerts": {
+      "label": "Gwałtowne zmiany",
+      "title": "Gwałtowne zmiany",
+      "held": "utrzymujące się w ostatnich 3 lub 7 dniach w porównaniu z 28 dniami wcześniej",
+      "infoLabel": "O gwałtownych zmianach",
+      "info": "Sprawdzane raz dziennie po ostatnim uruchomieniu dla marki. Każda platforma AI jest porównywana osobno, więc jeden nietypowy dzień nigdy się tu nie pojawi. Zmiana jest widoczna przez 7 dni. Progi ustawisz w Ustawienia › Powiadomienia.",
+      "settings": "Ustawienia alertów",
+      "metrics": {
+        "visibility": "Widoczność",
+        "share_of_voice": "Udział w głosie",
+        "negative_sentiment": "Negatywny sentyment",
+        "average_position": "Średnia pozycja",
+        "citation_share": "Udział w cytowaniach"
+      },
+      "windows": {
+        "3d": "ostatnich 3 dniach",
+        "7d": "ostatnich 7 dniach"
+      },
+      "rose": "{metric}: wzrost o {change} pkt na {platform}",
+      "fell": "{metric}: spadek o {change} pkt na {platform}",
+      "positionWorse": "Średnia pozycja pogorszyła się o {change} na {platform}",
+      "positionBetter": "Średnia pozycja poprawiła się o {change} na {platform}",
+      "rivalUp": "{name} zyskał {change} pkt na {platform}",
+      "rivalDown": "{name} stracił {change} pkt na {platform}",
+      "detail": "{current} w {window} vs {baseline} w 28 dniach wcześniej · odpowiedzi: {answers}",
+      "rivalDetail": "ich {metric}: {current} w {window} vs {baseline} wcześniej · odpowiedzi: {answers}",
+      "answers": "Zobacz odpowiedzi",
+      "compare": "Porównaj",
+      "close": "Ukryj tę zmianę na tydzień",
+      "more": "Pokaż jeszcze {count}",
+      "fewer": "Pokaż mniej",
+      "closeAll": "Ukryj wszystkie na tydzień"
     },
     "earned": {
       "title": "Co dla Ciebie zyskaliśmy",
@@ -23177,7 +23219,10 @@
       "enforceHint": "Osoby z {domains} nie mogą logować się hasłem, przez Google ani GitHub. Administratorzy zawsze mogą, więc możesz wrócić na konto.",
       "role": "Rola przy pierwszym logowaniu",
       "brands": "Widoczne marki",
-      "scope": { "all": "Wszystkie marki", "selected": "Wybrane marki" },
+      "scope": {
+        "all": "Wszystkie marki",
+        "selected": "Wybrane marki"
+      },
       "note": "Dotyczy tylko osób logujących się po raz pierwszy. Rolę każdej osoby możesz później zmienić w Członkowie.",
       "save": "Zapisz",
       "saving": "Zapisywanie…",
@@ -23982,6 +24027,59 @@
         "below": "Sprawdzono {checked}: wynik {score}, poniżej progu. Wiadomość wyjdzie przy najbliższym codziennym sprawdzeniu.",
         "alerted": "Wiadomość wysłana {sent}. Kolejnej nie będzie, dopóki wynik jest poniżej {threshold}; alert włączy się ponownie, gdy wynik wróci."
       }
+    },
+    "changeAlerts": {
+      "title": "Alerty o zmianach",
+      "editors": "Administratorzy i Menedżerowie",
+      "new": "Nowość",
+      "description": "Dowiedz się, gdy wskaźniki marki lub konkurenta gwałtownie zmienią się na platformie AI. Sprawdzane raz dziennie po ostatnim uruchomieniu dla marki: ostatnie 3 i 7 dni w porównaniu z 28 dniami wcześniej, więc jeden nietypowy dzień nigdy nie wywoła alertu.",
+      "infoLabel": "Jak wykrywane są zmiany",
+      "info": "Każda platforma AI jest porównywana osobno. O zmianie informujemy raz; o tej samej zmianie nie informujemy ponownie przez 7 dni. Okres ze zbyt małą liczbą odpowiedzi nie jest porównywany.",
+      "competitorsTracked": "{count, plural, =0 {Brak śledzonych konkurentów} one {# śledzony konkurent} few {# śledzonych konkurentów} many {# śledzonych konkurentów} other {# śledzonego konkurenta}}",
+      "toggle": "Alerty o zmianach dla {brand}",
+      "on": "Włączone",
+      "off": "Wyłączone",
+      "offNote": "Ta marka nie jest sprawdzana, gdy alerty o zmianach są wyłączone.",
+      "metrics": {
+        "visibility": {
+          "name": "Wynik widoczności",
+          "note": "Marka i konkurenci"
+        },
+        "share_of_voice": {
+          "name": "Udział w głosie",
+          "note": "Marka i konkurenci"
+        },
+        "negative_sentiment": {
+          "name": "Negatywny sentyment",
+          "note": "Odsetek odpowiedzi wymieniających Twoją markę"
+        },
+        "average_position": {
+          "name": "Średnia pozycja",
+          "note": "Tylko marka"
+        },
+        "citation_share": {
+          "name": "Udział w cytowaniach",
+          "note": "Marka i konkurenci"
+        }
+      },
+      "movesBy": "zmienia się o",
+      "points": "pkt",
+      "places": "miejsc",
+      "competitors": "Obserwuj też konkurentów",
+      "competitorsNote": "Wynik widoczności, udział w głosie i udział w cytowaniach {count, plural, =0 {konkurentów} one {# konkurenta} few {# konkurentów} many {# konkurentów} other {# konkurenta}}, których śledzisz.",
+      "minAnswersBefore": "Porównuj tylko przy co najmniej",
+      "minAnswersAfter": "odpowiedziach na platformę, po każdej stronie",
+      "notChecked": "Sprawdzane raz dziennie po ostatnim uruchomieniu dla marki, od następnego sprawdzenia.",
+      "checked": "Ostatnio sprawdzono {day}",
+      "recent": "{count, plural, =0 {brak zmian w ostatnich 7 dniach} one {# zmiana w ostatnich 7 dniach} few {# zmiany w ostatnich 7 dniach} many {# zmian w ostatnich 7 dniach} other {# zmiany w ostatnich 7 dniach}}",
+      "reset": "Przywróć domyślne",
+      "save": "Zapisz",
+      "saved": "Zapisano alerty o zmianach dla {brand}",
+      "saveFailed": "Nie udało się zapisać alertów o zmianach. Spróbuj ponownie.",
+      "loadFailed": "Nie udało się wczytać alertów o zmianach.",
+      "invalid": "Wpisz liczbę większą od 0 z maksymalnie jednym miejscem po przecinku (do 100 punktów lub 20 miejsc) albo zostaw pole puste, aby wyłączyć wskaźnik, oraz od 10 do 100 000 odpowiedzi.",
+      "noBrands": "Dodaj markę, aby ustawić dla niej alerty o zmianach.",
+      "who": "Kto otrzymuje alert: osoby z dostępem do marki, które mają włączone <b>Alerty o zmianach</b> w sekcji Twoje e-maile, maksymalnie jeden e-mail dziennie na markę, oraz webhooki marki z zaznaczonym zdarzeniem <b>Wykryto alert o zmianie</b>. Zmiany są też widoczne w Widoczność › Przegląd."
     },
     "outsideEmails": {
       "title": "Wysyłaj do osób spoza przestrzeni roboczej",

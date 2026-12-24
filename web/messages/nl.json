@@ -5992,9 +5992,18 @@
       "name": "Playbook lezen",
       "step": "Playbook lezen"
     },
-    "playbookGoal": { "name": "Playbook-doel instellen", "step": "Playbook-doel ingesteld" },
-    "playbookAssign": { "name": "Playbook-stappen toewijzen", "step": "Playbook-stap toegewezen" },
-    "playbookSkip": { "name": "Playbook-stappen overslaan", "step": "Playbook-stap gewijzigd" },
+    "playbookGoal": {
+      "name": "Playbook-doel instellen",
+      "step": "Playbook-doel ingesteld"
+    },
+    "playbookAssign": {
+      "name": "Playbook-stappen toewijzen",
+      "step": "Playbook-stap toegewezen"
+    },
+    "playbookSkip": {
+      "name": "Playbook-stappen overslaan",
+      "step": "Playbook-stap gewijzigd"
+    },
     "today": {
       "name": "Vandaag lezen",
       "step": "Vandaag gelezen"
@@ -12665,6 +12674,39 @@
       "more": "+{count} meer",
       "see": "Bekijken",
       "close": "Melding over {name} een week sluiten"
+    },
+    "changeAlerts": {
+      "label": "Sterke veranderingen",
+      "title": "Sterke veranderingen",
+      "held": "aangehouden over de laatste 3 of 7 dagen vs. de 28 dagen ervoor",
+      "infoLabel": "Over sterke veranderingen",
+      "info": "Eén keer per dag gecontroleerd na de laatste run van het merk. Elk AI-platform wordt afzonderlijk vergeleken, dus één afwijkende dag verschijnt hier nooit. Een verandering blijft 7 dagen staan. Drempels stelt u in via Instellingen › Meldingen.",
+      "settings": "Meldingsinstellingen",
+      "metrics": {
+        "visibility": "Zichtbaarheid",
+        "share_of_voice": "Share of voice",
+        "negative_sentiment": "Negatief sentiment",
+        "average_position": "Gemiddelde positie",
+        "citation_share": "Bronaandeel"
+      },
+      "windows": {
+        "3d": "laatste 3 dagen",
+        "7d": "laatste 7 dagen"
+      },
+      "rose": "{metric} steeg {change} ptn op {platform}",
+      "fell": "{metric} daalde {change} ptn op {platform}",
+      "positionWorse": "Gemiddelde positie verslechterde met {change} op {platform}",
+      "positionBetter": "Gemiddelde positie verbeterde met {change} op {platform}",
+      "rivalUp": "{name} won {change} ptn op {platform}",
+      "rivalDown": "{name} verloor {change} ptn op {platform}",
+      "detail": "{current} in de {window} vs. {baseline} in de 28 dagen ervoor · {answers} antwoorden",
+      "rivalDetail": "hun {metric} {current} in de {window} vs. {baseline} ervoor · {answers} antwoorden",
+      "answers": "Antwoorden bekijken",
+      "compare": "Vergelijken",
+      "close": "Deze verandering een week verbergen",
+      "more": "Nog {count} tonen",
+      "fewer": "Minder tonen",
+      "closeAll": "Alles een week verbergen"
     },
     "earned": {
       "title": "Wat we voor u hebben opgeleverd",
@@ -23183,7 +23225,10 @@
       "enforceHint": "Mensen met {domains} kunnen niet inloggen met een wachtwoord, Google of GitHub. Beheerders kunnen dat altijd, zodat je weer binnen kunt komen.",
       "role": "Rol bij de eerste keer inloggen",
       "brands": "Merken die ze zien",
-      "scope": { "all": "Alle merken", "selected": "Geselecteerde merken" },
+      "scope": {
+        "all": "Alle merken",
+        "selected": "Geselecteerde merken"
+      },
       "note": "Dit geldt alleen voor mensen die voor het eerst inloggen. Wijzig de rol van iemand later onder Leden.",
       "save": "Opslaan",
       "saving": "Opslaan…",
@@ -23988,6 +24033,59 @@
         "below": "Gecontroleerd op {checked}: score {score}, onder de grens. De e-mail gaat bij de volgende dagelijkse controle.",
         "alerted": "E-mail verstuurd op {sent}. Geen andere zolang de score onder {threshold} blijft; de waarschuwing staat weer klaar zodra hij terug is."
       }
+    },
+    "changeAlerts": {
+      "title": "Veranderingsmeldingen",
+      "editors": "Beheerders en Managers",
+      "new": "Nieuw",
+      "description": "Krijg een melding wanneer de cijfers van een merk of concurrent sterk veranderen op een AI-platform. Eén keer per dag gecontroleerd na de laatste run van het merk: de laatste 3 en 7 dagen tegenover de 28 dagen ervoor, zodat één afwijkende dag nooit een melding geeft.",
+      "infoLabel": "Hoe veranderingen worden gevonden",
+      "info": "Elk AI-platform wordt afzonderlijk vergeleken. Een verandering wordt één keer gemeld; dezelfde beweging wordt 7 dagen niet opnieuw gemeld. Een periode met te weinig antwoorden wordt niet vergeleken.",
+      "competitorsTracked": "{count, plural, =0 {Geen concurrenten gevolgd} one {# concurrent gevolgd} other {# concurrenten gevolgd}}",
+      "toggle": "Veranderingsmeldingen voor {brand}",
+      "on": "Aan",
+      "off": "Uit",
+      "offNote": "Dit merk wordt niet gecontroleerd zolang veranderingsmeldingen uit staan.",
+      "metrics": {
+        "visibility": {
+          "name": "Visibility score",
+          "note": "Merk en concurrenten"
+        },
+        "share_of_voice": {
+          "name": "Share of voice",
+          "note": "Merk en concurrenten"
+        },
+        "negative_sentiment": {
+          "name": "Negatief sentiment",
+          "note": "Aandeel antwoorden dat u noemt"
+        },
+        "average_position": {
+          "name": "Gemiddelde positie",
+          "note": "Alleen merk"
+        },
+        "citation_share": {
+          "name": "Bronaandeel",
+          "note": "Merk en concurrenten"
+        }
+      },
+      "movesBy": "verandert met",
+      "points": "ptn",
+      "places": "plaatsen",
+      "competitors": "Ook concurrenten volgen",
+      "competitorsNote": "Visibility score, share of voice en bronaandeel van de {count, plural, =0 {concurrenten} one {# concurrent} other {# concurrenten}} die u volgt.",
+      "minAnswersBefore": "Alleen vergelijken bij minstens",
+      "minAnswersAfter": "antwoorden per platform, aan elke kant",
+      "notChecked": "Eén keer per dag gecontroleerd na de laatste run van het merk, vanaf de volgende controle.",
+      "checked": "Laatst gecontroleerd {day}",
+      "recent": "{count, plural, =0 {geen veranderingen in de laatste 7 dagen} one {# verandering in de laatste 7 dagen} other {# veranderingen in de laatste 7 dagen}}",
+      "reset": "Standaardwaarden herstellen",
+      "save": "Opslaan",
+      "saved": "Veranderingsmeldingen opgeslagen voor {brand}",
+      "saveFailed": "Kon de veranderingsmeldingen niet opslaan. Probeer het opnieuw.",
+      "loadFailed": "Kon de veranderingsmeldingen niet laden.",
+      "invalid": "Voer een getal boven 0 in met maximaal één decimaal (tot 100 punten of 20 plaatsen), of laat het leeg om de statistiek uit te zetten, en 10 tot 100.000 antwoorden.",
+      "noBrands": "Voeg een merk toe om er veranderingsmeldingen voor in te stellen.",
+      "who": "Wie het hoort: de mensen van het merk die <b>Veranderingsmeldingen</b> aan laten staan onder Uw e-mails, maximaal één e-mail per dag per merk, en de webhooks van het merk die <b>Veranderingsmelding gedetecteerd</b> aanvinken. Veranderingen verschijnen ook op Zichtbaarheid › Overzicht."
     },
     "outsideEmails": {
       "title": "Verzenden naar mensen buiten de workspace",
