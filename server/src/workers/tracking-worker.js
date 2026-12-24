@@ -48,7 +48,12 @@ import logger from '../lib/logger.js';
 import { noteProviderRefusal } from '../lib/provider-usage.js';
 import { queueFanoutIntents } from '../lib/fanout-intent-cache.js';
 import { missReasonOf, recordMiss } from '../lib/tracking-misses.js';
-import { catchUpSkips, readTodayMisses, STALE_PENDING_MS } from '../lib/tracking-catch-up.js';
+import {
+  catchUpSkips,
+  missKey,
+  readTodayMisses,
+  STALE_PENDING_MS,
+} from '../lib/tracking-catch-up.js';
 
 /** The platforms the API models' answers are stored under (resolveModelPlatform). */
 const API_MODEL_PLATFORMS = new Set(['claude', 'gemini', 'chatgpt']);
@@ -557,11 +562,13 @@ async function trackBrand(
   // A catch-up run (tracking-catch-up.js) also leaves out the cells it may
   // not ask: no AI Overview is a result, and a retry asks its own cells only.
   let notToAsk = () => false;
+  let todayMisses = [];
   const answered = (prompt, key) =>
     notToAsk(key) || (answeredToday.get(key) ?? 0) >= runsDue(prompt);
   if (catchUp) {
     // Unreadable, it asks nothing: asked blind, a cell could be paid twice.
-    notToAsk = catchUpSkips(catchUp, await readTodayMisses(brandId, runNow));
+    todayMisses = await readTodayMisses(brandId, runNow);
+    notToAsk = catchUpSkips(catchUp, todayMisses);
     answeredToday = await answeredTodayKeys(
       brandId,
       prompts.map((p) => p.id),
@@ -833,6 +840,30 @@ async function trackBrand(
       ? { mode: chatgptFanoutMode(), date: new Date() }
       : null,
   });
+
+  // The day's catch-up keeps each cell it asks again that nothing was kept
+  // for (it never came back): its answer then counts as caught up, in Data
+  // health and staff's Tracking health (00692).
+  if (catchUp?.kind === 'day' && scraperTasks.length > 0) {
+    const kept = new Set(todayMisses.map(missKey));
+    const unkept = scraperTasks.filter(
+      (t) =>
+        !kept.has(answerKey({ promptId: t.prompt.id, platform: t.scraperId, region: t.region })),
+    );
+    for (let i = 0; i < unkept.length; i += 20) {
+      await Promise.all(
+        unkept.slice(i, i + 20).map((t) =>
+          recordMiss({
+            brandId,
+            promptId: t.prompt.id,
+            platform: t.scraperId,
+            region: t.region,
+            reason: 'no_answer',
+          }),
+        ),
+      );
+    }
+  }
 
   // Each task goes to its platform's provider (PLATFORM_PROVIDER, or its
   // PLATFORM_PROVIDER_OVERRIDES entry). The run waits on webhooks only when

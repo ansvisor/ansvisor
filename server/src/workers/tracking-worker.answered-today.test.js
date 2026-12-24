@@ -397,6 +397,16 @@ describe('a catch-up run', () => {
     expect(asked()).toEqual(['p1']);
   });
 
+  it('keeps each cell it asks again that nothing was kept for, so its answer counts as caught up', async () => {
+    db.misses = [{ prompt_id: 'p1', platform: 'chatgpt-web', region: '', reason: 'failed' }];
+    await run({ source: 'catch_up', catchUp: { kind: 'day' } });
+    expect(asked().sort()).toEqual(['p1', 'p2']);
+    // p1 was kept already (failed); p2 never came back.
+    expect(db.rpc.filter(([fn]) => fn === 'record_tracking_miss')).toEqual([
+      ['record_tracking_miss', 'no_answer', null],
+    ]);
+  });
+
   it('a retry asks its own cells only', async () => {
     await run({
       source: 'catch_up',
