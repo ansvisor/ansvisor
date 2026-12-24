@@ -247,6 +247,36 @@
       "moreBrands": "And {count, plural, one {# more brand} other {# more brands}} with news this week, in Ansvisor.",
       "button": "Open this week →",
       "why": "Every Monday: visibility, AI traffic, actions, the Action Center and drafts in one summary. Turn sections on or off in"
+    },
+    "changeAlerts": {
+      "subject": "{brand}: {count, plural, one {# sharp change} other {# sharp changes}} in AI answers",
+      "title": "{count, plural, one {A sharp change} other {# sharp changes}} for {brand}",
+      "line": "Checked after the brand's last run on {day}. Each change held over the last 3 or 7 days, against the 28 days before.",
+      "you": "your",
+      "rival": "{name}'s",
+      "aRival": "a competitor's",
+      "metrics": {
+        "visibility": "Visibility score",
+        "share_of_voice": "share of voice",
+        "negative_sentiment": "negative sentiment",
+        "average_position": "average position",
+        "citation_share": "citation share"
+      },
+      "windows": {
+        "3d": "last 3 days",
+        "7d": "last 7 days"
+      },
+      "item": {
+        "rose": "{platform}: {subject} {metric} rose {change} pts, {baseline} → {current} ({window}, {answers} answers).",
+        "fell": "{platform}: {subject} {metric} fell {change} pts, {baseline} → {current} ({window}, {answers} answers).",
+        "worse": "{platform}: {subject} {metric} got worse by {change} places, {baseline} → {current} ({window}, {answers} answers).",
+        "better": "{platform}: {subject} {metric} improved by {change} places, {baseline} → {current} ({window}, {answers} answers)."
+      },
+      "more": "{count, plural, one {And # more change} other {And # more changes}} on Brand Visibility.",
+      "button": "See the changes",
+      "why": "You get this because Change alerts are on for {brand}. At most one a day.",
+      "summaryWeek": "Sharp changes this week, each held over several days:",
+      "summaryMonth": "Sharp changes"
     }
   },
   "autoAudit": {

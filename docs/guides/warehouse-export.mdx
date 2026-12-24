@@ -1,9 +1,9 @@
 ---
 title: "Data warehouse export"
-description: "Each brand's AI visibility data, every morning, as files in your own Amazon S3 or Google Cloud Storage bucket."
+description: "Each brand's AI visibility data, every morning, as files in your own Amazon S3 or Google Cloud Storage bucket, or loaded straight into Google BigQuery."
 ---
 
-On the Enterprise plan, Ansvisor writes each brand's day to your own bucket after its daily tracking: every AI answer, and a small summary per platform. Snowflake, BigQuery, Databricks, Redshift, Looker or Power BI read the files from there.
+On the Enterprise plan, Ansvisor writes each brand's day to your own bucket after its daily tracking: every AI answer, and a small summary per platform. Snowflake, BigQuery, Databricks, Redshift, Looker or Power BI read the files from there. Or skip the bucket: Ansvisor loads the same rows straight into tables in your [BigQuery dataset](#google-bigquery).
 
 Set it up in **Settings → Integrations → Data warehouse export**. No key or password is shared: on Amazon S3 you create a role our AWS account can take with your workspace's External ID; on Google Cloud Storage you give our service account **Storage Object Creator** on the bucket, with an IAM condition that limits it to your workspace's own folder. Both only let us add files, never read or delete them.
 
@@ -79,3 +79,23 @@ One row per platform, and one for all of them (`platform` = `all`).
 - A day that fails (access taken away, a renamed bucket) is written again once it works, up to 7 days back. **Write a past day…** writes any day of the last 30 again.
 
 On Google Cloud Storage a file already in the bucket can't be replaced (Storage Object Creator adds only): delete it first to write that day again.
+
+## Google BigQuery
+
+Instead of a bucket, pick **Google BigQuery** and enter your project and dataset IDs. In your Google Cloud project:
+
+1. Create the dataset. Any location works.
+2. Add the label `ansvisor_workspace` with your workspace's id as its value (shown in the dialog, ready to copy), in **Details → Edit details**, or with `bq update --set_label ansvisor_workspace:{workspace id} {project}:{dataset}`.
+3. Give our service account (shown in the dialog) **BigQuery Data Editor** on that dataset only.
+
+Every workspace grants the same service account, so the label is what proves the dataset is yours: BigQuery Data Editor can't change a dataset's labels, only its owner can. Before each run, and on **Check dataset**, Ansvisor checks the label holds your workspace's id; a dataset without it isn't loaded into.
+
+**Check dataset** creates two tables in the dataset, `answers` and `summary`, with the same columns as the files above (lists such as `competitors`, `citations` and `fan_outs` are repeated fields). Both are partitioned by `day` and clustered by `brand_id` and `platform`, so a query for one day or one brand reads only that part:
+
+```sql
+SELECT prompt, platform, mentioned, position, sentiment
+FROM `{project}.{dataset}.answers`
+WHERE day = '2026-12-17' AND brand_id = '{brand id}'
+```
+
+Each morning each brand's day is replaced in place: its rows for the day are deleted, then loaded again, so a day loaded twice holds its rows once. New columns are only ever added at the end. The same 30-day history, 7-day catch-up and **Write a past day…** apply; on BigQuery a past day is always replaced. Ansvisor never deletes the tables; disconnecting stops new loads.

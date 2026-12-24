@@ -416,7 +416,14 @@ function RunsCard({ runs }: { runs: TrackingRuns | null }) {
           note={t('waitingNote', { count: formatNumber(tasks.waitingOverAnHour) })}
           alert={tasks.waitingOverAnHour > BACKLOG_LIMIT}
         />
-        <Stat label={t('missing')} value={formatNumber(tasks.missing)} alert={tasks.missing > 0} />
+        <Stat
+          label={t('missing')}
+          value={formatNumber(tasks.missing)}
+          note={
+            tasks.caughtUp ? t('caughtUpNote', { count: formatNumber(tasks.caughtUp) }) : undefined
+          }
+          alert={tasks.missing > 0}
+        />
       </div>
       {shown.length === 0 ? (
         <p className="text-muted-foreground">{runs.rows.length ? t('noProblems') : t('none')}</p>

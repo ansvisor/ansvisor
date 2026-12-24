@@ -228,6 +228,34 @@ describe('the monthly summary e-mail', () => {
     expect(body).not.toContain('▼');
   });
 
+  it('lists the month’s sharp changes after Rivals, with a link only for the team', () => {
+    const changes = {
+      total: 1,
+      top: [
+        {
+          platform: 'gemini-web',
+          competitorId: null,
+          metric: 'visibility',
+          window: '7d',
+          current: 29.8,
+          baseline: 41.2,
+          change: -11.4,
+          currentAnswers: 1240,
+        },
+      ],
+      competitors: new Map(),
+    };
+    const team = text(renderMonthlySummary(figures({ changes }), 'en').html);
+    expect(team).toContain(
+      'SHARP CHANGES Gemini: your Visibility score fell 11.4 pts, 41.2 → 29.8 (last 7 days, 1,240 answers). · See the changes',
+    );
+    expect(team.indexOf('SHARP CHANGES')).toBeGreaterThan(team.indexOf('RIVALS'));
+    const outside = text(renderMonthlySummary(figures({ changes }), 'en', { outside: true }).html);
+    expect(outside).toContain('(last 7 days, 1,240 answers).');
+    expect(outside).not.toContain('See the changes');
+    expect(text(renderMonthlySummary(figures(), 'en').html)).not.toContain('SHARP CHANGES');
+  });
+
   it('speaks the reader’s language, without suffixes after a name', () => {
     const mail = renderMonthlySummary(figures(), 'tr');
     expect(mail.subject).toBe('Brewline, Kasım ayında 6,2 puan yükseldi ve 2 rakibi geçti');

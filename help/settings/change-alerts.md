@@ -1,0 +1,30 @@
+---
+title: Change alerts
+route: /dashboard/settings/notifications
+keywords: [change alerts, changes in the weekly summary, sharp change, sudden drop, visibility drop, competitor jump, share of voice drop, negative sentiment rise, alert thresholds]
+synonyms: [tell me when visibility drops, competitor alert, ranking drop e-mail, anomaly alert, sudden change warning]
+plan: starter
+updated: 2026-12-24
+last_checked: 2026-12-24
+owner: Cihan
+app_version: 0.5.0
+approved: false
+sources: [web/messages/en.json, web/src/components/settings/change-alerts-card.tsx, web/src/app/[locale]/(dashboard)/dashboard/(brand-visibility)/insights/_change-alerts.tsx, web/src/lib/change-alerts.ts, server/src/lib/notifications/change-alerts.js, server/src/lib/notifications/change-alerts-send.js, server/src/lib/notifications/change-alerts-email.js, server/src/lib/notifications/change-alerts-summary.js, server/messages/en.json]
+---
+Change alerts tell a brand's team when its numbers, or a competitor's, move sharply on an AI platform. They are on for every brand with suggested thresholds. Admins and Managers change them in **Settings › Notifications**, under **Change alerts**.
+
+## How a change is found
+
+Once a day, after the brand's last run, Ansvisor compares each AI platform on its own. It looks at the last 3 days and the last 7 days, each against the 28 days before, so one odd day never alerts. A window with fewer answers than you set is not compared. The same move is not told again for 7 days.
+
+## Set the thresholds
+
+Each brand has a switch and five metrics: **Visibility score**, **Share of voice**, **Negative sentiment**, **Average position** and **Citation share**. Untick a metric to turn it off, or type how far it must move. **Watch competitors too** adds your tracked competitors' visibility, share of voice and citation share. Press **Save**; **Reset to defaults** puts the suggested values back.
+
+## Who hears it
+
+The e-mail is **Change alerts** under **Brand Visibility** in **Your e-mails**. It's on for Admins and off for others until they choose. It comes at most once a day per brand and lists each change with its numbers. To send changes to a workflow tool, tick **Change alert detected** in **Content › Webhook Settings**.
+
+## Where changes show
+
+**Visibility › Overview** lists the week's changes under **Sharp changes**, biggest first. Each line gives the numbers it stands on, with **See answers** for the platform's answers or **Compare** for a competitor. **×** hides a line for a week. The weekly summary, beside the visibility score, and the monthly summary list the period's three biggest changes. Ansvisor suggests no task from these changes: check the answers first.

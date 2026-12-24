@@ -306,7 +306,7 @@ export function parseScraperResponse(result, scraperId) {
   if (scraperId === 'google-aio') {
     const aio = result.aioverview;
     if (!aio) {
-      throw new Error('Google did not return an AI Overview for this query');
+      throw noAnswerError('Google did not return an AI Overview for this query');
     }
 
     const text = stripEntityMarkup(aio.markdown || aio.text || '');

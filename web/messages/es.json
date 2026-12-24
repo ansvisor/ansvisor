@@ -22710,27 +22710,28 @@
     },
     "warehouseExport": {
       "name": "Exportación al almacén de datos",
-      "description": "Tus datos de visibilidad en IA en tu propio bucket de S3 o GCS cada mañana.",
+      "description": "Cada mañana, el día de cada marca en tu propio bucket de S3 o GCS, o directamente en BigQuery.",
       "planBadge": "Plan {plan}",
       "forbidden": "Solo los Administradores de tu espacio de trabajo pueden configurar la exportación al almacén.",
       "card": {
         "connected": "{url} · {when}",
         "lastFile": "último archivo {day}",
-        "paused": "En pausa"
+        "paused": "En pausa",
+        "lastLoad": "última carga {day}"
       },
       "loadFailed": "No se pudo cargar la exportación al almacén. Inténtalo de nuevo en un momento.",
       "locked": {
         "title": "Las exportaciones diarias a tu almacén vienen con el plan {plan}",
-        "body": "Cada mañana, las respuestas de IA, puntuaciones, competidores y fuentes de cada marca llegan a tu propio bucket de Amazon S3 o Google Cloud Storage, listas para cruzarlas con tus datos de ventas y tráfico.",
+        "body": "Cada mañana, las respuestas de IA, puntuaciones, competidores y fuentes de cada marca llegan a tu propio bucket de Amazon S3 o Google Cloud Storage, o directamente a Google BigQuery, listas para cruzarlas con tus datos de ventas y tráfico.",
         "contactSales": "Contactar con ventas"
       },
       "intro": {
         "title": "Tus datos de visibilidad en IA en tu propio almacén, cada mañana",
         "body": "Cruza cómo hablan de tus marcas ChatGPT, Gemini y las demás plataformas de IA con tus propios datos de ventas, tráfico y CRM.",
         "point1": "Se escribe tras el seguimiento diario de cada marca, antes de que tu equipo empiece el día",
-        "point2": "En tu propio bucket de Amazon S3 o Google Cloud Storage: los archivos son tuyos",
+        "point2": "En tu propio bucket de Amazon S3 o Google Cloud Storage, o directamente en tu conjunto de datos de BigQuery: los datos son tuyos",
         "point3": "Sin compartir claves ni contraseñas: das acceso de escritura a nuestra cuenta y puedes retirarlo cuando quieras",
-        "connect": "Conectar un bucket"
+        "connect": "Conectar"
       },
       "what": {
         "title": "Qué hay en los archivos de cada día",
@@ -22760,20 +22761,33 @@
         "nextRunValue": "Mañana, tras el seguimiento diario",
         "nextRunTip1": "El archivo de cada marca se escribe en cuanto termina su seguimiento del día.",
         "nextRunTip2": "El seguimiento se ejecuta hacia las 03:00 en la zona horaria de cada marca, así que los archivos suelen estar listos a las 07:00.",
+        "nextRunTipBq1": "El día de cada marca se carga en cuanto termina su seguimiento del día.",
+        "nextRunTipBq2": "El seguimiento se ejecuta hacia las 03:00 en la zona horaria de cada marca, así que las tablas suelen estar al día a las 07:00.",
         "pausedValue": "En pausa: no habrá archivos nuevos hasta que la reanudes",
+        "pausedValueBq": "En pausa: no habrá cargas nuevas hasta que la reanudes",
         "sendTest": "Enviar archivo de prueba",
-        "writePastDay": "Escribir un día pasado…"
+        "writePastDay": "Escribir un día pasado…",
+        "lastLoad": "Última carga",
+        "lastLoadValue": "{brands, plural, one {# marca} other {# marcas}} · {rows} filas",
+        "noLoadYet": "Aún ninguna: el primer día se carga tras el próximo seguimiento diario",
+        "checkDataset": "Comprobar conjunto",
+        "openBigQuery": "Abrir en BigQuery"
       },
       "failed": {
         "title": "{days, plural, =0 {No se pudo escribir el último archivo} one {No se pudo escribir el último día} other {No se pudieron escribir los últimos # días}}",
+        "titleBq": "{days, plural, =0 {No se pudo cargar el último día} one {No se pudo cargar el último día} other {No se pudieron cargar los últimos # días}}",
         "tryAgain": "Reintentar ahora",
         "checkSetup": "Revisar la configuración",
         "catchUp": "{days} se {count, plural, one {escribirá} other {escribirán}} en cuanto funcione.",
+        "catchUpBq": "{days} se {count, plural, one {cargará} other {cargarán}} en cuanto funcione.",
         "s3Check1": "Comprueba que la política de confianza del rol sigue indicando la cuenta {account} y el External ID",
         "s3Check2": "Comprueba que su política de permisos sigue permitiendo s3:PutObject en el bucket y la carpeta",
         "gcsCheck1": "Comprueba que {account} sigue teniendo Storage Object Creator en el bucket",
         "gcsCheckCondition": "Comprueba que su condición de IAM sigue nombrando la carpeta de tu espacio de trabajo",
-        "gcsCheck2": "Comprueba que el bucket no se ha renombrado ni eliminado"
+        "gcsCheck2": "Comprueba que el bucket no se ha renombrado ni eliminado",
+        "bqCheck1": "Comprueba que {account} sigue teniendo BigQuery Data Editor en el conjunto de datos",
+        "bqCheckLabel": "Comprueba que el conjunto de datos sigue teniendo la etiqueta {label} con el ID de este espacio de trabajo",
+        "bqCheck2": "Comprueba que el conjunto de datos no se ha renombrado ni eliminado"
       },
       "errors": {
         "not_configured": "La exportación al almacén aún no está configurada en este servidor.",
@@ -22787,11 +22801,21 @@
         "write_failed": "No se pudo escribir el archivo. Inténtalo de nuevo en un momento.",
         "read_failed": "No se pudieron leer las respuestas del día. Se reintentará en la próxima ejecución.",
         "bucket_not_verified": "Este bucket también deja a nuestra cuenta añadir archivos fuera de la carpeta de tu espacio de trabajo. Añade la condición de IAM de los pasos de configuración y vuelve a intentarlo.",
-        "provider": "Elige Amazon S3 o Google Cloud Storage.",
+        "provider": "Elige Amazon S3, Google Cloud Storage o Google BigQuery.",
         "bucket": "Introduce el nombre del bucket: minúsculas, dígitos, puntos y guiones.",
         "prefix": "La carpeta solo puede contener letras, dígitos y - _ . = /.",
         "region": "Elige la región del bucket.",
-        "role_arn": "Pega el ARN del rol: arn:aws:iam::123456789012:role/name."
+        "role_arn": "Pega el ARN del rol: arn:aws:iam::123456789012:role/name.",
+        "dataset_not_found": "No se encontró el conjunto de datos. Comprueba los ID del proyecto y del conjunto de datos, y que este exista.",
+        "dataset_not_verified": "Conjunto de datos no verificado. Le falta la etiqueta ansvisor_workspace o tiene el ID de otro espacio de trabajo: añade el de los pasos de configuración.",
+        "dataset": "Introduce el ID del conjunto de datos: solo letras, dígitos y guiones bajos.",
+        "load_failed": "BigQuery no pudo cargar las filas del día. Se reintentará en la próxima ejecución.",
+        "project": "Introduce el ID del proyecto: de 6 a 30 minúsculas, dígitos y guiones, empezando por una letra."
+      },
+      "errorsBigQuery": {
+        "write_denied": "Acceso denegado. Comprueba que nuestra cuenta de servicio tiene el rol BigQuery Data Editor en este conjunto de datos.",
+        "unreachable": "No se pudo conectar con BigQuery. Inténtalo de nuevo en un momento.",
+        "write_failed": "No se pudo cargar el día. Inténtalo de nuevo en un momento."
       },
       "where": {
         "title": "Destino",
@@ -22811,13 +22835,26 @@
         "someBrands": "{count, plural, one {# marca} other {# marcas}}",
         "files": "Archivos",
         "filesTip1": "Carpetas por fecha y marca, para que un almacén pueda leer un día o una marca cada vez.",
-        "filesTip2": "El resumen va al lado, en summary/."
+        "filesTip2": "El resumen va al lado, en summary/.",
+        "dataset": "Conjunto de datos",
+        "tables": "Tablas",
+        "tablesNote": "Particionadas por día, agrupadas por marca",
+        "tablesTip1": "Cada mañana, el día de cada marca se reemplaza en su sitio, así que un día cargado dos veces guarda sus filas una sola vez.",
+        "tablesTip2": "Particionadas por día y agrupadas por marca, así que una consulta de un día o una marca solo lee esa parte.",
+        "ownership": "Propiedad",
+        "verified": "Verificado",
+        "notVerified": "Sin verificar",
+        "verifiedBy": "por la etiqueta <mono>{label}</mono>"
       },
       "files": {
         "title": "Archivos",
+        "titleBq": "Cargas",
         "tip1": "Cada archivo escrito en los últimos 30 días, por día y marca.",
         "tip2": "Los archivos se quedan en tu bucket todo el tiempo que los conserves; Ansvisor nunca los elimina.",
         "tip3": "Un día fallido se vuelve a escribir en la próxima ejecución, hasta 7 días atrás.",
+        "tipBq1": "Cada día cargado en los últimos 30 días, por día y marca.",
+        "tipBq2": "Las tablas se quedan en tu conjunto de datos todo el tiempo que las conserves; Ansvisor nunca las elimina.",
+        "tipBq3": "Un día fallido se vuelve a cargar en la próxima ejecución, hasta 7 días atrás.",
         "allBrands": "Todas las marcas",
         "brandFilter": "Marca",
         "brand": "Marca",
@@ -22835,30 +22872,46 @@
         "copyPath": "Copiar la ruta del archivo",
         "copied": "Ruta copiada",
         "retry": "Volver a escribir",
+        "retryBq": "Volver a cargar",
         "showOlder": "Mostrar días anteriores",
         "last30": "Últimos 30 días",
-        "none": "Aún no hay archivos. Los primeros se escriben tras el próximo seguimiento diario."
+        "none": "Aún no hay archivos. Los primeros se escriben tras el próximo seguimiento diario.",
+        "noneBq": "Aún no hay cargas. El primer día se carga tras el próximo seguimiento diario.",
+        "rows": "Filas",
+        "loaded": "cargado {time}",
+        "notLoaded": "sin cargar",
+        "statusLoaded": "Cargado",
+        "statusLoading": "Cargando…",
+        "copyQuery": "Copiar una consulta de este día",
+        "queryCopied": "Consulta copiada"
       },
       "footer": {
         "pause": "Pausar",
         "resume": "Reanudar",
         "disconnect": "Desconectar",
         "note": "Al desconectar no se escriben archivos nuevos. Los archivos de tu bucket se quedan.",
+        "noteBq": "Al desconectar se detienen las cargas nuevas. Tus tablas se quedan.",
         "confirmTitle": "¿Desconectar la exportación al almacén?",
         "confirmBody": "No se escribirán archivos nuevos. Los archivos que ya están en tu bucket se quedan ahí.",
+        "confirmBodyBq": "No se cargarán días nuevos. Las tablas que ya están en tu conjunto de datos se quedan ahí.",
         "confirm": "Desconectar",
         "cancel": "Cancelar"
       },
       "dialog": {
         "titleNew": "Envía tus datos a tu bucket",
+        "titleNewBq": "Envía tus datos a BigQuery",
         "titleEdit": "Editar la exportación a tu bucket",
+        "titleEditBq": "Edita tu exportación a BigQuery",
         "description": "El día de cada marca llega a tu bucket cada mañana como un archivo.",
+        "descriptionBq": "El día de cada marca se carga cada mañana en dos tablas de tu conjunto de datos.",
         "step1": "¿Adónde deben ir los archivos?",
+        "step1Bq": "¿Adónde deben ir los datos?",
         "s3": "Amazon S3",
         "s3Hint": "Para Snowflake, Redshift, Databricks",
         "gcs": "Google Cloud Storage",
         "gcsHint": "Para BigQuery, Snowflake, Databricks",
         "step2": "Deja que Ansvisor añada archivos",
+        "step2Bq": "Deja que Ansvisor cargue tablas",
         "s3Tip1": "Nunca pedimos una clave de acceso.",
         "s3Tip2": "Creas en tu cuenta de AWS un rol que solo nuestra cuenta puede usar, y solo con el External ID que se muestra aquí.",
         "s3Tip3": "Elimina el rol y perdemos el acceso al instante.",
@@ -22899,17 +22952,40 @@
         "picked": "{count, plural, one {# marca elegida} other {# marcas elegidas}}",
         "backfill": "Enviar también los últimos 30 días",
         "backfillTip": "Los días ya seguidos se escriben una vez, en la próxima hora, para que tu almacén empiece con historial.",
+        "backfillTipBq": "Los días ya seguidos se cargan una vez, en la próxima hora, para que tus tablas empiecen con historial.",
         "testIdle": "Envía primero un archivo de prueba para comprobar el acceso.",
         "testRunning": "Escribiendo un pequeño archivo de prueba…",
         "testOk": "Archivo de prueba escrito en {url}",
         "sendTest": "Enviar archivo de prueba",
         "cancel": "Cancelar",
         "save": "Guardar",
-        "start": "Iniciar exportación diaria"
+        "start": "Iniciar exportación diaria",
+        "bigquery": "Google BigQuery",
+        "bigqueryHint": "Directo a tablas, sin bucket",
+        "bqTip1": "Nunca pedimos un archivo de clave.",
+        "bqTip2": "Das a nuestra cuenta de servicio BigQuery Data Editor solo en este conjunto de datos.",
+        "bqTip3": "Antes de cada carga comprobamos que la etiqueta del conjunto de datos tiene el ID de este espacio de trabajo, para que ningún otro espacio de trabajo pueda escribir en él.",
+        "bqTip4": "Quita el rol y perdemos el acceso al instante.",
+        "project": "ID del proyecto",
+        "dataset": "ID del conjunto de datos",
+        "bqTablesHint": "Las tablas van a <mono>{answers}</mono> y <mono>{summary}</mono>.",
+        "bqStep1": "Crea un conjunto de datos en tu proyecto de Google Cloud: en <b>BigQuery › Studio</b>, abre el menú junto a <b>{project}</b> y elige <b>Create dataset</b>. Cualquier ubicación sirve.",
+        "bqStep1Project": "tu proyecto",
+        "bqStep2": "Abre <b>Details › Edit details</b> del conjunto de datos y añade la etiqueta <b>{label}</b> con el ID de este espacio de trabajo como valor:",
+        "bqStep2Why": "Solo el propietario del conjunto de datos puede añadir etiquetas, así que esto demuestra que es tuyo y que ningún otro espacio de trabajo puede escribir en él.",
+        "bqStep3": "Abre <b>Share › Manage permissions › Add principal</b>, pega nuestra cuenta de servicio y dale el rol <b>BigQuery Data Editor</b> en este conjunto de datos. Nada más: no se comparte ninguna clave ni contraseña.",
+        "bqCli": "¿Prefieres la línea de comandos?",
+        "bqCliBody": "Añade la etiqueta con la herramienta bq:",
+        "checkDataset": "Comprobar conjunto",
+        "checkIdle": "Comprueba primero el conjunto de datos para ver que el acceso funciona.",
+        "checkRunning": "Comprobando el conjunto de datos…",
+        "checkOk": "<b>Conjunto de datos listo</b>: tablas answers y summary creadas en <mono>{dataset}</mono>.",
+        "openBigQuery": "Abrir en BigQuery"
       },
       "pastDay": {
         "title": "Escribir un día pasado",
         "description": "Los archivos del día se vuelven a escribir, dentro de los últimos 30 días.",
+        "descriptionBq": "El día se vuelve a cargar, dentro de los últimos 30 días. Sus filas se reemplazan, nunca se duplican.",
         "day": "Día",
         "brand": "Marca",
         "allBrands": "Todas las marcas",
@@ -22927,8 +23003,10 @@
         "disconnected": "Exportación al almacén desconectada",
         "retrying": "Reintentando ahora",
         "queued": "{count, plural, one {# archivo se escribirá} other {# archivos se escribirán}} en los próximos minutos",
+        "queuedBq": "{count, plural, one {El día de # marca se cargará} other {Los días de # marcas se cargarán}} en los próximos minutos",
         "testOk": "Archivo de prueba escrito en {url}",
-        "failed": "Algo salió mal. Inténtalo de nuevo en un momento."
+        "failed": "Algo salió mal. Inténtalo de nuevo en un momento.",
+        "checkOk": "Conjunto de datos listo: {dataset}"
       }
     },
     "accountExport": {
@@ -25337,7 +25415,7 @@
         "indexnow": "Avisa a los buscadores cuando una página se publica.",
         "slack": "Pulse diario y alertas en un canal de Slack.",
         "hubspot": "Contactos, acuerdos e ingresos de las respuestas de IA.",
-        "warehouse-export": "Sus datos de visibilidad en IA en su propio bucket de S3 o GCS cada mañana."
+        "warehouse-export": "Cada mañana, el día de cada marca en su propio bucket de S3 o GCS, o directamente en BigQuery."
       },
       "builtIn": {
         "title": "Integradas",

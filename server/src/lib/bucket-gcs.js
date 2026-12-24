@@ -32,7 +32,11 @@ export function ownGcsKey(env = process.env) {
     try {
       const key = JSON.parse(text);
       if (typeof key?.client_email === 'string' && typeof key?.private_key === 'string') {
-        return { clientEmail: key.client_email, privateKey: key.private_key };
+        return {
+          clientEmail: key.client_email,
+          privateKey: key.private_key,
+          projectId: typeof key.project_id === 'string' ? key.project_id : null,
+        };
       }
     } catch {
       // Not this form; try the other.
@@ -41,14 +45,14 @@ export function ownGcsKey(env = process.env) {
   return null;
 }
 
-/** The signed JWT our service account trades for a token. */
-export function serviceAccountJwt(key, now = new Date()) {
+/** The signed JWT our service account trades for a token (Cloud Storage's scope, or another). */
+export function serviceAccountJwt(key, now = new Date(), scope = SCOPE) {
   const iat = Math.floor(now.getTime() / 1000);
   const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const claims = b64url(
     JSON.stringify({
       iss: key.clientEmail,
-      scope: SCOPE,
+      scope,
       aud: TOKEN_URL,
       iat,
       exp: iat + TOKEN_SECONDS,
@@ -61,18 +65,28 @@ export function serviceAccountJwt(key, now = new Date()) {
   return `${head}.${claims}.${signature}`;
 }
 
-let kept = null;
+/** The kept tokens, by scope. */
+const kept = new Map();
 
-/** Forget the kept token (tests). */
+/** Forget the kept tokens (tests, and a 401). */
 export const clearGcsToken = () => {
-  kept = null;
+  kept.clear();
 };
 
-/** An access token for our service account, kept until near its end. */
-export async function gcsToken({ fetchImpl = fetch, env = process.env, now = new Date() } = {}) {
+/**
+ * An access token for our service account with one scope (Cloud Storage's
+ * by default; BigQuery's for warehouse-bigquery.js), kept until near its end.
+ */
+export async function gcsToken({
+  fetchImpl = fetch,
+  env = process.env,
+  now = new Date(),
+  scope = SCOPE,
+} = {}) {
   const key = ownGcsKey(env);
   if (!key) throw new BucketError('not_configured');
-  if (kept && kept.email === key.clientEmail && kept.until > now.getTime()) return kept.token;
+  const held = kept.get(scope);
+  if (held && held.email === key.clientEmail && held.until > now.getTime()) return held.token;
   let res;
   try {
     res = await fetchImpl(TOKEN_URL, {
@@ -80,7 +94,7 @@ export async function gcsToken({ fetchImpl = fetch, env = process.env, now = new
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
         grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-        assertion: serviceAccountJwt(key, now),
+        assertion: serviceAccountJwt(key, now, scope),
       }).toString(),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
@@ -92,12 +106,12 @@ export async function gcsToken({ fetchImpl = fetch, env = process.env, now = new
     throw new BucketError('server_credentials', body.error ?? String(res.status));
   }
   const seconds = Number(body.expires_in) || TOKEN_SECONDS;
-  kept = {
+  kept.set(scope, {
     email: key.clientEmail,
     token: body.access_token,
     until: now.getTime() + seconds * 1000 - TOKEN_MARGIN_MS,
-  };
-  return kept.token;
+  });
+  return body.access_token;
 }
 
 /** The upload URL of a new file (never one that replaces a file). */

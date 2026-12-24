@@ -32,6 +32,7 @@ export const VISIBILITY_READS = [
   'lostPrompts',
   'lostAnswers',
   'dataHealth',
+  'repeatGaps',
   'filterOptions',
   'trackingWindow',
   'prompts',
@@ -106,6 +107,7 @@ export const getInsightsOpportunities =
 export const getLostPrompts = via<typeof lostPrompts.getLostPrompts>('lostPrompts');
 export const getLostAnswers = via<typeof lostPrompts.getLostAnswers>('lostAnswers');
 export const getDataHealth = via<typeof dataHealth.getDataHealth>('dataHealth');
+export const getRepeatGaps = via<typeof dataHealth.getRepeatGaps>('repeatGaps');
 export const getBrandFilterOptions = via<typeof tracking.getBrandFilterOptions>('filterOptions');
 export const getTrackingWindow = via<typeof tracking.getTrackingWindow>('trackingWindow');
 export const getBrandPrompts = via<typeof tracking.getBrandPrompts>('prompts');

@@ -27,6 +27,8 @@ export interface TrackingRun {
   waitingOverAnHour: number;
   missing: number;
   refused: number;
+  /** Empty cells answered the same day by the retry and catch-up (00692); absent before. */
+  caughtUp?: number;
   problem: boolean;
 }
 
@@ -73,6 +75,8 @@ export interface TrackingRuns {
       waiting: number;
       waitingOverAnHour: number;
       missing: number;
+      /** Answers the same-day retry and catch-up brought in; absent from an older API. */
+      caughtUp?: number;
     };
     zones: TrackingZone[];
   };

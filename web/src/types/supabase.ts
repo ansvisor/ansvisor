@@ -1115,6 +1115,155 @@ export type Database = {
           },
         ]
       }
+      brand_change_alert_settings: {
+        Row: {
+          brand_id: string
+          citation_share_points: number | null
+          competitors: boolean
+          created_at: string
+          enabled: boolean
+          last_checked_day: string | null
+          min_answers: number
+          negative_sentiment_points: number | null
+          organization_id: string
+          position_places: number | null
+          share_of_voice_points: number | null
+          updated_at: string
+          updated_by: string | null
+          visibility_points: number | null
+        }
+        Insert: {
+          brand_id: string
+          citation_share_points?: number | null
+          competitors?: boolean
+          created_at?: string
+          enabled?: boolean
+          last_checked_day?: string | null
+          min_answers?: number
+          negative_sentiment_points?: number | null
+          organization_id: string
+          position_places?: number | null
+          share_of_voice_points?: number | null
+          updated_at?: string
+          updated_by?: string | null
+          visibility_points?: number | null
+        }
+        Update: {
+          brand_id?: string
+          citation_share_points?: number | null
+          competitors?: boolean
+          created_at?: string
+          enabled?: boolean
+          last_checked_day?: string | null
+          min_answers?: number
+          negative_sentiment_points?: number | null
+          organization_id?: string
+          position_places?: number | null
+          share_of_voice_points?: number | null
+          updated_at?: string
+          updated_by?: string | null
+          visibility_points?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_change_alert_settings_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_change_alert_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_change_alert_settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brand_change_alerts: {
+        Row: {
+          baseline_answers: number
+          baseline_value: number
+          brand_id: string
+          change: number
+          competitor_id: string | null
+          created_at: string
+          current_answers: number
+          current_value: number
+          day: string
+          id: string
+          metric: string
+          notified_at: string | null
+          organization_id: string
+          platform: string
+          time_window: string
+        }
+        Insert: {
+          baseline_answers: number
+          baseline_value: number
+          brand_id: string
+          change: number
+          competitor_id?: string | null
+          created_at?: string
+          current_answers: number
+          current_value: number
+          day: string
+          id?: string
+          metric: string
+          notified_at?: string | null
+          organization_id: string
+          platform: string
+          time_window: string
+        }
+        Update: {
+          baseline_answers?: number
+          baseline_value?: number
+          brand_id?: string
+          change?: number
+          competitor_id?: string | null
+          created_at?: string
+          current_answers?: number
+          current_value?: number
+          day?: string
+          id?: string
+          metric?: string
+          notified_at?: string | null
+          organization_id?: string
+          platform?: string
+          time_window?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_change_alerts_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_change_alerts_competitor_id_fkey"
+            columns: ["competitor_id"]
+            isOneToOne: false
+            referencedRelation: "competitors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_change_alerts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brand_domains: {
         Row: {
           brand_id: string
@@ -10474,7 +10623,9 @@ export type Database = {
       warehouse_exports: {
         Row: {
           brand_ids: string[] | null
-          bucket: string
+          bq_dataset: string | null
+          bq_project: string | null
+          bucket: string | null
           created_at: string
           created_by: string | null
           failing_since: string | null
@@ -10494,7 +10645,9 @@ export type Database = {
         }
         Insert: {
           brand_ids?: string[] | null
-          bucket: string
+          bq_dataset?: string | null
+          bq_project?: string | null
+          bucket?: string | null
           created_at?: string
           created_by?: string | null
           failing_since?: string | null
@@ -10514,7 +10667,9 @@ export type Database = {
         }
         Update: {
           brand_ids?: string[] | null
-          bucket?: string
+          bq_dataset?: string | null
+          bq_project?: string | null
+          bucket?: string | null
           created_at?: string
           created_by?: string | null
           failing_since?: string | null
@@ -10976,12 +11131,35 @@ export type Database = {
           p_topic_id?: string
         }
         Returns: {
+          caught_up: number
           expected: number
           last_answer_at: string | null
           platform: string
           prompt_locations: number
           prompts: number
           received: number
+        }[]
+      }
+      brand_repeat_gaps: {
+        Args: {
+          p_brand_id: string
+          p_days?: number
+          p_intents?: string[]
+          p_known_cities?: string[]
+          p_limit?: number
+          p_min_days?: number
+          p_platform_models?: Json
+          p_region?: string
+          p_topic_id?: string
+        }
+        Returns: {
+          empty_days: number
+          last_day: string
+          no_overview_days: number
+          platform: string
+          prompt_id: string
+          prompt_text: string
+          reason: string
         }[]
       }
       brand_survey_answers: {

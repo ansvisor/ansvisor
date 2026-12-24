@@ -130,6 +130,14 @@ describe('TrackingHealthView', () => {
     expect(alert?.textContent).toContain('The balance it reported: 2.');
   });
 
+  it('says how many missing answers the same-day catch-up brought in (00692)', () => {
+    const h = health();
+    const runs = h.runs as Extract<TrackingHealth['runs'], { summary: unknown }>;
+    runs.summary.tasks = { ...runs.summary.tasks, missing: 46, caughtUp: 140 };
+    render(h);
+    expect(container.textContent).toContain('140 more caught up the same day');
+  });
+
   it('has no red line an hour after the last refusal', () => {
     render(health({ generatedAt: '2026-12-15T05:30:00.000Z' }));
     expect(container.textContent).not.toContain('refusing tasks for credits');

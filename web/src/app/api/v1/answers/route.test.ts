@@ -42,6 +42,7 @@ function answerRow(n: number) {
     mention_count: 2,
     mention_position: 1,
     mentioned_entity_count: 3,
+    citation_position: 2,
     competitor_mentions: [
       {
         competitor_id: COMPETITOR,
@@ -55,6 +56,13 @@ function answerRow(n: number) {
     ],
     visibility_score: 72.5,
     sentiment: 'positive',
+    search_queries: [
+      { query: ' best  running shoes 2026', source_platform: 'chatgpt' },
+      { query: 'Best running shoes 2026' },
+      { query: 'acme shoe review', engine: 'web' },
+      { bad: 1 },
+    ] as unknown[],
+    follow_up_questions: ['Which is lightest?', 'which is lightest?', ''] as unknown[] | null,
     prompts: { text: 'best running shoes' },
     brands: { organization_id: ORG },
   };
@@ -225,7 +233,7 @@ describe('GET /api/v1/answers: items', () => {
         { position: 1, url: 'https://a.example/x', title: 'A' },
         { position: 2, url: 'https://b.example/y', title: null },
       ],
-      brand: { mention_count: 2, position: 1, brands_named: 3 },
+      brand: { mention_count: 2, position: 1, brands_named: 3, citation_position: 2 },
       competitors: [
         {
           competitor_id: COMPETITOR,
@@ -239,8 +247,20 @@ describe('GET /api/v1/answers: items', () => {
       ],
       visibility_score: 72.5,
       sentiment: 'positive',
+      fan_outs: [
+        { query: 'best running shoes 2026', engine: null, source_platform: 'chatgpt' },
+        { query: 'acme shoe review', engine: 'web', source_platform: null },
+      ],
+      follow_up_questions: ['Which is lightest?'],
     });
     expect(body.sentiment_note).toBeUndefined();
+  });
+
+  it('gives empty lists for an answer without fan-outs or follow-ups', async () => {
+    answerRows = [{ ...answerRow(1), search_queries: [], follow_up_questions: null }];
+    const body = await (await get(`brand_id=${BRAND}`)).json();
+    expect(body.answers[0].fan_outs).toEqual([]);
+    expect(body.answers[0].follow_up_questions).toEqual([]);
   });
 
   it('numbers a day’s runs of a prompt on an engine, model and location, earlier pages included', async () => {
@@ -366,7 +386,7 @@ describe('GET /api/v1/answers: format=csv', () => {
     expect(res.headers.get('content-disposition')).toBe('attachment; filename="answers.csv"');
     const lines = (await res.text()).split('\n');
     expect(lines[0]).toBe(
-      'id,prompt.id,prompt.text,platform,model,region,created_at,run,brand.mention_count,brand.position,brand.brands_named,visibility_score,sentiment,response,citations,competitors',
+      'id,prompt.id,prompt.text,platform,model,region,created_at,run,brand.mention_count,brand.position,brand.brands_named,visibility_score,sentiment,response,citations,competitors,brand.citation_position,fan_outs,follow_up_questions',
     );
     expect(lines[1]).toContain('best running shoes');
 

@@ -17,7 +17,7 @@ import {
   getCitationGoogleVsAi,
 } from '@/lib/actions/citations';
 import { getCompetitors } from '@/lib/actions/competitor';
-import { getDataHealth } from '@/lib/actions/data-health';
+import { getDataHealth, getRepeatGaps } from '@/lib/actions/data-health';
 import { getLostAnswers, getLostPrompts } from '@/lib/actions/lost-prompts';
 import { getMentionsOverview, getMentionsPerception, listMentions } from '@/lib/actions/mentions';
 import {
@@ -73,6 +73,7 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   lostPrompts: getLostPrompts,
   lostAnswers: getLostAnswers,
   dataHealth: getDataHealth,
+  repeatGaps: getRepeatGaps,
   filterOptions: getBrandFilterOptions,
   trackingWindow: getTrackingWindow,
   prompts: getBrandPrompts,

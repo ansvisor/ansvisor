@@ -60,6 +60,28 @@ vi.mock('@/lib/actions/visibility-alerts', () => ({
   },
 }));
 
+vi.mock('@/lib/actions/change-alerts', async () => {
+  const { DEFAULT_CHANGE_ALERTS } = await import('@/lib/change-alerts');
+  return {
+    getChangeAlerts: async () => ({
+      canEdit: true,
+      brands: [
+        {
+          brandId: 'b1',
+          brandName: 'Acme',
+          competitorCount: 2,
+          settings: DEFAULT_CHANGE_ALERTS,
+          lastCheckedDay: null,
+          recentChanges: 0,
+        },
+      ],
+    }),
+    saveChangeAlerts: async () => {
+      throw new Error('not in these tests');
+    },
+  };
+});
+
 const { NotificationsSection } = await import('./notifications-section');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -154,6 +176,7 @@ describe('NotificationsSection', () => {
     ]);
     expect(container.textContent).toContain('Your e-mails');
     expect(container.textContent).toContain('Visibility score alerts');
+    expect(container.querySelector('#change-alerts')).not.toBeNull();
     expect(container.textContent).toContain('Send to people outside the workspace');
     // The alert's own e-mail sits under Brand Visibility, on until turned off.
     expect(container.querySelector('[aria-label="Visibility score alert"]')?.textContent).toContain(
@@ -177,6 +200,7 @@ describe('NotificationsSection', () => {
     expect(groupHeadings()).toContain('Free trial');
     expect(container.textContent).not.toContain('Send to people outside the workspace');
     expect(container.textContent).not.toContain('Visibility score alerts');
+    expect(container.querySelector('#change-alerts')).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -184,6 +208,7 @@ describe('NotificationsSection', () => {
     role = 'manager';
     await render();
     expect(container.textContent).toContain('Visibility score alerts');
+    expect(container.querySelector('#change-alerts')).not.toBeNull();
     expect(container.textContent).not.toContain('Send to people outside the workspace');
   });
 

@@ -165,6 +165,40 @@ describe('brandRuns', () => {
     expect(NOW - Date.parse(by.b3.dueAt)).toBeGreaterThan(LATE_AFTER_MS);
   });
 
+  it('counts what the same-day catch-up brought in as answered, not missing', () => {
+    const [row] = brandRuns({
+      brands: [brands[0]],
+      now: NOW,
+      pending: [],
+      caughtUp: [
+        { brand_id: 'b1', platform: 'gemini-web', day: '2026-12-15', caught_up: '6' },
+        // Yesterday's, and another brand's: not this run's.
+        { brand_id: 'b1', platform: 'gemini-web', day: '2026-12-14', caught_up: 9 },
+        { brand_id: 'b2', platform: 'gemini-web', day: '2026-12-15', caught_up: 9 },
+      ],
+      jobs: [job('b1', { result: { plannedTasks: 100, resultCount: 90, refusedTasks: 8 } })],
+    });
+    expect(row).toMatchObject({ status: 'done', caughtUp: 6, missing: 4 });
+    expect(summarizeRuns([row]).tasks).toMatchObject({ missing: 4, caughtUp: 6 });
+  });
+
+  it('reads the day’s run, not a later catch-up of its empty cells', () => {
+    const [row] = brandRuns({
+      brands: [brands[1]],
+      now: NOW,
+      pending: [],
+      jobs: [
+        job('b2', { status: 'active', completed_at: null, progress: { current: 5, total: 50 } }),
+        job('b2', {
+          created_at: '2026-12-15T05:00:00Z',
+          data: { catchUp: { kind: 'day' } },
+          result: { plannedTasks: 3, resultCount: 3 },
+        }),
+      ],
+    });
+    expect(row).toMatchObject({ status: 'running', planned: 50 });
+  });
+
   it('a run not yet LATE_AFTER_MS old is only queued', () => {
     const early = Date.parse('2026-12-15T03:00:00Z');
     const [row] = brandRuns({

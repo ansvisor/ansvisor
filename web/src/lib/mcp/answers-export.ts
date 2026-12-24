@@ -6,7 +6,8 @@ import { SENTIMENT_OFF_NOTE, isMentionSentiment } from './mentions';
 import type { MentionSentiment } from '@/lib/mentions-list';
 
 /**
- * GET /api/v1/answers: every stored AI answer of a brand, in full, for
+ * GET /api/v1/answers (and MCP's list_answers): every stored AI answer of a
+ * brand, in full (text, citations, sentiment, fan-outs, ChatGPT follow-ups), for
  * moving them into the customer's own systems. Cursor-paged in a stable
  * order (created_at, id, oldest first), so a client walks a period page by
  * page and new answers come after the last one it read.
@@ -18,6 +19,9 @@ import type { MentionSentiment } from '@/lib/mentions-list';
 
 export const ANSWERS_DEFAULT_LIMIT = 100;
 export const ANSWERS_MAX_LIMIT = 500;
+/** MCP's list_answers reads fewer at a time: each page goes into a model's context. */
+export const MCP_ANSWERS_DEFAULT_LIMIT = 20;
+export const MCP_ANSWERS_MAX_LIMIT = 100;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -100,6 +104,15 @@ export interface AnswerCompetitor {
   sentiment_reason: string | null;
 }
 
+/** A web search the AI platform ran to build the answer (prompt_results.search_queries). */
+export interface AnswerFanOut {
+  query: string;
+  /** The platform's own label for the search, where it gives one (Perplexity). */
+  engine: string | null;
+  /** The engine that ran it. */
+  source_platform: string | null;
+}
+
 export interface AnswerItem {
   id: string;
   prompt: { id: string; text: string | null };
@@ -122,11 +135,17 @@ export interface AnswerItem {
     position: number | null;
     /** How many brands the answer names, the brand and its competitors included. */
     brands_named: number | null;
+    /** Where the brand's site first appears among the answer's sources: 1 is first; null when not cited. */
+    citation_position: number | null;
   };
   competitors: AnswerCompetitor[];
   visibility_score: number;
   /** Null when the brand's sentiment analysis is off. */
   sentiment: MentionSentiment | null;
+  /** The web searches the platform ran for the answer, each once, in order; empty where it shows none. */
+  fan_outs: AnswerFanOut[];
+  /** The follow-up questions ChatGPT suggested after the answer; empty for other platforms. */
+  follow_up_questions: string[];
 }
 
 export interface AnswersPage {
@@ -149,7 +168,10 @@ interface AnswerRow {
   mention_count: number | null;
   mention_position: number | null;
   mentioned_entity_count: number | null;
+  citation_position: number | null;
   competitor_mentions: unknown;
+  search_queries: unknown;
+  follow_up_questions: unknown;
   visibility_score: number | string | null;
   sentiment: string | null;
   prompts: { text?: string | null } | null;
@@ -189,6 +211,48 @@ export function citationsOf(stored: unknown): AnswerCitation[] {
       url: c.url as string,
       title: typeof c.title === 'string' && c.title ? c.title : null,
     }));
+}
+
+const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/**
+ * The searches an engine ran for an answer, each once (case and spacing
+ * ignored), in order: as the warehouse files give them.
+ */
+export function fanOutsOf(stored: unknown): AnswerFanOut[] {
+  if (!Array.isArray(stored)) return [];
+  const seen = new Set<string>();
+  const out: AnswerFanOut[] = [];
+  for (const item of stored as Record<string, unknown>[]) {
+    const query = typeof item?.query === 'string' ? oneLine(item.query) : '';
+    const key = query.toLowerCase();
+    if (!query || seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      query,
+      engine: typeof item.engine === 'string' && item.engine ? item.engine : null,
+      source_platform:
+        typeof item.source_platform === 'string' && item.source_platform
+          ? item.source_platform
+          : null,
+    });
+  }
+  return out;
+}
+
+/** ChatGPT's suggested follow-up questions, each once, in order. */
+export function followUpsOf(stored: unknown): string[] {
+  if (!Array.isArray(stored)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const text of stored) {
+    const question = typeof text === 'string' ? oneLine(text) : '';
+    const key = question.toLowerCase();
+    if (!question || seen.has(key)) continue;
+    seen.add(key);
+    out.push(question);
+  }
+  return out;
 }
 
 /** The competitors an answer names or cites, by their current name, in the order it names them. */
@@ -328,8 +392,8 @@ export async function listAnswersFor(
     .from('prompt_results')
     .select(
       'id, prompt_id, created_at, platform, model_used, region, response, citations, ' +
-        'mention_count, mention_position, mentioned_entity_count, competitor_mentions, ' +
-        'visibility_score, sentiment, ' +
+        'mention_count, mention_position, mentioned_entity_count, citation_position, ' +
+        'competitor_mentions, visibility_score, sentiment, search_queries, follow_up_questions, ' +
         'prompts!prompt_results_prompt_id_fkey(text), ' +
         'brands!prompt_results_brand_id_fkey!inner(organization_id)',
     )
@@ -391,10 +455,13 @@ export async function listAnswersFor(
         mention_count: row.mention_count ?? 0,
         position: row.mention_position,
         brands_named: row.mentioned_entity_count,
+        citation_position: row.citation_position ?? null,
       },
       competitors: competitorsOf(row.competitor_mentions, names, sentimentOn),
       visibility_score: count(row.visibility_score),
       sentiment: sentimentOn && isMentionSentiment(row.sentiment) ? row.sentiment : null,
+      fan_outs: fanOutsOf(row.search_queries),
+      follow_up_questions: followUpsOf(row.follow_up_questions),
     })),
     next_cursor: nextCursor,
     ...(sentimentOn ? {} : { sentiment_note: SENTIMENT_OFF_NOTE }),

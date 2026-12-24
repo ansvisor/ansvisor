@@ -1,17 +1,18 @@
 /**
  * Settings › Integrations › Data warehouse export (00645, scale plan PR 18,
- * Enterprise): what the panel and its server actions share. The API writes
- * the files (server/src/lib/warehouse-export-worker.js); its rules are
+ * Enterprise; BigQuery 00690): what the panel and its server actions share.
+ * The API writes the files and loads the tables
+ * (server/src/lib/warehouse-export-worker.js); its rules are
  * mirrored here only as far as the panel shows them. Plain module: a
  * 'use server' file exports async functions only.
  */
 
-export type WarehouseProvider = 's3' | 'gcs';
+export type WarehouseProvider = 's3' | 'gcs' | 'bigquery';
 export type WarehouseFormat = 'ndjson' | 'csv';
 export type WarehouseStatus = 'active' | 'paused' | 'failed';
 export type WarehouseFileStatus = 'queued' | 'writing' | 'written' | 'empty' | 'failed';
 
-export const WAREHOUSE_PROVIDERS = ['s3', 'gcs'] as const;
+export const WAREHOUSE_PROVIDERS = ['s3', 'gcs', 'bigquery'] as const;
 export const WAREHOUSE_FORMATS = ['ndjson', 'csv'] as const;
 
 /** The days written once on connect, when the box is ticked. */
@@ -49,13 +50,32 @@ export const WAREHOUSE_ERROR_CODES = [
   'write_failed',
   'read_failed',
   'bucket_not_verified',
+  'dataset_not_found',
+  'dataset_not_verified',
+  'load_failed',
   'provider',
   'bucket',
   'prefix',
   'region',
   'role_arn',
+  'project',
+  'dataset',
 ] as const;
 export type WarehouseErrorCode = (typeof WAREHOUSE_ERROR_CODES)[number];
+
+/** The codes BigQuery words its own way: tables are loaded, not files written. */
+const WAREHOUSE_BQ_WORDED = ['write_denied', 'unreachable', 'write_failed'] as const;
+type BigQueryWorded = (typeof WAREHOUSE_BQ_WORDED)[number];
+
+/** A failure's message key under settings.warehouseExport, for the connection's provider. */
+export function warehouseErrorKey(
+  code: WarehouseErrorCode,
+  provider: WarehouseProvider,
+): `errors.${WarehouseErrorCode}` | `errorsBigQuery.${BigQueryWorded}` {
+  return provider === 'bigquery' && (WAREHOUSE_BQ_WORDED as readonly string[]).includes(code)
+    ? `errorsBigQuery.${code as BigQueryWorded}`
+    : `errors.${code}`;
+}
 
 /** A code as the panel knows it; anything else reads as a write that failed. */
 export const warehouseErrorOf = (code: string | null | undefined): WarehouseErrorCode =>
@@ -107,11 +127,49 @@ export function warehouseBucketUrl(c: {
   return `${scheme}://${c.bucket}/${c.prefix ? `${c.prefix}/` : ''}`;
 }
 
-/** Where the files go, as the panel shows it: gs://bucket/folder/ansvisor-{workspace}/ on GCS. */
+/**
+ * Where the data goes, as the panel shows it: gs://bucket/folder/ansvisor-{workspace}/
+ * on GCS, project.dataset on BigQuery.
+ */
 export const warehouseWriteUrl = (
-  c: { provider: WarehouseProvider; bucket: string; prefix: string },
+  c: {
+    provider: WarehouseProvider;
+    bucket: string;
+    prefix: string;
+    project?: string | null;
+    dataset?: string | null;
+  },
   organizationId: string,
-) => warehouseBucketUrl({ ...c, prefix: warehouseWritePrefix(c, organizationId) });
+) =>
+  c.provider === 'bigquery'
+    ? `${c.project ?? ''}.${c.dataset ?? ''}`
+    : warehouseBucketUrl({ ...c, prefix: warehouseWritePrefix(c, organizationId) });
+
+/** The label that proves a BigQuery dataset is the workspace's (server WORKSPACE_LABEL). */
+export const WAREHOUSE_BQ_LABEL = 'ansvisor_workspace';
+/** The tables loaded into the dataset (server warehouse-bigquery.js). */
+export const WAREHOUSE_BQ_TABLES = ['answers', 'summary'] as const;
+
+/** The dataset in the Google Cloud console (server datasetUrl). */
+export const warehouseBigQueryUrl = (project: string, dataset: string) =>
+  `https://console.cloud.google.com/bigquery?project=${encodeURIComponent(project)}` +
+  `&ws=!1m4!1m3!3m2!1s${encodeURIComponent(project)}!2s${encodeURIComponent(dataset)}`;
+
+/** The bq command that adds the workspace's label to the dataset. */
+export const warehouseBigQueryLabelCommand = (
+  organizationId: string,
+  project: string,
+  dataset: string,
+) => `bq update --set_label ${WAREHOUSE_BQ_LABEL}:${organizationId} ${project}:${dataset}`;
+
+/** A query for one brand's day in the answers table, as the loads list copies it. */
+export const warehouseBigQueryDayQuery = (c: {
+  project: string;
+  dataset: string;
+  day: string;
+  brandId: string;
+}) =>
+  `SELECT * FROM \`${c.project}.${c.dataset}.answers\` WHERE day = '${c.day}' AND brand_id = '${c.brandId}'`;
 
 const slugOf = (slug: string) =>
   slug
@@ -140,6 +198,9 @@ const BUCKET = /^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$/;
 const REGION = /^[a-z]{2}(-[a-z]+)+-[0-9]$/;
 const ROLE_ARN = /^arn:aws[a-z-]*:iam::[0-9]{12}:role\/[A-Za-z0-9+=,.@_/-]{1,512}$/;
 const PREFIX = /^[A-Za-z0-9._=/-]{0,200}$/;
+/** Server BQ_PROJECT / BQ_DATASET. */
+const BQ_PROJECT = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
+const BQ_DATASET = /^[A-Za-z0-9_]{1,1024}$/;
 
 export interface WarehouseConnectionInput {
   provider: WarehouseProvider;
@@ -147,12 +208,22 @@ export interface WarehouseConnectionInput {
   prefix: string;
   region?: string;
   roleArn?: string;
+  /** BigQuery: the project and dataset; no bucket. */
+  project?: string;
+  dataset?: string;
 }
 
 /** The dialog's fields, checked as the server checks them (server checkConnection). */
 export function checkWarehouseConnection(
   raw: WarehouseConnectionInput,
 ): { ok: true; value: WarehouseConnectionInput } | { ok: false; error: WarehouseErrorCode } {
+  if (raw.provider === 'bigquery') {
+    const project = (raw.project ?? '').trim();
+    if (!BQ_PROJECT.test(project)) return { ok: false, error: 'project' };
+    const dataset = (raw.dataset ?? '').trim();
+    if (!BQ_DATASET.test(dataset)) return { ok: false, error: 'dataset' };
+    return { ok: true, value: { provider: 'bigquery', bucket: '', prefix: '', project, dataset } };
+  }
   const bucket = raw.bucket.trim();
   if (!BUCKET.test(bucket) || bucket.includes('..')) return { ok: false, error: 'bucket' };
   const prefix = cleanWarehousePrefix(raw.prefix);
@@ -183,6 +254,9 @@ export interface WarehouseConnection {
   prefix: string;
   region: string | null;
   roleArn: string | null;
+  /** BigQuery only. */
+  project: string | null;
+  dataset: string | null;
   format: WarehouseFormat;
   /** Null: every brand, new ones too. */
   brandIds: string[] | null;
@@ -205,6 +279,8 @@ export interface WarehouseExportView {
   /** Who customers give access to; null until the API server is set up for one. */
   awsAccountId: string | null;
   gcsServiceAccount: string | null;
+  /** The same Google account, once the server has a project for BigQuery's jobs. */
+  bigqueryServiceAccount: string | null;
   brands: WarehouseBrand[];
   connection: WarehouseConnection | null;
   files: WarehouseFile[];

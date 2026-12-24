@@ -169,9 +169,13 @@ export function summarizeProvider(days, settings, now) {
 /**
  * One row per brand that tracks daily: its current run and how far it got.
  *
- * @param {{ jobs: Array<object>, brands: Array<object>, pending: Array<object>, now: number, zoned?: boolean }} input
+ * `caughtUp`: the empty cells answered the same day after all, by brand,
+ * platform and UTC day (00692 tracking_caught_up_by_brand): the same-day
+ * retry and catch-up. They count as answered, not missing.
+ *
+ * @param {{ jobs: Array<object>, brands: Array<object>, pending: Array<object>, caughtUp?: Array<object>, now: number, zoned?: boolean }} input
  */
-export function brandRuns({ jobs, brands, pending, now, zoned = true }) {
+export function brandRuns({ jobs, brands, pending, caughtUp = [], now, zoned = true }) {
   const pendingOf = new Map(
     pending.map((p) => [
       p.brand_id,
@@ -180,7 +184,9 @@ export function brandRuns({ jobs, brands, pending, now, zoned = true }) {
   );
   const jobsOf = new Map();
   for (const job of jobs) {
-    if (job.data?.immediate === true) continue;
+    // Not the day's run: one started by hand, or a same-day catch-up of its
+    // empty cells (tracking-catch-up.js), which would hide how the run went.
+    if (job.data?.immediate === true || job.data?.catchUp) continue;
     const list = jobsOf.get(job.brand_id) ?? [];
     list.push(job);
     jobsOf.set(job.brand_id, list);
@@ -197,6 +203,11 @@ export function brandRuns({ jobs, brands, pending, now, zoned = true }) {
       .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
     const { waiting, overAnHour } = pendingOf.get(brand.id) ?? { waiting: 0, overAnHour: 0 };
     const overdue = now - start.getTime() > LATE_AFTER_MS;
+    // The cycle's UTC day(s): a zoned run may start the UTC day before.
+    const fromDay = utcDay(start);
+    const recovered = caughtUp
+      .filter((c) => c.brand_id === brand.id && String(c.day) >= fromDay)
+      .reduce((n, c) => n + (Number(c.caught_up) || 0), 0);
 
     let status;
     let planned = null;
@@ -218,8 +229,8 @@ export function brandRuns({ jobs, brands, pending, now, zoned = true }) {
     }
     const missing =
       status === 'done' && planned != null && answered != null
-        ? Math.max(planned - answered - waiting, 0)
-        : refused;
+        ? Math.max(planned - answered - recovered - waiting, 0)
+        : Math.max(refused - recovered, 0);
     const late = (status === 'running' || status === 'queued') && overdue;
 
     rows.push({
@@ -238,6 +249,7 @@ export function brandRuns({ jobs, brands, pending, now, zoned = true }) {
       waitingOverAnHour: overAnHour,
       missing,
       refused,
+      caughtUp: recovered,
       problem: status === 'not_started' || status === 'failed' || late || missing > 0,
     });
   }
@@ -285,6 +297,7 @@ export function summarizeRuns(rows) {
       waiting: sum('waiting'),
       waitingOverAnHour: sum('waitingOverAnHour'),
       missing: sum('missing'),
+      caughtUp: sum('caughtUp'),
     },
     zones: [...zones.values()]
       .map((z) => ({
@@ -432,10 +445,18 @@ async function readRuns(now) {
     'tracking_pending_by_brand',
   );
   if (pendingError) throw new Error(pendingError.message);
+  // Answers the same-day retry and catch-up brought in (00692). Before the
+  // migration, or when unreadable, none: the counts are as before.
+  const { data: caughtUp, error: caughtError } = await supabaseAdmin.rpc(
+    'tracking_caught_up_by_brand',
+    { p_since: utcDay(now - 2 * DAY_MS) },
+  );
+  if (caughtError) logger.warn({ err: caughtError }, '[tracking-health] caught-up counts unread');
   const rows = brandRuns({
     jobs: jobs ?? [],
     brands,
     pending: pending ?? [],
+    caughtUp: caughtUp ?? [],
     now,
     zoned: isCloud(),
   });
