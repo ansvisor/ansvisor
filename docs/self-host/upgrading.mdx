@@ -17,6 +17,10 @@ That's it for most releases. Behind the scenes:
 - `restart: unless-stopped` ensures containers come back up automatically
 - Migrations under `supabase/migrations/` are forward-only — re-running `supabase db push` is idempotent
 
+<Note>
+From the release after 0.5.0 the server image runs as a non-root user and no image contains your `.env` files. With Docker Compose nothing changes: `env_file` still passes `web/.env` and `server/.env` to the containers. If you run the images another way, pass the env variables to the container (for example `docker run --env-file server/.env`). See [What's in the images](/self-host/docker-compose#whats-in-the-images).
+</Note>
+
 ## When migrations are involved
 
 If the release introduces new SQL migrations:
