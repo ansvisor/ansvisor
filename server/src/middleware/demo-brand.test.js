@@ -149,6 +149,12 @@ describe('refuseDemoBrandWrites', () => {
     expectPassed(await exportFrom(REAL), 'real brand');
   });
 
+  it('allows a Google Docs send only for a non-demo brand', async () => {
+    const send = (brandId) => run({ path: `/integrations/google-docs/brands/${brandId}/doc` });
+    expectRefused(await send(DEMO), 'demo brand');
+    expectPassed(await send(REAL), 'real brand');
+  });
+
   it("refuses a write on a demo brand's row, through its brand", async () => {
     expectRefused(
       await run({ path: `/content-drafts/${DEMO_DRAFT}/publish` }),

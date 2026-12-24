@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – 콘텐츠 기회"
     }
   },
+  "docs": {
+    "name": "Google Docs",
+    "description": "브리프와 초안을 새 문서로 내 드라이브에 보내기 위한 본인의 Google 계정입니다. 본인만 사용할 수 있습니다.",
+    "access": "Ansvisor는 사용자를 위해 만든 문서만 볼 수 있으며, 다른 파일은 절대 보지 않습니다.",
+    "disconnectDescription": "Google 계정은 내 Docs 전송에서만 제거됩니다. 팀원의 계정은 그대로 유지됩니다. 언제든지 다시 연결할 수 있습니다.",
+    "send": "Google Docs로 보내기",
+    "sending": "보내는 중…",
+    "connect": "Google Docs 연결",
+    "copyInstead": "대신 복사",
+    "hintConnect": "Google 계정을 한 번 연결하면 보낼 때마다 드라이브에 새 문서가 만들어집니다. 또는 복사한 다음 새 Google 문서에 붙여넣으세요.",
+    "hintConnected": "Word 파일과 같은 제목, 목록, 링크, 표, 이미지가 담긴 새 문서가 드라이브에 만들어집니다. 보낼 때마다 새 문서가 만들어지며 덮어쓰지 않습니다.",
+    "lastSent": "마지막 전송 {date}",
+    "open": "열기",
+    "sent": "“{title}”이(가) 드라이브에 있습니다.",
+    "openInDocs": "Google Docs에서 열기",
+    "sendAgain": "다시 보내기",
+    "close": "닫기",
+    "failed": "Google Docs로 보내지 못했습니다. 설정 › 연동에서 Google Docs 연결을 확인한 후 다시 시도하세요.",
+    "briefSent": "브리프를 Google Docs로 보냈습니다",
+    "briefTitle": "브리프 – {title}",
+    "untitled": "제목 없음"
+  },
   "apiFailure": {
     "session": "세션이 만료되었습니다. 다시 로그인해 주세요.",
     "workspace": "이 브랜드는 워크스페이스에 없습니다. 보유한 브랜드 중 하나로 전환해 주세요.",
@@ -25453,7 +25475,6 @@
           "google-cloud-cdn": "CDN 로그에서 확인하는 AI 봇 방문.",
           "wordpress-plugin": "사이트가 기록한 AI 봇 방문.",
           "google-sheets": "Prompt, 인용, 기회를 내보내기.",
-          "google-docs": "브리프나 초안을 Google Docs로 보내기.",
           "notion": "브리프나 초안을 Notion으로 보내기.",
           "zapier": "Ansvisor를 수천 개의 앱과 연결."
         }

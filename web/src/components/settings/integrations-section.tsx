@@ -249,6 +249,7 @@ const STATIC_KEYS = new Set([
   'google-search-console',
   'google-analytics',
   'google-sheets',
+  'google-docs',
   'chatgpt-business-hub',
   'merchant-center',
   CATALOG_PART,
@@ -265,6 +266,7 @@ export function IntegrationsSection() {
   const t = useTranslations('settings');
   const tCards = useTranslations('settings.integrationCards');
   const sheets = useTranslations('sheets');
+  const docs = useTranslations('docs');
   const tWarehouse = useTranslations('settings.warehouseExport');
   const tCatalog = useTranslations('settings.catalog');
   const { isDemo } = useDemoBrand();
@@ -434,6 +436,13 @@ export function IntegrationsSection() {
       category: 'workflow',
       description: sheets('description'),
       mark: <IntegrationMark name={sheets('name')} {...integrationLogo('google-sheets')} />,
+    },
+    {
+      key: 'google-docs',
+      name: docs('name'),
+      category: 'workflow',
+      description: docs('description'),
+      mark: <IntegrationMark name={docs('name')} {...integrationLogo('google-docs')} />,
     },
     ...(businessHub.enabled
       ? [
@@ -905,6 +914,20 @@ export function IntegrationsSection() {
                 authConfigEnv="COMPOSIO_SHEETS_AUTH_CONFIG_ID"
                 disconnectDescription={sheets('disconnectDescription')}
               />
+            </Panel>
+
+            <Panel keys={['google-docs']} showing={showing}>
+              <IntegrationCard
+                reportKey="google-docs"
+                provider="google-docs"
+                label={docs('name')}
+                description={docs('description')}
+                icon={<IntegrationMark name={docs('name')} {...integrationLogo('google-docs')} />}
+                authConfigEnv="COMPOSIO_DOCS_AUTH_CONFIG_ID"
+                disconnectDescription={docs('disconnectDescription')}
+              >
+                <p className="text-xs text-muted-foreground">{docs('access')}</p>
+              </IntegrationCard>
             </Panel>
 
             {/* Which Google account each brand uses: changed in the brand's own settings. */}

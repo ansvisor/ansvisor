@@ -4807,6 +4807,7 @@ export function DraftEditor({
         <ExportDialog
           onClose={() => setExportOpen(null)}
           draftId={draft.id}
+          brandId={draft.brandId}
           title={title}
           html={exportOpen.html}
           isNew={draft.method === 'create'}

@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – Contentkansen"
     }
   },
+  "docs": {
+    "name": "Google Docs",
+    "description": "Je eigen Google-account, om briefs en concepten als nieuwe Docs naar je Drive te sturen. Alleen jij kunt het gebruiken.",
+    "access": "Ansvisor ziet alleen de Docs die het voor je maakt, nooit je andere bestanden.",
+    "disconnectDescription": "Je Google-account wordt alleen uit je Docs-verzendingen verwijderd. Teamgenoten houden het hunne. Je kunt het altijd opnieuw koppelen.",
+    "send": "Naar Google Docs sturen",
+    "sending": "Bezig met verzenden…",
+    "connect": "Google Docs koppelen",
+    "copyInstead": "In plaats daarvan kopiëren",
+    "hintConnect": "Koppel je Google-account één keer, daarna maakt elke verzending een nieuw Doc in je Drive. Of kopieer en plak in een nieuw Google Doc.",
+    "hintConnected": "Een nieuw Doc in je Drive, met dezelfde koppen, lijsten, links, tabellen en afbeeldingen als het Word-bestand. Elke verzending maakt een nieuw Doc: geen enkel wordt overschreven.",
+    "lastSent": "Laatst verzonden {date}",
+    "open": "Openen",
+    "sent": "“{title}” staat in je Drive.",
+    "openInDocs": "Openen in Google Docs",
+    "sendAgain": "Opnieuw sturen",
+    "close": "Sluiten",
+    "failed": "Verzenden naar Google Docs is mislukt. Controleer je Google Docs-koppeling in Instellingen › Integraties en probeer het opnieuw.",
+    "briefSent": "Brief naar Google Docs gestuurd",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Zonder titel"
+  },
   "apiFailure": {
     "session": "Uw sessie is verlopen. Meld u opnieuw aan.",
     "workspace": "Dit merk bevindt zich niet in uw workspace. Schakel over naar een van uw merken.",
@@ -25478,7 +25500,6 @@
           "google-cloud-cdn": "AI-botbezoeken uit uw CDN-logs.",
           "wordpress-plugin": "AI-botbezoeken gelogd door uw site.",
           "google-sheets": "Exporteer Prompts, citaten en kansen.",
-          "google-docs": "Stuur een briefing of concept naar Google Docs.",
           "notion": "Stuur een briefing of concept naar Notion.",
           "zapier": "Koppel Ansvisor aan duizenden apps."
         }

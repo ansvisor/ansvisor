@@ -2,6 +2,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
   draftBlocks,
+  draftDocBlocks,
   draftDocx,
   draftExportBlob,
   draftExportFileName,
@@ -499,5 +500,35 @@ describe('the Library’s Export', () => {
   it('names a white label kit’s company as the Word file’s author', async () => {
     const files = unzipSync(await read(await libraryDocx([item()], 'Acme Agency')));
     expect(strFromU8(files['docProps/core.xml'])).toContain('<dc:creator>Acme Agency</dc:creator>');
+  });
+});
+
+describe('draftDocBlocks (Send to Google Docs, #2173)', () => {
+  it('holds what the Word file does: the page fields first, then the page, no HTML block left', () => {
+    const blocks = draftDocBlocks('Shirts', '<h2>Picks</h2>' + GRID, {
+      table: { note: 'Page fields', rows: [['Slug', 'shirts']] },
+      front: {},
+      head: { title: '', description: '', author: '' },
+    });
+    expect(blocks.slice(0, 3)).toEqual([
+      { kind: 'paragraph', runs: [{ text: 'Page fields', italics: true }] },
+      {
+        kind: 'table',
+        rows: [{ header: false, cells: [[{ text: 'Slug', bold: true }], [{ text: 'shirts' }]] }],
+      },
+      { kind: 'heading', level: 1, runs: [{ text: 'Shirts' }] },
+    ]);
+    expect(blocks.some((b) => (b as { kind: string }).kind === 'html')).toBe(false);
+    // The product grid's cards, as Word writes them: a table, each image over its name.
+    const cards = blocks.at(-1)!;
+    expect(cards.kind).toBe('table');
+    expect(JSON.stringify(cards)).toContain('https://shop.example/a.png');
+    expect(JSON.stringify(cards)).toContain('Shirt B');
+  });
+
+  it('is the page alone without page fields', () => {
+    expect(draftDocBlocks('', '<p>Hi</p>')).toEqual([
+      { kind: 'paragraph', runs: [{ text: 'Hi' }] },
+    ]);
   });
 });
