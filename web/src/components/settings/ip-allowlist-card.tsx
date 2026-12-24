@@ -38,7 +38,7 @@ const AMBER =
 
 /**
  * Settings › Team & access › Sign-in & security: the workspace's IP
- * allowlist (00679, #3491; the approved mockup, 2026-12-23). The list with
+ * allowlist (00684, #3491; the approved mockup, 2026-12-23). The list with
  * a label per entry, the address this browser comes from, and the switch
  * that turns the list on once that address is in it. Admins only.
  */

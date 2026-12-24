@@ -4,7 +4,7 @@ import { matchingRange } from './cidr';
 
 /**
  * Whether a signed-in request may reach a workspace from where it comes
- * (the IP allowlist, 00679, #3491). The web proxy (pages, server actions,
+ * (the IP allowlist, 00684, #3491). The web proxy (pages, server actions,
  * the app's own /api routes) and the Public API / MCP auth (lib/mcp-auth.ts)
  * ask here.
  *

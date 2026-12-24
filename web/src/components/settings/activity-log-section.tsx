@@ -39,6 +39,7 @@ import {
 } from '@/lib/actions/activity-log';
 import { ACTIVITY_AREAS, type ActivityArea } from '@/lib/activity-log/actions';
 import { useActivityDescription, type ActivityDescription } from './activity-log-description';
+import { LogStreamCard } from './log-stream-card';
 
 const ALL = 'all';
 
@@ -83,6 +84,16 @@ export function filtersOf(
  * locked, with the way to sales; anyone but an Admin is told it is theirs.
  */
 export function ActivityLogSection() {
+  return (
+    <div className="space-y-6">
+      {/* Stream to your SIEM (00681, #3488): Admins send the log on as it is written. */}
+      <LogStreamCard />
+      <ActivityLogCard />
+    </div>
+  );
+}
+
+function ActivityLogCard() {
   const t = useTranslations('settings.activityLog');
   const tCommon = useTranslations('common');
   const describe = useActivityDescription();

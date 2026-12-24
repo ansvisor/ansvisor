@@ -22,6 +22,10 @@ import {
 } from '@/lib/api-failure';
 import { NO_TOPICS, NO_TOPICS_MESSAGE } from '@/lib/topics-required';
 import { LIST_FULL } from '@/lib/prompts/suggestion-batches';
+import {
+  isExpiredBusinessHubSuggestion,
+  readAllSuggestionPages,
+} from '@/lib/prompts/suggestion-export';
 import type { SuggestionCount } from '@/lib/prompts/suggestion-counts';
 import { NO_CATALOG, type SuggestionFrom } from '@/lib/prompts/suggestion-source';
 import { PROMPT_TEXT_MAX, cleanPromptText } from '@/lib/prompt-text';
@@ -172,6 +176,30 @@ export async function getPromptSuggestions(brandId: string): Promise<PromptSugge
     // No answer, or one cut off: a dropped connection or the timeout.
     return NO_ANSWER;
   }
+}
+
+/**
+ * Every open suggestion of the brand, for Suggestions' Export CSV: the same
+ * rows getPromptSuggestions lists, read page by page past the 1000 rows one
+ * read returns. Read as the person (row-level security), so another
+ * workspace's brand reads nothing. Throws when a read fails.
+ */
+export async function readAllPromptSuggestions(brandId: string): Promise<PromptSuggestion[]> {
+  const supabase = await createClient();
+  const now = Date.now();
+  const rows = await readAllSuggestionPages<SuggestionRow>(async (from, to) => {
+    const { data, error } = await supabase
+      .from('prompt_suggestions')
+      .select('*')
+      .eq('brand_id', brandId)
+      .eq('status', 'new')
+      // A fixed order, so the pages don't shuffle between reads.
+      .order('generated_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, to);
+    return { data: (data ?? null) as SuggestionRow[] | null, error };
+  });
+  return rows.filter((row) => !isExpiredBusinessHubSuggestion(row, now)).map(mapRow);
 }
 
 export type RefreshPromptSuggestionsResult =

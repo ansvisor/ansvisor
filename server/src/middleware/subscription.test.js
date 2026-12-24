@@ -594,7 +594,7 @@ describe("server.js's mount", () => {
     expect(source).toMatch(
       /import \{[^}]*\brefuseDemoBrandWrites\b[^}]*\} from '\.\/middleware\/demo-brand\.js';/,
     );
-    // The workspace's IP allowlist (00679), right after the person is known.
+    // The workspace's IP allowlist (00684), right after the person is known.
     expect(source).toMatch(
       /import \{ refuseOutsideIpAllowlist \} from '\.\/middleware\/ip-allowlist\.js';/,
     );

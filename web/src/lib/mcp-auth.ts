@@ -69,7 +69,7 @@ export interface McpAuthContext {
 }
 
 /**
- * The IP allowlist (00679, #3491): a key or app connection of a workspace
+ * The IP allowlist (00684, #3491): a key or app connection of a workspace
  * that limits where it's used from answers 403 from anywhere else, before
  * any tool runs. The refusal is logged (at most hourly per person).
  */

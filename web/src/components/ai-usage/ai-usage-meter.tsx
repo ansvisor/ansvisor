@@ -58,13 +58,16 @@ const LABEL_KEY = {
   unlimited: 'meter.label',
 } as const satisfies Record<UsageTone, string>;
 
-const ALIGN_CLASS = { start: 'sm:items-start', end: 'sm:items-end' } as const;
+const ALIGN_CLASS = { start: 'items-start', end: 'items-end' } as const;
 
 /**
  * A page's header row with the AI usage meter at its far right, on the
  * title's line (AI usage spec §3.1): the same place on every page, however
- * the row's own buttons wrap beside it. On a phone it goes under the row, on
- * the right, so the row keeps the whole width for its buttons. From 80% of
+ * the row's own buttons wrap beside it. When the row has too little room for
+ * the title's side to keep 22rem (a phone, or the sidebar and Chat open on
+ * a laptop), the pair goes under it, on the right: by the row's own width,
+ * not the window's, so a narrow page never squeezes the title (owner, 24 Dec
+ * 2026). From 80% of
  * the month's allowance the banner follows the row (spec §4), spaced as the
  * page spaces its parts; `banner={false}` leaves it to the page, for a row
  * with more of its header under it. Chat's "Ask Chat" follows the meter, at
@@ -100,32 +103,29 @@ export function HeaderWithAiUsage({
   /** On the header row: room for a drawer's close button, for one. */
   className?: string;
 }) {
-  const meter = <AiUsageMeter compact={compactMeter} className="self-end sm:self-auto" />;
+  const meter = <AiUsageMeter compact={compactMeter} />;
   return (
     <>
-      <div
-        className={cn('flex flex-col gap-2 sm:flex-row sm:gap-3', ALIGN_CLASS[align], className)}
-      >
-        <div className="min-w-0 sm:flex-1">{children}</div>
+      <div className={cn('flex flex-wrap gap-x-3 gap-y-2', ALIGN_CLASS[align], className)}>
+        {/* The title's side keeps 22rem, or the whole row when it has less. */}
+        <div data-slot="header-main" className="min-w-[min(100%,22rem)] flex-1">
+          {children}
+        </div>
         {/* The meter and Ask Chat centred on each other (the meter is a little
-            shorter), the pair placed as the row's align says; on a phone each
-            goes under the row as before. */}
-        <div className="contents sm:flex sm:items-center sm:gap-3">
+            shorter), the pair placed as the row's align says; under the
+            title, on the right, when the row is too narrow for both. */}
+        <div data-slot="header-aside" className="ms-auto flex shrink-0 items-center gap-3">
           {reserveMeter && isCloud() ? (
-            // On a phone the meter goes under the row as it always does.
             <div
               data-ai-meter-slot
-              className={cn(
-                'contents sm:flex sm:justify-end',
-                compactMeter ? 'sm:min-w-[5.5rem]' : 'sm:min-w-[8.5rem]',
-              )}
+              className={cn('flex justify-end', compactMeter ? 'min-w-[5.5rem]' : 'min-w-[8.5rem]')}
             >
               {meter}
             </div>
           ) : (
             meter
           )}
-          {askChat && <AskChatButton className="self-end sm:self-auto" />}
+          {askChat && <AskChatButton />}
         </div>
       </div>
       {banner && <AiUsageBanner />}

@@ -1,7 +1,8 @@
 name: Quickstart
 
 # Runs scripts/quickstart.sh on a clean machine, as a new self-hoster would,
-# and checks the demo account can sign in. Runs when the script or the demo
+# and checks the demo account can sign in, then signs in with it in a real
+# browser (web/e2e, Playwright). Runs when the script or the demo
 # data changes, every Monday on main (to catch a migration that breaks a fresh
 # install), and by hand.
 on:
@@ -11,6 +12,8 @@ on:
       - supabase/seed.sql
       - supabase/config.toml
       - .github/workflows/quickstart.yml
+      - web/e2e/**
+      - web/playwright.config.ts
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
@@ -47,6 +50,21 @@ jobs:
         run: |
           curl -fsS -o /dev/null -w 'web %{http_code}\n' http://localhost:3000/sign-in
           curl -fsS -o /dev/null -w 'api %{http_code}\n' http://localhost:8080/
+      - name: Install Chromium for the end-to-end test
+        working-directory: web
+        run: yarn playwright install --with-deps chromium
+      - name: End-to-end smoke test (sign in, dashboard, Prompts)
+        working-directory: web
+        run: yarn test:e2e
+      - name: Upload the Playwright trace
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-trace
+          path: |
+            web/test-results/
+            web/playwright-report/
+          retention-days: 7
       - name: Logs
         if: always()
         run: tail -n 80 .quickstart/*.log || true

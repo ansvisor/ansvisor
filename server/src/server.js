@@ -57,6 +57,7 @@ import internalActionCenterRoutes from './routes/internal-action-center.js';
 import internalSentimentRepairRoutes from './routes/internal-sentiment-repair.js';
 import internalTrackingHealthRoutes from './routes/internal-tracking-health.js';
 import internalWarehouseExportsRoutes from './routes/internal-warehouse-exports.js';
+import internalLogStreamsRoutes from './routes/internal-log-streams.js';
 import { pruneBotEvents } from './lib/bot-ingest.js';
 import { pruneContentVersions } from './lib/content-history.js';
 import { pruneLlmVerdicts } from './lib/audit/llm-verdicts.js';
@@ -83,6 +84,7 @@ import { sweepPromptVolumes } from './lib/volume-sweep.js';
 import { sweepNewPromptVolumes } from './lib/new-prompt-volumes.js';
 import { expireAccountExports, runAccountExports } from './lib/account-export-worker.js';
 import { runWarehouseExports } from './lib/warehouse-export-worker.js';
+import { purgeLogStreamDeliveries, runLogStreams } from './lib/log-stream-worker.js';
 import { expireAnswerExports, runAnswerExports } from './lib/answer-export-worker.js';
 import { purgeRemovedCatalogProducts } from './lib/catalog/purge.js';
 import { sweepExpiredChatUploads } from './lib/chat-uploads-sweep.js';
@@ -841,6 +843,9 @@ app.use('/api/internal/tracking-health', internalTrackingHealthRoutes);
 // Settings › Integrations › Data warehouse export: who customers give write
 // access to, the test file and a pass now (routes/internal-warehouse-exports.js).
 app.use('/api/internal/warehouse-exports', internalWarehouseExportsRoutes);
+// Settings › Activity log › Stream to your SIEM: save, test event and a pass
+// now (routes/internal-log-streams.js).
+app.use('/api/internal/log-streams', internalLogStreamsRoutes);
 
 // --- Internal Improve send endpoint (CRON_SECRET auth, called by web MCP layer) ---
 // The web MCP layer verifies the caller's `ans_` API key org owns the prompt
@@ -1033,7 +1038,7 @@ app.use('/webhooks/content-drafts', webhookContentDraftCallbackRoutes);
 app.use('/webhooks/slack', slackInteractivityRoutes);
 
 // --- Authenticated API routes ---
-// A workspace's IP allowlist (middleware/ip-allowlist.js, 00679) is checked
+// A workspace's IP allowlist (middleware/ip-allowlist.js, 00684) is checked
 // first, once the person is known. The demo brand is read-only
 // (middleware/demo-brand.js), and so is a
 // workspace whose plan has ended (middleware/subscription.js): both checked
@@ -1176,6 +1181,15 @@ server.listen(PORT, async () => {
   // minutes, each brand's days that are due go to the workspace's own bucket.
   cron.schedule('*/5 * * * *', () => {
     runWarehouseExports().catch((err) => logger.error({ err }, '[warehouse-export] pass crashed'));
+  });
+  // Stream to your SIEM (00681, #3488, Enterprise): every minute, the new
+  // activity and SCIM log rows go to each workspace's SIEM in batches; the
+  // panel's delivery list is trimmed to 7 days once an hour.
+  cron.schedule('* * * * *', () => {
+    runLogStreams().catch((err) => logger.error({ err }, '[log-stream] pass crashed'));
+  });
+  cron.schedule('35 * * * *', () => {
+    purgeLogStreamDeliveries().catch((err) => logger.error({ err }, '[log-stream] purge crashed'));
   });
   // What the scraping provider used and refused, written once a minute; a
   // refusal for credits e-mails staff at once, and every hour the runs,

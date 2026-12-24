@@ -3,6 +3,7 @@
 import { useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { CMS_NAMES } from '@/lib/content/cms-names';
+import { LOG_STREAM_NAMES } from '@/lib/log-stream';
 import type { ActivityLogEntry } from '@/lib/actions/activity-log';
 
 export interface ActivityDescription {
@@ -48,6 +49,14 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
         return key && Object.hasOwn(CMS_NAMES, key)
           ? CMS_NAMES[key as keyof typeof CMS_NAMES]
           : (key ?? t('areas.cms'));
+      };
+      // Stream to your SIEM (00681): where it sends.
+      const destination = () => {
+        const key = str(d.destination);
+        if (key === 'https') return t('streamHttps');
+        return key && Object.hasOwn(LOG_STREAM_NAMES, key)
+          ? LOG_STREAM_NAMES[key as keyof typeof LOG_STREAM_NAMES]
+          : null;
       };
       const lastFour = () => (str(d.lastFour) ? `…${str(d.lastFour)}` : null);
       const texts = () => {
@@ -197,6 +206,15 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
             detail: via === 'api' || via === 'mcp' || via === 'dashboard' ? t(`via.${via}`) : null,
           };
         }
+        case 'stream.created':
+        case 'stream.updated':
+        case 'stream.paused':
+        case 'stream.resumed':
+        case 'stream.removed':
+          return {
+            text: t(`actions.stream.${entry.action.slice('stream.'.length) as 'created'}`),
+            detail: destination(),
+          };
       }
     },
     [t, tSettings],

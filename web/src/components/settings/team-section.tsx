@@ -304,7 +304,7 @@ export function TeamSection({
       live = false;
     };
   }, [isAdmin, ssoVersion]);
-  // The IP allowlist (00679): in the same tab, for the same Admins; shown on
+  // The IP allowlist (00684): in the same tab, for the same Admins; shown on
   // a plan with it, or while it's still on (so it can be turned off).
   const [ipAllowlist, setIpAllowlist] = useState<IpAllowlistSettings | null>(null);
   const [ipVersion, setIpVersion] = useState(0);

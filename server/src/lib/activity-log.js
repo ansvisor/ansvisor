@@ -22,7 +22,7 @@ export const SERVER_ACTIVITY_ACTIONS = [
   'cms.draft_sent',
   'cms.connected',
   'cms.disconnected',
-  // A dashboard request refused by the workspace's IP allowlist (00679).
+  // A dashboard request refused by the workspace's IP allowlist (00684).
   'security.ip_refused',
 ];
 

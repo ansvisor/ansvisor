@@ -39,6 +39,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RoleContext } from '@/components/providers/role-provider';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
+import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { useIsStaff } from '@/components/providers/staff-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -116,6 +117,7 @@ export function UserProfileNavItem({
   // With the new Chat on, the row says the person's role (CHAT-20 §4b).
   const { role } = useContext(RoleContext);
   const chatAgentic = useChatAgentic();
+  const chatPanel = useChatPanel();
   const { isCloud, ownPlanId, contractPlan, subscriptionStatus, trialEndsAt, workspaceName } =
     usePlanContext();
   const { isLocked, openUpgrade } = useUpgradeGate();
@@ -192,6 +194,18 @@ export function UserProfileNavItem({
       return;
     }
     router.push(`/dashboard/chat/${started.chatId}`);
+  };
+
+  // Ask Ansvisor opens Chat's side panel on Help's questions, on the page the
+  // person is on; where the panel isn't (Chat off, Chat's own pages, the
+  // Content Editor), the Help site in a new tab, as Help did.
+  const askAnsvisor = () => {
+    if (!chatPanel?.available) {
+      openTab(siteConfig.links.docs);
+      return;
+    }
+    onClick?.();
+    chatPanel.openHelp();
   };
 
   const signOut = async () => {
@@ -334,9 +348,9 @@ export function UserProfileNavItem({
             </DropdownMenuItem>
           )}
           <UserMenuLanguage open={menuOpened} onSuggest={() => setSuggestOpen(true)} />
-          <DropdownMenuItem onClick={() => openTab(siteConfig.links.docs)}>
+          <DropdownMenuItem data-account-item="ask-ansvisor" onClick={askAnsvisor}>
             <CircleHelp className="text-muted-foreground" />
-            {tMenu('help')}
+            {tMenu('askAnsvisor')}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => openTab(siteConfig.links.feedback)}>
             <MessageSquareHeart className="text-muted-foreground" />

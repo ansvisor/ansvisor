@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * Settings › Team & access › Sign-in & security: the IP allowlist (00679,
+ * Settings › Team & access › Sign-in & security: the IP allowlist (00684,
  * #3491). An Admin of a plan with it lists addresses for their own workspace
  * only, and the server never lets them lock themselves out.
  */

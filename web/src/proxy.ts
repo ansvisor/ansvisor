@@ -9,6 +9,15 @@ import { chatAgenticForUser, chatPathOfAgentPath } from '@/lib/chat/legacy-route
 import { ipAccessForUser, logIpRefusal } from '@/lib/ip-allowlist/access';
 import { clientIpFromHeaders } from '@/lib/ip-allowlist/client-ip';
 import { IP_BLOCKED_PATH, IP_REFUSED_CODE } from '@/lib/ip-allowlist/constants';
+import {
+  MFA_REQUIRED,
+  MFA_VERIFY_PATH,
+  hasVerifiedTotp,
+  needsMfaCode,
+  openWhilePending,
+  sessionClaims,
+  type MfaUserLike,
+} from '@/lib/mfa/gate';
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -46,43 +55,6 @@ function ipExemptApi(pathname: string): boolean {
   return IP_EXEMPT_API_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
-/** Whether the request carries a Supabase session cookie (sb-<ref>-auth-token, maybe in chunks). */
-function hasSessionCookie(request: NextRequest): boolean {
-  return request.cookies.getAll().some((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name));
-}
-
-/**
- * The app's own /api routes, as the dashboard calls them with the person's
- * session: refused with a 403 when their workspace's IP allowlist doesn't
- * hold the address the request came from. A route without a session cookie
- * (an API key, another server) goes on to its own check, untouched.
- */
-async function apiProxy(request: NextRequest): Promise<NextResponse> {
-  const { pathname } = request.nextUrl;
-  if (ipExemptApi(pathname) || !hasSessionCookie(request)) return NextResponse.next();
-  let session: Awaited<ReturnType<typeof updateSession>>;
-  try {
-    session = await updateSession(request);
-  } catch {
-    // The route reads the session itself and answers 401 without one.
-    return NextResponse.next();
-  }
-  if (session.user) {
-    const access = await ipAccessForUser(session.user.id, clientIpFromHeaders(request.headers));
-    if (!access.allowed) {
-      await logIpRefusal(access, { userId: session.user.id, via: 'dashboard' });
-      return NextResponse.json(
-        {
-          error: "Your workspace doesn't allow access from this network",
-          code: IP_REFUSED_CODE,
-        },
-        { status: 403 },
-      );
-    }
-  }
-  return session.supabaseResponse;
-}
-
 /**
  * The interface language cookie (LOC-005) for a person whose cookie is missing
  * or is another person's: their profiles.ui_language (00549), a language they
@@ -106,15 +78,96 @@ async function uiLocaleCookieFor(
   }
 }
 
+/** Whether a request carries a Supabase session cookie (sb-<project>-auth-token, maybe in parts). */
+function hasSessionCookie(request: NextRequest): boolean {
+  return request.cookies.getAll().some((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name));
+}
+
+/**
+ * Two-factor (#3482): whether this signed-in session has to enter its
+ * authenticator code first (lib/mfa/gate.ts). `user` is the one getUser
+ * just checked, so its factors are current; the level is the same session's.
+ */
+async function pendingMfa(
+  user: MfaUserLike | null,
+  supabase: Awaited<ReturnType<typeof updateSession>>['supabase'] | null,
+): Promise<boolean> {
+  // Most people have no authenticator: nothing more to read for them.
+  if (!user || !supabase || !hasVerifiedTotp(user)) return false;
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  return needsMfaCode(user, sessionClaims(session?.access_token));
+}
+
+/** A refused call's answer: 401 with the code the browser reads. */
+function mfaRequiredResponse(): NextResponse {
+  const response = NextResponse.json(MFA_REQUIRED, { status: 401 });
+  response.headers.set('Cache-Control', 'no-store');
+  return response;
+}
+
+/**
+ * The web's API routes with a session cookie (the dashboard's own calls):
+ * refused while the session waits for its two-factor code (#3482), and with
+ * a 403 when the person's workspace IP allowlist (#3491) doesn't hold the
+ * address the request came from. A call without the cookie (an API key, a
+ * webhook, SCIM, the MCP) goes on untouched; its route checks what it carries.
+ */
+async function proxyApi(request: NextRequest): Promise<NextResponse> {
+  if (!hasSessionCookie(request)) return NextResponse.next();
+  const checkIp = !ipExemptApi(request.nextUrl.pathname);
+  // A token that says aal2 needs no more two-factor check: the route checks
+  // the token itself.
+  const token = request.cookies.getAll().find((c) => /^sb-.+-auth-token$/.test(c.name));
+  const aal2 = Boolean(token && tokenSaysAal2(token.value));
+  if (aal2 && !checkIp) return NextResponse.next();
+  let session: Awaited<ReturnType<typeof updateSession>>;
+  try {
+    session = await updateSession(request);
+    if (!aal2 && (await pendingMfa(session.user, session.supabase))) return mfaRequiredResponse();
+  } catch {
+    // The route reads the session itself and answers 401 without one.
+    return NextResponse.next();
+  }
+  if (checkIp && session.user) {
+    const access = await ipAccessForUser(session.user.id, clientIpFromHeaders(request.headers));
+    if (!access.allowed) {
+      await logIpRefusal(access, { userId: session.user.id, via: 'dashboard' });
+      return NextResponse.json(
+        {
+          error: "Your workspace doesn't allow access from this network",
+          code: IP_REFUSED_CODE,
+        },
+        { status: 403 },
+      );
+    }
+  }
+  return session.supabaseResponse;
+}
+
+/** Whether an unsplit session cookie's access token says aal2 (base64- or JSON-encoded). */
+function tokenSaysAal2(value: string): boolean {
+  try {
+    const raw = value.startsWith('base64-')
+      ? atob(value.slice(7).replace(/-/g, '+').replace(/_/g, '/'))
+      : value;
+    const parsed = JSON.parse(raw) as { access_token?: string } | null;
+    return sessionClaims(parsed?.access_token)?.aal === 'aal2';
+  } catch {
+    return false;
+  }
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith('/api/')) return apiProxy(request);
+  if (pathname === '/api' || pathname.startsWith('/api/')) return proxyApi(request);
 
   const pathnameWithoutLocale = pathname.replace(/^\/(en)/, '') || '/';
 
   let supabaseResponse: NextResponse | undefined;
-  let user: { id: string } | null = null;
+  let user: ({ id: string } & MfaUserLike) | null = null;
   let supabase: Awaited<ReturnType<typeof updateSession>>['supabase'] | null = null;
 
   try {
@@ -153,6 +206,26 @@ export async function proxy(request: NextRequest) {
       nextFromRequest(pathnameWithoutLocale, request.nextUrl.search),
     );
     return NextResponse.redirect(signInUrl);
+  }
+
+  // Two-factor (#3482): a session that signed in with its password alone,
+  // for a person with an authenticator, enters its code before anything
+  // else. Pages go to the code page and come back; server actions and RSC
+  // calls are refused (lib/mfa/gate.ts).
+  if (user && !openWhilePending(pathnameWithoutLocale) && (await pendingMfa(user, supabase))) {
+    if (request.headers.has('next-action') || request.method !== 'GET') {
+      return mfaRequiredResponse();
+    }
+    const verifyUrl = new URL(MFA_VERIFY_PATH, request.url);
+    if (isProtected(pathnameWithoutLocale)) {
+      verifyUrl.searchParams.set(
+        'next',
+        nextFromRequest(pathnameWithoutLocale, request.nextUrl.search),
+      );
+    }
+    const response = NextResponse.redirect(verifyUrl);
+    response.headers.set('Cache-Control', 'no-store');
+    return response;
   }
 
   if (isAuthRoute(pathnameWithoutLocale) && user) {
@@ -269,6 +342,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Pages; and the app's /api routes, for the IP allowlist only (apiProxy).
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)', '/api/:path*'],
+  // The API routes too, for two-factor and the IP allowlist alone
+  // (proxyApi): nothing else here runs for them.
+  matcher: ['/api/:path*', '/((?!api|_next|_vercel|.*\\..*).*)'],
 };

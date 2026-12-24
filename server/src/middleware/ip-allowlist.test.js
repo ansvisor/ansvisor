@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 
 /**
- * The IP allowlist (00679, #3491) on the API server: the dashboard calls this
+ * The IP allowlist (00684, #3491) on the API server: the dashboard calls this
  * API from the browser, so a workspace that limits where it's opened from is
  * refused here too, from any address it doesn't list.
  */

@@ -33,7 +33,7 @@ const ssoSettings = vi.hoisted(() => ({
   saveSsoSettings: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/lib/actions/sso-settings', () => ssoSettings);
-// The IP allowlist (00679): in the same tab, for the same Admins.
+// The IP allowlist (00684): in the same tab, for the same Admins.
 const ipAllowlist = vi.hoisted(() => ({
   getIpAllowlistSettings: vi.fn(async (): Promise<unknown> => null),
   addIpRule: vi.fn(async () => ({ ok: true })),
