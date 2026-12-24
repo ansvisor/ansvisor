@@ -595,7 +595,7 @@ describe('AI bot access (SA-008)', () => {
     expect(output().startsWith('User-agent: *\nDisallow: /admin\n\nSitemap:')).toBe(true);
     expect(output()).toContain('User-agent: OAI-SearchBot');
     // The bots the file lets in follow its * rules, now by name.
-    expect(output()).toContain('User-agent: Perplexity-User\nDisallow: /admin');
+    expect(output()).toContain('User-agent: MistralAI-User\nDisallow: /admin');
     // The cells above stay the audit's.
     expect(cells()).toHaveLength(6);
   });

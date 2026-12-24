@@ -107,6 +107,9 @@ describe('buildRobots', () => {
         'User-agent: Claude-User',
         'User-agent: PerplexityBot',
         'User-agent: Perplexity-User',
+        'User-agent: DuckAssistBot',
+        'User-agent: MistralAI-Index',
+        'User-agent: MistralAI-User',
         'Allow: /',
       ].join('\n'),
     );
@@ -159,7 +162,7 @@ describe('buildRobots', () => {
     expect(body).not.toContain('GPTBot');
     expect(body).not.toContain('Block OpenAI');
     // Bots let in follow the * group's rules, now naming them.
-    expect(section).toContain('User-agent: Perplexity-User\nDisallow: /admin');
+    expect(section).toContain('User-agent: MistralAI-User\nDisallow: /admin');
     expect(section).toContain('User-agent: Google-Extended\nDisallow: /');
   });
 

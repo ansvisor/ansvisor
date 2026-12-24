@@ -1,10 +1,15 @@
 {
-  "version": 1,
+  "version": 2,
   "changes": [
     {
       "version": 1,
       "date": "2026-10-19",
       "summary": "OpenAI, Anthropic and Perplexity: their training crawlers, search crawlers and user fetchers, each verified against the operator's published IP ranges."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-23",
+      "summary": "DuckDuckGo's DuckAssistBot and Mistral's MistralAI-Index and MistralAI-User, each verified against the operator's published IP ranges."
     }
   ],
   "bots": [
@@ -71,6 +76,30 @@
       "type": "user",
       "userAgent": "Perplexity-User",
       "ranges": "https://www.perplexity.com/perplexity-user.json"
+    },
+    {
+      "key": "duckassistbot",
+      "name": "DuckAssistBot",
+      "operator": "DuckDuckGo",
+      "type": "search",
+      "userAgent": "DuckAssistBot",
+      "ranges": "https://duckduckgo.com/duckassistbot.json"
+    },
+    {
+      "key": "mistralai-index",
+      "name": "MistralAI-Index",
+      "operator": "Mistral",
+      "type": "search",
+      "userAgent": "MistralAI-Index",
+      "ranges": "https://mistral.ai/mistralai-index-ips.json"
+    },
+    {
+      "key": "mistralai-user",
+      "name": "MistralAI-User",
+      "operator": "Mistral",
+      "type": "user",
+      "userAgent": "MistralAI-User",
+      "ranges": "https://mistral.ai/mistralai-user-ips.json"
     }
   ]
 }

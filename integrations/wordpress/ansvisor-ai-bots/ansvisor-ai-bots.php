@@ -43,7 +43,7 @@ function ansvisor_ai_bots_settings() {
 function ansvisor_ai_bots_user_agents() {
 	return apply_filters(
 		'ansvisor_ai_bots_user_agents',
-		array( 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User' )
+		array( 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'DuckAssistBot', 'MistralAI-Index', 'MistralAI-User' )
 	);
 }
 
