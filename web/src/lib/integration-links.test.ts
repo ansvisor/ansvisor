@@ -30,6 +30,7 @@ const LIVE = new Set([
   'squarespace',
   'opencart',
   'trendyol',
+  'hepsiburada',
   'webflow',
   'wordpress',
   'framer',
@@ -61,7 +62,14 @@ describe('resolveIntegrationRequest', () => {
     const noStores = new Set(
       [...LIVE].filter(
         (key) =>
-          !['woocommerce', 'bigcommerce', 'squarespace', 'opencart', 'trendyol'].includes(key),
+          ![
+            'woocommerce',
+            'bigcommerce',
+            'squarespace',
+            'opencart',
+            'trendyol',
+            'hepsiburada',
+          ].includes(key),
       ),
     );
     expect(resolveIntegrationRequest('woocommerce', noStores, false)).toBeNull();

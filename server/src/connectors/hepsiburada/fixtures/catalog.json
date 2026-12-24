@@ -1,0 +1,124 @@
+{
+  "_comment": "Shaped like the getListings and all-products-of-merchant schemas in Hepsiburada's seller API docs (which give no response examples); every product, SKU and id here is made up.",
+  "listings": [
+    {
+      "totalCount": 3,
+      "limit": 2,
+      "offset": 0,
+      "listings": [
+        {
+          "listingId": "0d3c3a5e-0000-4000-8000-000000000001",
+          "uniqueIdentifier": "fixture-1",
+          "hepsiburadaSku": "HBCV00000ABC12",
+          "merchantSku": "COAT-100-M",
+          "price": 2499.9,
+          "availableStock": 4,
+          "dispatchTime": 1,
+          "pricings": [
+            {
+              "finalPrice": 1999.9,
+              "startDate": "2026-12-01T00:00:00Z",
+              "endDate": "2027-01-01T00:00:00Z"
+            },
+            {
+              "finalPrice": 999,
+              "startDate": "2026-01-01T00:00:00Z",
+              "endDate": "2026-02-01T00:00:00Z"
+            }
+          ],
+          "isSalable": true,
+          "isSuspended": false,
+          "isLocked": false,
+          "isFrozen": false,
+          "variantGroupId": "VG-COAT-100"
+        },
+        {
+          "listingId": "0d3c3a5e-0000-4000-8000-000000000002",
+          "hepsiburadaSku": "HBCV00000ABC13",
+          "merchantSku": "COAT-100-L",
+          "price": 2499.9,
+          "availableStock": 0,
+          "pricings": [],
+          "isSalable": true,
+          "variantGroupId": "VG-COAT-100"
+        }
+      ]
+    },
+    {
+      "totalCount": 3,
+      "limit": 2,
+      "offset": 2,
+      "listings": [
+        {
+          "listingId": "0d3c3a5e-0000-4000-8000-000000000003",
+          "hepsiburadaSku": "HBV0000058C3H",
+          "merchantSku": "SCARF-1",
+          "price": 349.5,
+          "availableStock": 12,
+          "isSalable": false,
+          "deactivationReasons": ["fixture"]
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "success": true,
+      "code": 0,
+      "totalElements": 3,
+      "totalPages": 2,
+      "number": 0,
+      "first": true,
+      "last": false,
+      "data": [
+        {
+          "merchantSku": "COAT-100-M",
+          "barcode": "8680000000017",
+          "hbSku": "HBCV00000ABC12",
+          "variantGroupId": "VG-COAT-100",
+          "productName": "Acme Yün Kaban Siyah",
+          "brand": "Acme",
+          "images": ["https://cdn.example.test/coat-1.jpg", "https://cdn.example.test/coat-2.jpg"],
+          "categoryId": 1,
+          "categoryName": "Kaban",
+          "price": "2499,90",
+          "description": "Sıcak bir yün kaban.",
+          "status": "MATCHED",
+          "variantTypeAttributes": [
+            { "name": "Renk", "value": "Siyah", "mandatory": true },
+            { "name": "Beden", "value": "M", "mandatory": true }
+          ]
+        },
+        {
+          "merchantSku": "COAT-100-L",
+          "barcode": "8680000000024",
+          "hbSku": "HBCV00000ABC13",
+          "variantGroupId": "VG-COAT-100",
+          "productName": "Acme Yün Kaban Siyah",
+          "brand": "Acme",
+          "images": ["https://cdn.example.test/coat-1.jpg"],
+          "categoryName": "Kaban",
+          "status": "MATCHED",
+          "variantTypeAttributes": [{ "name": "Beden", "value": "L" }]
+        }
+      ]
+    },
+    {
+      "success": true,
+      "code": 0,
+      "totalElements": 3,
+      "totalPages": 2,
+      "number": 1,
+      "first": false,
+      "last": true,
+      "data": [
+        {
+          "merchantSku": "DRAFT-1",
+          "barcode": "8680000000099",
+          "productName": "Not matched yet",
+          "status": "WAITING"
+        }
+      ]
+    }
+  ]
+}

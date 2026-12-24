@@ -65,6 +65,7 @@ const CATALOG_STORES = new Set([
   'squarespace',
   'opencart',
   'trendyol',
+  'hepsiburada',
 ]);
 
 /**

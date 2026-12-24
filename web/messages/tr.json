@@ -25776,7 +25776,6 @@
           "ebay": "Stok ve siparişler.",
           "walmart": "Pazaryeri ürünleri ve siparişleri.",
           "etsy": "İlanlar ve makbuzlar.",
-          "hepsiburada": "Ürünler ve siparişler.",
           "ghost": "CMS'e taslak yazı olarak gönderin.",
           "contentful": "CMS'e taslak girdi olarak gönderin.",
           "strapi": "CMS'e taslak girdi olarak gönderin.",
@@ -27279,6 +27278,10 @@
       "trendyol": {
         "name": "Trendyol",
         "description": "Trendyol ürünleriniz ve sipariş toplamlarınız, satıcı API anahtarınızla okunur."
+      },
+      "hepsiburada": {
+        "name": "Hepsiburada",
+        "description": "Hepsiburada ilanlarınız ve sipariş toplamlarınız, servis anahtarınızla okunur."
       },
       "bigcommerce": {
         "name": "BigCommerce",
