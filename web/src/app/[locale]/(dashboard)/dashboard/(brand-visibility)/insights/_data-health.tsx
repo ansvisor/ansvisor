@@ -261,12 +261,15 @@ export function DataHealthCard({
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-sm" aria-label={t('tableLabel')}>
+            <table className="w-full min-w-[600px] text-sm" aria-label={t('tableLabel')}>
               <thead>
                 <tr className="border-b text-[11px] uppercase tracking-wide text-muted-foreground">
                   <th className="py-2 pe-3 text-start font-medium">{t('platform')}</th>
                   <th className="w-24 px-2 py-2 text-end font-medium">{t('expected')}</th>
                   <th className="w-24 px-2 py-2 text-end font-medium">{t('received')}</th>
+                  <th className="w-24 whitespace-nowrap px-2 py-2 text-end font-medium">
+                    {t('caughtUp')}
+                  </th>
                   <th className="w-20 px-2 py-2 text-end font-medium">{t('missing')}</th>
                   <th className="w-36 py-2 ps-2 text-end font-medium">{t('lastAnswer')}</th>
                 </tr>
@@ -286,6 +289,16 @@ export function DataHealthCard({
                     </td>
                     <td
                       className={cn(
+                        'px-2 py-2.5 text-end tabular-nums',
+                        row.caughtUp > 0
+                          ? 'text-emerald-700 dark:text-emerald-300'
+                          : 'text-muted-foreground',
+                      )}
+                    >
+                      {f.number(row.caughtUp)}
+                    </td>
+                    <td
+                      className={cn(
                         'px-2 py-2.5 text-end font-medium tabular-nums',
                         row.missing > 0
                           ? 'text-amber-700 dark:text-amber-300'
@@ -302,6 +315,11 @@ export function DataHealthCard({
               </tbody>
             </table>
           </div>
+        )}
+        {data && data.rows.length > 0 && data.caughtUp > 0 && (
+          <p className="text-xs text-muted-foreground" data-testid="caught-up-note">
+            {t('caughtUpNote', { count: data.caughtUp })}
+          </p>
         )}
         {data && gapData && (
           <>

@@ -124,6 +124,7 @@ describe('parseDataHealth', () => {
         platform: 'chatgpt-web',
         expected: 9,
         received: 8,
+        caughtUp: 0,
         missing: 1,
         percent: 89,
         lastAnswerAt: '2026-11-28T09:00:00Z',
@@ -132,6 +133,7 @@ describe('parseDataHealth', () => {
         platform: 'google-aio',
         expected: 12,
         received: 3,
+        caughtUp: 0,
         missing: 9,
         percent: 25,
         lastAnswerAt: null,
@@ -156,6 +158,27 @@ describe('parseDataHealth', () => {
     expect(health).toMatchObject({ prompts: 233, promptLocations: 237 });
   });
 
+  it('counts the answers caught up the same day, never more than came in', () => {
+    const health = parseDataHealth([
+      {
+        platform: 'chatgpt-web',
+        expected: 100,
+        received: 98,
+        last_answer_at: null,
+        caught_up: '6',
+      },
+      { platform: 'gemini-web', expected: 10, received: 3, last_answer_at: null, caught_up: 5 },
+      { platform: 'google-aio', expected: 10, received: 10, last_answer_at: null },
+    ]);
+    expect(health.rows.map((r) => [r.platform, r.caughtUp, r.missing])).toEqual([
+      ['chatgpt-web', 6, 2],
+      ['gemini-web', 3, 7],
+      ['google-aio', 0, 0],
+    ]);
+    // Missing is only what is still empty: caught-up answers are received.
+    expect(health).toMatchObject({ caughtUp: 9, missing: 9 });
+  });
+
   it('caps received at expected and drops platforms with nothing expected', () => {
     const health = parseDataHealth([
       { platform: 'chatgpt-web', expected: 5, received: 7, last_answer_at: null },
@@ -170,6 +193,7 @@ describe('parseDataHealth', () => {
       rows: [],
       expected: 0,
       received: 0,
+      caughtUp: 0,
       missing: 0,
       percent: null,
       prompts: 0,

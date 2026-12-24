@@ -10961,6 +10961,7 @@ export type Database = {
           p_topic_id?: string
         }
         Returns: {
+          caught_up: number
           expected: number
           last_answer_at: string | null
           platform: string

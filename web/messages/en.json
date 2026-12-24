@@ -12353,6 +12353,8 @@
       "platform": "Platform",
       "expected": "Expected",
       "received": "Received",
+      "caughtUp": "Caught up",
+      "caughtUpNote": "{count, plural, one {# answer} other {# answers}} the run missed were asked again and came in the same day.",
       "missing": "Missing",
       "lastAnswer": "Last answer",
       "none": "None yet",

@@ -33,6 +33,7 @@ const health: DataHealth = {
       platform: 'chatgpt-web',
       expected: 70,
       received: 70,
+      caughtUp: 0,
       missing: 0,
       percent: 100,
       lastAnswerAt: '2026-11-28T09:00:00Z',
@@ -41,6 +42,7 @@ const health: DataHealth = {
       platform: 'google-aio',
       expected: 30,
       received: 28,
+      caughtUp: 0,
       missing: 2,
       percent: 93,
       lastAnswerAt: null,
@@ -48,6 +50,7 @@ const health: DataHealth = {
   ],
   expected: 100,
   received: 98,
+  caughtUp: 0,
   missing: 2,
   percent: 98,
   prompts: 0,
@@ -104,10 +107,32 @@ describe('DataHealthCard', () => {
     const rows = [...container.querySelectorAll('tbody tr')].map((tr) =>
       [...tr.querySelectorAll('td')].map((td) => td.textContent),
     );
-    expect(rows[1].slice(1, 4)).toEqual(['30', '28(93%)', '2']);
-    expect(rows[1][4]).toBe('None yet');
+    expect(rows[1].slice(1, 5)).toEqual(['30', '28(93%)', '0', '2']);
+    expect(rows[1][5]).toBe('None yet');
     expect(text).toContain('never as not mentioned');
     expect(text).toContain('paused for a while');
+    // Nothing caught up: no note.
+    expect(container.querySelector('[data-testid="caught-up-note"]')).toBeNull();
+  });
+
+  it('shows what the same-day catch-up brought in, per platform and in one line', async () => {
+    await render(async () => ({
+      ...health,
+      rows: [
+        { ...health.rows[0], caughtUp: 139 },
+        { ...health.rows[1], caughtUp: 1 },
+      ],
+      caughtUp: 140,
+    }));
+    const rows = [...container.querySelectorAll('tbody tr')].map((tr) =>
+      [...tr.querySelectorAll('td')].map((td) => td.textContent),
+    );
+    expect(rows[0][3]).toBe('139');
+    expect(rows[1].slice(3, 5)).toEqual(['1', '2']);
+    expect(container.querySelector('thead')?.textContent).toContain('Caught up');
+    expect(container.querySelector('[data-testid="caught-up-note"]')?.textContent).toBe(
+      '140 answers the run missed were asked again and came in the same day.',
+    );
   });
 
   it('names the prompts and prompt locations behind the expected answers', async () => {
@@ -163,6 +188,7 @@ describe('DataHealthCard', () => {
       rows: [],
       expected: 0,
       received: 0,
+      caughtUp: 0,
       missing: 0,
       percent: null,
       prompts: 0,
@@ -184,6 +210,7 @@ describe('DataHealthCard', () => {
         rows: [],
         expected: 0,
         received: 0,
+        caughtUp: 0,
         missing: 0,
         percent: null,
         prompts: 0,

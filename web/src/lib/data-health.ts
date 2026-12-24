@@ -53,7 +53,12 @@ export interface DataHealthRow {
   platform: string;
   expected: number;
   received: number;
-  /** expected − received, never below 0. */
+  /**
+   * Of received, the answers that came in the same day after the run left
+   * their cell empty: the retry and catch-up (00692, 00693).
+   */
+  caughtUp: number;
+  /** expected − received, never below 0: what is still empty after the catch-up. */
   missing: number;
   /** Received as a whole percent of expected; null when nothing was expected. */
   percent: number | null;
@@ -65,6 +70,7 @@ export interface DataHealth {
   rows: DataHealthRow[];
   expected: number;
   received: number;
+  caughtUp: number;
   missing: number;
   percent: number | null;
   /** The prompts behind the expected answers (00573); 0 from an older read. */
@@ -82,6 +88,8 @@ export interface DataHealthRpcRow {
   /** The same on every row (00573); absent before it. */
   prompts?: number | string | null;
   prompt_locations?: number | string | null;
+  /** Answers caught up the same day (00693); absent before it. */
+  caught_up?: number | string | null;
 }
 
 /**
@@ -162,6 +170,7 @@ export function parseDataHealth(data: readonly DataHealthRpcRow[] | null | undef
         platform: r.platform,
         expected,
         received,
+        caughtUp: Math.min(count(r.caught_up), received),
         missing: Math.max(expected - received, 0),
         percent: receivedPercent(received, expected),
         lastAnswerAt: r.last_answer_at ?? null,
@@ -175,6 +184,7 @@ export function parseDataHealth(data: readonly DataHealthRpcRow[] | null | undef
     rows,
     expected,
     received,
+    caughtUp: rows.reduce((s, r) => s + r.caughtUp, 0),
     missing: Math.max(expected - received, 0),
     percent: receivedPercent(received, expected),
     prompts: count(first?.prompts),
