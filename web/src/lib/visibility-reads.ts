@@ -58,6 +58,8 @@ export const VISIBILITY_READS = [
   // Citations › Decay (#3648): the pages AI stopped citing.
   'citationDecay',
   'citationDecayDetail',
+  // Citations › Google vs AI (#3481): Search Console beside the citations, per page.
+  'citationGoogleVsAi',
   'hasCitations',
   // Product Visibility (Visibility's fourth tab).
   'shoppingMarket',
@@ -132,6 +134,8 @@ export const getCitationRedditCommunities = via<typeof citations.getCitationRedd
 export const getCitationDecay = via<typeof citations.getCitationDecay>('citationDecay');
 export const getCitationDecayDetail =
   via<typeof citations.getCitationDecayDetail>('citationDecayDetail');
+export const getCitationGoogleVsAi =
+  via<typeof citations.getCitationGoogleVsAi>('citationGoogleVsAi');
 export const brandHasCitations = via<typeof citations.brandHasCitations>('hasCitations');
 
 // Product Visibility.

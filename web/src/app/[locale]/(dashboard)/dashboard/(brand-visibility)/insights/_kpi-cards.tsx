@@ -500,8 +500,12 @@ export function MetricCard({
           </span>
         )}
       </div>
+      {/* The card's lines wrap between words, never cut: on a page narrowed by
+          the sidebar and Chat they read "You appear in 247 of 2,3…" (owner,
+          24 Dec 2026). */}
       <div
-        className="truncate text-xs text-muted-foreground"
+        data-slot="kpi-sub"
+        className="break-words text-xs text-muted-foreground"
         title={typeof sub === 'string' ? sub : undefined}
       >
         {sub}
@@ -514,8 +518,10 @@ export function MetricCard({
         <Sparkline values={spark ?? []} bad={delta?.tone === 'bad'} tint={tint} />
       )}
       {answers && (
-        <div className="-mt-0.5 flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
-          <span className="truncate">{answers.text}</span>
+        <div className="-mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1 text-[11px] text-muted-foreground">
+          <span data-slot="kpi-answers-text" className="min-w-0 break-words">
+            {answers.text}
+          </span>
           <span aria-hidden>·</span>
           <button
             type="button"
@@ -551,7 +557,12 @@ export function MetricCard({
             compact ? '-mb-2 py-1.5' : '-mb-2.5 py-2',
           )}
         >
-          <span className="truncate text-muted-foreground">{openActions.text}</span>
+          <span
+            data-slot="kpi-open-actions-text"
+            className="min-w-0 break-words text-muted-foreground"
+          >
+            {openActions.text}
+          </span>
           <span className="ms-auto inline-flex shrink-0 items-center gap-1 font-medium text-foreground">
             {openActions.action}
             <ArrowRight className="h-3 w-3 rtl:rotate-180" aria-hidden />

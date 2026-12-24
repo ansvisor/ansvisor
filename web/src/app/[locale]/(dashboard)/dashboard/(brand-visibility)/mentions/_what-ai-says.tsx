@@ -145,7 +145,12 @@ export function WhatAiSays({
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <q className="text-sm leading-snug">{row.excerpt}</q>
-                  <span className="truncate text-xs text-muted-foreground">
+                  {/* The platform, the whole prompt and the day, wrapped between
+                      words, never cut (owner, 24 Dec 2026). */}
+                  <span
+                    data-slot="what-ai-says-source"
+                    className="break-words text-xs text-muted-foreground"
+                  >
                     {mentionPlatformLabel(row.platform)} · {row.promptText} ·{' '}
                     {new Date(row.createdAt).toLocaleDateString(locale, {
                       month: 'short',

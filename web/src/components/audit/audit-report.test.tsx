@@ -381,6 +381,19 @@ describe('evidence levels (SA-010)', () => {
     );
   });
 
+  it('keeps a closed check’s details on paper only, so a printed report shows them all (#3628)', () => {
+    render([], { signals: [llms] });
+    const row = container.querySelector<HTMLButtonElement>(
+      'button[aria-controls="signal-panel-llms-txt-presence"]',
+    )!;
+    const panel = () => container.querySelector('#signal-panel-llms-txt-presence')!;
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    expect(panel().className).toContain('hidden print:block');
+    expect(panel().textContent).toContain('Evidence: Weak evidence');
+    act(() => row.click());
+    expect(panel().className).not.toContain('hidden');
+  });
+
   it('shows an older payload without evidence levels with no badge', () => {
     render([], { signals: [signal({ evidenceLevel: undefined })] });
     expect(container.querySelector('button[aria-controls]')?.textContent).toBe('Readability');

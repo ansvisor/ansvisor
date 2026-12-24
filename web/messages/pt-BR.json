@@ -18961,8 +18961,15 @@
           "done": "Concluído"
         }
       },
+      "chatGptFanout": {
+        "badge": "Fan-outs do ChatGPT",
+        "filter": "Fan-outs do ChatGPT",
+        "tooltip": "O ChatGPT buscou “{query}” em {count, plural, one {# das suas respostas monitoradas} other {# das suas respostas monitoradas}} nos últimos 30 dias. Chega como o ChatGPT buscou.",
+        "searchedIn": "{count, plural, one {Buscado em # resposta} other {Buscado em # respostas}}",
+        "reason": "{more, plural, =0 {Buscado para “{prompt}”} one {Buscado para “{prompt}” e mais # prompt} other {Buscado para “{prompt}” e mais # prompts}}"
+      },
       "chatGptFollowUp": {
-        "badge": "Pergunta de acompanhamento do ChatGPT",
+        "badge": "Perguntas de acompanhamento do ChatGPT",
         "filter": "Perguntas de acompanhamento do ChatGPT",
         "tooltip": "O ChatGPT sugeriu “{question}” depois de {count, plural, one {# das suas respostas monitoradas} other {# das suas respostas monitoradas}} nos últimos 30 dias. O Ansvisor a escreveu como um prompt que você pode monitorar."
       },
@@ -19156,7 +19163,39 @@
         "pickedCount": "Itens escolhidos ({count})",
         "pickedHint": "Escolha categorias ou produtos",
         "pickedHintPages": "Escolha páginas do seu site",
-        "noCatalog": "Seu catálogo ainda não tem nada para escrever sugestões."
+        "noCatalog": "Seu catálogo ainda não tem nada para escrever sugestões.",
+        "aboutLabel": "Sobre as fontes",
+        "dataHint": "Search Console, Google Analytics, fan-outs do ChatGPT ou perguntas de acompanhamento do ChatGPT: uma lista só dessa fonte.",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "Fan-outs do ChatGPT",
+        "follow_up": "Acompanhamentos do ChatGPT",
+        "new": "Novo",
+        "notConnected": "Não conectado",
+        "noneYet": "Nenhum ainda",
+        "whyNotConnected": {
+          "gsc": "Conecte o Search Console e associe uma propriedade em Configurações › Integrações para receber sugestões das consultas.",
+          "ga": "Conecte o Google Analytics e associe uma propriedade em Configurações › Integrações para receber sugestões das suas páginas."
+        },
+        "whyNone": {
+          "gsc": "Todas as consultas do Search Console já estão cobertas pelos seus prompts ou sugestões pendentes.",
+          "ga": "Ainda não sobrou nenhuma página com receita, conversões ou visitas de IA para sugerir.",
+          "fanout": "Não sobrou nenhuma busca que o ChatGPT fez para seus prompts nos últimos 30 dias: as outras estão monitoradas, pendentes ou descartadas.",
+          "follow_up": "Não sobrou nenhuma pergunta que o ChatGPT sugeriu após pelo menos duas das suas respostas nos últimos 30 dias."
+        },
+        "counts": {
+          "gsc": "{count, plural, one {# consulta} other {# consultas}}",
+          "ga": "{count, plural, one {# página} other {# páginas}}",
+          "fanout": "{count, plural, one {# busca} other {# buscas}}",
+          "follow_up": "{count, plural, one {# pergunta} other {# perguntas}}"
+        },
+        "fanoutTitle": "Como devem chegar?",
+        "fanoutAboutLabel": "Sobre os fan-outs do ChatGPT",
+        "fanoutAbout": "Buscas na web que o ChatGPT fez ao responder seus prompts monitorados nos últimos 30 dias, as mais buscadas primeiro. Chegam como o ChatGPT buscou, sem usar IA.",
+        "asSearched": "Como o ChatGPT buscou",
+        "asSearchedHint": "As mais buscadas primeiro, sem ano",
+        "fanoutSkips": "Ignora prompts monitorados, sugestões pendentes ou descartadas e quase duplicatas.",
+        "noSourceData": "Essa fonte ainda não tem nada novo para sugerir."
       },
       "picks": {
         "title": "Escolha de onde vêm as sugestões",
@@ -19324,13 +19363,6 @@
     },
     "header": {
       "title": "Prompts",
-      "summary": {
-        "tracked": "{count, plural, one {# monitorado} other {# monitorados}}",
-        "pausedBrand": "{count, plural, one {# Prompt} other {# Prompts}} · monitoramento pausado",
-        "locationsLeft": "{count, plural, =0 {Não resta espaço no seu plano} one {Resta # no seu plano} other {Restam # no seu plano}}",
-        "locationsLeftLabel": "O que resta no seu plano",
-        "locationsLeftTip": "Quantos prompts a mais seu plano pode acompanhar. Cada prompt conta uma vez para cada local que acompanha. Prompts pausados não contam."
-      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query Fan-out",
@@ -23299,7 +23331,8 @@
         "prompt": "Prompts",
         "cms": "CMS",
         "data": "Exportação de dados",
-        "stream": "Stream para SIEM"
+        "stream": "Stream para SIEM",
+        "security": "Segurança"
       },
       "columns": {
         "when": "Quando",
@@ -23362,9 +23395,22 @@
           "paused": "Pausou o stream para SIEM",
           "resumed": "Retomou o stream para SIEM",
           "removed": "Removeu o stream para SIEM"
+        },
+        "security": {
+          "ip_allowlist_enabled": "Ativou a lista de IPs permitidos",
+          "ip_allowlist_disabled": "Desativou a lista de IPs permitidos",
+          "ip_rule_added": "Adicionou um endereço IP permitido",
+          "ip_rule_removed": "Removeu um endereço IP permitido",
+          "ip_refused": "Foi recusado em uma rede fora da lista de IPs permitidos"
         }
       },
-      "streamHttps": "Endpoint HTTPS"
+      "streamHttps": "Endpoint HTTPS",
+      "rangesCount": "{count, plural, one {# endereço} other {# endereços}}",
+      "via": {
+        "dashboard": "Pelo painel",
+        "api": "Pela Public API",
+        "mcp": "Pelo MCP"
+      }
     },
     "logStream": {
       "title": "Stream para o seu SIEM",
@@ -25760,7 +25806,65 @@
     "integrations_gaMappingDescription": "Escolha de qual propriedade do GA4 vêm os dados de cada marca. Marcas cujo domínio corresponde ao fluxo de dados web de uma propriedade são mapeadas automaticamente.",
     "integrations_gaNoProperties": "A conta conectada não tem propriedades do GA4. Crie uma no Google Analytics e tente de novo.",
     "integrations_propertySaveFailed": "Não foi possível salvar a propriedade. Tente novamente.",
-    "integrations_propertiesLoadFailed": "Não foi possível carregar as propriedades."
+    "integrations_propertiesLoadFailed": "Não foi possível carregar as propriedades.",
+    "ipAllowlist": {
+      "title": "Endereços IP permitidos",
+      "planOnly": "Faça seu espaço de trabalho abrir apenas a partir da rede do seu escritório ou da sua VPN: o painel, a Public API e o MCP. Está incluído no plano Enterprise.",
+      "contactSales": "Falar com vendas",
+      "on": "Ativada",
+      "description": "Enquanto estiver ativada, seu espaço de trabalho abre apenas a partir destes endereços: o painel, a Public API e o MCP. Quem estiver em outra rede vê uma página de “acesso fechado”, e uma chave de API recebe uma resposta 403.",
+      "enforce": "Permitir acesso somente a partir destes endereços",
+      "enforceHint": "Antes de ativar, seu endereço IP atual precisa estar na lista, para você não ficar de fora.",
+      "refusedLine": "{count, plural, =0 {Nenhuma solicitação recusada nos últimos 7 dias.} one {# solicitação recusada nos últimos 7 dias.} other {# solicitações recusadas nos últimos 7 dias.}} <link>Veja no registro de atividades</link>",
+      "notListed": "Seu endereço IP atual ({ip}) não está na lista. Se você ativasse, ficaria de fora também. Adicione-o primeiro com “Adicionar meu IP”.",
+      "unknownIp": "O Ansvisor não consegue ler seu endereço IP neste servidor, então a lista não pode ser ativada. Uma instalação auto-hospedada define TRUSTED_CLIENT_IP_HEADER (veja a documentação).",
+      "yourIp": "Seu endereço IP atual:",
+      "inList": "Na lista",
+      "addMyIp": "Adicionar meu IP",
+      "myIpLabel": "Meu IP",
+      "columns": {
+        "address": "Endereço IP ou intervalo",
+        "label": "Rótulo",
+        "addedBy": "Adicionado por",
+        "actions": "Ações"
+      },
+      "youAreHere": "Você está aqui",
+      "remove": "Remover {address}",
+      "empty": "Nenhum endereço ainda. Adicione o endereço IP público do seu escritório ou da sua VPN.",
+      "addressPlaceholder": "203.0.113.7 ou 203.0.113.0/24",
+      "labelPlaceholder": "Rótulo (ex.: Matriz)",
+      "add": "Adicionar",
+      "added": "Endereço adicionado",
+      "turnedOn": "O acesso agora está limitado a estes endereços",
+      "turnedOff": "A lista de IPs permitidos está desativada",
+      "note": "Digite um endereço (203.0.113.7) ou um intervalo CIDR (203.0.113.0/24, 2001:db8::/32), até 100. Chaves de API usadas em ferramentas como Zapier ou n8n também funcionam apenas a partir destes endereços. SCIM, o login e os e-mails do próprio Ansvisor não são afetados. Uma alteração chega a todos os servidores em até 30 segundos.",
+      "confirm": {
+        "title": "Limitar o acesso a estes endereços?",
+        "description": "Qualquer pessoa em uma rede que não esteja na lista, inclusive quem já está conectado, verá a página de “acesso fechado” no próximo clique. Chaves de API e conexões MCP usadas de outros lugares passam a receber uma resposta 403.",
+        "yourIp": "Seu IP {ip} → {entry}",
+        "count": "{count, plural, one {# endereço} other {# endereços}} · Registrado no registro de atividades.",
+        "cancel": "Cancelar",
+        "submit": "Limitar acesso"
+      },
+      "selfRefused": {
+        "title": "Esta entrada não pode ser removida",
+        "description": "Você está conectado por {address} agora. Removê-la deixaria você de fora. Desative a lista primeiro ou remova-a a partir de outra rede da lista.",
+        "ok": "Entendi"
+      },
+      "errors": {
+        "failed": "Algo deu errado. Tente novamente.",
+        "plan": "A lista de IPs permitidos está incluída no plano Enterprise.",
+        "invalid": "Endereço IP ou intervalo inválido. Exemplos: 203.0.113.7 · 203.0.113.0/24 · 2001:db8::/32",
+        "too_broad": "Esse intervalo inclui todos os endereços. Adicione o intervalo próprio do seu escritório ou da sua VPN.",
+        "duplicate": "Esse endereço já está na lista.",
+        "limit": "A lista comporta até 100 endereços.",
+        "empty": "Adicione pelo menos um endereço primeiro.",
+        "unknown_ip": "O Ansvisor não consegue ler seu endereço IP, então a lista não pode ser ativada.",
+        "not_listed": "Seu endereço IP atual não está na lista. Adicione-o primeiro.",
+        "self": "Essa entrada é a que você está usando para se conectar. Removê-la deixaria você de fora.",
+        "not_found": "Esse endereço não está mais na lista."
+      }
+    }
   },
   "brands": {
     "title": "Marcas",
@@ -27619,5 +27723,15 @@
       "done": "{brand} agora é uma das suas marcas.",
       "failed": "Não foi possível converter o projeto de pitch. Tente novamente."
     }
+  },
+  "networkBlocked": {
+    "metaTitle": "Acesso fechado a partir desta rede",
+    "title": "Acesso fechado a partir desta rede",
+    "subtitle": "<strong>{workspace}</strong> abre apenas a partir de redes que sua empresa permite.",
+    "yourWorkspace": "Seu espaço de trabalho",
+    "yourIp": "Seu endereço IP atual",
+    "unknownIp": "Desconhecido",
+    "help": "Conecte-se à VPN da sua empresa e tente novamente. Se precisar trabalhar a partir desta rede, peça ao administrador do seu espaço de trabalho para adicionar o endereço acima.",
+    "retry": "Tentar novamente"
   }
 }

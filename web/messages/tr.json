@@ -19030,8 +19030,15 @@
           "done": "Tamamlandı"
         }
       },
+      "chatGptFanout": {
+        "badge": "ChatGPT fan-out'ları",
+        "filter": "ChatGPT fan-out'ları",
+        "tooltip": "ChatGPT son 30 günde takip ettiğiniz cevaplardan {count} tanesinde “{query}” araması yaptı. ChatGPT nasıl aradıysa öyle gelir.",
+        "searchedIn": "{count} cevapta arandı",
+        "reason": "{more, plural, =0 {“{prompt}” için arandı} other {“{prompt}” ve # prompt daha için arandı}}"
+      },
       "chatGptFollowUp": {
-        "badge": "ChatGPT takip sorusu",
+        "badge": "ChatGPT takip soruları",
         "filter": "ChatGPT takip soruları",
         "tooltip": "ChatGPT son 30 günde takip ettiğiniz cevaplardan {count} tanesinin ardından “{question}” sorusunu önerdi. Ansvisor bunu takip edebileceğiniz bir prompt olarak yazdı."
       },
@@ -19225,7 +19232,39 @@
         "pickedCount": "Seçilenler ({count})",
         "pickedHint": "Kategori ya da ürün seçin",
         "pickedHintPages": "Sitenizden sayfa seçin",
-        "noCatalog": "Kataloğunuzda henüz öneri yazılacak bir şey yok."
+        "noCatalog": "Kataloğunuzda henüz öneri yazılacak bir şey yok.",
+        "aboutLabel": "Kaynaklar hakkında",
+        "dataHint": "Search Console, Google Analytics, ChatGPT fan-out'ları ya da ChatGPT takip soruları: yalnız o kaynaktan bir liste.",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "ChatGPT fan-out'ları",
+        "follow_up": "ChatGPT takip soruları",
+        "new": "Yeni",
+        "notConnected": "Bağlı değil",
+        "noneYet": "Henüz yok",
+        "whyNotConnected": {
+          "gsc": "Sorgularından öneri almak için Ayarlar › Entegrasyonlar'da Search Console'u bağlayıp bir mülk eşleyin.",
+          "ga": "Sayfalarınızdan öneri almak için Ayarlar › Entegrasyonlar'da Google Analytics'i bağlayıp bir mülk eşleyin."
+        },
+        "whyNone": {
+          "gsc": "Search Console sorgularının hepsi prompt'larınızda ya da bekleyen önerilerde zaten var.",
+          "ga": "Henüz öneri alınacak gelir, dönüşüm ya da yapay zekâ ziyareti olan sayfa kalmadı.",
+          "fanout": "ChatGPT'nin son 30 günde prompt'larınız için yaptığı aramalardan kalan yok: geri kalanı takipte, bekliyor ya da kaldırıldı.",
+          "follow_up": "ChatGPT'nin son 30 günde en az iki cevabınızdan sonra önerdiği sorulardan kalan yok."
+        },
+        "counts": {
+          "gsc": "{count} sorgu",
+          "ga": "{count} sayfa",
+          "fanout": "{count} arama",
+          "follow_up": "{count} soru"
+        },
+        "fanoutTitle": "Nasıl gelsinler?",
+        "fanoutAboutLabel": "ChatGPT fan-out'ları hakkında",
+        "fanoutAbout": "ChatGPT'nin son 30 günde takip ettiğiniz prompt'ları cevaplarken yaptığı web aramaları, en çok aranan önce. ChatGPT nasıl aradıysa öyle gelir, yapay zekâ kullanılmaz.",
+        "asSearched": "ChatGPT'nin aradığı gibi",
+        "asSearchedHint": "En çok aranan önce, yıl çıkarılmış",
+        "fanoutSkips": "Takip ettiğiniz prompt'ları, bekleyen ya da kaldırılan önerileri ve neredeyse aynı olanları atlar.",
+        "noSourceData": "Bu kaynakta henüz önerilecek yeni bir şey yok."
       },
       "picks": {
         "title": "Önerilerin nereden geleceğini seçin",
@@ -19393,13 +19432,6 @@
     },
     "header": {
       "title": "Prompts",
-      "summary": {
-        "tracked": "{count, plural, other {# takip ediliyor}}",
-        "pausedBrand": "{count, plural, other {# Prompt}} · takip duraklatıldı",
-        "locationsLeft": "{count, plural, =0 {Planınızda yer kalmadı} other {Planınızda # yer kaldı}}",
-        "locationsLeftLabel": "Planınızda kalan yer",
-        "locationsLeftTip": "Planınızın daha kaç prompt izleyebileceği. Her prompt, izlediği her konum için bir kez sayılır. Duraklatılan promptlar sayılmaz."
-      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Sorgu Fan-out",
@@ -23461,7 +23493,8 @@
         "prompt": "Prompt’lar",
         "cms": "CMS",
         "data": "Veri dışa aktarma",
-        "stream": "SIEM aktarımı"
+        "stream": "SIEM aktarımı",
+        "security": "Güvenlik"
       },
       "columns": {
         "when": "Ne zaman",
@@ -23524,9 +23557,22 @@
           "paused": "SIEM aktarımını duraklattı",
           "resumed": "SIEM aktarımını sürdürdü",
           "removed": "SIEM aktarımını kaldırdı"
+        },
+        "security": {
+          "ip_allowlist_enabled": "IP izin listesini açtı",
+          "ip_allowlist_disabled": "IP izin listesini kapattı",
+          "ip_rule_added": "İzin verilen bir IP adresi ekledi",
+          "ip_rule_removed": "İzin verilen bir IP adresini kaldırdı",
+          "ip_refused": "IP izin listesi dışındaki bir ağdan reddedildi"
         }
       },
-      "streamHttps": "HTTPS uç noktası"
+      "streamHttps": "HTTPS uç noktası",
+      "rangesCount": "{count, plural, one {# adres} other {# adres}}",
+      "via": {
+        "dashboard": "Panelden",
+        "api": "Public API üzerinden",
+        "mcp": "MCP üzerinden"
+      }
     },
     "logStream": {
       "title": "SIEM’inize aktarın",
@@ -25922,7 +25968,65 @@
     "integrations_gaMappingDescription": "Her markanın verisinin hangi GA4 mülkünden geleceğini seçin. Alan adı bir mülkün web veri akışıyla eşleşen markalar otomatik eşlenir.",
     "integrations_gaNoProperties": "Bağlı hesapta GA4 mülkü yok. Önce Google Analytics'te bir tane oluşturun, sonra tekrar deneyin.",
     "integrations_propertySaveFailed": "Mülk kaydedilemedi. Lütfen tekrar deneyin.",
-    "integrations_propertiesLoadFailed": "Mülkler yüklenemedi."
+    "integrations_propertiesLoadFailed": "Mülkler yüklenemedi.",
+    "ipAllowlist": {
+      "title": "İzin verilen IP adresleri",
+      "planOnly": "Çalışma alanınızın yalnızca ofis ağınızdan veya VPN’inizden açılmasını sağlayın: panel, Public API ve MCP için geçerlidir. Enterprise planıyla birlikte gelir.",
+      "contactSales": "Satış ekibiyle görüşün",
+      "on": "Açık",
+      "description": "Açıkken çalışma alanınız yalnızca bu adreslerden açılır: panel, Public API ve MCP. Başka bir ağdaki kişi “erişim kapalı” sayfasını görür, API anahtarı ise 403 yanıtı alır.",
+      "enforce": "Erişime yalnızca bu adreslerden izin ver",
+      "enforceHint": "Açmadan önce kendi dışarıda kalmamanız için mevcut IP adresinizin listede olması gerekir.",
+      "refusedLine": "{count, plural, =0 {Son 7 günde reddedilen istek yok.} one {Son 7 günde # istek reddedildi.} other {Son 7 günde # istek reddedildi.}} <link>Etkinlik günlüğünde görün</link>",
+      "notListed": "Mevcut IP adresiniz ({ip}) listede yok. Açarsanız siz de dışarıda kalırsınız. Önce “IP’mi ekle” ile ekleyin.",
+      "unknownIp": "Ansvisor bu sunucuda IP adresinizi okuyamıyor, bu yüzden liste açılamıyor. Kendi sunucunuzda kurulumda TRUSTED_CLIENT_IP_HEADER ayarlanır (dokümanlara bakın).",
+      "yourIp": "Mevcut IP adresiniz:",
+      "inList": "Listede",
+      "addMyIp": "IP’mi ekle",
+      "myIpLabel": "IP’m",
+      "columns": {
+        "address": "IP adresi veya aralığı",
+        "label": "Etiket",
+        "addedBy": "Ekleyen",
+        "actions": "İşlemler"
+      },
+      "youAreHere": "Şu an buradasınız",
+      "remove": "{address} adresini kaldır",
+      "empty": "Henüz adres yok. Ofisinizin veya VPN’inizin genel IP adresini ekleyin.",
+      "addressPlaceholder": "203.0.113.7 veya 203.0.113.0/24",
+      "labelPlaceholder": "Etiket (ör. Genel merkez)",
+      "add": "Ekle",
+      "added": "Adres eklendi",
+      "turnedOn": "Erişim artık bu adreslerle sınırlı",
+      "turnedOff": "IP izin listesi kapalı",
+      "note": "Tek bir adres (203.0.113.7) veya CIDR aralığı (203.0.113.0/24, 2001:db8::/32) yazın; en fazla 100. Zapier veya n8n gibi araçlarda kullanılan API anahtarları da yalnızca bu adreslerden çalışır. SCIM, oturum açma ve Ansvisor’ın kendi e-postaları etkilenmez. Değişiklik 30 saniye içinde tüm sunuculara ulaşır.",
+      "confirm": {
+        "title": "Erişim bu adreslerle sınırlansın mı?",
+        "description": "Listede olmayan bir ağdaki herkes, oturumu zaten açık olanlar dahil, bir sonraki tıklamada “erişim kapalı” sayfasını görür. Başka yerden kullanılan API anahtarları ve MCP bağlantıları 403 yanıtı almaya başlar.",
+        "yourIp": "IP’niz {ip} → {entry}",
+        "count": "{count, plural, one {# adres} other {# adres}} · Etkinlik günlüğüne yazılır.",
+        "cancel": "İptal",
+        "submit": "Erişimi sınırla"
+      },
+      "selfRefused": {
+        "title": "Bu kayıt kaldırılamaz",
+        "description": "Şu an {address} üzerinden bağlısınız. Kaldırırsanız dışarıda kalırsınız. Önce listeyi kapatın veya listedeki başka bir ağdan kaldırın.",
+        "ok": "Anladım"
+      },
+      "errors": {
+        "failed": "Bir şeyler ters gitti. Tekrar deneyin.",
+        "plan": "IP izin listesi Enterprise planıyla birlikte gelir.",
+        "invalid": "Geçerli bir IP adresi veya aralığı değil. Örnekler: 203.0.113.7 · 203.0.113.0/24 · 2001:db8::/32",
+        "too_broad": "Bu aralık tüm adresleri kapsıyor. Ofisinizin veya VPN’inizin kendi aralığını ekleyin.",
+        "duplicate": "Bu adres zaten listede.",
+        "limit": "Listeye en fazla 100 adres eklenebilir.",
+        "empty": "Önce en az bir adres ekleyin.",
+        "unknown_ip": "Ansvisor IP adresinizi okuyamıyor, bu yüzden liste açılamıyor.",
+        "not_listed": "Mevcut IP adresiniz listede yok. Önce ekleyin.",
+        "self": "Bu kayıt, bağlandığınız kayıt. Kaldırırsanız dışarıda kalırsınız.",
+        "not_found": "Bu adres artık listede değil."
+      }
+    }
   },
   "brands": {
     "title": "Markalar",
@@ -27781,5 +27885,15 @@
       "done": "{brand} artık markalarınızdan biri.",
       "failed": "Pitch projesi dönüştürülemedi. Tekrar deneyin."
     }
+  },
+  "networkBlocked": {
+    "metaTitle": "Bu ağdan erişim kapalı",
+    "title": "Bu ağdan erişim kapalı",
+    "subtitle": "<strong>{workspace}</strong> yalnızca şirketinizin izin verdiği ağlardan açılır.",
+    "yourWorkspace": "Çalışma alanınız",
+    "yourIp": "Mevcut IP adresiniz",
+    "unknownIp": "Bilinmiyor",
+    "help": "Şirketinizin VPN’ine bağlanıp tekrar deneyin. Bu ağdan çalışmanız gerekiyorsa çalışma alanı yöneticinizden yukarıdaki adresi eklemesini isteyin.",
+    "retry": "Tekrar dene"
   }
 }

@@ -357,9 +357,10 @@ function SignalRow({
     signal.key === BRAND_ENTITY_SIGNAL ? brandEntityEvidence(signal.evidence ?? {}) : null;
 
   return (
-    <div className="border-b last:border-b-0">
+    <div className="break-inside-avoid border-b last:border-b-0">
       <button
         type="button"
+        data-print-keep
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center gap-3 py-3 text-start hover:bg-muted/40"
         aria-expanded={open}
@@ -381,58 +382,63 @@ function SignalRow({
           </Badge>
         )}
         <ChevronDown
-          className={cn('h-4 w-4 text-muted-foreground transition-transform', open && 'rotate-180')}
+          className={cn(
+            'h-4 w-4 text-muted-foreground transition-transform print:hidden',
+            open && 'rotate-180',
+          )}
         />
       </button>
-      {open && (
-        <div
-          id={`signal-panel-${signal.key}`}
-          className="space-y-2 pb-4 ps-7 text-sm text-muted-foreground"
-        >
-          <Finding signal={signal} />
-          {signal.key === AUTHORITY_SIGNAL ? (
-            <AuthoritySources signal={signal} />
-          ) : (
-            signal.what && <p>{words('what', signal.what)}</p>
-          )}
-          {signal.why && (
-            <p>
-              <span className="font-medium text-foreground">{t('why')}: </span>
-              {words('why', signal.why)}
-            </p>
-          )}
-          {signal.evidenceNote && (
-            <p>
-              <span className="font-medium text-foreground">{t('evidenceNote')}: </span>
-              {words('evidenceNote', signal.evidenceNote)}
-              {signal.evidenceLevel === 'informational' && ` ${t('notScored')}.`}
-            </p>
-          )}
-          {/* Prefer the page-specific AI recommendation when we have one; fall
+      {/* Closed, it is still there for paper: a printed report shows every check open (#3628). */}
+      <div
+        id={`signal-panel-${signal.key}`}
+        className={cn(
+          'space-y-2 pb-4 ps-7 text-sm text-muted-foreground',
+          !open && 'hidden print:block',
+        )}
+      >
+        <Finding signal={signal} />
+        {signal.key === AUTHORITY_SIGNAL ? (
+          <AuthoritySources signal={signal} />
+        ) : (
+          signal.what && <p>{words('what', signal.what)}</p>
+        )}
+        {signal.why && (
+          <p>
+            <span className="font-medium text-foreground">{t('why')}: </span>
+            {words('why', signal.why)}
+          </p>
+        )}
+        {signal.evidenceNote && (
+          <p>
+            <span className="font-medium text-foreground">{t('evidenceNote')}: </span>
+            {words('evidenceNote', signal.evidenceNote)}
+            {signal.evidenceLevel === 'informational' && ` ${t('notScored')}.`}
+          </p>
+        )}
+        {/* Prefer the page-specific AI recommendation when we have one; fall
               back to the rubric's generic fix otherwise. */}
-          {entity && signal.status !== 'pass' ? (
-            <BrandEntityFix evidence={entity} />
-          ) : recommendation ? (
-            <div className="space-y-2">
-              <p>
-                <span className="inline-flex items-center gap-1 font-medium text-primary">
-                  <Sparkles className="h-3.5 w-3.5" /> {t('recommendedFix')}:
-                </span>{' '}
-                {recommendation.recommendation}
-              </p>
-              <PasteBlocks rec={recommendation} />
-            </div>
-          ) : (
-            signal.status !== 'pass' &&
-            signal.howToFix && (
-              <p>
-                <span className="font-medium text-foreground">{t('fix')}: </span>
-                {words('howToFix', signal.howToFix)}
-              </p>
-            )
-          )}
-        </div>
-      )}
+        {entity && signal.status !== 'pass' ? (
+          <BrandEntityFix evidence={entity} />
+        ) : recommendation ? (
+          <div className="space-y-2">
+            <p>
+              <span className="inline-flex items-center gap-1 font-medium text-primary">
+                <Sparkles className="h-3.5 w-3.5" /> {t('recommendedFix')}:
+              </span>{' '}
+              {recommendation.recommendation}
+            </p>
+            <PasteBlocks rec={recommendation} />
+          </div>
+        ) : (
+          signal.status !== 'pass' &&
+          signal.howToFix && (
+            <p>
+              <span className="font-medium text-foreground">{t('fix')}: </span>
+              {words('howToFix', signal.howToFix)}
+            </p>
+          )
+        )}
+      </div>
     </div>
   );
 }

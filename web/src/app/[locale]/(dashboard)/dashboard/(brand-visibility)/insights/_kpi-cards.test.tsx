@@ -158,6 +158,10 @@ describe('the rail (owner, 21 Dec 2026)', () => {
       expect(title.className).toContain('line-clamp-2');
       expect(title.className).not.toContain('truncate');
       expect(title.getAttribute('title')).toBe(label(c));
+      // The line under the number wraps too, never cut.
+      const sub = c.querySelector('[data-slot="kpi-sub"]')!;
+      expect(sub.className).toContain('break-words');
+      expect(sub.className).not.toContain('truncate');
     }
     const item = container.querySelector('[data-slot="kpi-rail-item"]')!;
     // Two to a row on a narrow page (sidebar and Chat open), never by the window.

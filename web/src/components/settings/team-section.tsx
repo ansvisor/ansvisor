@@ -1,7 +1,9 @@
 'use client';
 
 import { SsoSettingsCard } from '@/components/settings/sso-settings-card';
+import { IpAllowlistCard } from '@/components/settings/ip-allowlist-card';
 import { getSsoSettings, type SsoSettings } from '@/lib/actions/sso-settings';
+import { getIpAllowlistSettings, type IpAllowlistSettings } from '@/lib/actions/ip-allowlist';
 import { getIdleSignOutSettings, type IdleSignOutSettings } from '@/lib/actions/idle-sign-out';
 import { IdleSignOutCard } from '@/components/settings/idle-sign-out-card';
 import { getScimSettings, type ScimSettings } from '@/lib/actions/scim';
@@ -302,6 +304,25 @@ export function TeamSection({
       live = false;
     };
   }, [isAdmin, ssoVersion]);
+  // The IP allowlist (00684): in the same tab, for the same Admins; shown on
+  // a plan with it, or while it's still on (so it can be turned off).
+  const [ipAllowlist, setIpAllowlist] = useState<IpAllowlistSettings | null>(null);
+  const [ipVersion, setIpVersion] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) return;
+    let live = true;
+    getIpAllowlistSettings()
+      .then((read) => {
+        if (live) setIpAllowlist(read);
+      })
+      .catch(() => {
+        // Without it the card stays hidden; the rest of the page works.
+      });
+    return () => {
+      live = false;
+    };
+  }, [isAdmin, ipVersion]);
+  const showIpAllowlist = Boolean(ipAllowlist && (ipAllowlist.allowed || ipAllowlist.enabled));
   // Sign-out after inactivity (00678, #3486): every Admin sees it in Sign-in &
   // security, locked where the plan doesn't have it.
   const [idle, setIdle] = useState<IdleSignOutSettings | null>(null);
@@ -321,8 +342,8 @@ export function TeamSection({
     };
   }, [isAdmin, idleVersion]);
   // The Sign-in & security tab (once Sign-in (SSO)): company sign-in where the
-  // plan has it, and sign-out after inactivity for every Admin.
-  const showSso = Boolean(sso?.allowed) || Boolean(idle);
+  // plan has it, the IP allowlist, and sign-out after inactivity for every Admin.
+  const showSso = Boolean(sso?.allowed) || Boolean(idle) || showIpAllowlist;
   // Provisioning (SCIM, 00674): on the same plans, for the same Admins.
   const [scim, setScim] = useState<ScimSettings | null>(null);
   const [scimVersion, setScimVersion] = useState(0);
@@ -358,6 +379,10 @@ export function TeamSection({
   const ssoCard = sso ? (
     <SsoSettingsCard key={ssoVersion} settings={sso} onSaved={() => setSsoVersion((n) => n + 1)} />
   ) : null;
+  const ipCard =
+    showIpAllowlist && ipAllowlist ? (
+      <IpAllowlistCard settings={ipAllowlist} onChanged={() => setIpVersion((n) => n + 1)} />
+    ) : null;
   // Brands to choose only on a plan with more than one (BRAND-ACCESS §9 Q1).
   const multiBrand = Boolean(info?.multiBrand);
   const showBrandsColumn = multiBrand || withChatAccess;
@@ -636,6 +661,7 @@ export function TeamSection({
             {showSso && (
               <TabsContent value="sso" className="space-y-4">
                 {ssoCard}
+                {ipCard}
                 {idleCard}
               </TabsContent>
             )}
@@ -655,6 +681,7 @@ export function TeamSection({
           <>
             {membersPanel}
             {showSso && ssoCard}
+            {showSso && ipCard}
             {showSso && idleCard}
             {showScim && scim && (
               <ScimSection

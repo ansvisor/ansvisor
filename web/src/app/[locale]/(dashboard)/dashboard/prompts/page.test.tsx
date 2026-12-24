@@ -1627,19 +1627,6 @@ describe('the header', () => {
   const usagePanel = () => container.querySelector('section[aria-label="Prompt usage"]');
   const exportButton = () =>
     container.querySelector<HTMLButtonElement>('[aria-label="Export CSV"]');
-  const summary = () => container.querySelector<HTMLElement>('[data-prompts-summary]');
-  // The line's parts as read, without the (i) that rides inside the last one.
-  const summaryParts = () =>
-    [...summary()!.querySelectorAll(':scope > span:not([hidden])')].map((el) =>
-      [...el.childNodes]
-        .filter(
-          (node) =>
-            !(node instanceof HTMLElement) ||
-            (!node.hidden && !node.dataset.slot?.startsWith('info-tip')),
-        )
-        .map((node) => node.textContent)
-        .join(''),
-    );
 
   it('keeps Export CSV, "…" and Add prompt at the right of the tabs, in that order', async () => {
     await render(false);
@@ -1668,47 +1655,12 @@ describe('the header', () => {
     expect(usagePanel()).toBeNull();
   });
 
-  it('says under the title how many are tracked, and what is left on the plan, short, with an (i) (owner, 12 Dec 2026)', async () => {
+  it('has no line under the title: the Tracked tab counts the prompts (owner, 23 Dec 2026)', async () => {
     usageReads();
     await render(false);
-    expect(summaryParts()).toEqual(['1 tracked', '·40 left on your plan']);
-    // What it counts, behind the (i): no "prompt locations" in the line itself.
-    const tip = summary()!.querySelector('[data-slot="info-tip"]')!;
-    expect(tip.getAttribute('aria-label')).toBe("What's left on your plan");
-    // The (i) sits with the last words, so a narrow header never leaves it
-    // alone on a line (owner, 24 Dec 2026).
-    expect(tip.closest('[data-prompts-summary] > span')).toBe(
-      summary()!.querySelector(':scope > span:last-of-type'),
-    );
-    expect(summary()!.querySelector('[data-slot="info-tip-text"]')?.textContent).toBe(
-      "How many more prompts your plan can track. Each prompt counts once for every location it tracks. Paused prompts don't count.",
-    );
-  });
-
-  it('counts every prompt of a paused brand, with tracking paused, never 0 tracked (owner, 11 Dec 2026)', async () => {
-    brandState.current = {
-      activeBrandId: 'b1',
-      brands: [{ id: 'b1', slug: 'acme', name: 'Acme', isActive: false }],
-    };
-    usageReads();
-    await render(false);
-    expect(summaryParts()).toEqual(['1 prompt · tracking paused', '·40 left on your plan']);
-  });
-
-  it('says only how many are tracked with no limit to count against', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => ({
-        ok: true,
-        json: async () => ({
-          ...usageSummary(10),
-          plan: { key: 'self_hosted', name: 'Self-Hosted plan', locationLimit: null, cta: null },
-        }),
-      })),
-    );
-    await render(false);
-    expect(summary()?.textContent).toBe('1 tracked');
-    expect(summary()?.querySelector('[data-slot="info-tip"]')).toBeNull();
+    expect(container.querySelector('[data-prompts-summary]')).toBeNull();
+    expect(container.textContent).not.toContain('left on your plan');
+    expect(container.textContent).not.toContain('1 tracked');
   });
 
   it('holds Plan & usage and Show usage in "…", and no Manage prompts', async () => {

@@ -946,6 +946,15 @@ describe('the competitor card’s name and score', () => {
     expect(you.querySelector('[data-slot="card-name"]')!.className).toContain('truncate');
     expect(you.querySelector<HTMLElement>('[data-slot="card-name"]')!.title).toBe('Acme');
     expect(you.querySelector('[data-slot="card-score"]')!.className).toContain('shrink-0');
+    // As many columns as fit at 20rem by the grid's own width, never by the
+    // window's, and the change under the domain rather than over the score
+    // (owner, 24 Dec 2026).
+    const grid = container.querySelector<HTMLElement>('[data-slot="competitor-grid"]')!;
+    expect(grid.className).toContain('grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))]');
+    expect(grid.className).not.toMatch(/\b(sm|lg):grid-cols/);
+    expect(you.querySelector('[data-slot="card-domain"]')!.parentElement!.className).toContain(
+      'flex-wrap',
+    );
     vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({ brands: [], providerRows: [] });
   });
 });

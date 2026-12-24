@@ -4,8 +4,10 @@ import {
   businessHubSourceData,
   catalogProductSourceData,
   catalogSourceData,
+  chatGptFanoutSourceData,
   chatGptFollowUpSourceData,
   fromBusinessHub,
+  fromChatGptFanouts,
   fromChatGptFollowUps,
   columnRefused,
   fromCatalog,
@@ -342,5 +344,26 @@ describe('ChatGPT follow-up suggestions (#3530)', () => {
     expect(fromCatalog(s)).toBe(false);
     expect(fromYourData(s)).toBe(false);
     expect(promptSourceData({ ...s, generatedAt: '2026-12-22T00:00:00.000Z' })).toBeNull();
+  });
+});
+
+describe('ChatGPT fan-out suggestions', () => {
+  const data = {
+    query: 'best ultralight tent',
+    answers: 9,
+    prompts: 3,
+    examplePrompt: 'solo tent',
+  };
+  it('reads the search a fan-out suggestion came in as', () => {
+    const s = { source: 'fanout' as const, sourceData: data };
+    expect(chatGptFanoutSourceData(s)).toEqual(data);
+    expect(fromChatGptFanouts(s)).toBe(true);
+    expect(fromChatGptFollowUps(s)).toBe(false);
+    expect(fromYourData(s)).toBe(false);
+  });
+  it('reads none from another source or a row without its search', () => {
+    expect(chatGptFanoutSourceData({ source: 'chatgpt', sourceData: data })).toBeNull();
+    expect(chatGptFanoutSourceData({ source: 'fanout', sourceData: null })).toBeNull();
+    expect(fromChatGptFanouts({ source: 'fanout', sourceData: null })).toBe(true);
   });
 });

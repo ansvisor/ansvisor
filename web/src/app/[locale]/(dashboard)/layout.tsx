@@ -491,7 +491,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                 finished: Boolean(tour?.tour_finished_at),
                               }}
                             >
-                              <div className="flex h-screen overflow-hidden">
+                              <div
+                                data-slot="dashboard-shell"
+                                className="flex h-screen overflow-hidden"
+                              >
                                 {/* Desktop sidebar */}
                                 <div className="relative hidden md:flex md:flex-shrink-0">
                                   <SidebarErrorBoundary>

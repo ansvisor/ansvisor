@@ -28,9 +28,11 @@ A step that doesn't fit you has **Skip**; **Track more prompts** has **Mark done
 
 Once every step is done or skipped, the guide says you've finished it, with **Finish**. **Close guide** at its bottom, or a click outside it, closes it any time.
 
-## The line under the title, and the counts
+## The counts, and what's left on your plan
 
-Under the **Prompts** title, a line says how many prompts are tracked and, on a plan with a limit, how many are left on it, such as **760 left on your plan**. Its (i) says what that counts: each prompt once for every location it tracks, paused prompts not at all. For a paused brand, the line counts all its prompts instead, with **tracking paused**. The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics.
+The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics. Nothing sits under the **Prompts** title, so the table starts higher and shows more rows.
+
+When your plan's prompt locations are nearly or fully used, a line above the table says so, such as **2,495 / 2,600 prompt locations used**, with **Plan & usage** beside it. Each prompt uses one location for every location it tracks; paused prompts use none. To see what's left at any time, open **…** beside **Add prompt** and choose **Show usage**. For a paused brand, the band across the top of the page says tracking is paused.
 
 ## Where the page's actions are
 
