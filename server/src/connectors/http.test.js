@@ -75,6 +75,13 @@ describe('requestJson against a fake API', () => {
     });
   });
 
+  it('returns the answer as text when asked, as a JSONL export is', async () => {
+    api = await startFakeApi({ 'GET /export.jsonl': () => ({ text: '{"a":1}\n{"b":2}\n' }) });
+    await expect(api.request(`${api.origin}/export.jsonl`, { text: true })).resolves.toMatchObject({
+      data: '{"a":1}\n{"b":2}\n',
+    });
+  });
+
   it('adds the query, and never names it in an error', async () => {
     api = await startFakeApi({
       'GET /items': (req) => ({ status: 500, json: { query: req.query } }),
