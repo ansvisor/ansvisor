@@ -1,7 +1,12 @@
 import { createHash } from 'node:crypto';
 import rateLimit from 'express-rate-limit';
 import { webhookSecretsMatch } from '../lib/webhook-secret.js';
-import { verifiedActingUserId, verifiedBotConnection, verifiedUserId } from './verified-tokens.js';
+import {
+  botSenderCredential,
+  verifiedActingUserId,
+  verifiedBotConnection,
+  verifiedUserId,
+} from './verified-tokens.js';
 
 /**
  * Anonymous bucket key. IPv4 (including v4-mapped IPv6) keys on the exact
@@ -435,7 +440,7 @@ export const journeyEventLimiter = rateLimit({
  * bucket, and a lookup, per request.
  */
 export function botIngestKey(req) {
-  const connectionId = verifiedBotConnection(req.headers.authorization);
+  const connectionId = verifiedBotConnection(botSenderCredential(req.headers));
   if (connectionId) return 'bot:' + connectionId;
   return anonymousIpKey(req.ip);
 }

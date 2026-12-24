@@ -17894,6 +17894,9 @@
       "copyUsername": "ユーザー名",
       "copyPassword": "パスワード",
       "copyAkamaiFields": "ログに記録するデータセットのフィールド",
+      "copyAccessKey": "アクセスキー",
+      "copyCloudFrontFields": "選択するログフィールド",
+      "cloudFrontSettings": "Firehose ストリームは {region}。コンテンツエンコーディング: GZIP。バッファ: {size} MiB、{interval} 秒。CloudFront の出力形式: JSON。",
       "vercelFormat": "形式: JSON。ログソース: {sources}。",
       "done": "完了",
       "kinds": {
@@ -17926,6 +17929,11 @@
           "name": "Akamai DataStream 2",
           "what": "Akamai DataStream 2 がプロパティのリクエストログを HTTPS で Ansvisor に送信します。カウントされるのは、ユーザーエージェントと送信元 IP が検証された AI ボットのみです。",
           "cost": "DataStream 2 は Akamai の契約に含まれています。AI ボット以外のリクエストも含め、受信したすべてのログレコードが月間の生ログ上限にカウントされます。"
+        },
+        "cloudfront_firehose": {
+          "name": "AWS CloudFront",
+          "what": "CloudFront はディストリビューションの標準ログを Amazon Data Firehose 経由で HTTPS により Ansvisor に送ります。ユーザーエージェントと送信元 IP が検証された AI ボットだけがカウントされます。",
+          "cost": "CloudFront のログ配信と Firehose は AWS が量に応じて課金します。AI ボット以外のリクエストも含め、受信したすべてのログレコードが月間の生ログ上限に数えられます。"
         },
         "log_webhook": {
           "name": "任意のサーバー（Webhook）",
@@ -17964,6 +17972,11 @@
           "Akamai Control Center で、サイトのプロパティ用に DataStream 2 のストリームを作成し、下記のデータセットのフィールドにチェックを入れます。",
           "ログ形式に JSON、送信先に Custom HTTPS を選び、下記のエンドポイント URL を設定します。",
           "Authentication を Basic にし、下記のユーザー名とパスワードを設定します。DataStream はカスタムの Authorization ヘッダーを送信しないため、シークレットはパスワードとして送られます。"
+        ],
+        "cloudfront_firehose": [
+          "AWS コンソールで US East (N. Virginia) に切り替え、ソースを Direct PUT、送信先を HTTP endpoint にした Amazon Data Firehose ストリームを作成します。",
+          "下のエンドポイント URL とアクセスキーを貼り付け、コンテンツエンコーディングを GZIP に、バッファを下の値に設定し、配信失敗時の S3 バケットを選びます。",
+          "CloudFront でディストリビューションの Logging タブを開き、Amazon Data Firehose の送信先を追加してそのストリームを選びます。出力形式を JSON にし、下のログフィールドを選択します。"
         ],
         "log_webhook": [
           "ログシッパー（Vector、Fluent Bit、Logstash、または独自のスクリプト）で、以下のエンドポイントにPOSTするHTTP出力を追加します。",

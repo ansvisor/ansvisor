@@ -130,6 +130,90 @@ describe('POST /bots/ingest', () => {
     expect(connectionForSecret).toHaveBeenCalledWith('abot_akamai');
   });
 
+  describe('AWS CloudFront through Amazon Data Firehose (#2166)', () => {
+    const firehosePost = (key, body, extra = {}) =>
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Amz-Firehose-Access-Key': key,
+          'X-Amz-Firehose-Request-Id': 'req-1',
+          ...extra,
+        },
+        body,
+      });
+    const line = JSON.stringify({
+      'timestamp(ms)': String(Date.now()),
+      'c-ip': '20.171.206.9',
+      'cs(User-Agent)': 'GPTBot/1.2',
+      'x-host-header': 'acme.example',
+      'cs-uri-stem': '/menu',
+      'cs-uri-query': '-',
+      'sc-status': '200',
+    });
+    const envelope = JSON.stringify({
+      requestId: 'req-1',
+      timestamp: Date.now(),
+      records: [{ data: Buffer.from(`${line}\n`).toString('base64') }],
+    });
+
+    it('finds the connection by the access key, reads the gzipped delivery, and answers with its requestId', async () => {
+      const connection = { id: 'c9', organizationId: 'o1', kind: 'cloudfront_firehose' };
+      connectionForSecret.mockResolvedValue(connection);
+      ingestLogFile.mockResolvedValue({ received: 1, verified: 1, stored: 1, skipped: {} });
+      const res = await firehosePost('abot_cf', gzipSync(Buffer.from(envelope)), {
+        'Content-Encoding': 'gzip',
+      });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-type')).toMatch(/^application\/json/);
+      const answer = await res.json();
+      expect(answer).toMatchObject({ requestId: 'req-1', stored: 1, records: 1 });
+      expect(typeof answer.timestamp).toBe('number');
+      expect(connectionForSecret).toHaveBeenCalledWith('abot_cf');
+      const [, , parsed] = ingestLogFile.mock.calls[0];
+      expect(parsed.requests).toEqual([
+        expect.objectContaining({ userAgent: 'GPTBot/1.2', url: 'https://acme.example/menu' }),
+      ]);
+    });
+
+    it('answers a resent delivery, and an unknown key, with the requestId too', async () => {
+      connectionForSecret.mockResolvedValue({
+        id: 'c9',
+        organizationId: 'o1',
+        kind: 'cloudfront_firehose',
+      });
+      logFileRead.mockResolvedValue(true);
+      const resent = await firehosePost('abot_cf', envelope);
+      expect(await resent.json()).toMatchObject({ requestId: 'req-1', duplicate: true });
+
+      connectionForSecret.mockResolvedValue(null);
+      const unknown = await firehosePost('abot_nope', envelope);
+      expect(unknown.status).toBe(401);
+      expect(await unknown.json()).toMatchObject({
+        requestId: 'req-1',
+        errorMessage: 'unknown_connection',
+      });
+    });
+
+    it("gives the access key its connection's bucket for the next deliveries", async () => {
+      connectionForSecret.mockResolvedValue({
+        id: 'c9',
+        organizationId: 'o1',
+        kind: 'cloudfront_firehose',
+      });
+      const req = { headers: { 'x-amz-firehose-access-key': 'abot_cf' }, ip: '3.3.3.3' };
+      expect(botIngestKey(req)).toBe('ip:3.3.3.3');
+      expect((await firehosePost('abot_cf', envelope)).status).toBe(200);
+      expect(botIngestKey(req)).toBe('bot:c9');
+    });
+
+    it("leaves other senders' answers as they were", async () => {
+      connectionForSecret.mockResolvedValue({ id: 'c1', kind: 'cloudflare_worker' });
+      const answer = await (await post('abot_x', { requests: [] })).json();
+      expect(answer).not.toHaveProperty('requestId');
+    });
+  });
+
   it("reads a Vercel drain's entries as one file, keyed by its body", async () => {
     const connection = { id: 'c2', organizationId: 'o1', kind: 'vercel_drain' };
     connectionForSecret.mockResolvedValue(connection);

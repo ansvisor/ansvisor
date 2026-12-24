@@ -17849,6 +17849,9 @@
       "copyUsername": "用户名",
       "copyPassword": "密码",
       "copyAkamaiFields": "要记录的数据集字段",
+      "copyAccessKey": "访问密钥",
+      "copyCloudFrontFields": "要选择的日志字段",
+      "cloudFrontSettings": "Firehose 流位于 {region}。内容编码：GZIP。缓冲：{size} MiB，{interval} 秒。CloudFront 输出格式：JSON。",
       "vercelFormat": "格式：JSON。日志来源：{sources}。",
       "done": "完成",
       "kinds": {
@@ -17881,6 +17884,11 @@
           "name": "Akamai DataStream 2",
           "what": "Akamai DataStream 2 通过 HTTPS 将您 property 的请求日志发送到 Ansvisor；只统计 user agent 和来源 IP 均经过验证的 AI 机器人。",
           "cost": "DataStream 2 包含在您的 Akamai 合同中。所有传入的日志记录都会计入每月原始日志上限，包括非 AI 机器人的请求。"
+        },
+        "cloudfront_firehose": {
+          "name": "AWS CloudFront",
+          "what": "CloudFront 通过 Amazon Data Firehose 以 HTTPS 将你的分配的标准日志发送到 Ansvisor；只统计用户代理和来源 IP 均经过验证的 AI 机器人。",
+          "cost": "AWS 按用量对 CloudFront 日志传输和 Firehose 计费。所有传入的日志记录都计入每月原始日志上限，包括非 AI 机器人的请求。"
         },
         "log_webhook": {
           "name": "任何服务器（Webhook）",
@@ -17919,6 +17927,11 @@
           "在 Akamai Control Center 中，为您网站的 property 创建一个 DataStream 2 数据流，并勾选下方的数据集字段。",
           "选择 JSON 作为日志格式，再选择 Custom HTTPS 作为目标，然后填入下方的端点 URL。",
           "将 Authentication 设为 Basic，并使用下方的用户名和密码。DataStream 不会发送自定义 Authorization 标头，因此密钥作为密码发送。"
+        ],
+        "cloudfront_firehose": [
+          "在 AWS 控制台中切换到 US East (N. Virginia)，创建一个来源为 Direct PUT、目标为 HTTP endpoint 的 Amazon Data Firehose 流。",
+          "粘贴下方的端点 URL 和访问密钥，将内容编码设为 GZIP、缓冲设为下方的值，并为传输失败的数据选择一个 S3 存储桶。",
+          "在 CloudFront 中打开分配的 Logging 选项卡，添加 Amazon Data Firehose 目标并选择该流。将输出格式设为 JSON，并选择下方的日志字段。"
         ],
         "log_webhook": [
           "在您的日志收集器（Vector、Fluent Bit、Logstash 或您自己的脚本）中，添加一个向下方端点发送 POST 请求的 HTTP 输出。",

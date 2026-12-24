@@ -13,6 +13,9 @@
  *     bearer-secret authentication. Fastly sends every request log; the
  *     server verifies and filters them, under the raw-record cap.
  *
+ *   * an Amazon Data Firehose HTTP endpoint for CloudFront standard logs v2
+ *     (cloudFrontFirehose, #2166), with the secret as the access key.
+ *
  * The Worker (option A) is bot-worker-script.js.
  */
 
@@ -115,5 +118,44 @@ export function vercelDrain({ endpoint, secret }) {
     format: 'json',
     headers: [`Authorization: Bearer ${secret}`],
     sources: ['static', 'lambda', 'edge', 'external', 'redirect'],
+  };
+}
+
+/**
+ * The CloudFront standard log v2 fields the CloudFront reader uses (#2166),
+ * by the names CloudFront gives them in JSON output. Each one is ticked in
+ * the distribution's Logging › Field selection.
+ */
+export const CLOUDFRONT_LOG_FIELDS = [
+  'timestamp(ms)',
+  'c-ip',
+  'cs(User-Agent)',
+  'x-host-header',
+  'cs-uri-stem',
+  'cs-uri-query',
+  'sc-status',
+  'c-country',
+];
+
+/**
+ * AWS CloudFront through Amazon Data Firehose (#2166): a Firehose stream in
+ * us-east-1 (CloudFront delivers standard logs v2 only to a stream there)
+ * with an HTTP endpoint destination, then the distribution's standard
+ * logging v2 sent to that stream as JSON. All of it is set up in the AWS
+ * console. Firehose sends the destination's access key in its
+ * X-Amz-Firehose-Access-Key header, where the receiver reads the secret. A
+ * 1 MiB buffer keeps each delivery well under the endpoint's limits
+ * (bot-log-formats.js: 20 MB, 20,000 lines).
+ */
+export function cloudFrontFirehose({ endpoint, secret }) {
+  return {
+    endpoint,
+    accessKey: secret,
+    region: 'us-east-1',
+    contentEncoding: 'GZIP',
+    bufferSizeMiB: 1,
+    bufferIntervalSeconds: 60,
+    outputFormat: 'JSON',
+    fields: CLOUDFRONT_LOG_FIELDS,
   };
 }

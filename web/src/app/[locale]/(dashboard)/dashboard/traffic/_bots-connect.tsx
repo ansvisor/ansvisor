@@ -52,6 +52,7 @@ const KINDS: BotConnectionKind[] = [
   'fastly_log_stream',
   'netlify_log_drain',
   'akamai_datastream',
+  'cloudfront_firehose',
   'log_webhook',
 ];
 
@@ -182,6 +183,23 @@ function SetupSteps({ created }: { created: NewBotConnection }) {
           <CopyBlock label={t('copyUsername')} value={created.akamaiStream.username} />
           <CopyBlock label={t('copyPassword')} value={created.akamaiStream.password} />
           <CopyBlock label={t('copyAkamaiFields')} value={created.akamaiStream.fields.join(', ')} />
+        </>
+      )}
+      {kind === 'cloudfront_firehose' && created.cloudFrontFirehose && (
+        <>
+          <CopyBlock label={t('copyEndpoint')} value={created.cloudFrontFirehose.endpoint} />
+          <CopyBlock label={t('copyAccessKey')} value={created.cloudFrontFirehose.accessKey} />
+          <CopyBlock
+            label={t('copyCloudFrontFields')}
+            value={created.cloudFrontFirehose.fields.join(', ')}
+          />
+          <p className="text-xs text-muted-foreground">
+            {t('cloudFrontSettings', {
+              region: created.cloudFrontFirehose.region,
+              size: created.cloudFrontFirehose.bufferSizeMiB,
+              interval: created.cloudFrontFirehose.bufferIntervalSeconds,
+            })}
+          </p>
         </>
       )}
     </div>

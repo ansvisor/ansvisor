@@ -17886,6 +17886,9 @@
       "copyUsername": "اسم المستخدم",
       "copyPassword": "كلمة المرور",
       "copyAkamaiFields": "حقول مجموعة البيانات المطلوب تسجيلها",
+      "copyAccessKey": "مفتاح الوصول",
+      "copyCloudFrontFields": "حقول السجل المطلوب تحديدها",
+      "cloudFrontSettings": "تدفق Firehose في {region}. ترميز المحتوى: GZIP. المخزن المؤقت: {size} MiB، {interval} ثانية. تنسيق إخراج CloudFront: ‏JSON.",
       "vercelFormat": "التنسيق: JSON. مصادر السجلات: {sources}.",
       "done": "تم",
       "kinds": {
@@ -17918,6 +17921,11 @@
           "name": "Akamai DataStream 2",
           "what": "يرسل Akamai DataStream 2 سجلات طلبات خاصيتك إلى Ansvisor عبر HTTPS؛ ولا تُحتسب إلا روبوتات الذكاء الاصطناعي ذات user agent وعنوان IP مصدر موثَّقين.",
           "cost": "DataStream 2 جزء من عقدك مع Akamai. تُحتسب جميع سجلات الدخول الواردة ضمن الحد الشهري للسجلات الخام، بما في ذلك الطلبات التي ليست من روبوتات الذكاء الاصطناعي."
+        },
+        "cloudfront_firehose": {
+          "name": "AWS CloudFront",
+          "what": "يرسل CloudFront السجلات القياسية لتوزيعك إلى Ansvisor عبر HTTPS من خلال Amazon Data Firehose؛ ولا تُحتسب إلا روبوتات الذكاء الاصطناعي ذات وكيل المستخدم وعنوان IP المصدر الموثّقين.",
+          "cost": "تحتسب AWS تكلفة تسليم سجلات CloudFront وFirehose حسب الحجم. تُحتسب كل سجلات السجل الواردة ضمن الحد الشهري للسجلات الخام، بما فيها الطلبات التي ليست من روبوتات الذكاء الاصطناعي."
         },
         "log_webhook": {
           "name": "أي خادم (webhook)",
@@ -17956,6 +17964,11 @@
           "في Akamai Control Center، أنشئ تدفق DataStream 2 لخاصية موقعك وحدّد حقول مجموعة البيانات أدناه.",
           "اختر JSON صيغةً للسجل، ثم Custom HTTPS وجهةً، واضبط عنوان URL لنقطة النهاية أدناه.",
           "اضبط Authentication على Basic باسم المستخدم وكلمة المرور أدناه. لا يرسل DataStream ترويسة Authorization مخصصة، لذا يُرسل السر ككلمة المرور."
+        ],
+        "cloudfront_firehose": [
+          "في وحدة تحكم AWS، انتقل إلى US East (N. Virginia) وأنشئ تدفق Amazon Data Firehose يكون مصدره Direct PUT ووجهته HTTP endpoint.",
+          "الصق عنوان URL لنقطة النهاية ومفتاح الوصول أدناه، واضبط ترميز المحتوى على GZIP والمخزن المؤقت على القيم أدناه، واختر حاوية S3 لعمليات التسليم الفاشلة.",
+          "في CloudFront، افتح علامة التبويب Logging لتوزيعك، وأضف وجهة Amazon Data Firehose واختر ذلك التدفق. اضبط تنسيق الإخراج على JSON وحدّد حقول السجل أدناه."
         ],
         "log_webhook": [
           "في أداة شحن السجلات الخاصة بك (Vector أو Fluent Bit أو Logstash أو نصك البرمجي الخاص)، أضف مخرجات HTTP تُرسل طلبات POST إلى نقطة النهاية أدناه.",

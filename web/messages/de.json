@@ -17905,6 +17905,9 @@
       "copyUsername": "Benutzername",
       "copyPassword": "Passwort",
       "copyAkamaiFields": "Zu protokollierende Datensatzfelder",
+      "copyAccessKey": "Zugriffsschlüssel",
+      "copyCloudFrontFields": "Auszuwählende Logfelder",
+      "cloudFrontSettings": "Firehose-Stream in {region}. Inhaltskodierung: GZIP. Puffer: {size} MiB, {interval} Sekunden. CloudFront-Ausgabeformat: JSON.",
       "vercelFormat": "Format: JSON. Protokollquellen: {sources}.",
       "done": "Fertig",
       "kinds": {
@@ -17937,6 +17940,11 @@
           "name": "Akamai DataStream 2",
           "what": "Akamai DataStream 2 sendet die Anfrageprotokolle Ihrer Property über HTTPS an Ansvisor; gezählt werden nur KI-Bots mit verifiziertem User-Agent und verifizierter Quell-IP.",
           "cost": "DataStream 2 ist Teil Ihres Akamai-Vertrags. Alle eingehenden Protokolleinträge zählen zum monatlichen Limit für Rohprotokolle, auch Anfragen, die nicht von KI-Bots stammen."
+        },
+        "cloudfront_firehose": {
+          "name": "AWS CloudFront",
+          "what": "CloudFront sendet die Standard-Logs Ihrer Distribution über Amazon Data Firehose per HTTPS an Ansvisor; gezählt werden nur KI-Bots mit verifiziertem User-Agent und verifizierter Quell-IP.",
+          "cost": "AWS berechnet CloudFront-Logzustellung und Firehose nach Volumen. Alle eingehenden Logeinträge zählen zum monatlichen Rohlog-Limit, auch Anfragen, die keine KI-Bots sind."
         },
         "log_webhook": {
           "name": "Beliebiger Server (Webhook)",
@@ -17975,6 +17983,11 @@
           "Erstellen Sie im Akamai Control Center einen DataStream-2-Stream für die Property Ihrer Website und wählen Sie die unten stehenden Datensatzfelder aus.",
           "Wählen Sie JSON als Protokollformat, dann Custom HTTPS als Ziel, und tragen Sie die unten stehende Endpunkt-URL ein.",
           "Stellen Sie die Authentifizierung auf Basic mit dem unten stehenden Benutzernamen und Passwort. DataStream sendet keinen eigenen Authorization-Header, daher wird das Secret als Passwort übergeben."
+        ],
+        "cloudfront_firehose": [
+          "Wechseln Sie in der AWS-Konsole zu US East (N. Virginia) und erstellen Sie einen Amazon-Data-Firehose-Stream mit Direct PUT als Quelle und HTTP-Endpunkt als Ziel.",
+          "Fügen Sie die Endpunkt-URL und den Zugriffsschlüssel unten ein, setzen Sie die Inhaltskodierung auf GZIP und die Puffer-Werte unten, und wählen Sie einen S3-Bucket für fehlgeschlagene Zustellungen.",
+          "Öffnen Sie in CloudFront den Tab „Logging“ Ihrer Distribution, fügen Sie ein Amazon-Data-Firehose-Ziel hinzu und wählen Sie diesen Stream. Setzen Sie das Ausgabeformat auf JSON und wählen Sie die Logfelder unten aus."
         ],
         "log_webhook": [
           "Fügen Sie in Ihrem Log-Shipper (Vector, Fluent Bit, Logstash oder Ihrem eigenen Skript) eine HTTP-Ausgabe hinzu, die per POST an den unten stehenden Endpunkt sendet.",
