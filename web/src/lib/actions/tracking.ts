@@ -97,6 +97,7 @@ import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { timed } from '@/lib/perf/read-timing';
 import { cachedVisibilityRead } from '@/lib/visibility-cache';
 import { insightsWindowKey } from '@/lib/visibility-cache/keys';
+import type { ToneCounts } from '@/lib/competitors/sentiment';
 import {
   answerScore,
   competitorScoreIn,
@@ -3569,6 +3570,38 @@ export async function getCompetitorComparison(
   });
 
   return { brands: entries, providerRows };
+}
+
+/**
+ * The tone of the answers naming the brand and each tracked competitor over
+ * whole days (competitor_sentiment_daily, 00688), read in the answer's one
+ * sentiment analysis. The brand's from the answers naming it; a competitor's
+ * from its analysed answers, so one never read has none. Security invoker:
+ * row-level security keeps it to the brands the person can open.
+ */
+export async function getCompetitorSentiment(
+  brandId: string,
+  days: DayWindow,
+): Promise<{ brand: ToneCounts | null; competitors: Record<string, ToneCounts> }> {
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('competitor_sentiment_daily', {
+    p_brand_id: brandId,
+    p_day_from: days.dayFrom,
+    p_day_to: days.dayTo,
+  });
+  if (error) throw new Error(error.message);
+  let brand: ToneCounts | null = null;
+  const competitors: Record<string, ToneCounts> = {};
+  for (const row of data ?? []) {
+    const counts = {
+      positive: Number(row.positive) || 0,
+      neutral: Number(row.neutral) || 0,
+      negative: Number(row.negative) || 0,
+    };
+    if (row.competitor_id === null) brand = counts;
+    else competitors[row.competitor_id] = counts;
+  }
+  return { brand, competitors };
 }
 
 // ─── Share of Voice ─────────────────────────────────────────────────────────

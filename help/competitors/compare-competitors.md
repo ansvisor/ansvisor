@@ -1,10 +1,10 @@
 ---
 title: Compare your AI visibility with competitors
 route: /dashboard/competitors
-keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, where they win, where you win, you trail by, you lead by, platform breakdown, prompt-by-prompt, competitor types, next goal, road to #1, rank]
+keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, where they win, where you win, you trail by, you lead by, platform breakdown, prompt-by-prompt, competitor types, next goal, road to #1, rank, sentiment, competitor sentiment, positive, neutral, negative]
 synonyms: [benchmark competitors, how do we compare, competitor visibility, us versus them, competitor score, filter competitors, group competitors, how do I climb, pass a competitor, beat competitors]
 plan: all
-updated: 2026-12-23
+updated: 2026-12-24
 last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
@@ -44,9 +44,17 @@ The **Tracked Competitors** card lists every competitor with its logo (its site'
 - its AI Visibility Score from 0 to 100, the same score as on the Visibility page's leaderboard: how often answers name it, cite its site, and how early it's named. Hover it for its answers, citations and position factor.
 - the prompts it's visible in, out of the prompts with answers in the window, such as 12/40 prompts.
 
-Grey placeholders show while scores load. **No data** means no answer in the window was measured for that competitor yet.
+- its sentiment bar (see **Sentiment**).
+
+Grey placeholders show while scores load. **No data** means no answer in the window measured that competitor yet.
 
 The **Date Range** under the title (Visibility's: **24h**, the latest run, by default) sets the window for these scores; the line under the list says which days they cover, such as "Scores cover the last 7 days." The card's **Export CSV** icon downloads every brand's scores, visible prompts, mentions and citations.
+
+## Sentiment
+
+Under each card's domain, a short bar shows how the AI answers that name the brand talk about it: green for positive, grey for neutral and red for negative, with each share, such as 58% 34% 8%. Your own card shows yours. The key, **Sentiment** with **Positive**, **Neutral** and **Negative**, sits under the list's title; point at its (i) for how it's read. Point at a bar for the number of answers behind it.
+
+Each answer's sentiment is read for your brand and every tracked competitor it names, in one analysis. The bars cover the **Date Range**'s days. Answers from before 24 December 2026 have no competitor sentiment, so a competitor's bar appears once new answers name it. When sentiment is turned off for your brand, the page shows no bars.
 
 ## Order and rank
 

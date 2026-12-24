@@ -20978,6 +20978,16 @@
     "mentions": "Mentions",
     "citations": "Citations",
     "trackedCompetitors": "Tracked Competitors",
+    "sentiment": {
+      "label": "Sentiment",
+      "positive": "Positive",
+      "neutral": "Neutral",
+      "negative": "Negative",
+      "splitLabel": "Sentiment: {positive} positive, {neutral} neutral, {negative} negative, over {n, plural, one {# answer} other {# answers}}",
+      "cardTip": "Sentiment over {n, plural, one {# answer} other {# answers}} naming this brand",
+      "infoLabel": "About sentiment",
+      "info": "Each bar shows how AI answers talk about that brand: positive, neutral or negative. It is read in the same analysis as your own sentiment, from the answers that name the brand, over the period above. Answers from before 24 December 2026 have no competitor sentiment, so the bars fill in as new answers come in."
+    },
     "selectToCompare": "Select a competitor to see head-to-head comparison.",
     "windowLastDays": "{days, plural, one {Scores cover the last day.} other {Scores cover the last # days.}}",
     "windowLatestRun": "Scores cover the last 24 hours: your latest tracking run.",
