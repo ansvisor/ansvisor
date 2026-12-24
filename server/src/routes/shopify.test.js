@@ -13,11 +13,24 @@ const completeConnect = vi.fn();
 const syncSource = vi.fn();
 const matchBrandLater = vi.fn();
 vi.mock('../config/supabase.js', () => ({ default: {} }));
-vi.mock('../lib/shopify/config.js', () => ({
+vi.mock('../lib/shopify/config.js', async (importOriginal) => ({
+  ...(await importOriginal()),
   shopifyConfig: () => setup,
-  SHOP_DOMAIN: /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/,
 }));
 const handleWebhook = vi.fn();
+const startInstall = vi.fn();
+const completeInstall = vi.fn();
+vi.mock('../lib/shopify/install.js', async () => {
+  const real = await vi.importActual('../lib/shopify/install.js');
+  return {
+    INSTALL_COOKIE: real.INSTALL_COOKIE,
+    INSTALL_COOKIE_MAX_AGE_S: real.INSTALL_COOKIE_MAX_AGE_S,
+    installCookie: real.installCookie,
+    matchesInstallCookie: real.matchesInstallCookie,
+    startInstall: (...a) => startInstall(...a),
+    completeInstall: (...a) => completeInstall(...a),
+  };
+});
 vi.mock('../lib/shopify/webhooks.js', () => ({ handleWebhook: (...a) => handleWebhook(...a) }));
 vi.mock('../lib/shopify/connect.js', async () => {
   const real = await vi.importActual('../lib/shopify/connect.js');
@@ -48,6 +61,8 @@ beforeEach(async () => {
   setup = SETUP;
   completeConnect.mockReset();
   handleWebhook.mockReset().mockResolvedValue({ status: 200 });
+  startInstall.mockReset();
+  completeInstall.mockReset();
   syncSource.mockReset().mockResolvedValue({ status: 'ok' });
   matchBrandLater.mockReset();
   const app = express();
@@ -139,5 +154,56 @@ describe('POST /shopify/webhooks', () => {
     expect((await send({ ...signed, 'X-Shopify-Shop-Domain': 'acme.com' })).status).toBe(400);
     handleWebhook.mockRejectedValue(new Error('database down'));
     expect((await send(signed)).status).toBe(500);
+  });
+});
+
+describe('an install from Shopify', () => {
+  const SHOP = 'acme.myshopify.com';
+
+  it('sends a new store to Shopify with its nonce in a cookie for /shopify', async () => {
+    startInstall.mockResolvedValue({
+      url: 'https://acme.myshopify.com/admin/oauth/authorize?x',
+      nonce: 'n1',
+    });
+    const res = await fetch(`${base}/install?shop=${SHOP}&hmac=h`, { redirect: 'manual' });
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe('https://acme.myshopify.com/admin/oauth/authorize?x');
+    const cookie = res.headers.get('set-cookie');
+    expect(cookie).toContain(`shopify_install=${encodeURIComponent(`n1.${SHOP}`)}`);
+    expect(cookie).toMatch(/HttpOnly/);
+    expect(cookie).toMatch(/Secure/);
+    expect(cookie).toMatch(/SameSite=Lax/);
+    expect(cookie).toMatch(/Path=\/shopify/);
+  });
+
+  it('opens Ansvisor for a store a brand has', async () => {
+    startInstall.mockResolvedValue({ connectedTo: 'b1' });
+    const res = await fetch(`${base}/install?shop=${SHOP}&hmac=h`, { redirect: 'manual' });
+    expect(res.headers.get('location')).toBe(
+      'https://app.example.com/dashboard/settings/integrations?integration=shopify&shopify=opened&brand=b1',
+    );
+  });
+
+  it('takes a callback with this browser’s nonce as an install, to its claim page', async () => {
+    completeInstall.mockResolvedValue({ claim: 'claim-token' });
+    const res = await fetch(`${base}/callback?shop=${SHOP}&code=c&state=n1&hmac=h`, {
+      redirect: 'manual',
+      headers: { cookie: `shopify_install=${encodeURIComponent(`n1.${SHOP}`)}` },
+    });
+    expect(res.headers.get('location')).toBe(
+      'https://app.example.com/dashboard/shopify/connect?claim=claim-token',
+    );
+    expect(res.headers.get('set-cookie')).toMatch(/shopify_install=;/);
+    expect(completeConnect).not.toHaveBeenCalled();
+  });
+
+  it('takes a callback whose nonce isn’t this browser’s as a connect started in Ansvisor', async () => {
+    completeConnect.mockRejectedValue(new ShopifyConnectError(400, 'expired', 'Start again.'));
+    await fetch(`${base}/callback?shop=${SHOP}&code=c&state=n1&hmac=h`, {
+      redirect: 'manual',
+      headers: { cookie: `shopify_install=${encodeURIComponent(`n2.${SHOP}`)}` },
+    });
+    expect(completeInstall).not.toHaveBeenCalled();
+    expect(completeConnect).toHaveBeenCalled();
   });
 });

@@ -45,6 +45,8 @@ import { ShopifyConnectForm, StoreSignInForm } from './catalog-store-form';
 /** How the person came back from approving Shopify (#1266): the API's ?shopify= on the address. */
 const SHOPIFY_RESULTS = new Set([
   'connected',
+  // The app opened from the store's admin, for a store a brand has: no message.
+  'opened',
   'expired',
   'invalid',
   'refused',
@@ -146,9 +148,9 @@ export function CatalogSourcesCard({
     url.searchParams.delete('brand');
     window.history.replaceState(window.history.state, '', url.toString());
     const known = SHOPIFY_RESULTS.has(result) ? result : 'failed';
-    if (known === 'connected') {
+    if (known === 'connected' || known === 'opened') {
       if (brandId && brands.some((b) => b.id === brandId)) setActiveBrand(brandId);
-      toast.success(t('stores.shopify.result.connected'));
+      if (known === 'connected') toast.success(t('stores.shopify.result.connected'));
     } else {
       toast.error(t(`stores.shopify.result.${known}`));
     }
