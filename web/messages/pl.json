@@ -10939,6 +10939,7 @@
       "autoTitle": "Sprawdzono w ramach automatycznego audytu",
       "showHistory": "Pokaż wcześniejsze audyty strony {page}",
       "hideHistory": "Ukryj wcześniejsze audyty strony {page}",
+      "historyColumn": "Wcześniejsze audyty",
       "viewReport": "Zobacz raport",
       "select": "Wybierz {page}",
       "selectAll": "Wybierz wszystkie wyświetlane strony",

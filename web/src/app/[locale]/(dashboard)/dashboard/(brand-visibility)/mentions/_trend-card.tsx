@@ -65,7 +65,7 @@ export function TrendCard({
                 onClick={() => setMetric(m)}
                 aria-pressed={metric === m}
                 className={cn(
-                  'px-3 py-1.5 text-xs font-medium transition-colors',
+                  'px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   metric === m
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-card text-foreground hover:bg-muted',

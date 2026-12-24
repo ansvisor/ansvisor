@@ -10571,6 +10571,7 @@
       "autoTitle": "Audited by an auto-audit run",
       "showHistory": "Show earlier audits of {page}",
       "hideHistory": "Hide earlier audits of {page}",
+      "historyColumn": "Earlier audits",
       "viewReport": "View report",
       "select": "Select {page}",
       "selectAll": "Select all pages shown",

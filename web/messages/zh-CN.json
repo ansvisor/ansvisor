@@ -10893,6 +10893,7 @@
       "autoTitle": "由自动审计任务审计",
       "showHistory": "显示 {page} 较早的审计记录",
       "hideHistory": "隐藏 {page} 较早的审计记录",
+      "historyColumn": "较早的审计记录",
       "viewReport": "查看报告",
       "select": "选择 {page}",
       "selectAll": "选择显示的所有页面",

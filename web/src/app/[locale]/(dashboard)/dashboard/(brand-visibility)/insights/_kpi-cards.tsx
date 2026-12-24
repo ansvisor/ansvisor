@@ -106,6 +106,7 @@ export function InfoTip({ content }: { content: string }) {
       <span
         ref={ref}
         tabIndex={0}
+        role="img"
         aria-label={t('moreInfo')}
         aria-describedby={pos ? tooltipId : undefined}
         onMouseEnter={show}

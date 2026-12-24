@@ -60,10 +60,14 @@ export function unnamedControls(root: ParentNode): string[] {
     .map(html);
 }
 
-/** Table header cells with nothing to read (axe: empty-table-header). */
+/**
+ * Table header cells with nothing to read (axe: empty-table-header). A named
+ * control inside, such as a select-all box, counts as something to read.
+ */
 export function emptyHeaders(root: ParentNode): string[] {
   return [...root.querySelectorAll('th')]
-    .filter((th) => !th.textContent?.trim() && !th.getAttribute('aria-label'))
+    .filter((th) => !th.getAttribute('aria-label'))
+    .filter((th) => ![...th.childNodes].map(nameFromContent).join('').trim())
     .map(html);
 }
 

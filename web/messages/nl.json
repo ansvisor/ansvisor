@@ -10945,6 +10945,7 @@
       "autoTitle": "Gecontroleerd via een automatische audit",
       "showHistory": "Eerdere audits van {page} tonen",
       "hideHistory": "Eerdere audits van {page} verbergen",
+      "historyColumn": "Eerdere audits",
       "viewReport": "Rapport bekijken",
       "select": "{page} selecteren",
       "selectAll": "Alle getoonde pagina's selecteren",
