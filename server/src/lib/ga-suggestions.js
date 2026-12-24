@@ -225,32 +225,47 @@ async function recentlyDismissedPages(brandId) {
   return new Set((data || []).map((d) => d.source_data?.landingPage).filter(Boolean));
 }
 
+/** The brand's pages worth reading, from its stored Analytics (composeGaCandidates). */
+async function readGaShortlist(brandId) {
+  const since = new Date(Date.now() - WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
+
+  const [{ data: pageRows, error: pageErr }, { data: aiRows, error: aiErr }] = await Promise.all([
+    supabaseAdmin
+      .from('ga_page_stats')
+      .select('landing_page, sessions, key_events, transactions, purchase_revenue')
+      .eq('brand_id', brandId)
+      .gte('date', since),
+    supabaseAdmin
+      .from('ga_ai_traffic_stats')
+      .select('landing_page, platform, sessions')
+      .eq('brand_id', brandId)
+      .gte('date', since),
+  ]);
+  if (pageErr) throw new Error(pageErr.message);
+  if (aiErr) throw new Error(aiErr.message);
+  if (!pageRows?.length && !aiRows?.length) return [];
+
+  const excludedPages = await recentlyDismissedPages(brandId);
+  return composeGaCandidates({ pageRows, aiRows, excludedPages });
+}
+
+/**
+ * How many pages a list from Analytics would be written from at most (Find
+ * New Prompts' source menu), without reading them: a page that can't be read
+ * or that a tracked prompt covers is dropped only when the list is written.
+ * Throws when the stored traffic can't be read.
+ */
+export async function countGaSuggestionCandidates(brandId) {
+  return Math.min((await readGaShortlist(brandId)).length, MAX_CANDIDATES);
+}
+
 /**
  * Candidate list for the suggestion generator. Empty array (never a throw) for
  * brands without synced traffic or on any upstream failure.
  */
 export async function getGaSuggestionCandidates(brandId, existingPromptTexts) {
   try {
-    const since = new Date(Date.now() - WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
-
-    const [{ data: pageRows, error: pageErr }, { data: aiRows, error: aiErr }] = await Promise.all([
-      supabaseAdmin
-        .from('ga_page_stats')
-        .select('landing_page, sessions, key_events, transactions, purchase_revenue')
-        .eq('brand_id', brandId)
-        .gte('date', since),
-      supabaseAdmin
-        .from('ga_ai_traffic_stats')
-        .select('landing_page, platform, sessions')
-        .eq('brand_id', brandId)
-        .gte('date', since),
-    ]);
-    if (pageErr) throw new Error(pageErr.message);
-    if (aiErr) throw new Error(aiErr.message);
-    if (!pageRows?.length && !aiRows?.length) return [];
-
-    const excludedPages = await recentlyDismissedPages(brandId);
-    const shortlist = composeGaCandidates({ pageRows, aiRows, excludedPages });
+    const shortlist = await readGaShortlist(brandId);
     if (shortlist.length === 0) return [];
 
     // Reading the page needs a domain to resolve the path against; without one

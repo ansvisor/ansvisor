@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { mockFrom, postJson, state } = vi.hoisted(() => ({
+const { mockFrom, mockRpc, postJson, state } = vi.hoisted(() => ({
   mockFrom: vi.fn(),
+  mockRpc: vi.fn(),
   postJson: vi.fn(),
   state: { configs: [] },
 }));
 
 vi.mock('../config/supabase.js', () => ({
-  default: { from: mockFrom },
+  default: { from: mockFrom, rpc: mockRpc },
 }));
 vi.mock('./safe-post.js', () => ({ postJson: (...args) => postJson(...args) }));
 vi.mock('./logger.js', () => ({
@@ -49,6 +50,8 @@ beforeEach(() => {
   });
   postJson.mockReset();
   postJson.mockResolvedValue({ status: 204, answer: '' });
+  mockRpc.mockReset();
+  mockRpc.mockResolvedValue({ data: null, error: null });
 });
 
 describe('dispatchBrandWebhook', () => {
@@ -99,7 +102,9 @@ describe('dispatchBrandWebhook', () => {
     expect(postJson).toHaveBeenCalledWith(
       'https://pulse.example/hook',
       JSON.stringify({ event: 'daily_pulse.created', pulse: { date: '2026-10-20' } }),
-      { headers: { 'X-Webhook-Secret': 'pulse-secret' } },
+      {
+        headers: { 'X-Webhook-Secret': 'pulse-secret', 'X-Ansvisor-Delivery': expect.any(String) },
+      },
     );
   });
 
@@ -115,7 +120,9 @@ describe('dispatchBrandWebhook', () => {
       },
     ];
     await dispatchBrandWebhook('brand-1', { event: 'opportunity.sent' });
-    expect(postJson.mock.calls[0][2]).toEqual({ headers: {} });
+    expect(postJson.mock.calls[0][2]).toEqual({
+      headers: { 'X-Ansvisor-Delivery': expect.any(String) },
+    });
   });
 
   it('counts delivery failures without throwing', async () => {
@@ -164,5 +171,86 @@ describe('dispatchBrandWebhook', () => {
       dispatchBrandWebhook('brand-1', { event: 'daily_pulse.created' }),
     ).resolves.toEqual({ sent: 0, failed: 0 });
     expect(postJson).not.toHaveBeenCalled();
+  });
+
+  it('records every send in the delivery history, with its own id in the header', async () => {
+    state.configs = [
+      {
+        id: 'pulse',
+        brand_id: 'brand-1',
+        webhook_url: 'https://hooks.example.com/catch/secret-path?x=1',
+        webhook_secret: 'pulse-secret',
+        is_active: true,
+        events: ['daily_pulse.created'],
+      },
+    ];
+    postJson.mockResolvedValueOnce({ status: 500, answer: 'x'.repeat(3000) });
+
+    await dispatchBrandWebhook('brand-1', { event: 'daily_pulse.created' });
+
+    expect(mockRpc).toHaveBeenCalledTimes(1);
+    const [fn, args] = mockRpc.mock.calls[0];
+    expect(fn).toBe('record_webhook_delivery');
+    expect(args).toMatchObject({
+      p_brand_id: 'brand-1',
+      p_webhook_config_id: 'pulse',
+      p_event: 'daily_pulse.created',
+      // The host only: a workflow URL's path can be its key.
+      p_url_host: 'hooks.example.com',
+      p_status_code: 500,
+      p_error: null,
+      p_payload: JSON.stringify({ event: 'daily_pulse.created' }),
+      p_redelivery_of: null,
+    });
+    expect(args.p_response_excerpt).toHaveLength(2000);
+    expect(args.p_duration_ms).toBeGreaterThanOrEqual(0);
+    // The secret is never kept.
+    expect(JSON.stringify(args)).not.toContain('pulse-secret');
+    expect(postJson.mock.calls[0][2].headers['X-Ansvisor-Delivery']).toBe(args.p_id);
+  });
+
+  it('records a send that got no answer with its error, and still counts it', async () => {
+    state.configs = [
+      {
+        id: 'down',
+        brand_id: 'brand-1',
+        webhook_url: 'https://down.example/hook',
+        webhook_secret: null,
+        is_active: true,
+        events: ['action_task.sent'],
+      },
+    ];
+    postJson.mockRejectedValueOnce(
+      Object.assign(new Error('connect failed'), { errno: 'ECONNREFUSED' }),
+    );
+
+    await expect(dispatchBrandWebhook('brand-1', { event: 'action_task.sent' })).resolves.toEqual({
+      sent: 0,
+      failed: 1,
+    });
+    expect(mockRpc.mock.calls[0][1]).toMatchObject({
+      p_status_code: null,
+      p_error: 'connect failed (ECONNREFUSED)',
+      p_response_excerpt: null,
+    });
+  });
+
+  it('never fails a send because the history could not be written', async () => {
+    state.configs = [
+      {
+        id: 'ok',
+        brand_id: 'brand-1',
+        webhook_url: 'https://ok.example/hook',
+        webhook_secret: null,
+        is_active: true,
+        events: ['action_task.sent'],
+      },
+    ];
+    mockRpc.mockRejectedValueOnce(new Error('db down'));
+
+    await expect(dispatchBrandWebhook('brand-1', { event: 'action_task.sent' })).resolves.toEqual({
+      sent: 1,
+      failed: 0,
+    });
   });
 });

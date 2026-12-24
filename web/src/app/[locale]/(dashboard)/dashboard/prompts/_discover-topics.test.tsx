@@ -179,6 +179,19 @@ describe('DiscoverTopicsCard', () => {
     expect(ideaNames()).toHaveLength(2);
   });
 
+  it('goes to two columns by its own width, and puts the buttons after the words (owner, 24 Dec 2026)', async () => {
+    await render();
+    expect(card()?.classList.contains('@container')).toBe(true);
+    const list = card()!.querySelector('ul')!;
+    expect(list.className).toContain('@3xl:grid-cols-2');
+    expect(list.className).not.toContain('md:grid-cols-2');
+    const row = list.querySelector('li[data-discover-idea]')!;
+    // The text, then one group with Get prompt ideas and ×, which wraps under it.
+    expect(row.className).toContain('flex-wrap');
+    expect(row.children).toHaveLength(2);
+    expect(row.children[1].textContent).toContain('Get prompt ideas');
+  });
+
   it('puts ideas from AI searches after the catalog, with the search', async () => {
     await render([idea('l1', 'Size guide'), idea('f1', 'Raincoats', 'fanout'), ...TEN.slice(2, 3)]);
     expect(ideaNames()).toEqual(['School uniforms', 'Raincoats']);

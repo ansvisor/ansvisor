@@ -42,9 +42,16 @@ export function followUpKey(text) {
  * @param {Array<{ follow_up_questions: unknown }>} rows
  * @param {string[]} existingPromptTexts
  * @param {Set<string>} [excluded]
+ * @param {{ limit?: number }} [opts] at most this many; MAX_FOLLOW_UP_CANDIDATES
+ *   unless a list is written from the follow-ups alone
  * @returns {Array<{ question: string, answers: number }>}
  */
-export function composeFollowUpCandidates(rows, existingPromptTexts, excluded = new Set()) {
+export function composeFollowUpCandidates(
+  rows,
+  existingPromptTexts,
+  excluded = new Set(),
+  { limit = MAX_FOLLOW_UP_CANDIDATES } = {},
+) {
   const byKey = new Map();
   for (const row of rows) {
     const list = Array.isArray(row?.follow_up_questions) ? row.follow_up_questions : [];
@@ -66,7 +73,7 @@ export function composeFollowUpCandidates(rows, existingPromptTexts, excluded = 
     .filter(([, c]) => !isCoveredByTokenSets(c.question, tokenSets))
     .map(([, c]) => c)
     .sort((a, b) => b.answers - a.answers)
-    .slice(0, MAX_FOLLOW_UP_CANDIDATES);
+    .slice(0, limit);
 }
 
 /**
@@ -75,8 +82,9 @@ export function composeFollowUpCandidates(rows, existingPromptTexts, excluded = 
  *
  * @param {string} brandId
  * @param {string[]} existingPromptTexts
+ * @param {{ limit?: number }} [opts]
  */
-export async function getFollowUpSuggestionCandidates(brandId, existingPromptTexts) {
+export async function getFollowUpSuggestionCandidates(brandId, existingPromptTexts, opts) {
   try {
     const since = new Date(Date.now() - WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();
     const { data: rows, error } = await supabaseAdmin
@@ -106,7 +114,7 @@ export async function getFollowUpSuggestionCandidates(brandId, existingPromptTex
         .map(followUpKey),
     );
 
-    return composeFollowUpCandidates(rows, existingPromptTexts, excluded);
+    return composeFollowUpCandidates(rows, existingPromptTexts, excluded, opts);
   } catch (err) {
     logger.error({ err, brandId }, '[follow-up-suggestions] candidate mining failed');
     return [];

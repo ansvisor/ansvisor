@@ -2,6 +2,7 @@
 
 import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
@@ -36,6 +37,9 @@ import { useTopicFirstDialog } from '@/components/prompts/topic-first';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
 import { PromptRoomLeft, usePromptRoom } from '@/components/prompts/prompt-room';
 import { isNoTopics } from '@/lib/topics-required';
+import { toCsv } from '@/lib/csv';
+import { exportFileName } from '@/lib/white-label/export-name';
+import { useBrandStore } from '@/stores/use-brand-store';
 import {
   FanoutEngineNotices,
   FanoutEngineStrip,
@@ -44,6 +48,7 @@ import {
   platformLabel,
 } from './_fanout-engines';
 import { FanoutWords } from './_fanout-words';
+import { PromptsExportButton } from './_prompts-header';
 
 type View = 'frequency' | 'by-prompt';
 
@@ -67,7 +72,44 @@ type QueryFanoutTabProps = {
   onTracked?: () => void | Promise<void>;
   /** "Add a topic" on a brand without one: the page's Topics tab, with Add Topic open. */
   onAddTopic?: () => void;
+  /** The Prompts header's slot for a tab's own buttons: Export CSV goes there. */
+  actionsSlot?: HTMLElement | null;
+  /** The range preset's name, for the export's file name (24h, 7d, custom…). */
+  rangePreset?: string;
 };
+
+export const FANOUT_EXPORT_HEADERS = [
+  'sub_query',
+  'platforms',
+  'times_searched',
+  'sourced_prompt_count',
+  'sourced_prompts',
+  'intent',
+  'tracked',
+];
+
+/**
+ * The export's rows: every sub-query the list holds under its current
+ * filters (range, engine chip, search), not just the page on screen. Intent
+ * is the one classified so far; one still on its way is left blank.
+ */
+export function fanoutExportRows(
+  subQueries: readonly FanoutSubQuery[],
+  intents: Record<string, string>,
+): Record<string, string | number>[] {
+  return subQueries.map((sq) => {
+    const intent = intents[intentKey(sq.query)];
+    return {
+      sub_query: sq.query,
+      platforms: sq.engines.map(platformLabel).join('; '),
+      times_searched: sq.timesSearched,
+      sourced_prompt_count: sq.sourcedPrompts.length,
+      sourced_prompts: sq.sourcedPrompts.map((p) => p.text).join(' | '),
+      intent: intent ? (INTENT_LABELS[intent] ?? intent) : '',
+      tracked: sq.tracked ? 'yes' : 'no',
+    };
+  });
+}
 
 /**
  * Background intent-classification batch size (#431). One request per chunk:
@@ -112,6 +154,8 @@ export function QueryFanoutTab({
   rangeLabel,
   onTracked,
   onAddTopic,
+  actionsSlot = null,
+  rangePreset = 'range',
 }: QueryFanoutTabProps) {
   const [data, setData] = useState<QueryFanoutData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -128,6 +172,9 @@ export function QueryFanoutTab({
   const t = useTranslations('prompts.fanout');
   const tHeader = useTranslations('prompts.header');
   const tActions = useTranslations('readOnly.actions');
+  const brandSlug = useBrandStore(
+    (s) => s.brands.find((brand) => brand.id === brandId)?.slug ?? null,
+  );
   // A brand with no topic yet: Track asks for one first.
   const topicFirst = useTopicFirstDialog({ onAddTopic });
   const showWaiting = useWaitingForSpotToast();
@@ -382,8 +429,35 @@ export function QueryFanoutTab({
   // are the useful answer.
   const isEmpty = !data || (data.subQueries.length === 0 && data.promptCoverage.length === 0);
 
+  // Export CSV: every sub-query under the tab's filters, the High frequency
+  // list in full (By prompt shows the same searches, grouped).
+  const canExport = !loading && filteredSubQueries.length > 0;
+  const handleExportCsv = useCallback(async () => {
+    if (!canExport) return;
+    const csv = toCsv(fanoutExportRows(filteredSubQueries, intents), FANOUT_EXPORT_HEADERS);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const date = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = await exportFileName(
+      `${brandSlug ?? 'brand'}_fanouts_${rangePreset}_${date}.csv`,
+    );
+    link.click();
+    URL.revokeObjectURL(url);
+  }, [brandSlug, canExport, filteredSubQueries, intents, rangePreset]);
+
   return (
     <div className="space-y-4">
+      {actionsSlot &&
+        createPortal(
+          <PromptsExportButton
+            onExport={() => void handleExportCsv()}
+            disabled={!canExport}
+            reason={t('exportHint')}
+          />,
+          actionsSlot,
+        )}
       {!loading && data && !isEmpty && <FanoutWords brandId={brandId} data={data} />}
       <Card>
         <CardHeader className="pb-3">
@@ -559,7 +633,8 @@ function HighFrequencyView({
   const pageRows = subQueries.slice(pager.start, pager.end);
 
   return (
-    <div className="space-y-4">
+    // A container, so the sourced-prompt chips narrow with the card.
+    <div className="@container space-y-4">
       <FanoutSearchInput
         value={searchText}
         onChange={onSearchChange}
@@ -582,7 +657,9 @@ function HighFrequencyView({
               <TableRow>
                 <TableHead>{t('columns.subQuery')}</TableHead>
                 <TableHead className="w-[160px]">{t('columns.engine')}</TableHead>
-                <TableHead className="w-[120px] text-end">{t('columns.timesSearched')}</TableHead>
+                <TableHead className="w-[120px] text-end whitespace-normal">
+                  {t('columns.timesSearched')}
+                </TableHead>
                 <TableHead className="w-[220px]">{t('columns.sourcedPrompts')}</TableHead>
                 <TableHead className="w-[130px]">{tVolumes('intent')}</TableHead>
                 <TableHead className="w-[64px] text-end">{t('columns.track')}</TableHead>
@@ -593,7 +670,7 @@ function HighFrequencyView({
                 const key = sq.query.toLowerCase();
                 return (
                   <TableRow key={key}>
-                    <TableCell className="font-medium">{sq.query}</TableCell>
+                    <TableCell className={TEXT_CELL}>{sq.query}</TableCell>
                     <TableCell>
                       <PlatformsCell models={sq.engines} />
                     </TableCell>
@@ -722,10 +799,12 @@ function ByPromptView({
                 <TableHead className="w-[150px]" title={t('enginesLegend')}>
                   {t('engines')}
                 </TableHead>
-                <TableHead className="w-[170px] text-end">
+                <TableHead className="w-[170px] text-end whitespace-normal">
                   {t('columns.answersWithFanout')}
                 </TableHead>
-                <TableHead className="w-[110px] text-end">{t('columns.subQueries')}</TableHead>
+                <TableHead className="w-[110px] text-end whitespace-normal">
+                  {t('columns.subQueries')}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -768,7 +847,7 @@ function ByPromptView({
                             </button>
                           )}
                         </TableCell>
-                        <TableCell className="font-medium">{prompt.text}</TableCell>
+                        <TableCell className={TEXT_CELL}>{prompt.text}</TableCell>
                         <TableCell>
                           <PromptEnginesCell
                             platforms={platforms}
@@ -799,7 +878,7 @@ function ByPromptView({
                                     <TableHead className="w-[160px]">
                                       {t('columns.engine')}
                                     </TableHead>
-                                    <TableHead className="w-[120px] text-end">
+                                    <TableHead className="w-[120px] text-end whitespace-normal">
                                       {t('columns.timesSearched')}
                                     </TableHead>
                                     <TableHead className="w-[130px] ps-6">
@@ -815,7 +894,7 @@ function ByPromptView({
                                     const key = sq.query.toLowerCase();
                                     return (
                                       <TableRow key={key} className="align-middle">
-                                        <TableCell className="align-middle font-medium">
+                                        <TableCell className={cn(TEXT_CELL, 'align-middle')}>
                                           {sq.query}
                                         </TableCell>
                                         <TableCell className="align-middle">
@@ -863,6 +942,15 @@ function ByPromptView({
     </div>
   );
 }
+
+/**
+ * A prompt's or sub-query's text: it wraps by words. Table cells don't wrap
+ * on their own, so with the sidebar and Chat open a long prompt pushed the
+ * table past the card and hid the numbers (owner, 24 Dec 2026). A long token
+ * such as "site:developers.google.com/search/docs" may break inside itself;
+ * the 9rem floor keeps ordinary words whole.
+ */
+const TEXT_CELL = 'min-w-36 font-medium whitespace-normal wrap-anywhere';
 
 function TrackCell({
   sq,
@@ -926,7 +1014,7 @@ function SourcedPrompts({ prompts }: { prompts: { id: string; text: string }[] }
           key={p.id}
           href={`/dashboard/prompts/${p.id}`}
           title={p.text}
-          className="max-w-[160px] truncate rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
+          className="max-w-28 truncate rounded bg-muted @3xl:max-w-[160px] px-1.5 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
         >
           {p.text}
         </Link>

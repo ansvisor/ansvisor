@@ -245,10 +245,84 @@ describe("the tab's header: one short line, the full text in an ⓘ", () => {
   });
 });
 
+describe('a narrow card (sidebar and Chat open)', () => {
+  it('wraps the sub-query and prompt text by words, so the table fits the card (owner, 24 Dec 2026)', async () => {
+    await render(false);
+    // The text cells themselves, not the Sourced prompts chip that repeats a prompt.
+    const cells = [...container.querySelectorAll('td')].filter(
+      (td) =>
+        td.firstChild?.nodeType === Node.TEXT_NODE &&
+        ['best coffee beans', 'Best coffee subscription?'].includes(td.textContent ?? ''),
+    );
+    expect(cells.length).toBeGreaterThan(0);
+    for (const cell of cells) {
+      expect(cell.className).toContain('whitespace-normal');
+      expect(cell.className).not.toContain('whitespace-nowrap');
+      // A floor, so ordinary words never break letter by letter.
+      expect(cell.className).toContain('min-w-36');
+      expect(cell.className).not.toContain('break-all');
+    }
+  });
+});
+
 describe('intentKey', () => {
   it('keys a sub-query as the server caches its intent', async () => {
     const { intentKey } = await import('./_fanout-tab');
     expect(intentKey('  Best   CRM\ttools ')).toBe('best crm tools');
     expect(intentKey('x'.repeat(600))).toHaveLength(512);
+  });
+});
+
+describe('Export CSV on the Query Fan-out tab', () => {
+  it('writes one row per sub-query, with its platforms, prompts, intent and tracked state', async () => {
+    const { fanoutExportRows, FANOUT_EXPORT_HEADERS } = await import('./_fanout-tab');
+    const rows = fanoutExportRows(
+      [
+        {
+          query: 'Best CRM tools',
+          engines: ['chatgpt-web', 'perplexity'],
+          timesSearched: 4,
+          sourcedPrompts: [
+            { id: 'p1', text: 'Best CRM?' },
+            { id: 'p2', text: 'CRM for startups' },
+          ],
+          tracked: true,
+          trackedPromptId: 'p9',
+        },
+        data.subQueries[0],
+      ],
+      { 'best crm tools': 'best-top' },
+    );
+    expect(rows).toHaveLength(2);
+    expect(Object.keys(rows[0])).toEqual(FANOUT_EXPORT_HEADERS);
+    expect(rows[0]).toMatchObject({
+      sub_query: 'Best CRM tools',
+      times_searched: 4,
+      sourced_prompt_count: 2,
+      sourced_prompts: 'Best CRM? | CRM for startups',
+      intent: 'Best / Top',
+      tracked: 'yes',
+    });
+    expect(String(rows[0].platforms).split('; ')).toHaveLength(2);
+    // An intent still on its way is left blank.
+    expect(rows[1]).toMatchObject({ intent: '', tracked: 'no', sourced_prompt_count: 1 });
+  });
+
+  it("puts the button in the header's slot, enabled once there are searches", async () => {
+    const slot = document.createElement('div');
+    document.body.appendChild(slot);
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <QueryFanoutTab brandId="b1" range={null} rangeLabel="last 7 days" actionsSlot={slot} />
+        </NextIntlClientProvider>,
+      );
+    });
+    const button = slot.querySelector<HTMLButtonElement>('[data-action="export-csv"]');
+    expect(button).not.toBeNull();
+    expect(button!.disabled).toBe(false);
+    act(() => root.unmount());
+    root = createRoot(container);
+    slot.remove();
   });
 });

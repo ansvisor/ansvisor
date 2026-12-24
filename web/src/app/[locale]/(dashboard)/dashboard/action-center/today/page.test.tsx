@@ -893,7 +893,7 @@ describe('Action Center › Today', () => {
     await draw();
     expect(container.querySelector('form')).toBeNull();
     expect(container.querySelector('input')).toBeNull();
-    expect(container.textContent).not.toContain('Ask Chat');
+    expect(container.textContent).not.toContain('Ask Ansvisor');
     expect(panel.fill).not.toHaveBeenCalled();
 
     act(() => root.unmount());
