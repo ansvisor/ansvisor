@@ -40,4 +40,4 @@ The panel shows the last file, where files go, and every file of the last 30 day
 
 ## When a file fails
 
-If your bucket or dataset refuses a day, the card says **Needs attention** and the panel says why and what to check. On Google Cloud Storage, Ansvisor writes nothing to a bucket that also accepts files outside your workspace's folder: add the IAM condition, then try again. Fix the access, then click **Try again now**: the missed days, up to 7 back, are written. **Pause** stops new files; **Disconnect** removes the connection. Files already in your bucket, and tables in your dataset, stay.
+If your bucket or dataset refuses a day, the card says **Needs attention** and the panel says why and what to check. On Google Cloud Storage, Ansvisor writes nothing to a bucket that also accepts files outside your workspace's folder: add the IAM condition and remove any older grant without it, then try again. Fix the access, then click **Try again now**: the missed days, up to 7 back, are written. **Pause** stops new files; **Disconnect** removes the connection. Files already in your bucket, and tables in your dataset, stay.

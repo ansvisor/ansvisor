@@ -23455,7 +23455,7 @@
         "unreachable": "Der Bucket war nicht erreichbar. Versuchen Sie es gleich noch einmal.",
         "write_failed": "Die Datei konnte nicht geschrieben werden. Versuchen Sie es gleich noch einmal.",
         "read_failed": "Die Antworten des Tages konnten nicht gelesen werden. Beim nächsten Lauf wird es erneut versucht.",
-        "bucket_not_verified": "Dieser Bucket lässt unser Konto auch außerhalb des Ordners Ihres Workspace Dateien hinzufügen. Fügen Sie die IAM-Bedingung aus den Einrichtungsschritten hinzu und versuchen Sie es erneut.",
+        "bucket_not_verified": "Dieser Bucket lässt unser Konto auch außerhalb des Ordners Ihres Workspace Dateien hinzufügen. Fügen Sie die IAM-Bedingung aus den Einrichtungsschritten hinzu, entfernen Sie ältere Berechtigungen ohne diese Bedingung und versuchen Sie es erneut.",
         "provider": "Wählen Sie Amazon S3, Google Cloud Storage oder Google BigQuery.",
         "bucket": "Geben Sie den Namen des Buckets ein: Kleinbuchstaben, Ziffern, Punkte und Bindestriche.",
         "prefix": "Der Ordner darf nur Buchstaben, Ziffern und - _ . = / enthalten.",

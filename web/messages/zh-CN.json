@@ -23399,7 +23399,7 @@
         "unreachable": "无法连接到存储桶，请稍后重试。",
         "write_failed": "无法写入文件，请稍后重试。",
         "read_failed": "无法读取当天的回答。将在下次运行时重试。",
-        "bucket_not_verified": "此存储桶还允许我们的账号在你的工作区文件夹之外添加文件。请添加设置步骤中的 IAM 条件，然后重试。",
+        "bucket_not_verified": "此存储桶还允许我们的账号在你的工作区文件夹之外添加文件。请添加设置步骤中的 IAM 条件，并删除没有该条件的旧授权，然后重试。",
         "provider": "请选择 Amazon S3、Google Cloud Storage 或 Google BigQuery。",
         "bucket": "请输入存储桶名称：小写字母、数字、点和短横线。",
         "prefix": "文件夹只能包含字母、数字和 - _ . = /。",
