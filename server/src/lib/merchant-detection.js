@@ -169,6 +169,19 @@ function listingIdFor(marketplace, pathname) {
     return index >= 0 && /^\d+$/.test(id ?? '') ? id : null;
   }
 
+  // Trendyol and Hepsiburada end a product page's path with `-p-<id>`:
+  // Trendyol's content id (`/brand/name-p-123456`), Hepsiburada's SKU
+  // (`/name-p-HBCV00000ABC12`). Category, store and search pages don't.
+  if (marketplace === 'trendyol') {
+    const match = segments.at(-1)?.match(/(?:^|-)p-(\d{1,20})$/i);
+    return match ? match[1] : null;
+  }
+
+  if (marketplace === 'hepsiburada') {
+    const match = segments.at(-1)?.match(/(?:^|-)p-([a-z\d]{1,40})$/i);
+    return match ? match[1].toUpperCase() : null;
+  }
+
   return null;
 }
 

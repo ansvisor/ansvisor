@@ -80,8 +80,43 @@ describe('classifyMerchant', () => {
       null,
     ],
     ['Temu', 'https://www.temu.com/product.html?goods_id=123', 'temu', null],
-    ['Trendyol', 'https://www.trendyol.com/brand/p-123?boutiqueId=2', 'trendyol', null],
-    ['Hepsiburada', 'https://www.hepsiburada.com/product-p-123', 'hepsiburada', null],
+    [
+      'Trendyol bare product path',
+      'https://www.trendyol.com/brand/p-123?boutiqueId=2',
+      'trendyol',
+      '123',
+    ],
+    [
+      'Trendyol product',
+      'https://www.trendyol.com/acme/wool-coat-p-12715815?boutiqueId=61&merchantId=99',
+      'trendyol',
+      '12715815',
+    ],
+    ['Trendyol mobile host', 'https://m.trendyol.com/acme/coat-p-987654/', 'trendyol', '987654'],
+    ['Trendyol category', 'https://www.trendyol.com/kadin-mont-x-g1-c118', 'trendyol', null],
+    ['Trendyol store', 'https://www.trendyol.com/magaza/acme-m-12345', 'trendyol', null],
+    ['Trendyol search', 'https://www.trendyol.com/sr?q=mont', 'trendyol', null],
+    [
+      'Hepsiburada numeric product',
+      'https://www.hepsiburada.com/product-p-123',
+      'hepsiburada',
+      '123',
+    ],
+    [
+      'Hepsiburada product',
+      'https://www.hepsiburada.com/acme-wool-coat-p-hbcv00000abc12?magaza=Acme',
+      'hepsiburada',
+      'HBCV00000ABC12',
+    ],
+    [
+      'Hepsiburada product group',
+      'https://www.hepsiburada.com/acme-wool-coat-pm-HBC00000ABC12',
+      'hepsiburada',
+      null,
+    ],
+    ['Hepsiburada category', 'https://www.hepsiburada.com/laptoplar-c-98', 'hepsiburada', null],
+    ['Hepsiburada store', 'https://www.hepsiburada.com/magaza/acme', 'hepsiburada', null],
+    ['Hepsiburada search', 'https://www.hepsiburada.com/ara?q=mont', 'hepsiburada', null],
   ])('classifies %s', (_label, url, marketplace, listingId) => {
     expect(classifyMerchant(url)).toEqual({ kind: 'marketplace', marketplace, listingId });
   });
