@@ -90,5 +90,9 @@
   "hepsiburada": {
     "hosts": ["hepsiburada.com"],
     "redirects": []
+  },
+  "n11": {
+    "hosts": ["n11.com"],
+    "redirects": []
   }
 }

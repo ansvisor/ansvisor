@@ -66,6 +66,7 @@ const CATALOG_STORES = new Set([
   'opencart',
   'trendyol',
   'hepsiburada',
+  'n11',
 ]);
 
 /**

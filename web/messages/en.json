@@ -27414,6 +27414,10 @@
         "name": "Hepsiburada",
         "description": "Your Hepsiburada listings and order totals, read with your service key."
       },
+      "n11": {
+        "name": "n11",
+        "description": "Your n11 products and order totals, read with your API key."
+      },
       "product_feed": {
         "name": "Product feed or file",
         "description": "A product feed read every day, or a file you upload."

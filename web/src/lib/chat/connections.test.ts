@@ -77,6 +77,8 @@ describe('connectionRecords', () => {
     expect(byKey(records, 'opencart')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'trendyol')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'hepsiburada')).toMatchObject({ status: 'not_connected' });
+    expect(byKey(records, 'n11')).toMatchObject({ status: 'not_connected' });
+    expect(byKey(records, 'n11')).toMatchObject({ status: 'not_connected' });
     expect(
       byKey(
         connectionRecords({ rows: NO_CONNECTION_ROWS, merchantCenterOffered: true }),
@@ -197,6 +199,7 @@ describe('connectionRecords', () => {
             last_status: 'ok',
             account: '1a2b3c4d-0000-4000-8000-00000000abcd',
           },
+          { kind: 'n11', last_status: 'ok', account: 'acme' },
         ],
       },
       names: new Map([['u1', 'Sam Lee']]),
@@ -266,6 +269,14 @@ describe('connectionRecords', () => {
       uses: ['/shopping', '/feed-advisor'],
     });
     expect(connectionToolName('hepsiburada')).toBe('Hepsiburada');
+    expect(byKey(records, 'n11')).toMatchObject({
+      status: 'connected',
+      account: 'acme',
+      access: 'read_only',
+      settingsHref: '/dashboard/settings/integrations#product-catalog',
+      uses: ['/shopping', '/feed-advisor'],
+    });
+    expect(connectionToolName('n11')).toBe('n11');
     // A failed sign-in counts as connected nowhere: Merchant Center shows once the brand has it.
     expect(byKey(records, 'merchant_center')).toBeUndefined();
   });

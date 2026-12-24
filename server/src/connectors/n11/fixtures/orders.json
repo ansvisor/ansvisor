@@ -1,0 +1,94 @@
+{
+  "_comment": "Shaped like the shipmentPackages example in n11's REST API docs (buyer fields included, so the tests can prove none is kept); every name, address and id here is made up.",
+  "pages": [
+    {
+      "content": [
+        {
+          "orderNumber": 205000000001,
+          "id": 77000000001,
+          "customerEmail": "private@example.invalid",
+          "customerfullName": "PRIVATE BUYER",
+          "customerId": 55555555,
+          "taxId": "PRIVATE-TAX-1",
+          "taxOffice": "PRIVATE TAX OFFICE",
+          "tcIdentityNumber": "11111111111",
+          "cargoTrackingNumber": "7280027504111111",
+          "lastModifiedDate": 1798113600000,
+          "totalAmount": 4499.8,
+          "totalDiscountAmount": 500,
+          "shipmentPackageStatus": " Shipped",
+          "packageHistories": [
+            { "createdDate": 1798106400000, "status": "Created" },
+            { "createdDate": 1798113600000, "status": "Shipped" }
+          ],
+          "billingAddress": {
+            "fullName": "PRIVATE BUYER",
+            "address": "PRIVATE INVOICE ADDRESS",
+            "city": "İstanbul",
+            "district": "Kadıköy",
+            "gsm": "+900000000000",
+            "tcId": "11111111111",
+            "taxId": "PRIVATE-TAX-1"
+          },
+          "shippingAddress": {
+            "fullName": "PRIVATE BUYER",
+            "address": "PRIVATE ADDRESS 1",
+            "city": "İstanbul",
+            "district": "Kadıköy",
+            "gsm": "+900000000000"
+          },
+          "lines": [
+            {
+              "quantity": 2,
+              "productId": 123456789,
+              "productName": "Acme Yün Kaban Siyah",
+              "stockCode": "COAT-100-M",
+              "barcode": "8680000000017",
+              "price": 2499.9,
+              "totalSellerDiscountPrice": 500,
+              "sellerInvoiceAmount": 4499.8,
+              "orderLineId": 88000000001,
+              "orderItemLineItemStatusName": "Shipped"
+            }
+          ]
+        }
+      ],
+      "totalElements": 3,
+      "totalPages": 2,
+      "number": 0,
+      "last": false
+    },
+    {
+      "content": [
+        {
+          "orderNumber": 205000000002,
+          "id": null,
+          "customerEmail": "second@example.invalid",
+          "customerfullName": "PRIVATE SECOND",
+          "lastModifiedDate": 1798120800000,
+          "shipmentPackageStatus": "Created",
+          "packageHistories": [{ "createdDate": 1798117200000, "status": "Created" }],
+          "lines": [
+            {
+              "quantity": 1,
+              "productId": 223456790,
+              "stockCode": "HAT-1",
+              "price": 199,
+              "totalSellerDiscountPrice": 0,
+              "orderLineId": 88000000002
+            }
+          ]
+        },
+        {
+          "customerEmail": "third@example.invalid",
+          "lastModifiedDate": 1798121000000,
+          "lines": []
+        }
+      ],
+      "totalElements": 3,
+      "totalPages": 2,
+      "number": 1,
+      "last": true
+    }
+  ]
+}

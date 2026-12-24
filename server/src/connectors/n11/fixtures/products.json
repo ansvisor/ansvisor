@@ -1,0 +1,101 @@
+{
+  "_comment": "Shaped like the product-query example in n11's REST API docs; every product, id and address here is made up.",
+  "pages": [
+    {
+      "content": [
+        {
+          "n11ProductId": 123456789,
+          "sellerId": 9876543,
+          "sellerNickname": "acme",
+          "stockCode": "COAT-100-M",
+          "title": "Acme Yün Kaban Siyah",
+          "description": "Sıcak bir yün kaban.",
+          "categoryId": 1000123,
+          "productMainId": "COAT-100",
+          "status": "Active",
+          "saleStatus": "On_Sale",
+          "catalogId": 987654321,
+          "barcode": "8680000000017",
+          "groupId": 39417241,
+          "currencyType": "TL",
+          "salePrice": 1999.9,
+          "listPrice": 2499.9,
+          "quantity": 4,
+          "attributes": [
+            { "attributeId": 1, "attributeName": "Marka", "attributeValue": "Acme" },
+            { "attributeId": 429, "attributeName": "Renk", "attributeValue": "Siyah" },
+            { "attributeId": 430, "attributeName": "Beden", "attributeValue": "M" }
+          ],
+          "imageUrls": [
+            "https://cdn.example.test/coat-1.jpg",
+            "https://cdn.example.test/coat-2.jpg"
+          ],
+          "vatRate": 10,
+          "commissionRate": 8,
+          "sender": "SELLER"
+        },
+        {
+          "n11ProductId": 123456790,
+          "sellerNickname": "acme",
+          "stockCode": "COAT-100-L",
+          "title": "Acme Yün Kaban Siyah",
+          "productMainId": "COAT-100",
+          "status": "Active",
+          "saleStatus": "Out_Of_Stock",
+          "barcode": null,
+          "groupId": 39417241,
+          "currencyType": "TL",
+          "salePrice": 2499.9,
+          "listPrice": 2499.9,
+          "quantity": 0,
+          "attributes": [{ "attributeName": "Beden", "attributeValue": "L" }],
+          "imageUrls": []
+        }
+      ],
+      "totalElements": 4,
+      "totalPages": 2,
+      "number": 0,
+      "size": 250,
+      "first": true,
+      "last": false,
+      "empty": false
+    },
+    {
+      "content": [
+        {
+          "n11ProductId": 223456789,
+          "stockCode": "SCARF-1",
+          "title": "Acme Atkı",
+          "productMainId": "SCARF-1",
+          "status": "Suspended",
+          "saleStatus": "On_Sale",
+          "groupId": 39417299,
+          "currencyType": "TL",
+          "salePrice": 349.5,
+          "listPrice": 349.5,
+          "quantity": 12
+        },
+        {
+          "n11ProductId": 223456790,
+          "stockCode": "HAT-1",
+          "title": "Acme Şapka",
+          "productMainId": "HAT-1",
+          "status": "Active",
+          "saleStatus": "On_Sale",
+          "groupId": null,
+          "currencyType": "TL",
+          "salePrice": 199,
+          "listPrice": 199,
+          "quantity": 3
+        }
+      ],
+      "totalElements": 4,
+      "totalPages": 2,
+      "number": 1,
+      "size": 250,
+      "first": false,
+      "last": true,
+      "empty": false
+    }
+  ]
+}
