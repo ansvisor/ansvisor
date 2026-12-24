@@ -23189,7 +23189,10 @@
           "scim_token_revoked": "Revogou o token SCIM",
           "member_team_changed": "Alterou a equipe de uma pessoa",
           "scim_group_mapped": "Mapeou um grupo SCIM para {role}",
-          "scim_group_unmapped": "Deixou de usar um grupo SCIM"
+          "scim_group_unmapped": "Deixou de usar um grupo SCIM",
+          "google_workspace_connected": "Conectou o Google Workspace",
+          "google_workspace_disconnected": "Desconectou o Google Workspace",
+          "google_workspace_removals_confirmed": "{count, plural, one {Confirmou a remoção de # pessoa do Google Workspace} other {Confirmou a remoção de # pessoas do Google Workspace}}"
         },
         "brand": {
           "created": "Criou uma marca",
@@ -25277,7 +25280,8 @@
         "ssoText": "O SCIM adiciona pessoas que depois fazem login pela sua empresa. Peça para conectarmos em Login (SSO).",
         "openSso": "Abrir Login (SSO)",
         "token": "Criar um token SCIM",
-        "groups": "Associar grupos a equipes e funções"
+        "groups": "Associar grupos a equipes e funções",
+        "tokenOrGoogle": "Criar um token SCIM ou conectar o Google Workspace"
       },
       "connection": "Conexão",
       "active": "Ativo",
@@ -25318,7 +25322,8 @@
       "errors": {
         "plan": "O SCIM vem com o plano Enterprise.",
         "no_sso": "Conecte primeiro o login com conta da empresa.",
-        "failed": "Não foi possível alterar o token SCIM. Tente novamente."
+        "failed": "Não foi possível alterar o token SCIM. Tente novamente.",
+        "google_connected": "Desconecte primeiro o Google Workspace: um espaço de trabalho tem uma única fonte."
       },
       "groups": {
         "title": "Grupos",
@@ -25399,7 +25404,10 @@
           "group_members_added": "Membros adicionados ao grupo",
           "group_members_removed": "Membros removidos do grupo",
           "access_changed": "Equipe e função definidas",
-          "other": "Outro"
+          "other": "Outro",
+          "sync_finished": "Sincronização concluída",
+          "sync_failed": "Sincronização interrompida",
+          "sync_paused": "Sincronização em espera"
         },
         "results": {
           "removed": "Acesso removido, histórico mantido",
@@ -25407,12 +25415,137 @@
           "token": "Termina em …{lastFour}",
           "access": "{role} · {team}",
           "accessNoTeam": "{role} · sem equipe",
-          "done": "Feito"
+          "done": "Feito",
+          "sync": "{added} adicionadas · {removed} removidas · {changed} alteradas"
         },
         "reasons": {
           "other_domain": "E-mail fora dos seus domínios de login",
           "last_admin": "Mantido como último Admin do workspace",
-          "other": "Não feito"
+          "other": "Não feito",
+          "many_removals": "Removeria muitas pessoas: aguarda um Admin",
+          "not_authorized": "O Google recusou: confira a função de administrador",
+          "not_configured": "Não configurado nesta instalação",
+          "rate_limited": "O Google estava ocupado",
+          "unreachable": "Não foi possível acessar o Google",
+          "no_sso": "O login com conta da empresa não está conectado",
+          "too_many": "Mais de 5.000 pessoas nos grupos escolhidos"
+        }
+      },
+      "leadGoogle": "Quando alguém entra ou sai no Okta, no Microsoft Entra ID ou no Google Workspace, o acesso ao Ansvisor acompanha. Grupos podem definir a equipe e a função.",
+      "google": {
+        "title": "Google Workspace",
+        "notSetUp": "Não configurado",
+        "copied": "Copiado",
+        "copyFailed": "Não foi possível copiar. Selecione e copie você mesmo.",
+        "copyAccount": "Copiar a conta de serviço",
+        "cancel": "Cancelar",
+        "more": "Mais",
+        "syncNow": "Sincronizar agora",
+        "disconnect": "Desconectar",
+        "disconnected": "Google Workspace desconectado",
+        "connected": "{count, plural, one {Conectado: o Ansvisor pode ler # grupo. Agora marque os grupos que recebem o Ansvisor.} other {Conectado: o Ansvisor pode ler # grupos. Agora marque os grupos que recebem o Ansvisor.}}",
+        "synced": "Sincronizado: {added} adicionadas, {removed} removidas, {changed} alteradas",
+        "source": {
+          "title": "De onde vêm as pessoas",
+          "scim": "Okta ou Microsoft Entra ID",
+          "scimText": "Seu provedor de identidade envia as mudanças ao Ansvisor por SCIM, assim que acontecem.",
+          "scimButton": "Criar token",
+          "google": "Google Workspace",
+          "googleText": "O Ansvisor lê a cada hora os grupos que você escolher no seu diretório do Google. Somente leitura.",
+          "googleButton": "Conectar",
+          "one": "Uma fonte por espaço de trabalho, para que dois diretórios nunca mudem as mesmas pessoas."
+        },
+        "connect": {
+          "title": "Conectar o Google Workspace",
+          "description": "Um superadministrador faz isso uma vez no Console de administração do Google. O Ansvisor recebe acesso somente leitura a usuários e grupos, e nenhuma senha ou chave sua.",
+          "step1": "Crie uma função de administrador somente leitura",
+          "step1Text": "Em <link>Account › Admin roles</link>, crie uma função chamada “Ansvisor directory reader”. Em Admin API privileges, marque só <b>Users › Read</b> e <b>Groups › Read</b>.",
+          "step2": "Atribua-a à conta de serviço do Ansvisor",
+          "step2Text": "Abra a função, escolha <b>Assign service accounts</b> e cole:",
+          "step3": "Cole o seu ID de cliente",
+          "step3Text": "Fica em <link>Account › Account settings</link> e parece com C01ab2cd3.",
+          "customerId": "ID do cliente",
+          "takeBack": "Para tirar o acesso a qualquer momento, remova a função da conta de serviço no Google.",
+          "submit": "Verificar e continuar"
+        },
+        "status": {
+          "ok": "Conectado",
+          "pending": "Escolha grupos",
+          "failed": "Sincronização interrompida",
+          "paused": "Aguardando você"
+        },
+        "when": {
+          "pending": "Conectado. Nada sincronizado ainda.",
+          "ok": "Sincronizado {time}",
+          "lastGood": "Última sincronização bem-sucedida {time}",
+          "never": "Ainda não sincronizado"
+        },
+        "facts": {
+          "customerId": "ID do cliente",
+          "people": "Pessoas do Google",
+          "connected": "Conectado",
+          "connectedBy": "{date} por {name}"
+        },
+        "removed": "Quando alguém é suspenso, excluído ou sai dos seus grupos no Google",
+        "removedText": "O acesso termina na próxima sincronização. Trabalho, comentários e histórico ficam.",
+        "removeAccess": "Remover acesso",
+        "failed": {
+          "title": "O Ansvisor não consegue ler seu diretório do Google",
+          "not_authorized": "O Google recusou. A função de administrador pode ter sido removida da conta de serviço do Ansvisor.",
+          "no_sso": "O login com conta da empresa não está mais conectado.",
+          "other": "O Google não respondeu como esperado.",
+          "nothingChanged": "Ninguém foi adicionado ou removido: as pessoas ficam como estão até voltar a funcionar.",
+          "checkSetup": "Conferir a configuração",
+          "retry": "Tentar de novo"
+        },
+        "paused": {
+          "title": "{count, plural, one {Uma sincronização quer remover # pessoa} other {Uma sincronização quer remover # pessoas}}",
+          "text": "É mais que o normal, então ela espera por você. Confira se ninguém esvaziou ou moveu os grupos no Google por engano.",
+          "confirm": "Remover {count}",
+          "keep": "Até você confirmar, ninguém é adicionado ou removido, e a sincronização de hora em hora continua esperando."
+        },
+        "disconnectDialog": {
+          "title": "Desconectar o Google Workspace?",
+          "description": "O Ansvisor para de ler seu diretório do Google.",
+          "keep": "{count, plural, one {A # pessoa do Google mantém acesso, equipe e função. Mude em Membros.} other {As # pessoas do Google mantêm acesso, equipe e função. Mude em Membros.}}",
+          "nobody": "A partir de agora, ninguém é adicionado ou removido.",
+          "role": "Depois, remova também a função da conta de serviço do Ansvisor no Google."
+        },
+        "groups": {
+          "title": "Grupos",
+          "tipPick": "Só as pessoas dos grupos que você marcar recebem o Ansvisor. O Ansvisor não lê mais nada do seu diretório.",
+          "tipOrder": "Cada grupo marcado dá às suas pessoas uma equipe e uma função. Quem está em vários recebe o mais alto da lista (1 primeiro).",
+          "tipLeave": "Quem sai de todos os grupos marcados perde o acesso na próxima sincronização.",
+          "count": "{picked} de {count} grupos em uso",
+          "loading": "Carregando grupos do Google…",
+          "empty": "O Google ainda não lista grupos para este espaço de trabalho.",
+          "search": "Buscar grupos",
+          "use": "Usar",
+          "columns": {
+            "group": "Grupo do Google"
+          },
+          "pickLabel": "Usar {name}",
+          "unpickLabel": "Deixar de usar {name}",
+          "unpicked": "{name} não dá mais acesso a ninguém",
+          "firstSync": "As pessoas recebem acesso na primeira sincronização. O e-mail delas deve estar nos domínios de login da sua empresa.",
+          "unpickTitle": "Deixar de usar “{name}”?",
+          "unpickText": "As pessoas dele mantêm o acesso pelos outros grupos marcados. Quem não estiver em nenhum o perde na próxima sincronização.",
+          "unpick": "Deixar de usar"
+        },
+        "errors": {
+          "plan": "O provisionamento vem com o plano Enterprise.",
+          "no_sso": "Conecte primeiro o login com conta da empresa.",
+          "scim_token": "Revogue primeiro o token SCIM: um espaço de trabalho tem uma única fonte.",
+          "not_configured": "O Google Workspace ainda não está configurado nesta instalação.",
+          "invalid": "Confira o ID do cliente: letras e dígitos, como C01ab2cd3.",
+          "not_authorized": "O Google recusou. Confira se a função tem Users › Read e Groups › Read e está atribuída à conta de serviço. Uma função nova pode levar alguns minutos para funcionar.",
+          "not_found": "O Google não reconhece este ID de cliente ou grupo.",
+          "rate_limited": "O Google está ocupado. Tente de novo em um minuto.",
+          "unreachable": "Não foi possível acessar o Google. Tente de novo.",
+          "connected": "O Google Workspace já está conectado.",
+          "not_connected": "O Google Workspace não está conectado.",
+          "busy": "Acabou de sincronizar. Tente de novo em um minuto.",
+          "failed": "Algo deu errado. Tente de novo."
         }
       }
     },

@@ -23184,7 +23184,10 @@
           "scim_token_revoked": "Heeft het SCIM-token ingetrokken",
           "member_team_changed": "Heeft het team van iemand gewijzigd",
           "scim_group_mapped": "Heeft een SCIM-groep aan {role} gekoppeld",
-          "scim_group_unmapped": "Gebruikt een SCIM-groep niet meer"
+          "scim_group_unmapped": "Gebruikt een SCIM-groep niet meer",
+          "google_workspace_connected": "Heeft Google Workspace gekoppeld",
+          "google_workspace_disconnected": "Heeft Google Workspace ontkoppeld",
+          "google_workspace_removals_confirmed": "{count, plural, one {Heeft de verwijdering van # persoon uit Google Workspace bevestigd} other {Heeft de verwijdering van # mensen uit Google Workspace bevestigd}}"
         },
         "brand": {
           "created": "Heeft een merk aangemaakt",
@@ -25272,7 +25275,8 @@
         "ssoText": "SCIM voegt mensen toe die daarna via uw bedrijf inloggen. Vraag ons het te koppelen onder Inloggen (SSO).",
         "openSso": "Inloggen (SSO) openen",
         "token": "Een SCIM-token maken",
-        "groups": "Groepen aan teams en rollen koppelen"
+        "groups": "Groepen aan teams en rollen koppelen",
+        "tokenOrGoogle": "Maak een SCIM-token of koppel Google Workspace"
       },
       "connection": "Verbinding",
       "active": "Actief",
@@ -25313,7 +25317,8 @@
       "errors": {
         "plan": "SCIM hoort bij het Enterprise-abonnement.",
         "no_sso": "Koppel eerst inloggen met bedrijfsaccount.",
-        "failed": "Het SCIM-token kon niet worden gewijzigd. Probeer het opnieuw."
+        "failed": "Het SCIM-token kon niet worden gewijzigd. Probeer het opnieuw.",
+        "google_connected": "Ontkoppel eerst Google Workspace: een workspace heeft één bron."
       },
       "groups": {
         "title": "Groepen",
@@ -25394,7 +25399,10 @@
           "group_members_added": "Groepsleden toegevoegd",
           "group_members_removed": "Groepsleden verwijderd",
           "access_changed": "Team en rol ingesteld",
-          "other": "Overig"
+          "other": "Overig",
+          "sync_finished": "Sync voltooid",
+          "sync_failed": "Sync gestopt",
+          "sync_paused": "Sync wacht"
         },
         "results": {
           "removed": "Toegang verwijderd, geschiedenis blijft",
@@ -25402,12 +25410,137 @@
           "token": "Eindigt op …{lastFour}",
           "access": "{role} · {team}",
           "accessNoTeam": "{role} · geen team",
-          "done": "Klaar"
+          "done": "Klaar",
+          "sync": "{added} toegevoegd · {removed} verwijderd · {changed} gewijzigd"
         },
         "reasons": {
           "other_domain": "E-mail buiten je aanmelddomeinen",
           "last_admin": "Behouden als laatste Admin van de workspace",
-          "other": "Niet uitgevoerd"
+          "other": "Niet uitgevoerd",
+          "many_removals": "Zou veel mensen verwijderen: wacht op een Admin",
+          "not_authorized": "Google weigerde: controleer de beheerdersrol",
+          "not_configured": "Niet ingesteld op deze installatie",
+          "rate_limited": "Google was druk bezet",
+          "unreachable": "Kon Google niet bereiken",
+          "no_sso": "Inloggen met bedrijfsaccount is niet gekoppeld",
+          "too_many": "Meer dan 5.000 mensen in de gekozen groepen"
+        }
+      },
+      "leadGoogle": "Als iemand in Okta, Microsoft Entra ID of Google Workspace erbij komt of vertrekt, volgt hun Ansvisor-toegang. Groepen kunnen het team en de rol bepalen.",
+      "google": {
+        "title": "Google Workspace",
+        "notSetUp": "Niet ingesteld",
+        "copied": "Gekopieerd",
+        "copyFailed": "Kopiëren mislukt. Selecteer het en kopieer het zelf.",
+        "copyAccount": "Het serviceaccount kopiëren",
+        "cancel": "Annuleren",
+        "more": "Meer",
+        "syncNow": "Nu synchroniseren",
+        "disconnect": "Ontkoppelen",
+        "disconnected": "Google Workspace ontkoppeld",
+        "connected": "{count, plural, one {Gekoppeld: Ansvisor kan # groep lezen. Vink nu de groepen aan die Ansvisor krijgen.} other {Gekoppeld: Ansvisor kan # groepen lezen. Vink nu de groepen aan die Ansvisor krijgen.}}",
+        "synced": "Gesynchroniseerd: {added} toegevoegd, {removed} verwijderd, {changed} gewijzigd",
+        "source": {
+          "title": "Waar mensen vandaan komen",
+          "scim": "Okta of Microsoft Entra ID",
+          "scimText": "Je identiteitsprovider stuurt wijzigingen via SCIM naar Ansvisor, zodra ze gebeuren.",
+          "scimButton": "Token maken",
+          "google": "Google Workspace",
+          "googleText": "Ansvisor leest elk uur de groepen die je kiest uit je Google-directory. Alleen lezen.",
+          "googleButton": "Koppelen",
+          "one": "Eén bron per workspace, zodat twee directory’s nooit dezelfde mensen wijzigen."
+        },
+        "connect": {
+          "title": "Google Workspace koppelen",
+          "description": "Een superbeheerder doet dit eenmalig in de Google Admin-console. Ansvisor krijgt alleen leestoegang tot gebruikers en groepen, en geen wachtwoord of sleutel van jou.",
+          "step1": "Maak een beheerdersrol met alleen leesrechten",
+          "step1Text": "Maak in <link>Account › Admin roles</link> een rol met de naam “Ansvisor directory reader”. Vink onder Admin API privileges alleen <b>Users › Read</b> en <b>Groups › Read</b> aan.",
+          "step2": "Geef de rol aan het serviceaccount van Ansvisor",
+          "step2Text": "Open de rol, kies <b>Assign service accounts</b> en plak:",
+          "step3": "Plak je klant-ID",
+          "step3Text": "Je vindt het in <link>Account › Account settings</link>. Het ziet eruit als C01ab2cd3.",
+          "customerId": "Klant-ID",
+          "takeBack": "Wil je de toegang op elk moment intrekken, verwijder dan in Google de rol van het serviceaccount.",
+          "submit": "Controleren en doorgaan"
+        },
+        "status": {
+          "ok": "Gekoppeld",
+          "pending": "Kies groepen",
+          "failed": "Sync gestopt",
+          "paused": "Wacht op jou"
+        },
+        "when": {
+          "pending": "Gekoppeld. Nog niets gesynchroniseerd.",
+          "ok": "Gesynchroniseerd {time}",
+          "lastGood": "Laatste geslaagde sync {time}",
+          "never": "Nog niet gesynchroniseerd"
+        },
+        "facts": {
+          "customerId": "Klant-ID",
+          "people": "Mensen uit Google",
+          "connected": "Gekoppeld",
+          "connectedBy": "{date} door {name}"
+        },
+        "removed": "Als iemand in Google wordt geschorst, verwijderd of uit je groepen gaat",
+        "removedText": "Hun toegang eindigt bij de volgende sync. Hun werk, reacties en geschiedenis blijven.",
+        "removeAccess": "Toegang verwijderen",
+        "failed": {
+          "title": "Ansvisor kan je Google-directory niet lezen",
+          "not_authorized": "Google weigerde. De beheerdersrol is mogelijk bij het serviceaccount van Ansvisor weggehaald.",
+          "no_sso": "Inloggen met bedrijfsaccount is niet meer gekoppeld.",
+          "other": "Google antwoordde niet zoals verwacht.",
+          "nothingChanged": "Er is niemand toegevoegd of verwijderd: mensen blijven zoals ze zijn tot het weer werkt.",
+          "checkSetup": "Setup controleren",
+          "retry": "Opnieuw proberen"
+        },
+        "paused": {
+          "title": "{count, plural, one {Een sync wil # persoon verwijderen} other {Een sync wil # mensen verwijderen}}",
+          "text": "Dat is meer dan gebruikelijk, dus het wacht op jou. Controleer of niemand per ongeluk groepen in Google heeft leeggemaakt of verplaatst.",
+          "confirm": "{count} verwijderen",
+          "keep": "Tot je dat doet, wordt niemand toegevoegd of verwijderd en blijft de sync per uur wachten."
+        },
+        "disconnectDialog": {
+          "title": "Google Workspace ontkoppelen?",
+          "description": "Ansvisor stopt met het lezen van je Google-directory.",
+          "keep": "{count, plural, one {De # persoon uit Google houdt toegang, team en rol. Wijzig dat onder Leden.} other {De # mensen uit Google houden toegang, team en rol. Wijzig dat onder Leden.}}",
+          "nobody": "Vanaf nu wordt niemand toegevoegd of verwijderd.",
+          "role": "Verwijder daarna ook de rol van het serviceaccount van Ansvisor in Google."
+        },
+        "groups": {
+          "title": "Groepen",
+          "tipPick": "Alleen mensen in de groepen die je aanvinkt krijgen Ansvisor. Ansvisor leest niets anders uit je directory.",
+          "tipOrder": "Elke aangevinkte groep geeft de mensen erin een team en een rol. Wie in meerdere zit, krijgt de bovenste in de lijst (1 eerst).",
+          "tipLeave": "Wie alle aangevinkte groepen verlaat, verliest de toegang bij de volgende sync.",
+          "count": "{picked} van {count} groepen in gebruik",
+          "loading": "Groepen laden uit Google…",
+          "empty": "Google toont nog geen groepen voor deze workspace.",
+          "search": "Groepen zoeken",
+          "use": "Gebruiken",
+          "columns": {
+            "group": "Google-groep"
+          },
+          "pickLabel": "{name} gebruiken",
+          "unpickLabel": "{name} niet meer gebruiken",
+          "unpicked": "{name} geeft niemand meer toegang",
+          "firstSync": "Mensen krijgen toegang bij de eerste sync. Hun e-mail moet bij de domeinen voor inloggen met bedrijfsaccount horen.",
+          "unpickTitle": "“{name}” niet meer gebruiken?",
+          "unpickText": "De mensen erin houden toegang via hun andere aangevinkte groepen. Wie in geen enkele zit, verliest die bij de volgende sync.",
+          "unpick": "Niet meer gebruiken"
+        },
+        "errors": {
+          "plan": "Provisioning hoort bij het Enterprise-abonnement.",
+          "no_sso": "Koppel eerst inloggen met bedrijfsaccount.",
+          "scim_token": "Trek eerst het SCIM-token in: een workspace heeft één bron.",
+          "not_configured": "Google Workspace is op deze installatie nog niet ingesteld.",
+          "invalid": "Controleer het klant-ID: letters en cijfers, zoals C01ab2cd3.",
+          "not_authorized": "Google weigerde. Controleer of de rol Users › Read en Groups › Read heeft en aan het serviceaccount is toegewezen. Een nieuwe rol kan enkele minuten nodig hebben.",
+          "not_found": "Google kent dit klant-ID of deze groep niet.",
+          "rate_limited": "Google is druk bezet. Probeer het over een minuut opnieuw.",
+          "unreachable": "Kon Google niet bereiken. Probeer het opnieuw.",
+          "connected": "Google Workspace is al gekoppeld.",
+          "not_connected": "Google Workspace is niet gekoppeld.",
+          "busy": "Er is net gesynchroniseerd. Probeer het over een minuut opnieuw.",
+          "failed": "Er ging iets mis. Probeer het opnieuw."
         }
       }
     },

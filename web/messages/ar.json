@@ -23169,7 +23169,10 @@
           "scim_token_revoked": "ألغى رمز SCIM",
           "member_team_changed": "غيّر فريق شخص",
           "scim_group_mapped": "ربط مجموعة SCIM بدور {role}",
-          "scim_group_unmapped": "أوقف استخدام مجموعة SCIM"
+          "scim_group_unmapped": "أوقف استخدام مجموعة SCIM",
+          "google_workspace_connected": "ربط Google Workspace",
+          "google_workspace_disconnected": "فصل Google Workspace",
+          "google_workspace_removals_confirmed": "{count, plural, zero {أكّد إزالة # شخص من Google Workspace} one {أكّد إزالة شخص واحد من Google Workspace} two {أكّد إزالة شخصين من Google Workspace} few {أكّد إزالة # أشخاص من Google Workspace} many {أكّد إزالة # شخصًا من Google Workspace} other {أكّد إزالة # شخص من Google Workspace}}"
         },
         "brand": {
           "created": "أنشأ علامة تجارية",
@@ -25257,7 +25260,8 @@
         "ssoText": "يضيف SCIM أشخاصًا يسجّلون الدخول بعد ذلك عبر شركتك. اطلب منا ربطه من تسجيل الدخول (SSO).",
         "openSso": "فتح تسجيل الدخول (SSO)",
         "token": "إنشاء رمز SCIM",
-        "groups": "ربط المجموعات بالفرق والأدوار"
+        "groups": "ربط المجموعات بالفرق والأدوار",
+        "tokenOrGoogle": "أنشئ رمز SCIM أو اربط Google Workspace"
       },
       "connection": "الاتصال",
       "active": "نشط",
@@ -25298,7 +25302,8 @@
       "errors": {
         "plan": "يأتي SCIM مع خطة Enterprise.",
         "no_sso": "اربط تسجيل الدخول بحساب الشركة أولًا.",
-        "failed": "تعذّر تغيير رمز SCIM. حاول مرة أخرى."
+        "failed": "تعذّر تغيير رمز SCIM. حاول مرة أخرى.",
+        "google_connected": "افصل Google Workspace أولًا: لمساحة العمل مصدر واحد."
       },
       "groups": {
         "title": "المجموعات",
@@ -25379,7 +25384,10 @@
           "group_members_added": "أُضيف أعضاء إلى مجموعة",
           "group_members_removed": "أُزيل أعضاء من مجموعة",
           "access_changed": "عُيّن الفريق والدور",
-          "other": "أخرى"
+          "other": "أخرى",
+          "sync_finished": "اكتملت المزامنة",
+          "sync_failed": "توقفت المزامنة",
+          "sync_paused": "المزامنة قيد الانتظار"
         },
         "results": {
           "removed": "أُزيل الوصول، وبقي السجل",
@@ -25387,12 +25395,137 @@
           "token": "ينتهي بـ …{lastFour}",
           "access": "{role} · {team}",
           "accessNoTeam": "{role} · بلا فريق",
-          "done": "تم"
+          "done": "تم",
+          "sync": "{added} أُضيفوا · {removed} أُزيلوا · {changed} تغيّروا"
         },
         "reasons": {
           "other_domain": "بريد خارج نطاقات تسجيل الدخول لشركتك",
           "last_admin": "أُبقي كآخر Admin في مساحة العمل",
-          "other": "لم يُنفَّذ"
+          "other": "لم يُنفَّذ",
+          "many_removals": "ستزيل عددًا كبيرًا من الأشخاص: تنتظر موافقة Admin",
+          "not_authorized": "رفضت Google: تحقق من دور المسؤول",
+          "not_configured": "غير مُعدّ في هذا التثبيت",
+          "rate_limited": "كانت Google مشغولة",
+          "unreachable": "تعذّر الوصول إلى Google",
+          "no_sso": "تسجيل الدخول بحساب الشركة غير مربوط",
+          "too_many": "أكثر من 5000 شخص في المجموعات المختارة"
+        }
+      },
+      "leadGoogle": "عندما ينضم شخص أو يغادر في Okta أو Microsoft Entra ID أو Google Workspace، يتبعه وصوله إلى Ansvisor. ويمكن للمجموعات تحديد الفريق والدور.",
+      "google": {
+        "title": "Google Workspace",
+        "notSetUp": "غير مُعدّ",
+        "copied": "تم النسخ",
+        "copyFailed": "تعذّر النسخ. حدّده وانسخه بنفسك.",
+        "copyAccount": "نسخ حساب الخدمة",
+        "cancel": "إلغاء",
+        "more": "المزيد",
+        "syncNow": "مزامنة الآن",
+        "disconnect": "فصل",
+        "disconnected": "تم فصل Google Workspace",
+        "connected": "{count, plural, zero {تم الربط: يمكن لـ Ansvisor قراءة # مجموعة. بعد ذلك، حدّد المجموعات التي تحصل على Ansvisor.} one {تم الربط: يمكن لـ Ansvisor قراءة مجموعة واحدة. بعد ذلك، حدّد المجموعات التي تحصل على Ansvisor.} two {تم الربط: يمكن لـ Ansvisor قراءة مجموعتين. بعد ذلك، حدّد المجموعات التي تحصل على Ansvisor.} few {تم الربط: يمكن لـ Ansvisor قراءة # مجموعات. بعد ذلك، حدّد المجموعات التي تحصل على Ansvisor.} many {تم الربط: يمكن لـ Ansvisor قراءة # مجموعة. بعد ذلك، حدّد المجموعات التي تحصل على Ansvisor.} other {تم الربط: يمكن لـ Ansvisor قراءة # مجموعة. بعد ذلك، حدّد المجموعات التي تحصل على Ansvisor.}}",
+        "synced": "تمت المزامنة: {added} أُضيفوا، {removed} أُزيلوا، {changed} تغيّروا",
+        "source": {
+          "title": "من أين يأتي الأشخاص",
+          "scim": "Okta أو Microsoft Entra ID",
+          "scimText": "يرسل مزوّد الهوية التغييرات إلى Ansvisor عبر SCIM لحظة حدوثها.",
+          "scimButton": "إنشاء رمز",
+          "google": "Google Workspace",
+          "googleText": "يقرأ Ansvisor المجموعات التي تختارها من دليل Google كل ساعة. للقراءة فقط.",
+          "googleButton": "ربط",
+          "one": "مصدر واحد لكل مساحة عمل، حتى لا يغيّر دليلان الأشخاص أنفسهم."
+        },
+        "connect": {
+          "title": "ربط Google Workspace",
+          "description": "يقوم المسؤول المتميز (super admin) بهذا مرة واحدة في وحدة تحكم Google Admin. يحصل Ansvisor على وصول للقراءة فقط إلى المستخدمين والمجموعات، ولا يحصل على أي كلمة مرور أو مفتاح منك.",
+          "step1": "أنشئ دور مسؤول للقراءة فقط",
+          "step1Text": "في <link>Account › Admin roles</link>، أنشئ دورًا باسم “Ansvisor directory reader”. ضمن Admin API privileges، حدّد فقط <b>Users › Read</b> و<b>Groups › Read</b>.",
+          "step2": "امنحه لحساب خدمة Ansvisor",
+          "step2Text": "افتح الدور، واختر <b>Assign service accounts</b>، ثم الصق:",
+          "step3": "الصق معرّف العميل",
+          "step3Text": "تجده في <link>Account › Account settings</link> ويبدو مثل C01ab2cd3.",
+          "customerId": "معرّف العميل",
+          "takeBack": "لسحب الوصول في أي وقت، أزل الدور من حساب الخدمة في Google.",
+          "submit": "تحقق ومتابعة"
+        },
+        "status": {
+          "ok": "متصل",
+          "pending": "اختر المجموعات",
+          "failed": "توقفت المزامنة",
+          "paused": "بانتظارك"
+        },
+        "when": {
+          "pending": "تم الربط. لم تتم أي مزامنة بعد.",
+          "ok": "تمت المزامنة {time}",
+          "lastGood": "آخر مزامنة ناجحة {time}",
+          "never": "لم تتم المزامنة بعد"
+        },
+        "facts": {
+          "customerId": "معرّف العميل",
+          "people": "الأشخاص من Google",
+          "connected": "متصل",
+          "connectedBy": "{date} بواسطة {name}"
+        },
+        "removed": "عندما يُعلَّق حساب شخص أو يُحذف أو يغادر مجموعاتك في Google",
+        "removedText": "ينتهي وصوله عند المزامنة التالية. ويبقى عمله وتعليقاته وسجله.",
+        "removeAccess": "إزالة الوصول",
+        "failed": {
+          "title": "لا يستطيع Ansvisor قراءة دليل Google الخاص بك",
+          "not_authorized": "رفضت Google. ربما سُحب دور المسؤول من حساب خدمة Ansvisor.",
+          "no_sso": "لم يعد تسجيل الدخول بحساب الشركة مربوطًا.",
+          "other": "لم ترد Google كما هو متوقع.",
+          "nothingChanged": "لم يُضَف أحد ولم يُزَل أحد: يبقى الأشخاص كما هم حتى يعمل الربط من جديد.",
+          "checkSetup": "تحقق من الإعداد",
+          "retry": "حاول مجددًا"
+        },
+        "paused": {
+          "title": "{count, plural, zero {مزامنة تريد إزالة # شخص} one {مزامنة تريد إزالة شخص واحد} two {مزامنة تريد إزالة شخصين} few {مزامنة تريد إزالة # أشخاص} many {مزامنة تريد إزالة # شخصًا} other {مزامنة تريد إزالة # شخص}}",
+          "text": "هذا أكثر من المعتاد، لذا تنتظر موافقتك. تأكد من أن أحدًا لم يُفرغ المجموعات أو ينقلها في Google عن طريق الخطأ.",
+          "confirm": "إزالة {count}",
+          "keep": "إلى أن تفعل، لا يُضاف أحد ولا يُزال، وتظل المزامنة كل ساعة بانتظارك."
+        },
+        "disconnectDialog": {
+          "title": "فصل Google Workspace؟",
+          "description": "يتوقف Ansvisor عن قراءة دليل Google الخاص بك.",
+          "keep": "{count, plural, zero {يحتفظ # شخص من Google بالوصول والفريق والدور. غيّر ذلك من الأعضاء.} one {يحتفظ الشخص الواحد من Google بالوصول والفريق والدور. غيّر ذلك من الأعضاء.} two {يحتفظ الشخصان من Google بالوصول والفريق والدور. غيّر ذلك من الأعضاء.} few {يحتفظ # أشخاص من Google بالوصول والفريق والدور. غيّر ذلك من الأعضاء.} many {يحتفظ # شخصًا من Google بالوصول والفريق والدور. غيّر ذلك من الأعضاء.} other {يحتفظ # شخص من Google بالوصول والفريق والدور. غيّر ذلك من الأعضاء.}}",
+          "nobody": "من الآن لا يُضاف أحد ولا يُزال.",
+          "role": "ثم أزل الدور أيضًا من حساب خدمة Ansvisor في Google."
+        },
+        "groups": {
+          "title": "المجموعات",
+          "tipPick": "الأشخاص في المجموعات التي تحدّدها فقط يحصلون على Ansvisor. ولا يقرأ Ansvisor أي شيء آخر من دليلك.",
+          "tipOrder": "تمنح كل مجموعة محدّدة أفرادها فريقًا ودورًا. ومن ينتمي إلى عدة مجموعات يحصل على الأعلى في القائمة (1 أولًا).",
+          "tipLeave": "من يغادر كل المجموعات المحدّدة يفقد الوصول عند المزامنة التالية.",
+          "count": "{picked} من {count} مجموعات مستخدمة",
+          "loading": "جارٍ تحميل المجموعات من Google…",
+          "empty": "لا تعرض Google أي مجموعات لمساحة العمل هذه بعد.",
+          "search": "بحث في المجموعات",
+          "use": "استخدام",
+          "columns": {
+            "group": "مجموعة Google"
+          },
+          "pickLabel": "استخدام {name}",
+          "unpickLabel": "إيقاف استخدام {name}",
+          "unpicked": "لم تعد {name} تمنح أحدًا الوصول",
+          "firstSync": "يحصل الأشخاص على الوصول عند أول مزامنة. ويجب أن يكون بريدهم ضمن نطاقات تسجيل الدخول بحساب الشركة.",
+          "unpickTitle": "إيقاف استخدام «{name}»؟",
+          "unpickText": "يحتفظ أفرادها بالوصول عبر مجموعاتهم الأخرى المحدّدة. ومن ليس في أي منها يفقده عند المزامنة التالية.",
+          "unpick": "إيقاف الاستخدام"
+        },
+        "errors": {
+          "plan": "يأتي التوفير (Provisioning) مع خطة Enterprise.",
+          "no_sso": "اربط تسجيل الدخول بحساب الشركة أولًا.",
+          "scim_token": "أَلغِ رمز SCIM أولًا: لمساحة العمل مصدر واحد.",
+          "not_configured": "Google Workspace غير مُعدّ في هذا التثبيت بعد.",
+          "invalid": "تحقق من معرّف العميل: أحرف وأرقام، مثل C01ab2cd3.",
+          "not_authorized": "رفضت Google. تحقق من أن الدور يملك Users › Read وGroups › Read وأنه مُسند إلى حساب الخدمة. وقد يستغرق الدور الجديد بضع دقائق ليعمل.",
+          "not_found": "لا تعرف Google معرّف العميل هذا أو هذه المجموعة.",
+          "rate_limited": "Google مشغولة. حاول مجددًا بعد دقيقة.",
+          "unreachable": "تعذّر الوصول إلى Google. حاول مجددًا.",
+          "connected": "Google Workspace مربوط بالفعل.",
+          "not_connected": "Google Workspace غير مربوط.",
+          "busy": "تمت المزامنة للتو. حاول مجددًا بعد دقيقة.",
+          "failed": "حدث خطأ ما. حاول مجددًا."
         }
       }
     },

@@ -251,13 +251,24 @@ export function ScimGroupsCard({
   );
 }
 
-function MappingDialog({
+/** What a mapping dialog saves; by default the pushed group's mapping. */
+export type ScimMappingSave = (input: {
+  teamId: string | null;
+  role: ScimMappedRole;
+  customRoleId: string | null;
+  priority: number;
+}) => Promise<{ ok: true } | { error: string; code: string }>;
+
+const MAPPING_ERRORS = new Set(['plan', 'not_found', 'invalid', 'priority_taken']);
+
+export function MappingDialog({
   group,
   groups,
   teams,
   customRoles,
   onClose,
   onSaved,
+  onSave,
 }: {
   group: ScimGroupView;
   groups: ScimGroupView[];
@@ -265,6 +276,8 @@ function MappingDialog({
   customRoles: ScimCustomRoleOption[];
   onClose: () => void;
   onSaved: () => void;
+  /** Saves somewhere else (a Google Workspace group, #3701). */
+  onSave?: ScimMappingSave;
 }) {
   const t = useTranslations('settings.scim.groups');
   const tSettings = useTranslations('settings');
@@ -307,15 +320,17 @@ function MappingDialog({
     }
     setSaving(true);
     try {
-      const result = await saveScimGroupMapping({
-        groupId: group.id,
+      const input = {
         teamId: team === NO_TEAM ? null : team,
         role: baseRole,
         customRoleId: custom?.id ?? null,
         priority,
-      });
+      };
+      const result = onSave
+        ? await onSave(input)
+        : await saveScimGroupMapping({ groupId: group.id, ...input });
       if ('error' in result) {
-        toast.error(t(`errors.${result.code}`));
+        toast.error(t(`errors.${MAPPING_ERRORS.has(result.code) ? result.code : 'failed'}`));
         return;
       }
       toast.success(t('saved', { name: group.displayName }));
@@ -443,8 +458,22 @@ const KNOWN_EVENTS = new Set([
   'group_members_added',
   'group_members_removed',
   'access_changed',
+  'sync_finished',
+  'sync_failed',
+  'sync_paused',
 ]);
-const KNOWN_REASONS = new Set(['other_domain', 'last_admin']);
+const KNOWN_REASONS = new Set([
+  'other_domain',
+  'last_admin',
+  // A Google Workspace sync that stopped or waits (#3701).
+  'many_removals',
+  'not_authorized',
+  'not_configured',
+  'rate_limited',
+  'unreachable',
+  'no_sso',
+  'too_many',
+]);
 
 export function ScimSyncLog({ version }: { version: number }) {
   const t = useTranslations('settings.scim.log');
@@ -483,6 +512,14 @@ export function ScimSyncLog({ version }: { version: number }) {
         case 'token_revoked':
           return entry.lastFour
             ? t('results.token', { lastFour: entry.lastFour })
+            : t('results.done');
+        case 'sync_finished':
+          return entry.sync
+            ? t('results.sync', {
+                added: entry.sync.added,
+                removed: entry.sync.removed,
+                changed: entry.sync.changed,
+              })
             : t('results.done');
         case 'access_changed': {
           const role = entry.roleName ?? (entry.role ? tSettings(`team_role_${entry.role}`) : '');

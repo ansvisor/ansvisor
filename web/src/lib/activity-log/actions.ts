@@ -27,6 +27,10 @@ export const ACTIVITY_AREAS = {
     // SCIM groups (00676): mapped to a team and role, or no longer used.
     'team.scim_group_mapped',
     'team.scim_group_unmapped',
+    // Google Workspace provisioning (00687): connected, disconnected, a big removal confirmed.
+    'team.google_workspace_connected',
+    'team.google_workspace_disconnected',
+    'team.google_workspace_removals_confirmed',
   ],
   brand: [
     'brand.created',
@@ -54,6 +58,7 @@ export type ActivityTargetType =
   | 'team'
   | 'scim_token'
   | 'scim_group'
+  | 'directory_connection'
   | 'brand'
   | 'prompt'
   | 'draft'

@@ -23183,7 +23183,10 @@
           "scim_token_revoked": "SCIMトークンを無効にしました",
           "member_team_changed": "メンバーのチームを変更しました",
           "scim_group_mapped": "SCIM グループを {role} にマッピングしました",
-          "scim_group_unmapped": "SCIM グループの使用をやめました"
+          "scim_group_unmapped": "SCIM グループの使用をやめました",
+          "google_workspace_connected": "Google Workspaceを接続しました",
+          "google_workspace_disconnected": "Google Workspaceの接続を解除しました",
+          "google_workspace_removals_confirmed": "{count, plural, other {Google Workspaceから#人の削除を承認しました}}"
         },
         "brand": {
           "created": "ブランドを作成しました",
@@ -25271,7 +25274,8 @@
         "ssoText": "SCIMは会社経由でログインする人を追加します。ログイン（SSO）から接続をご依頼ください。",
         "openSso": "ログイン（SSO）を開く",
         "token": "SCIMトークンを作成",
-        "groups": "グループをチームとロールに割り当てる"
+        "groups": "グループをチームとロールに割り当てる",
+        "tokenOrGoogle": "SCIMトークンを作成、またはGoogle Workspaceを接続"
       },
       "connection": "接続",
       "active": "有効",
@@ -25312,7 +25316,8 @@
       "errors": {
         "plan": "SCIMはEnterpriseプランに含まれます。",
         "no_sso": "まず会社アカウントでのログインを接続してください。",
-        "failed": "SCIMトークンを変更できませんでした。もう一度お試しください。"
+        "failed": "SCIMトークンを変更できませんでした。もう一度お試しください。",
+        "google_connected": "先にGoogle Workspaceの接続を解除してください。ワークスペースのソースは1つだけです。"
       },
       "groups": {
         "title": "グループ",
@@ -25393,7 +25398,10 @@
           "group_members_added": "グループにメンバーを追加",
           "group_members_removed": "グループからメンバーを削除",
           "access_changed": "チームとロールを設定",
-          "other": "その他"
+          "other": "その他",
+          "sync_finished": "同期が完了",
+          "sync_failed": "同期が停止",
+          "sync_paused": "同期が待機中"
         },
         "results": {
           "removed": "アクセスを削除、履歴は保持",
@@ -25401,12 +25409,137 @@
           "token": "末尾 …{lastFour}",
           "access": "{role} · {team}",
           "accessNoTeam": "{role} · チームなし",
-          "done": "完了"
+          "done": "完了",
+          "sync": "追加{added}件 · 削除{removed}件 · 変更{changed}件"
         },
         "reasons": {
           "other_domain": "会社のサインインドメイン外のメール",
           "last_admin": "ワークスペース最後の Admin として保持",
-          "other": "未実行"
+          "other": "未実行",
+          "many_removals": "多数の削除が発生するため、Adminの確認待ち",
+          "not_authorized": "Googleが拒否しました。管理者ロールを確認してください",
+          "not_configured": "このインストールでは未設定",
+          "rate_limited": "Googleが混み合っていました",
+          "unreachable": "Googleに接続できませんでした",
+          "no_sso": "会社アカウントでのログインが接続されていません",
+          "too_many": "選択したグループの人数が5,000人を超えています"
+        }
+      },
+      "leadGoogle": "OktaやMicrosoft Entra ID、Google Workspaceでメンバーが追加・削除されると、Ansvisorのアクセスもそれに従います。グループでチームとロールを設定できます。",
+      "google": {
+        "title": "Google Workspace",
+        "notSetUp": "未設定",
+        "copied": "コピーしました",
+        "copyFailed": "コピーできませんでした。選択して手動でコピーしてください。",
+        "copyAccount": "サービスアカウントをコピー",
+        "cancel": "キャンセル",
+        "more": "その他",
+        "syncNow": "今すぐ同期",
+        "disconnect": "接続を解除",
+        "disconnected": "Google Workspaceの接続を解除しました",
+        "connected": "{count, plural, other {接続しました。Ansvisorは#件のグループを読み取れます。次に、Ansvisorを使うグループにチェックを入れてください。}}",
+        "synced": "同期しました：追加{added}件、削除{removed}件、変更{changed}件",
+        "source": {
+          "title": "メンバーの取得元",
+          "scim": "OktaまたはMicrosoft Entra ID",
+          "scimText": "IDプロバイダーが、変更のたびにSCIMでAnsvisorへ送信します。",
+          "scimButton": "トークンを作成",
+          "google": "Google Workspace",
+          "googleText": "Ansvisorは選択したグループをGoogleのディレクトリから1時間ごとに読み取ります。読み取り専用です。",
+          "googleButton": "接続",
+          "one": "ワークスペースのソースは1つだけです。2つのディレクトリが同じ人を変更することはありません。"
+        },
+        "connect": {
+          "title": "Google Workspaceを接続",
+          "description": "スーパー管理者がGoogle管理コンソールで1回だけ設定します。Ansvisorにはユーザーとグループの読み取り専用アクセスのみが付与され、パスワードやキーは渡されません。",
+          "step1": "読み取り専用の管理者ロールを作成",
+          "step1Text": "<link>Account › Admin roles</link>で「Ansvisor directory reader」という名前のロールを作成します。Admin API privilegesで、<b>Users › Read</b>と<b>Groups › Read</b>だけにチェックを入れてください。",
+          "step2": "Ansvisorのサービスアカウントに割り当て",
+          "step2Text": "ロールを開き、<b>Assign service accounts</b>を選んで、次を貼り付けます。",
+          "step3": "お客様IDを貼り付け",
+          "step3Text": "<link>Account › Account settings</link>にあり、C01ab2cd3のような形式です。",
+          "customerId": "お客様ID",
+          "takeBack": "アクセスをいつでも取り消すには、Google側でサービスアカウントからロールを外してください。",
+          "submit": "確認して続行"
+        },
+        "status": {
+          "ok": "接続済み",
+          "pending": "グループを選択",
+          "failed": "同期が停止",
+          "paused": "確認待ち"
+        },
+        "when": {
+          "pending": "接続済み。まだ同期されていません。",
+          "ok": "同期：{time}",
+          "lastGood": "最後に成功した同期：{time}",
+          "never": "まだ同期されていません"
+        },
+        "facts": {
+          "customerId": "お客様ID",
+          "people": "Googleから取得した人数",
+          "connected": "接続日",
+          "connectedBy": "{date}、{name}が接続"
+        },
+        "removed": "Googleで誰かが停止・削除された、またはグループから外れたとき",
+        "removedText": "次回の同期でアクセスが終了します。作業、コメント、履歴は残ります。",
+        "removeAccess": "アクセスを削除",
+        "failed": {
+          "title": "AnsvisorはGoogleディレクトリを読み取れません",
+          "not_authorized": "Googleが拒否しました。Ansvisorのサービスアカウントから管理者ロールが外された可能性があります。",
+          "no_sso": "会社アカウントでのログインが接続されなくなりました。",
+          "other": "Googleから想定外の応答がありました。",
+          "nothingChanged": "誰も追加・削除されていません。再び動作するまで、メンバーはそのままです。",
+          "checkSetup": "設定を確認",
+          "retry": "再試行"
+        },
+        "paused": {
+          "title": "{count, plural, other {同期で#人を削除しようとしています}}",
+          "text": "通常より多いため、確認をお待ちしています。Googleでグループが誤って空にされたり移動されたりしていないか確認してください。",
+          "confirm": "{count}人を削除",
+          "keep": "確認するまで誰も追加・削除されず、1時間ごとの同期も待機し続けます。"
+        },
+        "disconnectDialog": {
+          "title": "Google Workspaceの接続を解除しますか？",
+          "description": "AnsvisorはGoogleディレクトリの読み取りを停止します。",
+          "keep": "{count, plural, other {Googleから取得した#人は、アクセス、チーム、ロールがそのまま残ります。変更はメンバーから行えます。}}",
+          "nobody": "今後は誰も追加・削除されません。",
+          "role": "その後、Google側でもAnsvisorのサービスアカウントからロールを外してください。"
+        },
+        "groups": {
+          "title": "グループ",
+          "tipPick": "チェックを入れたグループの人だけがAnsvisorを使えます。Ansvisorはそれ以外のディレクトリ情報を一切読み取りません。",
+          "tipOrder": "チェックを入れた各グループは、メンバーにチームとロールを付与します。複数に属する人は、リストで最も上のもの（1が最初）を受け取ります。",
+          "tipLeave": "チェックを入れたグループすべてから外れた人は、次回の同期でアクセスを失います。",
+          "count": "{count}件中{picked}件のグループを使用",
+          "loading": "Googleからグループを読み込み中…",
+          "empty": "このワークスペースには、Googleにまだグループがありません。",
+          "search": "グループを検索",
+          "use": "使用",
+          "columns": {
+            "group": "Googleグループ"
+          },
+          "pickLabel": "{name}を使用",
+          "unpickLabel": "{name}の使用をやめる",
+          "unpicked": "{name}はもう誰にもアクセスを付与しません",
+          "firstSync": "最初の同期でアクセスが付与されます。メールアドレスが会社のサインインドメインに含まれている必要があります。",
+          "unpickTitle": "「{name}」の使用をやめますか？",
+          "unpickText": "メンバーは、チェックを入れた他のグループ経由でアクセスを維持します。どのグループにも属さない人は、次回の同期でアクセスを失います。",
+          "unpick": "使用をやめる"
+        },
+        "errors": {
+          "plan": "プロビジョニングはEnterpriseプランに含まれます。",
+          "no_sso": "先に会社アカウントでのログインを接続してください。",
+          "scim_token": "先にSCIMトークンを無効にしてください。ワークスペースのソースは1つだけです。",
+          "not_configured": "このインストールでは、Google Workspaceはまだ設定されていません。",
+          "invalid": "お客様IDを確認してください。C01ab2cd3のような英数字です。",
+          "not_authorized": "Googleが拒否しました。ロールにUsers › ReadとGroups › Readの権限があり、サービスアカウントに割り当てられているか確認してください。新しいロールが有効になるまで数分かかることがあります。",
+          "not_found": "このお客様IDまたはグループはGoogleで見つかりません。",
+          "rate_limited": "Googleが混み合っています。1分後にもう一度お試しください。",
+          "unreachable": "Googleに接続できませんでした。もう一度お試しください。",
+          "connected": "Google Workspaceはすでに接続されています。",
+          "not_connected": "Google Workspaceは接続されていません。",
+          "busy": "たった今同期しました。1分後にもう一度お試しください。",
+          "failed": "問題が発生しました。もう一度お試しください。"
         }
       }
     },
