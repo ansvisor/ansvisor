@@ -194,3 +194,36 @@ describe('an audit that couldn’t read its page', () => {
     expect(card()?.textContent).toContain('The audit was cut short.');
   });
 });
+
+describe('printing the report (#3628)', () => {
+  const saveButton = () =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === 'Save PDF');
+
+  it('offers Save PDF on a finished report, which opens the browser’s print', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    await render();
+    act(() => saveButton()!.click());
+    expect(print).toHaveBeenCalledOnce();
+    expect(container.querySelector('[data-audit-print]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="audit-print-header"]')?.textContent).toContain(
+      'Audited Oct 17, 2026',
+    );
+    print.mockRestore();
+  });
+
+  it('names the PDF by its page while it prints, and puts the title back after', async () => {
+    document.title = 'Ansvisor';
+    await render();
+    act(() => void window.dispatchEvent(new Event('beforeprint')));
+    expect(document.title).toBe('Site Audit report - northwind.example/pricing');
+    act(() => void window.dispatchEvent(new Event('afterprint')));
+    expect(document.title).toBe('Ansvisor');
+  });
+
+  it('has nothing to print while the audit runs', async () => {
+    getAudit.mockResolvedValue({ ...audit, status: 'running', signals: [] });
+    await render();
+    expect(saveButton()).toBeUndefined();
+    expect(container.querySelector('[data-audit-print]')).toBeNull();
+  });
+});

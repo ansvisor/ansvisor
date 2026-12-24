@@ -186,6 +186,7 @@ export function ChatPanelPage({
   const push = panel?.open && panel.size !== 'full' ? PANEL_WIDTHS[panel.size] : 0;
   return (
     <div
+      data-slot="dashboard-page"
       className={cn(
         className,
         'transition-[padding] duration-200 min-[1100px]:pe-(--chat-panel-push)',

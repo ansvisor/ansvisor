@@ -26,3 +26,21 @@ describe("00178's excluded path segments", () => {
     for (const segment of sqlSegments) expect(isExcludedPath(`/${segment}`), segment).toBe(true);
   });
 });
+
+/**
+ * Citations › Google vs AI (00686, #3481) leaves out the same pages, from its
+ * own copy of the list.
+ */
+const googleVsAi = readFileSync(
+  new URL('../../../supabase/migrations/00686_citation_google_vs_ai.sql', import.meta.url),
+  'utf8',
+);
+const googleVsAiList = googleVsAi.match(/v_excluded\s+text\[\] := array\[([\s\S]*?)\]/)?.[1] ?? '';
+const googleVsAiSegments = [...googleVsAiList.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+
+describe("00686's excluded path segments", () => {
+  it('are exactly the nightly detection’s', () => {
+    expect(new Set(googleVsAiSegments)).toEqual(new Set(EXCLUDED_SEGMENTS));
+    expect(googleVsAiSegments).toHaveLength(EXCLUDED_SEGMENTS.size);
+  });
+});

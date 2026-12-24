@@ -71,7 +71,13 @@ export function WhyChanged({
                   <span className="w-[58px] shrink-0 rounded bg-muted py-0.5 text-center text-[10.5px] font-medium text-muted-foreground">
                     {t(`kind.${d.kind}`)}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-[13px]" title={name}>
+                  {/* A prompt's whole text, wrapped between words, never cut
+                      (owner, 24 Dec 2026). */}
+                  <span
+                    data-slot="why-changed-name"
+                    className="min-w-0 flex-1 break-words text-[13px]"
+                    title={name}
+                  >
                     {name}
                   </span>
                   {/* A slice's own score on a handful of answers says little (VIS-005). */}

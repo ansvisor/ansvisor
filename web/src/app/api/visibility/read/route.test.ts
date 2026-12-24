@@ -46,6 +46,7 @@ vi.mock('@/lib/actions/citations', () => ({
   getCitationPositionSummary: vi.fn(),
   getCitationDecay: vi.fn(),
   getCitationDecayDetail: vi.fn(),
+  getCitationGoogleVsAi: vi.fn(),
   getCitationOutreach: reads.getCitationOutreach,
   getCitationYoutube: reads.getCitationYoutube,
   getCitationYoutubePrompts: reads.getCitationYoutubePrompts,

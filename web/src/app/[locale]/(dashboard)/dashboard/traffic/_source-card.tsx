@@ -51,7 +51,13 @@ export function SourceCard({
         <span className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', DOT[tone])} aria-hidden />
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-semibold" title={title}>
+        {/* The whole name, wrapped between words: "Google Search Cons…" on a
+            page narrowed by the sidebar and Chat (owner, 24 Dec 2026). */}
+        <p
+          data-slot="source-card-title"
+          className="break-words text-[13px] font-semibold"
+          title={title}
+        >
           {title}
         </p>
         <p className="line-clamp-2 text-xs text-muted-foreground">{line}</p>

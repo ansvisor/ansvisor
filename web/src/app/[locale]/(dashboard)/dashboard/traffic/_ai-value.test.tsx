@@ -153,6 +153,10 @@ describe('AiValueCard', () => {
     expect(text).toContain('1,200');
     expect(text).toContain('Shopify: 6 orders · 2 today');
     expect(text).not.toContain('1,750');
+    // Its lines wrap between words, never cut on a narrow page (owner, 24 Dec 2026).
+    const lines = [...container.querySelectorAll('[data-slot="ai-value-line"]')];
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) expect(line.className).not.toContain('truncate');
   });
 
   it("shows Shopify's orders as AI revenue without Analytics revenue, live", async () => {

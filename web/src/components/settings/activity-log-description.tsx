@@ -197,6 +197,30 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           };
         case 'data.export_downloaded':
           return { text: t('actions.data.export_downloaded'), detail: brands() };
+        case 'security.ip_allowlist_enabled':
+          return {
+            text: t('actions.security.ip_allowlist_enabled'),
+            detail: num(d.count) === null ? null : t('rangesCount', { count: num(d.count) ?? 0 }),
+          };
+        case 'security.ip_allowlist_disabled':
+          return { text: t('actions.security.ip_allowlist_disabled'), detail: null };
+        case 'security.ip_rule_added':
+          return {
+            text: t('actions.security.ip_rule_added'),
+            detail: [str(d.cidr), str(d.label)].filter(Boolean).join(' · ') || null,
+          };
+        case 'security.ip_rule_removed':
+          return {
+            text: t('actions.security.ip_rule_removed'),
+            detail: [str(d.cidr), str(d.label)].filter(Boolean).join(' · ') || null,
+          };
+        case 'security.ip_refused': {
+          const via = str(d.via);
+          return {
+            text: t('actions.security.ip_refused'),
+            detail: via === 'api' || via === 'mcp' || via === 'dashboard' ? t(`via.${via}`) : null,
+          };
+        }
         case 'stream.created':
         case 'stream.updated':
         case 'stream.paused':

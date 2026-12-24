@@ -13,6 +13,7 @@ import { describe, expect, it, vi } from 'vitest';
 // ESM build doesn't load in Vitest).
 vi.mock('next-intl/middleware', () => ({ default: () => () => undefined }));
 vi.mock('@/lib/supabase/middleware', () => ({ updateSession: vi.fn() }));
+vi.mock('@/lib/ip-allowlist/access', () => ({ ipAccessForUser: vi.fn(), logIpRefusal: vi.fn() }));
 
 const { config } = await import('./proxy');
 

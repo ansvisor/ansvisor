@@ -29,6 +29,13 @@ export const CLASS_COLORS: Record<SourceClass, string> = {
 };
 
 /**
+ * The five class cards: by the card's own width, not the window's, so a page
+ * narrowed by the sidebar and Chat shows them three and two rather than five
+ * with a word or two a line (owner, 24 Dec 2026).
+ */
+const CLASS_GRID = 'grid gap-3 @sm:grid-cols-2 @lg:grid-cols-3 @3xl:grid-cols-5';
+
+/**
  * Source classes (development plan, item 05): the share of the period's
  * citations each of the five classes holds, as a bar and a card each.
  * Clicking a class lists its sites on Domains; Gap opens Competitor Gaps.
@@ -70,7 +77,7 @@ export function SourceClassesCard({
         </div>
         <p className="text-sm text-muted-foreground">{t('description')}</p>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="@container space-y-4">
         {failed ? (
           <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
             {t('gapsFailed')}
@@ -81,7 +88,7 @@ export function SourceClassesCard({
         ) : !shares ? (
           <div className="space-y-4" data-testid="source-classes-loading">
             <Skeleton className="h-2 w-full" />
-            <div className="grid gap-3 sm:grid-cols-5">
+            <div className={CLASS_GRID}>
               {Array.from({ length: 5 }, (_, i) => (
                 <Skeleton key={i} className="h-28" />
               ))}
@@ -111,7 +118,7 @@ export function SourceClassesCard({
                   />
                 ))}
             </div>
-            <div className="grid gap-3 sm:grid-cols-5">
+            <div className={CLASS_GRID}>
               {shares.map((share) => (
                 <button
                   key={share.sourceClass}
