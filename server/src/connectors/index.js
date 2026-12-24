@@ -3,6 +3,7 @@ import feedUrl from './feed-url/index.js';
 import merchantCenter from './merchant-center/index.js';
 import openCart from './opencart/index.js';
 import squarespace from './squarespace/index.js';
+import trendyol from './trendyol/index.js';
 import wooCommerce from './woocommerce/index.js';
 
 /**
@@ -64,6 +65,7 @@ export const CONNECTORS = {
   [bigCommerce.kind]: bigCommerce,
   [squarespace.kind]: squarespace,
   [openCart.kind]: openCart,
+  [trendyol.kind]: trendyol,
 };
 
 /** The connector for a source's kind, or null. */

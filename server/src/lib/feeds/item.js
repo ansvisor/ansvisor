@@ -25,6 +25,7 @@
  *   material: string | null,
  *   productType: string | null,
  *   productTypes?: string[],
+ *   marketplaceItemId?: string,
  * }} FeedItem
  *
  * A product the feed lists but that can't be kept: its row (CSV) or item
@@ -214,6 +215,9 @@ export function toItem(attrs, row, unit = 'Row') {
       material: first('material'),
       productType: productTypes[0] ?? first('product_type'),
       ...(productTypes.length ? { productTypes } : {}),
+      // A marketplace connector's listing id (Trendyol's content id): what an
+      // AI answer's link carries (merchant-detection.js). Never read from a feed.
+      ...(first('marketplace_item_id') ? { marketplaceItemId: first('marketplace_item_id') } : {}),
     },
   };
 }

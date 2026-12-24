@@ -25801,7 +25801,6 @@
           "ebay": "Stok ve siparişler.",
           "walmart": "Pazaryeri ürünleri ve siparişleri.",
           "etsy": "İlanlar ve makbuzlar.",
-          "trendyol": "Ürünler ve siparişler.",
           "hepsiburada": "Ürünler ve siparişler.",
           "ghost": "CMS'e taslak yazı olarak gönderin.",
           "contentful": "CMS'e taslak girdi olarak gönderin.",
@@ -27300,6 +27299,10 @@
       "woocommerce": {
         "name": "WooCommerce",
         "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
+      },
+      "trendyol": {
+        "name": "Trendyol",
+        "description": "Trendyol ürünleriniz ve sipariş toplamlarınız, satıcı API anahtarınızla okunur."
       },
       "bigcommerce": {
         "name": "BigCommerce",

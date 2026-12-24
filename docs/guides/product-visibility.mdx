@@ -12,6 +12,8 @@ Product Visibility is the **Products** tab of **Visibility**, for brands that se
 
 Connect a catalog in **Settings › Integrations** using a product feed URL, a CSV upload, Google Merchant Center (where configured), or a store connector such as **WooCommerce**, **BigCommerce**, or **Squarespace**. Squarespace uses a read-only Products Commerce API key and requires a **Squarespace Commerce plan**; Ansvisor reads catalog data only (variants, prices, stock, images, and product links) and does not access orders or customer information.
 
+A **Trendyol** seller account connects with the Seller ID, API key and API secret from **Account › Integration information** in the Trendyol seller panel. Ansvisor reads the approved products (one item per barcode, with prices in Turkish lira, stock and the Trendyol product page) and, from orders, only package numbers, dates, status, totals and per-product quantities and revenue. Buyer names, addresses, phone numbers, e-mails and ID numbers are never stored. When an AI answer links a Trendyol product page, it matches your product by its Trendyol content id.
+
 An **OpenCart** store (4.0.2 or later) connects through the free, open-source Ansvisor Catalog extension in [`integrations/opencart`](https://github.com/ansvisor/ansvisor/tree/main/integrations/opencart), because OpenCart's own API covers the checkout only. Install it in the store, enable it, and paste the store address and the extension's key in Ansvisor. The key reads catalog data only: products, required options as variants, prices, stock, images, categories and product links.
 
 ## What it shows

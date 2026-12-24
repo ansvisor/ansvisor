@@ -41,6 +41,7 @@ const LIVE = [
   'bigcommerce',
   'squarespace',
   'opencart',
+  'trendyol',
   'looker-studio',
   'mcp',
   'dataforseo',
