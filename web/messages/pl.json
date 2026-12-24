@@ -22730,6 +22730,7 @@
         "answers": "<b>Każda odpowiedź AI</b>: prompt, platforma, model, region, data, treść odpowiedzi",
         "scores": "<b>Jej wyniki</b>: wzmianka lub jej brak, pozycja, sentyment, widoczność",
         "others": "<b>Kogo jeszcze wymieniła</b>: konkurenci i ich pozycje, cytowane źródła i linki",
+        "searches": "<b>Czego szukała</b>: wyszukiwania w sieci wykonane przez AI dla odpowiedzi i pytania uzupełniające proponowane przez ChatGPT",
         "summary": "<b>Dzienne podsumowanie</b>: dla każdej marki i platformy, gotowe do dashboardu",
         "sampleNdjson": "Przykładowy NDJSON",
         "sampleCsv": "Przykładowy CSV",

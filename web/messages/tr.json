@@ -22948,6 +22948,7 @@
         "answers": "<b>Her AI cevabı</b>: Prompt, platform, model, bölge, tarih, cevap metni",
         "scores": "<b>Skorları</b>: bahsedildi mi, pozisyon, duygu, görünürlük",
         "others": "<b>Başka kimleri andı</b>: rakipler ve pozisyonları, atıf verdiği kaynaklar ve bağlantılar",
+        "searches": "<b>Neleri aradı</b>: yapay zekânın cevap için yaptığı web aramaları ve ChatGPT'nin önerdiği takip soruları",
         "summary": "<b>Günlük özet</b>: marka ve platform bazında, bir dashboard için hazır",
         "sampleNdjson": "Örnek NDJSON",
         "sampleCsv": "Örnek CSV",

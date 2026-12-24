@@ -22740,6 +22740,7 @@
         "answers": "<b>Cada respuesta de IA</b>: prompt, plataforma, modelo, región, fecha y el texto de la respuesta",
         "scores": "<b>Sus puntuaciones</b>: si te menciona o no, posición, sentimiento, visibilidad",
         "others": "<b>A quién más nombró</b>: competidores y sus posiciones, las fuentes y enlaces que citó",
+        "searches": "<b>Qué buscó</b>: las búsquedas web que hizo la IA para la respuesta y las preguntas de seguimiento que sugiere ChatGPT",
         "summary": "<b>Un resumen diario</b>: por marca y plataforma, listo para un dashboard",
         "sampleNdjson": "NDJSON de ejemplo",
         "sampleCsv": "CSV de ejemplo",
