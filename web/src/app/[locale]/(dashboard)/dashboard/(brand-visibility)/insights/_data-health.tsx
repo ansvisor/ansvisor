@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ReadError } from '@/components/brand-visibility/read-error';
+import { InfoTip } from '@/components/settings/info-tip';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { platformLabel } from '@/config/platform-labels';
@@ -11,10 +13,12 @@ import {
   type DataHealth,
   type DataHealthFilters,
   type DataHealthRun,
+  type RepeatGap,
+  type RepeatGaps,
 } from '@/lib/data-health';
 import { numberFormat } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
-import { getDataHealth } from '@/lib/visibility-reads';
+import { getDataHealth, getRepeatGaps } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
 
 /** "Nov 10", read as the UTC day it is. */
@@ -36,6 +40,75 @@ function timeLabel(iso: string, locale: string): string {
   });
 }
 
+/** Rows each list shows before "Show all". */
+const GAPS_SHOWN = 5;
+
+/**
+ * One list under the table: a prompt per row, with its platform and how
+ * many days it stayed empty, the explanation behind an (i).
+ */
+function GapList({
+  title,
+  infoLabel,
+  info,
+  listLabel,
+  rows,
+  detail,
+  tone,
+  testId,
+}: {
+  title: string;
+  infoLabel: string;
+  info: string;
+  listLabel: string;
+  rows: RepeatGap[];
+  detail: (row: RepeatGap) => string;
+  /** Repeated gaps are flagged; days with no answer shown are a result. */
+  tone: 'warn' | 'muted';
+  testId: string;
+}) {
+  const t = useTranslations('insights.dataHealth.gaps');
+  const [all, setAll] = useState(false);
+  if (rows.length === 0) return null;
+  const shown = all ? rows : rows.slice(0, GAPS_SHOWN);
+  return (
+    <div className="space-y-1.5 border-t pt-3" data-testid={testId}>
+      <div className="flex items-center gap-1.5">
+        <p className="text-xs font-medium">{title}</p>
+        <InfoTip label={infoLabel} text={info} />
+      </div>
+      <ul className="divide-y" aria-label={listLabel}>
+        {shown.map((row) => (
+          <li
+            key={`${row.promptId}|${row.platform}`}
+            className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-1.5 text-sm"
+          >
+            <span className="min-w-[12rem] flex-1 truncate" title={row.promptText}>
+              {row.promptText}
+            </span>
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {platformLabel(row.platform)} ·{' '}
+              <span
+                className={cn(
+                  'font-medium tabular-nums',
+                  tone === 'warn' ? 'text-amber-700 dark:text-amber-300' : 'text-foreground',
+                )}
+              >
+                {detail(row)}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {rows.length > GAPS_SHOWN && (
+        <Button variant="ghost" size="xs" onClick={() => setAll(!all)}>
+          {t(all ? 'showLess' : 'showAll')}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 /**
  * Data health (00568), under "By AI platform": per platform, the answers
  * the tracked prompts should have brought in over the page's window, region,
@@ -51,6 +124,7 @@ export function DataHealthCard({
   run,
   className,
   read = getDataHealth,
+  readGaps = getRepeatGaps,
 }: {
   brandId: string;
   filters: DataHealthFilters;
@@ -59,8 +133,11 @@ export function DataHealthCard({
   className?: string;
   /** The read; tests pass their own. */
   read?: typeof getDataHealth;
+  /** The repeat-gap read (00693); tests pass their own. */
+  readGaps?: typeof getRepeatGaps;
 }) {
   const t = useTranslations('insights.dataHealth');
+  const tg = useTranslations('insights.dataHealth.gaps');
   // A paused brand expects no answers: its empty window says so (the band above says why).
   const brandPaused = useBrandStore(
     (s) => s.brands.find((b) => b.id === brandId)?.isActive === false,
@@ -102,6 +179,32 @@ export function DataHealthCard({
       live = false;
     };
   }, [brandId, args, read, key, waiting]);
+
+  // The prompts a platform keeps leaving empty (00693): the last 7 days
+  // whatever the window, under the page's region, topic and stage. A read
+  // that fails leaves the lists out; the table above still shows.
+  const [gaps, setGaps] = useState<{ key: string; data: RepeatGaps } | null>(null);
+  const gapArgs = useMemo(
+    () => ({
+      ...(region ? { region } : {}),
+      ...(topic ? { topicId: topic } : {}),
+      ...(stage ? { stage } : {}),
+    }),
+    [region, topic, stage],
+  );
+  const gapKey = `${brandId}|${JSON.stringify(gapArgs)}|${attempt}`;
+  useEffect(() => {
+    if (brandPaused) return;
+    let live = true;
+    readGaps(brandId, gapArgs).then(
+      (data) => live && setGaps({ key: gapKey, data }),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [brandId, gapArgs, readGaps, gapKey, brandPaused]);
+  const gapData = !brandPaused && gaps?.key === gapKey ? gaps.data : null;
 
   const current = result?.key === key ? result : null;
   const data = current?.data ?? null;
@@ -158,12 +261,15 @@ export function DataHealthCard({
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-sm" aria-label={t('tableLabel')}>
+            <table className="w-full min-w-[600px] text-sm" aria-label={t('tableLabel')}>
               <thead>
                 <tr className="border-b text-[11px] uppercase tracking-wide text-muted-foreground">
                   <th className="py-2 pe-3 text-start font-medium">{t('platform')}</th>
                   <th className="w-24 px-2 py-2 text-end font-medium">{t('expected')}</th>
                   <th className="w-24 px-2 py-2 text-end font-medium">{t('received')}</th>
+                  <th className="w-24 whitespace-nowrap px-2 py-2 text-end font-medium">
+                    {t('caughtUp')}
+                  </th>
                   <th className="w-20 px-2 py-2 text-end font-medium">{t('missing')}</th>
                   <th className="w-36 py-2 ps-2 text-end font-medium">{t('lastAnswer')}</th>
                 </tr>
@@ -183,6 +289,16 @@ export function DataHealthCard({
                     </td>
                     <td
                       className={cn(
+                        'px-2 py-2.5 text-end tabular-nums',
+                        row.caughtUp > 0
+                          ? 'text-emerald-700 dark:text-emerald-300'
+                          : 'text-muted-foreground',
+                      )}
+                    >
+                      {f.number(row.caughtUp)}
+                    </td>
+                    <td
+                      className={cn(
                         'px-2 py-2.5 text-end font-medium tabular-nums',
                         row.missing > 0
                           ? 'text-amber-700 dark:text-amber-300'
@@ -199,6 +315,37 @@ export function DataHealthCard({
               </tbody>
             </table>
           </div>
+        )}
+        {data && data.rows.length > 0 && data.caughtUp > 0 && (
+          <p className="text-xs text-muted-foreground" data-testid="caught-up-note">
+            {t('caughtUpNote', { count: data.caughtUp })}
+          </p>
+        )}
+        {data && gapData && (
+          <>
+            <GapList
+              testId="repeat-gaps"
+              title={tg('title')}
+              infoLabel={tg('infoLabel')}
+              info={tg('info')}
+              listLabel={tg('listLabel')}
+              rows={gapData.gaps}
+              tone="warn"
+              detail={(row) =>
+                `${tg('days', { count: row.emptyDays })} · ${tg(`reason.${row.reason ?? 'no_answer'}`)}`
+              }
+            />
+            <GapList
+              testId="no-overview-days"
+              title={tg('noOverviewTitle')}
+              infoLabel={tg('noOverviewInfoLabel')}
+              info={tg('noOverviewInfo')}
+              listLabel={tg('noOverviewListLabel')}
+              rows={gapData.noOverview}
+              tone="muted"
+              detail={(row) => tg('noOverviewDays', { count: row.noOverviewDays })}
+            />
+          </>
         )}
         <div className="space-y-1 rounded-lg border border-dashed px-2.5 py-2 text-xs text-muted-foreground">
           <p>{t('footnote')}</p>

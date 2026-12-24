@@ -10,6 +10,8 @@
 /** Tables a demo brand never has rows in, and why. */
 export const SKIPPED = {
   cloro_pending_tasks: "Tracking's queue of scraper tasks: a demo brand is never tracked.",
+  tracking_cell_misses:
+    "Tracking's empty answer cells, kept for the same-day catch-up (00692): a demo brand is never tracked.",
   answer_exports:
     'Answer exports (00633): files a person asks for; a demo brand starts none (its writes are refused).',
   jobs: 'The tracking and content job queue: no job runs for a demo brand.',
@@ -59,6 +61,10 @@ export const SKIPPED = {
     'Which notification e-mail went to whom (00556): written as an e-mail goes, and nobody is mailed about a demo brand.',
   brand_visibility_alerts:
     "A brand's Visibility score alert line (00607), set by an Admin or a Manager: nobody is mailed about a demo brand, and Settings › Notifications doesn't list it.",
+  brand_change_alerts:
+    'Sharp changes found by the hourly check (00691): it leaves demo brands out, so none is ever kept for one.',
+  brand_change_alert_settings:
+    "A brand's Change alert thresholds (00691), set by an Admin or a Manager: the hourly check leaves demo brands out, and demo writes are refused.",
   prompt_table_views:
     "A person's saved Tracked Prompts columns (00363): the demo brand starts on the default ones.",
   sentiment_overrides:

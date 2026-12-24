@@ -43,13 +43,21 @@ export function utcDayStart(now = new Date()) {
  *
  * @param {string} brandId
  * @param {string[]} promptIds
- * @param {{ apiPlatforms: Set<string>, now?: Date }} opts the platforms API models store
+ * @param {{ apiPlatforms: Set<string>, now?: Date, pendingSince?: Date }} opts the platforms
+ *   API models store; `pendingSince`: only tasks sent since then count as on their way (a
+ *   catch-up run, tracking-catch-up.js, asks again a task that never came back)
  * @returns {Promise<Map<string, number>>}
  */
-export async function answeredTodayKeys(brandId, promptIds, { apiPlatforms, now = new Date() }) {
+export async function answeredTodayKeys(
+  brandId,
+  promptIds,
+  { apiPlatforms, now = new Date(), pendingSince },
+) {
   const keys = new Map();
   const count = (key) => keys.set(key, (keys.get(key) ?? 0) + 1);
   const since = utcDayStart(now);
+  const sentSince =
+    pendingSince && pendingSince.toISOString() > since ? pendingSince.toISOString() : since;
   for (let i = 0; i < promptIds.length; i += CHUNK) {
     const ids = promptIds.slice(i, i + CHUNK);
     for (let from = 0; ; from += PAGE) {
@@ -74,7 +82,7 @@ export async function answeredTodayKeys(brandId, promptIds, { apiPlatforms, now 
       }
       if (!data || data.length < PAGE) break;
     }
-    for (const key of await pendingKeys(brandId, ids, since)) count(key);
+    for (const key of await pendingKeys(brandId, ids, sentSince)) count(key);
   }
   return keys;
 }

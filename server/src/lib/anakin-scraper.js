@@ -612,13 +612,22 @@ export function parseScraperResponse(job, scraperId, { region } = {}) {
     // Not refused by Anakin: Gemini answered from elsewhere (Anakin, 25 Nov
     // 2026). Stored under the asked country it would be wrong data, so it is
     // a missing answer instead, like a search with no AI Overview.
-    throw new Error(`Gemini did not answer from ${wrong.asked}: it answered from ${wrong.got}`);
+    throw Object.assign(
+      new Error(`Gemini did not answer from ${wrong.asked}: it answered from ${wrong.got}`),
+      { wrongLocation: true },
+    );
   }
   if (scraperId === 'google-aio' && !payload.overview_text && !payload.overview_markdown) {
-    throw new Error('Google did not return an AI Overview for this query');
+    // `noAnswer`: the platform's result for the day, never asked again
+    // (tracking-misses.js), as Cloro's noAnswerError.
+    throw Object.assign(new Error('Google did not return an AI Overview for this query'), {
+      noAnswer: true,
+    });
   }
   if (scraperId === 'naver-web' && payload.aib_available === false) {
-    throw new Error('Naver did not return an AI Briefing for this query');
+    throw Object.assign(new Error('Naver did not return an AI Briefing for this query'), {
+      noAnswer: true,
+    });
   }
   const markdown =
     payload.answer_text_markdown ??
