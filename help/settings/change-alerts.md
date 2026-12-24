@@ -9,7 +9,7 @@ last_checked: 2026-12-24
 owner: Cihan
 app_version: 0.5.0
 approved: false
-sources: [web/messages/en.json, web/src/components/settings/change-alerts-card.tsx, web/src/lib/change-alerts.ts, server/src/lib/notifications/change-alerts.js, server/src/lib/notifications/change-alerts-send.js, server/src/lib/notifications/change-alerts-email.js, server/messages/en.json]
+sources: [web/messages/en.json, web/src/components/settings/change-alerts-card.tsx, web/src/app/[locale]/(dashboard)/dashboard/(brand-visibility)/insights/_change-alerts.tsx, web/src/lib/change-alerts.ts, server/src/lib/notifications/change-alerts.js, server/src/lib/notifications/change-alerts-send.js, server/src/lib/notifications/change-alerts-email.js, server/messages/en.json]
 ---
 Change alerts tell a brand's team when its numbers, or a competitor's, move sharply on an AI platform. They are on for every brand with suggested thresholds. Admins and Managers change them in **Settings › Notifications**, under **Change alerts**.
 
@@ -23,4 +23,8 @@ Each brand has a switch and five metrics: **Visibility score**, **Share of voice
 
 ## Who hears it
 
-The e-mail is **Change alerts** under **Brand Visibility** in **Your e-mails**. It's on for Admins and off for others until they choose. It comes at most once a day per brand and lists each change with its numbers.
+The e-mail is **Change alerts** under **Brand Visibility** in **Your e-mails**. It's on for Admins and off for others until they choose. It comes at most once a day per brand and lists each change with its numbers. To send changes to a workflow tool, tick **Change alert detected** in **Content › Webhook Settings**.
+
+## Where changes show
+
+**Visibility › Overview** lists the week's changes under **Sharp changes**, biggest first. Each line gives the numbers it stands on, with **See answers** for the platform's answers or **Compare** for a competitor. **×** hides a line for a week. Ansvisor suggests no task from these changes: check the answers first.
