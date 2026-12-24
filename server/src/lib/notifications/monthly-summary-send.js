@@ -12,6 +12,7 @@ import { readRevenueWeek } from './ai-revenue-week.js';
 import { brandAudience, choosing, ofPayingWorkspaces } from './choices.js';
 import { tagLinks } from './email-shell.js';
 import { readProven } from './proven-week.js';
+import { readChanges } from './change-alerts-summary.js';
 import { claimSend, markSent } from './sends.js';
 import {
   KIND,
@@ -144,11 +145,22 @@ export async function readMonthFigures(brand, month) {
   ]);
   if (!cur.answers) return null;
   const before = prev.answers ? prev : null;
-  const [traffic, revenue, proven, shipped] = await Promise.all([
+  const [traffic, revenue, proven, shipped, changes] = await Promise.all([
     orNull(() => readTraffic(brand.id, month), 'AI traffic', brand.id),
     orNull(() => readRevenue(brand.id, brand.organization_id, month), 'AI revenue', brand.id),
     orNull(() => readProven(brand.id, month.start, month.end), 'proven changes', brand.id),
     orNull(() => readShipped(brand.id, month), 'shipped changes', brand.id),
+    orNull(
+      () =>
+        readChanges({
+          brandId: brand.id,
+          organizationId: brand.organization_id,
+          from: month.firstDay,
+          to: month.lastDay,
+        }),
+      'sharp changes',
+      brand.id,
+    ),
   ]);
   return {
     brand: brand.name,
@@ -161,6 +173,7 @@ export async function readMonthFigures(brand, month) {
     revenue,
     proven: proven ?? [],
     shipped: shipped ?? { total: 0, automatic: 0, team: 0, pending: 0 },
+    changes: changes ?? null,
   };
 }
 

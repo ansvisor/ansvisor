@@ -1,7 +1,7 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, who passed you, rivals in the weekly e-mail, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions, ai revenue this week, orders from ai this week, revenue ledger in the weekly summary, monthly summary, monthly e-mail, your month in ai, executive summary, change alerts]
+keywords: [notifications, sharp changes in the summary, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, who passed you, rivals in the weekly e-mail, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions, ai revenue this week, orders from ai this week, revenue ledger in the weekly summary, monthly summary, monthly e-mail, your month in ai, executive summary, change alerts]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
 updated: 2026-12-24
@@ -39,12 +39,12 @@ Each e-mail comes once, only for brands you can open.
 
 On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:
 
-- **Visibility**: the visibility score, its change, the spots lost in AI answers, and **Rivals**: who passed you and whom you passed. The Daily Pulse starts at **Weekly**.
+- **Visibility**: the visibility score and its change, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the week's biggest **Change alerts**. The Daily Pulse starts at **Weekly**.
 - **AI visits**: visits from AI assistants and their change.
 - **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.
 - Actions done and open, the next by priority and a change proven that week.
 
-A part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day.
+Parts and brands with nothing to say are left out; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day.
 
 ## Reports for paying workspaces
 
@@ -58,8 +58,9 @@ On the 1st of each month, from 09:00 in the brand's tracking time zone, the **Mo
 - **What moved it**: the changes proven that month, with their lift against similar prompts, and the changes shipped, by your team or automatically.
 - **Rivals**: whom you passed and who passed you that month.
 - **Next goal**: the competitor just above you and the points to go; at #1, the closest behind.
+- **Sharp changes**: the month's three biggest Change alerts, the rest counted.
 
-Every figure is measured. It's **On** for Admins and **Off** for others until they choose, per brand. It goes to paying workspaces only, not during a free trial. A month without tracking results sends nothing.
+Every figure is measured. It's **On** for Admins and **Off** for others until they choose, per brand. Paying workspaces only. A month without tracking results sends nothing.
 
 ## What AI visitors brought
 

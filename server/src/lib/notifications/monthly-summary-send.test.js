@@ -75,6 +75,10 @@ vi.mock('../pulse/audience.js', () => ({
   outsideAddresses: async (_org, _brand, list) => list.filter((a) => !a.endsWith('@example.com')),
 }));
 vi.mock('./proven-week.js', () => ({ readProven: async () => [] }));
+const changeReads = vi.hoisted(() => ({ asked: [] }));
+vi.mock('./change-alerts-summary.js', () => ({
+  readChanges: async (what) => (changeReads.asked.push(what), null),
+}));
 vi.mock('./ai-revenue-week.js', async (importOriginal) => ({
   ...(await importOriginal()),
   readRevenueWeek: async () => null,
@@ -196,6 +200,14 @@ describe("a brand's month", () => {
       traffic: { connect: true },
       revenue: null,
       shipped: { total: 2, automatic: 1, team: 1, pending: 1 },
+      changes: null,
+    });
+    // The month's sharp changes, within the brand's workspace.
+    expect(changeReads.asked.at(-1)).toEqual({
+      brandId: brand.id,
+      organizationId: brand.organization_id,
+      from: '2026-11-01',
+      to: '2026-11-30',
     });
   });
 
