@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { csvRowLines, toCsv } from './csv.js';
+import { competitorSentiment } from './warehouse-export.js';
 
 /**
  * Answer exports (00633, scale plan PR 9): every AI answer of a brand in a
@@ -39,6 +40,7 @@ export const CSV_HEADERS = [
   'competitor_mentions',
   'response',
   'citation_position',
+  'competitor_sentiments',
 ];
 
 /** The answer's columns read from prompt_results, page by page. */
@@ -128,7 +130,12 @@ export function exportRecord(row, prompt, run = 1) {
       .map((c) => ({ url: c.url, title: typeof c.title === 'string' ? c.title : null })),
     competitor_mentions: competitors
       .filter((c) => c && typeof c.name === 'string')
-      .map((c) => ({ name: c.name, mention_count: Number(c.mention_count) || 0 })),
+      .map((c) => ({
+        name: c.name,
+        mention_count: Number(c.mention_count) || 0,
+        // How the answer treats it (00688); null when not analysed.
+        sentiment: competitorSentiment(c).sentiment,
+      })),
   };
 }
 
@@ -141,6 +148,10 @@ export function formatRecords(records, format) {
       citation_urls: r.citations.map((c) => c.url).join(', '),
       competitor_mentions: r.competitor_mentions
         .map((c) => `${c.name}:${c.mention_count}`)
+        .join(', '),
+      competitor_sentiments: r.competitor_mentions
+        .filter((c) => c.sentiment)
+        .map((c) => `${c.name}:${c.sentiment}`)
         .join(', '),
     })),
     CSV_HEADERS,

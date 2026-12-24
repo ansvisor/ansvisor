@@ -94,6 +94,14 @@ export interface AnswerCompetitor {
   citation_count: number;
   /** Where the answer first names it among the brands it names: 1 is first. */
   position: number | null;
+  /**
+   * How the answer treats it, from the answer's one sentiment analysis
+   * (00688). Null when it wasn't analysed: answers before the change, an
+   * answer that only cites it, or the brand's sentiment analysis off.
+   */
+  sentiment: MentionSentiment | null;
+  /** The analysis's short reason for that sentiment, in English; null without one. */
+  sentiment_reason: string | null;
 }
 
 /** A web search the AI platform ran to build the answer (prompt_results.search_queries). */
@@ -180,6 +188,8 @@ interface StoredCompetitorMention {
   mention_count?: unknown;
   citation_count?: unknown;
   mention_position?: unknown;
+  sentiment?: unknown;
+  sentiment_reason?: unknown;
 }
 
 const count = (value: unknown) => {
@@ -246,7 +256,11 @@ export function followUpsOf(stored: unknown): string[] {
 }
 
 /** The competitors an answer names or cites, by their current name, in the order it names them. */
-export function competitorsOf(stored: unknown, names: Map<string, string>): AnswerCompetitor[] {
+export function competitorsOf(
+  stored: unknown,
+  names: Map<string, string>,
+  sentimentOn = true,
+): AnswerCompetitor[] {
   if (!Array.isArray(stored)) return [];
   return (stored as StoredCompetitorMention[])
     .filter(
@@ -260,6 +274,11 @@ export function competitorsOf(stored: unknown, names: Map<string, string>): Answ
         mention_count: count(c.mention_count),
         citation_count: count(c.citation_count),
         position: positionOf(c.mention_position),
+        sentiment: sentimentOn && isMentionSentiment(c.sentiment) ? c.sentiment : null,
+        sentiment_reason:
+          sentimentOn && isMentionSentiment(c.sentiment) && typeof c.sentiment_reason === 'string'
+            ? c.sentiment_reason
+            : null,
       };
     })
     .sort(
@@ -438,7 +457,7 @@ export async function listAnswersFor(
         brands_named: row.mentioned_entity_count,
         citation_position: row.citation_position ?? null,
       },
-      competitors: competitorsOf(row.competitor_mentions, names),
+      competitors: competitorsOf(row.competitor_mentions, names, sentimentOn),
       visibility_score: count(row.visibility_score),
       sentiment: sentimentOn && isMentionSentiment(row.sentiment) ? row.sentiment : null,
       fan_outs: fanOutsOf(row.search_queries),

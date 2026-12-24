@@ -30,7 +30,7 @@ Click **Check dataset**: it creates the tables **answers** and **summary**. Then
 
 ## What each day's files hold
 
-One file per brand per day with every AI answer: the prompt, platform, model, region, the answer text, whether the brand was named and where, sentiment, competitors and sources. Each answer also lists the web searches the AI ran for it (fan-outs) and, for ChatGPT, the follow-up questions it suggested. A second, small file holds the day's summary per platform. Files are NDJSON by default, or CSV, both gzipped.
+One file per brand per day with every AI answer: the prompt, platform, model, region, the answer text, whether the brand was named and where, sentiment, competitors (each with how the answer treats it: positive, neutral or negative) and sources. Each answer also lists the web searches the AI ran for it (fan-outs) and, for ChatGPT, the follow-up questions it suggested. A second, small file holds the day's summary per platform. Files are NDJSON by default, or CSV, both gzipped.
 
 Tick **Also send the last 30 days** to start with history. **Column guide** in the panel lists every column.
 

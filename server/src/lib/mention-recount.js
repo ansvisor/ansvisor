@@ -39,12 +39,18 @@ export function recountRow(row, brandInfo, trackedCompetitors, { cleanMarkup = f
   const competitorMentions = entries.map((entry) => {
     const m = fresh.get(entry.competitor_id);
     if (!m) return entry;
-    return {
+    const next = {
       ...entry,
       mention_count: m.mention_count,
       visibility_score: m.visibility_score,
       mention_position: m.mention_position,
     };
+    // A competitor the answer no longer names keeps no sentiment (00688).
+    if (m.mention_count <= 0) {
+      delete next.sentiment;
+      delete next.sentiment_reason;
+    }
+    return next;
   });
 
   const next = {
