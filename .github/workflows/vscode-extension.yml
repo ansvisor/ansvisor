@@ -1,0 +1,44 @@
+name: VS Code extension
+
+# Tests integrations/vscode: the Markdown step and the finding → diagnostic
+# mapping (node --test, with the audit rules from server/), and that it builds.
+
+on:
+  push:
+    paths:
+      - "integrations/vscode/**"
+      - "packages/audit/**"
+      - "server/src/lib/audit/**"
+      - ".github/workflows/vscode-extension.yml"
+  pull_request:
+    paths:
+      - "integrations/vscode/**"
+      - "packages/audit/**"
+      - "server/src/lib/audit/**"
+      - ".github/workflows/vscode-extension.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm ci --ignore-scripts
+        working-directory: server
+      - run: npm ci
+        working-directory: integrations/vscode
+      - run: npm test
+        working-directory: integrations/vscode
+      - run: npm run build
+        working-directory: integrations/vscode
+      - name: Check the bundle
+        working-directory: integrations/vscode
+        run: test -s dist/extension.js && test -s dist/LICENSE && test -s dist/NOTICES.txt

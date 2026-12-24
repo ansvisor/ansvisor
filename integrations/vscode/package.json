@@ -1,0 +1,66 @@
+{
+  "name": "ansvisor-ai-readiness",
+  "displayName": "Ansvisor AI Readiness",
+  "description": "Check the open HTML or Markdown page for AI search readiness with Ansvisor's offline Site Audit rules. Runs locally: no network, no telemetry.",
+  "version": "0.1.0",
+  "publisher": "ansvisor",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://github.com/ansvisor/ansvisor/tree/main/integrations/vscode",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ansvisor/ansvisor.git",
+    "directory": "integrations/vscode"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "keywords": [
+    "seo",
+    "geo",
+    "aeo",
+    "ai search",
+    "markdown"
+  ],
+  "activationEvents": [
+    "onLanguage:html",
+    "onLanguage:markdown",
+    "onLanguage:mdx"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "ansvisor.checkAiReadiness",
+        "title": "Check AI readiness",
+        "category": "Ansvisor"
+      }
+    ],
+    "configuration": {
+      "title": "Ansvisor",
+      "properties": {
+        "ansvisor.checkOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check HTML and Markdown files for AI readiness each time you save them."
+        },
+        "ansvisor.siteUrl": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Your site's address, such as `https://example.com/`. Files are checked as pages under it, so links to it count as internal. Left empty, `https://example.invalid/` is used, as in the `ansvisor-audit` CLI."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test",
+    "package": "node build.mjs && npx --yes @vscode/vsce package --no-dependencies --skip-license"
+  },
+  "devDependencies": {
+    "marked": "^18.0.0"
+  }
+}
