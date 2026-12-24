@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { authenticateMcpRequest } from '@/lib/mcp-auth';
 import { listBrandsFor } from '@/lib/mcp/data';
 import { requireManager, RoleRequiredError, roleRequiredResponse } from '@/lib/mcp/role-gate';
-import { DEMO_BRAND, isDemoBrandOf } from '@/lib/mcp/demo-gate';
+import { DEMO_BRAND, brandBlockOf } from '@/lib/mcp/demo-gate';
+import { BRAND_STOPPED } from '@/lib/subscription-guard';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
 const idSchema = z.string().uuid();
@@ -48,9 +49,9 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
       return NextResponse.json({ error: 'Webhook subscription not found.' }, { status: 404 });
     }
 
-    if (await isDemoBrandOf(auth.organizationId, config.brand_id)) {
-      return NextResponse.json(DEMO_BRAND, { status: 402 });
-    }
+    const block = await brandBlockOf(auth.organizationId, config.brand_id);
+    if (block === 'demo') return NextResponse.json(DEMO_BRAND, { status: 402 });
+    if (block === 'stopped') return NextResponse.json(BRAND_STOPPED, { status: 403 });
 
     const { error: deleteError } = await supabaseAdmin
       .from('webhook_configs')

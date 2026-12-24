@@ -30,7 +30,7 @@ const mocks = vi.hoisted(() => {
   return {
     authenticateMcpRequest: vi.fn(),
     listBrandsFor: vi.fn(),
-    isDemoBrandOf: vi.fn(),
+    brandBlockOf: vi.fn(),
     from: vi.fn(() => query),
     query,
   };
@@ -40,7 +40,7 @@ vi.mock('@/lib/mcp-auth', () => ({ authenticateMcpRequest: mocks.authenticateMcp
 vi.mock('@/lib/mcp/data', () => ({ listBrandsFor: mocks.listBrandsFor }));
 vi.mock('@/lib/mcp/demo-gate', () => ({
   DEMO_BRAND: { error: 'demo_brand', code: 'demo_brand' },
-  isDemoBrandOf: mocks.isDemoBrandOf,
+  brandBlockOf: mocks.brandBlockOf,
 }));
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: { from: mocks.from } }));
 
@@ -54,7 +54,7 @@ const remove = (id = ID) =>
 beforeEach(() => {
   mocks.authenticateMcpRequest.mockReset().mockResolvedValue(AUTH);
   mocks.listBrandsFor.mockReset().mockResolvedValue([{ id: BRAND }]);
-  mocks.isDemoBrandOf.mockReset().mockResolvedValue(false);
+  mocks.brandBlockOf.mockReset().mockResolvedValue(null);
   mocks.from.mockClear();
   mocks.query.select.mockClear().mockReturnValue(mocks.query);
   mocks.query.eq.mockClear().mockReturnValue(mocks.query);
@@ -98,8 +98,13 @@ describe('DELETE /api/mcp/webhooks/{id}', () => {
   });
 
   it('refuses demo brands and returns a generic error on delete failure', async () => {
-    mocks.isDemoBrandOf.mockResolvedValueOnce(true);
+    mocks.brandBlockOf.mockResolvedValueOnce('demo');
     expect((await remove()).status).toBe(402);
+    mocks.brandBlockOf.mockResolvedValueOnce('stopped');
+    const blocked = await remove();
+    expect(blocked.status).toBe(403);
+    expect(await blocked.json()).toMatchObject({ code: 'brand_stopped' });
+    expect(mocks.query.delete).not.toHaveBeenCalled();
 
     mocks.query.then.mockImplementationOnce(
       (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>

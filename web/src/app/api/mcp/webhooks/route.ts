@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { authenticateMcpRequest } from '@/lib/mcp-auth';
 import { listBrandsFor } from '@/lib/mcp/data';
 import { requireManager, RoleRequiredError, roleRequiredResponse } from '@/lib/mcp/role-gate';
-import { DEMO_BRAND, isDemoBrandOf } from '@/lib/mcp/demo-gate';
+import { DEMO_BRAND, brandBlockOf } from '@/lib/mcp/demo-gate';
+import { BRAND_STOPPED } from '@/lib/subscription-guard';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
 const MAX_ZAPIER_SUBSCRIPTIONS_PER_BRAND = 20;
@@ -65,9 +66,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Brand not found or not accessible.' }, { status: 404 });
     }
 
-    if (await isDemoBrandOf(auth.organizationId, input.brand_id)) {
-      return NextResponse.json(DEMO_BRAND, { status: 402 });
-    }
+    const block = await brandBlockOf(auth.organizationId, input.brand_id);
+    if (block === 'demo') return NextResponse.json(DEMO_BRAND, { status: 402 });
+    if (block === 'stopped') return NextResponse.json(BRAND_STOPPED, { status: 403 });
 
     const name = 'Zapier:' + input.subscription_id;
     const { data: subscriptions, error: subscriptionsError } = await supabaseAdmin

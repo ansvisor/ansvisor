@@ -99,9 +99,9 @@ describe('the REST mirrors on the demo brand', () => {
     const routes = (readdirSync(root, { recursive: true }) as string[])
       .filter((file) => file.endsWith('route.ts'))
       .map((file) => join(root, file));
-    // Through a data function that refuses the demo brand itself, or an explicit demo-brand lookup.
+    // Through a data function that refuses the demo brand itself, or an explicit blocked-brand lookup.
     const SELF_CHECKED =
-      /\b(runSiteAuditFor|generateBriefFor|createImproveActionFor|isDemoBrandOf)\(/;
+      /\b(runSiteAuditFor|generateBriefFor|createImproveActionFor|brandBlockOf)\(/;
     const unchecked = routes
       .filter((file) => relative(root, file) !== 'route.ts') // the MCP endpoint: its tools are gated
       .filter((file) => {

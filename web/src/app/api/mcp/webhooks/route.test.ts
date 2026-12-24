@@ -32,7 +32,7 @@ const mocks = vi.hoisted(() => {
   return {
     authenticateMcpRequest: vi.fn(),
     listBrandsFor: vi.fn(),
-    isDemoBrandOf: vi.fn(),
+    brandBlockOf: vi.fn(),
     from: vi.fn(() => query),
     query,
   };
@@ -42,7 +42,7 @@ vi.mock('@/lib/mcp-auth', () => ({ authenticateMcpRequest: mocks.authenticateMcp
 vi.mock('@/lib/mcp/data', () => ({ listBrandsFor: mocks.listBrandsFor }));
 vi.mock('@/lib/mcp/demo-gate', () => ({
   DEMO_BRAND: { error: 'demo_brand', code: 'demo_brand' },
-  isDemoBrandOf: mocks.isDemoBrandOf,
+  brandBlockOf: mocks.brandBlockOf,
 }));
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: { from: mocks.from } }));
 
@@ -69,7 +69,7 @@ const post = (payload: unknown) =>
 beforeEach(() => {
   mocks.authenticateMcpRequest.mockReset().mockResolvedValue(AUTH);
   mocks.listBrandsFor.mockReset().mockResolvedValue([{ id: BRAND }]);
-  mocks.isDemoBrandOf.mockReset().mockResolvedValue(false);
+  mocks.brandBlockOf.mockReset().mockResolvedValue(null);
   mocks.from.mockClear();
   mocks.query.upsert.mockClear().mockReturnValue(mocks.query);
   mocks.query.select.mockClear().mockReturnValue(mocks.query);
@@ -150,8 +150,13 @@ describe('POST /api/mcp/webhooks', () => {
   it('requires a manager or admin and refuses demo brands', async () => {
     mocks.authenticateMcpRequest.mockResolvedValueOnce({ ...AUTH, role: 'analyst' });
     expect((await post(body())).status).toBe(403);
-    mocks.isDemoBrandOf.mockResolvedValueOnce(true);
+    mocks.brandBlockOf.mockResolvedValueOnce('demo');
     expect((await post(body())).status).toBe(402);
+    mocks.brandBlockOf.mockResolvedValueOnce('stopped');
+    const blocked = await post(body());
+    expect(blocked.status).toBe(403);
+    expect(await blocked.json()).toMatchObject({ code: 'brand_stopped' });
+    expect(mocks.query.upsert).not.toHaveBeenCalled();
   });
 
   it('returns a generic server error if the subscription cannot be stored', async () => {
