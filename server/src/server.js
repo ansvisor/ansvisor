@@ -138,6 +138,7 @@ import { sendWeeklySummaries } from './lib/notifications/weekly-summary.js';
 import { sendMonthlySummaries } from './lib/notifications/monthly-summary-send.js';
 import { sendAuditAlerts, sendAuditSummaries } from './lib/notifications/audits.js';
 import { sendVisibilityThresholdAlerts } from './lib/notifications/visibility-threshold.js';
+import { runChangeAlerts } from './lib/notifications/change-alerts-send.js';
 import {
   sendRunAlerts,
   sendRunSummaries,
@@ -1224,6 +1225,13 @@ server.listen(PORT, async () => {
   onCreditRefusal(({ now }) => alertCreditRefusal(now));
   cron.schedule('20 * * * *', () => {
     sendTrackingAlerts().catch((err) => logger.error({ err }, '[tracking-health] alerts crashed'));
+  });
+
+  // Change alerts (00691): every hour, each brand's newest day once it is in
+  // (after its last run), compared with the 28 days before; sharp moves are
+  // kept and sent to the brand's change_alert.detected webhooks.
+  cron.schedule('40 * * * *', () => {
+    runChangeAlerts().catch((err) => logger.error({ err }, '[change-alerts] pass crashed'));
   });
 
   // AI usage at 80% and 100% of the month's limit, for Admins: hourly.

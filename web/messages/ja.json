@@ -22705,27 +22705,28 @@
     },
     "warehouseExport": {
       "name": "データウェアハウスへのエクスポート",
-      "description": "AI 可視性データを毎朝、自社の S3 または GCS バケットに。",
+      "description": "毎朝、各ブランドの 1 日分を自社の S3 または GCS バケットへ、または BigQuery へ直接。",
       "planBadge": "{plan}プラン",
       "forbidden": "ウェアハウスへのエクスポートを設定できるのはワークスペースの管理者のみです。",
       "card": {
         "connected": "{url} · {when}",
         "lastFile": "最終ファイル {day}",
-        "paused": "一時停止中"
+        "paused": "一時停止中",
+        "lastLoad": "最終読み込み {day}"
       },
       "loadFailed": "ウェアハウスへのエクスポートを読み込めませんでした。しばらくしてからもう一度お試しください。",
       "locked": {
         "title": "ウェアハウスへの毎日のエクスポートは{plan}プランで利用できます",
-        "body": "毎朝、各ブランドの AI 回答、スコア、競合、ソースが自社の Amazon S3 または Google Cloud Storage バケットに届きます。売上やトラフィックのデータとすぐに結合できます。",
+        "body": "毎朝、各ブランドの AI 回答、スコア、競合、ソースが自社の Amazon S3 または Google Cloud Storage バケット、または Google BigQuery に直接届きます。売上やトラフィックのデータとすぐに結合できます。",
         "contactSales": "営業に問い合わせる"
       },
       "intro": {
         "title": "AI 可視性データを毎朝、自社のウェアハウスに",
         "body": "ChatGPT、Gemini などの AI プラットフォームがブランドをどう語っているかを、自社の売上・トラフィック・CRM データと結合できます。",
         "point1": "各ブランドの毎日のトラッキング後、チームが一日を始める前に書き込まれます",
-        "point2": "自社の Amazon S3 または Google Cloud Storage バケットへ。ファイルはお客様の手元に残ります",
+        "point2": "自社の Amazon S3 または Google Cloud Storage バケットへ、または BigQuery データセットへ直接。データはお客様の手元に残ります",
         "point3": "キーやパスワードの共有は不要。当社のアカウントに書き込み権限を付与するだけで、いつでも取り消せます",
-        "connect": "バケットを接続"
+        "connect": "接続"
       },
       "what": {
         "title": "毎日のファイルの内容",
@@ -22755,20 +22756,33 @@
         "nextRunValue": "明日、毎日のトラッキング後",
         "nextRunTip1": "各ブランドのファイルは、その日のトラッキングが終わり次第書き込まれます。",
         "nextRunTip2": "トラッキングは各ブランドのタイムゾーンで 03:00 ごろに実行されるため、ファイルは通常 07:00 までに届きます。",
+        "nextRunTipBq1": "各ブランドの 1 日分は、その日のトラッキングが終わり次第読み込まれます。",
+        "nextRunTipBq2": "トラッキングは各ブランドのタイムゾーンで 03:00 ごろに実行されるため、テーブルは通常 07:00 までに最新になります。",
         "pausedValue": "一時停止中：再開するまで新しいファイルは書き込まれません",
+        "pausedValueBq": "一時停止中：再開するまで新しい読み込みは行われません",
         "sendTest": "テストファイルを送信",
-        "writePastDay": "過去の日を書き込む…"
+        "writePastDay": "過去の日を書き込む…",
+        "lastLoad": "最終読み込み",
+        "lastLoadValue": "{brands, plural, other {# ブランド}} · {rows} 行",
+        "noLoadYet": "まだありません：最初の日は次回の日次トラッキング後に読み込まれます",
+        "checkDataset": "データセットを確認",
+        "openBigQuery": "BigQuery で開く"
       },
       "failed": {
         "title": "{days, plural, =0 {最後のファイルを書き込めませんでした} other {直近 # 日分を書き込めませんでした}}",
+        "titleBq": "{days, plural, =0 {最後の日を読み込めませんでした} other {直近 # 日分を読み込めませんでした}}",
         "tryAgain": "今すぐ再試行",
         "checkSetup": "設定を確認",
         "catchUp": "{days}は、問題が解消され次第{count, plural, other {書き込まれます}}。",
+        "catchUpBq": "{days}は、問題が解消され次第{count, plural, other {読み込まれます}}。",
         "s3Check1": "ロールの信頼ポリシーに引き続きアカウント {account} と External ID が指定されているか確認してください",
         "s3Check2": "権限ポリシーで引き続きバケットとフォルダーへの s3:PutObject が許可されているか確認してください",
         "gcsCheck1": "{account} に引き続きバケットの Storage Object Creator が付与されているか確認してください",
         "gcsCheckCondition": "IAM 条件がまだワークスペースのフォルダを指しているか確認してください",
-        "gcsCheck2": "バケットの名前が変更されたり削除されたりしていないか確認してください"
+        "gcsCheck2": "バケットの名前が変更されたり削除されたりしていないか確認してください",
+        "bqCheck1": "{account} に引き続きデータセットの BigQuery Data Editor が付与されているか確認してください",
+        "bqCheckLabel": "データセットにこのワークスペースの ID を値とするラベル {label} が残っているか確認してください",
+        "bqCheck2": "データセットの名前が変更されたり削除されたりしていないか確認してください"
       },
       "errors": {
         "not_configured": "このサーバーではウェアハウスへのエクスポートがまだ設定されていません。",
@@ -22782,11 +22796,21 @@
         "write_failed": "ファイルを書き込めませんでした。しばらくしてからもう一度お試しください。",
         "read_failed": "その日の回答を読み込めませんでした。次回の実行で再試行されます。",
         "bucket_not_verified": "このバケットでは、当社のアカウントがワークスペースのフォルダ外にもファイルを追加できます。設定手順の IAM 条件を追加してから、もう一度お試しください。",
-        "provider": "Amazon S3 または Google Cloud Storage を選択してください。",
+        "provider": "Amazon S3、Google Cloud Storage、Google BigQuery のいずれかを選択してください。",
         "bucket": "バケット名を入力してください：英小文字、数字、ドット、ハイフンが使えます。",
         "prefix": "フォルダーに使えるのは英字、数字、- _ . = / のみです。",
         "region": "バケットのリージョンを選択してください。",
-        "role_arn": "ロールの ARN を貼り付けてください：arn:aws:iam::123456789012:role/name。"
+        "role_arn": "ロールの ARN を貼り付けてください：arn:aws:iam::123456789012:role/name。",
+        "dataset_not_found": "データセットが見つかりません。プロジェクト ID とデータセット ID、データセットが存在するかを確認してください。",
+        "dataset_not_verified": "データセットが確認されていません。ラベル ansvisor_workspace がないか、別のワークスペースの ID が入っています。設定手順に表示された ID を追加してください。",
+        "dataset": "データセット ID を入力してください：英字、数字、アンダースコアのみ使えます。",
+        "load_failed": "BigQuery がその日の行を読み込めませんでした。次回の実行で再試行されます。",
+        "project": "プロジェクト ID を入力してください：英字で始まる 6～30 文字の英小文字、数字、ハイフンです。"
+      },
+      "errorsBigQuery": {
+        "write_denied": "アクセスが拒否されました。当社のサービスアカウントにこのデータセットの BigQuery Data Editor ロールがあるか確認してください。",
+        "unreachable": "BigQuery に接続できませんでした。しばらくしてからもう一度お試しください。",
+        "write_failed": "その日を読み込めませんでした。しばらくしてからもう一度お試しください。"
       },
       "where": {
         "title": "送信先",
@@ -22806,13 +22830,26 @@
         "someBrands": "{count, plural, other {# ブランド}}",
         "files": "ファイル",
         "filesTip1": "日付とブランドごとのフォルダーに分かれるため、ウェアハウスは 1 日分や 1 ブランド分だけを読み込めます。",
-        "filesTip2": "サマリーはその隣の summary/ に置かれます。"
+        "filesTip2": "サマリーはその隣の summary/ に置かれます。",
+        "dataset": "データセット",
+        "tables": "テーブル",
+        "tablesNote": "日別にパーティション分割、ブランド別にクラスタ化",
+        "tablesTip1": "毎朝、各ブランドの 1 日分がその場で置き換えられるため、2 回読み込んだ日でも行は 1 回分だけです。",
+        "tablesTip2": "日別にパーティション分割、ブランド別にクラスタ化されているため、1 日分や 1 ブランド分のクエリはその部分だけを読み取ります。",
+        "ownership": "所有権",
+        "verified": "確認済み",
+        "notVerified": "未確認",
+        "verifiedBy": "ラベル <mono>{label}</mono> で確認"
       },
       "files": {
         "title": "ファイル",
+        "titleBq": "読み込み",
         "tip1": "過去 30 日間に書き込まれたすべてのファイル（日付・ブランド別）。",
         "tip2": "ファイルはお客様が保持する限りバケットに残ります。Ansvisor が削除することはありません。",
         "tip3": "失敗した日は、最大 7 日前まで次回の実行で再度書き込まれます。",
+        "tipBq1": "過去 30 日間に読み込まれたすべての日（日別・ブランド別）。",
+        "tipBq2": "テーブルはお客様が保持する限りデータセットに残ります。Ansvisor が削除することはありません。",
+        "tipBq3": "失敗した日は、最大 7 日前まで次回の実行で再度読み込まれます。",
         "allBrands": "すべてのブランド",
         "brandFilter": "ブランド",
         "brand": "ブランド",
@@ -22830,30 +22867,46 @@
         "copyPath": "ファイルのパスをコピー",
         "copied": "パスをコピーしました",
         "retry": "再度書き込む",
+        "retryBq": "再度読み込む",
         "showOlder": "以前の日を表示",
         "last30": "過去 30 日間",
-        "none": "まだファイルはありません。最初のファイルは次回の毎日のトラッキング後に書き込まれます。"
+        "none": "まだファイルはありません。最初のファイルは次回の毎日のトラッキング後に書き込まれます。",
+        "noneBq": "まだ読み込みはありません。最初の日は次回の日次トラッキング後に読み込まれます。",
+        "rows": "行数",
+        "loaded": "{time}に読み込み",
+        "notLoaded": "未読み込み",
+        "statusLoaded": "読み込み済み",
+        "statusLoading": "読み込み中…",
+        "copyQuery": "この日のクエリをコピー",
+        "queryCopied": "クエリをコピーしました"
       },
       "footer": {
         "pause": "一時停止",
         "resume": "再開",
         "disconnect": "接続解除",
         "note": "接続を解除すると新しいファイルは書き込まれなくなります。バケット内のファイルは残ります。",
+        "noteBq": "接続を解除すると新しい読み込みは止まります。テーブルは残ります。",
         "confirmTitle": "ウェアハウスへのエクスポートの接続を解除しますか？",
         "confirmBody": "新しいファイルは書き込まれません。すでにバケットにあるファイルはそのまま残ります。",
+        "confirmBodyBq": "新しい日は読み込まれません。すでにデータセットにあるテーブルはそのまま残ります。",
         "confirm": "接続解除",
         "cancel": "キャンセル"
       },
       "dialog": {
         "titleNew": "データをバケットに送信",
+        "titleNewBq": "データを BigQuery に送信",
         "titleEdit": "バケットへのエクスポートを編集",
+        "titleEditBq": "BigQuery エクスポートを編集",
         "description": "各ブランドのその日のデータが、毎朝ファイルとしてバケットに届きます。",
+        "descriptionBq": "毎朝、各ブランドの 1 日分がデータセット内の 2 つのテーブルに読み込まれます。",
         "step1": "ファイルの送信先",
+        "step1Bq": "データの送信先",
         "s3": "Amazon S3",
         "s3Hint": "Snowflake、Redshift、Databricks 向け",
         "gcs": "Google Cloud Storage",
         "gcsHint": "BigQuery、Snowflake、Databricks 向け",
         "step2": "Ansvisor にファイルの追加を許可",
+        "step2Bq": "Ansvisor にテーブルの読み込みを許可",
         "s3Tip1": "アクセスキーを求めることはありません。",
         "s3Tip2": "AWS アカウントに、当社のアカウントだけが、ここに表示された External ID を使う場合に限り利用できるロールを作成します。",
         "s3Tip3": "ロールを削除すれば、当社のアクセスはすぐに失われます。",
@@ -22894,17 +22947,40 @@
         "picked": "{count, plural, other {# ブランドを選択中}}",
         "backfill": "過去 30 日分も送信",
         "backfillTip": "トラッキング済みの日は 1 時間以内に一度だけ書き込まれるため、ウェアハウスは履歴付きで始められます。",
+        "backfillTipBq": "トラッキング済みの日は 1 時間以内に一度だけ読み込まれるため、テーブルは履歴付きで始められます。",
         "testIdle": "まずテストファイルを送信して、アクセスを確認してください。",
         "testRunning": "小さなテストファイルを書き込み中…",
         "testOk": "テストファイルを {url} に書き込みました",
         "sendTest": "テストファイルを送信",
         "cancel": "キャンセル",
         "save": "保存",
-        "start": "毎日のエクスポートを開始"
+        "start": "毎日のエクスポートを開始",
+        "bigquery": "Google BigQuery",
+        "bigqueryHint": "バケット不要でテーブルに直接",
+        "bqTip1": "キーファイルを求めることはありません。",
+        "bqTip2": "当社のサービスアカウントに、このデータセットだけの BigQuery Data Editor を付与します。",
+        "bqTip3": "読み込みのたびに、データセットのラベルにこのワークスペースの ID が入っているかを確認するため、他のワークスペースは書き込めません。",
+        "bqTip4": "ロールを削除すれば、当社のアクセスはすぐに失われます。",
+        "project": "プロジェクト ID",
+        "dataset": "データセット ID",
+        "bqTablesHint": "テーブルは <mono>{answers}</mono> と <mono>{summary}</mono> に書き込まれます。",
+        "bqStep1": "Google Cloud プロジェクトにデータセットを作成します。<b>BigQuery › Studio</b> で <b>{project}</b> の横のメニューを開き、<b>Create dataset</b> を選びます。ロケーションはどこでも構いません。",
+        "bqStep1Project": "お使いのプロジェクト",
+        "bqStep2": "データセットの <b>Details › Edit details</b> を開き、このワークスペースの ID を値としてラベル <b>{label}</b> を追加します：",
+        "bqStep2Why": "ラベルを追加できるのはデータセットの所有者だけなので、これでデータセットがお客様のものであり、他のワークスペースが書き込めないことが証明されます。",
+        "bqStep3": "<b>Share › Manage permissions › Add principal</b> を開き、当社のサービスアカウントを貼り付けて、このデータセットでロール <b>BigQuery Data Editor</b> を付与します。それ以外は不要で、キーやパスワードは共有されません。",
+        "bqCli": "コマンドラインを使う場合",
+        "bqCliBody": "bq ツールでラベルを追加します：",
+        "checkDataset": "データセットを確認",
+        "checkIdle": "まずデータセットを確認して、アクセスできることを確かめてください。",
+        "checkRunning": "データセットを確認しています…",
+        "checkOk": "<b>データセットの準備完了</b>：<mono>{dataset}</mono> にテーブル answers と summary を作成しました。",
+        "openBigQuery": "BigQuery で開く"
       },
       "pastDay": {
         "title": "過去の日を書き込む",
         "description": "過去 30 日以内の、その日のファイルを再度書き込みます。",
+        "descriptionBq": "過去 30 日以内のその日を再度読み込みます。行は置き換えられ、重複することはありません。",
         "day": "日付",
         "brand": "ブランド",
         "allBrands": "すべてのブランド",
@@ -22922,8 +22998,10 @@
         "disconnected": "ウェアハウスへのエクスポートの接続を解除しました",
         "retrying": "再試行しています",
         "queued": "{count, plural, other {# 件のファイル}}を数分以内に書き込みます",
+        "queuedBq": "{count, plural, other {# ブランドの 1 日分}}を数分以内に読み込みます",
         "testOk": "テストファイルを {url} に書き込みました",
-        "failed": "問題が発生しました。しばらくしてからもう一度お試しください。"
+        "failed": "問題が発生しました。しばらくしてからもう一度お試しください。",
+        "checkOk": "データセットの準備完了：{dataset}"
       }
     },
     "accountExport": {
@@ -25332,7 +25410,7 @@
         "indexnow": "ページ公開時に検索エンジンへ通知。",
         "slack": "毎日のPulseとアラートをSlackチャンネルに配信。",
         "hubspot": "AI回答由来の連絡先、取引、売上。",
-        "warehouse-export": "AI可視性データを毎朝、自社のS3またはGCSバケットに。"
+        "warehouse-export": "毎朝、各ブランドの1日分を自社のS3またはGCSバケットへ、またはBigQueryへ直接。"
       },
       "builtIn": {
         "title": "組み込み",

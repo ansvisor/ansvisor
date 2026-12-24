@@ -22706,27 +22706,28 @@
     },
     "warehouseExport": {
       "name": "Export naar datawarehouse",
-      "description": "Je AI-zichtbaarheidsdata elke ochtend in je eigen S3- of GCS-bucket.",
+      "description": "Elke ochtend de dag van elk merk in je eigen S3- of GCS-bucket, of direct in BigQuery.",
       "planBadge": "{plan}-abonnement",
       "forbidden": "Alleen de Beheerders van je workspace kunnen de warehouse-export instellen.",
       "card": {
         "connected": "{url} · {when}",
         "lastFile": "laatste bestand {day}",
-        "paused": "Gepauzeerd"
+        "paused": "Gepauzeerd",
+        "lastLoad": "laatst geladen {day}"
       },
       "loadFailed": "De warehouse-export kon niet worden geladen. Probeer het zo opnieuw.",
       "locked": {
         "title": "Dagelijkse exports naar je warehouse horen bij het {plan}-abonnement",
-        "body": "Elke ochtend komen de AI-antwoorden, scores, concurrenten en bronnen van elk merk in je eigen Amazon S3- of Google Cloud Storage-bucket, klaar om te koppelen aan je verkoop- en verkeersdata.",
+        "body": "Elke ochtend komen de AI-antwoorden, scores, concurrenten en bronnen van elk merk in je eigen Amazon S3- of Google Cloud Storage-bucket, of direct in Google BigQuery, klaar om te koppelen aan je verkoop- en verkeersdata.",
         "contactSales": "Neem contact op met sales"
       },
       "intro": {
         "title": "Je AI-zichtbaarheidsdata elke ochtend in je eigen warehouse",
         "body": "Koppel hoe ChatGPT, Gemini en de andere AI-platforms over je merken praten aan je eigen verkoop-, verkeers- en CRM-data.",
         "point1": "Geschreven na de dagelijkse tracking van elk merk, voordat je team aan de dag begint",
-        "point2": "In je eigen Amazon S3- of Google Cloud Storage-bucket: de bestanden blijven van jou",
+        "point2": "In je eigen Amazon S3- of Google Cloud Storage-bucket, of direct in je BigQuery-dataset: de data blijft van jou",
         "point3": "Geen sleutels of wachtwoorden gedeeld: je geeft ons account schrijftoegang en kunt die altijd weer intrekken",
-        "connect": "Bucket koppelen"
+        "connect": "Koppelen"
       },
       "what": {
         "title": "Wat er in de bestanden van elke dag staat",
@@ -22756,20 +22757,33 @@
         "nextRunValue": "Morgen, na de dagelijkse tracking",
         "nextRunTip1": "Het bestand van elk merk wordt geschreven zodra de tracking van die dag klaar is.",
         "nextRunTip2": "De tracking draait rond 03:00 in de tijdzone van elk merk, dus de bestanden staan er meestal om 07:00.",
+        "nextRunTipBq1": "De dag van elk merk wordt geladen zodra de tracking van die dag klaar is.",
+        "nextRunTipBq2": "De tracking draait rond 03:00 in de tijdzone van elk merk, dus de tabellen zijn meestal om 07:00 bijgewerkt.",
         "pausedValue": "Gepauzeerd: geen nieuwe bestanden tot je hem weer start",
+        "pausedValueBq": "Gepauzeerd: geen nieuwe ladingen tot je hem weer start",
         "sendTest": "Testbestand sturen",
-        "writePastDay": "Een eerdere dag schrijven…"
+        "writePastDay": "Een eerdere dag schrijven…",
+        "lastLoad": "Laatst geladen",
+        "lastLoadValue": "{brands, plural, one {# merk} other {# merken}} · {rows} rijen",
+        "noLoadYet": "Nog geen: de eerste dag wordt geladen na de volgende dagelijkse tracking",
+        "checkDataset": "Dataset controleren",
+        "openBigQuery": "Openen in BigQuery"
       },
       "failed": {
         "title": "{days, plural, =0 {Het laatste bestand kon niet worden geschreven} one {De laatste dag kon niet worden geschreven} other {De laatste # dagen konden niet worden geschreven}}",
+        "titleBq": "{days, plural, =0 {De laatste dag kon niet worden geladen} one {De laatste dag kon niet worden geladen} other {De laatste # dagen konden niet worden geladen}}",
         "tryAgain": "Nu opnieuw proberen",
         "checkSetup": "Instelling controleren",
         "catchUp": "{days} {count, plural, one {wordt} other {worden}} geschreven zodra het werkt.",
+        "catchUpBq": "{days} {count, plural, one {wordt} other {worden}} geladen zodra het werkt.",
         "s3Check1": "Controleer of de vertrouwensrelatie van de rol nog account {account} en de External ID noemt",
         "s3Check2": "Controleer of het machtigingsbeleid nog s3:PutObject op de bucket en map toestaat",
         "gcsCheck1": "Controleer of {account} nog Storage Object Creator op de bucket heeft",
         "gcsCheckCondition": "Controleer of de IAM-voorwaarde nog de map van je workspace noemt",
-        "gcsCheck2": "Controleer of de bucket niet is hernoemd of verwijderd"
+        "gcsCheck2": "Controleer of de bucket niet is hernoemd of verwijderd",
+        "bqCheck1": "Controleer of {account} nog BigQuery Data Editor op de dataset heeft",
+        "bqCheckLabel": "Controleer of de dataset nog het label {label} met de id van deze workspace heeft",
+        "bqCheck2": "Controleer of de dataset niet is hernoemd of verwijderd"
       },
       "errors": {
         "not_configured": "De warehouse-export is op deze server nog niet ingesteld.",
@@ -22783,11 +22797,21 @@
         "write_failed": "Het bestand kon niet worden geschreven. Probeer het zo opnieuw.",
         "read_failed": "De antwoorden van de dag konden niet worden gelezen. Bij de volgende run wordt het opnieuw geprobeerd.",
         "bucket_not_verified": "Deze bucket laat ons account ook bestanden toevoegen buiten de map van je workspace. Voeg de IAM-voorwaarde uit de stappen toe en probeer het opnieuw.",
-        "provider": "Kies Amazon S3 of Google Cloud Storage.",
+        "provider": "Kies Amazon S3, Google Cloud Storage of Google BigQuery.",
         "bucket": "Vul de naam van de bucket in: kleine letters, cijfers, punten en streepjes.",
         "prefix": "De map mag alleen letters, cijfers en - _ . = / bevatten.",
         "region": "Kies de regio van de bucket.",
-        "role_arn": "Plak de ARN van de rol: arn:aws:iam::123456789012:role/name."
+        "role_arn": "Plak de ARN van de rol: arn:aws:iam::123456789012:role/name.",
+        "dataset_not_found": "Dataset niet gevonden. Controleer de project- en dataset-id en of de dataset bestaat.",
+        "dataset_not_verified": "Dataset niet geverifieerd. Het label ansvisor_workspace ontbreekt of bevat de id van een andere workspace: voeg die uit de instelstappen toe.",
+        "dataset": "Vul de dataset-id in: alleen letters, cijfers en underscores.",
+        "load_failed": "BigQuery kon de rijen van de dag niet laden. Bij de volgende run wordt het opnieuw geprobeerd.",
+        "project": "Vul de project-id in: 6–30 kleine letters, cijfers en streepjes, beginnend met een letter."
+      },
+      "errorsBigQuery": {
+        "write_denied": "Toegang geweigerd. Controleer of ons serviceaccount de rol BigQuery Data Editor op deze dataset heeft.",
+        "unreachable": "BigQuery was niet bereikbaar. Probeer het zo opnieuw.",
+        "write_failed": "De dag kon niet worden geladen. Probeer het zo opnieuw."
       },
       "where": {
         "title": "Waar het heen gaat",
@@ -22807,13 +22831,26 @@
         "someBrands": "{count, plural, one {# merk} other {# merken}}",
         "files": "Bestanden",
         "filesTip1": "Mappen per datum en merk, zodat een warehouse één dag of één merk tegelijk kan lezen.",
-        "filesTip2": "De samenvatting staat ernaast, onder summary/."
+        "filesTip2": "De samenvatting staat ernaast, onder summary/.",
+        "dataset": "Dataset",
+        "tables": "Tabellen",
+        "tablesNote": "Gepartitioneerd per dag, geclusterd per merk",
+        "tablesTip1": "Elke ochtend wordt de dag van elk merk ter plekke vervangen, dus een dag die twee keer is geladen bevat zijn rijen maar één keer.",
+        "tablesTip2": "Gepartitioneerd per dag en geclusterd per merk, dus een query voor één dag of één merk leest alleen dat deel.",
+        "ownership": "Eigendom",
+        "verified": "Geverifieerd",
+        "notVerified": "Niet geverifieerd",
+        "verifiedBy": "via het label <mono>{label}</mono>"
       },
       "files": {
         "title": "Bestanden",
+        "titleBq": "Ladingen",
         "tip1": "Elk bestand dat de afgelopen 30 dagen is geschreven, per dag en merk.",
         "tip2": "De bestanden blijven in je bucket zolang je ze bewaart; Ansvisor verwijdert ze nooit.",
         "tip3": "Een mislukte dag wordt bij de volgende run opnieuw geschreven, tot 7 dagen terug.",
+        "tipBq1": "Elke dag die de afgelopen 30 dagen is geladen, per dag en merk.",
+        "tipBq2": "De tabellen blijven in je dataset zolang je ze bewaart; Ansvisor verwijdert ze nooit.",
+        "tipBq3": "Een mislukte dag wordt bij de volgende run opnieuw geladen, tot 7 dagen terug.",
         "allBrands": "Alle merken",
         "brandFilter": "Merk",
         "brand": "Merk",
@@ -22831,30 +22868,46 @@
         "copyPath": "Pad van het bestand kopiëren",
         "copied": "Pad gekopieerd",
         "retry": "Opnieuw schrijven",
+        "retryBq": "Opnieuw laden",
         "showOlder": "Oudere dagen tonen",
         "last30": "Afgelopen 30 dagen",
-        "none": "Nog geen bestanden. De eerste worden na de volgende dagelijkse tracking geschreven."
+        "none": "Nog geen bestanden. De eerste worden na de volgende dagelijkse tracking geschreven.",
+        "noneBq": "Nog geen ladingen. De eerste dag wordt geladen na de volgende dagelijkse tracking.",
+        "rows": "Rijen",
+        "loaded": "geladen {time}",
+        "notLoaded": "niet geladen",
+        "statusLoaded": "Geladen",
+        "statusLoading": "Laden…",
+        "copyQuery": "Query voor deze dag kopiëren",
+        "queryCopied": "Query gekopieerd"
       },
       "footer": {
         "pause": "Pauzeren",
         "resume": "Weer starten",
         "disconnect": "Ontkoppelen",
         "note": "Ontkoppelen stopt nieuwe bestanden. De bestanden in je bucket blijven staan.",
+        "noteBq": "Ontkoppelen stopt nieuwe ladingen. Je tabellen blijven.",
         "confirmTitle": "Warehouse-export ontkoppelen?",
         "confirmBody": "Er worden geen nieuwe bestanden geschreven. De bestanden die al in je bucket staan, blijven daar.",
+        "confirmBodyBq": "Er worden geen nieuwe dagen geladen. De tabellen die al in je dataset staan, blijven daar.",
         "confirm": "Ontkoppelen",
         "cancel": "Annuleren"
       },
       "dialog": {
         "titleNew": "Stuur je data naar je bucket",
+        "titleNewBq": "Stuur je data naar BigQuery",
         "titleEdit": "Bucket-export bewerken",
+        "titleEditBq": "Je BigQuery-export bewerken",
         "description": "De dag van elk merk komt elke ochtend als bestand in je bucket.",
+        "descriptionBq": "De dag van elk merk wordt elke ochtend in twee tabellen in je dataset geladen.",
         "step1": "Waar moeten de bestanden heen?",
+        "step1Bq": "Waar moet de data heen?",
         "s3": "Amazon S3",
         "s3Hint": "Voor Snowflake, Redshift, Databricks",
         "gcs": "Google Cloud Storage",
         "gcsHint": "Voor BigQuery, Snowflake, Databricks",
         "step2": "Laat Ansvisor bestanden toevoegen",
+        "step2Bq": "Laat Ansvisor tabellen laden",
         "s3Tip1": "We vragen nooit om een access key.",
         "s3Tip2": "Je maakt in je AWS-account een rol die alleen ons account kan gebruiken, en alleen met de External ID die hier staat.",
         "s3Tip3": "Verwijder de rol en we verliezen meteen de toegang.",
@@ -22895,17 +22948,40 @@
         "picked": "{count, plural, one {# merk gekozen} other {# merken gekozen}}",
         "backfill": "Ook de afgelopen 30 dagen sturen",
         "backfillTip": "De al getrackte dagen worden één keer geschreven, binnen het komende uur, zodat je warehouse met historie begint.",
+        "backfillTipBq": "De al getrackte dagen worden één keer geladen, binnen het komende uur, zodat je tabellen met historie beginnen.",
         "testIdle": "Stuur eerst een testbestand om de toegang te controleren.",
         "testRunning": "Klein testbestand wordt geschreven…",
         "testOk": "Testbestand geschreven naar {url}",
         "sendTest": "Testbestand sturen",
         "cancel": "Annuleren",
         "save": "Opslaan",
-        "start": "Dagelijkse export starten"
+        "start": "Dagelijkse export starten",
+        "bigquery": "Google BigQuery",
+        "bigqueryHint": "Direct in tabellen, zonder bucket",
+        "bqTip1": "We vragen nooit om een sleutelbestand.",
+        "bqTip2": "Je geeft ons serviceaccount BigQuery Data Editor op alleen deze ene dataset.",
+        "bqTip3": "Voor elke lading controleren we of het label van de dataset de id van deze workspace bevat, zodat geen andere workspace erin kan schrijven.",
+        "bqTip4": "Haal de rol weg en we verliezen meteen de toegang.",
+        "project": "Project-id",
+        "dataset": "Dataset-id",
+        "bqTablesHint": "Tabellen gaan naar <mono>{answers}</mono> en <mono>{summary}</mono>.",
+        "bqStep1": "Maak een dataset in je Google Cloud-project: open in <b>BigQuery › Studio</b> het menu naast <b>{project}</b> en kies <b>Create dataset</b>. Elke locatie werkt.",
+        "bqStep1Project": "je project",
+        "bqStep2": "Open <b>Details › Edit details</b> van de dataset en voeg het label <b>{label}</b> toe met de id van deze workspace als waarde:",
+        "bqStep2Why": "Alleen de eigenaar van de dataset kan labels toevoegen, dus dit bewijst dat de dataset van jou is en geen andere workspace erin kan schrijven.",
+        "bqStep3": "Open <b>Share › Manage permissions › Add principal</b>, plak ons serviceaccount en geef het de rol <b>BigQuery Data Editor</b> op deze dataset. Meer niet: er wordt geen sleutel of wachtwoord gedeeld.",
+        "bqCli": "Liever de opdrachtregel?",
+        "bqCliBody": "Voeg het label toe met de bq-tool:",
+        "checkDataset": "Dataset controleren",
+        "checkIdle": "Controleer eerst de dataset om te zien of de toegang werkt.",
+        "checkRunning": "Dataset controleren…",
+        "checkOk": "<b>Dataset klaar</b>: tabellen answers en summary aangemaakt in <mono>{dataset}</mono>.",
+        "openBigQuery": "Openen in BigQuery"
       },
       "pastDay": {
         "title": "Een eerdere dag schrijven",
         "description": "De bestanden van de dag worden opnieuw geschreven, binnen de afgelopen 30 dagen.",
+        "descriptionBq": "De dag wordt opnieuw geladen, binnen de laatste 30 dagen. De rijen worden vervangen, nooit verdubbeld.",
         "day": "Dag",
         "brand": "Merk",
         "allBrands": "Alle merken",
@@ -22923,8 +22999,10 @@
         "disconnected": "Warehouse-export ontkoppeld",
         "retrying": "Wordt nu opnieuw geprobeerd",
         "queued": "{count, plural, one {# bestand wordt} other {# bestanden worden}} in de komende minuten geschreven",
+        "queuedBq": "{count, plural, one {De dag van # merk wordt} other {De dagen van # merken worden}} in de komende minuten geladen",
         "testOk": "Testbestand geschreven naar {url}",
-        "failed": "Er ging iets mis. Probeer het zo opnieuw."
+        "failed": "Er ging iets mis. Probeer het zo opnieuw.",
+        "checkOk": "Dataset klaar: {dataset}"
       }
     },
     "accountExport": {
@@ -25333,7 +25411,7 @@
         "indexnow": "Laat zoekmachines weten wanneer een pagina live gaat.",
         "slack": "Dagelijkse Pulse en meldingen in een Slack-kanaal.",
         "hubspot": "Contacten, deals en omzet uit AI-antwoorden.",
-        "warehouse-export": "Uw AI-zichtbaarheidsdata elke ochtend in uw eigen S3- of GCS-bucket."
+        "warehouse-export": "Elke ochtend de dag van elk merk in uw eigen S3- of GCS-bucket, of direct in BigQuery."
       },
       "builtIn": {
         "title": "Ingebouwd",

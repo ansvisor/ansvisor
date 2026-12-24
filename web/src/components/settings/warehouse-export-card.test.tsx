@@ -40,6 +40,7 @@ const view = (over: Partial<WarehouseExportView> = {}): WarehouseExportView => (
   externalId: 'ansvisor-org1',
   awsAccountId: '123456789012',
   gcsServiceAccount: 'ansvisor-exports@ansvisor.iam.gserviceaccount.com',
+  bigqueryServiceAccount: 'ansvisor-exports@ansvisor.iam.gserviceaccount.com',
   brands: [
     { id: 'b1', name: 'Acme Outdoor', slug: 'acme-outdoor' },
     { id: 'b2', name: 'Acme Home', slug: 'acme-home' },
@@ -55,6 +56,8 @@ const connection = {
   prefix: 'ansvisor',
   region: 'eu-west-1',
   roleArn: 'arn:aws:iam::555000111222:role/ansvisor-export',
+  project: null,
+  dataset: null,
   format: 'ndjson' as const,
   brandIds: null,
   status: 'active' as const,
@@ -124,7 +127,7 @@ describe('WarehouseExportCard', () => {
     actions.getWarehouseExport.mockResolvedValue({ ok: true, view: view() });
     await render();
     expect(text()).toContain('Your AI visibility data in your own warehouse, every morning');
-    expect(button('Connect a bucket')).toBeTruthy();
+    expect(button('Connect')).toBeTruthy();
     expect(reports['warehouse-export']).toMatchObject({ state: 'not_connected' });
   });
 
@@ -224,7 +227,7 @@ describe('WarehouseExportCard', () => {
     actions.getWarehouseExport.mockResolvedValue({ ok: true, view: view() });
     actions.testWarehouseExport.mockResolvedValue({ ok: false, error: 'bucket_not_verified' });
     await render();
-    await act(async () => button('Connect a bucket')!.click());
+    await act(async () => button('Connect')!.click());
     const radio = document.body.querySelector<HTMLInputElement>(
       'input[name="warehouse-provider"][value="gcs"]',
     );
@@ -250,6 +253,139 @@ describe('WarehouseExportCard', () => {
       prefix: '',
     });
     expect(body()).toContain('outside your workspace');
+  });
+
+  it('on BigQuery, shows the dataset, its tables, ownership and loads', async () => {
+    actions.getWarehouseExport.mockResolvedValue({
+      ok: true,
+      view: view({
+        connection: {
+          ...connection,
+          provider: 'bigquery',
+          bucket: '',
+          prefix: '',
+          region: null,
+          roleArn: null,
+          project: 'acme-data',
+          dataset: 'ansvisor',
+        },
+        files: [
+          {
+            brandId: 'b1',
+            day: today,
+            status: 'written',
+            rowCount: 4812,
+            byteSize: 2_200_000,
+            error: null,
+            writtenAt: `${today}T06:12:00Z`,
+          },
+        ],
+      }),
+    });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    await render();
+    const t = text();
+    expect(t).toContain('Last load');
+    expect(t).toContain('1 brand · 4,812 rows');
+    expect(t).not.toContain('MB');
+    expect(t).toContain('acme-data.ansvisor');
+    expect(t).toContain('Partitioned by day, clustered by brand');
+    expect(t).toContain('Verified');
+    expect(t).toContain('Loads');
+    expect(t).toContain('loaded 06:12');
+    expect(t).toContain('Disconnecting stops new loads');
+    expect(button('Check dataset')).toBeTruthy();
+    const open = [...container.querySelectorAll('a')].find((a) =>
+      a.textContent?.includes('Open in BigQuery'),
+    );
+    expect(open?.getAttribute('href')).toBe(
+      'https://console.cloud.google.com/bigquery?project=acme-data&ws=!1m4!1m3!3m2!1sacme-data!2sansvisor',
+    );
+    const copy = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Copy a query for this day"]',
+    );
+    await act(async () => copy!.click());
+    expect(writeText).toHaveBeenCalledWith(
+      `SELECT * FROM \`acme-data.ansvisor.answers\` WHERE day = '${today}' AND brand_id = 'b1'`,
+    );
+    expect(reports['warehouse-export']).toMatchObject({
+      state: 'connected',
+      meta: 'acme-data.ansvisor · Today, 06:12 AM',
+    });
+  });
+
+  it('on BigQuery, says when the dataset isn’t the workspace’s and what to check', async () => {
+    actions.getWarehouseExport.mockResolvedValue({
+      ok: true,
+      view: view({
+        connection: {
+          ...connection,
+          provider: 'bigquery',
+          bucket: '',
+          prefix: '',
+          region: null,
+          roleArn: null,
+          project: 'acme-data',
+          dataset: 'ansvisor',
+          status: 'failed',
+          lastError: 'dataset_not_verified',
+        },
+      }),
+    });
+    await render();
+    expect(text()).toContain("The last day couldn't be loaded");
+    expect(text()).toContain('Dataset not verified');
+    expect(text()).toContain('still has BigQuery Data Editor on the dataset');
+    expect(text()).toContain('label ansvisor_workspace');
+    expect(text()).toContain('Not verified');
+  });
+
+  it('connects a BigQuery dataset: three steps, the label to copy, then Check dataset', async () => {
+    actions.getWarehouseExport.mockResolvedValue({ ok: true, view: view() });
+    actions.testWarehouseExport.mockResolvedValue({
+      ok: true,
+      url: 'https://console.cloud.google.com/bigquery?project=acme-data',
+    });
+    await render();
+    await act(async () => button('Connect')!.click());
+    const radio = document.body.querySelector<HTMLInputElement>(
+      'input[name="warehouse-provider"][value="bigquery"]',
+    );
+    await act(async () => radio!.click());
+    const type = async (id: string, value: string) => {
+      const input = document.body.querySelector<HTMLInputElement>(id)!;
+      await act(async () => {
+        const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+        set.call(input, value);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    };
+    await type('#warehouse-bq-project', 'acme-data');
+    await type('#warehouse-bq-dataset', 'ansvisor');
+    const body = () => document.body.textContent ?? '';
+    expect(body()).toContain('Send your data to BigQuery');
+    expect(body()).toContain('acme-data.ansvisor.answers');
+    expect(body()).toContain('BigQuery Data Editor');
+    expect(body()).toContain('bq update --set_label ansvisor_workspace:org1 acme-data:ansvisor');
+    expect(document.body.querySelector('#warehouse-bucket')).toBeNull();
+    expect(document.body.querySelector('input[name="warehouse-format"]')).toBeNull();
+    const check = [...document.body.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Check dataset',
+    );
+    await act(async () => check!.click());
+    expect(actions.testWarehouseExport).toHaveBeenCalledWith({
+      provider: 'bigquery',
+      bucket: '',
+      prefix: '',
+      project: 'acme-data',
+      dataset: 'ansvisor',
+    });
+    expect(body()).toContain('Dataset ready');
+    const start = [...document.body.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Start daily export',
+    );
+    expect(start?.disabled).toBe(false);
   });
 
   it('tells a non-Admin only Admins set it up', async () => {

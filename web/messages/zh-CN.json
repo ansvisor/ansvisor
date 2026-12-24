@@ -22654,27 +22654,28 @@
     },
     "warehouseExport": {
       "name": "数据仓库导出",
-      "description": "每天早上将你的 AI 可见度数据写入你自己的 S3 或 GCS 存储桶。",
+      "description": "每天早上将每个品牌当天的数据写入你自己的 S3 或 GCS 存储桶，或直接载入 BigQuery。",
       "planBadge": "{plan} 套餐",
       "forbidden": "只有工作区的管理员可以设置数据仓库导出。",
       "card": {
         "connected": "{url} · {when}",
         "lastFile": "最近文件 {day}",
-        "paused": "已暂停"
+        "paused": "已暂停",
+        "lastLoad": "最近载入 {day}"
       },
       "loadFailed": "无法加载数据仓库导出，请稍后重试。",
       "locked": {
         "title": "每日导出到你的数据仓库包含在 {plan} 套餐中",
-        "body": "每天早上，每个品牌的 AI 回答、得分、竞争对手和来源都会写入你自己的 Amazon S3 或 Google Cloud Storage 存储桶，可直接与你的销售和流量数据关联。",
+        "body": "每天早上，每个品牌的 AI 回答、得分、竞争对手和来源都会写入你自己的 Amazon S3 或 Google Cloud Storage 存储桶，或直接载入 Google BigQuery，可直接与你的销售和流量数据关联。",
         "contactSales": "联系销售"
       },
       "intro": {
         "title": "每天早上，你的 AI 可见度数据进入你自己的数据仓库",
         "body": "将 ChatGPT、Gemini 等 AI 平台如何谈论你的品牌，与你自己的销售、流量和 CRM 数据关联起来。",
         "point1": "在每个品牌的每日追踪完成后、团队开始一天工作之前写入",
-        "point2": "写入你自己的 Amazon S3 或 Google Cloud Storage 存储桶：文件归你所有",
+        "point2": "写入你自己的 Amazon S3 或 Google Cloud Storage 存储桶，或直接载入你的 BigQuery 数据集：数据归你所有",
         "point3": "无需共享密钥或密码：你只需授予我们的账号写入权限，并可随时收回",
-        "connect": "连接存储桶"
+        "connect": "连接"
       },
       "what": {
         "title": "每天的文件包含什么",
@@ -22704,20 +22705,33 @@
         "nextRunValue": "明天，每日追踪之后",
         "nextRunTip1": "每个品牌当天的追踪一完成，就会写入它的文件。",
         "nextRunTip2": "追踪在每个品牌所在时区的 03:00 左右运行，因此文件通常在 07:00 前就绪。",
+        "nextRunTipBq1": "每个品牌当天的追踪一完成，就会载入它当天的数据。",
+        "nextRunTipBq2": "追踪在每个品牌所在时区的 03:00 左右运行，因此表通常在 07:00 前更新完毕。",
         "pausedValue": "已暂停：重新开始之前不会写入新文件",
+        "pausedValueBq": "已暂停：重新开始之前不会载入新数据",
         "sendTest": "发送测试文件",
-        "writePastDay": "写入过去某天…"
+        "writePastDay": "写入过去某天…",
+        "lastLoad": "最近载入",
+        "lastLoadValue": "{brands, plural, other {# 个品牌}} · {rows} 行",
+        "noLoadYet": "暂无：第一天的数据会在下次每日追踪后载入",
+        "checkDataset": "检查数据集",
+        "openBigQuery": "在 BigQuery 中打开"
       },
       "failed": {
         "title": "{days, plural, =0 {最近的文件未能写入} other {最近 # 天未能写入}}",
+        "titleBq": "{days, plural, =0 {最近一天未能载入} other {最近 # 天未能载入}}",
         "tryAgain": "立即重试",
         "checkSetup": "检查设置",
         "catchUp": "恢复正常后，{days}将{count, plural, other {被写入}}。",
+        "catchUpBq": "恢复正常后，{days}将{count, plural, other {被载入}}。",
         "s3Check1": "检查角色的信任策略是否仍指定账号 {account} 和 External ID",
         "s3Check2": "检查其权限策略是否仍允许对存储桶和文件夹执行 s3:PutObject",
         "gcsCheck1": "检查 {account} 是否仍拥有该存储桶的 Storage Object Creator 角色",
         "gcsCheckCondition": "检查 IAM 条件是否仍指向你的工作区文件夹",
-        "gcsCheck2": "检查存储桶是否被重命名或删除"
+        "gcsCheck2": "检查存储桶是否被重命名或删除",
+        "bqCheck1": "检查 {account} 是否仍拥有该数据集的 BigQuery Data Editor 角色",
+        "bqCheckLabel": "检查数据集是否仍有值为本工作区 ID 的标签 {label}",
+        "bqCheck2": "检查数据集是否被重命名或删除"
       },
       "errors": {
         "not_configured": "此服务器尚未设置数据仓库导出。",
@@ -22731,11 +22745,21 @@
         "write_failed": "无法写入文件，请稍后重试。",
         "read_failed": "无法读取当天的回答。将在下次运行时重试。",
         "bucket_not_verified": "此存储桶还允许我们的账号在你的工作区文件夹之外添加文件。请添加设置步骤中的 IAM 条件，然后重试。",
-        "provider": "请选择 Amazon S3 或 Google Cloud Storage。",
+        "provider": "请选择 Amazon S3、Google Cloud Storage 或 Google BigQuery。",
         "bucket": "请输入存储桶名称：小写字母、数字、点和短横线。",
         "prefix": "文件夹只能包含字母、数字和 - _ . = /。",
         "region": "请选择存储桶所在的区域。",
-        "role_arn": "请粘贴角色的 ARN：arn:aws:iam::123456789012:role/name。"
+        "role_arn": "请粘贴角色的 ARN：arn:aws:iam::123456789012:role/name。",
+        "dataset_not_found": "未找到数据集。请检查项目 ID 和数据集 ID，并确认该数据集存在。",
+        "dataset_not_verified": "数据集未验证。缺少标签 ansvisor_workspace，或其值是其他工作区的 ID：请添加设置步骤中的 ID。",
+        "dataset": "请输入数据集 ID：只能包含字母、数字和下划线。",
+        "load_failed": "BigQuery 无法载入当天的行。将在下次运行时重试。",
+        "project": "请输入项目 ID：6–30 个小写字母、数字和短横线，以字母开头。"
+      },
+      "errorsBigQuery": {
+        "write_denied": "访问被拒绝。请检查我们的服务账号是否拥有该数据集的 BigQuery Data Editor 角色。",
+        "unreachable": "无法连接到 BigQuery，请稍后重试。",
+        "write_failed": "当天的数据未能载入，请稍后重试。"
       },
       "where": {
         "title": "写入位置",
@@ -22755,13 +22779,26 @@
         "someBrands": "{count, plural, other {# 个品牌}}",
         "files": "文件",
         "filesTip1": "按日期和品牌分文件夹，数据仓库可以一次只读取一天或一个品牌。",
-        "filesTip2": "摘要放在旁边的 summary/ 下。"
+        "filesTip2": "摘要放在旁边的 summary/ 下。",
+        "dataset": "数据集",
+        "tables": "表",
+        "tablesNote": "按天分区，按品牌聚簇",
+        "tablesTip1": "每天早上，每个品牌当天的数据会原地替换，因此同一天载入两次也只保留一份行数据。",
+        "tablesTip2": "按天分区并按品牌聚簇，因此查询某一天或某个品牌时只读取对应部分。",
+        "ownership": "所有权",
+        "verified": "已验证",
+        "notVerified": "未验证",
+        "verifiedBy": "通过标签 <mono>{label}</mono>"
       },
       "files": {
         "title": "文件",
+        "titleBq": "载入记录",
         "tip1": "过去 30 天写入的每个文件，按日期和品牌列出。",
         "tip2": "只要你保留，文件就会一直留在你的存储桶中；Ansvisor 从不删除它们。",
         "tip3": "失败的日期会在下次运行时重新写入，最多回溯 7 天。",
+        "tipBq1": "过去 30 天内载入的每一天，按日期和品牌列出。",
+        "tipBq2": "只要你保留，表就会一直留在你的数据集中；Ansvisor 从不删除它们。",
+        "tipBq3": "失败的日期会在下次运行时重新载入，最多回溯 7 天。",
         "allBrands": "所有品牌",
         "brandFilter": "品牌",
         "brand": "品牌",
@@ -22779,30 +22816,46 @@
         "copyPath": "复制文件路径",
         "copied": "路径已复制",
         "retry": "重新写入",
+        "retryBq": "重新载入",
         "showOlder": "显示更早的日期",
         "last30": "过去 30 天",
-        "none": "还没有文件。第一批文件将在下次每日追踪后写入。"
+        "none": "还没有文件。第一批文件将在下次每日追踪后写入。",
+        "noneBq": "暂无载入记录。第一天的数据会在下次每日追踪后载入。",
+        "rows": "行数",
+        "loaded": "载入于 {time}",
+        "notLoaded": "未载入",
+        "statusLoaded": "已载入",
+        "statusLoading": "载入中…",
+        "copyQuery": "复制这一天的查询",
+        "queryCopied": "已复制查询"
       },
       "footer": {
         "pause": "暂停",
         "resume": "重新开始",
         "disconnect": "断开连接",
         "note": "断开连接后将不再写入新文件。存储桶中的文件会保留。",
+        "noteBq": "断开连接后将停止新的载入。你的表会保留。",
         "confirmTitle": "断开数据仓库导出？",
         "confirmBody": "将不再写入新文件。已在存储桶中的文件会保留在那里。",
+        "confirmBodyBq": "将不再载入新的日期。已在数据集中的表会保留在那里。",
         "confirm": "断开连接",
         "cancel": "取消"
       },
       "dialog": {
         "titleNew": "将数据发送到你的存储桶",
+        "titleNewBq": "将数据发送到 BigQuery",
         "titleEdit": "编辑存储桶导出",
+        "titleEditBq": "编辑 BigQuery 导出",
         "description": "每个品牌当天的数据会在每天早上以文件形式写入你的存储桶。",
+        "descriptionBq": "每天早上，每个品牌当天的数据会载入你数据集中的两张表。",
         "step1": "文件要写入哪里？",
+        "step1Bq": "数据要发送到哪里？",
         "s3": "Amazon S3",
         "s3Hint": "适用于 Snowflake、Redshift、Databricks",
         "gcs": "Google Cloud Storage",
         "gcsHint": "适用于 BigQuery、Snowflake、Databricks",
         "step2": "允许 Ansvisor 添加文件",
+        "step2Bq": "允许 Ansvisor 载入表",
         "s3Tip1": "我们从不索要访问密钥。",
         "s3Tip2": "你在自己的 AWS 账号中创建一个角色，只有我们的账号可以使用，且只能配合这里显示的 External ID 使用。",
         "s3Tip3": "删除该角色，我们会立即失去访问权限。",
@@ -22843,17 +22896,40 @@
         "picked": "{count, plural, other {已选择 # 个品牌}}",
         "backfill": "同时发送过去 30 天",
         "backfillTip": "已追踪的日期会在接下来一小时内写入一次，让你的数据仓库从一开始就有历史数据。",
+        "backfillTipBq": "已追踪的日期会在接下来一小时内载入一次，让你的表从一开始就有历史数据。",
         "testIdle": "先发送一个测试文件来检查访问权限。",
         "testRunning": "正在写入一个小测试文件…",
         "testOk": "测试文件已写入 {url}",
         "sendTest": "发送测试文件",
         "cancel": "取消",
         "save": "保存",
-        "start": "开始每日导出"
+        "start": "开始每日导出",
+        "bigquery": "Google BigQuery",
+        "bigqueryHint": "直接载入表，无需存储桶",
+        "bqTip1": "我们从不索要密钥文件。",
+        "bqTip2": "你仅在这一个数据集上授予我们的服务账号 BigQuery Data Editor 角色。",
+        "bqTip3": "每次载入前，我们都会检查数据集的标签是否为本工作区的 ID，因此其他工作区都无法写入。",
+        "bqTip4": "移除该角色，我们会立即失去访问权限。",
+        "project": "项目 ID",
+        "dataset": "数据集 ID",
+        "bqTablesHint": "表写入 <mono>{answers}</mono> 和 <mono>{summary}</mono>。",
+        "bqStep1": "在你的 Google Cloud 项目中创建数据集：在 <b>BigQuery › Studio</b> 中，打开 <b>{project}</b> 旁边的菜单，选择 <b>Create dataset</b>。位置不限。",
+        "bqStep1Project": "你的项目",
+        "bqStep2": "打开数据集的 <b>Details › Edit details</b>，添加标签 <b>{label}</b>，值为本工作区的 ID：",
+        "bqStep2Why": "只有数据集的所有者才能添加标签，因此这能证明数据集归你所有，其他工作区都无法写入。",
+        "bqStep3": "打开 <b>Share › Manage permissions › Add principal</b>，粘贴我们的服务账号，并在此数据集上授予它 <b>BigQuery Data Editor</b> 角色。无需其他操作：不共享任何密钥或密码。",
+        "bqCli": "更喜欢命令行？",
+        "bqCliBody": "使用 bq 工具添加标签：",
+        "checkDataset": "检查数据集",
+        "checkIdle": "请先检查数据集，确认访问权限正常。",
+        "checkRunning": "正在检查数据集…",
+        "checkOk": "<b>数据集已就绪</b>：已在 <mono>{dataset}</mono> 中创建表 answers 和 summary。",
+        "openBigQuery": "在 BigQuery 中打开"
       },
       "pastDay": {
         "title": "写入过去某天",
         "description": "重新写入过去 30 天内某天的文件。",
+        "descriptionBq": "重新载入最近 30 天内的某一天。其行会被替换，绝不会重复。",
         "day": "日期",
         "brand": "品牌",
         "allBrands": "所有品牌",
@@ -22871,8 +22947,10 @@
         "disconnected": "已断开数据仓库导出",
         "retrying": "正在重试",
         "queued": "{count, plural, other {# 个文件}}将在几分钟内写入",
+        "queuedBq": "{count, plural, other {# 个品牌当天的数据}}将在几分钟内载入",
         "testOk": "测试文件已写入 {url}",
-        "failed": "出了点问题，请稍后重试。"
+        "failed": "出了点问题，请稍后重试。",
+        "checkOk": "数据集已就绪：{dataset}"
       }
     },
     "accountExport": {
@@ -25281,7 +25359,7 @@
         "indexnow": "页面上线时通知搜索引擎。",
         "slack": "每日 Pulse 和提醒发送到 Slack 频道。",
         "hubspot": "来自 AI 回答的联系人、交易和收入。",
-        "warehouse-export": "每天早上将您的 AI 可见度数据写入您自己的 S3 或 GCS 存储桶。"
+        "warehouse-export": "每天早上将每个品牌当天的数据写入您自己的 S3 或 GCS 存储桶，或直接载入 BigQuery。"
       },
       "builtIn": {
         "title": "内置",

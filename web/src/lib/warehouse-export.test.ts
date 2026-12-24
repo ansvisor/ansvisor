@@ -4,7 +4,11 @@ import {
   failedDays,
   groupFilesByDay,
   lastWrittenDay,
+  warehouseBigQueryDayQuery,
+  warehouseBigQueryLabelCommand,
+  warehouseBigQueryUrl,
   warehouseBucketUrl,
+  warehouseErrorKey,
   warehouseErrorOf,
   warehouseExternalId,
   warehouseFileKey,
@@ -79,6 +83,77 @@ describe('connection', () => {
       'resource.name.startsWith("projects/_/buckets/acme/objects/x/ansvisor-org1/")',
     );
     expect(warehouseErrorOf('bucket_not_verified')).toBe('bucket_not_verified');
+  });
+
+  it('checks a BigQuery project and dataset as the server does, with no bucket', () => {
+    expect(
+      checkWarehouseConnection({
+        provider: 'bigquery',
+        bucket: 'ignored',
+        prefix: 'ignored',
+        project: ' acme-data ',
+        dataset: 'ansvisor_1',
+      }),
+    ).toEqual({
+      ok: true,
+      value: {
+        provider: 'bigquery',
+        bucket: '',
+        prefix: '',
+        project: 'acme-data',
+        dataset: 'ansvisor_1',
+      },
+    });
+    expect(
+      checkWarehouseConnection({
+        provider: 'bigquery',
+        bucket: '',
+        prefix: '',
+        project: 'Acme',
+        dataset: 'x',
+      }),
+    ).toEqual({ ok: false, error: 'project' });
+    expect(
+      checkWarehouseConnection({
+        provider: 'bigquery',
+        bucket: '',
+        prefix: '',
+        project: 'acme-data',
+        dataset: 'my-set',
+      }),
+    ).toEqual({ ok: false, error: 'dataset' });
+  });
+
+  it('builds what the BigQuery panel shows and copies', () => {
+    expect(
+      warehouseWriteUrl(
+        { provider: 'bigquery', bucket: '', prefix: '', project: 'acme-data', dataset: 'ansvisor' },
+        'org1',
+      ),
+    ).toBe('acme-data.ansvisor');
+    expect(warehouseBigQueryUrl('acme-data', 'ansvisor')).toBe(
+      'https://console.cloud.google.com/bigquery?project=acme-data&ws=!1m4!1m3!3m2!1sacme-data!2sansvisor',
+    );
+    expect(warehouseBigQueryLabelCommand('org1', 'acme-data', 'ansvisor')).toBe(
+      'bq update --set_label ansvisor_workspace:org1 acme-data:ansvisor',
+    );
+    expect(
+      warehouseBigQueryDayQuery({
+        project: 'acme-data',
+        dataset: 'ansvisor',
+        day: '2026-12-17',
+        brandId: 'b1',
+      }),
+    ).toBe(
+      "SELECT * FROM `acme-data.ansvisor.answers` WHERE day = '2026-12-17' AND brand_id = 'b1'",
+    );
+  });
+
+  it('words a refusal for BigQuery where the bucket words don’t fit', () => {
+    expect(warehouseErrorKey('write_denied', 'bigquery')).toBe('errorsBigQuery.write_denied');
+    expect(warehouseErrorKey('write_denied', 's3')).toBe('errors.write_denied');
+    expect(warehouseErrorKey('dataset_not_found', 'bigquery')).toBe('errors.dataset_not_found');
+    expect(warehouseErrorOf('dataset_not_verified')).toBe('dataset_not_verified');
   });
 
   it('reads an unknown code as a failed write', () => {
