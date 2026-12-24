@@ -57,6 +57,7 @@ const OPEN = {
   'POST /api/content-drafts/wix-status': 'Reads where a page stands in Wix.',
   'POST /api/content-drafts/github-status':
     'Reads whether a page’s GitHub pull request was merged.',
+  'POST /api/content-drafts/ghost-status': 'Reads where a page stands in Ghost.',
   'POST /api/content-drafts/hubspot-status': 'Reads where a page stands in HubSpot.',
   'POST /api/content-pages/import': 'Imports a page into the editor.',
   'POST /api/ai-text/translate':

@@ -7,6 +7,7 @@ import { LoadingDots } from '@/components/ui/loading-dots';
 import { cn } from '@/lib/utils';
 import type { CmsTarget } from '@/lib/content/cms-send-client';
 import { readFramer } from '@/lib/framer-client';
+import { readGhost } from '@/lib/ghost-client';
 import { readGitHub } from '@/lib/github-client';
 import { readHubspot } from '@/lib/hubspot-client';
 import { readWebflow } from '@/lib/webflow-client';
@@ -48,7 +49,8 @@ function remembered(brandId: string): CmsTarget | null {
       value === 'framer' ||
       value === 'wix' ||
       value === 'hubspot' ||
-      value === 'github'
+      value === 'github' ||
+      value === 'ghost'
       ? value
       : null;
   } catch {
@@ -118,6 +120,23 @@ export type CmsGitHub =
   /** Not connected, not set up on this server, or not read. */
   | null;
 
+/** The brand's Ghost site, as Send to CMS reads it (00698). */
+export type CmsGhost =
+  /** Ready: pages go to this site as draft posts (its name, else its address). */
+  | { ready: true; site: string }
+  /** Connected, but its Admin API key refused. */
+  | { ready: false }
+  /** Not connected, not set up on this server, or not read. */
+  | null;
+
+function ghostOf(result: Awaited<ReturnType<typeof readGhost>>): CmsGhost {
+  const connection = result.ok && result.configured ? result.connection : null;
+  if (!connection) return null;
+  return connection.status === 'connected'
+    ? { ready: true, site: connection.siteName || connection.siteUrl }
+    : { ready: false };
+}
+
 function githubOf(result: Awaited<ReturnType<typeof readGitHub>>): CmsGitHub {
   const connection = result.ok && result.configured ? result.connection : null;
   if (!connection) return null;
@@ -185,6 +204,7 @@ export function useCmsTarget(brandId: string) {
     wix: CmsWix;
     hubspot: CmsHubspot;
     github: CmsGitHub;
+    ghost: CmsGhost;
     /** The connections that couldn't be read. */
     failed: CmsLocal[];
   } | null>(null);
@@ -201,7 +221,8 @@ export function useCmsTarget(brandId: string) {
       readWix(brandId),
       readHubspot(brandId),
       readGitHub(brandId),
-    ]).then(([webflow, wordpress, framer, wix, hubspot, github]) => {
+      readGhost(brandId),
+    ]).then(([webflow, wordpress, framer, wix, hubspot, github, ghost]) => {
       if (cancelled) return;
       setRead({
         key,
@@ -211,6 +232,7 @@ export function useCmsTarget(brandId: string) {
         wix: wixOf(wix),
         hubspot: hubspotOf(hubspot),
         github: githubOf(github),
+        ghost: ghostOf(ghost),
         failed: [
           ...(webflow.ok ? [] : ['webflow' as const]),
           ...(wordpress.ok ? [] : ['wordpress' as const]),
@@ -218,6 +240,7 @@ export function useCmsTarget(brandId: string) {
           ...(wix.ok ? [] : ['wix' as const]),
           ...(hubspot.ok ? [] : ['hubspot' as const]),
           ...(github.ok ? [] : ['github' as const]),
+          ...(ghost.ok ? [] : ['ghost' as const]),
         ],
       });
     });
@@ -233,11 +256,13 @@ export function useCmsTarget(brandId: string) {
   const wix = current ? current.wix : undefined;
   const hubspot = current ? current.hubspot : undefined;
   const github = current ? current.github : undefined;
+  const ghost = current ? current.ghost : undefined;
   const chosen = picked?.brandId === brandId ? picked.target : remembered(brandId);
   // Read again after a failure: the note stays, as trying, until the answer.
   const failed = current ? current.failed : read?.key.startsWith(`${brandId}:`) ? read.failed : [];
   const unchecked = chosen && chosen !== 'webhook' && failed.includes(chosen) ? chosen : null;
-  const connectionOf = (to: CmsLocal) => ({ webflow, wordpress, framer, wix, hubspot, github })[to];
+  const connectionOf = (to: CmsLocal) =>
+    ({ webflow, wordpress, framer, wix, hubspot, github, ghost })[to];
   // The choice stands while it's still connected; ready or not, it's never swapped for another CMS.
   const kept = chosen && (chosen === 'webhook' || connectionOf(chosen)) ? chosen : null;
   const target: CmsTarget | undefined = !current
@@ -260,7 +285,9 @@ export function useCmsTarget(brandId: string) {
                   ? 'hubspot'
                   : github?.ready
                     ? 'github'
-                    : 'webhook';
+                    : ghost?.ready
+                      ? 'ghost'
+                      : 'webhook';
 
   return {
     /** The brand's Webflow; undefined while read; null without one, or when it couldn't be read. */
@@ -275,6 +302,8 @@ export function useCmsTarget(brandId: string) {
     hubspot,
     /** The brand's GitHub repository, as `webflow`. */
     github,
+    /** The brand's Ghost site, as `webflow`. */
+    ghost,
     target,
     /**
      * The target the person picked before that couldn't be read: the page
@@ -293,7 +322,16 @@ export function useCmsTarget(brandId: string) {
   };
 }
 
-const TARGETS = ['webflow', 'wordpress', 'framer', 'wix', 'hubspot', 'github', 'webhook'] as const;
+const TARGETS = [
+  'webflow',
+  'wordpress',
+  'framer',
+  'wix',
+  'hubspot',
+  'github',
+  'ghost',
+  'webhook',
+] as const;
 
 /**
  * The targets the brand has, when it has Webflow, WordPress, Framer or Wix:
@@ -310,6 +348,7 @@ export function CmsTargetPicker({
   wix,
   hubspot,
   github,
+  ghost,
   onChange,
   disabled,
 }: {
@@ -320,12 +359,13 @@ export function CmsTargetPicker({
   wix?: CmsWix | undefined;
   hubspot?: CmsHubspot | undefined;
   github?: CmsGitHub | undefined;
+  ghost?: CmsGhost | undefined;
   onChange: (target: CmsTarget) => void;
   disabled?: boolean;
 }) {
   const t = useTranslations('contentEditor.editor.send.target');
   const cards = useRef<Partial<Record<CmsTarget, HTMLButtonElement | null>>>({});
-  const connections = { webflow, wordpress, framer, wix, hubspot, github };
+  const connections = { webflow, wordpress, framer, wix, hubspot, github, ghost };
   const shown = TARGETS.filter((target) => target === 'webhook' || connections[target]);
   const off = (target: CmsTarget) =>
     disabled || (target !== 'webhook' && !connections[target]?.ready);
@@ -361,6 +401,9 @@ export function CmsTargetPicker({
     }
     if (target === 'hubspot') {
       return hubspot?.ready ? t('hubspot.hint', { blog: hubspot.blog }) : t('hubspot.notReady');
+    }
+    if (target === 'ghost') {
+      return ghost?.ready ? t('ghost.hint', { site: ghost.site }) : t('ghost.notReady');
     }
     if (target === 'github') {
       return github?.ready
@@ -445,7 +488,9 @@ export function CmsTargetUnchecked({
                   ? 'uncheckedHubspot'
                   : target === 'github'
                     ? 'uncheckedGitHub'
-                    : 'unchecked',
+                    : target === 'ghost'
+                      ? 'uncheckedGhost'
+                      : 'unchecked',
         )}
       </span>
       <Button

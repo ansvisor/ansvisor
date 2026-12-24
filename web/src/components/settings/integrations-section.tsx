@@ -94,6 +94,7 @@ import {
 import { CatalogCategoryPages } from './catalog-category-pages';
 import { TopicCategories } from './topic-categories';
 import { FramerCard } from './framer-card';
+import { GhostCard } from './ghost-card';
 import { GitHubCard } from './github-card';
 import { HubspotCard } from './hubspot-card';
 import { IndexNowCard } from './indexnow-card';
@@ -262,6 +263,7 @@ const STATIC_KEYS = new Set([
   'framer',
   'wix',
   'github',
+  'ghost',
   'indexnow',
   'bing-webmaster-tools',
   'slack',
@@ -575,6 +577,19 @@ export function IntegrationsSection() {
           name="GitHub"
           {...integrationLogo('github')}
           icon={<GitPullRequest className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'ghost',
+      name: 'Ghost',
+      category: 'cms',
+      description: tCards('items.ghost'),
+      mark: (
+        <IntegrationMark
+          name="Ghost"
+          {...integrationLogo('ghost')}
+          icon={<Newspaper className={ICON} />}
         />
       ),
     },
@@ -1045,6 +1060,9 @@ export function IntegrationsSection() {
             </Panel>
             <Panel keys={['github']} showing={showing}>
               <GitHubCard />
+            </Panel>
+            <Panel keys={['ghost']} showing={showing}>
+              <GhostCard />
             </Panel>
             <Panel keys={['wix']} showing={showing}>
               <WixCard />

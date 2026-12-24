@@ -271,6 +271,13 @@ describe('refuseDemoBrandWrites', () => {
     }
   });
 
+  it('refuses connecting or disconnecting Ghost on a demo brand', async () => {
+    for (const method of ['POST', 'DELETE']) {
+      expectRefused(await run({ method, path: `/cms/brands/${DEMO}/ghost` }), method);
+      expectPassed(await run({ method, path: `/cms/brands/${REAL}/ghost` }), method);
+    }
+  });
+
   it("lets a real brand's writes through", async () => {
     expectPassed(await run({ path: '/tracking/check', body: { brandId: REAL } }), 'body');
     expectPassed(await run({ path: `/content/${REAL_OPP}/brief` }), 'row');

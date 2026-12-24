@@ -3,16 +3,17 @@ title: "Send to CMS"
 description: "Send Content Editor pages to Webflow or Framer as draft items, to WordPress or Wix as draft posts, or to your CMS through your workflow tool, and see where they went."
 ---
 
-**Send to CMS** sends a Content Editor page to your CMS in one of six ways:
+**Send to CMS** sends a Content Editor page to your CMS in one of seven ways:
 
 - **Webflow:** the page goes straight into a collection of your brand's Webflow site as a **draft item**. You publish it in Webflow.
 - **WordPress:** the page goes straight to your brand's WordPress site as a **draft post**. You publish it in WordPress.
 - **Framer:** the page goes straight into a CMS collection of your brand's Framer project as a **draft item**. You publish it in Framer.
 - **Wix:** the page goes straight to your brand's Wix site's Blog as a **draft post**. You publish it in Wix.
 - **GitHub:** for a site built from a repository (Astro, Hugo, Next.js, Docusaurus, Jekyll), the page goes to your brand's repository as a **Markdown file in a pull request**. You review and merge it on GitHub.
+- **Ghost:** the page goes straight to your brand's Ghost site as a **draft post**. You publish it in Ghost.
 - **Your workflow:** the page goes to your brand's webhook as a content package (the page ready to publish, its title, slug, meta title, meta description, author and featured image). Your workflow tool (n8n, Make, Zapier or your own endpoint) turns it into a post or page in your CMS, and decides whether it lands as a draft or goes live.
 
-Ansvisor never publishes on its own. When your workflow tells Ansvisor where the page went live, or once you publish the item in Webflow or Framer or the post in WordPress or Wix, or merge the pull request on GitHub, the draft becomes **Published** and its address shows in the Library.
+Ansvisor never publishes on its own. When your workflow tells Ansvisor where the page went live, or once you publish the item in Webflow or Framer or the post in WordPress or Wix, or the post in Ghost, or merge the pull request on GitHub, the draft becomes **Published** and its address shows in the Library.
 
 ## Connect Webflow
 
@@ -153,6 +154,23 @@ The token is encrypted by the API server before it's kept, never shown again, ne
 **Self-hosting:** GitHub tokens are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says GitHub isn't set up. The API server reaches GitHub at `https://api.github.com`.
 </Note>
 
+## Connect Ghost
+
+1. In Ghost, open **Settings → Integrations** and click **Add custom integration**. Name it Ansvisor. Copy its **API URL** and its **Admin API key** (not the Content API key).
+2. In Ansvisor, open **Settings → Integrations** with the brand selected. In the **Ghost** card, paste the **API URL** and the **Admin API key**, and click **Connect**.
+
+Before anything is kept, Ansvisor reads the site's Admin API at `<API URL>/ghost/api/admin/` and checks that the key can read its posts. The address must be https, without a port. A staff user's access token works too, but a custom integration is better: it isn't tied to a person.
+
+Pages go as **draft posts**, with the title, slug, meta title, meta description (also as the excerpt) and featured image. The page's HTML goes to Ghost, which turns it into its own editor's format. The page's JSON-LD goes in the post's **Code injection → Site header**, where Ghost keeps it. **Sending again** updates the same draft while it's a draft; a page whose post is already published, scheduled or sent as a newsletter goes as a new draft post. If the post was edited in Ghost while Ansvisor wrote it, the send fails and says so: send again.
+
+When a post is **published**, the page becomes **Published** at the post's address. Ansvisor checks when the Library opens and once a day. A post deleted in Ghost marks the send removed.
+
+The key is encrypted by the API server before it's kept, never shown again, never logged and never sent to your browser. Only **admins and managers** can connect Ghost, change the key or disconnect; members see where the brand's pages go. **Disconnect** removes the key from Ansvisor. Ghost has no way for Ansvisor to revoke it: delete the integration in Ghost too.
+
+<Note>
+**Self-hosting:** Ghost keys are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Ghost isn't set up. The API server reaches your Ghost site at the API URL you entered.
+</Note>
+
 ## Set up your workflow
 
 1. Open **Content → Opportunities → Webhook Settings**.
@@ -165,9 +183,9 @@ Only **admins and managers** can send pages.
 
 ## Choose where pages go
 
-Once the brand's Webflow collection is ready, its WordPress site is connected, its Framer collection is ready, its Wix site is connected or its GitHub repository has where pages go saved, the Send dialog offers them beside **Your workflow**: Webflow, WordPress, Framer, Wix, HubSpot, GitHub, then your workflow. Your choice, and where you last sent, is remembered for the brand in your browser. With nothing remembered, or the one remembered no longer connected, the first one ready is picked.
+Once the brand's Webflow collection is ready, its WordPress site is connected, its Framer collection is ready, its Wix site is connected, its GitHub repository has where pages go saved or its Ghost site is connected, the Send dialog offers them beside **Your workflow**: Webflow, WordPress, Framer, Wix, HubSpot, GitHub, Ghost, then your workflow. Your choice, and where you last sent, is remembered for the brand in your browser. With nothing remembered, or the one remembered no longer connected, the first one ready is picked.
 
-A CMS connected but not ready shows but can't be picked, with what to fix, so a page doesn't go to your workflow unnoticed. Webflow isn't ready when its token is refused or no collection is picked; WordPress isn't ready when its sign-in is refused; Framer isn't ready when its key is refused or no collection and fields are picked; Wix isn't ready when its key is refused; GitHub isn't ready when its token is refused or where pages go isn't saved. If you chose that CMS before, the page goes to your workflow, never to another CMS.
+A CMS connected but not ready shows but can't be picked, with what to fix, so a page doesn't go to your workflow unnoticed. Webflow isn't ready when its token is refused or no collection is picked; WordPress isn't ready when its sign-in is refused; Framer isn't ready when its key is refused or no collection and fields are picked; Wix isn't ready when its key is refused; GitHub isn't ready when its token is refused or where pages go isn't saved; Ghost isn't ready when its key is refused. If you chose that CMS before, the page goes to your workflow, never to another CMS.
 
 If the dialog can't check Webflow, WordPress, Framer or Wix just then, it leaves that one out. If you chose it before, the page goes to your workflow and the dialog says so, with **Try again**.
 

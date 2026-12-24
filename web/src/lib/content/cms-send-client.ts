@@ -22,7 +22,8 @@ export type CmsTarget =
   | 'framer'
   | 'wix'
   | 'hubspot'
-  | 'github';
+  | 'github'
+  | 'ghost';
 
 /** Why a send didn't go, as the server names it. */
 export type CmsSendError =
@@ -60,6 +61,10 @@ export type CmsSendError =
   | 'github_not_configured'
   | 'no_github'
   | 'github_refused'
+  // Ghost (#2157, 00698): not on this server, not connected, or its key refused.
+  | 'ghost_not_configured'
+  | 'no_ghost'
+  | 'ghost_refused'
   | 'in_progress'
   | 'daily_limit'
   | 'forbidden'
@@ -135,6 +140,9 @@ const KNOWN: readonly CmsSendError[] = [
   'github_not_configured',
   'no_github',
   'github_refused',
+  'ghost_not_configured',
+  'no_ghost',
+  'ghost_refused',
   'in_progress',
   'daily_limit',
   'forbidden',
@@ -201,7 +209,8 @@ async function refreshPublished(
     | 'framer-status'
     | 'wix-status'
     | 'hubspot-status'
-    | 'github-status',
+    | 'github-status'
+    | 'ghost-status',
   label: string,
 ): Promise<string[]> {
   try {
@@ -251,6 +260,11 @@ export function refreshWixPublished(brandId: string): Promise<string[]> {
 /** The brand's pages sent to GitHub, their pull requests merged since (00695). */
 export function refreshGitHubPublished(brandId: string): Promise<string[]> {
   return refreshPublished(brandId, 'github-status', 'GitHub');
+}
+
+/** The brand's pages sent to Ghost as draft posts, published there since (00698). */
+export function refreshGhostPublished(brandId: string): Promise<string[]> {
+  return refreshPublished(brandId, 'ghost-status', 'Ghost');
 }
 
 /** The brand's pages sent to Framer as draft items, published there since (00295). */
