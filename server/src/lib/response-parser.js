@@ -305,6 +305,47 @@ function competitorTerms(comp) {
   return [...own, ...mergedTerms(own, [...(comp.aliases || []), ...(comp.aliasDomains || [])])];
 }
 
+/**
+ * A competitor_mentions entry's sentiment fields: `sentiment` and its short
+ * `sentiment_reason`, when the analysis read the competitor and the answer
+ * names it; nothing otherwise, so an entry without them reads "not analysed".
+ */
+function rivalSentimentFields(read, mentionCount) {
+  if (!read || mentionCount <= 0) return {};
+  return {
+    sentiment: read.sentiment,
+    ...(read.reason ? { sentiment_reason: String(read.reason).slice(0, 300) } : {}),
+  };
+}
+
+/**
+ * The tracked competitors the answer names (by competitorTerms, on matchable
+ * text, as their mention count), in the order given: the ones the answer's
+ * single sentiment analysis also reads (sentiment.js analyzeAnswerSentimentAI).
+ */
+export function namedCompetitors(text, competitors = []) {
+  const clean = matchableText(text ?? '');
+  return competitors.filter((comp) =>
+    competitorTerms(comp).some((term) => countOccurrences(clean, term) > 0),
+  );
+}
+
+/**
+ * Where any of a competitor's names (competitorTerms) appears in the text as
+ * given, as [start, end) ranges in order: the excerpt the sentiment model
+ * reads keeps the text around them.
+ */
+export function competitorMentionRanges(text, comp) {
+  const ranges = [];
+  for (const term of competitorTerms(comp)) {
+    if (!term) continue;
+    for (const match of text.matchAll(nameRegex(term, 'gi'))) {
+      ranges.push([match.index, match.index + match[0].length]);
+    }
+  }
+  return ranges.sort((a, b) => a[0] - b[0]);
+}
+
 /** A competitor's domains: its own and (00543) those merged into it. */
 function competitorDomains(comp) {
   const own = comp.domain ? [comp.domain] : [];
@@ -390,9 +431,16 @@ export function computeMentionPosition(text, brand, competitors = []) {
  * @param {{ brandName: string, domains: string[], aliases?: string[] }} brand - aliases: its other names (00575), matched as its name, as is the name without a bracketed note
  * @param {'positive'|'neutral'|'negative'} sentiment - AI-analyzed sentiment
  * @param {Array<{ id: string, name: string, domain: string, aliases?: string[], aliasDomains?: string[] }>} [competitors] - Optional competitor list; aliases and aliasDomains are the names and domains merged into it (00543), matched as its own
+ * @param {Map<string, { sentiment: string, reason?: string }> | null} [rivalSentiments] - How the answer's one analysis read each named competitor, by its id; their entries carry it
  * @returns {{ mentionCount: number, citationCount: number, citationPosition: number | null, sentiment: string, visibilityScore: number, competitorMentions: Array, mentionPosition: number | null, mentionedEntityCount: number }}
  */
-export function parseResponse(response, brand, sentiment = 'neutral', competitors = []) {
+export function parseResponse(
+  response,
+  brand,
+  sentiment = 'neutral',
+  competitors = [],
+  rivalSentiments = null,
+) {
   const { text, citations } = response;
   const cleanText = matchableText(text);
 
@@ -453,6 +501,9 @@ export function parseResponse(response, brand, sentiment = 'neutral', competitor
       citation_count: compCitations,
       visibility_score: compScore,
       mention_position: competitorPositions.get(comp.id) ?? null,
+      // How the answer treats the competitor, from the answer's one analysis
+      // (analyzeAnswerSentimentAI); only on an entry it read.
+      ...rivalSentimentFields(rivalSentiments?.get(comp.id), compMentions),
     };
   });
 

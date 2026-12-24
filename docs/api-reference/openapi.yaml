@@ -1565,6 +1565,13 @@ components:
                 type: integer
               position:
                 type: [integer, "null"]
+              sentiment:
+                type: [string, "null"]
+                enum: [positive, neutral, negative, null]
+                description: "How the answer treats the competitor, from the answer's one sentiment analysis. `null` when it wasn't analysed (answers tracked before this was added, an answer that only cites it) or sentiment analysis is off for the brand."
+              sentiment_reason:
+                type: [string, "null"]
+                description: The analysis's short reason for that sentiment, in English; `null` without one.
         visibility_score:
           type: number
         sentiment:

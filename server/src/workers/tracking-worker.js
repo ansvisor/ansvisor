@@ -3,14 +3,15 @@
  * Fetches brand data, runs prompts through AI models / scrapers, stores results.
  */
 
-import { runPrompt, analyzeSentimentAI } from '../lib/ai-tracker.js';
+import { runPrompt } from '../lib/ai-tracker.js';
+import { answerSentiment } from '../lib/answer-sentiment.js';
 import {
   providerFor,
   supportedCountries as providerCountryLists,
   unavailablePlatforms,
 } from '../lib/answer-providers/index.js';
 import { chatgptFanoutDue, chatgptFanoutMode } from '../lib/chatgpt-fanout.js';
-import { parseResponse, countBrandMentions, unanalysedSentiment } from '../lib/response-parser.js';
+import { parseResponse, countBrandMentions } from '../lib/response-parser.js';
 import supabaseAdmin from '../config/supabase.js';
 import { loadTrackedCompetitors } from '../lib/competitor-aliases.js';
 import { readBrandAliases } from '../lib/brand-aliases-read.js';
@@ -29,7 +30,6 @@ import { persistShoppingCards, resultRow } from '../lib/cloro-result-handler.js'
 import { isUnknownCity, locationsForModels, locationsForScraper } from '../lib/locations.js';
 import { supportedLocations } from '../lib/cloro-countries.js';
 import { settleTrackingRun } from '../lib/run-settlement.js';
-import { noteSentimentResult } from '../lib/sentiment-failures.js';
 import {
   FIRST_RUN_LATE_POLL_MS,
   isFirstDay,
@@ -729,22 +729,21 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
         const aiResponse = await runPrompt(prompt.text, modelName, region);
 
         const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
-        const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
-        const sentimentResult =
-          unanalysed ??
-          (await analyzeSentimentAI(
-            aiResponse.text,
-            brandInfo.brandName,
-            brandInfo.domains,
-            brandInfo.aliases,
-          ));
-        // A failed analysis is saved neutral, and counted (sentiment-failures.js).
-        if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
+        // The brand's and the named competitors' sentiment in one call; a
+        // failed analysis is saved neutral, and counted (answer-sentiment.js).
+        const { sentimentResult, rivalSentiments } = await answerSentiment({
+          text: aiResponse.text,
+          brandId,
+          brandInfo,
+          competitors,
+          mentionCount,
+        });
         const metrics = parseResponse(
           aiResponse,
           brandInfo,
           sentimentResult.sentiment,
           competitors,
+          rivalSentiments,
         );
 
         await insertResult({
@@ -1255,22 +1254,21 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
             logger.debug({ taskId, scraperId }, 'scraper task completed, inserting result');
 
             const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
-            const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
-            const sentimentResult =
-              unanalysed ??
-              (await analyzeSentimentAI(
-                aiResponse.text,
-                brandInfo.brandName,
-                brandInfo.domains,
-                brandInfo.aliases,
-              ));
-            // A failed analysis is saved neutral, and counted (sentiment-failures.js).
-            if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
+            // The brand's and the named competitors' sentiment in one call; a
+            // failed analysis is saved neutral, and counted (answer-sentiment.js).
+            const { sentimentResult, rivalSentiments } = await answerSentiment({
+              text: aiResponse.text,
+              brandId,
+              brandInfo,
+              competitors,
+              mentionCount,
+            });
             const metrics = parseResponse(
               aiResponse,
               brandInfo,
               sentimentResult.sentiment,
               competitors,
+              rivalSentiments,
             );
 
             // The same row and shopping cards as the webhook path

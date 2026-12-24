@@ -4,7 +4,7 @@ route: /dashboard/settings/integrations
 keywords: [data warehouse export, s3 export, gcs export, bucket, snowflake, bigquery, daily export]
 synonyms: [export to s3, export to google cloud storage, warehouse sync, databricks, redshift, send data to my bucket]
 plan: enterprise
-updated: 2026-12-23
+updated: 2026-12-24
 last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.4.0
@@ -24,7 +24,7 @@ No key or password is shared: Ansvisor can only add files. Click **Send test fil
 
 ## What each day's files hold
 
-One file per brand per day with every AI answer: the prompt, platform, model, region, the answer text, whether the brand was named and where, sentiment, competitors and sources. A second, small file holds the day's summary per platform. Files are NDJSON by default, or CSV, both gzipped.
+One file per brand per day with every AI answer: the prompt, platform, model, region, the answer text, whether the brand was named and where, sentiment, competitors (each with how the answer treats it: positive, neutral or negative) and sources. A second, small file holds the day's summary per platform. Files are NDJSON by default, or CSV, both gzipped.
 
 Tick **Also send the last 30 days** to start with history. **Column guide** in the panel lists every column.
 

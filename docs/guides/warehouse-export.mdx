@@ -48,10 +48,11 @@ One row per AI answer of the day, the same shape as [`GET /api/v1/answers`](/api
 | `citation_count` | How many of its sources are the brand's. |
 | `visibility_score` | The answer's visibility score, 0–100. |
 | `sentiment` | `positive`, `neutral` or `negative`; empty when sentiment analysis is off for the brand. |
-| `competitors` | The competitors it names (NDJSON: objects with `competitor_id`, `name`, `mention_count`, `citation_count`, `position`; CSV: names joined with `\|`, and their positions in `competitor_positions`). |
+| `competitors` | The competitors it names (NDJSON: objects with `competitor_id`, `name`, `mention_count`, `citation_count`, `position`, `sentiment`, `sentiment_reason`; CSV: names joined with `\|`, their positions in `competitor_positions` and their sentiments in `competitor_sentiments`). |
 | `citations` | The sources it cites, in order (NDJSON: `position`, `url`, `title`; CSV: `citation_urls` joined with `\|`). |
 | `response` | The full answer text. |
 | `citation_position` | Where the brand's site first appears among the answer's sources (1 is the first source; a page cited twice counts once); empty when the answer doesn't cite it. |
+| `competitor_sentiments` | CSV only: each competitor's `positive`, `neutral` or `negative`, in the order of `competitors`, joined with `\|`; empty for a competitor the analysis didn't read (answers before it was added, or sentiment analysis off for the brand). |
 
 ## Summary
 

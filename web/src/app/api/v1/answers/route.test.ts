@@ -43,7 +43,14 @@ function answerRow(n: number) {
     mention_position: 1,
     mentioned_entity_count: 3,
     competitor_mentions: [
-      { competitor_id: COMPETITOR, name: 'Old name', mention_count: 1, mention_position: 2 },
+      {
+        competitor_id: COMPETITOR,
+        name: 'Old name',
+        mention_count: 1,
+        mention_position: 2,
+        sentiment: 'negative',
+        sentiment_reason: 'Too pricey.',
+      },
       { competitor_id: 'zero', name: 'Not named', mention_count: 0, citation_count: 0 },
     ],
     visibility_score: 72.5,
@@ -226,6 +233,8 @@ describe('GET /api/v1/answers: items', () => {
           mention_count: 1,
           citation_count: 0,
           position: 2,
+          sentiment: 'negative',
+          sentiment_reason: 'Too pricey.',
         },
       ],
       visibility_score: 72.5,
@@ -256,6 +265,10 @@ describe('GET /api/v1/answers: items', () => {
     brandRows[0].sentiment_enabled = false;
     const body = await (await get(`brand_id=${BRAND}`)).json();
     expect(body.answers[0].sentiment).toBeNull();
+    expect(body.answers[0].competitors[0]).toMatchObject({
+      sentiment: null,
+      sentiment_reason: null,
+    });
     expect(body.sentiment_note).toMatch(/Sentiment analysis is off/);
   });
 });

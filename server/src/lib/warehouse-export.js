@@ -191,6 +191,22 @@ const count = (value) => {
   const n = Number(value);
   return Number.isFinite(n) ? n : 0;
 };
+/** The sentiments an analysis gives (00688). */
+const SENTIMENTS = ['positive', 'neutral', 'negative'];
+
+/**
+ * A competitor_mentions entry's sentiment and reason as the files give them:
+ * null when it wasn't analysed or the brand's sentiment analysis is off.
+ */
+export function competitorSentiment(entry, sentimentOn = true) {
+  const read = sentimentOn && SENTIMENTS.includes(entry?.sentiment);
+  return {
+    sentiment: read ? entry.sentiment : null,
+    sentiment_reason:
+      read && typeof entry.sentiment_reason === 'string' ? entry.sentiment_reason : null,
+  };
+}
+
 const positionOf = (value) => {
   const n = Number(value);
   return value === null || value === undefined || !Number.isFinite(n) || n <= 0 ? null : n;
@@ -256,6 +272,8 @@ export function answerRecord(row, brand, prompt, run, sentimentOn = true) {
         mention_count: count(c.mention_count),
         citation_count: count(c.citation_count),
         position: positionOf(c.mention_position),
+        // How the answer treats it (00688); null when not analysed.
+        ...competitorSentiment(c, sentimentOn),
       })),
     citations: citations
       .filter((c) => c && typeof c.url === 'string')
@@ -294,6 +312,7 @@ export const ANSWER_CSV_HEADERS = [
   'citation_urls',
   'response',
   'citation_position',
+  'competitor_sentiments',
 ];
 
 /** The CSV's list separator (owner, 2026-12-17). */
@@ -304,6 +323,7 @@ const csvAnswer = (r) => ({
   mentioned: r.mentioned ? 'true' : 'false',
   competitors: r.competitors.map((c) => c.name).join(LIST_SEPARATOR),
   competitor_positions: r.competitors.map((c) => c.position ?? '').join(LIST_SEPARATOR),
+  competitor_sentiments: r.competitors.map((c) => c.sentiment ?? '').join(LIST_SEPARATOR),
   citation_urls: r.citations.map((c) => c.url).join(LIST_SEPARATOR),
 });
 
