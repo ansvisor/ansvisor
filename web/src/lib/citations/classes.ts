@@ -2,7 +2,7 @@ import { parseLocation } from '@/lib/region';
 import type { SourceCategory } from './classify';
 
 /**
- * Source classes (development plan, item 05): five headings over the eight
+ * Source classes (development plan, item 05): five headings over the ten
  * source types `classifyDomain` gives, not a third classification.
  *
  * - Yours: your own site.
