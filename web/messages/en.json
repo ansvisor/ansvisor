@@ -20094,6 +20094,35 @@
       "add": "Add {name}",
       "none": "Pick at least one platform to track on."
     },
+    "library": {
+      "intro": "Ready-made prompts by industry, from Ansvisor's open prompt library. Pick an industry and tick the prompts that fit. Nothing is added until you click Add.",
+      "contribute": "Add your industry on GitHub",
+      "industry": "Industry",
+      "industryPlaceholder": "Pick an industry",
+      "category": "Category",
+      "categoryPlaceholder": "What you sell, in a few words",
+      "categoryExample": "For example: {example}",
+      "categoryHint": "The category is what you sell, in a few words. It goes into the prompts that name a category; your brand's name goes into the ones that name a brand.",
+      "topic": "Topic",
+      "libraryTopics": "The library's topics",
+      "setInfo": "{count, plural, one {# prompt} other {# prompts}} · {language}",
+      "trackedCount": "· {count, number} already tracked",
+      "stageFilter": "Funnel stage",
+      "allStages": "All stages",
+      "needsCategory": "Type a category to pick the prompts marked Needs a category.",
+      "selectAll": "Select every prompt shown",
+      "selected": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
+      "pickPrompt": "Select \"{prompt}\"",
+      "status": {
+        "tracked": "Already tracked",
+        "needs_category": "Needs a category",
+        "too_long": "Too long",
+        "repeat": "Same as another prompt"
+      },
+      "platforms": "Track on",
+      "addButton": "{count, plural, =0 {Add prompts} one {Add # prompt} other {Add # prompts}}",
+      "loadFailed": "The prompt library couldn't be loaded. Close this window and try again."
+    },
     "bulkImport": {
       "platforms": "Track on",
       "intro": "Paste prompts one per line, or use a file with a <b>Prompt</b> column, one prompt per row, up to 10,000. Optional <b>Topic</b> and <b>Tags</b> columns go with each prompt (separate tags with commas); a file without a header is read as one column of prompts. Prompts without a topic of their own get the topic you pick here. Imported prompts use the platforms selected under Single and the brand's location; change them later with Edit in All Prompts.",
@@ -20341,6 +20370,7 @@
       "description": "Track a new prompt for this brand across the selected platforms.",
       "single": "Single",
       "bulk": "Bulk import",
+      "library": "From the library",
       "addToList": "Add to list",
       "readyToSave": "Ready to save ({count})",
       "removeStaged": "Remove \"{text}\" from the list",

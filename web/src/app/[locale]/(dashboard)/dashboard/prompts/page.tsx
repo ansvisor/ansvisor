@@ -101,6 +101,7 @@ const LAYOUT_ICONS: Record<PromptLayout, LucideIcon> = {
   board: SquareKanban,
 };
 import { BulkImportPrompts } from '@/components/prompts/bulk-import-prompts';
+import { LibraryImportPrompts } from '@/components/prompts/library-import-prompts';
 import { createPromptSimilarityIndex } from '@/lib/prompt-similarity';
 import { AddTopicLink, TopicFirstNotice } from '@/components/prompts/topic-first';
 import { isNoTopics } from '@/lib/topics-required';
@@ -768,6 +769,7 @@ const PROMPT_ADD = frictionFlow('prompt_add');
  */
 function AddPromptDialog({
   brandId,
+  brandName,
   shoppingEnabled,
   locationQuota,
   existingTexts,
@@ -778,6 +780,8 @@ function AddPromptDialog({
   onAddTopic,
 }: {
   brandId: string;
+  /** The brand's name, which fills a library prompt's {brand}. */
+  brandName: string;
   shoppingEnabled: boolean;
   /** Texts the brand already tracks, for Bulk import's duplicate check. */
   existingTexts: string[];
@@ -814,7 +818,7 @@ function AddPromptDialog({
   const [error, setError] = useState<string | null>(null);
   const [dismissedNearKey, setDismissedNearKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [mode, setMode] = useState<'single' | 'bulk'>('single');
+  const [mode, setMode] = useState<'single' | 'bulk' | 'library'>('single');
   // Prompts queued with "Add to list", not saved yet: each keeps the topic and
   // engines chosen when it was queued.
   const [staged, setStaged] = useState<
@@ -971,7 +975,7 @@ function AddPromptDialog({
       <DialogContent
         className={cn(
           'max-h-[85vh] overflow-y-auto',
-          mode === 'bulk' ? 'sm:max-w-3xl' : 'sm:max-w-md',
+          mode === 'single' ? 'sm:max-w-md' : 'sm:max-w-3xl',
         )}
       >
         <DialogHeader>
@@ -992,10 +996,11 @@ function AddPromptDialog({
             </DialogFooter>
           </>
         ) : (
-          <Tabs value={mode} onValueChange={(v) => setMode(v as 'single' | 'bulk')}>
+          <Tabs value={mode} onValueChange={(v) => setMode(v as 'single' | 'bulk' | 'library')}>
             <TabsList>
               <TabsTrigger value="single">{t('single')}</TabsTrigger>
               <TabsTrigger value="bulk">{t('bulk')}</TabsTrigger>
+              <TabsTrigger value="library">{t('library')}</TabsTrigger>
             </TabsList>
             <TabsContent value="single" className="mt-3 space-y-4">
               {planFull && (
@@ -1134,6 +1139,28 @@ function AddPromptDialog({
             <TabsContent value="bulk" className="mt-3">
               <BulkImportPrompts
                 brandId={brandId}
+                existingTexts={existingTexts}
+                topics={topics}
+                platformChoices={visibleScrapers.filter((e) => e.id !== 'chatgpt-shopping')}
+                modelChoices={visibleModels}
+                defaultRegion={defaultRegion}
+                quota={locationQuota}
+                limitActions={
+                  locationQuota ? (
+                    <PlanLimitButtons planId={locationQuota.planId} source="import" size="sm" />
+                  ) : null
+                }
+                onImported={() => {
+                  PROMPT_ADD.completed();
+                  onAdded();
+                }}
+                onDone={onClose}
+              />
+            </TabsContent>
+            <TabsContent value="library" className="mt-3">
+              <LibraryImportPrompts
+                brandId={brandId}
+                brandName={brandName}
                 existingTexts={existingTexts}
                 topics={topics}
                 platformChoices={visibleScrapers.filter((e) => e.id !== 'chatgpt-shopping')}
@@ -2758,6 +2785,7 @@ export default function PromptsPage() {
       {activeBrandId && (
         <AddPromptDialog
           brandId={activeBrandId}
+          brandName={activeBrand?.name ?? ''}
           shoppingEnabled={!!activeBrand?.shoppingModeEnabled}
           locationQuota={locationQuota}
           existingTexts={existingPromptTexts}
