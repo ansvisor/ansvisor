@@ -107,6 +107,7 @@ import { BusinessHubCard } from './_business-hub-card';
 import { NewBrandStrip } from './_new-brand-strip';
 import { ValueCards, useValueCardsEarly } from './_value-cards';
 import { RivalAlerts } from './_rival-alerts';
+import { ChangeAlerts } from './_change-alerts';
 import type { WhyChanged as WhyChangedData } from '@/lib/insights-drivers';
 
 // ─── Filter Types ─────────────────────────────────────────────────────────────
@@ -1263,6 +1264,9 @@ export default function InsightsPage() {
 
               {/* A competitor that passed you, or one you overtook, by name (Plan v3 item 6). */}
               <RivalAlerts key={`rival-alerts-${brand.id}`} brandId={brand.id} />
+
+              {/* The brand's and its competitors' sharp changes of the week (change alerts, 00691). */}
+              <ChangeAlerts key={`change-alerts-${brand.id}`} brandId={brand.id} />
 
               {/* What Ansvisor did this month (Plan v3 item 4) and what it earned you
                   (item 5), below the summary strip and above the metric cards; two
