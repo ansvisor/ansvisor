@@ -94,6 +94,7 @@ import {
 import { CatalogCategoryPages } from './catalog-category-pages';
 import { TopicCategories } from './topic-categories';
 import { FramerCard } from './framer-card';
+import { ContentfulCard } from './contentful-card';
 import { GitHubCard } from './github-card';
 import { HubspotCard } from './hubspot-card';
 import { IndexNowCard } from './indexnow-card';
@@ -262,6 +263,7 @@ const STATIC_KEYS = new Set([
   'framer',
   'wix',
   'github',
+  'contentful',
   'indexnow',
   'bing-webmaster-tools',
   'slack',
@@ -572,6 +574,19 @@ export function IntegrationsSection() {
           name="GitHub"
           {...integrationLogo('github')}
           icon={<GitPullRequest className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'contentful',
+      name: 'Contentful',
+      category: 'cms',
+      description: tCards('items.contentful'),
+      mark: (
+        <IntegrationMark
+          name="Contentful"
+          {...integrationLogo('contentful')}
+          icon={<LayoutTemplate className={ICON} />}
         />
       ),
     },
@@ -1040,6 +1055,9 @@ export function IntegrationsSection() {
             </Panel>
             <Panel keys={['github']} showing={showing}>
               <GitHubCard />
+            </Panel>
+            <Panel keys={['contentful']} showing={showing}>
+              <ContentfulCard />
             </Panel>
             <Panel keys={['wix']} showing={showing}>
               <WixCard />

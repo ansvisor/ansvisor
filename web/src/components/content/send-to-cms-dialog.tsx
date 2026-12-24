@@ -120,6 +120,7 @@ export function SendDialog({
     wix,
     hubspot,
     github,
+    contentful,
     target,
     pick,
     sent: keepTarget,
@@ -133,6 +134,8 @@ export function SendDialog({
   const wixSite = wix?.ready ? wix.site : '';
   const hubspotBlog = hubspot?.ready ? hubspot.blog : '';
   const repository = github?.ready ? github.repository : '';
+  const contentfulSpace = contentful?.ready ? contentful.space : '';
+  const contentfulType = contentful?.ready ? contentful.type : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -255,6 +258,16 @@ export function SendDialog({
       });
     } else if (target === 'hubspot') {
       toast.success(delivery?.updated ? t('sentHubspotUpdated') : t('sentHubspot'));
+    } else if (target === 'contentful') {
+      // A published entry keeps what people read; images don't go to Rich Text.
+      const images = delivery?.changed?.images ?? 0;
+      const notes = [
+        delivery?.live ? t('contentfulLive') : null,
+        images ? t('contentfulImages', { images }) : null,
+      ].filter((note) => note !== null);
+      toast.success(delivery?.updated ? t('sentContentfulUpdated') : t('sentContentful'), {
+        description: notes.length ? notes.join(' ') : undefined,
+      });
     } else if (target === 'github') {
       // The pull request it opened, or the open one it added a commit to: merging is the person's.
       const link = delivery?.link;
@@ -286,6 +299,7 @@ export function SendDialog({
         wix: 'errors.wixFailed',
         hubspot: 'errors.hubspotFailed',
         github: 'errors.githubFailed',
+        contentful: 'errors.contentfulFailed',
         webhook: 'errors.webhookFailed',
       } as const;
       return t(failed[shown.target], { reason: shown.failed });
@@ -302,7 +316,8 @@ export function SendDialog({
       !framer?.ready &&
       !wix?.ready &&
       !hubspot?.ready &&
-      !github?.ready
+      !github?.ready &&
+      !contentful?.ready
     ) {
       if (webflow) return t('errors.no_webhookWebflow');
       if (wordpress) return t('errors.no_webhookWordPress');
@@ -310,6 +325,7 @@ export function SendDialog({
       if (wix) return t('errors.no_webhookWix');
       if (hubspot) return t('errors.no_webhookHubspot');
       if (github) return t('errors.no_webhookGitHub');
+      if (contentful) return t('errors.no_webhookContentful');
     }
     if (code === 'in_progress' && shown.target === 'wordpress') {
       return t('errors.in_progressWordPress');
@@ -325,6 +341,9 @@ export function SendDialog({
     }
     if (code === 'in_progress' && shown.target === 'github') {
       return t('errors.in_progressGitHub');
+    }
+    if (code === 'in_progress' && shown.target === 'contentful') {
+      return t('errors.in_progressContentful');
     }
     // The server names the path ("pages.0.slug"); the field is its last part.
     if (code === 'invalid' && field) {
@@ -359,11 +378,16 @@ export function SendDialog({
                         ? t('descriptionHubspot', { blog: hubspotBlog })
                         : target === 'github'
                           ? t('descriptionGitHub', { repository })
-                          : t('description')}
+                          : target === 'contentful'
+                            ? t('descriptionContentful', {
+                                space: contentfulSpace,
+                                type: contentfulType,
+                              })
+                            : t('description')}
           </DialogDescription>
         </DialogHeader>
 
-        {(webflow || wordpress || framer || wix || hubspot || github) && target && (
+        {(webflow || wordpress || framer || wix || hubspot || github || contentful) && target && (
           <CmsTargetPicker
             value={target}
             webflow={webflow}
@@ -372,6 +396,7 @@ export function SendDialog({
             wix={wix}
             hubspot={hubspot}
             github={github}
+            contentful={contentful}
             disabled={sending}
             onChange={(next) => {
               pick(next);
@@ -505,7 +530,9 @@ export function SendDialog({
                           ? `lastHubspot.${last.status}`
                           : last.target === 'github'
                             ? `lastGitHub.${last.status}`
-                            : `last.${last.status}`,
+                            : last.target === 'contentful'
+                              ? `lastContentful.${last.status}`
+                              : `last.${last.status}`,
                 {
                   when: format.dateTime(new Date(last.at), {
                     dateStyle: 'medium',

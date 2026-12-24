@@ -195,6 +195,10 @@ export const DEMO_GUARDED = [
   guard('POST /cms/brands/:brandId/github', brandIn('path')),
   guard('PUT /cms/brands/:brandId/github', brandIn('path')),
   guard('DELETE /cms/brands/:brandId/github', brandIn('path')),
+  // Contentful (cms-contentful.js, #2158): a connection would reach a real space.
+  guard('POST /cms/brands/:brandId/contentful', brandIn('path')),
+  guard('PUT /cms/brands/:brandId/contentful', brandIn('path')),
+  guard('DELETE /cms/brands/:brandId/contentful', brandIn('path')),
   // IndexNow (cms-indexnow.js, #2142): the demo brand's site isn't anyone's to announce.
   guard('POST /cms/brands/:brandId/indexnow', brandIn('path')),
   guard('POST /cms/brands/:brandId/indexnow/check', brandIn('path')),
@@ -223,6 +227,7 @@ export const DEMO_GUARDED = [
   guard('POST /content-drafts/framer-status', brandIn('body')),
   guard('POST /content-drafts/wix-status', brandIn('body')),
   guard('POST /content-drafts/github-status', brandIn('body')),
+  guard('POST /content-drafts/contentful-status', brandIn('body')),
   guard('POST /content-drafts/hubspot-status', brandIn('body')),
   guard(
     'POST /content-drafts/:draftId/brief',

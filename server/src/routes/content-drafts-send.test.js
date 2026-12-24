@@ -45,6 +45,10 @@ const checkGitHubPublished = vi.fn();
 vi.mock('../lib/cms/github-status.js', () => ({
   checkGitHubPublished: (...args) => checkGitHubPublished(...args),
 }));
+const checkContentfulPublished = vi.fn();
+vi.mock('../lib/cms/contentful-status.js', () => ({
+  checkContentfulPublished: (...args) => checkContentfulPublished(...args),
+}));
 vi.mock('../lib/content-delivery.js', async (importOriginal) => ({
   ...(await importOriginal()),
   sendContentPages: (...args) => sendContentPages(...args),
@@ -377,5 +381,40 @@ describe('POST /api/content-drafts/github-status (00695)', () => {
     const failed = await check({ brandId: '88888888-8888-8888-8888-888888888888' });
     expect(failed.status).toBe(502);
     expect(await failed.json()).toEqual({ error: 'GitHub could not be read', code: 'failed' });
+  });
+});
+
+describe('POST /api/content-drafts/contentful-status (00699)', () => {
+  const check = (body) =>
+    fetch(`${baseUrl}/contentful-status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+  it('reads the brand’s Contentful entries for any member, a brand at most every two minutes', async () => {
+    role = 'member';
+    const brand = '99999999-9999-9999-9999-999999999993';
+    checkContentfulPublished.mockReset().mockResolvedValue({
+      checked: 1,
+      published: [{ draftId: DRAFT, url: 'https://acme.example/blog/cold-brew' }],
+    });
+    expect(await (await check({ brandId: brand })).json()).toEqual({
+      checked: 1,
+      published: [{ draftId: DRAFT, url: 'https://acme.example/blog/cold-brew' }],
+    });
+    expect(await (await check({ brandId: brand })).json()).toEqual({
+      checked: 0,
+      published: [],
+      recent: true,
+    });
+    expect(checkContentfulPublished).toHaveBeenCalledTimes(1);
+  });
+
+  it('names a failure in our words', async () => {
+    checkContentfulPublished.mockReset().mockRejectedValue(new Error('down'));
+    const failed = await check({ brandId: '99999999-9999-9999-9999-999999999994' });
+    expect(failed.status).toBe(502);
+    expect(await failed.json()).toEqual({ error: 'Contentful could not be read', code: 'failed' });
   });
 });

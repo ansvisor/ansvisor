@@ -3,16 +3,17 @@ title: "Send to CMS"
 description: "Send Content Editor pages to Webflow or Framer as draft items, to WordPress or Wix as draft posts, or to your CMS through your workflow tool, and see where they went."
 ---
 
-**Send to CMS** sends a Content Editor page to your CMS in one of six ways:
+**Send to CMS** sends a Content Editor page to your CMS in one of seven ways:
 
 - **Webflow:** the page goes straight into a collection of your brand's Webflow site as a **draft item**. You publish it in Webflow.
 - **WordPress:** the page goes straight to your brand's WordPress site as a **draft post**. You publish it in WordPress.
 - **Framer:** the page goes straight into a CMS collection of your brand's Framer project as a **draft item**. You publish it in Framer.
 - **Wix:** the page goes straight to your brand's Wix site's Blog as a **draft post**. You publish it in Wix.
 - **GitHub:** for a site built from a repository (Astro, Hugo, Next.js, Docusaurus, Jekyll), the page goes to your brand's repository as a **Markdown file in a pull request**. You review and merge it on GitHub.
+- **Contentful:** the page goes straight into your brand's Contentful space as a **draft entry** of the content type you pick. You publish it in Contentful.
 - **Your workflow:** the page goes to your brand's webhook as a content package (the page ready to publish, its title, slug, meta title, meta description, author and featured image). Your workflow tool (n8n, Make, Zapier or your own endpoint) turns it into a post or page in your CMS, and decides whether it lands as a draft or goes live.
 
-Ansvisor never publishes on its own. When your workflow tells Ansvisor where the page went live, or once you publish the item in Webflow or Framer or the post in WordPress or Wix, or merge the pull request on GitHub, the draft becomes **Published** and its address shows in the Library.
+Ansvisor never publishes on its own. When your workflow tells Ansvisor where the page went live, or once you publish the item in Webflow or Framer or the post in WordPress or Wix, or the entry in Contentful, or merge the pull request on GitHub, the draft becomes **Published** and its address shows in the Library.
 
 ## Connect Webflow
 
@@ -153,6 +154,24 @@ The token is encrypted by the API server before it's kept, never shown again, ne
 **Self-hosting:** GitHub tokens are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says GitHub isn't set up. The API server reaches GitHub at `https://api.github.com`.
 </Note>
 
+## Connect Contentful
+
+1. In Contentful, open **Settings → CMA tokens** and create a **personal access token**, as a user whose role can create and edit entries in the space. Copy the **Space ID** from **Settings → General settings**.
+2. In Ansvisor, open **Settings → Integrations** with the brand selected. In the **Contentful** card, enter the Space ID, the environment (`master` unless you use another), the data region (EU only for a space with EU data residency) and the token, and click **Connect**.
+3. Pick the **content type** pages go to, and the field for each part of a page: **title** (Short or Long text) and **body** (Rich Text or Long text) are required; **slug**, **excerpt**, **meta title** and **meta description** are optional. Ansvisor guesses fields by their ids. Enter the **live address**, with `{slug}`, where a published entry shows on your site, and click **Save**.
+
+Before anything is kept, Ansvisor reads the space and its environment's locales with the token. Pages go in the environment's default locale.
+
+Pages go as **draft entries**: Ansvisor never publishes. A Rich Text body gets headings, paragraphs, lists, quotes, tables, links and bold, italic and code text; a Long text body gets Markdown. Images and the page's JSON-LD aren't sent: add images as assets in Contentful. Short text is cut to 256 characters. **Sending again** updates the same entry, keeping the fields Ansvisor doesn't fill. If the entry is published, the change waits as a draft until you publish it; an archived or deleted entry gets a new one.
+
+When an entry is **published**, the page becomes **Published** at its live address. Ansvisor checks when the Library opens and once a day. An entry archived or deleted in Contentful marks the send removed.
+
+The token is encrypted by the API server before it's kept, never shown again, never logged and never sent to your browser. Only **admins and managers** can connect Contentful, change the token, pick where pages go or disconnect; members see where the brand's pages go. **Disconnect** removes the token from Ansvisor; revoke it in Contentful too.
+
+<Note>
+**Self-hosting:** Contentful tokens are encrypted with `CONNECTOR_CREDENTIALS_KEY`, as WordPress sign-ins are. Without it, the card says Contentful isn't set up. The API server reaches Contentful at `https://api.contentful.com` or, for EU data residency, `https://api.eu.contentful.com`.
+</Note>
+
 ## Set up your workflow
 
 1. Open **Content → Opportunities → Webhook Settings**.
@@ -165,9 +184,9 @@ Only **admins and managers** can send pages.
 
 ## Choose where pages go
 
-Once the brand's Webflow collection is ready, its WordPress site is connected, its Framer collection is ready, its Wix site is connected or its GitHub repository has where pages go saved, the Send dialog offers them beside **Your workflow**: Webflow, WordPress, Framer, Wix, HubSpot, GitHub, then your workflow. Your choice, and where you last sent, is remembered for the brand in your browser. With nothing remembered, or the one remembered no longer connected, the first one ready is picked.
+Once the brand's Webflow collection is ready, its WordPress site is connected, its Framer collection is ready, its Wix site is connected, its GitHub repository has where pages go saved or its Contentful space has where pages go saved, the Send dialog offers them beside **Your workflow**: Webflow, WordPress, Framer, Wix, HubSpot, GitHub, Contentful, then your workflow. Your choice, and where you last sent, is remembered for the brand in your browser. With nothing remembered, or the one remembered no longer connected, the first one ready is picked.
 
-A CMS connected but not ready shows but can't be picked, with what to fix, so a page doesn't go to your workflow unnoticed. Webflow isn't ready when its token is refused or no collection is picked; WordPress isn't ready when its sign-in is refused; Framer isn't ready when its key is refused or no collection and fields are picked; Wix isn't ready when its key is refused; GitHub isn't ready when its token is refused or where pages go isn't saved. If you chose that CMS before, the page goes to your workflow, never to another CMS.
+A CMS connected but not ready shows but can't be picked, with what to fix, so a page doesn't go to your workflow unnoticed. Webflow isn't ready when its token is refused or no collection is picked; WordPress isn't ready when its sign-in is refused; Framer isn't ready when its key is refused or no collection and fields are picked; Wix isn't ready when its key is refused; GitHub isn't ready when its token is refused or where pages go isn't saved; Contentful isn't ready when its token is refused or where pages go isn't saved. If you chose that CMS before, the page goes to your workflow, never to another CMS.
 
 If the dialog can't check Webflow, WordPress, Framer or Wix just then, it leaves that one out. If you chose it before, the page goes to your workflow and the dialog says so, with **Try again**.
 

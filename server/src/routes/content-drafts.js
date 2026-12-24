@@ -21,6 +21,7 @@ import { checkWebflowPublished } from '../lib/cms/webflow-status.js';
 import { checkWordPressPublished } from '../lib/cms/wordpress-status.js';
 import { checkWixPublished } from '../lib/cms/wix-status.js';
 import { checkGitHubPublished } from '../lib/cms/github-status.js';
+import { checkContentfulPublished } from '../lib/cms/contentful-status.js';
 import { checkHubspotPublished } from '../lib/cms/hubspot-status.js';
 import { liveAddress, publishDraft } from '../lib/content-published.js';
 import {
@@ -74,7 +75,7 @@ async function assertSender(userId) {
 
 /**
  * POST /api/content-drafts/send
- * Body: { brandId, target?: 'webhook' | 'webflow' | 'wordpress' | 'framer' | 'wix' | 'hubspot' | 'github', pages: [{ draftId, title, slug, metaTitle, metaDescription, html, author, featuredImage }], viaAgentRunId? }
+ * Body: { brandId, target?: 'webhook' | 'webflow' | 'wordpress' | 'framer' | 'wix' | 'hubspot' | 'github' | 'contentful', pages: [{ draftId, title, slug, metaTitle, metaDescription, html, author, featuredImage }], viaAgentRunId? }
  * viaAgentRunId: Chat's click on a card in an agent run's chat (00480), kept
  * on the deliveries once it is the workspace's run on the brand.
  * One page is sent before this answers: { deliveries: [{ id, status, http_status, error }] };
@@ -480,6 +481,42 @@ router.post('/github-status', cmsStatusLimiter, async (req, res) => {
       'content draft github status error',
     );
     return res.status(502).json({ error: 'GitHub could not be read', code: 'failed' });
+  }
+});
+
+/** A brand's Contentful entries read at most this often on demand (the daily sweep reads them too). */
+const contentfulChecked = new Map();
+
+/**
+ * POST /api/content-drafts/contentful-status
+ * Body: { brandId }. Pages the brand sent to Contentful as draft entries,
+ * published there since, marked published at the brand's live address
+ * (cms/contentful-status.js). As /webflow-status: any member, a brand at
+ * most every two minutes.
+ */
+router.post('/contentful-status', cmsStatusLimiter, async (req, res) => {
+  const parsed = webflowStatusBody.safeParse(req.body ?? {});
+  if (!parsed.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+  const { brandId } = parsed.data;
+  try {
+    await assertBrandAccess(brandId, req.user.id);
+    const last = contentfulChecked.get(brandId) ?? 0;
+    if (Date.now() - last < WEBFLOW_STATUS_EVERY_MS) {
+      return res.json({ checked: 0, published: [], recent: true });
+    }
+    contentfulChecked.set(brandId, Date.now());
+    return res.json(await checkContentfulPublished(brandId));
+  } catch (err) {
+    if (ERROR_CODES[err?.status]) {
+      return res
+        .status(err.status)
+        .json({ error: err.message, code: err.code ?? ERROR_CODES[err.status] });
+    }
+    req.log.error(
+      { err: { name: err?.name, code: err?.code } },
+      'content draft contentful status error',
+    );
+    return res.status(502).json({ error: 'Contentful could not be read', code: 'failed' });
   }
 });
 

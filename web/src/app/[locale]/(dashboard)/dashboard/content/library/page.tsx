@@ -40,6 +40,7 @@ import {
 import { CMS_PAGES_PER_SEND, type CmsSource } from '@/lib/content/cms-send';
 import {
   readCmsStatuses,
+  refreshContentfulPublished,
   refreshFramerPublished,
   refreshGitHubPublished,
   refreshWebflowPublished,
@@ -268,12 +269,14 @@ export default function ContentLibraryPage() {
   const inWix = sentTo('wix');
   const inHubspot = sentTo('hubspot');
   const inGitHub = sentTo('github');
+  const inContentful = sentTo('contentful');
   const webflowRead = useRef(new Set<string>());
   const wordpressRead = useRef(new Set<string>());
   const framerRead = useRef(new Set<string>());
   const wixRead = useRef(new Set<string>());
   const hubspotRead = useRef(new Set<string>());
   const githubRead = useRef(new Set<string>());
+  const contentfulRead = useRef(new Set<string>());
   useEffect(() => {
     if (isLocked || !inWebflow || !activeBrandId || webflowRead.current.has(activeBrandId)) return;
     webflowRead.current.add(activeBrandId);
@@ -327,6 +330,16 @@ export default function ContentLibraryPage() {
       if (published.length) setAttempt((n) => n + 1);
     });
   }, [isLocked, inGitHub, activeBrandId]);
+  useEffect(() => {
+    if (isLocked || !inContentful || !activeBrandId || contentfulRead.current.has(activeBrandId)) {
+      return;
+    }
+    contentfulRead.current.add(activeBrandId);
+    // As Webflow's: not cancelled with the effect. A published entry is the page published.
+    void refreshContentfulPublished(activeBrandId).then((published) => {
+      if (published.length) setAttempt((n) => n + 1);
+    });
+  }, [isLocked, inContentful, activeBrandId]);
 
   const reload = () => setAttempt((n) => n + 1);
   const titleOf = (draft: ContentDraftListItem) => draft.title.trim() || t('untitled');

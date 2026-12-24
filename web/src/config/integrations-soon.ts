@@ -45,7 +45,6 @@ export const SOON_INTEGRATIONS: readonly SoonIntegration[] = [
   { key: 'walmart', name: 'Walmart', category: 'stores', issue: 1273 },
   { key: 'etsy', name: 'Etsy', category: 'stores', issue: 1274 },
   { key: 'ghost', name: 'Ghost', category: 'cms', issue: 2157 },
-  { key: 'contentful', name: 'Contentful', category: 'cms', issue: 2158 },
   { key: 'strapi', name: 'Strapi', category: 'cms', issue: 2159 },
   { key: 'sanity', name: 'Sanity', category: 'cms', issue: 2160 },
   { key: 'drupal', name: 'Drupal', category: 'cms', issue: 2161 },

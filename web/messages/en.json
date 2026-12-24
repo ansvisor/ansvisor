@@ -13742,6 +13742,13 @@
           "published": "Published {when}",
           "taken_down": "Taken down {when}"
         },
+        "contentful": {
+          "queued": "Sending to Contentful since {when}",
+          "sent": "In Contentful as a draft entry since {when}",
+          "failed": "The last send to Contentful failed, {when}",
+          "published": "Published {when}",
+          "taken_down": "Taken down {when}"
+        },
         "framer": {
           "queued": "Sending to Framer since {when}",
           "sent": "In Framer as a draft item since {when}",
@@ -13763,6 +13770,7 @@
         "descriptionWix": "Each page goes to {site}'s Wix Blog as a draft post, as it is ready to publish, with its slug, meta title, meta description and JSON-LD as the post's SEO settings. Images aren't sent: add them in Wix. A page whose post is already published updates its draft there; you publish the changes in Wix.",
         "descriptionHubspot": "Each page goes to {blog}, your HubSpot blog, as a draft post, as it is ready to publish, with its slug, meta title and meta description, its JSON-LD in the post's head and its featured image. A page sent before updates its post's draft there; you publish it in HubSpot.",
         "descriptionGitHub": "Each page goes to {repository} as a Markdown file, with the slug and meta of its last send, else the page's, in a pull request of its own on a new branch. A page whose pull request is still open adds a commit to it. You review and merge them on GitHub.",
+        "descriptionContentful": "Each page goes to {space} in Contentful as a draft {type} entry, with the slug and meta of its last send, else the page's, in the fields picked in Settings. Sending a page again updates its entry; a published entry keeps what people read until you publish it.",
         "descriptionFramer": "Each page goes to {collection} in Framer as a draft item, as it is ready to publish, with the slug and meta of its last send, else the page's. Open a page in the editor to change them. A page whose item isn't a draft is updated there: the change goes live with your next publish of the site. Images aren't sent yet.",
         "readFailed": "Couldn't read the pages. Try again.",
         "retry": "Try again",
@@ -13798,6 +13806,7 @@
         "inProgressWix": "A page is already on its way to Wix. Wait for it, then send again.",
         "inProgressHubspot": "A page is already on its way to HubSpot. Wait for it, then send again.",
         "inProgressGitHub": "A page is already on its way to GitHub. Wait for it, then send again.",
+        "inProgressContentful": "A page is already on its way to Contentful. Wait for it, then send again.",
         "inProgressFramer": "A page is already on its way to Framer. Wait for it, then send again.",
         "close": "Close",
         "cancel": "Cancel",
@@ -15036,6 +15045,7 @@
         "descriptionWix": "The page goes to {site}'s Wix Blog as a draft post, with its slug, and its meta title, meta description and JSON-LD as the post's SEO settings. You publish it in Wix.",
         "descriptionHubspot": "The page goes to {blog}, your HubSpot blog, as a draft post, with its slug, meta title and meta description, its JSON-LD in the post's head and its featured image. You publish it in HubSpot.",
         "descriptionGitHub": "The page goes to {repository} as a Markdown file, with its slug and meta in the front matter, in a pull request on a new branch. You review and merge it on GitHub: Ansvisor never merges.",
+        "descriptionContentful": "The page goes to {space} in Contentful as a draft {type} entry, in the fields picked in Settings. Images and JSON-LD aren't sent. You publish it in Contentful.",
         "descriptionFramer": "The page goes to {collection} in Framer as a draft item, with its slug and meta. Images aren't sent yet. You publish it in Framer.",
         "descriptionReading": "The page goes to your CMS with its slug and meta, kept on the page.",
         "target": {
@@ -15072,6 +15082,11 @@
             "hint": "A pull request to {repository}",
             "notReady": "Not ready: pick where pages go, or connect GitHub again, in Settings › Integrations"
           },
+          "contentful": {
+            "title": "Contentful",
+            "hint": "A draft {type} entry in {space}",
+            "notReady": "Not ready: pick a content type, or connect Contentful again, in Settings › Integrations"
+          },
           "webhook": {
             "title": "Your workflow",
             "hint": "The brand's webhook (Zapier, Make, n8n)"
@@ -15081,6 +15096,7 @@
           "uncheckedWix": "Couldn't check Wix just now, so this send goes to your workflow.",
           "uncheckedHubspot": "Couldn't check HubSpot just now, so this send goes to your workflow.",
           "uncheckedGitHub": "Couldn't check GitHub just now, so this send goes to your workflow.",
+          "uncheckedContentful": "Couldn't check Contentful just now, so this send goes to your workflow.",
           "uncheckedFramer": "Couldn't check Framer just now, so this send goes to your workflow.",
           "retry": "Try again"
         },
@@ -15143,6 +15159,12 @@
           "failed": "The last send to GitHub failed, {when}.",
           "published": "Published {when}."
         },
+        "lastContentful": {
+          "queued": "Last sent to Contentful {when}, still on its way.",
+          "sent": "In Contentful as a draft entry since {when}.",
+          "failed": "The last send to Contentful failed, {when}.",
+          "published": "Published {when}."
+        },
         "lastFramer": {
           "queued": "Last sent to Framer {when}, still on its way.",
           "sent": "In Framer as a draft item since {when}.",
@@ -15185,6 +15207,13 @@
           "in_progressGitHub": "This page is already on its way to GitHub. Wait for it, then send again.",
           "no_webhookHubspot": "This brand's HubSpot isn't ready, and it has no webhook. Pick its blog, or connect HubSpot again, in Settings › Integrations.",
           "no_webhookGitHub": "This brand's GitHub isn't ready, and it has no webhook. Pick where pages go, or connect GitHub again, in Settings › Integrations.",
+          "contentfulFailed": "Contentful didn't take the page: {reason}",
+          "contentful_not_configured": "Contentful isn't set up on this server. Send to your workflow instead.",
+          "no_contentful": "Connect Contentful in Settings › Integrations first.",
+          "contentful_refused": "Contentful refused the access token. Connect it again in Settings › Integrations.",
+          "contentful_not_ready": "Pick a content type and its fields for Contentful in Settings › Integrations first.",
+          "in_progressContentful": "This page is already on its way to Contentful. Wait for it, then send again.",
+          "no_webhookContentful": "This brand's Contentful isn't ready, and it has no webhook. Pick a content type, or connect Contentful again, in Settings › Integrations.",
           "wordpress_not_configured": "WordPress isn't set up on this server. Send to your workflow instead.",
           "no_wordpress": "Connect WordPress in Settings › Integrations first.",
           "wordpress_refused": "WordPress refused the sign-in. Connect it again in Settings › Integrations.",
@@ -15224,6 +15253,10 @@
         "sentHubspotUpdated": "Draft blog post updated in HubSpot",
         "sentGitHub": "Pull request opened on GitHub",
         "sentGitHubUpdated": "Pull request updated on GitHub",
+        "sentContentful": "Sent to Contentful as a draft entry",
+        "sentContentfulUpdated": "Entry updated in Contentful",
+        "contentfulLive": "The entry is published: the change waits as a draft until you publish it in Contentful.",
+        "contentfulImages": "{images, plural, one {# image wasn't sent} other {# images weren't sent}}: add them as assets in Contentful.",
         "githubMerge": "Review it and merge it on GitHub to publish the page.",
         "openPullRequest": "Open",
         "wixImages": "{images, plural, one {# image wasn't sent: add it in Wix.} other {# images weren't sent: add them in Wix.}}"
@@ -25677,6 +25710,84 @@
         "failed": "Couldn't reach GitHub. Try again later."
       }
     },
+    "contentful": {
+      "title": "Contentful",
+      "description": "Send to CMS puts {brand}'s pages in its Contentful space as draft entries. You publish them in Contentful.",
+      "noBrand": "Pick a brand to connect its Contentful space.",
+      "unavailable": "Couldn't read the Contentful connection right now.",
+      "notConfigured": "Contentful isn't set up on this server yet.",
+      "connected": "Connected",
+      "refused": "Token refused",
+      "notReady": "Pick a content type",
+      "space": "Space: {space} · environment {environment}",
+      "notConnectedMember": "Not connected. Admins and managers can connect Contentful.",
+      "refusedMember": "Contentful refused the access token. Pages can't go there until an admin or manager connects it again.",
+      "notReadyMember": "Connected, but an admin or manager still has to pick the content type pages go to.",
+      "pagesGoTo": "Pages go to {space} as draft {type} entries.",
+      "spaceLabel": "Space ID",
+      "spacePlaceholder": "e.g. a1b2c3d4e5f6",
+      "environmentLabel": "Environment",
+      "regionLabel": "Data region",
+      "regionUs": "Global (default)",
+      "regionEu": "EU data residency",
+      "tokenLabel": "Personal access token",
+      "tokenPlaceholder": "CFPAT-…",
+      "tokenHint": "In Contentful: Settings › CMA tokens › Create personal access token. Use a user whose role can create and edit entries in this space; Ansvisor writes drafts only. The Space ID is under Settings › General settings. The token is kept encrypted by our API, never shown again.",
+      "tokenShape": "That doesn't look like a personal access token: it starts with CFPAT-.",
+      "connect": "Connect",
+      "connecting": "Checking the space…",
+      "connectedToast": "Contentful connected. Pick where pages go.",
+      "refusedNote": "Contentful refused the saved access token. Connect it again to send pages.",
+      "replace": "Change token",
+      "cancel": "Cancel",
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect Contentful?",
+      "disconnectDescription": "Pages stop going to Contentful, and Ansvisor deletes its copy of the token. Entries already sent stay in Contentful. To stop the token working, revoke it in Contentful.",
+      "disconnected": "Contentful disconnected. Revoke the token in Contentful to stop it working.",
+      "whereTitle": "Where pages go",
+      "typeLabel": "Content type",
+      "typePlaceholder": "Pick a content type",
+      "typesFailed": "Couldn't read the space's content types right now.",
+      "noTypes": "This environment has no content types yet. Add one in Contentful, with a title field and a Rich Text or Long text body.",
+      "fieldPlaceholder": "Pick a field",
+      "fieldOption": "{name} ({type})",
+      "none": "Don't send",
+      "roles": {
+        "title": "Title",
+        "body": "Body",
+        "slug": "Slug",
+        "excerpt": "Excerpt",
+        "metaTitle": "Meta title",
+        "metaDescription": "Meta description"
+      },
+      "types": {
+        "Symbol": "Short text",
+        "Text": "Long text",
+        "RichText": "Rich Text"
+      },
+      "pickedTwice": "Each field can take one part of the page only.",
+      "liveLabel": "Live address",
+      "livePlaceholder": "https://example.com/blog/{slug}",
+      "liveHint": "Where a page shows on your site once its entry is published. {slug} is filled in with the page's slug.",
+      "save": "Save",
+      "savedToast": "Contentful settings saved",
+      "notReadyNote": "Pick a content type, its title and body fields, and the live address, then save.",
+      "errors": {
+        "not_configured": "Contentful isn't set up on this server yet.",
+        "invalid": "Check the Space ID and environment, and that you pasted a personal access token (it starts with CFPAT-).",
+        "invalid_field": "A field picked isn't in the content type any more, or takes another kind of value. Pick again.",
+        "invalid_live_url": "The live address is a web address that holds {slug}, like https://example.com/blog/{slug}.",
+        "forbidden": "Only admins and managers can change the Contentful connection.",
+        "not_found": "There's no such space or environment for this token. Check the Space ID, the environment and the data region.",
+        "auth_failed": "Contentful refused the access token. Check it and try again.",
+        "no_access": "This token's user can't read this space. Use a user with access to it.",
+        "unreachable": "Contentful couldn't be reached. Try again later.",
+        "session": "Your session expired. Sign in again.",
+        "workspace": "This brand isn't in your workspace.",
+        "busy": "Too many requests. Wait a few minutes.",
+        "failed": "Couldn't reach Contentful. Try again later."
+      }
+    },
     "bingWebmaster": {
       "title": "Bing Webmaster Tools",
       "description": "Submits each page of {brand} that goes live through Send to CMS to Bing Webmaster Tools, with your own API key. IndexNow keeps working as it does.",
@@ -25845,6 +25956,7 @@
         "framer": "Send to CMS puts pages in a Framer CMS collection as drafts.",
         "wix": "Send to CMS puts pages on your site's Blog as drafts.",
         "github": "Send to CMS opens a pull request with each page as a Markdown file.",
+        "contentful": "Send to CMS puts each page in your Contentful space as a draft entry.",
         "indexnow": "Tells search engines when a page goes live.",
         "bing-webmaster-tools": "Submits live pages to Bing with your own key.",
         "slack": "Daily Pulse and alerts in a Slack channel.",
@@ -25900,7 +26012,6 @@
           "walmart": "Marketplace items and orders.",
           "etsy": "Listings and receipts.",
           "ghost": "Send to CMS as draft posts.",
-          "contentful": "Send to CMS as draft entries.",
           "strapi": "Send to CMS as draft entries.",
           "sanity": "Send to CMS as draft documents.",
           "drupal": "Send to CMS as draft nodes.",
