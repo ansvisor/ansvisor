@@ -9,6 +9,7 @@ export const CMS_NAMES: Record<CmsTarget, string> = {
   hubspot: 'HubSpot',
   github: 'GitHub',
   ghost: 'Ghost',
+  contentful: 'Contentful',
   webhook: 'Webhook',
 };
 

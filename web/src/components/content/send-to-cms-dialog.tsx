@@ -121,6 +121,7 @@ export function SendDialog({
     hubspot,
     github,
     ghost,
+    contentful,
     target,
     pick,
     sent: keepTarget,
@@ -135,6 +136,8 @@ export function SendDialog({
   const hubspotBlog = hubspot?.ready ? hubspot.blog : '';
   const repository = github?.ready ? github.repository : '';
   const ghostSite = ghost?.ready ? ghost.site : '';
+  const contentfulSpace = contentful?.ready ? contentful.space : '';
+  const contentfulType = contentful?.ready ? contentful.type : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -262,6 +265,16 @@ export function SendDialog({
       toast.success(delivery?.updated ? t('sentGhostUpdated') : t('sentGhost'), {
         description: delivery?.live ? t('ghostLive') : undefined,
       });
+    } else if (target === 'contentful') {
+      // A published entry keeps what people read; images don't go to Rich Text.
+      const images = delivery?.changed?.images ?? 0;
+      const notes = [
+        delivery?.live ? t('contentfulLive') : null,
+        images ? t('contentfulImages', { images }) : null,
+      ].filter((note) => note !== null);
+      toast.success(delivery?.updated ? t('sentContentfulUpdated') : t('sentContentful'), {
+        description: notes.length ? notes.join(' ') : undefined,
+      });
     } else if (target === 'github') {
       // The pull request it opened, or the open one it added a commit to: merging is the person's.
       const link = delivery?.link;
@@ -294,6 +307,7 @@ export function SendDialog({
         hubspot: 'errors.hubspotFailed',
         github: 'errors.githubFailed',
         ghost: 'errors.ghostFailed',
+        contentful: 'errors.contentfulFailed',
         webhook: 'errors.webhookFailed',
       } as const;
       return t(failed[shown.target], { reason: shown.failed });
@@ -311,7 +325,8 @@ export function SendDialog({
       !wix?.ready &&
       !hubspot?.ready &&
       !github?.ready &&
-      !ghost?.ready
+      !ghost?.ready &&
+      !contentful?.ready
     ) {
       if (webflow) return t('errors.no_webhookWebflow');
       if (wordpress) return t('errors.no_webhookWordPress');
@@ -320,6 +335,7 @@ export function SendDialog({
       if (hubspot) return t('errors.no_webhookHubspot');
       if (github) return t('errors.no_webhookGitHub');
       if (ghost) return t('errors.no_webhookGhost');
+      if (contentful) return t('errors.no_webhookContentful');
     }
     if (code === 'in_progress' && shown.target === 'wordpress') {
       return t('errors.in_progressWordPress');
@@ -338,6 +354,10 @@ export function SendDialog({
     }
     if (code === 'in_progress' && shown.target === 'ghost') {
       return t('errors.in_progressGhost');
+    }
+
+    if (code === 'in_progress' && shown.target === 'contentful') {
+      return t('errors.in_progressContentful');
     }
     // The server names the path ("pages.0.slug"); the field is its last part.
     if (code === 'invalid' && field) {
@@ -374,27 +394,34 @@ export function SendDialog({
                           ? t('descriptionGitHub', { repository })
                           : target === 'ghost'
                             ? t('descriptionGhost', { site: ghostSite })
-                            : t('description')}
+                            : target === 'contentful'
+                              ? t('descriptionContentful', {
+                                  space: contentfulSpace,
+                                  type: contentfulType,
+                                })
+                              : t('description')}
           </DialogDescription>
         </DialogHeader>
 
-        {(webflow || wordpress || framer || wix || hubspot || github || ghost) && target && (
-          <CmsTargetPicker
-            value={target}
-            webflow={webflow}
-            wordpress={wordpress}
-            framer={framer}
-            wix={wix}
-            hubspot={hubspot}
-            github={github}
-            ghost={ghost}
-            disabled={sending}
-            onChange={(next) => {
-              pick(next);
-              setProblem(null);
-            }}
-          />
-        )}
+        {(webflow || wordpress || framer || wix || hubspot || github || ghost || contentful) &&
+          target && (
+            <CmsTargetPicker
+              value={target}
+              webflow={webflow}
+              wordpress={wordpress}
+              framer={framer}
+              wix={wix}
+              hubspot={hubspot}
+              github={github}
+              ghost={ghost}
+              contentful={contentful}
+              disabled={sending}
+              onChange={(next) => {
+                pick(next);
+                setProblem(null);
+              }}
+            />
+          )}
         {targetUnchecked && (
           <CmsTargetUnchecked
             target={targetUnchecked}
@@ -523,7 +550,9 @@ export function SendDialog({
                             ? `lastGitHub.${last.status}`
                             : last.target === 'ghost'
                               ? `lastGhost.${last.status}`
-                              : `last.${last.status}`,
+                              : last.target === 'contentful'
+                                ? `lastContentful.${last.status}`
+                                : `last.${last.status}`,
                 {
                   when: format.dateTime(new Date(last.at), {
                     dateStyle: 'medium',

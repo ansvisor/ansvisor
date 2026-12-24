@@ -23,7 +23,8 @@ export type CmsTarget =
   | 'wix'
   | 'hubspot'
   | 'github'
-  | 'ghost';
+  | 'ghost'
+  | 'contentful';
 
 /** Why a send didn't go, as the server names it. */
 export type CmsSendError =
@@ -65,6 +66,11 @@ export type CmsSendError =
   | 'ghost_not_configured'
   | 'no_ghost'
   | 'ghost_refused'
+  // Contentful (#2158, 00699): not on this server, not connected, its token refused, or no content type.
+  | 'contentful_not_configured'
+  | 'no_contentful'
+  | 'contentful_refused'
+  | 'contentful_not_ready'
   | 'in_progress'
   | 'daily_limit'
   | 'forbidden'
@@ -143,6 +149,10 @@ const KNOWN: readonly CmsSendError[] = [
   'ghost_not_configured',
   'no_ghost',
   'ghost_refused',
+  'contentful_not_configured',
+  'no_contentful',
+  'contentful_refused',
+  'contentful_not_ready',
   'in_progress',
   'daily_limit',
   'forbidden',
@@ -210,7 +220,8 @@ async function refreshPublished(
     | 'wix-status'
     | 'hubspot-status'
     | 'github-status'
-    | 'ghost-status',
+    | 'ghost-status'
+    | 'contentful-status',
   label: string,
 ): Promise<string[]> {
   try {
@@ -265,6 +276,11 @@ export function refreshGitHubPublished(brandId: string): Promise<string[]> {
 /** The brand's pages sent to Ghost as draft posts, published there since (00698). */
 export function refreshGhostPublished(brandId: string): Promise<string[]> {
   return refreshPublished(brandId, 'ghost-status', 'Ghost');
+}
+
+/** The brand's pages sent to Contentful as draft entries, published there since (00699). */
+export function refreshContentfulPublished(brandId: string): Promise<string[]> {
+  return refreshPublished(brandId, 'contentful-status', 'Contentful');
 }
 
 /** The brand's pages sent to Framer as draft items, published there since (00295). */

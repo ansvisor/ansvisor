@@ -95,6 +95,7 @@ import { CatalogCategoryPages } from './catalog-category-pages';
 import { TopicCategories } from './topic-categories';
 import { FramerCard } from './framer-card';
 import { GhostCard } from './ghost-card';
+import { ContentfulCard } from './contentful-card';
 import { GitHubCard } from './github-card';
 import { HubspotCard } from './hubspot-card';
 import { IndexNowCard } from './indexnow-card';
@@ -264,6 +265,7 @@ const STATIC_KEYS = new Set([
   'wix',
   'github',
   'ghost',
+  'contentful',
   'indexnow',
   'bing-webmaster-tools',
   'slack',
@@ -590,6 +592,19 @@ export function IntegrationsSection() {
           name="Ghost"
           {...integrationLogo('ghost')}
           icon={<Newspaper className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'contentful',
+      name: 'Contentful',
+      category: 'cms',
+      description: tCards('items.contentful'),
+      mark: (
+        <IntegrationMark
+          name="Contentful"
+          {...integrationLogo('contentful')}
+          icon={<LayoutTemplate className={ICON} />}
         />
       ),
     },
@@ -1063,6 +1078,9 @@ export function IntegrationsSection() {
             </Panel>
             <Panel keys={['ghost']} showing={showing}>
               <GhostCard />
+            </Panel>
+            <Panel keys={['contentful']} showing={showing}>
+              <ContentfulCard />
             </Panel>
             <Panel keys={['wix']} showing={showing}>
               <WixCard />

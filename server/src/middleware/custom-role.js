@@ -33,7 +33,7 @@ export const OPEN_WRITES = [
   // Asking a CMS whether a page went live: nothing written but the status it reports.
   {
     method: 'POST',
-    path: /^\/content-drafts\/(?:webflow|wordpress|framer|wix|hubspot|ghost)-status\/?$/,
+    path: /^\/content-drafts\/(?:webflow|wordpress|framer|wix|hubspot|ghost|contentful)-status\/?$/,
   },
   // Checking the brand's tracking snippet: nothing kept.
   { method: 'POST', path: /^\/brands\/[^/]+\/tracking-snippet\/check\/?$/ },

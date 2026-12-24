@@ -29,6 +29,11 @@ const readGitHub = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/github-client', () => ({ readGitHub }));
 const readGhost = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/ghost-client', () => ({ readGhost }));
+const readContentful = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/contentful-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/contentful-client')>()),
+  readContentful,
+}));
 
 const { SendDialog } = await import('./send-to-cms-dialog');
 
@@ -104,6 +109,7 @@ beforeEach(() => {
   });
   readGitHub.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   readGhost.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
+  readContentful.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   // The send target remembered per brand, in this browser.
   const kept = new Map<string, string>();
   vi.stubGlobal('localStorage', {
@@ -1125,6 +1131,64 @@ describe('SendDialog', () => {
       await render();
       expect(radio('Ghost')!.disabled).toBe(true);
       expect(radio('Ghost')!.textContent).toContain('Key refused');
+    });
+
+    /** Contentful (#2158, 00699): a draft entry in the brand's space. */
+    it('sends to Contentful as a draft entry, and says what waits there', async () => {
+      const contentfulConnection = {
+        status: 'connected',
+        spaceId: 'a1b2c3d4e5f6',
+        spaceName: 'Acme Marketing',
+        environment: 'master',
+        region: 'us',
+        contentTypeId: 'blogPost',
+        contentTypeName: 'Blog post',
+        fields: {
+          title: 'title',
+          body: 'body',
+          slug: 'slug',
+          excerpt: '',
+          metaTitle: '',
+          metaDescription: '',
+        },
+        bodyType: 'RichText',
+        liveUrl: 'https://acme.example/blog/{slug}',
+        connectedAt: '2026-12-24T10:00:00Z',
+        updatedAt: '2026-12-24T10:00:00Z',
+      };
+      readContentful.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: contentfulConnection,
+      });
+      await render();
+      expect(readContentful).toHaveBeenCalledWith('brand-1');
+      expect(radios().map((r) => r.textContent)).toEqual([
+        'ContentfulA draft Blog post entry in Acme Marketing',
+        "Your workflowThe brand's webhook (Zapier, Make, n8n)",
+      ]);
+      expect(dialog().textContent).toContain(
+        'The page goes to Acme Marketing in Contentful as a draft Blog post entry',
+      );
+      sentWith({ updated: true, live: true, changed: { images: 2 } });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'contentful');
+      expect(toast.success).toHaveBeenCalledWith('Entry updated in Contentful', {
+        description:
+          "The entry is published: the change waits as a draft until you publish it in Contentful. 2 images weren't sent: add them as assets in Contentful.",
+      });
+
+      // No content type picked yet: shown, not picked.
+      readContentful.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: { ...contentfulConnection, contentTypeId: null },
+      });
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(radio('Contentful')!.disabled).toBe(true);
+      expect(radio('Contentful')!.textContent).toContain('Not ready: pick a content type');
     });
 
     it('shows HubSpot off without a blog, and not at all without consent to send pages', async () => {
