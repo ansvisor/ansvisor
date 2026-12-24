@@ -167,6 +167,13 @@
         "api-reference/brands",
         "api-reference/tracking",
         "api-reference/webhooks",
+        {
+          "group": "Webhook subscription endpoints",
+          "pages": [
+            "api-reference/v1/webhooks",
+            "api-reference/v1/webhooks/id"
+          ]
+        },
         "api-reference/report-card",
         "api-reference/public-plans"
       ]
