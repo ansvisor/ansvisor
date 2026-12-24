@@ -10787,6 +10787,14 @@
     "deleteAudit": "Delete audit",
     "loadFailed": "Couldn't load this audit",
     "reaudit": "Re-run audit",
+    "print": {
+      "button": "Save PDF",
+      "hint": "Print the report or save it as a PDF",
+      "reportTitle": "Site Audit report",
+      "audited": "Audited {date}",
+      "printed": "Printed {date}",
+      "documentTitle": "Site Audit report - {page}"
+    },
     "sendToAction": {
       "button": "Send to Action Center",
       "sending": "Sending to the Action Center…",

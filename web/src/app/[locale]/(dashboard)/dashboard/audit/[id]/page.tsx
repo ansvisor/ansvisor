@@ -32,6 +32,12 @@ import {
 import { AuditReport, CATEGORY_META } from '@/components/audit/audit-report';
 import { AuditFailedCard } from '@/components/audit/audit-failed-card';
 import { TargetPromptsSection } from '@/components/audit/target-prompts';
+import {
+  AuditPrintHeader,
+  PrintReportButton,
+  printDocumentPage,
+  usePrintSetup,
+} from '@/components/audit/audit-print';
 import { auditFailure } from '@/lib/audit/failure';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { viewRows } from '@/lib/chat/page-view';
@@ -294,86 +300,106 @@ export default function AuditDetailPage() {
       current && current.id === audit?.id ? { ...current, googleEligibility: group } : current,
     );
 
+  // Printed or saved as a PDF (#3628): only a finished report, named by its page.
+  const printable = shown?.status === 'completed' ? shown : null;
+  const tPrint = useTranslations('audit.print');
+  usePrintSetup(
+    printable
+      ? tPrint('documentTitle', { page: printDocumentPage(printable.finalUrl || printable.url) })
+      : null,
+  );
+
   return (
-    <div className="space-y-6">
-      <HeaderWithAiUsage>
-        <div className="flex items-center justify-between">
-          <Link
-            href="/dashboard/audit"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" /> {t('title')}
-          </Link>
-          {audit && (audit.status !== 'running' || timedOut) && (
-            <div className="flex items-center gap-1">
-              {audit.status === 'completed' && failing > 0 && (
+    <div className="space-y-6" {...(printable ? { 'data-audit-print': '' } : {})}>
+      {printable && (
+        <AuditPrintHeader brandId={printable.brandId} auditedAt={printable.createdAt} />
+      )}
+      {/* On paper the report alone: no back link, actions, AI meter or Ask. */}
+      <div className="space-y-6 print:hidden">
+        <HeaderWithAiUsage>
+          <div className="flex items-center justify-between">
+            <Link
+              href="/dashboard/audit"
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" /> {t('title')}
+            </Link>
+            {audit && (audit.status !== 'running' || timedOut) && (
+              <div className="flex items-center gap-1">
+                {audit.status === 'completed' && failing > 0 && (
+                  <Button
+                    variant="outline"
+                    className="me-1 gap-1.5"
+                    disabled={sendingToAction}
+                    onClick={() => void handleSendToAction()}
+                  >
+                    {sendingToAction ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <ListChecks className="h-3.5 w-3.5" />
+                    )}
+                    {t('sendToAction.button')}
+                  </Button>
+                )}
+                {audit.status === 'completed' && <PrintReportButton />}
                 <Button
-                  variant="outline"
-                  className="me-1 gap-1.5"
-                  disabled={sendingToAction}
-                  onClick={() => void handleSendToAction()}
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                  disabled={rerunning}
+                  onClick={guard(handleRefresh, { action: tActions('runAudit') })}
+                  aria-label={t('reaudit')}
                 >
-                  {sendingToAction ? (
+                  {rerunning ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <ListChecks className="h-3.5 w-3.5" />
+                    <RefreshCw className="h-3.5 w-3.5" />
                   )}
-                  {t('sendToAction.button')}
                 </Button>
-              )}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                disabled={rerunning}
-                onClick={guard(handleRefresh, { action: tActions('runAudit') })}
-                aria-label={t('reaudit')}
-              >
-                {rerunning ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <RefreshCw className="h-3.5 w-3.5" />
-                )}
-              </Button>
-              {/* Deleting an audit: admins and managers (2026-11-03). */}
-              {canManage && (
-                <Dialog
-                  onOpenChange={(open, details) => {
-                    if (!open || !isLocked) return;
-                    details.cancel();
-                    openUpgrade(tActions('deleteAudits'));
-                  }}
-                >
-                  <DialogTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                        aria-label={t('deleteAudit')}
-                      />
-                    }
+                {/* Deleting an audit: admins and managers (2026-11-03). */}
+                {canManage && (
+                  <Dialog
+                    onOpenChange={(open, details) => {
+                      if (!open || !isLocked) return;
+                      details.cancel();
+                      openUpgrade(tActions('deleteAudits'));
+                    }}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-sm">
-                    <DialogHeader>
-                      <DialogTitle>{t('deleteAudit')}</DialogTitle>
-                      <DialogDescription>{t('deleteConfirm')}</DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
-                      <DialogClose render={<Button variant="outline" />}>{t('cancel')}</DialogClose>
-                      <DialogClose render={<Button variant="destructive" onClick={handleDelete} />}>
-                        {t('deleteAudit')}
-                      </DialogClose>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
-              )}
-            </div>
-          )}
-        </div>
-      </HeaderWithAiUsage>
+                    <DialogTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          aria-label={t('deleteAudit')}
+                        />
+                      }
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-sm">
+                      <DialogHeader>
+                        <DialogTitle>{t('deleteAudit')}</DialogTitle>
+                        <DialogDescription>{t('deleteConfirm')}</DialogDescription>
+                      </DialogHeader>
+                      <DialogFooter>
+                        <DialogClose render={<Button variant="outline" />}>
+                          {t('cancel')}
+                        </DialogClose>
+                        <DialogClose
+                          render={<Button variant="destructive" onClick={handleDelete} />}
+                        >
+                          {t('deleteAudit')}
+                        </DialogClose>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                )}
+              </div>
+            )}
+          </div>
+        </HeaderWithAiUsage>
+      </div>
 
       {loading ? (
         <Card>
@@ -421,7 +447,10 @@ export default function AuditDetailPage() {
           onGoogleEligibilityChange={keepGoogleEligibility}
           afterHeadline={
             audit.status === 'completed' ? (
-              <TargetPromptsSection auditId={audit.id} brandId={audit.brandId} />
+              // The workspace's own tracking, not the client's report: left off paper.
+              <div className="print:hidden">
+                <TargetPromptsSection auditId={audit.id} brandId={audit.brandId} />
+              </div>
             ) : null
           }
         />
