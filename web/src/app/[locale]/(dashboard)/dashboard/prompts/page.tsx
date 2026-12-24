@@ -1,10 +1,19 @@
 'use client';
 
-import { Fragment, useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import {
+  Fragment,
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useMemo,
+  type CSSProperties,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { useServerErrorText } from '@/hooks/use-server-error';
+import { useElementHeight } from '@/hooks/use-element-height';
 import { useStuck } from '@/hooks/use-stuck';
 import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
@@ -23,7 +32,6 @@ import {
   PromptUsageCards,
   countByStatus,
   locationQuotaFromUsage,
-  locationsLeftOnPlan,
   locationsWarning,
   planEnded,
   planUsageHref,
@@ -38,7 +46,6 @@ import {
   PlanEndedLine,
   PromptsExportButton,
   PromptsMoreMenu,
-  PromptsSummaryLine,
   PromptsTabs,
   usePromptListCounts,
 } from './_prompts-header';
@@ -1487,10 +1494,6 @@ export default function PromptsPage() {
   const openAddPrompt = guard(() => setAddPromptOpen(true), { action: tActions('addPrompts') });
 
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
-  // A paused brand tracks none of its prompts: the line under the title counts them all.
-  const brandPaused = useBrandStore(
-    (s) => s.brands.find((b) => b.id === s.activeBrandId)?.isActive === false,
-  );
   // The brand's first run while it goes on: the table's answers are still coming.
   const firstRun = useFirstRun();
   const tPrompts = useTranslations('prompts');
@@ -2434,19 +2437,15 @@ export default function PromptsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header: the title and its line, with the AI meter and Ask Chat at the right.
+      {/* Header: the title, with the AI meter and Ask Chat at the right. No line
+          under it (owner, 23 Dec 2026): the Tracked tab counts the prompts, the
+          table's status line warns near the plan's limit, so the table starts higher.
           The meter keeps its room on every tab, read or not, so the row never moves. */}
       <HeaderWithAiUsage reserveMeter>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold tracking-tight">{tHeader('title')}</h1>
           <PromptsInfo brandId={activeBrandId} />
         </div>
-        <PromptsSummaryLine
-          tracked={trackedCount}
-          // Every prompt, paused ones too, as Visibility counts them for a paused brand.
-          pausedBrandPrompts={brandPaused && trackedCount !== undefined ? promptCount : undefined}
-          locationsLeft={locationsLeftOnPlan(usageState)}
-        />
       </HeaderWithAiUsage>
 
       <div className="flex flex-col gap-2">
@@ -4128,6 +4127,9 @@ function AllPromptsTab({
   const [search, setSearch] = useState('');
   // Whether the card's header is pinned at the top of the page (from md up).
   const { markerRef: toolbarMarker, stuck: toolbarStuck } = useStuck();
+  // The pinned header's height: the table's own scroller is that much shorter,
+  // so its pinned header row shows under the toolbar, never behind it.
+  const { ref: toolbarRef, height: toolbarHeight } = useElementHeight();
   const [workFilter, setWorkFilter] = useState<'all' | 'none' | PromptWorkStatus>('all');
   // Where the brand stands in each prompt's answers: Best, Good, Late, Missing.
   // A link may open it on one, as `?performance=lost` (Visibility's Lost and Won card).
@@ -4961,17 +4963,23 @@ function AllPromptsTab({
     // header can pin to the page's scroller. From md up the header (the
     // toolbar and the count) stays at the top while the page scrolls (owner,
     // 22 Dec 2026); the table's own header pins under it, in its scroller.
+    // That scroller is capped to the screen less the pinned header and what
+    // sits around the table (the page's 1.5rem top and bottom padding, the
+    // pager, the card's 1rem bottom padding: 7.5rem, plus 0.5rem slack), so
+    // with the page scrolled to the end its header row sits just under the
+    // toolbar instead of behind it (23 Dec 2026).
     <Card
       data-tour="positions"
       data-toolbar-stuck={toolbarStuck || undefined}
-      className="overflow-clip pt-0 [&>[data-slot=card-header]]:bg-card [&>[data-slot=card-header]]:pt-4 md:[&>[data-slot=card-header]]:sticky md:[&>[data-slot=card-header]]:top-0 md:[&>[data-slot=card-header]]:z-20 md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:rounded-none md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.18)] dark:md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.6)]"
+      style={{ '--toolbar-h': `${toolbarHeight}px` } as CSSProperties}
+      className="overflow-clip pt-0 md:[&_[data-slot=table-container]]:max-h-[calc(100dvh_-_var(--toolbar-h,0px)_-_8rem)] [&>[data-slot=card-header]]:bg-card [&>[data-slot=card-header]]:pt-4 md:[&>[data-slot=card-header]]:sticky md:[&>[data-slot=card-header]]:top-0 md:[&>[data-slot=card-header]]:z-20 md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:rounded-none md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.18)] dark:md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.6)]"
     >
       {/* Out of the card's flow (no extra gap): only marks where the header starts. */}
       <div ref={toolbarMarker} aria-hidden data-toolbar-marker className="absolute h-px w-px" />
       {/* The filters first, then what they show: the count, the status
           filter's note and, at the right, the quiet notes. The line sits
           apart from the filters, with the table. */}
-      <CardHeader className="gap-2 pb-2">
+      <CardHeader ref={toolbarRef} className="gap-2 pb-2">
         {/* Two lines that never wrap (owner, 22 Dec 2026): the views and the
             search, then Columns, the filters and, pinned at the right,
             Suggest prompts. Filters that don't fit move, from the end, into More. */}

@@ -41,6 +41,15 @@ export const ACTIVITY_AREAS = {
   cms: ['cms.draft_sent', 'cms.connected', 'cms.disconnected'],
   // Settings › Organization › Export your data (00642): a package started, and taken.
   data: ['data.export_started', 'data.export_downloaded'],
+  // Settings › Team & access › Sign-in & security: the IP allowlist (00684)
+  // turned on or off, an address added or removed, and a request refused.
+  security: [
+    'security.ip_allowlist_enabled',
+    'security.ip_allowlist_disabled',
+    'security.ip_rule_added',
+    'security.ip_rule_removed',
+    'security.ip_refused',
+  ],
   // Settings › Activity log › Stream to your SIEM (00681): set up, changed, paused, resumed, removed.
   stream: ['stream.created', 'stream.updated', 'stream.paused', 'stream.resumed', 'stream.removed'],
 } as const;
@@ -63,6 +72,7 @@ export type ActivityTargetType =
   | 'draft'
   | 'cms'
   | 'export'
+  | 'ip_rule'
   | 'log_stream';
 
 export const isActivityAction = (value: string): value is ActivityAction =>

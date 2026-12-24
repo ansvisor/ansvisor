@@ -114,9 +114,11 @@ function CardFooter({
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       {lines?.filter(Boolean).map((line, i) => (
+        // Wrapped between words, never cut on a narrow page (owner, 24 Dec 2026).
         <div
           key={i}
-          className="truncate text-xs text-muted-foreground"
+          data-slot="ai-value-line"
+          className="break-words text-xs text-muted-foreground"
           title={typeof line === 'string' ? line : undefined}
         >
           {line}

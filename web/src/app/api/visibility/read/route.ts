@@ -14,6 +14,7 @@ import {
   getCitationYoutubePrompts,
   getCitationDecay,
   getCitationDecayDetail,
+  getCitationGoogleVsAi,
 } from '@/lib/actions/citations';
 import { getCompetitors } from '@/lib/actions/competitor';
 import { getDataHealth } from '@/lib/actions/data-health';
@@ -92,6 +93,7 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   citationRedditCommunities: getCitationRedditCommunities,
   citationDecay: getCitationDecay,
   citationDecayDetail: getCitationDecayDetail,
+  citationGoogleVsAi: getCitationGoogleVsAi,
   hasCitations: brandHasCitations,
   shoppingMarket: getBrandMarketCountries,
   shoppingFilterOptions: getShoppingFilterOptions,

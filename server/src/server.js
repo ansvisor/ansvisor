@@ -157,6 +157,7 @@ import { startImpactLedger } from './lib/impact-ledger/job.js';
 import { startFollowUpChecks } from './lib/impact-ledger/follow-up.js';
 import { startReportCardQueue } from './lib/report-card/queue.js';
 import { startAdsSync } from './lib/ads/sync.js';
+import { refuseOutsideIpAllowlist } from './middleware/ip-allowlist.js';
 import { adsSyncers } from './lib/ads/syncers.js';
 
 // Before anything starts: a stray rejection is logged, not a crash.
@@ -1037,7 +1038,9 @@ app.use('/webhooks/content-drafts', webhookContentDraftCallbackRoutes);
 app.use('/webhooks/slack', slackInteractivityRoutes);
 
 // --- Authenticated API routes ---
-// The demo brand is read-only (middleware/demo-brand.js), and so is a
+// A workspace's IP allowlist (middleware/ip-allowlist.js, 00684) is checked
+// first, once the person is known. The demo brand is read-only
+// (middleware/demo-brand.js), and so is a
 // workspace whose plan has ended (middleware/subscription.js): both checked
 // once the person is known, before any route, the demo brand first so its
 // answer is the same with a plan or without one. Then a custom role's
@@ -1049,6 +1052,7 @@ app.use(
   '/api',
   requestScope,
   Middleware.decodeToken.bind(Middleware),
+  refuseOutsideIpAllowlist,
   refuseDemoBrandWrites,
   requireActiveSubscription,
   refuseCustomRoleWrites,

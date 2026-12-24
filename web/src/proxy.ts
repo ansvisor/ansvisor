@@ -6,6 +6,9 @@ import { START_PATH, nextFromRequest } from '@/lib/auth-next';
 import { UI_LOCALE_COOKIE, UI_LOCALE_COOKIE_MAX_AGE } from '@/lib/i18n/ui-locale-cookie';
 import { uiLocaleCookieOnSignIn } from '@/lib/i18n/sign-in-locale';
 import { chatAgenticForUser, chatPathOfAgentPath } from '@/lib/chat/legacy-route';
+import { ipAccessForUser, logIpRefusal } from '@/lib/ip-allowlist/access';
+import { clientIpFromHeaders } from '@/lib/ip-allowlist/client-ip';
+import { IP_BLOCKED_PATH, IP_REFUSED_CODE } from '@/lib/ip-allowlist/constants';
 import {
   MFA_REQUIRED,
   MFA_VERIFY_PATH,
@@ -27,6 +30,29 @@ function isProtected(pathname: string): boolean {
 
 function isAuthRoute(pathname: string): boolean {
   return authPathnames.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/**
+ * The app's /api routes the IP allowlist (#3491) leaves to their own checks:
+ * the Public API and MCP check it with their key (lib/mcp-auth.ts); MCP
+ * sign-in, SCIM, cron, the server's internal calls and webhooks come from
+ * other servers; SSO is how a person signs in; the rest are public.
+ */
+const IP_EXEMPT_API_PREFIXES = [
+  '/api/v1',
+  '/api/mcp',
+  '/api/oauth',
+  '/api/scim',
+  '/api/cron',
+  '/api/internal',
+  '/api/auth',
+  '/api/public',
+  '/api/well-known',
+  '/api/stripe/webhook',
+];
+
+function ipExemptApi(pathname: string): boolean {
+  return IP_EXEMPT_API_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
 /**
@@ -83,22 +109,41 @@ function mfaRequiredResponse(): NextResponse {
 
 /**
  * The web's API routes with a session cookie (the dashboard's own calls):
- * refused while the session waits for its code. A call without the cookie
- * (an API key, a webhook, SCIM, the MCP) goes on untouched; its route
- * checks what it carries.
+ * refused while the session waits for its two-factor code (#3482), and with
+ * a 403 when the person's workspace IP allowlist (#3491) doesn't hold the
+ * address the request came from. A call without the cookie (an API key, a
+ * webhook, SCIM, the MCP) goes on untouched; its route checks what it carries.
  */
 async function proxyApi(request: NextRequest): Promise<NextResponse> {
   if (!hasSessionCookie(request)) return NextResponse.next();
-  // A token that says aal2 needs no more: the route checks the token itself.
+  const checkIp = !ipExemptApi(request.nextUrl.pathname);
+  // A token that says aal2 needs no more two-factor check: the route checks
+  // the token itself.
   const token = request.cookies.getAll().find((c) => /^sb-.+-auth-token$/.test(c.name));
-  if (token && tokenSaysAal2(token.value)) return NextResponse.next();
+  const aal2 = Boolean(token && tokenSaysAal2(token.value));
+  if (aal2 && !checkIp) return NextResponse.next();
+  let session: Awaited<ReturnType<typeof updateSession>>;
   try {
-    const session = await updateSession(request);
-    if (await pendingMfa(session.user, session.supabase)) return mfaRequiredResponse();
-    return session.supabaseResponse;
+    session = await updateSession(request);
+    if (!aal2 && (await pendingMfa(session.user, session.supabase))) return mfaRequiredResponse();
   } catch {
+    // The route reads the session itself and answers 401 without one.
     return NextResponse.next();
   }
+  if (checkIp && session.user) {
+    const access = await ipAccessForUser(session.user.id, clientIpFromHeaders(request.headers));
+    if (!access.allowed) {
+      await logIpRefusal(access, { userId: session.user.id, via: 'dashboard' });
+      return NextResponse.json(
+        {
+          error: "Your workspace doesn't allow access from this network",
+          code: IP_REFUSED_CODE,
+        },
+        { status: 403 },
+      );
+    }
+  }
+  return session.supabaseResponse;
 }
 
 /** Whether an unsplit session cookie's access token says aal2 (base64- or JSON-encoded). */
@@ -187,6 +232,37 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(START_PATH, request.url));
   }
 
+  // The IP allowlist (#3491): a signed-in person whose workspace limits
+  // where it's opened from, coming from elsewhere, gets the page that says
+  // so; a server action or a page's data request a 403. The page itself,
+  // signing in and signing out stay open.
+  const isRscOrAction = request.headers.has('rsc') || request.headers.has('next-action');
+  if (
+    user &&
+    pathnameWithoutLocale !== IP_BLOCKED_PATH &&
+    (isProtected(pathnameWithoutLocale) || isRscOrAction)
+  ) {
+    const access = await ipAccessForUser(user.id, clientIpFromHeaders(request.headers));
+    if (!access.allowed) {
+      await logIpRefusal(access, { userId: user.id, via: 'dashboard' });
+      if (request.headers.has('next-action')) {
+        return NextResponse.json(
+          {
+            error: "Your workspace doesn't allow access from this network",
+            code: IP_REFUSED_CODE,
+          },
+          { status: 403 },
+        );
+      }
+      const response = NextResponse.redirect(new URL(IP_BLOCKED_PATH, request.url));
+      response.headers.set('Cache-Control', 'no-store');
+      supabaseResponse?.cookies.getAll().forEach((cookie) => {
+        response.cookies.set(cookie.name, cookie.value, cookie);
+      });
+      return response;
+    }
+  }
+
   // Agent Chat's old addresses open the new Chat, where it is on for the
   // person's workspace (CHAT-01 item 2): a 301 to the matching
   // /dashboard/chat address, query kept. Not kept by the browser
@@ -239,7 +315,6 @@ export async function proxy(request: NextRequest) {
     return response;
   };
 
-  const isRscOrAction = request.headers.has('rsc') || request.headers.has('next-action');
   if (isRscOrAction) {
     const needsLocalePrefix = !(pathname === '/en' || pathname.startsWith('/en/'));
     const response = needsLocalePrefix
@@ -267,7 +342,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // The API routes too, for two-factor alone (proxyApi): nothing else here
-  // runs for them.
+  // The API routes too, for two-factor and the IP allowlist alone
+  // (proxyApi): nothing else here runs for them.
   matcher: ['/api/:path*', '/((?!api|_next|_vercel|.*\\..*).*)'],
 };

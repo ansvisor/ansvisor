@@ -35,6 +35,7 @@ const actions = vi.hoisted(() => ({
   trackAllSuggestions: vi.fn(),
   suggestPromptsFromBusinessHub: vi.fn(),
   readAllPromptSuggestions: vi.fn(),
+  getSuggestionSourceCounts: vi.fn(),
 }));
 vi.mock('@/lib/actions/prompt-suggestions', () => actions);
 
@@ -182,6 +183,7 @@ beforeEach(() => {
   root = createRoot(container);
   vi.clearAllMocks();
   actions.topUpPromptSuggestions.mockResolvedValue({ ok: true, refreshed: false });
+  actions.getSuggestionSourceCounts.mockResolvedValue(null);
   lastStage.kept.clear();
   isLocked = false;
   viewer.role = 'admin';
@@ -1001,7 +1003,9 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
 
     await show('', [], { ...store, catalog: { ...store.catalog!, synced: false } });
     await openMenu();
-    expect(document.body.querySelector('[data-slot="find-prompts-source"]')).toBeNull();
+    const before = document.body.querySelector('[data-slot="find-prompts-source"]')!;
+    expect(before.textContent).not.toContain('Catalog only');
+    expect(before.textContent).not.toContain('Picked items…');
     await act(async () => root.unmount());
     root = createRoot(container);
 
@@ -1044,7 +1048,114 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     const source = document.body.querySelector('[data-slot="find-prompts-source"]')!;
     expect(source.textContent).toContain('All sources');
     expect(source.textContent).not.toContain('Catalog only');
-    expect(source.textContent).toContain('Pick pages of your site');
+    expect(source.textContent).toContain('Picked items…');
+  });
+
+  it('offers each data source with its count, and why one is off behind its (i)', async () => {
+    actions.getSuggestionSourceCounts.mockResolvedValue({
+      gsc: null,
+      ga: 0,
+      fanout: 214,
+      followUp: 6,
+    });
+    const ga = { ...off, configured: true, connected: true, mapped: true };
+    await show('', [], { ...store, ga });
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+        .click(),
+    );
+    const row = (source: string) =>
+      document.body.querySelector<HTMLElement>(`[data-source="${source}"]`)!;
+    // Search Console isn't mapped: not offered, and says so.
+    expect(row('gsc').getAttribute('role')).toBeNull();
+    expect(row('gsc').textContent).toContain('Not connected');
+    // Analytics is, with nothing left.
+    expect(row('ga').getAttribute('role')).toBeNull();
+    expect(row('ga').textContent).toContain('None yet');
+    expect(row('fanout').getAttribute('role')).toBe('menuitem');
+    expect(row('fanout').textContent).toContain('ChatGPT fan-outs');
+    expect(row('fanout').textContent).toContain('New');
+    expect(row('fanout').textContent).toContain('214 searches');
+    expect(row('follow_up').textContent).toContain('6 questions');
+    expect(actions.getSuggestionSourceCounts).toHaveBeenCalledWith('b1');
+  });
+
+  it('brings ChatGPT fan-outs in as searched, with no stage to pick', async () => {
+    actions.getSuggestionSourceCounts.mockResolvedValue({
+      gsc: null,
+      ga: null,
+      fanout: 12,
+      followUp: null,
+    });
+    actions.refreshPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [] });
+    await show('', [], store);
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+        .click(),
+    );
+    await act(async () =>
+      document.body.querySelector<HTMLElement>('[role="menuitem"][data-source="fanout"]')!.click(),
+    );
+    expect(document.body.querySelector('[data-stage="balanced"]')).toBeNull();
+    const fanout = document.body.querySelector('[data-slot="find-prompts-fanout"]')!;
+    expect(fanout.textContent).toContain('How should they come in?');
+    expect(fanout.textContent).toContain('Skips prompts you track');
+    await act(async () =>
+      document.body
+        .querySelector<HTMLElement>('[data-action="suggestions.fanoutAsSearched"]')!
+        .click(),
+    );
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith(
+      'b1',
+      undefined,
+      undefined,
+      100,
+      { source: 'fanout' },
+    );
+  });
+
+  it('says so when the picked source has nothing new', async () => {
+    actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'no_source_data' });
+    await show('', [], store);
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+        .click(),
+    );
+    await act(async () =>
+      document.body.querySelector<HTMLElement>('[role="menuitem"][data-source="fanout"]')!.click(),
+    );
+    await act(async () =>
+      document.body
+        .querySelector<HTMLElement>('[data-action="suggestions.fanoutAsSearched"]')!
+        .click(),
+    );
+    expect(toast.error).toHaveBeenLastCalledWith('That source has nothing new to suggest yet.');
+  });
+
+  it('marks a fan-out search as ChatGPT ran it, with no Ansvisor Agents label', async () => {
+    const fanout: PromptSuggestion = {
+      ...suggestion(4),
+      suggestedText: 'best ultralight tent',
+      reason: null,
+      source: 'fanout',
+      sourceData: {
+        query: 'best ultralight tent',
+        answers: 9,
+        prompts: 3,
+        examplePrompt: 'what tent for a solo hike',
+      },
+    };
+    await show('?source=fanout', [fanout]);
+    const list = [...rows()];
+    expect(list).toHaveLength(1);
+    const text = list[0].textContent ?? '';
+    expect(text).toContain('ChatGPT fan-outs');
+    expect(text).toContain('Searched in 9 answers');
+    expect(text).toContain('Searched for “what tent for a solo hike” and 2 more prompts');
+    expect(text).not.toContain('Ansvisor Agents');
   });
 
   it('says so when the catalog has nothing to write from', async () => {
@@ -1765,17 +1876,19 @@ describe('SuggestionsCard — prompts for a funnel stage', () => {
     await render(2);
     await act(async () => findPrompts().click());
     expect(actions.refreshPromptSuggestions).not.toHaveBeenCalled();
-    expect(menuItems().map((item) => item.dataset.stage)).toEqual([
+    // The sources come first (owner, 2026-12-24), then the stages.
+    const stages = menuItems().filter((item) => item.dataset.stage);
+    expect(stages.map((item) => item.dataset.stage)).toEqual([
       'balanced',
       'learn',
       'compare',
       'choose',
     ]);
-    expect(menuItems()[0].textContent).toContain('Mixed');
-    expect(menuItems()[0].textContent).toContain('Recommended');
-    expect(menuItems()[1].textContent).toContain('Learn · TOFU');
-    expect(menuItems()[1].textContent).toContain('People learning about a need.');
-    expect(menuItems()[3].textContent).toContain('Best … for small teams');
+    expect(stages[0].textContent).toContain('Mixed');
+    expect(stages[0].textContent).toContain('Recommended');
+    expect(stages[1].textContent).toContain('Learn · TOFU');
+    expect(stages[1].textContent).toContain('People learning about a need.');
+    expect(stages[3].textContent).toContain('Best … for small teams');
     const menu = document.body.querySelector('[data-slot="find-prompts-menu"]')!;
     expect(menu.textContent).not.toContain('No stage');
     expect(menu.querySelector('[aria-label="What are TOFU, MOFU and BOFU?"]')).not.toBeNull();

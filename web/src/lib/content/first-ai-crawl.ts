@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
+import { pagePathKey } from '@/lib/page-path-key';
 
 /**
  * Time to first AI crawl (#2142): after a page went live through Send to
@@ -38,17 +39,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * Host, query, fragment and trailing slash removed, escapes decoded where
  * possible, "/" for the home page. Pure.
  */
-export function botPageKey(url: string): string {
-  let path = url.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^/]*/, '');
-  path = path.split('?')[0].split('#')[0];
-  try {
-    path = decodeURIComponent(path);
-  } catch {
-    // Kept as written, as url_decode_safe does.
-  }
-  path = path.replace(/\/+$/, '');
-  return (path || '/').toLowerCase();
-}
+export const botPageKey = pagePathKey;
 
 /** A published page to look up: its draft, its live address and when it went live. */
 export interface PublishedPage {
