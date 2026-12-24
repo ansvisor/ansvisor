@@ -19,7 +19,8 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"messages/**/*.json\"",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "i18n:missing": "node scripts/missing-translations.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.58",
