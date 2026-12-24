@@ -49,3 +49,29 @@ Checks that need the published page (schema, speed, AI bot access, canonical tag
 3. Choose the brand and save again. For a self-hosted Ansvisor, set **Ansvisor address** to its web app address first.
 
 The key stays in WordPress: the panel asks the site's own REST route (`/wp-json/ansvisor/v1/visibility`, for people who can edit posts), which calls the Metrics API's `visibility-summary` and keeps the answer for an hour.
+
+## Translations
+
+The settings page and the readiness panel follow the site's language (**Settings › General › Site Language**, or a person's own language in their profile). The plugin ships in English and Turkish.
+
+The files are in `ansvisor-ai-bots/languages/`:
+
+- `ansvisor-ai-bots.pot`: the template, with every string from the PHP file and `assets/*.js`;
+- `ansvisor-ai-bots-{locale}.po`: one language's translations, the only file to edit by hand;
+- `ansvisor-ai-bots-{locale}.mo` and `ansvisor-ai-bots-{locale}-{hash}.json`: compiled from the `.po`, for PHP and for the panel's JavaScript.
+
+All of them come from one script that needs only Node (no WP-CLI or gettext):
+
+```bash
+node integrations/wordpress/i18n.mjs
+```
+
+It reads the source, rewrites the template, adds new strings to each `.po` (untranslated) and drops removed ones, then compiles the `.mo` and JSON files. Run it after changing any string, and commit what it writes. CI runs `node integrations/wordpress/i18n.mjs --check` (in `server/src/lib/wordpress-plugin-i18n.test.js`) and fails if a file is out of date.
+
+To add a language:
+
+1. Copy the header of `ansvisor-ai-bots-tr_TR.po` to `ansvisor-ai-bots-{locale}.po` (for example `de_DE`), and set `Language` and `Plural-Forms` for that language.
+2. Run the script: it fills the file with every string.
+3. Translate each `msgstr`, keeping placeholders such as `%d`, `%s` and `%1$d`, and run the script again.
+
+Strings must be constant in the source (`__( 'Text', 'ansvisor-ai-bots' )`, never a variable), or the script stops with the line to fix.

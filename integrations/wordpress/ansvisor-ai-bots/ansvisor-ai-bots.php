@@ -3,11 +3,12 @@
  * Plugin Name:       Ansvisor AI Bots
  * Plugin URI:        https://github.com/ansvisor/ansvisor/tree/main/integrations/wordpress
  * Description:       Sends the AI bot requests your site answers to Ansvisor's AI Traffic report, and checks drafts for AI readiness in the block editor.
- * Version:           0.2.0
+ * Version:           0.3.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * License:           MIT
  * Text Domain:       ansvisor-ai-bots
+ * Domain Path:       /languages
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -21,6 +22,14 @@ const ANSVISOR_AI_BOTS_BATCH     = 50;
 const ANSVISOR_AI_BOTS_MAX_WAIT  = 60;
 const ANSVISOR_AI_BOTS_IP_HEADERS = array( '', 'X-Forwarded-For', 'CF-Connecting-IP', 'True-Client-IP', 'X-Real-IP' );
 const ANSVISOR_APP_URL            = 'https://app.ansvisor.com';
+
+/**
+ * Loads the plugin's translations from languages/ (#3779).
+ */
+function ansvisor_ai_bots_load_textdomain() {
+	load_plugin_textdomain( 'ansvisor-ai-bots', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}
+add_action( 'init', 'ansvisor_ai_bots_load_textdomain' );
 
 /**
  * The saved settings, with every key present.
@@ -423,7 +432,7 @@ function ansvisor_readiness_enqueue() {
 	if ( ! $screen || 'post' !== $screen->base || ! current_user_can( 'edit_posts' ) ) {
 		return;
 	}
-	$version  = '0.2.0';
+	$version  = '0.3.0';
 	$settings = ansvisor_ai_bots_settings();
 	$host     = wp_parse_url( home_url(), PHP_URL_HOST );
 	$port     = wp_parse_url( home_url(), PHP_URL_PORT );
@@ -449,7 +458,7 @@ function ansvisor_readiness_enqueue() {
 		) . ';',
 		'before'
 	);
-	wp_set_script_translations( 'ansvisor-readiness-panel', 'ansvisor-ai-bots' );
+	wp_set_script_translations( 'ansvisor-readiness-panel', 'ansvisor-ai-bots', plugin_dir_path( __FILE__ ) . 'languages' );
 	wp_enqueue_style( 'ansvisor-readiness-panel', plugins_url( 'assets/readiness-panel.css', __FILE__ ), array(), $version );
 }
 add_action( 'enqueue_block_editor_assets', 'ansvisor_readiness_enqueue' );
