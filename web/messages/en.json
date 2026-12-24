@@ -25842,7 +25842,6 @@
           "ebay": "Inventory and orders.",
           "walmart": "Marketplace items and orders.",
           "etsy": "Listings and receipts.",
-          "trendyol": "Products and orders.",
           "hepsiburada": "Products and orders.",
           "ghost": "Send to CMS as draft posts.",
           "contentful": "Send to CMS as draft entries.",
@@ -27353,6 +27352,10 @@
       "opencart": {
         "name": "OpenCart",
         "description": "Your store’s products, read with its own sign-in."
+      },
+      "trendyol": {
+        "name": "Trendyol",
+        "description": "Your Trendyol products and order totals, read with your seller API key."
       },
       "product_feed": {
         "name": "Product feed or file",

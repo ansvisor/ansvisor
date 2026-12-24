@@ -1,0 +1,145 @@
+{
+  "_comment": "Shaped like the approved-products (v2) sample in Trendyol's seller API docs; every product, id and address here is made up.",
+  "pages": [
+    {
+      "totalElements": 3,
+      "totalPages": 2,
+      "page": 0,
+      "size": 100,
+      "nextPageToken": "fixture-token-1",
+      "content": [
+        {
+          "contentId": 12715815,
+          "productMainId": "COAT-100",
+          "brand": { "id": 315675, "name": "Acme" },
+          "category": { "id": 91266, "name": "Mont" },
+          "creationDate": 1760531038063,
+          "lastModifiedDate": 1760938781669,
+          "lastModifiedBy": "fixture",
+          "title": "Acme Wool Coat",
+          "description": "A warm wool coat.",
+          "images": [
+            { "url": "https://cdn.example.test/coat-1.jpg" },
+            { "url": "https://cdn.example.test/coat-2.jpg" }
+          ],
+          "attributes": [{ "attributeId": 47, "attributeName": "Renk", "attributeValue": "Siyah" }],
+          "variants": [
+            {
+              "variantId": 70228905,
+              "supplierId": 99999999,
+              "barcode": "8680000000017",
+              "attributes": [
+                {
+                  "attributeId": 293,
+                  "attributeName": "Beden",
+                  "attributeValueId": 4602,
+                  "attributeValue": "M"
+                }
+              ],
+              "productUrl": "https://www.trendyol.com/acme/wool-coat-p-12715815?&merchantId=99999999&filterOverPriceListings=false",
+              "onSale": true,
+              "stock": { "quantity": 4, "lastModifiedDate": 1774948958844 },
+              "price": { "salePrice": 1999.9, "listPrice": 2499.9, "priceSeenByCustomer": 1899.9 },
+              "stockCode": "COAT-100-M",
+              "vatRate": 20,
+              "locked": false,
+              "archived": false,
+              "blacklisted": false
+            },
+            {
+              "variantId": 70228906,
+              "supplierId": 99999999,
+              "barcode": "8680000000024",
+              "attributes": [
+                {
+                  "attributeId": 293,
+                  "attributeName": "Beden",
+                  "attributeValueId": 4603,
+                  "attributeValue": "L"
+                }
+              ],
+              "productUrl": "https://www.trendyol.com/acme/wool-coat-p-12715815?&merchantId=99999999",
+              "onSale": true,
+              "stock": { "quantity": 0, "lastModifiedDate": 1774948958844 },
+              "price": { "salePrice": 2499.9, "listPrice": 2499.9 },
+              "stockCode": "COAT-100-L",
+              "locked": false,
+              "archived": false,
+              "blacklisted": false
+            },
+            {
+              "variantId": 70228907,
+              "supplierId": 99999999,
+              "barcode": "8680000000031",
+              "attributes": [
+                {
+                  "attributeId": 293,
+                  "attributeName": "Beden",
+                  "attributeValueId": 4604,
+                  "attributeValue": "XL"
+                }
+              ],
+              "productUrl": "https://www.trendyol.com/acme/wool-coat-p-12715815",
+              "onSale": false,
+              "stock": { "quantity": 9 },
+              "price": { "salePrice": 2499.9, "listPrice": 2499.9 },
+              "stockCode": "COAT-100-XL",
+              "archived": true,
+              "blacklisted": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "totalElements": 3,
+      "totalPages": 2,
+      "page": 1,
+      "size": 100,
+      "nextPageToken": "fixture-token-2",
+      "content": [
+        {
+          "contentId": 22000001,
+          "productMainId": "SCARF-1",
+          "brand": { "id": 315675, "name": "Acme" },
+          "category": { "id": 91300, "name": "Atkı" },
+          "title": "Acme Scarf",
+          "description": "A soft scarf.",
+          "images": [{ "url": "https://cdn.example.test/scarf.jpg" }],
+          "attributes": [],
+          "variants": [
+            {
+              "variantId": 80000001,
+              "barcode": "ACME-SCARF-1",
+              "attributes": [{ "attributeName": "Renk", "attributeValue": "Kırmızı" }],
+              "productUrl": "https://www.trendyol.com/acme/scarf-p-22000001",
+              "onSale": true,
+              "stock": { "quantity": 12 },
+              "price": { "salePrice": 349.5, "listPrice": 349.5 },
+              "stockCode": "SCARF-1",
+              "archived": false,
+              "blacklisted": false
+            }
+          ]
+        },
+        {
+          "contentId": 22000002,
+          "productMainId": "HAT-1",
+          "brand": { "id": 315675, "name": "Acme" },
+          "title": "Acme Hat",
+          "images": [],
+          "variants": [
+            {
+              "variantId": 80000002,
+              "barcode": "ACME-HAT-1",
+              "onSale": true,
+              "stock": { "quantity": 3 },
+              "price": { "salePrice": 199, "listPrice": 199 },
+              "archived": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -135,6 +135,10 @@ export function catalogRecords(items) {
         condition: clip(item.condition, 50),
         attributes,
         images: [...new Set(images)],
+        // Only when the connector gives one, so other sources' rows keep their hash.
+        ...(item.marketplaceItemId
+          ? { marketplace_item_id: clip(item.marketplaceItemId, 300) }
+          : {}),
       });
     }
   }
