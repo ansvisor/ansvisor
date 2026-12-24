@@ -21,6 +21,7 @@ const reads = vi.hoisted(() => ({
   getCitationOutreach: vi.fn(),
   getCitationYoutube: vi.fn(),
   getCitationYoutubePrompts: vi.fn(),
+  getYoutubeOwnMarks: vi.fn(),
   getCitationSocial: vi.fn(),
   getCitationSocialPrompts: vi.fn(),
   getCitationRedditCommunities: vi.fn(),
@@ -55,6 +56,7 @@ vi.mock('@/lib/actions/citations', () => ({
   getCitationRedditCommunities: reads.getCitationRedditCommunities,
   getCitationsOverview: reads.getCitationsOverview,
 }));
+vi.mock('@/lib/actions/youtube-own', () => ({ getYoutubeOwnMarks: reads.getYoutubeOwnMarks }));
 vi.mock('@/lib/actions/topic', () => ({ getTopics: reads.getTopics }));
 vi.mock('@/lib/actions/competitor', () => ({ getCompetitors: vi.fn() }));
 vi.mock('@/lib/actions/data-health', () => ({ getDataHealth: vi.fn(), getRepeatGaps: vi.fn() }));
@@ -183,6 +185,15 @@ describe('POST /api/visibility/read', () => {
     });
     expect(res.status).toBe(200);
     expect(reads.getCitationYoutubePrompts).toHaveBeenCalledWith(BRAND, 'dQw4w9WgXcQ', filters);
+  });
+
+  it("runs Citations' YouTube marks: the brand's own videos and channel", async () => {
+    const marks = { handles: ['@acme', '@acmetr'], videoIds: ['dQw4w9WgXcQ'], canEdit: true };
+    reads.getYoutubeOwnMarks.mockResolvedValue(marks);
+    const res = await post({ read: 'citationYoutubeOwn', args: [BRAND] });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ data: marks });
+    expect(reads.getYoutubeOwnMarks).toHaveBeenCalledWith(BRAND);
   });
 
   it("runs Citations' Social reads: the channels, a post's prompts, Reddit's communities", async () => {

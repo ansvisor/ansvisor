@@ -1676,6 +1676,98 @@ export type Database = {
           },
         ]
       }
+      brand_youtube_channels: {
+        Row: {
+          brand_id: string
+          channel_handle: string
+          created_at: string
+          created_by: string | null
+          organization_id: string
+        }
+        Insert: {
+          brand_id: string
+          channel_handle: string
+          created_at?: string
+          created_by?: string | null
+          organization_id: string
+        }
+        Update: {
+          brand_id?: string
+          channel_handle?: string
+          created_at?: string
+          created_by?: string | null
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_youtube_channels_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_youtube_channels_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_youtube_channels_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brand_youtube_videos: {
+        Row: {
+          brand_id: string
+          created_at: string
+          created_by: string | null
+          organization_id: string
+          video_id: string
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          created_by?: string | null
+          organization_id: string
+          video_id: string
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          created_by?: string | null
+          organization_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_youtube_videos_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_youtube_videos_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_youtube_videos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brands: {
         Row: {
           aliases: string[]

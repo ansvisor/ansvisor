@@ -3490,6 +3490,10 @@
         "cited videos",
         "youtube shorts",
         "video citations",
+        "mark as ours",
+        "our videos",
+        "youtube channel",
+        "own videos",
         "citation decay",
         "stopped being cited",
         "lost citations",
@@ -3517,6 +3521,8 @@
         "cited pages",
         "citations page",
         "which videos AI cites",
+        "which of our videos AI cites",
+        "our youtube channel",
         "videos in AI answers",
         "citations dropping",
         "page no longer cited",
@@ -3579,6 +3585,10 @@
         {
           "heading": "The YouTube tab",
           "text": "The **YouTube** tab lists the YouTube videos AI answers cite, most cited first. A video reached by several addresses, such as a watch link, a youtu.be link, a Short or an embed, counts once. Each row shows:\n\n- **Video**: its title as the answers gave it, its video id, **Short** when it was cited as a Short, and a link that opens it on YouTube.\n- **Platforms**: the AI platforms whose answers cited it.\n- **Citations** and **Answers**: how often it was cited, and in how many answers.\n- **Prompts**: **Show** lists the prompts citing it most.\n\n**Channels & pages** lists cited YouTube pages that aren't a video, such as channels and playlists, with the channel when the address names one.\n\nIt follows the page's filters, not the source choice. It reads only the citations Ansvisor already stores and never calls YouTube."
+        },
+        {
+          "heading": "Your own YouTube videos",
+          "text": "Mark the videos that are yours to compare them with the rest:\n\n- **Mark as ours**, under a video's title, marks it for the selected brand; **Unmark** takes the mark off.\n- **Add your channel** saves a channel handle, such as @acme; add each channel the brand runs, up to 10. **Edit** adds or removes them. Cited pages of those channels count as yours, and so does a video whose cited address names one of them. Other videos need **Mark as ours**.\n\n**All**, **Ours** and **Others** above the table narrow the videos and pages. **Our videos** and **Other videos** count each side's videos and citations. **Show** on a row lists the prompts citing that video most.\n\nAdmins and Managers mark videos and set the channels; everyone else sees the marks. Marks belong to each brand, and the export has an **ours** column."
         },
         {
           "heading": "The Decay tab",

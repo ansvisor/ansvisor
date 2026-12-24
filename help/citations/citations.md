@@ -1,8 +1,8 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
-synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, videos in AI answers, citations dropping, page no longer cited, decay tab, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
+keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, mark as ours, our videos, youtube channel, own videos, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
+synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, which of our videos AI cites, our youtube channel, videos in AI answers, citations dropping, page no longer cited, decay tab, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
 plan: all
 updated: 2026-12-24
 last_checked: 2026-12-23
@@ -117,6 +117,17 @@ The **YouTube** tab lists the YouTube videos AI answers cite, most cited first. 
 **Channels & pages** lists cited YouTube pages that aren't a video, such as channels and playlists, with the channel when the address names one.
 
 It follows the page's filters, not the source choice. It reads only the citations Ansvisor already stores and never calls YouTube.
+
+## Your own YouTube videos
+
+Mark the videos that are yours to compare them with the rest:
+
+- **Mark as ours**, under a video's title, marks it for the selected brand; **Unmark** takes the mark off.
+- **Add your channel** saves a channel handle, such as @acme; add each channel the brand runs, up to 10. **Edit** adds or removes them. Cited pages of those channels count as yours, and so does a video whose cited address names one of them. Other videos need **Mark as ours**.
+
+**All**, **Ours** and **Others** above the table narrow the videos and pages. **Our videos** and **Other videos** count each side's videos and citations. **Show** on a row lists the prompts citing that video most.
+
+Admins and Managers mark videos and set the channels; everyone else sees the marks. Marks belong to each brand, and the export has an **ours** column.
 
 ## The Decay tab
 

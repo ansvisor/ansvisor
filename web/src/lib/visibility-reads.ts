@@ -8,6 +8,7 @@ import type * as shoppingMarket from '@/lib/actions/shopping-market';
 import type * as openAiIndex from '@/lib/actions/shopping-openai-index';
 import type * as topic from '@/lib/actions/topic';
 import type * as tracking from '@/lib/actions/tracking';
+import type * as youtubeOwn from '@/lib/actions/youtube-own';
 import type * as shoppingPage from '@/lib/shopping/page-reads';
 
 /**
@@ -52,6 +53,8 @@ export const VISIBILITY_READS = [
   // Citations › YouTube (#3535): the videos, and one video's prompts.
   'citationYoutube',
   'citationYoutubePrompts',
+  // Citations › YouTube, the videos marked as ours (00696).
+  'citationYoutubeOwn',
   // Citations › Social (#3647): the channels, one post's prompts, Reddit's communities.
   'citationSocial',
   'citationSocialPrompts',
@@ -127,6 +130,7 @@ export const getCitationOutreach = via<typeof citations.getCitationOutreach>('ci
 export const getCitationYoutube = via<typeof citations.getCitationYoutube>('citationYoutube');
 export const getCitationYoutubePrompts =
   via<typeof citations.getCitationYoutubePrompts>('citationYoutubePrompts');
+export const getYoutubeOwnMarks = via<typeof youtubeOwn.getYoutubeOwnMarks>('citationYoutubeOwn');
 export const getCitationSocial = via<typeof citations.getCitationSocial>('citationSocial');
 export const getCitationSocialPrompts =
   via<typeof citations.getCitationSocialPrompts>('citationSocialPrompts');

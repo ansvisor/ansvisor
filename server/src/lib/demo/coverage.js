@@ -67,6 +67,10 @@ export const SKIPPED = {
     'Sharp changes found by the hourly check (00691): it leaves demo brands out, so none is ever kept for one.',
   brand_change_alert_settings:
     "A brand's Change alert thresholds (00691), set by an Admin or a Manager: the hourly check leaves demo brands out, and demo writes are refused.",
+  brand_youtube_channels:
+    "A brand's own YouTube channel handles (00696), added by an Admin or a Manager: demo writes are refused, so the demo's cited videos all show as other channels'.",
+  brand_youtube_videos:
+    "YouTube videos an Admin or a Manager marked as the brand's own (00696): a mark is a person's click, refused on a demo brand.",
   prompt_table_views:
     "A person's saved Tracked Prompts columns (00363): the demo brand starts on the default ones.",
   sentiment_overrides:

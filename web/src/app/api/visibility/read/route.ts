@@ -45,6 +45,7 @@ import {
   getInsightsSections,
   getTrackingWindow,
 } from '@/lib/actions/tracking';
+import { getYoutubeOwnMarks } from '@/lib/actions/youtube-own';
 import { createReadTiming, serverTiming, withReadTiming } from '@/lib/perf/read-timing';
 import { logVisibilityTiming } from '@/lib/perf/visibility-timing';
 import { getProductSources, getShoppingDestinations } from '@/lib/shopping/page-reads';
@@ -89,6 +90,7 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   citationOutreach: getCitationOutreach,
   citationYoutube: getCitationYoutube,
   citationYoutubePrompts: getCitationYoutubePrompts,
+  citationYoutubeOwn: getYoutubeOwnMarks,
   citationSocial: getCitationSocial,
   citationSocialPrompts: getCitationSocialPrompts,
   citationRedditCommunities: getCitationRedditCommunities,

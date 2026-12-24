@@ -66,7 +66,10 @@ import {
   getCitationSocial,
   getCitationYoutube,
   getTopics,
+  getYoutubeOwnMarks,
 } from '@/lib/visibility-reads';
+import type { YoutubeOwnState } from '@/lib/actions/youtube-own';
+import { markOwnYoutube, youtubeSide, type YoutubeSide } from '@/lib/citations/youtube';
 import type { CitationPositionSummary } from '@/lib/citation-position';
 import { platformLabel } from '@/config/platform-labels';
 import { isSingleModel, modelFamilies, modelFamilyValue } from '@/lib/model-families';
@@ -1098,8 +1101,44 @@ export default function CitationsPage() {
       cancelled = true;
     };
   }, [activeBrandId, gapFilters, urlRead, youtubeOpened, youtubeAttempt, cache]);
-  const youtubeVideos = youtube?.videos ?? [];
-  const youtubePager = usePagination(youtubeVideos.length, JSON.stringify(gapFilters));
+  // The brand's own videos and channel (00696), read with the tab; a failed
+  // read shows every video as another channel's, with nothing to change.
+  const [youtubeOwn, setYoutubeOwn] = useState<{
+    brandId: string;
+    state: YoutubeOwnState;
+  } | null>(null);
+  const [youtubeSideView, setYoutubeSideView] = useState<YoutubeSide>('all');
+  useEffect(() => {
+    if (!activeBrandId || !youtubeOpened) return;
+    let cancelled = false;
+    getYoutubeOwnMarks(activeBrandId)
+      .then((state) => {
+        if (!cancelled) setYoutubeOwn({ brandId: activeBrandId, state });
+      })
+      .catch(() => {
+        if (!cancelled) setYoutubeOwn(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBrandId, youtubeOpened]);
+  const youtubeOwnState = youtubeOwn?.brandId === activeBrandId ? youtubeOwn.state : null;
+  const youtubeOwned = useMemo(
+    () => (youtube ? markOwnYoutube(youtube, youtubeOwnState) : null),
+    [youtube, youtubeOwnState],
+  );
+  const youtubeVideos = useMemo(
+    () => youtubeSide(youtubeOwned?.videos ?? [], youtubeSideView),
+    [youtubeOwned, youtubeSideView],
+  );
+  const youtubePages = useMemo(
+    () => youtubeSide(youtubeOwned?.pages ?? [], youtubeSideView),
+    [youtubeOwned, youtubeSideView],
+  );
+  const youtubePager = usePagination(
+    youtubeVideos.length,
+    JSON.stringify([gapFilters, youtubeSideView]),
+  );
   // Citations › Social (#3647): each channel's figures from the domains the
   // overview read (no read of its own); its posts, trends and shares read
   // once the tab is first opened, then again when the scoping filters or the
@@ -1411,11 +1450,20 @@ export default function CitationsPage() {
       // or the pages without a video.
       if (youtubeView === 'pages') {
         return {
-          headers: ['url', 'title', 'channel', 'total_citations', 'results_citing', 'models'],
-          rows: youtube.pages.map((p) => ({
+          headers: [
+            'url',
+            'title',
+            'channel',
+            'ours',
+            'total_citations',
+            'results_citing',
+            'models',
+          ],
+          rows: youtubePages.map((p) => ({
             url: p.url,
             title: p.title,
             channel: p.channel ?? '',
+            ours: p.own,
             total_citations: p.citations,
             results_citing: p.answers,
             models: p.models.join(', '),
@@ -1428,16 +1476,18 @@ export default function CitationsPage() {
           'url',
           'title',
           'short',
+          'ours',
           'total_citations',
           'results_citing',
           'models',
           'cited_urls',
         ],
-        rows: youtube.videos.map((v) => ({
+        rows: youtubeVideos.map((v) => ({
           video_id: v.videoId,
           url: v.url,
           title: v.title,
           short: v.isShort,
+          ours: !!v.own,
           total_citations: v.citations,
           results_citing: v.answers,
           models: v.models.join(', '),
@@ -1601,6 +1651,8 @@ export default function CitationsPage() {
     googleVsAi,
     youtube,
     youtubeView,
+    youtubeVideos,
+    youtubePages,
     sourceTab,
     data,
     gaps,
@@ -2022,6 +2074,15 @@ export default function CitationsPage() {
                       filters={gapFilters}
                       loading={youtubeLoading}
                       youtube={youtube}
+                      videos={youtubeVideos}
+                      pages={youtubePages}
+                      allVideos={youtubeOwned?.videos ?? []}
+                      own={youtubeOwnState}
+                      onOwnChange={(state) =>
+                        activeBrandId && setYoutubeOwn({ brandId: activeBrandId, state })
+                      }
+                      side={youtubeSideView}
+                      onSideChange={setYoutubeSideView}
                       failed={youtubeFailed}
                       onRetry={() => setYoutubeAttempt((n) => n + 1)}
                       view={youtubeView}
