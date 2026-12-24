@@ -52,11 +52,25 @@ Plus an external dependency:
     docker compose logs -f
     ```
     Web is now on `http://localhost:3000`, API on `http://localhost`.
+    `docker compose ps` shows both services as `healthy` once they answer (see [Healthchecks](#healthchecks)).
   </Step>
   <Step title="Create your first user">
     Open `http://localhost:3000/sign-up` and register. The first user becomes org admin automatically.
   </Step>
 </Steps>
+
+## Healthchecks
+
+Both services have a Docker healthcheck, so `docker compose ps` shows whether each one actually answers:
+
+- **server** asks its own `GET /` health route every 15 seconds. The route is outside `/api`, so it needs no sign-in and doesn't count against the API rate limit. It uses the port in `PORT` (default `80`).
+- **web** asks Next.js for `/favicon.ico` every 15 seconds. It doesn't sign in or read the database.
+
+Each service gets 30 seconds to start. After three failed checks in a row (about a minute) it shows as `unhealthy`. The web app starts only once the server is `healthy`, so it never comes up before the API answers.
+
+The checks run `node`, which both images already have; nothing extra is installed. If the server stays `starting` or turns `unhealthy`, read its logs with `docker compose logs server`: a missing env variable usually stops it from starting.
+
+Running the apps without Docker is unchanged.
 
 ## Production hardening
 
