@@ -2,20 +2,31 @@
 
 import { Fragment, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, ChevronRight, ExternalLink, Loader2, PlaySquare } from 'lucide-react';
+import { toast } from 'sonner';
+import { ChevronDown, ChevronRight, ExternalLink, Loader2, PlaySquare, Plus } from 'lucide-react';
 import type {
   CitationsFilters,
   CitationYoutube,
   CitationYoutubePrompt,
 } from '@/lib/actions/citations';
-import type { YoutubePage, YoutubeVideo } from '@/lib/citations/youtube';
+import {
+  youtubeSideTotals,
+  type OwnedYoutubePage,
+  type OwnedYoutubeVideo,
+  type YoutubeSide,
+} from '@/lib/citations/youtube';
+import type { YoutubeOwnState } from '@/lib/actions/youtube-own';
+import { saveYoutubeChannel, setYoutubeVideoOwn } from '@/lib/actions/youtube-own';
 import { getCitationYoutubePrompts } from '@/lib/visibility-reads';
+import { useCaughtErrorText } from '@/hooks/use-server-error';
 import { PlatformsCell } from '@/components/citations/source-cells';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { InfoTip } from '@/components/settings/info-tip';
 import { TablePager } from '@/components/table-pager';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Table,
   TableBody,
@@ -90,6 +101,20 @@ function VideoPrompts({ read, onRetry }: { read: PromptsRead | undefined; onRetr
   );
 }
 
+/** "Ours" on a video or page: marked by hand, or on the brand's channel. */
+function OursBadge({ reason }: { reason: 'marked' | 'channel' }) {
+  const t = useTranslations('citations.page.youtube');
+  return (
+    <Badge
+      variant="outline"
+      className="border-emerald-300 bg-emerald-50 text-[10px] text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+      title={reason === 'channel' ? t('oursByChannel') : t('oursByMark')}
+    >
+      {t('ours')}
+    </Badge>
+  );
+}
+
 function VideoRow({
   video,
   rank,
@@ -97,13 +122,19 @@ function VideoRow({
   onToggle,
   read,
   onRetry,
+  canEdit,
+  saving,
+  onToggleOwn,
 }: {
-  video: YoutubeVideo;
+  video: OwnedYoutubeVideo;
   rank: number;
   open: boolean;
   onToggle: () => void;
   read: PromptsRead | undefined;
   onRetry: () => void;
+  canEdit: boolean;
+  saving: boolean;
+  onToggleOwn: () => void;
 }) {
   const t = useTranslations('citations.page.youtube');
   const Chevron = open ? ChevronDown : ChevronRight;
@@ -130,7 +161,8 @@ function VideoRow({
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
-              <div className="flex items-center gap-1.5 pt-0.5 text-[11px] text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px] text-muted-foreground">
+                {video.own && <OursBadge reason={video.own} />}
                 <span className="font-mono">{video.videoId}</span>
                 {video.isShort && (
                   <Badge variant="outline" className="text-[10px]">
@@ -141,6 +173,24 @@ function VideoRow({
                   <span title={video.urls.join('\n')}>
                     {t('addresses', { count: video.urls.length })}
                   </span>
+                )}
+                {/* A video on our channel is ours by its address: no mark to take off. */}
+                {canEdit && video.own !== 'channel' && (
+                  <button
+                    type="button"
+                    onClick={onToggleOwn}
+                    disabled={saving}
+                    aria-pressed={video.own === 'marked'}
+                    data-youtube-mark={video.videoId}
+                    className="inline-flex items-center gap-0.5 rounded px-1 font-medium text-foreground/80 underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
+                  >
+                    {saving ? (
+                      <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
+                    ) : video.own ? null : (
+                      <Plus className="h-3 w-3" aria-hidden />
+                    )}
+                    {video.own ? t('unmark') : t('markOurs')}
+                  </button>
                 )}
               </div>
             </div>
@@ -181,7 +231,7 @@ function VideoRow({
   );
 }
 
-function PagesTable({ pages }: { pages: YoutubePage[] }) {
+function PagesTable({ pages }: { pages: OwnedYoutubePage[] }) {
   const t = useTranslations('citations.page.youtube');
   return (
     <Table scrollHint>
@@ -207,7 +257,12 @@ function PagesTable({ pages }: { pages: YoutubePage[] }) {
                 {page.title || pageLabel(page.url)}
               </a>
             </TableCell>
-            <TableCell className="text-xs text-muted-foreground">{page.channel ?? '—'}</TableCell>
+            <TableCell className="text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                {page.channel ?? '—'}
+                {page.own && <OursBadge reason="channel" />}
+              </span>
+            </TableCell>
             <TableCell>
               <PlatformsCell models={page.models} />
             </TableCell>
@@ -218,6 +273,108 @@ function PagesTable({ pages }: { pages: YoutubePage[] }) {
         ))}
       </TableBody>
     </Table>
+  );
+}
+
+/**
+ * The brand's channel handle (00696): an Admin or a Manager sets or clears
+ * it; everyone else sees it. Its cited pages and the videos whose address
+ * names it count as ours.
+ */
+function ChannelControl({
+  brandId,
+  own,
+  onOwnChange,
+}: {
+  brandId: string;
+  own: YoutubeOwnState;
+  onOwnChange: (state: YoutubeOwnState) => void;
+}) {
+  const t = useTranslations('citations.page.youtube');
+  const caughtError = useCaughtErrorText();
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(own.handle ?? '');
+  const [saving, setSaving] = useState(false);
+
+  if (!own.canEdit) {
+    return own.handle ? (
+      <span className="text-xs text-muted-foreground">
+        {t('channelIs', { handle: own.handle })}
+      </span>
+    ) : null;
+  }
+
+  const save = async (value: string) => {
+    setSaving(true);
+    try {
+      const handle = await saveYoutubeChannel({ brandId, handle: value });
+      onOwnChange({ ...own, handle });
+      setDraft(handle ?? '');
+      setOpen(false);
+      toast.success(handle ? t('channelSaved', { handle }) : t('channelCleared'));
+    } catch (err) {
+      toast.error(caughtError(err, t('channelFailed')));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) setDraft(own.handle ?? '');
+      }}
+    >
+      <PopoverTrigger
+        render={<Button variant="outline" size="sm" className="h-7 max-w-[220px] gap-1 text-xs" />}
+        data-action="citations.youtube.channel"
+      >
+        <span className="truncate">
+          {own.handle ? t('channelIs', { handle: own.handle }) : t('addChannel')}
+        </span>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-[300px] max-w-[calc(100vw-2rem)] space-y-3">
+        <form
+          className="space-y-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save(draft);
+          }}
+        >
+          <label htmlFor="youtube-channel-handle" className="text-sm font-medium">
+            {t('channelLabel')}
+          </label>
+          <Input
+            id="youtube-channel-handle"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder={t('channelPlaceholder')}
+            autoComplete="off"
+            className="h-8 text-sm"
+          />
+          <p className="text-xs text-muted-foreground">{t('channelHint')}</p>
+          <div className="flex justify-end gap-2">
+            {own.handle && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={saving}
+                onClick={() => void save('')}
+              >
+                {t('remove')}
+              </Button>
+            )}
+            <Button type="submit" size="sm" disabled={saving || !draft.trim()}>
+              {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+              {t('save')}
+            </Button>
+          </div>
+        </form>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -234,6 +391,13 @@ export function YoutubeTab({
   filters,
   loading,
   youtube,
+  videos,
+  pages,
+  allVideos,
+  own,
+  onOwnChange,
+  side,
+  onSideChange,
   failed,
   onRetry,
   view,
@@ -249,6 +413,17 @@ export function YoutubeTab({
   filters: CitationsFilters;
   loading: boolean;
   youtube: CitationYoutube | null;
+  /** The videos on screen: the side picked, each told as ours or not. */
+  videos: OwnedYoutubeVideo[];
+  /** The pages on screen, the same way. */
+  pages: OwnedYoutubePage[];
+  /** Every video, for the sides' totals. */
+  allVideos: OwnedYoutubeVideo[];
+  /** The brand's marks; null until read, or when the read failed. */
+  own: YoutubeOwnState | null;
+  onOwnChange: (state: YoutubeOwnState) => void;
+  side: YoutubeSide;
+  onSideChange: (side: YoutubeSide) => void;
   failed: boolean;
   onRetry: () => void;
   view: YoutubeView;
@@ -262,6 +437,28 @@ export function YoutubeTab({
   const t = useTranslations('citations.page.youtube');
   const tPage = useTranslations('citations.page');
   const tReadError = useTranslations('brandVisibility.readError');
+  const caughtError = useCaughtErrorText();
+  // Videos whose mark is being saved.
+  const [savingIds, setSavingIds] = useState<Set<string>>(new Set());
+
+  const toggleOwn = async (video: OwnedYoutubeVideo) => {
+    if (!own) return;
+    const marking = video.own !== 'marked';
+    setSavingIds((prev) => new Set(prev).add(video.videoId));
+    try {
+      await setYoutubeVideoOwn({ brandId, videoId: video.videoId, own: marking });
+      const ids = own.videoIds.filter((id) => id !== video.videoId);
+      onOwnChange({ ...own, videoIds: marking ? [...ids, video.videoId] : ids });
+    } catch (err) {
+      toast.error(caughtError(err, t('markFailed')));
+    } finally {
+      setSavingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(video.videoId);
+        return next;
+      });
+    }
+  };
 
   // Open rows and their prompts, for these filters; new filters start over.
   const filtersKey = JSON.stringify([brandId, filters]);
@@ -320,15 +517,14 @@ export function YoutubeTab({
     );
   }
 
-  const { videos, pages } = youtube;
-  const viewButton = (value: YoutubeView, label: string) => (
+  const segmentButton = (picked: boolean, onClick: () => void, label: string) => (
     <button
       type="button"
-      onClick={() => onViewChange(value)}
-      aria-pressed={view === value}
+      onClick={onClick}
+      aria-pressed={picked}
       className={cn(
         'rounded px-2.5 py-1 transition-colors',
-        view === value
+        picked
           ? 'bg-muted font-medium text-foreground'
           : 'text-muted-foreground hover:text-foreground',
       )}
@@ -336,25 +532,75 @@ export function YoutubeTab({
       {label}
     </button>
   );
+  const viewButton = (value: YoutubeView, label: string) =>
+    segmentButton(view === value, () => onViewChange(value), label);
+  const sideButton = (value: YoutubeSide, label: string) =>
+    segmentButton(side === value, () => onSideChange(value), label);
+  const totals = youtubeSideTotals(allVideos);
+  const canEdit = !!own?.canEdit;
+  const emptySide = side === 'ours' ? t('oursEmpty') : side === 'others' ? t('othersEmpty') : null;
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-md border p-0.5 text-xs">
-          {viewButton('videos', t('videos'))}
-          {viewButton('pages', t('pages'))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-md border p-0.5 text-xs">
+            {viewButton('videos', t('videos'))}
+            {viewButton('pages', t('pages'))}
+          </div>
+          <div
+            className="inline-flex rounded-md border p-0.5 text-xs"
+            role="group"
+            aria-label={t('sideLabel')}
+          >
+            {sideButton('all', t('sideAll'))}
+            {sideButton('ours', t('sideOurs'))}
+            {sideButton('others', t('sideOthers'))}
+          </div>
         </div>
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          {t('summary', { videos: videos.length, pages: pages.length })}
-          <InfoTip label={tPage('howItWorks')} text={t('method')} />
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            {t('summary', { videos: youtube.videos.length, pages: youtube.pages.length })}
+            <InfoTip label={tPage('howItWorks')} text={t('method')} />
+          </p>
+          {own && <ChannelControl brandId={brandId} own={own} onOwnChange={onOwnChange} />}
+        </div>
       </div>
+
+      {youtube.videos.length > 0 && (
+        <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2" data-youtube-sides>
+          <div className="rounded-md border bg-card px-3 py-2">
+            <p className="font-medium">{t('oursTitle')}</p>
+            <p className="text-muted-foreground">
+              {t('sideTotals', {
+                videos: totals.ours.videos,
+                citations: totals.ours.citations,
+              })}
+            </p>
+          </div>
+          <div className="rounded-md border bg-card px-3 py-2">
+            <p className="font-medium">{t('othersTitle')}</p>
+            <p className="text-muted-foreground">
+              {t('sideTotals', {
+                videos: totals.others.videos,
+                citations: totals.others.citations,
+              })}
+            </p>
+          </div>
+        </div>
+      )}
 
       {view === 'videos' && videos.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <PlaySquare className="mb-3 h-8 w-8 text-muted-foreground/40" aria-hidden />
-          <p className="text-sm font-medium">{t('empty')}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{t('emptyBody')}</p>
+          <p className="text-sm font-medium">
+            {youtube.videos.length > 0 && emptySide ? emptySide : t('empty')}
+          </p>
+          {youtube.videos.length === 0 ? (
+            <p className="mt-1 text-xs text-muted-foreground">{t('emptyBody')}</p>
+          ) : side === 'ours' ? (
+            <p className="mt-1 text-xs text-muted-foreground">{t('oursEmptyBody')}</p>
+          ) : null}
         </div>
       ) : view === 'videos' ? (
         <>
@@ -379,6 +625,9 @@ export function YoutubeTab({
                   onToggle={() => toggle(video.videoId)}
                   read={reads[video.videoId]}
                   onRetry={() => readPrompts(video.videoId)}
+                  canEdit={canEdit}
+                  saving={savingIds.has(video.videoId)}
+                  onToggleOwn={() => void toggleOwn(video)}
                 />
               ))}
             </TableBody>
@@ -395,7 +644,9 @@ export function YoutubeTab({
       ) : pages.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <PlaySquare className="mb-3 h-8 w-8 text-muted-foreground/40" aria-hidden />
-          <p className="text-sm font-medium">{t('pagesEmpty')}</p>
+          <p className="text-sm font-medium">
+            {youtube.pages.length > 0 && emptySide ? emptySide : t('pagesEmpty')}
+          </p>
         </div>
       ) : (
         <PagesTable pages={pages} />

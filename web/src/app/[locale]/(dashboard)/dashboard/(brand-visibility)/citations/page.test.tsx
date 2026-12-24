@@ -42,7 +42,13 @@ const {
   getCitationPositionSummary,
   getTopics,
   getBrandPrompts,
+  getYoutubeOwnMarks,
+  setYoutubeVideoOwn,
+  saveYoutubeChannel,
 } = vi.hoisted(() => ({
+  getYoutubeOwnMarks: vi.fn(),
+  setYoutubeVideoOwn: vi.fn(async () => undefined),
+  saveYoutubeChannel: vi.fn(async (): Promise<string | null> => null),
   getCitationGoogleVsAi: vi.fn(),
   getCitationDecay: vi.fn(),
   getCitationSocial: vi.fn(),
@@ -78,7 +84,9 @@ vi.mock('@/lib/visibility-reads', () => ({
   getTopics,
   getBrandPrompts,
   getBrandFilterOptions,
+  getYoutubeOwnMarks,
 }));
+vi.mock('@/lib/actions/youtube-own', () => ({ setYoutubeVideoOwn, saveYoutubeChannel }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: () => ({ getActiveBrand: () => ({ id: 'b1', name: 'Acme', slug: 'acme' }) }),
 }));
@@ -345,6 +353,9 @@ beforeEach(() => {
   getCitationGaps.mockReset().mockResolvedValue(noGaps);
   getCitationOutreach.mockReset().mockResolvedValue(outreachList);
   getCitationYoutube.mockReset().mockResolvedValue(youtubeList);
+  getYoutubeOwnMarks.mockReset().mockResolvedValue({ handle: null, videoIds: [], canEdit: true });
+  setYoutubeVideoOwn.mockClear();
+  saveYoutubeChannel.mockClear();
   getCitationDecay.mockReset().mockResolvedValue(decayList);
   getCitationDecayDetail.mockReset().mockResolvedValue(decayDetail);
   getCitationGoogleVsAi.mockReset().mockResolvedValue(googleVsAiList);
@@ -1172,6 +1183,80 @@ describe('CitationsPage: YouTube', () => {
     expect(container.textContent).toContain('@acme');
     expect(unnamedControls(container)).toEqual([]);
     expect(emptyHeaders(container)).toEqual([]);
+  });
+
+  it('marks a video as ours, splits Ours and Others, and counts our channel', async () => {
+    const OTHER = 'aaaaaaaaaaa';
+    const CHANNEL_VIDEO = 'bbbbbbbbbbb';
+    const base = youtubeList.videos[0];
+    getCitationYoutube.mockResolvedValue({
+      ...youtubeList,
+      videos: [
+        base,
+        {
+          ...base,
+          videoId: OTHER,
+          url: `https://www.youtube.com/watch?v=${OTHER}`,
+          title: 'Rival review',
+          citations: 5,
+          urls: [`https://youtu.be/${OTHER}`],
+        },
+        {
+          ...base,
+          videoId: CHANNEL_VIDEO,
+          url: `https://www.youtube.com/watch?v=${CHANNEL_VIDEO}`,
+          title: 'Acme unboxing',
+          citations: 3,
+          urls: [`https://www.youtube.com/watch?v=${CHANNEL_VIDEO}&ab_channel=Acme`],
+        },
+      ],
+    });
+    getYoutubeOwnMarks.mockResolvedValue({ handle: '@acme', videoIds: [], canEdit: true });
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    await act(async () => tab().click());
+    expect(getYoutubeOwnMarks).toHaveBeenCalledWith('b1');
+    const rowOf = (id: string) => container.querySelector(`[data-youtube-video="${id}"]`);
+    const ids = () =>
+      [...container.querySelectorAll<HTMLElement>('[data-youtube-video]')].map(
+        (el) => el.dataset.youtubeVideo,
+      );
+
+    // The channel's video is ours by its address, with no mark to take off.
+    expect(rowOf(CHANNEL_VIDEO)!.textContent).toContain('Ours');
+    expect(rowOf(CHANNEL_VIDEO)!.querySelector('[data-youtube-mark]')).toBeNull();
+    expect(container.querySelector('[data-youtube-sides]')!.textContent).toContain(
+      '1 video · 3 citations',
+    );
+    expect(container.textContent).toContain('Channel: @acme');
+
+    await act(async () =>
+      rowOf(VIDEO)!.querySelector<HTMLButtonElement>('[data-youtube-mark]')!.click(),
+    );
+    expect(setYoutubeVideoOwn).toHaveBeenCalledWith({ brandId: 'b1', videoId: VIDEO, own: true });
+    expect(rowOf(VIDEO)!.textContent).toContain('Unmark');
+
+    await act(async () => button('Ours')!.click());
+    expect(ids()).toEqual([VIDEO, CHANNEL_VIDEO]);
+    await act(async () => button('Others')!.click());
+    expect(ids()).toEqual([OTHER]);
+
+    await act(async () => button('Channels & pages')!.click());
+    expect(container.textContent).toContain('Nothing from other channels for these filters');
+    await act(async () => button('Ours')!.click());
+    expect(container.textContent).toContain('@acme');
+    expect(unnamedControls(container)).toEqual([]);
+  });
+
+  it('shows no mark buttons to a member who cannot edit', async () => {
+    getYoutubeOwnMarks.mockResolvedValue({ handle: null, videoIds: [VIDEO], canEdit: false });
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    await act(async () => tab().click());
+    const row = container.querySelector(`[data-youtube-video="${VIDEO}"]`)!;
+    expect(row.textContent).toContain('Ours');
+    expect(container.querySelector('[data-youtube-mark]')).toBeNull();
+    expect(container.textContent).not.toContain('Add your channel');
   });
 
   it('says a failed read with Retry, and reads it again', async () => {
