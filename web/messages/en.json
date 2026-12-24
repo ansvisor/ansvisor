@@ -14626,11 +14626,13 @@
           "categories": {
             "you": "yours",
             "competitor": "competitor",
+            "news": "news site",
             "editorial": "publication",
             "forum": "forum",
             "social": "social",
             "review": "review site",
             "institutional": "institution",
+            "corporate": "company site",
             "other": "other"
           }
         },
@@ -21223,7 +21225,7 @@
       },
       "about": {
         "yours": "Your own site and its subdomains.",
-        "earned": "Independent publications, review sites, institutions and other sites.",
+        "earned": "News sites, independent publications, review sites, institutions, other companies' sites and the rest.",
         "social": "Conversations on forums, communities and social networks.",
         "competitor": "Your competitors' own sites.",
         "gap": "Sites that cite your competitors and never you. Start here."
@@ -21312,11 +21314,13 @@
     "categories": {
       "you": "You",
       "competitor": "Competitor",
+      "news": "News",
       "editorial": "Editorial",
       "forum": "Forum",
       "social": "Social",
       "review": "Review",
       "institutional": "Institutional",
+      "corporate": "Corporate",
       "other": "Other"
     },
     "page": {
@@ -23734,6 +23738,10 @@
           "name": "Visibility score alert",
           "description": "The brand's Visibility score fell below the line its Admins and Managers set. Once per fall."
         },
+        "change_alerts": {
+          "name": "Change alerts",
+          "description": "A brand's or a competitor's numbers moved sharply on an AI platform, held over several days. At most one a day."
+        },
         "monthly_summary": {
           "name": "Monthly summary",
           "description": "Last month on one screen: visibility, rank among rivals, AI visits and revenue, proven changes and the next goal. On the 1st of each month."
@@ -23852,6 +23860,47 @@
         "below": "Checked {checked}: score {score}, below the line. The e-mail goes at the next daily check.",
         "alerted": "E-mail sent {sent}. No other while the score stays below {threshold}; the alert is armed again once it's back."
       }
+    },
+    "changeAlerts": {
+      "title": "Change alerts",
+      "editors": "Admins and Managers",
+      "new": "New",
+      "description": "Hear when a brand's or a competitor's numbers move sharply on an AI platform. Checked once a day after the brand's last run: the last 3 and 7 days against the 28 days before, so one odd day never alerts.",
+      "infoLabel": "How changes are found",
+      "info": "Each AI platform is compared on its own. A change is told once; the same move isn't told again for 7 days. A window with too few answers isn't compared.",
+      "competitorsTracked": "{count, plural, =0 {No competitors tracked} one {# competitor tracked} other {# competitors tracked}}",
+      "toggle": "Change alerts for {brand}",
+      "on": "On",
+      "off": "Off",
+      "offNote": "This brand isn't checked while change alerts are off.",
+      "metrics": {
+        "visibility": { "name": "Visibility score", "note": "Brand and competitors" },
+        "share_of_voice": { "name": "Share of voice", "note": "Brand and competitors" },
+        "negative_sentiment": {
+          "name": "Negative sentiment",
+          "note": "Share of answers naming you"
+        },
+        "average_position": { "name": "Average position", "note": "Brand only" },
+        "citation_share": { "name": "Citation share", "note": "Brand and competitors" }
+      },
+      "movesBy": "moves by",
+      "points": "pts",
+      "places": "places",
+      "competitors": "Watch competitors too",
+      "competitorsNote": "Visibility score, share of voice and citation share of the {count, plural, =0 {competitors} one {# competitor} other {# competitors}} you track.",
+      "minAnswersBefore": "Compare only on at least",
+      "minAnswersAfter": "answers per platform, on each side",
+      "notChecked": "Checked once a day after the brand's last run, from the next check.",
+      "checked": "Last checked {day}",
+      "recent": "{count, plural, =0 {no changes in the last 7 days} one {# change in the last 7 days} other {# changes in the last 7 days}}",
+      "reset": "Reset to defaults",
+      "save": "Save",
+      "saved": "Change alerts saved for {brand}",
+      "saveFailed": "Could not save the change alerts. Please try again.",
+      "loadFailed": "Could not load the change alerts.",
+      "invalid": "Enter a number above 0 with one decimal at most (up to 100 points or 20 places), or leave it empty to turn the metric off, and 10 to 100,000 answers.",
+      "noBrands": "Add a brand to set change alerts for it.",
+      "who": "Who hears it: the brand's people who keep <b>Change alerts</b> on under Your e-mails, at most one e-mail a day per brand."
     },
     "outsideEmails": {
       "title": "Send to people outside the workspace",

@@ -1090,11 +1090,13 @@ components:
         [
           you,
           competitor,
+          news,
           forum,
           social,
           review,
           institutional,
           editorial,
+          corporate,
           other,
         ]
       description: "`you` is the brand's own domain."

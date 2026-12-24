@@ -2408,8 +2408,8 @@ export async function getCompetitorComparisonFor(
 /**
  * Scope a citations query by the source category each URL is classified into
  * (#297). `owned` = the brand's own domains (`you`), `competitor` = a tracked
- * competitor domain, `external` = everything else (editorial / forum / social /
- * review / institutional / other), `all` = no filter (default, current output).
+ * competitor domain, `external` = everything else (news / editorial / forum /
+ * social / review / institutional / corporate / other), `all` = no filter (default, current output).
  */
 export type CitationSourceFilter = 'all' | 'owned' | 'competitor' | 'external';
 
