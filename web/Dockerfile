@@ -20,6 +20,10 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# The runner stage below copies .next/standalone, which next.config.ts only
+# writes when this is set.
+ENV NEXT_OUTPUT=standalone
+
 # Next.js inlines NEXT_PUBLIC_* values into the browser bundle at build time.
 # Hosts that build the image themselves (Render, Railway) pass service env
 # vars as build args, so accept them here. Empty args are dropped so a
