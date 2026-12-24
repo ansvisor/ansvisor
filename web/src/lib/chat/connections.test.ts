@@ -76,6 +76,7 @@ describe('connectionRecords', () => {
     expect(byKey(records, 'squarespace')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'opencart')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'trendyol')).toMatchObject({ status: 'not_connected' });
+    expect(byKey(records, 'hepsiburada')).toMatchObject({ status: 'not_connected' });
     expect(
       byKey(
         connectionRecords({ rows: NO_CONNECTION_ROWS, merchantCenterOffered: true }),
@@ -191,6 +192,11 @@ describe('connectionRecords', () => {
           { kind: 'squarespace', last_status: 'ok', account: 'studio.acme.com' },
           { kind: 'opencart', last_status: 'ok', account: 'store.acme.com' },
           { kind: 'trendyol', last_status: 'ok', account: '123456' },
+          {
+            kind: 'hepsiburada',
+            last_status: 'ok',
+            account: '1a2b3c4d-0000-4000-8000-00000000abcd',
+          },
         ],
       },
       names: new Map([['u1', 'Sam Lee']]),
@@ -252,6 +258,14 @@ describe('connectionRecords', () => {
       uses: ['/shopping', '/feed-advisor'],
     });
     expect(connectionToolName('trendyol')).toBe('Trendyol');
+    expect(byKey(records, 'hepsiburada')).toMatchObject({
+      status: 'connected',
+      account: '1a2b3c4d-0000-4000-8000-00000000abcd',
+      access: 'read_only',
+      settingsHref: '/dashboard/settings/integrations#product-catalog',
+      uses: ['/shopping', '/feed-advisor'],
+    });
+    expect(connectionToolName('hepsiburada')).toBe('Hepsiburada');
     // A failed sign-in counts as connected nowhere: Merchant Center shows once the brand has it.
     expect(byKey(records, 'merchant_center')).toBeUndefined();
   });

@@ -42,6 +42,7 @@ const LIVE = [
   'squarespace',
   'opencart',
   'trendyol',
+  'hepsiburada',
   'looker-studio',
   'mcp',
   'dataforseo',

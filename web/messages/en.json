@@ -25867,7 +25867,6 @@
           "ebay": "Inventory and orders.",
           "walmart": "Marketplace items and orders.",
           "etsy": "Listings and receipts.",
-          "hepsiburada": "Products and orders.",
           "ghost": "Send to CMS as draft posts.",
           "contentful": "Send to CMS as draft entries.",
           "strapi": "Send to CMS as draft entries.",
@@ -27380,6 +27379,10 @@
       "trendyol": {
         "name": "Trendyol",
         "description": "Your Trendyol products and order totals, read with your seller API key."
+      },
+      "hepsiburada": {
+        "name": "Hepsiburada",
+        "description": "Your Hepsiburada listings and order totals, read with your service key."
       },
       "product_feed": {
         "name": "Product feed or file",
