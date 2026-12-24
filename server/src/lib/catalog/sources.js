@@ -10,7 +10,7 @@ import { logger } from '../logger.js';
 import { PlanLimitError, getCatalogProductCap } from '../plan-guard.js';
 import { queueShoppingCheck } from '../shopping-check.js';
 import { notifyChatAgentsOfCatalogSync } from '../chat-agents.js';
-import { CredentialsKeyError, readCredentials } from './credentials.js';
+import { CredentialsKeyError, readCredentials, saveCredentials } from './credentials.js';
 import { saveItemIssues } from './issues.js';
 import { brandSignIn, signInRequest as workspaceSignIn } from './sign-in.js';
 import { syncCatalog } from './sync.js';
@@ -105,7 +105,10 @@ export function failureOf(err, connector = null) {
     if (err.code === 'auth') {
       return {
         status: 'auth_failed',
-        error: 'The store refused the saved sign-in. Update it in Settings › Integrations.',
+        // A store connected over OAuth (Shopify) is reconnected, not typed again.
+        error:
+          connector?.refusedWords ??
+          'The store refused the saved sign-in. Update it in Settings › Integrations.',
       };
     }
     return {
@@ -477,7 +480,17 @@ async function syncOnce(
         // Every call the read makes stops at its deadline.
         storeRequest = withDeadline(request, readMs);
         if (!credentials) outcome = NO_SIGN_IN;
-        else parsed = await connector.readCatalog(source, { request: storeRequest, credentials });
+        else {
+          parsed = await connector.readCatalog(source, {
+            request: storeRequest,
+            credentials,
+            // A grant that rotates (Shopify's) keeps its new pair at once.
+            saveCredentials: async (next) => {
+              await saveCredentials(source.id, next, { db });
+              credentials = next;
+            },
+          });
+        }
       } else {
         parsed = await connector.readCatalog(source, { fetch, request });
       }

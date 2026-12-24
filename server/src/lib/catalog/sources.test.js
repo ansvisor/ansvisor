@@ -291,6 +291,7 @@ describe('syncSource for a store (00282)', () => {
     expect(acme.readCatalog).toHaveBeenCalledWith(store, {
       request: expect.any(Function),
       credentials: { apiKey: KEY },
+      saveCredentials: expect.any(Function),
     });
     // Every call the read makes carries its deadline.
     expect(request).toHaveBeenCalledWith('https://shop.example/api/products', {
