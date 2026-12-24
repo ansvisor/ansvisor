@@ -4,8 +4,8 @@ route: /dashboard/shopping
 keywords: [product visibility, ai shelf, shopping, products tab, shelf share, readiness, categories, shopping cards, chatgpt shopping]
 synonyms: [which of my products AI recommends, AI shopping results, products in AI answers, shopping visibility, product shelf, online store visibility]
 plan: growth
-updated: 2026-12-04
-last_checked: 2026-12-04
+updated: 2026-12-24
+last_checked: 2026-12-24
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -28,6 +28,10 @@ A second row of tabs holds its views, as on the Mentions tab:
 - **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.
 - **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.
 - **Competitors**: your competitors' products in AI answers.
+
+## Colors listed separately
+
+On **Readiness**, **Colors and models listed separately** shows when one product in your catalog lists several colors in one item, such as "Red, Blue, Green". It names one such product and counts them all. Google's product data asks for each color as its own item, so give each color its own item in your feed, under the product's shared item group, with its sizes kept inside it. A color written with a slash, such as "Black/White", is read as one multicolored product, not as a list. The check counts as a warning in your score, and doesn't show when no item lists several colors. Ansvisor doesn't change your feed or store for you.
 
 ## Reading a shelf
 

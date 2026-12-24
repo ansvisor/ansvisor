@@ -8,12 +8,12 @@ import {
   type CatalogSourceKind,
   type CatalogSyncStatus,
 } from '@/lib/catalog';
-import type { CatalogProductRow } from '@/lib/shopping/products';
+import { listedColors, type CatalogProductRow } from '@/lib/shopping/products';
 
 /**
  * A brand's catalog as Product Visibility reads it (#1263, 00278): its live
  * products with their variants' stock, price and GTIN, first photo and
- * category, in `.range()` pages. Through the client given: the member's
+ * category, and the colors one item lists, in `.range()` pages. Through the client given: the member's
  * session for Product Visibility, the service role for the MCP's
  * list_catalog_products once the brand is the key's.
  */
@@ -113,12 +113,13 @@ export async function readCatalogProducts(
       sale_price: number | null;
       currency: string | null;
       availability: string | null;
+      attributes: Record<string, unknown> | null;
     }>(
       'product_id',
       () =>
         supabase
           .from('catalog_variants')
-          .select('product_id, gtin, price, sale_price, currency, availability')
+          .select('product_id, gtin, price, sale_price, currency, availability, attributes')
           .eq('brand_id', brandId)
           .is('removed_at', null)
           .order('id'),
@@ -176,6 +177,9 @@ export async function readCatalogProducts(
       .map((v) => ({ price: v.sale_price ?? v.price, currency: v.currency }))
       .filter((v): v is { price: number; currency: string | null } => v.price !== null)
       .sort((a, b) => a.price - b.price);
+    const colorsInOneItem = own
+      .map((v) => listedColors(v.attributes?.color))
+      .find((colors) => colors.length > 1);
     return {
       id: p.id,
       title: p.title,
@@ -195,6 +199,7 @@ export async function readCatalogProducts(
       ),
       inStock: stocked.length > 0,
       hasGtin: own.some((v) => !!v.gtin),
+      ...(colorsInOneItem ? { colorsInOneItem } : {}),
     };
   });
 }

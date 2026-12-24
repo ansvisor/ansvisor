@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   inView,
+  listedColors,
   productRows,
   readiness,
   readinessPoints,
@@ -217,5 +218,13 @@ describe('wrongPrice', () => {
       [],
     );
     expect(own.wrongPrice).toEqual({ seen: 149, currency: 'USD', platform: 'copilot-web' });
+  });
+});
+
+describe('listedColors', () => {
+  it('splits a list of colors, not one multicolored product', () => {
+    expect(listedColors('Red, Blue; Green|red')).toEqual(['Red', 'Blue', 'Green']);
+    expect(listedColors('Black/White')).toEqual(['Black/White']);
+    expect(listedColors(undefined)).toEqual([]);
   });
 });
