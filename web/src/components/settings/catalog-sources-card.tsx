@@ -205,6 +205,14 @@ export function CatalogSourcesCard({
   }, [current, onSources]);
   const sources = current?.sources ?? null;
   const failed = current !== null && current.sources === null;
+  // A feed or file next to Shopify (#1266): the same store's products would be
+  // counted twice, so the card says so and offers to remove it (never on its own).
+  const shopifyOpen =
+    connecting !== null && stores?.connectors.find((c) => c.kind === connecting)?.oauth === true;
+  const twiceRead =
+    sources && (shopifyOpen || sources.some((source) => source.kind === 'shopify'))
+      ? sources.filter((source) => source.kind === 'feed_url' || source.kind === 'upload')
+      : [];
   const now = current?.at ?? new Date();
 
   // The reads this browser started and waits for (lib/catalog-reads): a feed
@@ -565,6 +573,39 @@ export function CatalogSourcesCard({
                 })}
               </ul>
             )}
+
+            {twiceRead.map((source) => (
+              <div
+                key={`twice-${source.id}`}
+                role="note"
+                className="flex flex-wrap items-center gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+              >
+                <span className="min-w-0 flex-1">
+                  {t('stores.shopify.twice', {
+                    source:
+                      source.kind === 'upload'
+                        ? t('stores.shopify.file')
+                        : t('stores.shopify.feed'),
+                  })}
+                </span>
+                {canManage && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={busy !== null}
+                    onClick={guard(() => void remove(source), {
+                      action: tActions('removeCatalogSources'),
+                    })}
+                  >
+                    {busy === source.id && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+                    {source.kind === 'upload'
+                      ? t('stores.shopify.removeFile')
+                      : t('stores.shopify.removeFeed')}
+                  </Button>
+                )}
+              </div>
+            ))}
 
             {canManage ? (
               <div className="space-y-2">
