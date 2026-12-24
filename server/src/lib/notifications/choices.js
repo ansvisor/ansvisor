@@ -29,15 +29,18 @@ export const KIND_DEFAULTS = Object.freeze({
   ai_usage: 'on',
   trial_tips: 'on',
   monthly_summary: 'off',
+  // A brand's or a competitor's sharp change (00691, change-alerts-send.js).
+  change_alerts: 'off',
 });
 
 /**
  * A kind whose default depends on the person's role, as the web page's
- * `adminFallback` gives it: the monthly summary is on for Admins (and so
- * Owners), off for the rest, until they choose.
+ * `adminFallback` gives it: the monthly summary and change alerts are on for
+ * Admins (and so Owners), off for the rest, until they choose.
  */
 export const ADMIN_DEFAULTS = Object.freeze({
   monthly_summary: 'on',
+  change_alerts: 'on',
 });
 
 /** A database without 00554 yet: nobody has saved, everyone has the default. */

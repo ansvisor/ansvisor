@@ -4,7 +4,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * A tiny database: each table answers from db.tables, every call is kept in
  * db.calls, the claim (an update with .or) succeeds while db.claimable.
  */
-const db = vi.hoisted(() => ({ tables: {}, calls: [], claimable: true, rpc: [] }));
+const db = vi.hoisted(() => ({
+  tables: {},
+  calls: [],
+  claimable: true,
+  upsertable: true,
+  rpc: [],
+}));
 vi.mock('../../config/supabase.js', () => ({
   default: {
     rpc: (name, args) => {
@@ -21,6 +27,12 @@ vi.mock('../../config/supabase.js', () => ({
           call.rows = rows;
           return chain;
         },
+        upsert: (row, options) => {
+          call.op = 'upsert';
+          call.row = row;
+          call.options = options;
+          return chain;
+        },
         update: (patch) => {
           call.op = 'update';
           call.patch = patch;
@@ -31,9 +43,17 @@ vi.mock('../../config/supabase.js', () => ({
         gt: (c, v) => (call.filters.push(['gt', c, v]), chain),
         lt: (c, v) => (call.filters.push(['lt', c, v]), chain),
         or: (v) => (call.filters.push(['or', v]), chain),
+        order: () => chain,
+        range: () => chain,
         then: (resolve) => {
           if (call.op === 'insert') {
             return resolve({ data: call.rows.map((_, i) => ({ id: `a${i}` })), error: null });
+          }
+          if (call.op === 'upsert') {
+            return resolve({
+              data: db.upsertable ? [{ brand_id: call.row.brand_id }] : [],
+              error: null,
+            });
           }
           if (call.op === 'update' && call.filters.some(([k]) => k === 'or')) {
             return resolve({ data: db.claimable ? [{ brand_id: 'b1' }] : [], error: null });
@@ -63,9 +83,39 @@ vi.mock('../webhook-dispatch.js', () => ({
     return { sent: webhook.sent, failed: 0 };
   },
 }));
-vi.mock('./choices.js', () => ({ activeOrgIds: async (ids) => new Set(ids) }));
+const orgs = vi.hoisted(() => ({ calls: [], audience: new Map() }));
+vi.mock('./choices.js', () => ({
+  activeOrgIds: async (ids, options) => {
+    orgs.calls.push(options);
+    return new Set(ids);
+  },
+  brandAudience: async () => orgs.audience,
+  choosing: (audience, frequency) =>
+    [...audience].filter(([, c]) => c === frequency).map(([id]) => id),
+}));
+const mail = vi.hoisted(() => ({ sent: [], claimed: new Set() }));
+vi.mock('../email.js', () => ({
+  sendEmail: async (message) => {
+    mail.sent.push(message);
+    return true;
+  },
+}));
+vi.mock('../pulse/audience.js', () => ({ emailsOf: async ([id]) => [`${id}@example.com`] }));
+vi.mock('../i18n.js', async (original) => ({
+  ...(await original()),
+  uiLanguagesOf: async (ids) => new Map(ids.map((id) => [id, 'en'])),
+}));
+vi.mock('./sends.js', () => ({
+  claimSend: async ({ userId, subject }) => {
+    const key = `${userId}|${subject}`;
+    if (mail.claimed.has(key)) return false;
+    mail.claimed.add(key);
+    return true;
+  },
+  markSent: async () => {},
+}));
 
-const { runChangeAlerts } = await import('./change-alerts-send.js');
+const { runChangeAlerts, settingsOf } = await import('./change-alerts-send.js');
 
 const settingsRow = {
   brand_id: 'b1',
@@ -79,15 +129,16 @@ const settingsRow = {
   competitors: true,
   min_answers: 30,
   last_checked_day: '2026-12-23',
-  brands: {
-    id: 'b1',
-    name: 'Brand',
-    organization_id: 'o1',
-    is_demo: false,
-    is_active: true,
-    tracking_time_zone: null,
-    sentiment_enabled: true,
-  },
+};
+
+const brand = {
+  id: 'b1',
+  name: 'Brand',
+  organization_id: 'o1',
+  is_demo: false,
+  is_active: true,
+  tracking_time_zone: null,
+  sentiment_enabled: true,
 };
 
 const sums = (dayNegative) =>
@@ -113,7 +164,9 @@ const NOW = new Date('2026-12-24T10:00:00Z');
 beforeEach(() => {
   db.calls = [];
   db.claimable = true;
+  db.upsertable = true;
   db.tables = {
+    brands: [brand],
     brand_change_alert_settings: [settingsRow],
     organizations: [{ id: 'o1', plan: 'enterprise', subscription_status: 'active' }],
     competitors: [],
@@ -122,12 +175,22 @@ beforeEach(() => {
   db.rpc = sums(30);
   webhook.calls = [];
   webhook.sent = 1;
+  orgs.calls = [];
+  orgs.audience = new Map([
+    ['u1', 'on'],
+    ['u2', 'off'],
+  ]);
+  mail.sent = [];
+  mail.claimed = new Set();
+  process.env.RESEND_API_KEY = 're_test';
+  process.env.RESEND_FROM_EMAIL = 'alerts@example.com';
 });
 
 describe('runChangeAlerts', () => {
   it('claims the brand’s day, keeps the change and sends its webhook', async () => {
     const result = await runChangeAlerts(NOW);
-    expect(result).toEqual({ brands: 1, checked: 1, changes: 1, webhooks: 1 });
+    expect(result).toEqual({ brands: 1, checked: 1, changes: 1, emails: 1, webhooks: 1 });
+    expect(orgs.calls).toEqual([{ paidOnly: true }]);
     const claim = db.calls.find((c) => c.op === 'update' && c.patch.last_checked_day);
     expect(claim.patch).toEqual({ last_checked_day: '2026-12-24' });
     expect(claim.filters).toContainEqual(['eq', 'organization_id', 'o1']);
@@ -173,8 +236,17 @@ describe('runChangeAlerts', () => {
     expect(webhook.calls).toEqual([]);
   });
 
-  it('leaves notified_at empty when no webhook took it', async () => {
+  it('e-mails only the people who keep Change alerts on', async () => {
+    await runChangeAlerts(NOW);
+    expect(mail.sent).toHaveLength(1);
+    expect(mail.sent[0].to).toEqual(['u1@example.com']);
+    expect(mail.sent[0].subject).toBe('Brand: 1 sharp change in AI answers');
+    expect(mail.sent[0].html).toContain('negative sentiment rose 50 pts, 10% → 60%');
+  });
+
+  it('leaves notified_at empty when neither an e-mail nor a webhook went', async () => {
     webhook.sent = 0;
+    orgs.audience = new Map([['u1', 'off']]);
     await runChangeAlerts(NOW);
     expect(db.calls.some((c) => c.op === 'update' && c.patch.notified_at)).toBe(false);
   });
@@ -182,6 +254,48 @@ describe('runChangeAlerts', () => {
   it('skips a brand already checked today', async () => {
     db.tables.brand_change_alert_settings = [{ ...settingsRow, last_checked_day: '2026-12-24' }];
     const result = await runChangeAlerts(NOW);
-    expect(result).toEqual({ brands: 1, checked: 0, changes: 0, webhooks: 0 });
+    expect(result).toEqual({ brands: 1, checked: 0, changes: 0, emails: 0, webhooks: 0 });
+  });
+
+  it('checks a brand with no settings row with the defaults, claiming a new row', async () => {
+    db.tables.brand_change_alert_settings = [];
+    const result = await runChangeAlerts(NOW);
+    expect(result).toMatchObject({ checked: 1, changes: 1 });
+    const claim = db.calls.find((c) => c.op === 'upsert');
+    expect(claim.row).toEqual({
+      brand_id: 'b1',
+      organization_id: 'o1',
+      last_checked_day: '2026-12-24',
+    });
+    expect(claim.options).toEqual({ onConflict: 'brand_id', ignoreDuplicates: true });
+  });
+
+  it('skips a brand an Admin turned off', async () => {
+    db.tables.brand_change_alert_settings = [{ ...settingsRow, enabled: false }];
+    const result = await runChangeAlerts(NOW);
+    expect(result.brands).toBe(0);
+    expect(db.calls.some((c) => c.op === 'rpc')).toBe(false);
+  });
+});
+
+describe('settingsOf', () => {
+  it('gives a brand with no row the defaults and drops a row of another workspace', () => {
+    const other = { ...brand, id: 'b2', organization_id: 'o2' };
+    const rows = settingsOf(
+      [brand, other],
+      [{ ...settingsRow, brand_id: 'b2', organization_id: 'o9' }],
+    );
+    expect(rows).toEqual([
+      expect.objectContaining({
+        brand_id: 'b1',
+        organization_id: 'o1',
+        enabled: true,
+        visibility_points: 10,
+        min_answers: 30,
+        last_checked_day: null,
+        saved: false,
+        brands: brand,
+      }),
+    ]);
   });
 });

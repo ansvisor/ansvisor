@@ -46,6 +46,7 @@ export const NOTIFICATION_KINDS = [
   'ai_usage',
   'trial_tips',
   'monthly_summary',
+  'change_alerts',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -91,6 +92,19 @@ export const NOTIFICATION_KIND_SPECS: readonly NotificationKindSpec[] = [
     options: ['on', 'off'],
     labels: 'onoff',
     fallback: 'on',
+    brandScoped: true,
+    comingSoon: false,
+  },
+  {
+    // A brand's or a competitor's sharp change, held over 3 or 7 days (00691,
+    // Change alerts; server notifications/change-alerts-send.js). At most
+    // one a day per brand. On for Admins, off for others.
+    kind: 'change_alerts',
+    group: 'visibility',
+    options: ['on', 'off'],
+    labels: 'onoff',
+    fallback: 'off',
+    adminFallback: 'on',
     brandScoped: true,
     comingSoon: false,
   },
