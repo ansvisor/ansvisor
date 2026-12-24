@@ -20,8 +20,8 @@
  *     (WAREHOUSE_EXPORT_BQ_JOB_PROJECT, or the key's own project), where
  *     our service account has BigQuery Job User; the customer's grant is on
  *     the dataset only.
- *   - New columns are only ever added at the end of a table (tables.patch),
- *     never changed or removed.
+ *   - New columns are only ever added at the end of a table, or of a
+ *     record's fields (tables.patch), never changed or removed.
  *
  * Plain HTTPS with the hand-made Google sign-in of bucket-gcs.js, no SDK.
  */
@@ -88,6 +88,9 @@ export const ANSWERS_SCHEMA = [
       { name: 'mention_count', type: 'INT64' },
       { name: 'citation_count', type: 'INT64' },
       { name: 'position', type: 'INT64' },
+      // 00688: how the answer treats it; null when the analysis didn't read it.
+      { name: 'sentiment', type: 'STRING' },
+      { name: 'sentiment_reason', type: 'STRING' },
     ],
   },
   {
@@ -229,6 +232,26 @@ export const datasetIsWorkspaces = (labels, organizationId) =>
   labels[WORKSPACE_LABEL] === String(organizationId).toLowerCase();
 
 /**
+ * The table's fields with the ones it lacks added at the end, a record's
+ * own fields too (the competitors' sentiment, 00688), every field it has
+ * kept as it is. Null when nothing is missing.
+ */
+export function withMissingFields(have, want) {
+  let changed = false;
+  const fields = have.map((field) => {
+    const wanted = want.find((f) => f.name === field.name);
+    if (field.type !== 'RECORD' || !wanted?.fields) return field;
+    const inner = withMissingFields(field.fields ?? [], wanted.fields);
+    if (!inner) return field;
+    changed = true;
+    return { ...field, fields: inner };
+  });
+  const names = new Set(have.map((f) => f.name));
+  const missing = want.filter((f) => !names.has(f.name));
+  return changed || missing.length ? [...fields, ...missing] : null;
+}
+
+/**
  * Create a table when it's missing, or add the columns it lacks at its end.
  * Partitioned by day and clustered by brand, so a brand's day is read (and
  * deleted) without the rest.
@@ -273,17 +296,14 @@ export async function ensureTable(conn, table, deps = {}) {
     }
     return;
   }
-  const have = new Set((existing.schema?.fields ?? []).map((f) => f.name));
-  const missing = table.schema.filter((f) => !have.has(f.name));
-  if (missing.length === 0) return;
+  const fields = withMissingFields(existing.schema?.fields ?? [], table.schema);
+  if (!fields) return;
   await bqCall(
     url,
     {
       method: 'PATCH',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        schema: { fields: [...(existing.schema?.fields ?? []), ...missing] },
-      }),
+      body: JSON.stringify({ schema: { fields } }),
     },
     deps,
     accessError,

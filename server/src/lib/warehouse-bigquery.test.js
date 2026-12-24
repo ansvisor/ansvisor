@@ -10,6 +10,7 @@ import {
   datasetIsWorkspaces,
   ensureTable,
   jobProjectOf,
+  withMissingFields,
   prepareDataset,
   waitForJob,
   writeBrandDayBigQuery,
@@ -186,6 +187,38 @@ describe('prepareDataset', () => {
 });
 
 describe('ensureTable', () => {
+  it('adds the fields a record lacks, as a table made before 00688 has the competitors', async () => {
+    const competitors = ANSWERS_SCHEMA.find((f) => f.name === 'competitors');
+    const old = ANSWERS_SCHEMA.map((f) =>
+      f === competitors
+        ? { ...f, fields: f.fields.filter((c) => !c.name.startsWith('sentiment')) }
+        : f,
+    );
+    const fake = fakeBigQuery({ tables: { answers: { schema: { fields: old } } } });
+    await ensureTable(CONN, { id: 'answers', schema: ANSWERS_SCHEMA }, deps(fake));
+    const patch = fake.calls.find((c) => c.method === 'PATCH');
+    const fields = JSON.parse(patch.body).schema.fields;
+    expect(fields.map((f) => f.name)).toEqual(ANSWERS_SCHEMA.map((f) => f.name));
+    expect(fields.find((f) => f.name === 'competitors').fields.map((c) => c.name)).toEqual([
+      'competitor_id',
+      'name',
+      'mention_count',
+      'citation_count',
+      'position',
+      'sentiment',
+      'sentiment_reason',
+    ]);
+  });
+
+  it('keeps a field the table has as it is, even one we no longer list', () => {
+    const have = [{ name: 'extra', type: 'STRING', description: 'theirs' }];
+    expect(withMissingFields(have, [])).toBeNull();
+    expect(withMissingFields(have, [{ name: 'day', type: 'DATE' }])).toEqual([
+      ...have,
+      { name: 'day', type: 'DATE' },
+    ]);
+  });
+
   it('adds the columns a table lacks at its end, and changes none', async () => {
     const old = SUMMARY_SCHEMA.slice(0, -1);
     const fake = fakeBigQuery({ tables: { summary: { schema: { fields: old } } } });
@@ -204,7 +237,12 @@ describe('ensureTable', () => {
 describe('schemas', () => {
   it('hold every column of the bucket files', () => {
     const names = (s) => s.map((f) => f.name);
-    const csvOnly = ['competitor_positions', 'citation_urls', 'fan_out_queries'];
+    const csvOnly = [
+      'competitor_positions',
+      'competitor_sentiments',
+      'citation_urls',
+      'fan_out_queries',
+    ];
     for (const h of ANSWER_CSV_HEADERS.filter((h) => !csvOnly.includes(h))) {
       expect(names(ANSWERS_SCHEMA)).toContain(h);
     }

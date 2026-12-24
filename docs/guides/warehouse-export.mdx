@@ -98,4 +98,4 @@ FROM `{project}.{dataset}.answers`
 WHERE day = '2026-12-17' AND brand_id = '{brand id}'
 ```
 
-Each morning each brand's day is replaced in place: its rows for the day are deleted, then loaded again, so a day loaded twice holds its rows once. New columns are only ever added at the end. The same 30-day history, 7-day catch-up and **Write a past day…** apply; on BigQuery a past day is always replaced. Ansvisor never deletes the tables; disconnecting stops new loads.
+Each morning each brand's day is replaced in place: its rows for the day are deleted, then loaded again, so a day loaded twice holds its rows once. New columns, and new fields of a record such as `competitors`' `sentiment`, are only ever added at the end. The same 30-day history, 7-day catch-up and **Write a past day…** apply; on BigQuery a past day is always replaced. Ansvisor never deletes the tables; disconnecting stops new loads.
