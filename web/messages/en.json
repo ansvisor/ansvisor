@@ -23299,7 +23299,8 @@
         "prompt": "Prompts",
         "cms": "CMS",
         "data": "Data export",
-        "stream": "SIEM stream"
+        "stream": "SIEM stream",
+        "security": "Security"
       },
       "columns": {
         "when": "When",
@@ -23362,9 +23363,22 @@
           "paused": "Paused the SIEM stream",
           "resumed": "Resumed the SIEM stream",
           "removed": "Removed the SIEM stream"
+        },
+        "security": {
+          "ip_allowlist_enabled": "Turned on the IP allowlist",
+          "ip_allowlist_disabled": "Turned off the IP allowlist",
+          "ip_rule_added": "Added an allowed IP address",
+          "ip_rule_removed": "Removed an allowed IP address",
+          "ip_refused": "Was refused from a network outside the IP allowlist"
         }
       },
-      "streamHttps": "HTTPS endpoint"
+      "streamHttps": "HTTPS endpoint",
+      "rangesCount": "{count, plural, one {# address} other {# addresses}}",
+      "via": {
+        "dashboard": "From the dashboard",
+        "api": "Through the Public API",
+        "mcp": "Through MCP"
+      }
     },
     "logStream": {
       "title": "Stream to your SIEM",
@@ -25765,7 +25779,65 @@
     "integrations_gaMappingDescription": "Pick which GA4 property each brand's data comes from. Brands whose domain matches a property's web data stream are mapped automatically.",
     "integrations_gaNoProperties": "The connected account has no GA4 properties. Create one in Google Analytics first, then retry.",
     "integrations_propertySaveFailed": "Couldn't save the property. Try again.",
-    "integrations_propertiesLoadFailed": "Couldn't load the properties."
+    "integrations_propertiesLoadFailed": "Couldn't load the properties.",
+    "ipAllowlist": {
+      "title": "Allowed IP addresses",
+      "planOnly": "Let your workspace open only from your office network or VPN: the dashboard, the Public API and MCP. It comes with the Enterprise plan.",
+      "contactSales": "Contact sales",
+      "on": "On",
+      "description": "While it’s on, your workspace opens only from these addresses: the dashboard, the Public API and MCP. Someone on another network sees an “access closed” page, and an API key gets a 403 answer.",
+      "enforce": "Allow access only from these addresses",
+      "enforceHint": "Before you turn it on, your current IP address must be in the list, so you don’t lock yourself out.",
+      "refusedLine": "{count, plural, =0 {No requests refused in the last 7 days.} one {# request refused in the last 7 days.} other {# requests refused in the last 7 days.}} <link>See them in the activity log</link>",
+      "notListed": "Your current IP address ({ip}) isn’t in the list. If you turned it on, you’d be locked out too. Add it first with “Add my IP”.",
+      "unknownIp": "Ansvisor can’t read your IP address on this server, so the list can’t be turned on. A self-hosted install sets TRUSTED_CLIENT_IP_HEADER (see the docs).",
+      "yourIp": "Your current IP address:",
+      "inList": "In the list",
+      "addMyIp": "Add my IP",
+      "myIpLabel": "My IP",
+      "columns": {
+        "address": "IP address or range",
+        "label": "Label",
+        "addedBy": "Added by",
+        "actions": "Actions"
+      },
+      "youAreHere": "You’re here",
+      "remove": "Remove {address}",
+      "empty": "No addresses yet. Add your office’s or VPN’s public IP address.",
+      "addressPlaceholder": "203.0.113.7 or 203.0.113.0/24",
+      "labelPlaceholder": "Label (e.g. Head office)",
+      "add": "Add",
+      "added": "Address added",
+      "turnedOn": "Access is now limited to these addresses",
+      "turnedOff": "The IP allowlist is off",
+      "note": "Write one address (203.0.113.7) or a CIDR range (203.0.113.0/24, 2001:db8::/32), up to 100. API keys used in tools like Zapier or n8n also work only from these addresses. SCIM, signing in and Ansvisor’s own e-mails aren’t affected. A change reaches every server within 30 seconds.",
+      "confirm": {
+        "title": "Limit access to these addresses?",
+        "description": "Anyone on a network that isn’t in the list, people already signed in included, sees the “access closed” page on their next click. API keys and MCP connections used from elsewhere start getting a 403 answer.",
+        "yourIp": "Your IP {ip} → {entry}",
+        "count": "{count, plural, one {# address} other {# addresses}} · Written to the activity log.",
+        "cancel": "Cancel",
+        "submit": "Limit access"
+      },
+      "selfRefused": {
+        "title": "This entry can’t be removed",
+        "description": "You’re connected through {address} right now. Removing it would lock you out. Turn the list off first, or remove it from another listed network.",
+        "ok": "Got it"
+      },
+      "errors": {
+        "failed": "Something went wrong. Try again.",
+        "plan": "The IP allowlist comes with the Enterprise plan.",
+        "invalid": "Not a valid IP address or range. Examples: 203.0.113.7 · 203.0.113.0/24 · 2001:db8::/32",
+        "too_broad": "That range is every address. Add your office’s or VPN’s own range.",
+        "duplicate": "That address is already in the list.",
+        "limit": "The list holds up to 100 addresses.",
+        "empty": "Add at least one address first.",
+        "unknown_ip": "Ansvisor can’t read your IP address, so the list can’t be turned on.",
+        "not_listed": "Your current IP address isn’t in the list. Add it first.",
+        "self": "That entry is the one you’re connected through. Removing it would lock you out.",
+        "not_found": "That address is no longer in the list."
+      }
+    }
   },
   "brands": {
     "title": "Brands",
@@ -28325,5 +28397,15 @@
       "done": "{brand} is now one of your brands.",
       "failed": "Couldn't convert the pitch project. Try again."
     }
+  },
+  "networkBlocked": {
+    "metaTitle": "Access closed from this network",
+    "title": "Access closed from this network",
+    "subtitle": "<strong>{workspace}</strong> only opens from networks your company allows.",
+    "yourWorkspace": "Your workspace",
+    "yourIp": "Your current IP address",
+    "unknownIp": "Unknown",
+    "help": "Connect to your company’s VPN and try again. If you need to work from this network, ask your workspace admin to add the address above.",
+    "retry": "Try again"
   }
 }

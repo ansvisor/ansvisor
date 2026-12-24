@@ -54,6 +54,16 @@ vi.mock('@/lib/supabase/admin', () => ({
   },
 }));
 
+/** The IP allowlist (#3491): whether the key's workspace lets this address in. */
+const ip = vi.hoisted(() => ({ allowed: true, refusals: [] as { via: string }[] }));
+vi.mock('@/lib/ip-allowlist/access', () => ({
+  ipAccessForOrganization: async () =>
+    ip.allowed ? { allowed: true } : { allowed: false, organizationId: 'org-1', ip: null },
+  logIpRefusal: async (_refusal: unknown, entry: { via: string }) => {
+    ip.refusals.push(entry);
+  },
+}));
+
 const { authenticateMcpRequest } = await import('./mcp-auth');
 
 const request = (method: string) =>
@@ -72,6 +82,8 @@ beforeEach(() => {
   lists = {};
   hits = 1;
   counted = [];
+  ip.allowed = true;
+  ip.refusals = [];
 });
 
 afterEach(() => {
@@ -223,5 +235,28 @@ describe('authenticateMcpRequest and the request limit', () => {
       id: 3,
       error: { message: expect.stringContaining('Try again in 30 seconds') },
     });
+  });
+});
+
+describe('authenticateMcpRequest and the IP allowlist (#3491)', () => {
+  it('answers 403 ip_not_allowed from a network the workspace does not allow', async () => {
+    status = 'active';
+    ip.allowed = false;
+    const res = await authenticateMcpRequest(
+      new Request('http://localhost/api/v1/brands', {
+        headers: { authorization: 'Bearer ans_test' },
+      }),
+    );
+    expect(res).toBeInstanceOf(Response);
+    expect((res as Response).status).toBe(403);
+    expect(await (res as Response).json()).toMatchObject({ code: 'ip_not_allowed' });
+    expect(ip.refusals).toEqual([expect.objectContaining({ via: 'api' })]);
+  });
+
+  it('names MCP as the way in for the MCP endpoint', async () => {
+    status = 'active';
+    ip.allowed = false;
+    await authenticateMcpRequest(request('POST'));
+    expect(ip.refusals).toEqual([expect.objectContaining({ via: 'mcp' })]);
   });
 });

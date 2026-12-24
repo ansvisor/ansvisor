@@ -33,6 +33,15 @@ const ssoSettings = vi.hoisted(() => ({
   saveSsoSettings: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/lib/actions/sso-settings', () => ssoSettings);
+// The IP allowlist (00684): in the same tab, for the same Admins.
+const ipAllowlist = vi.hoisted(() => ({
+  getIpAllowlistSettings: vi.fn(async (): Promise<unknown> => null),
+  addIpRule: vi.fn(async () => ({ ok: true })),
+  removeIpRule: vi.fn(async () => ({ ok: true })),
+  enableIpAllowlist: vi.fn(async () => ({ ok: true })),
+  disableIpAllowlist: vi.fn(async () => ({ ok: true })),
+}));
+vi.mock('@/lib/actions/ip-allowlist', () => ipAllowlist);
 // Sign-out after inactivity (00678): in the same tab, for every Admin.
 const idleSettings = vi.hoisted(() => ({
   getIdleSignOutSettings: vi.fn(async (): Promise<unknown> => null),
@@ -764,6 +773,31 @@ describe('TeamSection: company sign-in (00639)', () => {
     );
     expect(document.body.textContent).not.toContain('Only company sign-in');
     window.history.replaceState(null, '', '/');
+  });
+
+  it('shows the tab for the IP allowlist alone, on a plan with it', async () => {
+    ipAllowlist.getIpAllowlistSettings.mockResolvedValue({
+      allowed: true,
+      enabled: false,
+      rules: [],
+      yourIp: '203.0.113.7',
+      yourRange: null,
+      refusedLast7Days: 0,
+    });
+    try {
+      await render(false, true);
+      const tab = [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+        (el) => el.textContent === 'Sign-in & security',
+      )!;
+      await act(async () => {
+        tab.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        tab.click();
+      });
+      expect(document.body.textContent).toContain('Allowed IP addresses');
+      expect(document.body.textContent).toContain('203.0.113.7');
+    } finally {
+      ipAllowlist.getIpAllowlistSettings.mockResolvedValue(null);
+    }
   });
 });
 
