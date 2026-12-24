@@ -366,21 +366,25 @@ describe('TrafficKpis', () => {
     expect(card('Google clicks')).toContain('10 Eki – 16 Eki · latest reported days');
   });
 
-  it('marks the hours and days Google is still counting as provisional (00685)', async () => {
+  it("shows Google's latest 24 hours as provisional (00685)", async () => {
     getTrafficGoogleTotals.mockResolvedValue({
       ...TOTALS,
       gsc: { ...TOTALS.gsc!, clicks: 41, provisionalFrom: '2026-10-17', hourly: true },
     });
     await render();
     expect(card('Google clicks')).toContain('Last 24 hours · provisional');
+  });
 
+  it('marks a latest day Google is still counting as provisional (00685)', async () => {
     getTrafficGoogleTotals.mockResolvedValue({
       ...TOTALS,
       gsc: { ...TOTALS.gsc!, provisionalFrom: '2026-10-16' },
     });
     await render();
     expect(card('Google clicks')).toContain('Oct 16 · provisional');
+  });
 
+  it('marks a week with days Google is still counting (00685)', async () => {
     getTrafficGoogleTotals.mockResolvedValue({
       ...TOTALS,
       gsc: {
