@@ -137,7 +137,7 @@ function WhatsInside() {
         <InfoTip label={t('title')} text={[t('tip1'), t('tip2'), t('tip3')]} />
       </h3>
       <ul className="space-y-1.5 text-sm text-muted-foreground">
-        {(['answers', 'scores', 'others', 'summary'] as const).map((k) => (
+        {(['answers', 'scores', 'others', 'searches', 'summary'] as const).map((k) => (
           <li key={k} className="flex items-start gap-2">
             <Check
               className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"

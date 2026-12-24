@@ -3481,6 +3481,10 @@
         "third-party sources",
         "local forums",
         "local news sites",
+        "news sites",
+        "corporate sites",
+        "company sites",
+        "source types news corporate",
         "youtube",
         "youtube videos",
         "cited videos",
@@ -3542,7 +3546,7 @@
         },
         {
           "heading": "Source classes",
-          "text": "Under the summary cards, **Source classes** sorts every citation in the window into five classes, built on the source types:\n\n- **Yours**: your own domains (You).\n- **Earned**: Editorial, Review, Institutional and Other sites.\n- **Social**: Forum and Social sites.\n- **Competitor**: your competitors' domains.\n- **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.\n\nA bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to list its sites on **Domains**. The chip beside the search box clears it. **Gap** opens **Competitor Gaps**."
+          "text": "Under the summary cards, **Source classes** sorts every citation in the window into five classes, built on the source types:\n\n- **Yours**: your own domains (You).\n- **Earned**: News, Editorial, Review, Institutional, Corporate and Other sites.\n- **Social**: Forum and Social sites.\n- **Competitor**: your competitors' domains.\n- **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.\n\nA bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to list its sites on **Domains**. The chip beside the search box clears it. **Gap** opens **Competitor Gaps**."
         },
         {
           "heading": "Who AI cites over time",
@@ -3598,11 +3602,15 @@
         },
         {
           "heading": "Source types",
-          "text": "Ansvisor gives every cited domain one of eight types:\n\n- **You**: your brand's domains and their subdomains.\n- **Competitor**: the domains of the competitors you track, and their subdomains.\n- **Editorial**: a fixed list of well-known news, tech and magazine sites.\n- **Forum**: forums and question-and-answer sites.\n- **Social**: social networks, video sites and blogging platforms.\n- **Review**: review, rating and complaint sites.\n- **Institutional**: .edu, .gov and .mil addresses (country versions included), academic addresses such as .ac.uk, Wikipedia, and a list of public and international bodies.\n- **Other**: every site that isn't on one of the lists.\n\nYou and Competitor come first: a tracked competitor's domain is always Competitor, even when it's also a review site. Only competitors with a domain are matched. The other lists are short, so most sites are Other."
+          "text": "Ansvisor gives every cited domain one of ten types:\n\n- **You**: your brand's domains and their subdomains.\n- **Competitor**: the domains of the competitors you track, and their subdomains.\n- **News**: newspapers, TV channels, news agencies and news portals.\n- **Editorial**: a fixed list of well-known magazines and business, tech and car publications.\n- **Forum**: forums and question-and-answer sites.\n- **Social**: social networks, video sites and blogging platforms.\n- **Review**: review, rating and complaint sites.\n- **Institutional**: .edu, .gov and .mil addresses (country versions included), academic addresses such as .ac.uk, Wikipedia, and a list of public and international bodies.\n- **Corporate**: other companies' own sites.\n- **Other**: every site that isn't on one of the lists.\n\nYou and Competitor come first: a tracked competitor's domain is always Competitor, even when it's also a review site. Only competitors with a domain are matched. The other lists are short, so most sites are Other."
+        },
+        {
+          "heading": "News and Corporate",
+          "text": "**News** is a fixed list of newspapers, TV channels, news agencies and news portals from every market. In Turkey, for example, Hürriyet, Sözcü, NTV, Habertürk, CNN Türk and Anadolu Ajansı are News. A portal's news section, such as news.google.com, is News; a company's own newsroom is Corporate.\n\n**Corporate** is a fixed list of large companies' own sites, such as apple.com or turkcell.com.tr, and any company's investor, press, newsroom or careers site (addresses that start with investor., ir., newsroom., press., careers., kurumsal. and similar). A company that isn't on the list stays Other.\n\nNews and Corporate count under **Earned** in Source classes. Your own site and your tracked competitors' sites always stay You and Competitor. Exports and the API name them news and corporate."
         },
         {
           "heading": "Sites from every market",
-          "text": "The Editorial, Forum, Social, Review and Institutional lists hold the main sites of every market Ansvisor serves, not only English ones. For example, Ekşi Sözlük, gutefrage.net, Yahoo! Chiebukuro and Naver Cafe are Forum, and Şikayetvar, Trusted Shops and Reclame Aqui are Review.\n\nA portal is read by its subdomain: cafe.naver.com is Forum, blog.naver.com is Social, news.naver.com is Editorial and naver.com itself is Other. A news site's own forum, such as gathering.tweakers.net, is Forum."
+          "text": "The News, Editorial, Forum, Social, Review and Institutional lists hold the main sites of every market Ansvisor serves, not only English ones. For example, Ekşi Sözlük, gutefrage.net, Yahoo! Chiebukuro and Naver Cafe are Forum, and Şikayetvar, Trusted Shops and Reclame Aqui are Review.\n\nA portal is read by its subdomain: cafe.naver.com is Forum, blog.naver.com is Social, news.naver.com is News and naver.com itself is Other. A news site's own forum, such as gathering.tweakers.net, is Forum."
         },
         {
           "heading": "How to use the tab",

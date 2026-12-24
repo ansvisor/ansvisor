@@ -14827,11 +14827,13 @@
           "categories": {
             "you": "sizin",
             "competitor": "rakip",
+            "news": "haber sitesi",
             "editorial": "yayın",
             "forum": "forum",
             "social": "sosyal medya",
             "review": "değerlendirme sitesi",
             "institutional": "kurum",
+            "corporate": "şirket sitesi",
             "other": "diğer"
           }
         },
@@ -21426,7 +21428,7 @@
       },
       "about": {
         "yours": "Kendi siteniz ve alt alan adları.",
-        "earned": "Bağımsız yayınlar, inceleme siteleri, kurumlar ve diğer siteler.",
+        "earned": "Haber siteleri, bağımsız yayınlar, inceleme siteleri, kurumlar, başka şirketlerin siteleri ve geri kalanı.",
         "social": "Forum, topluluk ve sosyal ağlardaki konuşmalar.",
         "competitor": "Rakiplerinizin kendi siteleri.",
         "gap": "Rakiplerinize atıf yapıp size hiç yapmayan siteler. Buradan başlayın."
@@ -21515,11 +21517,13 @@
     "categories": {
       "you": "Siz",
       "competitor": "Rakip",
+      "news": "Haber",
       "editorial": "Editoryal",
       "forum": "Forum",
       "social": "Sosyal",
       "review": "İnceleme",
       "institutional": "Kurumsal",
+      "corporate": "Şirket",
       "other": "Diğer"
     },
     "page": {
@@ -22958,6 +22962,7 @@
         "answers": "<b>Her AI cevabı</b>: Prompt, platform, model, bölge, tarih, cevap metni",
         "scores": "<b>Skorları</b>: bahsedildi mi, pozisyon, duygu, görünürlük",
         "others": "<b>Başka kimleri andı</b>: rakipler ve pozisyonları, atıf verdiği kaynaklar ve bağlantılar",
+        "searches": "<b>Neleri aradı</b>: yapay zekânın cevap için yaptığı web aramaları ve ChatGPT'nin önerdiği takip soruları",
         "summary": "<b>Günlük özet</b>: marka ve platform bazında, bir dashboard için hazır",
         "sampleNdjson": "Örnek NDJSON",
         "sampleCsv": "Örnek CSV",

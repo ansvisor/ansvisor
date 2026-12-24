@@ -22684,6 +22684,7 @@
         "answers": "<b>每条 AI 回答</b> — Prompt、平台、模型、地区、日期、回答文本",
         "scores": "<b>它的得分</b> — 是否提及、排名、情感、可见度",
         "others": "<b>它还提到了谁</b> — 竞争对手及其排名、引用的来源和链接",
+        "searches": "<b>它搜索了什么</b> — AI 为该回答进行的网页搜索，以及 ChatGPT 建议的后续问题",
         "summary": "<b>每日摘要</b> — 按品牌和平台，可直接用于仪表板",
         "sampleNdjson": "NDJSON 示例",
         "sampleCsv": "CSV 示例",
