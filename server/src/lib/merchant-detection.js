@@ -182,6 +182,15 @@ function listingIdFor(marketplace, pathname) {
     return match ? match[1].toUpperCase() : null;
   }
 
+  // n11's product pages are `/urun/<name>-<id>`, the id its product group's
+  // (the slug is ignored). Its old `urun.n11.com/…-P<id>` pages don't open
+  // the product any more, so their number isn't read.
+  if (marketplace === 'n11') {
+    const index = segmentIndex('urun');
+    const match = index === 0 && segments.length === 2 ? segments[1].match(/-(\d{5,20})$/) : null;
+    return match ? match[1] : null;
+  }
+
   return null;
 }
 

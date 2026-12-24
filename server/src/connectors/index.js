@@ -2,6 +2,7 @@ import bigCommerce from './bigcommerce/index.js';
 import feedUrl from './feed-url/index.js';
 import hepsiburada from './hepsiburada/index.js';
 import merchantCenter from './merchant-center/index.js';
+import n11 from './n11/index.js';
 import openCart from './opencart/index.js';
 import squarespace from './squarespace/index.js';
 import trendyol from './trendyol/index.js';
@@ -68,6 +69,7 @@ export const CONNECTORS = {
   [openCart.kind]: openCart,
   [trendyol.kind]: trendyol,
   [hepsiburada.kind]: hepsiburada,
+  [n11.kind]: n11,
 };
 
 /** The connector for a source's kind, or null. */

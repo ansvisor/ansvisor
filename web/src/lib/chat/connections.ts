@@ -125,6 +125,7 @@ export const CONNECTION_TOOLS: readonly ConnectionTool[] = [
   tool('hepsiburada', 'ecommerce', CATALOG_CONNECTION, 'read_only', {
     settingsHref: CATALOG_CARD,
   }),
+  tool('n11', 'ecommerce', CATALOG_CONNECTION, 'read_only', { settingsHref: CATALOG_CARD }),
   // A feed URL the API reads daily, or a file someone uploaded.
   tool('product_feed', 'ecommerce', CATALOG_CONNECTION, 'read_only', {
     settingsHref: CATALOG_CARD,
@@ -156,6 +157,7 @@ const CATALOG_KINDS: Record<string, readonly string[]> = {
   opencart: ['opencart'],
   trendyol: ['trendyol'],
   hepsiburada: ['hepsiburada'],
+  n11: ['n11'],
   product_feed: ['feed_url', 'upload'],
 };
 

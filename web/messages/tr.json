@@ -27283,6 +27283,10 @@
         "name": "Hepsiburada",
         "description": "Hepsiburada ilanlarınız ve sipariş toplamlarınız, servis anahtarınızla okunur."
       },
+      "n11": {
+        "name": "n11",
+        "description": "n11 ürünleriniz ve sipariş toplamlarınız, API anahtarınızla okunur."
+      },
       "bigcommerce": {
         "name": "BigCommerce",
         "description": "Mağazanızın ürünleri, kendi girişiyle okunur."

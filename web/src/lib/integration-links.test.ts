@@ -31,6 +31,7 @@ const LIVE = new Set([
   'opencart',
   'trendyol',
   'hepsiburada',
+  'n11',
   'webflow',
   'wordpress',
   'framer',
@@ -69,6 +70,7 @@ describe('resolveIntegrationRequest', () => {
             'opencart',
             'trendyol',
             'hepsiburada',
+            'n11',
           ].includes(key),
       ),
     );

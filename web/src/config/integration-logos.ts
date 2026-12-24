@@ -40,6 +40,7 @@ const LOGOS: Record<string, IntegrationLogo> = {
   etsy: { src: `${DIR}/etsy.svg` },
   trendyol: { src: `${DIR}/trendyol.png` },
   hepsiburada: { src: `${DIR}/hepsiburada.png` },
+  n11: { src: `${DIR}/n11.png` },
   ghost: { src: `${DIR}/ghost.svg`, invertInDark: true },
   contentful: { src: `${DIR}/contentful.svg` },
   strapi: { src: `${DIR}/strapi.svg` },

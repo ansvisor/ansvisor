@@ -117,6 +117,18 @@ describe('classifyMerchant', () => {
     ['Hepsiburada category', 'https://www.hepsiburada.com/laptoplar-c-98', 'hepsiburada', null],
     ['Hepsiburada store', 'https://www.hepsiburada.com/magaza/acme', 'hepsiburada', null],
     ['Hepsiburada search', 'https://www.hepsiburada.com/ara?q=mont', 'hepsiburada', null],
+    [
+      'n11 product',
+      'https://www.n11.com/urun/acme-yun-kaban-siyah-39417241?magaza=acme&renk=Siyah',
+      'n11',
+      '39417241',
+    ],
+    ['n11 mobile host', 'https://m.n11.com/urun/acme-kaban-39417241', 'n11', '39417241'],
+    ['n11 bare host', 'https://n11.com/urun/acme-kaban-39417241/', 'n11', '39417241'],
+    ['n11 legacy product host', 'https://urun.n11.com/mont/acme-kaban-P123456789', 'n11', null],
+    ['n11 category', 'https://www.n11.com/giyim-ayakkabi/kadin-mont', 'n11', null],
+    ['n11 store', 'https://www.n11.com/magaza/acme', 'n11', null],
+    ['n11 search', 'https://www.n11.com/arama?q=mont', 'n11', null],
   ])('classifies %s', (_label, url, marketplace, listingId) => {
     expect(classifyMerchant(url)).toEqual({ kind: 'marketplace', marketplace, listingId });
   });
