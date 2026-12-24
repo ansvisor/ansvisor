@@ -34,6 +34,7 @@ import {
 import { catalogCategoryLimiter, catalogLimiter } from '../middleware/rate-limiter.js';
 import { shopifyAllowedFor, shopifyConfig } from '../lib/shopify/config.js';
 import { ShopifyConnectError, startConnect } from '../lib/shopify/connect.js';
+import { claimInstall, readClaim } from '../lib/shopify/install.js';
 import shopify from '../connectors/shopify/index.js';
 
 /**
@@ -56,6 +57,10 @@ import shopify from '../connectors/shopify/index.js';
  *   - POST /api/catalog/shopify/start { brandId, shop }: the address on
  *     Shopify where the person approves the app for the brand
  *     (lib/shopify/connect.js); Shopify sends them back to /shopify/callback;
+ *   - GET /api/catalog/shopify/claim?claim=…: the store a claim link from
+ *     an install made in Shopify is for; POST /api/catalog/shopify/claim
+ *     { claim, brandId } connects it to a brand the person may change
+ *     (lib/shopify/install.js);
  *   - GET /api/catalog/accounts?brandId=…&kind=…: the accounts the
  *     workspace's sign-in opens on such a platform, to pick one;
  *   - POST /api/catalog/sources { brandId, kind, input }: a store connected,
@@ -245,6 +250,39 @@ router.post('/shopify/start', catalogLimiter, async (req, res) => {
       return res.status(err.status).json({ error: err.message, code: err.code });
     }
     return fail(req, res, err, 'catalog shopify start error');
+  }
+});
+
+const CLAIM = z.string().min(20).max(100);
+
+// GET /api/catalog/shopify/claim — the store a claim link is for.
+router.get('/shopify/claim', catalogLimiter, async (req, res) => {
+  const parsed = CLAIM.safeParse(req.query.claim);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
+  try {
+    return res.json(await readClaim(parsed.data));
+  } catch (err) {
+    if (err instanceof ShopifyConnectError) {
+      return res.status(err.status).json({ error: err.message, code: err.code });
+    }
+    return fail(req, res, err, 'catalog shopify claim read error');
+  }
+});
+
+// POST /api/catalog/shopify/claim — connects the store to a brand.
+router.post('/shopify/claim', catalogLimiter, async (req, res) => {
+  const parsed = z.object({ claim: CLAIM, brandId: z.guid() }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
+  try {
+    await assertWriter(parsed.data.brandId, req.user.id, 'connect a store');
+    const source = await claimInstall({ ...parsed.data, userId: req.user.id });
+    syncLater(req, source);
+    return res.json({ ok: true, brandId: parsed.data.brandId });
+  } catch (err) {
+    if (err instanceof ShopifyConnectError) {
+      return res.status(err.status).json({ error: err.message, code: err.code });
+    }
+    return fail(req, res, err, 'catalog shopify claim error');
   }
 });
 

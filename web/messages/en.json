@@ -25096,6 +25096,32 @@
             "not_configured": "Shopify isn't set up on this server yet.",
             "failed": "Couldn't connect Shopify. Try again later."
           },
+          "claim": {
+            "title": "Connect your Shopify store",
+            "intro": "Choose the brand whose product catalog {shop} feeds. Its products are read right after.",
+            "loading": "Reading the store…",
+            "brand": "Brand",
+            "connect": "Connect",
+            "newBrand": "Create a brand for this store",
+            "newBrandHint": "Named {name}, with {domain} as its website. You can change both in Settings.",
+            "creating": "Creating the brand…",
+            "managersOnly": "Only admins and managers can connect a store. Ask one to open this link.",
+            "noLink": "This page opens from the Ansvisor app in your Shopify admin.",
+            "done": "Shopify connected. Its products are being read.",
+            "errors": {
+              "expired": "This link has expired or was used. Open the Ansvisor app in your Shopify admin again.",
+              "shop_taken": "This store is connected to another brand already. Remove it there first.",
+              "too_many": "This brand has 10 catalog sources already. Choose another.",
+              "forbidden": "Only admins and managers can connect a store.",
+              "invalid": "This link isn't complete. Open the Ansvisor app in your Shopify admin again.",
+              "session": "Your session expired. Sign in again.",
+              "workspace": "This brand isn't in your workspace.",
+              "busy": "Too many requests. Wait a few minutes.",
+              "subscription": "Your plan isn't active, so a store can't be connected.",
+              "failed": "Couldn't connect the store. Try again later.",
+              "brand": "Couldn't create the brand. Try again, or create it in Brands first."
+            }
+          },
           "errors": {
             "invalid_shop": "Enter the store's address ending in .myshopify.com.",
             "shop_taken": "This store is connected to another brand already. Remove it there first.",

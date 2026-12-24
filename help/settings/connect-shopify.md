@@ -22,6 +22,10 @@ Shopify asks you to approve read-only access to products. Ansvisor never changes
 
 A store feeds one brand only. To move it, remove it from the other brand first.
 
+## Install from Shopify
+
+You can also install the Ansvisor app from Shopify. After you approve it, sign in to Ansvisor, or create an account. Then choose the brand the store feeds, or choose **Create a brand for this store** to make one from the store’s name and website. The link works once, for 30 minutes; if it expires, open the app in your Shopify admin again. Opening the app later from Shopify takes you to the store’s panel.
+
 ## Refresh or reconnect
 
 Product changes in Shopify reach Ansvisor within minutes. The catalog is also read again every day, and **Sync now** reads it at once. A large store can take a few minutes. If Shopify refuses Ansvisor’s access, choose the key icon on the store’s row and **Reconnect**.
