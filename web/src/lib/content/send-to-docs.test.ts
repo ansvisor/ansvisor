@@ -33,4 +33,13 @@ describe('lastSentDoc', () => {
     store.set('ansvisor-docs:google-docs:d1:draft', '{not json');
     expect(lastSentDoc('google-docs', 'd1', 'draft')).toBeNull();
   });
+
+  it('keeps Notion’s last page apart, and links only a page address Notion gave (#2174)', () => {
+    const page = 'https://www.notion.so/598337872cf94fdf8782e53db20768a5';
+    rememberSentDoc('notion', 'd1', 'draft', page);
+    expect(lastSentDoc('notion', 'd1', 'draft')?.url).toBe(page);
+    expect(lastSentDoc('google-docs', 'd1', 'draft')).toBeNull();
+    rememberSentDoc('notion', 'd1', 'brief', 'https://www.notion.so.evil.example/x');
+    expect(lastSentDoc('notion', 'd1', 'brief')).toBeNull();
+  });
 });

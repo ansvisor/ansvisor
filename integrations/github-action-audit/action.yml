@@ -1,0 +1,157 @@
+name: Ansvisor AI readiness check
+description: >-
+  Score pages with Ansvisor's open AI readiness rules (structured data, FAQ,
+  headings, direct answers and more) and fail the job when a page is under a
+  minimum or its score drops. Runs entirely in your CI: no secrets, no calls
+  to Ansvisor, no AI models.
+author: Ansvisor
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  urls:
+    description: Pages to fetch and audit, one http(s) URL per line (for example a preview deployment).
+    required: false
+    default: ""
+  files:
+    description: Built HTML files to audit without network, one glob per line (for example out/**/*.html). Relative to the workspace.
+    required: false
+    default: ""
+  min-score:
+    description: Fail the job when a page scores under this (0–100). Empty means no minimum.
+    required: false
+    default: ""
+  fail-on-drop:
+    description: >-
+      Fail a pull request when a page's score drops by more than this many
+      points against the base branch's last result. Pushes to the base branch
+      save that result (in the Actions cache). Empty turns this off.
+    required: false
+    default: ""
+
+outputs:
+  lowest-score:
+    description: The lowest page score of this run, out of 100 (empty when no page could be scored).
+    value: ${{ steps.audit.outputs.lowest-score }}
+  problems:
+    description: How many gate problems were found (0 when the job passes).
+    value: ${{ steps.audit.outputs.problems }}
+  results:
+    description: Path to this run's results as JSON.
+    value: ${{ steps.prepare.outputs.work }}/results.json
+
+runs:
+  using: composite
+  steps:
+    - name: List the pages
+      id: prepare
+      shell: bash
+      env:
+        URLS: ${{ inputs.urls }}
+        FILES: ${{ inputs.files }}
+      run: |
+        set -euo pipefail
+        work="$RUNNER_TEMP/ansvisor-audit"
+        mkdir -p "$work"
+        targets="$work/targets.txt"
+        : > "$targets"
+        while IFS= read -r line; do
+          line="$(printf '%s' "$line" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          [ -z "$line" ] && continue
+          case "$line" in
+            http://*|https://*) printf '%s\n' "$line" >> "$targets" ;;
+            *) echo "::error::urls: \"$line\" is not an http(s) URL"; exit 1 ;;
+          esac
+        done <<< "$URLS"
+        if ! shopt -s globstar nullglob 2>/dev/null; then
+          echo "::error::The files input needs bash 4 or newer (globstar)"; exit 1
+        fi
+        while IFS= read -r pattern; do
+          pattern="$(printf '%s' "$pattern" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          [ -z "$pattern" ] && continue
+          matched=0
+          IFS=$'\n'
+          for file in $pattern; do
+            if [ -f "$file" ]; then printf '%s\n' "$file" >> "$targets"; matched=1; fi
+          done
+          unset IFS
+          [ "$matched" = 1 ] || echo "::warning::files: \"$pattern\" matched no file"
+        done <<< "$FILES"
+        echo "Pages to audit: $(wc -l < "$targets" | tr -d ' ')"
+        hash="$(printf '%s\n--\n%s' "$URLS" "$FILES" | sha256sum | cut -c1-16)"
+        {
+          echo "work=$work"
+          echo "cache-prefix=ansvisor-audit-$hash-"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Install the audit's HTML parser
+      shell: bash
+      run: |
+        set -euo pipefail
+        root="$(cd "$GITHUB_ACTION_PATH/../.." && pwd)"
+        modules="$root/server/node_modules"
+        if [ -d "$modules/cheerio" ] && [ -d "$modules/css-select" ]; then
+          echo "Already installed"
+          exit 0
+        fi
+        if [ -e "$modules" ]; then
+          echo "::error::$modules exists but has no cheerio. Run npm ci in server/ first."
+          exit 1
+        fi
+        # The same versions the Ansvisor server is tested with.
+        packages="$(node -e '
+          const lock = require(process.argv[1]);
+          console.log(["cheerio", "css-select"].map((n) => n + "@" + lock.packages["node_modules/" + n].version).join(" "));
+        ' "$root/server/package-lock.json")"
+        deps="$RUNNER_TEMP/ansvisor-audit-deps"
+        mkdir -p "$deps"
+        # shellcheck disable=SC2086
+        npm install --prefix "$deps" --no-save --no-package-lock --no-audit --no-fund --ignore-scripts $packages
+        ln -s "$deps/node_modules" "$modules"
+
+    - name: Restore the base branch's result
+      if: inputs.fail-on-drop != '' && github.event_name == 'pull_request'
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ runner.temp }}/ansvisor-audit-base
+        key: ${{ steps.prepare.outputs.cache-prefix }}${{ github.base_ref }}-none
+        restore-keys: ${{ steps.prepare.outputs.cache-prefix }}${{ github.base_ref }}-
+
+    - name: Audit the pages
+      id: audit
+      shell: bash
+      env:
+        ANSVISOR_TARGETS: ${{ steps.prepare.outputs.work }}/targets.txt
+        ANSVISOR_RESULTS: ${{ steps.prepare.outputs.work }}/results.json
+        ANSVISOR_BASE_RESULTS: ${{ runner.temp }}/ansvisor-audit-base/results.json
+        ANSVISOR_MIN_SCORE: ${{ inputs.min-score }}
+        ANSVISOR_FAIL_ON_DROP: ${{ inputs.fail-on-drop }}
+        ANSVISOR_REPORT_ONLY: "true"
+      run: |
+        ANSVISOR_CLI="$GITHUB_ACTION_PATH/../../packages/audit/cli.js" node "$GITHUB_ACTION_PATH/run.mjs"
+
+    - name: Keep this result for pull requests
+      if: inputs.fail-on-drop != '' && github.event_name != 'pull_request' && steps.audit.outputs.problems != ''
+      shell: bash
+      env:
+        WORK: ${{ steps.prepare.outputs.work }}
+      run: |
+        mkdir -p "$RUNNER_TEMP/ansvisor-audit-base"
+        cp "$WORK/results.json" "$RUNNER_TEMP/ansvisor-audit-base/results.json"
+
+    - name: Save this result
+      if: inputs.fail-on-drop != '' && github.event_name != 'pull_request' && steps.audit.outputs.problems != ''
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ runner.temp }}/ansvisor-audit-base
+        key: ${{ steps.prepare.outputs.cache-prefix }}${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+    - name: Fail on problems
+      if: steps.audit.outputs.problems != '0'
+      shell: bash
+      env:
+        PROBLEMS: ${{ steps.audit.outputs.problems }}
+      run: |
+        echo "::error::AI readiness check failed with ${PROBLEMS:-unknown} problem(s). See the job summary."
+        exit 1

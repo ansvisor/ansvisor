@@ -46,6 +46,28 @@
     "briefTitle": "Brief – {title}",
     "untitled": "Sans titre"
   },
+  "notion": {
+    "name": "Notion",
+    "description": "Votre propre espace de travail Notion, pour y envoyer briefs et brouillons sous forme de nouvelles pages. Vous seul pouvez l’utiliser.",
+    "access": "Ansvisor peut seulement ajouter des pages à votre espace : il ne peut pas lire vos autres pages.",
+    "disconnectDescription": "Votre espace Notion est retiré de vos envois Notion uniquement. Vos coéquipiers gardent le leur. Vous pouvez le reconnecter à tout moment.",
+    "send": "Envoyer vers Notion",
+    "sending": "Envoi…",
+    "connect": "Connecter Notion",
+    "copyInstead": "Copier à la place",
+    "hintConnect": "Connectez votre espace Notion une fois, puis chaque envoi y crée une nouvelle page privée. Ou copiez, puis collez dans une nouvelle page Notion.",
+    "hintConnected": "Une nouvelle page privée dans votre espace Notion, avec les mêmes titres, listes, liens, tableaux et images que le fichier Word. Chaque envoi crée une nouvelle page : aucune n’est écrasée.",
+    "lastSent": "Dernier envoi {date}",
+    "open": "Ouvrir",
+    "sent": "« {title} » est dans votre espace Notion.",
+    "openInDocs": "Ouvrir dans Notion",
+    "sendAgain": "Renvoyer",
+    "close": "Fermer",
+    "failed": "Impossible d’envoyer vers Notion. Vérifiez votre connexion Notion dans Paramètres › Intégrations, puis réessayez.",
+    "briefSent": "Brief envoyé vers Notion",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Sans titre"
+  },
   "apiFailure": {
     "session": "Votre session a expiré. Reconnectez-vous.",
     "workspace": "Cette marque ne fait pas partie de votre espace de travail. Basculez vers l'une de vos marques.",
@@ -15411,6 +15433,7 @@
           "wordpress": "WordPress",
           "shopify": "Shopify",
           "docs": "Google Docs",
+          "notion": "Notion",
           "docx": "Word",
           "xlsx": "Excel",
           "csv": "CSV",
@@ -15422,6 +15445,7 @@
           "wordpress": "Copiez, puis collez dans l'éditeur de blocs : chaque titre, paragraphe et liste devient son propre bloc. Le H1 est exclu : le titre va dans le champ titre.",
           "shopify": "Copiez, puis collez dans l'éditeur d'article de blog ou de description. Le H1 est exclu : le titre va dans le champ titre.",
           "docs": "Copiez, puis collez dans un nouveau document Google Docs.",
+          "notion": "Copiez, puis collez dans une nouvelle page Notion.",
           "docx": "Un fichier Word, avec les champs de la page dans un tableau en page 1 à supprimer ou conserver.",
           "xlsx": "Une feuille Excel avec la page sur une seule ligne pour un import CMS : le titre dans sa propre colonne, les champs de la page, le texte et le HTML sans le H1. Une cellule contient jusqu'à 32 767 caractères : pour une page longue, le CSV conserve l'intégralité du HTML.",
           "csv": "Un fichier CSV avec la page sur une seule ligne pour un import CMS : le titre dans sa propre colonne, les champs de la page, le texte et le HTML sans le H1.",
@@ -15495,6 +15519,7 @@
           "wordpress": "Copier pour WordPress",
           "shopify": "Copier pour Shopify",
           "docs": "Copier pour Google Docs",
+          "notion": "Copier pour Notion",
           "docx": "Télécharger au format Word",
           "xlsx": "Télécharger au format Excel",
           "csv": "Télécharger au format CSV",
@@ -25515,7 +25540,6 @@
           "google-cloud-cdn": "Visites de robots IA issues de vos logs CDN.",
           "wordpress-plugin": "Visites de robots IA consignées par votre site.",
           "google-sheets": "Exporter Prompts, citations et opportunités.",
-          "notion": "Envoyer un brief ou un brouillon vers Notion.",
           "zapier": "Connectez Ansvisor à des milliers d'apps."
         }
       }

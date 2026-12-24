@@ -1,0 +1,40 @@
+---
+title: "AI readiness GitHub Action"
+description: "Score your pages with Site Audit's open AI readiness rules on every pull request, and fail the build when a page gets worse."
+---
+
+A page can lose what makes AI answers cite it, such as an FAQ block, valid JSON-LD or a direct answer, in an ordinary pull request. The AI readiness GitHub Action catches that before merge. It scores each page out of 100 with the open, deterministic rules behind [Site Audit](/guides/site-audit), writes a table of pages, scores and failing checks to the job summary, and fails the job when a page is under your minimum or drops too far.
+
+It runs entirely in your CI: no secrets, no Ansvisor account, no calls to Ansvisor and no AI models. It needs only `contents: read` and posts nothing to the pull request.
+
+The action lives in the repo at [`integrations/github-action-audit`](https://github.com/ansvisor/ansvisor/tree/main/integrations/github-action-audit).
+
+## Set it up
+
+1. Add a workflow that builds your site, then runs the action on the built HTML:
+
+   ```yaml
+   - uses: ansvisor/ansvisor/integrations/github-action-audit@main
+     with:
+       files: out/**/*.html
+       min-score: 60
+   ```
+
+2. Open a pull request. The score table is on the run's summary page.
+
+Pin `@main` to a release tag or commit SHA so the rules only change when you choose. The [README](https://github.com/ansvisor/ansvisor/tree/main/integrations/github-action-audit) has ready workflows for Next.js, Astro and Docusaurus.
+
+## Inputs
+
+| Input | What it does |
+|---|---|
+| `files` | Built HTML files, one glob per line. Nothing is fetched. |
+| `urls` | Pages to fetch, one URL per line, such as a preview deployment. |
+| `min-score` | Fail when a page scores under this, from 0 to 100. |
+| `fail-on-drop` | Fail a pull request when a page drops more than this many points against the base branch. |
+
+For `fail-on-drop`, also run the workflow on pushes to your base branch: each run there saves its scores for pull requests to compare with.
+
+## What it checks
+
+The same checks Site Audit reads straight from the page: headings, JSON-LD and FAQ schema, lists and tables, statistics, quotations and citations, the author byline and dates, social tags, the canonical tag, robots rules and contact details. The checks judged by an AI model, the Wikidata lookup and the test as each AI bot run only in Site Audit, so the action's score leaves them out and can differ from the score in Ansvisor.

@@ -24,6 +24,8 @@ export const PROVIDERS = {
   'google-sheets': { label: 'Google Sheets', authConfigEnv: 'COMPOSIO_SHEETS_AUTH_CONFIG_ID' },
   // Send to Google Docs (#2173): a brief or draft as a new Doc (lib/docs-export.js).
   'google-docs': { label: 'Google Docs', authConfigEnv: 'COMPOSIO_DOCS_AUTH_CONFIG_ID' },
+  // Send to Notion (#2174): a brief or draft as a new page (lib/notion-export.js).
+  notion: { label: 'Notion', authConfigEnv: 'COMPOSIO_NOTION_AUTH_CONFIG_ID' },
   'google-search-console': {
     label: 'Google Search Console',
     authConfigEnv: 'COMPOSIO_GSC_AUTH_CONFIG_ID',
@@ -168,11 +170,15 @@ export async function deleteConnection(connectedAccountId) {
  */
 export async function proxyRequest(
   connectedAccountId,
-  { endpoint, method = 'GET', query = {}, body, signal },
+  { endpoint, method = 'GET', query = {}, headers = {}, body, signal },
 ) {
   const parameters = Object.entries(query)
     .filter(([, value]) => value != null && value !== '')
     .map(([name, value]) => ({ in: 'query', name, value: String(value) }));
+  // An API's own headers (Notion's Notion-Version, #2174).
+  for (const [name, value] of Object.entries(headers)) {
+    parameters.push({ in: 'header', name, value: String(value) });
+  }
   if (body !== undefined) {
     parameters.push({
       in: 'header',

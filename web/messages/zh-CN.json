@@ -46,6 +46,28 @@
     "briefTitle": "简报 – {title}",
     "untitled": "无标题"
   },
+  "notion": {
+    "name": "Notion",
+    "description": "你自己的 Notion 工作区，用于把简报和草稿作为新页面发送过去。只有你可以使用。",
+    "access": "Ansvisor 只能向你的工作区添加页面，无法读取你的其他页面。",
+    "disconnectDescription": "你的 Notion 工作区只会从你的 Notion 发送中移除。队友保留各自的连接。你可以随时重新连接。",
+    "send": "发送到 Notion",
+    "sending": "正在发送…",
+    "connect": "连接 Notion",
+    "copyInstead": "改为复制",
+    "hintConnect": "连接一次你的 Notion 工作区，之后每次发送都会在其中新建一个私人页面。或者复制后粘贴到新的 Notion 页面。",
+    "hintConnected": "在你的 Notion 工作区新建一个私人页面，标题、列表、链接、表格和图片与 Word 文件相同。每次发送都会新建页面，不会覆盖任何页面。",
+    "lastSent": "上次发送 {date}",
+    "open": "打开",
+    "sent": "“{title}”已在你的 Notion 工作区中。",
+    "openInDocs": "在 Notion 中打开",
+    "sendAgain": "再次发送",
+    "close": "关闭",
+    "failed": "无法发送到 Notion。请在 设置 › 集成 中检查 Notion 连接，然后重试。",
+    "briefSent": "简报已发送到 Notion",
+    "briefTitle": "简报 – {title}",
+    "untitled": "无标题"
+  },
   "apiFailure": {
     "session": "会话已过期。请重新登录。",
     "workspace": "此品牌不属于您的工作区。请切换至您的其中一个品牌。",
@@ -15346,6 +15368,7 @@
           "wordpress": "WordPress",
           "shopify": "Shopify",
           "docs": "Google Docs",
+          "notion": "Notion",
           "docx": "Word",
           "xlsx": "Excel",
           "csv": "CSV",
@@ -15357,6 +15380,7 @@
           "wordpress": "复制后粘贴到区块编辑器中：每个标题、段落和列表都将成为单独的区块。已省略 H1：标题请填入标题字段。",
           "shopify": "复制后粘贴到博客文章或描述编辑器中。已省略 H1：标题请填入标题字段。",
           "docs": "复制后粘贴到新的 Google Docs 文档中。",
+          "notion": "复制后粘贴到新的 Notion 页面。",
           "docx": "Word 文件，页面字段呈现在第 1 页的表格中，可选择删除或保留。",
           "xlsx": "用于 CMS 导入的 Excel 工作表，页面作为单行呈现：标题位于单独一列，包含页面字段、正文文本以及不含 H1 的 HTML。单个单元格最多容纳 32,767 个字符：对于长页面，CSV 可以完整保留 HTML。",
           "csv": "用于 CMS 导入的 CSV 文件，页面作为单行呈现：标题位于单独一列，包含页面字段、正文文本以及不含 H1 的 HTML。",
@@ -15430,6 +15454,7 @@
           "wordpress": "复制以用于 WordPress",
           "shopify": "复制以用于 Shopify",
           "docs": "复制以用于 Google Docs",
+          "notion": "复制到 Notion",
           "docx": "下载 Word",
           "xlsx": "下载 Excel",
           "csv": "下载 CSV",
@@ -25450,7 +25475,6 @@
           "google-cloud-cdn": "来自您 CDN 日志的 AI 机器人访问。",
           "wordpress-plugin": "由您的网站记录的 AI 机器人访问。",
           "google-sheets": "导出 Prompt、引用和机会。",
-          "notion": "将简报或草稿发送到 Notion。",
           "zapier": "将 Ansvisor 关联到数千款应用。"
         }
       }

@@ -46,6 +46,28 @@
     "briefTitle": "Brief – {title}",
     "untitled": "Zonder titel"
   },
+  "notion": {
+    "name": "Notion",
+    "description": "Je eigen Notion-workspace, om briefs en concepten als nieuwe pagina's naartoe te sturen. Alleen jij kunt hem gebruiken.",
+    "access": "Ansvisor kan alleen pagina's aan je workspace toevoegen: je andere pagina's kan het niet lezen.",
+    "disconnectDescription": "Je Notion-workspace wordt alleen uit je Notion-verzendingen verwijderd. Teamgenoten houden de hunne. Je kunt altijd opnieuw verbinden.",
+    "send": "Naar Notion sturen",
+    "sending": "Versturen…",
+    "connect": "Notion verbinden",
+    "copyInstead": "In plaats daarvan kopiëren",
+    "hintConnect": "Verbind je Notion-workspace één keer; daarna maakt elke verzending er een nieuwe privépagina. Of kopieer en plak in een nieuwe Notion-pagina.",
+    "hintConnected": "Een nieuwe privépagina in je Notion-workspace, met dezelfde koppen, lijsten, links, tabellen en afbeeldingen als het Word-bestand. Elke verzending maakt een nieuwe pagina: geen enkele wordt overschreven.",
+    "lastSent": "Laatst verstuurd {date}",
+    "open": "Openen",
+    "sent": "“{title}” staat in je Notion-workspace.",
+    "openInDocs": "Openen in Notion",
+    "sendAgain": "Opnieuw sturen",
+    "close": "Sluiten",
+    "failed": "Versturen naar Notion is mislukt. Controleer je Notion-verbinding in Instellingen › Integraties en probeer het opnieuw.",
+    "briefSent": "Brief naar Notion gestuurd",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Zonder titel"
+  },
   "apiFailure": {
     "session": "Uw sessie is verlopen. Meld u opnieuw aan.",
     "workspace": "Dit merk bevindt zich niet in uw workspace. Schakel over naar een van uw merken.",
@@ -15398,6 +15420,7 @@
           "wordpress": "WordPress",
           "shopify": "Shopify",
           "docs": "Google Docs",
+          "notion": "Notion",
           "docx": "Word",
           "xlsx": "Excel",
           "csv": "CSV",
@@ -15409,6 +15432,7 @@
           "wordpress": "Kopieer en plak vervolgens in de blok-editor: elke kop, alinea en lijst wordt een eigen blok. De H1 is weggelaten: de titel hoort in het titelveld.",
           "shopify": "Kopieer en plak vervolgens in de editor voor blogberichten of beschrijvingen. De H1 is weggelaten: de titel hoort in het titelveld.",
           "docs": "Kopieer en plak vervolgens in een nieuw Google Doc.",
+          "notion": "Kopieer en plak daarna in een nieuwe Notion-pagina.",
           "docx": "Een Word-bestand, met de paginavelden in een tabel op pagina 1 om te verwijderen of te bewaren.",
           "xlsx": "Een Excel-sheet met de pagina als één rij voor een CMS-import: de titel in een eigen kolom, de paginavelden, de tekst en de HTML zonder de H1. Een cel bevat maximaal 32.767 tekens: bij een lange pagina houdt CSV de HTML intact.",
           "csv": "Een CSV-bestand met de pagina als één rij voor een CMS-import: de titel in een eigen kolom, de paginavelden, de tekst en de HTML zonder de H1.",
@@ -15482,6 +15506,7 @@
           "wordpress": "Kopiëren voor WordPress",
           "shopify": "Kopiëren voor Shopify",
           "docs": "Kopiëren voor Google Docs",
+          "notion": "Kopiëren voor Notion",
           "docx": "Word downloaden",
           "xlsx": "Excel downloaden",
           "csv": "CSV downloaden",
@@ -25502,7 +25527,6 @@
           "google-cloud-cdn": "AI-botbezoeken uit uw CDN-logs.",
           "wordpress-plugin": "AI-botbezoeken gelogd door uw site.",
           "google-sheets": "Exporteer Prompts, citaten en kansen.",
-          "notion": "Stuur een briefing of concept naar Notion.",
           "zapier": "Koppel Ansvisor aan duizenden apps."
         }
       }

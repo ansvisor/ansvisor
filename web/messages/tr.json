@@ -46,6 +46,28 @@
     "briefTitle": "Brief – {title}",
     "untitled": "Başlıksız"
   },
+  "notion": {
+    "name": "Notion",
+    "description": "Brief'leri ve taslakları yeni sayfa olarak göndermek için kendi Notion çalışma alanınız. Yalnızca siz kullanabilirsiniz.",
+    "access": "Ansvisor çalışma alanınıza yalnızca sayfa ekleyebilir: diğer sayfalarınızı okuyamaz.",
+    "disconnectDescription": "Notion çalışma alanınız yalnızca sizin Notion gönderimlerinizden kaldırılır. Ekip arkadaşlarınızınki kalır. İstediğiniz zaman yeniden bağlayabilirsiniz.",
+    "send": "Notion'a gönder",
+    "sending": "Gönderiliyor…",
+    "connect": "Notion'u bağla",
+    "copyInstead": "Bunun yerine kopyala",
+    "hintConnect": "Notion çalışma alanınızı bir kez bağlayın; her gönderim orada yeni bir özel sayfa oluşturur. Ya da kopyalayıp yeni bir Notion sayfasına yapıştırın.",
+    "hintConnected": "Notion çalışma alanınızda Word dosyasıyla aynı başlıklar, listeler, linkler, tablolar ve görsellerle yeni bir özel sayfa. Her gönderim yeni bir sayfa oluşturur: hiçbirinin üzerine yazılmaz.",
+    "lastSent": "Son gönderim {date}",
+    "open": "Aç",
+    "sent": "“{title}” Notion çalışma alanınızda.",
+    "openInDocs": "Notion'da aç",
+    "sendAgain": "Yeniden gönder",
+    "close": "Kapat",
+    "failed": "Notion'a gönderilemedi. Ayarlar › Entegrasyonlar'da Notion bağlantınızı kontrol edip yeniden deneyin.",
+    "briefSent": "Brief Notion'a gönderildi",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Başlıksız"
+  },
   "apiFailure": {
     "session": "Oturumunuzun süresi doldu. Tekrar giriş yapın.",
     "workspace": "Bu marka çalışma alanınızda değil. Markalarınızdan birine geçiş yapın.",
@@ -15481,6 +15503,7 @@
           "wordpress": "WordPress",
           "shopify": "Shopify",
           "docs": "Google Docs",
+          "notion": "Notion",
           "docx": "Word",
           "xlsx": "Excel",
           "csv": "CSV",
@@ -15492,6 +15515,7 @@
           "wordpress": "Kopyalayın, ardından blok düzenleyiciye yapıştırın: her başlık, paragraf ve liste kendi bloğuna dönüşür. H1 hariç tutulur: başlık, başlık alanına gider.",
           "shopify": "Kopyalayın, ardından blog yazısı veya açıklama düzenleyicisine yapıştırın. H1 hariç tutulur: başlık, başlık alanına gider.",
           "docs": "Kopyalayın, ardından yeni bir Google Docs belgesine yapıştırın.",
+          "notion": "Kopyalayın, ardından yeni bir Notion sayfasına yapıştırın.",
           "docx": "Sayfa alanlarının silinmek veya saklanmak üzere 1. sayfadaki bir tabloda yer aldığı bir Word dosyası.",
           "xlsx": "CMS içe aktarımı için sayfanın tek bir satırda yer aldığı bir Excel sayfası: başlık kendi sütununda, sayfa alanları, metin ve H1 içermeyen HTML. Bir hücre en fazla 32.767 karakter içerebilir: uzun sayfalar için CSV, HTML'i eksiksiz tutar.",
           "csv": "CMS içe aktarımı için sayfanın tek bir satırda yer aldığı bir CSV dosyası: başlık kendi sütununda, sayfa alanları, metin ve H1 içermeyen HTML.",
@@ -15565,6 +15589,7 @@
           "wordpress": "WordPress için kopyala",
           "shopify": "Shopify için kopyala",
           "docs": "Google Docs için kopyala",
+          "notion": "Notion için kopyala",
           "docx": "Word indir",
           "xlsx": "Excel indir",
           "csv": "CSV indir",
@@ -25790,7 +25815,6 @@
           "google-cloud-cdn": "CDN günlüklerinizden AI botu ziyaretleri.",
           "wordpress-plugin": "Sitenizin kaydettiği AI botu ziyaretleri.",
           "google-sheets": "Prompt'ları, atıfları ve fırsatları dışa aktarın.",
-          "notion": "Bir brief'i veya taslağı Notion'a gönderin.",
           "zapier": "Ansvisor'ı binlerce uygulamaya bağlayın."
         }
       }

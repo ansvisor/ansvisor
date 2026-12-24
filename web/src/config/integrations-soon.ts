@@ -57,7 +57,6 @@ export const SOON_INTEGRATIONS: readonly SoonIntegration[] = [
   { key: 'aws-cloudfront', name: 'AWS CloudFront', category: 'data', issue: 2166 },
   { key: 'google-cloud-cdn', name: 'Google Cloud CDN', category: 'data', issue: 2168 },
   { key: 'wordpress-plugin', name: 'WordPress plugin', category: 'data', issue: 2169 },
-  { key: 'notion', name: 'Notion', category: 'workflow', issue: 2174 },
   { key: 'zapier', name: 'Zapier', category: 'workflow', issue: 2177 },
 ];
 

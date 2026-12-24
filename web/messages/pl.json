@@ -46,6 +46,28 @@
     "briefTitle": "Brief – {title}",
     "untitled": "Bez tytułu"
   },
+  "notion": {
+    "name": "Notion",
+    "description": "Twój własny obszar roboczy Notion do wysyłania briefów i szkiców jako nowych stron. Tylko Ty możesz z niego korzystać.",
+    "access": "Ansvisor może tylko dodawać strony do Twojego obszaru roboczego: nie może czytać Twoich innych stron.",
+    "disconnectDescription": "Twój obszar roboczy Notion zostanie usunięty tylko z Twoich wysyłek do Notion. Członkowie zespołu zachowają swoje. Możesz połączyć go ponownie w każdej chwili.",
+    "send": "Wyślij do Notion",
+    "sending": "Wysyłanie…",
+    "connect": "Połącz Notion",
+    "copyInstead": "Zamiast tego skopiuj",
+    "hintConnect": "Połącz raz swój obszar roboczy Notion, a każda wysyłka utworzy w nim nową prywatną stronę. Albo skopiuj i wklej do nowej strony Notion.",
+    "hintConnected": "Nowa prywatna strona w Twoim obszarze Notion, z tymi samymi nagłówkami, listami, linkami, tabelami i obrazami co plik Word. Każda wysyłka tworzy nową stronę: żadna nie jest nadpisywana.",
+    "lastSent": "Ostatnio wysłano {date}",
+    "open": "Otwórz",
+    "sent": "„{title}” jest w Twoim obszarze Notion.",
+    "openInDocs": "Otwórz w Notion",
+    "sendAgain": "Wyślij ponownie",
+    "close": "Zamknij",
+    "failed": "Nie udało się wysłać do Notion. Sprawdź połączenie z Notion w Ustawienia › Integracje i spróbuj ponownie.",
+    "briefSent": "Brief wysłany do Notion",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Bez tytułu"
+  },
   "apiFailure": {
     "session": "Twoja sesja wygasła. Zaloguj się ponownie.",
     "workspace": "Ta marka nie znajduje się w Twojej przestrzeni roboczej. Przełącz się na jedną ze swoich marek.",
@@ -15392,6 +15414,7 @@
           "wordpress": "WordPress",
           "shopify": "Shopify",
           "docs": "Google Docs",
+          "notion": "Notion",
           "docx": "Word",
           "xlsx": "Excel",
           "csv": "CSV",
@@ -15403,6 +15426,7 @@
           "wordpress": "Skopiuj, a następnie wklej do edytora blokowego: każdy nagłówek, akapit i lista stanie się osobnym blokiem. Nagłówek H1 został pominięty: tytuł należy umieścić w polu tytułu.",
           "shopify": "Skopiuj, a następnie wklej do edytora wpisu na blogu lub opisu. Nagłówek H1 został pominięty: tytuł należy umieścić w polu tytułu.",
           "docs": "Skopiuj, a następnie wklej do nowego dokumentu Google Docs.",
+          "notion": "Skopiuj, a następnie wklej do nowej strony Notion.",
           "docx": "Plik Word z polami strony w tabeli na 1. stronie, do usunięcia lub zachowania.",
           "xlsx": "Arkusz Excel ze stroną jako jeden wiersz do importu do CMS: tytuł w osobnej kolumnie, pola strony, tekst oraz kod HTML bez H1. Komórka mieści do 32 767 znaków: w przypadku długiej strony format CSV zachowuje cały HTML.",
           "csv": "Plik CSV ze stroną jako jeden wiersz do importu do CMS: tytuł w osobnej kolumnie, pola strony, tekst oraz kod HTML bez H1.",
@@ -15476,6 +15500,7 @@
           "wordpress": "Kopiuj dla WordPress",
           "shopify": "Kopiuj dla Shopify",
           "docs": "Kopiuj dla Google Docs",
+          "notion": "Kopiuj dla Notion",
           "docx": "Pobierz plik Word",
           "xlsx": "Pobierz plik Excel",
           "csv": "Pobierz plik CSV",
@@ -25496,7 +25521,6 @@
           "google-cloud-cdn": "Wizyty botów AI z logów Twojego CDN.",
           "wordpress-plugin": "Wizyty botów AI rejestrowane przez Twoją witrynę.",
           "google-sheets": "Eksportuj Prompty, cytowania i szanse.",
-          "notion": "Wyślij brief lub wersję roboczą do Notion.",
           "zapier": "Połącz Ansvisor z tysiącami aplikacji."
         }
       }
