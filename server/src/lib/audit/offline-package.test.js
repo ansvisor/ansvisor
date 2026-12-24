@@ -48,6 +48,18 @@ describe('offline audit package', () => {
       fetcher.mockRestore();
     }
   });
+  it('distinguishes unavailable site context from a known missing file', async () => {
+    const input = { url: 'https://example.com/', html: frame(FIXTURE) };
+    for (const [llmsTxt, status] of [
+      [undefined, 'na'],
+      [null, 'fail'],
+      ['', 'fail'],
+      ['# Site', 'pass'],
+    ]) {
+      const report = await auditHtml({ ...input, llmsTxt });
+      expect(report.signals.find((s) => s.key === 'llms-txt-presence').status).toBe(status);
+    }
+  });
   it('rejects bad input', async () => {
     await expect(auditHtml({ url: 'file:///tmp/test', html: '' })).rejects.toThrow(/http/);
     await expect(auditHtml({ url: 'https://example.com' })).rejects.toThrow(/html/);
@@ -56,6 +68,12 @@ describe('offline audit package', () => {
     const args = [cli, fixture, '--json', '--min-score'];
     const { stdout } = await run(process.execPath, [...args, '0']);
     const report = JSON.parse(stdout);
+    expect(report.signals.find((s) => s.key === 'llms-txt-presence')).toMatchObject({
+      status: 'na',
+      score: null,
+      evidence: { note: expect.stringContaining('llms.txt') },
+    });
+    expect(report).toMatchObject(scoreAudit(report.signals));
     expect(report.totalScore).toBeGreaterThan(0);
     await expect(run(process.execPath, [...args, '100'])).rejects.toMatchObject({
       code: 1,

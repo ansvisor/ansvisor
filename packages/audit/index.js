@@ -4,7 +4,7 @@ import { scoreAudit } from '../../server/src/lib/audit/scorer.js';
 import { RUBRIC_VERSION, signalsByKey } from '../../server/src/lib/audit/rubric.js';
 
 /** Evaluate supplied HTML only. No remote probes, credentials or browser. */
-export async function auditHtml({ url, html, robotsTxt = null, llmsTxt = null }) {
+export async function auditHtml({ url, html, robotsTxt = null, llmsTxt }) {
   if (typeof html !== 'string') throw new TypeError('Expected html to be a string');
   const page = new URL(url);
   if (!['http:', 'https:'].includes(page.protocol))
@@ -24,6 +24,14 @@ export async function auditHtml({ url, html, robotsTxt = null, llmsTxt = null })
           note:
             key === 'brand-entity' ? 'Requires a Wikidata lookup' : 'Requires a model assessment',
         },
+      };
+    if (key === 'llms-txt-presence' && llmsTxt === undefined)
+      return {
+        key,
+        label,
+        status: 'na',
+        score: null,
+        evidence: { note: 'No llms.txt was supplied for this offline audit.' },
       };
     if (result.status === 'na' && key === 'no-js-content')
       return {

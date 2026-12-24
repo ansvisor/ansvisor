@@ -8396,7 +8396,7 @@
         "AI readiness check"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-22",
       "sections": [
         {
           "heading": null,
@@ -8437,10 +8437,6 @@
         {
           "heading": "Which address is audited",
           "text": "A page is audited at the address your site itself uses, with or without www. Site Audit follows the page's canonical tag when it names the same page, and keeps to the host your earlier audits showed. The address in the **Pages** list, and in the report, is that one, so a site that answers at www.example.com is audited and shown there, not at example.com. Pages are still one page whichever way they are written."
-        },
-        {
-          "heading": "Check saved HTML offline",
-          "text": "The Ansvisor audit command-line tool checks a saved HTML file before a page goes live. You can set a minimum score to stop a release when a page falls below it, or save the results for another tool.\n\nA local file stays on your machine. The report leaves out AI assessments, Wikidata and live crawler probes, so its score can differ from an online audit."
         },
         {
           "heading": "Your monthly audits",

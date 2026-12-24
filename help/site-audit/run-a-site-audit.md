@@ -4,7 +4,7 @@ route: /dashboard/audit
 keywords: [site audit, run audit, audit a page, auto-audit, audit settings, audit again, bulk audit, audit all, your language]
 synonyms: [page audit, check my page, scan a page, AI readiness check]
 plan: all
-updated: 2026-12-23
+updated: 2026-12-22
 last_checked: 2026-12-22
 owner: Cihan
 app_version: 0.3.0
@@ -64,12 +64,6 @@ When a page was audited in the last 10 minutes, Site Audit asks first: **Open it
 ## Which address is audited
 
 A page is audited at the address your site itself uses, with or without www. Site Audit follows the page's canonical tag when it names the same page, and keeps to the host your earlier audits showed. The address in the **Pages** list, and in the report, is that one, so a site that answers at www.example.com is audited and shown there, not at example.com. Pages are still one page whichever way they are written.
-
-## Check saved HTML offline
-
-The Ansvisor audit command-line tool checks a saved HTML file before a page goes live. You can set a minimum score to stop a release when a page falls below it, or save the results for another tool.
-
-A local file stays on your machine. The report leaves out AI assessments, Wikidata and live crawler probes, so its score can differ from an online audit.
 
 ## Your monthly audits
 

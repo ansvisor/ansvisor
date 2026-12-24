@@ -4,14 +4,14 @@ Check a saved HTML page before deploying it, or check a live page from your own 
 
 ## CLI
 
-After publication, use npx or install with `npm install @ansvisor/audit`.
+After publication, use npx or install with `npm install @ansvisor/audit` and run `npx ansvisor-audit`.
 
 ```sh
 npx @ansvisor/audit ./public/index.html --json
 npx @ansvisor/audit https://example.com/ --min-score 70
 ```
 
-A file stays offline. Relative links and protocol checks use `https://example.invalid/` for files. Supply the real URL through the API for accurate host-specific results. URL mode fetches the page and tries the final origin’s `/robots.txt` and `/llms.txt`. Missing or unavailable site files are treated as absent. Use trusted URLs, especially in CI. No browser or page scripts run.
+A file stays offline. Relative links and protocol checks use `https://example.invalid/` for files. Supply the real URL through the API for accurate host-specific results. URL mode fetches the page and tries the final origin’s `/robots.txt` and `/llms.txt`. In URL mode, missing or unavailable site files are treated as absent. In file mode, the llms.txt check is excluded from the score. When calling `auditHtml`, omit `llmsTxt` if unknown or pass `null` for a known missing file. Use trusted URLs, especially in CI. No browser or page scripts run.
 
 The default output is a table. Exit code 0 means success, 1 means the unrounded total out of 100 is below the requested minimum or unavailable, and 2 means invalid arguments or a read error. A failed score gate still prints the report. Errors go to stderr.
 

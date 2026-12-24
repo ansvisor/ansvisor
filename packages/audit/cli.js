@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { auditHtml } from './index.js';
 
-const usage = 'Usage: audit <url | file.html> [--json] [--min-score 70]';
+const usage = 'Usage: ansvisor-audit <url | file.html> [--json] [--min-score 70]';
 async function readSiteFile(origin, path) {
   try {
     const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(10000) });

@@ -14,7 +14,7 @@
   },
   "exports": "./dist/index.js",
   "bin": {
-    "audit": "dist/cli.js"
+    "ansvisor-audit": "dist/cli.js"
   },
   "files": [
     "dist/cli.js",
