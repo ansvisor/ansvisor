@@ -27,7 +27,12 @@ import {
   readAllSuggestionPages,
 } from '@/lib/prompts/suggestion-export';
 import type { SuggestionCount } from '@/lib/prompts/suggestion-counts';
-import { NO_CATALOG, type SuggestionFrom } from '@/lib/prompts/suggestion-source';
+import {
+  NO_CATALOG,
+  NO_SOURCE_DATA,
+  type DataSourceCounts,
+  type SuggestionFrom,
+} from '@/lib/prompts/suggestion-source';
 import { PROMPT_TEXT_MAX, cleanPromptText } from '@/lib/prompt-text';
 import { businessHubEnabled } from '@/lib/business-hub/flag';
 import { parseFunnelStage, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
@@ -204,7 +209,10 @@ export async function readAllPromptSuggestions(brandId: string): Promise<PromptS
 
 export type RefreshPromptSuggestionsResult =
   | { ok: true; suggestions: PromptSuggestion[] }
-  | { ok: false; failure: typeof NO_TOPICS | typeof LIST_FULL | typeof NO_CATALOG }
+  | {
+      ok: false;
+      failure: typeof NO_TOPICS | typeof LIST_FULL | typeof NO_CATALOG | typeof NO_SOURCE_DATA;
+    }
   | ReadFailure;
 
 /**
@@ -250,6 +258,7 @@ export async function refreshPromptSuggestions(
       if (body.code === NO_TOPICS) return { ok: false, failure: NO_TOPICS };
       if (body.code === LIST_FULL) return { ok: false, failure: LIST_FULL };
       if (body.code === NO_CATALOG) return { ok: false, failure: NO_CATALOG };
+      if (body.code === NO_SOURCE_DATA) return { ok: false, failure: NO_SOURCE_DATA };
       return {
         ok: false,
         failure: apiFailure(res.status, body),
@@ -261,6 +270,35 @@ export async function refreshPromptSuggestions(
   } catch {
     // No answer, or one cut off: a dropped connection.
     return NO_ANSWER;
+  }
+}
+
+/**
+ * How many candidates each data source has for Find New Prompts' source menu
+ * (owner, 2026-12-24): read by the API from stored data, with no AI. Null
+ * when it can't be read, so the menu shows no counts rather than failing.
+ */
+export async function getSuggestionSourceCounts(brandId: string): Promise<DataSourceCounts | null> {
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return null;
+  try {
+    const res = await fetch(`${AEO_SERVER_URL}/api/prompts/suggestions/${brandId}/source-counts`, {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as Partial<DataSourceCounts>;
+    const count = (n: unknown) => (typeof n === 'number' && n >= 0 ? n : null);
+    return {
+      gsc: count(body.gsc),
+      ga: count(body.ga),
+      fanout: count(body.fanout),
+      followUp: count(body.followUp),
+    };
+  } catch {
+    return null;
   }
 }
 
@@ -389,8 +427,7 @@ export interface KeptTopicPrompt {
 }
 
 export type KeepTopicPromptsResult =
-  | { ok: true; added: number; suggestions: PromptSuggestion[] }
-  | ReadFailure;
+  { ok: true; added: number; suggestions: PromptSuggestion[] } | ReadFailure;
 
 /**
  * The prompts By topic wrote that weren't ticked, kept as suggestions once
@@ -451,8 +488,7 @@ export async function dismissSuggestion(suggestionId: string): Promise<{ success
 const DISMISS_BATCH = 10;
 
 export type DismissSuggestionsResult =
-  | { ok: true; dismissed: string[]; failed: string[] }
-  | { ok: false; failure: 'failed' };
+  { ok: true; dismissed: string[]; failed: string[] } | { ok: false; failure: 'failed' };
 
 /**
  * Dismisses several suggestions, each through the same route as one by one

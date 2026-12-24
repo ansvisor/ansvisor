@@ -18943,8 +18943,15 @@
           "done": "تم"
         }
       },
+      "chatGptFanout": {
+        "badge": "عمليات fan-out في ChatGPT",
+        "filter": "عمليات fan-out في ChatGPT",
+        "tooltip": "بحث ChatGPT عن “{query}” في {count} من إجاباتك المتتبَّعة خلال آخر 30 يومًا. يصل كما بحث عنه ChatGPT.",
+        "searchedIn": "بُحث عنه في {count} إجابة",
+        "reason": "{more, plural, =0 {بُحث عنه لـ “{prompt}”} other {بُحث عنه لـ “{prompt}” و# Prompts أخرى}}"
+      },
       "chatGptFollowUp": {
-        "badge": "سؤال متابعة من ChatGPT",
+        "badge": "أسئلة متابعة من ChatGPT",
         "filter": "أسئلة متابعة من ChatGPT",
         "tooltip": "اقترح ChatGPT «{question}» بعد {count} من إجاباتك المتتبَّعة خلال آخر 30 يومًا. كتبه Ansvisor كموجّه يمكنك تتبّعه."
       },
@@ -19138,7 +19145,39 @@
         "pickedCount": "العناصر المختارة ({count})",
         "pickedHint": "اختر فئات أو منتجات",
         "pickedHintPages": "اختر صفحات من موقعك",
-        "noCatalog": "لا يحتوي كتالوجك بعد على ما يمكن كتابة اقتراحات منه."
+        "noCatalog": "لا يحتوي كتالوجك بعد على ما يمكن كتابة اقتراحات منه.",
+        "aboutLabel": "حول المصادر",
+        "dataHint": "Search Console أو Google Analytics أو عمليات fan-out في ChatGPT أو أسئلة ChatGPT التالية: قائمة من هذا المصدر وحده.",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "عمليات fan-out في ChatGPT",
+        "follow_up": "أسئلة ChatGPT التالية",
+        "new": "جديد",
+        "notConnected": "غير متصل",
+        "noneYet": "لا شيء بعد",
+        "whyNotConnected": {
+          "gsc": "اربط Search Console وعيّن خاصية في الإعدادات › التكاملات للحصول على اقتراحات من استعلاماته.",
+          "ga": "اربط Google Analytics وعيّن خاصية في الإعدادات › التكاملات للحصول على اقتراحات من صفحاتك."
+        },
+        "whyNone": {
+          "gsc": "كل استعلامات Search Console مغطاة بالفعل بـ Prompts أو اقتراحات تنتظر.",
+          "ga": "لم تبقَ بعد صفحة فيها إيرادات أو تحويلات أو زيارات من الذكاء الاصطناعي للاقتراح منها.",
+          "fanout": "لم يبقَ أي بحث أجراه ChatGPT لـ Prompts خلال آخر 30 يومًا: الباقي متتبَّع أو ينتظر أو مرفوض.",
+          "follow_up": "لم يبقَ أي سؤال اقترحه ChatGPT بعد إجابتين على الأقل من إجاباتك خلال آخر 30 يومًا."
+        },
+        "counts": {
+          "gsc": "{count, plural, zero {# استعلام} one {استعلام واحد} two {استعلامان} few {# استعلامات} many {# استعلامًا} other {# استعلام}}",
+          "ga": "{count, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}",
+          "fanout": "{count, plural, zero {# بحث} one {بحث واحد} two {بحثان} few {# عمليات بحث} many {# بحثًا} other {# بحث}}",
+          "follow_up": "{count, plural, zero {# سؤال} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}"
+        },
+        "fanoutTitle": "كيف تصل؟",
+        "fanoutAboutLabel": "حول عمليات fan-out في ChatGPT",
+        "fanoutAbout": "عمليات بحث على الويب أجراها ChatGPT أثناء الإجابة عن Prompts المتتبَّعة خلال آخر 30 يومًا، الأكثر بحثًا أولًا. تصل كما بحث عنها ChatGPT، دون استخدام الذكاء الاصطناعي.",
+        "asSearched": "كما بحث عنها ChatGPT",
+        "asSearchedHint": "الأكثر بحثًا أولًا، دون السنة",
+        "fanoutSkips": "يتخطى Prompts المتتبَّعة والاقتراحات المنتظرة أو المرفوضة والمكررات تقريبًا.",
+        "noSourceData": "ليس في هذا المصدر شيء جديد لاقتراحه بعد."
       },
       "picks": {
         "title": "اختر مصدر الاقتراحات",

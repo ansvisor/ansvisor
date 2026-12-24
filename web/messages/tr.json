@@ -19032,8 +19032,15 @@
           "done": "Tamamlandı"
         }
       },
+      "chatGptFanout": {
+        "badge": "ChatGPT fan-out'ları",
+        "filter": "ChatGPT fan-out'ları",
+        "tooltip": "ChatGPT son 30 günde takip ettiğiniz cevaplardan {count} tanesinde “{query}” araması yaptı. ChatGPT nasıl aradıysa öyle gelir.",
+        "searchedIn": "{count} cevapta arandı",
+        "reason": "{more, plural, =0 {“{prompt}” için arandı} other {“{prompt}” ve # prompt daha için arandı}}"
+      },
       "chatGptFollowUp": {
-        "badge": "ChatGPT takip sorusu",
+        "badge": "ChatGPT takip soruları",
         "filter": "ChatGPT takip soruları",
         "tooltip": "ChatGPT son 30 günde takip ettiğiniz cevaplardan {count} tanesinin ardından “{question}” sorusunu önerdi. Ansvisor bunu takip edebileceğiniz bir prompt olarak yazdı."
       },
@@ -19227,7 +19234,39 @@
         "pickedCount": "Seçilenler ({count})",
         "pickedHint": "Kategori ya da ürün seçin",
         "pickedHintPages": "Sitenizden sayfa seçin",
-        "noCatalog": "Kataloğunuzda henüz öneri yazılacak bir şey yok."
+        "noCatalog": "Kataloğunuzda henüz öneri yazılacak bir şey yok.",
+        "aboutLabel": "Kaynaklar hakkında",
+        "dataHint": "Search Console, Google Analytics, ChatGPT fan-out'ları ya da ChatGPT takip soruları: yalnız o kaynaktan bir liste.",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "ChatGPT fan-out'ları",
+        "follow_up": "ChatGPT takip soruları",
+        "new": "Yeni",
+        "notConnected": "Bağlı değil",
+        "noneYet": "Henüz yok",
+        "whyNotConnected": {
+          "gsc": "Sorgularından öneri almak için Ayarlar › Entegrasyonlar'da Search Console'u bağlayıp bir mülk eşleyin.",
+          "ga": "Sayfalarınızdan öneri almak için Ayarlar › Entegrasyonlar'da Google Analytics'i bağlayıp bir mülk eşleyin."
+        },
+        "whyNone": {
+          "gsc": "Search Console sorgularının hepsi prompt'larınızda ya da bekleyen önerilerde zaten var.",
+          "ga": "Henüz öneri alınacak gelir, dönüşüm ya da yapay zekâ ziyareti olan sayfa kalmadı.",
+          "fanout": "ChatGPT'nin son 30 günde prompt'larınız için yaptığı aramalardan kalan yok: geri kalanı takipte, bekliyor ya da kaldırıldı.",
+          "follow_up": "ChatGPT'nin son 30 günde en az iki cevabınızdan sonra önerdiği sorulardan kalan yok."
+        },
+        "counts": {
+          "gsc": "{count} sorgu",
+          "ga": "{count} sayfa",
+          "fanout": "{count} arama",
+          "follow_up": "{count} soru"
+        },
+        "fanoutTitle": "Nasıl gelsinler?",
+        "fanoutAboutLabel": "ChatGPT fan-out'ları hakkında",
+        "fanoutAbout": "ChatGPT'nin son 30 günde takip ettiğiniz prompt'ları cevaplarken yaptığı web aramaları, en çok aranan önce. ChatGPT nasıl aradıysa öyle gelir, yapay zekâ kullanılmaz.",
+        "asSearched": "ChatGPT'nin aradığı gibi",
+        "asSearchedHint": "En çok aranan önce, yıl çıkarılmış",
+        "fanoutSkips": "Takip ettiğiniz prompt'ları, bekleyen ya da kaldırılan önerileri ve neredeyse aynı olanları atlar.",
+        "noSourceData": "Bu kaynakta henüz önerilecek yeni bir şey yok."
       },
       "picks": {
         "title": "Önerilerin nereden geleceğini seçin",

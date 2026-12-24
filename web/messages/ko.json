@@ -18933,6 +18933,13 @@
           "done": "완료"
         }
       },
+      "chatGptFanout": {
+        "badge": "ChatGPT fan-out",
+        "filter": "ChatGPT fan-out",
+        "tooltip": "ChatGPT가 지난 30일 동안 추적 중인 답변 {count}개에서 “{query}”을(를) 검색했습니다. ChatGPT가 검색한 그대로 가져옵니다.",
+        "searchedIn": "답변 {count}개에서 검색됨",
+        "reason": "{more, plural, =0 {“{prompt}”을(를) 위해 검색됨} other {“{prompt}” 외 Prompt #개를 위해 검색됨}}"
+      },
       "chatGptFollowUp": {
         "badge": "ChatGPT 후속 질문",
         "filter": "ChatGPT 후속 질문",
@@ -19128,7 +19135,39 @@
         "pickedCount": "선택한 항목 ({count})",
         "pickedHint": "카테고리나 제품 선택",
         "pickedHintPages": "사이트 페이지 선택",
-        "noCatalog": "카탈로그에 아직 제안을 작성할 항목이 없습니다."
+        "noCatalog": "카탈로그에 아직 제안을 작성할 항목이 없습니다.",
+        "aboutLabel": "소스 정보",
+        "dataHint": "Search Console, Google Analytics, ChatGPT fan-out 또는 ChatGPT 후속 질문: 해당 소스에서만 만든 목록입니다.",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "ChatGPT fan-out",
+        "follow_up": "ChatGPT 후속 질문",
+        "new": "새로움",
+        "notConnected": "연결 안 됨",
+        "noneYet": "아직 없음",
+        "whyNotConnected": {
+          "gsc": "쿼리에서 제안을 받으려면 설정 › 통합에서 Search Console을 연결하고 속성을 지정하세요.",
+          "ga": "페이지에서 제안을 받으려면 설정 › 통합에서 Google Analytics를 연결하고 속성을 지정하세요."
+        },
+        "whyNone": {
+          "gsc": "모든 Search Console 쿼리가 이미 추적 중인 Prompt나 대기 중인 제안에 포함되어 있습니다.",
+          "ga": "제안할 수 있는 매출, 전환 또는 AI 방문이 있는 페이지가 아직 남아 있지 않습니다.",
+          "fanout": "지난 30일 동안 ChatGPT가 Prompt를 위해 실행한 검색 중 남은 것이 없습니다. 나머지는 추적 중, 대기 중 또는 제외되었습니다.",
+          "follow_up": "지난 30일 동안 답변 2개 이상 뒤에 ChatGPT가 제안한 질문 중 남은 것이 없습니다."
+        },
+        "counts": {
+          "gsc": "쿼리 {count}개",
+          "ga": "페이지 {count}개",
+          "fanout": "검색 {count}개",
+          "follow_up": "질문 {count}개"
+        },
+        "fanoutTitle": "어떻게 가져올까요?",
+        "fanoutAboutLabel": "ChatGPT fan-out 정보",
+        "fanoutAbout": "지난 30일 동안 ChatGPT가 추적 중인 Prompt에 답하면서 실행한 웹 검색으로, 많이 검색된 순서입니다. ChatGPT가 검색한 그대로 가져오며 AI를 사용하지 않습니다.",
+        "asSearched": "ChatGPT가 검색한 그대로",
+        "asSearchedHint": "많이 검색된 순, 연도 제외",
+        "fanoutSkips": "추적 중인 Prompt, 대기 중이거나 제외된 제안, 거의 같은 항목은 건너뜁니다.",
+        "noSourceData": "이 소스에는 아직 새로 제안할 항목이 없습니다."
       },
       "picks": {
         "title": "제안의 출처 선택",

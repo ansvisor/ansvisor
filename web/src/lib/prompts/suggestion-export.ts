@@ -11,6 +11,7 @@ import { demandThirds } from '@/lib/prompt-demand-level';
 import {
   fromBusinessHub,
   fromCatalog,
+  fromChatGptFanouts,
   fromChatGptFollowUps,
   fromKeywordImport,
   fromYourData,
@@ -26,6 +27,7 @@ export type SuggestionSourceFilter =
   | 'ga'
   | 'shopping'
   | 'business_hub'
+  | 'fanout'
   | 'chatgpt'
   | 'keyword_import'
   | 'agents';
@@ -37,6 +39,7 @@ export const SUGGESTION_SOURCE_FILTERS: SuggestionSourceFilter[] = [
   'ga',
   'shopping',
   'business_hub',
+  'fanout',
   'chatgpt',
   'keyword_import',
   'agents',
@@ -51,6 +54,7 @@ export function suggestionSourceKind(s: PromptSuggestion): SuggestionSourceKind 
   if (gaSourceData(s)) return 'ga';
   if (fromCatalog(s)) return 'shopping';
   if (fromBusinessHub(s)) return 'business_hub';
+  if (fromChatGptFanouts(s)) return 'fanout';
   if (fromChatGptFollowUps(s)) return 'chatgpt';
   if (fromKeywordImport(s)) return 'keyword_import';
   return 'agents';
@@ -72,6 +76,8 @@ export function matchesSourceFilter(s: PromptSuggestion, filter: SuggestionSourc
       return fromCatalog(s);
     case 'business_hub':
       return fromBusinessHub(s);
+    case 'fanout':
+      return fromChatGptFanouts(s);
     case 'chatgpt':
       return fromChatGptFollowUps(s);
     case 'keyword_import':
@@ -81,6 +87,7 @@ export function matchesSourceFilter(s: PromptSuggestion, filter: SuggestionSourc
         fromYourData(s) ||
         fromCatalog(s) ||
         fromBusinessHub(s) ||
+        fromChatGptFanouts(s) ||
         fromChatGptFollowUps(s) ||
         fromKeywordImport(s)
       );
@@ -150,7 +157,9 @@ export function suggestionExportRows(
     editedTexts?: Record<string, string>;
   },
 ): SuggestionExportRow[] {
-  const measured = (s: PromptSuggestion) => suggestionSourceKind(s) !== 'agents';
+  // A fan-out search has no demand figure: it came in as ChatGPT searched it.
+  const measured = (s: PromptSuggestion) =>
+    suggestionSourceKind(s) !== 'agents' && suggestionSourceKind(s) !== 'fanout';
   const levelOf = demandThirds(suggestions.filter(measured).map((s) => s.estVolume ?? 0));
   return suggestions
     .filter((s) => matchesSuggestionFilters(s, filters, editedTexts[s.id]))

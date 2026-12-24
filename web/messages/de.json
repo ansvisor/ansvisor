@@ -18968,8 +18968,15 @@
           "done": "Fertig"
         }
       },
+      "chatGptFanout": {
+        "badge": "ChatGPT-Fan-outs",
+        "filter": "ChatGPT-Fan-outs",
+        "tooltip": "ChatGPT hat in den letzten 30 Tagen in {count, plural, one {# Ihrer getrackten Antworten} other {# Ihrer getrackten Antworten}} nach „{query}“ gesucht. Es kommt so, wie ChatGPT gesucht hat.",
+        "searchedIn": "{count, plural, one {In # Antwort gesucht} other {In # Antworten gesucht}}",
+        "reason": "{more, plural, =0 {Gesucht für „{prompt}“} one {Gesucht für „{prompt}“ und # weiteren Prompt} other {Gesucht für „{prompt}“ und # weitere Prompts}}"
+      },
       "chatGptFollowUp": {
-        "badge": "ChatGPT-Folgefrage",
+        "badge": "ChatGPT-Folgefragen",
         "filter": "ChatGPT-Folgefragen",
         "tooltip": "ChatGPT hat „{question}“ in den letzten 30 Tagen nach {count, plural, one {# Ihrer verfolgten Antworten} other {# Ihrer verfolgten Antworten}} vorgeschlagen. Ansvisor hat daraus einen Prompt gemacht, den Sie verfolgen können."
       },
@@ -19163,7 +19170,39 @@
         "pickedCount": "Ausgewählte ({count})",
         "pickedHint": "Kategorien oder Produkte wählen",
         "pickedHintPages": "Seiten Ihrer Website wählen",
-        "noCatalog": "Ihr Katalog enthält noch nichts, woraus Vorschläge entstehen können."
+        "noCatalog": "Ihr Katalog enthält noch nichts, woraus Vorschläge entstehen können.",
+        "aboutLabel": "Über die Quellen",
+        "dataHint": "Search Console, Google Analytics, ChatGPT-Fan-outs oder ChatGPT-Folgefragen: eine Liste nur aus dieser Quelle.",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "ChatGPT-Fan-outs",
+        "follow_up": "ChatGPT-Folgefragen",
+        "new": "Neu",
+        "notConnected": "Nicht verbunden",
+        "noneYet": "Noch keine",
+        "whyNotConnected": {
+          "gsc": "Verbinden Sie die Search Console und ordnen Sie unter Einstellungen › Integrationen eine Property zu, um Vorschläge aus ihren Suchanfragen zu erhalten.",
+          "ga": "Verbinden Sie Google Analytics und ordnen Sie unter Einstellungen › Integrationen eine Property zu, um Vorschläge aus Ihren Seiten zu erhalten."
+        },
+        "whyNone": {
+          "gsc": "Jede Search-Console-Suchanfrage ist schon durch Ihre Prompts oder wartende Vorschläge abgedeckt.",
+          "ga": "Noch keine Seite mit Umsatz, Conversions oder KI-Besuchen übrig, aus der Vorschläge kommen könnten.",
+          "fanout": "Keine Suche, die ChatGPT in den letzten 30 Tagen für Ihre Prompts ausgeführt hat, ist übrig: Der Rest wird getrackt, wartet oder wurde verworfen.",
+          "follow_up": "Keine Frage, die ChatGPT in den letzten 30 Tagen nach mindestens zwei Ihrer Antworten vorgeschlagen hat, ist übrig."
+        },
+        "counts": {
+          "gsc": "{count, plural, one {# Suchanfrage} other {# Suchanfragen}}",
+          "ga": "{count, plural, one {# Seite} other {# Seiten}}",
+          "fanout": "{count, plural, one {# Suche} other {# Suchen}}",
+          "follow_up": "{count, plural, one {# Frage} other {# Fragen}}"
+        },
+        "fanoutTitle": "Wie sollen sie kommen?",
+        "fanoutAboutLabel": "Über ChatGPT-Fan-outs",
+        "fanoutAbout": "Websuchen, die ChatGPT in den letzten 30 Tagen beim Beantworten Ihrer getrackten Prompts ausgeführt hat, die häufigsten zuerst. Sie kommen so, wie ChatGPT gesucht hat, ohne KI.",
+        "asSearched": "So, wie ChatGPT gesucht hat",
+        "asSearchedHint": "Häufigste zuerst, ohne Jahreszahl",
+        "fanoutSkips": "Überspringt getrackte Prompts, wartende oder verworfene Vorschläge und Fast-Duplikate.",
+        "noSourceData": "Diese Quelle hat noch nichts Neues vorzuschlagen."
       },
       "picks": {
         "title": "Wählen Sie, woraus Vorschläge entstehen",
