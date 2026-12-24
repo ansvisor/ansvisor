@@ -286,6 +286,9 @@ function detail(t: T, check: ReadabilityCheck): string {
         ? t('checks.readingLevel.detailSimple', check.band)
         : t('checks.readingLevel.detailBand', check.band);
     }
+    if (check.formula && check.lowerIsEasier) {
+      return t('checks.readingLevel.detailAtMost', { target: check.target ?? 9 });
+    }
     return check.formula
       ? t('checks.readingLevel.detail', { target: check.target ?? 60 })
       : t('checks.readingLevel.detailLength');

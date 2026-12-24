@@ -11823,7 +11823,7 @@
       },
       "readability": {
         "label": "Legibilidade",
-        "what": "Pontuação de facilidade de leitura no idioma da página: Flesch Reading Ease para inglês (meta de 50–70), Ateşman para turco (50 ou mais), Amstad, Kandel–Moles ou Fernández-Huerta para alemão, francês ou espanhol (60 ou mais); outros idiomas, pelo tamanho das frases e das palavras.",
+        "what": "Pontuação de facilidade de leitura no idioma da página: Flesch Reading Ease para inglês (meta de 50–70), Ateşman para turco e Flesch (Martins et al.) para português (50 ou mais), Amstad, Kandel–Moles, Fernández-Huerta, Gulpease ou Flesch–Douma para alemão, francês, espanhol, italiano ou holandês (60 ou mais), Pisarek para polonês (9 ou menos); outros idiomas, pelo tamanho das frases e das palavras.",
         "why": "Os mecanismos extraem informações de conteúdo que as pessoas conseguem ler. Textos densos e acadêmicos têm desempenho inferior; em inglês, textos muito simples (acima de 70) podem omitir os detalhes que os leitores esperam.",
         "howToFix": "Abaixo da meta: encurte as frases e use palavras mais simples, com cerca de 16 palavras por frase. Inglês acima de 70: escreva frases mais completas, com os detalhes que os leitores esperam."
       },
@@ -15966,7 +15966,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -16019,6 +16023,7 @@
           "readingLevel": {
             "line": "Nível de leitura {score, number} ({formula})",
             "detail": "Mire em {target} ou mais: palavras e frases mais curtas.",
+            "detailAtMost": "Mire em {target} ou menos: palavras e frases mais curtas.",
             "detailBand": "Mire em {min}–{max}: palavras e frases mais curtas.",
             "detailSimple": "Mire em {min}–{max}: a página parece mais simples do que a maioria dos leitores espera. Mantenha os detalhes que eles procuram.",
             "lineLength": "Palavras e frases longas",

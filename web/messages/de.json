@@ -11828,7 +11828,7 @@
       },
       "readability": {
         "label": "Lesbarkeit",
-        "what": "Lesbarkeitswert in der Sprache der Seite: Flesch Reading Ease für Englisch (Ziel 50–70), Ateşman für Türkisch (ab 50), Amstad, Kandel–Moles oder Fernández-Huerta für Deutsch, Französisch oder Spanisch (ab 60); andere Sprachen nach Satz- und Wortlänge.",
+        "what": "Lesbarkeitswert in der Sprache der Seite: Flesch Reading Ease für Englisch (Ziel 50–70), Ateşman für Türkisch und Flesch (Martins et al.) für Portugiesisch (ab 50), Amstad, Kandel–Moles, Fernández-Huerta, Gulpease oder Flesch–Douma für Deutsch, Französisch, Spanisch, Italienisch oder Niederländisch (ab 60), Pisarek für Polnisch (höchstens 9); andere Sprachen nach Satz- und Wortlänge.",
         "why": "Engines extrahieren Informationen aus Inhalten, die Menschen lesen können. Dichte, akademische Texte schneiden schlechter ab; im Englischen kann sehr einfacher Text (über 70) die Details auslassen, die Leser erwarten.",
         "howToFix": "Unter dem Zielwert: Sätze kürzen und einfachere Wörter verwenden, etwa 16 Wörter pro Satz. Englisch über 70: ausführlichere Sätze mit den Details schreiben, die Leser erwarten."
       },
@@ -15971,7 +15971,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -16024,6 +16028,7 @@
           "readingLevel": {
             "line": "Lesbarkeitsgrad {score, number} ({formula})",
             "detail": "Streben Sie {target} oder mehr an: kürzere Wörter und Sätze.",
+            "detailAtMost": "Streben Sie {target} oder weniger an: kürzere Wörter und Sätze.",
             "detailBand": "Streben Sie {min}–{max} an: kürzere Wörter und Sätze.",
             "detailSimple": "Streben Sie {min}–{max} an: Die Seite liest sich einfacher, als die meisten Leser erwarten. Behalten Sie die gewünschten Details bei.",
             "lineLength": "Lange Wörter und Sätze",

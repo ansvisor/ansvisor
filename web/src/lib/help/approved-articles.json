@@ -8282,6 +8282,9 @@
         "E-E-A-T score",
         "Flesch",
         "Ateşman",
+        "Gulpease",
+        "Flesch–Douma",
+        "Pisarek",
         "reading score",
         "score changed",
         "plus or minus",
@@ -8447,7 +8450,7 @@
         },
         {
           "heading": "Readability",
-          "text": "**Readability** reads the page in its own language: the language the page declares, else the one its words are in. English is scored with Flesch Reading Ease: 50 to 70 passes, 30 to 49 and anything over 70 raise a warning, and under 30 fails, so a plain page is never failed for reading easily. Turkish is scored with Ateşman, and German, French and Spanish with their own formulas: their easy score or more passes. Other languages are read by sentence and word length, and Japanese, Chinese and Thai show n/a for now. The Content Editor scores a page the same way.\n\nThe finding shows the score with its formula and language, then its parts: words a sentence, syllables and letters a word, and words a paragraph, with about how many lines a paragraph takes on a phone."
+          "text": "**Readability** reads the page in its own language: the language the page declares, else the one its words are in. English is scored with Flesch Reading Ease: 50 to 70 passes, 30 to 49 and anything over 70 raise a warning, and under 30 fails, so a plain page is never failed for reading easily. Turkish, German, French, Spanish, Italian, Portuguese and Dutch have their own formulas, such as Ateşman or Gulpease; their easy score or more passes. Polish uses Pisarek, where lower is easier: 9 or less passes. Other languages are read by sentence and word length; Japanese, Chinese and Thai show n/a. The Content Editor scores a page the same way.\n\nThe finding shows the score with its formula and language, then its parts: words a sentence, syllables and letters a word, and words a paragraph, with about how many lines a paragraph takes on a phone."
         },
         {
           "heading": "First-person evidence",

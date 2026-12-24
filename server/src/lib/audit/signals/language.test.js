@@ -24,6 +24,9 @@ describe('a page’s language', () => {
       'ja',
     );
     expect(guessLanguage('小团队通过查看本月可以成交的交易来预测销售。')).toBe('zh');
+    expect(guessLanguage('Weszliśmy na wzgórze, żeby zobaczyć balony, i nie było tak zimno.')).toBe(
+      'pl',
+    );
   });
 
   it('says nothing when too few words do', () => {

@@ -31,14 +31,28 @@ describe('Site Audit’s reading evidence', () => {
   it('drops a score and syllables without a formula it knows', () => {
     expect(
       readingEvidence({
-        language: 'it',
-        formula: 'gulpease',
-        readingScore: 60,
+        language: 'sv',
+        formula: 'lix',
+        readingScore: 30,
         wordsPerSentence: 9,
         syllablesPerWord: 2.2,
         lettersPerWord: 5.1,
       }),
     ).toMatchObject({ formula: null, readingScore: null, syllablesPerWord: null });
+  });
+
+  it('reads the Italian, Portuguese, Dutch and Polish formulas', () => {
+    for (const formula of ['gulpease', 'fleschMartins', 'fleschDouma', 'pisarek']) {
+      expect(
+        readingEvidence({
+          language: 'x',
+          formula,
+          readingScore: 9,
+          wordsPerSentence: 9,
+          lettersPerWord: 5,
+        }),
+      ).toMatchObject({ formula, readingScore: 9 });
+    }
   });
 
   it('reads first person’s count', () => {

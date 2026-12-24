@@ -11803,7 +11803,7 @@
       },
       "readability": {
         "label": "قابلية القراءة",
-        "what": "درجة سهولة القراءة بلغة الصفحة: Flesch Reading Ease للإنجليزية (الهدف 50–70)، وAteşman للتركية (50 أو أكثر)، وAmstad أو Kandel–Moles أو Fernández-Huerta للألمانية أو الفرنسية أو الإسبانية (60 أو أكثر)؛ أما اللغات الأخرى فتُقاس بطول الجمل والكلمات.",
+        "what": "درجة سهولة القراءة بلغة الصفحة: Flesch Reading Ease للإنجليزية (الهدف 50–70)، وAteşman للتركية وFlesch (Martins et al.) للبرتغالية (50 أو أكثر)، وAmstad أو Kandel–Moles أو Fernández-Huerta أو Gulpease أو Flesch–Douma للألمانية أو الفرنسية أو الإسبانية أو الإيطالية أو الهولندية (60 أو أكثر)، وPisarek للبولندية (9 أو أقل)؛ أما اللغات الأخرى فتُقاس بطول الجمل والكلمات.",
         "why": "تستخرج المحركات المعلومات من محتوى يستطيع البشر قراءته. النص الكثيف والأكاديمي يحقق أداءً أضعف؛ وفي الإنجليزية قد يُغفل النص البسيط جدًا (أكثر من 70) التفاصيل التي يتوقعها القرّاء.",
         "howToFix": "إذا كانت الدرجة أقل من الهدف: قصّر الجمل واستخدم كلمات أبسط، بمعدل 16 كلمة تقريبًا في الجملة. وإذا كانت أعلى من 70 في الإنجليزية: اكتب جملًا أكثر اكتمالًا مع التفاصيل التي يتوقعها القرّاء."
       },
@@ -15946,7 +15946,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -15999,6 +16003,7 @@
           "readingLevel": {
             "line": "مستوى القراءة {score, number} ({formula})",
             "detail": "استهدف {target} أو أكثر: كلمات وجمل أقصر.",
+            "detailAtMost": "استهدف {target} أو أقل: كلمات وجمل أقصر.",
             "detailBand": "استهدف {min}–{max}: كلمات وجمل أقصر.",
             "detailSimple": "استهدف {min}–{max}: تبدو الصفحة أبسط مما يتوقعه معظم قرائها. حافظ على التفاصيل التي يبحثون عنها.",
             "lineLength": "كلمات وجمل طويلة",

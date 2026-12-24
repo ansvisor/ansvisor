@@ -68,7 +68,16 @@ export const isByline = (text: string) =>
   (text.match(/\p{L}[\p{L}\p{N}'’-]*/gu) ?? []).length < MIN_ANSWER_WORDS &&
   !ENDS_A_SENTENCE.test(text.trim());
 
-export type ReadingFormula = 'flesch' | 'atesman' | 'amstad' | 'kandelMoles' | 'fernandezHuerta';
+export type ReadingFormula =
+  | 'flesch'
+  | 'atesman'
+  | 'amstad'
+  | 'kandelMoles'
+  | 'fernandezHuerta'
+  | 'gulpease'
+  | 'fleschMartins'
+  | 'fleschDouma'
+  | 'pisarek';
 
 /** What one check found: its points out of its weight, and what it counted. */
 export interface ReadabilityCheck {
@@ -82,6 +91,8 @@ export interface ReadabilityCheck {
   /** The reading-level formula used, for readingLevel, and the score that reads as easy. */
   formula?: ReadingFormula | null;
   target?: number;
+  /** The formula reads easier as its score goes down (Pisarek): the target is a most. */
+  lowerIsEasier?: boolean;
   /** English's band instead of a target: the score that reads right for most readers. */
   band?: { min: number; max: number };
   /** Read by the model, not by rules: its suggestion says so ("AI check", CE-050). */
@@ -185,6 +196,7 @@ const ABBREVIATIONS: Record<string, string[]> = {
   it: ['ad es', 'ecc', 'Sig', 'Sig.ra', 'Dott', 'Dott.ssa'],
   nl: ['bijv', 'bv', 'o.a', 'd.w.z', 'enz', 'm.b.t', 'i.p.v', 'Dhr', 'Mevr'],
   sv: ['t.ex', 'bl.a', 'm.m', 'osv', 'dvs', 'ca', 's.k'],
+  pl: ['np', 'tzn', 'tj', 'm.in', 'ul'],
 };
 /** These end no sentence before a number only ("No. 5", "S. 12"), so "Say no." still does. */
 const BEFORE_NUMBER: Record<string, string[]> = {
@@ -197,6 +209,7 @@ const BEFORE_NUMBER: Record<string, string[]> = {
   it: ['pag', 'n', 'art', 'cap'],
   nl: ['nr', 'blz', 'art'],
   sv: ['nr', 's'],
+  pl: ['nr', 's', 'str', 'godz', 'ok'],
 };
 /** Languages whose ordinals are a number and a dot ("am 3. Oktober", "3. Kat"). */
 const DOT_ORDINALS = new Set(['de', 'tr']);
@@ -263,6 +276,11 @@ const VOWELS: Record<string, RegExp> = {
   de: /[aeiouäöüy]+/g,
   fr: /[aeiouyàâäéèêëîïôöùûüœæ]+/g,
   es: /[aeiouáéíóúü]+/g,
+  pt: /[aeiouáàâãéêíóôõúü]+/g,
+  // A vowel with a diaeresis starts a syllable of its own ("Bel-gi-ë").
+  nl: /[aeiouyàáâèéêìíîòóôùúû]+|[äëïöü][aeiouyàáâèéêìíîòóôùúû]*/g,
+  // Each vowel, but an i before a vowel only softens the consonant ("nie", "się").
+  pl: /i(?![aąeęioóuy])|[aąeęoóuy]/g,
 };
 
 /**
@@ -314,7 +332,29 @@ const FORMULAS: Record<string, { formula: ReadingFormula; target: number }> = {
   de: { formula: 'amstad', target: 60 },
   fr: { formula: 'kandelMoles', target: 60 },
   es: { formula: 'fernandezHuerta', target: 60 },
+  // Gulpease: over 60 reads easily for a reader with lower secondary school
+  // (Lucisano & Piemontese 1988).
+  it: { formula: 'gulpease', target: 60 },
+  // Martins et al. keep Flesch's bands: "easy" from 50.
+  pt: { formula: 'fleschMartins', target: 50 },
+  // Douma keeps Flesch's bands: "standard" from 60.
+  nl: { formula: 'fleschDouma', target: 60 },
+  // Pisarek reads as years of schooling, lower easier: at most 9, about the end
+  // of primary school, reads easily for a general reader.
+  pl: { formula: 'pisarek', target: 9 },
 };
+
+/**
+ * Formulas whose lower score reads easier, and how far past the target the
+ * points run out: Pisarek counts years of schooling, not 0–100.
+ */
+const LOWER_IS_EASIER: Partial<Record<ReadingFormula, number>> = { pisarek: 6 };
+
+/** Formulas that read letters, not syllables. */
+const NO_SYLLABLES = new Set<ReadingFormula>(['gulpease']);
+
+/** Pisarek's hard words: four syllables or more. */
+const HARD_WORD_SYLLABLES = 4;
 
 /**
  * Language names as a Language rule or a brand says them: each brand
@@ -336,6 +376,8 @@ const LANGUAGE_NAMES = new Map<string, string>([
     italiano: 'it',
     nederlands: 'nl',
     svenska: 'sv',
+    polish: 'pl',
+    polski: 'pl',
     العربية: 'ar',
     chinese: 'zh',
     mandarin: 'zh',
@@ -362,8 +404,15 @@ export function languageCode(language: string | null | undefined): string | null
 /** Languages written without spaces between words: their words and sentences can't be counted yet. */
 const UNSPACED = new Set(['ja', 'zh', 'th']);
 
-/** A formula's score from the average sentence length and syllables per word. */
-function formulaScore(formula: ReadingFormula, asl: number, asw: number): number {
+/**
+ * A formula's score from the text's averages: words a sentence (asl),
+ * syllables a word (asw), letters a word (lpw) and the share of hard words
+ * (hard, 0–1). Each formula's source is in Site Audit's copy.
+ */
+function formulaScore(
+  formula: ReadingFormula,
+  { asl, asw, lpw, hard }: { asl: number; asw: number; lpw: number; hard: number },
+): number {
   switch (formula) {
     case 'flesch':
       return 206.835 - 1.015 * asl - 84.6 * asw;
@@ -378,6 +427,19 @@ function formulaScore(formula: ReadingFormula, asl: number, asw: number): number
       // (the published one subtracts sentences per 100 words, which rewards
       // long sentences).
       return 206.84 - 0.6 * (asw * 100) - 1.02 * asl;
+    case 'gulpease':
+      // Lucisano & Piemontese (1988): 89 + (300 × sentences − 10 × letters) / words.
+      return 89 + 300 / asl - 10 * lpw;
+    case 'fleschMartins':
+      // Martins et al. (1996): Flesch plus 42, Portuguese words running longer.
+      return 248.835 - 1.015 * asl - 84.6 * asw;
+    case 'fleschDouma':
+      // Douma (1960): Flesch for Dutch.
+      return 206.84 - 0.93 * asl - 77 * asw;
+    case 'pisarek':
+      // Pisarek (1969): half the root of words a sentence squared plus the
+      // percentage of words of four syllables or more squared.
+      return Math.sqrt(asl ** 2 + (hard * 100) ** 2) / 2;
   }
 }
 
@@ -461,12 +523,24 @@ export function readability(
   // Reading level, by the language's formula; else sentence and word length only.
   const allAsl = words / sentences.length;
   const known = lang ? FORMULAS[lang] : undefined;
+  const letters = sentences
+    .flatMap(({ s }) => s.match(/[\p{L}\p{M}]+/gu) ?? [])
+    .reduce((sum, w) => sum + w.length, 0);
+  const awl = letters / words;
   if (known && lang) {
-    const syllables = sentences
-      .flatMap(({ s }) => s.match(WORD) ?? [])
-      .reduce((sum, w) => sum + syllablesOf(w, lang), 0);
-    const score = formulaScore(known.formula, allAsl, syllables / words);
+    const perWord = NO_SYLLABLES.has(known.formula)
+      ? []
+      : sentences.flatMap(({ s }) => s.match(WORD) ?? []).map((w) => syllablesOf(w, lang));
+    const syllables = perWord.reduce((sum, n) => sum + n, 0);
+    const hard = perWord.filter((n) => n >= HARD_WORD_SYLLABLES).length;
+    const score = formulaScore(known.formula, {
+      asl: allAsl,
+      asw: syllables / words,
+      lpw: awl,
+      hard: hard / words,
+    });
     const max = READABILITY_WEIGHTS.readingLevel;
+    const lowerSpan = LOWER_IS_EASIER[known.formula];
     check({
       id: 'readingLevel',
       ...(known.formula === 'flesch'
@@ -474,16 +548,14 @@ export function readability(
             ...fleschPoints(score, max),
             band: { min: FLESCH_BAND.pass[0], max: FLESCH_BAND.pass[1] },
           }
-        : { points: toward(score, known.target, 30, max), count: 0 }),
+        : lowerSpan
+          ? { points: toward(-score, -known.target, lowerSpan, max), count: 0, lowerIsEasier: true }
+          : { points: toward(score, known.target, 30, max), count: 0 }),
       value: Math.round(score),
       formula: known.formula,
       target: known.target,
     });
   } else {
-    const letters = sentences
-      .flatMap(({ s }) => s.match(/[\p{L}\p{M}]+/gu) ?? [])
-      .reduce((sum, w) => sum + w.length, 0);
-    const awl = letters / words;
     const short = (allAsl <= SENTENCE_WORDS.max ? 0.5 : 0) + (awl <= 6.5 ? 0.5 : 0);
     check({
       id: 'readingLevel',

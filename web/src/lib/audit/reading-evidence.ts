@@ -33,6 +33,10 @@ const FORMULAS: readonly ReadingFormula[] = [
   'amstad',
   'kandelMoles',
   'fernandezHuerta',
+  'gulpease',
+  'fleschMartins',
+  'fleschDouma',
+  'pisarek',
 ];
 
 const num = (value: unknown) => (typeof value === 'number' ? value : null);

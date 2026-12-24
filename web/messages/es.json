@@ -11822,7 +11822,7 @@
       },
       "readability": {
         "label": "Legibilidad",
-        "what": "Puntuación de facilidad de lectura en el idioma de la página: Flesch Reading Ease para inglés (objetivo 50–70), Ateşman para turco (50 o más), Amstad, Kandel–Moles o Fernández-Huerta para alemán, francés o español (60 o más); el resto de idiomas se evalúan por la longitud de frases y palabras.",
+        "what": "Puntuación de facilidad de lectura en el idioma de la página: Flesch Reading Ease para inglés (objetivo 50–70), Ateşman para turco y Flesch (Martins et al.) para portugués (50 o más), Amstad, Kandel–Moles, Fernández-Huerta, Gulpease o Flesch–Douma para alemán, francés, español, italiano o neerlandés (60 o más), Pisarek para polaco (9 o menos); el resto de idiomas se evalúan por la longitud de frases y palabras.",
         "why": "Los motores extraen información de contenido que las personas pueden leer. Los textos densos o académicos rinden peor; en inglés, un texto muy simple (más de 70) puede omitir el detalle que los lectores esperan.",
         "howToFix": "Por debajo del objetivo: acorte las frases y use palabras más sencillas, unas 16 palabras por frase. En inglés, por encima de 70: escriba frases más completas con el detalle que los lectores esperan."
       },
@@ -15965,7 +15965,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -16018,6 +16022,7 @@
           "readingLevel": {
             "line": "Nivel de legibilidad {score, number} ({formula})",
             "detail": "Procure alcanzar {target} o más: use palabras y oraciones más cortas.",
+            "detailAtMost": "Procure no superar {target}: use palabras y oraciones más cortas.",
             "detailBand": "Procure situarse entre {min} y {max}: use palabras y oraciones más cortas.",
             "detailSimple": "Procure situarse entre {min} y {max}: la página se lee más simple de lo que la mayoría de los lectores espera. Conserve el nivel de detalle que buscan.",
             "lineLength": "Palabras y oraciones largas",

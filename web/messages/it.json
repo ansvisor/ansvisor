@@ -11827,7 +11827,7 @@
       },
       "readability": {
         "label": "Leggibilità",
-        "what": "Punteggio di facilità di lettura nella lingua della pagina: Flesch Reading Ease per l'inglese (obiettivo 50–70), Ateşman per il turco (50 o più), Amstad, Kandel–Moles o Fernández-Huerta per tedesco, francese o spagnolo (60 o più); per le altre lingue si usa la lunghezza di frasi e parole.",
+        "what": "Punteggio di facilità di lettura nella lingua della pagina: Flesch Reading Ease per l'inglese (obiettivo 50–70), Ateşman per il turco e Flesch (Martins et al.) per il portoghese (50 o più), Amstad, Kandel–Moles, Fernández-Huerta, Gulpease o Flesch–Douma per tedesco, francese, spagnolo, italiano o olandese (60 o più), Pisarek per il polacco (9 o meno); per le altre lingue si usa la lunghezza di frasi e parole.",
         "why": "I motori estraggono informazioni da contenuti leggibili dalle persone. I testi densi e accademici hanno rendimenti inferiori; in inglese, un testo molto semplice (oltre 70) può omettere i dettagli che i lettori si aspettano.",
         "howToFix": "Sotto l'obiettivo: accorcia le frasi e usa parole più semplici, circa 16 parole per frase. Inglese oltre 70: scrivi frasi più complete con i dettagli che i lettori si aspettano."
       },
@@ -15970,7 +15970,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -16023,6 +16027,7 @@
           "readingLevel": {
             "line": "Livello di leggibilità {score, number} ({formula})",
             "detail": "Punta a {target} o più: parole e frasi più brevi.",
+            "detailAtMost": "Punta a {target} o meno: parole e frasi più brevi.",
             "detailBand": "Punta a {min}–{max}: parole e frasi più brevi.",
             "detailSimple": "Punta a {min}–{max}: la pagina risulta più semplice di quanto la maggior parte dei lettori si aspetti. Mantieni i dettagli che cercano.",
             "lineLength": "Parole e frasi lunghe",
