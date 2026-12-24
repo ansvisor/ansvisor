@@ -48,6 +48,15 @@ import {
   type DecayResult,
   type DecayWindow,
 } from '@/lib/citations/decay';
+import {
+  compareGoogleVsAi,
+  googleVsAiTotals,
+  mergeGoogleVsAi,
+  type GoogleVsAiCitedRow,
+  type GoogleVsAiGoogleRow,
+  type GoogleVsAiPage,
+  type GoogleVsAiTotals,
+} from '@/lib/citations/google-vs-ai';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1772,6 +1781,75 @@ export async function getCitationDecayDetail(
     prompts: new Set(pairs.map((p) => p.promptId)).size,
     platforms: new Set(pairs.map((p) => p.model)).size,
     stillCited: pairs.filter((p) => p.now > 0).length,
+  };
+}
+
+// ─── Google vs AI (#3481) ─────────────────────────────────────────────────────
+
+export interface CitationGoogleVsAi {
+  /**
+   * 'ok', or why there is nothing to compare: no Search Console property
+   * mapped to the brand, no page data from it yet, or a single-prompt filter
+   * (the daily rollups carry no prompt).
+   */
+  status: 'ok' | 'notConnected' | 'notSynced' | 'promptFilter';
+  /** The 28 days compared, ending on Search Console's latest day; null without data. */
+  window: { dayFrom: string; dayTo: string } | null;
+  /** The pages strong on at least one side, in the default order. */
+  pages: GoogleVsAiPage[];
+  totals: GoogleVsAiTotals;
+}
+
+/**
+ * Citations › Google vs AI (#3481): each of the brand's pages with its Google
+ * position and clicks from Search Console and its citations in tracked AI
+ * answers over the same 28 days, labelled Strong on both, Google only or AI
+ * only. Read through citation_google_vs_ai (00686) as the member: the
+ * function checks the brand is theirs. The page's platform, country and topic
+ * filters narrow the citations; its date range doesn't apply. No fetching and
+ * no model.
+ */
+export async function getCitationGoogleVsAi(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<CitationGoogleVsAi> {
+  const empty = (
+    status: CitationGoogleVsAi['status'],
+    window: CitationGoogleVsAi['window'] = null,
+  ): CitationGoogleVsAi => ({
+    status,
+    window,
+    pages: [],
+    totals: googleVsAiTotals([]),
+  });
+
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('citation_google_vs_ai', {
+    p_brand_id: brandId,
+    p_models: modelFilterList(filters.platforms) ?? undefined,
+    p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+    p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+  });
+  if (error) throw new Error(error.message);
+  const read = (data ?? null) as {
+    connected: boolean;
+    dayFrom: string | null;
+    dayTo: string | null;
+    google: GoogleVsAiGoogleRow[];
+    cited: GoogleVsAiCitedRow[];
+  } | null;
+
+  if (!read?.connected) return empty('notConnected');
+  if (!read.dayFrom || !read.dayTo) return empty('notSynced');
+  const window = { dayFrom: read.dayFrom, dayTo: read.dayTo };
+  if (filters.promptIds && filters.promptIds.length > 0) return empty('promptFilter', window);
+
+  const all = mergeGoogleVsAi(read.google ?? [], read.cited ?? []);
+  return {
+    status: 'ok',
+    window,
+    pages: all.filter((p) => p.label !== 'neither').sort(compareGoogleVsAi),
+    totals: googleVsAiTotals(all),
   };
 }
 

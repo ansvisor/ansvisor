@@ -11010,6 +11010,16 @@ export type Database = {
           total_answers: number
         }[]
       }
+      citation_google_vs_ai: {
+        Args: {
+          p_brand_id: string
+          p_limit?: number
+          p_models?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: Json
+      }
       citation_outreach: {
         Args: {
           p_brand_domains?: string[]
