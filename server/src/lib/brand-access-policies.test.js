@@ -74,6 +74,8 @@ const SERVER_ONLY = [
   // A brand's keyword import rounds a day (00666): the API counts them.
   'keyword_import_rounds',
   'mentions_entities_daily',
+  // A Shopify connection started in Ansvisor (00697, #1266): its state's hash, for the callback.
+  'shopify_oauth_states',
   'mentions_perception_snapshots',
   'mentions_terms_daily',
   // Perception's terms over every platform (00536), as mentions_terms_daily.
