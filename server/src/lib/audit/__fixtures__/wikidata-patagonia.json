@@ -1,0 +1,592 @@
+{
+ "recorded": "2026-12-24",
+ "source": "https://www.wikidata.org/w/api.php",
+ "note": "Recorded from the live API; trimmed to the fields external-signals.js reads.",
+ "calls": [
+  {
+   "params": {
+    "action": "wbsearchentities",
+    "search": "Patagonia",
+    "language": "en",
+    "uselang": "en",
+    "type": "item",
+    "limit": "10"
+   },
+   "body": {
+    "search": [
+     {
+      "id": "Q1507",
+      "label": "Patagonia",
+      "description": "region located at the southern end of South America"
+     },
+     {
+      "id": "Q12901391",
+      "label": "Patagonia",
+      "description": "genus of mammals"
+     },
+     {
+      "id": "Q140167469",
+      "label": "Patagonia",
+      "description": "genus of moths"
+     },
+     {
+      "id": "Q1024689",
+      "label": "Patagonia",
+      "description": "town in Santa Cruz County, Arizona, United States"
+     },
+     {
+      "id": "Q1660552",
+      "label": "Patagonia, Inc.",
+      "description": "American clothing company"
+     },
+     {
+      "id": "Q6066209",
+      "label": "Patagonia",
+      "description": "region in Chile"
+     },
+     {
+      "id": "Q93491064",
+      "label": "Patagonia",
+      "description": "2019 audio track by Oral Bee"
+     },
+     {
+      "id": "Q83642810",
+      "label": "Patagonia",
+      "description": "tanker launched in 2006"
+     },
+     {
+      "id": "Q111460022",
+      "label": "Patagonia",
+      "description": "ship launched in 2009"
+     },
+     {
+      "id": "Q7144156",
+      "label": "Patagoniaemys",
+      "description": "genus of reptiles"
+     }
+    ],
+    "success": 1
+   }
+  },
+  {
+   "params": {
+    "action": "wbgetentities",
+    "ids": "Q1507|Q12901391|Q140167469|Q1024689|Q1660552|Q6066209|Q93491064|Q83642810|Q111460022|Q7144156",
+    "props": "labels|descriptions|claims|sitelinks",
+    "languages": "en|tr",
+    "sitefilter": "enwiki|trwiki"
+   },
+   "body": {
+    "entities": {
+     "Q1507": {
+      "type": "item",
+      "id": "Q1507",
+      "labels": {
+       "tr": {
+        "language": "tr",
+        "value": "Patagonya"
+       },
+       "en": {
+        "language": "en",
+        "value": "Patagonia"
+       }
+      },
+      "descriptions": {
+       "en": {
+        "language": "en",
+        "value": "region located at the southern end of South America"
+       },
+       "tr": {
+        "language": "tr",
+        "value": "Güney Amerika'da bölge"
+       }
+      },
+      "sitelinks": {
+       "enwiki": {
+        "site": "enwiki",
+        "title": "Patagonia"
+       },
+       "trwiki": {
+        "site": "trwiki",
+        "title": "Patagonya"
+       }
+      },
+      "claims": {
+       "P17": [
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P17",
+          "datavalue": {
+           "value": {
+            "entity-type": "item",
+            "numeric-id": 414,
+            "id": "Q414"
+           },
+           "type": "wikibase-entityid"
+          }
+         }
+        },
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P17",
+          "datavalue": {
+           "value": {
+            "entity-type": "item",
+            "numeric-id": 298,
+            "id": "Q298"
+           },
+           "type": "wikibase-entityid"
+          }
+         }
+        },
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "novalue",
+          "property": "P17"
+         }
+        }
+       ]
+      }
+     },
+     "Q12901391": {
+      "type": "item",
+      "id": "Q12901391",
+      "labels": {
+       "en": {
+        "language": "en",
+        "value": "Patagonia"
+       }
+      },
+      "descriptions": {
+       "en": {
+        "language": "en",
+        "value": "genus of mammals"
+       }
+      },
+      "sitelinks": {
+       "enwiki": {
+        "site": "enwiki",
+        "title": "Patagonia (mammal)"
+       }
+      },
+      "claims": {}
+     },
+     "Q140167469": {
+      "type": "item",
+      "id": "Q140167469",
+      "labels": {
+       "en": {
+        "language": "en",
+        "value": "Patagonia"
+       }
+      },
+      "descriptions": {
+       "en": {
+        "language": "en",
+        "value": "genus of moths"
+       }
+      },
+      "sitelinks": {},
+      "claims": {}
+     },
+     "Q1024689": {
+      "type": "item",
+      "id": "Q1024689",
+      "labels": {
+       "en": {
+        "language": "en",
+        "value": "Patagonia"
+       },
+       "tr": {
+        "language": "tr",
+        "value": "Patagonia"
+       }
+      },
+      "descriptions": {
+       "en": {
+        "language": "en",
+        "value": "town in Santa Cruz County, Arizona, United States"
+       }
+      },
+      "sitelinks": {
+       "enwiki": {
+        "site": "enwiki",
+        "title": "Patagonia, Arizona"
+       }
+      },
+      "claims": {
+       "P856": [
+        {
+         "rank": "deprecated",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P856",
+          "datavalue": {
+           "value": "http://townofpatagonia.com",
+           "type": "string"
+          }
+         }
+        }
+       ],
+       "P17": [
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P17",
+          "datavalue": {
+           "value": {
+            "entity-type": "item",
+            "numeric-id": 30,
+            "id": "Q30"
+           },
+           "type": "wikibase-entityid"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "Q1660552": {
+      "type": "item",
+      "id": "Q1660552",
+      "labels": {
+       "en": {
+        "language": "en",
+        "value": "Patagonia, Inc."
+       }
+      },
+      "descriptions": {
+       "en": {
+        "language": "en",
+        "value": "American clothing company"
+       }
+      },
+      "sitelinks": {
+       "enwiki": {
+        "site": "enwiki",
+        "title": "Patagonia, Inc."
+       }
+      },
+      "claims": {
+       "P856": [
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P856",
+          "datavalue": {
+           "value": "https://www.patagonia.com",
+           "type": "string"
+          }
+         }
+        },
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P856",
+          "datavalue": {
+           "value": "https://eu.patagonia.com/gb/en/",
+           "type": "string"
+          }
+         }
+        },
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P856",
+          "datavalue": {
+           "value": "https://eu.patagonia.com",
+           "type": "string"
+          }
+         }
+        },
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P856",
+          "datavalue": {
+           "value": "https://www.patagonia.com/mx",
+           "type": "string"
+          }
+         }
+        },
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P856",
+          "datavalue": {
+           "value": "https://eu.patagonia.com/nl/en/home/",
+           "type": "string"
+          }
+         }
+        }
+       ],
+       "P154": [
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P154",
+          "datavalue": {
+           "value": "Patagonia (Unternehmen) logo.svg",
+           "type": "string"
+          }
+         }
+        }
+       ],
+       "P571": [
+        {
+         "rank": "deprecated",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P571",
+          "datavalue": {
+           "value": {
+            "time": "+1972-00-00T00:00:00Z",
+            "timezone": 0,
+            "before": 0,
+            "after": 0,
+            "precision": 9,
+            "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+           },
+           "type": "time"
+          }
+         }
+        }
+       ],
+       "P17": [
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P17",
+          "datavalue": {
+           "value": {
+            "entity-type": "item",
+            "numeric-id": 30,
+            "id": "Q30"
+           },
+           "type": "wikibase-entityid"
+          }
+         }
+        }
+       ],
+       "P2002": [
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P2002",
+          "datavalue": {
+           "value": "patagonia",
+           "type": "string"
+          }
+         }
+        }
+       ],
+       "P2003": [
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P2003",
+          "datavalue": {
+           "value": "patagonia",
+           "type": "string"
+          }
+         }
+        }
+       ],
+       "P4264": [
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P4264",
+          "datavalue": {
+           "value": "patagonia_2",
+           "type": "string"
+          }
+         }
+        }
+       ],
+       "P2013": [
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P2013",
+          "datavalue": {
+           "value": "PATAGONIA",
+           "type": "string"
+          }
+         }
+        }
+       ],
+       "P2397": [
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P2397",
+          "datavalue": {
+           "value": "UCl3xZ-f3cQhOHvH6f-7-ssQ",
+           "type": "string"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "Q6066209": {
+      "type": "item",
+      "id": "Q6066209",
+      "labels": {
+       "en": {
+        "language": "en",
+        "value": "Patagonia"
+       }
+      },
+      "descriptions": {
+       "en": {
+        "language": "en",
+        "value": "region in Chile"
+       }
+      },
+      "sitelinks": {},
+      "claims": {
+       "P17": [
+        {
+         "rank": "normal",
+         "mainsnak": {
+          "snaktype": "value",
+          "property": "P17",
+          "datavalue": {
+           "value": {
+            "entity-type": "item",
+            "numeric-id": 298,
+            "id": "Q298"
+           },
+           "type": "wikibase-entityid"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "Q93491064": {
+      "type": "item",
+      "id": "Q93491064",
+      "labels": {
+       "en": {
+        "language": "en",
+        "value": "Patagonia"
+       }
+      },
+      "descriptions": {
+       "en": {
+        "language": "en",
+        "value": "2019 audio track by Oral Bee"
+       }
+      },
+      "sitelinks": {},
+      "claims": {}
+     },
+     "Q83642810": {
+      "type": "item",
+      "id": "Q83642810",
+      "labels": {
+       "en": {
+        "language": "en",
+        "value": "Patagonia"
+       }
+      },
+      "descriptions": {
+       "en": {
+        "language": "en",
+        "value": "tanker launched in 2006"
+       }
+      },
+      "sitelinks": {},
+      "claims": {}
+     },
+     "Q111460022": {
+      "type": "item",
+      "id": "Q111460022",
+      "labels": {
+       "en": {
+        "language": "en",
+        "value": "Patagonia"
+       }
+      },
+      "descriptions": {
+       "en": {
+        "language": "en",
+        "value": "ship launched in 2009"
+       }
+      },
+      "sitelinks": {},
+      "claims": {}
+     },
+     "Q7144156": {
+      "type": "item",
+      "id": "Q7144156",
+      "labels": {
+       "en": {
+        "language": "en",
+        "value": "Patagoniaemys"
+       }
+      },
+      "descriptions": {
+       "en": {
+        "language": "en",
+        "value": "genus of reptiles"
+       }
+      },
+      "sitelinks": {
+       "enwiki": {
+        "site": "enwiki",
+        "title": "Patagoniaemys"
+       }
+      },
+      "claims": {}
+     }
+    },
+    "success": 1
+   }
+  },
+  {
+   "params": {
+    "action": "wbgetentities",
+    "ids": "Q30",
+    "props": "labels",
+    "languages": "en"
+   },
+   "body": {
+    "entities": {
+     "Q30": {
+      "type": "item",
+      "id": "Q30",
+      "labels": {
+       "en": {
+        "language": "en",
+        "value": "United States"
+       }
+      }
+     }
+    },
+    "success": 1
+   }
+  }
+ ]
+}

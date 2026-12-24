@@ -411,8 +411,10 @@ export function MetricCard({
             aria-hidden
           />
         )}
-        {/* One line, cut with an ellipsis on narrow cards; the full text on hover. */}
-        <span className="truncate" title={label}>
+        {/* Up to two lines, broken between words, never mid-word; the full
+            text on hover. A narrow card (sidebar and Chat open) cut it to
+            "MENTIO…" on one line (owner, 24 Dec 2026). */}
+        <span data-slot="kpi-label" className="line-clamp-2 min-w-0" title={label}>
           {label}
         </span>
         <InfoTip content={tooltip} />
@@ -566,10 +568,14 @@ export function MetricCard({
  * A card's place on the rail: as many cards as fit by the row's own width,
  * two, three, four, then five. Its card stretches to the row's height. Never
  * wider than its share, so a long title (the AI Traffic page's, in Turkish)
- * is cut, not a wider card.
+ * goes onto a second line, not a wider card. Each card keeps ~15rem, room
+ * for "TRACKED AI ANSWERS" and its icons on one line, so every number on
+ * the row sits at the same height: three from 48rem, four from 64rem, five
+ * from 80rem. With the sidebar and Chat open the title was cut to
+ * "MENTIO…" (owner, 24 Dec 2026).
  */
 export const KPI_RAIL_ITEM =
-  'flex min-w-0 shrink-0 basis-[calc((100%-0.75rem)/2)] snap-start @xl:basis-[calc((100%-1.5rem)/3)] @2xl:basis-[calc((100%-2.25rem)/4)] @4xl:basis-[calc((100%-3rem)/5)] [&>*]:flex-1';
+  'flex min-w-0 shrink-0 basis-[calc((100%-0.75rem)/2)] snap-start @3xl:basis-[calc((100%-1.5rem)/3)] @5xl:basis-[calc((100%-2.25rem)/4)] @7xl:basis-[calc((100%-3rem)/5)] [&>*]:flex-1';
 
 /**
  * The cards on one row that slides sideways (owner's mockup, 21 Dec 2026):

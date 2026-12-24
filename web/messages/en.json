@@ -1,4 +1,10 @@
 {
+  "idleSignOut": {
+    "title": "Are you still there?",
+    "body": "You haven't done anything for a while. For your workspace's security, you'll be signed out in <time></time>.",
+    "signOut": "Sign out",
+    "stay": "Stay signed in"
+  },
   "sheets": {
     "name": "Google Sheets",
     "description": "Your own Google account, for sending filtered reports to your Drive. Only you can use it.",
@@ -483,6 +489,7 @@
       "generateOpportunities": "Generating opportunities needs a plan",
       "sendToWorkflow": "Sending to your workflow needs a plan",
       "saveWorkflow": "Saving the workflow settings needs a plan",
+      "resendWebhook": "Resending a webhook delivery needs a plan",
       "testWorkflow": "Testing the workflow needs a plan",
       "markOpportunitiesDone": "Marking opportunities done needs a plan",
       "markOpportunityReviewed": "Marking an opportunity reviewed needs a plan",
@@ -888,6 +895,9 @@
     "fillsIn": "This fills in when tracking finishes.",
     "fillsLive": "Rows fill in as answers come in.",
     "platformCount": "{platform} {done}/{total}",
+    "fraction": "{done}/{total}",
+    "segmentsLabel": "About the progress bar",
+    "segmentsHint": "Each segment is one AI platform. It fills as that platform answers your prompts and turns green when all of them are in. The time left is an estimate at the pace so far.",
     "justIn": "Just in",
     "ready": "Your first results are ready",
     "moreArriving": "New answers are arriving",
@@ -1178,7 +1188,7 @@
     "whatsNew": "What’s new",
     "whatsNewUnread": "New updates",
     "language": "Language",
-    "help": "Help",
+    "askAnsvisor": "Ask Ansvisor",
     "signOut": "Sign out",
     "staff": "Staff"
   },
@@ -6864,7 +6874,7 @@
   },
   "chatPanel": {
     "label": "Chat side panel",
-    "askChat": "Ask Chat",
+    "askChat": "Ask Ansvisor",
     "title": "Chat",
     "newChat": "New chat here",
     "newChatToast": "New chat in the panel · this one stays in your list",
@@ -6889,6 +6899,17 @@
     "historyFailed": "Couldn't load your chats. Try again in a moment.",
     "allChats": "All chats",
     "loading": "Opening the chat",
+    "help": {
+      "title": "Ask anything, or pick one below",
+      "subtitle": "Answers come from Ansvisor’s Help articles.",
+      "allArticles": "All Help articles",
+      "questions": {
+        "addPrompts": "How do I add prompts to track?",
+        "visibilityScore": "What does the AI Visibility Score mean?",
+        "inviteTeam": "How do I invite my team?",
+        "connectSite": "How do I connect my site to publish pages?"
+      }
+    },
     "suggest": {
       "actions": "Turn this page into actions",
       "visibilityDrop": "Why did our visibility drop on {platform}?",
@@ -7032,7 +7053,7 @@
         "hours": "Your first results are still coming in (about {n} h); this page fills in as they arrive."
       },
       "endAsk": "End the tour",
-      "endLine": "That’s the tour. Chat is on every page: press **Ctrl J** (**⌘J** on a Mac), or click **Ask Chat** at the top right of the Execution and Analytics pages. This tour stays in your chats if you want to read it again."
+      "endLine": "That’s the tour. Chat is on every page: press **Ctrl J** (**⌘J** on a Mac), or click **Ask Ansvisor** at the top right of the Execution and Analytics pages. This tour stays in your chats if you want to read it again."
     }
   },
   "chatShell": {
@@ -7763,7 +7784,7 @@
       },
       "everyPage": {
         "label": "Open Chat on every page",
-        "note": "Ask Chat · Ctrl J in each page header"
+        "note": "Ask Ansvisor · Ctrl J in each page header"
       },
       "tour": {
         "label": "Product tour",
@@ -10934,6 +10955,68 @@
       "informational": "Hygiene / informational"
     },
     "evidenceNote": "Evidence",
+    "brandEntity": {
+      "found": "Wikidata item <item>{name}</item> lists {domain} as its official website.",
+      "agree": "Its facts agree with this page.",
+      "complete": "It has every fact checked.",
+      "gaps": {
+        "both": "{differs, plural, one {# fact differs} other {# facts differ}} from this page and {missing, plural, one {# is} other {# are}} missing.",
+        "differs": "{differs, plural, one {# fact differs} other {# facts differ}} from this page.",
+        "missing": "{missing, plural, one {# fact is} other {# facts are}} missing."
+      },
+      "none": "No Wikidata item lists {domain} as its official website.",
+      "namesakes": "{count, plural, one {An item has a similar name, but it isn’t this brand: {items}.} other {# items have similar names, but none is this brand: {items}.}}",
+      "nameOnly": "Wikidata item <item>{name}</item> has the brand’s name, but its official website is {website}, not {domain}.",
+      "note": "Checked on Wikidata once a day per brand; compared with this page’s Organization markup.",
+      "noteNoPage": "Checked on Wikidata once a day per brand. This page has no Organization markup of the brand to compare with.",
+      "fact": {
+        "website": "Official website",
+        "founded": "Founded",
+        "logo": "Logo",
+        "country": "Country",
+        "x": "X",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "facebook": "Facebook",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "wikipedia": "Wikipedia"
+      },
+      "value": {
+        "missing": "Missing",
+        "missingPageHas": "Missing · page has {page}",
+        "differs": "{wikidata} · page says {page}",
+        "added": "Added",
+        "noArticle": "no {language}",
+        "noArticles": "None"
+      },
+      "inSentence": {
+        "founded": "the founding date",
+        "logo": "the logo",
+        "country": "the country",
+        "x": "the X account",
+        "instagram": "the Instagram account",
+        "linkedin": "the LinkedIn page",
+        "facebook": "the Facebook page",
+        "youtube": "the YouTube channel",
+        "tiktok": "the TikTok account"
+      },
+      "fix": {
+        "create": "Create a Wikidata item for {brand} if the brand meets Wikidata’s notability policy: it needs at least one serious, public source about it, such as a press article. Give it these facts, each with a source: instance of (business), official website (https://{domain}), logo, inception (founding date), country, and the brand’s social accounts. An item without sources is often deleted.",
+        "nameOnly": "If {qid} is this brand, add https://{domain} as its official website, with a source. If it isn’t, create an item for {brand}.",
+        "check": "On the Wikidata item, check {facts}: correct whichever is wrong, and give the Wikidata value a source.",
+        "checkFact": "{fact} (Wikidata {wikidata}, this page {page})",
+        "add": "Add {facts}.",
+        "sources": "Edit with sources, as Wikidata asks people close to a company to do."
+      },
+      "link": {
+        "notability": "Notability policy",
+        "createItem": "How to create an item",
+        "conflict": "Conflict of interest",
+        "open": "Open {qid} on Wikidata",
+        "sources": "Adding sources"
+      }
+    },
     "botAccess": {
       "firewall": "{count, plural, one {{bots} is} other {{bots} are}} blocked by your CDN or firewall, though robots.txt lets {count, plural, one {it} other {them}} in.",
       "robots": "robots.txt keeps out {bots}.",
@@ -11652,9 +11735,9 @@
       },
       "brand-entity": {
         "label": "Brand entity in Wikidata",
-        "what": "Brand has a Wikidata entity (Q-number) that AI engines can dereference.",
+        "what": "The brand has a Wikidata item whose official website is the brand’s domain, with its logo, founding date, country and social accounts filled in.",
         "why": "Wikidata is the canonical entity database — engines use it to validate brand identity. No entity = no trust anchor.",
-        "howToFix": "Get a Wikidata entry: requires 2–3 press mentions as citations. Submit at wikidata.org."
+        "howToFix": "Create or correct the brand’s Wikidata item: its official website (the brand’s domain), logo, inception, country and social accounts, each with a source. A new item needs at least one serious, public source about the brand, such as a press article."
       },
       "press-mentions": {
         "label": "Press mentions",
@@ -11677,6 +11760,24 @@
     }
   },
   "auth": {
+    "twoFactor": {
+      "title": "Two-factor authentication",
+      "subtitle": "Enter the 6-digit code from your authenticator app.",
+      "codeLabel": "Authentication code",
+      "recoveryLabel": "Recovery code",
+      "recoveryHint": "Each code works once. Afterwards you set up two-factor again on your new phone.",
+      "verify": "Verify",
+      "verifying": "Checking…",
+      "useRecovery": "Don't have your phone? Use a recovery code",
+      "useApp": "Use your authenticator app",
+      "otherAccount": "Sign in with a different account",
+      "errors": {
+        "code": "That code isn't right or has expired. Enter the current code from your app.",
+        "recovery": "That recovery code isn't right or was already used.",
+        "generic": "Something went wrong. Try again."
+      }
+    },
+    "signedOutIdle": "You were signed out after a period of inactivity. Sign in again to return to the page you were on.",
     "sso": {
       "link": "Continue with company account (SSO)",
       "found": "{domain} signs in with a company account. No password needed: you'll go to your company's sign-in page and come back to Ansvisor.",
@@ -14341,9 +14442,9 @@
         "empty": "Ask for changes to this page. They come back here as suggestions to accept or reject."
       },
       "askChat": {
-        "label": "Ask Chat",
-        "aria": "Ask Chat about the selected passage",
-        "title": "Ask Chat about this passage ({keys})"
+        "label": "Ask Ansvisor",
+        "aria": "Ask Ansvisor about the selected passage",
+        "title": "Ask Ansvisor about this passage ({keys})"
       },
       "panel": {
         "label": "Side panel",
@@ -16560,6 +16661,45 @@
       "urlRequired": "Webhook URL is required",
       "urlRequiredTest": "Enter a webhook URL first",
       "saveError": "Failed to save webhook config",
+      "tabsLabel": "Webhook settings sections",
+      "tabSettings": "Settings",
+      "tabHistory": "Delivery history",
+      "history": {
+        "loading": "Loading deliveries",
+        "loadError": "The deliveries couldn't be loaded. Try again.",
+        "summary": "{count, plural, one {Last delivery} other {Last # deliveries}} · {failed} failed",
+        "kept": "Kept for 30 days",
+        "contentPagesNote": "Content page sends are listed in the Library.",
+        "emptyTitle": "No deliveries yet",
+        "emptyBody": "When an event you subscribed to is sent, it shows here with its status, duration and the data sent.",
+        "redelivery": "resend",
+        "noAnswer": "No answer",
+        "succeeded": "Delivered",
+        "failed": "Failed",
+        "durationMs": "{ms} ms",
+        "openDelivery": "Open the {event} delivery",
+        "resend": "Resend",
+        "resending": "Resending...",
+        "back": "All deliveries",
+        "time": "Time",
+        "duration": "Duration",
+        "event": "Event",
+        "address": "Address",
+        "deliveryId": "Delivery ID",
+        "request": "Request",
+        "response": "Response",
+        "responseKept": "The first 2,000 characters of the answer are kept.",
+        "noResponse": "No answer arrived: {error}",
+        "payloadNotKept": "This delivery was too large to keep, so it can't be shown or resent.",
+        "resendHint": "Sends the same data with the same headers to the saved address.",
+        "memberNote": "You can see deliveries. Only admins and managers can resend them.",
+        "pausedNote": "The webhook is paused. Turn it on in Settings to resend.",
+        "resent": "Resent: HTTP {status}",
+        "resendFailed": "Resend failed: {error}",
+        "resendForbidden": "Only admins and managers can resend deliveries.",
+        "resendInactive": "The webhook is paused or removed.",
+        "detailError": "This delivery couldn't be loaded."
+      },
       "testNotRun": "The test didn't run. Try again."
     },
     "loadError": "Failed to load content opportunities",
@@ -18948,6 +19088,9 @@
       "clearAllTitle": "Dismiss every suggestion listed below",
       "clearAll": "Clear All",
       "generateNew": "Generate new suggestions",
+      "exportHint": "No suggestions to export yet: use Find New Prompts first.",
+      "exportFailed": "Couldn't read the suggestions for the export. Try again.",
+      "exportAgentsSource": "Ansvisor Agents",
       "emptyTitle": "No suggestions right now",
       "emptyBody": "Click refresh to generate new prompt ideas tailored to your brand and competitor activity.",
       "firstListTitle": "Writing your first suggestions",
@@ -19269,6 +19412,7 @@
       "newHint": "Added in the last 24 hours"
     },
     "fanout": {
+      "exportHint": "No searches to export yet: change the date range or engine, or run tracking first.",
       "words": {
         "title": "Words AI adds to your prompts",
         "description": "The words AI puts in its web searches for your prompts. Pages that carry them get found; pages without them get skipped.",
@@ -20193,8 +20337,8 @@
       "actions": "Actions",
       "citedTitle": "{cited} of {total} target URLs cited in AI answers",
       "cited": "{cited}/{total} cited",
-      "visibilityTitle": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited} · coverage {rate}% ({visible}/{runs} runs)",
-      "visibilityTitleFactor": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited} · position factor {factor} · coverage {rate}% ({visible}/{runs} runs)",
+      "visibilityTitle": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited}",
+      "visibilityTitleFactor": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited} · position factor {factor}",
       "viewPositions": "View positions for {prompt}",
       "morePlatforms": "+{count} more",
       "morePlatformsLabel": "Also tracked on: {names}",
@@ -20921,7 +21065,7 @@
       "noDataDescription": "Run a tracking check from Visibility to generate comparison data for this competitor.",
       "loadError": "Failed to load comparison data.",
       "gapCreateAction": "Create action",
-      "gapAskChat": "Ask Chat",
+      "gapAskChat": "Ask Ansvisor",
       "gapPanelTip": "Opens Chat with this gap in the box, ready to send",
       "gapCreateText": "Send this gap to the Action Center as an action, with the tasks to close it: {competitor} scores {them} and we score {you} on the prompt “{prompt}” ({count, plural, one {platform} other {platforms}}: {platforms}).",
       "gapAskText": "Why does {competitor} score {them} and we score {you} on the prompt “{prompt}” ({count, plural, one {platform} other {platforms}}: {platforms})? What should we change first?",
@@ -22441,6 +22585,47 @@
     }
   },
   "settings": {
+    "twoFactor": {
+      "title": "Two-factor authentication (2FA)",
+      "description": "After your password, signing in asks for a 6-digit code from an authenticator app on your phone.",
+      "on": "On",
+      "off": "Off",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "app": "Authenticator app",
+      "appAdded": "Added on {date}",
+      "recoveryCodes": "Recovery codes",
+      "codesLeft": "{left} of {total} codes left. Use one to sign in when your phone isn't with you.",
+      "regenerate": "Regenerate",
+      "requiredNote": "Your workspace requires two-factor, so it can't be turned off. If you changed phones, ask an Admin to reset it.",
+      "setupTitle": "Turn on two-factor authentication",
+      "setupDescription": "Set it up once. Then each sign-in asks for the app's current code.",
+      "qrAlt": "QR code for your authenticator app",
+      "scan": "Scan this code with an authenticator app such as Google Authenticator, Microsoft Authenticator or 1Password.",
+      "cantScan": "Can't scan it? Type this key into the app:",
+      "codeLabel": "The 6-digit code the app shows",
+      "cancel": "Cancel",
+      "verify": "Verify",
+      "codesTitle": "Save your recovery codes",
+      "codesDescription": "If your phone isn't with you, sign in with one of these codes. Each one works once.",
+      "copy": "Copy",
+      "download": "Download (.txt)",
+      "copied": "Recovery codes copied",
+      "savedCheck": "I saved these codes somewhere safe. They won't be shown again.",
+      "done": "Done",
+      "fileHeading": "Ansvisor recovery codes. Each code works once.",
+      "offTitle": "Turn off two-factor?",
+      "offDescription": "Signing in will ask only for your password. Your recovery codes are deleted too.",
+      "offCodeLabel": "Enter the code from your app to confirm",
+      "keep": "Keep it on",
+      "turnedOff": "Two-factor is off",
+      "errors": {
+        "start": "Couldn't start the set-up. Try again.",
+        "code": "That code isn't right or has expired. Enter the current code from your app.",
+        "codeNeeded": "Sign in again with your code first, then try again.",
+        "generic": "Something went wrong. Try again."
+      }
+    },
     "warehouseExport": {
       "name": "Data warehouse export",
       "description": "Your AI visibility data in your own S3 or GCS bucket every morning.",
@@ -22807,8 +22992,32 @@
     "team": "Team",
     "rolesAccess": "Roles & access",
     "teamRolesAccess": "Team, roles & access",
+    "idleSignOut": {
+      "title": "Sign out when idle",
+      "description": "People who are inactive for a while are signed out, so a computer left open doesn't leave your workspace open.",
+      "on": "On",
+      "off": "Off",
+      "label": "Sign out after this long without activity",
+      "hint": "Applies to everyone, Admins included. Moving the mouse, typing, scrolling or touching in any Ansvisor tab counts as activity; working in one tab keeps all of a person's tabs open.",
+      "duration": "{minutes, select, 15 {15 minutes} 30 {30 minutes} 60 {1 hour} 120 {2 hours} 240 {4 hours} 480 {8 hours} 720 {12 hours} other {{minutes} minutes}}",
+      "note": "A warning appears 1 minute before, and people can choose Stay signed in. Signing out ends the session in that browser only. API keys and MCP connections aren't affected.",
+      "applies": "Open sessions follow it from their next page, counted from each person's last activity.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "planOnly": "On Enterprise and agency plans",
+      "planOnlyHint": "Upgrade your plan or talk to our sales team.",
+      "comparePlans": "Compare plans",
+      "errors": {
+        "not_admin": "Only Admins can change this.",
+        "plan": "Your plan doesn't include this.",
+        "invalid": "Pick one of the listed times.",
+        "failed": "Couldn't save. Try again."
+      }
+    },
     "teamViews": {
-      "sso": "Sign-in (SSO)",
+      "sso": "Sign-in & security",
       "label": "Team views",
       "members": "Members",
       "roles": "Roles & permissions",
@@ -23050,7 +23259,8 @@
         "brand": "Brands",
         "prompt": "Prompts",
         "cms": "CMS",
-        "data": "Data export"
+        "data": "Data export",
+        "stream": "SIEM stream"
       },
       "columns": {
         "when": "When",
@@ -23071,6 +23281,8 @@
           "role_changed": "Changed {member}’s role to {role}",
           "brand_access_changed": "Changed {member}’s brand access",
           "custom_role_created": "Created a custom role",
+          "idle_sign_out_changed": "Set sign-out after inactivity",
+          "idle_sign_out_off": "Turned off sign-out after inactivity",
           "custom_role_updated": "Changed a custom role",
           "custom_role_deleted": "Deleted a custom role",
           "team_created": "Created a team",
@@ -23107,7 +23319,180 @@
           "drafts_sent": "Sent {count, plural, one {# page} other {# pages}} to {provider}",
           "connected": "Connected {provider}",
           "disconnected": "Disconnected {provider}"
+        },
+        "stream": {
+          "created": "Started streaming the log to a SIEM",
+          "updated": "Changed the SIEM stream",
+          "paused": "Paused the SIEM stream",
+          "resumed": "Resumed the SIEM stream",
+          "removed": "Removed the SIEM stream"
         }
+      },
+      "streamHttps": "HTTPS endpoint"
+    },
+    "logStream": {
+      "title": "Stream to your SIEM",
+      "description": "Send this log to Splunk, Datadog, Elastic or your own HTTPS endpoint as it happens.",
+      "lockedTitle": "Streaming to a SIEM comes with the {plan} plan",
+      "lockedDescription": "Your security team sees every change in the workspace in Splunk, Datadog or Elastic within a minute.",
+      "contactSales": "Contact sales",
+      "loadFailed": "The stream couldn’t be loaded.",
+      "retryLoad": "Try again",
+      "emptyTitle": "No stream set up",
+      "emptyDescription": "Pick a destination, paste its token and send a test event. It takes a minute.",
+      "setUp": "Set up stream",
+      "httpsName": "HTTPS endpoint",
+      "kinds": {
+        "splunk": "Splunk HEC",
+        "datadog": "Datadog Logs",
+        "elastic": "Elastic",
+        "https": "HTTPS (JSON lines)"
+      },
+      "status": {
+        "streaming": "Streaming",
+        "retrying": "Retrying",
+        "paused": "Paused"
+      },
+      "sendTest": "Send test event",
+      "edit": "Edit",
+      "pause": "Pause",
+      "resume": "Resume",
+      "remove": "Remove",
+      "replace": "Replace",
+      "replaceToken": "Replace token",
+      "tryNow": "Try again now",
+      "token": "Token ••••{last4}",
+      "tokenTipLabel": "About the token",
+      "tokenSet": "Saved {date}.",
+      "tokenSetBy": "Saved {date} by {name}.",
+      "tokenHidden": "It can’t be shown again: replace it to change it.",
+      "failingTitle": "{name} hasn’t taken the last {count, plural, one {delivery} other {# deliveries}}",
+      "failingTitleStatus": "{name} has refused the last {count, plural, one {delivery} other {# deliveries}}: HTTP {status}",
+      "failingWait": "{count, plural, one {# event is} other {# events are}} waiting and nothing is lost: once it works again, they go in order.",
+      "failingNext": "Next try {time}.",
+      "pausedNote": "Paused: nothing is sent. Changes made meanwhile go out, in order, when you resume.",
+      "stats": {
+        "lastDelivery": "Last delivery",
+        "none": "Not yet",
+        "lastSuccess": "Last success",
+        "lastDeliverySub": "{count, plural, one {# event} other {# events}} · HTTP {status}",
+        "sent": "Sent, last 24 hours",
+        "sentSub": "in {count, plural, one {# batch} other {# batches}}",
+        "waiting": "Waiting",
+        "waitingTip": "Events written but not yet sent. New ones go out within about a minute.",
+        "upToDate": "Up to date",
+        "soon": "Goes out within a minute",
+        "sending": "Sending",
+        "since": "Since {date}"
+      },
+      "sources": {
+        "activity": "Activity log",
+        "scim": "SCIM sync",
+        "both": "Activity + SCIM"
+      },
+      "deliveries": {
+        "title": "Recent deliveries",
+        "kept": "Kept for 7 days",
+        "none": "No deliveries yet. New activity goes out within a minute.",
+        "time": "Time",
+        "events": "Events",
+        "result": "Result",
+        "took": "Took",
+        "ms": "{ms} ms",
+        "http": "HTTP {status}",
+        "test": "Test event"
+      },
+      "errors": {
+        "unauthorized": "The token is wrong, expired or turned off, or can’t write there.",
+        "not_found": "Nothing answers at that address: check the URL.",
+        "too_large": "The batch was too large for it: check its size limit.",
+        "rate_limited": "It asked us to slow down; we try again shortly.",
+        "redirect": "The address sends elsewhere: use the final address.",
+        "server_error": "It had a problem of its own (a 5xx answer).",
+        "rejected": "It refused the events: check the index or data stream, and the token’s permissions.",
+        "timeout": "It didn’t answer within 15 seconds.",
+        "unreachable": "It couldn’t be reached: check the address, and that it accepts connections from the internet.",
+        "blocked": "That address is private or not allowed.",
+        "invalid_url": "Enter a full https:// address.",
+        "token_required": "Paste the token: it’s needed for a new destination or address.",
+        "token_unreadable": "The saved token can’t be read any more: replace it.",
+        "not_configured": "This server isn’t set up to keep tokens yet. Ask whoever runs it to set its connector key.",
+        "failed": "Something went wrong. Try again."
+      },
+      "short": {
+        "unauthorized": "Unauthorized",
+        "not_found": "Not found",
+        "too_large": "Too large",
+        "rate_limited": "Rate limited",
+        "redirect": "Redirect",
+        "server_error": "Server error",
+        "rejected": "Rejected",
+        "timeout": "Timed out",
+        "unreachable": "Unreachable",
+        "blocked": "Blocked",
+        "invalid_url": "Bad address",
+        "token_required": "No token",
+        "token_unreadable": "Token unreadable",
+        "not_configured": "Not set up",
+        "failed": "Failed"
+      },
+      "removeTitle": "Remove the stream?",
+      "removeBody": "Nothing more is sent, and the saved token is deleted. Your activity log stays as it is.",
+      "toasts": {
+        "saved": "Stream saved. New activity goes out within a minute.",
+        "paused": "Stream paused.",
+        "resumed": "Stream resumed.",
+        "removed": "Stream removed.",
+        "retrying": "Trying again now.",
+        "testOk": "Test event delivered: {name} answered HTTP {status} in {ms} ms.",
+        "failed": "That didn’t work. Try again."
+      },
+      "dialog": {
+        "titleEdit": "Edit stream",
+        "description": "New activity is sent every minute, in batches. A failed delivery is tried again and never affects the change it logs.",
+        "destination": "Destination",
+        "hints": {
+          "splunk": "HTTP Event Collector",
+          "datadog": "Logs intake",
+          "elastic": "Bulk API",
+          "https": "JSON lines"
+        },
+        "hecUrl": "HEC URL",
+        "hecUrlHint": "Your HTTP Event Collector’s address. We post to /services/collector/event.",
+        "hecToken": "HEC token",
+        "index": "Index (optional)",
+        "indexPlaceholder": "The token’s default index",
+        "site": "Datadog site",
+        "siteHint": "The site your Datadog account is on: it’s in your Datadog address.",
+        "apiKey": "API key",
+        "datadogKeyHint": "An API key, not an application key. Kept encrypted; you won’t see it again after saving.",
+        "elasticUrl": "Elasticsearch URL",
+        "elasticUrlHint": "We post to /_bulk.",
+        "elasticKeyHint": "An encoded API key that may write to the data stream below. Kept encrypted.",
+        "dataStream": "Data stream",
+        "endpoint": "Endpoint URL",
+        "endpointHint": "HTTPS only. Each request holds up to 500 events, one JSON object a line.",
+        "headerName": "Header name",
+        "headerValue": "Header value",
+        "headerValueHint": "Kept encrypted. It also signs each request.",
+        "tokenHint": "Kept encrypted. You won’t see it again after saving.",
+        "tokenPlaceholder": "Paste the token",
+        "tokenKeep": "Leave empty to keep ••••{last4}",
+        "invalidName": "Letters, numbers, dots, dashes and underscores only.",
+        "what": "What to send",
+        "sources": {
+          "activity": "Activity log: changes to the team, roles, brands, prompts, CMS and data exports",
+          "scim": "SCIM sync: people and groups your identity provider added, changed or turned off"
+        },
+        "whatHint": "Only what the activity log already keeps: ids, roles, counts and titles. Never a name, an e-mail address or a token.",
+        "sample": "What a batch looks like",
+        "testOkTitle": "Test event delivered",
+        "testOk": "{name} answered HTTP {status} in {ms} ms. Look for the action stream.test.",
+        "testFail": "{name} didn’t take the test event",
+        "testFailStatus": "{name} refused the test event: HTTP {status}",
+        "cancel": "Cancel",
+        "save": "Save",
+        "start": "Save and start"
       }
     },
     "content": {
@@ -25176,8 +25561,8 @@
       "lead": "When someone joins or leaves in Okta or Microsoft Entra ID, their Ansvisor access follows. Groups can set the team and role.",
       "steps": {
         "sso": "Connect company sign-in first",
-        "ssoText": "SCIM adds people who then sign in through your company. Ask us to connect it under Sign-in (SSO).",
-        "openSso": "Open Sign-in (SSO)",
+        "ssoText": "SCIM adds people who then sign in through your company. Ask us to connect it under Sign-in & security.",
+        "openSso": "Open Sign-in & security",
         "token": "Create a SCIM token",
         "groups": "Map groups to teams and roles",
         "tokenOrGoogle": "Create a SCIM token, or connect Google Workspace"
@@ -25228,7 +25613,7 @@
         "title": "Groups",
         "tipMapped": "Groups your identity provider pushes to Ansvisor. A mapped group sets its people’s team and role.",
         "tipOrder": "Someone in several mapped groups gets the one highest on the list (1 first).",
-        "tipUnmapped": "People in no mapped group get the role for a first sign-in from Sign-in (SSO).",
+        "tipUnmapped": "People in no mapped group get the role for a first sign-in from Sign-in & security.",
         "pushed": "{count, plural, one {# group pushed} other {# groups pushed}}",
         "loading": "Loading groups…",
         "empty": "No groups yet. Assign groups to Ansvisor in your identity provider and push them.",

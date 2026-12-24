@@ -30,6 +30,7 @@ import {
   keepTopicPromptsBody,
 } from '../lib/kept-topic-prompts.js';
 import { topUpBrandSuggestions } from '../lib/suggestion-top-up.js';
+import { suggestionSourceCounts } from '../lib/suggestion-source-counts.js';
 import { UNTRACKED_QUERY_SCAN, untrackedGoogleQueries } from '../lib/untracked-queries.js';
 import {
   ACTIONABLE_STATES,
@@ -186,6 +187,31 @@ router.post(
       return res
         .status(status)
         .json({ error: error.message || 'Failed to generate suggestions', code: error.code });
+    }
+  },
+);
+
+/**
+ * GET /api/prompts/suggestions/:brandId/source-counts
+ *
+ * How many candidates each data source has for Find New Prompts' source menu
+ * (owner, 2026-12-24): { gsc, ga, fanout, followUp }, each a number or null
+ * when it couldn't be counted (lib/suggestion-source-counts.js). Stored data
+ * only: no model call.
+ */
+router.get(
+  '/suggestions/:brandId/source-counts',
+  requireFeature('prompt_suggestions'),
+  async (req, res) => {
+    try {
+      await assertBrandAccess(req.params.brandId, req.user.id);
+      return res.json(await suggestionSourceCounts(req.params.brandId));
+    } catch (error) {
+      const status = error.status || 500;
+      req.log.error({ err: error }, 'prompt-suggestions source counts error');
+      return res
+        .status(status)
+        .json({ error: error.message || 'Failed to count sources', code: error.code });
     }
   },
 );

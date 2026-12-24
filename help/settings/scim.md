@@ -15,7 +15,7 @@ With provisioning, your directory adds people to Ansvisor and removes them as th
 
 ## Before you start
 
-Admins open **Settings › Team & access** and the **Provisioning (SCIM)** tab. If company sign-in isn't connected yet, the tab says so first: ask us to connect it under **Sign-in (SSO)**.
+Admins open **Settings › Team & access** and the **Provisioning (SCIM)** tab. If company sign-in isn't connected yet, the tab says so first: ask us to connect it under **Sign-in & security**.
 
 ## Create the token
 

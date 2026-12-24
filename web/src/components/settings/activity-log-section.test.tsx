@@ -18,6 +18,8 @@ const saveBlob = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/download', () => ({ saveBlob }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
+// Stream to your SIEM (00681) has its own test: here it only shows above the log.
+vi.mock('./log-stream-card', () => ({ LogStreamCard: () => <div data-mock="LogStreamCard" /> }));
 
 const { ActivityLogSection, dayStart, filtersOf } = await import('./activity-log-section');
 

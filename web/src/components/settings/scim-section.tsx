@@ -61,7 +61,7 @@ export function ScimSection({
 }: {
   settings: ScimSettings;
   onChanged: () => void;
-  /** Opens the Sign-in (SSO) tab, where the page has tabs. */
+  /** Opens the Sign-in & security tab, where the page has tabs. */
   onOpenSso?: () => void;
   /** The workspace's teams and custom roles, for mapping a group. */
   teams?: ScimTeamOption[];

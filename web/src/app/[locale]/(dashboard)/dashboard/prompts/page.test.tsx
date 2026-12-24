@@ -1628,6 +1628,18 @@ describe('the header', () => {
   const exportButton = () =>
     container.querySelector<HTMLButtonElement>('[aria-label="Export CSV"]');
   const summary = () => container.querySelector<HTMLElement>('[data-prompts-summary]');
+  // The line's parts as read, without the (i) that rides inside the last one.
+  const summaryParts = () =>
+    [...summary()!.querySelectorAll(':scope > span:not([hidden])')].map((el) =>
+      [...el.childNodes]
+        .filter(
+          (node) =>
+            !(node instanceof HTMLElement) ||
+            (!node.hidden && !node.dataset.slot?.startsWith('info-tip')),
+        )
+        .map((node) => node.textContent)
+        .join(''),
+    );
 
   it('keeps Export CSV, "…" and Add prompt at the right of the tabs, in that order', async () => {
     await render(false);
@@ -1659,13 +1671,15 @@ describe('the header', () => {
   it('says under the title how many are tracked, and what is left on the plan, short, with an (i) (owner, 12 Dec 2026)', async () => {
     usageReads();
     await render(false);
-    const parts = [...summary()!.querySelectorAll(':scope > span:not([hidden])')].map(
-      (el) => el.textContent,
-    );
-    expect(parts).toEqual(['1 tracked', '·40 left on your plan']);
+    expect(summaryParts()).toEqual(['1 tracked', '·40 left on your plan']);
     // What it counts, behind the (i): no "prompt locations" in the line itself.
     const tip = summary()!.querySelector('[data-slot="info-tip"]')!;
     expect(tip.getAttribute('aria-label')).toBe("What's left on your plan");
+    // The (i) sits with the last words, so a narrow header never leaves it
+    // alone on a line (owner, 24 Dec 2026).
+    expect(tip.closest('[data-prompts-summary] > span')).toBe(
+      summary()!.querySelector(':scope > span:last-of-type'),
+    );
     expect(summary()!.querySelector('[data-slot="info-tip-text"]')?.textContent).toBe(
       "How many more prompts your plan can track. Each prompt counts once for every location it tracks. Paused prompts don't count.",
     );
@@ -1678,10 +1692,7 @@ describe('the header', () => {
     };
     usageReads();
     await render(false);
-    const parts = [...summary()!.querySelectorAll(':scope > span:not([hidden])')].map(
-      (el) => el.textContent,
-    );
-    expect(parts).toEqual(['1 prompt · tracking paused', '·40 left on your plan']);
+    expect(summaryParts()).toEqual(['1 prompt · tracking paused', '·40 left on your plan']);
   });
 
   it('says only how many are tracked with no limit to count against', async () => {
@@ -3588,6 +3599,9 @@ describe('keyboard and screen readers on Tracked (#3452)', () => {
 });
 
 describe('select all prompts matching the filters (owner, 23 Dec 2026)', () => {
+  // A full page of 100 rows renders and is ticked several times: about a second here, but
+  // past Vitest's 5 s on CI's runners, where it failed main twice (23 Dec 2026).
+  const SELECT_ALL_TIMEOUT = 20_000;
   const many: Prompt[] = Array.from({ length: 120 }, (_, i) => ({
     ...prompt,
     id: `p${i + 1}`,
@@ -3606,33 +3620,41 @@ describe('select all prompts matching the filters (owner, 23 Dec 2026)', () => {
     actions.setPromptsActive.mockResolvedValue({ updated: 120 });
   });
 
-  it('offers every matching prompt once the page is ticked, and pauses them all', async () => {
-    await render(false);
-    expect(strip()).toBeNull();
-    const head = container.querySelector<HTMLElement>(
-      '[aria-label="Select every prompt on this page"]',
-    )!;
-    await act(async () => head.click());
-    expect(strip()!.textContent).toContain('All 100 prompts on this page are selected.');
-    await act(async () => button('Select all 120 matching prompts')!.click());
-    expect(strip()!.textContent).toContain('All 120 matching prompts are selected.');
+  it(
+    'offers every matching prompt once the page is ticked, and pauses them all',
+    async () => {
+      await render(false);
+      expect(strip()).toBeNull();
+      const head = container.querySelector<HTMLElement>(
+        '[aria-label="Select every prompt on this page"]',
+      )!;
+      await act(async () => head.click());
+      expect(strip()!.textContent).toContain('All 100 prompts on this page are selected.');
+      await act(async () => button('Select all 120 matching prompts')!.click());
+      expect(strip()!.textContent).toContain('All 120 matching prompts are selected.');
 
-    await act(async () => button('Pause')!.click());
-    expect(actions.setPromptsActive).toHaveBeenCalledExactlyOnceWith(
-      many.map((p) => p.id),
-      false,
-    );
-  });
+      await act(async () => button('Pause')!.click());
+      expect(actions.setPromptsActive).toHaveBeenCalledExactlyOnceWith(
+        many.map((p) => p.id),
+        false,
+      );
+    },
+    SELECT_ALL_TIMEOUT,
+  );
 
-  it('clears every matching prompt at once', async () => {
-    await render(false);
-    const head = container.querySelector<HTMLElement>(
-      '[aria-label="Select every prompt on this page"]',
-    )!;
-    await act(async () => head.click());
-    await act(async () => button('Select all 120 matching prompts')!.click());
-    await act(async () => button('Clear selection')!.click());
-    expect(strip()).toBeNull();
-    expect(button('Pause')).toBeUndefined();
-  });
+  it(
+    'clears every matching prompt at once',
+    async () => {
+      await render(false);
+      const head = container.querySelector<HTMLElement>(
+        '[aria-label="Select every prompt on this page"]',
+      )!;
+      await act(async () => head.click());
+      await act(async () => button('Select all 120 matching prompts')!.click());
+      await act(async () => button('Clear selection')!.click());
+      expect(strip()).toBeNull();
+      expect(button('Pause')).toBeUndefined();
+    },
+    SELECT_ALL_TIMEOUT,
+  );
 });

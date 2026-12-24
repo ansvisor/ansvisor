@@ -45,6 +45,8 @@ vi.mock('@/stores/use-brand-store', () => ({
 /** The page's view as the panel hands the chat a way to read it, as a message goes. */
 const handed = vi.hoisted(() => ({
   pageView: undefined as ((route?: string) => unknown) | undefined,
+  /** What the empty chat sent at once (Ask Ansvisor's questions). */
+  sent: [] as string[],
 }));
 vi.mock('../chat-thread-view', () => ({
   ChatThreadView: ({
@@ -65,7 +67,9 @@ vi.mock('../chat-thread-view', () => ({
   }: {
     thread: ChatThread | null;
     variant: string;
-    empty?: ReactNode;
+    empty?:
+      | ReactNode
+      | ((actions: { send: (message: string) => void; disabled: boolean }) => ReactNode);
     onConversation?: (id: string) => void;
     chips?: { key: string; label: string; value?: string }[];
     onRemoveChip?: (key: string) => void;
@@ -88,7 +92,10 @@ vi.mock('../chat-thread-view', () => ({
         data-route={pageRoute}
         data-page-open={pageOpen ?? 'ask'}
       >
-        {(thread?.messages.length ?? 0) === 0 && empty}
+        {(thread?.messages.length ?? 0) === 0 &&
+          (typeof empty === 'function'
+            ? empty({ send: (message) => void handed.sent.push(message), disabled: false })
+            : empty)}
         <ul data-testid="chips">
           {chips?.map((chip) => (
             <li key={chip.key}>
@@ -132,14 +139,23 @@ const { ChatPanelPage, ChatPanelProvider } = await import('./chat-panel-provider
 const { ChatSidePanel } = await import('./chat-side-panel');
 const { AskChatButton } = await import('./ask-chat-button');
 const { AskAboutThis } = await import('./ask-about-this');
-const { useChatPageContext } = await import('./chat-panel-context');
+const { useChatPageContext, useChatPanel } = await import('./chat-panel-context');
 
 const CHART: ChatReference = { type: 'chart', id: 'mentions-trend', label: 'Mentions over time' };
 /** What the page on screen tells the panel; none by default. */
 let pageContext: ChatPageContext | null = null;
 function Page() {
   useChatPageContext(pageContext);
-  return <AskAboutThis reference={CHART} />;
+  const panelState = useChatPanel();
+  return (
+    <>
+      <AskAboutThis reference={CHART} />
+      {/* Ask Ansvisor in the account menu (user-profile-nav-item.tsx). */}
+      <button type="button" data-testid="ask-ansvisor" onClick={() => panelState?.openHelp()}>
+        Ask Ansvisor
+      </button>
+    </>
+  );
 }
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -287,6 +303,7 @@ beforeEach(() => {
   route.pathname = '/dashboard/mentions';
   route.push.mockClear();
   pageContext = null;
+  handed.sent = [];
   chatMessages = null;
   pageChat = null;
   calls = [];
@@ -309,7 +326,7 @@ afterEach(() => {
 describe('Ask Chat and Ctrl J', () => {
   it('opens and closes the panel from the header, filled while open', async () => {
     await render();
-    expect(ask()!.textContent).toBe('Ask ChatCtrl J');
+    expect(ask()!.textContent).toBe('Ask AnsvisorCtrl J');
     expect(ask()!.getAttribute('aria-pressed')).toBe('false');
     expect(panel()).toBeNull();
 
@@ -337,7 +354,9 @@ describe('Ask Chat and Ctrl J', () => {
     root = createRoot(container);
     route.pathname = '/dashboard/insights';
     await render();
+    // Other pages: no ring or looping band, only the gold tint with the brand's hover light.
     expect(ask()!.className).not.toContain('glow-');
+    expect(ask()!.className).toContain('brand-shine');
   });
 
   it('toggles with Ctrl J from a page input, without the browser’s own action', async () => {
@@ -583,6 +602,45 @@ describe('the panel’s chat', () => {
     answer(Response.json({ ok: true, chats: [chatRow(CHAT, 'Citations drop')] }));
     await settle();
     expect(container.querySelector('[data-action="panel.openChat"]')).toBeNull();
+    expect(panel()!.textContent).toContain('Hi Sam');
+  });
+});
+
+describe('Ask Ansvisor (account menu)', () => {
+  const helpStart = () => panel()!.querySelector('[data-slot="help-start"]');
+
+  it("opens a new chat with Help's questions, which send at once, and all Help articles", async () => {
+    localStorage.setItem(PANEL_LAST_CHAT_KEY, JSON.stringify({ id: CHAT, at: Date.now() }));
+    await render();
+    await click(container.querySelector('[data-testid="ask-ansvisor"]'));
+    expect(shown()).toBe(true);
+    // Not the last chat, though it is recent: a new one.
+    expect(calls).not.toContain(`/api/chat/conversations/${CHAT}`);
+    expect(helpStart()!.textContent).toContain('Ask anything, or pick one below');
+    const questions = [
+      ...helpStart()!.querySelectorAll<HTMLButtonElement>('[data-action="panel.helpQuestion"]'),
+    ];
+    expect(questions.map((q) => q.textContent)).toEqual([
+      'How do I add prompts to track?',
+      'What does the AI Visibility Score mean?',
+      'How do I invite my team?',
+      'How do I connect my site to publish pages?',
+    ]);
+    const all = helpStart()!.querySelector('[data-action="panel.allHelp"]')!;
+    expect(all.textContent).toBe('All Help articles');
+    expect(all.getAttribute('href')).toBe('https://docs.ansvisor.com');
+    expect(all.getAttribute('target')).toBe('_blank');
+
+    await click(questions[0]);
+    expect(handed.sent).toEqual(['How do I add prompts to track?']);
+  });
+
+  it("starts over on the page's greeting with New chat", async () => {
+    await render();
+    await click(container.querySelector('[data-testid="ask-ansvisor"]'));
+    expect(helpStart()).not.toBeNull();
+    await click(container.querySelector('[data-action="panel.newChat"][aria-label]'));
+    expect(helpStart()).toBeNull();
     expect(panel()!.textContent).toContain('Hi Sam');
   });
 });

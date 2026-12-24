@@ -217,6 +217,24 @@ connection, nothing written. An empty result means no drift; any row is
 something the code expects and that database does not have. Worth running
 after applying a migration, and after pulling a batch of merged changes.
 
+### End-to-end smoke test
+
+`web/e2e/` holds a small [Playwright](https://playwright.dev/) test: it signs
+in as the demo user in a real Chromium, checks the dashboard shows the demo
+brand and opens Prompts. It runs against an app that is already up with the
+demo data, so start the quickstart first:
+
+```bash
+bash scripts/quickstart.sh --detach
+cd web
+yarn playwright install chromium   # once; the browser goes to Playwright's own cache
+yarn test:e2e                      # E2E_BASE_URL=… points it at another address
+```
+
+`yarn test` (Vitest) skips `web/e2e/`. The Quickstart workflow runs the smoke
+test after a fresh install and keeps the trace when it fails. Use roles and
+labels in selectors (`getByRole`, `getByLabel`), not CSS classes.
+
 ## Commit Messages
 
 We use [Conventional Commits](https://www.conventionalcommits.org/):

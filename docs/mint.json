@@ -136,8 +136,10 @@
       "pages": [
         "self-host/quickstart",
         "self-host/docker-compose",
+        "self-host/render",
         "self-host/supabase-setup",
         "self-host/env-variables",
+        "self-host/data-flows",
         "self-host/observability",
         "self-host/upgrading"
       ]

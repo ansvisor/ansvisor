@@ -82,11 +82,13 @@ export function PromptsSummaryLine({
         <span key={i} className="inline-flex items-center gap-x-1.5">
           {i > 0 && <span aria-hidden>·</span>}
           {part}
+          {/* The (i) rides with the last words, so a narrow header (sidebar
+              and Chat open) never leaves it alone on a line. */}
+          {i === parts.length - 1 && locationsLeft !== null && (
+            <InfoTip label={t('locationsLeftLabel')} text={t('locationsLeftTip')} />
+          )}
         </span>
       ))}
-      {locationsLeft !== null && (
-        <InfoTip label={t('locationsLeftLabel')} text={t('locationsLeftTip')} />
-      )}
     </p>
   );
 }
@@ -95,15 +97,21 @@ export function PromptsSummaryLine({
 export function PromptsExportButton({
   onExport,
   disabled = false,
+  reason,
 }: {
   onExport: () => void;
   /** No prompts to export yet: the button says so and does nothing. */
   disabled?: boolean;
+  /** What a disabled button says, when not "No prompts yet" (Query Fan-out's). */
+  reason?: string;
 }) {
   const t = useTranslations('prompts.header');
   const tCommon = useTranslations('common');
   return (
-    <HeaderIconAction label={tCommon('exportCsv')} reason={disabled ? t('exportHint') : undefined}>
+    <HeaderIconAction
+      label={tCommon('exportCsv')}
+      reason={disabled ? (reason ?? t('exportHint')) : undefined}
+    >
       <Button
         type="button"
         variant="ghost"

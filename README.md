@@ -241,6 +241,12 @@ bash scripts/quickstart.sh
 
 It starts a local database with a sample brand, runs the app and prints the login (`demo@ansvisor.local` / `demo123`). No API keys needed. See [Try it locally](https://docs.ansvisor.com/self-host/quickstart). If a check fails, [Troubleshooting](https://docs.ansvisor.com/self-host/quickstart#troubleshooting) quotes each error message and its fix.
 
+### Or deploy it on Render
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ansvisor/ansvisor)
+
+Deploys the web app and the API from `render.yaml`; you bring a Supabase project. See the [Render guide](https://docs.ansvisor.com/self-host/render).
+
 ### Or open it in GitHub Codespaces
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ansvisor/ansvisor?quickstart=1)

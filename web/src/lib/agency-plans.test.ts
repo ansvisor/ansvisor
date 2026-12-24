@@ -109,10 +109,10 @@ describe('contractPlanOverrides', () => {
     expect('allowedScrapers' in agency10).toBe(false);
   });
 
-  it("has Growth's features and custom roles: no SSO, no Activity log", () => {
+  it("has Growth's features, custom roles and idle sign-out: no SSO, no Activity log", () => {
     for (const id of CONTRACT_PLAN_IDS) {
       const { features } = contractPlanOverrides(id);
-      expect(features).toEqual([...PLANS.growth.limits.features, 'custom_roles']);
+      expect(features).toEqual([...PLANS.growth.limits.features, 'custom_roles', 'idle_sign_out']);
       expect(features).not.toContain('sso_saml');
       expect(features).not.toContain('audit_log');
     }
@@ -155,7 +155,11 @@ describe('the workspace plan with a contract plan', () => {
     expect(plan.limits.maxPrompts).toBe(1000);
     expect(plan.limits.maxSiteAudits).toBe(1250);
     expect(plan.limits.maxStorageGb).toBe(PLANS.growth.limits.maxStorageGb);
-    expect(plan.limits.features).toEqual([...PLANS.growth.limits.features, 'custom_roles']);
+    expect(plan.limits.features).toEqual([
+      ...PLANS.growth.limits.features,
+      'custom_roles',
+      'idle_sign_out',
+    ]);
   });
 
   it('gives a preset stored before custom roles existed custom roles when read', () => {
@@ -171,6 +175,7 @@ describe('the workspace plan with a contract plan', () => {
     });
     expect(plan.limits.features).toContain('custom_roles');
     expect(plan.limits.features.filter((f) => f === 'custom_roles')).toHaveLength(1);
+    expect(plan.limits.features).toContain('idle_sign_out');
   });
 
   it('leaves a hand-made Enterprise contract’s own features as they are', () => {
