@@ -1,15 +1,8 @@
 ---
 title: Check pages for AI readiness in VS Code
 route: /dashboard/audit
-keywords:
-  [VS Code, Visual Studio Code, editor, Markdown, HTML, AI readiness, extension]
-synonyms:
-  [
-    check a page while I write,
-    audit Markdown files,
-    readiness in my editor,
-    VS Code plugin,
-  ]
+keywords: [VS Code, Visual Studio Code, editor, Markdown, HTML, AI readiness, extension]
+synonyms: [check a page while I write, audit Markdown files, readiness in my editor, VS Code plugin]
 plan: all
 updated: 2026-12-25
 last_checked: 2026-12-25
