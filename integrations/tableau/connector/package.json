@@ -1,0 +1,31 @@
+{
+  "name": "ansvisor",
+  "description": "Ansvisor AI visibility for Tableau: a Web Data Connector 3.0 over the Public Metrics API",
+  "author": "Ansvisor",
+  "private": true,
+  "dependencies": {},
+  "scripts": {},
+  "targets": {
+    "handlers": {
+      "includeNodeModules": true,
+      "sourceMap": false,
+      "context": "web-worker",
+      "distDir": "../dist/handlers",
+      "outputFormat": "commonjs",
+      "isLibrary": false,
+      "optimize": false
+    },
+    "app": {
+      "publicUrl": "./",
+      "distDir": "../dist/app",
+      "engines": {
+        "browsers": "Chrome 70"
+      }
+    }
+  },
+  "alias": {
+    "process": false,
+    "path": false,
+    "util": false
+  }
+}

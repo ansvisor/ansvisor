@@ -124,6 +124,7 @@
         "guides/mcp-server",
         "guides/looker-studio",
         "guides/power-bi",
+        "guides/tableau",
         "guides/google-sheets",
         "guides/n8n",
         "guides/github-actions",
