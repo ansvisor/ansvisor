@@ -3,7 +3,7 @@
  * evaluator shape.
  */
 
-import { canonicalKey } from '../canonical.js';
+import { canonicalKey } from '../canonical-key.js';
 import { allNodes, jsonLd, metaContent } from './helpers.js';
 import { countWords, pageProse } from './readability.js';
 
