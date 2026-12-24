@@ -445,6 +445,7 @@
       "seePlans": "Planları gör"
     },
     "dialog": {
+      "eyebrow": "Devam etmek için tek adım",
       "title": {
         "ended": "Devam etmek için bir plan seçin",
         "payment_failed": "Devam etmek için ödeme yönteminizi güncelleyin"
@@ -1242,7 +1243,8 @@
     "whatsNewUnread": "Yeni güncellemeler",
     "language": "Dil",
     "askAnsvisor": "Ansvisor’a sorun",
-    "signOut": "Çıkış yap"
+    "signOut": "Çıkış yap",
+    "staff": "Staff"
   },
   "settingsDots": {
     "people": "{count, plural, one {# kişi} other {# kişi}}",
@@ -11205,6 +11207,14 @@
     "deleteAudit": "Denetimi sil",
     "loadFailed": "Bu denetim yüklenemedi",
     "reaudit": "Denetimi yeniden çalıştır",
+    "print": {
+      "button": "PDF kaydet",
+      "hint": "Raporu yazdırın veya PDF olarak kaydedin",
+      "reportTitle": "Site Denetimi raporu",
+      "audited": "Denetim: {date}",
+      "printed": "Yazdırılma: {date}",
+      "documentTitle": "Site Denetimi raporu - {page}"
+    },
     "sendToAction": {
       "button": "Aksiyon Merkezi'ne gönder",
       "sending": "Aksiyon Merkezi'ne gönderiliyor…",
@@ -11273,6 +11283,8 @@
     },
     "scoreOverTime": "Zaman içindeki puan",
     "categoryBreakdown": "Kategori dağılımı",
+    "nextGoal": "{score} puana ulaşmak için {count, plural, one {# {category} sorununu} other {# {category} sorununu}} düzeltin",
+    "seeTheFixes": "Düzeltmeleri gör",
     "inRange": "aralıkta",
     "trendNeedsMore": "Eğilimi görmek için ana sayfanızda en az iki Denetim çalıştırın.",
     "noBrand": "Önce bir marka seçin.",
@@ -11371,6 +11383,68 @@
       "informational": "Hijyen / bilgilendirme"
     },
     "evidenceNote": "Kanıt",
+    "brandEntity": {
+      "found": "<item>{name}</item> Wikidata öğesi, resmi web sitesi olarak {domain} adresini gösteriyor.",
+      "agree": "Öğedeki bilgiler bu sayfayla uyuşuyor.",
+      "complete": "Kontrol edilen tüm bilgiler öğede mevcut.",
+      "gaps": {
+        "both": "{differs, plural, one {# bilgi} other {# bilgi}} bu sayfadan farklı ve {missing, plural, one {# bilgi} other {# bilgi}} eksik.",
+        "differs": "{differs, plural, one {# bilgi} other {# bilgi}} bu sayfadan farklı.",
+        "missing": "{missing, plural, one {# bilgi} other {# bilgi}} eksik."
+      },
+      "none": "Hiçbir Wikidata öğesi resmi web sitesi olarak {domain} adresini göstermiyor.",
+      "namesakes": "{count, plural, one {Benzer adlı bir öğe var, ancak bu marka değil: {items}.} other {Benzer adlı # öğe var, ancak hiçbiri bu marka değil: {items}.}}",
+      "nameOnly": "<item>{name}</item> Wikidata öğesi markanın adını taşıyor, ancak resmi web sitesi {domain} değil, {website}.",
+      "note": "Her marka için günde bir kez Wikidata'da kontrol edilir; bu sayfanın Organization işaretlemesiyle karşılaştırılır.",
+      "noteNoPage": "Her marka için günde bir kez Wikidata'da kontrol edilir. Bu sayfada karşılaştırılacak bir Organization işaretlemesi yok.",
+      "fact": {
+        "website": "Resmi web sitesi",
+        "founded": "Kuruluş",
+        "logo": "Logo",
+        "country": "Ülke",
+        "x": "X",
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "facebook": "Facebook",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "wikipedia": "Wikipedia"
+      },
+      "value": {
+        "missing": "Eksik",
+        "missingPageHas": "Eksik · sayfada {page}",
+        "differs": "{wikidata} · sayfada {page}",
+        "added": "Eklendi",
+        "noArticle": "{language} yok",
+        "noArticles": "Yok"
+      },
+      "inSentence": {
+        "founded": "kuruluş tarihini",
+        "logo": "logoyu",
+        "country": "ülkeyi",
+        "x": "X hesabını",
+        "instagram": "Instagram hesabını",
+        "linkedin": "LinkedIn sayfasını",
+        "facebook": "Facebook sayfasını",
+        "youtube": "YouTube kanalını",
+        "tiktok": "TikTok hesabını"
+      },
+      "fix": {
+        "create": "Marka Wikidata'nın kayda değerlik politikasını karşılıyorsa {brand} için bir Wikidata öğesi oluşturun: marka hakkında basında çıkmış bir haber gibi en az bir ciddi, herkese açık kaynak gerekir. Öğeye şu bilgileri, her biri için bir kaynakla ekleyin: instance of (business), resmi web sitesi (https://{domain}), logo, inception (kuruluş tarihi), ülke ve markanın sosyal medya hesapları. Kaynağı olmayan öğeler çoğu zaman silinir.",
+        "nameOnly": "{qid} bu markaysa, resmi web sitesi olarak https://{domain} adresini bir kaynakla ekleyin. Değilse {brand} için yeni bir öğe oluşturun.",
+        "check": "Wikidata öğesinde şunları kontrol edin: {facts}. Hangisi yanlışsa düzeltin ve Wikidata'daki değere bir kaynak ekleyin.",
+        "checkFact": "{fact} (Wikidata: {wikidata}, bu sayfa: {page})",
+        "add": "Şunları ekleyin: {facts}.",
+        "sources": "Wikidata'nın şirkete yakın kişilerden istediği gibi, düzenlemeleri kaynak göstererek yapın."
+      },
+      "link": {
+        "notability": "Kayda değerlik politikası",
+        "createItem": "Öğe nasıl oluşturulur",
+        "conflict": "Çıkar çatışması",
+        "open": "{qid} öğesini Wikidata'da aç",
+        "sources": "Kaynak ekleme"
+      }
+    },
     "botAccess": {
       "firewall": "robots.txt {count, plural, one {kendisine} other {onlara}} izin verse de {count, plural, one {{bots}} other {{bots}}}, CDN veya güvenlik duvarınız tarafından engelleniyor.",
       "robots": "robots.txt {bots} erişimini engelliyor.",
@@ -11738,6 +11812,12 @@
         "why": "GPTBot, ClaudeBot ve PerplexityBot gibi AI tarayıcıları JavaScript çalıştırmaz: yalnızca JavaScript çalışınca görünen metni hiç görmezler.",
         "howToFix": "Ana içeriği sunucuda oluşturun (sunucu tarafı render veya statik sayfalar) ya da JavaScript ile yüklemek yerine botlar için önceden oluşturun."
       },
+      "embedded-main-content": {
+        "label": "İçerik gömülü öğelere kilitli değil",
+        "what": "Ana içerik bir iframe, canvas, object veya embed öğesine, bir PDF'e ya da metin alternatifi olmayan bir tablo veya grafik görseline kilitli değil. Video oynatıcılar hariç tutulur.",
+        "why": "AI tarayıcıları sayfanın HTML'ini okur. iframe'leri veya PDF'leri açmaz, canvas'ı ya da görsel olarak çizilmiş bir grafiği okuyamaz; orada tutulan içeriği hiç görmez.",
+        "howToFix": "İçeriği sayfanın HTML'ine metin veya tablo olarak koyun ya da bulguda adı geçen öğenin yanına bir açıklama, veri tablosu veya metin sürümü ekleyin."
+      },
       "json-ld-presence": {
         "label": "JSON-LD varlığı",
         "what": "Sayfanın en az bir schema.org JSON-LD bloğu içerip içermediği.",
@@ -11756,11 +11836,47 @@
         "why": "Yanlış türdeki şema yok sayılır; ana sayfadaki Article işaretlemesi gürültü olarak işlenir.",
         "howToFix": "Genel bir şema yerine, sayfanın gerçek içeriğine en yakın schema.org türünü seçin."
       },
+      "visible-facts": {
+        "label": "Bilgiler yalnızca işaretlemede değil, sayfada da görünür",
+        "what": "JSON-LD'de verilen temel bilgiler okuyucunun gördüğü metinde de yer alıyor: tarih, yazar, yayıncı veya kuruluş adı; ürün sayfasında ise fiyat, stok durumu ve puan.",
+        "why": "AI motorları sayfanın görünen metnini okur, yapılandırılmış veriyi atlar. Yalnızca işaretlemede olan bir bilgiyi hiç görmezler.",
+        "howToFix": "Bulguda adı geçen her bilgiyi sayfada gösterin: tarihi ve yazarı yazar satırında, fiyatı, stok durumunu ve puanı ürün adının yakınında."
+      },
       "faq-schema": {
         "label": "FAQ şeması",
         "what": "En az 2 soru-cevap çifti içeren FAQPage JSON-LD.",
         "why": "Google'ın kendi SGE rehberliğine göre FAQPage, AI Overviews atıfları için tek başına en yüksek artışı sağlayan türdür.",
         "howToFix": "Gerçek alıcı sorgularını yansıtan 3–5 soru/cevap çifti içeren FAQPage şeması ekleyin."
+      },
+      "product-structured-data": {
+        "label": "Ürün yapılandırılmış verisi",
+        "what": "Product veya ProductGroup JSON-LD; name, image, description, brand, bir tanımlayıcı (gtin, mpn veya sku) ve eksiksiz offers (price, priceCurrency, availability) içerir; varsa aggregateRating/review da geçerlidir.",
+        "why": "AI alışveriş yanıtları ve ürün zengin sonuçları; fiyatı, stok durumunu ve puanları doğru aktarmak için eksiksiz ve geçerli bir Product şemasına dayanır.",
+        "howToFix": "Eksik veya geçersiz Product JSON-LD alanlarını doldurun (Offer, AggregateOffer veya ProductGroup varyant alanları dahil)."
+      },
+      "organization-same-as": {
+        "label": "Kuruluş profil bağlantıları (sameAs)",
+        "what": "Sitenin Organization JSON-LD'si (veya LocalBusiness gibi bir alt türü), sameAs içinde markanın en az iki resmi profilini listeler: Wikidata, Wikipedia, LinkedIn veya markanın sosyal medya hesapları gibi başka sitelerdeki https bağlantıları. Organization işaretlemesi olmayan sayfalarda uygulanamaz.",
+        "why": "AI motorları bir siteyi markanın varlığıyla kısmen bu bağlantılar üzerinden eşleştirir; böylece markanızı benzer adlı diğerlerinden ayırt edebilir ve onun hakkında bildiklerine güvenebilir.",
+        "howToFix": "Organization JSON-LD'nize, markanın resmi profillerinin tam https:// URL'lerini içeren bir sameAs dizisi ekleyin: Wikidata, Wikipedia, LinkedIn, Crunchbase, uygulama mağazaları ve sosyal medya hesapları."
+      },
+      "article-attribution": {
+        "label": "Makale başlığı, görseli ve yayıncısı",
+        "what": "Makale işaretlemesinde (Article, BlogPosting, NewsArticle, TechArticle ve diğer alt türler) en fazla 110 karakterlik bir headline, bir image ve adı olan bir publisher Organization bulunur; yayıncı logosu puana katkı sağlar. Tarihler ve yazar başka yerde kontrol edilir. Makale işaretlemesi olmayan sayfalarda uygulanamaz.",
+        "why": "AI motorları ve Google bu alanları, makaleyi yayıncısına atfetmek ve başlığı ile görseliyle göstermek için kullanır.",
+        "howToFix": "Makale JSON-LD'nizde headline alanına makalenin başlığını (en fazla 110 karakter), image alanına ana görselin tam URL'sini, publisher alanına da adı ve logosuyla kuruluşunuzu yazın."
+      },
+      "breadcrumb-structured-data": {
+        "label": "Breadcrumb yapılandırılmış verisi",
+        "what": "BreadcrumbList JSON-LD'de en az iki ListItem bulunur; her birinde bir position (sırayla 1, 2, 3…), bir name ve bir item vardır: sayfanın kendi alan adında mutlak bir URL. Son öğede item olmayabilir.",
+        "why": "Geçerli bir breadcrumb yolu, motorlara sayfanın sitede nerede durduğunu söyler; bu da bir soru için doğru sayfayı seçmelerine yardımcı olur.",
+        "howToFix": "Ana sayfadan aşağıya her seviyeyi bir ListItem olarak listeleyin; 1'den başlayıp boşluksuz numaralandırın, her birine adını ve kendi sitenizdeki tam https:// URL'sini ekleyin."
+      },
+      "title-tag": {
+        "label": "Sayfa başlığı etiketi",
+        "what": "<head> içinde tam olarak bir tane boş olmayan <title>; boşluklar birleştirildikten sonra 15–65 karakter ve yalnızca site veya marka adından ibaret değil. Satır içi <svg> öğelerindeki başlıklar yok sayılır.",
+        "why": "Arama ve AI motorları sayfa başlığını sayfanın konusu için ana etiket olarak kullanır. Eksik, yinelenen, kesilmiş veya yalnızca marka adından oluşan başlıklar doğru sayfayı seçip atıf yapmayı zorlaştırır.",
+        "howToFix": "<head> içine, yalnızca site adınızı değil, bu sayfanın neyle ilgili olduğunu anlatan 15–65 karakterlik tek bir açıklayıcı <title> etiketi ekleyin."
       },
       "h1-quality": {
         "label": "H1 kalitesi",
@@ -11773,6 +11889,12 @@
         "what": "İçeriği hızlı taramaya uygun şekilde bölen ≥3 H2 alt bölümü.",
         "why": "AI motorları H2'leri bölüm bağlantı noktaları olarak çıkarır; bunlar olmadan sayfaları özetlemek zorlaşır.",
         "howToFix": "İçeriği her biri bir alt soruyu yanıtlayan 3–6 H2 alt bölümüne ayırın."
+      },
+      "question-headings": {
+        "label": "Soru biçiminde başlıklar",
+        "what": "En az iki H2 veya H3 başlığı soru biçiminde yazılmış, örneğin Verilerimi nasıl dışa aktarırım? H1 hiçbir zaman sayılmaz. Üçten az H2'si olan sayfalarda uygulanamaz.",
+        "why": "İnsanlar AI motorlarına soru sorar; motorlar da çoğu zaman soruyla eşleşen bir başlığın altındaki bölümden alıntı yapar.",
+        "howToFix": "İki veya daha fazla ara başlığı okuyucularınızın sorduğu sorular olarak yeniden yazın ve her birini altındaki ilk cümlede yanıtlayın."
       },
       "lists": {
         "label": "Listeler",
@@ -11840,6 +11962,18 @@
         "why": "Eski içerik, zamana duyarlı sorgularda geriye düşer. Tarihleri yeniden yayımlamak süreyi sıfırlar.",
         "howToFix": "En önemli sayfaları en az yılda bir yenileyin. Bunu yaparken dateModified değerini güncelleyin."
       },
+      "stale-year": {
+        "label": "Güncel olmayan yıl",
+        "what": "Başlıkta, H1'de ve og:title'da geçen en yeni yıl bu yıl veya gelecek yıl ya da hiç yıl geçmiyor. Bir aralıkta bitiş yılı sayılır; işletmenin kuruluş yılı (1998'den beri) hariç tutulur.",
+        "why": "2024'ün En İyi CRM'leri gibi bir başlık, metni sonradan güncellenmiş olsa bile okuyuculara ve AI motorlarına sayfanın eskidiğini söyler.",
+        "howToFix": "Sayfayı gözden geçirin, ardından başlıktaki, H1'deki ve og:title'daki yılı güncelleyin; sayfa belirli bir yıla bağlı değilse yılı çıkarın."
+      },
+      "visible-date": {
+        "label": "Görünür tarih",
+        "what": "Makale, okuyucunun görebileceği bir yayın veya güncelleme tarihi gösterir: yazar satırında, bir time öğesinde veya Güncellendi: 3 Ara 2026 gibi bir satırda; metnin ilk çeyreğinde ve en fazla iki yıl önce. Makale olmayan sayfalarda uygulanamaz.",
+        "why": "AI motorları tarihleri metin olarak okur ve yeni sayfaları öne çıkarır. Yalnızca işaretlemede olan bir tarihi çoğu hiç görmez.",
+        "howToFix": "Yayın veya son güncelleme tarihini başlığın altındaki yazar satırında gösterin ve sayfayı her düzenlediğinizde güncelleyin."
+      },
       "technical-terms": {
         "label": "Teknik terim yoğunluğu",
         "what": "Yüzeysel yazım yerine gerçek uzmanlığı gösteren alana özgü terminoloji.",
@@ -11876,6 +12010,24 @@
         "why": "Motorlar, insanların okuyabildiği içerikten bilgi çıkarır. Yoğun, akademik metinler daha düşük performans gösterir; İngilizcede çok basit metin (70 üzeri) okuyucuların beklediği ayrıntıyı dışarıda bırakabilir.",
         "howToFix": "Hedefin altındaysa: cümleleri kısaltın ve daha sade sözcükler kullanın, cümle başına yaklaşık 16 kelime. İngilizcede 70 üzeriyse: okuyucuların beklediği ayrıntıyı içeren daha dolu cümleler yazın."
       },
+      "section-length": {
+        "label": "Bölüm uzunluğu",
+        "what": "50–400 kelimelik H2 ve H3 bölümlerinin oranı. Daha uzun bölümler bir liste veya tablo içeriyorsa onlar da sayılır.",
+        "why": "Kısa parçalarda bağlam eksik kalabilir. Yapısız uzun bölümler tek tek yanıtları bulmayı ve alıntılamayı zorlaştırır.",
+        "howToFix": "Önce en kısa ve en uzun bölümleri kontrol edin. Zayıf yanıtları bir örnekle genişletin veya birleştirin. Uzun bölümleri konunun değiştiği yerden bölün ya da işe yarayacaksa liste veya tablo kullanın."
+      },
+      "section-answers": {
+        "label": "Yanıtla başlayan bölümler",
+        "what": "Kısa bir yanıtla açılan H2 ve H3 bölümlerinin oranı: liste değil, 4–60 kelimelik ve ilk cümlesi soru değil bir ifade olan bir paragraf.",
+        "why": "AI motorları başlığın hemen altındaki bölümden alıntı yapar. Yanıtıyla başlayan bir bölüm, onlara atıf yapabilecekleri temiz bir metin sunar.",
+        "howToFix": "Bulguda adı geçen her bölümü, başlığını bir iki cümlede yanıtlayan kısa bir paragrafla açın, ardından ayrıntıları ekleyin."
+      },
+      "promotional-tone": {
+        "label": "Tanıtım dili",
+        "what": "Abartılı ifadeler (best-in-class, revolutionary, eşsiz, rakipsiz…) ve ünlem işaretleri, sayfanın kendi metninde 1.000 kelimede 6'nın altında kalır; alıntılar ve yorumlar hariç tutulur. Hiçbir zaman başarısız olmaz; 300 kelimenin altındaki veya kelime listesi olmayan bir dildeki sayfalarda uygulanamaz.",
+        "why": "AI motorları satış yapan sayfalar yerine bilgi veren sayfaları öne çıkarır: tanıtım metinlerine daha az atıf yapılır.",
+        "howToFix": "Bulguda adı geçen abartılı ifadeleri bilgilerle değiştirin: bir sayı, bir karşılaştırma veya somut bir sonuç. Ünlem işaretlerini gerçekten vurgu gereken yerlerde kullanın."
+      },
       "length": {
         "label": "Sayfa uzunluğu",
         "what": "Ana içerikteki kelime sayısı (hedef 800–3000).",
@@ -11899,6 +12051,12 @@
         "what": "Makalenin yanında gömülü YouTube videosu.",
         "why": "Çok modlu motorlar konuyla ilgili video içeren sayfalara daha fazla ağırlık verir. Atıf oranıyla korelasyon: 0,737.",
         "howToFix": "Sayfa konusuyla ilgili 2–4 dakikalık bir video oluşturun veya gömün. VideoObject şemasıyla işaretleyin."
+      },
+      "episode-page": {
+        "label": "Bölüm metni ve kısımları",
+        "what": "Bir podcast veya video bölümü sayfasında, kısımlar ya da zaman damgaları ve konuşmacı adlarıyla birlikte bir döküm metni bulunur; podcast'lerde ayrıca name, datePublished ve associatedMedia içeren PodcastEpisode işaretlemesi vardır. Yalnızca video gömen sayfalar dahil diğer sayfalarda uygulanamaz.",
+        "why": "AI motorları ses dinleyemez veya video izleyemez. Döküm metni ve kısımlar, onlara bölümden alıntı yapıp bağlantı verebilecekleri metin sağlar.",
+        "howToFix": "Bölümün döküm metnini sayfada Transkript başlığı altında, her konuşmacının adı sözünün başında olacak şekilde yayınlayın; 00:00'dan başlayan zaman damgalarıyla kısımları listeleyin ve PodcastEpisode işaretlemesi ekleyin."
       },
       "product-description-opening": {
         "label": "Ürün açıklaması girişi",
@@ -11942,6 +12100,24 @@
         "what": "Sayfanın tercih edilen URL'sini gösteren <link rel=canonical>.",
         "why": "Canonical olmadan AI motorları atıfları yinelenen URL'ler arasında bölebilir ve her birinin sırasını düşürebilir.",
         "howToFix": "Her sayfaya <link rel=canonical href=…> ekleyin. Canonical sayfalarda kendine canonical verin."
+      },
+      "hreflang": {
+        "label": "Hreflang etiketleri",
+        "what": "Çok dilli veya çok ülkeli sayfalarda kendine referans ve x-default içeren geçerli BCP 47 <link rel=\"alternate\" hreflang=\"…\" href=\"…\"> etiketleri. Tek dilli sayfalarda uygulanamaz.",
+        "why": "Geçerli hreflang etiketleri, arama ve AI motorlarına hangi dil veya bölge sürümünü sunacaklarını söyler ve otoritenin çeviriler arasında bölünmesini önler.",
+        "howToFix": "Geçerli BCP 47 dil-bölge kodları kullanın (ör. en-UK değil en-GB), mevcut sayfa için kendine referans veren bir alternate bağlantısı ekleyin ve x-default yedeğini ekleyin."
+      },
+      "bing-content-controls": {
+        "label": "Bing içerik kontrolleri",
+        "what": "robots ve bingbot meta etiketlerini ve X-Robots-Tag başlığını noarchive, nocache, nosnippet veya 50'nin altındaki max-snippet için kontrol eder. Yalnızca googlebot'a yönelik etiketler yok sayılır.",
+        "why": "Microsoft Copilot yanıtlarını Bing'in dizininden oluşturur. noarchive veya nosnippet kuralı bir sayfayı Copilot yanıtlarının dışında bırakabilir; nocache ise sayfayı başlık, URL ve snippet ile sınırlar.",
+        "howToFix": "robots, bingbot ve X-Robots-Tag kurallarından noarchive, nosnippet ve düşük max-snippet sınırlarını kaldırın. nocache'i yalnızca Bing'in tam önbelleğe almadan başlık, URL ve snippet göstermesini istiyorsanız kullanın."
+      },
+      "gated-content": {
+        "label": "Ana metin bir duvarın arkasında değil",
+        "what": "Sayfanın ana metni oturum açmadan veya abone olmadan okunabiliyor. Erişimi kısıtlı sayfalar, 150 kelime veya daha uzun okunabilir bir giriş bölümü bırakıyorsa uyarı verir, bırakmıyorsa başarısız olur.",
+        "why": "AI motorları yalnızca okuyabildikleri metinden alıntı yapıp atıfta bulunabilir. Ödeme veya giriş duvarı, sayfa oturum açmış bir sahibe nasıl görünürse görünsün, duvarın ötesinde onlara hiçbir şey bırakmaz.",
+        "howToFix": "Duvarın üstünde en az 150 kelimelik okunabilir bir giriş bölümü bırakın ve kısıtlı bölümü sayfanın yapılandırılmış verisinde isAccessibleForFree ve hasPart ile işaretleyin. Atıf alması gereken sayfalardan duvarı kaldırın."
       },
       "viewport": {
         "label": "Viewport meta",
@@ -11987,7 +12163,9 @@
       },
       "brand-entity": {
         "label": "Wikidata'da marka varlığı",
-        "why": "Wikidata, kanonik varlık veritabanıdır; arama motorları marka kimliğini doğrulamak için onu kullanır. Varlık yoksa güven çıpası da yoktur."
+        "what": "Markanın, resmi web sitesi markanın alan adı olan ve logosu, kuruluş tarihi, ülkesi ve sosyal medya hesapları doldurulmuş bir Wikidata öğesi var.",
+        "why": "Wikidata, kanonik varlık veritabanıdır; arama motorları marka kimliğini doğrulamak için onu kullanır. Varlık yoksa güven çıpası da yoktur.",
+        "howToFix": "Markanın Wikidata öğesini oluşturun veya düzeltin: resmi web sitesi (markanın alan adı), logo, inception, ülke ve sosyal medya hesapları; her biri bir kaynakla. Yeni bir öğe için marka hakkında basında çıkmış bir haber gibi en az bir ciddi, herkese açık kaynak gerekir."
       },
       "press-mentions": {
         "label": "Basın bahsedilmeleri",
@@ -12477,6 +12655,7 @@
       "coverage": "Kapsama",
       "coverageTip": "En az bir kez yer aldığınız yanıtlanmış prompt'ların oranı.",
       "coverageSub": "{active} prompt arasından {visible} tanesi",
+      "pointsChange": "{value} puan",
       "shareOfVoice": "Ses payı",
       "shareOfVoiceTip": "Bahsedilme sayınızın, takip edilen tüm markaların bahsedilme sayısına bölünmesiyle elde edilir.",
       "shareOfVoiceSub": "marka bahsedilmeleri içinde",
@@ -12585,6 +12764,8 @@
       "platform": "Platform",
       "expected": "Beklenen",
       "received": "Alınan",
+      "caughtUp": "Tamamlandı",
+      "caughtUpNote": "Çalıştırmanın kaçırdığı {count, plural, one {# yanıt} other {# yanıt}} yeniden soruldu ve aynı gün geldi.",
       "missing": "Eksik",
       "lastAnswer": "Son yanıt",
       "none": "Henüz yok",
@@ -12603,6 +12784,25 @@
         "90d": "Son 90 gün",
         "all": "Tüm zamanlar",
         "custom": "{from} – {to}"
+      },
+      "gaps": {
+        "title": "Bir platformun sürekli boş bıraktığı Prompt'lar",
+        "infoLabel": "Bir platformun sürekli boş bıraktığı Prompt'lar hakkında",
+        "info": "Aynı platform son 7 günün 2 veya daha fazlasında bir Prompt için yanıt vermediyse o Prompt burada listelenir. Ansvisor onu aynı gün kendiliğinden yeniden sordu. Bu günler bahsedilmedi olarak değil, takip edilmedi olarak sayılır.",
+        "listLabel": "Tekrarlayan boş günleri olan Prompt'lar",
+        "days": "{count, plural, one {# boş gün} other {# boş gün}}",
+        "reason": {
+          "failed": "platform yanıt vermedi",
+          "no_answer": "yanıt gelmedi",
+          "wrong_location": "başka bir ülkeden yanıtlandı"
+        },
+        "noOverviewTitle": "AI yanıtı gösterilmedi",
+        "noOverviewInfoLabel": "AI yanıtı gösterilmeyen günler hakkında",
+        "noOverviewInfo": "Bu günlerde platform Prompt için bir AI yanıtı göstermedi; örneğin AI Overview çıkmayan bir Google araması. Bu bir hata değil, bir sonuçtur; bu yüzden yeniden sorulmaz.",
+        "noOverviewListLabel": "AI yanıtı gösterilmeyen günleri olan Prompt'lar",
+        "noOverviewDays": "AI yanıtı olmayan {count, plural, one {# gün} other {# gün}}",
+        "showAll": "Tümünü göster",
+        "showLess": "Daha az göster"
       }
     },
     "rivals": {
@@ -13430,6 +13630,7 @@
   },
   "contentEditor": {
     "publish": {
+      "eyebrow": "Yayına girer",
       "title": "Yayınlandı olarak işaretle",
       "description": "Sayfa nerede yayında? Canlı sayfa sekmesi bu adresi ölçer ve geldiği aksiyon sonuçlarını buradan sayar.",
       "label": "Canlı adres",
@@ -13927,6 +14128,13 @@
           "published": "{when} yayınlandı",
           "taken_down": "{when} yayından kaldırıldı: HubSpot'ta tekrar taslak blog yazısı oldu"
         },
+        "github": {
+          "queued": "{when} tarihinden beri GitHub'a gönderiliyor",
+          "sent": "{when} tarihinden beri GitHub'da açık bir pull request olarak bulunuyor",
+          "failed": "GitHub'a son gönderim başarısız oldu, {when}",
+          "published": "{when} yayınlandı",
+          "taken_down": "{when} yayından kaldırıldı"
+        },
         "framer": {
           "queued": "{when} tarihinden beri Framer'a gönderiliyor",
           "sent": "{when} tarihinden beri Framer'da taslak öge olarak bulunuyor",
@@ -13947,6 +14155,7 @@
         "descriptionWordPress": "Her sayfa yayınlanmaya hazır olduğunda, son gönderimindeki kısa ad (slug) ve meta açıklamasıyla (özet olarak, yoksa sayfanın mevcut bilgileriyle) WordPress'teki {site} sitesine taslak yazı olarak gider. Bunları değiştirmek için bir sayfayı düzenleyicide açın. Yazısı zaten yayınlanmış veya planlanmış bir sayfa yeni bir taslak yazı olarak gider. Meta başlık ve JSON-LD gönderilmez: bunları SEO eklentinizde ayarlayın.",
         "descriptionWix": "Her sayfa yayınlanmaya hazır olduğunda; kısa adı (slug), meta başlığı, meta açıklaması ve JSON-LD'si yazının SEO ayarları olacak şekilde {site} sitesinin Wix Blog'una taslak yazı olarak gider. Görseller gönderilmez: bunları Wix'te ekleyin. Yazısı zaten yayınlanmış bir sayfa oradaki taslağını günceller; değişiklikleri Wix'te yayınlarsınız.",
         "descriptionHubspot": "Her sayfa yayınlanmaya hazır olduğunda; kısa adı (slug), meta başlığı, meta açıklaması, yazının head bölümündeki JSON-LD'si ve öne çıkan görseliyle birlikte HubSpot blogunuz olan {blog} bloguna taslak yazı olarak gider. Daha önce gönderilmiş bir sayfa oradaki yazı taslağını günceller; sayfayı HubSpot'ta yayınlarsınız.",
+        "descriptionGitHub": "Her sayfa, son gönderimindeki kısa ad (slug) ve meta bilgileriyle (yoksa sayfanın mevcut bilgileriyle) Markdown dosyası olarak {repository} deposuna, yeni bir dalda kendine ait bir pull request ile gider. Pull request'i hâlâ açık olan bir sayfa ona yeni bir commit ekler. Bunları GitHub'da inceleyip birleştirirsiniz.",
         "descriptionFramer": "Her sayfa yayınlanmaya hazır olduğunda, son gönderimindeki kısa ad (slug) ve meta bilgileriyle (yoksa sayfanın mevcut bilgileriyle) Framer'daki {collection} koleksiyonuna taslak öge olarak gider. Bunları değiştirmek için bir sayfayı düzenleyicide açın. Ögesi taslak olmayan bir sayfa orada güncellenir: değişiklik sitenizin bir sonraki yayınlanmasında yayına girer. Görseller henüz gönderilmemektedir.",
         "readFailed": "Sayfalar okunamadı. Tekrar deneyin.",
         "retry": "Tekrar dene",
@@ -13981,6 +14190,7 @@
         "inProgressWordPress": "Bir sayfa zaten WordPress platformuna gönderiliyor. Tamamlanmasını bekleyin, ardından tekrar gönderin.",
         "inProgressWix": "Bir sayfa zaten Wix platformuna gönderiliyor. Tamamlanmasını bekleyin, ardından tekrar gönderin.",
         "inProgressHubspot": "Bir sayfa zaten HubSpot platformuna gönderiliyor. Tamamlanmasını bekleyin, ardından tekrar gönderin.",
+        "inProgressGitHub": "Bir sayfa zaten GitHub'a gönderiliyor. Tamamlanmasını bekleyin, ardından tekrar gönderin.",
         "inProgressFramer": "Bir sayfa zaten Framer platformuna gönderiliyor. Tamamlanmasını bekleyin, ardından tekrar gönderin.",
         "close": "Kapat",
         "cancel": "İptal",
@@ -15218,6 +15428,7 @@
         "descriptionWordPress": "Sayfa; kısa bağlantısı ve alıntı olarak meta açıklamasıyla birlikte taslak yazı olarak WordPress'teki {site} sitesine gider. Meta başlığı gönderilmez: bunu SEO eklentinizde ayarlayın. WordPress'te siz yayınlarsınız.",
         "descriptionWix": "Sayfa; kısa bağlantısı ve yazının SEO ayarları olarak meta başlığı, meta açıklaması ve JSON-LD bilgileriyle birlikte taslak yazı olarak {site} sitesinin Wix Blog'una gider. Wix'te siz yayınlarsınız.",
         "descriptionHubspot": "Sayfa; kısa bağlantısı, meta başlığı, meta açıklaması, başlık kısmındaki JSON-LD bilgisi ve öne çıkan görseliyle birlikte taslak yazı olarak HubSpot blogunuz {blog}'a gider. HubSpot'ta siz yayınlarsınız.",
+        "descriptionGitHub": "Sayfa, kısa adı (slug) ve meta bilgileri front matter içinde olacak şekilde Markdown dosyası olarak {repository} deposuna, yeni bir dalda bir pull request ile gider. GitHub'da siz inceleyip birleştirirsiniz: Ansvisor asla birleştirmez.",
         "descriptionFramer": "Sayfa; kısa bağlantısı ve meta bilgileriyle birlikte taslak öge olarak Framer'daki {collection} koleksiyonuna gider. Görseller henüz gönderilmez. Framer'da siz yayınlarsınız.",
         "descriptionReading": "Sayfa, sayfada tutulan kısa bağlantısı ve meta bilgileriyle birlikte CMS'inize gider.",
         "target": {
@@ -15249,6 +15460,11 @@
             "hint": "{blog} üzerinde taslak bir blog yazısı",
             "notReady": "Hazır değil: Ayarlar › Entegrasyonlar bölümünden blogu seçin veya HubSpot'ı tekrar bağlayın"
           },
+          "github": {
+            "title": "GitHub",
+            "hint": "{repository} deposuna bir pull request",
+            "notReady": "Hazır değil: Ayarlar › Entegrasyonlar bölümünden sayfaların gideceği yeri seçin veya GitHub'ı tekrar bağlayın"
+          },
           "webhook": {
             "title": "İş akışınız",
             "hint": "Markanın webhook'u (Zapier, Make, n8n)"
@@ -15257,6 +15473,7 @@
           "uncheckedWordPress": "WordPress şu anda kontrol edilemedi, bu nedenle gönderim iş akışınıza yapılacak.",
           "uncheckedWix": "Wix şu anda kontrol edilemedi, bu nedenle gönderim iş akışınıza yapılacak.",
           "uncheckedHubspot": "HubSpot şu anda kontrol edilemedi, bu nedenle gönderim iş akışınıza yapılacak.",
+          "uncheckedGitHub": "GitHub şu anda kontrol edilemedi, bu nedenle gönderim iş akışınıza yapılacak.",
           "uncheckedFramer": "Framer şu anda kontrol edilemedi, bu nedenle gönderim iş akışınıza yapılacak.",
           "retry": "Tekrar deneyin"
         },
@@ -15313,6 +15530,12 @@
           "failed": "HubSpot'a son gönderim başarısız oldu, {when}.",
           "published": "{when} yayınlandı."
         },
+        "lastGitHub": {
+          "queued": "GitHub'a son gönderim: {when}, hâlâ iletiliyor.",
+          "sent": "{when} tarihinden beri GitHub'da açık bir pull request'te. Tekrar göndermek ona yeni bir commit ekler.",
+          "failed": "GitHub'a son gönderim başarısız oldu, {when}.",
+          "published": "{when} yayınlandı."
+        },
         "lastFramer": {
           "queued": "Framer'a en son {when} gönderildi, hâlâ iletiliyor.",
           "sent": "{when} tarihinden beri Framer'da taslak öge olarak bulunuyor.",
@@ -15341,14 +15564,20 @@
           "wordpressFailed": "WordPress sayfayı almadı: {reason}",
           "wixFailed": "Wix sayfayı almadı: {reason}",
           "hubspotFailed": "HubSpot sayfayı almadı: {reason}",
+          "githubFailed": "GitHub sayfayı almadı: {reason}",
           "hubspot_not_configured": "HubSpot bu sunucuda ayarlanmamış. Bunun yerine iş akışınıza gönderin.",
           "no_hubspot": "Önce Ayarlar › Entegrasyonlar bölümünden HubSpot'u bağlayın.",
           "hubspot_plan": "HubSpot'a sayfa gönderme özelliği Growth planına dahildir.",
           "hubspot_refused": "HubSpot oturum açma isteğini reddetti. Ayarlar › Entegrasyonlar bölümünden tekrar bağlayın.",
           "hubspot_no_consent": "Ayarlar › Entegrasyonlar bölümündeki HubSpot kartında sayfaların taslak olarak gönderilmesine izin verin.",
           "hubspot_not_ready": "Sayfaların gideceği HubSpot blogunu Ayarlar › Entegrasyonlar bölümünden seçin.",
+          "github_not_configured": "GitHub bu sunucuda ayarlanmamış. Bunun yerine iş akışınıza gönderin.",
+          "no_github": "Önce Ayarlar › Entegrasyonlar bölümünden GitHub'ı bağlayın.",
+          "github_refused": "GitHub belirteci reddetti. Ayarlar › Entegrasyonlar bölümünden tekrar bağlayın.",
           "in_progressHubspot": "Bu sayfa zaten HubSpot'a iletiliyor. İşlemin tamamlanmasını bekleyin ve ardından tekrar gönderin.",
+          "in_progressGitHub": "Bu sayfa zaten GitHub'a gönderiliyor. Tamamlanmasını bekleyin, ardından tekrar gönderin.",
           "no_webhookHubspot": "Bu markanın HubSpot entegrasyonu hazır değil ve webhook'u yok. Ayarlar › Entegrasyonlar bölümünden blogunu seçin veya HubSpot'u tekrar bağlayın.",
+          "no_webhookGitHub": "Bu markanın GitHub entegrasyonu hazır değil ve bir webhook'u yok. Ayarlar › Entegrasyonlar bölümünden sayfaların gideceği yeri seçin veya GitHub'ı tekrar bağlayın.",
           "wordpress_not_configured": "WordPress bu sunucuda ayarlanmamış. Bunun yerine iş akışınıza gönderin.",
           "no_wordpress": "Önce Ayarlar › Entegrasyonlar bölümünden WordPress'i bağlayın.",
           "wordpress_refused": "WordPress oturum açma isteğini reddetti. Ayarlar › Entegrasyonlar bölümünden tekrar bağlayın.",
@@ -15386,6 +15615,10 @@
         "sentWixUpdated": "Wix'teki taslak yazı güncellendi",
         "sentHubspot": "HubSpot'a taslak blog yazısı olarak gönderildi",
         "sentHubspotUpdated": "HubSpot'taki taslak blog yazısı güncellendi",
+        "sentGitHub": "GitHub'da pull request açıldı",
+        "sentGitHubUpdated": "GitHub'daki pull request güncellendi",
+        "githubMerge": "Sayfayı yayınlamak için GitHub'da inceleyip birleştirin.",
+        "openPullRequest": "Aç",
         "wixImages": "{images, plural, one {# görsel gönderilmedi: Wix'te ekleyin.} other {# görsel gönderilmedi: Wix'te ekleyin.}}"
       },
       "rulesChip": "{met}/{total} kural",
@@ -16961,6 +17194,7 @@
       "eventActionTaskSent": "Aksiyon Merkezi görevi gönderildi",
       "eventContentDraftSent": "İçerik sayfası gönderildi",
       "eventTrackingRunCompleted": "Takip verisi hazır",
+      "eventChangeAlertDetected": "Değişim uyarısı tespit edildi",
       "url": "Webhook URL'si",
       "urlPlaceholder": "https://your-n8n-instance.com/webhook/...",
       "secret": "Gizli Anahtar (isteğe bağlı)",
@@ -17655,6 +17889,9 @@
       "copyEndpoint": "Uç nokta URL'si",
       "copyHeader": "Özel başlık",
       "copyFastlyFormat": "Fastly JSON günlük biçimi",
+      "copyUsername": "Kullanıcı adı",
+      "copyPassword": "Şifre",
+      "copyAkamaiFields": "Günlüğe kaydedilecek veri kümesi alanları",
       "vercelFormat": "Biçim: JSON. Günlük kaynakları: {sources}.",
       "done": "Bitti",
       "kinds": {
@@ -17682,6 +17919,11 @@
           "name": "Netlify log drain",
           "what": "Netlify, sitenizin istek günlüklerini HTTPS üzerinden Ansvisor'a gönderir; yalnızca user agent'ı ve kaynak IP'si doğrulanmış AI botları sayılır.",
           "cost": "Netlify log drain'leri Enterprise planlarındadır. AI botu olmayanlar dahil gelen tüm günlük kayıtları aylık ham günlük sınırına sayılır."
+        },
+        "akamai_datastream": {
+          "name": "Akamai DataStream 2",
+          "what": "Akamai DataStream 2, property'nizin istek günlüklerini HTTPS üzerinden Ansvisor'a gönderir; yalnızca doğrulanmış bir kullanıcı aracısına ve kaynak IP'ye sahip AI botları sayılır.",
+          "cost": "DataStream 2, Akamai sözleşmenize dahildir. AI botu olmayan istekler de dahil olmak üzere gelen tüm günlük kayıtları aylık ham günlük sınırına dahil edilir."
         },
         "log_webhook": {
           "name": "Herhangi bir sunucu (webhook)",
@@ -17715,6 +17957,11 @@
           "Netlify'da sitenizin Log drain'lerini açın (Enterprise planları) ve bir General HTTP endpoint drain ekleyin.",
           "Aşağıdaki endpoint URL'sini girin, biçim olarak JSON seçin, ardından aşağıdaki özel Authorization başlığını ekleyin.",
           "Ansvisor her kaydın user_agent, client_ip, url, status_code, timestamp ve country alanlarını okur ve yalnızca AI botlarını tutar."
+        ],
+        "akamai_datastream": [
+          "Akamai Control Center'da sitenizin property'si için bir DataStream 2 akışı oluşturun ve aşağıdaki veri kümesi alanlarını işaretleyin.",
+          "Günlük biçimi olarak JSON'u, hedef olarak Custom HTTPS'i seçin ve aşağıdaki uç nokta URL'sini ayarlayın.",
+          "Authentication'ı Basic olarak ayarlayın ve aşağıdaki kullanıcı adı ile şifreyi girin. DataStream özel bir Authorization başlığı göndermez, bu yüzden gizli anahtar şifre olarak gider."
         ],
         "log_webhook": [
           "Günlük ileticinizde (Vector, Fluent Bit, Logstash veya kendi betiğiniz), aşağıdaki uç noktaya POST isteği gönderen bir HTTP çıktısı ekleyin.",
@@ -20347,6 +20594,35 @@
       "add": "{name} platformunu ekle",
       "none": "Takip için en az bir platform seçin."
     },
+    "library": {
+      "intro": "Ansvisor'ın açık Prompt kitaplığından sektöre göre hazır Prompt'lar. Bir sektör seçin ve uygun Prompt'ları işaretleyin. Ekle'ye tıklayana kadar hiçbir şey eklenmez.",
+      "contribute": "Sektörünüzü GitHub'da ekleyin",
+      "industry": "Sektör",
+      "industryPlaceholder": "Bir sektör seçin",
+      "category": "Kategori",
+      "categoryPlaceholder": "Ne sattığınız, birkaç kelimeyle",
+      "categoryExample": "Örneğin: {example}",
+      "categoryHint": "Kategori, ne sattığınızı birkaç kelimeyle anlatır. Kategori geçen Prompt'lara kategori, marka geçen Prompt'lara markanızın adı yerleştirilir.",
+      "topic": "Konu",
+      "libraryTopics": "Kitaplığın konuları",
+      "setInfo": "{count, plural, one {# Prompt} other {# Prompt}} · {language}",
+      "trackedCount": "· {count, number} tanesi zaten takipte",
+      "stageFilter": "Huni aşaması",
+      "allStages": "Tüm aşamalar",
+      "needsCategory": "Kategori gerekiyor olarak işaretli Prompt'ları seçmek için bir kategori yazın.",
+      "selectAll": "Gösterilen tüm Prompt'ları seç",
+      "selected": "{count, plural, =0 {Hiçbiri seçilmedi} one {# seçildi} other {# seçildi}}",
+      "pickPrompt": "\"{prompt}\" seç",
+      "status": {
+        "tracked": "Zaten takipte",
+        "needs_category": "Kategori gerekiyor",
+        "too_long": "Çok uzun",
+        "repeat": "Başka bir Prompt ile aynı"
+      },
+      "platforms": "Takip edilecek platformlar",
+      "addButton": "{count, plural, =0 {Prompt ekle} one {# Prompt ekle} other {# Prompt ekle}}",
+      "loadFailed": "Prompt kitaplığı yüklenemedi. Bu pencereyi kapatıp tekrar deneyin."
+    },
     "bulkImport": {
       "platforms": "Takip edilecek platformlar",
       "intro": "Prompt'ları her satıra bir tane gelecek şekilde yapıştırın ya da her satırda bir Prompt olan, <b>Prompt</b> sütunlu bir dosya kullanın (en fazla 10.000). İsteğe bağlı <b>Topic</b> ve <b>Tags</b> sütunları her Prompt'la birlikte gelir (etiketleri virgülle ayırın); üst bilgisi olmayan bir dosya tek sütunluk Prompt listesi olarak okunur. Kendi konusu olmayan Prompt'lar burada seçtiğiniz konuyu alır. İçe aktarılan Prompt'lar Tek sekmesinde seçilen platformları ve markanın konumunu kullanır; bunları daha sonra Tüm Prompt'lar içinde Düzenle ile değiştirebilirsiniz.",
@@ -20594,6 +20870,7 @@
       "description": "Bu marka için seçili platformlarda yeni bir Prompt takip edin.",
       "single": "Tek",
       "bulk": "Toplu içe aktarma",
+      "library": "Kitaplıktan",
       "addToList": "Listeye ekle",
       "readyToSave": "Kaydetmeye hazır ({count})",
       "removeStaged": "\"{text}\" öğesini listeden kaldır",
@@ -20972,6 +21249,7 @@
       },
       "trend": {
         "title": "Zaman içindeki Bahsedilmeler ve duygu",
+        "titleWithoutSentiment": "Zaman içindeki Bahsedilmeler",
         "metricLabel": "Trend metriği",
         "mentions": "Bahsedilmeler",
         "rate": "Bahsedilme oranı",
@@ -22119,6 +22397,10 @@
           "pass": "ChatGPT Alışveriş ziyaretleri ve satışları ayrı sayılır.",
           "warn": "{count, plural, one {# ürün bağlantısı} other {# ürün bağlantısı}} etiketlenmemiş. Feed'inizin ürün bağlantılarına utm_source=chatgpt.com&utm_medium=feed ekleyin.",
           "fail": "Bu olmadan, ChatGPT Alışveriş satışları diğer AI ziyaretlerinden ayırt edilemez. Feed'inizin ürün bağlantılarına utm_source=chatgpt.com&utm_medium=feed ekleyin."
+        },
+        "colorsSeparate": {
+          "title": "Renkler ve modeller ayrı listeleniyor · {count, plural, one {# ürün} other {# ürün}}",
+          "warn": "{product}, {colors} renklerini tek bir öğede listeliyor. Google'ın ürün verisi spesifikasyonunun istediği gibi, her renge aynı item_group_id altında, bedenleri kendi içinde olan ayrı bir öğe verin."
         },
         "wrongPrice": {
           "title": "{count, plural, =0 {AI yanıtlarındaki fiyatlar sizinkilerle eşleşiyor} one {AI yanıtlarında yanlış fiyat · # ürün} other {AI yanıtlarında yanlış fiyat · # ürün}}",
@@ -24149,6 +24431,7 @@
         "agents": "Agent'lar ve Chat",
         "audit": "Site Denetimi",
         "content": "İçerik",
+        "trial": "Ücretsiz deneme",
         "account": "Hesap"
       },
       "kinds": {
@@ -24159,6 +24442,10 @@
         "visibility_threshold": {
           "name": "Görünürlük skoru uyarısı",
           "description": "Markanın Görünürlük skoru, Yöneticilerinin ve Müdürlerinin belirlediği sınırın altına düştü. Her düşüşte bir kez."
+        },
+        "change_alerts": {
+          "name": "Değişim uyarıları",
+          "description": "Bir markanın veya rakibin bir AI platformundaki sayıları keskin biçimde değişti ve bu birkaç gün sürdü. Günde en fazla bir tane."
         },
         "monthly_summary": {
           "name": "Aylık özet",
@@ -24199,6 +24486,10 @@
         "ai_usage": {
           "name": "AI kullanımı",
           "description": "Aylık AI limitinin %80'ine ve %100'üne ulaşıldığında."
+        },
+        "trial_tips": {
+          "name": "Deneme ipuçları",
+          "description": "Ücretsiz denemeniz sırasında kendi verilerinizden fikirler içeren birkaç e-posta; örneğin 100 Prompt fikriniz."
         }
       },
       "links": {
@@ -24741,6 +25032,7 @@
     "checkoutFailed": "Ödeme sayfası açılamadı. Tekrar deneyin.",
     "planAdminOnly": "Yalnızca yöneticiler plan satın alabilir veya değiştirebilir. Kuruluşunuzdaki bir yöneticiye danışın.",
     "planManaged": "Planınız sözleşmeyle yönetiliyor. Değiştirmek için bize ulaşın.",
+    "planManagedContract": "{plan} planınız sözleşmeyle yönetiliyor. Değiştirmek için bize ulaşın.",
     "contactToChangeOrCancel": "Planınızı değiştirmek veya iptal etmek için bize ulaşın",
     "seeAllPlanFeatures": "Her planın neleri içerdiğini görün",
     "switchToAnnual": "Yıllık faturalandırmaya geçin",
@@ -25708,6 +26000,97 @@
         "failed": "Wix'e ulaşılamadı. Daha sonra tekrar deneyin."
       }
     },
+    "github": {
+      "title": "GitHub",
+      "description": "CMS'e Gönder, {brand} sayfalarını Markdown dosyaları olarak markanın GitHub deposuna, her birini ayrı bir pull request ile ekler. GitHub'da siz inceleyip birleştirirsiniz.",
+      "noBrand": "GitHub deposunu bağlamak için bir marka seçin.",
+      "unavailable": "Şu anda GitHub bağlantısı okunamadı.",
+      "notConfigured": "GitHub bu sunucuda henüz ayarlanmadı.",
+      "connected": "Bağlandı",
+      "refused": "Token reddedildi",
+      "notReady": "Sayfaların gideceği yeri seçin",
+      "repository": "Depo: {repository}",
+      "account": "@{account} olarak oturum açar",
+      "expires": "token'ın süresi {date} tarihinde doluyor",
+      "expiringSoon": "Token'ın süresi {date} tarihinde doluyor. GitHub'da yeni bir token oluşturup Token'ı değiştir ile yapıştırın; aksi halde sayfalar oraya gitmez.",
+      "expired": "Token'ın süresi {date} tarihinde doldu. GitHub'da yeni bir token oluşturup Token'ı değiştir ile yapıştırın.",
+      "notConnectedMember": "Bağlı değil. Adminler ve Yöneticiler GitHub'ı bağlayabilir.",
+      "refusedMember": "GitHub token'ı reddetti. Bir Admin veya Yönetici tekrar bağlayana kadar sayfalar oraya gönderilemez.",
+      "notReadyMember": "Bağlı, ancak sayfaların gideceği yer henüz seçilmedi. Adminler ve Yöneticiler bunu buradan seçer.",
+      "pagesGoTo": "Sayfalar {repository} deposunda {folder} klasörüne, {branch} dalına açılan pull request'ler olarak gider.",
+      "rootFolder": "en üst klasör",
+      "repositoryLabel": "Depo",
+      "repositoryPlaceholder": "owner/name",
+      "tokenLabel": "Fine-grained erişim token'ı",
+      "tokenPlaceholder": "github_pat_…",
+      "tokenHint": "GitHub'da: Settings › Developer settings › Fine-grained tokens › Generate new token. Repository access altında Only select repositories'i ve yalnızca bu depoyu seçin. Permissions altında Contents ve Pull requests için \"Read and write\" verin; başka hiçbir şey vermeyin. Ansvisor yalnızca yeni dallarda pull request açar: ana dalınıza asla push etmez ve asla birleştirmez. Token API'mizde şifreli olarak saklanır ve bir daha gösterilmez.",
+      "connect": "Bağla",
+      "connecting": "Depo kontrol ediliyor…",
+      "connectedToast": "GitHub bağlandı. Şimdi sayfaların gideceği yeri seçin.",
+      "refusedNote": "GitHub kayıtlı token'ı reddetti veya token'ın süresi doldu. Sayfa göndermek için tekrar bağlayın.",
+      "replace": "Token'ı değiştir",
+      "edit": "Sayfaların gideceği yer",
+      "cancel": "İptal",
+      "disconnect": "Bağlantıyı kes",
+      "disconnectTitle": "GitHub bağlantısı kesilsin mi?",
+      "disconnectDescription": "Sayfalar artık GitHub'a gitmez ve Ansvisor token'ı siler. Açık olan pull request'ler GitHub'da kalır. Token'ı GitHub'da da silin: Settings › Developer settings › Fine-grained tokens.",
+      "disconnected": "GitHub bağlantısı kesildi. Token'ı GitHub'da da silin.",
+      "where": {
+        "title": "Sayfaların gideceği yer",
+        "branch": "Pull request'lerin açılacağı dal",
+        "branchesFailed": "Dallar okunamadı: dalın adını yazın.",
+        "framework": "Sitenin altyapısı",
+        "frameworks": {
+          "astro": "Astro",
+          "hugo": "Hugo",
+          "nextjs": "Next.js",
+          "docusaurus": "Docusaurus",
+          "jekyll": "Jekyll",
+          "other": "Diğer"
+        },
+        "folder": "Klasör",
+        "folderPlaceholder": "src/content/blog",
+        "fileName": "Dosya adı",
+        "liveUrl": "Canlı adres",
+        "tokens": "Dosya adı ve adreste {slug}, {date} ({example}), {year} ve {month} kullanılabilir. Dosya adı .md veya .mdx ile biter. Bir pull request birleştirildiğinde sayfa canlı adresinde yayınlanmış sayılır.",
+        "frontMatter": "Front matter",
+        "fields": {
+          "title": "Başlık",
+          "description": "Meta açıklaması",
+          "date": "Tarih",
+          "author": "Yazar",
+          "slug": "Slug"
+        },
+        "keyPlaceholder": "Atlamak için boş bırakın",
+        "frontMatterHint": "--- satırları arasında YAML. Bir alanı dışarıda bırakmak için anahtarını boş bırakın.",
+        "preview": "Önizleme",
+        "previewTitle": "Sayfanızın başlığı",
+        "previewDescription": "Meta açıklaması",
+        "previewAuthor": "Yazarı",
+        "previewBody": "Markdown olarak sayfa…",
+        "save": "Kaydet",
+        "saving": "Kaydediliyor…",
+        "saved": "Sayfaların gideceği yer kaydedildi"
+      },
+      "errors": {
+        "not_configured": "GitHub bu sunucuda henüz ayarlanmadı.",
+        "invalid": "Depoyu owner/name biçiminde ve github_pat_ ile başlayan bir fine-grained token girin.",
+        "invalid_path": "Klasörü, dosya adını ve canlı adresi kontrol edin.",
+        "forbidden": "GitHub bağlantısını yalnızca Adminler ve Yöneticiler değiştirebilir.",
+        "classic_token": "Bu klasik bir token: erişebildiğiniz her depoya erişir. Yalnızca bu depoyla sınırlı bir fine-grained token oluşturun.",
+        "too_broad": "Bu token başka depolara da erişiyor. Yalnızca bu depoyla sınırlı bir token oluşturun.",
+        "no_repo": "Bu token'ın görebildiği böyle bir depo yok. Adı (owner/name) ve token'a bu deponun verildiğini kontrol edin.",
+        "no_write": "Token depoya yazamıyor. Contents ve Pull requests için \"Read and write\" izni verin.",
+        "auth_failed": "GitHub token'ı reddetti veya token'ın süresi doldu. Yeni bir token oluşturup buraya yapıştırın.",
+        "no_branch": "Depoda böyle bir dal yok. Dallarından birini seçin.",
+        "not_found": "Bu marka için GitHub artık bağlı değil.",
+        "unreachable": "GitHub'a ulaşılamadı. Birazdan tekrar deneyin.",
+        "session": "Oturumunuzun süresi doldu. Tekrar giriş yapın.",
+        "workspace": "Bu marka çalışma alanınızda değil.",
+        "busy": "Çok fazla istek. Birkaç dakika bekleyin.",
+        "failed": "GitHub'a ulaşılamadı. Daha sonra tekrar deneyin."
+      }
+    },
     "bingWebmaster": {
       "title": "Bing Webmaster Tools",
       "description": "{brand} markasının Send to CMS ile yayına giren her sayfasını, kendi API anahtarınızla Bing Webmaster Tools'a gönderir. IndexNow olduğu gibi çalışmaya devam eder.",
@@ -25875,6 +26258,7 @@
         "wordpress": "CMS'e gönder, sayfaları sitenize taslak yazı olarak koyar.",
         "framer": "CMS'e gönder, sayfaları Framer CMS koleksiyonuna taslak olarak koyar.",
         "wix": "CMS'e gönder, sayfaları sitenizin Blog'una taslak olarak koyar.",
+        "github": "CMS'e gönder, her sayfayı Markdown dosyası olarak içeren bir pull request açar.",
         "indexnow": "Bir sayfa yayına girdiğinde arama motorlarına haber verir.",
         "bing-webmaster-tools": "Yayındaki sayfaları kendi anahtarınızla Bing'e gönderir.",
         "slack": "Slack kanalında günlük Pulse ve uyarılar.",
@@ -25942,7 +26326,6 @@
           "aws-cloudfront": "CDN günlüklerinizden AI botu ziyaretleri.",
           "google-cloud-cdn": "CDN günlüklerinizden AI botu ziyaretleri.",
           "wordpress-plugin": "Sitenizin kaydettiği AI botu ziyaretleri.",
-          "google-sheets": "Prompt'ları, atıfları ve fırsatları dışa aktarın.",
           "zapier": "Ansvisor'ı binlerce uygulamaya bağlayın."
         }
       }
@@ -27443,6 +27826,14 @@
         "name": "BigCommerce",
         "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
       },
+      "squarespace": {
+        "name": "Squarespace",
+        "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
+      },
+      "opencart": {
+        "name": "OpenCart",
+        "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
+      },
       "product_feed": {
         "name": "Ürün feed'i veya dosyası",
         "description": "Her gün okunan bir ürün feed'i veya yüklediğiniz bir dosya."
@@ -27583,6 +27974,713 @@
     "accepted": "Kabul edildi olarak işaretlendi",
     "rejected": "Reddedildi",
     "failed": "Kaydedilemedi. Zaten incelenmiş olabilir."
+  },
+  "contractPlans": {
+    "agency_10": "Agency 10",
+    "agency_25": "Agency 25"
+  },
+  "staffAccounts": {
+    "badge": "Staff",
+    "title": "Hesaplar",
+    "description": "Bir hesabı bulup planını, son dönemde ne kullandığını ve bize maliyetini görün; hesabı Stripe'taki aboneliğine bağlayın.",
+    "sentimentLink": "Duygu",
+    "trackingHealthLink": "Takip sağlığı",
+    "searchLabel": "Hesaplarda ara",
+    "searchPlaceholder": "Hesap adı, e-posta, hesap kimliği veya Stripe müşterisi (cus_…)",
+    "search": "Ara",
+    "searchFirst": "Hesap adı, bir üyenin e-postası, hesap kimliği veya Stripe müşterisiyle arayın.",
+    "noResults": "“{query}” ile eşleşen hesap yok.",
+    "limitNote": "En fazla {count} sonuç.",
+    "views": {
+      "label": "Gösterilecek hesaplar",
+      "search": "Ara",
+      "handMade": "Elle kurulan Enterprise",
+      "starter": "Starter",
+      "growth": "Growth",
+      "trial": "Ücretsiz deneme"
+    },
+    "handMadeIntro": "Sözleşme planı olmadan elle kurulan Enterprise hesapları; örneğin ürünü denemeleri için açtığımız denemeler. Son {days} günde en maliyetli olanlar önce.",
+    "handMadeEmpty": "Elle kurulmuş Enterprise planında hesap yok.",
+    "planTabs": {
+      "intro": {
+        "starter": "Starter'daki her hesap ve henüz plan seçmemiş her kayıt, en yeniden başlayarak, markalarıyla birlikte. Ücretsiz denemesi süren hesaplar Ücretsiz deneme altında.",
+        "growth": "Growth'taki her hesap, en yeniden başlayarak, markalarıyla birlikte. Ücretsiz denemesi süren hesaplar Ücretsiz deneme altında.",
+        "trial": "Starter veya Growth'ta ücretsiz denemesi süren her hesap, en yeniden başlayarak, markalarıyla birlikte."
+      },
+      "empty": {
+        "starter": "Starter'da hesap yok.",
+        "growth": "Growth'ta hesap yok.",
+        "trial": "Ücretsiz denemede hesap yok."
+      },
+      "total": "{count, plural, one {# hesap.} other {# hesap.}}",
+      "pages": "Sayfalar",
+      "range": "{total} içinden {from}–{to}",
+      "previous": "Önceki",
+      "next": "Sonraki"
+    },
+    "columns": {
+      "account": "Hesap",
+      "plan": "Plan",
+      "status": "Durum",
+      "brands": "Markalar",
+      "answers": "AI yanıtları",
+      "aiUses": "AI kullanımları",
+      "estCost": "Tahm. maliyet",
+      "stripeCustomer": "Stripe müşterisi",
+      "agencyPlans": "Agency planları"
+    },
+    "on": "Açık",
+    "off": "Kapalı",
+    "none": "—",
+    "unlimited": "Sınırsız",
+    "usedOfLimit": "{used} / {limit}",
+    "noCard": "Kart yok",
+    "status": {
+      "active": "Etkin",
+      "trialing": "Deneme",
+      "trialDaysLeft": "{days, plural, =0 {Deneme · bugün bitiyor} one {Deneme · # gün kaldı} other {Deneme · # gün kaldı}}",
+      "past_due": "Ödeme başarısız",
+      "canceled": "Sona erdi",
+      "incomplete": "Başlamadı",
+      "stopped": "Ansvisor tarafından durduruldu",
+      "other": "{status}"
+    },
+    "back": "Hesaplar",
+    "ownerLine": "Sahip {email} · {count, plural, one {# üye} other {# üye}}",
+    "noOwnerLine": "{count, plural, one {# üye} other {# üye}}",
+    "subscription": {
+      "title": "Abonelik",
+      "plan": "Plan",
+      "status": "Durum",
+      "renews": "{date} tarihinde yenilenir",
+      "ends": "{date} tarihinde sona erer",
+      "trialEnds": "deneme {date} tarihinde biter",
+      "stripeCustomer": "Stripe müşterisi",
+      "openInStripe": "Stripe'ta aç ↗",
+      "usage": "Markalar · Prompt'lar",
+      "usageValue": "{brandLimit} içinden {brands} · {promptLimit} içinden {prompts}"
+    },
+    "agencyPlans": {
+      "title": "Agency planları",
+      "toggle": "Bu hesabın Faturalandırma sayfasında Agency planlarını göster",
+      "hint": "Agency 10 ve Agency 25, Ayarlar › Planlar ve faturalandırma'da Growth'un yanında görünür. Müşteri birini seçer ve Stripe'ta tek seferlik öder; plan ve sınırları kendiliğinden açılır.",
+      "note": "Burada hiçbir ücret alınmaz. Kapatmak kartları gizler; müşterinin satın aldığı plan kalır."
+    },
+    "contract": {
+      "title": "Sözleşme planı",
+      "info": "Stripe'ta elle faturalandırılan müşteriler için",
+      "description": "Faturalandırma sayfası dışında Stripe'ta ödeme yapan bir müşteri için. Bu durumda Faturalandırma sayfasında planın sözleşmeyle yönetildiği yazar.",
+      "presets": "Sözleşme planı",
+      "stripeCustomer": "Stripe müşterisi",
+      "prefilled": "Hesaptan dolduruldu",
+      "limit": "Sınır",
+      "now": "Şimdi",
+      "after": "Sonra",
+      "rows": {
+        "brands": "Markalar",
+        "prompts": "Prompt'lar",
+        "platforms": "AI platformları",
+        "aiUsage": "AI kullanımı",
+        "briefs": "İçerik brifi / ay",
+        "opportunities": "İçerik fırsatı / ay",
+        "siteAudits": "Site denetimi / ay",
+        "volumeAnalyses": "Hacim analizi / ay",
+        "runNow": "Şimdi çalıştır / marka / gün",
+        "features": "Özellikler"
+      },
+      "aiUsageValue": "{count}x",
+      "assign": "{plan} ata",
+      "handMade": "Bu hesap elle kurulmuş bir Enterprise sözleşmesinde. Elle değiştirin: burada bir sözleşme planı atamak sınırlarının yerine geçer.",
+      "since": "Başlangıç",
+      "sinceValue": "{date} · {email} tarafından",
+      "limits": "Sınırlar",
+      "limitsValue": "{brands} marka · {prompts} Prompt · {ai}x AI kullanımı",
+      "changeTo": "{plan} planına geç",
+      "remove": "Sözleşme planını kaldır"
+    },
+    "accountStop": {
+      "title": "Bu hesabı durdur",
+      "description": "Bu hesap için bize maliyeti olan her şeyi durdurur: takip, AI, ajanlar ve gece işleri. Verileri görünür kalır ve kullanıcılarına bir plan önerilir. Yalnızca Stripe'ın faturalandırmadığı hesaplar için, örneğin elle kurulmuş bir Enterprise.",
+      "stop": "Bu hesabı durdur",
+      "stopped": "{date} tarihinde Ansvisor tarafından durduruldu. Hesap salt okunur: maliyeti olan hiçbir şey çalışmaz, verileri görünür kalır ve kullanıcılarına bir plan önerilir. Satın aldıkları bir plan hesabı yeniden başlatır.",
+      "start": "Yeniden başlat",
+      "readOnly": "Bu hesap zaten salt okunur, bu yüzden maliyeti olan hiçbir şey çalışmıyor."
+    },
+    "confirm": {
+      "assignTitle": "{name} hesabına {plan} atansın mı?",
+      "assignBody": "Hesap, {plan} sınırlarına sahip ve {customer} Stripe müşterisine bağlı bir sözleşme planına geçer. Burada hiçbir ücret alınmaz: müşterinin {plan} aboneliğinin Stripe'ta kurulu olduğundan emin olun.",
+      "changeTitle": "{name}, {plan} planına geçirilsin mi?",
+      "changeBody": "Hesabın sınırları {plan} sınırları olur. Burada hiçbir ücret alınmaz: müşterinin Stripe'taki aboneliğinin {plan} fiyatında olduğundan emin olun.",
+      "removeTitle": "{name} hesabının sözleşme planı kaldırılsın mı?",
+      "removeBody": "Hesap, Stripe aboneliğinin fiyatına göre Starter veya Growth planına ve o planın limitlerine döner. Hiçbir şey silinmez: yeni limitin üstündeki Prompt'lar yer açılmasını bekler.",
+      "typeName": "Onaylamak için hesap adını yazın.",
+      "nameLabel": "Hesap adı",
+      "cancel": "İptal",
+      "assign": "Planı ata",
+      "change": "Planı değiştir",
+      "remove": "Sözleşme planını kaldır",
+      "stopTitle": "{name} durdurulsun mu?",
+      "stopBody": "Hesap hemen salt okunur olur: tüm markalarında takip, AI, ajanlar ve gece işleri durur. Hiçbir şey silinmez; Yeniden başlat hesabı eski haline getirir.",
+      "stop": "Hesabı durdur",
+      "startTitle": "{name} yeniden başlatılsın mı?",
+      "startBody": "Hesap durdurulmadan önceki haline döner; takip ve AI yeniden çalışır.",
+      "start": "Yeniden başlat",
+      "working": "Kaydediliyor…"
+    },
+    "done": {
+      "assigned": "{plan} atandı.",
+      "changed": "{plan} planına geçildi.",
+      "removed": "Sözleşme planı kaldırıldı.",
+      "agencyPlansOn": "Ajans planları bu hesabın Faturalandırma sayfasında gösteriliyor.",
+      "agencyPlansOff": "Ajans planları bu hesabın Faturalandırma sayfasında gizlendi.",
+      "accountStopped": "Hesap durduruldu. Artık salt okunur.",
+      "accountStarted": "Hesap yeniden başlatıldı."
+    },
+    "errors": {
+      "invalid": "İstekte bir sorun var. Sayfayı yenileyip tekrar deneyin.",
+      "not_found": "Bu hesap artık yok.",
+      "name_mismatch": "Yazılan ad hesabın adıyla aynı değil.",
+      "hand_made_enterprise": "Bu hesap elle kurulmuş bir Enterprise sözleşmesinde. Elle değiştirin.",
+      "has_contract_plan": "Bu hesabın zaten bir sözleşme planı var. Onu değiştirin veya kaldırın.",
+      "no_contract_plan": "Bu hesabın sözleşme planı yok.",
+      "same_plan": "Bu hesap zaten o planda.",
+      "invalid_customer": "cus_ ile başlayan bir Stripe müşteri kimliği girin.",
+      "customer_linked": "Bu Stripe müşterisi başka bir hesaba ait.",
+      "customer_missing": "Stripe'ta böyle bir müşteri yok ya da silinmiş.",
+      "no_subscription": "Bu müşterinin Stripe'ta etkin veya denemede bir aboneliği yok. Önce orada kurun.",
+      "several_subscriptions": "Bu müşterinin Stripe'ta birden fazla etkin veya denemede aboneliği var. Yalnızca sözleşmeninkini bırakıp tekrar deneyin.",
+      "no_card_trial": "Bu müşterinin aboneliği kartsız bir ücretsiz deneme; Stripe bitince iptal eder. Önce sözleşmenin aboneliğini Stripe'ta kurun.",
+      "non_standard_price": "Önce Stripe'taki aboneliği bir Starter veya Growth fiyatına çevirin.",
+      "not_running": "Bu hesap zaten salt okunur; durdurulacak bir şey yok.",
+      "stripe_subscription": "Bu hesabı Stripe faturalandırıyor. Bunun yerine aboneliği Stripe'ta iptal edin; yoksa Stripe hesabı yeniden açar.",
+      "not_stopped": "Bu hesap durdurulmuş değil.",
+      "not_hand_made_enterprise": "Yalnızca elle kurulmuş bir Enterprise sözleşmesinin kendi limitleri olur. Sözleşme planının limitleri, hazır ayarının limitleridir.",
+      "failed": "Kaydedilemedi: {error}"
+    },
+    "usage": {
+      "title": "Kullanım · son {days} gün",
+      "info": "Hesabın zaten yaptıklarından sayılır: saymak için hiçbir şey çalıştırılmaz.",
+      "figures": {
+        "answers": "Toplanan AI yanıtları",
+        "aiUses": "AI kullanımı",
+        "contentDrafts": "İçerik taslakları",
+        "opportunities": "İçerik fırsatları",
+        "siteAudits": "Site denetimleri",
+        "estCost": "Bize tahmini maliyeti"
+      },
+      "estCostInfo": "AI yanıtları × sunucuda ayarlı yanıt ücreti, artı kaydettiğimiz AI harcaması. Müşterinin kendi anahtarıyla yapılan çağrı bize maliyet çıkarmaz. Tahmindir.",
+      "note": "Son {days} gündeki kullanım. Tahmini maliyet: AI yanıtları × sunucunun yanıt ücreti, artı kaydettiğimiz AI harcaması.",
+      "noRate": "Sunucuda yanıt ücreti ayarlı değil (STAFF_ANSWER_COST_USD), bu yüzden tahmin yok.",
+      "lessThanOneDollar": "<$1"
+    },
+    "brands": {
+      "title": "Markalar",
+      "subtitle": "Son {days} gündeki kullanım",
+      "empty": "Henüz marka yok.",
+      "columns": {
+        "brand": "Marka",
+        "status": "Durum",
+        "answers": "AI yanıtları",
+        "aiUses": "AI kullanımı",
+        "content": "İçerik taslakları",
+        "siteAudits": "Site denetimleri",
+        "estCost": "Tahmini maliyet"
+      },
+      "running": "Çalışıyor",
+      "paused": "Müşteri duraklattı",
+      "notTied": "Bir markaya bağlı değil (Chat, brief'ler)",
+      "stopped": "Ansvisor durdurdu",
+      "actionsLabel": "Durdur veya başlat",
+      "stop": "Durdur",
+      "start": "Yeniden başlat",
+      "stopTitle": "{brand} durdurulsun mu?",
+      "stopBody": "Bu marka için maliyet çıkaran hiçbir şey çalışmaz: günlük takip, arka plan işleri ve Şimdi çalıştır durur. Verileri okunabilir kalır. Müşteri markayı sürdüremez: ayarlarında Ansvisor'ın durdurduğu yazar. Hesabın diğer markaları devam eder.",
+      "startTitle": "{brand} yeniden başlatılsın mı?",
+      "startBody": "Takip bir sonraki günlük çalıştırmayla devam eder; müşteri markayı yeniden duraklatıp sürdürebilir.",
+      "confirmStop": "Markayı durdur",
+      "confirmStart": "Yeniden başlat",
+      "doneStopped": "{brand} durduruldu.",
+      "doneStarted": "{brand} yeniden çalışıyor.",
+      "notFound": "Bu marka artık bu hesapta değil."
+    },
+    "automation": {
+      "title": "Otomatik işler",
+      "subtitle": "Bu hesap için kendiliğinden çalışan AI işleri · son {days} gün",
+      "description": "Bu hesabın ihtiyaç duymadığı bir işi kapatın veya aylık sınır koyun. AI bütçesi bitince her iş zaten durur.",
+      "columns": {
+        "job": "İş",
+        "runs": "Çalışma",
+        "aiUses": "AI kullanımı",
+        "estCost": "Tahmini maliyet",
+        "cap": "Aylık sınır",
+        "on": "Açık"
+      },
+      "jobs": {
+        "sentiment": {
+          "name": "Duygu durumu",
+          "note": "Marka bazında: markanın Duygu durumu anahtarı",
+          "runs": "Her takip çalıştırmasında, markayı anan yanıtlar"
+        },
+        "content_opportunities": {
+          "name": "İçerik fırsatları",
+          "runs": "Her takip çalıştırmasından sonra, kümeler ve site sayfası taramasıyla"
+        },
+        "prompt_suggestions": {
+          "name": "Haftalık Prompt önerileri",
+          "runs": "Gece takibinden sonra, haftada bir"
+        },
+        "demand_analysis": {
+          "name": "Talep analizi",
+          "runs": "Her gece ve her 10 dakikada bir, gecede {prompts, number} Prompt"
+        },
+        "action_center": {
+          "name": "Aksiyon Merkezi",
+          "runs": "Her gece sinyal taraması, ardından çalıştırdığı görevler"
+        },
+        "competitor_timeline": {
+          "name": "Rakip zaman çizelgesi",
+          "runs": "Her gece"
+        },
+        "brand_facts": {
+          "name": "Marka bilgileri",
+          "runs": "Haftada bir okunur"
+        },
+        "page_opportunities": {
+          "name": "Sayfa fırsatları",
+          "runs": "Her gece"
+        },
+        "site_audit": {
+          "name": "Site Denetimi",
+          "note": "Müşteri ayarı: Ayarlar › Site Denetimi",
+          "runs": "Müşterinin belirlediği takvimle"
+        }
+      },
+      "noCap": "Sınır yok",
+      "capLabel": "{job} için aylık sınır",
+      "switchLabel": "{job} açık",
+      "perBrand": "Marka bazında",
+      "customer": "Müşteri",
+      "footer": "Kapalı: iş bu hesap için çalışmaz. Sınır, işi ayın geri kalanında durdurur (her iş kendi birimiyle sayar: fırsat, görev veya çalışma). Takibin kendisi her markadaki Durdur ile yönetilir.",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "saved": "Otomatik işler kaydedildi.",
+      "invalidCap": "Sınır 0 ile {max, number} arasında bir tam sayıdır; sınır istemiyorsanız boş bırakın."
+    },
+    "dailyRuns": {
+      "title": "Günlük çalıştırma sayısı",
+      "description": "Bu hesabın bir Prompt'u günde birden fazla sormasına izin verin. Müşteri istemedikçe kapalıdır.",
+      "toggle": "Günde birden fazla çalıştırmaya izin ver",
+      "most": "Bir Prompt'un en fazla çalıştırma sayısı",
+      "inUse": "Şu an kullanımda",
+      "inUseLine": "2+ çalıştırmalı {prompts} Prompt · +{locations} Prompt konumu",
+      "note": "Her ek çalıştırma, bu hesabın Prompt limitinde bir Prompt konumu daha sayılır. Bunu kapatmak veya düşürmek, üstündeki her Prompt'u hemen indirir; hiçbir şey silinmez.",
+      "planOnly": "Günde birden fazla çalıştırma yalnızca Growth ve Enterprise hesaplarda olabilir.",
+      "saved": "Prompt'lar artık günde en fazla {runs} kez çalışabilir.",
+      "turnedOff": "Günlük çalıştırma sayısı kapalı: her Prompt günde bir kez çalışır."
+    },
+    "weeklyTracking": {
+      "title": "Haftalık takip",
+      "description": "Bu hesabın Prompt'ları haftada bir çalıştırmasına izin verir. Haftalık bir Prompt, bir Prompt konumunun beşte biri sayılır.",
+      "allowed": "İzin verildi",
+      "planDefault": "{on, select, on {Plan varsayılanı · açık} other {Plan varsayılanı · kapalı}}",
+      "on": "Açık",
+      "off": "Kapalı",
+      "inUse": "Şu an kullanımda",
+      "inUseLine": "{prompts} haftalık Prompt · {locations} Prompt konumu kullanıyor",
+      "note": "Growth ve Enterprise'da varsayılan olarak vardır. “Açık” başka bir plana da verir; “Kapalı” her haftalık Prompt'u günlüğe geri alır. Hiçbir şey silinmez.",
+      "savedOn": "Bu hesap artık Prompt'ları haftalık çalıştırabilir.",
+      "savedOff": "Haftalık takip kapalı: her haftalık Prompt artık günlük çalışıyor."
+    },
+    "planLimits": {
+      "title": "Özel limitler",
+      "description": "Bu Enterprise sözleşmesinin kendi limitleri. Burada ayarlanmayan limit, Enterprise planının varsayılanıdır.",
+      "limit": "Limit",
+      "planDefault": "Plan varsayılanı",
+      "thisAccount": "Bu hesap",
+      "custom": "Özel",
+      "usesDefault": "Plan varsayılanı",
+      "set": "Ayarla",
+      "change": "Değiştir",
+      "useDefault": "Plan varsayılanını kullan",
+      "save": "Kaydet",
+      "cancel": "İptal",
+      "range": "1 ile {max} arası",
+      "saved": "{limit}: {value} olarak ayarlandı.",
+      "reset": "{limit} plan varsayılanına döndü.",
+      "note": "Limiti düşürmek, müşterinin daha önce eklediği hiçbir şeyi kaldırmaz; limitin altına inene kadar yenisini ekleyemez. Satın aldığı ek paketler bunun üstüne eklenir.",
+      "rows": {
+        "maxBrands": "Markalar",
+        "maxPrompts": "Prompt'lar",
+        "maxPlatforms": "AI platformları",
+        "maxTeamMembers": "Ekip üyeleri",
+        "maxDomainsPerBrand": "Marka başına alan adı"
+      }
+    },
+    "sso": {
+      "title": "Şirket girişi (SSO)",
+      "description": "Bu çalışma alanındaki kişilerin şirketlerinin kimlik sağlayıcısıyla giriş yapmasını sağlayın (SAML 2.0: Okta, Microsoft Entra ID, Google Workspace ve diğerleri).",
+      "statusOn": "Bağlı",
+      "statusOff": "Bağlı değil",
+      "planOnly": "Şirket girişi yalnızca SSO içeren bir planda (Enterprise) olabilir.",
+      "notConfigured": "Şirket girişi bu sunucuda henüz kurulu değil: SUPABASE_ACCESS_TOKEN ve SUPABASE_PROJECT_REF eksik ya da Supabase'de SAML SSO kapalı.",
+      "acsUrl": "Bizim ACS URL'imiz",
+      "entityId": "Bizim Entity ID'miz",
+      "copy": "Kopyala: {what}",
+      "copied": "Kopyalandı",
+      "copyFailed": "Kopyalanamadı. Seçip elle kopyalayın.",
+      "metadata": "Onların metadata URL'i veya XML'i",
+      "metadataPlaceholder": "https://company.okta.com/app/…/sso/saml/metadata ya da XML'i yapıştırın",
+      "metadataKeep": "Mevcut metadata'yı korumak için boş bırakın",
+      "domains": "E-posta alan adları",
+      "domainsHint": "Bu adreslere sahip kişiler buradan giriş yapar. Bir alan adı tek bir çalışma alanına aittir; herkese açık e-posta alan adlarına (gmail.com…) izin verilmez.",
+      "role": "Yeni kişilerin katılacağı rol",
+      "roles": {
+        "analyst": "Analist",
+        "manager": "Yönetici"
+      },
+      "brands": "Yeni kişiler için markalar",
+      "scope": {
+        "all": "Tüm markalar",
+        "selected": "Seçili markalar"
+      },
+      "noBrands": "Bu çalışma alanında henüz marka yok.",
+      "note": "Çalışma alanında aynı e-postayla zaten bulunan kişi rolünü ve markalarını korur. Kişiler yalnızca planda boş koltuk varken eklenir.",
+      "connect": "Bağla",
+      "save": "Kaydet",
+      "working": "Kaydediliyor…",
+      "connected": "Şirket girişi bağlandı",
+      "saved": "Şirket girişi kaydedildi",
+      "remove": "Kaldır",
+      "removeConfirm": "Şirket girişi kaldırılsın mı? Kişilerin hesapları kalır.",
+      "removeYes": "Kaldır",
+      "cancel": "İptal",
+      "removed": "Şirket girişi kaldırıldı",
+      "errors": {
+        "plan": "Şirket girişi yalnızca SSO içeren bir planda (Enterprise) olabilir.",
+        "metadata": "Onların metadata'sını yapıştırın: bir https URL'i veya XML.",
+        "domains_empty": "En az bir e-posta alan adı girin.",
+        "domains_invalid": "“{domain}” bir alan adı değil.",
+        "domains_too_many": "En fazla 20 alan adı.",
+        "domains_public": "{domain} herkese açık bir e-posta alan adı; orada herkes adres alabilir.",
+        "domain_taken": "{domain} zaten başka bir çalışma alanına giriş yapıyor.",
+        "brands": "Bu çalışma alanının markalarından en az birini seçin.",
+        "not_configured": "Şirket girişi bu sunucuda henüz kurulu değil.",
+        "rejected": "Supabase reddetti: {message}",
+        "unreachable": "Supabase'e ulaşılamadı. Tekrar deneyin."
+      }
+    },
+    "pitches": {
+      "title": "Pitch projeleri",
+      "subtitle": "Bu hesabın başlattığı pitch'ler, en yenisi önce",
+      "empty": "Henüz pitch projesi yok.",
+      "columns": {
+        "pitch": "Pitch",
+        "state": "Durum",
+        "started": "Başladı",
+        "ends": "Bitiş"
+      },
+      "state": {
+        "running": "Çalışıyor",
+        "ended": "Bitti",
+        "converted": "Dönüştürüldü",
+        "deleted": "Silindi"
+      },
+      "extendedOnce": "Bir kez uzatıldı",
+      "deletes": "Silinme: {date}",
+      "actionsLabel": "Uzat, bitir veya sil",
+      "extend": "+{days} gün uzat",
+      "end": "Şimdi bitir",
+      "delete": "Şimdi sil",
+      "confirmTitle": {
+        "extend": "{brand} uzatılsın mı?",
+        "end": "{brand} şimdi bitirilsin mi?",
+        "delete": "{brand} şimdi silinsin mi?"
+      },
+      "confirmBody": {
+        "extend": "Bitişinden, bitmişse bugünden itibaren {days} gün daha çalışır; müşteri yeni bitiş için hatırlatmaları yeniden alır. Bir pitch yalnızca bir kez uzatılabilir.",
+        "end": "Takip, bitişindeki gibi bugün durur. Müşteri 14 gün boyunca hâlâ dönüştürebilir; sonra silinir. E-posta gönderilmez: müşteriye siz haber verin.",
+        "delete": "Marka ve içindeki her şey şimdi, kalıcı olarak silinir. Yine de bu ayın pitch'lerinde ve web sitesinin 90 gününde sayılır."
+      },
+      "confirmButton": {
+        "extend": "+{days} gün uzat",
+        "end": "Şimdi bitir",
+        "delete": "Şimdi sil"
+      },
+      "done": {
+        "extend": "{brand} uzatıldı.",
+        "end": "{brand} bitti.",
+        "delete": "{brand} silindi."
+      },
+      "notFound": "Bu pitch artık bu hesapta değil.",
+      "notAllowed": "Bu işlem artık bu pitch'e yapılamaz. Sayfayı yenileyin."
+    },
+    "log": {
+      "title": "Personel değişiklikleri",
+      "empty": "Henüz değişiklik yok.",
+      "assigned": "{plan} atandı (sözleşme), Stripe müşterisi {customer}",
+      "changed": "Sözleşme planı değişti: {from} → {to}",
+      "removed": "Sözleşme planı {from} kaldırıldı; yeniden {to} planında",
+      "agencyPlansOn": "Ajans planları açıldı",
+      "agencyPlansOff": "Ajans planları kapatıldı",
+      "brandSentimentOff": "{brand} için duygu durumu kapatıldı",
+      "brandSentimentOn": "{brand} için duygu durumu açıldı",
+      "brandStopped": "{brand} durduruldu",
+      "brandStarted": "{brand} yeniden başlatıldı",
+      "accountStopped": "Hesap durduruldu (önceki durum: {status})",
+      "accountStarted": "Hesap yeniden başlatıldı ({status})",
+      "automationChanged": "Otomatik işler değiştirildi",
+      "dailyRunsChanged": "Günlük çalıştırma sayısı değişti: {from} → {to}",
+      "weeklyTrackingChanged": "Haftalık takip değişti: {from, select, on {açık} off {kapalı} other {plan varsayılanı}} → {to, select, on {açık} off {kapalı} other {plan varsayılanı}}",
+      "limitChanged": "{limit} değişti: {from} → {to}",
+      "ssoConnected": "Şirket girişi bağlandı ({domains})",
+      "ssoChanged": "Şirket girişi değiştirildi ({domains})",
+      "ssoDisconnected": "Şirket girişi kaldırıldı ({domains})",
+      "pitchExtended": "{brand} pitch projesi {date} tarihine kadar uzatıldı",
+      "pitchEnded": "{brand} pitch projesi bitirildi",
+      "pitchDeleted": "{brand} pitch projesi silindi",
+      "planDefault": "plan varsayılanı"
+    }
+  },
+  "staffTrackingHealth": {
+    "accountsLink": "Hesaplar",
+    "title": "Takip sağlığı",
+    "description": "Bugünkü takibin her marka için bitip bitmediği, veri toplama sağlayıcısının neleri reddettiği ve yanıt tablolarının ne kadar büyük olduğu. Aşağıda dikkat gerektiren bir şey olduğunda ekibe e-posta gider.",
+    "unavailable": "API sunucusu yanıt vermedi. Kapalı olabilir ya da henüz bu sürümde değildir.",
+    "refusing": {
+      "title": "Veri toplama sağlayıcısı görevleri kredi yüzünden reddediyor.",
+      "body": "Bugün {count} görev reddedildi, sonuncusu {time} saatinde. Kredi yüklenene kadar bu sağlayıcıdaki hiçbir marka yeni yanıt almaz.",
+      "balance": "Bildirdiği bakiye: {balance}."
+    },
+    "provider": {
+      "title": "Veri toplama sağlayıcısı",
+      "unreadable": "Sağlayıcının sayıları okunamadı.",
+      "refusedCredits": "Bugün kredi yüzünden reddedilen",
+      "firstAt": "İlki {time}",
+      "otherRefusals": "Bugünkü diğer retler",
+      "otherNote": "Hız limiti {rateLimit} · sunucu hatası {server} · diğer {other}",
+      "creditsToday": "Bugün kullanılan kredi",
+      "average": "Son 7 günde günde {credits}",
+      "creditsLeft": "Tahmini kalan kredi",
+      "noBalance": "Yüklemeden sonra bakiyeyi girin",
+      "fromBalance": "Girilen bakiyeye göre",
+      "usedUp": "Tükendi: kredi yükleyin, sonra yeni bakiyeyi girin",
+      "daysLeft": "Bu kullanımla yaklaşık {days} gün",
+      "estimate": "Sağlayıcının bakiye API'si yok. Tahmin, son yüklemeden sonra girilen bakiyeden o günden beri görevlerin bildirdiği kredilerin düşülmesiyle bulunur. Reddedilen bir görevin mesajı gerçek bakiyeyi içerir."
+    },
+    "settings": {
+      "balance": "Yükleme sonrası bakiye",
+      "warnDays": "Kalan gün şundan azsa uyar",
+      "disk": "Veritabanı diski (GB)",
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "hint": "Kayıtlı bakiyeyi korumak için boş bırakın.",
+      "lastTopUp": "Son yükleme: {balance}, kayıt zamanı {time}. Korumak için bakiyeyi boş bırakın.",
+      "invalid": "Tam sayı kullanın: 0 veya daha fazla bakiye, 1–60 gün ve en az 1 GB disk.",
+      "recipients": "Uyarı e-postalarının alıcıları",
+      "recipientsPlaceholder": "ops@ansvisor.com, cto@ansvisor.com",
+      "recipientsHint": "Boşsa API sunucusunun listesi kullanılır. Adresleri virgülle ayırın.",
+      "invalidRecipients": "Virgülle ayrılmış e-posta adresleri kullanın, en fazla 20.",
+      "recipientsSaved": "{count, plural, other {# adres kaydedildi}}; API sunucusunun listesini kullanmak için alanı boşaltın.",
+      "failed": "Kaydedilemedi. Tekrar deneyin."
+    },
+    "runs": {
+      "title": "Bugünkü çalıştırmalar",
+      "unreadable": "Bugünkü çalıştırmalar okunamadı.",
+      "due": "Sırası gelen markalar",
+      "done": "Bitti",
+      "running": "Hâlâ çalışıyor",
+      "notStarted": "Başlamadı",
+      "notStartedNote": "Başlangıcından {hours} sa geçti",
+      "failed": "Başarısız",
+      "planned": "İstenen görevler",
+      "answered": "Yanıtlanan",
+      "waiting": "Yanıt bekleyen",
+      "waitingNote": "{count} tanesi bir saatten uzun süredir",
+      "caughtUpNote": "{count} tanesi daha aynı gün tamamlandı",
+      "missing": "Eksik (reddedilen veya kaybolan)",
+      "none": "Henüz günlük takip yapan marka yok.",
+      "noProblems": "Bugünkü çalıştırmalarda sorun yok.",
+      "brand": "Marka",
+      "ran": "Çalıştı",
+      "notYet": "Başlamadı",
+      "answeredColumn": "Yanıtlanan",
+      "waitingColumn": "Bekleyen",
+      "missingColumn": "Eksik",
+      "statusColumn": "Durum",
+      "folded": "Önce sorunlar. {count, plural, =0 {Gizlenen marka yok.} other {Sorunsuz # marka gizlendi.}} Saatler her markanın kendi saat diliminde.",
+      "showingAll": "Tüm markalar, önce sorunlar. Saatler her markanın kendi saat diliminde.",
+      "showAll": "{count} markanın tümünü göster",
+      "problemsOnly": "Yalnızca sorunlar",
+      "status": {
+        "done": "Bitti",
+        "running": "Çalışıyor",
+        "queued": "Sırada bekliyor",
+        "not_started": "Başlamadı",
+        "failed": "Başarısız",
+        "cancelled": "İptal edildi",
+        "late": "Gecikti",
+        "missing": "{count} eksik"
+      }
+    },
+    "zones": {
+      "title": "Saat dilimine göre son çalıştırma",
+      "zone": "Saat dilimi",
+      "brands": "Markalar",
+      "start": "Başlangıç (yerel)",
+      "lastDone": "Son biten marka (yerel)",
+      "took": "Süre",
+      "tasks": "Görevler",
+      "stillRunning": "Hâlâ çalışıyor",
+      "note": "Son marka başlangıçtan {hours} saatten fazla sonra biterse kırmızı olur."
+    },
+    "database": {
+      "title": "Veritabanı boyutu",
+      "unreadable": "Veritabanının boyutu okunamadı.",
+      "table": "Tablo",
+      "size": "Boyut",
+      "rows": "Satır (tahmini)",
+      "growth": "Son 7 gün",
+      "share": "Diskteki payı",
+      "other": "Diğer her şey",
+      "database": "Veritabanı",
+      "ofDisk": "{disk} diskin %{percent} kadarı",
+      "weeksToFull": "Bu haftaki büyümeyle disk yaklaşık {weeks} haftada dolar. %{percent} olunca ekibe e-posta gider.",
+      "noGrowth": "Haftalık büyüme, birkaç günlük boyut verisi birikince görünür. %{percent} olunca ekibe e-posta gider."
+    },
+    "alerts": {
+      "title": "Ekibe giden uyarılar",
+      "description": "Ekibe e-postayla gider: hemen, sonra sürdüğü sürece en fazla saatte bir (geciken çalıştırma için en fazla 8 saatte bir).",
+      "when": "Ne zaman",
+      "lastSent": "Son gönderim",
+      "kinds": {
+        "credits": "Veri toplama sağlayıcısı bir görevi kredi yüzünden reddederse",
+        "low_credits": "Tahmini kredi, yukarıdaki sınırdan daha az gün yetecekse",
+        "late_run": "Bir markanın çalıştırması başlangıcından {hours} saat sonra hâlâ bitmediyse",
+        "backlog": "{count} görevden fazlası bir saatten uzun süredir bekliyorsa",
+        "disk": "Veritabanı diskinin %{percent} kadarını aşarsa"
+      }
+    }
+  },
+  "staffSentiment": {
+    "accountsLink": "Hesaplar",
+    "title": "Duygu durumu",
+    "description": "Duygu analizi başarısız olunca, markayı anan yanıtlar nötr olarak kaydedilir. Neden başarısız olduğunu API sunucusunda görün ve bu yanıtları yeniden analiz edin.",
+    "unavailable": "API sunucusu yanıt vermedi. Kapalı olabilir ya da henüz bu sürümde değildir.",
+    "failures": {
+      "title": "Duygu analizi",
+      "tally": "Son {hours} saatte {analysed} analiz edildi / {failed} başarısız",
+      "sinceStart": "Sunucunun başladığı {time} zamanından beri sayılıyor.",
+      "nothingYet": "Henüz analiz edilen yanıt yok. Bir sonraki takip çalıştırması burayı doldurur.",
+      "working": "Hata yok: analiz çalışıyor. Sayın, sonra aşağıdaki onarımı çalıştırın.",
+      "lastError": "Son hata, {time}:",
+      "step": {
+        "decider": "Karar modeli",
+        "chat": "Sohbet modeli"
+      },
+      "noReason": "Bir neden kaydedilmedi.",
+      "cause": {
+        "key": "{provider} anahtarı reddetti. {provider} hesabını kim yönetiyorsa anahtarı değiştirmeli. Onarım çalıştırması bunu aşamaz: hatalar durana kadar bekleyin.",
+        "credit": "{provider} hesabının kredisi bitti. {provider} hesabını kim yönetiyorsa kredi yüklemeli. Onarım çalıştırması bunu aşamaz: hatalar durana kadar bekleyin.",
+        "missing": "Bu sunucuda {provider} anahtarı yok. Sunucuyu yöneten kişi eklemeli. Onarım çalıştırması bunu aşamaz."
+      }
+    },
+    "repair": {
+      "title": "Yeniden analiz et",
+      "description": "Bu günlerde nötr olarak kaydedilen, markayı anan yanıtları yeniden analize gönderir. Yeni karar nötrün yerine geçer; yanıtın görünürlük puanını ve raporları günceller. Yine başarısız olan yanıtlar olduğu gibi kalır; modeller hâlâ başarısız olursa çalıştırma kendiliğinden durur.",
+      "from": "Başlangıç (UTC)",
+      "to": "Bitiş (UTC)",
+      "maxCalls": "Bu çalıştırmada en fazla yanıt",
+      "count": "Say",
+      "run": "Çalıştır",
+      "countHint": "Say, bir çalıştırmanın kaç yanıtı analiz edeceğini model çağırmadan gösterir.",
+      "busy": "Bir iş çalışıyor. Bu sayfa kendiliğinden güncellenir.",
+      "memory": "İşler API sunucusunun belleğinde tutulur: yeni bir sürüm bu listeyi temizler. Sonraki bir çalıştırma yine de onarılmış yanıtları atlar.",
+      "refused": {
+        "invalid": "Günleri (Başlangıç Bitiş'ten önce, en fazla {days} gün) ve yanıt sayısını (1 ile {max} arası) kontrol edin.",
+        "running": "Zaten bir iş çalışıyor. Bitmesini bekleyin.",
+        "unavailable": "API sunucusu işi almadı. Kapalı olabilir ya da henüz bu sürümde değildir."
+      }
+    },
+    "confirm": {
+      "title": "Bu yanıtlar yeniden analiz edilsin mi?",
+      "body": "{from} ile {to} (UTC) arasındaki en fazla {max} yanıt, her biri bir çağrıyla duygu modeline gider. Yeni kararlar yazılır ve raporlar yenilenir.",
+      "counted": "Son sayım analiz edilecek {count} yanıt buldu.",
+      "cancel": "İptal",
+      "run": "Çalıştır",
+      "working": "Başlatılıyor…"
+    },
+    "job": {
+      "title": "Son iş",
+      "none": "Sunucu başladığından beri iş yok.",
+      "kind": {
+        "count": "Sayım",
+        "run": "Çalıştırma"
+      },
+      "status": {
+        "running": "Çalışıyor",
+        "done": "Bitti",
+        "failed": "Başarısız"
+      },
+      "meta": "{kind} · {email} · {from} → {to} · başlangıç {time}",
+      "toCheck": "Analiz edilecek",
+      "brands": "Markalar",
+      "corrected": "Bir kişi düzeltmiş (atlandı)",
+      "checked": "Kontrol edilen",
+      "positive": "Olumluya dönen",
+      "negative": "Olumsuza dönen",
+      "unchanged": "Hâlâ nötr",
+      "failed": "Başarısız",
+      "stoppedFailing": "Durdu: duygu modelleri hâlâ başarısız. Son hata: {error}",
+      "stoppedCap": "{max} yanıt sınırında durdu. Devam etmek için yeniden çalıştırın: biten günler atlanır.",
+      "someFailed": "{count, plural, other {# yanıt}} başarısız oldu ve olduğu gibi kaldı. Yeniden denemek için tekrar çalıştırın.",
+      "failedError": "İş başarısız oldu: {error}",
+      "refreshFailed": "{count, plural, other {# markanın raporları}} yenilenmedi. Yeniden denemek için tekrar çalıştırın.",
+      "lines": "Kayıt",
+      "updated": "Güncellendi: {time}"
+    },
+    "usage": {
+      "title": "Token ve maliyet",
+      "model": "Model",
+      "analyses": "Analizler",
+      "input": "Girdi token'ları",
+      "output": "Çıktı token'ları",
+      "cost": "Tahmini maliyet",
+      "perAnswer": "Yanıt başına",
+      "note": "Her modelin bildirdiği token'lardan, liste fiyatıyla tahmin edilir. Çıktı token'larına modelin düşünmesi de dahildir. Yalnızca yanıt alan analizler sayılır."
+    },
+    "brands": {
+      "title": "Markaya göre duygu durumu",
+      "description": "Diğerleri devam ederken tek bir marka için duygu analizini kapatın. Kapalıyken yanıtları model çağrısı olmadan nötr kaydedilir ve uygulama o marka için duygu durumunu gizler: Bahsedilmeler, Görünürlük ve pulse e-postası. Daha önce analiz edilen yanıtlar duygu durumunu korur. Yeniden açtığınızda, günlerini yukarıdan yeniden analiz edin.",
+      "searchLabel": "Marka bul",
+      "searchPlaceholder": "Marka adı, en az 2 harf",
+      "search": "Ara",
+      "noResults": "Adında bu geçen marka yok.",
+      "offTitle": "Duygu durumu kapalı",
+      "noneOff": "Tüm markalarda duygu durumu açık.",
+      "brand": "Marka",
+      "workspace": "Çalışma alanı",
+      "sentiment": "Duygu durumu",
+      "on": "Açık",
+      "off": "Kapalı",
+      "turnOff": "Kapat",
+      "turnOn": "Aç",
+      "turnedOff": "{brand} için duygu durumu kapalı.",
+      "turnedOn": "{brand} için duygu durumu açık.",
+      "failed": "Olmadı. Tekrar deneyin."
+    },
+    "history": {
+      "title": "Önceki işler",
+      "columns": {
+        "started": "Başladı",
+        "by": "Kim",
+        "kind": "Tür",
+        "days": "Günler",
+        "status": "Durum",
+        "result": "Sonuç"
+      },
+      "countResult": "Analiz edilecek {count}",
+      "runResult": "{checked} kontrol edildi · {changed} değişti · {failed} başarısız"
+    }
   },
   "reportCardAdmin": {
     "title": "Ücretsiz karneler",
