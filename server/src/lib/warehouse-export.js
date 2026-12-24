@@ -95,7 +95,7 @@ export function writeConnection(conn, organizationId) {
 
 /** The answer columns read from prompt_results. */
 export const RESULT_COLUMNS =
-  'id, created_at, prompt_id, platform, model_used, region, response, citations, mention_count, mention_position, mentioned_entity_count, citation_count, citation_position, competitor_mentions, visibility_score, sentiment';
+  'id, created_at, prompt_id, platform, model_used, region, response, citations, mention_count, mention_position, mentioned_entity_count, citation_count, citation_position, competitor_mentions, visibility_score, sentiment, search_queries, follow_up_questions';
 
 /** YYYY-MM-DD of an instant (UTC). */
 export const dayOf = (at) => new Date(at).toISOString().slice(0, 10);
@@ -212,6 +212,58 @@ const positionOf = (value) => {
   return value === null || value === undefined || !Number.isFinite(n) || n <= 0 ? null : n;
 };
 
+const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
+
+/**
+ * The searches an engine ran to build an answer (prompt_results.search_queries,
+ * 00021): each once, in the order the engine ran them, with the engine's own
+ * label where it gives one (Perplexity) and the engine that ran it.
+ *
+ * @param {unknown} stored
+ * @returns {{ query: string, engine: string | null, source_platform: string | null }[]}
+ */
+export function fanOutsOf(stored) {
+  if (!Array.isArray(stored)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const item of stored) {
+    const query = typeof item?.query === 'string' ? oneLine(item.query) : '';
+    const key = query.toLowerCase();
+    if (!query || seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      query,
+      engine: typeof item.engine === 'string' && item.engine ? item.engine : null,
+      source_platform:
+        typeof item.source_platform === 'string' && item.source_platform
+          ? item.source_platform
+          : null,
+    });
+  }
+  return out;
+}
+
+/**
+ * The follow-up questions ChatGPT suggested after an answer
+ * (prompt_results.follow_up_questions, 00652): each once, in its order.
+ *
+ * @param {unknown} stored
+ * @returns {string[]}
+ */
+export function followUpsOf(stored) {
+  if (!Array.isArray(stored)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const text of stored) {
+    const question = typeof text === 'string' ? oneLine(text) : '';
+    const key = question.toLowerCase();
+    if (!question || seen.has(key)) continue;
+    seen.add(key);
+    out.push(question);
+  }
+  return out;
+}
+
 /**
  * Which of its UTC day's answers to the same prompt, engine, model and
  * location an answer is (1 for the first), as the answers API's `run`. Call
@@ -283,6 +335,10 @@ export function answerRecord(row, brand, prompt, run, sentimentOn = true) {
         title: typeof c.title === 'string' ? c.title : null,
       })),
     response: row.response ?? '',
+    // The searches the engine ran for this answer; empty where it shows none.
+    fan_outs: fanOutsOf(row.search_queries),
+    // ChatGPT's suggested next questions; empty for other platforms.
+    follow_up_questions: followUpsOf(row.follow_up_questions),
   };
 }
 
@@ -312,6 +368,8 @@ export const ANSWER_CSV_HEADERS = [
   'citation_urls',
   'response',
   'citation_position',
+  'fan_out_queries',
+  'follow_up_questions',
   'competitor_sentiments',
 ];
 
@@ -325,6 +383,8 @@ const csvAnswer = (r) => ({
   competitor_positions: r.competitors.map((c) => c.position ?? '').join(LIST_SEPARATOR),
   competitor_sentiments: r.competitors.map((c) => c.sentiment ?? '').join(LIST_SEPARATOR),
   citation_urls: r.citations.map((c) => c.url).join(LIST_SEPARATOR),
+  fan_out_queries: r.fan_outs.map((f) => f.query).join(LIST_SEPARATOR),
+  follow_up_questions: r.follow_up_questions.join(LIST_SEPARATOR),
 });
 
 /** The summary's columns, in order. */

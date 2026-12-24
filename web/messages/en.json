@@ -14626,11 +14626,13 @@
           "categories": {
             "you": "yours",
             "competitor": "competitor",
+            "news": "news site",
             "editorial": "publication",
             "forum": "forum",
             "social": "social",
             "review": "review site",
             "institutional": "institution",
+            "corporate": "company site",
             "other": "other"
           }
         },
@@ -21223,7 +21225,7 @@
       },
       "about": {
         "yours": "Your own site and its subdomains.",
-        "earned": "Independent publications, review sites, institutions and other sites.",
+        "earned": "News sites, independent publications, review sites, institutions, other companies' sites and the rest.",
         "social": "Conversations on forums, communities and social networks.",
         "competitor": "Your competitors' own sites.",
         "gap": "Sites that cite your competitors and never you. Start here."
@@ -21312,11 +21314,13 @@
     "categories": {
       "you": "You",
       "competitor": "Competitor",
+      "news": "News",
       "editorial": "Editorial",
       "forum": "Forum",
       "social": "Social",
       "review": "Review",
       "institutional": "Institutional",
+      "corporate": "Corporate",
       "other": "Other"
     },
     "page": {
@@ -22755,6 +22759,7 @@
         "answers": "<b>Every AI answer</b> — prompt, platform, model, region, date, the answer text",
         "scores": "<b>Its scores</b> — mentioned or not, position, sentiment, visibility",
         "others": "<b>Who else it named</b> — competitors and their positions, the sources and links it cited",
+        "searches": "<b>What it searched</b> — the web searches the AI ran for the answer, and ChatGPT's suggested follow-up questions",
         "summary": "<b>A daily summary</b> — per brand and platform, ready for a dashboard",
         "sampleNdjson": "Sample NDJSON",
         "sampleCsv": "Sample CSV",

@@ -52,6 +52,8 @@ One row per AI answer of the day, the same shape as [`GET /api/v1/answers`](/api
 | `citations` | The sources it cites, in order (NDJSON: `position`, `url`, `title`; CSV: `citation_urls` joined with `\|`). |
 | `response` | The full answer text. |
 | `citation_position` | Where the brand's site first appears among the answer's sources (1 is the first source; a page cited twice counts once); empty when the answer doesn't cite it. |
+| `fan_outs` | The web searches the AI platform ran to build the answer, each once, in order (NDJSON: objects with `query`, `engine` — the platform's own label where it gives one — and `source_platform`; CSV: `fan_out_queries`, the queries joined with `\|`). Empty where the platform shows none. |
+| `follow_up_questions` | The follow-up questions ChatGPT suggested after the answer (NDJSON: a list of strings; CSV: joined with `\|`). Empty for other platforms. |
 | `competitor_sentiments` | CSV only: each competitor's `positive`, `neutral` or `negative`, in the order of `competitors`, joined with `\|`; empty for a competitor the analysis didn't read (answers before it was added, or sentiment analysis off for the brand). |
 
 ## Summary

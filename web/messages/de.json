@@ -22746,6 +22746,7 @@
         "answers": "<b>Jede KI-Antwort</b> – Prompt, Plattform, Modell, Region, Datum, der Antworttext",
         "scores": "<b>Ihre Werte</b> – erwähnt oder nicht, Position, Stimmung, Sichtbarkeit",
         "others": "<b>Wen sie sonst nannte</b> – Wettbewerber und ihre Positionen, die zitierten Quellen und Links",
+        "searches": "<b>Wonach sie suchte</b> – die Websuchen der KI für die Antwort und die von ChatGPT vorgeschlagenen Folgefragen",
         "summary": "<b>Eine Tageszusammenfassung</b> – pro Marke und Plattform, bereit für ein Dashboard",
         "sampleNdjson": "Beispiel-NDJSON",
         "sampleCsv": "Beispiel-CSV",
