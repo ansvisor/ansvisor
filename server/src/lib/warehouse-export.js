@@ -117,6 +117,11 @@ export const cleanPrefix = (prefix) =>
     .filter(Boolean)
     .join('/');
 
+/** A Google Cloud project id: 6–30 lower-case letters, digits and dashes (00690). */
+export const BQ_PROJECT = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
+/** A BigQuery dataset id: letters, digits and underscores (00690). */
+export const BQ_DATASET = /^[A-Za-z0-9_]{1,1024}$/;
+
 const BUCKET = /^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$/;
 const REGION = /^[a-z]{2}(-[a-z]+)+-[0-9]$/;
 const ROLE_ARN = /^arn:aws[a-z-]*:iam::[0-9]{12}:role\/[A-Za-z0-9+=,.@_/-]{1,512}$/;
@@ -132,6 +137,13 @@ const PREFIX = /^[A-Za-z0-9._=/-]{0,200}$/;
  */
 export function checkConnection(raw) {
   const provider = raw?.provider;
+  if (provider === 'bigquery') {
+    const project = String(raw?.project ?? '').trim();
+    if (!BQ_PROJECT.test(project)) return { ok: false, error: 'project' };
+    const dataset = String(raw?.dataset ?? '').trim();
+    if (!BQ_DATASET.test(dataset)) return { ok: false, error: 'dataset' };
+    return { ok: true, value: { provider, project, dataset } };
+  }
   if (provider !== 's3' && provider !== 'gcs') return { ok: false, error: 'provider' };
   const bucket = String(raw?.bucket ?? '').trim();
   if (!BUCKET.test(bucket) || bucket.includes('..')) return { ok: false, error: 'bucket' };
@@ -573,10 +585,17 @@ export const ERROR_CODES = [
   'write_failed',
   'read_failed',
   'bucket_not_verified',
+  // BigQuery (00690): the dataset isn't there or its label isn't this
+  // workspace's; a load job refused the day's rows.
+  'dataset_not_found',
+  'dataset_not_verified',
+  'load_failed',
 ];
 
 const CONNECTION_ERRORS = new Set([
   'bucket_not_verified',
+  'dataset_not_found',
+  'dataset_not_verified',
   'not_configured',
   'server_credentials',
   'role_denied',

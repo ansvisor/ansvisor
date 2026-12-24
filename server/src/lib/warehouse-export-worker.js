@@ -4,6 +4,11 @@ import { getPlan, hasFeature, isSubscriptionActive } from '../config/plans.js';
 import { readPromptMap } from './answer-export-worker.js';
 import { checkGcsOwnership, putGcsObject } from './bucket-gcs.js';
 import { putS3Object } from './bucket-s3.js';
+import {
+  bigQueryConnectionOf,
+  prepareDataset,
+  writeBrandDayBigQuery,
+} from './warehouse-bigquery.js';
 import { orgMaxRuns } from './extra-runs.js';
 import { logger } from './logger.js';
 import { applyPlanOverrides } from './plan-guard.js';
@@ -52,6 +57,10 @@ import {
  *   - On GCS, before a pass's first file, the bucket must refuse a file in
  *     another workspace's folder (verifyOwnership): its owner limited our
  *     service account to this workspace's. Otherwise nothing is written.
+ *   - On BigQuery (00690), before a pass's first day, the dataset must
+ *     carry the workspace's label and have its two tables
+ *     (warehouse-bigquery.js prepareDataset); each brand's day is deleted
+ *     and loaded again instead of put as files.
  *   - The workspace and its brands are the connection row's own; no id
  *     from a caller reaches a read here but the connection's workspace.
  *
@@ -349,6 +358,27 @@ export async function writeBrandDay(exp, brand, day, claimed, deps = {}) {
 }
 
 /**
+ * How a pass writes a claimed day: as two files in the bucket, or into the
+ * BigQuery dataset, which is got ready (its label checked, its tables made)
+ * once, before the pass's first day.
+ */
+export function dayWriter(exp, deps = {}) {
+  if (exp.provider !== 'bigquery') {
+    return (brand, day, claimed, more) => writeBrandDay(exp, brand, day, claimed, more);
+  }
+  const prepare = deps.prepare ?? prepareDataset;
+  const write = deps.writeBigQuery ?? writeBrandDayBigQuery;
+  let prepared = null;
+  return async (brand, day, claimed, more) => {
+    prepared ??= prepare(bigQueryConnectionOf(exp), exp.organization_id, more);
+    return write(exp, brand, day, claimed, await prepared, {
+      ...more,
+      readPageImpl: more.readPageImpl ?? readPage,
+    });
+  };
+}
+
+/**
  * One connection's pass. Returns what it did.
  *
  * @param {object} exp a warehouse_exports row
@@ -369,6 +399,7 @@ export async function processConnection(exp, { now = new Date(), ...deps } = {})
   const connectDay = dayOf(exp.created_at);
   const orgMax = orgMaxRuns(org);
   const put = ownedPut(deps.put, deps.verify);
+  const writeDay = dayWriter(exp, deps);
   let budget = FILES_PER_PASS;
 
   outer: for (const brand of brands) {
@@ -406,7 +437,7 @@ export async function processConnection(exp, { now = new Date(), ...deps } = {})
       budget -= 1;
       try {
         if (!context.prompts) context.prompts = await readPromptMap(brand.id);
-        const result = await writeBrandDay(exp, brand, day, claimed, {
+        const result = await writeDay(brand, day, claimed, {
           ...deps,
           put,
           prompts: context.prompts,
