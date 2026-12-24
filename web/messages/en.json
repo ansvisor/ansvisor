@@ -27698,6 +27698,7 @@
       "answered": "Answered",
       "waiting": "Waiting for an answer",
       "waitingNote": "{count} for over an hour",
+      "caughtUpNote": "{count} more caught up the same day",
       "missing": "Missing (refused or lost)",
       "none": "No brand tracks daily yet.",
       "noProblems": "Nothing wrong with today's runs.",

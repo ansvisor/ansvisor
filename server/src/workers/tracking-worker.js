@@ -47,6 +47,13 @@ import { modelConcurrency, settlePool } from '../lib/concurrency.js';
 import logger from '../lib/logger.js';
 import { noteProviderRefusal } from '../lib/provider-usage.js';
 import { queueFanoutIntents } from '../lib/fanout-intent-cache.js';
+import { missReasonOf, recordMiss } from '../lib/tracking-misses.js';
+import {
+  catchUpSkips,
+  missKey,
+  readTodayMisses,
+  STALE_PENDING_MS,
+} from '../lib/tracking-catch-up.js';
 
 /** The platforms the API models' answers are stored under (resolveModelPlatform). */
 const API_MODEL_PLATFORMS = new Set(['claude', 'gemini', 'chatgpt']);
@@ -312,7 +319,10 @@ export async function pollTrackingTask({ taskId, scraperId, legacy, meta }) {
  * sign-up or a payment.
  * `job.releaseSlot`, when given, is called once in webhook mode, when only
  * the providers' answers are left to wait for (job-runner.js).
- * @param {{ brandId: string, promptId?: string, promptIds?: string[], source?: string, attempt?: number, job?: { progress: function, signal?: AbortSignal, releaseSlot?: function }, lane?: { priority?: boolean, key?: string } }} opts
+ * `catchUp`, when given, asks only the day's empty cells (tracking-catch-up.js):
+ * `{ kind: 'retry', cells }` a retry's own cells, `{ kind: 'day', askedBefore }`
+ * the day's run once more.
+ * @param {{ brandId: string, promptId?: string, promptIds?: string[], source?: string, attempt?: number, job?: { progress: function, signal?: AbortSignal, releaseSlot?: function }, lane?: { priority?: boolean, key?: string }, catchUp?: { kind: 'retry' | 'day', cells?: string[], askedBefore?: string } }} opts
  */
 export async function processTrackingJob(opts) {
   // The answers this run claims (answer-claims.js), released however it ends.
@@ -324,7 +334,10 @@ export async function processTrackingJob(opts) {
   }
 }
 
-async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, lane }, holdClaim) {
+async function trackBrand(
+  { brandId, promptId, promptIds, source, attempt, job, lane, catchUp },
+  holdClaim,
+) {
   const jobStartedAt = new Date().toISOString();
   // 1. Fetch brand info with domains
   const { data: brand, error: brandErr } = await supabaseAdmin
@@ -382,15 +395,27 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
   // the cloud every workspace has it; on it, the plan or staff decide, and
   // a weekly prompt where they don't runs daily.
   let prompts = activePrompts;
-  const fullRun = !promptId && (!promptIds || promptIds.length === 0);
-  if (fullRun && activePrompts.some((p) => p.tracking_frequency === 'weekly')) {
+  // A catch-up run (tracking-catch-up.js) asks only the day's empty cells:
+  // never a full run, which would stamp a new run row.
+  const fullRun = !catchUp && !promptId && (!promptIds || promptIds.length === 0);
+  // The day's catch-up pass asks the day's run again: its prompts, as that
+  // run read them (weekly ones on their day only, none added after it).
+  if (catchUp?.kind === 'day') {
+    const before = Date.parse(catchUp.askedBefore ?? '');
+    prompts = activePrompts.filter(
+      (p) => !Number.isFinite(before) || !(Date.parse(p.created_at) > before),
+    );
+    if (prompts.length === 0) return { resultCount: 0 };
+  }
+  const weeklyRead = fullRun || catchUp?.kind === 'day';
+  if (weeklyRead && prompts.some((p) => p.tracking_frequency === 'weekly')) {
     let allowed = true;
     if (isCloud()) {
       const org = await loadOrgPlanRow(brand.organization_id);
       allowed = weeklyTrackingAllowed(org?.plan, org?.weekly_tracking);
     }
-    prompts = runPromptsFor(activePrompts, {
-      fullRun,
+    prompts = runPromptsFor(prompts, {
+      fullRun: true,
       allowed,
       zone: runZoneOf(brand),
       now: new Date(),
@@ -487,6 +512,8 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
     logger.info({ brandId }, 'chatgpt-shopping not tracked: the plan has no Shopping page');
   }
   const allowedModelsFor = (prompt) => {
+    // A catch-up run asks the providers' empty cells only, never the models.
+    if (catchUp) return [];
     const models = prompt.models && prompt.models.length > 0 ? prompt.models : [];
     return allowedModels ? models.filter((m) => allowedModels.includes(m)) : models;
   };
@@ -532,8 +559,27 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
     }
     return due.get(prompt.id);
   };
-  const answered = (prompt, key) => (answeredToday.get(key) ?? 0) >= runsDue(prompt);
-  if (isCloud()) {
+  // A catch-up run (tracking-catch-up.js) also leaves out the cells it may
+  // not ask: no AI Overview is a result, and a retry asks its own cells only.
+  let notToAsk = () => false;
+  let todayMisses = [];
+  const answered = (prompt, key) =>
+    notToAsk(key) || (answeredToday.get(key) ?? 0) >= runsDue(prompt);
+  if (catchUp) {
+    // Unreadable, it asks nothing: asked blind, a cell could be paid twice.
+    todayMisses = await readTodayMisses(brandId, runNow);
+    notToAsk = catchUpSkips(catchUp, todayMisses);
+    answeredToday = await answeredTodayKeys(
+      brandId,
+      prompts.map((p) => p.id),
+      {
+        apiPlatforms: API_MODEL_PLATFORMS,
+        now: runNow,
+        // A task sent over an hour ago and never answered isn't on its way.
+        pendingSince: new Date(runNow.getTime() - STALE_PENDING_MS),
+      },
+    );
+  } else if (isCloud()) {
     try {
       answeredToday = await answeredTodayKeys(
         brandId,
@@ -568,7 +614,7 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
   // one) holds what it asks until it ends: those pairs are left out here, and
   // this run holds the rest. Claimed with no await since today's answers
   // were read, so of two runs reading at once the second sees the first's.
-  if (isCloud()) {
+  if (isCloud() || catchUp) {
     const toAsk = [];
     for (const prompt of prompts) {
       const ask = (key) => {
@@ -795,6 +841,30 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
       : null,
   });
 
+  // The day's catch-up keeps each cell it asks again that nothing was kept
+  // for (it never came back): its answer then counts as caught up, in Data
+  // health and staff's Tracking health (00692).
+  if (catchUp?.kind === 'day' && scraperTasks.length > 0) {
+    const kept = new Set(todayMisses.map(missKey));
+    const unkept = scraperTasks.filter(
+      (t) =>
+        !kept.has(answerKey({ promptId: t.prompt.id, platform: t.scraperId, region: t.region })),
+    );
+    for (let i = 0; i < unkept.length; i += 20) {
+      await Promise.all(
+        unkept.slice(i, i + 20).map((t) =>
+          recordMiss({
+            brandId,
+            promptId: t.prompt.id,
+            platform: t.scraperId,
+            region: t.region,
+            reason: 'no_answer',
+          }),
+        ),
+      );
+    }
+  }
+
   // Each task goes to its platform's provider (PLATFORM_PROVIDER, or its
   // PLATFORM_PROVIDER_OVERRIDES entry). The run waits on webhooks only when
   // every provider it sends to has one; otherwise it polls every task, so
@@ -957,6 +1027,14 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
         );
         // Counted for staff's Tracking health: a 402 means the credits ran out.
         noteProviderRefusal(taskProviders[index].name, sub.reason);
+        // Asked again about 20 minutes later, at most twice (tracking-catch-up.js).
+        await recordMiss({
+          brandId,
+          promptId: failedTask.prompt.id,
+          platform: failedTask.scraperId,
+          region: failedTask.region,
+          reason: 'failed',
+        });
         refusedTasks++;
         completedTasks++;
       }
@@ -1251,7 +1329,21 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
         submitted.map(async ({ taskId, scraperId, meta, legacy }) => {
           try {
             logger.debug({ taskId, scraperId }, 'polling scraper task');
-            const aiResponse = await pollTrackingTask({ taskId, scraperId, legacy, meta });
+            let aiResponse;
+            try {
+              aiResponse = await pollTrackingTask({ taskId, scraperId, legacy, meta });
+            } catch (err) {
+              // The cell stays empty today, with why: a failed one is asked
+              // again (tracking-catch-up.js), no AI Overview never is.
+              await recordMiss({
+                brandId,
+                promptId: meta.prompt.id,
+                platform: meta.scraperId,
+                region: meta.region,
+                reason: missReasonOf(err),
+              });
+              throw err;
+            }
             logger.debug({ taskId, scraperId }, 'scraper task completed, inserting result');
 
             const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
@@ -1338,7 +1430,9 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
       .limit(1)
       .single();
 
-    if (profile) {
+    // A catch-up run only fills the day's empty cells: the run it catches
+    // up already set off the clusters, pages and opportunities.
+    if (profile && !catchUp) {
       const { data: org } = await supabaseAdmin
         .from('organizations')
         .select(

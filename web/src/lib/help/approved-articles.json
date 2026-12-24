@@ -8744,6 +8744,9 @@
         "by AI platform",
         "data health",
         "missing answers",
+        "retried answers",
+        "failed answers asked again",
+        "catch up",
         "topics vs competitors",
         "completed actions on the trend",
         "action markers",
@@ -8778,7 +8781,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-24",
       "sections": [
         {
           "heading": null,
@@ -8875,6 +8878,10 @@
         {
           "heading": "Data health",
           "text": "Under **By AI platform**, **Data health** shows that your data is complete: per platform, the **Expected** answers, those **Received**, how many are **Missing** and the **Last answer**. Its header sums it up, for example \"Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received\". A prompt tracked in two countries is two prompt locations.\n\nExpected is today's tracked prompts × their locations × the days since each was added, leaving out the countries and cities a platform never answers from. A day with no answer counts as not tracked, never as not mentioned. A paused prompt can show as missing on those days, and today's answers count as they arrive.\n\n**Last 24 hours** counts the last finished run, like the rest of the page: an answer it missed is missing. Data health follows the date range, region and topic you pick."
+        },
+        {
+          "heading": "Missing answers are caught up the same day",
+          "text": "When a platform fails to answer a prompt, Ansvisor asks it again by itself, with nothing for you to press. A failed answer is asked again about 20 minutes later, at most twice. A couple of hours after the day's run ends, every prompt location still without an answer that day is asked once more.\n\nA prompt is never asked twice on the same day once it has its answer, so catching up doesn't add answers beyond your plan. A Google search that shows no AI Overview is a result, not a failure: it isn't asked again. Paused brands, and workspaces without an active plan, aren't caught up."
         },
         {
           "heading": "What won and lost you points",
