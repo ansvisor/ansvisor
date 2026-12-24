@@ -448,6 +448,13 @@ interface CardStats {
   citations: number;
 }
 
+/**
+ * The cards' grid: as many columns as fit at 20rem each, by the card's own
+ * width rather than the window's, so a page narrowed by the sidebar and Chat
+ * shows one roomy column, not two that cut every name (owner, 24 Dec 2026).
+ */
+const COMPETITOR_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-2';
+
 /** Its place by Visibility score (UX audit CP-06): "#2", blank when not ranked. */
 function RankNumber({ rank, className }: { rank: number | null; className?: string }) {
   const t = useTranslations('competitors');
@@ -572,7 +579,9 @@ function YouCard({
           </span>
           <Badge className="shrink-0 px-1.5 py-0 text-[10px]">{t('rank.you')}</Badge>
         </div>
-        <div className="flex min-w-0 items-center gap-1.5 text-xs">
+        {/* The change goes under the domain when both don't fit, never over the
+            score beside it (owner, 24 Dec 2026). */}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs">
           <span
             data-slot="card-domain"
             className="min-w-0 truncate text-muted-foreground"
@@ -2699,7 +2708,7 @@ export default function CompetitorsPage() {
                 <div
                   data-slot="competitor-grid-loading"
                   aria-busy="true"
-                  className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
+                  className={COMPETITOR_GRID}
                 >
                   {Array.from({ length: Math.min(listedCompetitors.length + 1, 9) }, (_, i) => (
                     <Skeleton key={i} className="h-16 rounded-lg" />
@@ -2729,7 +2738,7 @@ export default function CompetitorsPage() {
                           </span>
                         </h3>
                       )}
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                      <div data-slot="competitor-grid" className={COMPETITOR_GRID}>
                         {group.shown.map(({ item: comp, rank, lowSample }) =>
                           comp === null ? (
                             <YouCard
