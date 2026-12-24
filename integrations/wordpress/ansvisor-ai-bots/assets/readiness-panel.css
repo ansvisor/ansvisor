@@ -1,0 +1,152 @@
+/* Ansvisor AI readiness sidebar: WordPress's own components, with a few pieces of our own. */
+.ansvisor-readiness__score {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+}
+.ansvisor-readiness__ring {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+.ansvisor-readiness__ring svg {
+  width: 64px;
+  height: 64px;
+  transform: rotate(-90deg);
+}
+.ansvisor-readiness__ring b {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 600;
+}
+.ansvisor-readiness__band {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ansvisor-readiness__band .components-spinner {
+  margin: 0;
+}
+.ansvisor-readiness__sub {
+  margin: 2px 0 0;
+  color: #757575;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.ansvisor-readiness__bars {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 0 16px 14px;
+  font-size: 12px;
+}
+.ansvisor-readiness__bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #f0f0f0;
+}
+.ansvisor-readiness__bar i {
+  display: block;
+  height: 100%;
+}
+.ansvisor-readiness__meta {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0 16px 12px;
+  color: #757575;
+  font-size: 12px;
+}
+.ansvisor-readiness__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ab866;
+}
+.ansvisor-readiness__notice.components-notice {
+  margin: 0 16px 16px;
+}
+.components-panel__body .ansvisor-readiness__notice.components-notice {
+  margin: 0 0 8px;
+}
+.ansvisor-readiness__badge {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 2px;
+  background: #f0f0f0;
+  color: #757575;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+}
+.ansvisor-readiness__badge.is-error {
+  background: #f9e2e2;
+  color: #a00;
+}
+.ansvisor-readiness__badge.is-success {
+  background: #e2f3e6;
+  color: #1e6b33;
+}
+.ansvisor-readiness__check {
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid #f0f0f0;
+}
+.ansvisor-readiness__check:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.ansvisor-readiness__icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+.ansvisor-readiness__name {
+  font-weight: 500;
+}
+.ansvisor-readiness__fix {
+  margin-top: 2px;
+  color: #757575;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.ansvisor-readiness__go.components-button.is-link {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.ansvisor-readiness__passed {
+  display: flex;
+  gap: 8px;
+  padding: 5px 0;
+  color: #757575;
+  font-size: 12px;
+}
+.ansvisor-readiness__kpi {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.ansvisor-readiness__kpi b {
+  font-size: 22px;
+  font-weight: 600;
+}
+.ansvisor-readiness__kpi .is-up {
+  color: #1e6b33;
+  font-size: 12px;
+}
+.ansvisor-readiness__kpi .is-down {
+  color: #a00;
+  font-size: 12px;
+}
