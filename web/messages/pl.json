@@ -27874,6 +27874,10 @@
         "name": "OpenCart",
         "description": "Produkty Twojego sklepu, odczytywane z użyciem jego własnego logowania."
       },
+      "magento": {
+        "name": "Magento",
+        "description": "Produkty Twojego sklepu, odczytywane z użyciem jego własnego logowania."
+      },
       "trendyol": {
         "name": "Trendyol",
         "description": "Twoje produkty i sumy zamówień z Trendyol, odczytywane z użyciem klucza API sprzedawcy."

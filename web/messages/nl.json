@@ -27880,6 +27880,10 @@
         "name": "OpenCart",
         "description": "De producten van uw winkel, gelezen met de eigen aanmelding van de winkel."
       },
+      "magento": {
+        "name": "Magento",
+        "description": "De producten van uw winkel, gelezen met de eigen aanmelding van de winkel."
+      },
       "trendyol": {
         "name": "Trendyol",
         "description": "Uw Trendyol-producten en ordertotalen, gelezen met uw API-sleutel als verkoper."

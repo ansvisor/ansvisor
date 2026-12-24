@@ -27884,6 +27884,10 @@
         "name": "OpenCart",
         "description": "Les produits de votre boutique, lus avec ses propres identifiants."
       },
+      "magento": {
+        "name": "Magento",
+        "description": "Les produits de votre boutique, lus avec ses propres identifiants."
+      },
       "trendyol": {
         "name": "Trendyol",
         "description": "Vos produits Trendyol et vos totaux de commandes, lus avec votre clé API vendeur."

@@ -27884,6 +27884,10 @@
         "name": "OpenCart",
         "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
       },
+      "magento": {
+        "name": "Magento",
+        "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
+      },
       "product_feed": {
         "name": "Ürün feed'i veya dosyası",
         "description": "Her gün okunan bir ürün feed'i veya yüklediğiniz bir dosya."

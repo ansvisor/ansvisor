@@ -27828,6 +27828,10 @@
         "name": "OpenCart",
         "description": "您店铺的产品，通过店铺自己的登录读取。"
       },
+      "magento": {
+        "name": "Magento",
+        "description": "您店铺的产品，通过店铺自己的登录读取。"
+      },
       "trendyol": {
         "name": "Trendyol",
         "description": "您在 Trendyol 上的产品和订单总额，通过您的卖家 API 密钥读取。"

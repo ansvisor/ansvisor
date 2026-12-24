@@ -27865,6 +27865,10 @@
         "name": "OpenCart",
         "description": "منتجات متجرك، تُقرأ ببيانات تسجيل الدخول الخاصة به."
       },
+      "magento": {
+        "name": "Magento",
+        "description": "منتجات متجرك، تُقرأ ببيانات تسجيل الدخول الخاصة به."
+      },
       "trendyol": {
         "name": "Trendyol",
         "description": "منتجاتك وإجماليات طلباتك على Trendyol، تُقرأ بمفتاح API الخاص بك كبائع."

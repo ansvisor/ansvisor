@@ -27703,6 +27703,10 @@
         "name": "OpenCart",
         "description": "Your store’s products, read with its own sign-in."
       },
+      "magento": {
+        "name": "Magento",
+        "description": "Your store’s products, read with its own sign-in."
+      },
       "trendyol": {
         "name": "Trendyol",
         "description": "Your Trendyol products and order totals, read with your seller API key."

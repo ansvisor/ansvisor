@@ -121,6 +121,7 @@ export const CONNECTION_TOOLS: readonly ConnectionTool[] = [
   tool('bigcommerce', 'ecommerce', CATALOG_CONNECTION, 'read_only', { settingsHref: CATALOG_CARD }),
   tool('squarespace', 'ecommerce', CATALOG_CONNECTION, 'read_only', { settingsHref: CATALOG_CARD }),
   tool('opencart', 'ecommerce', CATALOG_CONNECTION, 'read_only', { settingsHref: CATALOG_CARD }),
+  tool('magento', 'ecommerce', CATALOG_CONNECTION, 'read_only', { settingsHref: CATALOG_CARD }),
   tool('trendyol', 'ecommerce', CATALOG_CONNECTION, 'read_only', { settingsHref: CATALOG_CARD }),
   tool('hepsiburada', 'ecommerce', CATALOG_CONNECTION, 'read_only', {
     settingsHref: CATALOG_CARD,
@@ -155,6 +156,7 @@ const CATALOG_KINDS: Record<string, readonly string[]> = {
   bigcommerce: ['bigcommerce'],
   squarespace: ['squarespace'],
   opencart: ['opencart'],
+  magento: ['magento'],
   trendyol: ['trendyol'],
   hepsiburada: ['hepsiburada'],
   n11: ['n11'],

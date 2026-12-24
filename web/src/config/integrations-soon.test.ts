@@ -41,6 +41,7 @@ const LIVE = [
   'bigcommerce',
   'squarespace',
   'opencart',
+  'magento',
   'trendyol',
   'hepsiburada',
   'n11',

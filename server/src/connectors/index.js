@@ -1,6 +1,7 @@
 import bigCommerce from './bigcommerce/index.js';
 import feedUrl from './feed-url/index.js';
 import hepsiburada from './hepsiburada/index.js';
+import magento from './magento/index.js';
 import merchantCenter from './merchant-center/index.js';
 import n11 from './n11/index.js';
 import openCart from './opencart/index.js';
@@ -73,6 +74,7 @@ export const CONNECTORS = {
   [bigCommerce.kind]: bigCommerce,
   [squarespace.kind]: squarespace,
   [openCart.kind]: openCart,
+  [magento.kind]: magento,
   [trendyol.kind]: trendyol,
   [hepsiburada.kind]: hepsiburada,
   [n11.kind]: n11,
