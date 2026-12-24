@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **A smaller server image that runs as a non-root user.** The server image is built on `node:24-slim` with production dependencies only and runs as `node`; `.dockerignore` files keep `.env` files, `node_modules` and tests out of both images (#3453)
+
 ### Added
 
 - **TinyFish (TinySearch) as an optional web-research provider.** With `TINYFISH_API_KEY` set, adding `tinyfish` to `WEB_RESEARCH_PROVIDERS` lets TinySearch carry the suggestion research. Opt-in, so Tavily stays the default

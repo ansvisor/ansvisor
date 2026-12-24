@@ -1,0 +1,18 @@
+# Kept out of the image build context (server/Dockerfile).
+# Secrets: env values reach the container from env_file or the host, never
+# from a file baked into the image.
+**/.env*
+
+# Installed fresh in the image from package-lock.json.
+**/node_modules
+
+# Tests and local tooling output.
+**/*.test.js
+coverage
+.nyc_output
+dist
+*.log
+.DS_Store
+
+Dockerfile
+.dockerignore

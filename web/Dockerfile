@@ -33,6 +33,12 @@ RUN for v in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY NEXT_PUBLIC_
       if [ -z "$(printenv $v)" ]; then unset $v; fi; \
     done; \
     npm run build
+# Next.js copies .env and .env.production into the standalone output. Drop
+# them so no env file reaches the final image: the container gets its
+# runtime values from env_file or the host instead.
+RUN if [ -d .next/standalone ]; then \
+      find .next/standalone -name '.env*' -not -path '*/node_modules/*' -type f -delete; \
+    fi
 
 # Production
 FROM base AS runner

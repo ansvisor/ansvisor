@@ -58,6 +58,12 @@ Plus an external dependency:
   </Step>
 </Steps>
 
+## What's in the images
+
+- **No env files.** `server/.dockerignore` and `web/.dockerignore` keep `.env` files, `node_modules` and tests out of the build. The web build still reads `web/.env` for its `NEXT_PUBLIC_*` values, then deletes it before the final image. Both containers get their values from `env_file` at run time, so keep `web/.env` and `server/.env` next to `docker-compose.yml`.
+- **Non-root.** The server runs as the `node` user (uid 1000) on `node:24-slim`, with production dependencies only. The web app runs as `nextjs` (uid 1001).
+- **Port 80.** The server still listens on port `80` inside the container. Docker 20.10 and later lets non-root processes in a container use low ports, so nothing changes with Docker Compose. On a runtime that doesn't (some Kubernetes or `network_mode: host` setups), set `PORT=8080` in `server/.env` and map the host port to it, e.g. `"80:8080"`.
+
 ## Production hardening
 
 For a real deployment behind a domain (e.g. `app.example.com` + `api.example.com`):
