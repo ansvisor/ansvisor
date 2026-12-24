@@ -120,6 +120,7 @@ export function SendDialog({
     wix,
     hubspot,
     github,
+    ghost,
     target,
     pick,
     sent: keepTarget,
@@ -133,6 +134,7 @@ export function SendDialog({
   const wixSite = wix?.ready ? wix.site : '';
   const hubspotBlog = hubspot?.ready ? hubspot.blog : '';
   const repository = github?.ready ? github.repository : '';
+  const ghostSite = ghost?.ready ? ghost.site : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -255,6 +257,11 @@ export function SendDialog({
       });
     } else if (target === 'hubspot') {
       toast.success(delivery?.updated ? t('sentHubspotUpdated') : t('sentHubspot'));
+    } else if (target === 'ghost') {
+      // A live post isn't written to: the page went as a new draft.
+      toast.success(delivery?.updated ? t('sentGhostUpdated') : t('sentGhost'), {
+        description: delivery?.live ? t('ghostLive') : undefined,
+      });
     } else if (target === 'github') {
       // The pull request it opened, or the open one it added a commit to: merging is the person's.
       const link = delivery?.link;
@@ -286,6 +293,7 @@ export function SendDialog({
         wix: 'errors.wixFailed',
         hubspot: 'errors.hubspotFailed',
         github: 'errors.githubFailed',
+        ghost: 'errors.ghostFailed',
         webhook: 'errors.webhookFailed',
       } as const;
       return t(failed[shown.target], { reason: shown.failed });
@@ -302,7 +310,8 @@ export function SendDialog({
       !framer?.ready &&
       !wix?.ready &&
       !hubspot?.ready &&
-      !github?.ready
+      !github?.ready &&
+      !ghost?.ready
     ) {
       if (webflow) return t('errors.no_webhookWebflow');
       if (wordpress) return t('errors.no_webhookWordPress');
@@ -310,6 +319,7 @@ export function SendDialog({
       if (wix) return t('errors.no_webhookWix');
       if (hubspot) return t('errors.no_webhookHubspot');
       if (github) return t('errors.no_webhookGitHub');
+      if (ghost) return t('errors.no_webhookGhost');
     }
     if (code === 'in_progress' && shown.target === 'wordpress') {
       return t('errors.in_progressWordPress');
@@ -325,6 +335,9 @@ export function SendDialog({
     }
     if (code === 'in_progress' && shown.target === 'github') {
       return t('errors.in_progressGitHub');
+    }
+    if (code === 'in_progress' && shown.target === 'ghost') {
+      return t('errors.in_progressGhost');
     }
     // The server names the path ("pages.0.slug"); the field is its last part.
     if (code === 'invalid' && field) {
@@ -359,11 +372,13 @@ export function SendDialog({
                         ? t('descriptionHubspot', { blog: hubspotBlog })
                         : target === 'github'
                           ? t('descriptionGitHub', { repository })
-                          : t('description')}
+                          : target === 'ghost'
+                            ? t('descriptionGhost', { site: ghostSite })
+                            : t('description')}
           </DialogDescription>
         </DialogHeader>
 
-        {(webflow || wordpress || framer || wix || hubspot || github) && target && (
+        {(webflow || wordpress || framer || wix || hubspot || github || ghost) && target && (
           <CmsTargetPicker
             value={target}
             webflow={webflow}
@@ -372,6 +387,7 @@ export function SendDialog({
             wix={wix}
             hubspot={hubspot}
             github={github}
+            ghost={ghost}
             disabled={sending}
             onChange={(next) => {
               pick(next);
@@ -505,7 +521,9 @@ export function SendDialog({
                           ? `lastHubspot.${last.status}`
                           : last.target === 'github'
                             ? `lastGitHub.${last.status}`
-                            : `last.${last.status}`,
+                            : last.target === 'ghost'
+                              ? `lastGhost.${last.status}`
+                              : `last.${last.status}`,
                 {
                   when: format.dateTime(new Date(last.at), {
                     dateStyle: 'medium',

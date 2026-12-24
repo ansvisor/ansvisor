@@ -8,6 +8,7 @@ export const CMS_NAMES: Record<CmsTarget, string> = {
   wix: 'Wix',
   hubspot: 'HubSpot',
   github: 'GitHub',
+  ghost: 'Ghost',
   webhook: 'Webhook',
 };
 

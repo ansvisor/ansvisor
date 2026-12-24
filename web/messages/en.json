@@ -13742,6 +13742,13 @@
           "published": "Published {when}",
           "taken_down": "Taken down {when}"
         },
+        "ghost": {
+          "queued": "Sending to Ghost since {when}",
+          "sent": "In Ghost as a draft post since {when}",
+          "failed": "The last send to Ghost failed, {when}",
+          "published": "Published {when}",
+          "taken_down": "Taken down {when}"
+        },
         "framer": {
           "queued": "Sending to Framer since {when}",
           "sent": "In Framer as a draft item since {when}",
@@ -13763,6 +13770,7 @@
         "descriptionWix": "Each page goes to {site}'s Wix Blog as a draft post, as it is ready to publish, with its slug, meta title, meta description and JSON-LD as the post's SEO settings. Images aren't sent: add them in Wix. A page whose post is already published updates its draft there; you publish the changes in Wix.",
         "descriptionHubspot": "Each page goes to {blog}, your HubSpot blog, as a draft post, as it is ready to publish, with its slug, meta title and meta description, its JSON-LD in the post's head and its featured image. A page sent before updates its post's draft there; you publish it in HubSpot.",
         "descriptionGitHub": "Each page goes to {repository} as a Markdown file, with the slug and meta of its last send, else the page's, in a pull request of its own on a new branch. A page whose pull request is still open adds a commit to it. You review and merge them on GitHub.",
+        "descriptionGhost": "Each page goes to {site} in Ghost as a draft post, with the slug, meta title and meta description (also as its excerpt) of its last send, else the page's. Open a page in the editor to change them. A page whose post is already published or scheduled goes as a new draft post.",
         "descriptionFramer": "Each page goes to {collection} in Framer as a draft item, as it is ready to publish, with the slug and meta of its last send, else the page's. Open a page in the editor to change them. A page whose item isn't a draft is updated there: the change goes live with your next publish of the site. Images aren't sent yet.",
         "readFailed": "Couldn't read the pages. Try again.",
         "retry": "Try again",
@@ -13798,6 +13806,7 @@
         "inProgressWix": "A page is already on its way to Wix. Wait for it, then send again.",
         "inProgressHubspot": "A page is already on its way to HubSpot. Wait for it, then send again.",
         "inProgressGitHub": "A page is already on its way to GitHub. Wait for it, then send again.",
+        "inProgressGhost": "A page is already on its way to Ghost. Wait for it, then send again.",
         "inProgressFramer": "A page is already on its way to Framer. Wait for it, then send again.",
         "close": "Close",
         "cancel": "Cancel",
@@ -15036,6 +15045,7 @@
         "descriptionWix": "The page goes to {site}'s Wix Blog as a draft post, with its slug, and its meta title, meta description and JSON-LD as the post's SEO settings. You publish it in Wix.",
         "descriptionHubspot": "The page goes to {blog}, your HubSpot blog, as a draft post, with its slug, meta title and meta description, its JSON-LD in the post's head and its featured image. You publish it in HubSpot.",
         "descriptionGitHub": "The page goes to {repository} as a Markdown file, with its slug and meta in the front matter, in a pull request on a new branch. You review and merge it on GitHub: Ansvisor never merges.",
+        "descriptionGhost": "The page goes to {site} in Ghost as a draft post, with its slug, meta title and meta description (also as its excerpt). Its JSON-LD goes in the post's code injection. You publish it in Ghost.",
         "descriptionFramer": "The page goes to {collection} in Framer as a draft item, with its slug and meta. Images aren't sent yet. You publish it in Framer.",
         "descriptionReading": "The page goes to your CMS with its slug and meta, kept on the page.",
         "target": {
@@ -15072,6 +15082,11 @@
             "hint": "A pull request to {repository}",
             "notReady": "Not ready: pick where pages go, or connect GitHub again, in Settings › Integrations"
           },
+          "ghost": {
+            "title": "Ghost",
+            "hint": "A draft post on {site}",
+            "notReady": "Key refused: connect Ghost again in Settings › Integrations"
+          },
           "webhook": {
             "title": "Your workflow",
             "hint": "The brand's webhook (Zapier, Make, n8n)"
@@ -15081,6 +15096,7 @@
           "uncheckedWix": "Couldn't check Wix just now, so this send goes to your workflow.",
           "uncheckedHubspot": "Couldn't check HubSpot just now, so this send goes to your workflow.",
           "uncheckedGitHub": "Couldn't check GitHub just now, so this send goes to your workflow.",
+          "uncheckedGhost": "Couldn't check Ghost just now, so this send goes to your workflow.",
           "uncheckedFramer": "Couldn't check Framer just now, so this send goes to your workflow.",
           "retry": "Try again"
         },
@@ -15143,6 +15159,12 @@
           "failed": "The last send to GitHub failed, {when}.",
           "published": "Published {when}."
         },
+        "lastGhost": {
+          "queued": "Last sent to Ghost {when}, still on its way.",
+          "sent": "In Ghost as a draft post since {when}.",
+          "failed": "The last send to Ghost failed, {when}.",
+          "published": "Published {when}."
+        },
         "lastFramer": {
           "queued": "Last sent to Framer {when}, still on its way.",
           "sent": "In Framer as a draft item since {when}.",
@@ -15185,6 +15207,12 @@
           "in_progressGitHub": "This page is already on its way to GitHub. Wait for it, then send again.",
           "no_webhookHubspot": "This brand's HubSpot isn't ready, and it has no webhook. Pick its blog, or connect HubSpot again, in Settings › Integrations.",
           "no_webhookGitHub": "This brand's GitHub isn't ready, and it has no webhook. Pick where pages go, or connect GitHub again, in Settings › Integrations.",
+          "ghostFailed": "Ghost didn't take the page: {reason}",
+          "ghost_not_configured": "Ghost isn't set up on this server. Send to your workflow instead.",
+          "no_ghost": "Connect Ghost in Settings › Integrations first.",
+          "ghost_refused": "Ghost refused the Admin API key. Connect it again in Settings › Integrations.",
+          "in_progressGhost": "This page is already on its way to Ghost. Wait for it, then send again.",
+          "no_webhookGhost": "This brand's Ghost refused the Admin API key, and it has no webhook. Connect Ghost again in Settings › Integrations.",
           "wordpress_not_configured": "WordPress isn't set up on this server. Send to your workflow instead.",
           "no_wordpress": "Connect WordPress in Settings › Integrations first.",
           "wordpress_refused": "WordPress refused the sign-in. Connect it again in Settings › Integrations.",
@@ -15224,6 +15252,9 @@
         "sentHubspotUpdated": "Draft blog post updated in HubSpot",
         "sentGitHub": "Pull request opened on GitHub",
         "sentGitHubUpdated": "Pull request updated on GitHub",
+        "sentGhost": "Sent to Ghost as a draft post",
+        "sentGhostUpdated": "Draft post updated in Ghost",
+        "ghostLive": "Its post was already published or scheduled, so the page went as a new draft. Move the text over in Ghost.",
         "githubMerge": "Review it and merge it on GitHub to publish the page.",
         "openPullRequest": "Open",
         "wixImages": "{images, plural, one {# image wasn't sent: add it in Wix.} other {# images weren't sent: add them in Wix.}}"
@@ -25677,6 +25708,49 @@
         "failed": "Couldn't reach GitHub. Try again later."
       }
     },
+    "ghost": {
+      "title": "Ghost",
+      "description": "Send to CMS puts {brand}'s pages on its Ghost site as draft posts. You publish them in Ghost.",
+      "noBrand": "Pick a brand to connect its Ghost site.",
+      "unavailable": "Couldn't read the Ghost connection right now.",
+      "notConfigured": "Ghost isn't set up on this server yet.",
+      "connected": "Connected",
+      "refused": "Key refused",
+      "site": "Site: {site}",
+      "notConnectedMember": "Not connected. Admins and managers can connect Ghost.",
+      "refusedMember": "Ghost refused the Admin API key. Pages can't go there until an admin or manager connects it again.",
+      "pagesGoTo": "Pages go to {site} as draft posts.",
+      "siteLabel": "API URL",
+      "sitePlaceholder": "https://your-site.ghost.io",
+      "keyLabel": "Admin API key",
+      "keyPlaceholder": "Paste the Admin API key",
+      "keyHint": "In Ghost: Settings › Integrations › Add custom integration. Name it Ansvisor, then copy its API URL and its Admin API key (not the Content API key). Ansvisor writes drafts only. The key is kept encrypted by our API, never shown again.",
+      "keyShape": "That doesn't look like an Admin API key: it's an id, a colon and a long secret. The Content API key has no colon.",
+      "connect": "Connect",
+      "connecting": "Checking the site…",
+      "connectedToast": "Ghost connected",
+      "refusedNote": "Ghost refused the saved Admin API key. Connect it again to send pages.",
+      "replace": "Change key",
+      "cancel": "Cancel",
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect Ghost?",
+      "disconnectDescription": "Pages stop going to Ghost, and Ansvisor deletes its copy of the key. Posts already sent stay in Ghost. To stop the key working, delete the integration in Ghost.",
+      "disconnected": "Ghost disconnected. Delete the integration in Ghost to stop its key working.",
+      "errors": {
+        "not_configured": "Ghost isn't set up on this server yet.",
+        "invalid": "Check the API URL (https, without a port), and that you pasted the Admin API key, not the Content API key.",
+        "forbidden": "Only admins and managers can change the Ghost connection.",
+        "not_ghost": "There's no Ghost Admin API at that address. Use the API URL Ghost shows beside the key.",
+        "auth_failed": "Ghost refused the Admin API key. Check it and try again.",
+        "no_access": "This key can't read the site's posts. Use a custom integration's Admin API key.",
+        "redirect": "The address sends the request on to another one. Use the API URL Ghost shows beside the key.",
+        "unreachable": "The site couldn't be reached. Check the address and try again.",
+        "session": "Your session expired. Sign in again.",
+        "workspace": "This brand isn't in your workspace.",
+        "busy": "Too many requests. Wait a few minutes.",
+        "failed": "Couldn't reach Ghost. Try again later."
+      }
+    },
     "bingWebmaster": {
       "title": "Bing Webmaster Tools",
       "description": "Submits each page of {brand} that goes live through Send to CMS to Bing Webmaster Tools, with your own API key. IndexNow keeps working as it does.",
@@ -25845,6 +25919,7 @@
         "framer": "Send to CMS puts pages in a Framer CMS collection as drafts.",
         "wix": "Send to CMS puts pages on your site's Blog as drafts.",
         "github": "Send to CMS opens a pull request with each page as a Markdown file.",
+        "ghost": "Send to CMS puts each page on your Ghost site as a draft post.",
         "indexnow": "Tells search engines when a page goes live.",
         "bing-webmaster-tools": "Submits live pages to Bing with your own key.",
         "slack": "Daily Pulse and alerts in a Slack channel.",
@@ -25899,7 +25974,6 @@
           "ebay": "Inventory and orders.",
           "walmart": "Marketplace items and orders.",
           "etsy": "Listings and receipts.",
-          "ghost": "Send to CMS as draft posts.",
           "contentful": "Send to CMS as draft entries.",
           "strapi": "Send to CMS as draft entries.",
           "sanity": "Send to CMS as draft documents.",

@@ -45,6 +45,10 @@ const checkGitHubPublished = vi.fn();
 vi.mock('../lib/cms/github-status.js', () => ({
   checkGitHubPublished: (...args) => checkGitHubPublished(...args),
 }));
+const checkGhostPublished = vi.fn();
+vi.mock('../lib/cms/ghost-status.js', () => ({
+  checkGhostPublished: (...args) => checkGhostPublished(...args),
+}));
 vi.mock('../lib/content-delivery.js', async (importOriginal) => ({
   ...(await importOriginal()),
   sendContentPages: (...args) => sendContentPages(...args),
@@ -377,5 +381,40 @@ describe('POST /api/content-drafts/github-status (00695)', () => {
     const failed = await check({ brandId: '88888888-8888-8888-8888-888888888888' });
     expect(failed.status).toBe(502);
     expect(await failed.json()).toEqual({ error: 'GitHub could not be read', code: 'failed' });
+  });
+});
+
+describe('POST /api/content-drafts/ghost-status (00698)', () => {
+  const check = (body) =>
+    fetch(`${baseUrl}/ghost-status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+  it('reads the brand’s Ghost posts for any member, a brand at most every two minutes', async () => {
+    role = 'member';
+    const brand = '99999999-9999-9999-9999-999999999991';
+    checkGhostPublished.mockReset().mockResolvedValue({
+      checked: 1,
+      published: [{ draftId: DRAFT, url: 'https://journal.acme.example/cold-brew/' }],
+    });
+    expect(await (await check({ brandId: brand })).json()).toEqual({
+      checked: 1,
+      published: [{ draftId: DRAFT, url: 'https://journal.acme.example/cold-brew/' }],
+    });
+    expect(await (await check({ brandId: brand })).json()).toEqual({
+      checked: 0,
+      published: [],
+      recent: true,
+    });
+    expect(checkGhostPublished).toHaveBeenCalledTimes(1);
+  });
+
+  it('names a failure in our words', async () => {
+    checkGhostPublished.mockReset().mockRejectedValue(new Error('down'));
+    const failed = await check({ brandId: '99999999-9999-9999-9999-999999999992' });
+    expect(failed.status).toBe(502);
+    expect(await failed.json()).toEqual({ error: 'Ghost could not be read', code: 'failed' });
   });
 });

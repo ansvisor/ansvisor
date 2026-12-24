@@ -105,6 +105,7 @@ import { sweepFramerPublished } from './lib/cms/framer-status.js';
 import { sweepWebflowPublished } from './lib/cms/webflow-status.js';
 import { sweepWordPressPublished } from './lib/cms/wordpress-status.js';
 import { sweepGitHubPublished } from './lib/cms/github-status.js';
+import { sweepGhostPublished } from './lib/cms/ghost-status.js';
 import { sweepWixPublished } from './lib/cms/wix-status.js';
 import { sweepHubspotPublished } from './lib/cms/hubspot-status.js';
 import { generateBriefForOpportunity } from './routes/content.js';
@@ -553,6 +554,10 @@ async function runDailyTracking() {
   // And to GitHub (00695): pull requests merged since, once a day too.
   sweepGitHubPublished().catch((err) => {
     logger.error({ err: { name: err?.name } }, '[github-status] daily sweep failed');
+  });
+  // And to Ghost (00698): draft posts published since, once a day too.
+  sweepGhostPublished().catch((err) => {
+    logger.error({ err: { name: err?.name } }, '[ghost-status] daily sweep failed');
   });
 
   // The AI-sourced pipeline from HubSpot (#2140, 00520): each brand's

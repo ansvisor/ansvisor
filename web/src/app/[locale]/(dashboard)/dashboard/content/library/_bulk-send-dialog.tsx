@@ -122,6 +122,7 @@ export function BulkSendDialog({
     wix,
     hubspot,
     github,
+    ghost,
     target,
     pick,
     sent: keepTarget,
@@ -139,6 +140,7 @@ export function BulkSendDialog({
   const wixSite = wix?.ready ? wix.site : '';
   const hubspotBlog = hubspot?.ready ? hubspot.blog : '';
   const repository = github?.ready ? github.repository : '';
+  const ghostSite = ghost?.ready ? ghost.site : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -334,7 +336,9 @@ export function BulkSendDialog({
                 ? 'inProgressHubspot'
                 : to === 'github'
                   ? 'inProgressGitHub'
-                  : 'inProgress',
+                  : to === 'ghost'
+                    ? 'inProgressGhost'
+                    : 'inProgress',
       );
     }
     // No CMS ready sent the pages to the webhook: what to fix is the one connected.
@@ -345,7 +349,8 @@ export function BulkSendDialog({
       !framer?.ready &&
       !wix?.ready &&
       !hubspot?.ready &&
-      !github?.ready
+      !github?.ready &&
+      !ghost?.ready
     ) {
       if (webflow) return tEditor('send.errors.no_webhookWebflow');
       if (wordpress) return tEditor('send.errors.no_webhookWordPress');
@@ -353,6 +358,7 @@ export function BulkSendDialog({
       if (wix) return tEditor('send.errors.no_webhookWix');
       if (hubspot) return tEditor('send.errors.no_webhookHubspot');
       if (github) return tEditor('send.errors.no_webhookGitHub');
+      if (ghost) return tEditor('send.errors.no_webhookGhost');
     }
     return tEditor(`send.errors.${code}`);
   };
@@ -388,27 +394,32 @@ export function BulkSendDialog({
                         ? t('descriptionHubspot', { blog: hubspotBlog })
                         : target === 'github'
                           ? t('descriptionGitHub', { repository })
-                          : t('description')}
+                          : target === 'ghost'
+                            ? t('descriptionGhost', { site: ghostSite })
+                            : t('description')}
           </DialogDescription>
         </DialogHeader>
 
         {/* Where the pages go, before they go: a CMS once Settings has it ready. */}
-        {(webflow || wordpress || framer || wix || hubspot || github) && target && !after && (
-          <CmsTargetPicker
-            value={target}
-            webflow={webflow}
-            wordpress={wordpress}
-            framer={framer}
-            wix={wix}
-            hubspot={hubspot}
-            github={github}
-            disabled={phase.kind === 'sending'}
-            onChange={(next) => {
-              pick(next);
-              setFailure(null);
-            }}
-          />
-        )}
+        {(webflow || wordpress || framer || wix || hubspot || github || ghost) &&
+          target &&
+          !after && (
+            <CmsTargetPicker
+              value={target}
+              webflow={webflow}
+              wordpress={wordpress}
+              framer={framer}
+              wix={wix}
+              hubspot={hubspot}
+              github={github}
+              ghost={ghost}
+              disabled={phase.kind === 'sending'}
+              onChange={(next) => {
+                pick(next);
+                setFailure(null);
+              }}
+            />
+          )}
         {targetUnchecked && !after && (
           <CmsTargetUnchecked
             target={targetUnchecked}
