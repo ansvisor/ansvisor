@@ -10608,7 +10608,9 @@ export type Database = {
       warehouse_exports: {
         Row: {
           brand_ids: string[] | null
-          bucket: string
+          bq_dataset: string | null
+          bq_project: string | null
+          bucket: string | null
           created_at: string
           created_by: string | null
           failing_since: string | null
@@ -10628,7 +10630,9 @@ export type Database = {
         }
         Insert: {
           brand_ids?: string[] | null
-          bucket: string
+          bq_dataset?: string | null
+          bq_project?: string | null
+          bucket?: string | null
           created_at?: string
           created_by?: string | null
           failing_since?: string | null
@@ -10648,7 +10652,9 @@ export type Database = {
         }
         Update: {
           brand_ids?: string[] | null
-          bucket?: string
+          bq_dataset?: string | null
+          bq_project?: string | null
+          bucket?: string | null
           created_at?: string
           created_by?: string | null
           failing_since?: string | null

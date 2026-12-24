@@ -22729,27 +22729,28 @@
     },
     "warehouseExport": {
       "name": "Data warehouse export",
-      "description": "Your AI visibility data in your own S3 or GCS bucket every morning.",
+      "description": "Every morning, each brand's day in your own S3 or GCS bucket, or straight into BigQuery.",
       "planBadge": "{plan} plan",
       "forbidden": "Only your workspace's Admins can set up the warehouse export.",
       "card": {
         "connected": "{url} · {when}",
         "lastFile": "last file {day}",
-        "paused": "Paused"
+        "paused": "Paused",
+        "lastLoad": "last load {day}"
       },
       "loadFailed": "Couldn't load the warehouse export. Try again in a moment.",
       "locked": {
         "title": "Daily exports to your warehouse come with the {plan} plan",
-        "body": "Every morning, each brand's AI answers, scores, competitors and sources land in your own Amazon S3 or Google Cloud Storage bucket — ready to join with your sales and traffic data.",
+        "body": "Every morning, each brand's AI answers, scores, competitors and sources land in your own Amazon S3 or Google Cloud Storage bucket, or straight into Google BigQuery — ready to join with your sales and traffic data.",
         "contactSales": "Contact sales"
       },
       "intro": {
         "title": "Your AI visibility data in your own warehouse, every morning",
         "body": "Join how ChatGPT, Gemini and the other AI platforms talk about your brands with your own sales, traffic and CRM data.",
         "point1": "Written after each brand's daily tracking, before your team starts the day",
-        "point2": "To your own Amazon S3 or Google Cloud Storage bucket — you keep the files",
+        "point2": "To your own Amazon S3 or Google Cloud Storage bucket, or straight into your BigQuery dataset — you keep the data",
         "point3": "No keys or passwords shared: you give our account write access, and can take it back any time",
-        "connect": "Connect a bucket"
+        "connect": "Connect"
       },
       "what": {
         "title": "What's in each day's files",
@@ -22779,20 +22780,33 @@
         "nextRunValue": "Tomorrow, after daily tracking",
         "nextRunTip1": "Each brand's file is written once its tracking for the day is done.",
         "nextRunTip2": "Tracking runs around 03:00 in each brand's time zone, so files are usually there by 07:00.",
+        "nextRunTipBq1": "Each brand's day is loaded once its tracking for the day is done.",
+        "nextRunTipBq2": "Tracking runs around 03:00 in each brand's time zone, so the tables are usually up to date by 07:00.",
         "pausedValue": "Paused: no new files until you start it again",
+        "pausedValueBq": "Paused: no new loads until you start it again",
         "sendTest": "Send test file",
-        "writePastDay": "Write a past day…"
+        "writePastDay": "Write a past day…",
+        "lastLoad": "Last load",
+        "lastLoadValue": "{brands, plural, one {# brand} other {# brands}} · {rows} rows",
+        "noLoadYet": "None yet: the first day is loaded after the next daily tracking",
+        "checkDataset": "Check dataset",
+        "openBigQuery": "Open in BigQuery"
       },
       "failed": {
         "title": "{days, plural, =0 {The last file couldn't be written} one {The last day couldn't be written} other {The last # days couldn't be written}}",
+        "titleBq": "{days, plural, =0 {The last day couldn't be loaded} one {The last day couldn't be loaded} other {The last # days couldn't be loaded}}",
         "tryAgain": "Try again now",
         "checkSetup": "Check the setup",
         "catchUp": "{days} {count, plural, one {is} other {are}} written once it works.",
+        "catchUpBq": "{days} {count, plural, one {is} other {are}} loaded once it works.",
         "s3Check1": "Check the role's trust policy still names account {account} and the External ID",
         "s3Check2": "Check its permission policy still allows s3:PutObject on the bucket and folder",
         "gcsCheck1": "Check {account} still has Storage Object Creator on the bucket",
         "gcsCheckCondition": "Check its IAM condition still names your workspace's folder",
-        "gcsCheck2": "Check the bucket wasn't renamed or deleted"
+        "gcsCheck2": "Check the bucket wasn't renamed or deleted",
+        "bqCheck1": "Check {account} still has BigQuery Data Editor on the dataset",
+        "bqCheckLabel": "Check the dataset still has the label {label} with this workspace's id",
+        "bqCheck2": "Check the dataset wasn't renamed or deleted"
       },
       "errors": {
         "not_configured": "Warehouse export isn't set up on this server yet.",
@@ -22806,11 +22820,21 @@
         "write_failed": "The file couldn't be written. Try again in a moment.",
         "read_failed": "The day's answers couldn't be read. It's tried again on the next run.",
         "bucket_not_verified": "This bucket also lets our account add files outside your workspace's folder. Add the IAM condition from the setup steps, then try again.",
-        "provider": "Pick Amazon S3 or Google Cloud Storage.",
+        "provider": "Pick Amazon S3, Google Cloud Storage or Google BigQuery.",
         "bucket": "Enter the bucket's name: lower-case letters, digits, dots and dashes.",
         "prefix": "The folder can hold letters, digits and - _ . = / only.",
         "region": "Pick the bucket's region.",
-        "role_arn": "Paste the role's ARN: arn:aws:iam::123456789012:role/name."
+        "role_arn": "Paste the role's ARN: arn:aws:iam::123456789012:role/name.",
+        "dataset_not_found": "Dataset not found. Check the project and dataset IDs, and that the dataset exists.",
+        "dataset_not_verified": "Dataset not verified. Its label ansvisor_workspace is missing or holds another workspace's id: add the one from the setup steps.",
+        "dataset": "Enter the dataset ID: letters, digits and underscores only.",
+        "load_failed": "BigQuery couldn't load the day's rows. It's tried again on the next run.",
+        "project": "Enter the project ID: 6–30 lower-case letters, digits and dashes, starting with a letter."
+      },
+      "errorsBigQuery": {
+        "write_denied": "Access denied. Check our service account has the role BigQuery Data Editor on this dataset.",
+        "unreachable": "Couldn't reach BigQuery. Try again in a moment.",
+        "write_failed": "The day couldn't be loaded. Try again in a moment."
       },
       "where": {
         "title": "Where it goes",
@@ -22830,13 +22854,26 @@
         "someBrands": "{count, plural, one {# brand} other {# brands}}",
         "files": "Files",
         "filesTip1": "Folders by date and brand, so a warehouse can read one day or one brand at a time.",
-        "filesTip2": "The summary lands beside it, under summary/."
+        "filesTip2": "The summary lands beside it, under summary/.",
+        "dataset": "Dataset",
+        "tables": "Tables",
+        "tablesNote": "Partitioned by day, clustered by brand",
+        "tablesTip1": "Each morning each brand's day is replaced in place, so a day loaded twice holds its rows once.",
+        "tablesTip2": "Partitioned by day and clustered by brand, so a query for one day or one brand reads only that part.",
+        "ownership": "Ownership",
+        "verified": "Verified",
+        "notVerified": "Not verified",
+        "verifiedBy": "by the label <mono>{label}</mono>"
       },
       "files": {
         "title": "Files",
+        "titleBq": "Loads",
         "tip1": "Every file written in the last 30 days, per day and brand.",
         "tip2": "The files stay in your bucket for as long as you keep them; Ansvisor never deletes them.",
         "tip3": "A day that failed is written again on the next run, up to 7 days back.",
+        "tipBq1": "Every day loaded in the last 30 days, per day and brand.",
+        "tipBq2": "The tables stay in your dataset for as long as you keep them; Ansvisor never deletes them.",
+        "tipBq3": "A day that failed is loaded again on the next run, up to 7 days back.",
         "allBrands": "All brands",
         "brandFilter": "Brand",
         "brand": "Brand",
@@ -22854,30 +22891,46 @@
         "copyPath": "Copy the file's path",
         "copied": "Path copied",
         "retry": "Write again",
+        "retryBq": "Load again",
         "showOlder": "Show older days",
         "last30": "Last 30 days",
-        "none": "No files yet. The first ones are written after the next daily tracking."
+        "none": "No files yet. The first ones are written after the next daily tracking.",
+        "noneBq": "No loads yet. The first day is loaded after the next daily tracking.",
+        "rows": "Rows",
+        "loaded": "loaded {time}",
+        "notLoaded": "not loaded",
+        "statusLoaded": "Loaded",
+        "statusLoading": "Loading…",
+        "copyQuery": "Copy a query for this day",
+        "queryCopied": "Query copied"
       },
       "footer": {
         "pause": "Pause",
         "resume": "Start again",
         "disconnect": "Disconnect",
         "note": "Disconnecting stops new files. Files in your bucket stay.",
+        "noteBq": "Disconnecting stops new loads. Your tables stay.",
         "confirmTitle": "Disconnect the warehouse export?",
         "confirmBody": "No new files are written. The files already in your bucket stay there.",
+        "confirmBodyBq": "No new days are loaded. The tables already in your dataset stay there.",
         "confirm": "Disconnect",
         "cancel": "Cancel"
       },
       "dialog": {
         "titleNew": "Send your data to your bucket",
+        "titleNewBq": "Send your data to BigQuery",
         "titleEdit": "Edit your bucket export",
+        "titleEditBq": "Edit your BigQuery export",
         "description": "Each brand's day lands in your bucket every morning as a file.",
+        "descriptionBq": "Each brand's day is loaded into two tables in your dataset every morning.",
         "step1": "Where should the files go?",
+        "step1Bq": "Where should the data go?",
         "s3": "Amazon S3",
         "s3Hint": "For Snowflake, Redshift, Databricks",
         "gcs": "Google Cloud Storage",
         "gcsHint": "For BigQuery, Snowflake, Databricks",
         "step2": "Let Ansvisor add files",
+        "step2Bq": "Let Ansvisor load tables",
         "s3Tip1": "We never ask for an access key.",
         "s3Tip2": "You create a role in your AWS account that only our account can use, and only with the External ID shown here.",
         "s3Tip3": "Delete the role and we lose access at once.",
@@ -22918,17 +22971,40 @@
         "picked": "{count, plural, one {# brand picked} other {# brands picked}}",
         "backfill": "Also send the last 30 days",
         "backfillTip": "The days already tracked are written once, within the next hour, so your warehouse starts with history.",
+        "backfillTipBq": "The days already tracked are loaded once, within the next hour, so your tables start with history.",
         "testIdle": "Send a test file first to check the access.",
         "testRunning": "Writing a small test file…",
         "testOk": "Test file written to {url}",
         "sendTest": "Send test file",
         "cancel": "Cancel",
         "save": "Save",
-        "start": "Start daily export"
+        "start": "Start daily export",
+        "bigquery": "Google BigQuery",
+        "bigqueryHint": "Straight into tables, no bucket",
+        "bqTip1": "We never ask for a key file.",
+        "bqTip2": "You give our service account BigQuery Data Editor on this one dataset only.",
+        "bqTip3": "Before each load we check the dataset's label holds this workspace's id, so no other workspace can write to it.",
+        "bqTip4": "Remove the role and we lose access at once.",
+        "project": "Project ID",
+        "dataset": "Dataset ID",
+        "bqTablesHint": "Tables go to <mono>{answers}</mono> and <mono>{summary}</mono>.",
+        "bqStep1": "Create a dataset in your Google Cloud project: in <b>BigQuery › Studio</b>, open the menu next to <b>{project}</b> and pick <b>Create dataset</b>. Any location works.",
+        "bqStep1Project": "your project",
+        "bqStep2": "Open the dataset's <b>Details › Edit details</b> and add the label <b>{label}</b> with this workspace's id as its value:",
+        "bqStep2Why": "Only the dataset's owner can add labels, so this proves the dataset is yours and no other workspace can write to it.",
+        "bqStep3": "Open <b>Share › Manage permissions › Add principal</b>, paste our service account and give it the role <b>BigQuery Data Editor</b> on this dataset. Nothing else: no key or password is shared.",
+        "bqCli": "Prefer the command line?",
+        "bqCliBody": "Add the label with the bq tool:",
+        "checkDataset": "Check dataset",
+        "checkIdle": "Check the dataset first to see the access works.",
+        "checkRunning": "Checking the dataset…",
+        "checkOk": "<b>Dataset ready</b> — tables answers and summary created in <mono>{dataset}</mono>.",
+        "openBigQuery": "Open in BigQuery"
       },
       "pastDay": {
         "title": "Write a past day",
         "description": "The day's files are written again, within the last 30 days.",
+        "descriptionBq": "The day is loaded again, within the last 30 days. Its rows are replaced, never doubled.",
         "day": "Day",
         "brand": "Brand",
         "allBrands": "All brands",
@@ -22946,8 +23022,10 @@
         "disconnected": "Warehouse export disconnected",
         "retrying": "Trying again now",
         "queued": "{count, plural, one {# file is} other {# files are}} written in the next few minutes",
+        "queuedBq": "{count, plural, one {# brand's day is} other {# brands' days are}} loaded in the next few minutes",
         "testOk": "Test file written to {url}",
-        "failed": "Something went wrong. Try again in a moment."
+        "failed": "Something went wrong. Try again in a moment.",
+        "checkOk": "Dataset ready: {dataset}"
       }
     },
     "accountExport": {
@@ -25407,7 +25485,7 @@
         "indexnow": "Tells search engines when a page goes live.",
         "slack": "Daily Pulse and alerts in a Slack channel.",
         "hubspot": "Contacts, deals and revenue from AI answers.",
-        "warehouse-export": "Your AI visibility data in your own S3 or GCS bucket every morning."
+        "warehouse-export": "Every morning, each brand's day in your own S3 or GCS bucket, or straight into BigQuery."
       },
       "builtIn": {
         "title": "Built in",
