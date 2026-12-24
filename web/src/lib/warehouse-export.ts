@@ -191,7 +191,10 @@ export function warehouseFileKey(c: {
 /** The S3 permission policy the customer adds: add files under the folder only. */
 export function warehouseS3Policy(bucket: string, prefix: string): string {
   const resource = `arn:aws:s3:::${bucket || WAREHOUSE_BUCKET_PLACEHOLDER}/${prefix ? `${prefix}/` : ''}*`;
-  return JSON.stringify({ Effect: 'Allow', Action: 's3:PutObject', Resource: resource });
+  return JSON.stringify({
+    Version: '2012-10-17',
+    Statement: [{ Effect: 'Allow', Action: 's3:PutObject', Resource: resource }],
+  });
 }
 
 const BUCKET = /^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$/;
