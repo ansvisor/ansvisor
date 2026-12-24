@@ -19358,13 +19358,6 @@
     },
     "header": {
       "title": "Prompts",
-      "summary": {
-        "tracked": "{count, plural, other {# gevolgd}}",
-        "pausedBrand": "{count, plural, one {# Prompt} other {# Prompts}} · tracking gepauzeerd",
-        "locationsLeft": "{count, plural, =0 {Niets meer over in uw abonnement} other {Nog # over in uw abonnement}}",
-        "locationsLeftLabel": "Wat er over is in uw abonnement",
-        "locationsLeftTip": "Hoeveel prompts uw abonnement nog kan volgen. Elke prompt telt één keer voor elke locatie die hij volgt. Gepauzeerde prompts tellen niet mee."
-      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",

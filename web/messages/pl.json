@@ -19352,13 +19352,6 @@
     },
     "header": {
       "title": "Prompts",
-      "summary": {
-        "tracked": "Śledzone: {count, number}",
-        "pausedBrand": "Prompty: {count, number} · śledzenie wstrzymane",
-        "locationsLeft": "{count, plural, =0 {W Twoim planie nie ma już miejsca} one {W Twoim planie zostało: #} few {W Twoim planie zostało: #} many {W Twoim planie zostało: #} other {W Twoim planie zostało: #}}",
-        "locationsLeftLabel": "Co zostało w Twoim planie",
-        "locationsLeftTip": "Ile jeszcze promptów może śledzić Twój plan. Każdy prompt liczy się raz dla każdej lokalizacji, którą śledzi. Wstrzymane prompty się nie liczą."
-      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",

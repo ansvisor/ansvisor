@@ -19367,13 +19367,6 @@
     },
     "header": {
       "title": "Prompts",
-      "summary": {
-        "tracked": "{count, plural, one {# monitorato} other {# monitorati}}",
-        "pausedBrand": "{count, plural, other {# Prompt}} · monitoraggio in pausa",
-        "locationsLeft": "{count, plural, =0 {Nessun posto rimasto nel piano} one {# rimasto nel piano} other {# rimasti nel piano}}",
-        "locationsLeftLabel": "Cosa resta nel piano",
-        "locationsLeftTip": "Quanti prompt in più il piano può monitorare. Ogni prompt conta una volta per ogni posizione che monitora. I prompt in pausa non contano."
-      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",

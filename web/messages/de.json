@@ -19368,13 +19368,6 @@
     },
     "header": {
       "title": "Prompts",
-      "summary": {
-        "tracked": "{count, plural, other {# getrackt}}",
-        "pausedBrand": "{count, plural, one {# Prompt} other {# Prompts}} · Tracking pausiert",
-        "locationsLeft": "{count, plural, =0 {Nichts mehr in Ihrem Tarif frei} other {# in Ihrem Tarif frei}}",
-        "locationsLeftLabel": "Was in Ihrem Tarif frei ist",
-        "locationsLeftTip": "Wie viele Prompts Ihr Tarif noch verfolgen kann. Jeder Prompt zählt einmal für jeden Standort, den er verfolgt. Pausierte Prompts zählen nicht."
-      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query Fan-out",

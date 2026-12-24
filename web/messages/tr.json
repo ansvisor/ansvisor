@@ -19432,13 +19432,6 @@
     },
     "header": {
       "title": "Prompts",
-      "summary": {
-        "tracked": "{count, plural, other {# takip ediliyor}}",
-        "pausedBrand": "{count, plural, other {# Prompt}} · takip duraklatıldı",
-        "locationsLeft": "{count, plural, =0 {Planınızda yer kalmadı} other {Planınızda # yer kaldı}}",
-        "locationsLeftLabel": "Planınızda kalan yer",
-        "locationsLeftTip": "Planınızın daha kaç prompt izleyebileceği. Her prompt, izlediği her konum için bir kez sayılır. Duraklatılan promptlar sayılmaz."
-      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Sorgu Fan-out",

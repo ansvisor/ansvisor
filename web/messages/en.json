@@ -19238,13 +19238,6 @@
     },
     "header": {
       "title": "Prompts",
-      "summary": {
-        "tracked": "{count, plural, other {# tracked}}",
-        "pausedBrand": "{count, plural, one {# prompt} other {# prompts}} · tracking paused",
-        "locationsLeft": "{count, plural, =0 {None left on your plan} other {# left on your plan}}",
-        "locationsLeftLabel": "What's left on your plan",
-        "locationsLeftTip": "How many more prompts your plan can track. Each prompt counts once for every location it tracks. Paused prompts don't count."
-      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query Fan-out",

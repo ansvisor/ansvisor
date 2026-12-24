@@ -19306,13 +19306,6 @@
     },
     "header": {
       "title": "Prompts",
-      "summary": {
-        "tracked": "{count, plural, other {已跟踪 # 个}}",
-        "pausedBrand": "{count, plural, other {# 个 Prompt}} · 追踪已暂停",
-        "locationsLeft": "{count, plural, =0 {套餐已无剩余名额} other {套餐还剩 # 个名额}}",
-        "locationsLeftLabel": "套餐剩余名额",
-        "locationsLeftTip": "您的套餐还能监测多少个 Prompt。每个 Prompt 按其监测的每个位置各计一次。已暂停的 Prompt 不计入。"
-      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "查询 fan-out",
