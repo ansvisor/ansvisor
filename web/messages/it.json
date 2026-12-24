@@ -18965,8 +18965,15 @@
           "done": "Fatto"
         }
       },
+      "chatGptFanout": {
+        "badge": "Fan-out di ChatGPT",
+        "filter": "Fan-out di ChatGPT",
+        "tooltip": "ChatGPT ha cercato “{query}” in {count, plural, one {# delle tue risposte monitorate} other {# delle tue risposte monitorate}} negli ultimi 30 giorni. Arriva come ChatGPT l’ha cercata.",
+        "searchedIn": "{count, plural, one {Cercato in # risposta} other {Cercato in # risposte}}",
+        "reason": "{more, plural, =0 {Cercato per “{prompt}”} one {Cercato per “{prompt}” e # altro prompt} other {Cercato per “{prompt}” e altri # prompt}}"
+      },
       "chatGptFollowUp": {
-        "badge": "Domanda di follow-up di ChatGPT",
+        "badge": "Domande di follow-up di ChatGPT",
         "filter": "Domande di follow-up di ChatGPT",
         "tooltip": "ChatGPT ha suggerito «{question}» dopo {count, plural, one {# delle tue risposte monitorate} other {# delle tue risposte monitorate}} negli ultimi 30 giorni. Ansvisor l’ha scritta come un prompt da monitorare."
       },
@@ -19160,7 +19167,39 @@
         "pickedCount": "Elementi scelti ({count})",
         "pickedHint": "Scegli categorie o prodotti",
         "pickedHintPages": "Scegli pagine del tuo sito",
-        "noCatalog": "Il tuo catalogo non ha ancora nulla da cui scrivere suggerimenti."
+        "noCatalog": "Il tuo catalogo non ha ancora nulla da cui scrivere suggerimenti.",
+        "aboutLabel": "Informazioni sulle fonti",
+        "dataHint": "Search Console, Google Analytics, fan-out di ChatGPT o domande di follow-up di ChatGPT: un elenco solo da quella fonte.",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "Fan-out di ChatGPT",
+        "follow_up": "Follow-up di ChatGPT",
+        "new": "Nuovo",
+        "notConnected": "Non collegato",
+        "noneYet": "Ancora nessuno",
+        "whyNotConnected": {
+          "gsc": "Collega Search Console e associa una proprietà in Impostazioni › Integrazioni per ricevere suggerimenti dalle sue query.",
+          "ga": "Collega Google Analytics e associa una proprietà in Impostazioni › Integrazioni per ricevere suggerimenti dalle tue pagine."
+        },
+        "whyNone": {
+          "gsc": "Ogni query di Search Console è già coperta dai tuoi prompt o dai suggerimenti in attesa.",
+          "ga": "Non resta ancora nessuna pagina con ricavi, conversioni o visite IA da cui suggerire.",
+          "fanout": "Non resta nessuna ricerca fatta da ChatGPT per i tuoi prompt negli ultimi 30 giorni: le altre sono monitorate, in attesa o scartate.",
+          "follow_up": "Non resta nessuna domanda suggerita da ChatGPT dopo almeno due tue risposte negli ultimi 30 giorni."
+        },
+        "counts": {
+          "gsc": "{count, plural, one {# query} other {# query}}",
+          "ga": "{count, plural, one {# pagina} other {# pagine}}",
+          "fanout": "{count, plural, one {# ricerca} other {# ricerche}}",
+          "follow_up": "{count, plural, one {# domanda} other {# domande}}"
+        },
+        "fanoutTitle": "Come devono arrivare?",
+        "fanoutAboutLabel": "Informazioni sui fan-out di ChatGPT",
+        "fanoutAbout": "Ricerche web fatte da ChatGPT rispondendo ai tuoi prompt monitorati negli ultimi 30 giorni, le più cercate prima. Arrivano come ChatGPT le ha cercate, senza IA.",
+        "asSearched": "Come le ha cercate ChatGPT",
+        "asSearchedHint": "Le più cercate prima, senza anno",
+        "fanoutSkips": "Salta i prompt monitorati, i suggerimenti in attesa o scartati e i quasi duplicati.",
+        "noSourceData": "Quella fonte non ha ancora nulla di nuovo da suggerire."
       },
       "picks": {
         "title": "Scegli da dove vengono i suggerimenti",

@@ -18950,8 +18950,15 @@
           "done": "Gotowe"
         }
       },
+      "chatGptFanout": {
+        "badge": "Fan-outy ChatGPT",
+        "filter": "Fan-outy ChatGPT",
+        "tooltip": "ChatGPT szukał „{query}” w {count, plural, one {# z Twoich śledzonych odpowiedzi} other {# z Twoich śledzonych odpowiedzi}} w ostatnich 30 dniach. Pojawia się tak, jak szukał ChatGPT.",
+        "searchedIn": "{count, plural, one {Wyszukiwane w # odpowiedzi} other {Wyszukiwane w # odpowiedziach}}",
+        "reason": "{more, plural, =0 {Wyszukiwane dla „{prompt}”} other {Wyszukiwane dla „{prompt}” i # innych promptów}}"
+      },
       "chatGptFollowUp": {
-        "badge": "Pytanie uzupełniające ChatGPT",
+        "badge": "Pytania uzupełniające ChatGPT",
         "filter": "Pytania uzupełniające ChatGPT",
         "tooltip": "ChatGPT zaproponował „{question}” po {count} z Twoich śledzonych odpowiedzi w ciągu ostatnich 30 dni. Ansvisor zapisał to jako prompt, który możesz śledzić."
       },
@@ -19145,7 +19152,39 @@
         "pickedCount": "Wybrane elementy ({count})",
         "pickedHint": "Wybierz kategorie lub produkty",
         "pickedHintPages": "Wybierz strony swojej witryny",
-        "noCatalog": "Twój katalog nie ma jeszcze z czego pisać sugestii."
+        "noCatalog": "Twój katalog nie ma jeszcze z czego pisać sugestii.",
+        "aboutLabel": "O źródłach",
+        "dataHint": "Search Console, Google Analytics, fan-outy ChatGPT lub pytania uzupełniające ChatGPT: lista tylko z tego źródła.",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "Fan-outy ChatGPT",
+        "follow_up": "Pytania uzupełniające ChatGPT",
+        "new": "Nowe",
+        "notConnected": "Niepołączone",
+        "noneYet": "Jeszcze brak",
+        "whyNotConnected": {
+          "gsc": "Połącz Search Console i przypisz usługę w Ustawienia › Integracje, aby dostawać sugestie z jej zapytań.",
+          "ga": "Połącz Google Analytics i przypisz usługę w Ustawienia › Integracje, aby dostawać sugestie z Twoich stron."
+        },
+        "whyNone": {
+          "gsc": "Każde zapytanie z Search Console jest już objęte Twoimi promptami lub oczekującymi sugestiami.",
+          "ga": "Nie została jeszcze żadna strona z przychodem, konwersjami lub wizytami z AI.",
+          "fanout": "Nie zostało żadne wyszukiwanie ChatGPT dla Twoich promptów z ostatnich 30 dni: reszta jest śledzona, czeka lub odrzucona.",
+          "follow_up": "Nie zostało żadne pytanie, które ChatGPT zaproponował po co najmniej dwóch Twoich odpowiedziach w ostatnich 30 dniach."
+        },
+        "counts": {
+          "gsc": "{count, plural, one {# zapytanie} few {# zapytania} many {# zapytań} other {# zapytania}}",
+          "ga": "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}",
+          "fanout": "{count, plural, one {# wyszukiwanie} few {# wyszukiwania} many {# wyszukiwań} other {# wyszukiwania}}",
+          "follow_up": "{count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}"
+        },
+        "fanoutTitle": "Jak mają się pojawić?",
+        "fanoutAboutLabel": "O fan-outach ChatGPT",
+        "fanoutAbout": "Wyszukiwania w sieci, które ChatGPT wykonał, odpowiadając na Twoje śledzone prompty w ostatnich 30 dniach, najczęstsze najpierw. Pojawiają się tak, jak ChatGPT szukał, bez AI.",
+        "asSearched": "Tak, jak szukał ChatGPT",
+        "asSearchedHint": "Najczęstsze najpierw, bez roku",
+        "fanoutSkips": "Pomija śledzone prompty, oczekujące lub odrzucone sugestie i niemal duplikaty.",
+        "noSourceData": "To źródło nie ma jeszcze nic nowego do zasugerowania."
       },
       "picks": {
         "title": "Wybierz, skąd pochodzą sugestie",

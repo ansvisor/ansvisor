@@ -18828,8 +18828,15 @@
           "done": "Done"
         }
       },
+      "chatGptFanout": {
+        "badge": "ChatGPT fan-outs",
+        "filter": "ChatGPT fan-outs",
+        "tooltip": "ChatGPT searched “{query}” in {count, plural, one {# of your tracked answers} other {# of your tracked answers}} in the last 30 days. It comes in as ChatGPT searched it.",
+        "searchedIn": "{count, plural, one {Searched in # answer} other {Searched in # answers}}",
+        "reason": "{more, plural, =0 {Searched for “{prompt}”} one {Searched for “{prompt}” and # more prompt} other {Searched for “{prompt}” and # more prompts}}"
+      },
       "chatGptFollowUp": {
-        "badge": "ChatGPT follow-up",
+        "badge": "ChatGPT follow-ups",
         "filter": "ChatGPT follow-ups",
         "tooltip": "ChatGPT suggested “{question}” after {count, plural, one {# of your tracked answers} other {# of your tracked answers}} in the last 30 days. Ansvisor wrote it as a prompt you can track."
       },
@@ -19023,7 +19030,39 @@
         "pickedCount": "Picked items ({count})",
         "pickedHint": "Pick categories or products",
         "pickedHintPages": "Pick pages of your site",
-        "noCatalog": "Your catalog has nothing to write suggestions from yet."
+        "noCatalog": "Your catalog has nothing to write suggestions from yet.",
+        "aboutLabel": "About sources",
+        "dataHint": "Search Console, Google Analytics, ChatGPT fan-outs or ChatGPT follow-ups: a list from that source alone.",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "ChatGPT fan-outs",
+        "follow_up": "ChatGPT follow-ups",
+        "new": "New",
+        "notConnected": "Not connected",
+        "noneYet": "None yet",
+        "whyNotConnected": {
+          "gsc": "Connect Search Console and map a property in Settings › Integrations to get suggestions from its queries.",
+          "ga": "Connect Google Analytics and map a property in Settings › Integrations to get suggestions from your pages."
+        },
+        "whyNone": {
+          "gsc": "Every Search Console query is already covered by your prompts or waiting suggestions.",
+          "ga": "No page with revenue, conversions or AI visits is left to suggest from yet.",
+          "fanout": "No search ChatGPT ran for your prompts in the last 30 days is left: the rest are tracked, waiting or dismissed.",
+          "follow_up": "No question ChatGPT suggested after at least two of your answers in the last 30 days is left."
+        },
+        "counts": {
+          "gsc": "{count, plural, one {# query} other {# queries}}",
+          "ga": "{count, plural, one {# page} other {# pages}}",
+          "fanout": "{count, plural, one {# search} other {# searches}}",
+          "follow_up": "{count, plural, one {# question} other {# questions}}"
+        },
+        "fanoutTitle": "How should they come in?",
+        "fanoutAboutLabel": "About ChatGPT fan-outs",
+        "fanoutAbout": "Web searches ChatGPT ran while answering your tracked prompts in the last 30 days, most searched first. They come in as ChatGPT searched them, so no AI is used.",
+        "asSearched": "As ChatGPT searched them",
+        "asSearchedHint": "Most searched first, without a year",
+        "fanoutSkips": "Skips prompts you track, suggestions waiting or dismissed, and near-duplicates.",
+        "noSourceData": "That source has nothing new to suggest yet."
       },
       "picks": {
         "title": "Pick what suggestions come from",

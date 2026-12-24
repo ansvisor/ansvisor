@@ -18956,8 +18956,15 @@
           "done": "Gereed"
         }
       },
+      "chatGptFanout": {
+        "badge": "ChatGPT-fan-outs",
+        "filter": "ChatGPT-fan-outs",
+        "tooltip": "ChatGPT zocht de afgelopen 30 dagen naar “{query}” in {count, plural, one {# van je gevolgde antwoorden} other {# van je gevolgde antwoorden}}. Het komt binnen zoals ChatGPT zocht.",
+        "searchedIn": "{count, plural, one {Gezocht in # antwoord} other {Gezocht in # antwoorden}}",
+        "reason": "{more, plural, =0 {Gezocht voor “{prompt}”} one {Gezocht voor “{prompt}” en # andere prompt} other {Gezocht voor “{prompt}” en # andere prompts}}"
+      },
       "chatGptFollowUp": {
-        "badge": "ChatGPT-vervolgvraag",
+        "badge": "ChatGPT-vervolgvragen",
         "filter": "ChatGPT-vervolgvragen",
         "tooltip": "ChatGPT stelde „{question}” voor na {count, plural, one {# van je gevolgde antwoorden} other {# van je gevolgde antwoorden}} in de afgelopen 30 dagen. Ansvisor schreef het als een prompt die je kunt volgen."
       },
@@ -19151,7 +19158,39 @@
         "pickedCount": "Gekozen items ({count})",
         "pickedHint": "Kies categorieën of producten",
         "pickedHintPages": "Kies pagina's van je site",
-        "noCatalog": "Je catalogus heeft nog niets om suggesties uit te schrijven."
+        "noCatalog": "Je catalogus heeft nog niets om suggesties uit te schrijven.",
+        "aboutLabel": "Over bronnen",
+        "dataHint": "Search Console, Google Analytics, ChatGPT-fan-outs of ChatGPT-vervolgvragen: een lijst uit alleen die bron.",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "ChatGPT-fan-outs",
+        "follow_up": "ChatGPT-vervolgvragen",
+        "new": "Nieuw",
+        "notConnected": "Niet verbonden",
+        "noneYet": "Nog geen",
+        "whyNotConnected": {
+          "gsc": "Verbind Search Console en koppel een property in Instellingen › Integraties om suggesties uit de zoekopdrachten te krijgen.",
+          "ga": "Verbind Google Analytics en koppel een property in Instellingen › Integraties om suggesties uit je pagina's te krijgen."
+        },
+        "whyNone": {
+          "gsc": "Elke Search Console-zoekopdracht wordt al gedekt door je prompts of wachtende suggesties.",
+          "ga": "Er is nog geen pagina met omzet, conversies of AI-bezoeken over om uit te suggereren.",
+          "fanout": "Er is geen zoekopdracht over die ChatGPT de afgelopen 30 dagen voor je prompts uitvoerde: de rest wordt gevolgd, wacht of is verworpen.",
+          "follow_up": "Er is geen vraag over die ChatGPT de afgelopen 30 dagen na minstens twee van je antwoorden voorstelde."
+        },
+        "counts": {
+          "gsc": "{count, plural, one {# zoekopdracht} other {# zoekopdrachten}}",
+          "ga": "{count, plural, one {# pagina} other {# pagina's}}",
+          "fanout": "{count, plural, one {# zoekopdracht} other {# zoekopdrachten}}",
+          "follow_up": "{count, plural, one {# vraag} other {# vragen}}"
+        },
+        "fanoutTitle": "Hoe moeten ze binnenkomen?",
+        "fanoutAboutLabel": "Over ChatGPT-fan-outs",
+        "fanoutAbout": "Webzoekopdrachten die ChatGPT de afgelopen 30 dagen uitvoerde bij het beantwoorden van je gevolgde prompts, de meest gezochte eerst. Ze komen binnen zoals ChatGPT zocht, zonder AI.",
+        "asSearched": "Zoals ChatGPT ze zocht",
+        "asSearchedHint": "Meest gezocht eerst, zonder jaartal",
+        "fanoutSkips": "Slaat gevolgde prompts, wachtende of verworpen suggesties en bijna-duplicaten over.",
+        "noSourceData": "Die bron heeft nog niets nieuws om voor te stellen."
       },
       "picks": {
         "title": "Kies waar suggesties vandaan komen",

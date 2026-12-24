@@ -37,6 +37,8 @@ import {
   Check,
   Layers,
   FileUp,
+  ScanSearch,
+  type LucideIcon,
 } from 'lucide-react';
 import { Filter, Languages } from 'lucide-react';
 import { CollapsedSearch } from '@/components/ui/collapsed-search';
@@ -73,6 +75,7 @@ import {
   getPromptSuggestions,
   readAllPromptSuggestions,
   refreshPromptSuggestions,
+  getSuggestionSourceCounts,
   topUpPromptSuggestions,
   acceptSuggestion,
   dismissSuggestion,
@@ -87,10 +90,12 @@ import { SearchSelect } from '@/components/dashboard/search-select';
 import { useBrandStore } from '@/stores/use-brand-store';
 import {
   businessHubSourceData,
+  chatGptFanoutSourceData,
   chatGptFollowUpSourceData,
   catalogProductSourceData,
   catalogSourceData,
   fromBusinessHub,
+  fromChatGptFanouts,
   fromChatGptFollowUps,
   fromCatalog,
   fromKeywordImport,
@@ -113,8 +118,13 @@ import {
 } from '@/lib/prompts/suggestion-counts';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import {
+  DATA_SOURCES,
   NO_CATALOG,
+  NO_SOURCE_DATA,
+  dataSourceCount,
   suggestionFrom,
+  type DataSource,
+  type DataSourceCounts,
   type SuggestionFrom,
   type SuggestionPicks,
   type SuggestionSource,
@@ -274,6 +284,7 @@ function SourceBadges({
   const tCatalog = useTranslations('prompts.suggestions.catalog');
   const tHub = useTranslations('prompts.suggestions.businessHub');
   const tFollowUp = useTranslations('prompts.suggestions.chatGptFollowUp');
+  const tFanout = useTranslations('prompts.suggestions.chatGptFanout');
   const tKeywords = useTranslations('prompts.suggestions.keywordImport');
   const tSource = useTranslations('prompts.suggestions.sources');
   const format = useFormatter();
@@ -296,6 +307,7 @@ function SourceBadges({
   const gsc = gscSourceData(suggestion);
   const ga = gaSourceData(suggestion);
   const followUp = chatGptFollowUpSourceData(suggestion);
+  const fanout = chatGptFanoutSourceData(suggestion);
   const keywordGroup = keywordImportSourceData(suggestion);
   const catalog = catalogSourceData(suggestion);
   const product = catalogProductSourceData(suggestion);
@@ -383,6 +395,17 @@ function SourceBadges({
           </Badge>
         </HoverTip>
       )}
+      {fanout && (
+        <HoverTip content={tFanout('tooltip', { query: fanout.query, count: fanout.answers })}>
+          <Badge
+            variant="outline"
+            className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.chatGptFollowUp)}
+          >
+            <ScanSearch className={cn('h-3.5 w-3.5', LABEL_ICON.chatGptFollowUp)} />
+            {tFanout('badge')}
+          </Badge>
+        </HoverTip>
+      )}
       {keywordGroup && (
         <HoverTip
           content={tKeywords('tooltip', {
@@ -408,15 +431,32 @@ function SourceBadges({
           </Badge>
         </HoverTip>
       )}
-      <HoverTip content={tSource('agentsTip')}>
-        <Badge variant="outline" className="gap-1.5 bg-card text-xs font-normal">
-          <Shield className="h-3.5 w-3.5 text-muted-foreground" />
-          Ansvisor Agents
-        </Badge>
-      </HoverTip>
+      {/* A fan-out search comes in as ChatGPT ran it: no Ansvisor wording. */}
+      {!fanout && (
+        <HoverTip content={tSource('agentsTip')}>
+          <Badge variant="outline" className="gap-1.5 bg-card text-xs font-normal">
+            <Shield className="h-3.5 w-3.5 text-muted-foreground" />
+            Ansvisor Agents
+          </Badge>
+        </HoverTip>
+      )}
     </div>
   );
 }
+
+/** Each data source's icon in Find New Prompts' source menu, in its label's colour. */
+const DATA_SOURCE_ICONS: Record<DataSource, LucideIcon> = {
+  gsc: SearchCheck,
+  ga: BarChart3,
+  fanout: ScanSearch,
+  follow_up: MessageCircleQuestion,
+};
+const DATA_SOURCE_ICON_TONE: Record<DataSource, string> = {
+  gsc: LABEL_ICON.searchConsole,
+  ga: LABEL_ICON.analytics,
+  fanout: LABEL_ICON.chatGptFollowUp,
+  follow_up: LABEL_ICON.chatGptFollowUp,
+};
 
 type SourceFilter = SuggestionSourceFilter;
 const SOURCE_FILTERS = SUGGESTION_SOURCE_FILTERS;
@@ -425,7 +465,7 @@ const SOURCE_FILTERS = SUGGESTION_SOURCE_FILTERS;
 // Hub's and ChatGPT follow-ups' have their own (catalog.filter,
 // businessHub.filter, chatGptFollowUp.filter).
 const SOURCE_FILTER_LABELS: Record<
-  Exclude<SourceFilter, 'shopping' | 'business_hub' | 'chatgpt' | 'keyword_import'>,
+  Exclude<SourceFilter, 'shopping' | 'business_hub' | 'fanout' | 'chatgpt' | 'keyword_import'>,
   string
 > = {
   all: 'filters.all',
@@ -562,6 +602,23 @@ export function SuggestionsCard({
     pages: [],
   });
   const [picking, setPicking] = useState(false);
+  // How many candidates each data source has, read when the menu first opens
+  // for the brand and again after a new list (owner, 2026-12-24).
+  const [sourceCounts, setSourceCounts] = useState<DataSourceCounts | null>(null);
+  const countsRead = useRef<string | null>(null);
+  const readSourceCounts = () => {
+    if (countsRead.current === brandId) return;
+    countsRead.current = brandId;
+    void getSuggestionSourceCounts(brandId).then((counts) => {
+      if (countsRead.current === brandId) setSourceCounts(counts);
+    });
+  };
+  useEffect(() => {
+    countsRead.current = null;
+    setSourceCounts(null);
+    // A data source picked for another brand may have nothing here.
+    setListSource((prev) => (DATA_SOURCES.includes(prev as DataSource) ? 'all' : prev));
+  }, [brandId]);
   const pickedCount = picks.categories.length + picks.products.length + picks.pages.length;
   // The list kept from the last visit, if any, is on screen from the first paint.
   const [keptAtOpen] = useState(() =>
@@ -792,6 +849,8 @@ export function SuggestionsCard({
           toast.error(t('listFull', { max: MAX_WAITING_SUGGESTIONS }));
         } else if (fresh.failure === NO_CATALOG) {
           toast.error(t('from.noCatalog'));
+        } else if (fresh.failure === NO_SOURCE_DATA) {
+          toast.error(t('from.noSourceData'));
         } else failureToast(fresh.failure);
         return;
       }
@@ -800,6 +859,8 @@ export function SuggestionsCard({
       const added = fresh.suggestions.filter((s) => !before.has(s.id)).length;
       const earlier = fresh.suggestions.length - added;
       setSuggestions(fresh.suggestions);
+      // The sources' counts change with every list: read again at the next open.
+      countsRead.current = null;
       if (!first && stage) writeLastSuggestionStage(brandId, stage);
       // A new list starts on every stage: the one narrowed to may have none now.
       setStageFilter('all');
@@ -920,22 +981,26 @@ export function SuggestionsCard({
       ? sourceFilter === 'shopping' || suggestions.some(fromCatalog)
       : key === 'business_hub'
         ? sourceFilter === 'business_hub' || suggestions.some(fromBusinessHub)
-        : key === 'chatgpt'
-          ? sourceFilter === 'chatgpt' || suggestions.some(fromChatGptFollowUps)
-          : key === 'keyword_import'
-            ? sourceFilter === 'keyword_import' || suggestions.some(fromKeywordImport)
-            : true,
+        : key === 'fanout'
+          ? sourceFilter === 'fanout' || suggestions.some(fromChatGptFanouts)
+          : key === 'chatgpt'
+            ? sourceFilter === 'chatgpt' || suggestions.some(fromChatGptFollowUps)
+            : key === 'keyword_import'
+              ? sourceFilter === 'keyword_import' || suggestions.some(fromKeywordImport)
+              : true,
   );
   const filterLabel = (key: SourceFilter) =>
     key === 'shopping'
       ? t('catalog.filter')
       : key === 'business_hub'
         ? t('businessHub.filter')
-        : key === 'chatgpt'
-          ? t('chatGptFollowUp.filter')
-          : key === 'keyword_import'
-            ? t('keywordImport.filter')
-            : t(SOURCE_FILTER_LABELS[key]);
+        : key === 'fanout'
+          ? t('chatGptFanout.filter')
+          : key === 'chatgpt'
+            ? t('chatGptFollowUp.filter')
+            : key === 'keyword_import'
+              ? t('keywordImport.filter')
+              : t(SOURCE_FILTER_LABELS[key]);
 
   // Export CSV in the page's header: every open suggestion of the brand, read
   // anew past the list's own read, under the filters shown now (source, stage,
@@ -973,6 +1038,24 @@ export function SuggestionsCard({
   const pickTabs: PickTab[] = [
     ...(catalogReady ? (['categories', 'products'] as const) : []),
     ...(pagesReady ? (['pages'] as const) : []),
+  ];
+  // Whether a data source can write a list: Search Console and Analytics need
+  // connecting first; any source with nothing counted has nothing yet. Not
+  // counted yet (or unreadable), it is offered and the API says.
+  const dataSourceState = (source: DataSource): 'ready' | 'notConnected' | 'none' => {
+    if ((source === 'gsc' || source === 'ga') && sourceStates && !sourceStates[source].mapped) {
+      return 'notConnected';
+    }
+    return dataSourceCount(sourceCounts, source) === 0 ? 'none' : 'ready';
+  };
+  // The (i) beside Source: what each choice writes from.
+  const sourceAbout = [
+    `${t('from.all')}: ${t('from.allHint')}.`,
+    ...(catalogReady ? [`${t('from.catalog')}: ${t('from.catalogHint')}.`] : []),
+    t('from.dataHint'),
+    ...(pickTabs.length > 0
+      ? [`${t('from.picked')} ${catalogReady ? t('from.pickedHint') : t('from.pickedHintPages')}.`]
+      : []),
   ];
   const catalogLine =
     sourceStates?.catalog?.sellsOnline && sourceStates.catalog.synced && suggestions.length > 0
@@ -1298,7 +1381,7 @@ export function SuggestionsCard({
                   // suggestion tagged with its stage), then one stage alone, each
                   // with who asks it and an example. The (i) says what the
                   // stages are.
-                  <DropdownMenu>
+                  <DropdownMenu onOpenChange={(open) => open && readSourceCounts()}>
                     <DropdownMenuTrigger
                       disabled={refreshing}
                       render={
@@ -1318,7 +1401,7 @@ export function SuggestionsCard({
                       {refreshing ? t('generatingSuggestions') : t('newSuggestions')}
                       <ChevronDown className="h-3.5 w-3.5 opacity-70" />
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-80" data-slot="find-prompts-menu">
+                    <DropdownMenuContent align="end" className="w-96" data-slot="find-prompts-menu">
                       <div className="flex items-center gap-2 px-2 py-1.5 text-xs">
                         <span id="find-prompts-count" className="font-medium text-muted-foreground">
                           {t('count.label')}
@@ -1351,114 +1434,213 @@ export function SuggestionsCard({
                         />
                       </div>
                       <DropdownMenuSeparator />
-                      {pickTabs.length > 0 && (
-                        <>
-                          <DropdownMenuGroup data-slot="find-prompts-source">
-                            <DropdownMenuLabel className="text-xs text-muted-foreground">
-                              {t('from.label')}
-                            </DropdownMenuLabel>
-                            {(catalogReady
-                              ? (['all', 'catalog'] as const)
-                              : (['all'] as const)
-                            ).map((value) => (
-                              <DropdownMenuItem
-                                key={value}
-                                data-source={value}
-                                className="items-start py-1.5"
-                                // Picking where from leaves the menu open, for the stage.
-                                closeOnClick={false}
-                                onClick={() => setListSource(value)}
-                              >
-                                {value === 'all' ? (
-                                  <Layers className="mt-0.5 h-3.5 w-3.5" />
-                                ) : (
-                                  <ShoppingBag className="mt-0.5 h-3.5 w-3.5" />
-                                )}
-                                <span className="grid min-w-0 flex-1 gap-0.5">
-                                  <span className="text-[13px] font-medium">
-                                    {t(`from.${value}`)}
-                                  </span>
-                                  <span className="text-xs text-muted-foreground">
-                                    {t(`from.${value}Hint`)}
-                                  </span>
-                                </span>
-                                {listSource === value && <Check className="mt-0.5 h-3.5 w-3.5" />}
-                              </DropdownMenuItem>
-                            ))}
+                      <DropdownMenuGroup data-slot="find-prompts-source">
+                        <DropdownMenuLabel className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          {t('from.label')}
+                          <InfoTip label={t('from.aboutLabel')} text={sourceAbout} />
+                        </DropdownMenuLabel>
+                        {(catalogReady ? (['all', 'catalog'] as const) : (['all'] as const)).map(
+                          (value) => (
                             <DropdownMenuItem
-                              data-source="picked"
+                              key={value}
+                              data-source={value}
+                              className="py-1.5"
+                              // Picking where from leaves the menu open, for the stage.
+                              closeOnClick={false}
+                              onClick={() => setListSource(value)}
+                            >
+                              {value === 'all' ? (
+                                <Layers className="h-3.5 w-3.5" />
+                              ) : (
+                                <ShoppingBag className="h-3.5 w-3.5" />
+                              )}
+                              <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+                                {t(`from.${value}`)}
+                              </span>
+                              {listSource === value && <Check className="h-3.5 w-3.5" />}
+                            </DropdownMenuItem>
+                          ),
+                        )}
+                        {DATA_SOURCES.map((source) => {
+                          const state = dataSourceState(source);
+                          const Icon = DATA_SOURCE_ICONS[source];
+                          const name = (
+                            <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-medium">
+                              <span className="truncate">{t(`from.${source}`)}</span>
+                              {/* ChatGPT's searches are the new source (owner, 2026-12-24). */}
+                              {source === 'fanout' && (
+                                <Badge
+                                  variant="outline"
+                                  className={cn(
+                                    'h-4 px-1 text-[10.5px]',
+                                    LABEL_TONE.chatGptFollowUp,
+                                  )}
+                                >
+                                  {t('from.new')}
+                                </Badge>
+                              )}
+                            </span>
+                          );
+                          if (state !== 'ready') {
+                            // Not offered, with why behind the (i): a menu item
+                            // that can't be picked can't show its tip either.
+                            return (
+                              <div
+                                key={source}
+                                data-source={source}
+                                aria-disabled="true"
+                                className="flex items-center gap-1.5 rounded-md px-1.5 py-1.5 text-sm"
+                              >
+                                <span className="flex min-w-0 flex-1 items-center gap-1.5 opacity-50">
+                                  <Icon
+                                    className={cn('h-3.5 w-3.5', DATA_SOURCE_ICON_TONE[source])}
+                                  />
+                                  {name}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                  {t(
+                                    state === 'notConnected' ? 'from.notConnected' : 'from.noneYet',
+                                  )}
+                                </span>
+                                <InfoTip
+                                  label={t(`from.${source}`)}
+                                  text={
+                                    state === 'notConnected'
+                                      ? t(`from.whyNotConnected.${source as 'gsc' | 'ga'}`)
+                                      : t(`from.whyNone.${source}`)
+                                  }
+                                />
+                              </div>
+                            );
+                          }
+                          const n = dataSourceCount(sourceCounts, source);
+                          return (
+                            <DropdownMenuItem
+                              key={source}
+                              data-source={source}
+                              className="py-1.5"
+                              closeOnClick={false}
+                              onClick={() => setListSource(source)}
+                            >
+                              <Icon className={cn('h-3.5 w-3.5', DATA_SOURCE_ICON_TONE[source])} />
+                              {name}
+                              {n !== null && (
+                                <span className="ms-auto whitespace-nowrap ps-2 text-xs tabular-nums text-muted-foreground">
+                                  {t(`from.counts.${source}`, { count: n })}
+                                </span>
+                              )}
+                              {listSource === source && <Check className="h-3.5 w-3.5" />}
+                            </DropdownMenuItem>
+                          );
+                        })}
+                        {pickTabs.length > 0 && (
+                          <DropdownMenuItem
+                            data-source="picked"
+                            className="py-1.5"
+                            onClick={guard(() => setPicking(true), {
+                              action: tActions('suggestPrompts'),
+                            })}
+                          >
+                            <ListChecks className="h-3.5 w-3.5" />
+                            <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+                              {listSource === 'picked' && pickedCount > 0
+                                ? t('from.pickedCount', { count: pickedCount })
+                                : t('from.picked')}
+                            </span>
+                            {listSource === 'picked' && <Check className="h-3.5 w-3.5" />}
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuGroup>
+                      <DropdownMenuSeparator />
+                      {listSource === 'fanout' ? (
+                        // ChatGPT's searches come in as it ran them: no AI, so
+                        // no stage to write them for (owner, 2026-12-24).
+                        <DropdownMenuGroup data-slot="find-prompts-fanout">
+                          <DropdownMenuLabel className="flex items-center justify-between gap-2">
+                            {t('from.fanoutTitle')}
+                            <InfoTip
+                              label={t('from.fanoutAboutLabel')}
+                              text={t('from.fanoutAbout')}
+                            />
+                          </DropdownMenuLabel>
+                          <DropdownMenuItem
+                            data-action="suggestions.fanoutAsSearched"
+                            className="items-start py-1.5"
+                            onClick={guard(() => void runRefresh(false), {
+                              action: tActions('suggestPrompts'),
+                            })}
+                          >
+                            <span className="grid min-w-0 gap-0.5">
+                              <span className="flex items-center gap-2 text-[13px] font-medium">
+                                {t('from.asSearched')}
+                                <Badge variant="secondary" className="text-[11px] font-medium">
+                                  {tStage('recommended')}
+                                </Badge>
+                              </span>
+                              <span className="text-xs text-muted-foreground">
+                                {t('from.asSearchedHint')}
+                              </span>
+                            </span>
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <p className="px-2 py-1.5 text-xs text-muted-foreground">
+                            {t('from.fanoutSkips')}
+                          </p>
+                        </DropdownMenuGroup>
+                      ) : (
+                        <>
+                          <DropdownMenuGroup>
+                            <DropdownMenuLabel className="flex items-center justify-between gap-2">
+                              {tStage('menuTitle')}
+                              <InfoTip label={tStage('aboutLabel')} text={tStage('about')} />
+                            </DropdownMenuLabel>
+                            <DropdownMenuItem
+                              data-stage="balanced"
                               className="items-start py-1.5"
-                              onClick={guard(() => setPicking(true), {
+                              onClick={guard(() => void runRefresh(false, 'balanced'), {
                                 action: tActions('suggestPrompts'),
                               })}
                             >
-                              <ListChecks className="mt-0.5 h-3.5 w-3.5" />
-                              <span className="grid min-w-0 flex-1 gap-0.5">
-                                <span className="text-[13px] font-medium">
-                                  {listSource === 'picked' && pickedCount > 0
-                                    ? t('from.pickedCount', { count: pickedCount })
-                                    : t('from.picked')}
+                              <span className="grid min-w-0 gap-0.5">
+                                <span className="flex items-center gap-2 text-[13px] font-medium">
+                                  {tStage('balanced')}
+                                  <Badge variant="secondary" className="text-[11px] font-medium">
+                                    {tStage('recommended')}
+                                  </Badge>
                                 </span>
                                 <span className="text-xs text-muted-foreground">
-                                  {catalogReady ? t('from.pickedHint') : t('from.pickedHintPages')}
+                                  {tStage('balancedHint')}
                                 </span>
                               </span>
-                              {listSource === 'picked' && <Check className="mt-0.5 h-3.5 w-3.5" />}
                             </DropdownMenuItem>
                           </DropdownMenuGroup>
                           <DropdownMenuSeparator />
+                          {FUNNEL_STAGES.map((stage) => (
+                            <DropdownMenuItem
+                              key={stage}
+                              data-stage={stage}
+                              className="items-start py-1.5"
+                              onClick={guard(() => void runRefresh(false, stage), {
+                                action: tActions('suggestPrompts'),
+                              })}
+                            >
+                              <span className="grid min-w-0 justify-items-start gap-1">
+                                <StageBadge stage={stage} />
+                                <span className="text-xs text-muted-foreground">
+                                  {tStage(`who.${stage}`)}
+                                </span>
+                                <span className="text-xs italic text-foreground/80">
+                                  {tStage(`example.${stage}`)}
+                                </span>
+                              </span>
+                            </DropdownMenuItem>
+                          ))}
+                          <DropdownMenuSeparator />
+                          <p className="px-2 py-1.5 text-xs text-muted-foreground">
+                            {tStage('sources')}
+                          </p>
                         </>
                       )}
-                      <DropdownMenuGroup>
-                        <DropdownMenuLabel className="flex items-center justify-between gap-2">
-                          {tStage('menuTitle')}
-                          <InfoTip label={tStage('aboutLabel')} text={tStage('about')} />
-                        </DropdownMenuLabel>
-                        <DropdownMenuItem
-                          data-stage="balanced"
-                          className="items-start py-1.5"
-                          onClick={guard(() => void runRefresh(false, 'balanced'), {
-                            action: tActions('suggestPrompts'),
-                          })}
-                        >
-                          <span className="grid min-w-0 gap-0.5">
-                            <span className="flex items-center gap-2 text-[13px] font-medium">
-                              {tStage('balanced')}
-                              <Badge variant="secondary" className="text-[11px] font-medium">
-                                {tStage('recommended')}
-                              </Badge>
-                            </span>
-                            <span className="text-xs text-muted-foreground">
-                              {tStage('balancedHint')}
-                            </span>
-                          </span>
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                      <DropdownMenuSeparator />
-                      {FUNNEL_STAGES.map((stage) => (
-                        <DropdownMenuItem
-                          key={stage}
-                          data-stage={stage}
-                          className="items-start py-1.5"
-                          onClick={guard(() => void runRefresh(false, stage), {
-                            action: tActions('suggestPrompts'),
-                          })}
-                        >
-                          <span className="grid min-w-0 justify-items-start gap-1">
-                            <StageBadge stage={stage} />
-                            <span className="text-xs text-muted-foreground">
-                              {tStage(`who.${stage}`)}
-                            </span>
-                            <span className="text-xs italic text-foreground/80">
-                              {tStage(`example.${stage}`)}
-                            </span>
-                          </span>
-                        </DropdownMenuItem>
-                      ))}
-                      <DropdownMenuSeparator />
-                      <p className="px-2 py-1.5 text-xs text-muted-foreground">
-                        {tStage('sources')}
-                      </p>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 )}
@@ -1792,6 +1974,7 @@ export function SuggestionsCard({
                   const ga = gaSourceData(s);
                   const product = catalogProductSourceData(s);
                   const category = catalogSourceData(s);
+                  const fanout = chatGptFanoutSourceData(s);
                   return (
                     <Fragment key={s.id}>
                       {batch && (
@@ -1937,6 +2120,14 @@ export function SuggestionsCard({
                                   {gaEvidence(ga, tEvidence).label}
                                 </Badge>
                               </HoverTip>
+                            ) : fanout ? (
+                              <Badge
+                                variant="outline"
+                                className="gap-1 text-xs font-normal tabular-nums"
+                              >
+                                <TrendingUp className="h-3 w-3" />
+                                {t('chatGptFanout.searchedIn', { count: fanout.answers })}
+                              </Badge>
                             ) : null}
                             {gsc?.badge && (
                               <HoverTip content={t(`${GSC_BADGES[gsc.badge]}.tooltip`)}>
@@ -1946,10 +2137,20 @@ export function SuggestionsCard({
                               </HoverTip>
                             )}
                           </div>
-                          {s.reason && (
+                          {s.reason ? (
                             <p className="text-xs leading-relaxed text-muted-foreground">
                               {s.reason}
                             </p>
+                          ) : (
+                            fanout?.examplePrompt && (
+                              // No model wrote it, so no reason: the prompt ChatGPT searched it for.
+                              <p className="text-xs leading-relaxed text-muted-foreground">
+                                {t('chatGptFanout.reason', {
+                                  prompt: fanout.examplePrompt,
+                                  more: Math.max(0, fanout.prompts - 1),
+                                })}
+                              </p>
+                            )
                           )}
                         </div>
 

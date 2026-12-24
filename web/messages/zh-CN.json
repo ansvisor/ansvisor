@@ -18904,6 +18904,13 @@
           "done": "完成"
         }
       },
+      "chatGptFanout": {
+        "badge": "ChatGPT fan-out",
+        "filter": "ChatGPT fan-out",
+        "tooltip": "过去 30 天 ChatGPT 在您 {count} 条跟踪回答中搜索了“{query}”。按 ChatGPT 的原样加入。",
+        "searchedIn": "在 {count} 条回答中被搜索",
+        "reason": "{more, plural, =0 {为“{prompt}”搜索} other {为“{prompt}”及另外 # 个 Prompt 搜索}}"
+      },
       "chatGptFollowUp": {
         "badge": "ChatGPT 追问",
         "filter": "ChatGPT 追问",
@@ -19099,7 +19106,39 @@
         "pickedCount": "已选项目（{count}）",
         "pickedHint": "选择类别或产品",
         "pickedHintPages": "选择您网站的页面",
-        "noCatalog": "您的目录中还没有可用于生成建议的内容。"
+        "noCatalog": "您的目录中还没有可用于生成建议的内容。",
+        "aboutLabel": "关于来源",
+        "dataHint": "Search Console、Google Analytics、ChatGPT fan-out 或 ChatGPT 追问：仅来自该来源的列表。",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "ChatGPT fan-out",
+        "follow_up": "ChatGPT 追问",
+        "new": "新",
+        "notConnected": "未连接",
+        "noneYet": "暂无",
+        "whyNotConnected": {
+          "gsc": "在 设置 › 集成 中连接 Search Console 并映射一个媒体资源，即可从其查询获得建议。",
+          "ga": "在 设置 › 集成 中连接 Google Analytics 并映射一个媒体资源，即可从您的页面获得建议。"
+        },
+        "whyNone": {
+          "gsc": "所有 Search Console 查询都已被您的 Prompt 或待处理建议覆盖。",
+          "ga": "暂时没有剩余的、带收入、转化或 AI 访问的页面可用于建议。",
+          "fanout": "过去 30 天 ChatGPT 为您的 Prompt 进行的搜索已无剩余：其余的已跟踪、待处理或已忽略。",
+          "follow_up": "过去 30 天 ChatGPT 在您至少两条回答后建议的问题已无剩余。"
+        },
+        "counts": {
+          "gsc": "{count} 条查询",
+          "ga": "{count} 个页面",
+          "fanout": "{count} 次搜索",
+          "follow_up": "{count} 个问题"
+        },
+        "fanoutTitle": "以什么方式加入？",
+        "fanoutAboutLabel": "关于 ChatGPT fan-out",
+        "fanoutAbout": "过去 30 天 ChatGPT 回答您跟踪的 Prompt 时进行的网页搜索，搜索最多的在前。按 ChatGPT 的原样加入，不使用 AI。",
+        "asSearched": "按 ChatGPT 的原样",
+        "asSearchedHint": "搜索最多的在前，去掉年份",
+        "fanoutSkips": "跳过已跟踪的 Prompt、待处理或已忽略的建议以及近似重复项。",
+        "noSourceData": "该来源暂时没有新的内容可建议。"
       },
       "picks": {
         "title": "选择建议的来源",
