@@ -85,7 +85,7 @@ describe('rows and choices', () => {
     expect(rows.filter((row) => row.brand_id !== null)).toEqual([
       { kind: 'daily_pulse', brand_id: 'b1', frequency: 'off', delivery: 'per_brand' },
     ]);
-    expect(rows.filter((row) => row.brand_id === null)).toHaveLength(13);
+    expect(rows.filter((row) => row.brand_id === null)).toHaveLength(14);
     expect(choicesFromRows(rows)).toEqual({
       ...choices,
       brands: { b1: { daily_pulse: 'off' } },
@@ -122,6 +122,9 @@ describe('rows and choices', () => {
     expect(choicesFromRows(saved).all.monthly_summary).toBe('off');
     const rows = rowsFromChoices(choicesFromRows(saved, true), { brandIds: [], isAdmin: true });
     expect(rows.find((row) => row.kind === 'monthly_summary')?.frequency).toBe('on');
+    // Change alerts start the same way: on for Admins, off for others.
+    expect(defaultChoices().all.change_alerts).toBe('off');
+    expect(defaultChoices(true).all.change_alerts).toBe('on');
   });
 
   it('reads saved rows, leaving out what no longer fits', () => {

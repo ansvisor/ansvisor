@@ -22681,27 +22681,28 @@
     },
     "warehouseExport": {
       "name": "데이터 웨어하우스 내보내기",
-      "description": "AI 가시성 데이터를 매일 아침 내 S3 또는 GCS 버킷으로.",
+      "description": "매일 아침 각 브랜드의 하루 데이터를 내 S3 또는 GCS 버킷으로, 또는 BigQuery로 바로.",
       "planBadge": "{plan} 플랜",
       "forbidden": "웨어하우스 내보내기는 워크스페이스의 관리자만 설정할 수 있습니다.",
       "card": {
         "connected": "{url} · {when}",
         "lastFile": "마지막 파일 {day}",
-        "paused": "일시 정지됨"
+        "paused": "일시 정지됨",
+        "lastLoad": "마지막 로드 {day}"
       },
       "loadFailed": "웨어하우스 내보내기를 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
       "locked": {
         "title": "웨어하우스로의 일일 내보내기는 {plan} 플랜에 포함되어 있습니다",
-        "body": "매일 아침 각 브랜드의 AI 답변, 점수, 경쟁사, 출처가 내 Amazon S3 또는 Google Cloud Storage 버킷에 도착합니다. 매출 및 트래픽 데이터와 바로 결합할 수 있습니다.",
+        "body": "매일 아침 각 브랜드의 AI 답변, 점수, 경쟁사, 출처가 내 Amazon S3 또는 Google Cloud Storage 버킷에, 또는 Google BigQuery에 바로 도착합니다. 매출 및 트래픽 데이터와 바로 결합할 수 있습니다.",
         "contactSales": "영업팀에 문의"
       },
       "intro": {
         "title": "AI 가시성 데이터를 매일 아침 내 웨어하우스로",
         "body": "ChatGPT, Gemini 등 AI 플랫폼이 내 브랜드를 어떻게 이야기하는지를 매출, 트래픽, CRM 데이터와 결합하세요.",
         "point1": "각 브랜드의 일일 추적이 끝난 뒤, 팀이 하루를 시작하기 전에 기록됩니다",
-        "point2": "내 Amazon S3 또는 Google Cloud Storage 버킷으로: 파일은 내가 보관합니다",
+        "point2": "내 Amazon S3 또는 Google Cloud Storage 버킷으로, 또는 내 BigQuery 데이터 세트로 바로: 데이터는 내가 보관합니다",
         "point3": "키나 비밀번호를 공유하지 않습니다: 저희 계정에 쓰기 권한을 주고, 언제든 회수할 수 있습니다",
-        "connect": "버킷 연결"
+        "connect": "연결"
       },
       "what": {
         "title": "매일 파일에 담기는 내용",
@@ -22731,20 +22732,33 @@
         "nextRunValue": "내일, 일일 추적 후",
         "nextRunTip1": "각 브랜드의 파일은 그날의 추적이 끝나는 대로 기록됩니다.",
         "nextRunTip2": "추적은 각 브랜드의 시간대 기준 03:00 무렵 실행되므로 파일은 보통 07:00까지 도착합니다.",
+        "nextRunTipBq1": "각 브랜드의 하루 데이터는 그날의 추적이 끝나는 대로 로드됩니다.",
+        "nextRunTipBq2": "추적은 각 브랜드의 시간대 기준 03:00 무렵 실행되므로 테이블은 보통 07:00까지 최신 상태가 됩니다.",
         "pausedValue": "일시 정지됨: 다시 시작할 때까지 새 파일이 기록되지 않습니다",
+        "pausedValueBq": "일시 정지됨: 다시 시작할 때까지 새로 로드되지 않습니다",
         "sendTest": "테스트 파일 보내기",
-        "writePastDay": "지난 날짜 기록…"
+        "writePastDay": "지난 날짜 기록…",
+        "lastLoad": "마지막 로드",
+        "lastLoadValue": "{brands, plural, other {브랜드 #개}} · {rows}행",
+        "noLoadYet": "아직 없음: 첫날은 다음 일일 추적 후에 로드됩니다",
+        "checkDataset": "데이터 세트 확인",
+        "openBigQuery": "BigQuery에서 열기"
       },
       "failed": {
         "title": "{days, plural, =0 {마지막 파일을 기록하지 못했습니다} other {최근 #일 치를 기록하지 못했습니다}}",
+        "titleBq": "{days, plural, =0 {마지막 날을 로드하지 못했습니다} other {최근 #일 치를 로드하지 못했습니다}}",
         "tryAgain": "지금 다시 시도",
         "checkSetup": "설정 확인",
         "catchUp": "{days}은(는) 문제가 해결되는 대로 {count, plural, other {기록됩니다}}.",
+        "catchUpBq": "{days}은(는) 문제가 해결되는 대로 {count, plural, other {로드됩니다}}.",
         "s3Check1": "역할의 신뢰 정책에 여전히 계정 {account}와 External ID가 지정되어 있는지 확인하세요",
         "s3Check2": "권한 정책이 여전히 버킷과 폴더에 대한 s3:PutObject를 허용하는지 확인하세요",
         "gcsCheck1": "{account}에 여전히 버킷의 Storage Object Creator 역할이 있는지 확인하세요",
         "gcsCheckCondition": "IAM 조건이 여전히 워크스페이스 폴더를 가리키는지 확인하세요",
-        "gcsCheck2": "버킷 이름이 바뀌거나 삭제되지 않았는지 확인하세요"
+        "gcsCheck2": "버킷 이름이 바뀌거나 삭제되지 않았는지 확인하세요",
+        "bqCheck1": "{account}에 여전히 데이터 세트의 BigQuery Data Editor 역할이 있는지 확인하세요",
+        "bqCheckLabel": "데이터 세트에 이 워크스페이스 ID가 담긴 라벨 {label}이(가) 여전히 있는지 확인하세요",
+        "bqCheck2": "데이터 세트 이름이 바뀌거나 삭제되지 않았는지 확인하세요"
       },
       "errors": {
         "not_configured": "이 서버에는 아직 웨어하우스 내보내기가 설정되지 않았습니다.",
@@ -22758,11 +22772,21 @@
         "write_failed": "파일을 기록하지 못했습니다. 잠시 후 다시 시도하세요.",
         "read_failed": "그날의 답변을 읽지 못했습니다. 다음 실행 때 다시 시도합니다.",
         "bucket_not_verified": "이 버킷은 저희 계정이 워크스페이스 폴더 밖에도 파일을 추가하도록 허용합니다. 설정 단계의 IAM 조건을 추가한 뒤 다시 시도하세요.",
-        "provider": "Amazon S3 또는 Google Cloud Storage를 선택하세요.",
+        "provider": "Amazon S3, Google Cloud Storage 또는 Google BigQuery를 선택하세요.",
         "bucket": "버킷 이름을 입력하세요: 영문 소문자, 숫자, 점, 하이픈.",
         "prefix": "폴더에는 영문자, 숫자, - _ . = / 만 쓸 수 있습니다.",
         "region": "버킷의 리전을 선택하세요.",
-        "role_arn": "역할의 ARN을 붙여 넣으세요: arn:aws:iam::123456789012:role/name."
+        "role_arn": "역할의 ARN을 붙여 넣으세요: arn:aws:iam::123456789012:role/name.",
+        "dataset_not_found": "데이터 세트를 찾을 수 없습니다. 프로젝트 ID와 데이터 세트 ID, 데이터 세트가 있는지 확인하세요.",
+        "dataset_not_verified": "데이터 세트가 인증되지 않았습니다. 라벨 ansvisor_workspace가 없거나 다른 워크스페이스의 ID가 들어 있습니다. 설정 단계의 ID를 추가하세요.",
+        "dataset": "데이터 세트 ID를 입력하세요: 영문자, 숫자, 밑줄만 사용할 수 있습니다.",
+        "load_failed": "BigQuery가 그날의 행을 로드하지 못했습니다. 다음 실행 때 다시 시도합니다.",
+        "project": "프로젝트 ID를 입력하세요: 영문자로 시작하는 6–30자의 영문 소문자, 숫자, 하이픈."
+      },
+      "errorsBigQuery": {
+        "write_denied": "접근이 거부되었습니다. 저희 서비스 계정에 이 데이터 세트의 BigQuery Data Editor 역할이 있는지 확인하세요.",
+        "unreachable": "BigQuery에 연결하지 못했습니다. 잠시 후 다시 시도하세요.",
+        "write_failed": "하루 데이터를 로드하지 못했습니다. 잠시 후 다시 시도하세요."
       },
       "where": {
         "title": "전송 위치",
@@ -22782,13 +22806,26 @@
         "someBrands": "{count, plural, other {브랜드 #개}}",
         "files": "파일",
         "filesTip1": "날짜와 브랜드별 폴더로 나뉘어 웨어하우스가 하루 또는 한 브랜드씩 읽을 수 있습니다.",
-        "filesTip2": "요약은 그 옆 summary/에 저장됩니다."
+        "filesTip2": "요약은 그 옆 summary/에 저장됩니다.",
+        "dataset": "데이터 세트",
+        "tables": "테이블",
+        "tablesNote": "일별 파티션, 브랜드별 클러스터",
+        "tablesTip1": "매일 아침 각 브랜드의 하루 데이터가 제자리에서 교체되므로, 두 번 로드된 날도 행은 한 번만 들어 있습니다.",
+        "tablesTip2": "일별로 파티션되고 브랜드별로 클러스터되므로, 하루나 브랜드 하나에 대한 쿼리는 그 부분만 읽습니다.",
+        "ownership": "소유권",
+        "verified": "인증됨",
+        "notVerified": "인증되지 않음",
+        "verifiedBy": "라벨 <mono>{label}</mono>로 인증"
       },
       "files": {
         "title": "파일",
+        "titleBq": "로드",
         "tip1": "최근 30일 동안 기록된 모든 파일, 날짜·브랜드별.",
         "tip2": "파일은 보관하는 동안 내 버킷에 남습니다. Ansvisor는 파일을 절대 삭제하지 않습니다.",
         "tip3": "실패한 날은 최대 7일 전까지 다음 실행 때 다시 기록됩니다.",
+        "tipBq1": "최근 30일 동안 로드된 모든 날, 날짜 및 브랜드별.",
+        "tipBq2": "테이블은 보관하는 동안 내 데이터 세트에 남습니다. Ansvisor는 테이블을 절대 삭제하지 않습니다.",
+        "tipBq3": "실패한 날은 최대 7일 전까지 다음 실행 때 다시 로드됩니다.",
         "allBrands": "모든 브랜드",
         "brandFilter": "브랜드",
         "brand": "브랜드",
@@ -22806,30 +22843,46 @@
         "copyPath": "파일 경로 복사",
         "copied": "경로를 복사했습니다",
         "retry": "다시 기록",
+        "retryBq": "다시 로드",
         "showOlder": "이전 날짜 보기",
         "last30": "최근 30일",
-        "none": "아직 파일이 없습니다. 첫 파일은 다음 일일 추적 후에 기록됩니다."
+        "none": "아직 파일이 없습니다. 첫 파일은 다음 일일 추적 후에 기록됩니다.",
+        "noneBq": "아직 로드가 없습니다. 첫날은 다음 일일 추적 후에 로드됩니다.",
+        "rows": "행",
+        "loaded": "{time} 로드됨",
+        "notLoaded": "로드되지 않음",
+        "statusLoaded": "로드됨",
+        "statusLoading": "로드 중…",
+        "copyQuery": "이 날의 쿼리 복사",
+        "queryCopied": "쿼리를 복사했습니다"
       },
       "footer": {
         "pause": "일시 정지",
         "resume": "다시 시작",
         "disconnect": "연결 해제",
         "note": "연결을 해제하면 새 파일이 기록되지 않습니다. 버킷의 파일은 그대로 남습니다.",
+        "noteBq": "연결을 해제하면 새 로드가 멈춥니다. 테이블은 그대로 남습니다.",
         "confirmTitle": "웨어하우스 내보내기 연결을 해제할까요?",
         "confirmBody": "새 파일이 기록되지 않습니다. 이미 버킷에 있는 파일은 그대로 남습니다.",
+        "confirmBodyBq": "새 날짜가 로드되지 않습니다. 이미 데이터 세트에 있는 테이블은 그대로 남습니다.",
         "confirm": "연결 해제",
         "cancel": "취소"
       },
       "dialog": {
         "titleNew": "데이터를 내 버킷으로 보내기",
+        "titleNewBq": "데이터를 BigQuery로 보내기",
         "titleEdit": "버킷 내보내기 편집",
+        "titleEditBq": "BigQuery 내보내기 편집",
         "description": "각 브랜드의 하루 데이터가 매일 아침 파일로 버킷에 도착합니다.",
+        "descriptionBq": "매일 아침 각 브랜드의 하루 데이터가 내 데이터 세트의 테이블 2개에 로드됩니다.",
         "step1": "파일을 어디로 보낼까요?",
+        "step1Bq": "데이터를 어디로 보낼까요?",
         "s3": "Amazon S3",
         "s3Hint": "Snowflake, Redshift, Databricks용",
         "gcs": "Google Cloud Storage",
         "gcsHint": "BigQuery, Snowflake, Databricks용",
         "step2": "Ansvisor가 파일을 추가하도록 허용",
+        "step2Bq": "Ansvisor가 테이블을 로드하도록 허용",
         "s3Tip1": "액세스 키를 요청하지 않습니다.",
         "s3Tip2": "AWS 계정에 저희 계정만, 여기 표시된 External ID로만 사용할 수 있는 역할을 만듭니다.",
         "s3Tip3": "역할을 삭제하면 저희의 접근은 즉시 사라집니다.",
@@ -22870,17 +22923,40 @@
         "picked": "{count, plural, other {브랜드 #개 선택됨}}",
         "backfill": "최근 30일 치도 보내기",
         "backfillTip": "이미 추적한 날은 1시간 안에 한 번 기록되므로 웨어하우스가 과거 데이터와 함께 시작합니다.",
+        "backfillTipBq": "이미 추적한 날은 1시간 안에 한 번 로드되므로 테이블이 과거 데이터와 함께 시작합니다.",
         "testIdle": "먼저 테스트 파일을 보내 접근을 확인하세요.",
         "testRunning": "작은 테스트 파일을 기록하는 중…",
         "testOk": "테스트 파일을 {url}에 기록했습니다",
         "sendTest": "테스트 파일 보내기",
         "cancel": "취소",
         "save": "저장",
-        "start": "일일 내보내기 시작"
+        "start": "일일 내보내기 시작",
+        "bigquery": "Google BigQuery",
+        "bigqueryHint": "버킷 없이 테이블로 바로",
+        "bqTip1": "키 파일을 요청하지 않습니다.",
+        "bqTip2": "저희 서비스 계정에 이 데이터 세트 하나에만 BigQuery Data Editor를 줍니다.",
+        "bqTip3": "로드할 때마다 데이터 세트의 라벨에 이 워크스페이스 ID가 있는지 확인하므로, 다른 워크스페이스는 여기에 쓸 수 없습니다.",
+        "bqTip4": "역할을 제거하면 저희의 접근은 즉시 사라집니다.",
+        "project": "프로젝트 ID",
+        "dataset": "데이터 세트 ID",
+        "bqTablesHint": "테이블은 <mono>{answers}</mono>와(과) <mono>{summary}</mono>에 저장됩니다.",
+        "bqStep1": "Google Cloud 프로젝트에 데이터 세트를 만드세요. <b>BigQuery › Studio</b>에서 <b>{project}</b> 옆의 메뉴를 열고 <b>Create dataset</b>을 선택하세요. 위치는 어디든 괜찮습니다.",
+        "bqStep1Project": "내 프로젝트",
+        "bqStep2": "데이터 세트의 <b>Details › Edit details</b>를 열고, 이 워크스페이스 ID를 값으로 하는 라벨 <b>{label}</b>을(를) 추가하세요:",
+        "bqStep2Why": "라벨은 데이터 세트 소유자만 추가할 수 있으므로, 이로써 데이터 세트가 내 것이고 다른 워크스페이스는 여기에 쓸 수 없음이 증명됩니다.",
+        "bqStep3": "<b>Share › Manage permissions › Add principal</b>을 열고 저희 서비스 계정을 붙여 넣은 뒤, 이 데이터 세트에서 <b>BigQuery Data Editor</b> 역할을 주세요. 그 밖에는 없습니다. 키나 비밀번호는 공유되지 않습니다.",
+        "bqCli": "명령줄이 더 편하신가요?",
+        "bqCliBody": "bq 도구로 라벨을 추가하세요:",
+        "checkDataset": "데이터 세트 확인",
+        "checkIdle": "먼저 데이터 세트를 확인해 접근이 되는지 보세요.",
+        "checkRunning": "데이터 세트 확인 중…",
+        "checkOk": "<b>데이터 세트 준비 완료</b>: <mono>{dataset}</mono>에 테이블 answers와 summary를 만들었습니다.",
+        "openBigQuery": "BigQuery에서 열기"
       },
       "pastDay": {
         "title": "지난 날짜 기록",
         "description": "최근 30일 이내에서 그날의 파일을 다시 기록합니다.",
+        "descriptionBq": "최근 30일 이내의 그날을 다시 로드합니다. 행은 교체되며 절대 중복되지 않습니다.",
         "day": "날짜",
         "brand": "브랜드",
         "allBrands": "모든 브랜드",
@@ -22898,8 +22974,10 @@
         "disconnected": "웨어하우스 내보내기 연결을 해제했습니다",
         "retrying": "지금 다시 시도하는 중",
         "queued": "{count, plural, other {파일 #개}}가 몇 분 안에 기록됩니다",
+        "queuedBq": "{count, plural, other {브랜드 #개의 하루 데이터}}가 몇 분 안에 로드됩니다",
         "testOk": "테스트 파일을 {url}에 기록했습니다",
-        "failed": "문제가 발생했습니다. 잠시 후 다시 시도하세요."
+        "failed": "문제가 발생했습니다. 잠시 후 다시 시도하세요.",
+        "checkOk": "데이터 세트 준비 완료: {dataset}"
       }
     },
     "accountExport": {
@@ -25308,7 +25386,7 @@
         "indexnow": "페이지가 공개되면 검색엔진에 알립니다.",
         "slack": "일일 Pulse와 알림을 Slack 채널로 받습니다.",
         "hubspot": "AI 답변에서 발생한 연락처, 거래, 매출.",
-        "warehouse-export": "AI 가시성 데이터를 매일 아침 내 S3 또는 GCS 버킷으로."
+        "warehouse-export": "매일 아침 각 브랜드의 하루 데이터를 내 S3 또는 GCS 버킷으로, 또는 BigQuery로 바로."
       },
       "builtIn": {
         "title": "기본 제공",
