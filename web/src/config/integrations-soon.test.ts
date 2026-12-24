@@ -38,6 +38,7 @@ const LIVE = [
   'woocommerce',
   'bigcommerce',
   'squarespace',
+  'opencart',
   'looker-studio',
   'mcp',
   'dataforseo',
