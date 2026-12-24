@@ -46,6 +46,10 @@ const scimSettings = vi.hoisted(() => ({
   revokeScimToken: vi.fn(),
 }));
 vi.mock('@/lib/actions/scim', () => scimSettings);
+// Google Workspace provisioning (#3701) lives in the same tab.
+vi.mock('@/lib/actions/google-workspace', () => ({
+  getGoogleWorkspaceSettings: vi.fn(async () => null),
+}));
 // The roles read Team, roles & access's one table adds (owner, 2026-11-09),
 // and the roles' facts the Roles & permissions tab and the plan line read.
 const access = vi.hoisted(() => ({ listRoleMembers: vi.fn(), getChatAccess: vi.fn() }));
