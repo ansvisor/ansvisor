@@ -277,6 +277,7 @@ describe('IntegrationsSection cards', () => {
       'google-analytics',
       'google-sheets',
       'google-docs',
+      'notion',
       'merchant-center',
       'product-catalog',
       'webflow',
@@ -293,7 +294,7 @@ describe('IntegrationsSection cards', () => {
     expect(tile('slack')!.textContent).toContain('Alerts & CRM');
     expect(tile('product-catalog')!.textContent).toContain('Store');
     expect(filters()).toEqual([
-      'All16',
+      'All17',
       'Connected0',
       'Built in4',
       'Data',
@@ -664,6 +665,15 @@ describe('IntegrationsSection panels, as before', () => {
     expect(container.querySelector('[data-soon="google-docs"]')).toBeNull();
   });
 
+  it('shows the Notion setup hint on a server without credentials (#2174)', async () => {
+    statuses['notion'] = 'not_configured';
+    await render();
+    await act(async () => tile('notion')!.click());
+    expect(stateOf('notion').state).toBe('not_configured');
+    expect(panel('notion')!.textContent).toContain('COMPOSIO_NOTION_AUTH_CONFIG_ID');
+    expect(container.querySelector('[data-soon="notion"]')).toBeNull();
+  });
+
   it('reads each panel on its own: a status that hangs leaves the others ready', async () => {
     statuses['google-analytics'] = new Promise(() => {});
     await render();
@@ -827,6 +837,7 @@ describe('IntegrationsSection on the demo brand', () => {
       'google-analytics',
       'google-sheets',
       'google-docs',
+      'notion',
     ]) {
       expect(badges(panel(key)!)).toEqual(['Connected', 'Sample data']);
       expect(stateOf(key)).toEqual({ state: 'connected', badge: 'Connected', meta: 'Sample data' });

@@ -1,0 +1,9 @@
+{
+  "status": 400,
+  "data": {
+    "object": "error",
+    "status": 400,
+    "code": "validation_error",
+    "message": "body failed validation: body.children[2].image.external.url should be a valid URL."
+  }
+}

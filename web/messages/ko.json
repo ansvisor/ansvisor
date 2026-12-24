@@ -46,6 +46,28 @@
     "briefTitle": "브리프 – {title}",
     "untitled": "제목 없음"
   },
+  "notion": {
+    "name": "Notion",
+    "description": "브리프와 초안을 새 페이지로 보내는 나만의 Notion 워크스페이스입니다. 본인만 사용할 수 있습니다.",
+    "access": "Ansvisor는 워크스페이스에 페이지를 추가할 수만 있으며 다른 페이지는 읽을 수 없습니다.",
+    "disconnectDescription": "Notion 워크스페이스는 내 Notion 전송에서만 제거됩니다. 팀원의 연결은 그대로 유지됩니다. 언제든지 다시 연결할 수 있습니다.",
+    "send": "Notion으로 보내기",
+    "sending": "보내는 중…",
+    "connect": "Notion 연결",
+    "copyInstead": "대신 복사",
+    "hintConnect": "Notion 워크스페이스를 한 번 연결하면 보낼 때마다 새 비공개 페이지가 만들어집니다. 또는 복사해서 새 Notion 페이지에 붙여넣으세요.",
+    "hintConnected": "Word 파일과 같은 제목, 목록, 링크, 표, 이미지가 담긴 새 비공개 페이지가 Notion 워크스페이스에 만들어집니다. 보낼 때마다 새 페이지가 만들어지며 덮어쓰지 않습니다.",
+    "lastSent": "마지막 전송 {date}",
+    "open": "열기",
+    "sent": "“{title}”이(가) Notion 워크스페이스에 있습니다.",
+    "openInDocs": "Notion에서 열기",
+    "sendAgain": "다시 보내기",
+    "close": "닫기",
+    "failed": "Notion으로 보내지 못했습니다. 설정 › 통합에서 Notion 연결을 확인한 뒤 다시 시도하세요.",
+    "briefSent": "브리프를 Notion으로 보냈습니다",
+    "briefTitle": "브리프 – {title}",
+    "untitled": "제목 없음"
+  },
   "apiFailure": {
     "session": "세션이 만료되었습니다. 다시 로그인해 주세요.",
     "workspace": "이 브랜드는 워크스페이스에 없습니다. 보유한 브랜드 중 하나로 전환해 주세요.",
@@ -15373,6 +15395,7 @@
           "wordpress": "WordPress",
           "shopify": "Shopify",
           "docs": "Google Docs",
+          "notion": "Notion",
           "docx": "Word",
           "xlsx": "Excel",
           "csv": "CSV",
@@ -15384,6 +15407,7 @@
           "wordpress": "복사한 후 블록 편집기에 붙여넣으세요. 각 제목, 문단, 목록이 개별 블록으로 변환됩니다. H1은 제외되며, 제목은 제목 필드에 입력됩니다.",
           "shopify": "복사한 후 블로그 게시물 또는 설명 편집기에 붙여넣으세요. H1은 제외되며, 제목은 제목 필드에 입력됩니다.",
           "docs": "복사한 후 새 Google Docs 문서에 붙여넣으세요.",
+          "notion": "복사한 다음 새 Notion 페이지에 붙여넣으세요.",
           "docx": "페이지 필드가 1페이지의 표에 포함된 Word 파일입니다. 필요에 따라 삭제하거나 유지할 수 있습니다.",
           "xlsx": "CMS 가져오기를 위해 페이지를 한 행으로 구성한 Excel 시트입니다. 제목은 별도 열에 배치되며, 페이지 필드, 텍스트, H1이 제외된 HTML이 포함됩니다. 셀 하나당 최대 32,767자까지 입력할 수 있으므로, 긴 페이지의 경우 CSV를 사용하면 HTML 전체가 온전히 유지됩니다.",
           "csv": "CMS 가져오기를 위해 페이지를 한 행으로 구성한 CSV 파일입니다. 제목은 별도 열에 배치되며, 페이지 필드, 텍스트, H1이 제외된 HTML이 포함됩니다.",
@@ -15457,6 +15481,7 @@
           "wordpress": "WordPress용 복사",
           "shopify": "Shopify용 복사",
           "docs": "Google Docs용 복사",
+          "notion": "Notion용으로 복사",
           "docx": "Word 다운로드",
           "xlsx": "Excel 다운로드",
           "csv": "CSV 다운로드",
@@ -25479,7 +25504,6 @@
           "google-cloud-cdn": "CDN 로그에서 확인하는 AI 봇 방문.",
           "wordpress-plugin": "사이트가 기록한 AI 봇 방문.",
           "google-sheets": "Prompt, 인용, 기회를 내보내기.",
-          "notion": "브리프나 초안을 Notion으로 보내기.",
           "zapier": "Ansvisor를 수천 개의 앱과 연결."
         }
       }

@@ -253,6 +253,7 @@ const STATIC_KEYS = new Set([
   'google-analytics',
   'google-sheets',
   'google-docs',
+  'notion',
   'chatgpt-business-hub',
   'merchant-center',
   CATALOG_PART,
@@ -272,6 +273,7 @@ export function IntegrationsSection() {
   const tCards = useTranslations('settings.integrationCards');
   const sheets = useTranslations('sheets');
   const docs = useTranslations('docs');
+  const notion = useTranslations('notion');
   const tWarehouse = useTranslations('settings.warehouseExport');
   const tCatalog = useTranslations('settings.catalog');
   const { isDemo } = useDemoBrand();
@@ -448,6 +450,13 @@ export function IntegrationsSection() {
       category: 'workflow',
       description: docs('description'),
       mark: <IntegrationMark name={docs('name')} {...integrationLogo('google-docs')} />,
+    },
+    {
+      key: 'notion',
+      name: notion('name'),
+      category: 'workflow',
+      description: notion('description'),
+      mark: <IntegrationMark name={notion('name')} {...integrationLogo('notion')} />,
     },
     ...(businessHub.enabled
       ? [
@@ -958,6 +967,20 @@ export function IntegrationsSection() {
                 disconnectDescription={docs('disconnectDescription')}
               >
                 <p className="text-xs text-muted-foreground">{docs('access')}</p>
+              </IntegrationCard>
+            </Panel>
+
+            <Panel keys={['notion']} showing={showing}>
+              <IntegrationCard
+                reportKey="notion"
+                provider="notion"
+                label={notion('name')}
+                description={notion('description')}
+                icon={<IntegrationMark name={notion('name')} {...integrationLogo('notion')} />}
+                authConfigEnv="COMPOSIO_NOTION_AUTH_CONFIG_ID"
+                disconnectDescription={notion('disconnectDescription')}
+              >
+                <p className="text-xs text-muted-foreground">{notion('access')}</p>
               </IntegrationCard>
             </Panel>
 

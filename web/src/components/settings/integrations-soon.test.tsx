@@ -130,8 +130,8 @@ describe('SoonIntegrations', () => {
   it("puts the button back and says so when the request isn't saved", async () => {
     requests.setIntegrationRequest.mockResolvedValueOnce({ ok: false, error: 'server' });
     await render();
-    await act(async () => want('notion').click());
-    expect(want('notion').textContent).toBe('I want this');
+    await act(async () => want('zapier').click());
+    expect(want('zapier').textContent).toBe('I want this');
     expect(toast.error).toHaveBeenCalledWith("Couldn't save your request. Try again.");
   });
 

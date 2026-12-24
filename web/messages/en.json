@@ -46,6 +46,28 @@
     "briefTitle": "Brief – {title}",
     "untitled": "Untitled"
   },
+  "notion": {
+    "name": "Notion",
+    "description": "Your own Notion workspace, for sending briefs and drafts to it as new pages. Only you can use it.",
+    "access": "Ansvisor can only add pages to your workspace: it can't read your other pages.",
+    "disconnectDescription": "Your Notion workspace is removed from your Notion sends only. Teammates keep theirs. You can reconnect at any time.",
+    "send": "Send to Notion",
+    "sending": "Sending…",
+    "connect": "Connect Notion",
+    "copyInstead": "Copy instead",
+    "hintConnect": "Connect your Notion workspace once, then each send makes a new private page in it. Or copy, then paste into a new Notion page.",
+    "hintConnected": "A new private page in your Notion workspace, with the same headings, lists, links, tables and images as the Word file. Each send makes a new page: none is overwritten.",
+    "lastSent": "Last sent {date}",
+    "open": "Open",
+    "sent": "“{title}” is in your Notion workspace.",
+    "openInDocs": "Open in Notion",
+    "sendAgain": "Send again",
+    "close": "Close",
+    "failed": "Couldn't send to Notion. Check your Notion connection in Settings › Integrations, then try again.",
+    "briefSent": "Brief sent to Notion",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Untitled"
+  },
   "apiFailure": {
     "session": "Your session expired. Sign in again.",
     "workspace": "This brand isn't in your workspace. Switch to one of your brands.",
@@ -15428,6 +15450,7 @@
           "wordpress": "WordPress",
           "shopify": "Shopify",
           "docs": "Google Docs",
+          "notion": "Notion",
           "docx": "Word",
           "xlsx": "Excel",
           "csv": "CSV",
@@ -15439,6 +15462,7 @@
           "wordpress": "Copy, then paste into the block editor: each heading, paragraph and list becomes its own block. The H1 is left out: the title goes in the title field.",
           "shopify": "Copy, then paste into the blog post or description editor. The H1 is left out: the title goes in the title field.",
           "docs": "Copy, then paste into a new Google Doc.",
+          "notion": "Copy, then paste into a new Notion page.",
           "docx": "A Word file, with the page fields in a table on page 1 to delete or keep.",
           "xlsx": "An Excel sheet with the page as one row for a CMS import: the title in its own column, the page fields, the text and the HTML without the H1. A cell holds up to 32,767 characters: for a long page, CSV keeps the HTML whole.",
           "csv": "A CSV file with the page as one row for a CMS import: the title in its own column, the page fields, the text and the HTML without the H1.",
@@ -15512,6 +15536,7 @@
           "wordpress": "Copy for WordPress",
           "shopify": "Copy for Shopify",
           "docs": "Copy for Google Docs",
+          "notion": "Copy for Notion",
           "docx": "Download Word",
           "xlsx": "Download Excel",
           "csv": "Download CSV",
@@ -25857,7 +25882,6 @@
           "aws-cloudfront": "AI bot visits from your CDN logs.",
           "google-cloud-cdn": "AI bot visits from your CDN logs.",
           "wordpress-plugin": "AI bot visits logged by your site.",
-          "notion": "Send a brief or draft to Notion.",
           "zapier": "Connect Ansvisor to thousands of apps."
         }
       }

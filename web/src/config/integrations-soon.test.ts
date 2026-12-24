@@ -29,6 +29,7 @@ const LIVE = [
   'google-analytics',
   'google-sheets',
   'google-docs',
+  'notion',
   'webflow',
   'wordpress',
   'framer',

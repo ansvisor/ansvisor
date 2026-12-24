@@ -46,6 +46,28 @@
     "briefTitle": "ブリーフ – {title}",
     "untitled": "無題"
   },
+  "notion": {
+    "name": "Notion",
+    "description": "ブリーフや下書きを新しいページとして送る、あなた自身の Notion ワークスペース。あなただけが使えます。",
+    "access": "Ansvisor はワークスペースにページを追加することしかできず、ほかのページは読めません。",
+    "disconnectDescription": "Notion ワークスペースはあなたの Notion 送信からのみ外れます。チームメイトの接続はそのままです。いつでも再接続できます。",
+    "send": "Notion に送信",
+    "sending": "送信中…",
+    "connect": "Notion を接続",
+    "copyInstead": "代わりにコピー",
+    "hintConnect": "Notion ワークスペースを一度接続すると、送信のたびに新しい非公開ページが作成されます。または、コピーして新しい Notion ページに貼り付けます。",
+    "hintConnected": "Word ファイルと同じ見出し、リスト、リンク、表、画像を含む新しい非公開ページを Notion ワークスペースに作成します。送信のたびに新しいページが作られ、上書きはされません。",
+    "lastSent": "最終送信 {date}",
+    "open": "開く",
+    "sent": "「{title}」は Notion ワークスペースにあります。",
+    "openInDocs": "Notion で開く",
+    "sendAgain": "もう一度送信",
+    "close": "閉じる",
+    "failed": "Notion に送信できませんでした。設定 › 連携で Notion の接続を確認してから、もう一度お試しください。",
+    "briefSent": "ブリーフを Notion に送信しました",
+    "briefTitle": "ブリーフ – {title}",
+    "untitled": "無題"
+  },
   "apiFailure": {
     "session": "セッションの有効期限が切れました。再度サインインしてください。",
     "workspace": "このブランドはワークスペースにありません。所有するブランドに切り替えてください。",
@@ -15397,6 +15419,7 @@
           "wordpress": "WordPress",
           "shopify": "Shopify",
           "docs": "Google Docs",
+          "notion": "Notion",
           "docx": "Word",
           "xlsx": "Excel",
           "csv": "CSV",
@@ -15408,6 +15431,7 @@
           "wordpress": "コピーしてブロックエディタに貼り付けます。各見出し、段落、リストが個別のブロックになります。H1は除外され、タイトルはタイトルフィールドに入力します。",
           "shopify": "コピーしてブログ記事または説明エディタに貼り付けます。H1は除外され、タイトルはタイトルフィールドに入力します。",
           "docs": "コピーして新しいGoogle Docsに貼り付けます。",
+          "notion": "コピーして、新しい Notion ページに貼り付けます。",
           "docx": "1ページ目にページフィールドの表（削除または保持可能）が含まれるWordファイルです。",
           "xlsx": "CMSインポート用にページを1行にまとめたExcelシートです。タイトルは専用列、ページフィールド、テキスト、H1を除くHTMLが含まれます。セルの上限は32,767文字です。長いページの場合はCSVを使用するとHTMLを完全に保持できます。",
           "csv": "CMSインポート用にページを1行にまとめたCSVファイルです。タイトルは専用列、ページフィールド、テキスト、H1を除くHTMLが含まれます。",
@@ -15481,6 +15505,7 @@
           "wordpress": "WordPress用にコピー",
           "shopify": "Shopify用にコピー",
           "docs": "Google Docs用にコピー",
+          "notion": "Notion 用にコピー",
           "docx": "Wordをダウンロード",
           "xlsx": "Excelをダウンロード",
           "csv": "CSVをダウンロード",
@@ -25503,7 +25528,6 @@
           "google-cloud-cdn": "CDNログからのAIボット訪問。",
           "wordpress-plugin": "サイトが記録したAIボット訪問。",
           "google-sheets": "Prompt、引用、オポチュニティをエクスポート。",
-          "notion": "ブリーフや下書きをNotionに送信。",
           "zapier": "Ansvisorを数千のアプリに連携。"
         }
       }
