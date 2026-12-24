@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dataHealthArgs, parseDataHealth, receivedPercent } from './data-health';
+import { dataHealthArgs, parseDataHealth, parseRepeatGaps, receivedPercent } from './data-health';
 
 const NOW = new Date('2026-11-28T10:00:00Z');
 const base = { datePreset: '7d' as const, dateFrom: '', dateTo: '', region: '', topic: '' };
@@ -175,5 +175,50 @@ describe('parseDataHealth', () => {
       prompts: 0,
       promptLocations: 0,
     });
+  });
+});
+
+describe('parseRepeatGaps (00693)', () => {
+  it('splits repeated gaps from days with no answer shown, most days first', () => {
+    const { gaps, noOverview } = parseRepeatGaps([
+      {
+        prompt_id: 'p1',
+        prompt_text: 'a',
+        platform: 'gemini-web',
+        empty_days: '2',
+        reason: 'failed',
+        no_overview_days: 0,
+        last_day: '2026-12-22',
+      },
+      {
+        prompt_id: 'p2',
+        prompt_text: 'b',
+        platform: 'chatgpt-web',
+        empty_days: 4,
+        reason: null,
+        no_overview_days: null,
+        last_day: '2026-12-23',
+      },
+      {
+        prompt_id: 'p3',
+        prompt_text: null,
+        platform: 'google-aio',
+        empty_days: 1,
+        reason: 'failed',
+        no_overview_days: 3,
+        last_day: '2026-12-23',
+      },
+    ]);
+    expect(gaps.map((g) => [g.promptId, g.emptyDays, g.reason])).toEqual([
+      ['p2', 4, 'no_answer'],
+      ['p1', 2, 'failed'],
+    ]);
+    expect(noOverview.map((g) => [g.promptId, g.noOverviewDays, g.promptText])).toEqual([
+      ['p3', 3, ''],
+    ]);
+  });
+
+  it('reads nothing as empty lists', () => {
+    expect(parseRepeatGaps(null)).toEqual({ gaps: [], noOverview: [] });
   });
 });

@@ -11,7 +11,7 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/supabase/scoped', () => ({ dbClient: async () => ({ rpc: db.rpc }) }));
 
-import { getDataHealth } from './data-health';
+import { getDataHealth, getRepeatGaps } from './data-health';
 
 beforeEach(() => {
   db.rpc.mockReset();
@@ -116,5 +116,44 @@ describe('getDataHealth', () => {
   it('throws when the read fails', async () => {
     db.rpc.mockResolvedValue({ data: null, error: { message: 'timeout' } });
     await expect(getDataHealth(BRAND)).rejects.toThrow('timeout');
+  });
+});
+
+describe('getRepeatGaps', () => {
+  it('reads the last 7 days under the region, topic and stage, never the date range', async () => {
+    db.rpc.mockResolvedValue({
+      data: [
+        {
+          prompt_id: 'p1',
+          prompt_text: 'best x',
+          platform: 'gemini-web',
+          empty_days: 3,
+          reason: 'failed',
+          no_overview_days: 0,
+          last_day: '2026-12-23',
+        },
+      ],
+      error: null,
+    });
+    const result = await getRepeatGaps(BRAND, { region: 'US', topicId: TOPIC, stage: 'compare' });
+    expect(db.rpc).toHaveBeenCalledWith('brand_repeat_gaps', {
+      p_brand_id: BRAND,
+      p_region: 'US',
+      p_topic_id: TOPIC,
+      p_platform_models: expect.any(Object),
+      p_known_cities: expect.any(Array),
+      p_intents: ['comparison', 'vs-review'],
+      p_days: 7,
+      p_min_days: 2,
+    });
+    expect(result.gaps[0]).toMatchObject({
+      platform: 'gemini-web',
+      emptyDays: 3,
+      reason: 'failed',
+    });
+  });
+
+  it('refuses a brand id that is not one', async () => {
+    await expect(getRepeatGaps('nope')).rejects.toThrow('invalid');
   });
 });

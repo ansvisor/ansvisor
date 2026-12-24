@@ -1,7 +1,7 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, ai share of voice, leads on prompts, you vs rivals, rivals by platform, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, retried answers, failed answers asked again, catch up, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
+keywords: [brand visibility, ai share of voice, leads on prompts, you vs rivals, rivals by platform, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, retried answers, failed answers asked again, catch up, prompts a platform keeps leaving empty, repeated gaps, no ai overview, no ai answer shown, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
 updated: 2026-12-24
@@ -155,6 +155,14 @@ Under **By AI platform**, **Data health** shows that your data is complete: per 
 Expected is today's tracked prompts × their locations × the days since each was added, leaving out the countries and cities a platform never answers from. A day with no answer counts as not tracked, never as not mentioned. A paused prompt can show as missing on those days, and today's answers count as they arrive.
 
 **Last 24 hours** counts the last finished run, like the rest of the page: an answer it missed is missing. Data health follows the date range, region and topic you pick.
+
+## Prompts a platform keeps leaving empty
+
+Under the Data health table, **Prompts a platform keeps leaving empty** lists each prompt that the same platform gave no answer on 2 or more of the last 7 days, even after Ansvisor asked again. Each row shows the platform, the empty days and why, for example "platform didn't answer", "no answer came back" or "answered from another country". The (i) explains the list. Five show first; **Show all** shows the rest.
+
+**No AI answer shown** lists apart the prompts whose platform showed no AI answer on 2 or more days, such as a Google search with no AI Overview. That is a result, not an error.
+
+The lists follow the region, topic and funnel stage you pick, but always look at the last 7 days. Weekly prompts aren't listed.
 
 ## Missing answers are caught up the same day
 
