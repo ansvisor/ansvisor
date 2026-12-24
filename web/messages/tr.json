@@ -21119,6 +21119,16 @@
     "mentions": "Bahsedilmeler",
     "citations": "Atıflar",
     "trackedCompetitors": "Takip Edilen Rakipler",
+    "sentiment": {
+      "label": "Duygu",
+      "positive": "Olumlu",
+      "neutral": "Nötr",
+      "negative": "Olumsuz",
+      "splitLabel": "Duygu: {positive} olumlu, {neutral} nötr, {negative} olumsuz, {n} cevap üzerinden",
+      "cardTip": "Bu markayı anan {n} cevaptaki duygu",
+      "infoLabel": "Duygu hakkında",
+      "info": "Her çubuk, yapay zekâ cevaplarının o markadan nasıl söz ettiğini gösterir: olumlu, nötr ya da olumsuz. Kendi duygu analizinizle aynı okumada, markayı anan cevaplardan, yukarıdaki dönem için okunur. 24 Aralık 2026'dan önceki cevaplarda rakip duygusu yoktur; çubuklar yeni cevaplar geldikçe dolar."
+    },
     "selectToCompare": "Bire bir karşılaştırmayı görmek için bir rakip seçin.",
     "windowLastDays": "{days, plural, one {Skorlar son 1 günü kapsar.} other {Skorlar son # günü kapsar.}}",
     "windowLatestRun": "Skorlar son 24 saati, yani en son takip çalıştırmasını kapsar.",

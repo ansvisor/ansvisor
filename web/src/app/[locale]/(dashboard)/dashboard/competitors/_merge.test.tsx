@@ -39,6 +39,7 @@ vi.mock('@/lib/actions/tracking', () => {
     })),
     getHeadToHeadComparison: vi.fn(async () => ({ groups: [] })),
     getHeadToHeadRuns: vi.fn(),
+    getCompetitorSentiment: vi.fn(async () => ({ brand: null, competitors: {} })),
   };
 });
 vi.mock('@/lib/ai-brand-setup', () => ({ suggestCompetitors: vi.fn() }));
@@ -59,7 +60,8 @@ const brand = {
   domains: [{ domain: 'acme.com', isPrimary: true }],
 };
 vi.mock('@/stores/use-brand-store', () => ({
-  useBrandStore: (select: (state: unknown) => unknown) => select({ getActiveBrand: () => brand }),
+  useBrandStore: (select: (state: unknown) => unknown) =>
+    select({ getActiveBrand: () => brand, brands: [] }),
 }));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: ReactNode }) => <div>{children}</div>,

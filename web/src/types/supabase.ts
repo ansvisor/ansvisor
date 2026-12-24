@@ -7404,8 +7404,11 @@ export type Database = {
           day: string
           mention_answers: number
           model_used: string | null
+          negative_count: number
+          neutral_count: number
           platform: string | null
           position_count: number
+          positive_count: number
           region: string | null
           sum_inv_position: number | null
           sum_visibility: number | null
@@ -7420,8 +7423,11 @@ export type Database = {
           day: string
           mention_answers: number
           model_used?: string | null
+          negative_count?: number
+          neutral_count?: number
           platform?: string | null
           position_count: number
+          positive_count?: number
           region?: string | null
           sum_inv_position?: number | null
           sum_visibility?: number | null
@@ -7436,8 +7442,11 @@ export type Database = {
           day?: string
           mention_answers?: number
           model_used?: string | null
+          negative_count?: number
+          neutral_count?: number
           platform?: string | null
           position_count?: number
+          positive_count?: number
           region?: string | null
           sum_inv_position?: number | null
           sum_visibility?: number | null
@@ -7460,6 +7469,8 @@ export type Database = {
           competitor_id: string
           day: string
           model_used: string | null
+          negative_count: number
+          neutral_count: number
           platform: string | null
           prompt_id: string
           region: string | null
@@ -7469,6 +7480,8 @@ export type Database = {
           competitor_id: string
           day: string
           model_used?: string | null
+          negative_count?: number
+          neutral_count?: number
           platform?: string | null
           prompt_id: string
           region?: string | null
@@ -7478,6 +7491,8 @@ export type Database = {
           competitor_id?: string
           day?: string
           model_used?: string | null
+          negative_count?: number
+          neutral_count?: number
           platform?: string | null
           prompt_id?: string
           region?: string | null
@@ -11458,6 +11473,24 @@ export type Database = {
           p_topic_id?: string
         }
         Returns: Json
+      }
+      competitor_sentiment_daily: {
+        Args: {
+          p_brand_id: string
+          p_day_from?: string
+          p_day_to?: string
+          p_intents?: string[]
+          p_models?: string[]
+          p_platform?: string
+          p_region?: string
+          p_topic_id?: string
+        }
+        Returns: {
+          competitor_id: string | null
+          negative: number
+          neutral: number
+          positive: number
+        }[]
       }
       content_images_bytes: {
         Args: { p_organization_id: string }

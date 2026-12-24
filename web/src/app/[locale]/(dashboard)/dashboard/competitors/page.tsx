@@ -23,6 +23,7 @@ import type { SuggestedCompetitor } from '@/lib/ai-brand-setup';
 import { SuggestCompetitorsDialog } from '@/components/competitors/suggest-competitors-dialog';
 import {
   getCompetitorComparison,
+  getCompetitorSentiment,
   getHeadToHeadComparison,
   getHeadToHeadRuns,
   getInsightsSections,
@@ -58,6 +59,8 @@ import { slugify } from '@/lib/slug';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { DateRangeFilter, type DateRangePreset } from '@/components/filters/date-range-filter';
 import { getDateRange } from '@/lib/date-range';
+import { toneSplit, type ToneSplit } from '@/lib/competitors/sentiment';
+import { CardSentiment, SentimentKey } from './_card-sentiment';
 import { useChatPageContext, useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import { viewRows } from '@/lib/chat/page-view';
@@ -539,6 +542,7 @@ function YouCard({
   period,
   change,
   periodKind,
+  sentiment = null,
 }: {
   brand: Pick<Brand, 'name' | 'logoUrl' | 'domains'>;
   stats: CardStats | null;
@@ -548,6 +552,8 @@ function YouCard({
   /** Score change against the window before; null without one (All time). */
   change: number | null;
   periodKind: PeriodKind;
+  /** The tone of the answers naming it; null when not read or none analysed. */
+  sentiment?: ToneSplit | null;
 }) {
   const t = useTranslations('competitors');
   const f = numberFormat(intlLocaleOf(useLocale()));
@@ -611,6 +617,7 @@ function YouCard({
             </span>
           )}
         </div>
+        {sentiment && <CardSentiment split={sentiment} />}
       </div>
       <CardScore stats={stats} period={period} lowSample={lowSample} />
     </div>
@@ -629,6 +636,7 @@ function CompetitorCard({
   period,
   rank = null,
   lowSample = false,
+  sentiment = null,
 }: {
   competitor: Competitor;
   /** The names and domains merged into it (00543), counted as its own. */
@@ -646,6 +654,8 @@ function CompetitorCard({
   deleting: boolean;
   /** The picker's range in words ("the last 30 days"), for the prompt count's tooltip. */
   period: string;
+  /** The tone of the answers naming it; null when not read or none analysed. */
+  sentiment?: ToneSplit | null;
 }) {
   const t = useTranslations('competitors');
 
@@ -699,6 +709,7 @@ function CompetitorCard({
           </span>
           <CompetitorTypeBadge type={competitor.type} className="shrink-0" />
         </div>
+        {sentiment && <CardSentiment split={sentiment} />}
         <CompetitorAliases name={competitor.name} aliases={aliases} />
       </div>
 
@@ -2070,6 +2081,35 @@ export default function CompetitorsPage() {
     loadComparison();
   }, [loadComparison]);
 
+  // Each card's tone over the ranking's days (00688), kept with the brand and
+  // days it was read for. Not read when staff turned the brand's sentiment off
+  // (00622); a failed read costs the bars, not the page.
+  const sentimentShown = useSentimentShown();
+  const sentimentDays = rangeWindow ? JSON.stringify(rangeWindow.days) : null;
+  const [sentimentRead, setSentimentRead] = useState<{
+    key: string;
+    data: Awaited<ReturnType<typeof getCompetitorSentiment>>;
+  } | null>(null);
+  useEffect(() => {
+    if (!brand || !sentimentShown || sentimentDays === null) return;
+    const key = `${brand.id} ${sentimentDays}`;
+    let live = true;
+    getCompetitorSentiment(brand.id, JSON.parse(sentimentDays)).then(
+      (data) => live && setSentimentRead({ key, data }),
+      () => live && setSentimentRead(null),
+    );
+    return () => {
+      live = false;
+    };
+  }, [brand, sentimentDays, sentimentShown]);
+  const sentimentCurrent =
+    sentimentShown &&
+    brand &&
+    sentimentDays !== null &&
+    sentimentRead?.key === `${brand.id} ${sentimentDays}`
+      ? sentimentRead
+      : null;
+
   useEffect(() => {
     if (!linkedCompetitorId || loading) return;
     selectCompetitor(
@@ -2658,6 +2698,7 @@ export default function CompetitorsPage() {
                         : t('windowLatestRun')
                       : t('windowLastDays', { days: PRESET_DAYS[datePreset] })}
               </p>
+              {sentimentCurrent && <SentimentKey />}
               {hint && (
                 <DuplicateHint
                   a={nameOf(hint[0])}
@@ -2750,6 +2791,7 @@ export default function CompetitorsPage() {
                               period={periodWords}
                               change={freshness.stale ? null : (ownEntry?.scoreChange ?? null)}
                               periodKind={periodKind}
+                              sentiment={toneSplit(sentimentCurrent?.data.brand)}
                             />
                           ) : (
                             <CompetitorCard
@@ -2760,6 +2802,7 @@ export default function CompetitorsPage() {
                               competitor={comp}
                               aliases={aliasesOf(comp.id)}
                               stats={scoreMap.get(comp.name) ?? null}
+                              sentiment={toneSplit(sentimentCurrent?.data.competitors[comp.id])}
                               isSelected={selectedCompetitorId === comp.id}
                               onSelect={() => pickCompetitor(comp.id)}
                               onSetType={

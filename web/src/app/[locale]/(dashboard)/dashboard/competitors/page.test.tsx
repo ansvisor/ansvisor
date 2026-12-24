@@ -34,6 +34,7 @@ vi.mock('@/lib/actions/tracking', () => {
     })),
     getHeadToHeadComparison: vi.fn(),
     getHeadToHeadRuns: vi.fn(),
+    getCompetitorSentiment: vi.fn(async () => ({ brand: null, competitors: {} })),
   };
 });
 const suggestCompetitors = vi.hoisted(() => vi.fn());
@@ -92,8 +93,15 @@ vi.mock('@/components/brand-avatar', async (importOriginal) => {
     ),
   };
 });
+// Staff can turn a brand's sentiment off (00622): sentimentEnabled false.
+const sentimentSwitch = vi.hoisted(() => ({ on: true }));
 vi.mock('@/stores/use-brand-store', () => ({
-  useBrandStore: (select: (state: unknown) => unknown) => select({ getActiveBrand: () => brand }),
+  useBrandStore: (select: (state: unknown) => unknown) =>
+    select({
+      getActiveBrand: () => brand,
+      brands: [{ ...brand, sentimentEnabled: sentimentSwitch.on }],
+      activeBrandId: brand.id,
+    }),
 }));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -184,6 +192,7 @@ const dialog = () => document.querySelector('[role="dialog"]');
 
 beforeEach(() => {
   vi.clearAllMocks();
+  sentimentSwitch.on = true;
   fresh.value = { stale: false, paused: false, lastDataAt: null };
   fresh.day = null;
   competitorActions.getCompetitors.mockResolvedValue([
@@ -1508,5 +1517,85 @@ describe('the same period, the same goal as Visibility (the owner, 2 Dec 2026)',
     expect(visibilityLink().getAttribute('href')).toBe(
       '/dashboard/insights?range=custom&from=2026-11-01&to=2026-11-15',
     );
+  });
+});
+
+// Each brand's tone in its card (00688; the owner's mockup, 24 Dec 2026).
+describe('the cards’ sentiment', () => {
+  const entry = (name: string, isOwnBrand: boolean, score: number) => ({
+    name,
+    isOwnBrand,
+    avgVisibilityScore: 0,
+    visibilityRate: 0,
+    visiblePrompts: 20,
+    promptCount: 100,
+    change: null,
+    score,
+    scoreChange: null,
+    mentionAnswers: 10,
+    citationAnswers: 1,
+    positionFactor: 0.5,
+    totalMentions: 10,
+    totalCitations: 1,
+    resultCount: 100,
+  });
+  const setUp = async () => {
+    const tracking = await import('@/lib/actions/tracking');
+    competitorActions.getCompetitors.mockResolvedValue([
+      { id: 'c1', brandId: 'b1', name: 'Rival', domain: 'rival.com', type: null },
+      { id: 'c2', brandId: 'b1', name: 'Quiet', domain: 'quiet.example', type: null },
+    ]);
+    vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({
+      brands: [entry('Acme', true, 40), entry('Rival', false, 30), entry('Quiet', false, 20)],
+      providerRows: [],
+    });
+    vi.mocked(tracking.getCompetitorSentiment).mockResolvedValue({
+      brand: { positive: 7, neutral: 2, negative: 1 },
+      competitors: { c1: { positive: 1, neutral: 1, negative: 1 } },
+    });
+    return tracking;
+  };
+  const cardOf = (name: string) =>
+    [...container.querySelectorAll<HTMLElement>('[data-slot="you-card"], [role="button"]')].find(
+      (card) => card.querySelector('[data-slot="card-name"]')?.textContent === name,
+    )!;
+
+  it('shows each brand’s split, adding up to 100, and the key once in the header', async () => {
+    const tracking = await setUp();
+    window.history.replaceState(null, '', '/?preset=30d');
+    await render(false);
+    window.history.replaceState(null, '', '/');
+    expect(tracking.getCompetitorSentiment).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ dayTo: expect.any(String) }),
+    );
+    const you = cardOf('Acme').querySelector('[data-slot="card-sentiment"]')!;
+    expect(you.querySelector('[role="img"]')!.getAttribute('aria-label')).toBe(
+      'Sentiment: 70% positive, 20% neutral, 10% negative, over 10 answers',
+    );
+    const rival = cardOf('Rival').querySelector('[data-slot="card-sentiment"]')!;
+    expect(rival.textContent).toBe('34%33%33%');
+    // One never read has no bar rather than an empty one.
+    expect(cardOf('Quiet').querySelector('[data-slot="card-sentiment"]')).toBeNull();
+    const key = container.querySelectorAll('[data-slot="sentiment-key"]');
+    expect(key).toHaveLength(1);
+    expect(key[0].textContent).toContain('SentimentPositiveNeutralNegative');
+  });
+
+  it('reads none and shows none when staff turned the brand’s sentiment off (00622)', async () => {
+    const tracking = await setUp();
+    sentimentSwitch.on = false;
+    await render(false);
+    expect(tracking.getCompetitorSentiment).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-slot="card-sentiment"]')).toBeNull();
+    expect(container.querySelector('[data-slot="sentiment-key"]')).toBeNull();
+  });
+
+  it('keeps the cards when the read fails', async () => {
+    const tracking = await setUp();
+    vi.mocked(tracking.getCompetitorSentiment).mockRejectedValue(new Error('down'));
+    await render(false);
+    expect(cardOf('Rival')).toBeTruthy();
+    expect(container.querySelector('[data-slot="card-sentiment"]')).toBeNull();
   });
 });
