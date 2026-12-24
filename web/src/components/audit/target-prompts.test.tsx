@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import type { TargetPrompts, TargetPromptsRead } from '@/lib/actions/audit-target-prompts';
+import { emptyHeaders } from '@/lib/a11y-checks';
 
 const { getAuditTargetPrompts, trackSuggestionForPage, aimPromptAtPage } = vi.hoisted(() => ({
   getAuditTargetPrompts: vi.fn(),
@@ -281,6 +282,8 @@ describe('TargetPromptsSection', () => {
       'High',
       '',
     ]);
+    // The Track column keeps its name with no Track buttons in it (#3780).
+    expect(emptyHeaders(container)).toEqual([]);
   });
 
   it('asks to audit again when the audit kept no outline of the page', async () => {

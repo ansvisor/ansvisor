@@ -10947,6 +10947,7 @@
       "autoTitle": "Auditado por uma execução de auditoria automática",
       "showHistory": "Mostrar auditorias anteriores de {page}",
       "hideHistory": "Ocultar auditorias anteriores de {page}",
+      "historyColumn": "Auditorias anteriores",
       "viewReport": "Ver relatório",
       "select": "Selecionar {page}",
       "selectAll": "Selecionar todas as páginas mostradas",

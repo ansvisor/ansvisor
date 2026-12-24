@@ -10938,6 +10938,7 @@
       "autoTitle": "自動監査の実行によって監査済み",
       "showHistory": "{page}の過去の監査を表示",
       "hideHistory": "{page}の過去の監査を非表示",
+      "historyColumn": "過去の監査",
       "viewReport": "レポートを表示",
       "select": "{page}を選択",
       "selectAll": "表示されているすべてのページを選択",

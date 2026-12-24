@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
+import { prohibitedLabels, unnamedControls } from '@/lib/a11y-checks';
 import { DEFAULT_MENTIONS_FILTERS } from '@/lib/mentions-filters';
 import { DEFAULT_MENTIONS_TABLE, type MentionRow, type MentionsList } from '@/lib/mentions-list';
 import type { Brand, Competitor } from '@/types';
@@ -290,6 +291,38 @@ describe('MentionsListTab', () => {
     expect(cited[1]).toContain('cremaclub.com');
     expect(cited[1]).toContain('Competitor');
     expect(cited[2]).toContain('Forum');
+  });
+
+  it('opens an answer from the keyboard, names its loading state, and gives focus back on close (#3780)', async () => {
+    listMentions.mockResolvedValue(list());
+    // The answer is still on its way while the drawer is open.
+    getMentionResponse.mockReturnValue(new Promise(() => {}));
+    render(tab());
+    await settle();
+
+    const first = container.querySelector('tbody tr[tabindex]') as HTMLElement;
+    expect(first.className).toContain('focus-visible:ring-2');
+    act(() => first.focus());
+    await act(async () => {
+      first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    const drawer = document.body.querySelector('[role="dialog"]') as HTMLElement;
+    expect(drawer).not.toBeNull();
+    expect(drawer.querySelector('[role="status"]')?.getAttribute('aria-label')).toBe(
+      'Loading the answer…',
+    );
+    expect(prohibitedLabels(drawer)).toEqual([]);
+    expect(unnamedControls(drawer)).toEqual([]);
+
+    await act(async () => {
+      document.activeElement?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+      await vi.advanceTimersByTimeAsync(500);
+    });
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(first);
   });
 
   it('sends the ticked answers to the Action Center as one action', async () => {

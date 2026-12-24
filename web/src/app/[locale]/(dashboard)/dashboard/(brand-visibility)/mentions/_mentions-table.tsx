@@ -106,7 +106,7 @@ export function MentionsTable({
               <TableRow
                 tabIndex={0}
                 aria-label={t('openRow', { prompt: row.promptText, platform })}
-                className="cursor-pointer align-top hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+                className="cursor-pointer align-top hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 onClick={() => onOpen(row)}
                 onKeyDown={(e) => {
                   // Space on the row's box ticks it; only the row itself opens.

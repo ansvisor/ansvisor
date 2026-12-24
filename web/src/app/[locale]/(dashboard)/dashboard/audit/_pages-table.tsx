@@ -301,7 +301,9 @@ export function AuditPagesTable({
                   onCheckedChange={(on) => onSelect(selectable, on === true)}
                 />
               </TableHead>
-              <TableHead className="w-9" />
+              <TableHead className="w-9">
+                <span className="sr-only">{t('pages.historyColumn')}</span>
+              </TableHead>
               {/* The page column takes the room left, and long URLs truncate in it. */}
               <TableHead className="w-full">{t('pages.page')}</TableHead>
               <TableHead>{t('pages.firstScore')}</TableHead>

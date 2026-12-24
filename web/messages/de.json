@@ -10949,6 +10949,7 @@
       "autoTitle": "Durch einen automatischen Audit-Lauf geprüft",
       "showHistory": "Frühere Audits von {page} anzeigen",
       "hideHistory": "Frühere Audits von {page} ausblenden",
+      "historyColumn": "Frühere Audits",
       "viewReport": "Bericht anzeigen",
       "select": "{page} auswählen",
       "selectAll": "Alle angezeigten Seiten auswählen",

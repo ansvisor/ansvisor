@@ -235,7 +235,7 @@ describe('the rail (owner, 21 Dec 2026)', () => {
   it('keep the plan bar and the Prompts link on the Tracked prompts card', () => {
     render(plan(47, 50));
     const tracked = cards()[0];
-    expect(tracked.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
+    expect(tracked.querySelector('[role="img"]:not([tabindex])')?.getAttribute('aria-label')).toBe(
       '47 of 50 active prompt locations used',
     );
     expect(tracked.getAttribute('aria-label')).toBe('Tracked prompts: open Prompts');

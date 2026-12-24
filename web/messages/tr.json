@@ -10937,6 +10937,7 @@
       "autoTitle": "Otomatik denetim çalıştırmasıyla denetlendi",
       "showHistory": "{page} için önceki denetimleri göster",
       "hideHistory": "{page} için önceki denetimleri gizle",
+      "historyColumn": "Önceki denetimler",
       "viewReport": "Raporu görüntüle",
       "select": "{page} sayfasını seç",
       "selectAll": "Gösterilen tüm sayfaları seç",

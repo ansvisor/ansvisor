@@ -8,6 +8,7 @@ import {
   AnswersArrivingContext,
   BrandVisibilityShellContext,
 } from '@/components/brand-visibility/shell-context';
+import { prohibitedLabels, unnamedControls } from '@/lib/a11y-checks';
 import { DEFAULT_MENTIONS_FILTERS } from '@/lib/mentions-filters';
 import type { MentionPlatformRow, MentionsOverview, MentionTotals } from '@/lib/mentions-overview';
 import { AnswerReach } from './_answer-reach';
@@ -486,6 +487,15 @@ describe('CompetitorTable', () => {
     // Sentiment is measured toward your brand alone, and shown in the KPI cards.
     expect(container.textContent).not.toMatch(/Sentiment/);
     expect(headers).toHaveLength(4);
+  });
+
+  it('names its ⓘ for a screen reader, on an element that can carry a name (#3780)', () => {
+    render(<CompetitorTable overview={overview} brand="Ansvisor" />);
+    const tip = container.querySelector('th [tabindex="0"]');
+    expect(tip?.getAttribute('role')).toBe('img');
+    expect(tip?.getAttribute('aria-label')).toBe('More information');
+    expect(prohibitedLabels(container)).toEqual([]);
+    expect(unnamedControls(container)).toEqual([]);
   });
 });
 

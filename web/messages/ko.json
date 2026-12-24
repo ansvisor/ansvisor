@@ -10920,6 +10920,7 @@
       "autoTitle": "자동 감사 실행으로 감사됨",
       "showHistory": "{page}의 이전 감사 보기",
       "hideHistory": "{page}의 이전 감사 숨기기",
+      "historyColumn": "이전 감사",
       "viewReport": "보고서 보기",
       "select": "{page} 선택",
       "selectAll": "표시된 모든 페이지 선택",

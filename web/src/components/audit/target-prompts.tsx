@@ -433,9 +433,10 @@ export function TargetPromptsSection({ auditId, brandId }: { auditId: string; br
                           </span>
                         </TableHead>
                         <TableHead className="w-[15%] text-end">
+                          {/* Named even without the Track buttons (axe: empty-table-header). */}
+                          <span className="sr-only">{t('suggested.track')}</span>
                           {canManage && (
                             <span className="inline-flex items-center gap-1">
-                              <span className="sr-only">{t('suggested.track')}</span>
                               <InfoTip
                                 label={t('suggested.trackLabel')}
                                 text={t('suggested.trackInfo')}
