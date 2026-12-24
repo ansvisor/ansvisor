@@ -208,3 +208,23 @@ describe('isExpiredBusinessHubSuggestion', () => {
     ).toBe(false);
   });
 });
+
+describe('ChatGPT fan-out suggestions in the list and the export', () => {
+  const fanout = suggestion('fanout', {
+    source: 'fanout',
+    estVolume: null,
+    reason: null,
+    sourceData: { query: 'prompt fanout', answers: 4, prompts: 1, examplePrompt: null },
+  });
+  it('has a filter of its own, apart from the agents', () => {
+    expect(suggestionSourceKind(fanout)).toBe('fanout');
+    expect(matchesSuggestionFilters(fanout, { ...ALL, source: 'fanout' })).toBe(true);
+    expect(matchesSuggestionFilters(fanout, { ...ALL, source: 'agents' })).toBe(false);
+    expect(matchesSuggestionFilters(fanout, { ...ALL, source: 'chatgpt' })).toBe(false);
+  });
+  it('leaves its demand empty: no figure came with it', () => {
+    const [row] = suggestionExportRows([fanout], ALL, { sourceLabel: (k) => k });
+    expect(row.source).toBe('fanout');
+    expect(row.demand).toBe('');
+  });
+});

@@ -12,6 +12,9 @@ import {
   type OAuthMcpAccess,
 } from '@/lib/mcp/subscription-gate';
 import { hitMcpRateLimit, rateLimitedResponse } from '@/lib/mcp/rate-limit';
+import { ipAccessForOrganization, logIpRefusal } from '@/lib/ip-allowlist/access';
+import { clientIpFromHeaders } from '@/lib/ip-allowlist/client-ip';
+import { IP_REFUSED_CODE } from '@/lib/ip-allowlist/constants';
 import { unauthorizedWithChallenge } from '@/lib/mcp-oauth/challenge';
 import { mcpOAuthEnabled, mcpResourceUrl, oauthIssuer } from '@/lib/mcp-oauth/config';
 import { logOAuthEvent } from '@/lib/mcp-oauth/events';
@@ -63,6 +66,26 @@ export interface McpAuthContext {
   oauthGrantId?: string;
   oauthScopes?: readonly McpScope[];
   oauthAccess?: OAuthMcpAccess;
+}
+
+/**
+ * The IP allowlist (00684, #3491): a key or app connection of a workspace
+ * that limits where it's used from answers 403 from anywhere else, before
+ * any tool runs. The refusal is logged (at most hourly per person).
+ */
+async function ipRefusal(
+  req: Request,
+  organizationId: string | null,
+  userId: string,
+): Promise<NextResponse | null> {
+  const access = await ipAccessForOrganization(organizationId, clientIpFromHeaders(req.headers));
+  if (access.allowed) return null;
+  const via = new URL(req.url).pathname.startsWith('/api/mcp') ? 'mcp' : 'api';
+  await logIpRefusal(access, { userId, via });
+  return NextResponse.json(
+    { error: "This workspace doesn't allow access from this network", code: IP_REFUSED_CODE },
+    { status: 403 },
+  );
 }
 
 /** The methods that change something: a read-only workspace's REST routes refuse them. */
@@ -157,6 +180,8 @@ export async function authenticateMcpRequest(
   }
 
   const organizationId = profile?.organization_id ?? null;
+  const ipRefused = await ipRefusal(req, organizationId, key.user_id);
+  if (ipRefused) return ipRefused;
   if (gateWrites && WRITE_METHODS.has(req.method.toUpperCase())) {
     const access = await mcpWriteAccess(organizationId);
     if (access === 'inactive') return subscriptionInactiveResponse();
@@ -250,6 +275,9 @@ async function authenticateOAuth(
     console.error("[mcp-auth] Could not read the connection's access:", err);
     return NextResponse.json({ error: 'Could not read access, try again' }, { status: 503 });
   }
+
+  const ipRefused = await ipRefusal(req, grant.organization_id, grant.user_id);
+  if (ipRefused) return ipRefused;
 
   touchGrant(grant);
 

@@ -18956,8 +18956,15 @@
           "done": "Gereed"
         }
       },
+      "chatGptFanout": {
+        "badge": "ChatGPT-fan-outs",
+        "filter": "ChatGPT-fan-outs",
+        "tooltip": "ChatGPT zocht de afgelopen 30 dagen naar “{query}” in {count, plural, one {# van je gevolgde antwoorden} other {# van je gevolgde antwoorden}}. Het komt binnen zoals ChatGPT zocht.",
+        "searchedIn": "{count, plural, one {Gezocht in # antwoord} other {Gezocht in # antwoorden}}",
+        "reason": "{more, plural, =0 {Gezocht voor “{prompt}”} one {Gezocht voor “{prompt}” en # andere prompt} other {Gezocht voor “{prompt}” en # andere prompts}}"
+      },
       "chatGptFollowUp": {
-        "badge": "ChatGPT-vervolgvraag",
+        "badge": "ChatGPT-vervolgvragen",
         "filter": "ChatGPT-vervolgvragen",
         "tooltip": "ChatGPT stelde „{question}” voor na {count, plural, one {# van je gevolgde antwoorden} other {# van je gevolgde antwoorden}} in de afgelopen 30 dagen. Ansvisor schreef het als een prompt die je kunt volgen."
       },
@@ -19151,7 +19158,39 @@
         "pickedCount": "Gekozen items ({count})",
         "pickedHint": "Kies categorieën of producten",
         "pickedHintPages": "Kies pagina's van je site",
-        "noCatalog": "Je catalogus heeft nog niets om suggesties uit te schrijven."
+        "noCatalog": "Je catalogus heeft nog niets om suggesties uit te schrijven.",
+        "aboutLabel": "Over bronnen",
+        "dataHint": "Search Console, Google Analytics, ChatGPT-fan-outs of ChatGPT-vervolgvragen: een lijst uit alleen die bron.",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "ChatGPT-fan-outs",
+        "follow_up": "ChatGPT-vervolgvragen",
+        "new": "Nieuw",
+        "notConnected": "Niet verbonden",
+        "noneYet": "Nog geen",
+        "whyNotConnected": {
+          "gsc": "Verbind Search Console en koppel een property in Instellingen › Integraties om suggesties uit de zoekopdrachten te krijgen.",
+          "ga": "Verbind Google Analytics en koppel een property in Instellingen › Integraties om suggesties uit je pagina's te krijgen."
+        },
+        "whyNone": {
+          "gsc": "Elke Search Console-zoekopdracht wordt al gedekt door je prompts of wachtende suggesties.",
+          "ga": "Er is nog geen pagina met omzet, conversies of AI-bezoeken over om uit te suggereren.",
+          "fanout": "Er is geen zoekopdracht over die ChatGPT de afgelopen 30 dagen voor je prompts uitvoerde: de rest wordt gevolgd, wacht of is verworpen.",
+          "follow_up": "Er is geen vraag over die ChatGPT de afgelopen 30 dagen na minstens twee van je antwoorden voorstelde."
+        },
+        "counts": {
+          "gsc": "{count, plural, one {# zoekopdracht} other {# zoekopdrachten}}",
+          "ga": "{count, plural, one {# pagina} other {# pagina's}}",
+          "fanout": "{count, plural, one {# zoekopdracht} other {# zoekopdrachten}}",
+          "follow_up": "{count, plural, one {# vraag} other {# vragen}}"
+        },
+        "fanoutTitle": "Hoe moeten ze binnenkomen?",
+        "fanoutAboutLabel": "Over ChatGPT-fan-outs",
+        "fanoutAbout": "Webzoekopdrachten die ChatGPT de afgelopen 30 dagen uitvoerde bij het beantwoorden van je gevolgde prompts, de meest gezochte eerst. Ze komen binnen zoals ChatGPT zocht, zonder AI.",
+        "asSearched": "Zoals ChatGPT ze zocht",
+        "asSearchedHint": "Meest gezocht eerst, zonder jaartal",
+        "fanoutSkips": "Slaat gevolgde prompts, wachtende of verworpen suggesties en bijna-duplicaten over.",
+        "noSourceData": "Die bron heeft nog niets nieuws om voor te stellen."
       },
       "picks": {
         "title": "Kies waar suggesties vandaan komen",
@@ -23294,7 +23333,8 @@
         "prompt": "Prompts",
         "cms": "CMS",
         "data": "Gegevensexport",
-        "stream": "SIEM-stream"
+        "stream": "SIEM-stream",
+        "security": "Beveiliging"
       },
       "columns": {
         "when": "Wanneer",
@@ -23357,9 +23397,22 @@
           "paused": "Heeft de SIEM-stream gepauzeerd",
           "resumed": "Heeft de SIEM-stream hervat",
           "removed": "Heeft de SIEM-stream verwijderd"
+        },
+        "security": {
+          "ip_allowlist_enabled": "Heeft de IP-toegestaan-lijst aangezet",
+          "ip_allowlist_disabled": "Heeft de IP-toegestaan-lijst uitgezet",
+          "ip_rule_added": "Heeft een toegestaan IP-adres toegevoegd",
+          "ip_rule_removed": "Heeft een toegestaan IP-adres verwijderd",
+          "ip_refused": "Is geweigerd vanaf een netwerk buiten de IP-toegestaan-lijst"
         }
       },
-      "streamHttps": "HTTPS-endpoint"
+      "streamHttps": "HTTPS-endpoint",
+      "rangesCount": "{count, plural, one {# adres} other {# adressen}}",
+      "via": {
+        "dashboard": "Vanuit het dashboard",
+        "api": "Via de Public API",
+        "mcp": "Via MCP"
+      }
     },
     "logStream": {
       "title": "Stream naar je SIEM",
@@ -25755,7 +25808,65 @@
     "integrations_gaMappingDescription": "Kies uit welke GA4-property de gegevens van elk merk komen. Merken waarvan het domein overeenkomt met de webdatastream van een property worden automatisch gekoppeld.",
     "integrations_gaNoProperties": "Het gekoppelde account heeft geen GA4-properties. Maak er eerst een aan in Google Analytics en probeer het opnieuw.",
     "integrations_propertySaveFailed": "De property kon niet worden opgeslagen. Probeer het opnieuw.",
-    "integrations_propertiesLoadFailed": "De properties konden niet worden geladen."
+    "integrations_propertiesLoadFailed": "De properties konden niet worden geladen.",
+    "ipAllowlist": {
+      "title": "Toegestane IP-adressen",
+      "planOnly": "Laat uw workspace alleen openen vanaf uw kantoornetwerk of VPN: het dashboard, de Public API en MCP. Dit zit in het Enterprise-abonnement.",
+      "contactSales": "Neem contact op met sales",
+      "on": "Aan",
+      "description": "Zolang dit aan staat, opent uw workspace alleen vanaf deze adressen: het dashboard, de Public API en MCP. Iemand op een ander netwerk ziet een pagina “toegang gesloten” en een API-sleutel krijgt een 403-antwoord.",
+      "enforce": "Alleen toegang toestaan vanaf deze adressen",
+      "enforceHint": "Voordat u dit aanzet, moet uw huidige IP-adres in de lijst staan, zodat u uzelf niet buitensluit.",
+      "refusedLine": "{count, plural, =0 {Geen verzoeken geweigerd in de afgelopen 7 dagen.} one {# verzoek geweigerd in de afgelopen 7 dagen.} other {# verzoeken geweigerd in de afgelopen 7 dagen.}} <link>Bekijk ze in het activiteitenlogboek</link>",
+      "notListed": "Uw huidige IP-adres ({ip}) staat niet in de lijst. Als u dit aanzet, sluit u uzelf ook buiten. Voeg het eerst toe met “Mijn IP toevoegen”.",
+      "unknownIp": "Ansvisor kan uw IP-adres op deze server niet lezen, dus de lijst kan niet worden aangezet. Een zelf gehoste installatie stelt TRUSTED_CLIENT_IP_HEADER in (zie de documentatie).",
+      "yourIp": "Uw huidige IP-adres:",
+      "inList": "In de lijst",
+      "addMyIp": "Mijn IP toevoegen",
+      "myIpLabel": "Mijn IP",
+      "columns": {
+        "address": "IP-adres of bereik",
+        "label": "Label",
+        "addedBy": "Toegevoegd door",
+        "actions": "Acties"
+      },
+      "youAreHere": "U bent hier",
+      "remove": "{address} verwijderen",
+      "empty": "Nog geen adressen. Voeg het openbare IP-adres van uw kantoor of VPN toe.",
+      "addressPlaceholder": "203.0.113.7 of 203.0.113.0/24",
+      "labelPlaceholder": "Label (bijv. Hoofdkantoor)",
+      "add": "Toevoegen",
+      "added": "Adres toegevoegd",
+      "turnedOn": "Toegang is nu beperkt tot deze adressen",
+      "turnedOff": "De IP-toegestaan-lijst staat uit",
+      "note": "Voer één adres (203.0.113.7) of een CIDR-bereik (203.0.113.0/24, 2001:db8::/32) in, tot 100. API-sleutels die in tools als Zapier of n8n worden gebruikt, werken ook alleen vanaf deze adressen. SCIM, inloggen en de eigen e-mails van Ansvisor worden niet beïnvloed. Een wijziging bereikt alle servers binnen 30 seconden.",
+      "confirm": {
+        "title": "Toegang beperken tot deze adressen?",
+        "description": "Iedereen op een netwerk dat niet in de lijst staat, ook mensen die al zijn ingelogd, ziet bij de volgende klik de pagina “toegang gesloten”. API-sleutels en MCP-verbindingen die van elders worden gebruikt, krijgen vanaf dan een 403-antwoord.",
+        "yourIp": "Uw IP {ip} → {entry}",
+        "count": "{count, plural, one {# adres} other {# adressen}} · Wordt vastgelegd in het activiteitenlogboek.",
+        "cancel": "Annuleren",
+        "submit": "Toegang beperken"
+      },
+      "selfRefused": {
+        "title": "Deze vermelding kan niet worden verwijderd",
+        "description": "U bent nu verbonden via {address}. Als u die verwijdert, sluit u uzelf buiten. Zet eerst de lijst uit of verwijder de vermelding vanaf een ander netwerk in de lijst.",
+        "ok": "Begrepen"
+      },
+      "errors": {
+        "failed": "Er is iets misgegaan. Probeer het opnieuw.",
+        "plan": "De IP-toegestaan-lijst zit in het Enterprise-abonnement.",
+        "invalid": "Geen geldig IP-adres of bereik. Voorbeelden: 203.0.113.7 · 203.0.113.0/24 · 2001:db8::/32",
+        "too_broad": "Dat bereik omvat alle adressen. Voeg het eigen bereik van uw kantoor of VPN toe.",
+        "duplicate": "Dat adres staat al in de lijst.",
+        "limit": "De lijst bevat maximaal 100 adressen.",
+        "empty": "Voeg eerst minstens één adres toe.",
+        "unknown_ip": "Ansvisor kan uw IP-adres niet lezen, dus de lijst kan niet worden aangezet.",
+        "not_listed": "Uw huidige IP-adres staat niet in de lijst. Voeg het eerst toe.",
+        "self": "Die vermelding is degene waarmee u bent verbonden. Als u die verwijdert, sluit u uzelf buiten.",
+        "not_found": "Dat adres staat niet meer in de lijst."
+      }
+    }
   },
   "brands": {
     "title": "Merken",
@@ -27614,5 +27725,15 @@
       "done": "{brand} is nu een van je merken.",
       "failed": "Het pitchproject kon niet worden omgezet. Probeer het opnieuw."
     }
+  },
+  "networkBlocked": {
+    "metaTitle": "Toegang gesloten vanaf dit netwerk",
+    "title": "Toegang gesloten vanaf dit netwerk",
+    "subtitle": "<strong>{workspace}</strong> opent alleen vanaf netwerken die uw bedrijf toestaat.",
+    "yourWorkspace": "Uw workspace",
+    "yourIp": "Uw huidige IP-adres",
+    "unknownIp": "Onbekend",
+    "help": "Maak verbinding met de VPN van uw bedrijf en probeer het opnieuw. Als u vanaf dit netwerk moet werken, vraag dan de beheerder van uw workspace het bovenstaande adres toe te voegen.",
+    "retry": "Opnieuw proberen"
   }
 }

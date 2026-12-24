@@ -18955,6 +18955,13 @@
           "done": "完了"
         }
       },
+      "chatGptFanout": {
+        "badge": "ChatGPT の fan-out",
+        "filter": "ChatGPT の fan-out",
+        "tooltip": "ChatGPT は過去 30 日に、トラッキング中の回答 {count} 件で「{query}」を検索しました。ChatGPT が検索したとおりに追加されます。",
+        "searchedIn": "{count} 件の回答で検索",
+        "reason": "{more, plural, =0 {「{prompt}」のために検索} other {「{prompt}」ほか # 件の Prompt のために検索}}"
+      },
       "chatGptFollowUp": {
         "badge": "ChatGPT のフォローアップ質問",
         "filter": "ChatGPT のフォローアップ質問",
@@ -19150,7 +19157,39 @@
         "pickedCount": "選んだ項目（{count}）",
         "pickedHint": "カテゴリまたは商品を選択",
         "pickedHintPages": "サイトのページを選択",
-        "noCatalog": "カタログにはまだ提案を作成できるものがありません。"
+        "noCatalog": "カタログにはまだ提案を作成できるものがありません。",
+        "aboutLabel": "ソースについて",
+        "dataHint": "Search Console、Google Analytics、ChatGPT の fan-out、ChatGPT のフォローアップ質問：そのソースだけからのリスト。",
+        "gsc": "Search Console",
+        "ga": "Google Analytics",
+        "fanout": "ChatGPT の fan-out",
+        "follow_up": "ChatGPT のフォローアップ",
+        "new": "新規",
+        "notConnected": "未接続",
+        "noneYet": "まだなし",
+        "whyNotConnected": {
+          "gsc": "クエリから提案を得るには、設定 › 連携で Search Console を接続し、プロパティを割り当ててください。",
+          "ga": "ページから提案を得るには、設定 › 連携で Google Analytics を接続し、プロパティを割り当ててください。"
+        },
+        "whyNone": {
+          "gsc": "Search Console のクエリはすべて、トラッキング中の Prompt か待機中の提案に含まれています。",
+          "ga": "提案に使える、収益・コンバージョン・AI 訪問のあるページはまだ残っていません。",
+          "fanout": "過去 30 日に ChatGPT があなたの Prompt のために行った検索は残っていません。残りはトラッキング中、待機中、または却下済みです。",
+          "follow_up": "過去 30 日に、2 件以上の回答の後で ChatGPT が提案した質問は残っていません。"
+        },
+        "counts": {
+          "gsc": "{count} 件のクエリ",
+          "ga": "{count} ページ",
+          "fanout": "{count} 件の検索",
+          "follow_up": "{count} 件の質問"
+        },
+        "fanoutTitle": "どのように追加しますか？",
+        "fanoutAboutLabel": "ChatGPT の fan-out について",
+        "fanoutAbout": "過去 30 日に ChatGPT がトラッキング中の Prompt に回答する際に行ったウェブ検索で、多く検索されたものから並びます。ChatGPT が検索したとおりに追加され、AI は使いません。",
+        "asSearched": "ChatGPT が検索したとおり",
+        "asSearchedHint": "検索の多い順、年は除く",
+        "fanoutSkips": "トラッキング中の Prompt、待機中または却下済みの提案、ほぼ重複するものは除きます。",
+        "noSourceData": "このソースにはまだ新しく提案できるものがありません。"
       },
       "picks": {
         "title": "提案の元を選ぶ",
@@ -23293,7 +23332,8 @@
         "prompt": "Prompt",
         "cms": "CMS",
         "data": "データのエクスポート",
-        "stream": "SIEM ストリーム"
+        "stream": "SIEM ストリーム",
+        "security": "セキュリティ"
       },
       "columns": {
         "when": "日時",
@@ -23356,9 +23396,22 @@
           "paused": "SIEM ストリームを一時停止しました",
           "resumed": "SIEM ストリームを再開しました",
           "removed": "SIEM ストリームを削除しました"
+        },
+        "security": {
+          "ip_allowlist_enabled": "IP許可リストをオンにしました",
+          "ip_allowlist_disabled": "IP許可リストをオフにしました",
+          "ip_rule_added": "許可するIPアドレスを追加しました",
+          "ip_rule_removed": "許可するIPアドレスを削除しました",
+          "ip_refused": "IP許可リスト外のネットワークからのアクセスが拒否されました"
         }
       },
-      "streamHttps": "HTTPS エンドポイント"
+      "streamHttps": "HTTPS エンドポイント",
+      "rangesCount": "{count, plural, other {#件のアドレス}}",
+      "via": {
+        "dashboard": "ダッシュボードから",
+        "api": "Public API経由",
+        "mcp": "MCP経由"
+      }
     },
     "logStream": {
       "title": "SIEM へのストリーミング",
@@ -25754,7 +25807,65 @@
     "integrations_gaMappingDescription": "各ブランドのデータを取得するGA4プロパティを選択します。ドメインがプロパティのウェブデータストリームと一致するブランドは自動的にマッピングされます。",
     "integrations_gaNoProperties": "連携したアカウントにGA4プロパティがありません。先にGoogle Analyticsで作成してから、もう一度お試しください。",
     "integrations_propertySaveFailed": "プロパティを保存できませんでした。もう一度お試しください。",
-    "integrations_propertiesLoadFailed": "プロパティを読み込めませんでした。"
+    "integrations_propertiesLoadFailed": "プロパティを読み込めませんでした。",
+    "ipAllowlist": {
+      "title": "許可するIPアドレス",
+      "planOnly": "ワークスペースを、オフィスのネットワークまたはVPNからのみ開けるように制限できます。対象はダッシュボード、Public API、MCPです。Enterpriseプランでご利用いただけます。",
+      "contactSales": "営業に問い合わせる",
+      "on": "オン",
+      "description": "オンの間、ワークスペースはこれらのアドレスからのみ開けます。対象はダッシュボード、Public API、MCPです。ほかのネットワークの人には「アクセス不可」ページが表示され、APIキーには403が返されます。",
+      "enforce": "これらのアドレスからのみアクセスを許可する",
+      "enforceHint": "オンにする前に、自分が締め出されないよう、現在のIPアドレスをリストに入れておく必要があります。",
+      "refusedLine": "{count, plural, =0 {過去7日間に拒否されたリクエストはありません。} other {過去7日間に#件のリクエストが拒否されました。}} <link>アクティビティログで確認</link>",
+      "notListed": "現在のIPアドレス（{ip}）がリストにありません。このままオンにすると、あなた自身も締め出されます。先に「自分のIPを追加」で追加してください。",
+      "unknownIp": "このサーバーではAnsvisorがIPアドレスを読み取れないため、リストをオンにできません。セルフホスト環境ではTRUSTED_CLIENT_IP_HEADERを設定します（ドキュメントをご覧ください）。",
+      "yourIp": "現在のIPアドレス：",
+      "inList": "リスト内",
+      "addMyIp": "自分のIPを追加",
+      "myIpLabel": "自分のIP",
+      "columns": {
+        "address": "IPアドレスまたは範囲",
+        "label": "ラベル",
+        "addedBy": "追加者",
+        "actions": "操作"
+      },
+      "youAreHere": "現在の接続元",
+      "remove": "{address}を削除",
+      "empty": "アドレスはまだありません。オフィスまたはVPNのグローバルIPアドレスを追加してください。",
+      "addressPlaceholder": "203.0.113.7 または 203.0.113.0/24",
+      "labelPlaceholder": "ラベル（例：本社）",
+      "add": "追加",
+      "added": "アドレスを追加しました",
+      "turnedOn": "アクセスはこれらのアドレスに制限されました",
+      "turnedOff": "IP許可リストはオフです",
+      "note": "アドレス（203.0.113.7）またはCIDR範囲（203.0.113.0/24、2001:db8::/32）を最大100件まで入力できます。Zapierやn8nなどのツールで使うAPIキーも、これらのアドレスからのみ動作します。SCIM、サインイン、Ansvisorからのメールは対象外です。変更は30秒以内にすべてのサーバーへ反映されます。",
+      "confirm": {
+        "title": "これらのアドレスにアクセスを制限しますか？",
+        "description": "リストにないネットワークにいる人は、すでにサインイン中の人も含め、次のクリックで「アクセス不可」ページが表示されます。ほかの場所から使われているAPIキーやMCP接続には403が返されるようになります。",
+        "yourIp": "あなたのIP {ip} → {entry}",
+        "count": "{count, plural, other {#件のアドレス}} · アクティビティログに記録されます。",
+        "cancel": "キャンセル",
+        "submit": "アクセスを制限"
+      },
+      "selfRefused": {
+        "title": "このエントリは削除できません",
+        "description": "現在、{address}経由で接続しています。削除すると締め出されてしまいます。先にリストをオフにするか、リスト内の別のネットワークから削除してください。",
+        "ok": "了解"
+      },
+      "errors": {
+        "failed": "問題が発生しました。もう一度お試しください。",
+        "plan": "IP許可リストはEnterpriseプランでご利用いただけます。",
+        "invalid": "有効なIPアドレスまたは範囲ではありません。例：203.0.113.7 · 203.0.113.0/24 · 2001:db8::/32",
+        "too_broad": "この範囲はすべてのアドレスを含みます。オフィスまたはVPN専用の範囲を追加してください。",
+        "duplicate": "このアドレスはすでにリストにあります。",
+        "limit": "リストには最大100件のアドレスを登録できます。",
+        "empty": "先にアドレスを1件以上追加してください。",
+        "unknown_ip": "AnsvisorがIPアドレスを読み取れないため、リストをオンにできません。",
+        "not_listed": "現在のIPアドレスがリストにありません。先に追加してください。",
+        "self": "このエントリは、現在接続に使っているものです。削除すると締め出されてしまいます。",
+        "not_found": "このアドレスはもうリストにありません。"
+      }
+    }
   },
   "brands": {
     "title": "ブランド",
@@ -27613,5 +27724,15 @@
       "done": "{brand} はブランドになりました。",
       "failed": "ピッチプロジェクトを変換できませんでした。もう一度お試しください。"
     }
+  },
+  "networkBlocked": {
+    "metaTitle": "このネットワークからはアクセスできません",
+    "title": "このネットワークからはアクセスできません",
+    "subtitle": "<strong>{workspace}</strong>は、会社が許可したネットワークからのみ開けます。",
+    "yourWorkspace": "あなたのワークスペース",
+    "yourIp": "現在のIPアドレス",
+    "unknownIp": "不明",
+    "help": "会社のVPNに接続して、もう一度お試しください。このネットワークから作業する必要がある場合は、ワークスペースの管理者に上記のアドレスの追加を依頼してください。",
+    "retry": "再試行"
   }
 }
