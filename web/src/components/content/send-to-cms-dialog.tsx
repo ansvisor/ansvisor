@@ -119,6 +119,7 @@ export function SendDialog({
     framer,
     wix,
     hubspot,
+    github,
     target,
     pick,
     sent: keepTarget,
@@ -131,6 +132,7 @@ export function SendDialog({
   const framerCollection = framer?.ready ? framer.collection || t('target.framer.collection') : '';
   const wixSite = wix?.ready ? wix.site : '';
   const hubspotBlog = hubspot?.ready ? hubspot.blog : '';
+  const repository = github?.ready ? github.repository : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -253,6 +255,15 @@ export function SendDialog({
       });
     } else if (target === 'hubspot') {
       toast.success(delivery?.updated ? t('sentHubspotUpdated') : t('sentHubspot'));
+    } else if (target === 'github') {
+      // The pull request it opened, or the open one it added a commit to: merging is the person's.
+      const link = delivery?.link;
+      toast.success(delivery?.updated ? t('sentGitHubUpdated') : t('sentGitHub'), {
+        description: t('githubMerge'),
+        action: link
+          ? { label: t('openPullRequest'), onClick: () => window.open(link, '_blank', 'noopener') }
+          : undefined,
+      });
     } else if (target === 'wix') {
       // Images don't go to Wix (only its Media Manager's show).
       const images = delivery?.changed?.images ?? 0;
@@ -274,6 +285,7 @@ export function SendDialog({
         framer: 'errors.framerFailed',
         wix: 'errors.wixFailed',
         hubspot: 'errors.hubspotFailed',
+        github: 'errors.githubFailed',
         webhook: 'errors.webhookFailed',
       } as const;
       return t(failed[shown.target], { reason: shown.failed });
@@ -289,13 +301,15 @@ export function SendDialog({
       !wordpress?.ready &&
       !framer?.ready &&
       !wix?.ready &&
-      !hubspot?.ready
+      !hubspot?.ready &&
+      !github?.ready
     ) {
       if (webflow) return t('errors.no_webhookWebflow');
       if (wordpress) return t('errors.no_webhookWordPress');
       if (framer) return t('errors.no_webhookFramer');
       if (wix) return t('errors.no_webhookWix');
       if (hubspot) return t('errors.no_webhookHubspot');
+      if (github) return t('errors.no_webhookGitHub');
     }
     if (code === 'in_progress' && shown.target === 'wordpress') {
       return t('errors.in_progressWordPress');
@@ -308,6 +322,9 @@ export function SendDialog({
     }
     if (code === 'in_progress' && shown.target === 'hubspot') {
       return t('errors.in_progressHubspot');
+    }
+    if (code === 'in_progress' && shown.target === 'github') {
+      return t('errors.in_progressGitHub');
     }
     // The server names the path ("pages.0.slug"); the field is its last part.
     if (code === 'invalid' && field) {
@@ -340,11 +357,13 @@ export function SendDialog({
                       ? t('descriptionWix', { site: wixSite })
                       : target === 'hubspot'
                         ? t('descriptionHubspot', { blog: hubspotBlog })
-                        : t('description')}
+                        : target === 'github'
+                          ? t('descriptionGitHub', { repository })
+                          : t('description')}
           </DialogDescription>
         </DialogHeader>
 
-        {(webflow || wordpress || framer || wix || hubspot) && target && (
+        {(webflow || wordpress || framer || wix || hubspot || github) && target && (
           <CmsTargetPicker
             value={target}
             webflow={webflow}
@@ -352,6 +371,7 @@ export function SendDialog({
             framer={framer}
             wix={wix}
             hubspot={hubspot}
+            github={github}
             disabled={sending}
             onChange={(next) => {
               pick(next);
@@ -483,7 +503,9 @@ export function SendDialog({
                         ? `lastWix.${last.status}`
                         : last.target === 'hubspot'
                           ? `lastHubspot.${last.status}`
-                          : `last.${last.status}`,
+                          : last.target === 'github'
+                            ? `lastGitHub.${last.status}`
+                            : `last.${last.status}`,
                 {
                   when: format.dateTime(new Date(last.at), {
                     dateStyle: 'medium',

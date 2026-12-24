@@ -41,6 +41,7 @@ import { CMS_PAGES_PER_SEND, type CmsSource } from '@/lib/content/cms-send';
 import {
   readCmsStatuses,
   refreshFramerPublished,
+  refreshGitHubPublished,
   refreshWebflowPublished,
   refreshWixPublished,
   refreshHubspotPublished,
@@ -266,11 +267,13 @@ export default function ContentLibraryPage() {
   const inFramer = sentTo('framer');
   const inWix = sentTo('wix');
   const inHubspot = sentTo('hubspot');
+  const inGitHub = sentTo('github');
   const webflowRead = useRef(new Set<string>());
   const wordpressRead = useRef(new Set<string>());
   const framerRead = useRef(new Set<string>());
   const wixRead = useRef(new Set<string>());
   const hubspotRead = useRef(new Set<string>());
+  const githubRead = useRef(new Set<string>());
   useEffect(() => {
     if (isLocked || !inWebflow || !activeBrandId || webflowRead.current.has(activeBrandId)) return;
     webflowRead.current.add(activeBrandId);
@@ -316,6 +319,14 @@ export default function ContentLibraryPage() {
       if (published.length) setAttempt((n) => n + 1);
     });
   }, [isLocked, inHubspot, activeBrandId]);
+  useEffect(() => {
+    if (isLocked || !inGitHub || !activeBrandId || githubRead.current.has(activeBrandId)) return;
+    githubRead.current.add(activeBrandId);
+    // As Webflow's: not cancelled with the effect. A merged pull request is the page published.
+    void refreshGitHubPublished(activeBrandId).then((published) => {
+      if (published.length) setAttempt((n) => n + 1);
+    });
+  }, [isLocked, inGitHub, activeBrandId]);
 
   const reload = () => setAttempt((n) => n + 1);
   const titleOf = (draft: ContentDraftListItem) => draft.title.trim() || t('untitled');

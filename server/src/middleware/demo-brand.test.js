@@ -258,6 +258,13 @@ describe('refuseDemoBrandWrites', () => {
     expectPassed(await run({ method: 'PATCH', path: '/ads/settings' }), 'settings');
   });
 
+  it('refuses connecting, changing or disconnecting GitHub on a demo brand', async () => {
+    for (const method of ['POST', 'PUT', 'DELETE']) {
+      expectRefused(await run({ method, path: `/cms/brands/${DEMO}/github` }), method);
+      expectPassed(await run({ method, path: `/cms/brands/${REAL}/github` }), method);
+    }
+  });
+
   it("lets a real brand's writes through", async () => {
     expectPassed(await run({ path: '/tracking/check', body: { brandId: REAL } }), 'body');
     expectPassed(await run({ path: `/content/${REAL_OPP}/brief` }), 'row');

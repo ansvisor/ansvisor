@@ -473,7 +473,8 @@ function CmsStatusMark({
       status.target === 'wordpress' ||
       status.target === 'framer' ||
       status.target === 'wix' ||
-      status.target === 'hubspot'
+      status.target === 'hubspot' ||
+      status.target === 'github'
       ? `${status.target}.${status.status}`
       : status.status,
     { when },

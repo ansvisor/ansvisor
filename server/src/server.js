@@ -104,6 +104,7 @@ import { sweepShoppingCardMatches } from './lib/catalog/card-match.js';
 import { sweepFramerPublished } from './lib/cms/framer-status.js';
 import { sweepWebflowPublished } from './lib/cms/webflow-status.js';
 import { sweepWordPressPublished } from './lib/cms/wordpress-status.js';
+import { sweepGitHubPublished } from './lib/cms/github-status.js';
 import { sweepWixPublished } from './lib/cms/wix-status.js';
 import { sweepHubspotPublished } from './lib/cms/hubspot-status.js';
 import { generateBriefForOpportunity } from './routes/content.js';
@@ -548,6 +549,10 @@ async function runDailyTracking() {
   // And to Wix (00372), once a day too.
   sweepWixPublished().catch((err) => {
     logger.error({ err: { name: err?.name } }, '[wix-status] daily sweep failed');
+  });
+  // And to GitHub (00695): pull requests merged since, once a day too.
+  sweepGitHubPublished().catch((err) => {
+    logger.error({ err: { name: err?.name } }, '[github-status] daily sweep failed');
   });
 
   // The AI-sourced pipeline from HubSpot (#2140, 00520): each brand's
