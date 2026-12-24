@@ -180,7 +180,9 @@ export function brandRuns({ jobs, brands, pending, now, zoned = true }) {
   );
   const jobsOf = new Map();
   for (const job of jobs) {
-    if (job.data?.immediate === true) continue;
+    // Not the day's run: one started by hand, or a same-day catch-up of its
+    // empty cells (tracking-catch-up.js), which would hide how the run went.
+    if (job.data?.immediate === true || job.data?.catchUp) continue;
     const list = jobsOf.get(job.brand_id) ?? [];
     list.push(job);
     jobsOf.set(job.brand_id, list);

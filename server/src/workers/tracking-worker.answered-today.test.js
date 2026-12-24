@@ -16,6 +16,9 @@ const db = vi.hoisted(() => ({
   weeklyDay: 1,
   override: null,
   plan: 'growth',
+  // Today's empty cells kept (00692), or an error reading them.
+  misses: [],
+  missesError: null,
 }));
 
 vi.mock('../config/supabase.js', () => {
@@ -60,6 +63,8 @@ vi.mock('../config/supabase.js', () => {
           },
           error: null,
         };
+      case 'tracking_cell_misses':
+        return { data: db.misses, error: db.missesError };
       case 'prompt_results':
         return { data: { id: 'result-1', created_at: db.answeredAt }, error: null };
       default:
@@ -69,7 +74,7 @@ vi.mock('../config/supabase.js', () => {
   return {
     default: {
       rpc: async (fn, args) => {
-        db.rpc.push([fn, args.p_day_from ?? null, args.p_day_to ?? null]);
+        db.rpc.push([fn, args.p_day_from ?? args.p_reason ?? null, args.p_day_to ?? null]);
         return { error: null };
       },
       from: (table) => {
@@ -150,7 +155,7 @@ vi.mock('../lib/answered-today.js', async (importOriginal) => ({
 }));
 
 const { processTrackingJob } = await import('./tracking-worker.js');
-const { submitPromptTask } = await import('../lib/cloro-scraper.js');
+const { submitPromptTask, pollScraperResult } = await import('../lib/cloro-scraper.js');
 const { answerKey } = await import('../lib/answered-today.js');
 const { resetOutOfRunRollups } = await import('../lib/out-of-run-rollups.js');
 const { heldAnswerCount } = await import('../lib/answer-claims.js');
@@ -167,6 +172,8 @@ beforeEach(() => {
   db.weeklyDay = 1;
   db.override = null;
   db.plan = 'growth';
+  db.misses = [];
+  db.missesError = null;
   answeredToday.keys = new Set();
   answeredToday.fail = false;
   answeredToday.gate = null;
@@ -364,5 +371,62 @@ describe('a weekly prompt', () => {
     db.frequency = 'weekly';
     await run({});
     expect(asked()).toEqual(['p2']);
+  });
+});
+
+/**
+ * Missing answers caught up the same day (00692, tracking-catch-up.js): a
+ * catch-up run asks only the day's empty cells, on the cloud or not.
+ */
+describe('a catch-up run', () => {
+  const legacyAsked = () => vi.mocked(submitPromptTask).mock.calls.map(([t]) => t.legacy);
+
+  it('asks the day’s run again for what has no answer, without stamping a run', async () => {
+    cloud.on = false;
+    answeredToday.keys = new Set([answerKey({ promptId: 'p1', platform: 'chatgpt-web' })]);
+    await run({ source: 'catch_up', catchUp: { kind: 'day', askedBefore: db.answeredAt } });
+    expect(asked()).toEqual(['p2']);
+    expect(settleTrackingRun).not.toHaveBeenCalled();
+    // Never the nightly run's ChatGPT fan-out: it was asked for already.
+    expect(legacyAsked()).toEqual([false]);
+  });
+
+  it('never asks a cell whose platform showed no answer: that is the day’s result', async () => {
+    db.misses = [{ prompt_id: 'p2', platform: 'chatgpt-web', region: '', reason: 'no_overview' }];
+    await run({ source: 'catch_up', catchUp: { kind: 'day' } });
+    expect(asked()).toEqual(['p1']);
+  });
+
+  it('a retry asks its own cells only', async () => {
+    await run({
+      source: 'catch_up',
+      promptIds: ['p1', 'p2'],
+      catchUp: { kind: 'retry', cells: [answerKey({ promptId: 'p2', platform: 'chatgpt-web' })] },
+    });
+    expect(asked()).toEqual(['p2']);
+  });
+
+  it('asks nothing when today’s empty cells can’t be read', async () => {
+    db.missesError = { message: 'timeout' };
+    await expect(run({ source: 'catch_up', catchUp: { kind: 'day' } })).rejects.toThrow(
+      /empty cells today/,
+    );
+    expect(asked()).toEqual([]);
+  });
+
+  it('keeps a failed job’s cell, to be asked again', async () => {
+    vi.mocked(pollScraperResult).mockRejectedValueOnce(
+      Object.assign(new Error('Cloro task t1 failed: blocked'), { taskFailed: true }),
+    );
+    await run({ promptIds: ['p1'] });
+    expect(db.rpc).toContainEqual(['record_tracking_miss', 'failed', null]);
+  });
+
+  it('keeps no AI Overview as a result, not a failure', async () => {
+    vi.mocked(pollScraperResult).mockRejectedValueOnce(
+      Object.assign(new Error('Google did not return an AI Overview'), { noAnswer: true }),
+    );
+    await run({ promptIds: ['p1'] });
+    expect(db.rpc).toContainEqual(['record_tracking_miss', 'no_overview', null]);
   });
 });

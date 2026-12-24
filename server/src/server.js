@@ -71,6 +71,14 @@ import { runTrackingJob, recoverWaitingJobs, trackingSlotCounts } from './lib/jo
 import { joinPersonRoom } from './lib/socket-rooms.js';
 import { dailyRunEligible, listDailyTrackingBrands } from './lib/tracking-brands.js';
 import { runLocalTracking, startLocalTracking } from './lib/local-tracking.js';
+import {
+  CATCH_UP_SCHEDULE,
+  RETRY_SCHEDULE,
+  catchUpEnabled,
+  cleanupOldMisses,
+  runCatchUpPass,
+  runRetryPass,
+} from './lib/tracking-catch-up.js';
 import { runExtraRuns } from './lib/extra-runs.js';
 import { trackingZoneOf } from './lib/tracking-schedule.js';
 import { rebuildQueuedInsightsRollups, sweepInsightsRollups } from './lib/insights-rollups.js';
@@ -286,12 +294,29 @@ async function queueExtraRun(brandId, promptIds) {
   runTrackingJob(job.id, io);
 }
 
+/**
+ * A same-day catch-up of a brand's empty cells (lib/tracking-catch-up.js):
+ * a retry of failed jobs (`promptIds` their prompts), or the day's run once
+ * more. Not a full run: it stamps no tracking_runs row.
+ */
+async function queueCatchUpRun(brandId, catchUp, promptIds) {
+  const job = await createJob({
+    type: 'tracking',
+    brandId,
+    data: { brandId, ...(promptIds ? { promptIds } : {}), catchUp, immediate: false },
+    maxAttempts: 2,
+  });
+  runTrackingJob(job.id, io);
+}
+
 async function runDailyTracking() {
   const isCloudMode = isCloud();
 
   // Sweep orphaned Cloro pending tasks daily (runs in both cloud and
   // self-hosted, since both paths funnel through here).
   await cleanupStalePendingTasks();
+  // And the empty answer cells kept past their days (00692).
+  await cleanupOldMisses();
 
   // Read the countries each engine answers from (PROMPT-015e) before
   // tracking, so today's runs skip what an engine doesn't support and the
@@ -1266,6 +1291,39 @@ server.listen(PORT, async () => {
   // Ads' connected ad accounts (Ads Phase 1, lib/ads/sync.js): daily, with
   // ADS_ENABLED on, each account's campaign days from its platform.
   startAdsSync({ syncers: adsSyncers() });
+
+  // Missing answers caught up the same day (00692, lib/tracking-catch-up.js):
+  // a failed provider job is asked again about 20 minutes later, at most
+  // twice, and a day's run once more a couple of hours after it finished.
+  // Cloud and self-hosted alike; TRACKING_CATCH_UP=off turns it off.
+  if (catchUpEnabled()) {
+    let retrying = false;
+    cron.schedule(RETRY_SCHEDULE, async () => {
+      if (retrying) return;
+      retrying = true;
+      try {
+        const stats = await runRetryPass({ queue: queueCatchUpRun });
+        if (stats.brands > 0) logger.info(stats, '[catch-up] retry pass done');
+      } catch (err) {
+        logger.error({ err }, '[catch-up] retry pass crashed');
+      } finally {
+        retrying = false;
+      }
+    });
+    let catchingUp = false;
+    cron.schedule(CATCH_UP_SCHEDULE, async () => {
+      if (catchingUp) return;
+      catchingUp = true;
+      try {
+        const stats = await runCatchUpPass({ queue: queueCatchUpRun });
+        if (stats.runs > 0) logger.info(stats, '[catch-up] day pass done');
+      } catch (err) {
+        logger.error({ err }, '[catch-up] day pass crashed');
+      } finally {
+        catchingUp = false;
+      }
+    });
+  }
 
   // Each brand with a tracking time zone (00627): its daily run at about
   // 03:00 there, checked every hour. And in the same pass, prompts on more
