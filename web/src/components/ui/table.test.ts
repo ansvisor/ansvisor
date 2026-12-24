@@ -55,6 +55,13 @@ describe('stickyTableClasses', () => {
     expect(c.table).not.toContain('[&_tr>*:first-child]:sticky');
   });
 
+  test('a sticky table isolates its stacking, so pinned cells never cover a pinned page toolbar', () => {
+    for (const opts of [{ stickyHeader: true }, { stickyFirstColumn: true }]) {
+      expect(stickyTableClasses(opts).container.split(' ')).toContain('isolate');
+    }
+    expect(stickyTableClasses({}).container).not.toContain('isolate');
+  });
+
   test('stickyFirstColumn pins the first cell of every row to the left', () => {
     const c = stickyTableClasses({ stickyFirstColumn: true });
     expect(c.sticky).toBe(true);
