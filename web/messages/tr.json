@@ -22918,27 +22918,28 @@
     },
     "warehouseExport": {
       "name": "Veri ambarına aktarım",
-      "description": "AI görünürlük verileriniz her sabah kendi S3 veya GCS bucket'ınızda.",
+      "description": "Her sabah her markanın günü kendi S3 veya GCS bucket'ınızda ya da doğrudan BigQuery'de.",
       "planBadge": "{plan} planı",
       "forbidden": "Veri ambarına aktarımı yalnız çalışma alanınızın Admin'leri kurabilir.",
       "card": {
         "connected": "{url} · {when}",
         "lastFile": "son dosya {day}",
-        "paused": "Duraklatıldı"
+        "paused": "Duraklatıldı",
+        "lastLoad": "son yükleme {day}"
       },
       "loadFailed": "Veri ambarına aktarım yüklenemedi. Birazdan tekrar deneyin.",
       "locked": {
         "title": "Veri ambarınıza günlük aktarım {plan} planı ile birlikte gelir",
-        "body": "Her sabah her markanın AI cevapları, skorları, rakipleri ve kaynakları kendi Amazon S3 veya Google Cloud Storage bucket'ınıza düşer; satış ve trafik verilerinizle birleştirmeye hazır.",
+        "body": "Her sabah her markanın AI cevapları, skorları, rakipleri ve kaynakları kendi Amazon S3 veya Google Cloud Storage bucket'ınıza ya da doğrudan Google BigQuery'ye düşer; satış ve trafik verilerinizle birleştirmeye hazır.",
         "contactSales": "Satış ekibiyle görüşün"
       },
       "intro": {
         "title": "AI görünürlük verileriniz her sabah kendi veri ambarınızda",
         "body": "ChatGPT, Gemini ve diğer AI platformlarının markalarınızdan nasıl bahsettiğini kendi satış, trafik ve CRM verilerinizle birleştirin.",
         "point1": "Her markanın günlük takibinden sonra, ekibiniz güne başlamadan yazılır",
-        "point2": "Kendi Amazon S3 veya Google Cloud Storage bucket'ınıza: dosyalar sizde kalır",
+        "point2": "Kendi Amazon S3 veya Google Cloud Storage bucket'ınıza ya da doğrudan BigQuery veri kümenize: veriler sizde kalır",
         "point3": "Anahtar ya da şifre paylaşılmaz: hesabımıza yazma izni verirsiniz ve istediğiniz an geri alabilirsiniz",
-        "connect": "Bucket bağla"
+        "connect": "Bağla"
       },
       "what": {
         "title": "Her günün dosyalarında neler var",
@@ -22968,20 +22969,33 @@
         "nextRunValue": "Yarın, günlük takipten sonra",
         "nextRunTip1": "Her markanın dosyası, o günkü takibi bitince yazılır.",
         "nextRunTip2": "Takip her markanın saat diliminde 03:00 civarında çalışır, bu yüzden dosyalar genellikle 07:00'ye kadar hazır olur.",
+        "nextRunTipBq1": "Her markanın günü, o günkü takibi bitince yüklenir.",
+        "nextRunTipBq2": "Takip her markanın saat diliminde 03:00 civarında çalışır, bu yüzden tablolar genellikle 07:00'ye kadar güncel olur.",
         "pausedValue": "Duraklatıldı: yeniden başlatana kadar yeni dosya yazılmaz",
+        "pausedValueBq": "Duraklatıldı: yeniden başlatana kadar yeni yükleme yapılmaz",
         "sendTest": "Test dosyası gönder",
-        "writePastDay": "Geçmiş bir günü yaz…"
+        "writePastDay": "Geçmiş bir günü yaz…",
+        "lastLoad": "Son yükleme",
+        "lastLoadValue": "{brands, plural, one {# marka} other {# marka}} · {rows} satır",
+        "noLoadYet": "Henüz yok: ilk gün bir sonraki günlük takipten sonra yüklenir",
+        "checkDataset": "Veri kümesini kontrol et",
+        "openBigQuery": "BigQuery'de aç"
       },
       "failed": {
         "title": "{days, plural, =0 {Son dosya yazılamadı} one {Son gün yazılamadı} other {Son # gün yazılamadı}}",
+        "titleBq": "{days, plural, =0 {Son gün yüklenemedi} one {Son gün yüklenemedi} other {Son # gün yüklenemedi}}",
         "tryAgain": "Şimdi tekrar dene",
         "checkSetup": "Kurulumu kontrol et",
         "catchUp": "{days}, sorun çözülünce {count, plural, one {yazılır} other {yazılır}}.",
+        "catchUpBq": "{days}, sorun çözülünce {count, plural, one {yüklenir} other {yüklenir}}.",
         "s3Check1": "Rolün güven ilkesinde hâlâ {account} hesabının ve External ID'nin yazdığını kontrol edin",
         "s3Check2": "İzin ilkesinin bucket ve klasör için hâlâ s3:PutObject iznini verdiğini kontrol edin",
         "gcsCheck1": "{account} hesabının bucket üzerinde hâlâ Storage Object Creator rolüne sahip olduğunu kontrol edin",
         "gcsCheckCondition": "IAM koşulunun hâlâ çalışma alanınızın klasörünü gösterdiğini kontrol edin",
-        "gcsCheck2": "Bucket'ın yeniden adlandırılmadığını ya da silinmediğini kontrol edin"
+        "gcsCheck2": "Bucket'ın yeniden adlandırılmadığını ya da silinmediğini kontrol edin",
+        "bqCheck1": "{account} hesabının veri kümesi üzerinde hâlâ BigQuery Data Editor rolüne sahip olduğunu kontrol edin",
+        "bqCheckLabel": "Veri kümesinde hâlâ bu çalışma alanının kimliğini taşıyan {label} etiketinin olduğunu kontrol edin",
+        "bqCheck2": "Veri kümesinin yeniden adlandırılmadığını ya da silinmediğini kontrol edin"
       },
       "errors": {
         "not_configured": "Veri ambarına aktarım bu sunucuda henüz kurulmadı.",
@@ -22995,11 +23009,21 @@
         "write_failed": "Dosya yazılamadı. Birazdan tekrar deneyin.",
         "read_failed": "Günün cevapları okunamadı. Bir sonraki çalışmada tekrar denenir.",
         "bucket_not_verified": "Bu bucket hesabımızın çalışma alanınızın klasörü dışına da dosya eklemesine izin veriyor. Kurulum adımlarındaki IAM koşulunu ekleyin, sonra yeniden deneyin.",
-        "provider": "Amazon S3 veya Google Cloud Storage seçin.",
+        "provider": "Amazon S3, Google Cloud Storage veya Google BigQuery seçin.",
         "bucket": "Bucket'ın adını girin: küçük harfler, rakamlar, nokta ve tire.",
         "prefix": "Klasör adında yalnız harf, rakam ve - _ . = / olabilir.",
         "region": "Bucket'ın bölgesini seçin.",
-        "role_arn": "Rolün ARN'sini yapıştırın: arn:aws:iam::123456789012:role/name."
+        "role_arn": "Rolün ARN'sini yapıştırın: arn:aws:iam::123456789012:role/name.",
+        "dataset_not_found": "Veri kümesi bulunamadı. Proje ve veri kümesi kimliklerini ve veri kümesinin var olduğunu kontrol edin.",
+        "dataset_not_verified": "Veri kümesi doğrulanmadı. ansvisor_workspace etiketi yok ya da başka bir çalışma alanının kimliğini taşıyor: kurulum adımlarındaki kimliği ekleyin.",
+        "dataset": "Veri kümesi kimliğini girin: yalnız harf, rakam ve alt çizgi.",
+        "load_failed": "BigQuery günün satırlarını yükleyemedi. Bir sonraki çalışmada tekrar denenir.",
+        "project": "Proje kimliğini girin: harfle başlayan, 6–30 küçük harf, rakam ve tire."
+      },
+      "errorsBigQuery": {
+        "write_denied": "Erişim reddedildi. Hizmet hesabımızın bu veri kümesinde BigQuery Data Editor rolüne sahip olduğunu kontrol edin.",
+        "unreachable": "BigQuery'ye ulaşılamadı. Birazdan tekrar deneyin.",
+        "write_failed": "Gün yüklenemedi. Birazdan tekrar deneyin."
       },
       "where": {
         "title": "Nereye gidiyor",
@@ -23019,13 +23043,26 @@
         "someBrands": "{count, plural, one {# marka} other {# marka}}",
         "files": "Dosyalar",
         "filesTip1": "Tarihe ve markaya göre klasörler; böylece veri ambarı tek bir günü ya da tek bir markayı okuyabilir.",
-        "filesTip2": "Özet hemen yanına, summary/ altına yazılır."
+        "filesTip2": "Özet hemen yanına, summary/ altına yazılır.",
+        "dataset": "Veri kümesi",
+        "tables": "Tablolar",
+        "tablesNote": "Güne göre bölümlenmiş, markaya göre kümelenmiş",
+        "tablesTip1": "Her sabah her markanın günü yerinde değiştirilir; böylece iki kez yüklenen bir günün satırları yalnız bir kez bulunur.",
+        "tablesTip2": "Güne göre bölümlenmiş ve markaya göre kümelenmiştir; böylece tek bir gün ya da marka için yapılan sorgu yalnız o kısmı okur.",
+        "ownership": "Sahiplik",
+        "verified": "Doğrulandı",
+        "notVerified": "Doğrulanmadı",
+        "verifiedBy": "<mono>{label}</mono> etiketiyle"
       },
       "files": {
         "title": "Dosyalar",
+        "titleBq": "Yüklemeler",
         "tip1": "Son 30 günde yazılan her dosya, gün ve marka bazında.",
         "tip2": "Dosyalar siz tuttuğunuz sürece bucket'ınızda kalır; Ansvisor onları asla silmez.",
         "tip3": "Başarısız olan bir gün, 7 güne kadar geriye doğru, bir sonraki çalışmada yeniden yazılır.",
+        "tipBq1": "Son 30 günde yüklenen her gün, gün ve marka bazında.",
+        "tipBq2": "Tablolar siz tuttuğunuz sürece veri kümenizde kalır; Ansvisor onları asla silmez.",
+        "tipBq3": "Başarısız olan bir gün, 7 güne kadar geriye doğru, bir sonraki çalışmada yeniden yüklenir.",
         "allBrands": "Tüm markalar",
         "brandFilter": "Marka",
         "brand": "Marka",
@@ -23043,30 +23080,46 @@
         "copyPath": "Dosyanın yolunu kopyala",
         "copied": "Yol kopyalandı",
         "retry": "Yeniden yaz",
+        "retryBq": "Yeniden yükle",
         "showOlder": "Daha eski günleri göster",
         "last30": "Son 30 gün",
-        "none": "Henüz dosya yok. İlk dosyalar bir sonraki günlük takipten sonra yazılır."
+        "none": "Henüz dosya yok. İlk dosyalar bir sonraki günlük takipten sonra yazılır.",
+        "noneBq": "Henüz yükleme yok. İlk gün bir sonraki günlük takipten sonra yüklenir.",
+        "rows": "Satır",
+        "loaded": "{time} yüklendi",
+        "notLoaded": "yüklenmedi",
+        "statusLoaded": "Yüklendi",
+        "statusLoading": "Yükleniyor…",
+        "copyQuery": "Bu gün için sorgu kopyala",
+        "queryCopied": "Sorgu kopyalandı"
       },
       "footer": {
         "pause": "Duraklat",
         "resume": "Yeniden başlat",
         "disconnect": "Bağlantıyı kes",
         "note": "Bağlantıyı kesmek yeni dosyaları durdurur. Bucket'ınızdaki dosyalar kalır.",
+        "noteBq": "Bağlantıyı kesmek yeni yüklemeleri durdurur. Tablolarınız kalır.",
         "confirmTitle": "Veri ambarına aktarımın bağlantısı kesilsin mi?",
         "confirmBody": "Yeni dosya yazılmaz. Bucket'ınızda zaten olan dosyalar orada kalır.",
+        "confirmBodyBq": "Yeni gün yüklenmez. Veri kümenizde zaten olan tablolar orada kalır.",
         "confirm": "Bağlantıyı kes",
         "cancel": "Vazgeç"
       },
       "dialog": {
         "titleNew": "Verilerinizi bucket'ınıza gönderin",
+        "titleNewBq": "Verilerinizi BigQuery'ye gönderin",
         "titleEdit": "Bucket aktarımını düzenle",
+        "titleEditBq": "BigQuery aktarımınızı düzenleyin",
         "description": "Her markanın günü her sabah bir dosya olarak bucket'ınıza düşer.",
+        "descriptionBq": "Her markanın günü her sabah veri kümenizdeki iki tabloya yüklenir.",
         "step1": "Dosyalar nereye gitsin?",
+        "step1Bq": "Veriler nereye gitsin?",
         "s3": "Amazon S3",
         "s3Hint": "Snowflake, Redshift, Databricks için",
         "gcs": "Google Cloud Storage",
         "gcsHint": "BigQuery, Snowflake, Databricks için",
         "step2": "Ansvisor'ın dosya eklemesine izin verin",
+        "step2Bq": "Ansvisor'ın tablo yüklemesine izin verin",
         "s3Tip1": "Hiçbir zaman erişim anahtarı istemeyiz.",
         "s3Tip2": "AWS hesabınızda yalnız bizim hesabımızın, yalnız burada gösterilen External ID ile kullanabileceği bir rol oluşturursunuz.",
         "s3Tip3": "Rolü silerseniz erişimimiz hemen biter.",
@@ -23107,17 +23160,40 @@
         "picked": "{count, plural, one {# marka seçildi} other {# marka seçildi}}",
         "backfill": "Son 30 günü de gönder",
         "backfillTip": "Takibi yapılmış günler bir sonraki saat içinde bir kez yazılır; böylece veri ambarınız geçmişle başlar.",
+        "backfillTipBq": "Takibi yapılmış günler bir sonraki saat içinde bir kez yüklenir; böylece tablolarınız geçmişle başlar.",
         "testIdle": "Erişimi kontrol etmek için önce bir test dosyası gönderin.",
         "testRunning": "Küçük bir test dosyası yazılıyor…",
         "testOk": "Test dosyası {url} adresine yazıldı",
         "sendTest": "Test dosyası gönder",
         "cancel": "Vazgeç",
         "save": "Kaydet",
-        "start": "Günlük aktarımı başlat"
+        "start": "Günlük aktarımı başlat",
+        "bigquery": "Google BigQuery",
+        "bigqueryHint": "Doğrudan tablolara, bucket gerekmez",
+        "bqTip1": "Hiçbir zaman anahtar dosyası istemeyiz.",
+        "bqTip2": "Hizmet hesabımıza yalnız bu veri kümesinde BigQuery Data Editor rolü verirsiniz.",
+        "bqTip3": "Her yüklemeden önce veri kümesinin etiketinin bu çalışma alanının kimliğini taşıdığını kontrol ederiz; böylece başka hiçbir çalışma alanı ona yazamaz.",
+        "bqTip4": "Rolü kaldırırsanız erişimimiz hemen biter.",
+        "project": "Proje kimliği",
+        "dataset": "Veri kümesi kimliği",
+        "bqTablesHint": "Tablolar <mono>{answers}</mono> ve <mono>{summary}</mono> olarak yazılır.",
+        "bqStep1": "Google Cloud projenizde bir veri kümesi oluşturun: <b>BigQuery › Studio</b> içinde <b>{project}</b> yanındaki menüyü açın ve <b>Create dataset</b> seçin. Herhangi bir konum olur.",
+        "bqStep1Project": "projenizin",
+        "bqStep2": "Veri kümesinin <b>Details › Edit details</b> bölümünü açın ve değeri bu çalışma alanının kimliği olan <b>{label}</b> etiketini ekleyin:",
+        "bqStep2Why": "Etiketi yalnız veri kümesinin sahibi ekleyebilir; bu, veri kümesinin size ait olduğunu ve başka hiçbir çalışma alanının ona yazamayacağını kanıtlar.",
+        "bqStep3": "<b>Share › Manage permissions › Add principal</b> açın, hizmet hesabımızı yapıştırın ve ona bu veri kümesinde <b>BigQuery Data Editor</b> rolünü verin. Başka bir şey gerekmez: anahtar ya da şifre paylaşılmaz.",
+        "bqCli": "Komut satırını mı tercih edersiniz?",
+        "bqCliBody": "Etiketi bq aracıyla ekleyin:",
+        "checkDataset": "Veri kümesini kontrol et",
+        "checkIdle": "Erişimin çalıştığını görmek için önce veri kümesini kontrol edin.",
+        "checkRunning": "Veri kümesi kontrol ediliyor…",
+        "checkOk": "<b>Veri kümesi hazır</b>: answers ve summary tabloları <mono>{dataset}</mono> içinde oluşturuldu.",
+        "openBigQuery": "BigQuery'de aç"
       },
       "pastDay": {
         "title": "Geçmiş bir günü yaz",
         "description": "Günün dosyaları son 30 gün içinde yeniden yazılır.",
+        "descriptionBq": "Gün, son 30 gün içinde olmak şartıyla yeniden yüklenir. Satırları değiştirilir, asla iki katına çıkmaz.",
         "day": "Gün",
         "brand": "Marka",
         "allBrands": "Tüm markalar",
@@ -23135,8 +23211,10 @@
         "disconnected": "Veri ambarına aktarımın bağlantısı kesildi",
         "retrying": "Şimdi tekrar deneniyor",
         "queued": "{count, plural, one {# dosya} other {# dosya}} birkaç dakika içinde yazılır",
+        "queuedBq": "{count, plural, one {# markanın günü} other {# markanın günleri}} birkaç dakika içinde yüklenir",
         "testOk": "Test dosyası {url} adresine yazıldı",
-        "failed": "Bir şeyler ters gitti. Birazdan tekrar deneyin."
+        "failed": "Bir şeyler ters gitti. Birazdan tekrar deneyin.",
+        "checkOk": "Veri kümesi hazır: {dataset}"
       }
     },
     "accountExport": {
@@ -25545,7 +25623,7 @@
         "indexnow": "Bir sayfa yayına girdiğinde arama motorlarına haber verir.",
         "slack": "Slack kanalında günlük Pulse ve uyarılar.",
         "hubspot": "AI yanıtlarından gelen kişiler, anlaşmalar ve gelir.",
-        "warehouse-export": "AI görünürlük verileriniz her sabah kendi S3 veya GCS bucket'ınızda."
+        "warehouse-export": "Her sabah her markanın günü kendi S3 veya GCS bucket'ınızda ya da doğrudan BigQuery'de."
       },
       "builtIn": {
         "title": "Yerleşik",
