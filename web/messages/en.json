@@ -25083,6 +25083,11 @@
           "access": "Shopify asks you to approve read-only access to products. Ansvisor never changes your store.",
           "continue": "Continue to Shopify",
           "reconnect": "Reconnect",
+          "twice": "This brand also reads the store from a {source}: its products may be counted twice. Keep only Shopify.",
+          "feed": "product feed",
+          "file": "uploaded file",
+          "removeFeed": "Remove feed",
+          "removeFile": "Remove file",
           "redirecting": "Opening Shopify…",
           "result": {
             "connected": "Shopify connected. Its products are being read.",
