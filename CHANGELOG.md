@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **SearchApi as an optional web-research provider.** With `SEARCHAPI_API_KEY` set, adding `searchapi` to `WEB_RESEARCH_PROVIDERS` lets Google results from SearchApi carry the suggestion research. Opt-in, so Tavily stays the default
 - **Docker Compose healthchecks.** `docker compose ps` shows whether the web app and the API server answer, and the web app starts only once the API is healthy (#3445)
 
+### Fixed
+
+- **The web Docker image builds again.** `docker compose up --build` and Render's web service failed with `"/app/.next/standalone": not found`, because the Next.js build never wrote the standalone server the image runs. The Dockerfile now asks for it; other builds are unchanged
+
 ## [0.5.0] - 2026-12-23
 
 ### Highlights
