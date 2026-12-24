@@ -25502,7 +25502,6 @@
           "payload": "Enviar al CMS como documentos en borrador.",
           "directus": "Enviar al CMS como elementos en borrador.",
           "hubspot-pages": "Páginas del sitio y de destino como destinos de Enviar al CMS.",
-          "bing-webmaster-tools": "Envíe páginas publicadas a Bing, por marca.",
           "posthog": "Señales de uso del producto junto a las oportunidades de AI Search.",
           "akamai": "Visitas de bots de IA desde sus logs de CDN.",
           "aws-cloudfront": "Visitas de bots de IA desde sus logs de CDN.",

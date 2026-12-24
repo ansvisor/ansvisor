@@ -25507,7 +25507,6 @@
           "payload": "Invia al CMS come documenti in bozza.",
           "directus": "Invia al CMS come elementi in bozza.",
           "hubspot-pages": "Pagine del sito e landing page come destinazioni di Invia al CMS.",
-          "bing-webmaster-tools": "Invia le pagine online a Bing, per brand.",
           "posthog": "Segnali di utilizzo del prodotto accanto alle opportunità di AI Search.",
           "akamai": "Visite di bot IA dai tuoi log CDN.",
           "aws-cloudfront": "Visite di bot IA dai tuoi log CDN.",

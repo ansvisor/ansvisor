@@ -5598,6 +5598,8 @@ export type Database = {
           author_profile_by: string | null
           author_real_at: string | null
           author_real_by: string | null
+          bing_submit_result: string | null
+          bing_submitted_at: string | null
           body_html: string
           brief: Json | null
           brand_id: string
@@ -5645,6 +5647,8 @@ export type Database = {
           author_profile_by?: string | null
           author_real_at?: string | null
           author_real_by?: string | null
+          bing_submit_result?: string | null
+          bing_submitted_at?: string | null
           body_html?: string
           brief?: Json | null
           brand_id: string
@@ -5692,6 +5696,8 @@ export type Database = {
           author_profile_by?: string | null
           author_real_at?: string | null
           author_real_by?: string | null
+          bing_submit_result?: string | null
+          bing_submitted_at?: string | null
           body_html?: string
           brief?: Json | null
           brand_id?: string

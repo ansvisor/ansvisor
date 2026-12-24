@@ -118,6 +118,7 @@ for (const [file, name, key] of [
   ['./framer-card', 'FramerCard', 'framer'],
   ['./wix-card', 'WixCard', 'wix'],
   ['./indexnow-card', 'IndexNowCard', 'indexnow'],
+  ['./bing-webmaster-card', 'BingWebmasterCard', 'bing-webmaster-tools'],
   ['./slack-card', 'SlackCard', 'slack'],
   ['./hubspot-card', 'HubspotCard', 'hubspot'],
 ] as const) {
@@ -283,6 +284,7 @@ describe('IntegrationsSection cards', () => {
       'framer',
       'wix',
       'indexnow',
+      'bing-webmaster-tools',
       'slack',
       'hubspot',
     ]);
@@ -394,7 +396,14 @@ describe('IntegrationsSection cards', () => {
     panelStates.slack = { state: 'connected' };
     await render();
     await act(async () => filter('cms').click());
-    expect(tileKeys()).toEqual(['webflow', 'wordpress', 'framer', 'wix', 'indexnow']);
+    expect(tileKeys()).toEqual([
+      'webflow',
+      'wordpress',
+      'framer',
+      'wix',
+      'indexnow',
+      'bing-webmaster-tools',
+    ]);
     expect(window.location.search).toBe('?filter=cms');
     // Built in has no CMS; Soon's CMSs are there, without "Don't see yours?".
     expect(container.querySelector('[data-built-in]')).toBeNull();

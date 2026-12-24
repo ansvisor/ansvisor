@@ -25473,7 +25473,6 @@
           "payload": "CMS로 전송: 초안 문서.",
           "directus": "CMS로 전송: 초안 항목.",
           "hubspot-pages": "사이트 페이지와 랜딩 페이지를 CMS로 전송 대상으로 사용.",
-          "bing-webmaster-tools": "브랜드별로 공개된 페이지를 Bing에 제출.",
           "posthog": "제품 사용 신호를 AI Search 기회와 함께 확인.",
           "akamai": "CDN 로그에서 확인하는 AI 봇 방문.",
           "aws-cloudfront": "CDN 로그에서 확인하는 AI 봇 방문.",

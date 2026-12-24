@@ -95,6 +95,7 @@ import { TopicCategories } from './topic-categories';
 import { FramerCard } from './framer-card';
 import { HubspotCard } from './hubspot-card';
 import { IndexNowCard } from './indexnow-card';
+import { BingWebmasterCard } from './bing-webmaster-card';
 import { GoogleAccountsOverview } from '@/components/settings/google-accounts-overview';
 import { MerchantCenterAccounts } from './merchant-center-accounts';
 import { WebflowCard } from './webflow-card';
@@ -258,6 +259,7 @@ const STATIC_KEYS = new Set([
   'framer',
   'wix',
   'indexnow',
+  'bing-webmaster-tools',
   'slack',
   'hubspot',
 ]);
@@ -558,6 +560,19 @@ export function IntegrationsSection() {
           name="IndexNow"
           {...integrationLogo('indexnow')}
           icon={<Radar className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'bing-webmaster-tools',
+      name: 'Bing Webmaster Tools',
+      category: 'cms',
+      description: tCards('items.bing-webmaster-tools'),
+      mark: (
+        <IntegrationMark
+          name="Bing Webmaster Tools"
+          {...integrationLogo('bing-webmaster-tools')}
+          icon={<Search className={ICON} />}
         />
       ),
     },
@@ -990,6 +1005,10 @@ export function IntegrationsSection() {
             {/* Pages that go live through Send to CMS, announced to search engines (#2142). */}
             <Panel keys={['indexnow']} showing={showing}>
               <IndexNowCard />
+            </Panel>
+            {/* The same pages submitted to Bing Webmaster Tools with the brand's own key (#2381). */}
+            <Panel keys={['bing-webmaster-tools']} showing={showing}>
+              <BingWebmasterCard />
             </Panel>
 
             {/* Where a brand's alerts go (#2139). */}

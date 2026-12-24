@@ -25498,7 +25498,6 @@
           "payload": "Verzenden naar CMS als conceptdocumenten.",
           "directus": "Verzenden naar CMS als conceptitems.",
           "hubspot-pages": "Site- en landingspagina's als doelen voor Verzenden naar CMS.",
-          "bing-webmaster-tools": "Live pagina's per merk indienen bij Bing.",
           "posthog": "Productgebruikssignalen naast kansen voor AI Search.",
           "akamai": "AI-botbezoeken uit uw CDN-logs.",
           "aws-cloudfront": "AI-botbezoeken uit uw CDN-logs.",

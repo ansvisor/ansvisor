@@ -25508,7 +25508,6 @@
           "payload": "Als Entwurfsdokumente an CMS senden.",
           "directus": "Als Entwurfselemente an CMS senden.",
           "hubspot-pages": "Website- und Landingpages als Ziele für „An CMS senden“.",
-          "bing-webmaster-tools": "Live-Seiten pro Marke an Bing übermitteln.",
           "posthog": "Produktnutzungssignale neben KI-Search-Chancen.",
           "akamai": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",
           "aws-cloudfront": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",

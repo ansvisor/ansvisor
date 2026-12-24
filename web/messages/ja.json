@@ -25497,7 +25497,6 @@
           "payload": "Send to CMSで下書きドキュメントとして送信。",
           "directus": "Send to CMSで下書きアイテムとして送信。",
           "hubspot-pages": "サイトページとランディングページをSend to CMSの送信先に。",
-          "bing-webmaster-tools": "公開済みページをブランドごとにBingへ送信。",
           "posthog": "プロダクト利用シグナルをAI Searchのオポチュニティと並べて表示。",
           "akamai": "CDNログからのAIボット訪問。",
           "aws-cloudfront": "CDNログからのAIボット訪問。",
