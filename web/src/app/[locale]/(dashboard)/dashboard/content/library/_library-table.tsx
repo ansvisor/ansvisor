@@ -475,6 +475,7 @@ function CmsStatusMark({
       status.target === 'wix' ||
       status.target === 'hubspot' ||
       status.target === 'github' ||
+      status.target === 'ghost' ||
       status.target === 'contentful'
       ? `${status.target}.${status.status}`
       : status.status,

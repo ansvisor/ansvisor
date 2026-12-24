@@ -94,6 +94,7 @@ import {
 import { CatalogCategoryPages } from './catalog-category-pages';
 import { TopicCategories } from './topic-categories';
 import { FramerCard } from './framer-card';
+import { GhostCard } from './ghost-card';
 import { ContentfulCard } from './contentful-card';
 import { GitHubCard } from './github-card';
 import { HubspotCard } from './hubspot-card';
@@ -263,6 +264,7 @@ const STATIC_KEYS = new Set([
   'framer',
   'wix',
   'github',
+  'ghost',
   'contentful',
   'indexnow',
   'bing-webmaster-tools',
@@ -388,6 +390,9 @@ export function IntegrationsSection() {
     const own = sources.filter((source) => source.kind === kind);
     if (own.some((source) => source.lastStatus === 'auth_failed')) {
       return { state: 'attention', label: tCatalog('status.auth_failed') };
+    }
+    if (own.some((source) => source.lastStatus === 'disconnected')) {
+      return { state: 'attention', label: tCatalog('status.disconnected') };
     }
     if (own.length > 0) {
       return {
@@ -578,6 +583,19 @@ export function IntegrationsSection() {
       ),
     },
     {
+      key: 'ghost',
+      name: 'Ghost',
+      category: 'cms',
+      description: tCards('items.ghost'),
+      mark: (
+        <IntegrationMark
+          name="Ghost"
+          {...integrationLogo('ghost')}
+          icon={<Newspaper className={ICON} />}
+        />
+      ),
+    },
+    {
       key: 'contentful',
       name: 'Contentful',
       category: 'cms',
@@ -656,11 +674,13 @@ export function IntegrationsSection() {
   // Merchant Center is in Coming soon on the demo brand, and on Ansvisor Cloud where the
   // server doesn't offer it (once its config is read); on a self-hosted server without it,
   // it's for that server to set up, so it isn't listed.
+  // One the server offers now (Shopify where its app is set up, #1266) has its own card.
   const soon = SOON_INTEGRATIONS.filter(
     (item) =>
-      !item.whereNotOffered ||
-      merchantCenterSoonOnDemo ||
-      (isCloud && configRead && !merchantCenterOffered),
+      !live.some((card) => card.key === item.key) &&
+      (!item.whereNotOffered ||
+        merchantCenterSoonOnDemo ||
+        (isCloud && configRead && !merchantCenterOffered)),
   );
 
   // The filter tab, kept in the address (?filter=).
@@ -1055,6 +1075,9 @@ export function IntegrationsSection() {
             </Panel>
             <Panel keys={['github']} showing={showing}>
               <GitHubCard />
+            </Panel>
+            <Panel keys={['ghost']} showing={showing}>
+              <GhostCard />
             </Panel>
             <Panel keys={['contentful']} showing={showing}>
               <ContentfulCard />

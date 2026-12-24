@@ -285,6 +285,7 @@ describe('IntegrationsSection cards', () => {
       'framer',
       'wix',
       'github',
+      'ghost',
       'contentful',
       'indexnow',
       'bing-webmaster-tools',
@@ -295,7 +296,7 @@ describe('IntegrationsSection cards', () => {
     expect(tile('slack')!.textContent).toContain('Alerts & CRM');
     expect(tile('product-catalog')!.textContent).toContain('Store');
     expect(filters()).toEqual([
-      'All18',
+      'All19',
       'Connected0',
       'Built in4',
       'Data',
@@ -405,6 +406,7 @@ describe('IntegrationsSection cards', () => {
       'framer',
       'wix',
       'github',
+      'ghost',
       'contentful',
       'indexnow',
       'bing-webmaster-tools',

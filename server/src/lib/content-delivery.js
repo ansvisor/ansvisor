@@ -11,6 +11,7 @@ import { credentialsConfigured } from './catalog/credentials.js';
 import { sendToWebflow } from './cms/webflow-delivery.js';
 import { sendToWordPress } from './cms/wordpress-delivery.js';
 import { sendToGitHub } from './cms/github-delivery.js';
+import { sendToGhost } from './cms/ghost-delivery.js';
 import { readyMap, sendToContentful } from './cms/contentful-delivery.js';
 import { sendToFramer } from './cms/framer-delivery.js';
 import { sendToWix } from './cms/wix-delivery.js';
@@ -84,6 +85,7 @@ const DELIVERY_TARGETS = [
   'wix',
   'hubspot',
   'github',
+  'ghost',
   'contentful',
 ];
 
@@ -106,6 +108,7 @@ export class DeliveryError extends Error {
    *   'not_found'|'daily_limit'|'framer_site_publish'|'live_item'|'publish_refused'|
    *   'hubspot_not_configured'|'no_hubspot'|'hubspot_plan'|'hubspot_refused'|'hubspot_no_consent'|
    *   'hubspot_not_ready'|'github_not_configured'|'no_github'|'github_refused'|
+   *   'ghost_not_configured'|'no_ghost'|'ghost_refused'|
    *   'contentful_not_configured'|'no_contentful'|'contentful_refused'|'contentful_not_ready'} code
    */
   constructor(code, message, status) {
@@ -350,6 +353,31 @@ async function githubFor(brandId) {
   return data;
 }
 
+/** The brand's Ghost site (00698), its Admin API key kept by the API. */
+async function ghostFor(brandId) {
+  if (!credentialsConfigured()) {
+    throw new DeliveryError('ghost_not_configured', 'Ghost is not set up on this server.', 503);
+  }
+  const { data, error } = await supabaseAdmin
+    .from('brand_cms_connections')
+    .select('id, brand_id, status, site_url, updated_at')
+    .eq('brand_id', brandId)
+    .eq('provider', 'ghost')
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) {
+    throw new DeliveryError('no_ghost', 'Connect Ghost in Settings › Integrations.', 409);
+  }
+  if (data.status === 'auth_failed') {
+    throw new DeliveryError(
+      'ghost_refused',
+      'Ghost refused the Admin API key. Connect it again in Settings › Integrations.',
+      409,
+    );
+  }
+  return data;
+}
+
 /**
  * The brand's Contentful space (00699), its token kept by the API, ready
  * to take pages once a content type and its title and body fields are
@@ -503,6 +531,7 @@ const NATIVE = {
   wix: { label: 'Wix', connect: wixFor, send: sendToWix },
   hubspot: { label: 'HubSpot', connect: hubspotFor, send: sendToHubspot },
   github: { label: 'GitHub', connect: githubFor, send: sendToGitHub },
+  ghost: { label: 'Ghost', connect: ghostFor, send: sendToGhost },
   contentful: { label: 'Contentful', connect: contentfulFor, send: sendToContentful },
 };
 

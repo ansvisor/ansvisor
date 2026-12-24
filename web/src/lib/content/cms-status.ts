@@ -37,6 +37,7 @@ export function lastSend(row: {
       row.target === 'wix' ||
       row.target === 'hubspot' ||
       row.target === 'github' ||
+      row.target === 'ghost' ||
       row.target === 'contentful'
         ? row.target
         : 'webhook',

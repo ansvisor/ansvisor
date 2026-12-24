@@ -23,6 +23,7 @@ export type CmsTarget =
   | 'wix'
   | 'hubspot'
   | 'github'
+  | 'ghost'
   | 'contentful';
 
 /** Why a send didn't go, as the server names it. */
@@ -61,6 +62,10 @@ export type CmsSendError =
   | 'github_not_configured'
   | 'no_github'
   | 'github_refused'
+  // Ghost (#2157, 00698): not on this server, not connected, or its key refused.
+  | 'ghost_not_configured'
+  | 'no_ghost'
+  | 'ghost_refused'
   // Contentful (#2158, 00699): not on this server, not connected, its token refused, or no content type.
   | 'contentful_not_configured'
   | 'no_contentful'
@@ -141,6 +146,9 @@ const KNOWN: readonly CmsSendError[] = [
   'github_not_configured',
   'no_github',
   'github_refused',
+  'ghost_not_configured',
+  'no_ghost',
+  'ghost_refused',
   'contentful_not_configured',
   'no_contentful',
   'contentful_refused',
@@ -212,6 +220,7 @@ async function refreshPublished(
     | 'wix-status'
     | 'hubspot-status'
     | 'github-status'
+    | 'ghost-status'
     | 'contentful-status',
   label: string,
 ): Promise<string[]> {
@@ -262,6 +271,11 @@ export function refreshWixPublished(brandId: string): Promise<string[]> {
 /** The brand's pages sent to GitHub, their pull requests merged since (00695). */
 export function refreshGitHubPublished(brandId: string): Promise<string[]> {
   return refreshPublished(brandId, 'github-status', 'GitHub');
+}
+
+/** The brand's pages sent to Ghost as draft posts, published there since (00698). */
+export function refreshGhostPublished(brandId: string): Promise<string[]> {
+  return refreshPublished(brandId, 'ghost-status', 'Ghost');
 }
 
 /** The brand's pages sent to Contentful as draft entries, published there since (00699). */

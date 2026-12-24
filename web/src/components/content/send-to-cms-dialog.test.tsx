@@ -27,6 +27,8 @@ const readHubspot = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/hubspot-client', () => ({ readHubspot }));
 const readGitHub = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/github-client', () => ({ readGitHub }));
+const readGhost = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/ghost-client', () => ({ readGhost }));
 const readContentful = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/contentful-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/contentful-client')>()),
@@ -106,6 +108,7 @@ beforeEach(() => {
     usable: [],
   });
   readGitHub.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
+  readGhost.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   readContentful.mockReset().mockResolvedValue({ ok: true, configured: true, connection: null });
   // The send target remembered per brand, in this browser.
   const kept = new Map<string, string>();
@@ -1088,6 +1091,46 @@ describe('SendDialog', () => {
       await render();
       expect(radio('GitHub')!.disabled).toBe(true);
       expect(radio('GitHub')!.textContent).toContain('Not ready: pick where pages go');
+    });
+
+    /** Ghost (#2157, 00698): a draft post on the brand's Ghost site. */
+    it('sends to Ghost as a draft post, and says when its post was live', async () => {
+      const ghostConnection = {
+        status: 'connected',
+        siteUrl: 'https://acme.ghost.io',
+        siteName: 'Acme Journal',
+        connectedAt: '2026-12-24T10:00:00Z',
+        updatedAt: '2026-12-24T10:00:00Z',
+      };
+      readGhost.mockResolvedValue({ ok: true, configured: true, connection: ghostConnection });
+      await render();
+      expect(readGhost).toHaveBeenCalledWith('brand-1');
+      expect(radios().map((r) => r.textContent)).toEqual([
+        'GhostA draft post on Acme Journal',
+        "Your workflowThe brand's webhook (Zapier, Make, n8n)",
+      ]);
+      expect(dialog().textContent).toContain(
+        'The page goes to Acme Journal in Ghost as a draft post',
+      );
+      sentWith({ updated: false, live: true });
+      await act(async () => button('Send').click());
+      expect(sendPagesToCms).toHaveBeenCalledWith('brand-1', expect.any(Array), 'ghost');
+      expect(toast.success).toHaveBeenCalledWith('Sent to Ghost as a draft post', {
+        description:
+          'Its post was already published or scheduled, so the page went as a new draft. Move the text over in Ghost.',
+      });
+
+      // Its key refused: shown, not picked.
+      readGhost.mockResolvedValue({
+        ok: true,
+        configured: true,
+        connection: { ...ghostConnection, status: 'auth_failed' },
+      });
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(radio('Ghost')!.disabled).toBe(true);
+      expect(radio('Ghost')!.textContent).toContain('Key refused');
     });
 
     /** Contentful (#2158, 00699): a draft entry in the brand's space. */

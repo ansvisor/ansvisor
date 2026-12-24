@@ -142,8 +142,10 @@ function once(url, { method, headers, body, lookup, signal, maxBytes }) {
  * Calls a JSON API (see above).
  *
  * @param {string} address
- * @param {{ method?: string, headers?: Record<string, string>, query?: Record<string, string|number>, body?: unknown, timeoutMs?: number, maxBytes?: number, retries?: number, maxWaitMs?: number, lookup?: Function, ports?: string[], allowHttp?: boolean, sleep?: (ms: number) => Promise<void>, signal?: AbortSignal }} [opts]
- *   `body` is sent as JSON. Only https is called: a sign-in never crosses
+ * @param {{ method?: string, headers?: Record<string, string>, query?: Record<string, string|number>, body?: unknown, form?: Record<string, string>, text?: boolean, timeoutMs?: number, maxBytes?: number, retries?: number, maxWaitMs?: number, lookup?: Function, ports?: string[], allowHttp?: boolean, sleep?: (ms: number) => Promise<void>, signal?: AbortSignal }} [opts]
+ *   `body` is sent as JSON; `form` instead, as a form
+ *   (application/x-www-form-urlencoded), as OAuth token endpoints take it.
+ *   `text`: the answer is returned as text, not parsed (a JSONL export). Only https is called: a sign-in never crosses
  *   the network in the clear. `lookup`, `ports` and `allowHttp` replace the
  *   public-only lookup, the web ports and https, and `sleep` the waits;
  *   tests use them.
@@ -155,6 +157,8 @@ export async function requestJson(address, opts = {}) {
     headers = {},
     query,
     body,
+    form,
+    text: asText = false,
     timeoutMs = REQUEST_TIMEOUT_MS,
     maxBytes = MAX_BODY_BYTES,
     retries = RETRIES,
@@ -180,7 +184,14 @@ export async function requestJson(address, opts = {}) {
   for (const [name, value] of Object.entries(query ?? {})) {
     if (value != null) url.searchParams.set(name, String(value));
   }
-  const payload = body == null ? null : JSON.stringify(body);
+  const payload =
+    form != null
+      ? new URLSearchParams(form).toString()
+      : body == null
+        ? null
+        : JSON.stringify(body);
+  const sent =
+    form != null ? { 'content-type': 'application/x-www-form-urlencoded', ...headers } : headers;
 
   for (let attempt = 0; ; attempt += 1) {
     const signal = outer
@@ -189,7 +200,7 @@ export async function requestJson(address, opts = {}) {
     let res;
     let wait = null;
     try {
-      res = await once(url, { method, headers, body: payload, lookup, signal, maxBytes });
+      res = await once(url, { method, headers: sent, body: payload, lookup, signal, maxBytes });
     } catch (err) {
       if (err instanceof ConnectorHttpError) throw err;
       if (err instanceof PageFetchError || err?.cause instanceof PageFetchError) {
@@ -212,6 +223,7 @@ export async function requestJson(address, opts = {}) {
     if (res) {
       const { status } = res;
       if (status >= 200 && status < 300) {
+        if (asText) return { status, headers: res.headers, data: res.text };
         if (!res.text.trim()) return { status, headers: res.headers, data: null };
         try {
           return { status, headers: res.headers, data: JSON.parse(res.text) };

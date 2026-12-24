@@ -56,6 +56,7 @@ export type CmsTarget =
   | 'framer'
   | 'hubspot'
   | 'github'
+  | 'ghost'
   | 'contentful';
 
 /**

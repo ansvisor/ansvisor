@@ -42,6 +42,7 @@ import {
   readCmsStatuses,
   refreshContentfulPublished,
   refreshFramerPublished,
+  refreshGhostPublished,
   refreshGitHubPublished,
   refreshWebflowPublished,
   refreshWixPublished,
@@ -269,6 +270,7 @@ export default function ContentLibraryPage() {
   const inWix = sentTo('wix');
   const inHubspot = sentTo('hubspot');
   const inGitHub = sentTo('github');
+  const inGhost = sentTo('ghost');
   const inContentful = sentTo('contentful');
   const webflowRead = useRef(new Set<string>());
   const wordpressRead = useRef(new Set<string>());
@@ -276,6 +278,7 @@ export default function ContentLibraryPage() {
   const wixRead = useRef(new Set<string>());
   const hubspotRead = useRef(new Set<string>());
   const githubRead = useRef(new Set<string>());
+  const ghostRead = useRef(new Set<string>());
   const contentfulRead = useRef(new Set<string>());
   useEffect(() => {
     if (isLocked || !inWebflow || !activeBrandId || webflowRead.current.has(activeBrandId)) return;
@@ -330,6 +333,14 @@ export default function ContentLibraryPage() {
       if (published.length) setAttempt((n) => n + 1);
     });
   }, [isLocked, inGitHub, activeBrandId]);
+  useEffect(() => {
+    if (isLocked || !inGhost || !activeBrandId || ghostRead.current.has(activeBrandId)) return;
+    ghostRead.current.add(activeBrandId);
+    // As Webflow's: not cancelled with the effect.
+    void refreshGhostPublished(activeBrandId).then((published) => {
+      if (published.length) setAttempt((n) => n + 1);
+    });
+  }, [isLocked, inGhost, activeBrandId]);
   useEffect(() => {
     if (isLocked || !inContentful || !activeBrandId || contentfulRead.current.has(activeBrandId)) {
       return;

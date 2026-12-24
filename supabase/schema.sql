@@ -93937,6 +93937,223 @@ comment on table public.brand_youtube_videos is
   'Citations › YouTube (00696): videos an Admin or a Manager marked as the brand''s own, by video id.';
 
 -- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00697_shopify_app.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00697: Shopify app install over OAuth, catalog sync and its webhooks (#1266)
+-- ============================================================================
+-- A Shopify store connects to a brand as a catalog source of kind 'shopify'
+-- (00282), its account the shop's myshopify.com domain. The store's grant is
+-- kept like every store's sign-in, in catalog_source_credentials. This adds:
+--
+--   * shopify_installs: one row a shop that installed the app. `source_id` is
+--     the catalog source it feeds; null while an App Store install waits to
+--     be connected to a brand, when `secret` holds its grant, encrypted by the
+--     API (AES-256-GCM under CONNECTOR_CREDENTIALS_KEY, bound to the install's
+--     id). `claim_hash` / `claim_expires_at`: the one-time link that connects a
+--     waiting install (sha-256 of it, 30 minutes). `uninstalled_at`: when the
+--     app/uninstalled webhook came. A shop is connected to one brand only.
+--   * shopify_oauth_states: the OAuth `state` of an install started in
+--     Ansvisor (sha-256 of it), bound to the person, workspace, brand and shop,
+--     used once within 10 minutes.
+--   * catalog_sources.sync_requested_at: a product webhook asks for the
+--     source to be read again; the sweep reads it within minutes.
+--   * catalog_sources.last_status 'disconnected': the app was removed from the
+--     store, so its grant is gone and syncs stop.
+--
+-- Both tables are the service role's alone. Schema only: no backfill.
+
+create table if not exists public.shopify_installs (
+  id uuid primary key default gen_random_uuid(),
+  shop text not null unique
+    check (char_length(shop) <= 255 and shop ~ '^[a-z0-9][a-z0-9-]*\.myshopify\.com$'),
+  source_id uuid unique references public.catalog_sources(id) on delete set null,
+  secret text check (secret is null or char_length(secret) between 1 and 16384),
+  scopes text not null default '' check (char_length(scopes) <= 1000),
+  claim_hash text check (claim_hash is null or claim_hash ~ '^[0-9a-f]{64}$'),
+  claim_expires_at timestamptz,
+  installed_at timestamptz not null default now(),
+  uninstalled_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists shopify_installs_claim_idx
+  on public.shopify_installs (claim_hash)
+  where claim_hash is not null;
+
+alter table public.shopify_installs enable row level security;
+revoke all on table public.shopify_installs from public, anon, authenticated;
+grant all on table public.shopify_installs to service_role;
+
+comment on table public.shopify_installs is
+  'Shopify app (#1266, 00697): a shop that installed the app, the catalog source it feeds, or its encrypted grant while it waits for a brand. Service role only.';
+
+create table if not exists public.shopify_oauth_states (
+  state_hash text primary key check (state_hash ~ '^[0-9a-f]{64}$'),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  shop text not null
+    check (char_length(shop) <= 255 and shop ~ '^[a-z0-9][a-z0-9-]*\.myshopify\.com$'),
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists shopify_oauth_states_expires_idx
+  on public.shopify_oauth_states (expires_at);
+
+alter table public.shopify_oauth_states enable row level security;
+revoke all on table public.shopify_oauth_states from public, anon, authenticated;
+grant all on table public.shopify_oauth_states to service_role;
+
+comment on table public.shopify_oauth_states is
+  'Shopify app (#1266, 00697): an OAuth state started in Ansvisor (sha-256), bound to person, workspace, brand and shop; used once within 10 minutes. Service role only.';
+
+alter table public.catalog_sources
+  add column if not exists sync_requested_at timestamptz;
+
+comment on column public.catalog_sources.sync_requested_at is
+  'Shopify app (00697): a product webhook asked for the source to be read again; cleared when a read starts.';
+
+alter table public.catalog_sources drop constraint if exists catalog_sources_last_status_check;
+alter table public.catalog_sources
+  add constraint catalog_sources_last_status_check check (
+    last_status is null
+    or last_status in ('ok', 'failed', 'format_error', 'auth_failed', 'disconnected')
+  );
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00698_cms_ghost.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00698: Ghost for Send to CMS (#2157)
+-- ============================================================================
+-- After Webflow (00283), WordPress (00294), Framer (00295), Wix (00372),
+-- HubSpot (00522) and GitHub (00695), a brand connects its Ghost site: a page
+-- goes there as a draft post through Ghost's Admin API. Nothing is
+-- published: the person publishes it in Ghost. Schema only: nothing to
+-- backfill.
+--
+--   * brand_cms_connections takes provider 'ghost'. A Ghost connection keeps
+--     the site's Admin API address (`site_url`, Ghost's "API URL") and its
+--     title (`site_name`).
+--   * The Admin API key is kept in brand_cms_credentials, sealed as
+--     WordPress's sign-in is (00294); the table itself doesn't change.
+--   * content_draft_deliveries.target takes 'ghost'. `target_collection`
+--     keeps the site's address, and external_id the post's id, so the page's
+--     next send updates that post while it is a draft.
+--   * reserve_content_deliveries: as 00695, a page already queued for the
+--     same CMS (Ghost among them) isn't sent there again meanwhile.
+
+alter table public.brand_cms_connections
+  drop constraint if exists brand_cms_connections_provider_check,
+  add constraint brand_cms_connections_provider_check
+    check (provider in ('webflow', 'wordpress', 'framer', 'wix', 'github', 'ghost'));
+
+alter table public.brand_cms_connections
+  drop constraint if exists brand_cms_connections_provider_fields,
+  add constraint brand_cms_connections_provider_fields check (
+    case provider
+      when 'webflow' then composio_account_id is not null and composio_entity_id is not null
+      when 'wordpress' then site_url is not null and account is not null
+      when 'framer' then site_id is not null
+      when 'wix' then site_id is not null and account is not null
+      when 'github' then site_url is not null and site_name is not null and account is not null
+      when 'ghost' then site_url is not null
+      else false
+    end
+  );
+
+comment on table public.brand_cms_credentials is
+  'Send to CMS (#1331, 00294, 00295, 00372, 00695, 00698): a CMS connection''s sign-in (WordPress: the user and the Application Password; Framer: the project''s API key; Wix: the site owner''s API key; GitHub: a fine-grained access token limited to one repository; Ghost: an Admin API key), encrypted by the API (AES-256-GCM, bound to the connection id). Service role only; removed with its connection.';
+
+alter table public.content_draft_deliveries
+  drop constraint if exists content_draft_deliveries_target_check,
+  add constraint content_draft_deliveries_target_check
+    check (target in ('webhook', 'webflow', 'wordpress', 'framer', 'wix', 'hubspot', 'github', 'ghost'));
+
+comment on column public.content_draft_deliveries.target is
+  'Where the page was sent (00284, 00294, 00295, 00372, 00522, 00695, 00698): the brand''s webhook, its Webflow collection, its WordPress site, its Framer collection, its Wix site''s Blog, its HubSpot blog, its GitHub repository or its Ghost site.';
+comment on column public.content_draft_deliveries.target_collection is
+  'The Webflow or Framer collection (00284, 00295), the WordPress or Ghost site''s address (00294, 00698), the Wix site''s id (00372), the HubSpot blog''s id (00522) or the GitHub repository''s full name (00695) the page''s item, post or pull request was written to; its id (a GitHub pull request''s number) is external_id.';
+
+-- ----------------------------------------------------------------------------
+-- As 00695, with Ghost among the CMSs a page isn't sent to twice at once.
+-- ----------------------------------------------------------------------------
+create or replace function public.reserve_content_deliveries(
+  p_organization_id uuid,
+  p_brand_id uuid,
+  p_sent_by uuid,
+  p_batch_id uuid,
+  p_items jsonb,
+  p_limit integer,
+  p_target text default 'webhook'
+)
+returns setof public.content_draft_deliveries
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  used integer;
+  room integer;
+begin
+  perform pg_advisory_xact_lock(hashtext('content_deliveries:' || p_organization_id::text));
+
+  -- sent_at stays empty: it was never sent, and its time stays its own.
+  update public.content_draft_deliveries
+  set status = 'failed', error = 'Not sent: interrupted'
+  where organization_id = p_organization_id
+    and status = 'queued'
+    and created_at < now() - interval '30 minutes';
+
+  select count(*) into used
+  from public.content_draft_deliveries
+  where organization_id = p_organization_id
+    and created_at > now() - interval '24 hours';
+
+  room := greatest(0, p_limit - used);
+  if room = 0 or jsonb_typeof(p_items) <> 'array' then
+    return;
+  end if;
+
+  -- Under the lock, so two sends of one page can't both pass: both would
+  -- make an item (Webflow refuses the second on its slug), a post or a pull request.
+  if p_target in ('webflow', 'wordpress', 'framer', 'wix', 'hubspot', 'github', 'ghost') and exists (
+    select 1
+    from public.content_draft_deliveries d
+    join jsonb_array_elements(p_items) as items(item)
+      on d.draft_id = (item ->> 'draft_id')::uuid
+    where d.organization_id = p_organization_id
+      and d.target = p_target
+      and d.status = 'queued'
+  ) then
+    raise exception 'delivery_in_progress' using errcode = 'P0001';
+  end if;
+
+  return query
+  insert into public.content_draft_deliveries
+    (organization_id, brand_id, draft_id, sent_by, batch_id, title, slug, target)
+  select p_organization_id, p_brand_id, (item ->> 'draft_id')::uuid, p_sent_by, p_batch_id,
+         left(item ->> 'title', 300), nullif(left(item ->> 'slug', 200), ''),
+         coalesce(p_target, 'webhook')
+  from jsonb_array_elements(p_items) with ordinality as items(item, position)
+  order by position
+  limit room
+  returning *;
+end;
+$$;
+
+revoke all on function public.reserve_content_deliveries(uuid, uuid, uuid, uuid, jsonb, integer, text)
+  from public, anon, authenticated;
+grant execute on function public.reserve_content_deliveries(uuid, uuid, uuid, uuid, jsonb, integer, text)
+  to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
 -- migrations/00699_cms_contentful.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================

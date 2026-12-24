@@ -165,7 +165,35 @@ vi.mock('../lib/composio.js', () => ({
   isComposioConfigured: (provider) => provider === 'google-merchant-center' && googleConfigured,
 }));
 
+let shopifySetup;
+const startConnect = vi.fn();
+vi.mock('../lib/shopify/config.js', () => ({
+  shopifyConfig: () => shopifySetup,
+  shopifyAllowedFor: (config, orgId) =>
+    config.allowedOrgs.length === 0 || config.allowedOrgs.includes(orgId),
+}));
+vi.mock('../lib/shopify/connect.js', async () => {
+  class ShopifyConnectError extends Error {
+    constructor(status, code, message) {
+      super(message);
+      this.status = status;
+      this.code = code;
+    }
+  }
+  return { ShopifyConnectError, startConnect: (...args) => startConnect(...args) };
+});
+const readClaim = vi.fn();
+const claimInstall = vi.fn();
+vi.mock('../lib/shopify/install.js', () => ({
+  readClaim: (...args) => readClaim(...args),
+  claimInstall: (...args) => claimInstall(...args),
+}));
+vi.mock('../connectors/shopify/index.js', () => ({
+  default: { kind: 'shopify', label: 'Shopify', oauth: true },
+}));
+
 const { default: router } = await import('./catalog.js');
+const { ShopifyConnectError } = await import('../lib/shopify/connect.js');
 const { StoreError } = await import('../lib/catalog/stores.js');
 
 let server;
@@ -184,6 +212,8 @@ beforeEach(async () => {
     },
   ];
   assertBrandAccess.mockReset().mockResolvedValue({ orgId: 'org-1' });
+  shopifySetup = null;
+  startConnect.mockReset();
   buckets.length = 0;
   syncSource.mockReset().mockResolvedValue({ status: 'ok', counts: { items: 4 } });
   matchBrandLater.mockReset().mockResolvedValue(undefined);
@@ -395,6 +425,82 @@ describe('GET /api/catalog/connectors', () => {
           configured: true,
         },
       ],
+    });
+  });
+});
+
+describe('Shopify (#1266)', () => {
+  const SETUP = { apiKey: 'key', allowedOrgs: [] };
+  const start = (body) =>
+    fetch(`${base}/shopify/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+  it('is listed first, with no fields, only where the server has it set up', async () => {
+    let res = await fetch(`${base}/connectors`);
+    expect((await res.json()).connectors.map((c) => c.kind)).toEqual(['acme_store']);
+    shopifySetup = SETUP;
+    res = await fetch(`${base}/connectors`);
+    expect((await res.json()).connectors[0]).toEqual({
+      kind: 'shopify',
+      label: 'Shopify',
+      oauth: true,
+      fields: [],
+    });
+  });
+
+  it('returns the address on Shopify for an admin or a manager of the brand', async () => {
+    shopifySetup = SETUP;
+    startConnect.mockResolvedValue({ url: 'https://acme.myshopify.com/admin/oauth/authorize?x' });
+    const res = await start({ brandId: BRAND, shop: 'acme' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ url: 'https://acme.myshopify.com/admin/oauth/authorize?x' });
+    expect(startConnect).toHaveBeenCalledWith(
+      { brandId: BRAND, organizationId: 'org-1', userId: 'user-1', shop: 'acme' },
+      { config: SETUP },
+    );
+    expect(buckets).toEqual(['catalog']);
+
+    role = 'analyst';
+    expect((await start({ brandId: BRAND, shop: 'acme' })).status).toBe(403);
+    expect((await start({ brandId: 'nope', shop: 'acme' })).status).toBe(400);
+    expect(startConnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads a claim link’s store, and connects it to a brand an admin or a manager has', async () => {
+    const CLAIM = 'c'.repeat(43);
+    readClaim.mockResolvedValue({ shop: 'acme.myshopify.com' });
+    const read = await fetch(`${base}/shopify/claim?claim=${CLAIM}`);
+    expect(await read.json()).toEqual({ shop: 'acme.myshopify.com' });
+
+    claimInstall.mockResolvedValue({ id: 's1', brand_id: BRAND });
+    const claim = (body) =>
+      fetch(`${base}/shopify/claim`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    const res = await claim({ claim: CLAIM, brandId: BRAND });
+    expect(await res.json()).toEqual({ ok: true, brandId: BRAND });
+    expect(claimInstall).toHaveBeenCalledWith({ claim: CLAIM, brandId: BRAND, userId: 'user-1' });
+    expect(syncSource).toHaveBeenCalledWith({ id: 's1', brand_id: BRAND });
+
+    role = 'analyst';
+    expect((await claim({ claim: CLAIM, brandId: BRAND })).status).toBe(403);
+    expect(claimInstall).toHaveBeenCalledTimes(1);
+  });
+
+  it('says why it can’t start, with its code', async () => {
+    startConnect.mockRejectedValue(
+      new ShopifyConnectError(409, 'shop_taken', 'This store is connected to another brand.'),
+    );
+    const res = await start({ brandId: BRAND, shop: 'acme' });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({
+      error: 'This store is connected to another brand.',
+      code: 'shop_taken',
     });
   });
 });

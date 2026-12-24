@@ -122,6 +122,7 @@ export function BulkSendDialog({
     wix,
     hubspot,
     github,
+    ghost,
     contentful,
     target,
     pick,
@@ -140,6 +141,7 @@ export function BulkSendDialog({
   const wixSite = wix?.ready ? wix.site : '';
   const hubspotBlog = hubspot?.ready ? hubspot.blog : '';
   const repository = github?.ready ? github.repository : '';
+  const ghostSite = ghost?.ready ? ghost.site : '';
   const contentfulSpace = contentful?.ready ? contentful.space : '';
   const contentfulType = contentful?.ready ? contentful.type : '';
 
@@ -337,9 +339,11 @@ export function BulkSendDialog({
                 ? 'inProgressHubspot'
                 : to === 'github'
                   ? 'inProgressGitHub'
-                  : to === 'contentful'
-                    ? 'inProgressContentful'
-                    : 'inProgress',
+                  : to === 'ghost'
+                    ? 'inProgressGhost'
+                    : to === 'contentful'
+                      ? 'inProgressContentful'
+                      : 'inProgress',
       );
     }
     // No CMS ready sent the pages to the webhook: what to fix is the one connected.
@@ -351,6 +355,7 @@ export function BulkSendDialog({
       !wix?.ready &&
       !hubspot?.ready &&
       !github?.ready &&
+      !ghost?.ready &&
       !contentful?.ready
     ) {
       if (webflow) return tEditor('send.errors.no_webhookWebflow');
@@ -359,6 +364,7 @@ export function BulkSendDialog({
       if (wix) return tEditor('send.errors.no_webhookWix');
       if (hubspot) return tEditor('send.errors.no_webhookHubspot');
       if (github) return tEditor('send.errors.no_webhookGitHub');
+      if (ghost) return tEditor('send.errors.no_webhookGhost');
       if (contentful) return tEditor('send.errors.no_webhookContentful');
     }
     return tEditor(`send.errors.${code}`);
@@ -395,17 +401,19 @@ export function BulkSendDialog({
                         ? t('descriptionHubspot', { blog: hubspotBlog })
                         : target === 'github'
                           ? t('descriptionGitHub', { repository })
-                          : target === 'contentful'
-                            ? t('descriptionContentful', {
-                                space: contentfulSpace,
-                                type: contentfulType,
-                              })
-                            : t('description')}
+                          : target === 'ghost'
+                            ? t('descriptionGhost', { site: ghostSite })
+                            : target === 'contentful'
+                              ? t('descriptionContentful', {
+                                  space: contentfulSpace,
+                                  type: contentfulType,
+                                })
+                              : t('description')}
           </DialogDescription>
         </DialogHeader>
 
         {/* Where the pages go, before they go: a CMS once Settings has it ready. */}
-        {(webflow || wordpress || framer || wix || hubspot || github || contentful) &&
+        {(webflow || wordpress || framer || wix || hubspot || github || ghost || contentful) &&
           target &&
           !after && (
             <CmsTargetPicker
@@ -416,6 +424,7 @@ export function BulkSendDialog({
               wix={wix}
               hubspot={hubspot}
               github={github}
+              ghost={ghost}
               contentful={contentful}
               disabled={phase.kind === 'sending'}
               onChange={(next) => {

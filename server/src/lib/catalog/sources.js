@@ -10,7 +10,7 @@ import { logger } from '../logger.js';
 import { PlanLimitError, getCatalogProductCap } from '../plan-guard.js';
 import { queueShoppingCheck } from '../shopping-check.js';
 import { notifyChatAgentsOfCatalogSync } from '../chat-agents.js';
-import { CredentialsKeyError, readCredentials } from './credentials.js';
+import { CredentialsKeyError, readCredentials, saveCredentials } from './credentials.js';
 import { saveItemIssues } from './issues.js';
 import { brandSignIn, signInRequest as workspaceSignIn } from './sign-in.js';
 import { syncCatalog } from './sync.js';
@@ -37,6 +37,16 @@ export const SYNC_EVERY_MS = 20 * 60 * 60 * 1000;
 export const SWEEP_LIMIT = 50;
 /** A run stops starting sources after this; the rest wait first in line for the next. */
 export const SWEEP_DEADLINE_MS = 10 * 60 * 1000;
+/**
+ * A store that asked to be read again (Shopify's product webhooks, #1266):
+ * read at most once every REQUESTED_EVERY_MS, REQUESTED_LIMIT a run, and a
+ * run stops starting reads after REQUESTED_DEADLINE_MS, inside its 5 minutes.
+ */
+export const REQUESTED_EVERY_MS = 5 * 60 * 1000;
+export const REQUESTED_LIMIT = 20;
+export const REQUESTED_DEADLINE_MS = 4 * 60 * 1000;
+/** A source whose app was removed from the store (Shopify's app/uninstalled): never read. */
+const NOT_DISCONNECTED = 'last_status.is.null,last_status.neq.disconnected';
 /** Skipped products' errors kept on the source, for the person to see. */
 const ERRORS_KEPT = 5;
 /** A store's read stops calling it after this: one slow store can't hold the daily run. */
@@ -105,7 +115,10 @@ export function failureOf(err, connector = null) {
     if (err.code === 'auth') {
       return {
         status: 'auth_failed',
-        error: 'The store refused the saved sign-in. Update it in Settings › Integrations.',
+        // A store connected over OAuth (Shopify) is reconnected, not typed again.
+        error:
+          connector?.refusedWords ??
+          'The store refused the saved sign-in. Update it in Settings › Integrations.',
       };
     }
     return {
@@ -476,8 +489,22 @@ async function syncOnce(
         credentials = await readCredentials(source.id, { db });
         // Every call the read makes stops at its deadline.
         storeRequest = withDeadline(request, readMs);
-        if (!credentials) outcome = NO_SIGN_IN;
-        else parsed = await connector.readCatalog(source, { request: storeRequest, credentials });
+        // An OAuth store with no grant had its app removed (app/uninstalled): it stays so.
+        if (!credentials) {
+          outcome = connector.oauth
+            ? { status: 'disconnected', error: connector.removedWords ?? NO_SIGN_IN.error }
+            : NO_SIGN_IN;
+        } else {
+          parsed = await connector.readCatalog(source, {
+            request: storeRequest,
+            credentials,
+            // A grant that rotates (Shopify's) keeps its new pair at once.
+            saveCredentials: async (next) => {
+              await saveCredentials(source.id, next, { db });
+              credentials = next;
+            },
+          });
+        }
       } else {
         parsed = await connector.readCatalog(source, { fetch, request });
       }
@@ -577,6 +604,7 @@ export async function sweepCatalogSources({
   )
     .neq('kind', 'upload')
     .or(`last_synced_at.is.null,last_synced_at.lt.${due}`)
+    .or(NOT_DISCONNECTED)
     .order('last_synced_at', { ascending: true, nullsFirst: true })
     .limit(SWEEP_LIMIT);
   if (error) throw new Error(`catalog_sources read: ${error.message}`);
@@ -600,4 +628,58 @@ export async function sweepCatalogSources({
     }
   }
   return { due: (data ?? []).length, synced, inactive };
+}
+
+/**
+ * Every 5 minutes: the stores that asked to be read again since their last
+ * read (catalog_sources.sync_requested_at, Shopify's product webhooks), each
+ * read at most once every REQUESTED_EVERY_MS however many webhooks came.
+ * The ask is cleared before the read, so a change during it asks again.
+ * Like the daily run: tracked brands only, and a workspace without an
+ * active subscription isn't read (its ask is dropped; the daily run says so).
+ */
+export async function sweepRequestedSources({
+  db = supabaseAdmin,
+  now = new Date(),
+  fetch,
+  request,
+  connectors,
+} = {}) {
+  const started = Date.now();
+  const recent = new Date(now.getTime() - REQUESTED_EVERY_MS).toISOString();
+  const { data, error } = await onlyTrackedBrands(
+    db
+      .from('catalog_sources')
+      .select(
+        `id, brand_id, kind, format, url, account, last_synced_at, last_orders_synced_at, sync_requested_at, brands!inner(${trackedBrandColumns()})`,
+      ),
+    'brands',
+    { subscription: false },
+  )
+    .not('sync_requested_at', 'is', null)
+    .or(`last_synced_at.is.null,last_synced_at.lt.${recent}`)
+    .or(NOT_DISCONNECTED)
+    .order('sync_requested_at', { ascending: true })
+    .limit(REQUESTED_LIMIT);
+  if (error) throw new Error(`catalog_sources read: ${error.message}`);
+  let synced = 0;
+  for (const source of data ?? []) {
+    if (Date.now() - started > REQUESTED_DEADLINE_MS) break;
+    try {
+      const { error: clearErr } = await db
+        .from('catalog_sources')
+        .update({ sync_requested_at: null })
+        .eq('id', source.id);
+      if (clearErr) throw new Error(`catalog_sources write: ${clearErr.message}`);
+      if (!isSubscriptionActive(source.brands?.organizations?.subscription_status)) continue;
+      await syncSource(source, { db, now, fetch, request, connectors });
+      synced++;
+    } catch (err) {
+      logger.error(
+        { err: { name: err?.name, message: err?.message }, sourceId: source.id },
+        '[catalog] requested read failed',
+      );
+    }
+  }
+  return { due: (data ?? []).length, synced };
 }

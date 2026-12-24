@@ -271,6 +271,13 @@ describe('refuseDemoBrandWrites', () => {
     }
   });
 
+  it('refuses connecting or disconnecting Ghost on a demo brand', async () => {
+    for (const method of ['POST', 'DELETE']) {
+      expectRefused(await run({ method, path: `/cms/brands/${DEMO}/ghost` }), method);
+      expectPassed(await run({ method, path: `/cms/brands/${REAL}/ghost` }), method);
+    }
+  });
+
   it('refuses connecting, changing or disconnecting Contentful on a demo brand', async () => {
     for (const method of ['POST', 'PUT', 'DELETE']) {
       expectRefused(await run({ method, path: `/cms/brands/${DEMO}/contentful` }), method);
@@ -633,6 +640,9 @@ describe('coverage of the write routes', () => {
       'internal-warehouse-exports.js',
       // The free report card's form on www.ansvisor.com: no sign-in and no brand (00472).
       'public-report-card.js',
+      // The Shopify app's callback (Shopify's signature): it keeps a store for the brand a
+      // state names, made only by POST /api/catalog/shopify/start, which refuses a demo brand.
+      'shopify.js',
       // The Slack app's clicks (SLACK_SIGNING_SECRET): its post's demo brand is refused before
       // anything, and the web decides with the app's own demo check.
       'slack-interactivity.js',

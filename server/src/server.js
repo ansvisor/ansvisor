@@ -99,12 +99,13 @@ import { sweepExpiredChatUploads } from './lib/chat-uploads-sweep.js';
 import { sweepAiImageOptions } from './lib/ai-image-options-sweep.js';
 import { sweepIdleDemoBrands } from './lib/demo/idle-sweep.js';
 import { sweepPitchProjects } from './lib/pitch-sweep.js';
-import { sweepCatalogSources } from './lib/catalog/sources.js';
+import { sweepCatalogSources, sweepRequestedSources } from './lib/catalog/sources.js';
 import { sweepShoppingCardMatches } from './lib/catalog/card-match.js';
 import { sweepFramerPublished } from './lib/cms/framer-status.js';
 import { sweepWebflowPublished } from './lib/cms/webflow-status.js';
 import { sweepWordPressPublished } from './lib/cms/wordpress-status.js';
 import { sweepGitHubPublished } from './lib/cms/github-status.js';
+import { sweepGhostPublished } from './lib/cms/ghost-status.js';
 import { sweepContentfulPublished } from './lib/cms/contentful-status.js';
 import { sweepWixPublished } from './lib/cms/wix-status.js';
 import { sweepHubspotPublished } from './lib/cms/hubspot-status.js';
@@ -112,6 +113,7 @@ import { generateBriefForOpportunity } from './routes/content.js';
 import webhookContentCallbackRoutes from './routes/webhook-content-callback.js';
 import webhookContentDraftCallbackRoutes from './routes/webhook-content-draft-callback.js';
 import slackInteractivityRoutes from './routes/slack-interactivity.js';
+import shopifyRoutes from './routes/shopify.js';
 import { sendImproveActionForKeyUser } from './routes/prompts.js';
 import { liveAddress, publishDraftForKeyUser } from './lib/content-published.js';
 import {
@@ -187,6 +189,8 @@ app.use('/cloro/callback', express.raw({ type: 'application/json', limit: '50mb'
 app.use('/anakin/callback', express.raw({ type: 'application/json', limit: '50mb' }));
 // Slack's clicks (/webhooks/slack/interactivity) are signed over the raw form body too.
 app.use('/webhooks/slack', express.raw({ type: () => true, limit: '256kb' }));
+// Shopify's webhooks (#1266): signed over the raw body too (X-Shopify-Hmac-Sha256).
+app.use('/shopify/webhooks', express.raw({ type: () => true, limit: '1mb' }));
 // AI-bot requests from brands' Cloudflare / Vercel / Fastly (AT-010): authenticated by
 // each connection's secret, server to server. Mounted before the JSON and form
 // parsers: the route checks the secret first, then reads the Worker's JSON,
@@ -555,6 +559,11 @@ async function runDailyTracking() {
   sweepGitHubPublished().catch((err) => {
     logger.error({ err: { name: err?.name } }, '[github-status] daily sweep failed');
   });
+  // And to Ghost (00698): draft posts published since, once a day too.
+  sweepGhostPublished().catch((err) => {
+    logger.error({ err: { name: err?.name } }, '[ghost-status] daily sweep failed');
+  });
+
   // And to Contentful (00699): draft entries published since, once a day too.
   sweepContentfulPublished().catch((err) => {
     logger.error({ err: { name: err?.name } }, '[contentful-status] daily sweep failed');
@@ -1072,6 +1081,9 @@ app.use('/webhooks/content-drafts', webhookContentDraftCallbackRoutes);
 // The Slack app's Interactivity Request URL: Approve and Reject on an agent's card (#2139),
 // each request checked against SLACK_SIGNING_SECRET, its body raw from the top.
 app.use('/webhooks/slack', slackInteractivityRoutes);
+// The Shopify app (#1266): the person back from approving it on Shopify, and
+// Shopify's webhooks. Each request checked with Shopify's signature.
+app.use('/shopify', shopifyRoutes);
 
 // --- Authenticated API routes ---
 // A workspace's IP allowlist (middleware/ip-allowlist.js, 00684) is checked
@@ -1217,6 +1229,13 @@ server.listen(PORT, async () => {
   // minutes, each brand's days that are due go to the workspace's own bucket.
   cron.schedule('*/5 * * * *', () => {
     runWarehouseExports().catch((err) => logger.error({ err }, '[warehouse-export] pass crashed'));
+  });
+  // Stores that asked to be read again (Shopify's product webhooks, #1266):
+  // every five minutes, each read at most once in that time.
+  cron.schedule('*/5 * * * *', () => {
+    sweepRequestedSources().catch((err) =>
+      logger.error({ err: { name: err?.name } }, '[catalog] requested reads crashed'),
+    );
   });
   // Stream to your SIEM (00681, #3488, Enterprise): every minute, the new
   // activity and SCIM log rows go to each workspace's SIEM in batches; the

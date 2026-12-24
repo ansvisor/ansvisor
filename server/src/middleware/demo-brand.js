@@ -167,6 +167,8 @@ export const DEMO_GUARDED = [
   // Product catalog (catalog.js): the demo's stores are samples, so neither
   // connecting, syncing nor removing one may reach a store.
   guard('POST /catalog/sources', brandIn('body')),
+  guard('POST /catalog/shopify/start', brandIn('body')),
+  guard('POST /catalog/shopify/claim', brandIn('body')),
   guard('PUT /catalog/sources/:id/credentials', rowIn('catalog_sources', 'path')),
   guard('DELETE /catalog/sources/:id', rowIn('catalog_sources', 'path')),
   guard('POST /catalog/sources/:id/sync', rowIn('catalog_sources', 'path')),
@@ -195,6 +197,9 @@ export const DEMO_GUARDED = [
   guard('POST /cms/brands/:brandId/github', brandIn('path')),
   guard('PUT /cms/brands/:brandId/github', brandIn('path')),
   guard('DELETE /cms/brands/:brandId/github', brandIn('path')),
+  // Ghost (cms-ghost.js, #2157): a connection would reach a real site.
+  guard('POST /cms/brands/:brandId/ghost', brandIn('path')),
+  guard('DELETE /cms/brands/:brandId/ghost', brandIn('path')),
   // Contentful (cms-contentful.js, #2158): a connection would reach a real space.
   guard('POST /cms/brands/:brandId/contentful', brandIn('path')),
   guard('PUT /cms/brands/:brandId/contentful', brandIn('path')),
@@ -227,6 +232,7 @@ export const DEMO_GUARDED = [
   guard('POST /content-drafts/framer-status', brandIn('body')),
   guard('POST /content-drafts/wix-status', brandIn('body')),
   guard('POST /content-drafts/github-status', brandIn('body')),
+  guard('POST /content-drafts/ghost-status', brandIn('body')),
   guard('POST /content-drafts/contentful-status', brandIn('body')),
   guard('POST /content-drafts/hubspot-status', brandIn('body')),
   guard(
