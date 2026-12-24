@@ -15,6 +15,8 @@ export const SKIPPED = {
   answer_exports:
     'Answer exports (00633): files a person asks for; a demo brand starts none (its writes are refused).',
   jobs: 'The tracking and content job queue: no job runs for a demo brand.',
+  shopify_oauth_states:
+    'A Shopify connection started in Settings (00697): the demo brand’s writes are refused, so it starts none.',
   brand_bing_webmaster:
     "A brand's Bing Webmaster Tools key (00694): a person's own secret; the demo brand's writes are refused.",
   brand_pitches:
