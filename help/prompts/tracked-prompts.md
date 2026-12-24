@@ -1,7 +1,7 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [select all matching, select all prompts, every page, bulk pause all, clear selection, tracked prompts, citation position column, visibility change, visibility arrow, score went up, score went down, previous period, more filters, more menu, filter toolbar, toolbar, add column, plus button, four columns, simple table, first results, who is ahead of me, competitor ahead, fix this first, see answer, first days, first answers arriving, first run progress, new answers arriving, answers per platform, progress bar, segments, segmented bar, just in, what the ai said, answer quote, quote from the answer, see the full answer, large brand, figures updated daily, 1000 prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, lost prompts, won prompts, prompts i lost, prompts i won, moved up, dropped out, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, resume tracks now, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, on a phone, mobile, menu bar hides, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand bars, demand level, google keywords, keyword planner, monthly searches, not enough data, sort by demand, competition column, show competition, rows per page, show more rows, 1000 rows, platform filter, all platforms, filter by platform, one platform, chatgpt only, figures for one platform]
+keywords: [focus mode, full screen, fullscreen, hide the menu, bigger table, more rows, exit focus mode, select all matching, select all prompts, every page, bulk pause all, clear selection, tracked prompts, citation position column, visibility change, visibility arrow, score went up, score went down, previous period, more filters, more menu, filter toolbar, toolbar, add column, plus button, four columns, simple table, first results, who is ahead of me, competitor ahead, fix this first, see answer, first days, first answers arriving, first run progress, new answers arriving, answers per platform, progress bar, segments, segmented bar, just in, what the ai said, answer quote, quote from the answer, see the full answer, large brand, figures updated daily, 1000 prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, lost prompts, won prompts, prompts i lost, prompts i won, moved up, dropped out, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, resume tracks now, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, on a phone, mobile, menu bar hides, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand bars, demand level, google keywords, keyword planner, monthly searches, not enough data, sort by demand, competition column, show competition, rows per page, show more rows, 1000 rows, platform filter, all platforms, filter by platform, one platform, chatgpt only, figures for one platform]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
 updated: 2026-12-24
@@ -12,7 +12,7 @@ approved: true
 sources: [docs/guides/prompts.mdx]
 ---
 
-**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics** and **Fan-outs**, with the date range at their right. A range you pick carries over to Topics and Fan-outs.
+**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics** and **Fan-outs**. The date range sits in the table's toolbar, right after **Table**, **Locations** and **Board**. A range you pick carries over to Topics and Fan-outs.
 
 ## What a prompt is, and the guide
 
@@ -36,7 +36,7 @@ When your plan's prompt locations are nearly or fully used, a line above the tab
 
 ## Where the page's actions are
 
-You manage the brand's prompts on this page. At the right of the tabs, after the date range:
+You manage the brand's prompts on this page. At the right of the tabs:
 
 - **Export CSV**, the download icon, downloads the list.
 - The **…** menu (More actions) holds **Plan & usage**, which opens your plan and billing, and **Show usage**, which opens cards with this brand's active and total prompts, and your account's prompt locations and slots left. Click a brand card to filter the table; **Hide** folds them away.
@@ -50,7 +50,7 @@ The **Location** filter, for a brand tracked in more than one place, sits in the
 
 The toolbar above the table has two lines that never wrap:
 
-- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) at the left and the search button (**Search prompts**) at the right, which opens the box in its place; **×** closes it and clears the words.
+- **First line:** the view (**Table**, **Locations** or **Board**, each with its icon) and the date range at the left; at the right, **Focus mode** and the search button (**Search prompts**), which opens the box in its place; **×** closes it and clears the words.
 - **Second line:** **Columns**, then the filters in this order: **Status**, **Performance**, the platform filter (**All platforms**), **Location**, the funnel stage, **Tags** and **Work**. **Suggest prompts** is always at the right end.
 
 When the window or an open menu leaves too little room, filters move from the end into **More**, **Work** first. **Status** and **Performance** always stay in sight. A dot on **More** means a filter inside it is on.
@@ -120,6 +120,14 @@ The bar at the top with the menu button slides away as you scroll down, so the t
 ## The toolbar stays in sight
 
 On a computer, the toolbar above the table (the views, the search, the filters and the count) stays at the top of the window while you scroll down the page (sticky toolbar). Under it, the table's column headers stay pinned while its rows scroll, so you always see what each figure is and which filters are on. On a phone, the toolbar scrolls away with the page to leave room for the rows.
+
+## Focus mode
+
+On a computer, **Focus mode** (the arrows icon just before the search button) gives the table the whole window. The menu, the page title, the tabs and the buttons beside them step aside. The toolbar, the date range, the count and the table stay, edge to edge.
+
+In focus mode only the table scrolls: its column headers stay at the top and the pages bar at the bottom. Rows are compact, with each prompt on one line, so more show at a glance; hover a prompt to read it in full.
+
+To leave, click **Exit** in the same place or press **Esc**. Esc first closes an open menu or the search box. Ansvisor remembers your choice in this browser, so the table opens in focus mode until you leave it. Topics, Fan-outs and Suggestions keep the usual page.
 
 ## Rows per page
 

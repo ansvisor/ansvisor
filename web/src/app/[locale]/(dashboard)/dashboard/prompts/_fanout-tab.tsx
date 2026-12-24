@@ -76,6 +76,8 @@ type QueryFanoutTabProps = {
   actionsSlot?: HTMLElement | null;
   /** The range preset's name, for the export's file name (24h, 7d, custom…). */
   rangePreset?: string;
+  /** The page's period (24h … Custom), in the card by its views (owner, 24 Dec 2026). */
+  dateRange?: React.ReactNode;
 };
 
 export const FANOUT_EXPORT_HEADERS = [
@@ -156,6 +158,7 @@ export function QueryFanoutTab({
   onAddTopic,
   actionsSlot = null,
   rangePreset = 'range',
+  dateRange = null,
 }: QueryFanoutTabProps) {
   const [data, setData] = useState<QueryFanoutData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -476,32 +479,35 @@ export function QueryFanoutTab({
                 ]}
               />
             </div>
-            {!loading && !isEmpty && (
-              <div className="flex rounded-md border p-0.5">
-                <button
-                  className={cn(
-                    'rounded px-3 py-1 text-xs font-medium transition-colors',
-                    view === 'by-prompt'
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                  onClick={() => setView('by-prompt')}
-                >
-                  {t('byPrompt')}
-                </button>
-                <button
-                  className={cn(
-                    'rounded px-3 py-1 text-xs font-medium transition-colors',
-                    view === 'frequency'
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                  onClick={() => setView('frequency')}
-                >
-                  {t('highFrequency')}
-                </button>
-              </div>
-            )}
+            <div className="flex flex-wrap items-end justify-end gap-2">
+              {dateRange}
+              {!loading && !isEmpty && (
+                <div className="flex rounded-md border p-0.5">
+                  <button
+                    className={cn(
+                      'rounded px-3 py-1 text-xs font-medium transition-colors',
+                      view === 'by-prompt'
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                    onClick={() => setView('by-prompt')}
+                  >
+                    {t('byPrompt')}
+                  </button>
+                  <button
+                    className={cn(
+                      'rounded px-3 py-1 text-xs font-medium transition-colors',
+                      view === 'frequency'
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                    onClick={() => setView('frequency')}
+                  >
+                    {t('highFrequency')}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
           <p className="text-xs text-muted-foreground" data-fanout-intro>
             {view === 'by-prompt' ? t('byPromptShort') : t('frequencyShort', { range: rangeLabel })}

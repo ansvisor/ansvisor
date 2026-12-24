@@ -295,6 +295,7 @@ function TopicRowMenu({ name, onDelete }: { name: string; onDelete: () => void }
  */
 export function TopicsTab({
   actionsSlot,
+  dateRange = null,
   range,
   rangePreset,
   customFrom,
@@ -312,6 +313,11 @@ export function TopicsTab({
    * Topic, as Tracked's Add prompt. Null until mounted.
    */
   actionsSlot: HTMLElement | null;
+  /**
+   * The page's period (24h … Custom), in the leaderboard's card by its views
+   * (owner, 24 Dec 2026). It governs the KPIs above it too.
+   */
+  dateRange?: React.ReactNode;
   /** The page's range resolved; null for a custom range with no dates yet. */
   range: PromptRange | null;
   rangePreset: PromptRangePreset;
@@ -853,29 +859,32 @@ export function TopicsTab({
               {topicView === 'map' ? t('map.hint') : t('leaderboardHint')}
             </p>
           </div>
-          <div
-            role="group"
-            aria-label={t('map.view')}
-            className="ms-auto inline-flex shrink-0 gap-0.5 rounded-full bg-muted p-[3px] dark:bg-muted/40"
-          >
-            {TOPIC_VIEWS.map((v) => {
-              const Icon = TOPIC_VIEW_ICONS[v];
-              return (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={topicView === v}
-                  onClick={() => changeTopicView(v)}
-                  className={cn(
-                    'inline-flex h-[30px] items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors',
-                    topicView === v ? SEGMENT_ON + ' font-semibold' : SEGMENT_OFF,
-                  )}
-                >
-                  <Icon className="h-4 w-4" aria-hidden />
-                  {t(`map.views.${v}`)}
-                </button>
-              );
-            })}
+          <div className="ms-auto flex shrink-0 flex-wrap items-end justify-end gap-2">
+            {dateRange}
+            <div
+              role="group"
+              aria-label={t('map.view')}
+              className="inline-flex shrink-0 gap-0.5 rounded-full bg-muted p-[3px] dark:bg-muted/40"
+            >
+              {TOPIC_VIEWS.map((v) => {
+                const Icon = TOPIC_VIEW_ICONS[v];
+                return (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={topicView === v}
+                    onClick={() => changeTopicView(v)}
+                    className={cn(
+                      'inline-flex h-[30px] items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors',
+                      topicView === v ? SEGMENT_ON + ' font-semibold' : SEGMENT_OFF,
+                    )}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden />
+                    {t(`map.views.${v}`)}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </CardHeader>
         <CardContent className="p-0">
