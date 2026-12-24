@@ -45,6 +45,7 @@ import {
   lastSentDoc,
   rememberSentDoc,
   useDocDestination,
+  type DocDestination,
 } from '@/lib/content/send-to-docs';
 import { formatDateTime } from '@/lib/format';
 import { saveBlob } from '@/lib/download';
@@ -59,7 +60,7 @@ import { copyToClipboard } from './_html-block';
  * platform's editor. The platforms fold away under the files: more come as
  * integrations land.
  */
-const PLATFORMS = ['webflow', 'wordpress', 'shopify', 'docs'] as const;
+const PLATFORMS = ['webflow', 'wordpress', 'shopify', 'docs', 'notion'] as const;
 type Platform = (typeof PLATFORMS)[number];
 const DESTINATIONS = [...DRAFT_EXPORT_FORMATS, ...PLATFORMS] as const;
 export type ExportDestination = (typeof DESTINATIONS)[number];
@@ -75,6 +76,12 @@ const PLATFORM_SITES: Record<Platform, string> = {
   wordpress: 'wordpress.org',
   shopify: 'shopify.com',
   docs: 'docs.google.com',
+  notion: 'notion.so',
+};
+/** The platforms a page is sent to as a new document, with the person's own account there. */
+const SENT_TO: Partial<Record<Platform, DocDestination>> = {
+  docs: 'google-docs',
+  notion: 'notion',
 };
 const isPlatform = (d: ExportDestination): d is Platform =>
   (PLATFORMS as readonly string[]).includes(d);
@@ -193,7 +200,10 @@ export function ExportDialog({
   onClose: () => void;
   /** The draft, for the last page on how it was made (Word and HTML files). */
   draftId?: string;
-  /** The draft's brand: with Google Docs connected, Google Docs sends a new Doc (#2173). */
+  /**
+   * The draft's brand: with Google Docs connected, Google Docs sends a new Doc
+   * (#2173); with Notion, Notion a new page (#2174).
+   */
   brandId?: string | null;
   title: string;
   /** The page as Copy HTML gives it (publishableHtml). */
@@ -237,19 +247,24 @@ export function ExportDialog({
   } | null;
 }) {
   const t = useTranslations('contentEditor.editor.exportDialog');
-  const tDocs = useTranslations('docs');
+  const tGoogleDocs = useTranslations('docs');
+  const tNotion = useTranslations('notion');
   const serverError = useServerErrorText();
-  // Google Docs, where the server offers it: Send makes a new Doc in the person's
-  // own Drive; Copy stays for anyone who'd rather paste.
-  const docs = useDocDestination('google-docs', brandId);
+  // Google Docs and Notion, where the server offers them: Send makes a new Doc in
+  // the person's own Drive, or a new page in their Notion; Copy stays for anyone
+  // who'd rather paste.
+  const googleDocs = useDocDestination('google-docs', brandId);
+  const notion = useDocDestination('notion', brandId);
   const [sentDoc, setSentDoc] = useState<string | null>(null);
   const [sendingDoc, setSendingDoc] = useState(false);
-  const [lastDoc, setLastDoc] = useState(() =>
-    draftId ? lastSentDoc('google-docs', draftId, 'draft') : null,
-  );
   const [destination, setDestination] = useState<ExportDestination>(
     () => initialDestination ?? storedDestination(),
   );
+  const sendTo = isPlatform(destination) ? (SENT_TO[destination] ?? null) : null;
+  const docs = sendTo === 'notion' ? notion : googleDocs;
+  const tDocs = sendTo === 'notion' ? tNotion : tGoogleDocs;
+  // Read on each render: a send just made shows once the dialog moves on.
+  const lastDoc = draftId && sendTo ? lastSentDoc(sendTo, draftId, 'draft') : null;
   const [skipPlaceholders, setSkipPlaceholders] = useState(false);
   // Word and HTML files end with the page on how the content was made.
   const [addHowMade, setAddHowMade] = useState(true);
@@ -292,7 +307,7 @@ export function ExportDialog({
     [byline, content, reviewer, title],
   );
   const out = TITLE_FIELD.has(destination) ? withoutLeadingH1(withLine) : withLine;
-  const docsLive = destination === 'docs' && docs.status?.configured === true;
+  const docsLive = sendTo !== null && docs.status?.configured === true;
   const docsConnected = docsLive && Boolean(docs.status?.accountId);
 
   const pick = (next: ExportDestination) => {
@@ -400,7 +415,7 @@ export function ExportDialog({
       toast.error(serverError(err, t('failed')));
     }
   };
-  // A new Doc each time, with what the Word file holds: never one written over.
+  // A new Doc or page each time, with what the Word file holds: never one written over.
   const sendDoc = async () => {
     if (sendingDoc) return;
     setSendingDoc(true);
@@ -408,12 +423,9 @@ export function ExportDialog({
     try {
       const name = title.trim() || t('untitled');
       const url = await docs.send(name, draftDocBlocks(name, withLine, exportFields));
-      if (!url) throw new Error('Google Docs send failed');
+      if (!url || !sendTo) throw new Error('Send failed');
       setSentDoc(url);
-      if (draftId) {
-        rememberSentDoc('google-docs', draftId, 'draft', url);
-        setLastDoc(lastSentDoc('google-docs', draftId, 'draft'));
-      }
+      if (draftId) rememberSentDoc(sendTo, draftId, 'draft', url);
     } catch {
       toast.error(tDocs('failed'));
     } finally {
@@ -770,7 +782,7 @@ export function ExportDialog({
             ) : (
               <>
                 <Button variant="outline" disabled={!ready} onClick={() => void act()}>
-                  {docsConnected ? tDocs('copyInstead') : t('actions.docs')}
+                  {docsConnected ? tDocs('copyInstead') : t(`actions.${destination}`)}
                 </Button>
                 {docsConnected ? (
                   <Button disabled={!ready || sendingDoc} onClick={() => void sendDoc()}>

@@ -345,3 +345,24 @@ export function readDocsStatus(brandId: string) {
     }),
   );
 }
+
+/** Creates a new private page in the caller's own Notion workspace (#2174); its address. */
+export function writeNotionPage(
+  brandId: string,
+  body: DocExportBody,
+): Promise<IntegrationResult<string>> {
+  return call(
+    '/notion/brands/' + brandId + '/page',
+    { method: 'POST', body: JSON.stringify(body) },
+    120_000,
+    (data) => (typeof data.url === 'string' ? data.url : undefined),
+  );
+}
+
+/** Whether this brand's briefs and drafts can go to Notion, and the caller's own account. */
+export function readNotionStatus(brandId: string) {
+  return call('/notion/brands/' + brandId + '/status', {}, INTEGRATION_READ_TIMEOUT_MS, (body) => ({
+    configured: body.configured === true,
+    accountId: typeof body.accountId === 'string' ? body.accountId : null,
+  }));
+}

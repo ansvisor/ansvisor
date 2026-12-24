@@ -289,6 +289,7 @@ export const DEMO_GUARDED = [
   guard('PUT /integrations/google-analytics/brands/:brandId/property', brandIn('path')),
   guard('POST /integrations/google-sheets/brands/:brandId/export', brandIn('path')),
   guard('POST /integrations/google-docs/brands/:brandId/doc', brandIn('path')),
+  guard('POST /integrations/notion/brands/:brandId/page', brandIn('path')),
   // A brand's own Google sign-in (BRAND-ACCESS PR 15): the demo brand connects nothing.
   guard('POST /integrations/:provider/brands/:brandId/use', brandIn('path')),
   guard('POST /integrations/:provider/brands/:brandId/connect', brandIn('path')),

@@ -46,6 +46,28 @@
     "briefTitle": "Briefing – {title}",
     "untitled": "Ohne Titel"
   },
+  "notion": {
+    "name": "Notion",
+    "description": "Ihr eigener Notion-Workspace, um Briefings und Entwürfe als neue Seiten dorthin zu senden. Nur Sie können ihn nutzen.",
+    "access": "Ansvisor kann Ihrem Workspace nur Seiten hinzufügen: Ihre anderen Seiten kann es nicht lesen.",
+    "disconnectDescription": "Ihr Notion-Workspace wird nur aus Ihren Notion-Sendungen entfernt. Teammitglieder behalten ihre. Sie können sich jederzeit wieder verbinden.",
+    "send": "An Notion senden",
+    "sending": "Wird gesendet…",
+    "connect": "Notion verbinden",
+    "copyInstead": "Stattdessen kopieren",
+    "hintConnect": "Verbinden Sie Ihren Notion-Workspace einmal, dann erstellt jede Sendung dort eine neue private Seite. Oder kopieren und in eine neue Notion-Seite einfügen.",
+    "hintConnected": "Eine neue private Seite in Ihrem Notion-Workspace mit denselben Überschriften, Listen, Links, Tabellen und Bildern wie die Word-Datei. Jede Sendung erstellt eine neue Seite: keine wird überschrieben.",
+    "lastSent": "Zuletzt gesendet {date}",
+    "open": "Öffnen",
+    "sent": "„{title}“ ist in Ihrem Notion-Workspace.",
+    "openInDocs": "In Notion öffnen",
+    "sendAgain": "Erneut senden",
+    "close": "Schließen",
+    "failed": "Senden an Notion fehlgeschlagen. Prüfen Sie Ihre Notion-Verbindung unter Einstellungen › Integrationen und versuchen Sie es erneut.",
+    "briefSent": "Briefing an Notion gesendet",
+    "briefTitle": "Briefing – {title}",
+    "untitled": "Ohne Titel"
+  },
   "apiFailure": {
     "session": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
     "workspace": "Diese Marke befindet sich nicht in Ihrem Arbeitsbereich. Wechseln Sie zu einer Ihrer Marken.",
@@ -15408,6 +15430,7 @@
           "wordpress": "WordPress",
           "shopify": "Shopify",
           "docs": "Google Docs",
+          "notion": "Notion",
           "docx": "Word",
           "xlsx": "Excel",
           "csv": "CSV",
@@ -15419,6 +15442,7 @@
           "wordpress": "Kopieren und in den Block-Editor einfügen: Jede Überschrift, jeder Absatz und jede Liste wird zu einem eigenen Block. Die H1 wird ausgelassen: Der Titel gehört in das Titelfeld.",
           "shopify": "Kopieren und in den Editor für Blogbeiträge oder Beschreibungen einfügen. Die H1 wird ausgelassen: Der Titel gehört in das Titelfeld.",
           "docs": "Kopieren und in ein neues Google Doc einfügen.",
+          "notion": "Kopieren und dann in eine neue Notion-Seite einfügen.",
           "docx": "Eine Word-Datei mit den Seitenfeldern in einer Tabelle auf Seite 1 zum Löschen oder Beibehalten.",
           "xlsx": "Eine Excel-Tabelle mit der Seite als eine Zeile für einen CMS-Import: der Titel in einer eigenen Spalte, die Seitenfelder, der Text und das HTML ohne die H1. Eine Zelle fasst bis zu 32.767 Zeichen: Bei langen Seiten bleibt das HTML als CSV vollständig erhalten.",
           "csv": "Eine CSV-Datei mit der Seite als eine Zeile für einen CMS-Import: der Titel in einer eigenen Spalte, die Seitenfelder, der Text und das HTML ohne die H1.",
@@ -15492,6 +15516,7 @@
           "wordpress": "Für WordPress kopieren",
           "shopify": "Für Shopify kopieren",
           "docs": "Für Google Docs kopieren",
+          "notion": "Für Notion kopieren",
           "docx": "Word herunterladen",
           "xlsx": "Excel herunterladen",
           "csv": "CSV herunterladen",
@@ -25514,7 +25539,6 @@
           "google-cloud-cdn": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",
           "wordpress-plugin": "Von Ihrer Website protokollierte Besuche von KI-Bots.",
           "google-sheets": "Prompts, Zitierungen und Chancen exportieren.",
-          "notion": "Ein Briefing oder einen Entwurf an Notion senden.",
           "zapier": "Ansvisor mit Tausenden Apps verbinden."
         }
       }

@@ -35,6 +35,7 @@ import { assertSignInReach, reachableBrandIds } from '../lib/brand-integration-r
 
 import { exportSheet, sheetExportBody } from '../lib/sheets-export.js';
 import { docExportBody, exportDoc } from '../lib/docs-export.js';
+import { exportNotionPage, notionExportBody } from '../lib/notion-export.js';
 
 const router = Router();
 
@@ -46,15 +47,16 @@ const WRITE_ROLES = ['admin', 'manager'];
 
 const SHEETS = 'google-sheets';
 const DOCS = 'google-docs';
+const NOTION = 'notion';
 
 /**
- * Google Sheets (#2172) and Google Docs (#2173) are a person's own sign-in,
+ * Google Sheets (#2172), Google Docs (#2173) and Notion (#2174) are a person's own sign-in,
  * never the workspace's: each lives under the person's own Composio entity,
  * with no integration_connections row, so Settings › Integrations shows each
- * person their own, exports write only to their Drive, and no one else (an
+ * person their own, exports write only to their Drive (or Notion workspace), and no one else (an
  * admin included) can use or remove it. The value is the entity's prefix.
  */
-const PERSONAL = { [SHEETS]: 'sheets', [DOCS]: 'docs' };
+const PERSONAL = { [SHEETS]: 'sheets', [DOCS]: 'docs', [NOTION]: 'notion' };
 
 const isPersonal = (provider) => Object.hasOwn(PERSONAL, provider);
 
@@ -708,7 +710,7 @@ function brandProvider(req, res) {
 }
 
 /**
- * The caller's own live Sheets or Docs account, or null: `accountId` when it
+ * The caller's own live Sheets, Docs or Notion account, or null: `accountId` when it
  * is named (the one the export dialog was opened for), else the first.
  */
 function ownAccount(provider, brand, userId, accountId = null) {
@@ -802,6 +804,49 @@ router.post('/google-docs/brands/:brandId/doc', async (req, res) => {
   } catch (err) {
     // Provider errors may include the document's text. Never echo or log their payload.
     return res.status(err.status || 502).json({ error: 'Doc export failed.' });
+  }
+});
+
+/**
+ * GET /api/integrations/notion/brands/:brandId/status
+ * Whether this brand's briefs and drafts can go to Notion, and the caller's
+ * own account to send them with. Any member of the brand: a page carries
+ * only what they can already download as Word.
+ */
+router.get('/notion/brands/:brandId/status', async (req, res) => {
+  try {
+    const brand = await brandFor(req);
+    const configured = !brand.is_demo && isComposioConfigured(NOTION);
+    const own = configured ? await ownAccount(NOTION, brand, req.user.id) : null;
+    return res.json({ configured, accountId: own?.id ?? null });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: 'Notion status unavailable.' });
+  }
+});
+
+/**
+ * POST /api/integrations/notion/brands/:brandId/page
+ * Body: { accountId, title, blocks }. Creates a new private page in the
+ * caller's own Notion workspace, every time: none is ever written over.
+ */
+router.post('/notion/brands/:brandId/page', async (req, res) => {
+  try {
+    const brand = await brandFor(req);
+    if (brand.is_demo || !isComposioConfigured(NOTION)) {
+      return res.status(409).json({ error: 'Notion is unavailable.' });
+    }
+    const input = notionExportBody.safeParse(req.body);
+    if (!input.success) return res.status(400).json({ error: 'Invalid page.' });
+    // Only the caller's own account: another one's id finds nothing here.
+    const own = await ownAccount(NOTION, brand, req.user.id, input.data.accountId);
+    if (!own) {
+      return res.status(409).json({ error: 'Connect your own Notion account first.' });
+    }
+    const url = await exportNotionPage(own.id, input.data);
+    return res.json({ url });
+  } catch (err) {
+    // Provider errors may include the page's text. Never echo or log their payload.
+    return res.status(err.status || 502).json({ error: 'Notion export failed.' });
   }
 });
 

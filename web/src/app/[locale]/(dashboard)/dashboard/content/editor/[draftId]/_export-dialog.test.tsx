@@ -24,10 +24,19 @@ vi.mock('@/lib/content/draft-export', async (importOriginal) => ({
 
 const readDocsStatus = vi.hoisted(() => vi.fn());
 const writeGoogleDoc = vi.hoisted(() => vi.fn());
+const readNotionStatus = vi.hoisted(() =>
+  vi.fn(async () => ({
+    ok: true,
+    value: { configured: false, accountId: null as string | null },
+  })),
+);
+const writeNotionPage = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/integrations-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/integrations-client')>()),
   readDocsStatus,
   writeGoogleDoc,
+  readNotionStatus,
+  writeNotionPage,
 }));
 
 const { ExportDialog } = await import('./_export-dialog');
@@ -473,9 +482,10 @@ describe('ExportDialog', () => {
       'WordPress',
       'Shopify',
       'Google Docs',
+      'Notion',
     ]);
     // Each with its logo.
-    expect(platforms.querySelectorAll('img')).toHaveLength(4);
+    expect(platforms.querySelectorAll('img')).toHaveLength(5);
     await act(async () => destination('WordPress').click());
     expect(button('Copy for WordPress')).toBeDefined();
     // Folded again, the platform picked is still named.
@@ -503,6 +513,12 @@ describe('ExportDialog', () => {
     expect(destination('Google Docs').getAttribute('aria-checked')).toBe('true');
     await act(async () => {
       destination('Google Docs').dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+      );
+    });
+    expect(destination('Notion').getAttribute('aria-checked')).toBe('true');
+    await act(async () => {
+      destination('Notion').dispatchEvent(
         new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
       );
     });
@@ -724,5 +740,76 @@ describe('ExportDialog › Google Docs (#2173)', () => {
     await act(async () => button('Send to Google Docs')!.click());
     expect(toast.error).toHaveBeenCalledWith(messages.docs.failed);
     expect(button('Send to Google Docs')).toBeTruthy();
+  });
+});
+
+describe('ExportDialog › Notion (#2174)', () => {
+  const READY = '<h1>Pour-over</h1><p>Brew it <strong>slowly</strong>.</p>';
+  const PAGE = 'https://www.notion.so/598337872cf94fdf8782e53db20768a5';
+  const notion = async (status: { configured: boolean; accountId: string | null }) => {
+    readDocsStatus.mockResolvedValue({ ok: true, value: { configured: true, accountId: 'ca_g' } });
+    readNotionStatus.mockResolvedValue({ ok: true, value: status });
+    localStorage.setItem('aeo:content-export-destination', 'notion');
+    await render({ html: READY, draftId: 'draft-1', brandId: 'brand-1' });
+  };
+  const link = (name: string) =>
+    [...dialog().querySelectorAll<HTMLAnchorElement>('a')].find((a) => a.textContent === name);
+
+  beforeEach(() => {
+    readNotionStatus.mockReset();
+    writeNotionPage.mockReset().mockResolvedValue({ ok: true, value: PAGE });
+    writeGoogleDoc.mockReset();
+    toast.error.mockReset();
+  });
+
+  it('keeps Copy alone where the server doesn’t offer Notion', async () => {
+    await notion({ configured: false, accountId: null });
+    expect(readNotionStatus).toHaveBeenCalledWith('brand-1');
+    expect(button('Copy for Notion')).toBeTruthy();
+    expect(button('Send to Notion')).toBeUndefined();
+    expect(dialog().textContent).toContain('Copy, then paste into a new Notion page.');
+  });
+
+  it('offers to connect, with Copy still there, before the person has connected', async () => {
+    await notion({ configured: true, accountId: null });
+    expect(link('Connect Notion')?.getAttribute('href')).toBe(
+      '/dashboard/settings?tab=integrations',
+    );
+    expect(button('Copy for Notion')).toBeTruthy();
+    expect(dialog().textContent).toContain('Connect your Notion workspace once');
+  });
+
+  it('sends what the Word file holds as a new page, links it, and remembers it apart', async () => {
+    await notion({ configured: true, accountId: 'ca_notion' });
+    await act(async () => button('Send to Notion')!.click());
+    const [brandId, body] = writeNotionPage.mock.calls[0];
+    expect(brandId).toBe('brand-1');
+    expect(body.accountId).toBe('ca_notion');
+    expect(body.title).toBe('Pour-over');
+    expect(body.blocks).toContainEqual({
+      kind: 'heading',
+      level: 1,
+      runs: [{ text: 'Pour-over' }],
+    });
+    expect(writeGoogleDoc).not.toHaveBeenCalled();
+    expect(dialog().textContent).toContain('“Pour-over” is in your Notion workspace.');
+    expect(link('Open in Notion')?.getAttribute('href')).toBe(PAGE);
+
+    await act(async () => button('Send again')!.click());
+    expect(writeNotionPage).toHaveBeenCalledTimes(2);
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    await notion({ configured: true, accountId: 'ca_notion' });
+    expect(dialog().textContent).toContain('Last sent');
+    expect(link('Open')?.getAttribute('href')).toBe(PAGE);
+  });
+
+  it('says so when the send fails', async () => {
+    writeNotionPage.mockResolvedValue({ ok: false, reason: 'failed' });
+    await notion({ configured: true, accountId: 'ca_notion' });
+    await act(async () => button('Send to Notion')!.click());
+    expect(toast.error).toHaveBeenCalledWith(messages.notion.failed);
+    expect(button('Send to Notion')).toBeTruthy();
   });
 });

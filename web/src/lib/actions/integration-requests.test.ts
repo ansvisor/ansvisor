@@ -130,14 +130,14 @@ describe('setIntegrationRequest', () => {
   });
 
   it("takes it back: deletes only the person's own row for that key, in their organization", async () => {
-    expect(await setIntegrationRequest('notion', false, BRAND)).toEqual({
+    expect(await setIntegrationRequest('zapier', false, BRAND)).toEqual({
       ok: true,
       requested: false,
     });
     const [del] = writes();
     expect(del.op).toBe('delete');
     scopedToMe(del);
-    expect(del.filters).toContainEqual(['integration_key', 'notion']);
+    expect(del.filters).toContainEqual(['integration_key', 'zapier']);
   });
 
   it.each([

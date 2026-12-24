@@ -2,14 +2,20 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { DocBlock } from '@/lib/content/draft-export';
-import { readDocsStatus, writeGoogleDoc, type IntegrationResult } from '@/lib/integrations-client';
+import {
+  readDocsStatus,
+  readNotionStatus,
+  writeGoogleDoc,
+  writeNotionPage,
+  type IntegrationResult,
+} from '@/lib/integrations-client';
 
 /**
  * Send to… a document tool (#2173): a brief or a draft becomes a new
- * document in the person's own account there. Each destination reads
- * whether it is offered (the server's auth config) and the person's own
- * account, and creates a document from the Word export's blocks. Notion
- * (#2174) is one more entry here.
+ * document in the person's own account there: a Google Doc, or a Notion
+ * page (#2174). Each destination reads whether it is offered (the server's
+ * auth config) and the person's own account, and creates a document from the
+ * Word export's blocks. Its copy is the `messages` namespace, with the same keys.
  */
 export const DOC_DESTINATIONS = {
   'google-docs': {
@@ -17,6 +23,13 @@ export const DOC_DESTINATIONS = {
     write: writeGoogleDoc,
     /** A document it made, as its address reads: the only kind the last-sent line links to. */
     madeUrl: /^https:\/\/docs\.google\.com\/document\/d\/[a-zA-Z0-9_-]{1,200}\/edit$/,
+    messages: 'docs',
+  },
+  notion: {
+    read: readNotionStatus,
+    write: writeNotionPage,
+    madeUrl: /^https:\/\/www\.notion\.so\/[a-f0-9]{32}$/,
+    messages: 'notion',
   },
 } satisfies Record<
   string,
@@ -29,6 +42,7 @@ export const DOC_DESTINATIONS = {
       body: { accountId: string; title: string; blocks: DocBlock[] },
     ) => Promise<IntegrationResult<string>>;
     madeUrl: RegExp;
+    messages: 'docs' | 'notion';
   }
 >;
 
