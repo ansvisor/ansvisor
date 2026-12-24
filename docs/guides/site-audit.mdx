@@ -155,6 +155,8 @@ Most signals are read straight from the page, its robots.txt and its llms.txt. T
 
 To run the checks read straight from the page across a whole site, use the free [Screaming Frog pack](/guides/screaming-frog): it gives 28 of them, with the same thresholds, as columns in a crawl.
 
+To check pages on every pull request, use the [AI readiness GitHub Action](/guides/ai-readiness-github-action): it scores built HTML or preview URLs in your CI and fails the job when a page drops under your minimum.
+
 The AI keeps its verdict on each of its thirteen signals until the part of the page that signal reads changes, so a page audited again with no changes gets the same score; a page that changed is judged again only on the signals whose part changed. If the AI checks can't run, the page keeps the verdicts of its last audit. A page with none, such as one audited for the first time, gets a partial score: the report says the AI checks couldn't run, and the score leaves them out and isn't compared with your other audits (previous score, change and trend). A partial audit doesn't use one of your monthly audits.
 
 ### Signals
