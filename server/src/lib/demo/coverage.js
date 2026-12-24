@@ -150,6 +150,10 @@ export const SKIPPED = {
     "What Chat remembers (00459): saved only with a person's click, never sample data, and Chat's precedence refuses saving on a demo brand.",
   gsc_shopping_page_stats:
     "Search Console's shopping results by page (00377): the sync that reads them never runs for a demo brand, and with the brand's gsc_shopping_synced_at left empty, Readiness shows that item as not read yet and leaves it out of the score.",
+  gsc_daily_clicks:
+    "Search Console's property clicks by day (00685): the sync that reads them never runs for a demo brand, so its Google clicks card reads the sample query rows (gsc_query_stats), as every brand did before its first sync with them.",
+  gsc_hourly_clicks:
+    "Search Console's clicks by hour (00685): never read for a demo brand, so its 24-hour Google clicks show the latest sample day.",
   gsc_gen_ai_daily:
     "Search Console's Generative AI report by day (00583): uploaded by hand from a CSV, and import_gsc_gen_ai refuses a demo brand's rows, so the demo brand shows the upload prompt.",
   gsc_gen_ai_pages:
