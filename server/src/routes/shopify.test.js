@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import express from 'express';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,7 +13,12 @@ const completeConnect = vi.fn();
 const syncSource = vi.fn();
 const matchBrandLater = vi.fn();
 vi.mock('../config/supabase.js', () => ({ default: {} }));
-vi.mock('../lib/shopify/config.js', () => ({ shopifyConfig: () => setup }));
+vi.mock('../lib/shopify/config.js', () => ({
+  shopifyConfig: () => setup,
+  SHOP_DOMAIN: /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/,
+}));
+const handleWebhook = vi.fn();
+vi.mock('../lib/shopify/webhooks.js', () => ({ handleWebhook: (...a) => handleWebhook(...a) }));
 vi.mock('../lib/shopify/connect.js', async () => {
   const real = await vi.importActual('../lib/shopify/connect.js');
   return {
@@ -25,7 +31,10 @@ vi.mock('../lib/catalog/sources.js', () => ({ syncSource: (...a) => syncSource(.
 vi.mock('../lib/catalog/card-match.js', () => ({
   matchBrandLater: (...a) => matchBrandLater(...a),
 }));
-vi.mock('../middleware/rate-limiter.js', () => ({ publicLimiter: (_q, _s, next) => next() }));
+vi.mock('../middleware/rate-limiter.js', () => ({
+  publicLimiter: (_q, _s, next) => next(),
+  shopifyWebhookLimiter: (_q, _s, next) => next(),
+}));
 vi.mock('./catalog.js', () => ({ assertWriter: vi.fn() }));
 
 const { default: router } = await import('./shopify.js');
@@ -38,6 +47,7 @@ let base;
 beforeEach(async () => {
   setup = SETUP;
   completeConnect.mockReset();
+  handleWebhook.mockReset().mockResolvedValue({ status: 200 });
   syncSource.mockReset().mockResolvedValue({ status: 'ok' });
   matchBrandLater.mockReset();
   const app = express();
@@ -45,6 +55,7 @@ beforeEach(async () => {
     req.log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
     next();
   });
+  app.use('/shopify/webhooks', express.raw({ type: () => true }));
   app.use('/shopify', router);
   server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
@@ -87,5 +98,46 @@ describe('GET /shopify/callback', () => {
     setup = null;
     expect((await back()).status).toBe(404);
     expect(completeConnect).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /shopify/webhooks', () => {
+  const BODY = JSON.stringify({ id: 1, title: 'Trail Tent' });
+  const sign = (body, secret = SETUP.apiSecret) =>
+    createHmac('sha256', secret).update(body).digest('base64');
+  const send = (headers, body = BODY) =>
+    fetch(`${base}/webhooks`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Shopify-Topic': 'products/update',
+        'X-Shopify-Shop-Domain': 'acme-outdoor.myshopify.com',
+        ...headers,
+      },
+      body,
+    });
+
+  it('hands a signed webhook to its handler', async () => {
+    const res = await send({ 'X-Shopify-Hmac-Sha256': sign(BODY) });
+    expect(res.status).toBe(200);
+    expect(handleWebhook).toHaveBeenCalledWith({
+      topic: 'products/update',
+      shop: 'acme-outdoor.myshopify.com',
+    });
+  });
+
+  it('answers 401 to a missing or wrong signature, and handles nothing', async () => {
+    expect((await send({})).status).toBe(401);
+    expect((await send({ 'X-Shopify-Hmac-Sha256': sign(BODY, 'other') })).status).toBe(401);
+    // Signed over other bytes than those sent.
+    expect((await send({ 'X-Shopify-Hmac-Sha256': sign(BODY) }, `${BODY} `)).status).toBe(401);
+    expect(handleWebhook).not.toHaveBeenCalled();
+  });
+
+  it('refuses a shop that isn’t a myshopify one, and answers 500 for Shopify to send again', async () => {
+    const signed = { 'X-Shopify-Hmac-Sha256': sign(BODY) };
+    expect((await send({ ...signed, 'X-Shopify-Shop-Domain': 'acme.com' })).status).toBe(400);
+    handleWebhook.mockRejectedValue(new Error('database down'));
+    expect((await send(signed)).status).toBe(500);
   });
 });

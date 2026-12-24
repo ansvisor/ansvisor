@@ -464,6 +464,16 @@ export const webhookCallbackLimiter = rateLimit({
   message: { error: 'rate_limited' },
 });
 
+// Shopify's webhooks (#1266): a store's bulk edit sends one per product, from
+// Shopify's shared addresses, so the bucket is generous; each is signed.
+export const shopifyWebhookLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 1200,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'rate_limited' },
+});
+
 // Only failed authentication attempts (401) consume this small per-IP bucket.
 // Valid callbacks and unrelated 4xx/5xx responses are removed from the counter
 // after the response finishes.

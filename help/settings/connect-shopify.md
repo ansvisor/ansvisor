@@ -24,4 +24,8 @@ A store feeds one brand only. To move it, remove it from the other brand first.
 
 ## Refresh or reconnect
 
-The catalog is read again every day, and **Sync now** reads it at once. A large store can take a few minutes. If Shopify refuses Ansvisor’s access, choose the key icon on the store’s row and **Reconnect**.
+Product changes in Shopify reach Ansvisor within minutes. The catalog is also read again every day, and **Sync now** reads it at once. A large store can take a few minutes. If Shopify refuses Ansvisor’s access, choose the key icon on the store’s row and **Reconnect**.
+
+## Remove the store
+
+Removing the store in Ansvisor also removes the app from your Shopify store. If you remove the app in Shopify instead, the store’s row says **App removed** and its products stay until you remove the row or reconnect. Shopify asks Ansvisor to delete the store’s data 48 hours after the app is removed, and Ansvisor does. Ansvisor never reads your customers.

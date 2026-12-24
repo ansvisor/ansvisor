@@ -24962,6 +24962,7 @@
         "failed": "Couldn't sync",
         "format_error": "Not a feed",
         "auth_failed": "Sign-in refused",
+        "disconnected": "App removed",
         "never": "Not synced yet",
         "reading": "Reading"
       },

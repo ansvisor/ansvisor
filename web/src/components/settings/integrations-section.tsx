@@ -387,6 +387,9 @@ export function IntegrationsSection() {
     if (own.some((source) => source.lastStatus === 'auth_failed')) {
       return { state: 'attention', label: tCatalog('status.auth_failed') };
     }
+    if (own.some((source) => source.lastStatus === 'disconnected')) {
+      return { state: 'attention', label: tCatalog('status.disconnected') };
+    }
     if (own.length > 0) {
       return {
         state: 'connected',
