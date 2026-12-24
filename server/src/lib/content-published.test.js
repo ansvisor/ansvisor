@@ -89,6 +89,15 @@ vi.mock('./indexnow.js', () => ({
   },
 }));
 
+// Bing Webmaster Tools (#2381): told once a page went live; what it does is bing-webmaster.test.js's.
+const submitted = [];
+vi.mock('./bing-webmaster.js', () => ({
+  submitPublishedPage: async (page) => {
+    submitted.push(page);
+    return 'submitted';
+  },
+}));
+
 // Chat's agents (00558): told once a page went live; what they do is chat-agents.test.js's.
 const toldAgents = [];
 vi.mock('./chat-agents.js', () => ({
@@ -420,8 +429,9 @@ describe('markDeliveryPublished', () => {
     expect(tables.action_events[0].actor_id).toBeNull();
   });
 
-  it('tells IndexNow and Chat’s agents of the page once it is published, never for an older send or a repeat (#2142, 00558)', async () => {
+  it('tells IndexNow, Bing Webmaster Tools and Chat’s agents of the page once it is published, never for an older send or a repeat (#2142, #2381, 00558)', async () => {
     announced.length = 0;
+    submitted.length = 0;
     toldAgents.length = 0;
     // The page's latest send first, as its newest-first read answers.
     tables.content_draft_deliveries = [
@@ -433,6 +443,7 @@ describe('markDeliveryPublished', () => {
       LIVE,
     );
     expect(announced).toEqual([{ draftId: 'dr1', url: LIVE }]);
+    expect(submitted).toEqual([{ draftId: 'dr1', url: LIVE }]);
     expect(toldAgents).toEqual([{ draftId: 'dr1', deliveryId: 'x1' }]);
     // An older send's late word moves nothing: no announcement either.
     await markDeliveryPublished(
@@ -445,6 +456,7 @@ describe('markDeliveryPublished', () => {
       LIVE,
     );
     expect(announced).toHaveLength(1);
+    expect(submitted).toHaveLength(1);
     expect(toldAgents).toHaveLength(1);
   });
 

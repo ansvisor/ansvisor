@@ -22,6 +22,8 @@ let client = null;
  */
 export const PROVIDERS = {
   'google-sheets': { label: 'Google Sheets', authConfigEnv: 'COMPOSIO_SHEETS_AUTH_CONFIG_ID' },
+  // Send to Google Docs (#2173): a brief or draft as a new Doc (lib/docs-export.js).
+  'google-docs': { label: 'Google Docs', authConfigEnv: 'COMPOSIO_DOCS_AUTH_CONFIG_ID' },
   'google-search-console': {
     label: 'Google Search Console',
     authConfigEnv: 'COMPOSIO_GSC_AUTH_CONFIG_ID',

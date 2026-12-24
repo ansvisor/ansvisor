@@ -97,6 +97,7 @@ import { FramerCard } from './framer-card';
 import { GitHubCard } from './github-card';
 import { HubspotCard } from './hubspot-card';
 import { IndexNowCard } from './indexnow-card';
+import { BingWebmasterCard } from './bing-webmaster-card';
 import { GoogleAccountsOverview } from '@/components/settings/google-accounts-overview';
 import { MerchantCenterAccounts } from './merchant-center-accounts';
 import { WebflowCard } from './webflow-card';
@@ -251,6 +252,7 @@ const STATIC_KEYS = new Set([
   'google-search-console',
   'google-analytics',
   'google-sheets',
+  'google-docs',
   'chatgpt-business-hub',
   'merchant-center',
   CATALOG_PART,
@@ -260,6 +262,7 @@ const STATIC_KEYS = new Set([
   'wix',
   'github',
   'indexnow',
+  'bing-webmaster-tools',
   'slack',
   'hubspot',
 ]);
@@ -268,6 +271,7 @@ export function IntegrationsSection() {
   const t = useTranslations('settings');
   const tCards = useTranslations('settings.integrationCards');
   const sheets = useTranslations('sheets');
+  const docs = useTranslations('docs');
   const tWarehouse = useTranslations('settings.warehouseExport');
   const tCatalog = useTranslations('settings.catalog');
   const { isDemo } = useDemoBrand();
@@ -438,6 +442,13 @@ export function IntegrationsSection() {
       description: sheets('description'),
       mark: <IntegrationMark name={sheets('name')} {...integrationLogo('google-sheets')} />,
     },
+    {
+      key: 'google-docs',
+      name: docs('name'),
+      category: 'workflow',
+      description: docs('description'),
+      mark: <IntegrationMark name={docs('name')} {...integrationLogo('google-docs')} />,
+    },
     ...(businessHub.enabled
       ? [
           {
@@ -565,6 +576,19 @@ export function IntegrationsSection() {
           name="IndexNow"
           {...integrationLogo('indexnow')}
           icon={<Radar className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'bing-webmaster-tools',
+      name: 'Bing Webmaster Tools',
+      category: 'cms',
+      description: tCards('items.bing-webmaster-tools'),
+      mark: (
+        <IntegrationMark
+          name="Bing Webmaster Tools"
+          {...integrationLogo('bing-webmaster-tools')}
+          icon={<Search className={ICON} />}
         />
       ),
     },
@@ -923,6 +947,20 @@ export function IntegrationsSection() {
               />
             </Panel>
 
+            <Panel keys={['google-docs']} showing={showing}>
+              <IntegrationCard
+                reportKey="google-docs"
+                provider="google-docs"
+                label={docs('name')}
+                description={docs('description')}
+                icon={<IntegrationMark name={docs('name')} {...integrationLogo('google-docs')} />}
+                authConfigEnv="COMPOSIO_DOCS_AUTH_CONFIG_ID"
+                disconnectDescription={docs('disconnectDescription')}
+              >
+                <p className="text-xs text-muted-foreground">{docs('access')}</p>
+              </IntegrationCard>
+            </Panel>
+
             {/* Which Google account each brand uses: changed in the brand's own settings. */}
             {!isDemo && (
               <Panel
@@ -986,6 +1024,10 @@ export function IntegrationsSection() {
             {/* Pages that go live through Send to CMS, announced to search engines (#2142). */}
             <Panel keys={['indexnow']} showing={showing}>
               <IndexNowCard />
+            </Panel>
+            {/* The same pages submitted to Bing Webmaster Tools with the brand's own key (#2381). */}
+            <Panel keys={['bing-webmaster-tools']} showing={showing}>
+              <BingWebmasterCard />
             </Panel>
 
             {/* Where a brand's alerts go (#2139). */}

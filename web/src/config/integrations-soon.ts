@@ -54,13 +54,11 @@ export const SOON_INTEGRATIONS: readonly SoonIntegration[] = [
   { key: 'payload', name: 'Payload', category: 'cms', issue: 2162 },
   { key: 'directus', name: 'Directus', category: 'cms', issue: 2163 },
   { key: 'hubspot-pages', name: 'HubSpot pages', category: 'cms', issue: 2380 },
-  { key: 'bing-webmaster-tools', name: 'Bing Webmaster Tools', category: 'cms', issue: 2381 },
   { key: 'posthog', name: 'PostHog', category: 'data', issue: null },
   { key: 'akamai', name: 'Akamai', category: 'data', issue: 2165 },
   { key: 'aws-cloudfront', name: 'AWS CloudFront', category: 'data', issue: 2166 },
   { key: 'google-cloud-cdn', name: 'Google Cloud CDN', category: 'data', issue: 2168 },
   { key: 'wordpress-plugin', name: 'WordPress plugin', category: 'data', issue: 2169 },
-  { key: 'google-docs', name: 'Google Docs', category: 'workflow', issue: 2173 },
   { key: 'notion', name: 'Notion', category: 'workflow', issue: 2174 },
   { key: 'zapier', name: 'Zapier', category: 'workflow', issue: 2177 },
 ];

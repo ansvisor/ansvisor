@@ -28,6 +28,7 @@ const LIVE = [
   'google-search-console',
   'google-analytics',
   'google-sheets',
+  'google-docs',
   'webflow',
   'wordpress',
   'framer',

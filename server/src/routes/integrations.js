@@ -34,6 +34,7 @@ import { assertBrandAccess, assertAllBrands } from '../lib/access.js';
 import { assertSignInReach, reachableBrandIds } from '../lib/brand-integration-reach.js';
 
 import { exportSheet, sheetExportBody } from '../lib/sheets-export.js';
+import { docExportBody, exportDoc } from '../lib/docs-export.js';
 
 const router = Router();
 
@@ -44,16 +45,21 @@ const GOOGLE_ADS = 'google-ads';
 const WRITE_ROLES = ['admin', 'manager'];
 
 const SHEETS = 'google-sheets';
+const DOCS = 'google-docs';
 
 /**
- * Google Sheets is a person's own sign-in, never the workspace's (#2172): it
- * lives under the person's own Composio entity, with no
- * integration_connections row, so Settings › Integrations shows each person
- * their own, exports write only to their Drive, and no one else (an admin
- * included) can use or remove it.
+ * Google Sheets (#2172) and Google Docs (#2173) are a person's own sign-in,
+ * never the workspace's: each lives under the person's own Composio entity,
+ * with no integration_connections row, so Settings › Integrations shows each
+ * person their own, exports write only to their Drive, and no one else (an
+ * admin included) can use or remove it. The value is the entity's prefix.
  */
-function personalSheetsEntity(organizationId, userId) {
-  return `sheets_${organizationId}_${userId}`;
+const PERSONAL = { [SHEETS]: 'sheets', [DOCS]: 'docs' };
+
+const isPersonal = (provider) => Object.hasOwn(PERSONAL, provider);
+
+function personalEntity(provider, organizationId, userId) {
+  return `${PERSONAL[provider]}_${organizationId}_${userId}`;
 }
 
 async function getProfile(userId) {
@@ -190,11 +196,11 @@ router.get('/:provider/status', async (req, res) => {
 
     const profile = await getProfile(req.user.id);
 
-    // The caller's own Sheets sign-in: nothing is written for the workspace.
-    if (provider === SHEETS) {
+    // The caller's own Sheets or Docs sign-in: nothing is written for the workspace.
+    if (isPersonal(provider)) {
       const own = await getActiveConnection(
         provider,
-        personalSheetsEntity(profile.organization_id, req.user.id),
+        personalEntity(provider, profile.organization_id, req.user.id),
       );
       return res.json(
         own
@@ -251,8 +257,8 @@ router.post('/:provider/connect', async (req, res) => {
     if (!isComposioConfigured(provider)) return notConfigured(res, provider);
 
     const profile = await getProfile(req.user.id);
-    // Anyone connects their own Sheets sign-in; the workspace's need a manager.
-    if (provider !== SHEETS && !WRITE_ROLES.includes(profile.role)) {
+    // Anyone connects their own Sheets or Docs sign-in; the workspace's need a manager.
+    if (!isPersonal(provider) && !WRITE_ROLES.includes(profile.role)) {
       return res.status(403).json({ error: 'Only admins and managers can connect integrations.' });
     }
 
@@ -273,10 +279,10 @@ router.post('/:provider/connect', async (req, res) => {
       }
     }
 
-    if (provider === SHEETS) {
+    if (isPersonal(provider)) {
       const { redirectUrl } = await initiateConnection(
         provider,
-        personalSheetsEntity(profile.organization_id, req.user.id),
+        personalEntity(provider, profile.organization_id, req.user.id),
         callbackUrl,
       );
       return res.json({ redirectUrl });
@@ -316,11 +322,11 @@ router.delete('/:provider', async (req, res) => {
 
     const profile = await getProfile(req.user.id);
 
-    // Only the caller's own Sheets sign-in: there is no one else's to reach.
-    if (provider === SHEETS) {
+    // Only the caller's own Sheets or Docs sign-in: there is no one else's to reach.
+    if (isPersonal(provider)) {
       const own = await listActiveConnections(
         provider,
-        personalSheetsEntity(profile.organization_id, req.user.id),
+        personalEntity(provider, profile.organization_id, req.user.id),
       );
       for (const account of own) await deleteConnection(account.id);
       return res.json({ success: true });
@@ -702,13 +708,13 @@ function brandProvider(req, res) {
 }
 
 /**
- * The caller's own live Sheets account, or null: `accountId` when it is named
- * (the one the export dialog was opened for), else the first.
+ * The caller's own live Sheets or Docs account, or null: `accountId` when it
+ * is named (the one the export dialog was opened for), else the first.
  */
-function ownSheetsAccount(brand, userId, accountId = null) {
+function ownAccount(provider, brand, userId, accountId = null) {
   return getActiveConnection(
-    SHEETS,
-    personalSheetsEntity(brand.organization_id, userId),
+    provider,
+    personalEntity(provider, brand.organization_id, userId),
     accountId,
   );
 }
@@ -723,7 +729,7 @@ router.get('/google-sheets/brands/:brandId/status', async (req, res) => {
   try {
     const brand = await brandFor(req);
     const configured = !brand.is_demo && isComposioConfigured(SHEETS);
-    const own = configured ? await ownSheetsAccount(brand, req.user.id) : null;
+    const own = configured ? await ownAccount(SHEETS, brand, req.user.id) : null;
     return res.json({ configured, accountId: own?.id ?? null });
   } catch (err) {
     return res.status(err.status || 500).json({ error: 'Sheet status unavailable.' });
@@ -744,7 +750,7 @@ router.post('/google-sheets/brands/:brandId/export', async (req, res) => {
     const input = sheetExportBody.safeParse(req.body);
     if (!input.success) return res.status(400).json({ error: 'Invalid export.' });
     // Only the caller's own account: another one's id finds nothing here.
-    const own = await ownSheetsAccount(brand, req.user.id, input.data.accountId);
+    const own = await ownAccount(SHEETS, brand, req.user.id, input.data.accountId);
     if (!own) {
       return res.status(409).json({ error: 'Connect your own Google Sheets account first.' });
     }
@@ -753,6 +759,49 @@ router.post('/google-sheets/brands/:brandId/export', async (req, res) => {
   } catch (err) {
     // Provider errors may include request data. Never echo or log their payload.
     return res.status(err.status || 502).json({ error: 'Sheet export failed.' });
+  }
+});
+
+/**
+ * GET /api/integrations/google-docs/brands/:brandId/status
+ * Whether this brand's briefs and drafts can go to Google Docs, and the
+ * caller's own account to send them with. Any member of the brand: a Doc
+ * carries only what they can already download as Word.
+ */
+router.get('/google-docs/brands/:brandId/status', async (req, res) => {
+  try {
+    const brand = await brandFor(req);
+    const configured = !brand.is_demo && isComposioConfigured(DOCS);
+    const own = configured ? await ownAccount(DOCS, brand, req.user.id) : null;
+    return res.json({ configured, accountId: own?.id ?? null });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: 'Doc status unavailable.' });
+  }
+});
+
+/**
+ * POST /api/integrations/google-docs/brands/:brandId/doc
+ * Body: { accountId, title, blocks }. Creates a new Doc in the caller's own
+ * Drive, every time: none is ever written over.
+ */
+router.post('/google-docs/brands/:brandId/doc', async (req, res) => {
+  try {
+    const brand = await brandFor(req);
+    if (brand.is_demo || !isComposioConfigured(DOCS)) {
+      return res.status(409).json({ error: 'Google Docs is unavailable.' });
+    }
+    const input = docExportBody.safeParse(req.body);
+    if (!input.success) return res.status(400).json({ error: 'Invalid document.' });
+    // Only the caller's own account: another one's id finds nothing here.
+    const own = await ownAccount(DOCS, brand, req.user.id, input.data.accountId);
+    if (!own) {
+      return res.status(409).json({ error: 'Connect your own Google Docs account first.' });
+    }
+    const url = await exportDoc(own.id, input.data);
+    return res.json({ url });
+  } catch (err) {
+    // Provider errors may include the document's text. Never echo or log their payload.
+    return res.status(err.status || 502).json({ error: 'Doc export failed.' });
   }
 });
 

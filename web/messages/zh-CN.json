@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – 内容机会"
     }
   },
+  "docs": {
+    "name": "Google 文档",
+    "description": "你自己的 Google 账号，用于将简报和草稿作为新文档发送到你的云端硬盘。只有你可以使用。",
+    "access": "Ansvisor 只能看到它为你创建的文档，绝不会看到你的其他文件。",
+    "disconnectDescription": "你的 Google 账号只会从你的文档发送中移除。队友的账号保持不变。你可以随时重新连接。",
+    "send": "发送到 Google 文档",
+    "sending": "正在发送…",
+    "connect": "连接 Google 文档",
+    "copyInstead": "改为复制",
+    "hintConnect": "连接一次 Google 账号，之后每次发送都会在你的云端硬盘中新建一个文档。或者复制后粘贴到新的 Google 文档中。",
+    "hintConnected": "在你的云端硬盘中新建一个文档，标题、列表、链接、表格和图片与 Word 文件相同。每次发送都会新建文档，不会覆盖任何文档。",
+    "lastSent": "上次发送 {date}",
+    "open": "打开",
+    "sent": "“{title}”已在你的云端硬盘中。",
+    "openInDocs": "在 Google 文档中打开",
+    "sendAgain": "再次发送",
+    "close": "关闭",
+    "failed": "无法发送到 Google 文档。请在 设置 › 集成 中检查 Google 文档连接，然后重试。",
+    "briefSent": "简报已发送到 Google 文档",
+    "briefTitle": "简报 – {title}",
+    "untitled": "无标题"
+  },
   "apiFailure": {
     "session": "会话已过期。请重新登录。",
     "workspace": "此品牌不属于您的工作区。请切换至您的其中一个品牌。",
@@ -11766,7 +11788,7 @@
       },
       "readability": {
         "label": "可读性",
-        "what": "按页面语言计算的易读性得分:英文使用 Flesch Reading Ease(目标 50–70),土耳其语使用 Ateşman(50 及以上),德语、法语或西班牙语分别使用 Amstad、Kandel–Moles 或 Fernández-Huerta(60 及以上);其他语言根据句子和单词长度计算。",
+        "what": "按页面语言计算的易读性得分:英文使用 Flesch Reading Ease(目标 50–70),土耳其语使用 Ateşman、葡萄牙语使用 Flesch (Martins et al.)(50 及以上),德语、法语、西班牙语、意大利语或荷兰语分别使用 Amstad、Kandel–Moles、Fernández-Huerta、Gulpease 或 Flesch–Douma(60 及以上),波兰语使用 Pisarek(9 及以下);其他语言根据句子和单词长度计算。",
         "why": "引擎会从人类可读的内容中提取信息。晦涩、学术化的文本表现较差;对英文而言,过于简单的文本(超过 70)可能缺少读者期望的细节。",
         "howToFix": "低于目标:缩短句子,使用更平实的词汇,每句约 16 个词。英文超过 70:撰写更完整的句子,并补充读者期望的细节。"
       },
@@ -15909,7 +15931,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -15962,6 +15988,7 @@
           "readingLevel": {
             "line": "可读性等级 {score, number}（{formula}）",
             "detail": "建议达到 {target} 或更高：使用更短的词语和句子。",
+            "detailAtMost": "建议达到 {target} 或更低：使用更短的词语和句子。",
             "detailBand": "建议达到 {min}–{max}：使用更短的词语和句子。",
             "detailSimple": "建议达到 {min}–{max}：页面读起来比大多数受众预期的更简单。请保留他们所需的细节。",
             "lineLength": "长词和长句过多",
@@ -25419,14 +25446,12 @@
           "payload": "通过“发送至 CMS”作为草稿文档发送。",
           "directus": "通过“发送至 CMS”作为草稿项目发送。",
           "hubspot-pages": "将网站页面和落地页作为“发送至 CMS”的目标。",
-          "bing-webmaster-tools": "按品牌向 Bing 提交已上线页面。",
           "posthog": "将产品使用信号与 AI 搜索机会并排呈现。",
           "akamai": "来自您 CDN 日志的 AI 机器人访问。",
           "aws-cloudfront": "来自您 CDN 日志的 AI 机器人访问。",
           "google-cloud-cdn": "来自您 CDN 日志的 AI 机器人访问。",
           "wordpress-plugin": "由您的网站记录的 AI 机器人访问。",
           "google-sheets": "导出 Prompt、引用和机会。",
-          "google-docs": "将简报或草稿发送到 Google Docs。",
           "notion": "将简报或草稿发送到 Notion。",
           "zapier": "将 Ansvisor 关联到数千款应用。"
         }

@@ -199,6 +199,9 @@ export const DEMO_GUARDED = [
   guard('POST /cms/brands/:brandId/indexnow', brandIn('path')),
   guard('POST /cms/brands/:brandId/indexnow/check', brandIn('path')),
   guard('DELETE /cms/brands/:brandId/indexnow', brandIn('path')),
+  // Bing Webmaster Tools (cms-bing-webmaster.js, #2381): the same, with the brand's own key.
+  guard('PUT /cms/brands/:brandId/bing-webmaster', brandIn('path')),
+  guard('DELETE /cms/brands/:brandId/bing-webmaster', brandIn('path')),
   // HubSpot (hubspot.js, #2140): connecting, the account used, what Ansvisor may write, disconnecting.
   guard('PUT /hubspot/brands/:brandId/blog', brandIn('path')),
   guard('POST /hubspot/brands/:brandId/connect', brandIn('path')),
@@ -285,6 +288,7 @@ export const DEMO_GUARDED = [
   guard('PUT /integrations/google-search-console/brands/:brandId/property', brandIn('path')),
   guard('PUT /integrations/google-analytics/brands/:brandId/property', brandIn('path')),
   guard('POST /integrations/google-sheets/brands/:brandId/export', brandIn('path')),
+  guard('POST /integrations/google-docs/brands/:brandId/doc', brandIn('path')),
   // A brand's own Google sign-in (BRAND-ACCESS PR 15): the demo brand connects nothing.
   guard('POST /integrations/:provider/brands/:brandId/use', brandIn('path')),
   guard('POST /integrations/:provider/brands/:brandId/connect', brandIn('path')),

@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "data": {
+    "error": {
+      "code": 400,
+      "message": "Invalid requests[12].insertInlineImage: There was a problem retrieving the image. The provided image should be publicly accessible, within size limit, and in supported formats.",
+      "status": "INVALID_ARGUMENT"
+    }
+  }
+}

@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – Okazje contentowe"
     }
   },
+  "docs": {
+    "name": "Google Docs",
+    "description": "Twoje własne konto Google do wysyłania briefów i szkiców na Twój Dysk jako nowe Dokumenty. Tylko Ty możesz z niego korzystać.",
+    "access": "Ansvisor widzi tylko Dokumenty, które dla Ciebie tworzy, nigdy innych plików.",
+    "disconnectDescription": "Twoje konto Google zostanie usunięte tylko z Twoich wysyłek do Docs. Członkowie zespołu zachowają swoje. Możesz połączyć je ponownie w każdej chwili.",
+    "send": "Wyślij do Google Docs",
+    "sending": "Wysyłanie…",
+    "connect": "Połącz Google Docs",
+    "copyInstead": "Zamiast tego skopiuj",
+    "hintConnect": "Połącz konto Google raz, a każda wysyłka utworzy nowy Dokument na Twoim Dysku. Albo skopiuj i wklej do nowego Dokumentu Google.",
+    "hintConnected": "Nowy Dokument na Twoim Dysku z tymi samymi nagłówkami, listami, linkami, tabelami i obrazami co plik Word. Każda wysyłka tworzy nowy Dokument: żaden nie jest nadpisywany.",
+    "lastSent": "Ostatnio wysłano {date}",
+    "open": "Otwórz",
+    "sent": "„{title}” jest na Twoim Dysku.",
+    "openInDocs": "Otwórz w Google Docs",
+    "sendAgain": "Wyślij ponownie",
+    "close": "Zamknij",
+    "failed": "Nie udało się wysłać do Google Docs. Sprawdź połączenie z Google Docs w Ustawienia › Integracje i spróbuj ponownie.",
+    "briefSent": "Brief wysłany do Google Docs",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Bez tytułu"
+  },
   "apiFailure": {
     "session": "Twoja sesja wygasła. Zaloguj się ponownie.",
     "workspace": "Ta marka nie znajduje się w Twojej przestrzeni roboczej. Przełącz się na jedną ze swoich marek.",
@@ -11812,7 +11834,7 @@
       },
       "readability": {
         "label": "Czytelność",
-        "what": "Wynik czytelności w języku strony: Flesch Reading Ease dla angielskiego (cel 50–70), Ateşman dla tureckiego (50 lub więcej), Amstad, Kandel–Moles lub Fernández-Huerta dla niemieckiego, francuskiego lub hiszpańskiego (60 lub więcej); dla pozostałych języków na podstawie długości zdań i słów.",
+        "what": "Wynik czytelności w języku strony: Flesch Reading Ease dla angielskiego (cel 50–70), Ateşman dla tureckiego i Flesch (Martins et al.) dla portugalskiego (50 lub więcej), Amstad, Kandel–Moles, Fernández-Huerta, Gulpease lub Flesch–Douma dla niemieckiego, francuskiego, hiszpańskiego, włoskiego lub niderlandzkiego (60 lub więcej), Pisarek dla polskiego (9 lub mniej); dla pozostałych języków na podstawie długości zdań i słów.",
         "why": "Silniki wyciągają informacje z treści, które ludzie potrafią czytać. Gęsty, akademicki tekst wypada gorzej; w języku angielskim bardzo prosty tekst (powyżej 70) może pomijać szczegóły, jakich oczekują czytelnicy.",
         "howToFix": "Poniżej celu: skróć zdania i używaj prostszych słów, około 16 słów w zdaniu. Angielski powyżej 70: pisz pełniejsze zdania ze szczegółami, jakich oczekują czytelnicy."
       },
@@ -15955,7 +15977,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -16008,6 +16034,7 @@
           "readingLevel": {
             "line": "Poziom trudności tekstu: {score, number} ({formula})",
             "detail": "Dąż do wyniku {target} lub wyższego: krótsze słowa i zdania.",
+            "detailAtMost": "Dąż do wyniku {target} lub niższego: krótsze słowa i zdania.",
             "detailBand": "Dąż do przedziału {min}–{max}: krótsze słowa i zdania.",
             "detailSimple": "Dąż do przedziału {min}–{max}: strona czyta się prościej, niż oczekuje większość czytelników. Zachowaj szczegóły, których szukają.",
             "lineLength": "Długie słowa i zdania",
@@ -25465,14 +25492,12 @@
           "payload": "Wyślij do CMS jako wersje robocze dokumentów.",
           "directus": "Wyślij do CMS jako wersje robocze elementów.",
           "hubspot-pages": "Strony witryny i landing pages jako cele Wyślij do CMS.",
-          "bing-webmaster-tools": "Zgłaszaj opublikowane strony do Bing, osobno dla każdej marki.",
           "posthog": "Sygnały użycia produktu obok szans w AI Search.",
           "akamai": "Wizyty botów AI z logów Twojego CDN.",
           "aws-cloudfront": "Wizyty botów AI z logów Twojego CDN.",
           "google-cloud-cdn": "Wizyty botów AI z logów Twojego CDN.",
           "wordpress-plugin": "Wizyty botów AI rejestrowane przez Twoją witrynę.",
           "google-sheets": "Eksportuj Prompty, cytowania i szanse.",
-          "google-docs": "Wyślij brief lub wersję roboczą do Google Docs.",
           "notion": "Wyślij brief lub wersję roboczą do Notion.",
           "zapier": "Połącz Ansvisor z tysiącami aplikacji."
         }

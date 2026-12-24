@@ -1,0 +1,536 @@
+{
+  "rubricVersion": "v1.5",
+  "signals": [
+    {
+      "key": "structural-depth",
+      "coverage": "snippet",
+      "note": "Same rule: H1, H2 and H3 all present with no skipped level passes; two or more levels warn.",
+      "ruleHash": "c9de6d1adee4"
+    },
+    {
+      "key": "internal-linking",
+      "coverage": "snippet",
+      "note": "Same rule: 5+ links to the same host pass, 1–4 warn. Each link counts, repeats too; www and bare domain are different hosts, as in Ansvisor.",
+      "ruleHash": "a0b20eb391c7"
+    },
+    {
+      "key": "page-weight",
+      "coverage": "screaming-frog",
+      "note": "Use the Size column of the Internal tab, the HTML document in bytes: over 500 KB (512,000 bytes) warns, over 1 MB (1,048,576 bytes) fails.",
+      "ruleHash": "0a8c2df99fd8"
+    },
+    {
+      "key": "no-js-content",
+      "coverage": "screaming-frog",
+      "note": "Crawl with JavaScript rendering and read the JavaScript tab, which compares the raw HTML with the rendered page. Ansvisor compares the HTML an AI bot gets with the rendered page; a large share of text added by JavaScript is what it flags.",
+      "ruleHash": "f3404cbe8c0a"
+    },
+    {
+      "key": "embedded-main-content",
+      "coverage": "none",
+      "note": "Needs Ansvisor's main-content detection to find iframes, canvas and images that hold the main text."
+    },
+    {
+      "key": "json-ld-presence",
+      "coverage": "snippet",
+      "note": "Same rule: at least one application/ld+json block passes.",
+      "ruleHash": "507a88bb6a82"
+    },
+    {
+      "key": "json-ld-validity",
+      "coverage": "snippet",
+      "note": "Same rule: every block parses and at least one node declares a schema.org @context and a @type.",
+      "ruleHash": "29e8ec1be744"
+    },
+    {
+      "key": "json-ld-relevance",
+      "coverage": "snippet",
+      "note": "Same rule and list of high-value types (Article, Product, FAQPage, HowTo, Recipe, Review and others).",
+      "ruleHash": "2e0cb94843a0"
+    },
+    {
+      "key": "visible-facts",
+      "coverage": "none",
+      "note": "Compares each JSON-LD fact with the visible text using Ansvisor's fact matching; too large for a snippet."
+    },
+    {
+      "key": "faq-schema",
+      "coverage": "snippet",
+      "note": "Same rule: an FAQPage anywhere in the JSON-LD, nested ones too, with two or more questions.",
+      "ruleHash": "f3479176f84e"
+    },
+    {
+      "key": "product-structured-data",
+      "coverage": "none",
+      "note": "Checks many Product, Offer and rating fields; use Screaming Frog's Structured Data tab with Google validation for a close match."
+    },
+    {
+      "key": "organization-same-as",
+      "coverage": "none",
+      "note": "Checks sameAs profile links on the home page Organization; use the Structured Data tab."
+    },
+    {
+      "key": "article-attribution",
+      "coverage": "none",
+      "note": "Checks Article headline, image and publisher fields; use the Structured Data tab with Google validation."
+    },
+    {
+      "key": "breadcrumb-structured-data",
+      "coverage": "none",
+      "note": "Checks BreadcrumbList items against the page URL; use the Structured Data tab."
+    },
+    {
+      "key": "title-tag",
+      "coverage": "snippet",
+      "note": "Same rule: one title of 15–65 characters that is not only the site name (og:site_name or an Organization name) passes.",
+      "ruleHash": "3a6e1df287e5"
+    },
+    {
+      "key": "h1-quality",
+      "coverage": "snippet",
+      "note": "Same rule: exactly one H1 of 20–70 characters passes; one or more of 10–90 characters warns.",
+      "ruleHash": "975da5c882bc"
+    },
+    {
+      "key": "h2-coverage",
+      "coverage": "snippet",
+      "note": "Same rule: 3+ H2 pass, 1–2 warn.",
+      "ruleHash": "2e1fd2eab58b"
+    },
+    {
+      "key": "question-headings",
+      "coverage": "none",
+      "note": "Needs Ansvisor's language detection and question patterns for English and Turkish."
+    },
+    {
+      "key": "lists",
+      "coverage": "snippet",
+      "note": "Same rule: a list with 3+ direct items passes; any list warns.",
+      "ruleHash": "f6e67f99120b"
+    },
+    {
+      "key": "tables",
+      "coverage": "snippet",
+      "note": "Same rule: a table with thead and tbody passes; any table warns. Browsers add tbody to every table, as Ansvisor's parser does.",
+      "ruleHash": "ffa8bfe3e7b5"
+    },
+    {
+      "key": "alt-text",
+      "coverage": "snippet",
+      "note": "Same rule: 80%+ of non-decorative images described pass, 50%+ warn. alt=\"\", role=\"presentation\" or \"none\" and aria-hidden=\"true\" count as decorative.",
+      "ruleHash": "92b4b5da2bc8"
+    },
+    {
+      "key": "open-graph",
+      "coverage": "snippet",
+      "note": "Same rule: og:title, og:description, og:image and og:type all present pass; some warn.",
+      "ruleHash": "2b4aaa87a77c"
+    },
+    {
+      "key": "outbound-authority-links",
+      "coverage": "none",
+      "note": "Needs Ansvisor's list of authority domains and the brand's trusted sources."
+    },
+    {
+      "key": "citation-density",
+      "coverage": "snippet",
+      "note": "Same rule: 2+ outbound links per 1,000 words pass, 1+ warn. Words are counted on the body text without scripts, styles and svg.",
+      "ruleHash": "2345fd2afe6b"
+    },
+    {
+      "key": "statistic-density",
+      "coverage": "snippet",
+      "note": "Same rule and pattern: 3+ numbers per 1,000 words pass, 1.5+ warn.",
+      "ruleHash": "8e0e05fe4e08"
+    },
+    {
+      "key": "quotations",
+      "coverage": "snippet",
+      "note": "Same rule: a blockquote or q element passes.",
+      "ruleHash": "54b121b2a31f"
+    },
+    {
+      "key": "author-byline",
+      "coverage": "snippet",
+      "note": "Same rule: a JSON-LD author, an author meta tag, rel=\"author\" or a byline/author class, or \"By Name\" in the first 2,000 characters.",
+      "ruleHash": "17fa1e371e2c"
+    },
+    {
+      "key": "date-markup",
+      "coverage": "snippet",
+      "note": "Same rule: a date in JSON-LD datePublished/dateModified, a time datetime attribute or article:published_time/modified_time.",
+      "ruleHash": "b91ae12827c8"
+    },
+    {
+      "key": "freshness",
+      "coverage": "snippet",
+      "note": "Same rule, counted from the crawl day: newest markup date within 365 days passes, within 730 warns.",
+      "ruleHash": "158d5acee395"
+    },
+    {
+      "key": "stale-year",
+      "coverage": "none",
+      "note": "Reads years in the text with Ansvisor's language-aware patterns and exceptions."
+    },
+    {
+      "key": "visible-date",
+      "coverage": "none",
+      "note": "Matches visible dates in several languages against the markup dates."
+    },
+    {
+      "key": "technical-terms",
+      "coverage": "none",
+      "note": "Judged by Ansvisor's AI model."
+    },
+    {
+      "key": "direct-answer",
+      "coverage": "none",
+      "note": "Judged by Ansvisor's AI model."
+    },
+    {
+      "key": "bluf-answer",
+      "coverage": "none",
+      "note": "Judged by Ansvisor's AI model."
+    },
+    {
+      "key": "query-coverage",
+      "coverage": "none",
+      "note": "Judged by Ansvisor's AI model."
+    },
+    {
+      "key": "entity-coverage",
+      "coverage": "none",
+      "note": "Judged by Ansvisor's AI model."
+    },
+    {
+      "key": "readability",
+      "coverage": "none",
+      "note": "Needs Ansvisor's main-content and sentence detection and per-language reading formulas."
+    },
+    {
+      "key": "section-length",
+      "coverage": "none",
+      "note": "Needs Ansvisor's section detection."
+    },
+    {
+      "key": "section-answers",
+      "coverage": "none",
+      "note": "Needs Ansvisor's section detection and answer patterns."
+    },
+    {
+      "key": "promotional-tone",
+      "coverage": "none",
+      "note": "Needs Ansvisor's per-language phrase lists."
+    },
+    {
+      "key": "length",
+      "coverage": "snippet",
+      "note": "Same rule: 800–3,000 words pass; 400–799 or 3,001–5,000 warn.",
+      "ruleHash": "b1f26c24b3e3"
+    },
+    {
+      "key": "info-density",
+      "coverage": "none",
+      "note": "Judged by Ansvisor's AI model."
+    },
+    {
+      "key": "mega-page-coverage",
+      "coverage": "none",
+      "note": "Judged by Ansvisor's AI model."
+    },
+    {
+      "key": "youtube-embed",
+      "coverage": "snippet",
+      "note": "Same rule: an iframe from youtube.com, youtube-nocookie.com or youtu.be passes.",
+      "ruleHash": "b85913c9589d"
+    },
+    {
+      "key": "episode-page",
+      "coverage": "none",
+      "note": "Needs Ansvisor's transcript and chapter detection."
+    },
+    {
+      "key": "product-description-opening",
+      "coverage": "none",
+      "note": "Needs Ansvisor's product type and attribute matching."
+    },
+    {
+      "key": "sub-query-coverage",
+      "coverage": "none",
+      "note": "Judged by Ansvisor's AI model."
+    },
+    {
+      "key": "definitions",
+      "coverage": "none",
+      "note": "Judged by Ansvisor's AI model."
+    },
+    {
+      "key": "ai-bot-access",
+      "coverage": "none",
+      "note": "Reads robots.txt and fetches the page as each AI bot. In Screaming Frog, crawl once per bot user agent with robots.txt respected to see what each one is blocked from."
+    },
+    {
+      "key": "llms-txt-presence",
+      "coverage": "none",
+      "note": "A site file, not a page check: open /llms.txt once. Informational, not scored."
+    },
+    {
+      "key": "https",
+      "coverage": "snippet",
+      "note": "Same rule: HTTPS with no http:// script, stylesheet, image, iframe or source passes; HTTPS with some warns. Screaming Frog's Security tab lists mixed content too.",
+      "ruleHash": "37da77f0e6b3"
+    },
+    {
+      "key": "canonical",
+      "coverage": "snippet",
+      "note": "Same rule: a link rel=\"canonical\" with an href passes. Screaming Frog's Canonicals tab also checks where it points.",
+      "ruleHash": "4e56daafb8ca"
+    },
+    {
+      "key": "hreflang",
+      "coverage": "screaming-frog",
+      "note": "Use Screaming Frog's Hreflang tab (with Crawl and Store hreflang on): it checks codes, return links and x-default, as Ansvisor does.",
+      "ruleHash": "2ae5047d1119"
+    },
+    {
+      "key": "bing-content-controls",
+      "coverage": "none",
+      "note": "Reads robots meta and X-Robots-Tag directives for Bing with Ansvisor's rules; the Directives tab shows the raw values."
+    },
+    {
+      "key": "gated-content",
+      "coverage": "none",
+      "note": "Needs Ansvisor's per-language paywall phrases and main-content detection."
+    },
+    {
+      "key": "viewport",
+      "coverage": "snippet",
+      "note": "Same rule: a viewport meta tag passes.",
+      "ruleHash": "8aeffa513a2a"
+    },
+    {
+      "key": "twitter-card",
+      "coverage": "snippet",
+      "note": "Same rule: twitter:card and twitter:image pass; the card alone warns.",
+      "ruleHash": "537e54e8a0bc"
+    },
+    {
+      "key": "meta-description",
+      "coverage": "snippet",
+      "note": "Same rule: 80–160 characters pass; any other length warns.",
+      "ruleHash": "913ab8602763"
+    },
+    {
+      "key": "first-person",
+      "coverage": "none",
+      "note": "Needs Ansvisor's sentence detection and English and Turkish first-person patterns."
+    },
+    {
+      "key": "case-study-evidence",
+      "coverage": "none",
+      "note": "Judged by Ansvisor's AI model."
+    },
+    {
+      "key": "author-credentials",
+      "coverage": "none",
+      "note": "Judged by Ansvisor's AI model."
+    },
+    {
+      "key": "byline-depth",
+      "coverage": "none",
+      "note": "Judged by Ansvisor's AI model."
+    },
+    {
+      "key": "brand-entity",
+      "coverage": "none",
+      "note": "Looks the brand up in Wikidata."
+    },
+    {
+      "key": "press-mentions",
+      "coverage": "none",
+      "note": "Judged by Ansvisor's AI model."
+    },
+    {
+      "key": "privacy-terms",
+      "coverage": "snippet",
+      "note": "Same rule: links whose address or text say privacy and terms (or conditions, tos) pass; one of them warns.",
+      "ruleHash": "c50657e30ce6"
+    },
+    {
+      "key": "contact-info",
+      "coverage": "snippet",
+      "note": "Same rule: a mailto: or tel: link, a contact/iletişim/kontakt link or an email address in the text passes.",
+      "ruleHash": "a466e1008860"
+    }
+  ],
+  "customExtraction": [
+    {
+      "name": "JSON-LD blocks",
+      "signal": "json-ld-presence",
+      "type": "XPath",
+      "expression": "count(//script[@type='application/ld+json'])",
+      "extract": "Function Value",
+      "reading": "1 or more passes."
+    },
+    {
+      "name": "JSON-LD types",
+      "signal": "json-ld-relevance",
+      "type": "Regex",
+      "expression": "\"@type\"\\s*:\\s*\"([^\"]+)\"",
+      "extract": "Regex",
+      "reading": "Article, Product, FAQPage, HowTo, Recipe, Review, QAPage, Event or SoftwareApplication passes; other types warn."
+    },
+    {
+      "name": "FAQPage",
+      "signal": "faq-schema",
+      "type": "Regex",
+      "expression": "\"@type\"\\s*:\\s*\"FAQPage\"",
+      "extract": "Regex",
+      "reading": "A match, with 2 or more questions in the FAQ, passes."
+    },
+    {
+      "name": "H1 count",
+      "signal": "h1-quality",
+      "type": "XPath",
+      "expression": "count(//h1)",
+      "extract": "Function Value",
+      "reading": "Exactly 1, of 20–70 characters (Screaming Frog's H1 tab gives the length), passes."
+    },
+    {
+      "name": "H2 count",
+      "signal": "h2-coverage",
+      "type": "XPath",
+      "expression": "count(//h2)",
+      "extract": "Function Value",
+      "reading": "3 or more pass, 1–2 warn."
+    },
+    {
+      "name": "H3 count",
+      "signal": "structural-depth",
+      "type": "XPath",
+      "expression": "count(//h3)",
+      "extract": "Function Value",
+      "reading": "With an H1 and H2s, 1 or more H3 is the nesting the rule wants."
+    },
+    {
+      "name": "Lists with 3+ items",
+      "signal": "lists",
+      "type": "XPath",
+      "expression": "count(//ul[count(li)>=3] | //ol[count(li)>=3])",
+      "extract": "Function Value",
+      "reading": "1 or more passes."
+    },
+    {
+      "name": "Tables with thead and tbody",
+      "signal": "tables",
+      "type": "XPath",
+      "expression": "count(//table[.//thead and .//tbody])",
+      "extract": "Function Value",
+      "reading": "1 or more passes. The raw HTML has no tbody unless the page writes one, so this can read lower than the snippet."
+    },
+    {
+      "name": "Images",
+      "signal": "alt-text",
+      "type": "XPath",
+      "expression": "count(//img)",
+      "extract": "Function Value",
+      "reading": "The denominator, with Decorative images taken off."
+    },
+    {
+      "name": "Images with alt text",
+      "signal": "alt-text",
+      "type": "XPath",
+      "expression": "count(//img[normalize-space(@alt)!=''])",
+      "extract": "Function Value",
+      "reading": "Divided by Images minus Decorative images: 80% or more passes, 50% warns."
+    },
+    {
+      "name": "Decorative images",
+      "signal": "alt-text",
+      "type": "XPath",
+      "expression": "count(//img[normalize-space(@alt)='' and (@alt or @role='presentation' or @role='none' or @aria-hidden='true')])",
+      "extract": "Function Value",
+      "reading": "Left out of the share. Role and aria-hidden are matched in lower case only."
+    },
+    {
+      "name": "Open Graph tags",
+      "signal": "open-graph",
+      "type": "XPath",
+      "expression": "count(//meta[@property='og:title' or @property='og:description' or @property='og:image' or @property='og:type'][normalize-space(@content)!=''])",
+      "extract": "Function Value",
+      "reading": "4 passes, 1–3 warn. A repeated tag counts twice."
+    },
+    {
+      "name": "Quotations",
+      "signal": "quotations",
+      "type": "XPath",
+      "expression": "count(//blockquote | //q)",
+      "extract": "Function Value",
+      "reading": "1 or more passes."
+    },
+    {
+      "name": "Author meta",
+      "signal": "author-byline",
+      "type": "XPath",
+      "expression": "string(//meta[@name='author']/@content)",
+      "extract": "Function Value",
+      "reading": "Any value passes; so does a JSON-LD author, rel=\"author\" or a byline."
+    },
+    {
+      "name": "Date markup",
+      "signal": "date-markup",
+      "type": "XPath",
+      "expression": "count(//time[@datetime] | //meta[@property='article:published_time' or @property='article:modified_time'])",
+      "extract": "Function Value",
+      "reading": "1 or more passes; so does a JSON-LD date (next rule)."
+    },
+    {
+      "name": "JSON-LD dates",
+      "signal": "date-markup",
+      "type": "Regex",
+      "expression": "\"date(?:Published|Modified)\"\\s*:\\s*\"([^\"]+)\"",
+      "extract": "Regex",
+      "reading": "A date passes date markup; the newest within 365 days passes freshness."
+    },
+    {
+      "name": "YouTube embeds",
+      "signal": "youtube-embed",
+      "type": "XPath",
+      "expression": "count(//iframe[contains(@src,'youtube.com') or contains(@src,'youtube-nocookie.com') or contains(@src,'youtu.be')])",
+      "extract": "Function Value",
+      "reading": "1 or more passes."
+    },
+    {
+      "name": "Viewport",
+      "signal": "viewport",
+      "type": "XPath",
+      "expression": "count(//meta[@name='viewport'][normalize-space(@content)!=''])",
+      "extract": "Function Value",
+      "reading": "1 or more passes."
+    },
+    {
+      "name": "Twitter card",
+      "signal": "twitter-card",
+      "type": "XPath",
+      "expression": "string(//meta[@name='twitter:card']/@content)",
+      "extract": "Function Value",
+      "reading": "A value with a twitter:image passes; without one warns."
+    },
+    {
+      "name": "Twitter image",
+      "signal": "twitter-card",
+      "type": "XPath",
+      "expression": "string(//meta[@name='twitter:image']/@content)",
+      "extract": "Function Value",
+      "reading": "Needed with the card to pass."
+    },
+    {
+      "name": "Mailto and tel links",
+      "signal": "contact-info",
+      "type": "XPath",
+      "expression": "count(//a[starts-with(@href,'mailto:') or starts-with(@href,'tel:')])",
+      "extract": "Function Value",
+      "reading": "1 or more passes; so does a contact link or an email address in the text."
+    }
+  ]
+}

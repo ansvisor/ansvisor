@@ -118,6 +118,7 @@ for (const [file, name, key] of [
   ['./framer-card', 'FramerCard', 'framer'],
   ['./wix-card', 'WixCard', 'wix'],
   ['./indexnow-card', 'IndexNowCard', 'indexnow'],
+  ['./bing-webmaster-card', 'BingWebmasterCard', 'bing-webmaster-tools'],
   ['./slack-card', 'SlackCard', 'slack'],
   ['./hubspot-card', 'HubspotCard', 'hubspot'],
 ] as const) {
@@ -275,6 +276,7 @@ describe('IntegrationsSection cards', () => {
       'google-search-console',
       'google-analytics',
       'google-sheets',
+      'google-docs',
       'merchant-center',
       'product-catalog',
       'webflow',
@@ -283,6 +285,7 @@ describe('IntegrationsSection cards', () => {
       'wix',
       'github',
       'indexnow',
+      'bing-webmaster-tools',
       'slack',
       'hubspot',
     ]);
@@ -290,7 +293,7 @@ describe('IntegrationsSection cards', () => {
     expect(tile('slack')!.textContent).toContain('Alerts & CRM');
     expect(tile('product-catalog')!.textContent).toContain('Store');
     expect(filters()).toEqual([
-      'All14',
+      'All16',
       'Connected0',
       'Built in4',
       'Data',
@@ -394,7 +397,15 @@ describe('IntegrationsSection cards', () => {
     panelStates.slack = { state: 'connected' };
     await render();
     await act(async () => filter('cms').click());
-    expect(tileKeys()).toEqual(['webflow', 'wordpress', 'framer', 'wix', 'github', 'indexnow']);
+    expect(tileKeys()).toEqual([
+      'webflow',
+      'wordpress',
+      'framer',
+      'wix',
+      'github',
+      'indexnow',
+      'bing-webmaster-tools',
+    ]);
     expect(window.location.search).toBe('?filter=cms');
     // Built in has no CMS; Soon's CMSs are there, without "Don't see yours?".
     expect(container.querySelector('[data-built-in]')).toBeNull();
@@ -644,6 +655,15 @@ describe('IntegrationsSection panels, as before', () => {
     expect(panel('google-sheets')!.textContent).toContain('COMPOSIO_SHEETS_AUTH_CONFIG_ID');
   });
 
+  it('shows the Google Docs setup hint on a server without credentials (#2173)', async () => {
+    statuses['google-docs'] = 'not_configured';
+    await render();
+    await act(async () => tile('google-docs')!.click());
+    expect(stateOf('google-docs').state).toBe('not_configured');
+    expect(panel('google-docs')!.textContent).toContain('COMPOSIO_DOCS_AUTH_CONFIG_ID');
+    expect(container.querySelector('[data-soon="google-docs"]')).toBeNull();
+  });
+
   it('reads each panel on its own: a status that hangs leaves the others ready', async () => {
     statuses['google-analytics'] = new Promise(() => {});
     await render();
@@ -802,7 +822,12 @@ describe('IntegrationsSection on the demo brand', () => {
 
   it('shows Search Console and Analytics connected with sample data, read from nowhere', async () => {
     await render(false, true);
-    for (const key of ['google-search-console', 'google-analytics', 'google-sheets']) {
+    for (const key of [
+      'google-search-console',
+      'google-analytics',
+      'google-sheets',
+      'google-docs',
+    ]) {
       expect(badges(panel(key)!)).toEqual(['Connected', 'Sample data']);
       expect(stateOf(key)).toEqual({ state: 'connected', badge: 'Connected', meta: 'Sample data' });
     }

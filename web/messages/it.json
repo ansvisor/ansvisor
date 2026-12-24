@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – Opportunità di contenuto"
     }
   },
+  "docs": {
+    "name": "Google Docs",
+    "description": "Il tuo account Google, per inviare brief e bozze al tuo Drive come nuovi Docs. Solo tu puoi usarlo.",
+    "access": "Ansvisor vede solo i Docs che crea per te, mai gli altri tuoi file.",
+    "disconnectDescription": "Il tuo account Google viene rimosso solo dai tuoi invii a Docs. I colleghi mantengono i loro. Puoi ricollegarlo in qualsiasi momento.",
+    "send": "Invia a Google Docs",
+    "sending": "Invio…",
+    "connect": "Collega Google Docs",
+    "copyInstead": "Copia invece",
+    "hintConnect": "Collega il tuo account Google una volta, poi ogni invio crea un nuovo Doc nel tuo Drive. Oppure copia e incolla in un nuovo Google Doc.",
+    "hintConnected": "Un nuovo Doc nel tuo Drive, con gli stessi titoli, elenchi, link, tabelle e immagini del file Word. Ogni invio crea un nuovo Doc: nessuno viene sovrascritto.",
+    "lastSent": "Ultimo invio {date}",
+    "open": "Apri",
+    "sent": "“{title}” è nel tuo Drive.",
+    "openInDocs": "Apri in Google Docs",
+    "sendAgain": "Invia di nuovo",
+    "close": "Chiudi",
+    "failed": "Impossibile inviare a Google Docs. Controlla la connessione a Google Docs in Impostazioni › Integrazioni e riprova.",
+    "briefSent": "Brief inviato a Google Docs",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Senza titolo"
+  },
   "apiFailure": {
     "session": "La sessione è scaduta. Accedi di nuovo.",
     "workspace": "Questo brand non è nel tuo spazio di lavoro. Passa a uno dei tuoi brand.",
@@ -11827,7 +11849,7 @@
       },
       "readability": {
         "label": "Leggibilità",
-        "what": "Punteggio di facilità di lettura nella lingua della pagina: Flesch Reading Ease per l'inglese (obiettivo 50–70), Ateşman per il turco (50 o più), Amstad, Kandel–Moles o Fernández-Huerta per tedesco, francese o spagnolo (60 o più); per le altre lingue si usa la lunghezza di frasi e parole.",
+        "what": "Punteggio di facilità di lettura nella lingua della pagina: Flesch Reading Ease per l'inglese (obiettivo 50–70), Ateşman per il turco e Flesch (Martins et al.) per il portoghese (50 o più), Amstad, Kandel–Moles, Fernández-Huerta, Gulpease o Flesch–Douma per tedesco, francese, spagnolo, italiano o olandese (60 o più), Pisarek per il polacco (9 o meno); per le altre lingue si usa la lunghezza di frasi e parole.",
         "why": "I motori estraggono informazioni da contenuti leggibili dalle persone. I testi densi e accademici hanno rendimenti inferiori; in inglese, un testo molto semplice (oltre 70) può omettere i dettagli che i lettori si aspettano.",
         "howToFix": "Sotto l'obiettivo: accorcia le frasi e usa parole più semplici, circa 16 parole per frase. Inglese oltre 70: scrivi frasi più complete con i dettagli che i lettori si aspettano."
       },
@@ -15970,7 +15992,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -16023,6 +16049,7 @@
           "readingLevel": {
             "line": "Livello di leggibilità {score, number} ({formula})",
             "detail": "Punta a {target} o più: parole e frasi più brevi.",
+            "detailAtMost": "Punta a {target} o meno: parole e frasi più brevi.",
             "detailBand": "Punta a {min}–{max}: parole e frasi più brevi.",
             "detailSimple": "Punta a {min}–{max}: la pagina risulta più semplice di quanto la maggior parte dei lettori si aspetti. Mantieni i dettagli che cercano.",
             "lineLength": "Parole e frasi lunghe",
@@ -25480,14 +25507,12 @@
           "payload": "Invia al CMS come documenti in bozza.",
           "directus": "Invia al CMS come elementi in bozza.",
           "hubspot-pages": "Pagine del sito e landing page come destinazioni di Invia al CMS.",
-          "bing-webmaster-tools": "Invia le pagine online a Bing, per brand.",
           "posthog": "Segnali di utilizzo del prodotto accanto alle opportunità di AI Search.",
           "akamai": "Visite di bot IA dai tuoi log CDN.",
           "aws-cloudfront": "Visite di bot IA dai tuoi log CDN.",
           "google-cloud-cdn": "Visite di bot IA dai tuoi log CDN.",
           "wordpress-plugin": "Visite di bot IA registrate dal tuo sito.",
           "google-sheets": "Esporta Prompt, citazioni e opportunità.",
-          "google-docs": "Invia un brief o una bozza a Google Docs.",
           "notion": "Invia un brief o una bozza a Notion.",
           "zapier": "Collega Ansvisor a migliaia di app."
         }

@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – Content opportunities"
     }
   },
+  "docs": {
+    "name": "Google Docs",
+    "description": "Your own Google account, for sending briefs and drafts to your Drive as new Docs. Only you can use it.",
+    "access": "Ansvisor sees only the Docs it creates for you, never your other files.",
+    "disconnectDescription": "Your Google account is removed from your Docs sends only. Teammates keep theirs. You can reconnect at any time.",
+    "send": "Send to Google Docs",
+    "sending": "Sending…",
+    "connect": "Connect Google Docs",
+    "copyInstead": "Copy instead",
+    "hintConnect": "Connect your Google account once, then each send makes a new Doc in your Drive. Or copy, then paste into a new Google Doc.",
+    "hintConnected": "A new Doc in your Drive, with the same headings, lists, links, tables and images as the Word file. Each send makes a new Doc: none is overwritten.",
+    "lastSent": "Last sent {date}",
+    "open": "Open",
+    "sent": "“{title}” is in your Drive.",
+    "openInDocs": "Open in Google Docs",
+    "sendAgain": "Send again",
+    "close": "Close",
+    "failed": "Couldn't send to Google Docs. Check your Google Docs connection in Settings › Integrations, then try again.",
+    "briefSent": "Brief sent to Google Docs",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Untitled"
+  },
   "apiFailure": {
     "session": "Your session expired. Sign in again.",
     "workspace": "This brand isn't in your workspace. Switch to one of your brands.",
@@ -606,6 +628,7 @@
       "changeFocusCategories": "Changing the focus categories needs a plan",
       "connectCms": "Connecting your CMS needs a plan",
       "setUpIndexNow": "Setting up IndexNow needs a plan",
+      "setUpBingWebmaster": "Setting up Bing Webmaster Tools needs a plan",
       "saveCmsSettings": "Saving the CMS settings needs a plan",
       "saveNotifications": "Saving notification settings needs a plan",
       "addAuthors": "Adding authors needs a plan",
@@ -11595,7 +11618,7 @@
       },
       "readability": {
         "label": "Readability",
-        "what": "Reading-ease score in the page's language: Flesch Reading Ease for English (target 50–70), Ateşman for Turkish (50 or more), Amstad, Kandel–Moles or Fernández-Huerta for German, French or Spanish (60 or more); other languages by sentence and word length.",
+        "what": "Reading-ease score in the page's language: Flesch Reading Ease for English (target 50–70), Ateşman for Turkish and Flesch (Martins et al.) for Portuguese (50 or more), Amstad, Kandel–Moles, Fernández-Huerta, Gulpease or Flesch–Douma for German, French, Spanish, Italian or Dutch (60 or more), Pisarek for Polish (9 or less); other languages by sentence and word length.",
         "why": "Engines extract from content humans can read. Dense, academic text underperforms; in English, very simple text (over 70) can leave out the detail readers expect.",
         "howToFix": "Under the target: shorten sentences and use plainer words, about 16 words a sentence. English over 70: write fuller sentences with the detail readers expect."
       },
@@ -13646,6 +13669,12 @@
         "answered": "The webhook answered {status}.",
         "onItsOwn": "Sent by {agent} · on its own",
         "onItsOwnUnnamed": "Sent by an agent · on its own",
+        "bing": {
+          "submitted": "Submitted to Bing Webmaster Tools",
+          "quota": "Not submitted to Bing Webmaster Tools: today's limit for this site was reached",
+          "refused": "Bing Webmaster Tools didn't take it",
+          "failed": "Bing Webmaster Tools didn't answer, so it wasn't submitted"
+        },
         "firstCrawl": {
           "minutes": "First AI crawl: {bot}, {count, plural, one {# minute} other {# minutes}} after it went live",
           "hours": "First AI crawl: {bot}, {count, plural, one {# hour} other {# hours}} after it went live",
@@ -15979,7 +16008,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -16032,6 +16065,7 @@
           "readingLevel": {
             "line": "Reading level {score, number} ({formula})",
             "detail": "Aim for {target} or more: shorter words and sentences.",
+            "detailAtMost": "Aim for {target} or less: shorter words and sentences.",
             "detailBand": "Aim for {min}–{max}: shorter words and sentences.",
             "detailSimple": "Aim for {min}–{max}: the page reads simpler than most readers of it expect. Keep the detail they look for.",
             "lineLength": "Long words and sentences",
@@ -21908,6 +21942,10 @@
           "warn": "{count, plural, one {# product link isn't} other {# product links aren't}} tagged. Add utm_source=chatgpt.com&utm_medium=feed to your feed's product links.",
           "fail": "Without it, ChatGPT Shopping sales can't be told apart from other AI visits. Add utm_source=chatgpt.com&utm_medium=feed to your feed's product links."
         },
+        "colorsSeparate": {
+          "title": "Colors and models listed separately · {count, plural, one {# product} other {# products}}",
+          "warn": "{product} lists {colors} in one item. Give each color its own item under the same item_group_id, with its sizes in it, as Google's product data spec asks."
+        },
         "wrongPrice": {
           "title": "{count, plural, =0 {Prices in AI answers match yours} one {Wrong price in AI answers · # product} other {Wrong price in AI answers · # products}}",
           "pass": "Every price AI showed for your products matches your catalog.",
@@ -25582,6 +25620,52 @@
         "failed": "Couldn't reach GitHub. Try again later."
       }
     },
+    "bingWebmaster": {
+      "title": "Bing Webmaster Tools",
+      "description": "Submits each page of {brand} that goes live through Send to CMS to Bing Webmaster Tools, with your own API key. IndexNow keeps working as it does.",
+      "noBrand": "Pick a brand to set up Bing Webmaster Tools.",
+      "on": "On",
+      "noDomain": "Add your site's domain in Brand settings to use Bing Webmaster Tools.",
+      "notConfigured": "This server can't keep API keys yet, so Bing Webmaster Tools stays off.",
+      "stepVerify": "Add and verify {host} in <link>Bing Webmaster Tools</link>.",
+      "stepKey": "In Bing Webmaster Tools, open Settings › API access and generate an API key.",
+      "stepPaste": "Paste it here:",
+      "keyLabel": "API key",
+      "save": "Save",
+      "saving": "Saving…",
+      "keyNote": "The key is stored encrypted and never shown again. Bing decides how many pages a day it takes from your site.",
+      "saved": "Key saved. Bing Webmaster Tools is on.",
+      "site": "Site",
+      "apiKey": "API key",
+      "keySaved": "Saved {date} · hidden",
+      "today": "Today",
+      "quotaLeft": "{count, plural, one {# page} other {# pages}} left",
+      "quotaUnknown": "Bing didn't share today's limit",
+      "onNote": "Pages on {host} that go live through Send to CMS are submitted once. It uses no AI and never holds up a publish.",
+      "keyRefused": "Bing stopped accepting this key on {date}. Save a new one to keep submitting pages.",
+      "replaceKey": "Replace key",
+      "cancel": "Cancel",
+      "turnOff": "Turn off",
+      "turnOffTitle": "Turn off Bing Webmaster Tools?",
+      "turnOffDescription": "Pages that go live won't be submitted to Bing Webmaster Tools anymore, and the key is deleted. IndexNow isn't changed.",
+      "turnedOff": "Bing Webmaster Tools is off.",
+      "memberOff": "Not set up. An admin or a manager can turn it on.",
+      "memberOn": "On: pages on {host} that go live are submitted to Bing once.",
+      "unavailable": "Bing Webmaster Tools couldn't be read. Try again later.",
+      "errors": {
+        "invalid_key": "That doesn't look like a Bing API key. Copy it again from Settings › API access.",
+        "key": "Bing didn't accept this key. Copy it again from Settings › API access.",
+        "site": "Your site isn't verified in the Bing Webmaster Tools account this key belongs to. Verify it there, then save again.",
+        "unreachable": "Bing didn't answer. Try again in a moment.",
+        "no_domain": "Add your site's domain in Brand settings first.",
+        "not_configured": "This server can't keep API keys yet.",
+        "forbidden": "Only admins and managers can set up Bing Webmaster Tools.",
+        "session": "Your session ended. Sign in again.",
+        "workspace": "Your workspace couldn't be read. Try again.",
+        "busy": "Too many tries. Wait a minute and try again.",
+        "failed": "That didn't work. Try again."
+      }
+    },
     "indexnow": {
       "title": "IndexNow",
       "description": "Tells Bing, Yandex and other search engines when a page of {brand} goes live through Send to CMS, so they don't wait for a crawl.",
@@ -25705,6 +25789,7 @@
         "wix": "Send to CMS puts pages on your site's Blog as drafts.",
         "github": "Send to CMS opens a pull request with each page as a Markdown file.",
         "indexnow": "Tells search engines when a page goes live.",
+        "bing-webmaster-tools": "Submits live pages to Bing with your own key.",
         "slack": "Daily Pulse and alerts in a Slack channel.",
         "hubspot": "Contacts, deals and revenue from AI answers.",
         "warehouse-export": "Every morning, each brand's day in your own S3 or GCS bucket, or straight into BigQuery."
@@ -25767,13 +25852,11 @@
           "payload": "Send to CMS as draft documents.",
           "directus": "Send to CMS as draft items.",
           "hubspot-pages": "Site and landing pages as Send to CMS targets.",
-          "bing-webmaster-tools": "Submit live pages to Bing, per brand.",
           "posthog": "Product usage signals next to AI Search opportunities.",
           "akamai": "AI bot visits from your CDN logs.",
           "aws-cloudfront": "AI bot visits from your CDN logs.",
           "google-cloud-cdn": "AI bot visits from your CDN logs.",
           "wordpress-plugin": "AI bot visits logged by your site.",
-          "google-docs": "Send a brief or draft to Google Docs.",
           "notion": "Send a brief or draft to Notion.",
           "zapier": "Connect Ansvisor to thousands of apps."
         }

@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – İçerik fırsatları"
     }
   },
+  "docs": {
+    "name": "Google Docs",
+    "description": "Brief'leri ve taslakları Drive'ınıza yeni Doc olarak göndermek için kendi Google hesabınız. Yalnızca siz kullanabilirsiniz.",
+    "access": "Ansvisor yalnızca sizin için oluşturduğu Doc'ları görür, diğer dosyalarınızı asla görmez.",
+    "disconnectDescription": "Google hesabınız yalnızca sizin Docs gönderimlerinizden kaldırılır. Ekip arkadaşlarınızınki kalır. İstediğiniz zaman yeniden bağlayabilirsiniz.",
+    "send": "Google Docs'a gönder",
+    "sending": "Gönderiliyor…",
+    "connect": "Google Docs'u bağla",
+    "copyInstead": "Bunun yerine kopyala",
+    "hintConnect": "Google hesabınızı bir kez bağlayın; her gönderim Drive'ınızda yeni bir Doc oluşturur. Ya da kopyalayıp yeni bir Google Doc'a yapıştırın.",
+    "hintConnected": "Drive'ınızda Word dosyasıyla aynı başlıklar, listeler, linkler, tablolar ve görsellerle yeni bir Doc. Her gönderim yeni bir Doc oluşturur: hiçbirinin üzerine yazılmaz.",
+    "lastSent": "Son gönderim {date}",
+    "open": "Aç",
+    "sent": "“{title}” Drive'ınızda.",
+    "openInDocs": "Google Docs'ta aç",
+    "sendAgain": "Yeniden gönder",
+    "close": "Kapat",
+    "failed": "Google Docs'a gönderilemedi. Ayarlar › Entegrasyonlar'da Google Docs bağlantınızı kontrol edip yeniden deneyin.",
+    "briefSent": "Brief Google Docs'a gönderildi",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Başlıksız"
+  },
   "apiFailure": {
     "session": "Oturumunuzun süresi doldu. Tekrar giriş yapın.",
     "workspace": "Bu marka çalışma alanınızda değil. Markalarınızdan birine geçiş yapın.",
@@ -605,6 +627,7 @@
       "changeFocusCategories": "Odak kategorilerini değiştirmek bir plan gerektirir",
       "connectCms": "CMS'inizi bağlamak bir plan gerektirir",
       "setUpIndexNow": "IndexNow kurulumu yapmak bir plan gerektirir",
+      "setUpBingWebmaster": "Bing Webmaster Tools kurulumu yapmak bir plan gerektirir",
       "saveCmsSettings": "CMS ayarlarını kaydetmek bir plan gerektirir",
       "saveNotifications": "Bildirim ayarlarını kaydetmek bir plan gerektirir",
       "addAuthors": "Yazar eklemek bir plan gerektirir",
@@ -11818,7 +11841,7 @@
       },
       "readability": {
         "label": "Okunabilirlik",
-        "what": "Sayfa dilinde okunabilirlik puanı: İngilizce için Flesch Reading Ease (hedef 50–70), Türkçe için Ateşman (50 veya üzeri), Almanca, Fransızca veya İspanyolca için Amstad, Kandel–Moles ya da Fernández-Huerta (60 veya üzeri); diğer dillerde cümle ve kelime uzunluğuna göre.",
+        "what": "Sayfa dilinde okunabilirlik puanı: İngilizce için Flesch Reading Ease (hedef 50–70), Türkçe için Ateşman ve Portekizce için Flesch (Martins et al.) (50 veya üzeri), Almanca, Fransızca, İspanyolca, İtalyanca veya Felemenkçe için Amstad, Kandel–Moles, Fernández-Huerta, Gulpease ya da Flesch–Douma (60 veya üzeri), Lehçe için Pisarek (9 veya altı); diğer dillerde cümle ve kelime uzunluğuna göre.",
         "why": "Motorlar, insanların okuyabildiği içerikten bilgi çıkarır. Yoğun, akademik metinler daha düşük performans gösterir; İngilizcede çok basit metin (70 üzeri) okuyucuların beklediği ayrıntıyı dışarıda bırakabilir.",
         "howToFix": "Hedefin altındaysa: cümleleri kısaltın ve daha sade sözcükler kullanın, cümle başına yaklaşık 16 kelime. İngilizcede 70 üzeriyse: okuyucuların beklediği ayrıntıyı içeren daha dolu cümleler yazın."
       },
@@ -13798,6 +13821,12 @@
         "answered": "Webhook {status} yanıtını verdi.",
         "onItsOwn": "{agent} tarafından gönderildi · kendi başına",
         "onItsOwnUnnamed": "Bir ajan tarafından gönderildi · kendi başına",
+        "bing": {
+          "submitted": "Bing Webmaster Tools'a gönderildi",
+          "quota": "Bing Webmaster Tools'a gönderilmedi: bu sitenin bugünkü sınırı doldu",
+          "refused": "Bing Webmaster Tools kabul etmedi",
+          "failed": "Bing Webmaster Tools yanıt vermedi, bu yüzden gönderilmedi"
+        },
         "firstCrawl": {
           "minutes": "İlk AI taraması: {bot}, yayına girdikten {count, plural, one {# dakika} other {# dakika}} sonra",
           "hours": "İlk AI taraması: {bot}, yayına girdikten {count, plural, one {# saat} other {# saat}} sonra",
@@ -16037,7 +16066,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -16090,6 +16123,7 @@
           "readingLevel": {
             "line": "Okuma seviyesi {score, number} ({formula})",
             "detail": "{target} veya üzerini hedefleyin: daha kısa kelimeler ve cümleler.",
+            "detailAtMost": "{target} veya altını hedefleyin: daha kısa kelimeler ve cümleler.",
             "detailBand": "{min}–{max} arasını hedefleyin: daha kısa kelimeler ve cümleler.",
             "detailSimple": "{min}–{max} arasını hedefleyin: sayfa çoğu okuyucunun beklediğinden daha yalın okunuyor. Aradıkları ayrıntıyı koruyun.",
             "lineLength": "Uzun kelimeler ve cümleler",
@@ -25521,6 +25555,52 @@
         "failed": "Wix'e ulaşılamadı. Daha sonra tekrar deneyin."
       }
     },
+    "bingWebmaster": {
+      "title": "Bing Webmaster Tools",
+      "description": "{brand} markasının Send to CMS ile yayına giren her sayfasını, kendi API anahtarınızla Bing Webmaster Tools'a gönderir. IndexNow olduğu gibi çalışmaya devam eder.",
+      "noBrand": "Bing Webmaster Tools'u kurmak için bir marka seçin.",
+      "on": "Açık",
+      "noDomain": "Bing Webmaster Tools'u kullanmak için Marka ayarlarına sitenizin alan adını ekleyin.",
+      "notConfigured": "Bu sunucu henüz API anahtarı saklayamıyor, bu yüzden Bing Webmaster Tools kapalı kalır.",
+      "stepVerify": "{host} adresini <link>Bing Webmaster Tools</link>'a ekleyip doğrulayın.",
+      "stepKey": "Bing Webmaster Tools'ta Settings › API access'i açıp bir API anahtarı oluşturun.",
+      "stepPaste": "Buraya yapıştırın:",
+      "keyLabel": "API anahtarı",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "keyNote": "Anahtar şifreli saklanır ve bir daha gösterilmez. Sitenizden günde kaç sayfa alacağına Bing karar verir.",
+      "saved": "Anahtar kaydedildi. Bing Webmaster Tools açık.",
+      "site": "Site",
+      "apiKey": "API anahtarı",
+      "keySaved": "{date} tarihinde kaydedildi · gizli",
+      "today": "Bugün",
+      "quotaLeft": "{count, plural, one {# sayfa} other {# sayfa}} kaldı",
+      "quotaUnknown": "Bing bugünkü sınırı paylaşmadı",
+      "onNote": "{host} üzerinde Send to CMS ile yayına giren sayfalar bir kez gönderilir. Yapay zekâ kullanmaz ve yayını hiç bekletmez.",
+      "keyRefused": "Bing bu anahtarı {date} tarihinde kabul etmeyi bıraktı. Sayfa göndermeye devam etmek için yeni bir anahtar kaydedin.",
+      "replaceKey": "Anahtarı değiştir",
+      "cancel": "Vazgeç",
+      "turnOff": "Kapat",
+      "turnOffTitle": "Bing Webmaster Tools kapatılsın mı?",
+      "turnOffDescription": "Yayına giren sayfalar artık Bing Webmaster Tools'a gönderilmez ve anahtar silinir. IndexNow değişmez.",
+      "turnedOff": "Bing Webmaster Tools kapalı.",
+      "memberOff": "Kurulmadı. Bir yönetici veya müdür açabilir.",
+      "memberOn": "Açık: {host} üzerinde yayına giren sayfalar Bing'e bir kez gönderilir.",
+      "unavailable": "Bing Webmaster Tools okunamadı. Daha sonra tekrar deneyin.",
+      "errors": {
+        "invalid_key": "Bu bir Bing API anahtarına benzemiyor. Settings › API access'ten yeniden kopyalayın.",
+        "key": "Bing bu anahtarı kabul etmedi. Settings › API access'ten yeniden kopyalayın.",
+        "site": "Siteniz bu anahtarın ait olduğu Bing Webmaster Tools hesabında doğrulanmamış. Orada doğrulayıp yeniden kaydedin.",
+        "unreachable": "Bing yanıt vermedi. Birazdan tekrar deneyin.",
+        "no_domain": "Önce Marka ayarlarına sitenizin alan adını ekleyin.",
+        "not_configured": "Bu sunucu henüz API anahtarı saklayamıyor.",
+        "forbidden": "Bing Webmaster Tools'u yalnızca yöneticiler ve müdürler kurabilir.",
+        "session": "Oturumunuz sona erdi. Yeniden giriş yapın.",
+        "workspace": "Çalışma alanınız okunamadı. Tekrar deneyin.",
+        "busy": "Çok fazla deneme. Bir dakika bekleyip tekrar deneyin.",
+        "failed": "Bu işe yaramadı. Tekrar deneyin."
+      }
+    },
     "indexnow": {
       "title": "IndexNow",
       "description": "{brand} markasına ait bir sayfa CMS'e Gönder ile yayına girdiğinde Bing, Yandex ve diğer arama motorlarına tarama için beklememeleri adına haber verir.",
@@ -25643,6 +25723,7 @@
         "framer": "CMS'e gönder, sayfaları Framer CMS koleksiyonuna taslak olarak koyar.",
         "wix": "CMS'e gönder, sayfaları sitenizin Blog'una taslak olarak koyar.",
         "indexnow": "Bir sayfa yayına girdiğinde arama motorlarına haber verir.",
+        "bing-webmaster-tools": "Yayındaki sayfaları kendi anahtarınızla Bing'e gönderir.",
         "slack": "Slack kanalında günlük Pulse ve uyarılar.",
         "hubspot": "AI yanıtlarından gelen kişiler, anlaşmalar ve gelir.",
         "warehouse-export": "Her sabah her markanın günü kendi S3 veya GCS bucket'ınızda ya da doğrudan BigQuery'de."
@@ -25705,14 +25786,12 @@
           "payload": "CMS'e taslak belge olarak gönderin.",
           "directus": "CMS'e taslak öğe olarak gönderin.",
           "hubspot-pages": "Site ve açılış sayfaları, CMS'e gönder hedefleri olarak.",
-          "bing-webmaster-tools": "Yayındaki sayfaları marka başına Bing'e gönderin.",
           "posthog": "AI Search fırsatlarının yanında ürün kullanım sinyalleri.",
           "akamai": "CDN günlüklerinizden AI botu ziyaretleri.",
           "aws-cloudfront": "CDN günlüklerinizden AI botu ziyaretleri.",
           "google-cloud-cdn": "CDN günlüklerinizden AI botu ziyaretleri.",
           "wordpress-plugin": "Sitenizin kaydettiği AI botu ziyaretleri.",
           "google-sheets": "Prompt'ları, atıfları ve fırsatları dışa aktarın.",
-          "google-docs": "Bir brief'i veya taslağı Google Docs'a gönderin.",
           "notion": "Bir brief'i veya taslağı Notion'a gönderin.",
           "zapier": "Ansvisor'ı binlerce uygulamaya bağlayın."
         }

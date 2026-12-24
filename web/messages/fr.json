@@ -24,6 +24,28 @@
       "opportunities": "Ansvisor – Opportunités de contenu"
     }
   },
+  "docs": {
+    "name": "Google Docs",
+    "description": "Votre propre compte Google, pour envoyer briefs et brouillons dans votre Drive sous forme de nouveaux Docs. Vous seul pouvez l'utiliser.",
+    "access": "Ansvisor ne voit que les Docs qu'il crée pour vous, jamais vos autres fichiers.",
+    "disconnectDescription": "Votre compte Google est retiré de vos envois vers Docs uniquement. Vos collègues gardent le leur. Vous pouvez le reconnecter à tout moment.",
+    "send": "Envoyer vers Google Docs",
+    "sending": "Envoi…",
+    "connect": "Connecter Google Docs",
+    "copyInstead": "Copier plutôt",
+    "hintConnect": "Connectez votre compte Google une fois, puis chaque envoi crée un nouveau Doc dans votre Drive. Ou copiez, puis collez dans un nouveau Google Doc.",
+    "hintConnected": "Un nouveau Doc dans votre Drive, avec les mêmes titres, listes, liens, tableaux et images que le fichier Word. Chaque envoi crée un nouveau Doc : aucun n'est écrasé.",
+    "lastSent": "Dernier envoi {date}",
+    "open": "Ouvrir",
+    "sent": "« {title} » est dans votre Drive.",
+    "openInDocs": "Ouvrir dans Google Docs",
+    "sendAgain": "Renvoyer",
+    "close": "Fermer",
+    "failed": "Impossible d'envoyer vers Google Docs. Vérifiez votre connexion Google Docs dans Paramètres › Intégrations, puis réessayez.",
+    "briefSent": "Brief envoyé vers Google Docs",
+    "briefTitle": "Brief – {title}",
+    "untitled": "Sans titre"
+  },
   "apiFailure": {
     "session": "Votre session a expiré. Reconnectez-vous.",
     "workspace": "Cette marque ne fait pas partie de votre espace de travail. Basculez vers l'une de vos marques.",
@@ -11831,7 +11853,7 @@
       },
       "readability": {
         "label": "Lisibilité",
-        "what": "Score de lisibilité dans la langue de la page : Flesch Reading Ease pour l'anglais (cible 50–70), Ateşman pour le turc (50 ou plus), Amstad, Kandel–Moles ou Fernández-Huerta pour l'allemand, le français ou l'espagnol (60 ou plus) ; pour les autres langues, d'après la longueur des phrases et des mots.",
+        "what": "Score de lisibilité dans la langue de la page : Flesch Reading Ease pour l'anglais (cible 50–70), Ateşman pour le turc et Flesch (Martins et al.) pour le portugais (50 ou plus), Amstad, Kandel–Moles, Fernández-Huerta, Gulpease ou Flesch–Douma pour l'allemand, le français, l'espagnol, l'italien ou le néerlandais (60 ou plus), Pisarek pour le polonais (9 ou moins) ; pour les autres langues, d'après la longueur des phrases et des mots.",
         "why": "Les moteurs extraient des informations de contenus que les humains peuvent lire. Les textes denses ou académiques sont moins performants ; en anglais, un texte très simple (au-dessus de 70) peut omettre les détails attendus par les lecteurs.",
         "howToFix": "En dessous de la cible : raccourcissez les phrases et utilisez des mots plus simples, environ 16 mots par phrase. Anglais au-dessus de 70 : rédigez des phrases plus complètes avec les détails attendus par les lecteurs."
       },
@@ -15974,7 +15996,11 @@
           "atesman": "Ateşman",
           "amstad": "Amstad",
           "kandelMoles": "Kandel–Moles",
-          "fernandezHuerta": "Fernández-Huerta"
+          "fernandezHuerta": "Fernández-Huerta",
+          "gulpease": "Gulpease",
+          "fleschMartins": "Flesch (Martins et al.)",
+          "fleschDouma": "Flesch–Douma",
+          "pisarek": "Pisarek"
         },
         "checks": {
           "claimsSourced": {
@@ -16027,6 +16053,7 @@
           "readingLevel": {
             "line": "Niveau de lecture : {score, number} ({formula})",
             "detail": "Visez {target} ou plus : privilégiez des mots et des phrases plus courts.",
+            "detailAtMost": "Visez {target} ou moins : privilégiez des mots et des phrases plus courts.",
             "detailBand": "Visez {min}–{max} : privilégiez des mots et des phrases plus courts.",
             "detailSimple": "Visez {min}–{max} : la page semble plus simple que ce que la plupart des lecteurs attendent. Conservez les détails qu'ils recherchent.",
             "lineLength": "Mots et phrases longs",
@@ -25484,14 +25511,12 @@
           "payload": "Envoyer au CMS en brouillons de documents.",
           "directus": "Envoyer au CMS en brouillons d'éléments.",
           "hubspot-pages": "Pages du site et pages de destination comme cibles de Envoyer au CMS.",
-          "bing-webmaster-tools": "Soumettre les pages en ligne à Bing, par marque.",
           "posthog": "Signaux d'usage produit à côté des opportunités AI Search.",
           "akamai": "Visites de robots IA issues de vos logs CDN.",
           "aws-cloudfront": "Visites de robots IA issues de vos logs CDN.",
           "google-cloud-cdn": "Visites de robots IA issues de vos logs CDN.",
           "wordpress-plugin": "Visites de robots IA consignées par votre site.",
           "google-sheets": "Exporter Prompts, citations et opportunités.",
-          "google-docs": "Envoyer un brief ou un brouillon vers Google Docs.",
           "notion": "Envoyer un brief ou un brouillon vers Notion.",
           "zapier": "Connectez Ansvisor à des milliers d'apps."
         }

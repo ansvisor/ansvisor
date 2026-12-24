@@ -52,6 +52,8 @@ const SERVER_ONLY = [
   'ads_opportunity_snapshots',
   // Ads Phase 1's ad accounts (00560): spend and keys are served by the API to the roles and plans that read them.
   'ads_accounts',
+  // A brand's Bing Webmaster Tools site and sealed API key (00694): the API only.
+  'brand_bing_webmaster',
   'brand_fact_pages',
   // Pitch projects (00677): one row per pitch started, read and written by the server.
   'brand_pitches',

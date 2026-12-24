@@ -672,6 +672,8 @@ export function EditorSidePanel({
                 blocked={briefBlocked}
                 given={yourInput?.status === 'ready' ? inputsGiven(yourInput.inputs) : null}
                 onAddInput={onAddInput}
+                brandId={draft.brandId}
+                title={title}
               />
             </div>
           )}

@@ -120,6 +120,32 @@ describe('readinessChecklist', () => {
     expect(score).toBe(Math.round((100 * 3) / 9));
   });
 
+  it('lists colors as separate items only when an item lists several colors', () => {
+    const check = (products: CatalogProductRow[]) =>
+      readinessChecklist({
+        market: 'europe',
+        catalog: [source('feed_url')],
+        merchantCenterOffered: false,
+        searchAppearance: null,
+        products: productRows(products, [], []),
+        openAi: null,
+        cheaperResellers: null,
+        amazonDrop: null,
+      }).items.find((item) => item.key === 'colorsSeparate');
+    expect(check([product('a'), product('b')])).toBeUndefined();
+    expect(
+      check([
+        product('a'),
+        product('b', { colorsInOneItem: ['Red', 'Blue'] }),
+        product('c', { colorsInOneItem: ['Black', 'White', 'Navy'] }),
+      ]),
+    ).toEqual({
+      key: 'colorsSeparate',
+      state: 'warn',
+      values: { count: 2, product: 'Product b', colors: 'Red, Blue' },
+    });
+  });
+
   it('checks the first 40 words only on products with a type, and not at all without one', () => {
     const untyped = { productType: null, category: null };
     const firstWords = (products: CatalogProductRow[]) =>
