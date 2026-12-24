@@ -12353,6 +12353,8 @@
       "platform": "Platform",
       "expected": "Expected",
       "received": "Received",
+      "caughtUp": "Caught up",
+      "caughtUpNote": "{count, plural, one {# answer} other {# answers}} the run missed were asked again and came in the same day.",
       "missing": "Missing",
       "lastAnswer": "Last answer",
       "none": "None yet",
@@ -12371,6 +12373,25 @@
         "90d": "Last 90 days",
         "all": "All time",
         "custom": "{from} – {to}"
+      },
+      "gaps": {
+        "title": "Prompts a platform keeps leaving empty",
+        "infoLabel": "About prompts a platform keeps leaving empty",
+        "info": "A prompt is listed when the same platform had no answer for it on 2 or more of the last 7 days. Ansvisor already asked it again the same day, by itself. Those days count as not tracked, never as not mentioned.",
+        "listLabel": "Prompts with repeated empty days",
+        "days": "{count, plural, one {# empty day} other {# empty days}}",
+        "reason": {
+          "failed": "platform didn't answer",
+          "no_answer": "no answer came back",
+          "wrong_location": "answered from another country"
+        },
+        "noOverviewTitle": "No AI answer shown",
+        "noOverviewInfoLabel": "About days with no AI answer shown",
+        "noOverviewInfo": "On these days the platform showed no AI answer for the prompt, such as a Google search with no AI Overview. That is a result, not an error, so it isn't asked again.",
+        "noOverviewListLabel": "Prompts with days of no AI answer shown",
+        "noOverviewDays": "{count, plural, one {# day} other {# days}} with none",
+        "showAll": "Show all",
+        "showLess": "Show less"
       }
     },
     "rivals": {

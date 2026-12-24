@@ -3,7 +3,13 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
-import type { DataHealth, DataHealthFilters, DataHealthRun } from '@/lib/data-health';
+import type {
+  DataHealth,
+  DataHealthFilters,
+  DataHealthRun,
+  RepeatGap,
+  RepeatGaps,
+} from '@/lib/data-health';
 import { DataHealthCard } from './_data-health';
 import { useBrandStore } from '@/stores/use-brand-store';
 
@@ -13,7 +19,10 @@ import { useBrandStore } from '@/stores/use-brand-store';
   }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-vi.mock('@/lib/visibility-reads', () => ({ getDataHealth: vi.fn() }));
+vi.mock('@/lib/visibility-reads', () => ({
+  getDataHealth: vi.fn(),
+  getRepeatGaps: vi.fn(async () => ({ gaps: [], noOverview: [] })),
+}));
 
 const BRAND = '11111111-1111-4111-8111-111111111111';
 const filters = { datePreset: '7d' as const, dateFrom: '', dateTo: '', region: '', topic: '' };
@@ -24,6 +33,7 @@ const health: DataHealth = {
       platform: 'chatgpt-web',
       expected: 70,
       received: 70,
+      caughtUp: 0,
       missing: 0,
       percent: 100,
       lastAnswerAt: '2026-11-28T09:00:00Z',
@@ -32,6 +42,7 @@ const health: DataHealth = {
       platform: 'google-aio',
       expected: 30,
       received: 28,
+      caughtUp: 0,
       missing: 2,
       percent: 93,
       lastAnswerAt: null,
@@ -39,6 +50,7 @@ const health: DataHealth = {
   ],
   expected: 100,
   received: 98,
+  caughtUp: 0,
   missing: 2,
   percent: 98,
   prompts: 0,
@@ -50,7 +62,11 @@ let root: Root;
 
 async function render(
   read: () => Promise<DataHealth>,
-  opts: { filters?: DataHealthFilters; run?: DataHealthRun | null } = {},
+  opts: {
+    filters?: DataHealthFilters;
+    run?: DataHealthRun | null;
+    readGaps?: () => Promise<RepeatGaps>;
+  } = {},
 ) {
   await act(async () => {
     root.render(
@@ -59,6 +75,7 @@ async function render(
           brandId={BRAND}
           filters={opts.filters ?? filters}
           read={read}
+          {...(opts.readGaps ? { readGaps: opts.readGaps } : {})}
           {...('run' in opts ? { run: opts.run } : {})}
         />
       </NextIntlClientProvider>,
@@ -90,10 +107,32 @@ describe('DataHealthCard', () => {
     const rows = [...container.querySelectorAll('tbody tr')].map((tr) =>
       [...tr.querySelectorAll('td')].map((td) => td.textContent),
     );
-    expect(rows[1].slice(1, 4)).toEqual(['30', '28(93%)', '2']);
-    expect(rows[1][4]).toBe('None yet');
+    expect(rows[1].slice(1, 5)).toEqual(['30', '28(93%)', '0', '2']);
+    expect(rows[1][5]).toBe('None yet');
     expect(text).toContain('never as not mentioned');
     expect(text).toContain('paused for a while');
+    // Nothing caught up: no note.
+    expect(container.querySelector('[data-testid="caught-up-note"]')).toBeNull();
+  });
+
+  it('shows what the same-day catch-up brought in, per platform and in one line', async () => {
+    await render(async () => ({
+      ...health,
+      rows: [
+        { ...health.rows[0], caughtUp: 139 },
+        { ...health.rows[1], caughtUp: 1 },
+      ],
+      caughtUp: 140,
+    }));
+    const rows = [...container.querySelectorAll('tbody tr')].map((tr) =>
+      [...tr.querySelectorAll('td')].map((td) => td.textContent),
+    );
+    expect(rows[0][3]).toBe('139');
+    expect(rows[1].slice(3, 5)).toEqual(['1', '2']);
+    expect(container.querySelector('thead')?.textContent).toContain('Caught up');
+    expect(container.querySelector('[data-testid="caught-up-note"]')?.textContent).toBe(
+      '140 answers the run missed were asked again and came in the same day.',
+    );
   });
 
   it('names the prompts and prompt locations behind the expected answers', async () => {
@@ -149,6 +188,7 @@ describe('DataHealthCard', () => {
       rows: [],
       expected: 0,
       received: 0,
+      caughtUp: 0,
       missing: 0,
       percent: null,
       prompts: 0,
@@ -170,6 +210,7 @@ describe('DataHealthCard', () => {
         rows: [],
         expected: 0,
         received: 0,
+        caughtUp: 0,
         missing: 0,
         percent: null,
         prompts: 0,
@@ -197,5 +238,78 @@ describe('DataHealthCard', () => {
     await act(async () => retry?.click());
     expect(read).toHaveBeenCalledTimes(2);
     expect(container.textContent).toContain('98% of expected answers received');
+  });
+
+  describe('the prompts a platform keeps leaving empty (00693)', () => {
+    const gap = (over: Partial<RepeatGap>): RepeatGap => ({
+      promptId: 'p1',
+      promptText: 'best running shoes for flat feet',
+      platform: 'gemini-web',
+      emptyDays: 3,
+      reason: 'failed',
+      noOverviewDays: 0,
+      lastDay: '2026-12-23',
+      ...over,
+    });
+
+    it('lists each prompt with its platform, empty days and why, under the table', async () => {
+      const readGaps = vi.fn(async () => ({
+        gaps: [
+          gap({}),
+          gap({ promptId: 'p2', platform: 'chatgpt-web', reason: 'no_answer', emptyDays: 2 }),
+        ],
+        noOverview: [],
+      }));
+      await render(async () => health, { readGaps });
+      const list = container.querySelector('[data-testid="repeat-gaps"]');
+      expect(list?.textContent).toContain('Prompts a platform keeps leaving empty');
+      expect(list?.textContent).toContain('best running shoes for flat feet');
+      expect(list?.textContent).toContain("Gemini · 3 empty days · platform didn't answer");
+      expect(list?.textContent).toContain('2 empty days · no answer came back');
+      // The explanation sits behind the (i), named for screen readers.
+      expect(
+        list?.querySelector('[aria-label="About prompts a platform keeps leaving empty"]'),
+      ).not.toBeNull();
+      expect(container.querySelector('[data-testid="no-overview-days"]')).toBeNull();
+    });
+
+    it('lists days with no AI Overview apart, as a result', async () => {
+      await render(async () => health, {
+        readGaps: async () => ({
+          gaps: [],
+          noOverview: [
+            gap({ platform: 'google-aio', emptyDays: 0, reason: null, noOverviewDays: 4 }),
+          ],
+        }),
+      });
+      expect(container.querySelector('[data-testid="repeat-gaps"]')).toBeNull();
+      const list = container.querySelector('[data-testid="no-overview-days"]');
+      expect(list?.textContent).toContain('No AI answer shown');
+      expect(list?.textContent).toContain('4 days with none');
+    });
+
+    it('shows five, and the rest on Show all', async () => {
+      const many = Array.from({ length: 7 }, (_, i) =>
+        gap({ promptId: `p${i}`, promptText: `prompt ${i}` }),
+      );
+      await render(async () => health, { readGaps: async () => ({ gaps: many, noOverview: [] }) });
+      const rows = () => container.querySelectorAll('[data-testid="repeat-gaps"] li').length;
+      expect(rows()).toBe(5);
+      const showAll = [...container.querySelectorAll('button')].find(
+        (b) => b.textContent === 'Show all',
+      );
+      await act(async () => showAll?.click());
+      expect(rows()).toBe(7);
+    });
+
+    it('shows nothing more when its read fails: the table stays', async () => {
+      await render(async () => health, {
+        readGaps: async () => {
+          throw new Error('down');
+        },
+      });
+      expect(container.textContent).toContain('98% of expected answers received');
+      expect(container.querySelector('[data-testid="repeat-gaps"]')).toBeNull();
+    });
   });
 });

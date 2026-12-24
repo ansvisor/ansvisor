@@ -11116,12 +11116,35 @@ export type Database = {
           p_topic_id?: string
         }
         Returns: {
+          caught_up: number
           expected: number
           last_answer_at: string | null
           platform: string
           prompt_locations: number
           prompts: number
           received: number
+        }[]
+      }
+      brand_repeat_gaps: {
+        Args: {
+          p_brand_id: string
+          p_days?: number
+          p_intents?: string[]
+          p_known_cities?: string[]
+          p_limit?: number
+          p_min_days?: number
+          p_platform_models?: Json
+          p_region?: string
+          p_topic_id?: string
+        }
+        Returns: {
+          empty_days: number
+          last_day: string
+          no_overview_days: number
+          platform: string
+          prompt_id: string
+          prompt_text: string
+          reason: string
         }[]
       }
       brand_survey_answers: {
