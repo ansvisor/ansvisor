@@ -1,0 +1,33 @@
+---
+title: "Screaming Frog"
+description: "Run Site Audit's deterministic AI readiness checks across a whole Screaming Frog crawl."
+---
+
+The Ansvisor pack for the [Screaming Frog SEO Spider](https://www.screamingfrog.co.uk/seo-spider/) runs 28 of Site Audit's checks on every page of a crawl, with the same thresholds and the same pass, warn and fail verdicts. You can then filter a whole site for pages missing structured data, an H1, alt text, Open Graph tags and more, in the tool you already crawl with.
+
+The pack is free, lives in the repo at [`integrations/screaming-frog`](https://github.com/ansvisor/ansvisor/tree/main/integrations/screaming-frog) and runs entirely inside Screaming Frog: it calls no AI model and sends nothing to Ansvisor.
+
+## What's in it
+
+- **A Custom JavaScript snippet**, [`ansvisor-ai-readiness.js`](https://github.com/ansvisor/ansvisor/blob/main/integrations/screaming-frog/ansvisor-ai-readiness.js), that returns one value per check, such as `h1-quality: warn (2 H1, first 5 chars)`.
+- **Custom Extraction rules** (XPath and regex) for a text-only crawl. They give raw counts, such as the number of H2s or of JSON-LD blocks, and the README says how Site Audit's rule reads each one.
+
+## Add the snippet
+
+1. In Screaming Frog, set **Configuration › Spider › Rendering** to **JavaScript**.
+2. Open **Configuration › Custom › Custom JavaScript**, click **Add**, and set the type to **Extraction**.
+3. Paste the whole snippet as its code, name it `Ansvisor`, and click **OK**.
+4. Crawl. The values are in the **Custom JavaScript** tab: filter a column for `fail` to list the pages that need work.
+
+To return fewer columns, list the checks you want in `ONLY` at the top of the snippet.
+
+## What it covers
+
+The snippet covers structure (headings, JSON-LD, FAQ schema, title, lists, tables, alt text, Open Graph, internal links), authority (outbound links, numbers, quotations, author byline, date markup, freshness), content (length, YouTube embeds), trust (HTTPS, canonical, viewport, Twitter card, meta description) and E-E-A-T (privacy and terms links, contact details). Page weight, hreflang and content added by JavaScript are read from Screaming Frog's own tabs.
+
+The [README](https://github.com/ansvisor/ansvisor/tree/main/integrations/screaming-frog) lists every signal, how it maps to Site Audit's rule and why the rest are left out.
+
+## How it differs from Site Audit
+
+- The snippet reads the page after JavaScript runs; Site Audit reads the HTML as fetched, as most AI crawlers do. Pages that build their content with JavaScript can pass in the snippet and fail in Site Audit.
+- The 13 signals judged by Ansvisor's AI model, the Wikidata lookup, robots.txt, llms.txt and the live fetch as each AI bot are not in the pack. Run [Site Audit](/guides/site-audit) for those.
