@@ -5,7 +5,7 @@ keywords: [query fan-out, words ai adds, added words, kept words, dropped words,
 synonyms: [sub-queries, background searches, AI search queries, what the AI searched, not shared, about query fan-out]
 plan: all
 updated: 2026-12-24
-last_checked: 2026-12-21
+last_checked: 2026-12-24
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -74,4 +74,4 @@ Each search you track uses one of your plan's prompt locations; a line under the
 
 ## Pick the date range
 
-The tab uses the **Prompts** page's date range: 24h, 7d, 30d, 90d or custom. It opens on 7d, because one day of answers holds few searches; a range you picked on another tab carries over. The tab has no **Location** filter: it shows the searches from every location you track.
+The tab uses the **Prompts** page's date range: 24h, 7d, 30d, 90d or custom, at the top of the tab's table, beside its views. It opens on 7d, because one day of answers holds few searches; a range you picked on another tab carries over. The tab has no **Location** filter: it shows the searches from every location you track.

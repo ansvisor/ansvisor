@@ -18896,6 +18896,14 @@
     },
     "title": "Prompt Hacimleri",
     "showFullText": "Tam metni göster",
+    "focusMode": {
+      "enter": "Odak modu",
+      "enterHint": "Yalnızca tablo, tüm pencerede",
+      "exit": "Çık",
+      "exitLabel": "Odak modundan çık",
+      "exitHint": "Menüyü ve sayfa başlığını yeniden göster",
+      "escKey": "Esc"
+    },
     "description": "AI platformlarındaki sorgu hacimlerini ve trendleri keşfedin.",
     "volumesFailed": {
       "title": "Hacim verileri yüklenemedi.",

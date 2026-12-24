@@ -54,6 +54,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CollapsedSearch } from '@/components/ui/collapsed-search';
+import { FocusModeButton } from '@/components/prompts/focus-mode-button';
+import { useFocusWide, useTableFocus } from '@/lib/prompts/table-focus';
 import { Label } from '@/components/ui/label';
 import {
   Table,
@@ -2239,9 +2241,34 @@ export default function PromptsPage() {
     action: tActions('trackPrompts'),
   });
 
-  // The period beside the tabs: on Tracked, Topics and Query Fan-out, the
-  // tabs whose figures are read over it.
+  // The period, on Tracked, Topics and Query Fan-out, the tabs whose figures
+  // are read over it: in each tab's own card, by its views (owner, 24 Dec
+  // 2026), so it stays in sight in focus mode. Not on Suggestions, which
+  // aren't read over a period.
   const showsRange = tab === 'topics' || tab === 'fanout' || (tab === 'all' && view === 'tracked');
+  const dateRange = showsRange ? (
+    // Its own group, so a custom range's From and To (labelled above) keep
+    // their room, the buttons level with their fields.
+    <div className="flex shrink-0 items-end gap-2" data-date-range>
+      <DateRangeFilter
+        value={rangePreset}
+        presets={PROMPT_RANGE_PRESETS}
+        onChange={setRangePreset}
+        from={customFrom}
+        to={customTo}
+        onFromChange={setCustomFrom}
+        onToChange={setCustomTo}
+        labelHidden
+      />
+    </div>
+  ) : null;
+
+  // Focus mode (owner, 24 Dec 2026): on Tracked, from md up, the menu and
+  // this header step aside and the table's card fills the window. Kept in
+  // this browser; the other tabs and a phone show the page as it is.
+  const [focusChosen, setFocusChosen] = useTableFocus();
+  const focusWide = useFocusWide();
+  const focus = focusChosen && focusWide && tab === 'all' && view === 'tracked';
 
   // The export carries the volumes: it waits for them, as the table's cells do.
   const promptCount = server ? server.summary.promptCount : allPrompts.length;
@@ -2468,22 +2495,26 @@ export default function PromptsPage() {
           under it (owner, 23 Dec 2026): the Tracked tab counts the prompts, the
           table's status line warns near the plan's limit, so the table starts higher.
           The meter keeps its room on every tab, read or not, so the row never moves. */}
-      <HeaderWithAiUsage reserveMeter>
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight">{tHeader('title')}</h1>
-          <PromptsInfo brandId={activeBrandId} />
-        </div>
-      </HeaderWithAiUsage>
+      {!focus && (
+        <HeaderWithAiUsage reserveMeter>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight">{tHeader('title')}</h1>
+            <PromptsInfo brandId={activeBrandId} />
+          </div>
+        </HeaderWithAiUsage>
+      )}
 
       <div className="flex flex-col gap-2">
-        {/* One row (the owner's mockup, 2026-11-30): the five tabs on the left;
-            on the right the period, then the tab's actions. The range governs
-            Tracked, Topics and Query Fan-out. It is left off Suggestions and
-            Volumes: suggestions aren't read over a period, and Volumes shows
-            keyword volume estimates, which carry no date dimension, so a range
-            there would be a control that changes nothing. Location, which
-            only the table reads, is in the table's own filter row. */}
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        {/* One row (the owner's mockup, 2026-11-30): the tabs on the left, the
+            tab's actions on the right. The period moved into each tab's card
+            (dateRange); Location, which only the table reads, is in the
+            table's own filter row. Hidden in focus mode, with the title. */}
+        <div
+          className={cn(
+            'flex flex-wrap items-end justify-between gap-x-4 gap-y-2',
+            focus && 'hidden',
+          )}
+        >
           <div data-tour="prompts" className="min-w-0 max-w-full">
             <PromptsTabs
               current={sectionFor(tab, view).slug}
@@ -2496,24 +2527,6 @@ export default function PromptsPage() {
             />
           </div>
           <div className="ms-auto flex flex-wrap items-end justify-end gap-x-1 gap-y-2">
-            {showsRange && (
-              // Its own group, so a custom range's From and To keep their room.
-              <div className="flex flex-wrap items-end gap-3">
-                <DateRangeFilter
-                  value={rangePreset}
-                  presets={PROMPT_RANGE_PRESETS}
-                  onChange={setRangePreset}
-                  from={customFrom}
-                  to={customTo}
-                  onFromChange={setCustomFrom}
-                  onToChange={setCustomTo}
-                  labelHidden
-                />
-              </div>
-            )}
-            {showsRange && (tab === 'all' || tab === 'topics' || tab === 'fanout') && (
-              <span aria-hidden className="mx-2 mb-1.5 h-5 w-px bg-border" />
-            )}
             {/* A tab's own buttons, portalled in (Topics). `contents` keeps
                 them in this row's flex and gap. */}
             <div ref={setHeaderActions} className="contents" />
@@ -2564,7 +2577,7 @@ export default function PromptsPage() {
         </div>
 
         {/* ─── All Prompts tab ─────────────────────────────────────────── */}
-        <TabPanel open={tab === 'all'} className="mt-4 space-y-4">
+        <TabPanel open={tab === 'all'} className={cn('space-y-4', !focus && 'mt-4')}>
           {view === 'suggestions' ? (
             activeBrandId && (
               <>
@@ -2588,7 +2601,7 @@ export default function PromptsPage() {
             )
           ) : (
             <>
-              {usageOpen && (
+              {usageOpen && !focus && (
                 <PromptUsageCards
                   state={usageState}
                   brandName={activeBrand?.name}
@@ -2599,7 +2612,7 @@ export default function PromptsPage() {
                   onHide={() => setUsageOpen(false)}
                 />
               )}
-              {!loading && waitingFirst && (
+              {!loading && waitingFirst && !focus && (
                 <WaitingBanner
                   prompts={notablePrompts}
                   quota={locationQuota}
@@ -2608,10 +2621,10 @@ export default function PromptsPage() {
                   addMore={canSwap && locationQuota?.planId === 'growth'}
                 />
               )}
-              {firstRun && promptCount > 0 && (
+              {firstRun && promptCount > 0 && !focus && (
                 <FirstRunEmptyState run={firstRun} live platforms={firstRunPlatforms} />
               )}
-              {newAnswersPlatforms && (
+              {newAnswersPlatforms && !focus && (
                 <FirstRunEmptyState
                   run={{
                     queued: false,
@@ -2623,7 +2636,7 @@ export default function PromptsPage() {
                   platforms={newAnswersPlatforms}
                 />
               )}
-              {!firstRun && shownFirstResults && shownFirstResults.answers > 0 && (
+              {!firstRun && shownFirstResults && shownFirstResults.answers > 0 && !focus && (
                 <FirstResultsLine
                   results={shownFirstResults}
                   showing={onlyPromptIds !== null}
@@ -2632,6 +2645,9 @@ export default function PromptsPage() {
                 />
               )}
               <AllPromptsTab
+                dateRange={dateRange}
+                focus={focus}
+                onFocusChange={setFocusChosen}
                 exportRows={currentPromptRows}
                 suggestionCount={listCounts.suggestions}
                 onSuggestPrompts={() => showSection('all', 'suggestions')}
@@ -2753,6 +2769,7 @@ export default function PromptsPage() {
           {tab === 'topics' && (
             <TopicsTab
               actionsSlot={headerActions}
+              dateRange={dateRange}
               range={range}
               rangePreset={rangePreset}
               customFrom={customFrom}
@@ -2771,6 +2788,7 @@ export default function PromptsPage() {
           {activeBrandId && (
             <QueryFanoutTab
               brandId={activeBrandId}
+              dateRange={dateRange}
               range={range}
               rangeLabel={rangeLabel}
               onTracked={reloadAfterChange}
@@ -3304,6 +3322,21 @@ const WORK_FILTER_LABELS: Record<string, string> = {
 };
 
 /**
+ * The table's card in focus mode (owner, 24 Dec 2026): it is the main column
+ * (100cqh: the column is a size container then, globals.css), with no frame.
+ * Its body takes what the toolbar leaves; the table scrolls in it, its header
+ * row pinned, the pager under it. Rows are compact, so more show at a
+ * glance: the prompt on one line, its whole text on hover.
+ */
+const FOCUS_CARD_CLASSES = [
+  'h-[100cqh] gap-0 rounded-none pb-0 ring-0',
+  '[&>[data-slot=card-content]]:flex [&>[data-slot=card-content]]:min-h-0 [&>[data-slot=card-content]]:flex-1 [&>[data-slot=card-content]]:flex-col [&>[data-slot=card-content]]:overflow-auto',
+  '[&_[data-slot=table-frame]]:min-h-0 [&_[data-slot=table-frame]]:flex-1',
+  '[&_[data-slot=table-container]]:h-full [&_[data-slot=table-container]]:max-h-none',
+  '[&_tbody_td]:py-1 [&_[data-prompt-text]]:max-w-[28rem] [&_[data-prompt-text]]:truncate',
+].join(' ');
+
+/**
  * The prompt cell's text: the link keeps its navigation. Full text (the
  * default) wraps it onto as many lines as it needs, so it reads without a
  * hover; Compact cuts it at two lines. When the cell cuts the text a "Show
@@ -3342,6 +3375,9 @@ function PromptCellText({
 }
 
 function AllPromptsTab({
+  dateRange = null,
+  focus = false,
+  onFocusChange,
   exportRows,
   loading,
   failed,
@@ -3385,6 +3421,15 @@ function AllPromptsTab({
   server = null,
   tableQueryRef,
 }: {
+  /** The page's period (24h … Custom), by the views (owner, 24 Dec 2026). */
+  dateRange?: React.ReactNode;
+  /**
+   * Focus mode: the card is the page, edge to edge, and only the table
+   * scrolls, its rows compact (owner, 24 Dec 2026). The page hides the rest.
+   */
+  focus?: boolean;
+  /** The focus mode switch by the search button; none, no switch. */
+  onFocusChange?: (on: boolean) => void;
   /** Set to the rows the table shows after its filters, for the exports. */
   exportRows: React.RefObject<Prompt[] | null>;
   /** Suggestions waiting on the Suggestions tab, for the Suggest prompts button; null until read. */
@@ -4675,6 +4720,58 @@ function AllPromptsTab({
     improvingSeed,
   );
 
+  // The toolbar's first line: the views, the period, focus mode and the
+  // search. It stays while the rows load or fail to (the card's other
+  // states), so a range just picked, or focus mode, never blinks away.
+  const toolbarViews = (
+    <div className="flex min-w-0 items-center gap-2" data-toolbar-views>
+      <div
+        role="group"
+        aria-label={tLocations('view')}
+        // Bigger, with an icon each, on a muted track (owner, 22 Dec 2026).
+        className="inline-flex shrink-0 gap-0.5 rounded-full bg-muted p-[3px] dark:bg-muted/40"
+      >
+        {PROMPT_LAYOUTS.map((l) => {
+          const Icon = LAYOUT_ICONS[l];
+          return (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={layout === l}
+              onClick={() => changeLayout(l)}
+              // Read ahead, so the Locations view opens on its data.
+              onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
+              onFocus={l === 'locations' ? prefetchLocations : undefined}
+              className={cn(
+                'inline-flex h-[34px] items-center gap-1.5 rounded-full px-4 text-sm transition-colors',
+                layout === l ? SEGMENT_ON + ' font-semibold' : SEGMENT_OFF,
+              )}
+            >
+              <Icon className="h-4 w-4" aria-hidden />
+              {l === 'board' ? tBoard('layout') : tLocations(l)}
+            </button>
+          );
+        })}
+      </div>
+      {dateRange}
+      {/* A small search button at the right that opens the field (owner,
+          22 Dec 2026), with focus mode's switch just before it. */}
+      <div data-search className="ms-auto flex min-w-0 shrink items-center justify-end gap-1.5">
+        {onFocusChange && <FocusModeButton on={focus} onChange={onFocusChange} />}
+        <CollapsedSearch
+          label={tCommon('searchPromptsLabel')}
+          closeLabel={tCommon('closeSearch')}
+          placeholder={tCommon('searchPrompts')}
+          value={search}
+          onChange={setSearch}
+        />
+      </div>
+    </div>
+  );
+  // The card in focus mode, in every state, so the menu doesn't come back
+  // for a moment while the rows reload.
+  const focusCard = focus ? { 'data-table-focus': true, className: FOCUS_CARD_CLASSES } : {};
+
   // Sorted by volume, the rows wait for the volumes rather than move when they come.
   const state = promptsTableState({
     loading:
@@ -4687,15 +4784,19 @@ function AllPromptsTab({
   });
   if (state === 'loading') {
     return (
-      <div className="flex items-center justify-center py-10">
-        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-      </div>
+      <Card data-tour="positions" {...focusCard}>
+        <CardHeader className="gap-2 pb-2">{toolbarViews}</CardHeader>
+        <CardContent className="flex items-center justify-center py-10">
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        </CardContent>
+      </Card>
     );
   }
 
   if (state === 'failed') {
     return (
-      <Card>
+      <Card data-tour="positions" {...focusCard}>
+        <CardHeader className="gap-2 pb-2">{toolbarViews}</CardHeader>
         <CardContent className="py-14 text-center text-sm">
           <AlertCircle className="mx-auto h-9 w-9 text-destructive/60" />
           <p className="mt-2 font-medium">{tPrompts('loadError')}</p>
@@ -4998,9 +5099,17 @@ function AllPromptsTab({
     // toolbar instead of behind it (23 Dec 2026).
     <Card
       data-tour="positions"
-      data-toolbar-stuck={toolbarStuck || undefined}
+      data-toolbar-stuck={(!focus && toolbarStuck) || undefined}
+      // The page's shell reads it (globals.css): the menu steps aside, the
+      // main column loses its padding and its scroll.
+      data-table-focus={focus || undefined}
       style={{ '--toolbar-h': `${toolbarHeight}px` } as CSSProperties}
-      className="overflow-clip pt-0 md:[&_[data-slot=table-container]]:max-h-[calc(100dvh_-_var(--toolbar-h,0px)_-_8rem)] [&>[data-slot=card-header]]:bg-card [&>[data-slot=card-header]]:pt-4 md:[&>[data-slot=card-header]]:sticky md:[&>[data-slot=card-header]]:top-0 md:[&>[data-slot=card-header]]:z-20 md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:rounded-none md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.18)] dark:md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.6)]"
+      className={cn(
+        'overflow-clip pt-0 [&>[data-slot=card-header]]:bg-card [&>[data-slot=card-header]]:pt-4',
+        focus
+          ? FOCUS_CARD_CLASSES
+          : 'md:[&_[data-slot=table-container]]:max-h-[calc(100dvh_-_var(--toolbar-h,0px)_-_8rem)] md:[&>[data-slot=card-header]]:sticky md:[&>[data-slot=card-header]]:top-0 md:[&>[data-slot=card-header]]:z-20 md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:rounded-none md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.18)] dark:md:data-[toolbar-stuck]:[&>[data-slot=card-header]]:shadow-[0_6px_12px_-8px_rgb(0_0_0/0.6)]',
+      )}
     >
       {/* Out of the card's flow (no extra gap): only marks where the header starts. */}
       <div ref={toolbarMarker} aria-hidden data-toolbar-marker className="absolute h-px w-px" />
@@ -5014,46 +5123,7 @@ function AllPromptsTab({
         {/* min-w-0: at 1024px the row shrinks inside the card instead of
             pushing Suggest prompts past its edge. */}
         <div className="flex min-w-0 flex-col gap-2" data-filter-row>
-          <div className="flex min-w-0 items-center gap-2" data-toolbar-views>
-            <div
-              role="group"
-              aria-label={tLocations('view')}
-              // Bigger, with an icon each, on a muted track (owner, 22 Dec 2026).
-              className="inline-flex shrink-0 gap-0.5 rounded-full bg-muted p-[3px] dark:bg-muted/40"
-            >
-              {PROMPT_LAYOUTS.map((l) => {
-                const Icon = LAYOUT_ICONS[l];
-                return (
-                  <button
-                    key={l}
-                    type="button"
-                    aria-pressed={layout === l}
-                    onClick={() => changeLayout(l)}
-                    // Read ahead, so the Locations view opens on its data.
-                    onPointerEnter={l === 'locations' ? prefetchLocations : undefined}
-                    onFocus={l === 'locations' ? prefetchLocations : undefined}
-                    className={cn(
-                      'inline-flex h-[34px] items-center gap-1.5 rounded-full px-4 text-sm transition-colors',
-                      layout === l ? SEGMENT_ON + ' font-semibold' : SEGMENT_OFF,
-                    )}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden />
-                    {l === 'board' ? tBoard('layout') : tLocations(l)}
-                  </button>
-                );
-              })}
-            </div>
-            {/* A small search button at the right that opens the field (owner, 22 Dec 2026). */}
-            <div data-search className="ms-auto flex min-w-0 shrink justify-end">
-              <CollapsedSearch
-                label={tCommon('searchPromptsLabel')}
-                closeLabel={tCommon('closeSearch')}
-                placeholder={tCommon('searchPrompts')}
-                value={search}
-                onChange={setSearch}
-              />
-            </div>
-          </div>
+          {toolbarViews}
           <div className="flex min-w-0 items-center gap-1.5" data-toolbar-filters>
             {layout === 'table' && (
               <ColumnsPanel

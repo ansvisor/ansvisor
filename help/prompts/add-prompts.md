@@ -4,8 +4,8 @@ route: /dashboard/prompts/tracked
 keywords: [prompt library, from the library, industry prompts, ready-made prompts, pick platforms, which platforms, every add asks, platform window, track on, bulk import platforms, drop a platform, add prompt, bulk import, csv import, paste prompts, prompt tags, track prompts, new prompt, generate by topic, track now]
 synonyms: [add a question, add queries, track a search]
 plan: all
-updated: 2026-12-23
-last_checked: 2026-12-22
+updated: 2026-12-24
+last_checked: 2026-12-24
 owner: Cihan
 app_version: 0.4.0
 approved: true
@@ -37,7 +37,7 @@ Above **Import**, **Track on** shows every platform your plan includes, each pic
 
 ## Add from suggestions
 
-Switch the list to **Suggestions**, beside the date range. Add one suggestion with its **+** button, or every listed one with **Track All**. Click the pencil beside a suggestion to edit its words first.
+Switch the list to **Suggestions**, beside **Tracked**. Add one suggestion with its **+** button, or every listed one with **Track All**. Click the pencil beside a suggestion to edit its words first.
 
 To get prompts for chosen topics, click **By topic**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**.
 

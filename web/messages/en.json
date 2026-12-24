@@ -18752,6 +18752,14 @@
     },
     "title": "Prompt Volumes",
     "showFullText": "Show full text",
+    "focusMode": {
+      "enter": "Focus mode",
+      "enterHint": "Only the table, in the whole window",
+      "exit": "Exit",
+      "exitLabel": "Exit focus mode",
+      "exitHint": "Show the menu and the page header again",
+      "escKey": "Esc"
+    },
     "description": "Discover query volumes and trends across AI platforms.",
     "volumesFailed": {
       "title": "Volume data couldn't be loaded.",
