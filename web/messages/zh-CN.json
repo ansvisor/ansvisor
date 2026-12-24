@@ -656,6 +656,11 @@
       "brandIntro": "了解各大 AI 平台如何评价您。请先在下方输入您的品牌。",
       "descriptionPlaceholder": "简短的描述有助于我们生成更好的建议。",
       "customTopicPlaceholder": "添加自定义主题...",
+      "customTopicLabel": "自定义主题",
+      "addTopic": "添加主题",
+      "competitorNameLabel": "竞争对手名称",
+      "competitorDomainLabel": "竞争对手网站",
+      "removeCompetitor": "移除 {name}",
       "stateHelp": "将 AI 回答本地化至该州/省。留空则显示全国范围的结果。",
       "languageHelp": "提问提示词所用的语言。请选择您的客户使用 AI 时的语言。",
       "settingUp": "正在设置...",
@@ -718,7 +723,11 @@
       "clear": "全部取消",
       "selectAllRoom": "“全选”最多勾选 {room} 个 Prompt，即您套餐的剩余额度。",
       "selectTopic": "全选：{topic}",
-      "clearTopic": "全部取消：{topic}"
+      "clearTopic": "全部取消：{topic}",
+      "topicActions": "{topic} 的选项",
+      "newPromptLabel": "{topic} 中的新提示词",
+      "addPrompt": "添加提示词",
+      "clearNewPrompt": "清除新提示词"
     },
     "competitors": {
       "continue": "包含 {count, plural, other {# 个竞争对手}}并继续",
@@ -17258,9 +17267,12 @@
       "keyEventsNone": "{range} 内无",
       "see30d": "查看 30 天",
       "googleClicks": "Google 点击次数",
-      "googleClicksTip": "来自 Google Search Console 的 Google 搜索点击量。Google 的数据报告会有约两天的延迟，因此 24 小时和 7 天范围显示的是其最新报告日期的数据。Google 未公开的隐匿搜索不包含在内，因此总数可能会略低于 Search Console 中的数据。",
+      "googleClicksTip": "来自 Google 搜索的点击，数据来自 Google Search Console，包含所有搜索。24 小时范围显示 Google 最近 24 小时的数据，7 天范围显示最近几天的数据，与 Search Console 自身报告一致。Google 仍在统计最近的小时和日期，因此这些数据显示为暂定，可能还会增加；在 Google 的数据最终确定之前，每三小时更新一次。",
       "latestDay": "{days} · 最新报告日期",
       "latestDays": "{days} · 最新报告日期范围",
+      "latestDayProvisional": "{days} · 暂定",
+      "latestDaysProvisional": "{days} · 最新日期，部分暂定",
+      "latestHours": "过去 24 小时 · 暂定",
       "clicksPrevious": "上个周期为 {previous, number}",
       "allTime": "历史累计",
       "noRangeData": "此范围内暂无数据",
@@ -19306,13 +19318,6 @@
     },
     "header": {
       "title": "Prompts",
-      "summary": {
-        "tracked": "{count, plural, other {已跟踪 # 个}}",
-        "pausedBrand": "{count, plural, other {# 个 Prompt}} · 追踪已暂停",
-        "locationsLeft": "{count, plural, =0 {套餐已无剩余名额} other {套餐还剩 # 个名额}}",
-        "locationsLeftLabel": "套餐剩余名额",
-        "locationsLeftTip": "您的套餐还能监测多少个 Prompt。每个 Prompt 按其监测的每个位置各计一次。已暂停的 Prompt 不计入。"
-      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "查询 fan-out",
@@ -23317,7 +23322,10 @@
           "scim_token_revoked": "撤销了 SCIM 令牌",
           "member_team_changed": "更改了成员的团队",
           "scim_group_mapped": "将一个 SCIM 群组映射到 {role}",
-          "scim_group_unmapped": "停止使用一个 SCIM 群组"
+          "scim_group_unmapped": "停止使用一个 SCIM 群组",
+          "google_workspace_connected": "连接了 Google Workspace",
+          "google_workspace_disconnected": "断开了 Google Workspace",
+          "google_workspace_removals_confirmed": "{count, plural, other {确认从 Google Workspace 移除 # 人}}"
         },
         "brand": {
           "created": "创建了一个品牌",
@@ -25591,7 +25599,8 @@
         "ssoText": "SCIM 添加的人员之后会通过贵公司登录。请在登录与安全中请我们为您连接。",
         "openSso": "打开登录与安全",
         "token": "创建 SCIM 令牌",
-        "groups": "将群组映射到团队和角色"
+        "groups": "将群组映射到团队和角色",
+        "tokenOrGoogle": "创建 SCIM 令牌，或连接 Google Workspace"
       },
       "connection": "连接",
       "active": "已启用",
@@ -25632,7 +25641,8 @@
       "errors": {
         "plan": "SCIM 包含在 Enterprise 套餐中。",
         "no_sso": "请先连接公司账号登录。",
-        "failed": "无法更改 SCIM 令牌。请重试。"
+        "failed": "无法更改 SCIM 令牌。请重试。",
+        "google_connected": "请先断开 Google Workspace：一个工作区只能有一个来源。"
       },
       "groups": {
         "title": "群组",
@@ -25713,7 +25723,10 @@
           "group_members_added": "已添加群组成员",
           "group_members_removed": "已移除群组成员",
           "access_changed": "已设置团队和角色",
-          "other": "其他"
+          "other": "其他",
+          "sync_finished": "同步完成",
+          "sync_failed": "同步已停止",
+          "sync_paused": "同步等待中"
         },
         "results": {
           "removed": "已移除访问权限，保留历史",
@@ -25721,12 +25734,137 @@
           "token": "尾号 …{lastFour}",
           "access": "{role} · {team}",
           "accessNoTeam": "{role} · 无团队",
-          "done": "完成"
+          "done": "完成",
+          "sync": "新增 {added} · 移除 {removed} · 变更 {changed}"
         },
         "reasons": {
           "other_domain": "邮箱不在你的公司登录域名内",
           "last_admin": "作为工作区最后一位 Admin 保留",
-          "other": "未执行"
+          "other": "未执行",
+          "many_removals": "将移除大量人员：等待 Admin 确认",
+          "not_authorized": "Google 拒绝了请求：请检查管理员角色",
+          "not_configured": "此安装尚未设置",
+          "rate_limited": "Google 当时繁忙",
+          "unreachable": "无法连接 Google",
+          "no_sso": "公司账号登录未连接",
+          "too_many": "所选群组超过 5,000 人"
+        }
+      },
+      "leadGoogle": "当有人在 Okta、Microsoft Entra ID 或 Google Workspace 中加入或离开时，其 Ansvisor 访问权限会随之变化。群组可以设置团队和角色。",
+      "google": {
+        "title": "Google Workspace",
+        "notSetUp": "未设置",
+        "copied": "已复制",
+        "copyFailed": "无法复制。请选中后自行复制。",
+        "copyAccount": "复制服务账号",
+        "cancel": "取消",
+        "more": "更多",
+        "syncNow": "立即同步",
+        "disconnect": "断开连接",
+        "disconnected": "已断开 Google Workspace",
+        "connected": "{count, plural, other {已连接：Ansvisor 可以读取 # 个群组。接下来，请勾选可使用 Ansvisor 的群组。}}",
+        "synced": "已同步：新增 {added}，移除 {removed}，变更 {changed}",
+        "source": {
+          "title": "人员来源",
+          "scim": "Okta 或 Microsoft Entra ID",
+          "scimText": "你的身份提供商会通过 SCIM，在变更发生时即时发送给 Ansvisor。",
+          "scimButton": "创建令牌",
+          "google": "Google Workspace",
+          "googleText": "Ansvisor 每小时从你的 Google 目录读取所选群组。只读。",
+          "googleButton": "连接",
+          "one": "每个工作区只能有一个来源，这样两个目录就不会更改同一批人。"
+        },
+        "connect": {
+          "title": "连接 Google Workspace",
+          "description": "由超级管理员在 Google 管理控制台中一次性完成。Ansvisor 只获得用户和群组的只读权限，不会拿到你的任何密码或密钥。",
+          "step1": "创建只读管理员角色",
+          "step1Text": "在 <link>Account › Admin roles</link> 中创建名为“Ansvisor directory reader”的角色。在 Admin API privileges 下，只勾选 <b>Users › Read</b> 和 <b>Groups › Read</b>。",
+          "step2": "分配给 Ansvisor 的服务账号",
+          "step2Text": "打开该角色，选择 <b>Assign service accounts</b>，并粘贴：",
+          "step3": "粘贴你的客户 ID",
+          "step3Text": "可在 <link>Account › Account settings</link> 中找到，形如 C01ab2cd3。",
+          "customerId": "客户 ID",
+          "takeBack": "如需随时收回访问权限，请在 Google 中从该服务账号上移除此角色。",
+          "submit": "检查并继续"
+        },
+        "status": {
+          "ok": "已连接",
+          "pending": "选择群组",
+          "failed": "同步已停止",
+          "paused": "等待你操作"
+        },
+        "when": {
+          "pending": "已连接。尚未同步任何内容。",
+          "ok": "同步于 {time}",
+          "lastGood": "上次成功同步：{time}",
+          "never": "尚未同步"
+        },
+        "facts": {
+          "customerId": "客户 ID",
+          "people": "来自 Google 的人员",
+          "connected": "连接时间",
+          "connectedBy": "{date}，由 {name} 连接"
+        },
+        "removed": "当有人在 Google 中被停用、删除或离开你的群组时",
+        "removedText": "其访问权限会在下次同步时结束。其工作、评论和历史记录会保留。",
+        "removeAccess": "移除访问权限",
+        "failed": {
+          "title": "Ansvisor 无法读取你的 Google 目录",
+          "not_authorized": "Google 拒绝了请求。Ansvisor 服务账号的管理员角色可能已被移除。",
+          "no_sso": "公司账号登录已不再连接。",
+          "other": "Google 的响应不符合预期。",
+          "nothingChanged": "没有任何人被添加或移除：在恢复正常之前，人员保持不变。",
+          "checkSetup": "检查设置",
+          "retry": "重试"
+        },
+        "paused": {
+          "title": "{count, plural, other {一次同步想要移除 # 人}}",
+          "text": "人数比平时多，因此在等你确认。请检查是否有人在 Google 中误清空或移动了群组。",
+          "confirm": "移除 {count} 人",
+          "keep": "在你确认之前，不会添加或移除任何人，每小时的同步也会一直等待。"
+        },
+        "disconnectDialog": {
+          "title": "断开 Google Workspace？",
+          "description": "Ansvisor 将不再读取你的 Google 目录。",
+          "keep": "{count, plural, other {来自 Google 的 # 人会保留其访问权限、团队和角色。如需更改，请在“成员”中操作。}}",
+          "nobody": "此后不会再添加或移除任何人。",
+          "role": "之后，也请在 Google 中从 Ansvisor 的服务账号上移除该角色。"
+        },
+        "groups": {
+          "title": "群组",
+          "tipPick": "只有你勾选的群组中的人才能使用 Ansvisor。Ansvisor 不会读取目录中的其他任何内容。",
+          "tipOrder": "每个勾选的群组都会给其成员分配团队和角色。同时属于多个群组的人，获得列表中最靠上的那个（1 最先）。",
+          "tipLeave": "离开所有已勾选群组的人，会在下次同步时失去访问权限。",
+          "count": "已使用 {picked} / {count} 个群组",
+          "loading": "正在从 Google 加载群组…",
+          "empty": "Google 中此工作区暂无群组。",
+          "search": "搜索群组",
+          "use": "使用",
+          "columns": {
+            "group": "Google 群组"
+          },
+          "pickLabel": "使用 {name}",
+          "unpickLabel": "停止使用 {name}",
+          "unpicked": "{name} 不再给任何人访问权限",
+          "firstSync": "人员会在首次同步时获得访问权限。其邮箱必须属于你的公司登录域名。",
+          "unpickTitle": "停止使用“{name}”？",
+          "unpickText": "其成员会通过其他已勾选的群组保留访问权限。不在任何群组中的人会在下次同步时失去访问权限。",
+          "unpick": "停止使用"
+        },
+        "errors": {
+          "plan": "用户预配包含在 Enterprise 套餐中。",
+          "no_sso": "请先连接公司账号登录。",
+          "scim_token": "请先撤销 SCIM 令牌：一个工作区只能有一个来源。",
+          "not_configured": "此安装尚未设置 Google Workspace。",
+          "invalid": "请检查客户 ID：由字母和数字组成，如 C01ab2cd3。",
+          "not_authorized": "Google 拒绝了请求。请检查该角色是否具有 Users › Read 和 Groups › Read 权限，并已分配给服务账号。新角色可能需要几分钟才能生效。",
+          "not_found": "Google 找不到此客户 ID 或群组。",
+          "rate_limited": "Google 正忙。请一分钟后重试。",
+          "unreachable": "无法连接 Google。请重试。",
+          "connected": "Google Workspace 已连接。",
+          "not_connected": "Google Workspace 未连接。",
+          "busy": "刚刚同步过。请一分钟后重试。",
+          "failed": "出了点问题。请重试。"
         }
       }
     },

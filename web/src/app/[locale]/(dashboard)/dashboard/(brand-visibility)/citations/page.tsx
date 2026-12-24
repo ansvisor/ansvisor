@@ -1927,9 +1927,13 @@ export default function CitationsPage() {
                   </div>
                 )}
                 <Tabs value={sourceTab} onValueChange={(v) => openSourceTab(v as SourceTab)}>
-                  {/* Eight tabs: they wrap to a second line in a narrow card (sidebar
-                      and Chat open) rather than running past its edge. */}
-                  <TabsList className="flex-wrap justify-start group-data-horizontal/tabs:h-auto">
+                  {/* The tabs wrap onto a second line on a narrow card rather
+                      than run past its edge, where Social was cut and Decay
+                      hidden (owner, 24 Dec 2026). */}
+                  <TabsList
+                    data-slot="source-tabs"
+                    className="max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto *:h-[25px] *:flex-none"
+                  >
                     <TabsTrigger value="domains">
                       {/* The scope's domains, as the table lists them; All counts every one. */}
                       {t('tabDomains')} ({filteredDomainRows.length})

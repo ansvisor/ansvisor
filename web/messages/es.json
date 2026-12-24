@@ -656,6 +656,11 @@
       "brandIntro": "Descubra cómo hablan de usted las plataformas de IA. Empiece escribiendo su marca abajo.",
       "descriptionPlaceholder": "Una breve descripción nos ayuda a generar mejores sugerencias.",
       "customTopicPlaceholder": "Añadir tema personalizado...",
+      "customTopicLabel": "Tema personalizado",
+      "addTopic": "Añadir tema",
+      "competitorNameLabel": "Nombre del competidor",
+      "competitorDomainLabel": "Sitio web del competidor",
+      "removeCompetitor": "Quitar {name}",
       "stateHelp": "Localiza las respuestas de IA en este estado. Déjelo vacío para obtener resultados a nivel nacional.",
       "languageHelp": "El idioma en el que se hacen sus prompts. Elija el que usan sus clientes con la IA.",
       "settingUp": "Configurando...",
@@ -718,7 +723,11 @@
       "clear": "Desmarcar todo",
       "selectAllRoom": "«Seleccionar todo» marca hasta {room, plural, one {# Prompt} other {# Prompts}}: el espacio que le queda en su plan.",
       "selectTopic": "Seleccionar todo en {topic}",
-      "clearTopic": "Desmarcar todo en {topic}"
+      "clearTopic": "Desmarcar todo en {topic}",
+      "topicActions": "Opciones de {topic}",
+      "newPromptLabel": "Nuevo prompt en {topic}",
+      "addPrompt": "Añadir prompt",
+      "clearNewPrompt": "Borrar el nuevo prompt"
     },
     "competitors": {
       "continue": "Continuar con {count, plural, one {# competidor} other {# competidores}}",
@@ -17314,9 +17323,12 @@
       "keyEventsNone": "ninguno en {range}",
       "see30d": "ver 30 d",
       "googleClicks": "Clics de Google",
-      "googleClicksTip": "Clics de la Búsqueda de Google, procedentes de Google Search Console. Google informa con unos dos días de retraso, por lo que los intervalos de 24 horas y 7 días muestran sus últimos días registrados. Las búsquedas que Google mantiene privadas no se incluyen, por lo que el total puede ser ligeramente inferior al de Search Console.",
+      "googleClicksTip": "Clics de la Búsqueda de Google, desde Google Search Console, con todas las búsquedas incluidas. El rango de 24 horas muestra las últimas 24 horas de Google y el de 7 días sus últimos días, como el propio informe de Search Console. Google aún está contando las horas y los días más recientes, por lo que aparecen como provisionales y pueden seguir creciendo; se actualizan cada tres horas hasta que las cifras de Google sean definitivas.",
       "latestDay": "{days} · último día registrado",
       "latestDays": "{days} · últimos días registrados",
+      "latestDayProvisional": "{days} · provisional",
+      "latestDaysProvisional": "{days} · últimos días, algunos provisionales",
+      "latestHours": "Últimas 24 horas · provisional",
       "clicksPrevious": "{previous, number} en el periodo anterior",
       "allTime": "histórico total",
       "noRangeData": "No hay datos en este intervalo",
@@ -19362,13 +19374,6 @@
     },
     "header": {
       "title": "Prompts",
-      "summary": {
-        "tracked": "{count, plural, one {# monitorizado} other {# monitorizados}}",
-        "pausedBrand": "{count, plural, one {# Prompt} other {# Prompts}} · seguimiento en pausa",
-        "locationsLeft": "{count, plural, =0 {No queda espacio en su plan} one {Queda # en su plan} other {Quedan # en su plan}}",
-        "locationsLeftLabel": "Lo que queda en su plan",
-        "locationsLeftTip": "Cuántos prompts más puede seguir su plan. Cada prompt cuenta una vez por cada ubicación que sigue. Los prompts en pausa no cuentan."
-      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",
@@ -23373,7 +23378,10 @@
           "scim_token_revoked": "Revocó el token de SCIM",
           "member_team_changed": "Cambió el equipo de una persona",
           "scim_group_mapped": "Asignó un grupo SCIM a {role}",
-          "scim_group_unmapped": "Dejó de usar un grupo SCIM"
+          "scim_group_unmapped": "Dejó de usar un grupo SCIM",
+          "google_workspace_connected": "Conectó Google Workspace",
+          "google_workspace_disconnected": "Desconectó Google Workspace",
+          "google_workspace_removals_confirmed": "{count, plural, one {Confirmó quitar a # persona de Google Workspace} other {Confirmó quitar a # personas de Google Workspace}}"
         },
         "brand": {
           "created": "Creó una marca",
@@ -25647,7 +25655,8 @@
         "ssoText": "SCIM añade personas que luego inician sesión a través de su empresa. Pídanos conectarlo en Inicio de sesión y seguridad.",
         "openSso": "Abrir Inicio de sesión y seguridad",
         "token": "Crear un token de SCIM",
-        "groups": "Asignar grupos a equipos y roles"
+        "groups": "Asignar grupos a equipos y roles",
+        "tokenOrGoogle": "Crear un token de SCIM o conectar Google Workspace"
       },
       "connection": "Conexión",
       "active": "Activo",
@@ -25688,7 +25697,8 @@
       "errors": {
         "plan": "SCIM viene con el plan Enterprise.",
         "no_sso": "Conecte primero el inicio de sesión con cuenta de empresa.",
-        "failed": "No se pudo cambiar el token de SCIM. Inténtelo de nuevo."
+        "failed": "No se pudo cambiar el token de SCIM. Inténtelo de nuevo.",
+        "google_connected": "Desconecta primero Google Workspace: un espacio de trabajo tiene una sola fuente."
       },
       "groups": {
         "title": "Grupos",
@@ -25769,7 +25779,10 @@
           "group_members_added": "Miembros añadidos al grupo",
           "group_members_removed": "Miembros quitados del grupo",
           "access_changed": "Equipo y rol asignados",
-          "other": "Otro"
+          "other": "Otro",
+          "sync_finished": "Sincronización terminada",
+          "sync_failed": "Sincronización detenida",
+          "sync_paused": "Sincronización en espera"
         },
         "results": {
           "removed": "Acceso retirado, historial conservado",
@@ -25777,12 +25790,137 @@
           "token": "Termina en …{lastFour}",
           "access": "{role} · {team}",
           "accessNoTeam": "{role} · sin equipo",
-          "done": "Hecho"
+          "done": "Hecho",
+          "sync": "{added} añadidas · {removed} quitadas · {changed} cambiadas"
         },
         "reasons": {
           "other_domain": "Correo fuera de tus dominios de inicio de sesión",
           "last_admin": "Se mantiene como último Admin del espacio de trabajo",
-          "other": "No realizado"
+          "other": "No realizado",
+          "many_removals": "Quitaría a muchas personas: espera a un Admin",
+          "not_authorized": "Google lo rechazó: revisa el rol de administrador",
+          "not_configured": "Sin configurar en esta instalación",
+          "rate_limited": "Google estaba ocupado",
+          "unreachable": "No se pudo conectar con Google",
+          "no_sso": "El inicio de sesión con cuenta de empresa no está conectado",
+          "too_many": "Más de 5.000 personas en los grupos elegidos"
+        }
+      },
+      "leadGoogle": "Cuando alguien entra o sale en Okta, Microsoft Entra ID o Google Workspace, su acceso a Ansvisor lo sigue. Los grupos pueden fijar el equipo y el rol.",
+      "google": {
+        "title": "Google Workspace",
+        "notSetUp": "Sin configurar",
+        "copied": "Copiado",
+        "copyFailed": "No se pudo copiar. Selecciónalo y cópialo tú.",
+        "copyAccount": "Copiar la cuenta de servicio",
+        "cancel": "Cancelar",
+        "more": "Más",
+        "syncNow": "Sincronizar ahora",
+        "disconnect": "Desconectar",
+        "disconnected": "Google Workspace desconectado",
+        "connected": "{count, plural, one {Conectado: Ansvisor puede leer # grupo. Ahora marca los grupos que tendrán Ansvisor.} other {Conectado: Ansvisor puede leer # grupos. Ahora marca los grupos que tendrán Ansvisor.}}",
+        "synced": "Sincronizado: {added} añadidas, {removed} quitadas, {changed} cambiadas",
+        "source": {
+          "title": "De dónde vienen las personas",
+          "scim": "Okta o Microsoft Entra ID",
+          "scimText": "Tu proveedor de identidad envía los cambios a Ansvisor por SCIM, en cuanto ocurren.",
+          "scimButton": "Crear token",
+          "google": "Google Workspace",
+          "googleText": "Ansvisor lee cada hora los grupos que elijas de tu directorio de Google. Solo lectura.",
+          "googleButton": "Conectar",
+          "one": "Una sola fuente por espacio de trabajo, para que dos directorios nunca cambien a las mismas personas."
+        },
+        "connect": {
+          "title": "Conectar Google Workspace",
+          "description": "Un superadministrador lo hace una vez en la consola de administración de Google. Ansvisor recibe acceso de solo lectura a usuarios y grupos, y ninguna contraseña ni clave tuya.",
+          "step1": "Crea un rol de administrador de solo lectura",
+          "step1Text": "En <link>Account › Admin roles</link>, crea un rol llamado “Ansvisor directory reader”. En Admin API privileges, marca solo <b>Users › Read</b> y <b>Groups › Read</b>.",
+          "step2": "Dáselo a la cuenta de servicio de Ansvisor",
+          "step2Text": "Abre el rol, elige <b>Assign service accounts</b> y pega:",
+          "step3": "Pega tu ID de cliente",
+          "step3Text": "Está en <link>Account › Account settings</link> y se parece a C01ab2cd3.",
+          "customerId": "ID de cliente",
+          "takeBack": "Para quitar el acceso en cualquier momento, quita el rol de la cuenta de servicio en Google.",
+          "submit": "Comprobar y continuar"
+        },
+        "status": {
+          "ok": "Conectado",
+          "pending": "Elige grupos",
+          "failed": "Sincronización detenida",
+          "paused": "Esperándote"
+        },
+        "when": {
+          "pending": "Conectado. Aún no se ha sincronizado nada.",
+          "ok": "Sincronizado {time}",
+          "lastGood": "Última sincronización correcta {time}",
+          "never": "Aún sin sincronizar"
+        },
+        "facts": {
+          "customerId": "ID de cliente",
+          "people": "Personas de Google",
+          "connected": "Conectado",
+          "connectedBy": "{date} por {name}"
+        },
+        "removed": "Cuando alguien se suspende, se elimina o sale de tus grupos en Google",
+        "removedText": "Su acceso termina en la siguiente sincronización. Su trabajo, comentarios e historial se conservan.",
+        "removeAccess": "Quitar acceso",
+        "failed": {
+          "title": "Ansvisor no puede leer tu directorio de Google",
+          "not_authorized": "Google lo rechazó. Puede que se haya quitado el rol de administrador a la cuenta de servicio de Ansvisor.",
+          "no_sso": "El inicio de sesión con cuenta de empresa ya no está conectado.",
+          "other": "Google no respondió como se esperaba.",
+          "nothingChanged": "No se añadió ni se quitó a nadie: las personas se quedan como están hasta que vuelva a funcionar.",
+          "checkSetup": "Revisar la configuración",
+          "retry": "Reintentar"
+        },
+        "paused": {
+          "title": "{count, plural, one {Una sincronización quiere quitar a # persona} other {Una sincronización quiere quitar a # personas}}",
+          "text": "Es más de lo habitual, así que espera a que lo confirmes. Comprueba que nadie haya vaciado o movido los grupos en Google por error.",
+          "confirm": "Quitar {count}",
+          "keep": "Hasta que lo hagas, no se añade ni se quita a nadie, y la sincronización cada hora sigue esperando."
+        },
+        "disconnectDialog": {
+          "title": "¿Desconectar Google Workspace?",
+          "description": "Ansvisor deja de leer tu directorio de Google.",
+          "keep": "{count, plural, one {La # persona de Google conserva su acceso, equipo y rol. Cámbialo en Miembros.} other {Las # personas de Google conservan su acceso, equipo y rol. Cámbialos en Miembros.}}",
+          "nobody": "Desde ahora no se añade ni se quita a nadie.",
+          "role": "Después quita también el rol de la cuenta de servicio de Ansvisor en Google."
+        },
+        "groups": {
+          "title": "Grupos",
+          "tipPick": "Solo las personas de los grupos que marques tienen Ansvisor. Ansvisor no lee nada más de tu directorio.",
+          "tipOrder": "Cada grupo marcado da a sus personas un equipo y un rol. Quien está en varios recibe el más alto de la lista (1 primero).",
+          "tipLeave": "Quien sale de todos los grupos marcados pierde el acceso en la siguiente sincronización.",
+          "count": "{picked} de {count} grupos en uso",
+          "loading": "Cargando grupos de Google…",
+          "empty": "Google aún no muestra grupos para este espacio de trabajo.",
+          "search": "Buscar grupos",
+          "use": "Usar",
+          "columns": {
+            "group": "Grupo de Google"
+          },
+          "pickLabel": "Usar {name}",
+          "unpickLabel": "Dejar de usar {name}",
+          "unpicked": "{name} ya no da acceso a nadie",
+          "firstSync": "Las personas reciben acceso en la primera sincronización. Su correo debe estar en los dominios de inicio de sesión de tu empresa.",
+          "unpickTitle": "¿Dejar de usar “{name}”?",
+          "unpickText": "Sus personas conservan el acceso por sus otros grupos marcados. Quien no esté en ninguno lo pierde en la siguiente sincronización.",
+          "unpick": "Dejar de usar"
+        },
+        "errors": {
+          "plan": "Provisioning viene con el plan Enterprise.",
+          "no_sso": "Conecta primero el inicio de sesión con cuenta de empresa.",
+          "scim_token": "Revoca primero el token de SCIM: un espacio de trabajo tiene una sola fuente.",
+          "not_configured": "Google Workspace aún no está configurado en esta instalación.",
+          "invalid": "Revisa el ID de cliente: letras y dígitos, como C01ab2cd3.",
+          "not_authorized": "Google lo rechazó. Comprueba que el rol tenga Users › Read y Groups › Read y esté asignado a la cuenta de servicio. Un rol nuevo puede tardar unos minutos en funcionar.",
+          "not_found": "Google no conoce este ID de cliente o grupo.",
+          "rate_limited": "Google está ocupado. Inténtalo de nuevo en un minuto.",
+          "unreachable": "No se pudo conectar con Google. Inténtalo de nuevo.",
+          "connected": "Google Workspace ya está conectado.",
+          "not_connected": "Google Workspace no está conectado.",
+          "busy": "Acaba de sincronizarse. Inténtalo de nuevo en un minuto.",
+          "failed": "Algo salió mal. Inténtalo de nuevo."
         }
       }
     },

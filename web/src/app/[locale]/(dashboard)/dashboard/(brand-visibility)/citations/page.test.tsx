@@ -720,6 +720,11 @@ describe('CitationsPage: Top Sources tabs', () => {
       messages.citations.googleVsAi.tab,
     ]);
     expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabDomains))).toBe(true);
+    // The tabs wrap on a narrow card instead of running past its edge
+    // (owner, 24 Dec 2026).
+    const list = container.querySelector<HTMLElement>('[data-slot="source-tabs"]')!;
+    expect(list.className).toContain('flex-wrap');
+    expect(list.className).toContain('*:flex-none');
     expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabUrls))).toBe(true);
     expect(tabs).not.toContain('Source Types');
   });

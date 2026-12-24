@@ -29,6 +29,10 @@ export const ACTIVITY_AREAS = {
     'team.scim_group_unmapped',
     // Sign-out after inactivity (00678): the limit set, changed or turned off.
     'team.idle_sign_out_changed',
+    // Google Workspace provisioning (00687): connected, disconnected, a big removal confirmed.
+    'team.google_workspace_connected',
+    'team.google_workspace_disconnected',
+    'team.google_workspace_removals_confirmed',
   ],
   brand: [
     'brand.created',
@@ -67,6 +71,7 @@ export type ActivityTargetType =
   | 'team'
   | 'scim_token'
   | 'scim_group'
+  | 'directory_connection'
   | 'brand'
   | 'prompt'
   | 'draft'

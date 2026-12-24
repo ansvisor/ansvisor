@@ -662,6 +662,11 @@
       "brandIntro": "See how AI platforms talk about you. Start by typing your brand below.",
       "descriptionPlaceholder": "A brief description helps us generate better suggestions.",
       "customTopicPlaceholder": "Add custom topic...",
+      "customTopicLabel": "Custom topic",
+      "addTopic": "Add topic",
+      "competitorNameLabel": "Competitor name",
+      "competitorDomainLabel": "Competitor website",
+      "removeCompetitor": "Remove {name}",
       "stateHelp": "Localizes AI answers to this state. Leave empty for nationwide results.",
       "languageHelp": "The language your prompts are asked in. Pick the one your customers use with AI.",
       "settingUp": "Setting up...",
@@ -724,7 +729,11 @@
       "clear": "Clear",
       "selectAllRoom": "Select all ticks up to {room, plural, one {# prompt} other {# prompts}}, the room left on your plan.",
       "selectTopic": "Select all prompts in {topic}",
-      "clearTopic": "Clear the prompts in {topic}"
+      "clearTopic": "Clear the prompts in {topic}",
+      "topicActions": "Options for {topic}",
+      "newPromptLabel": "New prompt in {topic}",
+      "addPrompt": "Add prompt",
+      "clearNewPrompt": "Clear the new prompt"
     },
     "competitors": {
       "continue": "Continue with {count, plural, one {# competitor} other {# competitors}}",
@@ -10787,6 +10796,14 @@
     "deleteAudit": "Delete audit",
     "loadFailed": "Couldn't load this audit",
     "reaudit": "Re-run audit",
+    "print": {
+      "button": "Save PDF",
+      "hint": "Print the report or save it as a PDF",
+      "reportTitle": "Site Audit report",
+      "audited": "Audited {date}",
+      "printed": "Printed {date}",
+      "documentTitle": "Site Audit report - {page}"
+    },
     "sendToAction": {
       "button": "Send to Action Center",
       "sending": "Sending to the Action Center…",
@@ -17175,9 +17192,12 @@
       "keyEventsNone": "none in {range}",
       "see30d": "see 30d",
       "googleClicks": "Google clicks",
-      "googleClicksTip": "Clicks from Google Search, from Google Search Console. Google reports about two days late, so the 24-hour and 7-day ranges show its latest reported days. Searches Google keeps private aren't included, so the total can be a little lower than in Search Console.",
+      "googleClicksTip": "Clicks from Google Search, from Google Search Console, all searches included. The 24-hour range shows Google's latest 24 hours and the 7-day range its latest days, as Search Console's own report does. Google is still counting its most recent hours and days, so they show as provisional and can still grow; they are updated every three hours until Google's figures are final.",
       "latestDay": "{days} · latest reported day",
       "latestDays": "{days} · latest reported days",
+      "latestDayProvisional": "{days} · provisional",
+      "latestDaysProvisional": "{days} · latest days, some provisional",
+      "latestHours": "Last 24 hours · provisional",
       "clicksPrevious": "{previous, number} in the previous period",
       "allTime": "all time",
       "noRangeData": "No data in this range",
@@ -19230,13 +19250,6 @@
     },
     "header": {
       "title": "Prompts",
-      "summary": {
-        "tracked": "{count, plural, other {# tracked}}",
-        "pausedBrand": "{count, plural, one {# prompt} other {# prompts}} · tracking paused",
-        "locationsLeft": "{count, plural, =0 {None left on your plan} other {# left on your plan}}",
-        "locationsLeftLabel": "What's left on your plan",
-        "locationsLeftTip": "How many more prompts your plan can track. Each prompt counts once for every location it tracks. Paused prompts don't count."
-      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query Fan-out",
@@ -23380,7 +23393,10 @@
           "scim_token_revoked": "Revoked the SCIM token",
           "member_team_changed": "Changed someone’s team",
           "scim_group_mapped": "Mapped a SCIM group to {role}",
-          "scim_group_unmapped": "Stopped using a SCIM group"
+          "scim_group_unmapped": "Stopped using a SCIM group",
+          "google_workspace_connected": "Connected Google Workspace",
+          "google_workspace_disconnected": "Disconnected Google Workspace",
+          "google_workspace_removals_confirmed": "{count, plural, one {Confirmed removing # person from Google Workspace} other {Confirmed removing # people from Google Workspace}}"
         },
         "brand": {
           "created": "Created a brand",
@@ -25659,7 +25675,8 @@
         "ssoText": "SCIM adds people who then sign in through your company. Ask us to connect it under Sign-in & security.",
         "openSso": "Open Sign-in & security",
         "token": "Create a SCIM token",
-        "groups": "Map groups to teams and roles"
+        "groups": "Map groups to teams and roles",
+        "tokenOrGoogle": "Create a SCIM token, or connect Google Workspace"
       },
       "connection": "Connection",
       "active": "Active",
@@ -25700,7 +25717,8 @@
       "errors": {
         "plan": "SCIM comes with the Enterprise plan.",
         "no_sso": "Connect company sign-in first.",
-        "failed": "Couldn’t change the SCIM token. Try again."
+        "failed": "Couldn’t change the SCIM token. Try again.",
+        "google_connected": "Disconnect Google Workspace first: a workspace has one source."
       },
       "groups": {
         "title": "Groups",
@@ -25781,7 +25799,10 @@
           "group_members_added": "Group members added",
           "group_members_removed": "Group members removed",
           "access_changed": "Team and role set",
-          "other": "Other"
+          "other": "Other",
+          "sync_finished": "Sync finished",
+          "sync_failed": "Sync stopped",
+          "sync_paused": "Sync waiting"
         },
         "results": {
           "removed": "Access removed, history kept",
@@ -25789,12 +25810,137 @@
           "token": "Ending …{lastFour}",
           "access": "{role} · {team}",
           "accessNoTeam": "{role} · no team",
-          "done": "Done"
+          "done": "Done",
+          "sync": "{added} added · {removed} removed · {changed} changed"
         },
         "reasons": {
           "other_domain": "E-mail outside your company sign-in domains",
           "last_admin": "Kept as the workspace’s last Admin",
-          "other": "Not done"
+          "other": "Not done",
+          "many_removals": "Would remove many people: waits for an Admin",
+          "not_authorized": "Google refused: check the admin role",
+          "not_configured": "Not set up on this install",
+          "rate_limited": "Google was busy",
+          "unreachable": "Couldn’t reach Google",
+          "no_sso": "Company sign-in isn’t connected",
+          "too_many": "Over 5,000 people in the picked groups"
+        }
+      },
+      "leadGoogle": "When someone joins or leaves in Okta, Microsoft Entra ID or Google Workspace, their Ansvisor access follows. Groups can set the team and role.",
+      "google": {
+        "title": "Google Workspace",
+        "notSetUp": "Not set up",
+        "copied": "Copied",
+        "copyFailed": "Couldn’t copy. Select it and copy it yourself.",
+        "copyAccount": "Copy the service account",
+        "cancel": "Cancel",
+        "more": "More",
+        "syncNow": "Sync now",
+        "disconnect": "Disconnect",
+        "disconnected": "Google Workspace disconnected",
+        "connected": "{count, plural, one {Connected: Ansvisor can read # group. Next, tick the groups that get Ansvisor.} other {Connected: Ansvisor can read # groups. Next, tick the groups that get Ansvisor.}}",
+        "synced": "Synced: {added} added, {removed} removed, {changed} changed",
+        "source": {
+          "title": "Where people come from",
+          "scim": "Okta or Microsoft Entra ID",
+          "scimText": "Your identity provider sends changes to Ansvisor by SCIM, as they happen.",
+          "scimButton": "Create token",
+          "google": "Google Workspace",
+          "googleText": "Ansvisor reads the groups you pick from your Google directory every hour. Read only.",
+          "googleButton": "Connect",
+          "one": "One source per workspace, so two directories never change the same people."
+        },
+        "connect": {
+          "title": "Connect Google Workspace",
+          "description": "A super admin does this once in the Google Admin console. Ansvisor gets read-only access to users and groups, and no password or key of yours.",
+          "step1": "Make a read-only admin role",
+          "step1Text": "In <link>Account › Admin roles</link>, create a role named “Ansvisor directory reader”. Under Admin API privileges, tick only <b>Users › Read</b> and <b>Groups › Read</b>.",
+          "step2": "Give it to Ansvisor’s service account",
+          "step2Text": "Open the role, choose <b>Assign service accounts</b>, and paste:",
+          "step3": "Paste your customer ID",
+          "step3Text": "It’s in <link>Account › Account settings</link> and looks like C01ab2cd3.",
+          "customerId": "Customer ID",
+          "takeBack": "To take access away at any time, remove the role from the service account in Google.",
+          "submit": "Check and continue"
+        },
+        "status": {
+          "ok": "Connected",
+          "pending": "Pick groups",
+          "failed": "Sync stopped",
+          "paused": "Waiting for you"
+        },
+        "when": {
+          "pending": "Connected. Nothing synced yet.",
+          "ok": "Synced {time}",
+          "lastGood": "Last good sync {time}",
+          "never": "Not synced yet"
+        },
+        "facts": {
+          "customerId": "Customer ID",
+          "people": "People from Google",
+          "connected": "Connected",
+          "connectedBy": "{date} by {name}"
+        },
+        "removed": "When someone is suspended, deleted or leaves your groups in Google",
+        "removedText": "Their access ends at the next sync. Their work, comments and history stay.",
+        "removeAccess": "Remove access",
+        "failed": {
+          "title": "Ansvisor can’t read your Google directory",
+          "not_authorized": "Google refused. The admin role may have been taken away from Ansvisor’s service account.",
+          "no_sso": "Company sign-in isn’t connected any more.",
+          "other": "Google didn’t answer as expected.",
+          "nothingChanged": "Nobody was added or removed: people stay as they are until it works again.",
+          "checkSetup": "Check the setup",
+          "retry": "Try again"
+        },
+        "paused": {
+          "title": "{count, plural, one {A sync wants to remove # person} other {A sync wants to remove # people}}",
+          "text": "That’s more than usual, so it waits for you. Check that nobody emptied or moved the groups in Google by mistake.",
+          "confirm": "Remove {count}",
+          "keep": "Until you do, nobody is added or removed, and the hourly sync keeps waiting."
+        },
+        "disconnectDialog": {
+          "title": "Disconnect Google Workspace?",
+          "description": "Ansvisor stops reading your Google directory.",
+          "keep": "{count, plural, one {The # person from Google keeps their access, team and role. Change it under Members.} other {The # people from Google keep their access, team and role. Change them under Members.}}",
+          "nobody": "Nobody is added or removed from now on.",
+          "role": "Then remove the role from Ansvisor’s service account in Google too."
+        },
+        "groups": {
+          "title": "Groups",
+          "tipPick": "Only people in the groups you tick get Ansvisor. Ansvisor reads nothing else from your directory.",
+          "tipOrder": "Each ticked group gives its people a team and a role. Someone in several gets the one highest on the list (1 first).",
+          "tipLeave": "Someone who leaves all ticked groups loses access at the next sync.",
+          "count": "{picked} of {count} groups used",
+          "loading": "Loading groups from Google…",
+          "empty": "Google lists no groups for this workspace yet.",
+          "search": "Search groups",
+          "use": "Use",
+          "columns": {
+            "group": "Google group"
+          },
+          "pickLabel": "Use {name}",
+          "unpickLabel": "Stop using {name}",
+          "unpicked": "{name} no longer gives anyone access",
+          "firstSync": "People get access at the first sync. Their e-mail must be on your company sign-in domains.",
+          "unpickTitle": "Stop using “{name}”?",
+          "unpickText": "Its people keep access through their other ticked groups. Whoever is in none loses it at the next sync.",
+          "unpick": "Stop using"
+        },
+        "errors": {
+          "plan": "Provisioning comes with the Enterprise plan.",
+          "no_sso": "Connect company sign-in first.",
+          "scim_token": "Revoke the SCIM token first: a workspace has one source.",
+          "not_configured": "Google Workspace isn’t set up on this install yet.",
+          "invalid": "Check the customer ID: letters and digits, like C01ab2cd3.",
+          "not_authorized": "Google refused. Check that the role has Users › Read and Groups › Read and is assigned to the service account. A new role can take a few minutes to work.",
+          "not_found": "Google doesn’t know this customer ID or group.",
+          "rate_limited": "Google is busy. Try again in a minute.",
+          "unreachable": "Couldn’t reach Google. Try again.",
+          "connected": "Google Workspace is already connected.",
+          "not_connected": "Google Workspace isn’t connected.",
+          "busy": "It just synced. Try again in a minute.",
+          "failed": "Something went wrong. Try again."
         }
       }
     },

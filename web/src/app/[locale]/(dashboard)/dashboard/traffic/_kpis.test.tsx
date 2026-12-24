@@ -106,6 +106,8 @@ const TOTALS: TrafficGoogleTotals = {
     until: '2026-10-16',
     clicks: 412,
     prevClicks: 438,
+    provisionalFrom: null,
+    hourly: false,
   },
 };
 
@@ -362,6 +364,38 @@ describe('TrafficKpis', () => {
       locale: 'tr',
     });
     expect(card('Google clicks')).toContain('10 Eki – 16 Eki · latest reported days');
+  });
+
+  it("shows Google's latest 24 hours as provisional (00685)", async () => {
+    getTrafficGoogleTotals.mockResolvedValue({
+      ...TOTALS,
+      gsc: { ...TOTALS.gsc!, clicks: 41, provisionalFrom: '2026-10-17', hourly: true },
+    });
+    await render();
+    expect(card('Google clicks')).toContain('Last 24 hours · provisional');
+  });
+
+  it('marks a latest day Google is still counting as provisional (00685)', async () => {
+    getTrafficGoogleTotals.mockResolvedValue({
+      ...TOTALS,
+      gsc: { ...TOTALS.gsc!, provisionalFrom: '2026-10-16' },
+    });
+    await render();
+    expect(card('Google clicks')).toContain('Oct 16 · provisional');
+  });
+
+  it('marks a week with days Google is still counting (00685)', async () => {
+    getTrafficGoogleTotals.mockResolvedValue({
+      ...TOTALS,
+      gsc: {
+        ...TOTALS.gsc!,
+        since: '2026-10-10',
+        until: '2026-10-16',
+        provisionalFrom: '2026-10-15',
+      },
+    });
+    await render({ preset: '7d', dateWindow: { dateFrom: '2026-10-11T12:30:00.000Z' } });
+    expect(card('Google clicks')).toContain('Oct 10 – Oct 16 · latest days, some provisional');
   });
 
   it("names a week's latest days, and a longer range's previous period", async () => {

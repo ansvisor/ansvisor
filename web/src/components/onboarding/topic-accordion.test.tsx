@@ -58,6 +58,26 @@ describe('TopicAccordion', () => {
     act(() => root.unmount());
   });
 
+  it('names every button and field for screen readers, and says whether the topic is open (#3443)', async () => {
+    const { container, root } = await render();
+    const buttons = [...container.querySelectorAll('button')];
+    // A prompt's box is named by the label around it.
+    expect(
+      buttons.filter(
+        (b) => !b.getAttribute('aria-label') && !b.textContent?.trim() && !b.closest('label'),
+      ),
+    ).toEqual([]);
+    expect(container.querySelector('[aria-label="Options for Coffee"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="Add prompt"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="Clear the new prompt"]')).not.toBeNull();
+    expect(container.querySelector('input[aria-label="New prompt in Coffee"]')).not.toBeNull();
+    const toggle = buttons.find((b) => b.textContent?.startsWith('Coffee'))!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    await act(async () => toggle.click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    act(() => root.unmount());
+  });
+
   it('keeps the prompts hidden until the topic is opened', async () => {
     const { container, root } = await render(vi.fn(), false);
     expect(container.querySelector('[role="checkbox"]')).toBeNull();

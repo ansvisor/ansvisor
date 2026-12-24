@@ -6845,6 +6845,73 @@ export type Database = {
           },
         ]
       }
+      gsc_daily_clicks: {
+        Row: {
+          brand_id: string
+          clicks: number
+          date: string
+          impressions: number
+          is_final: boolean
+          synced_at: string
+        }
+        Insert: {
+          brand_id: string
+          clicks?: number
+          date: string
+          impressions?: number
+          is_final?: boolean
+          synced_at?: string
+        }
+        Update: {
+          brand_id?: string
+          clicks?: number
+          date?: string
+          impressions?: number
+          is_final?: boolean
+          synced_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gsc_daily_clicks_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gsc_hourly_clicks: {
+        Row: {
+          brand_id: string
+          clicks: number
+          hour: string
+          impressions: number
+          synced_at: string
+        }
+        Insert: {
+          brand_id: string
+          clicks?: number
+          hour: string
+          impressions?: number
+          synced_at?: string
+        }
+        Update: {
+          brand_id?: string
+          clicks?: number
+          hour?: string
+          impressions?: number
+          synced_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gsc_hourly_clicks_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gsc_page_stats: {
         Row: {
           brand_id: string
@@ -11672,8 +11739,18 @@ export type Database = {
           clicks: number
           last_date: string | null
           prev_clicks: number | null
+          provisional_from: string | null
           since: string | null
           until: string | null
+        }[]
+      }
+      gsc_hourly_totals: {
+        Args: { p_brand_id: string }
+        Returns: {
+          clicks: number
+          prev_clicks: number | null
+          since: string
+          until: string
         }[]
       }
       has_permission: {

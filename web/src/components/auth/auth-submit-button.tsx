@@ -1,7 +1,11 @@
 import { Check, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { authSubmitClass, type AuthSubmitState } from '@/components/auth/auth-field';
+import {
+  AUTH_SUBMIT_DIM,
+  authSubmitClass,
+  type AuthSubmitState,
+} from '@/components/auth/auth-field';
 
 /**
  * An auth form's main button: dim until the form is filled, a band of light
@@ -30,7 +34,9 @@ export function AuthSubmitButton({
   return (
     <Button
       type="submit"
-      className={cn(authSubmitClass(state), state === 'idle' && !filled && 'opacity-30')}
+      // Dim, yet its text keeps a 4.5:1 contrast in both themes (#3443): at
+      // 30% it was 1.9:1.
+      className={cn(authSubmitClass(state), state === 'idle' && !filled && AUTH_SUBMIT_DIM)}
       disabled={state !== 'idle'}
       aria-busy={state === 'loading' || undefined}
       data-state={state}

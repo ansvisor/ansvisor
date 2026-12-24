@@ -1179,6 +1179,8 @@
       "title": "AI Traffic & Revenue page",
       "route": "/dashboard/traffic",
       "keywords": [
+        "provisional google clicks",
+        "search console 24 hours",
         "hubspot deals won",
         "deals on the revenue card",
         "ai traffic and revenue",
@@ -1203,7 +1205,7 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-12-22",
+      "updated": "2026-12-23",
       "sections": [
         {
           "heading": null,
@@ -1223,7 +1225,7 @@
         },
         {
           "heading": "Summary line and cards",
-          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI revenue** or **Demand from AI**, first (see below);\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days.\n\nThe cards sit on one row, as on **Visibility**. As many as fit show at once; the round black arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line."
+          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI revenue** or **Demand from AI**, first (see below);\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, from Search Console: 24h shows Google's latest 24 hours, 7d its latest days. Ones Google is still counting say **provisional** and refresh every three hours.\n\nThe cards sit on one row, as on **Visibility**. As many as fit show at once; the round black arrows at the row's ends slide to the rest. A thin line on each card's top shows its change: green better, orange worse, yellow held. A card with no comparison, or a **Low sample**, has a blue-grey line."
         },
         {
           "heading": "AI revenue or Demand from AI",
@@ -6481,8 +6483,8 @@
           "text": "Each step's button opens its page in one tab beside the Prompts page, the same tab for every step, so the guide stays open. Steps your brand's data already shows are ticked.\n\nA step that doesn't fit you has **Skip**; **Track more prompts** has **Mark done**, since the data can't show it. Skips and marks are kept for the brand, for everyone in it. A skipped step can still be done later. The two **Coming soon** steps don't count.\n\nOnce every step is done or skipped, the guide says you've finished it, with **Finish**. **Close guide** at its bottom, or a click outside it, closes it any time."
         },
         {
-          "heading": "The line under the title, and the counts",
-          "text": "Under the **Prompts** title, a line says how many prompts are tracked and, on a plan with a limit, how many are left on it, such as **760 left on your plan**. Its (i) says what that counts: each prompt once for every location it tracks, paused prompts not at all. For a paused brand, the line counts all its prompts instead, with **tracking paused**. The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics."
+          "heading": "The counts, and what's left on your plan",
+          "text": "The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics. Nothing sits under the **Prompts** title, so the table starts higher and shows more rows.\n\nWhen your plan's prompt locations are nearly or fully used, a line above the table says so, such as **2,495 / 2,600 prompt locations used**, with **Plan & usage** beside it. Each prompt uses one location for every location it tracks; paused prompts use none. To see what's left at any time, open **…** beside **Add prompt** and choose **Show usage**. For a paused brand, the band across the top of the page says tracking is paused."
         },
         {
           "heading": "Where the page's actions are",
