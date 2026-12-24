@@ -34,6 +34,7 @@ const {
   getCitationYoutubePrompts,
   getCitationDecay,
   getCitationDecayDetail,
+  getCitationGoogleVsAi,
   getCitationSocial,
   getCitationSocialPrompts,
   getCitationRedditCommunities,
@@ -42,6 +43,7 @@ const {
   getTopics,
   getBrandPrompts,
 } = vi.hoisted(() => ({
+  getCitationGoogleVsAi: vi.fn(),
   getCitationDecay: vi.fn(),
   getCitationSocial: vi.fn(),
   getCitationSocialPrompts: vi.fn(),
@@ -66,6 +68,7 @@ vi.mock('@/lib/visibility-reads', () => ({
   getCitationYoutubePrompts,
   getCitationDecay,
   getCitationDecayDetail,
+  getCitationGoogleVsAi,
   getCitationSocial,
   getCitationSocialPrompts,
   getCitationRedditCommunities,
@@ -268,6 +271,33 @@ const decayDetail = {
   platforms: 2,
   stillCited: 1,
 };
+const googleVsAiPage = (
+  key: string,
+  label: 'googleOnly' | 'aiOnly' | 'both',
+  google: { clicks: number; impressions: number; position: number | null } | null,
+  citations: number,
+  answers = citations,
+  platforms = 1,
+) => ({
+  key,
+  url: `https://acme.example${key}`,
+  title: null,
+  google,
+  ai: { citations, answers, platforms },
+  label,
+});
+
+const googleVsAiList = {
+  status: 'ok' as const,
+  window: { dayFrom: '2026-11-25', dayTo: '2026-12-22' },
+  pages: [
+    googleVsAiPage('/boots', 'googleOnly', { clicks: 2140, impressions: 30000, position: 3.1 }, 0),
+    googleVsAiPage('/ratings', 'aiOnly', null, 22, 20, 3),
+    googleVsAiPage('/guide', 'both', { clicks: 900, impressions: 9000, position: 1.8 }, 37, 33, 5),
+  ],
+  totals: { pages: 3, googleOnly: 1, aiOnly: 1, both: 1, neither: 4, googleOnlyClicks: 2140 },
+};
+
 const decayList = {
   status: 'ok',
   window: { dayFrom: '2026-11-24', dayTo: '2026-12-23', adjusted: null },
@@ -317,6 +347,7 @@ beforeEach(() => {
   getCitationYoutube.mockReset().mockResolvedValue(youtubeList);
   getCitationDecay.mockReset().mockResolvedValue(decayList);
   getCitationDecayDetail.mockReset().mockResolvedValue(decayDetail);
+  getCitationGoogleVsAi.mockReset().mockResolvedValue(googleVsAiList);
   getCitationSocial.mockReset().mockResolvedValue(socialList);
   getCitationSocialPrompts.mockReset().mockResolvedValue([
     {
@@ -674,21 +705,22 @@ describe('CitationsPage: Export CSV', () => {
 // Source Types left the card: Source classes above it holds the same shares
 // (owner, 12 Dec 2026). Every tab left exports.
 describe('CitationsPage: Top Sources tabs', () => {
-  it('lists Domains, URLs, Competitor Gaps, Outreach list, YouTube, Social and Decay', async () => {
+  it('lists Domains, URLs, Competitor Gaps, Outreach list, YouTube, Social, Decay and Google vs AI', async () => {
     getCitationsOverview.mockResolvedValue(overview(31));
     await render('all');
     const tabs = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].map(
       (tab) => tab.textContent,
     );
-    expect(tabs.slice(-5)).toEqual([
+    expect(tabs.slice(-6)).toEqual([
       messages.citations.page.tabGaps,
       messages.citations.page.tabOutreach,
       messages.citations.page.tabYoutube,
       messages.citations.page.tabSocial,
       messages.citations.decay.tab,
+      messages.citations.googleVsAi.tab,
     ]);
     expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabDomains))).toBe(true);
-    // The seven wrap on a narrow card instead of running past its edge
+    // The tabs wrap on a narrow card instead of running past its edge
     // (owner, 24 Dec 2026).
     const list = container.querySelector<HTMLElement>('[data-slot="source-tabs"]')!;
     expect(list.className).toContain('flex-wrap');
@@ -1242,6 +1274,86 @@ describe('CitationsPage: Decay', () => {
     await act(async () => button('Retry')!.click());
     expect(getCitationDecay).toHaveBeenCalledTimes(2);
     expect(rows()).toHaveLength(2);
+  });
+});
+
+/**
+ * Citations › Google vs AI (#3481): read only once its tab opens, with the
+ * other tabs' filters; Google only first; the views narrow the list; without
+ * Search Console it says so and offers Connect.
+ */
+describe('CitationsPage: Google vs AI', () => {
+  const tab = () =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (el) => el.textContent === 'Google vs AI',
+    )!;
+  const button = (label: string) =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === label);
+  const rows = () =>
+    [...container.querySelectorAll<HTMLElement>('[data-google-vs-ai-page]')].map(
+      (el) => el.dataset.googleVsAiPage,
+    );
+
+  it('is read when its tab opens, and lists Google-only pages first', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    expect(getCitationGoogleVsAi).not.toHaveBeenCalled();
+
+    await act(async () => tab().click());
+    expect(getCitationGoogleVsAi).toHaveBeenCalledTimes(1);
+    expect(getCitationGoogleVsAi.mock.lastCall![0]).toBe('b1');
+    expect(rows()).toEqual(['/boots', '/ratings', '/guide']);
+    const boots = container.querySelector('[data-google-vs-ai-page="/boots"]')!;
+    expect(boots.textContent).toContain('3.1');
+    expect(boots.textContent).toContain('2,140 clicks');
+    expect(boots.textContent).toContain('Not cited');
+    expect(boots.textContent).toContain('Google only');
+    expect(boots.textContent).toContain('Optimize');
+    const ratings = container.querySelector('[data-google-vs-ai-page="/ratings"]')!;
+    expect(ratings.textContent).toContain('Not in Search Console');
+    expect(ratings.textContent).toContain('in 20 answers · 3 platforms');
+    expect(container.textContent).toContain(
+      "1 page ranks on Google's first page and brought 2,140 clicks in 28 days",
+    );
+    expect(container.textContent).toContain(
+      '3 pages · 1 Google only · 1 AI only · 1 strong on both',
+    );
+
+    await act(async () => button('AI only')!.click());
+    expect(rows()).toEqual(['/ratings']);
+    await act(async () => button('All pages')!.click());
+    await act(async () => button('Show them')!.click());
+    expect(rows()).toEqual(['/boots']);
+    expect(unnamedControls(container)).toEqual([]);
+  });
+
+  it('says Search Console is not connected, with Connect', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationGoogleVsAi.mockResolvedValue({
+      ...googleVsAiList,
+      status: 'notConnected',
+      window: null,
+      pages: [],
+    });
+    await render('all');
+    await act(async () => tab().click());
+    expect(container.textContent).toContain('Connect Search Console to compare Google and AI');
+    const connect = [...container.querySelectorAll('a')].find((a) => a.textContent === 'Connect');
+    expect(connect?.getAttribute('href')).toBe(
+      '/dashboard/settings/integrations#google-search-console',
+    );
+  });
+
+  it('says a failed read with Retry, and reads it again', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationGoogleVsAi.mockRejectedValueOnce(new Error('statement timeout'));
+    await render('all');
+    await act(async () => tab().click());
+    expect(container.textContent).toContain("Couldn't load Google vs AI");
+
+    await act(async () => button('Retry')!.click());
+    expect(getCitationGoogleVsAi).toHaveBeenCalledTimes(2);
+    expect(rows()).toHaveLength(3);
   });
 });
 
