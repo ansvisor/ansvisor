@@ -14,6 +14,7 @@ import {
   editQuestion,
   itemById,
   pagesWithState,
+  pinQuestion,
   readSets,
   removeQuestion,
   sendTargets,
@@ -21,6 +22,7 @@ import {
   startSends,
   startSets,
 } from '../lib/faqs/store.js';
+import { MAX_CHECKS, checkLive, pageResults } from '../lib/faqs/live.js';
 import { MAX_FACT_CHARS } from '../lib/faqs/answer.js';
 import { MAX_ANSWER_CHARS, MAX_QUESTION_CHARS } from '../lib/faqs/text.js';
 import { wakeFaqWorker } from '../lib/faqs/worker.js';
@@ -55,7 +57,12 @@ import { assertWriter } from './catalog.js';
  *   - POST /api/content-faqs/sets/send { brandId, ids }: the answers put in
  *     the site's draft, in the background; nothing is published;
  *   - GET  /api/content-faqs/targets?brandId: where each page's answers can go
- *     as a draft.
+ *     as a draft;
+ *   - POST /api/content-faqs/sets/check { brandId, ids }: the live pages read
+ *     now, for a FAQ the person has published;
+ *   - POST /api/content-faqs/questions/:id/pin { pinned }: a published question
+ *     kept when the FAQ is written again;
+ *   - GET  /api/content-faqs/results?brandId&setId: what the page earned after.
  */
 
 const router = Router();
@@ -237,6 +244,25 @@ router.get(
   }),
 );
 
+const liveBody = z.object({ brandId, ids: z.array(z.guid()).min(1).max(MAX_CHECKS) }).strict();
+
+router.post(
+  '/sets/check',
+  contentFaqRunLimiter,
+  handle(liveBody, 'body', 'check live', async (input, req) => {
+    await assertWriter(input.brandId, req.user.id, MAY);
+    return checkLive(input.brandId, input.ids);
+  }),
+);
+
+router.get(
+  '/results',
+  handle(z.object({ brandId, setId: z.guid() }), 'query', 'results', async (input, req) => {
+    await assertBrandAccess(input.brandId, req.user.id);
+    return pageResults(input.brandId, input.setId);
+  }),
+);
+
 /** The question a request names, once the person may change its own brand's FAQs. */
 async function ownItem(req) {
   const item = await itemById(req.params.id);
@@ -284,6 +310,18 @@ router.post(
   handle(none, 'body', 'add question', async (_input, req) => {
     const item = await ownItem(req);
     await addSpare(item);
+    return setOf(item);
+  }),
+);
+
+const pinBody = z.object({ pinned: z.boolean() }).strict();
+
+router.post(
+  '/questions/:id/pin',
+  contentFaqEditLimiter,
+  handle(pinBody, 'body', 'pin question', async (input, req) => {
+    const item = await ownItem(req);
+    await pinQuestion(item, input.pinned);
     return setOf(item);
   }),
 );

@@ -194,11 +194,13 @@ export const DEMO_GUARDED = [
   guard('POST /content-faqs/sets/approve', brandIn('body')),
   guard('POST /content-faqs/sets/download', brandIn('body')),
   guard('POST /content-faqs/sets/send', brandIn('body')),
+  guard('POST /content-faqs/sets/check', brandIn('body')),
   guard('PATCH /content-faqs/answers/:id', rowIn('faq_items', 'path')),
   guard('POST /content-faqs/answers/:id/write', rowIn('faq_items', 'path')),
   guard('PATCH /content-faqs/questions/:id', rowIn('faq_items', 'path')),
   guard('POST /content-faqs/questions/:id/remove', rowIn('faq_items', 'path')),
   guard('POST /content-faqs/questions/:id/add', rowIn('faq_items', 'path')),
+  guard('POST /content-faqs/questions/:id/pin', rowIn('faq_items', 'path')),
 
   // Webflow (cms.js): the demo's connection is a sample.
   guard('POST /cms/brands/:brandId/webflow', brandIn('path')),
