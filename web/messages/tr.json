@@ -17376,6 +17376,7 @@
     "usage": {
       "title": "Bu fatura dönemi",
       "opportunities": "Yeni fırsatlar",
+      "faqs": "{used} hak SSS için, {pages, plural, one {# sayfa} other {# sayfa}}",
       "briefs": "İçerik özetleri",
       "remaining": "{count, plural, one {# kaldı} other {# kaldı}}",
       "limitReached": "Limite ulaşıldı",
@@ -17384,9 +17385,8 @@
       "resets": "{date} tarihinde sıfırlanır",
       "upgrade": "Planı yükselt",
       "tooltip": "İster Ansvisor önermiş ister siz istemiş olun, her yeni fırsat bir kez sayılır; yoksayılan ve silinenler sayılmaya devam eder, birleştirilen kopyalar sayılmaz. Özet oluşturma ayrı sayılır. Kullanılmayan haklar devretmez.",
-      "tooltipResets": "Hepsi aboneliğinizin yenilendiği {date} tarihinde sıfırlanır.",
-      "faqPages": "SSS sayfaları",
-      "faqPagesHint": "Yanıtları yazılan her sayfa bir hak kullanır. Soru önerileri ve düzenlemeleriniz hak kullanmaz."
+      "tooltipFaqs": "SSS'si yazılan her {per} sayfa da bir hak sayılır.",
+      "tooltipResets": "Her ikisi de aboneliğinizin yenilendiği {date} tarihinde sıfırlanır."
     },
     "filters": {
       "search": "Fırsatlarda ara",
@@ -17852,7 +17852,7 @@
       },
       "states": {
         "queued": "Sorular hazırlanıyor",
-        "measuring": "Aramalar ölçülüyor",
+        "measuring": "Sorular seçiliyor",
         "review": "Onayınızı bekliyor",
         "approved": "Yanıtlar yazılıyor",
         "ready": "Yanıtlar hazır",
@@ -17904,7 +17904,10 @@
         "sparesHint": "Çıkardığınız sorunun yerine ekleyin",
         "addNamed": "Ekle: {question}",
         "total": "{pages, plural, one {# sayfa} other {# sayfa}}, {questions, plural, one {# soru} other {# soru}}",
-        "uses": "{count, plural, one {# SSS hakkı kullanır} other {# SSS hakkı kullanır}} · bu ay {remaining} hak kaldı",
+        "uses": "{count} içerik hakkı kullanır · bu ay {remaining} hak kaldı",
+        "ratio": "Yanıtları yazılan her {per} sayfa, yeni fırsatlarla aynı aylık haktan 1 içerik hakkı kullanır. Soru önerileri ve düzenlemeleriniz hak kullanmaz.",
+        "discard": "Vazgeç",
+        "discarded": "Sorular kenara kondu. Geri almak için bu sayfaya yeniden soru önerin.",
         "approveAll": "Tümünü onayla",
         "question": "Soru",
         "editNamed": "Düzenle: {question}",
@@ -17975,7 +17978,6 @@
         "waiting": "Sonuçlar {date} tarihinde gelir: SSS yayına girdikten {days} gün sonra.",
         "askAgain": "Beklediğiniz sonucu alamadınız mı?",
         "askAgainHint": "Yeniden üret, güncel aramalardan {chosen} yeni soru ve {spares} yedek hazırlar. İyi bulduğunuz soruları tutabilirsiniz. Yenisini yayınlayana kadar sayfanızdaki SSS kalır.",
-        "allowance": "1 SSS hakkı, yeni yanıtlar yazılınca kullanılır.",
         "again": "Yeniden üret",
         "openNew": "Yeni SSS'yi aç",
         "keep": "Tut",
@@ -18000,7 +18002,8 @@
         "plan": "Planınız bunu içermiyor.",
         "busy": "Çok fazla istek geldi. Bir dakika bekleyip tekrar deneyin.",
         "not_found": "Bu artık yok. Sayfayı yenileyin.",
-        "faq_limit": "SSS hakkınız yetmiyor. Bu ay {remaining} hakkınız kaldı. Daha az sayfa onaylayın.",
+        "faq_limit": "İçerik hakkınız buna yetmiyor. Bu ay onaylayabileceğiniz sayfa sayısı: {remaining}.",
+        "open_limit": "Aynı anda en fazla {limit} sayfa onayınızı bekleyebilir. Şu an boş yer: {remaining}. Önce bazılarını onaylayın veya bazılarından vazgeçin.",
         "too_many": "Tek seferde çok fazla sayfa.",
         "invalid_url": "Bu bir sayfa adresi değil.",
         "other_site": "Bu sayfa markanızın sitesinde değil.",
@@ -18016,7 +18019,7 @@
         "ai_budget": "Çalışma alanınızın bu ayki AI bütçesi doldu.",
         "no_text": "Sayfada soru çıkarmaya yetecek kadar metin yok.",
         "no_questions": "Bu sayfa için yeni ve iyi bir soru bulunamadı.",
-        "no_answers": "Sayfanızda ve marka bilgilerinizde bu soruların yanıtı yok. SSS hakkı kullanılmadı.",
+        "no_answers": "Sayfanızda ve marka bilgilerinizde bu soruların yanıtı yok. İçerik hakkı kullanılmadı.",
         "page_unreadable": "Sayfa açılamadı.",
         "no_connection": "Taslak alan bağlı bir site yok.",
         "no_item": "Bu sayfa sitenizin içeriklerinde bulunamadı.",
@@ -29189,8 +29192,7 @@
         "siteAudits": "Site denetimi / ay",
         "volumeAnalyses": "Hacim analizi / ay",
         "runNow": "Şimdi çalıştır / marka / gün",
-        "features": "Özellikler",
-        "faqPages": "SSS sayfası / ay"
+        "features": "Özellikler"
       },
       "aiUsageValue": "{count}x",
       "assign": "{plan} ata",

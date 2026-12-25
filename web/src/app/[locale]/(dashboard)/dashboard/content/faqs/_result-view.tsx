@@ -23,7 +23,15 @@ import {
   type FaqSet,
 } from '@/lib/content/faqs-client';
 import { cn } from '@/lib/utils';
-import { NumberDot, PageBanner, StatePill, saveHtml, useFaqsFailure } from './_parts';
+import {
+  ContentUse,
+  NumberDot,
+  PageBanner,
+  StatePill,
+  saveHtml,
+  useFaqsFailure,
+  type FaqAllowance,
+} from './_parts';
 import { stepOf, type StepProps } from './_steps';
 
 /** Every set a page can have beside its published one. */
@@ -49,7 +57,8 @@ export function ResultView({
   go,
   onChange,
   setId,
-}: StepProps & { setId: string }) {
+  allowance,
+}: StepProps & { setId: string; allowance: FaqAllowance }) {
   const t = useTranslations('content.faqs');
   const tActions = useTranslations('readOnly.actions');
   const format = useFormatter();
@@ -242,7 +251,9 @@ export function ResultView({
               <p className="text-muted-foreground">
                 {t('result.askAgainHint', { chosen: FAQ_CHOSEN, spares: FAQ_SPARES })}
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">{t('result.allowance')}</p>
+              <p className="mt-1 text-xs">
+                <ContentUse allowance={allowance} pages={1} />
+              </p>
             </div>
           </div>
         )}

@@ -7,6 +7,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   counterTone,
+  faqContentUse,
   hasContentQuota,
   onDemandMax,
   usagePercent,
@@ -63,10 +64,20 @@ describe('hasContentQuota', () => {
     expect(hasContentQuota(usage(-1, -1))).toBe(false);
     expect(hasContentQuota(null)).toBe(false);
   });
+});
 
-  test('counts the FAQ pages too, when the server sends them', () => {
-    expect(hasContentQuota({ ...usage(-1, -1), faqPages: c(3, 10) })).toBe(true);
-    expect(hasContentQuota({ ...usage(-1, -1), faqPages: c(3, -1) })).toBe(false);
+describe('faqContentUse', () => {
+  const opps = (pages: number) => ({
+    ...c(4, 10),
+    perRequest: 3,
+    faqs: { pages, used: Math.ceil(pages / 3) },
+    faqPagesPerContent: 3,
+  });
+
+  test('one for every started 3 pages, the month’s pages adding up', () => {
+    expect([1, 3, 4].map((n) => faqContentUse(opps(0), n))).toEqual([1, 1, 2]);
+    // Two pages fit in the group begun.
+    expect([2, 3, 5].map((n) => faqContentUse(opps(4), n))).toEqual([0, 1, 1]);
   });
 });
 

@@ -17388,6 +17388,7 @@
     "usage": {
       "title": "Dieser Abrechnungszeitraum",
       "opportunities": "Neue Opportunities",
+      "faqs": "Davon {used} für FAQs, {pages, plural, one {# Seite} other {# Seiten}}",
       "briefs": "Content-Briefings",
       "remaining": "{count, plural, one {# übrig} other {# übrig}}",
       "limitReached": "Limit erreicht",
@@ -17396,9 +17397,8 @@
       "resets": "Wird am {date} zurückgesetzt",
       "upgrade": "Tarif upgraden",
       "tooltip": "Jede neue Opportunity zählt einmal – unabhängig davon, ob Ansvisor sie vorgeschlagen hat oder Sie sie angefordert haben. Verworfene und gelöschte zählen weiterhin, zusammengeführte Duplikate nicht. Das Generieren eines Briefings zählt separat. Ungenutztes Kontingent wird nicht übertragen.",
-      "tooltipResets": "Alle werden am {date} zurückgesetzt, wenn sich Ihr Abonnement verlängert.",
-      "faqPages": "FAQ-Seiten",
-      "faqPagesHint": "Jede Seite, deren Antworten geschrieben werden, verbraucht eine. Fragenvorschläge und Ihre Änderungen nicht."
+      "tooltipFaqs": "Je {per} Seiten, deren FAQ geschrieben wird, zählen ebenfalls als eine.",
+      "tooltipResets": "Beide werden am {date} zurückgesetzt, wenn sich Ihr Abonnement verlängert."
     },
     "filters": {
       "search": "Opportunities durchsuchen",
@@ -17864,7 +17864,7 @@
       },
       "states": {
         "queued": "Fragen werden vorbereitet",
-        "measuring": "Suchanfragen werden gemessen",
+        "measuring": "Fragen werden ausgewählt",
         "review": "Wartet auf Ihre Freigabe",
         "approved": "Antworten werden geschrieben",
         "ready": "Antworten fertig",
@@ -17916,7 +17916,10 @@
         "sparesHint": "Fügen Sie eine anstelle einer entfernten Frage hinzu",
         "addNamed": "Hinzufügen: {question}",
         "total": "{pages, plural, one {# Seite} other {# Seiten}}, {questions, plural, one {# Frage} other {# Fragen}}",
-        "uses": "{count, plural, one {Verbraucht # FAQ-Seite} other {Verbraucht # FAQ-Seiten}} · {remaining} diesen Monat übrig",
+        "uses": "Verbraucht {count} von {remaining} verbleibenden Inhalten dieses Monats",
+        "ratio": "Je {per} Seiten, deren Antworten geschrieben werden, verbrauchen einen Inhalt aus demselben Monatskontingent wie neue Opportunities. Fragenvorschläge und Ihre Änderungen verbrauchen nichts.",
+        "discard": "Verwerfen",
+        "discarded": "Fragen zurückgelegt. Lassen Sie für diese Seite erneut Fragen vorschlagen, um sie zurückzuholen.",
         "approveAll": "Alle freigeben",
         "question": "Frage",
         "editNamed": "Bearbeiten: {question}",
@@ -17987,7 +17990,6 @@
         "waiting": "Ergebnisse gibt es am {date}, wenn seit dem Livegang der FAQ {days} Tage vergangen sind.",
         "askAgain": "Nicht das erwartete Ergebnis?",
         "askAgainHint": "„Neu erstellen“ bereitet aus aktuellen Suchanfragen {chosen} neue Fragen und {spares} Ersatzfragen vor. Behalten Sie die Fragen, die Ihnen gefallen. Die FAQ auf Ihrer Seite bleibt, bis Sie die neue veröffentlichen.",
-        "allowance": "Verbraucht 1 FAQ-Seite, sobald die neuen Antworten geschrieben sind.",
         "again": "Neu erstellen",
         "openNew": "Neue FAQ öffnen",
         "keep": "Behalten",
@@ -18012,7 +18014,8 @@
         "plan": "Ihr Plan enthält das nicht.",
         "busy": "Zu viele Anfragen. Warten Sie eine Minute und versuchen Sie es erneut.",
         "not_found": "Das gibt es nicht mehr. Laden Sie die Seite neu.",
-        "faq_limit": "Nicht genug FAQ-Seiten dafür. Diesen Monat sind noch {remaining} übrig. Geben Sie weniger Seiten frei.",
+        "faq_limit": "Ihr Inhaltskontingent reicht dafür nicht. Seiten, die Sie diesen Monat noch freigeben können: {remaining}.",
+        "open_limit": "Höchstens {limit} Seiten können gleichzeitig auf Ihre Freigabe warten. Derzeit frei: {remaining}. Geben Sie zuerst einige frei oder verwerfen Sie sie.",
         "too_many": "Zu viele Seiten auf einmal.",
         "invalid_url": "Das ist keine Seitenadresse.",
         "other_site": "Diese Seite liegt nicht auf der Website Ihrer Marke.",
@@ -18028,7 +18031,7 @@
         "ai_budget": "Das KI-Budget Ihres Workspace für diesen Monat ist aufgebraucht.",
         "no_text": "Die Seite enthält zu wenig Text.",
         "no_questions": "Für diese Seite wurden keine guten neuen Fragen gefunden.",
-        "no_answers": "Weder die Seite noch Ihre Markenfakten beantworten diese Fragen. Es wurde keine FAQ-Seite verbraucht.",
+        "no_answers": "Weder die Seite noch Ihre Markenfakten beantworten diese Fragen. Ihr Inhaltskontingent wurde nicht belastet.",
         "page_unreadable": "Die Seite konnte nicht geöffnet werden.",
         "no_connection": "Keine verbundene Website nimmt Entwürfe an.",
         "no_item": "Diese Seite wurde in den Inhalten Ihrer Website nicht gefunden.",
@@ -29201,8 +29204,7 @@
         "siteAudits": "Site Audits / Monat",
         "volumeAnalyses": "Volumenanalysen / Monat",
         "runNow": "Jetzt ausführen / Marke / Tag",
-        "features": "Funktionen",
-        "faqPages": "FAQ-Seiten / Monat"
+        "features": "Funktionen"
       },
       "aiUsageValue": "{count}x",
       "assign": "{plan} zuweisen",

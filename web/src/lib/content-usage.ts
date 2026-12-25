@@ -22,10 +22,12 @@ export interface ContentUsage extends NoPlanMark {
   opportunities: UsageCounter & {
     /** Most one "+ New" request may ask for: Starter 3, Growth 5. */
     perRequest: number;
+    /** What Content › FAQs used of it, and for how many pages (#3867). */
+    faqs?: { used: number; pages: number };
+    /** Pages whose FAQ is written for one of it; absent while the API is older than the app. */
+    faqPagesPerContent?: number;
   };
   briefs: UsageCounter;
-  /** Pages whose FAQs were written (#3867); absent while the API is older than the app. */
-  faqPages?: UsageCounter;
 }
 
 /**
@@ -36,6 +38,15 @@ export function onDemandMax(usage: ContentUsage | null): number {
   if (!usage) return 0;
   const { perRequest, remaining, limit } = usage.opportunities;
   return limit === -1 ? perRequest : Math.max(0, Math.min(perRequest, remaining));
+}
+
+/** What writing the FAQs of `count` more pages uses of the month's content allowance. */
+export function faqContentUse(
+  { faqs, faqPagesPerContent }: ContentUsage['opportunities'],
+  count: number,
+) {
+  if (!faqPagesPerContent) return 0;
+  return Math.ceil(((faqs?.pages ?? 0) + count) / faqPagesPerContent) - (faqs?.used ?? 0);
 }
 
 export type UsageTone = 'normal' | 'warning' | 'exhausted' | 'unlimited';
@@ -65,8 +76,5 @@ export function usagePercent(counter: UsageCounter): number {
 
 /** The card is only worth showing when the plan limits at least one counter. */
 export function hasContentQuota(usage: ContentUsage | null): usage is ContentUsage {
-  return (
-    !!usage &&
-    [usage.opportunities, usage.briefs, usage.faqPages].some((c) => !!c && c.limit !== -1)
-  );
+  return !!usage && (usage.opportunities.limit !== -1 || usage.briefs.limit !== -1);
 }

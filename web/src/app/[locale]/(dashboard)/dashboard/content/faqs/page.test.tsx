@@ -18,6 +18,7 @@ const api = vi.hoisted(() => ({
   readFaqCounts: vi.fn(),
   listFaqSets: vi.fn(),
   suggestFaqs: vi.fn(),
+  discardFaqs: vi.fn(),
   editFaqQuestion: vi.fn(),
   removeFaqQuestion: vi.fn(),
   addFaqSpare: vi.fn(),
@@ -35,7 +36,16 @@ vi.mock('@/lib/content/faqs-client', async (load) => ({ ...(await load<object>()
 const role = vi.hoisted(() => ({ canManage: true }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
 vi.mock('@/lib/actions/content', () => ({
-  getContentUsage: vi.fn(async () => ({ faqPages: { used: 3, limit: 50, remaining: 47 } })),
+  getContentUsage: vi.fn(async () => ({
+    opportunities: {
+      used: 34,
+      limit: 50,
+      remaining: 16,
+      perRequest: 5,
+      faqs: { used: 1, pages: 3 },
+      faqPagesPerContent: 3,
+    },
+  })),
 }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (pick: (s: object) => unknown) => pick({ activeBrandId: 'b1' }),
@@ -138,7 +148,7 @@ const click = (el: HTMLElement) => act(async () => el.click());
 describe('Content › FAQs', () => {
   it('suggests questions for the ticked pages, and only then', async () => {
     api.listFaqSets.mockResolvedValue(ok({ sets: [] }));
-    api.suggestFaqs.mockResolvedValue(ok({ started: 1, busy: 0 }));
+    api.suggestFaqs.mockResolvedValue(ok({ started: 1, reopened: 0, busy: 0 }));
     await open();
     expect(container.textContent).toContain('House Blend');
     expect(button(t.pages.suggest).disabled).toBe(true);
@@ -165,10 +175,19 @@ describe('Content › FAQs', () => {
     expect(container.textContent).toContain('1,900 a month');
     expect(container.textContent).toContain(t.sources.page);
     expect(container.textContent).toContain(t.questions.needsInfo);
-    expect(container.textContent).toContain('47 left this month');
+    expect(container.textContent).toContain('Uses 1 of your 16 content pieces left this month');
     expect(api.approveFaqs).not.toHaveBeenCalled();
     await click(button(t.questions.approve));
     expect(api.approveFaqs).toHaveBeenCalledWith('b1', ['s1']);
+  });
+
+  it('puts a page’s questions aside', async () => {
+    api.listFaqSets.mockResolvedValue(ok({ sets: [set('review', [item('a')])] }));
+    await open('?step=questions');
+    api.listFaqSets.mockResolvedValue(ok({ sets: [] }));
+    await click(button(t.questions.discard));
+    expect(api.discardFaqs).toHaveBeenCalledWith('b1', 's1');
+    expect(container.textContent).toContain(t.questions.empty);
   });
 
   it('asks for a missing fact, says it goes as a draft, and sends on a click', async () => {

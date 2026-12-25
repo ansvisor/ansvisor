@@ -484,7 +484,7 @@ describe('the usage card and New without an active plan', () => {
       el.textContent?.includes('This billing period'),
     )!;
     expect(card.querySelector('[title]')!.getAttribute('title')).toContain(
-      "Unused allowance doesn't carry over. They all reset on Nov 1, when your subscription renews.",
+      "Unused allowance doesn't carry over. Both reset on Nov 1, when your subscription renews.",
     );
     expect(buttonNamed('New opportunities').disabled).toBe(true);
     // The (i) beside Available says nightly runs stop too, until the renewal.

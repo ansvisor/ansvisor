@@ -3,7 +3,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Gauge, Info } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { InfoTip } from '@/components/settings/info-tip';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { isNoPlan } from '@/lib/billing/no-plan';
@@ -34,7 +33,7 @@ const LEFT_CLASS: Record<UsageTone, string> = {
 
 /**
  * This billing period's content usage (CONTENT-001): new opportunities and
- * briefs and FAQ pages against the plan's monthly limits, and when they renew. Renders
+ * briefs against the plan's two monthly limits, and when they renew. Renders
  * nothing on plans that limit neither (self-hosted, unlimited Enterprise).
  */
 export function ContentUsageCard({
@@ -62,13 +61,11 @@ export function ContentUsageCard({
     : null;
   const exhausted =
     !noPlan &&
-    [usage.opportunities, usage.briefs, usage.faqPages].some(
-      (counter) => !!counter && usageTone(counter) === 'exhausted',
-    );
+    (usageTone(usage.opportunities) === 'exhausted' || usageTone(usage.briefs) === 'exhausted');
+  const per = usage.opportunities.faqPagesPerContent;
+  const counts = per ? `${t('tooltip')} ${t('tooltipFaqs', { per })}` : t('tooltip');
   // Without an active plan there's no renewal to reset them on.
-  const tooltip = noPlan
-    ? t('tooltip')
-    : `${t('tooltip')} ${t('tooltipResets', { date: resets ?? '' })}`;
+  const tooltip = noPlan ? counts : `${counts} ${t('tooltipResets', { date: resets ?? '' })}`;
 
   return (
     <Card className={className}>
@@ -85,15 +82,10 @@ export function ContentUsageCard({
       </CardHeader>
       <CardContent className="space-y-2">
         <Counter label={t('opportunities')} counter={usage.opportunities} noPlan={noPlan} />
-        <Counter label={t('briefs')} counter={usage.briefs} noPlan={noPlan} />
-        {usage.faqPages && (
-          <Counter
-            label={t('faqPages')}
-            hint={t('faqPagesHint')}
-            counter={usage.faqPages}
-            noPlan={noPlan}
-          />
+        {usage.opportunities.faqs && (
+          <p className="text-[11px] text-muted-foreground">{t('faqs', usage.opportunities.faqs)}</p>
         )}
+        <Counter label={t('briefs')} counter={usage.briefs} noPlan={noPlan} />
         <p className="text-xs text-muted-foreground">
           {noPlan
             ? tReadOnly('noPlan')
@@ -122,12 +114,10 @@ export function ContentUsageCard({
 
 function Counter({
   label,
-  hint,
   counter,
   noPlan,
 }: {
   label: string;
-  hint?: string;
   counter: UsageCounter;
   noPlan: boolean;
 }) {
@@ -136,10 +126,7 @@ function Counter({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="inline-flex items-center gap-1 font-medium">
-          {label}
-          {hint && <InfoTip label={label} text={hint} />}
-        </span>
+        <span className="font-medium">{label}</span>
         {tone === 'unlimited' ? (
           <span className="text-muted-foreground">{t('unlimited')}</span>
         ) : tone === 'noPlan' ? (

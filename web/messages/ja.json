@@ -17377,6 +17377,7 @@
     "usage": {
       "title": "今期の請求期間",
       "opportunities": "新しい機会",
+      "faqs": "うちFAQに{used}件（{pages}ページ）",
       "briefs": "コンテンツブリーフ",
       "remaining": "{count, plural, other {残り#件}}",
       "limitReached": "上限に達しました",
@@ -17385,9 +17386,8 @@
       "resets": "{date}にリセット",
       "upgrade": "プランをアップグレード",
       "tooltip": "Ansvisorからの提案かご自身のリクエストかに関わらず、新しい機会は1回としてカウントされます。却下や削除されたものもカウントされますが、統合された重複分はカウントされません。ブリーフの生成は別途カウントされます。未使用の枠は繰り越されません。",
-      "tooltipResets": "サブスクリプションが更新される{date}にすべてリセットされます。",
-      "faqPages": "FAQページ",
-      "faqPagesHint": "回答が作成されたページごとに1件使用します。質問の提案や編集では使用しません。"
+      "tooltipFaqs": "FAQが作成されたページ{per}件ごとにも1件と数えます。",
+      "tooltipResets": "サブスクリプションが更新される{date}に両方ともリセットされます。"
     },
     "filters": {
       "search": "機会を検索",
@@ -17853,7 +17853,7 @@
       },
       "states": {
         "queued": "質問を準備中",
-        "measuring": "検索数を測定中",
+        "measuring": "質問を選んでいます",
         "review": "承認待ち",
         "approved": "回答を作成中",
         "ready": "回答の準備完了",
@@ -17905,7 +17905,10 @@
         "sparesHint": "外した質問の代わりに追加できます",
         "addNamed": "追加: {question}",
         "total": "{pages, plural, other {#ページ}}、{questions, plural, other {質問#件}}",
-        "uses": "{count, plural, other {FAQページを#件使用}} · 今月の残り{remaining}件",
+        "uses": "コンテンツを{count}件使用 · 今月の残り{remaining}件",
+        "ratio": "回答が作成されたページ{per}件ごとに、新しい機会と同じ月間枠からコンテンツ1件を使用します。質問の提案や編集では使用しません。",
+        "discard": "破棄",
+        "discarded": "質問を保留にしました。このページでもう一度質問を提案すると元に戻せます。",
         "approveAll": "すべて承認",
         "question": "質問",
         "editNamed": "編集: {question}",
@@ -17976,7 +17979,6 @@
         "waiting": "結果は{date}、FAQの公開から{days}日が過ぎると表示されます。",
         "askAgain": "期待どおりの結果ではありませんでしたか？",
         "askAgainHint": "再生成すると、最新の検索から新しい質問{chosen}件と予備{spares}件を用意します。気に入った質問は残せます。新しいFAQを公開するまで、ページのFAQはそのままです。",
-        "allowance": "新しい回答が作成されると、FAQページを1件使用します。",
         "again": "再生成",
         "openNew": "新しいFAQを開く",
         "keep": "残す",
@@ -18001,7 +18003,8 @@
         "plan": "お使いのプランには含まれていません。",
         "busy": "リクエストが多すぎます。1分待ってからお試しください。",
         "not_found": "この項目はもうありません。ページを更新してください。",
-        "faq_limit": "FAQページが足りません。今月の残りは{remaining}件です。承認するページを減らしてください。",
+        "faq_limit": "コンテンツの枠が足りません。今月あと承認できるページ数: {remaining}。",
+        "open_limit": "承認待ちにできるのは一度に{limit}ページまでです。現在の空き: {remaining}。先に一部を承認または破棄してください。",
         "too_many": "一度に選べるページ数を超えています。",
         "invalid_url": "ページのアドレスではありません。",
         "other_site": "このページはブランドのサイトにありません。",
@@ -18017,7 +18020,7 @@
         "ai_budget": "今月のワークスペースのAI予算を使い切りました。",
         "no_text": "ページのテキストが少なすぎます。",
         "no_questions": "このページに適した新しい質問は見つかりませんでした。",
-        "no_answers": "ページにもブランド情報にも、これらの質問の答えがありません。FAQページは使用されていません。",
+        "no_answers": "ページにもブランド情報にも、これらの質問への回答がありません。コンテンツの枠は使用されていません。",
         "page_unreadable": "ページを開けませんでした。",
         "no_connection": "下書きに対応した接続済みサイトがありません。",
         "no_item": "このページはサイトのコンテンツに見つかりませんでした。",
@@ -29190,8 +29193,7 @@
         "siteAudits": "サイト監査 / 月",
         "volumeAnalyses": "ボリューム分析 / 月",
         "runNow": "今すぐ実行 / ブランド / 日",
-        "features": "機能",
-        "faqPages": "FAQページ / 月"
+        "features": "機能"
       },
       "aiUsageValue": "{count}倍",
       "assign": "{plan}を割り当て",

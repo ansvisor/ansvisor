@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import { Check, Pencil, TriangleAlert, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -9,11 +10,11 @@ import { Input } from '@/components/ui/input';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
-import type { UsageCounter } from '@/lib/content-usage';
 import {
   FAQ_CHOSEN,
   addFaqSpare,
   approveFaqs,
+  discardFaqs,
   editFaqQuestion,
   removeFaqQuestion,
   suggestFaqs,
@@ -22,6 +23,7 @@ import {
   type FaqsResult,
 } from '@/lib/content/faqs-client';
 import {
+  ContentUse,
   NumberDot,
   PageBanner,
   PageRail,
@@ -30,6 +32,7 @@ import {
   Working,
   useFaqsFailure,
   useReason,
+  type FaqAllowance,
 } from './_parts';
 import { useSets } from './_use-sets';
 import type { StepProps } from './_steps';
@@ -45,7 +48,7 @@ export function QuestionsStep({
   onChange,
   setId,
   allowance,
-}: StepProps & { setId: string; allowance: UsageCounter | null }) {
+}: StepProps & { setId: string; allowance: FaqAllowance }) {
   const t = useTranslations('content.faqs');
   const tActions = useTranslations('readOnly.actions');
   const fail = useFaqsFailure();
@@ -101,10 +104,21 @@ export function QuestionsStep({
       else reload();
     });
 
+  const discard = gated(async () => {
+    setBusy('discard');
+    const result = await discardFaqs(brandId, active.id);
+    setBusy(null);
+    if (!result.ok) return fail(result);
+    toast.success(t('questions.discarded'));
+    setActiveId('');
+    onChange();
+    reload();
+  });
+
   const retry = gated(async () => {
     setBusy('retry');
     const { url, type } = active.page;
-    const result = await suggestFaqs(brandId, [{ url, type }], true);
+    const result = await suggestFaqs(brandId, [{ url, type }]);
     setBusy(null);
     if (!result.ok) return fail(result);
     setActiveId('');
@@ -137,13 +151,19 @@ export function QuestionsStep({
       <Card className="gap-0 overflow-hidden py-0">
         <PageBanner page={active.page} label={t('questions.forPage')}>
           {canManage && active.status === 'review' && (
-            <Button
-              disabled={busy !== null || !chosen.length}
-              onClick={approve([active.id], 'one')}
-            >
-              {busy === 'one' ? <LoadingDots /> : <Check aria-hidden />}
-              {t('questions.approve')}
-            </Button>
+            <>
+              <Button variant="ghost" disabled={busy !== null} onClick={discard}>
+                {busy === 'discard' && <LoadingDots />}
+                {t('questions.discard')}
+              </Button>
+              <Button
+                disabled={busy !== null || !chosen.length}
+                onClick={approve([active.id], 'one')}
+              >
+                {busy === 'one' ? <LoadingDots /> : <Check aria-hidden />}
+                {t('questions.approve')}
+              </Button>
+            </>
           )}
           {canManage && active.status === 'failed' && (
             <Button variant="outline" disabled={busy !== null} onClick={retry}>
@@ -235,11 +255,7 @@ export function QuestionsStep({
                 questions: review.reduce((sum, s) => sum + chosenOf(s).length, 0),
               })}
             </b>{' '}
-            {allowance && allowance.limit !== -1 && (
-              <span className="text-muted-foreground">
-                · {t('questions.uses', { count: review.length, remaining: allowance.remaining })}
-              </span>
-            )}
+            <ContentUse allowance={allowance} pages={review.length} />
           </p>
           <span className="ms-auto flex gap-2">
             <Button variant="ghost" onClick={() => go('pages')}>

@@ -17384,6 +17384,7 @@
     "usage": {
       "title": "Deze factureringsperiode",
       "opportunities": "Nieuwe kansen",
+      "faqs": "Waarvan {used} voor FAQ's, {pages, plural, one {# pagina} other {# pagina's}}",
       "briefs": "Contentbriefings",
       "remaining": "{count, plural, one {# resterend} other {# resterend}}",
       "limitReached": "Limiet bereikt",
@@ -17392,9 +17393,8 @@
       "resets": "Wordt gereset op {date}",
       "upgrade": "Abonnement upgraden",
       "tooltip": "Elke nieuwe kans telt één keer mee, of Ansvisor deze nu heeft voorgesteld of dat u erom heeft gevraagd; genegeerde en verwijderde kansen tellen nog steeds mee, samengevoegde duplicaten niet. Het genereren van een briefing telt apart. Niet-gebruikt tegoed vervalt.",
-      "tooltipResets": "Alles wordt gereset op {date}, wanneer uw abonnement wordt verlengd.",
-      "faqPages": "FAQ-pagina's",
-      "faqPagesHint": "Elke pagina waarvan de antwoorden worden geschreven gebruikt er een. Voorgestelde vragen en uw wijzigingen niet."
+      "tooltipFaqs": "Elke {per} pagina's waarvan de FAQ wordt geschreven, tellen ook als één.",
+      "tooltipResets": "Beide worden gereset op {date}, wanneer uw abonnement wordt verlengd."
     },
     "filters": {
       "search": "Kansen zoeken",
@@ -17860,7 +17860,7 @@
       },
       "states": {
         "queued": "Vragen worden voorbereid",
-        "measuring": "Zoekopdrachten worden gemeten",
+        "measuring": "Vragen worden gekozen",
         "review": "Wacht op uw goedkeuring",
         "approved": "Antwoorden worden geschreven",
         "ready": "Antwoorden klaar",
@@ -17912,7 +17912,10 @@
         "sparesHint": "Voeg er een toe in plaats van een vraag die u verwijdert",
         "addNamed": "Toevoegen: {question}",
         "total": "{pages, plural, one {# pagina} other {# pagina's}}, {questions, plural, one {# vraag} other {# vragen}}",
-        "uses": "{count, plural, one {Gebruikt # FAQ-pagina} other {Gebruikt # FAQ-pagina's}} · nog {remaining} deze maand",
+        "uses": "Gebruikt {count} van de {remaining} resterende contentstukken deze maand",
+        "ratio": "Elke {per} pagina's waarvan de antwoorden worden geschreven, gebruiken één contentstuk, uit hetzelfde maandtegoed als nieuwe kansen. Voorgestelde vragen en je wijzigingen gebruiken niets.",
+        "discard": "Verwerpen",
+        "discarded": "Vragen opzijgezet. Laat opnieuw vragen voorstellen voor deze pagina om ze terug te krijgen.",
         "approveAll": "Alles goedkeuren",
         "question": "Vraag",
         "editNamed": "Bewerken: {question}",
@@ -17983,7 +17986,6 @@
         "waiting": "De resultaten komen op {date}, als de FAQ {days} dagen live staat.",
         "askAgain": "Niet het resultaat dat u verwachtte?",
         "askAgainHint": "Opnieuw genereren maakt {chosen} nieuwe vragen en {spares} reservevragen op basis van actuele zoekopdrachten. Behoud de vragen die u goed vindt. De FAQ op uw pagina blijft staan tot u de nieuwe publiceert.",
-        "allowance": "Gebruikt 1 FAQ-pagina zodra de nieuwe antwoorden zijn geschreven.",
         "again": "Opnieuw genereren",
         "openNew": "Nieuwe FAQ openen",
         "keep": "Behouden",
@@ -18008,7 +18010,8 @@
         "plan": "Uw abonnement bevat dit niet.",
         "busy": "Te veel verzoeken. Wacht een minuut en probeer het opnieuw.",
         "not_found": "Dit bestaat niet meer. Vernieuw de pagina.",
-        "faq_limit": "Niet genoeg FAQ-pagina's. U hebt er deze maand nog {remaining}. Keur minder pagina's goed.",
+        "faq_limit": "Je contenttegoed is hiervoor niet genoeg. Pagina's die je deze maand nog kunt goedkeuren: {remaining}.",
+        "open_limit": "Er kunnen maximaal {limit} pagina's tegelijk op je goedkeuring wachten. Nu vrij: {remaining}. Keur er eerst een paar goed of verwerp ze.",
         "too_many": "Te veel pagina's tegelijk.",
         "invalid_url": "Dat is geen paginaadres.",
         "other_site": "Deze pagina staat niet op de site van uw merk.",
@@ -18024,7 +18027,7 @@
         "ai_budget": "Het AI-budget van uw werkruimte voor deze maand is op.",
         "no_text": "De pagina heeft te weinig tekst.",
         "no_questions": "Er zijn geen goede nieuwe vragen voor deze pagina gevonden.",
-        "no_answers": "De pagina en uw merkfeiten beantwoorden deze vragen niet. Er is geen FAQ-pagina gebruikt.",
+        "no_answers": "Noch de pagina, noch je merkfeiten beantwoorden deze vragen. Je contenttegoed is niet gebruikt.",
         "page_unreadable": "De pagina kon niet worden geopend.",
         "no_connection": "Geen gekoppelde site neemt concepten aan.",
         "no_item": "Deze pagina is niet gevonden in de content van uw site.",
@@ -29197,8 +29200,7 @@
         "siteAudits": "Site-audits / maand",
         "volumeAnalyses": "Volumeanalyses / maand",
         "runNow": "Nu uitvoeren / merk / dag",
-        "features": "Functies",
-        "faqPages": "FAQ-pagina's / maand"
+        "features": "Functies"
       },
       "aiUsageValue": "{count}x",
       "assign": "{plan} toewijzen",

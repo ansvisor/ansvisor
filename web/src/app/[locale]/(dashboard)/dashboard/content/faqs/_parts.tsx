@@ -14,6 +14,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from 'lucide-react';
+import { InfoTip } from '@/components/settings/info-tip';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import type {
@@ -23,6 +24,7 @@ import type {
   FaqSource,
   FaqsResult,
 } from '@/lib/content/faqs-client';
+import { faqContentUse, type ContentUsage } from '@/lib/content-usage';
 import { cn } from '@/lib/utils';
 
 /** What the steps of Content › FAQs share: page types, the page rail and banner, small marks. */
@@ -220,9 +222,28 @@ export function useFaqsFailure() {
   return useCallback(
     (result: Extract<FaqsResult<unknown>, { ok: false }>) => {
       if (result.code === 'subscription') openUpgrade(tActions('faqs'));
-      else toast.error(t(result.code, { remaining: result.remaining ?? 0 }));
+      else
+        toast.error(t(result.code, { remaining: result.remaining ?? 0, limit: result.limit ?? 0 }));
     },
     [openUpgrade, t, tActions],
+  );
+}
+
+export type FaqAllowance = ContentUsage['opportunities'] | null;
+
+/** What writing these pages' FAQs uses of the month's content allowance; nothing where it is unlimited. */
+export function ContentUse({ allowance, pages }: { allowance: FaqAllowance; pages: number }) {
+  const t = useTranslations('content.faqs.questions');
+  if (!allowance || allowance.limit === -1 || !allowance.faqPagesPerContent) return null;
+  const uses = t('uses', {
+    count: faqContentUse(allowance, pages),
+    remaining: allowance.remaining,
+  });
+  return (
+    <span className="inline-flex items-center gap-1 text-muted-foreground">
+      {uses}
+      <InfoTip label={uses} text={t('ratio', { per: allowance.faqPagesPerContent })} />
+    </span>
   );
 }
 

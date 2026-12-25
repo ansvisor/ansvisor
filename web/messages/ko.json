@@ -17359,6 +17359,7 @@
     "usage": {
       "title": "이번 청구 주기",
       "opportunities": "새 기회",
+      "faqs": "이 중 FAQ에 {used}건 ({pages}페이지)",
       "briefs": "콘텐츠 브리프",
       "remaining": "{count, plural, other {#개 남음}}",
       "limitReached": "한도 도달",
@@ -17367,9 +17368,8 @@
       "resets": "{date}에 재설정",
       "upgrade": "플랜 업그레이드",
       "tooltip": "Ansvisor가 제안했든 직접 요청했든 새 기회는 1회로 계산됩니다. 무시하거나 삭제한 기회도 포함되며, 병합된 중복 항목은 포함되지 않습니다. 브리프 생성은 별도로 계산됩니다. 미사용 한도는 이월되지 않습니다.",
-      "tooltipResets": "구독이 갱신되는 {date}에 모두 재설정됩니다.",
-      "faqPages": "FAQ 페이지",
-      "faqPagesHint": "답변이 작성된 페이지마다 1개를 사용합니다. 질문 제안과 편집은 사용하지 않습니다."
+      "tooltipFaqs": "FAQ가 작성된 페이지 {per}개마다 1건으로 계산됩니다.",
+      "tooltipResets": "구독이 갱신되는 {date}에 둘 다 재설정됩니다."
     },
     "filters": {
       "search": "기회 검색",
@@ -17835,7 +17835,7 @@
       },
       "states": {
         "queued": "질문 준비 중",
-        "measuring": "검색량 측정 중",
+        "measuring": "질문을 고르는 중",
         "review": "승인 대기 중",
         "approved": "답변 작성 중",
         "ready": "답변 준비됨",
@@ -17887,7 +17887,10 @@
         "sparesHint": "뺀 질문 대신 추가하세요",
         "addNamed": "추가: {question}",
         "total": "{pages, plural, other {페이지 #개}}, {questions, plural, other {질문 #개}}",
-        "uses": "{count, plural, other {FAQ 페이지 #개 사용}} · 이번 달 {remaining}개 남음",
+        "uses": "콘텐츠 {count}건 사용 · 이번 달 {remaining}건 남음",
+        "ratio": "답변이 작성된 페이지 {per}개마다 새 기회와 같은 월간 한도에서 콘텐츠 1건을 사용합니다. 질문 제안과 수정은 사용하지 않습니다.",
+        "discard": "버리기",
+        "discarded": "질문을 보관했습니다. 이 페이지의 질문을 다시 제안하면 되돌릴 수 있습니다.",
         "approveAll": "모두 승인",
         "question": "질문",
         "editNamed": "편집: {question}",
@@ -17958,7 +17961,6 @@
         "waiting": "결과는 FAQ 게시 후 {days}일이 지난 {date}에 나옵니다.",
         "askAgain": "기대한 결과가 아닌가요?",
         "askAgainHint": "다시 생성하면 최신 검색에서 새 질문 {chosen}개와 예비 {spares}개를 준비합니다. 마음에 드는 질문은 유지하세요. 새 FAQ를 게시할 때까지 페이지의 FAQ는 그대로입니다.",
-        "allowance": "새 답변이 작성되면 FAQ 페이지 1개를 사용합니다.",
         "again": "다시 생성",
         "openNew": "새 FAQ 열기",
         "keep": "유지",
@@ -17983,7 +17985,8 @@
         "plan": "현재 플랜에 포함되지 않습니다.",
         "busy": "요청이 너무 많습니다. 1분 후 다시 시도하세요.",
         "not_found": "더 이상 없습니다. 페이지를 새로 고치세요.",
-        "faq_limit": "FAQ 페이지가 부족합니다. 이번 달 {remaining}개 남았습니다. 더 적은 페이지를 승인하세요.",
+        "faq_limit": "콘텐츠 한도가 부족합니다. 이번 달에 더 승인할 수 있는 페이지 수: {remaining}.",
+        "open_limit": "승인 대기는 한 번에 최대 {limit}페이지까지 가능합니다. 현재 남은 자리: {remaining}. 먼저 일부를 승인하거나 버리세요.",
         "too_many": "한 번에 선택한 페이지가 너무 많습니다.",
         "invalid_url": "페이지 주소가 아닙니다.",
         "other_site": "이 페이지는 브랜드 사이트에 없습니다.",
@@ -17999,7 +18002,7 @@
         "ai_budget": "이번 달 워크스페이스의 AI 예산을 모두 사용했습니다.",
         "no_text": "페이지에 텍스트가 너무 적습니다.",
         "no_questions": "이 페이지에 적합한 새 질문을 찾지 못했습니다.",
-        "no_answers": "페이지와 브랜드 정보에 이 질문들의 답이 없습니다. FAQ 페이지는 사용되지 않았습니다.",
+        "no_answers": "페이지에도 브랜드 정보에도 이 질문들의 답이 없습니다. 콘텐츠 한도는 사용되지 않았습니다.",
         "page_unreadable": "페이지를 열지 못했습니다.",
         "no_connection": "초안을 받는 연결된 사이트가 없습니다.",
         "no_item": "사이트 콘텐츠에서 이 페이지를 찾지 못했습니다.",
@@ -29172,8 +29175,7 @@
         "siteAudits": "사이트 감사 / 월",
         "volumeAnalyses": "검색량 분석 / 월",
         "runNow": "지금 실행 / 브랜드 / 일",
-        "features": "기능",
-        "faqPages": "FAQ 페이지 / 월"
+        "features": "기능"
       },
       "aiUsageValue": "{count}x",
       "assign": "{plan} 지정",

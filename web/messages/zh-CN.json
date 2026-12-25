@@ -17332,6 +17332,7 @@
     "usage": {
       "title": "当前账单周期",
       "opportunities": "新机会",
+      "faqs": "其中 {used} 个用于 FAQ（{pages} 个页面）",
       "briefs": "内容简报",
       "remaining": "{count, plural, other {剩余 # 个}}",
       "limitReached": "已达上限",
@@ -17340,9 +17341,8 @@
       "resets": "重置日期：{date}",
       "upgrade": "升级方案",
       "tooltip": "无论是由 Ansvisor 推荐还是由您主动发起，每个新机会均计入一次；已忽略和已删除的机会仍会计入，合并的重复项不计入。生成简报单独计入。未使用的额度不会结转。",
-      "tooltipResets": "全部将于 {date}（即您的订阅续订时）重置。",
-      "faqPages": "FAQ 页面",
-      "faqPagesHint": "每个撰写了答案的页面使用一个。建议的问题和您的编辑不计入。"
+      "tooltipFaqs": "每 {per} 个写好 FAQ 的页面也计为 1 个。",
+      "tooltipResets": "两者均将于 {date}（即您的订阅续订时）重置。"
     },
     "filters": {
       "search": "搜索机会",
@@ -17808,7 +17808,7 @@
       },
       "states": {
         "queued": "正在准备问题",
-        "measuring": "正在测量搜索量",
+        "measuring": "正在挑选问题",
         "review": "等待您批准",
         "approved": "正在撰写答案",
         "ready": "答案已就绪",
@@ -17860,7 +17860,10 @@
         "sparesHint": "移除问题后，可添加一个来替代",
         "addNamed": "添加：{question}",
         "total": "{pages, plural, other {# 个页面}}，{questions, plural, other {# 个问题}}",
-        "uses": "{count, plural, other {使用 # 个 FAQ 页面}} · 本月剩余 {remaining} 个",
+        "uses": "使用 {count} 个内容额度 · 本月剩余 {remaining} 个",
+        "ratio": "每 {per} 个写好答案的页面使用 1 个内容额度，与新机会共用每月额度。建议的问题和您的修改不占用额度。",
+        "discard": "放弃",
+        "discarded": "问题已搁置。再次为此页面建议问题即可找回。",
         "approveAll": "全部批准",
         "question": "问题",
         "editNamed": "编辑：{question}",
@@ -17931,7 +17934,6 @@
         "waiting": "结果将在 {date} 提供，即 FAQ 上线满 {days} 天后。",
         "askAgain": "结果不如预期？",
         "askAgainHint": "重新生成会根据最新搜索准备 {chosen} 个新问题和 {spares} 个备选。您可以保留喜欢的问题。在您发布新 FAQ 之前，页面上的 FAQ 保持不变。",
-        "allowance": "新答案撰写完成后，使用 1 个 FAQ 页面。",
         "again": "重新生成",
         "openNew": "打开新 FAQ",
         "keep": "保留",
@@ -17956,7 +17958,8 @@
         "plan": "您的方案不包含此功能。",
         "busy": "请求过多。请等待一分钟后重试。",
         "not_found": "此内容已不存在。请刷新页面。",
-        "faq_limit": "FAQ 页面不足。本月剩余 {remaining} 个。请减少批准的页面。",
+        "faq_limit": "您的内容额度不足。本月还可批准的页面数：{remaining}。",
+        "open_limit": "同时最多可有 {limit} 个页面等待您批准。当前空位：{remaining}。请先批准或放弃一些。",
         "too_many": "一次选择的页面过多。",
         "invalid_url": "这不是页面地址。",
         "other_site": "此页面不在您品牌的网站上。",
@@ -17972,7 +17975,7 @@
         "ai_budget": "您工作区本月的 AI 预算已用完。",
         "no_text": "页面文字太少。",
         "no_questions": "未找到适合此页面的新问题。",
-        "no_answers": "页面和品牌事实都无法回答这些问题。未使用 FAQ 页面。",
+        "no_answers": "页面和品牌资料中都没有这些问题的答案。未使用内容额度。",
         "page_unreadable": "无法打开该页面。",
         "no_connection": "没有已连接的网站接受草稿。",
         "no_item": "在您网站的内容中未找到此页面。",
@@ -29145,8 +29148,7 @@
         "siteAudits": "网站审计 / 月",
         "volumeAnalyses": "搜索量分析 / 月",
         "runNow": "立即运行 / 品牌 / 天",
-        "features": "功能",
-        "faqPages": "FAQ 页面 / 月"
+        "features": "功能"
       },
       "aiUsageValue": "{count}x",
       "assign": "分配 {plan}",

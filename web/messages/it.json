@@ -17384,6 +17384,7 @@
     "usage": {
       "title": "Questo periodo di fatturazione",
       "opportunities": "Nuove opportunità",
+      "faqs": "Di cui {used} per le FAQ, {pages, plural, one {# pagina} other {# pagine}}",
       "briefs": "Brief dei contenuti",
       "remaining": "{count, plural, one {# rimanente} other {# rimanenti}}",
       "limitReached": "Limite raggiunto",
@@ -17392,9 +17393,8 @@
       "resets": "Si azzera il giorno {date}",
       "upgrade": "Migliora piano",
       "tooltip": "Ogni nuova opportunità viene conteggiata una volta, sia che sia stata suggerita da Ansvisor o richiesta da te; quelle ignorate ed eliminate vengono comunque conteggiate, i duplicati uniti no. La generazione di un brief viene conteggiata separatamente. La quota non utilizzata non si accumula.",
-      "tooltipResets": "Tutti si azzerano il giorno {date}, al rinnovo dell'abbonamento.",
-      "faqPages": "Pagine FAQ",
-      "faqPagesHint": "Ogni pagina di cui vengono scritte le risposte ne usa una. Le domande suggerite e le tue modifiche no."
+      "tooltipFaqs": "Anche ogni {per} pagine la cui FAQ viene scritta contano come una.",
+      "tooltipResets": "Entrambi si azzerano il giorno {date}, al rinnovo dell'abbonamento."
     },
     "filters": {
       "search": "Cerca opportunità",
@@ -17860,7 +17860,7 @@
       },
       "states": {
         "queued": "Preparazione delle domande",
-        "measuring": "Misurazione delle ricerche",
+        "measuring": "Scelta delle domande",
         "review": "In attesa della tua approvazione",
         "approved": "Scrittura delle risposte",
         "ready": "Risposte pronte",
@@ -17912,7 +17912,10 @@
         "sparesHint": "Aggiungine una al posto di una domanda che togli",
         "addNamed": "Aggiungi: {question}",
         "total": "{pages, plural, one {# pagina} other {# pagine}}, {questions, plural, one {# domanda} other {# domande}}",
-        "uses": "{count, plural, one {Usa # pagina FAQ} other {Usa # pagine FAQ}} · {remaining} rimaste questo mese",
+        "uses": "Usa {count} dei {remaining} contenuti rimasti questo mese",
+        "ratio": "Ogni {per} pagine le cui risposte vengono scritte usano un contenuto, dalla stessa quota mensile delle nuove opportunità. Le domande suggerite e le tue modifiche non ne usano.",
+        "discard": "Scarta",
+        "discarded": "Domande messe da parte. Suggerisci di nuovo domande per questa pagina per recuperarle.",
         "approveAll": "Approva tutto",
         "question": "Domanda",
         "editNamed": "Modifica: {question}",
@@ -17983,7 +17986,6 @@
         "waiting": "I risultati arrivano il {date}, quando saranno passati {days} giorni dalla pubblicazione della FAQ.",
         "askAgain": "Non è il risultato che ti aspettavi?",
         "askAgainHint": "Rigenera prepara {chosen} nuove domande e {spares} di riserva dalle ricerche attuali. Tieni le domande che ti piacciono. La FAQ sulla tua pagina resta finché non pubblichi la nuova.",
-        "allowance": "Usa 1 pagina FAQ quando le nuove risposte sono scritte.",
         "again": "Rigenera",
         "openNew": "Apri la nuova FAQ",
         "keep": "Tieni",
@@ -18008,7 +18010,8 @@
         "plan": "Il tuo piano non lo include.",
         "busy": "Troppe richieste. Attendi un minuto e riprova.",
         "not_found": "Questo elemento non esiste più. Aggiorna la pagina.",
-        "faq_limit": "Le pagine FAQ non bastano. Te ne restano {remaining} questo mese. Approva meno pagine.",
+        "faq_limit": "La tua quota di contenuti non basta. Pagine che puoi ancora approvare questo mese: {remaining}.",
+        "open_limit": "Possono attendere la tua approvazione fino a {limit} pagine alla volta. Posti liberi ora: {remaining}. Prima approvane o scartane alcune.",
         "too_many": "Troppe pagine alla volta.",
         "invalid_url": "Questo non è l'indirizzo di una pagina.",
         "other_site": "Questa pagina non è sul sito del tuo brand.",
@@ -18024,7 +18027,7 @@
         "ai_budget": "Il budget IA del tuo spazio di lavoro per questo mese è esaurito.",
         "no_text": "La pagina ha troppo poco testo.",
         "no_questions": "Non sono state trovate buone domande nuove per questa pagina.",
-        "no_answers": "Né la pagina né i fatti del tuo brand rispondono a queste domande. Nessuna pagina FAQ è stata usata.",
+        "no_answers": "Né la pagina né i dati del tuo brand rispondono a queste domande. La tua quota di contenuti non è stata usata.",
         "page_unreadable": "Non è stato possibile aprire la pagina.",
         "no_connection": "Nessun sito collegato accetta bozze.",
         "no_item": "Questa pagina non è stata trovata nei contenuti del tuo sito.",
@@ -29197,8 +29200,7 @@
         "siteAudits": "Audit del sito / mese",
         "volumeAnalyses": "Analisi dei volumi / mese",
         "runNow": "Esegui ora / brand / giorno",
-        "features": "Funzionalità",
-        "faqPages": "Pagine FAQ / mese"
+        "features": "Funzionalità"
       },
       "aiUsageValue": "{count}x",
       "assign": "Assegna {plan}",

@@ -17388,6 +17388,7 @@
     "usage": {
       "title": "Cette période de facturation",
       "opportunities": "Nouvelles opportunités",
+      "faqs": "Dont {used} pour les FAQ, {pages, plural, one {# page} other {# pages}}",
       "briefs": "Briefs de contenu",
       "remaining": "{count, plural, one {# restant} other {# restants}}",
       "limitReached": "Limite atteinte",
@@ -17396,9 +17397,8 @@
       "resets": "Réinitialisation le {date}",
       "upgrade": "Changer de forfait",
       "tooltip": "Chaque nouvelle opportunité compte une fois, qu'Ansvisor l'ait suggérée ou que vous l'ayez demandée ; les opportunités ignorées et supprimées sont toujours comptabilisées, pas les doublons fusionnés. La génération d'un brief est comptabilisée séparément. Le solde non utilisé n'est pas reporté.",
-      "tooltipResets": "Tous sont réinitialisés le {date}, lors du renouvellement de votre abonnement.",
-      "faqPages": "Pages FAQ",
-      "faqPagesHint": "Chaque page dont les réponses sont rédigées en utilise une. Les questions suggérées et vos modifications, non."
+      "tooltipFaqs": "Chaque groupe de {per} pages dont la FAQ est rédigée compte aussi pour une.",
+      "tooltipResets": "Les deux sont réinitialisés le {date}, lors du renouvellement de votre abonnement."
     },
     "filters": {
       "search": "Rechercher des opportunités",
@@ -17864,7 +17864,7 @@
       },
       "states": {
         "queued": "Préparation des questions",
-        "measuring": "Mesure des recherches",
+        "measuring": "Choix des questions",
         "review": "En attente de votre approbation",
         "approved": "Rédaction des réponses",
         "ready": "Réponses prêtes",
@@ -17916,7 +17916,10 @@
         "sparesHint": "Ajoutez-en une à la place d'une question retirée",
         "addNamed": "Ajouter : {question}",
         "total": "{pages, plural, one {# page} other {# pages}}, {questions, plural, one {# question} other {# questions}}",
-        "uses": "{count, plural, one {Utilise # page FAQ} other {Utilise # pages FAQ}} · {remaining} restantes ce mois-ci",
+        "uses": "Utilise {count} des {remaining} contenus restants ce mois-ci",
+        "ratio": "Chaque groupe de {per} pages dont les réponses sont rédigées utilise un contenu, sur le même quota mensuel que les nouvelles opportunités. Les questions suggérées et vos modifications n'en utilisent aucun.",
+        "discard": "Écarter",
+        "discarded": "Questions mises de côté. Suggérez à nouveau des questions pour cette page pour les retrouver.",
         "approveAll": "Tout approuver",
         "question": "Question",
         "editNamed": "Modifier : {question}",
@@ -17987,7 +17990,6 @@
         "waiting": "Les résultats arrivent le {date}, {days} jours après la mise en ligne de la FAQ.",
         "askAgain": "Ce n'est pas le résultat attendu ?",
         "askAgainHint": "Régénérer prépare {chosen} nouvelles questions et {spares} de réserve à partir des recherches actuelles. Gardez les questions qui vous plaisent. La FAQ de votre page reste en place jusqu'à la publication de la nouvelle.",
-        "allowance": "Utilise 1 page FAQ une fois les nouvelles réponses rédigées.",
         "again": "Régénérer",
         "openNew": "Ouvrir la nouvelle FAQ",
         "keep": "Garder",
@@ -18012,7 +18014,8 @@
         "plan": "Votre forfait ne l'inclut pas.",
         "busy": "Trop de requêtes. Attendez une minute et réessayez.",
         "not_found": "Cet élément n'existe plus. Actualisez la page.",
-        "faq_limit": "Pas assez de pages FAQ. Il vous en reste {remaining} ce mois-ci. Approuvez moins de pages.",
+        "faq_limit": "Votre quota de contenu ne suffit pas. Pages que vous pouvez encore approuver ce mois-ci : {remaining}.",
+        "open_limit": "Jusqu'à {limit} pages peuvent attendre votre approbation à la fois. Places disponibles : {remaining}. Approuvez-en ou écartez-en d'abord.",
         "too_many": "Trop de pages à la fois.",
         "invalid_url": "Ce n'est pas l'adresse d'une page.",
         "other_site": "Cette page n'est pas sur le site de votre marque.",
@@ -18028,7 +18031,7 @@
         "ai_budget": "Le budget IA de votre espace de travail est épuisé pour ce mois-ci.",
         "no_text": "La page contient trop peu de texte.",
         "no_questions": "Aucune bonne nouvelle question trouvée pour cette page.",
-        "no_answers": "Ni la page ni les faits de votre marque ne répondent à ces questions. Aucune page FAQ n'a été utilisée.",
+        "no_answers": "Ni la page ni les faits de votre marque ne répondent à ces questions. Votre quota de contenu n'a pas été utilisé.",
         "page_unreadable": "La page n'a pas pu être ouverte.",
         "no_connection": "Aucun site connecté n'accepte les brouillons.",
         "no_item": "Cette page est introuvable dans le contenu de votre site.",
@@ -29201,8 +29204,7 @@
         "siteAudits": "Audits de site / mois",
         "volumeAnalyses": "Analyses de volume / mois",
         "runNow": "Exécutions immédiates / marque / jour",
-        "features": "Fonctionnalités",
-        "faqPages": "Pages FAQ / mois"
+        "features": "Fonctionnalités"
       },
       "aiUsageValue": "{count}x",
       "assign": "Attribuer {plan}",

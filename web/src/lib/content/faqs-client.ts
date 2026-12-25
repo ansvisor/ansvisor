@@ -104,6 +104,7 @@ const ERRORS = [
   'busy',
   'not_found',
   'faq_limit',
+  'open_limit',
   'too_many',
   'invalid_url',
   'other_site',
@@ -120,7 +121,8 @@ export type FaqsResult<T> =
   | {
       ok: false;
       code: FaqsError;
-      /** FAQ pages left this month, with faq_limit. */ remaining?: number;
+      /** Pages there is still room for, with faq_limit and open_limit. */ remaining?: number;
+      /** Pages that may wait at once, with open_limit. */ limit?: number;
     };
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<FaqsResult<T>> {
@@ -140,6 +142,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<FaqsResult
       code?: string;
       error?: string;
       remaining?: number;
+      limit?: number;
     };
     if (res.ok) return { ok: true, value: body };
     // The workspace's AI budget is spent (plan-guard's PlanLimitError).
@@ -152,7 +155,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<FaqsResult
       return { ok: false, code: general === 'not_found' && known ? known : general };
     }
     const code = ERRORS.find((known) => known === body.code);
-    return { ok: false, code: code ?? 'failed', remaining: body.remaining };
+    return { ok: false, code: code ?? 'failed', remaining: body.remaining, limit: body.limit };
   } catch (err) {
     console.error('Failed to reach the FAQs API:', err);
     return { ok: false, code: 'failed' };
@@ -191,11 +194,13 @@ export const readFaqCounts = (brandId: string) =>
 export const listFaqSets = (brandId: string, statuses: readonly FaqSetStatus[]) =>
   get<{ sets: FaqSet[] }>('/sets', { brandId, status: statuses.join(',') });
 
-export const suggestFaqs = (
-  brandId: string,
-  pages: { url: string; type: FaqPageType }[],
-  again = false,
-) => post<{ started: number; busy: number }>('/sets', { brandId, pages, again });
+/** Asks for questions; a page discarded lately gets the ones it had back (`reopened`). */
+export const suggestFaqs = (brandId: string, pages: { url: string; type: FaqPageType }[]) =>
+  post<{ started: number; reopened: number; busy: number }>('/sets', { brandId, pages });
+
+/** A page's questions put aside before they are approved. */
+export const discardFaqs = (brandId: string, id: string) =>
+  post<{ ok: true }>(`/sets/${of(id)}/discard`, { brandId });
 
 type ChangedSet = { set: FaqSet | null };
 export const editFaqQuestion = (id: string, question: string) =>

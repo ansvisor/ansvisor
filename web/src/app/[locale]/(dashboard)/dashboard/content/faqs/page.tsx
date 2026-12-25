@@ -6,12 +6,12 @@ import { Check } from 'lucide-react';
 import { ContentHeader } from '@/components/content/content-header';
 import { useUserRole } from '@/hooks/use-user-role';
 import { getContentUsage } from '@/lib/actions/content';
-import type { UsageCounter } from '@/lib/content-usage';
 import { readFaqCounts, type FaqSetStatus } from '@/lib/content/faqs-client';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { AnswersStep } from './_answers-step';
+import type { FaqAllowance } from './_parts';
 import { PagesStep } from './_pages-step';
 import { QuestionsStep } from './_questions-step';
 import { ResultView } from './_result-view';
@@ -31,7 +31,7 @@ export default function ContentFaqsPage() {
   const { canManage } = useUserRole();
   const [at, setAt] = useState<{ view: View; setId: string }>({ view: 'pages', setId: '' });
   const [counts, setCounts] = useState<Partial<Record<FaqSetStatus, number>>>({});
-  const [allowance, setAllowance] = useState<UsageCounter | null>(null);
+  const [allowance, setAllowance] = useState<FaqAllowance>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
@@ -49,8 +49,8 @@ export default function ContentFaqsPage() {
     if (!activeBrandId) return;
     void readFaqCounts(activeBrandId).then((r) => r.ok && setCounts(r.value.counts));
     getContentUsage()
-      .then((usage) => setAllowance(usage.faqPages ?? null))
-      .catch((err) => console.error('Failed to load the FAQ page allowance:', err));
+      .then((usage) => setAllowance(usage.opportunities))
+      .catch((err) => console.error('Failed to load the content allowance:', err));
   }, [activeBrandId]);
   useEffect(refresh, [refresh, at.view]);
 
@@ -127,7 +127,12 @@ export default function ContentFaqsPage() {
         />
       )}
       {at.view === 'result' && (
-        <ResultView key={`${activeBrandId}:${at.setId}`} {...shared} setId={at.setId} />
+        <ResultView
+          key={`${activeBrandId}:${at.setId}`}
+          {...shared}
+          setId={at.setId}
+          allowance={allowance}
+        />
       )}
     </div>
   );
