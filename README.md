@@ -152,6 +152,20 @@ See the [MCP server guide](https://docs.ansvisor.com/guides/mcp-server) for Chat
 
 Building a site with Lovable, v0, Bolt, Cursor or Webflow? The free [AI search kit](https://docs.ansvisor.com/guides/ai-search-kit/overview) makes it ready for AI search from the start.
 
+## Works with the tools you already use
+
+Bring your data in, send content out, and take the results anywhere. [**See all integrations**](https://www.ansvisor.com/integration?utm_source=github&utm_medium=readme)
+
+| To | Connect |
+| --- | --- |
+| **Work from your AI app** | [Claude, ChatGPT, Cursor and any MCP client](https://docs.ansvisor.com/guides/mcp-server) |
+| **Build a site AI can read** | [Lovable](https://docs.ansvisor.com/guides/ai-search-kit/lovable), [Bolt](https://docs.ansvisor.com/guides/ai-search-kit/bolt), [v0](https://docs.ansvisor.com/guides/ai-search-kit/v0), [Replit](https://docs.ansvisor.com/guides/ai-search-kit/replit), [Base44](https://docs.ansvisor.com/guides/ai-search-kit/base44) |
+| **Publish content** | [Webflow, WordPress, Framer, Wix, Ghost, Contentful, GitHub](https://docs.ansvisor.com/guides/send-to-cms) |
+| **Track products** | [WooCommerce, BigCommerce, Squarespace, Magento, OpenCart, Trendyol, Hepsiburada, n11](https://docs.ansvisor.com/guides/product-visibility) |
+| **Measure visits and bots** | [Google Analytics, Search Console, Cloudflare, Vercel, Fastly, Netlify, Akamai, CloudFront](https://docs.ansvisor.com/guides/ai-traffic-analytics) |
+| **Report** | [Google Sheets](https://docs.ansvisor.com/guides/google-sheets), [Looker Studio](https://docs.ansvisor.com/guides/looker-studio), [Tableau](https://docs.ansvisor.com/guides/tableau), [Power BI](https://docs.ansvisor.com/guides/power-bi), [Grafana](https://docs.ansvisor.com/guides/grafana), [BigQuery, Amazon S3, Google Cloud Storage](https://docs.ansvisor.com/guides/warehouse-export) |
+| **Audit** | [Screaming Frog](https://docs.ansvisor.com/guides/screaming-frog), [GitHub Actions](https://docs.ansvisor.com/guides/ai-readiness-github-action) |
+
 ## Open-source alternative to Profound, Peec AI and Otterly
 
 |                                  |       **Ansvisor**        |               Profound               |      Peec AI       |      Otterly      |
