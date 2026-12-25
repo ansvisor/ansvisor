@@ -4002,7 +4002,13 @@
           "pages": "Páginas quando enviado",
           "figures": "{citations, plural, one {# citação} other {# citações}} · {sessions, plural, one {# sessão} other {# sessões}} · {aiVisits, plural, one {# visita de IA} other {# visitas de IA}}"
         },
-        "noSignalsManual": "Esta ação foi adicionada manualmente, então não tem sinais de detecção. A evidência é o que você escreveu na aba Visão geral e o que for adicionado depois no Histórico."
+        "noSignalsManual": "Esta ação foi adicionada manualmente, então não tem sinais de detecção. A evidência é o que você escreveu na aba Visão geral e o que for adicionado depois no Histórico.",
+        "botErrors": {
+          "source": "Origem",
+          "open": "Abrir Bots de IA",
+          "check": "Verificada toda noite nas solicitações dos bots de IA, ou na hora com Verificar agora na tarefa: a ação se fecha quando um bot do mesmo tipo lê a página."
+        },
+        "noSignalsBotErrors": "Esta ação foi adicionada a partir de Tráfego e receita de IA, por isso não tem sinais de detecção. A evidência é a página e o erro na aba Visão geral."
       },
       "runAgent": {
         "button": "Executar agente",
@@ -4934,6 +4940,15 @@
         "description": "Seus últimos números do Business Hub cobrem os {days} dias até {end}. O Business Hub mostra apenas os últimos 7 ou 28 dias, portanto uma semana não inserida é perdida.",
         "descriptionGeneric": "O Business Hub mostra apenas os últimos 7 ou 28 dias, portanto uma semana não inserida é perdida.",
         "goal": "Mantenha um registro semanal dos seus números do Business Hub junto aos do Ansvisor."
+      },
+      "bot_errors": {
+        "title": "Permitir que bots de IA leiam {targets}",
+        "titleGeneric": "Permitir que bots de IA leiam as suas páginas",
+        "blockedTitle": "Permitir que bots de IA leiam {page}",
+        "missingTitle": "Redirecionar {page} para uma página ativa",
+        "serverTitle": "Corrigir o erro do servidor em {page}",
+        "description": "Das solicitações dos bots de IA: um bot recebeu um erro aqui e foi embora sem a sua página.",
+        "goal": "Permitir que os bots de IA cheguem à página, para que as respostas de IA possam usá-la."
       }
     },
     "actionTasks": {
@@ -5198,7 +5213,8 @@
       "canonical_not_found": "a tag canônica aponta para uma página que não existe",
       "canonical_error_status": "a tag canônica aponta para uma página que responde com erro",
       "links_not_for_sale": "a página ainda vincula produtos que não são mais vendidos",
-      "link_missing": "a página ainda não vincula à página que deveria"
+      "link_missing": "a página ainda não vincula à página que deveria",
+      "bot_not_back": "nenhum bot deste tipo leu a página desde o erro"
     },
     "taskChecks": {
       "auto": "Automático: buscamos a página novamente",
@@ -18148,7 +18164,6 @@
         "search": "Índice de busca",
         "user": "Busca do usuário"
       },
-      "overlayTitle": "Veja quais bots de IA leem suas páginas",
       "connectBody": "Conecte Cloudflare, Vercel ou Fastly em 2 minutos ou envie o log de acesso do seu servidor. Apenas bots verificados. Sem impacto na velocidade do seu site.",
       "lockedBody": "O relatório de bots de IA está disponível no plano Growth. Apenas bots verificados, a partir dos seus próprios logs do Cloudflare, Vercel, Fastly ou do servidor.",
       "connect": "Conectar",
@@ -18166,7 +18181,70 @@
       "alertStarts": "O alerta de bots de busca começa em {day}, 30 dias após a primeira solicitação de bot de IA.",
       "alertStale": "O alerta de bots de busca está pausado: os dados de bots não cobrem os últimos 30 dias (nenhuma conexão enviou dados nos últimos 2 dias, ou uma foi interrompida ou substituída durante esse período), ou o limite mensal foi atingido, portanto as páginas lidas pelos bots de busca não estão completas.",
       "allTimeCapped": "últimos 90 dias",
-      "yesterdayAndToday": "ontem e hoje (UTC)"
+      "yesterdayAndToday": "ontem e hoje (UTC)",
+      "stuck": {
+        "overlayTitle": "Veja onde os bots de IA travam",
+        "title": "Onde os bots de IA travam",
+        "infoLabel": "Sobre esta lista",
+        "info": "Páginas em que um bot de IA recebeu um erro em vez da página. A busca do usuário vem primeiro: naquele momento, alguém perguntava a uma IA sobre você, e ela foi embora sem a sua página. Só contam bots verificados.",
+        "workerNote": "Com o Cloudflare Worker, os bots barrados pelo seu firewall da Cloudflare nunca chegam até ele, por isso não são contados aqui.",
+        "filterLabel": "Filtrar por erro",
+        "filters": {
+          "all": "Todos",
+          "blocked": "Bloqueado",
+          "missing": "Não encontrada",
+          "server": "Servidor"
+        },
+        "kinds": {
+          "blocked": "Bloqueado",
+          "missing": "Não encontrada",
+          "server": "Erro do servidor"
+        },
+        "columns": {
+          "page": "Página",
+          "bot": "Bot",
+          "error": "Erro",
+          "times": "Vezes",
+          "last": "Última"
+        },
+        "means": {
+          "blocked": "O seu site recusou o bot. Em geral, é uma regra de firewall ou de proteção contra bots, não o robots.txt.",
+          "missing": "Não há página neste endereço, mas a IA ainda a solicita.",
+          "server": "O seu servidor falhou enquanto o bot lia."
+        },
+        "fix": {
+          "blocked": "Permita este bot no seu firewall ou proteção contra bots. Confira o nome e os endereços publicados, para manter imitações de fora.",
+          "missing": "Redirecione o endereço para a página ativa mais próxima ou traga a página de volta.",
+          "server": "Verifique os erros do seu servidor ou hospedagem naquele horário."
+        },
+        "timesAndLast": "{count, plural, one {# vez} other {# vezes}} · {when}",
+        "summary": "{pages, plural, one {# página} other {# páginas}} com {hits, plural, one {# falha} other {# falhas}} no total.",
+        "summaryUser": "Dessas, {count, number} para uma pessoa que perguntava a uma IA naquele momento.",
+        "someNoStatus": "{count, number} de {total, number} solicitações chegaram sem código de status, então os erros delas não podem aparecer aqui. Adicione o campo de status ao log que o seu servidor envia.",
+        "capped": "Esta lista para em {day}: as linhas detalhadas deste mês acabaram. Erros mais recentes não aparecem até {until}.",
+        "unkeptDays": "Em {count, plural, one {# dia} other {# dias}} deste período, algumas solicitações passaram do limite mensal e foram apenas contadas, então os erros delas não podem aparecer aqui.",
+        "add": "Adicionar",
+        "addTitle": "Adicionar à Central de ações",
+        "addLabel": "Adicionar {page} à Central de ações",
+        "meansTitle": "O que significa",
+        "fixTitle": "Como corrigir",
+        "lastRead": "Última leitura por este tipo de bot ({type}): {day}.",
+        "neverRead": "Este tipo de bot ({type}) não leu a página nos últimos 90 dias.",
+        "closes": "A ação se fecha sozinha quando um bot deste tipo lê a página.",
+        "closesMissing": "A ação se fecha sozinha quando um bot deste tipo lê a página ou segue o seu redirecionamento.",
+        "showAll": "Mostrar tudo",
+        "shown": "Mostrando {shown, number} de {count, number}",
+        "covers": "Abrange de {from} a {to} (UTC). As solicitações detalhadas são mantidas por 90 dias.",
+        "leaves": "As páginas que o mesmo tipo de bot volta a ler saem desta lista.",
+        "emptyTitle": "Nenhum bot de IA leu o seu site neste período.",
+        "unknownTitle": "A sua conexão não envia códigos de status",
+        "unknownBody": "Por isso, não sabemos se os bots de IA receberam um erro. Adicione o campo de status ao log que o seu servidor envia, e os erros aparecerão aqui a partir de então.",
+        "cleanTitle": "Nenhum bot de IA está travado neste período",
+        "cleanBody": "Solicitações verificadas: {count, number}.",
+        "manage": "Gerenciar",
+        "failed": "Não foi possível carregar onde os bots de IA travam.",
+        "leftList": "Um bot voltou a ler esta página, por isso ela saiu da lista."
+      }
     },
     "gate": {
       "needs": "Requer {source}",

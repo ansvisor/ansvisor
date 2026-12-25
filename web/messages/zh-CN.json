@@ -4002,7 +4002,13 @@
           "pages": "发送时的页面",
           "figures": "{citations, plural, other {# 次引用}} · {sessions, plural, other {# 次会话}} · {aiVisits, plural, other {# 次 AI 访问}}"
         },
-        "noSignalsManual": "此操作为手动添加，因此没有检测信号。其依据是你在概览标签页中填写的内容，以及之后添加到历史记录中的内容。"
+        "noSignalsManual": "此操作为手动添加，因此没有检测信号。其依据是你在概览标签页中填写的内容，以及之后添加到历史记录中的内容。",
+        "botErrors": {
+          "source": "来源",
+          "open": "打开 AI 机器人",
+          "check": "每晚根据您的 AI Bot 请求进行检查，也可在其任务中点击“立即检查”：同类 Bot 读取该页面后，行动即关闭。"
+        },
+        "noSignalsBotErrors": "此行动从 AI 流量与收入添加，因此没有检测信号。其依据是“概览”标签页上的页面和错误。"
       },
       "runAgent": {
         "button": "运行智能体",
@@ -4880,6 +4886,15 @@
         "description": "您上一条 Business Hub 数据覆盖至 {end} 为止的 {days} 天。Business Hub 仅显示最近 7 天或 28 天的数据，未及时输入的数据将无法补回。",
         "descriptionGeneric": "Business Hub 仅显示最近 7 天或 28 天的数据，未及时输入的数据将无法补回。",
         "goal": "将您的 Business Hub 数据与 Ansvisor 数据并排按周记录。"
+      },
+      "bot_errors": {
+        "title": "允许 AI Bot 读取 {targets}",
+        "titleGeneric": "允许 AI Bot 读取您的页面",
+        "blockedTitle": "允许 AI Bot 读取 {page}",
+        "missingTitle": "将 {page} 重定向到可用页面",
+        "serverTitle": "修复 {page} 的服务器错误",
+        "description": "来自您的 AI Bot 请求：某个 Bot 在此收到错误，未读取您的页面就离开了。",
+        "goal": "让 AI Bot 能够访问该页面，以便 AI 回答使用它。"
       }
     },
     "actionTasks": {
@@ -5144,7 +5159,8 @@
       "canonical_not_found": "其 canonical 标签指向一个不存在的页面",
       "canonical_error_status": "其 canonical 标签指向一个返回错误的页面",
       "links_not_for_sale": "页面仍包含已停售产品的链接",
-      "link_missing": "页面尚未链接到应链接的页面"
+      "link_missing": "页面尚未链接到应链接的页面",
+      "bot_not_back": "自出错以来，没有此类 Bot 读取过该页面"
     },
     "taskChecks": {
       "auto": "自动：我们将重新抓取页面",
@@ -18094,7 +18110,6 @@
         "search": "搜索索引",
         "user": "用户抓取"
       },
-      "overlayTitle": "查看哪些 AI Bot 读取了您的页面",
       "connectBody": "在 2 分钟内连接 Cloudflare、Vercel 或 Fastly，或上传您的服务器访问日志。仅限经过验证的 Bot。不会影响您网站的访问速度。",
       "lockedBody": "AI Bot 报告包含在 Growth 方案中。仅限经过验证的 Bot，数据源自您自己的 Cloudflare、Vercel、Fastly 或服务器日志。",
       "connect": "连接",
@@ -18112,7 +18127,70 @@
       "alertStarts": "搜索漫游器警报将于 {day} 开始，即首个 AI 漫游器请求发出 30 天后。",
       "alertStale": "搜索漫游器警报已暂停：漫游器数据未覆盖过去 30 天（最近 2 天内未发送连接，或在此期间连接中断/被替换），或者已达到本月上限，导致搜索漫游器读取的页面不完整。",
       "allTimeCapped": "过去 90 天",
-      "yesterdayAndToday": "昨天和今天 (UTC)"
+      "yesterdayAndToday": "昨天和今天 (UTC)",
+      "stuck": {
+        "overlayTitle": "查看 AI Bot 在哪里受阻",
+        "title": "AI Bot 在哪里受阻",
+        "infoLabel": "关于此列表",
+        "info": "AI Bot 收到错误而非页面内容的页面。用户抓取排在最前：当时有人正在向 AI 询问您，而 AI 未能读取您的页面就离开了。仅统计已验证的 Bot。",
+        "workerNote": "使用 Cloudflare Worker 时，被 Cloudflare 防火墙拦截的 Bot 不会到达 Worker，因此不会在此统计。",
+        "filterLabel": "按错误筛选",
+        "filters": {
+          "all": "全部",
+          "blocked": "已拦截",
+          "missing": "未找到",
+          "server": "服务器"
+        },
+        "kinds": {
+          "blocked": "已拦截",
+          "missing": "未找到",
+          "server": "服务器错误"
+        },
+        "columns": {
+          "page": "页面",
+          "bot": "Bot",
+          "error": "错误",
+          "times": "次数",
+          "last": "最近"
+        },
+        "means": {
+          "blocked": "您的网站拒绝了该 Bot。这通常是由防火墙或 Bot 防护规则造成的，而不是 robots.txt。",
+          "missing": "此地址没有页面，但 AI 仍在请求它。",
+          "server": "Bot 读取时您的服务器出错。"
+        },
+        "fix": {
+          "blocked": "在防火墙或 Bot 防护中放行此 Bot。请核对其名称和公布的地址，以阻挡冒充者。",
+          "missing": "将该地址重定向到最接近的可用页面，或恢复该页面。",
+          "server": "检查服务器或托管服务在该时间的错误。"
+        },
+        "timesAndLast": "{count, number} 次 · {when}",
+        "summary": "{pages, number} 个页面共失败 {hits, number} 次。",
+        "summaryUser": "其中 {count, number} 次是有人当时正在向 AI 提问。",
+        "someNoStatus": "{total, number} 个请求中有 {count, number} 个没有状态码，因此其中的错误无法在此显示。请在服务器发送的日志中添加状态字段。",
+        "capped": "此列表截至 {day}：本月的详细行已用完。更新的错误要到 {until} 才会列出。",
+        "unkeptDays": "此时间范围内有 {count, number} 天的部分请求超出每月上限，仅计入总数，因此其中的错误无法在此显示。",
+        "add": "添加",
+        "addTitle": "添加到操作中心",
+        "addLabel": "将 {page} 添加到操作中心",
+        "meansTitle": "这意味着什么",
+        "fixTitle": "如何修复",
+        "lastRead": "此类 Bot（{type}）上次读取：{day}。",
+        "neverRead": "此类 Bot（{type}）在过去 90 天内未读取该页面。",
+        "closes": "此类 Bot 读取该页面后，行动会自动关闭。",
+        "closesMissing": "此类 Bot 读取该页面或跟随您的重定向后，行动会自动关闭。",
+        "showAll": "显示全部",
+        "shown": "显示 {count, number} 条中的 {shown, number} 条",
+        "covers": "涵盖 {from} 至 {to} (UTC)。详细请求保留 90 天。",
+        "leaves": "同类 Bot 再次读取的页面会从此列表中移除。",
+        "emptyTitle": "此时间范围内没有 AI Bot 读取您的网站。",
+        "unknownTitle": "您的连接未发送状态码",
+        "unknownBody": "因此我们无法判断 AI Bot 是否收到错误。请在服务器发送的日志中添加状态字段，此后的错误将在此显示。",
+        "cleanTitle": "此时间范围内没有 AI Bot 受阻",
+        "cleanBody": "已检查的请求：{count, number}。",
+        "manage": "管理",
+        "failed": "无法加载 AI Bot 受阻的位置。",
+        "leftList": "Bot 已再次读取此页面，因此它已从列表中移除。"
+      }
     },
     "gate": {
       "needs": "需要 {source}",

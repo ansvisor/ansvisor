@@ -4002,7 +4002,13 @@
           "pages": "Seiten beim Senden",
           "figures": "{citations, plural, one {# Zitierung} other {# Zitierungen}} · {sessions, plural, one {# Sitzung} other {# Sitzungen}} · {aiVisits, plural, one {# KI-Besuch} other {# KI-Besuche}}"
         },
-        "noSignalsManual": "Diese Aktion wurde manuell hinzugefügt und hat daher keine Erkennungssignale. Ihre Belege sind das, was Sie im Tab Übersicht geschrieben haben, und alles, was später im Verlauf hinzukommt."
+        "noSignalsManual": "Diese Aktion wurde manuell hinzugefügt und hat daher keine Erkennungssignale. Ihre Belege sind das, was Sie im Tab Übersicht geschrieben haben, und alles, was später im Verlauf hinzukommt.",
+        "botErrors": {
+          "source": "Quelle",
+          "open": "KI-Bots öffnen",
+          "check": "Wird jede Nacht anhand Ihrer KI-Bot-Anfragen geprüft oder sofort mit „Jetzt prüfen“ bei der Aufgabe: Die Aktion schließt sich, sobald ein Bot desselben Typs die Seite liest."
+        },
+        "noSignalsBotErrors": "Diese Aktion wurde aus KI-Traffic & Umsatz hinzugefügt und hat daher keine Erkennungssignale. Ihr Beleg sind die Seite und der Fehler im Tab „Übersicht“."
       },
       "runAgent": {
         "button": "Agent ausführen",
@@ -4936,6 +4942,15 @@
         "description": "Ihre letzten Zahlen aus dem Business Hub decken die {days} Tage bis {end} ab. Der Business Hub zeigt nur die letzten 7 oder 28 Tage an – eine nicht erfasste Woche geht dort also verloren.",
         "descriptionGeneric": "Der Business Hub zeigt nur die letzten 7 oder 28 Tage an – eine nicht erfasste Woche geht dort also verloren.",
         "goal": "Führen Sie Woche für Woche Buch über Ihre Business-Hub-Zahlen neben denen von Ansvisor."
+      },
+      "bot_errors": {
+        "title": "KI-Bots Zugriff geben auf {targets}",
+        "titleGeneric": "KI-Bots Ihre Seiten lesen lassen",
+        "blockedTitle": "KI-Bots {page} lesen lassen",
+        "missingTitle": "{page} auf eine bestehende Seite weiterleiten",
+        "serverTitle": "Serverfehler auf {page} beheben",
+        "description": "Aus Ihren KI-Bot-Anfragen: Ein Bot erhielt hier einen Fehler und ging ohne Ihre Seite.",
+        "goal": "KI-Bots Zugang zur Seite geben, damit KI-Antworten sie nutzen können."
       }
     },
     "actionTasks": {
@@ -5200,7 +5215,8 @@
       "canonical_not_found": "das Canonical-Tag verweist auf eine Seite, die nicht existiert",
       "canonical_error_status": "das Canonical-Tag verweist auf eine Seite, die mit einem Fehler antwortet",
       "links_not_for_sale": "die Seite verlinkt immer noch Produkte, die nicht mehr verkauft werden",
-      "link_missing": "die Seite verlinkt noch nicht auf die vorgesehene Seite"
+      "link_missing": "die Seite verlinkt noch nicht auf die vorgesehene Seite",
+      "bot_not_back": "seit dem Fehler hat kein Bot dieses Typs die Seite gelesen"
     },
     "taskChecks": {
       "auto": "Automatisch: Wir rufen die Seite erneut ab",
@@ -18150,7 +18166,6 @@
         "search": "Suchindex",
         "user": "Nutzerabruf"
       },
-      "overlayTitle": "Sehen Sie, welche KI-Bots Ihre Seiten lesen",
       "connectBody": "Verbinden Sie Cloudflare, Vercel oder Fastly in 2 Minuten oder laden Sie das Access-Log Ihres Servers hoch. Nur verifizierte Bots. Keine Auswirkung auf die Geschwindigkeit Ihrer Website.",
       "lockedBody": "Der KI-Bot-Bericht ist im Growth-Tarif enthalten. Nur verifizierte Bots aus Ihren eigenen Cloudflare-, Vercel-, Fastly- oder Server-Logs.",
       "connect": "Verbinden",
@@ -18168,7 +18183,70 @@
       "alertStarts": "Die Such-Bot-Benachrichtigung beginnt am {day}, 30 Tage nach der ersten KI-Bot-Anfrage.",
       "alertStale": "Die Such-Bot-Benachrichtigung ist pausiert: Die Bot-Daten decken nicht die letzten 30 Tage ab (in den letzten 2 Tagen wurden keine Daten übertragen oder eine Verbindung wurde beendet bzw. ersetzt) oder das Monatslimit wurde erreicht, sodass die von Such-Bots gelesenen Seiten unvollständig sind.",
       "allTimeCapped": "letzte 90 Tage",
-      "yesterdayAndToday": "gestern und heute (UTC)"
+      "yesterdayAndToday": "gestern und heute (UTC)",
+      "stuck": {
+        "overlayTitle": "Sehen, wo KI-Bots hängen bleiben",
+        "title": "Wo KI-Bots hängen bleiben",
+        "infoLabel": "Über diese Liste",
+        "info": "Seiten, auf denen ein KI-Bot statt der Seite einen Fehler erhielt. Der Nutzerabruf steht zuerst: In diesem Moment hat jemand eine KI nach Ihnen gefragt, und sie ging ohne Ihre Seite. Nur verifizierte Bots zählen.",
+        "workerNote": "Beim Cloudflare Worker kommen Bots, die Ihre Cloudflare-Firewall stoppt, gar nicht erst an und werden hier daher nicht gezählt.",
+        "filterLabel": "Nach Fehler filtern",
+        "filters": {
+          "all": "Alle",
+          "blocked": "Blockiert",
+          "missing": "Fehlend",
+          "server": "Server"
+        },
+        "kinds": {
+          "blocked": "Blockiert",
+          "missing": "Nicht gefunden",
+          "server": "Serverfehler"
+        },
+        "columns": {
+          "page": "Seite",
+          "bot": "Bot",
+          "error": "Fehler",
+          "times": "Anzahl",
+          "last": "Zuletzt"
+        },
+        "means": {
+          "blocked": "Ihre Website hat den Bot abgewiesen. Meist liegt das an einer Firewall- oder Bot-Schutz-Regel, nicht an robots.txt.",
+          "missing": "Unter dieser Adresse gibt es keine Seite, aber KI fragt sie weiterhin an.",
+          "server": "Ihr Server hatte einen Fehler, während der Bot las."
+        },
+        "fix": {
+          "blocked": "Lassen Sie diesen Bot in Ihrer Firewall oder Ihrem Bot-Schutz zu. Prüfen Sie Namen und veröffentlichte Adressen, damit Nachahmer draußen bleiben.",
+          "missing": "Leiten Sie die Adresse auf die nächstliegende bestehende Seite weiter, oder stellen Sie die Seite wieder her.",
+          "server": "Prüfen Sie Ihren Server oder Hoster auf Fehler zu dieser Zeit."
+        },
+        "timesAndLast": "{count, number}-mal · {when}",
+        "summary": "{pages, plural, one {# Seite} other {# Seiten}} mit insgesamt {hits, plural, one {# Fehler} other {# Fehlern}}.",
+        "summaryUser": "Bei {count, number} davon fragte gerade jemand eine KI.",
+        "someNoStatus": "{count, number} von {total, number} Anfragen kamen ohne Statuscode, daher können Fehler darin hier nicht erscheinen. Ergänzen Sie das Statusfeld in dem Log, das Ihr Server sendet.",
+        "capped": "Diese Liste endet am {day}: Die detaillierten Zeilen dieses Monats sind aufgebraucht. Neuere Fehler werden erst ab {until} aufgeführt.",
+        "unkeptDays": "An {count, plural, one {# Tag} other {# Tagen}} dieses Zeitraums lagen einige Anfragen über dem Monatslimit und wurden nur gezählt, daher können Fehler darin hier nicht erscheinen.",
+        "add": "Hinzufügen",
+        "addTitle": "Zum Aktionszentrum hinzufügen",
+        "addLabel": "{page} zum Aktionszentrum hinzufügen",
+        "meansTitle": "Was es bedeutet",
+        "fixTitle": "So beheben Sie es",
+        "lastRead": "Zuletzt von diesem Bot-Typ ({type}) gelesen: {day}.",
+        "neverRead": "Dieser Bot-Typ ({type}) hat die Seite in den letzten 90 Tagen nicht gelesen.",
+        "closes": "Die Aktion schließt sich von selbst, sobald ein Bot dieses Typs die Seite liest.",
+        "closesMissing": "Die Aktion schließt sich von selbst, sobald ein Bot dieses Typs die Seite liest oder Ihrer Weiterleitung folgt.",
+        "showAll": "Alle anzeigen",
+        "shown": "{shown, number} von {count, number} angezeigt",
+        "covers": "Umfasst {from} bis {to} (UTC). Detaillierte Anfragen werden 90 Tage aufbewahrt.",
+        "leaves": "Seiten, die derselbe Bot-Typ wieder liest, verlassen diese Liste.",
+        "emptyTitle": "In diesem Zeitraum hat kein KI-Bot Ihre Website gelesen.",
+        "unknownTitle": "Ihre Verbindung sendet keine Statuscodes",
+        "unknownBody": "Daher lässt sich nicht erkennen, ob KI-Bots einen Fehler erhielten. Ergänzen Sie das Statusfeld in dem Log, das Ihr Server sendet; Fehler erscheinen ab dann hier.",
+        "cleanTitle": "In diesem Zeitraum hängt kein KI-Bot fest",
+        "cleanBody": "Geprüfte Anfragen: {count, number}.",
+        "manage": "Verwalten",
+        "failed": "Es konnte nicht geladen werden, wo KI-Bots hängen bleiben.",
+        "leftList": "Ein Bot hat diese Seite wieder gelesen, daher steht sie nicht mehr auf der Liste."
+      }
     },
     "gate": {
       "needs": "Erfordert {source}",

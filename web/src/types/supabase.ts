@@ -11115,6 +11115,16 @@ export type Database = {
         }
         Returns: Json
       }
+      ai_bot_errors: {
+        Args: {
+          p_brand_id: string
+          p_limit?: number
+          p_page?: string | null
+          p_since: string | null
+          p_until: string | null
+        }
+        Returns: Json
+      }
       ai_bot_report: {
         Args: {
           p_brand_id: string

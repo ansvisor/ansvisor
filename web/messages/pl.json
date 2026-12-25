@@ -4002,7 +4002,13 @@
           "pages": "Strony w momencie wysłania",
           "figures": "{citations, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowań}} · {sessions, plural, one {# sesja} few {# sesje} many {# sesji} other {# sesji}} · {aiVisits, plural, one {# wizyta z AI} few {# wizyty z AI} many {# wizyt z AI} other {# wizyt z AI}}"
         },
-        "noSignalsManual": "To działanie dodano ręcznie, więc nie ma sygnałów wykrycia. Jego dowodem jest to, co napisano na karcie Przegląd, i to, co dojdzie później w Historii."
+        "noSignalsManual": "To działanie dodano ręcznie, więc nie ma sygnałów wykrycia. Jego dowodem jest to, co napisano na karcie Przegląd, i to, co dojdzie później w Historii.",
+        "botErrors": {
+          "source": "Źródło",
+          "open": "Otwórz Boty AI",
+          "check": "Sprawdzane co noc w żądaniach botów AI lub od razu przyciskiem Sprawdź teraz przy zadaniu: działanie zamyka się, gdy bot tego samego typu odczyta stronę."
+        },
+        "noSignalsBotErrors": "To działanie dodano z sekcji Ruch i przychody z AI, więc nie ma sygnałów wykrywania. Jego dowodem są strona i błąd na karcie Przegląd."
       },
       "runAgent": {
         "button": "Uruchom agenta",
@@ -4926,6 +4932,15 @@
         "description": "Ostatnie dane z Business Hub obejmują {days} dni do {end}. Business Hub pokazuje tylko ostatnie 7 lub 28 dni, więc nieprzesłany tydzień bezpowrotnie z niego znika.",
         "descriptionGeneric": "Business Hub pokazuje tylko ostatnie 7 lub 28 dni, więc nieprzesłany tydzień bezpowrotnie z niego znika.",
         "goal": "Prowadź cotygodniowy rejestr danych z Business Hub obok danych Ansvisor."
+      },
+      "bot_errors": {
+        "title": "Pozwól botom AI czytać {targets}",
+        "titleGeneric": "Pozwól botom AI czytać Twoje strony",
+        "blockedTitle": "Pozwól botom AI czytać {page}",
+        "missingTitle": "Przekieruj {page} na działającą stronę",
+        "serverTitle": "Napraw błąd serwera na {page}",
+        "description": "Z żądań botów AI: bot otrzymał tu błąd i odszedł bez Twojej strony.",
+        "goal": "Zapewnij botom AI dostęp do strony, aby odpowiedzi AI mogły z niej korzystać."
       }
     },
     "actionTasks": {
@@ -5190,7 +5205,8 @@
       "canonical_not_found": "tag kanoniczny wskazuje na nieistniejącą stronę",
       "canonical_error_status": "tag kanoniczny wskazuje na stronę zwracającą błąd",
       "links_not_for_sale": "strona nadal zawiera linki do produktów, które nie są już w sprzedaży",
-      "link_missing": "strona nie linkuje jeszcze do właściwej strony"
+      "link_missing": "strona nie linkuje jeszcze do właściwej strony",
+      "bot_not_back": "od czasu błędu żaden bot tego typu nie odczytał strony"
     },
     "taskChecks": {
       "auto": "Automatycznie: pobieramy stronę ponownie",
@@ -18140,7 +18156,6 @@
         "search": "Indeks wyszukiwania",
         "user": "Pobrania użytkowników"
       },
-      "overlayTitle": "Zobacz, które boty AI czytają Twoje strony",
       "connectBody": "Połącz Cloudflare, Vercel lub Fastly w 2 minuty albo prześlij dziennik dostępu ze swojego serwera. Tylko zweryfikowane boty. Bez wpływu na szybkość witryny.",
       "lockedBody": "Raport botów AI jest dostępny w planie Growth. Tylko zweryfikowane boty z Cloudflare, Vercel, Fastly lub dzienników Twojego serwera.",
       "connect": "Połącz",
@@ -18158,7 +18173,70 @@
       "alertStarts": "Alert botów wyszukiwarek zostanie aktywowany {day}, 30 dni po pierwszym żądaniu bota AI.",
       "alertStale": "Alert botów wyszukiwarek jest wstrzymany: dane botów nie obejmują ostatnich 30 dni (żadne połączenie nie przesłało danych w ciągu ostatnich 2 dni albo jedno z nich zostało zatrzymane lub zastąpione w tym czasie) lub osiągnięto miesięczny limit, przez co lista stron przeczytanych przez boty wyszukiwarek jest niekompletna.",
       "allTimeCapped": "ostatnie 90 dni",
-      "yesterdayAndToday": "wczoraj i dzisiaj (UTC)"
+      "yesterdayAndToday": "wczoraj i dzisiaj (UTC)",
+      "stuck": {
+        "overlayTitle": "Zobacz, gdzie utykają boty AI",
+        "title": "Gdzie utykają boty AI",
+        "infoLabel": "O tej liście",
+        "info": "Strony, na których bot AI otrzymał błąd zamiast strony. Pobrania użytkowników są na górze: w tym momencie ktoś pytał AI o Ciebie, a AI odeszła bez Twojej strony. Liczą się tylko zweryfikowane boty.",
+        "workerNote": "Przy Cloudflare Worker boty zatrzymane przez zaporę Cloudflare nigdy do niego nie docierają, więc nie są tu liczone.",
+        "filterLabel": "Filtruj według błędu",
+        "filters": {
+          "all": "Wszystkie",
+          "blocked": "Zablokowane",
+          "missing": "Brak strony",
+          "server": "Serwer"
+        },
+        "kinds": {
+          "blocked": "Zablokowano",
+          "missing": "Nie znaleziono",
+          "server": "Błąd serwera"
+        },
+        "columns": {
+          "page": "Strona",
+          "bot": "Bot",
+          "error": "Błąd",
+          "times": "Liczba",
+          "last": "Ostatnio"
+        },
+        "means": {
+          "blocked": "Twoja witryna odrzuciła bota. Zwykle powoduje to reguła zapory lub ochrony przed botami, a nie robots.txt.",
+          "missing": "Pod tym adresem nie ma strony, ale AI nadal o nią prosi.",
+          "server": "Serwer zawiódł, gdy bot czytał stronę."
+        },
+        "fix": {
+          "blocked": "Zezwól temu botowi w zaporze lub ochronie przed botami. Sprawdzaj nazwę i opublikowane adresy, aby podróbki nie miały dostępu.",
+          "missing": "Przekieruj adres na najbliższą działającą stronę albo przywróć stronę.",
+          "server": "Sprawdź błędy serwera lub hostingu z tego czasu."
+        },
+        "timesAndLast": "Liczba błędów: {count, number} · {when}",
+        "summary": "Strony: {pages, number}. Błędy: {hits, number}.",
+        "summaryUser": "W tym dla osoby, która właśnie pytała AI: {count, number}.",
+        "someNoStatus": "Żądania bez kodu statusu: {count, number} z {total, number}. Błędy w nich nie mogą się tu pojawić. Dodaj pole statusu do logu wysyłanego przez serwer.",
+        "capped": "Ta lista kończy się {day}: szczegółowe wiersze na ten miesiąc zostały wykorzystane. Nowsze błędy nie są wyświetlane do {until}.",
+        "unkeptDays": "Dni w tym zakresie, w których część żądań przekroczyła miesięczny limit i została tylko policzona: {count, number}. Błędy w nich nie mogą się tu pojawić.",
+        "add": "Dodaj",
+        "addTitle": "Dodaj do Action Center",
+        "addLabel": "Dodaj {page} do Action Center",
+        "meansTitle": "Co to oznacza",
+        "fixTitle": "Jak to naprawić",
+        "lastRead": "Ostatni odczyt przez ten typ bota ({type}): {day}.",
+        "neverRead": "Ten typ bota ({type}) nie odczytał strony w ciągu ostatnich 90 dni.",
+        "closes": "Działanie zamknie się samo, gdy bot tego typu odczyta stronę.",
+        "closesMissing": "Działanie zamknie się samo, gdy bot tego typu odczyta stronę lub skorzysta z przekierowania.",
+        "showAll": "Pokaż wszystkie",
+        "shown": "Wyświetlono {shown, number} z {count, number}",
+        "covers": "Zakres od {from} do {to} (UTC). Szczegółowe żądania są przechowywane przez 90 dni.",
+        "leaves": "Strony ponownie odczytane przez ten sam typ bota znikają z tej listy.",
+        "emptyTitle": "W tym zakresie żaden bot AI nie odczytał Twojej witryny.",
+        "unknownTitle": "Twoje połączenie nie wysyła kodów statusu",
+        "unknownBody": "Dlatego nie wiemy, czy boty AI otrzymały błąd. Dodaj pole statusu do logu wysyłanego przez serwer, a od tego momentu błędy będą się tu pojawiać.",
+        "cleanTitle": "W tym zakresie żaden bot AI nie utknął",
+        "cleanBody": "Sprawdzone żądania: {count, number}.",
+        "manage": "Zarządzaj",
+        "failed": "Nie udało się wczytać miejsc, w których utykają boty AI.",
+        "leftList": "Bot ponownie odczytał tę stronę, więc zniknęła z listy."
+      }
     },
     "gate": {
       "needs": "Wymaga: {source}",

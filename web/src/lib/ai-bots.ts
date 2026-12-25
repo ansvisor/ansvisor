@@ -4,7 +4,7 @@
  */
 
 import type { BotConnection, BotConnections, BotUsage } from '@/lib/actions/ai-bots';
-import type { TrafficBots } from '@/lib/actions/traffic';
+import type { TrafficBotErrors, TrafficBots } from '@/lib/actions/traffic';
 import { isNoPlan } from '@/lib/billing/no-plan';
 import { PLANS, type PlanId } from '@/config/plans';
 
@@ -135,4 +135,76 @@ export function sampleBotTypes(now = Date.now()): TrafficBots['types'] {
       bots: ['chatgpt-user', 'claude-user'],
     },
   ];
+}
+
+/**
+ * What Where AI bots get stuck shows (#3834): nothing to read in the range;
+ * no request with a status, so errors can't be told ('unknown', never "no
+ * errors"); every request fine; or the pages with an error.
+ */
+export type BotErrorsState = 'empty' | 'unknown' | 'clean' | 'errors';
+
+export function botErrorsState(errors: TrafficBotErrors): BotErrorsState {
+  if (errors.rows.length > 0) return 'errors';
+  if (errors.requests === 0) return 'empty';
+  return errors.noStatus >= errors.requests ? 'unknown' : 'clean';
+}
+
+/** Whether a Cloudflare Worker sends requests: those its firewall stops never reach it. */
+export function hasWorker({ connections }: BotConnections): boolean {
+  return connections.some((c) => c.kind === 'cloudflare_worker');
+}
+
+/** The sample Where AI bots get stuck shows while locked or not connected. */
+export function sampleBotErrors(now = Date.now()): TrafficBotErrors {
+  const ago = (hours: number) => new Date(now - hours * 3_600_000).toISOString();
+  const row = (
+    page: string,
+    type: TrafficBotErrors['rows'][number]['type'],
+    kind: TrafficBotErrors['rows'][number]['kind'],
+    status: number,
+    hits: number,
+    hours: number,
+    bots: string[],
+    okDays: number | null = null,
+  ) => ({
+    page,
+    type,
+    kind,
+    status,
+    hits,
+    lastAt: ago(hours),
+    lastOkAt: okDays === null ? null : ago(okDays * 24),
+    bots,
+    action: null,
+  });
+  const rows = [
+    row('/pricing', 'user', 'blocked', 403, 38, 0.2, ['chatgpt-user', 'claude-user'], 16),
+    row('/products/ridge-2-tent', 'user', 'missing', 404, 21, 1, ['chatgpt-user']),
+    row('/checkout/shipping-costs', 'user', 'server', 503, 6, 26, ['perplexity-user'], 2),
+    row(
+      '/guides/boot-care',
+      'search',
+      'blocked',
+      403,
+      64,
+      3,
+      ['oai-searchbot', 'perplexitybot'],
+      16,
+    ),
+    row('/blog/best-tents-2024', 'search', 'missing', 404, 17, 50, ['perplexitybot']),
+    row('/catalog/winter.pdf', 'training', 'missing', 410, 9, 122, ['gptbot']),
+  ];
+  return {
+    since: ago(29 * 24).slice(0, 10),
+    until: ago(0).slice(0, 10),
+    requests: 12_837,
+    noStatus: 0,
+    unkeptDays: 0,
+    pages: 6,
+    hits: 155,
+    userHits: 65,
+    counts: { blocked: 2, missing: 3, server: 1 },
+    rows,
+  };
 }
