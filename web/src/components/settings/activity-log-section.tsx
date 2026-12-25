@@ -257,15 +257,15 @@ function ActivityLogCard() {
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="space-y-1.5">
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="activity-person">{t('filters.person')}</Label>
             <Select
               items={personItems}
               value={actorId}
               onValueChange={(v) => refilter(setActorId)(v ?? ALL)}
             >
-              <SelectTrigger id="activity-person" className="h-8 w-48 text-xs">
+              <SelectTrigger id="activity-person" className="h-8 w-32 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -277,7 +277,7 @@ function ActivityLogCard() {
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="activity-type">{t('filters.type')}</Label>
             <Select
               items={typeItems}
@@ -305,7 +305,7 @@ function ActivityLogCard() {
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="activity-from">{t('filters.from')}</Label>
             <DatePicker
               id="activity-from"
@@ -313,10 +313,10 @@ function ActivityLogCard() {
               onChange={refilter(setFrom)}
               max={to ?? undefined}
               clearable
-              className="h-8 w-40 text-xs"
+              className="h-8 w-33 text-xs"
             />
           </div>
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="activity-to">{t('filters.to')}</Label>
             <DatePicker
               id="activity-to"
@@ -324,7 +324,7 @@ function ActivityLogCard() {
               onChange={refilter(setTo)}
               min={from ?? undefined}
               clearable
-              className="h-8 w-40 text-xs"
+              className="h-8 w-33 text-xs"
             />
           </div>
           {filtered && (
@@ -378,9 +378,9 @@ function ActivityLogCard() {
                   <TableHead className="w-40">
                     {t('columns.whenZone', { zone: timeZoneOffsetLabel() })}
                   </TableHead>
-                  <TableHead className="w-44">{t('columns.person')}</TableHead>
+                  <TableHead className="w-36">{t('columns.person')}</TableHead>
                   <TableHead>{t('columns.change')}</TableHead>
-                  <TableHead className="w-44">{t('columns.brand')}</TableHead>
+                  <TableHead className="w-32">{t('columns.brand')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -397,10 +397,10 @@ function ActivityLogCard() {
                         <span className="text-muted-foreground">{t('formerMember')}</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-sm">
+                    <TableCell className="text-sm whitespace-normal">
                       <ActivityChange entry={entry} describe={describe} />
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell className="text-sm whitespace-normal text-muted-foreground">
                       {entry.brandName ?? '—'}
                     </TableCell>
                   </TableRow>
@@ -456,7 +456,7 @@ function ActivityChange({
   return (
     <div className="min-w-0">
       <p>{text}</p>
-      {detail && <p className="truncate text-xs text-muted-foreground">{detail}</p>}
+      {detail && <p className="line-clamp-2 text-xs text-muted-foreground">{detail}</p>}
     </div>
   );
 }

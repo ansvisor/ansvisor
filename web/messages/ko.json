@@ -25137,7 +25137,7 @@
       "areaGroups": {
         "access": "보안 및 액세스",
         "data": "데이터 및 연결",
-        "brands": "브랜드"
+        "brands": "브랜드 및 설정"
       },
       "twoFactor": "2단계 인증 사용",
       "mcpRead": "읽기 가능",

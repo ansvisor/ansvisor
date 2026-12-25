@@ -25141,7 +25141,7 @@
       "areaGroups": {
         "access": "Security and access",
         "data": "Data and connections",
-        "brands": "Brands"
+        "brands": "Brands and settings"
       },
       "twoFactor": "With two-factor authentication",
       "mcpRead": "Can read",
