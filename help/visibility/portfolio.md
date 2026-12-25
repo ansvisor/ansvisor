@@ -4,8 +4,8 @@ route: /dashboard/portfolio
 keywords: [portfolio, all brands, every brand, brands overview, compare brands, brand list, brands down, lost prompts, open actions, last report, ai revenue, revenue from ai, client, client group, owner, filter by client, filter by owner, bulk actions, select brands, pause tracking, pause several brands, generate reports, bulk report, work, work tab, suggested, to do, in progress, done this month, agents, stuck, waiting for approval]
 synonyms: [see all my brands together, which brand dropped, compare my brands, all brands dashboard, multi-brand view, brands at a glance, how much ai sells for each brand, group brands by client, who looks after this brand, my clients' brands, pause many brands at once, make a report for every brand, report for all clients, what is each brand working on, work across brands, which brand is stuck, how much did agents do]
 plan: all
-updated: 2026-12-18
-last_checked: 2026-12-16
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -26,7 +26,7 @@ Portfolio has two tabs: **Visibility**, described below, and **Work**.
 
 - **Client** and **Owner**: the client the brand is grouped under and the person who looks after it, or **—**.
 - **Visibility · 4 weeks**: the brand's AI visibility score over the last 7 days, the same score **Visibility › Overview** shows for that range. The small line beside it is the score of each of the last four weeks. Each brand's line has its own scale, so compare its shape, not its height against another brand's.
-- **Change**: points since last week, red when it fell and green when it rose.
+- **Change**: how much the score moved since last week, such as **+2.1**, red when it fell and green when it rose.
 - **Lost prompts**: the prompts on the brand's **Lost prompts** page, under **Visibility › Overview**.
 - **Open actions**: the brand's actions that are new, in progress or on hold.
 - **Last report**: the date of the brand's last report, or **No report yet**.

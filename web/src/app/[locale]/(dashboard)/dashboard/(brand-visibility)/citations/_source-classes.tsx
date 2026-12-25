@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
   SOURCE_CLASSES,
   classTrendChange,
+  classTrendEnds,
   type ClassTrendDay,
   type MarketUgc,
   type SourceClass,
@@ -177,6 +178,7 @@ function ClassTrend({ trend }: { trend: ClassTrendDay[] }) {
       timeZone: 'UTC',
     });
   const yours = classTrendChange(trend, 'yours');
+  const yoursEnds = classTrendEnds(trend, 'yours');
 
   return (
     <section data-slot="source-classes-trend" className="space-y-2 border-t pt-4">
@@ -196,7 +198,11 @@ function ClassTrend({ trend }: { trend: ClassTrendDay[] }) {
           >
             {yours === 0
               ? t('yoursFlat')
-              : t('yoursChange', { points: format.number(yours, { signDisplay: 'exceptZero' }) })}
+              : // Both shares, never a change in points (#3815).
+                t('yoursChange', {
+                  now: format.number(yoursEnds!.last / 100, { style: 'percent' }),
+                  before: format.number(yoursEnds!.first / 100, { style: 'percent' }),
+                })}
           </span>
         )}
       </div>

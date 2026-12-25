@@ -1531,10 +1531,10 @@
     "proof": {
       "title": "Kanıt",
       "shipped": "{date, date, medium} tarihinde yayına girdi",
-      "interval": "%90 aralık: {low} – {high} puan",
+      "interval": "%90 aralık: {low} – {high}",
       "line": {
-        "improved": "Bu değişiklik {metric, select, citations {atıfları} other {görünürlüğü}} {points, number} puan artırdı.",
-        "declined": "Bu değişiklikten sonra {metric, select, citations {atıflar} other {görünürlük}} {points, number} puan düştü.",
+        "improved": "Bu prompt'larda {metric, select, citations {atıflar} other {görünürlük}}, dokunmadığınız benzer prompt'lara göre {points, number} daha fazla arttı.",
+        "declined": "Bu prompt'larda {metric, select, citations {atıflar} other {görünürlük}}, dokunmadığınız benzer prompt'lara göre {points, number} daha fazla düştü.",
         "flat": "Şimdilik {metric, select, citations {atıflarda} other {görünürlükte}} anlamlı bir değişiklik yok.",
         "early": "{direction}. Karar {date, date, medium} tarihinde gelir.",
         "waiting": "Ölçülüyor: ilk yön {early, date, medium}, karar {verdict, date, medium} tarihinde."
@@ -1760,8 +1760,8 @@
         "noChange": "dünden bu yana değişiklik yok",
         "pausedLastRun": "takip duraklatıldı · son çalıştırma {date}",
         "noRunSince": "{date} tarihinden beri yeni çalıştırma yok",
-        "behind": "{set, select, rivals {{count} birincil rakip} competitors {{min}+ prompt'ta adı geçen {count} marka} other {{count} marka}} arasında #{rank}. sıradasınız. {name} adlı rakibin {gap} puan gerisindesiniz.",
-        "ahead": "{set, select, rivals {{count} birincil rakip} competitors {{min}+ prompt'ta adı geçen {count} marka} other {{count} marka}} arasında #1. sıradasınız. {name} adlı rakibin {gap} puan önündesiniz.",
+        "behind": "{set, select, rivals {{count} birincil rakip} competitors {{min}+ prompt'ta adı geçen {count} marka} other {{count} marka}} arasında #{rank}. sıradasınız. {name} sizden {gap} daha yüksek skor alıyor.",
+        "ahead": "{set, select, rivals {{count} birincil rakip} competitors {{min}+ prompt'ta adı geçen {count} marka} other {{count} marka}} arasında #1. sıradasınız. Skorunuz {name} markasından {gap} daha yüksek.",
         "alone": "Henüz hiçbir rakip promptlarınızda puan almadı.",
         "none": "Henüz puan yok. En son AI yanıtlarınız puanlandığında burada görünecektir.",
         "outOf": "/100",
@@ -1822,9 +1822,9 @@
         "quiet": {
           "none": "Büyük bir değişiklik yok.",
           "held": "Büyük bir değişiklik yok. Puanınız {score} seviyesinde kaldı.",
-          "heldCalm": "Büyük bir değişiklik yok. Puanınız {score} seviyesinde kaldı ve hiçbir rakip 1 puandan fazla oynamadı.",
+          "heldCalm": "Büyük bir değişiklik yok. Skorunuz {score} seviyesinde kaldı ve hiçbir rakibin skoru 1'den fazla değişmedi.",
           "moved": "Büyük bir değişiklik yok. Puanınız: {score} ({change}).",
-          "movedCalm": "Büyük bir değişiklik yok. Puanınız: {score} ({change}) ve hiçbir rakip 1 puandan fazla oynamadı.",
+          "movedCalm": "Büyük bir değişiklik yok. Skorunuz: {score} ({change}) ve hiçbir rakibin skoru 1'den fazla değişmedi.",
           "next": "Sonraki güncelleme yarın sabah.",
           "small": "Küçük hareketler <link>tüm sinyaller</link> içinde yer alır."
         }
@@ -2007,7 +2007,7 @@
           "rose": "Görünürlük {from} seviyesinden {to} seviyesine yükseldi.",
           "fell": "Görünürlük {from} seviyesinden {to} seviyesine düştü.",
           "improved": "{count, plural, one {Tamamladığınız bir aksiyon sonuç verdi} other {Tamamladığınız # aksiyon sonuç verdi}}: {titles}.",
-          "gap": "{name} hâlâ {gap} puan önde. {count, plural, =0 {Sıradaki aksiyonlarınız bir planla birlikte gelir.} one {Farkı kapatmak için # aksiyon hazır.} other {Farkı kapatmak için # aksiyon hazır.}}",
+          "gap": "{name} hâlâ {gap} daha yüksek skor alıyor. {count, plural, =0 {Sıradaki aksiyonlarınız bir planla birlikte gelir.} one {Farkı kapatmak için # aksiyon hazır.} other {Farkı kapatmak için # aksiyon hazır.}}",
           "nothing": "Deneme sürümünüzün yanıtları kaydedildi. Sırada neyin değişeceğini görmek için bir plan seçin.",
           "tag": {
             "up": "Yükseliş",
@@ -2091,7 +2091,6 @@
         "off_track": "Yolunda Değil",
         "goal_reached": "Hedefe Ulaşıldı"
       },
-      "pointsChange": "{value} puan",
       "notes": {
         "no_revenue": "Google Analytics gelir bildirmedi; bunun için e-ticaret izlemesi gerekir"
       },
@@ -2127,7 +2126,8 @@
         "preview": "Önerilen KPI'lar. Her biri son 30 günün %20 üzerini hedefler veya henüz veri bulunmayan durumlarda varsayılan bir değerle başlar. Bir yönetici veya müdür bu sekmeyi ilk kez açtığında kaydedilirler.",
         "previewReadOnly": "Önerilen KPI'lar. Her biri son 30 günün %20 üzerini hedefler veya henüz veri bulunmayan durumlarda varsayılan bir değerle başlar. Bir yönetici veya müdür bu sekmeyi aktif bir planda ilk kez açtığında kaydedilirler.",
         "dismiss": "Kapat"
-      }
+      },
+      "was": "önceden {value}"
     },
     "drawer": {
       "title": "KPI Çerçevesini Yapılandırın",
@@ -2217,7 +2217,7 @@
       },
       "competitor_lead": {
         "name": "En güçlü rakibe karşı üstünlük",
-        "description": "Aynı Prompt'lar üzerinde en güçlü rakibinize karşı Görünürlük farkınız (puan cinsinden)"
+        "description": "Aynı prompt'larda Görünürlük skorunuz eksi en güçlü rakibinizin skoru"
       }
     },
     "signalCategories": {
@@ -2486,7 +2486,7 @@
           "prompt": "Prompt"
         },
         "change": {
-          "points": "{value} puan",
+          "points": "{value}",
           "periods": {
             "week_over_week": "Önceki 7 güne kıyasla son 7 gün",
             "fortnight_over_fortnight": "Önceki 14 güne kıyasla son 14 gün",
@@ -2551,7 +2551,7 @@
       },
       "prompt_gain": {
         "title": "“{prompt}” için Görünürlük kazanıldı",
-        "description": "Bu prompt'un görünürlük puanı geçtiğimiz hafta {gain} puan arttı."
+        "description": "Bu prompt'un görünürlük skoru geçtiğimiz hafta {gain} arttı."
       },
       "new_engine": {
         "title": "Yeni AI platformunda görünüm",
@@ -3043,7 +3043,7 @@
         "bar": "{atRisk} risk altında, {opportunities} fırsat, {other} diğer"
       },
       "proofTag": {
-        "proven": "Kanıtlandı {value} puan",
+        "proven": "Kanıtlandı {value}",
         "provenHint": "Dokunulmamış benzer prompt'larla, Orta veya Yüksek güvenle ölçüldü.",
         "measuring": "Ölçülüyor",
         "measuringHint": "Değişikliği yayında: karar 14. günde gelir."
@@ -3189,7 +3189,7 @@
             "issue": "Bir site sorunu: {subject}",
             "opportunity": "Büyüme alanı: {subject}",
             "gain": "Bir kazanım: {subject}",
-            "competitorGap": "{article, select, an {} other {}}{competitor} ile {points} puanlık fark: {subject}",
+            "competitorGap": "{competitor}, {subject} konusunda {points} daha yüksek skor alıyor",
             "none": "Bulguları çözüldü"
           },
           "subject": {
@@ -3210,7 +3210,7 @@
             "issue": "Bir site sorunu",
             "opportunity": "Büyüme alanı",
             "gain": "Bir kazanım",
-            "competitorGap": "{article, select, an {} other {}}{competitor} ile {points} puanlık fark"
+            "competitorGap": "{competitor} {points} daha yüksek skor alıyor"
           },
           "demand": {
             "high": "yüksek talep gören ",
@@ -3839,7 +3839,7 @@
           "topic": "Konu",
           "scores": "Gönderildiğindeki Görünürlük",
           "you": "Siz",
-          "gap": "{gap} puan geride"
+          "gap": "{gap} geride"
         },
         "noSignalsTopicOpportunity": "Bu aksiyon Görünürlük altındaki Fırsatlar bölümünden gönderildi, bu nedenle tespit sinyali içermez. Kanıtı, Genel Bakış sekmesindeki konu ve önerilen Prompt'lardır.",
         "noSignalsMentionReview": "Bu aksiyon Bahsedilmeler bölümünden gönderildi, bu nedenle tespit sinyali içermez. Kanıtı, Genel Bakış sekmesinde alıntılanan yanıtlardır.",
@@ -4807,7 +4807,7 @@
         "goal": "Kapsadığı platformlarda markanın bu Prompt için erkenden bahsedilmesini ve atıf almasını sağlayın."
       },
       "topic_competitor_gap": {
-        "title": "{topic} konusunda {competitor} ile olan {gap} puanlık farkı kapatın",
+        "title": "{topic} konusunda {competitor} markasına yetişin: skoru {gap} daha yüksek",
         "titleGeneric": "Bir rakiple olan konu farkını kapatın",
         "description": "Görünürlük üzerinden gönderildi: Bir rakip, Görünürlük puanında konularınızdan birinde önde gidiyor.",
         "goal": "Konuda liderliği alın veya farkın büyük kısmını kapatın."
@@ -5263,7 +5263,7 @@
         "measuredOn": "{entity, select, topics {Konusunun {count, plural, one {promptunda} other {# promptunda}} ölçüldü.} pages {Belirttiği {count, plural, one {sayfada} other {# sayfada}} ölçüldü.} other {Belirttiği {count, plural, one {promptta} other {# promptta}} ölçüldü.}}",
         "brandWide": "Aynı günlerde marka genelinde: {list}",
         "controlNet": "Aynı günlerde {basis, select, topics {konularındaki diğer {prompts} prompt} other {markanın diğer {prompts} promptu}} hariç net: {list}",
-        "netPoints": "{metric} {value} puan",
+        "netPoints": "{metric} {value}",
         "netPercent": "{metric} %{value}",
         "primary": "Ana metriği olan {metric} ile değerlendirildi.",
         "gaps": "Takipte {before, plural, =0 {} one {öncesindeki haftanın # gecesi} other {öncesindeki haftanın # gecesi}}{before, plural, =0 {} other {{after, plural, =0 {} other { ve }}}}{after, plural, =0 {} one {son okumanın yapıldığı haftanın # gecesi} other {son okumanın yapıldığı haftanın # gecesi}} kaçırıldı: bahsedilmeler ve atıflar tam hafta olarak sayıldı.",
@@ -13525,7 +13525,7 @@
       "noDataYet": "Henüz veri yok",
       "notEnoughData": "Yetersiz veri"
     },
-    "ptsChange": "{value} puan",
+    "ptsChange": "{value}",
     "leaderboardTitle": "Konu sıralaması",
     "leaderboardHint": "Detaylı analitiğe inmek için bir konuya tıklayın",
     "emptyTitle": "Henüz tanımlanmış bir konu yok.",
@@ -13564,7 +13564,6 @@
     "detail": {
       "competitorsAvg": "Rakip ort.",
       "brand": "Marka",
-      "pts": "puan",
       "noData": "Bu konu için henüz veri yok.",
       "loadFailed": "Bu konu yüklenemedi",
       "noBrandBody": "Önce üstteki değiştiriciden bir marka seçin.",
@@ -17148,7 +17147,7 @@
       "sentAt": "{date} tarihinde gönderildi",
       "webhookResponse": "Webhook Yanıtı",
       "topCompetitor": "En Güçlü Rakip",
-      "gapPoints": "{gap, number} puan",
+      "gapPoints": "{gap, number}",
       "basketTitle": "Fırsat Sepeti",
       "basketSummary": "{prompts, plural, one {# prompt} other {# prompt}} · {included} arama dahil edildi · {excluded} hariç tutuldu",
       "basketIncluded": "AI motorlarının bu promptlar için çalıştırdığı aramalar",
@@ -17580,7 +17579,7 @@
         "partOfPlatform": "{platform} ziyaretlerinin bir parçasıdır, bunlara eklenmez",
         "noLedger": "Bu aralıkta yapay zekâ ziyaretlerinden sipariş, form ya da fırsat yok",
         "ledgerCapped": "Yalnızca {total, number} kaydın en yeni {shown, number} tanesi",
-        "proven": "Kanıtlandı, {effect} puan",
+        "proven": "Kanıtlandı, dokunulmamış prompt'lara göre {effect}",
         "measuring": "Ölçülüyor",
         "noMeaningfulChange": "Anlamlı değişim yok"
       },
@@ -20977,8 +20976,8 @@
       "all": "Tüm işler"
     },
     "visibilityChange": {
-      "up": "Önceki döneme göre {points} puan arttı",
-      "down": "Önceki döneme göre {points} puan düştü"
+      "up": "Görünürlük {now}/100, önceki dönemdeki {before} değerinden yükseldi",
+      "down": "Görünürlük {now}/100, önceki dönemdeki {before} değerinden düştü"
     },
     "moreFilters": {
       "label": "Diğer",
@@ -21581,9 +21580,9 @@
       "level": "{competitor} ile #{rank} sırada başa baş",
       "top": "#1'de kalın",
       "topMore": "#1'de kalın ve daha fazla promptta görünür olun",
-      "away": "{gap} puan kaldı · {you} → {them}",
+      "away": "{competitor} skoru {them}/100, sizinki {you}. Geçmek için {gap} farkı kapatın.",
       "levelLine": "İkiniz de {score} puanda — öne geçin, #{rank} tek başına sizin olsun",
-      "topLine": "En yakın takipçiniz {competitor}, {gap} puan geride",
+      "topLine": "En yakın takipçiniz {competitor}, {gap} geride",
       "you": "#{rank} Siz · {score}",
       "them": "#{rank} {competitor} · {score}",
       "progress": "Yolun {percent} kadarı geride",
@@ -21599,7 +21598,7 @@
       "planTip": "Chat'i bu hedef kutuya yazılmış olarak açar, göndermeniz yeterli",
       "compare": "Bire bir karşılaştır",
       "discoverPrompts": "Yeni promptlar keşfedin",
-      "planIntro": "{kind, select, level {Rakipler sayfasında {competitor} ile #{rank} sırada başa başız: ikimizin de Görünürlük skoru {you}.} other {Rakipler sayfasında {competitor}, {them} Görünürlük skoruyla #{rank} sırada; biz {you} puandayız, {gap} puan gerideyiz.}}",
+      "planIntro": "{kind, select, level {Rakipler sayfasında {competitor} ile #{rank} sırada başa başız: ikimizin de Görünürlük skoru {you}.} other {Rakipler sayfasında {competitor}, {them}/100 Görünürlük skoruyla #{rank} sırada; biz {you} skorundayız, {gap} gerideyiz.}}",
       "planPlatform": "{platform} yanıtları prompt'larımızın {them} kadarında {competitor} rakibini, {you} kadarında bizi anıyor.",
       "planTopics": "{count, plural, one {Şu konuda bizden yüksek skor alıyorlar: {topics}.} other {Şu konularda bizden yüksek skor alıyorlar: {topics}.}}",
       "planAsk": "Onları geçmemiz için bir plan hazırla: farkı en hızlı kapatacak adımlar, Aksiyon Merkezi'ne gönderilmeye hazır.",
@@ -21608,10 +21607,10 @@
     },
     "road": {
       "title": "Zirveye giden yol",
-      "near": "{count, plural, one {# rakip en fazla {points} puan önünüzde — bir sıra ulaşabileceğiniz mesafede} other {# rakip en fazla {points} puan önünüzde — # sıra ulaşabileceğiniz mesafede}}",
+      "near": "{count, plural, one {# rakibin skoru sizinkine en fazla {points} uzakta: ulaşabileceğiniz bir sıra} other {# rakibin skoru sizinkine en fazla {points} uzakta: ulaşabileceğiniz # sıra}}",
       "you": "#{rank} Siz",
       "rung": "#{rank} {competitor}",
-      "rungLabel": "#{rank} {competitor}, sizden {gap} puan önde",
+      "rungLabel": "#{rank} {competitor}, skoru sizden {gap} yüksek",
       "passedBadge": "{period, select, week {Bu hafta} month {Bu ay} other {Bu dönem}}",
       "passed": "Geçtikleriniz: {names}.",
       "passedMore": "{count, plural, one {Geçtikleriniz: {names} ve # rakip daha.} other {Geçtikleriniz: {names} ve # rakip daha.}}"
@@ -21718,7 +21717,7 @@
       "leadBy": "Öndesiniz",
       "trailBy": "Geridesiniz",
       "level": "Başa baş",
-      "points": "{value} puan",
+      "points": "{value}",
       "scoreTip": "Görünürlük skoru, 0–100: bu dönemdeki yanıtların markayı ne sıklıkla andığı, sitesine ne sıklıkla atıf yaptığı ve markadan ne kadar erken söz ettiği; yanıtlarınız üzerinden hesaplanır. Kartlardaki skorla aynıdır.",
       "platformBreakdown": "Platform Dağılımı",
       "viaBing": "· Bing AI Mode üzerinden",
@@ -21859,7 +21858,7 @@
       "trend": {
         "title": "AI zaman içinde kimi kaynak gösteriyor",
         "label": "{from} – {to} arası her gün kaynak sınıflarına göre atıf payı",
-        "yoursChange": "Sizin payınız ilk haftaya göre {points} puan",
+        "yoursChange": "Sizinki {now}, ilk hafta {before} idi",
         "yoursFlat": "Sizin payınız ilk haftadan beri değişmedi",
         "noCitations": "{day}: atıf yok",
         "note": "Aralığın son 30 günü, her gün bir sütun; sınıflar yukarıdaki kartlarla aynı."
@@ -22850,7 +22849,7 @@
         "improved": "Geliştirilen",
         "improvedValue": "{judged, number} üzerinden {improved, number}",
         "improvedSub": "14. gündeki sonuç · {pending, number} beklemede",
-        "improvedSubAverage": "dokunulmamış prompt'lara göre ortalama +{value, number} puan · {pending, number} beklemede",
+        "improvedSubAverage": "dokunulmamış prompt'lara göre ortalama +{value, number} · {pending, number} beklemede",
         "traffic": "Değiştirilen sayfalara gelen AI trafiği",
         "trafficSub": "Google Analytics · {month} ile karşılaştırmalı",
         "trafficNew": "Yeni",
@@ -22868,7 +22867,7 @@
         "checkpoints": "Kontrol noktaları: 7 · 14 · 30 · 90 gün",
         "checkpointsTip": "7 gün: beklemede, erken sinyal · 14 gün: ilk sonuç · 30 gün: doğrulandı · 90 gün: kalıcı etki",
         "control": "Kontrol: dokunulmamış benzer Prompt'lar",
-        "minChange": "Min. değişim: 3 puan",
+        "minChange": "Min. değişim: 3",
         "noCost": "Zamanlanmış takip verileri · ek maliyet yok",
         "correlation": "Korelasyon, nedensellik değil",
         "howWeMeasure": "Nasıl ölçüyoruz",
@@ -22923,7 +22922,7 @@
       "shipped": "Yayına alındı: {date}",
       "prompts": "{count, plural, =0 {takip edilen prompt yok} one {# prompt} other {# prompt}}",
       "percent": "%{value, number}",
-      "lift": "{value} puan",
+      "lift": "{value}",
       "direction": {
         "up": "Erken yön: yukarı",
         "flat": "Erken yön: yatay",
@@ -23001,7 +23000,7 @@
         "after": "Sonra (%)",
         "controlBefore": "Kontrol grubu önce (%)",
         "controlAfter": "Kontrol grubu sonra (%)",
-        "lift": "Artış (puan)",
+        "lift": "Artış",
         "checkpoint": "Kontrol Noktası",
         "outcome": "Sonuç",
         "confidence": "Güven"
@@ -24633,7 +24632,7 @@
         }
       },
       "movesBy": "değişim eşiği",
-      "points": "puan",
+      "points": "veya daha fazla",
       "places": "sıra",
       "competitors": "Rakipleri de izle",
       "competitorsNote": "Takip ettiğiniz {count, plural, =0 {rakiplerin} one {# rakibin} other {# rakibin}} Görünürlük skoru, ses payı ve kaynak payı.",
@@ -24647,7 +24646,7 @@
       "saved": "{brand} için değişim uyarıları kaydedildi",
       "saveFailed": "Değişim uyarıları kaydedilemedi. Lütfen tekrar deneyin.",
       "loadFailed": "Değişim uyarıları yüklenemedi.",
-      "invalid": "0'dan büyük ve en fazla bir ondalık basamaklı bir sayı girin (en fazla 100 puan veya 20 sıra) ya da metriği kapatmak için boş bırakın; yanıt sayısı 10 ile 100.000 arasında olmalı.",
+      "invalid": "0'dan büyük ve en fazla bir ondalık basamaklı bir sayı girin (en fazla 100 veya 20 sıra) ya da metriği kapatmak için boş bırakın; yanıt sayısı 10 ile 100.000 arasında olmalı.",
       "noBrands": "Değişim uyarıları ayarlamak için bir marka ekleyin.",
       "who": "Kimler haberdar olur: E-postalarınız bölümünde <b>Değişim uyarıları</b> açık olan marka ekibi (marka başına günde en fazla bir e-posta) ve <b>Değişim uyarısı tespit edildi</b> seçeneği işaretli marka webhook'ları. Değişimler ayrıca Görünürlük › Genel Bakış'ta görünür."
     },
@@ -27203,7 +27202,7 @@
       "openBrand": "{name} için Görünürlük'ü aç",
       "rowFailed": "Bu markanın rakamları okunamadı",
       "trendLabel": "Haftalara göre görünürlük: {values}",
-      "changeLabel": "geçen haftadan bu yana {change} puan",
+      "changeLabel": "geçen haftadan bu yana {change}",
       "revenueChangeLabel": "önceki haftalara göre {change}",
       "noReport": "Henüz rapor yok",
       "footer": "Satıra tıklayınca markanın Görünürlük sayfası açılır. Çizgi son {weeks} haftanın görünürlüğü; ölçek her markada kendi aralığına göre.",
@@ -28785,11 +28784,11 @@
       "tipFirst": "Son 7 günde bu hedefin sorularında üstünüzde marka yok; hedef birinci kalmak.",
       "tipNotForecast": "Ulaşmak için bir hedef, tahmin değil. Değiştirebilirsiniz.",
       "rivalLevel": "{competitor} seviyesi",
-      "toGo": "{points} puan kaldı",
+      "toGo": "{points} kaldı",
       "reached": "Hedefe ulaşıldı",
       "levelIs": "{competitor} seviyesi {share}",
       "stayFirst": "Birinci kal",
-      "ahead": "{competitor} markasının <gain>{points} puan önündesiniz</gain>",
+      "ahead": "{competitor} markasının <gain>{points} önündesiniz</gain>",
       "level": "{competitor} ile aynı seviyede",
       "setBy": "{name} belirledi",
       "setByTeam": "Ekibiniz belirledi",

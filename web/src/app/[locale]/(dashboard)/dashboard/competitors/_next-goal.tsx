@@ -165,6 +165,7 @@ export function NextGoalCard({
           <>
             <p className="mt-1 text-sm text-muted-foreground">
               {t('away', {
+                competitor: rival.name,
                 gap: f.number(goal.gap, 1),
                 you: f.number(you.score),
                 them: f.number(rival.score),

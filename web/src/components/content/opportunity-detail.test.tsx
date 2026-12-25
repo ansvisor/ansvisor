@@ -210,7 +210,7 @@ describe('the opportunity panel on a read-only workspace', () => {
       sourceData: { competitorGap: 153.4, topCompetitorVisibility: 100 },
     });
     await render(false);
-    expect(container.textContent).toContain('+100 pts');
+    expect(container.textContent).toContain('+100');
     expect(container.textContent).not.toContain('153');
   });
 

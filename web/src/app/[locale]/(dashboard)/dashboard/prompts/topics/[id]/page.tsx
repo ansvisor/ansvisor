@@ -91,7 +91,6 @@ function KpiCard({
   suffix?: string;
   hint?: string;
 }) {
-  const t = useTranslations('topics.detail');
   return (
     <Card title={hint}>
       <CardContent className="pt-6 pb-5">
@@ -124,7 +123,6 @@ function KpiCard({
               ) : null}
               {change > 0 ? '+' : ''}
               {change}
-              {suffix === '%' ? t('pts') : ''}
             </span>
           )}
         </div>

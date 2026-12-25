@@ -1531,10 +1531,10 @@
     "proof": {
       "title": "الدليل",
       "shipped": "نُشر في {date, date, medium}",
-      "interval": "فترة 90%: من {low} إلى {high} نقطة",
+      "interval": "نطاق 90%: من {low} إلى {high}",
       "line": {
-        "improved": "رفع هذا التغيير {metric, select, citations {الاستشهادات} other {الظهور}} بمقدار {points, number} نقطة.",
-        "declined": "انخفض {metric, select, citations {عدد الاستشهادات} other {الظهور}} بمقدار {points, number} نقطة بعد هذا التغيير.",
+        "improved": "ارتفع {metric, select, citations {عدد الاستشهادات} other {معدل الظهور}} في هذه الـ Prompts بمقدار {points, number} أكثر من الـ Prompts المشابهة التي لم تعدّلها.",
+        "declined": "انخفض {metric, select, citations {عدد الاستشهادات} other {معدل الظهور}} في هذه الـ Prompts بمقدار {points, number} أكثر من الـ Prompts المشابهة التي لم تعدّلها.",
         "flat": "لا يوجد تغيير ملموس في {metric, select, citations {الاستشهادات} other {الظهور}} حتى الآن.",
         "early": "{direction}. يصدر الحكم في {date, date, medium}.",
         "waiting": "جارٍ القياس: الاتجاه الأول في {early, date, medium}، والحكم في {verdict, date, medium}."
@@ -1760,8 +1760,8 @@
         "noChange": "لا يوجد تغيير منذ الأمس",
         "pausedLastRun": "التتبع متوقف مؤقتًا · آخر تشغيل {date}",
         "noRunSince": "لا يوجد تشغيل جديد منذ {date}",
-        "behind": "المرتبة #{rank} من أصل {count} {set, select, rivals {مع منافسيك الرئيسيين} competitors {مع المنافسين المذكورين في {min}+ من الـ Prompts} other {علامات تجارية}}. متأخر بمقدار {gap} نقطة عن {name}.",
-        "ahead": "المرتبة #1 من أصل {count} {set, select, rivals {مع منافسيك الرئيسيين} competitors {مع المنافسين المذكورين في {min}+ من الـ Prompts} other {علامات تجارية}}. متقدم بمقدار {gap} نقطة على {name}.",
+        "behind": "المرتبة #{rank} من أصل {count} {set, select, rivals {مع منافسيك الرئيسيين} competitors {مع المنافسين المذكورين في {min}+ من الـ Prompts} other {علامات تجارية}}. يتفوق {name} عليك بفارق {gap}.",
+        "ahead": "المرتبة #1 من أصل {count} {set, select, rivals {مع منافسيك الرئيسيين} competitors {مع المنافسين المذكورين في {min}+ من الـ Prompts} other {علامات تجارية}}. تتفوق على {name} بفارق {gap}.",
         "alone": "لم يحقق أي منافس نقاطاً على Prompts الخاصة بك حتى الآن.",
         "none": "لا توجد نقاط بعد. ستظهر هنا بمجرد تقييم أحدث إجابات الذكاء الاصطناعي الخاصة بك.",
         "outOf": "/100",
@@ -1822,9 +1822,9 @@
         "quiet": {
           "none": "لا توجد تغييرات كبيرة.",
           "held": "لا توجد تغييرات كبيرة. استقرت نقاطك عند {score}.",
-          "heldCalm": "لا توجد تغييرات كبيرة. استقرت نقاطك عند {score}، ولم يتحرك أي منافس بأكثر من نقطة واحدة.",
+          "heldCalm": "لا تغييرات كبيرة. بقيت نتيجتك عند {score}، ولم تتغير نتيجة أي منافس بأكثر من 1.",
           "moved": "لا توجد تغييرات كبيرة. نقاطك هي {score} ({change}).",
-          "movedCalm": "لا توجد تغييرات كبيرة. نقاطك هي {score} ({change})، ولم يتحرك أي منافس بأكثر من نقطة واحدة.",
+          "movedCalm": "لا تغييرات كبيرة. نتيجتك {score} ({change})، ولم تتغير نتيجة أي منافس بأكثر من 1.",
           "next": "التحديث التالي صباح الغد.",
           "small": "التحركات الصغيرة موجودة في <link>جميع الإشارات</link>."
         }
@@ -2007,7 +2007,7 @@
           "rose": "ارتفع معدل الظهور من {from} إلى {to}.",
           "fell": "انخفض معدل الظهور من {from} إلى {to}.",
           "improved": "{count, plural, zero {إجراءات أكملتها حققت نتائج} one {إجراء أكملته حقق نتائج} two {إجراءان أكملتهما حققا نتائج} few {# إجراءات أكملتها حققت نتائج} many {# إجراءً أكملته حقق نتائج} other {# إجراء أكملته حقق نتائج}}: {titles}.",
-          "gap": "لا يزال {name} متقدمًا بفارق {gap} نقطة. {count, plural, =0 {ستصل إجراءاتك التالية مع خطة.} zero {لا توجد إجراءات جاهزة لسد هذه الفجوة.} one {إجراء واحد جاهز لسد هذه الفجوة.} two {إجراءان جاهزان لسد هذه الفجوة.} few {# إجراءات جاهزة لسد هذه الفجوة.} many {# إجراءً جاهزًا لسد هذه الفجوة.} other {# إجراء جاهز لسد هذه الفجوة.}}",
+          "gap": "لا يزال {name} متقدمًا بفارق {gap}. {count, plural, =0 {ستصل إجراءاتك التالية مع خطة.} one {# إجراء جاهز لسد الفجوة.} two {# إجراءان جاهزان لسد الفجوة.} few {# إجراءات جاهزة لسد الفجوة.} many {# إجراءً جاهزًا لسد الفجوة.} other {# إجراء جاهز لسد الفجوة.}}",
           "nothing": "تم حفظ إجابات فترتك التجريبية. اختر خطة لمعرفة التغييرات التالية.",
           "tag": {
             "up": "ارتفاع",
@@ -2091,7 +2091,6 @@
         "off_track": "خارج المسار",
         "goal_reached": "تم تحقيق الهدف"
       },
-      "pointsChange": "{value} نقطة",
       "notes": {
         "no_revenue": "لم تُبلغ Google Analytics عن أي إيرادات؛ يتطلب ذلك تتبع التجارة الإلكترونية"
       },
@@ -2127,7 +2126,8 @@
         "preview": "مؤشرات أداء رئيسية مقترحة. يستهدف كل منها نسبة 20% أعلى من آخر 30 يوماً له، أو يبدأ من قيمة افتراضية في حال عدم توفر بيانات بعد. يتم حفظها في المرة الأولى التي يفتح فيها مسؤول أو مدير علامة التبويب هذه.",
         "previewReadOnly": "مؤشرات أداء رئيسية مقترحة. يستهدف كل منها نسبة 20% أعلى من آخر 30 يوماً له، أو يبدأ من قيمة افتراضية في حال عدم توفر بيانات بعد. يتم حفظها في المرة الأولى التي يفتح فيها مسؤول أو مدير علامة التبويب هذه في خطة نشطة.",
         "dismiss": "تجاهل"
-      }
+      },
+      "was": "كان {value}"
     },
     "drawer": {
       "title": "تكوين إطار عمل مؤشرات الأداء الرئيسية",
@@ -2217,7 +2217,7 @@
       },
       "competitor_lead": {
         "name": "التقدم على أفضل منافس",
-        "description": "معدل ظهورك مطروحاً منه معدل ظهور أقوى منافس على الـ Prompts نفسها، بالنقاط"
+        "description": "نتيجة الظهور لديك مطروحًا منها نتيجة أقوى منافس على الـ Prompts نفسها"
       }
     },
     "signalCategories": {
@@ -2486,7 +2486,7 @@
           "prompt": "Prompt"
         },
         "change": {
-          "points": "{value} نقطة",
+          "points": "{value}",
           "periods": {
             "week_over_week": "آخر 7 أيام مقارنةً بـ 7 أيام السابقة",
             "fortnight_over_fortnight": "آخر 14 يومًا مقارنةً بـ 14 يومًا السابقة",
@@ -2551,7 +2551,7 @@
       },
       "prompt_gain": {
         "title": "زيادة في مستوى الظهور لعبارة \"{prompt}\"",
-        "description": "ارتفعت درجة ظهور هذا الـ Prompt بمقدار {gain} نقطة خلال الأسبوع الماضي."
+        "description": "ارتفعت نتيجة ظهور هذا الـ Prompt بمقدار {gain} خلال الأسبوع الماضي."
       },
       "new_engine": {
         "title": "ظهور جديد على منصة ذكاء اصطناعي",
@@ -3043,7 +3043,7 @@
         "bar": "{atRisk} معرّضة للخطر، {opportunities} فرص، {other} أخرى"
       },
       "proofTag": {
-        "proven": "مُثبت {value} نقطة",
+        "proven": "مُثبت {value}",
         "provenHint": "قيس مقابل Prompts مشابهة لم تتغير، بثقة متوسطة أو عالية.",
         "measuring": "جارٍ القياس",
         "measuringHint": "التغيير منشور: يصدر الحكم في اليوم 14."
@@ -3189,7 +3189,7 @@
             "issue": "مشكلة في الموقع بخصوص {subject}",
             "opportunity": "فرصة للنمو في {subject}",
             "gain": "مكسب في {subject}",
-            "competitorGap": "{article, select, an {فارق قدره} other {فارق قدره}} {points} نقطة مع {competitor} حول {subject}",
+            "competitorGap": "يتفوق {competitor} بفارق {points} في {subject}",
             "none": "تمت معالجة النتائج الخاصة بها"
           },
           "subject": {
@@ -3210,7 +3210,7 @@
             "issue": "مشكلة في الموقع",
             "opportunity": "فرصة للنمو",
             "gain": "مكسب",
-            "competitorGap": "{article, select, an {فارق قدره} other {فارق قدره}} {points} نقطة مع {competitor}"
+            "competitorGap": "يتفوق {competitor} بفارق {points}"
           },
           "demand": {
             "high": "عالي الطلب ",
@@ -3839,7 +3839,7 @@
           "topic": "الموضوع",
           "scores": "الظهور عند الإرسال",
           "you": "أنت",
-          "gap": "متأخر بفارق {gap} نقطة"
+          "gap": "متأخر بـ {gap}"
         },
         "noSignalsTopicOpportunity": "أُرسل هذا الإجراء من قسم \"الفرص\" ضمن ميزة الظهور، لذا لا يتضمن إشارات رصد. أدلته هي الموضوع وPrompts المقترحة في علامة تبويب \"نظرة عامة\".",
         "noSignalsMentionReview": "أُرسل هذا الإجراء من قسم الإشارات، لذا لا يتضمن إشارات رصد. أدلته هي الإجابات المقتبسة في علامة تبويب \"نظرة عامة\".",
@@ -4800,7 +4800,7 @@
         "goal": "ذكر العلامة التجارية مبكراً والاستشهاد بها لهذا الـ Prompt على المنصات التي يغطيها."
       },
       "topic_competitor_gap": {
-        "title": "سد فجوة الـ {gap} نقطة مع {competitor} في {topic}",
+        "title": "الحق بـ {competitor} في {topic}: يتفوق بفارق {gap}",
         "titleGeneric": "سد فجوة موضوع مع منافس",
         "description": "أُرسلت من الظهور: يتصدر منافس أحد موضوعاتك في نقاط الظهور.",
         "goal": "تصدر الموضوع، أو سد معظم الفجوة."
@@ -5256,7 +5256,7 @@
         "measuredOn": "{entity, select, topics {تم القياس بناءً على {count, plural, zero {0 Prompt} one {Prompt واحد} two {2 Prompt} few {# Prompts} many {# Prompts} other {# Prompts}} لموضوعها.} pages {تم القياس على {count, plural, zero {0 صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} المحددة.} other {تم القياس على {count, plural, zero {0 Prompt} one {Prompt واحد} two {2 Prompt} few {# Prompts} many {# Prompts} other {# Prompts}} المحددة.}}",
         "brandWide": "على مستوى العلامة التجارية خلال الأيام نفسها: {list}",
         "controlNet": "الصافي لـ {basis, select, topics {{prompts} Prompts أخرى في موضوعاتها} other {{prompts} Prompts أخرى للعلامة التجارية}} خلال الأيام نفسها: {list}",
-        "netPoints": "{metric} {value} نقطة",
+        "netPoints": "{metric} {value}",
         "netPercent": "{metric} {value}%",
         "primary": "تم التقييم استنادًا إلى {metric}، مقياسها الرئيسي.",
         "gaps": "فات التتبع {before, plural, =0 {} one {ليلة واحدة من الأسبوع السابق له} few {# ليالٍ من الأسبوع السابق له} many {# ليلة من الأسبوع السابق له} other {# ليلة من الأسبوع السابق له}}{before, plural, =0 {} other {{after, plural, =0 {} other { و }}}}{after, plural, =0 {} one {ليلة واحدة من أسبوع آخر قراءة} few {# ليالٍ من أسبوع آخر قراءة} many {# ليلة من أسبوع آخر قراءة} other {# ليلة من أسبوع آخر قراءة}}: تُحسب الإشارات والاقتباسات كما لو كانت لأسبوع كامل.",
@@ -13518,7 +13518,7 @@
       "noDataYet": "لا توجد بيانات بعد",
       "notEnoughData": "لا توجد بيانات كافية"
     },
-    "ptsChange": "{value} نقطة",
+    "ptsChange": "{value}",
     "leaderboardTitle": "لوحة صدارة الموضوعات",
     "leaderboardHint": "انقر على موضوع للتعمق في التحليلات المفصلة",
     "emptyTitle": "لم يتم تحديد أي موضوعات بعد.",
@@ -13557,7 +13557,6 @@
     "detail": {
       "competitorsAvg": "متوسط المنافسين",
       "brand": "العلامة",
-      "pts": "نقطة",
       "noData": "لا توجد بيانات لهذا الموضوع بعد.",
       "loadFailed": "تعذّر تحميل هذا الموضوع",
       "noBrandBody": "اختر علامة تجارية من المبدّل في الأعلى أولًا.",
@@ -17141,7 +17140,7 @@
       "sentAt": "تم الإرسال في {date}",
       "webhookResponse": "استجابة Webhook",
       "topCompetitor": "أقوى منافس",
-      "gapPoints": "{gap, number} نقطة",
+      "gapPoints": "{gap, number}",
       "basketTitle": "سلة الفرص",
       "basketSummary": "{prompts, plural, zero {# Prompt} one {# Prompt} two {# Prompt} few {# Prompts} many {# Prompts} other {# Prompts}} · تم تضمين {included} عملية بحث · تم استبعاد {excluded}",
       "basketIncluded": "عمليات البحث التي أجرتها محركات الذكاء الاصطناعي لهذه Prompts",
@@ -17573,7 +17572,7 @@
         "partOfPlatform": "جزء من زيارات {platform}، ولم تتم إضافتها إليها",
         "noLedger": "لا طلبات أو نماذج أو صفقات من زيارات الذكاء الاصطناعي في هذه الفترة",
         "ledgerCapped": "أحدث {shown, number} فقط من أصل {total, number} سجل",
-        "proven": "مُثبت، {effect} نقطة",
+        "proven": "مُثبت، {effect} مقارنةً بالـ Prompts غير المعدّلة",
         "measuring": "قيد القياس",
         "noMeaningfulChange": "لا يوجد تغيير ملموس"
       },
@@ -20970,8 +20969,8 @@
       "all": "كل العمل"
     },
     "visibilityChange": {
-      "up": "أعلى بـ {points} نقطة من الفترة السابقة",
-      "down": "أقل بـ {points} نقطة من الفترة السابقة"
+      "up": "الظهور {now}/100، ارتفاعًا من {before} في الفترة السابقة",
+      "down": "الظهور {now}/100، انخفاضًا من {before} في الفترة السابقة"
     },
     "moreFilters": {
       "label": "المزيد",
@@ -21574,9 +21573,9 @@
       "level": "متعادل مع {competitor} في المرتبة #{rank}",
       "top": "حافظ على المرتبة #1",
       "topMore": "حافظ على المرتبة #1 واظهر في مزيد من Prompts",
-      "away": "يفصلك {gap} نقطة · {you} ← {them}",
+      "away": "نتيجة {competitor} هي {them}/100، ونتيجتك {you}. قلّص الفارق بمقدار {gap} لتتجاوزه.",
       "levelLine": "كلاكما عند {score} — تقدّم خطوة لتنفرد بالمرتبة #{rank}",
-      "topLine": "أقرب ملاحقيك، {competitor}، متأخر عنك بـ {gap} نقطة",
+      "topLine": "أقرب ملاحقيك، {competitor}، متأخر بـ {gap}",
       "you": "#{rank} أنت · {score}",
       "them": "#{rank} {competitor} · {score}",
       "progress": "قطعت {percent} من الطريق",
@@ -21592,7 +21591,7 @@
       "planTip": "يفتح Chat مع هذا الهدف في مربع الكتابة، جاهزًا للإرسال",
       "compare": "قارن وجهًا لوجه",
       "discoverPrompts": "اكتشف Prompts جديدة",
-      "planIntro": "{kind, select, level {في صفحة المنافسين نحن متعادلون مع {competitor} في المرتبة #{rank}: كلانا بنتيجة ظهور {you}.} other {في صفحة المنافسين يحتل {competitor} المرتبة #{rank} بنتيجة ظهور {them}؛ ونحن عند {you}، متأخرين بـ {gap} نقطة.}}",
+      "planIntro": "{kind, select, level {في صفحة المنافسين نحن متعادلون مع {competitor} في المرتبة #{rank}: كلانا بنتيجة ظهور {you}.} other {في صفحة المنافسين يحتل {competitor} المرتبة #{rank} بنتيجة ظهور {them}/100؛ ونحن عند {you}، متأخرين بـ {gap}.}}",
       "planPlatform": "على {platform}، تذكر الإجابات {competitor} في {them} من Prompts الخاصة بنا، وتذكرنا في {you}.",
       "planTopics": "{count, plural, zero {يتفوقون علينا في المواضيع: {topics}.} one {يتفوقون علينا في موضوع {topics}.} two {يتفوقون علينا في الموضوعين: {topics}.} few {يتفوقون علينا في المواضيع: {topics}.} many {يتفوقون علينا في المواضيع: {topics}.} other {يتفوقون علينا في المواضيع: {topics}.}}",
       "planAsk": "أنشئ لي خطة لتجاوزهم: الخطوات التي تسد الفجوة بأسرع ما يمكن، جاهزة للإرسال إلى مركز الإجراءات.",
@@ -21601,10 +21600,10 @@
     },
     "road": {
       "title": "الطريق إلى المرتبة #1",
-      "near": "{count, plural, zero {لا منافس على بُعد {points} نقاط أو أقل} one {منافس واحد على بُعد {points} نقاط أو أقل — مرتبة واحدة في المتناول} two {منافسان على بُعد {points} نقاط أو أقل — مرتبتان في المتناول} few {# منافسين على بُعد {points} نقاط أو أقل — # مراتب في المتناول} many {# منافسًا على بُعد {points} نقاط أو أقل — # مرتبة في المتناول} other {# منافس على بُعد {points} نقاط أو أقل — # مرتبة في المتناول}}",
+      "near": "{count, plural, one {# منافس يبعد عنك {points} أو أقل: مرتبة واحدة في المتناول} other {# منافسين يبعدون عنك {points} أو أقل: # مراتب في المتناول}}",
       "you": "#{rank} أنت",
       "rung": "#{rank} {competitor}",
-      "rungLabel": "#{rank} {competitor}، يتقدم عليك بـ {gap} نقطة",
+      "rungLabel": "#{rank} {competitor}، يتفوق عليك بفارق {gap}",
       "passedBadge": "{period, select, week {هذا الأسبوع} month {هذا الشهر} other {في هذه الفترة}}",
       "passed": "تجاوزت {names}.",
       "passedMore": "{count, plural, zero {تجاوزت {names}.} one {تجاوزت {names} ومنافسًا آخر.} two {تجاوزت {names} ومنافسَين آخرَين.} few {تجاوزت {names} و# منافسين آخرين.} many {تجاوزت {names} و# منافسًا آخر.} other {تجاوزت {names} و# منافس آخر.}}"
@@ -21711,7 +21710,7 @@
       "leadBy": "أنت متقدم بـ",
       "trailBy": "أنت متأخر بـ",
       "level": "تعادل",
-      "points": "{value} نقطة",
+      "points": "{value}",
       "scoreTip": "درجة الظهور من 0 إلى 100: مدى تكرار ذكر الإجابات في هذه الفترة للعلامة التجارية، واستشهادها بموقعها، ومدى تقدّم ذكرها، وذلك على مستوى إجاباتك. وهي الدرجة نفسها الظاهرة في البطاقات.",
       "platformBreakdown": "تفصيل المنصة",
       "viaBing": "· عبر Bing AI Mode",
@@ -21852,7 +21851,7 @@
       "trend": {
         "title": "من يستشهد به الذكاء الاصطناعي بمرور الوقت",
         "label": "حصة الاستشهادات حسب فئة المصدر يوميًا، من {from} إلى {to}",
-        "yoursChange": "مواقعك {points} نقطة منذ الأسبوع الأول",
+        "yoursChange": "مواقعك {now}، وكانت {before} في الأسبوع الأول",
         "yoursFlat": "مواقعك دون تغيير منذ الأسبوع الأول",
         "noCitations": "{day}: لا استشهادات",
         "note": "آخر 30 يومًا من الفترة، عمود لكل يوم؛ والفئات هي نفسها الموجودة في البطاقات أعلاه."
@@ -22843,7 +22842,7 @@
         "improved": "تم التحسين",
         "improvedValue": "{improved, number} من {judged, number}",
         "improvedSub": "الحكم بعد 14 يومًا · {pending, number} معلق",
-        "improvedSubAverage": "+{value, number} نقطة في المتوسط مقابل Prompts لم تتغير · {pending, number} معلق",
+        "improvedSubAverage": "+{value, number} في المتوسط مقارنةً بالـ Prompts غير المعدّلة · {pending, number} قيد الانتظار",
         "traffic": "حركة زيارات الذكاء الاصطناعي إلى الصفحات المعدلة",
         "trafficSub": "Google Analytics · مقارنةً بـ {month}",
         "trafficNew": "جديد",
@@ -22861,7 +22860,7 @@
         "checkpoints": "نقاط التحقق: 7 · 14 · 30 · 90 يومًا",
         "checkpointsTip": "7 أيام: معلق، إشارة مبكرة · 14 يومًا: الحكم الأول · 30 يومًا: مؤكد · 90 يومًا: تأثير دائم",
         "control": "المجموعة الضابطة: Prompts مماثلة لم يتم تعديلها",
-        "minChange": "الحد الأدنى للتغيير: 3 نقاط",
+        "minChange": "الحد الأدنى للتغيير: 3",
         "noCost": "بيانات تتبع مجدولة · دون تكلفة إضافية",
         "correlation": "ارتباط وليس سببية",
         "howWeMeasure": "كيف نقيس",
@@ -22916,7 +22915,7 @@
       "shipped": "أُطلق في {date}",
       "prompts": "{count, plural, =0 {لا توجد Prompts متتبعة} zero {لا توجد Prompts} one {Prompt واحد} two {اثنان من Prompts} few {# Prompts} many {# Prompts} other {# Prompts}}",
       "percent": "{value, number}٪",
-      "lift": "{value} نقطة",
+      "lift": "{value}",
       "direction": {
         "up": "الاتجاه الأولي: صاعد",
         "flat": "الاتجاه الأولي: مستقر",
@@ -22994,7 +22993,7 @@
         "after": "بعد (%)",
         "controlBefore": "المجموعة الضابطة قبل (%)",
         "controlAfter": "المجموعة الضابطة بعد (%)",
-        "lift": "الزيادة (نقاط)",
+        "lift": "الزيادة",
         "checkpoint": "نقطة التحقق",
         "outcome": "النتيجة",
         "confidence": "مستوى الثقة"
@@ -24626,7 +24625,7 @@
         }
       },
       "movesBy": "يتغيّر بمقدار",
-      "points": "نقطة",
+      "points": "أو أكثر",
       "places": "مراكز",
       "competitors": "راقب المنافسين أيضًا",
       "competitorsNote": "درجة الظهور وحصة الصوت وحصة الاستشهادات {count, plural, =0 {للمنافسين} one {لمنافس واحد} two {لمنافسَين} few {لـ # منافسين} many {لـ # منافسًا} other {لـ # منافس}} تتتبّعهم.",
@@ -24640,7 +24639,7 @@
       "saved": "تم حفظ تنبيهات التغيّر لـ {brand}",
       "saveFailed": "تعذّر حفظ تنبيهات التغيّر. يرجى المحاولة مرة أخرى.",
       "loadFailed": "تعذّر تحميل تنبيهات التغيّر.",
-      "invalid": "أدخل رقمًا أكبر من 0 بمنزلة عشرية واحدة على الأكثر (حتى 100 نقطة أو 20 مركزًا)، أو اتركه فارغًا لإيقاف المقياس، ومن 10 إلى 100,000 إجابة.",
+      "invalid": "أدخل رقمًا أكبر من 0 بمنزلة عشرية واحدة على الأكثر (حتى 100، أو 20 مركزًا)، أو اتركه فارغًا لإيقاف المقياس، ومن 10 إلى 100,000 إجابة.",
       "noBrands": "أضف علامة تجارية لضبط تنبيهات التغيّر لها.",
       "who": "من يتلقاها: أعضاء العلامة التجارية الذين يُبقون <b>تنبيهات التغيّر</b> مفعّلة ضمن «رسائلك»، برسالة واحدة يوميًا على الأكثر لكل علامة تجارية، وwebhooks العلامة التجارية التي تحدد <b>رُصد تنبيه تغيّر</b>. تظهر التغيّرات أيضًا في الظهور › نظرة عامة."
     },
@@ -27196,7 +27195,7 @@
       "openBrand": "فتح الظهور لـ {name}",
       "rowFailed": "تعذّرت قراءة أرقام هذه العلامة التجارية",
       "trendLabel": "الظهور حسب الأسبوع: {values}",
-      "changeLabel": "{change} نقطة منذ الأسبوع الماضي",
+      "changeLabel": "{change} منذ الأسبوع الماضي",
       "revenueChangeLabel": "{change} مقارنةً بالأسابيع السابقة",
       "noReport": "لا يوجد تقرير بعد",
       "footer": "انقر على صف لفتح صفحة الظهور للعلامة التجارية. يوضّح الخط الظهور في آخر {weeks} أسابيع، ولكل علامة مقياسها الخاص.",
@@ -28778,11 +28777,11 @@
       "tipFirst": "لا توجد علامة فوقك في أسئلة هذا الهدف خلال آخر 7 أيام، لذا فالهدف هو البقاء في المركز الأول.",
       "tipNotForecast": "هدف تسعى إليه، وليس توقعًا. يمكنك تغييره.",
       "rivalLevel": "مستوى {competitor}",
-      "toGo": "بقي {points} نقطة",
+      "toGo": "بقي {points}",
       "reached": "تم بلوغ الهدف",
       "levelIs": "مستوى {competitor} هو {share}",
       "stayFirst": "ابقَ الأول",
-      "ahead": "<gain>متقدم بـ {points} نقطة</gain> على {competitor}",
+      "ahead": "<gain>متقدم بـ {points}</gain> على {competitor}",
       "level": "متساوٍ مع {competitor}",
       "setBy": "حدده {name}",
       "setByTeam": "حدده فريقك",

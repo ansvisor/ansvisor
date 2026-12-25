@@ -39,7 +39,9 @@ describe('VisibilityChange', () => {
     const slot = await render(42.5, 38);
     const change = slot.querySelector('[role="img"]')!;
     expect(change.textContent).toBe('4.5');
-    expect(change.getAttribute('aria-label')).toBe('Up 4.5 points on the period before');
+    expect(change.getAttribute('aria-label')).toBe(
+      'Visibility 42.5/100, up from 38 the period before',
+    );
     expect(change.className).toContain('text-emerald-600');
     expect(change.querySelector('.lucide-arrow-up')).not.toBeNull();
   });
@@ -47,7 +49,9 @@ describe('VisibilityChange', () => {
   it('shows a red arrow and the points lost', async () => {
     const change = (await render(30, 33)).querySelector('[role="img"]')!;
     expect(change.textContent).toBe('3');
-    expect(change.getAttribute('aria-label')).toBe('Down 3 points on the period before');
+    expect(change.getAttribute('aria-label')).toBe(
+      'Visibility 30/100, down from 33 the period before',
+    );
     expect(change.className).toContain('text-red-600');
   });
 

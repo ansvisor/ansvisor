@@ -4,8 +4,8 @@ route: /dashboard/prompts/topics
 keywords: [topics, topic, add topic, go to suggestions, from ai searches, delete topic, rename topic, manage topics, export topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics, search console topics, google analytics topics]
 synonyms: [themes, prompt groups, clusters, categories]
 plan: all
-updated: 2026-12-24
-last_checked: 2026-12-24
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -24,7 +24,7 @@ Four cards sum up your topics:
 - **Tracked topics**: how many topics you have, and how many prompts have no topic yet.
 - **Best performer**: the topic with the highest Visibility score.
 - **Biggest gap**: the topic with the lowest score, among those above 0.
-- **Top mover**: the topic whose score rose most, in points; when every topic fell, the one that fell least.
+- **Top mover**: the topic whose score rose most; when every topic fell, the one that fell least.
 
 ## The Topic leaderboard
 
@@ -33,7 +33,7 @@ The **Topic leaderboard** has a row per topic:
 - the topic's name and how many prompts it has;
 - **Visibility**: the 0 to 100 score over the topic's answers, the same score as on the **Visibility** page;
 - **SoV**, **Mentions** and **Citations**;
-- **Trend**: a small line and the change in points against the window of the same length just before;
+- **Trend**: a small line and how much the score moved against the window of the same length just before;
 - **Top competitor**: the competitor with the largest share of voice in the topic;
 - **Last run**.
 

@@ -302,7 +302,7 @@ describe('actionTexts', () => {
   it('names a topic gap after its topic, competitor and gap (VIS-010)', () => {
     const payload = { topicName: 'AI Rank Tracker', competitorName: 'Peec AI', gap: 26.5 };
     expect(actionTexts(action({ kind: 'topic_competitor_gap', payload }), t).title).toBe(
-      'Close the 26.5-pt gap with Peec AI in AI Rank Tracker',
+      'Catch up with Peec AI in AI Rank Tracker: they score 26.5 more',
     );
     // Sent by a person: no "0 signals" chip.
     const tags = actionContextTags(

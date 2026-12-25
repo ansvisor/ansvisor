@@ -45,7 +45,7 @@ describe('KpiTable', () => {
     const [, value, change, , , goal] = cells(snapshot({}));
     expect(value).toBe('29.9/100');
     expect(goal).toBe('40/100');
-    expect(change).toBe('1.2 pts');
+    expect(change).toBe('was 28.7/100');
   });
 
   it('keeps a share in percent', () => {

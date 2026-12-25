@@ -4,8 +4,8 @@ route: /dashboard/reports/impact
 keywords: [what ansvisor did for you, impact, shipped changes, results, improved, pending, not measurable, checkpoints, control prompts, average lift, proven changes, export csv, ai revenue, purchases, revenue from ai, visibility rose with proof, revenue of a proven change]
 synonyms: [did it work, results of my changes, impact report, proof of results, what changed after publishing, how much money did ai bring, revenue from my changes]
 plan: all
-updated: 2026-12-13
-last_checked: 2026-12-13
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -21,7 +21,7 @@ A change is shipped once it went live: published to your CMS, or marked as live 
 
 ## How a change is measured
 
-The page sums this up under **How we measure**. Each change is compared on its target prompts: the 14 days before it shipped against the latest 14 days at each checkpoint; the ship day is in neither. The same is done for similar prompts nothing touched, the control. The **Lift** is how much more the target prompts moved than the control, in points. A change counts as **Improved** or **Declined** only with a lift of at least 3 points, a p-value below 0.2 and at least 3 target prompts.
+The page sums this up under **How we measure**. Each change is compared on its target prompts: the 14 days before it shipped against the latest 14 days at each checkpoint; the ship day is in neither. The same is done for similar prompts nothing touched, the control. The **Lift** is how much more the target prompts moved than the control. A change counts as **Improved** or **Declined** only with a lift of at least 3, a p-value below 0.2 and at least 3 target prompts.
 
 It all comes from your tracking data, scheduled runs and any you start by hand, each day counted once, so it costs nothing extra. A result shows that things moved together, not that the change alone made them move.
 

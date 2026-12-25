@@ -1531,10 +1531,10 @@
     "proof": {
       "title": "근거",
       "shipped": "{date, date, medium}에 게시",
-      "interval": "90% 구간: {low}~{high}포인트",
+      "interval": "90% 구간: {low}~{high}",
       "line": {
-        "improved": "이 변경으로 {metric, select, citations {인용} other {가시성}}이 {points, number}포인트 올랐습니다.",
-        "declined": "이 변경 이후 {metric, select, citations {인용} other {가시성}}이 {points, number}포인트 떨어졌습니다.",
+        "improved": "이 Prompt들의 {metric, select, citations {인용 수는} other {Visibility는}} 손대지 않은 유사 Prompt보다 {points, number} 더 상승했습니다.",
+        "declined": "이 Prompt들의 {metric, select, citations {인용 수는} other {Visibility는}} 손대지 않은 유사 Prompt보다 {points, number} 더 하락했습니다.",
         "flat": "아직 {metric, select, citations {인용} other {가시성}}에 의미 있는 변화가 없습니다.",
         "early": "{direction}. 판정은 {date, date, medium}에 나옵니다.",
         "waiting": "측정 중: 첫 방향은 {early, date, medium}, 판정은 {verdict, date, medium}에 나옵니다."
@@ -1760,8 +1760,8 @@
         "noChange": "어제 대비 변화 없음",
         "pausedLastRun": "트래킹 일시중지됨 · 마지막 실행 {date}",
         "noRunSince": "{date} 이후 새 실행 없음",
-        "behind": "{set, select, rivals {주요 경쟁사} competitors {{min}개 이상의 Prompt에 언급된 경쟁사} other {브랜드}} {count}개 중 #{rank}위. {name}보다 {gap}점 뒤처짐.",
-        "ahead": "{set, select, rivals {주요 경쟁사} competitors {{min}개 이상의 Prompt에 언급된 경쟁사} other {브랜드}} {count}개 중 #1위. {name}보다 {gap}점 앞섬.",
+        "behind": "{set, select, rivals {주요 경쟁사} competitors {{min}개 이상의 Prompt에 언급된 경쟁사} other {브랜드}} {count}개 중 #{rank}위. {name}의 점수가 {gap} 더 높습니다.",
+        "ahead": "{set, select, rivals {주요 경쟁사} competitors {{min}개 이상의 Prompt에 언급된 경쟁사} other {브랜드}} {count}개 중 #1위. {name}보다 점수가 {gap} 더 높습니다.",
         "alone": "아직 프롬프트에서 점수를 얻은 경쟁업체가 없습니다.",
         "none": "아직 점수가 없습니다. 최신 AI 답변이 채점되면 여기에 표시됩니다.",
         "outOf": "/100",
@@ -1822,9 +1822,9 @@
         "quiet": {
           "none": "큰 변화가 없습니다.",
           "held": "큰 변화가 없습니다. 내 점수는 {score}점으로 유지되었습니다.",
-          "heldCalm": "큰 변화가 없습니다. 내 점수는 {score}점으로 유지되었으며, 1점 넘게 변동한 경쟁업체도 없습니다.",
+          "heldCalm": "큰 변화가 없습니다. 점수는 {score}(으)로 유지되었고, 1보다 크게 움직인 경쟁사 점수는 없습니다.",
           "moved": "큰 변화가 없습니다. 현재 점수는 {score}점({change})입니다.",
-          "movedCalm": "큰 변화가 없습니다. 현재 점수는 {score}점({change})이며, 1점 넘게 변동한 경쟁업체도 없습니다.",
+          "movedCalm": "큰 변화가 없습니다. 현재 점수는 {score}({change})이며, 1보다 크게 움직인 경쟁사 점수는 없습니다.",
           "next": "다음 업데이트는 내일 아침입니다.",
           "small": "작은 변동 사항은 <link>모든 시그널</link>에서 확인할 수 있습니다."
         }
@@ -2007,7 +2007,7 @@
           "rose": "가시성이 {from}에서 {to}로 상승했습니다.",
           "fell": "가시성이 {from}에서 {to}로 하락했습니다.",
           "improved": "{count, plural, other {완료한 작업 #개가 성과를 냈습니다}}: {titles}.",
-          "gap": "{name}에 여전히 {gap}점 뒤처져 있습니다. {count, plural, =0 {요금제를 선택하면 다음 작업이 제공됩니다.} other {격차를 좁힐 작업 #개가 준비되었습니다.}}",
+          "gap": "{name}의 점수가 여전히 {gap} 더 높습니다. {count, plural, =0 {다음 작업은 계획과 함께 제공됩니다.} other {격차를 좁힐 작업 #개가 준비되었습니다.}}",
           "nothing": "체험 기간의 답변이 저장되었습니다. 앞으로의 변화를 확인하려면 요금제를 선택하세요.",
           "tag": {
             "up": "상승",
@@ -2091,7 +2091,6 @@
         "off_track": "이탈",
         "goal_reached": "목표 달성"
       },
-      "pointsChange": "{value}점",
       "notes": {
         "no_revenue": "Google Analytics에서 보고된 수익이 없습니다. 전자상거래 추적이 필요합니다"
       },
@@ -2127,7 +2126,8 @@
         "preview": "추천 KPI입니다. 각 KPI는 지난 30일 대비 20% 향상을 목표로 하거나, 아직 데이터가 없는 경우 기본값에서 시작합니다. 관리자 또는 매니저가 이 탭을 처음 열 때 저장됩니다.",
         "previewReadOnly": "추천 KPI입니다. 각 KPI는 지난 30일 대비 20% 향상을 목표로 하거나, 아직 데이터가 없는 경우 기본값에서 시작합니다. 활성 플랜에서 관리자 또는 매니저가 이 탭을 처음 열 때 저장됩니다.",
         "dismiss": "닫기"
-      }
+      },
+      "was": "이전 {value}"
     },
     "drawer": {
       "title": "KPI 프레임워크 구성",
@@ -2217,7 +2217,7 @@
       },
       "competitor_lead": {
         "name": "최고 경쟁사 대비 우위",
-        "description": "동일한 Prompts에서 가장 강력한 경쟁사 대비 귀사의 가시성 차이(포인트 단위)"
+        "description": "동일한 Prompts에서 내 Visibility 점수에서 가장 강력한 경쟁사의 점수를 뺀 값"
       }
     },
     "signalCategories": {
@@ -2486,7 +2486,7 @@
           "prompt": "Prompt"
         },
         "change": {
-          "points": "{value}점",
+          "points": "{value}",
           "periods": {
             "week_over_week": "이전 7일 대비 최근 7일",
             "fortnight_over_fortnight": "이전 14일 대비 최근 14일",
@@ -2551,7 +2551,7 @@
       },
       "prompt_gain": {
         "title": "“{prompt}”의 가시성 획득",
-        "description": "이 Prompt의 가시성 점수가 지난주 대비 {gain}점 상승했습니다."
+        "description": "이 Prompt의 Visibility 점수가 지난주 동안 {gain} 상승했습니다."
       },
       "new_engine": {
         "title": "새 AI 플랫폼 등장",
@@ -3043,7 +3043,7 @@
         "bar": "위험 {atRisk}, 기회 {opportunities}, 기타 {other}"
       },
       "proofTag": {
-        "proven": "입증됨 {value}pt",
+        "proven": "입증됨 {value}",
         "provenHint": "변경하지 않은 비슷한 Prompt와 비교해 중간 또는 높은 신뢰도로 측정했습니다.",
         "measuring": "측정 중",
         "measuringHint": "변경 사항이 게시되었습니다. 판정은 14일째에 나옵니다."
@@ -3189,7 +3189,7 @@
             "issue": "{subject}에서 사이트 문제 발생",
             "opportunity": "{subject}에서 성장 기회 발견",
             "gain": "{subject}에서 성과 향상",
-            "competitorGap": "{subject}에서 {competitor} 대비 {points}점 차이({article, select, an {An} other {A}})",
+            "competitorGap": "{subject}에서 {competitor}의 점수가 {points} 더 높음",
             "none": "발견 사항이 해결되었습니다"
           },
           "subject": {
@@ -3210,7 +3210,7 @@
             "issue": "사이트 문제",
             "opportunity": "성장 기회",
             "gain": "상승",
-            "competitorGap": "{competitor}와(과) {article, select, an {{points}점} other {{points}점}} 격차"
+            "competitorGap": "{competitor}의 점수가 {points} 더 높음"
           },
           "demand": {
             "high": "수요가 높은",
@@ -3839,7 +3839,7 @@
           "topic": "주제",
           "scores": "전송 당시 가시성",
           "you": "귀사",
-          "gap": "{gap}점 뒤처짐"
+          "gap": "{gap} 뒤처짐"
         },
         "noSignalsTopicOpportunity": "이 작업은 가시성의 '기회'에서 전송되었으므로 감지 신호가 없습니다. 근거 데이터는 개요 탭의 주제 및 추천 Prompts에서 확인할 수 있습니다.",
         "noSignalsMentionReview": "이 작업은 멘션에서 전송되었으므로 감지 신호가 없습니다. 근거 데이터는 개요 탭에 인용된 답변에서 확인할 수 있습니다.",
@@ -4790,7 +4790,7 @@
         "goal": "해당 플랫폼에서 이 Prompt에 대해 브랜드가 조기에 언급되고 인용되도록 합니다."
       },
       "topic_competitor_gap": {
-        "title": "{topic}에서 {competitor}와의 {gap}점 격차 좁히기",
+        "title": "{topic}에서 {competitor} 따라잡기: 점수가 {gap} 더 높음",
         "titleGeneric": "경쟁사와의 토픽 격차 좁히기",
         "description": "가시성에서 전송됨: 경쟁사가 가시성 점수에서 귀하의 토픽 중 하나를 앞서고 있습니다.",
         "goal": "해당 토픽을 선점하거나 격차를 대부분 좁힙니다."
@@ -5246,7 +5246,7 @@
         "measuredOn": "{entity, select, topics {해당 토픽의 {count, plural, other {#개 Prompt}}에서 측정됨.} pages {지정된 {count, plural, other {#개 페이지}}에서 측정됨.} other {지정된 {count, plural, other {#개 Prompt}}에서 측정됨.}}",
         "brandWide": "동일 기간 브랜드 전체 수치: {list}",
         "controlNet": "동일 기간 {basis, select, topics {해당 토픽의 다른 Prompt {prompts}개} other {브랜드의 다른 Prompt {prompts}개}} 대비 순변화: {list}",
-        "netPoints": "{metric} {value}포인트",
+        "netPoints": "{metric} {value}",
         "netPercent": "{metric} {value}%",
         "primary": "주요 지표인 {metric} 기준으로 평가되었습니다.",
         "gaps": "추적이 {before, plural, =0 {} other {이전 주에 #일간 }}누락되었습니다{before, plural, =0 {} other {{after, plural, =0 {} other {및 }}}}{after, plural, =0 {} other {최근 측정 주에 #일간 }}: 언급 및 인용은 일주일 전체 기준으로 집계됩니다.",
@@ -13508,7 +13508,7 @@
       "noDataYet": "아직 데이터가 없습니다",
       "notEnoughData": "데이터가 충분하지 않습니다"
     },
-    "ptsChange": "{value} pts",
+    "ptsChange": "{value}",
     "leaderboardTitle": "토픽 리더보드",
     "leaderboardHint": "상세 분석을 보려면 토픽을 클릭하세요",
     "emptyTitle": "아직 정의된 토픽이 없습니다.",
@@ -13547,7 +13547,6 @@
     "detail": {
       "competitorsAvg": "경쟁사 평균",
       "brand": "브랜드",
-      "pts": "점",
       "noData": "이 주제의 데이터가 아직 없습니다.",
       "loadFailed": "이 주제를 불러오지 못했습니다",
       "noBrandBody": "먼저 상단 전환기에서 브랜드를 선택하세요.",
@@ -17131,7 +17130,7 @@
       "sentAt": "{date}에 전송됨",
       "webhookResponse": "웹훅 응답",
       "topCompetitor": "가장 강력한 경쟁사",
-      "gapPoints": "{gap, number}점",
+      "gapPoints": "{gap, number}",
       "basketTitle": "기회 바구니",
       "basketSummary": "{prompts, plural, other {#개 프롬프트}} · {included}개 검색 포함 · {excluded}개 제외됨",
       "basketIncluded": "AI 엔진이 이 프롬프트에 대해 실행한 검색",
@@ -17563,7 +17562,7 @@
         "partOfPlatform": "{platform} 방문 수의 일부이며 별도로 합산되지 않습니다",
         "noLedger": "이 기간에 AI 방문에서 나온 주문, 양식, 딜이 없습니다",
         "ledgerCapped": "{total, number}건 중 최신 {shown, number}건만",
-        "proven": "입증됨, {effect}pt",
+        "proven": "입증됨, 손대지 않은 Prompt 대비 {effect}",
         "measuring": "측정 중",
         "noMeaningfulChange": "유의미한 변화 없음"
       },
@@ -20960,8 +20959,8 @@
       "all": "모든 작업"
     },
     "visibilityChange": {
-      "up": "이전 기간보다 {points}점 상승",
-      "down": "이전 기간보다 {points}점 하락"
+      "up": "Visibility {now}/100, 이전 기간 {before}에서 상승",
+      "down": "Visibility {now}/100, 이전 기간 {before}에서 하락"
     },
     "moreFilters": {
       "label": "더보기",
@@ -21564,9 +21563,9 @@
       "level": "#{rank}에서 {competitor} 브랜드와 동점",
       "top": "#1 지키기",
       "topMore": "#1을 지키고 더 많은 Prompt에 노출되세요",
-      "away": "{gap}점만 더 · {you} → {them}",
+      "away": "{competitor} 점수는 {them}/100, 우리는 {you}입니다. {gap}만큼 좁히면 앞설 수 있습니다.",
       "levelLine": "두 브랜드 모두 {score}점 — 한발 앞서 #{rank} 단독 자리를 차지하세요",
-      "topLine": "가장 가까운 추격자: {competitor}, {gap}점 차이로 뒤따르는 중",
+      "topLine": "가장 가까운 추격자 {competitor}이(가) {gap} 뒤에 있습니다",
       "you": "#{rank} 귀사 · {score}",
       "them": "#{rank} {competitor} · {score}",
       "progress": "목표의 {percent} 도달",
@@ -21582,7 +21581,7 @@
       "planTip": "이 목표를 입력창에 넣은 채로 Chat을 엽니다. 바로 보낼 수 있어요",
       "compare": "일대일 비교",
       "discoverPrompts": "새 Prompt 찾아보기",
-      "planIntro": "{kind, select, level {경쟁업체 페이지에서 우리는 {competitor} 브랜드와 #{rank} 동점입니다. 두 브랜드 모두 Visibility 점수가 {you}점입니다.} other {경쟁업체 페이지에서 {competitor}의 Visibility 점수는 {them}점으로 #{rank}입니다. 우리는 {you}점으로 {gap}점 뒤처져 있습니다.}}",
+      "planIntro": "{kind, select, level {경쟁업체 페이지에서 우리는 {competitor} 브랜드와 #{rank} 동점입니다. 두 브랜드 모두 Visibility 점수가 {you}입니다.} other {경쟁업체 페이지에서 {competitor}의 Visibility 점수는 {them}/100으로 #{rank}입니다. 우리는 {you}(으)로 {gap} 뒤처져 있습니다.}}",
       "planPlatform": "{platform}에서 답변은 우리 Prompt의 {them}에서 {competitor}, {you}에서 우리를 언급합니다.",
       "planTopics": "{count, plural, other {다음 주제에서 상대 점수가 더 높습니다: {topics}.}}",
       "planAsk": "이들을 추월할 계획을 세워 주세요. 격차를 가장 빨리 줄이는 단계로, 액션 센터에 보낼 수 있게 정리해 주세요.",
@@ -21591,10 +21590,10 @@
     },
     "road": {
       "title": "#1로 가는 길",
-      "near": "{count, plural, other {경쟁자 #곳이 {points}점 이내 — #계단 위까지 사정권이에요}}",
+      "near": "{count, plural, one {경쟁사 #곳과의 점수 차이가 {points} 이내입니다: 한 계단 위가 가까이 있습니다} other {경쟁사 #곳과의 점수 차이가 {points} 이내입니다: #계단 위까지 노려볼 수 있습니다}}",
       "you": "#{rank} 귀사",
       "rung": "#{rank} {competitor}",
-      "rungLabel": "#{rank} {competitor}, 귀사보다 {gap}점 앞섬",
+      "rungLabel": "#{rank} {competitor}, 내 점수보다 {gap} 높음",
       "passedBadge": "{period, select, week {이번 주} month {이번 달} other {이번 기간}}",
       "passed": "추월한 브랜드: {names}",
       "passedMore": "{count, plural, other {추월한 브랜드: {names} 외 #곳}}"
@@ -21701,7 +21700,7 @@
       "leadBy": "앞서는 점수",
       "trailBy": "뒤처진 점수",
       "level": "동점",
-      "points": "{value}점",
+      "points": "{value}",
       "scoreTip": "가시성 점수(0–100): 이 기간 동안 답변에서 브랜드가 얼마나 자주 언급되고, 해당 사이트가 인용되며, 얼마나 앞쪽에 언급되는지를 나타냅니다. 카드에 표시된 점수와 동일합니다.",
       "platformBreakdown": "플랫폼별 분석",
       "viaBing": "· Bing AI Mode 경유",
@@ -21842,7 +21841,7 @@
       "trend": {
         "title": "시간에 따른 AI 인용 출처",
         "label": "{from}부터 {to}까지 일별 출처 분류별 인용 점유율",
-        "yoursChange": "내 사이트: 첫 주 대비 {points}p",
+        "yoursChange": "내 사이트 {now}, 첫 주 {before}",
         "yoursFlat": "내 사이트: 첫 주 이후 변화 없음",
         "noCitations": "{day}: 인용 없음",
         "note": "기간의 최근 30일을 하루에 한 열씩 보여 줍니다. 분류는 위 카드와 같습니다."
@@ -22833,7 +22832,7 @@
         "improved": "개선됨",
         "improvedValue": "{judged, number}개 중 {improved, number}개",
         "improvedSub": "14일 차 판정 · {pending, number}개 대기 중",
-        "improvedSubAverage": "변경하지 않은 Prompt 대비 평균 +{value, number}pt · {pending, number}개 대기 중",
+        "improvedSubAverage": "손대지 않은 Prompt 대비 평균 +{value, number} · 대기 중 {pending, number}개",
         "traffic": "변경된 페이지로의 AI 트래픽",
         "trafficSub": "Google Analytics · {month} 대비",
         "trafficNew": "신규",
@@ -22851,7 +22850,7 @@
         "checkpoints": "확인 시점: 7일 · 14일 · 30일 · 90일",
         "checkpointsTip": "7일: 대기 중, 초기 신호 · 14일: 1차 판정 · 30일: 확정 · 90일: 지속 효과",
         "control": "대조군: 수정되지 않은 유사한 Prompt",
-        "minChange": "최소 변동 폭: 3점",
+        "minChange": "최소 변화: 3",
         "noCost": "예약된 추적 데이터 · 추가 비용 없음",
         "correlation": "상관관계이며 인과관계는 아님",
         "howWeMeasure": "측정 방식",
@@ -22906,7 +22905,7 @@
       "shipped": "{date}에 배포됨",
       "prompts": "{count, plural, other {추적 중인 Prompt #개}}",
       "percent": "{value, number}%",
-      "lift": "{value}점",
+      "lift": "{value}",
       "direction": {
         "up": "초기 추세: 상승",
         "flat": "초기 추세: 유지",
@@ -22984,7 +22983,7 @@
         "after": "이후 (%)",
         "controlBefore": "대조군 이전 (%)",
         "controlAfter": "대조군 이후 (%)",
-        "lift": "상승폭 (pts)",
+        "lift": "상승폭",
         "checkpoint": "체크포인트",
         "outcome": "결과",
         "confidence": "신뢰도"
@@ -24616,7 +24615,7 @@
         }
       },
       "movesBy": "변동 폭",
-      "points": "p",
+      "points": "이상",
       "places": "계단",
       "competitors": "경쟁사도 지켜보기",
       "competitorsNote": "추적 중인 {count, plural, =0 {경쟁사} other {경쟁사 #개}}의 가시성 점수, 점유율, 인용 점유율.",
@@ -24630,7 +24629,7 @@
       "saved": "{brand}의 변화 알림을 저장했습니다",
       "saveFailed": "변화 알림을 저장하지 못했습니다. 다시 시도해 주세요.",
       "loadFailed": "변화 알림을 불러오지 못했습니다.",
-      "invalid": "0보다 크고 소수점 한 자리까지인 숫자(최대 100p 또는 20계단)를 입력하거나, 지표를 끄려면 비워 두세요. 답변 수는 10~100,000개로 입력하세요.",
+      "invalid": "0보다 크고 소수점 한 자리까지인 숫자(최대 100 또는 20계단)를 입력하거나, 지표를 끄려면 비워 두세요. 답변 수는 10~100,000개로 입력하세요.",
       "noBrands": "변화 알림을 설정하려면 브랜드를 추가하세요.",
       "who": "알림 받는 사람: 내 이메일에서 <b>변화 알림</b>을 켜 둔 브랜드 구성원(브랜드당 하루 최대 이메일 한 통), 그리고 <b>변화 알림 감지됨</b>을 선택한 브랜드 웹훅. 변화는 가시성 › 개요에도 표시됩니다."
     },
@@ -27186,7 +27185,7 @@
       "openBrand": "{name}의 가시성 열기",
       "rowFailed": "이 브랜드의 수치를 읽지 못했습니다",
       "trendLabel": "주별 가시성: {values}",
-      "changeLabel": "지난주 대비 {change}점",
+      "changeLabel": "지난주 대비 {change}",
       "revenueChangeLabel": "이전 기간 대비 {change}",
       "noReport": "아직 보고서 없음",
       "footer": "행을 클릭하면 브랜드의 가시성이 열립니다. 선은 최근 {weeks}주의 가시성이며, 브랜드마다 자체 범위로 표시됩니다.",
@@ -28768,11 +28767,11 @@
       "tipFirst": "최근 7일간 이 목표의 질문에서 나보다 위인 브랜드가 없으므로 목표는 1위 유지입니다.",
       "tipNotForecast": "예측이 아니라 지향할 목표입니다. 변경할 수 있습니다.",
       "rivalLevel": "{competitor} 수준",
-      "toGo": "{points}p 남음",
+      "toGo": "{points} 남음",
       "reached": "목표 달성",
       "levelIs": "{competitor} 수준은 {share}",
       "stayFirst": "1위 유지",
-      "ahead": "{competitor}보다 <gain>{points}p 앞섬</gain>",
+      "ahead": "{competitor}보다 <gain>{points} 앞섬</gain>",
       "level": "{competitor}와 같은 수준",
       "setBy": "{name} 설정",
       "setByTeam": "팀에서 설정",

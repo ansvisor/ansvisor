@@ -83,9 +83,9 @@ describe('SignalChangeBlock', () => {
     expect(text).toContain('Last 7 days against the 7 days before');
     expect(text).toContain('Mention rate · previous 7 days34%');
     expect(text).toContain('Mention rate · last 7 days18%');
-    expect(text).toContain('−16 pts');
+    expect(text).toContain('−16');
     // A fall in the brand's own rate is bad news.
-    const delta = [...container.querySelectorAll('span')].find((s) => s.textContent === '−16 pts');
+    const delta = [...container.querySelectorAll('span')].find((s) => s.textContent === '−16');
     expect(delta?.className).toContain('text-red-600');
   });
 
