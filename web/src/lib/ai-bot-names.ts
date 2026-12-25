@@ -39,6 +39,21 @@ export const AI_BOT_TYPES: Record<string, BotType> = {
   'mistralai-user': 'user',
 };
 
+/** The company that runs each bot, as the list has it. */
+export const AI_BOT_COMPANIES: Record<string, string> = {
+  gptbot: 'OpenAI',
+  'oai-searchbot': 'OpenAI',
+  'chatgpt-user': 'OpenAI',
+  claudebot: 'Anthropic',
+  'claude-searchbot': 'Anthropic',
+  'claude-user': 'Anthropic',
+  perplexitybot: 'Perplexity',
+  'perplexity-user': 'Perplexity',
+  duckassistbot: 'DuckDuckGo',
+  'mistralai-index': 'Mistral',
+  'mistralai-user': 'Mistral',
+};
+
 /** A bot's name, or its key when it isn't known. */
 export function botName(key: string): string {
   return AI_BOT_NAMES[key] ?? key;

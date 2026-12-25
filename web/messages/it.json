@@ -31059,6 +31059,138 @@
       }
     }
   },
+  "botLogTool": {
+    "title": "Quali bot IA leggono il tuo sito?",
+    "metaDescription": "Trascina il log di accesso del tuo server e scopri quali bot IA leggono le tue pagine e dove hanno ricevuto un errore. Gratis, senza account, e il file resta sul tuo computer.",
+    "subtitle": "Trascina il log di accesso del tuo server per vedere quali bot IA sono arrivati e quali pagine hanno dato loro un errore. Gratis, senza account.",
+    "private": "Il tuo file non lascia mai il tuo computer. Viene letto nel browser.",
+    "drop": {
+      "title": "Trascina qui il file di log",
+      "formats": "Apache, nginx, IIS, Caddy o righe JSON. Va bene anche compresso in .gz.",
+      "choose": "Scegli file",
+      "sample": "Prova un esempio"
+    },
+    "what": {
+      "title": "Cosa vedrai",
+      "stuck": {
+        "title": "Dove si bloccano i bot",
+        "text": "Le pagine che hanno dato un errore a un bot IA e come correggerle."
+      },
+      "bots": {
+        "title": "I bot arrivati",
+        "text": "ChatGPT, Claude, Perplexity e altri: quali, perché e quante volte."
+      },
+      "pages": {
+        "title": "Le pagine lette",
+        "text": "Le pagine che i bot IA aprono di più e cosa ha risposto il tuo sito."
+      }
+    },
+    "where": "Dov'è il file di log?",
+    "read": "{count, plural, one {# riga letta} other {# righe lette}}",
+    "found": "{count, plural, one {# richiesta di bot IA} other {# richieste di bot IA}}",
+    "lead": {
+      "errors": "I bot IA non sono riusciti ad aprire {count, plural, one {# delle tue pagine} other {# delle tue pagine}}",
+      "clean": "Nessun bot IA è bloccato",
+      "none": "Nessun bot IA in questo file"
+    },
+    "counts": {
+      "pages": "{count, plural, one {pagina ha dato un errore a un bot IA} other {pagine hanno dato un errore a un bot IA}}",
+      "hits": "{count, plural, one {richiesta di bot IA} other {richieste di bot IA}}",
+      "bots": "{count, plural, one {bot IA arrivato} other {bot IA diversi arrivati}}"
+    },
+    "fix": {
+      "title": "Correggi prima queste",
+      "text": "I bot IA non sono riusciti ad aprire queste pagine. Un bot in grassetto è arrivato per una persona che in quel momento faceva una domanda a un'IA.",
+      "blocked": "Di solito è un firewall o una protezione dai bot, non robots.txt. Consenti lì il bot con il suo nome e i suoi indirizzi pubblicati.",
+      "missing": "Reindirizza l'indirizzo alla pagina attiva più vicina oppure ripristina la pagina.",
+      "server": "Il server ha dato errore mentre il bot leggeva. Controlla il suo log degli errori.",
+      "times": "{count, plural, one {# volta} other {# volte}}",
+      "pages": "{count, plural, one {# pagina} other {# pagine}}",
+      "more": "e {count, plural, one {# altra} other {# altre}}"
+    },
+    "bots": {
+      "title": "I bot arrivati",
+      "user": "Aprono una pagina quando qualcuno fa una domanda a un'IA.",
+      "search": "Trovano pagine per le risposte di ricerca IA.",
+      "training": "Raccolgono pagine per addestrare i modelli di IA.",
+      "note": "Qui i bot si contano solo per nome, e un nome si può falsificare. Quando colleghi il sito ad Ansvisor, viene controllato anche l'indirizzo del bot. Gli indirizzi IP dei visitatori non vengono mai mostrati."
+    },
+    "pages": {
+      "title": "Pagine più lette",
+      "user": "Risposte",
+      "search": "Ricerca",
+      "training": "Addestr.",
+      "more": "{shown} pagine su {count}. Il file scaricato le contiene tutte."
+    },
+    "answers": {
+      "title": "Cosa ha risposto il tuo sito",
+      "opened": "Aperta",
+      "redirected": "Reindirizzata",
+      "other": "Altri errori",
+      "none": "Nessuno stato nel log"
+    },
+    "none": {
+      "title": "Possibili motivi",
+      "short": {
+        "title": "Il file copre poco tempo",
+        "text": "Riprova con un log di qualche giorno."
+      },
+      "stopped": {
+        "title": "I bot vengono fermati prima del tuo server",
+        "text": "Se un servizio come Cloudflare li blocca, non arrivano mai nel log. Controlla lì le impostazioni dei bot."
+      },
+      "robots": {
+        "title": "robots.txt li tiene fuori",
+        "text": "Controlla quali bot consenti con il <link>generatore di robots.txt</link>."
+      },
+      "looked": "Bot che cerchiamo:"
+    },
+    "columns": {
+      "page": "Pagina",
+      "pages": "Pagine",
+      "bot": "Bot",
+      "company": "Azienda",
+      "type": "Tipo di bot",
+      "status": "Stato",
+      "hits": "Richieste",
+      "errors": "Errori",
+      "last": "Ultima visita (UTC)",
+      "fix": "Da correggere"
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> è vuoto",
+        "fix": "Scegli un file di log con almeno una richiesta."
+      },
+      "notLog": {
+        "title": "<file>{name}</file> non è un log di accesso",
+        "fix": "Scegli il file di log scritto dal tuo server, con una richiesta per riga."
+      },
+      "noNames": {
+        "title": "<file>{name}</file> non riporta i nomi dei visitatori",
+        "fix": "Quindi non possiamo dire se sono arrivati bot IA. Imposta il formato del log del server su <code>combined</code> (su IIS aggiungi il campo User Agent) e riprova tra qualche giorno."
+      },
+      "compressed": {
+        "title": "<file>{name}</file> è compresso",
+        "fix": "Estrailo e trascina il file che contiene."
+      },
+      "unreadable": {
+        "title": "Impossibile leggere <file>{name}</file>",
+        "fix": "Controlla che il file sia ancora al suo posto e riprova."
+      }
+    },
+    "cta": {
+      "title": "Segui i bot IA senza caricare file",
+      "text": "Collega il sito: Ansvisor verifica che i bot siano autentici e mostra le pagine dove si bloccano."
+    },
+    "another": "Altro file",
+    "download": "Scarica",
+    "reading": {
+      "title": "Lettura di <file>{name}</file>",
+      "label": "Parte del file letta",
+      "stop": "Interrompi"
+    }
+  },
   "readinessTool": {
     "title": "Il tuo sito è pronto per gli agenti AI?",
     "metaDescription": "Inserisci il tuo dominio e scopri fin dove arrivano gli agenti AI sul tuo sito e le prime tre cose da correggere. Gratis, senza account.",
