@@ -30681,9 +30681,172 @@
     "seeDemo": "查看演示",
     "more": "更多免费工具"
   },
+  "toolSearch": {
+    "how": "使用方法",
+    "questions": "常见问题",
+    "robots": {
+      "name": "面向 AI 机器人的 robots.txt 生成器",
+      "title": "免费 robots.txt 生成器：管理 AI 机器人",
+      "description": "选择哪些 AI 机器人可以读取你的网站，保留其他规则，并复制生成好的 robots.txt。免费，无需账户，在浏览器中运行。",
+      "how": {
+        "first": "选择允许进入的 AI 机器人，或仅屏蔽训练机器人。",
+        "second": "粘贴当前的 robots.txt 以保留其他规则。只有 AI 机器人的分组会改变。",
+        "third": "复制或下载文件，并放到网站的根目录。"
+      },
+      "faq": {
+        "chatgpt": {
+          "question": "屏蔽 GPTBot 后，ChatGPT 搜索还能找到我吗？",
+          "answer": "可以。OpenAI 用 GPTBot 收集训练文本，用 OAI-SearchBot 支持 ChatGPT 搜索，因此你可以屏蔽前者、允许后者。但允许访问并不代表 ChatGPT 会引用你。"
+        },
+        "kinds": {
+          "question": "搜索机器人、回答抓取器和训练机器人有什么区别？",
+          "answer": "搜索机器人为 AI 回答索引页面。回答抓取器在有人向 AI 提问时打开页面。训练机器人收集文本来训练 AI 模型。"
+        },
+        "follow": {
+          "question": "所有 AI 机器人都遵守 robots.txt 吗？",
+          "answer": "据各公司说明，大多数会遵守。ChatGPT-User 不一定遵守，Perplexity-User 通常不遵守，因为它们由用户的提问触发。要阻止它们，请使用 CDN 或防火墙。"
+        },
+        "google": {
+          "question": "屏蔽 Google-Extended 会影响我的 Google 搜索结果吗？",
+          "answer": "不会。Google-Extended 只告诉 Google 你的页面能否用于 Gemini，不会改变 Google 搜索。"
+        },
+        "private": {
+          "question": "我粘贴的 robots.txt 会被发送出去吗？",
+          "answer": "不会。生成器在你的浏览器中运行，不发送、不保存任何内容，也不会打开你的网站。"
+        }
+      }
+    },
+    "readiness": {
+      "name": "AI 智能体就绪度检测",
+      "title": "AI 智能体就绪度检测：免费网站测试",
+      "description": "输入你的域名，查看 AI 智能体在你的网站上能走多远，以及最先要修复的三件事。免费，无需账户。",
+      "how": {
+        "first": "输入你的域名。我们像大多数 AI 机器人一样，在不运行 JavaScript 的情况下读取首页和最多三个重要页面。",
+        "second": "由固定规则而非 AI 模型检查五个级别。每个级别都要求先达到它以下的所有级别。",
+        "third": "你会看到自己的级别，以及最先要修复的三件事。"
+      },
+      "faq": {
+        "what": {
+          "question": "“为 AI 智能体做好准备”是什么意思？",
+          "answer": "指代表用户行事的 AI 智能体在你的网站上能走多远：能否访问、发现、阅读和使用你的页面；如果你销售产品，还包括能否看到购买所需的信息。"
+        },
+        "bots": {
+          "question": "检测会考虑哪些 AI 机器人？",
+          "answer": "为回答用户而打开或索引页面的机器人：ChatGPT-User、OAI-SearchBot、PerplexityBot 和 Claude-User。屏蔽 GPTBot 等训练机器人不会降低你的级别。"
+        },
+        "javascript": {
+          "question": "为什么页面在 AI 机器人看来可能是空的？",
+          "answer": "大多数 AI 机器人不运行 JavaScript，因此看不到脚本之后添加的文字。请把主要文字放进页面的 HTML。"
+        },
+        "again": {
+          "question": "我什么时候可以再次检测网站？",
+          "answer": "每个网站每天读取一次，同一结果会显示 24 小时。修复后请在第二天再来。"
+        },
+        "promise": {
+          "question": "级别提高后，AI 会推荐我的网站吗？",
+          "answer": "仅凭这一点并不会。它表示 AI 智能体能够打开、阅读和使用你的页面。推荐什么由 AI 自己决定。"
+        }
+      }
+    },
+    "compare": {
+      "name": "AI 就绪度对比",
+      "title": "AI 就绪度对比：你的网站与竞争对手",
+      "description": "将你的网站与竞争对手的网站比较：AI 智能体在两者上各能走多远，以及要领先需要修复什么。免费，无需账户。",
+      "how": {
+        "first": "输入你的网站和竞争对手的网站。",
+        "second": "两者接受相同的检查，范围是首页和最多三个重要页面。",
+        "third": "你会看到双方的级别、逐项对照的检查结果，以及超过竞争对手需要修复的内容。"
+      },
+      "faq": {
+        "ahead": {
+          "question": "什么让一个网站领先于另一个？",
+          "answer": "它达到的级别。只有以下所有级别都完成，某个级别才算数，所以开头缺一步就可能拖住一个好网站。"
+        },
+        "share": {
+          "question": "我可以分享对比结果吗？",
+          "answer": "可以。点击“复制链接”。链接有效期为 30 天，会显示相同的结果和日期。我们会要求搜索引擎不要收录它。"
+        },
+        "rate": {
+          "question": "它会说明哪家公司更好吗？",
+          "answer": "不会。它比较的是检查当天 AI 智能体在公开页面上能做什么，不评价公司或其产品。"
+        },
+        "unread": {
+          "question": "如果其中一个网站无法读取怎么办？",
+          "answer": "你仍会看到另一个网站的结果，以及无法读取的原因。防火墙拒绝了我们的读取程序就是一种可能。"
+        },
+        "remove": {
+          "question": "我可以要求删除自己网站的结果吗？",
+          "answer": "可以。请使用对比结果底部的链接。删除后，显示你网站的链接将失效，也无法再次对比该网站。"
+        }
+      }
+    },
+    "feed": {
+      "name": "ChatGPT 产品 Feed 检查工具",
+      "title": "免费 ChatGPT 产品 Feed 检查工具",
+      "description": "将您的产品 Feed 与 ChatGPT 购物的要求进行对照：必填字段、国家/地区、价格和链接。免费，无需账号，文件始终留在您的电脑上。",
+      "how": {
+        "first": "放入 CSV、TSV、Google XML 或 JSONL 格式的 Feed。",
+        "second": "您的浏览器会按照 OpenAI 的产品 Feed 架构检查每件产品。",
+        "third": "您会看到最先要修复的内容和文件中的示例，并可下载列表。"
+      },
+      "faq": {
+        "fields": {
+          "question": "ChatGPT 产品 Feed 需要哪些字段？",
+          "answer": "OpenAI 的架构要求提供 ID、名称、描述、网址、品牌、卖家、图片、库存状态、价格以及产品销售的国家/地区。"
+        },
+        "merchant": {
+          "question": "可以使用我的 Google Merchant Center Feed 吗？",
+          "answer": "可以在这里检查：工具会读取 Google 的 XML 和字段名称，并显示 OpenAI 使用的名称。提供给 OpenAI 时，请保存为 CSV、TSV 或 JSONL，因为其架构没有提到 XML。"
+        },
+        "prices": {
+          "question": "价格应该怎么写？",
+          "answer": "小数点使用英文句点，后面加货币代码，例如 18.90 USD。不要使用千位分隔符。"
+        },
+        "excel": {
+          "question": "可以读取 Excel 文件吗？",
+          "answer": "不可以。请先将表格另存为 CSV（UTF-8），再放入该文件。"
+        },
+        "promise": {
+          "question": "如果没有需要修复的内容，ChatGPT 会展示我的产品吗？",
+          "answer": "这无法保证。它表示您的 Feed 具备 OpenAI 架构所要求的内容。展示哪些产品由 ChatGPT 决定。"
+        }
+      }
+    },
+    "log": {
+      "name": "AI 机器人日志检查工具",
+      "title": "AI 机器人日志检查：哪些机器人在读取您的网站？",
+      "description": "放入服务器的访问日志，查看哪些 AI 机器人读取了您的页面，以及它们在哪里遇到错误。免费，无需账户，文件保留在您的电脑上。",
+      "how": {
+        "first": "放入 nginx、Apache、IIS 或 Caddy 的访问日志。",
+        "second": "您的浏览器会在每一行中查找已知 AI 机器人的名称。",
+        "third": "您会先看到出错的页面，然后是来过哪些机器人以及它们读取了什么。"
+      },
+      "faq": {
+        "chatgpt": {
+          "question": "怎样知道 ChatGPT 是否访问了我的网站？",
+          "answer": "在访问日志中查找它的机器人。ChatGPT-User 在回答问题需要时打开页面，OAI-SearchBot 为搜索查找页面，GPTBot 收集页面用于训练。"
+        },
+        "blocked": {
+          "question": "AI 机器人为什么会收到 403 错误？",
+          "answer": "通常是防火墙或机器人防护拒绝了它，而不是 robots.txt。请在那里按名称和公布的地址放行该机器人。"
+        },
+        "fake": {
+          "question": "机器人的名称可以伪造吗？",
+          "answer": "可以，而本页仅按名称统计机器人。将网站连接到 Ansvisor 后，还会核对机器人的地址。"
+        },
+        "none": {
+          "question": "为什么我的日志里没有 AI 机器人？",
+          "answer": "文件涵盖的时间可能较短，Cloudflare 之类的服务可能在到达服务器之前就拦下了机器人，或者您的 robots.txt 不允许它们进入。"
+        },
+        "private": {
+          "question": "访客的信息安全吗？",
+          "answer": "日志在您的浏览器中读取，绝不会上传，也绝不会显示访客的 IP 地址。"
+        }
+      }
+    }
+  },
   "robotsTool": {
     "title": "面向 AI 机器人的 robots.txt 生成器",
-    "metaDescription": "选择哪些 AI 机器人可以读取你的网站，保留其他规则，并复制生成好的 robots.txt。免费，无需账户，在浏览器中运行。",
     "subtitle": "选择哪些 AI 机器人可以读取你的网站，然后复制生成好的文件。无需账户。",
     "private": "你粘贴的内容只留在你的浏览器中。",
     "bots": {
@@ -30730,7 +30893,6 @@
   },
   "feedChecker": {
     "title": "您的产品 Feed 为 AI 购物做好准备了吗？",
-    "metaDescription": "将您的产品 Feed 与 ChatGPT 购物的要求进行对照：必填字段、国家/地区、价格和链接。免费，无需账号，文件始终留在您的电脑上。",
     "subtitle": "放入文件，查看缺少哪些 ChatGPT 要求的信息。免费，无需账号。",
     "private": "您的文件不会离开您的电脑。检查在浏览器中完成。",
     "drop": {
@@ -30898,7 +31060,6 @@
   },
   "botLogTool": {
     "title": "哪些 AI 机器人在读取您的网站？",
-    "metaDescription": "放入服务器的访问日志，查看哪些 AI 机器人读取了您的页面，以及它们在哪里遇到错误。免费，无需账户，文件保留在您的电脑上。",
     "subtitle": "放入服务器的访问日志，查看哪些 AI 机器人来过，以及哪些页面向它们返回了错误。免费，无需账户。",
     "private": "您的文件不会离开您的电脑。它在浏览器中读取。",
     "drop": {
@@ -31030,7 +31191,6 @@
   },
   "readinessTool": {
     "title": "你的网站为 AI 智能体做好准备了吗？",
-    "metaDescription": "输入你的域名，查看 AI 智能体在你的网站上能走多远，以及最先要修复的三件事。免费，无需账户。",
     "subtitle": "查看 AI 智能体在你的网站上能走多远，以及最先要修复的三件事。",
     "field": "你的域名",
     "placeholder": "yourdomain.cn",
@@ -31108,7 +31268,6 @@
   },
   "compareTool": {
     "title": "AI 智能体在哪个网站上走得更远？",
-    "metaDescription": "将你的网站与竞争对手的网站比较：AI 智能体在两者上各能走多远，以及要领先需要修复什么。免费，无需账户。",
     "subtitle": "并排查看你的网站和竞争对手的网站，了解要领先需要修复什么。",
     "yours": "你的网站",
     "rival": "你的竞争对手",

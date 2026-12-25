@@ -4,15 +4,15 @@ route: /dashboard/audit
 keywords: [compare sites, competitor, agent readiness, side by side]
 synonyms: [compare with a competitor, readiness of two sites, share a comparison]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-26
+last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.5.0
 approved: false
 sources: [help/site-audit/free-agent-readiness-check.md]
 ---
 
-**Which site do AI agents get further on?** is a free page anyone can use without an account, at app.ansvisor.com/tools/compare-agent-readiness. Enter your site and a competitor's, then press **Compare**. **More free tools** at the bottom of the page opens the others.
+**Which site do AI agents get further on?** is a free page anyone can use without an account, at app.ansvisor.com/tools/compare-agent-readiness. Enter your site and a competitor's, then press **Compare**. Below the tool, **How it works** and **Questions and answers** explain it, and **More free tools** opens the others.
 
 ## What it shows
 

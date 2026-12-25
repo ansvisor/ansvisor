@@ -13,10 +13,10 @@ import { BOT_FACTS } from './_bot-facts';
   true;
 
 vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: string) =>
-    key
+  getTranslations: async (namespace: string) => (key: string) =>
+    `${namespace}.${key}`
       .split('.')
-      .reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], messages.robotsTool),
+      .reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], messages),
 }));
 vi.mock('next/navigation', () => ({
   notFound: () => {

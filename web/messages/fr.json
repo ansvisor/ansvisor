@@ -30737,9 +30737,172 @@
     "seeDemo": "Voir la démo",
     "more": "Autres outils gratuits"
   },
+  "toolSearch": {
+    "how": "Comment ça marche",
+    "questions": "Questions et réponses",
+    "robots": {
+      "name": "Générateur de robots.txt pour les bots d'IA",
+      "title": "Générateur de robots.txt gratuit pour les bots d'IA",
+      "description": "Choisissez quels bots d'IA peuvent lire votre site, gardez vos autres règles et copiez le robots.txt prêt à l'emploi. Gratuit, sans compte.",
+      "how": {
+        "first": "Choisissez les bots d'IA que vous autorisez, ou bloquez seulement les bots d'entraînement.",
+        "second": "Collez votre robots.txt actuel pour garder vos autres règles. Seuls les groupes des bots d'IA changent.",
+        "third": "Copiez ou téléchargez le fichier et placez-le à la racine de votre site."
+      },
+      "faq": {
+        "chatgpt": {
+          "question": "Puis-je bloquer GPTBot et rester trouvable dans la recherche ChatGPT ?",
+          "answer": "Oui. OpenAI utilise GPTBot pour collecter des textes d'entraînement et OAI-SearchBot pour la recherche ChatGPT. Vous pouvez bloquer le premier et autoriser le second. Cela ne veut pas dire que ChatGPT vous citera."
+        },
+        "kinds": {
+          "question": "Quelle différence entre bots de recherche, de réponse et d'entraînement ?",
+          "answer": "Les bots de recherche indexent des pages pour les réponses d'IA. Les lecteurs de réponses ouvrent une page quand quelqu'un interroge une IA. Les bots d'entraînement collectent des textes pour entraîner les modèles."
+        },
+        "follow": {
+          "question": "Tous les bots d'IA respectent-ils robots.txt ?",
+          "answer": "La plupart, d'après leurs éditeurs. ChatGPT-User pas toujours, et Perplexity-User en général non, car c'est la question d'une personne qui les envoie. Pour les bloquer, utilisez votre CDN ou votre pare-feu."
+        },
+        "google": {
+          "question": "Bloquer Google-Extended change-t-il mes résultats dans la recherche Google ?",
+          "answer": "Non. Google-Extended indique seulement à Google si vos pages peuvent servir à Gemini. La recherche Google ne change pas."
+        },
+        "private": {
+          "question": "Le robots.txt que je colle est-il envoyé quelque part ?",
+          "answer": "Non. Le générateur fonctionne dans votre navigateur. Il n'envoie et n'enregistre rien, et n'ouvre pas votre site."
+        }
+      }
+    },
+    "readiness": {
+      "name": "Test de préparation aux agents IA",
+      "title": "Test de préparation aux agents IA pour votre site",
+      "description": "Saisissez votre domaine pour voir jusqu'où vont les agents IA sur votre site et les trois premières choses à corriger. Gratuit, sans compte.",
+      "how": {
+        "first": "Saisissez votre domaine. Nous lisons votre page d'accueil et jusqu'à trois pages clés sans exécuter JavaScript, comme la plupart des bots d'IA.",
+        "second": "Des règles fixes, et non un modèle d'IA, vérifient cinq niveaux. Chaque niveau exige tous les précédents.",
+        "third": "Vous voyez votre niveau et les trois premières choses à corriger."
+      },
+      "faq": {
+        "what": {
+          "question": "Que veut dire être prêt pour les agents IA ?",
+          "answer": "C'est jusqu'où un agent IA agissant pour une personne peut aller sur votre site : atteindre, trouver, lire et utiliser vos pages et, si vous vendez des produits, voir ce qu'il faut pour acheter."
+        },
+        "bots": {
+          "question": "Quels bots d'IA le test prend-il en compte ?",
+          "answer": "Ceux qui ouvrent ou indexent des pages pour répondre aux gens : ChatGPT-User, OAI-SearchBot, PerplexityBot et Claude-User. Bloquer des bots d'entraînement comme GPTBot ne baisse pas votre niveau."
+        },
+        "javascript": {
+          "question": "Pourquoi une page peut-elle sembler vide aux bots d'IA ?",
+          "answer": "La plupart n'exécutent pas JavaScript : le texte ajouté ensuite par un script leur manque. Mettez le texte principal dans le HTML de la page."
+        },
+        "again": {
+          "question": "Quand puis-je revérifier mon site ?",
+          "answer": "Un site est lu une fois par jour, et le même résultat s'affiche pendant 24 heures. Après une correction, revenez le lendemain."
+        },
+        "promise": {
+          "question": "Un niveau plus élevé pousse-t-il l'IA à recommander mon site ?",
+          "answer": "Pas à lui seul. Il signifie que les agents IA peuvent ouvrir, lire et utiliser vos pages. Ce qu'une IA recommande dépend d'elle."
+        }
+      }
+    },
+    "compare": {
+      "name": "Comparateur de préparation à l'IA",
+      "title": "Préparation à l'IA : comparez-vous à un concurrent",
+      "description": "Comparez votre site à celui d'un concurrent : jusqu'où vont les agents IA sur chacun et quoi corriger pour passer devant. Gratuit, sans compte.",
+      "how": {
+        "first": "Saisissez votre site et celui d'un concurrent.",
+        "second": "Les deux passent les mêmes vérifications, sur la page d'accueil et jusqu'à trois pages clés.",
+        "third": "Vous voyez les deux niveaux, chaque vérification côte à côte et quoi corriger pour dépasser votre concurrent."
+      },
+      "faq": {
+        "ahead": {
+          "question": "Qu'est-ce qui place un site devant l'autre ?",
+          "answer": "Le niveau atteint. Un niveau ne compte que si tous les précédents sont complets : une seule étape manquante au début peut retenir un bon site."
+        },
+        "share": {
+          "question": "Puis-je partager une comparaison ?",
+          "answer": "Oui. Cliquez sur Copier le lien. Le lien fonctionne 30 jours et montre le même résultat avec sa date. Les moteurs de recherche sont priés de ne pas l'indexer."
+        },
+        "rate": {
+          "question": "Est-ce que cela dit quelle entreprise est la meilleure ?",
+          "answer": "Non. La comparaison porte sur ce que les agents IA peuvent faire sur des pages publiques le jour de la vérification. Elle n'évalue ni les entreprises ni leurs produits."
+        },
+        "unread": {
+          "question": "Que se passe-t-il si un site ne peut pas être lu ?",
+          "answer": "Vous voyez quand même le résultat de l'autre et la raison de l'échec. Un pare-feu qui refuse notre lecteur est une cause possible."
+        },
+        "remove": {
+          "question": "Puis-je faire retirer le résultat de mon site ?",
+          "answer": "Oui. Utilisez le lien en bas d'une comparaison. Ensuite, les liens qui montrent votre site ne fonctionnent plus et il ne peut plus être comparé."
+        }
+      }
+    },
+    "feed": {
+      "name": "Vérificateur de flux produits ChatGPT",
+      "title": "Vérificateur gratuit de flux produits ChatGPT",
+      "description": "Comparez votre flux produits à ce que demande le shopping de ChatGPT : champs obligatoires, pays, prix et liens. Gratuit, votre fichier reste chez vous.",
+      "how": {
+        "first": "Déposez votre flux en CSV, TSV, XML Google ou JSONL.",
+        "second": "Votre navigateur vérifie chaque produit selon le schéma de flux produits d'OpenAI.",
+        "third": "Vous voyez quoi corriger d'abord, avec des exemples de votre fichier, et pouvez télécharger la liste."
+      },
+      "faq": {
+        "fields": {
+          "question": "Quels champs faut-il dans un flux produits ChatGPT ?",
+          "answer": "Le schéma d'OpenAI exige un identifiant, un nom, une description, une adresse, une marque, un vendeur, une image, la disponibilité, le prix et les pays de vente."
+        },
+        "merchant": {
+          "question": "Puis-je utiliser mon flux Google Merchant Center ?",
+          "answer": "Vous pouvez le vérifier ici : le XML et les noms de champs de Google sont lus, et les noms d'OpenAI sont indiqués. Pour OpenAI, enregistrez-le en CSV, TSV ou JSONL, car son schéma ne cite pas le XML."
+        },
+        "prices": {
+          "question": "Comment écrire les prix ?",
+          "answer": "Avec un point pour les décimales, suivi du code de la devise, comme 18.90 USD. N'utilisez pas de séparateur de milliers."
+        },
+        "excel": {
+          "question": "Peut-il lire un fichier Excel ?",
+          "answer": "Non. Enregistrez d'abord la feuille en CSV (UTF-8), puis déposez ce fichier."
+        },
+        "promise": {
+          "question": "S'il n'y a rien à corriger, ChatGPT affichera-t-il mes produits ?",
+          "answer": "Ce n'est pas garanti. Votre flux contient alors ce que le schéma d'OpenAI exige. ChatGPT choisit les produits qu'il affiche."
+        }
+      }
+    },
+    "log": {
+      "name": "Analyseur de logs des bots IA",
+      "title": "Analyseur de logs : quels bots IA vous lisent ?",
+      "description": "Déposez le journal d'accès de votre serveur et voyez quels bots IA lisent vos pages et où ils ont reçu une erreur. Gratuit, sans envoi de fichier.",
+      "how": {
+        "first": "Déposez un journal d'accès nginx, Apache, IIS ou Caddy.",
+        "second": "Votre navigateur cherche les noms des bots IA connus dans chaque ligne.",
+        "third": "Vous voyez d'abord les pages en erreur, puis quels bots sont venus et ce qu'ils ont lu."
+      },
+      "faq": {
+        "chatgpt": {
+          "question": "Comment savoir si ChatGPT visite mon site ?",
+          "answer": "Cherchez ses bots dans votre journal d'accès. ChatGPT-User ouvre une page quand une question le demande, OAI-SearchBot trouve des pages pour la recherche et GPTBot en collecte pour l'entraînement."
+        },
+        "blocked": {
+          "question": "Pourquoi un bot IA reçoit-il une erreur 403 ?",
+          "answer": "En général, un pare-feu ou une protection anti-bots le refuse, pas robots.txt. Autorisez-y le bot par son nom et ses adresses publiées."
+        },
+        "fake": {
+          "question": "Le nom d'un bot peut-il être imité ?",
+          "answer": "Oui, et cette page compte les bots par leur nom seul. Quand vous connectez votre site à Ansvisor, l'adresse du bot est vérifiée aussi."
+        },
+        "none": {
+          "question": "Pourquoi n'y a-t-il aucun bot IA dans mon journal ?",
+          "answer": "Le fichier couvre peut-être une courte période, un service comme Cloudflare arrête peut-être les bots avant votre serveur, ou votre robots.txt les bloque."
+        },
+        "private": {
+          "question": "Les données de mes visiteurs sont-elles protégées ?",
+          "answer": "Votre journal est lu dans votre navigateur et n'est jamais envoyé. Les adresses IP des visiteurs ne sont jamais affichées."
+        }
+      }
+    }
+  },
   "robotsTool": {
     "title": "Générateur de robots.txt pour les bots d’IA",
-    "metaDescription": "Choisissez quels bots d’IA peuvent lire votre site, gardez vos autres règles et copiez le robots.txt prêt à l’emploi. Gratuit, sans compte, dans votre navigateur.",
     "subtitle": "Choisissez quels bots d’IA peuvent lire votre site, puis copiez le fichier prêt à l’emploi. Aucun compte requis.",
     "private": "Ce que vous collez reste dans votre navigateur.",
     "bots": {
@@ -30786,7 +30949,6 @@
   },
   "feedChecker": {
     "title": "Votre flux produits est-il prêt pour le shopping IA ?",
-    "metaDescription": "Comparez votre flux produits à ce que demande le shopping de ChatGPT : champs obligatoires, pays, prix et liens. Gratuit, sans compte, et votre fichier reste sur votre ordinateur.",
     "subtitle": "Déposez votre fichier et voyez ce qui manque parmi ce que demande ChatGPT. Gratuit, sans compte.",
     "private": "Votre fichier ne quitte jamais votre ordinateur. La vérification se fait dans votre navigateur.",
     "drop": {
@@ -30954,7 +31116,6 @@
   },
   "botLogTool": {
     "title": "Quels bots IA lisent votre site ?",
-    "metaDescription": "Déposez le journal d'accès de votre serveur et voyez quels bots IA lisent vos pages et où ils ont reçu une erreur. Gratuit, sans compte, et votre fichier reste sur votre ordinateur.",
     "subtitle": "Déposez le journal d'accès de votre serveur pour voir quels bots IA sont venus et quelles pages leur ont renvoyé une erreur. Gratuit, sans compte.",
     "private": "Votre fichier ne quitte jamais votre ordinateur. Il est lu dans votre navigateur.",
     "drop": {
@@ -31086,7 +31247,6 @@
   },
   "readinessTool": {
     "title": "Votre site est-il prêt pour les agents IA ?",
-    "metaDescription": "Saisissez votre domaine pour voir jusqu'où vont les agents IA sur votre site et les trois premières choses à corriger. Gratuit, sans compte.",
     "subtitle": "Voyez jusqu'où vont les agents IA sur votre site et les trois premières choses à corriger.",
     "field": "Votre domaine",
     "placeholder": "votredomaine.fr",
@@ -31164,7 +31324,6 @@
   },
   "compareTool": {
     "title": "Sur quel site les agents IA vont-ils le plus loin ?",
-    "metaDescription": "Comparez votre site à celui d'un concurrent : jusqu'où vont les agents IA sur chacun et quoi corriger pour passer devant. Gratuit, sans compte.",
     "subtitle": "Voyez votre site à côté de celui de votre concurrent, et quoi corriger pour passer devant.",
     "yours": "Votre site",
     "rival": "Votre concurrent",

@@ -4,14 +4,14 @@ route: /dashboard/shopping
 keywords: [free feed checker, product feed check, OpenAI product feed, ChatGPT shopping feed, public tool, no account, target countries]
 synonyms: [is my feed ready for ChatGPT, feed validator, test my product feed, check feed before sending to OpenAI, free product feed tool]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-26
+last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.5.0
 approved: false
 sources: [help/visibility/product-visibility.md, help/settings/add-a-product-feed.md]
 ---
-The free feed checker is a public page on Ansvisor Cloud, so anyone can use it without an account. Drop in a product feed file, or choose **Try an example**, and it shows what the feed lacks of what OpenAI's product feed schema asks of every product. **More free tools** at the bottom of the page opens the others.
+The free feed checker is a public page on Ansvisor Cloud, so anyone can use it without an account. Drop in a product feed file, or choose **Try an example**, and it shows what the feed lacks of what OpenAI's product feed schema asks of every product. Below the tool, **How it works** and **Questions and answers** explain it, and **More free tools** opens the others.
 
 ## What happens to your file
 

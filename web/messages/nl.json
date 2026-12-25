@@ -30733,9 +30733,172 @@
     "seeDemo": "Demo bekijken",
     "more": "Meer gratis tools"
   },
+  "toolSearch": {
+    "how": "Zo werkt het",
+    "questions": "Vragen en antwoorden",
+    "robots": {
+      "name": "robots.txt-generator voor AI-bots",
+      "title": "Gratis robots.txt-generator voor AI-bots",
+      "description": "Kies welke AI-bots je site mogen lezen, behoud je andere regels en kopieer de kant-en-klare robots.txt. Gratis, zonder account, in je browser.",
+      "how": {
+        "first": "Kies welke AI-bots je toelaat, of blokkeer alleen de trainingsbots.",
+        "second": "Plak je huidige robots.txt om je andere regels te behouden. Alleen de groepen van de AI-bots veranderen.",
+        "third": "Kopieer of download het bestand en zet het in de hoofdmap van je site."
+      },
+      "faq": {
+        "chatgpt": {
+          "question": "Kan ik GPTBot blokkeren en toch vindbaar zijn in ChatGPT?",
+          "answer": "Ja. OpenAI gebruikt GPTBot om trainingstekst te verzamelen en OAI-SearchBot voor zoeken in ChatGPT. Je kunt de eerste blokkeren en de tweede toelaten. Dat betekent niet dat ChatGPT je als bron noemt."
+        },
+        "kinds": {
+          "question": "Wat is het verschil tussen zoekbots, antwoordophalers en trainingsbots?",
+          "answer": "Zoekbots indexeren pagina's voor AI-antwoorden. Antwoordophalers openen een pagina als iemand een AI iets vraagt. Trainingsbots verzamelen tekst om AI-modellen te trainen."
+        },
+        "follow": {
+          "question": "Houden alle AI-bots zich aan robots.txt?",
+          "answer": "De meeste wel, zeggen hun bedrijven. ChatGPT-User niet altijd en Perplexity-User meestal niet, omdat een vraag van iemand ze stuurt. Gebruik je CDN of firewall om die te weren."
+        },
+        "google": {
+          "question": "Verandert het blokkeren van Google-Extended mijn resultaten in Google?",
+          "answer": "Nee. Google-Extended vertelt Google alleen of je pagina's voor Gemini gebruikt mogen worden. Google Zoeken verandert er niet door."
+        },
+        "private": {
+          "question": "Wordt de robots.txt die ik plak ergens naartoe gestuurd?",
+          "answer": "Nee. De generator werkt in je browser. Hij verstuurt en bewaart niets en opent je site niet."
+        }
+      }
+    },
+    "readiness": {
+      "name": "AI-agent-check voor websites",
+      "title": "AI-agent-check: is je website klaar?",
+      "description": "Vul je domein in en zie hoe ver AI-agents op je site komen en welke drie dingen je eerst moet oplossen. Gratis, geen account nodig.",
+      "how": {
+        "first": "Vul je domein in. We lezen je homepage en maximaal drie belangrijke pagina's zonder JavaScript uit te voeren, zoals de meeste AI-bots.",
+        "second": "Vaste regels, geen AI-model, controleren vijf niveaus. Elk niveau vereist alle niveaus eronder.",
+        "third": "Je ziet je niveau en de drie dingen die je eerst moet oplossen."
+      },
+      "faq": {
+        "what": {
+          "question": "Wat betekent klaar zijn voor AI-agents?",
+          "answer": "Hoe ver een AI-agent die voor iemand handelt op je site komt: of hij je pagina's kan bereiken, vinden, lezen en gebruiken en, als je producten verkoopt, ziet wat nodig is om te kopen."
+        },
+        "bots": {
+          "question": "Naar welke AI-bots kijkt de check?",
+          "answer": "De bots die pagina's openen of indexeren om mensen te antwoorden: ChatGPT-User, OAI-SearchBot, PerplexityBot en Claude-User. Trainingsbots zoals GPTBot blokkeren verlaagt je niveau niet."
+        },
+        "javascript": {
+          "question": "Waarom kan een pagina leeg lijken voor AI-bots?",
+          "answer": "De meeste AI-bots voeren geen JavaScript uit en missen dus tekst die een script later toevoegt. Zet de hoofdtekst in de HTML van de pagina."
+        },
+        "again": {
+          "question": "Wanneer kan ik mijn site opnieuw controleren?",
+          "answer": "Een site wordt één keer per dag gelezen en hetzelfde resultaat blijft 24 uur staan. Kom na een aanpassing de volgende dag terug."
+        },
+        "promise": {
+          "question": "Beveelt AI mijn site aan als mijn niveau stijgt?",
+          "answer": "Niet vanzelf. Het betekent dat AI-agents je pagina's kunnen openen, lezen en gebruiken. Wat een AI aanbeveelt, bepaalt die zelf."
+        }
+      }
+    },
+    "compare": {
+      "name": "AI-gereedheid vergelijken",
+      "title": "AI-gereedheid vergelijken: jij en je concurrent",
+      "description": "Vergelijk je site met die van een concurrent: hoe ver AI-agents komen en wat je moet oplossen om voor te liggen. Gratis, geen account nodig.",
+      "how": {
+        "first": "Vul je site en die van een concurrent in.",
+        "second": "Beide krijgen dezelfde controles, op de homepage en maximaal drie belangrijke pagina's.",
+        "third": "Je ziet beide niveaus, elke controle naast elkaar en wat je moet oplossen om je concurrent voorbij te gaan."
+      },
+      "faq": {
+        "ahead": {
+          "question": "Wat zet de ene site voor de andere?",
+          "answer": "Het niveau dat hij bereikt. Een niveau telt alleen als alles eronder compleet is, dus één ontbrekende stap aan het begin kan een goede site tegenhouden."
+        },
+        "share": {
+          "question": "Kan ik een vergelijking delen?",
+          "answer": "Ja. Klik op Link kopiëren. De link werkt 30 dagen en toont hetzelfde resultaat met de datum. Zoekmachines wordt gevraagd hem niet te indexeren."
+        },
+        "rate": {
+          "question": "Zegt het welk bedrijf beter is?",
+          "answer": "Nee. Het vergelijkt wat AI-agents op de dag van de controle op openbare pagina's kunnen. Het beoordeelt de bedrijven en hun producten niet."
+        },
+        "unread": {
+          "question": "Wat gebeurt er als een site niet gelezen kan worden?",
+          "answer": "Je ziet dan nog steeds het resultaat van de andere en de reden. Een firewall die onze lezer weigert, is een mogelijke oorzaak."
+        },
+        "remove": {
+          "question": "Kan ik het resultaat van mijn site laten verwijderen?",
+          "answer": "Ja. Gebruik de link onderaan een vergelijking. Daarna werken links met je site niet meer en kan die niet opnieuw vergeleken worden."
+        }
+      }
+    },
+    "feed": {
+      "name": "ChatGPT-productfeedchecker",
+      "title": "Gratis ChatGPT-productfeedchecker",
+      "description": "Vergelijk uw productfeed met wat shoppen in ChatGPT vraagt: verplichte velden, landen, prijzen en links. Gratis, en uw bestand blijft op uw computer.",
+      "how": {
+        "first": "Zet uw feed neer als CSV, TSV, Google-XML of JSONL.",
+        "second": "Uw browser controleert elk product aan de hand van het productfeedschema van OpenAI.",
+        "third": "U ziet wat u eerst moet oplossen, met voorbeelden uit uw bestand, en kunt de lijst downloaden."
+      },
+      "faq": {
+        "fields": {
+          "question": "Welke velden heeft een productfeed voor ChatGPT nodig?",
+          "answer": "Het schema van OpenAI vereist een ID, naam, beschrijving, adres, merk, verkoper, afbeelding, voorraadstatus, prijs en de landen waar het product wordt verkocht."
+        },
+        "merchant": {
+          "question": "Kan ik mijn feed uit Google Merchant Center gebruiken?",
+          "answer": "U kunt hem hier controleren: de XML en veldnamen van Google worden gelezen en u ziet de namen die OpenAI gebruikt. Sla hem voor OpenAI op als CSV, TSV of JSONL, want het schema noemt geen XML."
+        },
+        "prices": {
+          "question": "Hoe schrijf ik prijzen?",
+          "answer": "Met een punt voor de decimalen en daarna de valutacode, zoals 18.90 USD. Laat scheidingstekens voor duizendtallen weg."
+        },
+        "excel": {
+          "question": "Kan hij een Excel-bestand lezen?",
+          "answer": "Nee. Sla het blad eerst op als CSV (UTF-8) en zet dat bestand neer."
+        },
+        "promise": {
+          "question": "Toont ChatGPT mijn producten als er niets op te lossen is?",
+          "answer": "Dat is niet zeker. Het betekent dat uw feed bevat wat het schema van OpenAI vereist. Welke producten verschijnen, bepaalt ChatGPT."
+        }
+      }
+    },
+    "log": {
+      "name": "AI-bot-logchecker",
+      "title": "AI-bot-logchecker: welke bots lezen uw site?",
+      "description": "Zet het toegangslog van uw server neer en zie welke AI-bots uw pagina's lezen en waar ze een fout kregen. Gratis, en uw bestand blijft bij u.",
+      "how": {
+        "first": "Zet een toegangslog van nginx, Apache, IIS of Caddy neer.",
+        "second": "Uw browser zoekt in elke regel naar de namen van bekende AI-bots.",
+        "third": "U ziet eerst de pagina's die een fout gaven, daarna welke bots kwamen en wat ze lazen."
+      },
+      "faq": {
+        "chatgpt": {
+          "question": "Hoe weet ik of ChatGPT mijn site bezoekt?",
+          "answer": "Zoek de bots in uw toegangslog. ChatGPT-User opent een pagina als een vraag die nodig heeft, OAI-SearchBot vindt pagina's voor zoeken en GPTBot verzamelt pagina's voor training."
+        },
+        "blocked": {
+          "question": "Waarom krijgt een AI-bot een 403-fout?",
+          "answer": "Meestal weigert een firewall of botbeveiliging hem, niet robots.txt. Sta de bot daar toe met zijn naam en gepubliceerde adressen."
+        },
+        "fake": {
+          "question": "Kan de naam van een bot worden nagemaakt?",
+          "answer": "Ja, en deze pagina telt bots alleen op naam. Als u uw site met Ansvisor verbindt, wordt ook het adres van de bot gecontroleerd."
+        },
+        "none": {
+          "question": "Waarom staan er geen AI-bots in mijn log?",
+          "answer": "Misschien beslaat het bestand een korte tijd, houdt een dienst als Cloudflare bots tegen vóór uw server, of weert uw robots.txt ze."
+        },
+        "private": {
+          "question": "Zijn de gegevens van mijn bezoekers veilig?",
+          "answer": "Uw log wordt in uw browser gelezen en nooit geüpload. IP-adressen van bezoekers worden nooit getoond."
+        }
+      }
+    }
+  },
   "robotsTool": {
     "title": "robots.txt-generator voor AI-bots",
-    "metaDescription": "Kies welke AI-bots je site mogen lezen, behoud je andere regels en kopieer de kant-en-klare robots.txt. Gratis, zonder account, in je browser.",
     "subtitle": "Kies welke AI-bots je site mogen lezen en kopieer het kant-en-klare bestand. Geen account nodig.",
     "private": "Wat je plakt, blijft in je browser.",
     "bots": {
@@ -30782,7 +30945,6 @@
   },
   "feedChecker": {
     "title": "Is uw productfeed klaar voor AI-shopping?",
-    "metaDescription": "Vergelijk uw productfeed met wat shoppen in ChatGPT vraagt: verplichte velden, landen, prijzen en links. Gratis, zonder account, en uw bestand blijft op uw computer.",
     "subtitle": "Zet uw bestand neer en zie wat er ontbreekt van wat ChatGPT vraagt. Gratis, zonder account.",
     "private": "Uw bestand verlaat uw computer niet. De controle gebeurt in uw browser.",
     "drop": {
@@ -30950,7 +31112,6 @@
   },
   "botLogTool": {
     "title": "Welke AI-bots lezen uw site?",
-    "metaDescription": "Zet het toegangslog van uw server neer en zie welke AI-bots uw pagina's lezen en waar ze een fout kregen. Gratis, zonder account, en uw bestand blijft op uw computer.",
     "subtitle": "Zet het toegangslog van uw server neer en zie welke AI-bots langskwamen en welke pagina's hun een fout gaven. Gratis, zonder account.",
     "private": "Uw bestand verlaat uw computer niet. Het wordt in uw browser gelezen.",
     "drop": {
@@ -31082,7 +31243,6 @@
   },
   "readinessTool": {
     "title": "Is je site klaar voor AI-agents?",
-    "metaDescription": "Vul je domein in en zie hoe ver AI-agents op je site komen en welke drie dingen je eerst moet oplossen. Gratis, geen account nodig.",
     "subtitle": "Zie hoe ver AI-agents op je site komen en welke drie dingen je eerst moet oplossen.",
     "field": "Je domein",
     "placeholder": "jouwdomein.nl",
@@ -31160,7 +31320,6 @@
   },
   "compareTool": {
     "title": "Op welke site komen AI-agents verder?",
-    "metaDescription": "Vergelijk je site met die van een concurrent: hoe ver AI-agents op elke site komen en wat je moet oplossen om voor te liggen. Gratis, geen account nodig.",
     "subtitle": "Zie je site naast die van je concurrent, en wat je moet oplossen om voor te liggen.",
     "yours": "Jouw site",
     "rival": "Jouw concurrent",

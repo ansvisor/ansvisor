@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { LockKeyhole } from 'lucide-react';
 import { RobotsBuilder } from '@/components/audit/robots-builder';
 import { ToolPage, TOOL_CARD } from '@/components/public-tools/tool-page';
-import { openPublicTool, publicToolMetadata } from '@/lib/public-tools/page';
+import { openPublicTool, publicToolMetadata, publicToolWords } from '@/lib/public-tools/page';
 import { cn } from '@/lib/utils';
 import { BotFacts } from './_bot-facts';
 
@@ -19,11 +19,7 @@ type Props = { params: Promise<{ lang?: string[] }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = openPublicTool((await params).lang);
-  const t = await getTranslations('robotsTool');
-  return publicToolMetadata(SLUG, locale, {
-    title: t('title'),
-    description: t('metaDescription'),
-  });
+  return publicToolMetadata(SLUG, locale, await publicToolWords(SLUG));
 }
 
 export default async function RobotsBuilderToolPage({ params }: Props) {

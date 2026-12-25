@@ -16,7 +16,10 @@ import type { CompareAnswer, ReadSide } from '@/lib/public-tools/compare-readine
 
 const t = messages.compareTool;
 vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: 'title') => messages.compareTool[key],
+  getTranslations: async (namespace: string) => (key: string) =>
+    `${namespace}.${key}`
+      .split('.')
+      .reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], messages),
 }));
 vi.mock('next/navigation', () => ({
   notFound: () => {
@@ -245,7 +248,7 @@ describe('/tools/compare-agent-readiness', () => {
     expect(text()).toContain('Level 3 of 5');
     expect(text()).toContain(messages.readinessTool.unreadable.timeout);
     expect(text()).toContain('2 fixes to reach Level 4');
-    expect(text()).not.toContain('pass your competitor');
+    expect(text()).not.toMatch(/\d fix(es)? to pass your competitor/);
 
     await compare(ready({ site: { ...unread, domain: 'brewline.example' }, rival: northbound }));
     expect(text()).toContain('Level 4 of 5');
@@ -294,6 +297,7 @@ describe('/tools/compare-agent-readiness', () => {
     const shared = await generateMetadata(props({ c: ID }));
     expect(shared.robots).toEqual({ index: false, follow: false });
     expect(shared.alternates).toBeUndefined();
+    expect(shared.title).toBe(messages.toolSearch.compare.title);
     expect(shared.openGraph?.images).toEqual([
       { url: `/api/public/agent-readiness/compare/${ID}/image`, width: 1200, height: 630 },
     ]);

@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Globe, Link2, ListChecks, LockKeyhole } from 'lucide-react';
 import { ToolPage, TOOL_CARD } from '@/components/public-tools/tool-page';
 import { SCHEMA_READ_ON, SCHEMA_URL } from '@/lib/feed-checker/schema';
-import { openPublicTool, publicToolMetadata } from '@/lib/public-tools/page';
+import { openPublicTool, publicToolMetadata, publicToolWords } from '@/lib/public-tools/page';
 import { cn } from '@/lib/utils';
 import { FeedChecker } from './_feed-checker';
 
@@ -25,11 +25,7 @@ type Props = { params: Promise<{ lang?: string[] }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = openPublicTool((await params).lang);
-  const t = await getTranslations('feedChecker');
-  return publicToolMetadata(SLUG, locale, {
-    title: t('title'),
-    description: t('metaDescription'),
-  });
+  return publicToolMetadata(SLUG, locale, await publicToolWords(SLUG));
 }
 
 export default async function FeedCheckerToolPage({ params }: Props) {

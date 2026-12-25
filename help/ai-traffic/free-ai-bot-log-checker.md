@@ -4,14 +4,14 @@ route: /dashboard/traffic
 keywords: [free log checker, access log, AI bots, GPTBot, ClaudeBot, public tool, no account, bot errors]
 synonyms: [which AI bots read my site, log file analyzer, read nginx log, does ChatGPT visit my site, free AI crawler checker]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-26
+last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.5.0
 approved: false
 sources: [help/ai-traffic/ai-bots.md]
 ---
-The free AI bot log checker is a public page on Ansvisor Cloud, so anyone can use it without an account. Drop in your server's access log, or choose **Try an example**, and it shows which AI bots read your site and which pages gave them an error. **More free tools** at the bottom of the page opens the others.
+The free AI bot log checker is a public page on Ansvisor Cloud, so anyone can use it without an account. Drop in your server's access log, or choose **Try an example**, and it shows which AI bots read your site and which pages gave them an error. Below the tool, **How it works** and **Questions and answers** explain it, and **More free tools** opens the others.
 
 ## What happens to your file
 

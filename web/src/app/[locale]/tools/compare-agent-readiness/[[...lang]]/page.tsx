@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { ToolPage } from '@/components/public-tools/tool-page';
 import { comparisonImage, isComparisonId } from '@/lib/public-tools/compare-readiness';
-import { openPublicTool, publicToolMetadata } from '@/lib/public-tools/page';
+import { openPublicTool, publicToolMetadata, publicToolWords } from '@/lib/public-tools/page';
 import { COMPARISON_PARAM } from '@/lib/public-tools/tools';
 import { CompareSites } from './_compare';
 
@@ -30,8 +30,7 @@ async function openedIn(searchParams: Props['searchParams']): Promise<string | n
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const locale = openPublicTool((await params).lang);
   const opened = await openedIn(searchParams);
-  const t = await getTranslations('compareTool');
-  const words = { title: t('title'), description: t('metaDescription') };
+  const words = await publicToolWords(SLUG);
   const own = publicToolMetadata(SLUG, locale, words);
   if (opened === null) return own;
   const shared = { ...words, robots: { index: false, follow: false } };
