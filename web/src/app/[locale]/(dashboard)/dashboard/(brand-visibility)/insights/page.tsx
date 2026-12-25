@@ -84,6 +84,7 @@ import type { PlatformChange, PlatformTableRow } from '@/lib/insights-summary';
 import { formatWindowBound } from './kpi-format';
 import { KpiRows } from './_kpi-cards';
 import { FirstMovesBand, useFirstMovesHidden } from './_first-moves';
+import { FirstTimesCard, useFirstTimes } from './_first-times';
 import { sincePeriod } from '@/lib/insights-first-moves';
 import { PlatformTable } from './_platform-table';
 import { RivalsCard } from './_rivals-card';
@@ -104,7 +105,6 @@ import { useOpportunities } from './_use-opportunities';
 import type { TopicCompetitors } from '@/lib/insights-topics';
 import { WhyChanged } from './_why-changed';
 import { BusinessHubCard } from './_business-hub-card';
-import { NewBrandStrip } from './_new-brand-strip';
 import { ValueCards, useValueCardsEarly } from './_value-cards';
 import { RivalAlerts } from './_rival-alerts';
 import { ChangeAlerts } from './_change-alerts';
@@ -450,9 +450,15 @@ export default function InsightsPage() {
   const [failedSections, setFailedSections] = useState<InsightsSection[]>([]);
   // The last finished run, for Data health's 24-hour view; undefined until read.
   const [runWindow, setRunWindow] = useState<DataHealthRun | null | undefined>(undefined);
-  // A new brand's value cards wait lower on the page, a progress strip in
-  // their place, until day 15 or its first completed action (lib/insights-value-cards.ts).
+  // A new brand's value cards wait lower on the page until day 15 or its
+  // first completed action (lib/insights-value-cards.ts).
   const earlyDay = useValueCardsEarly(brand?.id ?? '', brand?.createdAt, brand?.isDemo);
+  // Its first times in AI (#3849), read again once a run ends.
+  const firstTimes = useFirstTimes(
+    brand?.id ?? '',
+    brand?.isDemo,
+    Boolean(firstRun) || Boolean(arriving),
+  );
   // The failed sections are being read again (by themselves a moment after
   // they failed, or on Retry): they show as loading, and say they failed only
   // if that read fails too.
@@ -1048,6 +1054,18 @@ export default function InsightsPage() {
 
   const trulyEmpty = noResults && hasAnyData === false;
 
+  // The brand's first times in AI (#3849), with its answers or while they arrive.
+  const firstTimesCard = (
+    <FirstTimesCard
+      key={`first-times-${brand.id}`}
+      brandId={brand.id}
+      brandName={brand.name}
+      createdAt={brand.createdAt}
+      state={firstTimes}
+      arriving={noResults || Boolean(firstRun)}
+    />
+  );
+
   if (trulyEmpty) {
     return (
       <div className="space-y-6">
@@ -1060,6 +1078,7 @@ export default function InsightsPage() {
         ) : (
           <EmptyState onRunPrompts={runAll} isRunning={isRunning} isCloud={isCloud} />
         )}
+        {(firstRun || arriving) && firstTimesCard}
         {!isCloud && openSinglePrompt && (
           <div className="flex justify-center">
             <Button variant="outline" onClick={openSinglePrompt} className="gap-2">
@@ -1208,7 +1227,10 @@ export default function InsightsPage() {
         )}
         <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
           {noResults && firstRun ? (
-            <FirstRunEmptyState run={firstRun} />
+            <>
+              <FirstRunEmptyState run={firstRun} />
+              {firstTimesCard}
+            </>
           ) : noResults && arriving ? (
             // A run brings this period's answers in: not "no data".
             <AnswersArrivingNote />
@@ -1273,11 +1295,13 @@ export default function InsightsPage() {
                 rangeLabel={rangePresetPhrase(filters.datePreset, tCommon)}
               />
 
+              {firstTimesCard}
+
               {/* What Ansvisor did this month (Plan v3 item 4) and what it earned you
                   (item 5), below the summary strip and above the metric cards; two
                   columns once the page is wide enough; each can be hidden. Past a brand's first
                   days they start as one hidden line, with Show (the owner, 21 Dec 2026). */}
-              {earlyDay === null ? (
+              {earlyDay === null && (
                 <ValueCards
                   key={`value-cards-${brand.id}`}
                   brandId={brand.id}
@@ -1285,8 +1309,6 @@ export default function InsightsPage() {
                   createdAt={brand.createdAt}
                   startHidden
                 />
-              ) : (
-                <NewBrandStrip day={earlyDay} />
               )}
 
               {/* In a brand's first days, the comparison comes first (item 8). */}

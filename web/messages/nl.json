@@ -13326,16 +13326,127 @@
       "actionCompleted": "Afgerond: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# actie afgerond} other {# acties afgerond}} · {date}"
     },
-    "newBrand": {
-      "ring": "{day}/{days}",
-      "title": "Dag {day} van {days}: uw eerste resultaten komen binnen",
-      "body": "Op dag {days} ziet u hier wat Ansvisor voor u heeft gedaan en wat het u heeft opgeleverd. Een taak afronden in het Actiecentrum brengt dat sneller hier.",
-      "steps": {
-        "answers": "Eerste AI-antwoorden binnen",
-        "task": "Rond een taak af in het Actiecentrum",
-        "report": "Uw resultaten op dag {days}"
+    "firstTimes": {
+      "label": "Uw eerste keren in AI",
+      "titles": {
+        "none": "Hier verschijnen uw eerste keren in AI",
+        "bot": "AI heeft uw site gelezen",
+        "mention": "AI begint u te noemen",
+        "citation": "AI citeert uw site",
+        "visit": "Uw eerste bezoeker via AI is er"
       },
-      "cta": "Actiecentrum openen"
+      "ring": "{reached}/{total}",
+      "reached": "{reached} van {total} eerste keren bereikt",
+      "allReached": "{days, plural, =0 {Alle 4 eerste keren op de eerste dag bereikt} one {Alle 4 eerste keren in # dag bereikt} other {Alle 4 eerste keren in # dagen bereikt}}",
+      "began": "Tracking begonnen op {date}",
+      "beganToday": "Tracking is vandaag begonnen",
+      "aboutLabel": "Over deze datums",
+      "about": "De datums komen uit de gegevens die Ansvisor heeft opgeslagen en tellen alleen wat er na het begin van de tracking gebeurde. Wat daarvoor was, kunnen we niet zien. Een opgeslagen datum verandert niet meer. Dagen zijn in UTC.",
+      "hide": "Kaart verbergen",
+      "show": "Tonen",
+      "open": "Openen",
+      "openLabel": "{step}: bewijs openen",
+      "line": "Uw eerste keren in AI: {reached}/{total}",
+      "next": "Volgende: {step}",
+      "leaves": "Deze kaart verdwijnt vanzelf op {date}.",
+      "loadFailed": "Kon uw eerste keren in AI niet laden",
+      "saveFailed": "Kon uw keuze niet opslaan",
+      "steps": {
+        "bot": "Eerste AI-bot",
+        "mention": "Eerste vermelding",
+        "citation": "Eerste citaat",
+        "visit": "Eerste AI-bezoek"
+      },
+      "after": "{days, plural, =0 {op de eerste dag van de tracking} one {# dag na het begin van de tracking} other {# dagen na het begin van de tracking}}",
+      "chips": {
+        "wait": "Nog niet",
+        "arriving": "Antwoorden komen binnen",
+        "off": "Niet verbonden",
+        "locked": "Growth-abonnement"
+      },
+      "facts": {
+        "bot": "{who} las <b>{about}</b> op uw site.",
+        "botPlain": "{who} las een pagina op uw site.",
+        "mention": "{who} noemde u bij de vraag <b>{about}</b>.",
+        "mentionPlain": "{who} noemde u in een antwoord.",
+        "citation": "{who} citeerde uw pagina <b>{about}</b>.",
+        "citationPlain": "{who} citeerde uw site.",
+        "visit": "Een bezoeker kwam via {who} op <b>{about}</b>.",
+        "visitPlain": "Een bezoeker kwam via {who} op uw site."
+      },
+      "todo": {
+        "botOff": {
+          "line": "Misschien lezen AI-bots uw site, maar we zien ze niet. Verbind uw sitelogs, dan staat hier de datum van het eerste bezoek.",
+          "action": "Verbinden"
+        },
+        "botLocked": {
+          "line": "Het AI-botrapport laat zien welke AI-bots uw site lezen. Het is inbegrepen bij het Growth-abonnement.",
+          "action": "Upgraden"
+        },
+        "botWait": {
+          "line": "Uw sitelogs zijn verbonden, er is nog geen AI-bot langs geweest. Controleer of AI-bots uw site kunnen lezen.",
+          "action": "Controleren"
+        },
+        "mentionArriving": {
+          "line": "Hier komt de dag waarop een antwoord u voor het eerst noemt. Bekijk intussen de prompts die we stellen.",
+          "action": "Bekijken"
+        },
+        "mentionWait": {
+          "line": "AI heeft u nog in geen antwoord genoemd. Bekijk welke merken het in uw plaats noemt.",
+          "action": "Bekijken"
+        },
+        "citationArriving": {
+          "line": "AI kan alleen pagina’s citeren die het kan lezen. Controleer of dat bij die van u lukt.",
+          "action": "Controleren"
+        },
+        "citationWait": {
+          "line": "AI heeft uw site nog niet geciteerd. Bekijk welke pagina’s het over uw onderwerpen het meest citeert.",
+          "action": "Bekijken"
+        },
+        "visitOff": {
+          "line": "We zien bezoekers uit AI-antwoorden nog niet. Voeg het trackingsnippet toe aan uw site.",
+          "action": "Installeren"
+        },
+        "visitWait": {
+          "line": "Uw bezoeken zijn verbonden, er kwam er nog geen via AI. Schrijf een pagina voor de vragen die mensen aan AI stellen.",
+          "action": "Schrijven"
+        }
+      },
+      "proof": {
+        "utc": "{time} UTC",
+        "rank": "Uw plaats",
+        "rankOf": "{position} van {total} genoemde merken",
+        "rankOnly": "#{position}",
+        "sourceRank": "Plaats tussen de bronnen",
+        "region": "Locatie",
+        "citedPage": "Uw geciteerde pagina",
+        "bot": "Bot",
+        "botType": "Wat hij doet",
+        "botTypes": {
+          "training": "Verzamelt pagina’s om AI te trainen",
+          "search": "Leest pagina’s voor AI-zoeken",
+          "user": "Haalt een pagina op voor iemands vraag"
+        },
+        "page": "Pagina",
+        "when": "Wanneer",
+        "status": "Antwoord van uw server",
+        "verified": "Geverifieerd",
+        "verifiedBy": "Via de gepubliceerde IP-adressen van de beheerder",
+        "from": "Kwam van",
+        "landed": "Kwam binnen op",
+        "seenBy": "Gezien door",
+        "sources": {
+          "snippet": "Trackingsnippet",
+          "google_analytics": "Google Analytics"
+        },
+        "botTitle": "{bot} las uw site",
+        "visitTitle": "Een bezoeker kwam via {platform}",
+        "visitPrivacy": "We leggen niet vast wie de bezoeker is.",
+        "answerGone": "De prompt van dit antwoord is verwijderd, dus het hele antwoord kan niet meer worden geopend.",
+        "openAnswer": "Antwoord openen",
+        "openBots": "AI-bots openen",
+        "openVisits": "Bezoeken openen"
+      }
     },
     "valueCards": {
       "hiddenLine": "Verborgen: {cards}",

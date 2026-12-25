@@ -13274,16 +13274,127 @@
       "actionCompleted": "已完成：{title} · {date}",
       "actionsCompleted": "{count, plural, other {已完成 # 项行动}} · {date}"
     },
-    "newBrand": {
-      "ring": "{day}/{days}",
-      "title": "第 {day} 天，共 {days} 天：您的首批结果正在到达",
-      "body": "到第 {days} 天，您将在这里看到 Ansvisor 为您做了什么、带来了什么收益。在行动中心完成一项任务，可以更早在这里看到结果。",
-      "steps": {
-        "answers": "首批 AI 回答已到达",
-        "task": "在行动中心完成一项任务",
-        "report": "第 {days} 天的结果"
+    "firstTimes": {
+      "label": "您在 AI 中的首次",
+      "titles": {
+        "none": "您在 AI 中的首次将显示在这里",
+        "bot": "AI 读取了您的网站",
+        "mention": "AI 开始提及您",
+        "citation": "AI 正在引用您的网站",
+        "visit": "首位来自 AI 的访客已到来"
       },
-      "cta": "打开行动中心"
+      "ring": "{reached}/{total}",
+      "reached": "已达成 {total} 项首次中的 {reached} 项",
+      "allReached": "{days, plural, =0 {首日即达成全部 4 项首次} other {# 天内达成全部 4 项首次}}",
+      "began": "跟踪开始于 {date}",
+      "beganToday": "跟踪于今天开始",
+      "aboutLabel": "关于这些日期",
+      "about": "日期来自 Ansvisor 存储的数据，且只计算跟踪开始之后发生的事。之前的情况我们无法看到。日期一经保存便不再更改。日期按 UTC 计算。",
+      "hide": "隐藏卡片",
+      "show": "显示",
+      "open": "打开",
+      "openLabel": "{step}：打开证据",
+      "line": "您在 AI 中的首次：{reached}/{total}",
+      "next": "下一项：{step}",
+      "leaves": "此卡片将于 {date} 自动消失。",
+      "loadFailed": "无法加载您在 AI 中的首次",
+      "saveFailed": "无法保存您的选择",
+      "steps": {
+        "bot": "首个 AI 机器人",
+        "mention": "首次提及",
+        "citation": "首次引用",
+        "visit": "首次 AI 访问"
+      },
+      "after": "{days, plural, =0 {跟踪首日} other {跟踪开始后 # 天}}",
+      "chips": {
+        "wait": "尚未出现",
+        "arriving": "回答正在到来",
+        "off": "未连接",
+        "locked": "Growth 方案"
+      },
+      "facts": {
+        "bot": "{who} 读取了您网站上的 <b>{about}</b>。",
+        "botPlain": "{who} 读取了您网站的一个页面。",
+        "mention": "{who} 在回答 <b>{about}</b> 时提及了您。",
+        "mentionPlain": "{who} 在一条回答中提及了您。",
+        "citation": "{who} 引用了您的页面 <b>{about}</b>。",
+        "citationPlain": "{who} 引用了您的网站。",
+        "visit": "一位访客从 {who} 来到 <b>{about}</b>。",
+        "visitPlain": "一位访客从 {who} 来到您的网站。"
+      },
+      "todo": {
+        "botOff": {
+          "line": "AI 机器人可能正在读取您的网站，但我们看不到。连接网站日志后，首次访问的日期会显示在这里。",
+          "action": "连接"
+        },
+        "botLocked": {
+          "line": "AI 机器人报告显示哪些 AI 机器人读取您的网站。它随 Growth 方案提供。",
+          "action": "升级"
+        },
+        "botWait": {
+          "line": "网站日志已连接，但还没有 AI 机器人来访。请检查 AI 机器人能否读取您的网站。",
+          "action": "检查"
+        },
+        "mentionArriving": {
+          "line": "回答首次提及您的日期会显示在这里。在此期间，可以看看我们提问的 Prompt。",
+          "action": "查看"
+        },
+        "mentionWait": {
+          "line": "AI 尚未在回答中提及您。看看它转而提及了哪些品牌。",
+          "action": "查看"
+        },
+        "citationArriving": {
+          "line": "AI 只能引用它能读取的页面。请检查它能否读取您的页面。",
+          "action": "检查"
+        },
+        "citationWait": {
+          "line": "AI 尚未引用您的网站。看看在您的主题上它引用最多的页面。",
+          "action": "查看"
+        },
+        "visitOff": {
+          "line": "我们还看不到来自 AI 回答的访客。请将跟踪代码段添加到您的网站。",
+          "action": "安装"
+        },
+        "visitWait": {
+          "line": "访问数据已连接，但还没有来自 AI 的访问。请针对人们向 AI 提出的问题撰写一个页面。",
+          "action": "撰写"
+        }
+      },
+      "proof": {
+        "utc": "{time} UTC",
+        "rank": "您的位次",
+        "rankOf": "在提及的 {total} 个品牌中排第 {position}",
+        "rankOnly": "#{position}",
+        "sourceRank": "在来源中的位次",
+        "region": "地点",
+        "citedPage": "被引用的页面",
+        "bot": "机器人",
+        "botType": "用途",
+        "botTypes": {
+          "training": "收集页面用于训练 AI",
+          "search": "为 AI 搜索读取页面",
+          "user": "为某人的提问获取页面"
+        },
+        "page": "页面",
+        "when": "时间",
+        "status": "您服务器的响应",
+        "verified": "已验证",
+        "verifiedBy": "通过其运营方公布的 IP 地址",
+        "from": "来自",
+        "landed": "到达页面",
+        "seenBy": "记录方式",
+        "sources": {
+          "snippet": "跟踪代码段",
+          "google_analytics": "Google Analytics"
+        },
+        "botTitle": "{bot} 读取了您的网站",
+        "visitTitle": "一位访客来自 {platform}",
+        "visitPrivacy": "我们不记录访客是谁。",
+        "answerGone": "此回答的 Prompt 已被删除，因此无法打开完整回答。",
+        "openAnswer": "打开回答",
+        "openBots": "打开 AI 机器人",
+        "openVisits": "打开访问"
+      }
     },
     "valueCards": {
       "hiddenLine": "已隐藏：{cards}",

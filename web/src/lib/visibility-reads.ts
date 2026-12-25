@@ -2,6 +2,7 @@ import type * as chosenFirst from '@/lib/actions/chosen-first';
 import type * as citations from '@/lib/actions/citations';
 import type * as competitor from '@/lib/actions/competitor';
 import type * as dataHealth from '@/lib/actions/data-health';
+import type * as firstTimes from '@/lib/actions/first-times';
 import type * as lostPrompts from '@/lib/actions/lost-prompts';
 import type * as mentions from '@/lib/actions/mentions';
 import type * as shopping from '@/lib/actions/shopping';
@@ -37,6 +38,8 @@ export const VISIBILITY_READS = [
   'repeatGaps',
   // You vs. rivals › Chosen first (#3835), read when its tab opens.
   'chosenFirst',
+  // Overview's first times in AI (#3849).
+  'firstTimes',
   'filterOptions',
   'trackingWindow',
   'prompts',
@@ -115,6 +118,7 @@ export const getLostAnswers = via<typeof lostPrompts.getLostAnswers>('lostAnswer
 export const getDataHealth = via<typeof dataHealth.getDataHealth>('dataHealth');
 export const getRepeatGaps = via<typeof dataHealth.getRepeatGaps>('repeatGaps');
 export const getChosenFirst = via<typeof chosenFirst.getChosenFirst>('chosenFirst');
+export const getFirstTimes = via<typeof firstTimes.getFirstTimes>('firstTimes');
 export const getBrandFilterOptions = via<typeof tracking.getBrandFilterOptions>('filterOptions');
 export const getTrackingWindow = via<typeof tracking.getTrackingWindow>('trackingWindow');
 export const getBrandPrompts = via<typeof tracking.getBrandPrompts>('prompts');

@@ -19,6 +19,7 @@ import {
 } from '@/lib/actions/citations';
 import { getCompetitors } from '@/lib/actions/competitor';
 import { getDataHealth, getRepeatGaps } from '@/lib/actions/data-health';
+import { getFirstTimes } from '@/lib/actions/first-times';
 import { getLostAnswers, getLostPrompts } from '@/lib/actions/lost-prompts';
 import { getMentionsOverview, getMentionsPerception, listMentions } from '@/lib/actions/mentions';
 import {
@@ -77,6 +78,7 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   dataHealth: getDataHealth,
   repeatGaps: getRepeatGaps,
   chosenFirst: getChosenFirst,
+  firstTimes: getFirstTimes,
   filterOptions: getBrandFilterOptions,
   trackingWindow: getTrackingWindow,
   prompts: getBrandPrompts,

@@ -13318,16 +13318,127 @@
       "actionCompleted": "Tamamlandı: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# aksiyon} other {# aksiyon}} tamamlandı · {date}"
     },
-    "newBrand": {
-      "ring": "{day}/{days}",
-      "title": "{days} günün {day}. günü: ilk sonuçlarınız geliyor",
-      "body": "{days}. günden itibaren Ansvisor'ın sizin için neler yaptığını ve size ne kazandırdığını burada görürsünüz. Action Center'da bir görevi bitirmek bunu öne çeker.",
-      "steps": {
-        "answers": "İlk AI yanıtları geldi",
-        "task": "Action Center'da bir görevi bitirin",
-        "report": "{days}. günde sonuçlarınız"
+    "firstTimes": {
+      "label": "AI’da ilkleriniz",
+      "titles": {
+        "none": "AI’da ilkleriniz burada görünecek",
+        "bot": "AI sitenizi okudu",
+        "mention": "AI sizi görmeye başladı",
+        "citation": "AI sitenizi kaynak gösteriyor",
+        "visit": "İlk AI ziyaretçiniz geldi"
       },
-      "cta": "Action Center'ı aç"
+      "ring": "{reached}/{total}",
+      "reached": "{total} ilkten {reached} tanesine ulaştınız",
+      "allReached": "{days, plural, =0 {4 ilkin hepsine ilk günde ulaştınız} other {4 ilkin hepsine # günde ulaştınız}}",
+      "began": "Takip başlangıcı: {date}",
+      "beganToday": "Takip bugün başladı",
+      "aboutLabel": "Bu tarihler hakkında",
+      "about": "Tarihler Ansvisor’ın kaydettiği verilerden gelir ve yalnızca takip başladıktan sonrasını sayar. Daha önce olanları göremeyiz. Kaydedilen tarih sonradan değişmez. Günler UTC’ye göredir.",
+      "hide": "Kartı gizle",
+      "show": "Göster",
+      "open": "Aç",
+      "openLabel": "{step}: kanıtı aç",
+      "line": "AI’da ilkleriniz: {reached}/{total}",
+      "next": "Sırada: {step}",
+      "leaves": "Bu kart kendiliğinden kalkacak: {date}.",
+      "loadFailed": "AI’daki ilkleriniz yüklenemedi",
+      "saveFailed": "Seçiminiz kaydedilemedi",
+      "steps": {
+        "bot": "İlk AI botu",
+        "mention": "İlk bahsedilme",
+        "citation": "İlk atıf",
+        "visit": "İlk AI ziyareti"
+      },
+      "after": "{days, plural, =0 {takibin ilk günü} other {takipten # gün sonra}}",
+      "chips": {
+        "wait": "Henüz yok",
+        "arriving": "Yanıtlar geliyor",
+        "off": "Bağlı değil",
+        "locked": "Growth planı"
+      },
+      "facts": {
+        "bot": "{who} sitenizde <b>{about}</b> sayfasını okudu.",
+        "botPlain": "{who} sitenizden bir sayfa okudu.",
+        "mention": "{who}, <b>{about}</b> sorusunda adınızı andı.",
+        "mentionPlain": "{who} bir yanıtta adınızı andı.",
+        "citation": "{who}, <b>{about}</b> sayfanızı kaynak gösterdi.",
+        "citationPlain": "{who} sitenizi kaynak gösterdi.",
+        "visit": "{who} üzerinden bir ziyaretçi <b>{about}</b> sayfanıza geldi.",
+        "visitPlain": "{who} üzerinden sitenize bir ziyaretçi geldi."
+      },
+      "todo": {
+        "botOff": {
+          "line": "AI botları gelse de göremeyiz. Site günlüğünüzü bağlayın, ilk ziyaretin tarihi burada dursun.",
+          "action": "Bağla"
+        },
+        "botLocked": {
+          "line": "AI bot raporu, hangi AI botlarının sitenizi okuduğunu gösterir. Growth planı ile birlikte gelir.",
+          "action": "Yükselt"
+        },
+        "botWait": {
+          "line": "Site günlüğünüz bağlı, henüz bir AI botu gelmedi. AI botlarının sitenizi okuyabildiğini kontrol edin.",
+          "action": "Denetle"
+        },
+        "mentionArriving": {
+          "line": "Adınız bir yanıtta ilk geçtiğinde tarihi burada görünür. Beklerken sorduğumuz prompt’lara göz atın.",
+          "action": "İncele"
+        },
+        "mentionWait": {
+          "line": "AI henüz bir yanıtta adınızı anmadı. Sizin yerinize hangi markaları andığına bakın.",
+          "action": "Bak"
+        },
+        "citationArriving": {
+          "line": "AI yalnızca okuyabildiği sayfaları kaynak gösterebilir. Sizinkileri okuyabildiğini kontrol edin.",
+          "action": "Denetle"
+        },
+        "citationWait": {
+          "line": "AI henüz sitenizi kaynak göstermedi. Konularınızda en çok kaynak gösterilen sayfalara bakın.",
+          "action": "Bak"
+        },
+        "visitOff": {
+          "line": "AI yanıtlarından gelen ziyaretçileri henüz göremiyoruz. İzleme kodunu sitenize ekleyin.",
+          "action": "Kur"
+        },
+        "visitWait": {
+          "line": "Ziyaretleriniz bağlı, AI’dan henüz ziyaret gelmedi. İnsanların AI’a sorduğu sorular için bir sayfa hazırlayın.",
+          "action": "Hazırla"
+        }
+      },
+      "proof": {
+        "utc": "{time} UTC",
+        "rank": "Sıranız",
+        "rankOf": "Anılan {total} marka içinde {position}.",
+        "rankOnly": "#{position}",
+        "sourceRank": "Kaynaklar içindeki sırası",
+        "region": "Konum",
+        "citedPage": "Kaynak gösterilen sayfanız",
+        "bot": "Bot",
+        "botType": "Ne yapar",
+        "botTypes": {
+          "training": "AI eğitimi için sayfa toplar",
+          "search": "AI araması için sayfa okur",
+          "user": "Birinin sorusu için sayfa açar"
+        },
+        "page": "Sayfa",
+        "when": "Zaman",
+        "status": "Sunucunuzun yanıtı",
+        "verified": "Doğrulama",
+        "verifiedBy": "İşletmecisinin yayınladığı IP adresleriyle",
+        "from": "Nereden",
+        "landed": "Geldiği sayfa",
+        "seenBy": "Kaynak",
+        "sources": {
+          "snippet": "İzleme kodu",
+          "google_analytics": "Google Analytics"
+        },
+        "botTitle": "{bot} sitenizi okudu",
+        "visitTitle": "{platform} üzerinden bir ziyaretçi geldi",
+        "visitPrivacy": "Ziyaretçinin kim olduğunu kaydetmeyiz.",
+        "answerGone": "Bu yanıtın prompt’u silindiği için yanıtın tamamı açılamıyor.",
+        "openAnswer": "Yanıtı aç",
+        "openBots": "AI botlarını aç",
+        "openVisits": "Ziyaretleri aç"
+      }
     },
     "valueCards": {
       "hiddenLine": "Gizlendi: {cards}",

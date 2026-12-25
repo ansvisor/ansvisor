@@ -12953,16 +12953,127 @@
       "actionCompleted": "Completed: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# action} other {# actions}} completed · {date}"
     },
-    "newBrand": {
-      "ring": "{day}/{days}",
-      "title": "Day {day} of {days}: your first results are coming in",
-      "body": "By day {days}, this is where you see what Ansvisor did for you and what it earned you. Finishing a task in Action Center brings it here sooner.",
-      "steps": {
-        "answers": "First AI answers in",
-        "task": "Finish a task in Action Center",
-        "report": "Your results on day {days}"
+    "firstTimes": {
+      "label": "Your first times in AI",
+      "titles": {
+        "none": "Your first times in AI will show here",
+        "bot": "AI has read your site",
+        "mention": "AI has started to name you",
+        "citation": "AI is citing your site",
+        "visit": "Your first visitor from AI has arrived"
       },
-      "cta": "Open Action Center"
+      "ring": "{reached}/{total}",
+      "reached": "{reached} of {total} firsts reached",
+      "allReached": "{days, plural, =0 {All 4 firsts reached on the first day} one {All 4 firsts reached in # day} other {All 4 firsts reached in # days}}",
+      "began": "Tracking began on {date}",
+      "beganToday": "Tracking began today",
+      "aboutLabel": "About these dates",
+      "about": "The dates come from the data Ansvisor stored, and count only what happened after tracking began. We can't see what came before. A date never changes once it is saved. Days are in UTC.",
+      "hide": "Hide the card",
+      "show": "Show",
+      "open": "Open",
+      "openLabel": "{step}: open the proof",
+      "line": "Your first times in AI: {reached}/{total}",
+      "next": "Next: {step}",
+      "leaves": "This card goes away by itself on {date}.",
+      "loadFailed": "Couldn't load your first times in AI",
+      "saveFailed": "Couldn't save your choice",
+      "steps": {
+        "bot": "First AI bot",
+        "mention": "First mention",
+        "citation": "First citation",
+        "visit": "First AI visit"
+      },
+      "after": "{days, plural, =0 {on the first day of tracking} one {# day after tracking began} other {# days after tracking began}}",
+      "chips": {
+        "wait": "Not yet",
+        "arriving": "Answers arriving",
+        "off": "Not connected",
+        "locked": "Growth plan"
+      },
+      "facts": {
+        "bot": "{who} read <b>{about}</b> on your site.",
+        "botPlain": "{who} read a page on your site.",
+        "mention": "{who} named you when asked <b>{about}</b>.",
+        "mentionPlain": "{who} named you in an answer.",
+        "citation": "{who} cited your page <b>{about}</b>.",
+        "citationPlain": "{who} cited your site.",
+        "visit": "A visitor came from {who} to <b>{about}</b>.",
+        "visitPlain": "A visitor came to your site from {who}."
+      },
+      "todo": {
+        "botOff": {
+          "line": "AI bots may be reading your site, but we can't see them. Connect your site logs and the first visit is dated here.",
+          "action": "Connect"
+        },
+        "botLocked": {
+          "line": "The AI bot report shows which AI bots read your site. It comes with the Growth plan.",
+          "action": "Upgrade"
+        },
+        "botWait": {
+          "line": "Your site logs are connected, and no AI bot has come by yet. Check that AI bots can read your site.",
+          "action": "Check"
+        },
+        "mentionArriving": {
+          "line": "The day an answer first names you shows here. Meanwhile, see the prompts we ask.",
+          "action": "Review"
+        },
+        "mentionWait": {
+          "line": "AI hasn't named you in an answer yet. See which brands it names instead.",
+          "action": "See"
+        },
+        "citationArriving": {
+          "line": "AI can only cite pages it can read. Check that it can read yours.",
+          "action": "Check"
+        },
+        "citationWait": {
+          "line": "AI hasn't cited your site yet. See the pages it cites most on your topics.",
+          "action": "See"
+        },
+        "visitOff": {
+          "line": "We can't see visitors who come from AI answers yet. Add the tracking snippet to your site.",
+          "action": "Install"
+        },
+        "visitWait": {
+          "line": "Your visits are connected, and none has come from AI yet. Write a page for the questions people ask AI.",
+          "action": "Write"
+        }
+      },
+      "proof": {
+        "utc": "{time} UTC",
+        "rank": "Your place",
+        "rankOf": "{position} of {total} brands named",
+        "rankOnly": "#{position}",
+        "sourceRank": "Place among the sources",
+        "region": "Location",
+        "citedPage": "Your page it cited",
+        "bot": "Bot",
+        "botType": "What it does",
+        "botTypes": {
+          "training": "Collects pages to train AI",
+          "search": "Reads pages for AI search",
+          "user": "Fetches a page for someone's question"
+        },
+        "page": "Page",
+        "when": "When",
+        "status": "Your server's answer",
+        "verified": "Verified",
+        "verifiedBy": "By its operator's published IP addresses",
+        "from": "Came from",
+        "landed": "Landed on",
+        "seenBy": "Seen by",
+        "sources": {
+          "snippet": "Tracking snippet",
+          "google_analytics": "Google Analytics"
+        },
+        "botTitle": "{bot} read your site",
+        "visitTitle": "A visitor came from {platform}",
+        "visitPrivacy": "We don't record who the visitor is.",
+        "answerGone": "This answer's prompt was deleted, so the whole answer can't be opened.",
+        "openAnswer": "Open answer",
+        "openBots": "Open AI bots",
+        "openVisits": "Open visits"
+      }
     },
     "valueCards": {
       "hiddenLine": "Hidden: {cards}",

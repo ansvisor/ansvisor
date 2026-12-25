@@ -13326,16 +13326,127 @@
       "actionCompleted": "Completata: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# azione completata} other {# azioni completate}} · {date}"
     },
-    "newBrand": {
-      "ring": "{day}/{days}",
-      "title": "Giorno {day} di {days}: stanno arrivando i primi risultati",
-      "body": "Entro il giorno {days}, qui vedrai cosa ha fatto Ansvisor per te e cosa ti ha fatto guadagnare. Completare un’attività nel Centro azioni li porta qui prima.",
-      "steps": {
-        "answers": "Prime risposte IA arrivate",
-        "task": "Completa un’attività nel Centro azioni",
-        "report": "I tuoi risultati al giorno {days}"
+    "firstTimes": {
+      "label": "Le tue prime volte nell’IA",
+      "titles": {
+        "none": "Le tue prime volte nell’IA appariranno qui",
+        "bot": "L’IA ha letto il tuo sito",
+        "mention": "L’IA ha iniziato a menzionarti",
+        "citation": "L’IA cita il tuo sito",
+        "visit": "È arrivato il tuo primo visitatore dall’IA"
       },
-      "cta": "Apri Centro azioni"
+      "ring": "{reached}/{total}",
+      "reached": "{reached} prime volte su {total} raggiunte",
+      "allReached": "{days, plural, =0 {Tutte e 4 le prime volte raggiunte il primo giorno} one {Tutte e 4 le prime volte raggiunte in # giorno} other {Tutte e 4 le prime volte raggiunte in # giorni}}",
+      "began": "Inizio del monitoraggio: {date}",
+      "beganToday": "Il monitoraggio è iniziato oggi",
+      "aboutLabel": "Informazioni su queste date",
+      "about": "Le date provengono dai dati salvati da Ansvisor e contano solo ciò che è successo dopo l’inizio del monitoraggio. Non possiamo vedere ciò che è avvenuto prima. Una data salvata non cambia più. I giorni sono in UTC.",
+      "hide": "Nascondi la scheda",
+      "show": "Mostra",
+      "open": "Apri",
+      "openLabel": "{step}: apri la prova",
+      "line": "Le tue prime volte nell’IA: {reached}/{total}",
+      "next": "Prossimo passo: {step}",
+      "leaves": "Questa scheda scomparirà da sola: {date}.",
+      "loadFailed": "Impossibile caricare le tue prime volte nell’IA",
+      "saveFailed": "Impossibile salvare la tua scelta",
+      "steps": {
+        "bot": "Primo bot IA",
+        "mention": "Prima menzione",
+        "citation": "Prima citazione",
+        "visit": "Prima visita IA"
+      },
+      "after": "{days, plural, =0 {il primo giorno di monitoraggio} one {# giorno dopo l’inizio del monitoraggio} other {# giorni dopo l’inizio del monitoraggio}}",
+      "chips": {
+        "wait": "Non ancora",
+        "arriving": "Risposte in arrivo",
+        "off": "Non connesso",
+        "locked": "Piano Growth"
+      },
+      "facts": {
+        "bot": "{who} ha letto <b>{about}</b> sul tuo sito.",
+        "botPlain": "{who} ha letto una pagina del tuo sito.",
+        "mention": "{who} ti ha menzionato alla domanda <b>{about}</b>.",
+        "mentionPlain": "{who} ti ha menzionato in una risposta.",
+        "citation": "{who} ha citato la tua pagina <b>{about}</b>.",
+        "citationPlain": "{who} ha citato il tuo sito.",
+        "visit": "Un visitatore è arrivato da {who} su <b>{about}</b>.",
+        "visitPlain": "Un visitatore è arrivato sul tuo sito da {who}."
+      },
+      "todo": {
+        "botOff": {
+          "line": "Forse i bot IA leggono il tuo sito, ma non possiamo vederli. Collega i log del sito e qui comparirà la data della prima visita.",
+          "action": "Collega"
+        },
+        "botLocked": {
+          "line": "Il report sui bot IA mostra quali leggono il tuo sito. È disponibile con il piano Growth.",
+          "action": "Aggiorna"
+        },
+        "botWait": {
+          "line": "I log del sito sono collegati, ma nessun bot IA è ancora passato. Controlla che i bot IA possano leggere il sito.",
+          "action": "Controlla"
+        },
+        "mentionArriving": {
+          "line": "Qui apparirà il giorno in cui una risposta ti menziona per la prima volta. Intanto guarda i prompt che poniamo.",
+          "action": "Esamina"
+        },
+        "mentionWait": {
+          "line": "L’IA non ti ha ancora menzionato in una risposta. Guarda quali marchi menziona al tuo posto.",
+          "action": "Guarda"
+        },
+        "citationArriving": {
+          "line": "L’IA può citare solo le pagine che riesce a leggere. Controlla che possa leggere le tue.",
+          "action": "Controlla"
+        },
+        "citationWait": {
+          "line": "L’IA non ha ancora citato il tuo sito. Guarda le pagine che cita di più sui tuoi argomenti.",
+          "action": "Guarda"
+        },
+        "visitOff": {
+          "line": "Non vediamo ancora i visitatori che arrivano dalle risposte dell’IA. Aggiungi lo snippet di monitoraggio al sito.",
+          "action": "Installa"
+        },
+        "visitWait": {
+          "line": "Le tue visite sono collegate, ma nessuna è ancora arrivata dall’IA. Scrivi una pagina per le domande che si fanno all’IA.",
+          "action": "Scrivi"
+        }
+      },
+      "proof": {
+        "utc": "{time} UTC",
+        "rank": "La tua posizione",
+        "rankOf": "{position} su {total} marchi menzionati",
+        "rankOnly": "#{position}",
+        "sourceRank": "Posizione tra le fonti",
+        "region": "Località",
+        "citedPage": "La tua pagina citata",
+        "bot": "Bot",
+        "botType": "Che cosa fa",
+        "botTypes": {
+          "training": "Raccoglie pagine per addestrare l’IA",
+          "search": "Legge pagine per la ricerca IA",
+          "user": "Apre una pagina per la domanda di una persona"
+        },
+        "page": "Pagina",
+        "when": "Quando",
+        "status": "Risposta del tuo server",
+        "verified": "Verificato",
+        "verifiedBy": "Tramite gli indirizzi IP pubblicati dal suo gestore",
+        "from": "Arrivato da",
+        "landed": "Pagina di arrivo",
+        "seenBy": "Rilevato da",
+        "sources": {
+          "snippet": "Snippet di monitoraggio",
+          "google_analytics": "Google Analytics"
+        },
+        "botTitle": "{bot} ha letto il tuo sito",
+        "visitTitle": "Un visitatore è arrivato da {platform}",
+        "visitPrivacy": "Non registriamo chi è il visitatore.",
+        "answerGone": "Il prompt di questa risposta è stato eliminato, quindi la risposta completa non si può più aprire.",
+        "openAnswer": "Apri risposta",
+        "openBots": "Apri bot IA",
+        "openVisits": "Apri visite"
+      }
     },
     "valueCards": {
       "hiddenLine": "Nascoste: {cards}",

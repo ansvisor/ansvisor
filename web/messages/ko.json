@@ -13301,16 +13301,127 @@
       "actionCompleted": "완료: {title} · {date}",
       "actionsCompleted": "{count, plural, other {액션 #개 완료}} · {date}"
     },
-    "newBrand": {
-      "ring": "{day}/{days}",
-      "title": "{days}일 중 {day}일차: 첫 결과가 들어오고 있습니다",
-      "body": "{days}일차가 되면 Ansvisor가 무엇을 해냈고 어떤 성과를 냈는지 여기에서 볼 수 있습니다. Action Center에서 작업을 완료하면 더 빨리 확인할 수 있습니다.",
-      "steps": {
-        "answers": "첫 AI 답변 도착",
-        "task": "Action Center에서 작업 완료하기",
-        "report": "{days}일차 결과"
+    "firstTimes": {
+      "label": "AI에서의 첫 순간",
+      "titles": {
+        "none": "AI에서의 첫 순간이 여기에 표시됩니다",
+        "bot": "AI가 사이트를 읽었습니다",
+        "mention": "AI가 브랜드를 언급하기 시작했습니다",
+        "citation": "AI가 사이트를 인용하고 있습니다",
+        "visit": "AI를 통한 첫 방문자가 왔습니다"
       },
-      "cta": "Action Center 열기"
+      "ring": "{reached}/{total}",
+      "reached": "첫 순간 {total}개 중 {reached}개 달성",
+      "allReached": "{days, plural, =0 {첫날에 4개 모두 달성} other {#일 만에 4개 모두 달성}}",
+      "began": "추적 시작: {date}",
+      "beganToday": "추적이 오늘 시작되었습니다",
+      "aboutLabel": "이 날짜에 대하여",
+      "about": "날짜는 Ansvisor가 저장한 데이터에서 가져오며, 추적을 시작한 뒤의 일만 셉니다. 그 이전의 일은 볼 수 없습니다. 한 번 저장된 날짜는 바뀌지 않습니다. 날짜는 UTC 기준입니다.",
+      "hide": "카드 숨기기",
+      "show": "보기",
+      "open": "열기",
+      "openLabel": "{step}: 근거 열기",
+      "line": "AI에서의 첫 순간: {reached}/{total}",
+      "next": "다음: {step}",
+      "leaves": "이 카드는 {date}에 자동으로 사라집니다.",
+      "loadFailed": "AI에서의 첫 순간을 불러올 수 없습니다",
+      "saveFailed": "선택을 저장할 수 없습니다",
+      "steps": {
+        "bot": "첫 AI 봇",
+        "mention": "첫 언급",
+        "citation": "첫 인용",
+        "visit": "첫 AI 방문"
+      },
+      "after": "{days, plural, =0 {추적 첫날} other {추적 시작 #일 후}}",
+      "chips": {
+        "wait": "아직 없음",
+        "arriving": "답변 도착 중",
+        "off": "연결되지 않음",
+        "locked": "Growth 플랜"
+      },
+      "facts": {
+        "bot": "{who}: 사이트에서 <b>{about}</b> 페이지를 읽었습니다.",
+        "botPlain": "{who}: 사이트의 페이지를 읽었습니다.",
+        "mention": "{who}: <b>{about}</b> 질문에서 브랜드를 언급했습니다.",
+        "mentionPlain": "{who}: 답변에서 브랜드를 언급했습니다.",
+        "citation": "{who}: <b>{about}</b> 페이지를 인용했습니다.",
+        "citationPlain": "{who}: 사이트를 인용했습니다.",
+        "visit": "{who}에서 <b>{about}</b> 페이지로 방문자가 왔습니다.",
+        "visitPlain": "{who}에서 사이트로 방문자가 왔습니다."
+      },
+      "todo": {
+        "botOff": {
+          "line": "AI 봇이 사이트를 읽고 있어도 저희는 볼 수 없습니다. 사이트 로그를 연결하면 첫 방문 날짜가 여기에 표시됩니다.",
+          "action": "연결"
+        },
+        "botLocked": {
+          "line": "AI 봇 리포트는 어떤 AI 봇이 사이트를 읽는지 보여줍니다. Growth 플랜에서 제공됩니다.",
+          "action": "업그레이드"
+        },
+        "botWait": {
+          "line": "사이트 로그는 연결되었지만 아직 다녀간 AI 봇이 없습니다. AI 봇이 사이트를 읽을 수 있는지 확인하세요.",
+          "action": "확인"
+        },
+        "mentionArriving": {
+          "line": "답변이 브랜드를 처음 언급한 날이 여기에 표시됩니다. 그동안 저희가 묻는 Prompt를 살펴보세요.",
+          "action": "검토"
+        },
+        "mentionWait": {
+          "line": "AI가 아직 답변에서 브랜드를 언급하지 않았습니다. 대신 어떤 브랜드를 언급하는지 보세요.",
+          "action": "보기"
+        },
+        "citationArriving": {
+          "line": "AI는 읽을 수 있는 페이지만 인용할 수 있습니다. 내 페이지를 읽을 수 있는지 확인하세요.",
+          "action": "확인"
+        },
+        "citationWait": {
+          "line": "AI가 아직 사이트를 인용하지 않았습니다. 내 주제에서 AI가 가장 많이 인용하는 페이지를 보세요.",
+          "action": "보기"
+        },
+        "visitOff": {
+          "line": "AI 답변을 통해 오는 방문자를 아직 볼 수 없습니다. 사이트에 추적 스니펫을 추가하세요.",
+          "action": "설치"
+        },
+        "visitWait": {
+          "line": "방문은 연결되었지만 아직 AI를 통한 방문이 없습니다. 사람들이 AI에게 묻는 질문에 답하는 페이지를 작성하세요.",
+          "action": "작성"
+        }
+      },
+      "proof": {
+        "utc": "{time} UTC",
+        "rank": "내 순위",
+        "rankOf": "언급된 브랜드 {total}개 중 {position}위",
+        "rankOnly": "#{position}",
+        "sourceRank": "출처 중 순위",
+        "region": "위치",
+        "citedPage": "인용된 내 페이지",
+        "bot": "봇",
+        "botType": "하는 일",
+        "botTypes": {
+          "training": "AI 학습용으로 페이지 수집",
+          "search": "AI 검색용으로 페이지 읽기",
+          "user": "누군가의 질문을 위해 페이지 가져오기"
+        },
+        "page": "페이지",
+        "when": "시각",
+        "status": "서버 응답",
+        "verified": "검증",
+        "verifiedBy": "운영사가 공개한 IP 주소로 확인",
+        "from": "유입 경로",
+        "landed": "도착한 페이지",
+        "seenBy": "확인 수단",
+        "sources": {
+          "snippet": "추적 스니펫",
+          "google_analytics": "Google Analytics"
+        },
+        "botTitle": "{bot}: 사이트를 읽었습니다",
+        "visitTitle": "{platform}에서 방문자가 왔습니다",
+        "visitPrivacy": "방문자가 누구인지는 기록하지 않습니다.",
+        "answerGone": "이 답변의 Prompt가 삭제되어 전체 답변을 열 수 없습니다.",
+        "openAnswer": "답변 열기",
+        "openBots": "AI 봇 열기",
+        "openVisits": "방문 열기"
+      }
     },
     "valueCards": {
       "hiddenLine": "숨김: {cards}",

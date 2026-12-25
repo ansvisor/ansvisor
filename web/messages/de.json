@@ -13330,16 +13330,127 @@
       "actionCompleted": "Erledigt: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# Aktion} other {# Aktionen}} erledigt · {date}"
     },
-    "newBrand": {
-      "ring": "{day}/{days}",
-      "title": "Tag {day} von {days}: Ihre ersten Ergebnisse kommen herein",
-      "body": "Ab Tag {days} sehen Sie hier, was Ansvisor für Sie getan und was es Ihnen gebracht hat. Wenn Sie eine Aufgabe im Aktionszentrum erledigen, erscheint es hier früher.",
-      "steps": {
-        "answers": "Erste KI-Antworten da",
-        "task": "Eine Aufgabe im Aktionszentrum erledigen",
-        "report": "Ihre Ergebnisse an Tag {days}"
+    "firstTimes": {
+      "label": "Ihre ersten Male in KI",
+      "titles": {
+        "none": "Hier erscheinen Ihre ersten Male in KI",
+        "bot": "KI hat Ihre Website gelesen",
+        "mention": "KI nennt Sie inzwischen",
+        "citation": "KI zitiert Ihre Website",
+        "visit": "Ihr erster Besucher aus KI ist da"
       },
-      "cta": "Aktionszentrum öffnen"
+      "ring": "{reached}/{total}",
+      "reached": "{reached} von {total} ersten Malen erreicht",
+      "allReached": "{days, plural, =0 {Alle 4 ersten Male am ersten Tag erreicht} one {Alle 4 ersten Male in # Tag erreicht} other {Alle 4 ersten Male in # Tagen erreicht}}",
+      "began": "Tracking seit {date}",
+      "beganToday": "Tracking hat heute begonnen",
+      "aboutLabel": "Über diese Daten",
+      "about": "Die Daten stammen aus dem, was Ansvisor gespeichert hat, und zählen nur, was nach Beginn des Trackings geschah. Was davor war, sehen wir nicht. Ein gespeichertes Datum ändert sich nicht mehr. Die Tage gelten in UTC.",
+      "hide": "Karte ausblenden",
+      "show": "Anzeigen",
+      "open": "Öffnen",
+      "openLabel": "{step}: Nachweis öffnen",
+      "line": "Ihre ersten Male in KI: {reached}/{total}",
+      "next": "Als Nächstes: {step}",
+      "leaves": "Diese Karte verschwindet am {date} von selbst.",
+      "loadFailed": "Ihre ersten Male in KI konnten nicht geladen werden",
+      "saveFailed": "Ihre Auswahl konnte nicht gespeichert werden",
+      "steps": {
+        "bot": "Erster KI-Bot",
+        "mention": "Erste Erwähnung",
+        "citation": "Erste Zitierung",
+        "visit": "Erster KI-Besuch"
+      },
+      "after": "{days, plural, =0 {am ersten Tag des Trackings} one {# Tag nach Beginn des Trackings} other {# Tage nach Beginn des Trackings}}",
+      "chips": {
+        "wait": "Noch nicht",
+        "arriving": "Antworten treffen ein",
+        "off": "Nicht verbunden",
+        "locked": "Growth-Tarif"
+      },
+      "facts": {
+        "bot": "{who} hat <b>{about}</b> auf Ihrer Website gelesen.",
+        "botPlain": "{who} hat eine Seite Ihrer Website gelesen.",
+        "mention": "{who} hat Sie bei der Frage <b>{about}</b> genannt.",
+        "mentionPlain": "{who} hat Sie in einer Antwort genannt.",
+        "citation": "{who} hat Ihre Seite <b>{about}</b> zitiert.",
+        "citationPlain": "{who} hat Ihre Website zitiert.",
+        "visit": "Ein Besucher kam über {who} auf <b>{about}</b>.",
+        "visitPlain": "Ein Besucher kam über {who} auf Ihre Website."
+      },
+      "todo": {
+        "botOff": {
+          "line": "Vielleicht lesen KI-Bots Ihre Website, doch wir sehen sie nicht. Verbinden Sie Ihre Website-Protokolle, dann steht hier das Datum des ersten Besuchs.",
+          "action": "Verbinden"
+        },
+        "botLocked": {
+          "line": "Der KI-Bot-Bericht zeigt, welche KI-Bots Ihre Website lesen. Er ist im Growth-Tarif enthalten.",
+          "action": "Upgraden"
+        },
+        "botWait": {
+          "line": "Ihre Website-Protokolle sind verbunden, bisher kam kein KI-Bot. Prüfen Sie, ob KI-Bots Ihre Website lesen können.",
+          "action": "Prüfen"
+        },
+        "mentionArriving": {
+          "line": "Hier steht der Tag, an dem eine Antwort Sie zum ersten Mal nennt. Sehen Sie sich solange die Prompts an, die wir stellen.",
+          "action": "Ansehen"
+        },
+        "mentionWait": {
+          "line": "KI hat Sie noch in keiner Antwort genannt. Sehen Sie, welche Marken sie stattdessen nennt.",
+          "action": "Ansehen"
+        },
+        "citationArriving": {
+          "line": "KI kann nur Seiten zitieren, die sie lesen kann. Prüfen Sie, ob das bei Ihren klappt.",
+          "action": "Prüfen"
+        },
+        "citationWait": {
+          "line": "KI hat Ihre Website noch nicht zitiert. Sehen Sie, welche Seiten sie zu Ihren Themen am häufigsten zitiert.",
+          "action": "Ansehen"
+        },
+        "visitOff": {
+          "line": "Besucher aus KI-Antworten sehen wir noch nicht. Fügen Sie das Tracking-Snippet in Ihre Website ein.",
+          "action": "Installieren"
+        },
+        "visitWait": {
+          "line": "Ihre Besuche sind verbunden, aus KI kam noch keiner. Schreiben Sie eine Seite zu den Fragen, die Menschen der KI stellen.",
+          "action": "Schreiben"
+        }
+      },
+      "proof": {
+        "utc": "{time} UTC",
+        "rank": "Ihr Platz",
+        "rankOf": "{position} von {total} genannten Marken",
+        "rankOnly": "#{position}",
+        "sourceRank": "Platz unter den Quellen",
+        "region": "Standort",
+        "citedPage": "Ihre zitierte Seite",
+        "bot": "Bot",
+        "botType": "Was er tut",
+        "botTypes": {
+          "training": "Sammelt Seiten für das KI-Training",
+          "search": "Liest Seiten für die KI-Suche",
+          "user": "Ruft eine Seite für die Frage einer Person ab"
+        },
+        "page": "Seite",
+        "when": "Zeitpunkt",
+        "status": "Antwort Ihres Servers",
+        "verified": "Verifiziert",
+        "verifiedBy": "Über die veröffentlichten IP-Adressen des Betreibers",
+        "from": "Kam von",
+        "landed": "Zielseite",
+        "seenBy": "Erfasst durch",
+        "sources": {
+          "snippet": "Tracking-Snippet",
+          "google_analytics": "Google Analytics"
+        },
+        "botTitle": "{bot} hat Ihre Website gelesen",
+        "visitTitle": "Ein Besucher kam über {platform}",
+        "visitPrivacy": "Wir speichern nicht, wer der Besucher ist.",
+        "answerGone": "Der Prompt dieser Antwort wurde gelöscht, daher lässt sich die ganze Antwort nicht mehr öffnen.",
+        "openAnswer": "Antwort öffnen",
+        "openBots": "KI-Bots öffnen",
+        "openVisits": "Besuche öffnen"
+      }
     },
     "valueCards": {
       "hiddenLine": "Ausgeblendet: {cards}",
