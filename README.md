@@ -5,7 +5,7 @@
   <img src="web/public/logo_light_gold.svg" alt="Ansvisor" width="72" />
   </picture>
 
-# Ansvisor: open-source AI visibility (AEO & GEO) platform
+<h1>Ansvisor<br /><sub>Open-source AI visibility (AEO &amp; GEO) platform</sub></h1>
 
 For ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants: tracking, analytics, actions, content, site audits, agents and Chat in one place.
 
