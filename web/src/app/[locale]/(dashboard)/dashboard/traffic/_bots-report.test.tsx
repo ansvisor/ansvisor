@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import type { BotConnections } from '@/lib/actions/ai-bots';
 import type { TrafficBots, TrafficDateWindow } from '@/lib/actions/traffic';
+import { sampleBotErrors } from '@/lib/ai-bots';
 import { PlanProvider } from '@/components/providers/plan-provider';
 import type { PlanId } from '@/config/plans';
 
@@ -21,13 +22,16 @@ vi.mock('@/lib/actions/ai-bots', () => ({
   revokeBotConnection: vi.fn(),
 }));
 const getTrafficBots = vi.fn();
-vi.mock('@/lib/actions/traffic', () => ({}));
+const getTrafficBotErrors = vi.fn();
+vi.mock('@/lib/actions/traffic', () => ({ sendBotErrorToActionCenter: vi.fn() }));
 vi.mock('@/lib/traffic-reads', () => ({
   getBotConnections: (...a: unknown[]) => getBotConnections(...a),
   getTrafficBots: (...a: unknown[]) => getTrafficBots(...a),
+  getTrafficBotErrors: (...a: unknown[]) => getTrafficBotErrors(...a),
 }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, ...props }: { href: string }) => <a href={href} {...props} />,
+  useRouter: () => ({ push: vi.fn() }),
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -104,6 +108,7 @@ let root: Root;
 beforeEach(() => {
   getBotConnections.mockReset().mockResolvedValue(info());
   getTrafficBots.mockReset().mockResolvedValue(report());
+  getTrafficBotErrors.mockReset().mockResolvedValue(sampleBotErrors());
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -305,7 +310,8 @@ describe('BotsReportSection', () => {
     getBotConnections.mockResolvedValue(info({ usage: { ...info().usage, cap: 0 } }));
     await render();
     expect(text()).toContain('The AI bot report comes with the Growth plan.');
-    expect(text()).toContain('8,420');
+    expect(text()).toContain('See where AI bots get stuck');
+    expect(text()).toContain('/products/ridge-2-tent');
     expect(container.querySelector('a')?.getAttribute('href')).toBe(
       '/dashboard/settings?tab=billing',
     );
@@ -318,7 +324,7 @@ describe('BotsReportSection', () => {
     );
     await renderOnEndedPlan('growth');
     expect(text()).not.toContain('The AI bot report comes with the Growth plan.');
-    expect(text()).not.toContain('8,420');
+    expect(text()).not.toContain('See where AI bots get stuck');
     expect(container.querySelector('a[href="/dashboard/settings?tab=billing"]')).toBeNull();
     expect(rows()).toEqual([
       ['Training (GPTBot, ClaudeBot)', '1,200', '300', '2h ago'],
@@ -333,7 +339,8 @@ describe('BotsReportSection', () => {
     );
     await renderOnEndedPlan('starter');
     expect(text()).toContain('The AI bot report comes with the Growth plan.');
-    expect(text()).toContain('8,420');
+    expect(text()).toContain('See where AI bots get stuck');
+    expect(text()).toContain('/products/ridge-2-tent');
     expect(container.querySelector('a[href="/dashboard/settings?tab=billing"]')).not.toBeNull();
   });
 
@@ -345,7 +352,12 @@ describe('BotsReportSection', () => {
     const preview = [...container.querySelectorAll('button')].find(
       (b) => b.textContent === 'Preview with sample data',
     )!;
+    // Only the stuck sample, under the overlay; the rest comes with the preview.
+    expect(text()).toContain('/products/ridge-2-tent');
+    expect(text()).not.toContain('8,420');
     await act(async () => preview.click());
+    expect(text()).toContain('/products/ridge-2-tent');
+    expect(text()).toContain('8,420');
     expect(text()).not.toContain('Connect Cloudflare, Vercel or Fastly in 2 minutes, or upload');
     expect(text()).toContain(
       'Sample data: connect Cloudflare, Vercel or Fastly, or upload a log file, to see yours.',
@@ -356,6 +368,20 @@ describe('BotsReportSection', () => {
       (b) => b.textContent === 'Connect',
     )!;
     expect(connect.disabled).toBe(true);
+  });
+
+  it('shows where bots get stuck beside the report, each failing on its own', async () => {
+    await render();
+    expect(getTrafficBotErrors).toHaveBeenCalledWith('b1', WEEK);
+    expect(text()).toContain('6 pages failed 155 times.');
+    expect(text()).toContain('/menu');
+
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    getTrafficBotErrors.mockRejectedValue(new Error('boom'));
+    await remount();
+    expect(text()).toContain("Couldn't load where AI bots get stuck.");
+    expect(text()).toContain('/menu');
+    quiet.mockRestore();
   });
 
   it('waits for the first request once connected', async () => {

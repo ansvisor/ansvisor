@@ -4002,7 +4002,13 @@
           "pages": "Pages when sent",
           "figures": "{citations, plural, one {# citation} other {# citations}} · {sessions, plural, one {# session} other {# sessions}} · {aiVisits, plural, one {# AI visit} other {# AI visits}}"
         },
-        "noSignalsManual": "This action was added by hand, so it has no detection signals. Its evidence is what you wrote on the Overview tab, and anything added later in History."
+        "noSignalsManual": "This action was added by hand, so it has no detection signals. Its evidence is what you wrote on the Overview tab, and anything added later in History.",
+        "noSignalsBotErrors": "This action was added from AI Traffic & Revenue, so it has no detection signals. Its evidence is the page and the error on the Overview tab.",
+        "botErrors": {
+          "source": "Source",
+          "open": "Open AI bots",
+          "check": "Checked every night in your AI bot requests, or now with Check now on its task: the action closes once a bot of the same type reads the page."
+        }
       },
       "runAgent": {
         "button": "Run agent",
@@ -4398,6 +4404,15 @@
       }
     },
     "actionTexts": {
+      "bot_errors": {
+        "title": "Let AI bots read {targets}",
+        "titleGeneric": "Let AI bots read your pages",
+        "blockedTitle": "Let AI bots read {page}",
+        "missingTitle": "Redirect {page} to a live page",
+        "serverTitle": "Fix the server error on {page}",
+        "description": "From your AI bot requests: a bot got an error here and left without your page.",
+        "goal": "Let AI bots reach the page, so AI answers can use it."
+      },
       "recover_visibility": {
         "title": "Recover visibility across {targets}",
         "titleGeneric": "Recover lost visibility",
@@ -5175,7 +5190,8 @@
       "canonical_not_found": "its canonical tag points to a page that isn't there",
       "canonical_error_status": "its canonical tag points to a page that answers with an error",
       "links_not_for_sale": "the page still links products that no longer sell",
-      "link_missing": "the page doesn't link to the page it should yet"
+      "link_missing": "the page doesn't link to the page it should yet",
+      "bot_not_back": "no bot of this type has read the page since the error"
     },
     "taskChecks": {
       "auto": "Automatic: we fetch the page again",
@@ -17746,7 +17762,6 @@
         "search": "Search index",
         "user": "User fetch"
       },
-      "overlayTitle": "See which AI bots read your pages",
       "connectBody": "Connect Cloudflare, Vercel or Fastly in 2 minutes, or upload your server's access log. Verified bots only. No change to your site's speed.",
       "lockedBody": "The AI bot report comes with the Growth plan. Verified bots only, from your own Cloudflare, Vercel, Fastly or server logs.",
       "connect": "Connect",
@@ -17764,7 +17779,70 @@
       "alertStarts": "The search-bot alert starts on {day}, 30 days after the first AI-bot request.",
       "alertStale": "The search-bot alert is paused: the bot data doesn't cover the last 30 days (no connection sent in the last 2 days, or one stopped or was replaced within them), or the month's cap was reached, so the pages search bots read aren't complete.",
       "allTimeCapped": "last 90 days",
-      "yesterdayAndToday": "yesterday and today (UTC)"
+      "yesterdayAndToday": "yesterday and today (UTC)",
+      "stuck": {
+        "overlayTitle": "See where AI bots get stuck",
+        "title": "Where AI bots get stuck",
+        "infoLabel": "About this list",
+        "info": "Pages where an AI bot got an error instead of the page. User fetch comes first: a person asked an AI about you at that moment, and it left without your page. Only verified bots count.",
+        "workerNote": "With the Cloudflare Worker, bots your Cloudflare firewall stops never reach it, so they aren't counted here.",
+        "filterLabel": "Filter by error",
+        "filters": {
+          "all": "All",
+          "blocked": "Blocked",
+          "missing": "Missing",
+          "server": "Server"
+        },
+        "kinds": {
+          "blocked": "Blocked",
+          "missing": "Not found",
+          "server": "Server error"
+        },
+        "columns": {
+          "page": "Page",
+          "bot": "Bot",
+          "error": "Error",
+          "times": "Times",
+          "last": "Last"
+        },
+        "means": {
+          "blocked": "Your site refused the bot. This is usually a firewall or bot-protection rule, not robots.txt.",
+          "missing": "There is no page at this address, but AI still asks for it.",
+          "server": "Your server failed while the bot was reading."
+        },
+        "fix": {
+          "blocked": "Allow this bot in your firewall or bot protection. Match its name and its published addresses, so copies stay out.",
+          "missing": "Redirect the address to the closest live page, or bring the page back.",
+          "server": "Check your server or host for errors at that time."
+        },
+        "timesAndLast": "{count, plural, one {# time} other {# times}} · {when}",
+        "summary": "{pages, plural, one {# page} other {# pages}} failed {hits, plural, one {# time} other {# times}}.",
+        "summaryUser": "{count, plural, one {# of those was} other {# of those were}} for a person asking an AI right then.",
+        "someNoStatus": "{count, number} of {total, number} requests came without a status code, so errors in them can't show here. Add the status field to the log your server sends.",
+        "capped": "This list stops on {day}: this month's detailed rows are used up. Newer errors aren't listed until {until}.",
+        "unkeptDays": "On {count, plural, one {# day} other {# days}} of this range, some requests were past the monthly limit and only counted, so errors in them can't show here.",
+        "add": "Add",
+        "addTitle": "Add to the Action Center",
+        "addLabel": "Add {page} to the Action Center",
+        "meansTitle": "What it means",
+        "fixTitle": "How to fix it",
+        "lastRead": "Last read by this type of bot ({type}): {day}.",
+        "neverRead": "This type of bot ({type}) hasn't read the page in the last 90 days.",
+        "closes": "The action closes by itself when a bot of this type reads the page.",
+        "closesMissing": "The action closes by itself when a bot of this type reads the page or follows your redirect.",
+        "showAll": "Show all",
+        "shown": "{shown, number} of {count, number} shown",
+        "covers": "Covers {from} to {to} (UTC). Detailed requests are kept for 90 days.",
+        "leaves": "Pages the same type of bot reads again leave this list.",
+        "emptyTitle": "No AI bot read your site in this range.",
+        "unknownTitle": "Your connection doesn't send status codes",
+        "unknownBody": "So we can't tell if AI bots got an error. Add the status field to the log your server sends, and errors show here from then on.",
+        "cleanTitle": "No AI bot is stuck in this range",
+        "cleanBody": "Requests checked: {count, number}.",
+        "manage": "Manage",
+        "failed": "Couldn't load where AI bots get stuck.",
+        "leftList": "A bot has read this page again, so it left the list."
+      }
     },
     "gate": {
       "needs": "Needs {source}",

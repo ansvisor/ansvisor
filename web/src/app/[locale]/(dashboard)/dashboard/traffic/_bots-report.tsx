@@ -21,12 +21,25 @@ import { cn } from '@/lib/utils';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
 import { botName } from '@/lib/ai-bot-names';
-import { botReportState, logsPausedUntil, rowsPausedUntil, sampleBotTypes } from '@/lib/ai-bots';
+import {
+  botReportState,
+  hasWorker,
+  logsPausedUntil,
+  rowsPausedUntil,
+  sampleBotErrors,
+  sampleBotTypes,
+} from '@/lib/ai-bots';
 import { type BotConnections } from '@/lib/actions/ai-bots';
-import { type BotTypeRow, type TrafficBots, type TrafficDateWindow } from '@/lib/actions/traffic';
+import {
+  type BotTypeRow,
+  type TrafficBotErrors,
+  type TrafficBots,
+  type TrafficDateWindow,
+} from '@/lib/actions/traffic';
 import { formatTrafficBucketDate } from './_charts';
 import { BotsDialog } from './_bots-connect';
-import { getBotConnections, getTrafficBots } from '@/lib/traffic-reads';
+import { BotsStuckCard } from './_bots-stuck';
+import { getBotConnections, getTrafficBotErrors, getTrafficBots } from '@/lib/traffic-reads';
 import { fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -180,8 +193,8 @@ function UncrawledAlert({ report }: { report: TrafficBots }) {
 function Overlay({ body, actions }: { body: string; actions: ReactNode }) {
   const t = useTranslations('traffic.botReport');
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-card/70 px-6 text-center backdrop-blur-[1px]">
-      <p className="text-sm font-semibold">{t('overlayTitle')}</p>
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-card/80 px-6 text-center backdrop-blur-[3px]">
+      <p className="text-sm font-semibold">{t('stuck.overlayTitle')}</p>
       <p className="max-w-[420px] text-xs text-muted-foreground">{body}</p>
       <div className="flex flex-wrap justify-center gap-2">{actions}</div>
     </div>
@@ -193,6 +206,9 @@ function Overlay({ body, actions }: { body: string; actions: ReactNode }) {
  * requests the brand's Cloudflare or Vercel sends, by type — training,
  * search index, user fetch — with the most read pages, when each type last
  * read them, and the cited pages no search bot read in 30 days.
+ *
+ * On top, where those bots get stuck (#3834, _bots-stuck.tsx): its read is its
+ * own, so the report never waits for it.
  *
  * Starter sees it locked with sample data and Upgrade; a plan with the
  * report but nothing connected sees sample data under Connect, or can
@@ -243,6 +259,7 @@ export function BotsReportSection({
       lastInfo: info,
     })),
   );
+  const [stuck, setStuck] = useState<{ key: string; errors: TrafficBotErrors | null } | null>(null);
   const [preview, setPreview] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
   // Without an active plan the caps read 0: the plan it was on decides the lock.
@@ -284,6 +301,21 @@ export function BotsReportSection({
     };
   }, [brandId, dateWindow, key]);
 
+  useEffect(() => {
+    let cancelled = false;
+    getTrafficBotErrors(brandId, dateWindow)
+      .catch((err) => {
+        console.error('Failed to load where AI bots get stuck:', err);
+        return null;
+      })
+      .then((errors) => {
+        if (!cancelled) setStuck({ key, errors });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [brandId, dateWindow, key]);
+
   const ready = loaded?.key === key && connections?.key === infoKey;
   useRangeReady('botsReport', ready);
   const info = ready ? (connections?.info ?? null) : null;
@@ -298,49 +330,52 @@ export function BotsReportSection({
   // Past the raw cap log files aren't read: the report stops mid-month.
   const logsPaused = info ? logsPausedUntil(info) : null;
 
+  // Not connected or locked: where bots get stuck, as a sample, under Connect or Upgrade.
+  const sampling = state === 'locked' || state === 'off';
+  const stuckErrors = stuck?.key === key ? stuck.errors : null;
+  // The day this month's detailed rows ran out, when the range reaches it.
+  const cappedDay = pausedUntil ? (info?.usage.cappedAt?.slice(0, 10) ?? null) : null;
+  const cappedOn =
+    cappedDay && stuckErrors && cappedDay >= stuckErrors.since && cappedDay <= stuckErrors.until
+      ? cappedDay
+      : null;
+
   const sample = (
     <div className="relative min-h-[220px]">
-      <div aria-hidden className="pointer-events-none select-none opacity-50">
-        <TypesTable types={sampleBotTypes()} />
+      <div aria-hidden inert className="pointer-events-none select-none opacity-50">
+        <BotsStuckCard brandId={brandId} errors={sampleBotErrors()} sample />
       </div>
-      {state === 'locked' ? (
-        <Overlay
-          body={t('lockedBody')}
-          actions={
+      <Overlay
+        body={t(state === 'locked' ? 'lockedBody' : 'connectBody')}
+        actions={
+          state === 'locked' ? (
             <Link href={PLAN_PAGE} className={cn(buttonVariants({ size: 'sm' }), 'h-7 text-xs')}>
               {t('upgrade')}
             </Link>
-          }
-        />
-      ) : (
-        !preview && (
-          <Overlay
-            body={t('connectBody')}
-            actions={
-              <>
-                <span title={canConnect ? undefined : tBots('notAllowed')}>
-                  <Button
-                    size="sm"
-                    className="h-7 text-xs"
-                    disabled={!canConnect}
-                    onClick={() => setConnectOpen(true)}
-                  >
-                    {t('connect')}
-                  </Button>
-                </span>
+          ) : (
+            <>
+              <span title={canConnect ? undefined : tBots('notAllowed')}>
                 <Button
                   size="sm"
-                  variant="outline"
                   className="h-7 text-xs"
-                  onClick={() => setPreview(true)}
+                  disabled={!canConnect}
+                  onClick={() => setConnectOpen(true)}
                 >
-                  {t('preview')}
+                  {t('connect')}
                 </Button>
-              </>
-            }
-          />
-        )
-      )}
+              </span>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs"
+                onClick={() => setPreview(true)}
+              >
+                {t('preview')}
+              </Button>
+            </>
+          )
+        }
+      />
     </div>
   );
 
@@ -351,7 +386,7 @@ export function BotsReportSection({
   ) : !info || (!report && state !== 'locked' && state !== 'off') ? (
     <p className="px-6 py-4 text-sm text-muted-foreground">{t('failed')}</p>
   ) : state === 'locked' || state === 'off' ? (
-    sample
+    <TypesTable types={sampleBotTypes()} />
   ) : state === 'waiting' ? (
     <p className="px-6 py-4 text-sm text-muted-foreground">{t('waiting')}</p>
   ) : report!.types.length === 0 ? (
@@ -379,46 +414,64 @@ export function BotsReportSection({
         </Badge>
       </div>
 
-      <div className={cn('grid grid-cols-1 gap-4', state === 'data' && 'xl:grid-cols-2')}>
-        <Card className={cn(!ready && 'opacity-80')} aria-busy={!ready}>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="text-sm font-medium">{t('typesTitle')}</CardTitle>
-              {state === 'data' && typesActions}
-            </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            {body}
-            {state === 'data' && report && <UncrawledAlert report={report} />}
-            {state === 'data' && pausedUntil && (
-              <p className="px-6 pb-3 text-xs text-muted-foreground">
-                {tBots('paused', {
-                  day: formatTrafficBucketDate(pausedUntil, { locale }),
-                })}
-              </p>
-            )}
-            {state === 'data' && logsPaused && (
-              <p className="px-6 pb-3 text-xs text-muted-foreground">
-                {tBots('logsPaused', { day: formatTrafficBucketDate(logsPaused, { locale }) })}
-              </p>
-            )}
-          </CardContent>
-        </Card>
+      {sampling && !(preview && state === 'off') ? (
+        sample
+      ) : (
+        <>
+          {state === 'off' && <BotsStuckCard brandId={brandId} errors={sampleBotErrors()} sample />}
+          {state === 'data' && (
+            <BotsStuckCard
+              brandId={brandId}
+              errors={stuckErrors}
+              loading={stuck?.key !== key}
+              worker={info ? hasWorker(info) : false}
+              cappedOn={cappedOn}
+              pausedUntil={pausedUntil}
+              onManage={() => setConnectOpen(true)}
+            />
+          )}
+          <div className={cn('grid grid-cols-1 gap-4', state === 'data' && 'xl:grid-cols-2')}>
+            <Card className={cn(!ready && 'opacity-80')} aria-busy={!ready}>
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-sm font-medium">{t('typesTitle')}</CardTitle>
+                  {state === 'data' && typesActions}
+                </div>
+              </CardHeader>
+              <CardContent className="p-0">
+                {body}
+                {state === 'data' && report && <UncrawledAlert report={report} />}
+                {state === 'data' && pausedUntil && (
+                  <p className="px-6 pb-3 text-xs text-muted-foreground">
+                    {tBots('paused', {
+                      day: formatTrafficBucketDate(pausedUntil, { locale }),
+                    })}
+                  </p>
+                )}
+                {state === 'data' && logsPaused && (
+                  <p className="px-6 pb-3 text-xs text-muted-foreground">
+                    {tBots('logsPaused', { day: formatTrafficBucketDate(logsPaused, { locale }) })}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
 
-        {state === 'data' && report && report.pages.length > 0 && (
-          <Card>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="text-sm font-medium">{t('pagesTitle')}</CardTitle>
-                {pagesActions}
-              </div>
-            </CardHeader>
-            <CardContent className="p-0 pb-3">
-              <PagesTable report={report} />
-            </CardContent>
-          </Card>
-        )}
-      </div>
+            {state === 'data' && report && report.pages.length > 0 && (
+              <Card>
+                <CardHeader className="pb-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <CardTitle className="text-sm font-medium">{t('pagesTitle')}</CardTitle>
+                    {pagesActions}
+                  </div>
+                </CardHeader>
+                <CardContent className="p-0 pb-3">
+                  <PagesTable report={report} />
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </>
+      )}
 
       {dialogInfo && botReportState(dialogInfo, null, plan) !== 'locked' && (
         <BotsDialog

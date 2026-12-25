@@ -4001,7 +4001,13 @@
           "pages": "送信時のページ",
           "figures": "{citations, plural, other {# 件の引用}} · {sessions, plural, other {# セッション}} · {aiVisits, plural, other {# 件のAI訪問}}"
         },
-        "noSignalsManual": "このアクションは手動で追加されたため、検出シグナルはありません。根拠は概要タブに書いた内容と、後から履歴に追加されたものです。"
+        "noSignalsManual": "このアクションは手動で追加されたため、検出シグナルはありません。根拠は概要タブに書いた内容と、後から履歴に追加されたものです。",
+        "botErrors": {
+          "source": "ソース",
+          "open": "AIボットを開く",
+          "check": "毎晩AIボットのリクエストで確認します。タスクの「今すぐ確認」ですぐに確認することもできます。同じタイプのボットがページを読み込むと、アクションは完了します。"
+        },
+        "noSignalsBotErrors": "このアクションはAIトラフィックと収益から追加されたため、検出シグナルはありません。根拠は「概要」タブのページとエラーです。"
       },
       "runAgent": {
         "button": "エージェントを実行",
@@ -4924,6 +4930,15 @@
         "description": "前回のBusiness Hubの数値は{end}までの{days}日間を対象としています。Business Hubには過去7日間または28日間のみが表示されるため、入力を逃した週のデータは確認できなくなります。",
         "descriptionGeneric": "Business Hubには過去7日間または28日間のみが表示されるため、入力を逃した週のデータは確認できなくなります。",
         "goal": "Ansvisorの数値と並べて、Business Hubの数値を週単位で記録し続けます。"
+      },
+      "bot_errors": {
+        "title": "AIボットが{targets}を読めるようにする",
+        "titleGeneric": "AIボットがページを読めるようにする",
+        "blockedTitle": "AIボットが{page}を読めるようにする",
+        "missingTitle": "{page}を公開中のページにリダイレクトする",
+        "serverTitle": "{page}のサーバーエラーを修正する",
+        "description": "AIボットのリクエストより：ボットがここでエラーを受け取り、ページを読まずに離れました。",
+        "goal": "AIの回答で使われるよう、AIボットがページに到達できるようにします。"
       }
     },
     "actionTasks": {
@@ -5188,7 +5203,8 @@
       "canonical_not_found": "canonicalタグが存在しないページを指しています",
       "canonical_error_status": "canonicalタグがエラーを返すページを指しています",
       "links_not_for_sale": "ページに販売終了した商品へのリンクがまだ残っています",
-      "link_missing": "ページからリンクすべきページへのリンクがまだありません"
+      "link_missing": "ページからリンクすべきページへのリンクがまだありません",
+      "bot_not_back": "エラー以降、このタイプのボットはページを読み込んでいません"
     },
     "taskChecks": {
       "auto": "自動: ページを再取得します",
@@ -18074,7 +18090,6 @@
         "search": "検索インデックス",
         "user": "ユーザー取得"
       },
-      "overlayTitle": "どのAIボットがページを読み込んだかを確認",
       "connectBody": "Cloudflare、Vercel、Fastlyを2分で連携するか、サーバーのアクセスログをアップロードしてください。検証済みボットのみ対象です。サイトの表示速度には影響しません。",
       "lockedBody": "AIボットレポートはGrowthプランでご利用いただけます。Cloudflare、Vercel、Fastly、または独自のサーバーログからの検証済みボットのみを対象とします。",
       "connect": "連携",
@@ -18092,7 +18107,70 @@
       "alertStarts": "検索ボットアラートは、最初のAIボットリクエストから30日後の{day}に開始されます。",
       "alertStale": "検索ボットアラートは一時停止中です: ボットデータが過去30日間をカバーしていない（過去2日間に連携データが送信されていない、またはその間に停止・置換された）か、月間上限に達したため、検索ボットが読み込んだページが完全ではありません。",
       "allTimeCapped": "過去90日間",
-      "yesterdayAndToday": "昨日と今日 (UTC)"
+      "yesterdayAndToday": "昨日と今日 (UTC)",
+      "stuck": {
+        "overlayTitle": "AIボットがつまずく場所を確認",
+        "title": "AIボットがつまずく場所",
+        "infoLabel": "このリストについて",
+        "info": "AIボットがページの代わりにエラーを受け取ったページです。ユーザー取得を先に表示します。その瞬間に誰かがAIにあなたのことを質問していたのに、AIはページを読めずに離れたためです。検証済みのボットのみを数えます。",
+        "workerNote": "Cloudflare Workerの場合、Cloudflareのファイアウォールが止めたボットはWorkerに届かないため、ここには数えられません。",
+        "filterLabel": "エラーで絞り込む",
+        "filters": {
+          "all": "すべて",
+          "blocked": "ブロック",
+          "missing": "ページなし",
+          "server": "サーバー"
+        },
+        "kinds": {
+          "blocked": "ブロック",
+          "missing": "見つかりません",
+          "server": "サーバーエラー"
+        },
+        "columns": {
+          "page": "ページ",
+          "bot": "ボット",
+          "error": "エラー",
+          "times": "回数",
+          "last": "最終"
+        },
+        "means": {
+          "blocked": "サイトがボットを拒否しました。通常はrobots.txtではなく、ファイアウォールまたはボット対策のルールが原因です。",
+          "missing": "このアドレスにページはありませんが、AIは今もリクエストしています。",
+          "server": "ボットの読み込み中にサーバーでエラーが発生しました。"
+        },
+        "fix": {
+          "blocked": "ファイアウォールまたはボット対策でこのボットを許可してください。なりすましを防ぐため、名前と公開されているアドレスを照合してください。",
+          "missing": "最も近い公開中のページにリダイレクトするか、ページを復元してください。",
+          "server": "その時刻のサーバーまたはホスティングのエラーを確認してください。"
+        },
+        "timesAndLast": "{count, number}回 · {when}",
+        "summary": "{pages, number}ページで合計{hits, number}回失敗しました。",
+        "summaryUser": "うち{count, number}回は、その瞬間に誰かがAIに質問していました。",
+        "someNoStatus": "{total, number}件中{count, number}件のリクエストにステータスコードがないため、そのエラーはここに表示できません。サーバーが送信するログにステータスのフィールドを追加してください。",
+        "capped": "このリストは{day}までです。今月の詳細行を使い切りました。それ以降のエラーは{until}まで表示されません。",
+        "unkeptDays": "この期間のうち{count, number}日は、一部のリクエストが月間上限を超えて件数のみの記録となったため、そのエラーはここに表示できません。",
+        "add": "追加",
+        "addTitle": "Action Centerに追加",
+        "addLabel": "{page}をAction Centerに追加",
+        "meansTitle": "意味",
+        "fixTitle": "修正方法",
+        "lastRead": "このタイプのボット（{type}）の最終読み込み：{day}。",
+        "neverRead": "このタイプのボット（{type}）は過去90日間このページを読み込んでいません。",
+        "closes": "このタイプのボットがページを読み込むと、アクションは自動で完了します。",
+        "closesMissing": "このタイプのボットがページを読み込むか、リダイレクトをたどると、アクションは自動で完了します。",
+        "showAll": "すべて表示",
+        "shown": "{count, number}件中{shown, number}件を表示",
+        "covers": "対象期間：{from}～{to}（UTC）。詳細なリクエストは90日間保存されます。",
+        "leaves": "同じタイプのボットが再び読み込んだページは、このリストから外れます。",
+        "emptyTitle": "この期間にサイトを読み込んだAIボットはありません。",
+        "unknownTitle": "連携からステータスコードが送信されていません",
+        "unknownBody": "そのため、AIボットがエラーを受け取ったかどうかを判断できません。サーバーが送信するログにステータスのフィールドを追加すると、それ以降のエラーがここに表示されます。",
+        "cleanTitle": "この期間につまずいているAIボットはありません",
+        "cleanBody": "確認したリクエスト：{count, number}件。",
+        "manage": "管理",
+        "failed": "AIボットがつまずく場所を読み込めませんでした。",
+        "leftList": "ボットがこのページを再び読み込んだため、リストから外れました。"
+      }
     },
     "gate": {
       "needs": "{source}の連携が必要",

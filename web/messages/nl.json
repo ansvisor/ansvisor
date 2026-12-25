@@ -4001,7 +4001,13 @@
           "pages": "Pagina's bij verzending",
           "figures": "{citations, plural, one {# citaat} other {# citaten}} · {sessions, plural, one {# sessie} other {# sessies}} · {aiVisits, plural, one {# AI-bezoek} other {# AI-bezoeken}}"
         },
-        "noSignalsManual": "Deze actie is handmatig toegevoegd en heeft dus geen detectiesignalen. Het bewijs is wat je op het tabblad Overzicht schreef, en wat later in Geschiedenis wordt toegevoegd."
+        "noSignalsManual": "Deze actie is handmatig toegevoegd en heeft dus geen detectiesignalen. Het bewijs is wat je op het tabblad Overzicht schreef, en wat later in Geschiedenis wordt toegevoegd.",
+        "botErrors": {
+          "source": "Bron",
+          "open": "AI-bots openen",
+          "check": "Elke nacht gecontroleerd in uw AI-botverzoeken, of direct met Nu controleren bij de taak: de actie sluit zodra een bot van hetzelfde type de pagina leest."
+        },
+        "noSignalsBotErrors": "Deze actie is toegevoegd vanuit AI-verkeer & omzet en heeft daarom geen detectiesignalen. Het bewijs is de pagina en de fout op het tabblad Overzicht."
       },
       "runAgent": {
         "button": "Agent uitvoeren",
@@ -4931,6 +4937,15 @@
         "description": "Uw laatste Business Hub-cijfers beslaan de {days} dagen tot {end}. Business Hub toont alleen de afgelopen 7 of 28 dagen, dus een week die niet wordt ingevoerd, gaat verloren.",
         "descriptionGeneric": "Business Hub toont alleen de afgelopen 7 of 28 dagen, dus een week die niet wordt ingevoerd, gaat verloren.",
         "goal": "Houd wekelijks uw Business Hub-cijfers bij naast die van Ansvisor."
+      },
+      "bot_errors": {
+        "title": "Laat AI-bots {targets} lezen",
+        "titleGeneric": "Laat AI-bots uw pagina's lezen",
+        "blockedTitle": "Laat AI-bots {page} lezen",
+        "missingTitle": "Leid {page} om naar een bestaande pagina",
+        "serverTitle": "Los de serverfout op {page} op",
+        "description": "Uit uw AI-botverzoeken: een bot kreeg hier een fout en vertrok zonder uw pagina.",
+        "goal": "Geef AI-bots toegang tot de pagina, zodat AI-antwoorden die kunnen gebruiken."
       }
     },
     "actionTasks": {
@@ -5195,7 +5210,8 @@
       "canonical_not_found": "de canonical-tag verwijst naar een pagina die niet bestaat",
       "canonical_error_status": "de canonical-tag verwijst naar een pagina die een foutmelding geeft",
       "links_not_for_sale": "de pagina linkt nog steeds naar producten die niet meer worden verkocht",
-      "link_missing": "de pagina linkt nog niet naar de pagina waar deze naar zou moeten linken"
+      "link_missing": "de pagina linkt nog niet naar de pagina waar deze naar zou moeten linken",
+      "bot_not_back": "geen bot van dit type heeft de pagina sinds de fout gelezen"
     },
     "taskChecks": {
       "auto": "Automatisch: we halen de pagina opnieuw op",
@@ -18081,7 +18097,6 @@
         "search": "Zoekindex",
         "user": "Gebruikersophaling"
       },
-      "overlayTitle": "Bekijk welke AI-bots uw pagina's lezen",
       "connectBody": "Koppel Cloudflare, Vercel of Fastly in 2 minuten, of upload het toegangslogboek van uw server. Alleen geverifieerde bots. Geen invloed op de snelheid van uw site.",
       "lockedBody": "Het AI-botrapport is inbegrepen bij het Growth-abonnement. Alleen geverifieerde bots, vanuit uw eigen Cloudflare-, Vercel-, Fastly- of serverlogs.",
       "connect": "Koppelen",
@@ -18099,7 +18114,70 @@
       "alertStarts": "De zoekbot-melding start op {day}, 30 dagen na het eerste AI-botverzoek.",
       "alertStale": "De zoekbot-melding is gepauzeerd: de botgegevens dekken niet de afgelopen 30 dagen (er zijn de afgelopen 2 dagen geen gegevens verzonden, of er is een koppeling gestopt of vervangen), of de maandlimiet is bereikt, waardoor de gelezen pagina's door zoekbots niet compleet zijn.",
       "allTimeCapped": "afgelopen 90 dagen",
-      "yesterdayAndToday": "gisteren en vandaag (UTC)"
+      "yesterdayAndToday": "gisteren en vandaag (UTC)",
+      "stuck": {
+        "overlayTitle": "Zie waar AI-bots vastlopen",
+        "title": "Waar AI-bots vastlopen",
+        "infoLabel": "Over deze lijst",
+        "info": "Pagina's waar een AI-bot een fout kreeg in plaats van de pagina. Gebruikersophaling staat bovenaan: op dat moment vroeg iemand een AI naar u, en die vertrok zonder uw pagina. Alleen geverifieerde bots tellen.",
+        "workerNote": "Bij de Cloudflare Worker komen bots die uw Cloudflare-firewall tegenhoudt er nooit aan, dus die worden hier niet geteld.",
+        "filterLabel": "Filteren op fout",
+        "filters": {
+          "all": "Alle",
+          "blocked": "Geblokkeerd",
+          "missing": "Niet gevonden",
+          "server": "Server"
+        },
+        "kinds": {
+          "blocked": "Geblokkeerd",
+          "missing": "Niet gevonden",
+          "server": "Serverfout"
+        },
+        "columns": {
+          "page": "Pagina",
+          "bot": "Bot",
+          "error": "Fout",
+          "times": "Aantal",
+          "last": "Laatst"
+        },
+        "means": {
+          "blocked": "Uw site weigerde de bot. Dat komt meestal door een firewall- of botbeveiligingsregel, niet door robots.txt.",
+          "missing": "Er staat geen pagina op dit adres, maar AI vraagt er nog steeds om.",
+          "server": "Uw server gaf een fout terwijl de bot las."
+        },
+        "fix": {
+          "blocked": "Sta deze bot toe in uw firewall of botbeveiliging. Controleer de naam en de gepubliceerde adressen, zodat imitaties buiten blijven.",
+          "missing": "Leid het adres om naar de dichtstbijzijnde bestaande pagina, of zet de pagina terug.",
+          "server": "Controleer uw server of host op fouten rond dat tijdstip."
+        },
+        "timesAndLast": "{count, number} keer · {when}",
+        "summary": "{pages, plural, one {# pagina} other {# pagina's}} met in totaal {hits, plural, one {# fout} other {# fouten}}.",
+        "summaryUser": "Bij {count, number} daarvan stelde iemand op dat moment een vraag aan een AI.",
+        "someNoStatus": "{count, number} van {total, number} verzoeken kwamen zonder statuscode, dus fouten daarin kunnen hier niet verschijnen. Voeg het statusveld toe aan de log die uw server verstuurt.",
+        "capped": "Deze lijst stopt op {day}: de gedetailleerde rijen van deze maand zijn op. Nieuwere fouten staan er pas vanaf {until} weer in.",
+        "unkeptDays": "Op {count, plural, one {# dag} other {# dagen}} van deze periode gingen sommige verzoeken over de maandlimiet en werden ze alleen geteld, dus fouten daarin kunnen hier niet verschijnen.",
+        "add": "Toevoegen",
+        "addTitle": "Toevoegen aan het Action Center",
+        "addLabel": "{page} toevoegen aan het Action Center",
+        "meansTitle": "Wat het betekent",
+        "fixTitle": "Hoe u het oplost",
+        "lastRead": "Laatst gelezen door dit type bot ({type}): {day}.",
+        "neverRead": "Dit type bot ({type}) heeft de pagina de afgelopen 90 dagen niet gelezen.",
+        "closes": "De actie sluit vanzelf zodra een bot van dit type de pagina leest.",
+        "closesMissing": "De actie sluit vanzelf zodra een bot van dit type de pagina leest of uw omleiding volgt.",
+        "showAll": "Alles tonen",
+        "shown": "{shown, number} van {count, number} getoond",
+        "covers": "Beslaat {from} tot en met {to} (UTC). Gedetailleerde verzoeken worden 90 dagen bewaard.",
+        "leaves": "Pagina's die hetzelfde type bot weer leest, verdwijnen van deze lijst.",
+        "emptyTitle": "In deze periode heeft geen AI-bot uw site gelezen.",
+        "unknownTitle": "Uw verbinding stuurt geen statuscodes",
+        "unknownBody": "Daardoor weten we niet of AI-bots een fout kregen. Voeg het statusveld toe aan de log die uw server verstuurt; vanaf dan verschijnen fouten hier.",
+        "cleanTitle": "In deze periode loopt geen AI-bot vast",
+        "cleanBody": "Gecontroleerde verzoeken: {count, number}.",
+        "manage": "Beheren",
+        "failed": "Kan niet laden waar AI-bots vastlopen.",
+        "leftList": "Een bot heeft deze pagina weer gelezen, dus die staat niet meer op de lijst."
+      }
     },
     "gate": {
       "needs": "Vereist {source}",

@@ -2,9 +2,9 @@
 title: See which AI bots read your site
 route: /dashboard/traffic
 keywords: [ai bots, crawlers, gptbot, claudebot, perplexitybot, cloudflare, vercel, access log, log file, webhook, nginx, apache, iis, w3c, caddy]
-synonyms: [bot logs, ai crawlers, who crawls my site, bot traffic, upload server logs, log shipper]
+synonyms: [bot errors, blocked bots, bot 403, bot logs, ai crawlers, who crawls my site, bot traffic, upload server logs, log shipper]
 plan: growth
-updated: 2026-12-23
+updated: 2026-12-25
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -15,9 +15,20 @@ The **AI bots reading your site** section, on the **AI bots** tab of **AI Traffi
 
 ## What the section shows
 
+- **Where AI bots get stuck**: pages where a bot got an error instead of your page.
 - **By bot type**: hits, pages read and last seen for **Training**, **Search index** and **User fetch**, with the bots under each.
 - **Pages AI bots read**: hits per page, and when each type last read it.
 - **The search-bot alert**: pages AI answers cited in the last 30 days that no AI search bot read in that time. It starts 30 days after the first AI-bot request, and pauses when the bot data doesn't cover the last 30 days or the month's cap was reached.
+
+## Where AI bots get stuck
+
+Each row is a page, a bot type and an error: **Blocked** (401, 403, 429), **Not found** (404, 410) or **Server error** (5xx). User fetch comes first, because a person was asking an AI at that moment. Click a row to see what the error means and how to fix it.
+
+**Add** creates an action in the Action Center. A page leaves the list when a bot of the same type reads it again; for a missing page, following your redirect counts too. The action then closes by itself at the next nightly check, or with **Check now** on its task.
+
+## When errors can't show
+
+The list needs the status code of each request. When some or all requests come without one, the card says so; add the status field to the log your server sends. Requests past the monthly limit are only counted, so their errors aren't listed. With the Cloudflare Worker, bots your Cloudflare firewall stops never reach it, so they aren't listed either. Detailed requests are kept for 90 days.
 
 ## Connect AI bots
 

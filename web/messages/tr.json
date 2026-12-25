@@ -4001,7 +4001,13 @@
           "pages": "Gönderildiğindeki sayfalar",
           "figures": "{citations, plural, one {# atıf} other {# atıf}} · {sessions, plural, one {# oturum} other {# oturum}} · {aiVisits, plural, one {# AI ziyareti} other {# AI ziyareti}}"
         },
-        "noSignalsManual": "Bu aksiyon elle eklendi, bu yüzden tespit sinyali yok. Kanıtı Genel bakış sekmesinde yazdıklarınız ve sonradan Geçmiş'e eklenenler."
+        "noSignalsManual": "Bu aksiyon elle eklendi, bu yüzden tespit sinyali yok. Kanıtı Genel bakış sekmesinde yazdıklarınız ve sonradan Geçmiş'e eklenenler.",
+        "botErrors": {
+          "source": "Kaynak",
+          "open": "AI botlarını aç",
+          "check": "Her gece AI bot isteklerinizde, dilerseniz görevindeki Şimdi kontrol et ile hemen kontrol edilir: aynı türden bir bot sayfayı okuyunca aksiyon kapanır."
+        },
+        "noSignalsBotErrors": "Bu aksiyon AI Trafik ve Gelir sayfasından eklendi, bu yüzden tespit sinyali yok. Kanıtı, Genel Bakış sekmesindeki sayfa ve hatadır."
       },
       "runAgent": {
         "button": "Agent'ı çalıştır",
@@ -4923,6 +4929,15 @@
         "description": "Son Business Hub verileriniz {end} tarihine kadarki {days} günü kapsıyor. Business Hub yalnızca son 7 veya 28 günü gösterir; girilmeyen bir hafta oradan silinir.",
         "descriptionGeneric": "Business Hub yalnızca son 7 veya 28 günü gösterir; girilmeyen bir hafta oradan silinir.",
         "goal": "Business Hub verilerinizin haftalık kaydını Ansvisor verilerinin yanında tutun."
+      },
+      "bot_errors": {
+        "title": "AI botlarının okumasına izin verin: {targets}",
+        "titleGeneric": "AI botlarının sayfalarınızı okumasına izin verin",
+        "blockedTitle": "AI botlarının {page} sayfasını okumasına izin verin",
+        "missingTitle": "{page} adresini yayındaki bir sayfaya yönlendirin",
+        "serverTitle": "{page} sayfasındaki sunucu hatasını giderin",
+        "description": "AI bot isteklerinizden: bir bot burada hata aldı ve sayfanızı okumadan ayrıldı.",
+        "goal": "AI yanıtlarının kullanabilmesi için AI botlarının sayfaya ulaşmasını sağlayın."
       }
     },
     "actionTasks": {
@@ -5187,7 +5202,8 @@
       "canonical_not_found": "canonical etiketi mevcut olmayan bir sayfaya işaret ediyor",
       "canonical_error_status": "canonical etiketi hata döndüren bir sayfaya işaret ediyor",
       "links_not_for_sale": "sayfa artık satışı olmayan ürünlere bağlantı vermeye devam ediyor",
-      "link_missing": "sayfa henüz bağlantı vermesi gereken sayfaya bağlantı vermiyor"
+      "link_missing": "sayfa henüz bağlantı vermesi gereken sayfaya bağlantı vermiyor",
+      "bot_not_back": "hatadan bu yana bu türden bir bot sayfayı okumadı"
     },
     "taskChecks": {
       "auto": "Otomatik: sayfayı yeniden çekeriz",
@@ -18073,7 +18089,6 @@
         "search": "Arama dizini",
         "user": "Kullanıcı getirmesi"
       },
-      "overlayTitle": "Sayfalarınızı hangi AI botlarının okuduğunu görün",
       "connectBody": "Cloudflare, Vercel veya Fastly'yi 2 dakikada bağlayın ya da sunucunuzun erişim günlüğünü yükleyin. Yalnızca doğrulanmış botlar. Sitenizin hızında değişiklik olmaz.",
       "lockedBody": "AI bot raporu Growth planı ile gelir. Yalnızca kendi Cloudflare, Vercel, Fastly veya sunucu günlüklerinizden doğrulanmış botlar.",
       "connect": "Bağla",
@@ -18091,7 +18106,70 @@
       "alertStarts": "Arama botu uyarısı, ilk AI bot isteğinden 30 gün sonra, {day} tarihinde başlar.",
       "alertStale": "Arama botu uyarısı duraklatıldı: bot verileri son 30 günü kapsamıyor (son 2 günde bağlantı gönderilmedi ya da bu süre içinde bir bağlantı durdu veya değiştirildi) veya aylık limite ulaşıldı, bu nedenle arama botlarının okuduğu sayfalar eksik.",
       "allTimeCapped": "son 90 gün",
-      "yesterdayAndToday": "dün ve bugün (UTC)"
+      "yesterdayAndToday": "dün ve bugün (UTC)",
+      "stuck": {
+        "overlayTitle": "AI botlarının nerede takıldığını görün",
+        "title": "AI botlarının takıldığı yerler",
+        "infoLabel": "Bu liste hakkında",
+        "info": "Bir AI botunun sayfa yerine hata aldığı sayfalar. Kullanıcı getirmesi en üsttedir: o anda bir kişi AI'a sizi sormuş ve AI sayfanızı okuyamadan ayrılmıştır. Yalnızca doğrulanmış botlar sayılır.",
+        "workerNote": "Cloudflare Worker kullanıldığında, Cloudflare güvenlik duvarınızın durdurduğu botlar Worker'a ulaşmaz; bu yüzden burada sayılmazlar.",
+        "filterLabel": "Hataya göre filtrele",
+        "filters": {
+          "all": "Tümü",
+          "blocked": "Engellendi",
+          "missing": "Bulunamadı",
+          "server": "Sunucu"
+        },
+        "kinds": {
+          "blocked": "Engellendi",
+          "missing": "Bulunamadı",
+          "server": "Sunucu hatası"
+        },
+        "columns": {
+          "page": "Sayfa",
+          "bot": "Bot",
+          "error": "Hata",
+          "times": "Kez",
+          "last": "Son"
+        },
+        "means": {
+          "blocked": "Siteniz botu reddetti. Bunun nedeni genellikle robots.txt değil, bir güvenlik duvarı veya bot koruması kuralıdır.",
+          "missing": "Bu adreste bir sayfa yok ama AI hâlâ bu adresi istiyor.",
+          "server": "Bot okurken sunucunuz hata verdi."
+        },
+        "fix": {
+          "blocked": "Bu bota güvenlik duvarınızda veya bot korumanızda izin verin. Taklitleri dışarıda tutmak için adını ve yayımlanan adreslerini eşleştirin.",
+          "missing": "Adresi en yakın yayındaki sayfaya yönlendirin ya da sayfayı geri getirin.",
+          "server": "Sunucunuzda veya barındırma hizmetinizde o saatteki hatalara bakın."
+        },
+        "timesAndLast": "{count, number} kez · {when}",
+        "summary": "{pages, number} sayfada toplam {hits, number} hata.",
+        "summaryUser": "Bunların {count, number} tanesinde, o anda AI'a soru soran bir kişi vardı.",
+        "someNoStatus": "{total, number} isteğin {count, number} tanesi durum kodu olmadan geldi; bunlardaki hatalar burada görünemez. Sunucunuzun gönderdiği loga durum alanını ekleyin.",
+        "capped": "Bu liste {day} tarihinde duruyor: bu ayın ayrıntılı satırları doldu. Daha yeni hatalar {until} tarihine kadar listelenmez.",
+        "unkeptDays": "Bu aralığın {count, number} gününde bazı istekler aylık sınırı aştığı için yalnızca sayıldı; bunlardaki hatalar burada görünemez.",
+        "add": "Ekle",
+        "addTitle": "Aksiyon Merkezi'ne ekle",
+        "addLabel": "{page} sayfasını Aksiyon Merkezi'ne ekle",
+        "meansTitle": "Ne anlama geliyor",
+        "fixTitle": "Nasıl düzeltilir",
+        "lastRead": "Bu tür botun ({type}) son okuması: {day}.",
+        "neverRead": "Bu tür bot ({type}) son 90 günde sayfayı okumadı.",
+        "closes": "Bu türden bir bot sayfayı okuyunca aksiyon kendiliğinden kapanır.",
+        "closesMissing": "Bu türden bir bot sayfayı okuyunca veya yönlendirmenizi izleyince aksiyon kendiliğinden kapanır.",
+        "showAll": "Tümünü göster",
+        "shown": "{count, number} satırdan {shown, number} tanesi gösteriliyor",
+        "covers": "{from} – {to} arasını kapsar (UTC). Ayrıntılı istekler 90 gün saklanır.",
+        "leaves": "Aynı tür botun yeniden okuduğu sayfalar bu listeden çıkar.",
+        "emptyTitle": "Bu aralıkta hiçbir AI botu sitenizi okumadı.",
+        "unknownTitle": "Bağlantınız durum kodu göndermiyor",
+        "unknownBody": "Bu yüzden AI botlarının hata alıp almadığını bilemiyoruz. Sunucunuzun gönderdiği loga durum alanını ekleyin; hatalar o andan itibaren burada görünür.",
+        "cleanTitle": "Bu aralıkta takılan AI botu yok",
+        "cleanBody": "Kontrol edilen istek: {count, number}.",
+        "manage": "Yönet",
+        "failed": "AI botlarının takıldığı yerler yüklenemedi.",
+        "leftList": "Bir bot bu sayfayı yeniden okudu, bu yüzden sayfa listeden çıktı."
+      }
     },
     "gate": {
       "needs": "{source} gerekiyor",
