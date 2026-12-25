@@ -1,11 +1,11 @@
 ---
 title: Read a site audit report
 route: /dashboard/audit
-keywords: [audit report, robots.txt builder, block AI training, allow AI search bots, citations dropped, text changed, content change, breadcrumb, page title, Bing content controls, Copilot, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot, section length, out-of-date year, visible date, question headings, answer-first sections, facts visible, content locked in embeds, paywall, promotional tone, sameAs, organization profiles, article markup, podcast transcript, episode chapters]
-synonyms: [audit results, robots.txt generator, block GPTBot, block AI crawlers, opt out of AI training, Google-Extended rule, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, Gulpease, Flesch–Douma, Pisarek, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, noarchive, nocache, bingbot, Microsoft Copilot, can't verify, Search Console, generative AI features, dateModified, lastmod, old year in the title, wrong year in the heading, published date, updated date, no date on the article, byline date, FAQ-style headings, headings as questions, answer first, section opening, start each section with the answer, price only in schema, structured data not on the page, schema facts, iframe, canvas, PDF as content, calculator widget, chart image, login wall, subscribe to continue, members only, gated content, hype words, salesy copy, too many exclamation marks, social profiles in schema, Wikidata link, brand entity, Wikidata item, not on Wikidata, wrong founding date, knowledge graph, official profiles, article headline, article image, publisher logo, Article schema, video transcript, timestamps, PodcastEpisode, show notes]
+keywords: [audit report, agent readiness, AI agents, Reachable, Findable, Readable, Usable, Buyable, robots.txt builder, block AI training, allow AI search bots, citations dropped, text changed, content change, breadcrumb, page title, Bing content controls, Copilot, audit score, target prompts, Aim at this page, Track, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed, AnsvisorBot, section length, out-of-date year, visible date, question headings, answer-first sections, facts visible, content locked in embeds, paywall, promotional tone, sameAs, organization profiles, article markup, podcast transcript, episode chapters]
+synonyms: [audit results, agent readiness level, can AI agents use my site, can AI agents buy from my store, agentic commerce, robots.txt generator, block GPTBot, block AI crawlers, opt out of AI training, Google-Extended rule, lost citations after an edit, why did citations drop, page rewrite lost citations, page score, does the page answer the prompt, prompts for this page, which prompts target this page, prompt target URL, what failed, E-E-A-T score, Flesch, Ateşman, Gulpease, Flesch–Douma, Pisarek, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, noarchive, nocache, bingbot, Microsoft Copilot, can't verify, Search Console, generative AI features, dateModified, lastmod, old year in the title, wrong year in the heading, published date, updated date, no date on the article, byline date, FAQ-style headings, headings as questions, answer first, section opening, start each section with the answer, price only in schema, structured data not on the page, schema facts, iframe, canvas, PDF as content, calculator widget, chart image, login wall, subscribe to continue, members only, gated content, hype words, salesy copy, too many exclamation marks, social profiles in schema, Wikidata link, brand entity, Wikidata item, not on Wikidata, wrong founding date, knowledge graph, official profiles, article headline, article image, publisher logo, Article schema, video transcript, timestamps, PodcastEpisode, show notes]
 plan: all
-updated: 2026-12-24
-last_checked: 2026-12-24
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -42,6 +42,26 @@ The note needs a drop of at least 40% and at least 5 citations, and a week of an
 ## Your next goal
 
 Under the category bars, a dark card names the fixes that would lift your score most, such as **Fix 3 E-E-A-T issues to reach 60**: up to three issues in one category, the biggest first, and the total score once they're fixed. **See the fixes** shows only the issues and scrolls to that category. A partial audit, or one with nothing left to fix, has no goal.
+
+## Agent readiness
+
+The **Agent readiness** card, under the score, shows how far an AI agent acting for one of your customers gets from this page. Reaching a level needs every level below it:
+
+- **Reachable**: robots.txt and the page let AI assistants in.
+- **Findable**: the sitemap, search settings and links lead to the page and on from it.
+- **Readable**: the main text is there without JavaScript, a sign-in or an image.
+- **Usable**: form fields, buttons, the next step and a contact path are clear.
+- **Buyable**: price, stock, delivery, returns and the buy button can be read.
+
+**See** opens the next level. A red check holds it; an amber one doesn't. Each has its fix.
+
+## How agent readiness is checked
+
+The level never changes the audit score, and blocking bots that only train AI models doesn't lower it. A level that doesn't apply is skipped: a site that sells no products is rated on four levels, not five.
+
+When a store's page isn't a product page, Ansvisor reads one product page linked from it to check **Buyable**, and names that page. It never adds to a cart or places an order.
+
+An audit from before this card has no level: run it again to get one. A rule Ansvisor couldn't test says so and doesn't hold the level.
 
 ## Target prompts
 

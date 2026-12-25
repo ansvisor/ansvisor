@@ -11756,6 +11756,286 @@
       "modified_only_on_change": "只在正文变化时更改 dateModified，而不是每次发布或构建时都更改。"
     }
   },
+  "auditReadiness": {
+    "title": "AI 智能体就绪度",
+    "info": "代表您客户行事的 AI 智能体从此页面能走多远。要达到某个级别，必须先满足其下的所有级别。审核得分不会改变。",
+    "level": "第 {level} 级，共 {of} 级",
+    "none": "尚未达到",
+    "done": "{count, plural, other {# 项检查通过}}",
+    "toFix": "{count, plural, other {# 项待修复}}",
+    "na": "不适用",
+    "goal": "{count, plural, other {修复 # 项即可达到“{level}”}}",
+    "see": "查看",
+    "notSold": "此网站上未发现在售产品，因此跳过此级别。",
+    "noProductPage": "无法读取任何产品页面，因此跳过此级别。",
+    "productPage": "检查的页面：{url}",
+    "levels": {
+      "reachable": {
+        "name": "可访问",
+        "hint": "AI 机器人不会被拒绝"
+      },
+      "findable": {
+        "name": "可发现",
+        "hint": "站点地图和链接能引导到此页面"
+      },
+      "readable": {
+        "name": "可阅读",
+        "hint": "无需 JavaScript 即可阅读正文"
+      },
+      "usable": {
+        "name": "可使用",
+        "hint": "表单、按钮和联系方式清晰明了"
+      },
+      "buyable": {
+        "name": "可购买",
+        "hint": "价格、库存、配送、退货和购买按钮均可读取"
+      }
+    },
+    "summary": {
+      "0": "AI 智能体无法访问此页面。",
+      "1": "AI 智能体可以访问此页面，但不容易找到它。",
+      "2": "AI 智能体可以访问并找到此页面，但能读取的内容不够。",
+      "3": "AI 智能体可以阅读此页面，但不容易使用其中的表单和按钮。",
+      "4": "AI 智能体可以使用此页面，但看不到购买所需的全部信息。",
+      "5": "AI 智能体可以从此页面一直走到购买。",
+      "all": "AI 智能体已满足适用于此网站的所有级别。"
+    },
+    "codes": {
+      "robots_ok": {
+        "title": "robots.txt 允许 AI 助手访问",
+        "text": "{bots} 可以访问。"
+      },
+      "robots_none": {
+        "title": "没有任何内容阻止 AI 助手",
+        "text": "未找到 robots.txt，因此所有机器人都可以读取此页面。"
+      },
+      "robots_blocked": {
+        "title": "robots.txt 阻止了 AI 助手",
+        "text": "被阻止访问此页面的机器人：{bots}。",
+        "fix": "在 robots.txt 中允许这些机器人。阻止仅用于训练的机器人不影响此级别。"
+      },
+      "answers_ok": {
+        "title": "页面会响应 AI 机器人",
+        "text": "测试的助手均可访问。"
+      },
+      "answers_refused": {
+        "title": "防火墙拒绝了部分机器人",
+        "text": "被拒绝：{bots}。真正的机器人可能会得到不同的处理，因此这不影响级别。",
+        "fix": "请检查您的 CDN 或防火墙是否允许这些机器人访问。"
+      },
+      "answers_challenge": {
+        "title": "机器人看到的是安全验证而不是页面",
+        "text": "真正的机器人可能会得到不同的处理，因此这不影响级别。",
+        "fix": "请检查您的 CDN 或防火墙是否允许 AI 助手通过安全验证。"
+      },
+      "answers_unknown": {
+        "title": "无法测试页面如何响应 AI 机器人"
+      },
+      "sitemap_ok": {
+        "title": "页面在站点地图中"
+      },
+      "sitemap_unlisted": {
+        "title": "页面不在站点地图中",
+        "fix": "将此页面的地址添加到站点地图。"
+      },
+      "sitemap_none": {
+        "title": "网站没有站点地图",
+        "fix": "发布 sitemap.xml，并在 robots.txt 中注明。"
+      },
+      "sitemap_unknown": {
+        "title": "无法读取完整的站点地图"
+      },
+      "index_ok": {
+        "title": "页面对搜索开放"
+      },
+      "index_noindex": {
+        "title": "页面对搜索关闭",
+        "text": "noindex 规则要求搜索引擎忽略此页面。",
+        "fix": "从页面或其标头中移除 noindex 规则。"
+      },
+      "links_ok": {
+        "title": "页面链接到网站的其他部分",
+        "text": "有 {count, plural, other {# 个链接}}指向其他页面。"
+      },
+      "links_few": {
+        "title": "指向网站其他部分的链接很少",
+        "text": "有 {count, plural, other {# 个链接}}指向其他页面。建议达到五个或更多。",
+        "fix": "在正文或菜单中添加指向相关页面的链接。"
+      },
+      "links_none": {
+        "title": "没有指向网站其他部分的链接",
+        "fix": "添加带有真实地址的菜单或链接，让智能体可以继续前进。"
+      },
+      "key_ok": {
+        "title": "关键页面已有链接",
+        "text": "页面链接到您销售的内容和您的介绍。"
+      },
+      "key_no_about": {
+        "title": "没有指向“关于我们”页面的链接",
+        "fix": "添加指向介绍您的页面的链接。"
+      },
+      "key_no_offer": {
+        "title": "没有指向您销售内容的链接",
+        "fix": "添加指向您的产品、服务或价格的链接。"
+      },
+      "key_none": {
+        "title": "关键页面没有链接",
+        "fix": "添加指向您销售的内容和介绍您的页面的链接。"
+      },
+      "text_ok": {
+        "title": "无需 JavaScript 即可阅读正文"
+      },
+      "text_some": {
+        "title": "部分正文需要 JavaScript",
+        "text": "{percent}% 的正文（{words} 个词中的 {hidden} 个）只有在 JavaScript 运行后才会出现。",
+        "fix": "将这些文字放入页面的 HTML 中。"
+      },
+      "text_hidden": {
+        "title": "过多正文需要 JavaScript",
+        "text": "{percent}% 的正文（{words} 个词中的 {hidden} 个）只有在 JavaScript 运行后才会出现。",
+        "fix": "在服务器上渲染主要内容，或为机器人预渲染。"
+      },
+      "text_unknown": {
+        "title": "无法比较页面在有无 JavaScript 时的差异"
+      },
+      "wall_ok": {
+        "title": "正文没有被墙挡住"
+      },
+      "wall_part": {
+        "title": "部分文字被墙挡住",
+        "fix": "将智能体需要的内容放在开放部分。"
+      },
+      "wall_full": {
+        "title": "正文被墙挡住",
+        "text": "不登录或不订阅就无法阅读。",
+        "fix": "至少开放 150 个词，或移除此页面的墙。"
+      },
+      "embeds_ok": {
+        "title": "内容没有被锁在图片或 PDF 中"
+      },
+      "embeds_some": {
+        "title": "部分内容只存在于图片或嵌入元素中",
+        "fix": "在旁边添加文字版本。"
+      },
+      "embeds_locked": {
+        "title": "主要内容在图片、PDF 或嵌入元素中",
+        "fix": "将内容以文字或表格形式放在页面上。"
+      },
+      "fields_ok": {
+        "title": "表单字段有名称",
+        "text": "已检查 {count, plural, other {# 个字段}}。"
+      },
+      "fields_some": {
+        "title": "部分表单字段没有名称",
+        "text": "没有名称：{count} 个中的 {missing} 个。",
+        "fix": "为每个字段添加可见标签或 aria-label。"
+      },
+      "fields_many": {
+        "title": "过多表单字段没有名称",
+        "text": "没有名称：{count} 个中的 {missing} 个。智能体无法判断该填写什么。",
+        "fix": "为每个字段添加可见标签或 aria-label。"
+      },
+      "fields_none": {
+        "title": "此页面没有表单"
+      },
+      "names_ok": {
+        "title": "按钮和链接有名称",
+        "text": "已检查 {count, plural, other {# 个按钮和链接}}。"
+      },
+      "names_some": {
+        "title": "部分按钮或链接没有名称",
+        "text": "没有名称：{count} 个中的 {missing} 个。",
+        "fix": "为图标按钮添加 aria-label，为带链接的图片添加替代文字。"
+      },
+      "names_many": {
+        "title": "过多按钮和链接没有名称",
+        "text": "没有名称：{count} 个中的 {missing} 个。",
+        "fix": "为图标按钮添加 aria-label，为带链接的图片添加替代文字。"
+      },
+      "names_none": {
+        "title": "此页面没有按钮或链接"
+      },
+      "step_ok": {
+        "title": "下一步是真正的按钮或链接",
+        "text": "已找到：“{label}”。"
+      },
+      "step_none": {
+        "title": "未找到明确的下一步",
+        "fix": "添加用于注册、询价、预约或购买的链接或按钮。"
+      },
+      "step_script": {
+        "title": "下一步只能通过脚本运行",
+        "text": "“{label}”不是真正的按钮，也不是带地址的链接。",
+        "fix": "将其改为按钮或带地址的链接。"
+      },
+      "contact_ok": {
+        "title": "有联系方式"
+      },
+      "contact_none": {
+        "title": "未找到联系方式",
+        "fix": "添加指向联系页面的链接，或显示电子邮件地址或电话号码。"
+      },
+      "price_ok": {
+        "title": "价格可读取",
+        "text": "已找到：{value}。"
+      },
+      "price_script": {
+        "title": "价格需要 JavaScript",
+        "fix": "将价格和货币放入页面的 HTML 或产品数据中。"
+      },
+      "price_none": {
+        "title": "未找到价格",
+        "fix": "显示价格及其货币，并将两者添加到产品数据中。"
+      },
+      "stock_ok": {
+        "title": "库存状态可读取"
+      },
+      "stock_script": {
+        "title": "库存状态需要 JavaScript",
+        "fix": "将库存状态放入页面的 HTML 或产品数据中。"
+      },
+      "stock_none": {
+        "title": "未找到库存状态",
+        "fix": "说明产品是否有货，并将其添加到产品数据中。"
+      },
+      "delivery_ok": {
+        "title": "配送信息可读取"
+      },
+      "delivery_none": {
+        "title": "未找到配送信息",
+        "fix": "说明配送时间和费用，或链接到您的配送页面。"
+      },
+      "returns_ok": {
+        "title": "退货信息可读取"
+      },
+      "returns_none": {
+        "title": "未找到退货政策",
+        "fix": "在页面上说明退货期限，或链接到退货政策。"
+      },
+      "buy_ok": {
+        "title": "购买路径畅通",
+        "text": "“{label}”是真正的按钮或链接。"
+      },
+      "buy_script": {
+        "title": "购买按钮只能通过脚本运行",
+        "text": "“{label}”不是真正的按钮，也不是带地址的链接。",
+        "fix": "将其改为按钮或带地址的链接。"
+      },
+      "buy_account": {
+        "title": "购买前需要先有账户",
+        "text": "“{label}”会跳转到登录页面。",
+        "fix": "允许顾客以访客身份购买。"
+      },
+      "buy_none": {
+        "title": "未找到购买按钮",
+        "fix": "在产品页面添加“加入购物车”或“立即购买”按钮。"
+      },
+      "buy_unknown": {
+        "title": "无法检查购买按钮"
+      }
+    },
+    "notChecked": "此页面有 {count, plural, other {# 条规则}}无法检查"
+  },
   "auditRubric": {
     "categories": {
       "structure": {

@@ -11783,6 +11783,286 @@
       "modified_only_on_change": "dateModified는 게시나 빌드 때마다가 아니라 본문이 바뀔 때만 바꾸세요."
     }
   },
+  "auditReadiness": {
+    "title": "AI 에이전트 준비도",
+    "info": "고객을 대신해 움직이는 AI 에이전트가 이 페이지에서 어디까지 갈 수 있는지 보여 줍니다. 한 단계에 도달하려면 그 아래 단계를 모두 충족해야 합니다. 감사 점수는 바뀌지 않습니다.",
+    "level": "{of}단계 중 {level}단계",
+    "none": "아직 없음",
+    "done": "{count, plural, other {확인 #개 완료}}",
+    "toFix": "{count, plural, other {수정 #개}}",
+    "na": "해당 없음",
+    "goal": "{count, plural, other {‘{level}’ 단계에 도달하려면 #개를 수정하세요}}",
+    "see": "보기",
+    "notSold": "이 사이트에서 판매 중인 제품을 찾지 못해 이 단계는 건너뜁니다.",
+    "noProductPage": "읽을 수 있는 제품 페이지가 없어 이 단계는 건너뜁니다.",
+    "productPage": "확인한 페이지: {url}",
+    "levels": {
+      "reachable": {
+        "name": "접근 가능",
+        "hint": "AI 봇이 거부되지 않음"
+      },
+      "findable": {
+        "name": "찾기 가능",
+        "hint": "사이트맵과 링크가 페이지로 이어짐"
+      },
+      "readable": {
+        "name": "읽기 가능",
+        "hint": "JavaScript 없이 본문을 읽을 수 있음"
+      },
+      "usable": {
+        "name": "사용 가능",
+        "hint": "양식, 버튼, 연락 방법이 명확함"
+      },
+      "buyable": {
+        "name": "구매 가능",
+        "hint": "가격, 재고, 배송, 반품, 구매 버튼을 읽을 수 있음"
+      }
+    },
+    "summary": {
+      "0": "AI 에이전트가 이 페이지에 접근할 수 없습니다.",
+      "1": "AI 에이전트가 페이지에 접근할 수 있지만 쉽게 찾지는 못합니다.",
+      "2": "AI 에이전트가 페이지에 접근하고 찾을 수 있지만 충분히 읽지는 못합니다.",
+      "3": "AI 에이전트가 페이지를 읽을 수 있지만 양식과 버튼을 쉽게 사용하지는 못합니다.",
+      "4": "AI 에이전트가 페이지를 사용할 수 있지만 구매에 필요한 정보를 모두 보지는 못합니다.",
+      "5": "AI 에이전트가 이 페이지에서 구매까지 진행할 수 있습니다.",
+      "all": "AI 에이전트가 이 사이트에 해당하는 모든 단계를 충족합니다."
+    },
+    "codes": {
+      "robots_ok": {
+        "title": "robots.txt가 AI 어시스턴트를 허용함",
+        "text": "접근 가능한 봇: {bots}."
+      },
+      "robots_none": {
+        "title": "AI 어시스턴트를 막는 것이 없음",
+        "text": "robots.txt가 없으므로 모든 봇이 페이지를 읽을 수 있습니다."
+      },
+      "robots_blocked": {
+        "title": "robots.txt가 AI 어시스턴트를 막음",
+        "text": "이 페이지에서 차단된 봇: {bots}.",
+        "fix": "robots.txt에서 이 봇들을 허용하세요. 학습 전용 봇을 차단해도 이 단계에는 영향이 없습니다."
+      },
+      "answers_ok": {
+        "title": "페이지가 AI 봇에 응답함",
+        "text": "테스트한 어시스턴트가 접근할 수 있었습니다."
+      },
+      "answers_refused": {
+        "title": "방화벽이 일부 봇을 거부함",
+        "text": "거부된 봇: {bots}. 실제 봇은 다르게 처리될 수 있으므로 단계에 영향을 주지 않습니다.",
+        "fix": "CDN이나 방화벽이 이 봇들을 허용하는지 확인하세요."
+      },
+      "answers_challenge": {
+        "title": "봇에 페이지 대신 보안 확인이 표시됨",
+        "text": "실제 봇은 다르게 처리될 수 있으므로 단계에 영향을 주지 않습니다.",
+        "fix": "CDN이나 방화벽의 보안 확인을 AI 어시스턴트가 통과할 수 있는지 확인하세요."
+      },
+      "answers_unknown": {
+        "title": "페이지가 AI 봇에 어떻게 응답하는지 테스트하지 못함"
+      },
+      "sitemap_ok": {
+        "title": "페이지가 사이트맵에 있음"
+      },
+      "sitemap_unlisted": {
+        "title": "페이지가 사이트맵에 없음",
+        "fix": "이 페이지의 주소를 사이트맵에 추가하세요."
+      },
+      "sitemap_none": {
+        "title": "사이트에 사이트맵이 없음",
+        "fix": "sitemap.xml을 게시하고 robots.txt에 적으세요."
+      },
+      "sitemap_unknown": {
+        "title": "사이트맵 전체를 읽지 못함"
+      },
+      "index_ok": {
+        "title": "페이지가 검색에 공개됨"
+      },
+      "index_noindex": {
+        "title": "페이지가 검색에 공개되지 않음",
+        "text": "noindex 규칙이 검색 엔진에 이 페이지를 제외하도록 요청합니다.",
+        "fix": "페이지나 헤더에서 noindex 규칙을 제거하세요."
+      },
+      "links_ok": {
+        "title": "페이지에 사이트의 다른 부분으로 가는 링크가 있음",
+        "text": "다른 페이지로 가는 {count, plural, other {링크 #개}}."
+      },
+      "links_few": {
+        "title": "사이트의 다른 부분으로 가는 링크가 적음",
+        "text": "다른 페이지로 가는 {count, plural, other {링크 #개}}. 5개 이상을 목표로 하세요.",
+        "fix": "본문이나 메뉴에서 관련 페이지로 링크하세요."
+      },
+      "links_none": {
+        "title": "사이트의 다른 부분으로 가는 링크가 없음",
+        "fix": "에이전트가 계속 진행할 수 있도록 실제 주소가 있는 메뉴나 링크를 추가하세요."
+      },
+      "key_ok": {
+        "title": "주요 페이지가 링크되어 있음",
+        "text": "판매하는 것과 회사 소개로 가는 링크가 있습니다."
+      },
+      "key_no_about": {
+        "title": "회사 소개 페이지 링크가 없음",
+        "fix": "회사를 소개하는 페이지로 링크하세요."
+      },
+      "key_no_offer": {
+        "title": "판매하는 것으로 가는 링크가 없음",
+        "fix": "제품, 서비스 또는 가격 페이지로 링크하세요."
+      },
+      "key_none": {
+        "title": "주요 페이지가 링크되어 있지 않음",
+        "fix": "판매하는 것과 회사를 소개하는 페이지로 링크하세요."
+      },
+      "text_ok": {
+        "title": "JavaScript 없이 본문을 읽을 수 있음"
+      },
+      "text_some": {
+        "title": "본문 일부에 JavaScript가 필요함",
+        "text": "본문의 {percent}%({words}단어 중 {hidden}단어)는 JavaScript가 실행된 뒤에만 나타납니다.",
+        "fix": "그 텍스트를 페이지의 HTML에 넣으세요."
+      },
+      "text_hidden": {
+        "title": "본문의 너무 많은 부분에 JavaScript가 필요함",
+        "text": "본문의 {percent}%({words}단어 중 {hidden}단어)는 JavaScript가 실행된 뒤에만 나타납니다.",
+        "fix": "주요 콘텐츠를 서버에서 렌더링하거나 봇을 위해 미리 렌더링하세요."
+      },
+      "text_unknown": {
+        "title": "JavaScript 유무에 따른 페이지를 비교하지 못함"
+      },
+      "wall_ok": {
+        "title": "텍스트가 장벽 뒤에 있지 않음"
+      },
+      "wall_part": {
+        "title": "텍스트 일부가 장벽 뒤에 있음",
+        "fix": "에이전트에게 필요한 내용은 공개된 부분에 두세요."
+      },
+      "wall_full": {
+        "title": "본문이 장벽 뒤에 있음",
+        "text": "로그인하거나 구독하지 않으면 읽을 수 없습니다.",
+        "fix": "최소 150단어를 공개하거나 이 페이지의 장벽을 없애세요."
+      },
+      "embeds_ok": {
+        "title": "콘텐츠가 이미지나 PDF에 갇혀 있지 않음"
+      },
+      "embeds_some": {
+        "title": "일부 콘텐츠가 이미지나 임베드에만 있음",
+        "fix": "옆에 텍스트 버전을 추가하세요."
+      },
+      "embeds_locked": {
+        "title": "주요 콘텐츠가 이미지, PDF 또는 임베드 안에 있음",
+        "fix": "콘텐츠를 텍스트나 표로 페이지에 넣으세요."
+      },
+      "fields_ok": {
+        "title": "양식 필드에 이름이 있음",
+        "text": "{count, plural, other {필드 #개}} 확인함."
+      },
+      "fields_some": {
+        "title": "일부 양식 필드에 이름이 없음",
+        "text": "이름 없음: {count}개 중 {missing}개.",
+        "fix": "모든 필드에 보이는 레이블이나 aria-label을 추가하세요."
+      },
+      "fields_many": {
+        "title": "이름 없는 양식 필드가 너무 많음",
+        "text": "이름 없음: {count}개 중 {missing}개. 에이전트가 무엇을 입력해야 하는지 알 수 없습니다.",
+        "fix": "모든 필드에 보이는 레이블이나 aria-label을 추가하세요."
+      },
+      "fields_none": {
+        "title": "이 페이지에 양식이 없음"
+      },
+      "names_ok": {
+        "title": "버튼과 링크에 이름이 있음",
+        "text": "{count, plural, other {버튼과 링크 #개}} 확인함."
+      },
+      "names_some": {
+        "title": "일부 버튼이나 링크에 이름이 없음",
+        "text": "이름 없음: {count}개 중 {missing}개.",
+        "fix": "아이콘 버튼에는 aria-label을, 링크된 이미지에는 대체 텍스트를 추가하세요."
+      },
+      "names_many": {
+        "title": "이름 없는 버튼과 링크가 너무 많음",
+        "text": "이름 없음: {count}개 중 {missing}개.",
+        "fix": "아이콘 버튼에는 aria-label을, 링크된 이미지에는 대체 텍스트를 추가하세요."
+      },
+      "names_none": {
+        "title": "이 페이지에 버튼이나 링크가 없음"
+      },
+      "step_ok": {
+        "title": "다음 단계가 실제 버튼이나 링크임",
+        "text": "찾은 항목: “{label}”."
+      },
+      "step_none": {
+        "title": "명확한 다음 단계를 찾지 못함",
+        "fix": "가입, 견적 요청, 예약 또는 구매를 위한 링크나 버튼을 추가하세요."
+      },
+      "step_script": {
+        "title": "다음 단계가 스크립트로만 작동함",
+        "text": "“{label}”은(는) 실제 버튼이나 주소가 있는 링크가 아닙니다.",
+        "fix": "버튼이나 주소가 있는 링크로 만드세요."
+      },
+      "contact_ok": {
+        "title": "연락할 방법이 있음"
+      },
+      "contact_none": {
+        "title": "연락할 방법을 찾지 못함",
+        "fix": "문의 페이지로 링크하거나 이메일 주소 또는 전화번호를 표시하세요."
+      },
+      "price_ok": {
+        "title": "가격을 읽을 수 있음",
+        "text": "찾은 항목: {value}."
+      },
+      "price_script": {
+        "title": "가격에 JavaScript가 필요함",
+        "fix": "가격과 통화를 페이지의 HTML이나 제품 데이터에 넣으세요."
+      },
+      "price_none": {
+        "title": "가격을 찾지 못함",
+        "fix": "가격을 통화와 함께 표시하고 둘 다 제품 데이터에 추가하세요."
+      },
+      "stock_ok": {
+        "title": "재고 상태를 읽을 수 있음"
+      },
+      "stock_script": {
+        "title": "재고 상태에 JavaScript가 필요함",
+        "fix": "재고 상태를 페이지의 HTML이나 제품 데이터에 넣으세요."
+      },
+      "stock_none": {
+        "title": "재고 상태를 찾지 못함",
+        "fix": "제품의 재고 여부를 적고 제품 데이터에 추가하세요."
+      },
+      "delivery_ok": {
+        "title": "배송 정보를 읽을 수 있음"
+      },
+      "delivery_none": {
+        "title": "배송 정보를 찾지 못함",
+        "fix": "배송 기간과 비용을 적거나 배송 페이지로 링크하세요."
+      },
+      "returns_ok": {
+        "title": "반품 정보를 읽을 수 있음"
+      },
+      "returns_none": {
+        "title": "반품 정책을 찾지 못함",
+        "fix": "페이지에 반품 기간을 적거나 반품 정책으로 링크하세요."
+      },
+      "buy_ok": {
+        "title": "구매 경로가 열려 있음",
+        "text": "“{label}”은(는) 실제 버튼이나 링크입니다."
+      },
+      "buy_script": {
+        "title": "구매 버튼이 스크립트로만 작동함",
+        "text": "“{label}”은(는) 실제 버튼이나 주소가 있는 링크가 아닙니다.",
+        "fix": "버튼이나 주소가 있는 링크로 만드세요."
+      },
+      "buy_account": {
+        "title": "구매하려면 먼저 계정이 필요함",
+        "text": "“{label}”은(는) 로그인 페이지로 이어집니다.",
+        "fix": "비회원으로도 구매할 수 있게 하세요."
+      },
+      "buy_none": {
+        "title": "구매 버튼을 찾지 못함",
+        "fix": "제품 페이지에 “장바구니 담기” 또는 “바로 구매” 버튼을 추가하세요."
+      },
+      "buy_unknown": {
+        "title": "구매 버튼을 확인하지 못함"
+      }
+    },
+    "notChecked": "이 페이지에서 {count, plural, other {규칙 #개}}를 확인하지 못함"
+  },
   "auditRubric": {
     "categories": {
       "structure": {

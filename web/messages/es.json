@@ -11806,6 +11806,286 @@
       "modified_only_on_change": "Cambia dateModified solo cuando cambie el texto principal, no en cada publicación o compilación."
     }
   },
+  "auditReadiness": {
+    "title": "Preparación para agentes de IA",
+    "info": "Hasta dónde pueden llegar desde esta página los agentes de IA que actúan por tus clientes. Para alcanzar un nivel hacen falta todos los anteriores. No cambia la puntuación de la auditoría.",
+    "level": "Nivel {level} de {of}",
+    "none": "Ninguno todavía",
+    "done": "{count, plural, one {# comprobación superada} other {# comprobaciones superadas}}",
+    "toFix": "{count, plural, other {# por corregir}}",
+    "na": "No aplica",
+    "goal": "{count, plural, one {Corrige # punto para llegar a {level}} other {Corrige # puntos para llegar a {level}}}",
+    "see": "Ver",
+    "notSold": "No se encontraron productos a la venta en este sitio, así que este nivel se omite.",
+    "noProductPage": "No se pudo leer ninguna página de producto, así que este nivel se omite.",
+    "productPage": "Comprobado en {url}",
+    "levels": {
+      "reachable": {
+        "name": "Accesible",
+        "hint": "No se rechaza a los bots de IA"
+      },
+      "findable": {
+        "name": "Localizable",
+        "hint": "El sitemap y los enlaces llevan a la página"
+      },
+      "readable": {
+        "name": "Legible",
+        "hint": "El texto principal se lee sin JavaScript"
+      },
+      "usable": {
+        "name": "Utilizable",
+        "hint": "Los formularios, botones y vías de contacto son claros"
+      },
+      "buyable": {
+        "name": "Comprable",
+        "hint": "El precio, el stock, la entrega, las devoluciones y el botón de compra son legibles"
+      }
+    },
+    "summary": {
+      "0": "Los agentes de IA no pueden llegar a esta página.",
+      "1": "Los agentes de IA pueden llegar a la página, pero no encontrarla fácilmente.",
+      "2": "Los agentes de IA pueden llegar a la página y encontrarla, pero no leer lo suficiente.",
+      "3": "Los agentes de IA pueden leer la página, pero no usar fácilmente sus formularios y botones.",
+      "4": "Los agentes de IA pueden usar la página, pero no ven todo lo que necesitan para comprar.",
+      "5": "Los agentes de IA pueden ir desde esta página hasta la compra.",
+      "all": "Los agentes de IA completan todos los niveles que se aplican a este sitio."
+    },
+    "codes": {
+      "robots_ok": {
+        "title": "robots.txt deja entrar a los asistentes de IA",
+        "text": "{bots} pueden entrar."
+      },
+      "robots_none": {
+        "title": "Nada impide el paso a los asistentes de IA",
+        "text": "No se encontró robots.txt, así que cualquier bot puede leer la página."
+      },
+      "robots_blocked": {
+        "title": "robots.txt bloquea a los asistentes de IA",
+        "text": "Bloqueados en esta página: {bots}.",
+        "fix": "Permite estos bots en robots.txt. Bloquear los bots que solo entrenan modelos no afecta a este nivel."
+      },
+      "answers_ok": {
+        "title": "La página responde a los bots de IA",
+        "text": "Se dejó entrar a los asistentes probados."
+      },
+      "answers_refused": {
+        "title": "El firewall rechazó algunos bots",
+        "text": "Rechazados: {bots}. Los bots reales pueden recibir otro trato, así que esto no frena el nivel.",
+        "fix": "Comprueba que tu CDN o firewall deja entrar a estos bots."
+      },
+      "answers_challenge": {
+        "title": "Los bots reciben un control de seguridad en lugar de la página",
+        "text": "Los bots reales pueden recibir otro trato, así que esto no frena el nivel.",
+        "fix": "Comprueba que tu CDN o firewall deja pasar a los asistentes de IA por el control de seguridad."
+      },
+      "answers_unknown": {
+        "title": "No se pudo probar cómo responde la página a los bots de IA"
+      },
+      "sitemap_ok": {
+        "title": "La página está en el sitemap"
+      },
+      "sitemap_unlisted": {
+        "title": "La página no está en el sitemap",
+        "fix": "Añade la dirección de esta página a tu sitemap."
+      },
+      "sitemap_none": {
+        "title": "El sitio no tiene sitemap",
+        "fix": "Publica un sitemap.xml e indícalo en robots.txt."
+      },
+      "sitemap_unknown": {
+        "title": "No se pudo leer todo el sitemap"
+      },
+      "index_ok": {
+        "title": "La página está abierta a la búsqueda"
+      },
+      "index_noindex": {
+        "title": "La página está cerrada a la búsqueda",
+        "text": "Una regla noindex pide a los buscadores que la omitan.",
+        "fix": "Quita la regla noindex de la página o de sus cabeceras."
+      },
+      "links_ok": {
+        "title": "La página enlaza con el resto del sitio",
+        "text": "{count, plural, one {# enlace} other {# enlaces}} a otras páginas."
+      },
+      "links_few": {
+        "title": "Pocos enlaces al resto del sitio",
+        "text": "{count, plural, one {# enlace} other {# enlaces}} a otras páginas. Intenta llegar a cinco o más.",
+        "fix": "Enlaza páginas relacionadas desde el texto o el menú."
+      },
+      "links_none": {
+        "title": "Ningún enlace al resto del sitio",
+        "fix": "Añade un menú o enlaces con direcciones reales para que un agente pueda seguir."
+      },
+      "key_ok": {
+        "title": "Las páginas clave están enlazadas",
+        "text": "La página enlaza con lo que vendes y con quién eres."
+      },
+      "key_no_about": {
+        "title": "Sin enlace a una página Sobre nosotros",
+        "fix": "Enlaza una página que diga quién eres."
+      },
+      "key_no_offer": {
+        "title": "Sin enlace a lo que vendes",
+        "fix": "Enlaza tus productos, servicios o precios."
+      },
+      "key_none": {
+        "title": "Las páginas clave no están enlazadas",
+        "fix": "Enlaza lo que vendes y una página que diga quién eres."
+      },
+      "text_ok": {
+        "title": "El texto principal se lee sin JavaScript"
+      },
+      "text_some": {
+        "title": "Parte del texto principal necesita JavaScript",
+        "text": "El {percent} % del texto principal ({hidden} de {words} palabras) aparece solo después de ejecutar JavaScript.",
+        "fix": "Pon ese texto en el HTML de la página."
+      },
+      "text_hidden": {
+        "title": "Demasiado texto principal necesita JavaScript",
+        "text": "El {percent} % del texto principal ({hidden} de {words} palabras) aparece solo después de ejecutar JavaScript.",
+        "fix": "Genera el contenido principal en el servidor o prerrenderízalo para los bots."
+      },
+      "text_unknown": {
+        "title": "No se pudo comparar la página con y sin JavaScript"
+      },
+      "wall_ok": {
+        "title": "El texto no está tras un muro"
+      },
+      "wall_part": {
+        "title": "Parte del texto está tras un muro",
+        "fix": "Deja en la parte abierta lo que los agentes necesitan."
+      },
+      "wall_full": {
+        "title": "El texto principal está tras un muro",
+        "text": "No se puede leer sin iniciar sesión o suscribirse.",
+        "fix": "Deja al menos 150 palabras abiertas o quita el muro de esta página."
+      },
+      "embeds_ok": {
+        "title": "El contenido no está encerrado en imágenes o PDF"
+      },
+      "embeds_some": {
+        "title": "Parte del contenido solo está en una imagen o un elemento incrustado",
+        "fix": "Añade al lado una versión en texto."
+      },
+      "embeds_locked": {
+        "title": "El contenido principal está en una imagen, un PDF o un elemento incrustado",
+        "fix": "Pon el contenido en la página como texto o tablas."
+      },
+      "fields_ok": {
+        "title": "Los campos de formulario tienen nombre",
+        "text": "{count, plural, one {# campo comprobado} other {# campos comprobados}}."
+      },
+      "fields_some": {
+        "title": "Algunos campos de formulario no tienen nombre",
+        "text": "Sin nombre: {missing} de {count}.",
+        "fix": "Da a cada campo una etiqueta visible o un aria-label."
+      },
+      "fields_many": {
+        "title": "Demasiados campos de formulario no tienen nombre",
+        "text": "Sin nombre: {missing} de {count}. Un agente no sabe qué escribir ahí.",
+        "fix": "Da a cada campo una etiqueta visible o un aria-label."
+      },
+      "fields_none": {
+        "title": "No hay formularios en esta página"
+      },
+      "names_ok": {
+        "title": "Los botones y enlaces tienen nombre",
+        "text": "{count, plural, one {# botón o enlace comprobado} other {# botones y enlaces comprobados}}."
+      },
+      "names_some": {
+        "title": "Algunos botones o enlaces no tienen nombre",
+        "text": "Sin nombre: {missing} de {count}.",
+        "fix": "Añade un aria-label a los botones de icono y texto alternativo a las imágenes con enlace."
+      },
+      "names_many": {
+        "title": "Demasiados botones y enlaces no tienen nombre",
+        "text": "Sin nombre: {missing} de {count}.",
+        "fix": "Añade un aria-label a los botones de icono y texto alternativo a las imágenes con enlace."
+      },
+      "names_none": {
+        "title": "No hay botones ni enlaces en esta página"
+      },
+      "step_ok": {
+        "title": "El siguiente paso es un botón o enlace real",
+        "text": "Encontrado: «{label}»."
+      },
+      "step_none": {
+        "title": "No se encontró un siguiente paso claro",
+        "fix": "Añade un enlace o botón para registrarse, pedir presupuesto, reservar o comprar."
+      },
+      "step_script": {
+        "title": "El siguiente paso solo funciona con un script",
+        "text": "«{label}» no es un botón real ni un enlace con dirección.",
+        "fix": "Conviértelo en un botón o en un enlace con dirección."
+      },
+      "contact_ok": {
+        "title": "Hay una forma de contacto"
+      },
+      "contact_none": {
+        "title": "No se encontró ninguna forma de contacto",
+        "fix": "Enlaza una página de contacto o muestra un correo electrónico o un teléfono."
+      },
+      "price_ok": {
+        "title": "El precio es legible",
+        "text": "Encontrado: {value}."
+      },
+      "price_script": {
+        "title": "El precio necesita JavaScript",
+        "fix": "Pon el precio y la moneda en el HTML de la página o en sus datos de producto."
+      },
+      "price_none": {
+        "title": "No se encontró el precio",
+        "fix": "Muestra el precio con su moneda y añade ambos a los datos de producto."
+      },
+      "stock_ok": {
+        "title": "La disponibilidad es legible"
+      },
+      "stock_script": {
+        "title": "La disponibilidad necesita JavaScript",
+        "fix": "Pon el estado del stock en el HTML de la página o en sus datos de producto."
+      },
+      "stock_none": {
+        "title": "No se encontró la disponibilidad",
+        "fix": "Indica si el producto está en stock y añádelo a los datos de producto."
+      },
+      "delivery_ok": {
+        "title": "La entrega es legible"
+      },
+      "delivery_none": {
+        "title": "No se encontró información de entrega",
+        "fix": "Indica plazos y costes de entrega o enlaza tu página de envíos."
+      },
+      "returns_ok": {
+        "title": "Las devoluciones son legibles"
+      },
+      "returns_none": {
+        "title": "No se encontró la política de devoluciones",
+        "fix": "Indica el plazo de devolución en la página o enlaza la política de devoluciones."
+      },
+      "buy_ok": {
+        "title": "El camino para comprar está abierto",
+        "text": "«{label}» es un botón o enlace real."
+      },
+      "buy_script": {
+        "title": "El botón de compra solo funciona con un script",
+        "text": "«{label}» no es un botón real ni un enlace con dirección.",
+        "fix": "Conviértelo en un botón o en un enlace con dirección."
+      },
+      "buy_account": {
+        "title": "Para comprar hace falta antes una cuenta",
+        "text": "«{label}» lleva a una página de inicio de sesión.",
+        "fix": "Deja que se pueda comprar como invitado."
+      },
+      "buy_none": {
+        "title": "No se encontró el botón de compra",
+        "fix": "Añade un botón «Añadir al carrito» o «Comprar ahora» a la página de producto."
+      },
+      "buy_unknown": {
+        "title": "No se pudo comprobar el botón de compra"
+      }
+    },
+    "notChecked": "{count, plural, one {No se pudo comprobar # regla} other {No se pudieron comprobar # reglas}} en esta página"
+  },
   "auditRubric": {
     "categories": {
       "structure": {

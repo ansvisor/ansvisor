@@ -11800,6 +11800,286 @@
       "modified_only_on_change": "dateModified'ı her yayında ya da yeniden derlemede değil, yalnızca ana metin değiştiğinde değiştirin."
     }
   },
+  "auditReadiness": {
+    "title": "AI ajan hazırlığı",
+    "info": "Müşterileriniz adına gezen AI ajanlarının bu sayfadan ne kadar ilerleyebildiği. Bir seviyeye ulaşmak için altındaki tüm seviyeler de tamam olmalı. Denetim puanını değiştirmez.",
+    "level": "Seviye {level}/{of}",
+    "none": "Henüz yok",
+    "done": "{count, plural, one {# kontrol tamam} other {# kontrol tamam}}",
+    "toFix": "{count, plural, other {# düzeltme}}",
+    "na": "Geçerli değil",
+    "goal": "{count, plural, one {{level} seviyesi için # şeyi düzeltin} other {{level} seviyesi için # şeyi düzeltin}}",
+    "see": "Gör",
+    "notSold": "Bu sitede ürün satışı bulunmadı, bu yüzden bu seviye atlandı.",
+    "noProductPage": "Okunabilen bir ürün sayfası bulunamadı, bu yüzden bu seviye atlandı.",
+    "productPage": "Kontrol edilen sayfa: {url}",
+    "levels": {
+      "reachable": {
+        "name": "Erişilebilir",
+        "hint": "AI botları geri çevrilmiyor"
+      },
+      "findable": {
+        "name": "Bulunabilir",
+        "hint": "Site haritası ve bağlantılar sayfaya götürüyor"
+      },
+      "readable": {
+        "name": "Okunabilir",
+        "hint": "Ana metin JavaScript olmadan okunuyor"
+      },
+      "usable": {
+        "name": "Kullanılabilir",
+        "hint": "Formlar, düğmeler ve iletişim yolu anlaşılıyor"
+      },
+      "buyable": {
+        "name": "Satın alınabilir",
+        "hint": "Fiyat, stok, teslimat, iade ve satın alma düğmesi okunuyor"
+      }
+    },
+    "summary": {
+      "0": "AI ajanları bu sayfaya ulaşamıyor.",
+      "1": "AI ajanları sayfaya ulaşabiliyor ama onu kolay bulamıyor.",
+      "2": "AI ajanları sayfaya ulaşıp onu bulabiliyor ama yeterince okuyamıyor.",
+      "3": "AI ajanları sayfayı okuyabiliyor ama formları ve düğmeleri rahat kullanamıyor.",
+      "4": "AI ajanları sayfayı kullanabiliyor ama satın almak için gereken her şeyi göremiyor.",
+      "5": "AI ajanları bu sayfadan satın almaya kadar ilerleyebiliyor.",
+      "all": "AI ajanları bu sitede geçerli olan her seviyeyi tamamlıyor."
+    },
+    "codes": {
+      "robots_ok": {
+        "title": "robots.txt AI asistanlarına izin veriyor",
+        "text": "{bots} girebiliyor."
+      },
+      "robots_none": {
+        "title": "AI asistanlarını dışarıda tutan bir şey yok",
+        "text": "robots.txt bulunamadı, bu yüzden her bot sayfayı okuyabilir."
+      },
+      "robots_blocked": {
+        "title": "robots.txt AI asistanlarını engelliyor",
+        "text": "Bu sayfadan dışarıda tutulanlar: {bots}.",
+        "fix": "robots.txt'te bu botlara izin verin. Yalnızca eğitim amaçlı botları engellemek bu seviyeyi etkilemez."
+      },
+      "answers_ok": {
+        "title": "Sayfa AI botlarına yanıt veriyor",
+        "text": "Test edilen asistanlar içeri alındı."
+      },
+      "answers_refused": {
+        "title": "Güvenlik duvarı bazı botları geri çevirdi",
+        "text": "Geri çevrilenler: {bots}. Gerçek botlar farklı karşılanabilir, bu yüzden seviyeyi tutmaz.",
+        "fix": "CDN veya güvenlik duvarınızın bu botlara izin verdiğini kontrol edin."
+      },
+      "answers_challenge": {
+        "title": "Botlar sayfa yerine güvenlik kontrolüyle karşılaşıyor",
+        "text": "Gerçek botlar farklı karşılanabilir, bu yüzden seviyeyi tutmaz.",
+        "fix": "CDN veya güvenlik duvarınızın AI asistanlarını güvenlik kontrolünden geçirdiğini kontrol edin."
+      },
+      "answers_unknown": {
+        "title": "Sayfanın AI botlarına nasıl yanıt verdiği test edilemedi"
+      },
+      "sitemap_ok": {
+        "title": "Sayfa site haritasında"
+      },
+      "sitemap_unlisted": {
+        "title": "Sayfa site haritasında yok",
+        "fix": "Bu sayfanın adresini site haritanıza ekleyin."
+      },
+      "sitemap_none": {
+        "title": "Sitenin site haritası yok",
+        "fix": "Bir sitemap.xml yayınlayın ve adresini robots.txt'e yazın."
+      },
+      "sitemap_unknown": {
+        "title": "Site haritasının tamamı okunamadı"
+      },
+      "index_ok": {
+        "title": "Sayfa aramalara açık"
+      },
+      "index_noindex": {
+        "title": "Sayfa aramalara kapalı",
+        "text": "Bir noindex kuralı arama motorlarından sayfayı dışarıda bırakmasını istiyor.",
+        "fix": "noindex kuralını sayfadan veya başlıklarından kaldırın."
+      },
+      "links_ok": {
+        "title": "Sayfada sitenin geri kalanına bağlantılar var",
+        "text": "Diğer sayfalara {count, plural, one {# bağlantı} other {# bağlantı}} var."
+      },
+      "links_few": {
+        "title": "Sitenin geri kalanına az bağlantı var",
+        "text": "Diğer sayfalara {count, plural, one {# bağlantı} other {# bağlantı}} var. Beş veya daha fazlasını hedefleyin.",
+        "fix": "Metinden veya menüden ilgili sayfalara bağlantı verin."
+      },
+      "links_none": {
+        "title": "Sitenin geri kalanına bağlantı yok",
+        "fix": "Ajanın buradan ilerleyebilmesi için gerçek adresleri olan bir menü veya bağlantılar ekleyin."
+      },
+      "key_ok": {
+        "title": "Ana sayfalar bağlantılı",
+        "text": "Sayfada ne sattığınıza ve kim olduğunuza bağlantı var."
+      },
+      "key_no_about": {
+        "title": "Hakkımızda sayfasına bağlantı yok",
+        "fix": "Kim olduğunuzu anlatan bir sayfaya bağlantı verin."
+      },
+      "key_no_offer": {
+        "title": "Ne sattığınıza bağlantı yok",
+        "fix": "Ürünlerinize, hizmetlerinize veya fiyatlarınıza bağlantı verin."
+      },
+      "key_none": {
+        "title": "Ana sayfalar bağlantılı değil",
+        "fix": "Ne sattığınıza ve kim olduğunuzu anlatan bir sayfaya bağlantı verin."
+      },
+      "text_ok": {
+        "title": "Ana metin JavaScript olmadan okunuyor"
+      },
+      "text_some": {
+        "title": "Ana metnin bir kısmı JavaScript istiyor",
+        "text": "Ana metnin %{percent} kadarı ({words} kelimeden {hidden} tanesi) yalnızca JavaScript çalışınca görünüyor.",
+        "fix": "Bu metni sayfanın HTML'ine koyun."
+      },
+      "text_hidden": {
+        "title": "Ana metnin fazlası JavaScript istiyor",
+        "text": "Ana metnin %{percent} kadarı ({words} kelimeden {hidden} tanesi) yalnızca JavaScript çalışınca görünüyor.",
+        "fix": "Ana içeriği sunucuda oluşturun ya da botlar için önceden oluşturun."
+      },
+      "text_unknown": {
+        "title": "Sayfanın JavaScript'li ve JavaScript'siz hâli karşılaştırılamadı"
+      },
+      "wall_ok": {
+        "title": "Metin bir duvarın arkasında değil"
+      },
+      "wall_part": {
+        "title": "Metnin bir kısmı duvarın arkasında",
+        "fix": "Ajanların ihtiyaç duyduğu bilgileri açık kısımda tutun."
+      },
+      "wall_full": {
+        "title": "Ana metin bir duvarın arkasında",
+        "text": "Oturum açmadan veya abone olmadan okunamıyor.",
+        "fix": "En az 150 kelimeyi açık bırakın ya da bu sayfadaki duvarı kaldırın."
+      },
+      "embeds_ok": {
+        "title": "İçerik görsel veya PDF içine kilitli değil"
+      },
+      "embeds_some": {
+        "title": "Bazı içerikler yalnızca bir görselde veya gömülü öğede",
+        "fix": "Yanına bir metin sürümü ekleyin."
+      },
+      "embeds_locked": {
+        "title": "Ana içerik bir görsel, PDF veya gömülü öğe içinde",
+        "fix": "İçeriği sayfaya metin veya tablo olarak koyun."
+      },
+      "fields_ok": {
+        "title": "Form alanlarının adı var",
+        "text": "{count, plural, one {# alan} other {# alan}} kontrol edildi."
+      },
+      "fields_some": {
+        "title": "Bazı form alanlarının adı yok",
+        "text": "Adı olmayan: {missing}/{count}.",
+        "fix": "Her alana görünür bir etiket ya da aria-label ekleyin."
+      },
+      "fields_many": {
+        "title": "Çok fazla form alanının adı yok",
+        "text": "Adı olmayan: {missing}/{count}. Ajan oraya ne yazacağını bilemez.",
+        "fix": "Her alana görünür bir etiket ya da aria-label ekleyin."
+      },
+      "fields_none": {
+        "title": "Bu sayfada form yok"
+      },
+      "names_ok": {
+        "title": "Düğme ve bağlantıların adı var",
+        "text": "{count, plural, one {# düğme veya bağlantı} other {# düğme ve bağlantı}} kontrol edildi."
+      },
+      "names_some": {
+        "title": "Bazı düğme veya bağlantıların adı yok",
+        "text": "Adı olmayan: {missing}/{count}.",
+        "fix": "Simge düğmelerine aria-label, bağlantılı görsellere alt metin ekleyin."
+      },
+      "names_many": {
+        "title": "Çok fazla düğme ve bağlantının adı yok",
+        "text": "Adı olmayan: {missing}/{count}.",
+        "fix": "Simge düğmelerine aria-label, bağlantılı görsellere alt metin ekleyin."
+      },
+      "names_none": {
+        "title": "Bu sayfada düğme veya bağlantı yok"
+      },
+      "step_ok": {
+        "title": "Sonraki adım gerçek bir düğme veya bağlantı",
+        "text": "Bulunan: “{label}”."
+      },
+      "step_none": {
+        "title": "Net bir sonraki adım bulunamadı",
+        "fix": "Kaydolmak, teklif istemek, randevu almak veya satın almak için bir bağlantı ya da düğme ekleyin."
+      },
+      "step_script": {
+        "title": "Sonraki adım yalnızca bir betikle çalışıyor",
+        "text": "“{label}” gerçek bir düğme ya da adresi olan bir bağlantı değil.",
+        "fix": "Bunu bir düğme ya da adresi olan bir bağlantı yapın."
+      },
+      "contact_ok": {
+        "title": "İletişim yolu var"
+      },
+      "contact_none": {
+        "title": "İletişim yolu bulunamadı",
+        "fix": "Bir iletişim sayfasına bağlantı verin ya da bir e-posta adresi veya telefon numarası gösterin."
+      },
+      "price_ok": {
+        "title": "Fiyat okunuyor",
+        "text": "Bulunan: {value}."
+      },
+      "price_script": {
+        "title": "Fiyat JavaScript istiyor",
+        "fix": "Fiyatı ve para birimini sayfanın HTML'ine veya ürün verisine koyun."
+      },
+      "price_none": {
+        "title": "Fiyat bulunamadı",
+        "fix": "Fiyatı para birimiyle gösterin ve ikisini de ürün verisine ekleyin."
+      },
+      "stock_ok": {
+        "title": "Stok durumu okunuyor"
+      },
+      "stock_script": {
+        "title": "Stok durumu JavaScript istiyor",
+        "fix": "Stok durumunu sayfanın HTML'ine veya ürün verisine koyun."
+      },
+      "stock_none": {
+        "title": "Stok durumu bulunamadı",
+        "fix": "Ürünün stokta olup olmadığını yazın ve ürün verisine ekleyin."
+      },
+      "delivery_ok": {
+        "title": "Teslimat bilgisi okunuyor"
+      },
+      "delivery_none": {
+        "title": "Teslimat bilgisi bulunamadı",
+        "fix": "Teslimat süresini ve ücretini yazın ya da teslimat sayfanıza bağlantı verin."
+      },
+      "returns_ok": {
+        "title": "İade koşulları okunuyor"
+      },
+      "returns_none": {
+        "title": "İade koşulları bulunamadı",
+        "fix": "İade süresini sayfaya yazın ya da iade koşullarına bağlantı verin."
+      },
+      "buy_ok": {
+        "title": "Satın alma yolu açık",
+        "text": "“{label}” gerçek bir düğme veya bağlantı."
+      },
+      "buy_script": {
+        "title": "Satın alma düğmesi yalnızca bir betikle çalışıyor",
+        "text": "“{label}” gerçek bir düğme ya da adresi olan bir bağlantı değil.",
+        "fix": "Bunu bir düğme ya da adresi olan bir bağlantı yapın."
+      },
+      "buy_account": {
+        "title": "Satın almak için önce hesap gerekiyor",
+        "text": "“{label}” bir oturum açma sayfasına götürüyor.",
+        "fix": "Müşterilerin üye olmadan satın almasına izin verin."
+      },
+      "buy_none": {
+        "title": "Satın alma düğmesi bulunamadı",
+        "fix": "Ürün sayfasına “Sepete ekle” veya “Hemen al” düğmesi ekleyin."
+      },
+      "buy_unknown": {
+        "title": "Satın alma düğmesi kontrol edilemedi"
+      }
+    },
+    "notChecked": "Bu sayfada {count, plural, one {# kural} other {# kural}} kontrol edilemedi"
+  },
   "auditRubric": {
     "categories": {
       "structure": {

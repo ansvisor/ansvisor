@@ -11436,6 +11436,286 @@
       "modified_only_on_change": "Change dateModified only when the main text changes, not on every publish or rebuild."
     }
   },
+  "auditReadiness": {
+    "title": "Agent readiness",
+    "info": "How far AI agents acting for your customers can get from this page. Reaching a level needs every level below it. It doesn't change the audit score.",
+    "level": "Level {level} of {of}",
+    "none": "None yet",
+    "done": "{count, plural, one {# check done} other {# checks done}}",
+    "toFix": "{count, plural, other {# to fix}}",
+    "na": "Doesn't apply",
+    "goal": "{count, plural, one {Fix # thing to reach {level}} other {Fix # things to reach {level}}}",
+    "see": "See",
+    "notSold": "No products for sale were found on this site, so this level is skipped.",
+    "noProductPage": "No product page could be read, so this level is skipped.",
+    "productPage": "Checked on {url}",
+    "levels": {
+      "reachable": {
+        "name": "Reachable",
+        "hint": "AI bots aren't turned away"
+      },
+      "findable": {
+        "name": "Findable",
+        "hint": "The sitemap and links lead to the page"
+      },
+      "readable": {
+        "name": "Readable",
+        "hint": "The main text reads without JavaScript"
+      },
+      "usable": {
+        "name": "Usable",
+        "hint": "Forms, buttons and contact paths are clear"
+      },
+      "buyable": {
+        "name": "Buyable",
+        "hint": "Price, stock, delivery, returns and the buy button are readable"
+      }
+    },
+    "summary": {
+      "0": "AI agents can't reach this page.",
+      "1": "AI agents can reach the page but can't easily find it.",
+      "2": "AI agents can reach and find the page but can't read enough of it.",
+      "3": "AI agents can read the page but can't easily use its forms and buttons.",
+      "4": "AI agents can use the page but can't see everything they need to buy.",
+      "5": "AI agents can get from this page all the way to buying.",
+      "all": "AI agents complete every level that applies to this site."
+    },
+    "codes": {
+      "robots_ok": {
+        "title": "robots.txt lets AI assistants in",
+        "text": "{bots} can get in."
+      },
+      "robots_none": {
+        "title": "Nothing keeps AI assistants out",
+        "text": "No robots.txt was found, so every bot may read the page."
+      },
+      "robots_blocked": {
+        "title": "robots.txt keeps AI assistants out",
+        "text": "Kept out of this page: {bots}.",
+        "fix": "Let these bots in with robots.txt. Blocking training-only bots doesn't affect this level."
+      },
+      "answers_ok": {
+        "title": "The page answers AI bots",
+        "text": "The assistants tested were let in."
+      },
+      "answers_refused": {
+        "title": "The firewall turned some bots away",
+        "text": "Turned away: {bots}. The real bots may be treated differently, so this doesn't hold the level.",
+        "fix": "Check that your CDN or firewall lets these bots in."
+      },
+      "answers_challenge": {
+        "title": "Bots get a security check instead of the page",
+        "text": "The real bots may be treated differently, so this doesn't hold the level.",
+        "fix": "Check that your CDN or firewall lets AI assistants past its security check."
+      },
+      "answers_unknown": {
+        "title": "Couldn't test how the page answers AI bots"
+      },
+      "sitemap_ok": {
+        "title": "The page is in the sitemap"
+      },
+      "sitemap_unlisted": {
+        "title": "The page isn't in the sitemap",
+        "fix": "Add this page's address to your sitemap."
+      },
+      "sitemap_none": {
+        "title": "The site has no sitemap",
+        "fix": "Publish a sitemap.xml and name it in robots.txt."
+      },
+      "sitemap_unknown": {
+        "title": "Couldn't read the whole sitemap"
+      },
+      "index_ok": {
+        "title": "The page is open to search"
+      },
+      "index_noindex": {
+        "title": "The page is closed to search",
+        "text": "A noindex rule asks search engines to leave it out.",
+        "fix": "Remove the noindex rule from the page or its headers."
+      },
+      "links_ok": {
+        "title": "The page links to the rest of the site",
+        "text": "{count, plural, one {# link} other {# links}} to other pages."
+      },
+      "links_few": {
+        "title": "Few links to the rest of the site",
+        "text": "{count, plural, one {# link} other {# links}} to other pages. Aim for five or more.",
+        "fix": "Link to related pages from the text or the menu."
+      },
+      "links_none": {
+        "title": "No links to the rest of the site",
+        "fix": "Add a menu or links with real addresses, so an agent can move on from here."
+      },
+      "key_ok": {
+        "title": "Key pages are linked",
+        "text": "The page links to what you sell and to who you are."
+      },
+      "key_no_about": {
+        "title": "No link to an About page",
+        "fix": "Link to a page that says who you are."
+      },
+      "key_no_offer": {
+        "title": "No link to what you sell",
+        "fix": "Link to your products, services or pricing."
+      },
+      "key_none": {
+        "title": "Key pages aren't linked",
+        "fix": "Link to what you sell and to a page that says who you are."
+      },
+      "text_ok": {
+        "title": "The main text reads without JavaScript"
+      },
+      "text_some": {
+        "title": "Some of the main text needs JavaScript",
+        "text": "{percent}% of the main text ({hidden} of {words} words) appears only after JavaScript runs.",
+        "fix": "Put that text in the page's HTML."
+      },
+      "text_hidden": {
+        "title": "Too much of the main text needs JavaScript",
+        "text": "{percent}% of the main text ({hidden} of {words} words) appears only after JavaScript runs.",
+        "fix": "Render the main content on the server, or prerender it for bots."
+      },
+      "text_unknown": {
+        "title": "Couldn't compare the page with and without JavaScript"
+      },
+      "wall_ok": {
+        "title": "The text isn't behind a wall"
+      },
+      "wall_part": {
+        "title": "Part of the text is behind a wall",
+        "fix": "Keep what agents need in the open part."
+      },
+      "wall_full": {
+        "title": "The main text is behind a wall",
+        "text": "It can't be read without signing in or subscribing.",
+        "fix": "Leave at least 150 words open, or take the wall off this page."
+      },
+      "embeds_ok": {
+        "title": "Content isn't locked in images or PDFs"
+      },
+      "embeds_some": {
+        "title": "Some content is only in an image or embed",
+        "fix": "Add a text version beside it."
+      },
+      "embeds_locked": {
+        "title": "The main content is in an image, PDF or embed",
+        "fix": "Put the content on the page as text or tables."
+      },
+      "fields_ok": {
+        "title": "Form fields have names",
+        "text": "{count, plural, one {# field} other {# fields}} checked."
+      },
+      "fields_some": {
+        "title": "Some form fields have no name",
+        "text": "Without a name: {missing} of {count}.",
+        "fix": "Give every field a visible label or an aria-label."
+      },
+      "fields_many": {
+        "title": "Too many form fields have no name",
+        "text": "Without a name: {missing} of {count}. An agent can't tell what to type there.",
+        "fix": "Give every field a visible label or an aria-label."
+      },
+      "fields_none": {
+        "title": "No form on this page"
+      },
+      "names_ok": {
+        "title": "Buttons and links have names",
+        "text": "{count, plural, one {# button or link} other {# buttons and links}} checked."
+      },
+      "names_some": {
+        "title": "Some buttons or links have no name",
+        "text": "Without a name: {missing} of {count}.",
+        "fix": "Add an aria-label to icon buttons and alt text to linked images."
+      },
+      "names_many": {
+        "title": "Too many buttons and links have no name",
+        "text": "Without a name: {missing} of {count}.",
+        "fix": "Add an aria-label to icon buttons and alt text to linked images."
+      },
+      "names_none": {
+        "title": "No buttons or links on this page"
+      },
+      "step_ok": {
+        "title": "The next step is a real button or link",
+        "text": "Found: “{label}”."
+      },
+      "step_none": {
+        "title": "No clear next step found",
+        "fix": "Add a link or button to sign up, ask for a quote, book or buy."
+      },
+      "step_script": {
+        "title": "The next step only works with a script",
+        "text": "“{label}” isn't a real button or a link with an address.",
+        "fix": "Make it a button, or a link with an address."
+      },
+      "contact_ok": {
+        "title": "There is a way to get in touch"
+      },
+      "contact_none": {
+        "title": "No way to get in touch found",
+        "fix": "Link to a contact page, or show an e-mail address or phone number."
+      },
+      "price_ok": {
+        "title": "The price is readable",
+        "text": "Found: {value}."
+      },
+      "price_script": {
+        "title": "The price needs JavaScript",
+        "fix": "Put the price and currency in the page's HTML or its product data."
+      },
+      "price_none": {
+        "title": "No price found",
+        "fix": "Show the price with its currency, and add both to the product data."
+      },
+      "stock_ok": {
+        "title": "Availability is readable"
+      },
+      "stock_script": {
+        "title": "Availability needs JavaScript",
+        "fix": "Put the stock status in the page's HTML or its product data."
+      },
+      "stock_none": {
+        "title": "No availability found",
+        "fix": "Say whether the product is in stock, and add it to the product data."
+      },
+      "delivery_ok": {
+        "title": "Delivery is readable"
+      },
+      "delivery_none": {
+        "title": "No delivery information found",
+        "fix": "State delivery times and costs, or link to your delivery page."
+      },
+      "returns_ok": {
+        "title": "Returns are readable"
+      },
+      "returns_none": {
+        "title": "No return policy found",
+        "fix": "State the return period on the page, or link to the return policy."
+      },
+      "buy_ok": {
+        "title": "The way to buy is open",
+        "text": "“{label}” is a real button or link."
+      },
+      "buy_script": {
+        "title": "The buy button only works with a script",
+        "text": "“{label}” isn't a real button or a link with an address.",
+        "fix": "Make it a button, or a link with an address."
+      },
+      "buy_account": {
+        "title": "Buying needs an account first",
+        "text": "“{label}” leads to a sign-in page.",
+        "fix": "Let people buy as a guest."
+      },
+      "buy_none": {
+        "title": "No buy button found",
+        "fix": "Add an “Add to cart” or “Buy now” button to the product page."
+      },
+      "buy_unknown": {
+        "title": "Couldn't check the buy button"
+      }
+    },
+    "notChecked": "{count, plural, one {# rule} other {# rules}} couldn't be checked on this page"
+  },
   "auditRubric": {
     "categories": {
       "structure": {

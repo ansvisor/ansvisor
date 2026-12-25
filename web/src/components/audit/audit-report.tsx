@@ -28,6 +28,7 @@ import {
   type ReadingEvidence,
 } from '@/lib/audit/reading-evidence';
 import { scoreRange, type ScoreRange } from '@/lib/audit/score-range';
+import { AgentReadinessCard } from './agent-readiness';
 import { AUTHORITY_SIGNAL, AuthoritySources } from './authority-sources';
 import { BOT_ACCESS_SIGNAL, BotAccess } from './bot-access';
 import {
@@ -470,7 +471,7 @@ export function AuditReport({
   afterHeadline,
 }: {
   audit: AuditResult;
-  /** Shown right under the score card: the page's Target prompts. */
+  /** Shown under the score card and the agent readiness level: the page's Target prompts. */
   afterHeadline?: ReactNode;
   /** Mark fixed on a Google eligibility check: the page read again (none: no button). */
   recheckGoogle?: GoogleRecheck;
@@ -591,6 +592,11 @@ export function AuditReport({
           </div>
         </CardContent>
       </Card>
+
+      {/* How far an AI agent gets from the page: its own card, never in the score (#3832). */}
+      {audit.agentReadiness && (
+        <AgentReadinessCard key={audit.id} readiness={audit.agentReadiness} />
+      )}
 
       {afterHeadline}
 
