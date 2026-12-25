@@ -1,0 +1,89 @@
+{%- comment -%}
+  Ansvisor product data (app embed, #3811). Turned on in the theme editor
+  (Theme settings › App embeds). On a product page it adds the product's
+  structured data (schema.org Product) to the page's head, read live from
+  the product: name, image, description, brand (the vendor), SKU, GTIN,
+  the selected or first available variant's price and availability, and
+  its rating when the store keeps Shopify's standard review metafields
+  (reviews.rating, reviews.rating_count). Nothing is written to the store:
+  turning the embed off removes it.
+
+  Each optional field comes before the required ones with its own comma,
+  so the JSON is valid whichever fields a product has
+  (server/src/lib/shopify/theme-extension.test.js checks both ends).
+{%- endcomment -%}
+{%- if request.page_type == 'product' and product and block.settings.product_data -%}
+  {%- liquid
+    assign variant = product.selected_or_first_available_variant
+    assign rating = product.metafields.reviews.rating.value
+    assign rating_count = product.metafields.reviews.rating_count.value | default: 0
+    assign gtin = variant.barcode | strip | remove: ' '
+    assign gtin_size = gtin | size
+    assign gtin_rest = gtin | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+    assign gtin_ok = false
+    if gtin_rest == blank
+      if gtin_size == 8 or gtin_size == 12 or gtin_size == 13 or gtin_size == 14
+        assign gtin_ok = true
+      endif
+    endif
+    assign product_url = shop.url | append: product.url
+    assign offer_url = shop.url | append: variant.url
+  -%}
+  <script type="application/ld+json" data-ansvisor="product">
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      {%- if product.featured_image %}
+      "image": {{ product.featured_image | image_url: width: 1200 | prepend: 'https:' | json }},
+      {%- endif %}
+      {%- if product.description != blank %}
+      "description": {{ product.description | strip_html | strip_newlines | truncate: 5000 | json }},
+      {%- endif %}
+      {%- if product.vendor != blank %}
+      "brand": { "@type": "Brand", "name": {{ product.vendor | json }} },
+      {%- endif %}
+      {%- if variant.sku != blank %}
+      "sku": {{ variant.sku | json }},
+      {%- endif %}
+      {%- if gtin_ok %}
+      "gtin": {{ gtin | json }},
+      {%- endif %}
+      {%- if rating and rating_count > 0 %}
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": {{ rating.rating | json }},
+        "bestRating": {{ rating.scale_max | json }},
+        "worstRating": {{ rating.scale_min | json }},
+        "ratingCount": {{ rating_count | json }}
+      },
+      {%- endif %}
+      "@id": {{ product_url | append: '#product' | json }},
+      "name": {{ product.title | json }},
+      "url": {{ product_url | json }},
+      "offers": {
+        "@type": "Offer",
+        "url": {{ offer_url | json }},
+        "price": {{ variant.price | divided_by: 100.0 | json }},
+        "priceCurrency": {{ cart.currency.iso_code | json }},
+        "itemCondition": "https://schema.org/NewCondition",
+        "availability": {% if variant.available %}"https://schema.org/InStock"{% else %}"https://schema.org/OutOfStock"{% endif %}
+      }
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:embed.name",
+  "target": "head",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "product_data",
+      "label": "t:embed.settings.product_data.label",
+      "info": "t:embed.settings.product_data.info",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

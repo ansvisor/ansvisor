@@ -41,6 +41,7 @@ import {
 } from '@/lib/catalog-client';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { ShopifyConnectForm, StoreSignInForm } from './catalog-store-form';
+import { ShopifyFaqPanel } from './shopify-faq-panel';
 
 /** How the person came back from approving Shopify (#1266): the API's ?shopify= on the address. */
 const SHOPIFY_RESULTS = new Set([
@@ -124,6 +125,8 @@ export function CatalogSourcesCard({
     at: Date;
   } | null>(null);
   const [url, setUrl] = useState('');
+  // The Shopify store whose product FAQ (#3811) is open, by its source id.
+  const [faqOpen, setFaqOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   // The stores the API can connect; null until read, or when it can't be.
@@ -546,6 +549,22 @@ export function CatalogSourcesCard({
                             </>
                           )}
                         </p>
+                      )}
+                      {source.kind === 'shopify' && activeBrandId && (
+                        <div className="space-y-2">
+                          <Button
+                            size="sm"
+                            variant="link"
+                            className="h-auto p-0 text-xs"
+                            onClick={() => setFaqOpen(faqOpen === source.id ? null : source.id)}
+                            aria-expanded={faqOpen === source.id}
+                          >
+                            {t('shopifyFaq.open')}
+                          </Button>
+                          {faqOpen === source.id && (
+                            <ShopifyFaqPanel brandId={activeBrandId} canManage={canManage} />
+                          )}
+                        </div>
                       )}
                       {signingIn === source.id && connectorOf(source.kind)?.oauth && (
                         <ShopifyConnectForm
