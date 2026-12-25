@@ -26,6 +26,8 @@ export function publicToolMetadata(
   { title, description }: { title: string; description: string },
 ): Metadata {
   const url = publicToolPath(slug, locale);
+  // A page's own openGraph drops the app's image; the logo is a plain file.
+  const images = ['/ansvisor-logo.png'];
   return {
     title,
     description,
@@ -36,8 +38,8 @@ export function publicToolMetadata(
         'x-default': publicToolPath(slug, DEFAULT_LOCALE),
       },
     },
-    openGraph: { title, description, url, siteName: 'Ansvisor', type: 'website' },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title, description, url, siteName: 'Ansvisor', type: 'website', images },
+    twitter: { card: 'summary', title, description, images },
     robots: { index: true, follow: true },
   };
 }

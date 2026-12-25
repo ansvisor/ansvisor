@@ -92,6 +92,8 @@ describe('/tools/robots-txt-builder', () => {
       );
       box.dispatchEvent(new Event('input', { bubbles: true }));
     });
+    // Left to right in Arabic too.
+    expect(box.dir).toBe('ltr');
     expect(output()).toContain('Disallow: /secret-area/');
     expect(output()).toMatch(/User-agent: GPTBot\nDisallow: \/\n/);
     expect(fetchSpy).not.toHaveBeenCalled();
