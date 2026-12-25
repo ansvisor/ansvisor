@@ -30481,5 +30481,82 @@
         "text": "Een toegelaten bot mag je pagina's lezen. Of een AI-antwoord ze gebruikt, bepaalt de AI."
       }
     }
+  },
+  "readinessTool": {
+    "title": "Is je site klaar voor AI-agents?",
+    "metaDescription": "Vul je domein in en zie hoe ver AI-agents op je site komen en welke drie dingen je eerst moet oplossen. Gratis, geen account nodig.",
+    "subtitle": "Zie hoe ver AI-agents op je site komen en welke drie dingen je eerst moet oplossen.",
+    "field": "Je domein",
+    "placeholder": "jouwdomein.nl",
+    "check": "Controleren",
+    "note": "Gratis, geen account nodig. Alleen openbare pagina's worden gelezen.",
+    "invalid": "Vul het adres van een openbare website in, zoals jouwdomein.nl.",
+    "five": {
+      "title": "De vijf niveaus",
+      "text": "Elk niveau heeft alle niveaus eronder nodig."
+    },
+    "reading": {
+      "title": "{domain} wordt gelezen…",
+      "text": "De homepage en maximaal drie andere pagina's. Dit kan tot 30 seconden duren."
+    },
+    "checked": "Gecontroleerd in de afgelopen 24 uur",
+    "fixFirst": "Los dit eerst op",
+    "improve": "De moeite waard om te verbeteren",
+    "more": "Meer om te bekijken op deze pagina's: {count}",
+    "onPage": "Op {page}",
+    "pages": "Gelezen pagina's: {pages}",
+    "nothing": {
+      "title": "Niets op te lossen",
+      "text": "De gelezen pagina's zijn door elke controle gekomen."
+    },
+    "textNone": {
+      "title": "Je homepage is bijna leeg zonder JavaScript",
+      "text": "De meeste AI-bots voeren geen JavaScript uit en zien dus weinig of geen tekst.",
+      "fix": "Zet de hoofdtekst in de HTML van de pagina: render die op de server of prerender die voor bots."
+    },
+    "cta": {
+      "title": "Noemen AI-antwoorden je merk?",
+      "text": "Zie waar ChatGPT, Gemini en Google AI jou noemen en waar ze anderen noemen.",
+      "button": "Volg mijn merk"
+    },
+    "limit": {
+      "title": "Je hebt de limiet voorlopig bereikt",
+      "text": "Je kunt 5 sites per uur controleren. Probeer het over {minutes} min. opnieuw."
+    },
+    "daily": {
+      "title": "De gratis controles van vandaag zijn op",
+      "text": "Probeer het morgen opnieuw."
+    },
+    "busy": {
+      "title": "Er worden nu andere sites gelezen",
+      "text": "Probeer het over een minuut opnieuw."
+    },
+    "error": {
+      "title": "Er ging iets mis",
+      "text": "De controle is niet afgerond. Probeer het over een paar minuten opnieuw."
+    },
+    "moved": {
+      "title": "Dit adres leidt naar een andere site",
+      "text": "Het stuurt bezoekers naar {domain}. Controleer die site."
+    },
+    "unreadable": {
+      "title": "We konden deze site niet lezen",
+      "again": "Een site wordt één keer per dag gelezen. Over 24 uur kun je hem opnieuw controleren.",
+      "turned_away": "De site weigerde onze lezer. AI-agents kunnen hetzelfde probleem hebben. Controleer of je firewall of CDN AnsvisorBot toelaat.",
+      "timeout": "De site antwoordde niet op tijd. AI-agents haken dan mogelijk ook af.",
+      "robots": "De robots.txt houdt onze lezer, AnsvisorBot, buiten. Mogelijk worden AI-assistenten ook buitengehouden.",
+      "not_a_page": "Het adres opent geen webpagina die we kunnen lezen.",
+      "error_page": "De site gaf een fout in plaats van de homepage.",
+      "unreachable": "De site antwoordde niet. Controleer het adres op typefouten."
+    },
+    "summary": {
+      "0": "AI-agents kunnen je site niet bereiken.",
+      "1": "AI-agents kunnen je site bereiken, maar de pagina's niet makkelijk vinden.",
+      "2": "AI-agents kunnen je site bereiken en vinden, maar er niet genoeg van lezen.",
+      "3": "AI-agents kunnen je site lezen, maar de formulieren en knoppen niet makkelijk gebruiken.",
+      "4": "AI-agents kunnen je site gebruiken, maar zien niet alles wat ze nodig hebben om te kopen.",
+      "5": "AI-agents kunnen op je site helemaal tot de aankoop komen.",
+      "all": "AI-agents halen elk niveau dat voor je site geldt."
+    }
   }
 }

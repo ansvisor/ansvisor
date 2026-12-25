@@ -30479,5 +30479,82 @@
         "text": "Un bot permitido puede leer tus páginas. Que una respuesta de IA las use depende de la IA."
       }
     }
+  },
+  "readinessTool": {
+    "title": "¿Está tu sitio listo para los agentes de IA?",
+    "metaDescription": "Escribe tu dominio y descubre hasta dónde llegan los agentes de IA en tu sitio y las tres primeras cosas que corregir. Gratis y sin cuenta.",
+    "subtitle": "Descubre hasta dónde llegan los agentes de IA en tu sitio y las tres primeras cosas que corregir.",
+    "field": "Tu dominio",
+    "placeholder": "tudominio.com",
+    "check": "Comprobar",
+    "note": "Gratis, sin cuenta. Solo se leen páginas públicas.",
+    "invalid": "Escribe la dirección de un sitio web público, como tudominio.com.",
+    "five": {
+      "title": "Los cinco niveles",
+      "text": "Cada nivel necesita todos los anteriores."
+    },
+    "reading": {
+      "title": "Leyendo {domain}…",
+      "text": "La página de inicio y hasta tres más. Puede tardar hasta 30 segundos."
+    },
+    "checked": "Comprobado en las últimas 24 horas",
+    "fixFirst": "Corrige esto primero",
+    "improve": "Vale la pena mejorar",
+    "more": "Más cosas que revisar en estas páginas: {count}",
+    "onPage": "En {page}",
+    "pages": "Páginas leídas: {pages}",
+    "nothing": {
+      "title": "Nada que corregir",
+      "text": "Las páginas leídas han superado todas las comprobaciones."
+    },
+    "textNone": {
+      "title": "Tu página de inicio está casi vacía sin JavaScript",
+      "text": "La mayoría de los bots de IA no ejecutan JavaScript, así que ven poco texto o ninguno.",
+      "fix": "Pon el texto principal en el HTML de la página: genéralo en el servidor o prerrenderízalo para los bots."
+    },
+    "cta": {
+      "title": "¿Mencionan tu marca las respuestas de IA?",
+      "text": "Descubre dónde te nombran ChatGPT, Gemini y Google AI, y dónde nombran a otros.",
+      "button": "Seguir mi marca"
+    },
+    "limit": {
+      "title": "Has llegado al límite por ahora",
+      "text": "Puedes comprobar 5 sitios por hora. Vuelve a intentarlo en {minutes} min."
+    },
+    "daily": {
+      "title": "Se han agotado las comprobaciones gratis de hoy",
+      "text": "Vuelve a intentarlo mañana."
+    },
+    "busy": {
+      "title": "Ahora mismo se están leyendo otros sitios",
+      "text": "Vuelve a intentarlo en un minuto."
+    },
+    "error": {
+      "title": "Algo ha salido mal",
+      "text": "La comprobación no ha terminado. Vuelve a intentarlo en unos minutos."
+    },
+    "moved": {
+      "title": "Esta dirección lleva a otro sitio",
+      "text": "Envía a los visitantes a {domain}. Comprueba ese sitio en su lugar."
+    },
+    "unreadable": {
+      "title": "No hemos podido leer este sitio",
+      "again": "Cada sitio se lee una vez al día, así que podrás comprobarlo de nuevo en 24 horas.",
+      "turned_away": "Ha rechazado a nuestro lector. A los agentes de IA les puede pasar lo mismo. Comprueba que tu firewall o CDN deje entrar a AnsvisorBot.",
+      "timeout": "No ha respondido a tiempo. Puede que los agentes de IA también desistan.",
+      "robots": "Su robots.txt no deja entrar a nuestro lector, AnsvisorBot. Puede que los asistentes de IA tampoco puedan entrar.",
+      "not_a_page": "La dirección no abre una página web que podamos leer.",
+      "error_page": "El sitio ha respondido con un error en lugar de su página de inicio.",
+      "unreachable": "El sitio no ha respondido. Comprueba que la dirección esté bien escrita."
+    },
+    "summary": {
+      "0": "Los agentes de IA no pueden llegar a tu sitio.",
+      "1": "Los agentes de IA pueden llegar a tu sitio, pero no encontrar fácilmente sus páginas.",
+      "2": "Los agentes de IA pueden llegar a tu sitio y encontrarlo, pero no leer lo suficiente.",
+      "3": "Los agentes de IA pueden leer tu sitio, pero no usar fácilmente sus formularios y botones.",
+      "4": "Los agentes de IA pueden usar tu sitio, pero no ven todo lo que necesitan para comprar.",
+      "5": "Los agentes de IA pueden llegar hasta la compra en tu sitio.",
+      "all": "Los agentes de IA completan todos los niveles que se aplican a tu sitio."
+    }
   }
 }

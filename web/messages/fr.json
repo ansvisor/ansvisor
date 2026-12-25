@@ -30485,5 +30485,82 @@
         "text": "Un bot autorisé peut lire vos pages. C’est l’IA qui décide de les utiliser ou non dans une réponse."
       }
     }
+  },
+  "readinessTool": {
+    "title": "Votre site est-il prêt pour les agents IA ?",
+    "metaDescription": "Saisissez votre domaine pour voir jusqu'où vont les agents IA sur votre site et les trois premières choses à corriger. Gratuit, sans compte.",
+    "subtitle": "Voyez jusqu'où vont les agents IA sur votre site et les trois premières choses à corriger.",
+    "field": "Votre domaine",
+    "placeholder": "votredomaine.fr",
+    "check": "Vérifier",
+    "note": "Gratuit, sans compte. Seules les pages publiques sont lues.",
+    "invalid": "Saisissez l'adresse d'un site web public, par exemple votredomaine.fr.",
+    "five": {
+      "title": "Les cinq niveaux",
+      "text": "Chaque niveau demande tous les niveaux précédents."
+    },
+    "reading": {
+      "title": "Lecture de {domain}…",
+      "text": "La page d'accueil et jusqu'à trois autres pages. Cela peut prendre jusqu'à 30 secondes."
+    },
+    "checked": "Vérifié au cours des dernières 24 heures",
+    "fixFirst": "À corriger en premier",
+    "improve": "À améliorer",
+    "more": "Autres points à voir sur ces pages : {count}",
+    "onPage": "Sur {page}",
+    "pages": "Pages lues : {pages}",
+    "nothing": {
+      "title": "Rien à corriger",
+      "text": "Les pages lues ont réussi toutes les vérifications."
+    },
+    "textNone": {
+      "title": "Votre page d'accueil est presque vide sans JavaScript",
+      "text": "La plupart des bots d'IA n'exécutent pas JavaScript et voient donc peu de texte, voire aucun.",
+      "fix": "Placez le texte principal dans le HTML de la page : générez-le côté serveur ou prégénérez-le pour les bots."
+    },
+    "cta": {
+      "title": "Les réponses d'IA citent-elles votre marque ?",
+      "text": "Voyez où ChatGPT, Gemini et Google AI vous nomment, et où ils en nomment d'autres.",
+      "button": "Suivre ma marque"
+    },
+    "limit": {
+      "title": "Vous avez atteint la limite pour le moment",
+      "text": "Vous pouvez vérifier 5 sites par heure. Réessayez dans {minutes} min."
+    },
+    "daily": {
+      "title": "Les vérifications gratuites du jour sont épuisées",
+      "text": "Réessayez demain."
+    },
+    "busy": {
+      "title": "D'autres sites sont en cours de lecture",
+      "text": "Réessayez dans une minute."
+    },
+    "error": {
+      "title": "Un problème est survenu",
+      "text": "La vérification n'a pas abouti. Réessayez dans quelques minutes."
+    },
+    "moved": {
+      "title": "Cette adresse mène à un autre site",
+      "text": "Elle envoie les visiteurs vers {domain}. Vérifiez plutôt ce site."
+    },
+    "unreadable": {
+      "title": "Nous n'avons pas pu lire ce site",
+      "again": "Un site est lu une fois par jour. Vous pourrez le vérifier à nouveau dans 24 heures.",
+      "turned_away": "Il a refusé notre lecteur. Les agents IA peuvent rencontrer le même problème. Vérifiez que votre pare-feu ou votre CDN laisse entrer AnsvisorBot.",
+      "timeout": "Il n'a pas répondu à temps. Les agents IA risquent d'abandonner aussi.",
+      "robots": "Son robots.txt interdit l'accès à notre lecteur, AnsvisorBot. Les assistants IA sont peut-être bloqués aussi.",
+      "not_a_page": "L'adresse n'ouvre pas de page web que nous pouvons lire.",
+      "error_page": "Le site a renvoyé une erreur à la place de sa page d'accueil.",
+      "unreachable": "Le site n'a pas répondu. Vérifiez que l'adresse est bien écrite."
+    },
+    "summary": {
+      "0": "Les agents IA ne peuvent pas atteindre votre site.",
+      "1": "Les agents IA peuvent atteindre votre site, mais ne trouvent pas facilement ses pages.",
+      "2": "Les agents IA peuvent atteindre et trouver votre site, mais ne peuvent pas en lire assez.",
+      "3": "Les agents IA peuvent lire votre site, mais utilisent difficilement ses formulaires et ses boutons.",
+      "4": "Les agents IA peuvent utiliser votre site, mais ne voient pas tout ce qu'il faut pour acheter.",
+      "5": "Les agents IA peuvent aller jusqu'à l'achat sur votre site.",
+      "all": "Les agents IA valident tous les niveaux qui s'appliquent à votre site."
+    }
   }
 }

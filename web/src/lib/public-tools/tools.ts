@@ -33,6 +33,7 @@ export interface PublicTool {
 
 export const PUBLIC_TOOLS = [
   { slug: 'robots-txt-builder', reaches: 'nothing' },
+  { slug: 'agent-readiness', reaches: 'public-api' },
 ] as const satisfies readonly PublicTool[];
 
 export type PublicToolSlug = (typeof PUBLIC_TOOLS)[number]['slug'];

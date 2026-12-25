@@ -16,6 +16,14 @@ const TOOLS = path.join(SRC, 'app/[locale]/tools');
 /** The checkbox, and the "copied" message: neither sends anything. */
 const packages = [/^@radix-ui\/react-checkbox$/, /^sonner$/];
 
+/**
+ * The one thing kept in the visitor's browser: the site they checked, when
+ * they press Track my brand, for setup to fill in (#3833).
+ */
+const KEEPS: Record<string, string[]> = {
+  'agent-readiness': ['lib/public-tools/checked-site.ts'],
+};
+
 const filesUnder = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? filesUnder(path.join(dir, e.name)) : [path.join(dir, e.name)],
@@ -28,7 +36,8 @@ describe('the free public tools stay apart from accounts and data', () => {
     const entries = code(path.join(TOOLS, slug));
     const { files, problems } = problemsFrom(entries, {
       packages,
-      publicApi: (reaches as string) === 'public-api',
+      publicApi: reaches === 'public-api',
+      keeps: KEEPS[slug],
     });
     expect(problems).toEqual([]);
     // It did follow the imports, down to the shared page.

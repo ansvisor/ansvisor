@@ -30485,5 +30485,82 @@
         "text": "Ein zugelassener Bot darf Ihre Seiten lesen. Ob eine KI-Antwort sie verwendet, entscheidet die KI."
       }
     }
+  },
+  "readinessTool": {
+    "title": "Ist Ihre Website bereit für KI-Agenten?",
+    "metaDescription": "Geben Sie Ihre Domain ein und sehen Sie, wie weit KI-Agenten auf Ihrer Website kommen und welche drei Dinge Sie zuerst beheben sollten. Kostenlos, ohne Konto.",
+    "subtitle": "Sehen Sie, wie weit KI-Agenten auf Ihrer Website kommen und welche drei Dinge Sie zuerst beheben sollten.",
+    "field": "Ihre Domain",
+    "placeholder": "ihredomain.de",
+    "check": "Prüfen",
+    "note": "Kostenlos, kein Konto nötig. Nur öffentliche Seiten werden gelesen.",
+    "invalid": "Geben Sie eine öffentliche Website-Adresse ein, zum Beispiel ihredomain.de.",
+    "five": {
+      "title": "Die fünf Stufen",
+      "text": "Jede Stufe setzt alle Stufen darunter voraus."
+    },
+    "reading": {
+      "title": "{domain} wird gelesen…",
+      "text": "Die Startseite und bis zu drei weitere Seiten. Das kann bis zu 30 Sekunden dauern."
+    },
+    "checked": "In den letzten 24 Stunden geprüft",
+    "fixFirst": "Das zuerst beheben",
+    "improve": "Verbesserung lohnt sich",
+    "more": "Weitere Punkte auf diesen Seiten: {count}",
+    "onPage": "Auf {page}",
+    "pages": "Gelesene Seiten: {pages}",
+    "nothing": {
+      "title": "Nichts zu beheben",
+      "text": "Die gelesenen Seiten haben jede Prüfung bestanden."
+    },
+    "textNone": {
+      "title": "Ihre Startseite ist ohne JavaScript fast leer",
+      "text": "Die meisten KI-Bots führen kein JavaScript aus und sehen daher wenig oder keinen Text.",
+      "fix": "Bringen Sie den Haupttext ins HTML der Seite: Rendern Sie ihn auf dem Server oder rendern Sie ihn für Bots vor."
+    },
+    "cta": {
+      "title": "Erwähnen KI-Antworten Ihre Marke?",
+      "text": "Sehen Sie, wo ChatGPT, Gemini und Google AI Sie nennen und wo andere.",
+      "button": "Marke verfolgen"
+    },
+    "limit": {
+      "title": "Sie haben das Limit vorerst erreicht",
+      "text": "Sie können 5 Websites pro Stunde prüfen. Versuchen Sie es in {minutes} Min. erneut."
+    },
+    "daily": {
+      "title": "Die kostenlosen Prüfungen für heute sind aufgebraucht",
+      "text": "Versuchen Sie es morgen erneut."
+    },
+    "busy": {
+      "title": "Gerade werden andere Websites gelesen",
+      "text": "Versuchen Sie es in einer Minute erneut."
+    },
+    "error": {
+      "title": "Etwas ist schiefgelaufen",
+      "text": "Die Prüfung wurde nicht abgeschlossen. Versuchen Sie es in ein paar Minuten erneut."
+    },
+    "moved": {
+      "title": "Diese Adresse führt zu einer anderen Website",
+      "text": "Sie leitet Besucher zu {domain} weiter. Prüfen Sie stattdessen diese."
+    },
+    "unreadable": {
+      "title": "Wir konnten diese Website nicht lesen",
+      "again": "Eine Website wird einmal am Tag gelesen. In 24 Stunden können Sie sie erneut prüfen.",
+      "turned_away": "Sie hat unseren Leser abgewiesen. KI-Agenten kann es genauso gehen. Prüfen Sie, ob Ihre Firewall oder Ihr CDN AnsvisorBot zulässt.",
+      "timeout": "Sie hat nicht rechtzeitig geantwortet. Auch KI-Agenten geben dann womöglich auf.",
+      "robots": "Ihre robots.txt sperrt unseren Leser AnsvisorBot aus. Womöglich sind auch KI-Assistenten ausgesperrt.",
+      "not_a_page": "Unter dieser Adresse öffnet sich keine Webseite, die wir lesen können.",
+      "error_page": "Die Website hat statt ihrer Startseite einen Fehler geliefert.",
+      "unreachable": "Die Website hat nicht geantwortet. Prüfen Sie die Adresse auf Tippfehler."
+    },
+    "summary": {
+      "0": "KI-Agenten können Ihre Website nicht erreichen.",
+      "1": "KI-Agenten können Ihre Website erreichen, aber ihre Seiten nicht leicht finden.",
+      "2": "KI-Agenten können Ihre Website erreichen und finden, aber nicht genug davon lesen.",
+      "3": "KI-Agenten können Ihre Website lesen, aber Formulare und Buttons nicht leicht bedienen.",
+      "4": "KI-Agenten können Ihre Website bedienen, sehen aber nicht alles, was sie zum Kaufen brauchen.",
+      "5": "KI-Agenten kommen auf Ihrer Website bis zum Kauf.",
+      "all": "KI-Agenten erfüllen jede Stufe, die für Ihre Website gilt."
+    }
   }
 }

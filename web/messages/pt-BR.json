@@ -30483,5 +30483,82 @@
         "text": "Um bot permitido pode ler suas páginas. Se uma resposta de IA vai usá-las, quem decide é a IA."
       }
     }
+  },
+  "readinessTool": {
+    "title": "Seu site está pronto para os agentes de IA?",
+    "metaDescription": "Digite seu domínio e veja até onde os agentes de IA chegam no seu site e as três primeiras coisas a corrigir. Grátis, sem conta.",
+    "subtitle": "Veja até onde os agentes de IA chegam no seu site e as três primeiras coisas a corrigir.",
+    "field": "Seu domínio",
+    "placeholder": "seudominio.com.br",
+    "check": "Verificar",
+    "note": "Grátis, sem conta. Só páginas públicas são lidas.",
+    "invalid": "Digite o endereço de um site público, como seudominio.com.br.",
+    "five": {
+      "title": "Os cinco níveis",
+      "text": "Cada nível precisa de todos os anteriores."
+    },
+    "reading": {
+      "title": "Lendo {domain}…",
+      "text": "A página inicial e até mais três. Pode levar até 30 segundos."
+    },
+    "checked": "Verificado nas últimas 24 horas",
+    "fixFirst": "Corrija isto primeiro",
+    "improve": "Vale a pena melhorar",
+    "more": "Mais pontos para ver nestas páginas: {count}",
+    "onPage": "Em {page}",
+    "pages": "Páginas lidas: {pages}",
+    "nothing": {
+      "title": "Nada a corrigir",
+      "text": "As páginas lidas passaram em todas as verificações."
+    },
+    "textNone": {
+      "title": "Sua página inicial fica quase vazia sem JavaScript",
+      "text": "A maioria dos bots de IA não executa JavaScript, então vê pouco ou nenhum texto.",
+      "fix": "Coloque o texto principal no HTML da página: renderize-o no servidor ou pré-renderize-o para os bots."
+    },
+    "cta": {
+      "title": "As respostas de IA mencionam sua marca?",
+      "text": "Veja onde o ChatGPT, o Gemini e o Google AI citam você e onde citam outros.",
+      "button": "Acompanhar minha marca"
+    },
+    "limit": {
+      "title": "Você atingiu o limite por enquanto",
+      "text": "Você pode verificar 5 sites por hora. Tente de novo em {minutes} min."
+    },
+    "daily": {
+      "title": "As verificações grátis de hoje acabaram",
+      "text": "Tente de novo amanhã."
+    },
+    "busy": {
+      "title": "Outros sites estão sendo lidos agora",
+      "text": "Tente de novo em um minuto."
+    },
+    "error": {
+      "title": "Algo deu errado",
+      "text": "A verificação não terminou. Tente de novo em alguns minutos."
+    },
+    "moved": {
+      "title": "Este endereço leva a outro site",
+      "text": "Ele envia os visitantes para {domain}. Verifique esse site."
+    },
+    "unreadable": {
+      "title": "Não conseguimos ler este site",
+      "again": "Um site é lido uma vez por dia, então você pode verificá-lo de novo em 24 horas.",
+      "turned_away": "Ele recusou nosso leitor. Os agentes de IA podem ter o mesmo problema. Veja se seu firewall ou CDN deixa o AnsvisorBot entrar.",
+      "timeout": "Ele não respondeu a tempo. Os agentes de IA também podem desistir.",
+      "robots": "O robots.txt dele não deixa nosso leitor, o AnsvisorBot, entrar. Os assistentes de IA também podem estar bloqueados.",
+      "not_a_page": "O endereço não abre uma página da web que possamos ler.",
+      "error_page": "O site respondeu com um erro no lugar da página inicial.",
+      "unreachable": "O site não respondeu. Confira se o endereço está escrito corretamente."
+    },
+    "summary": {
+      "0": "Os agentes de IA não conseguem chegar ao seu site.",
+      "1": "Os agentes de IA conseguem chegar ao seu site, mas não encontram as páginas com facilidade.",
+      "2": "Os agentes de IA conseguem chegar ao seu site e encontrá-lo, mas não ler o suficiente.",
+      "3": "Os agentes de IA conseguem ler seu site, mas não usar com facilidade os formulários e botões.",
+      "4": "Os agentes de IA conseguem usar seu site, mas não veem tudo o que precisam para comprar.",
+      "5": "Os agentes de IA conseguem ir até a compra no seu site.",
+      "all": "Os agentes de IA cumprem todos os níveis que se aplicam ao seu site."
+    }
   }
 }

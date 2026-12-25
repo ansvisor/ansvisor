@@ -30049,5 +30049,82 @@
         "text": "Letting a bot in means it may read your pages. Whether an AI answer uses them is up to the AI."
       }
     }
+  },
+  "readinessTool": {
+    "title": "Is your site ready for AI agents?",
+    "metaDescription": "Enter your domain to see how far AI agents get on your site, and the first three things to fix. Free, no account needed.",
+    "subtitle": "See how far AI agents get on your site, and the first three things to fix.",
+    "field": "Your domain",
+    "placeholder": "yourdomain.com",
+    "check": "Check",
+    "note": "Free, no account needed. Only public pages are read.",
+    "invalid": "Enter a public website address, like yourdomain.com.",
+    "five": {
+      "title": "The five levels",
+      "text": "Each level needs every level below it."
+    },
+    "reading": {
+      "title": "Reading {domain}…",
+      "text": "The home page and up to three more. This can take up to 30 seconds."
+    },
+    "checked": "Checked in the last 24 hours",
+    "fixFirst": "Fix these first",
+    "improve": "Worth improving",
+    "more": "More to look at on these pages: {count}",
+    "onPage": "On {page}",
+    "pages": "Pages read: {pages}",
+    "nothing": {
+      "title": "Nothing to fix",
+      "text": "The pages read passed every check."
+    },
+    "textNone": {
+      "title": "Your home page is almost empty without JavaScript",
+      "text": "Most AI bots don't run JavaScript, so they see little or no text.",
+      "fix": "Put the main text in the page's HTML: render it on the server, or prerender it for bots."
+    },
+    "cta": {
+      "title": "Do AI answers mention your brand?",
+      "text": "See where ChatGPT, Gemini and Google AI name you, and where they name others.",
+      "button": "Track my brand"
+    },
+    "limit": {
+      "title": "You've reached the limit for now",
+      "text": "You can check 5 sites an hour. Try again in {minutes} min."
+    },
+    "daily": {
+      "title": "Today's free checks are used up",
+      "text": "Try again tomorrow."
+    },
+    "busy": {
+      "title": "Other sites are being read right now",
+      "text": "Try again in a minute."
+    },
+    "error": {
+      "title": "Something went wrong",
+      "text": "The check didn't finish. Try again in a few minutes."
+    },
+    "moved": {
+      "title": "This address leads to another site",
+      "text": "It sends visitors to {domain}. Check that one instead."
+    },
+    "unreadable": {
+      "title": "We couldn't read this site",
+      "again": "A site is read once a day, so you can check it again in 24 hours.",
+      "turned_away": "It turned our reader away. AI agents may run into the same problem. Check that your firewall or CDN lets AnsvisorBot in.",
+      "timeout": "It didn't answer in time. AI agents may give up on it too.",
+      "robots": "Its robots.txt keeps our reader, AnsvisorBot, out. AI assistants may be kept out too.",
+      "not_a_page": "The address doesn't open a web page we can read.",
+      "error_page": "The site answered with an error in place of its home page.",
+      "unreachable": "The site didn't answer. Check the address for typing mistakes."
+    },
+    "summary": {
+      "0": "AI agents can't reach your site.",
+      "1": "AI agents can reach your site but can't easily find its pages.",
+      "2": "AI agents can reach and find your site but can't read enough of it.",
+      "3": "AI agents can read your site but can't easily use its forms and buttons.",
+      "4": "AI agents can use your site but can't see everything they need to buy.",
+      "5": "AI agents can get all the way to buying on your site.",
+      "all": "AI agents complete every level that applies to your site."
+    }
   }
 }

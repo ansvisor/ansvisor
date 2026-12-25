@@ -36,7 +36,6 @@ import {
 } from './middleware/demo-brand.js';
 import routes from './routes/index.js';
 import trafficRoutes from './routes/traffic.js';
-import publicAgentReadinessRoutes from './routes/public-agent-readiness.js';
 import publicReportCardRoutes from './routes/public-report-card.js';
 import shopifyAdminRoutes from './routes/shopify-admin.js';
 import botIngestRoutes from './routes/bot-ingest.js';
@@ -44,6 +43,7 @@ import anakinCallbackRoutes from './routes/anakin-callback.js';
 import cloroCallbackRoutes from './routes/cloro-callback.js';
 import internalTriggerTrackingRoutes from './routes/internal-trigger-tracking.js';
 import internalNewPromptVolumesRoutes from './routes/internal-new-prompt-volumes.js';
+import internalAgentReadinessRoutes from './routes/internal-agent-readiness.js';
 import internalInviteEmailRoutes from './routes/internal-invite-email.js';
 import internalTrialEmailRoutes from './routes/internal-trial-email.js';
 import accountExportsRoutes from './routes/account-exports.js';
@@ -212,9 +212,10 @@ app.use('/', trafficRoutes);
 // body, before the dashboard's CORS and the 50 MB parsers below.
 app.use('/public/report-card', publicReportCardRoutes);
 
-// --- The free agent readiness page, /tools/agent-readiness (routes/public-agent-readiness.js, #3833) ---
-// Public too: its own CORS (the web app's origins), limits and 2 KB body.
-app.use('/public/agent-readiness', publicAgentReadinessRoutes);
+// --- The free agent readiness page's checks (routes/internal-agent-readiness.js, #3833) ---
+// Asked by the web app with the internal secret; outside /api, whose
+// per-address limit would count every visitor as the web app's own address.
+app.use('/internal/agent-readiness', internalAgentReadinessRoutes);
 
 // --- The Shopify app's admin extensions (routes/shopify-admin.js, #3812) ---
 // Shopify's admin calls with its session token from its own origin: its own

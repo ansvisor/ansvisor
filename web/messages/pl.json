@@ -30475,5 +30475,82 @@
         "text": "Wpuszczony bot może czytać Twoje strony. O tym, czy odpowiedź AI ich użyje, decyduje AI."
       }
     }
+  },
+  "readinessTool": {
+    "title": "Czy Twoja witryna jest gotowa na agentów AI?",
+    "metaDescription": "Wpisz swoją domenę i zobacz, jak daleko agenci AI docierają w Twojej witrynie oraz jakie trzy rzeczy poprawić najpierw. Za darmo, bez konta.",
+    "subtitle": "Zobacz, jak daleko agenci AI docierają w Twojej witrynie i jakie trzy rzeczy poprawić najpierw.",
+    "field": "Twoja domena",
+    "placeholder": "twojadomena.pl",
+    "check": "Sprawdź",
+    "note": "Za darmo, bez konta. Czytamy tylko publiczne strony.",
+    "invalid": "Wpisz adres publicznej witryny, na przykład twojadomena.pl.",
+    "five": {
+      "title": "Pięć poziomów",
+      "text": "Każdy poziom wymaga wszystkich poprzednich."
+    },
+    "reading": {
+      "title": "Czytanie {domain}…",
+      "text": "Strona główna i najwyżej trzy inne. Może to potrwać do 30 sekund."
+    },
+    "checked": "Sprawdzono w ciągu ostatnich 24 godzin",
+    "fixFirst": "Popraw to najpierw",
+    "improve": "Warto ulepszyć",
+    "more": "Inne uwagi do tych stron: {count}",
+    "onPage": "Na {page}",
+    "pages": "Przeczytane strony: {pages}",
+    "nothing": {
+      "title": "Nic do poprawy",
+      "text": "Przeczytane strony przeszły wszystkie kontrole."
+    },
+    "textNone": {
+      "title": "Twoja strona główna jest prawie pusta bez JavaScriptu",
+      "text": "Większość botów AI nie uruchamia JavaScriptu, więc widzi mało tekstu albo wcale.",
+      "fix": "Umieść tekst główny w HTML strony: renderuj go na serwerze lub przygotuj wcześniej dla botów."
+    },
+    "cta": {
+      "title": "Czy odpowiedzi AI wspominają o Twojej marce?",
+      "text": "Zobacz, gdzie ChatGPT, Gemini i Google AI wymieniają Ciebie, a gdzie innych.",
+      "button": "Śledź moją markę"
+    },
+    "limit": {
+      "title": "Na razie wykorzystano limit",
+      "text": "Możesz sprawdzić 5 witryn na godzinę. Spróbuj ponownie za {minutes} min."
+    },
+    "daily": {
+      "title": "Dzisiejsze darmowe sprawdzenia się skończyły",
+      "text": "Spróbuj ponownie jutro."
+    },
+    "busy": {
+      "title": "Teraz czytamy inne witryny",
+      "text": "Spróbuj ponownie za minutę."
+    },
+    "error": {
+      "title": "Coś poszło nie tak",
+      "text": "Sprawdzanie nie zostało ukończone. Spróbuj ponownie za kilka minut."
+    },
+    "moved": {
+      "title": "Ten adres prowadzi do innej witryny",
+      "text": "Kieruje odwiedzających do {domain}. Sprawdź tamtą witrynę."
+    },
+    "unreadable": {
+      "title": "Nie udało się odczytać tej witryny",
+      "again": "Witrynę czytamy raz dziennie, więc możesz ją sprawdzić ponownie za 24 godziny.",
+      "turned_away": "Witryna odrzuciła nasz czytnik. Agenci AI mogą mieć ten sam problem. Sprawdź, czy zapora lub CDN wpuszcza AnsvisorBot.",
+      "timeout": "Witryna nie odpowiedziała na czas. Agenci AI też mogą zrezygnować.",
+      "robots": "Jej robots.txt nie wpuszcza naszego czytnika AnsvisorBot. Asystenci AI też mogą być blokowani.",
+      "not_a_page": "Pod tym adresem nie ma strony, którą możemy odczytać.",
+      "error_page": "Witryna zwróciła błąd zamiast strony głównej.",
+      "unreachable": "Witryna nie odpowiedziała. Sprawdź, czy w adresie nie ma literówki."
+    },
+    "summary": {
+      "0": "Agenci AI nie mogą dotrzeć do Twojej witryny.",
+      "1": "Agenci AI mogą dotrzeć do Twojej witryny, ale trudno im znaleźć jej strony.",
+      "2": "Agenci AI mogą dotrzeć do Twojej witryny i ją znaleźć, ale nie mogą odczytać wystarczająco dużo.",
+      "3": "Agenci AI mogą czytać Twoją witrynę, ale trudno im używać jej formularzy i przycisków.",
+      "4": "Agenci AI mogą używać Twojej witryny, ale nie widzą wszystkiego, czego potrzebują do zakupu.",
+      "5": "Agenci AI mogą w Twojej witrynie dojść aż do zakupu.",
+      "all": "Agenci AI spełniają każdy poziom, który dotyczy Twojej witryny."
+    }
   }
 }
