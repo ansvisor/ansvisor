@@ -18,7 +18,7 @@ For ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants: tracking, an
   <tr>
     <td align="center" valign="top" width="33%"><b>Content</b><br /><sub>pages&nbsp;written&nbsp;or&nbsp;optimized&nbsp;for&nbsp;AI</sub></td>
     <td align="center" valign="top" width="33%"><b>Site audits</b><br /><sub>50+&nbsp;AEO/GEO&nbsp;checks,&nbsp;with&nbsp;the&nbsp;fix</sub></td>
-    <td align="center" valign="top" width="33%"><b>Agents &amp; Chat</b><br /><sub>agents&nbsp;do&nbsp;it,&nbsp;Chat&nbsp;explains&nbsp;why</sub></td>
+    <td align="center" valign="top" width="33%"><b>Agents &amp; Chat</b><br /><sub>agents&nbsp;and&nbsp;Chat&nbsp;that&nbsp;do&nbsp;the&nbsp;work</sub></td>
   </tr>
 </table>
 
