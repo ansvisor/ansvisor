@@ -10,7 +10,8 @@ vi.mock('@/lib/supabase/server', () => ({
       const chain = {
         select: (columns: string) => ((selected = columns), chain),
         eq: (column: string, value: unknown) => (filters.push([column, value]), chain),
-        limit: async () => ({ data: configs, error: null }),
+        then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
+          Promise.resolve({ data: configs, error: null }).then(resolve, reject),
       };
       return chain;
     },
@@ -29,6 +30,7 @@ afterEach(() => {
 describe('getTaskWebhook', () => {
   it('says whether an active one takes tasks, and only its host, never its secret', async () => {
     configs = [
+      { webhook_url: 'https://unrelated.example/hook', events: ['daily_pulse.created'] },
       {
         webhook_url: 'https://hooks.zapier.com/hooks/catch/123/abc?token=x',
         events: ['action_task.sent'],
@@ -44,6 +46,14 @@ describe('getTaskWebhook', () => {
     expect(await getTaskWebhook('b1')).toEqual({ ready: false, host: null });
     configs = [];
     expect(await getTaskWebhook('b1')).toEqual({ ready: false, host: null });
+  });
+
+  it('does not show just one host when tasks are sent to multiple destinations', async () => {
+    configs = [
+      { webhook_url: 'https://hooks.example/task', events: ['action_task.sent'] },
+      { webhook_url: 'https://hooks.zapier.com/task', events: ['action_task.sent'] },
+    ];
+    expect(await getTaskWebhook('b1')).toEqual({ ready: true, host: null });
   });
 
   it('is ready without a host when the address is unreadable', async () => {

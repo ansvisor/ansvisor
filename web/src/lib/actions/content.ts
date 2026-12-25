@@ -861,6 +861,7 @@ export async function getWebhookConfig(brandId: string): Promise<WebhookConfig |
     .from('webhook_configs')
     .select('*')
     .eq('brand_id', brandId)
+    .eq('name', 'Default')
     .limit(1)
     .single();
 
@@ -890,6 +891,7 @@ export async function getWorkflowDestination(brandId: string): Promise<WorkflowD
     .from('webhook_configs')
     .select('webhook_url, is_active, events')
     .eq('brand_id', brandId)
+    .eq('name', 'Default')
     .limit(1)
     .maybeSingle();
   return workflowDestination(data ?? null);

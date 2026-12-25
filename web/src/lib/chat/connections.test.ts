@@ -17,7 +17,7 @@ const {
   readConnections,
 } = await import('./connections');
 const { readBrandConnections } = await import('./agent-connections');
-const { NO_CONNECTION_ROWS } = await import('./connection-rows');
+const { NO_CONNECTION_ROWS, readConnectionRows } = await import('./connection-rows');
 
 /**
  * Connections (W4-24): one list of a brand's tools from the one read the
@@ -552,6 +552,29 @@ describe('readConnections and readBrandConnections', () => {
     expect(await readBrandConnections(BRAND)).toEqual(
       new Set(['google_search_console', 'cms', 'catalog']),
     );
+  });
+
+  it('does not present Zapier-managed subscriptions as dashboard workflows', async () => {
+    fake().tables.webhook_configs = [
+      {
+        brand_id: BRAND,
+        name: 'Zapier:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        events: ['content_draft.sent'],
+        is_active: true,
+      },
+    ];
+    expect((await readConnectionRows([BRAND])).get(BRAND)?.webhooks).toEqual([]);
+    expect(await readBrandConnections(BRAND)).toEqual(new Set());
+    fake().tables.webhook_configs.push({
+      brand_id: BRAND,
+      name: 'Default',
+      events: ['content_draft.sent'],
+      is_active: true,
+    });
+    expect((await readConnectionRows([BRAND])).get(BRAND)?.webhooks).toEqual([
+      expect.objectContaining({ name: 'Default' }),
+    ]);
+    expect(await readBrandConnections(BRAND)).toEqual(new Set(['cms']));
   });
 
   it('throws when a read fails, as the agents’ checks did', async () => {

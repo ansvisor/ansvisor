@@ -3,7 +3,7 @@ title: "Metrics API"
 description: "Pull AI visibility metrics into Looker Studio, Sheets, or your own dashboards with an API key."
 ---
 
-The Public Metrics API is a read-only, versioned REST surface under `/api/v1/*` on the **web app** host. It exposes the same aggregates the dashboard renders — visibility KPIs, trends, share of voice, citations, AI traffic, prompt performance and shopping cards — so you can blend Ansvisor data with GA4 / Search Console in an external reporting tool. `GET /api/v1/answers` also gives every stored AI answer in full, to move them into your own warehouse.
+The Public Metrics API is the read-only part of the versioned REST API under `/api/v1/*` on the **web app** host. It exposes the same aggregates the dashboard renders — visibility KPIs, trends, share of voice, citations, AI traffic, prompt performance and shopping cards — so you can blend Ansvisor data with GA4 / Search Console in an external reporting tool. `GET /api/v1/answers` also gives every stored AI answer in full, to move them into your own warehouse.
 
 <Note>
   These endpoints live on the web app (Next.js), not the Express API server. If
@@ -30,7 +30,7 @@ The Public Metrics API is a read-only, versioned REST surface under `/api/v1/*` 
   **OpenAPI 3.1 spec:** every endpoint, parameter and response is described in
   [`docs/api-reference/openapi.yaml`](https://github.com/ansvisor/ansvisor/blob/main/docs/api-reference/openapi.yaml).
   Generate a client from it, import it into Postman, Insomnia or Bruno, or try
-  each endpoint from the **Metrics API endpoints** pages in these docs.
+  each endpoint from the **Metrics API endpoints** and **Webhook subscription endpoints** pages in these docs.
 </Tip>
 
 ## Authentication
@@ -60,7 +60,7 @@ Keys are scoped to the user who created them and resolve to that user's organiza
 
 ## Conventions
 
-- All endpoints are `GET` and return JSON.
+- All metrics endpoints are `GET` and return JSON. Integrations can also manage [webhook subscriptions](/api-reference/webhooks#manage-programmatic-subscriptions) using separate write endpoints.
 - `brand_id` is required on every metrics endpoint; list your brands via `GET /api/v1/brands` first.
 - `date_from` / `date_to` accept `YYYY-MM-DD` (the `date_to` day is included through 23:59:59 UTC). `/api/v1/answers` also takes a full ISO timestamp.
 - Optional filters shared by most endpoints: `model` (comma-separated model slugs), `region`, `topic_id`.

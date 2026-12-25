@@ -245,7 +245,7 @@ export function contentPackage({ delivery, page, brand, html, jsonLd, callback =
 async function webhooksFor(brandId) {
   const { data, error } = await supabaseAdmin
     .from('webhook_configs')
-    .select('id, webhook_url, webhook_secret, events')
+    .select('id, name, webhook_url, webhook_secret, events')
     .eq('brand_id', brandId)
     .eq('is_active', true);
   if (error) throw new Error(error.message);
@@ -593,7 +593,14 @@ async function sendToWebhooks({ delivery, page, brand, html, jsonLd, configs }) 
   for (const config of configs) {
     const signed = Boolean(config.webhook_secret);
     const body = JSON.stringify(
-      contentPackage({ delivery, page, brand, html, jsonLd, callback: signed }),
+      contentPackage({
+        delivery,
+        page,
+        brand,
+        html,
+        jsonLd,
+        callback: signed && config.name === 'Default',
+      }),
     );
     const headers = {};
     if (signed) {

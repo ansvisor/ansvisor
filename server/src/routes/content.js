@@ -1027,6 +1027,7 @@ router.post('/bulk/send-webhook', async (req, res) => {
       .from('webhook_configs')
       .select('*')
       .eq('brand_id', brandId)
+      .eq('name', 'Default')
       .eq('is_active', true)
       .limit(1)
       .maybeSingle();
@@ -1238,6 +1239,7 @@ router.post('/:id/send-webhook', async (req, res) => {
       .from('webhook_configs')
       .select('*')
       .eq('brand_id', opportunity.brand_id)
+      .eq('name', 'Default')
       .eq('is_active', true)
       .limit(1)
       .maybeSingle();
@@ -1480,7 +1482,7 @@ router.post('/webhook-deliveries/:deliveryId/resend', webhookTestLimiter, async 
   try {
     const { data: delivery, error: readError } = await supabaseAdmin
       .from('webhook_deliveries')
-      .select('id, organization_id, brand_id, event, payload, redelivery_of')
+      .select('id, organization_id, brand_id, webhook_config_id, event, payload, redelivery_of')
       .eq('id', parsed.data.deliveryId)
       .maybeSingle();
     if (readError) throw new Error(readError.message);
@@ -1509,13 +1511,17 @@ router.post('/webhook-deliveries/:deliveryId/resend', webhookTestLimiter, async 
       });
     }
 
-    const { data: config } = await supabaseAdmin
-      .from('webhook_configs')
-      .select('id, webhook_url, webhook_secret')
-      .eq('brand_id', delivery.brand_id)
-      .eq('is_active', true)
-      .limit(1)
-      .maybeSingle();
+    // A brand can have several subscriptions. Never resend a retained body to
+    // a different webhook when the original one has been removed or paused.
+    const { data: config } = delivery.webhook_config_id
+      ? await supabaseAdmin
+          .from('webhook_configs')
+          .select('id, webhook_url, webhook_secret')
+          .eq('brand_id', delivery.brand_id)
+          .eq('id', delivery.webhook_config_id)
+          .eq('is_active', true)
+          .maybeSingle()
+      : { data: null };
     if (!config) {
       return res
         .status(409)

@@ -2,12 +2,12 @@ openapi: 3.1.0
 info:
   title: Ansvisor Public Metrics API
   version: "1.0.0"
-  summary: Read-only AI visibility metrics for a brand.
+  summary: AI visibility metrics and webhook subscriptions for a brand.
   description: |
-    The Public Metrics API is the read-only, versioned REST surface under `/api/v1/*` on the
-    Ansvisor **web app**. It gives the same aggregates the dashboard shows (visibility KPIs,
-    trends, share of voice, citations, AI traffic, prompt performance, shopping cards) and every
-    stored AI answer in full.
+    The versioned REST API under `/api/v1/*` on the Ansvisor **web app** provides
+    read-only metrics and webhook subscription management. The metrics endpoints give the
+    same aggregates the dashboard shows (visibility KPIs, trends, share of voice, citations, AI
+    traffic, prompt performance, shopping cards) and every stored AI answer in full.
 
     - Every request needs an Ansvisor API key (prefix `ans_`) as a Bearer token. Create one under
       **Settings → MCP & API Keys**. App sign-in tokens (`ans_oat_…`) are refused here.
@@ -50,6 +50,8 @@ tags:
     description: Product cards from AI shopping answers.
   - name: Answers
     description: Every stored AI answer in full.
+  - name: Webhooks
+    description: Manage integration-owned webhook subscriptions.
 
 paths:
   /api/v1/whoami:
@@ -565,6 +567,146 @@ paths:
         "503":
           $ref: "#/components/responses/AccessUnavailable"
 
+  /api/v1/webhooks:
+    post:
+      operationId: registerWebhookSubscription
+      tags: [Webhooks]
+      summary: Register a webhook subscription
+      description: >-
+        Create or update an integration-owned subscription (separate from the dashboard's
+        Default webhook). Requires an admin or manager with access to the brand and MCP write
+        access on the workspace plan. Reusing the same brand and subscription ID updates the
+        existing subscription. A brand may have up to 20 Zapier subscriptions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [brand_id, event, webhook_url, webhook_secret, subscription_id]
+              properties:
+                brand_id:
+                  type: string
+                  format: uuid
+                event:
+                  type: string
+                  enum: [daily_pulse.created, action_task.sent, content_draft.sent]
+                webhook_url:
+                  type: string
+                  format: uri
+                  description: HTTPS destination URL without embedded credentials.
+                webhook_secret:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                  writeOnly: true
+                subscription_id:
+                  type: string
+                  pattern: "^[a-f0-9]{32}$"
+                  description: Stable client-generated identifier.
+      responses:
+        "201":
+          description: Subscription registered or updated.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+        "400":
+          description: Invalid JSON or subscription parameters.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/WebhookWriteUnavailable"
+        "403":
+          $ref: "#/components/responses/WebhookForbidden"
+        "404":
+          $ref: "#/components/responses/BrandNotFound"
+        "429":
+          description: Request rate limit exceeded, or the brand has reached its subscription cap.
+          headers:
+            Retry-After:
+              description: Seconds to wait if the request rate limit was exceeded.
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unable to register the subscription.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          $ref: "#/components/responses/AccessUnavailable"
+
+  /api/v1/webhooks/{id}:
+    delete:
+      operationId: removeWebhookSubscription
+      tags: [Webhooks]
+      summary: Remove a webhook subscription
+      description: >-
+        Remove an integration-owned subscription using the configuration ID returned by
+        registration. Requires the same role, brand access and plan as registration. The
+        dashboard's Default configuration cannot be removed by this endpoint.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Subscription removed.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success]
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+        "400":
+          description: Invalid subscription ID.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/WebhookWriteUnavailable"
+        "403":
+          $ref: "#/components/responses/WebhookForbidden"
+        "404":
+          description: Subscription not found or not accessible.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          description: Unable to remove the subscription.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          $ref: "#/components/responses/AccessUnavailable"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -684,6 +826,19 @@ components:
             $ref: "#/components/schemas/Error"
           example:
             error: Could not read access, try again
+
+    WebhookWriteUnavailable:
+      description: The workspace subscription is inactive, its plan does not include MCP writes, or the brand is a demo.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    WebhookForbidden:
+      description: The caller lacks the required role, the IP allowlist refused access, or the brand is stopped.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
 
   schemas:
     Error:

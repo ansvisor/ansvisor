@@ -124,6 +124,8 @@ export async function readConnectionRows(
     out.get(row.brand_id)?.cms.push(row);
   }
   for (const row of (webhooks.data ?? []) as WithBrand<ConnectionRows['webhooks'][number]>[]) {
+    // REST-hook subscriptions are managed in Zapier, not by the dashboard's workflow settings.
+    if (row.name?.startsWith('Zapier:')) continue;
     out.get(row.brand_id)?.webhooks.push(row);
   }
   for (const row of (catalog.data ?? []) as WithBrand<ConnectionRows['catalog'][number]>[]) {
