@@ -703,7 +703,8 @@
       "addActions": "添加操作需要订阅方案",
       "setFrequency": "更改频率需要套餐",
       "changeTeams": "更改团队需要订阅套餐",
-      "changeScim": "更改 SCIM 需要订阅套餐"
+      "changeScim": "更改 SCIM 需要订阅套餐",
+      "editProductFaq": "更改产品 FAQ 需要有效方案"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -4001,7 +4002,13 @@
           "pages": "发送时的页面",
           "figures": "{citations, plural, other {# 次引用}} · {sessions, plural, other {# 次会话}} · {aiVisits, plural, other {# 次 AI 访问}}"
         },
-        "noSignalsManual": "此操作为手动添加，因此没有检测信号。其依据是你在概览标签页中填写的内容，以及之后添加到历史记录中的内容。"
+        "noSignalsManual": "此操作为手动添加，因此没有检测信号。其依据是你在概览标签页中填写的内容，以及之后添加到历史记录中的内容。",
+        "botErrors": {
+          "source": "来源",
+          "open": "打开 AI 机器人",
+          "check": "每晚根据您的 AI Bot 请求进行检查，也可在其任务中点击“立即检查”：同类 Bot 读取该页面后，行动即关闭。"
+        },
+        "noSignalsBotErrors": "此行动从 AI 流量与收入添加，因此没有检测信号。其依据是“概览”标签页上的页面和错误。"
       },
       "runAgent": {
         "button": "运行智能体",
@@ -4879,6 +4886,15 @@
         "description": "您上一条 Business Hub 数据覆盖至 {end} 为止的 {days} 天。Business Hub 仅显示最近 7 天或 28 天的数据，未及时输入的数据将无法补回。",
         "descriptionGeneric": "Business Hub 仅显示最近 7 天或 28 天的数据，未及时输入的数据将无法补回。",
         "goal": "将您的 Business Hub 数据与 Ansvisor 数据并排按周记录。"
+      },
+      "bot_errors": {
+        "title": "允许 AI Bot 读取 {targets}",
+        "titleGeneric": "允许 AI Bot 读取您的页面",
+        "blockedTitle": "允许 AI Bot 读取 {page}",
+        "missingTitle": "将 {page} 重定向到可用页面",
+        "serverTitle": "修复 {page} 的服务器错误",
+        "description": "来自您的 AI Bot 请求：某个 Bot 在此收到错误，未读取您的页面就离开了。",
+        "goal": "让 AI Bot 能够访问该页面，以便 AI 回答使用它。"
       }
     },
     "actionTasks": {
@@ -5143,7 +5159,8 @@
       "canonical_not_found": "其 canonical 标签指向一个不存在的页面",
       "canonical_error_status": "其 canonical 标签指向一个返回错误的页面",
       "links_not_for_sale": "页面仍包含已停售产品的链接",
-      "link_missing": "页面尚未链接到应链接的页面"
+      "link_missing": "页面尚未链接到应链接的页面",
+      "bot_not_back": "自出错以来，没有此类 Bot 读取过该页面"
     },
     "taskChecks": {
       "auto": "自动：我们将重新抓取页面",
@@ -14412,6 +14429,20 @@
           "published": "已于 {when} 发布",
           "taken_down": "已于 {when} 下线"
         },
+        "ghost": {
+          "queued": "自 {when} 起正在发送至 Ghost",
+          "sent": "自 {when} 起作为草稿文章保存在 Ghost 中",
+          "failed": "上次发送至 Ghost 失败，时间：{when}",
+          "published": "发布于 {when}",
+          "taken_down": "下架于 {when}"
+        },
+        "contentful": {
+          "queued": "自 {when} 起正在发送至 Contentful",
+          "sent": "自 {when} 起作为草稿条目保存在 Contentful 中",
+          "failed": "上次发送至 Contentful 失败，时间：{when}",
+          "published": "发布于 {when}",
+          "taken_down": "下架于 {when}"
+        },
         "framer": {
           "queued": "自 {when} 起正在发送至 Framer",
           "sent": "自 {when} 起作为草稿项保存在 Framer 中",
@@ -14433,6 +14464,8 @@
         "descriptionWix": "每个页面在准备好发布时将作为文章草稿发送至 {site} 的 Wix Blog，其 slug、元标题、元描述和 JSON-LD 将作为文章的 SEO 设置。图片不会发送：请在 Wix 中添加。若页面的文章已发布，将更新其在 Wix 中的草稿；您需要在 Wix 中发布更改。",
         "descriptionHubspot": "每个页面在准备好发布时将作为文章草稿发送至您的 HubSpot 博客 {blog}，附带其 slug、元标题、元描述、文章头部中的 JSON-LD 及其精选图片。之前发送过的页面将更新其在 HubSpot 中的文章草稿；您需要在 HubSpot 中进行发布。",
         "descriptionGitHub": "每个页面都会作为 Markdown 文件发送到 {repository}，使用其上次发送时的 slug 和元信息（没有则使用页面自身的），并在新分支上各自创建一个拉取请求。如果某页面的拉取请求尚未合并，则会向其添加一个提交。您需要在 GitHub 上审核并合并它们。",
+        "descriptionGhost": "每个页面将作为草稿文章发送至 Ghost 中的 {site}，附带其上次发送的 slug、元标题和元描述（同时用作摘要），若无则使用页面自身的内容。在编辑器中打开页面可对其进行更改。若页面的文章已发布或已定时发布，则会作为新的草稿文章发送。",
+        "descriptionContentful": "每个页面将作为 {type} 草稿条目发送至 Contentful 中的 {space}，其上次发送的 slug 和元数据（若无则使用页面自身的）会填入在设置中选择的字段。再次发送页面会更新其条目；已发布的条目在您重新发布之前，读者看到的内容保持不变。",
         "descriptionFramer": "每个页面在准备好发布时将作为草稿项发送至 Framer 中的 {collection}，附带其上次发送的 slug 和元数据，若无则使用页面自身的内容。在编辑器中打开页面可对其进行更改。若页面的对应项不是草稿，则会在 Framer 中更新：更改将在您下次发布站点时生效。暂不支持发送图片。",
         "readFailed": "无法读取页面。请重试。",
         "retry": "重试",
@@ -14468,6 +14501,8 @@
         "inProgressWix": "页面正在发送至 Wix。请稍候再试。",
         "inProgressHubspot": "页面正在发送至 HubSpot。请稍候再试。",
         "inProgressGitHub": "已有页面正在发送到 GitHub。请等待完成后再发送。",
+        "inProgressGhost": "已有页面正在发送至 Ghost。请等待完成后再发送。",
+        "inProgressContentful": "已有页面正在发送至 Contentful。请等待完成后再发送。",
         "inProgressFramer": "页面正在发送至 Framer。请稍候再试。",
         "close": "关闭",
         "cancel": "取消",
@@ -15708,6 +15743,8 @@
         "descriptionWix": "页面将作为草稿文章发送至 {site} 的 Wix Blog，包含其别名（slug），并将元标题、元描述和 JSON-LD 作为文章的 SEO 设置。您可以在 Wix 中发布它。",
         "descriptionHubspot": "页面将作为草稿文章发送至您的 HubSpot 博客 {blog}，包含其别名（slug）、元标题、元描述、位于文章 head 中的 JSON-LD 以及特色图片。您可以在 HubSpot 中发布它。",
         "descriptionGitHub": "页面将作为 Markdown 文件发送到 {repository}，其 slug 和元信息位于 front matter 中，并在新分支上创建拉取请求。您需要在 GitHub 上审核并合并：Ansvisor 从不自动合并。",
+        "descriptionGhost": "页面将作为草稿文章发送至 Ghost 中的 {site}，包含其别名（slug）、元标题和元描述（同时用作摘要）。其 JSON-LD 会放入文章的代码注入中。您可以在 Ghost 中发布它。",
+        "descriptionContentful": "页面将作为 {type} 草稿条目发送至 Contentful 中的 {space}，并填入在设置中选择的字段。图片和 JSON-LD 不会发送。您可以在 Contentful 中发布它。",
         "descriptionFramer": "页面将作为草稿项目发送至 Framer 中的 {collection}，并包含其别名（slug）和元数据。图片暂未发送。您可以在 Framer 中发布它。",
         "descriptionReading": "页面将随保留在页面上的别名（slug）和元数据一起发送至您的 CMS。",
         "target": {
@@ -15746,6 +15783,16 @@
             "hint": "向 {repository} 提交拉取请求",
             "notReady": "尚未就绪：请在“设置 › 集成”中选择页面的去向，或重新连接 GitHub"
           },
+          "ghost": {
+            "title": "Ghost",
+            "hint": "{site} 上的草稿文章",
+            "notReady": "密钥被拒绝：请在“设置 › 集成”中重新连接 Ghost"
+          },
+          "contentful": {
+            "title": "Contentful",
+            "hint": "{space} 中的 {type} 草稿条目",
+            "notReady": "未就绪：请在“设置 › 集成”中选择内容类型，或重新连接 Contentful"
+          },
           "webhook": {
             "title": "您的工作流",
             "hint": "品牌的 Webhook（Zapier、Make、n8n）"
@@ -15755,6 +15802,8 @@
           "uncheckedWix": "刚才无法检查 Wix，因此本次发送将转至您的工作流。",
           "uncheckedHubspot": "刚才无法检查 HubSpot，因此本次发送将转至您的工作流。",
           "uncheckedGitHub": "暂时无法检查 GitHub，因此本次将发送到您的工作流。",
+          "uncheckedGhost": "刚才无法检查 Ghost，因此本次发送将转至您的工作流。",
+          "uncheckedContentful": "刚才无法检查 Contentful，因此本次发送将转至您的工作流。",
           "uncheckedFramer": "刚才无法检查 Framer，因此本次发送将转至您的工作流。",
           "retry": "重试"
         },
@@ -15817,6 +15866,18 @@
           "failed": "上次发送到 GitHub 失败，{when}。",
           "published": "已于 {when} 发布。"
         },
+        "lastGhost": {
+          "queued": "上次发送至 Ghost 于 {when}，正在传输中。",
+          "sent": "自 {when} 起已作为草稿文章存入 Ghost。",
+          "failed": "上次发送至 Ghost 失败，时间：{when}。",
+          "published": "发布于 {when}。"
+        },
+        "lastContentful": {
+          "queued": "上次发送至 Contentful 于 {when}，正在传输中。",
+          "sent": "自 {when} 起已作为草稿条目存入 Contentful。",
+          "failed": "上次发送至 Contentful 失败，时间：{when}。",
+          "published": "发布于 {when}。"
+        },
         "lastFramer": {
           "queued": "最近于 {when} 发送到 Framer，仍在处理中。",
           "sent": "自 {when} 起已作为草稿项保存在 Framer 中。",
@@ -15859,6 +15920,19 @@
           "in_progressGitHub": "此页面已在发送到 GitHub 的途中。请等待完成后再发送。",
           "no_webhookHubspot": "该品牌的 HubSpot 尚未就绪，且未配置 Webhook。请在“设置 › 集成”中选择其博客，或重新连接 HubSpot。",
           "no_webhookGitHub": "此品牌的 GitHub 尚未就绪，也没有 Webhook。请在“设置 › 集成”中选择页面的去向，或重新连接 GitHub。",
+          "ghostFailed": "Ghost 未接收此页面：{reason}",
+          "ghost_not_configured": "此服务器上未配置 Ghost。请改为发送到您的工作流。",
+          "no_ghost": "请先在“设置 › 集成”中连接 Ghost。",
+          "ghost_refused": "Ghost 拒绝了 Admin API 密钥。请在“设置 › 集成”中重新连接。",
+          "in_progressGhost": "此页面正在发送至 Ghost。请等待完成后再发送。",
+          "no_webhookGhost": "该品牌的 Ghost 拒绝了 Admin API 密钥，且未配置 Webhook。请在“设置 › 集成”中重新连接 Ghost。",
+          "contentfulFailed": "Contentful 未接收此页面：{reason}",
+          "contentful_not_configured": "此服务器上未配置 Contentful。请改为发送到您的工作流。",
+          "no_contentful": "请先在“设置 › 集成”中连接 Contentful。",
+          "contentful_refused": "Contentful 拒绝了访问令牌。请在“设置 › 集成”中重新连接。",
+          "contentful_not_ready": "请先在“设置 › 集成”中为 Contentful 选择内容类型及其字段。",
+          "in_progressContentful": "此页面正在发送至 Contentful。请等待完成后再发送。",
+          "no_webhookContentful": "该品牌的 Contentful 尚未就绪，且未配置 Webhook。请在“设置 › 集成”中选择内容类型，或重新连接 Contentful。",
           "wordpress_not_configured": "此服务器上未配置 WordPress。请改为发送到您的工作流。",
           "no_wordpress": "请先在“设置 › 集成”中连接 WordPress。",
           "wordpress_refused": "WordPress 拒绝了登录。请在“设置 › 集成”中重新连接。",
@@ -15898,6 +15972,13 @@
         "sentHubspotUpdated": "已在 HubSpot 中更新草稿博客文章",
         "sentGitHub": "已在 GitHub 上创建拉取请求",
         "sentGitHubUpdated": "已在 GitHub 上更新拉取请求",
+        "sentGhost": "已作为草稿文章发送至 Ghost",
+        "sentGhostUpdated": "已在 Ghost 中更新草稿文章",
+        "ghostLive": "原文章已发布或已定时发布，因此该页面已作为新草稿发送。请在 Ghost 中将文本移过去。",
+        "sentContentful": "已作为草稿条目发送至 Contentful",
+        "sentContentfulUpdated": "已在 Contentful 中更新条目",
+        "contentfulLive": "该条目已发布：在您于 Contentful 中发布之前，更改会以草稿形式保留。",
+        "contentfulImages": "{images, plural, other {# 张图片未发送}}：请在 Contentful 中将其添加为资源。",
         "githubMerge": "在 GitHub 上审核并合并即可发布页面。",
         "openPullRequest": "打开",
         "wixImages": "{images, plural, other {# 张图片未发送：请在 Wix 中添加。}}",
@@ -18309,7 +18390,6 @@
         "search": "搜索索引",
         "user": "用户抓取"
       },
-      "overlayTitle": "查看哪些 AI Bot 读取了您的页面",
       "connectBody": "在 2 分钟内连接 Cloudflare、Vercel 或 Fastly，或上传您的服务器访问日志。仅限经过验证的 Bot。不会影响您网站的访问速度。",
       "lockedBody": "AI Bot 报告包含在 Growth 方案中。仅限经过验证的 Bot，数据源自您自己的 Cloudflare、Vercel、Fastly 或服务器日志。",
       "connect": "连接",
@@ -18327,7 +18407,70 @@
       "alertStarts": "搜索漫游器警报将于 {day} 开始，即首个 AI 漫游器请求发出 30 天后。",
       "alertStale": "搜索漫游器警报已暂停：漫游器数据未覆盖过去 30 天（最近 2 天内未发送连接，或在此期间连接中断/被替换），或者已达到本月上限，导致搜索漫游器读取的页面不完整。",
       "allTimeCapped": "过去 90 天",
-      "yesterdayAndToday": "昨天和今天 (UTC)"
+      "yesterdayAndToday": "昨天和今天 (UTC)",
+      "stuck": {
+        "overlayTitle": "查看 AI Bot 在哪里受阻",
+        "title": "AI Bot 在哪里受阻",
+        "infoLabel": "关于此列表",
+        "info": "AI Bot 收到错误而非页面内容的页面。用户抓取排在最前：当时有人正在向 AI 询问您，而 AI 未能读取您的页面就离开了。仅统计已验证的 Bot。",
+        "workerNote": "使用 Cloudflare Worker 时，被 Cloudflare 防火墙拦截的 Bot 不会到达 Worker，因此不会在此统计。",
+        "filterLabel": "按错误筛选",
+        "filters": {
+          "all": "全部",
+          "blocked": "已拦截",
+          "missing": "未找到",
+          "server": "服务器"
+        },
+        "kinds": {
+          "blocked": "已拦截",
+          "missing": "未找到",
+          "server": "服务器错误"
+        },
+        "columns": {
+          "page": "页面",
+          "bot": "Bot",
+          "error": "错误",
+          "times": "次数",
+          "last": "最近"
+        },
+        "means": {
+          "blocked": "您的网站拒绝了该 Bot。这通常是由防火墙或 Bot 防护规则造成的，而不是 robots.txt。",
+          "missing": "此地址没有页面，但 AI 仍在请求它。",
+          "server": "Bot 读取时您的服务器出错。"
+        },
+        "fix": {
+          "blocked": "在防火墙或 Bot 防护中放行此 Bot。请核对其名称和公布的地址，以阻挡冒充者。",
+          "missing": "将该地址重定向到最接近的可用页面，或恢复该页面。",
+          "server": "检查服务器或托管服务在该时间的错误。"
+        },
+        "timesAndLast": "{count, number} 次 · {when}",
+        "summary": "{pages, number} 个页面共失败 {hits, number} 次。",
+        "summaryUser": "其中 {count, number} 次是有人当时正在向 AI 提问。",
+        "someNoStatus": "{total, number} 个请求中有 {count, number} 个没有状态码，因此其中的错误无法在此显示。请在服务器发送的日志中添加状态字段。",
+        "capped": "此列表截至 {day}：本月的详细行已用完。更新的错误要到 {until} 才会列出。",
+        "unkeptDays": "此时间范围内有 {count, number} 天的部分请求超出每月上限，仅计入总数，因此其中的错误无法在此显示。",
+        "add": "添加",
+        "addTitle": "添加到操作中心",
+        "addLabel": "将 {page} 添加到操作中心",
+        "meansTitle": "这意味着什么",
+        "fixTitle": "如何修复",
+        "lastRead": "此类 Bot（{type}）上次读取：{day}。",
+        "neverRead": "此类 Bot（{type}）在过去 90 天内未读取该页面。",
+        "closes": "此类 Bot 读取该页面后，行动会自动关闭。",
+        "closesMissing": "此类 Bot 读取该页面或跟随您的重定向后，行动会自动关闭。",
+        "showAll": "显示全部",
+        "shown": "显示 {count, number} 条中的 {shown, number} 条",
+        "covers": "涵盖 {from} 至 {to} (UTC)。详细请求保留 90 天。",
+        "leaves": "同类 Bot 再次读取的页面会从此列表中移除。",
+        "emptyTitle": "此时间范围内没有 AI Bot 读取您的网站。",
+        "unknownTitle": "您的连接未发送状态码",
+        "unknownBody": "因此我们无法判断 AI Bot 是否收到错误。请在服务器发送的日志中添加状态字段，此后的错误将在此显示。",
+        "cleanTitle": "此时间范围内没有 AI Bot 受阻",
+        "cleanBody": "已检查的请求：{count, number}。",
+        "manage": "管理",
+        "failed": "无法加载 AI Bot 受阻的位置。",
+        "leftList": "Bot 已再次读取此页面，因此它已从列表中移除。"
+      }
     },
     "gate": {
       "needs": "需要 {source}",
@@ -25689,6 +25832,7 @@
         "failed": "无法同步",
         "format_error": "非 Feed 格式",
         "auth_failed": "登录被拒绝",
+        "disconnected": "应用已移除",
         "never": "尚未同步",
         "reading": "正在读取"
       },
@@ -25801,6 +25945,65 @@
         "notConfigured": "此服务器尚未配置商店连接。",
         "connected": "{store} 已连接。正在读取其产品。",
         "updated": "登录信息已保存。正在重新读取产品。",
+        "shopify": {
+          "formLabel": "连接 Shopify",
+          "shopLabel": "商店地址",
+          "shopPlaceholder": "your-store.myshopify.com",
+          "shopHelp": "以 .myshopify.com 结尾的地址，与 Shopify 后台中显示的一致。此处不能使用您自己的域名。",
+          "access": "Shopify 会请您批准对产品的只读访问权限。Ansvisor 绝不会更改您的商店。",
+          "continue": "前往 Shopify",
+          "reconnect": "重新连接",
+          "twice": "此品牌还通过{source}读取该商店：其产品可能会被重复计数。请仅保留 Shopify。",
+          "feed": "产品数据源",
+          "file": "已上传的文件",
+          "removeFeed": "移除数据源",
+          "removeFile": "移除文件",
+          "redirecting": "正在打开 Shopify…",
+          "result": {
+            "connected": "Shopify 已连接。正在读取其产品。",
+            "expired": "该连接开始的时间过久。请重新开始。",
+            "invalid": "来自 Shopify 的链接无效。请重新开始连接。",
+            "refused": "Shopify 未授予访问权限。请重新开始连接。",
+            "scopes": "Shopify 授予的访问权限与 Ansvisor 请求的不同。请重新开始连接。",
+            "forbidden": "只有管理员和经理可以连接商店。",
+            "shop_taken": "此商店已连接到另一个品牌。请先在那里将其移除。",
+            "too_many": "一个品牌最多可拥有 10 个源。",
+            "not_configured": "此服务器上尚未配置 Shopify。",
+            "failed": "无法连接 Shopify。请稍后重试。"
+          },
+          "claim": {
+            "title": "连接您的 Shopify 商店",
+            "intro": "请选择由 {shop} 提供产品目录的品牌。选择后将立即读取其产品。",
+            "loading": "正在读取商店…",
+            "brand": "品牌",
+            "connect": "连接",
+            "newBrand": "为此商店创建品牌",
+            "newBrandHint": "名称为 {name}，网站为 {domain}。两者均可在设置中更改。",
+            "creating": "正在创建品牌…",
+            "managersOnly": "只有管理员和经理可以连接商店。请让其中一位打开此链接。",
+            "noLink": "此页面需从 Shopify 后台中的 Ansvisor 应用打开。",
+            "done": "Shopify 已连接。正在读取其产品。",
+            "errors": {
+              "expired": "此链接已过期或已被使用。请在 Shopify 后台重新打开 Ansvisor 应用。",
+              "shop_taken": "此商店已连接到另一个品牌。请先在那里将其移除。",
+              "too_many": "此品牌已有 10 个目录来源。请选择其他品牌。",
+              "forbidden": "只有管理员和经理可以连接商店。",
+              "invalid": "此链接不完整。请在 Shopify 后台重新打开 Ansvisor 应用。",
+              "session": "您的会话已过期。请重新登录。",
+              "workspace": "此品牌不在您的工作区中。",
+              "busy": "请求过多。请等待几分钟。",
+              "subscription": "您的方案未生效，因此无法连接商店。",
+              "failed": "无法连接商店。请稍后重试。",
+              "brand": "无法创建品牌。请重试，或先在“品牌”中创建。"
+            }
+          },
+          "errors": {
+            "invalid_shop": "请输入以 .myshopify.com 结尾的商店地址。",
+            "shop_taken": "此商店已连接到另一个品牌。请先在那里将其移除。",
+            "not_allowed": "Shopify 尚未对此工作区开放。",
+            "not_configured": "此服务器上尚未配置 Shopify。"
+          }
+        },
         "errors": {
           "connect_failed": "请检查输入的内容并重试。",
           "auth_failed": "商店拒绝了此登录。请检查后重试。",
@@ -25821,7 +26024,56 @@
       },
       "readingSeconds": "正在读取 · {seconds} 秒前开始",
       "readingMinutes": "正在读取 · {minutes} 分钟前开始",
-      "readingHint": "通常不到一分钟；大型目录最多可能需要 5 分钟。你可以离开此页面：完成后我们会通知你。"
+      "readingHint": "通常不到一分钟；大型目录最多可能需要 5 分钟。你可以离开此页面：完成后我们会通知你。",
+      "shopifyFaq": {
+        "open": "产品 FAQ",
+        "title": "您商店中的产品 FAQ",
+        "intro": "Ansvisor 会根据每个产品的详情起草问题和回答。请批准要展示的内容：只有已批准的回答才会通过主题中的 Ansvisor 产品 FAQ 区块显示在产品页面上。",
+        "search": "搜索产品",
+        "empty": "尚未从此商店读取任何产品。",
+        "noMatch": "没有与您的搜索匹配的产品。",
+        "noQuestions": "暂无问题",
+        "counts": "{approved, plural, other {# 个已批准}} · {drafts, plural, other {# 个草稿}}",
+        "draftHint": "选择“起草”，让 Ansvisor 根据此产品的详情撰写问题。",
+        "draft": "起草",
+        "approve": "批准",
+        "unpublish": "取消发布",
+        "edit": "编辑问题",
+        "delete": "删除问题",
+        "save": "保存",
+        "cancel": "取消",
+        "questionLabel": "问题",
+        "answerLabel": "回答",
+        "editApproved": "保存后，您商店中的该问题也会更新。",
+        "publishAgain": "发布",
+        "onStore": "您的商店会显示已批准的问题。",
+        "offStore": "已没有获批准的问题：此产品页面不再显示 FAQ。",
+        "page": "第 {from}–{to} 条，共 {total} 条",
+        "previous": "上一页",
+        "next": "下一页",
+        "status": {
+          "draft": "草稿",
+          "approved": "已批准"
+        },
+        "publish": {
+          "off": "已保存。此服务器上未配置 Shopify，因此商店未更新。",
+          "disconnected": "已保存。Ansvisor 应用已从此商店移除：请重新连接后再发布。",
+          "refused": "已保存。Shopify 拒绝了 Ansvisor 的访问：请重新连接商店，然后发布。",
+          "failed": "已保存，但无法更新商店。请选择“发布”重试。"
+        },
+        "errors": {
+          "session": "您的会话已结束。请重新登录。",
+          "workspace": "此品牌不在您的工作区中。请切换到您的某个品牌。",
+          "subscription": "更改产品 FAQ 需要有效方案。",
+          "forbidden": "只有管理员和经理可以更改产品 FAQ。",
+          "limit": "您工作区本月的 AI 额度已用尽。",
+          "busy": "请求过多。请等待一分钟后重试。",
+          "not_found": "此产品或问题已不存在。请刷新页面。",
+          "nothing_drafted": "无法根据此产品的详情撰写问题。请在 Shopify 中添加描述，然后重试。",
+          "full": "此产品已有 8 个问题。请删除一个后再起草更多。",
+          "failed": "无法加载或更改产品 FAQ。请重试。"
+        }
+      }
     },
     "merchantCenter": {
       "description": "您的商品以及 Merchant Center 报告的相关问题。Google AI Overviews 和 AI Mode 会展示其中的商品。",
@@ -26431,6 +26683,127 @@
         "failed": "无法连接 GitHub。请稍后再试。"
       }
     },
+    "ghost": {
+      "title": "Ghost",
+      "description": "“发送至 CMS”会将 {brand} 的页面作为草稿文章放入其 Ghost 站点。您可以在 Ghost 中发布它们。",
+      "noBrand": "选择一个品牌以连接其 Ghost 站点。",
+      "unavailable": "目前无法读取 Ghost 连接。",
+      "notConfigured": "此服务器上尚未配置 Ghost。",
+      "connected": "已连接",
+      "refused": "密钥被拒绝",
+      "site": "站点：{site}",
+      "notConnectedMember": "未连接。管理员和经理可以连接 Ghost。",
+      "refusedMember": "Ghost 拒绝了 Admin API 密钥。在管理员或经理重新连接之前，页面无法发送至该处。",
+      "pagesGoTo": "页面将作为草稿文章发送至 {site}。",
+      "siteLabel": "API URL",
+      "sitePlaceholder": "https://your-site.ghost.io",
+      "keyLabel": "Admin API 密钥",
+      "keyPlaceholder": "粘贴 Admin API 密钥",
+      "keyHint": "在 Ghost 中前往：Settings › Integrations › Add custom integration。将其命名为 Ansvisor，然后复制其 API URL 和 Admin API 密钥（不是 Content API 密钥）。Ansvisor 仅写入草稿。密钥由我们的 API 加密保存，且不会再次显示。",
+      "keyShape": "这看起来不像 Admin API 密钥：它由 ID、冒号和一长串密文组成。Content API 密钥不含冒号。",
+      "connect": "连接",
+      "connecting": "正在检查站点…",
+      "connectedToast": "Ghost 已连接",
+      "refusedNote": "Ghost 拒绝了已保存的 Admin API 密钥。请重新连接以发送页面。",
+      "replace": "更改密钥",
+      "cancel": "取消",
+      "disconnect": "断开连接",
+      "disconnectTitle": "断开 Ghost 连接？",
+      "disconnectDescription": "页面将不再发送至 Ghost，Ansvisor 会删除其保存的密钥副本。已发送的文章将保留在 Ghost 中。若要使密钥失效，请在 Ghost 中删除该集成。",
+      "disconnected": "Ghost 已断开连接。若要使其密钥失效，请在 Ghost 中删除该集成。",
+      "errors": {
+        "not_configured": "此服务器上尚未配置 Ghost。",
+        "invalid": "请检查 API URL（https，不含端口），并确保粘贴的是 Admin API 密钥，而非 Content API 密钥。",
+        "forbidden": "只有管理员和经理可以更改 Ghost 连接。",
+        "not_ghost": "该地址不存在 Ghost Admin API。请使用 Ghost 在密钥旁显示的 API URL。",
+        "auth_failed": "Ghost 拒绝了 Admin API 密钥。请检查后重试。",
+        "no_access": "此密钥无法读取该站点的文章。请使用自定义集成的 Admin API 密钥。",
+        "redirect": "该地址会将请求转到另一个地址。请使用 Ghost 在密钥旁显示的 API URL。",
+        "unreachable": "无法连接到该站点。请检查地址后重试。",
+        "session": "您的会话已过期。请重新登录。",
+        "workspace": "此品牌不在您的工作区中。",
+        "busy": "请求过多。请等待几分钟。",
+        "failed": "无法访问 Ghost。请稍后重试。"
+      }
+    },
+    "contentful": {
+      "title": "Contentful",
+      "description": "“发送至 CMS”会将 {brand} 的页面作为草稿条目放入其 Contentful 空间。您可以在 Contentful 中发布它们。",
+      "noBrand": "选择一个品牌以连接其 Contentful 空间。",
+      "unavailable": "目前无法读取 Contentful 连接。",
+      "notConfigured": "此服务器上尚未配置 Contentful。",
+      "connected": "已连接",
+      "refused": "令牌被拒绝",
+      "notReady": "选择内容类型",
+      "space": "空间：{space} · 环境 {environment}",
+      "notConnectedMember": "未连接。管理员和经理可以连接 Contentful。",
+      "refusedMember": "Contentful 拒绝了访问令牌。在管理员或经理重新连接之前，页面无法发送至该处。",
+      "notReadyMember": "已连接，但仍需管理员或经理选择页面要发送到的内容类型。",
+      "pagesGoTo": "页面将作为 {type} 草稿条目发送至 {space}。",
+      "spaceLabel": "空间 ID",
+      "spacePlaceholder": "例如 a1b2c3d4e5f6",
+      "environmentLabel": "环境",
+      "regionLabel": "数据区域",
+      "regionUs": "全球（默认）",
+      "regionEu": "欧盟数据驻留",
+      "tokenLabel": "个人访问令牌",
+      "tokenPlaceholder": "CFPAT-…",
+      "tokenHint": "在 Contentful 中前往：Settings › CMA tokens › Create personal access token。请使用其角色可在此空间中创建和编辑条目的用户；Ansvisor 仅写入草稿。空间 ID 位于 Settings › General settings 下。令牌由我们的 API 加密保存，且不会再次显示。",
+      "tokenShape": "这看起来不像个人访问令牌：个人访问令牌以 CFPAT- 开头。",
+      "connect": "连接",
+      "connecting": "正在检查空间…",
+      "connectedToast": "Contentful 已连接。请选择页面的去向。",
+      "refusedNote": "Contentful 拒绝了已保存的访问令牌。请重新连接以发送页面。",
+      "replace": "更改令牌",
+      "cancel": "取消",
+      "disconnect": "断开连接",
+      "disconnectTitle": "断开 Contentful 连接？",
+      "disconnectDescription": "页面将不再发送至 Contentful，Ansvisor 会删除其保存的令牌副本。已发送的条目将保留在 Contentful 中。若要使令牌失效，请在 Contentful 中将其撤销。",
+      "disconnected": "Contentful 已断开连接。若要使令牌失效，请在 Contentful 中将其撤销。",
+      "whereTitle": "页面的去向",
+      "typeLabel": "内容类型",
+      "typePlaceholder": "选择内容类型",
+      "typesFailed": "目前无法读取该空间的内容类型。",
+      "noTypes": "此环境中尚无内容类型。请在 Contentful 中添加一个，其中需包含标题字段以及 Rich Text 或 Long text 类型的正文字段。",
+      "fieldPlaceholder": "选择字段",
+      "fieldOption": "{name}（{type}）",
+      "none": "不发送",
+      "roles": {
+        "title": "标题",
+        "body": "正文",
+        "slug": "别名 (Slug)",
+        "excerpt": "摘要",
+        "metaTitle": "Meta 标题",
+        "metaDescription": "Meta 描述"
+      },
+      "types": {
+        "Symbol": "Short text",
+        "Text": "Long text",
+        "RichText": "Rich Text"
+      },
+      "pickedTwice": "每个字段只能对应页面的一个部分。",
+      "liveLabel": "线上地址",
+      "livePlaceholder": "https://example.com/blog/{slug}",
+      "liveHint": "条目发布后，页面在您网站上的显示地址。{slug} 会替换为页面的 slug。",
+      "save": "保存",
+      "savedToast": "Contentful 设置已保存",
+      "notReadyNote": "请选择内容类型、其标题和正文字段，并填写线上地址，然后保存。",
+      "errors": {
+        "not_configured": "此服务器上尚未配置 Contentful。",
+        "invalid": "请检查空间 ID 和环境，并确保粘贴的是个人访问令牌（以 CFPAT- 开头）。",
+        "invalid_field": "所选的某个字段已不在该内容类型中，或接受的是其他类型的值。请重新选择。",
+        "invalid_live_url": "线上地址应为包含 {slug} 的网址，例如 https://example.com/blog/{slug}。",
+        "forbidden": "只有管理员和经理可以更改 Contentful 连接。",
+        "not_found": "此令牌下没有该空间或环境。请检查空间 ID、环境和数据区域。",
+        "auth_failed": "Contentful 拒绝了访问令牌。请检查后重试。",
+        "no_access": "此令牌的用户无法读取该空间。请使用有权访问该空间的用户。",
+        "unreachable": "无法连接到 Contentful。请稍后重试。",
+        "session": "您的会话已过期。请重新登录。",
+        "workspace": "此品牌不在您的工作区中。",
+        "busy": "请求过多。请等待几分钟。",
+        "failed": "无法访问 Contentful。请稍后重试。"
+      }
+    },
     "bingWebmaster": {
       "title": "Bing Webmaster Tools",
       "description": "使用您自己的 API 密钥，将通过“发送至 CMS”上线的 {brand} 每个页面提交到 Bing Webmaster Tools。IndexNow 照常运行。",
@@ -26599,6 +26972,8 @@
         "framer": "“发送至 CMS”会将页面作为草稿放入 Framer CMS 集合。",
         "wix": "“发送至 CMS”会将页面作为草稿放入您网站的博客。",
         "github": "“发送至 CMS”会创建拉取请求，每个页面作为一个 Markdown 文件。",
+        "ghost": "“发送至 CMS”会将每个页面作为草稿文章放入您的 Ghost 站点。",
+        "contentful": "“发送至 CMS”会将每个页面作为草稿条目放入您的 Contentful 空间。",
         "indexnow": "页面上线时通知搜索引擎。",
         "bing-webmaster-tools": "使用您自己的密钥将上线页面提交到 Bing。",
         "slack": "每日 Pulse 和提醒发送到 Slack 频道。",
@@ -29868,5 +30243,83 @@
     "unknownIp": "未知",
     "help": "请连接贵公司的 VPN 后重试。如果您需要在此网络下工作，请让工作区管理员添加上面的地址。",
     "retry": "重试"
+  },
+  "publicDemo": {
+    "metaTitle": "演示",
+    "metaDescription": "通过示例品牌了解 Ansvisor，无需注册。",
+    "bar": {
+      "sample": "示例数据。",
+      "madeUp": "{brand} 是虚构品牌。",
+      "yours": "几分钟即可看到您自己的品牌。"
+    },
+    "startFree": "免费开始",
+    "signIn": "登录",
+    "menu": "演示页面",
+    "brandNote": "演示 · 示例数据",
+    "ask": "询问 Ansvisor",
+    "export": "导出",
+    "suggest": "推荐",
+    "buildPlan": "制定计划",
+    "start": "开始",
+    "done": "完成",
+    "subtitle": "{brand} · 今天更新",
+    "summary": {
+      "label": "摘要",
+      "score": "可见度 <b>{score}</b>",
+      "rank": "{count} 个品牌中 <b>#{rank}</b>",
+      "rankBehind": "{count} 个品牌中 <b>#{rank}</b> · 落后 <b>{name}</b> {gap}",
+      "gained": "提升最多的平台：<b>{platform}</b>",
+      "lost": "下降最多的平台：<b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "{share} 的回答提到该品牌",
+      "citations": "链接到其网站的回答",
+      "answers": "{count, plural, other {# 个 AI 平台}}"
+    },
+    "trend": "可见度趋势",
+    "leaderboard": "排行榜",
+    "seeCompetitors": "查看竞争对手",
+    "mentionCount": "{count, plural, other {# 次提及}}",
+    "promptsSubtitle": "在 {platforms, plural, other {# 个 AI 平台}}上跟踪 {count, plural, other {# 个 Prompt}}",
+    "promptTabs": "Prompt 页面",
+    "prompt": "Prompt",
+    "classesHint": "每个来源都回答一个问题：AI 信任的这个网站是否在为您带来价值？",
+    "domain": "域名",
+    "type": "类型",
+    "platforms": "平台",
+    "usage": "回答使用率",
+    "topPages": "引用最多的页面",
+    "page": "页面",
+    "actionTabs": "行动中心页面",
+    "actionsSubtitle": "根据您自己的数据，决定下一步做什么",
+    "openActions": "未完成的行动",
+    "dialog": {
+      "body": "此演示仅供浏览。免费开始，即可用您自己的品牌进行操作。",
+      "keepLooking": "继续浏览",
+      "haveAccount": "已有账户？<link>登录</link>"
+    },
+    "lock": {
+      "mentions": "注册即可查看 AI 如何谈论您",
+      "content": "注册即可撰写会被 AI 引用的内容",
+      "audit": "注册即可审计您的网站",
+      "reports": "注册即可获取报告",
+      "traffic": "注册即可查看您的 AI 流量与收入",
+      "export": "注册即可导出您的数据",
+      "ask": "注册即可针对您的数据提问",
+      "suggestPrompts": "注册即可获取 Prompt 建议",
+      "topics": "注册即可按主题对 Prompt 分组",
+      "fanouts": "注册即可查看 AI 执行的搜索",
+      "addPrompt": "注册即可添加您的 Prompt",
+      "suggestCompetitors": "注册即可获取竞争对手推荐",
+      "addCompetitor": "注册即可添加您的竞争对手",
+      "plan": "注册即可制定您的计划",
+      "playbook": "注册即可使用 Playbook",
+      "today": "注册即可查看今天的变化",
+      "signals": "注册即可查看您的信号",
+      "agents": "注册即可让智能体开始工作",
+      "startAction": "注册即可开始您的行动",
+      "completeAction": "注册即可完成您的行动",
+      "assignAction": "注册即可将行动指派给您的团队"
+    }
   }
 }

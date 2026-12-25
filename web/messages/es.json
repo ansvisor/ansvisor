@@ -703,7 +703,8 @@
       "addActions": "Añadir acciones requiere un plan",
       "setFrequency": "Para cambiar la frecuencia necesitas un plan",
       "changeTeams": "Cambiar equipos requiere un plan",
-      "changeScim": "Cambiar SCIM requiere un plan"
+      "changeScim": "Cambiar SCIM requiere un plan",
+      "editProductFaq": "Cambiar las FAQ de productos requiere un plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} al mes, facturado anualmente",
@@ -4001,7 +4002,13 @@
           "pages": "Páginas al enviarse",
           "figures": "{citations, plural, one {# cita} other {# citas}} · {sessions, plural, one {# sesión} other {# sesiones}} · {aiVisits, plural, one {# visita de IA} other {# visitas de IA}}"
         },
-        "noSignalsManual": "Esta acción se añadió a mano, así que no tiene señales de detección. Su evidencia es lo que escribiste en la pestaña Resumen y lo que se añada después en el Historial."
+        "noSignalsManual": "Esta acción se añadió a mano, así que no tiene señales de detección. Su evidencia es lo que escribiste en la pestaña Resumen y lo que se añada después en el Historial.",
+        "botErrors": {
+          "source": "Origen",
+          "open": "Abrir Bots de IA",
+          "check": "Se comprueba cada noche en sus peticiones de bots de IA, o al momento con Comprobar ahora en su tarea: la acción se cierra cuando un bot del mismo tipo lee la página."
+        },
+        "noSignalsBotErrors": "Esta acción se añadió desde Tráfico e ingresos de IA, por lo que no tiene señales de detección. Su evidencia es la página y el error de la pestaña Información general."
       },
       "runAgent": {
         "button": "Ejecutar agente",
@@ -4929,6 +4936,15 @@
         "description": "Sus últimas cifras de Business Hub cubren los {days} días hasta el {end}. Business Hub solo muestra los últimos 7 o 28 días, por lo que una semana que no se introduzca se perderá.",
         "descriptionGeneric": "Business Hub solo muestra los últimos 7 o 28 días, por lo que una semana que no se introduzca se perderá.",
         "goal": "Mantenga un registro semanal de sus cifras de Business Hub junto a las de Ansvisor."
+      },
+      "bot_errors": {
+        "title": "Permitir que los bots de IA lean {targets}",
+        "titleGeneric": "Permitir que los bots de IA lean sus páginas",
+        "blockedTitle": "Permitir que los bots de IA lean {page}",
+        "missingTitle": "Redirigir {page} a una página activa",
+        "serverTitle": "Corregir el error del servidor en {page}",
+        "description": "Según sus peticiones de bots de IA: un bot recibió un error aquí y se fue sin su página.",
+        "goal": "Permitir que los bots de IA lleguen a la página, para que las respuestas de IA puedan usarla."
       }
     },
     "actionTasks": {
@@ -5193,7 +5209,8 @@
       "canonical_not_found": "su etiqueta canonical apunta a una página que no existe",
       "canonical_error_status": "su etiqueta canonical apunta a una página que responde con un error",
       "links_not_for_sale": "la página sigue enlazando productos que ya no se venden",
-      "link_missing": "la página todavía no enlaza a la página que debería"
+      "link_missing": "la página todavía no enlaza a la página que debería",
+      "bot_not_back": "ningún bot de este tipo ha leído la página desde el error"
     },
     "taskChecks": {
       "auto": "Automática: volvemos a obtener la página",
@@ -14462,6 +14479,20 @@
           "published": "Publicada {when}",
           "taken_down": "Retirada {when}"
         },
+        "ghost": {
+          "queued": "Enviando a Ghost desde {when}",
+          "sent": "En Ghost como entrada en borrador desde {when}",
+          "failed": "El último envío a Ghost falló, {when}",
+          "published": "Publicado {when}",
+          "taken_down": "Retirado {when}"
+        },
+        "contentful": {
+          "queued": "Enviando a Contentful desde {when}",
+          "sent": "En Contentful como entrada en borrador desde {when}",
+          "failed": "El último envío a Contentful falló, {when}",
+          "published": "Publicado {when}",
+          "taken_down": "Retirado {when}"
+        },
         "framer": {
           "queued": "Enviando a Framer desde {when}",
           "sent": "En Framer como elemento borrador desde {when}",
@@ -14483,6 +14514,8 @@
         "descriptionWix": "Cada página se envía al blog de Wix de {site} como entrada en borrador, en cuanto está lista para publicar, con su slug, metatítulo, metadescripción y JSON-LD como configuración de SEO de la entrada. Las imágenes no se envían: añádalas en Wix. Una página cuya entrada ya esté publicada actualiza su borrador allí; usted publica los cambios en Wix.",
         "descriptionHubspot": "Cada página se envía a {blog}, su blog de HubSpot, como entrada en borrador, en cuanto está lista para publicar, con su slug, metatítulo y metadescripción, su JSON-LD en el head de la entrada y su imagen destacada. Una página enviada anteriormente actualiza el borrador de su entrada allí; usted la publica en HubSpot.",
         "descriptionGitHub": "Cada página va a {repository} como archivo Markdown, con el slug y los metadatos de su último envío (o, si no, los de la página), en su propia pull request en una rama nueva. Si una página ya tiene una pull request abierta, se le añade un commit. Usted las revisa y fusiona en GitHub.",
+        "descriptionGhost": "Cada página se envía a {site} en Ghost como una entrada en borrador, con el slug, el metatítulo y la metadescripción (también como su extracto) de su último envío, o bien los de la página. Abra una página en el editor para modificarlos. Una página cuya entrada ya esté publicada o programada se envía como una nueva entrada en borrador.",
+        "descriptionContentful": "Cada página se envía a {space} en Contentful como una entrada {type} en borrador, con el slug y las etiquetas meta de su último envío, o bien los de la página, en los campos elegidos en Configuración. Al enviar una página de nuevo se actualiza su entrada; una entrada publicada conserva lo que ven los lectores hasta que usted la publique.",
         "descriptionFramer": "Cada página se envía a {collection} en Framer como elemento borrador, en cuanto está lista para publicar, con el slug y las etiquetas meta de su último envío, o bien los de la página. Abra una página en el editor para modificarlos. Una página cuyo elemento no sea un borrador se actualiza allí: el cambio se publicará con la próxima publicación del sitio. Las imágenes aún no se envían.",
         "readFailed": "No se pudieron leer las páginas. Inténtelo de nuevo.",
         "retry": "Reintentar",
@@ -14518,6 +14551,8 @@
         "inProgressWix": "Ya hay una página enviándose a Wix. Espere a que termine y vuelva a enviarla.",
         "inProgressHubspot": "Ya hay una página enviándose a HubSpot. Espere a que termine y vuelva a enviarla.",
         "inProgressGitHub": "Ya hay una página en camino a GitHub. Espere a que termine y vuelva a enviar.",
+        "inProgressGhost": "Ya hay una página enviándose a Ghost. Espere a que termine y vuelva a enviarla.",
+        "inProgressContentful": "Ya hay una página enviándose a Contentful. Espere a que termine y vuelva a enviarla.",
         "inProgressFramer": "Ya hay una página enviándose a Framer. Espere a que termine y vuelva a enviarla.",
         "close": "Cerrar",
         "cancel": "Cancelar",
@@ -15758,6 +15793,8 @@
         "descriptionWix": "La página se envía al Wix Blog de {site} como una entrada en borrador, con su slug y su meta title, meta description y JSON-LD como configuración de SEO de la entrada. Usted la publica en Wix.",
         "descriptionHubspot": "La página se envía a {blog}, su blog de HubSpot, como una entrada en borrador, con su slug, meta title y meta description, su JSON-LD en el head de la entrada y su imagen destacada. Usted la publica en HubSpot.",
         "descriptionGitHub": "La página va a {repository} como archivo Markdown, con su slug y sus metadatos en el front matter, en una pull request en una rama nueva. Usted la revisa y la fusiona en GitHub: Ansvisor nunca fusiona.",
+        "descriptionGhost": "La página se envía a {site} en Ghost como una entrada en borrador, con su slug, meta title y meta description (también como su extracto). Su JSON-LD va en la inyección de código de la entrada. Usted la publica en Ghost.",
+        "descriptionContentful": "La página se envía a {space} en Contentful como una entrada {type} en borrador, en los campos elegidos en Configuración. Las imágenes y el JSON-LD no se envían. Usted la publica en Contentful.",
         "descriptionFramer": "La página se envía a {collection} en Framer como un elemento en borrador, con su slug y metadatos. Las imágenes aún no se envían. Usted la publica en Framer.",
         "descriptionReading": "La página se envía a su CMS con su slug y metadatos, conservados en la página.",
         "target": {
@@ -15796,6 +15833,16 @@
             "hint": "Una pull request a {repository}",
             "notReady": "No está listo: elija adónde van las páginas o vuelva a conectar GitHub en Configuración › Integraciones"
           },
+          "ghost": {
+            "title": "Ghost",
+            "hint": "Una entrada en borrador en {site}",
+            "notReady": "Clave rechazada: vuelva a conectar Ghost en Configuración › Integraciones"
+          },
+          "contentful": {
+            "title": "Contentful",
+            "hint": "Una entrada {type} en borrador en {space}",
+            "notReady": "No está listo: elija un tipo de contenido o vuelva a conectar Contentful en Configuración › Integraciones"
+          },
           "webhook": {
             "title": "Su flujo de trabajo",
             "hint": "El webhook de la marca (Zapier, Make, n8n)"
@@ -15805,6 +15852,8 @@
           "uncheckedWix": "No se pudo comprobar Wix en este momento, por lo que este envío irá a su flujo de trabajo.",
           "uncheckedHubspot": "No se pudo comprobar HubSpot en este momento, por lo que este envío irá a su flujo de trabajo.",
           "uncheckedGitHub": "No se ha podido comprobar GitHub en este momento, así que este envío irá a su flujo de trabajo.",
+          "uncheckedGhost": "No se pudo comprobar Ghost en este momento, por lo que este envío irá a su flujo de trabajo.",
+          "uncheckedContentful": "No se pudo comprobar Contentful en este momento, por lo que este envío irá a su flujo de trabajo.",
           "uncheckedFramer": "No se pudo comprobar Framer en este momento, por lo que este envío irá a su flujo de trabajo.",
           "retry": "Reintentar"
         },
@@ -15867,6 +15916,18 @@
           "failed": "El último envío a GitHub falló, {when}.",
           "published": "Publicada {when}."
         },
+        "lastGhost": {
+          "queued": "Último envío a Ghost {when}, todavía en curso.",
+          "sent": "En Ghost como entrada en borrador desde {when}.",
+          "failed": "El último envío a Ghost falló {when}.",
+          "published": "Publicado {when}."
+        },
+        "lastContentful": {
+          "queued": "Último envío a Contentful {when}, todavía en curso.",
+          "sent": "En Contentful como entrada en borrador desde {when}.",
+          "failed": "El último envío a Contentful falló {when}.",
+          "published": "Publicado {when}."
+        },
         "lastFramer": {
           "queued": "Último envío a Framer {when}, todavía en curso.",
           "sent": "En Framer como elemento borrador desde {when}.",
@@ -15909,6 +15970,19 @@
           "in_progressGitHub": "Esta página ya está en camino a GitHub. Espere a que termine y vuelva a enviar.",
           "no_webhookHubspot": "El HubSpot de esta marca no está listo y no tiene webhook. Seleccione su blog o conecte HubSpot de nuevo en Configuración › Integraciones.",
           "no_webhookGitHub": "El GitHub de esta marca no está listo y no tiene webhook. Elija adónde van las páginas o vuelva a conectar GitHub en Configuración › Integraciones.",
+          "ghostFailed": "Ghost no aceptó la página: {reason}",
+          "ghost_not_configured": "Ghost no está configurado en este servidor. Envíela a su flujo de trabajo en su lugar.",
+          "no_ghost": "Conecte primero Ghost en Configuración › Integraciones.",
+          "ghost_refused": "Ghost ha rechazado la clave de Admin API. Conéctelo de nuevo en Configuración › Integraciones.",
+          "in_progressGhost": "Esta página ya se está enviando a Ghost. Espere a que termine y vuelva a enviarla.",
+          "no_webhookGhost": "El Ghost de esta marca ha rechazado la clave de Admin API y la marca no tiene webhook. Vuelva a conectar Ghost en Configuración › Integraciones.",
+          "contentfulFailed": "Contentful no aceptó la página: {reason}",
+          "contentful_not_configured": "Contentful no está configurado en este servidor. Envíela a su flujo de trabajo en su lugar.",
+          "no_contentful": "Conecte primero Contentful en Configuración › Integraciones.",
+          "contentful_refused": "Contentful ha rechazado el token de acceso. Conéctelo de nuevo en Configuración › Integraciones.",
+          "contentful_not_ready": "Elija primero un tipo de contenido y sus campos para Contentful en Configuración › Integraciones.",
+          "in_progressContentful": "Esta página ya se está enviando a Contentful. Espere a que termine y vuelva a enviarla.",
+          "no_webhookContentful": "El Contentful de esta marca no está listo y la marca no tiene webhook. Elija un tipo de contenido o vuelva a conectar Contentful en Configuración › Integraciones.",
           "wordpress_not_configured": "WordPress no está configurado en este servidor. Envíela a su flujo de trabajo en su lugar.",
           "no_wordpress": "Conecte primero WordPress en Configuración › Integraciones.",
           "wordpress_refused": "WordPress ha rechazado el inicio de sesión. Conéctelo de nuevo en Configuración › Integraciones.",
@@ -15948,6 +16022,13 @@
         "sentHubspotUpdated": "Entrada de blog borrador actualizada en HubSpot",
         "sentGitHub": "Pull request abierta en GitHub",
         "sentGitHubUpdated": "Pull request actualizada en GitHub",
+        "sentGhost": "Enviado a Ghost como entrada en borrador",
+        "sentGhostUpdated": "Entrada en borrador actualizada en Ghost",
+        "ghostLive": "Su entrada ya estaba publicada o programada, por lo que la página se envió como un nuevo borrador. Traslade el texto en Ghost.",
+        "sentContentful": "Enviado a Contentful como entrada en borrador",
+        "sentContentfulUpdated": "Entrada actualizada en Contentful",
+        "contentfulLive": "La entrada está publicada: el cambio queda como borrador hasta que lo publique en Contentful.",
+        "contentfulImages": "{images, plural, one {# imagen no se envió: añádala como asset en Contentful.} other {# imágenes no se enviaron: añádalas como assets en Contentful.}}",
         "githubMerge": "Revísela y fusiónela en GitHub para publicar la página.",
         "openPullRequest": "Abrir",
         "wixImages": "{images, plural, one {# imagen no se envió: añádala en Wix.} other {# imágenes no se enviaron: añádalas en Wix.}}",
@@ -18359,7 +18440,6 @@
         "search": "Índice de búsqueda",
         "user": "Petición de usuario"
       },
-      "overlayTitle": "Descubra qué bots de IA leen sus páginas",
       "connectBody": "Conecte Cloudflare, Vercel o Fastly en 2 minutos, o suba el registro de acceso de su servidor. Solo bots verificados. Sin afectar a la velocidad de su sitio.",
       "lockedBody": "El informe de bots de IA está incluido en el plan Growth. Solo bots verificados, desde sus propios registros de Cloudflare, Vercel, Fastly o del servidor.",
       "connect": "Conectar",
@@ -18377,7 +18457,70 @@
       "alertStarts": "La alerta de bots de búsqueda comenzará el {day}, 30 días después de la primera solicitud de un bot de IA.",
       "alertStale": "La alerta de bots de búsqueda está pausada: los datos de bots no cubren los últimos 30 días (ninguna conexión envió datos en los últimos 2 días, o una se detuvo o fue reemplazada durante ese periodo) o se alcanzó el límite mensual, por lo que las páginas que leen los bots de búsqueda no están completas.",
       "allTimeCapped": "últimos 90 días",
-      "yesterdayAndToday": "ayer y hoy (UTC)"
+      "yesterdayAndToday": "ayer y hoy (UTC)",
+      "stuck": {
+        "overlayTitle": "Vea dónde se atascan los bots de IA",
+        "title": "Dónde se atascan los bots de IA",
+        "infoLabel": "Acerca de esta lista",
+        "info": "Páginas en las que un bot de IA recibió un error en lugar de la página. Las peticiones de usuario van primero: en ese momento una persona preguntaba a una IA por usted, y la IA se fue sin su página. Solo cuentan los bots verificados.",
+        "workerNote": "Con el Cloudflare Worker, los bots que detiene su firewall de Cloudflare nunca llegan a él, por lo que no se cuentan aquí.",
+        "filterLabel": "Filtrar por error",
+        "filters": {
+          "all": "Todos",
+          "blocked": "Bloqueado",
+          "missing": "No encontrado",
+          "server": "Servidor"
+        },
+        "kinds": {
+          "blocked": "Bloqueado",
+          "missing": "No encontrado",
+          "server": "Error del servidor"
+        },
+        "columns": {
+          "page": "Página",
+          "bot": "Bot",
+          "error": "Error",
+          "times": "Veces",
+          "last": "Última"
+        },
+        "means": {
+          "blocked": "Su sitio rechazó el bot. Suele deberse a una regla del firewall o de protección contra bots, no a robots.txt.",
+          "missing": "No hay ninguna página en esta dirección, pero la IA la sigue pidiendo.",
+          "server": "Su servidor falló mientras el bot leía."
+        },
+        "fix": {
+          "blocked": "Permita este bot en su firewall o protección contra bots. Compruebe su nombre y sus direcciones publicadas, para dejar fuera las imitaciones.",
+          "missing": "Redirija la dirección a la página activa más cercana o recupere la página.",
+          "server": "Revise los errores de su servidor o alojamiento a esa hora."
+        },
+        "timesAndLast": "{count, plural, one {# vez} other {# veces}} · {when}",
+        "summary": "{pages, plural, one {# página} other {# páginas}} con {hits, plural, one {# fallo} other {# fallos}} en total.",
+        "summaryUser": "De ellos, {count, number} para una persona que preguntaba a una IA en ese momento.",
+        "someNoStatus": "{count, number} de {total, number} peticiones llegaron sin código de estado, por lo que sus errores no pueden aparecer aquí. Añada el campo de estado al registro que envía su servidor.",
+        "capped": "Esta lista termina el {day}: se agotaron las filas detalladas de este mes. Los errores más recientes no se muestran hasta el {until}.",
+        "unkeptDays": "En {count, plural, one {# día} other {# días}} de este periodo, algunas peticiones superaron el límite mensual y solo se contaron, por lo que sus errores no pueden aparecer aquí.",
+        "add": "Añadir",
+        "addTitle": "Añadir al Centro de acciones",
+        "addLabel": "Añadir {page} al Centro de acciones",
+        "meansTitle": "Qué significa",
+        "fixTitle": "Cómo solucionarlo",
+        "lastRead": "Última lectura de este tipo de bot ({type}): {day}.",
+        "neverRead": "Este tipo de bot ({type}) no ha leído la página en los últimos 90 días.",
+        "closes": "La acción se cierra sola cuando un bot de este tipo lee la página.",
+        "closesMissing": "La acción se cierra sola cuando un bot de este tipo lee la página o sigue su redirección.",
+        "showAll": "Mostrar todo",
+        "shown": "Se muestran {shown, number} de {count, number}",
+        "covers": "Abarca del {from} al {to} (UTC). Las peticiones detalladas se conservan 90 días.",
+        "leaves": "Las páginas que el mismo tipo de bot vuelve a leer salen de esta lista.",
+        "emptyTitle": "Ningún bot de IA leyó su sitio en este periodo.",
+        "unknownTitle": "Su conexión no envía códigos de estado",
+        "unknownBody": "Por eso no podemos saber si los bots de IA recibieron un error. Añada el campo de estado al registro que envía su servidor y los errores aparecerán aquí a partir de entonces.",
+        "cleanTitle": "Ningún bot de IA está atascado en este periodo",
+        "cleanBody": "Peticiones comprobadas: {count, number}.",
+        "manage": "Gestionar",
+        "failed": "No se pudo cargar dónde se atascan los bots de IA.",
+        "leftList": "Un bot ha vuelto a leer esta página, por lo que salió de la lista."
+      }
     },
     "gate": {
       "needs": "Requiere {source}",
@@ -25739,6 +25882,7 @@
         "failed": "No se pudo sincronizar",
         "format_error": "No es un feed",
         "auth_failed": "Inicio de sesión rechazado",
+        "disconnected": "Aplicación eliminada",
         "never": "Aún no sincronizado",
         "reading": "Leyendo"
       },
@@ -25851,6 +25995,65 @@
         "notConfigured": "Las conexiones con tiendas aún no están configuradas en este servidor.",
         "connected": "{store} conectada. Se están leyendo sus productos.",
         "updated": "Inicio de sesión guardado. Se están leyendo los productos de nuevo.",
+        "shopify": {
+          "formLabel": "Conectar Shopify",
+          "shopLabel": "Dirección de la tienda",
+          "shopPlaceholder": "your-store.myshopify.com",
+          "shopHelp": "La dirección que termina en .myshopify.com, tal como aparece en su panel de control de Shopify. Su propio dominio no funcionará aquí.",
+          "access": "Shopify le pide que apruebe el acceso de solo lectura a los productos. Ansvisor nunca modifica su tienda.",
+          "continue": "Continuar a Shopify",
+          "reconnect": "Reconectar",
+          "twice": "Esta marca también lee la tienda desde un {source}: sus productos podrían contarse dos veces. Conserve solo Shopify.",
+          "feed": "feed de productos",
+          "file": "archivo subido",
+          "removeFeed": "Eliminar feed",
+          "removeFile": "Eliminar archivo",
+          "redirecting": "Abriendo Shopify…",
+          "result": {
+            "connected": "Shopify conectado. Se están leyendo sus productos.",
+            "expired": "Esa conexión se inició hace demasiado tiempo. Iníciela de nuevo.",
+            "invalid": "Ese enlace de Shopify no era válido. Inicie la conexión de nuevo.",
+            "refused": "Shopify no concedió el acceso. Inicie la conexión de nuevo.",
+            "scopes": "Shopify concedió un acceso distinto del que solicita Ansvisor. Inicie la conexión de nuevo.",
+            "forbidden": "Solo los administradores y gestores pueden conectar una tienda.",
+            "shop_taken": "Esta tienda ya está conectada a otra marca. Elimínela allí primero.",
+            "too_many": "Una marca puede tener como máximo 10 fuentes.",
+            "not_configured": "Shopify aún no está configurado en este servidor.",
+            "failed": "No se pudo conectar Shopify. Inténtelo de nuevo más tarde."
+          },
+          "claim": {
+            "title": "Conecte su tienda de Shopify",
+            "intro": "Elija la marca cuyo catálogo de productos se alimentará de {shop}. Sus productos se leerán justo después.",
+            "loading": "Leyendo la tienda…",
+            "brand": "Marca",
+            "connect": "Conectar",
+            "newBrand": "Crear una marca para esta tienda",
+            "newBrandHint": "Se llamará {name} y su sitio web será {domain}. Puede cambiar ambos en Configuración.",
+            "creating": "Creando la marca…",
+            "managersOnly": "Solo los administradores y gestores pueden conectar una tienda. Pida a uno de ellos que abra este enlace.",
+            "noLink": "Esta página se abre desde la aplicación de Ansvisor en su panel de control de Shopify.",
+            "done": "Shopify conectado. Se están leyendo sus productos.",
+            "errors": {
+              "expired": "Este enlace ha caducado o ya se ha usado. Abra de nuevo la aplicación de Ansvisor en su panel de control de Shopify.",
+              "shop_taken": "Esta tienda ya está conectada a otra marca. Elimínela allí primero.",
+              "too_many": "Esta marca ya tiene 10 fuentes de catálogo. Elija otra.",
+              "forbidden": "Solo los administradores y gestores pueden conectar una tienda.",
+              "invalid": "Este enlace está incompleto. Abra de nuevo la aplicación de Ansvisor en su panel de control de Shopify.",
+              "session": "Su sesión ha caducado. Inicie sesión de nuevo.",
+              "workspace": "Esta marca no está en su espacio de trabajo.",
+              "busy": "Demasiadas solicitudes. Espere unos minutos.",
+              "subscription": "Su plan no está activo, por lo que no se puede conectar una tienda.",
+              "failed": "No se pudo conectar la tienda. Inténtelo de nuevo más tarde.",
+              "brand": "No se pudo crear la marca. Inténtelo de nuevo o créela primero en Marcas."
+            }
+          },
+          "errors": {
+            "invalid_shop": "Introduzca la dirección de la tienda que termina en .myshopify.com.",
+            "shop_taken": "Esta tienda ya está conectada a otra marca. Elimínela allí primero.",
+            "not_allowed": "Shopify aún no está disponible para este espacio de trabajo.",
+            "not_configured": "Shopify aún no está configurado en este servidor."
+          }
+        },
         "errors": {
           "connect_failed": "Revise los datos introducidos e inténtelo de nuevo.",
           "auth_failed": "La tienda rechazó este inicio de sesión. Compruébelo e inténtelo de nuevo.",
@@ -25871,7 +26074,56 @@
       },
       "readingSeconds": "Leyendo · empezó hace {seconds} s",
       "readingMinutes": "Leyendo · empezó hace {minutes} min",
-      "readingHint": "Suele tardar menos de un minuto; un catálogo grande puede tardar hasta 5 minutos. Puedes salir de esta página: te avisaremos cuando termine."
+      "readingHint": "Suele tardar menos de un minuto; un catálogo grande puede tardar hasta 5 minutos. Puedes salir de esta página: te avisaremos cuando termine.",
+      "shopifyFaq": {
+        "open": "FAQ del producto",
+        "title": "FAQ de productos en su tienda",
+        "intro": "Ansvisor redacta preguntas y respuestas a partir de los datos de cada producto. Apruebe las que quiera mostrar: solo las respuestas aprobadas aparecen en la página del producto, mediante el bloque de FAQ de productos de Ansvisor en su tema.",
+        "search": "Buscar productos",
+        "empty": "Aún no se ha leído ningún producto de esta tienda.",
+        "noMatch": "Ningún producto coincide con su búsqueda.",
+        "noQuestions": "Aún no hay preguntas",
+        "counts": "{approved, plural, one {# aprobada} other {# aprobadas}} · {drafts, plural, one {# borrador} other {# borradores}}",
+        "draftHint": "Elija Redactar para que Ansvisor escriba preguntas a partir de los datos de este producto.",
+        "draft": "Redactar",
+        "approve": "Aprobar",
+        "unpublish": "Retirar",
+        "edit": "Editar pregunta",
+        "delete": "Eliminar pregunta",
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "questionLabel": "Pregunta",
+        "answerLabel": "Respuesta",
+        "editApproved": "Al guardar, la pregunta también se actualiza en su tienda.",
+        "publishAgain": "Publicar",
+        "onStore": "Su tienda muestra las preguntas aprobadas.",
+        "offStore": "No quedan preguntas aprobadas: la FAQ ya no aparece en la página de este producto.",
+        "page": "{from}–{to} de {total}",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "status": {
+          "draft": "Borrador",
+          "approved": "Aprobada"
+        },
+        "publish": {
+          "off": "Guardado. Shopify no está configurado en este servidor, por lo que la tienda no se actualizó.",
+          "disconnected": "Guardado. La aplicación de Ansvisor se eliminó de esta tienda: vuelva a conectarla para publicar.",
+          "refused": "Guardado. Shopify rechazó el acceso de Ansvisor: vuelva a conectar la tienda y luego publique.",
+          "failed": "Guardado, pero no se pudo actualizar la tienda. Elija Publicar para intentarlo de nuevo."
+        },
+        "errors": {
+          "session": "Su sesión ha finalizado. Inicie sesión de nuevo.",
+          "workspace": "Esta marca no está en su espacio de trabajo. Cambie a una de sus marcas.",
+          "subscription": "Cambiar las FAQ de productos requiere un plan.",
+          "forbidden": "Solo los administradores y gestores pueden cambiar las FAQ de productos.",
+          "limit": "Se ha agotado el presupuesto de IA de su espacio de trabajo para este mes.",
+          "busy": "Demasiadas solicitudes. Espere un minuto e inténtelo de nuevo.",
+          "not_found": "Este producto o esta pregunta ya no existe. Actualice la página.",
+          "nothing_drafted": "No se pudo escribir ninguna pregunta a partir de los datos de este producto. Añada una descripción en Shopify e inténtelo de nuevo.",
+          "full": "Este producto ya tiene 8 preguntas. Elimine una para redactar más.",
+          "failed": "No se pudo cargar o cambiar la FAQ del producto. Inténtelo de nuevo."
+        }
+      }
     },
     "merchantCenter": {
       "description": "Sus productos y los problemas que Merchant Center notifica sobre ellos. Google AI Overviews y AI Mode muestran productos a partir de él.",
@@ -26481,6 +26733,127 @@
         "failed": "No se pudo contactar con GitHub. Vuelva a intentarlo más tarde."
       }
     },
+    "ghost": {
+      "title": "Ghost",
+      "description": "Enviar al CMS añade las páginas de {brand} a su sitio de Ghost como entradas en borrador. Usted las publica en Ghost.",
+      "noBrand": "Elija una marca para conectar su sitio de Ghost.",
+      "unavailable": "No se pudo leer la conexión de Ghost en este momento.",
+      "notConfigured": "Ghost aún no está configurado en este servidor.",
+      "connected": "Conectado",
+      "refused": "Clave rechazada",
+      "site": "Sitio: {site}",
+      "notConnectedMember": "No conectado. Los administradores y gestores pueden conectar Ghost.",
+      "refusedMember": "Ghost rechazó la clave de Admin API. Las páginas no se pueden enviar allí hasta que un administrador o gestor vuelva a conectarlo.",
+      "pagesGoTo": "Las páginas se envían a {site} como entradas en borrador.",
+      "siteLabel": "URL de la API",
+      "sitePlaceholder": "https://your-site.ghost.io",
+      "keyLabel": "Clave de Admin API",
+      "keyPlaceholder": "Pegue la clave de Admin API",
+      "keyHint": "En Ghost: Settings › Integrations › Add custom integration. Llámela Ansvisor y copie su URL de la API y su clave de Admin API (no la de Content API). Ansvisor solo escribe borradores. Nuestra API guarda la clave cifrada y nunca se vuelve a mostrar.",
+      "keyShape": "No parece una clave de Admin API: consta de un ID, dos puntos y un secreto largo. La clave de Content API no lleva dos puntos.",
+      "connect": "Conectar",
+      "connecting": "Comprobando el sitio…",
+      "connectedToast": "Ghost conectado",
+      "refusedNote": "Ghost rechazó la clave de Admin API guardada. Conéctelo de nuevo para enviar páginas.",
+      "replace": "Cambiar clave",
+      "cancel": "Cancelar",
+      "disconnect": "Desconectar",
+      "disconnectTitle": "¿Desconectar Ghost?",
+      "disconnectDescription": "Las páginas dejarán de enviarse a Ghost y Ansvisor eliminará su copia de la clave. Las entradas ya enviadas permanecerán en Ghost. Para que la clave deje de funcionar, elimine la integración en Ghost.",
+      "disconnected": "Ghost desconectado. Elimine la integración en Ghost para que su clave deje de funcionar.",
+      "errors": {
+        "not_configured": "Ghost aún no está configurado en este servidor.",
+        "invalid": "Compruebe la URL de la API (https, sin puerto) y que haya pegado la clave de Admin API, no la de Content API.",
+        "forbidden": "Solo los administradores y gestores pueden cambiar la conexión de Ghost.",
+        "not_ghost": "No hay ninguna Admin API de Ghost en esa dirección. Use la URL de la API que Ghost muestra junto a la clave.",
+        "auth_failed": "Ghost ha rechazado la clave de Admin API. Compruébela e inténtelo de nuevo.",
+        "no_access": "Esta clave no puede leer las entradas del sitio. Use la clave de Admin API de una integración personalizada.",
+        "redirect": "La dirección redirige la solicitud a otra. Use la URL de la API que Ghost muestra junto a la clave.",
+        "unreachable": "No se pudo conectar con el sitio. Compruebe la dirección e inténtelo de nuevo.",
+        "session": "Su sesión ha caducado. Inicie sesión de nuevo.",
+        "workspace": "Esta marca no está en su espacio de trabajo.",
+        "busy": "Demasiadas solicitudes. Espere unos minutos.",
+        "failed": "No se ha podido conectar con Ghost. Inténtelo de nuevo más tarde."
+      }
+    },
+    "contentful": {
+      "title": "Contentful",
+      "description": "Enviar al CMS añade las páginas de {brand} a su espacio de Contentful como entradas en borrador. Usted las publica en Contentful.",
+      "noBrand": "Elija una marca para conectar su espacio de Contentful.",
+      "unavailable": "No se pudo leer la conexión de Contentful en este momento.",
+      "notConfigured": "Contentful aún no está configurado en este servidor.",
+      "connected": "Conectado",
+      "refused": "Token rechazado",
+      "notReady": "Elija un tipo de contenido",
+      "space": "Espacio: {space} · entorno {environment}",
+      "notConnectedMember": "No conectado. Los administradores y gestores pueden conectar Contentful.",
+      "refusedMember": "Contentful rechazó el token de acceso. Las páginas no se pueden enviar allí hasta que un administrador o gestor vuelva a conectarlo.",
+      "notReadyMember": "Conectado, pero un administrador o gestor aún debe elegir el tipo de contenido al que van las páginas.",
+      "pagesGoTo": "Las páginas se envían a {space} como entradas {type} en borrador.",
+      "spaceLabel": "ID del espacio",
+      "spacePlaceholder": "p. ej., a1b2c3d4e5f6",
+      "environmentLabel": "Entorno",
+      "regionLabel": "Región de datos",
+      "regionUs": "Global (predeterminada)",
+      "regionEu": "Residencia de datos en la UE",
+      "tokenLabel": "Token de acceso personal",
+      "tokenPlaceholder": "CFPAT-…",
+      "tokenHint": "En Contentful: Settings › CMA tokens › Create personal access token. Use un usuario cuyo rol pueda crear y editar entradas en este espacio; Ansvisor solo escribe borradores. El ID del espacio está en Settings › General settings. Nuestra API guarda el token cifrado y nunca se vuelve a mostrar.",
+      "tokenShape": "No parece un token de acceso personal: empieza por CFPAT-.",
+      "connect": "Conectar",
+      "connecting": "Comprobando el espacio…",
+      "connectedToast": "Contentful conectado. Elija adónde van las páginas.",
+      "refusedNote": "Contentful rechazó el token de acceso guardado. Conéctelo de nuevo para enviar páginas.",
+      "replace": "Cambiar token",
+      "cancel": "Cancelar",
+      "disconnect": "Desconectar",
+      "disconnectTitle": "¿Desconectar Contentful?",
+      "disconnectDescription": "Las páginas dejarán de enviarse a Contentful y Ansvisor eliminará su copia del token. Las entradas ya enviadas permanecerán en Contentful. Para que el token deje de funcionar, revóquelo en Contentful.",
+      "disconnected": "Contentful desconectado. Revoque el token en Contentful para que deje de funcionar.",
+      "whereTitle": "Adónde van las páginas",
+      "typeLabel": "Tipo de contenido",
+      "typePlaceholder": "Elija un tipo de contenido",
+      "typesFailed": "No se han podido leer los tipos de contenido del espacio en este momento.",
+      "noTypes": "Este entorno aún no tiene tipos de contenido. Añada uno en Contentful, con un campo de título y un cuerpo de tipo Rich Text o texto largo.",
+      "fieldPlaceholder": "Elija un campo",
+      "fieldOption": "{name} ({type})",
+      "none": "No enviar",
+      "roles": {
+        "title": "Título",
+        "body": "Cuerpo",
+        "slug": "Slug",
+        "excerpt": "Extracto",
+        "metaTitle": "Metatítulo",
+        "metaDescription": "Metadescripción"
+      },
+      "types": {
+        "Symbol": "Texto corto",
+        "Text": "Texto largo",
+        "RichText": "Rich Text"
+      },
+      "pickedTwice": "Cada campo solo puede recibir una parte de la página.",
+      "liveLabel": "Dirección pública",
+      "livePlaceholder": "https://example.com/blog/{slug}",
+      "liveHint": "Dónde aparece una página en su sitio una vez publicada su entrada. {slug} se sustituye por el slug de la página.",
+      "save": "Guardar",
+      "savedToast": "Configuración de Contentful guardada",
+      "notReadyNote": "Elija un tipo de contenido, sus campos de título y cuerpo, y la dirección pública, y luego guarde.",
+      "errors": {
+        "not_configured": "Contentful aún no está configurado en este servidor.",
+        "invalid": "Compruebe el ID del espacio y el entorno, y que haya pegado un token de acceso personal (empieza por CFPAT-).",
+        "invalid_field": "Uno de los campos elegidos ya no está en el tipo de contenido o admite otro tipo de valor. Elija de nuevo.",
+        "invalid_live_url": "La dirección pública es una dirección web que contiene {slug}, como https://example.com/blog/{slug}.",
+        "forbidden": "Solo los administradores y gestores pueden cambiar la conexión de Contentful.",
+        "not_found": "No existe ese espacio o entorno para este token. Compruebe el ID del espacio, el entorno y la región de datos.",
+        "auth_failed": "Contentful ha rechazado el token de acceso. Compruébelo e inténtelo de nuevo.",
+        "no_access": "El usuario de este token no puede leer este espacio. Utilice un usuario que tenga acceso a él.",
+        "unreachable": "No se pudo conectar con Contentful. Inténtelo de nuevo más tarde.",
+        "session": "Su sesión ha caducado. Inicie sesión de nuevo.",
+        "workspace": "Esta marca no está en su espacio de trabajo.",
+        "busy": "Demasiadas solicitudes. Espere unos minutos.",
+        "failed": "No se ha podido conectar con Contentful. Inténtelo de nuevo más tarde."
+      }
+    },
     "bingWebmaster": {
       "title": "Bing Webmaster Tools",
       "description": "Envía a Bing Webmaster Tools, con su propia clave de API, cada página de {brand} que se publica mediante Enviar al CMS. IndexNow sigue funcionando como hasta ahora.",
@@ -26649,6 +27022,8 @@
         "framer": "Enviar al CMS pone las páginas como borradores en una colección del CMS de Framer.",
         "wix": "Enviar al CMS pone las páginas como borradores en el Blog de su sitio.",
         "github": "Enviar al CMS abre una pull request con cada página como archivo Markdown.",
+        "ghost": "Enviar al CMS pone cada página como entrada en borrador en su sitio de Ghost.",
+        "contentful": "Enviar al CMS pone cada página como entrada en borrador en su espacio de Contentful.",
         "indexnow": "Avisa a los buscadores cuando una página se publica.",
         "bing-webmaster-tools": "Envía las páginas publicadas a Bing con su propia clave.",
         "slack": "Pulse diario y alertas en un canal de Slack.",
@@ -29918,5 +30293,83 @@
     "unknownIp": "Desconocida",
     "help": "Conéctese a la VPN de su empresa e inténtelo de nuevo. Si necesita trabajar desde esta red, pida al administrador de su espacio de trabajo que añada la dirección de arriba.",
     "retry": "Reintentar"
+  },
+  "publicDemo": {
+    "metaTitle": "Demo",
+    "metaDescription": "Conozca Ansvisor con una marca de ejemplo. Sin registro.",
+    "bar": {
+      "sample": "Datos de ejemplo.",
+      "madeUp": "{brand} es una marca ficticia.",
+      "yours": "Vea la suya en minutos."
+    },
+    "startFree": "Empezar gratis",
+    "signIn": "Iniciar sesión",
+    "menu": "Páginas de la demo",
+    "brandNote": "Demo · datos de ejemplo",
+    "ask": "Preguntar a Ansvisor",
+    "export": "Exportar",
+    "suggest": "Sugerir",
+    "buildPlan": "Crear plan",
+    "start": "Iniciar",
+    "done": "Completar",
+    "subtitle": "{brand} · actualizado hoy",
+    "summary": {
+      "label": "Resumen",
+      "score": "<b>{score}</b> de visibilidad",
+      "rank": "<b>#{rank}</b> de {count}",
+      "rankBehind": "<b>#{rank}</b> de {count} · {gap} por detrás de <b>{name}</b>",
+      "gained": "Donde más ganó: <b>{platform}</b>",
+      "lost": "Donde más perdió: <b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "{share} de las respuestas nombran la marca",
+      "citations": "respuestas que enlazan a su sitio",
+      "answers": "{count, plural, one {en # plataforma de IA} other {en # plataformas de IA}}"
+    },
+    "trend": "Visibilidad a lo largo del tiempo",
+    "leaderboard": "Clasificación",
+    "seeCompetitors": "Ver competidores",
+    "mentionCount": "{count, plural, one {# mención} other {# menciones}}",
+    "promptsSubtitle": "{count, plural, one {# Prompt monitorizado} other {# Prompts monitorizados}} en {platforms, plural, one {# plataforma de IA} other {# plataformas de IA}}",
+    "promptTabs": "Páginas de Prompts",
+    "prompt": "Prompt",
+    "classesHint": "Cada fuente responde a una pregunta: ¿este sitio en el que confía la IA trabaja para usted?",
+    "domain": "Dominio",
+    "type": "Tipo",
+    "platforms": "Plataformas",
+    "usage": "Uso en respuestas",
+    "topPages": "Páginas más citadas",
+    "page": "Página",
+    "actionTabs": "Páginas del Centro de acciones",
+    "actionsSubtitle": "Qué hacer a continuación, según sus propios números",
+    "openActions": "Acciones abiertas",
+    "dialog": {
+      "body": "Esta demo es para echar un vistazo. Empiece gratis para hacerlo con su propia marca.",
+      "keepLooking": "Seguir mirando",
+      "haveAccount": "¿Ya tiene una cuenta? <link>Inicie sesión</link>"
+    },
+    "lock": {
+      "mentions": "Regístrese para leer lo que la IA dice de usted",
+      "content": "Regístrese para escribir contenido que la IA cite",
+      "audit": "Regístrese para auditar su sitio",
+      "reports": "Regístrese para recibir informes",
+      "traffic": "Regístrese para ver su tráfico e ingresos de IA",
+      "export": "Regístrese para exportar sus datos",
+      "ask": "Regístrese para preguntar sobre sus datos",
+      "suggestPrompts": "Regístrese para recibir sugerencias de Prompts",
+      "topics": "Regístrese para agrupar los Prompts por tema",
+      "fanouts": "Regístrese para ver las búsquedas que hace la IA",
+      "addPrompt": "Regístrese para añadir sus Prompts",
+      "suggestCompetitors": "Regístrese para recibir sugerencias de competidores",
+      "addCompetitor": "Regístrese para añadir sus competidores",
+      "plan": "Regístrese para crear su plan",
+      "playbook": "Regístrese para usar el Playbook",
+      "today": "Regístrese para ver qué cambió hoy",
+      "signals": "Regístrese para ver sus señales",
+      "agents": "Regístrese para poner a trabajar a los agentes",
+      "startAction": "Regístrese para iniciar sus acciones",
+      "completeAction": "Regístrese para completar sus acciones",
+      "assignAction": "Regístrese para asignar acciones a su equipo"
+    }
   }
 }

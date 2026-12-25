@@ -93,6 +93,7 @@ export const DEMO_GUARDED = [
   guard('POST /action-center/tasks/:id/send', rowIn('action_tasks', 'path')),
   guard('POST /action-center/tasks/:id/check', rowIn('action_tasks', 'path')),
   guard('POST /action-center/pages', brandIn('body')),
+  guard('POST /action-center/bot-errors', brandIn('body')),
   guard('POST /action-center/audits', brandIn('body')),
   guard('POST /action-center/products', brandIn('body')),
   guard('POST /action-center/content-drafts', brandIn('body')),

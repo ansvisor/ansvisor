@@ -1134,6 +1134,9 @@
         "caddy"
       ],
       "synonyms": [
+        "bot errors",
+        "blocked bots",
+        "bot 403",
         "bot logs",
         "ai crawlers",
         "who crawls my site",
@@ -1142,7 +1145,7 @@
         "log shipper"
       ],
       "plan": "growth",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -1150,7 +1153,15 @@
         },
         {
           "heading": "What the section shows",
-          "text": "- **By bot type**: hits, pages read and last seen for **Training**, **Search index** and **User fetch**, with the bots under each.\n- **Pages AI bots read**: hits per page, and when each type last read it.\n- **The search-bot alert**: pages AI answers cited in the last 30 days that no AI search bot read in that time. It starts 30 days after the first AI-bot request, and pauses when the bot data doesn't cover the last 30 days or the month's cap was reached."
+          "text": "- **Where AI bots get stuck**: pages where a bot got an error instead of your page.\n- **By bot type**: hits, pages read and last seen for **Training**, **Search index** and **User fetch**, with the bots under each.\n- **Pages AI bots read**: hits per page, and when each type last read it.\n- **The search-bot alert**: pages AI answers cited in the last 30 days that no AI search bot read in that time. It starts 30 days after the first AI-bot request, and pauses when the bot data doesn't cover the last 30 days or the month's cap was reached."
+        },
+        {
+          "heading": "Where AI bots get stuck",
+          "text": "Each row is a page, a bot type and an error: **Blocked** (401, 403, 429), **Not found** (404, 410) or **Server error** (5xx). User fetch comes first, because a person was asking an AI at that moment. Click a row to see what the error means and how to fix it.\n\n**Add** creates an action in the Action Center. A page leaves the list when a bot of the same type reads it again; for a missing page, following your redirect counts too. The action then closes by itself at the next nightly check, or with **Check now** on its task."
+        },
+        {
+          "heading": "When errors can't show",
+          "text": "The list needs the status code of each request. When some or all requests come without one, the card says so; add the status field to the log your server sends. Requests past the monthly limit are only counted, so their errors aren't listed. With the Cloudflare Worker, bots your Cloudflare firewall stops never reach it, so they aren't listed either. Detailed requests are kept for 90 days."
         },
         {
           "heading": "Connect AI bots",
@@ -4997,7 +5008,9 @@
         "how do you want to start",
         "sample brand",
         "tracking snippet after setup",
-        "trial starts by itself"
+        "trial starts by itself",
+        "demo without signing up",
+        "public demo"
       ],
       "synonyms": [
         "get started",
@@ -5014,7 +5027,7 @@
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -5031,6 +5044,10 @@
         {
           "heading": "The first-month offer, with the trial too",
           "text": "While the first-month offer is on, your first paid month is 50% off either way, then the plan's usual price each month:\n\n- With **Buy now** on **Monthly**, you pay the offer price today: $24.50 for Starter, $124.50 for Growth.\n- With the free trial, nothing is due today. The trial's card shows the offer, such as **Free until Dec 8, then $24.50 for your first month (SAVE50), then $49/month**, and the offer is charged when the trial ends.\n\nStripe's checkout page for the trial shows the plan's usual price; the offer is added to your subscription right after."
+        },
+        {
+          "heading": "Look around before you sign up",
+          "text": "On the cloud, anyone can open the demo at **app.ansvisor.com/demo**: no account, no card. It shows a made-up brand, Brewline Coffee, on five pages: **Visibility**, **Prompts**, **Competitors**, **Citations** and **Action Center**. You can switch between **24h**, **7d** and **30d**, and between light and dark.\n\nPages with a lock, and buttons such as **Add prompt** or **Export**, open a small window instead: **Start free** takes you to sign-up, **Keep looking** goes back to the demo. Nothing you do there is saved.\n\nAfter you sign up, the sample brand below opens more pages."
         },
         {
           "heading": "Explore the sample brand",

@@ -593,6 +593,7 @@ describe('scorePriority', () => {
         'gap',
       ],
       [sent('shopping_links', 'fix', { targetEntity: 'pages', targetCount: 1 }), 62, 'issue'],
+      [sent('bot_errors', 'fix', { botType: 'user', targetCount: 1 }), 64, 'issue'],
       [
         sent('business_hub_setup', 'growth', { targetEntity: 'platforms', targetCount: 1 }),
         53,

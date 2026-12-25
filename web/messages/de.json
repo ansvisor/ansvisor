@@ -703,7 +703,8 @@
       "addActions": "Aktionen hinzufügen erfordert einen Plan",
       "setFrequency": "Zum Ändern der Häufigkeit ist ein Plan nötig",
       "changeTeams": "Für das Ändern von Teams ist ein Tarif erforderlich",
-      "changeScim": "Für das Ändern von SCIM ist ein Tarif erforderlich"
+      "changeScim": "Für das Ändern von SCIM ist ein Tarif erforderlich",
+      "editProductFaq": "Das Ändern von Produkt-FAQs erfordert einen Plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -4001,7 +4002,13 @@
           "pages": "Seiten beim Senden",
           "figures": "{citations, plural, one {# Zitierung} other {# Zitierungen}} · {sessions, plural, one {# Sitzung} other {# Sitzungen}} · {aiVisits, plural, one {# KI-Besuch} other {# KI-Besuche}}"
         },
-        "noSignalsManual": "Diese Aktion wurde manuell hinzugefügt und hat daher keine Erkennungssignale. Ihre Belege sind das, was Sie im Tab Übersicht geschrieben haben, und alles, was später im Verlauf hinzukommt."
+        "noSignalsManual": "Diese Aktion wurde manuell hinzugefügt und hat daher keine Erkennungssignale. Ihre Belege sind das, was Sie im Tab Übersicht geschrieben haben, und alles, was später im Verlauf hinzukommt.",
+        "botErrors": {
+          "source": "Quelle",
+          "open": "KI-Bots öffnen",
+          "check": "Wird jede Nacht anhand Ihrer KI-Bot-Anfragen geprüft oder sofort mit „Jetzt prüfen“ bei der Aufgabe: Die Aktion schließt sich, sobald ein Bot desselben Typs die Seite liest."
+        },
+        "noSignalsBotErrors": "Diese Aktion wurde aus KI-Traffic & Umsatz hinzugefügt und hat daher keine Erkennungssignale. Ihr Beleg sind die Seite und der Fehler im Tab „Übersicht“."
       },
       "runAgent": {
         "button": "Agent ausführen",
@@ -4935,6 +4942,15 @@
         "description": "Ihre letzten Zahlen aus dem Business Hub decken die {days} Tage bis {end} ab. Der Business Hub zeigt nur die letzten 7 oder 28 Tage an – eine nicht erfasste Woche geht dort also verloren.",
         "descriptionGeneric": "Der Business Hub zeigt nur die letzten 7 oder 28 Tage an – eine nicht erfasste Woche geht dort also verloren.",
         "goal": "Führen Sie Woche für Woche Buch über Ihre Business-Hub-Zahlen neben denen von Ansvisor."
+      },
+      "bot_errors": {
+        "title": "KI-Bots Zugriff geben auf {targets}",
+        "titleGeneric": "KI-Bots Ihre Seiten lesen lassen",
+        "blockedTitle": "KI-Bots {page} lesen lassen",
+        "missingTitle": "{page} auf eine bestehende Seite weiterleiten",
+        "serverTitle": "Serverfehler auf {page} beheben",
+        "description": "Aus Ihren KI-Bot-Anfragen: Ein Bot erhielt hier einen Fehler und ging ohne Ihre Seite.",
+        "goal": "KI-Bots Zugang zur Seite geben, damit KI-Antworten sie nutzen können."
       }
     },
     "actionTasks": {
@@ -5199,7 +5215,8 @@
       "canonical_not_found": "das Canonical-Tag verweist auf eine Seite, die nicht existiert",
       "canonical_error_status": "das Canonical-Tag verweist auf eine Seite, die mit einem Fehler antwortet",
       "links_not_for_sale": "die Seite verlinkt immer noch Produkte, die nicht mehr verkauft werden",
-      "link_missing": "die Seite verlinkt noch nicht auf die vorgesehene Seite"
+      "link_missing": "die Seite verlinkt noch nicht auf die vorgesehene Seite",
+      "bot_not_back": "seit dem Fehler hat kein Bot dieses Typs die Seite gelesen"
     },
     "taskChecks": {
       "auto": "Automatisch: Wir rufen die Seite erneut ab",
@@ -14468,6 +14485,20 @@
           "published": "Veröffentlicht {when}",
           "taken_down": "Offline genommen {when}"
         },
+        "ghost": {
+          "queued": "Wird seit {when} an Ghost gesendet",
+          "sent": "Seit {when} als Beitragsentwurf in Ghost",
+          "failed": "Das letzte Senden an Ghost ist fehlgeschlagen, {when}",
+          "published": "Veröffentlicht {when}",
+          "taken_down": "Offline genommen {when}"
+        },
+        "contentful": {
+          "queued": "Wird seit {when} an Contentful gesendet",
+          "sent": "Seit {when} als Entwurfseintrag in Contentful",
+          "failed": "Das letzte Senden an Contentful ist fehlgeschlagen, {when}",
+          "published": "Veröffentlicht {when}",
+          "taken_down": "Offline genommen {when}"
+        },
         "framer": {
           "queued": "Wird seit {when} an Framer gesendet",
           "sent": "Seit {when} als Entwurfselement in Framer",
@@ -14489,6 +14520,8 @@
         "descriptionWix": "Jede Seite wird als Beitragsentwurf an den Wix-Blog von {site} gesendet, sobald sie zur Veröffentlichung bereit ist – mit Slug, Meta-Titel, Meta-Beschreibung und JSON-LD als SEO-Einstellungen des Beitrags. Bilder werden nicht übertragen: Fügen Sie sie in Wix hinzu. Eine Seite, deren Beitrag bereits veröffentlicht ist, aktualisiert ihren Entwurf dort; Sie veröffentlichen die Änderungen in Wix.",
         "descriptionHubspot": "Jede Seite wird als Beitragsentwurf an {blog}, Ihren HubSpot-Blog, gesendet, sobald sie zur Veröffentlichung bereit ist – mit Slug, Meta-Titel und Meta-Beschreibung, ihrem JSON-LD im Header des Beitrags und ihrem Beitragsbild. Eine bereits gesendete Seite aktualisiert ihren Beitragsentwurf dort; Sie veröffentlichen ihn in HubSpot.",
         "descriptionGitHub": "Jede Seite wird als Markdown-Datei an {repository} gesendet, mit dem Slug und den Metadaten des letzten Sendevorgangs, andernfalls denen der Seite, jeweils in einem eigenen Pull Request auf einem neuen Branch. Ist der Pull Request einer Seite noch offen, wird ihm ein Commit hinzugefügt. Sie prüfen und mergen sie auf GitHub.",
+        "descriptionGhost": "Jede Seite wird als Beitragsentwurf an {site} in Ghost gesendet, mit Slug, Meta-Titel und Meta-Beschreibung (auch als Auszug) des letzten Sendevorgangs, andernfalls denen der Seite. Öffnen Sie eine Seite im Editor, um sie zu ändern. Eine Seite, deren Beitrag bereits veröffentlicht oder geplant ist, wird als neuer Beitragsentwurf gesendet.",
+        "descriptionContentful": "Jede Seite wird als Entwurfseintrag vom Typ {type} an {space} in Contentful gesendet, mit Slug und Meta-Angaben des letzten Sendevorgangs, andernfalls denen der Seite, in die unter Einstellungen ausgewählten Felder. Wenn Sie eine Seite erneut senden, wird ihr Eintrag aktualisiert; bei einem veröffentlichten Eintrag sehen Leser die bisherige Fassung, bis Sie ihn veröffentlichen.",
         "descriptionFramer": "Jede Seite wird als Entwurfselement an {collection} in Framer gesendet, sobald sie zur Veröffentlichung bereit ist – mit dem Slug und den Metadaten des letzten Sendevorgangs, andernfalls denen der Seite. Öffnen Sie eine Seite im Editor, um sie zu ändern. Eine Seite, deren Element kein Entwurf ist, wird dort aktualisiert: Die Änderung wird mit Ihrer nächsten Veröffentlichung der Website live geschaltet. Bilder werden noch nicht übertragen.",
         "readFailed": "Die Seiten konnten nicht gelesen werden. Versuchen Sie es erneut.",
         "retry": "Erneut versuchen",
@@ -14524,6 +14557,8 @@
         "inProgressWix": "Eine Seite wird bereits an Wix übertragen. Warten Sie kurz und senden Sie sie dann erneut.",
         "inProgressHubspot": "Eine Seite wird bereits an HubSpot übertragen. Warten Sie kurz und senden Sie sie dann erneut.",
         "inProgressGitHub": "Eine Seite wird bereits an GitHub übertragen. Warten Sie kurz und senden Sie sie dann erneut.",
+        "inProgressGhost": "Eine Seite wird bereits an Ghost übertragen. Warten Sie kurz und senden Sie dann erneut.",
+        "inProgressContentful": "Eine Seite wird bereits an Contentful übertragen. Warten Sie kurz und senden Sie dann erneut.",
         "inProgressFramer": "Eine Seite wird bereits an Framer übertragen. Warten Sie kurz und senden Sie sie dann erneut.",
         "close": "Schließen",
         "cancel": "Abbrechen",
@@ -15764,6 +15799,8 @@
         "descriptionWix": "Die Seite wird als Beitragsentwurf an den Wix-Blog von {site} gesendet, mit Slug sowie Meta-Titel, Meta-Beschreibung und JSON-LD als SEO-Einstellungen des Beitrags. Sie veröffentlichen ihn in Wix.",
         "descriptionHubspot": "Die Seite wird als Beitragsentwurf an {blog}, Ihren HubSpot-Blog, gesendet, mit Slug, Meta-Titel und Meta-Beschreibung, JSON-LD im Header des Beitrags sowie Beitragsbild. Sie veröffentlichen ihn in HubSpot.",
         "descriptionGitHub": "Die Seite wird als Markdown-Datei an {repository} gesendet, mit Slug und Meta-Angaben im Front Matter, in einem Pull Request auf einem neuen Branch. Sie prüfen und mergen ihn auf GitHub: Ansvisor mergt nie.",
+        "descriptionGhost": "Die Seite wird als Beitragsentwurf an {site} in Ghost gesendet, mit Slug, Meta-Titel und Meta-Beschreibung (auch als Auszug). Das JSON-LD kommt in die Code-Injection des Beitrags. Sie veröffentlichen sie in Ghost.",
+        "descriptionContentful": "Die Seite wird als Entwurfseintrag vom Typ {type} an {space} in Contentful gesendet, in die unter Einstellungen ausgewählten Felder. Bilder und JSON-LD werden nicht gesendet. Sie veröffentlichen sie in Contentful.",
         "descriptionFramer": "Die Seite wird als Entwurfselement mit Slug und Meta-Angaben an {collection} in Framer gesendet. Bilder werden noch nicht übertragen. Sie veröffentlichen sie in Framer.",
         "descriptionReading": "Die Seite wird mit Slug und Meta-Angaben an Ihr CMS gesendet und auf der Seite beibehalten.",
         "target": {
@@ -15802,6 +15839,16 @@
             "hint": "Ein Pull Request an {repository}",
             "notReady": "Nicht bereit: Wählen Sie unter Einstellungen › Integrationen, wohin Seiten gehen, oder verbinden Sie GitHub erneut"
           },
+          "ghost": {
+            "title": "Ghost",
+            "hint": "Ein Beitragsentwurf auf {site}",
+            "notReady": "Schlüssel abgelehnt: Verbinden Sie Ghost unter Einstellungen › Integrationen erneut"
+          },
+          "contentful": {
+            "title": "Contentful",
+            "hint": "Ein Entwurfseintrag vom Typ {type} in {space}",
+            "notReady": "Nicht bereit: Wählen Sie unter Einstellungen › Integrationen einen Inhaltstyp aus oder verbinden Sie Contentful erneut"
+          },
           "webhook": {
             "title": "Ihr Workflow",
             "hint": "Der Webhook der Marke (Zapier, Make, n8n)"
@@ -15811,6 +15858,8 @@
           "uncheckedWix": "Wix konnte gerade nicht überprüft werden, daher geht diese Übertragung an Ihren Workflow.",
           "uncheckedHubspot": "HubSpot konnte gerade nicht überprüft werden, daher geht diese Übertragung an Ihren Workflow.",
           "uncheckedGitHub": "GitHub konnte gerade nicht überprüft werden, daher geht diese Übertragung an Ihren Workflow.",
+          "uncheckedGhost": "Ghost konnte gerade nicht überprüft werden, daher geht diese Übertragung an Ihren Workflow.",
+          "uncheckedContentful": "Contentful konnte gerade nicht überprüft werden, daher geht diese Übertragung an Ihren Workflow.",
           "uncheckedFramer": "Framer konnte gerade nicht überprüft werden, daher geht diese Übertragung an Ihren Workflow.",
           "retry": "Erneut versuchen"
         },
@@ -15873,6 +15922,18 @@
           "failed": "Das letzte Senden an GitHub ist fehlgeschlagen, {when}.",
           "published": "Veröffentlicht {when}."
         },
+        "lastGhost": {
+          "queued": "Zuletzt an Ghost gesendet {when}, wird noch übertragen.",
+          "sent": "Seit {when} als Beitragsentwurf in Ghost.",
+          "failed": "Das letzte Senden an Ghost ist fehlgeschlagen, {when}.",
+          "published": "Veröffentlicht {when}."
+        },
+        "lastContentful": {
+          "queued": "Zuletzt an Contentful gesendet {when}, wird noch übertragen.",
+          "sent": "Seit {when} als Entwurfseintrag in Contentful.",
+          "failed": "Das letzte Senden an Contentful ist fehlgeschlagen, {when}.",
+          "published": "Veröffentlicht {when}."
+        },
         "lastFramer": {
           "queued": "Zuletzt an Framer gesendet {when}, wird noch übertragen.",
           "sent": "Seit {when} als Entwurf in Framer.",
@@ -15915,6 +15976,19 @@
           "in_progressGitHub": "Diese Seite wird bereits an GitHub übertragen. Warten Sie kurz und senden Sie sie dann erneut.",
           "no_webhookHubspot": "HubSpot ist für diese Marke noch nicht bereit und es ist kein Webhook vorhanden. Wählen Sie das Blog aus oder verbinden Sie HubSpot unter Einstellungen › Integrationen erneut.",
           "no_webhookGitHub": "GitHub ist für diese Marke nicht bereit, und sie hat keinen Webhook. Wählen Sie unter Einstellungen › Integrationen, wohin Seiten gehen, oder verbinden Sie GitHub erneut.",
+          "ghostFailed": "Ghost hat die Seite nicht angenommen: {reason}",
+          "ghost_not_configured": "Ghost ist auf diesem Server nicht eingerichtet. Senden Sie stattdessen an Ihren Workflow.",
+          "no_ghost": "Verbinden Sie zuerst Ghost unter Einstellungen › Integrationen.",
+          "ghost_refused": "Ghost hat den Admin-API-Schlüssel abgelehnt. Verbinden Sie es unter Einstellungen › Integrationen erneut.",
+          "in_progressGhost": "Diese Seite wird bereits an Ghost übertragen. Warten Sie kurz und senden Sie sie dann erneut.",
+          "no_webhookGhost": "Ghost hat für diese Marke den Admin-API-Schlüssel abgelehnt und es ist kein Webhook vorhanden. Verbinden Sie Ghost unter Einstellungen › Integrationen erneut.",
+          "contentfulFailed": "Contentful hat die Seite nicht angenommen: {reason}",
+          "contentful_not_configured": "Contentful ist auf diesem Server nicht eingerichtet. Senden Sie stattdessen an Ihren Workflow.",
+          "no_contentful": "Verbinden Sie zuerst Contentful unter Einstellungen › Integrationen.",
+          "contentful_refused": "Contentful hat das Zugriffstoken abgelehnt. Verbinden Sie es unter Einstellungen › Integrationen erneut.",
+          "contentful_not_ready": "Wählen Sie zuerst unter Einstellungen › Integrationen einen Inhaltstyp und dessen Felder für Contentful aus.",
+          "in_progressContentful": "Diese Seite wird bereits an Contentful übertragen. Warten Sie kurz und senden Sie sie dann erneut.",
+          "no_webhookContentful": "Contentful ist für diese Marke nicht bereit und es ist kein Webhook vorhanden. Wählen Sie unter Einstellungen › Integrationen einen Inhaltstyp aus oder verbinden Sie Contentful erneut.",
           "wordpress_not_configured": "WordPress ist auf diesem Server nicht eingerichtet. Senden Sie stattdessen an Ihren Workflow.",
           "no_wordpress": "Verbinden Sie zuerst WordPress unter Einstellungen › Integrationen.",
           "wordpress_refused": "WordPress hat die Anmeldung abgelehnt. Verbinden Sie es unter Einstellungen › Integrationen erneut.",
@@ -15954,6 +16028,13 @@
         "sentHubspotUpdated": "Blogbeitrag-Entwurf in HubSpot aktualisiert",
         "sentGitHub": "Pull Request auf GitHub geöffnet",
         "sentGitHubUpdated": "Pull Request auf GitHub aktualisiert",
+        "sentGhost": "Als Beitragsentwurf an Ghost gesendet",
+        "sentGhostUpdated": "Beitragsentwurf in Ghost aktualisiert",
+        "ghostLive": "Der Beitrag war bereits veröffentlicht oder geplant, daher wurde die Seite als neuer Entwurf gesendet. Übertragen Sie den Text in Ghost.",
+        "sentContentful": "Als Entwurfseintrag an Contentful gesendet",
+        "sentContentfulUpdated": "Eintrag in Contentful aktualisiert",
+        "contentfulLive": "Der Eintrag ist veröffentlicht: Die Änderung wartet als Entwurf, bis Sie sie in Contentful veröffentlichen.",
+        "contentfulImages": "{images, plural, one {# Bild wurde nicht gesendet: Fügen Sie es} other {# Bilder wurden nicht gesendet: Fügen Sie sie}} in Contentful als Asset hinzu.",
         "githubMerge": "Prüfen und mergen Sie ihn auf GitHub, um die Seite zu veröffentlichen.",
         "openPullRequest": "Öffnen",
         "wixImages": "{images, plural, one {# Bild wurde nicht gesendet: Fügen Sie es in Wix hinzu.} other {# Bilder wurden nicht gesendet: Fügen Sie sie in Wix hinzu.}}",
@@ -18365,7 +18446,6 @@
         "search": "Suchindex",
         "user": "Nutzerabruf"
       },
-      "overlayTitle": "Sehen Sie, welche KI-Bots Ihre Seiten lesen",
       "connectBody": "Verbinden Sie Cloudflare, Vercel oder Fastly in 2 Minuten oder laden Sie das Access-Log Ihres Servers hoch. Nur verifizierte Bots. Keine Auswirkung auf die Geschwindigkeit Ihrer Website.",
       "lockedBody": "Der KI-Bot-Bericht ist im Growth-Tarif enthalten. Nur verifizierte Bots aus Ihren eigenen Cloudflare-, Vercel-, Fastly- oder Server-Logs.",
       "connect": "Verbinden",
@@ -18383,7 +18463,70 @@
       "alertStarts": "Die Such-Bot-Benachrichtigung beginnt am {day}, 30 Tage nach der ersten KI-Bot-Anfrage.",
       "alertStale": "Die Such-Bot-Benachrichtigung ist pausiert: Die Bot-Daten decken nicht die letzten 30 Tage ab (in den letzten 2 Tagen wurden keine Daten übertragen oder eine Verbindung wurde beendet bzw. ersetzt) oder das Monatslimit wurde erreicht, sodass die von Such-Bots gelesenen Seiten unvollständig sind.",
       "allTimeCapped": "letzte 90 Tage",
-      "yesterdayAndToday": "gestern und heute (UTC)"
+      "yesterdayAndToday": "gestern und heute (UTC)",
+      "stuck": {
+        "overlayTitle": "Sehen, wo KI-Bots hängen bleiben",
+        "title": "Wo KI-Bots hängen bleiben",
+        "infoLabel": "Über diese Liste",
+        "info": "Seiten, auf denen ein KI-Bot statt der Seite einen Fehler erhielt. Der Nutzerabruf steht zuerst: In diesem Moment hat jemand eine KI nach Ihnen gefragt, und sie ging ohne Ihre Seite. Nur verifizierte Bots zählen.",
+        "workerNote": "Beim Cloudflare Worker kommen Bots, die Ihre Cloudflare-Firewall stoppt, gar nicht erst an und werden hier daher nicht gezählt.",
+        "filterLabel": "Nach Fehler filtern",
+        "filters": {
+          "all": "Alle",
+          "blocked": "Blockiert",
+          "missing": "Fehlend",
+          "server": "Server"
+        },
+        "kinds": {
+          "blocked": "Blockiert",
+          "missing": "Nicht gefunden",
+          "server": "Serverfehler"
+        },
+        "columns": {
+          "page": "Seite",
+          "bot": "Bot",
+          "error": "Fehler",
+          "times": "Anzahl",
+          "last": "Zuletzt"
+        },
+        "means": {
+          "blocked": "Ihre Website hat den Bot abgewiesen. Meist liegt das an einer Firewall- oder Bot-Schutz-Regel, nicht an robots.txt.",
+          "missing": "Unter dieser Adresse gibt es keine Seite, aber KI fragt sie weiterhin an.",
+          "server": "Ihr Server hatte einen Fehler, während der Bot las."
+        },
+        "fix": {
+          "blocked": "Lassen Sie diesen Bot in Ihrer Firewall oder Ihrem Bot-Schutz zu. Prüfen Sie Namen und veröffentlichte Adressen, damit Nachahmer draußen bleiben.",
+          "missing": "Leiten Sie die Adresse auf die nächstliegende bestehende Seite weiter, oder stellen Sie die Seite wieder her.",
+          "server": "Prüfen Sie Ihren Server oder Hoster auf Fehler zu dieser Zeit."
+        },
+        "timesAndLast": "{count, number}-mal · {when}",
+        "summary": "{pages, plural, one {# Seite} other {# Seiten}} mit insgesamt {hits, plural, one {# Fehler} other {# Fehlern}}.",
+        "summaryUser": "Bei {count, number} davon fragte gerade jemand eine KI.",
+        "someNoStatus": "{count, number} von {total, number} Anfragen kamen ohne Statuscode, daher können Fehler darin hier nicht erscheinen. Ergänzen Sie das Statusfeld in dem Log, das Ihr Server sendet.",
+        "capped": "Diese Liste endet am {day}: Die detaillierten Zeilen dieses Monats sind aufgebraucht. Neuere Fehler werden erst ab {until} aufgeführt.",
+        "unkeptDays": "An {count, plural, one {# Tag} other {# Tagen}} dieses Zeitraums lagen einige Anfragen über dem Monatslimit und wurden nur gezählt, daher können Fehler darin hier nicht erscheinen.",
+        "add": "Hinzufügen",
+        "addTitle": "Zum Aktionszentrum hinzufügen",
+        "addLabel": "{page} zum Aktionszentrum hinzufügen",
+        "meansTitle": "Was es bedeutet",
+        "fixTitle": "So beheben Sie es",
+        "lastRead": "Zuletzt von diesem Bot-Typ ({type}) gelesen: {day}.",
+        "neverRead": "Dieser Bot-Typ ({type}) hat die Seite in den letzten 90 Tagen nicht gelesen.",
+        "closes": "Die Aktion schließt sich von selbst, sobald ein Bot dieses Typs die Seite liest.",
+        "closesMissing": "Die Aktion schließt sich von selbst, sobald ein Bot dieses Typs die Seite liest oder Ihrer Weiterleitung folgt.",
+        "showAll": "Alle anzeigen",
+        "shown": "{shown, number} von {count, number} angezeigt",
+        "covers": "Umfasst {from} bis {to} (UTC). Detaillierte Anfragen werden 90 Tage aufbewahrt.",
+        "leaves": "Seiten, die derselbe Bot-Typ wieder liest, verlassen diese Liste.",
+        "emptyTitle": "In diesem Zeitraum hat kein KI-Bot Ihre Website gelesen.",
+        "unknownTitle": "Ihre Verbindung sendet keine Statuscodes",
+        "unknownBody": "Daher lässt sich nicht erkennen, ob KI-Bots einen Fehler erhielten. Ergänzen Sie das Statusfeld in dem Log, das Ihr Server sendet; Fehler erscheinen ab dann hier.",
+        "cleanTitle": "In diesem Zeitraum hängt kein KI-Bot fest",
+        "cleanBody": "Geprüfte Anfragen: {count, number}.",
+        "manage": "Verwalten",
+        "failed": "Es konnte nicht geladen werden, wo KI-Bots hängen bleiben.",
+        "leftList": "Ein Bot hat diese Seite wieder gelesen, daher steht sie nicht mehr auf der Liste."
+      }
     },
     "gate": {
       "needs": "Erfordert {source}",
@@ -25745,6 +25888,7 @@
         "failed": "Synchronisierung fehlgeschlagen",
         "format_error": "Kein gültiger Feed",
         "auth_failed": "Anmeldung abgelehnt",
+        "disconnected": "App entfernt",
         "never": "Noch nicht synchronisiert",
         "reading": "Wird gelesen"
       },
@@ -25857,6 +26001,65 @@
         "notConfigured": "Store-Verbindungen sind auf diesem Server noch nicht eingerichtet.",
         "connected": "{store} verbunden. Die Produkte werden eingelesen.",
         "updated": "Anmeldung gespeichert. Die Produkte werden erneut eingelesen.",
+        "shopify": {
+          "formLabel": "Shopify verbinden",
+          "shopLabel": "Shop-Adresse",
+          "shopPlaceholder": "your-store.myshopify.com",
+          "shopHelp": "Die Adresse, die auf .myshopify.com endet, wie in Ihrem Shopify-Admin. Ihre eigene Domain funktioniert hier nicht.",
+          "access": "Shopify bittet Sie, den Lesezugriff auf Produkte zu genehmigen. Ansvisor ändert nie etwas an Ihrem Shop.",
+          "continue": "Weiter zu Shopify",
+          "reconnect": "Erneut verbinden",
+          "twice": "Diese Marke liest den Shop auch über eine weitere Quelle ({source}): Produkte werden möglicherweise doppelt gezählt. Behalten Sie nur Shopify.",
+          "feed": "Produkt-Feed",
+          "file": "hochgeladene Datei",
+          "removeFeed": "Feed entfernen",
+          "removeFile": "Datei entfernen",
+          "redirecting": "Shopify wird geöffnet…",
+          "result": {
+            "connected": "Shopify verbunden. Die Produkte werden eingelesen.",
+            "expired": "Diese Verbindung wurde vor zu langer Zeit gestartet. Starten Sie sie erneut.",
+            "invalid": "Der Link von Shopify war ungültig. Starten Sie die Verbindung erneut.",
+            "refused": "Shopify hat keinen Zugriff gewährt. Starten Sie die Verbindung erneut.",
+            "scopes": "Shopify hat einen anderen Zugriff gewährt, als Ansvisor anfordert. Starten Sie die Verbindung erneut.",
+            "forbidden": "Nur Admins und Manager können einen Shop verbinden.",
+            "shop_taken": "Dieser Shop ist bereits mit einer anderen Marke verbunden. Entfernen Sie ihn zuerst dort.",
+            "too_many": "Eine Marke kann maximal 10 Quellen haben.",
+            "not_configured": "Shopify ist auf diesem Server noch nicht eingerichtet.",
+            "failed": "Shopify konnte nicht verbunden werden. Versuchen Sie es später erneut."
+          },
+          "claim": {
+            "title": "Ihren Shopify-Shop verbinden",
+            "intro": "Wählen Sie die Marke, deren Produktkatalog {shop} speist. Die Produkte werden direkt danach eingelesen.",
+            "loading": "Shop wird gelesen…",
+            "brand": "Marke",
+            "connect": "Verbinden",
+            "newBrand": "Marke für diesen Shop erstellen",
+            "newBrandHint": "Mit dem Namen {name} und {domain} als Website. Beides können Sie in den Einstellungen ändern.",
+            "creating": "Marke wird erstellt…",
+            "managersOnly": "Nur Admins und Manager können einen Shop verbinden. Bitten Sie jemanden mit dieser Rolle, diesen Link zu öffnen.",
+            "noLink": "Diese Seite wird über die Ansvisor-App in Ihrem Shopify-Admin geöffnet.",
+            "done": "Shopify verbunden. Die Produkte werden eingelesen.",
+            "errors": {
+              "expired": "Dieser Link ist abgelaufen oder wurde bereits verwendet. Öffnen Sie die Ansvisor-App in Ihrem Shopify-Admin erneut.",
+              "shop_taken": "Dieser Shop ist bereits mit einer anderen Marke verbunden. Entfernen Sie ihn zuerst dort.",
+              "too_many": "Diese Marke hat bereits 10 Katalogquellen. Wählen Sie eine andere.",
+              "forbidden": "Nur Admins und Manager können einen Shop verbinden.",
+              "invalid": "Dieser Link ist unvollständig. Öffnen Sie die Ansvisor-App in Ihrem Shopify-Admin erneut.",
+              "session": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
+              "workspace": "Diese Marke befindet sich nicht in Ihrem Arbeitsbereich.",
+              "busy": "Zu viele Anfragen. Warten Sie einige Minuten.",
+              "subscription": "Ihr Plan ist nicht aktiv, daher kann kein Shop verbunden werden.",
+              "failed": "Der Shop konnte nicht verbunden werden. Versuchen Sie es später erneut.",
+              "brand": "Die Marke konnte nicht erstellt werden. Versuchen Sie es erneut oder erstellen Sie sie zuerst unter Marken."
+            }
+          },
+          "errors": {
+            "invalid_shop": "Geben Sie die Adresse des Shops ein, die auf .myshopify.com endet.",
+            "shop_taken": "Dieser Shop ist bereits mit einer anderen Marke verbunden. Entfernen Sie ihn zuerst dort.",
+            "not_allowed": "Shopify ist für diesen Arbeitsbereich noch nicht freigeschaltet.",
+            "not_configured": "Shopify ist auf diesem Server noch nicht eingerichtet."
+          }
+        },
         "errors": {
           "connect_failed": "Überprüfen Sie Ihre Eingaben und versuchen Sie es erneut.",
           "auth_failed": "Der Store hat diese Anmeldung abgelehnt. Überprüfen Sie die Daten und versuchen Sie es erneut.",
@@ -25877,7 +26080,56 @@
       },
       "readingSeconds": "Wird gelesen · gestartet vor {seconds} s",
       "readingMinutes": "Wird gelesen · gestartet vor {minutes} Min.",
-      "readingHint": "Meist unter einer Minute; ein großer Katalog kann bis zu 5 Minuten dauern. Sie können diese Seite verlassen: Wir sagen Bescheid, wenn es fertig ist."
+      "readingHint": "Meist unter einer Minute; ein großer Katalog kann bis zu 5 Minuten dauern. Sie können diese Seite verlassen: Wir sagen Bescheid, wenn es fertig ist.",
+      "shopifyFaq": {
+        "open": "Produkt-FAQ",
+        "title": "Produkt-FAQ in Ihrem Shop",
+        "intro": "Ansvisor entwirft Fragen und Antworten aus den Angaben zu jedem Produkt. Genehmigen Sie die, die angezeigt werden sollen: Nur genehmigte Antworten erscheinen auf der Produktseite, über den Ansvisor-Block für Produkt-FAQs in Ihrem Theme.",
+        "search": "Produkte suchen",
+        "empty": "Aus diesem Shop wurden noch keine Produkte eingelesen.",
+        "noMatch": "Kein Produkt entspricht Ihrer Suche.",
+        "noQuestions": "Noch keine Fragen",
+        "counts": "{approved, plural, one {# genehmigt} other {# genehmigt}} · {drafts, plural, one {# Entwurf} other {# Entwürfe}}",
+        "draftHint": "Wählen Sie „Entwerfen“, damit Ansvisor Fragen aus den Angaben zu diesem Produkt schreibt.",
+        "draft": "Entwerfen",
+        "approve": "Genehmigen",
+        "unpublish": "Offline nehmen",
+        "edit": "Frage bearbeiten",
+        "delete": "Frage löschen",
+        "save": "Speichern",
+        "cancel": "Abbrechen",
+        "questionLabel": "Frage",
+        "answerLabel": "Antwort",
+        "editApproved": "Beim Speichern wird die Frage auch in Ihrem Shop aktualisiert.",
+        "publishAgain": "Veröffentlichen",
+        "onStore": "Ihr Shop zeigt die genehmigten Fragen an.",
+        "offStore": "Keine genehmigten Fragen mehr: Die FAQ wird auf dieser Produktseite nicht mehr angezeigt.",
+        "page": "{from}–{to} von {total}",
+        "previous": "Zurück",
+        "next": "Weiter",
+        "status": {
+          "draft": "Entwurf",
+          "approved": "Genehmigt"
+        },
+        "publish": {
+          "off": "Gespeichert. Shopify ist auf diesem Server nicht eingerichtet, daher wurde der Shop nicht aktualisiert.",
+          "disconnected": "Gespeichert. Die Ansvisor-App wurde aus diesem Shop entfernt: Verbinden Sie ihn erneut, um zu veröffentlichen.",
+          "refused": "Gespeichert. Shopify hat den Zugriff von Ansvisor abgelehnt: Verbinden Sie den Shop erneut und veröffentlichen Sie dann.",
+          "failed": "Gespeichert, aber der Shop konnte nicht aktualisiert werden. Wählen Sie „Veröffentlichen“, um es erneut zu versuchen."
+        },
+        "errors": {
+          "session": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
+          "workspace": "Diese Marke befindet sich nicht in Ihrem Arbeitsbereich. Wechseln Sie zu einer Ihrer Marken.",
+          "subscription": "Das Ändern von Produkt-FAQs erfordert einen Plan.",
+          "forbidden": "Nur Admins und Manager können Produkt-FAQs ändern.",
+          "limit": "Das KI-Budget Ihres Arbeitsbereichs für diesen Monat ist aufgebraucht.",
+          "busy": "Zu viele Anfragen. Warten Sie eine Minute und versuchen Sie es erneut.",
+          "not_found": "Dieses Produkt oder diese Frage ist nicht mehr vorhanden. Aktualisieren Sie die Seite.",
+          "nothing_drafted": "Aus den Angaben zu diesem Produkt konnten keine Fragen geschrieben werden. Fügen Sie in Shopify eine Beschreibung hinzu und versuchen Sie es erneut.",
+          "full": "Dieses Produkt hat bereits 8 Fragen. Löschen Sie eine, um weitere zu entwerfen.",
+          "failed": "Die Produkt-FAQ konnte nicht geladen oder geändert werden. Versuchen Sie es erneut."
+        }
+      }
     },
     "merchantCenter": {
       "description": "Ihre Produkte und die Probleme, die das Merchant Center dafür meldet. Google AI Overviews und AI Mode zeigen Produkte daraus an.",
@@ -26487,6 +26739,127 @@
         "failed": "GitHub war nicht erreichbar. Versuchen Sie es später erneut."
       }
     },
+    "ghost": {
+      "title": "Ghost",
+      "description": "„An CMS senden“ überträgt die Seiten von {brand} als Beitragsentwürfe auf die zugehörige Ghost-Website. Sie veröffentlichen sie in Ghost.",
+      "noBrand": "Wählen Sie eine Marke aus, um deren Ghost-Website zu verbinden.",
+      "unavailable": "Die Ghost-Verbindung konnte gerade nicht gelesen werden.",
+      "notConfigured": "Ghost ist auf diesem Server noch nicht eingerichtet.",
+      "connected": "Verbunden",
+      "refused": "Schlüssel abgelehnt",
+      "site": "Website: {site}",
+      "notConnectedMember": "Nicht verbunden. Admins und Manager können Ghost verbinden.",
+      "refusedMember": "Ghost hat den Admin-API-Schlüssel abgelehnt. Seiten können erst wieder dorthin übertragen werden, wenn ein Admin oder Manager die Verbindung erneut herstellt.",
+      "pagesGoTo": "Seiten werden als Beitragsentwürfe an {site} gesendet.",
+      "siteLabel": "API-URL",
+      "sitePlaceholder": "https://your-site.ghost.io",
+      "keyLabel": "Admin-API-Schlüssel",
+      "keyPlaceholder": "Admin-API-Schlüssel einfügen",
+      "keyHint": "In Ghost: Settings › Integrations › Add custom integration. Nennen Sie sie Ansvisor und kopieren Sie dann die API-URL und den Admin-API-Schlüssel (nicht den Content-API-Schlüssel). Ansvisor erstellt nur Entwürfe. Der Schlüssel wird von unserer API verschlüsselt gespeichert und nie wieder angezeigt.",
+      "keyShape": "Das sieht nicht nach einem Admin-API-Schlüssel aus: Er besteht aus einer ID, einem Doppelpunkt und einem langen Geheimcode. Der Content-API-Schlüssel hat keinen Doppelpunkt.",
+      "connect": "Verbinden",
+      "connecting": "Website wird überprüft…",
+      "connectedToast": "Ghost verbunden",
+      "refusedNote": "Ghost hat den gespeicherten Admin-API-Schlüssel abgelehnt. Verbinden Sie es erneut, um Seiten zu senden.",
+      "replace": "Schlüssel ändern",
+      "cancel": "Abbrechen",
+      "disconnect": "Trennen",
+      "disconnectTitle": "Ghost trennen?",
+      "disconnectDescription": "Es werden keine Seiten mehr an Ghost gesendet und Ansvisor löscht seine Kopie des Schlüssels. Bereits gesendete Beiträge verbleiben in Ghost. Damit der Schlüssel nicht mehr funktioniert, löschen Sie die Integration in Ghost.",
+      "disconnected": "Ghost getrennt. Löschen Sie die Integration in Ghost, damit ihr Schlüssel nicht mehr funktioniert.",
+      "errors": {
+        "not_configured": "Ghost ist auf diesem Server noch nicht eingerichtet.",
+        "invalid": "Überprüfen Sie die API-URL (https, ohne Port) und ob Sie den Admin-API-Schlüssel eingefügt haben, nicht den Content-API-Schlüssel.",
+        "forbidden": "Nur Admins und Manager können die Ghost-Verbindung ändern.",
+        "not_ghost": "Unter dieser Adresse gibt es keine Ghost-Admin-API. Verwenden Sie die API-URL, die Ghost neben dem Schlüssel anzeigt.",
+        "auth_failed": "Ghost hat den Admin-API-Schlüssel abgelehnt. Überprüfen Sie ihn und versuchen Sie es erneut.",
+        "no_access": "Dieser Schlüssel kann die Beiträge der Website nicht lesen. Verwenden Sie den Admin-API-Schlüssel einer benutzerdefinierten Integration.",
+        "redirect": "Die Adresse leitet die Anfrage an eine andere weiter. Verwenden Sie die API-URL, die Ghost neben dem Schlüssel anzeigt.",
+        "unreachable": "Die Website konnte nicht erreicht werden. Überprüfen Sie die Adresse und versuchen Sie es erneut.",
+        "session": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
+        "workspace": "Diese Marke befindet sich nicht in Ihrem Arbeitsbereich.",
+        "busy": "Zu viele Anfragen. Warten Sie einige Minuten.",
+        "failed": "Ghost konnte nicht erreicht werden. Versuchen Sie es später erneut."
+      }
+    },
+    "contentful": {
+      "title": "Contentful",
+      "description": "„An CMS senden“ überträgt die Seiten von {brand} als Entwurfseinträge in den zugehörigen Contentful-Space. Sie veröffentlichen sie in Contentful.",
+      "noBrand": "Wählen Sie eine Marke aus, um deren Contentful-Space zu verbinden.",
+      "unavailable": "Die Contentful-Verbindung konnte gerade nicht gelesen werden.",
+      "notConfigured": "Contentful ist auf diesem Server noch nicht eingerichtet.",
+      "connected": "Verbunden",
+      "refused": "Token abgelehnt",
+      "notReady": "Inhaltstyp auswählen",
+      "space": "Space: {space} · Umgebung {environment}",
+      "notConnectedMember": "Nicht verbunden. Admins und Manager können Contentful verbinden.",
+      "refusedMember": "Contentful hat das Zugriffstoken abgelehnt. Seiten können erst wieder dorthin übertragen werden, wenn ein Admin oder Manager die Verbindung erneut herstellt.",
+      "notReadyMember": "Verbunden, aber ein Admin oder Manager muss noch den Inhaltstyp auswählen, an den Seiten gesendet werden.",
+      "pagesGoTo": "Seiten werden als Entwurfseinträge vom Typ {type} an {space} gesendet.",
+      "spaceLabel": "Space-ID",
+      "spacePlaceholder": "z. B. a1b2c3d4e5f6",
+      "environmentLabel": "Umgebung",
+      "regionLabel": "Datenregion",
+      "regionUs": "Global (Standard)",
+      "regionEu": "EU-Datenresidenz",
+      "tokenLabel": "Persönliches Zugriffstoken",
+      "tokenPlaceholder": "CFPAT-…",
+      "tokenHint": "In Contentful: Settings › CMA tokens › Create personal access token. Verwenden Sie einen Benutzer, dessen Rolle in diesem Space Einträge erstellen und bearbeiten darf; Ansvisor erstellt nur Entwürfe. Die Space-ID finden Sie unter Settings › General settings. Das Token wird von unserer API verschlüsselt gespeichert und nie wieder angezeigt.",
+      "tokenShape": "Das sieht nicht nach einem persönlichen Zugriffstoken aus: Es beginnt mit CFPAT-.",
+      "connect": "Verbinden",
+      "connecting": "Space wird überprüft…",
+      "connectedToast": "Contentful verbunden. Wählen Sie das Ziel für Seiten aus.",
+      "refusedNote": "Contentful hat das gespeicherte Zugriffstoken abgelehnt. Verbinden Sie es erneut, um Seiten zu senden.",
+      "replace": "Token ändern",
+      "cancel": "Abbrechen",
+      "disconnect": "Trennen",
+      "disconnectTitle": "Contentful trennen?",
+      "disconnectDescription": "Es werden keine Seiten mehr an Contentful gesendet und Ansvisor löscht seine Kopie des Tokens. Bereits gesendete Einträge verbleiben in Contentful. Damit das Token nicht mehr funktioniert, widerrufen Sie es in Contentful.",
+      "disconnected": "Contentful getrennt. Widerrufen Sie das Token in Contentful, damit es nicht mehr funktioniert.",
+      "whereTitle": "Ziel für Seiten",
+      "typeLabel": "Inhaltstyp",
+      "typePlaceholder": "Inhaltstyp auswählen",
+      "typesFailed": "Die Inhaltstypen des Space konnten gerade nicht gelesen werden.",
+      "noTypes": "Diese Umgebung hat noch keine Inhaltstypen. Fügen Sie in Contentful einen hinzu, mit einem Titelfeld und einem Textkörper als Rich Text oder langer Text.",
+      "fieldPlaceholder": "Feld auswählen",
+      "fieldOption": "{name} ({type})",
+      "none": "Nicht senden",
+      "roles": {
+        "title": "Titel",
+        "body": "Textkörper",
+        "slug": "Slug",
+        "excerpt": "Auszug",
+        "metaTitle": "Meta-Titel",
+        "metaDescription": "Meta-Beschreibung"
+      },
+      "types": {
+        "Symbol": "Kurzer Text",
+        "Text": "Langer Text",
+        "RichText": "Rich Text"
+      },
+      "pickedTwice": "Jedes Feld kann nur einen Teil der Seite aufnehmen.",
+      "liveLabel": "Live-Adresse",
+      "livePlaceholder": "https://example.com/blog/{slug}",
+      "liveHint": "Wo eine Seite auf Ihrer Website erscheint, sobald ihr Eintrag veröffentlicht ist. {slug} wird durch den Slug der Seite ersetzt.",
+      "save": "Speichern",
+      "savedToast": "Contentful-Einstellungen gespeichert",
+      "notReadyNote": "Wählen Sie einen Inhaltstyp, dessen Felder für Titel und Textkörper sowie die Live-Adresse aus und speichern Sie dann.",
+      "errors": {
+        "not_configured": "Contentful ist auf diesem Server noch nicht eingerichtet.",
+        "invalid": "Überprüfen Sie die Space-ID und die Umgebung und ob Sie ein persönliches Zugriffstoken eingefügt haben (es beginnt mit CFPAT-).",
+        "invalid_field": "Ein ausgewähltes Feld ist nicht mehr im Inhaltstyp vorhanden oder nimmt eine andere Art von Wert an. Wählen Sie erneut aus.",
+        "invalid_live_url": "Die Live-Adresse ist eine Webadresse, die {slug} enthält, zum Beispiel https://example.com/blog/{slug}.",
+        "forbidden": "Nur Admins und Manager können die Contentful-Verbindung ändern.",
+        "not_found": "Für dieses Token gibt es keinen solchen Space und keine solche Umgebung. Überprüfen Sie die Space-ID, die Umgebung und die Datenregion.",
+        "auth_failed": "Contentful hat das Zugriffstoken abgelehnt. Überprüfen Sie es und versuchen Sie es erneut.",
+        "no_access": "Der Benutzer dieses Tokens kann diesen Space nicht lesen. Verwenden Sie einen Benutzer mit Zugriff darauf.",
+        "unreachable": "Contentful konnte nicht erreicht werden. Versuchen Sie es später erneut.",
+        "session": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
+        "workspace": "Diese Marke befindet sich nicht in Ihrem Arbeitsbereich.",
+        "busy": "Zu viele Anfragen. Warten Sie einige Minuten.",
+        "failed": "Contentful konnte nicht erreicht werden. Versuchen Sie es später erneut."
+      }
+    },
     "bingWebmaster": {
       "title": "Bing Webmaster Tools",
       "description": "Übermittelt jede Seite von {brand}, die über An CMS senden live geht, mit Ihrem eigenen API-Schlüssel an Bing Webmaster Tools. IndexNow funktioniert weiter wie bisher.",
@@ -26655,6 +27028,8 @@
         "framer": "„An CMS senden“ legt Seiten als Entwürfe in einer Framer-CMS-Collection ab.",
         "wix": "„An CMS senden“ legt Seiten als Entwürfe im Blog Ihrer Website ab.",
         "github": "„An CMS senden“ öffnet einen Pull Request mit jeder Seite als Markdown-Datei.",
+        "ghost": "„An CMS senden“ legt jede Seite als Beitragsentwurf auf Ihrer Ghost-Website ab.",
+        "contentful": "„An CMS senden“ legt jede Seite als Entwurfseintrag in Ihrem Contentful-Space ab.",
         "indexnow": "Meldet Suchmaschinen, wenn eine Seite live geht.",
         "bing-webmaster-tools": "Übermittelt Live-Seiten mit Ihrem eigenen Schlüssel an Bing.",
         "slack": "Täglicher Pulse und Alerts in einem Slack-Kanal.",
@@ -29924,5 +30299,83 @@
     "unknownIp": "Unbekannt",
     "help": "Verbinden Sie sich mit dem VPN Ihres Unternehmens und versuchen Sie es erneut. Wenn Sie aus diesem Netzwerk arbeiten müssen, bitten Sie Ihren Workspace-Admin, die obige Adresse hinzuzufügen.",
     "retry": "Erneut versuchen"
+  },
+  "publicDemo": {
+    "metaTitle": "Demo",
+    "metaDescription": "Sehen Sie sich Ansvisor mit einer Beispielmarke an. Keine Registrierung nötig.",
+    "bar": {
+      "sample": "Beispieldaten.",
+      "madeUp": "{brand} ist eine erfundene Marke.",
+      "yours": "Ihre sehen Sie in Minuten."
+    },
+    "startFree": "Kostenlos starten",
+    "signIn": "Anmelden",
+    "menu": "Demo-Seiten",
+    "brandNote": "Demo · Beispieldaten",
+    "ask": "Ansvisor fragen",
+    "export": "Exportieren",
+    "suggest": "Vorschlagen",
+    "buildPlan": "Plan erstellen",
+    "start": "Starten",
+    "done": "Erledigt",
+    "subtitle": "{brand} · heute aktualisiert",
+    "summary": {
+      "label": "Zusammenfassung",
+      "score": "<b>{score}</b> Sichtbarkeit",
+      "rank": "<b>#{rank}</b> von {count}",
+      "rankBehind": "<b>#{rank}</b> von {count} · {gap} hinter <b>{name}</b>",
+      "gained": "Am meisten gewonnen auf <b>{platform}</b>",
+      "lost": "Am meisten verloren auf <b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "{share} der Antworten nennen die Marke",
+      "citations": "Antworten mit Link zur Website",
+      "answers": "{count, plural, one {auf # KI-Plattform} other {auf # KI-Plattformen}}"
+    },
+    "trend": "Sichtbarkeit im Zeitverlauf",
+    "leaderboard": "Rangliste",
+    "seeCompetitors": "Mitbewerber ansehen",
+    "mentionCount": "{count, plural, one {# Erwähnung} other {# Erwähnungen}}",
+    "promptsSubtitle": "{count, plural, one {# getrackter Prompt} other {# getrackte Prompts}} auf {platforms, plural, one {# KI-Plattform} other {# KI-Plattformen}}",
+    "promptTabs": "Prompt-Seiten",
+    "prompt": "Prompt",
+    "classesHint": "Jede Quelle beantwortet eine Frage: Arbeitet diese Website, der die KI vertraut, für Sie?",
+    "domain": "Domain",
+    "type": "Typ",
+    "platforms": "Plattformen",
+    "usage": "In Antworten genutzt",
+    "topPages": "Top-Seiten",
+    "page": "Seite",
+    "actionTabs": "Seiten im Aktionszentrum",
+    "actionsSubtitle": "Was als Nächstes zu tun ist, aus Ihren eigenen Zahlen",
+    "openActions": "Offene Aktionen",
+    "dialog": {
+      "body": "Diese Demo ist zum Umsehen da. Starten Sie kostenlos, um das mit Ihrer eigenen Marke zu tun.",
+      "keepLooking": "Weiter umsehen",
+      "haveAccount": "Sie haben bereits ein Konto? <link>Anmelden</link>"
+    },
+    "lock": {
+      "mentions": "Registrieren Sie sich, um zu lesen, was KI über Sie sagt",
+      "content": "Registrieren Sie sich, um Inhalte zu schreiben, die KI zitiert",
+      "audit": "Registrieren Sie sich, um Ihre Website zu prüfen",
+      "reports": "Registrieren Sie sich, um Berichte zu erhalten",
+      "traffic": "Registrieren Sie sich, um Ihren KI-Traffic und Umsatz zu sehen",
+      "export": "Registrieren Sie sich, um Ihre Daten zu exportieren",
+      "ask": "Registrieren Sie sich, um Fragen zu Ihren Daten zu stellen",
+      "suggestPrompts": "Registrieren Sie sich, um Prompt-Vorschläge zu erhalten",
+      "topics": "Registrieren Sie sich, um Prompts nach Themen zu gruppieren",
+      "fanouts": "Registrieren Sie sich, um die Suchanfragen der KI zu sehen",
+      "addPrompt": "Registrieren Sie sich, um Ihre Prompts hinzuzufügen",
+      "suggestCompetitors": "Registrieren Sie sich, um Mitbewerber-Vorschläge zu erhalten",
+      "addCompetitor": "Registrieren Sie sich, um Ihre Mitbewerber hinzuzufügen",
+      "plan": "Registrieren Sie sich, um Ihren Plan zu erstellen",
+      "playbook": "Registrieren Sie sich, um das Playbook zu nutzen",
+      "today": "Registrieren Sie sich, um zu sehen, was sich heute geändert hat",
+      "signals": "Registrieren Sie sich, um Ihre Signale zu sehen",
+      "agents": "Registrieren Sie sich, um Agenten für sich arbeiten zu lassen",
+      "startAction": "Registrieren Sie sich, um Ihre Aktionen zu starten",
+      "completeAction": "Registrieren Sie sich, um Ihre Aktionen abzuschließen",
+      "assignAction": "Registrieren Sie sich, um Ihrem Team Aktionen zuzuweisen"
+    }
   }
 }
