@@ -17,7 +17,7 @@ const EXTENSIONS = new URL('../../../../integrations/shopify-app/extensions/', i
 const read = (path) => readFileSync(new URL(path, EXTENSIONS), 'utf8');
 
 describe('Flow trigger extension', () => {
-  const toml = read('ai-cards-drop-trigger/shopify.extension.toml');
+  const toml = read('dropped-from-ai-cards/shopify.extension.toml');
 
   it('has the handle the server sends', () => {
     expect(toml).toContain(`handle = "${DROP_TRIGGER_HANDLE}"`);
