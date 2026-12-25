@@ -37,7 +37,7 @@ For ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants: tracking, an
 
 ![Ansvisor Visibility: score, rank among rivals, gains and losses by AI platform, mentions, citations and the leaderboard](.github/assets/readme/visibility.jpg)
 
-<sub>Top: Ansvisor tracking itself. Other screens show sample data for an example brand.</sub>
+<sub>Screens show sample data for an example brand.</sub>
 
 ## What is Ansvisor?
 
