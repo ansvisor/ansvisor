@@ -22,6 +22,7 @@ import { customUtcWindow } from '@/lib/topic-trend';
 import type { PromptRange, PromptRangePreset } from '@/config/prompt-options';
 import { TopicSuggestionsCard } from './_topic-suggestions-card';
 import { TopicsManageSheet, type TopicRef } from './_topics-manage-sheet';
+import { CardImage, CardImageRow } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { toast } from 'sonner';
@@ -800,7 +801,11 @@ export function TopicsTab({
           ))}
         </div>
       ) : kpis ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <CardImageRow
+          card="topic-figures"
+          title={t('leaderboardTitle')}
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        >
           <KpiCard
             label={t('kpi.trackedTopics')}
             value={kpis.total}
@@ -838,7 +843,7 @@ export function TopicsTab({
                 : 'negative'
             }
           />
-        </div>
+        </CardImageRow>
       ) : null}
 
       {/* Topic Suggestions (#463) — collapsed by default, naming the open
@@ -860,7 +865,9 @@ export function TopicsTab({
             </p>
           </div>
           <div className="ms-auto flex shrink-0 flex-wrap items-end justify-end gap-2">
-            {dateRange}
+            <div className="contents" data-card-image="skip">
+              {dateRange}
+            </div>
             <div
               role="group"
               aria-label={t('map.view')}
@@ -885,6 +892,12 @@ export function TopicsTab({
                 );
               })}
             </div>
+            {!loading &&
+              !error &&
+              topics.length > 0 &&
+              (topicView !== 'map' || (mapData && !mapError)) && (
+                <CardImage card={topicView === 'map' ? 'topic-map' : 'topic-leaderboard'} />
+              )}
           </div>
         </CardHeader>
         <CardContent className="p-0">

@@ -16,13 +16,22 @@ You can save a dashboard card as a picture to paste into a client deck, a report
 
 ## Where to find it
 
-The download icon sits at the end of a card's header, next to its tabs. It is on the cards with data on **Visibility › Overview**, **Visibility › Mentions** and **Visibility › Citations**, such as **You vs. rivals** and **AI Share of Voice**. Click it and choose:
+The download icon sits at the end of a card's header, next to its tabs. It is on the cards with data on:
+
+- **Visibility › Overview**, **Mentions** and **Citations**
+- **Prompts**, with **Topics**, **Query Fan-out** and a prompt's or topic's own page
+- **Competitors**
+- **AI Traffic**, with its revenue cards
+
+A row of figures has one icon above it, for the whole row.
+
+## What you can choose
+
+Click the icon and choose:
 
 - **Download PNG** to save the picture as a file.
 - **Copy image** to paste it straight into a message or a slide. It shows only in browsers that can copy pictures.
 - **Chart as SVG** on cards with a trend chart: the chart alone, which design tools can edit.
-
-The timeline on **Competitors** and the trend on **AI Traffic** offer the chart as a PNG or SVG image.
 
 ## What the picture shows
 

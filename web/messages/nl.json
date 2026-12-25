@@ -5605,6 +5605,7 @@
     "failed": "De grafiek kon niet worden gedownload. Probeer het opnieuw."
   },
   "cardImage": {
+    "figures": "Kerncijfers",
     "label": "Opslaan als afbeelding",
     "png": "PNG downloaden",
     "copy": "Afbeelding kopiëren",

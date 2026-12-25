@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DisabledReason } from '@/components/ui/disabled-reason';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -243,7 +244,12 @@ export function UntrackedQueriesCard({
               </span>
             )}
           </div>
-          {actions}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {actions}
+            {result && result.rows.length > 0 && (
+              <CardImage card="untracked-google-queries" range="" />
+            )}
+          </div>
         </div>
       </CardHeader>
       <CardContent className="p-0">

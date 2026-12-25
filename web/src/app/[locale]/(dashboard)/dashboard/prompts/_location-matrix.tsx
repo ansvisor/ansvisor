@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Clock, Lock, MoreHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -248,6 +248,7 @@ export function LocationMatrix({
   rows,
   pageRows,
   window,
+  picture,
   onOpenCell,
   onTrack,
   onStopTracking,
@@ -260,6 +261,8 @@ export function LocationMatrix({
   pageRows: Prompt[];
   /** The table's window. */
   window: { from: string; to?: string };
+  /** Saves the matrix as a picture (CardImage); shown once it is read. */
+  picture?: ReactNode;
   onOpenCell: (promptId: string, region: string) => void;
   /** Adds the location to the prompt; undefined for members who can't edit. */
   onTrack?: (prompt: Prompt, region: string) => void;
@@ -389,6 +392,7 @@ export function LocationMatrix({
         )}
         <span className="flex-1" />
         {addButton}
+        {picture}
       </div>
 
       <div className="grid gap-3 px-6 sm:grid-cols-3">
@@ -539,6 +543,7 @@ export function LocationMatrix({
                               max: quota!.maxPrompts,
                             })}
                             title={t('limitTip', { used: quota!.used, max: quota!.maxPrompts })}
+                            data-card-image="skip"
                             onClick={() => onTrack(p, r)}
                             className="flex w-full items-center justify-center gap-1 rounded-md border border-dashed py-1.5 text-[11px] text-amber-700 transition-colors hover:border-amber-500/60 dark:text-amber-400"
                           >
@@ -549,6 +554,7 @@ export function LocationMatrix({
                           <button
                             type="button"
                             aria-label={t('trackLabel', { prompt: p.text, location: where })}
+                            data-card-image="skip"
                             onClick={() => onTrack(p, r)}
                             className="block w-full rounded-md border border-dashed py-1.5 text-center text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
                           >

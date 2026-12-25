@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../messages/en.json';
 import { useBrandStore } from '@/stores/use-brand-store';
-import { CardImage, CardImageScope } from './card-image';
+import { CardImage, CardImageRow, CardImageScope } from './card-image';
 
 /**
  * The button that saves a card as a picture (#3892): where it shows, what its
@@ -185,5 +185,21 @@ describe('CardImage', () => {
       </CardImageScope>,
     );
     expect(button()?.disabled).toBe(true);
+  });
+
+  it('gives a row of figures one download, and none outside a scope', async () => {
+    const row = (
+      <CardImageRow card="figures" title="AI Traffic" className="grid">
+        <p>1,204</p>
+      </CardImageRow>
+    );
+    await show(<CardImageScope range="Today">{row}</CardImageScope>);
+    expect(document.querySelectorAll(`button[aria-label="${button()?.ariaLabel}"]`)).toHaveLength(
+      1,
+    );
+    expect(document.querySelector('[data-card="box"]')?.textContent).toContain('1,204');
+    await show(row);
+    expect(document.querySelector('[data-card="box"]')).toBeNull();
+    expect(document.body.textContent).toContain('1,204');
   });
 });

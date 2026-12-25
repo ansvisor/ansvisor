@@ -5609,6 +5609,7 @@
     "failed": "Impossible de télécharger le graphique. Réessayez."
   },
   "cardImage": {
+    "figures": "Chiffres clés",
     "label": "Enregistrer en image",
     "png": "Télécharger en PNG",
     "copy": "Copier l’image",

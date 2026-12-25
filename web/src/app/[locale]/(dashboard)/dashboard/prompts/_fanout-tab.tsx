@@ -17,6 +17,7 @@ import { INTENT_LABELS, INTENT_COLORS } from '@/config/intent-labels';
 import type { PromptRange } from '@/config/prompt-options';
 import { PlatformsCell } from '@/components/citations/source-cells';
 import { cn } from '@/lib/utils';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -480,10 +481,18 @@ export function QueryFanoutTab({
               />
             </div>
             <div className="flex flex-wrap items-end justify-end gap-2">
-              {dateRange}
+              <div className="contents" data-card-image="skip">
+                {dateRange}
+              </div>
               {!loading && !isEmpty && (
-                <div className="flex rounded-md border p-0.5">
+                <div
+                  role="group"
+                  aria-label={tHeader('tabs.fanout')}
+                  className="flex rounded-md border p-0.5"
+                >
                   <button
+                    type="button"
+                    aria-pressed={view === 'by-prompt'}
                     className={cn(
                       'rounded px-3 py-1 text-xs font-medium transition-colors',
                       view === 'by-prompt'
@@ -495,6 +504,8 @@ export function QueryFanoutTab({
                     {t('byPrompt')}
                   </button>
                   <button
+                    type="button"
+                    aria-pressed={view === 'frequency'}
                     className={cn(
                       'rounded px-3 py-1 text-xs font-medium transition-colors',
                       view === 'frequency'
@@ -507,6 +518,7 @@ export function QueryFanoutTab({
                   </button>
                 </div>
               )}
+              {!loading && !isEmpty && <CardImage card="query-fanouts" />}
             </div>
           </div>
           <p className="text-xs text-muted-foreground" data-fanout-intro>
@@ -719,7 +731,7 @@ function FanoutSearchInput({
   placeholder: string;
 }) {
   return (
-    <div className="relative w-60">
+    <div className="relative w-60" data-card-image="skip">
       <Search className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
       <Input
         placeholder={placeholder}

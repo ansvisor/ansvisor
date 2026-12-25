@@ -210,6 +210,8 @@ export function TopicMap({ data }: { data: TopicMapData }) {
             </div>
             <svg
               role="group"
+              // Its circles are the picture, and the one picked is no tab.
+              data-card-image="keep"
               aria-label={t('label')}
               width={layout.width}
               height={layout.height}
@@ -417,6 +419,8 @@ export function TopicMap({ data }: { data: TopicMapData }) {
         className="mx-5 mt-1.5 flex min-h-[52px] items-center gap-3 border-t py-3 text-[13px]"
         aria-live="polite"
         data-slot="topic-map-detail"
+        // "Pick a topic…" until something is.
+        data-card-image={pick ? undefined : 'skip'}
       >
         {detail}
       </div>

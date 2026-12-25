@@ -10,6 +10,7 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { actionCode } from '@/lib/action-center/action-ref';
@@ -75,6 +76,8 @@ function StuckRow({
       <div className={cn(GRID, 'py-2.5')}>
         <button
           type="button"
+          // Its words are the row's page.
+          data-card-image="keep"
           aria-expanded={open}
           aria-controls={detailId}
           onClick={onToggle}
@@ -157,6 +160,7 @@ export function BotsStuckCard({
   brandId,
   errors,
   loading = false,
+  range,
   sample = false,
   worker = false,
   cappedOn = null,
@@ -169,6 +173,8 @@ export function BotsStuckCard({
   loading?: boolean;
   /** Sample rows: nothing can be added. */
   sample?: boolean;
+  /** The days in words, on the card's picture. */
+  range?: string;
   /** A Cloudflare Worker sends requests: its firewall's blocks aren't among them. */
   worker?: boolean;
   /** The day this month's detailed rows ran out, and the day they start again. */
@@ -297,32 +303,35 @@ export function BotsStuckCard({
             />
           </CardTitle>
           {errors && state === 'errors' && (
-            <div
-              role="group"
-              aria-label={t('filterLabel')}
-              className="flex max-w-full flex-wrap rounded-lg bg-muted p-0.5 text-xs"
-            >
-              {(['all', ...KINDS] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={kind === value}
-                  onClick={() => setKind(value)}
-                  className={cn(
-                    'cursor-pointer rounded-md px-2 py-0.5 whitespace-nowrap text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                    kind === value && 'bg-card font-medium text-foreground ring-1 ring-border',
-                  )}
-                >
-                  {t(`filters.${value}`)}{' '}
-                  <span className="tabular-nums">
-                    {formatNumber(
-                      value === 'all'
-                        ? KINDS.reduce((sum, k) => sum + errors.counts[k], 0)
-                        : errors.counts[value],
+            <div className="flex max-w-full items-center gap-2">
+              <div
+                role="group"
+                aria-label={t('filterLabel')}
+                className="flex max-w-full flex-wrap rounded-lg bg-muted p-0.5 text-xs"
+              >
+                {(['all', ...KINDS] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={kind === value}
+                    onClick={() => setKind(value)}
+                    className={cn(
+                      'cursor-pointer rounded-md px-2 py-0.5 whitespace-nowrap text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                      kind === value && 'bg-card font-medium text-foreground ring-1 ring-border',
                     )}
-                  </span>
-                </button>
-              ))}
+                  >
+                    {t(`filters.${value}`)}{' '}
+                    <span className="tabular-nums">
+                      {formatNumber(
+                        value === 'all'
+                          ? KINDS.reduce((sum, k) => sum + errors.counts[k], 0)
+                          : errors.counts[value],
+                      )}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {!sample && <CardImage card="ai-bots-stuck" range={range} />}
             </div>
           )}
         </div>

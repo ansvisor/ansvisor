@@ -185,7 +185,8 @@ const brandState = vi.hoisted(() => ({
   },
 }));
 vi.mock('@/stores/use-brand-store', () => ({
-  useBrandStore: (select: (state: unknown) => unknown) => select(brandState.current),
+  useBrandStore: (select: (state: unknown) => unknown) =>
+    select({ getActiveBrand: () => null, ...brandState.current }),
 }));
 // The page's query string: empty unless a test says otherwise.
 const query = vi.hoisted(() => ({ search: '' }));

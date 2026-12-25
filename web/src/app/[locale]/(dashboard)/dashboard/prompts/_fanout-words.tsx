@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ChevronDown, ChevronRight, FilePlus2 } from 'lucide-react';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button } from '@/components/ui/button';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getSiteWordPages, type QueryFanoutData, type SiteWordPages } from '@/lib/actions/fanout';
 import {
@@ -143,6 +144,7 @@ export function FanoutWords({ brandId, data }: { brandId: string; data: QueryFan
             <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
           </button>
           <FanoutInfo label={t('about')} paragraphs={[t('aboutLong'), t('siteNote')]} />
+          {expanded && <CardImage card="fanout-words" className="ms-auto" />}
         </div>
         <p className="ps-6 text-xs text-muted-foreground">{t('description')}</p>
       </CardHeader>
@@ -257,7 +259,9 @@ export function FanoutWords({ brandId, data }: { brandId: string; data: QueryFan
               </tbody>
             </table>
           )}
-          <p className="text-[11px] text-muted-foreground">{t('hoverNote')}</p>
+          <p className="text-[11px] text-muted-foreground" data-card-image="skip">
+            {t('hoverNote')}
+          </p>
           {contentPreset && (
             <NewContentDialog
               open

@@ -69,6 +69,8 @@ export function WorkStatusBadge({
           badgeClasses(status),
         )}
         aria-label={t('setLabel')}
+        // "Set status" is a button's words, not the prompt's status.
+        data-card-image={status ? undefined : 'skip'}
       >
         {status ? t(status) : t('set')}
         <ChevronDown className="h-3 w-3" />

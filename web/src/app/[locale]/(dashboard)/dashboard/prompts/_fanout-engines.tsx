@@ -117,7 +117,13 @@ export function FanoutEngineStrip({
   const notShared = engines.filter(isNotShared);
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('engines')}>
+    <div
+      className="flex flex-wrap items-center gap-1.5"
+      role="group"
+      aria-label={t('engines')}
+      // The chips hold each engine's figures.
+      data-card-image="keep"
+    >
       <button
         type="button"
         aria-pressed={selected === null}

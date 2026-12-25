@@ -3,6 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, ArrowUp, ChevronRight } from 'lucide-react';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
+import { CardImage } from '@/components/card-image';
 import { Button } from '@/components/ui/button';
 import { GoalCard, GoalEyebrow, goalMainButton } from '@/components/ui/goal-card';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -318,17 +319,22 @@ export function RoadToTop({
   );
 
   return (
-    <section data-slot="road-to-top" className="rounded-xl border bg-card p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-sm font-semibold">{t('title')}</h2>
-        {near >= 2 && (
-          <p
-            data-slot="road-headline"
-            className="text-sm font-medium text-green-700 dark:text-green-400"
-          >
-            {t('near', { count: near, points: f.number(NEAR_GAP) })}
-          </p>
-        )}
+    <section data-slot="road-to-top" data-card="box" className="rounded-xl border bg-card p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 className="text-sm font-semibold" data-card-image="skip">
+            {t('title')}
+          </h2>
+          {near >= 2 && (
+            <p
+              data-slot="road-headline"
+              className="text-sm font-medium text-green-700 dark:text-green-400"
+            >
+              {t('near', { count: near, points: f.number(NEAR_GAP) })}
+            </p>
+          )}
+        </div>
+        <CardImage card="road-to-1" title={t('title')} />
       </div>
       <ol
         aria-label={t('title')}

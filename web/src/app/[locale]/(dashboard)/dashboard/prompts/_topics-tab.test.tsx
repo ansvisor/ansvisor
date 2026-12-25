@@ -20,7 +20,11 @@ const openUpgrade = vi.fn();
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => ({ canManage }) }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (select: (state: unknown) => unknown) =>
-    select({ activeBrandId: 'b1', brands: [{ id: 'b1', slug: 'acme' }] }),
+    select({
+      activeBrandId: 'b1',
+      brands: [{ id: 'b1', slug: 'acme' }],
+      getActiveBrand: () => null,
+    }),
 }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, ...props }: { href: string }) => <a href={href} {...props} />,

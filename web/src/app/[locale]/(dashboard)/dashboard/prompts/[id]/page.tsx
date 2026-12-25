@@ -14,6 +14,7 @@ import {
 } from '@/lib/actions/tracking';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -87,6 +88,7 @@ import { PROMPT_ANSWER_PARAM, PROMPT_ANSWERS_ANCHOR } from '@/lib/prompt-answers
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
+import { formatWindowBound } from '../../(brand-visibility)/insights/kpi-format';
 import { viewRows } from '@/lib/chat/page-view';
 import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 
@@ -480,7 +482,10 @@ function TopSourcesCard({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+          {sources.length + sourceUrls.length > 0 && <CardImage card="prompt-sources" />}
+        </div>
         <p className="text-xs text-muted-foreground">{t('description')}</p>
       </CardHeader>
       <CardContent>
@@ -1037,217 +1042,238 @@ export default function PromptDetailPage() {
     );
   }
 
-  return (
-    <div className="mx-auto max-w-5xl space-y-6 p-2 sm:p-6">
-      <HeaderWithAiUsage>
-        <div className="space-y-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="-ms-2 gap-2 text-muted-foreground hover:text-foreground"
-            onClick={() => router.back()}
-          >
-            <ArrowLeft className="h-4 w-4" />
-            {tCommon('back')}
-          </Button>
+  // Which prompt, then its dates: the cards' titles don't say it.
+  const imageRange = `“${data.prompt.text}” · ${rangeChipLabel(
+    datePreset,
+    {
+      from: customFrom && formatWindowBound(customFrom, locale),
+      to: customTo && formatWindowBound(customTo, locale),
+    },
+    (key, values) => tChatPanel(`range.${key}`, values),
+  )}`;
 
-          <div className="space-y-3">
-            <h1 className="text-xl font-semibold leading-snug">{data.prompt.text}</h1>
-            <div className="flex flex-wrap items-center gap-2">
-              {data.prompt.topicName && (
-                <Badge variant="secondary" className="text-xs">
-                  {data.prompt.topicName}
-                </Badge>
-              )}
-              <Badge
-                variant="outline"
-                className={cn(
-                  'text-xs',
-                  data.prompt.isActive
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                    : 'border-muted-foreground/20 text-muted-foreground',
+  return (
+    <CardImageScope range={imageRange} stale={isRefetching}>
+      <div className="mx-auto max-w-5xl space-y-6 p-2 sm:p-6">
+        <HeaderWithAiUsage>
+          <div className="space-y-6">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="-ms-2 gap-2 text-muted-foreground hover:text-foreground"
+              onClick={() => router.back()}
+            >
+              <ArrowLeft className="h-4 w-4" />
+              {tCommon('back')}
+            </Button>
+
+            <div className="space-y-3">
+              <h1 className="text-xl font-semibold leading-snug">{data.prompt.text}</h1>
+              <div className="flex flex-wrap items-center gap-2">
+                {data.prompt.topicName && (
+                  <Badge variant="secondary" className="text-xs">
+                    {data.prompt.topicName}
+                  </Badge>
                 )}
-              >
-                {data.prompt.isActive ? t('active') : t('paused')}
-              </Badge>
-              {data.prompt.dailyRuns > 1 && (
                 <Badge
                   variant="outline"
-                  className="text-xs"
-                  title={t('dailyRunsTitle', { count: data.prompt.dailyRuns })}
-                  data-slot="prompt-daily-runs"
+                  className={cn(
+                    'text-xs',
+                    data.prompt.isActive
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                      : 'border-muted-foreground/20 text-muted-foreground',
+                  )}
                 >
-                  {t('dailyRuns', { count: data.prompt.dailyRuns })}
+                  {data.prompt.isActive ? t('active') : t('paused')}
                 </Badge>
-              )}
-              {data.prompt.weeklyDay !== null && (
-                <Badge
-                  variant="outline"
-                  className="text-xs"
-                  title={t('weeklyTitle')}
-                  data-slot="prompt-weekly"
-                >
-                  {t('weekly', {
-                    day: format.dateTime(weeklyDayDate(data.prompt.weeklyDay), {
-                      weekday: 'long',
-                      timeZone: 'UTC',
-                    }),
-                  })}
-                </Badge>
-              )}
-              {data.summary.lastCheckedAt && (
-                <Badge variant="outline" className="gap-1 text-xs">
-                  <Clock className="h-3 w-3" />
-                  {t('lastRun', { time: formatTimestamp(data.summary.lastCheckedAt, locale) })}
-                </Badge>
-              )}
-              <WorkStatusBadge
-                status={workStatus}
-                onChange={canManage ? handleStatusChange : undefined}
-              />
+                {data.prompt.dailyRuns > 1 && (
+                  <Badge
+                    variant="outline"
+                    className="text-xs"
+                    title={t('dailyRunsTitle', { count: data.prompt.dailyRuns })}
+                    data-slot="prompt-daily-runs"
+                  >
+                    {t('dailyRuns', { count: data.prompt.dailyRuns })}
+                  </Badge>
+                )}
+                {data.prompt.weeklyDay !== null && (
+                  <Badge
+                    variant="outline"
+                    className="text-xs"
+                    title={t('weeklyTitle')}
+                    data-slot="prompt-weekly"
+                  >
+                    {t('weekly', {
+                      day: format.dateTime(weeklyDayDate(data.prompt.weeklyDay), {
+                        weekday: 'long',
+                        timeZone: 'UTC',
+                      }),
+                    })}
+                  </Badge>
+                )}
+                {data.summary.lastCheckedAt && (
+                  <Badge variant="outline" className="gap-1 text-xs">
+                    <Clock className="h-3 w-3" />
+                    {t('lastRun', { time: formatTimestamp(data.summary.lastCheckedAt, locale) })}
+                  </Badge>
+                )}
+                <WorkStatusBadge
+                  status={workStatus}
+                  onChange={canManage ? handleStatusChange : undefined}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </HeaderWithAiUsage>
+        </HeaderWithAiUsage>
 
-      <DateRangeBar
-        preset={datePreset}
-        customFrom={customFrom}
-        customTo={customTo}
-        onPreset={setDatePreset}
-        onCustomFrom={setCustomFrom}
-        onCustomTo={setCustomTo}
-      />
+        <DateRangeBar
+          preset={datePreset}
+          customFrom={customFrom}
+          customTo={customTo}
+          onPreset={setDatePreset}
+          onCustomFrom={setCustomFrom}
+          onCustomTo={setCustomTo}
+        />
 
-      {/* Refetch overlay: on a date change the previous window's data stays
+        {/* Refetch overlay: on a date change the previous window's data stays
           mounted; dim it and float a spinner so stale numbers aren't read as
           the new period's. The date bar stays outside, so switching presets
           mid-load keeps working (#494). */}
-      <div className="relative">
-        {isRefetching && (
-          <div className="absolute inset-0 z-10 flex items-start justify-center rounded-lg bg-background/50 pt-32">
-            <div className="flex items-center rounded-md border bg-background p-2.5 shadow-sm">
-              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+        <div className="relative">
+          {isRefetching && (
+            <div className="absolute inset-0 z-10 flex items-start justify-center rounded-lg bg-background/50 pt-32">
+              <div className="flex items-center rounded-md border bg-background p-2.5 shadow-sm">
+                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+              </div>
             </div>
-          </div>
-        )}
-        <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
-          <div className={cn('grid gap-4', kpiGridColumns(3 + (demand?.level ? 1 : 0)))}>
-            <KpiCard
-              title={t('kpi.visibility', {
-                mentioned: data.summary.mentionAnswers,
-                total: data.summary.totalResults,
-                cited: data.summary.citationAnswers,
-              })}
-              value={data.summary.score ?? 0}
-              icon={Eye}
-            />
-            <KpiCard
-              title={t('kpi.mentions')}
-              value={formatNumber(data.summary.totalMentions)}
-              icon={MessageSquareText}
-            />
-            <KpiCard
-              title={t('kpi.citations')}
-              value={formatNumber(data.summary.totalCitations)}
-              icon={Quote}
-            />
-            {googleDemand && (
+          )}
+          <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
+            <CardImageRow
+              card="prompt-figures"
+              className={cn('grid gap-4', kpiGridColumns(3 + (demand?.level ? 1 : 0)))}
+            >
               <KpiCard
-                title={tDemandCard('title')}
-                value={<DemandSummary detail={googleDemand} />}
-                icon={Activity}
+                title={t('kpi.visibility', {
+                  mentioned: data.summary.mentionAnswers,
+                  total: data.summary.totalResults,
+                  cited: data.summary.citationAnswers,
+                })}
+                value={data.summary.score ?? 0}
+                icon={Eye}
               />
-            )}
-          </div>
+              <KpiCard
+                title={t('kpi.mentions')}
+                value={formatNumber(data.summary.totalMentions)}
+                icon={MessageSquareText}
+              />
+              <KpiCard
+                title={t('kpi.citations')}
+                value={formatNumber(data.summary.totalCitations)}
+                icon={Quote}
+              />
+              {googleDemand && (
+                <KpiCard
+                  title={tDemandCard('title')}
+                  value={<DemandSummary detail={googleDemand} />}
+                  icon={Activity}
+                />
+              )}
+            </CardImageRow>
 
-          {/* The AI answers first, right under the numbers they make up; a
+            {/* The AI answers first, right under the numbers they make up; a
               link to #ai-answers (Tracked Prompts, the positions panel) lands
               here. */}
-          <Card id={PROMPT_ANSWERS_ANCHOR} className="scroll-mt-20">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium">{t('results.title')}</CardTitle>
-              <p className="text-xs text-muted-foreground">
-                {t('results.summary', { count: data.summary.totalResults })}
-              </p>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {platformGroups.length === 0 ? (
-                <div className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
-                  {datePreset === 'all' ? (
-                    t('results.empty')
-                  ) : (
-                    <>
-                      {t('results.emptyRange')}{' '}
-                      <button
-                        type="button"
-                        className="font-medium text-foreground underline underline-offset-2"
-                        onClick={() => setDatePreset('all')}
-                      >
-                        {t('results.showAll')}
-                      </button>
-                    </>
-                  )}
+            <Card id={PROMPT_ANSWERS_ANCHOR} className="scroll-mt-20">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-sm font-medium">{t('results.title')}</CardTitle>
+                  {platformGroups.length > 0 && <CardImage card="prompt-answers" />}
                 </div>
-              ) : (
-                platformGroups.map((group) => (
-                  <PlatformResultGroup
-                    key={group.key}
-                    group={group}
-                    expanded={expanded.has(group.key)}
-                    onToggle={() => togglePlatform(group.key)}
-                    dailyRuns={data.prompt.dailyRuns}
-                    openRunId={linkedAnswerId}
-                  />
-                ))
-              )}
-            </CardContent>
-          </Card>
+                <p className="text-xs text-muted-foreground">
+                  {t('results.summary', { count: data.summary.totalResults })}
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {platformGroups.length === 0 ? (
+                  <div className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
+                    {datePreset === 'all' ? (
+                      t('results.empty')
+                    ) : (
+                      <>
+                        {t('results.emptyRange')}{' '}
+                        <button
+                          type="button"
+                          className="font-medium text-foreground underline underline-offset-2"
+                          onClick={() => setDatePreset('all')}
+                        >
+                          {t('results.showAll')}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  platformGroups.map((group) => (
+                    <PlatformResultGroup
+                      key={group.key}
+                      group={group}
+                      expanded={expanded.has(group.key)}
+                      onToggle={() => togglePlatform(group.key)}
+                      dailyRuns={data.prompt.dailyRuns}
+                      openRunId={linkedAnswerId}
+                    />
+                  ))
+                )}
+              </CardContent>
+            </Card>
 
-          {data.topSources.length > 0 && (
-            <TopSourcesCard sources={data.topSources} sourceUrls={data.topSourceUrls} />
+            {data.topSources.length > 0 && (
+              <TopSourcesCard sources={data.topSources} sourceUrls={data.topSourceUrls} />
+            )}
+          </div>
+        </div>
+
+        {/* Workflow — outside the refetch overlay: notes and target URLs are
+          date-window independent. */}
+        <div className="space-y-4">
+          <div className="grid gap-4 lg:grid-cols-2">
+            <NotesCard
+              promptId={promptId}
+              notes={notes}
+              onNotesChange={setNotes}
+              canManage={canManage}
+            />
+            <TargetUrlsCard
+              promptId={promptId}
+              urls={targetUrls}
+              onUrlsChange={setTargetUrls}
+              canManage={canManage}
+            />
+          </div>
+          <ContentOpportunitiesCard
+            promptId={promptId}
+            opportunities={opportunities}
+            total={opportunitiesTotal}
+            loading={opportunitiesLoading}
+            failed={opportunitiesFailed}
+          />
+
+          {/* Demand last: background for the prompt, after its answers and work. */}
+          {!demandUnavailable && (
+            // Each signal says its own days.
+            <CardImageScope range={`“${data.prompt.text}”`} stale={false}>
+              <DemandSection
+                demand={demand}
+                failed={demandFailed}
+                gscStatus={gscStatus}
+                brandId={data.prompt.brandId}
+                topic={data.prompt.topicName ?? ''}
+                canManage={canManage}
+                onGscConnected={() => setSourcesRead((n) => n + 1)}
+              />
+            </CardImageScope>
           )}
         </div>
       </div>
-
-      {/* Workflow — outside the refetch overlay: notes and target URLs are
-          date-window independent. */}
-      <div className="space-y-4">
-        <div className="grid gap-4 lg:grid-cols-2">
-          <NotesCard
-            promptId={promptId}
-            notes={notes}
-            onNotesChange={setNotes}
-            canManage={canManage}
-          />
-          <TargetUrlsCard
-            promptId={promptId}
-            urls={targetUrls}
-            onUrlsChange={setTargetUrls}
-            canManage={canManage}
-          />
-        </div>
-        <ContentOpportunitiesCard
-          promptId={promptId}
-          opportunities={opportunities}
-          total={opportunitiesTotal}
-          loading={opportunitiesLoading}
-          failed={opportunitiesFailed}
-        />
-
-        {/* Demand last: background for the prompt, after its answers and work. */}
-        {!demandUnavailable && (
-          <DemandSection
-            demand={demand}
-            failed={demandFailed}
-            gscStatus={gscStatus}
-            brandId={data.prompt.brandId}
-            topic={data.prompt.topicName ?? ''}
-            canManage={canManage}
-            onGscConnected={() => setSourcesRead((n) => n + 1)}
-          />
-        )}
-      </div>
-    </div>
+    </CardImageScope>
   );
 }
