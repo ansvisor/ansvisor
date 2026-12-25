@@ -880,7 +880,14 @@
       "description": "From the tool you use today. You check everything before it is saved.",
       "upload": "Upload",
       "noTopic": "Imported",
-      "added": "Added to setup: {prompts, plural, one {# prompt} other {# prompts}}, {competitors, plural, one {# competitor} other {# competitors}}."
+      "added": "Added to setup: {prompts, plural, one {# prompt} other {# prompts}}, {competitors, plural, one {# competitor} other {# competitors}}.",
+      "fromTool": "Coming from {tool}?",
+      "brandFirst": "<b>Your brand first,</b> then your prompts from {tool}.",
+      "stepTitle": "Bring your prompts from {tool}",
+      "stepIntro": "Upload the CSV or Excel file you export there. You check everything on the next steps.",
+      "skip": "Skip",
+      "notSaved": "Nothing is saved until you continue",
+      "fromFile": "<b>{count}</b> {count, plural, one {prompt} other {prompts}} from your file"
     }
   },
   "planOffer": {

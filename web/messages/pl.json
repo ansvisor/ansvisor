@@ -880,7 +880,14 @@
       "description": "Z narzędzia, którego używasz dziś. Przed zapisaniem sprawdzisz wszystko.",
       "upload": "Prześlij",
       "noTopic": "Zaimportowane",
-      "added": "Dodano do konfiguracji. Prompty: {prompts, plural, other {#}}, konkurenci: {competitors, plural, other {#}}."
+      "added": "Dodano do konfiguracji. Prompty: {prompts, plural, other {#}}, konkurenci: {competitors, plural, other {#}}.",
+      "fromTool": "Przechodzisz z {tool}?",
+      "brandFirst": "<b>Najpierw Twoja marka,</b> potem Prompty z {tool}.",
+      "stepTitle": "Przenieś swoje Prompty z {tool}",
+      "stepIntro": "Prześlij wyeksportowany stamtąd plik CSV lub Excel. Wszystko sprawdzisz w kolejnych krokach.",
+      "skip": "Pomiń",
+      "notSaved": "Nic nie zostanie zapisane, dopóki nie przejdziesz dalej",
+      "fromFile": "<b>{count}</b> {count, plural, one {Prompt} few {Prompty} many {Promptów} other {Promptu}} z Twojego pliku"
     }
   },
   "planOffer": {

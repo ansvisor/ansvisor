@@ -1,7 +1,7 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [bring prompts, another tool, switch tools, import during setup, back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, setup bar, start here, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself, demo without signing up, public demo]
+keywords: [compare page, skip import, bring prompts, another tool, switch tools, import during setup, back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, setup bar, start here, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself, demo without signing up, public demo]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
 updated: 2026-12-25
@@ -108,6 +108,12 @@ With six topics, each starts with three of the 18 prompts ticked in the next ste
 On **Topics**, click **Upload** beside **Coming from another tool?** to bring your prompts and competitors from the tool you use today. Upload the CSV or Excel file you exported there, up to 500 rows, and check what each column holds.
 
 The file's topics come ticked, and other suggestions wait unticked. Its prompts are on the next step, marked **Your file**, and its competitors on the last one. Prompts without a topic go under **Imported**. Nothing is saved until you continue from those steps. Past scores aren't brought: each tool counts differently.
+
+## Coming from one of our compare pages
+
+If you signed up from an Ansvisor compare page, setup already knows your tool. **Brand** comes first, then **Bring your prompts from** your tool opens by itself, with the tool picked. Upload your file and click **Add**, or click **Skip** to go on to **Topics**. You can still bring the file there later, with **Upload**.
+
+When Ansvisor doesn't know your tool's file, it matches the columns by their names, and you check them. If you were invited to a workspace, or your setup is done, you don't see this step.
 
 ## Step 3: Prompts
 

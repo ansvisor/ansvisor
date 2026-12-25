@@ -271,6 +271,66 @@ describe('SignUpForm: sending', () => {
     }
   });
 
+  describe('from a compare page (#3842)', () => {
+    const line = () => container.querySelector('[data-slot="from-tool"]')?.textContent;
+    const open = (search: string) => window.history.replaceState(null, '', `/sign-up${search}`);
+    const signUpData = () =>
+      (auth.signUp.mock.calls.at(-1)![0] as { options: { data: object } }).options.data;
+    afterEach(() => {
+      document.cookie = 'ans_from_tool=; Path=/; Max-Age=0';
+    });
+
+    it('names the tool, keeps it for Google sign-in and sends it with an e-mail sign-up', async () => {
+      open('?from=otterly');
+      render();
+      expect(line()).toBe('Coming from Otterly? Bring your prompts and competitors.');
+      expect(document.cookie).toContain('ans_from_tool=otterly');
+      await fill({ fullName: 'Cal Acme', email: 'cal@acme.test', password: 'long enough' });
+      await submit();
+      expect(signUpData()).toEqual({ full_name: 'Cal Acme', signup_from_tool: 'otterly' });
+      // It opens no other page: where sign-up goes on is as before.
+      expect(router.push).toHaveBeenCalledWith('/sign-in?verified=pending');
+      expect(oauthNext.at(-1)).toBeNull();
+    });
+
+    it.each([
+      ['unknown', 'nope'],
+      ['very long', 'x'.repeat(50_000)],
+      ['an address', 'https://evil.example'],
+      ['another host', '//evil.example'],
+      ['markup', '<img src=x>'],
+    ])('changes nothing for a value that is %s', async (_, value) => {
+      open('');
+      render();
+      const plain = container.innerHTML;
+      act(() => root.unmount());
+      root = createRoot(container);
+
+      open(`?from=${encodeURIComponent(value)}`);
+      render();
+      expect(container.innerHTML).toBe(plain);
+      expect(window.location.search).toBe('');
+      expect(document.cookie).not.toContain('ans_from_tool');
+      await fill({ fullName: 'Cal Acme', email: 'cal@acme.test', password: 'long enough' });
+      await submit();
+      expect(signUpData()).toEqual({ full_name: 'Cal Acme' });
+      expect(router.push).toHaveBeenCalledWith('/sign-in?verified=pending');
+      expect(oauthNext.at(-1)).toBeNull();
+    });
+
+    it('says nothing on an invitation, and forgets a tool kept before', async () => {
+      document.cookie = 'ans_from_tool=otterly; Path=/';
+      open('?from=otterly&invite=tok&email=cal%40acme.test&next=%2Finvite%2Ftok');
+      render();
+      expect(line()).toBeUndefined();
+      expect(document.cookie).not.toContain('ans_from_tool');
+      expect(oauthNext.at(-1)).toBe('/invite/tok');
+      await fill({ fullName: 'Cal Acme', password: 'long enough' });
+      await submit();
+      expect(signUpData()).toEqual({ full_name: 'Cal Acme' });
+    });
+  });
+
   it('says so, and lets the person try again, when Supabase refuses', async () => {
     auth.signUp.mockResolvedValueOnce({ error: new Error('nope') });
     render();

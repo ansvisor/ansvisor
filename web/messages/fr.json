@@ -880,7 +880,14 @@
       "description": "Depuis l'outil que vous utilisez aujourd'hui. Vous vérifiez tout avant l'enregistrement.",
       "upload": "Importer",
       "noTopic": "Importés",
-      "added": "Ajouté à la configuration : {prompts, plural, one {# Prompt} other {# Prompts}}, {competitors, plural, one {# concurrent} other {# concurrents}}."
+      "added": "Ajouté à la configuration : {prompts, plural, one {# Prompt} other {# Prompts}}, {competitors, plural, one {# concurrent} other {# concurrents}}.",
+      "fromTool": "Vous venez de {tool} ?",
+      "brandFirst": "<b>D'abord votre marque,</b> puis vos Prompts de {tool}.",
+      "stepTitle": "Importez vos Prompts de {tool}",
+      "stepIntro": "Importez le fichier CSV ou Excel exporté depuis cet outil. Vous vérifiez tout aux étapes suivantes.",
+      "skip": "Passer",
+      "notSaved": "Rien n'est enregistré avant que vous continuiez",
+      "fromFile": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} de votre fichier"
     }
   },
   "planOffer": {

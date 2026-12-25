@@ -880,7 +880,14 @@
       "description": "De la herramienta que usa hoy. Lo revisa todo antes de guardarlo.",
       "upload": "Subir",
       "noTopic": "Importados",
-      "added": "Añadido a la configuración: {prompts, plural, one {# Prompt} other {# Prompts}}, {competitors, plural, one {# competidor} other {# competidores}}."
+      "added": "Añadido a la configuración: {prompts, plural, one {# Prompt} other {# Prompts}}, {competitors, plural, one {# competidor} other {# competidores}}.",
+      "fromTool": "¿Viene de {tool}?",
+      "brandFirst": "<b>Primero su marca,</b> después sus Prompts de {tool}.",
+      "stepTitle": "Traiga sus Prompts de {tool}",
+      "stepIntro": "Suba el archivo CSV o Excel que exporta allí. Lo revisa todo en los pasos siguientes.",
+      "skip": "Omitir",
+      "notSaved": "No se guarda nada hasta que continúe",
+      "fromFile": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} de su archivo"
     }
   },
   "planOffer": {

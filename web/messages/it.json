@@ -880,7 +880,14 @@
       "description": "Dallo strumento che usi oggi. Controlli tutto prima del salvataggio.",
       "upload": "Carica",
       "noTopic": "Importati",
-      "added": "Aggiunti alla configurazione: {prompts, plural, other {#}} Prompt, {competitors, plural, one {# concorrente} other {# concorrenti}}."
+      "added": "Aggiunti alla configurazione: {prompts, plural, other {#}} Prompt, {competitors, plural, one {# concorrente} other {# concorrenti}}.",
+      "fromTool": "Vieni da {tool}?",
+      "brandFirst": "<b>Prima il tuo brand,</b> poi i tuoi Prompt da {tool}.",
+      "stepTitle": "Porta i tuoi Prompt da {tool}",
+      "stepIntro": "Carica il file CSV o Excel che esporti da lì. Controlli tutto nei passaggi successivi.",
+      "skip": "Salta",
+      "notSaved": "Non viene salvato nulla finché non continui",
+      "fromFile": "<b>{count}</b> Prompt dal tuo file"
     }
   },
   "planOffer": {

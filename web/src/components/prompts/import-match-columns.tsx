@@ -49,7 +49,7 @@ export function ImportMatchColumns({
         {t('title')}
         <InfoTip label={t('title')} text={t('tip')} />
       </p>
-      <ul className="max-h-80 divide-y overflow-y-auto rounded-md border">
+      <ul className="max-h-80 divide-y overflow-y-auto rounded-lg border border-foreground/20 bg-card shadow-xs">
         {match.headers.map((header, column) => {
           const name = header.trim() || t('unnamed', { number: column + 1 });
           const example = columnExample(sheet, match, column);
@@ -87,7 +87,10 @@ export function ImportMatchColumns({
               >
                 <SelectTrigger
                   aria-label={t('holds', { column: name })}
-                  className={cn('w-full sm:w-48', field === SKIP && 'text-muted-foreground')}
+                  className={cn(
+                    'w-full border-foreground/20 bg-card shadow-xs sm:w-48 dark:bg-card',
+                    field === SKIP && 'text-muted-foreground',
+                  )}
                 >
                   <SelectValue />
                 </SelectTrigger>

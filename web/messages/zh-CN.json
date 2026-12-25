@@ -880,7 +880,14 @@
       "description": "来自您目前使用的工具。保存前您可以检查所有内容。",
       "upload": "上传",
       "noTopic": "已导入",
-      "added": "已添加到设置:{prompts, plural, other {#}} 个 Prompt,{competitors, plural, other {#}} 个竞争对手。"
+      "added": "已添加到设置:{prompts, plural, other {#}} 个 Prompt,{competitors, plural, other {#}} 个竞争对手。",
+      "fromTool": "从 {tool} 迁移过来?",
+      "brandFirst": "<b>先设置您的品牌,</b>再导入 {tool} 中的 Prompt。",
+      "stepTitle": "导入您在 {tool} 中的 Prompt",
+      "stepIntro": "上传您从原工具导出的 CSV 或 Excel 文件。您可以在后续步骤中检查所有内容。",
+      "skip": "跳过",
+      "notSaved": "在您继续之前不会保存任何内容",
+      "fromFile": "来自您文件的 <b>{count}</b> 个 Prompt"
     }
   },
   "planOffer": {

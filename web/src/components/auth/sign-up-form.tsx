@@ -23,6 +23,15 @@ import {
   adClickCookieValue,
   adClickFromCookie,
 } from '@/lib/ga4/config';
+import {
+  FROM_PARAM,
+  SIGNUP_FROM_TOOL_KEY,
+  fromToolInCookies,
+  importToolById,
+  keepFromTool,
+  stripUnknownFrom,
+} from '@/lib/signup-from';
+import { FromToolLine } from '@/components/onboarding/from-tool-line';
 import { cn } from '@/lib/utils';
 
 /**
@@ -31,6 +40,9 @@ import { cn } from '@/lib/utils';
  * needed to start" while the free trial starts without one (2026-12-04), then
  * the terms. The language is picked with the page's language button
  * (AuthShell), no longer in the form.
+ *
+ * From a compare page (`?from=<tool>`, #3842) a line above names the tool
+ * whose prompts setup will offer to bring; never on an invitation.
  *
  * An address that already has an account gets no e-mail: Supabase answers as
  * if it signed up (no error) but sends nothing, and gives the user no
@@ -45,12 +57,19 @@ export function SignUpForm({
   noCardNeeded?: boolean;
 }) {
   const t = useTranslations('auth');
+  const tBring = useTranslations('onboarding.bring');
   const router = useRouter();
   const searchParams = useSearchParams();
   // An invitation link's address and way back are read once: the link's token
   // and the invited address then leave the address bar (history, replays).
   const [invitedEmail] = useState(() => searchParams.get('email') ?? '');
   const [nextPath] = useState(() => searchParams.get('next'));
+  const [invited] = useState(
+    () => Boolean(invitedEmail) || searchParams.has('invite') || /\/invite\//.test(nextPath ?? ''),
+  );
+  const [fromTool] = useState(() =>
+    invited ? null : importToolById(searchParams.get(FROM_PARAM)),
+  );
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState(invitedEmail);
   const [password, setPassword] = useState('');
@@ -63,7 +82,11 @@ export function SignUpForm({
   useEffect(() => {
     const clean = stripInviteParams(window.location.href);
     if (clean) window.history.replaceState(null, '', clean);
-  }, []);
+    const known = stripUnknownFrom(window.location.href);
+    if (known) window.history.replaceState(null, '', known);
+    // An invited person sets up no brand: a tool kept from an earlier visit goes.
+    if (fromTool || invited) keepFromTool(fromTool);
+  }, [fromTool, invited]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -80,6 +103,7 @@ export function SignUpForm({
     // The ad click kept on this browser (AdClickCapture) goes with the
     // account too, for a confirmation link opened in another browser.
     const adClick = adClickFromCookie(adClickCookieIn(document.cookie));
+    const tool = invited ? null : (fromTool ?? fromToolInCookies(document.cookie));
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -87,6 +111,7 @@ export function SignUpForm({
         data: {
           full_name: fullName,
           ...(adClick ? { [SIGNUP_AD_CLICK_KEY]: adClickCookieValue(adClick) } : {}),
+          ...(tool ? { [SIGNUP_FROM_TOOL_KEY]: tool.id } : {}),
         },
       },
     });
@@ -113,6 +138,14 @@ export function SignUpForm({
 
   return (
     <div className="space-y-5">
+      {fromTool && (
+        <FromToolLine className="rounded-[14px] bg-muted/50">
+          <span className="font-medium text-foreground">
+            {tBring('fromTool', { tool: fromTool.name })}
+          </span>{' '}
+          {tBring('body')}
+        </FromToolLine>
+      )}
       <OAuthButtons next={nextPath} intent="signUp" />
       <OrDivider label={t('or')} />
 
