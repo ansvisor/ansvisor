@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_CHANGE_ALERTS,
+  balanceChangeAlerts,
   isBadNews,
   pickChangeAlerts,
   parseChangeThreshold,
   parseMinAnswers,
   rowFromSettings,
   settingsFromRow,
+  steadiestPlatform,
   validSettings,
   type ChangeAlert,
 } from './change-alerts';
@@ -138,5 +140,78 @@ describe('pickChangeAlerts', () => {
     const day = 86_400_000;
     expect(pickChangeAlerts([base], { a: now - day }, now)).toEqual([]);
     expect(pickChangeAlerts([base], { a: now - 8 * day }, now)).toHaveLength(1);
+  });
+});
+
+describe('balanceChangeAlerts', () => {
+  const at = (id: string, change: number, over: Partial<ChangeAlert> = {}): ChangeAlert => ({
+    id,
+    day: '2026-12-24',
+    platform: 'gemini-web',
+    competitorId: null,
+    competitorName: null,
+    metric: 'visibility',
+    window: '3d',
+    current: 30,
+    baseline: 40,
+    change,
+    currentAnswers: 100,
+    ...over,
+  });
+
+  it('puts the first rise, then the first fall, then the rest in order, and counts each', () => {
+    const { ordered, up, down } = balanceChangeAlerts([
+      at('d1', -20),
+      at('d2', -15),
+      at('u1', 12),
+      at('d3', -11),
+      at('u2', 10),
+    ]);
+    expect(ordered.map((a) => a.id)).toEqual(['u1', 'd1', 'd2', 'd3', 'u2']);
+    expect([up, down]).toEqual([2, 3]);
+  });
+
+  it('reads a rival’s loss as up and its gain as down', () => {
+    const { ordered, up, down } = balanceChangeAlerts([
+      at('gain', 12, { competitorId: 'c1' }),
+      at('loss', -9, { competitorId: 'c1' }),
+    ]);
+    expect(ordered.map((a) => a.id)).toEqual(['loss', 'gain']);
+    expect([up, down]).toEqual([1, 1]);
+  });
+
+  it('keeps the order with one way only', () => {
+    expect(balanceChangeAlerts([at('a', -3), at('b', -2)]).ordered.map((a) => a.id)).toEqual([
+      'a',
+      'b',
+    ]);
+    expect(balanceChangeAlerts([])).toEqual({ ordered: [], up: 0, down: 0 });
+  });
+});
+
+describe('steadiestPlatform', () => {
+  const row = (name: string, visibility: number | null, change: number | null, status = 'ok') => ({
+    name,
+    status,
+    visibility,
+    change,
+  });
+
+  it('picks the smallest move, the higher score on a tie', () => {
+    expect(steadiestPlatform([row('A', 20, 2), row('B', 18, -0.5), row('C', 40, 0.5)])?.name).toBe(
+      'C',
+    );
+  });
+
+  it('skips low samples, no change, a zero score and any move of 5 or more', () => {
+    expect(
+      steadiestPlatform([
+        row('low', 30, 0, 'lowSample'),
+        row('none', 30, null),
+        row('zero', 0, 0),
+        row('moved', 30, 5),
+      ]),
+    ).toBeNull();
+    expect(steadiestPlatform(null)).toBeNull();
   });
 });

@@ -220,3 +220,53 @@ export function pickChangeAlerts(
         Number(a.competitorId !== null) - Number(b.competitorId !== null),
     );
 }
+
+/**
+ * The listed changes split the way Overview tells them (owner, 25 Dec 2026:
+ * showing only falls makes a team think nothing works): good news ("up")
+ * and bad news ("down") counted apart, and the best rise listed first with
+ * the biggest fall right under it, the rest after in `picked`'s order.
+ * `picked` is pickChangeAlerts' list.
+ */
+export function balanceChangeAlerts(picked: readonly ChangeAlert[]): {
+  ordered: ChangeAlert[];
+  up: number;
+  down: number;
+} {
+  const ups = picked.filter((alert) => !isBadNews(alert));
+  const downs = picked.filter((alert) => isBadNews(alert));
+  const lead = [ups[0], downs[0]].filter((alert): alert is ChangeAlert => Boolean(alert));
+  return {
+    ordered: [...lead, ...picked.filter((alert) => !lead.includes(alert))],
+    up: ups.length,
+    down: downs.length,
+  };
+}
+
+/** A platform whose visibility moved less than this held, for the steady line. */
+export const STEADY_MAX_CHANGE = 5;
+
+/**
+ * The platform to name when nothing rose ("Held at 18/100 on ChatGPT"): of
+ * the platforms with enough answers and a visibility above 0, the one whose
+ * visibility moved least on the period (under STEADY_MAX_CHANGE), the higher
+ * score on a tie; null when none held.
+ */
+export function steadiestPlatform<
+  T extends { status: string; visibility: number | null; change: number | null },
+>(rows: readonly T[] | null | undefined): (T & { visibility: number; change: number }) | null {
+  let best: (T & { visibility: number; change: number }) | null = null;
+  for (const row of rows ?? []) {
+    const { visibility, change } = row;
+    if (row.status !== 'ok' || visibility === null || change === null) continue;
+    if (!(visibility >= 1) || !(Math.abs(change) < STEADY_MAX_CHANGE)) continue;
+    if (
+      !best ||
+      Math.abs(change) < Math.abs(best.change) ||
+      (Math.abs(change) === Math.abs(best.change) && visibility > best.visibility)
+    ) {
+      best = row as T & { visibility: number; change: number };
+    }
+  }
+  return best;
+}
