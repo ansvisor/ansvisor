@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import supabaseAdmin from '../../config/supabase.js';
+import { FAQ_REOPEN_DAYS, MAX_OPEN_FAQ_PAGES } from '../../config/faqs.js';
 import { selectInChunks } from '../chunked-in.js';
 import { brandSite } from '../catalog/category-pages.js';
 import { onBrandDomain } from '../audit/host.js';
@@ -25,8 +26,6 @@ import { MAX_ANSWER_CHARS, clip, questionText } from './text.js';
 export const MAX_PAGES = 50;
 /** A page's set in the works, by status. */
 export const WORKING = ['queued', 'measuring', 'review', 'approved', 'ready', 'sending', 'sent'];
-/** Being worked on right now: nothing may change it. */
-export const BUSY = ['queued', 'measuring', 'approved', 'sending'];
 const ACTIVE = [...WORKING, 'failed', 'published'];
 
 const SET_COLUMNS =
@@ -152,53 +151,48 @@ export async function setCounts(brandId, { db = supabaseAdmin } = {}) {
 }
 
 /**
- * Asks for questions for these pages: a new set each, taken by the worker.
- * One being worked on is left as it is, and so is one with questions or
- * answers a person hasn't sent, unless they ask for new ones (`again`). A
- * published FAQ stays, and its pinned questions come along (suggest-run.js).
+ * Asks for questions for these pages: a new set each, taken by the worker. A
+ * page with a set in the works keeps it, its questions never suggested twice,
+ * and one discarded lately gets its questions back. The workspace has
+ * MAX_OPEN_FAQ_PAGES waiting at most, all of these or none (start_faq_sets,
+ * 00709). A published FAQ stays, and its pinned questions come along
+ * (suggest-run.js).
  */
-export async function startSets(
-  brandId,
-  pages,
-  { userId, again = false, db = supabaseAdmin } = {},
-) {
+export async function startSets(brandId, pages, { userId, db = supabaseAdmin } = {}) {
   if (!pages.length || pages.length > MAX_PAGES) {
     throw new FaqsError(400, 'too_many', `Pick 1 to ${MAX_PAGES} pages.`, { limit: MAX_PAGES });
   }
   const rows = await ensurePages(brandId, pages, { userId, db });
-  const pageIds = rows.map((r) => r.id);
-  const { data: before, error } = await db
+  const { data, error } = await db.rpc('start_faq_sets', {
+    p_brand_id: brandId,
+    p_page_ids: rows.map((r) => r.id),
+    p_user_id: userId ?? null,
+    p_limit: MAX_OPEN_FAQ_PAGES,
+    p_reopen_since: new Date(Date.now() - FAQ_REOPEN_DAYS * 86_400_000).toISOString(),
+  });
+  if (error) throw fail('start_faq_sets', error);
+  if (data.full) {
+    throw new FaqsError(409, 'open_limit', 'Too many pages wait for approval already.', {
+      limit: MAX_OPEN_FAQ_PAGES,
+      remaining: Math.max(0, MAX_OPEN_FAQ_PAGES - data.open),
+    });
+  }
+  return { started: data.started, reopened: data.reopened, busy: data.busy };
+}
+
+/** A page's suggested questions put aside: the page can be asked for again. */
+export async function discardSet(brandId, id, { db = supabaseAdmin } = {}) {
+  const { data, error } = await db
     .from('faq_sets')
-    .select('id, page_id, status')
+    .update({ status: 'discarded', updated_at: new Date().toISOString() })
     .eq('brand_id', brandId)
-    .in('page_id', pageIds)
-    .in('status', [...WORKING, 'failed']);
-  if (error) throw fail('faq_sets read', error);
-  const kept = (s) => (again ? BUSY : WORKING).includes(s.status);
-  const busy = new Set((before ?? []).filter(kept).map((s) => s.page_id));
-  const done = (before ?? []).filter((s) => !kept(s)).map((s) => s.id);
-  if (done.length) {
-    const { error: closed } = await db
-      .from('faq_sets')
-      .update({ status: 'discarded', updated_at: new Date().toISOString() })
-      .eq('brand_id', brandId)
-      .in('id', done)
-      .not('status', 'in', `(${BUSY.join(',')})`);
-    if (closed) throw fail('faq_sets close', closed);
+    .eq('id', id)
+    .in('status', ['review', 'failed'])
+    .select('id');
+  if (error) throw fail('faq_sets discard', error);
+  if (!data?.length) {
+    throw new FaqsError(409, 'not_in_review', 'These questions were approved already.');
   }
-  const ids = [];
-  for (const pageId of pageIds.filter((id) => !busy.has(id))) {
-    const { data, error: made } = await db
-      .from('faq_sets')
-      .insert({ brand_id: brandId, page_id: pageId, created_by: userId })
-      .select('id')
-      .maybeSingle();
-    // Someone else asked for the page in the same moment: theirs goes on.
-    if (made?.code === '23505') continue;
-    if (made) throw fail('faq_sets insert', made);
-    ids.push(data.id);
-  }
-  return { started: ids.length, busy: busy.size };
 }
 
 /** A person's own page added to the list. */
@@ -280,7 +274,7 @@ export async function editQuestion(item, value, { db = supabaseAdmin } = {}) {
     throw new FaqsError(400, 'invalid_question', 'A question ends in a question mark.');
   }
   if (question === item.question) return;
-  await updateItem(item.id, { question, sources: [{ type: 'you' }], keyword: null }, db);
+  await updateItem(item.id, { question, sources: [{ type: 'you' }] }, db);
 }
 
 /**
