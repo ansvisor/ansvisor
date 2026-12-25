@@ -1266,7 +1266,12 @@ export default function InsightsPage() {
               <RivalAlerts key={`rival-alerts-${brand.id}`} brandId={brand.id} />
 
               {/* The brand's and its competitors' sharp changes of the week (change alerts, 00691). */}
-              <ChangeAlerts key={`change-alerts-${brand.id}`} brandId={brand.id} />
+              <ChangeAlerts
+                key={`change-alerts-${brand.id}`}
+                brandId={brand.id}
+                platforms={platformRows}
+                rangeLabel={rangePresetPhrase(filters.datePreset, tCommon)}
+              />
 
               {/* What Ansvisor did this month (Plan v3 item 4) and what it earned you
                   (item 5), below the summary strip and above the metric cards; two

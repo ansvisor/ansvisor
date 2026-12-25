@@ -5,20 +5,20 @@
   <img src="web/public/logo_light_gold.svg" alt="Ansvisor" width="72" />
   </picture>
 
-# Ansvisor: open-source AI visibility (AEO & GEO) platform
+<h1>Ansvisor<br /><sub>Open-source AI visibility (AEO &amp; GEO) platform</sub></h1>
 
 For ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants: tracking, analytics, actions, content, site audits, agents and Chat in one place.
 
 <table>
   <tr>
-    <td align="center" width="33%"><b>Track</b><br />every answer that names you or a rival</td>
-    <td align="center" width="33%"><b>Analyze</b><br />why you win or lose, with the sources</td>
-    <td align="center" width="33%"><b>Act</b><br />a ranked list of what to do next</td>
+    <td align="center" valign="top" width="33%"><b>Track</b><br /><sub>answers&nbsp;that&nbsp;name&nbsp;you&nbsp;or&nbsp;rivals</sub></td>
+    <td align="center" valign="top" width="33%"><b>Analyze</b><br /><sub>why&nbsp;you&nbsp;win&nbsp;or&nbsp;lose,&nbsp;with&nbsp;sources</sub></td>
+    <td align="center" valign="top" width="33%"><b>Act</b><br /><sub>a&nbsp;ranked&nbsp;list&nbsp;of&nbsp;what&nbsp;to&nbsp;do&nbsp;next</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><b>Content</b><br />pages written or optimized for AI</td>
-    <td align="center" width="33%"><b>Site audits</b><br />50+ AEO/GEO checks, with the fix</td>
-    <td align="center" width="33%"><b>Agents &amp; Chat</b><br />agents that do the work, Chat that explains why</td>
+    <td align="center" valign="top" width="33%"><b>Content</b><br /><sub>pages&nbsp;written&nbsp;or&nbsp;optimized&nbsp;for&nbsp;AI</sub></td>
+    <td align="center" valign="top" width="33%"><b>Site audits</b><br /><sub>50+&nbsp;AEO/GEO&nbsp;checks,&nbsp;with&nbsp;the&nbsp;fix</sub></td>
+    <td align="center" valign="top" width="33%"><b>Agents &amp; Chat</b><br /><sub>agents&nbsp;and&nbsp;Chat&nbsp;that&nbsp;do&nbsp;the&nbsp;work</sub></td>
   </tr>
 </table>
 

@@ -264,7 +264,7 @@ import { PlatformFilter } from './_platform-filter';
 import { AddColumnButton, ColumnsPanel } from './_columns-panel';
 import { FilterChips, type FilterChip } from './_filter-chips';
 import { VisibilityChange } from './_visibility-change';
-import { PlanLimitButtons } from './_plan-limit-buttons';
+import { PlanLimitButtons, PlanUpgradeButton } from './_plan-limit-buttons';
 import { PromptLimitDialog } from './_prompt-limit-dialog';
 import { ImprovingLink, useImprovingPrompts } from './_improving-link';
 import { WaitingBanner, oldestWaiting } from './_waiting-banner';
@@ -2595,6 +2595,11 @@ export default function PromptsPage() {
                         size="sm"
                       />
                     ) : null
+                  }
+                  upgradeAction={
+                    locationQuota
+                      ? (label) => <PlanUpgradeButton planId={locationQuota.planId} label={label} />
+                      : undefined
                   }
                 />
               </>

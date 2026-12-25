@@ -49,7 +49,7 @@ beforeEach(() => {
 });
 
 describe('readChanges', () => {
-  it("reads the brand's changes of the period, within its workspace, the biggest three first", async () => {
+  it("reads the brand's changes of the period, within its workspace, the best rise and biggest fall first", async () => {
     db.alerts = [
       row({ change: '-4' }),
       row({ competitor_id: 'c1', change: '11.4' }),
@@ -76,13 +76,13 @@ describe('readChanges', () => {
       ],
     ]);
     expect(changes.total).toBe(4);
-    // Same size: the brand's own before the competitor's.
+    // The best rise, then the biggest fall; same size: the brand's own first.
     expect(changes.top.map((c) => [c.competitorId, c.change])).toEqual([
+      [null, 7],
       [null, -11.4],
       ['c1', 11.4],
-      [null, 7],
     ]);
-    expect(changes.top[0]).toMatchObject({ window: '3d', current: 29.8, baseline: 41.2 });
+    expect(changes.top[1]).toMatchObject({ window: '3d', current: 29.8, baseline: 41.2 });
     expect(changes.competitors.get('c1')).toBe('Peec AI');
   });
 

@@ -5953,6 +5953,12 @@
       "title": "Prompt Suggestions and Track All",
       "route": "/dashboard/prompts/suggestions",
       "keywords": [
+        "locked suggestions",
+        "0 left on your plan",
+        "plan limit reached",
+        "more questions your buyers ask",
+        "upgrade to see suggestions",
+        "not now",
         "track on",
         "pick platforms for suggestions",
         "add all platforms",
@@ -6042,7 +6048,7 @@
         "chatgpt web searches as prompts"
       ],
       "plan": "all",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -6154,7 +6160,11 @@
         },
         {
           "heading": "When your plan's prompts are full",
-          "text": "When your plan's prompt locations run out, **Track All** and **+** still add: the suggestions past the limit become prompts **Waiting · plan full**, kept but not tracked. With none left, hovering **+** says so before you click. An amber note above the list says how many were added and how many wait.\n\nA waiting prompt never starts by itself. **Go to Tracked Prompts** opens the list, where admins and managers can **Make room**, or raise the limit: Starter upgrades, Growth adds more tracking, and Enterprise asks us."
+          "text": "When **Track All** reaches your plan's limit, the suggestions past it become prompts **Waiting · plan full**, kept but not tracked. An amber note above the list says how many were added and how many wait.\n\nA waiting prompt never starts by itself. **Go to Tracked Prompts** opens the list, where admins and managers can **Make room**, or raise the limit: Starter upgrades, Growth adds more tracking, and Enterprise asks us."
+        },
+        {
+          "heading": "Locked suggestions at your plan's limit",
+          "text": "Once you track every prompt your plan allows, the card's title line says **0 left on your plan** in amber. The first 3 suggestions stay readable, with a lock in place of **+**: hover it to see that you can remove a tracked prompt or upgrade to track it. **Track All** is hidden.\n\nThe other suggestions are locked: their text is hidden and only their funnel stage shows. A card over them says how many more questions your buyers ask AI, with figures from your own data: how many are **Choose · BOFU**, the Google searches a month behind them, and how many name one of your competitors. **Upgrade** takes you to the next step for your plan. **Not now** folds the card to one line for 7 days. **Export CSV** then holds only the readable suggestions.\n\nRead-only workspaces don't show this."
         },
         {
           "heading": "How AI suggestions are written",
@@ -6708,7 +6718,7 @@
         "stop the emails"
       ],
       "plan": "all",
-      "updated": "2026-12-21",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -6720,7 +6730,7 @@
         },
         {
           "heading": "Choose who else gets it",
-          "text": "Admins can add people outside the workspace, such as a client, under **Send to people outside the workspace**: each brand has a list of addresses, separated by commas, and how often its pulse comes. Each address is checked when you save; invalid ones are listed under the field. Up to 50 addresses are stored. A teammate who hasn't saved their own choices gets the pulse as before: every teammate while the list is empty, else only those on it. The brand's frequency there also sets its webhook and Slack post; **Off** stops both."
+          "text": "Admins can add people outside the workspace, such as a client, under **Send to people outside the workspace**: each brand has a list of addresses, separated by commas, and how often its pulse comes. Each address is checked when you save; invalid ones are listed under the field. Up to 50 addresses are stored. Since 25 December 2026, a teammate who hasn't saved their own choices gets no pulse: each turns it on in **Settings › Notifications**. The list reaches only people outside the workspace. The brand's frequency there also sets its webhook and Slack post; **Off** stops both."
         },
         {
           "heading": "AI Traffic weekly digest",
@@ -7664,6 +7674,10 @@
       "route": "/dashboard/settings/notifications",
       "keywords": [
         "notifications",
+        "pick the e-mails you want",
+        "e-mails start off",
+        "stopped getting e-mails",
+        "no more weekly e-mail",
         "sharp changes in the summary",
         "lost this week e-mail",
         "e-mails",
@@ -7703,7 +7717,7 @@
         "who gets the pulse"
       ],
       "plan": "all",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -7711,19 +7725,23 @@
         },
         {
           "heading": "Pick your e-mails",
-          "text": "The e-mails are grouped: **Brand Visibility** (the Daily Pulse, the Monthly summary, the Visibility score alert and Change alerts), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content**, **Free trial** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it.\n\nUntil you save for the first time, the page shows the e-mails you get today, so nothing changes by itself.\n\n**Billing and security** e-mails are always sent."
+          "text": "The e-mails are grouped: **Brand Visibility** (the Daily Pulse, the Monthly summary, the Visibility score alert and Change alerts), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content**, **Free trial** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it."
+        },
+        {
+          "heading": "Your e-mails start off",
+          "text": "Until you save your own choices, every optional e-mail is **Off**, except **AI usage** and **Trial tips**: you turn on only what you want. A card at the top of the dashboard, **Pick the e-mails you want**, brings you here; its **X** hides it. Once you save, your choices win.\n\n**Since 25 December 2026** this is true for everyone, existing teammates included: if you never saved here, e-mails such as the Daily Pulse, the weekly summary and the Monthly summary have stopped. Turn them back on here and press **Save changes**. Choices you saved before are kept.\n\n**Billing and security** e-mails are always sent."
         },
         {
           "heading": "Critical actions and drafts in review",
-          "text": "**A new Critical action** tells you when an Action Center action reaches Critical priority: **Right away**, one e-mail per action within about ten minutes, or **Daily summary**, one e-mail a day per brand with the day's new ones. It names the action by its code, such as AC-12, and links to it. It's **Off** until you pick it.\n\n**Drafts waiting for your review** lists a brand's Content drafts in review, up to ten, with a link to **Library › In review**. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**, the choice everyone starts with. Nothing comes when no draft waits.\n\nEach e-mail comes once, only for brands you can open."
+          "text": "**A new Critical action** tells you when an Action Center action reaches Critical priority: **Right away**, one e-mail per action within about ten minutes, or **Daily summary**, one e-mail a day per brand with the day's new ones. It names the action by its code, such as AC-12, and links to it. It's **Off** until you pick it.\n\n**Drafts waiting for your review** lists a brand's Content drafts in review, up to ten, with a link to **Library › In review**. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**. It's **Off** until you pick it. Nothing comes when no draft waits.\n\nEach e-mail comes once, only for brands you can open."
         },
         {
           "heading": "Due actions and the weekly summary",
-          "text": "**Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**, the choice everyone starts with. Nothing comes when nothing is due.\n\n**Weekly action summary** comes on Mondays in your weekly summary: how many actions were completed in the last seven days, how many are open, and the next three by priority. When a change you shipped was first proven that week (**Improved** with Medium or High confidence), it names the one with the largest lift, with a link to its proof. Everyone starts with it on; set it to **Off** to stop it."
+          "text": "**Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**. It's **Off** until you pick it. Nothing comes when nothing is due.\n\n**Weekly action summary** comes on Mondays in your weekly summary: how many actions were completed in the last seven days, how many are open, and the next three by priority. When a change you shipped was first proven that week (**Improved** with Medium or High confidence), it names the one with the largest lift, with a link to its proof. It's **Off** until you turn it on."
         },
         {
           "heading": "One weekly summary on Mondays",
-          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score and its change, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the week's biggest **Change alerts**. The Daily Pulse starts at **Weekly**.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nParts and brands with nothing to say are left out; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
+          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score and its change, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the week's biggest **Change alerts**. Set the Daily Pulse to **Weekly** to get it here.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nParts and brands with nothing to say are left out; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
         },
         {
           "heading": "Reports for paying workspaces",
@@ -7731,7 +7749,7 @@
         },
         {
           "heading": "The monthly summary",
-          "text": "On the 1st of each month, from 09:00 in the brand's tracking time zone, the **Monthly summary** brings one brand's last month on one screen, against the month before. Its title says the outcome plainly. Then:\n\n- **Tiles**: the Visibility score, the place among rivals, AI visits (**Connect** when none is set up) and AI revenue from the Revenue ledger.\n- **What moved it**: the changes proven that month, with their lift against similar prompts, and the changes shipped, by your team or automatically.\n- **Rivals**: whom you passed and who passed you that month.\n- **Next goal**: the competitor just above you and the points to go; at #1, the closest behind.\n- **Sharp changes**: the month's three biggest Change alerts, the rest counted.\n\nEvery figure is measured. It's **On** for Admins and **Off** for others until they choose, per brand. Paying workspaces only. A month without tracking results sends nothing."
+          "text": "On the 1st of each month, from 09:00 in the brand's tracking time zone, the **Monthly summary** brings one brand's last month on one screen, against the month before. Its title says the outcome plainly. Then:\n\n- **Tiles**: the Visibility score, the place among rivals, AI visits (**Connect** when none is set up) and AI revenue from the Revenue ledger.\n- **What moved it**: the changes proven that month, with their lift against similar prompts, and the changes shipped, by your team or automatically.\n- **Rivals**: whom you passed and who passed you that month.\n- **Next goal**: the competitor just above you and the points to go; at #1, the closest behind.\n- **Sharp changes**: the month's three biggest Change alerts, the rest counted.\n\nEvery figure is measured. It's **Off** until you turn it on, per brand. Paying workspaces only. A month without tracking results sends nothing."
         },
         {
           "heading": "What AI visitors brought",
@@ -7775,7 +7793,7 @@
         },
         {
           "heading": "Teammates who haven't chosen yet",
-          "text": "A teammate who hasn't saved their own choices gets a brand's e-mails as set there: every teammate while the brand's list is empty, else only those on it. **Only when notable**, a brand's starting frequency, comes as **Weekly** in the weekly summary; **Daily** still comes every day. The brand's frequency also sets its Slack channel and webhooks."
+          "text": "A teammate who hasn't saved their own choices gets no optional e-mail, whatever a brand's list says: the list now reaches only people outside the workspace. Each teammate turns on what they want here. The brand's frequency still sets its Slack channel and webhooks."
         }
       ]
     },

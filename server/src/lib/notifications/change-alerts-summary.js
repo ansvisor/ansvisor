@@ -1,25 +1,20 @@
 import supabaseAdmin from '../../config/supabase.js';
-import { SUMMARY_ITEMS } from './change-alerts-email.js';
+import { SUMMARY_ITEMS, balanceChanges } from './change-alerts-email.js';
 
 /**
  * Change alerts (00691) in the weekly and monthly summaries, the read (the
  * lines are change-alerts-email.js's changeLines): the brand's and
- * its competitors' sharp changes found over the period, the biggest few each
- * on its own line, worded as the change alerts e-mail words them, and the
+ * its competitors' sharp changes found over the period, the best rise and the
+ * biggest fall first, then the biggest, each on its own line, worded as the change alerts e-mail words them, and the
  * rest counted. They state the change; they suggest no action.
  */
 
 /** A database without 00691 yet: no changes. */
 const MISSING = new Set(['42P01', 'PGRST205']);
 
-/** Biggest first; the brand's own before a competitor's of the same size. */
-const byWeight = (a, b) =>
-  Math.abs(b.change) - Math.abs(a.change) ||
-  Number(a.competitorId !== null) - Number(b.competitorId !== null);
-
 /**
  * The brand's changes found from `from` to `to` (days, both included):
- * how many, the biggest SUMMARY_ITEMS, and the competitors' names. Changes
+ * how many, the first SUMMARY_ITEMS (balanceChanges' order), and the competitors' names. Changes
  * of a competitor no longer tracked are left out. Null with none.
  *
  * @returns {Promise<{ total: number, top: object[], competitors: Map<string, string> } | null>}
@@ -67,7 +62,8 @@ export async function readChanges({ brandId, organizationId, from, to }) {
   if (changes.length === 0) return null;
   return {
     total: changes.length,
-    top: [...changes].sort(byWeight).slice(0, SUMMARY_ITEMS),
+    // The best rise, then the biggest fall, as Overview and the e-mail list them.
+    top: balanceChanges(changes).ordered.slice(0, SUMMARY_ITEMS),
     competitors,
   };
 }

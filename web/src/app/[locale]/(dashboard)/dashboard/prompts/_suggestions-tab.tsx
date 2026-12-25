@@ -38,6 +38,7 @@ export function SuggestionsTab({
   onAccepted,
   onAddTopic,
   limitActions,
+  upgradeAction,
   onCountChange,
   exportRef,
 }: {
@@ -46,6 +47,8 @@ export function SuggestionsTab({
   /** "Add a topic" on a brand without one: the page's Topics tab, with Add Topic open. */
   onAddTopic?: () => void;
   limitActions?: React.ReactNode;
+  /** The locked preview's Upgrade at the plan's prompt limit (#3810), given its label. */
+  upgradeAction?: (label: string) => React.ReactNode;
   /** The open suggestions, counted: the count beside the page's Suggestions tab. */
   onCountChange?: (count: number) => void;
   /** Set to read the list's export (Export CSV), with its filters, while the list is open. */
@@ -116,6 +119,7 @@ export function SuggestionsTab({
         onAddTopic={onAddTopic}
         sourceStates={states ?? null}
         limitActions={limitActions}
+        upgradeAction={upgradeAction}
         exportRef={exportRef}
         onCountChange={(count) => {
           setListRead(brandId);

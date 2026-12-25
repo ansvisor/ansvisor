@@ -372,6 +372,11 @@
     "resume": "トラッキングを再開",
     "askAdmin": "再開するには、ワークスペースの管理者にお問い合わせください。"
   },
+  "pickEmails": {
+    "text": "受け取りたいメールを選んでください。最初はすべてオフです。",
+    "open": "メールを選ぶ",
+    "dismiss": "閉じる"
+  },
   "brandFreshness": {
     "rangeChip": "最終データ: {date}"
   },
@@ -12969,6 +12974,7 @@
       "infoLabel": "急な変化について",
       "info": "ブランドの最後の実行後に1日1回確認します。AIプラットフォームごとに個別に比較するため、1日だけの異常値がここに表示されることはありません。変化は7日間表示されます。しきい値は 設定 › 通知 で設定します。",
       "settings": "アラート設定",
+      "counts": "<rise>上昇 {up}</rise> · <fall>下落 {down}</fall>",
       "metrics": {
         "visibility": "可視性",
         "share_of_voice": "シェア・オブ・ボイス",
@@ -12988,10 +12994,17 @@
       "rivalDown": "{platform}の{name}：{metric}が{current}（{baseline}から低下）",
       "detail": "{window}とその前の28日間の比較 · {answers}件の回答",
       "rivalDetail": "{window}とその前の28日間の比較 · {answers}件の回答",
+      "steady": "{platform} で {value}/100 を維持",
+      "steadyDetail": "最も安定したプラットフォーム · {range}",
       "answers": "回答を見る",
       "compare": "比較",
+      "why": "理由を見る",
+      "whyQuestion": "{platform} で自社の{metric}が変わったのはなぜ? {window}は {current}、その前の28日間は {baseline}。回答と、その位置を取った競合を見せて。",
+      "whyRivalQuestion": "{platform} で {name} の{metric}が上がったのはなぜ? {window}は {current}、以前は {baseline}。彼らが自社の位置を取った回答を見せて。",
       "close": "この変化を1週間非表示",
-      "more": "さらに{count}件表示",
+      "moreBoth": "さらに上昇 {up} 件 · 下落 {down} 件を表示",
+      "moreUp": "さらに上昇 {count} 件を表示",
+      "moreDown": "さらに下落 {count} 件を表示",
       "fewer": "表示を減らす",
       "closeAll": "すべて1週間非表示"
     },
@@ -19102,8 +19115,8 @@
     "firstResults": {
       "line": "最初の結果が出ました:{answers} 件の回答のうち {mentioned} 件に登場しています。",
       "rival": "{name} が {count} 件のプロンプトであなたより上位です。",
-      "show": "{count, plural, other {この # 件のプロンプトを表示}}",
-      "showing": "{name} が上位の {count} 件のプロンプトを表示中。",
+      "show": "{count, plural, other {この # 件のPromptを表示}}",
+      "showing": "{name} が上位の {count} 件のPromptを表示中。",
       "showAll": "すべて表示",
       "info": "トラッキング最初の数日間の回答をもとに数えています。AI が競合を挙げてあなたを挙げない場合、または競合をあなたより上位に挙げた場合、そのプロンプトでは競合が上位です。列を選ぶまでは、最も遅れているプロンプトを先に表示します。",
       "leader": "{name} #{position}",
@@ -19392,11 +19405,24 @@
       "addAllTitle": "下に表示されているすべての提案の追跡を開始します",
       "addAllDone": "{count, plural, other {# 件の Prompt を追跡リストに追加しました}}",
       "addAllDuplicates": "{count, plural, other {#件はすでに追跡中のため、リストに残ります}}",
-      "addAllProgress": "{count, plural, other {#件のプロンプトを追加中…}}",
+      "addAllProgress": "{count, plural, other {#件のPromptを追加中…}}",
       "addAllProgressHint": "ページを離れても続行されます。",
       "addAllHandled": "これらの提案は既に追加されているか、非表示になっています",
       "addAllFailed": "提案を追加できませんでした",
       "addOne": "追跡中のPromptに追加",
+      "locked": {
+        "title": "{count, plural, other {購入検討者がAIに尋ねている質問があと#件}}",
+        "body": "プランで追跡できる{max, number}件のPromptをすべて追跡中です。これらの提案はあなた自身のデータから作られ、まだどれも追跡されていません。",
+        "statBofu": "選定 · BOFU、購入に最も近い",
+        "statDemand": "その背後にある月間Google検索数",
+        "statRival": "競合他社の名前を含む",
+        "notNow": "今はしない",
+        "upgrade": "アップグレード",
+        "show": "表示",
+        "lockTip": "このプランで追跡できるのは{max, number}件です。1件削除するか、アップグレードして追跡してください。",
+        "tracked": "{max, number}件を追跡中",
+        "noneLeft": "プランの残り0件"
+      },
       "addOneDone": "Promptを追跡リストに追加しました",
       "addOneFailed": "Promptを追加できませんでした",
       "openTracked": "追跡中Promptsへ移動",
@@ -19503,7 +19529,7 @@
           "groupSize": "{count, plural, other {# 件のキーワード}}",
           "moreKeywords": "他 {count} 件",
           "covers": "対象: {keywords}",
-          "picked": "{count, plural, other {# 件のプロンプトを選択中}}",
+          "picked": "{count, plural, other {# 件のPromptを選択中}}",
           "pickAll": "すべて選択",
           "pickNone": "クリア",
           "track": "追跡"
@@ -19966,7 +19992,7 @@
       "alreadyAnswered": "これらのPromptにはすでに回答があります。",
       "bulkSome": "今すぐ{count}件を追跡",
       "bulkTitle": "{count, plural, other {まだ回答のない選択した#件のPromptの追跡を開始}}",
-      "resumedTracking": "{count, plural, other {再開しました：#件のプロンプトを今すぐトラッキング中}}",
+      "resumedTracking": "{count, plural, other {再開しました：#件のPromptを今すぐトラッキング中}}",
       "resumedLater": "{count, plural, other {再開しました。次回の日次実行でトラッキングされます。}}",
       "resumedAnswered": "{count, plural, other {再開しました。今日の回答はすでにあります。}}"
     },
@@ -20615,7 +20641,7 @@
       "platformsAnswered": "{count, plural, other {#個のプラットフォーム}}が回答しました"
     },
     "platformConfirm": {
-      "title": "{count, plural, other {#件のプロンプトをこれらのプラットフォームで追跡しますか？}}",
+      "title": "{count, plural, other {#件のPromptをこれらのプラットフォームで追跡しますか？}}",
       "body": "プランに含まれるすべてのプラットフォームが選択されています。不要なものは×で外してください。",
       "cancel": "キャンセル",
       "confirm": "{count, plural, other {#件を追跡}}"
@@ -20723,7 +20749,7 @@
       }
     },
     "board": {
-      "firstShown": "{total} 件中、最初の {shown} 件のプロンプトを表示しています。残りを表示するには、検索またはフィルターで絞り込んでください。",
+      "firstShown": "{total} 件中、最初の {shown} 件のPromptを表示しています。残りを表示するには、検索またはフィルターで絞り込んでください。",
       "layout": "ボード",
       "label": "作業ステータス別のPrompt",
       "columns": {
@@ -20996,9 +21022,9 @@
       "emptyTitle": "Promptはまだありません",
       "emptyBody": "ブランドにPromptを追加して、AIでの可視性の追跡を始めましょう。",
       "selectPage": "このページのすべてのPromptを選択",
-      "pageSelected": "{count, plural, other {このページの#件のプロンプトをすべて選択しました。}}",
+      "pageSelected": "{count, plural, other {このページの#件のPromptをすべて選択しました。}}",
       "selectAllMatching": "条件に合う{count, number}件をすべて選択",
-      "allMatchingSelected": "条件に合う{count, number}件のプロンプトをすべて選択しました。",
+      "allMatchingSelected": "条件に合う{count, number}件のPromptをすべて選択しました。",
       "clearSelection": "選択を解除",
       "actions": "操作",
       "citedTitle": "{total}件のターゲットURLのうち{cited}件がAI回答で引用",
@@ -29539,10 +29565,10 @@
       "title": "新しいピッチプロジェクト",
       "subtitle": "契約前に、AI プラットフォームが見込み客についてどう語っているかを見せましょう。まず基本情報を入力してください。",
       "infoTitle": "{days} 日間実行され、プランのブランドやプロンプトは使いません。",
-      "infoBody": "1 つのロケーションで最大 {prompts} 件のプロンプトを、プランのプラットフォームで毎日質問します。レポートリンクで見込み客と共有し、すべてを残すにはブランドに変換してください。変換しない場合、{days} 日後に停止し、その {grace} 日後に削除されます。",
+      "infoBody": "1 つのロケーションで最大 {prompts} 件のPromptを、プランのプラットフォームで毎日質問します。レポートリンクで見込み客と共有し、すべてを残すにはブランドに変換してください。変換しない場合、{days} 日後に停止し、その {grace} 日後に削除されます。",
       "brandName": "見込み客のブランド名",
       "room": "実行中のピッチプロジェクト {running}/{atOnce} · 今月開始 {started}/{perMonth}",
-      "promptsNote": "ピッチプロジェクトは独自に最大 {count} 件のプロンプトを追跡します。プランのプロンプトは使いません。"
+      "promptsNote": "ピッチプロジェクトは独自に最大 {count} 件のPromptを追跡します。プランのプロンプトは使いません。"
     },
     "refused": {
       "not_offered": "ご利用のプランにはピッチプロジェクトが含まれていません。",
