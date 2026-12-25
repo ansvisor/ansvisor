@@ -1,6 +1,6 @@
 ---
 title: Check a site's agent readiness for free
-route: /tools/agent-readiness
+route: /dashboard/audit
 keywords: [agent readiness, free check, ready for AI agents, readiness level]
 synonyms: [free audit, check without an account, is my site ready]
 plan: all
@@ -12,7 +12,7 @@ approved: false
 sources: [help/site-audit/read-an-audit-report.md]
 ---
 
-**Is your site ready for AI agents?** is a free page anyone can use without an account. Enter a domain and press **Check** to see the site's agent readiness level and the first three things to fix.
+**Is your site ready for AI agents?** is a free page anyone can use without an account, at app.ansvisor.com/tools/agent-readiness. Enter a domain and press **Check** to see the site's agent readiness level and the first three things to fix.
 
 ## What it reads
 

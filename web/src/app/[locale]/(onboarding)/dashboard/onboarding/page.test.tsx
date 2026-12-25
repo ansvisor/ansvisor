@@ -1974,6 +1974,8 @@ describe('setup after purchase', () => {
     act(() => root.unmount());
     root = createRoot(container);
     db.ownBrand = true;
+    db.orgBrandCount = 1;
+    db.promptSets = [{ id: 's1' }];
     await render();
     expect(checkedSite()).toBeNull();
   });
