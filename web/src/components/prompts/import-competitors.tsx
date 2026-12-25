@@ -35,7 +35,7 @@ export function ImportCompetitors({
         {t('title')}
         <InfoTip label={t('title')} text={t('tip')} />
       </p>
-      <ul className="max-h-48 divide-y overflow-y-auto rounded-md border">
+      <ul className="max-h-48 divide-y overflow-y-auto rounded-lg border border-foreground/20 bg-card shadow-xs">
         {competitors.map((competitor) => {
           const tracked = isTracked(competitor);
           return (

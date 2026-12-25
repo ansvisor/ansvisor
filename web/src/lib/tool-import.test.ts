@@ -1,7 +1,7 @@
+import { IMPORT_TOOLS } from '@/lib/import-tools';
 import { describe, expect, it } from 'vitest';
 import { parseCsv, previewRows, waitingRowsOf } from '@/lib/prompt-import';
 import {
-  IMPORT_TOOLS,
   OTHER_TOOL,
   TOOL_PRESETS,
   competitorSite,

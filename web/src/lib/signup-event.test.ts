@@ -45,8 +45,13 @@ const refused = (status: number) => ({ result: 'refused', reason: `refused:${sta
 /** May have been taken: a call that threw (its name), or a 5xx (its status). */
 const unknown = (what: string | number) => ({ result: 'unknown', reason: `unknown:${what}` });
 
-const { MAX_TRIES, OAUTH_CALLBACK_SENT_UNTIL, SIGNUP_EVENT_SINCE, sendSignupEventOnce } =
-  await import('./signup-event');
+const {
+  MAX_TRIES,
+  OAUTH_CALLBACK_SENT_UNTIL,
+  SIGNUP_EVENT_SINCE,
+  sendSignupEventOnce,
+  signupAttributionFrom,
+} = await import('./signup-event');
 
 const NOW = '2026-11-16T10:00:00Z';
 const AT = '2026-11-16T10:00:00.000Z';
@@ -224,6 +229,41 @@ describe('sendSignupEventOnce', () => {
       );
       await runLater();
       expect(meta().ad_click).toEqual({ gclid: 'Cj0_abc', src: 'google' });
+    });
+  });
+
+  describe('the tool whose compare page they came from (#3842)', () => {
+    it("keeps this browser's, else the e-mail sign-up's, and sends it as from_tool", async () => {
+      sendSignupEventOnce(signUp(), { adClick: null, gaClientId: null, fromTool: 'otterly' });
+      await runLater();
+      expect(meta().from_tool).toBe('otterly');
+      expect(capturePostHog).toHaveBeenCalledWith('signed_up', 'u1', {
+        source: 'email',
+        from_tool: 'otterly',
+      });
+      sendSignupEventOnce(signUp({ id: 'u2', user_metadata: { signup_from_tool: 'peec-ai' } }));
+      await runLater();
+      expect(meta().from_tool).toBe('peec-ai');
+    });
+
+    it('stores and sends nothing for a value that names no tool', async () => {
+      const long = 'x'.repeat(50_000);
+      sendSignupEventOnce(signUp({ user_metadata: { signup_from_tool: long } }), {
+        adClick: null,
+        gaClientId: null,
+        fromTool: 'https://evil.example',
+      });
+      await runLater();
+      expect(meta().from_tool).toBeUndefined();
+      expect(capturePostHog).toHaveBeenCalledWith('signed_up', 'u1', { source: 'email' });
+    });
+
+    it('is read from the cookie only when it names a tool', () => {
+      const jar = (value: string) => ({
+        get: (name: string) => (name === 'ans_from_tool' ? { value } : undefined),
+      });
+      expect(signupAttributionFrom(jar('surfer')).fromTool).toBe('surfer');
+      expect(signupAttributionFrom(jar('evil')).fromTool).toBeNull();
     });
   });
 

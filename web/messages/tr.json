@@ -880,7 +880,14 @@
       "description": "Bugün kullandığınız araçtan. Kaydedilmeden önce her şeyi kontrol edersiniz.",
       "upload": "Yükle",
       "noTopic": "İçe aktarılanlar",
-      "added": "Kuruluma eklendi: {prompts, plural, other {#}} Prompt, {competitors, plural, other {#}} rakip."
+      "added": "Kuruluma eklendi: {prompts, plural, other {#}} Prompt, {competitors, plural, other {#}} rakip.",
+      "fromTool": "{tool} kullanıcısı mısınız?",
+      "brandFirst": "<b>Önce markanız,</b> sonra {tool} aracındaki Prompt'larınız.",
+      "stepTitle": "{tool} aracındaki Prompt'larınızı getirin",
+      "stepIntro": "Oradan dışa aktardığınız CSV veya Excel dosyasını yükleyin. Her şeyi sonraki adımlarda kontrol edersiniz.",
+      "skip": "Atla",
+      "notSaved": "Siz devam edene kadar hiçbir şey kaydedilmez",
+      "fromFile": "Dosyanızdan <b>{count}</b> Prompt"
     }
   },
   "planOffer": {

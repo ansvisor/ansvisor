@@ -880,7 +880,14 @@
       "description": "現在お使いのツールから取り込みます。保存前にすべて確認できます。",
       "upload": "アップロード",
       "noTopic": "インポート済み",
-      "added": "セットアップに追加しました:Prompt {prompts, plural, other {#}} 件、競合 {competitors, plural, other {#}} 件。"
+      "added": "セットアップに追加しました:Prompt {prompts, plural, other {#}} 件、競合 {competitors, plural, other {#}} 件。",
+      "fromTool": "{tool} からの移行ですか?",
+      "brandFirst": "<b>まずブランドを設定し、</b>次に {tool} の Prompt を取り込みます。",
+      "stepTitle": "{tool} の Prompt を取り込む",
+      "stepIntro": "元のツールから書き出した CSV または Excel ファイルをアップロードしてください。次のステップですべて確認できます。",
+      "skip": "スキップ",
+      "notSaved": "続行するまで何も保存されません",
+      "fromFile": "ファイルから <b>{count}</b> 件の Prompt"
     }
   },
   "planOffer": {

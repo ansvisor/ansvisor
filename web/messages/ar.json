@@ -880,7 +880,14 @@
       "description": "من الأداة التي تستخدمها اليوم. تراجع كل شيء قبل حفظه.",
       "upload": "رفع",
       "noTopic": "مستوردة",
-      "added": "أُضيف إلى الإعداد. الـ Prompts: {prompts, plural, other {#}}، المنافسون: {competitors, plural, other {#}}."
+      "added": "أُضيف إلى الإعداد. الـ Prompts: {prompts, plural, other {#}}، المنافسون: {competitors, plural, other {#}}.",
+      "fromTool": "هل تنتقل من {tool}؟",
+      "brandFirst": "<b>علامتك التجارية أولاً،</b> ثم الـ Prompts الخاصة بك من {tool}.",
+      "stepTitle": "انقل الـ Prompts الخاصة بك من {tool}",
+      "stepIntro": "ارفع ملف CSV أو Excel الذي تصدّره من هناك. تراجع كل شيء في الخطوات التالية.",
+      "skip": "تخطي",
+      "notSaved": "لا يُحفظ أي شيء حتى تتابع",
+      "fromFile": "<b>{count}</b> Prompt من ملفك"
     }
   },
   "planOffer": {

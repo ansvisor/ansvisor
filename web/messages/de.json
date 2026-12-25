@@ -880,7 +880,14 @@
       "description": "Aus dem Tool, das Sie heute nutzen. Sie prüfen alles, bevor es gespeichert wird.",
       "upload": "Hochladen",
       "noTopic": "Importiert",
-      "added": "Zur Einrichtung hinzugefügt: {prompts, plural, one {# Prompt} other {# Prompts}}, {competitors, plural, other {#}} Mitbewerber."
+      "added": "Zur Einrichtung hinzugefügt: {prompts, plural, one {# Prompt} other {# Prompts}}, {competitors, plural, other {#}} Mitbewerber.",
+      "fromTool": "Kommen Sie von {tool}?",
+      "brandFirst": "<b>Zuerst Ihre Marke,</b> dann Ihre Prompts aus {tool}.",
+      "stepTitle": "Prompts aus {tool} mitbringen",
+      "stepIntro": "Laden Sie die dort exportierte CSV- oder Excel-Datei hoch. Sie prüfen alles in den nächsten Schritten.",
+      "skip": "Überspringen",
+      "notSaved": "Gespeichert wird erst, wenn Sie fortfahren",
+      "fromFile": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} aus Ihrer Datei"
     }
   },
   "planOffer": {

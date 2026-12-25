@@ -880,7 +880,14 @@
       "description": "Uit de tool die je nu gebruikt. Je controleert alles voordat het wordt opgeslagen.",
       "upload": "Uploaden",
       "noTopic": "Geïmporteerd",
-      "added": "Toegevoegd aan de configuratie: {prompts, plural, one {# Prompt} other {# Prompts}}, {competitors, plural, one {# concurrent} other {# concurrenten}}."
+      "added": "Toegevoegd aan de configuratie: {prompts, plural, one {# Prompt} other {# Prompts}}, {competitors, plural, one {# concurrent} other {# concurrenten}}.",
+      "fromTool": "Kom je van {tool}?",
+      "brandFirst": "<b>Eerst je merk,</b> daarna je Prompts uit {tool}.",
+      "stepTitle": "Neem je Prompts uit {tool} mee",
+      "stepIntro": "Upload het CSV- of Excel-bestand dat je daar exporteert. Je controleert alles in de volgende stappen.",
+      "skip": "Overslaan",
+      "notSaved": "Er wordt niets opgeslagen totdat je doorgaat",
+      "fromFile": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} uit je bestand"
     }
   },
   "planOffer": {

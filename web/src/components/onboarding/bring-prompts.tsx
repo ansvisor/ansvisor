@@ -24,6 +24,7 @@ export function BringPrompts({
   existingTexts,
   region,
   room,
+  initialTool,
   onBring,
 }: {
   brandId: string;
@@ -33,6 +34,8 @@ export function BringPrompts({
   region: string;
   /** The plan's prompt locations and how many are taken; null when unknown. */
   room: { maxPrompts: number; used: number } | null;
+  /** The tool they came from (lib/signup-from.ts), picked to start with. */
+  initialTool?: string;
   onBring: (collected: CollectedImport) => void;
 }) {
   const t = useTranslations('onboarding.bring');
@@ -68,6 +71,7 @@ export function BringPrompts({
             limitActions={null}
             onImported={() => {}}
             onDone={() => setOpen(false)}
+            initialTool={initialTool}
             onCollect={(collected) => {
               onBring(collected);
               setOpen(false);

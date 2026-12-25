@@ -44,6 +44,10 @@ import {
   type CompetitorChoice,
 } from '@/lib/competitor-list';
 import { BringPrompts } from '@/components/onboarding/bring-prompts';
+import { BringStep } from '@/components/onboarding/bring-step';
+import { FromToolLine } from '@/components/onboarding/from-tool-line';
+import { fromToolOf, importSkipped, rememberImportSkipped } from '@/lib/signup-from';
+import type { ImportTool } from '@/lib/import-tools';
 import { bringPrompts, waitingPicks } from '@/lib/onboarding/brought-prompts';
 import type { CollectedImport } from '@/components/prompts/bulk-import-prompts';
 import { regionLabel } from '@/lib/region';
@@ -258,6 +262,10 @@ export default function OnboardingPage() {
   // Step 3
   const [suggestedTopics, setSuggestedTopics] = useState<string[]>([]);
   const [selectedTopics, setSelectedTopics] = useState<Set<string>>(new Set());
+  // The tool whose compare page they came from (#3842): its import opens once,
+  // before the topics, until it is used or skipped.
+  const [fromTool, setFromTool] = useState<ImportTool | null>(null);
+  const [importAsked, setImportAsked] = useState(false);
   const [customTopic, setCustomTopic] = useState('');
   const [loadingTopics, setLoadingTopics] = useState(false);
   // #379 — suggestions can fail even after the server's retries; each step
@@ -661,6 +669,7 @@ export default function OnboardingPage() {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user) return;
+        setFromTool(fromToolOf(user, document.cookie));
 
         const { data: profile } = await supabase
           .from('profiles')
@@ -826,6 +835,7 @@ export default function OnboardingPage() {
             setLanguage(mapped.language || 'en');
 
             const topics = await getTopics(mapped.id);
+            if (topics.length > 0 || importSkipped(mapped.id)) setImportAsked(true);
             if (topics.length > 0) {
               const { data: promptSets } = await supabase
                 .from('prompt_sets')
@@ -1082,6 +1092,17 @@ export default function OnboardingPage() {
     toast.success(
       tSetup('bring.added', { prompts: prompts.length, competitors: competitors.length }),
     );
+  };
+
+  /** The import before the topics, done with: used, or skipped. */
+  const leaveImport = (how: 'brought' | 'skipped') => {
+    setImportAsked(true);
+    if (how === 'brought' || !createdBrand) return;
+    rememberImportSkipped(createdBrand.id);
+    track('onboarding_import_skipped', {
+      from_tool: fromTool?.id,
+      ...setupFlowProps(afterPurchase),
+    });
   };
 
   const toggleTopic = (topic: string) => {
@@ -1791,6 +1812,15 @@ export default function OnboardingPage() {
               <p className="text-sm text-muted-foreground">{tSetup('setup.brandIntro')}</p>
             </div>
 
+            {fromTool && !importAsked && (
+              <FromToolLine className="bg-card shadow-xs">
+                {tSetup.rich('bring.brandFirst', {
+                  tool: fromTool.name,
+                  b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+                })}
+              </FromToolLine>
+            )}
+
             {/* White, numbered fields, the first empty one saying "Start here":
                 people missed the faint fields on the card (owner, 14 Dec 2026).
                 The market sits between the website and the description, one
@@ -1930,6 +1960,24 @@ export default function OnboardingPage() {
 
     // ── Step 3: Topic Selection ──
 
+    if (step === 3 && fromTool && !importAsked && createdBrand) {
+      return (
+        <BringStep
+          tool={fromTool}
+          brandId={createdBrand.id}
+          brandName={brandName}
+          region={region}
+          room={promptCapacity}
+          onBack={() => setStep(1)}
+          onSkip={() => leaveImport('skipped')}
+          onBring={(collected) => {
+            bringFromTool(collected);
+            leaveImport('brought');
+          }}
+        />
+      );
+    }
+
     if (step === 3) {
       return (
         <SetupStep
@@ -2002,6 +2050,7 @@ export default function OnboardingPage() {
                 existingTexts={broughtTexts}
                 region={region}
                 room={promptCapacity}
+                initialTool={fromTool?.id}
                 onBring={bringFromTool}
               />
             )}
