@@ -59,6 +59,14 @@ export function applyPlanOverrides(plan, org) {
   ) {
     const overrides = org.plan_overrides;
     const limits = { ...plan.limits, ...overrides };
+    // A contract stored before FAQ pages were counted (#3867) has as many as
+    // its opportunities, not the plan's unlimited.
+    if (
+      overrides.maxFaqPagesPerMonth === undefined &&
+      typeof overrides.maxOpportunitiesPerMonth === 'number'
+    ) {
+      limits.maxFaqPagesPerMonth = overrides.maxOpportunitiesPerMonth;
+    }
     // A budget set by hand is used only as a number of at least the plan's
     // ($50, Enterprise's floor): null or -1 would read as unlimited, 0 or
     // another number below it (-5) would answer every AI call "used up",
@@ -1030,7 +1038,42 @@ export async function releaseOpportunitySlots(ids) {
 }
 
 /**
- * Both monthly content counters with the period they belong to, for the
+ * The month's FAQ pages without enforcing (#3867): the pages whose answers
+ * were written. As getOpportunityQuotaStatus.
+ */
+export async function getFaqPageQuotaStatus(orgId, { readOnly = false } = {}) {
+  const plan = await resolveOrgPlanByOrgId(orgId, { readOnly });
+  const max = plan.limits.maxFaqPagesPerMonth ?? -1;
+  if (max === -1) return { used: 0, limit: -1, remaining: -1 };
+  const { count, error } = await supabaseAdmin
+    .from('faq_page_usage')
+    .select('*', { count: 'exact', head: true })
+    .eq('organization_id', orgId)
+    .gte('used_at', (await quotaPeriodStart(orgId)).toISOString());
+  if (error) throw new Error(error.message);
+  const used = count || 0;
+  return { used, limit: max, remaining: Math.max(0, max - used), ...noPlanMark(plan) };
+}
+
+/** What approve_faq_sets (00710) counts against: the month's limit, and since when. */
+export async function getFaqPageAllowance(orgId) {
+  const plan = await resolveOrgPlanByOrgId(orgId);
+  const since = await quotaPeriodStart(orgId);
+  return {
+    limit: plan.limits.maxFaqPagesPerMonth ?? -1,
+    since: since.toISOString(),
+    periodEnd: shiftMonthClamped(since, 1).toISOString(),
+  };
+}
+
+/** Hands a page's slot back: its answers weren't written. */
+export async function releaseFaqPage(setId, { db = supabaseAdmin } = {}) {
+  const { error } = await db.from('faq_page_usage').delete().eq('set_id', setId);
+  if (error) throw new Error(error.message);
+}
+
+/**
+ * The monthly content counters with the period they belong to, for the
  * Content page and GET /content/usage (CONTENT-001). Opportunities and briefs
  * are separate pools that renew together with the subscription. `readOnly`
  * as resolveOrgPlanByOrgId: without an active plan, every count's limit 0
@@ -1039,9 +1082,10 @@ export async function releaseOpportunitySlots(ids) {
 export async function getContentUsage(orgId, { readOnly = false } = {}) {
   const plan = await resolveOrgPlanByOrgId(orgId, { readOnly });
   const periodStart = await quotaPeriodStart(orgId);
-  const [opportunities, briefs] = await Promise.all([
+  const [opportunities, briefs, faqPages] = await Promise.all([
     getOpportunityQuotaStatus(orgId, { readOnly }),
     getBriefQuotaStatus(orgId, { readOnly }),
+    getFaqPageQuotaStatus(orgId, { readOnly }),
   ]);
   return {
     plan: plan.id,
@@ -1055,6 +1099,7 @@ export async function getContentUsage(orgId, { readOnly = false } = {}) {
       perRequest: plan.limits.maxOpportunitiesPerRequest ?? 5,
     },
     briefs,
+    faqPages,
   };
 }
 

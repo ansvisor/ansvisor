@@ -3,12 +3,17 @@ import supabaseAdmin from '../../config/supabase.js';
 import { selectInChunks } from '../chunked-in.js';
 import { brandSite } from '../catalog/category-pages.js';
 import { onBrandDomain } from '../audit/host.js';
+import { healthGuard } from '../content-health.js';
+import { readBrandStandards } from '../content-rules.js';
 import { settlePool } from '../concurrency.js';
 import { logger } from '../logger.js';
 import { readPage } from './page.js';
+import { getFaqPageAllowance, getFaqPageQuotaStatus } from '../plan-guard.js';
+import { MAX_FACT_CHARS, writeFromFact } from './answer.js';
+import { answered, faqBlock, fileName, manyBlocks } from './render.js';
 import { FaqsError, PAGE_SIZE, ensurePages, listPages } from './page-list.js';
 import { CHOSEN } from './suggest.js';
-import { questionText } from './text.js';
+import { MAX_ANSWER_CHARS, clip, questionText } from './text.js';
 
 /**
  * The FAQ sets of a brand's pages as people see and change them (Content ›
@@ -302,4 +307,134 @@ export async function addSpare(item, { db = supabaseAdmin } = {}) {
   }
   const position = chosen.reduce((max, i) => Math.max(max, i.position + 1), 0);
   await updateItem(item.id, { kind: 'chosen', position: Math.min(position, 99) }, db);
+}
+
+/**
+ * A person approves these pages' questions: the worker writes their answers,
+ * and each uses one of the month's FAQ pages, all or none.
+ */
+export async function approveSets(
+  brandId,
+  ids,
+  { orgId, userId, db = supabaseAdmin, allowance = getFaqPageAllowance } = {},
+) {
+  const { limit, since, periodEnd } = await allowance(orgId);
+  const { data, error } = await db.rpc('approve_faq_sets', {
+    p_brand_id: brandId,
+    p_set_ids: ids,
+    p_user_id: userId,
+    p_since: since,
+    p_limit: limit,
+  });
+  if (error) throw fail('approve_faq_sets', error);
+  if (data === -1) {
+    const { remaining } = await getFaqPageQuotaStatus(orgId);
+    throw new FaqsError(403, 'faq_limit', 'The plan’s FAQ pages for this month aren’t enough.', {
+      limit,
+      remaining,
+      periodEnd,
+    });
+  }
+  return { approved: data ?? 0 };
+}
+
+/** Whether a set's answers may be changed: once they are written, until its FAQ is published. */
+const answersOpen = (item) => {
+  if (!['ready', 'sent'].includes(item.faq_sets.status) || item.kind !== 'chosen') {
+    throw new FaqsError(409, 'not_ready', 'These answers can’t be changed now.');
+  }
+};
+
+/** An answer a person wrote or changed; an empty one leaves the question out of what is sent. */
+export async function editAnswer(item, value, { db = supabaseAdmin } = {}) {
+  answersOpen(item);
+  const answer = clip(value, MAX_ANSWER_CHARS);
+  await updateItem(
+    item.id,
+    answer
+      ? {
+          answer,
+          answer_state: 'ready',
+          answer_source: item.answer_source ?? 'you',
+          edited: true,
+        }
+      : { answer: null, answer_state: 'needed', answer_source: null, edited: true },
+    db,
+  );
+}
+
+/** A question answered from the fact a person gives; it uses no FAQ page. */
+export async function answerFromFact(
+  item,
+  value,
+  { orgId, userId, db = supabaseAdmin, write = writeFromFact } = {},
+) {
+  answersOpen(item);
+  const fact = clip(value, MAX_FACT_CHARS);
+  if (!fact) throw new FaqsError(400, 'invalid_fact', 'Write what the answer is.');
+  const [{ data: brand, error }, { data: page, error: unread }, { bannedPhrases }] =
+    await Promise.all([
+      db
+        .from('brands')
+        .select('id, name, description, industry, language')
+        .eq('id', item.brand_id)
+        .single(),
+      db.from('faq_pages').select('name, url').eq('id', item.faq_sets.page_id).single(),
+      readBrandStandards(item.brand_id),
+    ]);
+  if (error || unread) throw fail('faq fact read', error ?? unread);
+  const answer = await write(
+    {
+      question: item.question,
+      fact,
+      page,
+      brandName: brand.name,
+      language: brand.language,
+      banned: bannedPhrases,
+    },
+    {
+      orgId,
+      userId,
+      guard: healthGuard(brand, { texts: [brand.name, brand.description, fact].filter(Boolean) }),
+    },
+  );
+  await updateItem(item.id, { answer, answer_state: 'ready', answer_source: 'you' }, db);
+}
+
+/** The sets with answers to download. */
+const DOWNLOADABLE = ['ready', 'sending', 'sent', 'published'];
+
+/**
+ * The answers of these sets as one HTML file: what a reader sees and its
+ * FAQPage data, a page after another. Marks them downloaded, so the live
+ * page is looked at (published by hand).
+ */
+export async function downloadSets(brandId, ids, { db = supabaseAdmin } = {}) {
+  const rows = await setRows(brandId, { ids, statuses: DOWNLOADABLE, db });
+  const items = await itemRows(
+    rows.map((r) => r.id),
+    { db },
+  );
+  const pages = rows
+    .map((row) => ({
+      id: row.id,
+      name: row.faq_pages.name,
+      url: row.faq_pages.url,
+      heading: row.heading,
+      items: answered(items.filter((i) => i.set_id === row.id)),
+    }))
+    .filter((p) => p.items.length);
+  if (!pages.length) throw new FaqsError(404, 'nothing_ready', 'No answers to download.');
+  const { error } = await db
+    .from('faq_sets')
+    .update({ downloaded_at: new Date().toISOString() })
+    .eq('brand_id', brandId)
+    .in(
+      'id',
+      pages.map((p) => p.id),
+    );
+  if (error) throw fail('faq_sets update', error);
+  return pages.length === 1
+    ? { name: fileName(pages[0].name), html: faqBlock(pages[0].heading, pages[0].items) }
+    : { name: fileName('all-pages'), html: manyBlocks(pages) };
 }

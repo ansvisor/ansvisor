@@ -154,6 +154,18 @@ export function promptPlatformsAllowed(plan: Plan): ReadonlySet<string> | null {
 }
 
 /**
+ * A contract stored before FAQ pages were counted (#3867) sets how many
+ * opportunities it has and no FAQ pages: it has as many, not the Enterprise
+ * plan's unlimited. As the server's applyPlanOverrides.
+ */
+function withFaqPages(limits: Plan['limits'], overrides: Record<string, unknown>): Plan['limits'] {
+  return overrides.maxFaqPagesPerMonth === undefined &&
+    typeof overrides.maxOpportunitiesPerMonth === 'number'
+    ? { ...limits, maxFaqPagesPerMonth: overrides.maxOpportunitiesPerMonth }
+    : limits;
+}
+
+/**
  * The plan the organization's row names, Enterprise's overrides merged, and
  * the agency contract plan it names (00618).
  */
@@ -168,7 +180,7 @@ function ownPlan(
   // Enterprise orgs can have custom limit overrides
   if (data?.plan === 'enterprise' && data.plan_overrides) {
     const overrides = data.plan_overrides as Record<string, unknown>;
-    const limits = { ...plan.limits, ...overrides } as typeof plan.limits;
+    const limits = withFaqPages({ ...plan.limits, ...overrides } as typeof plan.limits, overrides);
     // An agency preset stored before an agency extra existed (custom roles,
     // 00670) gets it here, so stored presets never need rewriting.
     return {

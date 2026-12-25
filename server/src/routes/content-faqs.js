@@ -6,7 +6,11 @@ import {
   MAX_PAGES,
   addPage,
   addSpare,
+  answerFromFact,
+  approveSets,
   countQuestions,
+  downloadSets,
+  editAnswer,
   editQuestion,
   itemById,
   pagesWithState,
@@ -15,7 +19,8 @@ import {
   setCounts,
   startSets,
 } from '../lib/faqs/store.js';
-import { MAX_QUESTION_CHARS } from '../lib/faqs/text.js';
+import { MAX_FACT_CHARS } from '../lib/faqs/answer.js';
+import { MAX_ANSWER_CHARS, MAX_QUESTION_CHARS } from '../lib/faqs/text.js';
 import { wakeFaqWorker } from '../lib/faqs/worker.js';
 import { PlanLimitError } from '../lib/plan-guard.js';
 import { contentFaqEditLimiter, contentFaqRunLimiter } from '../middleware/rate-limiter.js';
@@ -37,7 +42,14 @@ import { assertWriter } from './catalog.js';
  *   - POST /api/content-faqs/sets { brandId, pages, again? }: questions asked for;
  *   - PATCH /api/content-faqs/questions/:id { question }: a question reworded;
  *   - POST /api/content-faqs/questions/:id/remove: taken out, a spare takes its place;
- *   - POST /api/content-faqs/questions/:id/add: a spare added.
+ *   - POST /api/content-faqs/questions/:id/add: a spare added;
+ *   - POST /api/content-faqs/sets/approve { brandId, ids }: these pages'
+ *     questions approved, each using one of the month's FAQ pages; their
+ *     answers are written in the background;
+ *   - PATCH /api/content-faqs/answers/:id { answer }: an answer changed;
+ *   - POST /api/content-faqs/answers/:id/write { fact }: an answer written
+ *     from what the person says;
+ *   - POST /api/content-faqs/sets/download { brandId, ids }: the answers as HTML.
  */
 
 const router = Router();
@@ -178,11 +190,33 @@ router.post(
   }),
 );
 
+const idsBody = z.object({ brandId, ids: z.array(z.guid()).min(1).max(MAX_PAGES) }).strict();
+
+router.post(
+  '/sets/approve',
+  contentFaqRunLimiter,
+  handle(idsBody, 'body', 'approve', async (input, req) => {
+    const { orgId } = await assertWriter(input.brandId, req.user.id, MAY);
+    const result = await approveSets(input.brandId, input.ids, { orgId, userId: req.user.id });
+    if (result.approved) wakeFaqWorker();
+    return result;
+  }),
+);
+
+router.post(
+  '/sets/download',
+  contentFaqEditLimiter,
+  handle(idsBody, 'body', 'download', async (input, req) => {
+    await assertWriter(input.brandId, req.user.id, MAY);
+    return downloadSets(input.brandId, input.ids);
+  }),
+);
+
 /** The question a request names, once the person may change its own brand's FAQs. */
 async function ownItem(req) {
   const item = await itemById(req.params.id);
-  await assertWriter(item.brand_id, req.user.id, MAY);
-  return item;
+  const { orgId } = await assertWriter(item.brand_id, req.user.id, MAY);
+  return Object.assign(item, { orgId });
 }
 
 /** The set a changed question is in, as it now stands. */
@@ -225,6 +259,37 @@ router.post(
   handle(none, 'body', 'add question', async (_input, req) => {
     const item = await ownItem(req);
     await addSpare(item);
+    return setOf(item);
+  }),
+);
+
+const answerBody = z.object({ answer: z.string().max(MAX_ANSWER_CHARS * 2) }).strict();
+
+router.patch(
+  '/answers/:id',
+  contentFaqEditLimiter,
+  handle(answerBody, 'body', 'edit answer', async (input, req) => {
+    const item = await ownItem(req);
+    await editAnswer(item, input.answer);
+    return setOf(item);
+  }),
+);
+
+const factBody = z
+  .object({
+    fact: z
+      .string()
+      .min(1)
+      .max(MAX_FACT_CHARS * 2),
+  })
+  .strict();
+
+router.post(
+  '/answers/:id/write',
+  contentFaqRunLimiter,
+  handle(factBody, 'body', 'write answer', async (input, req) => {
+    const item = await ownItem(req);
+    await answerFromFact(item, input.fact, { orgId: item.orgId, userId: req.user.id });
     return setOf(item);
   }),
 );
