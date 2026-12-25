@@ -9,6 +9,12 @@ import express from 'express';
 
 const check = vi.fn();
 vi.mock('../lib/public-readiness/check.js', () => ({ checkSite: (...args) => check(...args) }));
+const compare = vi.fn();
+const open = vi.fn();
+vi.mock('../lib/public-readiness/compare.js', () => ({
+  compareSites: (...args) => compare(...args),
+  openComparison: (...args) => open(...args),
+}));
 
 const { default: router } = await import('./internal-agent-readiness.js');
 
@@ -33,10 +39,14 @@ beforeEach(() => {
   vi.stubEnv('CRON_SECRET', 'web-secret');
   check.mockReset();
   check.mockResolvedValue({ status: 200, body: { code: 'ready' } });
+  for (const work of [compare, open]) {
+    work.mockReset();
+    work.mockResolvedValue({ status: 200, body: { code: 'ready' } });
+  }
 });
 
-const post = (body, headers = {}) =>
-  fetch(base, {
+const post = (body, headers = {}, path = '') =>
+  fetch(`${base}${path}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -103,5 +113,40 @@ describe('POST /internal/agent-readiness', () => {
     expect((await post(flood)).status).toBe(429);
     expect(check).not.toHaveBeenCalled();
     expect((await post({ ...ask, visitor: '198.51.100.78' })).status).toBe(200);
+  });
+});
+
+describe('two sites (#3848)', () => {
+  const pair = { site: 'brewline.example', rival: 'northbound.example', visitor: '198.51.100.2' };
+
+  it('compares them for the visitor the web app names, and opens a kept one', async () => {
+    expect((await post(pair, {}, '/compare')).status).toBe(200);
+    expect(compare).toHaveBeenCalledWith(
+      { site: 'brewline.example', rival: 'northbound.example' },
+      { ip: '198.51.100.2' },
+    );
+    expect((await post({ id: 'x', visitor: '198.51.100.2' }, {}, '/comparison')).status).toBe(200);
+    expect(open).toHaveBeenCalledWith('x');
+  });
+
+  it('answers no one without the secret, nor on a self-hosted install', async () => {
+    for (const path of ['/compare', '/comparison']) {
+      expect((await post(pair, { Authorization: 'Bearer other' }, path)).status).toBe(401);
+      vi.stubEnv('IS_CLOUD', 'false');
+      expect((await post(pair, {}, path)).status).toBe(404);
+      vi.stubEnv('IS_CLOUD', 'true');
+    }
+    expect(compare).not.toHaveBeenCalled();
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('shares its flood limit with the free check', async () => {
+    const flood = { ...pair, domain: 'a.example', visitor: '198.51.100.88' };
+    for (let i = 0; i < 60; i += 1) await post(flood, {}, i % 2 ? '/compare' : '');
+    compare.mockClear();
+    expect((await post(flood, {}, '/compare')).status).toBe(429);
+    expect(compare).not.toHaveBeenCalled();
+    // A link still opens.
+    expect((await post(flood, {}, '/comparison')).status).toBe(200);
   });
 });

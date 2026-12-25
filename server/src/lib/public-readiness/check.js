@@ -31,6 +31,7 @@ export const LIMITS = Object.freeze({
 });
 
 const POLL_MS = 1_500;
+const WAIT_MS = RUN_MS + 2_000;
 
 /**
  * The visitor, for the hourly limit: a code made from the address with a key
@@ -46,20 +47,22 @@ export function visitorCode(ip, secret = process.env.SUPABASE_SERVICE_ROLE_KEY) 
 
 const answer = (status, code, extra = {}) => ({ status, body: { code, ...extra } });
 
-const stored = (domain, { status, result }) =>
-  status === 'done'
-    ? answer(200, 'ready', { domain, result })
-    : answer(200, 'unreadable', { domain, ...result });
+/** The list of every check is the comparison's (compare.js): this page shows the first fixes. */
+function stored(domain, { status, result }) {
+  if (status !== 'done') return answer(200, 'unreadable', { domain, ...result });
+  const { checks: _checks, ...shown } = result;
+  return answer(200, 'ready', { domain, result: shown });
+}
 
-/** Another visitor's read of the same site: its answer once it is there. */
-async function waitFor(domain, store, { waitMs, pollMs }) {
+/** Another visitor's read of the same site: its answer once it is there, null past the wait. */
+export async function waitFor(domain, store, { waitMs = WAIT_MS, pollMs = POLL_MS } = {}) {
   const until = Date.now() + waitMs;
   while (Date.now() < until) {
     await sleep(pollMs);
     const found = await store.answer(domain);
-    if (found) return stored(domain, found);
+    if (found) return found;
   }
-  return answer(503, 'busy');
+  return null;
 }
 
 /**
@@ -69,13 +72,7 @@ async function waitFor(domain, store, { waitMs, pollMs }) {
 export async function checkSite(
   input,
   { ip },
-  {
-    store = readinessStore(),
-    run = runRead,
-    limits = LIMITS,
-    waitMs = RUN_MS + 2_000,
-    pollMs = POLL_MS,
-  } = {},
+  { store = readinessStore(), run = runRead, limits = LIMITS, waitMs, pollMs } = {},
 ) {
   let domain;
   try {
@@ -87,8 +84,10 @@ export async function checkSite(
   switch (claim?.code) {
     case 'ready':
       return stored(domain, claim);
-    case 'reading':
-      return waitFor(domain, store, { waitMs, pollMs });
+    case 'reading': {
+      const found = await waitFor(domain, store, { waitMs, pollMs });
+      return found ? stored(domain, found) : answer(503, 'busy');
+    }
     case 'visitor_limit':
       return answer(429, 'visitor_limit', { retryAfter: claim.retry_after });
     case 'daily_limit':

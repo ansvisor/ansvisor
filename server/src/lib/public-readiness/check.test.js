@@ -40,6 +40,12 @@ describe('checkSite', () => {
     expect(run).not.toHaveBeenCalled();
   });
 
+  it('leaves the list of every check to the comparison', async () => {
+    const result = { ...done.result, checks: [{ key: 'robots', status: 'pass' }] };
+    store.claim.mockResolvedValue({ code: 'ready', status: 'done', result });
+    expect((await check('brewline.example')).body.result).toEqual(done.result);
+  });
+
   it('waits for another visitor’s read of the same site', async () => {
     store.claim.mockResolvedValue({ code: 'reading' });
     store.answer.mockResolvedValueOnce(null).mockResolvedValueOnce(done);
