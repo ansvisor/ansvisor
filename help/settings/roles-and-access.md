@@ -26,7 +26,7 @@ The page has three tabs: **Members**, **Roles & permissions** and **Requests**. 
 
 The first time your brand has something worth showing a colleague, a small window says what was found: a competitor ahead of you on prompts, prompts you lost in AI answers this week, or a visitor an AI assistant sent to your site. Type a teammate's email and click **Invite**: they join as an Analyst, with the same invitation as **Invite member**, and you can change their role later.
 
-It shows once, never on the first page you open, and only to people who can invite, never on the demo brand or while the workspace is read-only. **Not now** brings it back after 14 days; **Don't show again** or sending an invitation hides it for good.
+It shows once, never on the first page you open, and only to people who can invite, never on the demo brand or while the workspace is read-only. **Not now** brings it back after 14 days; closing it with the cross, **Don't show again** or sending an invitation hides it for good.
 
 ## Roles & permissions
 

@@ -8,7 +8,7 @@
  * whose custom role holds `members`, in a workspace that isn't read-only, on
  * a brand that isn't the demo, with a seat left. Shown once per person: as it
  * opens it hides itself for INVITE_NUDGE_SNOOZE_DAYS on that brand (Not now
- * is the same), and Don't show again or a sent invite hides it for good. A
+ * is the same), and the ×, Don't show again or a sent invite hide it for good. A
  * hide on any of the person's brands holds for all of them.
  */
 

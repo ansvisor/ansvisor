@@ -57,7 +57,8 @@ function markAsked(brandId: string) {
  * by e-mail through the member invite. Only for an Admin or a Manager, never
  * read-only or on the demo brand (the server checks it all again), and never
  * on the first page opened: asked for once someone moves to another page or
- * stays a while.
+ * stays a while. Not now, Esc or a click outside keep the 14-day snooze;
+ * the × or Don't show again hide it for good.
  */
 export function InviteNudge() {
   const t = useTranslations('inviteNudge');
@@ -172,7 +173,15 @@ export function InviteNudge() {
           : t('visitTitleUnnamed');
 
   return (
-    <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
+    <Dialog
+      open={open}
+      onOpenChange={(next, details) => {
+        if (next) setOpen(true);
+        // The × hides it for good; Esc and a click outside are Not now.
+        else if (details?.reason === 'close-press') hideForGood();
+        else close();
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

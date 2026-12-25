@@ -102,6 +102,14 @@ describe('InviteNudge', () => {
     expect(hideCard).toHaveBeenLastCalledWith(BRAND, 'invite-teammate', null);
   });
 
+  it('hides for good with the ×', async () => {
+    render('admin');
+    await moveTo('/dashboard/prompts');
+    const cross = document.body.querySelector<HTMLButtonElement>('[data-slot="dialog-close"]');
+    await act(async () => cross?.click());
+    expect(hideCard).toHaveBeenLastCalledWith(BRAND, 'invite-teammate', null);
+  });
+
   it('is asked for once per session and brand', async () => {
     render('admin');
     await moveTo('/dashboard/prompts');
