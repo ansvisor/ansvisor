@@ -30937,6 +30937,138 @@
       }
     }
   },
+  "botLogTool": {
+    "title": "¿Qué bots de IA leen su sitio?",
+    "metaDescription": "Suelte el registro de acceso de su servidor y vea qué bots de IA leen sus páginas y dónde recibieron un error. Gratis, sin cuenta, y su archivo no sale de su ordenador.",
+    "subtitle": "Suelte el registro de acceso de su servidor para ver qué bots de IA vinieron y qué páginas les dieron un error. Gratis, sin cuenta.",
+    "private": "Su archivo no sale de su ordenador. Se lee en su navegador.",
+    "drop": {
+      "title": "Suelte aquí su archivo de registro",
+      "formats": "Apache, nginx, IIS, Caddy o líneas JSON. También sirve comprimido en .gz.",
+      "choose": "Elegir archivo",
+      "sample": "Probar un ejemplo"
+    },
+    "what": {
+      "title": "Qué verá",
+      "stuck": {
+        "title": "Dónde se atascan los bots",
+        "text": "Las páginas que dieron un error a un bot de IA y cómo corregirlas."
+      },
+      "bots": {
+        "title": "Bots que vinieron",
+        "text": "ChatGPT, Claude, Perplexity y otros: cuáles, para qué y cuántas veces."
+      },
+      "pages": {
+        "title": "Páginas leídas",
+        "text": "Las páginas que más abren los bots de IA y lo que respondió su sitio."
+      }
+    },
+    "where": "¿Dónde está su archivo de registro?",
+    "read": "{count, plural, one {# línea leída} other {# líneas leídas}}",
+    "found": "{count, plural, one {# solicitud de bots de IA} other {# solicitudes de bots de IA}}",
+    "lead": {
+      "errors": "Los bots de IA no pudieron abrir {count, plural, one {# de sus páginas} other {# de sus páginas}}",
+      "clean": "Ningún bot de IA está atascado",
+      "none": "No hay bots de IA en este archivo"
+    },
+    "counts": {
+      "pages": "{count, plural, one {página dio un error a un bot de IA} other {páginas dieron un error a un bot de IA}}",
+      "hits": "{count, plural, one {solicitud de bots de IA} other {solicitudes de bots de IA}}",
+      "bots": "{count, plural, one {bot de IA vino} other {bots de IA distintos vinieron}}"
+    },
+    "fix": {
+      "title": "Corrija esto primero",
+      "text": "Los bots de IA no pudieron abrir estas páginas. Un bot en negrita vino por alguien que preguntaba a una IA en ese momento.",
+      "blocked": "Suele ser un firewall o una protección contra bots, no robots.txt. Permita allí el bot por su nombre y sus direcciones publicadas.",
+      "missing": "Redirija la dirección a la página activa más cercana o recupere la página.",
+      "server": "Su servidor falló mientras el bot leía. Revise su registro de errores.",
+      "times": "{count, plural, one {# vez} other {# veces}}",
+      "pages": "{count, plural, one {# página} other {# páginas}}",
+      "more": "y {count, plural, one {# más} other {# más}}"
+    },
+    "bots": {
+      "title": "Bots que vinieron",
+      "user": "Abren una página cuando alguien pregunta a una IA.",
+      "search": "Encuentran páginas para las respuestas de búsqueda con IA.",
+      "training": "Recopilan páginas para entrenar modelos de IA.",
+      "note": "Aquí los bots se cuentan solo por su nombre, y un nombre se puede falsificar. Cuando conecta su sitio a Ansvisor, también se comprueba la dirección del bot. Las direcciones IP de sus visitantes nunca se muestran."
+    },
+    "pages": {
+      "title": "Páginas más leídas",
+      "user": "Respuestas",
+      "search": "Búsqueda",
+      "training": "Entren.",
+      "more": "{shown} de {count} páginas. La descarga las incluye todas."
+    },
+    "answers": {
+      "title": "Qué respondió su sitio",
+      "opened": "Abierta",
+      "redirected": "Redirigida",
+      "other": "Otros errores",
+      "none": "Sin estado en el registro"
+    },
+    "none": {
+      "title": "Posibles motivos",
+      "short": {
+        "title": "El archivo abarca poco tiempo",
+        "text": "Pruebe de nuevo con un registro de varios días."
+      },
+      "stopped": {
+        "title": "Los bots se detienen antes de su servidor",
+        "text": "Si un servicio como Cloudflare los bloquea, nunca llegan a su registro. Revise allí los ajustes de bots."
+      },
+      "robots": {
+        "title": "robots.txt los deja fuera",
+        "text": "Compruebe qué bots permite con el <link>generador de robots.txt</link>."
+      },
+      "looked": "Bots que buscamos:"
+    },
+    "columns": {
+      "page": "Página",
+      "pages": "Páginas",
+      "bot": "Bot",
+      "company": "Empresa",
+      "type": "Tipo de bot",
+      "status": "Estado",
+      "hits": "Solicitudes",
+      "errors": "Errores",
+      "last": "Última visita (UTC)",
+      "fix": "Por corregir"
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> está vacío",
+        "fix": "Elija un archivo de registro con al menos una solicitud."
+      },
+      "notLog": {
+        "title": "<file>{name}</file> no es un registro de acceso",
+        "fix": "Elija el archivo de registro que escribe su servidor, con una solicitud por línea."
+      },
+      "noNames": {
+        "title": "<file>{name}</file> no nombra a los visitantes",
+        "fix": "Por eso no podemos saber si vinieron bots de IA. Ponga el formato de registro de su servidor en <code>combined</code> (en IIS, añada el campo User Agent) y pruebe de nuevo en unos días."
+      },
+      "compressed": {
+        "title": "<file>{name}</file> está comprimido",
+        "fix": "Descomprímalo y suelte el archivo que contiene."
+      },
+      "unreadable": {
+        "title": "<file>{name}</file> no se pudo leer",
+        "fix": "Compruebe que el archivo sigue ahí e inténtelo de nuevo."
+      }
+    },
+    "cta": {
+      "title": "Siga a los bots de IA sin subir archivos",
+      "text": "Conecte su sitio: Ansvisor comprueba que los bots son reales y muestra las páginas donde se atascan."
+    },
+    "another": "Otro archivo",
+    "download": "Descargar",
+    "reading": {
+      "title": "Leyendo <file>{name}</file>",
+      "label": "Parte leída del archivo",
+      "stop": "Detener"
+    }
+  },
   "readinessTool": {
     "title": "¿Está tu sitio listo para los agentes de IA?",
     "metaDescription": "Escribe tu dominio y descubre hasta dónde llegan los agentes de IA en tu sitio y las tres primeras cosas que corregir. Gratis y sin cuenta.",

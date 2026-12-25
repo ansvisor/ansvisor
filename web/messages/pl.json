@@ -30933,6 +30933,138 @@
       }
     }
   },
+  "botLogTool": {
+    "title": "Które boty AI czytają Twoją stronę?",
+    "metaDescription": "Upuść dziennik dostępu swojego serwera i zobacz, które boty AI czytają Twoje strony i gdzie dostały błąd. Bezpłatnie, bez konta, a plik zostaje na Twoim komputerze.",
+    "subtitle": "Upuść dziennik dostępu swojego serwera i zobacz, które boty AI przyszły i które strony zwróciły im błąd. Bezpłatnie, bez konta.",
+    "private": "Twój plik nie opuszcza komputera. Jest odczytywany w przeglądarce.",
+    "drop": {
+      "title": "Upuść tutaj plik dziennika",
+      "formats": "Apache, nginx, IIS, Caddy lub wiersze JSON. Może być też skompresowany plik .gz.",
+      "choose": "Wybierz plik",
+      "sample": "Wypróbuj przykład"
+    },
+    "what": {
+      "title": "Co zobaczysz",
+      "stuck": {
+        "title": "Gdzie boty utykają",
+        "text": "Strony, które zwróciły botowi AI błąd, i jak je naprawić."
+      },
+      "bots": {
+        "title": "Boty, które przyszły",
+        "text": "ChatGPT, Claude, Perplexity i inne: które, po co i ile razy."
+      },
+      "pages": {
+        "title": "Czytane strony",
+        "text": "Strony najczęściej otwierane przez boty AI i odpowiedzi Twojej witryny."
+      }
+    },
+    "where": "Gdzie jest plik dziennika?",
+    "read": "{count, plural, one {odczytano # wiersz} few {odczytano # wiersze} many {odczytano # wierszy} other {odczytano # wiersze}}",
+    "found": "{count, plural, one {# żądanie botów AI} few {# żądania botów AI} many {# żądań botów AI} other {# żądania botów AI}}",
+    "lead": {
+      "errors": "Boty AI nie mogły otworzyć {count, plural, one {# Twojej strony} few {# Twoich stron} many {# Twoich stron} other {# Twoich stron}}",
+      "clean": "Żaden bot AI nie utknął",
+      "none": "Brak botów AI w tym pliku"
+    },
+    "counts": {
+      "pages": "{count, plural, one {strona zwróciła botowi AI błąd} few {strony zwróciły botowi AI błąd} many {stron zwróciło botowi AI błąd} other {strony zwróciły botowi AI błąd}}",
+      "hits": "{count, plural, one {żądanie botów AI} few {żądania botów AI} many {żądań botów AI} other {żądania botów AI}}",
+      "bots": "{count, plural, one {bot AI przyszedł} few {różne boty AI przyszły} many {różnych botów AI przyszło} other {różne boty AI przyszły}}"
+    },
+    "fix": {
+      "title": "Napraw to najpierw",
+      "text": "Boty AI nie mogły otworzyć tych stron. Bot zapisany pogrubieniem przyszedł, bo ktoś właśnie pytał AI.",
+      "blocked": "Zwykle to zapora lub ochrona przed botami, a nie robots.txt. Zezwól tam botowi według nazwy i opublikowanych adresów.",
+      "missing": "Przekieruj adres na najbliższą działającą stronę albo przywróć stronę.",
+      "server": "Serwer zwrócił błąd, gdy bot czytał stronę. Sprawdź jego dziennik błędów.",
+      "times": "{count, plural, one {# raz} few {# razy} many {# razy} other {# razy}}",
+      "pages": "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}",
+      "more": "i jeszcze {count, plural, one {#} few {#} many {#} other {#}}"
+    },
+    "bots": {
+      "title": "Boty, które przyszły",
+      "user": "Otwierają stronę, gdy ktoś pyta AI.",
+      "search": "Znajdują strony do odpowiedzi wyszukiwania AI.",
+      "training": "Zbierają strony do trenowania modeli AI.",
+      "note": "Tutaj boty są liczone tylko po nazwie, a nazwę można podrobić. Gdy połączysz stronę z Ansvisor, sprawdzany jest też adres bota. Adresy IP odwiedzających nigdy nie są pokazywane."
+    },
+    "pages": {
+      "title": "Najczęściej czytane strony",
+      "user": "Odpow.",
+      "search": "Wyszuk.",
+      "training": "Trening",
+      "more": "{shown} z {count} stron. Pobrany plik zawiera wszystkie."
+    },
+    "answers": {
+      "title": "Co odpowiedziała Twoja witryna",
+      "opened": "Otwarto",
+      "redirected": "Przekierowano",
+      "other": "Inne błędy",
+      "none": "Brak statusu w dzienniku"
+    },
+    "none": {
+      "title": "Możliwe przyczyny",
+      "short": {
+        "title": "Plik obejmuje krótki czas",
+        "text": "Spróbuj ponownie z dziennikiem z kilku dni."
+      },
+      "stopped": {
+        "title": "Boty są zatrzymywane przed Twoim serwerem",
+        "text": "Jeśli blokuje je usługa taka jak Cloudflare, nigdy nie trafiają do dziennika. Sprawdź tam ustawienia botów."
+      },
+      "robots": {
+        "title": "robots.txt ich nie wpuszcza",
+        "text": "Sprawdź, które boty dopuszczasz, w <link>generatorze robots.txt</link>."
+      },
+      "looked": "Szukane boty:"
+    },
+    "columns": {
+      "page": "Strona",
+      "pages": "Strony",
+      "bot": "Bot",
+      "company": "Firma",
+      "type": "Typ bota",
+      "status": "Status",
+      "hits": "Żądania",
+      "errors": "Błędy",
+      "last": "Ostatnia wizyta (UTC)",
+      "fix": "Do naprawy"
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> jest pusty",
+        "fix": "Wybierz plik dziennika z co najmniej jednym żądaniem."
+      },
+      "notLog": {
+        "title": "<file>{name}</file> nie jest dziennikiem dostępu",
+        "fix": "Wybierz plik dziennika zapisywany przez serwer, z jednym żądaniem w każdym wierszu."
+      },
+      "noNames": {
+        "title": "<file>{name}</file> nie zawiera nazw odwiedzających",
+        "fix": "Dlatego nie wiemy, czy przyszły boty AI. Ustaw format dziennika serwera na <code>combined</code> (w IIS dodaj pole User Agent) i spróbuj ponownie za kilka dni."
+      },
+      "compressed": {
+        "title": "<file>{name}</file> jest skompresowany",
+        "fix": "Rozpakuj go i upuść plik, który jest w środku."
+      },
+      "unreadable": {
+        "title": "Nie udało się odczytać <file>{name}</file>",
+        "fix": "Sprawdź, czy plik nadal istnieje, i spróbuj ponownie."
+      }
+    },
+    "cta": {
+      "title": "Śledź boty AI bez przesyłania plików",
+      "text": "Połącz stronę: Ansvisor sprawdza, czy boty są prawdziwe, i pokazuje strony, na których utykają."
+    },
+    "another": "Inny plik",
+    "download": "Pobierz",
+    "reading": {
+      "title": "Odczytywanie <file>{name}</file>",
+      "label": "Odczytana część pliku",
+      "stop": "Zatrzymaj"
+    }
+  },
   "readinessTool": {
     "title": "Czy Twoja witryna jest gotowa na agentów AI?",
     "metaDescription": "Wpisz swoją domenę i zobacz, jak daleko agenci AI docierają w Twojej witrynie oraz jakie trzy rzeczy poprawić najpierw. Za darmo, bez konta.",

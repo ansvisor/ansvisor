@@ -30914,6 +30914,138 @@
       }
     }
   },
+  "botLogTool": {
+    "title": "어떤 AI 봇이 사이트를 읽나요?",
+    "metaDescription": "서버의 액세스 로그를 놓으면 어떤 AI 봇이 페이지를 읽고 어디서 오류를 받았는지 볼 수 있습니다. 무료이며 계정이 필요 없고, 파일은 컴퓨터에 남습니다.",
+    "subtitle": "서버의 액세스 로그를 놓으면 어떤 AI 봇이 왔고 어떤 페이지에서 오류를 받았는지 볼 수 있습니다. 무료이며 계정이 필요 없습니다.",
+    "private": "파일은 컴퓨터 밖으로 전송되지 않습니다. 브라우저에서 읽습니다.",
+    "drop": {
+      "title": "로그 파일을 여기에 놓으세요",
+      "formats": "Apache, nginx, IIS, Caddy 또는 JSON 줄. 압축된 .gz도 됩니다.",
+      "choose": "파일 선택",
+      "sample": "예시로 해보기"
+    },
+    "what": {
+      "title": "볼 수 있는 내용",
+      "stuck": {
+        "title": "봇이 막히는 곳",
+        "text": "AI 봇에 오류를 보낸 페이지와 해결 방법."
+      },
+      "bots": {
+        "title": "방문한 봇",
+        "text": "ChatGPT, Claude, Perplexity 등 어떤 봇이 무엇 때문에 몇 번 왔는지."
+      },
+      "pages": {
+        "title": "읽은 페이지",
+        "text": "AI 봇이 가장 많이 여는 페이지와 사이트의 응답."
+      }
+    },
+    "where": "로그 파일은 어디에 있나요?",
+    "read": "{count, number}줄 읽음",
+    "found": "AI 봇 요청 {count, number}건",
+    "lead": {
+      "errors": "AI 봇이 {count, number}개 페이지를 열지 못했습니다",
+      "clean": "막힌 AI 봇이 없습니다",
+      "none": "이 파일에 AI 봇이 없습니다"
+    },
+    "counts": {
+      "pages": "AI 봇에 오류를 보낸 페이지",
+      "hits": "AI 봇 요청",
+      "bots": "방문한 AI 봇 종류"
+    },
+    "fix": {
+      "title": "먼저 해결하세요",
+      "text": "AI 봇이 이 페이지를 열지 못했습니다. 굵게 표시된 봇은 그 순간 AI에게 질문한 사람을 위해 방문했습니다.",
+      "blocked": "대개 robots.txt가 아니라 방화벽이나 봇 차단이 원인입니다. 그곳에서 이름과 공개된 주소로 봇을 허용하세요.",
+      "missing": "가장 가까운 운영 중인 페이지로 주소를 리디렉션하거나 페이지를 복구하세요.",
+      "server": "봇이 읽는 동안 서버에서 오류가 났습니다. 서버의 오류 로그를 확인하세요.",
+      "times": "{count, number}회",
+      "pages": "{count, number}개 페이지",
+      "more": "외 {count, number}개"
+    },
+    "bots": {
+      "title": "방문한 봇",
+      "user": "누군가 AI에게 질문하면 페이지를 엽니다.",
+      "search": "AI 검색 답변에 쓸 페이지를 찾습니다.",
+      "training": "AI 모델 학습을 위해 페이지를 모읍니다.",
+      "note": "여기서는 봇을 이름으로만 세며, 이름은 위조할 수 있습니다. 사이트를 Ansvisor에 연결하면 봇의 주소도 확인합니다. 방문자의 IP 주소는 표시하지 않습니다."
+    },
+    "pages": {
+      "title": "가장 많이 읽은 페이지",
+      "user": "답변",
+      "search": "검색",
+      "training": "학습",
+      "more": "{count}개 페이지 중 {shown}개. 다운로드 파일에 모두 있습니다."
+    },
+    "answers": {
+      "title": "사이트의 응답",
+      "opened": "열림",
+      "redirected": "리디렉션됨",
+      "other": "기타 오류",
+      "none": "로그에 상태 코드 없음"
+    },
+    "none": {
+      "title": "가능한 이유",
+      "short": {
+        "title": "파일의 기간이 짧습니다",
+        "text": "며칠 분량의 로그로 다시 시도하세요."
+      },
+      "stopped": {
+        "title": "봇이 서버에 닿기 전에 차단됩니다",
+        "text": "Cloudflare 같은 서비스가 차단하면 로그에 남지 않습니다. 그곳의 봇 설정을 확인하세요."
+      },
+      "robots": {
+        "title": "robots.txt가 봇을 막고 있습니다",
+        "text": "<link>robots.txt 생성기</link>로 어떤 봇을 허용하는지 확인하세요."
+      },
+      "looked": "찾는 봇:"
+    },
+    "columns": {
+      "page": "페이지",
+      "pages": "페이지",
+      "bot": "봇",
+      "company": "회사",
+      "type": "봇 유형",
+      "status": "상태",
+      "hits": "요청",
+      "errors": "오류",
+      "last": "마지막 방문(UTC)",
+      "fix": "해결할 문제"
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> 파일이 비어 있습니다",
+        "fix": "요청이 하나 이상 있는 로그 파일을 선택하세요."
+      },
+      "notLog": {
+        "title": "<file>{name}</file> 파일은 액세스 로그가 아닙니다",
+        "fix": "한 줄에 요청이 하나씩 있는, 서버가 기록한 로그 파일을 선택하세요."
+      },
+      "noNames": {
+        "title": "<file>{name}</file> 파일에 방문자 이름이 없습니다",
+        "fix": "그래서 AI 봇이 왔는지 알 수 없습니다. 서버의 로그 형식을 <code>combined</code>로 바꾸고(IIS에서는 User Agent 필드를 추가하고) 며칠 뒤 다시 시도하세요."
+      },
+      "compressed": {
+        "title": "<file>{name}</file>은(는) 압축 파일입니다",
+        "fix": "압축을 풀고 안에 있는 파일을 놓으세요."
+      },
+      "unreadable": {
+        "title": "<file>{name}</file>을(를) 읽지 못했습니다",
+        "fix": "파일이 그대로 있는지 확인하고 다시 시도하세요."
+      }
+    },
+    "cta": {
+      "title": "파일을 올리지 않고 AI 봇을 살펴보세요",
+      "text": "사이트를 연결하면 Ansvisor가 봇이 진짜인지 확인하고 막힌 페이지를 보여 줍니다."
+    },
+    "another": "다른 파일",
+    "download": "다운로드",
+    "reading": {
+      "title": "<file>{name}</file> 읽는 중",
+      "label": "파일을 읽은 정도",
+      "stop": "중지"
+    }
+  },
   "readinessTool": {
     "title": "내 사이트는 AI 에이전트를 맞이할 준비가 되었나요?",
     "metaDescription": "도메인을 입력하면 AI 에이전트가 사이트에서 어디까지 갈 수 있는지와 먼저 고칠 세 가지를 볼 수 있습니다. 무료이며 계정이 필요 없습니다.",

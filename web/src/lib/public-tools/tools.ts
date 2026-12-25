@@ -36,6 +36,7 @@ export const PUBLIC_TOOLS = [
   { slug: 'agent-readiness', reaches: 'public-api' },
   { slug: 'compare-agent-readiness', reaches: 'public-api' },
   { slug: 'feed-checker', reaches: 'nothing' },
+  { slug: 'ai-bot-log-checker', reaches: 'nothing' },
 ] as const satisfies readonly PublicTool[];
 
 export type PublicToolSlug = (typeof PUBLIC_TOOLS)[number]['slug'];

@@ -30507,6 +30507,138 @@
       }
     }
   },
+  "botLogTool": {
+    "title": "Which AI bots read your site?",
+    "metaDescription": "Drop in your server's access log and see which AI bots read your pages and where they got an error. Free, no account needed, and your file stays on your computer.",
+    "subtitle": "Drop in your server's access log to see which AI bots came and which pages gave them an error. Free, no account needed.",
+    "private": "Your file never leaves your computer. It's read in your browser.",
+    "drop": {
+      "title": "Drop your log file here",
+      "formats": "Apache, nginx, IIS, Caddy or JSON lines. A compressed .gz works too.",
+      "choose": "Choose file",
+      "sample": "Try an example"
+    },
+    "what": {
+      "title": "What you'll see",
+      "stuck": {
+        "title": "Where bots get stuck",
+        "text": "Pages that gave an AI bot an error, and how to fix them."
+      },
+      "bots": {
+        "title": "Bots that came",
+        "text": "ChatGPT, Claude, Perplexity and more: which ones, what for and how often."
+      },
+      "pages": {
+        "title": "Pages they read",
+        "text": "The pages AI bots open most, and what your site answered."
+      }
+    },
+    "where": "Where is your log file?",
+    "read": "{count, plural, one {# line read} other {# lines read}}",
+    "found": "{count, plural, one {# AI bot request} other {# AI bot requests}}",
+    "lead": {
+      "errors": "AI bots couldn't open {count, plural, one {# of your pages} other {# of your pages}}",
+      "clean": "No AI bot is stuck",
+      "none": "No AI bots in this file"
+    },
+    "counts": {
+      "pages": "{count, plural, one {page gave an AI bot an error} other {pages gave an AI bot an error}}",
+      "hits": "{count, plural, one {AI bot request} other {AI bot requests}}",
+      "bots": "{count, plural, one {AI bot came} other {different AI bots came}}"
+    },
+    "fix": {
+      "title": "Fix these first",
+      "text": "AI bots couldn't open these pages. A bot in bold came for someone asking an AI at that moment.",
+      "blocked": "Usually a firewall or bot protection, not robots.txt. Allow the bot there by its name and its published addresses.",
+      "missing": "Redirect the address to the closest live page, or bring the page back.",
+      "server": "Your server failed while the bot was reading. Check its error log.",
+      "times": "{count, plural, one {# time} other {# times}}",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "more": "and {count, plural, one {# more} other {# more}}"
+    },
+    "bots": {
+      "title": "Bots that came",
+      "user": "Opens a page when someone asks an AI.",
+      "search": "Finds pages for AI search answers.",
+      "training": "Collects pages to train AI models.",
+      "note": "Here bots count by name only, and a name can be faked. When you connect your site to Ansvisor, the bot's address is checked too. Your visitors' IP addresses are never shown."
+    },
+    "pages": {
+      "title": "Most read pages",
+      "user": "Answers",
+      "search": "Search",
+      "training": "Training",
+      "more": "{shown} of {count} pages. The download has them all."
+    },
+    "answers": {
+      "title": "What your site answered",
+      "opened": "Opened",
+      "redirected": "Redirected",
+      "other": "Other errors",
+      "none": "No status in the log"
+    },
+    "none": {
+      "title": "Possible reasons",
+      "short": {
+        "title": "The file covers a short time",
+        "text": "Try again with a log of a few days."
+      },
+      "stopped": {
+        "title": "Bots are stopped before your server",
+        "text": "If a service like Cloudflare blocks them, they never reach your log. Check its bot settings."
+      },
+      "robots": {
+        "title": "robots.txt keeps them out",
+        "text": "Check which bots you allow with the <link>robots.txt builder</link>."
+      },
+      "looked": "Bots we look for:"
+    },
+    "columns": {
+      "page": "Page",
+      "pages": "Pages",
+      "bot": "Bot",
+      "company": "Company",
+      "type": "Bot type",
+      "status": "Status",
+      "hits": "Requests",
+      "errors": "Errors",
+      "last": "Last visit (UTC)",
+      "fix": "To fix"
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> is empty",
+        "fix": "Choose a log file with at least one request."
+      },
+      "notLog": {
+        "title": "<file>{name}</file> isn't an access log",
+        "fix": "Choose the log file your server writes, with one request on each line."
+      },
+      "noNames": {
+        "title": "<file>{name}</file> doesn't name its visitors",
+        "fix": "So we can't tell if AI bots came. Set your server's log format to <code>combined</code> (on IIS, add the User Agent field) and try again in a few days."
+      },
+      "compressed": {
+        "title": "<file>{name}</file> is compressed",
+        "fix": "Unpack it and drop in the file inside."
+      },
+      "unreadable": {
+        "title": "<file>{name}</file> couldn't be read",
+        "fix": "Check that the file is still there and try again."
+      }
+    },
+    "cta": {
+      "title": "Watch AI bots without uploading files",
+      "text": "Connect your site: Ansvisor checks that the bots are real and shows the pages where they get stuck."
+    },
+    "another": "Another file",
+    "download": "Download",
+    "reading": {
+      "title": "Reading <file>{name}</file>",
+      "label": "File read",
+      "stop": "Stop"
+    }
+  },
   "readinessTool": {
     "title": "Is your site ready for AI agents?",
     "metaDescription": "Enter your domain to see how far AI agents get on your site, and the first three things to fix. Free, no account needed.",

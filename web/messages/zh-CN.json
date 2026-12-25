@@ -30887,6 +30887,138 @@
       }
     }
   },
+  "botLogTool": {
+    "title": "哪些 AI 机器人在读取您的网站？",
+    "metaDescription": "放入服务器的访问日志，查看哪些 AI 机器人读取了您的页面，以及它们在哪里遇到错误。免费，无需账户，文件保留在您的电脑上。",
+    "subtitle": "放入服务器的访问日志，查看哪些 AI 机器人来过，以及哪些页面向它们返回了错误。免费，无需账户。",
+    "private": "您的文件不会离开您的电脑。它在浏览器中读取。",
+    "drop": {
+      "title": "将日志文件拖放到此处",
+      "formats": "Apache、nginx、IIS、Caddy 或 JSON 行。也支持压缩的 .gz。",
+      "choose": "选择文件",
+      "sample": "试用示例"
+    },
+    "what": {
+      "title": "您将看到",
+      "stuck": {
+        "title": "机器人受阻的地方",
+        "text": "向 AI 机器人返回错误的页面，以及如何修复。"
+      },
+      "bots": {
+        "title": "来访的机器人",
+        "text": "ChatGPT、Claude、Perplexity 等：是哪些、为了什么、来了多少次。"
+      },
+      "pages": {
+        "title": "读取的页面",
+        "text": "AI 机器人最常打开的页面，以及您网站的响应。"
+      }
+    },
+    "where": "日志文件在哪里？",
+    "read": "已读取 {count, number} 行",
+    "found": "{count, number} 次 AI 机器人请求",
+    "lead": {
+      "errors": "AI 机器人无法打开您的 {count, number} 个页面",
+      "clean": "没有 AI 机器人受阻",
+      "none": "此文件中没有 AI 机器人"
+    },
+    "counts": {
+      "pages": "个页面向 AI 机器人返回了错误",
+      "hits": "次 AI 机器人请求",
+      "bots": "种 AI 机器人来访"
+    },
+    "fix": {
+      "title": "请先修复这些",
+      "text": "AI 机器人无法打开这些页面。加粗的机器人是为当时正在向 AI 提问的人而来。",
+      "blocked": "通常是防火墙或机器人防护所致，而非 robots.txt。请在那里按名称和公布的地址放行该机器人。",
+      "missing": "将该地址重定向到最接近的可用页面，或恢复该页面。",
+      "server": "机器人读取时您的服务器出错。请查看服务器的错误日志。",
+      "times": "{count, number} 次",
+      "pages": "{count, number} 个页面",
+      "more": "另有 {count, number} 个"
+    },
+    "bots": {
+      "title": "来访的机器人",
+      "user": "有人向 AI 提问时打开页面。",
+      "search": "为 AI 搜索回答查找页面。",
+      "training": "收集页面以训练 AI 模型。",
+      "note": "这里仅按名称统计机器人，而名称可以伪造。将网站连接到 Ansvisor 后，还会核对机器人的地址。绝不会显示访客的 IP 地址。"
+    },
+    "pages": {
+      "title": "读取最多的页面",
+      "user": "回答",
+      "search": "搜索",
+      "training": "训练",
+      "more": "共 {count} 个页面，显示 {shown} 个。下载文件包含全部页面。"
+    },
+    "answers": {
+      "title": "您网站的响应",
+      "opened": "已打开",
+      "redirected": "已重定向",
+      "other": "其他错误",
+      "none": "日志中没有状态码"
+    },
+    "none": {
+      "title": "可能的原因",
+      "short": {
+        "title": "文件涵盖的时间较短",
+        "text": "请用几天的日志重试。"
+      },
+      "stopped": {
+        "title": "机器人在到达服务器前被拦下",
+        "text": "如果 Cloudflare 等服务拦截了它们，日志中就不会出现。请检查那里的机器人设置。"
+      },
+      "robots": {
+        "title": "robots.txt 将它们挡在外面",
+        "text": "用 <link>robots.txt 生成器</link>检查您允许哪些机器人。"
+      },
+      "looked": "我们查找的机器人："
+    },
+    "columns": {
+      "page": "页面",
+      "pages": "页面",
+      "bot": "机器人",
+      "company": "公司",
+      "type": "机器人类型",
+      "status": "状态",
+      "hits": "请求",
+      "errors": "错误",
+      "last": "最近访问 (UTC)",
+      "fix": "待修复"
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> 是空的",
+        "fix": "请选择至少包含一条请求的日志文件。"
+      },
+      "notLog": {
+        "title": "<file>{name}</file> 不是访问日志",
+        "fix": "请选择服务器写入的日志文件，每行一条请求。"
+      },
+      "noNames": {
+        "title": "<file>{name}</file> 没有记录访客名称",
+        "fix": "因此无法判断是否有 AI 机器人来过。请将服务器的日志格式设为 <code>combined</code>（在 IIS 中添加 User Agent 字段），几天后重试。"
+      },
+      "compressed": {
+        "title": "<file>{name}</file> 是压缩文件",
+        "fix": "请解压后放入其中的文件。"
+      },
+      "unreadable": {
+        "title": "无法读取 <file>{name}</file>",
+        "fix": "请确认文件仍在原处，然后重试。"
+      }
+    },
+    "cta": {
+      "title": "无需上传文件即可关注 AI 机器人",
+      "text": "连接您的网站：Ansvisor 会核实机器人的真伪，并显示它们受阻的页面。"
+    },
+    "another": "其他文件",
+    "download": "下载",
+    "reading": {
+      "title": "正在读取 <file>{name}</file>",
+      "label": "文件读取进度",
+      "stop": "停止"
+    }
+  },
   "readinessTool": {
     "title": "你的网站为 AI 智能体做好准备了吗？",
     "metaDescription": "输入你的域名，查看 AI 智能体在你的网站上能走多远，以及最先要修复的三件事。免费，无需账户。",

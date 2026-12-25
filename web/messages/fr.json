@@ -30943,6 +30943,138 @@
       }
     }
   },
+  "botLogTool": {
+    "title": "Quels bots IA lisent votre site ?",
+    "metaDescription": "Déposez le journal d'accès de votre serveur et voyez quels bots IA lisent vos pages et où ils ont reçu une erreur. Gratuit, sans compte, et votre fichier reste sur votre ordinateur.",
+    "subtitle": "Déposez le journal d'accès de votre serveur pour voir quels bots IA sont venus et quelles pages leur ont renvoyé une erreur. Gratuit, sans compte.",
+    "private": "Votre fichier ne quitte jamais votre ordinateur. Il est lu dans votre navigateur.",
+    "drop": {
+      "title": "Déposez votre fichier journal ici",
+      "formats": "Apache, nginx, IIS, Caddy ou lignes JSON. Un fichier compressé .gz convient aussi.",
+      "choose": "Choisir un fichier",
+      "sample": "Essayer un exemple"
+    },
+    "what": {
+      "title": "Ce que vous verrez",
+      "stuck": {
+        "title": "Où les bots sont bloqués",
+        "text": "Les pages qui ont renvoyé une erreur à un bot IA, et comment les corriger."
+      },
+      "bots": {
+        "title": "Les bots venus",
+        "text": "ChatGPT, Claude, Perplexity et d'autres : lesquels, pourquoi et combien de fois."
+      },
+      "pages": {
+        "title": "Les pages lues",
+        "text": "Les pages que les bots IA ouvrent le plus, et ce que votre site a répondu."
+      }
+    },
+    "where": "Où se trouve votre fichier journal ?",
+    "read": "{count, plural, one {# ligne lue} other {# lignes lues}}",
+    "found": "{count, plural, one {# requête de bot IA} other {# requêtes de bots IA}}",
+    "lead": {
+      "errors": "Les bots IA n'ont pas pu ouvrir {count, plural, one {# de vos pages} other {# de vos pages}}",
+      "clean": "Aucun bot IA n'est bloqué",
+      "none": "Aucun bot IA dans ce fichier"
+    },
+    "counts": {
+      "pages": "{count, plural, one {page a renvoyé une erreur à un bot IA} other {pages ont renvoyé une erreur à un bot IA}}",
+      "hits": "{count, plural, one {requête de bot IA} other {requêtes de bots IA}}",
+      "bots": "{count, plural, one {bot IA est venu} other {bots IA différents sont venus}}"
+    },
+    "fix": {
+      "title": "À corriger en premier",
+      "text": "Les bots IA n'ont pas pu ouvrir ces pages. Un bot en gras venait pour une personne qui interrogeait une IA à ce moment-là.",
+      "blocked": "C'est en général un pare-feu ou une protection anti-bots, pas robots.txt. Autorisez-y le bot par son nom et ses adresses publiées.",
+      "missing": "Redirigez l'adresse vers la page en ligne la plus proche, ou rétablissez la page.",
+      "server": "Votre serveur a échoué pendant la lecture du bot. Consultez son journal d'erreurs.",
+      "times": "{count, plural, one {# fois} other {# fois}}",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "more": "et {count, plural, one {# autre} other {# autres}}"
+    },
+    "bots": {
+      "title": "Les bots venus",
+      "user": "Ouvrent une page quand quelqu'un interroge une IA.",
+      "search": "Trouvent des pages pour les réponses de recherche IA.",
+      "training": "Collectent des pages pour entraîner des modèles d'IA.",
+      "note": "Ici, les bots sont comptés par leur nom seul, et un nom peut être imité. Quand vous connectez votre site à Ansvisor, l'adresse du bot est vérifiée aussi. Les adresses IP de vos visiteurs ne sont jamais affichées."
+    },
+    "pages": {
+      "title": "Pages les plus lues",
+      "user": "Réponses",
+      "search": "Recherche",
+      "training": "Entraînement",
+      "more": "{shown} pages sur {count}. Le téléchargement les contient toutes."
+    },
+    "answers": {
+      "title": "Ce que votre site a répondu",
+      "opened": "Ouverte",
+      "redirected": "Redirigée",
+      "other": "Autres erreurs",
+      "none": "Aucun statut dans le journal"
+    },
+    "none": {
+      "title": "Raisons possibles",
+      "short": {
+        "title": "Le fichier couvre une courte période",
+        "text": "Réessayez avec un journal de quelques jours."
+      },
+      "stopped": {
+        "title": "Les bots sont arrêtés avant votre serveur",
+        "text": "Si un service comme Cloudflare les bloque, ils n'atteignent jamais votre journal. Vérifiez-y les réglages des bots."
+      },
+      "robots": {
+        "title": "robots.txt les tient à l'écart",
+        "text": "Vérifiez quels bots vous autorisez avec le <link>générateur de robots.txt</link>."
+      },
+      "looked": "Bots recherchés :"
+    },
+    "columns": {
+      "page": "Page",
+      "pages": "Pages",
+      "bot": "Bot",
+      "company": "Entreprise",
+      "type": "Type de bot",
+      "status": "Statut",
+      "hits": "Requêtes",
+      "errors": "Erreurs",
+      "last": "Dernière visite (UTC)",
+      "fix": "À corriger"
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> est vide",
+        "fix": "Choisissez un fichier journal contenant au moins une requête."
+      },
+      "notLog": {
+        "title": "<file>{name}</file> n'est pas un journal d'accès",
+        "fix": "Choisissez le fichier journal écrit par votre serveur, avec une requête par ligne."
+      },
+      "noNames": {
+        "title": "<file>{name}</file> ne nomme pas ses visiteurs",
+        "fix": "Impossible donc de dire si des bots IA sont venus. Réglez le format du journal de votre serveur sur <code>combined</code> (sur IIS, ajoutez le champ User Agent) et réessayez dans quelques jours."
+      },
+      "compressed": {
+        "title": "<file>{name}</file> est compressé",
+        "fix": "Décompressez-le et déposez le fichier qu'il contient."
+      },
+      "unreadable": {
+        "title": "<file>{name}</file> n'a pas pu être lu",
+        "fix": "Vérifiez que le fichier existe toujours et réessayez."
+      }
+    },
+    "cta": {
+      "title": "Suivez les bots IA sans déposer de fichier",
+      "text": "Connectez votre site : Ansvisor vérifie que les bots sont authentiques et montre les pages où ils sont bloqués."
+    },
+    "another": "Autre fichier",
+    "download": "Télécharger",
+    "reading": {
+      "title": "Lecture de <file>{name}</file>",
+      "label": "Partie du fichier lue",
+      "stop": "Arrêter"
+    }
+  },
   "readinessTool": {
     "title": "Votre site est-il prêt pour les agents IA ?",
     "metaDescription": "Saisissez votre domaine pour voir jusqu'où vont les agents IA sur votre site et les trois premières choses à corriger. Gratuit, sans compte.",
