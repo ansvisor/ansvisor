@@ -174,7 +174,6 @@ export function serializeChartSvg(
 /** The SVG as a data URL, without the characters XML can't hold. */
 export function svgDataUrl(markup: string): string {
   const text = markup
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
     // Half of a letter, left where a text was cut.
     .replace(/[\ud800-\udfff]/gu, '\ufffd');
