@@ -11,14 +11,14 @@ For ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants: tracking, an
 
 <table>
   <tr>
-    <td align="center" width="33%"><b>Track</b><br />every answer that names you or a rival</td>
-    <td align="center" width="33%"><b>Analyze</b><br />why you win or lose, with the sources</td>
-    <td align="center" width="33%"><b>Act</b><br />a ranked list of what to do next</td>
+    <td align="center" valign="top" width="33%"><b>Track</b><br /><sub>every answer that names you or a rival</sub></td>
+    <td align="center" valign="top" width="33%"><b>Analyze</b><br /><sub>why you win or lose, with the sources</sub></td>
+    <td align="center" valign="top" width="33%"><b>Act</b><br /><sub>a ranked list of what to do next</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><b>Content</b><br />pages written or optimized for AI</td>
-    <td align="center" width="33%"><b>Site audits</b><br />50+ AEO/GEO checks, with the fix</td>
-    <td align="center" width="33%"><b>Agents &amp; Chat</b><br />agents that do the work, Chat that explains why</td>
+    <td align="center" valign="top" width="33%"><b>Content</b><br /><sub>pages written or optimized for AI</sub></td>
+    <td align="center" valign="top" width="33%"><b>Site audits</b><br /><sub>50+ AEO/GEO checks, with the fix</sub></td>
+    <td align="center" valign="top" width="33%"><b>Agents &amp; Chat</b><br /><sub>agents that do the work, Chat that explains why</sub></td>
   </tr>
 </table>
 
