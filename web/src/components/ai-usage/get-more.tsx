@@ -32,6 +32,7 @@ import { gbLabel } from '@/lib/chat/files';
 import { formatMonthDay } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ownKeyOffered } from './ai-usage-get-more';
+import { ContentPackPromise } from './content-pack';
 import { TopUpPicker } from './top-up-picker';
 import { GetMoreContext, type GetMoreTab } from './get-more-context';
 import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
@@ -130,6 +131,7 @@ function GetMoreBody({
   onAdded: () => void;
 }) {
   const t = useTranslations('aiUsage.getMoreWindow');
+  const tPack = useTranslations('contentPack');
   const tAdd = useTranslations('settings.addOns');
   const tFiles = useTranslations('chatFiles');
   const tContract = useTranslations('contractPlans');
@@ -232,9 +234,15 @@ function GetMoreBody({
         </p>
       )}
 
-      {/* AI: the usage top-ups (00547 retired the credit packs). */}
+      {/* AI: the content packs, the usage top-ups (00547 retired the credit packs). */}
+      {tab === 'ai' && (
+        <ContentPackPromise
+          title={<h3 className="text-base leading-none font-medium">{tPack('title')}</h3>}
+        />
+      )}
       {tab === 'ai' && (
         <TopUpPicker
+          showUsage
           onBought={() => {
             later.current = window.setTimeout(() => {
               refresh();
@@ -342,7 +350,7 @@ function GetMoreBody({
             !addOns.isAdmin && (
               <AskAdminButton
                 variant="default"
-                asked={t(tab === 'ai' ? 'askAi' : 'askStorage')}
+                asked={tab === 'ai' ? tPack('ask') : t('askStorage')}
                 ruleKind="plan"
                 ruleDetail={tAdd('askAdmin')}
               />

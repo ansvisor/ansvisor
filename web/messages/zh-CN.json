@@ -243,6 +243,34 @@
     "daily_runs_not_allowed": "{max, plural, one {您工作区的 Prompt 每天运行 1 次。如需更频繁运行,请联系我们。} other {您工作区的 Prompt 每天最多可运行 # 次。}}",
     "weekly_not_allowed": "您的套餐不包含每周追踪。升级到 Growth 即可每周运行 Prompt。"
   },
+  "contentPack": {
+    "title": "内容包",
+    "line": "不是普通的内容，而是基于 AI 搜索数据的内容。",
+    "source": "从买家提出、ChatGPT 会搜索的问题出发。",
+    "label": "内容包",
+    "sizes": {
+      "small": "小",
+      "medium": "中",
+      "large": "大",
+      "other": "+{multiplier}倍"
+    },
+    "named": "内容包 · {size}",
+    "oneOf": "大约可完成以下任意一项",
+    "pages": "<b>{count, number}</b> 个新页面",
+    "optimizations": "<b>{count, number}</b> 个优化页面",
+    "faqPages": "<b>{count, number}</b> 个带 FAQ 的页面",
+    "also": "另加 {opportunities} 个内容机会和 {briefs} 份简报",
+    "usage": "{multiplier} 倍 AI 用量，包括聊天",
+    "terms": "一次性付款 · 有效期至 {date} · 不会续订",
+    "termsNoDate": "一次性付款 · 有效期至方案续订 · 不会续订",
+    "info": "一个内容包够做什么",
+    "infoText": "数字为大致上限。新页面、优化和 FAQ 共用一个内容包。较长的页面和聊天会用得更多。每 {per} 个带 FAQ 的页面还会使用其中 1 个内容机会。",
+    "until": "截至 {date}",
+    "add": "添加内容包",
+    "ask": "购买内容包",
+    "done": "内容包已购买。付款确认后立即生效。",
+    "briefsUsed": "您已用完本计费周期的全部 {limit} 份内容简报。内容包可立即增加，或等待方案续订。"
+  },
   "aiUsage": {
     "meter": {
       "ai": "AI",
@@ -271,15 +299,11 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "title": "AI 用量加购",
-        "label": "AI 用量加购包",
-        "buy": "购买 {option} · {price}",
         "confirm": "现在使用已保存的银行卡支付 {price} 吗?加购额度将计入本周期,直至套餐续订。",
         "pay": "支付 {price}",
         "cancel": "取消",
         "paying": "支付中…",
-        "done": "加购成功。付款确认后即刻生效。",
-        "starter": "Growth 套餐包含 5 倍 AI 用量,需要更多时还可随时加购 AI 用量。",
+        "starter": "Growth 套餐包含 5 倍 AI 用量，需要更多时还可随时添加内容包。",
         "seeGrowth": "查看 Growth",
         "oldCredits": "AI 额度包已停售;您已购买的额度在到期前仍然有效。"
       },
@@ -291,7 +315,6 @@
       "aiLine": "本月 AI 用量：{percent} · {plan} · 重置日期：{date}",
       "aiLineNoDate": "本月 AI 用量：{percent} · {plan}",
       "ownKey": "使用您自己的密钥",
-      "askAi": "购买 AI 用量加购包",
       "askStorage": "购买存储包",
       "estimates": {
         "title": "一个资源包大致可覆盖的内容",
@@ -17330,7 +17353,8 @@
       "earned": "其他网站上的报道：文章、评价、外链"
     },
     "usage": {
-      "title": "当前账单周期",
+      "title": "您本月的内容额度",
+      "info": "计入哪些内容",
       "opportunities": "新机会",
       "faqs": "其中 {used} 个用于 FAQ（{pages} 个页面）",
       "briefs": "内容简报",
@@ -17848,7 +17872,7 @@
       },
       "questions": {
         "empty": "没有等待批准的问题。请选择页面以获取问题。",
-        "count": "{chosen, plural, other {# 个问题}}\u00a0· {spares, plural, other {# 个备选}}",
+        "count": "{chosen, plural, other {# 个问题}} · {spares, plural, other {# 个备选}}",
         "forPage": "这些问题属于以下页面",
         "approve": "批准",
         "preparing": "正在准备此页面的问题",
@@ -17860,7 +17884,7 @@
         "sparesHint": "移除问题后，可添加一个来替代",
         "addNamed": "添加：{question}",
         "total": "{pages, plural, other {# 个页面}}，{questions, plural, other {# 个问题}}",
-        "uses": "使用 {count} 个内容额度\u00a0· 本月剩余 {remaining} 个",
+        "uses": "使用 {count} 个内容额度 · 本月剩余 {remaining} 个",
         "ratio": "每 {per} 个写好答案的页面使用 1 个内容额度，与新机会共用每月额度。建议的问题和您的修改不占用额度。",
         "discard": "放弃",
         "discarded": "问题已搁置。再次为此页面建议问题即可找回。",
@@ -17877,7 +17901,7 @@
         "downloadOnly": "您的网站不接受来自 Ansvisor 的草稿。请下载答案并添加到您的页面。",
         "sendAll": "全部发送",
         "sendFailed": "未发送",
-        "count": "{ready, plural, other {# 个答案}}\u00a0· {needed, plural, =0 {已就绪} other {# 个需要信息}}",
+        "count": "{ready, plural, other {# 个答案}} · {needed, plural, =0 {已就绪} other {# 个需要信息}}",
         "forPage": "这些答案属于以下页面",
         "send": "发送",
         "canDownload": "您仍可下载答案。",
@@ -25703,18 +25727,6 @@
         "limit": "您的套餐包含 {base} 个品牌。新上限为 <b>{limit}</b>。"
       },
       "topUp": {
-        "title": "AI 用量加购",
-        "description": "一次性付款。在您的套餐于 {date} 续订前，增加 AI 用量、简报和机会数；不会自动续订。",
-        "descriptionNoDate": "一次性付款。在您的套餐续订前，增加 AI 用量、简报和机会数；不会自动续订。",
-        "short": "一次性付款 · 有效期至 {date} · 不会续订",
-        "shortNoDate": "一次性付款 · 有效期至方案续订 · 不会续订",
-        "what": "充值包包含什么",
-        "label": "AI 用量加购",
-        "none": "无",
-        "option": "+{multiplier}倍",
-        "usage": "{multiplier} 倍 AI 用量",
-        "adds": "本月 AI 用量的 {multiplier}× · +{briefs} 份简报 · +{opportunities} 个机会",
-        "alsoAdds": "本月还将额外增加 {briefs} 份简报和 {opportunities} 个机会。",
         "once": "一次性 {price}"
       },
       "summary": "{prompts} 个 Prompt 地区 · {brands} 个品牌",
@@ -25732,9 +25744,8 @@
         "tracking": "额外追踪",
         "trackingNone": "无额外追踪",
         "brands": "{count, plural, =0 {无额外品牌} other {# 个额外品牌}}",
-        "topUp": "AI 用量加购 +{multiplier}倍，一次性付款",
         "dueToday": "今日应付",
-        "dueTodayNote": "slots、额外追踪和品牌按本周期剩余时间计费,充值包按全额计费。",
+        "dueTodayNote": "slots、额外追踪和品牌按本周期剩余时间计费，内容包按全额计费。",
         "slots": "{platform} slots",
         "slotsValue": "{slots}(新增 {extra})",
         "volumeDiscount": "批量折扣({percent}%)",
@@ -25748,7 +25759,7 @@
         "processing": "处理中…",
         "slotsWaiting": "{platform}:最新的 {count} 个 Prompt 地区将等待 slot。不会删除任何内容;再次添加 slots 即可继续追踪。"
       },
-      "done": "您的附加项已更新。充值将在付款确认后立即生效。",
+      "done": "您的附加项已更新。内容包将在付款确认后立即生效。",
       "notice": {
         "failedTitle": "未完成：没有任何更改，也未收费",
         "unconfirmedTitle": "付款未确认",
@@ -25759,8 +25770,7 @@
         "charged": "今日扣款：{price}。",
         "slots": "{slots} 个 {platform} slot",
         "brands": "{count, plural, other {# 个品牌}}",
-        "topUp": "AI 用量 {multiplier}x 充值",
-        "topUpNote": "付款确认后充值立即生效。",
+        "topUpNote": "内容包将在付款确认后立即生效。",
         "dismiss": "关闭"
       },
       "states": {
@@ -25798,7 +25808,6 @@
         "discount": "额外追踪享 {percent}% 批量折扣,已计入上方价格。",
         "discountDrops": "您的批量折扣将从 {from}% 降至 {to}%,因此上方价格将上涨。",
         "brands": "{count, plural, other {# 个品牌}} · 每个 {price}",
-        "topUp": "{multiplier}倍 AI 用量 · 截至 {date}",
         "total": "{interval, select, year {年度} other {月度}}总计（自下次续订起）<b>{price}</b>",
         "undoAll": "撤销所有更改",
         "dueToday": "今日应付：本周期剩余时间内新增项目的费用，详见“核对并支付”。",

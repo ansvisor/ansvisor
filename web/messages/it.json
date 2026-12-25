@@ -243,6 +243,34 @@
     "daily_runs_not_allowed": "{max, plural, one {I Prompt del Suo spazio di lavoro vengono eseguiti una volta al giorno. Ci contatti per eseguirli più spesso.} other {I Prompt del Suo spazio di lavoro possono essere eseguiti al massimo # volte al giorno.}}",
     "weekly_not_allowed": "Il tuo piano non include il monitoraggio settimanale. Passa a Growth per eseguire i prompt ogni settimana."
   },
+  "contentPack": {
+    "title": "Pacchetto contenuti",
+    "line": "Non contenuti qualsiasi. Contenuti basati sui dati di ricerca IA.",
+    "source": "Parte dalle domande che i tuoi acquirenti fanno e che ChatGPT cerca.",
+    "label": "Pacchetti contenuti",
+    "sizes": {
+      "small": "Piccolo",
+      "medium": "Medio",
+      "large": "Grande",
+      "other": "+{multiplier}x"
+    },
+    "named": "Pacchetto contenuti · {size}",
+    "oneOf": "Circa, una di queste opzioni",
+    "pages": "<b>{count, number}</b> nuove pagine",
+    "optimizations": "<b>{count, number}</b> pagine ottimizzate",
+    "faqPages": "<b>{count, number}</b> pagine con FAQ",
+    "also": "Inoltre +{opportunities} opportunità di contenuto e +{briefs} brief",
+    "usage": "Utilizzo IA {multiplier}x, anche per la Chat",
+    "terms": "Un solo pagamento · fino al {date} · non si rinnova",
+    "termsNoDate": "Un solo pagamento · fino al rinnovo del piano · non si rinnova",
+    "info": "Per cosa basta un pacchetto",
+    "infoText": "I numeri sono limiti massimi approssimativi. Nuove pagine, ottimizzazioni e FAQ condividono lo stesso pacchetto. Le pagine più lunghe e la Chat ne usano di più. Ogni {per} pagine con FAQ usano anche una delle sue opportunità di contenuto.",
+    "until": "Fino al {date}",
+    "add": "Aggiungi pacchetto",
+    "ask": "Acquista un pacchetto contenuti",
+    "done": "Pacchetto acquistato. Vale appena il pagamento è confermato.",
+    "briefsUsed": "Hai usato tutti i {limit} brief dei contenuti di questo periodo di fatturazione. Un pacchetto contenuti ne aggiunge subito altri, oppure attendi il rinnovo del piano."
+  },
   "aiUsage": {
     "meter": {
       "ai": "IA",
@@ -271,15 +299,11 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "title": "Ricarica di utilizzo IA",
-        "label": "Ricariche di utilizzo IA",
-        "buy": "Acquista {option} · {price}",
         "confirm": "Pagare ora {price} con la carta registrata? Verrà aggiunto a questo periodo fino al rinnovo del piano.",
         "pay": "Paga {price}",
         "cancel": "Annulla",
         "paying": "Pagamento in corso…",
-        "done": "Ricarica acquistata. Sarà conteggiata non appena il pagamento sarà confermato.",
-        "starter": "Growth include 5 volte l'utilizzo IA e ricariche IA ogni volta che ne ha bisogno.",
+        "starter": "Growth include 5 volte l'utilizzo IA e pacchetti contenuti ogni volta che ti serve di più.",
         "seeGrowth": "Scopri Growth",
         "oldCredits": "I pacchetti di crediti IA non sono più in vendita; i crediti acquistati restano validi fino alla scadenza."
       },
@@ -291,7 +315,6 @@
       "aiLine": "Utilizzo IA questo mese: {percent} · {plan} · si ripristina il {date}",
       "aiLineNoDate": "Utilizzo IA questo mese: {percent} · {plan}",
       "ownKey": "Usa la tua chiave",
-      "askAi": "Acquista una ricarica di utilizzo IA",
       "askStorage": "Acquista un pacchetto di spazio",
       "estimates": {
         "title": "Cosa può coprire all'incirca un pacchetto",
@@ -17382,7 +17405,8 @@
       "earned": "Copertura su altri siti: articoli, recensioni, link"
     },
     "usage": {
-      "title": "Questo periodo di fatturazione",
+      "title": "La tua quota di contenuti di questo mese",
+      "info": "Cosa conta",
       "opportunities": "Nuove opportunità",
       "faqs": "Di cui {used} per le FAQ, {pages, plural, one {# pagina} other {# pagine}}",
       "briefs": "Brief dei contenuti",
@@ -17900,7 +17924,7 @@
       },
       "questions": {
         "empty": "Nessuna domanda in attesa di approvazione. Scegli delle pagine per averne.",
-        "count": "{chosen, plural, one {# domanda} other {# domande}}\u00a0· {spares} di riserva",
+        "count": "{chosen, plural, one {# domanda} other {# domande}} · {spares} di riserva",
         "forPage": "Queste domande sono per",
         "approve": "Approva",
         "preparing": "Preparazione delle domande di questa pagina",
@@ -17929,7 +17953,7 @@
         "downloadOnly": "Il tuo sito non accetta bozze da Ansvisor. Scarica le risposte e aggiungile alle tue pagine.",
         "sendAll": "Invia tutto",
         "sendFailed": "Non inviato",
-        "count": "{ready, plural, one {# risposta} other {# risposte}}\u00a0· {needed, plural, =0 {pronto} one {# informazione richiesta} other {# informazioni richieste}}",
+        "count": "{ready, plural, one {# risposta} other {# risposte}} · {needed, plural, =0 {pronto} one {# informazione richiesta} other {# informazioni richieste}}",
         "forPage": "Queste risposte sono per",
         "send": "Invia",
         "canDownload": "Puoi comunque scaricare le risposte.",
@@ -25755,18 +25779,6 @@
         "limit": "Il tuo piano include {base} brand. Nuovo limite: <b>{limit}</b>."
       },
       "topUp": {
-        "title": "Ricarica di utilizzo IA",
-        "description": "Un solo pagamento. Aggiunge utilizzo IA, brief e opportunità fino al rinnovo del piano il {date}; non si rinnova.",
-        "descriptionNoDate": "Un solo pagamento. Aggiunge utilizzo IA, brief e opportunità fino al rinnovo del piano; non si rinnova.",
-        "short": "Un solo pagamento · fino al {date} · non si rinnova",
-        "shortNoDate": "Un solo pagamento · fino al rinnovo del piano · non si rinnova",
-        "what": "Cosa aggiunge una ricarica",
-        "label": "Ricariche di utilizzo IA",
-        "none": "Nessuna",
-        "option": "+{multiplier}x",
-        "usage": "Utilizzo IA {multiplier}x",
-        "adds": "{multiplier}× l’utilizzo IA di questo mese · +{briefs} brief · +{opportunities} opportunità",
-        "alsoAdds": "Aggiunge anche +{briefs} brief e +{opportunities} opportunità questo mese.",
         "once": "{price} una tantum"
       },
       "summary": "{prompts} località dei Prompt · {brands} brand",
@@ -25784,9 +25796,8 @@
         "tracking": "Tracciamento extra",
         "trackingNone": "Nessun tracciamento extra",
         "brands": "{count, plural, =0 {Nessun brand extra} one {# brand extra} other {# brand extra}}",
-        "topUp": "Ricarica di utilizzo IA +{multiplier}x, un solo pagamento",
         "dueToday": "Da pagare oggi",
-        "dueTodayNote": "Il resto di questo periodo per slot, monitoraggio extra e brand, e una ricarica per intero.",
+        "dueTodayNote": "Il resto di questo periodo per slot, monitoraggio extra e brand, e un pacchetto contenuti per intero.",
         "slots": "Slot {platform}",
         "slotsValue": "{slots} (+{extra} aggiunti)",
         "volumeDiscount": "Sconto sul volume ({percent}%)",
@@ -25800,7 +25811,7 @@
         "processing": "Elaborazione in corso…",
         "slotsWaiting": "{platform}: le {count} località di Prompt più recenti attenderanno uno slot. Nulla viene eliminato; aggiungi di nuovo slot per monitorarle."
       },
-      "done": "I tuoi add-on sono aggiornati. Una ricarica viene conteggiata non appena il pagamento è confermato.",
+      "done": "I tuoi add-on sono aggiornati. Un pacchetto contenuti vale appena il pagamento è confermato.",
       "notice": {
         "failedTitle": "Non completato: niente è stato modificato o addebitato",
         "unconfirmedTitle": "Pagamento non confermato",
@@ -25811,8 +25822,7 @@
         "charged": "Addebitato oggi: {price}.",
         "slots": "{slots} slot {platform}",
         "brands": "{count, plural, one {# brand} other {# brand}}",
-        "topUp": "Ricarica uso AI {multiplier}x",
-        "topUpNote": "La ricarica vale appena il pagamento è confermato.",
+        "topUpNote": "Un pacchetto contenuti vale appena il pagamento è confermato.",
         "dismiss": "Chiudi"
       },
       "states": {
@@ -25850,7 +25860,6 @@
         "discount": "Sconto sul volume del {percent}% sul monitoraggio extra, già incluso nei prezzi sopra.",
         "discountDrops": "Il tuo sconto sul volume scende dal {from}% al {to}%, quindi i prezzi sopra aumentano.",
         "brands": "{count, plural, one {# brand} many {# brand} other {# brand}} · {price} ciascuno",
-        "topUp": "{multiplier}x di utilizzo IA · fino al {date}",
         "total": "Totale {interval, select, year {annuale} other {mensile}} dal prossimo rinnovo <b>{price}</b>",
         "undoAll": "Annulla tutte le modifiche",
         "dueToday": "Da pagare oggi: gli elementi aggiunti per il resto di questo periodo, mostrati in Verifica e paga.",

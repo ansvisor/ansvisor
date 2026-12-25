@@ -243,6 +243,34 @@
     "daily_runs_not_allowed": "{max, plural, one {Your workspace's prompts run once a day. Contact us to run them more often.} other {Your workspace's prompts can run at most # times a day.}}",
     "weekly_not_allowed": "Your plan doesn't include weekly tracking. Upgrade to Growth to run prompts weekly."
   },
+  "contentPack": {
+    "title": "Content pack",
+    "line": "Not just any content. Content built on AI search data.",
+    "source": "Starts from the questions your buyers ask and ChatGPT searches for.",
+    "label": "Content packs",
+    "sizes": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "other": "+{multiplier}x"
+    },
+    "named": "Content pack · {size}",
+    "oneOf": "Roughly, one of these",
+    "pages": "<b>{count, number}</b> new pages",
+    "optimizations": "<b>{count, number}</b> optimized pages",
+    "faqPages": "<b>{count, number}</b> pages with FAQs",
+    "also": "Also +{opportunities} content opportunities and +{briefs} briefs",
+    "usage": "{multiplier}x AI usage, for Chat too",
+    "terms": "One payment · until {date} · doesn't renew",
+    "termsNoDate": "One payment · until your plan renews · doesn't renew",
+    "info": "What a pack covers",
+    "infoText": "The numbers are rough upper limits. New pages, optimizations and FAQs share one pack. Longer pages and Chat use more of it. Every {per} pages with FAQs also use one of its content opportunities.",
+    "until": "Until {date}",
+    "add": "Add pack",
+    "ask": "Buy a content pack",
+    "done": "Pack bought. It counts as soon as the payment is confirmed.",
+    "briefsUsed": "You've used all {limit} content briefs of this billing period. A content pack adds more now, or wait until your plan renews."
+  },
   "aiUsage": {
     "meter": {
       "ai": "AI",
@@ -271,15 +299,11 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "title": "AI usage top-up",
-        "label": "AI usage top-ups",
-        "buy": "Buy {option} · {price}",
         "confirm": "Pay {price} now, from the card on file? It adds to this period until your plan renews.",
         "pay": "Pay {price}",
         "cancel": "Cancel",
         "paying": "Paying…",
-        "done": "Top-up bought. It counts as soon as the payment is confirmed.",
-        "starter": "Growth comes with 5× the AI usage, and AI top-ups whenever you need more.",
+        "starter": "Growth comes with 5× the AI usage, and content packs whenever you need more.",
         "seeGrowth": "See Growth",
         "oldCredits": "AI credit packs are no longer sold; credits you bought stay until they expire."
       },
@@ -291,7 +315,6 @@
       "aiLine": "AI usage this month: {percent} · {plan} · resets {date}",
       "aiLineNoDate": "AI usage this month: {percent} · {plan}",
       "ownKey": "Use your own key",
-      "askAi": "Buy an AI usage top-up",
       "askStorage": "Buy a storage pack",
       "estimates": {
         "title": "What a pack can cover, roughly",
@@ -17189,7 +17212,8 @@
       "earned": "Coverage on other sites: articles, reviews, links"
     },
     "usage": {
-      "title": "This billing period",
+      "title": "Your content allowance this month",
+      "info": "What counts",
       "opportunities": "New opportunities",
       "faqs": "{used} of these for FAQs, {pages, plural, one {# page} other {# pages}}",
       "briefs": "Content briefs",
@@ -25334,18 +25358,6 @@
         "limit": "Your plan includes {base} brands. New limit <b>{limit}</b>."
       },
       "topUp": {
-        "title": "AI usage top-up",
-        "description": "One payment. Adds AI usage, briefs and opportunities until your plan renews on {date}; it doesn't renew.",
-        "descriptionNoDate": "One payment. Adds AI usage, briefs and opportunities until your plan renews; it doesn't renew.",
-        "short": "One payment · until {date} · doesn't renew",
-        "shortNoDate": "One payment · until your plan renews · doesn't renew",
-        "what": "What a top-up adds",
-        "label": "AI usage top-ups",
-        "none": "None",
-        "option": "+{multiplier}x",
-        "usage": "{multiplier}x AI usage",
-        "adds": "{multiplier}× this month’s AI usage · +{briefs} briefs · +{opportunities} opportunities",
-        "alsoAdds": "Also adds +{briefs} briefs and +{opportunities} opportunities this month.",
         "once": "{price} once"
       },
       "summary": "{prompts} prompt locations · {brands} brands",
@@ -25363,9 +25375,8 @@
         "tracking": "Extra tracking",
         "trackingNone": "No extra tracking",
         "brands": "{count, plural, =0 {No extra brands} one {# extra brand} other {# extra brands}}",
-        "topUp": "AI usage top-up +{multiplier}x, one payment",
         "dueToday": "Due today",
-        "dueTodayNote": "The rest of this period for slots, extra tracking and brands, and a top-up in full.",
+        "dueTodayNote": "The rest of this period for slots, extra tracking and brands, and a content pack in full.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} added)",
         "volumeDiscount": "Volume discount ({percent}%)",
@@ -25379,7 +25390,7 @@
         "processing": "Processing…",
         "slotsWaiting": "{platform}: the newest {count} prompt locations will wait for a slot. Nothing is deleted; add slots again to track them."
       },
-      "done": "Your add-ons are updated. A top-up counts as soon as the payment is confirmed.",
+      "done": "Your add-ons are updated. A content pack counts as soon as the payment is confirmed.",
       "notice": {
         "failedTitle": "Not completed: nothing was changed or charged",
         "unconfirmedTitle": "Payment not confirmed",
@@ -25390,8 +25401,7 @@
         "charged": "Charged today: {price}.",
         "slots": "{slots} {platform} slots",
         "brands": "{count, plural, one {# brand} other {# brands}}",
-        "topUp": "{multiplier}x AI usage top-up",
-        "topUpNote": "The top-up counts as soon as the payment is confirmed.",
+        "topUpNote": "A content pack counts as soon as the payment is confirmed.",
         "dismiss": "Dismiss"
       },
       "states": {
@@ -25429,7 +25439,6 @@
         "discount": "Volume discount {percent}% on extra tracking, in the prices above.",
         "discountDrops": "Your volume discount drops from {from}% to {to}%, so the prices above go up.",
         "brands": "{count, plural, one {# brand} other {# brands}} · {price} each",
-        "topUp": "{multiplier}x AI usage · until {date}",
         "total": "{interval, select, year {Yearly} other {Monthly}} total from the next renewal <b>{price}</b>",
         "undoAll": "Undo all changes",
         "dueToday": "Due today: the added items for the rest of this period, shown on Review and pay.",
