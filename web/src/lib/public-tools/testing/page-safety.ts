@@ -91,6 +91,8 @@ function importsOf(file: string, source: string): string[] {
  * Every file the entries load, and what is wrong with it. `publicApi`: the
  * page may call our own /api/public/ routes, so fetch and their address pass.
  * `keeps`: the files that may use browser storage, by their path in src.
+ * `handlers`: the API routes among the entries, by their path in src; what
+ * they import is checked like the rest.
  */
 export function problemsFrom(
   entries: string[],
@@ -98,7 +100,13 @@ export function problemsFrom(
     packages = [],
     publicApi = false,
     keeps = [],
-  }: { packages?: RegExp[]; publicApi?: boolean; keeps?: string[] } = {},
+    handlers = [],
+  }: {
+    packages?: RegExp[];
+    publicApi?: boolean;
+    keeps?: string[];
+    handlers?: string[];
+  } = {},
 ): { files: Set<string>; problems: string[] } {
   const allowed = [...PACKAGES, ...packages];
   const files = new Set<string>();
@@ -109,7 +117,9 @@ export function problemsFrom(
     if (files.has(file)) continue;
     files.add(file);
     const name = `${via}${path.relative(SRC, file)}`;
-    if (FORBIDDEN_FILES.test(file)) problems.push(`${name} is server or session code`);
+    const isHandler = handlers.includes(path.relative(SRC, file));
+    if (FORBIDDEN_FILES.test(file) && !isHandler)
+      problems.push(`${name} is server or session code`);
     if (!/\.tsx?$/.test(file)) continue;
     const text = readFileSync(file, 'utf8');
     const mayKeep = keeps.includes(path.relative(SRC, file));

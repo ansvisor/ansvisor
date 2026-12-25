@@ -210,6 +210,20 @@ Look around Visibility, Prompts, Competitors, Citations and the Action Center wi
 
 When you want to see your own brand, choose **Start free**.
 
+### Try it in Claude, ChatGPT or Cursor
+
+Ask your AI app about the sample brand, with no account and no key. The address of the demo MCP server:
+
+```
+https://app.ansvisor.com/api/public/demo-mcp
+```
+
+- **Claude**: on the [connectors page](https://claude.ai/customize/connectors), **Add → Add custom connector**, enter the address, then **No sign-in**. In Claude Code: `claude mcp add --transport http ansvisor-demo https://app.ansvisor.com/api/public/demo-mcp`
+- **ChatGPT** (web): [Plugins](https://chatgpt.com/plugins), the plus button, **Add custom MCP server**, enter the address, then **No authentication**. Your ChatGPT plan and role decide whether you can add one.
+- **Cursor**: in `~/.cursor/mcp.json`, add `"ansvisor-demo": { "url": "https://app.ansvisor.com/api/public/demo-mcp" }` under `mcpServers`.
+
+Then ask: _"How visible is Brewline Coffee in AI answers this week, and who is ahead of it?"_ It only reads, and every answer says the data is a sample.
+
 ## Why open source?
 
 You shouldn't need another black box to understand a black box. Every score in Ansvisor comes from code you can read, run and change: how prompts are asked, how mentions are counted and how visibility is scored.
