@@ -1,6 +1,7 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({
@@ -10,9 +11,12 @@ vi.mock('next/navigation', () => ({
 }));
 
 const { TRANSLATED_LOCALES } = await import('@/i18n/locales');
-const { PUBLIC_TOOLS, isPublicToolPath, publicToolAt, publicToolPath } = await import('./tools');
+const { PUBLIC_TOOLS, isPublicToolPath, publicToolAt, publicToolPath, toolShareImage } =
+  await import('./tools');
+const { TOOL_WORDS } = await import('./words');
 const { openPublicTool, publicToolMetadata } = await import('./page');
 const { default: robots } = await import('@/app/robots');
+const { default: sitemap } = await import('@/app/sitemap');
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -98,6 +102,64 @@ describe('search engines', () => {
     expect(mayCrawl('/api/public/agent-readiness')).toBe(false);
   });
 
+  it('find every tool in every language in the sitemap, and nothing else (#3837)', () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://app.example.com/');
+    expect(robots().sitemap).toBe('https://app.example.com/sitemap.xml');
+    expect(mayCrawl('/sitemap.xml')).toBe(true);
+    const pages = sitemap();
+    expect(pages.map((p) => p.url)).toEqual(
+      PUBLIC_TOOLS.flatMap(({ slug }) =>
+        TRANSLATED_LOCALES.map((l) => `https://app.example.com${publicToolPath(slug, l)}`),
+      ),
+    );
+    for (const { url, alternates } of pages) {
+      const { pathname } = new URL(url);
+      expect(mayCrawl(pathname)).toBe(true);
+      // The same set the page itself names, whole addresses here.
+      const { slug, locale } = publicToolAt(pathname)!;
+      const own = publicToolMetadata(slug, locale, { title: 'T', description: 'D' });
+      const named = own.alternates?.languages as Record<string, string>;
+      expect(alternates?.languages).toEqual(
+        Object.fromEntries(
+          Object.entries(named).map(([code, p]) => [code, `https://app.example.com${p}`]),
+        ),
+      );
+    }
+  });
+
+  it('find no sitemap on a self-hosted install', () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'false');
+    expect(() => sitemap()).toThrow('404');
+  });
+
+  it('may fetch each tool’s share image, 1200×630 and small', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    const dir = path.resolve(__dirname, '../../../public');
+    expect(readdirSync(path.join(dir, 'og/tools')).sort()).toEqual(
+      PUBLIC_TOOLS.map((t) => `${t.slug}.png`).sort(),
+    );
+    for (const { slug } of PUBLIC_TOOLS) {
+      const image = toolShareImage(slug);
+      expect(mayCrawl(image)).toBe(true);
+      const { width, height, size } = await sharp(readFileSync(path.join(dir, image))).metadata();
+      expect([width, height]).toEqual([1200, 630]);
+      expect(size).toBeLessThan(100_000);
+    }
+  });
+
+  it.each(TRANSLATED_LOCALES)('read a title and description that fit, in %s', (locale) => {
+    const { toolSearch } = JSON.parse(
+      readFileSync(path.resolve(__dirname, `../../../messages/${locale}.json`), 'utf8'),
+    ) as { toolSearch: Record<string, { title: string; description: string }> };
+    const words = PUBLIC_TOOLS.map(({ slug }) => toolSearch[TOOL_WORDS[slug].search]);
+    for (const { title, description } of words) {
+      expect(`${title} | Ansvisor`.length, title).toBeLessThanOrEqual(62);
+      expect(description.length, description).toBeLessThanOrEqual(155);
+    }
+    expect(new Set(words.map((w) => w.title)).size).toBe(words.length);
+  });
+
   it('are told not to index a page that says nothing itself (app/layout.tsx)', () => {
     const layout = readFileSync(path.resolve(__dirname, '../../app/layout.tsx'), 'utf8');
     expect(layout).toMatch(/robots: \{\s*index: false,\s*follow: false,/);
@@ -128,7 +190,9 @@ describe('search engines', () => {
     const tr = publicToolMetadata('robots-txt-builder', 'tr', words);
     expect(tr).toMatchObject({ ...words, robots: { index: true, follow: true } });
     expect(tr.alternates?.canonical).toBe('/tools/robots-txt-builder/tr');
-    expect(tr.openGraph?.images).toEqual(['/ansvisor-logo.png']);
+    const images = [{ url: '/og/tools/robots-txt-builder.png', width: 1200, height: 630 }];
+    expect(tr.openGraph?.images).toEqual(images);
+    expect(tr.twitter).toMatchObject({ card: 'summary_large_image', images });
     const languages = tr.alternates?.languages as Record<string, string>;
     expect(Object.keys(languages).sort()).toEqual([...TRANSLATED_LOCALES, 'x-default'].sort());
     expect(languages['x-default']).toBe('/tools/robots-txt-builder');

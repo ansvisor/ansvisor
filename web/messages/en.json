@@ -30301,9 +30301,172 @@
     "seeDemo": "See the demo",
     "more": "More free tools"
   },
+  "toolSearch": {
+    "how": "How it works",
+    "questions": "Questions and answers",
+    "robots": {
+      "name": "Robots.txt Builder for AI Bots",
+      "title": "Free Robots.txt Builder for AI Bots",
+      "description": "Choose which AI bots may read your site, keep your other rules and copy the finished robots.txt. Free, no account needed, and it runs in your browser.",
+      "how": {
+        "first": "Choose the AI bots you let in, or block only the training bots.",
+        "second": "Paste your current robots.txt to keep your other rules. Only the AI bots' groups change.",
+        "third": "Copy or download the file and put it at the top of your site."
+      },
+      "faq": {
+        "chatgpt": {
+          "question": "Can I block GPTBot and still be found in ChatGPT search?",
+          "answer": "Yes. OpenAI uses GPTBot to collect training text and OAI-SearchBot for ChatGPT search, so you can block the first and allow the second. Being allowed in doesn't mean ChatGPT will cite you."
+        },
+        "kinds": {
+          "question": "What is the difference between search, answer and training bots?",
+          "answer": "Search bots index pages for AI answers. Answer fetchers open a page when someone asks an AI about it. Training bots collect text to train AI models."
+        },
+        "follow": {
+          "question": "Do all AI bots follow robots.txt?",
+          "answer": "Most do, their companies say. ChatGPT-User doesn't always, and Perplexity-User usually doesn't, because a person's question sends them. To keep those out, use your CDN or firewall."
+        },
+        "google": {
+          "question": "Does blocking Google-Extended change my Google Search results?",
+          "answer": "No. Google-Extended only tells Google whether your pages may be used for Gemini. It doesn't change Google Search."
+        },
+        "private": {
+          "question": "Is the robots.txt I paste sent anywhere?",
+          "answer": "No. The builder runs in your browser. It sends and saves nothing, and it doesn't open your site."
+        }
+      }
+    },
+    "readiness": {
+      "name": "AI Agent Readiness Checker",
+      "title": "AI Agent Readiness Checker: Free Website Test",
+      "description": "Enter your domain to see how far AI agents get on your site, and the first three things to fix. Free, no account needed.",
+      "how": {
+        "first": "Enter your domain. We read your home page and up to three key pages without running JavaScript, as most AI bots do.",
+        "second": "Fixed rules, not an AI model, check five levels. Each level needs every level below it.",
+        "third": "You see your level and the first three things to fix."
+      },
+      "faq": {
+        "what": {
+          "question": "What does agent readiness mean?",
+          "answer": "How far an AI agent acting for a person can get on your site. The levels ask whether it can reach, find, read and use your pages and, if you sell products, see what it needs to buy."
+        },
+        "bots": {
+          "question": "Which AI bots does the check look at?",
+          "answer": "The ones that open or index pages to answer people: ChatGPT-User, OAI-SearchBot, PerplexityBot and Claude-User. Blocking training bots like GPTBot doesn't lower your level."
+        },
+        "javascript": {
+          "question": "Why can a page look empty to AI bots?",
+          "answer": "Most AI bots don't run JavaScript, so text a script adds later is missing for them. Put the main text in the page's HTML."
+        },
+        "again": {
+          "question": "When can I check my site again?",
+          "answer": "A site is read once a day, and the same answer shows for 24 hours. After a fix, come back the next day."
+        },
+        "promise": {
+          "question": "Will a higher level make AI recommend my site?",
+          "answer": "Not by itself. It means AI agents can open, read and use your pages. What an AI recommends is up to the AI."
+        }
+      }
+    },
+    "compare": {
+      "name": "AI Readiness Comparison",
+      "title": "AI Readiness Comparison: You vs. a Competitor",
+      "description": "Compare your site with a competitor's: how far AI agents get on each, and what to fix to get ahead. Free, no account needed.",
+      "how": {
+        "first": "Enter your site and a competitor's.",
+        "second": "Both get the same checks, on the home page and up to three key pages.",
+        "third": "You see both levels, every check side by side and what to fix to pass your competitor."
+      },
+      "faq": {
+        "ahead": {
+          "question": "What puts one site ahead of the other?",
+          "answer": "The level it reaches. A level counts only when every level below it is complete, so one missing step early on can hold a good site back."
+        },
+        "share": {
+          "question": "Can I share a comparison?",
+          "answer": "Yes. Press Copy link. The link works for 30 days and shows the same result and its date. Search engines are told not to index it."
+        },
+        "rate": {
+          "question": "Does it say which company is better?",
+          "answer": "No. It compares what AI agents can do on public pages on the day of the check. It doesn't rate the companies or their products."
+        },
+        "unread": {
+          "question": "What happens if one site can't be read?",
+          "answer": "You still see the other site's result, and why the first one couldn't be read. A firewall that turns our reader away is one possible reason."
+        },
+        "remove": {
+          "question": "Can I have my site's result removed?",
+          "answer": "Yes. Use the link at the bottom of a comparison. Once removed, links that show your site stop working and it can't be compared again."
+        }
+      }
+    },
+    "feed": {
+      "name": "ChatGPT Product Feed Checker",
+      "title": "Free ChatGPT Product Feed Checker",
+      "description": "Check your product feed against what ChatGPT's shopping asks for: required fields, countries, prices and links. Free, and your file stays on your computer.",
+      "how": {
+        "first": "Drop in your feed as CSV, TSV, Google XML or JSONL.",
+        "second": "Your browser checks every product against OpenAI's product feed schema.",
+        "third": "You see what to fix first, with examples from your file, and can download the list."
+      },
+      "faq": {
+        "fields": {
+          "question": "Which fields does a ChatGPT product feed need?",
+          "answer": "OpenAI's schema requires an ID, name, description, address, brand, seller, image, stock status, price and the countries the product is sold in."
+        },
+        "merchant": {
+          "question": "Can I use my Google Merchant Center feed?",
+          "answer": "You can check it here: Google's XML and field names are read, and the names OpenAI uses are shown. For OpenAI, save it as CSV, TSV or JSONL, because its schema doesn't name XML."
+        },
+        "prices": {
+          "question": "How should I write prices?",
+          "answer": "With a dot for decimals and the currency's code after it, like 18.90 USD. Leave out thousands separators."
+        },
+        "excel": {
+          "question": "Can it read an Excel file?",
+          "answer": "No. Save the sheet as CSV (UTF-8) first, then drop that file in."
+        },
+        "promise": {
+          "question": "If nothing needs fixing, will ChatGPT show my products?",
+          "answer": "That isn't promised. It means your feed has what OpenAI's schema requires. Which products ChatGPT shows is up to ChatGPT."
+        }
+      }
+    },
+    "log": {
+      "name": "AI Bot Log Checker",
+      "title": "AI Bot Log Checker: Which Bots Read Your Site?",
+      "description": "Drop in your server's access log and see which AI bots read your pages and where they got an error. Free, and your file stays on your computer.",
+      "how": {
+        "first": "Drop in an access log from nginx, Apache, IIS or Caddy.",
+        "second": "Your browser looks for the names of known AI bots in every line.",
+        "third": "You see the pages that gave them an error first, then which bots came and what they read."
+      },
+      "faq": {
+        "chatgpt": {
+          "question": "How can I tell if ChatGPT visits my site?",
+          "answer": "Look for its bots in your access log. ChatGPT-User opens a page when a question needs it, OAI-SearchBot finds pages for search, and GPTBot collects pages for training."
+        },
+        "blocked": {
+          "question": "Why does an AI bot get a 403 error?",
+          "answer": "Usually a firewall or bot protection turns it away, not robots.txt. Allow the bot there by its name and its published addresses."
+        },
+        "fake": {
+          "question": "Can a bot's name be faked?",
+          "answer": "Yes, and this page counts bots by name only. When you connect your site to Ansvisor, the bot's address is checked too."
+        },
+        "none": {
+          "question": "Why are there no AI bots in my log?",
+          "answer": "The file may cover a short time, a service like Cloudflare may stop bots before your server, or your robots.txt may keep them out."
+        },
+        "private": {
+          "question": "Are my visitors' details safe?",
+          "answer": "Your log is read in your browser and is never uploaded. Visitors' IP addresses are never shown."
+        }
+      }
+    }
+  },
   "robotsTool": {
     "title": "robots.txt builder for AI bots",
-    "metaDescription": "Choose which AI bots may read your site, keep your other rules and copy the finished robots.txt. Free, no account needed, and it runs in your browser.",
     "subtitle": "Choose which AI bots may read your site, then copy the finished file. No account needed.",
     "private": "What you paste stays in your browser.",
     "bots": {
@@ -30350,7 +30513,6 @@
   },
   "feedChecker": {
     "title": "Is your product feed ready for AI shopping?",
-    "metaDescription": "Check your product feed against what ChatGPT's shopping asks for: required fields, countries, prices and links. Free, no account needed, and your file stays on your computer.",
     "subtitle": "Drop in your file and see what it lacks of what ChatGPT asks for. Free, no account needed.",
     "private": "Your file never leaves your computer. The check runs in your browser.",
     "drop": {
@@ -30518,7 +30680,6 @@
   },
   "botLogTool": {
     "title": "Which AI bots read your site?",
-    "metaDescription": "Drop in your server's access log and see which AI bots read your pages and where they got an error. Free, no account needed, and your file stays on your computer.",
     "subtitle": "Drop in your server's access log to see which AI bots came and which pages gave them an error. Free, no account needed.",
     "private": "Your file never leaves your computer. It's read in your browser.",
     "drop": {
@@ -30650,7 +30811,6 @@
   },
   "readinessTool": {
     "title": "Is your site ready for AI agents?",
-    "metaDescription": "Enter your domain to see how far AI agents get on your site, and the first three things to fix. Free, no account needed.",
     "subtitle": "See how far AI agents get on your site, and the first three things to fix.",
     "field": "Your domain",
     "placeholder": "yourdomain.com",
@@ -30728,7 +30888,6 @@
   },
   "compareTool": {
     "title": "Which site do AI agents get further on?",
-    "metaDescription": "Compare your site with a competitor's: how far AI agents get on each, and what to fix to get ahead. Free, no account needed.",
     "subtitle": "See your site next to your competitor's, and what to fix to get ahead.",
     "yours": "Your site",
     "rival": "Your competitor",

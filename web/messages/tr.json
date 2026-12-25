@@ -30725,9 +30725,172 @@
     "seeDemo": "Demoyu gör",
     "more": "Diğer ücretsiz araçlar"
   },
+  "toolSearch": {
+    "how": "Nasıl çalışır?",
+    "questions": "Sorular ve yanıtlar",
+    "robots": {
+      "name": "Yapay Zeka Botları için robots.txt Oluşturucu",
+      "title": "Yapay Zeka Botları için robots.txt Oluşturucu",
+      "description": "Sitenizi hangi yapay zeka botlarının okuyabileceğini seçin, diğer kurallarınızı koruyun, hazır robots.txt dosyasını kopyalayın. Ücretsiz, üyelik gerekmez.",
+      "how": {
+        "first": "İzin vereceğiniz yapay zeka botlarını seçin ya da yalnızca eğitim botlarını engelleyin.",
+        "second": "Diğer kurallarınızı korumak için bugünkü robots.txt dosyanızı yapıştırın. Yalnızca yapay zeka botlarının grupları değişir.",
+        "third": "Dosyayı kopyalayın ya da indirin, sitenizin en üst dizinine koyun."
+      },
+      "faq": {
+        "chatgpt": {
+          "question": "GPTBot'u engelleyip ChatGPT aramasında yine de bulunabilir miyim?",
+          "answer": "Evet. OpenAI, eğitim metni toplamak için GPTBot'u, ChatGPT araması için OAI-SearchBot'u kullanır. İlkini engelleyip ikincisine izin verebilirsiniz. İzin vermek, ChatGPT'nin sizi kaynak göstereceği anlamına gelmez."
+        },
+        "kinds": {
+          "question": "Arama, yanıt ve eğitim botları arasındaki fark nedir?",
+          "answer": "Arama botları sayfaları yapay zeka yanıtları için dizine ekler. Yanıt botları, biri yapay zekaya soru sorduğunda sayfayı açar. Eğitim botları, modelleri eğitmek için metin toplar."
+        },
+        "follow": {
+          "question": "Bütün yapay zeka botları robots.txt'ye uyar mı?",
+          "answer": "Şirketlerinin söylediğine göre çoğu uyar. ChatGPT-User her zaman, Perplexity-User ise çoğunlukla uymaz, çünkü onları bir kişinin sorusu gönderir. Bunları engellemek için CDN'inizi veya güvenlik duvarınızı kullanın."
+        },
+        "google": {
+          "question": "Google-Extended'ı engellemek Google Arama sonuçlarımı etkiler mi?",
+          "answer": "Hayır. Google-Extended yalnızca sayfalarınızın Gemini için kullanılıp kullanılamayacağını Google'a bildirir. Google Arama'yı değiştirmez."
+        },
+        "private": {
+          "question": "Yapıştırdığım robots.txt bir yere gönderiliyor mu?",
+          "answer": "Hayır. Araç tarayıcınızda çalışır. Hiçbir şey göndermez, kaydetmez ve sitenizi açmaz."
+        }
+      }
+    },
+    "readiness": {
+      "name": "AI Ajanlarına Hazırlık Testi",
+      "title": "AI Ajanlarına Hazırlık Testi: Ücretsiz Kontrol",
+      "description": "Alan adınızı yazın, AI ajanlarının sitenizde ne kadar ilerleyebildiğini ve ilk düzeltmeniz gereken üç şeyi görün. Ücretsiz, hesap gerekmez.",
+      "how": {
+        "first": "Alan adınızı yazın. Ana sayfanızı ve en fazla üç önemli sayfanızı, çoğu AI botu gibi JavaScript çalıştırmadan okuruz.",
+        "second": "Beş seviyeyi bir AI modeli değil, sabit kurallar kontrol eder. Her seviye, altındaki bütün seviyeleri gerektirir.",
+        "third": "Seviyenizi ve ilk düzeltmeniz gereken üç şeyi görürsünüz."
+      },
+      "faq": {
+        "what": {
+          "question": "AI ajanlarına hazır olmak ne demek?",
+          "answer": "Bir kişi adına çalışan AI ajanının sitenizde ne kadar ilerleyebildiğidir. Seviyeler, sayfalarınıza ulaşıp ulaşamadığına, onları bulup okuyup kullanabildiğine ve ürün satıyorsanız satın almak için gerekenleri görebildiğine bakar."
+        },
+        "bots": {
+          "question": "Kontrol hangi AI botlarına bakıyor?",
+          "answer": "İnsanlara yanıt vermek için sayfa açan ya da dizine ekleyenlere: ChatGPT-User, OAI-SearchBot, PerplexityBot ve Claude-User. GPTBot gibi eğitim botlarını engellemek seviyenizi düşürmez."
+        },
+        "javascript": {
+          "question": "Bir sayfa AI botlarına neden boş görünebilir?",
+          "answer": "Çoğu AI botu JavaScript çalıştırmaz, bu yüzden sonradan betikle eklenen metni görmez. Ana metni sayfanın HTML'ine koyun."
+        },
+        "again": {
+          "question": "Sitemi ne zaman yeniden kontrol edebilirim?",
+          "answer": "Bir site günde bir kez okunur ve 24 saat boyunca aynı sonuç gösterilir. Düzeltme yaptıktan sonra ertesi gün yeniden deneyin."
+        },
+        "promise": {
+          "question": "Seviyem yükselirse AI sitemi önerir mi?",
+          "answer": "Tek başına bunu sağlamaz. AI ajanlarının sayfalarınızı açıp okuyabildiği ve kullanabildiği anlamına gelir. Neyi önereceğine AI kendisi karar verir."
+        }
+      }
+    },
+    "compare": {
+      "name": "AI Hazırlık Karşılaştırması",
+      "title": "AI Hazırlık Karşılaştırması: Siz ve Rakibiniz",
+      "description": "Sitenizi rakibinizle karşılaştırın: AI ajanları ikisinde ne kadar ilerliyor, öne geçmek için neyi düzeltmelisiniz? Ücretsiz, hesap gerekmez.",
+      "how": {
+        "first": "Kendi sitenizi ve rakibinizinkini yazın.",
+        "second": "İkisi de aynı kontrollerden geçer: ana sayfa ve en fazla üç önemli sayfa.",
+        "third": "İki seviyeyi, bütün kontrolleri yan yana ve rakibinizi geçmek için düzeltmeniz gerekenleri görürsünüz."
+      },
+      "faq": {
+        "ahead": {
+          "question": "Bir siteyi diğerinin önüne ne geçirir?",
+          "answer": "Ulaştığı seviye. Bir seviye, ancak altındaki bütün seviyeler tamamsa sayılır. Bu yüzden baştaki tek bir eksik, iyi bir siteyi geride tutabilir."
+        },
+        "share": {
+          "question": "Karşılaştırmayı paylaşabilir miyim?",
+          "answer": "Evet. Bağlantıyı kopyala düğmesine basın. Bağlantı 30 gün çalışır, aynı sonucu ve tarihini gösterir. Arama motorlarından onu dizine eklememesi istenir."
+        },
+        "rate": {
+          "question": "Hangi şirketin daha iyi olduğunu mu söylüyor?",
+          "answer": "Hayır. Kontrol günü AI ajanlarının herkese açık sayfalarda neler yapabildiğini karşılaştırır. Şirketleri veya ürünlerini puanlamaz."
+        },
+        "unread": {
+          "question": "Sitelerden biri okunamazsa ne olur?",
+          "answer": "Diğer sitenin sonucunu ve ilkinin neden okunamadığını yine görürsünüz. Okuyucumuzu geri çeviren bir güvenlik duvarı olası nedenlerden biridir."
+        },
+        "remove": {
+          "question": "Sitemin sonucunu kaldırtabilir miyim?",
+          "answer": "Evet. Karşılaştırmanın altındaki bağlantıyı kullanın. Kaldırıldıktan sonra sitenizi gösteren bağlantılar çalışmaz ve siteniz yeniden karşılaştırılamaz."
+        }
+      }
+    },
+    "feed": {
+      "name": "ChatGPT Ürün Feed'i Kontrolü",
+      "title": "Ücretsiz ChatGPT Ürün Feed'i Kontrolü",
+      "description": "Ürün feed'inizi ChatGPT alışverişinin istedikleriyle karşılaştırın: zorunlu alanlar, ülkeler, fiyatlar, bağlantılar. Ücretsiz, dosyanız sizde kalır.",
+      "how": {
+        "first": "Feed dosyanızı CSV, TSV, Google XML ya da JSONL olarak bırakın.",
+        "second": "Tarayıcınız her ürünü OpenAI'ın ürün feed'i şemasıyla karşılaştırır.",
+        "third": "Önce neyi düzelteceğinizi dosyanızdan örneklerle görür, listeyi indirebilirsiniz."
+      },
+      "faq": {
+        "fields": {
+          "question": "ChatGPT ürün feed'inde hangi alanlar gerekir?",
+          "answer": "OpenAI'ın şeması kimlik (ID), ad, açıklama, adres, marka, satıcı, görsel, stok durumu, fiyat ve ürünün satıldığı ülkeleri zorunlu tutar."
+        },
+        "merchant": {
+          "question": "Google Merchant Center feed'imi kullanabilir miyim?",
+          "answer": "Burada kontrol edebilirsiniz: Google'ın XML'i ve alan adları okunur, OpenAI'ın kullandığı adlar gösterilir. OpenAI için CSV, TSV ya da JSONL olarak kaydedin, çünkü şeması XML'den söz etmez."
+        },
+        "prices": {
+          "question": "Fiyatları nasıl yazmalıyım?",
+          "answer": "Ondalık için nokta kullanın ve ardından para biriminin kodunu yazın: 18.90 USD. Binlik ayırıcı kullanmayın."
+        },
+        "excel": {
+          "question": "Excel dosyası okuyabilir mi?",
+          "answer": "Hayır. Önce sayfayı CSV (UTF-8) olarak kaydedin, sonra o dosyayı bırakın."
+        },
+        "promise": {
+          "question": "Düzeltilecek bir şey yoksa ChatGPT ürünlerimi gösterir mi?",
+          "answer": "Bunun sözü verilemez. Feed'inizde OpenAI şemasının zorunlu tuttuğu her şeyin olduğu anlamına gelir. Hangi ürünleri göstereceğine ChatGPT karar verir."
+        }
+      }
+    },
+    "log": {
+      "name": "AI Bot Log Analizi",
+      "title": "AI Bot Log Analizi: Sitenizi Hangi Botlar Okuyor?",
+      "description": "Sunucunuzun erişim logunu bırakın, hangi AI botlarının sayfalarınızı okuduğunu ve nerede hata aldığını görün. Ücretsiz, dosyanız sizde kalır.",
+      "how": {
+        "first": "nginx, Apache, IIS ya da Caddy erişim logunuzu bırakın.",
+        "second": "Tarayıcınız her satırda bilinen AI botlarının adlarını arar.",
+        "third": "Önce botların hata aldığı sayfaları, sonra hangi botların geldiğini ve neleri okuduğunu görürsünüz."
+      },
+      "faq": {
+        "chatgpt": {
+          "question": "ChatGPT'nin sitemi ziyaret edip etmediğini nasıl anlarım?",
+          "answer": "Erişim logunuzda botlarını arayın. ChatGPT-User bir soru gerektirdiğinde sayfayı açar, OAI-SearchBot arama için sayfa bulur, GPTBot eğitim için sayfa toplar."
+        },
+        "blocked": {
+          "question": "AI botu neden 403 hatası alır?",
+          "answer": "Genellikle robots.txt değil, güvenlik duvarı ya da bot koruması geri çevirir. Bota orada adı ve yayımlanan adresleriyle izin verin."
+        },
+        "fake": {
+          "question": "Bir botun adı taklit edilebilir mi?",
+          "answer": "Evet, bu sayfa da botları yalnız adlarıyla sayar. Sitenizi Ansvisor'a bağladığınızda botun adresi de kontrol edilir."
+        },
+        "none": {
+          "question": "Logumda neden hiç AI botu yok?",
+          "answer": "Dosya kısa bir süreyi kapsıyor olabilir, Cloudflare gibi bir hizmet botları sunucunuza gelmeden durduruyor olabilir ya da robots.txt dosyanız onları engelliyor olabilir."
+        },
+        "private": {
+          "question": "Ziyaretçilerimin bilgileri güvende mi?",
+          "answer": "Logunuz tarayıcınızda okunur, hiçbir yere yüklenmez. Ziyaretçilerin IP adresleri gösterilmez."
+        }
+      }
+    }
+  },
   "robotsTool": {
     "title": "Yapay zeka botları için robots.txt oluşturucu",
-    "metaDescription": "Sitenizi hangi yapay zeka botlarının okuyabileceğini seçin, diğer kurallarınızı koruyun ve hazır robots.txt dosyasını kopyalayın. Ücretsiz, hesapsız, tarayıcınızda.",
     "subtitle": "Sitenizi hangi yapay zeka botlarının okuyabileceğini seçin, hazır dosyayı kopyalayın. Hesap gerekmez.",
     "private": "Yapıştırdığınız metin tarayıcınızdan çıkmaz.",
     "bots": {
@@ -30774,7 +30937,6 @@
   },
   "feedChecker": {
     "title": "Ürün feed'iniz AI alışverişe hazır mı?",
-    "metaDescription": "Ürün feed'inizi ChatGPT alışverişinin istedikleriyle karşılaştırın: zorunlu alanlar, ülkeler, fiyatlar ve bağlantılar. Ücretsiz, üyelik gerekmez, dosyanız bilgisayarınızda kalır.",
     "subtitle": "Dosyanızı bırakın, ChatGPT'nin istediği hangi bilgilerin eksik olduğunu görün. Ücretsiz, üyelik gerekmez.",
     "private": "Dosyanız bilgisayarınızdan çıkmaz. Kontrol tarayıcınızda yapılır.",
     "drop": {
@@ -30942,7 +31104,6 @@
   },
   "botLogTool": {
     "title": "Sitenizi hangi AI botları okuyor?",
-    "metaDescription": "Sunucunuzun erişim logunu bırakın, hangi AI botlarının sayfalarınızı okuduğunu ve nerede hata aldığını görün. Ücretsiz, üyelik gerekmez, dosyanız bilgisayarınızda kalır.",
     "subtitle": "Sunucunuzun erişim logunu bırakın, hangi AI botlarının geldiğini ve hangi sayfalarda hata aldığını görün. Ücretsiz, üyelik gerekmez.",
     "private": "Dosyanız bilgisayarınızdan çıkmaz. Tarayıcınızda okunur.",
     "drop": {
@@ -31074,7 +31235,6 @@
   },
   "readinessTool": {
     "title": "Siteniz AI ajanlarına hazır mı?",
-    "metaDescription": "Alan adınızı yazın, AI ajanlarının sitenizde ne kadar ilerleyebildiğini ve ilk düzeltmeniz gereken üç şeyi görün. Ücretsiz, hesap gerekmez.",
     "subtitle": "AI ajanlarının sitenizde ne kadar ilerleyebildiğini ve ilk düzeltmeniz gereken üç şeyi görün.",
     "field": "Alan adınız",
     "placeholder": "alanadiniz.com",
@@ -31152,7 +31312,6 @@
   },
   "compareTool": {
     "title": "AI ajanları hangi sitede daha ileri gidiyor?",
-    "metaDescription": "Sitenizi rakibinizle karşılaştırın: AI ajanları ikisinde ne kadar ilerliyor, öne geçmek için neyi düzeltmelisiniz? Ücretsiz, hesap gerekmez.",
     "subtitle": "Sitenizi rakibinizle yan yana görün ve önüne geçmek için neyi düzelteceğinizi öğrenin.",
     "yours": "Siteniz",
     "rival": "Rakibiniz",

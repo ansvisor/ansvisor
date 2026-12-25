@@ -17,6 +17,9 @@ import { stripLocalePrefix } from '@/i18n/strip-locale';
  * - PostHog, Vercel Analytics and Google Analytics stay off on it;
  * - public-tools-safety.test.ts follows everything its page loads.
  *
+ * Its words for search engines are in words.ts and toolSearch (messages), and
+ * its share image comes from scripts/tool-share-images.mjs.
+ *
  * Its page is app/[locale]/tools/<slug>/[[...lang]]/page.tsx: see the
  * robots.txt builder's. A plain module: the proxy, the server and the browser
  * all read it.
@@ -56,6 +59,22 @@ export function publicToolPath(slug: PublicToolSlug, locale: AnyUiLocale = DEFAU
   return (TRANSLATED_LOCALES as readonly string[]).includes(locale) && locale !== DEFAULT_LOCALE
     ? `${path}/${locale.toLowerCase()}`
     : path;
+}
+
+/** A tool's address in every language, and the one for any other: what hreflang names. */
+export function publicToolLanguages(slug: PublicToolSlug): Record<string, string> {
+  return {
+    ...Object.fromEntries(TRANSLATED_LOCALES.map((code) => [code, publicToolPath(slug, code)])),
+    'x-default': publicToolPath(slug, DEFAULT_LOCALE),
+  };
+}
+
+/** The folder in public/ of the tools' share images, drawn by scripts/tool-share-images.mjs. */
+export const SHARE_IMAGES = '/og/tools/';
+
+/** The picture a link to a tool shows when shared: 1200×630, one for every language. */
+export function toolShareImage(slug: PublicToolSlug): string {
+  return `${SHARE_IMAGES}${slug}.png`;
 }
 
 /** The language the last part of a tool's address names; null when it names none. */

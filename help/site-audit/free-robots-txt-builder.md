@@ -4,14 +4,14 @@ route: /dashboard/audit
 keywords: [free robots.txt builder, robots.txt generator, public tool, AI bots, no account, share the builder]
 synonyms: [robots.txt tool without signing up, send the robots.txt builder to a developer, free AI crawler tool, which AI bots ignore robots.txt]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-26
+last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.5.0
 approved: false
 sources: [help/site-audit/read-an-audit-report.md]
 ---
-Site Audit's robots.txt builder is also a free public page on Ansvisor Cloud, so you can send it to a developer or a client who has no account. It is the same builder: choose which AI bots may read a site, paste the current robots.txt to keep its other rules, then use **Copy** or **Download**. **More free tools** at the bottom of the page opens the others.
+Site Audit's robots.txt builder is also a free public page on Ansvisor Cloud, so you can send it to a developer or a client who has no account. It is the same builder: choose which AI bots may read a site, paste the current robots.txt to keep its other rules, then use **Copy** or **Download**. Below the tool, **How it works** and **Questions and answers** explain it, and **More free tools** opens the others.
 
 ## What happens to what you paste
 

@@ -4,15 +4,15 @@ route: /dashboard/audit
 keywords: [agent readiness, free check, ready for AI agents, readiness level]
 synonyms: [free audit, check without an account, is my site ready]
 plan: all
-updated: 2026-12-25
-last_checked: 2026-12-25
+updated: 2026-12-26
+last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.5.0
 approved: false
 sources: [help/site-audit/read-an-audit-report.md]
 ---
 
-**Is your site ready for AI agents?** is a free page anyone can use without an account, at app.ansvisor.com/tools/agent-readiness. Enter a domain and press **Check** to see the site's agent readiness level and the first three things to fix. **More free tools** at the bottom of the page opens the others.
+**Is your site ready for AI agents?** is a free page anyone can use without an account, at app.ansvisor.com/tools/agent-readiness. Enter a domain and press **Check** to see the site's agent readiness level and the first three things to fix. Below the tool, **How it works** and **Questions and answers** explain it, and **More free tools** opens the others.
 
 ## What it reads
 

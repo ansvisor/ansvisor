@@ -14,7 +14,10 @@ import { checkedSite } from '@/lib/public-tools/checked-site';
 
 const t = messages.readinessTool;
 vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: 'title') => messages.readinessTool[key],
+  getTranslations: async (namespace: string) => (key: string) =>
+    `${namespace}.${key}`
+      .split('.')
+      .reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], messages),
 }));
 vi.mock('next/navigation', () => ({
   notFound: () => {

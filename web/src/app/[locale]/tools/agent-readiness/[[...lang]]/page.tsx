@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { ToolPage } from '@/components/public-tools/tool-page';
-import { openPublicTool, publicToolMetadata } from '@/lib/public-tools/page';
+import { openPublicTool, publicToolMetadata, publicToolWords } from '@/lib/public-tools/page';
 import { ReadinessCheck } from './_check';
 
 /**
@@ -16,11 +16,7 @@ type Props = { params: Promise<{ lang?: string[] }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = openPublicTool((await params).lang);
-  const t = await getTranslations('readinessTool');
-  return publicToolMetadata(SLUG, locale, {
-    title: t('title'),
-    description: t('metaDescription'),
-  });
+  return publicToolMetadata(SLUG, locale, await publicToolWords(SLUG));
 }
 
 export default async function AgentReadinessToolPage({ params }: Props) {

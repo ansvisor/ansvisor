@@ -1,8 +1,16 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import { isCloud } from '@/config/plans';
-import { DEFAULT_LOCALE, TRANSLATED_LOCALES, type UiLocale } from '@/i18n/locales';
-import { publicToolPath, toolLocaleOf, type PublicToolSlug } from './tools';
+import type { UiLocale } from '@/i18n/locales';
+import {
+  publicToolLanguages,
+  publicToolPath,
+  toolLocaleOf,
+  toolShareImage,
+  type PublicToolSlug,
+} from './tools';
+import { TOOL_WORDS } from './words';
 
 /**
  * The language a tool's page is asked in, from its [[...lang]] part. No page
@@ -13,6 +21,13 @@ export function openPublicTool(lang: string[] | undefined): UiLocale {
   const locale = toolLocaleOf(lang);
   if (!isCloud() || !locale) notFound();
   return locale;
+}
+
+/** A tool's title and description for search engines, in the page's language. */
+export async function publicToolWords(slug: PublicToolSlug) {
+  const t = await getTranslations('toolSearch');
+  const { search } = TOOL_WORDS[slug];
+  return { title: t(`${search}.title`), description: t(`${search}.description`) };
 }
 
 /**
@@ -26,20 +41,16 @@ export function publicToolMetadata(
   { title, description }: { title: string; description: string },
 ): Metadata {
   const url = publicToolPath(slug, locale);
-  // A page's own openGraph drops the app's image; the logo is a plain file.
-  const images = ['/ansvisor-logo.png'];
+  const images = [{ url: toolShareImage(slug), width: 1200, height: 630 }];
   return {
     title,
     description,
     alternates: {
       canonical: url,
-      languages: {
-        ...Object.fromEntries(TRANSLATED_LOCALES.map((code) => [code, publicToolPath(slug, code)])),
-        'x-default': publicToolPath(slug, DEFAULT_LOCALE),
-      },
+      languages: publicToolLanguages(slug),
     },
     openGraph: { title, description, url, siteName: 'Ansvisor', type: 'website', images },
-    twitter: { card: 'summary', title, description, images },
+    twitter: { card: 'summary_large_image', title, description, images },
     robots: { index: true, follow: true },
   };
 }

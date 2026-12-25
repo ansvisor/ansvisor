@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Bot, FileText, LockKeyhole, TriangleAlert } from 'lucide-react';
 import { ToolPage, TOOL_CARD } from '@/components/public-tools/tool-page';
-import { openPublicTool, publicToolMetadata } from '@/lib/public-tools/page';
+import { openPublicTool, publicToolMetadata, publicToolWords } from '@/lib/public-tools/page';
 import { cn } from '@/lib/utils';
 import { BotLogChecker } from './_bot-log-checker';
 
@@ -32,11 +32,7 @@ type Props = { params: Promise<{ lang?: string[] }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = openPublicTool((await params).lang);
-  const t = await getTranslations('botLogTool');
-  return publicToolMetadata(SLUG, locale, {
-    title: t('title'),
-    description: t('metaDescription'),
-  });
+  return publicToolMetadata(SLUG, locale, await publicToolWords(SLUG));
 }
 
 export default async function BotLogToolPage({ params }: Props) {

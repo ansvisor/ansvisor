@@ -30737,9 +30737,172 @@
     "seeDemo": "Demo ansehen",
     "more": "Weitere kostenlose Tools"
   },
+  "toolSearch": {
+    "how": "So funktioniert es",
+    "questions": "Fragen und Antworten",
+    "robots": {
+      "name": "robots.txt-Generator für KI-Bots",
+      "title": "Kostenloser robots.txt-Generator für KI-Bots",
+      "description": "Wählen Sie, welche KI-Bots Ihre Website lesen dürfen, behalten Sie Ihre übrigen Regeln und kopieren Sie die fertige robots.txt. Kostenlos, ohne Konto.",
+      "how": {
+        "first": "Wählen Sie die KI-Bots, die Sie zulassen, oder sperren Sie nur die Trainings-Bots.",
+        "second": "Fügen Sie Ihre aktuelle robots.txt ein, um Ihre übrigen Regeln zu behalten. Nur die Gruppen der KI-Bots ändern sich.",
+        "third": "Kopieren oder laden Sie die Datei herunter und legen Sie sie ins Stammverzeichnis Ihrer Website."
+      },
+      "faq": {
+        "chatgpt": {
+          "question": "Kann ich GPTBot sperren und trotzdem in der ChatGPT-Suche gefunden werden?",
+          "answer": "Ja. OpenAI sammelt mit GPTBot Trainingstexte und nutzt OAI-SearchBot für die ChatGPT-Suche. Sie können den ersten sperren und den zweiten zulassen. Das heißt nicht, dass ChatGPT Sie als Quelle nennt."
+        },
+        "kinds": {
+          "question": "Was unterscheidet Such-Bots, Antwort-Abrufer und Trainings-Bots?",
+          "answer": "Such-Bots indexieren Seiten für KI-Antworten. Antwort-Abrufer öffnen eine Seite, wenn jemand eine KI danach fragt. Trainings-Bots sammeln Texte, um KI-Modelle zu trainieren."
+        },
+        "follow": {
+          "question": "Halten sich alle KI-Bots an robots.txt?",
+          "answer": "Die meisten, sagen ihre Anbieter. ChatGPT-User nicht immer und Perplexity-User meist nicht, weil die Frage einer Person sie schickt. Um diese fernzuhalten, nutzen Sie Ihr CDN oder Ihre Firewall."
+        },
+        "google": {
+          "question": "Ändert das Sperren von Google-Extended meine Google-Suchergebnisse?",
+          "answer": "Nein. Google-Extended sagt Google nur, ob Ihre Seiten für Gemini verwendet werden dürfen. An der Google-Suche ändert es nichts."
+        },
+        "private": {
+          "question": "Wird meine eingefügte robots.txt irgendwohin gesendet?",
+          "answer": "Nein. Der Generator läuft in Ihrem Browser. Er sendet und speichert nichts und öffnet Ihre Website nicht."
+        }
+      }
+    },
+    "readiness": {
+      "name": "KI-Agenten-Check für Websites",
+      "title": "KI-Agenten-Check: Ist Ihre Website bereit?",
+      "description": "Geben Sie Ihre Domain ein und sehen Sie, wie weit KI-Agenten auf Ihrer Website kommen und was Sie zuerst beheben sollten. Kostenlos, ohne Konto.",
+      "how": {
+        "first": "Geben Sie Ihre Domain ein. Wir lesen Ihre Startseite und bis zu drei wichtige Seiten ohne JavaScript, wie die meisten KI-Bots.",
+        "second": "Feste Regeln, kein KI-Modell, prüfen fünf Stufen. Jede Stufe setzt alle darunter voraus.",
+        "third": "Sie sehen Ihre Stufe und die drei Dinge, die Sie zuerst beheben sollten."
+      },
+      "faq": {
+        "what": {
+          "question": "Was heißt „bereit für KI-Agenten“?",
+          "answer": "Wie weit ein KI-Agent im Auftrag einer Person auf Ihrer Website kommt. Die Stufen fragen, ob er Ihre Seiten erreichen, finden, lesen und bedienen kann und, wenn Sie Produkte verkaufen, alles zum Kauf Nötige sieht."
+        },
+        "bots": {
+          "question": "Welche KI-Bots berücksichtigt die Prüfung?",
+          "answer": "Die, die Seiten öffnen oder indexieren, um Menschen zu antworten: ChatGPT-User, OAI-SearchBot, PerplexityBot und Claude-User. Trainings-Bots wie GPTBot zu sperren, senkt Ihre Stufe nicht."
+        },
+        "javascript": {
+          "question": "Warum kann eine Seite für KI-Bots leer aussehen?",
+          "answer": "Die meisten KI-Bots führen kein JavaScript aus. Text, den ein Skript später einfügt, fehlt ihnen. Setzen Sie den Haupttext ins HTML der Seite."
+        },
+        "again": {
+          "question": "Wann kann ich meine Website erneut prüfen?",
+          "answer": "Eine Website wird einmal am Tag gelesen, und 24 Stunden lang erscheint dasselbe Ergebnis. Kommen Sie nach einer Korrektur am nächsten Tag wieder."
+        },
+        "promise": {
+          "question": "Empfiehlt KI meine Website, wenn die Stufe steigt?",
+          "answer": "Nicht allein dadurch. Eine höhere Stufe heißt, dass KI-Agenten Ihre Seiten öffnen, lesen und bedienen können. Was eine KI empfiehlt, entscheidet sie selbst."
+        }
+      }
+    },
+    "compare": {
+      "name": "KI-Bereitschaft im Vergleich",
+      "title": "KI-Bereitschaft im Vergleich: zwei Websites",
+      "description": "Vergleichen Sie Ihre Website mit der eines Wettbewerbers: wie weit KI-Agenten kommen und was Sie beheben sollten. Kostenlos, ohne Konto.",
+      "how": {
+        "first": "Geben Sie Ihre Website und die eines Wettbewerbers ein.",
+        "second": "Beide durchlaufen dieselben Prüfungen, auf der Startseite und bis zu drei wichtigen Seiten.",
+        "third": "Sie sehen beide Stufen, jede Prüfung nebeneinander und was Sie beheben sollten, um vorbeizuziehen."
+      },
+      "faq": {
+        "ahead": {
+          "question": "Was bringt eine Website nach vorn?",
+          "answer": "Die erreichte Stufe. Eine Stufe zählt nur, wenn alle darunter vollständig sind. Ein fehlender Schritt am Anfang kann also auch eine gute Website zurückhalten."
+        },
+        "share": {
+          "question": "Kann ich einen Vergleich teilen?",
+          "answer": "Ja. Klicken Sie auf „Link kopieren“. Der Link gilt 30 Tage und zeigt dasselbe Ergebnis mit Datum. Suchmaschinen werden angewiesen, ihn nicht zu indexieren."
+        },
+        "rate": {
+          "question": "Sagt der Vergleich, welches Unternehmen besser ist?",
+          "answer": "Nein. Er vergleicht, was KI-Agenten am Tag der Prüfung auf öffentlichen Seiten tun können. Unternehmen und Produkte bewertet er nicht."
+        },
+        "unread": {
+          "question": "Was passiert, wenn eine Website nicht gelesen werden kann?",
+          "answer": "Sie sehen trotzdem das Ergebnis der anderen und den Grund. Eine Firewall, die unseren Leser abweist, ist eine mögliche Ursache."
+        },
+        "remove": {
+          "question": "Kann ich das Ergebnis meiner Website entfernen lassen?",
+          "answer": "Ja. Nutzen Sie den Link unten im Vergleich. Danach funktionieren Links mit Ihrer Website nicht mehr, und sie kann nicht erneut verglichen werden."
+        }
+      }
+    },
+    "feed": {
+      "name": "ChatGPT-Produkt-Feed-Checker",
+      "title": "Kostenloser ChatGPT-Produkt-Feed-Checker",
+      "description": "Prüfen Sie Ihren Produkt-Feed auf das, was ChatGPT-Shopping verlangt: Pflichtfelder, Länder, Preise, Links. Kostenlos, Ihre Datei bleibt bei Ihnen.",
+      "how": {
+        "first": "Legen Sie Ihren Feed als CSV, TSV, Google-XML oder JSONL ab.",
+        "second": "Ihr Browser prüft jedes Produkt anhand des Produkt-Feed-Schemas von OpenAI.",
+        "third": "Sie sehen mit Beispielen aus Ihrer Datei, was zuerst zu beheben ist, und können die Liste herunterladen."
+      },
+      "faq": {
+        "fields": {
+          "question": "Welche Felder braucht ein ChatGPT-Produkt-Feed?",
+          "answer": "Das Schema von OpenAI verlangt ID, Name, Beschreibung, Adresse, Marke, Verkäufer, Bild, Verfügbarkeit, Preis und die Länder, in denen das Produkt verkauft wird."
+        },
+        "merchant": {
+          "question": "Kann ich meinen Feed aus dem Google Merchant Center verwenden?",
+          "answer": "Prüfen können Sie ihn hier: Googles XML und Feldnamen werden gelesen, und Sie sehen die Namen, die OpenAI verwendet. Speichern Sie ihn für OpenAI als CSV, TSV oder JSONL, denn das Schema nennt XML nicht."
+        },
+        "prices": {
+          "question": "Wie schreibe ich Preise richtig?",
+          "answer": "Mit Punkt vor den Nachkommastellen und dem Währungscode dahinter, etwa 18.90 USD. Lassen Sie Tausendertrennzeichen weg."
+        },
+        "excel": {
+          "question": "Kann der Checker Excel-Dateien lesen?",
+          "answer": "Nein. Speichern Sie die Tabelle zuerst als CSV (UTF-8) und legen Sie dann diese Datei ab."
+        },
+        "promise": {
+          "question": "Zeigt ChatGPT meine Produkte, wenn nichts zu beheben ist?",
+          "answer": "Das ist nicht garantiert. Es heißt, dass Ihr Feed alles enthält, was das Schema von OpenAI verlangt. Welche Produkte erscheinen, entscheidet ChatGPT."
+        }
+      }
+    },
+    "log": {
+      "name": "KI-Bot-Log-Checker",
+      "title": "KI-Bot-Log-Checker: Welche Bots lesen Ihre Website?",
+      "description": "Legen Sie das Zugriffsprotokoll Ihres Servers ab und sehen Sie, welche KI-Bots Ihre Seiten lesen und wo Fehler auftreten. Kostenlos, ohne Upload.",
+      "how": {
+        "first": "Legen Sie ein Zugriffsprotokoll von nginx, Apache, IIS oder Caddy ab.",
+        "second": "Ihr Browser sucht in jeder Zeile nach den Namen bekannter KI-Bots.",
+        "third": "Sie sehen zuerst die Seiten mit Fehlern, dann, welche Bots da waren und was sie gelesen haben."
+      },
+      "faq": {
+        "chatgpt": {
+          "question": "Woran erkenne ich, ob ChatGPT meine Website besucht?",
+          "answer": "Suchen Sie seine Bots im Zugriffsprotokoll. ChatGPT-User öffnet eine Seite, wenn eine Frage sie braucht, OAI-SearchBot findet Seiten für die Suche, und GPTBot sammelt Seiten fürs Training."
+        },
+        "blocked": {
+          "question": "Warum bekommt ein KI-Bot einen 403-Fehler?",
+          "answer": "Meist weist ihn eine Firewall oder ein Bot-Schutz ab, nicht robots.txt. Lassen Sie den Bot dort mit seinem Namen und seinen veröffentlichten Adressen zu."
+        },
+        "fake": {
+          "question": "Lässt sich der Name eines Bots fälschen?",
+          "answer": "Ja, und diese Seite zählt Bots nur nach ihrem Namen. Wenn Sie Ihre Website mit Ansvisor verbinden, wird auch die Adresse des Bots geprüft."
+        },
+        "none": {
+          "question": "Warum sind keine KI-Bots in meinem Protokoll?",
+          "answer": "Vielleicht umfasst die Datei nur kurze Zeit, ein Dienst wie Cloudflare stoppt Bots vor Ihrem Server, oder Ihre robots.txt hält sie fern."
+        },
+        "private": {
+          "question": "Sind die Daten meiner Besucher sicher?",
+          "answer": "Ihr Protokoll wird in Ihrem Browser gelesen und nie hochgeladen. IP-Adressen von Besuchern werden nie angezeigt."
+        }
+      }
+    }
+  },
   "robotsTool": {
     "title": "robots.txt-Generator für KI-Bots",
-    "metaDescription": "Wählen Sie, welche KI-Bots Ihre Website lesen dürfen, behalten Sie Ihre übrigen Regeln und kopieren Sie die fertige robots.txt. Kostenlos, ohne Konto, direkt im Browser.",
     "subtitle": "Wählen Sie, welche KI-Bots Ihre Website lesen dürfen, und kopieren Sie die fertige Datei. Kein Konto nötig.",
     "private": "Was Sie einfügen, bleibt in Ihrem Browser.",
     "bots": {
@@ -30786,7 +30949,6 @@
   },
   "feedChecker": {
     "title": "Ist Ihr Produkt-Feed bereit für KI-Shopping?",
-    "metaDescription": "Prüfen Sie Ihren Produkt-Feed auf das, was das Shopping in ChatGPT verlangt: Pflichtfelder, Länder, Preise und Links. Kostenlos, ohne Konto, und Ihre Datei bleibt auf Ihrem Computer.",
     "subtitle": "Legen Sie Ihre Datei ab und sehen Sie, welche von ChatGPT verlangten Angaben fehlen. Kostenlos, ohne Konto.",
     "private": "Ihre Datei verlässt Ihren Computer nicht. Die Prüfung läuft in Ihrem Browser.",
     "drop": {
@@ -30954,7 +31116,6 @@
   },
   "botLogTool": {
     "title": "Welche KI-Bots lesen Ihre Website?",
-    "metaDescription": "Legen Sie das Zugriffsprotokoll Ihres Servers ab und sehen Sie, welche KI-Bots Ihre Seiten lesen und wo sie einen Fehler erhielten. Kostenlos, ohne Konto, und Ihre Datei bleibt auf Ihrem Computer.",
     "subtitle": "Legen Sie das Zugriffsprotokoll Ihres Servers ab und sehen Sie, welche KI-Bots kamen und auf welchen Seiten sie einen Fehler erhielten. Kostenlos, ohne Konto.",
     "private": "Ihre Datei verlässt Ihren Computer nicht. Sie wird in Ihrem Browser gelesen.",
     "drop": {
@@ -31086,7 +31247,6 @@
   },
   "readinessTool": {
     "title": "Ist Ihre Website bereit für KI-Agenten?",
-    "metaDescription": "Geben Sie Ihre Domain ein und sehen Sie, wie weit KI-Agenten auf Ihrer Website kommen und welche drei Dinge Sie zuerst beheben sollten. Kostenlos, ohne Konto.",
     "subtitle": "Sehen Sie, wie weit KI-Agenten auf Ihrer Website kommen und welche drei Dinge Sie zuerst beheben sollten.",
     "field": "Ihre Domain",
     "placeholder": "ihredomain.de",
@@ -31164,7 +31324,6 @@
   },
   "compareTool": {
     "title": "Auf welcher Website kommen KI-Agenten weiter?",
-    "metaDescription": "Vergleichen Sie Ihre Website mit der eines Wettbewerbers: wie weit KI-Agenten jeweils kommen und was Sie beheben sollten, um vorn zu liegen. Kostenlos, kein Konto nötig.",
     "subtitle": "Sehen Sie Ihre Website neben der Ihres Wettbewerbers und was Sie beheben sollten, um vorn zu liegen.",
     "yours": "Ihre Website",
     "rival": "Ihr Wettbewerber",
