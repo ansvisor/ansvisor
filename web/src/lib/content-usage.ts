@@ -24,6 +24,8 @@ export interface ContentUsage extends NoPlanMark {
     perRequest: number;
   };
   briefs: UsageCounter;
+  /** Pages whose FAQs were written (#3867); absent while the API is older than the app. */
+  faqPages?: UsageCounter;
 }
 
 /**
@@ -63,5 +65,8 @@ export function usagePercent(counter: UsageCounter): number {
 
 /** The card is only worth showing when the plan limits at least one counter. */
 export function hasContentQuota(usage: ContentUsage | null): usage is ContentUsage {
-  return !!usage && (usage.opportunities.limit !== -1 || usage.briefs.limit !== -1);
+  return (
+    !!usage &&
+    [usage.opportunities, usage.briefs, usage.faqPages].some((c) => !!c && c.limit !== -1)
+  );
 }

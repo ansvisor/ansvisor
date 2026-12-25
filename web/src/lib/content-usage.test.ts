@@ -63,6 +63,11 @@ describe('hasContentQuota', () => {
     expect(hasContentQuota(usage(-1, -1))).toBe(false);
     expect(hasContentQuota(null)).toBe(false);
   });
+
+  test('counts the FAQ pages too, when the server sends them', () => {
+    expect(hasContentQuota({ ...usage(-1, -1), faqPages: c(3, 10) })).toBe(true);
+    expect(hasContentQuota({ ...usage(-1, -1), faqPages: c(3, -1) })).toBe(false);
+  });
 });
 
 describe('onDemandMax', () => {

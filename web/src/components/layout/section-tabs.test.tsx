@@ -99,6 +99,7 @@ describe('SectionTabs', () => {
       ['Plan', '/dashboard/content/plan'],
       ['Calendar', '/dashboard/content/calendar'],
       ['Editor', '/dashboard/content/editor'],
+      ['FAQs', '/dashboard/content/faqs'],
       ['Library', '/dashboard/content/library'],
     ] as const;
     for (const [shown, path] of pages) {

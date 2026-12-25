@@ -87,6 +87,7 @@ const LIMIT_ROWS = [
   ['aiUsage', 'improveMonthlyBudgetUsd'],
   ['briefs', 'maxBriefGenerations'],
   ['opportunities', 'maxOpportunitiesPerMonth'],
+  ['faqPages', 'maxFaqPagesPerMonth'],
   ['siteAudits', 'maxSiteAudits'],
   ['volumeAnalyses', 'maxVolumeAnalyses'],
   ['runNow', 'maxDailyOnDemand'],

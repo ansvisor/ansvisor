@@ -704,7 +704,8 @@
       "setFrequency": "Sıklığı değiştirmek için bir plan gerekir",
       "changeTeams": "Ekipleri değiştirmek için bir plan gerekir",
       "changeScim": "SCIM'i değiştirmek için bir plan gerekir",
-      "editProductFaq": "Ürün SSS'lerini değiştirmek için bir plan gerekir"
+      "editProductFaq": "Ürün SSS'lerini değiştirmek için bir plan gerekir",
+      "faqs": "SSS'leri değiştirmek için bir plan gerekir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -1155,7 +1156,8 @@
     "menuOffChange": "Değiştir",
     "expandRail": "Ansvisor menüsünü genişlet",
     "collapseRail": "Ansvisor menüsünü daralt",
-    "railTip": "Ansvisor · genişletmek için üzerine gelin veya tıklayın"
+    "railTip": "Ansvisor · genişletmek için üzerine gelin veya tıklayın",
+    "contentFaqs": "SSS"
   },
   "commandPalette": {
     "title": "Git",
@@ -17382,7 +17384,9 @@
       "resets": "{date} tarihinde sıfırlanır",
       "upgrade": "Planı yükselt",
       "tooltip": "İster Ansvisor önermiş ister siz istemiş olun, her yeni fırsat bir kez sayılır; yoksayılan ve silinenler sayılmaya devam eder, birleştirilen kopyalar sayılmaz. Özet oluşturma ayrı sayılır. Kullanılmayan haklar devretmez.",
-      "tooltipResets": "Her ikisi de aboneliğinizin yenilendiği {date} tarihinde sıfırlanır."
+      "tooltipResets": "Hepsi aboneliğinizin yenilendiği {date} tarihinde sıfırlanır.",
+      "faqPages": "SSS sayfaları",
+      "faqPagesHint": "Yanıtları yazılan her sayfa bir hak kullanır. Soru önerileri ve düzenlemeleriniz hak kullanmaz."
     },
     "filters": {
       "search": "Fırsatlarda ara",
@@ -17822,7 +17826,211 @@
       "moreMoved": "{count} fırsatın daha yeri değişti."
     },
     "noWorkflowConnected": "Bağlı iş akışı yok.",
-    "selectBrand": "İçerik fırsatlarını görmek için bir marka seçin."
+    "selectBrand": "İçerik fırsatlarını görmek için bir marka seçin.",
+    "faqs": {
+      "description": "Alıcılarınızın sorularını sayfalarınızda yanıtlayın",
+      "rail": "Sayfalar",
+      "add": "Ekle",
+      "save": "Kaydet",
+      "cancel": "İptal",
+      "back": "Geri",
+      "retry": "Tekrar dene",
+      "download": "İndir",
+      "downloadAll": "Tümünü indir",
+      "steps": {
+        "label": "Adımlar",
+        "pages": "Sayfalar",
+        "questions": "Sorular",
+        "answers": "Yanıtlar",
+        "sent": "Gönderildi"
+      },
+      "types": {
+        "all": "Tümü",
+        "product": "Ürün",
+        "category": "Kategori",
+        "service": "Hizmet"
+      },
+      "states": {
+        "queued": "Sorular hazırlanıyor",
+        "measuring": "Aramalar ölçülüyor",
+        "review": "Onayınızı bekliyor",
+        "approved": "Yanıtlar yazılıyor",
+        "ready": "Yanıtlar hazır",
+        "sending": "Gönderiliyor",
+        "sent": "Taslak gönderildi",
+        "published": "Yayında",
+        "failed": "Başarısız"
+      },
+      "sources": {
+        "google": "Google",
+        "fanout": "ChatGPT aradı",
+        "followup": "ChatGPT'nin sıradaki sorusu",
+        "page": "Sayfanızdan",
+        "you": "Sizin sorunuz",
+        "volume": "ayda {volume}"
+      },
+      "pages": {
+        "selectAll": "Görünen tüm sayfaları seç",
+        "filter": "Sayfa türü",
+        "search": "Sayfa ara",
+        "add": "Adres ekle",
+        "addHint": "Markanızın sitesinde olup listede yer almayan bir sayfa.",
+        "address": "Sayfa adresi",
+        "empty": "Henüz ürün, kategori veya hizmet sayfası bulunamadı. Başlamak için bir sayfa adresi ekleyin.",
+        "noMatch": "Eşleşen sayfa yok.",
+        "select": "Seç: {page}",
+        "noFaq": "SSS yok",
+        "existing": "{count, plural, one {# soru var} other {# soru var}}",
+        "results": "Sonuç",
+        "range": "{total} içinden {from}–{to}",
+        "previous": "Önceki",
+        "next": "Sonraki",
+        "picked": "{count, plural, one {# sayfa seçili} other {# sayfa seçili}}",
+        "each": "Her sayfa için {chosen} soru ve {spares} yedek hazırlanır",
+        "most": "Tek seferde en fazla {max} sayfa",
+        "suggest": "Soru öner"
+      },
+      "questions": {
+        "empty": "Onay bekleyen soru yok. Soru almak için sayfa seçin.",
+        "count": "{chosen, plural, one {# soru} other {# soru}} · {spares, plural, one {# yedek} other {# yedek}}",
+        "forPage": "Bu sorular şu sayfa için",
+        "approve": "Onayla",
+        "preparing": "Bu sayfanın soruları hazırlanıyor",
+        "preparingHint": "Arka planda sürer. Bu sayfadan ayrılabilirsiniz.",
+        "notWritten": "Yanıtlar yazılamadı. {reason}",
+        "toPublish": "Yayınlanacak sorular",
+        "toPublishHint": "Onaylayınca yanıtları yazılır",
+        "spares": "Yedekler",
+        "sparesHint": "Çıkardığınız sorunun yerine ekleyin",
+        "addNamed": "Ekle: {question}",
+        "total": "{pages, plural, one {# sayfa} other {# sayfa}}, {questions, plural, one {# soru} other {# soru}}",
+        "uses": "{count, plural, one {# SSS hakkı kullanır} other {# SSS hakkı kullanır}} · bu ay {remaining} hak kaldı",
+        "approveAll": "Tümünü onayla",
+        "question": "Soru",
+        "editNamed": "Düzenle: {question}",
+        "removeNamed": "Çıkar: {question}",
+        "needsInfo": "Yanıtı sayfanızda yok, sizden bilgi isteyeceğiz"
+      },
+      "answers": {
+        "empty": "Kontrol edilecek yanıt yok. Önce soruları onaylayın.",
+        "total": "{pages, plural, one {# sayfa} other {# sayfa}}: {ready, plural, one {# yanıt hazır} other {# yanıt hazır}}, {needed, plural, =0 {eksik bilgi yok} one {# bilgi gerekli} other {# bilgi gerekli}}",
+        "asDraft": "Sitenize taslak olarak gider. Siz yayınlamadan ziyaretçiler görmez.",
+        "downloadOnly": "Siteniz Ansvisor'dan taslak almıyor. Yanıtları indirip sayfalarınıza ekleyin.",
+        "sendAll": "Tümünü gönder",
+        "sendFailed": "Gönderilemedi",
+        "count": "{ready, plural, one {# yanıt} other {# yanıt}} · {needed, plural, =0 {hazır} one {# bilgi gerekli} other {# bilgi gerekli}}",
+        "forPage": "Bu yanıtlar şu sayfa için",
+        "send": "Gönder",
+        "canDownload": "Yanıtları yine de indirebilirsiniz.",
+        "needed": "Bu bilgi sayfanızda ve marka bilgilerinizde yok. Yazarsanız yanıtı hazırlarız, yazmazsanız bu soru gönderilmez.",
+        "factFor": "Bu sorunun yanıtı nedir: {question}",
+        "factExample": "Örneğin: 4 hafta",
+        "answer": "Yanıt",
+        "emptied": "Yanıtı olmayan soru gönderilmez.",
+        "source": "Kaynak: {source}",
+        "editNamed": "Yanıtı düzenle: {question}",
+        "notSent": "{count, plural, one {# sayfa gönderilemedi.} other {# sayfa gönderilemedi.}}"
+      },
+      "answerSources": {
+        "page": "Sayfanız",
+        "catalog": "Ürün kataloğu",
+        "brand": "Marka bilgileri",
+        "you": "Siz"
+      },
+      "sent": {
+        "empty": "Henüz gönderilen taslak yok.",
+        "title": "{count, plural, one {# sayfa taslak olarak gönderildi: {target}} other {# sayfa taslak olarak gönderildi: {target}}}",
+        "titleMixed": "{count, plural, one {# sayfa taslak olarak gönderildi} other {# sayfa taslak olarak gönderildi}}",
+        "unchanged": "Kontrol edip sitenizde yayınlayın. Canlı sayfalarınız değişmedi.",
+        "check": "Kontrol et",
+        "checkHint": "Yayınladınız mı? Ansvisor canlı sayfanıza şimdi bakar. Ayrıca her gün bir kez kendisi bakar.",
+        "again": "Tekrar gönder",
+        "open": "{target} sitesini aç",
+        "approveThere": "Onayla",
+        "noJsonLd": "Yapılandırılmış veri eklenmedi. Almak için indirin.",
+        "live": "SSS sayfanızda yayında.",
+        "notLive": "SSS henüz canlı sayfanızda yok.",
+        "unread": "Canlı sayfanız okunamadı. Daha sonra tekrar deneyin.",
+        "toast": "{count, plural, one {# taslak gönderildi} other {# taslak gönderildi}}"
+      },
+      "targets": {
+        "shopify": "Shopify",
+        "webflow": "Webflow",
+        "framer": "Framer",
+        "contentful": "Contentful"
+      },
+      "goesTo": {
+        "shopify": "Mağazanızın ürün SSS'sine taslak olarak gider. Müşteriler bir yanıtı, siz Ayarlar › Entegrasyonlar'da onaylayınca görür.",
+        "webflow": "Webflow'da sayfanın öğesine yayınlanmamış değişiklik olarak gider. Webflow siteniz bir sonraki yayınlandığında canlıya geçer.",
+        "framer": "Framer'da sayfanın öğesine gider. Framer siteniz bir sonraki yayınlandığında canlıya geçer.",
+        "contentful": "Contentful'da sayfanın kaydına taslak olarak gider. Kayıt yayınlanınca canlıya geçer.",
+        "none": "Yalnızca indirilebilir: bu sayfa için taslak alan bağlı bir site yok. Dosyayı sayfanıza kendiniz ekleyin."
+      },
+      "result": {
+        "allPages": "Tüm sayfalar",
+        "since": "{date} tarihinden beri yayında",
+        "title": "Sayfanın sonucu",
+        "window": "SSS'den sonraki {days} gün, önceki {days} güne göre",
+        "note": "Rakamlar sayfanın tamamı içindir. Değişimin tek nedeni SSS olmayabilir.",
+        "waiting": "Sonuçlar {date} tarihinde gelir: SSS yayına girdikten {days} gün sonra.",
+        "askAgain": "Beklediğiniz sonucu alamadınız mı?",
+        "askAgainHint": "Yeniden üret, güncel aramalardan {chosen} yeni soru ve {spares} yedek hazırlar. İyi bulduğunuz soruları tutabilirsiniz. Yenisini yayınlayana kadar sayfanızdaki SSS kalır.",
+        "allowance": "1 SSS hakkı, yeni yanıtlar yazılınca kullanılır.",
+        "again": "Yeniden üret",
+        "openNew": "Yeni SSS'yi aç",
+        "keep": "Tut",
+        "keepNamed": "Tut: {question}",
+        "noBefore": "önceki veri yok",
+        "same": "değişmedi",
+        "more": "{count} arttı",
+        "fewer": "{count} azaldı",
+        "notMeasured": "henüz ölçülmedi"
+      },
+      "metrics": {
+        "citations": "AI atıfları",
+        "prompts": "Atıf alan prompt",
+        "aiVisits": "AI ziyaretleri",
+        "googleClicks": "Google tıklamaları"
+      },
+      "errors": {
+        "session": "Oturumunuz sona erdi. Tekrar giriş yapın.",
+        "workspace": "Bu marka çalışma alanınızda değil. Kendi markalarınızdan birine geçin.",
+        "forbidden": "Bunu yalnızca adminler ve yöneticiler yapabilir.",
+        "limit": "Çalışma alanınızın bu ayki AI bütçesi doldu.",
+        "plan": "Planınız bunu içermiyor.",
+        "busy": "Çok fazla istek geldi. Bir dakika bekleyip tekrar deneyin.",
+        "not_found": "Bu artık yok. Sayfayı yenileyin.",
+        "faq_limit": "SSS hakkınız yetmiyor. Bu ay {remaining} hakkınız kaldı. Daha az sayfa onaylayın.",
+        "too_many": "Tek seferde çok fazla sayfa.",
+        "invalid_url": "Bu bir sayfa adresi değil.",
+        "other_site": "Bu sayfa markanızın sitesinde değil.",
+        "invalid_question": "Soru işaretiyle biten bir soru yazın.",
+        "not_in_review": "Bu sorular zaten onaylandı. Sayfayı yenileyin.",
+        "not_ready": "Bu yanıtlar şu anda değiştirilemez.",
+        "full": "Bir sayfada en fazla 10 soru yayınlanır. Önce birini çıkarın.",
+        "nothing_ready": "Henüz gönderilecek yanıt yok.",
+        "failed": "Bir sorun oluştu. Tekrar deneyin."
+      },
+      "reasons": {
+        "no_plan": "Çalışma alanınızın etkin bir planı yok.",
+        "ai_budget": "Çalışma alanınızın bu ayki AI bütçesi doldu.",
+        "no_text": "Sayfada soru çıkarmaya yetecek kadar metin yok.",
+        "no_questions": "Bu sayfa için yeni ve iyi bir soru bulunamadı.",
+        "no_answers": "Sayfanızda ve marka bilgilerinizde bu soruların yanıtı yok. SSS hakkı kullanılmadı.",
+        "page_unreadable": "Sayfa açılamadı.",
+        "no_connection": "Taslak alan bağlı bir site yok.",
+        "no_item": "Bu sayfa sitenizin içeriklerinde bulunamadı.",
+        "several_items": "Sitenizde bu adrese sahip birden fazla öğe var.",
+        "no_field": "Bu sayfada SSS için uygun bir metin alanı bulunamadı.",
+        "complex_body": "Bu sayfanın içeriğinde taslağın bozabileceği görseller veya gömülü öğeler var, bu yüzden hiçbir şey yazılmadı.",
+        "conflict": "Aynı anda başka biri bu sayfayı değiştirdi. Tekrar gönderin.",
+        "refused": "Siteniz bağlantıyı reddetti. Ayarlar › Entegrasyonlar'dan yeniden bağlayın.",
+        "unreachable": "Siteniz yanıt vermedi. Daha sonra tekrar deneyin.",
+        "shopify_full": "Bu ürünün Shopify'da zaten 10 sorusu var. Önce orada birkaçını silin.",
+        "nothing_ready": "Gönderilecek yanıt yoktu.",
+        "failed": "Bir sorun oluştu. Tekrar deneyin."
+      }
+    }
   },
   "traffic": {
     "chat": {
@@ -26247,7 +26455,7 @@
           "busy": "Çok fazla istek gönderildi. Bir dakika bekleyip tekrar deneyin.",
           "not_found": "Bu ürün veya soru artık yok. Sayfayı yenileyin.",
           "nothing_drafted": "Bu ürünün bilgilerinden soru yazılamadı. Shopify'da bir açıklama ekleyip tekrar deneyin.",
-          "full": "Bu ürünün zaten 8 sorusu var. Yeni taslak yazmak için birini silin.",
+          "full": "Bu ürünün zaten 10 sorusu var. Yeni taslak yazmak için birini silin.",
           "failed": "Ürün SSS'si yüklenemedi veya değiştirilemedi. Tekrar deneyin."
         }
       }
@@ -28981,7 +29189,8 @@
         "siteAudits": "Site denetimi / ay",
         "volumeAnalyses": "Hacim analizi / ay",
         "runNow": "Şimdi çalıştır / marka / gün",
-        "features": "Özellikler"
+        "features": "Özellikler",
+        "faqPages": "SSS sayfası / ay"
       },
       "aiUsageValue": "{count}x",
       "assign": "{plan} ata",

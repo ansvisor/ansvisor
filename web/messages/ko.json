@@ -704,7 +704,8 @@
       "setFrequency": "빈도를 변경하려면 플랜이 필요합니다",
       "changeTeams": "팀을 변경하려면 요금제가 필요합니다",
       "changeScim": "SCIM을 변경하려면 요금제가 필요합니다",
-      "editProductFaq": "제품 FAQ를 변경하려면 플랜이 필요합니다"
+      "editProductFaq": "제품 FAQ를 변경하려면 플랜이 필요합니다",
+      "faqs": "FAQ를 변경하려면 플랜이 필요합니다"
     },
     "plans": {
       "perMonthBilledYearly": "월 {price}, 연간 결제",
@@ -1155,7 +1156,8 @@
     "menuOffChange": "변경",
     "expandRail": "Ansvisor 메뉴 펼치기",
     "collapseRail": "Ansvisor 메뉴 접기",
-    "railTip": "Ansvisor · 마우스를 올리거나 클릭하여 펼치기"
+    "railTip": "Ansvisor · 마우스를 올리거나 클릭하여 펼치기",
+    "contentFaqs": "FAQ"
   },
   "commandPalette": {
     "title": "이동",
@@ -17365,7 +17367,9 @@
       "resets": "{date}에 재설정",
       "upgrade": "플랜 업그레이드",
       "tooltip": "Ansvisor가 제안했든 직접 요청했든 새 기회는 1회로 계산됩니다. 무시하거나 삭제한 기회도 포함되며, 병합된 중복 항목은 포함되지 않습니다. 브리프 생성은 별도로 계산됩니다. 미사용 한도는 이월되지 않습니다.",
-      "tooltipResets": "구독이 갱신되는 {date}에 둘 다 재설정됩니다."
+      "tooltipResets": "구독이 갱신되는 {date}에 모두 재설정됩니다.",
+      "faqPages": "FAQ 페이지",
+      "faqPagesHint": "답변이 작성된 페이지마다 1개를 사용합니다. 질문 제안과 편집은 사용하지 않습니다."
     },
     "filters": {
       "search": "기회 검색",
@@ -17805,7 +17809,211 @@
       "moreMoved": "기회 {count}개의 순위가 추가로 바뀌었습니다."
     },
     "noWorkflowConnected": "연결된 워크플로가 없습니다.",
-    "selectBrand": "브랜드를 선택하면 콘텐츠 기회를 볼 수 있습니다."
+    "selectBrand": "브랜드를 선택하면 콘텐츠 기회를 볼 수 있습니다.",
+    "faqs": {
+      "description": "구매자의 질문에 내 페이지에서 답하세요",
+      "rail": "페이지",
+      "add": "추가",
+      "save": "저장",
+      "cancel": "취소",
+      "back": "뒤로",
+      "retry": "다시 시도",
+      "download": "다운로드",
+      "downloadAll": "모두 다운로드",
+      "steps": {
+        "label": "단계",
+        "pages": "페이지",
+        "questions": "질문",
+        "answers": "답변",
+        "sent": "전송됨"
+      },
+      "types": {
+        "all": "전체",
+        "product": "제품",
+        "category": "카테고리",
+        "service": "서비스"
+      },
+      "states": {
+        "queued": "질문 준비 중",
+        "measuring": "검색량 측정 중",
+        "review": "승인 대기 중",
+        "approved": "답변 작성 중",
+        "ready": "답변 준비됨",
+        "sending": "전송 중",
+        "sent": "초안 전송됨",
+        "published": "게시됨",
+        "failed": "실패"
+      },
+      "sources": {
+        "google": "Google",
+        "fanout": "ChatGPT가 검색함",
+        "followup": "ChatGPT의 다음 질문",
+        "page": "내 페이지에서",
+        "you": "내 질문",
+        "volume": "월 {volume}회"
+      },
+      "pages": {
+        "selectAll": "표시된 페이지 모두 선택",
+        "filter": "페이지 유형",
+        "search": "페이지 검색",
+        "add": "주소 추가",
+        "addHint": "브랜드 사이트에 있지만 목록에 없는 페이지입니다.",
+        "address": "페이지 주소",
+        "empty": "아직 제품, 카테고리 또는 서비스 페이지를 찾지 못했습니다. 페이지 주소를 추가해 시작하세요.",
+        "noMatch": "일치하는 페이지가 없습니다.",
+        "select": "{page} 선택",
+        "noFaq": "FAQ 없음",
+        "existing": "{count, plural, other {질문 #개 있음}}",
+        "results": "결과",
+        "range": "{total}개 중 {from}–{to}",
+        "previous": "이전",
+        "next": "다음",
+        "picked": "{count, plural, other {페이지 #개 선택됨}}",
+        "each": "페이지마다 질문 {chosen}개와 예비 {spares}개를 준비합니다",
+        "most": "한 번에 최대 {max}페이지",
+        "suggest": "질문 제안"
+      },
+      "questions": {
+        "empty": "승인을 기다리는 질문이 없습니다. 페이지를 선택해 질문을 받으세요.",
+        "count": "{chosen, plural, other {질문 #개}} · {spares, plural, other {예비 #개}}",
+        "forPage": "다음 페이지의 질문입니다",
+        "approve": "승인",
+        "preparing": "이 페이지의 질문을 준비하고 있습니다",
+        "preparingHint": "백그라운드에서 실행됩니다. 이 페이지를 떠나도 됩니다.",
+        "notWritten": "답변을 작성하지 못했습니다. {reason}",
+        "toPublish": "게시할 질문",
+        "toPublishHint": "승인하면 답변이 작성됩니다",
+        "spares": "예비",
+        "sparesHint": "뺀 질문 대신 추가하세요",
+        "addNamed": "추가: {question}",
+        "total": "{pages, plural, other {페이지 #개}}, {questions, plural, other {질문 #개}}",
+        "uses": "{count, plural, other {FAQ 페이지 #개 사용}} · 이번 달 {remaining}개 남음",
+        "approveAll": "모두 승인",
+        "question": "질문",
+        "editNamed": "편집: {question}",
+        "removeNamed": "빼기: {question}",
+        "needsInfo": "페이지에 답이 없어 정보를 요청드립니다"
+      },
+      "answers": {
+        "empty": "확인할 답변이 없습니다. 먼저 질문을 승인하세요.",
+        "total": "{pages, plural, other {페이지 #개}}: {ready, plural, other {답변 #개 준비됨}}, {needed, plural, =0 {필요한 정보 없음} other {#개는 정보 필요}}",
+        "asDraft": "사이트에 초안으로 전송됩니다. 게시하기 전에는 방문자에게 보이지 않습니다.",
+        "downloadOnly": "사이트가 Ansvisor의 초안을 받지 않습니다. 답변을 다운로드해 페이지에 추가하세요.",
+        "sendAll": "모두 전송",
+        "sendFailed": "전송 안 됨",
+        "count": "{ready, plural, other {답변 #개}} · {needed, plural, =0 {준비됨} other {#개는 정보 필요}}",
+        "forPage": "다음 페이지의 답변입니다",
+        "send": "전송",
+        "canDownload": "답변은 계속 다운로드할 수 있습니다.",
+        "needed": "페이지와 브랜드 정보에 없는 내용입니다. 알려주시면 답변을 작성합니다. 비워 두면 이 질문은 전송되지 않습니다.",
+        "factFor": "다음 질문의 답: {question}",
+        "factExample": "예: 4주",
+        "answer": "답변",
+        "emptied": "답변이 없는 질문은 전송되지 않습니다.",
+        "source": "출처: {source}",
+        "editNamed": "답변 편집: {question}",
+        "notSent": "{count, plural, other {페이지 #개를 전송하지 못했습니다.}}"
+      },
+      "answerSources": {
+        "page": "내 페이지",
+        "catalog": "제품 카탈로그",
+        "brand": "브랜드 정보",
+        "you": "나"
+      },
+      "sent": {
+        "empty": "아직 전송한 초안이 없습니다.",
+        "title": "{count, plural, other {페이지 #개를 {target}에 초안으로 전송했습니다}}",
+        "titleMixed": "{count, plural, other {페이지 #개를 초안으로 전송했습니다}}",
+        "unchanged": "확인한 뒤 사이트에서 게시하세요. 게시된 페이지는 바뀌지 않았습니다.",
+        "check": "확인",
+        "checkHint": "게시하셨나요? Ansvisor가 지금 실제 페이지를 확인합니다. 하루 한 번 자동으로도 확인합니다.",
+        "again": "다시 전송",
+        "open": "{target} 열기",
+        "approveThere": "승인",
+        "noJsonLd": "구조화된 데이터는 포함되지 않았습니다. 다운로드해 받으세요.",
+        "live": "FAQ가 페이지에 게시되었습니다.",
+        "notLive": "FAQ가 아직 실제 페이지에 없습니다.",
+        "unread": "실제 페이지를 읽지 못했습니다. 나중에 다시 시도하세요.",
+        "toast": "{count, plural, other {초안 #개 전송됨}}"
+      },
+      "targets": {
+        "shopify": "Shopify",
+        "webflow": "Webflow",
+        "framer": "Framer",
+        "contentful": "Contentful"
+      },
+      "goesTo": {
+        "shopify": "스토어의 제품 FAQ에 초안으로 전송됩니다. 설정 › 연동에서 승인하면 쇼핑객에게 답변이 표시됩니다.",
+        "webflow": "Webflow의 페이지 항목에 게시되지 않은 변경 사항으로 전송됩니다. 누군가 다음에 Webflow 사이트를 게시하면 반영됩니다.",
+        "framer": "Framer의 페이지 항목에 전송됩니다. 누군가 다음에 Framer 사이트를 게시하면 반영됩니다.",
+        "contentful": "Contentful의 페이지 항목에 초안으로 전송됩니다. 항목을 게시하면 반영됩니다.",
+        "none": "다운로드만 가능: 이 페이지에는 초안을 받는 연결된 사이트가 없습니다. 파일을 직접 페이지에 추가하세요."
+      },
+      "result": {
+        "allPages": "모든 페이지",
+        "since": "{date}부터 게시됨",
+        "title": "페이지 결과",
+        "window": "FAQ 게시 후 {days}일과 이전 {days}일 비교",
+        "note": "수치는 페이지 전체 기준입니다. FAQ가 변화의 유일한 이유가 아닐 수 있습니다.",
+        "waiting": "결과는 FAQ 게시 후 {days}일이 지난 {date}에 나옵니다.",
+        "askAgain": "기대한 결과가 아닌가요?",
+        "askAgainHint": "다시 생성하면 최신 검색에서 새 질문 {chosen}개와 예비 {spares}개를 준비합니다. 마음에 드는 질문은 유지하세요. 새 FAQ를 게시할 때까지 페이지의 FAQ는 그대로입니다.",
+        "allowance": "새 답변이 작성되면 FAQ 페이지 1개를 사용합니다.",
+        "again": "다시 생성",
+        "openNew": "새 FAQ 열기",
+        "keep": "유지",
+        "keepNamed": "유지: {question}",
+        "noBefore": "이전 데이터 없음",
+        "same": "변화 없음",
+        "more": "{count} 증가",
+        "fewer": "{count} 감소",
+        "notMeasured": "아직 측정 안 됨"
+      },
+      "metrics": {
+        "citations": "AI 인용",
+        "prompts": "인용한 프롬프트",
+        "aiVisits": "AI 방문",
+        "googleClicks": "Google 클릭"
+      },
+      "errors": {
+        "session": "세션이 종료되었습니다. 다시 로그인하세요.",
+        "workspace": "이 브랜드는 워크스페이스에 없습니다. 내 브랜드로 전환하세요.",
+        "forbidden": "관리자와 매니저만 할 수 있습니다.",
+        "limit": "이번 달 워크스페이스의 AI 예산을 모두 사용했습니다.",
+        "plan": "현재 플랜에 포함되지 않습니다.",
+        "busy": "요청이 너무 많습니다. 1분 후 다시 시도하세요.",
+        "not_found": "더 이상 없습니다. 페이지를 새로 고치세요.",
+        "faq_limit": "FAQ 페이지가 부족합니다. 이번 달 {remaining}개 남았습니다. 더 적은 페이지를 승인하세요.",
+        "too_many": "한 번에 선택한 페이지가 너무 많습니다.",
+        "invalid_url": "페이지 주소가 아닙니다.",
+        "other_site": "이 페이지는 브랜드 사이트에 없습니다.",
+        "invalid_question": "물음표로 끝나는 질문을 입력하세요.",
+        "not_in_review": "이미 승인된 질문입니다. 페이지를 새로 고치세요.",
+        "not_ready": "지금은 이 답변을 변경할 수 없습니다.",
+        "full": "한 페이지에는 질문을 최대 10개 게시합니다. 먼저 하나를 빼세요.",
+        "nothing_ready": "아직 전송할 답변이 없습니다.",
+        "failed": "문제가 발생했습니다. 다시 시도하세요."
+      },
+      "reasons": {
+        "no_plan": "워크스페이스에 활성 플랜이 없습니다.",
+        "ai_budget": "이번 달 워크스페이스의 AI 예산을 모두 사용했습니다.",
+        "no_text": "페이지에 텍스트가 너무 적습니다.",
+        "no_questions": "이 페이지에 적합한 새 질문을 찾지 못했습니다.",
+        "no_answers": "페이지와 브랜드 정보에 이 질문들의 답이 없습니다. FAQ 페이지는 사용되지 않았습니다.",
+        "page_unreadable": "페이지를 열지 못했습니다.",
+        "no_connection": "초안을 받는 연결된 사이트가 없습니다.",
+        "no_item": "사이트 콘텐츠에서 이 페이지를 찾지 못했습니다.",
+        "several_items": "사이트에 이 주소를 가진 항목이 두 개 이상 있습니다.",
+        "no_field": "이 페이지에서 FAQ를 넣을 명확한 텍스트 필드를 찾지 못했습니다.",
+        "complex_body": "이 페이지에는 초안이 손상시킬 수 있는 이미지나 임베드가 있어 아무것도 쓰지 않았습니다.",
+        "conflict": "같은 순간에 다른 사람이 이 페이지를 변경했습니다. 다시 전송하세요.",
+        "refused": "사이트가 연결을 거부했습니다. 설정 › 연동에서 다시 연결하세요.",
+        "unreachable": "사이트가 응답하지 않았습니다. 나중에 다시 시도하세요.",
+        "shopify_full": "이 제품은 Shopify에 이미 질문이 10개 있습니다. 먼저 그곳에서 몇 개를 삭제하세요.",
+        "nothing_ready": "전송할 답변이 없었습니다.",
+        "failed": "문제가 발생했습니다. 다시 시도하세요."
+      }
+    }
   },
   "traffic": {
     "chat": {
@@ -26230,7 +26438,7 @@
           "busy": "요청이 너무 많습니다. 1분 후에 다시 시도해 주세요.",
           "not_found": "이 제품 또는 질문이 더 이상 없습니다. 페이지를 새로고침하세요.",
           "nothing_drafted": "이 제품의 정보로는 질문을 작성할 수 없습니다. Shopify에서 설명을 추가한 후 다시 시도해 주세요.",
-          "full": "이 제품에는 이미 질문이 8개 있습니다. 더 작성하려면 하나를 삭제하세요.",
+          "full": "이 제품에는 이미 질문이 10개 있습니다. 더 작성하려면 하나를 삭제하세요.",
           "failed": "제품 FAQ를 불러오거나 변경할 수 없습니다. 다시 시도해 주세요."
         }
       }
@@ -28964,7 +29172,8 @@
         "siteAudits": "사이트 감사 / 월",
         "volumeAnalyses": "검색량 분석 / 월",
         "runNow": "지금 실행 / 브랜드 / 일",
-        "features": "기능"
+        "features": "기능",
+        "faqPages": "FAQ 페이지 / 월"
       },
       "aiUsageValue": "{count}x",
       "assign": "{plan} 지정",

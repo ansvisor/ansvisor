@@ -704,7 +704,8 @@
       "setFrequency": "頻度を変更するにはプランが必要です",
       "changeTeams": "チームを変更するにはプランが必要です",
       "changeScim": "SCIMを変更するにはプランが必要です",
-      "editProductFaq": "商品FAQの変更にはプランが必要です"
+      "editProductFaq": "商品FAQの変更にはプランが必要です",
+      "faqs": "FAQの変更にはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -1155,7 +1156,8 @@
     "menuOffChange": "変更",
     "expandRail": "Ansvisorメニューを展開",
     "collapseRail": "Ansvisorメニューを折りたたむ",
-    "railTip": "Ansvisor · ホバーまたはクリックして展開"
+    "railTip": "Ansvisor · ホバーまたはクリックして展開",
+    "contentFaqs": "FAQ"
   },
   "commandPalette": {
     "title": "移動",
@@ -17383,7 +17385,9 @@
       "resets": "{date}にリセット",
       "upgrade": "プランをアップグレード",
       "tooltip": "Ansvisorからの提案かご自身のリクエストかに関わらず、新しい機会は1回としてカウントされます。却下や削除されたものもカウントされますが、統合された重複分はカウントされません。ブリーフの生成は別途カウントされます。未使用の枠は繰り越されません。",
-      "tooltipResets": "サブスクリプションが更新される{date}に両方ともリセットされます。"
+      "tooltipResets": "サブスクリプションが更新される{date}にすべてリセットされます。",
+      "faqPages": "FAQページ",
+      "faqPagesHint": "回答が作成されたページごとに1件使用します。質問の提案や編集では使用しません。"
     },
     "filters": {
       "search": "機会を検索",
@@ -17823,7 +17827,211 @@
       "moreMoved": "ほかに{count}件の機会の順位が変わりました。"
     },
     "noWorkflowConnected": "ワークフローが接続されていません。",
-    "selectBrand": "ブランドを選択すると、コンテンツのオポチュニティを表示します。"
+    "selectBrand": "ブランドを選択すると、コンテンツのオポチュニティを表示します。",
+    "faqs": {
+      "description": "購入者の質問に、あなたのページで答えましょう",
+      "rail": "ページ",
+      "add": "追加",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "back": "戻る",
+      "retry": "再試行",
+      "download": "ダウンロード",
+      "downloadAll": "すべてダウンロード",
+      "steps": {
+        "label": "ステップ",
+        "pages": "ページ",
+        "questions": "質問",
+        "answers": "回答",
+        "sent": "送信済み"
+      },
+      "types": {
+        "all": "すべて",
+        "product": "商品",
+        "category": "カテゴリ",
+        "service": "サービス"
+      },
+      "states": {
+        "queued": "質問を準備中",
+        "measuring": "検索数を測定中",
+        "review": "承認待ち",
+        "approved": "回答を作成中",
+        "ready": "回答の準備完了",
+        "sending": "送信中",
+        "sent": "下書き送信済み",
+        "published": "公開中",
+        "failed": "失敗"
+      },
+      "sources": {
+        "google": "Google",
+        "fanout": "ChatGPTが検索",
+        "followup": "ChatGPTの次の質問",
+        "page": "あなたのページから",
+        "you": "あなたの質問",
+        "volume": "月間{volume}"
+      },
+      "pages": {
+        "selectAll": "表示中のページをすべて選択",
+        "filter": "ページの種類",
+        "search": "ページを検索",
+        "add": "アドレスを追加",
+        "addHint": "ブランドのサイトにあり、一覧にないページです。",
+        "address": "ページのアドレス",
+        "empty": "商品、カテゴリ、サービスのページはまだ見つかっていません。ページのアドレスを追加して始めましょう。",
+        "noMatch": "一致するページはありません。",
+        "select": "{page}を選択",
+        "noFaq": "FAQなし",
+        "existing": "{count, plural, other {質問#件あり}}",
+        "results": "結果",
+        "range": "{total}件中{from}–{to}",
+        "previous": "前へ",
+        "next": "次へ",
+        "picked": "{count, plural, other {#ページを選択中}}",
+        "each": "ページごとに質問{chosen}件と予備{spares}件を用意します",
+        "most": "一度に最大{max}ページ",
+        "suggest": "質問を提案"
+      },
+      "questions": {
+        "empty": "承認待ちの質問はありません。ページを選ぶと質問が届きます。",
+        "count": "{chosen, plural, other {質問#件}} · {spares, plural, other {予備#件}}",
+        "forPage": "次のページの質問です",
+        "approve": "承認",
+        "preparing": "このページの質問を準備しています",
+        "preparingHint": "バックグラウンドで実行されます。このページを離れても問題ありません。",
+        "notWritten": "回答を作成できませんでした。{reason}",
+        "toPublish": "公開する質問",
+        "toPublishHint": "承認すると回答が作成されます",
+        "spares": "予備",
+        "sparesHint": "外した質問の代わりに追加できます",
+        "addNamed": "追加: {question}",
+        "total": "{pages, plural, other {#ページ}}、{questions, plural, other {質問#件}}",
+        "uses": "{count, plural, other {FAQページを#件使用}} · 今月の残り{remaining}件",
+        "approveAll": "すべて承認",
+        "question": "質問",
+        "editNamed": "編集: {question}",
+        "removeNamed": "外す: {question}",
+        "needsInfo": "ページに答えがないため、情報をお尋ねします"
+      },
+      "answers": {
+        "empty": "確認する回答はありません。先に質問を承認してください。",
+        "total": "{pages, plural, other {#ページ}}: {ready, plural, other {回答#件が準備完了}}、{needed, plural, =0 {不足情報なし} other {#件は情報が必要}}",
+        "asDraft": "下書きとしてサイトに送られます。あなたが公開するまで訪問者には表示されません。",
+        "downloadOnly": "お使いのサイトはAnsvisorからの下書きに対応していません。回答をダウンロードしてページに追加してください。",
+        "sendAll": "すべて送信",
+        "sendFailed": "未送信",
+        "count": "{ready, plural, other {回答#件}} · {needed, plural, =0 {準備完了} other {#件は情報が必要}}",
+        "forPage": "次のページの回答です",
+        "send": "送信",
+        "canDownload": "回答のダウンロードは引き続き可能です。",
+        "needed": "この情報はページにもブランド情報にもありません。入力していただければ回答を作成します。空欄のままなら、この質問は送信されません。",
+        "factFor": "次の質問の答え: {question}",
+        "factExample": "例: 4週間",
+        "answer": "回答",
+        "emptied": "回答のない質問は送信されません。",
+        "source": "出典: {source}",
+        "editNamed": "回答を編集: {question}",
+        "notSent": "{count, plural, other {#ページを送信できませんでした。}}"
+      },
+      "answerSources": {
+        "page": "あなたのページ",
+        "catalog": "商品カタログ",
+        "brand": "ブランド情報",
+        "you": "あなた"
+      },
+      "sent": {
+        "empty": "送信した下書きはまだありません。",
+        "title": "{count, plural, other {#ページを下書きとして{target}に送信しました}}",
+        "titleMixed": "{count, plural, other {#ページを下書きとして送信しました}}",
+        "unchanged": "確認してサイトで公開してください。公開中のページは変わっていません。",
+        "check": "確認",
+        "checkHint": "公開しましたか？Ansvisorが今すぐ公開ページを確認します。1日1回の自動確認もあります。",
+        "again": "再送信",
+        "open": "{target}を開く",
+        "approveThere": "承認",
+        "noJsonLd": "構造化データは含まれていません。ダウンロードして取得してください。",
+        "live": "FAQがページに公開されています。",
+        "notLive": "FAQはまだ公開ページにありません。",
+        "unread": "公開ページを読み取れませんでした。後でもう一度お試しください。",
+        "toast": "{count, plural, other {下書き#件を送信しました}}"
+      },
+      "targets": {
+        "shopify": "Shopify",
+        "webflow": "Webflow",
+        "framer": "Framer",
+        "contentful": "Contentful"
+      },
+      "goesTo": {
+        "shopify": "下書きとしてストアの商品FAQに送られます。設定 › 連携で承認すると、買い物客に回答が表示されます。",
+        "webflow": "Webflowのページのアイテムに未公開の変更として送られます。次に誰かがWebflowサイトを公開すると反映されます。",
+        "framer": "Framerのページのアイテムに送られます。次に誰かがFramerサイトを公開すると反映されます。",
+        "contentful": "Contentfulのページのエントリに下書きとして送られます。エントリを公開すると反映されます。",
+        "none": "ダウンロードのみ: このページには、下書きに対応した接続済みサイトがありません。ファイルをご自身でページに追加してください。"
+      },
+      "result": {
+        "allPages": "すべてのページ",
+        "since": "{date}から公開中",
+        "title": "ページの結果",
+        "window": "FAQ公開後の{days}日間と、その前の{days}日間の比較",
+        "note": "数値はページ全体のものです。変化の理由はFAQだけとは限りません。",
+        "waiting": "結果は{date}、FAQの公開から{days}日が過ぎると表示されます。",
+        "askAgain": "期待どおりの結果ではありませんでしたか？",
+        "askAgainHint": "再生成すると、最新の検索から新しい質問{chosen}件と予備{spares}件を用意します。気に入った質問は残せます。新しいFAQを公開するまで、ページのFAQはそのままです。",
+        "allowance": "新しい回答が作成されると、FAQページを1件使用します。",
+        "again": "再生成",
+        "openNew": "新しいFAQを開く",
+        "keep": "残す",
+        "keepNamed": "残す: {question}",
+        "noBefore": "以前のデータなし",
+        "same": "変化なし",
+        "more": "{count}増",
+        "fewer": "{count}減",
+        "notMeasured": "未測定"
+      },
+      "metrics": {
+        "citations": "AIの引用",
+        "prompts": "引用したプロンプト",
+        "aiVisits": "AI訪問",
+        "googleClicks": "Googleクリック"
+      },
+      "errors": {
+        "session": "セッションが終了しました。もう一度サインインしてください。",
+        "workspace": "このブランドはワークスペースにありません。ご自身のブランドに切り替えてください。",
+        "forbidden": "この操作は管理者とマネージャーのみ可能です。",
+        "limit": "今月のワークスペースのAI予算を使い切りました。",
+        "plan": "お使いのプランには含まれていません。",
+        "busy": "リクエストが多すぎます。1分待ってからお試しください。",
+        "not_found": "この項目はもうありません。ページを更新してください。",
+        "faq_limit": "FAQページが足りません。今月の残りは{remaining}件です。承認するページを減らしてください。",
+        "too_many": "一度に選べるページ数を超えています。",
+        "invalid_url": "ページのアドレスではありません。",
+        "other_site": "このページはブランドのサイトにありません。",
+        "invalid_question": "疑問符で終わる質問を入力してください。",
+        "not_in_review": "これらの質問は承認済みです。ページを更新してください。",
+        "not_ready": "これらの回答は今は変更できません。",
+        "full": "1ページに公開できる質問は最大10件です。先に1件外してください。",
+        "nothing_ready": "送信できる回答はまだありません。",
+        "failed": "問題が発生しました。もう一度お試しください。"
+      },
+      "reasons": {
+        "no_plan": "ワークスペースに有効なプランがありません。",
+        "ai_budget": "今月のワークスペースのAI予算を使い切りました。",
+        "no_text": "ページのテキストが少なすぎます。",
+        "no_questions": "このページに適した新しい質問は見つかりませんでした。",
+        "no_answers": "ページにもブランド情報にも、これらの質問の答えがありません。FAQページは使用されていません。",
+        "page_unreadable": "ページを開けませんでした。",
+        "no_connection": "下書きに対応した接続済みサイトがありません。",
+        "no_item": "このページはサイトのコンテンツに見つかりませんでした。",
+        "several_items": "サイトに同じアドレスのアイテムが複数あります。",
+        "no_field": "このページにFAQ用の明確なテキスト欄が見つかりませんでした。",
+        "complex_body": "このページには下書きで壊れるおそれのある画像や埋め込みがあるため、何も書き込みませんでした。",
+        "conflict": "同時にほかの人がこのページを変更しました。もう一度送信してください。",
+        "refused": "サイトが接続を拒否しました。設定 › 連携で再接続してください。",
+        "unreachable": "サイトから応答がありませんでした。後でもう一度お試しください。",
+        "shopify_full": "この商品にはShopifyですでに10件の質問があります。先にいくつか削除してください。",
+        "nothing_ready": "送信する回答がありませんでした。",
+        "failed": "問題が発生しました。もう一度お試しください。"
+      }
+    }
   },
   "traffic": {
     "chat": {
@@ -26248,7 +26456,7 @@
           "busy": "リクエストが多すぎます。1分待ってからもう一度お試しください。",
           "not_found": "この商品または質問はもう存在しません。ページを更新してください。",
           "nothing_drafted": "この商品の情報からは質問を作成できませんでした。Shopifyで説明を追加してから、もう一度お試しください。",
-          "full": "この商品にはすでに8件の質問があります。さらに作成するには1件削除してください。",
+          "full": "この商品にはすでに10件の質問があります。さらに作成するには1件削除してください。",
           "failed": "商品FAQを読み込みまたは変更できませんでした。もう一度お試しください。"
         }
       }
@@ -28982,7 +29190,8 @@
         "siteAudits": "サイト監査 / 月",
         "volumeAnalyses": "ボリューム分析 / 月",
         "runNow": "今すぐ実行 / ブランド / 日",
-        "features": "機能"
+        "features": "機能",
+        "faqPages": "FAQページ / 月"
       },
       "aiUsageValue": "{count}倍",
       "assign": "{plan}を割り当て",

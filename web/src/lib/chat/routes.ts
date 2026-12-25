@@ -92,6 +92,7 @@ const SYNONYMS: Record<string, readonly string[]> = {
   'content/plan': ['content plan'],
   'content/calendar': ['content calendar', 'editorial calendar'],
   'content/editor': ['content editor', 'editor'],
+  'content/faqs': ['faqs', 'faq', 'product faqs', 'page faqs'],
   'content/library': ['content library', 'drafts', 'library'],
   audit: ['site audit', 'audits'],
   'prompts/tracked': ['tracked prompts', 'my prompts'],
