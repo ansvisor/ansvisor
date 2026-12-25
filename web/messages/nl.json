@@ -27538,7 +27538,7 @@
           "directory": "Uw directory voegt mensen toe en verwijdert ze, met hun team en rol.",
           "workspaceGroups": "Google-groepen bepalen wie toegang heeft, met team en rol.",
           "activityStream": "Uw activiteitenlogboek, direct naar uw beveiligingstools gestuurd.",
-          "builderPrompt": "Een gratis prompt om te plakken, zodat de gebouwde site klaar is voor AI-zoeken."
+          "builder": "Verbetert uw site met uw Ansvisor-gegevens."
         }
       },
       "soon": {
@@ -27584,6 +27584,45 @@
           "google-cloud-cdn": "AI-botbezoeken uit uw CDN-logs.",
           "zapier": "Koppel Ansvisor aan duizenden apps."
         }
+      },
+      "builder": {
+        "connect": "Verbinden",
+        "connected": "Verbonden",
+        "copy": "Kopiëren",
+        "copied": "Gekopieerd",
+        "copyFailed": "Kopiëren is niet gelukt. Selecteer en kopieer de tekst zelf.",
+        "open": "Openen",
+        "planIn": "Abonnement bij {name}",
+        "plan": {
+          "all": "Alle abonnementen",
+          "from": "{plan}-abonnement of hoger",
+          "unstated": "Abonnement niet vermeld",
+          "paid": "Elk betaald abonnement"
+        },
+        "note": {
+          "trial": "Voor het verbinden van een app is een betaald abonnement nodig. De gratis prompt hieronder werkt ook tijdens de proefperiode.",
+          "ended": "Het abonnement van uw werkruimte is afgelopen. Verbonden apps werken weer zodra een beheerder een abonnement kiest."
+        },
+        "choosePlan": "Abonnement kiezen",
+        "off": "Inloggen vanuit andere apps staat uit op deze server. De gratis prompt hieronder werkt ook zonder.",
+        "steps": {
+          "address": "Kopieer het adres",
+          "paste": "Ga in {name} hierheen en plak het",
+          "chooseThenClick": "Kies {settings} en klik op {button}",
+          "choose": "Kies {settings} en rond af",
+          "click": "Klik op {button}",
+          "allow": "Geef toestemming op de Ansvisor-pagina die opent"
+        },
+        "manage": "Uw apps bekijken of ontkoppelen",
+        "askTitle": "Vraag daarna aan {name}",
+        "asks": {
+          "audit": "Gebruik Ansvisor: los op wat de laatste Site Audit op deze site vond.",
+          "questions": "Gebruik Ansvisor: zoek de vragen waarbij AI ons niet noemt en maak een conceptpagina voor de belangrijkste.",
+          "draft": "Gebruik Ansvisor: voeg het contentconcept dat ik als klaar heb gemarkeerd toe aan deze site."
+        },
+        "promptTitle": "Beginnen zonder verbinding",
+        "promptLine": "Een gratis prompt die de site klaarmaakt voor AI-zoeken.",
+        "guide": "Lees de gids"
       }
     },
     "demoIntegrations": {

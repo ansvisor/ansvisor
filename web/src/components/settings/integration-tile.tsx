@@ -201,3 +201,57 @@ export function BuiltInTile({
     </div>
   );
 }
+
+/** An AI builder's card: like BuiltInTile, but the whole card opens its panel. */
+export function AiBuilderTile({
+  id,
+  name,
+  category,
+  description,
+  mark,
+  badge,
+  action,
+  selected,
+  onOpen,
+}: {
+  id: string;
+  name: string;
+  category: IntegrationCategory;
+  description: string;
+  mark: ReactNode;
+  /** The builder's plans that can connect. */
+  badge: string;
+  action: string;
+  selected: boolean;
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      id={id}
+      data-built-in={id}
+      aria-haspopup="dialog"
+      aria-expanded={selected}
+      onClick={onOpen}
+      className={cn(
+        'flex min-h-36 scroll-mt-4 flex-col gap-2 rounded-xl border bg-card p-3.5 text-start transition-colors hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        selected && 'border-foreground/40 bg-muted/40',
+      )}
+    >
+      <span className="flex items-center gap-2.5">
+        {mark}
+        <NameAndGroup name={name} category={category} />
+      </span>
+      <span className="line-clamp-2 text-xs text-muted-foreground">{description}</span>
+      <span className="mt-auto flex min-w-0 items-center gap-2 pt-1">
+        <Badge variant="outline" className="min-w-0 bg-muted text-muted-foreground">
+          <span className="truncate">{badge}</span>
+        </Badge>
+        <span className="ms-auto flex shrink-0 items-center gap-0.5 text-xs font-medium text-foreground">
+          {action}
+          <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
+        </span>
+      </span>
+    </button>
+  );
+}
