@@ -191,6 +191,7 @@ export const DEMO_GUARDED = [
   guard('POST /content-faqs/pages', brandIn('body')),
   guard('POST /content-faqs/pages/check', brandIn('body')),
   guard('POST /content-faqs/sets', brandIn('body')),
+  guard('POST /content-faqs/sets/:id/discard', brandIn('body')),
   guard('PATCH /content-faqs/questions/:id', rowIn('faq_items', 'path')),
   guard('POST /content-faqs/questions/:id/remove', rowIn('faq_items', 'path')),
   guard('POST /content-faqs/questions/:id/add', rowIn('faq_items', 'path')),

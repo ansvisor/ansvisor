@@ -13,13 +13,13 @@ import { MIN_TEXT_CHARS, readPage } from './page.js';
 import { CHOSEN, SPARES, rankQuestions, suggestQuestions } from './suggest.js';
 import { itemRows } from './store.js';
 import { sameQuestion, stemsOf } from './text.js';
-import { keywordVolumes } from './volumes.js';
+import { storedSearches } from './volumes.js';
 
 /**
  * The worker's first job (Content › FAQs, #3867): questions for a brand's
  * queued pages. Each page is read and its questions asked for, then kept as
- * 'measuring'; when all are in, their Google volumes are looked up in one
- * request and each set is ranked into 10 questions and 5 spares. A run that
+ * 'measuring'; when all are in, each set is ranked into 10 questions and 5
+ * spares. Only what is measured already is used: nothing is looked up. A run that
  * stops halfway goes on with what is kept: a page asked for isn't asked again.
  */
 
@@ -101,7 +101,6 @@ const itemRow = (set, item, kind, position) => ({
   kind,
   position,
   question: item.question,
-  keyword: item.keyword ?? null,
   sources: item.sources ?? [],
   needs_info: item.needs_info === true,
   pinned: item.pinned === true,
@@ -119,9 +118,11 @@ async function replaceItems(set, rows, db) {
   if (added) throw new Error(`faq_items insert: ${added.message}`);
 }
 
-/** One page read and its questions kept, their volumes still to measure. */
+/** One page read and its questions kept, still to rank. */
 async function suggestFor(set, ctx) {
-  const { db, brand, pages, site, factRows, searches, followUps, taken } = ctx;
+  const { db, brand, pages, site, factRows, searches, followUps, google, taken } = ctx;
+  // The budget ended on a page before: this one is left for the person to ask again.
+  if (ctx.spent) throw ctx.spent;
   const page = pages.get(set.page_id);
   let read = null;
   let unread = null;
@@ -152,6 +153,7 @@ async function suggestFor(set, ctx) {
       facts: [facts.catalog, facts.brand].filter(Boolean).join('\n'),
       searches,
       followUps,
+      google,
       answered: [...(read?.questions ?? []), ...before.map((i) => i.question)],
       taken,
       brandName: brand.name,
@@ -182,27 +184,18 @@ async function suggestFor(set, ctx) {
  * Sets ranked into their 10 and 5, one after another, so that no question
  * goes to two pages of the run: the first page keeps it.
  */
-async function rankSets(sets, { db, brand, volumesOf, taken }) {
+async function rankSets(sets, { db, taken }) {
   const items = await itemRows(
     sets.map((s) => s.id),
     { db },
-  );
-  const volumes = await volumesOf(
-    items.map((i) => i.keyword),
-    {
-      locationCode: regionToLocationCode(brand.region),
-      languageCode: languageToCode(brand.language),
-      db,
-    },
   );
   const seen = taken.map((q) => stemsOf(q));
   for (const set of sets) {
     const own = items.filter((i) => i.set_id === set.id);
     const pinned = own.filter((i) => i.pinned);
-    const ranked = rankQuestions(
-      own.filter((i) => !i.pinned),
-      volumes,
-    ).filter((i) => !seen.some((s) => sameQuestion(s, i.question)));
+    const ranked = rankQuestions(own.filter((i) => !i.pinned)).filter(
+      (i) => !seen.some((s) => sameQuestion(s, i.question)),
+    );
     const room = Math.max(CHOSEN - pinned.length, 0);
     const chosen = [...pinned, ...ranked.slice(0, room)];
     const spares = ranked.slice(room, room + SPARES);
@@ -233,7 +226,7 @@ export async function runSuggestions(
     db = supabaseAdmin,
     read = readPage,
     suggest = suggestQuestions,
-    volumesOf = keywordVolumes,
+    searchesOf = storedSearches,
     fanouts = getFanoutSuggestionCandidates,
     followUpsOf = getFollowUpSuggestionCandidates,
   } = {},
@@ -246,7 +239,7 @@ export async function runSuggestions(
   const taken = await takenQuestions(brandId, new Set(sets.map((s) => s.page_id)), db);
 
   if (queued.length) {
-    const [pages, site, factRows, searches, followUps] = await Promise.all([
+    const [pages, site, factRows, searches, followUps, google] = await Promise.all([
       pageRows(
         queued.map((s) => s.page_id),
         db,
@@ -259,9 +252,35 @@ export async function runSuggestions(
         return [];
       }),
       followUpsOf(brandId, [], { limit: 500 }),
+      searchesOf(brandId, {
+        locationCode: regionToLocationCode(brand.region),
+        languageCode: languageToCode(brand.language),
+        db,
+      }).catch((err) => {
+        logger.warn({ err: { message: err?.message }, brandId }, '[faqs] volumes not read');
+        return [];
+      }),
     ]);
-    const ctx = { db, brand, pages, site, factRows, searches, followUps, taken, read, suggest };
-    const outcomes = await settlePool(queued, PAGES_AT_ONCE, (set) => suggestFor(set, ctx));
+    const ctx = {
+      db,
+      brand,
+      pages,
+      site,
+      factRows,
+      searches,
+      followUps,
+      google,
+      taken,
+      read,
+      suggest,
+      spent: null,
+    };
+    const outcomes = await settlePool(queued, PAGES_AT_ONCE, (set) =>
+      suggestFor(set, ctx).catch((err) => {
+        if (err instanceof PlanLimitError) ctx.spent = err;
+        throw err;
+      }),
+    );
     for (const [i, outcome] of outcomes.entries()) {
       if (outcome.status === 'fulfilled') {
         if (outcome.value) measuring.push(queued[i]);
@@ -285,5 +304,5 @@ export async function runSuggestions(
       await moveSet(queued[i], 'queued', { status: 'failed', error }, db);
     }
   }
-  if (measuring.length) await rankSets(measuring, { db, brand, volumesOf, taken });
+  if (measuring.length) await rankSets(measuring, { db, taken });
 }

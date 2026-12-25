@@ -7,6 +7,7 @@ import {
   addPage,
   addSpare,
   countQuestions,
+  discardSet,
   editQuestion,
   itemById,
   pagesWithState,
@@ -34,7 +35,9 @@ import { assertWriter } from './catalog.js';
  *     questions these pages answer already, read live, no AI;
  *   - GET  /api/content-faqs/status?brandId: how many sets stand at each step;
  *   - GET  /api/content-faqs/sets?brandId&status=a,b: the sets with their questions;
- *   - POST /api/content-faqs/sets { brandId, pages, again? }: questions asked for;
+ *   - POST /api/content-faqs/sets { brandId, pages }: questions asked for, those
+ *     suggested already given back;
+ *   - POST /api/content-faqs/sets/:id/discard { brandId }: a page's questions put aside;
  *   - PATCH /api/content-faqs/questions/:id { question }: a question reworded;
  *   - POST /api/content-faqs/questions/:id/remove: taken out, a spare takes its place;
  *   - POST /api/content-faqs/questions/:id/add: a spare added.
@@ -160,7 +163,6 @@ const startBody = z
       .array(z.object({ url: pageUrl, type: pageType.optional() }).strict())
       .min(1)
       .max(MAX_PAGES),
-    again: z.boolean().optional().default(false),
   })
   .strict();
 
@@ -171,10 +173,21 @@ router.post(
     await assertWriter(input.brandId, req.user.id, MAY);
     const result = await startSets(input.brandId, input.pages, {
       userId: req.user.id,
-      again: input.again,
     });
     if (result.started) wakeFaqWorker();
     return result;
+  }),
+);
+
+router.post(
+  '/sets/:id/discard',
+  contentFaqEditLimiter,
+  handle(z.object({ brandId }).strict(), 'body', 'discard', async (input, req) => {
+    await assertWriter(input.brandId, req.user.id, MAY);
+    const id = z.guid().safeParse(req.params.id);
+    if (!id.success) throw new FaqsError(404, 'not_found', 'Not found.');
+    await discardSet(input.brandId, id.data);
+    return { ok: true };
   }),
 );
 

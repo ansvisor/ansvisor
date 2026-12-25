@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BRAND, PERSON, brewline, faqDb } from './__fixtures__/faq-db.js';
+import { BRAND, OTHER_BRAND, PERSON, brewline, faqDb } from './__fixtures__/faq-db.js';
 
 vi.mock('../../config/supabase.js', () => ({ default: {} }));
 const { forgetInventories } = await import('./page-list.js');
 const { PlanLimitError } = await import('../plan-guard.js');
-const { startSets, readSets, removeQuestion, addSpare, editQuestion, itemById } =
+const { startSets, discardSet, readSets, removeQuestion, addSpare, editQuestion, itemById } =
   await import('./store.js');
 const { runSuggestions } = await import('./suggest-run.js');
 const { runFaqWorker } = await import('./worker.js');
 
 /**
- * Questions for a run of pages (#3867): 10 and 5 a page, none twice, volumes
- * asked for once, a page failing alone, and what a person may change.
+ * Questions for a run of pages (#3867): 10 and 5 a page, none twice,
+ * a page failing alone, a workspace's pages waiting bounded, and what a person may change.
  */
 
 const ONE = 'https://brewline.example/products/one';
@@ -23,19 +23,18 @@ const TOPICS =
 const questions = (name, n = TOPICS.length) =>
   TOPICS.slice(0, n).map((topic) => ({
     question: `What about ${topic} on the ${name}?`,
-    keyword: `${topic} ${name}`.toLowerCase(),
     sources: [],
     needs_info: false,
   }));
 
 let read;
 let suggest;
-let volumesOf;
+let searchesOf;
 const deps = (db) => ({
   db,
   read,
   suggest,
-  volumesOf,
+  searchesOf,
   fanouts: async () => [],
   followUpsOf: async () => [],
 });
@@ -59,18 +58,25 @@ beforeEach(() => {
     questions: ['Is it made of steel?'],
   });
   suggest = vi.fn(async ({ page }) => questions(page.name));
-  volumesOf = vi.fn().mockResolvedValue(new Map());
+  searchesOf = vi.fn().mockResolvedValue([]);
 });
 
 describe('a run', () => {
-  it('gives each page 10 questions and 5 spares, with one volume request for all', async () => {
+  it('gives each page 10 questions and 5 spares, the most searched first', async () => {
     const { db, rows } = faqDb(brewline());
-    volumesOf.mockResolvedValue(new Map([['timer brewline one', 500]]));
+    const google = [{ query: 'brewline one timer', volume: 500 }];
+    searchesOf.mockResolvedValue(google);
+    suggest.mockImplementation(async ({ page }) =>
+      questions(page.name).map((q, i) =>
+        i === 17 ? { ...q, sources: [{ type: 'google', volume: 500, text: 'timer' }] } : q,
+      ),
+    );
     const started = await startSets(BRAND, [{ url: ONE }, { url: DUO }], { userId: PERSON, db });
-    expect(started).toEqual({ started: 2, busy: 0 });
+    expect(started).toEqual({ started: 2, reopened: 0, busy: 0 });
     await worker(db);
 
-    expect(volumesOf).toHaveBeenCalledTimes(1);
+    expect(searchesOf).toHaveBeenCalledWith(BRAND, expect.objectContaining({ languageCode: 'en' }));
+    expect(suggest.mock.calls[0][0].google).toBe(google);
     const sets = await readSets(BRAND, { db });
     expect(sets.map((s) => s.status)).toEqual(['review', 'review']);
     for (const set of sets) {
@@ -117,6 +123,25 @@ describe('a run', () => {
     ]);
   });
 
+  it('stops when the AI budget ends, and keeps what is done', async () => {
+    const pages = Array.from({ length: 12 }, (_, i) => ({ url: `${ONE}-${i}` }));
+    const { db } = faqDb(brewline());
+    let calls = 0;
+    suggest.mockImplementation(async ({ page }) => {
+      calls += 1;
+      if (calls > 2) throw new PlanLimitError('No budget left', 429);
+      return questions(page.name);
+    });
+    await startSets(BRAND, pages, { db });
+    await worker(db);
+    const sets = await readSets(BRAND, { db });
+    expect(sets.filter((s) => s.status === 'review')).toHaveLength(2);
+    expect(sets.filter((s) => s.error === 'ai_budget')).toHaveLength(10);
+    // Only the ones under way asked; the rest weren't read either.
+    expect(calls).toBeLessThan(8);
+    expect(read.mock.calls.length).toBeLessThan(8);
+  });
+
   it('stops asking after three tries', async () => {
     const { db } = faqDb(brewline());
     suggest.mockRejectedValue(new Error('down'));
@@ -128,27 +153,55 @@ describe('a run', () => {
 
   it('goes on from the questions kept, without asking again', async () => {
     const { db } = faqDb(brewline());
-    volumesOf.mockRejectedValueOnce(new Error('the server stopped'));
     await startSets(BRAND, [{ url: ONE }], { db });
-    await expect(worker(db)).rejects.toThrow('the server stopped');
+    await worker(db);
+    // As a server that stopped before ranking leaves it.
     const { data } = await db.from('faq_sets').select('*');
-    expect(data[0].status).toBe('measuring');
-    await db.from('faq_sets').update({ claimed_at: null }).eq('id', data[0].id);
+    await db.from('faq_sets').update({ status: 'measuring' }).eq('id', data[0].id);
     await worker(db);
     expect(suggest).toHaveBeenCalledTimes(1);
     expect((await readSets(BRAND, { db }))[0].status).toBe('review');
   });
 
-  it('leaves a page someone else is on, and one waiting for a person unless asked again', async () => {
+  it('never suggests again for a page whose questions wait, or were discarded', async () => {
     const { db } = faqDb(brewline());
     await startSets(BRAND, [{ url: ONE }], { db });
-    expect(await startSets(BRAND, [{ url: ONE }], { db, again: true })).toEqual({
-      started: 0,
-      busy: 1,
-    });
+    const kept = { started: 0, reopened: 0, busy: 1 };
+    expect(await startSets(BRAND, [{ url: ONE }], { db })).toEqual(kept);
     await worker(db);
-    expect((await startSets(BRAND, [{ url: ONE }], { db })).started).toBe(0);
-    expect((await startSets(BRAND, [{ url: ONE }], { db, again: true })).started).toBe(1);
+    expect(await startSets(BRAND, [{ url: ONE }], { db })).toEqual(kept);
+
+    const [before] = await readSets(BRAND, { db });
+    await discardSet(BRAND, before.id, { db });
+    expect(await readSets(BRAND, { db })).toEqual([]);
+    expect((await startSets(BRAND, [{ url: ONE }], { db })).reopened).toBe(1);
+    await worker(db);
+    expect((await readSets(BRAND, { db }))[0].items).toEqual(before.items);
+    expect(suggest).toHaveBeenCalledTimes(1);
+  });
+
+  it('discards only what waits, of its own brand', async () => {
+    const { db, rows } = faqDb(brewline());
+    await startSets(BRAND, [{ url: ONE }], { db });
+    const [{ id }] = rows('faq_sets');
+    await expect(discardSet(BRAND, id, { db })).rejects.toMatchObject({ code: 'not_in_review' });
+    await worker(db);
+    await expect(discardSet(OTHER_BRAND, id, { db })).rejects.toMatchObject({ status: 409 });
+    expect(rows('faq_sets')[0].status).toBe('review');
+  });
+
+  it('has 50 pages of a workspace waiting at most, all of a run or none', async () => {
+    const { db, rows } = faqDb(brewline());
+    const pages = (from, n) => Array.from({ length: n }, (_, i) => ({ url: `${ONE}-${from + i}` }));
+    await startSets(BRAND, pages(0, 48), { db });
+    await expect(startSets(BRAND, pages(48, 3), { db })).rejects.toMatchObject({
+      code: 'open_limit',
+      extra: { limit: 50, remaining: 2 },
+    });
+    expect(rows('faq_sets')).toHaveLength(48);
+    expect((await startSets(BRAND, pages(48, 2), { db })).started).toBe(2);
+    // Asked for already: nothing new, so nothing refused.
+    expect((await startSets(BRAND, pages(0, 3), { db })).busy).toBe(3);
   });
 
   it('keeps the pinned questions of a published FAQ and asks none of it again', async () => {

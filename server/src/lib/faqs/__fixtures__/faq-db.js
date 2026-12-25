@@ -12,7 +12,6 @@ const PARENTS = {
 };
 const UNIQUE = {
   faq_pages: (r) => `${r.brand_id}|${r.url_key}`,
-  faq_keyword_volumes: (r) => `${r.keyword}|${r.location_code}|${r.language_code}`,
 };
 const WORKING = ['queued', 'measuring', 'review', 'approved', 'ready', 'sending', 'sent'];
 const DEFAULTS = {
@@ -161,6 +160,37 @@ export function faqDb(seed = {}) {
   }
 
   const rpc = async (name, args) => {
+    if (name === 'start_faq_sets') {
+      const sets = rows('faq_sets');
+      const pages = args.p_page_ids.filter(
+        (id) => !sets.some((s) => s.page_id === id && WORKING.includes(s.status)),
+      );
+      const open = sets.filter((s) => ['queued', 'measuring', 'review'].includes(s.status)).length;
+      if (pages.length && open + pages.length > args.p_limit) {
+        return { data: { full: true, open }, error: null };
+      }
+      let reopened = 0;
+      for (const id of pages) {
+        const past = sets.filter((s) => s.page_id === id);
+        for (const s of past) if (s.status === 'failed') s.status = 'discarded';
+        const last = past
+          .filter((s) => rows('faq_items').some((i) => i.set_id === s.id && i.kind === 'chosen'))
+          .at(-1);
+        if (last?.status === 'discarded' && !last.written_at) {
+          Object.assign(last, { status: 'review', error: null, attempts: 0, claimed_at: null });
+          reopened += 1;
+        } else {
+          await from('faq_sets').insert({
+            brand_id: args.p_brand_id,
+            page_id: id,
+            created_by: args.p_user_id,
+          });
+        }
+      }
+      const busy = args.p_page_ids.length - pages.length;
+      const started = pages.length - reopened;
+      return { data: { full: false, open, started, reopened, busy }, error: null };
+    }
     if (name !== 'claim_faq_sets') throw new Error(`unexpected rpc ${name}`);
     const free = rows('faq_sets').filter(
       (s) => args.p_statuses.includes(s.status) && !s.claimed_at,
