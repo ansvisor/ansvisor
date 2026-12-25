@@ -4,6 +4,7 @@ import rateLimit from 'express-rate-limit';
 import { isCloud } from '../config/plans.js';
 import logger from '../lib/logger.js';
 import { checkSite } from '../lib/public-readiness/check.js';
+import { compareSites, openComparison } from '../lib/public-readiness/compare.js';
 import { webhookSecretsMatch } from '../lib/webhook-secret.js';
 import { anonymousIpKey } from '../middleware/rate-limiter.js';
 
@@ -19,6 +20,10 @@ import { anonymousIpKey } from '../middleware/rate-limiter.js';
  * The page's limits are the database's (lib/public-readiness/check.js); the
  * one here only keeps a flood from one visitor off the database. The domain
  * asked for isn't logged.
+ *
+ * POST …/compare { site, rival, visitor }: two sites side by side (#3848), the
+ * same way (lib/public-readiness/compare.js). POST …/comparison { id, visitor }
+ * opens a kept one by its link's id; it reads no site.
  */
 
 const router = Router();
@@ -29,17 +34,32 @@ const visitorIp = (req) => {
   return typeof visitor === 'string' && isIP(visitor) ? visitor : undefined;
 };
 
-const floodLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 60,
-  keyGenerator: (req) => anonymousIpKey(visitorIp(req)),
-  standardHeaders: false,
-  legacyHeaders: false,
-  handler: (_req, res) => res.status(429).json({ code: 'visitor_limit', retryAfter: 900 }),
-});
+const visitorLimiter = (max) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max,
+    keyGenerator: (req) => anonymousIpKey(visitorIp(req)),
+    standardHeaders: false,
+    legacyHeaders: false,
+    handler: (_req, res) => res.status(429).json({ code: 'visitor_limit', retryAfter: 900 }),
+  });
 
-router.post(
-  '/',
+/** One count for both pages' checks. */
+const floodLimiter = visitorLimiter(60);
+/** Links opened, their preview images among them. */
+const openLimiter = visitorLimiter(300);
+
+const answerWith = (work) => async (req, res) => {
+  try {
+    const { status, body } = await work(req);
+    return res.status(status).json(body);
+  } catch (err) {
+    logger.error({ err }, '[agent-readiness] check failed');
+    return res.status(500).json({ code: 'error' });
+  }
+};
+
+router.use(
   (req, res, next) => {
     if (!isCloud()) return res.status(404).json({ code: 'not_found' });
     const secret = req.headers.authorization?.replace('Bearer ', '');
@@ -49,16 +69,26 @@ router.post(
     return next();
   },
   express.json({ limit: '2kb' }),
+);
+
+router.post(
+  '/',
   floodLimiter,
-  async (req, res) => {
-    try {
-      const { status, body } = await checkSite(req.body?.domain, { ip: visitorIp(req) });
-      return res.status(status).json(body);
-    } catch (err) {
-      logger.error({ err }, '[agent-readiness] check failed');
-      return res.status(500).json({ code: 'error' });
-    }
-  },
+  answerWith((req) => checkSite(req.body?.domain, { ip: visitorIp(req) })),
+);
+
+router.post(
+  '/compare',
+  floodLimiter,
+  answerWith((req) =>
+    compareSites({ site: req.body?.site, rival: req.body?.rival }, { ip: visitorIp(req) }),
+  ),
+);
+
+router.post(
+  '/comparison',
+  openLimiter,
+  answerWith((req) => openComparison(req.body?.id)),
 );
 
 // A body that isn't JSON, or is too large.

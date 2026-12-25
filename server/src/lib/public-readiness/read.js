@@ -196,10 +196,12 @@ const paramsOf = (params) =>
 /**
  * One level for the site: a level is reached when no page read fails one of
  * its checks, and with every level below it. The fixes come in the levels'
- * order, the ones that hold a level first.
+ * order, the ones that hold a level first. `checks` is every check of the
+ * levels that apply, for the comparison of two sites (compare.js).
  */
 export function siteReadiness(home, pages, productUrl = null) {
   const found = [];
+  const checks = [];
   let level = 0;
   let of = 0;
   const levels = home.readiness.levels.map((own) => {
@@ -218,14 +220,18 @@ export function siteReadiness(home, pages, productUrl = null) {
         }
       }
       const { status, code, params } = worst.check;
+      // One that wasn't told says why: a page without forms isn't one we couldn't check.
+      const entry = { key: check.key, level: own.key, status, ...(status === 'na' && { code }) };
+      checks.push(entry);
       if (!WORST[status]) continue;
       if (status === 'fail') clear = false;
-      found.push({
+      const toFix = {
         code: code === 'text_hidden' ? 'text_none' : code,
-        holds: status === 'fail',
         params: paramsOf(params),
         page: pathOf(worst.url),
-      });
+      };
+      Object.assign(entry, toFix);
+      found.push({ ...toFix, holds: status === 'fail' });
     }
     if (clear && level === of) level += 1;
     of += 1;
@@ -238,6 +244,7 @@ export function siteReadiness(home, pages, productUrl = null) {
     levels,
     fixes: ordered.slice(0, READ.fixes),
     more: Math.max(0, ordered.length - READ.fixes),
+    checks,
   };
 }
 

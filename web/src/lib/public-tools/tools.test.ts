@@ -92,6 +92,12 @@ describe('search engines', () => {
     for (const p of [...CLOSED, '/tools/unknown']) expect(mayCrawl(p), p).toBe(false);
   });
 
+  it('may fetch a shared comparison’s picture, which social sites show (#3848)', () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    expect(mayCrawl('/api/public/agent-readiness/compare/x/image')).toBe(true);
+    expect(mayCrawl('/api/public/agent-readiness')).toBe(false);
+  });
+
   it('are told not to index a page that says nothing itself (app/layout.tsx)', () => {
     const layout = readFileSync(path.resolve(__dirname, '../../app/layout.tsx'), 'utf8');
     expect(layout).toMatch(/robots: \{\s*index: false,\s*follow: false,/);

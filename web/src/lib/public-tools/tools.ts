@@ -34,10 +34,14 @@ export interface PublicTool {
 export const PUBLIC_TOOLS = [
   { slug: 'robots-txt-builder', reaches: 'nothing' },
   { slug: 'agent-readiness', reaches: 'public-api' },
+  { slug: 'compare-agent-readiness', reaches: 'public-api' },
   { slug: 'feed-checker', reaches: 'nothing' },
 ] as const satisfies readonly PublicTool[];
 
 export type PublicToolSlug = (typeof PUBLIC_TOOLS)[number]['slug'];
+
+/** A kept comparison's id in its address, /tools/compare-agent-readiness?c=<id> (#3848). */
+export const COMPARISON_PARAM = 'c';
 
 /** Under it, nothing but the tools: web/vercel.json leaves its noindex header off here. */
 export const PUBLIC_TOOLS_PREFIX = '/tools/';

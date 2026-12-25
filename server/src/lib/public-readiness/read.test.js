@@ -73,6 +73,32 @@ describe('readSite', () => {
     expect(answer.result.more).toBeGreaterThan(0);
   });
 
+  it('lists every check of the levels that apply, the failing ones with their fix', async () => {
+    const { result } = await read({
+      ...SITE,
+      'https://studio.example/contact': page(
+        `${next}<form><input name="a"><input name="b"></form>`,
+      ),
+    });
+    expect(result.checks).toHaveLength(13);
+    expect(result.checks[0]).toEqual({ key: 'robots', level: 'reachable', status: 'pass' });
+    expect(result.checks.find((c) => c.key === 'form-fields')).toMatchObject({
+      level: 'usable',
+      status: 'fail',
+      code: 'fields_many',
+      page: '/contact',
+    });
+    const plain = await read(SITE);
+    expect(plain.result.checks.find((c) => c.key === 'form-fields')).toEqual({
+      key: 'form-fields',
+      level: 'usable',
+      status: 'na',
+      code: 'fields_none',
+    });
+    // It sells nothing: that level doesn't apply, so none of its checks do.
+    expect(result.checks.some((c) => c.level === 'buyable')).toBe(false);
+  });
+
   it('fails a home page that is empty without JavaScript', async () => {
     const answer = await read({
       ...SITE,

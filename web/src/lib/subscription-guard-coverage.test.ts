@@ -257,6 +257,7 @@ const OPEN_ROUTES: Record<string, string> = {
   // The free agent readiness page (#3833): no one is signed in, and no
   // workspace is known. Its own limits hold (readiness_claim, 00707).
   'public/agent-readiness:POST': 'a free check of a public site, before any account',
+  'public/agent-readiness/compare:POST': 'the same check of two sites (#3848), before any account',
   // The demo MCP server (#3840): made-up sample data from a file, no one signed
   // in and no workspace. public-demo/mcp/safety.test.ts keeps the database out.
   'public/demo-mcp:POST':
