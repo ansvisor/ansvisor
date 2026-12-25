@@ -5604,6 +5604,14 @@
     "svg": "SVG-afbeelding",
     "failed": "De grafiek kon niet worden gedownload. Probeer het opnieuw."
   },
+  "cardImage": {
+    "label": "Opslaan als afbeelding",
+    "png": "PNG downloaden",
+    "copy": "Afbeelding kopiëren",
+    "svg": "Grafiek als SVG",
+    "copied": "Afbeelding gekopieerd",
+    "failed": "De afbeelding kon niet worden gemaakt. Probeer het opnieuw."
+  },
   "datePicker": {
     "placeholder": "Kies een datum",
     "previousMonth": "Vorige maand",

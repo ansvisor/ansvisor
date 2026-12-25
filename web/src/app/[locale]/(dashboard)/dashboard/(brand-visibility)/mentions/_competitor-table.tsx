@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { numberFormat } from '@/lib/number-format';
 import { mentionRate, type MentionsOverview } from '@/lib/mentions-overview';
@@ -34,7 +35,10 @@ export function CompetitorTable({
   return (
     <Card className={className}>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+          <CardImage card="competitor-mentions" />
+        </div>
         <p className="text-xs text-muted-foreground">{t('description')}</p>
       </CardHeader>
       <CardContent className="overflow-x-auto">

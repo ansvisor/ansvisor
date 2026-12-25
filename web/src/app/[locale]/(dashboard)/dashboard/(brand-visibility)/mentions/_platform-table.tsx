@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
@@ -55,6 +56,7 @@ export function PlatformTable({
         <AskAboutThis
           reference={{ type: 'table', id: 'mentions-by-platform', label: t('title') }}
         />
+        <CardImage card="mentions-by-platform" className="ms-auto" />
       </CardHeader>
       <CardContent className="overflow-x-auto">
         <table className="w-full min-w-[480px] text-sm" aria-label={t('tableLabel')}>

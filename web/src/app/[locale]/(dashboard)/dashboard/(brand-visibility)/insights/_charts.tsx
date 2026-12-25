@@ -255,6 +255,8 @@ export function LogoDot(props: {
   color: string;
   logoUrl: string;
   entityKey: string;
+  /** The brand, whose initial a saved picture shows when the logo can't be read. */
+  name?: string;
   dimmed?: boolean;
   /** Your line: its end logo is ringed in gold, with a soft pulse around it. */
   own?: boolean;
@@ -314,6 +316,7 @@ export function LogoDot(props: {
       />
       <image
         href={logoUrl}
+        data-logo-name={props.name}
         x={cx - (r - 2.5)}
         y={cy - (r - 2.5)}
         width={(r - 2.5) * 2}
@@ -583,6 +586,7 @@ export function VisibilityRateTrendChart({
                       lastIndex={lastIndex}
                       color={entity.color}
                       logoUrl={entity.logoUrl}
+                      name={entity.name}
                       entityKey={entity.key}
                       dimmed={dimmed}
                       own={entity.isOwnBrand}

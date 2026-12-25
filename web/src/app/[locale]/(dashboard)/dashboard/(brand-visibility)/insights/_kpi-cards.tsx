@@ -111,6 +111,7 @@ export function InfoTip({ content }: { content: string }) {
         ref={ref}
         tabIndex={0}
         role="img"
+        data-card-image="skip"
         aria-label={t('moreInfo')}
         aria-describedby={pos ? tooltipId : undefined}
         onMouseEnter={show}

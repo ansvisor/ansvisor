@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { InfoTip } from '@/components/settings/info-tip';
@@ -180,9 +181,13 @@ export function ThisMonthCard({
             <InfoTip label={t('infoLabel')} text={t('info')} />
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <span className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">
+            <span
+              className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground"
+              data-card-image="skip"
+            >
               {month}
             </span>
+            {work && <CardImage card="this-month" range={month} />}
             {onHide && <HideCardButton label={t('hide')} onHide={onHide} />}
           </div>
         </div>

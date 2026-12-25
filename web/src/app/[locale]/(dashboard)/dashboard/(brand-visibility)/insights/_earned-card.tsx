@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -608,6 +609,7 @@ export function EarnedCard({
                 <SelectItem value="month">{t('period.month')}</SelectItem>
               </SelectContent>
             </Select>
+            {data && <CardImage card="what-ai-earned-you" range={pillText} />}
             {onHide && <HideCardButton label={t('hide')} onHide={onHide} />}
           </div>
         </div>

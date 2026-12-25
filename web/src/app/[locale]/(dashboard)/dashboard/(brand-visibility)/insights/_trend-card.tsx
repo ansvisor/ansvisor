@@ -8,6 +8,7 @@ import { actionTexts } from '@/lib/action-center/display';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -41,7 +42,6 @@ import {
   type TrendView,
 } from '@/lib/insights-trend-daily';
 import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
-import { ChartDownload } from '@/components/chart-download';
 
 const VisibilityRateTrendChart = dynamic(
   () => import('./_charts').then((m) => m.VisibilityRateTrendChart),
@@ -121,6 +121,7 @@ export function TrendCard({
   className?: string;
 }) {
   const t = useTranslations('insights.trend');
+  const tKpi = useTranslations('insights.kpi');
   const locale = useLocale();
   const f = numberFormat(locale);
   const { canManage } = useUserRole();
@@ -245,7 +246,7 @@ export function TrendCard({
                 </li>
               ))}
               {canManage && competitors.length > 0 && (
-                <li>
+                <li data-card-image="skip">
                   <DropdownMenu>
                     <DropdownMenuTrigger
                       disabled={saving}
@@ -284,7 +285,7 @@ export function TrendCard({
                 </li>
               )}
             </ul>
-            <ChartDownload chart="visibility-trend" targetRef={chartRef} />
+            <CardImage card="visibility-trend" title={tKpi('visibility')} chartRef={chartRef} />
           </div>
         </div>
       </CardHeader>

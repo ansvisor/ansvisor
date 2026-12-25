@@ -5552,6 +5552,14 @@
     "svg": "SVG 图片",
     "failed": "无法下载图表，请重试。"
   },
+  "cardImage": {
+    "label": "保存为图片",
+    "png": "下载 PNG",
+    "copy": "复制图片",
+    "svg": "图表 SVG",
+    "copied": "图片已复制",
+    "failed": "无法生成图片，请重试。"
+  },
   "datePicker": {
     "placeholder": "选择日期",
     "previousMonth": "上个月",

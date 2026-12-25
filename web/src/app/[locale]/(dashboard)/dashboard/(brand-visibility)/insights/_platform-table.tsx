@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -34,6 +35,7 @@ export function PlatformTable({
         <AskAboutThis
           reference={{ type: 'table', id: 'visibility-by-platform', label: t('title') }}
         />
+        <CardImage card="visibility-by-platform" className="ms-auto" />
       </CardHeader>
       <CardContent className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-sm" aria-label={t('tableLabel')}>

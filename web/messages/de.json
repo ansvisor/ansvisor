@@ -5608,6 +5608,14 @@
     "svg": "SVG-Bild",
     "failed": "Das Diagramm konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut."
   },
+  "cardImage": {
+    "label": "Als Bild speichern",
+    "png": "PNG herunterladen",
+    "copy": "Bild kopieren",
+    "svg": "Diagramm als SVG",
+    "copied": "Bild kopiert",
+    "failed": "Das Bild konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
+  },
   "datePicker": {
     "placeholder": "Datum auswählen",
     "previousMonth": "Vorheriger Monat",

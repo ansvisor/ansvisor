@@ -5597,6 +5597,14 @@
     "svg": "SVG 画像",
     "failed": "グラフをダウンロードできませんでした。もう一度お試しください。"
   },
+  "cardImage": {
+    "label": "画像として保存",
+    "png": "PNG をダウンロード",
+    "copy": "画像をコピー",
+    "svg": "グラフを SVG で保存",
+    "copied": "画像をコピーしました",
+    "failed": "画像を作成できませんでした。もう一度お試しください。"
+  },
   "datePicker": {
     "placeholder": "日付を選択",
     "previousMonth": "前月",

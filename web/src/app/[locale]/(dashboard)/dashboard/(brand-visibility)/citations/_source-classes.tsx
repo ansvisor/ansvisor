@@ -1,6 +1,7 @@
 'use client';
 
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -71,12 +72,16 @@ export function SourceClassesCard({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <CardTitle className="text-base">{t('title')}</CardTitle>
           {shares && (
-            <span className="text-xs text-muted-foreground tabular-nums">
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
               {t('total', { citations, domains })}
+              {!failed && <CardImage card="source-classes" />}
             </span>
           )}
         </div>
-        <p className="text-sm text-muted-foreground">{t('description')}</p>
+        {/* It says where to click, which a saved picture can't answer. */}
+        <p className="text-sm text-muted-foreground" data-card-image="skip">
+          {t('description')}
+        </p>
       </CardHeader>
       <CardContent className="@container space-y-4">
         {failed ? (
@@ -119,7 +124,7 @@ export function SourceClassesCard({
                   />
                 ))}
             </div>
-            <div className={CLASS_GRID}>
+            <div className={CLASS_GRID} data-card-image="keep">
               {shares.map((share) => (
                 <button
                   key={share.sourceClass}
@@ -249,7 +254,10 @@ export function MarketUgcCard({ markets }: { markets: MarketUgc[] }) {
   return (
     <Card data-slot="market-ugc">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-base">{t('title')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-base">{t('title')}</CardTitle>
+          <CardImage card="forums-and-reviews" />
+        </div>
         <p className="text-sm text-muted-foreground">{t('description')}</p>
       </CardHeader>
       <CardContent className="grid gap-6 md:grid-cols-2">

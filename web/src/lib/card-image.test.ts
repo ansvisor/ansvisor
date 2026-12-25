@@ -1,0 +1,228 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  cardTitle,
+  composePicture,
+  faviconDomain,
+  fitContent,
+  freezeStyles,
+  logoInitial,
+  openNames,
+  pageSvg,
+  pickedTabs,
+  pictureScale,
+  rangeCovers,
+  stripControls,
+} from './card-image';
+
+/**
+ * A card as a picture (#3892): what goes in and what stays out, how a table
+ * that scrolls sideways is opened up, and the drawing's document. The pixels
+ * are the browser's: checked by eye on a page, not here.
+ */
+
+afterEach(() => {
+  document.body.innerHTML = '';
+  document.documentElement.className = '';
+});
+
+function mount(html: string): HTMLElement {
+  const root = document.createElement('div');
+  root.innerHTML = html;
+  document.body.appendChild(root);
+  return root.firstElementChild as HTMLElement;
+}
+
+const card = () =>
+  mount(`
+    <div data-card>
+      <div id="header">
+        <div data-slot="card-title">You vs. rivals</div>
+        <span data-card-image="skip" role="img">?</span>
+        <div role="tablist">
+          <button role="tab" aria-selected="true">Visibility</button>
+          <button role="tab" aria-selected="false">Position</button>
+        </div>
+        <button aria-label="Save as a picture"><svg></svg></button>
+      </div>
+      <p>Named in answers</p>
+      <table><tbody>
+        <tr><td>Acme <span class="sr-only">yours</span></td><td>64%</td><td><button>Add</button></td></tr>
+      </tbody></table>
+      <ul><li><button>4 more</button></li></ul>
+      <a href="https://acme.example"><svg></svg></a>
+      <a href="/dashboard/prompts">Best shoes</a>
+      <div data-card-image="keep"><button aria-pressed="true">Earned 41%</button></div>
+    </div>`);
+
+const picture = { meta: 'Acme · Last 30 days', footer: true, logo: null };
+
+describe('what the picture says', () => {
+  it('reads the title and the picked tab', () => {
+    expect(cardTitle(card())).toBe('You vs. rivals');
+    expect(pickedTabs(card())).toEqual(['Visibility']);
+  });
+
+  it('heads the picture with them, the brand and the dates', () => {
+    const page = composePicture(card(), picture);
+    expect(page.querySelector('p')?.textContent).toBe('You vs. rivals · Visibility');
+    expect(page.textContent).toContain('Acme · Last 30 days');
+    // The title is said once.
+    expect(page.textContent?.match(/You vs\. rivals/g)).toHaveLength(1);
+  });
+
+  it('takes the title handed in when the card has none', () => {
+    const page = composePicture(mount('<div data-card><p>61</p></div>'), {
+      ...picture,
+      title: 'Visibility',
+    });
+    expect(page.querySelector('p')?.textContent).toBe('Visibility');
+  });
+
+  it('leaves the card on screen as it was', () => {
+    const onScreen = card();
+    const before = onScreen.outerHTML;
+    composePicture(onScreen, picture);
+    expect(onScreen.outerHTML).toBe(before);
+  });
+});
+
+describe('stripControls', () => {
+  it('takes out controls, help and screen-reader text, and what they leave empty', () => {
+    const el = card();
+    stripControls(el);
+    expect(el.querySelector('[role="tablist"]')).toBeNull();
+    expect(el.textContent).not.toMatch(/\?|yours|Add|4 more|Position/);
+    expect(el.querySelector('ul')).toBeNull();
+    // An icon that only opens a site.
+    expect(el.querySelectorAll('a')).toHaveLength(1);
+  });
+
+  it('keeps the content, an emptied cell and what a card keeps', () => {
+    const el = card();
+    stripControls(el);
+    expect(el.textContent).toContain('Best shoes');
+    expect(el.textContent).toContain('Earned 41%');
+    expect(el.querySelectorAll('td')).toHaveLength(3);
+  });
+});
+
+describe('an avatar still loading its logo', () => {
+  it('goes in with the logo only, and with its initials when it has none', () => {
+    const root = mount(`<div>
+      <span><img data-slot="avatar-image" alt="Acme"><b data-slot="avatar-fallback">A</b></span>
+      <span><b data-slot="avatar-fallback">N</b></span></div>`);
+    stripControls(root);
+    expect(root.textContent?.trim()).toBe('N');
+    expect(root.querySelectorAll('img')).toHaveLength(1);
+  });
+});
+
+describe('the footer and the logo', () => {
+  it('signs with Ansvisor, in the theme on screen', () => {
+    const light = composePicture(card(), picture);
+    expect(light.textContent).toContain('ansvisor.com');
+    expect(light.querySelector('img')?.getAttribute('src')).toBe('/logo_light_gold.svg');
+    document.documentElement.className = 'dark';
+    const dark = composePicture(card(), picture);
+    expect(dark.querySelector('img')?.getAttribute('src')).toBe('/logo_dark_gold.svg');
+  });
+
+  it('names Ansvisor nowhere for a white-label workspace, and shows its logo', () => {
+    const logo = 'data:image/png;base64,AA==';
+    const page = composePicture(card(), { ...picture, footer: false, logo });
+    expect(page.innerHTML.toLowerCase()).not.toContain('ansvisor');
+    expect(page.querySelector('img')?.getAttribute('src')).toBe(logo);
+    const bare = composePicture(card(), { ...picture, footer: false });
+    expect(bare.querySelector('img')).toBeNull();
+  });
+});
+
+describe('fitContent', () => {
+  it('widens the picture until a sideways table shows whole', () => {
+    const page = mount(
+      '<div style="width:400px"><div id="box" style="overflow-x:auto"></div></div>',
+    );
+    const box = page.querySelector<HTMLElement>('#box')!;
+    const width = () => Number.parseFloat(page.style.width);
+    page.getBoundingClientRect = () => ({ width: width() }) as DOMRect;
+    // Half of the picture's width, holding a table of 500.
+    Object.defineProperty(box, 'clientWidth', { get: () => width() / 2 });
+    Object.defineProperty(box, 'scrollWidth', { get: () => Math.max(500, width() / 2) });
+    fitContent(page);
+    expect(width()).toBe(1000);
+    expect(box.style.overflow).toBe('hidden');
+  });
+});
+
+describe('openNames', () => {
+  it('gives a cut name its room, up to a limit, and leaves the rest', () => {
+    const page = mount(`<div><table><tbody><tr>
+      <td id="name" style="max-width:176px"><span style="text-overflow:ellipsis">Northbound Roasters</span></td>
+      <td id="long" style="max-width:176px"><span style="text-overflow:ellipsis">A very long one</span></td>
+      <td id="whole" style="max-width:176px"><span style="text-overflow:ellipsis">Acme</span></td>
+    </tr></tbody></table></div>`);
+    const size = (id: string, scroll: number) => {
+      const cell = page.querySelector<HTMLElement>(`#${id}`)!;
+      cell.getBoundingClientRect = () => ({ width: 176 }) as DOMRect;
+      Object.defineProperty(cell.firstElementChild!, 'clientWidth', { value: 100 });
+      Object.defineProperty(cell.firstElementChild!, 'scrollWidth', { value: scroll });
+      return cell;
+    };
+    const cells = [size('name', 130), size('long', 2000), size('whole', 100)];
+    openNames(page);
+    expect(cells.map((cell) => cell.style.width)).toEqual(['207px', '416px', '']);
+    expect(cells.map((cell) => cell.style.maxWidth)).toEqual(['none', 'none', '176px']);
+  });
+});
+
+describe('logos', () => {
+  it('knows the favicon service’s addresses, and no other', () => {
+    expect(faviconDomain('https://www.google.com/s2/favicons?domain=acme.com&sz=128')).toBe(
+      'acme.com',
+    );
+    expect(faviconDomain('https://acme.com/s2/favicons?domain=x.com')).toBeNull();
+    expect(faviconDomain('/logo_light.svg')).toBeNull();
+  });
+
+  it('draws the first letter of a name', () => {
+    expect(logoInitial('çınar kahve')).toBe('Ç');
+    expect(logoInitial('…')).toBe('');
+  });
+});
+
+describe('freezeStyles and pageSvg', () => {
+  it('writes the look in, shared by equal elements, without links or handlers', () => {
+    const page = mount(
+      '<div><a href="https://acme.example" title="x" onclick="a()" style="color: rgb(1, 2, 3)">A</a><b>1 &amp; 2</b><b>3</b></div>',
+    );
+    const { css } = freezeStyles(page);
+    expect(css).toContain('color:rgb(1, 2, 3)');
+    expect(page.querySelector('a')?.attributes).toHaveLength(1);
+    const [first, second] = Array.from(page.querySelectorAll('b'));
+    expect(first.className).toBe(second.className);
+
+    const svg = pageSvg(page, css, 300, 200);
+    const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    expect(parsed.querySelector('parsererror')).toBeNull();
+    expect(parsed.documentElement.getAttribute('width')).toBe('300');
+    expect(svg).toContain('http://www.w3.org/1999/xhtml');
+    expect(svg).not.toContain('acme.example');
+  });
+});
+
+describe('rangeCovers', () => {
+  it('takes only the font files the text needs', () => {
+    expect(rangeCovers('U+0000-00FF, U+0131', 'Acme')).toBe(true);
+    expect(rangeCovers('U+0400-045F', 'Acme')).toBe(false);
+    expect(rangeCovers('U+4??', 'Ж')).toBe(true);
+    expect(rangeCovers('', 'Acme')).toBe(true);
+  });
+});
+
+describe('pictureScale', () => {
+  it('draws at twice the size, less for a picture past what a canvas holds', () => {
+    expect(pictureScale(1000, 600)).toBe(2);
+    const scale = pictureScale(1200, 12000);
+    expect(1200 * scale * 12000 * scale).toBeLessThanOrEqual(16_000_001);
+  });
+});
