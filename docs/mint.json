@@ -139,6 +139,24 @@
       ]
     },
     {
+      "group": "AI search kit",
+      "pages": [
+        "guides/ai-search-kit/overview",
+        "guides/ai-search-kit/lovable",
+        "guides/ai-search-kit/v0",
+        "guides/ai-search-kit/bolt",
+        "guides/ai-search-kit/replit",
+        "guides/ai-search-kit/base44",
+        "guides/ai-search-kit/coding-agents",
+        "guides/ai-search-kit/webflow",
+        "guides/ai-search-kit/framer",
+        "guides/ai-search-kit/wix",
+        "guides/ai-search-kit/squarespace",
+        "guides/ai-search-kit/wordpress",
+        "guides/ai-search-kit/shopify"
+      ]
+    },
+    {
       "group": "Self-host",
       "pages": [
         "self-host/quickstart",

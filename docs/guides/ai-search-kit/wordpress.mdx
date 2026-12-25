@@ -1,0 +1,79 @@
+---
+title: "AI search kit for WordPress"
+description: "A checklist of WordPress settings and page rules that make a site ready for AI search."
+---
+
+{/* Made by builder-kit/generate.mjs: change rules.mjs or builders.mjs, not this file. */}
+
+Go through this checklist once when you set the site up, and again for each new page. It follows the rules [Site Audit](/guides/site-audit) checks. Nothing here connects to your WordPress account.
+
+There are two kinds of WordPress site: self-hosted, with the software from wordpress.org, and hosted on WordPress.com. Where they differ, both are given.
+
+## Settings
+
+- [ ] **Let search engines in.** Keep **Settings › Reading › Discourage search engines from indexing this site** off. On WordPress.com, also set **Site Visibility** to **Public**. ([source](https://wordpress.org/documentation/article/settings-reading-screen/))
+- [ ] **Title (15 to 65 characters) and description (80 to 160 characters), different on every page.** Self-hosted: the title comes from the page's title, and there is no description field, so use an SEO plugin. WordPress.com: **Jetpack › SEO › Content**. ([source](https://wordpress.com/support/seo/optimize-posts-pages/))
+- [ ] **Canonical link.** WordPress adds one to single posts and pages. ([source](https://developer.wordpress.org/reference/functions/rel_canonical/))
+- [ ] **Social image and text.** Self-hosted: in your SEO plugin. WordPress.com: **Jetpack › SEO › Settings › Search & social previews**. ([source](https://wordpress.com/support/seo/search-appearance/))
+- [ ] **Alt text on every meaningful image.** The Image block's **Alternative text**. ([source](https://wordpress.org/documentation/article/image-block/))
+- [ ] **Structured data.** Self-hosted: from your SEO or store plugin. A Custom HTML block takes a script only from a user allowed to post unfiltered HTML. WordPress.com: **Jetpack › SEO › Settings › Schema**, and **Schema type** on each post. ([source](https://wordpress.com/support/seo/structured-data/))
+- [ ] **Sitemap.** Self-hosted: made for you at `/wp-sitemap.xml`; an SEO plugin may use its own address. WordPress.com: `/sitemap.xml` on a public site. ([source](https://make.wordpress.org/core/2020/07/22/new-xml-sitemaps-functionality-in-wordpress-5-5/))
+- [ ] **robots.txt and AI bots.** Self-hosted: WordPress's own file blocks only `/wp-admin/`; check that a security or SEO plugin has not blocked AI bots. WordPress.com: **Jetpack › SEO › GEO › AI crawler access**, where every crawler is let in by default. **Prevent third-party sharing** overrides those switches while it is on. ([source](https://wordpress.com/support/seo/control-ai-access/))
+
+## On every public page
+
+**Use only real facts**
+
+- [ ] Never invent prices, reviews, ratings, customers, statistics, awards, people, addresses or social profiles.
+
+**Main text in the HTML**
+
+- [ ] Every public page must return its headings, text, prices, links and structured data in the first HTML response. Not every bot runs JavaScript, so text that JavaScript adds later can be missed.
+- [ ] Do not lock main content inside an iframe, canvas, PDF or image, behind a sign-in, or in tabs that load only after a click. Text in an accordion is fine when it is already in the HTML.
+
+**Real pages with real links**
+
+- [ ] Give each topic its own URL: home, each product or service, pricing, about, contact, privacy and terms. With only one product, the home page can be its page. Unknown URLs return a 404 status.
+- [ ] Link pages with `<a href>`, never with click handlers alone. The header or footer of every page links to about, pricing or products, contact, privacy and terms. Each page has at least 5 links to other pages of the site.
+
+**Text that answers first**
+
+- [ ] Exactly one H1 of 20 to 70 characters. Under it, one or two sentences that say what this is, who it is for and what it costs or does.
+- [ ] On pages that explain or sell, at least three H2 sections, in order, with no skipped levels, and H3 for the parts of a longer section. Write two or more of them as questions buyers ask.
+- [ ] Open each section with a short paragraph (4 to 60 words) that answers its heading, then give the detail. Aim for 50 to 400 words a section, but leave a section short rather than pad it.
+- [ ] Use a real list for steps or features, and a real `<table>` with `<thead>` and `<tbody>` for prices, specs or comparisons.
+- [ ] Plain words, about 16 words a sentence, real and concrete numbers, no hype words. Explain a technical term the first time it appears.
+- [ ] Every meaningful image has descriptive alt text. Decorative images have alt="".
+
+**Clear pricing**
+
+- [ ] Show each price as text with its currency, what it includes and how often it is paid, in a table when there is more than one plan. If prices are not public, say how a price is worked out and how to get one.
+- [ ] If the site sells products, each product page shows the price, availability, delivery and returns as text, a real button labelled "Buy now" or "Add to cart", and a description that names the product type and two of its attributes (such as weight, size, material, fit or use) in its first 40 words.
+
+**An FAQ**
+
+- [ ] Add 3 to 5 questions real buyers ask to the home page and to each product, service or pricing page, each answered in one to three sentences. Do not repeat the same FAQ on every page.
+
+**Buttons and forms**
+
+- [ ] Every button and link has a text or aria-label name, and every form field has a `<label>`. Each page has a clear next step, such as "Get started", "Subscribe", "Order now", "Get a quote" or "Book a call", whichever is true for the business. It is a real `<a href>` or `<button>`, not a clickable `<div>`.
+
+## What AI bots get
+
+What is in the first HTML depends on your theme and plugins, and WordPress's documentation makes no general promise. Run the check after adding a page builder or a plugin that loads content.
+
+## What WordPress can't do
+
+- WordPress itself has no field for a page description. It needs a plugin or a change to the theme. ([source](https://wordpress.org/documentation/article/search-engine-optimization/))
+- On WordPress.com, editing robots.txt needs a paid plan with hosting features turned on. ([source](https://wordpress.com/support/seo/seo-issues/))
+- WordPress.com limits how fast crawlers may ask for pages, on every plan and without exceptions. ([source](https://wordpress.com/support/seo/crawler-rate-limits/))
+
+Read in its maker's own documentation on 2026-12-25. These products change often: when a page here and theirs disagree, trust theirs.
+
+## Check the finished site
+
+1. Run your published address through the free [agent readiness check](https://app.ansvisor.com/tools/agent-readiness). It reads the page as an AI assistant gets it and shows what is missing. No account needed.
+2. To see or change which AI bots may read the site, use the free [robots.txt builder](https://app.ansvisor.com/tools/robots-txt-builder).
+3. For every page and all of the checks, run [Site Audit](/guides/site-audit) in Ansvisor. To see whether AI assistants mention you, [add your brand](/guides/add-your-first-brand).
+
+A site that passes is easy to read. That is no promise that an AI assistant will mention or cite it.

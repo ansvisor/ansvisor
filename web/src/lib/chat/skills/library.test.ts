@@ -55,6 +55,9 @@ const SKILLS = path.join(REPO, 'skills');
  */
 const MCP_COACH_SKILLS = ['ansvisor-aeo-coach', 'ansvisor-aeo-coach-standalone'];
 
+/** For coding agents that build a site, not Chat: written by builder-kit/generate.mjs. */
+const CODING_AGENT_SKILLS = ['ai-search-ready-site'];
+
 /**
  * Ansvisor's skills (CHAT-13 v2, "Ansvisor skills (14)"): the v2 mockup's
  * fourteen, by the ids CHAT-21's agents use (agent-skills.ts on W2-15).
@@ -283,7 +286,9 @@ function unknownTools(text: string, known: ReadonlySet<string>): string[] {
 const COMPETITORS = /\b(profound|peec|otterly|athena ?hq|scrunch)\b/i;
 
 const allFolders = readdirSync(SKILLS).filter(
-  (entry) => statSync(path.join(SKILLS, entry)).isDirectory() && !MCP_COACH_SKILLS.includes(entry),
+  (entry) =>
+    statSync(path.join(SKILLS, entry)).isDirectory() &&
+    ![...MCP_COACH_SKILLS, ...CODING_AGENT_SKILLS].includes(entry),
 );
 const allFiles = allFolders.map((folder) => ({
   folder,

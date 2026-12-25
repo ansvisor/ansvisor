@@ -1,0 +1,76 @@
+---
+title: "AI search kit for Shopify"
+description: "A checklist of Shopify settings and page rules that make a site ready for AI search."
+---
+
+{/* Made by builder-kit/generate.mjs: change rules.mjs or builders.mjs, not this file. */}
+
+Go through this checklist once when you set the site up, and again for each new page. It follows the rules [Site Audit](/guides/site-audit) checks. Nothing here connects to your Shopify account.
+
+## Settings
+
+- [ ] **Let search engines in.** On the **Online Store** page, set the access menu to **Public**. New stores start as **Private**, which hides every page from search engines. ([source](https://help.shopify.com/en/manual/online-store/themes/password-page))
+- [ ] **Title (15 to 65 characters) and description (80 to 160 characters), different on every page.** On each product, collection and page, **Search engine listing preview › Edit website SEO**. For the home page, **Online Store › Preferences**. ([source](https://help.shopify.com/en/manual/promoting-marketing/seo/adding-keywords))
+- [ ] **Canonical link.** Added for you. ([source](https://help.shopify.com/en/manual/promoting-marketing/seo/seo-overview))
+- [ ] **Social image and text.** **Online Store › Preferences › Social sharing image and SEO**. A page's own featured image comes first. ([source](https://help.shopify.com/en/manual/online-store/images/showing-social-media-thumbnail-images))
+- [ ] **Alt text on every meaningful image.** On the product, click the image, then **Edit alt text**. ([source](https://help.shopify.com/en/manual/promoting-marketing/seo/adding-keywords))
+- [ ] **Structured data.** Shopify's themes add product data. Fill in each product's brand (vendor), SKU, barcode, price and stock so it is complete. Anything else, such as FAQ data, goes in the theme's code. ([source](https://help.shopify.com/en/manual/promoting-marketing/seo/seo-overview))
+- [ ] **Sitemap.** Made for you at `/sitemap.xml`. ([source](https://help.shopify.com/en/manual/promoting-marketing/seo/find-site-map))
+- [ ] **robots.txt and AI bots.** Leave it as it is: Shopify does not block search or AI crawlers from public pages. If your theme has a `robots.txt.liquid` file, check that nobody has blocked AI bots in it. ([source](https://help.shopify.com/en/manual/promoting-marketing/seo/troubleshooting-store-not-showing-on-search))
+
+## On every public page
+
+**Use only real facts**
+
+- [ ] Never invent prices, reviews, ratings, customers, statistics, awards, people, addresses or social profiles.
+
+**Main text in the HTML**
+
+- [ ] Every public page must return its headings, text, prices, links and structured data in the first HTML response. Not every bot runs JavaScript, so text that JavaScript adds later can be missed.
+- [ ] Do not lock main content inside an iframe, canvas, PDF or image, behind a sign-in, or in tabs that load only after a click. Text in an accordion is fine when it is already in the HTML.
+
+**Real pages with real links**
+
+- [ ] Give each topic its own URL: home, each product or service, pricing, about, contact, privacy and terms. With only one product, the home page can be its page. Unknown URLs return a 404 status.
+- [ ] Link pages with `<a href>`, never with click handlers alone. The header or footer of every page links to about, pricing or products, contact, privacy and terms. Each page has at least 5 links to other pages of the site.
+
+**Text that answers first**
+
+- [ ] Exactly one H1 of 20 to 70 characters. Under it, one or two sentences that say what this is, who it is for and what it costs or does.
+- [ ] On pages that explain or sell, at least three H2 sections, in order, with no skipped levels, and H3 for the parts of a longer section. Write two or more of them as questions buyers ask.
+- [ ] Open each section with a short paragraph (4 to 60 words) that answers its heading, then give the detail. Aim for 50 to 400 words a section, but leave a section short rather than pad it.
+- [ ] Use a real list for steps or features, and a real `<table>` with `<thead>` and `<tbody>` for prices, specs or comparisons.
+- [ ] Plain words, about 16 words a sentence, real and concrete numbers, no hype words. Explain a technical term the first time it appears.
+- [ ] Every meaningful image has descriptive alt text. Decorative images have alt="".
+
+**Clear pricing**
+
+- [ ] Show each price as text with its currency, what it includes and how often it is paid, in a table when there is more than one plan. If prices are not public, say how a price is worked out and how to get one.
+- [ ] If the site sells products, each product page shows the price, availability, delivery and returns as text, a real button labelled "Buy now" or "Add to cart", and a description that names the product type and two of its attributes (such as weight, size, material, fit or use) in its first 40 words.
+
+**An FAQ**
+
+- [ ] Add 3 to 5 questions real buyers ask to the home page and to each product, service or pricing page, each answered in one to three sentences. Do not repeat the same FAQ on every page.
+
+**Buttons and forms**
+
+- [ ] Every button and link has a text or aria-label name, and every form field has a `<label>`. Each page has a clear next step, such as "Get started", "Subscribe", "Order now", "Get a quote" or "Book a call", whichever is true for the business. It is a real `<a href>` or `<button>`, not a clickable `<div>`.
+
+## What AI bots get
+
+Shopify tells theme makers to put the first view of every page in HTML. An app can add its part, such as reviews, with JavaScript, and then it may not be in the HTML. Keep the price, description, delivery and returns in the theme itself. ([source](https://shopify.dev/docs/storefronts/themes/best-practices/performance/render-essential-content-server-side))
+
+## What Shopify can't do
+
+- There is no switch for AI crawlers. Changing robots.txt means adding a theme file, which Shopify does not support. ([source](https://help.shopify.com/en/manual/promoting-marketing/seo/editing-robots-txt))
+- Your own structured data needs a change to the theme's code. ([source](https://shopify.dev/docs/api/liquid/filters/structured_data))
+
+Read in its maker's own documentation on 2026-12-25. These products change often: when a page here and theirs disagree, trust theirs.
+
+## Check the finished site
+
+1. Run your published address through the free [agent readiness check](https://app.ansvisor.com/tools/agent-readiness). It reads the page as an AI assistant gets it and shows what is missing. No account needed.
+2. To see or change which AI bots may read the site, use the free [robots.txt builder](https://app.ansvisor.com/tools/robots-txt-builder).
+3. For every page and all of the checks, run [Site Audit](/guides/site-audit) in Ansvisor. To see whether AI assistants mention you, [add your brand](/guides/add-your-first-brand).
+
+A site that passes is easy to read. That is no promise that an AI assistant will mention or cite it.

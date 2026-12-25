@@ -1,0 +1,121 @@
+---
+title: "AI search kit for Wix"
+description: "A checklist of Wix settings and page rules that make a site ready for AI search."
+---
+
+{/* Made by builder-kit/generate.mjs: change rules.mjs or builders.mjs, not this file. */}
+
+Go through this checklist once when you set the site up, and again for each new page. It follows the rules [Site Audit](/guides/site-audit) checks. Nothing here connects to your Wix account.
+
+## Settings
+
+- [ ] **Let search engines in.** Keep **SEO & GEO › Tools and settings › SEO Settings › Let search engines index your site** on, and **Let search engines index this page** in each public page's **SEO basics**. ([source](https://support.wix.com/en/article/managing-search-engine-indexing-for-your-site))
+- [ ] **Title (15 to 65 characters) and description (80 to 160 characters), different on every page.** In the Editor, **Pages & Menu › More Actions › SEO basics**. ([source](https://support.wix.com/en/article/adding-seo-title-tags-and-meta-descriptions-to-your-pages))
+- [ ] **Canonical link.** Added for you. Leave it, unless another page is the main one. ([source](https://support.wix.com/en/article/changing-the-canonical-tags-for-your-sites-pages))
+- [ ] **Social image and text.** The social share settings in the page's SEO panel. There is no image until you set one. ([source](https://support.wix.com/en/article/customizing-your-pages-seo-settings-in-the-seo-panel))
+- [ ] **Alt text on every meaningful image.** Click the image, then **Settings › What's in the image?** ([source](https://support.wix.com/en/article/optimizing-your-images-and-galleries-for-seo-alt-text))
+- [ ] **Structured data.** Product, booking, blog and event pages get theirs from Wix. For the rest, **Pages & Menu › More Actions › Advanced SEO › Structured Data Markup › Add New Markup**. ([source](https://support.wix.com/en/article/adding-structured-data-markup-to-your-sites-pages-2546962))
+- [ ] **Sitemap.** Made and updated for you at `/sitemap.xml`. ([source](https://support.wix.com/en/article/understanding-your-sites-sitemap-file))
+- [ ] **robots.txt and AI bots.** All AI crawlers are let in by default. In **SEO & GEO › Tools and settings › Robots.txt Editor**, check that nobody has blocked them. ([source](https://support.wix.com/en/article/blocking-ai-crawlers-from-your-site))
+
+## Structured data to paste
+
+For the home page. Replace every value with your own, use at least two of your official profiles, and keep only questions that are also on the page. Google no longer shows FAQ results in Search ([source](https://developers.google.com/search/updates)); the block still labels the questions and answers for other readers.
+
+```html
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "Brewline Coffee",
+      "url": "https://www.example.com/",
+      "logo": "https://www.example.com/logo.png",
+      "sameAs": [
+        "https://www.linkedin.com/company/your-page",
+        "https://www.instagram.com/your-page"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How long does delivery take?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Two to three working days."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I pause my subscription?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, at any time from your account."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+```
+
+## On every public page
+
+**Use only real facts**
+
+- [ ] Never invent prices, reviews, ratings, customers, statistics, awards, people, addresses or social profiles.
+
+**Main text in the HTML**
+
+- [ ] Every public page must return its headings, text, prices, links and structured data in the first HTML response. Not every bot runs JavaScript, so text that JavaScript adds later can be missed.
+- [ ] Do not lock main content inside an iframe, canvas, PDF or image, behind a sign-in, or in tabs that load only after a click. Text in an accordion is fine when it is already in the HTML.
+
+**Real pages with real links**
+
+- [ ] Give each topic its own URL: home, each product or service, pricing, about, contact, privacy and terms. With only one product, the home page can be its page. Unknown URLs return a 404 status.
+- [ ] Link pages with `<a href>`, never with click handlers alone. The header or footer of every page links to about, pricing or products, contact, privacy and terms. Each page has at least 5 links to other pages of the site.
+
+**Text that answers first**
+
+- [ ] Exactly one H1 of 20 to 70 characters. Under it, one or two sentences that say what this is, who it is for and what it costs or does.
+- [ ] On pages that explain or sell, at least three H2 sections, in order, with no skipped levels, and H3 for the parts of a longer section. Write two or more of them as questions buyers ask.
+- [ ] Open each section with a short paragraph (4 to 60 words) that answers its heading, then give the detail. Aim for 50 to 400 words a section, but leave a section short rather than pad it.
+- [ ] Use a real list for steps or features, and a real `<table>` with `<thead>` and `<tbody>` for prices, specs or comparisons.
+- [ ] Plain words, about 16 words a sentence, real and concrete numbers, no hype words. Explain a technical term the first time it appears.
+- [ ] Every meaningful image has descriptive alt text. Decorative images have alt="".
+
+**Clear pricing**
+
+- [ ] Show each price as text with its currency, what it includes and how often it is paid, in a table when there is more than one plan. If prices are not public, say how a price is worked out and how to get one.
+- [ ] If the site sells products, each product page shows the price, availability, delivery and returns as text, a real button labelled "Buy now" or "Add to cart", and a description that names the product type and two of its attributes (such as weight, size, material, fit or use) in its first 40 words.
+
+**An FAQ**
+
+- [ ] Add 3 to 5 questions real buyers ask to the home page and to each product, service or pricing page, each answered in one to three sentences. Do not repeat the same FAQ on every page.
+
+**Buttons and forms**
+
+- [ ] Every button and link has a text or aria-label name, and every form field has a `<label>`. Each page has a clear next step, such as "Get started", "Subscribe", "Order now", "Get a quote" or "Book a call", whichever is true for the business. It is a real `<a href>` or `<button>`, not a clickable `<div>`.
+
+## What AI bots get
+
+Wix renders pages on the server. Content your own Velo code loads later can be missing from that HTML. ([source](https://support.wix.com/en/article/viewing-your-pages-source-code-the-way-search-engines-do))
+
+## What Wix can't do
+
+- A page takes at most five structured data blocks, each under 7,000 characters. ([source](https://support.wix.com/en/article/adding-structured-data-markup-to-your-sites-pages-2546962))
+- You can edit robots.txt only after connecting a domain, which a free site cannot do. ([source](https://support.wix.com/en/article/blocking-ai-crawlers-from-your-site))
+
+Read in its maker's own documentation on 2026-12-25. These products change often: when a page here and theirs disagree, trust theirs.
+
+## Check the finished site
+
+1. Run your published address through the free [agent readiness check](https://app.ansvisor.com/tools/agent-readiness). It reads the page as an AI assistant gets it and shows what is missing. No account needed.
+2. To see or change which AI bots may read the site, use the free [robots.txt builder](https://app.ansvisor.com/tools/robots-txt-builder).
+3. For every page and all of the checks, run [Site Audit](/guides/site-audit) in Ansvisor. To see whether AI assistants mention you, [add your brand](/guides/add-your-first-brand).
+
+A site that passes is easy to read. That is no promise that an AI assistant will mention or cite it.
