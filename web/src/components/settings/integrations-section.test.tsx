@@ -820,6 +820,10 @@ describe('IntegrationsSection Built in and Coming soon', () => {
     expect(
       [...container.querySelectorAll<HTMLElement>('[data-built-in]')].map((b) => b.dataset.builtIn),
     ).toEqual(['lovable', 'bolt', 'v0', 'replit', 'base44']);
+    expect(card('base44').textContent).toContain('Builder plan or higher');
+    await act(async () => (card('bolt') as HTMLButtonElement).click());
+    expect(document.querySelector('[data-ai-builder="bolt"]')).not.toBeNull();
+    expect(new URL(window.location.href).searchParams.get('integration')).toBe('bolt');
   });
 
   it('searches every card from any tab, by name or by what it covers, and says when none matches', async () => {
