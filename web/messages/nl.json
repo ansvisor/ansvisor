@@ -30948,6 +30948,138 @@
       }
     }
   },
+  "botLogTool": {
+    "title": "Welke AI-bots lezen uw site?",
+    "metaDescription": "Zet het toegangslog van uw server neer en zie welke AI-bots uw pagina's lezen en waar ze een fout kregen. Gratis, zonder account, en uw bestand blijft op uw computer.",
+    "subtitle": "Zet het toegangslog van uw server neer en zie welke AI-bots langskwamen en welke pagina's hun een fout gaven. Gratis, zonder account.",
+    "private": "Uw bestand verlaat uw computer niet. Het wordt in uw browser gelezen.",
+    "drop": {
+      "title": "Zet uw logbestand hier neer",
+      "formats": "Apache, nginx, IIS, Caddy of JSON-regels. Gecomprimeerd als .gz kan ook.",
+      "choose": "Bestand kiezen",
+      "sample": "Voorbeeld proberen"
+    },
+    "what": {
+      "title": "Wat u ziet",
+      "stuck": {
+        "title": "Waar bots vastlopen",
+        "text": "Pagina's die een AI-bot een fout gaven, en hoe u ze herstelt."
+      },
+      "bots": {
+        "title": "Bots die langskwamen",
+        "text": "ChatGPT, Claude, Perplexity en meer: welke, waarvoor en hoe vaak."
+      },
+      "pages": {
+        "title": "Gelezen pagina's",
+        "text": "De pagina's die AI-bots het meest openen, en wat uw site antwoordde."
+      }
+    },
+    "where": "Waar staat uw logbestand?",
+    "read": "{count, plural, one {# regel gelezen} other {# regels gelezen}}",
+    "found": "{count, plural, one {# AI-botverzoek} other {# AI-botverzoeken}}",
+    "lead": {
+      "errors": "AI-bots konden {count, plural, one {# van uw pagina's} other {# van uw pagina's}} niet openen",
+      "clean": "Geen AI-bot loopt vast",
+      "none": "Geen AI-bots in dit bestand"
+    },
+    "counts": {
+      "pages": "{count, plural, one {pagina gaf een AI-bot een fout} other {pagina's gaven een AI-bot een fout}}",
+      "hits": "{count, plural, one {AI-botverzoek} other {AI-botverzoeken}}",
+      "bots": "{count, plural, one {AI-bot kwam langs} other {verschillende AI-bots kwamen langs}}"
+    },
+    "fix": {
+      "title": "Herstel deze eerst",
+      "text": "AI-bots konden deze pagina's niet openen. Een vetgedrukte bot kwam voor iemand die op dat moment een AI iets vroeg.",
+      "blocked": "Meestal een firewall of botbeveiliging, niet robots.txt. Sta de bot daar toe met zijn naam en gepubliceerde adressen.",
+      "missing": "Leid het adres om naar de dichtstbijzijnde bestaande pagina, of zet de pagina terug.",
+      "server": "Uw server gaf een fout terwijl de bot las. Bekijk het foutenlog.",
+      "times": "{count, plural, one {# keer} other {# keer}}",
+      "pages": "{count, plural, one {# pagina} other {# pagina's}}",
+      "more": "en nog {count, plural, one {#} other {#}}"
+    },
+    "bots": {
+      "title": "Bots die langskwamen",
+      "user": "Openen een pagina als iemand een AI iets vraagt.",
+      "search": "Vinden pagina's voor AI-zoekantwoorden.",
+      "training": "Verzamelen pagina's om AI-modellen te trainen.",
+      "note": "Hier tellen bots alleen op naam, en een naam is na te maken. Als u uw site met Ansvisor verbindt, wordt ook het adres van de bot gecontroleerd. IP-adressen van uw bezoekers worden nooit getoond."
+    },
+    "pages": {
+      "title": "Meest gelezen pagina's",
+      "user": "Antwoord",
+      "search": "Zoeken",
+      "training": "Training",
+      "more": "{shown} van {count} pagina's. De download bevat ze allemaal."
+    },
+    "answers": {
+      "title": "Wat uw site antwoordde",
+      "opened": "Geopend",
+      "redirected": "Omgeleid",
+      "other": "Andere fouten",
+      "none": "Geen status in het log"
+    },
+    "none": {
+      "title": "Mogelijke redenen",
+      "short": {
+        "title": "Het bestand beslaat een korte periode",
+        "text": "Probeer het opnieuw met een log van een paar dagen."
+      },
+      "stopped": {
+        "title": "Bots worden vóór uw server tegengehouden",
+        "text": "Als een dienst zoals Cloudflare ze blokkeert, komen ze nooit in uw log. Controleer daar de botinstellingen."
+      },
+      "robots": {
+        "title": "robots.txt houdt ze buiten",
+        "text": "Controleer met de <link>robots.txt-generator</link> welke bots u toestaat."
+      },
+      "looked": "Bots waarnaar we zoeken:"
+    },
+    "columns": {
+      "page": "Pagina",
+      "pages": "Pagina's",
+      "bot": "Bot",
+      "company": "Bedrijf",
+      "type": "Type bot",
+      "status": "Status",
+      "hits": "Verzoeken",
+      "errors": "Fouten",
+      "last": "Laatste bezoek (UTC)",
+      "fix": "Te herstellen"
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> is leeg",
+        "fix": "Kies een logbestand met minstens één verzoek."
+      },
+      "notLog": {
+        "title": "<file>{name}</file> is geen toegangslog",
+        "fix": "Kies het logbestand dat uw server schrijft, met één verzoek per regel."
+      },
+      "noNames": {
+        "title": "<file>{name}</file> noemt de bezoekers niet",
+        "fix": "Daarom kunnen we niet zien of er AI-bots kwamen. Zet het logformaat van uw server op <code>combined</code> (voeg bij IIS het veld User Agent toe) en probeer het over een paar dagen opnieuw."
+      },
+      "compressed": {
+        "title": "<file>{name}</file> is gecomprimeerd",
+        "fix": "Pak het uit en zet het bestand dat erin zit neer."
+      },
+      "unreadable": {
+        "title": "<file>{name}</file> kon niet worden gelezen",
+        "fix": "Controleer of het bestand er nog is en probeer het opnieuw."
+      }
+    },
+    "cta": {
+      "title": "Volg AI-bots zonder bestanden te uploaden",
+      "text": "Verbind uw site: Ansvisor controleert of de bots echt zijn en toont de pagina's waar ze vastlopen."
+    },
+    "another": "Ander bestand",
+    "download": "Downloaden",
+    "reading": {
+      "title": "<file>{name}</file> wordt gelezen",
+      "label": "Gelezen deel van het bestand",
+      "stop": "Stoppen"
+    }
+  },
   "readinessTool": {
     "title": "Is je site klaar voor AI-agents?",
     "metaDescription": "Vul je domein in en zie hoe ver AI-agents op je site komen en welke drie dingen je eerst moet oplossen. Gratis, geen account nodig.",

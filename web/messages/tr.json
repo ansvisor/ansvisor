@@ -30940,6 +30940,138 @@
       }
     }
   },
+  "botLogTool": {
+    "title": "Sitenizi hangi AI botları okuyor?",
+    "metaDescription": "Sunucunuzun erişim logunu bırakın, hangi AI botlarının sayfalarınızı okuduğunu ve nerede hata aldığını görün. Ücretsiz, üyelik gerekmez, dosyanız bilgisayarınızda kalır.",
+    "subtitle": "Sunucunuzun erişim logunu bırakın, hangi AI botlarının geldiğini ve hangi sayfalarda hata aldığını görün. Ücretsiz, üyelik gerekmez.",
+    "private": "Dosyanız bilgisayarınızdan çıkmaz. Tarayıcınızda okunur.",
+    "drop": {
+      "title": "Log dosyanızı buraya bırakın",
+      "formats": "Apache, nginx, IIS, Caddy ya da JSON satırları. Sıkıştırılmış .gz de olur.",
+      "choose": "Dosya seç",
+      "sample": "Örnekle dene"
+    },
+    "what": {
+      "title": "Neleri görürsünüz",
+      "stuck": {
+        "title": "Botların takıldığı yerler",
+        "text": "AI botunun sayfa yerine hata aldığı adresler ve nasıl düzeltileceği."
+      },
+      "bots": {
+        "title": "Gelen botlar",
+        "text": "ChatGPT, Claude, Perplexity ve diğerleri: hangisi, ne için, kaç kez geldi."
+      },
+      "pages": {
+        "title": "Okunan sayfalar",
+        "text": "AI botlarının en çok açtığı sayfalar ve sitenizin verdiği yanıtlar."
+      }
+    },
+    "where": "Log dosyanız nerede?",
+    "read": "{count, number} satır okundu",
+    "found": "{count, number} AI botu isteği",
+    "lead": {
+      "errors": "AI botları {count, number} sayfanızı açamadı",
+      "clean": "Takılan AI botu yok",
+      "none": "Bu dosyada AI botu yok"
+    },
+    "counts": {
+      "pages": "sayfada AI botu hata aldı",
+      "hits": "AI botu isteği",
+      "bots": "farklı AI botu geldi"
+    },
+    "fix": {
+      "title": "Önce bunları düzeltin",
+      "text": "AI botları bu sayfaları açamadı. Koyu yazılan botlar, o anda AI'a soru soran biri için geldi.",
+      "blocked": "Genellikle robots.txt değil, güvenlik duvarı ya da bot koruması engeller. Bu botlara orada adları ve yayımlanan adresleriyle izin verin.",
+      "missing": "Adresi en yakın yayındaki sayfaya yönlendirin ya da sayfayı geri getirin.",
+      "server": "Bot okurken sunucunuz hata verdi. Sunucunuzun hata loguna bakın.",
+      "times": "{count, number} kez",
+      "pages": "{count, number} sayfa",
+      "more": "ve {count, number} tane daha"
+    },
+    "bots": {
+      "title": "Gelen botlar",
+      "user": "Biri AI'a soru sorduğunda sayfayı açar.",
+      "search": "AI'ın arama yanıtları için sayfa bulur.",
+      "training": "AI modellerini eğitmek için sayfa toplar.",
+      "note": "Botlar burada yalnız adlarıyla sayılır, ad ise taklit edilebilir. Sitenizi Ansvisor'a bağladığınızda botun adresi de kontrol edilir. Ziyaretçilerinizin IP adresleri gösterilmez."
+    },
+    "pages": {
+      "title": "En çok okunan sayfalar",
+      "user": "Yanıt",
+      "search": "Arama",
+      "training": "Eğitim",
+      "more": "{count} sayfadan {shown} tanesi. Hepsi indirilen dosyada."
+    },
+    "answers": {
+      "title": "Sitenizin yanıtı",
+      "opened": "Açıldı",
+      "redirected": "Yönlendirildi",
+      "other": "Diğer hatalar",
+      "none": "Logda durum kodu yok"
+    },
+    "none": {
+      "title": "Olası nedenler",
+      "short": {
+        "title": "Dosya kısa bir süreyi kapsıyor",
+        "text": "Birkaç günlük bir logla yeniden deneyin."
+      },
+      "stopped": {
+        "title": "Botlar sunucunuza ulaşmadan durduruluyor",
+        "text": "Cloudflare gibi bir hizmet botları önceden engelliyorsa logunuzda görünmezler. Oradaki bot ayarlarına bakın."
+      },
+      "robots": {
+        "title": "robots.txt botları dışarıda tutuyor",
+        "text": "<link>robots.txt oluşturucu</link> ile hangi botlara izin verdiğinizi kontrol edin."
+      },
+      "looked": "Aradığımız botlar:"
+    },
+    "columns": {
+      "page": "Sayfa",
+      "pages": "Sayfa",
+      "bot": "Bot",
+      "company": "Şirket",
+      "type": "Bot türü",
+      "status": "Durum",
+      "hits": "İstek",
+      "errors": "Hata",
+      "last": "Son ziyaret (UTC)",
+      "fix": "Düzeltilecek"
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> boş",
+        "fix": "İçinde en az bir istek olan bir log dosyası seçin."
+      },
+      "notLog": {
+        "title": "<file>{name}</file> bir erişim logu değil",
+        "fix": "Sunucunuzun yazdığı log dosyasını seçin. Her satırında bir istek olur."
+      },
+      "noNames": {
+        "title": "<file>{name}</file> bot adlarını içermiyor",
+        "fix": "Bu yüzden AI botu gelip gelmediğini söyleyemeyiz. Sunucunuzda log biçimini <code>combined</code> yapın (IIS'te User Agent alanını ekleyin), birkaç gün sonra yeniden deneyin."
+      },
+      "compressed": {
+        "title": "<file>{name}</file> sıkıştırılmış",
+        "fix": "Açın ve içindeki dosyayı bırakın."
+      },
+      "unreadable": {
+        "title": "<file>{name}</file> okunamadı",
+        "fix": "Dosyanın yerinde durduğunu kontrol edip yeniden deneyin."
+      }
+    },
+    "cta": {
+      "title": "AI botlarını dosya yüklemeden izleyin",
+      "text": "Sitenizi bağlayın: Ansvisor botların gerçek olduğunu doğrular ve takıldıkları sayfaları gösterir."
+    },
+    "another": "Başka dosya",
+    "download": "İndir",
+    "reading": {
+      "title": "<file>{name}</file> okunuyor",
+      "label": "Dosyanın okunan kısmı",
+      "stop": "Durdur"
+    }
+  },
   "readinessTool": {
     "title": "Siteniz AI ajanlarına hazır mı?",
     "metaDescription": "Alan adınızı yazın, AI ajanlarının sitenizde ne kadar ilerleyebildiğini ve ilk düzeltmeniz gereken üç şeyi görün. Ücretsiz, hesap gerekmez.",

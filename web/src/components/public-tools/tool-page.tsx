@@ -17,6 +17,7 @@ const TOOL_WORDS = {
   'agent-readiness': 'readinessTool',
   'compare-agent-readiness': 'compareTool',
   'feed-checker': 'feedChecker',
+  'ai-bot-log-checker': 'botLogTool',
 } as const satisfies Record<PublicToolSlug, string>;
 
 /** The other free tools, each in the page's language. */
@@ -25,7 +26,7 @@ function MoreTools({ slug, locale }: { slug: PublicToolSlug; locale: UiLocale })
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-semibold tracking-tight">{t('publicTools.more')}</h2>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2">
         {PUBLIC_TOOLS.filter((tool) => tool.slug !== slug).map((tool) => (
           <a
             key={tool.slug}

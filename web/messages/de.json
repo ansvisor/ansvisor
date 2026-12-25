@@ -30952,6 +30952,138 @@
       }
     }
   },
+  "botLogTool": {
+    "title": "Welche KI-Bots lesen Ihre Website?",
+    "metaDescription": "Legen Sie das Zugriffsprotokoll Ihres Servers ab und sehen Sie, welche KI-Bots Ihre Seiten lesen und wo sie einen Fehler erhielten. Kostenlos, ohne Konto, und Ihre Datei bleibt auf Ihrem Computer.",
+    "subtitle": "Legen Sie das Zugriffsprotokoll Ihres Servers ab und sehen Sie, welche KI-Bots kamen und auf welchen Seiten sie einen Fehler erhielten. Kostenlos, ohne Konto.",
+    "private": "Ihre Datei verlässt Ihren Computer nicht. Sie wird in Ihrem Browser gelesen.",
+    "drop": {
+      "title": "Logdatei hier ablegen",
+      "formats": "Apache, nginx, IIS, Caddy oder JSON-Zeilen. Auch komprimiert als .gz.",
+      "choose": "Datei wählen",
+      "sample": "Beispiel testen"
+    },
+    "what": {
+      "title": "Was Sie sehen",
+      "stuck": {
+        "title": "Wo Bots hängen bleiben",
+        "text": "Seiten, die einem KI-Bot einen Fehler lieferten, und wie Sie sie beheben."
+      },
+      "bots": {
+        "title": "Bots, die kamen",
+        "text": "ChatGPT, Claude, Perplexity und weitere: welche, wofür und wie oft."
+      },
+      "pages": {
+        "title": "Gelesene Seiten",
+        "text": "Die Seiten, die KI-Bots am häufigsten öffnen, und was Ihre Website antwortete."
+      }
+    },
+    "where": "Wo liegt Ihre Logdatei?",
+    "read": "{count, plural, one {# Zeile gelesen} other {# Zeilen gelesen}}",
+    "found": "{count, plural, one {# KI-Bot-Anfrage} other {# KI-Bot-Anfragen}}",
+    "lead": {
+      "errors": "KI-Bots konnten {count, plural, one {# Ihrer Seiten} other {# Ihrer Seiten}} nicht öffnen",
+      "clean": "Kein KI-Bot hängt fest",
+      "none": "Keine KI-Bots in dieser Datei"
+    },
+    "counts": {
+      "pages": "{count, plural, one {Seite lieferte einem KI-Bot einen Fehler} other {Seiten lieferten einem KI-Bot einen Fehler}}",
+      "hits": "{count, plural, one {KI-Bot-Anfrage} other {KI-Bot-Anfragen}}",
+      "bots": "{count, plural, one {KI-Bot kam} other {verschiedene KI-Bots kamen}}"
+    },
+    "fix": {
+      "title": "Beheben Sie das zuerst",
+      "text": "KI-Bots konnten diese Seiten nicht öffnen. Fett gedruckte Bots kamen, weil jemand gerade eine KI fragte.",
+      "blocked": "Meist eine Firewall oder ein Bot-Schutz, nicht robots.txt. Lassen Sie den Bot dort mit seinem Namen und seinen veröffentlichten Adressen zu.",
+      "missing": "Leiten Sie die Adresse auf die nächstliegende bestehende Seite weiter, oder stellen Sie die Seite wieder her.",
+      "server": "Ihr Server hatte einen Fehler, während der Bot las. Prüfen Sie sein Fehlerprotokoll.",
+      "times": "{count, plural, one {#-mal} other {#-mal}}",
+      "pages": "{count, plural, one {# Seite} other {# Seiten}}",
+      "more": "und {count, plural, one {# weitere} other {# weitere}}"
+    },
+    "bots": {
+      "title": "Bots, die kamen",
+      "user": "Öffnen eine Seite, wenn jemand eine KI fragt.",
+      "search": "Finden Seiten für KI-Suchantworten.",
+      "training": "Sammeln Seiten, um KI-Modelle zu trainieren.",
+      "note": "Hier zählen Bots nur nach ihrem Namen, und ein Name lässt sich fälschen. Wenn Sie Ihre Website mit Ansvisor verbinden, wird auch die Adresse des Bots geprüft. Die IP-Adressen Ihrer Besucher werden nie angezeigt."
+    },
+    "pages": {
+      "title": "Meistgelesene Seiten",
+      "user": "Antworten",
+      "search": "Suche",
+      "training": "Training",
+      "more": "{shown} von {count} Seiten. Der Download enthält alle."
+    },
+    "answers": {
+      "title": "Was Ihre Website antwortete",
+      "opened": "Geöffnet",
+      "redirected": "Weitergeleitet",
+      "other": "Andere Fehler",
+      "none": "Kein Status im Protokoll"
+    },
+    "none": {
+      "title": "Mögliche Gründe",
+      "short": {
+        "title": "Die Datei deckt nur kurze Zeit ab",
+        "text": "Versuchen Sie es mit einem Protokoll über einige Tage."
+      },
+      "stopped": {
+        "title": "Bots werden vor Ihrem Server gestoppt",
+        "text": "Wenn ein Dienst wie Cloudflare sie blockiert, erreichen sie Ihr Protokoll nie. Prüfen Sie dort die Bot-Einstellungen."
+      },
+      "robots": {
+        "title": "robots.txt hält sie fern",
+        "text": "Prüfen Sie mit dem <link>robots.txt-Generator</link>, welche Bots Sie zulassen."
+      },
+      "looked": "Gesuchte Bots:"
+    },
+    "columns": {
+      "page": "Seite",
+      "pages": "Seiten",
+      "bot": "Bot",
+      "company": "Unternehmen",
+      "type": "Bot-Typ",
+      "status": "Status",
+      "hits": "Anfragen",
+      "errors": "Fehler",
+      "last": "Letzter Besuch (UTC)",
+      "fix": "Zu beheben"
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> ist leer",
+        "fix": "Wählen Sie eine Logdatei mit mindestens einer Anfrage."
+      },
+      "notLog": {
+        "title": "<file>{name}</file> ist kein Zugriffsprotokoll",
+        "fix": "Wählen Sie die Logdatei, die Ihr Server schreibt, mit einer Anfrage pro Zeile."
+      },
+      "noNames": {
+        "title": "<file>{name}</file> nennt die Besucher nicht",
+        "fix": "Daher lässt sich nicht sagen, ob KI-Bots kamen. Stellen Sie das Logformat Ihres Servers auf <code>combined</code> (bei IIS: Feld User Agent hinzufügen) und versuchen Sie es in einigen Tagen erneut."
+      },
+      "compressed": {
+        "title": "<file>{name}</file> ist komprimiert",
+        "fix": "Entpacken Sie sie und legen Sie die enthaltene Datei ab."
+      },
+      "unreadable": {
+        "title": "<file>{name}</file> konnte nicht gelesen werden",
+        "fix": "Prüfen Sie, ob die Datei noch vorhanden ist, und versuchen Sie es erneut."
+      }
+    },
+    "cta": {
+      "title": "KI-Bots beobachten, ohne Dateien hochzuladen",
+      "text": "Verbinden Sie Ihre Website: Ansvisor prüft, ob die Bots echt sind, und zeigt die Seiten, auf denen sie hängen bleiben."
+    },
+    "another": "Andere Datei",
+    "download": "Herunterladen",
+    "reading": {
+      "title": "<file>{name}</file> wird gelesen",
+      "label": "Gelesener Teil der Datei",
+      "stop": "Stoppen"
+    }
+  },
   "readinessTool": {
     "title": "Ist Ihre Website bereit für KI-Agenten?",
     "metaDescription": "Geben Sie Ihre Domain ein und sehen Sie, wie weit KI-Agenten auf Ihrer Website kommen und welche drei Dinge Sie zuerst beheben sollten. Kostenlos, ohne Konto.",
