@@ -27426,15 +27426,25 @@
         "stores": "Mağazalar",
         "cms": "CMS",
         "workflow": "İş akışı",
+        "reporting": "Raporlama",
         "alerts": "Uyarılar ve CRM",
+        "security": "Güvenlik",
+        "builders": "AI site kurucuları",
         "soon": "Yakında"
+      },
+      "search": {
+        "placeholder": "Entegrasyon ara",
+        "none": "“{query}” ile eşleşen entegrasyon yok."
       },
       "categories": {
         "data": "Veri kaynağı",
         "stores": "Mağaza",
         "cms": "CMS",
         "workflow": "İş akışı",
-        "alerts": "Uyarılar ve CRM"
+        "reporting": "Raporlama",
+        "alerts": "Uyarılar ve CRM",
+        "security": "Güvenlik ve erişim",
+        "builders": "AI site kurucuları"
       },
       "status": {
         "checking": "Kontrol ediliyor…",
@@ -27502,8 +27512,25 @@
         "items": {
           "dataforseo": "Prompt'lar ve fırsatlar için arama talebi ve anahtar kelime verisi.",
           "keyword-planner": "Prompt'lar ve konular için Google arama talebi.",
-          "mcp": "Claude, ChatGPT, Cursor ve diğer AI ajanlarını bağlayın.",
-          "looker-studio": "Ansvisor verileri kendi panolarınızda ve raporlarınızda."
+          "mcp": "Claude, ChatGPT, Cursor ve diğer AI ajanlarını bağlayın."
+        }
+      },
+      "guides": {
+        "title": "Diğer araçlar",
+        "tag": "Kılavuzla kurulur",
+        "line": "Her kart kılavuzunu ya da kurulduğu sayfayı açar.",
+        "items": {
+          "dashboards": "Ansvisor verileri kendi panolarınızda ve raporlarınızda.",
+          "weeklyReport": "GitHub iş özetinizde haftalık AI görünürlük raporu.",
+          "auditAction": "Her pull request’te sayfalarınızın AI’ya hazır olup olmadığını denetler.",
+          "crawl": "Taramanızdaki her sayfada AI’ya hazırlık denetimleri.",
+          "botLogs": "CDN günlüklerinizden AI botu ziyaretleri.",
+          "anyServer": "Herhangi bir sunucunun günlüklerinden AI botu ziyaretleri.",
+          "wordpressPlugin": "Sitenizin kaydettiği AI botu ziyaretleri.",
+          "directory": "Dizininiz kişileri ekip ve rolleriyle ekler, ayrılanları çıkarır.",
+          "workspaceGroups": "Kimin hangi ekip ve rolle erişeceğini Google grupları belirler.",
+          "activityStream": "Etkinlik günlüğünüz anında güvenlik araçlarınıza gönderilir.",
+          "builderPrompt": "Yapıştırmanız için ücretsiz bir prompt; kurduğu site AI aramasına hazır olur."
         }
       },
       "soon": {
@@ -27546,10 +27573,7 @@
           "payload": "CMS'e taslak belge olarak gönderin.",
           "directus": "CMS'e taslak öğe olarak gönderin.",
           "posthog": "AI Search fırsatlarının yanında ürün kullanım sinyalleri.",
-          "akamai": "CDN günlüklerinizden AI botu ziyaretleri.",
-          "aws-cloudfront": "CDN günlüklerinizden AI botu ziyaretleri.",
           "google-cloud-cdn": "CDN günlüklerinizden AI botu ziyaretleri.",
-          "wordpress-plugin": "Sitenizin kaydettiği AI botu ziyaretleri.",
           "zapier": "Ansvisor'ı binlerce uygulamaya bağlayın."
         }
       }

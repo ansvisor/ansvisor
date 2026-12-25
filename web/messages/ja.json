@@ -27427,15 +27427,25 @@
         "stores": "ストア",
         "cms": "CMS",
         "workflow": "ワークフロー",
+        "reporting": "レポート",
         "alerts": "通知とCRM",
+        "security": "セキュリティ",
+        "builders": "AIサイトビルダー",
         "soon": "近日公開"
+      },
+      "search": {
+        "placeholder": "連携を検索",
+        "none": "「{query}」に一致する連携はありません。"
       },
       "categories": {
         "data": "データソース",
         "stores": "ストア",
         "cms": "CMS",
         "workflow": "ワークフロー",
-        "alerts": "通知とCRM"
+        "reporting": "レポート",
+        "alerts": "通知とCRM",
+        "security": "セキュリティとアクセス",
+        "builders": "AIサイトビルダー"
       },
       "status": {
         "checking": "確認中…",
@@ -27503,8 +27513,25 @@
         "items": {
           "dataforseo": "Promptと機会向けの検索需要・キーワードデータ。",
           "keyword-planner": "Promptとトピック向けのGoogle検索需要。",
-          "mcp": "Claude、ChatGPT、CursorなどのAIエージェントを連携。",
-          "looker-studio": "Ansvisorのデータを自分のダッシュボードやレポートで利用。"
+          "mcp": "Claude、ChatGPT、CursorなどのAIエージェントを連携。"
+        }
+      },
+      "guides": {
+        "title": "その他のツール",
+        "tag": "ガイドで設定",
+        "line": "各カードからガイドまたは設定ページを開けます。",
+        "items": {
+          "dashboards": "Ansvisorのデータを自分のダッシュボードやレポートで利用。",
+          "weeklyReport": "GitHubのジョブサマリーに届く週次のAI可視性レポート。",
+          "auditAction": "プルリクエストごとにページのAI対応状況をチェック。",
+          "crawl": "クロールした全ページのAI対応状況をチェック。",
+          "botLogs": "CDNログからのAIボット訪問。",
+          "anyServer": "あらゆるサーバーのログからのAIボット訪問。",
+          "wordpressPlugin": "サイトが記録したAIボット訪問。",
+          "directory": "ディレクトリからチームとロール付きでメンバーを追加・削除。",
+          "workspaceGroups": "Googleグループでアクセスできる人とチーム、ロールを管理。",
+          "activityStream": "アクティビティログをセキュリティツールへ随時送信。",
+          "builderPrompt": "貼り付けるだけの無料プロンプトで、AI検索に対応したサイトを作成。"
         }
       },
       "soon": {
@@ -27547,10 +27574,7 @@
           "payload": "Send to CMSで下書きドキュメントとして送信。",
           "directus": "Send to CMSで下書きアイテムとして送信。",
           "posthog": "プロダクト利用シグナルをAI Searchのオポチュニティと並べて表示。",
-          "akamai": "CDNログからのAIボット訪問。",
-          "aws-cloudfront": "CDNログからのAIボット訪問。",
           "google-cloud-cdn": "CDNログからのAIボット訪問。",
-          "wordpress-plugin": "サイトが記録したAIボット訪問。",
           "zapier": "Ansvisorを数千のアプリに連携。"
         }
       }

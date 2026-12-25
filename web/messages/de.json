@@ -27438,15 +27438,25 @@
         "stores": "Shops",
         "cms": "CMS",
         "workflow": "Workflow",
+        "reporting": "Berichte",
         "alerts": "Alerts & CRM",
+        "security": "Sicherheit",
+        "builders": "KI-Website-Builder",
         "soon": "Bald"
+      },
+      "search": {
+        "placeholder": "Integrationen suchen",
+        "none": "Keine Integration passt zu „{query}“."
       },
       "categories": {
         "data": "Datenquelle",
         "stores": "Shop",
         "cms": "CMS",
         "workflow": "Workflow",
-        "alerts": "Alerts & CRM"
+        "reporting": "Berichte",
+        "alerts": "Alerts & CRM",
+        "security": "Sicherheit & Zugriff",
+        "builders": "KI-Website-Builder"
       },
       "status": {
         "checking": "Wird geprüft…",
@@ -27481,7 +27491,7 @@
       "empty": "Noch nichts hier.",
       "emptyConnected": "Noch nichts verbunden. Wählen Sie unter „Alle“ eine Karte zum Verbinden.",
       "storeHint": "Verbinden Sie {store} unten unter „Shop verbinden“. Die Produkte kommen in den Produktkatalog der Marke.",
-      "soonHere": "{name} ist noch nicht verfügbar. Du kannst es bald hier verbinden.",
+      "soonHere": "{name} ist noch nicht verfügbar. Sie können es bald hier verbinden.",
       "items": {
         "google-search-console": "Echte Suchanfragen und Impressionen für Ihre Website.",
         "google-analytics": "Sitzungen und Conversions aus Ihrer GA4-Property.",
@@ -27514,8 +27524,25 @@
         "items": {
           "dataforseo": "Suchnachfrage und Keyword-Daten für Prompts und Chancen.",
           "keyword-planner": "Google-Suchnachfrage für Prompts und Themen.",
-          "mcp": "Verbinden Sie Claude, ChatGPT, Cursor und andere KI-Agenten.",
-          "looker-studio": "Ansvisor-Daten in Ihren eigenen Dashboards und Berichten."
+          "mcp": "Verbinden Sie Claude, ChatGPT, Cursor und andere KI-Agenten."
+        }
+      },
+      "guides": {
+        "title": "Weitere Tools",
+        "tag": "Einrichtung mit Anleitung",
+        "line": "Jede Karte öffnet ihre Anleitung oder die Seite, auf der Sie sie einrichten.",
+        "items": {
+          "dashboards": "Ansvisor-Daten in Ihren eigenen Dashboards und Berichten.",
+          "weeklyReport": "Ein wöchentlicher Bericht zur KI-Sichtbarkeit in Ihrer GitHub-Job-Zusammenfassung.",
+          "auditAction": "Prüft die KI-Bereitschaft Ihrer Seiten bei jedem Pull Request.",
+          "crawl": "Prüfungen der KI-Bereitschaft auf jeder Seite Ihres Crawls.",
+          "botLogs": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",
+          "anyServer": "Besuche von KI-Bots aus den Logs jedes beliebigen Servers.",
+          "wordpressPlugin": "Von Ihrer Website protokollierte Besuche von KI-Bots.",
+          "directory": "Ihr Verzeichnis fügt Personen mit Team und Rolle hinzu und entfernt sie.",
+          "workspaceGroups": "Google-Gruppen bestimmen, wer mit welchem Team und welcher Rolle Zugriff hat.",
+          "activityStream": "Ihr Aktivitätsprotokoll, laufend an Ihre Sicherheitstools gesendet.",
+          "builderPrompt": "Ein kostenloser Prompt zum Einfügen, damit die erstellte Website für die KI-Suche bereit ist."
         }
       },
       "soon": {
@@ -27558,10 +27585,7 @@
           "payload": "Als Entwurfsdokumente an CMS senden.",
           "directus": "Als Entwurfselemente an CMS senden.",
           "posthog": "Produktnutzungssignale neben KI-Search-Chancen.",
-          "akamai": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",
-          "aws-cloudfront": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",
           "google-cloud-cdn": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",
-          "wordpress-plugin": "Von Ihrer Website protokollierte Besuche von KI-Bots.",
           "zapier": "Ansvisor mit Tausenden Apps verbinden."
         }
       }

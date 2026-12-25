@@ -27432,15 +27432,25 @@
         "stores": "Tiendas",
         "cms": "CMS",
         "workflow": "Flujo de trabajo",
+        "reporting": "Informes",
         "alerts": "Alertas y CRM",
+        "security": "Seguridad",
+        "builders": "Creadores de sitios con IA",
         "soon": "Pronto"
+      },
+      "search": {
+        "placeholder": "Buscar integraciones",
+        "none": "Ninguna integración coincide con «{query}»."
       },
       "categories": {
         "data": "Fuente de datos",
         "stores": "Tienda",
         "cms": "CMS",
         "workflow": "Flujo de trabajo",
-        "alerts": "Alertas y CRM"
+        "reporting": "Informes",
+        "alerts": "Alertas y CRM",
+        "security": "Seguridad y acceso",
+        "builders": "Creadores de sitios con IA"
       },
       "status": {
         "checking": "Comprobando…",
@@ -27475,7 +27485,7 @@
       "empty": "Aún no hay nada aquí.",
       "emptyConnected": "Aún no hay nada conectado. Elija una tarjeta en Todas para conectarla.",
       "storeHint": "Conecte {store} en Conectar una tienda, más abajo. Sus productos pasan al catálogo de productos de la marca.",
-      "soonHere": "{name} aún no está disponible. Pronto podrás conectarlo aquí.",
+      "soonHere": "{name} aún no está disponible. Pronto podrá conectarlo aquí.",
       "items": {
         "google-search-console": "Consultas de búsqueda e impresiones reales de su sitio.",
         "google-analytics": "Sesiones y conversiones de su propiedad de GA4.",
@@ -27508,8 +27518,25 @@
         "items": {
           "dataforseo": "Demanda de búsqueda y datos de palabras clave para Prompts y oportunidades.",
           "keyword-planner": "Demanda de búsqueda de Google para Prompts y temas.",
-          "mcp": "Conecte Claude, ChatGPT, Cursor y otros agentes de IA.",
-          "looker-studio": "Los datos de Ansvisor en sus propios paneles e informes."
+          "mcp": "Conecte Claude, ChatGPT, Cursor y otros agentes de IA."
+        }
+      },
+      "guides": {
+        "title": "Más herramientas",
+        "tag": "Se configura con una guía",
+        "line": "Cada tarjeta abre su guía o la página donde se configura.",
+        "items": {
+          "dashboards": "Los datos de Ansvisor en sus propios paneles e informes.",
+          "weeklyReport": "Un informe semanal de visibilidad en IA en el resumen de su job de GitHub.",
+          "auditAction": "Comprueba si sus páginas están listas para la IA en cada pull request.",
+          "crawl": "Comprobaciones de preparación para la IA en cada página de su rastreo.",
+          "botLogs": "Visitas de bots de IA desde sus logs de CDN.",
+          "anyServer": "Visitas de bots de IA desde los logs de cualquier servidor.",
+          "wordpressPlugin": "Visitas de bots de IA registradas por su sitio.",
+          "directory": "Su directorio añade y elimina personas, con su equipo y su rol.",
+          "workspaceGroups": "Los grupos de Google deciden quién tiene acceso, con su equipo y su rol.",
+          "activityStream": "Su registro de actividad, enviado a sus herramientas de seguridad en el momento.",
+          "builderPrompt": "Un prompt gratuito para pegar: el sitio que crea queda listo para la búsqueda con IA."
         }
       },
       "soon": {
@@ -27552,10 +27579,7 @@
           "payload": "Enviar al CMS como documentos en borrador.",
           "directus": "Enviar al CMS como elementos en borrador.",
           "posthog": "Señales de uso del producto junto a las oportunidades de AI Search.",
-          "akamai": "Visitas de bots de IA desde sus logs de CDN.",
-          "aws-cloudfront": "Visitas de bots de IA desde sus logs de CDN.",
           "google-cloud-cdn": "Visitas de bots de IA desde sus logs de CDN.",
-          "wordpress-plugin": "Visitas de bots de IA registradas por su sitio.",
           "zapier": "Conecte Ansvisor con miles de apps."
         }
       }
