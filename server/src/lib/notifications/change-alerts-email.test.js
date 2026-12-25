@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MAX_ITEMS,
+  balanceChanges,
   changeLine,
   changeLines,
   dayLabel,
@@ -85,6 +86,25 @@ describe('renderChangeAlertsEmail', () => {
     expect(mail.html).toContain('utm_campaign=change_alerts');
   });
 
+  it('puts the best rise first and the biggest fall second, with the counts', () => {
+    const changes = [
+      change({ change: -22.4 }),
+      change({ change: -14.3, platform: 'chatgpt' }),
+      change({ change: 7, current: 18, baseline: 11, platform: 'chatgpt' }),
+      change({ change: 12, competitorId: 'c1' }),
+    ];
+    const mail = renderChangeAlertsEmail(
+      { brand: 'Acme', day: '2026-12-24', changes, competitors: rivals },
+      'en',
+    );
+    expect(mail.html).toContain('1 up · 3 down');
+    const at = (text) => mail.html.indexOf(text);
+    expect(at('rose 7 pts')).toBeGreaterThan(-1);
+    expect(at('rose 7 pts')).toBeLessThan(at('fell 22.4 pts'));
+    expect(at('fell 22.4 pts')).toBeLessThan(at('fell 14.3 pts'));
+    expect(at('fell 14.3 pts')).toBeLessThan(at('score rose 12 pts'));
+  });
+
   it('writes one change in the singular', () => {
     const mail = renderChangeAlertsEmail(
       { brand: 'Acme', day: '2026-12-24', changes: [change()], competitors: rivals },
@@ -92,6 +112,24 @@ describe('renderChangeAlertsEmail', () => {
     );
     expect(mail.subject).toBe('Acme: 1 sharp change in AI answers');
     expect(mail.html).toContain('A sharp change for Acme');
+  });
+});
+
+describe('balanceChanges', () => {
+  it('counts a rival’s loss as up and a worse position or more negative answers as down', () => {
+    const { ordered, up, down } = balanceChanges([
+      change({ change: -12, competitorId: 'c1' }),
+      change({ metric: 'average_position', change: 1.5 }),
+      change({ metric: 'negative_sentiment', change: 11 }),
+    ]);
+    expect([up, down]).toEqual([1, 2]);
+    expect(ordered.map((c) => c.change)).toEqual([-12, 11, 1.5]);
+  });
+
+  it('lists falls alone, biggest first, when nothing rose', () => {
+    const { ordered, up, down } = balanceChanges([change({ change: -5 }), change({ change: -9 })]);
+    expect([up, down]).toEqual([0, 2]);
+    expect(ordered.map((c) => c.change)).toEqual([-9, -5]);
   });
 });
 
