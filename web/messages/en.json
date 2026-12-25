@@ -4013,7 +4013,13 @@
           "pages": "Pages when sent",
           "figures": "{citations, plural, one {# citation} other {# citations}} · {sessions, plural, one {# session} other {# sessions}} · {aiVisits, plural, one {# AI visit} other {# AI visits}}"
         },
-        "noSignalsManual": "This action was added by hand, so it has no detection signals. Its evidence is what you wrote on the Overview tab, and anything added later in History."
+        "noSignalsManual": "This action was added by hand, so it has no detection signals. Its evidence is what you wrote on the Overview tab, and anything added later in History.",
+        "noSignalsBotErrors": "This action was added from AI Traffic & Revenue, so it has no detection signals. Its evidence is the page and the error on the Overview tab.",
+        "botErrors": {
+          "source": "Source",
+          "open": "Open AI bots",
+          "check": "Checked every night in your AI bot requests, or now with Check now on its task: the action closes once a bot of the same type reads the page."
+        }
       },
       "runAgent": {
         "button": "Run agent",
@@ -4409,6 +4415,15 @@
       }
     },
     "actionTexts": {
+      "bot_errors": {
+        "title": "Let AI bots read {targets}",
+        "titleGeneric": "Let AI bots read your pages",
+        "blockedTitle": "Let AI bots read {page}",
+        "missingTitle": "Redirect {page} to a live page",
+        "serverTitle": "Fix the server error on {page}",
+        "description": "From your AI bot requests: a bot got an error here and left without your page.",
+        "goal": "Let AI bots reach the page, so AI answers can use it."
+      },
       "recover_visibility": {
         "title": "Recover visibility across {targets}",
         "titleGeneric": "Recover lost visibility",
@@ -5186,7 +5201,8 @@
       "canonical_not_found": "its canonical tag points to a page that isn't there",
       "canonical_error_status": "its canonical tag points to a page that answers with an error",
       "links_not_for_sale": "the page still links products that no longer sell",
-      "link_missing": "the page doesn't link to the page it should yet"
+      "link_missing": "the page doesn't link to the page it should yet",
+      "bot_not_back": "no bot of this type has read the page since the error"
     },
     "taskChecks": {
       "auto": "Automatic: we fetch the page again",
@@ -17757,7 +17773,6 @@
         "search": "Search index",
         "user": "User fetch"
       },
-      "overlayTitle": "See which AI bots read your pages",
       "connectBody": "Connect Cloudflare, Vercel or Fastly in 2 minutes, or upload your server's access log. Verified bots only. No change to your site's speed.",
       "lockedBody": "The AI bot report comes with the Growth plan. Verified bots only, from your own Cloudflare, Vercel, Fastly or server logs.",
       "connect": "Connect",
@@ -17775,7 +17790,70 @@
       "alertStarts": "The search-bot alert starts on {day}, 30 days after the first AI-bot request.",
       "alertStale": "The search-bot alert is paused: the bot data doesn't cover the last 30 days (no connection sent in the last 2 days, or one stopped or was replaced within them), or the month's cap was reached, so the pages search bots read aren't complete.",
       "allTimeCapped": "last 90 days",
-      "yesterdayAndToday": "yesterday and today (UTC)"
+      "yesterdayAndToday": "yesterday and today (UTC)",
+      "stuck": {
+        "overlayTitle": "See where AI bots get stuck",
+        "title": "Where AI bots get stuck",
+        "infoLabel": "About this list",
+        "info": "Pages where an AI bot got an error instead of the page. User fetch comes first: a person asked an AI about you at that moment, and it left without your page. Only verified bots count.",
+        "workerNote": "With the Cloudflare Worker, bots your Cloudflare firewall stops never reach it, so they aren't counted here.",
+        "filterLabel": "Filter by error",
+        "filters": {
+          "all": "All",
+          "blocked": "Blocked",
+          "missing": "Missing",
+          "server": "Server"
+        },
+        "kinds": {
+          "blocked": "Blocked",
+          "missing": "Not found",
+          "server": "Server error"
+        },
+        "columns": {
+          "page": "Page",
+          "bot": "Bot",
+          "error": "Error",
+          "times": "Times",
+          "last": "Last"
+        },
+        "means": {
+          "blocked": "Your site refused the bot. This is usually a firewall or bot-protection rule, not robots.txt.",
+          "missing": "There is no page at this address, but AI still asks for it.",
+          "server": "Your server failed while the bot was reading."
+        },
+        "fix": {
+          "blocked": "Allow this bot in your firewall or bot protection. Match its name and its published addresses, so copies stay out.",
+          "missing": "Redirect the address to the closest live page, or bring the page back.",
+          "server": "Check your server or host for errors at that time."
+        },
+        "timesAndLast": "{count, plural, one {# time} other {# times}} · {when}",
+        "summary": "{pages, plural, one {# page} other {# pages}} failed {hits, plural, one {# time} other {# times}}.",
+        "summaryUser": "{count, plural, one {# of those was} other {# of those were}} for a person asking an AI right then.",
+        "someNoStatus": "{count, number} of {total, number} requests came without a status code, so errors in them can't show here. Add the status field to the log your server sends.",
+        "capped": "This list stops on {day}: this month's detailed rows are used up. Newer errors aren't listed until {until}.",
+        "unkeptDays": "On {count, plural, one {# day} other {# days}} of this range, some requests were past the monthly limit and only counted, so errors in them can't show here.",
+        "add": "Add",
+        "addTitle": "Add to the Action Center",
+        "addLabel": "Add {page} to the Action Center",
+        "meansTitle": "What it means",
+        "fixTitle": "How to fix it",
+        "lastRead": "Last read by this type of bot ({type}): {day}.",
+        "neverRead": "This type of bot ({type}) hasn't read the page in the last 90 days.",
+        "closes": "The action closes by itself when a bot of this type reads the page.",
+        "closesMissing": "The action closes by itself when a bot of this type reads the page or follows your redirect.",
+        "showAll": "Show all",
+        "shown": "{shown, number} of {count, number} shown",
+        "covers": "Covers {from} to {to} (UTC). Detailed requests are kept for 90 days.",
+        "leaves": "Pages the same type of bot reads again leave this list.",
+        "emptyTitle": "No AI bot read your site in this range.",
+        "unknownTitle": "Your connection doesn't send status codes",
+        "unknownBody": "So we can't tell if AI bots got an error. Add the status field to the log your server sends, and errors show here from then on.",
+        "cleanTitle": "No AI bot is stuck in this range",
+        "cleanBody": "Requests checked: {count, number}.",
+        "manage": "Manage",
+        "failed": "Couldn't load where AI bots get stuck.",
+        "leftList": "A bot has read this page again, so it left the list."
+      }
     },
     "gate": {
       "needs": "Needs {source}",
@@ -29561,5 +29639,83 @@
     "unknownIp": "Unknown",
     "help": "Connect to your company’s VPN and try again. If you need to work from this network, ask your workspace admin to add the address above.",
     "retry": "Try again"
+  },
+  "publicDemo": {
+    "metaTitle": "Demo",
+    "metaDescription": "Look around Ansvisor with a sample brand. No sign-up needed.",
+    "bar": {
+      "sample": "Sample data.",
+      "madeUp": "{brand} is a made-up brand.",
+      "yours": "See yours in minutes."
+    },
+    "startFree": "Start free",
+    "signIn": "Sign in",
+    "menu": "Demo pages",
+    "brandNote": "Demo · sample data",
+    "ask": "Ask Ansvisor",
+    "export": "Export",
+    "suggest": "Suggest",
+    "buildPlan": "Build plan",
+    "start": "Start",
+    "done": "Done",
+    "subtitle": "{brand} · updated today",
+    "summary": {
+      "label": "Summary",
+      "score": "<b>{score}</b> visibility",
+      "rank": "<b>#{rank}</b> of {count}",
+      "rankBehind": "<b>#{rank}</b> of {count} · {gap} behind <b>{name}</b>",
+      "gained": "Gained most on <b>{platform}</b>",
+      "lost": "Lost most on <b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "{share} of answers name the brand",
+      "citations": "answers that link to its site",
+      "answers": "{count, plural, one {on # AI platform} other {on # AI platforms}}"
+    },
+    "trend": "Visibility over time",
+    "leaderboard": "Leaderboard",
+    "seeCompetitors": "See competitors",
+    "mentionCount": "{count, plural, one {# mention} other {# mentions}}",
+    "promptsSubtitle": "{count, plural, one {# tracked prompt} other {# tracked prompts}} on {platforms, plural, one {# AI platform} other {# AI platforms}}",
+    "promptTabs": "Prompt pages",
+    "prompt": "Prompt",
+    "classesHint": "Each source answers one question: does this site AI trusts work for you?",
+    "domain": "Domain",
+    "type": "Type",
+    "platforms": "Platforms",
+    "usage": "Used in answers",
+    "topPages": "Top pages",
+    "page": "Page",
+    "actionTabs": "Action Center pages",
+    "actionsSubtitle": "What to do next, from your own numbers",
+    "openActions": "Open actions",
+    "dialog": {
+      "body": "This demo is for looking around. Start free to do this with your own brand.",
+      "keepLooking": "Keep looking",
+      "haveAccount": "Already have an account? <link>Sign in</link>"
+    },
+    "lock": {
+      "mentions": "Sign up to read what AI says about you",
+      "content": "Sign up to write content AI cites",
+      "audit": "Sign up to audit your site",
+      "reports": "Sign up to get reports",
+      "traffic": "Sign up to see your AI traffic and revenue",
+      "export": "Sign up to export your data",
+      "ask": "Sign up to ask about your data",
+      "suggestPrompts": "Sign up to get prompt suggestions",
+      "topics": "Sign up to group prompts by topic",
+      "fanouts": "Sign up to see the searches AI runs",
+      "addPrompt": "Sign up to add your prompts",
+      "suggestCompetitors": "Sign up to get competitor suggestions",
+      "addCompetitor": "Sign up to add your competitors",
+      "plan": "Sign up to build your plan",
+      "playbook": "Sign up to use the Playbook",
+      "today": "Sign up to see what changed today",
+      "signals": "Sign up to see your signals",
+      "agents": "Sign up to put agents to work",
+      "startAction": "Sign up to start your actions",
+      "completeAction": "Sign up to complete your actions",
+      "assignAction": "Sign up to assign actions to your team"
+    }
   }
 }

@@ -131,6 +131,9 @@ export type ActionKind =
   // Raised by the catalog check for a live page linking products that no
   // longer sell (shopping path, part 7), and closed by it once fixed.
   | 'shopping_links'
+  // Sent by a person from AI Traffic's Where AI bots get stuck (#3834), and
+  // closed once a bot of the same type reads the page.
+  | 'bot_errors'
   // Sent by a person from Chat: a finding and its tasks, as approved (CHAT-09 §E).
   | 'chat_finding'
   // Raised once per brand by the nightly pass: set up its ChatGPT Business
@@ -358,6 +361,7 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'shopping_product',
   'shopping_category',
   'shopping_links',
+  'bot_errors',
   'chat_finding',
   'business_hub_setup',
   'business_hub_numbers',

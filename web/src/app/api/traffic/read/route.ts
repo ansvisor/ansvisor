@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import {
   getTrafficAiPipeline,
+  getTrafficBotErrors,
   getTrafficBots,
   getTrafficChangeRevenue,
   getTrafficConversions,
@@ -56,6 +57,7 @@ const READS: Record<TrafficRead, (brandId: string, ...rest: any[]) => Promise<un
   googleGenAi: getTrafficGoogleGenAi,
   untrackedQueries: getUntrackedGoogleQueries,
   bots: getTrafficBots,
+  botErrors: getTrafficBotErrors,
   botConnections: getBotConnections,
 };
 

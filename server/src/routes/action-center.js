@@ -15,6 +15,11 @@ import {
   TRAFFIC_PAGE_REASONS,
   sendTrafficPagesToActionCenter,
 } from '../lib/action-center/from-traffic-pages.js';
+import {
+  BOT_ERROR_KINDS,
+  BOT_ERROR_TYPES,
+  sendBotErrorToActionCenter,
+} from '../lib/action-center/from-bot-errors.js';
 import { sendContentDraftToActionCenter } from '../lib/action-center/from-content-draft.js';
 import {
   MAX_PROMPTS as MAX_PRODUCT_PROMPTS,
@@ -439,6 +444,50 @@ router.post('/pages', async (req, res) => {
     req.log.error({ err: error }, 'traffic pages action error');
     return res.status(status).json({
       error: 'Failed to send to the Action Center',
+      details: error.message,
+      ...(error.code ? { code: error.code } : {}),
+    });
+  }
+});
+
+const botErrorSchema = z.object({
+  // guid, not uuid: seeded ids aren't RFC 4122 versions.
+  brandId: z.guid(),
+  // The page as the bot requests key it: a lowercase path.
+  page: z.string().min(1).max(2048).startsWith('/'),
+  type: z.enum(BOT_ERROR_TYPES),
+  kind: z.enum(BOT_ERROR_KINDS),
+});
+
+/**
+ * POST /api/action-center/bot-errors
+ * Body: { brandId, page, type, kind }
+ *
+ * "Add" on AI Traffic's Where AI bots get stuck (#3834): one page a type of
+ * AI bot got an error on, as one Fix action. Adding the same row again
+ * returns the action already open; one that left the list is a 404.
+ */
+router.post('/bot-errors', async (req, res) => {
+  try {
+    const parsed = botErrorSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid request', details: parsed.error.message });
+    }
+    const { brandId, page, type, kind } = parsed.data;
+    await assertBrandAccess(brandId, req.user.id);
+
+    const result = await sendBotErrorToActionCenter(brandId, {
+      page,
+      type,
+      kind,
+      userId: req.user.id,
+    });
+    return res.status(result.created ? 201 : 200).json(result);
+  } catch (error) {
+    const status = error.status || 500;
+    req.log.error({ err: error }, 'bot error action error');
+    return res.status(status).json({
+      error: 'Failed to add to the Action Center',
       details: error.message,
       ...(error.code ? { code: error.code } : {}),
     });

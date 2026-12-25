@@ -4013,7 +4013,13 @@
           "pages": "Páginas al enviarse",
           "figures": "{citations, plural, one {# cita} other {# citas}} · {sessions, plural, one {# sesión} other {# sesiones}} · {aiVisits, plural, one {# visita de IA} other {# visitas de IA}}"
         },
-        "noSignalsManual": "Esta acción se añadió a mano, así que no tiene señales de detección. Su evidencia es lo que escribiste en la pestaña Resumen y lo que se añada después en el Historial."
+        "noSignalsManual": "Esta acción se añadió a mano, así que no tiene señales de detección. Su evidencia es lo que escribiste en la pestaña Resumen y lo que se añada después en el Historial.",
+        "botErrors": {
+          "source": "Origen",
+          "open": "Abrir Bots de IA",
+          "check": "Se comprueba cada noche en sus peticiones de bots de IA, o al momento con Comprobar ahora en su tarea: la acción se cierra cuando un bot del mismo tipo lee la página."
+        },
+        "noSignalsBotErrors": "Esta acción se añadió desde Tráfico e ingresos de IA, por lo que no tiene señales de detección. Su evidencia es la página y el error de la pestaña Información general."
       },
       "runAgent": {
         "button": "Ejecutar agente",
@@ -4941,6 +4947,15 @@
         "description": "Sus últimas cifras de Business Hub cubren los {days} días hasta el {end}. Business Hub solo muestra los últimos 7 o 28 días, por lo que una semana que no se introduzca se perderá.",
         "descriptionGeneric": "Business Hub solo muestra los últimos 7 o 28 días, por lo que una semana que no se introduzca se perderá.",
         "goal": "Mantenga un registro semanal de sus cifras de Business Hub junto a las de Ansvisor."
+      },
+      "bot_errors": {
+        "title": "Permitir que los bots de IA lean {targets}",
+        "titleGeneric": "Permitir que los bots de IA lean sus páginas",
+        "blockedTitle": "Permitir que los bots de IA lean {page}",
+        "missingTitle": "Redirigir {page} a una página activa",
+        "serverTitle": "Corregir el error del servidor en {page}",
+        "description": "Según sus peticiones de bots de IA: un bot recibió un error aquí y se fue sin su página.",
+        "goal": "Permitir que los bots de IA lleguen a la página, para que las respuestas de IA puedan usarla."
       }
     },
     "actionTasks": {
@@ -5205,7 +5220,8 @@
       "canonical_not_found": "su etiqueta canonical apunta a una página que no existe",
       "canonical_error_status": "su etiqueta canonical apunta a una página que responde con un error",
       "links_not_for_sale": "la página sigue enlazando productos que ya no se venden",
-      "link_missing": "la página todavía no enlaza a la página que debería"
+      "link_missing": "la página todavía no enlaza a la página que debería",
+      "bot_not_back": "ningún bot de este tipo ha leído la página desde el error"
     },
     "taskChecks": {
       "auto": "Automática: volvemos a obtener la página",
@@ -18155,7 +18171,6 @@
         "search": "Índice de búsqueda",
         "user": "Petición de usuario"
       },
-      "overlayTitle": "Descubra qué bots de IA leen sus páginas",
       "connectBody": "Conecte Cloudflare, Vercel o Fastly en 2 minutos, o suba el registro de acceso de su servidor. Solo bots verificados. Sin afectar a la velocidad de su sitio.",
       "lockedBody": "El informe de bots de IA está incluido en el plan Growth. Solo bots verificados, desde sus propios registros de Cloudflare, Vercel, Fastly o del servidor.",
       "connect": "Conectar",
@@ -18173,7 +18188,70 @@
       "alertStarts": "La alerta de bots de búsqueda comenzará el {day}, 30 días después de la primera solicitud de un bot de IA.",
       "alertStale": "La alerta de bots de búsqueda está pausada: los datos de bots no cubren los últimos 30 días (ninguna conexión envió datos en los últimos 2 días, o una se detuvo o fue reemplazada durante ese periodo) o se alcanzó el límite mensual, por lo que las páginas que leen los bots de búsqueda no están completas.",
       "allTimeCapped": "últimos 90 días",
-      "yesterdayAndToday": "ayer y hoy (UTC)"
+      "yesterdayAndToday": "ayer y hoy (UTC)",
+      "stuck": {
+        "overlayTitle": "Vea dónde se atascan los bots de IA",
+        "title": "Dónde se atascan los bots de IA",
+        "infoLabel": "Acerca de esta lista",
+        "info": "Páginas en las que un bot de IA recibió un error en lugar de la página. Las peticiones de usuario van primero: en ese momento una persona preguntaba a una IA por usted, y la IA se fue sin su página. Solo cuentan los bots verificados.",
+        "workerNote": "Con el Cloudflare Worker, los bots que detiene su firewall de Cloudflare nunca llegan a él, por lo que no se cuentan aquí.",
+        "filterLabel": "Filtrar por error",
+        "filters": {
+          "all": "Todos",
+          "blocked": "Bloqueado",
+          "missing": "No encontrado",
+          "server": "Servidor"
+        },
+        "kinds": {
+          "blocked": "Bloqueado",
+          "missing": "No encontrado",
+          "server": "Error del servidor"
+        },
+        "columns": {
+          "page": "Página",
+          "bot": "Bot",
+          "error": "Error",
+          "times": "Veces",
+          "last": "Última"
+        },
+        "means": {
+          "blocked": "Su sitio rechazó el bot. Suele deberse a una regla del firewall o de protección contra bots, no a robots.txt.",
+          "missing": "No hay ninguna página en esta dirección, pero la IA la sigue pidiendo.",
+          "server": "Su servidor falló mientras el bot leía."
+        },
+        "fix": {
+          "blocked": "Permita este bot en su firewall o protección contra bots. Compruebe su nombre y sus direcciones publicadas, para dejar fuera las imitaciones.",
+          "missing": "Redirija la dirección a la página activa más cercana o recupere la página.",
+          "server": "Revise los errores de su servidor o alojamiento a esa hora."
+        },
+        "timesAndLast": "{count, plural, one {# vez} other {# veces}} · {when}",
+        "summary": "{pages, plural, one {# página} other {# páginas}} con {hits, plural, one {# fallo} other {# fallos}} en total.",
+        "summaryUser": "De ellos, {count, number} para una persona que preguntaba a una IA en ese momento.",
+        "someNoStatus": "{count, number} de {total, number} peticiones llegaron sin código de estado, por lo que sus errores no pueden aparecer aquí. Añada el campo de estado al registro que envía su servidor.",
+        "capped": "Esta lista termina el {day}: se agotaron las filas detalladas de este mes. Los errores más recientes no se muestran hasta el {until}.",
+        "unkeptDays": "En {count, plural, one {# día} other {# días}} de este periodo, algunas peticiones superaron el límite mensual y solo se contaron, por lo que sus errores no pueden aparecer aquí.",
+        "add": "Añadir",
+        "addTitle": "Añadir al Centro de acciones",
+        "addLabel": "Añadir {page} al Centro de acciones",
+        "meansTitle": "Qué significa",
+        "fixTitle": "Cómo solucionarlo",
+        "lastRead": "Última lectura de este tipo de bot ({type}): {day}.",
+        "neverRead": "Este tipo de bot ({type}) no ha leído la página en los últimos 90 días.",
+        "closes": "La acción se cierra sola cuando un bot de este tipo lee la página.",
+        "closesMissing": "La acción se cierra sola cuando un bot de este tipo lee la página o sigue su redirección.",
+        "showAll": "Mostrar todo",
+        "shown": "Se muestran {shown, number} de {count, number}",
+        "covers": "Abarca del {from} al {to} (UTC). Las peticiones detalladas se conservan 90 días.",
+        "leaves": "Las páginas que el mismo tipo de bot vuelve a leer salen de esta lista.",
+        "emptyTitle": "Ningún bot de IA leyó su sitio en este periodo.",
+        "unknownTitle": "Su conexión no envía códigos de estado",
+        "unknownBody": "Por eso no podemos saber si los bots de IA recibieron un error. Añada el campo de estado al registro que envía su servidor y los errores aparecerán aquí a partir de entonces.",
+        "cleanTitle": "Ningún bot de IA está atascado en este periodo",
+        "cleanBody": "Peticiones comprobadas: {count, number}.",
+        "manage": "Gestionar",
+        "failed": "No se pudo cargar dónde se atascan los bots de IA.",
+        "leftList": "Un bot ha vuelto a leer esta página, por lo que salió de la lista."
+      }
     },
     "gate": {
       "needs": "Requiere {source}",
@@ -29991,5 +30069,83 @@
     "unknownIp": "Desconocida",
     "help": "Conéctese a la VPN de su empresa e inténtelo de nuevo. Si necesita trabajar desde esta red, pida al administrador de su espacio de trabajo que añada la dirección de arriba.",
     "retry": "Reintentar"
+  },
+  "publicDemo": {
+    "metaTitle": "Demo",
+    "metaDescription": "Conozca Ansvisor con una marca de ejemplo. Sin registro.",
+    "bar": {
+      "sample": "Datos de ejemplo.",
+      "madeUp": "{brand} es una marca ficticia.",
+      "yours": "Vea la suya en minutos."
+    },
+    "startFree": "Empezar gratis",
+    "signIn": "Iniciar sesión",
+    "menu": "Páginas de la demo",
+    "brandNote": "Demo · datos de ejemplo",
+    "ask": "Preguntar a Ansvisor",
+    "export": "Exportar",
+    "suggest": "Sugerir",
+    "buildPlan": "Crear plan",
+    "start": "Iniciar",
+    "done": "Completar",
+    "subtitle": "{brand} · actualizado hoy",
+    "summary": {
+      "label": "Resumen",
+      "score": "<b>{score}</b> de visibilidad",
+      "rank": "<b>#{rank}</b> de {count}",
+      "rankBehind": "<b>#{rank}</b> de {count} · {gap} por detrás de <b>{name}</b>",
+      "gained": "Donde más ganó: <b>{platform}</b>",
+      "lost": "Donde más perdió: <b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "{share} de las respuestas nombran la marca",
+      "citations": "respuestas que enlazan a su sitio",
+      "answers": "{count, plural, one {en # plataforma de IA} other {en # plataformas de IA}}"
+    },
+    "trend": "Visibilidad a lo largo del tiempo",
+    "leaderboard": "Clasificación",
+    "seeCompetitors": "Ver competidores",
+    "mentionCount": "{count, plural, one {# mención} other {# menciones}}",
+    "promptsSubtitle": "{count, plural, one {# Prompt monitorizado} other {# Prompts monitorizados}} en {platforms, plural, one {# plataforma de IA} other {# plataformas de IA}}",
+    "promptTabs": "Páginas de Prompts",
+    "prompt": "Prompt",
+    "classesHint": "Cada fuente responde a una pregunta: ¿este sitio en el que confía la IA trabaja para usted?",
+    "domain": "Dominio",
+    "type": "Tipo",
+    "platforms": "Plataformas",
+    "usage": "Uso en respuestas",
+    "topPages": "Páginas más citadas",
+    "page": "Página",
+    "actionTabs": "Páginas del Centro de acciones",
+    "actionsSubtitle": "Qué hacer a continuación, según sus propios números",
+    "openActions": "Acciones abiertas",
+    "dialog": {
+      "body": "Esta demo es para echar un vistazo. Empiece gratis para hacerlo con su propia marca.",
+      "keepLooking": "Seguir mirando",
+      "haveAccount": "¿Ya tiene una cuenta? <link>Inicie sesión</link>"
+    },
+    "lock": {
+      "mentions": "Regístrese para leer lo que la IA dice de usted",
+      "content": "Regístrese para escribir contenido que la IA cite",
+      "audit": "Regístrese para auditar su sitio",
+      "reports": "Regístrese para recibir informes",
+      "traffic": "Regístrese para ver su tráfico e ingresos de IA",
+      "export": "Regístrese para exportar sus datos",
+      "ask": "Regístrese para preguntar sobre sus datos",
+      "suggestPrompts": "Regístrese para recibir sugerencias de Prompts",
+      "topics": "Regístrese para agrupar los Prompts por tema",
+      "fanouts": "Regístrese para ver las búsquedas que hace la IA",
+      "addPrompt": "Regístrese para añadir sus Prompts",
+      "suggestCompetitors": "Regístrese para recibir sugerencias de competidores",
+      "addCompetitor": "Regístrese para añadir sus competidores",
+      "plan": "Regístrese para crear su plan",
+      "playbook": "Regístrese para usar el Playbook",
+      "today": "Regístrese para ver qué cambió hoy",
+      "signals": "Regístrese para ver sus señales",
+      "agents": "Regístrese para poner a trabajar a los agentes",
+      "startAction": "Regístrese para iniciar sus acciones",
+      "completeAction": "Regístrese para completar sus acciones",
+      "assignAction": "Regístrese para asignar acciones a su equipo"
+    }
   }
 }

@@ -116,6 +116,7 @@ import { ImproveContext } from './improve-context';
 import { TopicGapContext } from './topic-gap-context';
 import { TopicOpportunityContext } from './topic-opportunity-context';
 import { MentionReviewContext } from './mention-review-context';
+import { BotErrorsContext } from './bot-errors-context';
 import { TrafficPagesContext } from './traffic-pages-context';
 import { ContentDraftContext } from './content-draft-context';
 import { ShoppingLinksContext } from './shopping-links-context';
@@ -1124,6 +1125,11 @@ export function ActionDrawer({
                     <Separator />
                     <TrafficPagesContext payload={action.payload ?? {}} />
                   </>
+                ) : action.kind === 'bot_errors' ? (
+                  <>
+                    <Separator />
+                    <BotErrorsContext payload={action.payload ?? {}} />
+                  </>
                 ) : action.kind === 'content_draft' ? (
                   <>
                     <Separator />
@@ -1203,21 +1209,23 @@ export function ActionDrawer({
                             ? t('drawer.noSignalsMentionReview')
                             : action.kind === 'traffic_pages'
                               ? t('drawer.noSignalsTrafficPages')
-                              : action.kind === 'audit_page'
-                                ? t('drawer.noSignalsAuditPage')
-                                : action.kind === 'shopping_links'
-                                  ? t('drawer.noSignalsShoppingLinks')
-                                  : action.kind === 'chat_finding'
-                                    ? action.payload?.source === 'manual'
-                                      ? t('drawer.noSignalsManual')
-                                      : t('drawer.noSignalsChat')
-                                    : action.kind === 'business_hub_setup'
-                                      ? t('drawer.noSignalsBusinessHub')
-                                      : action.kind === 'business_hub_numbers'
-                                        ? t('drawer.noSignalsBusinessHubNumbers')
-                                        : opportunityId
-                                          ? t('drawer.noSignalsOpportunity')
-                                          : t('drawer.noSignals')}
+                              : action.kind === 'bot_errors'
+                                ? t('drawer.noSignalsBotErrors')
+                                : action.kind === 'audit_page'
+                                  ? t('drawer.noSignalsAuditPage')
+                                  : action.kind === 'shopping_links'
+                                    ? t('drawer.noSignalsShoppingLinks')
+                                    : action.kind === 'chat_finding'
+                                      ? action.payload?.source === 'manual'
+                                        ? t('drawer.noSignalsManual')
+                                        : t('drawer.noSignalsChat')
+                                      : action.kind === 'business_hub_setup'
+                                        ? t('drawer.noSignalsBusinessHub')
+                                        : action.kind === 'business_hub_numbers'
+                                          ? t('drawer.noSignalsBusinessHubNumbers')
+                                          : opportunityId
+                                            ? t('drawer.noSignalsOpportunity')
+                                            : t('drawer.noSignals')}
                   </p>
                 )}
                 {detail.signals.map((signal) => {

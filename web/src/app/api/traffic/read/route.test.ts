@@ -22,6 +22,7 @@ const reads = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/actions/traffic', () => ({
   getTrafficAiPipeline: vi.fn(),
+  getTrafficBotErrors: vi.fn(),
   getTrafficBots: vi.fn(),
   getTrafficChangeRevenue: reads.getTrafficChangeRevenue,
   getTrafficConversions: vi.fn(),

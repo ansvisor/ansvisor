@@ -53,6 +53,33 @@ vi.mock('@/lib/ip-allowlist/access', () => ({
 
 const { proxy } = await import('./proxy');
 
+describe('the public demo (#3839)', () => {
+  it('opens for a signed-out visitor, with and without the locale prefix', async () => {
+    for (const path of ['/demo', '/en/demo', '/demo?utm_source=www']) {
+      const res = await proxy(new NextRequest(`https://app.example.com${path}`));
+      expect(res.status, path).toBe(200);
+      expect(res.headers.get('location'), path).toBeNull();
+    }
+  });
+
+  it('opens nothing else: the dashboard still asks for sign-in, one named after the demo too', async () => {
+    for (const path of [
+      '/dashboard',
+      '/dashboard/demo',
+      '/dashboard/insights',
+      '/dashboard/prompts',
+      '/dashboard/competitors',
+      '/dashboard/citations',
+      '/dashboard/action-center',
+      '/en/dashboard/settings',
+    ]) {
+      const res = await proxy(new NextRequest(`https://app.example.com${path}`));
+      expect(res.status, path).toBe(307);
+      expect(new URL(res.headers.get('location')!).pathname, path).toBe('/sign-in');
+    }
+  });
+});
+
 describe('proxy', () => {
   it('sends a signed-out visitor to sign-in with the page they asked for', async () => {
     const res = await proxy(
