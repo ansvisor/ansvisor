@@ -9,38 +9,30 @@ import { isSubscriptionActive, isSubscriptionPaid } from '../../config/plans.js'
  * (brand access), each with their own choice for it: the brand's row, else
  * their All my brands row, else the kind's default, the choice the page shows
  * a person who hasn't saved. The Daily Pulse and the AI Traffic digest keep
- * their own rule (pulse/audience.js), carried over from pulse_settings.
+ * their own rule (pulse/audience.js).
  */
 
 /**
  * Each kind's default, as web/src/lib/notification-preferences.ts gives it
  * (NOTIFICATION_KIND_SPECS' fallback); choices.test.js checks they agree.
+ * Every optional e-mail starts off for everyone who hasn't saved, whatever
+ * their role (owner 2026-12-25, #3817): people turn on what they want. Only
+ * the AI budget and the trial's tips start on. Saved choices always win.
  */
 export const KIND_DEFAULTS = Object.freeze({
-  // On: the line itself is the team's choice, set by an Admin or a Manager (00607).
-  visibility_threshold: 'on',
+  visibility_threshold: 'off',
   critical_action: 'off',
-  due_actions: 'weekly',
-  weekly_actions: 'weekly',
+  due_actions: 'off',
+  weekly_actions: 'off',
   run_finished: 'off',
   audit_finished: 'off',
   score_dropped: 'off',
-  drafts_review: 'weekly',
+  drafts_review: 'off',
   ai_usage: 'on',
   trial_tips: 'on',
   monthly_summary: 'off',
   // A brand's or a competitor's sharp change (00691, change-alerts-send.js).
   change_alerts: 'off',
-});
-
-/**
- * A kind whose default depends on the person's role, as the web page's
- * `adminFallback` gives it: the monthly summary and change alerts are on for
- * Admins (and so Owners), off for the rest, until they choose.
- */
-export const ADMIN_DEFAULTS = Object.freeze({
-  monthly_summary: 'on',
-  change_alerts: 'on',
 });
 
 /** A database without 00554 yet: nobody has saved, everyone has the default. */
@@ -56,11 +48,6 @@ export async function brandAudience(organizationId, brandId, kind) {
   const readers = await brandReaders(organizationId, [brandId]);
   const choices = new Map([...readers.keys()].map((id) => [id, KIND_DEFAULTS[kind]]));
   if (choices.size === 0) return choices;
-  if (kind in ADMIN_DEFAULTS) {
-    for (const id of await adminsOf(organizationId, [...choices.keys()])) {
-      choices.set(id, ADMIN_DEFAULTS[kind]);
-    }
-  }
   const { data, error } = await supabaseAdmin
     .from('notification_preferences')
     .select('user_id, brand_id, frequency')
@@ -84,18 +71,6 @@ export async function brandAudience(organizationId, brandId, kind) {
     if (choice) choices.set(id, choice);
   }
   return choices;
-}
-
-/** Of `ids`, the workspace's Admins (Owners are Admins too). */
-async function adminsOf(organizationId, ids) {
-  const { data, error } = await supabaseAdmin
-    .from('profiles')
-    .select('id')
-    .eq('organization_id', organizationId)
-    .eq('role', 'admin')
-    .in('id', ids);
-  if (error) throw new Error(`profiles: ${error.message}`);
-  return (data ?? []).map((row) => row.id);
 }
 
 /**

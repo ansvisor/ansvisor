@@ -362,6 +362,11 @@
     "resume": "Reprendre le suivi",
     "askAdmin": "Pour le reprendre, demandez à un Administrateur de votre espace de travail."
   },
+  "pickEmails": {
+    "text": "Choisissez les e-mails que vous voulez : ils sont tous désactivés au départ.",
+    "open": "Choisir",
+    "dismiss": "Fermer"
+  },
   "brandFreshness": {
     "rangeChip": "Dernières données : {date}"
   },

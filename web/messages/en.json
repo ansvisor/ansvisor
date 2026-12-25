@@ -362,6 +362,11 @@
     "resume": "Resume tracking",
     "askAdmin": "To resume it, ask an admin of your workspace."
   },
+  "pickEmails": {
+    "text": "Pick the e-mails you want: they all start off.",
+    "open": "Pick e-mails",
+    "dismiss": "Dismiss"
+  },
   "brandFreshness": {
     "rangeChip": "Last data: {date}"
   },

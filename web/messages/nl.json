@@ -362,6 +362,11 @@
     "resume": "Tracking hervatten",
     "askAdmin": "Vraag een Beheerder van uw werkruimte om het te hervatten."
   },
+  "pickEmails": {
+    "text": "Kies de e-mails die je wilt: ze staan eerst allemaal uit.",
+    "open": "E-mails kiezen",
+    "dismiss": "Sluiten"
+  },
   "brandFreshness": {
     "rangeChip": "Laatste gegevens: {date}"
   },

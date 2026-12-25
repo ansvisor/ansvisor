@@ -362,6 +362,11 @@
     "resume": "Riprendi il tracciamento",
     "askAdmin": "Per riprenderlo, chiedi a un Amministratore del tuo spazio di lavoro."
   },
+  "pickEmails": {
+    "text": "Scegli le e-mail che vuoi: all'inizio sono tutte disattivate.",
+    "open": "Scegli e-mail",
+    "dismiss": "Chiudi"
+  },
   "brandFreshness": {
     "rangeChip": "Ultimi dati: {date}"
   },

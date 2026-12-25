@@ -4,7 +4,7 @@ route: /dashboard/settings/notifications
 keywords: [change alerts, changes in the weekly summary, sharp change, sudden drop, visibility drop, competitor jump, share of voice drop, negative sentiment rise, alert thresholds]
 synonyms: [tell me when visibility drops, competitor alert, ranking drop e-mail, anomaly alert, sudden change warning]
 plan: starter
-updated: 2026-12-24
+updated: 2026-12-25
 last_checked: 2026-12-24
 owner: Cihan
 app_version: 0.5.0
@@ -23,7 +23,7 @@ Each brand has a switch and five metrics: **Visibility score**, **Share of voice
 
 ## Who hears it
 
-The e-mail is **Change alerts** under **Brand Visibility** in **Your e-mails**. It's on for Admins and off for others until they choose. It comes at most once a day per brand and lists each change with its numbers. To send changes to a workflow tool, tick **Change alert detected** in **Content › Webhook Settings**.
+The e-mail is **Change alerts** under **Brand Visibility** in **Your e-mails**. It's off for everyone, Admins included, until they turn it on (since 25 December 2026; choices saved before are kept). It comes at most once a day per brand and lists each change with its numbers. To send changes to a workflow tool, tick **Change alert detected** in **Content › Webhook Settings**.
 
 ## Where changes show
 
