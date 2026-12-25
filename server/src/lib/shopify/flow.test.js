@@ -138,7 +138,7 @@ async function connected() {
   }
   await saveCredentials(
     's1',
-    { accessToken: 'shpat_x', refreshToken: 'r', expiresAt: '2026-12-25T13:00:00Z' },
+    { accessToken: 'shpat_x', refreshToken: 'r', expiresAt: '2099-01-01T00:00:00Z' },
     { db: fake.db },
   );
   return fake;
