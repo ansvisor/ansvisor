@@ -4,7 +4,7 @@ route: /dashboard/settings/notifications
 keywords: [visibility score alert, score threshold, alert line, threshold alert, score below, score fell, agency alerts, brand alert]
 synonyms: [tell me when the score drops, low score e-mail, score alarm, visibility warning, minimum score]
 plan: all
-updated: 2026-12-10
+updated: 2026-12-25
 last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.4.0
@@ -27,4 +27,4 @@ Saving a new line arms it again too: if the score is already below it, the e-mai
 
 ## Turn it off for yourself
 
-The e-mail is **Visibility score alert** under **Brand Visibility** in **Your e-mails**. It's on for everyone until they turn it off, for all their brands or one brand. Turning it off for yourself keeps the line for the rest of the team.
+The e-mail is **Visibility score alert** under **Brand Visibility** in **Your e-mails**. It's off for everyone until they turn it on, for all their brands or one brand (since 25 December 2026; choices saved before are kept). Your choice never changes the line for the rest of the team.

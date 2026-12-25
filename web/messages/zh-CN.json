@@ -362,6 +362,11 @@
     "resume": "恢复追踪",
     "askAdmin": "如需恢复，请联系工作区管理员。"
   },
+  "pickEmails": {
+    "text": "选择你想要的邮件：默认全部关闭。",
+    "open": "选择邮件",
+    "dismiss": "关闭"
+  },
   "brandFreshness": {
     "rangeChip": "最新数据：{date}"
   },

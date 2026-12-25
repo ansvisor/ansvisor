@@ -362,6 +362,11 @@
     "resume": "Reanudar seguimiento",
     "askAdmin": "Para reanudarlo, pídalo a un Administrador de su espacio de trabajo."
   },
+  "pickEmails": {
+    "text": "Elige los correos que quieres: todos empiezan desactivados.",
+    "open": "Elegir correos",
+    "dismiss": "Cerrar"
+  },
   "brandFreshness": {
     "rangeChip": "Últimos datos: {date}"
   },

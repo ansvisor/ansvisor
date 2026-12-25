@@ -4,10 +4,9 @@ import { createClient } from '@/lib/supabase/server';
 import { assertWritable } from '@/lib/subscription-guard';
 import type { Json } from '@/types/supabase';
 import {
-  carryOverChoices,
   choicesFromRows,
+  defaultChoices,
   rowsFromChoices,
-  type LegacyPulseSettings,
   type NotificationChoices,
 } from '@/lib/notification-preferences';
 
@@ -20,7 +19,7 @@ import {
 
 export interface NotificationPreferencesState {
   choices: NotificationChoices;
-  /** False while nothing is saved: the choices are carried over from the brands' Pulse settings. */
+  /** False while nothing is saved: the choices are the defaults, every optional e-mail off (#3817). */
   saved: boolean;
   /** The brands the choices can be set for: active, not the demo, ones they can reach. */
   brands: { id: string; name: string }[];
@@ -58,13 +57,12 @@ async function readBrands(supabase: Client, organizationId: string) {
 }
 
 /**
- * The person's choices: what they saved, or, until they save, what their
- * brands' Pulse settings send them today (carryOverChoices), with the
- * defaults for the rest. Reading writes nothing.
+ * The person's choices: what they saved, or, until they save, the defaults:
+ * every optional e-mail off but the AI budget and the trial's tips (#3817).
+ * Reading writes nothing.
  */
 export async function getNotificationPreferences(): Promise<NotificationPreferencesState> {
-  const { supabase, user, role, organizationId } = await signedIn();
-  const isAdmin = role === 'admin';
+  const { supabase, user, organizationId } = await signedIn();
   const [brands, saved] = await Promise.all([
     readBrands(supabase, organizationId),
     supabase
@@ -78,25 +76,9 @@ export async function getNotificationPreferences(): Promise<NotificationPreferen
   if (saved.data?.length) {
     const reachable = new Set(brands.map((b) => b.id));
     const rows = saved.data.filter((row) => row.brand_id === null || reachable.has(row.brand_id));
-    return { choices: choicesFromRows(rows, isAdmin), saved: true, brands };
+    return { choices: choicesFromRows(rows), saved: true, brands };
   }
-
-  const brandIds = brands.map((b) => b.id);
-  const { data: settings, error } = brandIds.length
-    ? await supabase
-        .from('pulse_settings')
-        .select('brand_id, frequency, recipients, traffic_digest')
-        .in('brand_id', brandIds)
-    : { data: [], error: null };
-  if (error) throw new Error(error.message);
-  const byBrand = new Map<string, LegacyPulseSettings>(
-    (settings ?? []).map((row) => [row.brand_id, row]),
-  );
-  return {
-    choices: carryOverChoices(brandIds, byBrand, user.email, isAdmin),
-    saved: false,
-    brands,
-  };
+  return { choices: defaultChoices(), saved: false, brands };
 }
 
 /**

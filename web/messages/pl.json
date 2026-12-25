@@ -362,6 +362,11 @@
     "resume": "Wznów śledzenie",
     "askAdmin": "Aby je wznowić, poproś Administratora swojego obszaru roboczego."
   },
+  "pickEmails": {
+    "text": "Wybierz e-maile, które chcesz dostawać: na start wszystkie są wyłączone.",
+    "open": "Wybierz e-maile",
+    "dismiss": "Zamknij"
+  },
   "brandFreshness": {
     "rangeChip": "Ostatnie dane: {date}"
   },

@@ -24,7 +24,7 @@ Each brand has a switch and five metrics: **Visibility score**, **Share of voice
 
 ## Who hears it
 
-The e-mail is **Change alerts** under **Brand Visibility** in **Your e-mails**. It's on for Admins and off for others until they choose. It comes at most once a day per brand, counts the changes up and down, and lists each with its numbers. To send changes to a workflow tool, tick **Change alert detected** in **Content › Webhook Settings**.
+The e-mail is **Change alerts** under **Brand Visibility** in **Your e-mails**. It's off for everyone, Admins included, until they turn it on (since 25 December 2026; choices saved before are kept). It comes at most once a day per brand, counts the changes up and down, and lists each with its numbers. To send changes to a workflow tool, tick **Change alert detected** in **Content › Webhook Settings**.
 
 ## Where changes show
 
