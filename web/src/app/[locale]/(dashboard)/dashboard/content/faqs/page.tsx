@@ -49,7 +49,7 @@ export default function ContentFaqsPage() {
     if (!activeBrandId) return;
     void readFaqCounts(activeBrandId).then((r) => r.ok && setCounts(r.value.counts));
     getContentUsage()
-      .then((usage) => setAllowance(usage.opportunities))
+      .then((usage) => setAllowance({ ...usage.opportunities, renews: usage.periodEnd }))
       .catch((err) => console.error('Failed to load the content allowance:', err));
   }, [activeBrandId]);
   useEffect(refresh, [refresh, at.view]);

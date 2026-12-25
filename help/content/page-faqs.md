@@ -37,7 +37,7 @@ When the page doesn't answer a question, a note says you will be asked for the i
 
 Pick a page on the left; the bar at the top always names the page you are on. Change a question with the pencil, or remove it with the cross: the next spare takes its place. **Add** beside a spare adds it yourself when there is room. A page publishes 10 questions at most. **Discard** puts the page's questions aside; suggesting questions for it again within 30 days brings them back.
 
-Click **Approve** for this page, or **Approve all** for every page waiting. Answers are written only after you approve. The line beside **Approve all** says how much of your monthly content allowance it uses.
+Click **Approve** for this page, or **Approve all** for every page waiting. Answers are written only after you approve. The line beside **Approve all** says how much of your monthly content allowance it uses, what is left, and when it resets if that isn't enough.
 
 ## Check the answers
 

@@ -229,19 +229,38 @@ export function useFaqsFailure() {
   );
 }
 
-export type FaqAllowance = ContentUsage['opportunities'] | null;
+/** The month's content allowance, and the day it renews. */
+export type FaqAllowance = (ContentUsage['opportunities'] & { renews?: string | null }) | null;
 
-/** What writing these pages' FAQs uses of the month's content allowance; nothing where it is unlimited. */
+/**
+ * What writing these pages' FAQs uses of the month's content allowance; when it renews once it isn't enough;
+ * nothing where it is unlimited.
+ */
 export function ContentUse({ allowance, pages }: { allowance: FaqAllowance; pages: number }) {
   const t = useTranslations('content.faqs.questions');
+  const tUsage = useTranslations('content.usage');
+  const format = useFormatter();
   if (!allowance || allowance.limit === -1 || !allowance.faqPagesPerContent) return null;
-  const uses = t('uses', {
-    count: faqContentUse(allowance, pages),
-    remaining: allowance.remaining,
-  });
+  const count = faqContentUse(allowance, pages);
+  const uses = t('uses', { count, remaining: allowance.remaining });
+  const short = allowance.remaining === 0 || count > allowance.remaining;
   return (
-    <span className="inline-flex items-center gap-1 text-muted-foreground">
+    <span
+      className={cn(
+        'inline-flex items-center gap-1',
+        short ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground',
+      )}
+    >
       {uses}
+      {short &&
+        allowance.renews &&
+        ` · ${tUsage('resets', {
+          date: format.dateTime(new Date(allowance.renews), {
+            month: 'short',
+            day: 'numeric',
+            timeZone: 'UTC',
+          }),
+        })}`}
       <InfoTip label={uses} text={t('ratio', { per: allowance.faqPagesPerContent })} />
     </span>
   );

@@ -35,12 +35,14 @@ const api = vi.hoisted(() => ({
 vi.mock('@/lib/content/faqs-client', async (load) => ({ ...(await load<object>()), ...api }));
 const role = vi.hoisted(() => ({ canManage: true }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
+let remaining = 16;
 vi.mock('@/lib/actions/content', () => ({
   getContentUsage: vi.fn(async () => ({
+    periodEnd: '2027-01-14T00:00:00Z',
     opportunities: {
-      used: 34,
+      used: 50 - remaining,
       limit: 50,
-      remaining: 16,
+      remaining,
       perRequest: 5,
       faqs: { used: 1, pages: 3 },
       faqPagesPerContent: 3,
@@ -176,9 +178,18 @@ describe('Content › FAQs', () => {
     expect(container.textContent).toContain(t.sources.page);
     expect(container.textContent).toContain(t.questions.needsInfo);
     expect(container.textContent).toContain('Uses 1 of your 16 content pieces left this month');
+    expect(container.textContent).not.toContain('Resets');
     expect(api.approveFaqs).not.toHaveBeenCalled();
     await click(button(t.questions.approve));
     expect(api.approveFaqs).toHaveBeenCalledWith('b1', ['s1']);
+  });
+
+  it('says when the content allowance renews once it is used up', async () => {
+    api.listFaqSets.mockResolvedValue(ok({ sets: [set('review', [item('a')])] }));
+    remaining = 0;
+    await open('?step=questions');
+    remaining = 16;
+    expect(container.textContent).toContain('0 content pieces left this month · Resets Jan 14');
   });
 
   it('puts a page’s questions aside', async () => {
