@@ -89,6 +89,16 @@
       "lastDays": "{days, plural, other {過去#日間}}",
       "all": "すべての追跡履歴",
       "custom": "選択した期間"
+    },
+    "change": {
+      "from": "{direction, select, up {{value}から上昇} other {{value}から低下}}",
+      "arrow": "{direction, select, up {↑ {value}から} other {↓ {value}から}}",
+      "more": "{value}増",
+      "fewer": "{value}減",
+      "same": "ほぼ横ばい",
+      "outOf100": "/100",
+      "namedIn": "{kind, select, oneIn {AI回答の{n}件に1件で言及されています。} other {AI回答の{share}で言及されています。}}",
+      "was": "前期{value}"
     }
   },
   "marketPicker": {
@@ -12657,7 +12667,6 @@
       "coverage": "カバレッジ",
       "coverageTip": "あなたが1回以上表示された、回答済みPromptの割合。",
       "coverageSub": "{visible} / {active}件のPrompt",
-      "pointsChange": "{value} pt",
       "shareOfVoice": "シェア・オブ・ボイス",
       "shareOfVoiceTip": "追跡対象の全ブランドの言及数に対するあなたの言及数の割合。",
       "shareOfVoiceSub": "（ブランド言及中）",
@@ -12679,7 +12688,8 @@
       "seeAnswersLabel": "{metric}: この数値の元になった回答を見る",
       "openActions": "{count, plural, other {未完了のアクション#件}}",
       "openActionsView": "見る",
-      "openActionsLabel": "{metric}: {count, plural, other {未完了のアクション#件を見る}}"
+      "openActionsLabel": "{metric}: {count, plural, other {未完了のアクション#件を見る}}",
+      "countTip": "前期は{previous}、現在は{current}（{percent}）。"
     },
     "summary": {
       "label": "概要",
@@ -12687,9 +12697,8 @@
       "lowSample": "{count, plural, other {（サンプル数少 · #件の回答）}}",
       "rank": "#{rank}",
       "ofCount": "/ {count}",
-      "pts": "{value} pt",
-      "behind": "{name}の後ろ",
-      "ahead": "{name}の前",
+      "behind": "{name}と{gap}差",
+      "ahead": "{name}を{gap}リード",
       "tied": "{name}と同率",
       "upMost": "最も伸びたプラットフォーム：",
       "downMost": "最も落としたプラットフォーム：",
@@ -12703,7 +12712,9 @@
       "staleNoRun": "それ以降実行がないため、変動は表示されません。",
       "firstMeasurement": "初回の計測",
       "trendFromDay3": "推移は3日目から",
-      "firstDaysHint": "変化と推移の線は、トラッキング3日目から表示されます。"
+      "firstDaysHint": "変化と推移の線は、トラッキング3日目から表示されます。",
+      "score": "{value}/100",
+      "platformScore": "{value}/100"
     },
     "thisMonth": {
       "title": "今月の Ansvisor の成果",
@@ -12845,7 +12856,6 @@
       "vsPrevious": "前期比",
       "leadsOn": "首位のPrompt",
       "leadsOnTip": "期間中、回答でこのブランドが他のどの追跡中ブランドよりも多く挙げられたPromptです。同数の場合はどのブランドも首位になりません。",
-      "points": "{value} pt",
       "prompts": "{count, plural, other {#件のPrompt}}",
       "nextStep": "{rival}は{count, plural, other {#件のPrompt}}で首位で、どのブランドよりも多くなっています。その回答こそ、自社のシェアを伸ばせる場所です。"
     },
@@ -12860,16 +12870,16 @@
       "moreLabel": "{count, plural, other {他#件のブランドを表示}}",
       "showAll": "全{count}件を表示",
       "showLess": "折りたたむ",
-      "gapTo": "#{rank}を抜くまで{gap}ポイント",
+      "gapTo": "あと{gap}で#{rank}を抜けます",
       "tiedWith": "#{rank}と同率",
       "lever": "レバー: {platform}"
     },
     "whyChanged": {
-      "title": "ポイントを得た要因・失った要因",
+      "title": "スコアを動かした要因",
       "rowLowSample": "サンプル数不足",
       "fullBreakdown": "内訳の詳細",
-      "gains": "ポイントを得た要因",
-      "drops": "ポイントを失った要因",
+      "gains": "スコアを上げた要因",
+      "drops": "スコアを下げた要因",
       "kind": {
         "platform": "プラットフォーム",
         "topic": "トピック",
@@ -12880,7 +12890,7 @@
       "range": "{prev} → {cur}",
       "open": "内訳で{name}を開く",
       "lowSample": "変動を説明するための比較回答数が少なすぎます: 今期{cur}件、前期{prev}件。",
-      "steady": "スコアを維持しました：0.1ポイント以上動かした要因はありません。",
+      "steady": "スコアを維持しました：0.1以上動かした要因はありません。",
       "newExcluded": "{count, plural, other {#件の新しいPrompt}}{hasDate, select, yes { · {date}} other {}} · 独自のベースライン（除外）",
       "newIncluded": "{count, plural, other {#件の新しいPrompt}}{hasDate, select, yes { · {date}} other {}} · 変動に含む"
     },
@@ -12970,14 +12980,14 @@
         "3d": "過去3日間",
         "7d": "過去7日間"
       },
-      "rose": "{platform}で{metric}が{change} pt上昇",
-      "fell": "{platform}で{metric}が{change} pt低下",
+      "rose": "{platform}：{metric}が{current}（{baseline}から上昇）",
+      "fell": "{platform}：{metric}が{current}（{baseline}から低下）",
       "positionWorse": "{platform}で平均順位が{change}悪化",
       "positionBetter": "{platform}で平均順位が{change}改善",
-      "rivalUp": "{name}が{platform}で{change} pt上昇",
-      "rivalDown": "{name}が{platform}で{change} pt低下",
-      "detail": "{window}は{current}、その前の28日間は{baseline} · {answers}件の回答",
-      "rivalDetail": "{metric}: {window}は{current}、それ以前は{baseline} · {answers}件の回答",
+      "rivalUp": "{platform}の{name}：{metric}が{current}（{baseline}から上昇）",
+      "rivalDown": "{platform}の{name}：{metric}が{current}（{baseline}から低下）",
+      "detail": "{window}とその前の28日間の比較 · {answers}件の回答",
+      "rivalDetail": "{window}とその前の28日間の比較 · {answers}件の回答",
       "answers": "回答を見る",
       "compare": "比較",
       "close": "この変化を1週間非表示",
@@ -13005,7 +13015,6 @@
       "chartInfoLabel": "線が示すもの",
       "chartInfo": "各点はその日の AI 可視性スコア（0〜100）です：その日に追跡した AI の回答がどれだけブランド名を挙げ、ページを引用し、早い順位で挙げたか。左の軸はスコア、両端の値は最初の日と最後の日です。オレンジの点は Action Center のタスクを完了した日で、カーソルを合わせると内容が表示されます。",
       "today": "今日",
-      "points": "{change} pt",
       "scoreInfoLabel": "変化の計測方法",
       "scoreInfo": "取り消し線：期間内で回答があった最初の {days} 日の平均。大きな数字：直近 {days} 日の平均。平均することで、1日だけの回答が変化を決めないようにしています。線上のマークは完了した Action Center のタスクです。",
       "noScore": "この期間には比較できるだけの回答がまだありません。",
@@ -13050,14 +13059,15 @@
         "rank": "競合の中での順位: {ranks}（{count} ブランド中）",
         "visits": "AI から当社サイトへの訪問: {visits}",
         "visitsCompare": "AI から当社サイトへの訪問: 直近 {days} 日で {current}、最初の {days} 日は {baseline}"
-      }
+      },
+      "change": "{score}/100、{change}"
     },
     "firstMeasurement": {
       "title": "初回の計測 · 競合と並べて",
       "subtitle": "最初のトラッキング回答による可視性スコア",
       "rank": "#{rank} / {count}",
-      "behind": "{name}まであと{value}ポイント",
-      "ahead": "{name}より{value}ポイント上",
+      "behind": "{name}のスコアが{value}上回っています",
+      "ahead": "{name}よりスコアが{value}上回っています",
       "tied": "{name}と同率",
       "you": "自社",
       "barsLabel": "ブランド別の可視性スコア",
@@ -13100,14 +13110,13 @@
       "filter": "ファネルのステージ",
       "you": "自社",
       "lead": "首位です",
-      "behind": "{gap} pt 差",
+      "behind": "後れ",
       "lowSample": "サンプル数不足",
       "none": "ブランドの言及なし",
       "aCompetitor": "競合",
-      "chooseBehind": "購入に最も近い「選ぶ」ステージで、{leader} に {gap} ポイント差をつけられています。",
+      "chooseBehind": "購入に最も近い「選ぶ」ステージでは、回答に占める{leader}のシェアは{them}、自社は{you}です。",
       "chooseLead": "購入に最も近い「選ぶ」ステージで首位です。",
-      "change": "{value} pt",
-      "changeNote": "自社シェアの横の数値は、前期からの変化（ポイント）です。",
+      "changeNote": "自社シェアの横の数値は、前期の値です。",
       "unstaged": "{count, plural, other {回答のあるプロンプト # 件はまだステージがありません。意図がまだ読み取られていません。}}",
       "howTitle": "ステージの決まり方",
       "how": "各プロンプトは意図に応じてステージに振り分けられます。「学ぶ」はやり方・定義・問題解決の質問、「比較する」は比較や「XとYどちら」の質問、「選ぶ」はおすすめ・ベストを尋ねる質問です。「学ぶ」はファネルの上部（TOFU）、「比較する」は中部（MOFU）、「選ぶ」は下部（BOFU）にあたります。"
@@ -13128,8 +13137,8 @@
     },
     "firstMoves": {
       "label": "最初にやること",
-      "passLine": "{count}社中#{rank}位 · あと<b>{gap}pt</b>",
-      "topLine": "{count}社中#1位 · 最も近いライバルの{competitor}は{gap}pt後ろです",
+      "passLine": "{count}社中#{rank}位（{you}/100） · {them}まで<b>あと{gap}</b>",
+      "topLine": "{count}社中#1位 · 最も近いライバルの{competitor}とは{gap}差",
       "since": "{period, select, day {昨日から} week {先週から} month {先月から} other {前の期間から}}",
       "title": "まずこれをやりましょう",
       "source": "{period, select, day {今日の回答から} other {この期間の回答から}}",
@@ -13368,7 +13377,7 @@
       },
       "sentiment": {
         "title": "ネットセンチメント",
-        "body": "自社名が挙がった回答のうち、ポジティブな回答の割合からネガティブな回答の割合を引いた値(ポイント)です。サイトが引用されただけの回答は常に中立のため、対象外です。センチメントはVisibilityと並べて表示されますが、スコアには含まれません。",
+        "body": "自社名が挙がった回答のうち、ポジティブな回答の割合からネガティブな回答の割合を引いた値で、−100〜100の範囲です。サイトが引用されただけの回答は常に中立のため、対象外です。センチメントは可視性と並べて表示されますが、スコアには含まれません。",
         "formula": "ネットセンチメント = ポジティブ回答の割合(%) − ネガティブ回答の割合(%)(言及ページと同様、自社名が挙がった回答が対象)"
       },
       "position": {
@@ -13454,10 +13463,9 @@
         "cur": "今期間",
         "change": "変化"
       },
-      "pts": "pt",
-      "signedPts": "{value} pt",
-      "contributionPts": "{value} pt{direction, select, down {減少} other {上昇}}",
-      "contributionMentions": "{count, plural, other {#件}}の言及{direction, select, down {減少} other {増加}}"
+      "contributionPts": "{direction, select, down {{value}押し下げ} other {{value}押し上げ}}",
+      "contributionMentions": "{count, plural, other {#件}}の言及{direction, select, down {減少} other {増加}}",
+      "outOf100": "/100"
     },
     "page": {
       "noDataTitle": "トラッキングデータはまだありません",

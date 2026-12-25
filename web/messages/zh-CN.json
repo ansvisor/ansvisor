@@ -89,6 +89,16 @@
       "lastDays": "{days, plural, other {最近 # 天}}",
       "all": "所有跟踪历史",
       "custom": "所选范围"
+    },
+    "change": {
+      "from": "{direction, select, up {较 {value} 上升} other {较 {value} 下降}}",
+      "arrow": "{direction, select, up {↑ 此前 {value}} other {↓ 此前 {value}}}",
+      "more": "多 {value}",
+      "fewer": "少 {value}",
+      "same": "基本持平",
+      "outOf100": "/100",
+      "namedIn": "{kind, select, oneIn {每 {n} 个 AI 回答中有 1 个提到。} other {{share} 的 AI 回答提到。}}",
+      "was": "此前 {value}"
     }
   },
   "marketPicker": {
@@ -12612,7 +12622,6 @@
       "coverage": "覆盖率",
       "coverageTip": "您至少出现过一次的已回答 Prompt 占比。",
       "coverageSub": "{visible}/{active} 个 Prompt",
-      "pointsChange": "{value} 个百分点",
       "shareOfVoice": "声量份额",
       "shareOfVoiceTip": "您的提及次数除以所有被跟踪品牌的提及总次数。",
       "shareOfVoiceSub": "占品牌提及总数",
@@ -12634,7 +12643,8 @@
       "seeAnswersLabel": "{metric}：查看背后的回答",
       "openActions": "{count, plural, other {# 项未处理行动}}",
       "openActionsView": "查看",
-      "openActionsLabel": "{metric}：{count, plural, other {查看 # 项未处理行动}}"
+      "openActionsLabel": "{metric}：{count, plural, other {查看 # 项未处理行动}}",
+      "countTip": "上一周期 {previous}，现在 {current}（{percent}）。"
     },
     "summary": {
       "label": "摘要",
@@ -12642,12 +12652,11 @@
       "lowSample": "{count, plural, other {(样本量低 · # 个回答)}}",
       "rank": "第 {rank} 名",
       "ofCount": "/ {count}",
-      "pts": "{value} 分",
-      "behind": "落后于 {name}",
-      "ahead": "领先于 {name}",
+      "behind": "落后 {name} {gap}",
+      "ahead": "领先 {name} {gap}",
       "tied": "与 {name} 持平",
-      "upMost": "得分最多的平台：",
-      "downMost": "失分最多的平台：",
+      "upMost": "提升最多的平台：",
+      "downMost": "下降最多的平台：",
       "vs": "对比 {from} – {to}",
       "askWhyText": "为什么我们的可见度发生了变化？{summary}",
       "copy": "复制摘要",
@@ -12658,7 +12667,9 @@
       "staleNoRun": "此后没有运行，因此不显示变化。",
       "firstMeasurement": "首次测量",
       "trendFromDay3": "第 3 天起显示趋势",
-      "firstDaysHint": "变化和趋势线从跟踪的第三天起显示。"
+      "firstDaysHint": "变化和趋势线从跟踪的第三天起显示。",
+      "score": "{value}/100",
+      "platformScore": "{value}/100"
     },
     "thisMonth": {
       "title": "Ansvisor 本月为您完成",
@@ -12800,7 +12811,6 @@
       "vsPrevious": "与上期相比",
       "leadsOn": "领先于",
       "leadsOnTip": "在该时间范围内，回答中提到此品牌次数多于其他任何跟踪品牌的 Prompt。平局时不算任何品牌领先。",
-      "points": "{value} 个百分点",
       "prompts": "{count, plural, other {# 个 Prompt}}",
       "nextStep": "{rival} 在 {count, plural, other {# 个 Prompt}}上领先，多于任何品牌：这些回答正是您的份额可以增长的地方。"
     },
@@ -12815,16 +12825,16 @@
       "moreLabel": "{count, plural, other {显示另外 # 个品牌}}",
       "showAll": "显示全部 {count} 个",
       "showLess": "收起",
-      "gapTo": "还差 {gap} 分超过第 {rank} 名",
+      "gapTo": "再多 {gap} 即可超过 #{rank}",
       "tiedWith": "与第 {rank} 名并列",
       "lever": "关键抓手：{platform}"
     },
     "whyChanged": {
-      "title": "让您得分和失分的因素",
+      "title": "影响您分数的因素",
       "rowLowSample": "样本量较小",
       "fullBreakdown": "完整明细",
-      "gains": "让您得分",
-      "drops": "让您失分",
+      "gains": "提高了您的分数",
+      "drops": "降低了您的分数",
       "kind": {
         "platform": "平台",
         "topic": "主题",
@@ -12835,7 +12845,7 @@
       "range": "{prev} → {cur}",
       "open": "在明细中打开 {name}",
       "lowSample": "对比回答数量过少，无法解释变化：本期 {cur} 个，前期 {prev} 个。",
-      "steady": "您守住了得分：没有任何因素使其变动 0.1 分或以上。",
+      "steady": "您保持了分数：没有任何因素使其变动 0.1 或以上。",
       "newExcluded": "{count, plural, other {# 个新 Prompt}}{hasDate, select, yes { · {date}} other {}} · 采用自身基准，未计入",
       "newIncluded": "{count, plural, other {# 个新 Prompt}}{hasDate, select, yes { · {date}} other {}} · 已计入变动"
     },
@@ -12925,14 +12935,14 @@
         "3d": "最近 3 天",
         "7d": "最近 7 天"
       },
-      "rose": "{metric}在 {platform} 上上升了 {change} 个百分点",
-      "fell": "{metric}在 {platform} 上下降了 {change} 个百分点",
+      "rose": "{platform}：{metric} {current}，较 {baseline} 上升",
+      "fell": "{platform}：{metric} {current}，较 {baseline} 下降",
       "positionWorse": "{platform} 上的平均排名下滑了 {change}",
       "positionBetter": "{platform} 上的平均排名提升了 {change}",
-      "rivalUp": "{name} 在 {platform} 上增加了 {change} 个百分点",
-      "rivalDown": "{name} 在 {platform} 上减少了 {change} 个百分点",
-      "detail": "{window}为 {current}，之前 28 天为 {baseline} · {answers} 个回答",
-      "rivalDetail": "其{metric}{window}为 {current}，之前为 {baseline} · {answers} 个回答",
+      "rivalUp": "{name} 在 {platform}：{metric} {current}，较 {baseline} 上升",
+      "rivalDown": "{name} 在 {platform}：{metric} {current}，较 {baseline} 下降",
+      "detail": "{window}对比之前 28 天 · {answers} 个回答",
+      "rivalDetail": "{window}对比之前 28 天 · {answers} 个回答",
       "answers": "查看回答",
       "compare": "比较",
       "close": "隐藏此变化一周",
@@ -12960,7 +12970,6 @@
       "chartInfoLabel": "这条线显示什么",
       "chartInfo": "每个点是一天的 AI 可见度得分（0–100）：当天跟踪的 AI 回答提到您品牌、引用您页面以及较早提到您的程度。左轴为得分，两端的数值是第一天和最后一天。橙色圆点标出您完成 Action Center 任务的日子：将鼠标悬停即可查看。",
       "today": "今天",
-      "points": "{change} 分",
       "scoreInfoLabel": "变化如何衡量",
       "scoreInfo": "划线数字：该时间段内有回答的前 {days} 天的平均值。大数字：最近 {days} 天的平均值。取平均可避免由某一天的回答决定变化。线上的标记是已完成的 Action Center 任务。",
       "noScore": "此时间段内的回答还不足以进行比较。",
@@ -13005,14 +13014,15 @@
         "rank": "在竞争对手中的排名：{ranks}（共 {count} 个品牌）",
         "visits": "AI 带到我们网站的访问：{visits}",
         "visitsCompare": "AI 带到我们网站的访问：最近 {days} 天 {current}，前 {days} 天 {baseline}"
-      }
+      },
+      "change": "{score}/100，{change}"
     },
     "firstMeasurement": {
       "title": "首次测量 · 与竞争对手并列",
       "subtitle": "来自首批跟踪回答的可见度分数",
       "rank": "#{rank} / {count}",
-      "behind": "落后于 {name} {value} 分",
-      "ahead": "领先于 {name} {value} 分",
+      "behind": "{name} 的分数高出 {value}",
+      "ahead": "您的分数比 {name} 高 {value}",
       "tied": "与 {name} 持平",
       "you": "您",
       "barsLabel": "各品牌的可见度分数",
@@ -13055,14 +13065,13 @@
       "filter": "漏斗阶段",
       "you": "您",
       "lead": "您领先",
-      "behind": "落后 {gap} 分",
+      "behind": "落后",
       "lowSample": "样本量过低",
       "none": "没有品牌被提及",
       "aCompetitor": "一位竞争对手",
-      "chooseBehind": "在最接近购买的“选择”阶段，您落后 {leader} {gap} 分。",
+      "chooseBehind": "在最接近购买的“选择”阶段，{leader} 占回答的 {them}，您占 {you}。",
       "chooseLead": "在最接近购买的“选择”阶段，您处于领先。",
-      "change": "{value} 分",
-      "changeNote": "您的份额旁显示其相对上一周期的变化（分）。",
+      "changeNote": "您的份额旁：上一周期的数值。",
       "unstaged": "{count, plural, other {# 个已有回答的提示词尚无阶段：其意图尚未识别。}}",
       "howTitle": "阶段如何划分",
       "how": "每个提示词按其意图归入一个阶段。“了解”包含操作方法、概念和问题解决类问题；“比较”包含对比和“X 还是 Y”类问题；“选择”包含最佳推荐和求推荐类问题。“了解”是漏斗的顶部（TOFU），“比较”是中部（MOFU），“选择”是底部（BOFU）。"
@@ -13083,8 +13092,8 @@
     },
     "firstMoves": {
       "label": "先做什么",
-      "passLine": "您在 {count} 个品牌中排第 {rank} 名 · 还差 <b>{gap} 分</b>",
-      "topLine": "您在 {count} 个品牌中排第 1 名 · 最近的对手 {competitor} 落后 {gap} 分",
+      "passLine": "您在 {count} 个品牌中排 #{rank}，{you}/100 · <b>还差 {gap}</b> 即可追上 {them}",
+      "topLine": "您在 {count} 个品牌中排 #1 · 最近的对手 {competitor} 落后 {gap}",
       "since": "{period, select, day {较昨天} week {较上周} month {较上月} other {较上一周期}}",
       "title": "先做这些",
       "source": "{period, select, day {基于今天的回答} other {基于本周期的回答}}",
@@ -13323,7 +13332,7 @@
       },
       "sentiment": {
         "title": "净情感值",
-        "body": "在提到您的回答中,正面回答占比减去负面回答占比,单位为百分点。仅引用您网站的回答不计入,因为它们始终为中性。情感值与可见度并列显示,但不属于分数的一部分。",
+        "body": "在提到您的回答中，正面回答占比减去负面回答占比，范围为 −100 到 100。仅引用您网站的回答不计入，因为它们始终为中性。情感值与可见度并列显示，但不属于分数的一部分。",
         "formula": "净情感值 = 正面回答占比 % − 负面回答占比 %(基于提到您的回答,与“提及”页面一致)"
       },
       "position": {
@@ -13409,10 +13418,9 @@
         "cur": "本期",
         "change": "变化"
       },
-      "pts": "点",
-      "signedPts": "{value} 点",
-      "contributionPts": "{direction, select, down {下降} other {上升}} {value} 点",
-      "contributionMentions": "{direction, select, down {减少} other {增加}} {count, plural, other {# 次提及}}"
+      "contributionPts": "{direction, select, down {拉低 {value}} other {拉高 {value}}}",
+      "contributionMentions": "{direction, select, down {减少} other {增加}} {count, plural, other {# 次提及}}",
+      "outOf100": "/100"
     },
     "page": {
       "noDataTitle": "暂无追踪数据",

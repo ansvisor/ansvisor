@@ -89,6 +89,16 @@
       "lastDays": "{days, plural, other {최근 #일}}",
       "all": "추적된 전체 기록",
       "custom": "선택한 기간"
+    },
+    "change": {
+      "from": "{direction, select, up {{value}에서 상승} other {{value}에서 하락}}",
+      "arrow": "{direction, select, up {↑ {value}에서} other {↓ {value}에서}}",
+      "more": "{value} 더 많음",
+      "fewer": "{value} 더 적음",
+      "same": "거의 변화 없음",
+      "outOf100": "/100",
+      "namedIn": "{kind, select, oneIn {AI 답변 {n}개 중 1개에서 언급됩니다.} other {AI 답변의 {share}에서 언급됩니다.}}",
+      "was": "이전 {value}"
     }
   },
   "marketPicker": {
@@ -12639,7 +12649,6 @@
       "coverage": "도달률",
       "coverageTip": "최소 한 번 이상 언급된 답변된 Prompt의 비율입니다.",
       "coverageSub": "활성 Prompt {active}개 중 {visible}개",
-      "pointsChange": "{value}p",
       "shareOfVoice": "점유율(SOV)",
       "shareOfVoiceTip": "추적 중인 전체 브랜드의 언급 수 대비 귀하의 언급 수 비율입니다.",
       "shareOfVoiceSub": "브랜드 언급 중",
@@ -12661,7 +12670,8 @@
       "seeAnswersLabel": "{metric}: 이 숫자의 근거가 된 답변 보기",
       "openActions": "{count, plural, other {열린 작업 #개}}",
       "openActionsView": "보기",
-      "openActionsLabel": "{metric}: {count, plural, other {열린 작업 #개 보기}}"
+      "openActionsLabel": "{metric}: {count, plural, other {열린 작업 #개 보기}}",
+      "countTip": "이전 기간 {previous}, 현재 {current} ({percent})."
     },
     "summary": {
       "label": "요약",
@@ -12669,9 +12679,8 @@
       "lowSample": "{count, plural, other {(표본 부족 · 답변 #개)}}",
       "rank": "#{rank}",
       "ofCount": "/ {count}개",
-      "pts": "{value}점",
-      "behind": "{name} 뒤",
-      "ahead": "{name} 앞",
+      "behind": "{name}보다 {gap} 뒤",
+      "ahead": "{name}보다 {gap} 앞",
       "tied": "{name}와(과) 동률",
       "upMost": "가장 많이 얻은 곳:",
       "downMost": "가장 많이 잃은 곳:",
@@ -12685,7 +12694,9 @@
       "staleNoRun": "그 이후 실행이 없어 변화는 표시되지 않습니다.",
       "firstMeasurement": "첫 측정",
       "trendFromDay3": "추이는 3일차부터",
-      "firstDaysHint": "변화와 추이 선은 추적 3일차부터 표시됩니다."
+      "firstDaysHint": "변화와 추이 선은 추적 3일차부터 표시됩니다.",
+      "score": "{value}/100",
+      "platformScore": "{value}/100"
     },
     "thisMonth": {
       "title": "이번 달 Ansvisor가 한 일",
@@ -12827,7 +12838,6 @@
       "vsPrevious": "이전 대비",
       "leadsOn": "1위 Prompt",
       "leadsOnTip": "해당 기간 동안 답변에서 이 브랜드가 다른 어떤 추적 브랜드보다 자주 언급된 Prompt입니다. 동률이면 아무도 1위가 아닙니다.",
-      "points": "{value}p",
       "prompts": "{count, plural, other {Prompt #개}}",
       "nextStep": "{rival}이(가) {count, plural, other {Prompt #개}}에서 1위로 어느 브랜드보다 많습니다. 이 답변들에서 내 점유율을 키울 수 있습니다."
     },
@@ -12842,16 +12852,16 @@
       "moreLabel": "{count, plural, other {브랜드 #개 더 보기}}",
       "showAll": "전체 {count}개 표시",
       "showLess": "간략히 보기",
-      "gapTo": "#{rank}위를 넘기까지 {gap}점",
+      "gapTo": "#{rank}위를 넘기까지 {gap} 더",
       "tiedWith": "#{rank}위와 동점",
       "lever": "레버: {platform}"
     },
     "whyChanged": {
-      "title": "점수를 얻고 잃은 이유",
+      "title": "점수를 움직인 요인",
       "rowLowSample": "표본 부족",
       "fullBreakdown": "전체 세부 내역",
-      "gains": "점수를 얻은 요인",
-      "drops": "점수를 잃은 요인",
+      "gains": "점수를 올린 요인",
+      "drops": "점수를 내린 요인",
       "kind": {
         "platform": "플랫폼",
         "topic": "토픽",
@@ -12862,7 +12872,7 @@
       "range": "{prev} → {cur}",
       "open": "세부 내역에서 {name} 열기",
       "lowSample": "변동을 설명하기에 비교 대상 답변이 너무 적습니다: 이번 기간 {cur}개, 이전 {prev}개.",
-      "steady": "점수를 지켰습니다: 0.1점 이상 움직인 요인이 없습니다.",
+      "steady": "점수를 지켰습니다: 0.1 이상 움직인 요인이 없습니다.",
       "newExcluded": "{count, plural, other {새 Prompt #개}}{hasDate, select, yes { · {date}} other {}} · 자체 기준선, 미반영",
       "newIncluded": "{count, plural, other {새 Prompt #개}}{hasDate, select, yes { · {date}} other {}} · 변동에 반영됨"
     },
@@ -12952,14 +12962,14 @@
         "3d": "최근 3일",
         "7d": "최근 7일"
       },
-      "rose": "{platform}에서 {metric}이(가) {change}p 상승했습니다",
-      "fell": "{platform}에서 {metric}이(가) {change}p 하락했습니다",
+      "rose": "{platform}: {metric} {current}, {baseline}에서 상승",
+      "fell": "{platform}: {metric} {current}, {baseline}에서 하락",
       "positionWorse": "{platform}에서 평균 순위가 {change}만큼 나빠졌습니다",
       "positionBetter": "{platform}에서 평균 순위가 {change}만큼 좋아졌습니다",
-      "rivalUp": "{name}이(가) {platform}에서 {change}p 올랐습니다",
-      "rivalDown": "{name}이(가) {platform}에서 {change}p 떨어졌습니다",
-      "detail": "{window} {current}, 그 전 28일 {baseline} · 답변 {answers}개",
-      "rivalDetail": "{metric}: {window} {current}, 이전 {baseline} · 답변 {answers}개",
+      "rivalUp": "{platform}의 {name}: {metric} {current}, {baseline}에서 상승",
+      "rivalDown": "{platform}의 {name}: {metric} {current}, {baseline}에서 하락",
+      "detail": "{window} vs 그 전 28일 · 답변 {answers}개",
+      "rivalDetail": "{window} vs 그 전 28일 · 답변 {answers}개",
       "answers": "답변 보기",
       "compare": "비교",
       "close": "이 변화를 일주일 동안 숨기기",
@@ -12987,7 +12997,6 @@
       "chartInfoLabel": "선이 보여 주는 것",
       "chartInfo": "각 점은 하루의 AI 가시성 점수(0~100)입니다: 그날 추적한 AI 답변이 브랜드를 얼마나 언급하고, 페이지를 얼마나 인용하고, 얼마나 앞에서 언급했는지. 왼쪽 축은 점수이고, 양 끝의 값은 첫날과 마지막 날입니다. 주황색 점은 Action Center 작업을 완료한 날이며, 마우스를 올리면 볼 수 있습니다.",
       "today": "오늘",
-      "points": "{change}p",
       "scoreInfoLabel": "변화 측정 방법",
       "scoreInfo": "취소선: 기간 중 답변이 있었던 처음 {days}일의 평균. 큰 숫자: 최근 {days}일의 평균. 평균을 내면 하루의 답변만으로 변화가 정해지지 않습니다. 선 위의 표시는 완료된 Action Center 작업입니다.",
       "noScore": "이 기간에는 아직 비교할 만큼의 답변이 없습니다.",
@@ -13032,14 +13041,15 @@
         "rank": "경쟁사 중 순위: {ranks} ({count}개 브랜드 중)",
         "visits": "AI가 우리 사이트로 보낸 방문: {visits}",
         "visitsCompare": "AI가 우리 사이트로 보낸 방문: 최근 {days}일 {current}, 처음 {days}일 {baseline}"
-      }
+      },
+      "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
       "title": "첫 측정 · 경쟁사와 나란히",
       "subtitle": "첫 추적 답변의 가시성 점수",
       "rank": "#{rank} / {count}",
-      "behind": "{name}보다 {value}점 뒤",
-      "ahead": "{name}보다 {value}점 앞",
+      "behind": "{name}의 점수가 {value} 더 높습니다",
+      "ahead": "{name}보다 점수가 {value} 더 높습니다",
       "tied": "{name}와(과) 동률",
       "you": "나",
       "barsLabel": "브랜드별 가시성 점수",
@@ -13082,14 +13092,13 @@
       "filter": "퍼널 단계",
       "you": "내 브랜드",
       "lead": "선두",
-      "behind": "{gap}점 뒤처짐",
+      "behind": "뒤처짐",
       "lowSample": "표본 수 부족",
       "none": "언급된 브랜드 없음",
       "aCompetitor": "경쟁사",
-      "chooseBehind": "구매에 가장 가까운 선택하기 단계에서 {leader}보다 {gap}점 뒤처져 있습니다.",
+      "chooseBehind": "구매에 가장 가까운 선택하기 단계에서 답변 점유율은 {leader} {them}, 내 브랜드 {you}입니다.",
       "chooseLead": "구매에 가장 가까운 선택하기 단계에서 선두입니다.",
-      "change": "{value}점",
-      "changeNote": "내 브랜드 점유율 옆의 숫자는 이전 기간 대비 변화(점)입니다.",
+      "changeNote": "내 브랜드 점유율 옆의 값은 이전 기간의 수치입니다.",
       "unstaged": "{count, plural, other {응답이 있는 프롬프트 #개에 아직 단계가 없습니다. 의도를 아직 읽지 못했습니다.}}",
       "howTitle": "단계를 정하는 방법",
       "how": "각 프롬프트는 의도에 따라 한 단계에 들어갑니다. 알아보기에는 방법, 개념, 문제 해결 질문이, 비교하기에는 비교 및 'X와 Y 중 무엇' 질문이, 선택하기에는 최고 제품 및 추천 질문이 들어갑니다. 알아보기는 퍼널 상단(TOFU), 비교하기는 중단(MOFU), 선택하기는 하단(BOFU)입니다."
@@ -13110,8 +13119,8 @@
     },
     "firstMoves": {
       "label": "먼저 할 일",
-      "passLine": "{count}개 중 #{rank}위 · <b>{gap}점</b> 남음",
-      "topLine": "{count}개 중 #1위 · 가장 가까운 경쟁사 {competitor}, {gap}점 뒤",
+      "passLine": "{count}개 중 #{rank}위, {you}/100 · {them}까지 <b>{gap} 더</b>",
+      "topLine": "{count}개 중 #1위 · 가장 가까운 경쟁사 {competitor}은(는) {gap} 뒤",
       "since": "{period, select, day {어제 대비} week {지난주 대비} month {지난달 대비} other {이전 기간 대비}}",
       "title": "이것부터 하세요",
       "source": "{period, select, day {오늘의 답변 기준} other {이 기간의 답변 기준}}",
@@ -13350,7 +13359,7 @@
       },
       "sentiment": {
         "title": "순 감성",
-        "body": "브랜드를 언급한 답변 중 긍정 비율에서 부정 비율을 뺀 값(포인트)입니다. 사이트만 인용한 답변은 항상 중립이므로 집계에 포함되지 않습니다. 감성은 가시성과 함께 표시되지만 점수에는 반영되지 않습니다.",
+        "body": "브랜드를 언급한 답변 중 긍정 비율에서 부정 비율을 뺀 값으로, −100에서 100 사이입니다. 사이트만 인용한 답변은 항상 중립이므로 집계에 포함되지 않습니다. 감성은 가시성과 함께 표시되지만 점수에는 반영되지 않습니다.",
         "formula": "순 감성 = 긍정 답변 % − 부정 답변 % (언급 페이지와 동일하게 브랜드를 언급한 답변 기준)"
       },
       "position": {
@@ -13436,10 +13445,9 @@
         "cur": "현재",
         "change": "변화"
       },
-      "pts": "점",
-      "signedPts": "{value}점",
-      "contributionPts": "{value}점 {direction, select, down {하락} other {상승}}",
-      "contributionMentions": "멘션 {count, plural, other {#개}} {direction, select, down {감소} other {증가}}"
+      "contributionPts": "{direction, select, down {{value} 깎음} other {{value} 더함}}",
+      "contributionMentions": "멘션 {count, plural, other {#개}} {direction, select, down {감소} other {증가}}",
+      "outOf100": "/100"
     },
     "page": {
       "noDataTitle": "아직 트래킹 데이터가 없습니다",

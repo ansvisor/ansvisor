@@ -89,6 +89,16 @@
       "lastDays": "{days, plural, one {son gün} other {son # gün}}",
       "all": "tüm izlenen geçmiş",
       "custom": "seçilen aralık"
+    },
+    "change": {
+      "from": "{direction, select, up {{value} değerinden yükseldi} other {{value} değerinden düştü}}",
+      "arrow": "{direction, select, up {↑ {value} değerinden} other {↓ {value} değerinden}}",
+      "more": "{value} daha fazla",
+      "fewer": "{value} daha az",
+      "same": "yaklaşık aynı",
+      "outOf100": "/100",
+      "namedIn": "{kind, select, oneIn {Her {n} AI yanıtından 1'inde adınız geçiyor.} other {AI yanıtlarının {share} kadarında adınız geçiyor.}}",
+      "was": "önceki: {value}"
     }
   },
   "marketPicker": {
@@ -12656,7 +12666,6 @@
       "coverage": "Kapsama",
       "coverageTip": "En az bir kez yer aldığınız yanıtlanmış prompt'ların oranı.",
       "coverageSub": "{active} prompt arasından {visible} tanesi",
-      "pointsChange": "{value} puan",
       "shareOfVoice": "Ses payı",
       "shareOfVoiceTip": "Bahsedilme sayınızın, takip edilen tüm markaların bahsedilme sayısına bölünmesiyle elde edilir.",
       "shareOfVoiceSub": "marka bahsedilmeleri içinde",
@@ -12678,17 +12687,17 @@
       "seeAnswersLabel": "{metric}: arkasındaki yanıtları gör",
       "openActions": "{count, plural, one {# açık aksiyon} other {# açık aksiyon}}",
       "openActionsView": "Gör",
-      "openActionsLabel": "{metric}: {count, plural, one {# açık aksiyonu gör} other {# açık aksiyonu gör}}"
+      "openActionsLabel": "{metric}: {count, plural, one {# açık aksiyonu gör} other {# açık aksiyonu gör}}",
+      "countTip": "Önceki dönemde {previous}, şimdi {current} ({percent})."
     },
     "summary": {
       "label": "Özet",
-      "visibility": "görünürlük",
+      "visibility": "Görünürlük",
       "lowSample": "{count, plural, one {(düşük örneklem · # yanıt)} other {(düşük örneklem · # yanıt)}}",
       "rank": "#{rank}",
       "ofCount": "/ {count}",
-      "pts": "{value} puan",
-      "behind": "{name} gerisinde",
-      "ahead": "{name} önünde",
+      "behind": "{name} markasının {gap} gerisinde",
+      "ahead": "{name} markasının {gap} önünde",
       "tied": "{name} ile eşit",
       "upMost": "En çok kazandığınız yer:",
       "downMost": "En çok kaybettiğiniz yer:",
@@ -12702,7 +12711,9 @@
       "staleNoRun": "O günden beri çalıştırma olmadığı için değişim gösterilmiyor.",
       "firstMeasurement": "İlk ölçüm",
       "trendFromDay3": "trend 3. günden itibaren",
-      "firstDaysHint": "Değişimler ve trend çizgisi takibin üçüncü gününden itibaren görünür."
+      "firstDaysHint": "Değişimler ve trend çizgisi takibin üçüncü gününden itibaren görünür.",
+      "score": "{value}/100",
+      "platformScore": "{value}/100"
     },
     "thisMonth": {
       "title": "Ansvisor bu ay sizin için",
@@ -12844,7 +12855,6 @@
       "vsPrevious": "önceki döneme göre",
       "leadsOn": "Önde olduğu",
       "leadsOnTip": "Yanıtların bu markayı aralıkta diğer tüm takip edilen markalardan daha sık andığı promptlar. Beraberlikte kimse önde sayılmaz.",
-      "points": "{value} puan",
       "prompts": "{count, plural, one {# prompt} other {# prompt}}",
       "nextStep": "{rival} en çok promptta önde: {count, plural, one {# prompt} other {# prompt}}. Payınızın büyüyebileceği yanıtlar bunlar."
     },
@@ -12859,16 +12869,16 @@
       "moreLabel": "{count, plural, one {# marka daha göster} other {# marka daha göster}}",
       "showAll": "Tümünü göster ({count})",
       "showLess": "Daha az göster",
-      "gapTo": "#{rank}. sırayı geçmeye {gap} puan",
+      "gapTo": "#{rank}. sırayı geçmek için {gap} daha",
       "tiedWith": "#{rank}. sıra ile eşit",
       "lever": "kaldıraç: {platform}"
     },
     "whyChanged": {
-      "title": "Size puan kazandıran ve kaybettirenler",
+      "title": "Skorunuzu ne değiştirdi",
       "rowLowSample": "Düşük örneklem",
       "fullBreakdown": "Tam döküm",
-      "gains": "Puan kazandıranlar",
-      "drops": "Puan kaybettirenler",
+      "gains": "Skorunuzu yükseltenler",
+      "drops": "Skorunuzu düşürenler",
       "kind": {
         "platform": "Platform",
         "topic": "Konu",
@@ -12879,7 +12889,7 @@
       "range": "{prev} → {cur}",
       "open": "Ayrıntılarda {name} öğesini aç",
       "lowSample": "Değişikliği açıklamak için karşılaştırılan yanıt sayısı çok az: Bu dönemde {cur}, öncekinde {prev}.",
-      "steady": "Puanınızı korudunuz: hiçbir şey onu 0,1 puan veya daha fazla oynatmadı.",
+      "steady": "Skorunuzu korudunuz: hiçbir şey onu 0,1 veya daha fazla oynatmadı.",
       "newExcluded": "{count, plural, one {# yeni prompt} other {# yeni prompt}}{hasDate, select, yes { · {date}} other {}} · kendi referans değeri, dahil edilmedi",
       "newIncluded": "{count, plural, one {# yeni prompt} other {# yeni prompt}}{hasDate, select, yes { · {date}} other {}} · değişikliğe dahil edildi"
     },
@@ -12969,14 +12979,14 @@
         "3d": "son 3 gün",
         "7d": "son 7 gün"
       },
-      "rose": "{platform} üzerinde {metric} {change} puan arttı",
-      "fell": "{platform} üzerinde {metric} {change} puan düştü",
+      "rose": "{platform}: {metric} {current}, {baseline} değerinden yükseldi",
+      "fell": "{platform}: {metric} {current}, {baseline} değerinden düştü",
       "positionWorse": "{platform} üzerinde ortalama sıra {change} kötüleşti",
       "positionBetter": "{platform} üzerinde ortalama sıra {change} iyileşti",
-      "rivalUp": "{name}, {platform} üzerinde {change} puan kazandı",
-      "rivalDown": "{name}, {platform} üzerinde {change} puan kaybetti",
-      "detail": "{window}: {current}, önceki 28 gün: {baseline} · {answers} yanıt",
-      "rivalDetail": "{metric}: {window} içinde {current}, öncesinde {baseline} · {answers} yanıt",
+      "rivalUp": "{platform} üzerinde {name}: {metric} {current}, {baseline} değerinden yükseldi",
+      "rivalDown": "{platform} üzerinde {name}: {metric} {current}, {baseline} değerinden düştü",
+      "detail": "{window}, önceki 28 güne göre · {answers} yanıt",
+      "rivalDetail": "{window}, önceki 28 güne göre · {answers} yanıt",
       "answers": "Yanıtları gör",
       "compare": "Karşılaştır",
       "close": "Bu değişimi bir hafta gizle",
@@ -13004,7 +13014,6 @@
       "chartInfoLabel": "Eğri neyi gösteriyor",
       "chartInfo": "Her nokta bir günün 0–100 arası AI Görünürlük Puanıdır: o gün takip edilen AI yanıtlarının markanızı ne kadar andığı, sayfalarınızı ne kadar kaynak gösterdiği ve sizi ne kadar önce saydığı. Sol eksen puandır; uçlardaki değerler ilk ve son gündür. Turuncu noktalar Action Center işlerini tamamladığınız günlerdir: üzerine gelince iş görünür.",
       "today": "Bugün",
-      "points": "{change} puan",
       "scoreInfoLabel": "Değişim nasıl ölçülür",
       "scoreInfo": "Üstü çizili: dönemde yanıt olan ilk {days, plural, one {günün} other {# günün}} ortalaması. Büyük sayı: son {days, plural, one {günün} other {# günün}} ortalaması. Günlerin ortalamasını almak, tek bir günün yanıtlarının değişimi belirlemesini önler. Eğrideki işaretler tamamlanan Action Center işleridir.",
       "noScore": "Bu dönemde karşılaştırmak için henüz yeterli yanıt yok.",
@@ -13049,14 +13058,15 @@
         "rank": "Rakipler arasında sıra: {ranks} ({count} marka)",
         "visits": "AI'dan sitemize gelen ziyaret: {visits}",
         "visitsCompare": "AI'dan sitemize gelen ziyaret: son {days} günde {current}, ilk {days} günde {baseline}"
-      }
+      },
+      "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
       "title": "İlk ölçüm · rakiplerle yan yana",
       "subtitle": "İlk takip yanıtlarından görünürlük puanı",
       "rank": "#{rank} / {count}",
-      "behind": "{name} gerisinde {value} puan",
-      "ahead": "{name} önünde {value} puan",
+      "behind": "{name} {value} daha yüksek skor alıyor",
+      "ahead": "{name} markasından {value} daha yüksek skor alıyorsunuz",
       "tied": "{name} ile eşit",
       "you": "Siz",
       "barsLabel": "Markaya göre görünürlük puanı",
@@ -13099,14 +13109,13 @@
       "filter": "Huni aşaması",
       "you": "Siz",
       "lead": "Öndesiniz",
-      "behind": "{gap} puan geride",
+      "behind": "Geride",
       "lowSample": "Düşük örneklem",
       "none": "Marka bahsedilmedi",
       "aCompetitor": "Bir rakip",
-      "chooseBehind": "Satın almaya en yakın aşama olan Seç'te {leader} markasının {gap} puan gerisindesiniz.",
+      "chooseBehind": "Satın almaya en yakın aşama olan Seç'te yanıtlardaki pay {leader} için {them}, sizin için {you}.",
       "chooseLead": "Satın almaya en yakın aşama olan Seç'te öndesiniz.",
-      "change": "{value} puan",
-      "changeNote": "Payınızın yanında: önceki döneme göre puan olarak değişimi.",
+      "changeNote": "Payınızın yanında: önceki dönemdeki değeri.",
       "unstaged": "{count, plural, one {Yanıt alan # prompt henüz bir aşamada değil: niyeti henüz okunmadı.} other {Yanıt alan # prompt henüz bir aşamada değil: niyetleri henüz okunmadı.}}",
       "howTitle": "Aşamalar nasıl atanıyor?",
       "how": "Her prompt niyetine göre bir aşamaya düşer. Öğren; nasıl yapılır, nedir ve sorun çözme sorularını içerir. Karşılaştır; karşılaştırmaları ve X mi Y mi sorularını içerir. Seç; en iyisi hangisi ve öneri sorularını içerir. Öğren hunin üst aşaması (TOFU), Karşılaştır orta aşaması (MOFU), Seç ise alt aşamasıdır (BOFU)."
@@ -13127,8 +13136,8 @@
     },
     "firstMoves": {
       "label": "Önce ne yapmalı",
-      "passLine": "{count} marka içinde #{rank} sıradasınız · <b>{gap} puan</b> kaldı",
-      "topLine": "{count} marka içinde #1 sıradasınız · en yakın rakip {competitor}, {gap} puan geride",
+      "passLine": "{count} marka içinde {you}/100 ile #{rank} sıradasınız · {them} değerine ulaşmak için <b>{gap} daha</b>",
+      "topLine": "{count} marka içinde #1 sıradasınız · en yakın rakip {competitor}, {gap} geride",
       "since": "{period, select, day {Dünden bu yana} week {Geçen haftadan bu yana} month {Geçen aydan bu yana} other {Önceki döneme göre}}",
       "title": "Önce bunları yapın",
       "source": "{period, select, day {Bugünkü yanıtlardan} other {Bu dönemin yanıtlarından}}",
@@ -13367,7 +13376,7 @@
       },
       "sentiment": {
         "title": "Net duygu",
-        "body": "Sizi adıyla anan yanıtlar arasında olumlu yanıtların payı eksi olumsuz yanıtların payı, puan cinsinden. Yalnızca sitenize atıf yapan yanıtlar sayılmaz; çünkü bunlar her zaman nötrdür. Duygu, Görünürlük ile birlikte gösterilir ancak puanın bir parçası değildir.",
+        "body": "Sizi adıyla anan yanıtlar arasında olumlu yanıtların payı eksi olumsuz yanıtların payı, −100 ile 100 arasında. Yalnızca sitenize atıf yapan yanıtlar sayılmaz; çünkü bunlar her zaman nötrdür. Duygu, Görünürlük ile birlikte gösterilir ancak skorun bir parçası değildir.",
         "formula": "Net duygu = olumlu yanıt % − olumsuz yanıt % (sizi anan yanıtlar içinde, Bahsedilmeler sayfasındaki gibi)"
       },
       "position": {
@@ -13453,10 +13462,9 @@
         "cur": "Mevcut",
         "change": "Değişim"
       },
-      "pts": "puan",
-      "signedPts": "{value} puan",
-      "contributionPts": "{value} puan {direction, select, down {düştü} other {arttı}}",
-      "contributionMentions": "{count, plural, one {# bahsedilme} other {# bahsedilme}} {direction, select, down {kaybedildi} other {kazanıldı}}"
+      "contributionPts": "{direction, select, down {{value} düşürdü} other {{value} ekledi}}",
+      "contributionMentions": "{count, plural, one {# bahsedilme} other {# bahsedilme}} {direction, select, down {kaybedildi} other {kazanıldı}}",
+      "outOf100": "/100"
     },
     "page": {
       "noDataTitle": "Henüz takip verisi yok",
