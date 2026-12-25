@@ -257,6 +257,11 @@ const OPEN_ROUTES: Record<string, string> = {
   // The free agent readiness page (#3833): no one is signed in, and no
   // workspace is known. Its own limits hold (readiness_claim, 00707).
   'public/agent-readiness:POST': 'a free check of a public site, before any account',
+  // The demo MCP server (#3840): made-up sample data from a file, no one signed
+  // in and no workspace. public-demo/mcp/safety.test.ts keeps the database out.
+  'public/demo-mcp:POST':
+    'reads only: the sample brand, from a file; no workspace, nothing written',
+  'public/demo-mcp:DELETE': 'answers 405: the demo keeps no session to end',
   'stripe/add-card:POST': 'billing: starting the plan from a trial without a card',
   'stripe/agency:POST': 'billing: buying an agency plan',
   'stripe/checkout:POST': 'billing: choosing a plan',
