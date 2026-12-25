@@ -67,6 +67,10 @@ const SERVER_ONLY = [
   // A Content draft's client approval links (00606): the web's server reads them by
   // their token's hash, or after the member's own draft read and brand access.
   'content_share_links',
+  // Bulk FAQs (00709): read and changed through the API, which checks the brand.
+  'faq_items',
+  'faq_pages',
+  'faq_sets',
   // The brands whose Topics and Perception reads use the summed rollups (00536).
   'fast_rollups_ready',
   'insights_rollup_rebuilds',

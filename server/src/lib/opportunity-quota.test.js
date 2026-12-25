@@ -44,9 +44,10 @@ function org(plan, endsAt = '2026-11-12T00:00:00.000Z') {
     });
 }
 
-function used(opportunities, briefs = 0) {
+function used(opportunities, briefs = 0, faqPages = 0) {
   tables.opportunity_usage = () => chain({ count: opportunities });
   tables.brief_usage = () => chain({ count: briefs });
+  tables.faq_page_usage = () => chain({ count: faqPages });
 }
 
 beforeEach(() => {
@@ -100,12 +101,12 @@ describe('claimOpportunitySlots', () => {
 });
 
 describe('getContentUsage', () => {
-  it('reports both counters and the period they renew with', async () => {
+  it('reports every counter and the period they renew with', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-10-20T00:00:00.000Z'));
     try {
       org('growth');
-      used(32, 5);
+      used(32, 5, 3);
       expect(await getContentUsage('o1')).toEqual({
         plan: 'growth',
         planName: expect.any(String),
@@ -113,6 +114,7 @@ describe('getContentUsage', () => {
         periodEnd: '2026-11-12T00:00:00.000Z',
         opportunities: { used: 32, limit: 50, remaining: 18, perRequest: 5 },
         briefs: { used: 5, limit: 50, remaining: 45 },
+        faqPages: { used: 3, limit: 50, remaining: 47 },
       });
     } finally {
       vi.useRealTimers();
