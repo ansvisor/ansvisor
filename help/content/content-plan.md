@@ -4,14 +4,14 @@ route: /dashboard/content/plan
 keywords: [content plan, priority list, priority score, create optimize protect, losing ground, board view, draft status, shopping opportunities tab, filters, preview]
 synonyms: [what to write next, content roadmap, content priorities, editorial plan, kanban]
 plan: all
-updated: 2026-12-11
-last_checked: 2026-12-11
+updated: 2026-12-26
+last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/content-editor.mdx]
 ---
-The **Content plan**, the **Plan** tab of **Content** in the sidebar, ranks what to create, optimize or protect next. The page keeps its line under the **Content** title. It covers the last 7, 30 or 90 days: pick **7**, **30** or **90 days** at the right of Content's tabs, beside **New content**.
+The **Content plan**, the **Plan** tab of **Content** in the sidebar, ranks what to create, optimize or protect next. The page keeps its line under the **Content** title. It covers the last 7, 30 or 90 days: pick **7**, **30** or **90 days** at the top right of the list's white card.
 
 ## Filter by what to do
 
@@ -22,7 +22,7 @@ At the top of the list's white card, under **Priority list** and the **List | Bo
 - **Protect**: your top pages, cited at least five times in the period and not losing ground, up to five, and opportunities to defend a page.
 - **Priority**: rows your team marked as a priority.
 
-Click one to filter the list to it, and click it again to clear the filter. The rows scroll inside the card, so the tabs, the switch and these filters stay in view as you go down the list.
+Click one to filter the list to it, and click it again to clear the filter. The rows scroll inside the card, so the tabs, the switch, the days and these filters stay in view as you go down the list.
 
 ## When a page is losing ground
 
