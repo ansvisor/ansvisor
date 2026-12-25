@@ -287,8 +287,7 @@ function TrendCard({ snapshot, period }: Pick<DemoViewProps, 'snapshot' | 'perio
 
 /*
  * The sample brand's own words (prompts, topics, page titles, a brief) stay as
- * written, in English. <bdi> keeps their punctuation in place in a
- * right-to-left language.
+ * written, in English. <bdi> keeps their punctuation in place in Arabic.
  */
 
 /* ─── Prompts ───────────────────────────────────────────────────────────── */
