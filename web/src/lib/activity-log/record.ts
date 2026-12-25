@@ -181,7 +181,8 @@ export async function sessionActorId(supabase: {
  * the client as it loads, which a test of an action that logs needn't do.
  */
 let adminClient: Promise<typeof import('@/lib/supabase/admin').supabaseAdmin> | null = null;
-const admin = () => (adminClient ??= import('@/lib/supabase/admin').then((m) => m.supabaseAdmin));
+export const admin = () =>
+  (adminClient ??= import('@/lib/supabase/admin').then((m) => m.supabaseAdmin));
 
 /**
  * Logs one change. Answers whether its row was written; never throws.

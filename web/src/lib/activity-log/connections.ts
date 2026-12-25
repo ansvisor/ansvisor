@@ -1,6 +1,5 @@
-import { supabaseAdmin } from '@/lib/supabase/admin';
 import { knownAppName } from '@/lib/mcp-oauth/known-apps';
-import { detailText, recordActivity } from './record';
+import { admin, detailText, recordActivity } from './record';
 
 /**
  * API keys, apps connected through MCP and webhooks in the workspace's
@@ -15,7 +14,7 @@ export async function logApiKey(
   key: { id: string; name: string | null; userId: string },
 ): Promise<void> {
   try {
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await (await admin())
       .from('profiles')
       .select('organization_id')
       .eq('id', key.userId)
@@ -47,7 +46,7 @@ export async function logMcpConnection(
   change: { connected: true } | { connected: false; ended: McpEnd },
 ): Promise<void> {
   try {
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await (await admin())
       .from('oauth_grants')
       .select('id, user_id, organization_id, client_name, redirect_host, scopes')
       .eq('id', grantId)
@@ -102,7 +101,7 @@ export async function logWebhookSaved(webhook: {
   added: boolean;
 }): Promise<void> {
   try {
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await (await admin())
       .from('brands')
       .select('organization_id')
       .eq('id', webhook.brandId)

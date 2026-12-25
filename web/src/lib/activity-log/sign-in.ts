@@ -1,6 +1,6 @@
 import { after } from 'next/server';
 import { sessionClaims } from '@/lib/mfa/gate';
-import { recordActivity } from './record';
+import { admin, recordActivity } from './record';
 
 /**
  * Sign-ins in the workspace's activity log (#3891). Signing in happens
@@ -60,10 +60,22 @@ export function signInOf(token: string | null | undefined, now = Date.now()): Si
   };
 }
 
+/** The session's access token from its cookie, or null when it can't be read: never throws. */
+export async function sessionToken(supabase: {
+  auth: {
+    getSession: () => Promise<{ data: { session: { access_token: string } | null } }>;
+  };
+}): Promise<string | null> {
+  try {
+    return (await supabase.auth.getSession()).data.session?.access_token ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Whether the session's sign-in is in the log. */
 async function isLogged(organizationId: string, userId: string, sessionId: string) {
-  const { supabaseAdmin } = await import('@/lib/supabase/admin');
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await (await admin())
     .from('workspace_activity_log')
     .select('id')
     .eq('organization_id', organizationId)

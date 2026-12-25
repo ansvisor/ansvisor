@@ -34,7 +34,8 @@ vi.mock('@/lib/supabase/admin', () => ({
   },
 }));
 
-const { SIGN_IN_LOGGED_WITHIN_MS, logSignInOnce, signInOf } = await import('./sign-in');
+const { SIGN_IN_LOGGED_WITHIN_MS, logSignInOnce, sessionToken, signInOf } =
+  await import('./sign-in');
 
 const ORG = '11111111-1111-4111-8111-111111111111';
 const USER = '33333333-3333-4333-8333-333333333333';
@@ -98,6 +99,21 @@ describe('signInOf', () => {
     for (const bad of [null, '', 'x', token({}), token({ session_id: SESSION, amr: [] })]) {
       expect(signInOf(bad)).toBeNull();
     }
+  });
+});
+
+describe('sessionToken', () => {
+  it('reads the cookie’s token, and is null rather than an error', async () => {
+    const auth = (getSession: () => Promise<{ data: { session: null } }>) => ({
+      auth: { getSession },
+    });
+    expect(
+      await sessionToken({
+        auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) },
+      }),
+    ).toBe('x');
+    expect(await sessionToken(auth(async () => ({ data: { session: null } })))).toBeNull();
+    expect(await sessionToken(auth(() => Promise.reject(new Error('no'))))).toBeNull();
   });
 });
 

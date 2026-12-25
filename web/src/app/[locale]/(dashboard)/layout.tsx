@@ -46,7 +46,7 @@ import { ConnectAiAppsDialog } from '@/components/connect-ai-apps/connect-ai-app
 import { getBrands } from '@/lib/actions/brand';
 import { menuOfProfile, menuSectionsFor, readRoleHidden } from '@/lib/menu-access';
 import { getPlan, hasFeature, isCloud, toPlanId } from '@/config/plans';
-import { logSignInOnce } from '@/lib/activity-log/sign-in';
+import { logSignInOnce, sessionToken } from '@/lib/activity-log/sign-in';
 import { evaluateSubscriptionAccess } from '@/lib/billing/subscription-access';
 import {
   isSetupDeferred,
@@ -186,12 +186,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect('/sign-in?error=sso_required');
   }
   // The session's sign-in in the activity log, once, after the page is sent.
-  // Unread, the page goes on without it.
-  const session = await supabase.auth.getSession().catch(() => null);
   logSignInOnce({
     organizationId: profile.organization_id,
     userId: user.id,
-    accessToken: session?.data.session?.access_token,
+    accessToken: await sessionToken(supabase),
   });
   // Onboarding not finished goes back to it, unless setup is put off, or,
   // on the cloud, the plan lapsed after a subscription (a trial canceled or a
