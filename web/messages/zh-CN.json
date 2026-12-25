@@ -880,7 +880,14 @@
       "description": "来自您目前使用的工具。保存前您可以检查所有内容。",
       "upload": "上传",
       "noTopic": "已导入",
-      "added": "已添加到设置:{prompts, plural, other {#}} 个 Prompt,{competitors, plural, other {#}} 个竞争对手。"
+      "added": "已添加到设置:{prompts, plural, other {#}} 个 Prompt,{competitors, plural, other {#}} 个竞争对手。",
+      "fromTool": "从 {tool} 迁移过来?",
+      "brandFirst": "<b>先设置您的品牌,</b>再导入 {tool} 中的 Prompt。",
+      "stepTitle": "导入您在 {tool} 中的 Prompt",
+      "stepIntro": "上传您从原工具导出的 CSV 或 Excel 文件。您可以在后续步骤中检查所有内容。",
+      "skip": "跳过",
+      "notSaved": "在您继续之前不会保存任何内容",
+      "fromFile": "来自您文件的 <b>{count}</b> 个 Prompt"
     }
   },
   "planOffer": {
@@ -13113,7 +13120,8 @@
       "metric": {
         "visibility": "可见度",
         "shareOfVoice": "声量份额",
-        "position": "排名"
+        "position": "排名",
+        "chosenFirst": "首选"
       },
       "about": {
         "visibility": "每个品牌出现在已回答 Prompt 中的比例，包括总体及各 AI 平台。",
@@ -13128,6 +13136,27 @@
       "behind": "落后 {places} 位",
       "you": "您",
       "platformsNote": "{count, plural, other {# 个 AI 平台}} · 显示不下时可横向滚动"
+    },
+    "chosenFirst": {
+      "loading": "正在加载首选",
+      "loadFailed": "无法加载首选",
+      "empty": "还没有“选择”阶段的提示词",
+      "emptyTopic": "此主题中没有“选择”阶段的提示词",
+      "emptyBody": "添加询问最佳选择和求推荐的提示词，看看 AI 首先提及谁。",
+      "add": "添加",
+      "base": "{prompts, plural, other {# 个“选择”提示词}} · {answers, plural, other {# 条 AI 回答}}",
+      "tip": "在对您“选择”阶段提示词的所有 AI 回答中，先于其他任何受跟踪品牌提及该品牌的比例。“首先提及”只统计所有提示词中已经提及您的回答。“首选”还会统计没有提及您的回答。",
+      "lowSample": "{count, plural, other {样本量较小 · # 条回答}}",
+      "lowSampleBody": "达到 {count} 条回答后才显示比例。请选择更长的日期范围。",
+      "lowSampleShort": "样本量较小",
+      "none": "{share} 的回答没有把这些品牌中的任何一个放在首位。",
+      "behind": "竞争对手排在首位的提示词",
+      "behindCount": "{total, number} 个提示词中的 {count, number} 个",
+      "ofAnswers": "<b>{count}</b> / {total}",
+      "you": "您 <b>{count}</b>",
+      "showAll": "显示全部 {count} 项",
+      "showTop": "显示前 {count} 项",
+      "showLess": "收起"
     },
     "sovCard": {
       "title": "AI 声量份额",
@@ -13690,6 +13719,11 @@
         "title": "首先提及",
         "body": "在提及您的 AI 回答中，您是第一个被提及品牌的比例。",
         "formula": "首先提及 = 首先提及您的回答 ÷ 给出您排名的回答 × 100"
+      },
+      "chosenFirst": {
+        "title": "首选",
+        "body": "在对您“选择”阶段提示词的所有 AI 回答中，您先于其他任何受跟踪品牌被提及的比例。与“首先提及”不同，没有提及您的回答也计算在内。",
+        "formula": "首选 = 首先提及您的“选择”回答 ÷ 所有“选择”回答 × 100"
       },
       "citationShare": {
         "title": "引用份额",
@@ -22930,6 +22964,49 @@
         }
       }
     },
+    "feedCountries": {
+      "title": "产品的销售国家/地区",
+      "aboutLabel": "关于产品的国家/地区",
+      "about": "读取自 Feed 的 target_countries 列。我们绝不会根据货币、语言或域名猜测国家/地区。这不会改变您的就绪度得分。",
+      "countriesLabel": "Feed 中的国家/地区",
+      "moreCountries": "{count, plural, other {另外 # 个国家/地区}}",
+      "capped": "已检查目录中的{count, plural, other {前 # 个产品}}。",
+      "lead": {
+        "none": "尚未读取任何 Feed 来检查国家/地区。",
+        "allMissing": "您的 Feed 中{count, plural, other {# 个产品}}都没有注明国家/地区。",
+        "ok": "{count, plural, other {# 个产品}}的国家/地区全部正确。",
+        "some": "{total, plural, other {# 个产品}}中有 {ok} 个的国家/地区正确，{left} 个需要查看。"
+      },
+      "usOnly": "OpenAI 的标准 Feed 上传目前仅面向美国。对于其他国家/地区，您需要先获得 OpenAI 的批准。",
+      "examples": "示例",
+      "more": "{count, plural, other {另外 # 个产品}}",
+      "products": "{count, plural, other {# 个产品}}",
+      "missing": {
+        "title": "缺少国家/地区 · {count, plural, other {# 个产品}}",
+        "fix": "请在 Feed 中为这些产品添加 <field></field>，例如 <example></example>。这是 OpenAI 的必填字段。",
+        "none": "无国家/地区"
+      },
+      "invalid": {
+        "title": "国家/地区代码错误 · {count, plural, other {# 个产品}}",
+        "fix": "请使用两个大写字母的国家/地区代码。能够确定时，旁边会显示正确的代码。",
+        "unknown": "不是国家/地区代码",
+        "more": "{count, plural, other {另外 # 个代码}}"
+      },
+      "mismatched": {
+        "title": "货币与国家/地区不符 · {count, plural, other {# 个产品}}",
+        "fix": "这可能没有问题，但请核对：有些商店会使用其他货币销售。"
+      },
+      "unread": {
+        "title": "尚未检查 · {count, plural, other {# 个产品}}",
+        "detail": "Feed 会在下次读取时检查，每天都会读取。对于文件，请重新上传以进行检查。"
+      },
+      "notGiven": {
+        "title": "未检查 · {count, plural, other {# 个产品}}",
+        "detail": "这些产品来自商店或 Google Merchant Center，它们不会告诉我们国家/地区。如果您向 OpenAI 发送 Feed，请连接它以进行检查。"
+      },
+      "update": "更新",
+      "connect": "连接"
+    },
     "plan": {
       "types": {
         "optimize_page": "优化页面",
@@ -30427,6 +30504,174 @@
       "promise": {
         "title": "允许不等于保证",
         "text": "允许后，机器人可以读取你的页面。AI 回答是否使用这些页面，由 AI 决定。"
+      }
+    }
+  },
+  "feedChecker": {
+    "title": "您的产品 Feed 为 AI 购物做好准备了吗？",
+    "metaDescription": "将您的产品 Feed 与 ChatGPT 购物的要求进行对照：必填字段、国家/地区、价格和链接。免费，无需账号，文件始终留在您的电脑上。",
+    "subtitle": "放入文件，查看缺少哪些 ChatGPT 要求的信息。免费，无需账号。",
+    "private": "您的文件不会离开您的电脑。检查在浏览器中完成。",
+    "drop": {
+      "title": "将 Feed 文件拖放到此处",
+      "formats": "CSV、TSV、Google XML 或 JSONL",
+      "choose": "选择文件",
+      "sample": "试用示例"
+    },
+    "what": {
+      "title": "检查内容",
+      "required": {
+        "title": "必填字段",
+        "text": "名称、描述、品牌、卖家、图片、价格、库存和网址。"
+      },
+      "countries": {
+        "title": "国家/地区和货币",
+        "text": "缺少或错误的国家/地区代码，以及该国家/地区不使用的货币。"
+      },
+      "ids": {
+        "title": "ID 和链接",
+        "text": "重复的产品 ID 和无效网址。"
+      }
+    },
+    "schema": "按照 <link>OpenAI 的产品 Feed 架构</link>检查，上次对照日期：{date}。本页面不属于 OpenAI。",
+    "reading": {
+      "title": "正在读取 <file>{name}</file>",
+      "label": "文件读取进度",
+      "stop": "停止"
+    },
+    "read": "{count, plural, other {已读取 # 个产品}}",
+    "products": "{count, plural, other {# 个产品}}",
+    "more": "{count, plural, other {另外 # 个产品}}",
+    "another": "其他文件",
+    "download": "下载",
+    "examples": "示例",
+    "notGiven": "未提供",
+    "allGood": "每个产品都包含 OpenAI 架构要求的信息，且格式正确。",
+    "listed": "下载的列表包含每个问题的{count, plural, other {前 # 个产品}}。",
+    "cta": {
+      "title": "每天检查您的 Feed",
+      "text": "还可以查看 AI 推荐了您的哪些产品，以及在哪些地方选择了竞争对手的产品。"
+    },
+    "first": {
+      "missing": "请先添加 <code>{field}</code>",
+      "rename": "请先修改列名",
+      "format": "请先保存为 OpenAI 接受的格式",
+      "products": "部分产品需要修正",
+      "check": "请核对几处货币",
+      "ok": "没有需要修正的内容"
+    },
+    "counts": {
+      "file": "{count, plural, other {项涉及整个文件的修正}}",
+      "products": "{count, plural, other {个产品的信息缺失或有误}}",
+      "check": "{count, plural, other {个产品的货币需要核对}}"
+    },
+    "scope": {
+      "file": "整个文件",
+      "products": "部分产品",
+      "check": "请核对，可能没有问题"
+    },
+    "row": {
+      "csv": "第 {row} 行",
+      "jsonl": "第 {row} 行",
+      "xml": "第 {row} 项"
+    },
+    "list": {
+      "row": "行",
+      "id": "ID",
+      "title": "产品",
+      "problem": "问题",
+      "found": "文件中的内容",
+      "right": "正确写法"
+    },
+    "problems": {
+      "missing": {
+        "title": "缺少 <code>{field}</code>"
+      },
+      "rename": {
+        "title": "{count, plural, other {# 个字段的名称与 OpenAI 不同}}",
+        "fix": "我们仍然读取了内容。请为 OpenAI 修改名称。"
+      },
+      "format": {
+        "title": "XML 不在 OpenAI 架构列出的格式中",
+        "fix": "请为 OpenAI 将 Feed 保存为 CSV、TSV 或 JSONL。我们仍然进行了检查。"
+      },
+      "unreadable": {
+        "title": "无法读取的行",
+        "fix": "每行必须是一个有效 JSON 格式的产品。"
+      },
+      "repeatedId": {
+        "title": "ID 重复使用",
+        "fix": "请为每个产品和每个款式使用单独的 ID。"
+      },
+      "address": {
+        "title": "<code>{field}</code> 中的网址无效",
+        "fix": "请填写以 <code>https://</code> 开头的完整网址。"
+      },
+      "noCurrency": {
+        "title": "价格没有货币",
+        "fix": "请添加货币代码，例如 <code>18.90 USD</code>。"
+      },
+      "price": {
+        "title": "价格写法不同",
+        "fix": "请写成 <code>1299.00 USD</code> 的形式：大于零，用点表示小数，不用千位分隔符。"
+      },
+      "availability": {
+        "title": "未知的库存状态",
+        "fix": "请使用以下值之一：<code>in_stock</code>, <code>out_of_stock</code>, <code>pre_order</code>, <code>backorder</code>, <code>unknown</code>。"
+      },
+      "country": {
+        "title": "国家/地区代码错误",
+        "fix": "请使用两个大写字母的代码。能够确定时，旁边会显示正确的代码。"
+      },
+      "currency": {
+        "title": "货币与国家/地区不符",
+        "fix": "有些商店会使用其他货币销售。"
+      }
+    },
+    "fields": {
+      "item_id": "每个产品单独的 ID。",
+      "title": "产品名称。",
+      "url": "产品页面的网址。",
+      "price": "带货币的价格，例如 <code>18.90 USD</code>。",
+      "availability": "以下值之一：<code>in_stock</code>, <code>out_of_stock</code>, <code>pre_order</code>, <code>backorder</code>, <code>unknown</code>。",
+      "image_url": "产品主图的网址。",
+      "description": "第一句话就说明产品是什么的纯文本。",
+      "brand": "产品的品牌。",
+      "seller_name": "您的商店名称，每行都要填写。",
+      "target_countries": "销售的国家/地区，例如 <code>[\"US\"]</code>。"
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> 中没有产品",
+        "fix": "请选择包含标题行和至少一个产品的文件。"
+      },
+      "excel": {
+        "title": "<file>{name}</file> 是 Excel 或电子表格文件",
+        "fix": "请另存为 CSV (UTF-8) 后重新放入。"
+      },
+      "compressed": {
+        "title": "<file>{name}</file> 是压缩文件",
+        "fix": "请解压后放入其中的文件。"
+      },
+      "encoding": {
+        "title": "<file>{name}</file> 不是 UTF-8 编码",
+        "fix": "OpenAI 要求使用 UTF-8。请以该编码重新保存文件。"
+      },
+      "jsonArray": {
+        "title": "<file>{name}</file> 是一个 JSON 列表",
+        "fix": "请去掉外层列表，每行放一个产品 (JSONL)。"
+      },
+      "notFeed": {
+        "title": "<file>{name}</file> 不是产品 Feed",
+        "fix": "没有找到可识别的产品 ID、名称或网址。请检查标题行。"
+      },
+      "tooLongRow": {
+        "title": "<file>{name}</file> 中有一行没有结束",
+        "fix": "可能有未闭合的引号。请检查文件后重试。"
+      },
+      "unreadable": {
+        "title": "无法读取 <file>{name}</file>",
+        "fix": "请确认文件仍在原处，然后重试。"
       }
     }
   },

@@ -19,6 +19,7 @@ import { countTrafficLogs, scanTrafficLogs } from '@/lib/traffic-scan';
 import { readSnippet } from '@/lib/traffic-snippet';
 import { snippetState, type SnippetState } from '@/lib/traffic-sources';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
+import { chosenFirstOutput, readChosenFirst, type ChosenFirstOutput } from '@/lib/mcp/chosen-first';
 import {
   competitorTypeLabel,
   matchesCompetitorType,
@@ -2162,6 +2163,12 @@ export interface CompetitorComparisonOutput {
       total_competitor_mentions: number;
     };
   };
+  /**
+   * Chosen first (#3835): of all answers to the Choose (BOFU) prompts, the
+   * share naming each brand before any other tracked one. Null when it can't
+   * be read.
+   */
+  chosen_first: ChosenFirstOutput | null;
 }
 
 interface CompetitorAggRpc {
@@ -2266,11 +2273,19 @@ export async function getCompetitorComparisonFor(
   // Both RPCs are SECURITY DEFINER per the existing pattern — they trust the
   // caller's brand_id, which we've just verified above. The competitors'
   // types (00542) come from the brand's own rows, scoped to the organization.
-  const [compRes, sovRes, aiVisRes, typeById] = await Promise.all([
+  const [compRes, sovRes, aiVisRes, typeById, chosenFirst] = await Promise.all([
     supabaseAdmin.rpc('competitor_aggregates', rpcArgs),
     supabaseAdmin.rpc('share_of_voice_aggregates', rpcArgs),
     supabaseAdmin.rpc('ai_visibility_aggregates', rpcArgs),
     competitorTypesFor(auth, params.brandId),
+    readChosenFirst({
+      brandId: params.brandId,
+      dateFrom: params.dateFrom,
+      dateTo: params.dateTo,
+      models: rpcArgs.p_models,
+      region: params.region,
+      topicId: params.topicId,
+    }),
   ]);
   if (compRes.error) throw new Error(compRes.error.message);
   if (sovRes.error) throw new Error(sovRes.error.message);
@@ -2400,6 +2415,7 @@ export async function getCompetitorComparisonFor(
       by_platform: byPlatform,
       ...(ofType ? { of_type: ofType } : {}),
     },
+    chosen_first: chosenFirst && chosenFirstOutput(chosenFirst, competitors),
   };
 }
 

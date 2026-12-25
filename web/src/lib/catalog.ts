@@ -56,6 +56,8 @@ export interface CatalogCounts {
   limit?: number;
   /** The categories the read's items name (00656); not on reads before it was counted. */
   categories?: number;
+  /** A feed or file was looked at for the countries its products are sold in (#3856). */
+  countriesRead?: boolean;
 }
 
 export interface CatalogSource {

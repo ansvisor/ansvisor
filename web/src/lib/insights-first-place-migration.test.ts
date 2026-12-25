@@ -166,9 +166,9 @@ describe('the reads', () => {
     // refresh set Lost this week's stored view aside; 00596 reads the KPI
     // series' competitor mentions faster; 00609 has the refresh count one
     // answer a day; 00660 counts a weekly prompt's latest answer on the days
-    // between; 00688 counts each competitor's sentiment.
+    // between; 00688 counts each competitor's sentiment; 00708 its firsts.
     const later: Record<string, RegExp> = {
-      refresh_insights_daily: /^(00595|00609|00660|00688)_/,
+      refresh_insights_daily: /^(00595|00609|00660|00688|00708)_/,
       insights_aggregates_daily: /^0059[23]_/,
       insights_aggregates: /^00592_/,
       insights_kpi_series: /^0059[236]_/,

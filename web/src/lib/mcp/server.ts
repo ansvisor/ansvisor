@@ -1270,7 +1270,12 @@ export function createMcpServer(auth: McpAuthContext): McpServer {
         'earlier window to compute a delta. Each competitor carries its type (the kind of ' +
         'competitor it is, null for none); with `type`, only competitors of that type are listed ' +
         'and share_of_voice.of_type sets the brand against just them, while the other ' +
-        'share_of_voice figures still count every competitor.',
+        'share_of_voice figures still count every competitor. chosen_first answers "who does AI ' +
+        'name first when people choose?": of all answers to the Choose (BOFU: best-of and ' +
+        'recommendation) prompts, the share naming each brand before any other tracked one, ' +
+        'overall and per platform, over whole UTC days. Answers that leave the brand out count ' +
+        'too. Under 20 answers low_sample is true and the rates are null: say the sample is low, ' +
+        'never compute a rate.',
       inputSchema: {
         brand_id: relaxedUuid.describe('Brand UUID, from list_brands.'),
         date_from: z

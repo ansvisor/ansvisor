@@ -518,6 +518,9 @@ async function syncOnce(
           items: parsed.items.length,
           // The categories the items name: the "finished" message says how many.
           categories: categoriesOf(parsed.items),
+          // A feed or file was looked at for its products' countries (#3856): a product with none
+          // has none there. A store or Merchant Center gives none, so it isn't said.
+          ...(parsed.countriesRead ? { countriesRead: true } : {}),
           skipped: parsed.errors.length,
           errors: parsed.errors.slice(0, ERRORS_KEPT).map((e) => e.message),
           products: counts.products,

@@ -62,8 +62,8 @@ import {
   waitingRowsOf,
   type ImportRow,
 } from '@/lib/prompt-import';
+import { IMPORT_TOOLS } from '@/lib/import-tools';
 import {
-  IMPORT_TOOLS,
   OTHER_TOOL,
   matchColumns,
   readToolRows,
@@ -80,6 +80,7 @@ import { ImportMatchColumns } from '@/components/prompts/import-match-columns';
 import { ImportCompetitors } from '@/components/prompts/import-competitors';
 import { regionLabel } from '@/lib/region';
 import type { Topic } from '@/types';
+import { SETUP_ACTION_CLASS } from '@/components/onboarding/setup-step';
 import { PlatformChips, type PlatformChoice } from '@/components/prompts/platform-chips';
 
 /** What setup takes from a file: the ticked rows, nothing saved yet. */
@@ -119,7 +120,20 @@ interface Props {
    * aren't asked: setup tracks every prompt on the plan's, and says which.
    */
   onCollect?: (collected: CollectedImport) => void;
+  /**
+   * Setup's import step: lays out the form itself, with its main button
+   * (none until something can be added) apart, to stay in view in the bar.
+   */
+  frame?: (parts: {
+    form: React.ReactNode;
+    action: React.ReactNode;
+    prompts: number;
+    competitors: number;
+  }) => React.ReactNode;
 }
+
+/** The places to act on, white on any card, as setup's other fields (owner, 25 Dec 2026). */
+const FIELD_CLASS = 'border-foreground/20 bg-card shadow-xs dark:bg-card';
 
 /** Your own list, with no other tool: Bulk import as it always was. */
 const OWN_LIST = 'own';
@@ -208,6 +222,7 @@ export function BulkImportPrompts({
   onDone,
   initialTool,
   onCollect,
+  frame,
 }: Props) {
   const locale = useLocale();
   const collecting = !!onCollect;
@@ -614,7 +629,28 @@ export function BulkImportPrompts({
     );
   }
 
-  return (
+  const action = (
+    <Button
+      type="button"
+      onClick={handleImport}
+      disabled={importing || !canImport}
+      className={cn(frame && SETUP_ACTION_CLASS)}
+    >
+      {importing ? (
+        <Loader2 className="me-2 h-4 w-4 animate-spin" />
+      ) : (
+        !frame && <Upload className="me-2 h-4 w-4" />
+      )}
+      {progress
+        ? t('progress', {
+            done: formatNumber(Math.min(progress.done, progress.total)),
+            total: formatNumber(progress.total),
+          })
+        : t(collecting ? 'add' : 'import')}
+    </Button>
+  );
+
+  const form = (
     <div className="space-y-3">
       <div>
         <p className="mb-1.5 flex items-center gap-1 text-xs font-medium text-muted-foreground">
@@ -629,6 +665,7 @@ export function BulkImportPrompts({
           emptyText={t('tool.none')}
           disabled={importing}
           slot="import-tool"
+          className={cn('w-full', FIELD_CLASS)}
           aria-label={t('tool.label')}
         />
       </div>
@@ -689,7 +726,7 @@ export function BulkImportPrompts({
               if (file) void readFile(file);
             }}
             className={cn(
-              'flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center text-sm transition-colors',
+              'flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-foreground/30 bg-card shadow-xs px-4 py-6 text-center text-sm transition-colors',
               dragging ? 'border-primary bg-primary/5' : 'hover:bg-muted/50',
             )}
           >
@@ -731,7 +768,7 @@ export function BulkImportPrompts({
             onChange={(e) => readPasted(e.target.value)}
             placeholder={t('pastePlaceholder')}
             disabled={importing}
-            className="max-h-40 min-h-24 flex-1 overflow-y-auto"
+            className={cn('max-h-40 min-h-24 flex-1 overflow-y-auto', FIELD_CLASS)}
           />
           <p className="text-xs text-muted-foreground">
             {t('pasteHint', { max: formatNumber(maxRows) })}
@@ -753,7 +790,12 @@ export function BulkImportPrompts({
       {readError && <p className="text-xs text-red-600 dark:text-red-400">{readError}</p>}
 
       {sheet && match && !matchOpen && (
-        <div className="flex items-start gap-2 rounded-md bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+        <div
+          className={cn(
+            'flex items-start gap-2 rounded-lg border px-3 py-2 text-xs text-muted-foreground',
+            FIELD_CLASS,
+          )}
+        >
           <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <p className="min-w-0 flex-1">
             <span className="font-medium text-foreground">
@@ -803,7 +845,7 @@ export function BulkImportPrompts({
                   aria-pressed={statusFilter === status}
                   onClick={() => setStatusFilter(status)}
                   className={cn(
-                    'rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'rounded-full border bg-card px-2.5 py-0.5 text-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     statusFilter === status
                       ? 'border-foreground bg-muted font-medium text-foreground'
                       : 'text-muted-foreground hover:text-foreground',
@@ -896,7 +938,7 @@ export function BulkImportPrompts({
             </div>
           )}
 
-          <div className="max-h-64 overflow-auto rounded-md border">
+          <div className={cn('max-h-64 overflow-auto rounded-lg border', FIELD_CLASS)}>
             <table className="w-full text-xs">
               <thead className="sticky top-0 bg-muted text-start text-muted-foreground">
                 <tr>
@@ -1051,22 +1093,18 @@ export function BulkImportPrompts({
                 .filter(Boolean)
                 .join(' ')}
             </p>
-            <Button type="button" onClick={handleImport} disabled={importing || !canImport}>
-              {importing ? (
-                <Loader2 className="me-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Upload className="me-2 h-4 w-4" />
-              )}
-              {progress
-                ? t('progress', {
-                    done: formatNumber(Math.min(progress.done, progress.total)),
-                    total: formatNumber(progress.total),
-                  })
-                : t(collecting ? 'add' : 'import')}
-            </Button>
+            {!frame && action}
           </div>
         </>
       )}
     </div>
   );
+
+  if (!frame) return form;
+  return frame({
+    form,
+    action: canImport ? action : null,
+    prompts: activeImportable.length,
+    competitors: pickedCompetitors.length,
+  });
 }

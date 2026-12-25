@@ -1,10 +1,13 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { CompetitorComparisonData, CompetitorComparisonEntry } from '@/lib/actions/tracking';
 import { RivalsCard } from './_rivals-card';
+
+const reads = vi.hoisted(() => ({ getChosenFirst: vi.fn(() => new Promise(() => {})) }));
+vi.mock('@/lib/visibility-reads', () => reads);
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -55,6 +58,8 @@ function render() {
             { key: 'you', name: 'Hoka', isOwnBrand: true, domain: 'hoka.com', logoUrl: null },
             { key: 'n', name: 'Nike', isOwnBrand: false, domain: 'nike.com', logoUrl: null },
           ]}
+          brandId="b1"
+          filters={{ datePreset: '7d', dateFrom: '', dateTo: '', region: '', topic: '', model: '' }}
         />
       </NextIntlClientProvider>,
     );
@@ -111,7 +116,18 @@ describe('RivalsCard', () => {
       'Visibility',
       'Share of voice',
       'Position',
+      'Chosen first',
     ]);
+  });
+
+  it('reads Chosen first only once its tab opens', () => {
+    render();
+    expect(reads.getChosenFirst).not.toHaveBeenCalled();
+    act(() => tab('chosenFirst').click());
+    expect(reads.getChosenFirst).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('[aria-label="Loading Chosen first"]')).not.toBeNull();
+    act(() => tab('visibility').click());
+    expect(rows()).toHaveLength(2);
   });
 
   it('shows position as a place, best first, with the gap to the leader', () => {

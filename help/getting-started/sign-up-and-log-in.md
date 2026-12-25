@@ -4,8 +4,8 @@ route: /dashboard
 keywords: [sign up, log in, sso, logo, sign in, create account, password, forgot password, reset password, google, github]
 synonyms: [register, login button grey, button looks disabled, can't log in, new account, password strength, change my password, no confirmation email, verification email not received, already have an account]
 plan: all
-updated: 2026-12-16
-last_checked: 2026-12-16
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -18,6 +18,8 @@ You create an Ansvisor account on **Sign up** and come back on **Log in**. Both 
 The field you are typing in gets a thin gold ring. The main button (**Log in**, **Create account**, **Send reset link** or **Update password**) stays dim until every field has something in it, but you can still click it: a browser's saved password often appears only after a click. An empty field then shows the browser's own reminder.
 
 On **Sign up**, four short lines under the password show how strong it looks, and turn gold when it is strong. Only one rule is checked: at least 8 characters.
+
+Coming from an Ansvisor compare page, **Sign up** names the tool above the form, such as **Coming from Otterly?**: setup will offer to bring your prompts and competitors.
 
 ## After you click
 

@@ -1328,7 +1328,13 @@ export default function InsightsPage() {
 
               {/* You vs. rivals, per metric and AI platform (owner's mockup, 21 Dec 2026). */}
               {!firstDays && competitorData && competitorData.brands.length > 1 && (
-                <RivalsCard data={competitorData} entities={rateTrend?.entities ?? []} />
+                <RivalsCard
+                  data={competitorData}
+                  entities={rateTrend?.entities ?? []}
+                  brandId={brand.id}
+                  filters={filters}
+                  run={runWindow}
+                />
               )}
 
               {/* AI share of voice: donut, trend and leaderboard (owner's mockup, 21 Dec 2026). */}

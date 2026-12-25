@@ -4973,6 +4973,8 @@
       "title": "Add your first brand",
       "route": "/dashboard/brands/new",
       "keywords": [
+        "compare page",
+        "skip import",
         "bring prompts",
         "another tool",
         "switch tools",
@@ -5080,6 +5082,10 @@
         {
           "heading": "Coming from another tool",
           "text": "On **Topics**, click **Upload** beside **Coming from another tool?** to bring your prompts and competitors from the tool you use today. Upload the CSV or Excel file you exported there, up to 500 rows, and check what each column holds.\n\nThe file's topics come ticked, and other suggestions wait unticked. Its prompts are on the next step, marked **Your file**, and its competitors on the last one. Prompts without a topic go under **Imported**. Nothing is saved until you continue from those steps. Past scores aren't brought: each tool counts differently."
+        },
+        {
+          "heading": "Coming from one of our compare pages",
+          "text": "If you signed up from an Ansvisor compare page, setup already knows your tool. **Brand** comes first, then **Bring your prompts from** your tool opens by itself, with the tool picked. Upload your file and click **Add**, or click **Skip** to go on to **Topics**. You can still bring the file there later, with **Upload**.\n\nWhen Ansvisor doesn't know your tool's file, it matches the columns by their names, and you check them. If you were invited to a workspace, or your setup is done, you don't see this step."
         },
         {
           "heading": "Step 3: Prompts",
@@ -8826,6 +8832,9 @@
         "leads on prompts",
         "you vs rivals",
         "rivals by platform",
+        "chosen first",
+        "who does ai name first",
+        "prompts where a rival is first",
         "rival alerts",
         "competitor passed you",
         "you overtook",
@@ -8994,7 +9003,11 @@
         },
         {
           "heading": "You vs. rivals",
-          "text": "Under the trend and the leaderboard, **You vs. rivals** lists every tracked brand, with its logo, on one metric; your row is marked **You**. Pick the metric with the tabs:\n\n- **Visibility**: the share of answered prompts each brand shows up in, under **All** and on each AI platform, ChatGPT, Gemini and Google AI Overviews first. Many platforms scroll sideways. Stronger gold marks higher values.\n- **Share of voice**: each brand's mentions out of every tracked brand's mentions.\n- **Position**: where AI usually names each brand, such as **#1.4**; lower is better, best first. **vs. the leader** shows how many places each brand trails. Every brand is measured alike, so your figure can differ slightly from the **Avg. position** card.\n\nThere's no Sentiment tab: AI's tone is measured only for your brand."
+          "text": "Under the trend and the leaderboard, **You vs. rivals** lists every tracked brand, with its logo, on one metric; your row is marked **You**. Pick the metric with the tabs:\n\n- **Visibility**: the share of answered prompts each brand shows up in, under **All** and on each AI platform, ChatGPT, Gemini and Google AI Overviews first. Many platforms scroll sideways. Stronger gold marks higher values.\n- **Share of voice**: each brand's mentions out of every tracked brand's mentions.\n- **Position**: where AI usually names each brand, such as **#1.4**; lower is better, best first. **vs. the leader** shows how many places each brand trails. Every brand is measured alike, so your figure can differ slightly from the **Avg. position** card.\n\n- **Chosen first**: who AI names first when people choose, described next.\n\nThere's no Sentiment tab: AI's tone is measured only for your brand."
+        },
+        {
+          "heading": "Chosen first",
+          "text": "The **Chosen first** tab of **You vs. rivals** shows, of all AI answers to your Choose prompts (best-of and recommendation questions), the share that names each brand before any other tracked brand, under **All** and on each AI platform. **Named first** counts only the answers that already name you; Chosen first also counts the answers that leave you out. A line under the table says how many answers put none of these brands first.\n\n**Prompts where a rival is first** lists the prompts whose answers name one rival first more often than you, as counts of answers, widest gap first. Click one to open it.\n\nIt always counts Choose prompts, whatever the **Funnel stage** filter; the other filters apply, and past dates work too. Under 20 answers it says **Low sample** instead of a rate; a platform with fewer than 20 shows a dash."
         },
         {
           "heading": "AI share of voice",
@@ -9054,7 +9067,7 @@
         },
         {
           "heading": "Funnel stage",
-          "text": "**Funnel stage**, before the other filters, narrows the tab to one stage of the **Share of funnel** card: **All**, **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU**. Every card, **Data health**, the answers in a card's breakdown and the CSV export then count only that stage's prompts. Prompts with no stage yet, whose intent hasn't been read, are left out. **Share of funnel** keeps all three stages: it compares them.\n\nThe stage is kept in the page's address, so a link you share opens on it. It stays when you switch brands, and it doesn't carry over to the other tabs."
+          "text": "**Funnel stage**, before the other filters, narrows the tab to one stage of the **Share of funnel** card: **All**, **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU**. Every card, **Data health**, the answers in a card's breakdown and the CSV export then count only that stage's prompts. Prompts with no stage yet, whose intent hasn't been read, are left out. **Share of funnel** keeps all three stages: it compares them. **Chosen first** always counts Choose.\n\nThe stage is kept in the page's address, so a link you share opens on it. It stays when you switch brands, and it doesn't carry over to the other tabs."
         },
         {
           "heading": "A weekly review",
@@ -9072,6 +9085,7 @@
       "route": "/dashboard/shopping",
       "keywords": [
         "product visibility",
+        "target countries",
         "ai shelf",
         "shopping",
         "products tab",
@@ -9090,7 +9104,7 @@
         "online store visibility"
       ],
       "plan": "growth",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -9107,6 +9121,10 @@
         {
           "heading": "Colors listed separately",
           "text": "On **Readiness**, **Colors and models listed separately** shows when one product in your catalog lists several colors in one item, such as \"Red, Blue, Green\". It names one such product and counts them all. Google's product data asks for each color as its own item, so give each color its own item in your feed, under the product's shared item group, with its sizes kept inside it. A color written with a slash, such as \"Black/White\", is read as one multicolored product, not as a list. The check counts as a warning in your score, and doesn't show when no item lists several colors. Ansvisor doesn't change your feed or store for you."
+        },
+        {
+          "heading": "Countries in your feed",
+          "text": "On **Readiness**, **Countries your products are sold in** reads your feed's target_countries column, which OpenAI requires for every product. It counts:\n\n- **No country**: products that name none.\n- **Wrong country code**: anything that isn't a two-letter code in capitals, such as UK or us. The right code shows beside it when only one country can be meant.\n- **Currency doesn't match the country**: a price in USD for Germany, for example. This may be fine: check it.\n\nAnsvisor never guesses a country, and your score doesn't change. Products from a store or Google Merchant Center say **Not checked**, since those don't tell us the countries. OpenAI's standard feed upload targets only the US for now; other countries need OpenAI's approval first. A feed is checked each time it's read. For an uploaded file, choose **Update** and upload it again."
         },
         {
           "heading": "Reading a shelf",
@@ -9153,6 +9171,7 @@
         "net sentiment",
         "performance",
         "named first",
+        "chosen first",
         "citation share",
         "win rate"
       ],
@@ -9166,6 +9185,7 @@
         "what is coverage",
         "what is share of voice",
         "how often am I named first",
+        "who does AI recommend first",
         "share of cited links"
       ],
       "plan": "all",
@@ -9194,6 +9214,10 @@
         {
           "heading": "Coverage, share of voice and the other rates",
           "text": "The key metric cards on the **Visibility** page also show:\n\n- **Coverage**: the share of answered prompts where you appear at least once.\n- **Share of voice**: your mentions out of all mentions of tracked brands.\n- **Avg. position**: where you're named in the answers that name you. Lower is better.\n- **Citation rate**: the share of answers that cite your domain.\n- **Named first**: of the answers that name you, the share that name you before any other brand.\n- **Citation share**: of every link the answers cite, the share that points to your site. Citation rate counts answers; this counts links.\n- **Net sentiment**: the positive minus the negative share of the answers that name you.\n\nA rate based on fewer than 20 answers, or for Citation share 20 links, says **Low sample** and shows no change."
+        },
+        {
+          "heading": "Named first and Chosen first",
+          "text": "Both count the answers that name you before any other tracked brand; they differ in what they divide by:\n\n- **Named first** looks only at the answers that already name you, on every prompt: once AI names you, how often are you first?\n- **Chosen first** looks at all answers to your Choose prompts (best-of and recommendation questions), so an answer that leaves you out lowers it: when people choose, how often does AI put you first?\n\nIf 25 of 100 answers name you and 20 of them name you first, Named first is 80% and, on Choose prompts, Chosen first is 20%. Find Named first among the key metric cards, and Chosen first as a tab of **You vs. rivals**, beside every rival's rate. Under 20 answers, both say **Low sample**."
         },
         {
           "heading": "One platform at a time",

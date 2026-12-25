@@ -1,8 +1,8 @@
 ---
 title: What visibility, position, mentions and citations mean
 route: /dashboard/insights
-keywords: [visibility score, how changes are written, pts, points, up from, about the same, citation position, rank among sources, platform filter, position, mentions, citations, coverage, share of voice, citation rate, net sentiment, performance, named first, citation share, win rate]
-synonyms: [metrics explained, where is my site among the sources, first source, what is visibility, ranking in AI answers, why is my score zero, what is coverage, what is share of voice, how often am I named first, share of cited links]
+keywords: [visibility score, how changes are written, pts, points, up from, about the same, citation position, rank among sources, platform filter, position, mentions, citations, coverage, share of voice, citation rate, net sentiment, performance, named first, chosen first, citation share, win rate]
+synonyms: [metrics explained, where is my site among the sources, first source, what is visibility, ranking in AI answers, why is my score zero, what is coverage, what is share of voice, how often am I named first, who does AI recommend first, share of cited links]
 plan: all
 updated: 2026-12-25
 last_checked: 2026-12-25
@@ -57,6 +57,15 @@ The key metric cards on the **Visibility** page also show:
 - **Net sentiment**: the positive minus the negative share of the answers that name you.
 
 A rate based on fewer than 20 answers, or for Citation share 20 links, says **Low sample** and shows no change.
+
+## Named first and Chosen first
+
+Both count the answers that name you before any other tracked brand; they differ in what they divide by:
+
+- **Named first** looks only at the answers that already name you, on every prompt: once AI names you, how often are you first?
+- **Chosen first** looks at all answers to your Choose prompts (best-of and recommendation questions), so an answer that leaves you out lowers it: when people choose, how often does AI put you first?
+
+If 25 of 100 answers name you and 20 of them name you first, Named first is 80% and, on Choose prompts, Chosen first is 20%. Find Named first among the key metric cards, and Chosen first as a tab of **You vs. rivals**, beside every rival's rate. Under 20 answers, both say **Low sample**.
 
 ## One platform at a time
 

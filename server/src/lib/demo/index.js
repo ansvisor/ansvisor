@@ -50,8 +50,9 @@ import { demoWriter } from './write.js';
  * 12: Action Center › Playbook filled: the brand on day 10 of the shelf goal (00584).
  * 13: Answers every day, not every third (the days between the runs), and Lost's story:
  *     prompts lost to a rival this week, one dropped, two won back.
+ * 14: The countries the feed says its products are sold in (Readiness, #3856).
  */
-export const DEMO_VERSION = 13;
+export const DEMO_VERSION = 14;
 
 /**
  * Data older than this is rebuilt, so the demo's latest run stays recent. A

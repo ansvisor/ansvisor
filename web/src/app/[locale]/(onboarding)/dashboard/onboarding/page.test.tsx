@@ -50,6 +50,8 @@ const db = vi.hoisted(() => ({
   profileWriteFails: false,
   // The own brand's tracking code: none unless a test gives it one.
   trackingCode: null as string | null,
+  // The account's from_tool (lib/signup-from.ts).
+  fromTool: null as string | null,
 }));
 vi.mock('@/lib/supabase/client', () => {
   /** A query that answers `data` however it ends (single, limit, or awaited). */
@@ -98,7 +100,11 @@ vi.mock('@/lib/supabase/client', () => {
   };
   return {
     createClient: () => ({
-      auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
+      auth: {
+        getUser: async () => ({
+          data: { user: { id: 'u1', app_metadata: { from_tool: db.fromTool } } },
+        }),
+      },
       rpc: async (fn: string) =>
         fn === 'org_brand_count' && db.orgBrandCount !== null
           ? { data: db.orgBrandCount, error: null }
@@ -284,6 +290,8 @@ beforeEach(() => {
   db.log = [];
   db.profileWriteFails = false;
   db.trackingCode = null;
+  db.fromTool = null;
+  window.localStorage.clear();
   exploreDemo.opening = false;
   resetEnsureOrganization();
   container = document.createElement('div');
@@ -641,6 +649,86 @@ describe('going back to Topics', () => {
     expect(text()).toContain("Couldn't generate prompt suggestions right now");
     expect(text()).toContain('Gifts0 of 0 ticked');
     expect(await saved()).toHaveLength(10);
+  });
+});
+
+describe('the import, opened for someone from a compare page (#3842)', () => {
+  const TITLE = 'Bring your prompts from Otterly';
+  const paste = async (value: string) => {
+    const box = container.querySelector<HTMLTextAreaElement>('[data-slot="setup-body"] textarea')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(
+        box,
+        value,
+      );
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  };
+  beforeEach(() => {
+    db.fromTool = 'otterly';
+    getTopics.mockResolvedValueOnce([]);
+    setup.suggestTopics.mockResolvedValue({ topics: ['Beans', 'Brewing'] });
+    setup.suggestCompetitors.mockResolvedValue({ competitors: [] });
+  });
+
+  it('says the brand comes first, on the Brand step', async () => {
+    getTopics.mockReset();
+    getTopics.mockResolvedValue([{ id: 't1', name: 'Coffee' }] as never);
+    db.ownBrand = false;
+    await render();
+    expect(container.querySelector('[data-slot="from-tool"]')?.textContent).toBe(
+      'Your brand first, then your prompts from Otterly.',
+    );
+  });
+
+  it('opens before the topics with the tool picked, and Skip goes on to them for good', async () => {
+    await render();
+    expect(text()).toContain(TITLE);
+    expect(container.querySelector('[data-slot="import-tool"]')?.textContent).toContain('Otterly');
+    // Nothing to add yet: Skip alone, no main button.
+    expect(button('Add')).toBeUndefined();
+    await act(async () => button('Skip')!.click());
+    expect(text()).toContain('Find the topics your customers ask AI about');
+    expect(button(TOPICS_NEXT)?.textContent).toBe('Continue with 2 topics');
+    expect(track).toHaveBeenCalledWith(
+      'onboarding_import_skipped',
+      expect.objectContaining({ from_tool: 'otterly' }),
+    );
+    // Opened again (a reload): the topics, not the import.
+    act(() => root.unmount());
+    root = createRoot(container);
+    getTopics.mockResolvedValueOnce([]);
+    await render();
+    expect(text()).not.toContain(TITLE);
+  });
+
+  it("adds from the bar, with the file's topics ticked next", async () => {
+    await render();
+    await paste('Prompt\tTopic\nBest chai?\tTea\nBest oolong?\tTea');
+    const bar = container.querySelector('[data-slot="setup-footer"]')!;
+    expect(bar.textContent).toContain('2 prompts from your file');
+    const add = [...container.querySelectorAll('button')].filter(
+      (b) => b.textContent?.trim() === 'Add',
+    );
+    expect(add).toHaveLength(1);
+    expect(bar.contains(add[0])).toBe(true);
+    await act(async () => add[0].click());
+    expect(text()).not.toContain(TITLE);
+    expect(button(TOPICS_NEXT)?.textContent).toBe('Continue with 1 topic');
+  });
+
+  it('stays closed for a value that names no tool', async () => {
+    db.fromTool = 'https://evil.example';
+    await render();
+    expect(text()).toContain('Find the topics your customers ask AI about');
+    expect(container.innerHTML).not.toContain('evil');
+  });
+
+  it('stays closed once topics are saved', async () => {
+    getTopics.mockReset();
+    getTopics.mockResolvedValue([{ id: 't1', name: 'Coffee' }] as never);
+    await render();
+    expect(text()).toContain('Find the topics your customers ask AI about');
   });
 });
 

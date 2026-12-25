@@ -17,6 +17,13 @@ import {
   type AdClick,
 } from '@/lib/ga4/config';
 
+import {
+  FROM_TOOL_COOKIE,
+  FROM_TOOL_KEY,
+  SIGNUP_FROM_TOOL_KEY,
+  importToolById,
+} from '@/lib/signup-from';
+
 /**
  * The sign-up events, sent once per account from its first signed-in page
  * (the dashboard's layouts), whichever way the account was made: an e-mail
@@ -120,9 +127,15 @@ type SessionUser = Pick<User, 'id' | 'email' | 'created_at' | 'invited_at' | 'ap
  * the GA client id (`_ga`). Kept in the account's app_metadata with its
  * first claim (ad_click, ga_client_id: the purchase event's client id,
  * lib/ga4/purchase.ts) and sent with PostHog's signed_up as ft_* properties.
- * Both checked again here; either may be missing.
+ * `fromTool`: the tool whose compare page they came from (lib/signup-from.ts),
+ * kept and sent as from_tool. All checked again here; any may
+ * be missing.
  */
-export type SignupAttribution = { adClick: AdClick | null; gaClientId: string | null };
+export type SignupAttribution = {
+  adClick: AdClick | null;
+  gaClientId: string | null;
+  fromTool?: string | null;
+};
 
 /** The sign-up's attribution from a cookie jar (the layout's cookies()). */
 export function signupAttributionFrom(jar: {
@@ -131,6 +144,7 @@ export function signupAttributionFrom(jar: {
   return {
     adClick: adClickFromCookie(jar.get(AD_CLICK_COOKIE)?.value),
     gaClientId: gaClientIdFromCookie(jar.get(GA_COOKIE)?.value),
+    fromTool: importToolById(jar.get(FROM_TOOL_COOKIE)?.value)?.id ?? null,
   };
 }
 
@@ -323,6 +337,10 @@ async function claimAndSend(id: string, attribution: SignupAttribution): Promise
     if (attribution.gaClientId && !meta[GA_CLIENT_ID_KEY]) {
       keep[GA_CLIENT_ID_KEY] = attribution.gaClientId;
     }
+    const fromTool =
+      importToolById(attribution.fromTool) ??
+      importToolById(current.user_metadata?.[SIGNUP_FROM_TOOL_KEY]);
+    if (fromTool && !meta[FROM_TOOL_KEY]) keep[FROM_TOOL_KEY] = fromTool.id;
     const writeFailed = await writeMeta(id, {
       ...meta,
       ...keep,
@@ -354,6 +372,9 @@ async function claimAndSend(id: string, attribution: SignupAttribution): Promise
         ? capturePostHog('signed_up', id, {
             ...signupSource(claimed),
             ...adClickProperties((stayed[AD_CLICK_KEY] as AdClick | undefined) ?? null),
+            ...(importToolById(stayed[FROM_TOOL_KEY])
+              ? { [FROM_TOOL_KEY]: stayed[FROM_TOOL_KEY] }
+              : {}),
           })
         : null,
     ]);
