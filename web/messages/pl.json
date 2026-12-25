@@ -243,6 +243,34 @@
     "daily_runs_not_allowed": "{max, plural, one {Prompty Twojego obszaru roboczego są uruchamiane raz dziennie. Skontaktuj się z nami, aby uruchamiać je częściej.} few {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} many {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.} other {Prompty Twojego obszaru roboczego mogą być uruchamiane najwyżej # razy dziennie.}}",
     "weekly_not_allowed": "Twój plan nie obejmuje śledzenia cotygodniowego. Przejdź na Growth, aby uruchamiać Prompty co tydzień."
   },
+  "contentPack": {
+    "title": "Pakiet treści",
+    "line": "Nie byle jakie treści. Treści oparte na danych z wyszukiwania AI.",
+    "source": "Punktem wyjścia są pytania, które zadają Twoi kupujący i których szuka ChatGPT.",
+    "label": "Pakiety treści",
+    "sizes": {
+      "small": "Mały",
+      "medium": "Średni",
+      "large": "Duży",
+      "other": "+{multiplier}x"
+    },
+    "named": "Pakiet treści · {size}",
+    "oneOf": "W przybliżeniu jedna z opcji",
+    "pages": "<b>{count, number}</b> nowych stron",
+    "optimizations": "<b>{count, number}</b> zoptymalizowanych stron",
+    "faqPages": "<b>{count, number}</b> stron z FAQ",
+    "also": "Do tego +{opportunities} szans na treści i +{briefs} briefów",
+    "usage": "{multiplier}x użycia AI, także w Chacie",
+    "terms": "Jednorazowa płatność · do {date} · nie odnawia się",
+    "termsNoDate": "Jednorazowa płatność · do odnowienia planu · nie odnawia się",
+    "info": "Na co wystarcza pakiet",
+    "infoText": "Liczby to przybliżone górne limity. Nowe strony, optymalizacje i FAQ korzystają z jednego pakietu. Dłuższe strony i Chat zużywają go więcej. Każde {per} strony z FAQ zużywają też jedną z szans na treści w pakiecie.",
+    "until": "Do {date}",
+    "add": "Dodaj pakiet",
+    "ask": "Kup pakiet treści",
+    "done": "Pakiet kupiony. Liczy się od razu po potwierdzeniu płatności.",
+    "briefsUsed": "Wykorzystano wszystkie briefy treści w tym okresie rozliczeniowym ({limit}). Pakiet treści doda kolejne od razu, możesz też poczekać na odnowienie planu."
+  },
   "aiUsage": {
     "meter": {
       "ai": "AI",
@@ -271,15 +299,11 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "title": "Doładowanie użycia AI",
-        "label": "Doładowania użycia AI",
-        "buy": "Kup {option} · {price}",
         "confirm": "Zapłacić teraz {price} zapisaną kartą? Doładowanie zostanie dodane do bieżącego okresu, do czasu odnowienia planu.",
         "pay": "Zapłać {price}",
         "cancel": "Anuluj",
         "paying": "Płacenie…",
-        "done": "Doładowanie zostało zakupione. Zostanie naliczone zaraz po potwierdzeniu płatności.",
-        "starter": "Plan Growth oferuje 5× większe użycie AI oraz doładowania AI, gdy potrzebujesz więcej.",
+        "starter": "Plan Growth oferuje 5× większe użycie AI oraz pakiety treści, gdy potrzebujesz więcej.",
         "seeGrowth": "Zobacz Growth",
         "oldCredits": "Pakiety kredytów AI nie są już sprzedawane; zakupione kredyty pozostają ważne do czasu ich wygaśnięcia."
       },
@@ -291,7 +315,6 @@
       "aiLine": "Użycie AI w tym miesiącu: {percent} · {plan} · odnowienie {date}",
       "aiLineNoDate": "Użycie AI w tym miesiącu: {percent} · {plan}",
       "ownKey": "Użyj własnego klucza",
-      "askAi": "Kup doładowanie użycia AI",
       "askStorage": "Kup pakiet pamięci masowej",
       "estimates": {
         "title": "Szacunkowe możliwości pakietu",
@@ -17376,7 +17399,8 @@
       "earned": "Wzmianki w innych witrynach: artykuły, recenzje, linki"
     },
     "usage": {
-      "title": "Bieżący okres rozliczeniowy",
+      "title": "Twój limit treści w tym miesiącu",
+      "info": "Co się liczy",
       "opportunities": "Nowe szanse",
       "faqs": "Z tego na FAQ: {used} · strony: {pages}",
       "briefs": "Briefy treści",
@@ -17894,7 +17918,7 @@
       },
       "questions": {
         "empty": "Brak pytań do zatwierdzenia. Wybierz strony, aby je otrzymać.",
-        "count": "{chosen, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}\u00a0· zapasowe: {spares}",
+        "count": "{chosen, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}} · zapasowe: {spares}",
         "forPage": "Te pytania są dla strony",
         "approve": "Zatwierdź",
         "preparing": "Przygotowywanie pytań do tej strony",
@@ -17906,7 +17930,7 @@
         "sparesHint": "Dodaj jedno w miejsce usuniętego pytania",
         "addNamed": "Dodaj: {question}",
         "total": "{pages, plural, one {# strona} few {# strony} many {# stron} other {# strony}}, {questions, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}",
-        "uses": "Zużywa treści: {count}\u00a0· pozostało w tym miesiącu: {remaining}",
+        "uses": "Zużywa treści: {count} · pozostało w tym miesiącu: {remaining}",
         "ratio": "Każde {per} strony z napisanymi odpowiedziami zużywają jedną treść z tego samego miesięcznego limitu co nowe szanse. Sugerowane pytania i Twoje zmiany nie zużywają nic.",
         "discard": "Odrzuć",
         "discarded": "Pytania odłożone. Zasugeruj ponownie pytania dla tej strony, aby je odzyskać.",
@@ -17923,7 +17947,7 @@
         "downloadOnly": "Twoja witryna nie przyjmuje szkiców z Ansvisor. Pobierz odpowiedzi i dodaj je do swoich stron.",
         "sendAll": "Wyślij wszystko",
         "sendFailed": "Nie wysłano",
-        "count": "{ready, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}\u00a0· {needed, plural, =0 {gotowe} other {wymaga informacji: #}}",
+        "count": "{ready, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}} · {needed, plural, =0 {gotowe} other {wymaga informacji: #}}",
         "forPage": "Te odpowiedzi są dla strony",
         "send": "Wyślij",
         "canDownload": "Nadal możesz pobrać odpowiedzi.",
@@ -25749,18 +25773,6 @@
         "limit": "Twój plan obejmuje {base} marek. Nowy limit: <b>{limit}</b>."
       },
       "topUp": {
-        "title": "Doładowanie użycia AI",
-        "description": "Jedna płatność. Zwiększa użycie AI, liczbę briefów i okazji do czasu odnowienia planu {date}; nie odnawia się.",
-        "descriptionNoDate": "Jedna płatność. Zwiększa użycie AI, liczbę briefów i okazji do czasu odnowienia planu; nie odnawia się.",
-        "short": "Jednorazowa płatność · do {date} · nie odnawia się",
-        "shortNoDate": "Jednorazowa płatność · do odnowienia planu · nie odnawia się",
-        "what": "Co dodaje doładowanie",
-        "label": "Doładowania użycia AI",
-        "none": "Brak",
-        "option": "+{multiplier}x",
-        "usage": "{multiplier}x użycia AI",
-        "adds": "{multiplier}× użycia AI z tego miesiąca · +{briefs} briefów · +{opportunities} okazji",
-        "alsoAdds": "Dodaje też +{briefs} briefów i +{opportunities} szans w tym miesiącu.",
         "once": "{price} jednorazowo"
       },
       "summary": "{prompts} lokalizacji Promptów · {brands} marek",
@@ -25778,9 +25790,8 @@
         "tracking": "Dodatkowe śledzenie",
         "trackingNone": "Brak dodatkowego śledzenia",
         "brands": "{count, plural, =0 {Brak dodatkowych marek} one {# dodatkowa marka} few {# dodatkowe marki} many {# dodatkowych marek} other {# dodatkowej marki}}",
-        "topUp": "Doładowanie użycia AI +{multiplier}x, jedna płatność",
         "dueToday": "Do zapłaty dzisiaj",
-        "dueTodayNote": "Pozostała część tego okresu za slots, dodatkowe śledzenie i marki oraz pełna kwota doładowania.",
+        "dueTodayNote": "Pozostała część tego okresu za slots, dodatkowe śledzenie i marki oraz pełna kwota pakietu treści.",
         "slots": "Slots {platform}",
         "slotsValue": "{slots} (+{extra} dodano)",
         "volumeDiscount": "Rabat ilościowy ({percent}%)",
@@ -25794,7 +25805,7 @@
         "processing": "Przetwarzanie…",
         "slotsWaiting": "{platform}: najnowsze lokalizacje Promptów ({count}) będą czekać na slot. Nic nie zostanie usunięte; dodaj slots ponownie, aby je śledzić."
       },
-      "done": "Twoje dodatki zostały zaktualizowane. Doładowanie zostanie naliczone zaraz po potwierdzeniu płatności.",
+      "done": "Twoje dodatki zostały zaktualizowane. Pakiet treści liczy się od razu po potwierdzeniu płatności.",
       "notice": {
         "failedTitle": "Nie ukończono: nic nie zmieniono ani nie pobrano",
         "unconfirmedTitle": "Płatność niepotwierdzona",
@@ -25805,8 +25816,7 @@
         "charged": "Pobrano dziś: {price}.",
         "slots": "{slots} slotów {platform}",
         "brands": "{count, plural, one {# marka} few {# marki} many {# marek} other {# marki}}",
-        "topUp": "Doładowanie użycia AI {multiplier}x",
-        "topUpNote": "Doładowanie liczy się od razu po potwierdzeniu płatności.",
+        "topUpNote": "Pakiet treści liczy się od razu po potwierdzeniu płatności.",
         "dismiss": "Zamknij"
       },
       "states": {
@@ -25844,7 +25854,6 @@
         "discount": "Rabat ilościowy {percent}% na dodatkowe śledzenie, uwzględniony w cenach powyżej.",
         "discountDrops": "Twój rabat ilościowy spada z {from}% do {to}%, więc ceny powyżej wzrosną.",
         "brands": "{count, plural, one {# marka} few {# marki} many {# marek} other {# marki}} · {price} za sztukę",
-        "topUp": "{multiplier}x użycia AI · do {date}",
         "total": "{interval, select, year {Suma roczna} other {Suma miesięczna}} od następnego odnowienia: <b>{price}</b>",
         "undoAll": "Cofnij wszystkie zmiany",
         "dueToday": "Do zapłaty dziś: dodane pozycje za pozostałą część bieżącego okresu, widoczne w kroku Przejrzyj i zapłać.",

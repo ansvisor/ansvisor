@@ -31,6 +31,13 @@ export interface ContentUsage extends NoPlanMark {
 }
 
 /**
+ * Pages whose FAQ is written for one of the month's content allowance, as
+ * server/src/config/faqs.js has it (content-estimate.test.ts compares the two).
+ * For what a content pack covers; the usage read brings its own.
+ */
+export const FAQ_PAGES_PER_CONTENT = 3;
+
+/**
  * How many one "+ New" request may ask for (CONTENT-003): the plan's
  * per-request cap, never more than is left of the month.
  */

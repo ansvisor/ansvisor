@@ -4,7 +4,9 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import type { ContentOpportunity } from '@/types';
+import { PlanProvider } from '@/components/providers/plan-provider';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
+import type { PlanId } from '@/config/plans';
 
 /**
  * The opportunity panel on a read-only workspace (plan not active): its
@@ -73,6 +75,10 @@ vi.mock('@/components/content/new-content-dialog', () => ({
     return null;
   },
 }));
+// The Add pack window (#3872) has its own test, with the usage card's.
+vi.mock('@/lib/actions/plan-add-ons', () => ({}));
+vi.mock('@/lib/actions/add-ons', () => ({}));
+vi.mock('@/lib/actions/chat-access-requests', () => ({}));
 vi.mock('sonner', () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
 }));
@@ -103,6 +109,7 @@ const openUpgrade = vi.fn();
 async function render(
   isLocked: boolean,
   props: Partial<ComponentProps<typeof OpportunityDetail>> = {},
+  planId: PlanId = 'self_hosted',
 ) {
   await act(async () => {
     root.render(
@@ -110,7 +117,9 @@ async function render(
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
-          <OpportunityDetail id="o1" inDrawer {...props} />
+          <PlanProvider planId={planId}>
+            <OpportunityDetail id="o1" inDrawer {...props} />
+          </PlanProvider>
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
     );
@@ -264,6 +273,19 @@ describe('the brief quota without an active plan', () => {
     expect(container.textContent).toContain('Monthly Brief Limit Reached');
     expect(container.textContent).not.toContain('No active plan');
     expect(buttonNamed('Build brief').disabled).toBe(true);
+    // Without a plan that sells content packs, a bigger plan is the way to more.
+    expect(buttonNamed('Upgrade Plan')).toBeDefined();
+    expect(buttonNamed('Add pack')).toBeUndefined();
+  });
+
+  it('offers a content pack at the limit where the plan sells them (#3872)', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    content.getBriefQuota.mockResolvedValue({ used: 50, limit: 50, remaining: 0 });
+    await render(false, {}, 'growth');
+    expect(container.textContent).toContain('A content pack adds more now');
+    expect(buttonNamed('Add pack')).toBeDefined();
+    expect(buttonNamed('Upgrade Plan')).toBeUndefined();
+    vi.unstubAllEnvs();
   });
 });
 

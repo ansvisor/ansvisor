@@ -243,6 +243,34 @@
     "daily_runs_not_allowed": "{max, plural, one {Çalışma alanınızın Prompt'ları günde bir kez takip edilir. Daha sık takip için bizimle iletişime geçin.} other {Çalışma alanınızın Prompt'ları günde en fazla # kez takip edilebilir.}}",
     "weekly_not_allowed": "Planınızda haftalık takip yok. Prompt'ları haftalık çalıştırmak için Growth'a geçin."
   },
+  "contentPack": {
+    "title": "İçerik paketi",
+    "line": "Herhangi bir içerik değil. AI arama verisiyle üretin.",
+    "source": "Alıcılarınızın sorduğu ve ChatGPT'nin arattığı sorulardan yola çıkar.",
+    "label": "İçerik paketleri",
+    "sizes": {
+      "small": "Küçük",
+      "medium": "Orta",
+      "large": "Büyük",
+      "other": "+{multiplier}x"
+    },
+    "named": "İçerik paketi · {size}",
+    "oneOf": "Yaklaşık, şunlardan biri",
+    "pages": "<b>{count, number}</b> yeni içerik",
+    "optimizations": "<b>{count, number}</b> optimizasyon",
+    "faqPages": "<b>{count, number}</b> sayfaya SSS",
+    "also": "Ayrıca +{opportunities} içerik fırsatı ve +{briefs} brief",
+    "usage": "{multiplier}x AI kullanımı, Sohbet dahil",
+    "terms": "Tek ödeme · {date} tarihine kadar · yenilenmez",
+    "termsNoDate": "Tek ödeme · planınız yenilenene kadar · yenilenmez",
+    "info": "Bir paket neye yeter",
+    "infoText": "Sayılar yaklaşık üst sınırdır. İçerik, optimizasyon ve SSS aynı paketi paylaşır. Uzun sayfalar ve Sohbet daha fazlasını kullanır. SSS yazılan her {per} sayfa, paketin içerik fırsatlarından da birini kullanır.",
+    "until": "{date} tarihine kadar",
+    "add": "Paket ekle",
+    "ask": "İçerik paketi satın al",
+    "done": "Paket satın alındı. Ödeme onaylanır onaylanmaz geçerli olur.",
+    "briefsUsed": "Bu fatura dönemindeki {limit} içerik brief'inin tümünü kullandınız. İçerik paketi hemen yenilerini ekler; dilerseniz planınızın yenilenmesini bekleyin."
+  },
   "aiUsage": {
     "meter": {
       "ai": "AI",
@@ -271,15 +299,11 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "title": "AI kullanım ek paketi",
-        "label": "AI kullanım ek paketleri",
-        "buy": "{option} satın al · {price}",
         "confirm": "{price} tutarı, kayıtlı karttan şimdi ödensin mi? Planınız yenilenene kadar bu döneme eklenir.",
         "pay": "{price} öde",
         "cancel": "İptal",
         "paying": "Ödeniyor…",
-        "done": "Ek paket satın alındı. Ödeme onaylanır onaylanmaz kullanımınıza eklenir.",
-        "starter": "Growth, 5 kat daha fazla AI kullanımı ve daha fazlasına ihtiyaç duyduğunuzda AI ek paketleri sunar.",
+        "starter": "Growth, 5 kat daha fazla AI kullanımı ve ihtiyaç duyduğunuzda içerik paketleri sunar.",
         "seeGrowth": "Growth'u gör",
         "oldCredits": "AI kredi paketleri artık satılmıyor; satın aldığınız krediler süresi dolana kadar geçerlidir."
       },
@@ -291,7 +315,6 @@
       "aiLine": "Bu ayki AI kullanımı: {percent} · {plan} · sıfırlanma: {date}",
       "aiLineNoDate": "Bu ayki AI kullanımı: {percent} · {plan}",
       "ownKey": "Kendi anahtarınızı kullanın",
-      "askAi": "AI kullanım ek paketi satın al",
       "askStorage": "Bir depolama paketi satın alın",
       "estimates": {
         "title": "Bir paketin kabaca karşılayabilecekleri",
@@ -17374,7 +17397,8 @@
       "earned": "Diğer sitelerdeki yer almalar: makaleler, incelemeler, bağlantılar"
     },
     "usage": {
-      "title": "Bu fatura dönemi",
+      "title": "Bu ayki içerik haklarınız",
+      "info": "Neler sayılır",
       "opportunities": "Yeni fırsatlar",
       "faqs": "{used} hak SSS için, {pages, plural, one {# sayfa} other {# sayfa}}",
       "briefs": "İçerik özetleri",
@@ -17892,7 +17916,7 @@
       },
       "questions": {
         "empty": "Onay bekleyen soru yok. Soru almak için sayfa seçin.",
-        "count": "{chosen, plural, one {# soru} other {# soru}}\u00a0· {spares, plural, one {# yedek} other {# yedek}}",
+        "count": "{chosen, plural, one {# soru} other {# soru}} · {spares, plural, one {# yedek} other {# yedek}}",
         "forPage": "Bu sorular şu sayfa için",
         "approve": "Onayla",
         "preparing": "Bu sayfanın soruları hazırlanıyor",
@@ -17904,7 +17928,7 @@
         "sparesHint": "Çıkardığınız sorunun yerine ekleyin",
         "addNamed": "Ekle: {question}",
         "total": "{pages, plural, one {# sayfa} other {# sayfa}}, {questions, plural, one {# soru} other {# soru}}",
-        "uses": "{count} içerik hakkı kullanır\u00a0· bu ay {remaining} hak kaldı",
+        "uses": "{count} içerik hakkı kullanır · bu ay {remaining} hak kaldı",
         "ratio": "Yanıtları yazılan her {per} sayfa, yeni fırsatlarla aynı aylık haktan 1 içerik hakkı kullanır. Soru önerileri ve düzenlemeleriniz hak kullanmaz.",
         "discard": "Vazgeç",
         "discarded": "Sorular kenara kondu. Geri almak için bu sayfaya yeniden soru önerin.",
@@ -17921,7 +17945,7 @@
         "downloadOnly": "Siteniz Ansvisor'dan taslak almıyor. Yanıtları indirip sayfalarınıza ekleyin.",
         "sendAll": "Tümünü gönder",
         "sendFailed": "Gönderilemedi",
-        "count": "{ready, plural, one {# yanıt} other {# yanıt}}\u00a0· {needed, plural, =0 {hazır} one {# bilgi gerekli} other {# bilgi gerekli}}",
+        "count": "{ready, plural, one {# yanıt} other {# yanıt}} · {needed, plural, =0 {hazır} one {# bilgi gerekli} other {# bilgi gerekli}}",
         "forPage": "Bu yanıtlar şu sayfa için",
         "send": "Gönder",
         "canDownload": "Yanıtları yine de indirebilirsiniz.",
@@ -25747,18 +25771,6 @@
         "limit": "Planınız {base} marka içerir. Yeni limit: <b>{limit}</b>."
       },
       "topUp": {
-        "title": "AI kullanım paketi",
-        "description": "Tek ödeme. Planınız {date} tarihinde yenilenene kadar AI kullanımı, brief ve fırsat ekler; yenilenmez.",
-        "descriptionNoDate": "Tek ödeme. Planınız yenilenene kadar AI kullanımı, brief ve fırsat ekler; yenilenmez.",
-        "short": "Tek ödeme · {date} tarihine kadar · yenilenmez",
-        "shortNoDate": "Tek ödeme · planınız yenilenene kadar · yenilenmez",
-        "what": "Ek kredi ne ekler",
-        "label": "AI kullanım paketleri",
-        "none": "Yok",
-        "option": "+{multiplier}x",
-        "usage": "{multiplier}x AI kullanımı",
-        "adds": "Bu ayki AI kullanımının {multiplier}× katı · +{briefs} brief · +{opportunities} fırsat",
-        "alsoAdds": "Ayrıca bu ay için +{briefs} brief ve +{opportunities} fırsat ekler.",
         "once": "Tek sefer {price}"
       },
       "summary": "{prompts} Prompt konumu · {brands} marka",
@@ -25776,9 +25788,8 @@
         "tracking": "Ek takip",
         "trackingNone": "Ek takip yok",
         "brands": "{count, plural, =0 {Ek marka yok} one {# ek marka} other {# ek marka}}",
-        "topUp": "AI kullanım paketi +{multiplier}x, tek ödeme",
         "dueToday": "Bugün ödenecek tutar",
-        "dueTodayNote": "Slots, ekstra takip ve markalar için bu dönemin kalanı ile ek paketin tamamı.",
+        "dueTodayNote": "Slots, ekstra takip ve markalar için bu dönemin kalanı ile içerik paketinin tamamı.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} eklendi)",
         "volumeDiscount": "Hacim indirimi (%{percent})",
@@ -25792,7 +25803,7 @@
         "processing": "İşleniyor…",
         "slotsWaiting": "{platform}: en yeni {count} Prompt konumu bir slot bekleyecek. Hiçbir şey silinmez; takip etmek için tekrar slot ekleyin."
       },
-      "done": "Eklentileriniz güncellendi. Yükleme, ödeme onaylanır onaylanmaz hesaba katılır.",
+      "done": "Eklentileriniz güncellendi. İçerik paketi, ödeme onaylanır onaylanmaz geçerli olur.",
       "notice": {
         "failedTitle": "Tamamlanmadı: hiçbir şey değişmedi, ücret alınmadı",
         "unconfirmedTitle": "Ödeme doğrulanamadı",
@@ -25803,8 +25814,7 @@
         "charged": "Bugün tahsil edilen: {price}.",
         "slots": "{slots} {platform} slot",
         "brands": "{count, plural, one {# marka} other {# marka}}",
-        "topUp": "{multiplier}x AI kullanım paketi",
-        "topUpNote": "Paket, ödeme onaylanır onaylanmaz geçerli olur.",
+        "topUpNote": "İçerik paketi, ödeme onaylanır onaylanmaz geçerli olur.",
         "dismiss": "Kapat"
       },
       "states": {
@@ -25842,7 +25852,6 @@
         "discount": "Ekstra takipte %{percent} hacim indirimi, yukarıdaki fiyatlara dahildir.",
         "discountDrops": "Hacim indiriminiz %{from} seviyesinden %{to} seviyesine düşüyor, bu nedenle yukarıdaki fiyatlar artıyor.",
         "brands": "{count, plural, one {# marka} other {# marka}} · her biri {price}",
-        "topUp": "{multiplier}x AI kullanımı · {date} tarihine kadar",
         "total": "Bir sonraki yenilemeden itibaren {interval, select, year {yıllık} other {aylık}} toplam: <b>{price}</b>",
         "undoAll": "Tüm değişiklikleri geri al",
         "dueToday": "Bugün ödenecek tutar: bu dönemin kalan süresi için eklenen öğeler, Gözden geçir ve öde adımında gösterilir.",
