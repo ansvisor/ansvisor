@@ -62,15 +62,18 @@ describe('PostHogProvider', () => {
     });
   });
 
-  it('starts nothing on the public demo, and starts on the page after it', () => {
-    vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'phc_test');
-    nav.pathname = '/demo';
-    act(() => root.render(<PostHogProvider />));
-    expect(posthog.init).not.toHaveBeenCalled();
-    nav.pathname = '/sign-up';
-    act(() => root.render(<PostHogProvider />));
-    expect(posthog.init).toHaveBeenCalledTimes(1);
-  });
+  it.each(['/demo', '/tools/robots-txt-builder', '/tools/robots-txt-builder/tr'])(
+    'starts nothing on %s, and starts on the page after it',
+    (pathname) => {
+      vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'phc_test');
+      nav.pathname = pathname;
+      act(() => root.render(<PostHogProvider />));
+      expect(posthog.init).not.toHaveBeenCalled();
+      nav.pathname = '/sign-up';
+      act(() => root.render(<PostHogProvider />));
+      expect(posthog.init).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('starts nothing without a key', () => {
     vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', '');

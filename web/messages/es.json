@@ -30427,5 +30427,57 @@
       "completeAction": "Regístrese para completar sus acciones",
       "assignAction": "Regístrese para asignar acciones a su equipo"
     }
+  },
+  "publicTools": {
+    "ctaTitle": "Descubre cómo hablan de tu marca las respuestas de IA",
+    "ctaText": "Sigue las respuestas de ChatGPT, Gemini y Google AI con Ansvisor.",
+    "seeDemo": "Ver la demo"
+  },
+  "robotsTool": {
+    "title": "Generador de robots.txt para bots de IA",
+    "metaDescription": "Elige qué bots de IA pueden leer tu sitio, conserva tus demás reglas y copia el robots.txt terminado. Gratis, sin cuenta y en tu navegador.",
+    "subtitle": "Elige qué bots de IA pueden leer tu sitio y copia el archivo terminado. No necesitas cuenta.",
+    "private": "Lo que pegas se queda en tu navegador.",
+    "bots": {
+      "title": "Qué hace cada bot",
+      "bot": "Bot",
+      "company": "Empresa",
+      "does": "Qué hace",
+      "follows": "¿Respeta robots.txt?",
+      "followsAnswer": {
+        "yes": "Sí",
+        "notAlways": "No siempre",
+        "usuallyNot": "Normalmente no"
+      },
+      "what": {
+        "oai-searchbot": "Busca páginas para las respuestas de búsqueda de ChatGPT.",
+        "claude-searchbot": "Busca páginas para las respuestas de búsqueda de Claude.",
+        "perplexitybot": "Busca páginas para mostrarlas y enlazarlas en las respuestas de Perplexity.",
+        "duckassistbot": "Lee páginas para las respuestas de IA de DuckDuckGo, que nombran sus fuentes.",
+        "mistralai-index": "Busca páginas para la búsqueda del asistente de Mistral.",
+        "chatgpt-user": "Abre una página cuando una pregunta en ChatGPT la necesita.",
+        "claude-user": "Abre una página cuando una pregunta en Claude la necesita.",
+        "perplexity-user": "Abre una página cuando una pregunta en Perplexity la necesita.",
+        "mistralai-user": "Abre una página cuando una pregunta en el asistente de Mistral la necesita.",
+        "gptbot": "Recopila páginas para entrenar los modelos de OpenAI.",
+        "claudebot": "Recopila páginas para entrenar los modelos de Anthropic.",
+        "google-extended": "No es un rastreador: indica a Google si tus páginas pueden usarse para Gemini. No cambia nada en la Búsqueda de Google."
+      }
+    },
+    "know": {
+      "title": "Conviene saber",
+      "place": {
+        "title": "Dónde va el archivo",
+        "text": "En la raíz de tu sitio: example.com/robots.txt. Cada subdominio necesita el suyo."
+      },
+      "firewall": {
+        "title": "Tu firewall tiene sus propias reglas",
+        "text": "Una CDN o un firewall puede rechazar un bot aunque robots.txt lo permita."
+      },
+      "promise": {
+        "title": "Permitir no es garantizar",
+        "text": "Un bot permitido puede leer tus páginas. Que una respuesta de IA las use depende de la IA."
+      }
+    }
   }
 }

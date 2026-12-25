@@ -19,7 +19,7 @@
   ],
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/((?!tools/).*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

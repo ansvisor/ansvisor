@@ -9,6 +9,7 @@ import { chatAgenticForUser, chatPathOfAgentPath } from '@/lib/chat/legacy-route
 import { ipAccessForUser, logIpRefusal } from '@/lib/ip-allowlist/access';
 import { clientIpFromHeaders } from '@/lib/ip-allowlist/client-ip';
 import { IP_BLOCKED_PATH, IP_REFUSED_CODE } from '@/lib/ip-allowlist/constants';
+import { TOOL_LOCALE_HEADER, publicToolAt } from '@/lib/public-tools/tools';
 import {
   MFA_REQUIRED,
   MFA_VERIFY_PATH,
@@ -165,6 +166,12 @@ export async function proxy(request: NextRequest) {
   if (pathname === '/api' || pathname.startsWith('/api/')) return proxyApi(request);
 
   const pathnameWithoutLocale = pathname.replace(/^\/(en)/, '') || '/';
+
+  // A free public tool's language is its address's (lib/public-tools/tools.ts):
+  // on this very request, for request.ts. Never the visitor's own header.
+  request.headers.delete(TOOL_LOCALE_HEADER);
+  const tool = publicToolAt(pathname);
+  if (tool) request.headers.set(TOOL_LOCALE_HEADER, tool.locale);
 
   let supabaseResponse: NextResponse | undefined;
   let user: ({ id: string } & MfaUserLike) | null = null;
