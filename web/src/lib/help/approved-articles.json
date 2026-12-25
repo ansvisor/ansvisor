@@ -8826,6 +8826,9 @@
         "leads on prompts",
         "you vs rivals",
         "rivals by platform",
+        "chosen first",
+        "who does ai name first",
+        "prompts where a rival is first",
         "rival alerts",
         "competitor passed you",
         "you overtook",
@@ -8994,7 +8997,11 @@
         },
         {
           "heading": "You vs. rivals",
-          "text": "Under the trend and the leaderboard, **You vs. rivals** lists every tracked brand, with its logo, on one metric; your row is marked **You**. Pick the metric with the tabs:\n\n- **Visibility**: the share of answered prompts each brand shows up in, under **All** and on each AI platform, ChatGPT, Gemini and Google AI Overviews first. Many platforms scroll sideways. Stronger gold marks higher values.\n- **Share of voice**: each brand's mentions out of every tracked brand's mentions.\n- **Position**: where AI usually names each brand, such as **#1.4**; lower is better, best first. **vs. the leader** shows how many places each brand trails. Every brand is measured alike, so your figure can differ slightly from the **Avg. position** card.\n\nThere's no Sentiment tab: AI's tone is measured only for your brand."
+          "text": "Under the trend and the leaderboard, **You vs. rivals** lists every tracked brand, with its logo, on one metric; your row is marked **You**. Pick the metric with the tabs:\n\n- **Visibility**: the share of answered prompts each brand shows up in, under **All** and on each AI platform, ChatGPT, Gemini and Google AI Overviews first. Many platforms scroll sideways. Stronger gold marks higher values.\n- **Share of voice**: each brand's mentions out of every tracked brand's mentions.\n- **Position**: where AI usually names each brand, such as **#1.4**; lower is better, best first. **vs. the leader** shows how many places each brand trails. Every brand is measured alike, so your figure can differ slightly from the **Avg. position** card.\n\n- **Chosen first**: who AI names first when people choose, described next.\n\nThere's no Sentiment tab: AI's tone is measured only for your brand."
+        },
+        {
+          "heading": "Chosen first",
+          "text": "The **Chosen first** tab of **You vs. rivals** shows, of all AI answers to your Choose prompts (best-of and recommendation questions), the share that names each brand before any other tracked brand, under **All** and on each AI platform. **Named first** counts only the answers that already name you; Chosen first also counts the answers that leave you out. A line under the table says how many answers put none of these brands first.\n\n**Prompts where a rival is first** lists the prompts whose answers name one rival first more often than you, as counts of answers, widest gap first. Click one to open it.\n\nIt always counts Choose prompts, whatever the **Funnel stage** filter; the other filters apply, and past dates work too. Under 20 answers it says **Low sample** instead of a rate; a platform with fewer than 20 shows a dash."
         },
         {
           "heading": "AI share of voice",
@@ -9054,7 +9061,7 @@
         },
         {
           "heading": "Funnel stage",
-          "text": "**Funnel stage**, before the other filters, narrows the tab to one stage of the **Share of funnel** card: **All**, **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU**. Every card, **Data health**, the answers in a card's breakdown and the CSV export then count only that stage's prompts. Prompts with no stage yet, whose intent hasn't been read, are left out. **Share of funnel** keeps all three stages: it compares them.\n\nThe stage is kept in the page's address, so a link you share opens on it. It stays when you switch brands, and it doesn't carry over to the other tabs."
+          "text": "**Funnel stage**, before the other filters, narrows the tab to one stage of the **Share of funnel** card: **All**, **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU**. Every card, **Data health**, the answers in a card's breakdown and the CSV export then count only that stage's prompts. Prompts with no stage yet, whose intent hasn't been read, are left out. **Share of funnel** keeps all three stages: it compares them. **Chosen first** always counts Choose.\n\nThe stage is kept in the page's address, so a link you share opens on it. It stays when you switch brands, and it doesn't carry over to the other tabs."
         },
         {
           "heading": "A weekly review",
@@ -9158,6 +9165,7 @@
         "net sentiment",
         "performance",
         "named first",
+        "chosen first",
         "citation share",
         "win rate"
       ],
@@ -9171,6 +9179,7 @@
         "what is coverage",
         "what is share of voice",
         "how often am I named first",
+        "who does AI recommend first",
         "share of cited links"
       ],
       "plan": "all",
@@ -9199,6 +9208,10 @@
         {
           "heading": "Coverage, share of voice and the other rates",
           "text": "The key metric cards on the **Visibility** page also show:\n\n- **Coverage**: the share of answered prompts where you appear at least once.\n- **Share of voice**: your mentions out of all mentions of tracked brands.\n- **Avg. position**: where you're named in the answers that name you. Lower is better.\n- **Citation rate**: the share of answers that cite your domain.\n- **Named first**: of the answers that name you, the share that name you before any other brand.\n- **Citation share**: of every link the answers cite, the share that points to your site. Citation rate counts answers; this counts links.\n- **Net sentiment**: the positive minus the negative share of the answers that name you.\n\nA rate based on fewer than 20 answers, or for Citation share 20 links, says **Low sample** and shows no change."
+        },
+        {
+          "heading": "Named first and Chosen first",
+          "text": "Both count the answers that name you before any other tracked brand; they differ in what they divide by:\n\n- **Named first** looks only at the answers that already name you, on every prompt: once AI names you, how often are you first?\n- **Chosen first** looks at all answers to your Choose prompts (best-of and recommendation questions), so an answer that leaves you out lowers it: when people choose, how often does AI put you first?\n\nIf 25 of 100 answers name you and 20 of them name you first, Named first is 80% and, on Choose prompts, Chosen first is 20%. Find Named first among the key metric cards, and Chosen first as a tab of **You vs. rivals**, beside every rival's rate. Under 20 answers, both say **Low sample**."
         },
         {
           "heading": "One platform at a time",

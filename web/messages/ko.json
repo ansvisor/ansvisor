@@ -13140,7 +13140,8 @@
       "metric": {
         "visibility": "가시성",
         "shareOfVoice": "점유율",
-        "position": "순위"
+        "position": "순위",
+        "chosenFirst": "첫 번째 선택"
       },
       "about": {
         "visibility": "각 브랜드가 등장한 답변된 Prompt의 비율로, 전체와 AI 플랫폼별로 보여 줍니다.",
@@ -13155,6 +13156,27 @@
       "behind": "{places}계단 뒤",
       "you": "나",
       "platformsNote": "{count, plural, other {AI 플랫폼 #개}} · 한 화면에 다 보이지 않으면 옆으로 스크롤하세요"
+    },
+    "chosenFirst": {
+      "loading": "첫 번째 선택 불러오는 중",
+      "loadFailed": "첫 번째 선택을 불러오지 못했습니다",
+      "empty": "아직 선택하기 단계 프롬프트가 없습니다",
+      "emptyTopic": "이 주제에는 선택하기 단계 프롬프트가 없습니다",
+      "emptyBody": "최고 제품 및 추천을 묻는 프롬프트를 추가하면 AI가 누구를 가장 먼저 언급하는지 볼 수 있습니다.",
+      "add": "추가",
+      "base": "{prompts, plural, other {선택하기 프롬프트 #개}} · {answers, plural, other {AI 답변 #개}}",
+      "tip": "선택하기 단계 프롬프트에 대한 모든 AI 답변 중 추적 중인 다른 어떤 브랜드보다 먼저 해당 브랜드를 언급한 비율입니다. 가장 먼저 언급은 모든 프롬프트에서 이미 귀하를 언급한 답변만 셉니다. 첫 번째 선택은 귀하를 언급하지 않은 답변도 셉니다.",
+      "lowSample": "{count, plural, other {표본 부족 · 답변 #개}}",
+      "lowSampleBody": "비율은 답변 {count}개부터 표시됩니다. 더 긴 기간을 선택하세요.",
+      "lowSampleShort": "표본 부족",
+      "none": "답변의 {share}는 이 브랜드 중 어느 것도 가장 먼저 언급하지 않습니다.",
+      "behind": "경쟁사가 가장 먼저 언급되는 프롬프트",
+      "behindCount": "프롬프트 {total, number}개 중 {count, number}개",
+      "ofAnswers": "<b>{count}</b> / {total}",
+      "you": "나 <b>{count}</b>",
+      "showAll": "전체 보기 ({count}개)",
+      "showTop": "상위 {count}개 보기",
+      "showLess": "간략히 보기"
     },
     "sovCard": {
       "title": "AI 점유율",
@@ -13717,6 +13739,11 @@
         "title": "가장 먼저 언급",
         "body": "귀하를 언급하는 AI 답변 중 귀하가 가장 먼저 언급된 브랜드인 비율입니다.",
         "formula": "가장 먼저 언급 = 귀하를 먼저 언급한 답변 ÷ 귀하의 순위가 있는 답변 × 100"
+      },
+      "chosenFirst": {
+        "title": "첫 번째 선택",
+        "body": "선택하기 단계 프롬프트에 대한 모든 AI 답변 중 추적 중인 다른 어떤 브랜드보다 먼저 귀하가 언급된 비율입니다. 가장 먼저 언급과 달리 귀하를 언급하지 않은 답변도 포함됩니다.",
+        "formula": "첫 번째 선택 = 귀하를 먼저 언급한 선택하기 답변 ÷ 모든 선택하기 답변 × 100"
       },
       "citationShare": {
         "title": "인용 점유율",

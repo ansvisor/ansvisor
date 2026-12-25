@@ -13157,7 +13157,8 @@
       "metric": {
         "visibility": "Görünürlük",
         "shareOfVoice": "Ses payı",
-        "position": "Pozisyon"
+        "position": "Pozisyon",
+        "chosenFirst": "İlk tercih"
       },
       "about": {
         "visibility": "Her markanın göründüğü, yanıt alan promptların payı; genelde ve her AI platformunda.",
@@ -13172,6 +13173,27 @@
       "behind": "{places} sıra geride",
       "you": "Siz",
       "platformsNote": "{count, plural, one {# AI platformu} other {# AI platformu}} · hepsi sığmadığında yana kaydırın"
+    },
+    "chosenFirst": {
+      "loading": "İlk tercih yükleniyor",
+      "loadFailed": "İlk tercih yüklenemedi",
+      "empty": "Henüz Seç aşamasında prompt yok",
+      "emptyTopic": "Bu konuda Seç aşamasında prompt yok",
+      "emptyBody": "AI'ın önce kimi andığını görmek için “en iyisi hangisi” ve öneri prompt'ları ekleyin.",
+      "add": "Ekle",
+      "base": "{prompts, plural, one {# Seç prompt'u} other {# Seç prompt'u}} · {answers, plural, one {# AI yanıtı} other {# AI yanıtı}}",
+      "tip": "Seç aşamasındaki prompt'larınıza verilen tüm AI yanıtları içinde, markayı takip edilen diğer markalardan önce anan yanıtların payı. İlk sırada, tüm prompt'larda yalnızca adınızı zaten geçiren yanıtları sayar. İlk tercih, sizi hiç anmayan yanıtları da sayar.",
+      "lowSample": "{count, plural, one {Düşük örneklem · # yanıt} other {Düşük örneklem · # yanıt}}",
+      "lowSampleBody": "Oran {count} yanıttan itibaren görünür. Daha uzun bir tarih aralığı seçin.",
+      "lowSampleShort": "Düşük örneklem",
+      "none": "Yanıtların {share} kadarı bu markaların hiçbirini ilk sıraya koymuyor.",
+      "behind": "Bir rakibin ilk sırada olduğu prompt'lar",
+      "behindCount": "{total, number} prompt içinde {count, number}",
+      "ofAnswers": "<b>{count}</b> / {total}",
+      "you": "Siz <b>{count}</b>",
+      "showAll": "Tümünü göster ({count})",
+      "showTop": "İlk {count} tanesini göster",
+      "showLess": "Daha az göster"
     },
     "sovCard": {
       "title": "AI ses payı",
@@ -13734,6 +13756,11 @@
         "title": "İlk sırada",
         "body": "Adınızı geçiren AI yanıtları içinde, anılan ilk markanın siz olduğu yanıtların payı.",
         "formula": "İlk sırada = sizi ilk sırada anan yanıtlar ÷ size sıra veren yanıtlar × 100"
+      },
+      "chosenFirst": {
+        "title": "İlk tercih",
+        "body": "Seç aşamasındaki prompt'larınıza verilen tüm AI yanıtları içinde, takip edilen diğer markalardan önce anıldığınız yanıtların payı. İlk sırada'dan farklı olarak sizi anmayan yanıtlar da sayılır.",
+        "formula": "İlk tercih = sizi ilk sırada anan Seç yanıtları ÷ tüm Seç yanıtları × 100"
       },
       "citationShare": {
         "title": "Kaynak payı",

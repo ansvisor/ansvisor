@@ -13169,7 +13169,8 @@
       "metric": {
         "visibility": "Sichtbarkeit",
         "shareOfVoice": "Share of Voice",
-        "position": "Position"
+        "position": "Position",
+        "chosenFirst": "Erste Wahl"
       },
       "about": {
         "visibility": "Der Anteil der beantworteten Prompts, in denen jede Marke vorkommt, insgesamt und auf jeder KI-Plattform.",
@@ -13184,6 +13185,27 @@
       "behind": "{places} Plätze dahinter",
       "you": "Sie",
       "platformsNote": "{count, plural, one {# KI-Plattform} other {# KI-Plattformen}} · seitlich scrollen, wenn nicht alle passen"
+    },
+    "chosenFirst": {
+      "loading": "Erste Wahl wird geladen",
+      "loadFailed": "Erste Wahl konnte nicht geladen werden",
+      "empty": "Noch keine Prompts der Phase Auswählen",
+      "emptyTopic": "Keine Prompts der Phase Auswählen in diesem Thema",
+      "emptyBody": "Fügen Sie Prompts nach dem Besten und nach Empfehlungen hinzu, um zu sehen, wen die KI zuerst nennt.",
+      "add": "Hinzufügen",
+      "base": "{prompts, plural, one {# Prompt der Phase Auswählen} other {# Prompts der Phase Auswählen}} · {answers, plural, one {# KI-Antwort} other {# KI-Antworten}}",
+      "tip": "Von allen KI-Antworten auf Ihre Prompts der Phase Auswählen der Anteil, der die Marke vor jeder anderen verfolgten Marke nennt. „Zuerst genannt“ zählt nur Antworten, die Sie bereits nennen, über alle Prompts. „Erste Wahl“ zählt auch Antworten, in denen Sie fehlen.",
+      "lowSample": "{count, plural, one {Geringe Stichprobe · # Antwort} other {Geringe Stichprobe · # Antworten}}",
+      "lowSampleBody": "Die Quote erscheint ab {count} Antworten. Wählen Sie einen längeren Zeitraum.",
+      "lowSampleShort": "Geringe Stichprobe",
+      "none": "{share} der Antworten nennen keine dieser Marken zuerst.",
+      "behind": "Prompts, bei denen ein Wettbewerber vorn liegt",
+      "behindCount": "{count, number} von {total, plural, one {# Prompt} other {# Prompts}}",
+      "ofAnswers": "<b>{count}</b> von {total}",
+      "you": "Sie <b>{count}</b>",
+      "showAll": "Alle {count} anzeigen",
+      "showTop": "Die ersten {count} anzeigen",
+      "showLess": "Weniger anzeigen"
     },
     "sovCard": {
       "title": "KI-Share of Voice",
@@ -13746,6 +13768,11 @@
         "title": "Zuerst genannt",
         "body": "Von den KI-Antworten, die Sie nennen, der Anteil, in dem Sie als erste Marke genannt werden.",
         "formula": "Zuerst genannt = Antworten, die Sie zuerst nennen ÷ Antworten mit Ihrer Position × 100"
+      },
+      "chosenFirst": {
+        "title": "Erste Wahl",
+        "body": "Von allen KI-Antworten auf Ihre Prompts der Phase Auswählen der Anteil, in dem Sie vor jeder anderen verfolgten Marke genannt werden. Anders als bei „Zuerst genannt“ zählen auch Antworten ohne Sie.",
+        "formula": "Erste Wahl = Auswählen-Antworten, die Sie zuerst nennen ÷ alle Auswählen-Antworten × 100"
       },
       "citationShare": {
         "title": "Zitieranteil",

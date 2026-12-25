@@ -13165,7 +13165,8 @@
       "metric": {
         "visibility": "Zichtbaarheid",
         "shareOfVoice": "Share of voice",
-        "position": "Positie"
+        "position": "Positie",
+        "chosenFirst": "Eerste keuze"
       },
       "about": {
         "visibility": "Het aandeel beantwoorde prompts waarin elk merk voorkomt, in totaal en per AI-platform.",
@@ -13180,6 +13181,27 @@
       "behind": "{places} plaatsen achter",
       "you": "U",
       "platformsNote": "{count, plural, one {# AI-platform} other {# AI-platforms}} · scroll opzij als ze niet allemaal passen"
+    },
+    "chosenFirst": {
+      "loading": "Eerste keuze laden",
+      "loadFailed": "Eerste keuze kon niet worden geladen",
+      "empty": "Nog geen prompts in de fase Kiezen",
+      "emptyTopic": "Geen prompts in de fase Kiezen in dit onderwerp",
+      "emptyBody": "Voeg prompts naar de beste en naar aanbevelingen toe om te zien wie AI als eerste noemt.",
+      "add": "Toevoegen",
+      "base": "{prompts, plural, one {# prompt in de fase Kiezen} other {# prompts in de fase Kiezen}} · {answers, plural, one {# AI-antwoord} other {# AI-antwoorden}}",
+      "tip": "Van alle AI-antwoorden op uw prompts in de fase Kiezen, het aandeel dat het merk vóór elk ander gevolgd merk noemt. Als eerste genoemd telt alleen de antwoorden die u al noemen, over alle prompts. Eerste keuze telt ook de antwoorden waarin u ontbreekt.",
+      "lowSample": "{count, plural, one {Kleine steekproef · # antwoord} other {Kleine steekproef · # antwoorden}}",
+      "lowSampleBody": "Het percentage verschijnt vanaf {count} antwoorden. Kies een langere periode.",
+      "lowSampleShort": "Kleine steekproef",
+      "none": "{share} van de antwoorden zet geen van deze merken op de eerste plaats.",
+      "behind": "Prompts waar een concurrent eerste is",
+      "behindCount": "{count, number} van {total, plural, one {# prompt} other {# prompts}}",
+      "ofAnswers": "<b>{count}</b> van {total}",
+      "you": "U <b>{count}</b>",
+      "showAll": "Toon alle {count}",
+      "showTop": "Toon de eerste {count}",
+      "showLess": "Minder tonen"
     },
     "sovCard": {
       "title": "AI-share of voice",
@@ -13742,6 +13764,11 @@
         "title": "Als eerste genoemd",
         "body": "Van de AI-antwoorden die u noemen, het aandeel waarin u het eerste genoemde merk bent.",
         "formula": "Als eerste genoemd = antwoorden die u eerst noemen ÷ antwoorden die u een positie geven × 100"
+      },
+      "chosenFirst": {
+        "title": "Eerste keuze",
+        "body": "Van alle AI-antwoorden op uw prompts in de fase Kiezen, het aandeel waarin u vóór elk ander gevolgd merk wordt genoemd. Anders dan bij Als eerste genoemd tellen ook antwoorden zonder u mee.",
+        "formula": "Eerste keuze = Kiezen-antwoorden die u eerst noemen ÷ alle Kiezen-antwoorden × 100"
       },
       "citationShare": {
         "title": "Bronaandeel",

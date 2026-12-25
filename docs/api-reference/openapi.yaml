@@ -943,7 +943,7 @@ components:
 
     CompetitorComparison:
       type: object
-      required: [brand, competitors, share_of_voice]
+      required: [brand, competitors, share_of_voice, chosen_first]
       properties:
         brand:
           type: object
@@ -1086,6 +1086,90 @@ components:
                   type: integer
                 total_competitor_mentions:
                   type: integer
+        chosen_first:
+          type: [object, "null"]
+          description: >-
+            Of all AI answers to the brand's Choose (BOFU) prompts, the share
+            that names each brand before any other tracked brand. Answers that
+            leave a brand out count too. Counted over whole UTC days. `null`
+            when it can't be read.
+          required:
+            [
+              answers,
+              prompts,
+              low_sample,
+              brand,
+              competitors,
+              none_first_answers,
+              prompts_rival_first,
+              by_platform,
+            ]
+          properties:
+            answers:
+              type: integer
+              description: AI answers to the Choose prompts; the shared denominator.
+            prompts:
+              type: integer
+              description: Choose prompts with an answer in the window.
+            low_sample:
+              type: boolean
+              description: True under 20 answers; every rate is then `null`.
+            brand:
+              type: object
+              required: [first_answers, rate_pct]
+              properties:
+                first_answers:
+                  type: integer
+                rate_pct:
+                  type: [number, "null"]
+            competitors:
+              type: array
+              items:
+                type: object
+                required: [competitor_id, name, first_answers, rate_pct]
+                properties:
+                  competitor_id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  first_answers:
+                    type: integer
+                  rate_pct:
+                    type: [number, "null"]
+            none_first_answers:
+              type: integer
+              description: Answers that put neither the brand nor a tracked competitor first.
+            prompts_rival_first:
+              type: integer
+              description: Prompts where one competitor is first in more answers than the brand.
+            by_platform:
+              type: array
+              items:
+                type: object
+                required:
+                  [platform, answers, low_sample, brand_rate_pct, competitors]
+                properties:
+                  platform:
+                    type: string
+                  answers:
+                    type: integer
+                  low_sample:
+                    type: boolean
+                    description: True under 20 answers on this platform; its rates are then `null`.
+                  brand_rate_pct:
+                    type: [number, "null"]
+                  competitors:
+                    type: array
+                    items:
+                      type: object
+                      required: [competitor_id, rate_pct]
+                      properties:
+                        competitor_id:
+                          type: string
+                          format: uuid
+                        rate_pct:
+                          type: [number, "null"]
 
     SourceCategory:
       type: string

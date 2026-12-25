@@ -13158,7 +13158,8 @@
       "metric": {
         "visibility": "可視性",
         "shareOfVoice": "シェア・オブ・ボイス",
-        "position": "順位"
+        "position": "順位",
+        "chosenFirst": "第一候補"
       },
       "about": {
         "visibility": "回答されたPromptのうち、各ブランドが登場した割合です（全体およびAIプラットフォーム別）。",
@@ -13173,6 +13174,27 @@
       "behind": "{places}位差",
       "you": "自社",
       "platformsNote": "{count, plural, other {#件のAIプラットフォーム}} · 収まらない場合は横にスクロールしてください"
+    },
+    "chosenFirst": {
+      "loading": "第一候補を読み込み中",
+      "loadFailed": "第一候補を読み込めませんでした",
+      "empty": "「選ぶ」段階のプロンプトはまだありません",
+      "emptyTopic": "このトピックに「選ぶ」段階のプロンプトはありません",
+      "emptyBody": "おすすめやベストを尋ねるプロンプトを追加すると、AI が最初に挙げるブランドがわかります。",
+      "add": "追加",
+      "base": "{prompts, plural, other {「選ぶ」プロンプト # 件}} · {answers, plural, other {AI の回答 # 件}}",
+      "tip": "「選ぶ」段階のプロンプトに対する AI の全回答のうち、追跡中の他のどのブランドより先にそのブランドを挙げた割合です。「最初に言及」は、全プロンプトのうち、すでにあなたに言及している回答だけを数えます。「第一候補」は、あなたに言及しない回答も数えます。",
+      "lowSample": "{count, plural, other {サンプル数少 · #件の回答}}",
+      "lowSampleBody": "割合は回答が {count} 件以上で表示されます。より長い期間を選択してください。",
+      "lowSampleShort": "サンプル数少",
+      "none": "回答の {share} は、これらのブランドのいずれも最初に挙げていません。",
+      "behind": "競合が最初に挙がるプロンプト",
+      "behindCount": "{total, number} 件中 {count, number} 件",
+      "ofAnswers": "<b>{count}</b> / {total}",
+      "you": "自社 <b>{count}</b>",
+      "showAll": "{count}件すべてを表示",
+      "showTop": "上位 {count} 件を表示",
+      "showLess": "折りたたむ"
     },
     "sovCard": {
       "title": "AIシェア・オブ・ボイス",
@@ -13735,6 +13757,11 @@
         "title": "最初に言及",
         "body": "あなたに言及する AI の回答のうち、あなたが最初に挙げられたブランドである割合。",
         "formula": "最初に言及 = 最初にあなたを挙げた回答 ÷ あなたの順位がある回答 × 100"
+      },
+      "chosenFirst": {
+        "title": "第一候補",
+        "body": "「選ぶ」段階のプロンプトに対する AI の全回答のうち、追跡中の他のどのブランドより先にあなたが挙げられた割合。「最初に言及」と違い、あなたに言及しない回答も数えます。",
+        "formula": "第一候補 = 最初にあなたを挙げた「選ぶ」の回答 ÷ 「選ぶ」の全回答 × 100"
       },
       "citationShare": {
         "title": "引用シェア",

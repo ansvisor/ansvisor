@@ -13163,7 +13163,8 @@
       "metric": {
         "visibility": "Visibilidad",
         "shareOfVoice": "Cuota de voz",
-        "position": "Posición"
+        "position": "Posición",
+        "chosenFirst": "Primera opción"
       },
       "about": {
         "visibility": "La proporción de Prompts respondidos en los que aparece cada marca, en total y en cada plataforma de IA.",
@@ -13178,6 +13179,27 @@
       "behind": "{places} puestos por detrás",
       "you": "Usted",
       "platformsNote": "{count, plural, one {# plataforma de IA} other {# plataformas de IA}} · desplácese en horizontal si no caben todas"
+    },
+    "chosenFirst": {
+      "loading": "Cargando Primera opción",
+      "loadFailed": "No se pudo cargar Primera opción",
+      "empty": "Aún no hay prompts de la etapa Elegir",
+      "emptyTopic": "No hay prompts de la etapa Elegir en este tema",
+      "emptyBody": "Añada prompts sobre la mejor opción y de recomendación para ver a quién nombra primero la IA.",
+      "add": "Añadir",
+      "base": "{prompts, plural, one {# prompt de la etapa Elegir} other {# prompts de la etapa Elegir}} · {answers, plural, one {# respuesta de IA} other {# respuestas de IA}}",
+      "tip": "De todas las respuestas de IA a sus prompts de la etapa Elegir, la proporción que nombra la marca antes que a cualquier otra marca seguida. Mencionado primero solo cuenta las respuestas que ya le nombran, en todos los prompts. Primera opción también cuenta las respuestas que no le nombran.",
+      "lowSample": "{count, plural, one {Muestra baja · # respuesta} other {Muestra baja · # respuestas}}",
+      "lowSampleBody": "La tasa se muestra a partir de {count} respuestas. Elija un período más largo.",
+      "lowSampleShort": "Muestra baja",
+      "none": "El {share} de las respuestas no pone primero a ninguna de estas marcas.",
+      "behind": "Prompts en los que un competidor es el primero",
+      "behindCount": "{count, number} de {total, plural, one {# prompt} other {# prompts}}",
+      "ofAnswers": "<b>{count}</b> de {total}",
+      "you": "Usted <b>{count}</b>",
+      "showAll": "Mostrar los {count}",
+      "showTop": "Mostrar los {count} primeros",
+      "showLess": "Mostrar menos"
     },
     "sovCard": {
       "title": "Cuota de voz en IA",
@@ -13740,6 +13762,11 @@
         "title": "Mencionado primero",
         "body": "De las respuestas de IA que le nombran, la proporción en la que es la primera marca nombrada.",
         "formula": "Mencionado primero = respuestas que le nombran primero ÷ respuestas que le dan posición × 100"
+      },
+      "chosenFirst": {
+        "title": "Primera opción",
+        "body": "De todas las respuestas de IA a sus prompts de la etapa Elegir, la proporción en la que se le nombra antes que a cualquier otra marca seguida. A diferencia de Mencionado primero, también cuentan las respuestas que no le nombran.",
+        "formula": "Primera opción = respuestas de Elegir que le nombran primero ÷ todas las respuestas de Elegir × 100"
       },
       "citationShare": {
         "title": "Cuota de citas",

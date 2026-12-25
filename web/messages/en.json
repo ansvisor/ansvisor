@@ -12792,7 +12792,8 @@
       "metric": {
         "visibility": "Visibility",
         "shareOfVoice": "Share of voice",
-        "position": "Position"
+        "position": "Position",
+        "chosenFirst": "Chosen first"
       },
       "about": {
         "visibility": "The share of answered prompts each brand shows up in, overall and on each AI platform.",
@@ -12807,6 +12808,27 @@
       "behind": "{places} places behind",
       "you": "You",
       "platformsNote": "{count, plural, one {# AI platform} other {# AI platforms}} · scroll sideways when they don't all fit"
+    },
+    "chosenFirst": {
+      "loading": "Loading Chosen first",
+      "loadFailed": "Couldn't load Chosen first",
+      "empty": "No Choose prompts yet",
+      "emptyTopic": "No Choose prompts in this topic",
+      "emptyBody": "Add best-of and recommendation prompts to see who AI names first.",
+      "add": "Add",
+      "base": "{prompts, plural, one {# Choose prompt} other {# Choose prompts}} · {answers, plural, one {# AI answer} other {# AI answers}}",
+      "tip": "Of all AI answers to your Choose prompts, the share that names the brand before any other tracked brand. Named first counts only the answers that already name you, on every prompt. Chosen first also counts the answers that leave you out.",
+      "lowSample": "{count, plural, one {Low sample · # answer} other {Low sample · # answers}}",
+      "lowSampleBody": "The rate shows from {count} answers. Pick a longer date range.",
+      "lowSampleShort": "Low sample",
+      "none": "{share} of the answers put none of these brands first.",
+      "behind": "Prompts where a rival is first",
+      "behindCount": "{count, number} of {total, plural, one {# prompt} other {# prompts}}",
+      "ofAnswers": "<b>{count}</b> of {total}",
+      "you": "You <b>{count}</b>",
+      "showAll": "Show all {count}",
+      "showTop": "Show the top {count}",
+      "showLess": "Show less"
     },
     "sovCard": {
       "title": "AI share of voice",
@@ -13366,6 +13388,11 @@
         "title": "Named first",
         "body": "Of the AI answers that name you, the share where you are the first brand named.",
         "formula": "Named first = answers naming you first ÷ answers that place you × 100"
+      },
+      "chosenFirst": {
+        "title": "Chosen first",
+        "body": "Of all AI answers to your Choose prompts, the share where you are named before any other tracked brand. Unlike Named first, answers that leave you out count too.",
+        "formula": "Chosen first = Choose answers naming you first ÷ all Choose answers × 100"
       },
       "citationShare": {
         "title": "Citation share",
