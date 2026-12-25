@@ -8,3 +8,9 @@ export const MAX_OPEN_FAQ_PAGES = 50;
 
 /** Days a discarded page's questions are given back instead of suggesting new ones. */
 export const FAQ_REOPEN_DAYS = 30;
+
+/**
+ * Pages whose FAQ is written for one of the month's content allowance
+ * (plan.limits.maxOpportunitiesPerMonth): pages 1 to 3 use one, 4 to 6 two.
+ */
+export const FAQ_PAGES_PER_CONTENT = 3;

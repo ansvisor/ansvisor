@@ -47,8 +47,8 @@ import { assertWriter } from './catalog.js';
  *   - POST /api/content-faqs/questions/:id/remove: taken out, a spare takes its place;
  *   - POST /api/content-faqs/questions/:id/add: a spare added;
  *   - POST /api/content-faqs/sets/approve { brandId, ids }: these pages'
- *     questions approved, each using one of the month's FAQ pages; their
- *     answers are written in the background;
+ *     questions approved, counted toward the month's content allowance (3
+ *     pages use one); their answers are written in the background;
  *   - PATCH /api/content-faqs/answers/:id { answer }: an answer changed;
  *   - POST /api/content-faqs/answers/:id/write { fact }: an answer written
  *     from what the person says;

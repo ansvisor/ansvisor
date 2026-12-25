@@ -9,7 +9,7 @@ import { readBrandStandards } from '../content-rules.js';
 import { settlePool } from '../concurrency.js';
 import { logger } from '../logger.js';
 import { readPage } from './page.js';
-import { getFaqPageAllowance, getFaqPageQuotaStatus } from '../plan-guard.js';
+import { getFaqAllowance, getFaqPagesLeft } from '../plan-guard.js';
 import { MAX_FACT_CHARS, writeFromFact } from './answer.js';
 import { answered, faqBlock, fileName, manyBlocks } from './render.js';
 import { FaqsError, PAGE_SIZE, ensurePages, listPages } from './page-list.js';
@@ -305,25 +305,26 @@ export async function addSpare(item, { db = supabaseAdmin } = {}) {
 
 /**
  * A person approves these pages' questions: the worker writes their answers,
- * and each uses one of the month's FAQ pages, all or none.
+ * and they count toward the month's content allowance, all or none.
  */
 export async function approveSets(
   brandId,
   ids,
-  { orgId, userId, db = supabaseAdmin, allowance = getFaqPageAllowance } = {},
+  { orgId, userId, db = supabaseAdmin, allowance = getFaqAllowance } = {},
 ) {
-  const { limit, since, periodEnd } = await allowance(orgId);
+  const { limit, perContent, since, periodEnd } = await allowance(orgId);
   const { data, error } = await db.rpc('approve_faq_sets', {
     p_brand_id: brandId,
     p_set_ids: ids,
     p_user_id: userId,
     p_since: since,
     p_limit: limit,
+    p_pages_per_content: perContent,
   });
   if (error) throw fail('approve_faq_sets', error);
   if (data === -1) {
-    const { remaining } = await getFaqPageQuotaStatus(orgId);
-    throw new FaqsError(403, 'faq_limit', 'The plan’s FAQ pages for this month aren’t enough.', {
+    const remaining = await getFaqPagesLeft(orgId);
+    throw new FaqsError(403, 'faq_limit', 'The month’s content allowance isn’t enough.', {
       limit,
       remaining,
       periodEnd,
@@ -357,7 +358,7 @@ export async function editAnswer(item, value, { db = supabaseAdmin } = {}) {
   );
 }
 
-/** A question answered from the fact a person gives; it uses no FAQ page. */
+/** A question answered from the fact a person gives; it counts toward nothing. */
 export async function answerFromFact(
   item,
   value,

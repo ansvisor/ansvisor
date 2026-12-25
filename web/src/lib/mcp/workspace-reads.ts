@@ -199,7 +199,6 @@ const LIMIT_KEYS = [
   'maxDomainsPerBrand',
   'maxSiteAudits',
   'maxOpportunitiesPerMonth',
-  'maxFaqPagesPerMonth',
 ] as const;
 
 export async function getPlanFactsFor(auth: McpAuthContext) {

@@ -15,17 +15,6 @@ const plan = {
 };
 
 describe('applyPlanOverrides', () => {
-  it('gives a contract stored before FAQ pages existed as many as its opportunities', () => {
-    const limits = (plan_overrides) =>
-      applyPlanOverrides(
-        { limits: { maxOpportunitiesPerMonth: -1, maxFaqPagesPerMonth: -1 } },
-        { plan: 'enterprise', plan_overrides },
-      ).limits.maxFaqPagesPerMonth;
-    expect(limits({ maxOpportunitiesPerMonth: 125 })).toBe(125);
-    expect(limits({ maxOpportunitiesPerMonth: 125, maxFaqPagesPerMonth: 40 })).toBe(40);
-    expect(limits({ maxBrands: 4 })).toBe(-1);
-  });
-
   it('merges enterprise overrides without mutating the plan', () => {
     const result = applyPlanOverrides(plan, {
       plan: 'enterprise',
