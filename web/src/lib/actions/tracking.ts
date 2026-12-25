@@ -736,8 +736,9 @@ export async function getInsightsOpportunities(brandId: string): Promise<Insight
       return { suggestions: [], trackedTopicIds: [], contentUsage: null, firstListPending: false };
     // ChatGPT Business Hub's (00527) aren't rated for fit, which the card
     // ranks by: they stay in Prompts › Suggestions, and the card's states
-    // read as they did without them.
-    const suggestions = read.suggestions.filter((s) => s.source !== 'business_hub');
+    // read as they did without them. Rows locked at the plan's limit (#3810)
+    // have no text to show.
+    const suggestions = read.suggestions.filter((s) => s.source !== 'business_hub' && !s.locked);
     const topicIds = [...new Set(suggestions.flatMap((s) => (s.topicId ? [s.topicId] : [])))];
     const readTrackedTopics = async (): Promise<string[] | null> => {
       if (topicIds.length === 0) return [];

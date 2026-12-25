@@ -35,6 +35,8 @@ import {
 } from '@/lib/prompts/suggestion-source';
 import { PROMPT_TEXT_MAX, cleanPromptText } from '@/lib/prompt-text';
 import { businessHubEnabled } from '@/lib/business-hub/flag';
+import { lockSuggestions, type LockedPreview } from '@/lib/prompts/locked-preview';
+import { readLockedPreviewState } from '@/lib/prompts/locked-preview-read';
 import { parseFunnelStage, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
 import {
   getBrandContext,
@@ -76,6 +78,11 @@ export interface PromptSuggestion {
   status: 'new' | 'added' | 'dismissed';
   generatedAt: string;
   expiresAt: string;
+  /**
+   * Locked at the plan's prompt limit (#3810): its text is a placeholder
+   * from the server and only its funnel stage is real. Absent otherwise.
+   */
+  locked?: true;
 }
 
 interface SuggestionRow {
@@ -141,8 +148,28 @@ export type PromptSuggestionsRead =
        * ChatGPT Business Hub button.
        */
       businessHub: boolean;
+      /**
+       * The card under the locked rows, when the workspace tracks every
+       * prompt its plan allows (#3810); null when nothing is locked.
+       */
+      lockedPreview: LockedPreview | null;
     }
   | ReadFailure;
+
+/**
+ * The list as it may reach the page: past the plan's prompt limit, every
+ * row after the first few is locked on the server (lockSuggestions), so its
+ * text never leaves it. As it was otherwise.
+ */
+async function lockAtLimit(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  brandId: string,
+  list: PromptSuggestion[],
+): Promise<{ suggestions: PromptSuggestion[]; lockedPreview: LockedPreview | null }> {
+  const state = await readLockedPreviewState(supabase, brandId);
+  if (!state) return { suggestions: list, lockedPreview: null };
+  return lockSuggestions(list, state);
+}
 
 /**
  * The brand's open suggestions. A failure comes back as a value, never
@@ -169,9 +196,15 @@ export async function getPromptSuggestions(brandId: string): Promise<PromptSugge
       stale: boolean;
       everGenerated?: boolean;
     };
+    const { suggestions, lockedPreview } = await lockAtLimit(
+      supabase,
+      brandId,
+      data.suggestions.map(mapRow),
+    );
     return {
       ok: true,
-      suggestions: data.suggestions.map(mapRow),
+      suggestions,
+      lockedPreview,
       stale: data.stale,
       // An older API without the field: treat the brand as having had a list.
       everGenerated: data.everGenerated !== false,
@@ -204,11 +237,14 @@ export async function readAllPromptSuggestions(brandId: string): Promise<PromptS
       .range(from, to);
     return { data: (data ?? null) as SuggestionRow[] | null, error };
   });
-  return rows.filter((row) => !isExpiredBusinessHubSuggestion(row, now)).map(mapRow);
+  const open = rows.filter((row) => !isExpiredBusinessHubSuggestion(row, now)).map(mapRow);
+  // Past the plan's limit the file holds what the list shows readable (#3810).
+  const { suggestions } = await lockAtLimit(supabase, brandId, open);
+  return suggestions.filter((s) => !s.locked);
 }
 
 export type RefreshPromptSuggestionsResult =
-  | { ok: true; suggestions: PromptSuggestion[] }
+  | { ok: true; suggestions: PromptSuggestion[]; lockedPreview: LockedPreview | null }
   | {
       ok: false;
       failure: typeof NO_TOPICS | typeof LIST_FULL | typeof NO_CATALOG | typeof NO_SOURCE_DATA;
@@ -266,7 +302,7 @@ export async function refreshPromptSuggestions(
       };
     }
     const data = (await res.json()) as { suggestions: SuggestionRow[] };
-    return { ok: true, suggestions: data.suggestions.map(mapRow) };
+    return { ok: true, ...(await lockAtLimit(supabase, brandId, data.suggestions.map(mapRow))) };
   } catch {
     // No answer, or one cut off: a dropped connection.
     return NO_ANSWER;
@@ -304,7 +340,12 @@ export async function getSuggestionSourceCounts(brandId: string): Promise<DataSo
 
 export type TopUpPromptSuggestionsResult =
   | { ok: true; refreshed: false }
-  | { ok: true; refreshed: true; suggestions: PromptSuggestion[] }
+  | {
+      ok: true;
+      refreshed: true;
+      suggestions: PromptSuggestion[];
+      lockedPreview: LockedPreview | null;
+    }
   | ReadFailure;
 
 /**
@@ -345,7 +386,11 @@ export async function topUpPromptSuggestions(
     }
     const data = (await res.json()) as { refreshed: boolean; suggestions?: SuggestionRow[] };
     if (!data.refreshed) return { ok: true, refreshed: false };
-    return { ok: true, refreshed: true, suggestions: (data.suggestions ?? []).map(mapRow) };
+    return {
+      ok: true,
+      refreshed: true,
+      ...(await lockAtLimit(supabase, brandId, (data.suggestions ?? []).map(mapRow))),
+    };
   } catch {
     // No answer, or one cut off: a dropped connection.
     return NO_ANSWER;

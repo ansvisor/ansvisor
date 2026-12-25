@@ -2,23 +2,27 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { X } from 'lucide-react';
+import { MessageSquarePlus, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { InfoTip } from '@/components/settings/info-tip';
+import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { useUserRole } from '@/hooks/use-user-role';
 import { ENGINE_NAMES } from '@/config/platform-labels';
 import { cn } from '@/lib/utils';
 import { getBrandChanges, type BrandChangesResult } from '@/lib/actions/change-alerts';
 import {
   PERCENT_METRICS,
+  balanceChangeAlerts,
   isBadNews,
   pickChangeAlerts,
+  steadiestPlatform,
   type ChangeAlert,
 } from '@/lib/change-alerts';
+import type { PlatformTableRow } from '@/lib/insights-summary';
 
-/** Rows shown before "Show N more". */
-const SHOWN = 3;
+/** Rows shown before "Show N more": the best rise and the biggest fall. */
+const SHOWN = 2;
 
 const SETTINGS_HREF = '/dashboard/settings/notifications#change-alerts';
 const answersHref = (platform: string) =>
@@ -47,6 +51,15 @@ function writeDismissed(brandId: string, dismissed: Record<string, number>) {
   }
 }
 
+/** Closes every given change at once, as × does one by one; the dismissed map after. */
+function dismissAll(brandId: string, alerts: readonly ChangeAlert[]): Record<string, number> {
+  const now = Date.now();
+  const next = { ...readDismissed(brandId) };
+  for (const alert of alerts) next[alert.id] = now;
+  writeDismissed(brandId, next);
+  return next;
+}
+
 /**
  * "Sharp changes" on Visibility › Overview (change alerts, 00691): the
  * brand's and its competitors' moves the daily check found in the last 7
@@ -56,9 +69,26 @@ function writeDismissed(brandId: string, dismissed: Record<string, number>) {
  * actions from a short-lived change). × hides a line for 7 days in this
  * browser. Nothing shows while it reads, on a failed read, or with nothing
  * to say.
+ *
+ * Balanced (owner, 25 Dec 2026): the header counts the rises and falls, the
+ * best rise comes first and the biggest fall under it. With no rise, the
+ * first line is the platform that held steadiest on the page's period (from
+ * `platforms`, the By AI platform rows). A fall gets "See why", which puts
+ * a question in Chat's side panel; a rise keeps its evidence link.
  */
-export function ChangeAlerts({ brandId }: { brandId: string }) {
+export function ChangeAlerts({
+  brandId,
+  platforms,
+  rangeLabel,
+}: {
+  brandId: string;
+  /** The page's By AI platform rows, for the steady line; null while they load. */
+  platforms?: readonly PlatformTableRow[] | null;
+  /** The page's period as a phrase ("last 7 days"). */
+  rangeLabel?: string;
+}) {
   const t = useTranslations('insights.changeAlerts');
+  const f = useFormatter();
   const { canManage } = useUserRole();
   const [result, setResult] = useState<BrandChangesResult | null>(null);
   const [dismissed, setDismissed] = useState<Record<string, number>>(() => readDismissed(brandId));
@@ -81,6 +111,14 @@ export function ChangeAlerts({ brandId }: { brandId: string }) {
 
   if (!alerts || alerts.length === 0) return null;
 
+  const { ordered, up, down } = balanceChangeAlerts(alerts);
+  const steady = up === 0 ? steadiestPlatform(platforms) : null;
+  // The steady line takes the rise's place among the first lines.
+  const lead = steady ? SHOWN - 1 : SHOWN;
+  const hidden = ordered.slice(lead);
+  const moreUp = hidden.filter((alert) => !isBadNews(alert)).length;
+  const moreDown = hidden.length - moreUp;
+
   const close = (alert: ChangeAlert) => {
     const next = { ...readDismissed(brandId), [alert.id]: Date.now() };
     writeDismissed(brandId, next);
@@ -88,14 +126,10 @@ export function ChangeAlerts({ brandId }: { brandId: string }) {
   };
   // Hides every listed change for a week at once, as × does one by one.
   const closeAll = () => {
-    const now = Date.now();
-    const next = { ...readDismissed(brandId) };
-    for (const alert of alerts) next[alert.id] = now;
-    writeDismissed(brandId, next);
-    setDismissed(next);
+    setDismissed(dismissAll(brandId, ordered));
     setAll(false);
   };
-  const shown = all ? alerts : alerts.slice(0, SHOWN);
+  const shown = all ? ordered : ordered.slice(0, lead);
 
   return (
     <section aria-label={t('label')} className="space-y-2" data-change-alerts="">
@@ -105,20 +139,52 @@ export function ChangeAlerts({ brandId }: { brandId: string }) {
           <span>· {t('held')}</span>
           <InfoTip label={t('infoLabel')} text={t('info')} />
         </span>
-        {canManage && (
-          <Link
-            href={SETTINGS_HREF}
-            data-action="insights.changeAlerts.settings"
-            className="underline-offset-4 hover:text-foreground hover:underline"
-          >
-            {t('settings')}
-          </Link>
-        )}
+        <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span data-change-alerts-counts="">
+            {t.rich('counts', {
+              up,
+              down,
+              rise: (chunks) => (
+                <span className="text-green-700 dark:text-green-400">{chunks}</span>
+              ),
+              fall: (chunks) => <span className="text-red-700 dark:text-red-400">{chunks}</span>,
+            })}
+          </span>
+          {canManage && (
+            <Link
+              href={SETTINGS_HREF}
+              data-action="insights.changeAlerts.settings"
+              className="underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {t('settings')}
+            </Link>
+          )}
+        </span>
       </div>
+      {steady && (
+        <div
+          data-change-alert-steady=""
+          className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card px-4 py-2.5 text-sm"
+        >
+          <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-muted-foreground" />
+          <p className="min-w-0 flex-[1_1_14rem] break-words">
+            <span className="font-semibold">
+              {t('steady', {
+                value: f.number(steady.visibility, { maximumFractionDigits: 0 }),
+                platform: steady.name,
+              })}
+            </span>
+            <span className="text-muted-foreground">
+              {' '}
+              · {t('steadyDetail', { range: rangeLabel ?? t('windows.7d') })}
+            </span>
+          </p>
+        </div>
+      )}
       {shown.map((alert) => (
         <ChangeLine key={alert.id} alert={alert} onClose={close} />
       ))}
-      {alerts.length > SHOWN && (
+      {hidden.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <button
             type="button"
@@ -127,7 +193,11 @@ export function ChangeAlerts({ brandId }: { brandId: string }) {
             className="underline underline-offset-2 hover:text-foreground"
             onClick={() => setAll(!all)}
           >
-            {all ? t('fewer') : t('more', { count: alerts.length - SHOWN })}
+            {all
+              ? t('fewer')
+              : moreUp > 0 && moreDown > 0
+                ? t('moreBoth', { up: moreUp, down: moreDown })
+                : t(moreUp > 0 ? 'moreUp' : 'moreDown', { count: hidden.length })}
           </button>
           <button
             type="button"
@@ -173,6 +243,9 @@ function ChangeLine({
       : t(up ? 'rose' : 'fell', values);
   const detail = t(alert.competitorId ? 'rivalDetail' : 'detail', values);
   const bad = isBadNews(alert);
+  const panel = useChatPanel();
+  // A fall asks Chat why; without the side panel it keeps its evidence link.
+  const why = bad && panel?.available;
   return (
     <div
       data-change-alert={alert.id}
@@ -195,17 +268,34 @@ function ChangeLine({
         <span className="text-muted-foreground"> · {detail}</span>
       </p>
       <div className="flex items-center gap-1">
-        <Link
-          href={
-            alert.competitorId ? competitorHref(alert.competitorId) : answersHref(alert.platform)
-          }
-          data-action={
-            alert.competitorId ? 'insights.changeAlerts.compare' : 'insights.changeAlerts.answers'
-          }
-          className={cn(buttonVariants({ size: 'sm', variant: 'outline' }), 'rounded-full')}
-        >
-          {alert.competitorId ? t('compare') : t('answers')}
-        </Link>
+        {why ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-action="insights.changeAlerts.why"
+            className="gap-1.5 rounded-full"
+            onClick={() => {
+              panel.fill(t(alert.competitorId ? 'whyRivalQuestion' : 'whyQuestion', values));
+              if (!panel.open) panel.toggle();
+            }}
+          >
+            <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden />
+            {t('why')}
+          </Button>
+        ) : (
+          <Link
+            href={
+              alert.competitorId ? competitorHref(alert.competitorId) : answersHref(alert.platform)
+            }
+            data-action={
+              alert.competitorId ? 'insights.changeAlerts.compare' : 'insights.changeAlerts.answers'
+            }
+            className={cn(buttonVariants({ size: 'sm', variant: 'outline' }), 'rounded-full')}
+          >
+            {alert.competitorId ? t('compare') : t('answers')}
+          </Link>
+        )}
         <Button
           type="button"
           variant="ghost"
