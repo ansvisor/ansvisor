@@ -1,15 +1,15 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, setup bar, start here, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
+keywords: [back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, setup bar, start here, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself, demo without signing up, public demo]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
-updated: 2026-12-23
-last_checked: 2026-12-23
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/add-your-first-brand.mdx, server/src/routes/topics.js, web/src/hooks/use-explore-demo.ts, web/src/components/billing/demo-banner.tsx]
+sources: [docs/guides/add-your-first-brand.mdx, server/src/routes/topics.js, web/src/hooks/use-explore-demo.ts, web/src/components/billing/demo-banner.tsx, web/src/lib/public-demo/snapshot.ts]
 ---
 When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has four steps, shown as tabs across the top of the card: **Brand**, **Topics**, **Prompts** and **Competitors**. The step you're on is highlighted in amber, and done steps get a green tick. A bar stays at the bottom of the card on every step: **Back** on the left, the step's main button, such as **Continue**, on the right. A longer step scrolls above it. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
 
@@ -38,6 +38,14 @@ While the first-month offer is on, your first paid month is 50% off either way, 
 - With the free trial, nothing is due today. The trial's card shows the offer, such as **Free until Dec 8, then $24.50 for your first month (SAVE50), then $49/month**, and the offer is charged when the trial ends.
 
 Stripe's checkout page for the trial shows the plan's usual price; the offer is added to your subscription right after.
+
+## Look around before you sign up
+
+On the cloud, anyone can open the demo at **app.ansvisor.com/demo**: no account, no card. It shows a made-up brand, Brewline Coffee, on five pages: **Visibility**, **Prompts**, **Competitors**, **Citations** and **Action Center**. You can switch between **24h**, **7d** and **30d**, and between light and dark.
+
+Pages with a lock, and buttons such as **Add prompt** or **Export**, open a small window instead: **Start free** takes you to sign-up, **Keep looking** goes back to the demo. Nothing you do there is saved.
+
+After you sign up, the sample brand below opens more pages.
 
 ## Explore the sample brand
 
