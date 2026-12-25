@@ -372,6 +372,11 @@
     "resume": "Reanudar seguimiento",
     "askAdmin": "Para reanudarlo, pídalo a un Administrador de su espacio de trabajo."
   },
+  "pickEmails": {
+    "text": "Elige los correos que quieres: todos empiezan desactivados.",
+    "open": "Elegir correos",
+    "dismiss": "Cerrar"
+  },
   "brandFreshness": {
     "rangeChip": "Últimos datos: {date}"
   },
@@ -12973,6 +12978,7 @@
       "infoLabel": "Sobre los cambios bruscos",
       "info": "Se comprueba una vez al día tras la última ejecución de la marca. Cada plataforma de IA se compara por separado, así que un día atípico nunca aparece aquí. Un cambio se muestra durante 7 días. Los umbrales se configuran en Configuración › Notificaciones.",
       "settings": "Configuración de alertas",
+      "counts": "<rise>{up} suben</rise> · <fall>{down} bajan</fall>",
       "metrics": {
         "visibility": "Visibilidad",
         "share_of_voice": "Cuota de voz",
@@ -12992,10 +12998,17 @@
       "rivalDown": "{name} en {platform}: {metric} {current}, baja desde {baseline}",
       "detail": "{window} frente a los 28 días anteriores · {answers} respuestas",
       "rivalDetail": "{window} frente a los 28 días anteriores · {answers} respuestas",
+      "steady": "Estable en {value}/100 en {platform}",
+      "steadyDetail": "la plataforma más estable · {range}",
       "answers": "Ver respuestas",
       "compare": "Comparar",
+      "why": "Ver por qué",
+      "whyQuestion": "¿Por qué cambió nuestra {metric} en {platform}: {current} en los {window} frente a {baseline} en los 28 días anteriores? Muéstrame las respuestas y el competidor que ocupó el puesto.",
+      "whyRivalQuestion": "¿Por qué subió la {metric} de {name} en {platform}: {current} en los {window} frente a {baseline} antes? Muéstrame las respuestas donde ocuparon nuestro puesto.",
       "close": "Ocultar este cambio durante una semana",
-      "more": "Mostrar {count} más",
+      "moreBoth": "Mostrar {up} más que suben · {down} más que bajan",
+      "moreUp": "Mostrar {count} más que suben",
+      "moreDown": "Mostrar {count} más que bajan",
       "fewer": "Mostrar menos",
       "closeAll": "Ocultar todos durante una semana"
     },
@@ -19401,6 +19414,19 @@
       "addAllHandled": "Estas sugerencias ya se habían añadido o descartado",
       "addAllFailed": "No se pudieron añadir las sugerencias",
       "addOne": "Añadir a los prompts monitorizados",
+      "locked": {
+        "title": "{count, plural, one {# pregunta más que tus compradores hacen a la IA} other {# preguntas más que tus compradores hacen a la IA}}",
+        "body": "Sigues los {max, number} prompts que permite tu plan. Estas sugerencias salen de tus propios datos y todavía no sigues ninguna.",
+        "statBofu": "Elegir · BOFU, lo más cerca de una venta",
+        "statDemand": "búsquedas de Google al mes detrás de ellas",
+        "statRival": "nombran a uno de tus competidores",
+        "notNow": "Ahora no",
+        "upgrade": "Mejorar plan",
+        "show": "Mostrar",
+        "lockTip": "Tu plan sigue {max, number} prompts. Quita uno o mejora tu plan para seguir este.",
+        "tracked": "{max, number} seguidos",
+        "noneLeft": "Te quedan 0 en tu plan"
+      },
       "addOneDone": "Prompt añadido a su lista monitorizada",
       "addOneFailed": "No se pudo añadir el prompt",
       "openTracked": "Ir a Prompts monitorizados",

@@ -252,6 +252,7 @@
       "subject": "{brand}: {count, plural, one {# sharp change} other {# sharp changes}} in AI answers",
       "title": "{count, plural, one {A sharp change} other {# sharp changes}} for {brand}",
       "line": "Checked after the brand's last run on {day}. Each change held over the last 3 or 7 days, against the 28 days before.",
+      "counts": "{up} up · {down} down",
       "you": "your",
       "rival": "{name}'s",
       "aRival": "a competitor's",

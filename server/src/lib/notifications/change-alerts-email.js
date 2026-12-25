@@ -41,6 +41,40 @@ function byWeight(a, b) {
 }
 
 /**
+ * Whether the change is bad news for the brand, as Overview reads it: its
+ * own score, share or citations fell, its negative share or average position
+ * rose, or a competitor gained.
+ */
+export function isBadNews(change) {
+  if (change.competitorId) return change.change > 0;
+  if (change.metric === 'negative_sentiment' || change.metric === 'average_position') {
+    return change.change > 0;
+  }
+  return change.change < 0;
+}
+
+/**
+ * The changes in the order Overview lists them (owner, 25 Dec 2026: showing
+ * only falls makes a team think nothing works): the best rise first, the
+ * biggest fall second, then the rest biggest first; with the rises ("up")
+ * and falls ("down") counted.
+ *
+ * @param {object[]} changes
+ * @returns {{ ordered: object[], up: number, down: number }}
+ */
+export function balanceChanges(changes) {
+  const sorted = [...changes].sort(byWeight);
+  const ups = sorted.filter((change) => !isBadNews(change));
+  const downs = sorted.filter((change) => isBadNews(change));
+  const lead = [ups[0], downs[0]].filter(Boolean);
+  return {
+    ordered: [...lead, ...sorted.filter((change) => !lead.includes(change))],
+    up: ups.length,
+    down: downs.length,
+  };
+}
+
+/**
  * One line of the list, e.g. "Gemini: your Visibility score 29.8/100, down
  * from 41.2 (last 3 days, 1,240 answers)." Never "pts" (#3815).
  */
@@ -82,10 +116,10 @@ export function changeLine(change, competitors, locale) {
  */
 export function renderChangeAlertsEmail({ brand, day, changes, competitors }, locale) {
   const t = translator(locale);
-  const sorted = [...changes].sort(byWeight);
-  const shown = sorted.slice(0, MAX_ITEMS);
-  const more = sorted.length - shown.length;
-  const values = { brand, count: changes.length, day: dayLabel(day, locale) };
+  const { ordered, up, down } = balanceChanges(changes);
+  const shown = ordered.slice(0, MAX_ITEMS);
+  const more = ordered.length - shown.length;
+  const values = { brand, count: changes.length, day: dayLabel(day, locale), up, down };
   const items = shown.map((change) => changeLine(change, competitors, locale));
   if (more > 0) items.push(t('notifications.changeAlerts.more', { count: more }));
   return {
@@ -93,7 +127,10 @@ export function renderChangeAlertsEmail({ brand, day, changes, competitors }, lo
     html: tagLinks(
       notificationHtml({
         title: t('notifications.changeAlerts.title', values),
-        lines: [t('notifications.changeAlerts.line', values)],
+        lines: [
+          t('notifications.changeAlerts.line', values),
+          t('notifications.changeAlerts.counts', values),
+        ],
         items,
         button: { label: t('notifications.changeAlerts.button'), url: changesUrl() },
         why: t('notifications.changeAlerts.why', values),
