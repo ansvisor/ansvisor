@@ -178,6 +178,12 @@ export const DEMO_GUARDED = [
   guard('DELETE /catalog/topic-categories', brandIn('query')),
   guard('PUT /catalog/suggestion-focus', brandIn('body')),
   guard('POST /catalog/upload', brandIn('query')),
+  // A Shopify store's product FAQ (shopify-faq.js, #3811): drafting costs AI,
+  // and an approved question is written to the store.
+  guard('POST /catalog/shopify/faq/draft', brandIn('body')),
+  guard('POST /catalog/shopify/faq/publish', brandIn('body')),
+  guard('PATCH /catalog/shopify/faq/:id', rowIn('shopify_product_faqs', 'path')),
+  guard('DELETE /catalog/shopify/faq/:id', rowIn('shopify_product_faqs', 'path')),
 
   // Webflow (cms.js): the demo's connection is a sample.
   guard('POST /cms/brands/:brandId/webflow', brandIn('path')),

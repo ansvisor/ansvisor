@@ -1,4 +1,25 @@
 {
+  "inviteNudge": {
+    "rivalTitle": "{rival}, {count} prompt'ta sizden önde",
+    "lostTitle": "Bu hafta AI yanıtlarında {count} prompt kaybettiniz",
+    "visitTitle": "{platform} sitenize bir ziyaretçi gönderdi",
+    "visitTitleUnnamed": "Bir AI asistanı sitenize bir ziyaretçi gönderdi",
+    "share": "Bunu bir ekip arkadaşınızla paylaşın: aynı sonuçları görür ve harekete geçmenize yardım eder.",
+    "email": "Ekip arkadaşınızın e-postası",
+    "emailPlaceholder": "ekiparkadasi@sirket.com",
+    "emailRequired": "Bir e-posta adresi girin.",
+    "invite": "Davet et",
+    "asAnalyst": "Analist olarak katılır. Rolünü Ayarlar'dan değiştirebilirsiniz.",
+    "notNow": "Şimdi değil",
+    "never": "Bir daha gösterme",
+    "sent": "Davet gönderildi",
+    "failed": "Davet gönderilemedi. Tekrar deneyin.",
+    "noEmail": "E-posta gönderilemedi. Bunun yerine bu bağlantıyı paylaşın.",
+    "link": "Davet bağlantısı",
+    "copy": "Bağlantıyı kopyala",
+    "linkCopied": "Bağlantı kopyalandı",
+    "done": "Tamam"
+  },
   "idleSignOut": {
     "title": "Hâlâ burada mısınız?",
     "body": "Bir süredir işlem yapmadınız. Çalışma alanınızın güvenlik ayarı gereği <time></time> sonra çıkış yapılacak.",

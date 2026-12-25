@@ -74,8 +74,8 @@
     },
     "structuredData": {
       "title": "Product structured data on its page",
-      "missing": "The product page’s Product schema leaves out: {{fields}}. Add them in your theme, or with an app that writes Product structured data.",
-      "noSchema": "The product page has no Product schema. Add Product structured data in your theme, or with an app that writes it.",
+      "missing": "The product page’s Product schema leaves out: {{fields}}. Turn on Ansvisor product data in Online Store › Themes › Customize › App embeds, or add them in your theme.",
+      "noSchema": "The product page has no Product schema. Turn on Ansvisor product data in Online Store › Themes › Customize › App embeds.",
       "unknown": "Run a Site Audit of this product page in Ansvisor to check its structured data."
     }
   }
