@@ -153,6 +153,8 @@ export function RobotsBuilder({
             </Label>
             <Textarea
               id="robots-builder-existing"
+              // robots.txt reads left to right in every language; the hint in the empty box doesn't.
+              dir={existing ? 'ltr' : undefined}
               value={existing}
               onChange={(e) => setExisting(e.target.value)}
               placeholder={t('existingPlaceholder')}
@@ -178,6 +180,7 @@ export function RobotsBuilder({
             </div>
             <pre
               data-slot="robots-builder-output"
+              dir="ltr"
               className="max-h-64 overflow-auto rounded-md border bg-muted p-2 font-mono text-xs whitespace-pre text-foreground"
             >
               {output}
