@@ -31,12 +31,13 @@ const MAX_TAKEN = 400;
 /** A short code for what a person can do about it. */
 export function errorCode(err) {
   if (err instanceof PlanLimitError) return err.statusCode === 402 ? 'no_plan' : 'ai_budget';
-  if (['no_text', 'no_questions'].includes(err?.code)) return err.code;
+  if (['no_text', 'no_questions', 'no_answers'].includes(err?.code)) return err.code;
   if (err?.name === 'PageFetchError' || err?.code === 'http_error') return 'page_unreadable';
   return 'failed';
 }
 
-const coded = (code) => Object.assign(new Error(code), { code });
+/** An error a person is told about by its code. */
+export const coded = (code) => Object.assign(new Error(code), { code });
 
 export async function brandRow(brandId, db) {
   const { data, error } = await db

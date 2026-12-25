@@ -15,6 +15,7 @@ vi.mock('../config/supabase.js', () => ({
 const {
   claimOpportunitySlots,
   getContentUsage,
+  getFaqPagesLeft,
   getOpportunityQuotaStatus,
   getOpportunityRequestAllowance,
 } = await import('./plan-guard.js');
@@ -44,9 +45,10 @@ function org(plan, endsAt = '2026-11-12T00:00:00.000Z') {
     });
 }
 
-function used(opportunities, briefs = 0) {
+function used(opportunities, briefs = 0, faqPages = 0) {
   tables.opportunity_usage = () => chain({ count: opportunities });
   tables.brief_usage = () => chain({ count: briefs });
+  tables.faq_page_usage = () => chain({ count: faqPages });
 }
 
 beforeEach(() => {
@@ -66,6 +68,24 @@ describe('getOpportunityQuotaStatus', () => {
     org('growth');
     used(43);
     expect(await getOpportunityQuotaStatus('o1')).toEqual({ used: 43, limit: 50, remaining: 7 });
+  });
+
+  it('takes one for every started 3 pages of FAQs', async () => {
+    org('starter');
+    used(4, 0, 3);
+    expect(await getOpportunityQuotaStatus('o1')).toEqual({
+      used: 5,
+      limit: 10,
+      remaining: 5,
+      faqs: { used: 1, pages: 3 },
+    });
+    expect(await getFaqPagesLeft('o1')).toBe(15);
+    used(4, 0, 4);
+    expect((await getOpportunityQuotaStatus('o1')).used).toBe(6);
+    // Four more groups, and two pages in the one begun.
+    expect(await getFaqPagesLeft('o1')).toBe(14);
+    org('enterprise');
+    expect(await getFaqPagesLeft('o1')).toBe(-1);
   });
 
   it('never reports negative remaining', async () => {
@@ -88,6 +108,7 @@ describe('claimOpportunitySlots', () => {
     const [name, args] = rpc.mock.calls[0];
     expect(name).toBe('claim_opportunity_usage');
     expect(args).toMatchObject({ p_organization_id: 'o1', p_limit: 10, p_count: 3 });
+    expect(args.p_faq_pages_per_content).toBe(3);
     // Anchored to the billing day (the 12th), not the 1st of the month.
     expect(new Date(args.p_since).getUTCDate()).toBe(12);
   });
@@ -105,13 +126,20 @@ describe('getContentUsage', () => {
     vi.setSystemTime(new Date('2026-10-20T00:00:00.000Z'));
     try {
       org('growth');
-      used(32, 5);
+      used(32, 5, 4);
       expect(await getContentUsage('o1')).toEqual({
         plan: 'growth',
         planName: expect.any(String),
         periodStart: '2026-10-12T00:00:00.000Z',
         periodEnd: '2026-11-12T00:00:00.000Z',
-        opportunities: { used: 32, limit: 50, remaining: 18, perRequest: 5 },
+        opportunities: {
+          used: 34,
+          limit: 50,
+          remaining: 16,
+          faqs: { used: 2, pages: 4 },
+          perRequest: 5,
+          faqPagesPerContent: 3,
+        },
         briefs: { used: 5, limit: 50, remaining: 45 },
       });
     } finally {

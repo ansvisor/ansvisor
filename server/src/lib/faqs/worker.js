@@ -1,5 +1,6 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { logger } from '../logger.js';
+import { answersFailed, runAnswers } from './answer-run.js';
 import { MAX_ATTEMPTS, moveSet, runSuggestions } from './suggest-run.js';
 
 /**
@@ -9,9 +10,18 @@ import { MAX_ATTEMPTS, moveSet, runSuggestions } from './suggest-run.js';
  * server's cron every minute, which also takes up what a stopped server left.
  */
 
-/** The jobs in turn: the statuses each takes and what runs them. */
+/** The jobs in turn: the statuses each takes, what runs them, and what ends a set that never ends. */
 const JOBS = [
-  { statuses: ['queued', 'measuring'], run: runSuggestions, stuck: { status: 'failed' } },
+  {
+    statuses: ['queued', 'measuring'],
+    run: runSuggestions,
+    stuck: (set, { db }) => moveSet(set, set.status, { status: 'failed', error: 'failed' }, db),
+  },
+  {
+    statuses: ['approved'],
+    run: runAnswers,
+    stuck: (set, { db }) => answersFailed(set, 'failed', { db }),
+  },
 ];
 /** Rounds one wake runs at most; the next minute goes on. */
 const MAX_ROUNDS = 20;
@@ -45,7 +55,7 @@ async function runJob(job, db) {
   if (!sets.length) return false;
   // Taken too many times without an end: the server died on it, so it stops here.
   const stuck = sets.filter((s) => s.attempts > MAX_ATTEMPTS);
-  for (const set of stuck) await moveSet(set, set.status, { error: 'failed', ...job.stuck }, db);
+  for (const set of stuck) await job.stuck(set, { db });
   const rest = sets.filter((s) => s.attempts <= MAX_ATTEMPTS);
   if (!rest.length) return true;
   const renew = setInterval(() => renewClaims(rest, db), RENEW_MS);

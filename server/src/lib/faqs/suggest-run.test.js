@@ -45,7 +45,7 @@ const worker = (db) =>
       {
         statuses: ['queued', 'measuring'],
         run: (sets) => runSuggestions(sets, deps(db)),
-        stuck: { status: 'failed' },
+        stuck: () => {},
       },
     ],
   });
