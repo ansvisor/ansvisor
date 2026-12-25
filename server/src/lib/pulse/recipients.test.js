@@ -186,8 +186,14 @@ describe('resolveRecipients', () => {
 });
 
 describe('generatePulseForBrand', () => {
-  it('mails the brand’s readers while its Pulse is Daily', async () => {
+  it('mails the brand’s readers who chose it Daily, and no teammate who never saved (#3817)', async () => {
     db.settings = { frequency: 'daily', recipients: null };
+    expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: false });
+    expect(sent.to).toEqual([]);
+    db.prefs = [
+      { user_id: 'u1', brand_id: null, frequency: 'daily' },
+      { user_id: 'u2', brand_id: null, frequency: 'daily' },
+    ];
     expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: true });
     expect(sent.to).toEqual([['ana@acme.test', 'bo@acme.test']]);
   });
@@ -235,23 +241,23 @@ describe("people's own choices (00554)", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it('mails exactly the people it did before while nobody has saved', async () => {
+  it("mails only the brand's outside recipients while nobody has saved (#3817)", async () => {
     db.settings = { frequency: 'daily', recipients: ['ana@acme.test', 'client@partner.test'] };
     expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: true });
-    expect(sent.to).toEqual([['ana@acme.test', 'client@partner.test']]);
-    // Nobody's e-mail is looked up for it, as before.
-    expect(db.lookups).toEqual([]);
+    // Ana is on the list but never saved: her e-mails start off.
+    expect(sent.to).toEqual([['client@partner.test']]);
     expect(db.tables).toContain('notification_preferences');
   });
 
   it("leaves out a teammate who turned it off, and keeps the brand's list for the rest", async () => {
     db.settings = { frequency: 'daily', recipients: null };
-    db.prefs = [pref('u1', 'off')];
+    db.prefs = [pref('u1', 'off'), pref('u2', 'daily')];
     expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: true });
     expect(sent.to).toEqual([['bo@acme.test']]);
 
     // On a set list too: their address no longer speaks for them.
     sent.to = [];
+    db.prefs = [pref('u1', 'off')];
     db.settings = { frequency: 'notable', recipients: ['ana@acme.test', 'client@partner.test'] };
     await generatePulseForBrand('b1');
     expect(sent.to).toEqual([['client@partner.test']]);
@@ -291,7 +297,7 @@ describe("people's own choices (00554)", () => {
 
   it('leaves a Weekly pick to the weekly e-mail, on Mondays too', async () => {
     db.settings = { frequency: 'daily', recipients: null };
-    db.prefs = [pref('u1', 'weekly')];
+    db.prefs = [pref('u1', 'weekly'), pref('u2', 'daily')];
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(TUESDAY);
     await generatePulseForBrand('b1');
@@ -324,6 +330,11 @@ describe('the first pulse after "Your first results are ready"', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
     db.settings = { frequency: 'daily', recipients: null };
+    // Both chose Daily: teammates who never saved get no pulse (#3817).
+    db.prefs = [
+      { user_id: 'u1', brand_id: null, frequency: 'daily' },
+      { user_id: 'u2', brand_id: null, frequency: 'daily' },
+    ];
   });
   afterEach(() => vi.useRealTimers());
 
@@ -349,7 +360,8 @@ describe('the first pulse after "Your first results are ready"', () => {
     db.settings = { frequency: 'daily', recipients: ['ANA@acme.test', 'client@partner.test'] };
     db.welcomed = [{ id: 'u1' }];
     await generatePulseForBrand('b1');
-    expect(sent.to).toEqual([['client@partner.test']]);
+    // Bo, who chose Daily, still gets his.
+    expect(sent.to).toEqual([['client@partner.test', 'bo@acme.test']]);
   });
 
   it('mails everyone when nobody got it lately (older or never)', async () => {
@@ -423,12 +435,13 @@ describe('carriedOverChoices', () => {
 });
 
 describe('teamChoices', () => {
-  it("takes a teammate's own choice, else the brand's, for each reader", async () => {
+  it("takes a teammate's own choice, else Off, for each reader", async () => {
     db.prefs = [{ user_id: 'u1', brand_id: null, frequency: 'daily' }];
     const team = await teamChoices('org-1', 'b1', { frequency: 'notable', recipients: null });
-    // The mock answers both kinds with the same rows: Ana saved, Bo didn't.
+    // The mock answers both kinds with the same rows: Ana saved, Bo didn't,
+    // so his start off (#3817), whatever the brand sends.
     expect(team.get('u1')).toEqual({ pulse: 'daily', traffic: 'daily' });
-    expect(team.get('u2')).toEqual({ pulse: 'weekly', traffic: 'weekly' });
+    expect(team.get('u2')).toEqual({ pulse: 'off', traffic: 'off' });
   });
 });
 

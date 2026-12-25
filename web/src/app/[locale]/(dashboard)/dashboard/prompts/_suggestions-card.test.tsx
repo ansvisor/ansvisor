@@ -9,6 +9,7 @@ import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { SuggestionSourceStates } from '@/lib/actions/integrations';
 import { SuggestionsCard, type SuggestionsExporter } from './_suggestions-card';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { lockSuggestions, type LockedPreview } from '@/lib/prompts/locked-preview';
 import type { Brand } from '@/types';
 
 /** The search opens from its small button (owner, 22 Dec 2026): click it, then the field. */
@@ -122,7 +123,12 @@ const openUpgrade = vi.fn();
 async function render(
   count: number,
   onAddTopic?: () => void,
-  read: { everGenerated?: boolean } = {},
+  read: {
+    everGenerated?: boolean;
+    suggestions?: PromptSuggestion[];
+    lockedPreview?: LockedPreview | null;
+  } = {},
+  upgradeAction?: (label: string) => React.ReactNode,
 ) {
   actions.getPromptSuggestions.mockResolvedValue({
     ok: true,
@@ -142,6 +148,7 @@ async function render(
             onAddTopic={onAddTopic}
             sourceStates={null}
             limitActions={<button type="button">Upgrade plan</button>}
+            upgradeAction={upgradeAction}
           />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
@@ -2112,5 +2119,81 @@ describe('SuggestionsCard — Export CSV', () => {
     act(() => root.unmount());
     expect(exportRef.current).toBeNull();
     root = createRoot(container);
+  });
+});
+
+describe('SuggestionsCard — locked preview at the plan limit (#3810)', () => {
+  const lockedRead = (count: number) => {
+    const list = Array.from({ length: count }, (_, i) => ({
+      ...suggestion(i + 1),
+      id: `s${String(i + 1).padStart(2, '0')}`,
+      funnelStage: i % 2 === 0 ? ('choose' as const) : ('compare' as const),
+    }));
+    return lockSuggestions(list, { maxPrompts: 50, competitorNames: [] });
+  };
+  const upgrade = (label: string) => <button type="button">{label}</button>;
+
+  beforeEach(() => window.localStorage.clear());
+
+  it('keeps the first 3 readable with a lock in place of +, and locks the rest', async () => {
+    await render(0, undefined, lockedRead(10), upgrade);
+    expect(container.querySelector('[data-slot="suggestions-plan-full"]')?.textContent).toBe(
+      '50 tracked · 0 left on your plan',
+    );
+    expect(container.querySelectorAll('[data-slot="suggestion-locked-add"]')).toHaveLength(3);
+    expect(container.querySelector('button[aria-label="Add to tracked prompts"]')).toBeNull();
+    expect(
+      container.querySelector('[data-slot="suggestion-locked-add"]')?.getAttribute('title'),
+    ).toBe('Your plan tracks 50 prompts. Remove one, or upgrade to track this.');
+    // Only the 3 readable rows' words are on the page.
+    const text = container.textContent ?? '';
+    expect(text).toContain('Prompt 1');
+    expect(text).toContain('Prompt 3');
+    for (const n of [4, 5, 6, 7, 8, 9, 10]) expect(text).not.toContain(`Prompt ${n}`);
+    // Four locked rows behind the card, numbered on from the readable ones.
+    const locked = container.querySelectorAll('[data-slot="suggestion-locked-row"]');
+    expect(locked).toHaveLength(4);
+    expect(locked[0].textContent).toMatch(/^4/);
+    expect(locked[0].querySelector('[data-stage]')).not.toBeNull();
+    expect(text).toContain('7 more questions your buyers ask AI');
+    expect(addAllButton()).toBeUndefined();
+    expect([...container.querySelectorAll('button')].some((b) => b.textContent === 'Upgrade')).toBe(
+      true,
+    );
+  });
+
+  it("shows the brand's figures, leaving out a zero", async () => {
+    await render(0, undefined, lockedRead(10), upgrade);
+    const stats = [...container.querySelectorAll('[data-stat]')].map((s) =>
+      s.getAttribute('data-stat'),
+    );
+    // 3 of the 7 locked are Choose; no Search Console rows, no competitors.
+    expect(stats).toEqual(['bofu']);
+    expect(container.querySelector('[data-stat="bofu"]')?.textContent).toContain('3');
+  });
+
+  it('folds to one line on Not now, and stays folded for the brand', async () => {
+    await render(0, undefined, lockedRead(10), upgrade);
+    const notNow = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Not now',
+    )!;
+    await act(async () => notNow.click());
+    expect(container.querySelector('[data-slot="locked-preview"][data-folded]')).not.toBeNull();
+    expect(container.querySelectorAll('[data-slot="suggestion-locked-row"]')).toHaveLength(0);
+    act(() => root.unmount());
+    root = createRoot(container);
+    forgetReads();
+    await render(0, undefined, lockedRead(10), upgrade);
+    expect(container.querySelector('[data-slot="locked-preview"][data-folded]')).not.toBeNull();
+  });
+
+  it('shows the + and Track All when nothing is locked', async () => {
+    await render(5, undefined, { lockedPreview: null }, upgrade);
+    expect(container.querySelector('[data-slot="suggestions-plan-full"]')).toBeNull();
+    expect(container.querySelectorAll('button[aria-label="Add to tracked prompts"]')).toHaveLength(
+      5,
+    );
+    expect(container.querySelector('[data-slot="locked-preview"]')).toBeNull();
+    expect(addAllButton()).toBeDefined();
   });
 });

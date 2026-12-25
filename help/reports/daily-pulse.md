@@ -4,7 +4,7 @@ route: /dashboard/settings/notifications
 keywords: [rivals this week, who passed you, leaderboard rank in the pulse, daily pulse, digest, notifications, email summary, highlights, warnings, lost this week, lost spots, weekly pulse]
 synonyms: [daily email, weekly email, brand digest, visibility alerts, stop the emails]
 plan: all
-updated: 2026-12-21
+updated: 2026-12-25
 last_checked: 2026-12-21
 owner: Cihan
 app_version: 0.3.0
@@ -24,7 +24,7 @@ Open **Settings › Notifications**. Under **Your e-mails**, **Daily Pulse** is 
 
 ## Choose who else gets it
 
-Admins can add people outside the workspace, such as a client, under **Send to people outside the workspace**: each brand has a list of addresses, separated by commas, and how often its pulse comes. Each address is checked when you save; invalid ones are listed under the field. Up to 50 addresses are stored. A teammate who hasn't saved their own choices gets the pulse as before: every teammate while the list is empty, else only those on it. The brand's frequency there also sets its webhook and Slack post; **Off** stops both.
+Admins can add people outside the workspace, such as a client, under **Send to people outside the workspace**: each brand has a list of addresses, separated by commas, and how often its pulse comes. Each address is checked when you save; invalid ones are listed under the field. Up to 50 addresses are stored. Since 25 December 2026, a teammate who hasn't saved their own choices gets no pulse: each turns it on in **Settings › Notifications**. The list reaches only people outside the workspace. The brand's frequency there also sets its webhook and Slack post; **Off** stops both.
 
 ## AI Traffic weekly digest
 

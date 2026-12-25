@@ -372,6 +372,11 @@
     "resume": "Tracking hervatten",
     "askAdmin": "Vraag een Beheerder van uw werkruimte om het te hervatten."
   },
+  "pickEmails": {
+    "text": "Kies de e-mails die je wilt: ze staan eerst allemaal uit.",
+    "open": "E-mails kiezen",
+    "dismiss": "Sluiten"
+  },
   "brandFreshness": {
     "rangeChip": "Laatste gegevens: {date}"
   },
@@ -12976,6 +12981,7 @@
       "infoLabel": "Over sterke veranderingen",
       "info": "Eén keer per dag gecontroleerd na de laatste run van het merk. Elk AI-platform wordt afzonderlijk vergeleken, dus één afwijkende dag verschijnt hier nooit. Een verandering blijft 7 dagen staan. Drempels stelt u in via Instellingen › Meldingen.",
       "settings": "Meldingsinstellingen",
+      "counts": "<rise>{up} omhoog</rise> · <fall>{down} omlaag</fall>",
       "metrics": {
         "visibility": "Zichtbaarheid",
         "share_of_voice": "Share of voice",
@@ -12995,10 +13001,17 @@
       "rivalDown": "{name} op {platform}: {metric} {current}, gedaald van {baseline}",
       "detail": "{window} vs. de 28 dagen ervoor · {answers} antwoorden",
       "rivalDetail": "{window} vs. de 28 dagen ervoor · {answers} antwoorden",
+      "steady": "Stabiel op {value}/100 op {platform}",
+      "steadyDetail": "het stabielste platform · {range}",
       "answers": "Antwoorden bekijken",
       "compare": "Vergelijken",
+      "why": "Bekijk waarom",
+      "whyQuestion": "Waarom veranderde onze {metric} op {platform}: {current} in de {window} tegenover {baseline} in de 28 dagen ervoor? Toon de antwoorden en de concurrent die de plek innam.",
+      "whyRivalQuestion": "Waarom steeg de {metric} van {name} op {platform}: {current} in de {window} tegenover {baseline} ervoor? Toon de antwoorden waarin zij onze plek innamen.",
       "close": "Deze verandering een week verbergen",
-      "more": "Nog {count} tonen",
+      "moreBoth": "Toon nog {up} omhoog · {down} omlaag",
+      "moreUp": "Toon nog {count} omhoog",
+      "moreDown": "Toon nog {count} omlaag",
       "fewer": "Minder tonen",
       "closeAll": "Alles een week verbergen"
     },
@@ -19405,6 +19418,19 @@
       "addAllHandled": "Deze suggesties waren al toegevoegd of verwijderd",
       "addAllFailed": "Kon de suggesties niet toevoegen",
       "addOne": "Toevoegen aan gevolgde prompts",
+      "locked": {
+        "title": "{count, plural, one {Nog # vraag die je kopers aan AI stellen} other {Nog # vragen die je kopers aan AI stellen}}",
+        "body": "Je volgt alle {max, number} prompts die je abonnement toestaat. Deze suggesties komen uit je eigen data, en je volgt er nog geen van.",
+        "statBofu": "Kiezen · BOFU, het dichtst bij een aankoop",
+        "statDemand": "Google-zoekopdrachten per maand erachter",
+        "statRival": "noemen een van je concurrenten",
+        "notNow": "Niet nu",
+        "upgrade": "Upgraden",
+        "show": "Tonen",
+        "lockTip": "Je abonnement volgt {max, number} prompts. Verwijder er een of upgrade om deze te volgen.",
+        "tracked": "{max, number} gevolgd",
+        "noneLeft": "Nog 0 over in je abonnement"
+      },
       "addOneDone": "Prompt toegevoegd aan uw gevolgde lijst",
       "addOneFailed": "Kan de prompt niet toevoegen",
       "openTracked": "Ga naar Gevolgde Prompts",
