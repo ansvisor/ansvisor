@@ -108,11 +108,11 @@ function agentScripts({ brandId, now }) {
       dataAsOf: asOf(latest),
       steps: [read('Read Visibility', 'Latest check', latest.length, 'get_visibility')],
       answer: [
-        `**Brewline is named in ${pct(now_.mentionRate)} of AI answers** in this check (${change >= 0 ? '+' : ''}${change} points against the one before). Its AI Visibility Score is ${now_.score}.`,
+        `**Brewline is named in ${pct(now_.mentionRate)} of AI answers** in this check (${change >= 0 ? 'up' : 'down'} from ${pct(before.mentionRate)} in the one before). Its AI Visibility Score is ${now_.score}.`,
         '',
         Math.abs(moved.change) >= 5
-          ? `${moved.name} moved most: ${moved.change > 0 ? 'up' : 'down'} ${Math.abs(Math.round(moved.change * 10) / 10)} points.`
-          : 'No platform moved by 5 points or more, so there is nothing to act on.',
+          ? `${moved.name} moved most: ${moved.change > 0 ? 'up' : 'down'} ${Math.abs(Math.round(moved.change * 10) / 10)}.`
+          : 'No platform moved by 5 or more, so there is nothing to act on.',
       ].join('\n'),
       sources: [{ label: 'Visibility', count: latest.length }],
     };

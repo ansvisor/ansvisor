@@ -5482,14 +5482,13 @@
     },
     "metricOn": "{engine}の{metric}",
     "units": {
-      "pts": "ポイント",
       "positions": "順位"
     },
     "change": "{delta} · {days, plural, other {#日間}}",
     "withinSwing": "通常の変動範囲内（このサンプルサイズでは±{band}）",
     "notEnoughData": "データが不足しています",
     "explains": "{delta}の要因",
-    "about": "約{points} {unit}",
+    "about": "約{points}",
     "offset": "変動を部分的に相殺",
     "nowCite": "{count, plural, other {#件のPromptが現在{page}を引用}}",
     "kinds": {
@@ -7668,7 +7667,7 @@
         "whatsNew": "新着情報"
       },
       "byFocus": {
-        "rivalRose": "今週、<link>{rival}</link>の言及率が{points, number}ポイント上昇しました。",
+        "rivalRose": "今週、<link>{rival}</link>はAI回答の{now, number}%で言及されています（{before, number}%から上昇）。",
         "startTitle": "質問から始める",
         "newForYou": {
           "title": "おすすめ",
@@ -9490,7 +9489,7 @@
         "unitLabel": "単位",
         "unit": {
           "percent": "%",
-          "absolute": "pt"
+          "absolute": "スコア"
         },
         "periodLabel": "期間",
         "period": {

@@ -166,7 +166,11 @@ export function focusStarters(focus: readonly FocusArea[], max = 4): StarterPick
 /** A competitor whose mention rate moved this week against the one before, in points. */
 export interface RivalMove {
   name: string;
+  /** How far its mention rate rose, now less before. */
   points: number;
+  /** Its mention rate this week and last, in % (#3815: both, never a points change). */
+  now: number;
+  before: number;
 }
 
 /** The smallest move a greeting line names: the impact report's minimum change. */
@@ -180,12 +184,16 @@ export const MIN_GREETING_POINTS = 3;
 export function focusGreeting(
   focus: readonly FocusArea[],
   facts: { rivalMove: RivalMove | null },
-): { key: 'rivalRose'; values: { rival: string; points: number } } | null {
+): { key: 'rivalRose'; values: { rival: string; now: number; before: number } } | null {
   for (const area of focus) {
     if (area === 'comp' && facts.rivalMove && facts.rivalMove.points >= MIN_GREETING_POINTS) {
       return {
         key: 'rivalRose',
-        values: { rival: facts.rivalMove.name, points: facts.rivalMove.points },
+        values: {
+          rival: facts.rivalMove.name,
+          now: facts.rivalMove.now,
+          before: facts.rivalMove.before,
+        },
       };
     }
   }

@@ -5464,14 +5464,13 @@
     },
     "metricOn": "{engine} {metric}",
     "units": {
-      "pts": "점",
       "positions": "순위"
     },
     "change": "{delta} · {days, plural, other {#일}}",
     "withinSwing": "정상 변동 범위 내(현재 샘플 크기 기준 ±{band})",
     "notEnoughData": "데이터 부족",
     "explains": "{delta} 변동 원인",
-    "about": "약 {points}{unit}",
+    "about": "약 {points}",
     "offset": "변동 일부 상쇄",
     "nowCite": "{count, plural, other {#개 Prompt에서 이제}} {page} 인용",
     "kinds": {
@@ -7650,7 +7649,7 @@
         "whatsNew": "새로운 소식"
       },
       "byFocus": {
-        "rivalRose": "이번 주 <link>{rival}</link>의 언급률이 {points, number}포인트 상승했습니다.",
+        "rivalRose": "이번 주 <link>{rival}</link>은(는) AI 답변의 {now, number}%에서 언급되었습니다({before, number}%에서 상승).",
         "startTitle": "질문으로 시작하기",
         "newForYou": {
           "title": "맞춤 추천",
@@ -9472,7 +9471,7 @@
         "unitLabel": "단위",
         "unit": {
           "percent": "%",
-          "absolute": "pts"
+          "absolute": "점수"
         },
         "periodLabel": "기간",
         "period": {

@@ -243,7 +243,7 @@ function weeklySummary(payload) {
   return [
     `${BRAND.name} appeared in answers to ${v.visiblePrompts} of its ${v.promptCount} tracked prompts this week, with an AI Visibility Score of ${v.score}.`,
     `Mentions ${i.mentionsChange === null ? 'held steady' : `moved ${signed(i.mentionsChange, '%')}`} against the week before, and ${i.positiveSentimentPct}% of the answers naming the brand were positive.`,
-    `Share of voice stands at ${sov.overallSov}%${sov.overallSovChange === null ? '' : ` (${signed(sov.overallSovChange, ' pts')})`}, strongest on ${IMPROVE_PLATFORM_LABELS[best.provider] ?? best.provider}.`,
+    `Share of voice stands at ${sov.overallSov}%${sov.overallSovChange === null ? '' : ` (was ${Math.round((sov.overallSov - sov.overallSovChange) * 10) / 10}%)`}, strongest on ${IMPROVE_PLATFORM_LABELS[best.provider] ?? best.provider}.`,
   ].join(' ');
 }
 

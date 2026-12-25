@@ -26,7 +26,7 @@ const change = (over = {}) => ({
 describe('changeLine', () => {
   it('words a fall of the brand’s own score', () => {
     expect(changeLine(change(), rivals, 'en')).toBe(
-      'Gemini: your Visibility score fell 11.4 pts, 41.2 → 29.8 (last 3 days, 1,240 answers).',
+      'Gemini: your Visibility score 29.8/100, down from 41.2 (last 3 days, 1,240 answers).',
     );
   });
 
@@ -44,9 +44,7 @@ describe('changeLine', () => {
         rivals,
         'en',
       ),
-    ).toBe(
-      "Gemini: Peec AI's share of voice rose 12.1 pts, 18% → 30.1% (last 7 days, 1,240 answers).",
-    );
+    ).toBe("Gemini: Peec AI's share of voice 30.1%, up from 18% (last 7 days, 1,240 answers).");
   });
 
   it('says a higher average position got worse', () => {
@@ -70,7 +68,12 @@ describe('changeLine', () => {
 describe('renderChangeAlertsEmail', () => {
   it('lists the biggest changes first and counts the rest', () => {
     const changes = Array.from({ length: MAX_ITEMS + 2 }, (_, i) =>
-      change({ change: -(10 + i), platform: i % 2 ? 'chatgpt' : 'gemini' }),
+      change({
+        change: -(10 + i),
+        current: 20,
+        baseline: 30 + i,
+        platform: i % 2 ? 'chatgpt' : 'gemini',
+      }),
     );
     const mail = renderChangeAlertsEmail(
       { brand: 'Acme', day: '2026-12-24', changes, competitors: rivals },
@@ -79,8 +82,8 @@ describe('renderChangeAlertsEmail', () => {
     expect(mail.subject).toBe('Acme: 10 sharp changes in AI answers');
     expect(mail.html).toContain('10 sharp changes for Acme');
     expect(mail.html).toContain('last run on Dec 24');
-    expect(mail.html.indexOf('fell 19 pts')).toBeLessThan(mail.html.indexOf('fell 18 pts'));
-    expect(mail.html).not.toContain('fell 10 pts');
+    expect(mail.html.indexOf('down from 39')).toBeLessThan(mail.html.indexOf('down from 38'));
+    expect(mail.html).not.toContain('down from 30');
     expect(mail.html).toContain('And 2 more changes on Brand Visibility.');
     expect(mail.html).toContain('/dashboard/insights');
     expect(mail.html).toContain('utm_campaign=change_alerts');
@@ -89,9 +92,9 @@ describe('renderChangeAlertsEmail', () => {
   it('puts the best rise first and the biggest fall second, with the counts', () => {
     const changes = [
       change({ change: -22.4 }),
-      change({ change: -14.3, platform: 'chatgpt' }),
+      change({ change: -14.3, baseline: 44.1, platform: 'chatgpt' }),
       change({ change: 7, current: 18, baseline: 11, platform: 'chatgpt' }),
-      change({ change: 12, competitorId: 'c1' }),
+      change({ change: 12, current: 30, baseline: 18, competitorId: 'c1' }),
     ];
     const mail = renderChangeAlertsEmail(
       { brand: 'Acme', day: '2026-12-24', changes, competitors: rivals },
@@ -99,10 +102,10 @@ describe('renderChangeAlertsEmail', () => {
     );
     expect(mail.html).toContain('1 up · 3 down');
     const at = (text) => mail.html.indexOf(text);
-    expect(at('rose 7 pts')).toBeGreaterThan(-1);
-    expect(at('rose 7 pts')).toBeLessThan(at('fell 22.4 pts'));
-    expect(at('fell 22.4 pts')).toBeLessThan(at('fell 14.3 pts'));
-    expect(at('fell 14.3 pts')).toBeLessThan(at('score rose 12 pts'));
+    expect(at('18/100, up from 11')).toBeGreaterThan(-1);
+    expect(at('18/100, up from 11')).toBeLessThan(at('down from 41.2'));
+    expect(at('down from 41.2')).toBeLessThan(at('down from 44.1'));
+    expect(at('down from 44.1')).toBeLessThan(at('30/100, up from 18'));
   });
 
   it('writes one change in the singular', () => {
@@ -147,9 +150,9 @@ describe('changeLines (weekly and monthly summaries)', () => {
     );
     expect(lines).toHaveLength(3);
     expect(lines[0]).toBe(
-      'Gemini: your Visibility score fell 11.4 pts, 41.2 → 29.8 (last 3 days, 1,240 answers).',
+      'Gemini: your Visibility score 29.8/100, down from 41.2 (last 3 days, 1,240 answers).',
     );
-    expect(lines[1]).toMatch(/^Gemini: Peec AI's Visibility score rose 9 pts/);
+    expect(lines[1]).toMatch(/^Gemini: Peec AI's Visibility score [\d.]+\/100, up from/);
     expect(lines[2]).toEqual({
       text: 'And 3 more changes on Brand Visibility.',
       link: { label: 'See the changes', url: expect.stringMatching(/\/dashboard\/insights$/) },
@@ -160,7 +163,7 @@ describe('changeLines (weekly and monthly summaries)', () => {
     expect(
       changeLines({ total: 1, top: [change()], competitors: rivals }, 'en', { link: false }),
     ).toEqual([
-      'Gemini: your Visibility score fell 11.4 pts, 41.2 → 29.8 (last 3 days, 1,240 answers).',
+      'Gemini: your Visibility score 29.8/100, down from 41.2 (last 3 days, 1,240 answers).',
     ]);
     expect(changeLines(null, 'en')).toEqual([]);
   });

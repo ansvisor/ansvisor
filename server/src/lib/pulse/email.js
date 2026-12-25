@@ -61,16 +61,25 @@ export function numbersIn(locale) {
 }
 
 /**
- * One KPI tile. `changeText` words the signed change ("+0.3 pts vs the 7 days
- * before"); without it the bare signed number shows. `note` is a small line
- * under the value that names what the number counts.
+ * One KPI tile. `changeText` words the change ("up from 11 the 7 days
+ * before"); without it the bare signed number shows. `sameText`, when
+ * given, shows in grey with no arrow instead (a change under 1, #3815). `note`
+ * is a small line under the value that names what the number counts.
  */
-function kpiCell(label, value, change, signedIn, { changeText = null, note = null } = {}) {
+function kpiCell(
+  label,
+  value,
+  change,
+  signedIn,
+  { changeText = null, sameText = null, note = null } = {},
+) {
   const roundedChange = change === null ? null : Math.round(change * 10) / 10;
   const changeHtml =
     change === null
       ? ''
-      : `<div style="font-size:12px;color:${roundedChange >= 0 ? '#067647' : '#B42318'};">${escapeHtml(roundedChange >= 0 ? '▲' : '▼')} ${escapeHtml(changeText ? changeText(signedIn(roundedChange)) : signedIn(roundedChange))}</div>`;
+      : sameText
+        ? `<div style="font-size:12px;color:#6E685E;">${escapeHtml(sameText)}</div>`
+        : `<div style="font-size:12px;color:${roundedChange >= 0 ? '#067647' : '#B42318'};">${escapeHtml(roundedChange >= 0 ? '▲' : '▼')} ${escapeHtml(changeText ? changeText(signedIn(roundedChange)) : signedIn(roundedChange))}</div>`;
   const noteHtml = note
     ? `<div style="font-size:11px;color:#6E685E;">${escapeHtml(note)}</div>`
     : '';
@@ -285,6 +294,8 @@ export function renderPulseEmail({
     rate: format(kpis.visibilityRate),
     weekRate: format(kpis.weekRate),
     trend: signedIn(trend),
+    direction: trend >= 0 ? 'up' : 'down',
+    before: format(Math.round((kpis.weekRate - trend) * 10) / 10),
   });
 
   // A weekly pulse words its passes once, under Rivals this week.
@@ -319,7 +330,14 @@ export function renderPulseEmail({
     <tr>
       ${kpiCell(t('pulse.kpi.visibility'), score(kpis.visibilityRate), null, signedIn)}
       ${kpiCell(t('pulse.kpi.trend'), score(kpis.weekRate), kpis.weekTrend, signedIn, {
-        changeText: (change) => t('pulse.trendChange', { change }),
+        // Where the 7-day average came from (#3815): "up from 11 the 7 days before".
+        changeText: () =>
+          t('pulse.trendChange', {
+            direction: kpis.weekTrend >= 0 ? 'up' : 'down',
+            before: format(Math.round((kpis.weekRate - kpis.weekTrend) * 10) / 10),
+          }),
+        sameText:
+          kpis.weekTrend != null && Math.abs(kpis.weekTrend) < 1 ? t('pulse.trendSame') : null,
       })}
     </tr>
     <tr>

@@ -5481,14 +5481,13 @@
     },
     "metricOn": "{engine} {metric}",
     "units": {
-      "pts": "puan",
       "positions": "sıra"
     },
     "change": "{delta} · {days, plural, one {# gün} other {# gün}}",
     "withinSwing": "Normal dalgalanma dahilinde (bu örneklem boyutunda ±{band})",
     "notEnoughData": "Yetersiz veri",
     "explains": "{delta} değişimini ne açıklıyor",
-    "about": "yaklaşık {points} {unit}",
+    "about": "yaklaşık {points}",
     "offset": "değişimi kısmen dengeledi",
     "nowCite": "{count, plural, one {# prompt artık atıfta bulunuyor:} other {# prompt artık atıfta bulunuyor:}} {page}",
     "kinds": {
@@ -7667,7 +7666,7 @@
         "whatsNew": "Yenilikler"
       },
       "byFocus": {
-        "rivalRose": "<link>{rival}</link> rakibinin bahsedilme oranı bu hafta {points, number} puan arttı.",
+        "rivalRose": "<link>{rival}</link> bu hafta yapay zekâ yanıtlarının %{now, number} kadarında geçiyor; önceki oran %{before, number}.",
         "startTitle": "Bir soruyla başlayın",
         "newForYou": {
           "title": "Sizin için yeni",
@@ -9489,7 +9488,7 @@
         "unitLabel": "Birim",
         "unit": {
           "percent": "%",
-          "absolute": "puan"
+          "absolute": "skor"
         },
         "periodLabel": "Dönem",
         "period": {

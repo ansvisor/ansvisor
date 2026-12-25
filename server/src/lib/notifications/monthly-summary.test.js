@@ -115,21 +115,23 @@ describe('rivals over the month', () => {
 describe('the monthly summary e-mail', () => {
   it('leads with the outcome, then the tiles, what moved it, rivals and the next goal', () => {
     const mail = renderMonthlySummary(figures(), 'en');
-    expect(mail.subject).toBe('Brewline rose 6.2 points and passed 2 rivals in November');
+    expect(mail.subject).toBe(
+      'Brewline rose to 56/100, up from 49.8, and passed 2 rivals in November',
+    );
     const body = text(mail.html);
     expect(body).toContain('YOUR MONTH IN AI · NOVEMBER 2026');
     expect(body).toContain('How AI answers named Brewline last month, against October.');
-    expect(body).toContain('56 Visibility score ▲ +6.2 pts');
+    expect(body).toContain('56 Visibility score ▲ up from 49.8');
     expect(body).toContain('#3 of 6 Among rivals ▲ from #5');
     expect(body).toContain('4,980 AI visits ▲ 31%');
     expect(body).toContain('$12,400 AI revenue ▲ 18%');
     expect(body).toContain(
-      '3 changes proven to work, +5.8 pts on average against similar prompts: /pricing +7.4 pts, /cold-brew-guide +5.1 pts and 1 more. · See what worked',
+      '3 changes proven to work, +5.8 on average against similar prompts: /pricing +7.4, /cold-brew-guide +5.1 and 1 more. · See what worked',
     );
     expect(body).toContain('24 changes shipped: 15 automatically, 9 by your team.');
     expect(body).not.toContain('still being measured');
     expect(body).toContain('RIVALS You passed Bravo and Delta.');
-    expect(body).toContain('NEXT GOAL Pass Acme (#2): 2.1 pts to go. · See where they win');
+    expect(body).toContain('NEXT GOAL Pass Acme (#2): 2.1 to go. · See where they win');
     expect(mail.html).toContain('/dashboard/competitors?competitor=c-acme');
     expect(body).toContain('Open the one-page report');
     expect(mail.html).toContain('/dashboard/reports?make=board&amp;month=2026-11&amp;brand=b1');
@@ -155,13 +157,13 @@ describe('the monthly summary e-mail', () => {
       }),
       'en',
     );
-    expect(mail.subject).toBe("Brewline's visibility fell 3.1 points in November");
+    expect(mail.subject).toBe("Brewline's visibility fell to 46.7/100 in November, down from 49.8");
     const body = text(mail.html);
-    expect(body).toContain('▼ −3.1 pts');
+    expect(body).toContain('▼ down from 49.8');
     expect(body).toContain('#4 of 6 Among rivals ▼ from #3');
     expect(body).toContain('3,000 AI visits ▼ 21%');
     expect(body).toContain('RIVALS Delta passed you.');
-    expect(body).toContain('Pass Delta (#3): 1.3 pts to go.');
+    expect(body).toContain('Pass Delta (#3): 1.3 to go.');
   });
 
   it('asks to connect AI traffic, leaves out revenue it doesn’t have, and counts what is still measured', () => {
@@ -202,11 +204,11 @@ describe('the monthly summary e-mail', () => {
     );
     const body = text(mail.html);
     expect(body).toContain(
-      '1 change proven to work: /pricing, +7.4 pts against similar prompts. · See what worked',
+      '1 change proven to work: /pricing, +7.4 against similar prompts. · See what worked',
     );
     expect(body).not.toContain('shipped');
     expect(body).toContain('#1 of 4 Among rivals Same place');
-    expect(body).toContain("You're #1. Acme is closest, 4.2 pts behind. · See them");
+    expect(body).toContain("You're #1. Acme is closest, 4.2 behind. · See them");
   });
 
   it('reads a first month without changes against a month before', () => {
@@ -247,7 +249,7 @@ describe('the monthly summary e-mail', () => {
     };
     const team = text(renderMonthlySummary(figures({ changes }), 'en').html);
     expect(team).toContain(
-      'SHARP CHANGES Gemini: your Visibility score fell 11.4 pts, 41.2 → 29.8 (last 7 days, 1,240 answers). · See the changes',
+      'SHARP CHANGES Gemini: your Visibility score 29.8/100, down from 41.2 (last 7 days, 1,240 answers). · See the changes',
     );
     expect(team.indexOf('SHARP CHANGES')).toBeGreaterThan(team.indexOf('RIVALS'));
     const outside = text(renderMonthlySummary(figures({ changes }), 'en', { outside: true }).html);
@@ -258,10 +260,12 @@ describe('the monthly summary e-mail', () => {
 
   it('speaks the reader’s language, without suffixes after a name', () => {
     const mail = renderMonthlySummary(figures(), 'tr');
-    expect(mail.subject).toBe('Brewline, Kasım ayında 6,2 puan yükseldi ve 2 rakibi geçti');
+    expect(mail.subject).toBe(
+      "Brewline, Kasım ayında 49,8 değerinden 56/100'e yükseldi ve 2 rakibi geçti",
+    );
     const body = text(mail.html);
     expect(body).toContain('YAPAY ZEKÂDA AYINIZ · KASIM 2026');
     expect(body).toContain('Geçtikleriniz: Bravo ve Delta.');
-    expect(body).toContain('Acme (#2) markasını geçin: 2,1 puan kaldı.');
+    expect(body).toContain('Acme (#2) markasını geçin: 2,1 kaldı.');
   });
 });

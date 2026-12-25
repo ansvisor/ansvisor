@@ -75,13 +75,15 @@ export function balanceChanges(changes) {
 }
 
 /**
- * One line of the list, e.g. "Gemini: your Visibility score fell 11.4 pts,
- * 41.2 → 29.8 (last 3 days, 1,240 answers)."
+ * One line of the list, e.g. "Gemini: your Visibility score 29.8/100, down
+ * from 41.2 (last 3 days, 1,240 answers)." Never "pts" (#3815).
  */
 export function changeLine(change, competitors, locale) {
   const t = translator(locale);
   const n = (value) => formatNumberIn(locale, value, { maximumFractionDigits: 1 });
   const unit = PERCENT.has(change.metric) ? '%' : '';
+  // A score out of 100 says so once, after the current value.
+  const outOf = change.metric === 'visibility' ? '/100' : unit;
   const values = {
     platform: platformLabel(change.platform),
     subject: change.competitorId
@@ -92,7 +94,7 @@ export function changeLine(change, competitors, locale) {
     metric: t(`notifications.changeAlerts.metrics.${change.metric}`),
     change: n(Math.abs(change.change)),
     baseline: `${n(change.baseline)}${unit}`,
-    current: `${n(change.current)}${unit}`,
+    current: `${n(change.current)}${outOf}`,
     window: t(`notifications.changeAlerts.windows.${change.window}`),
     answers: formatNumberIn(locale, change.currentAnswers, { maximumFractionDigits: 0 }),
   };

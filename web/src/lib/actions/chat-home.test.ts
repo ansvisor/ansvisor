@@ -384,7 +384,7 @@ describe('readFocusFill (CHAT-24 §4)', () => {
     expect(await readFocusFill(BRAND, ['comp', 'pd', 'bd'])).toEqual({
       ok: true,
       fill: { rival: 'Lumora', topic: 'Integrations', market: 'Germany' },
-      rivalMove: { name: 'Kestrel CRM', points: 10 },
+      rivalMove: { name: 'Kestrel CRM', points: 10, now: 30, before: 20 },
     });
     const gte = db.calls.find(
       ([table, name]) => table === 'insights_competitor_daily' && name === 'gte',
@@ -418,7 +418,7 @@ describe('readFocusFill (CHAT-24 §4)', () => {
     };
     expect(await readFocusFill(BRAND, ['comp'])).toMatchObject({
       fill: { rival: 'Lumora' },
-      rivalMove: { name: 'Kestrel CRM', points: 10 },
+      rivalMove: { name: 'Kestrel CRM', points: 10, now: 30, before: 20 },
     });
   });
 

@@ -5493,14 +5493,13 @@
     },
     "metricOn": "{metric} sur {engine}",
     "units": {
-      "pts": "pts",
       "positions": "positions"
     },
     "change": "{delta} · {days, plural, one {# jour} other {# jours}}",
     "withinSwing": "Dans la variation normale (±{band} avec cette taille d'échantillon)",
     "notEnoughData": "Données insuffisantes",
     "explains": "Ce qui explique la variation de {delta}",
-    "about": "environ {points} {unit}",
+    "about": "environ {points}",
     "offset": "compense en partie l'évolution",
     "nowCite": "{count, plural, one {# prompt cite désormais} other {# prompts citent désormais}} {page}",
     "kinds": {
@@ -7679,7 +7678,7 @@
         "whatsNew": "Nouveautés"
       },
       "byFocus": {
-        "rivalRose": "Le taux de Mentions de <link>{rival}</link> a augmenté de {points, number} points cette semaine.",
+        "rivalRose": "<link>{rival}</link> est cité dans {now, number} % des réponses de l'IA cette semaine, contre {before, number} %.",
         "startTitle": "Commencer par une question",
         "newForYou": {
           "title": "Nouveau pour vous",
@@ -9501,7 +9500,7 @@
         "unitLabel": "Unité",
         "unit": {
           "percent": "%",
-          "absolute": "pts"
+          "absolute": "score"
         },
         "periodLabel": "Période",
         "period": {

@@ -5483,14 +5483,13 @@
     },
     "metricOn": "{engine} – {metric}",
     "units": {
-      "pts": "pkt",
       "positions": "pozycji"
     },
     "change": "{delta} · {days, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}",
     "withinSwing": "W granicach normalnych wahań (±{band} przy tej wielkości próby)",
     "notEnoughData": "Za mało danych",
     "explains": "Co wyjaśnia zmianę o {delta}",
-    "about": "około {points} {unit}",
+    "about": "około {points}",
     "offset": "częściowo zrównoważyło zmianę",
     "nowCite": "{count, plural, one {# prompt cytuje teraz stronę} few {# prompty cytują teraz stronę} many {# promptów cytuje teraz stronę} other {# promptów cytuje teraz stronę}} {page}",
     "kinds": {
@@ -7669,7 +7668,7 @@
         "whatsNew": "Co nowego"
       },
       "byFocus": {
-        "rivalRose": "Wskaźnik wzmianek <link>{rival}</link> wzrósł w tym tygodniu o {points, number} pkt.",
+        "rivalRose": "<link>{rival}</link> pojawia się w tym tygodniu w {now, number}% odpowiedzi AI, wcześniej w {before, number}%.",
         "startTitle": "Zacznij od pytania",
         "newForYou": {
           "title": "Nowe dla Ciebie",
@@ -9491,7 +9490,7 @@
         "unitLabel": "Jednostka",
         "unit": {
           "percent": "%",
-          "absolute": "pkt"
+          "absolute": "wynik"
         },
         "periodLabel": "Okres",
         "period": {

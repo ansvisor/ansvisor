@@ -5487,14 +5487,13 @@
     },
     "metricOn": "{metric} en {engine}",
     "units": {
-      "pts": "pts",
       "positions": "posiciones"
     },
     "change": "{delta} · {days, plural, one {# día} other {# días}}",
     "withinSwing": "Dentro de la variación normal (±{band} con este tamaño de muestra)",
     "notEnoughData": "No hay suficientes datos",
     "explains": "Qué explica el cambio de {delta}",
-    "about": "aproximadamente {points} {unit}",
+    "about": "aproximadamente {points}",
     "offset": "compensó en parte el cambio",
     "nowCite": "{count, plural, one {# prompt ahora cita} other {# prompts ahora citan}} {page}",
     "kinds": {
@@ -7673,7 +7672,7 @@
         "whatsNew": "Novedades"
       },
       "byFocus": {
-        "rivalRose": "La tasa de menciones de <link>{rival}</link> subió {points, number} puntos esta semana.",
+        "rivalRose": "<link>{rival}</link> aparece en el {now, number}% de las respuestas de la IA esta semana, frente al {before, number}%.",
         "startTitle": "Empiece con una pregunta",
         "newForYou": {
           "title": "Nuevo para usted",
@@ -9495,7 +9494,7 @@
         "unitLabel": "Unidad",
         "unit": {
           "percent": "%",
-          "absolute": "pts"
+          "absolute": "puntuación"
         },
         "periodLabel": "Periodo",
         "period": {

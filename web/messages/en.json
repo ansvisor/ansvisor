@@ -5468,12 +5468,12 @@
       "avg_position": "Average position"
     },
     "metricOn": "{engine} {metric}",
-    "units": { "pts": "pts", "positions": "positions" },
+    "units": { "positions": "positions" },
     "change": "{delta} · {days, plural, one {# day} other {# days}}",
     "withinSwing": "Within normal swing (±{band} at this sample size)",
     "notEnoughData": "Not enough data",
     "explains": "What explains the {delta}",
-    "about": "about {points} {unit}",
+    "about": "about {points}",
     "offset": "partly offset the change",
     "nowCite": "{count, plural, one {# prompt now cites} other {# prompts now cite}} {page}",
     "kinds": {
@@ -7334,7 +7334,7 @@
         "whatsNew": "What’s new"
       },
       "byFocus": {
-        "rivalRose": "<link>{rival}</link>’s mention rate rose {points, number} points this week.",
+        "rivalRose": "<link>{rival}</link> is named in {now, number}% of AI answers this week, up from {before, number}%.",
         "startTitle": "Start with a question",
         "newForYou": {
           "title": "New for you",
@@ -9128,7 +9128,7 @@
         "unitLabel": "Unit",
         "unit": {
           "percent": "%",
-          "absolute": "pts"
+          "absolute": "score"
         },
         "periodLabel": "Period",
         "period": {

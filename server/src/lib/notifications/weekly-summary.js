@@ -133,7 +133,6 @@ function blockOf(entry, t, locale) {
   if (entry.visibility) {
     const { weekRate, weekTrend } = entry.visibility.kpis;
     const tone = toneOf(weekTrend);
-    const change = format(Math.abs(Math.round(weekTrend * 10) / 10));
     tiles.push({
       label: t('notifications.summary.visibility'),
       value: format(weekRate),
@@ -141,7 +140,10 @@ function blockOf(entry, t, locale) {
       note:
         tone === 'same'
           ? t('notifications.summary.same')
-          : t(`notifications.summary.${tone === 'up' ? 'pointsUp' : 'pointsDown'}`, { change }),
+          : // Where the score came from, never a bare difference (#3815).
+            t(`notifications.summary.${tone === 'up' ? 'pointsUp' : 'pointsDown'}`, {
+              before: format(Math.round((weekRate - weekTrend) * 10) / 10),
+            }),
     });
   }
   if (entry.traffic) {
@@ -346,9 +348,11 @@ function titleOf(entries, waiting, t, locale) {
     .filter((e) => e.visibility && toneOf(e.visibility.kpis.weekTrend) === 'up')
     .sort((a, b) => b.visibility.kpis.weekTrend - a.visibility.kpis.weekTrend)[0];
   if (rose) {
+    const { weekRate, weekTrend } = rose.visibility.kpis;
     return t('notifications.summary.titleVisibility', {
       brand: rose.brand,
-      change: format(Math.round(rose.visibility.kpis.weekTrend * 10) / 10),
+      now: format(weekRate),
+      before: format(Math.round((weekRate - weekTrend) * 10) / 10),
     });
   }
   if (waiting > 0) return t('notifications.summary.titleWaiting', { count: waiting });
