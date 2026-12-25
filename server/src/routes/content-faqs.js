@@ -265,7 +265,6 @@ router.get(
 );
 
 router.post(
-router.post(
   '/sets/:id/discard',
   contentFaqEditLimiter,
   handle(z.object({ brandId }).strict(), 'body', 'discard', async (input, req) => {
