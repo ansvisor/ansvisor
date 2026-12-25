@@ -89,6 +89,16 @@
       "lastDays": "{days, plural, one {the last day} other {the last # days}}",
       "all": "all tracked history",
       "custom": "the selected range"
+    },
+    "change": {
+      "from": "{direction, select, up {up from {value}} other {down from {value}}}",
+      "arrow": "{direction, select, up {↑ from {value}} other {↓ from {value}}}",
+      "more": "{value} more",
+      "fewer": "{value} fewer",
+      "same": "about the same",
+      "outOf100": "/100",
+      "namedIn": "{kind, select, oneIn {Named in 1 in {n} AI answers.} other {Named in {share} of AI answers.}}",
+      "was": "was {value}"
     }
   },
   "marketPicker": {
@@ -12290,7 +12300,6 @@
       "coverage": "Coverage",
       "coverageTip": "Share of answered prompts where you appear at least once.",
       "coverageSub": "You appear in {visible} of {active} prompts",
-      "pointsChange": "{value} pts",
       "shareOfVoice": "Share of voice",
       "shareOfVoiceTip": "Your mentions divided by mentions of all tracked brands.",
       "shareOfVoiceSub": "of brand mentions",
@@ -12312,20 +12321,20 @@
       "seeAnswersLabel": "{metric}: see the answers behind it",
       "openActions": "{count, plural, one {# open action} other {# open actions}}",
       "openActionsView": "View",
-      "openActionsLabel": "{metric}: {count, plural, one {view the # open action} other {view the # open actions}}"
+      "openActionsLabel": "{metric}: {count, plural, one {view the # open action} other {view the # open actions}}",
+      "countTip": "{previous} in the previous period, {current} now ({percent})."
     },
     "summary": {
       "label": "Summary",
-      "visibility": "visibility",
+      "visibility": "Visibility",
       "lowSample": "{count, plural, one {(low sample · # answer)} other {(low sample · # answers)}}",
       "rank": "#{rank}",
       "ofCount": "of {count}",
-      "pts": "{value} pts",
-      "behind": "behind {name}",
-      "ahead": "ahead of {name}",
+      "behind": "{gap} behind {name}",
+      "ahead": "{gap} ahead of {name}",
       "tied": "tied with {name}",
-      "upMost": "You gained most on:",
-      "downMost": "You lost most on:",
+      "upMost": "Gained most on:",
+      "downMost": "Lost most on:",
       "vs": "vs {from} – {to}",
       "askWhyText": "Why did our visibility change? {summary}",
       "copy": "Copy summary",
@@ -12336,7 +12345,9 @@
       "staleNoRun": "No run since then, so no change is shown.",
       "firstMeasurement": "First measurement",
       "trendFromDay3": "trend from day 3",
-      "firstDaysHint": "Changes and the trend line show from the third day of tracking."
+      "firstDaysHint": "Changes and the trend line show from the third day of tracking.",
+      "score": "{value}/100",
+      "platformScore": "{value}/100"
     },
     "thisMonth": {
       "title": "Ansvisor this month for you",
@@ -12478,7 +12489,6 @@
       "vsPrevious": "vs previous",
       "leadsOn": "Leads on",
       "leadsOnTip": "Prompts whose answers name this brand more often than any other tracked brand in the range. A tie leads for nobody.",
-      "points": "{value} pts",
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
       "nextStep": "{rival} leads on {count, plural, one {# prompt} other {# prompts}}, more than any brand: its answers are where your share can grow."
     },
@@ -12493,16 +12503,16 @@
       "moreLabel": "Show {count, plural, one {# more brand} other {# more brands}}",
       "showAll": "Show all {count}",
       "showLess": "Show less",
-      "gapTo": "{gap} pts to pass #{rank}",
+      "gapTo": "{gap} more to pass #{rank}",
       "tiedWith": "Level with #{rank}",
       "lever": "lever: {platform}"
     },
     "whyChanged": {
-      "title": "What won and lost you points",
+      "title": "What moved your score",
       "rowLowSample": "Low sample",
       "fullBreakdown": "Full breakdown",
-      "gains": "Won you points",
-      "drops": "Lost you points",
+      "gains": "Raised your score",
+      "drops": "Lowered your score",
       "kind": {
         "platform": "Platform",
         "topic": "Topic",
@@ -12513,7 +12523,7 @@
       "range": "{prev} → {cur}",
       "open": "Open {name} in the breakdown",
       "lowSample": "Too few answers compared to explain the change: {cur} this period, {prev} before.",
-      "steady": "You held your score: nothing moved it by 0.1 pts or more.",
+      "steady": "You held your score: nothing moved it by 0.1 or more.",
       "newExcluded": "{count, plural, one {# new prompt} other {# new prompts}}{hasDate, select, yes { · {date}} other {}} · own baseline, not counted",
       "newIncluded": "{count, plural, one {# new prompt} other {# new prompts}}{hasDate, select, yes { · {date}} other {}} · counted in the change"
     },
@@ -12600,14 +12610,14 @@
         "citation_share": "Citation share"
       },
       "windows": { "3d": "last 3 days", "7d": "last 7 days" },
-      "rose": "{metric} rose {change} pts on {platform}",
-      "fell": "{metric} fell {change} pts on {platform}",
+      "rose": "{platform}: {metric} {current}, up from {baseline}",
+      "fell": "{platform}: {metric} {current}, down from {baseline}",
       "positionWorse": "Average position got worse by {change} on {platform}",
       "positionBetter": "Average position improved by {change} on {platform}",
-      "rivalUp": "{name} gained {change} pts on {platform}",
-      "rivalDown": "{name} lost {change} pts on {platform}",
-      "detail": "{current} in the {window} vs {baseline} in the 28 days before · {answers} answers",
-      "rivalDetail": "their {metric} {current} in the {window} vs {baseline} before · {answers} answers",
+      "rivalUp": "{name} on {platform}: {metric} {current}, up from {baseline}",
+      "rivalDown": "{name} on {platform}: {metric} {current}, down from {baseline}",
+      "detail": "{window} vs the 28 days before · {answers} answers",
+      "rivalDetail": "{window} vs the 28 days before · {answers} answers",
       "answers": "See answers",
       "compare": "Compare",
       "close": "Hide this change for a week",
@@ -12635,7 +12645,6 @@
       "chartInfoLabel": "What the line shows",
       "chartInfo": "Each point is one day's AI Visibility Score, from 0 to 100: how many of that day's tracked AI answers name your brand, cite your pages and name you early. The left axis is the score; the labels at the ends are the first and last day. Amber dots mark days you completed Action Center tasks: hover one to see it.",
       "today": "Today",
-      "points": "{change} pts",
       "scoreInfoLabel": "How the change is measured",
       "scoreInfo": "Struck through: the average of your first {days, plural, one {day} other {# days}} with answers in the period. Big number: the average of your last {days, plural, one {day} other {# days}}. Averaging days keeps one day's answers from making the change. Markers on the line are completed Action Center tasks.",
       "noScore": "Not enough answers in this period to compare yet.",
@@ -12680,14 +12689,15 @@
         "rank": "Rank among competitors: {ranks} of {count} brands",
         "visits": "AI visits to our site: {visits}",
         "visitsCompare": "AI visits to our site: {current} in the last {days} days, against {baseline} in the first {days} days"
-      }
+      },
+      "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
       "title": "First measurement · next to your competitors",
       "subtitle": "Visibility score from the first tracking answers",
       "rank": "#{rank} / {count}",
-      "behind": "{value} points behind {name}",
-      "ahead": "{value} points ahead of {name}",
+      "behind": "{name} scores {value} more",
+      "ahead": "You score {value} more than {name}",
       "tied": "Level with {name}",
       "you": "You",
       "barsLabel": "Visibility score by brand",
@@ -12730,14 +12740,13 @@
       "filter": "Funnel stage",
       "you": "You",
       "lead": "You lead",
-      "behind": "{gap} pts behind",
+      "behind": "Behind",
       "lowSample": "Low sample",
       "none": "No brand named",
       "aCompetitor": "A competitor",
-      "chooseBehind": "At Choose, the stage closest to a purchase, you're {gap} points behind {leader}.",
+      "chooseBehind": "At Choose, the stage closest to a purchase, {leader} has {them} of answers and you {you}.",
       "chooseLead": "You lead at Choose, the stage closest to a purchase.",
-      "change": "{value} pts",
-      "changeNote": "Beside your share: its change in points against the previous period.",
+      "changeNote": "Beside your share: what it was in the previous period.",
       "unstaged": "{count, plural, one {# answered prompt has no stage yet: its intent hasn't been read.} other {# answered prompts have no stage yet: their intent hasn't been read.}}",
       "howTitle": "How stages are assigned",
       "how": "Each prompt falls into a stage by its intent. Learn holds how-to, what-is and problem-solving questions. Compare holds comparisons and X vs Y questions. Choose holds best-of and recommendation questions. Learn is the top of the funnel (TOFU), Compare the middle (MOFU) and Choose the bottom (BOFU)."
@@ -12758,8 +12767,8 @@
     },
     "firstMoves": {
       "label": "What to do first",
-      "passLine": "You're #{rank} of {count} · <b>{gap} pts</b> to go",
-      "topLine": "You're #1 of {count} · the nearest rival, {competitor}, is {gap} pts behind",
+      "passLine": "You're #{rank} of {count} at {you}/100 · <b>{gap} more</b> to reach {them}",
+      "topLine": "You're #1 of {count} · the nearest rival, {competitor}, is {gap} behind",
       "since": "{period, select, day {Since yesterday} week {Since last week} month {Since last month} other {Since the period before}}",
       "title": "Do these first",
       "source": "{period, select, day {From today's answers} other {From this period's answers}}",
@@ -12998,7 +13007,7 @@
       },
       "sentiment": {
         "title": "Net sentiment",
-        "body": "Of the answers that name you, the share that is positive minus the share that is negative, in points. Answers that only cite your site aren't counted: they are always neutral. Sentiment is shown alongside Visibility but is not part of the score.",
+        "body": "Of the answers that name you, the share that is positive minus the share that is negative, from −100 to 100. Answers that only cite your site aren't counted: they are always neutral. Sentiment is shown alongside Visibility but is not part of the score.",
         "formula": "Net sentiment = positive answers % − negative answers % (of answers naming you, as on the Mentions page)"
       },
       "position": {
@@ -13084,10 +13093,9 @@
         "cur": "Cur",
         "change": "Change"
       },
-      "pts": "pts",
-      "signedPts": "{value} pts",
-      "contributionPts": "{direction, select, down {dropped} other {rose}} {value} pts",
-      "contributionMentions": "{direction, select, down {lost} other {gained}} {count, plural, one {# mention} other {# mentions}}"
+      "contributionPts": "{direction, select, down {took {value} off} other {added {value}}}",
+      "contributionMentions": "{direction, select, down {lost} other {gained}} {count, plural, one {# mention} other {# mentions}}",
+      "outOf100": "/100"
     },
     "page": {
       "noDataTitle": "No tracking data yet",

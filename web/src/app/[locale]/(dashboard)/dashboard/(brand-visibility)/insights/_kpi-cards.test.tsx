@@ -36,8 +36,10 @@ const summary = (over: Partial<InsightsSummary> = {}) =>
     positionedResults: 60,
     totalMentions: 340,
     mentionsChange: 12,
+    prevMentions: 303,
     totalCitations: 90,
     citationsChange: -4,
+    prevCitations: 94,
     netSentiment: null,
     netSentimentChange: null,
     positiveSentimentPct: null,
@@ -336,13 +338,15 @@ describe('a first measurement', () => {
   it('shows no change on any card, nor new prompts on Tracked prompts', () => {
     render(plan(47, 50), {}, { comparison: first });
     expect(container.textContent).not.toContain('vs previous period');
-    expect(container.textContent).not.toMatch(/\+12|−4|\+50/);
+    expect(container.textContent).not.toMatch(/37 more|4 fewer|\+50/);
   });
 
   it('shows them once an earlier period has answers', () => {
     render(plan(47, 50), {}, { comparison: { ...first, samePrompts: 10 } });
     expect(container.textContent?.match(/vs previous period/g)).toHaveLength(2);
-    expect(container.textContent).toMatch(/\+12/);
+    // Counts as how many were won or lost (#3815), the percent in the tooltip.
+    expect(container.textContent).toMatch(/37 more/);
+    expect(container.textContent).toMatch(/4 fewer/);
     expect(container.textContent).toMatch(/\+50/);
   });
 });
@@ -580,8 +584,8 @@ describe('the Coverage card', () => {
       (c) => c.querySelector('span[title]')?.getAttribute('title') === 'Coverage',
     )!;
     expect(card.textContent).toContain('You appear in 15 of 60 prompts');
-    // Percentage points, never a bare "+5" that reads as five prompts.
-    expect(card.textContent).toContain('+5 pts');
+    // What the share was (#3815), never "+5 pts" or a bare "+5" that reads as five prompts.
+    expect(card.textContent).toContain('up from 20%');
   });
 });
 
@@ -769,7 +773,7 @@ describe('the Named first and Citation share cards', () => {
     const card = (name: string) => more().find((c) => label(c) === name)!;
     const first = card('Named first');
     expect(first.textContent).toContain('42.5%');
-    expect(first.textContent).toContain('3.2 pts');
+    expect(first.textContent).toContain('up from 39.3%');
     expect(first.textContent).toContain('of answers name you first');
     // Eight links is a low sample: the line says links, and no change is shown.
     const share = card('Citation share');

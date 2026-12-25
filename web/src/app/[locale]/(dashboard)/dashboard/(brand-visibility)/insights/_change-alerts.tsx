@@ -153,7 +153,12 @@ function ChangeLine({
   const t = useTranslations('insights.changeAlerts');
   const f = useFormatter();
   const n = (value: number) => f.number(value, { maximumFractionDigits: 1 });
-  const unit = PERCENT_METRICS.includes(alert.metric) ? '%' : '';
+  // A score out of 100 says so (#3815): "Visibility 12/100, down from 35".
+  const unit = PERCENT_METRICS.includes(alert.metric)
+    ? '%'
+    : alert.metric === 'visibility'
+      ? '/100'
+      : '';
   const platform = ENGINE_NAMES[alert.platform] ?? alert.platform;
   const values = {
     metric: t(`metrics.${alert.metric}`),
@@ -161,7 +166,8 @@ function ChangeLine({
     name: alert.competitorName ?? '',
     change: n(Math.abs(alert.change)),
     current: `${n(alert.current)}${unit}`,
-    baseline: `${n(alert.baseline)}${unit}`,
+    // "/100" once, after the current score: "12/100, down from 35".
+    baseline: `${n(alert.baseline)}${unit === '/100' ? '' : unit}`,
     window: t(`windows.${alert.window}`),
     answers: f.number(alert.currentAnswers),
   };

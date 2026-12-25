@@ -27,6 +27,7 @@ import {
   type InsightsBreakdown,
 } from '@/lib/insights-breakdown';
 import { sortBreakdownRowsForDisplay } from './breakdown-display';
+import { ABOUT_THE_SAME } from './kpi-format';
 import { AnswersTab } from './_answers-tab';
 
 /** The panel's tabs: each kind of slice it lists, and the answers behind the number. */
@@ -34,9 +35,9 @@ export type BreakdownTab = 'prompts' | 'platforms' | 'topics' | 'answers';
 
 type SheetT = ReturnType<typeof useTranslations<'insights.breakdownSheet'>>;
 
-/** The unit after a metric's value: " pts" for Visibility, none for counts. */
+/** The unit after a metric's value: "/100" for Visibility (#3815), none for counts. */
 const unitOf = (metric: BreakdownMetric, t: SheetT) =>
-  metric === 'visibility' ? ` ${t('pts')}` : '';
+  metric === 'visibility' ? t('outOf100') : '';
 
 interface Props {
   brandId: string | null;
@@ -415,9 +416,11 @@ function DeltaPill({
   metric: BreakdownMetric;
   big?: boolean;
 }) {
-  const t = useTranslations('insights.breakdownSheet');
+  const tChange = useTranslations('metrics.change');
   const f = numberFormat(useLocale());
-  if (delta === 0) {
+  // A score that moved under 1 either way reads "about the same" (#3815).
+  const same = metric === 'visibility' && Math.abs(delta) < ABOUT_THE_SAME;
+  if (delta === 0 || same) {
     return (
       <span
         className={cn(
@@ -426,7 +429,7 @@ function DeltaPill({
         )}
       >
         <Minus className={big ? 'h-3.5 w-3.5' : 'h-3 w-3'} />
-        {f.number(0)}
+        {same ? tChange('same') : f.number(0)}
       </span>
     );
   }
@@ -435,16 +438,16 @@ function DeltaPill({
   const Icon = positive ? TrendingUp : TrendingDown;
   const color = positive ? 'text-green-600 dark:text-green-400' : 'text-red-500';
 
-  // Prefer percentage display for count metrics when available; fall back to
-  // absolute delta for visibility (pts) or when previous was zero.
-  const showPct = metric !== 'visibility' && deltaPct !== null;
+  // Counts lead with how many were won or lost, the percent beside it
+  // (#3815: "120 fewer (−43%)"); Visibility's change is a plain number
+  // beside the before and after, never "pts".
   const sign = positive ? '+' : '−';
-  const primary = showPct
-    ? `${sign}${f.percent(Math.abs(deltaPct))}`
-    : metric === 'visibility'
-      ? t('signedPts', { value: `${sign}${f.number(Math.abs(delta))}` })
-      : `${sign}${f.number(Math.abs(delta))}`;
-  const secondary = showPct ? `${sign}${f.number(Math.abs(delta))}` : null;
+  const primary =
+    metric === 'visibility'
+      ? `${sign}${f.number(Math.abs(delta))}`
+      : tChange(positive ? 'more' : 'fewer', { value: f.number(Math.abs(delta)) });
+  const secondary =
+    metric !== 'visibility' && deltaPct !== null ? `${sign}${f.percent(Math.abs(deltaPct))}` : null;
 
   return (
     <span

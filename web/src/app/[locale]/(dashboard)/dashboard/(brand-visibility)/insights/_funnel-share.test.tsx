@@ -62,9 +62,7 @@ describe('FunnelShareCard', () => {
     render(intents);
     const choose = stage('choose');
     // 18 of 60: you 30%, Northbound 50%.
-    expect(choose.querySelector('[data-slot="funnel-status"]')!.textContent).toBe(
-      '20.0 pts behind',
-    );
+    expect(choose.querySelector('[data-slot="funnel-status"]')!.textContent).toBe('Behind');
     const compare = stage('compare');
     // A tie with c2, which isn't in the names: you lead.
     expect(compare.textContent).toContain('You lead');
@@ -74,7 +72,7 @@ describe('FunnelShareCard', () => {
   it('says how far behind the leader you are at Choose', () => {
     render(intents);
     expect(container.textContent).toContain(
-      "At Choose, the stage closest to a purchase, you're 20.0 points behind Northbound.",
+      'At Choose, the stage closest to a purchase, Northbound has 50.0% of answers and you 30.0%.',
     );
   });
 
@@ -126,9 +124,10 @@ describe('FunnelShareCard', () => {
     const changes = (name: string) =>
       [...stage(name).querySelectorAll('[data-slot="funnel-change"]')].map((c) => c.textContent);
     // Learn 60% (50% before), Compare 50% (50%), Choose 30% (50%); the leader's column is empty.
-    expect(changes('learn')).toEqual(['+10.0 pts', '']);
-    expect(changes('compare')).toEqual(['±0 pts', '']);
-    expect(changes('choose')).toEqual(['−20.0 pts', '']);
+    // What each share was before (#3815), never a change in points.
+    expect(changes('learn')).toEqual(['was 50%', '']);
+    expect(changes('compare')).toEqual(['was 50%', '']);
+    expect(changes('choose')).toEqual(['was 50%', '']);
     expect(stage('learn').querySelector('[data-slot="funnel-change"]')!.className).toContain(
       'text-emerald-600',
     );
@@ -136,7 +135,7 @@ describe('FunnelShareCard', () => {
       'text-red-600',
     );
     expect(container.textContent).toContain(
-      'Beside your share: its change in points against the previous period.',
+      'Beside your share: what it was in the previous period.',
     );
   });
 

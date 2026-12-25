@@ -83,7 +83,7 @@ describe('ChangeAlerts', () => {
   it("states the brand's change with its numbers and links to the platform's answers", async () => {
     await render({ ok: true, now: NOW, alerts: [change()] });
     expect(line('a1').textContent).toContain(
-      'Visibility fell 11.4 pts on Gemini · 29.8 in the last 3 days vs 41.2 in the 28 days before · 1,240 answers',
+      'Gemini: Visibility 29.8/100, down from 41.2 · last 3 days vs the 28 days before · 1,240 answers',
     );
     const answers = line('a1').querySelector('[data-action="insights.changeAlerts.answers"]')!;
     expect(answers.textContent).toBe('See answers');
@@ -93,10 +93,10 @@ describe('ChangeAlerts', () => {
 
   it("names a competitor's gain, with Compare to the head-to-head", async () => {
     await render({ ok: true, now: NOW, alerts: [rival] });
-    expect(line('a2').textContent).toContain('Peec AI gained 12.1 pts on');
     expect(line('a2').textContent).toContain(
-      'their Visibility 30.1 in the last 7 days vs 18 before · 2,870 answers',
+      'Peec AI on Google AI Mode: Visibility 30.1/100, up from 18',
     );
+    expect(line('a2').textContent).toContain('last 7 days vs the 28 days before · 2,870 answers');
     const compare = line('a2').querySelector('[data-action="insights.changeAlerts.compare"]')!;
     expect(compare.getAttribute('href')).toBe('/dashboard/competitors?competitor=c1');
     expect(line('a2').querySelector('.bg-amber-500')).not.toBeNull();
@@ -117,8 +117,7 @@ describe('ChangeAlerts', () => {
         change({ id: 'p', metric: 'average_position', current: 3.2, baseline: 2, change: 1.2 }),
       ],
     });
-    expect(line('n').textContent).toContain('Negative sentiment rose 10.6 pts');
-    expect(line('n').textContent).toContain('14.7% in the last 3 days vs 4.1%');
+    expect(line('n').textContent).toContain('Gemini: Negative sentiment 14.7%, up from 4.1%');
     expect(line('p').textContent).toContain('Average position got worse by 1.2 on Gemini');
   });
 

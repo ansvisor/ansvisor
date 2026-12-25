@@ -19,7 +19,7 @@ import {
 } from '@/lib/share-of-voice-card';
 import { cn } from '@/lib/utils';
 import { InfoTip } from './_kpi-cards';
-import { signedChange } from './kpi-format';
+import { ABOUT_THE_SAME, changeFrom, changeWords } from './kpi-format';
 
 /** The donut: one ring, a small gap between slices, your share in the middle. */
 function Donut({ slices, label, center }: { slices: SovSlice[]; label: string; center: string }) {
@@ -128,6 +128,7 @@ export function ShareOfVoiceCard({
   className?: string;
 }) {
   const t = useTranslations('insights.sovCard');
+  const words = changeWords(useTranslations('metrics.change'));
   const locale = useLocale();
   const f = numberFormat(locale);
   const rows = sovRows(brands);
@@ -273,7 +274,7 @@ export function ShareOfVoiceCard({
                       data-slot="sov-change"
                       className={cn(
                         'px-2 py-2 text-end text-xs font-medium tabular-nums',
-                        row.change === null || row.change === 0
+                        row.change === null || Math.abs(row.change) < ABOUT_THE_SAME
                           ? 'text-muted-foreground'
                           : row.change > 0
                             ? 'text-emerald-700 dark:text-emerald-400'
@@ -282,7 +283,12 @@ export function ShareOfVoiceCard({
                     >
                       {row.change === null
                         ? '—'
-                        : t('points', { value: signedChange(row.change, locale) })}
+                        : // The share it had before (#3815): "was 11%".
+                          changeFrom(row.share, row.change, words, {
+                            percent: true,
+                            short: true,
+                            locale,
+                          })!.text}
                     </td>
                     {leadsShown && (
                       <td className="py-2 ps-2 text-end tabular-nums">

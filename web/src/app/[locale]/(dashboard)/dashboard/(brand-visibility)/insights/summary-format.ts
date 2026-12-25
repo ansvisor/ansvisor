@@ -7,7 +7,7 @@ import {
   type PlatformChange,
 } from '@/lib/insights-summary';
 import { numberFormat } from '@/lib/number-format';
-import { formatWindowBound, upIsGood, type Tone } from './kpi-format';
+import { changeFrom, formatWindowBound, type ChangeWords, type Tone } from './kpi-format';
 
 /**
  * What the summary line says (VIS-006), built once for both the screen and
@@ -69,8 +69,12 @@ export function isFirstMeasurement({ comparison }: Pick<SummaryInput, 'compariso
   );
 }
 
-/** The line's facts, left to right; a fact without its data is left out. */
-export function summaryFacts(input: SummaryInput, t: Translate): SummaryFact[] {
+/**
+ * The line's facts, left to right; a fact without its data is left out.
+ * Changes are written as where they came from (#3815): "Visibility 12/100,
+ * up from 11", never "+1.2 pts".
+ */
+export function summaryFacts(input: SummaryInput, t: Translate, words: ChangeWords): SummaryFact[] {
   const facts: SummaryFact[] = [];
   const locale = input.locale ?? 'en';
   const f = numberFormat(locale);
@@ -81,12 +85,14 @@ export function summaryFacts(input: SummaryInput, t: Translate): SummaryFact[] {
   // No score without the trend: a missing read must not read as 0. Under 20
   // answers the score says so, and no change is read into so few.
   if (input.trend) {
-    const change = lowSample || first ? null : upIsGood(input.trend.summary.change, { locale });
+    const { rate } = input.trend.summary;
+    const change =
+      lowSample || first ? null : changeFrom(rate, input.trend.summary.change, words, { locale });
     facts.push({
       key: 'visibility',
       parts: [
-        { text: f.number(input.trend.summary.rate), bold: true },
         { text: t('visibility') },
+        { text: t('score', { value: f.number(rate) }), bold: true },
         ...(change ? [{ text: change.text, tone: change.tone }] : []),
         ...(lowSample ? [{ text: t('lowSample', { count: input.answers! }) }] : []),
       ],
@@ -104,12 +110,11 @@ export function summaryFacts(input: SummaryInput, t: Translate): SummaryFact[] {
         ...(neighbour.side === 'tied'
           ? [{ text: t('tied', { name: neighbour.name }) }]
           : [
-              { text: t('pts', { value: f.number(neighbour.gap) }), bold: true },
               {
                 text:
                   neighbour.side === 'behind'
-                    ? t('behind', { name: neighbour.name })
-                    : t('ahead', { name: neighbour.name }),
+                    ? t('behind', { gap: f.number(neighbour.gap), name: neighbour.name })
+                    : t('ahead', { gap: f.number(neighbour.gap), name: neighbour.name }),
               },
             ]),
       ],
@@ -122,12 +127,14 @@ export function summaryFacts(input: SummaryInput, t: Translate): SummaryFact[] {
     ['down', t('downMost'), down],
   ] as const) {
     if (!mover) continue;
-    const moved = upIsGood(mover.change, { locale })!;
+    // "Google AI Mode 37/100, up from 25": the platform's score and where it came from.
+    const moved = changeFrom(mover.cur, mover.change, words, { locale })!;
     facts.push({
       key,
       parts: [
         { text: label },
         { text: mover.name, bold: true },
+        { text: `${t('platformScore', { value: f.number(mover.cur) })},` },
         { text: moved.text, tone: moved.tone },
       ],
     });

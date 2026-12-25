@@ -1,11 +1,11 @@
 ---
 title: What visibility, position, mentions and citations mean
 route: /dashboard/insights
-keywords: [visibility score, citation position, rank among sources, platform filter, position, mentions, citations, coverage, share of voice, citation rate, net sentiment, performance, named first, citation share, win rate]
+keywords: [visibility score, how changes are written, pts, points, up from, about the same, citation position, rank among sources, platform filter, position, mentions, citations, coverage, share of voice, citation rate, net sentiment, performance, named first, citation share, win rate]
 synonyms: [metrics explained, where is my site among the sources, first source, what is visibility, ranking in AI answers, why is my score zero, what is coverage, what is share of voice, how often am I named first, share of cited links]
 plan: all
-updated: 2026-12-23
-last_checked: 2026-12-23
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -28,7 +28,17 @@ The right threshold depends on how competitive the category is: in a crowded cat
 
 Don't fixate on the absolute number; watch how it moves. A brand growing from 18 to 24 in a quarter is healthier than one stuck at 50.
 
-Every change compares the selected range with the period of the same length just before it, over only the prompts answered in both. Visibility changes are in points; Mentions and Citations change in percent.
+Every change compares the selected range with the period of the same length just before it, over only the prompts answered in both.
+
+## How changes are written
+
+Ansvisor shows both numbers rather than a difference in points:
+
+- **Visibility**, a score from 0 to 100: **12/100, up from 11**. Its card's (i) adds how often AI names you, such as **Named in 1 in 5 AI answers**.
+- **Shares** (Share of voice, Citation rate, Named first, Citation share, Coverage): **18%, up from 11%**; in a narrow column, **was 11%**.
+- **Counts** (Mentions, Citations): how many more or fewer, short on the card (**1.7K fewer**); the (i) gives the exact numbers and the percent.
+- **Rank**: **#11 of 22**.
+- A change under 1 either way reads **about the same**.
 
 ## A score of 0
 
