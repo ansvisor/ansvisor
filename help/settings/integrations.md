@@ -31,7 +31,15 @@ Each store, such as **Shopify** (once it’s open to your workspace), **WooComme
 
 ## More tools
 
-**More tools** lists what is set up somewhere else. **Open the guide** goes to our docs: **Looker Studio**, **Tableau**, **Power BI**, **Grafana**, **GitHub Actions**, **Screaming Frog**, and the free prompts for **Lovable**, **Bolt**, **v0**, **Replit** and **Base44**. **Set up** goes to the page in Ansvisor: **Cloudflare**, **Vercel**, **Fastly**, **Netlify**, **Akamai** and **AWS CloudFront** to AI Traffic's bots, **Okta**, **Microsoft Entra ID** and **Google Workspace** to your team, **Splunk**, **Datadog** and **Elastic** to the activity log. The last two groups come with Enterprise.
+**More tools** lists what is set up somewhere else. **Open the guide** goes to our docs: **Looker Studio**, **Tableau**, **Power BI**, **Grafana**, **GitHub Actions** and **Screaming Frog**. **Set up** goes to the page in Ansvisor: **Cloudflare**, **Vercel**, **Fastly**, **Netlify**, **Akamai** and **AWS CloudFront** to AI Traffic's bots, **Okta**, **Microsoft Entra ID** and **Google Workspace** to your team, **Splunk**, **Datadog** and **Elastic** to the activity log. The last two groups come with Enterprise.
+
+## Connect an AI builder
+
+Click **Lovable**, **Bolt**, **v0**, **Replit** or **Base44** under **More tools**. The panel shows where to paste Ansvisor's address in that tool, what to choose and what to ask it next, such as fixing what your last Site Audit found.
+
+Connecting needs a paid Ansvisor plan. In the tool itself, Lovable allows it on every plan, Bolt from **Pro** and Base44 from **Builder**. v0 and Replit don't say which plans can.
+
+Without connecting, copy the free prompt at the bottom of the panel: it makes the site ready for AI search. To disconnect a tool, open **Settings › MCP & API Keys**.
 
 ## Coming soon
 

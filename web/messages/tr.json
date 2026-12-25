@@ -27568,7 +27568,7 @@
           "directory": "Dizininiz kişileri ekip ve rolleriyle ekler, ayrılanları çıkarır.",
           "workspaceGroups": "Kimin hangi ekip ve rolle erişeceğini Google grupları belirler.",
           "activityStream": "Etkinlik günlüğünüz anında güvenlik araçlarınıza gönderilir.",
-          "builderPrompt": "Yapıştırmanız için ücretsiz bir prompt; kurduğu site AI aramasına hazır olur."
+          "builder": "Sitenizi Ansvisor verilerinizle geliştirir."
         }
       },
       "soon": {
@@ -27614,6 +27614,45 @@
           "google-cloud-cdn": "CDN günlüklerinizden AI botu ziyaretleri.",
           "zapier": "Ansvisor'ı binlerce uygulamaya bağlayın."
         }
+      },
+      "builder": {
+        "connect": "Bağlayın",
+        "connected": "Bağlı",
+        "copy": "Kopyala",
+        "copied": "Kopyalandı",
+        "copyFailed": "Kopyalanamadı. Metni seçip kendiniz kopyalayın.",
+        "open": "Aç",
+        "planIn": "{name} planı",
+        "plan": {
+          "all": "Tüm planlar",
+          "from": "{plan} planı ve üstü",
+          "unstated": "Plan belirtilmemiş",
+          "paid": "Herhangi bir ücretli plan"
+        },
+        "note": {
+          "trial": "Uygulama bağlamak ücretli bir plan gerektirir. Aşağıdaki ücretsiz prompt deneme süresinde de çalışır.",
+          "ended": "Çalışma alanınızın planı sona erdi. Bir yönetici plan seçtiğinde bağlı uygulamalar yeniden çalışır."
+        },
+        "choosePlan": "Plan seçin",
+        "off": "Bu sunucuda diğer uygulamalardan giriş kapalı. Aşağıdaki ücretsiz prompt bağlantı olmadan da çalışır.",
+        "steps": {
+          "address": "Adresi kopyalayın",
+          "paste": "{name} içinde buraya gidip yapıştırın",
+          "chooseThenClick": "{settings} seçin, sonra {button} düğmesine tıklayın",
+          "choose": "{settings} seçip tamamlayın",
+          "click": "{button} düğmesine tıklayın",
+          "allow": "Açılan Ansvisor sayfasında izin verin"
+        },
+        "manage": "Uygulamalarınızı görün veya bağlantısını kesin",
+        "askTitle": "Sonra {name} uygulamasına yazın",
+        "asks": {
+          "audit": "Ansvisor’ı kullan: son Site Audit’in bu sitede bulduğu sorunları düzelt.",
+          "questions": "Ansvisor’ı kullan: AI’ın bizden bahsetmediği soruları bul ve en önemlisi için bir sayfa taslağı hazırla.",
+          "draft": "Ansvisor’ı kullan: hazır olarak işaretlediğim içerik taslağını bu siteye ekle."
+        },
+        "promptTitle": "Bağlamadan başlayın",
+        "promptLine": "Siteyi AI aramasına hazırlayan ücretsiz bir prompt.",
+        "guide": "Kılavuzu okuyun"
       }
     },
     "demoIntegrations": {

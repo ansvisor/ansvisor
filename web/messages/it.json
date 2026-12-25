@@ -27576,7 +27576,7 @@
           "directory": "La tua directory aggiunge e rimuove le persone, con team e ruolo.",
           "workspaceGroups": "I gruppi Google decidono chi ha accesso, con team e ruolo.",
           "activityStream": "Il tuo registro attività, inviato subito ai tuoi strumenti di sicurezza.",
-          "builderPrompt": "Un prompt gratuito da incollare: il sito creato è pronto per la ricerca IA."
+          "builder": "Migliora il tuo sito con i tuoi dati Ansvisor."
         }
       },
       "soon": {
@@ -27622,6 +27622,45 @@
           "google-cloud-cdn": "Visite di bot IA dai tuoi log CDN.",
           "zapier": "Collega Ansvisor a migliaia di app."
         }
+      },
+      "builder": {
+        "connect": "Collega",
+        "connected": "Collegato",
+        "copy": "Copia",
+        "copied": "Copiato",
+        "copyFailed": "Impossibile copiare. Seleziona il testo e copialo a mano.",
+        "open": "Apri",
+        "planIn": "Piano {name}",
+        "plan": {
+          "all": "Tutti i piani",
+          "from": "Piano {plan} o superiore",
+          "unstated": "Piano non indicato",
+          "paid": "Qualsiasi piano a pagamento"
+        },
+        "note": {
+          "trial": "Per collegare un’app serve un piano a pagamento. Il prompt gratuito qui sotto funziona anche nella prova.",
+          "ended": "Il piano del tuo spazio di lavoro è terminato. Le app collegate torneranno a funzionare quando un amministratore sceglierà un piano."
+        },
+        "choosePlan": "Scegli un piano",
+        "off": "L’accesso da altre app è disattivato su questo server. Il prompt gratuito qui sotto funziona anche senza.",
+        "steps": {
+          "address": "Copia l’indirizzo",
+          "paste": "In {name}, vai qui e incollalo",
+          "chooseThenClick": "Scegli {settings}, poi fai clic su {button}",
+          "choose": "Scegli {settings} e completa",
+          "click": "Fai clic su {button}",
+          "allow": "Nella pagina Ansvisor che si apre, consenti l’accesso"
+        },
+        "manage": "Vedi o scollega le tue app",
+        "askTitle": "Poi chiedi a {name}",
+        "asks": {
+          "audit": "Usa Ansvisor: correggi ciò che l’ultimo Site Audit ha trovato su questo sito.",
+          "questions": "Usa Ansvisor: trova le domande in cui l’AI non ci menziona e prepara una pagina per la più importante.",
+          "draft": "Usa Ansvisor: aggiungi a questo sito la bozza che ho segnato come pronta."
+        },
+        "promptTitle": "Inizia senza collegare",
+        "promptLine": "Un prompt gratuito che prepara il sito alla ricerca AI.",
+        "guide": "Leggi la guida"
       }
     },
     "demoIntegrations": {

@@ -27580,7 +27580,7 @@
           "directory": "Votre annuaire ajoute et retire les personnes, avec leur équipe et leur rôle.",
           "workspaceGroups": "Les groupes Google décident qui a accès, avec son équipe et son rôle.",
           "activityStream": "Votre journal d’activité, envoyé en continu à vos outils de sécurité.",
-          "builderPrompt": "Un prompt gratuit à coller : le site créé est prêt pour la recherche IA."
+          "builder": "Il améliore votre site avec vos données Ansvisor."
         }
       },
       "soon": {
@@ -27626,6 +27626,45 @@
           "google-cloud-cdn": "Visites de robots IA issues de vos logs CDN.",
           "zapier": "Connectez Ansvisor à des milliers d'apps."
         }
+      },
+      "builder": {
+        "connect": "Connecter",
+        "connected": "Connecté",
+        "copy": "Copier",
+        "copied": "Copié",
+        "copyFailed": "Copie impossible. Sélectionnez le texte et copiez-le vous-même.",
+        "open": "Ouvrir",
+        "planIn": "Forfait {name}",
+        "plan": {
+          "all": "Tous les forfaits",
+          "from": "Forfait {plan} ou supérieur",
+          "unstated": "Forfait non précisé",
+          "paid": "Tout forfait payant"
+        },
+        "note": {
+          "trial": "Connecter une application nécessite un forfait payant. Le prompt gratuit ci-dessous fonctionne pendant l’essai.",
+          "ended": "Le forfait de votre espace de travail a pris fin. Les applications connectées fonctionneront à nouveau dès qu’un administrateur choisira un forfait."
+        },
+        "choosePlan": "Choisir un forfait",
+        "off": "La connexion depuis d’autres applications est désactivée sur ce serveur. Le prompt gratuit ci-dessous fonctionne sans elle.",
+        "steps": {
+          "address": "Copiez l’adresse",
+          "paste": "Dans {name}, allez ici et collez-la",
+          "chooseThenClick": "Choisissez {settings}, puis cliquez sur {button}",
+          "choose": "Choisissez {settings} et terminez",
+          "click": "Cliquez sur {button}",
+          "allow": "Sur la page Ansvisor qui s’ouvre, autorisez l’accès"
+        },
+        "manage": "Voir ou déconnecter vos applications",
+        "askTitle": "Demandez ensuite à {name}",
+        "asks": {
+          "audit": "Utilise Ansvisor : corrige ce que son dernier Site Audit a trouvé sur ce site.",
+          "questions": "Utilise Ansvisor : trouve les questions où l’IA ne nous mentionne pas et rédige une page pour la plus importante.",
+          "draft": "Utilise Ansvisor : ajoute à ce site le brouillon que j’ai marqué comme prêt."
+        },
+        "promptTitle": "Commencer sans connecter",
+        "promptLine": "Un prompt gratuit qui prépare le site à la recherche IA.",
+        "guide": "Lire le guide"
       }
     },
     "demoIntegrations": {

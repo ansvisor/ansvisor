@@ -27555,7 +27555,7 @@
           "directory": "Your directory adds and removes people, with their team and role.",
           "workspaceGroups": "Google groups decide who has access, with their team and role.",
           "activityStream": "Your activity log, sent to your security tools as it happens.",
-          "builderPrompt": "A free prompt to paste, so the site it builds is ready for AI search."
+          "builder": "It improves your site with your Ansvisor data."
         }
       },
       "soon": {
@@ -27599,6 +27599,45 @@
           "google-cloud-cdn": "AI bot visits from your CDN logs.",
           "zapier": "Connect Ansvisor to thousands of apps."
         }
+      },
+      "builder": {
+        "connect": "Connect",
+        "connected": "Connected",
+        "copy": "Copy",
+        "copied": "Copied",
+        "copyFailed": "Could not copy. Select the text and copy it yourself.",
+        "open": "Open",
+        "planIn": "Plan in {name}",
+        "plan": {
+          "all": "All plans",
+          "from": "{plan} plan or higher",
+          "unstated": "Plan not stated",
+          "paid": "Any paid plan"
+        },
+        "note": {
+          "trial": "Connecting an app needs a paid plan. The free prompt below works in your trial.",
+          "ended": "Your workspace’s plan has ended. Connected apps work again once an admin chooses a plan."
+        },
+        "choosePlan": "Choose a plan",
+        "off": "Signing in from other apps is off on this server. The free prompt below works without it.",
+        "steps": {
+          "address": "Copy the address",
+          "paste": "In {name}, go here and paste it",
+          "chooseThenClick": "Choose {settings}, then click {button}",
+          "choose": "Choose {settings} and finish",
+          "click": "Click {button}",
+          "allow": "On the Ansvisor page that opens, click Allow"
+        },
+        "manage": "See or disconnect your apps",
+        "askTitle": "Then ask {name}",
+        "asks": {
+          "audit": "Use Ansvisor: fix what its latest Site Audit found on this site.",
+          "questions": "Use Ansvisor: find the questions where AI doesn’t mention us, and draft a page for the most important one.",
+          "draft": "Use Ansvisor: add the content draft I marked ready to this site."
+        },
+        "promptTitle": "Start without connecting",
+        "promptLine": "A free prompt that makes the site ready for AI search.",
+        "guide": "Read the guide"
       }
     },
     "demoIntegrations": {
