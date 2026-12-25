@@ -243,6 +243,34 @@
     "daily_runs_not_allowed": "{max, plural, one {워크스페이스의 Prompt는 하루 1회 실행됩니다. 더 자주 실행하려면 문의해 주세요.} other {워크스페이스의 Prompt는 하루 최대 #회까지 실행할 수 있습니다.}}",
     "weekly_not_allowed": "현재 플랜에는 주간 추적이 포함되어 있지 않습니다. Prompt를 매주 실행하려면 Growth로 업그레이드하세요."
   },
+  "contentPack": {
+    "title": "콘텐츠 팩",
+    "line": "평범한 콘텐츠가 아닙니다. AI 검색 데이터로 만드는 콘텐츠입니다.",
+    "source": "구매자가 묻고 ChatGPT가 검색하는 질문에서 출발합니다.",
+    "label": "콘텐츠 팩",
+    "sizes": {
+      "small": "소형",
+      "medium": "중형",
+      "large": "대형",
+      "other": "+{multiplier}배"
+    },
+    "named": "콘텐츠 팩 · {size}",
+    "oneOf": "대략 다음 중 하나",
+    "pages": "새 페이지 <b>{count, number}</b>개",
+    "optimizations": "페이지 최적화 <b>{count, number}</b>개",
+    "faqPages": "FAQ 페이지 <b>{count, number}</b>개",
+    "also": "콘텐츠 기회 +{opportunities}개와 브리프 +{briefs}개도 추가",
+    "usage": "AI 사용량 {multiplier}배, 채팅 포함",
+    "terms": "1회 결제 · {date}까지 · 갱신되지 않음",
+    "termsNoDate": "1회 결제 · 플랜 갱신 시까지 · 갱신되지 않음",
+    "info": "팩으로 할 수 있는 일",
+    "infoText": "숫자는 대략적인 상한입니다. 새 페이지, 최적화, FAQ는 하나의 팩을 함께 사용합니다. 긴 페이지와 채팅은 더 많이 사용합니다. FAQ 페이지 {per}개마다 팩의 콘텐츠 기회도 1개 사용합니다.",
+    "until": "{date}까지",
+    "add": "팩 추가",
+    "ask": "콘텐츠 팩 구매",
+    "done": "팩을 구매했습니다. 결제가 확인되는 즉시 적용됩니다.",
+    "briefsUsed": "이번 결제 기간의 콘텐츠 브리프 {limit}개를 모두 사용했습니다. 콘텐츠 팩으로 지금 추가하거나 플랜이 갱신될 때까지 기다려 주세요."
+  },
   "aiUsage": {
     "meter": {
       "ai": "AI",
@@ -271,15 +299,11 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "title": "AI 사용량 충전",
-        "label": "AI 사용량 충전",
-        "buy": "{option} 구매 · {price}",
         "confirm": "등록된 카드로 지금 {price}를 결제하시겠습니까? 요금제가 갱신될 때까지 이번 기간에 추가됩니다.",
         "pay": "{price} 결제",
         "cancel": "취소",
         "paying": "결제 중…",
-        "done": "충전을 구매했습니다. 결제가 확인되는 즉시 반영됩니다.",
-        "starter": "Growth는 5배의 AI 사용량을 제공하며, 더 필요할 때 언제든 AI 사용량을 충전할 수 있습니다.",
+        "starter": "Growth는 5배의 AI 사용량을 제공하며, 더 필요할 때 언제든 콘텐츠 팩을 추가할 수 있습니다.",
         "seeGrowth": "Growth 보기",
         "oldCredits": "AI 크레딧 팩은 더 이상 판매되지 않습니다. 이미 구매한 크레딧은 만료될 때까지 유지됩니다."
       },
@@ -291,7 +315,6 @@
       "aiLine": "이번 달 AI 사용량: {percent} · {plan} · 재설정일: {date}",
       "aiLineNoDate": "이번 달 AI 사용량: {percent} · {plan}",
       "ownKey": "개인 키 사용",
-      "askAi": "AI 사용량 충전 구매",
       "askStorage": "스토리지 팩 구매",
       "estimates": {
         "title": "팩별 대략적인 사용 가능 범위",
@@ -17357,7 +17380,8 @@
       "earned": "타 사이트 노출: 기사, 리뷰, 링크 등"
     },
     "usage": {
-      "title": "이번 청구 주기",
+      "title": "이번 달 콘텐츠 한도",
+      "info": "집계 기준",
       "opportunities": "새 기회",
       "faqs": "이 중 FAQ에 {used}건 ({pages}페이지)",
       "briefs": "콘텐츠 브리프",
@@ -17875,7 +17899,7 @@
       },
       "questions": {
         "empty": "승인을 기다리는 질문이 없습니다. 페이지를 선택해 질문을 받으세요.",
-        "count": "{chosen, plural, other {질문 #개}}\u00a0· {spares, plural, other {예비 #개}}",
+        "count": "{chosen, plural, other {질문 #개}} · {spares, plural, other {예비 #개}}",
         "forPage": "다음 페이지의 질문입니다",
         "approve": "승인",
         "preparing": "이 페이지의 질문을 준비하고 있습니다",
@@ -17887,7 +17911,7 @@
         "sparesHint": "뺀 질문 대신 추가하세요",
         "addNamed": "추가: {question}",
         "total": "{pages, plural, other {페이지 #개}}, {questions, plural, other {질문 #개}}",
-        "uses": "콘텐츠 {count}건 사용\u00a0· 이번 달 {remaining}건 남음",
+        "uses": "콘텐츠 {count}건 사용 · 이번 달 {remaining}건 남음",
         "ratio": "답변이 작성된 페이지 {per}개마다 새 기회와 같은 월간 한도에서 콘텐츠 1건을 사용합니다. 질문 제안과 수정은 사용하지 않습니다.",
         "discard": "버리기",
         "discarded": "질문을 보관했습니다. 이 페이지의 질문을 다시 제안하면 되돌릴 수 있습니다.",
@@ -17904,7 +17928,7 @@
         "downloadOnly": "사이트가 Ansvisor의 초안을 받지 않습니다. 답변을 다운로드해 페이지에 추가하세요.",
         "sendAll": "모두 전송",
         "sendFailed": "전송 안 됨",
-        "count": "{ready, plural, other {답변 #개}}\u00a0· {needed, plural, =0 {준비됨} other {#개는 정보 필요}}",
+        "count": "{ready, plural, other {답변 #개}} · {needed, plural, =0 {준비됨} other {#개는 정보 필요}}",
         "forPage": "다음 페이지의 답변입니다",
         "send": "전송",
         "canDownload": "답변은 계속 다운로드할 수 있습니다.",
@@ -25730,18 +25754,6 @@
         "limit": "요금제에 브랜드 {base}개가 포함되어 있습니다. 새 한도는 <b>{limit}</b>개입니다."
       },
       "topUp": {
-        "title": "AI 사용량 충전",
-        "description": "1회 결제입니다. 플랜이 갱신되는 {date}까지 AI 사용량, 브리프, 기회를 추가하며 자동 갱신되지 않습니다.",
-        "descriptionNoDate": "1회 결제입니다. 플랜이 갱신될 때까지 AI 사용량, 브리프, 기회를 추가하며 자동 갱신되지 않습니다.",
-        "short": "1회 결제 · {date}까지 · 갱신되지 않음",
-        "shortNoDate": "1회 결제 · 플랜 갱신 시까지 · 갱신되지 않음",
-        "what": "추가 충전으로 얻는 것",
-        "label": "AI 사용량 충전 옵션",
-        "none": "없음",
-        "option": "+{multiplier}배",
-        "usage": "AI 사용량 {multiplier}배",
-        "adds": "이번 달 AI 사용량의 {multiplier}배 · 브리프 +{briefs}개 · 기회 +{opportunities}개",
-        "alsoAdds": "이번 달 브리프 +{briefs}개와 기회 +{opportunities}개도 추가됩니다.",
         "once": "{price} 1회 결제"
       },
       "summary": "Prompt 위치 {prompts}개 · 브랜드 {brands}개",
@@ -25759,9 +25771,8 @@
         "tracking": "추가 트래킹",
         "trackingNone": "추가 트래킹 없음",
         "brands": "{count, plural, =0 {추가 브랜드 없음} other {추가 브랜드 #개}}",
-        "topUp": "AI 사용량 충전 +{multiplier}배, 1회 결제",
         "dueToday": "오늘 결제 금액",
-        "dueTodayNote": "slots, 추가 추적, 브랜드는 이번 결제 기간의 남은 기간分, 충전은 전액이 청구됩니다.",
+        "dueTodayNote": "slots, 추가 추적, 브랜드는 이번 결제 기간의 남은 기간만큼, 콘텐츠 팩은 전액이 청구됩니다.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} 추가)",
         "volumeDiscount": "볼륨 할인 ({percent}%)",
@@ -25775,7 +25786,7 @@
         "processing": "처리 중…",
         "slotsWaiting": "{platform}: 최신 Prompt 위치 {count}개는 slot이 생길 때까지 대기합니다. 삭제되는 항목은 없으며, slots를 다시 추가하면 추적됩니다."
       },
-      "done": "애드온이 업데이트되었습니다. 충전분은 결제가 확인되는 즉시 반영됩니다.",
+      "done": "애드온이 업데이트되었습니다. 콘텐츠 팩은 결제가 확인되는 즉시 적용됩니다.",
       "notice": {
         "failedTitle": "완료되지 않음: 변경되거나 청구된 것이 없습니다",
         "unconfirmedTitle": "결제가 확인되지 않음",
@@ -25786,8 +25797,7 @@
         "charged": "오늘 청구액: {price}.",
         "slots": "{platform} slot {slots}개",
         "brands": "{count, plural, other {브랜드 #개}}",
-        "topUp": "AI 사용량 {multiplier}x 충전",
-        "topUpNote": "충전은 결제가 확인되는 즉시 적용됩니다.",
+        "topUpNote": "콘텐츠 팩은 결제가 확인되는 즉시 적용됩니다.",
         "dismiss": "닫기"
       },
       "states": {
@@ -25825,7 +25835,6 @@
         "discount": "추가 추적에 볼륨 할인 {percent}%가 위 가격에 반영되어 있습니다.",
         "discountDrops": "볼륨 할인이 {from}%에서 {to}%로 낮아져 위 가격이 올라갑니다.",
         "brands": "{count, plural, other {브랜드 #개}} · 개당 {price}",
-        "topUp": "AI 사용량 {multiplier}배 · {date}까지",
         "total": "다음 갱신부터 {interval, select, year {연간} other {월간}} 합계 <b>{price}</b>",
         "undoAll": "모든 변경 사항 취소",
         "dueToday": "오늘 결제 금액: 이번 기간의 남은 기간 동안 추가된 항목의 요금이며, 검토 및 결제 화면에 표시됩니다.",

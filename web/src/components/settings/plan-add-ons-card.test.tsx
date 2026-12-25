@@ -120,7 +120,7 @@ afterEach(() => {
 });
 
 describe('the add-ons card', () => {
-  it('lists the tiers with None and Contact sales, the brands and the top-ups', async () => {
+  it('lists the tiers with None and Contact sales, and the brands', async () => {
     await render();
     const text = container.textContent ?? '';
     expect(text).toContain('Extra brands');
@@ -128,13 +128,43 @@ describe('the add-ons card', () => {
     expect(text).toContain('None');
     expect(byText('+5,000 prompt locations')?.getAttribute('href')).toContain('contact');
     expect(text).toContain('$25 a month per brand');
-    expect(text).toContain('until your plan renews on Nov 29, 2026');
-    expect(text).toContain('10x AI usage');
+    expect(text).toContain("One payment · until Nov 29, 2026 · doesn't renew");
+  });
+
+  it('shows the top-ups as content packs, each with what it is enough for, none picked', async () => {
+    await render();
+    const text = container.textContent ?? '';
+    expect(text).toContain('Not just any content. Content built on AI search data.');
+    const packs = [
+      ...document.querySelectorAll(
+        '[role="radiogroup"][aria-label="Content packs"] [role="radio"]',
+      ),
+    ] as HTMLElement[];
+    expect(packs.map((p) => p.textContent)).toEqual([
+      'Small$39Roughly, one of these125 new pages250 optimized pages150 pages with FAQsAlso +50 content opportunities and +50 briefs',
+      'Medium$69Roughly, one of these250 new pages500 optimized pages300 pages with FAQsAlso +100 content opportunities and +100 briefs',
+    ]);
+    const checked = () => packs.map((p) => p.getAttribute('aria-checked'));
+    const cart = () => document.querySelector('[data-slot="add-ons-cart"]')!.textContent;
+    // The cart is paid as one, so nothing is in it until it's picked.
+    expect(checked()).toEqual(['false', 'false']);
+    expect(cart()).not.toContain('Content pack');
+    await click(packs[1]);
+    expect(checked()).toEqual(['false', 'true']);
+    expect(cart()).toContain('Content pack · MediumUntil Nov 29, 2026$69 once');
+    await click(packs[1]);
+    expect(checked()).toEqual(['false', 'false']);
+    expect(cart()).not.toContain('Content pack');
+    // How far a pack goes is on the (i).
+    const info = document.querySelector('button[aria-label="What a pack covers"]')!;
+    expect(document.getElementById(info.getAttribute('aria-describedby')!)!.textContent).toContain(
+      'Every 3 pages with FAQs also use one of its content opportunities.',
+    );
   });
 
   it('writes the renewal day in the interface language', async () => {
     await render({}, 'tr');
-    expect(container.textContent).toContain('until your plan renews on 29 Kas 2026');
+    expect(container.textContent).toContain('One payment · until 29 Kas 2026');
   });
 
   it('says what is due today on the button, and marks the plan as already paid', async () => {
@@ -185,7 +215,7 @@ describe('the add-ons card', () => {
     await click(byText('+1,000 prompt locations'));
     for (let i = 0; i < 3; i++)
       await click(document.querySelector<HTMLElement>('[aria-label="One brand more"]')!);
-    await click(byText('10x AI usage'));
+    await click(byText('Medium'));
     expect(container.textContent).toContain('Monthly total from the next renewal $983/mo');
 
     await click(byText('Review and pay'));
@@ -207,7 +237,7 @@ describe('the add-ons card', () => {
     const notice = container.querySelector('[data-slot="add-ons-notice"]')!;
     expect(notice.getAttribute('role')).toBe('status');
     expect(notice.textContent).toContain('Payment complete');
-    expect(notice.textContent).toContain('Added: 3 brands, Extra tracking, 10x AI usage top-up.');
+    expect(notice.textContent).toContain('Added: 3 brands, Extra tracking, Content pack · Medium.');
     expect(notice.textContent).toContain('Charged today: $558.');
   });
 
@@ -524,7 +554,7 @@ describe('the add-ons card', () => {
     expect(text).toContain('Buy extra slots');
     expect(text).toContain('Enterprise plan');
     expect(text).toContain('Extra brands');
-    expect(text).toContain('AI usage top-up');
+    expect(text).toContain('Content pack');
     expect(container.querySelector('[aria-label="Extra tracking tiers"]')).toBeNull();
     expect(text).not.toContain('Your contract sets');
     await click(document.querySelector<HTMLElement>('[aria-label="100 more ChatGPT slots"]')!);
@@ -609,7 +639,7 @@ describe('the add-ons card', () => {
     });
     const text = container.textContent ?? '';
     expect(text).not.toContain('Extra brands');
-    expect(text).toContain('AI usage top-up');
+    expect(text).toContain('Content pack');
     expect(document.querySelector('[aria-label="One brand more"]')).toBeNull();
   });
 
@@ -647,7 +677,7 @@ describe('the add-ons card', () => {
     });
     const text = container.textContent ?? '';
     expect(text).not.toContain('Your add-ons');
-    expect(text).not.toContain('AI usage top-up');
+    expect(text).not.toContain('Content pack');
     expect(text).not.toContain('Review and pay');
   });
 

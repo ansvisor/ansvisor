@@ -243,6 +243,34 @@
     "daily_runs_not_allowed": "{max, plural, one {ワークスペースのPromptは1日1回実行されます。より頻繁に実行するにはお問い合わせください。} other {ワークスペースのPromptは1日最大#回まで実行できます。}}",
     "weekly_not_allowed": "ご利用のプランには週次トラッキングが含まれていません。Promptを毎週実行するにはGrowthにアップグレードしてください。"
   },
+  "contentPack": {
+    "title": "コンテンツパック",
+    "line": "ありきたりのコンテンツではありません。AI検索データに基づくコンテンツです。",
+    "source": "購入者が尋ね、ChatGPTが検索する質問から作成します。",
+    "label": "コンテンツパック",
+    "sizes": {
+      "small": "小",
+      "medium": "中",
+      "large": "大",
+      "other": "+{multiplier}倍"
+    },
+    "named": "コンテンツパック · {size}",
+    "oneOf": "目安として、次のいずれか",
+    "pages": "新規ページ <b>{count, number}</b>件",
+    "optimizations": "ページの最適化 <b>{count, number}</b>件",
+    "faqPages": "FAQ付きページ <b>{count, number}</b>件",
+    "also": "さらにコンテンツ機会+{opportunities}件、ブリーフ+{briefs}件",
+    "usage": "AI使用量{multiplier}倍(チャットを含む)",
+    "terms": "一回払い · {date}まで · 自動更新なし",
+    "termsNoDate": "一回払い · プラン更新まで · 自動更新なし",
+    "info": "パックでできること",
+    "infoText": "数値はおおよその上限です。新規ページ、最適化、FAQは1つのパックを共有します。長いページやチャットはより多く使用します。FAQ付きページ{per}件ごとに、パックのコンテンツ機会も1件使用します。",
+    "until": "{date}まで",
+    "add": "パックを追加",
+    "ask": "コンテンツパックを購入",
+    "done": "パックを購入しました。お支払いが確認され次第有効になります。",
+    "briefsUsed": "今回の請求期間のコンテンツブリーフ{limit}件をすべて使用しました。コンテンツパックですぐに追加するか、プランの更新をお待ちください。"
+  },
   "aiUsage": {
     "meter": {
       "ai": "AI",
@@ -271,15 +299,11 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "title": "AI使用量のトップアップ",
-        "label": "AI使用量のトップアップ",
-        "buy": "{option}を購入 · {price}",
         "confirm": "登録済みのカードで今すぐ{price}を支払いますか？プランが更新されるまで、今期の分に追加されます。",
         "pay": "{price}を支払う",
         "cancel": "キャンセル",
         "paying": "お支払い中…",
-        "done": "トップアップを購入しました。支払いが確認され次第、反映されます。",
-        "starter": "GrowthではAI使用量が5倍になり、さらに必要なときはAIトップアップも利用できます。",
+        "starter": "GrowthではAI使用量が5倍になり、さらに必要なときはコンテンツパックも利用できます。",
         "seeGrowth": "Growthを見る",
         "oldCredits": "AIクレジットパックの販売は終了しました。購入済みのクレジットは有効期限まで使用できます。"
       },
@@ -291,7 +315,6 @@
       "aiLine": "今月のAI使用量: {percent} · {plan} · リセット日: {date}",
       "aiLineNoDate": "今月のAI使用量: {percent} · {plan}",
       "ownKey": "独自のキーを使用",
-      "askAi": "AI使用量のトップアップを購入",
       "askStorage": "ストレージパックを購入",
       "estimates": {
         "title": "各パックの利用目安",
@@ -17375,7 +17398,8 @@
       "earned": "他社サイトでの掲載（記事、レビュー、リンクなど）"
     },
     "usage": {
-      "title": "今期の請求期間",
+      "title": "今月のコンテンツ利用枠",
+      "info": "カウントされるもの",
       "opportunities": "新しい機会",
       "faqs": "うちFAQに{used}件（{pages}ページ）",
       "briefs": "コンテンツブリーフ",
@@ -17893,7 +17917,7 @@
       },
       "questions": {
         "empty": "承認待ちの質問はありません。ページを選ぶと質問が届きます。",
-        "count": "{chosen, plural, other {質問#件}}\u00a0· {spares, plural, other {予備#件}}",
+        "count": "{chosen, plural, other {質問#件}} · {spares, plural, other {予備#件}}",
         "forPage": "次のページの質問です",
         "approve": "承認",
         "preparing": "このページの質問を準備しています",
@@ -17905,7 +17929,7 @@
         "sparesHint": "外した質問の代わりに追加できます",
         "addNamed": "追加: {question}",
         "total": "{pages, plural, other {#ページ}}、{questions, plural, other {質問#件}}",
-        "uses": "コンテンツを{count}件使用\u00a0· 今月の残り{remaining}件",
+        "uses": "コンテンツを{count}件使用 · 今月の残り{remaining}件",
         "ratio": "回答が作成されたページ{per}件ごとに、新しい機会と同じ月間枠からコンテンツ1件を使用します。質問の提案や編集では使用しません。",
         "discard": "破棄",
         "discarded": "質問を保留にしました。このページでもう一度質問を提案すると元に戻せます。",
@@ -17922,7 +17946,7 @@
         "downloadOnly": "お使いのサイトはAnsvisorからの下書きに対応していません。回答をダウンロードしてページに追加してください。",
         "sendAll": "すべて送信",
         "sendFailed": "未送信",
-        "count": "{ready, plural, other {回答#件}}\u00a0· {needed, plural, =0 {準備完了} other {#件は情報が必要}}",
+        "count": "{ready, plural, other {回答#件}} · {needed, plural, =0 {準備完了} other {#件は情報が必要}}",
         "forPage": "次のページの回答です",
         "send": "送信",
         "canDownload": "回答のダウンロードは引き続き可能です。",
@@ -25748,18 +25772,6 @@
         "limit": "ご利用のプランには{base}件のブランドが含まれています。新しい上限は<b>{limit}</b>件です。"
       },
       "topUp": {
-        "title": "AI使用量のチャージ",
-        "description": "1回払いです。{date}にプランが更新されるまで、AI使用量、ブリーフ、機会が追加されます。自動更新はされません。",
-        "descriptionNoDate": "1回払いです。プランが更新されるまで、AI使用量、ブリーフ、機会が追加されます。自動更新はされません。",
-        "short": "一回払い · {date}まで · 自動更新なし",
-        "shortNoDate": "一回払い · プラン更新まで · 自動更新なし",
-        "what": "追加購入の内容",
-        "label": "AI使用量のチャージ",
-        "none": "なし",
-        "option": "+{multiplier}倍",
-        "usage": "AI使用量{multiplier}倍",
-        "adds": "今月のAI使用量の{multiplier}倍 ・ ブリーフ+{briefs}件 ・ 機会+{opportunities}件",
-        "alsoAdds": "今月分として、ブリーフ+{briefs}件と機会+{opportunities}件も追加されます。",
         "once": "{price}(1回払い)"
       },
       "summary": "{prompts} Prompt ロケーション・{brands}ブランド",
@@ -25777,9 +25789,8 @@
         "tracking": "追加トラッキング",
         "trackingNone": "追加トラッキングなし",
         "brands": "{count, plural, =0 {追加ブランドなし} other {追加ブランド#件}}",
-        "topUp": "AI使用量のチャージ +{multiplier}倍(1回払い)",
         "dueToday": "本日のお支払い",
-        "dueTodayNote": "slots、追加トラッキング、ブランドは今期の残り期間分、トップアップは全額が対象です。",
+        "dueTodayNote": "slots、追加トラッキング、ブランドは今期の残り期間分、コンテンツパックは全額が対象です。",
         "slots": "{platform}のslots",
         "slotsValue": "{slots}(+{extra}追加)",
         "volumeDiscount": "ボリューム割引({percent}%)",
@@ -25793,7 +25804,7 @@
         "processing": "処理中…",
         "slotsWaiting": "{platform}: 新しい順に{count}件のPromptロケーションはslotの空きを待機します。削除されることはありません。追跡するにはslotsを再度追加してください。"
       },
-      "done": "アドオンを更新しました。追加購入分は、支払いが確認され次第すぐに反映されます。",
+      "done": "アドオンを更新しました。コンテンツパックは、お支払いが確認され次第有効になります。",
       "notice": {
         "failedTitle": "完了しませんでした：変更も請求もされていません",
         "unconfirmedTitle": "お支払いが確認できません",
@@ -25804,8 +25815,7 @@
         "charged": "本日の請求額：{price}。",
         "slots": "{platform} の slot {slots} 個",
         "brands": "{count, plural, other {# ブランド}}",
-        "topUp": "AI 使用量 {multiplier}x のチャージ",
-        "topUpNote": "チャージはお支払いが確認され次第有効になります。",
+        "topUpNote": "コンテンツパックは、お支払いが確認され次第有効になります。",
         "dismiss": "閉じる"
       },
       "states": {
@@ -25843,7 +25853,6 @@
         "discount": "追加トラッキングにボリューム割引{percent}%が上記の価格に適用されています。",
         "discountDrops": "ボリューム割引が{from}%から{to}%に下がるため、上記の価格が上がります。",
         "brands": "{count, plural, other {#ブランド}} · 各{price}",
-        "topUp": "AI使用量{multiplier}倍 · {date}まで",
         "total": "次回更新からの{interval, select, year {年額} other {月額}}合計 <b>{price}</b>",
         "undoAll": "すべての変更を元に戻す",
         "dueToday": "本日のお支払い:今期の残り期間に追加された項目の料金です。「確認してお支払い」に表示されます。",

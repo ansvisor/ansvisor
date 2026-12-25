@@ -21,13 +21,13 @@ The card at the top shows your plan, its status, its price and when it renews (o
 
 ## When the AI usage is used up
 
-Once this period's AI usage is used up, the work Ansvisor does on its own each night waits too: new content opportunities and the weekly prompt suggestions, the demand analysis of newly added prompts, the Action Center's task writing, the weekly re-read of your brand's facts, and the reading of newly cited sites. Daily tracking and your answers carry on as usual. The waiting work picks up on the first night after the usage resets or a top-up is bought.
+Once this period's AI usage is used up, the work Ansvisor does on its own each night waits too: new content opportunities and the weekly prompt suggestions, the demand analysis of newly added prompts, the Action Center's task writing, the weekly re-read of your brand's facts, and the reading of newly cited sites. Daily tracking and your answers carry on as usual. The waiting work picks up on the first night after the usage resets or a content pack is bought.
 
 On Enterprise and the agency plans, a team can also have its own share of the AI usage. When a team uses its share, only its people's AI features pause; see the Teams article.
 
 ## The views
 
-**Plans** lists the plans: switch **Monthly** or **Annual**, hover a line with a dashed underline for its details, and use a plan's button to change to it. **Cancel Subscription** is the small link at the bottom. **Add-ons** sells slots, extra brands and AI usage top-ups; links to add-ons from elsewhere in the app open it. **Invoices** lists your invoices, how many on its tab, each with a download. The page remembers the view you picked when you reload it.
+**Plans** lists the plans: switch **Monthly** or **Annual**, hover a line with a dashed underline for its details, and use a plan's button to change to it. **Cancel Subscription** is the small link at the bottom. **Add-ons** sells slots, extra brands and content packs; links to add-ons from elsewhere in the app open it. **Invoices** lists your invoices, how many on its tab, each with a download. The page remembers the view you picked when you reload it.
 
 ## Who can change the plan
 

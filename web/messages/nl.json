@@ -243,6 +243,34 @@
     "daily_runs_not_allowed": "{max, plural, one {De Prompts van uw werkruimte lopen één keer per dag. Neem contact met ons op om ze vaker te laten lopen.} other {De Prompts van uw werkruimte kunnen maximaal # keer per dag lopen.}}",
     "weekly_not_allowed": "Je abonnement bevat geen wekelijkse tracking. Stap over op Growth om prompts wekelijks te laten draaien."
   },
+  "contentPack": {
+    "title": "Contentpakket",
+    "line": "Niet zomaar content. Content op basis van AI-zoekdata.",
+    "source": "Begint bij de vragen die uw kopers stellen en waar ChatGPT naar zoekt.",
+    "label": "Contentpakketten",
+    "sizes": {
+      "small": "Klein",
+      "medium": "Middel",
+      "large": "Groot",
+      "other": "+{multiplier}x"
+    },
+    "named": "Contentpakket · {size}",
+    "oneOf": "Ongeveer één hiervan",
+    "pages": "<b>{count, number}</b> nieuwe pagina's",
+    "optimizations": "<b>{count, number}</b> geoptimaliseerde pagina's",
+    "faqPages": "<b>{count, number}</b> pagina's met FAQ",
+    "also": "Ook +{opportunities} contentkansen en +{briefs} briefings",
+    "usage": "{multiplier}x AI-gebruik, ook voor Chat",
+    "terms": "Eenmalige betaling · tot {date} · wordt niet verlengd",
+    "termsNoDate": "Eenmalige betaling · tot uw abonnement wordt verlengd · wordt niet verlengd",
+    "info": "Waar een pakket genoeg voor is",
+    "infoText": "De aantallen zijn geschatte bovengrenzen. Nieuwe pagina's, optimalisaties en FAQ's delen één pakket. Langere pagina's en Chat gebruiken er meer van. Elke {per} pagina's met FAQ gebruiken ook één van de contentkansen.",
+    "until": "Tot {date}",
+    "add": "Pakket toevoegen",
+    "ask": "Een contentpakket kopen",
+    "done": "Pakket gekocht. Het telt zodra de betaling is bevestigd.",
+    "briefsUsed": "U hebt alle {limit} contentbriefings van deze factureringsperiode gebruikt. Een contentpakket voegt er nu meer toe, of wacht tot uw abonnement wordt verlengd."
+  },
   "aiUsage": {
     "meter": {
       "ai": "AI",
@@ -271,15 +299,11 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "title": "AI-gebruik bijkopen",
-        "label": "AI-gebruik bijkopen",
-        "buy": "Koop {option} · {price}",
         "confirm": "Nu {price} betalen met de opgeslagen kaart? Dit wordt toegevoegd aan deze periode tot uw abonnement wordt verlengd.",
         "pay": "Betaal {price}",
         "cancel": "Annuleren",
         "paying": "Betalen…",
-        "done": "Bijkoop gelukt. Deze telt mee zodra de betaling is bevestigd.",
-        "starter": "Growth bevat 5× zoveel AI-gebruik, en AI-bijkopen wanneer u meer nodig heeft.",
+        "starter": "Growth bevat 5× zoveel AI-gebruik, en contentpakketten wanneer u meer nodig heeft.",
         "seeGrowth": "Bekijk Growth",
         "oldCredits": "AI-creditpakketten worden niet meer verkocht; credits die u heeft gekocht blijven geldig tot ze verlopen."
       },
@@ -291,7 +315,6 @@
       "aiLine": "AI-verbruik deze maand: {percent} · {plan} · wordt gereset op {date}",
       "aiLineNoDate": "AI-verbruik deze maand: {percent} · {plan}",
       "ownKey": "Gebruik uw eigen sleutel",
-      "askAi": "AI-gebruik bijkopen",
       "askStorage": "Koop een opslagbundel",
       "estimates": {
         "title": "Wat een bundel ongeveer kan dekken",
@@ -17382,7 +17405,8 @@
       "earned": "Aandacht op andere sites: artikelen, recensies, links"
     },
     "usage": {
-      "title": "Deze factureringsperiode",
+      "title": "Uw contenttegoed deze maand",
+      "info": "Wat meetelt",
       "opportunities": "Nieuwe kansen",
       "faqs": "Waarvan {used} voor FAQ's, {pages, plural, one {# pagina} other {# pagina's}}",
       "briefs": "Contentbriefings",
@@ -17900,7 +17924,7 @@
       },
       "questions": {
         "empty": "Geen vragen die op goedkeuring wachten. Kies pagina's om vragen te krijgen.",
-        "count": "{chosen, plural, one {# vraag} other {# vragen}}\u00a0· {spares, plural, one {# reservevraag} other {# reservevragen}}",
+        "count": "{chosen, plural, one {# vraag} other {# vragen}} · {spares, plural, one {# reservevraag} other {# reservevragen}}",
         "forPage": "Deze vragen zijn voor",
         "approve": "Goedkeuren",
         "preparing": "De vragen voor deze pagina worden voorbereid",
@@ -17929,7 +17953,7 @@
         "downloadOnly": "Uw site neemt geen concepten van Ansvisor aan. Download de antwoorden en voeg ze toe aan uw pagina's.",
         "sendAll": "Alles verzenden",
         "sendFailed": "Niet verzonden",
-        "count": "{ready, plural, one {# antwoord} other {# antwoorden}}\u00a0· {needed, plural, =0 {klaar} one {# heeft informatie nodig} other {# hebben informatie nodig}}",
+        "count": "{ready, plural, one {# antwoord} other {# antwoorden}} · {needed, plural, =0 {klaar} one {# heeft informatie nodig} other {# hebben informatie nodig}}",
         "forPage": "Deze antwoorden zijn voor",
         "send": "Verzenden",
         "canDownload": "U kunt de antwoorden nog steeds downloaden.",
@@ -25755,18 +25779,6 @@
         "limit": "Uw abonnement bevat {base} merken. Nieuwe limiet: <b>{limit}</b>."
       },
       "topUp": {
-        "title": "AI-gebruikstopper",
-        "description": "Eén betaling. Voegt AI-gebruik, briefings en kansen toe tot uw abonnement wordt verlengd op {date}; wordt zelf niet verlengd.",
-        "descriptionNoDate": "Eén betaling. Voegt AI-gebruik, briefings en kansen toe tot uw abonnement wordt verlengd; wordt zelf niet verlengd.",
-        "short": "Eenmalige betaling · tot {date} · wordt niet verlengd",
-        "shortNoDate": "Eenmalige betaling · tot uw abonnement wordt verlengd · wordt niet verlengd",
-        "what": "Wat een top-up toevoegt",
-        "label": "AI-gebruikstoppers",
-        "none": "Geen",
-        "option": "+{multiplier}x",
-        "usage": "{multiplier}x AI-gebruik",
-        "adds": "{multiplier}× het AI-gebruik van deze maand · +{briefs} briefings · +{opportunities} kansen",
-        "alsoAdds": "Voegt deze maand ook +{briefs} briefings en +{opportunities} kansen toe.",
         "once": "{price} eenmalig"
       },
       "summary": "{prompts} Prompt-locaties · {brands} merken",
@@ -25784,9 +25796,8 @@
         "tracking": "Extra tracking",
         "trackingNone": "Geen extra tracking",
         "brands": "{count, plural, =0 {Geen extra merken} one {# extra merk} other {# extra merken}}",
-        "topUp": "AI-gebruikstopper +{multiplier}x, eenmalige betaling",
         "dueToday": "Vandaag te betalen",
-        "dueTodayNote": "De rest van deze periode voor slots, extra tracking en merken, en een top-up in zijn geheel.",
+        "dueTodayNote": "De rest van deze periode voor slots, extra tracking en merken, en een contentpakket in zijn geheel.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} toegevoegd)",
         "volumeDiscount": "Staffelkorting ({percent}%)",
@@ -25800,7 +25811,7 @@
         "processing": "Bezig met verwerken…",
         "slotsWaiting": "{platform}: de nieuwste {count} Prompt-locaties wachten op een slot. Er wordt niets verwijderd; voeg opnieuw slots toe om ze te volgen."
       },
-      "done": "Uw add-ons zijn bijgewerkt. Een opwaardering telt mee zodra de betaling is bevestigd.",
+      "done": "Uw add-ons zijn bijgewerkt. Een contentpakket telt zodra de betaling is bevestigd.",
       "notice": {
         "failedTitle": "Niet voltooid: er is niets gewijzigd of in rekening gebracht",
         "unconfirmedTitle": "Betaling niet bevestigd",
@@ -25811,8 +25822,7 @@
         "charged": "Vandaag afgeschreven: {price}.",
         "slots": "{slots} {platform}-slots",
         "brands": "{count, plural, one {# merk} other {# merken}}",
-        "topUp": "{multiplier}x AI-gebruik als opwaardering",
-        "topUpNote": "De opwaardering telt zodra de betaling is bevestigd.",
+        "topUpNote": "Een contentpakket telt zodra de betaling is bevestigd.",
         "dismiss": "Sluiten"
       },
       "states": {
@@ -25850,7 +25860,6 @@
         "discount": "Staffelkorting van {percent}% op extra tracking, verwerkt in de prijzen hierboven.",
         "discountDrops": "Uw staffelkorting daalt van {from}% naar {to}%, waardoor de prijzen hierboven stijgen.",
         "brands": "{count, plural, one {# merk} other {# merken}} · {price} per stuk",
-        "topUp": "{multiplier}x AI-gebruik · tot {date}",
         "total": "{interval, select, year {Jaarlijks} other {Maandelijks}} totaal vanaf de volgende verlenging <b>{price}</b>",
         "undoAll": "Alle wijzigingen ongedaan maken",
         "dueToday": "Vandaag verschuldigd: de toegevoegde items voor de rest van deze periode, weergegeven bij Controleren en betalen.",
