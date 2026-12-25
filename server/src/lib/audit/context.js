@@ -67,6 +67,8 @@ export function normalizeUrl(raw) {
  * @property {{ listed: boolean, lastmod?: string|null } | null} [sitemapEntry]
  *   the page in its site's sitemap (site-files.js), null when none could be
  *   read; absent for a page not fetched
+ * @property {'read'|'partial'|'missing'|'unknown'} [sitemapState]
+ *   how reading that sitemap went (site-files.js); absent for a page not fetched
  */
 
 /**
@@ -113,13 +115,15 @@ export async function buildAuditContext(
   // the two files; the canonical tag's target is read once (AC plan P-11),
   // and the page looked up in its site's sitemap, read once a run.
   const robotsRead = siteFiles.robotsTxt(origin);
-  const [robotsTxt, llmsTxt, botAccess, canonicalTarget, sitemapEntry] = await Promise.all([
-    robotsRead,
-    siteFiles.llmsTxt(origin),
-    probeBotAccess(url, { googlebot: true }).catch(() => null),
-    probeAuditCanonical(url, canonicalHref(read.$)).catch(() => null),
-    robotsRead.then((robots) => siteFiles.sitemapEntry(origin, robots, url)).catch(() => null),
-  ]);
+  const [robotsTxt, llmsTxt, botAccess, canonicalTarget, sitemapEntry, sitemapState] =
+    await Promise.all([
+      robotsRead,
+      siteFiles.llmsTxt(origin),
+      probeBotAccess(url, { googlebot: true }).catch(() => null),
+      probeAuditCanonical(url, canonicalHref(read.$)).catch(() => null),
+      robotsRead.then((robots) => siteFiles.sitemapEntry(origin, robots, url)).catch(() => null),
+      robotsRead.then((robots) => siteFiles.sitemapState(origin, robots)).catch(() => 'unknown'),
+    ]);
 
   // The HTML the first AI bot let in got, before any JavaScript ran, for the
   // no-JS check (SA-009); the bot check keeps the answers, and Google's
@@ -134,5 +138,6 @@ export async function buildAuditContext(
     canonicalTarget,
     googlebot,
     sitemapEntry,
+    sitemapState,
   };
 }

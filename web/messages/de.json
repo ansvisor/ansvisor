@@ -11829,6 +11829,286 @@
       "modified_only_on_change": "Ändern Sie dateModified nur, wenn sich der Haupttext ändert, nicht bei jeder Veröffentlichung oder jedem Build."
     }
   },
+  "auditReadiness": {
+    "title": "Bereitschaft für KI-Agenten",
+    "info": "Wie weit KI-Agenten, die für Ihre Kunden handeln, von dieser Seite aus kommen. Für jede Stufe müssen alle Stufen darunter erfüllt sein. Die Audit-Punktzahl ändert sich dadurch nicht.",
+    "level": "Stufe {level} von {of}",
+    "none": "Noch keine",
+    "done": "{count, plural, one {# Prüfung erfüllt} other {# Prüfungen erfüllt}}",
+    "toFix": "{count, plural, other {# zu beheben}}",
+    "na": "Nicht zutreffend",
+    "goal": "{count, plural, one {# Punkt beheben, um {level} zu erreichen} other {# Punkte beheben, um {level} zu erreichen}}",
+    "see": "Ansehen",
+    "notSold": "Auf dieser Website wurden keine Produkte zum Verkauf gefunden, daher wird diese Stufe übersprungen.",
+    "noProductPage": "Es konnte keine Produktseite gelesen werden, daher wird diese Stufe übersprungen.",
+    "productPage": "Geprüft auf {url}",
+    "levels": {
+      "reachable": {
+        "name": "Erreichbar",
+        "hint": "KI-Bots werden nicht abgewiesen"
+      },
+      "findable": {
+        "name": "Auffindbar",
+        "hint": "Sitemap und Links führen zur Seite"
+      },
+      "readable": {
+        "name": "Lesbar",
+        "hint": "Der Haupttext ist ohne JavaScript lesbar"
+      },
+      "usable": {
+        "name": "Bedienbar",
+        "hint": "Formulare, Buttons und Kontaktwege sind klar"
+      },
+      "buyable": {
+        "name": "Kaufbar",
+        "hint": "Preis, Bestand, Lieferung, Rückgabe und Kaufbutton sind lesbar"
+      }
+    },
+    "summary": {
+      "0": "KI-Agenten können diese Seite nicht erreichen.",
+      "1": "KI-Agenten können die Seite erreichen, aber nicht leicht finden.",
+      "2": "KI-Agenten können die Seite erreichen und finden, aber nicht genug davon lesen.",
+      "3": "KI-Agenten können die Seite lesen, aber Formulare und Buttons nicht leicht bedienen.",
+      "4": "KI-Agenten können die Seite bedienen, sehen aber nicht alles, was sie zum Kaufen brauchen.",
+      "5": "KI-Agenten kommen von dieser Seite bis zum Kauf.",
+      "all": "KI-Agenten erfüllen jede Stufe, die für diese Website gilt."
+    },
+    "codes": {
+      "robots_ok": {
+        "title": "robots.txt lässt KI-Assistenten herein",
+        "text": "{bots} haben Zugang."
+      },
+      "robots_none": {
+        "title": "Nichts hält KI-Assistenten fern",
+        "text": "Es wurde keine robots.txt gefunden, daher darf jeder Bot die Seite lesen."
+      },
+      "robots_blocked": {
+        "title": "robots.txt sperrt KI-Assistenten aus",
+        "text": "Von dieser Seite ausgesperrt: {bots}.",
+        "fix": "Lassen Sie diese Bots in der robots.txt zu. Reine Trainingsbots zu sperren, wirkt sich nicht auf diese Stufe aus."
+      },
+      "answers_ok": {
+        "title": "Die Seite antwortet KI-Bots",
+        "text": "Die getesteten Assistenten wurden hereingelassen."
+      },
+      "answers_refused": {
+        "title": "Die Firewall hat einige Bots abgewiesen",
+        "text": "Abgewiesen: {bots}. Die echten Bots werden möglicherweise anders behandelt, daher hält das die Stufe nicht auf.",
+        "fix": "Prüfen Sie, ob Ihr CDN oder Ihre Firewall diese Bots hereinlässt."
+      },
+      "answers_challenge": {
+        "title": "Bots erhalten eine Sicherheitsprüfung statt der Seite",
+        "text": "Die echten Bots werden möglicherweise anders behandelt, daher hält das die Stufe nicht auf.",
+        "fix": "Prüfen Sie, ob Ihr CDN oder Ihre Firewall KI-Assistenten durch die Sicherheitsprüfung lässt."
+      },
+      "answers_unknown": {
+        "title": "Es konnte nicht getestet werden, wie die Seite KI-Bots antwortet"
+      },
+      "sitemap_ok": {
+        "title": "Die Seite steht in der Sitemap"
+      },
+      "sitemap_unlisted": {
+        "title": "Die Seite steht nicht in der Sitemap",
+        "fix": "Fügen Sie die Adresse dieser Seite Ihrer Sitemap hinzu."
+      },
+      "sitemap_none": {
+        "title": "Die Website hat keine Sitemap",
+        "fix": "Veröffentlichen Sie eine sitemap.xml und nennen Sie sie in der robots.txt."
+      },
+      "sitemap_unknown": {
+        "title": "Die Sitemap konnte nicht vollständig gelesen werden"
+      },
+      "index_ok": {
+        "title": "Die Seite ist für die Suche offen"
+      },
+      "index_noindex": {
+        "title": "Die Seite ist für die Suche gesperrt",
+        "text": "Eine noindex-Regel bittet Suchmaschinen, sie auszulassen.",
+        "fix": "Entfernen Sie die noindex-Regel von der Seite oder aus ihren Headern."
+      },
+      "links_ok": {
+        "title": "Die Seite verlinkt auf den Rest der Website",
+        "text": "{count, plural, one {# Link} other {# Links}} zu anderen Seiten."
+      },
+      "links_few": {
+        "title": "Wenige Links zum Rest der Website",
+        "text": "{count, plural, one {# Link} other {# Links}} zu anderen Seiten. Streben Sie fünf oder mehr an.",
+        "fix": "Verlinken Sie verwandte Seiten im Text oder im Menü."
+      },
+      "links_none": {
+        "title": "Keine Links zum Rest der Website",
+        "fix": "Fügen Sie ein Menü oder Links mit echten Adressen hinzu, damit ein Agent von hier weiterkommt."
+      },
+      "key_ok": {
+        "title": "Wichtige Seiten sind verlinkt",
+        "text": "Die Seite verlinkt darauf, was Sie verkaufen und wer Sie sind."
+      },
+      "key_no_about": {
+        "title": "Kein Link zu einer Über-uns-Seite",
+        "fix": "Verlinken Sie auf eine Seite, die sagt, wer Sie sind."
+      },
+      "key_no_offer": {
+        "title": "Kein Link zu Ihrem Angebot",
+        "fix": "Verlinken Sie auf Ihre Produkte, Leistungen oder Preise."
+      },
+      "key_none": {
+        "title": "Wichtige Seiten sind nicht verlinkt",
+        "fix": "Verlinken Sie auf Ihr Angebot und auf eine Seite, die sagt, wer Sie sind."
+      },
+      "text_ok": {
+        "title": "Der Haupttext ist ohne JavaScript lesbar"
+      },
+      "text_some": {
+        "title": "Ein Teil des Haupttexts braucht JavaScript",
+        "text": "{percent} % des Haupttexts ({hidden} von {words} Wörtern) erscheinen erst, nachdem JavaScript ausgeführt wurde.",
+        "fix": "Setzen Sie diesen Text in das HTML der Seite."
+      },
+      "text_hidden": {
+        "title": "Zu viel vom Haupttext braucht JavaScript",
+        "text": "{percent} % des Haupttexts ({hidden} von {words} Wörtern) erscheinen erst, nachdem JavaScript ausgeführt wurde.",
+        "fix": "Rendern Sie den Hauptinhalt auf dem Server oder rendern Sie ihn für Bots vor."
+      },
+      "text_unknown": {
+        "title": "Die Seite konnte nicht mit und ohne JavaScript verglichen werden"
+      },
+      "wall_ok": {
+        "title": "Der Text liegt nicht hinter einer Schranke"
+      },
+      "wall_part": {
+        "title": "Ein Teil des Texts liegt hinter einer Schranke",
+        "fix": "Lassen Sie im offenen Teil, was Agenten brauchen."
+      },
+      "wall_full": {
+        "title": "Der Haupttext liegt hinter einer Schranke",
+        "text": "Er ist ohne Anmeldung oder Abo nicht lesbar.",
+        "fix": "Lassen Sie mindestens 150 Wörter offen oder nehmen Sie die Schranke von dieser Seite."
+      },
+      "embeds_ok": {
+        "title": "Inhalte stecken nicht in Bildern oder PDFs fest"
+      },
+      "embeds_some": {
+        "title": "Einige Inhalte gibt es nur in einem Bild oder einer Einbettung",
+        "fix": "Fügen Sie daneben eine Textversion hinzu."
+      },
+      "embeds_locked": {
+        "title": "Der Hauptinhalt steckt in einem Bild, PDF oder einer Einbettung",
+        "fix": "Setzen Sie den Inhalt als Text oder Tabelle auf die Seite."
+      },
+      "fields_ok": {
+        "title": "Formularfelder haben Namen",
+        "text": "{count, plural, one {# Feld} other {# Felder}} geprüft."
+      },
+      "fields_some": {
+        "title": "Einige Formularfelder haben keinen Namen",
+        "text": "Ohne Namen: {missing} von {count}.",
+        "fix": "Geben Sie jedem Feld eine sichtbare Beschriftung oder ein aria-label."
+      },
+      "fields_many": {
+        "title": "Zu viele Formularfelder haben keinen Namen",
+        "text": "Ohne Namen: {missing} von {count}. Ein Agent weiß nicht, was er dort eingeben soll.",
+        "fix": "Geben Sie jedem Feld eine sichtbare Beschriftung oder ein aria-label."
+      },
+      "fields_none": {
+        "title": "Kein Formular auf dieser Seite"
+      },
+      "names_ok": {
+        "title": "Buttons und Links haben Namen",
+        "text": "{count, plural, one {# Button oder Link} other {# Buttons und Links}} geprüft."
+      },
+      "names_some": {
+        "title": "Einige Buttons oder Links haben keinen Namen",
+        "text": "Ohne Namen: {missing} von {count}.",
+        "fix": "Geben Sie Symbol-Buttons ein aria-label und verlinkten Bildern einen Alternativtext."
+      },
+      "names_many": {
+        "title": "Zu viele Buttons und Links haben keinen Namen",
+        "text": "Ohne Namen: {missing} von {count}.",
+        "fix": "Geben Sie Symbol-Buttons ein aria-label und verlinkten Bildern einen Alternativtext."
+      },
+      "names_none": {
+        "title": "Keine Buttons oder Links auf dieser Seite"
+      },
+      "step_ok": {
+        "title": "Der nächste Schritt ist ein echter Button oder Link",
+        "text": "Gefunden: „{label}“."
+      },
+      "step_none": {
+        "title": "Kein klarer nächster Schritt gefunden",
+        "fix": "Fügen Sie einen Link oder Button zum Registrieren, Anfragen, Buchen oder Kaufen hinzu."
+      },
+      "step_script": {
+        "title": "Der nächste Schritt funktioniert nur mit einem Skript",
+        "text": "„{label}“ ist kein echter Button und kein Link mit einer Adresse.",
+        "fix": "Machen Sie daraus einen Button oder einen Link mit einer Adresse."
+      },
+      "contact_ok": {
+        "title": "Es gibt eine Kontaktmöglichkeit"
+      },
+      "contact_none": {
+        "title": "Keine Kontaktmöglichkeit gefunden",
+        "fix": "Verlinken Sie auf eine Kontaktseite oder zeigen Sie eine E-Mail-Adresse oder Telefonnummer."
+      },
+      "price_ok": {
+        "title": "Der Preis ist lesbar",
+        "text": "Gefunden: {value}."
+      },
+      "price_script": {
+        "title": "Der Preis braucht JavaScript",
+        "fix": "Setzen Sie Preis und Währung in das HTML der Seite oder in ihre Produktdaten."
+      },
+      "price_none": {
+        "title": "Kein Preis gefunden",
+        "fix": "Zeigen Sie den Preis mit Währung und fügen Sie beides den Produktdaten hinzu."
+      },
+      "stock_ok": {
+        "title": "Die Verfügbarkeit ist lesbar"
+      },
+      "stock_script": {
+        "title": "Die Verfügbarkeit braucht JavaScript",
+        "fix": "Setzen Sie den Lagerstatus in das HTML der Seite oder in ihre Produktdaten."
+      },
+      "stock_none": {
+        "title": "Keine Verfügbarkeit gefunden",
+        "fix": "Sagen Sie, ob das Produkt auf Lager ist, und fügen Sie es den Produktdaten hinzu."
+      },
+      "delivery_ok": {
+        "title": "Die Lieferinformationen sind lesbar"
+      },
+      "delivery_none": {
+        "title": "Keine Lieferinformationen gefunden",
+        "fix": "Nennen Sie Lieferzeiten und Kosten oder verlinken Sie auf Ihre Lieferseite."
+      },
+      "returns_ok": {
+        "title": "Die Rückgabebedingungen sind lesbar"
+      },
+      "returns_none": {
+        "title": "Keine Rückgabebedingungen gefunden",
+        "fix": "Nennen Sie die Rückgabefrist auf der Seite oder verlinken Sie auf die Rückgabebedingungen."
+      },
+      "buy_ok": {
+        "title": "Der Weg zum Kauf ist frei",
+        "text": "„{label}“ ist ein echter Button oder Link."
+      },
+      "buy_script": {
+        "title": "Der Kaufbutton funktioniert nur mit einem Skript",
+        "text": "„{label}“ ist kein echter Button und kein Link mit einer Adresse.",
+        "fix": "Machen Sie daraus einen Button oder einen Link mit einer Adresse."
+      },
+      "buy_account": {
+        "title": "Zum Kaufen ist zuerst ein Konto nötig",
+        "text": "„{label}“ führt zu einer Anmeldeseite.",
+        "fix": "Lassen Sie Kunden als Gast kaufen."
+      },
+      "buy_none": {
+        "title": "Kein Kaufbutton gefunden",
+        "fix": "Fügen Sie der Produktseite einen Button „In den Warenkorb“ oder „Jetzt kaufen“ hinzu."
+      },
+      "buy_unknown": {
+        "title": "Der Kaufbutton konnte nicht geprüft werden"
+      }
+    },
+    "notChecked": "{count, plural, one {# Regel konnte} other {# Regeln konnten}} auf dieser Seite nicht geprüft werden"
+  },
   "auditRubric": {
     "categories": {
       "structure": {

@@ -26,6 +26,8 @@ import {
 import { buildAuditContext, normalizeUrl } from '../lib/audit/context.js';
 import { createSiteFiles } from '../lib/audit/site-files.js';
 import { evaluateGoogleEligibility } from '../lib/audit/google-eligibility.js';
+import { evaluateAgentReadiness } from '../lib/audit/agent-readiness.js';
+import { readProductPage } from '../lib/audit/agent-readiness-product.js';
 import { recheckGoogleEligibility } from '../lib/audit/google-recheck.js';
 import { preferredAuditUrl } from '../lib/audit/audit-address.js';
 import { normStoredDomain } from '../lib/audit/host.js';
@@ -126,6 +128,8 @@ function assembleAudit(audit, signalRows) {
     recommendations: audit.recommendations ?? [],
     // Google's AI Overviews & AI Mode eligibility, beside the score (google-eligibility.js).
     googleEligibility: audit.google_eligibility ?? null,
+    // How far an AI agent gets from the page, beside the score (agent-readiness.js).
+    agentReadiness: audit.agent_readiness ?? null,
   };
 }
 
@@ -322,17 +326,31 @@ async function googleEligibilityOf(ctx, { brandId, url, auditId }) {
   }
 }
 
+/**
+ * How far an AI agent gets from the page (#3832), from what the audit
+ * already found: never part of its score. Null when it couldn't be worked
+ * out: it never fails the audit.
+ */
+function agentReadinessOf(ctx, { signals, google, product, auditId }) {
+  try {
+    return evaluateAgentReadiness(ctx, { signals, google, product });
+  } catch (err) {
+    logger.warn({ err, auditId }, 'agent readiness failed');
+    return null;
+  }
+}
+
 /** A missing column's error: the API deployed ahead of its migration. */
 const missingColumn = (error, column) =>
   (error?.code === '42703' || error?.code === 'PGRST204') && (error.message ?? '').includes(column);
 
 /** Columns an audit completes without on a database that doesn't have them yet. */
-const OPTIONAL_AUDIT_COLUMNS = ['google_eligibility', 'page_outline'];
+const OPTIONAL_AUDIT_COLUMNS = ['google_eligibility', 'page_outline', 'agent_readiness'];
 
 /**
  * Marks an audit completed with what it found. A database without the
- * Google eligibility column (00574) or the page outline's (00604) yet
- * completes it without them.
+ * Google eligibility column (00574), the page outline's (00604) or the
+ * agent readiness one (00703) yet completes it without them.
  */
 async function completeAudit(auditId, fields) {
   let row = fields;
@@ -388,7 +406,7 @@ async function runAuditJob(
     // Deterministic engine, the LLM pass, and the Wikidata lookup run
     // concurrently. The latter two degrade to 'na' internally on failure; a
     // failed LLM call keeps the page's last verdicts, else marks it partial.
-    const [deterministic, llm, brandEntity] = await Promise.all([
+    const [deterministic, llm, brandEntity, product] = await Promise.all([
       runSignals(ctx),
       evaluateLlmSignals(ctx, {
         lastVerdicts: () => lastPageVerdicts(brandId, ctx.url, LLM_SIGNAL_KEYS),
@@ -400,11 +418,19 @@ async function runAuditJob(
         language: brandRow?.language,
         ctx,
       }),
+      // A store's product page, for the agent readiness level; null for any other page.
+      readProductPage(ctx),
     ]);
     const results = [...deterministic, ...llm.results, brandEntity];
 
     // Its own section, never in the score: the results above are all the score reads.
     const googleEligibility = await googleEligibilityOf(ctx, { brandId, url, auditId });
+    const agentReadiness = agentReadinessOf(ctx, {
+      signals: deterministic,
+      google: googleEligibility,
+      product,
+      auditId,
+    });
 
     const { totalScore, categoryScores } = scoreAudit(results);
     const signalsEvaluated = results.filter((r) => r.status !== 'na').length;
@@ -441,6 +467,7 @@ async function runAuditJob(
       signals_total: TOTAL_SIGNALS,
       recommendations,
       google_eligibility: googleEligibility,
+      agent_readiness: agentReadiness,
       // What the page's Target prompts read whether it answers a prompt from (00604).
       page_outline: safePageOutline(ctx),
       completed_at: new Date().toISOString(),

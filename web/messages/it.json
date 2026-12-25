@@ -11825,6 +11825,286 @@
       "modified_only_on_change": "Cambia dateModified solo quando cambia il testo principale, non a ogni pubblicazione o build."
     }
   },
+  "auditReadiness": {
+    "title": "Preparazione per gli agenti AI",
+    "info": "Fin dove possono arrivare da questa pagina gli agenti AI che agiscono per i tuoi clienti. Per raggiungere un livello servono tutti quelli inferiori. Il punteggio dell'audit non cambia.",
+    "level": "Livello {level} di {of}",
+    "none": "Ancora nessuno",
+    "done": "{count, plural, one {# controllo superato} other {# controlli superati}}",
+    "toFix": "{count, plural, other {# da correggere}}",
+    "na": "Non applicabile",
+    "goal": "{count, plural, one {Correggi # punto per raggiungere {level}} other {Correggi # punti per raggiungere {level}}}",
+    "see": "Vedi",
+    "notSold": "Su questo sito non sono stati trovati prodotti in vendita, quindi questo livello viene saltato.",
+    "noProductPage": "Non è stato possibile leggere una pagina prodotto, quindi questo livello viene saltato.",
+    "productPage": "Controllato su {url}",
+    "levels": {
+      "reachable": {
+        "name": "Raggiungibile",
+        "hint": "I bot AI non vengono respinti"
+      },
+      "findable": {
+        "name": "Trovabile",
+        "hint": "La sitemap e i link portano alla pagina"
+      },
+      "readable": {
+        "name": "Leggibile",
+        "hint": "Il testo principale si legge senza JavaScript"
+      },
+      "usable": {
+        "name": "Utilizzabile",
+        "hint": "Moduli, pulsanti e modi di contatto sono chiari"
+      },
+      "buyable": {
+        "name": "Acquistabile",
+        "hint": "Prezzo, disponibilità, consegna, resi e pulsante di acquisto sono leggibili"
+      }
+    },
+    "summary": {
+      "0": "Gli agenti AI non possono raggiungere questa pagina.",
+      "1": "Gli agenti AI possono raggiungere la pagina ma non trovarla facilmente.",
+      "2": "Gli agenti AI possono raggiungere e trovare la pagina ma non leggerne abbastanza.",
+      "3": "Gli agenti AI possono leggere la pagina ma non usarne facilmente moduli e pulsanti.",
+      "4": "Gli agenti AI possono usare la pagina ma non vedono tutto ciò che serve per acquistare.",
+      "5": "Gli agenti AI possono arrivare da questa pagina fino all'acquisto.",
+      "all": "Gli agenti AI completano ogni livello che si applica a questo sito."
+    },
+    "codes": {
+      "robots_ok": {
+        "title": "robots.txt lascia entrare gli assistenti AI",
+        "text": "{bots} possono entrare."
+      },
+      "robots_none": {
+        "title": "Nulla tiene fuori gli assistenti AI",
+        "text": "Non è stato trovato alcun robots.txt, quindi ogni bot può leggere la pagina."
+      },
+      "robots_blocked": {
+        "title": "robots.txt tiene fuori gli assistenti AI",
+        "text": "Esclusi da questa pagina: {bots}.",
+        "fix": "Consenti questi bot in robots.txt. Bloccare i bot usati solo per l'addestramento non influisce su questo livello."
+      },
+      "answers_ok": {
+        "title": "La pagina risponde ai bot AI",
+        "text": "Gli assistenti provati sono stati fatti entrare."
+      },
+      "answers_refused": {
+        "title": "Il firewall ha respinto alcuni bot",
+        "text": "Respinti: {bots}. I bot reali possono essere trattati diversamente, quindi questo non blocca il livello.",
+        "fix": "Verifica che il tuo CDN o firewall lasci entrare questi bot."
+      },
+      "answers_challenge": {
+        "title": "I bot ricevono un controllo di sicurezza invece della pagina",
+        "text": "I bot reali possono essere trattati diversamente, quindi questo non blocca il livello.",
+        "fix": "Verifica che il tuo CDN o firewall lasci passare gli assistenti AI al controllo di sicurezza."
+      },
+      "answers_unknown": {
+        "title": "Non è stato possibile provare come la pagina risponde ai bot AI"
+      },
+      "sitemap_ok": {
+        "title": "La pagina è nella sitemap"
+      },
+      "sitemap_unlisted": {
+        "title": "La pagina non è nella sitemap",
+        "fix": "Aggiungi l'indirizzo di questa pagina alla sitemap."
+      },
+      "sitemap_none": {
+        "title": "Il sito non ha una sitemap",
+        "fix": "Pubblica una sitemap.xml e indicala in robots.txt."
+      },
+      "sitemap_unknown": {
+        "title": "Non è stato possibile leggere tutta la sitemap"
+      },
+      "index_ok": {
+        "title": "La pagina è aperta alla ricerca"
+      },
+      "index_noindex": {
+        "title": "La pagina è chiusa alla ricerca",
+        "text": "Una regola noindex chiede ai motori di ricerca di escluderla.",
+        "fix": "Togli la regola noindex dalla pagina o dalle sue intestazioni."
+      },
+      "links_ok": {
+        "title": "La pagina rimanda al resto del sito",
+        "text": "{count, plural, one {# link} other {# link}} ad altre pagine."
+      },
+      "links_few": {
+        "title": "Pochi link al resto del sito",
+        "text": "{count, plural, one {# link} other {# link}} ad altre pagine. Punta a cinque o più.",
+        "fix": "Inserisci link a pagine correlate nel testo o nel menu."
+      },
+      "links_none": {
+        "title": "Nessun link al resto del sito",
+        "fix": "Aggiungi un menu o link con indirizzi reali, così un agente può proseguire da qui."
+      },
+      "key_ok": {
+        "title": "Le pagine chiave sono collegate",
+        "text": "La pagina rimanda a ciò che vendi e a chi sei."
+      },
+      "key_no_about": {
+        "title": "Nessun link a una pagina Chi siamo",
+        "fix": "Inserisci un link a una pagina che dica chi sei."
+      },
+      "key_no_offer": {
+        "title": "Nessun link a ciò che vendi",
+        "fix": "Inserisci un link ai tuoi prodotti, servizi o prezzi."
+      },
+      "key_none": {
+        "title": "Le pagine chiave non sono collegate",
+        "fix": "Inserisci link a ciò che vendi e a una pagina che dica chi sei."
+      },
+      "text_ok": {
+        "title": "Il testo principale si legge senza JavaScript"
+      },
+      "text_some": {
+        "title": "Parte del testo principale richiede JavaScript",
+        "text": "Il {percent}% del testo principale ({hidden} parole su {words}) appare solo dopo l'esecuzione di JavaScript.",
+        "fix": "Inserisci quel testo nell'HTML della pagina."
+      },
+      "text_hidden": {
+        "title": "Troppo testo principale richiede JavaScript",
+        "text": "Il {percent}% del testo principale ({hidden} parole su {words}) appare solo dopo l'esecuzione di JavaScript.",
+        "fix": "Genera il contenuto principale sul server o prerenderizzalo per i bot."
+      },
+      "text_unknown": {
+        "title": "Non è stato possibile confrontare la pagina con e senza JavaScript"
+      },
+      "wall_ok": {
+        "title": "Il testo non è dietro un muro"
+      },
+      "wall_part": {
+        "title": "Parte del testo è dietro un muro",
+        "fix": "Tieni nella parte aperta ciò che serve agli agenti."
+      },
+      "wall_full": {
+        "title": "Il testo principale è dietro un muro",
+        "text": "Non si può leggere senza accedere o abbonarsi.",
+        "fix": "Lascia aperte almeno 150 parole o togli il muro da questa pagina."
+      },
+      "embeds_ok": {
+        "title": "Il contenuto non è chiuso in immagini o PDF"
+      },
+      "embeds_some": {
+        "title": "Alcuni contenuti sono solo in un'immagine o in un elemento incorporato",
+        "fix": "Aggiungi accanto una versione testuale."
+      },
+      "embeds_locked": {
+        "title": "Il contenuto principale è in un'immagine, un PDF o un elemento incorporato",
+        "fix": "Inserisci il contenuto nella pagina come testo o tabelle."
+      },
+      "fields_ok": {
+        "title": "I campi dei moduli hanno un nome",
+        "text": "{count, plural, one {# campo controllato} other {# campi controllati}}."
+      },
+      "fields_some": {
+        "title": "Alcuni campi dei moduli non hanno un nome",
+        "text": "Senza nome: {missing} su {count}.",
+        "fix": "Dai a ogni campo un'etichetta visibile o un aria-label."
+      },
+      "fields_many": {
+        "title": "Troppi campi dei moduli non hanno un nome",
+        "text": "Senza nome: {missing} su {count}. Un agente non sa che cosa scrivere lì.",
+        "fix": "Dai a ogni campo un'etichetta visibile o un aria-label."
+      },
+      "fields_none": {
+        "title": "Nessun modulo in questa pagina"
+      },
+      "names_ok": {
+        "title": "Pulsanti e link hanno un nome",
+        "text": "{count, plural, one {# pulsante o link controllato} other {# pulsanti e link controllati}}."
+      },
+      "names_some": {
+        "title": "Alcuni pulsanti o link non hanno un nome",
+        "text": "Senza nome: {missing} su {count}.",
+        "fix": "Aggiungi un aria-label ai pulsanti con icona e un testo alternativo alle immagini con link."
+      },
+      "names_many": {
+        "title": "Troppi pulsanti e link non hanno un nome",
+        "text": "Senza nome: {missing} su {count}.",
+        "fix": "Aggiungi un aria-label ai pulsanti con icona e un testo alternativo alle immagini con link."
+      },
+      "names_none": {
+        "title": "Nessun pulsante o link in questa pagina"
+      },
+      "step_ok": {
+        "title": "Il passo successivo è un vero pulsante o link",
+        "text": "Trovato: “{label}”."
+      },
+      "step_none": {
+        "title": "Nessun passo successivo chiaro trovato",
+        "fix": "Aggiungi un link o un pulsante per registrarsi, chiedere un preventivo, prenotare o acquistare."
+      },
+      "step_script": {
+        "title": "Il passo successivo funziona solo con uno script",
+        "text": "“{label}” non è un vero pulsante né un link con un indirizzo.",
+        "fix": "Trasformalo in un pulsante o in un link con un indirizzo."
+      },
+      "contact_ok": {
+        "title": "C'è un modo per contattarti"
+      },
+      "contact_none": {
+        "title": "Nessun modo per contattarti trovato",
+        "fix": "Inserisci un link a una pagina di contatto o mostra un indirizzo email o un numero di telefono."
+      },
+      "price_ok": {
+        "title": "Il prezzo è leggibile",
+        "text": "Trovato: {value}."
+      },
+      "price_script": {
+        "title": "Il prezzo richiede JavaScript",
+        "fix": "Inserisci prezzo e valuta nell'HTML della pagina o nei suoi dati prodotto."
+      },
+      "price_none": {
+        "title": "Nessun prezzo trovato",
+        "fix": "Mostra il prezzo con la valuta e aggiungi entrambi ai dati prodotto."
+      },
+      "stock_ok": {
+        "title": "La disponibilità è leggibile"
+      },
+      "stock_script": {
+        "title": "La disponibilità richiede JavaScript",
+        "fix": "Inserisci lo stato delle scorte nell'HTML della pagina o nei suoi dati prodotto."
+      },
+      "stock_none": {
+        "title": "Nessuna disponibilità trovata",
+        "fix": "Indica se il prodotto è disponibile e aggiungilo ai dati prodotto."
+      },
+      "delivery_ok": {
+        "title": "La consegna è leggibile"
+      },
+      "delivery_none": {
+        "title": "Nessuna informazione sulla consegna trovata",
+        "fix": "Indica tempi e costi di consegna o inserisci un link alla pagina delle spedizioni."
+      },
+      "returns_ok": {
+        "title": "I resi sono leggibili"
+      },
+      "returns_none": {
+        "title": "Nessuna politica di reso trovata",
+        "fix": "Indica il periodo di reso nella pagina o inserisci un link alla politica di reso."
+      },
+      "buy_ok": {
+        "title": "La strada per acquistare è aperta",
+        "text": "“{label}” è un vero pulsante o link."
+      },
+      "buy_script": {
+        "title": "Il pulsante di acquisto funziona solo con uno script",
+        "text": "“{label}” non è un vero pulsante né un link con un indirizzo.",
+        "fix": "Trasformalo in un pulsante o in un link con un indirizzo."
+      },
+      "buy_account": {
+        "title": "Per acquistare serve prima un account",
+        "text": "“{label}” porta a una pagina di accesso.",
+        "fix": "Permetti di acquistare come ospite."
+      },
+      "buy_none": {
+        "title": "Nessun pulsante di acquisto trovato",
+        "fix": "Aggiungi un pulsante “Aggiungi al carrello” o “Acquista ora” alla pagina prodotto."
+      },
+      "buy_unknown": {
+        "title": "Non è stato possibile controllare il pulsante di acquisto"
+      }
+    },
+    "notChecked": "{count, plural, one {# regola non è stata controllata} other {# regole non sono state controllate}} su questa pagina"
+  },
   "auditRubric": {
     "categories": {
       "structure": {

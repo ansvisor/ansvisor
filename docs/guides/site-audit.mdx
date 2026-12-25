@@ -159,6 +159,20 @@ To check pages on every pull request, use the [AI readiness GitHub Action](/guid
 
 The AI keeps its verdict on each of its thirteen signals until the part of the page that signal reads changes, so a page audited again with no changes gets the same score; a page that changed is judged again only on the signals whose part changed. If the AI checks can't run, the page keeps the verdicts of its last audit. A page with none, such as one audited for the first time, gets a partial score: the report says the AI checks couldn't run, and the score leaves them out and isn't compared with your other audits (previous score, change and trend). A partial audit doesn't use one of your monthly audits.
 
+### Agent readiness
+
+The **Agent readiness** card, under the score, shows how far an AI agent acting for one of your customers can get from the page. There are five levels, and each needs all the ones below it:
+
+| Level | What it needs |
+| --- | --- |
+| **Reachable** | robots.txt lets AI assistants in, and the page answers them. |
+| **Findable** | The site has a sitemap, the page is open to search, and it links to the rest of the site. |
+| **Readable** | The main text is there without JavaScript, a sign-in or an image. |
+| **Usable** | Form fields, buttons and links have names, the next step is a real button or link, and there is a way to get in touch. |
+| **Buyable** | Price, stock, delivery, returns and the buy button can be read, and buying doesn't need an account first. |
+
+A red check holds the level; an amber one doesn't. **Buyable** is skipped on a site that sells no products. When a store's page isn't a product page, one product page linked from it is read instead; nothing is ever added to a cart. The level doesn't change the audit score.
+
 ### Signals
 
 The **Signals** section lists every check by category, each with a pass, warning, fail or n/a icon and its evidence level: **Strong evidence**, **Likely helps** or **Hygiene / informational**. The level explains a signal; it doesn't change its weight. **Issues only** hides the passing ones. Open a signal to see:

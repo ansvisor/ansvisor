@@ -8281,6 +8281,13 @@
       "route": "/dashboard/audit",
       "keywords": [
         "audit report",
+        "agent readiness",
+        "AI agents",
+        "Reachable",
+        "Findable",
+        "Readable",
+        "Usable",
+        "Buyable",
         "robots.txt builder",
         "block AI training",
         "allow AI search bots",
@@ -8331,6 +8338,10 @@
       ],
       "synonyms": [
         "audit results",
+        "agent readiness level",
+        "can AI agents use my site",
+        "can AI agents buy from my store",
+        "agentic commerce",
         "robots.txt generator",
         "block GPTBot",
         "block AI crawlers",
@@ -8432,7 +8443,7 @@
         "show notes"
       ],
       "plan": "all",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -8457,6 +8468,14 @@
         {
           "heading": "Your next goal",
           "text": "Under the category bars, a dark card names the fixes that would lift your score most, such as **Fix 3 E-E-A-T issues to reach 60**: up to three issues in one category, the biggest first, and the total score once they're fixed. **See the fixes** shows only the issues and scrolls to that category. A partial audit, or one with nothing left to fix, has no goal."
+        },
+        {
+          "heading": "Agent readiness",
+          "text": "The **Agent readiness** card, under the score, shows how far an AI agent acting for one of your customers gets from this page. Reaching a level needs every level below it:\n\n- **Reachable**: robots.txt and the page let AI assistants in.\n- **Findable**: the sitemap, search settings and links lead to the page and on from it.\n- **Readable**: the main text is there without JavaScript, a sign-in or an image.\n- **Usable**: form fields, buttons, the next step and a contact path are clear.\n- **Buyable**: price, stock, delivery, returns and the buy button can be read.\n\n**See** opens the next level. A red check holds it; an amber one doesn't. Each has its fix."
+        },
+        {
+          "heading": "How agent readiness is checked",
+          "text": "The level never changes the audit score, and blocking bots that only train AI models doesn't lower it. A level that doesn't apply is skipped: a site that sells no products is rated on four levels, not five.\n\nWhen a store's page isn't a product page, Ansvisor reads one product page linked from it to check **Buyable**, and names that page. It never adds to a cart or places an order.\n\nAn audit from before this card has no level: run it again to get one. A rule Ansvisor couldn't test says so and doesn't hold the level."
         },
         {
           "heading": "Target prompts",

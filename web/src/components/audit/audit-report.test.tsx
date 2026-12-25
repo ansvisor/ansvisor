@@ -745,6 +745,48 @@ describe('Google AI Overviews & AI Mode eligibility', () => {
   });
 });
 
+describe('the agent readiness level on a report (#3832)', () => {
+  const agentReadiness = {
+    version: 1,
+    level: 0,
+    of: 1,
+    productUrl: null,
+    levels: [
+      {
+        key: 'reachable' as const,
+        status: 'open' as const,
+        checks: [
+          {
+            key: 'robots',
+            status: 'fail' as const,
+            code: 'robots_blocked',
+            params: { bots: 'ChatGPT-User' },
+          },
+        ],
+      },
+    ],
+  };
+
+  it('is its own card, out of the signals’ summary', () => {
+    const signals = [signal({ key: 'readability', status: 'pass' })];
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <AuditReport audit={{ ...audit([], { signals }), agentReadiness }} />
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(container.querySelector('[data-slot="agent-readiness"]')).not.toBeNull();
+    expect(container.textContent).toContain('1 passed');
+    expect(container.textContent).toContain('0 failed');
+  });
+
+  it('shows nothing for an audit from before it', () => {
+    render([]);
+    expect(container.querySelector('[data-slot="agent-readiness"]')).toBeNull();
+  });
+});
+
 describe('a score’s band', () => {
   it('follows the number shown: the same 70 is never two bands', () => {
     expect(scoreBand(0.696)).toBe('good');

@@ -4,7 +4,7 @@ route: /dashboard/audit
 keywords: [save as PDF, print, audit report PDF, Save PDF, share audit report, client report, download audit]
 synonyms: [export audit to PDF, PDF report, send the audit to a client, print the site audit, audit report download, printable report, share with developers]
 plan: all
-updated: 2026-12-24
+updated: 2026-12-25
 last_checked: 2026-12-24
 owner: Cihan
 app_version: 0.5.0
@@ -15,7 +15,7 @@ A finished audit report can be printed or saved as a PDF to send to a client or 
 
 ## What the printed report shows
 
-The printed report starts with your brand's logo and name, the date the page was audited and the date you printed it. Then come the page's address, its score and grade, the passed, warning and failed counts, the AI recommendations, the category scores and every signal with its details. Each signal prints open, even when it's closed on screen.
+The printed report starts with your brand's logo and name, the date the page was audited and the date you printed it. Then come the page's address, its score and grade, the passed, warning and failed counts, the agent readiness level with every check, the AI recommendations, the category scores and every signal with its details. Each signal prints open, even when it's closed on screen.
 
 The menu, Chat, buttons and **Target prompts** are left off. The report always prints in the light theme, with its pass, warning and fail colours, even when you use the dark theme.
 

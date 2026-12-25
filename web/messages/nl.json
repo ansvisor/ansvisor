@@ -11825,6 +11825,286 @@
       "modified_only_on_change": "Wijzig dateModified alleen als de hoofdtekst verandert, niet bij elke publicatie of build."
     }
   },
+  "auditReadiness": {
+    "title": "Gereedheid voor AI-agents",
+    "info": "Hoe ver AI-agents die voor je klanten handelen vanaf deze pagina komen. Voor een niveau moeten alle niveaus eronder zijn behaald. De auditscore verandert er niet door.",
+    "level": "Niveau {level} van {of}",
+    "none": "Nog geen",
+    "done": "{count, plural, one {# controle in orde} other {# controles in orde}}",
+    "toFix": "{count, plural, other {# op te lossen}}",
+    "na": "Niet van toepassing",
+    "goal": "{count, plural, one {Los # punt op om {level} te bereiken} other {Los # punten op om {level} te bereiken}}",
+    "see": "Bekijk",
+    "notSold": "Er zijn op deze site geen producten te koop gevonden, dus dit niveau wordt overgeslagen.",
+    "noProductPage": "Er kon geen productpagina worden gelezen, dus dit niveau wordt overgeslagen.",
+    "productPage": "Gecontroleerd op {url}",
+    "levels": {
+      "reachable": {
+        "name": "Bereikbaar",
+        "hint": "AI-bots worden niet geweigerd"
+      },
+      "findable": {
+        "name": "Vindbaar",
+        "hint": "De sitemap en links leiden naar de pagina"
+      },
+      "readable": {
+        "name": "Leesbaar",
+        "hint": "De hoofdtekst is leesbaar zonder JavaScript"
+      },
+      "usable": {
+        "name": "Bruikbaar",
+        "hint": "Formulieren, knoppen en contactmogelijkheden zijn duidelijk"
+      },
+      "buyable": {
+        "name": "Koopbaar",
+        "hint": "Prijs, voorraad, levering, retour en koopknop zijn leesbaar"
+      }
+    },
+    "summary": {
+      "0": "AI-agents kunnen deze pagina niet bereiken.",
+      "1": "AI-agents kunnen de pagina bereiken, maar niet makkelijk vinden.",
+      "2": "AI-agents kunnen de pagina bereiken en vinden, maar er niet genoeg van lezen.",
+      "3": "AI-agents kunnen de pagina lezen, maar de formulieren en knoppen niet makkelijk gebruiken.",
+      "4": "AI-agents kunnen de pagina gebruiken, maar zien niet alles wat ze nodig hebben om te kopen.",
+      "5": "AI-agents kunnen vanaf deze pagina helemaal tot de aankoop komen.",
+      "all": "AI-agents halen elk niveau dat voor deze site geldt."
+    },
+    "codes": {
+      "robots_ok": {
+        "title": "robots.txt laat AI-assistenten binnen",
+        "text": "{bots} kunnen naar binnen."
+      },
+      "robots_none": {
+        "title": "Niets houdt AI-assistenten tegen",
+        "text": "Er is geen robots.txt gevonden, dus elke bot mag de pagina lezen."
+      },
+      "robots_blocked": {
+        "title": "robots.txt houdt AI-assistenten buiten",
+        "text": "Geweerd van deze pagina: {bots}.",
+        "fix": "Sta deze bots toe in robots.txt. Bots blokkeren die alleen trainen heeft geen invloed op dit niveau."
+      },
+      "answers_ok": {
+        "title": "De pagina antwoordt AI-bots",
+        "text": "De geteste assistenten zijn binnengelaten."
+      },
+      "answers_refused": {
+        "title": "De firewall heeft sommige bots geweigerd",
+        "text": "Geweigerd: {bots}. De echte bots worden mogelijk anders behandeld, dus dit houdt het niveau niet tegen.",
+        "fix": "Controleer of je CDN of firewall deze bots binnenlaat."
+      },
+      "answers_challenge": {
+        "title": "Bots krijgen een beveiligingscontrole in plaats van de pagina",
+        "text": "De echte bots worden mogelijk anders behandeld, dus dit houdt het niveau niet tegen.",
+        "fix": "Controleer of je CDN of firewall AI-assistenten door de beveiligingscontrole laat."
+      },
+      "answers_unknown": {
+        "title": "Kon niet testen hoe de pagina AI-bots antwoordt"
+      },
+      "sitemap_ok": {
+        "title": "De pagina staat in de sitemap"
+      },
+      "sitemap_unlisted": {
+        "title": "De pagina staat niet in de sitemap",
+        "fix": "Voeg het adres van deze pagina toe aan je sitemap."
+      },
+      "sitemap_none": {
+        "title": "De site heeft geen sitemap",
+        "fix": "Publiceer een sitemap.xml en noem die in robots.txt."
+      },
+      "sitemap_unknown": {
+        "title": "Kon niet de hele sitemap lezen"
+      },
+      "index_ok": {
+        "title": "De pagina is open voor zoekmachines"
+      },
+      "index_noindex": {
+        "title": "De pagina is gesloten voor zoekmachines",
+        "text": "Een noindex-regel vraagt zoekmachines om de pagina weg te laten.",
+        "fix": "Haal de noindex-regel uit de pagina of de headers."
+      },
+      "links_ok": {
+        "title": "De pagina linkt naar de rest van de site",
+        "text": "{count, plural, one {# link} other {# links}} naar andere pagina's."
+      },
+      "links_few": {
+        "title": "Weinig links naar de rest van de site",
+        "text": "{count, plural, one {# link} other {# links}} naar andere pagina's. Streef naar vijf of meer.",
+        "fix": "Link vanuit de tekst of het menu naar verwante pagina's."
+      },
+      "links_none": {
+        "title": "Geen links naar de rest van de site",
+        "fix": "Voeg een menu of links met echte adressen toe, zodat een agent verder kan."
+      },
+      "key_ok": {
+        "title": "Belangrijke pagina's zijn gelinkt",
+        "text": "De pagina linkt naar wat je verkoopt en wie je bent."
+      },
+      "key_no_about": {
+        "title": "Geen link naar een Over ons-pagina",
+        "fix": "Link naar een pagina die vertelt wie je bent."
+      },
+      "key_no_offer": {
+        "title": "Geen link naar wat je verkoopt",
+        "fix": "Link naar je producten, diensten of prijzen."
+      },
+      "key_none": {
+        "title": "Belangrijke pagina's zijn niet gelinkt",
+        "fix": "Link naar wat je verkoopt en naar een pagina die vertelt wie je bent."
+      },
+      "text_ok": {
+        "title": "De hoofdtekst is leesbaar zonder JavaScript"
+      },
+      "text_some": {
+        "title": "Een deel van de hoofdtekst heeft JavaScript nodig",
+        "text": "{percent}% van de hoofdtekst ({hidden} van {words} woorden) verschijnt pas nadat JavaScript is uitgevoerd.",
+        "fix": "Zet die tekst in de HTML van de pagina."
+      },
+      "text_hidden": {
+        "title": "Te veel van de hoofdtekst heeft JavaScript nodig",
+        "text": "{percent}% van de hoofdtekst ({hidden} van {words} woorden) verschijnt pas nadat JavaScript is uitgevoerd.",
+        "fix": "Render de hoofdinhoud op de server of prerender die voor bots."
+      },
+      "text_unknown": {
+        "title": "Kon de pagina niet met en zonder JavaScript vergelijken"
+      },
+      "wall_ok": {
+        "title": "De tekst staat niet achter een muur"
+      },
+      "wall_part": {
+        "title": "Een deel van de tekst staat achter een muur",
+        "fix": "Houd wat agents nodig hebben in het open deel."
+      },
+      "wall_full": {
+        "title": "De hoofdtekst staat achter een muur",
+        "text": "Zonder in te loggen of te abonneren is die niet te lezen.",
+        "fix": "Laat minstens 150 woorden open of haal de muur van deze pagina."
+      },
+      "embeds_ok": {
+        "title": "Inhoud zit niet vast in afbeeldingen of pdf's"
+      },
+      "embeds_some": {
+        "title": "Sommige inhoud staat alleen in een afbeelding of insluiting",
+        "fix": "Zet er een tekstversie naast."
+      },
+      "embeds_locked": {
+        "title": "De hoofdinhoud staat in een afbeelding, pdf of insluiting",
+        "fix": "Zet de inhoud als tekst of tabel op de pagina."
+      },
+      "fields_ok": {
+        "title": "Formuliervelden hebben een naam",
+        "text": "{count, plural, one {# veld} other {# velden}} gecontroleerd."
+      },
+      "fields_some": {
+        "title": "Sommige formuliervelden hebben geen naam",
+        "text": "Zonder naam: {missing} van {count}.",
+        "fix": "Geef elk veld een zichtbaar label of een aria-label."
+      },
+      "fields_many": {
+        "title": "Te veel formuliervelden hebben geen naam",
+        "text": "Zonder naam: {missing} van {count}. Een agent weet niet wat daar moet worden ingevuld.",
+        "fix": "Geef elk veld een zichtbaar label of een aria-label."
+      },
+      "fields_none": {
+        "title": "Geen formulier op deze pagina"
+      },
+      "names_ok": {
+        "title": "Knoppen en links hebben een naam",
+        "text": "{count, plural, one {# knop of link} other {# knoppen en links}} gecontroleerd."
+      },
+      "names_some": {
+        "title": "Sommige knoppen of links hebben geen naam",
+        "text": "Zonder naam: {missing} van {count}.",
+        "fix": "Geef pictogramknoppen een aria-label en gelinkte afbeeldingen een alternatieve tekst."
+      },
+      "names_many": {
+        "title": "Te veel knoppen en links hebben geen naam",
+        "text": "Zonder naam: {missing} van {count}.",
+        "fix": "Geef pictogramknoppen een aria-label en gelinkte afbeeldingen een alternatieve tekst."
+      },
+      "names_none": {
+        "title": "Geen knoppen of links op deze pagina"
+      },
+      "step_ok": {
+        "title": "De volgende stap is een echte knop of link",
+        "text": "Gevonden: “{label}”."
+      },
+      "step_none": {
+        "title": "Geen duidelijke volgende stap gevonden",
+        "fix": "Voeg een link of knop toe om te registreren, een offerte te vragen, te boeken of te kopen."
+      },
+      "step_script": {
+        "title": "De volgende stap werkt alleen met een script",
+        "text": "“{label}” is geen echte knop of link met een adres.",
+        "fix": "Maak er een knop van, of een link met een adres."
+      },
+      "contact_ok": {
+        "title": "Er is een manier om contact op te nemen"
+      },
+      "contact_none": {
+        "title": "Geen manier gevonden om contact op te nemen",
+        "fix": "Link naar een contactpagina of toon een e-mailadres of telefoonnummer."
+      },
+      "price_ok": {
+        "title": "De prijs is leesbaar",
+        "text": "Gevonden: {value}."
+      },
+      "price_script": {
+        "title": "De prijs heeft JavaScript nodig",
+        "fix": "Zet de prijs en valuta in de HTML van de pagina of in de productdata."
+      },
+      "price_none": {
+        "title": "Geen prijs gevonden",
+        "fix": "Toon de prijs met de valuta en voeg beide toe aan de productdata."
+      },
+      "stock_ok": {
+        "title": "De beschikbaarheid is leesbaar"
+      },
+      "stock_script": {
+        "title": "De beschikbaarheid heeft JavaScript nodig",
+        "fix": "Zet de voorraadstatus in de HTML van de pagina of in de productdata."
+      },
+      "stock_none": {
+        "title": "Geen beschikbaarheid gevonden",
+        "fix": "Vermeld of het product op voorraad is en voeg dat toe aan de productdata."
+      },
+      "delivery_ok": {
+        "title": "De levering is leesbaar"
+      },
+      "delivery_none": {
+        "title": "Geen leveringsinformatie gevonden",
+        "fix": "Vermeld levertijden en kosten of link naar je leveringspagina."
+      },
+      "returns_ok": {
+        "title": "De retourvoorwaarden zijn leesbaar"
+      },
+      "returns_none": {
+        "title": "Geen retourbeleid gevonden",
+        "fix": "Vermeld de retourtermijn op de pagina of link naar het retourbeleid."
+      },
+      "buy_ok": {
+        "title": "De weg naar de aankoop is open",
+        "text": "“{label}” is een echte knop of link."
+      },
+      "buy_script": {
+        "title": "De koopknop werkt alleen met een script",
+        "text": "“{label}” is geen echte knop of link met een adres.",
+        "fix": "Maak er een knop van, of een link met een adres."
+      },
+      "buy_account": {
+        "title": "Voor kopen is eerst een account nodig",
+        "text": "“{label}” leidt naar een inlogpagina.",
+        "fix": "Laat mensen als gast kopen."
+      },
+      "buy_none": {
+        "title": "Geen koopknop gevonden",
+        "fix": "Voeg een knop “In winkelwagen” of “Nu kopen” toe aan de productpagina."
+      },
+      "buy_unknown": {
+        "title": "Kon de koopknop niet controleren"
+      }
+    },
+    "notChecked": "{count, plural, one {# regel kon} other {# regels konden}} op deze pagina niet worden gecontroleerd"
+  },
   "auditRubric": {
     "categories": {
       "structure": {
