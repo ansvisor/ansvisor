@@ -12354,6 +12354,10 @@ export type Database = {
         }
         Returns: Json
       }
+      read_brand_first_times: {
+        Args: { p_brand_id: string }
+        Returns: Json
+      }
       unmerge_competitor: {
         Args: { p_brand_id: string; p_competitor_id: string; p_user_id?: string }
         Returns: Json

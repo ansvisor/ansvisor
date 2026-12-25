@@ -41,6 +41,8 @@ vi.mock('@/lib/visibility-reads', () => ({
     percent: null,
   }),
   getRepeatGaps: async () => ({ gaps: [], noOverview: [] }),
+  // The first times in AI have their own tests: none here.
+  getFirstTimes: async () => ({ times: null, closed: false, open: false }),
 }));
 vi.mock('@/lib/actions/tracking', () => ({ exportPromptResults: actions.exportPromptResults }));
 // The Export menu's background exports (00633): none here.

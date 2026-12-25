@@ -20,7 +20,7 @@ const BOTH: Hidden = { thisMonth: true, earned: true };
 
 /**
  * Whether the brand's value cards wait lower on the page (lib/insights-value-cards.ts)
- * and, when they do, the brand's day for the progress strip; null when they
+ * and, when they do, the brand's day; null when they
  * stand at the top. Only a brand in its first days reads anything: its
  * completed actions since it was created, the first of which brings the
  * cards up. Until that read answers, an early brand counts as early (most

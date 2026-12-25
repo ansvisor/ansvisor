@@ -13324,16 +13324,127 @@
       "actionCompleted": "Completada: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# acción completada} other {# acciones completadas}} · {date}"
     },
-    "newBrand": {
-      "ring": "{day}/{days}",
-      "title": "Día {day} de {days}: están llegando sus primeros resultados",
-      "body": "El día {days}, aquí verá lo que Ansvisor ha hecho por usted y lo que le ha aportado. Completar una tarea en el Centro de acciones lo trae aquí antes.",
-      "steps": {
-        "answers": "Primeras respuestas de IA recibidas",
-        "task": "Complete una tarea en el Centro de acciones",
-        "report": "Sus resultados el día {days}"
+    "firstTimes": {
+      "label": "Sus primeras veces en la IA",
+      "titles": {
+        "none": "Aquí aparecerán sus primeras veces en la IA",
+        "bot": "La IA ha leído su sitio",
+        "mention": "La IA empieza a mencionarle",
+        "citation": "La IA cita su sitio",
+        "visit": "Ha llegado su primer visitante desde la IA"
       },
-      "cta": "Abrir Centro de acciones"
+      "ring": "{reached}/{total}",
+      "reached": "{reached} de {total} primeras veces alcanzadas",
+      "allReached": "{days, plural, =0 {Las 4 primeras veces, alcanzadas el primer día} one {Las 4 primeras veces, alcanzadas en # día} other {Las 4 primeras veces, alcanzadas en # días}}",
+      "began": "Inicio del seguimiento: {date}",
+      "beganToday": "El seguimiento ha empezado hoy",
+      "aboutLabel": "Acerca de estas fechas",
+      "about": "Las fechas proceden de los datos que Ansvisor ha guardado y solo cuentan lo ocurrido desde que empezó el seguimiento. No podemos ver lo anterior. Una fecha guardada ya no cambia. Los días están en UTC.",
+      "hide": "Ocultar la tarjeta",
+      "show": "Mostrar",
+      "open": "Abrir",
+      "openLabel": "{step}: abrir la prueba",
+      "line": "Sus primeras veces en la IA: {reached}/{total}",
+      "next": "Siguiente: {step}",
+      "leaves": "Esta tarjeta desaparecerá sola: {date}.",
+      "loadFailed": "No se pudieron cargar sus primeras veces en la IA",
+      "saveFailed": "No se pudo guardar su elección",
+      "steps": {
+        "bot": "Primer bot de IA",
+        "mention": "Primera mención",
+        "citation": "Primera cita",
+        "visit": "Primera visita de IA"
+      },
+      "after": "{days, plural, =0 {el primer día del seguimiento} one {# día después de empezar el seguimiento} other {# días después de empezar el seguimiento}}",
+      "chips": {
+        "wait": "Todavía no",
+        "arriving": "Llegando respuestas",
+        "off": "No conectado",
+        "locked": "Plan Growth"
+      },
+      "facts": {
+        "bot": "{who} leyó <b>{about}</b> en su sitio.",
+        "botPlain": "{who} leyó una página de su sitio.",
+        "mention": "{who} le mencionó en la pregunta <b>{about}</b>.",
+        "mentionPlain": "{who} le mencionó en una respuesta.",
+        "citation": "{who} citó su página <b>{about}</b>.",
+        "citationPlain": "{who} citó su sitio.",
+        "visit": "Un visitante llegó desde {who} a <b>{about}</b>.",
+        "visitPlain": "Un visitante llegó a su sitio desde {who}."
+      },
+      "todo": {
+        "botOff": {
+          "line": "Puede que los bots de IA lean su sitio, pero no los vemos. Conecte los registros de su sitio y aquí aparecerá la fecha de la primera visita.",
+          "action": "Conectar"
+        },
+        "botLocked": {
+          "line": "El informe de bots de IA muestra cuáles leen su sitio. Está disponible en el plan Growth.",
+          "action": "Mejorar"
+        },
+        "botWait": {
+          "line": "Los registros de su sitio están conectados y aún no ha pasado ningún bot de IA. Compruebe que pueden leer su sitio.",
+          "action": "Comprobar"
+        },
+        "mentionArriving": {
+          "line": "Aquí aparecerá el día en que una respuesta le mencione por primera vez. Mientras tanto, vea los prompts que preguntamos.",
+          "action": "Revisar"
+        },
+        "mentionWait": {
+          "line": "La IA aún no le ha mencionado en ninguna respuesta. Vea qué marcas menciona en su lugar.",
+          "action": "Ver"
+        },
+        "citationArriving": {
+          "line": "La IA solo puede citar las páginas que puede leer. Compruebe que puede leer las suyas.",
+          "action": "Comprobar"
+        },
+        "citationWait": {
+          "line": "La IA aún no ha citado su sitio. Vea las páginas que más cita en sus temas.",
+          "action": "Ver"
+        },
+        "visitOff": {
+          "line": "Todavía no vemos a los visitantes que llegan desde respuestas de IA. Añada el fragmento de seguimiento a su sitio.",
+          "action": "Instalar"
+        },
+        "visitWait": {
+          "line": "Sus visitas están conectadas y aún no ha llegado ninguna desde la IA. Escriba una página para las preguntas que se le hacen a la IA.",
+          "action": "Escribir"
+        }
+      },
+      "proof": {
+        "utc": "{time} UTC",
+        "rank": "Su puesto",
+        "rankOf": "{position} de {total} marcas mencionadas",
+        "rankOnly": "#{position}",
+        "sourceRank": "Puesto entre las fuentes",
+        "region": "Ubicación",
+        "citedPage": "Su página citada",
+        "bot": "Bot",
+        "botType": "Qué hace",
+        "botTypes": {
+          "training": "Recopila páginas para entrenar la IA",
+          "search": "Lee páginas para la búsqueda con IA",
+          "user": "Abre una página para la pregunta de alguien"
+        },
+        "page": "Página",
+        "when": "Momento",
+        "status": "Respuesta de su servidor",
+        "verified": "Verificado",
+        "verifiedBy": "Por las direcciones IP publicadas por su operador",
+        "from": "Llegó desde",
+        "landed": "Página de llegada",
+        "seenBy": "Visto por",
+        "sources": {
+          "snippet": "Fragmento de seguimiento",
+          "google_analytics": "Google Analytics"
+        },
+        "botTitle": "{bot} leyó su sitio",
+        "visitTitle": "Un visitante llegó desde {platform}",
+        "visitPrivacy": "No registramos quién es el visitante.",
+        "answerGone": "El prompt de esta respuesta se eliminó, por lo que ya no se puede abrir la respuesta completa.",
+        "openAnswer": "Abrir respuesta",
+        "openBots": "Abrir bots de IA",
+        "openVisits": "Abrir visitas"
+      }
     },
     "valueCards": {
       "hiddenLine": "Ocultas: {cards}",

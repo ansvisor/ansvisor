@@ -19,6 +19,8 @@ export const SKIPPED = {
     'A Shopify connection started in Settings (00697): the demo brand’s writes are refused, so it starts none.',
   shopify_product_faqs:
     'Product FAQ questions for a connected Shopify store (00701): the demo brand has no Shopify store, and its writes are refused.',
+  brand_first_times:
+    'First times in AI (00713): found in a real brand’s own data since it was added; a demo brand’s sample data is older than it, and the card isn’t shown there.',
   faq_pages:
     'Content › FAQs pages (00709): asked for by a person; the demo brand’s writes are refused.',
   faq_sets: 'Content › FAQs question sets (00709): the demo brand’s writes are refused.',

@@ -2,9 +2,9 @@
  * Where Visibility › Overview puts its two value cards ("Ansvisor this month
  * for you" and "What we earned you", Plan v3 items 4 and 5). A new brand has
  * nothing in them yet, so for its first VALUE_CARDS_EARLY_DAYS days, and
- * only while no Action Center action is completed, a slim progress strip
- * takes their place at the top and the cards wait lower on the page (the
- * owner's mockup, 21 Dec 2026). They move back up on day 15 or at the first
+ * only while no Action Center action is completed, the cards wait lower on
+ * the page (the owner's mockup, 21 Dec 2026), below its first times in AI
+ * (lib/first-times.ts). They move back up on day 15 or at the first
  * completed action, whichever comes first.
  */
 

@@ -4,7 +4,6 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { getThisMonthWork } from '@/lib/actions/insights-this-month';
-import { NewBrandStrip } from './_new-brand-strip';
 import { useValueCardsEarly } from './_value-cards';
 
 (
@@ -18,11 +17,6 @@ vi.mock('@/lib/actions/user-brand-state', () => ({
   readUserBrandState: vi.fn(),
   hideCard: vi.fn(),
   showCard: vi.fn(),
-}));
-vi.mock('@/i18n/navigation', () => ({
-  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <a href={href}>{children}</a>
-  ),
 }));
 
 const BRAND = '11111111-1111-4111-8111-111111111111';
@@ -50,24 +44,6 @@ const render = async (node: React.ReactNode) => {
     );
   });
 };
-
-describe('NewBrandStrip', () => {
-  it('shows the day of 14, the steps and the way to Action Center', async () => {
-    await render(<NewBrandStrip day={3} />);
-    const text = container.textContent ?? '';
-    expect(text).toContain('3/14');
-    expect(text).toContain('Day 3 of 14: your first results are coming in');
-    expect(text).toContain('First AI answers in');
-    expect(text).toContain('Finish a task in Action Center');
-    expect(container.querySelector('a')?.getAttribute('href')).toBe('/dashboard/action-center');
-    expect(container.querySelectorAll('li[data-done="true"]')).toHaveLength(1);
-  });
-
-  it('never counts past day 14', async () => {
-    await render(<NewBrandStrip day={20} />);
-    expect(container.textContent).toContain('14/14');
-  });
-});
 
 function Probe(props: {
   createdAt: string | null;

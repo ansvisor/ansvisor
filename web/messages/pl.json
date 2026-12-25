@@ -13320,16 +13320,127 @@
       "actionCompleted": "Ukończono: {title} · {date}",
       "actionsCompleted": "{count, plural, one {# działanie ukończone} few {# działania ukończone} many {# działań ukończonych} other {# działania ukończonego}} · {date}"
     },
-    "newBrand": {
-      "ring": "{day}/{days}",
-      "title": "Dzień {day} z {days}: spływają Twoje pierwsze wyniki",
-      "body": "Do dnia {days} zobaczysz tutaj, co Ansvisor dla Ciebie zrobił i co Ci to dało. Ukończenie zadania w Centrum działań przyspieszy pojawienie się wyników.",
-      "steps": {
-        "answers": "Pierwsze odpowiedzi AI",
-        "task": "Ukończ zadanie w Centrum działań",
-        "report": "Twoje wyniki w dniu {days}"
+    "firstTimes": {
+      "label": "Twoje pierwsze razy w AI",
+      "titles": {
+        "none": "Tu pojawią się Twoje pierwsze razy w AI",
+        "bot": "AI odczytała Twoją witrynę",
+        "mention": "AI zaczęła o Tobie wspominać",
+        "citation": "AI cytuje Twoją witrynę",
+        "visit": "Pojawił się pierwszy odwiedzający z AI"
       },
-      "cta": "Otwórz Centrum działań"
+      "ring": "{reached}/{total}",
+      "reached": "Osiągnięto {reached} z {total} pierwszych razów",
+      "allReached": "{days, plural, =0 {Wszystkie 4 pierwsze razy osiągnięte pierwszego dnia} one {Wszystkie 4 pierwsze razy osiągnięte w # dzień} few {Wszystkie 4 pierwsze razy osiągnięte w # dni} many {Wszystkie 4 pierwsze razy osiągnięte w # dni} other {Wszystkie 4 pierwsze razy osiągnięte w # dnia}}",
+      "began": "Początek śledzenia: {date}",
+      "beganToday": "Śledzenie zaczęło się dzisiaj",
+      "aboutLabel": "O tych datach",
+      "about": "Daty pochodzą z danych zapisanych przez Ansvisor i obejmują tylko to, co wydarzyło się po rozpoczęciu śledzenia. Nie widzimy tego, co było wcześniej. Zapisana data już się nie zmienia. Dni są podane w UTC.",
+      "hide": "Ukryj kartę",
+      "show": "Pokaż",
+      "open": "Otwórz",
+      "openLabel": "{step}: otwórz dowód",
+      "line": "Twoje pierwsze razy w AI: {reached}/{total}",
+      "next": "Następne: {step}",
+      "leaves": "Ta karta zniknie sama: {date}.",
+      "loadFailed": "Nie udało się załadować Twoich pierwszych razów w AI",
+      "saveFailed": "Nie udało się zapisać Twojego wyboru",
+      "steps": {
+        "bot": "Pierwszy bot AI",
+        "mention": "Pierwsza wzmianka",
+        "citation": "Pierwsze cytowanie",
+        "visit": "Pierwsza wizyta z AI"
+      },
+      "after": "{days, plural, =0 {pierwszego dnia śledzenia} one {# dzień po rozpoczęciu śledzenia} few {# dni po rozpoczęciu śledzenia} many {# dni po rozpoczęciu śledzenia} other {# dnia po rozpoczęciu śledzenia}}",
+      "chips": {
+        "wait": "Jeszcze nie",
+        "arriving": "Odpowiedzi napływają",
+        "off": "Niepołączone",
+        "locked": "Plan Growth"
+      },
+      "facts": {
+        "bot": "{who}: odczytana strona <b>{about}</b> w Twojej witrynie.",
+        "botPlain": "{who}: odczytana strona w Twojej witrynie.",
+        "mention": "{who}: wzmianka o Tobie przy pytaniu <b>{about}</b>.",
+        "mentionPlain": "{who}: wzmianka o Tobie w odpowiedzi.",
+        "citation": "{who}: zacytowana Twoja strona <b>{about}</b>.",
+        "citationPlain": "{who}: zacytowana Twoja witryna.",
+        "visit": "Ktoś przyszedł z {who} na stronę <b>{about}</b>.",
+        "visitPlain": "Ktoś przyszedł z {who} do Twojej witryny."
+      },
+      "todo": {
+        "botOff": {
+          "line": "Boty AI mogą czytać Twoją witrynę, ale ich nie widzimy. Połącz logi witryny, a pojawi się tu data pierwszej wizyty.",
+          "action": "Połącz"
+        },
+        "botLocked": {
+          "line": "Raport botów AI pokazuje, które z nich czytają Twoją witrynę. Jest dostępny w planie Growth.",
+          "action": "Ulepsz"
+        },
+        "botWait": {
+          "line": "Logi witryny są połączone, ale żaden bot AI jeszcze nie zajrzał. Sprawdź, czy boty AI mogą czytać Twoją witrynę.",
+          "action": "Sprawdź"
+        },
+        "mentionArriving": {
+          "line": "Tu pojawi się dzień, w którym odpowiedź po raz pierwszy o Tobie wspomni. Tymczasem zobacz prompty, które zadajemy.",
+          "action": "Przejrzyj"
+        },
+        "mentionWait": {
+          "line": "AI nie wspomniała o Tobie jeszcze w żadnej odpowiedzi. Zobacz, o jakich markach wspomina zamiast tego.",
+          "action": "Zobacz"
+        },
+        "citationArriving": {
+          "line": "AI może cytować tylko strony, które potrafi odczytać. Sprawdź, czy może odczytać Twoje.",
+          "action": "Sprawdź"
+        },
+        "citationWait": {
+          "line": "AI jeszcze nie zacytowała Twojej witryny. Zobacz strony, które najczęściej cytuje w Twoich tematach.",
+          "action": "Zobacz"
+        },
+        "visitOff": {
+          "line": "Nie widzimy jeszcze osób przychodzących z odpowiedzi AI. Dodaj fragment kodu śledzącego do swojej witryny.",
+          "action": "Zainstaluj"
+        },
+        "visitWait": {
+          "line": "Wizyty są połączone, ale żadna nie przyszła jeszcze z AI. Napisz stronę na pytania, które ludzie zadają AI.",
+          "action": "Napisz"
+        }
+      },
+      "proof": {
+        "utc": "{time} UTC",
+        "rank": "Twoje miejsce",
+        "rankOf": "{position} z {total} wymienionych marek",
+        "rankOnly": "#{position}",
+        "sourceRank": "Miejsce wśród źródeł",
+        "region": "Lokalizacja",
+        "citedPage": "Twoja zacytowana strona",
+        "bot": "Bot",
+        "botType": "Co robi",
+        "botTypes": {
+          "training": "Zbiera strony do trenowania AI",
+          "search": "Czyta strony na potrzeby wyszukiwania AI",
+          "user": "Pobiera stronę na czyjeś pytanie"
+        },
+        "page": "Strona",
+        "when": "Kiedy",
+        "status": "Odpowiedź Twojego serwera",
+        "verified": "Zweryfikowano",
+        "verifiedBy": "Na podstawie adresów IP opublikowanych przez operatora",
+        "from": "Źródło wizyty",
+        "landed": "Strona wejścia",
+        "seenBy": "Zarejestrowano przez",
+        "sources": {
+          "snippet": "Fragment kodu śledzącego",
+          "google_analytics": "Google Analytics"
+        },
+        "botTitle": "{bot}: odczytana Twoja witryna",
+        "visitTitle": "Ktoś przyszedł z {platform}",
+        "visitPrivacy": "Nie zapisujemy, kim jest odwiedzający.",
+        "answerGone": "Prompt tej odpowiedzi został usunięty, więc całej odpowiedzi nie można już otworzyć.",
+        "openAnswer": "Otwórz odpowiedź",
+        "openBots": "Otwórz boty AI",
+        "openVisits": "Otwórz wizyty"
+      }
     },
     "valueCards": {
       "hiddenLine": "Ukryte: {cards}",

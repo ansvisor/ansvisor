@@ -13319,16 +13319,127 @@
       "actionCompleted": "完了: {title} · {date}",
       "actionsCompleted": "{count, plural, other {# 件のアクションが完了}} · {date}"
     },
-    "newBrand": {
-      "ring": "{day}/{days}",
-      "title": "{days}日中{day}日目: 最初の結果が届き始めています",
-      "body": "{days}日目には、Ansvisorが何を行い、どんな成果につながったかをここで確認できます。アクションセンターでタスクを完了すると、より早くここに反映されます。",
-      "steps": {
-        "answers": "最初のAI回答が届く",
-        "task": "アクションセンターでタスクを完了する",
-        "report": "{days}日目の結果"
+    "firstTimes": {
+      "label": "AIでの「初めて」",
+      "titles": {
+        "none": "AIでの「初めて」がここに表示されます",
+        "bot": "AIがサイトを読みました",
+        "mention": "AIがブランドに言及し始めました",
+        "citation": "AIがサイトを引用しています",
+        "visit": "AIからの最初の訪問者が来ました"
       },
-      "cta": "アクションセンターを開く"
+      "ring": "{reached}/{total}",
+      "reached": "{total}件中{reached}件の「初めて」を達成",
+      "allReached": "{days, plural, =0 {初日に4件すべてを達成} other {#日で4件すべてを達成}}",
+      "began": "トラッキング開始：{date}",
+      "beganToday": "トラッキングは本日開始しました",
+      "aboutLabel": "これらの日付について",
+      "about": "日付はAnsvisorが保存したデータに基づき、トラッキング開始後の出来事だけを数えます。それ以前のことは確認できません。一度保存された日付は変わりません。日付はUTCです。",
+      "hide": "カードを非表示",
+      "show": "表示",
+      "open": "開く",
+      "openLabel": "{step}：根拠を開く",
+      "line": "AIでの「初めて」：{reached}/{total}",
+      "next": "次：{step}",
+      "leaves": "このカードは{date}に自動で消えます。",
+      "loadFailed": "AIでの「初めて」を読み込めませんでした",
+      "saveFailed": "選択を保存できませんでした",
+      "steps": {
+        "bot": "最初のAIボット",
+        "mention": "最初の言及",
+        "citation": "最初の引用",
+        "visit": "最初のAI訪問"
+      },
+      "after": "{days, plural, =0 {トラッキング初日} other {トラッキング開始から#日後}}",
+      "chips": {
+        "wait": "まだありません",
+        "arriving": "回答が届いています",
+        "off": "未接続",
+        "locked": "Growthプラン"
+      },
+      "facts": {
+        "bot": "{who}がサイトの<b>{about}</b>を読みました。",
+        "botPlain": "{who}がサイトのページを読みました。",
+        "mention": "{who}が<b>{about}</b>という質問でブランドに言及しました。",
+        "mentionPlain": "{who}が回答でブランドに言及しました。",
+        "citation": "{who}がページ<b>{about}</b>を引用しました。",
+        "citationPlain": "{who}がサイトを引用しました。",
+        "visit": "{who}から<b>{about}</b>に訪問者が来ました。",
+        "visitPlain": "{who}からサイトに訪問者が来ました。"
+      },
+      "todo": {
+        "botOff": {
+          "line": "AIボットがサイトを読んでいても、こちらでは確認できません。サイトのログを接続すると、最初の訪問日がここに表示されます。",
+          "action": "接続"
+        },
+        "botLocked": {
+          "line": "AIボットレポートでは、どのAIボットがサイトを読んでいるかがわかります。Growthプランでご利用いただけます。",
+          "action": "アップグレード"
+        },
+        "botWait": {
+          "line": "サイトのログは接続済みですが、AIボットはまだ来ていません。AIボットがサイトを読めるか確認しましょう。",
+          "action": "確認"
+        },
+        "mentionArriving": {
+          "line": "回答で初めて言及された日がここに表示されます。それまでの間、質問しているPromptをご覧ください。",
+          "action": "見る"
+        },
+        "mentionWait": {
+          "line": "AIはまだ回答でブランドに言及していません。代わりにどのブランドに言及しているかをご覧ください。",
+          "action": "見る"
+        },
+        "citationArriving": {
+          "line": "AIが引用できるのは、読めるページだけです。あなたのページを読めるか確認しましょう。",
+          "action": "確認"
+        },
+        "citationWait": {
+          "line": "AIはまだサイトを引用していません。あなたのトピックで最も引用されているページをご覧ください。",
+          "action": "見る"
+        },
+        "visitOff": {
+          "line": "AIの回答から来た訪問者はまだ確認できません。トラッキングスニペットをサイトに追加してください。",
+          "action": "インストール"
+        },
+        "visitWait": {
+          "line": "訪問の計測は接続済みですが、AIからの訪問はまだありません。人々がAIに尋ねる質問に答えるページを書きましょう。",
+          "action": "書く"
+        }
+      },
+      "proof": {
+        "utc": "{time} UTC",
+        "rank": "あなたの順位",
+        "rankOf": "言及された{total}ブランド中{position}位",
+        "rankOnly": "#{position}",
+        "sourceRank": "情報源の中での順位",
+        "region": "ロケーション",
+        "citedPage": "引用されたページ",
+        "bot": "ボット",
+        "botType": "役割",
+        "botTypes": {
+          "training": "AIの学習用にページを収集",
+          "search": "AI検索用にページを読み取り",
+          "user": "人の質問に答えるためにページを取得"
+        },
+        "page": "ページ",
+        "when": "日時",
+        "status": "サーバーの応答",
+        "verified": "検証",
+        "verifiedBy": "運営者が公開しているIPアドレスで確認",
+        "from": "訪問元",
+        "landed": "到着したページ",
+        "seenBy": "計測方法",
+        "sources": {
+          "snippet": "トラッキングスニペット",
+          "google_analytics": "Google Analytics"
+        },
+        "botTitle": "{bot}がサイトを読みました",
+        "visitTitle": "{platform}から訪問者が来ました",
+        "visitPrivacy": "訪問者が誰かは記録しません。",
+        "answerGone": "この回答のPromptは削除されたため、回答全体は開けません。",
+        "openAnswer": "回答を開く",
+        "openBots": "AIボットを開く",
+        "openVisits": "訪問を開く"
+      }
     },
     "valueCards": {
       "hiddenLine": "非表示: {cards}",

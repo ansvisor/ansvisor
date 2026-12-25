@@ -83,12 +83,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  *   ledger-setup-card
  *                  AI Traffic › Revenue ledger's ways to track revenue,
  *                  hidden with × (LEDGER_SETUP_CARD)
+ *   first-times-closed, first-times-open
+ *                  Brand Visibility › Overview's first times in AI, folded to a
+ *                  line or opened from it (FIRST_TIMES_CLOSED, FIRST_TIMES_OPEN)
  *   invite-teammate
  *                  "Share this with a teammate" after a first finding
  *                  (INVITE_NUDGE_KEY, lib/invite-nudge.ts), Not now or for good
  */
 const HIDDEN_KEY =
-  /^(?:setup|prompts_check|first-moves|first-moves-open|new-areas|this-month-card|earned-card|this-month-card-open|earned-card-open|ledger-setup-card|invite-teammate|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
+  /^(?:setup|prompts_check|first-moves|first-moves-open|new-areas|this-month-card|earned-card|this-month-card-open|earned-card-open|ledger-setup-card|first-times-closed|first-times-open|invite-teammate|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
 
 export function isNavArea(value: unknown): value is NavArea {
   return typeof value === 'string' && (NAV_AREAS as readonly string[]).includes(value);
@@ -139,6 +142,13 @@ export const VALUE_CARD_OPEN_KEYS = {
   thisMonth: 'this-month-card-open',
   earned: 'earned-card-open',
 } as const;
+
+/**
+ * Overview's first times in AI (#3849): a young brand's card folded to its
+ * line, and an older brand's line opened, each for good until changed back.
+ */
+export const FIRST_TIMES_CLOSED = 'first-times-closed';
+export const FIRST_TIMES_OPEN = 'first-times-open';
 
 /** The key "New area to track"'s Not now snoozes. */
 export const topicKey = (key: string) => `topic:${key.trim()}`;
