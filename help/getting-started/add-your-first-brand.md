@@ -1,11 +1,11 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, setup bar, start here, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
+keywords: [bring prompts, another tool, switch tools, import during setup, back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, setup bar, start here, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
-updated: 2026-12-23
-last_checked: 2026-12-23
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -94,6 +94,12 @@ Uncheck any that don't apply. Add your own with **+**, up to 10 topics. If sugge
 Topics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands.
 
 With six topics, each starts with three of the 18 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy.
+
+## Coming from another tool
+
+On **Topics**, click **Upload** beside **Coming from another tool?** to bring your prompts and competitors from the tool you use today. Upload the CSV or Excel file you exported there, up to 500 rows, and check what each column holds.
+
+The file's topics come ticked, and other suggestions wait unticked. Its prompts are on the next step, marked **Your file**, and its competitors on the last one. Prompts without a topic go under **Imported**. Nothing is saved until you continue from those steps. Past scores aren't brought: each tool counts differently.
 
 ## Step 3: Prompts
 

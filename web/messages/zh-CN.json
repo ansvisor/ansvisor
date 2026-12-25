@@ -814,7 +814,8 @@
       "topicActions": "{topic} 的选项",
       "newPromptLabel": "{topic} 中的新提示词",
       "addPrompt": "添加提示词",
-      "clearNewPrompt": "清除新提示词"
+      "clearNewPrompt": "清除新提示词",
+      "fromFile": "您的文件"
     },
     "competitors": {
       "continue": "包含 {count, plural, other {# 个竞争对手}}并继续",
@@ -869,6 +870,16 @@
       "workspaceFailed": "未能设置您的工作区。请重试。",
       "startingTitle": "正在开始您的免费试用…",
       "startingText": "{days} 天，无需银行卡。只需几秒钟。"
+    },
+    "bring": {
+      "question": "从其他工具迁移过来?",
+      "body": "导入您的 Prompt 和竞争对手。",
+      "tip": "上传您从原工具导出的 CSV 或 Excel 文件。保存前,您可以在后续步骤中检查所有内容。以往的得分不会导入:各工具的统计方式不同。",
+      "title": "导入您的 Prompt",
+      "description": "来自您目前使用的工具。保存前您可以检查所有内容。",
+      "upload": "上传",
+      "noTopic": "已导入",
+      "added": "已添加到设置:{prompts, plural, other {#}} 个 Prompt,{competitors, plural, other {#}} 个竞争对手。"
     }
   },
   "planOffer": {
@@ -20670,8 +20681,7 @@
       "pasteHint": "最多 {max} 行",
       "chooseFile": "请选择 .xlsx 或 .csv 文件。",
       "unreadable": "无法读取此文件。请确认其为有效的 .xlsx 或 .csv 文件。",
-      "counts": "<b>{valid} 条有效</b> · {duplicates, plural, other {# 条重复}} · {errors, plural, other {# 条错误}}",
-      "inUse": "· 已使用 {used} / {max} 个 Prompt 地区位置",
+      "inUse": "已使用 {used} / {max} 个 Prompt 地区位置",
       "truncated": "仅读取了前 {max} 行,另有 {more} 行未读取。请拆分较大的文件。",
       "truncatedLines": "仅读取了前 {max} 行,另有 {more} 行未读取。",
       "extraColumns": "仅读取 Prompt、Topic 和 Tags 列,文件中的其他列已被忽略。",
@@ -20684,15 +20694,16 @@
         "status": "状态"
       },
       "status": {
-        "valid": "有效",
+        "valid": "新增",
         "duplicate": "重复",
-        "error": "错误",
+        "error": "无法导入",
         "over_limit": "超出套餐限额"
       },
       "reason": {
         "empty": "Prompt 为空",
         "tooLong": "超过 {max} 个字符",
-        "duplicate": "已在追踪或在文件中重复"
+        "duplicate": "已在追踪或在文件中重复",
+        "waits": "已保存,等待空位"
       },
       "similar": {
         "notice": "有 {count} 个有效 Prompt 与你已追踪或在上方列出的 Prompt 相似。除非你跳过，否则它们仍会被导入。",
@@ -20705,7 +20716,6 @@
       },
       "downloadNotImported": "下载未导入的 Prompt(.csv)",
       "downloadErrors": "下载错误(.csv)",
-      "importButton": "导入 {count, plural, other {# 个 Prompt}}",
       "analyzing": "正在分析。可在“全部 Prompts”中通过“编辑”设置主题和地区。",
       "nextRun": "它们将在下一次追踪运行时被处理。",
       "failed": "导入失败,请重试。",
@@ -20720,7 +20730,53 @@
         "duplicates": "已跳过:已在追踪或重复",
         "errors": "已跳过:为空或过长",
         "notRead": "未读取:超出行数上限",
-        "done": "完成"
+        "done": "完成",
+        "competitors": "已添加的竞争对手",
+        "competitorsFailed": "未添加的竞争对手:请重新导入文件",
+        "another": "上传其他文件"
+      },
+      "all": "全部",
+      "import": "导入",
+      "add": "添加",
+      "willSave": "将保存 {count, plural, other {#}} 个 Prompt{waiting, plural, =0 {} other {(跟踪 {tracked} 个,等待 # 个)}}。",
+      "tool": {
+        "label": "从其他工具迁移过来?",
+        "own": "否,使用我自己的列表",
+        "other": "其他工具",
+        "search": "搜索工具",
+        "none": "没有这个名称的工具。请选择“其他工具”。",
+        "tip": "可导入 Prompt、主题、标签、国家和竞争对手。以往的得分保留在原工具中:各工具的统计方式不同,混在一起会显示从未发生过的变化。",
+        "fileSize": "{rows, plural, other {#}} 行 · {columns, plural, other {#}} 列"
+      },
+      "match": {
+        "title": "匹配列",
+        "tip": "选择每一列的内容。设为“不导入”的列会被忽略。Prompt 每在一个国家提问,就占用套餐中的一个位置。",
+        "holds": "{column} 的内容",
+        "unnamed": "第 {number} 列",
+        "known": "{tool} 的文件,列已匹配。",
+        "done": "列已匹配。",
+        "brings": "将导入:{fields}。以往的得分不会导入。",
+        "change": "更改",
+        "pickPrompt": "请选择包含 Prompt 的列以查看预览。",
+        "joined": "已将 {count, plural, other {#}} 个重复行合并到相同的 Prompt。",
+        "unknownCountries": "{count, plural, other {#}} 个 Prompt 指定了我们无法跟踪的地点。如果文件没有提供其他国家,则使用您品牌的地区。",
+        "fields": {
+          "prompt": "Prompt",
+          "topic": "主题",
+          "tags": "标签",
+          "country": "国家",
+          "competitor": "竞争对手",
+          "competitorDomain": "竞争对手网站",
+          "skip": "不导入"
+        }
+      },
+      "competitors": {
+        "title": "文件中的竞争对手",
+        "tip": "勾选的会添加到您的竞争对手中。已跟踪的保持不变。",
+        "noWebsite": "文件中没有网站",
+        "tracked": "已跟踪",
+        "leftOut": "仅读取了前 {max} 个竞争对手,另有 {more} 个未读取。",
+        "willAdd": "将添加 {count, plural, other {#}} 个竞争对手。"
       }
     },
     "board": {

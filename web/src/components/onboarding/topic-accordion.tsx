@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, ChevronDown, ChevronRight, MoreHorizontal, X } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -130,6 +131,11 @@ export function TopicAccordion({
               <span className="text-sm flex-1">{p.text}</span>
               {/* The funnel stage it was written for (owner, 11 Dec 2026). */}
               {p.stage && <StageBadge stage={p.stage} />}
+              {p.fromFile && (
+                <Badge variant="outline" className="shrink-0 text-[10px] text-muted-foreground">
+                  {t('fromFile')}
+                </Badge>
+              )}
             </label>
           ))}
           <div className="flex items-center gap-2 mt-2">

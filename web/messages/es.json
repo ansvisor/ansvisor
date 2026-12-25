@@ -814,7 +814,8 @@
       "topicActions": "Opciones de {topic}",
       "newPromptLabel": "Nuevo prompt en {topic}",
       "addPrompt": "Añadir prompt",
-      "clearNewPrompt": "Borrar el nuevo prompt"
+      "clearNewPrompt": "Borrar el nuevo prompt",
+      "fromFile": "Su archivo"
     },
     "competitors": {
       "continue": "Continuar con {count, plural, one {# competidor} other {# competidores}}",
@@ -869,6 +870,16 @@
       "workspaceFailed": "No pudimos configurar su espacio de trabajo. Inténtelo de nuevo.",
       "startingTitle": "Iniciando su prueba gratuita…",
       "startingText": "{days} días, sin tarjeta. Esto tarda unos segundos."
+    },
+    "bring": {
+      "question": "¿Viene de otra herramienta?",
+      "body": "Traiga sus Prompts y competidores.",
+      "tip": "Suba el archivo CSV o Excel que exporta allí. Lo revisa todo en los pasos siguientes antes de guardarlo. Las puntuaciones anteriores no se traen: cada herramienta cuenta de forma distinta.",
+      "title": "Traiga sus Prompts",
+      "description": "De la herramienta que usa hoy. Lo revisa todo antes de guardarlo.",
+      "upload": "Subir",
+      "noTopic": "Importados",
+      "added": "Añadido a la configuración: {prompts, plural, one {# Prompt} other {# Prompts}}, {competitors, plural, one {# competidor} other {# competidores}}."
     }
   },
   "planOffer": {
@@ -20720,8 +20731,7 @@
       "pasteHint": "Hasta {max} líneas",
       "chooseFile": "Elija un archivo .xlsx o .csv.",
       "unreadable": "No se pudo leer este archivo. Compruebe que sea un archivo .xlsx o .csv válido.",
-      "counts": "<b>{valid} válidos</b> · {duplicates, plural, one {# duplicado} other {# duplicados}} · {errors, plural, one {# error} other {# errores}}",
-      "inUse": "· {used} / {max} ubicaciones de Prompts en uso",
+      "inUse": "{used} / {max} ubicaciones de Prompts en uso",
       "truncated": "Solo se leyeron las primeras {max} filas; se omitieron {more} más. Divida los archivos más grandes.",
       "truncatedLines": "Solo se leyeron las primeras {max} líneas; se omitieron {more} más.",
       "extraColumns": "Solo se leen las columnas Prompt, Topic y Tags; se ignoraron las demás columnas del archivo.",
@@ -20734,15 +20744,16 @@
         "status": "Estado"
       },
       "status": {
-        "valid": "Válido",
+        "valid": "Nuevo",
         "duplicate": "Duplicado",
-        "error": "Error",
+        "error": "No se puede traer",
         "over_limit": "Supera el límite del plan"
       },
       "reason": {
         "empty": "Prompt vacío",
         "tooLong": "Más largo de {max} caracteres",
-        "duplicate": "Ya se rastrea o está repetido en el archivo"
+        "duplicate": "Ya se rastrea o está repetido en el archivo",
+        "waits": "Guardado, a la espera de un hueco"
       },
       "similar": {
         "notice": "{count, plural, one {# Prompt válido se parece} other {# Prompts válidos se parecen}} a Prompts que ya sigues o que listaste arriba. Se importarán igualmente a menos que los omitas.",
@@ -20755,7 +20766,6 @@
       },
       "downloadNotImported": "Descargar Prompts no importados (.csv)",
       "downloadErrors": "Descargar errores (.csv)",
-      "importButton": "Importar {count, plural, one {# Prompt} other {# Prompts}}",
       "analyzing": "Analizándolos ahora. Defina temas y ubicaciones con Editar en Todos los Prompts.",
       "nextRun": "Se recogerán en la próxima ejecución de seguimiento.",
       "failed": "La importación falló. Inténtelo de nuevo.",
@@ -20770,7 +20780,53 @@
         "duplicates": "Omitidos: ya monitorizados o repetidos",
         "errors": "Omitidos: vacíos o demasiado largos",
         "notRead": "No leídos: por encima del límite de filas",
-        "done": "Listo"
+        "done": "Listo",
+        "competitors": "Competidores añadidos",
+        "competitorsFailed": "Competidores no añadidos: importe el archivo de nuevo",
+        "another": "Subir otro"
+      },
+      "all": "Todos",
+      "import": "Importar",
+      "add": "Añadir",
+      "willSave": "{count, plural, one {Se guardará # Prompt} other {Se guardarán # Prompts}}{waiting, plural, =0 {} other {: {tracked} en seguimiento, # en espera}}.",
+      "tool": {
+        "label": "¿Viene de otra herramienta?",
+        "own": "No, mi propia lista",
+        "other": "Otra herramienta",
+        "search": "Buscar herramientas",
+        "none": "No hay ninguna herramienta con ese nombre. Elija «Otra herramienta».",
+        "tip": "Traiga Prompts, temas, etiquetas, países y competidores. Las puntuaciones anteriores se quedan en su herramienta antigua: cada una cuenta de forma distinta y mezclarlas mostraría un cambio que nunca ocurrió.",
+        "fileSize": "{rows, plural, one {# fila} other {# filas}} · {columns, plural, one {# columna} other {# columnas}}"
+      },
+      "match": {
+        "title": "Asignar las columnas",
+        "tip": "Elija qué contiene cada columna. Las columnas marcadas como «No traer» se ignoran. Cada país en el que se pregunta un Prompt ocupa un lugar de su plan.",
+        "holds": "Qué contiene {column}",
+        "unnamed": "Columna {number}",
+        "known": "Archivo de {tool}, columnas asignadas.",
+        "done": "Columnas asignadas.",
+        "brings": "Trae: {fields}. Las puntuaciones anteriores no se traen.",
+        "change": "Cambiar",
+        "pickPrompt": "Elija la columna que contiene sus Prompts para ver la vista previa.",
+        "joined": "{count, plural, one {# fila repetida se ha unido} other {# filas repetidas se han unido}} al Prompt que repiten.",
+        "unknownCountries": "{count, plural, one {# Prompt indica} other {# Prompts indican}} un lugar que no podemos seguir. Si el archivo no da otro país, se usa la ubicación de su marca.",
+        "fields": {
+          "prompt": "Prompt",
+          "topic": "Tema",
+          "tags": "Etiquetas",
+          "country": "País",
+          "competitor": "Competidor",
+          "competitorDomain": "Sitio web del competidor",
+          "skip": "No traer"
+        }
+      },
+      "competitors": {
+        "title": "Competidores del archivo",
+        "tip": "Los marcados se añaden a sus competidores. Los que ya sigue se quedan como están.",
+        "noWebsite": "sin sitio web en el archivo",
+        "tracked": "Ya en seguimiento",
+        "leftOut": "Solo se leyeron los primeros {max} competidores; {more} más quedaron fuera.",
+        "willAdd": "{count, plural, one {Se añadirá # competidor} other {Se añadirán # competidores}}."
       }
     },
     "board": {

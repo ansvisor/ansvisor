@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addCompetitorChoice,
+  bringCompetitors,
   mergeCompetitorSuggestions,
   normalizeCompetitorDomain,
 } from './competitor-list';
@@ -73,5 +74,21 @@ describe('mergeCompetitorSuggestions', () => {
       { name: 'Rival', domain: 'https://www.rival.com/' },
     ]);
     expect(merged).toEqual(typed);
+  });
+});
+
+describe("bringCompetitors: from another tool's file (#3841)", () => {
+  it("ticks the file's own, unticks the suggestions and keeps later ones unticked", () => {
+    const list = bringCompetitors(listed, [
+      { name: 'Mine', domain: 'mine.com' },
+      { name: 'Rival', domain: 'rival.com' },
+    ]);
+    expect(list.map((c) => [c.name, c.selected, !!c.fromFile])).toEqual([
+      ['Mine', true, true],
+      ['Rival', true, true],
+      ['Other Co', false, false],
+    ]);
+    const later = mergeCompetitorSuggestions(list, [{ name: 'Late', domain: 'late.com' }]);
+    expect(later.find((c) => c.name === 'Late')?.selected).toBe(false);
   });
 });

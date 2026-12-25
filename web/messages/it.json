@@ -814,7 +814,8 @@
       "topicActions": "Opzioni per {topic}",
       "newPromptLabel": "Nuovo prompt in {topic}",
       "addPrompt": "Aggiungi prompt",
-      "clearNewPrompt": "Cancella il nuovo prompt"
+      "clearNewPrompt": "Cancella il nuovo prompt",
+      "fromFile": "Il tuo file"
     },
     "competitors": {
       "continue": "Continua con {count, plural, one {# concorrente} other {# concorrenti}}",
@@ -869,6 +870,16 @@
       "workspaceFailed": "Impossibile configurare il tuo spazio di lavoro. Riprova.",
       "startingTitle": "Avvio della prova gratuita…",
       "startingText": "{days} giorni, nessuna carta richiesta. Ci vogliono pochi secondi."
+    },
+    "bring": {
+      "question": "Vieni da un altro strumento?",
+      "body": "Porta i tuoi Prompt e concorrenti.",
+      "tip": "Carica il file CSV o Excel che esporti da lì. Controlli tutto nei passaggi successivi prima del salvataggio. I punteggi passati non vengono importati: ogni strumento conta in modo diverso.",
+      "title": "Porta i tuoi Prompt",
+      "description": "Dallo strumento che usi oggi. Controlli tutto prima del salvataggio.",
+      "upload": "Carica",
+      "noTopic": "Importati",
+      "added": "Aggiunti alla configurazione: {prompts, plural, other {#}} Prompt, {competitors, plural, one {# concorrente} other {# concorrenti}}."
     }
   },
   "planOffer": {
@@ -20722,8 +20733,7 @@
       "pasteHint": "Fino a {max} righe",
       "chooseFile": "Scegli un file .xlsx o .csv.",
       "unreadable": "Impossibile leggere questo file. Verifica che sia un file .xlsx o .csv valido.",
-      "counts": "<b>{valid} validi</b> · {duplicates, plural, one {# duplicato} other {# duplicati}} · {errors, plural, one {# errore} other {# errori}}",
-      "inUse": "· {used} / {max} località dei Prompt in uso",
+      "inUse": "{used} / {max} località dei Prompt in uso",
       "truncated": "Sono state lette solo le prime {max} righe; altre {more} sono state escluse. Dividi i file più grandi.",
       "truncatedLines": "Sono state lette solo le prime {max} righe; altre {more} sono state escluse.",
       "extraColumns": "Vengono lette solo le colonne Prompt, Topic e Tags; le altre colonne del file sono state ignorate.",
@@ -20736,15 +20746,16 @@
         "status": "Stato"
       },
       "status": {
-        "valid": "Valido",
+        "valid": "Nuovo",
         "duplicate": "Duplicato",
-        "error": "Errore",
+        "error": "Non importabile",
         "over_limit": "Oltre il limite del piano"
       },
       "reason": {
         "empty": "Prompt vuoto",
         "tooLong": "Più lungo di {max} caratteri",
-        "duplicate": "Già monitorato o ripetuto nel file"
+        "duplicate": "Già monitorato o ripetuto nel file",
+        "waits": "Salvato, in attesa di un posto"
       },
       "similar": {
         "notice": "{count, plural, one {# Prompt valido somiglia} other {# Prompt validi somigliano}} a Prompt che già monitori o elencati sopra. Verranno comunque importati, a meno che tu non li salti.",
@@ -20757,7 +20768,6 @@
       },
       "downloadNotImported": "Scarica i Prompt non importati (.csv)",
       "downloadErrors": "Scarica gli errori (.csv)",
-      "importButton": "Importa {count, plural, one {# Prompt} other {# Prompt}}",
       "analyzing": "Analisi in corso. Imposta argomenti e località con Modifica in Tutti i Prompt.",
       "nextRun": "Verranno acquisiti dalla prossima esecuzione di monitoraggio.",
       "failed": "Importazione non riuscita. Riprova.",
@@ -20772,7 +20782,53 @@
         "duplicates": "Saltati: già monitorati o ripetuti",
         "errors": "Saltati: vuoti o troppo lunghi",
         "notRead": "Non letti: oltre il limite di righe",
-        "done": "Fatto"
+        "done": "Fatto",
+        "competitors": "Concorrenti aggiunti",
+        "competitorsFailed": "Concorrenti non aggiunti: importa di nuovo il file",
+        "another": "Carica un altro"
+      },
+      "all": "Tutti",
+      "import": "Importa",
+      "add": "Aggiungi",
+      "willSave": "{count, plural, one {# Prompt verrà salvato} other {# Prompt verranno salvati}}{waiting, plural, =0 {} other {: {tracked} monitorati, # in attesa}}.",
+      "tool": {
+        "label": "Vieni da un altro strumento?",
+        "own": "No, la mia lista",
+        "other": "Un altro strumento",
+        "search": "Cerca strumenti",
+        "none": "Nessuno strumento con questo nome. Scegli «Un altro strumento».",
+        "tip": "Porta Prompt, argomenti, tag, paesi e concorrenti. I punteggi passati restano nel vecchio strumento: ognuno conta in modo diverso e mescolarli mostrerebbe un cambiamento mai avvenuto.",
+        "fileSize": "{rows, plural, one {# riga} other {# righe}} · {columns, plural, one {# colonna} other {# colonne}}"
+      },
+      "match": {
+        "title": "Abbina le colonne",
+        "tip": "Scegli cosa contiene ogni colonna. Le colonne su «Non importare» vengono ignorate. Ogni paese in cui un Prompt viene chiesto usa un posto del tuo piano.",
+        "holds": "Contenuto di {column}",
+        "unnamed": "Colonna {number}",
+        "known": "File di {tool}, colonne abbinate.",
+        "done": "Colonne abbinate.",
+        "brings": "Importa: {fields}. I punteggi passati non vengono importati.",
+        "change": "Modifica",
+        "pickPrompt": "Scegli la colonna che contiene i tuoi Prompt per vedere l'anteprima.",
+        "joined": "{count, plural, one {# riga ripetuta è stata unita} other {# righe ripetute sono state unite}} al Prompt che ripetono.",
+        "unknownCountries": "{count, plural, one {# Prompt indica} other {# Prompt indicano}} un luogo che non possiamo monitorare. Se il file non indica un altro paese, si usa la località del tuo brand.",
+        "fields": {
+          "prompt": "Prompt",
+          "topic": "Argomento",
+          "tags": "Tag",
+          "country": "Paese",
+          "competitor": "Concorrente",
+          "competitorDomain": "Sito del concorrente",
+          "skip": "Non importare"
+        }
+      },
+      "competitors": {
+        "title": "Concorrenti nel file",
+        "tip": "Quelli selezionati vengono aggiunti ai tuoi concorrenti. Quelli che monitori già restano come sono.",
+        "noWebsite": "nessun sito nel file",
+        "tracked": "Già monitorato",
+        "leftOut": "Sono stati letti solo i primi {max} concorrenti; altri {more} sono stati esclusi.",
+        "willAdd": "{count, plural, one {# concorrente verrà aggiunto} other {# concorrenti verranno aggiunti}}."
       }
     },
     "board": {

@@ -814,7 +814,8 @@
       "topicActions": "{topic} 옵션",
       "newPromptLabel": "{topic}의 새 프롬프트",
       "addPrompt": "프롬프트 추가",
-      "clearNewPrompt": "새 프롬프트 지우기"
+      "clearNewPrompt": "새 프롬프트 지우기",
+      "fromFile": "내 파일"
     },
     "competitors": {
       "continue": "{count, plural, other {경쟁사 #개}}로 계속하기",
@@ -869,6 +870,16 @@
       "workspaceFailed": "워크스페이스를 설정하지 못했습니다. 다시 시도해 주세요.",
       "startingTitle": "무료 체험을 시작하는 중…",
       "startingText": "{days}일, 카드가 필요 없습니다. 몇 초면 됩니다."
+    },
+    "bring": {
+      "question": "다른 도구에서 옮겨 오시나요?",
+      "body": "Prompt와 경쟁사를 가져오세요.",
+      "tip": "그곳에서 내보낸 CSV 또는 Excel 파일을 업로드하세요. 저장하기 전에 다음 단계에서 모두 확인합니다. 도구마다 세는 방식이 달라 과거 점수는 가져오지 않습니다.",
+      "title": "Prompt 가져오기",
+      "description": "지금 사용하는 도구에서 가져옵니다. 저장하기 전에 모두 확인합니다.",
+      "upload": "업로드",
+      "noTopic": "가져온 항목",
+      "added": "설정에 추가됨: Prompt {prompts, plural, other {#}}개, 경쟁사 {competitors, plural, other {#}}개."
     }
   },
   "planOffer": {
@@ -20697,8 +20708,7 @@
       "pasteHint": "최대 {max}줄",
       "chooseFile": ".xlsx 또는 .csv 파일을 선택하세요.",
       "unreadable": "파일을 읽을 수 없습니다. 올바른 .xlsx 또는 .csv 파일인지 확인하세요.",
-      "counts": "<b>유효 {valid}건</b> · 중복 {duplicates, plural, other {#건}} · 오류 {errors, plural, other {#건}}",
-      "inUse": "· Prompt 위치 {used} / {max} 사용 중",
+      "inUse": "Prompt 위치 {used} / {max} 사용 중",
       "truncated": "처음 {max}행만 읽었으며 {more}행은 제외되었습니다. 파일을 나누어 주세요.",
       "truncatedLines": "처음 {max}줄만 읽었으며 {more}줄은 제외되었습니다.",
       "extraColumns": "Prompt, Topic, Tags 열만 읽으며 파일의 다른 열은 무시되었습니다.",
@@ -20711,15 +20721,16 @@
         "status": "상태"
       },
       "status": {
-        "valid": "유효",
+        "valid": "신규",
         "duplicate": "중복",
-        "error": "오류",
+        "error": "가져올 수 없음",
         "over_limit": "플랜 한도 초과"
       },
       "reason": {
         "empty": "빈 Prompt",
         "tooLong": "{max}자 초과",
-        "duplicate": "이미 추적 중이거나 파일 내 중복"
+        "duplicate": "이미 추적 중이거나 파일 내 중복",
+        "waits": "저장됨, 자리 대기"
       },
       "similar": {
         "notice": "유효한 Prompt {count}개가 이미 추적 중이거나 위에 입력한 Prompt와 비슷합니다. 건너뛰지 않으면 그대로 가져옵니다.",
@@ -20732,7 +20743,6 @@
       },
       "downloadNotImported": "가져오지 않은 Prompts 다운로드 (.csv)",
       "downloadErrors": "오류 다운로드 (.csv)",
-      "importButton": "{count, plural, other {Prompt #개}} 가져오기",
       "analyzing": "지금 분석하고 있습니다. 주제와 위치는 모든 Prompts의 편집에서 설정하세요.",
       "nextRun": "다음 추적 실행 때 반영됩니다.",
       "failed": "가져오기에 실패했습니다. 다시 시도해 주세요.",
@@ -20747,7 +20757,53 @@
         "duplicates": "건너뜀: 이미 추적 중이거나 반복됨",
         "errors": "건너뜀: 비어 있거나 너무 김",
         "notRead": "읽지 않음: 행 한도 초과",
-        "done": "완료"
+        "done": "완료",
+        "competitors": "추가된 경쟁사",
+        "competitorsFailed": "추가되지 않은 경쟁사: 파일을 다시 가져오세요",
+        "another": "다른 파일 업로드"
+      },
+      "all": "전체",
+      "import": "가져오기",
+      "add": "추가",
+      "willSave": "Prompt {count, plural, other {#}}개가 저장됩니다{waiting, plural, =0 {} other { (추적 {tracked}개, 대기 #개)}}.",
+      "tool": {
+        "label": "다른 도구에서 옮겨 오시나요?",
+        "own": "아니요, 내 목록입니다",
+        "other": "다른 도구",
+        "search": "도구 검색",
+        "none": "해당 이름의 도구가 없습니다. ‘다른 도구’를 선택하세요.",
+        "tip": "Prompt, 주제, 태그, 국가, 경쟁사를 가져오세요. 과거 점수는 이전 도구에 남습니다. 도구마다 세는 방식이 달라 섞으면 실제로 없던 변화가 표시됩니다.",
+        "fileSize": "{rows, plural, other {#}}행 · {columns, plural, other {#}}열"
+      },
+      "match": {
+        "title": "열 맞추기",
+        "tip": "각 열에 무엇이 있는지 선택하세요. ‘가져오지 않음’ 열은 무시됩니다. Prompt를 묻는 국가마다 플랜의 자리를 하나씩 사용합니다.",
+        "holds": "{column} 열의 내용",
+        "unnamed": "열 {number}",
+        "known": "{tool} 파일이며 열을 맞췄습니다.",
+        "done": "열을 맞췄습니다.",
+        "brings": "가져오는 항목: {fields}. 과거 점수는 가져오지 않습니다.",
+        "change": "변경",
+        "pickPrompt": "미리보기를 보려면 Prompt가 있는 열을 선택하세요.",
+        "joined": "반복된 {count, plural, other {#}}개 행을 같은 Prompt로 합쳤습니다.",
+        "unknownCountries": "Prompt {count, plural, other {#}}개에 추적할 수 없는 지역이 있습니다. 파일에 다른 국가가 없으면 브랜드의 위치를 사용합니다.",
+        "fields": {
+          "prompt": "Prompt",
+          "topic": "주제",
+          "tags": "태그",
+          "country": "국가",
+          "competitor": "경쟁사",
+          "competitorDomain": "경쟁사 웹사이트",
+          "skip": "가져오지 않음"
+        }
+      },
+      "competitors": {
+        "title": "파일에 있는 경쟁사",
+        "tip": "선택한 항목이 경쟁사에 추가됩니다. 이미 추적 중인 경쟁사는 그대로 유지됩니다.",
+        "noWebsite": "파일에 웹사이트 없음",
+        "tracked": "이미 추적 중",
+        "leftOut": "처음 {max}개 경쟁사만 읽었으며 {more}개는 제외했습니다.",
+        "willAdd": "경쟁사 {count, plural, other {#}}개가 추가됩니다."
       }
     },
     "board": {

@@ -814,7 +814,8 @@
       "topicActions": "Options pour {topic}",
       "newPromptLabel": "Nouveau prompt dans {topic}",
       "addPrompt": "Ajouter le prompt",
-      "clearNewPrompt": "Effacer le nouveau prompt"
+      "clearNewPrompt": "Effacer le nouveau prompt",
+      "fromFile": "Votre fichier"
     },
     "competitors": {
       "continue": "Continuer avec {count, plural, one {# concurrent} other {# concurrents}}",
@@ -869,6 +870,16 @@
       "workspaceFailed": "Impossible de configurer votre espace de travail. Veuillez réessayer.",
       "startingTitle": "Démarrage de votre essai gratuit…",
       "startingText": "{days} jours, sans carte. Cela prend quelques secondes."
+    },
+    "bring": {
+      "question": "Vous venez d'un autre outil ?",
+      "body": "Importez vos Prompts et vos concurrents.",
+      "tip": "Importez le fichier CSV ou Excel exporté depuis cet outil. Vous vérifiez tout aux étapes suivantes avant l'enregistrement. Les anciens scores ne sont pas importés : chaque outil compte différemment.",
+      "title": "Importez vos Prompts",
+      "description": "Depuis l'outil que vous utilisez aujourd'hui. Vous vérifiez tout avant l'enregistrement.",
+      "upload": "Importer",
+      "noTopic": "Importés",
+      "added": "Ajouté à la configuration : {prompts, plural, one {# Prompt} other {# Prompts}}, {competitors, plural, one {# concurrent} other {# concurrents}}."
     }
   },
   "planOffer": {
@@ -20726,8 +20737,7 @@
       "pasteHint": "Jusqu'à {max} lignes",
       "chooseFile": "Choisissez un fichier .xlsx ou .csv.",
       "unreadable": "Ce fichier n'a pas pu être lu. Vérifiez qu'il s'agit d'un fichier .xlsx ou .csv valide.",
-      "counts": "<b>{valid} valide(s)</b> · {duplicates, plural, one {# doublon} other {# doublons}} · {errors, plural, one {# erreur} other {# erreurs}}",
-      "inUse": "· {used} / {max} localisations de Prompts utilisées",
+      "inUse": "{used} / {max} localisations de Prompts utilisées",
       "truncated": "Seules les {max} premières lignes ont été lues ; {more} autres ont été ignorées. Divisez les fichiers plus volumineux.",
       "truncatedLines": "Seules les {max} premières lignes ont été lues ; {more} autres ont été ignorées.",
       "extraColumns": "Seules les colonnes Prompt, Topic et Tags sont lues ; les autres colonnes du fichier ont été ignorées.",
@@ -20740,15 +20750,16 @@
         "status": "Statut"
       },
       "status": {
-        "valid": "Valide",
+        "valid": "Nouveau",
         "duplicate": "Doublon",
-        "error": "Erreur",
+        "error": "Non importable",
         "over_limit": "Limite de l'offre dépassée"
       },
       "reason": {
         "empty": "Prompt vide",
         "tooLong": "Dépasse {max} caractères",
-        "duplicate": "Déjà suivi ou répété dans le fichier"
+        "duplicate": "Déjà suivi ou répété dans le fichier",
+        "waits": "Enregistré, en attente d'une place"
       },
       "similar": {
         "notice": "{count, plural, one {# Prompt valide ressemble} other {# Prompts valides ressemblent}} à des Prompts que vous suivez déjà ou listés plus haut. Ils seront quand même importés, sauf si vous les ignorez.",
@@ -20761,7 +20772,6 @@
       },
       "downloadNotImported": "Télécharger les Prompts non importés (.csv)",
       "downloadErrors": "Télécharger les erreurs (.csv)",
-      "importButton": "Importer {count, plural, one {# Prompt} other {# Prompts}}",
       "analyzing": "Analyse en cours. Définissez les sujets et localisations avec Modifier dans Tous les Prompts.",
       "nextRun": "Ils seront pris en compte lors de la prochaine exécution de suivi.",
       "failed": "Échec de l'import. Veuillez réessayer.",
@@ -20776,7 +20786,53 @@
         "duplicates": "Ignorés : déjà suivis ou répétés",
         "errors": "Ignorés : vides ou trop longs",
         "notRead": "Non lus : au-delà de la limite de lignes",
-        "done": "Terminé"
+        "done": "Terminé",
+        "competitors": "Concurrents ajoutés",
+        "competitorsFailed": "Concurrents non ajoutés : importez à nouveau le fichier",
+        "another": "Autre fichier"
+      },
+      "all": "Tous",
+      "import": "Importer",
+      "add": "Ajouter",
+      "willSave": "{count, plural, one {# Prompt sera enregistré} other {# Prompts seront enregistrés}}{waiting, plural, =0 {} other { : {tracked} suivis, # en attente}}.",
+      "tool": {
+        "label": "Vous venez d'un autre outil ?",
+        "own": "Non, ma propre liste",
+        "other": "Un autre outil",
+        "search": "Rechercher un outil",
+        "none": "Aucun outil de ce nom. Choisissez « Un autre outil ».",
+        "tip": "Importez vos Prompts, sujets, tags, pays et concurrents. Les anciens scores restent dans votre ancien outil : chaque outil compte différemment, et les mélanger montrerait un changement qui n'a jamais eu lieu.",
+        "fileSize": "{rows, plural, one {# ligne} other {# lignes}} · {columns, plural, one {# colonne} other {# colonnes}}"
+      },
+      "match": {
+        "title": "Associer les colonnes",
+        "tip": "Choisissez ce que contient chaque colonne. Les colonnes « Ne pas importer » sont ignorées. Chaque pays où un Prompt est posé utilise une place de votre forfait.",
+        "holds": "Contenu de {column}",
+        "unnamed": "Colonne {number}",
+        "known": "Fichier {tool}, colonnes associées.",
+        "done": "Colonnes associées.",
+        "brings": "Importé : {fields}. Les anciens scores ne sont pas importés.",
+        "change": "Modifier",
+        "pickPrompt": "Choisissez la colonne qui contient vos Prompts pour voir l'aperçu.",
+        "joined": "{count, plural, one {# ligne répétée a été réunie} other {# lignes répétées ont été réunies}} avec le Prompt identique.",
+        "unknownCountries": "{count, plural, one {# Prompt indique} other {# Prompts indiquent}} un lieu que nous ne pouvons pas suivre. Si le fichier ne donne pas d'autre pays, la localisation de votre marque est utilisée.",
+        "fields": {
+          "prompt": "Prompt",
+          "topic": "Sujet",
+          "tags": "Tags",
+          "country": "Pays",
+          "competitor": "Concurrent",
+          "competitorDomain": "Site du concurrent",
+          "skip": "Ne pas importer"
+        }
+      },
+      "competitors": {
+        "title": "Concurrents dans le fichier",
+        "tip": "Les concurrents cochés sont ajoutés aux vôtres. Ceux que vous suivez déjà restent inchangés.",
+        "noWebsite": "pas de site dans le fichier",
+        "tracked": "Déjà suivi",
+        "leftOut": "Seuls les {max} premiers concurrents ont été lus ; {more} autres ont été laissés de côté.",
+        "willAdd": "{count, plural, one {# concurrent sera ajouté} other {# concurrents seront ajoutés}}."
       }
     },
     "board": {

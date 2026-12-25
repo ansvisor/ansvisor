@@ -1,11 +1,11 @@
 ---
 title: Add prompts to track
 route: /dashboard/prompts/tracked
-keywords: [prompt library, from the library, industry prompts, ready-made prompts, pick platforms, which platforms, every add asks, platform window, track on, bulk import platforms, drop a platform, add prompt, bulk import, csv import, paste prompts, prompt tags, track prompts, new prompt, generate by topic, track now]
+keywords: [another tool, switch tools, import from another tool, match columns, bring competitors, countries in a file, prompt library, from the library, industry prompts, ready-made prompts, pick platforms, which platforms, every add asks, platform window, track on, bulk import platforms, drop a platform, add prompt, bulk import, csv import, paste prompts, prompt tags, track prompts, new prompt, generate by topic, track now]
 synonyms: [add a question, add queries, track a search]
 plan: all
-updated: 2026-12-24
-last_checked: 2026-12-24
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.4.0
 approved: true
@@ -23,7 +23,15 @@ On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab,
 
 ## Add many at once
 
-In the same dialog, open **Bulk import**. Upload an Excel or CSV file with a **Prompt** column, or paste prompts one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each row (separate tags with commas); **Download template** includes all three. A preview marks each row **Valid**, **Duplicate** or **Error**, skipping exact repeats. Likely near-duplicates show **Looks like** with **Skip** or **Add anyway** without blocking import; **Skip all similar** skips them all, also those past the preview's first 500 rows. Valid rows import 500 at a time, then a summary counts what was added, waits or was skipped. If an import stops partway, earlier prompts stay saved: import the file again for the rest. Past your plan's limit, prompts save as **Waiting · plan full**. Rows use your brand location; rows without a topic take the batch's **Topic**.
+In the same dialog, open **Bulk import**. Upload an Excel or CSV file with a **Prompt** column, or paste prompts one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each row (separate tags with commas); **Download template** includes all three. A preview marks each row **New**, **Duplicate**, **Over the limit** or **Can't bring**; click a status to see only its rows. Likely near-duplicates show **Looks like** with **Skip** or **Add anyway** without blocking import; **Skip all similar** skips them all, also those past the preview's first 500 rows. A summary then counts what was added, waits or was skipped. If an import stops partway, earlier prompts stay saved: import the file again for the rest. Past your plan's limit, prompts save as **Waiting · plan full**. Rows use your brand location; rows without a topic take the batch's **Topic**.
+
+## Bring prompts from another tool
+
+In **Bulk import**, pick your tool under **Coming from another tool?**, or **Another tool**, then upload the CSV or Excel file you exported there. Ansvisor reads prompts, topics, tags, countries and competitors. Files it knows are matched for you; for any other, pick what each column holds under **Match the columns**.
+
+A prompt listed for several countries becomes one, tracked in each, and each country counts on your plan. Rows without a country use your brand's location. Competitors in the file come ticked: untick any you don't want. Platforms come from **Track on**, not the file.
+
+Past scores aren't brought. Each tool counts differently, so mixing them would show a change that never happened. To bring a separate file of competitors, click **Upload another** at the end.
 
 ## Add from the library
 

@@ -815,7 +815,8 @@
       "topicActions": "Options for {topic}",
       "newPromptLabel": "New prompt in {topic}",
       "addPrompt": "Add prompt",
-      "clearNewPrompt": "Clear the new prompt"
+      "clearNewPrompt": "Clear the new prompt",
+      "fromFile": "Your file"
     },
     "competitors": {
       "continue": "Continue with {count, plural, one {# competitor} other {# competitors}}",
@@ -870,6 +871,16 @@
       "workspaceFailed": "We couldn't set up your workspace. Please try again.",
       "startingTitle": "Starting your free trial…",
       "startingText": "{days} days, no card needed. This takes a few seconds."
+    },
+    "bring": {
+      "question": "Coming from another tool?",
+      "body": "Bring your prompts and competitors.",
+      "tip": "Upload the CSV or Excel file you export there. You check everything on the next steps before it is saved. Past scores aren't brought: each tool counts differently.",
+      "title": "Bring your prompts",
+      "description": "From the tool you use today. You check everything before it is saved.",
+      "upload": "Upload",
+      "noTopic": "Imported",
+      "added": "Added to setup: {prompts, plural, one {# prompt} other {# prompts}}, {competitors, plural, one {# competitor} other {# competitors}}."
     }
   },
   "planOffer": {
@@ -20381,8 +20392,7 @@
       "pasteHint": "Up to {max} lines",
       "chooseFile": "Choose an .xlsx or .csv file.",
       "unreadable": "This file could not be read. Check that it is a valid .xlsx or .csv file.",
-      "counts": "<b>{valid} valid</b> · {duplicates, plural, one {# duplicate} other {# duplicates}} · {errors, plural, one {# error} other {# errors}}",
-      "inUse": "· {used} / {max} prompt locations in use",
+      "inUse": "{used} / {max} prompt locations in use",
       "truncated": "Only the first {max} rows were read; {more} more were left out. Split larger files.",
       "truncatedLines": "Only the first {max} lines were read; {more} more were left out.",
       "extraColumns": "Only the Prompt, Topic and Tags columns are read; the file's other columns were ignored.",
@@ -20395,15 +20405,16 @@
         "status": "Status"
       },
       "status": {
-        "valid": "Valid",
+        "valid": "New",
         "duplicate": "Duplicate",
-        "error": "Error",
-        "over_limit": "Over plan limit"
+        "error": "Can't bring",
+        "over_limit": "Over the limit"
       },
       "reason": {
         "empty": "Empty prompt",
         "tooLong": "Longer than {max} characters",
-        "duplicate": "Already tracked or repeated in the file"
+        "duplicate": "Already tracked or repeated in the file",
+        "waits": "Saved, waits for a spot"
       },
       "similar": {
         "notice": "{count, plural, one {# valid prompt looks similar} other {# valid prompts look similar}} to prompts you already track or listed above. They will still be imported unless you skip them.",
@@ -20416,7 +20427,6 @@
       },
       "downloadNotImported": "Download not-imported prompts (.csv)",
       "downloadErrors": "Download errors (.csv)",
-      "importButton": "Import {count, plural, one {# prompt} other {# prompts}}",
       "analyzing": "Analyzing them now. Set topics and locations with Edit in All Prompts.",
       "nextRun": "They will be picked up by the next tracking run.",
       "failed": "Import failed. Please try again.",
@@ -20431,7 +20441,53 @@
         "duplicates": "Skipped: already tracked or repeated",
         "errors": "Skipped: empty or too long",
         "notRead": "Not read: past the row limit",
-        "done": "Done"
+        "done": "Done",
+        "competitors": "Competitors added",
+        "competitorsFailed": "Competitors not added: import the file again",
+        "another": "Upload another"
+      },
+      "all": "All",
+      "import": "Import",
+      "add": "Add",
+      "willSave": "{count, plural, one {# prompt} other {# prompts}} will be saved{waiting, plural, =0 {} other {: {tracked} tracked, # waiting}}.",
+      "tool": {
+        "label": "Coming from another tool?",
+        "own": "No, my own list",
+        "other": "Another tool",
+        "search": "Search tools",
+        "none": "No tool by that name. Pick Another tool.",
+        "tip": "Bring prompts, topics, tags, countries and competitors. Past scores stay in your old tool: each tool counts differently, so mixing them would show a change that never happened.",
+        "fileSize": "{rows, plural, one {# row} other {# rows}} · {columns, plural, one {# column} other {# columns}}"
+      },
+      "match": {
+        "title": "Match the columns",
+        "tip": "Pick what each column holds. Columns set to Don't bring are ignored. Each country a prompt is asked in uses one place on your plan.",
+        "holds": "What {column} holds",
+        "unnamed": "Column {number}",
+        "known": "{tool}'s file, columns matched.",
+        "done": "Columns matched.",
+        "brings": "Brings: {fields}. Past scores aren't brought.",
+        "change": "Change",
+        "pickPrompt": "Pick the column that holds your prompts to see the preview.",
+        "joined": "{count, plural, one {# repeated row was} other {# repeated rows were}} joined into the prompt it repeats.",
+        "unknownCountries": "{count, plural, one {# prompt names} other {# prompts name}} a place we can't track. Where the file gives no other country, your brand's location is used.",
+        "fields": {
+          "prompt": "Prompt",
+          "topic": "Topic",
+          "tags": "Tags",
+          "country": "Country",
+          "competitor": "Competitor",
+          "competitorDomain": "Competitor website",
+          "skip": "Don't bring"
+        }
+      },
+      "competitors": {
+        "title": "Competitors in the file",
+        "tip": "Ticked ones are added to your competitors. The ones you already track stay as they are.",
+        "noWebsite": "no website in the file",
+        "tracked": "Already tracked",
+        "leftOut": "Only the first {max} competitors were read; {more} more were left out.",
+        "willAdd": "{count, plural, one {# competitor} other {# competitors}} will be added."
       }
     },
     "board": {

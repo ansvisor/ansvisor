@@ -814,7 +814,8 @@
       "topicActions": "Opties voor {topic}",
       "newPromptLabel": "Nieuwe prompt in {topic}",
       "addPrompt": "Prompt toevoegen",
-      "clearNewPrompt": "Nieuwe prompt wissen"
+      "clearNewPrompt": "Nieuwe prompt wissen",
+      "fromFile": "Jouw bestand"
     },
     "competitors": {
       "continue": "Doorgaan met {count, plural, one {# concurrent} other {# concurrenten}}",
@@ -869,6 +870,16 @@
       "workspaceFailed": "We konden uw werkruimte niet instellen. Probeer het opnieuw.",
       "startingTitle": "Je gratis proefperiode wordt gestart…",
       "startingText": "{days} dagen, geen kaart nodig. Dit duurt een paar seconden."
+    },
+    "bring": {
+      "question": "Kom je van een andere tool?",
+      "body": "Neem je Prompts en concurrenten mee.",
+      "tip": "Upload het CSV- of Excel-bestand dat je daar exporteert. Je controleert alles in de volgende stappen voordat het wordt opgeslagen. Oude scores gaan niet mee: elke tool telt anders.",
+      "title": "Neem je Prompts mee",
+      "description": "Uit de tool die je nu gebruikt. Je controleert alles voordat het wordt opgeslagen.",
+      "upload": "Uploaden",
+      "noTopic": "Geïmporteerd",
+      "added": "Toegevoegd aan de configuratie: {prompts, plural, one {# Prompt} other {# Prompts}}, {competitors, plural, one {# concurrent} other {# concurrenten}}."
     }
   },
   "planOffer": {
@@ -20722,8 +20733,7 @@
       "pasteHint": "Maximaal {max} regels",
       "chooseFile": "Kies een .xlsx- of .csv-bestand.",
       "unreadable": "Dit bestand kon niet worden gelezen. Controleer of het een geldig .xlsx- of .csv-bestand is.",
-      "counts": "<b>{valid} geldig</b> · {duplicates, plural, one {# duplicaat} other {# duplicaten}} · {errors, plural, one {# fout} other {# fouten}}",
-      "inUse": "· {used} / {max} Prompt-locaties in gebruik",
+      "inUse": "{used} / {max} Prompt-locaties in gebruik",
       "truncated": "Alleen de eerste {max} rijen zijn gelezen; {more} extra zijn weggelaten. Splits grotere bestanden op.",
       "truncatedLines": "Alleen de eerste {max} regels zijn gelezen; {more} extra zijn weggelaten.",
       "extraColumns": "Alleen de kolommen Prompt, Topic en Tags worden gelezen; de andere kolommen van het bestand zijn genegeerd.",
@@ -20736,15 +20746,16 @@
         "status": "Status"
       },
       "status": {
-        "valid": "Geldig",
+        "valid": "Nieuw",
         "duplicate": "Duplicaat",
-        "error": "Fout",
+        "error": "Niet over te nemen",
         "over_limit": "Boven abonnementslimiet"
       },
       "reason": {
         "empty": "Lege Prompt",
         "tooLong": "Langer dan {max} tekens",
-        "duplicate": "Al gevolgd of herhaald in het bestand"
+        "duplicate": "Al gevolgd of herhaald in het bestand",
+        "waits": "Opgeslagen, wacht op een plek"
       },
       "similar": {
         "notice": "{count, plural, one {# geldige Prompt lijkt} other {# geldige Prompts lijken}} op Prompts die je al volgt of hierboven hebt vermeld. Ze worden toch geïmporteerd, tenzij je ze overslaat.",
@@ -20757,7 +20768,6 @@
       },
       "downloadNotImported": "Niet-geïmporteerde Prompts downloaden (.csv)",
       "downloadErrors": "Fouten downloaden (.csv)",
-      "importButton": "{count, plural, one {# Prompt} other {# Prompts}} importeren",
       "analyzing": "Ze worden nu geanalyseerd. Stel onderwerpen en locaties in met Bewerken in Alle Prompts.",
       "nextRun": "Ze worden meegenomen in de volgende trackingrun.",
       "failed": "Importeren mislukt. Probeer het opnieuw.",
@@ -20772,7 +20782,53 @@
         "duplicates": "Overgeslagen: al gevolgd of herhaald",
         "errors": "Overgeslagen: leeg of te lang",
         "notRead": "Niet gelezen: boven de rijlimiet",
-        "done": "Klaar"
+        "done": "Klaar",
+        "competitors": "Concurrenten toegevoegd",
+        "competitorsFailed": "Concurrenten niet toegevoegd: importeer het bestand opnieuw",
+        "another": "Nog een bestand"
+      },
+      "all": "Alle",
+      "import": "Importeren",
+      "add": "Toevoegen",
+      "willSave": "{count, plural, one {# Prompt wordt} other {# Prompts worden}} opgeslagen{waiting, plural, =0 {} other {: {tracked} gevolgd, # wachtend}}.",
+      "tool": {
+        "label": "Kom je van een andere tool?",
+        "own": "Nee, mijn eigen lijst",
+        "other": "Andere tool",
+        "search": "Tools zoeken",
+        "none": "Geen tool met die naam. Kies ‘Andere tool’.",
+        "tip": "Neem Prompts, onderwerpen, tags, landen en concurrenten mee. Oude scores blijven in je vorige tool: elke tool telt anders, dus samen zouden ze een verandering tonen die er nooit was.",
+        "fileSize": "{rows, plural, one {# rij} other {# rijen}} · {columns, plural, one {# kolom} other {# kolommen}}"
+      },
+      "match": {
+        "title": "Kolommen koppelen",
+        "tip": "Kies wat elke kolom bevat. Kolommen op ‘Niet meenemen’ worden genegeerd. Elk land waarin een Prompt wordt gesteld, gebruikt één plek van je abonnement.",
+        "holds": "Wat {column} bevat",
+        "unnamed": "Kolom {number}",
+        "known": "Bestand van {tool}, kolommen gekoppeld.",
+        "done": "Kolommen gekoppeld.",
+        "brings": "Neemt mee: {fields}. Oude scores worden niet meegenomen.",
+        "change": "Wijzigen",
+        "pickPrompt": "Kies de kolom met je Prompts om het voorbeeld te zien.",
+        "joined": "{count, plural, one {# herhaalde rij is} other {# herhaalde rijen zijn}} samengevoegd met dezelfde Prompt.",
+        "unknownCountries": "{count, plural, one {# Prompt noemt} other {# Prompts noemen}} een plaats die we niet kunnen volgen. Geeft het bestand geen ander land, dan geldt de locatie van je merk.",
+        "fields": {
+          "prompt": "Prompt",
+          "topic": "Onderwerp",
+          "tags": "Tags",
+          "country": "Land",
+          "competitor": "Concurrent",
+          "competitorDomain": "Website van concurrent",
+          "skip": "Niet meenemen"
+        }
+      },
+      "competitors": {
+        "title": "Concurrenten in het bestand",
+        "tip": "Aangevinkte worden aan je concurrenten toegevoegd. Wie je al volgt, blijft zoals hij is.",
+        "noWebsite": "geen website in het bestand",
+        "tracked": "Al gevolgd",
+        "leftOut": "Alleen de eerste {max} concurrenten zijn gelezen; {more} zijn weggelaten.",
+        "willAdd": "{count, plural, one {# concurrent wordt} other {# concurrenten worden}} toegevoegd."
       }
     },
     "board": {

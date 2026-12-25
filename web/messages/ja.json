@@ -814,7 +814,8 @@
       "topicActions": "{topic}のオプション",
       "newPromptLabel": "{topic}の新しいプロンプト",
       "addPrompt": "プロンプトを追加",
-      "clearNewPrompt": "新しいプロンプトを消去"
+      "clearNewPrompt": "新しいプロンプトを消去",
+      "fromFile": "ファイル"
     },
     "competitors": {
       "continue": "{count, plural, other {#社の競合}}で続ける",
@@ -869,6 +870,16 @@
       "workspaceFailed": "ワークスペースを設定できませんでした。もう一度お試しください。",
       "startingTitle": "無料トライアルを開始しています…",
       "startingText": "{days}日間、カード不要。数秒で完了します。"
+    },
+    "bring": {
+      "question": "別のツールからの移行ですか?",
+      "body": "Prompt と競合を取り込めます。",
+      "tip": "元のツールから書き出した CSV または Excel ファイルをアップロードしてください。保存前に次のステップですべて確認できます。数え方がツールごとに違うため、過去のスコアは取り込みません。",
+      "title": "Prompt を取り込む",
+      "description": "現在お使いのツールから取り込みます。保存前にすべて確認できます。",
+      "upload": "アップロード",
+      "noTopic": "インポート済み",
+      "added": "セットアップに追加しました:Prompt {prompts, plural, other {#}} 件、競合 {competitors, plural, other {#}} 件。"
     }
   },
   "planOffer": {
@@ -20715,8 +20726,7 @@
       "pasteHint": "最大{max}行",
       "chooseFile": ".xlsx または .csv ファイルを選択してください。",
       "unreadable": "このファイルを読み込めませんでした。有効な .xlsx または .csv ファイルか確認してください。",
-      "counts": "<b>{valid}件が有効</b> · {duplicates, plural, other {重複 #件}} · {errors, plural, other {エラー #件}}",
-      "inUse": "· Prompt の地域枠 {used} / {max} 使用中",
+      "inUse": "Prompt の地域枠 {used} / {max} 使用中",
       "truncated": "最初の{max}行のみ読み込まれ、残りの{more}行は除外されました。大きなファイルは分割してください。",
       "truncatedLines": "最初の{max}行のみ読み込まれ、残りの{more}行は除外されました。",
       "extraColumns": "Prompt、Topic、Tags の列のみ読み込まれます。ファイルのその他の列は無視されました。",
@@ -20729,15 +20739,16 @@
         "status": "ステータス"
       },
       "status": {
-        "valid": "有効",
+        "valid": "新規",
         "duplicate": "重複",
-        "error": "エラー",
+        "error": "取り込めません",
         "over_limit": "プラン上限超過"
       },
       "reason": {
         "empty": "Prompt が空です",
         "tooLong": "{max}文字を超えています",
-        "duplicate": "すでに追跡中、またはファイル内で重複しています"
+        "duplicate": "すでに追跡中、またはファイル内で重複しています",
+        "waits": "保存済み・空き待ち"
       },
       "similar": {
         "notice": "有効なPromptのうち{count}件が、すでにトラッキング中または上に入力したPromptと似ています。スキップしない限り、そのままインポートされます。",
@@ -20750,7 +20761,6 @@
       },
       "downloadNotImported": "インポートされなかった Prompt をダウンロード(.csv)",
       "downloadErrors": "エラーをダウンロード(.csv)",
-      "importButton": "{count, plural, other {#件のPrompt}}をインポート",
       "analyzing": "現在分析中です。トピックと地域は「すべての Prompts」の編集で設定してください。",
       "nextRun": "次回のトラッキング実行時に処理されます。",
       "failed": "インポートに失敗しました。もう一度お試しください。",
@@ -20765,7 +20775,53 @@
         "duplicates": "スキップ:追跡済みまたは重複",
         "errors": "スキップ:空欄または長すぎる",
         "notRead": "未読み込み:行数の上限超過",
-        "done": "完了"
+        "done": "完了",
+        "competitors": "追加した競合",
+        "competitorsFailed": "追加できなかった競合:ファイルを再度インポートしてください",
+        "another": "別のファイル"
+      },
+      "all": "すべて",
+      "import": "インポート",
+      "add": "追加",
+      "willSave": "{count, plural, other {#}} 件の Prompt を保存します{waiting, plural, =0 {} other {(追跡 {tracked} 件、待機 # 件)}}。",
+      "tool": {
+        "label": "別のツールからの移行ですか?",
+        "own": "いいえ、自分のリストです",
+        "other": "その他のツール",
+        "search": "ツールを検索",
+        "none": "該当するツールがありません。「その他のツール」を選んでください。",
+        "tip": "Prompt、トピック、タグ、国、競合を取り込めます。過去のスコアは元のツールに残ります。ツールごとに数え方が違うため、混ぜると実際にはなかった変化が表示されてしまいます。",
+        "fileSize": "{rows, plural, other {#}} 行 · {columns, plural, other {#}} 列"
+      },
+      "match": {
+        "title": "列の対応付け",
+        "tip": "各列の内容を選んでください。「取り込まない」の列は無視されます。Prompt を尋ねる国ごとに、プランの枠を1つ使います。",
+        "holds": "{column} の内容",
+        "unnamed": "列 {number}",
+        "known": "{tool} のファイルです。列を対応付けました。",
+        "done": "列を対応付けました。",
+        "brings": "取り込む内容:{fields}。過去のスコアは取り込みません。",
+        "change": "変更",
+        "pickPrompt": "プレビューを表示するには、Prompt が入っている列を選んでください。",
+        "joined": "重複する {count, plural, other {#}} 行を同じ Prompt にまとめました。",
+        "unknownCountries": "{count, plural, other {#}} 件の Prompt に追跡できない場所が指定されています。ファイルに他の国がない場合は、ブランドの地域を使います。",
+        "fields": {
+          "prompt": "Prompt",
+          "topic": "トピック",
+          "tags": "タグ",
+          "country": "国",
+          "competitor": "競合",
+          "competitorDomain": "競合のウェブサイト",
+          "skip": "取り込まない"
+        }
+      },
+      "competitors": {
+        "title": "ファイル内の競合",
+        "tip": "チェックした競合を追加します。すでに追跡中の競合はそのままです。",
+        "noWebsite": "ファイルにウェブサイトなし",
+        "tracked": "追跡中",
+        "leftOut": "最初の {max} 件の競合だけを読み込みました。残り {more} 件は対象外です。",
+        "willAdd": "{count, plural, other {#}} 件の競合を追加します。"
       }
     },
     "board": {

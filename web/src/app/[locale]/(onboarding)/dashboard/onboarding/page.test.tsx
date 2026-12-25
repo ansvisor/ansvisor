@@ -582,6 +582,40 @@ describe('going back to Topics', () => {
     expect(prompts).not.toContainEqual(['Beans', 'Beans question 1']);
   });
 
+  it("brings another tool's prompts, topics and competitors to the steps (#3841)", async () => {
+    await render();
+    await act(async () => button('Upload')!.click());
+    const box = document.querySelector<HTMLTextAreaElement>('[role="dialog"] textarea')!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(
+        box,
+        'Prompt\tTopic\tTags\tCountry\tCompetitor\nBest chai?\tTea\thot\tTR\tRival\nBest oolong?\t\t\t\t',
+      );
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const add = [...document.querySelectorAll('[role="dialog"] button')].find(
+      (b) => b.textContent?.trim() === 'Add',
+    ) as HTMLButtonElement;
+    await act(async () => add.click());
+    // The file's topics are ticked, the ones before them wait unticked.
+    expect(button(TOPICS_NEXT)?.textContent).toBe('Continue with 2 topics');
+    await act(async () => button(TOPICS_NEXT)!.click());
+    expect(createTopics).toHaveBeenLastCalledWith('b1', ['Tea', 'Imported']);
+    expect(setup.generatePromptsFromTopics).not.toHaveBeenCalled();
+    expect(text()).toContain('Your file');
+
+    const { savePromptSet } = await import('@/lib/actions/prompt');
+    vi.mocked(savePromptSet).mockResolvedValueOnce({ waiting: 0 } as never);
+    setup.suggestCompetitors.mockResolvedValue({ competitors: [] });
+    await act(async () => button(PROMPTS_NEXT)!.click());
+    expect(vi.mocked(savePromptSet).mock.calls.at(-1)![0].prompts).toMatchObject([
+      { text: 'Best chai?', category: 'Tea', tags: ['hot'], regions: ['TR'] },
+      { text: 'Best oolong?', category: 'Imported' },
+    ]);
+    await act(async () => {});
+    expect(text()).toContain('Rival');
+  });
+
   it('drops the prompts of a topic unticked, writing none', async () => {
     await render();
     await act(async () => button(TOPICS_NEXT)!.click());
