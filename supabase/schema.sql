@@ -95467,7 +95467,7 @@ comment on function public.insights_chosen_first_daily(uuid, text[], date, date,
 --     published. A page has one set in the works and one published at most;
 --     a new one replaces the published one only once it is published itself.
 --       queued     -> the worker reads the page and asks for questions
---       measuring  -> questions kept, their Google volumes still to look up
+--       measuring  -> questions kept, still to rank with the run's others
 --       review     -> waits for a person
 --       approved   -> the worker writes the answers
 --       ready      -> answers written
@@ -95479,8 +95479,9 @@ comment on function public.insights_chosen_first_daily(uuid, text[], date, date,
 --     again, a set tried three times fails.
 --   * faq_items: a set's questions: the ones to publish, the spares and the
 --     removed ones, each with its measured sources, then its answer.
---   * faq_keyword_volumes: Google's monthly searches for a phrase, kept 30
---     days so a phrase is asked for once whatever the brand. No brand data.
+--   * start_faq_sets(): questions asked for, under a per-organization lock so
+--     that a workspace never has more than p_limit pages waiting for a
+--     person: all the pages asked for or none.
 --   * claim_faq_sets(): the worker's next sets, one brand's at a time, under
 --     SKIP LOCKED so two servers never take the same one.
 --
@@ -95551,8 +95552,6 @@ create table if not exists public.faq_items (
   kind text not null check (kind in ('chosen', 'spare', 'removed')),
   position smallint not null default 0 check (position between 0 and 99),
   question text not null check (char_length(question) between 1 and 300),
-  -- The Google search the question's volume is measured for.
-  keyword text check (keyword is null or char_length(keyword) <= 80),
   -- [{ type: google|fanout|followup|page|you, volume?, text?, answers? }], measured only.
   sources jsonb not null default '[]'::jsonb,
   -- Neither the page nor the brand's facts answer it: the person is asked.
@@ -95570,20 +95569,11 @@ create table if not exists public.faq_items (
 create index if not exists faq_items_set_idx on public.faq_items (set_id, position);
 create index if not exists faq_items_brand_idx on public.faq_items (brand_id);
 
-create table if not exists public.faq_keyword_volumes (
-  keyword text not null check (char_length(keyword) between 1 and 80),
-  location_code integer not null default 0,
-  language_code text not null default '',
-  volume integer not null default 0 check (volume >= 0),
-  fetched_at timestamptz not null default now(),
-  primary key (keyword, location_code, language_code)
-);
-
 do $$
 declare
   t text;
 begin
-  foreach t in array array['faq_pages', 'faq_sets', 'faq_items', 'faq_keyword_volumes'] loop
+  foreach t in array array['faq_pages', 'faq_sets', 'faq_items'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on table public.%I from public, anon, authenticated', t);
     execute format('grant all on table public.%I to service_role', t);
@@ -95630,16 +95620,109 @@ $$;
 revoke all on function public.claim_faq_sets(text[], integer, interval) from public, anon, authenticated;
 grant execute on function public.claim_faq_sets(text[], integer, interval) to service_role;
 
+create or replace function public.start_faq_sets(
+  p_brand_id uuid,
+  p_page_ids uuid[],
+  p_user_id uuid,
+  p_limit integer,
+  p_reopen_since timestamptz
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_org uuid;
+  v_asked integer;
+  v_pages uuid[];
+  v_open integer;
+  v_reopened uuid[];
+  v_started integer;
+begin
+  select b.organization_id into v_org from public.brands b where b.id = p_brand_id;
+  perform pg_advisory_xact_lock(hashtext('faq_sets:' || coalesce(v_org, p_brand_id)::text));
+
+  select count(*) into v_asked
+  from public.faq_pages p
+  where p.brand_id = p_brand_id and p.id = any (p_page_ids);
+
+  -- A page with a set in the works keeps it.
+  select coalesce(array_agg(p.id), '{}') into v_pages
+  from public.faq_pages p
+  where p.brand_id = p_brand_id
+    and p.id = any (p_page_ids)
+    and not exists (
+      select 1 from public.faq_sets s
+      where s.page_id = p.id
+        and s.status in ('queued', 'measuring', 'review', 'approved', 'ready', 'sending', 'sent')
+    );
+
+  select count(*) into v_open
+  from public.faq_sets s
+  join public.brands b on b.id = s.brand_id
+  where (b.organization_id = v_org or b.id = p_brand_id)
+    and s.status in ('queued', 'measuring', 'review');
+  if v_open + cardinality(v_pages) > p_limit and cardinality(v_pages) > 0 then
+    return jsonb_build_object('full', true, 'open', v_open);
+  end if;
+
+  update public.faq_sets s
+  set status = 'discarded', updated_at = now()
+  where s.page_id = any (v_pages) and s.status = 'failed';
+
+  -- Its questions were suggested already, and nothing was published since.
+  with latest as (
+    select distinct on (s.page_id) s.id, s.page_id, s.status, s.written_at, s.created_at
+    from public.faq_sets s
+    where s.page_id = any (v_pages)
+      and exists (select 1 from public.faq_items i where i.set_id = s.id and i.kind = 'chosen')
+    order by s.page_id, s.created_at desc, s.id
+  ),
+  given as (
+    update public.faq_sets s
+    set status = 'review', error = null, attempts = 0, claimed_at = null, updated_at = now()
+    from latest l
+    where s.id = l.id
+      and l.status = 'discarded'
+      and l.written_at is null
+      and l.created_at >= p_reopen_since
+    returning s.page_id
+  )
+  select coalesce(array_agg(page_id), '{}') into v_reopened from given;
+
+  insert into public.faq_sets (brand_id, page_id, created_by)
+  select p_brand_id, page_id, p_user_id
+  from unnest(v_pages) with ordinality as asked (page_id, n)
+  where not page_id = any (v_reopened)
+  order by n;
+  get diagnostics v_started = row_count;
+
+  return jsonb_build_object(
+    'full', false,
+    'open', v_open,
+    'started', v_started,
+    'reopened', cardinality(v_reopened),
+    'busy', v_asked - cardinality(v_pages));
+end;
+$$;
+
+revoke all on function public.start_faq_sets(uuid, uuid[], uuid, integer, timestamptz)
+  from public, anon, authenticated;
+grant execute on function public.start_faq_sets(uuid, uuid[], uuid, integer, timestamptz)
+  to service_role;
+
 comment on table public.faq_pages is
   'Content › FAQs (#3867, 00709): a brand''s page FAQs were asked for, or whose questions were counted. Server only.';
 comment on table public.faq_sets is
   'Content › FAQs (#3867, 00709): one set of questions and answers for a page, from asked for to published. Server only.';
 comment on table public.faq_items is
   'Content › FAQs (#3867, 00709): a set''s questions with their measured sources and answers. Server only.';
-comment on table public.faq_keyword_volumes is
-  'Content › FAQs (#3867, 00709): Google''s monthly searches for a phrase, kept 30 days for every brand. Server only.';
 comment on function public.claim_faq_sets(text[], integer, interval) is
   'Content › FAQs (#3867, 00709): the worker''s next sets, one brand''s at a time, marked claimed. SKIP LOCKED: two servers never take one set. Service role only.';
+
+comment on function public.start_faq_sets(uuid, uuid[], uuid, integer, timestamptz) is
+  'Content › FAQs (#3867, 00709): asks for questions for a brand''s pages, all or none within the workspace''s p_limit pages waiting. A page discarded since p_reopen_since gets its questions back. Service role only.';
 
 notify pgrst, 'reload schema';
 
@@ -95647,21 +95730,25 @@ notify pgrst, 'reload schema';
 -- migrations/00710_faq_page_usage.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00710: the month's FAQ pages (#3867)
+-- 00710: FAQs share the month's content allowance (#3867)
 -- ============================================================================
 -- One row per page whose FAQ answers were written, counted per organization
--- per billing period against plan.limits.maxFaqPagesPerMonth (Starter 10,
--- Growth 50). A regenerated FAQ is a set of its own, so it counts again;
--- suggesting questions, editing and a write that failed don't (the server
--- deletes the row). A row outlives its set, so deleting a page's FAQ never
--- hands its slot back. Self-hosted instances aren't limited.
+-- per billing period. Every started group of pages (the server's
+-- FAQ_PAGES_PER_CONTENT) uses one of plan.limits.maxOpportunitiesPerMonth,
+-- beside opportunity_usage (00125): there is no allowance of its own. A
+-- regenerated FAQ is a set of its own, so it counts again; suggesting
+-- questions, editing and a write that failed don't (the server deletes the
+-- row). A row outlives its set, so deleting a page's FAQ never hands it back.
+-- Self-hosted instances aren't limited.
 --
---   * approve_faq_sets(): a person's approval and the slots it takes, in one
---     transaction under a per-organization lock: all the pages asked for or
---     none, so two people approving at once never pass the limit and a page
---     never waits for its answers without its slot.
+--   * approve_faq_sets(): a person's approval and what it uses, in one
+--     transaction: all the pages asked for or none, so a page never waits for
+--     its answers uncounted.
+--   * claim_opportunity_usage() (00125) counts the FAQs too. Both hold the
+--     same per-organization lock, so together they never pass the limit. A
+--     server from before this calls it without the new argument, as before.
 --
--- Schema only: a new, empty table and one function.
+-- Schema only: a new, empty table and two functions.
 
 create table if not exists public.faq_page_usage (
   id uuid primary key default gen_random_uuid(),
@@ -95682,7 +95769,8 @@ create or replace function public.approve_faq_sets(
   p_set_ids uuid[],
   p_user_id uuid,
   p_since timestamptz,
-  p_limit integer
+  p_limit integer,
+  p_pages_per_content integer
 )
 returns integer
 language plpgsql
@@ -95693,12 +95781,13 @@ declare
   v_org uuid;
   v_ids uuid[];
   v_used integer;
+  v_pages integer;
 begin
   select b.organization_id into v_org from public.brands b where b.id = p_brand_id;
   if v_org is null then
     return 0;
   end if;
-  perform pg_advisory_xact_lock(hashtext('faq_page_usage:' || v_org::text));
+  perform pg_advisory_xact_lock(hashtext('opportunity_usage:' || v_org::text));
 
   select coalesce(array_agg(w.id), '{}') into v_ids
   from (
@@ -95714,9 +95803,14 @@ begin
   -- -1: unlimited, nothing to count.
   if p_limit >= 0 then
     select count(*) into v_used
+    from public.opportunity_usage u
+    where u.organization_id = v_org and u.used_at >= p_since;
+    select count(*) into v_pages
     from public.faq_page_usage u
     where u.organization_id = v_org and u.used_at >= p_since;
-    if v_used + cardinality(v_ids) > p_limit then
+    if cardinality(v_ids) > 0
+      and v_used + ceil((v_pages + cardinality(v_ids))::numeric / p_pages_per_content) > p_limit
+    then
       return -1;
     end if;
     insert into public.faq_page_usage (organization_id, set_id)
@@ -95732,15 +95826,63 @@ begin
 end;
 $$;
 
-revoke all on function public.approve_faq_sets(uuid, uuid[], uuid, timestamptz, integer)
+revoke all on function public.approve_faq_sets(uuid, uuid[], uuid, timestamptz, integer, integer)
   from public, anon, authenticated;
-grant execute on function public.approve_faq_sets(uuid, uuid[], uuid, timestamptz, integer)
+grant execute on function public.approve_faq_sets(uuid, uuid[], uuid, timestamptz, integer, integer)
   to service_role;
 
+-- One function, not two of a name: a call by argument names must find one.
+drop function if exists public.claim_opportunity_usage(uuid, timestamptz, integer, integer);
+create or replace function public.claim_opportunity_usage(
+  p_organization_id uuid,
+  p_since timestamptz,
+  p_limit integer,
+  p_count integer,
+  p_faq_pages_per_content integer default null
+)
+returns setof uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_used integer;
+  v_faqs integer := 0;
+  v_take integer;
+begin
+  perform pg_advisory_xact_lock(hashtext('opportunity_usage:' || p_organization_id::text));
+
+  select count(*) into v_used
+  from public.opportunity_usage u
+  where u.organization_id = p_organization_id and u.used_at >= p_since;
+
+  if p_faq_pages_per_content > 0 then
+    select ceil(count(*)::numeric / p_faq_pages_per_content) into v_faqs
+    from public.faq_page_usage f
+    where f.organization_id = p_organization_id and f.used_at >= p_since;
+  end if;
+
+  v_take := greatest(0, least(p_count, p_limit - v_used - v_faqs));
+
+  return query
+    insert into public.opportunity_usage (organization_id)
+    select p_organization_id from generate_series(1, v_take)
+    returning id;
+end;
+$$;
+
+revoke all on function public.claim_opportunity_usage(uuid, timestamptz, integer, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.claim_opportunity_usage(uuid, timestamptz, integer, integer, integer)
+  to service_role;
+
+comment on function public.claim_opportunity_usage(uuid, timestamptz, integer, integer, integer) is
+  'Atomically claims up to p_count of an organization''s monthly content allowance for opportunities (CONTENT-001), what its FAQ pages use of it left out (00710). Returns the claimed opportunity_usage ids.';
+
 comment on table public.faq_page_usage is
-  'Content › FAQs (#3867, 00710): a page whose answers were written, against the plan''s FAQ pages a month. Server only.';
-comment on function public.approve_faq_sets(uuid, uuid[], uuid, timestamptz, integer) is
-  'Content › FAQs (#3867, 00710): approves a brand''s waiting sets and takes a monthly FAQ page for each, all or none. Returns how many were approved, or -1 when the month hasn''t enough left. Service role only.';
+  'Content › FAQs (#3867, 00710): a page whose answers were written, counted toward the month''s content allowance. Server only.';
+comment on function public.approve_faq_sets(uuid, uuid[], uuid, timestamptz, integer, integer) is
+  'Content › FAQs (#3867, 00710): approves a brand''s waiting sets and counts them toward the month''s content allowance (opportunity_usage''s), one for every started p_pages_per_content pages, all or none. Returns how many were approved, or -1 when the month hasn''t enough left. Service role only.';
 
 notify pgrst, 'reload schema';
 

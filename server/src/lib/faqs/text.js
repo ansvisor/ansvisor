@@ -7,9 +7,6 @@ import { foldLetters } from '../letters.js';
 
 export const MAX_QUESTION_CHARS = 300;
 export const MAX_ANSWER_CHARS = 1000;
-/** Google Ads takes no longer phrase, nor one of more words. */
-export const MAX_KEYWORD_CHARS = 80;
-const MAX_KEYWORD_WORDS = 10;
 /** Letters of a word compared: an ending ("kahvenin", "kahvesi") isn't another word. */
 const STEM_CHARS = 5;
 /** Share of the words two questions share to be the same one. */
@@ -61,17 +58,4 @@ export function sameQuestion(a, b) {
 export function questionText(value) {
   const text = clip(value, MAX_QUESTION_CHARS);
   return text.length > 3 && /[?？؟]$/u.test(text) ? text : null;
-}
-
-/** A Google search as it is measured: lower case, no marks, or null when Google Ads takes none like it. */
-export function keywordText(value) {
-  const text = String(value ?? '')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\p{M}\s'-]+/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (!text || text.length > MAX_KEYWORD_CHARS || text.split(' ').length > MAX_KEYWORD_WORDS) {
-    return null;
-  }
-  return text;
 }

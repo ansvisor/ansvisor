@@ -120,13 +120,6 @@ export interface PlanLimits {
    */
   maxOpportunitiesPerMonth: number;
   /**
-   * Pages a month whose FAQ answers Content › FAQs writes (#3867); a FAQ
-   * generated again is one more. -1 = unlimited. A customer whose
-   * organizations.plan_overrides sets no number of its own has as many as its
-   * opportunities (withFaqPages).
-   */
-  maxFaqPagesPerMonth: number;
-  /**
    * Opportunities one "+ New" request may ask for (CONTENT-003), always capped
    * by what is left of the month. Starter 3, Growth 5.
    */
@@ -340,7 +333,6 @@ export const PLANS: Record<PlanId, Plan> = {
       improveMonthlyBudgetUsd: -1,
       relevanceMonthlyBudgetUsd: -1,
       maxOpportunitiesPerMonth: -1,
-      maxFaqPagesPerMonth: -1,
       maxOpportunitiesPerRequest: 5,
       maxSiteAudits: -1,
       maxBotEventsPerMonth: -1,
@@ -418,7 +410,6 @@ export const PLANS: Record<PlanId, Plan> = {
       // 0.1% of the $49 price, spent rating suggestions' relevance (VIS-011).
       relevanceMonthlyBudgetUsd: 0.049,
       maxOpportunitiesPerMonth: 10,
-      maxFaqPagesPerMonth: 10,
       maxOpportunitiesPerRequest: 3,
       maxSiteAudits: 100,
       maxBotEventsPerMonth: 0,
@@ -477,7 +468,6 @@ export const PLANS: Record<PlanId, Plan> = {
       // 0.1% of the $249 price, spent rating suggestions' relevance (VIS-011).
       relevanceMonthlyBudgetUsd: 0.249,
       maxOpportunitiesPerMonth: 50,
-      maxFaqPagesPerMonth: 50,
       maxOpportunitiesPerRequest: 5,
       maxSiteAudits: 500,
       maxBotEventsPerMonth: 2_000_000,
@@ -547,7 +537,6 @@ export const PLANS: Record<PlanId, Plan> = {
       // explicit plan_overrides.relevanceMonthlyBudgetUsd wins.
       relevanceMonthlyBudgetUsd: 1.999,
       maxOpportunitiesPerMonth: -1,
-      maxFaqPagesPerMonth: -1,
       maxOpportunitiesPerRequest: 5,
       maxSiteAudits: -1,
       maxBotEventsPerMonth: 20_000_000,

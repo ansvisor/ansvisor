@@ -24,6 +24,16 @@ describe('sourcesOf', () => {
     ]);
   });
 
+  it('shows a Google volume only when the question holds every word of its search', () => {
+    const google = [
+      { query: 'descale coffee machine', volume: 400 },
+      { query: 'best coffee machine', volume: 9000 },
+    ];
+    expect(
+      sourcesOf(['C2', 'C1'], 'How do I descale the Brewline One coffee machine?', { google }),
+    ).toEqual([{ type: 'google', volume: 400, text: 'descale coffee machine' }]);
+  });
+
   it('drops a number that isn’t on the list, and a row with only the brand in common', () => {
     expect(
       sourcesOf(['A9', 'B0', 'nonsense', 'A2'], 'Is the Brewline descaled at home?', {
@@ -35,7 +45,7 @@ describe('sourcesOf', () => {
 });
 
 describe('keptQuestions', () => {
-  const q = (question, over = {}) => ({ question, search: '', from: [], answered: true, ...over });
+  const q = (question, over = {}) => ({ question, from: [], answered: true, ...over });
 
   it('drops repeats: its own, the page’s and another page’s', () => {
     const kept = keptQuestions(
@@ -56,15 +66,15 @@ describe('keptQuestions', () => {
     ]);
   });
 
-  it('says which ones need information, and measures only a search in the question’s words', () => {
+  it('says which ones need information', () => {
     const [clean, warranty] = keptQuestions({
       questions: [
-        q('How do I clean the Brewline One?', { search: 'clean brewline one', answered: false }),
-        q('Does it have a warranty?', { search: 'best espresso machine' }),
+        q('How do I clean the Brewline One?', { answered: false }),
+        q('Does it have a warranty?'),
       ],
     });
-    expect(clean).toMatchObject({ needs_info: true, keyword: 'clean brewline one' });
-    expect(warranty).toMatchObject({ needs_info: false, keyword: null });
+    expect(clean.needs_info).toBe(true);
+    expect(warranty.needs_info).toBe(false);
   });
 
   it('is empty for no answer', () => {
@@ -74,21 +84,15 @@ describe('keptQuestions', () => {
 
 describe('rankQuestions', () => {
   it('puts measured questions first and says the rest come from the page', () => {
-    const ranked = rankQuestions(
-      [
-        { question: 'page', keyword: 'none', sources: [] },
-        { question: 'asked', keyword: null, sources: [{ type: 'fanout', text: 'x', answers: 5 }] },
-        { question: 'searched', keyword: 'k', sources: [] },
-      ],
-      new Map([
-        ['k', 320],
-        ['none', 0],
-      ]),
-    );
+    const google = { type: 'google', volume: 320, text: 'k' };
+    const ranked = rankQuestions([
+      { question: 'page', sources: [] },
+      { question: 'asked', sources: [{ type: 'fanout', text: 'x', answers: 5 }] },
+      { question: 'searched', sources: [google] },
+    ]);
     expect(ranked.map((r) => r.question)).toEqual(['searched', 'asked', 'page']);
-    expect(ranked[0].sources).toEqual([{ type: 'google', volume: 320, text: 'k' }]);
+    expect(ranked[0].sources).toEqual([google]);
     expect(ranked[2].sources).toEqual([{ type: 'page' }]);
-    expect(ranked[0]).not.toHaveProperty('index');
   });
 });
 

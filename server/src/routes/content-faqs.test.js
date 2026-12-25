@@ -66,13 +66,25 @@ describe('content faqs routes', () => {
   it('starts a run and wakes the worker, for a writer only', async () => {
     const body = { brandId: BRAND, pages: [{ url: ONE }] };
     const res = await call('POST', '/sets', body);
-    expect(res).toEqual({ status: 200, body: { started: 1, busy: 0 } });
+    expect(res).toEqual({ status: 200, body: { started: 1, reopened: 0, busy: 0 } });
     expect(wake).toHaveBeenCalledTimes(1);
     expect((await call('GET', `/status?brandId=${BRAND}`)).body.counts).toEqual({ queued: 1 });
 
     assertWriter.mockRejectedValue(refused(403));
     expect((await call('POST', '/sets', body)).status).toBe(403);
     expect(wake).toHaveBeenCalledTimes(1);
+  });
+
+  it('discards a page’s questions, of a brand the person may change', async () => {
+    const id = '00000000-0000-4000-8000-0000000000e1';
+    box.rows('faq_sets').push({ id, brand_id: BRAND, page_id: 'pg', status: 'review' });
+    const path = `/sets/${id}/discard`;
+    assertWriter.mockRejectedValueOnce(refused(403));
+    expect((await call('POST', path, { brandId: BRAND })).status).toBe(403);
+    expect((await call('POST', path, { brandId: OTHER_BRAND })).status).toBe(409);
+    expect((await call('POST', path, { brandId: BRAND })).status).toBe(200);
+    expect(box.rows('faq_sets')[0].status).toBe('discarded');
+    expect((await call('POST', '/sets/nope/discard', { brandId: BRAND })).status).toBe(404);
   });
 
   it('takes 50 pages at most, on the brand’s own site', async () => {
