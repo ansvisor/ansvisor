@@ -30421,5 +30421,57 @@
       "completeAction": "Aksiyonlarınızı tamamlamak için üye olun",
       "assignAction": "Aksiyonları ekibinize atamak için üye olun"
     }
+  },
+  "publicTools": {
+    "ctaTitle": "Yapay zeka yanıtları markanızı nasıl anlatıyor?",
+    "ctaText": "ChatGPT, Gemini ve Google AI yanıtlarını Ansvisor ile takip edin.",
+    "seeDemo": "Demoyu gör"
+  },
+  "robotsTool": {
+    "title": "Yapay zeka botları için robots.txt oluşturucu",
+    "metaDescription": "Sitenizi hangi yapay zeka botlarının okuyabileceğini seçin, diğer kurallarınızı koruyun ve hazır robots.txt dosyasını kopyalayın. Ücretsiz, hesapsız, tarayıcınızda.",
+    "subtitle": "Sitenizi hangi yapay zeka botlarının okuyabileceğini seçin, hazır dosyayı kopyalayın. Hesap gerekmez.",
+    "private": "Yapıştırdığınız metin tarayıcınızdan çıkmaz.",
+    "bots": {
+      "title": "Hangi bot ne yapar?",
+      "bot": "Bot",
+      "company": "Şirket",
+      "does": "Ne yapar",
+      "follows": "robots.txt'ye uyar mı?",
+      "followsAnswer": {
+        "yes": "Evet",
+        "notAlways": "Her zaman değil",
+        "usuallyNot": "Genellikle hayır"
+      },
+      "what": {
+        "oai-searchbot": "ChatGPT'nin arama yanıtları için sayfa bulur.",
+        "claude-searchbot": "Claude'un arama yanıtları için sayfa bulur.",
+        "perplexitybot": "Perplexity yanıtlarında gösterilecek ve bağlantı verilecek sayfaları bulur.",
+        "duckassistbot": "DuckDuckGo'nun kaynak gösteren yapay zeka yanıtları için sayfa okur.",
+        "mistralai-index": "Mistral'ın asistanındaki arama için sayfa bulur.",
+        "chatgpt-user": "ChatGPT'deki bir soru gerektirdiğinde sayfayı açar.",
+        "claude-user": "Claude'daki bir soru gerektirdiğinde sayfayı açar.",
+        "perplexity-user": "Perplexity'deki bir soru gerektirdiğinde sayfayı açar.",
+        "mistralai-user": "Mistral'ın asistanındaki bir soru gerektirdiğinde sayfayı açar.",
+        "gptbot": "OpenAI'ın modellerini eğitmek için sayfa toplar.",
+        "claudebot": "Anthropic'in modellerini eğitmek için sayfa toplar.",
+        "google-extended": "Bot değildir: sayfalarınızın Gemini için kullanılıp kullanılamayacağını Google'a söyler. Google Arama'yı etkilemez."
+      }
+    },
+    "know": {
+      "title": "Bilmekte fayda var",
+      "place": {
+        "title": "Dosya nereye konur?",
+        "text": "Sitenizin en üst dizinine: example.com/robots.txt. Her alt alan adının kendi dosyası olur."
+      },
+      "firewall": {
+        "title": "Güvenlik duvarının kendi kuralları var",
+        "text": "robots.txt izin verse bile CDN'iniz veya güvenlik duvarınız botu geri çevirebilir."
+      },
+      "promise": {
+        "title": "İzin vermek garanti değildir",
+        "text": "İzin verilen bot sayfalarınızı okuyabilir. Yanıtta kullanıp kullanmamak yapay zekaya kalır."
+      }
+    }
   }
 }

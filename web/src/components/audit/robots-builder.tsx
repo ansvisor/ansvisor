@@ -21,20 +21,30 @@ import { cn } from '@/lib/utils';
 /** The order the bot types are shown in: the ones that cite pages first. */
 const TYPE_ORDER: BotType[] = ['search', 'user', 'training'];
 
+type AuditBots = { key: string; robots: BotAccessChoice }[];
+const NO_AUDIT: AuditBots = [];
+
 /**
  * The AI crawler robots.txt builder (#3479), under AI bot access: a box per
  * AI bot, grouped by type, and the robots.txt to paste, with Copy and
  * Download. It starts from what the audit saw in robots.txt, or from the
  * file the user pastes, whose other rules it keeps. Built in the browser;
  * nothing is fetched or saved.
+ *
+ * In the app it opens from its button. The public tool
+ * (/tools/robots-txt-builder, #3838) shows this same component always open,
+ * with no audit to start from.
  */
 export function RobotsBuilder({
-  auditBots,
+  auditBots = NO_AUDIT,
+  alwaysOpen = false,
 }: {
-  auditBots: { key: string; robots: BotAccessChoice }[];
+  auditBots?: AuditBots;
+  alwaysOpen?: boolean;
 }) {
   const t = useTranslations('audit.robotsBuilder');
-  const [open, setOpen] = useState(false);
+  const [opened, setOpen] = useState(false);
+  const open = alwaysOpen || opened;
   const [existing, setExisting] = useState('');
   const [picked, setPicked] = useState<Record<string, BotAccessChoice>>({});
 
@@ -73,22 +83,30 @@ export function RobotsBuilder({
 
   return (
     <div data-slot="robots-builder" className="space-y-2">
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        aria-expanded={open}
-        aria-controls="robots-builder-panel"
-        onClick={() => setOpen((v) => !v)}
-      >
-        {t('toggle')}
-        <ChevronDown
-          data-icon="inline-end"
-          className={cn('transition-transform', open && 'rotate-180')}
-        />
-      </Button>
+      {!alwaysOpen && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-expanded={open}
+          aria-controls="robots-builder-panel"
+          onClick={() => setOpen((v) => !v)}
+        >
+          {t('toggle')}
+          <ChevronDown
+            data-icon="inline-end"
+            className={cn('transition-transform', open && 'rotate-180')}
+          />
+        </Button>
+      )}
       {open && (
-        <div id="robots-builder-panel" className="space-y-3 rounded-md border bg-card p-3 text-xs">
+        <div
+          id="robots-builder-panel"
+          className={cn(
+            'space-y-3 border bg-card text-xs',
+            alwaysOpen ? 'rounded-xl p-4' : 'rounded-md p-3',
+          )}
+        >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <p className="max-w-prose">{t('intro')}</p>
             <Button type="button" variant="ghost" size="xs" onClick={blockTraining}>
