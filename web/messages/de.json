@@ -1,4 +1,25 @@
 {
+  "inviteNudge": {
+    "rivalTitle": "{rival} liegt bei {count, plural, one {# Prompt} other {# Prompts}} vor Ihnen",
+    "lostTitle": "Sie haben diese Woche {count, plural, one {# Prompt} other {# Prompts}} in KI-Antworten verloren",
+    "visitTitle": "{platform} hat einen Besucher auf Ihre Website gebracht",
+    "visitTitleUnnamed": "Ein KI-Assistent hat einen Besucher auf Ihre Website gebracht",
+    "share": "Teilen Sie das mit einem Teammitglied: Es sieht dieselben Ergebnisse und kann beim Handeln helfen.",
+    "email": "E-Mail des Teammitglieds",
+    "emailPlaceholder": "kollege@firma.de",
+    "emailRequired": "Geben Sie eine E-Mail-Adresse ein.",
+    "invite": "Einladen",
+    "asAnalyst": "Die Person tritt als Analyst bei. Die Rolle können Sie in den Einstellungen ändern.",
+    "notNow": "Nicht jetzt",
+    "never": "Nicht mehr anzeigen",
+    "sent": "Einladung gesendet",
+    "failed": "Die Einladung konnte nicht gesendet werden. Versuchen Sie es erneut.",
+    "noEmail": "Die E-Mail konnte nicht gesendet werden. Teilen Sie stattdessen diesen Link.",
+    "link": "Einladungslink",
+    "copy": "Link kopieren",
+    "linkCopied": "Link kopiert",
+    "done": "Fertig"
+  },
   "idleSignOut": {
     "title": "Sind Sie noch da?",
     "body": "Sie waren eine Weile inaktiv. Aus Sicherheitsgründen werden Sie in <time></time> abgemeldet.",

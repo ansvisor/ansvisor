@@ -69,6 +69,7 @@ import { BrandFreshnessProvider } from '@/components/providers/brand-freshness-p
 import { planEndOf } from '@/lib/billing/tracking-stopped';
 import { TrackingJobHandoff } from '@/components/layout/tracking-job-handoff';
 import { FirstRunReady } from '@/components/layout/first-run-ready';
+import { InviteNudge } from '@/components/team/invite-nudge';
 import { CatalogReadFinished } from '@/components/layout/catalog-read-finished';
 import { KeepCurrentTheme } from '@/components/theme/keep-current-theme';
 import { Ga4Events } from '@/components/analytics/ga4-events';
@@ -577,6 +578,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                   </main>
                                   <TrackingJobHandoff />
                                   <FirstRunReady />
+                                  {/* Share the first finding with a teammate (#3809). */}
+                                  <InviteNudge />
                                   {/* A catalog read this browser started, said when it's done. */}
                                   <CatalogReadFinished />
                                 </ChatPanelPage>

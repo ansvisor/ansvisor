@@ -1,4 +1,25 @@
 {
+  "inviteNudge": {
+    "rivalTitle": "{rival}이(가) {count}개 프롬프트에서 앞서 있습니다",
+    "lostTitle": "이번 주 AI 답변에서 {count}개 프롬프트를 잃었습니다",
+    "visitTitle": "{platform}에서 사이트로 방문자가 왔습니다",
+    "visitTitleUnnamed": "AI 어시스턴트에서 사이트로 방문자가 왔습니다",
+    "share": "팀원과 공유하세요. 같은 결과를 보고 대응을 도울 수 있습니다.",
+    "email": "팀원 이메일",
+    "emailPlaceholder": "teammate@company.com",
+    "emailRequired": "이메일 주소를 입력하세요.",
+    "invite": "초대",
+    "asAnalyst": "분석가로 참여합니다. 역할은 설정에서 바꿀 수 있습니다.",
+    "notNow": "나중에",
+    "never": "다시 보지 않기",
+    "sent": "초대를 보냈습니다",
+    "failed": "초대를 보내지 못했습니다. 다시 시도하세요.",
+    "noEmail": "이메일을 보내지 못했습니다. 대신 이 링크를 공유하세요.",
+    "link": "초대 링크",
+    "copy": "링크 복사",
+    "linkCopied": "링크를 복사했습니다",
+    "done": "완료"
+  },
   "idleSignOut": {
     "title": "아직 계신가요?",
     "body": "한동안 활동이 없었습니다. 워크스페이스 보안을 위해 <time></time> 후 로그아웃됩니다.",

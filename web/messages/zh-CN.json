@@ -1,4 +1,25 @@
 {
+  "inviteNudge": {
+    "rivalTitle": "{rival} 在 {count} 个提示词上领先于你",
+    "lostTitle": "本周你在 AI 回答中失去了 {count} 个提示词",
+    "visitTitle": "{platform} 为你的网站带来了一位访客",
+    "visitTitleUnnamed": "一个 AI 助手为你的网站带来了一位访客",
+    "share": "与同事分享：他们会看到相同的结果，并能帮你采取行动。",
+    "email": "同事的邮箱",
+    "emailPlaceholder": "teammate@company.com",
+    "emailRequired": "请输入邮箱地址。",
+    "invite": "邀请",
+    "asAnalyst": "对方将以分析师身份加入。你可以在设置中更改角色。",
+    "notNow": "以后再说",
+    "never": "不再显示",
+    "sent": "邀请已发送",
+    "failed": "邀请发送失败，请重试。",
+    "noEmail": "无法发送邮件。请改为分享此链接。",
+    "link": "邀请链接",
+    "copy": "复制链接",
+    "linkCopied": "链接已复制",
+    "done": "完成"
+  },
   "idleSignOut": {
     "title": "你还在吗？",
     "body": "你已有一段时间没有操作。为了工作区的安全，将在 <time></time> 后退出登录。",
