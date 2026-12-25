@@ -271,7 +271,6 @@ export function PagesStep({ brandId, canManage, go, onChange }: StepProps) {
           <p className="min-w-0 flex-1 basis-60 text-sm">
             <b className="font-semibold">{t('pages.picked', { count: picked.size })}</b>{' '}
             <span className="text-muted-foreground">
-              ·{' '}
               {picked.size >= MAX_FAQ_PAGES
                 ? t('pages.most', { max: MAX_FAQ_PAGES })
                 : t('pages.each', { chosen: FAQ_CHOSEN, spares: FAQ_SPARES })}

@@ -17904,7 +17904,7 @@
       },
       "questions": {
         "empty": "Aucune question en attente d'approbation. Choisissez des pages pour en obtenir.",
-        "count": "{chosen, plural, one {# question} other {# questions}} · {spares} de réserve",
+        "count": "{chosen, plural, one {# question} other {# questions}}\u00a0· {spares} de réserve",
         "forPage": "Ces questions concernent",
         "approve": "Approuver",
         "preparing": "Préparation des questions de cette page",
@@ -17933,7 +17933,7 @@
         "downloadOnly": "Votre site n'accepte pas les brouillons d'Ansvisor. Téléchargez les réponses et ajoutez-les à vos pages.",
         "sendAll": "Tout envoyer",
         "sendFailed": "Non envoyé",
-        "count": "{ready, plural, one {# réponse} other {# réponses}} · {needed, plural, =0 {prêt} one {# information requise} other {# informations requises}}",
+        "count": "{ready, plural, one {# réponse} other {# réponses}}\u00a0· {needed, plural, =0 {prêt} one {# information requise} other {# informations requises}}",
         "forPage": "Ces réponses concernent",
         "send": "Envoyer",
         "canDownload": "Vous pouvez tout de même télécharger les réponses.",

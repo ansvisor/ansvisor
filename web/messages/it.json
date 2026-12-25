@@ -17900,7 +17900,7 @@
       },
       "questions": {
         "empty": "Nessuna domanda in attesa di approvazione. Scegli delle pagine per averne.",
-        "count": "{chosen, plural, one {# domanda} other {# domande}} · {spares} di riserva",
+        "count": "{chosen, plural, one {# domanda} other {# domande}}\u00a0· {spares} di riserva",
         "forPage": "Queste domande sono per",
         "approve": "Approva",
         "preparing": "Preparazione delle domande di questa pagina",
@@ -17929,7 +17929,7 @@
         "downloadOnly": "Il tuo sito non accetta bozze da Ansvisor. Scarica le risposte e aggiungile alle tue pagine.",
         "sendAll": "Invia tutto",
         "sendFailed": "Non inviato",
-        "count": "{ready, plural, one {# risposta} other {# risposte}} · {needed, plural, =0 {pronto} one {# informazione richiesta} other {# informazioni richieste}}",
+        "count": "{ready, plural, one {# risposta} other {# risposte}}\u00a0· {needed, plural, =0 {pronto} one {# informazione richiesta} other {# informazioni richieste}}",
         "forPage": "Queste risposte sono per",
         "send": "Invia",
         "canDownload": "Puoi comunque scaricare le risposte.",

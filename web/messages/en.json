@@ -16905,7 +16905,7 @@
       },
       "questions": {
         "empty": "No questions waiting for approval. Pick pages to get some.",
-        "count": "{chosen, plural, one {# question} other {# questions}} · {spares, plural, one {# spare} other {# spares}}",
+        "count": "{chosen, plural, one {# question} other {# questions}}\u00a0· {spares, plural, one {# spare} other {# spares}}",
         "forPage": "These questions are for",
         "approve": "Approve",
         "preparing": "Preparing this page's questions",
@@ -16934,7 +16934,7 @@
         "downloadOnly": "Your site doesn't take drafts from Ansvisor. Download the answers and add them to your pages.",
         "sendAll": "Send all",
         "sendFailed": "Not sent",
-        "count": "{ready, plural, one {# answer} other {# answers}} · {needed, plural, =0 {ready} one {# needs information} other {# need information}}",
+        "count": "{ready, plural, one {# answer} other {# answers}}\u00a0· {needed, plural, =0 {ready} one {# needs information} other {# need information}}",
         "forPage": "These answers are for",
         "send": "Send",
         "canDownload": "You can still download the answers.",

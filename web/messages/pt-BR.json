@@ -17902,7 +17902,7 @@
       },
       "questions": {
         "empty": "Nenhuma pergunta aguardando aprovação. Escolha páginas para receber algumas.",
-        "count": "{chosen, plural, one {# pergunta} other {# perguntas}} · {spares} de reserva",
+        "count": "{chosen, plural, one {# pergunta} other {# perguntas}}\u00a0· {spares} de reserva",
         "forPage": "Estas perguntas são para",
         "approve": "Aprovar",
         "preparing": "Preparando as perguntas desta página",
@@ -17931,7 +17931,7 @@
         "downloadOnly": "Seu site não aceita rascunhos do Ansvisor. Baixe as respostas e adicione-as às suas páginas.",
         "sendAll": "Enviar tudo",
         "sendFailed": "Não enviado",
-        "count": "{ready, plural, one {# resposta} other {# respostas}} · {needed, plural, =0 {pronto} one {# precisa de informação} other {# precisam de informação}}",
+        "count": "{ready, plural, one {# resposta} other {# respostas}}\u00a0· {needed, plural, =0 {pronto} one {# precisa de informação} other {# precisam de informação}}",
         "forPage": "Estas respostas são para",
         "send": "Enviar",
         "canDownload": "Você ainda pode baixar as respostas.",

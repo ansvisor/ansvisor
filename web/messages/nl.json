@@ -17900,7 +17900,7 @@
       },
       "questions": {
         "empty": "Geen vragen die op goedkeuring wachten. Kies pagina's om vragen te krijgen.",
-        "count": "{chosen, plural, one {# vraag} other {# vragen}} · {spares, plural, one {# reservevraag} other {# reservevragen}}",
+        "count": "{chosen, plural, one {# vraag} other {# vragen}}\u00a0· {spares, plural, one {# reservevraag} other {# reservevragen}}",
         "forPage": "Deze vragen zijn voor",
         "approve": "Goedkeuren",
         "preparing": "De vragen voor deze pagina worden voorbereid",
@@ -17929,7 +17929,7 @@
         "downloadOnly": "Uw site neemt geen concepten van Ansvisor aan. Download de antwoorden en voeg ze toe aan uw pagina's.",
         "sendAll": "Alles verzenden",
         "sendFailed": "Niet verzonden",
-        "count": "{ready, plural, one {# antwoord} other {# antwoorden}} · {needed, plural, =0 {klaar} one {# heeft informatie nodig} other {# hebben informatie nodig}}",
+        "count": "{ready, plural, one {# antwoord} other {# antwoorden}}\u00a0· {needed, plural, =0 {klaar} one {# heeft informatie nodig} other {# hebben informatie nodig}}",
         "forPage": "Deze antwoorden zijn voor",
         "send": "Verzenden",
         "canDownload": "U kunt de antwoorden nog steeds downloaden.",

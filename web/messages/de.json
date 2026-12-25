@@ -17904,7 +17904,7 @@
       },
       "questions": {
         "empty": "Keine Fragen warten auf Freigabe. Wählen Sie Seiten aus, um welche zu erhalten.",
-        "count": "{chosen, plural, one {# Frage} other {# Fragen}} · {spares, plural, one {# Ersatzfrage} other {# Ersatzfragen}}",
+        "count": "{chosen, plural, one {# Frage} other {# Fragen}}\u00a0· {spares, plural, one {# Ersatzfrage} other {# Ersatzfragen}}",
         "forPage": "Diese Fragen sind für",
         "approve": "Freigeben",
         "preparing": "Die Fragen für diese Seite werden vorbereitet",
@@ -17933,7 +17933,7 @@
         "downloadOnly": "Ihre Website nimmt keine Entwürfe von Ansvisor an. Laden Sie die Antworten herunter und fügen Sie sie Ihren Seiten hinzu.",
         "sendAll": "Alle senden",
         "sendFailed": "Nicht gesendet",
-        "count": "{ready, plural, one {# Antwort} other {# Antworten}} · {needed, plural, =0 {fertig} one {# braucht Angaben} other {# brauchen Angaben}}",
+        "count": "{ready, plural, one {# Antwort} other {# Antworten}}\u00a0· {needed, plural, =0 {fertig} one {# braucht Angaben} other {# brauchen Angaben}}",
         "forPage": "Diese Antworten sind für",
         "send": "Senden",
         "canDownload": "Sie können die Antworten trotzdem herunterladen.",

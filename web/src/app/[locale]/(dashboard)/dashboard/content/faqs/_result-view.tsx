@@ -195,7 +195,7 @@ export function ResultView({
             {t('result.title')}{' '}
             {data && (
               <span className="font-normal text-muted-foreground">
-                · {t('result.window', { days: data.days })}
+                {t('result.window', { days: data.days })}
               </span>
             )}{' '}
             <InfoTip label={t('result.title')} text={t('result.note')} />

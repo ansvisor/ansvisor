@@ -107,7 +107,7 @@ export function SourceChips({ sources }: { sources: FaqSource[] }) {
             <Icon aria-hidden className="size-3 shrink-0" />
             {t(source.type)}
             {source.type === 'google' && source.volume
-              ? ` · ${t('volume', { volume: format.number(source.volume) })}`
+              ? `\u00a0· ${t('volume', { volume: format.number(source.volume) })}`
               : ''}
           </span>
         );
@@ -254,7 +254,7 @@ export function ContentUse({ allowance, pages }: { allowance: FaqAllowance; page
       {uses}
       {short &&
         allowance.renews &&
-        ` · ${tUsage('resets', {
+        `\u00a0· ${tUsage('resets', {
           date: format.dateTime(new Date(allowance.renews), {
             month: 'short',
             day: 'numeric',

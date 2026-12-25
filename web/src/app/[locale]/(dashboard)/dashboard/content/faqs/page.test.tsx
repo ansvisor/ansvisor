@@ -189,7 +189,9 @@ describe('Content › FAQs', () => {
     remaining = 0;
     await open('?step=questions');
     remaining = 16;
-    expect(container.textContent).toContain('0 content pieces left this month · Resets Jan 14');
+    expect(container.textContent).toContain(
+      '0 content pieces left this month\u00a0· Resets Jan 14',
+    );
   });
 
   it('puts a page’s questions aside', async () => {
