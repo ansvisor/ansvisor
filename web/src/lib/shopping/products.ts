@@ -73,7 +73,11 @@ export function listedColors(value: unknown): string[] {
   return colors;
 }
 
-/** The checks behind a product's readiness, and what each is worth. */
+/**
+ * The checks behind a product's readiness, and what each is worth. The
+ * Shopify admin's readiness block scores them the same way, on the server
+ * (server/src/lib/shopify/readiness.js): keep the two the same.
+ */
 export const READINESS_CHECKS = {
   gtin: 20,
   image: 15,
