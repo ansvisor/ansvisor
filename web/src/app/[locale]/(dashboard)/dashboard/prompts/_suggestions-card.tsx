@@ -153,6 +153,8 @@ import { GenerateByTopic } from './_topic-prompts';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
 import { KeywordImportReview } from './_keyword-import-review';
 import { SuggestionText } from './_suggestion-text';
+import { LockedAddIcon, LockedSuggestions } from './_locked-preview';
+import type { LockedPreview } from '@/lib/prompts/locked-preview';
 import { useAllowedEngines } from './_prompt-defaults';
 import { PlatformChips } from '@/components/prompts/platform-chips';
 import { usePlatformConfirm } from '@/components/prompts/platform-confirm';
@@ -490,6 +492,11 @@ interface Props {
   sourceStates: SuggestionSourceStates | null;
   /** Where to go for more prompts (upgrade or contact us), shown in the prompt limit note. */
   limitActions?: React.ReactNode;
+  /**
+   * The locked preview's one Upgrade (#3810), given the label to show; null
+   * where there is nowhere to go (self-hosted).
+   */
+  upgradeAction?: (label: string) => React.ReactNode;
   /** The open suggestions, counted once read and after each change: the count beside the page's Suggestions tab. */
   onCountChange?: (count: number) => void;
   /** Set to read the list's export (Export CSV), with its filters, while the list is open. */
@@ -555,6 +562,7 @@ type KeptSuggestions = {
   suggestions: PromptSuggestion[];
   everGenerated: boolean;
   businessHub: boolean;
+  lockedPreview?: LockedPreview | null;
 };
 
 export function SuggestionsCard({
@@ -563,6 +571,7 @@ export function SuggestionsCard({
   onAddTopic,
   sourceStates,
   limitActions,
+  upgradeAction,
   onCountChange,
   exportRef,
 }: Props) {
@@ -642,6 +651,12 @@ export function SuggestionsCard({
   const [stageFilter, setStageFilter] = useState<FunnelStage | 'all'>('all');
   // ChatGPT Business Hub's topics (BUSINESS_HUB_ENABLED, read with the list).
   const [businessHub, setBusinessHub] = useState(keptAtOpen?.businessHub ?? false);
+  // At the plan's prompt limit (#3810): rows past the first few come locked
+  // from the server, and this is the card over them; null otherwise.
+  const [lockedPreview, setLockedPreview] = useState<LockedPreview | null>(
+    keptAtOpen?.lockedPreview ?? null,
+  );
+  const tLocked = useTranslations('prompts.suggestions.locked');
   const [hubOpen, setHubOpen] = useState(false);
   // Generate by topic's picker (moved from the brand's Manage prompts page).
   const [byTopicOpen, setByTopicOpen] = useState(false);
@@ -735,6 +750,7 @@ export function SuggestionsCard({
       const read = await readWithOneRetry(() => getPromptSuggestions(brandId));
       if (read.ok) {
         setSuggestions(read.suggestions);
+        setLockedPreview(read.lockedPreview ?? null);
         setEverGenerated(read.everGenerated !== false);
         setBusinessHub(read.businessHub === true);
         setLoaded(true);
@@ -756,9 +772,10 @@ export function SuggestionsCard({
         suggestions,
         everGenerated,
         businessHub,
+        lockedPreview,
       });
     }
-  }, [brandId, loaded, suggestions, everGenerated, businessHub]);
+  }, [brandId, loaded, suggestions, everGenerated, businessHub, lockedPreview]);
 
   useEffect(() => {
     // Opening the page again: the last list shows at once and is read anew.
@@ -767,6 +784,7 @@ export function SuggestionsCard({
     setSuggestions(kept?.suggestions ?? []);
     setEverGenerated(kept?.everGenerated ?? true);
     setBusinessHub(kept?.businessHub ?? false);
+    setLockedPreview(kept?.lockedPreview ?? null);
     if (kept) void load({ quiet: true });
     listFor.current = brandId;
     firstListAsked.current = false;
@@ -859,6 +877,7 @@ export function SuggestionsCard({
       const added = fresh.suggestions.filter((s) => !before.has(s.id)).length;
       const earlier = fresh.suggestions.length - added;
       setSuggestions(fresh.suggestions);
+      setLockedPreview(fresh.lockedPreview ?? null);
       // The sources' counts change with every list: read again at the next open.
       countsRead.current = null;
       if (!first && stage) writeLastSuggestionStage(brandId, stage);
@@ -920,6 +939,7 @@ export function SuggestionsCard({
       );
       if (!result.ok || !result.refreshed) return;
       const added = result.suggestions.filter((s) => !before.has(s.id)).length;
+      setLockedPreview(result.lockedPreview ?? null);
       setSuggestions((prev) => {
         const still = new Set(prev.map((s) => s.id));
         return result.suggestions.filter((s) => !before.has(s.id) || still.has(s.id));
@@ -948,15 +968,31 @@ export function SuggestionsCard({
 
   const visible = useMemo(
     () =>
-      suggestions.filter((s) =>
-        matchesSuggestionFilters(
-          s,
-          { source: sourceFilter, stage: stageFilter, search },
-          editedTexts[s.id],
-        ),
+      suggestions.filter(
+        (s) =>
+          !s.locked &&
+          matchesSuggestionFilters(
+            s,
+            { source: sourceFilter, stage: stageFilter, search },
+            editedTexts[s.id],
+          ),
       ),
     [suggestions, sourceFilter, stageFilter, search, editedTexts],
   );
+  // The rows locked at the plan's limit (#3810) that the source and stage
+  // filters keep. Their text is a placeholder, so a search leaves them out.
+  const lockedRows = useMemo(
+    () =>
+      lockedPreview && !search.trim()
+        ? suggestions.filter(
+            (s) =>
+              s.locked &&
+              matchesSuggestionFilters(s, { source: sourceFilter, stage: stageFilter, search: '' }),
+          )
+        : [],
+    [lockedPreview, suggestions, sourceFilter, stageFilter, search],
+  );
+  const upgradeButton = upgradeAction?.(tLocked('upgrade')) ?? null;
 
   // Each list's first row in the shown list, once it holds more than one.
   const batchAt = useMemo(
@@ -1238,6 +1274,18 @@ export function SuggestionsCard({
               )}
             </div>
             <p className="text-xs text-muted-foreground">{t('description')}</p>
+            {lockedPreview && (
+              // The limit said before anything is clicked (#3810).
+              <p className="text-xs" data-slot="suggestions-plan-full">
+                <span className="text-muted-foreground">
+                  {tLocked('tracked', { max: lockedPreview.maxPrompts })}
+                </span>
+                {' · '}
+                <span className="font-medium text-amber-700 dark:text-amber-300">
+                  {tLocked('noneLeft')}
+                </span>
+              </p>
+            )}
           </div>
           {loaded && suggestions.length > 0 && (
             // A small search button that opens the field (owner, 22 Dec 2026).
@@ -1646,7 +1694,7 @@ export function SuggestionsCard({
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {canManage && (
+                {canManage && !lockedPreview && (
                   <Button
                     onClick={guard(() => askToTrack(visible.map((s) => s.id)), {
                       action: tActions('addPrompts'),
@@ -1963,7 +2011,7 @@ export function SuggestionsCard({
               <span />
             </div>
 
-            {visible.length === 0 ? (
+            {visible.length === 0 && lockedRows.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">{t('noMatch')}</p>
             ) : (
               <ul className="space-y-2">
@@ -2160,25 +2208,29 @@ export function SuggestionsCard({
                         />
 
                         <div className="col-start-3 row-start-1 flex items-center justify-end gap-1 @3xl:col-start-4">
-                          {canManage && (
-                            <Button
-                              size="icon"
-                              variant="outline"
-                              className="h-8 w-8"
-                              onClick={guard(() => handleAccept(s), {
-                                action: tActions('addPrompts'),
-                              })}
-                              disabled={busy}
-                              // A full plan: said before the click that it's saved waiting.
-                              title={room.left === 0 ? tRoom('savedWaiting') : t('addOne')}
-                              aria-label={t('addOne')}
-                            >
-                              {busy ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              ) : (
-                                <Plus className="h-3.5 w-3.5" />
-                              )}
-                            </Button>
+                          {canManage && lockedPreview ? (
+                            <LockedAddIcon maxPrompts={lockedPreview.maxPrompts} />
+                          ) : (
+                            canManage && (
+                              <Button
+                                size="icon"
+                                variant="outline"
+                                className="h-8 w-8"
+                                onClick={guard(() => handleAccept(s), {
+                                  action: tActions('addPrompts'),
+                                })}
+                                disabled={busy}
+                                // A full plan: said before the click that it's saved waiting.
+                                title={room.left === 0 ? tRoom('savedWaiting') : t('addOne')}
+                                aria-label={t('addOne')}
+                              >
+                                {busy ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <Plus className="h-3.5 w-3.5" />
+                                )}
+                              </Button>
+                            )
                           )}
                           {canDismiss && (
                             <Button
@@ -2201,6 +2253,15 @@ export function SuggestionsCard({
                   );
                 })}
               </ul>
+            )}
+            {lockedPreview && lockedRows.length > 0 && (
+              <LockedSuggestions
+                brandId={brandId}
+                rows={lockedRows}
+                from={visible.length + 1}
+                preview={lockedPreview}
+                upgrade={upgradeButton}
+              />
             )}
           </div>
         )}
