@@ -21,6 +21,14 @@ behaves like an AEO analyst who's been on your account for six months.
 | [`ansvisor-aeo-coach`](./ansvisor-aeo-coach) | **MCP (preferred)** | Brand snapshots, visibility deep-dives, competitor watch, citation sources, prompt coverage and prompt suggestions, Action Center (what to do next, did it work, sending Improve suggestions), mentions and sentiment (how AI talks about the brand, why sentiment moved, what AI associates it with), Content Editor drafts (sources, suggestions for review, Mark ready, what the live page earns), saved reports. The MCP server also ships three ready-made prompts it follows (weekly visibility review, competitor check, content gaps). Use this when your client (Claude Desktop, Claude Code, Cursor, Zed) is connected to the Ansvisor MCP server. |
 | [`ansvisor-aeo-coach-standalone`](./ansvisor-aeo-coach-standalone) | **REST (fallback)** | Same skill, no MCP needed. Use this when you're on claude.ai web without a Connector, or any surface where setting up MCP isn't an option. |
 
+### For coding agents
+
+Instructions for the agent that builds your site. No Ansvisor account, API key or MCP needed.
+
+| Skill | Works in | What it's for |
+| --- | --- | --- |
+| [`ai-search-ready-site`](./ai-search-ready-site) | Cursor, Claude Code, Codex, GitHub Copilot, Windsurf | Makes a website ready for AI search while it is being built: text in the HTML, titles, structured data, sitemap, robots.txt, clear pricing and an FAQ. Part of the [AI search kit](../docs/guides/ai-search-kit/overview.mdx), and written by its generator (`node builder-kit/generate.mjs`): change it in [`builder-kit/`](../builder-kit). |
+
 ## Ansvisor skills (Chat)
 
 Chat in Ansvisor uses the thirty-three skills below. Each is one `SKILL.md` in
@@ -127,7 +135,7 @@ fetches numbers — typed tool calls vs. inline Python HTTP requests.
 
 ## Prerequisites
 
-You need an **Ansvisor API key** in either flavour:
+You need an **Ansvisor API key** in either flavour of the AEO coach:
 
 1. Open your Ansvisor dashboard → **Settings → MCP & API Keys**
 2. Click **New key**, give it a memorable name (e.g. _Claude — laptop_)
@@ -191,7 +199,8 @@ you ask for that specific change.
 
 ## Contributing
 
-Every folder under `skills/` other than the two AEO coach flavours is one of
+Every folder under `skills/` other than the two AEO coach flavours and
+`ai-search-ready-site` is one of
 Chat's Ansvisor skills or shortcut playbooks, and CI checks it as one. So
 there are two kinds of contribution:
 

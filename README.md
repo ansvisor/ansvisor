@@ -150,6 +150,8 @@ claude mcp add --transport http ansvisor https://app.ansvisor.com/api/mcp
 
 See the [MCP server guide](https://docs.ansvisor.com/guides/mcp-server) for ChatGPT, Cursor and other clients, and [`skills/`](./skills) for ready-made agent skills.
 
+Building a site with Lovable, v0, Bolt, Cursor or Webflow? The free [AI search kit](https://docs.ansvisor.com/guides/ai-search-kit/overview) makes it ready for AI search from the start.
+
 ## Open-source alternative to Profound, Peec AI and Otterly
 
 |                                  |       **Ansvisor**        |               Profound               |      Peec AI       |      Otterly      |
