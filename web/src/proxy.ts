@@ -22,6 +22,13 @@ import {
 
 const intlMiddleware = createMiddleware(routing);
 
+/**
+ * The share image the pages' `og:image` names (app/opengraph-image.tsx). It
+ * sits outside [locale] and its address has no dot for the matcher to skip,
+ * so the locale rewrite would send it to a page that doesn't exist.
+ */
+const SHARE_IMAGE_PATH = '/opengraph-image';
+
 const protectedPathnames = ['/dashboard'];
 const authPathnames = ['/sign-in', '/sign-up'];
 
@@ -164,6 +171,12 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname === '/api' || pathname.startsWith('/api/')) return proxyApi(request);
+
+  // The same picture for everyone, read only: this exact address and nothing
+  // under or beside it goes on without the checks below.
+  if (pathname === SHARE_IMAGE_PATH && (request.method === 'GET' || request.method === 'HEAD')) {
+    return NextResponse.next();
+  }
 
   const pathnameWithoutLocale = pathname.replace(/^\/(en)/, '') || '/';
 

@@ -1,5 +1,8 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
+import { siteConfig } from '@/config/site';
 
 /**
  * A signed-out visitor of a dashboard page goes to sign-in with the page as
@@ -84,6 +87,67 @@ describe('the public demo (#3839)', () => {
       expect(res.status, path).toBe(307);
       expect(new URL(res.headers.get('location')!).pathname, path).toBe('/sign-in');
     }
+  });
+});
+
+/**
+ * The picture a shared link shows: app/opengraph-image.tsx, outside [locale].
+ * The locale routing would rewrite it to a page that doesn't exist (a 404).
+ */
+describe('the share image', () => {
+  const image = 'https://app.example.com/opengraph-image';
+  const passesUntouched = async (request: NextRequest) => {
+    seen.headers = null;
+    const res = await proxy(request);
+    return res.headers.get('x-middleware-next') === '1' && seen.headers === null;
+  };
+  afterEach(() => {
+    session.user = null;
+    ip.allowed = true;
+    ip.refusals = [];
+  });
+
+  it('is at the address the site config names', () => {
+    expect(new URL(siteConfig.ogImage).pathname).toBe('/opengraph-image');
+    expect(existsSync(path.join(__dirname, 'app/opengraph-image.tsx'))).toBe(true);
+  });
+
+  it('skips the locale routing, with the hash the pages name too, signed in or out', async () => {
+    for (const url of [image, `${image}?67a94f60810e3df0`]) {
+      expect(await passesUntouched(new NextRequest(url)), url).toBe(true);
+      expect(await passesUntouched(new NextRequest(url, { method: 'HEAD' })), url).toBe(true);
+    }
+    session.user = { id: 'user-1', factors: [{ factor_type: 'totp', status: 'verified' }] };
+    ip.allowed = false;
+    expect(await passesUntouched(new NextRequest(image))).toBe(true);
+  });
+
+  it('lets no other address skip the checks', async () => {
+    for (const other of [
+      '/opengraph-image/',
+      '/opengraph-image/dashboard',
+      '/opengraph-image-2',
+      '/en/opengraph-image',
+      '/demo',
+    ]) {
+      const request = new NextRequest(`https://app.example.com${other}`);
+      expect(await passesUntouched(request), other).toBe(false);
+    }
+    for (const page of ['/dashboard', '/dashboard/opengraph-image', '/en/dashboard']) {
+      const res = await proxy(new NextRequest(`https://app.example.com${page}`));
+      expect(res.status, page).toBe(307);
+      expect(new URL(res.headers.get('location')!).pathname, page).toBe('/sign-in');
+    }
+  });
+
+  it('is read only: a server action sent to it meets two-factor and the IP allowlist', async () => {
+    const action = () =>
+      new NextRequest(image, { method: 'POST', headers: { 'next-action': 'abc' } });
+    session.user = { id: 'user-1', factors: [{ factor_type: 'totp', status: 'verified' }] };
+    expect((await proxy(action())).status).toBe(401);
+    session.user = { id: 'user-2' };
+    ip.allowed = false;
+    expect((await proxy(action())).status).toBe(403);
   });
 });
 
