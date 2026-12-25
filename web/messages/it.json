@@ -30524,5 +30524,173 @@
         "text": "Un bot consentito può leggere le tue pagine. Se una risposta dell’IA le usa, lo decide l’IA."
       }
     }
+  },
+  "feedChecker": {
+    "title": "Il tuo feed prodotti è pronto per lo shopping con l'IA?",
+    "metaDescription": "Confronta il tuo feed prodotti con ciò che chiede lo shopping di ChatGPT: campi obbligatori, paesi, prezzi e link. Gratis, senza account, e il file resta sul tuo computer.",
+    "subtitle": "Trascina il file e scopri cosa manca di ciò che chiede ChatGPT. Gratis, senza account.",
+    "private": "Il tuo file non lascia mai il tuo computer. Il controllo avviene nel browser.",
+    "drop": {
+      "title": "Trascina qui il file del feed",
+      "formats": "CSV, TSV, XML di Google o JSONL",
+      "choose": "Scegli file",
+      "sample": "Prova un esempio"
+    },
+    "what": {
+      "title": "Cosa viene controllato",
+      "required": {
+        "title": "Campi obbligatori",
+        "text": "Nome, descrizione, marca, venditore, immagine, prezzo, disponibilità e indirizzo."
+      },
+      "countries": {
+        "title": "Paesi e valuta",
+        "text": "Codici paese mancanti o errati e una valuta non usata nel paese."
+      },
+      "ids": {
+        "title": "ID e link",
+        "text": "ID prodotto ripetuti e indirizzi non validi."
+      }
+    },
+    "schema": "Controllato in base allo <link>schema dei feed prodotti di OpenAI</link>, confrontato l'ultima volta il {date}. Questa pagina non è di OpenAI.",
+    "reading": {
+      "title": "Lettura di <file>{name}</file>",
+      "label": "Parte del file letta",
+      "stop": "Interrompi"
+    },
+    "read": "{count, plural, one {# prodotto letto} other {# prodotti letti}}",
+    "products": "{count, plural, one {# prodotto} other {# prodotti}}",
+    "more": "e {count, plural, one {# altro prodotto} other {altri # prodotti}}",
+    "another": "Altro file",
+    "download": "Scarica",
+    "examples": "Esempi",
+    "notGiven": "non indicato",
+    "allGood": "Ogni prodotto ha ciò che lo schema di OpenAI richiede, nella forma richiesta.",
+    "listed": "Il file scaricato elenca {count, plural, one {il primo # prodotto} other {i primi # prodotti}} di ogni problema.",
+    "cta": {
+      "title": "Fai controllare il tuo feed ogni giorno",
+      "text": "Scopri anche quali tuoi prodotti consiglia l'IA e dove sceglie quelli di un concorrente."
+    },
+    "first": {
+      "missing": "Per prima cosa aggiungi <code>{field}</code>",
+      "rename": "Per prima cosa rinomina le colonne",
+      "format": "Per prima cosa salvalo in un formato accettato da OpenAI",
+      "products": "Alcuni prodotti vanno corretti",
+      "check": "Controlla alcune valute",
+      "ok": "Niente da correggere"
+    },
+    "counts": {
+      "file": "{count, plural, one {correzione per tutto il file} other {correzioni per tutto il file}}",
+      "products": "{count, plural, one {prodotto con dati mancanti o errati} other {prodotti con dati mancanti o errati}}",
+      "check": "{count, plural, one {prodotto con valuta da controllare} other {prodotti con valuta da controllare}}"
+    },
+    "scope": {
+      "file": "Tutto il file",
+      "products": "Alcuni prodotti",
+      "check": "Da controllare, potrebbe andare bene"
+    },
+    "row": {
+      "csv": "Riga {row}",
+      "jsonl": "Riga {row}",
+      "xml": "Articolo {row}"
+    },
+    "list": {
+      "row": "Riga",
+      "id": "ID",
+      "title": "Prodotto",
+      "problem": "Problema",
+      "found": "Nel tuo file",
+      "right": "Corretto"
+    },
+    "problems": {
+      "missing": {
+        "title": "Manca <code>{field}</code>"
+      },
+      "rename": {
+        "title": "{count, plural, one {# campo ha un altro nome per OpenAI} other {# campi hanno un altro nome per OpenAI}}",
+        "fix": "Li abbiamo letti comunque. Rinominali per OpenAI."
+      },
+      "format": {
+        "title": "XML non è tra i formati indicati dallo schema di OpenAI",
+        "fix": "Salva il feed come CSV, TSV o JSONL per OpenAI. Lo abbiamo controllato comunque."
+      },
+      "unreadable": {
+        "title": "Riga illeggibile",
+        "fix": "Ogni riga deve essere un prodotto in JSON valido."
+      },
+      "repeatedId": {
+        "title": "ID usato più di una volta",
+        "fix": "Assegna a ogni prodotto e a ogni variante un ID proprio."
+      },
+      "address": {
+        "title": "Indirizzo non valido in <code>{field}</code>",
+        "fix": "Scrivi l'indirizzo completo, che inizi con <code>https://</code>."
+      },
+      "noCurrency": {
+        "title": "Prezzo senza valuta",
+        "fix": "Aggiungi il codice della valuta, ad esempio <code>18.90 USD</code>."
+      },
+      "price": {
+        "title": "Prezzo scritto in altro modo",
+        "fix": "Scrivilo come <code>1299.00 USD</code>: maggiore di zero, punto per i decimali, nessun separatore delle migliaia."
+      },
+      "availability": {
+        "title": "Stato di disponibilità sconosciuto",
+        "fix": "Usa uno di questi valori: <code>in_stock</code>, <code>out_of_stock</code>, <code>pre_order</code>, <code>backorder</code>, <code>unknown</code>."
+      },
+      "country": {
+        "title": "Codice paese errato",
+        "fix": "Usa il codice di due lettere maiuscole. Quello corretto è accanto, quando possiamo stabilirlo."
+      },
+      "currency": {
+        "title": "La valuta non corrisponde al paese",
+        "fix": "Alcuni negozi vendono in un'altra valuta."
+      }
+    },
+    "fields": {
+      "item_id": "Un ID proprio per ogni prodotto.",
+      "title": "Il nome del prodotto.",
+      "url": "L'indirizzo della pagina del prodotto.",
+      "price": "Il prezzo con la valuta, ad esempio <code>18.90 USD</code>.",
+      "availability": "Uno di questi valori: <code>in_stock</code>, <code>out_of_stock</code>, <code>pre_order</code>, <code>backorder</code>, <code>unknown</code>.",
+      "image_url": "L'indirizzo dell'immagine principale del prodotto.",
+      "description": "Un testo semplice che dica cos'è il prodotto nella prima frase.",
+      "brand": "La marca del prodotto.",
+      "seller_name": "Il nome del tuo negozio, su ogni riga.",
+      "target_countries": "I paesi in cui è venduto, ad esempio <code>[\"US\"]</code>."
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> non contiene prodotti",
+        "fix": "Scegli un file con una riga di intestazione e almeno un prodotto."
+      },
+      "excel": {
+        "title": "<file>{name}</file> è un file Excel o un foglio di calcolo",
+        "fix": "Salvalo come CSV (UTF-8) e trascinalo di nuovo."
+      },
+      "compressed": {
+        "title": "<file>{name}</file> è compresso",
+        "fix": "Estrailo e trascina il file che contiene."
+      },
+      "encoding": {
+        "title": "<file>{name}</file> non è in UTF-8",
+        "fix": "OpenAI richiede UTF-8. Salva di nuovo il file con questa codifica."
+      },
+      "jsonArray": {
+        "title": "<file>{name}</file> è un unico elenco JSON",
+        "fix": "Metti un prodotto per riga (JSONL), senza l'elenco intorno."
+      },
+      "notFeed": {
+        "title": "<file>{name}</file> non è un feed prodotti",
+        "fix": "Non riconosciamo ID, nome o indirizzo di prodotto. Controlla la riga di intestazione."
+      },
+      "tooLongRow": {
+        "title": "<file>{name}</file> ha una riga che non finisce",
+        "fix": "Probabilmente sono rimaste aperte delle virgolette. Controlla il file e riprova."
+      },
+      "unreadable": {
+        "title": "Impossibile leggere <file>{name}</file>",
+        "fix": "Controlla che il file sia ancora al suo posto e riprova."
+      }
+    }
   }
 }

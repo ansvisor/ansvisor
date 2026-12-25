@@ -30516,5 +30516,173 @@
         "text": "İzin verilen bot sayfalarınızı okuyabilir. Yanıtta kullanıp kullanmamak yapay zekaya kalır."
       }
     }
+  },
+  "feedChecker": {
+    "title": "Ürün feed'iniz AI alışverişe hazır mı?",
+    "metaDescription": "Ürün feed'inizi ChatGPT alışverişinin istedikleriyle karşılaştırın: zorunlu alanlar, ülkeler, fiyatlar ve bağlantılar. Ücretsiz, üyelik gerekmez, dosyanız bilgisayarınızda kalır.",
+    "subtitle": "Dosyanızı bırakın, ChatGPT'nin istediği hangi bilgilerin eksik olduğunu görün. Ücretsiz, üyelik gerekmez.",
+    "private": "Dosyanız bilgisayarınızdan çıkmaz. Kontrol tarayıcınızda yapılır.",
+    "drop": {
+      "title": "Feed dosyanızı buraya bırakın",
+      "formats": "CSV, TSV, Google XML ya da JSONL",
+      "choose": "Dosya seç",
+      "sample": "Örnekle dene"
+    },
+    "what": {
+      "title": "Neleri kontrol eder",
+      "required": {
+        "title": "Zorunlu bilgiler",
+        "text": "Ad, açıklama, marka, satıcı, görsel, fiyat, stok ve adres."
+      },
+      "countries": {
+        "title": "Ülke ve para birimi",
+        "text": "Eksik ya da yanlış ülke kodu, ülkeye uymayan para birimi."
+      },
+      "ids": {
+        "title": "Kimlik ve bağlantılar",
+        "text": "Tekrar eden ürün kimlikleri ve geçersiz adresler."
+      }
+    },
+    "schema": "Kontroller <link>OpenAI'ın ürün feed'i şemasına</link> göre yapılır. Şemayla son karşılaştırma: {date}. Bu sayfa OpenAI'a ait değildir.",
+    "reading": {
+      "title": "<file>{name}</file> okunuyor",
+      "label": "Dosyanın okunan kısmı",
+      "stop": "Durdur"
+    },
+    "read": "{count, plural, one {# ürün okundu} other {# ürün okundu}}",
+    "products": "{count, plural, one {# ürün} other {# ürün}}",
+    "more": "ve {count, plural, one {# ürün daha} other {# ürün daha}}",
+    "another": "Başka dosya",
+    "download": "İndir",
+    "examples": "Örnekler",
+    "notGiven": "yok",
+    "allGood": "Her üründe OpenAI şemasının zorunlu tuttuğu bilgiler istenen biçimde var.",
+    "listed": "İndirilen liste, her sorunun {count, plural, one {ilk # ürününü} other {ilk # ürününü}} içerir.",
+    "cta": {
+      "title": "Feed'iniz her gün kontrol edilsin",
+      "text": "AI'ın hangi ürünlerinizi önerdiğini ve hangilerinde rakibinizi seçtiğini de görün."
+    },
+    "first": {
+      "missing": "Önce <code>{field}</code> ekleyin",
+      "rename": "Önce sütun adlarını değiştirin",
+      "format": "Önce OpenAI'ın aldığı bir biçimde kaydedin",
+      "products": "Bazı ürünlerde düzeltme gerekiyor",
+      "check": "Birkaç para birimini kontrol edin",
+      "ok": "Düzeltilecek bir şey yok"
+    },
+    "counts": {
+      "file": "{count, plural, one {tüm dosyayı ilgilendiren düzeltme} other {tüm dosyayı ilgilendiren düzeltme}}",
+      "products": "{count, plural, one {üründe eksik ya da yanlış bilgi} other {üründe eksik ya da yanlış bilgi}}",
+      "check": "{count, plural, one {üründe para birimi kontrol edilmeli} other {üründe para birimi kontrol edilmeli}}"
+    },
+    "scope": {
+      "file": "Tüm dosya",
+      "products": "Bazı ürünler",
+      "check": "Kontrol edin, hata olmayabilir"
+    },
+    "row": {
+      "csv": "Satır {row}",
+      "jsonl": "Satır {row}",
+      "xml": "Ürün {row}"
+    },
+    "list": {
+      "row": "Satır",
+      "id": "Kimlik",
+      "title": "Ürün",
+      "problem": "Sorun",
+      "found": "Dosyanızda",
+      "right": "Doğrusu"
+    },
+    "problems": {
+      "missing": {
+        "title": "Eksik: <code>{field}</code>"
+      },
+      "rename": {
+        "title": "{count, plural, one {# alanın adı OpenAI'ınkinden farklı} other {# alanın adı OpenAI'ınkinden farklı}}",
+        "fix": "İçeriği yine de okuduk. OpenAI için adlarını değiştirin."
+      },
+      "format": {
+        "title": "XML, OpenAI şemasının saydığı biçimlerden değil",
+        "fix": "OpenAI için feed'i CSV, TSV ya da JSONL olarak kaydedin. Biz yine de kontrol ettik."
+      },
+      "unreadable": {
+        "title": "Satır okunamıyor",
+        "fix": "Her satır geçerli JSON biçiminde tek bir ürün olmalı."
+      },
+      "repeatedId": {
+        "title": "Aynı kimlik birden fazla üründe",
+        "fix": "Her ürün ve seçenek için ayrı bir kimlik kullanın."
+      },
+      "address": {
+        "title": "Geçersiz adres: <code>{field}</code>",
+        "fix": "Adresi <code>https://</code> ile başlayacak şekilde tam yazın."
+      },
+      "noCurrency": {
+        "title": "Fiyatta para birimi yok",
+        "fix": "Fiyatın yanına para birimini yazın, örneğin <code>18.90 USD</code>."
+      },
+      "price": {
+        "title": "Fiyatın yazımı farklı",
+        "fix": "<code>1299.00 USD</code> gibi yazın: sıfırdan büyük, ondalık için nokta, binlik ayırıcı yok."
+      },
+      "availability": {
+        "title": "Stok durumu tanınmıyor",
+        "fix": "Şunlardan birini kullanın: <code>in_stock</code>, <code>out_of_stock</code>, <code>pre_order</code>, <code>backorder</code>, <code>unknown</code>."
+      },
+      "country": {
+        "title": "Ülke kodu geçersiz",
+        "fix": "İki büyük harfli ülke kodunu yazın. Bilebildiğimizde doğrusu yanındadır."
+      },
+      "currency": {
+        "title": "Para birimi ülkeyle eşleşmiyor",
+        "fix": "Bazı mağazalar başka para birimiyle satar."
+      }
+    },
+    "fields": {
+      "item_id": "Her ürün için ayrı bir kimlik.",
+      "title": "Ürünün adı.",
+      "url": "Ürün sayfasının adresi.",
+      "price": "Para birimiyle birlikte fiyat, örneğin <code>18.90 USD</code>.",
+      "availability": "Şunlardan biri: <code>in_stock</code>, <code>out_of_stock</code>, <code>pre_order</code>, <code>backorder</code>, <code>unknown</code>.",
+      "image_url": "Ürünün ana görselinin adresi.",
+      "description": "Ürünün ne olduğunu ilk cümlede söyleyen düz bir metin.",
+      "brand": "Ürünün markası.",
+      "seller_name": "Her satırda mağazanızın adı.",
+      "target_countries": "Satıldığı ülkeler, örneğin <code>[\"US\"]</code>."
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> içinde ürün yok",
+        "fix": "Başlık satırı ve en az bir ürünü olan bir dosya seçin."
+      },
+      "excel": {
+        "title": "<file>{name}</file> bir Excel ya da tablo dosyası",
+        "fix": "CSV (UTF-8) olarak kaydedip yeniden bırakın."
+      },
+      "compressed": {
+        "title": "<file>{name}</file> sıkıştırılmış",
+        "fix": "Açın ve içindeki dosyayı bırakın."
+      },
+      "encoding": {
+        "title": "<file>{name}</file> UTF-8 değil",
+        "fix": "OpenAI UTF-8 istiyor. Dosyayı bu kodlamayla yeniden kaydedin."
+      },
+      "jsonArray": {
+        "title": "<file>{name}</file> tek bir JSON listesi",
+        "fix": "Listeyi kaldırıp her satıra bir ürün yazın (JSONL)."
+      },
+      "notFeed": {
+        "title": "<file>{name}</file> bir ürün feed'i değil",
+        "fix": "Tanıyabildiğimiz bir ürün kimliği, adı ya da adresi yok. Başlık satırını kontrol edin."
+      },
+      "tooLongRow": {
+        "title": "<file>{name}</file> içinde bitmeyen bir satır var",
+        "fix": "Büyük olasılıkla bir tırnak işareti açık kalmış. Dosyayı kontrol edip yeniden deneyin."
+      },
+      "unreadable": {
+        "title": "<file>{name}</file> okunamadı",
+        "fix": "Dosyanın yerinde durduğunu kontrol edip yeniden deneyin."
+      }
+    }
   }
 }

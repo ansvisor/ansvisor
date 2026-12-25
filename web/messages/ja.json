@@ -30517,5 +30517,173 @@
         "text": "許可したボットはページを読めます。AI の回答に使われるかどうかは AI しだいです。"
       }
     }
+  },
+  "feedChecker": {
+    "title": "商品フィードはAIショッピングに対応できていますか？",
+    "metaDescription": "商品フィードを、ChatGPTのショッピングが求める内容（必須項目、国、価格、リンク）と照らし合わせます。無料、アカウント不要。ファイルはお使いのパソコンから外に出ません。",
+    "subtitle": "ファイルをドロップすると、ChatGPTが求める情報のうち足りないものがわかります。無料、アカウント不要です。",
+    "private": "ファイルがパソコンの外に送信されることはありません。確認はブラウザ内で行われます。",
+    "drop": {
+      "title": "フィードファイルをここにドロップ",
+      "formats": "CSV、TSV、Google XML、JSONL",
+      "choose": "ファイルを選択",
+      "sample": "サンプルで試す"
+    },
+    "what": {
+      "title": "確認する内容",
+      "required": {
+        "title": "必須項目",
+        "text": "商品名、説明、ブランド、販売者、画像、価格、在庫、アドレス。"
+      },
+      "countries": {
+        "title": "国と通貨",
+        "text": "国コードの漏れや誤り、その国で使われていない通貨。"
+      },
+      "ids": {
+        "title": "IDとリンク",
+        "text": "重複した商品IDと無効なアドレス。"
+      }
+    },
+    "schema": "<link>OpenAIの商品フィードのスキーマ</link>に基づいて確認します。最終照合日: {date}。このページはOpenAIのものではありません。",
+    "reading": {
+      "title": "<file>{name}</file>を読み取り中",
+      "label": "ファイルの読み取り済みの割合",
+      "stop": "停止"
+    },
+    "read": "{count, plural, other {#件の商品を読み取り済み}}",
+    "products": "{count, plural, other {#件の商品}}",
+    "more": "{count, plural, other {ほか#件の商品}}",
+    "another": "別のファイル",
+    "download": "ダウンロード",
+    "examples": "例",
+    "notGiven": "記載なし",
+    "allGood": "すべての商品に、OpenAIのスキーマで必須の情報が求められる形式で入っています。",
+    "listed": "ダウンロードするリストには、問題ごとに{count, plural, other {最初の#件の商品}}が含まれます。",
+    "cta": {
+      "title": "フィードを毎日確認しましょう",
+      "text": "AIがどの商品をおすすめしているか、どこで競合の商品を選んでいるかもわかります。"
+    },
+    "first": {
+      "missing": "まず<code>{field}</code>を追加しましょう",
+      "rename": "まず列名を変更しましょう",
+      "format": "まずOpenAIが受け付ける形式で保存しましょう",
+      "products": "修正が必要な商品があります",
+      "check": "いくつかの通貨を確認しましょう",
+      "ok": "修正が必要な点はありません"
+    },
+    "counts": {
+      "file": "{count, plural, other {ファイル全体に関わる修正}}",
+      "products": "{count, plural, other {情報の漏れや誤りがある商品}}",
+      "check": "{count, plural, other {通貨の確認が必要な商品}}"
+    },
+    "scope": {
+      "file": "ファイル全体",
+      "products": "一部の商品",
+      "check": "要確認（問題ない場合もあります）"
+    },
+    "row": {
+      "csv": "{row}行目",
+      "jsonl": "{row}行目",
+      "xml": "{row}番目の商品"
+    },
+    "list": {
+      "row": "行",
+      "id": "ID",
+      "title": "商品",
+      "problem": "問題",
+      "found": "ファイルの内容",
+      "right": "正しい書き方"
+    },
+    "problems": {
+      "missing": {
+        "title": "<code>{field}</code>がありません"
+      },
+      "rename": {
+        "title": "{count, plural, other {#個の項目名がOpenAIと異なります}}",
+        "fix": "内容は読み取りました。OpenAI向けに名前を変更してください。"
+      },
+      "format": {
+        "title": "XMLはOpenAIのスキーマに記載された形式ではありません",
+        "fix": "OpenAI向けにはCSV、TSV、JSONLのいずれかで保存してください。確認は行いました。"
+      },
+      "unreadable": {
+        "title": "読み取れない行",
+        "fix": "各行に、有効なJSONで商品を1件ずつ記載してください。"
+      },
+      "repeatedId": {
+        "title": "IDの重複",
+        "fix": "商品やバリエーションごとに固有のIDを付けてください。"
+      },
+      "address": {
+        "title": "<code>{field}</code>のアドレスが無効",
+        "fix": "アドレスは<code>https://</code>から始まる完全な形で記載してください。"
+      },
+      "noCurrency": {
+        "title": "価格に通貨がない",
+        "fix": "通貨コードを追加してください。例: <code>18.90 USD</code>"
+      },
+      "price": {
+        "title": "価格の書き方が異なる",
+        "fix": "<code>1299.00 USD</code>のように記載してください。0より大きい値で、小数点はピリオド、桁区切りは使いません。"
+      },
+      "availability": {
+        "title": "在庫状況の値が不明",
+        "fix": "次のいずれかを使ってください: <code>in_stock</code>, <code>out_of_stock</code>, <code>pre_order</code>, <code>backorder</code>, <code>unknown</code>"
+      },
+      "country": {
+        "title": "国コードの誤り",
+        "fix": "大文字2文字のコードを使ってください。判別できる場合は、正しいコードを横に表示します。"
+      },
+      "currency": {
+        "title": "通貨が国と一致しない",
+        "fix": "別の通貨で販売するストアもあります。"
+      }
+    },
+    "fields": {
+      "item_id": "商品ごとに固有のID。",
+      "title": "商品の名前。",
+      "url": "商品ページのアドレス。",
+      "price": "通貨を付けた価格。例: <code>18.90 USD</code>",
+      "availability": "次のいずれか: <code>in_stock</code>, <code>out_of_stock</code>, <code>pre_order</code>, <code>backorder</code>, <code>unknown</code>",
+      "image_url": "商品のメイン画像のアドレス。",
+      "description": "最初の文で何の商品かがわかる、装飾のない文章。",
+      "brand": "商品のブランド。",
+      "seller_name": "ストアの名前（すべての行に記載）。",
+      "target_countries": "販売している国。例: <code>[\"US\"]</code>"
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file>に商品がありません",
+        "fix": "見出し行と1件以上の商品があるファイルを選んでください。"
+      },
+      "excel": {
+        "title": "<file>{name}</file>はExcelまたは表計算のファイルです",
+        "fix": "CSV（UTF-8）で保存して、もう一度ドロップしてください。"
+      },
+      "compressed": {
+        "title": "<file>{name}</file>は圧縮されています",
+        "fix": "展開して、中のファイルをドロップしてください。"
+      },
+      "encoding": {
+        "title": "<file>{name}</file>はUTF-8ではありません",
+        "fix": "OpenAIではUTF-8が必要です。この文字コードで保存し直してください。"
+      },
+      "jsonArray": {
+        "title": "<file>{name}</file>は1つのJSONリストです",
+        "fix": "外側のリストを外し、1行に1件ずつ商品を記載してください（JSONL）。"
+      },
+      "notFeed": {
+        "title": "<file>{name}</file>は商品フィードではありません",
+        "fix": "商品ID、名前、アドレスが見つかりません。見出し行を確認してください。"
+      },
+      "tooLongRow": {
+        "title": "<file>{name}</file>に終わりのない行があります",
+        "fix": "引用符が閉じられていない可能性があります。ファイルを確認して、もう一度お試しください。"
+      },
+      "unreadable": {
+        "title": "<file>{name}</file>を読み取れませんでした",
+        "fix": "ファイルが元の場所にあることを確認して、もう一度お試しください。"
+      }
+    }
   }
 }
