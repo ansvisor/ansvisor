@@ -667,7 +667,8 @@
       "addActions": "Adding actions needs a plan",
       "setFrequency": "Changing the frequency needs a plan",
       "changeTeams": "Changing teams needs a plan",
-      "changeScim": "Changing SCIM needs a plan"
+      "changeScim": "Changing SCIM needs a plan",
+      "editProductFaq": "Changing product FAQs needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -25263,7 +25264,56 @@
       },
       "readingSeconds": "Reading · started {seconds} s ago",
       "readingMinutes": "Reading · started {minutes} min ago",
-      "readingHint": "Usually under a minute; a large catalog can take up to 5 minutes. You can leave this page: we'll tell you when it's done."
+      "readingHint": "Usually under a minute; a large catalog can take up to 5 minutes. You can leave this page: we'll tell you when it's done.",
+      "shopifyFaq": {
+        "open": "Product FAQ",
+        "title": "Product FAQ on your store",
+        "intro": "Ansvisor drafts questions and answers from each product's details. Approve the ones to show: only approved answers appear on the product page, through the Ansvisor product FAQ block in your theme.",
+        "search": "Search products",
+        "empty": "No products read from this store yet.",
+        "noMatch": "No product matches your search.",
+        "noQuestions": "No questions yet",
+        "counts": "{approved, plural, one {# approved} other {# approved}} · {drafts, plural, one {# draft} other {# drafts}}",
+        "draftHint": "Choose Draft to have Ansvisor write questions from this product's details.",
+        "draft": "Draft",
+        "approve": "Approve",
+        "unpublish": "Unpublish",
+        "edit": "Edit question",
+        "delete": "Delete question",
+        "save": "Save",
+        "cancel": "Cancel",
+        "questionLabel": "Question",
+        "answerLabel": "Answer",
+        "editApproved": "Saving updates the question on your store too.",
+        "publishAgain": "Publish",
+        "onStore": "Your store shows the approved questions.",
+        "offStore": "No approved questions left: the FAQ is off this product page.",
+        "page": "{from}–{to} of {total}",
+        "previous": "Previous",
+        "next": "Next",
+        "status": {
+          "draft": "Draft",
+          "approved": "Approved"
+        },
+        "publish": {
+          "off": "Saved. Shopify isn't set up on this server, so the store wasn't updated.",
+          "disconnected": "Saved. The Ansvisor app was removed from this store: reconnect it to publish.",
+          "refused": "Saved. Shopify refused Ansvisor's access: reconnect the store, then publish.",
+          "failed": "Saved, but the store couldn't be updated. Choose Publish to try again."
+        },
+        "errors": {
+          "session": "Your session ended. Sign in again.",
+          "workspace": "This brand isn't in your workspace. Switch to one of your brands.",
+          "subscription": "Changing product FAQs needs a plan.",
+          "forbidden": "Only admins and managers can change product FAQs.",
+          "limit": "Your workspace's AI budget for this month is used up.",
+          "busy": "Too many requests. Wait a minute and try again.",
+          "not_found": "This product or question is gone. Refresh the page.",
+          "nothing_drafted": "No questions could be written from this product's details. Add a description in Shopify, then try again.",
+          "full": "This product has 8 questions already. Delete one to draft more.",
+          "failed": "Couldn't load or change the product FAQ. Try again."
+        }
+      }
     },
     "merchantCenter": {
       "description": "Your products and the problems Merchant Center reports for them. Google AI Overviews and AI Mode show products from it.",
