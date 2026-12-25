@@ -93,6 +93,8 @@ import { sweepBrandFacts } from './lib/brand-facts-sweep.js';
 import { sweepPromptVolumes } from './lib/volume-sweep.js';
 import { sweepNewPromptVolumes } from './lib/new-prompt-volumes.js';
 import { expireAccountExports, runAccountExports } from './lib/account-export-worker.js';
+import { sweepLivePages } from './lib/faqs/live.js';
+import { wakeFaqWorker } from './lib/faqs/worker.js';
 import { runWarehouseExports } from './lib/warehouse-export-worker.js';
 import { purgeLogStreamDeliveries, runLogStreams } from './lib/log-stream-worker.js';
 import { expireAnswerExports, runAnswerExports } from './lib/answer-export-worker.js';
@@ -1238,6 +1240,16 @@ server.listen(PORT, async () => {
   });
   cron.schedule('25 * * * *', () => {
     expireAccountExports().catch((err) => logger.error({ err }, '[account-export] sweep crashed'));
+  });
+  // FAQs for many pages (00709, #3867): what someone asked for runs at once;
+  // every minute takes up what a stopped server left.
+  cron.schedule('* * * * *', wakeFaqWorker);
+  // The live pages of FAQs sent or downloaded, each read once a day until
+  // its FAQ is seen there: that day its results start (00711).
+  cron.schedule('50 * * * *', () => {
+    sweepLivePages().catch((err) =>
+      logger.error({ err: { name: err?.name, message: err?.message } }, '[faqs] sweep crashed'),
+    );
   });
   // Warehouse exports (00645, scale plan PR 18, Enterprise): every five
   // minutes, each brand's days that are due go to the workspace's own bucket.

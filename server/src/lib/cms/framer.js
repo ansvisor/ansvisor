@@ -405,6 +405,48 @@ export async function writeItem(
   );
 }
 
+/**
+ * Changes fields of the item whose page is at this path, in one of the
+ * user's own collections (Content › FAQs, #3867). `change(item, fields)`
+ * gives the fields to write; Framer leaves the others as they are, and the
+ * site shows the change once someone publishes it in Framer.
+ *
+ * @param {string} project the connection's project (site_id)
+ * @param {{ host: string, path: string }} page its address on the site
+ * @returns {Promise<{ id: string, collectionId: string }|null>} null: no such item
+ */
+export async function changeItemAt(project, apiKey, { host, path }, change, opts) {
+  return withProject(
+    project,
+    apiKey,
+    async (framer) => {
+      const [collections, publish, pages] = await Promise.all([
+        framer.getCollections(),
+        framer.getPublishInfo(),
+        framer.getNodesWithType('WebPageNode'),
+      ]);
+      const site = siteUrlOf(publish?.production);
+      const bare = (name) => name.replace(/^www\./, '');
+      if (site && bare(new URL(site).hostname) !== bare(host)) return null;
+      for (const collection of usersOwn(collections)) {
+        const detail = detailPathOf(pages, collection.id);
+        if (!detail?.includes(':slug')) continue;
+        const items = (await collection.getItems()).filter(
+          (item) => detail.replace(':slug', item.slug) === path,
+        );
+        if (items.length !== 1) continue;
+        const { fields } = await collectionShape(collection);
+        const fieldData = change(items[0], { fields, collectionId: collection.id });
+        const written = await items[0].setAttributes({ fieldData });
+        if (!written) return null;
+        return { id: items[0].id, collectionId: collection.id };
+      }
+      return null;
+    },
+    opts,
+  );
+}
+
 /** A publish time further ahead than this is a unit read wrong: nothing is marked on it. */
 const AHEAD_MS = 10 * 60 * 1000;
 

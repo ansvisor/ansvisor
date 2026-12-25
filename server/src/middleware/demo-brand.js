@@ -186,6 +186,23 @@ export const DEMO_GUARDED = [
   guard('PATCH /catalog/shopify/faq/:id', rowIn('shopify_product_faqs', 'path')),
   guard('DELETE /catalog/shopify/faq/:id', rowIn('shopify_product_faqs', 'path')),
 
+  // FAQs for many pages (content-faqs.js, #3867): suggesting and writing cost
+  // AI, and sending reaches a real site.
+  guard('POST /content-faqs/pages', brandIn('body')),
+  guard('POST /content-faqs/pages/check', brandIn('body')),
+  guard('POST /content-faqs/sets', brandIn('body')),
+  guard('POST /content-faqs/sets/approve', brandIn('body')),
+  guard('POST /content-faqs/sets/download', brandIn('body')),
+  guard('POST /content-faqs/sets/send', brandIn('body')),
+  guard('POST /content-faqs/sets/check', brandIn('body')),
+  guard('PATCH /content-faqs/answers/:id', rowIn('faq_items', 'path')),
+  guard('POST /content-faqs/answers/:id/write', rowIn('faq_items', 'path')),
+  guard('POST /content-faqs/sets/:id/discard', brandIn('body')),
+  guard('PATCH /content-faqs/questions/:id', rowIn('faq_items', 'path')),
+  guard('POST /content-faqs/questions/:id/remove', rowIn('faq_items', 'path')),
+  guard('POST /content-faqs/questions/:id/add', rowIn('faq_items', 'path')),
+  guard('POST /content-faqs/questions/:id/pin', rowIn('faq_items', 'path')),
+
   // Webflow (cms.js): the demo's connection is a sample.
   guard('POST /cms/brands/:brandId/webflow', brandIn('path')),
   guard('PUT /cms/brands/:brandId/webflow', brandIn('path')),

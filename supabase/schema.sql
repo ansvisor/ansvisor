@@ -95451,6 +95451,632 @@ comment on function public.insights_chosen_first_daily(uuid, text[], date, date,
   'Chosen first (00708): of the answers to the prompts of these intents, how many name the brand, and each live competitor, before every other tracked brand, per engine, with the prompts where a rival is first more often. Null for a brand the caller can''t see.';
 
 -- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00709_faq_pages.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00709: FAQs for many pages at once, questions approved first (#3867)
+-- ============================================================================
+-- Content › FAQs suggests buyers' questions for a brand's existing product,
+-- category and service pages, has a person approve them, writes the answers
+-- and sends them to the site as a draft (server/src/lib/faqs).
+--
+--   * faq_pages: a page of the brand's that FAQs were asked for, or whose
+--     questions were counted. `url_key` (host without www, path, no query)
+--     keeps one row a page.
+--   * faq_sets: one set of questions for a page, from asked for to
+--     published. A page has one set in the works and one published at most;
+--     a new one replaces the published one only once it is published itself.
+--       queued     -> the worker reads the page and asks for questions
+--       measuring  -> questions kept, still to rank with the run's others
+--       review     -> waits for a person
+--       approved   -> the worker writes the answers
+--       ready      -> answers written
+--       sending    -> the worker puts them in the site's draft
+--       sent       -> in the site's draft
+--       published  -> found on the live page
+--       replaced / discarded / failed
+--     claimed_at and attempts are the worker's: a run that stops is taken
+--     again, a set tried three times fails.
+--   * faq_items: a set's questions: the ones to publish, the spares and the
+--     removed ones, each with its measured sources, then its answer.
+--   * start_faq_sets(): questions asked for, under a per-organization lock so
+--     that a workspace never has more than p_limit pages waiting for a
+--     person: all the pages asked for or none.
+--   * claim_faq_sets(): the worker's next sets, one brand's at a time, under
+--     SKIP LOCKED so two servers never take the same one.
+--
+-- Server only: no session reads or writes these tables (the API checks the
+-- person's brand). Schema only: new, empty tables.
+
+create table if not exists public.faq_pages (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  url text not null check (char_length(url) <= 2048 and url ~ '^https?://'),
+  url_key text not null check (char_length(url_key) between 1 and 2048),
+  name text not null check (char_length(name) between 1 and 300),
+  page_type text not null check (page_type in ('product', 'category', 'service')),
+  product_id uuid references public.catalog_products(id) on delete set null,
+  -- A person typed the address in ("Add address").
+  added boolean not null default false,
+  -- Questions the live page answers, when it was last read.
+  existing_count integer check (existing_count is null or existing_count >= 0),
+  checked_at timestamptz,
+  created_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  unique (brand_id, url_key)
+);
+
+create table if not exists public.faq_sets (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  page_id uuid not null references public.faq_pages(id) on delete cascade,
+  status text not null default 'queued' check (status in (
+    'queued', 'measuring', 'review', 'approved', 'ready', 'sending', 'sent',
+    'published', 'replaced', 'discarded', 'failed')),
+  -- A short code of what went wrong last, never a provider's words.
+  error text check (error is null or char_length(error) <= 100),
+  -- The FAQ's heading on the page, in the brand's language.
+  heading text check (heading is null or char_length(heading) <= 200),
+  claimed_at timestamptz,
+  attempts smallint not null default 0,
+  created_by uuid references public.profiles(id) on delete set null,
+  approved_by uuid references public.profiles(id) on delete set null,
+  approved_at timestamptz,
+  written_at timestamptz,
+  downloaded_at timestamptz,
+  -- Where the draft went: provider, the item's id, its collection, its address there.
+  target text check (target is null or char_length(target) <= 40),
+  external jsonb,
+  sent_at timestamptz,
+  published_at timestamptz,
+  live_checked_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create unique index if not exists faq_sets_one_working
+  on public.faq_sets (page_id)
+  where status in ('queued', 'measuring', 'review', 'approved', 'ready', 'sending', 'sent');
+create unique index if not exists faq_sets_one_published
+  on public.faq_sets (page_id) where status = 'published';
+create index if not exists faq_sets_brand_idx on public.faq_sets (brand_id, created_at desc);
+create index if not exists faq_sets_page_idx on public.faq_sets (page_id, created_at desc);
+create index if not exists faq_sets_work_idx
+  on public.faq_sets (created_at)
+  where status in ('queued', 'measuring', 'approved', 'sending');
+
+create table if not exists public.faq_items (
+  id uuid primary key default gen_random_uuid(),
+  set_id uuid not null references public.faq_sets(id) on delete cascade,
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  kind text not null check (kind in ('chosen', 'spare', 'removed')),
+  position smallint not null default 0 check (position between 0 and 99),
+  question text not null check (char_length(question) between 1 and 300),
+  -- [{ type: google|fanout|followup|page|you, volume?, text?, answers? }], measured only.
+  sources jsonb not null default '[]'::jsonb,
+  -- Neither the page nor the brand's facts answer it: the person is asked.
+  needs_info boolean not null default false,
+  pinned boolean not null default false,
+  answer text check (answer is null or char_length(answer) between 1 and 1000),
+  answer_state text not null default 'none' check (answer_state in ('none', 'ready', 'needed')),
+  -- Where the answer's fact is: page, catalog, brand or you (the person wrote it).
+  answer_source text check (answer_source in ('page', 'catalog', 'brand', 'you')),
+  edited boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists faq_items_set_idx on public.faq_items (set_id, position);
+create index if not exists faq_items_brand_idx on public.faq_items (brand_id);
+
+do $$
+declare
+  t text;
+begin
+  foreach t in array array['faq_pages', 'faq_sets', 'faq_items'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on table public.%I from public, anon, authenticated', t);
+    execute format('grant all on table public.%I to service_role', t);
+  end loop;
+end;
+$$;
+
+create or replace function public.claim_faq_sets(
+  p_statuses text[],
+  p_limit integer default 50,
+  p_stale interval default interval '5 minutes'
+)
+returns setof public.faq_sets
+language sql
+volatile
+security invoker
+set search_path = ''
+as $$
+  with next_brand as (
+    select s.brand_id
+    from public.faq_sets s
+    where s.status = any (p_statuses)
+      and (s.claimed_at is null or s.claimed_at < now() - p_stale)
+    order by s.created_at
+    limit 1
+  ),
+  picked as (
+    select s.id
+    from public.faq_sets s
+    where s.brand_id = (select brand_id from next_brand)
+      and s.status = any (p_statuses)
+      and (s.claimed_at is null or s.claimed_at < now() - p_stale)
+    order by s.created_at, s.id
+    limit least(greatest(coalesce(p_limit, 50), 1), 50)
+    for update skip locked
+  )
+  update public.faq_sets s
+  set claimed_at = now(), attempts = s.attempts + 1, updated_at = now()
+  from picked
+  where s.id = picked.id
+  returning s.*;
+$$;
+
+revoke all on function public.claim_faq_sets(text[], integer, interval) from public, anon, authenticated;
+grant execute on function public.claim_faq_sets(text[], integer, interval) to service_role;
+
+create or replace function public.start_faq_sets(
+  p_brand_id uuid,
+  p_page_ids uuid[],
+  p_user_id uuid,
+  p_limit integer,
+  p_reopen_since timestamptz
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_org uuid;
+  v_asked integer;
+  v_pages uuid[];
+  v_open integer;
+  v_reopened uuid[];
+  v_started integer;
+begin
+  select b.organization_id into v_org from public.brands b where b.id = p_brand_id;
+  perform pg_advisory_xact_lock(hashtext('faq_sets:' || coalesce(v_org, p_brand_id)::text));
+
+  select count(*) into v_asked
+  from public.faq_pages p
+  where p.brand_id = p_brand_id and p.id = any (p_page_ids);
+
+  -- A page with a set in the works keeps it.
+  select coalesce(array_agg(p.id), '{}') into v_pages
+  from public.faq_pages p
+  where p.brand_id = p_brand_id
+    and p.id = any (p_page_ids)
+    and not exists (
+      select 1 from public.faq_sets s
+      where s.page_id = p.id
+        and s.status in ('queued', 'measuring', 'review', 'approved', 'ready', 'sending', 'sent')
+    );
+
+  select count(*) into v_open
+  from public.faq_sets s
+  join public.brands b on b.id = s.brand_id
+  where (b.organization_id = v_org or b.id = p_brand_id)
+    and s.status in ('queued', 'measuring', 'review');
+  if v_open + cardinality(v_pages) > p_limit and cardinality(v_pages) > 0 then
+    return jsonb_build_object('full', true, 'open', v_open);
+  end if;
+
+  update public.faq_sets s
+  set status = 'discarded', updated_at = now()
+  where s.page_id = any (v_pages) and s.status = 'failed';
+
+  -- Its questions were suggested already, and nothing was published since.
+  with latest as (
+    select distinct on (s.page_id) s.id, s.page_id, s.status, s.written_at, s.created_at
+    from public.faq_sets s
+    where s.page_id = any (v_pages)
+      and exists (select 1 from public.faq_items i where i.set_id = s.id and i.kind = 'chosen')
+    order by s.page_id, s.created_at desc, s.id
+  ),
+  given as (
+    update public.faq_sets s
+    set status = 'review', error = null, attempts = 0, claimed_at = null, updated_at = now()
+    from latest l
+    where s.id = l.id
+      and l.status = 'discarded'
+      and l.written_at is null
+      and l.created_at >= p_reopen_since
+    returning s.page_id
+  )
+  select coalesce(array_agg(page_id), '{}') into v_reopened from given;
+
+  insert into public.faq_sets (brand_id, page_id, created_by)
+  select p_brand_id, page_id, p_user_id
+  from unnest(v_pages) with ordinality as asked (page_id, n)
+  where not page_id = any (v_reopened)
+  order by n;
+  get diagnostics v_started = row_count;
+
+  return jsonb_build_object(
+    'full', false,
+    'open', v_open,
+    'started', v_started,
+    'reopened', cardinality(v_reopened),
+    'busy', v_asked - cardinality(v_pages));
+end;
+$$;
+
+revoke all on function public.start_faq_sets(uuid, uuid[], uuid, integer, timestamptz)
+  from public, anon, authenticated;
+grant execute on function public.start_faq_sets(uuid, uuid[], uuid, integer, timestamptz)
+  to service_role;
+
+comment on table public.faq_pages is
+  'Content › FAQs (#3867, 00709): a brand''s page FAQs were asked for, or whose questions were counted. Server only.';
+comment on table public.faq_sets is
+  'Content › FAQs (#3867, 00709): one set of questions and answers for a page, from asked for to published. Server only.';
+comment on table public.faq_items is
+  'Content › FAQs (#3867, 00709): a set''s questions with their measured sources and answers. Server only.';
+comment on function public.claim_faq_sets(text[], integer, interval) is
+  'Content › FAQs (#3867, 00709): the worker''s next sets, one brand''s at a time, marked claimed. SKIP LOCKED: two servers never take one set. Service role only.';
+
+comment on function public.start_faq_sets(uuid, uuid[], uuid, integer, timestamptz) is
+  'Content › FAQs (#3867, 00709): asks for questions for a brand''s pages, all or none within the workspace''s p_limit pages waiting. A page discarded since p_reopen_since gets its questions back. Service role only.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00710_faq_page_usage.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00710: FAQs share the month's content allowance (#3867)
+-- ============================================================================
+-- One row per page whose FAQ answers were written, counted per organization
+-- per billing period. Every started group of pages (the server's
+-- FAQ_PAGES_PER_CONTENT) uses one of plan.limits.maxOpportunitiesPerMonth,
+-- beside opportunity_usage (00125): there is no allowance of its own. A
+-- regenerated FAQ is a set of its own, so it counts again; suggesting
+-- questions, editing and a write that failed don't (the server deletes the
+-- row). A row outlives its set, so deleting a page's FAQ never hands it back.
+-- Self-hosted instances aren't limited.
+--
+--   * approve_faq_sets(): a person's approval and what it uses, in one
+--     transaction: all the pages asked for or none, so a page never waits for
+--     its answers uncounted.
+--   * claim_opportunity_usage() (00125) counts the FAQs too. Both hold the
+--     same per-organization lock, so together they never pass the limit. A
+--     server from before this calls it without the new argument, as before.
+--
+-- Schema only: a new, empty table and two functions.
+
+create table if not exists public.faq_page_usage (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  set_id uuid unique references public.faq_sets(id) on delete set null,
+  used_at timestamptz not null default now()
+);
+
+create index if not exists faq_page_usage_org_period_idx
+  on public.faq_page_usage (organization_id, used_at);
+
+alter table public.faq_page_usage enable row level security;
+revoke all on table public.faq_page_usage from public, anon, authenticated;
+grant all on table public.faq_page_usage to service_role;
+
+create or replace function public.approve_faq_sets(
+  p_brand_id uuid,
+  p_set_ids uuid[],
+  p_user_id uuid,
+  p_since timestamptz,
+  p_limit integer,
+  p_pages_per_content integer
+)
+returns integer
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_org uuid;
+  v_ids uuid[];
+  v_used integer;
+  v_pages integer;
+begin
+  select b.organization_id into v_org from public.brands b where b.id = p_brand_id;
+  if v_org is null then
+    return 0;
+  end if;
+  perform pg_advisory_xact_lock(hashtext('opportunity_usage:' || v_org::text));
+
+  select coalesce(array_agg(w.id), '{}') into v_ids
+  from (
+    select s.id
+    from public.faq_sets s
+    where s.id = any (p_set_ids)
+      and s.brand_id = p_brand_id
+      and s.status = 'review'
+      and exists (select 1 from public.faq_items i where i.set_id = s.id and i.kind = 'chosen')
+    for update of s
+  ) w;
+
+  -- -1: unlimited, nothing to count.
+  if p_limit >= 0 then
+    select count(*) into v_used
+    from public.opportunity_usage u
+    where u.organization_id = v_org and u.used_at >= p_since;
+    select count(*) into v_pages
+    from public.faq_page_usage u
+    where u.organization_id = v_org and u.used_at >= p_since;
+    if cardinality(v_ids) > 0
+      and v_used + ceil((v_pages + cardinality(v_ids))::numeric / p_pages_per_content) > p_limit
+    then
+      return -1;
+    end if;
+    insert into public.faq_page_usage (organization_id, set_id)
+    select v_org, id from unnest(v_ids) as id
+    on conflict (set_id) do update set used_at = now();
+  end if;
+
+  update public.faq_sets s
+  set status = 'approved', approved_by = p_user_id, approved_at = now(), error = null,
+      attempts = 0, claimed_at = null, updated_at = now()
+  where s.id = any (v_ids);
+  return cardinality(v_ids);
+end;
+$$;
+
+revoke all on function public.approve_faq_sets(uuid, uuid[], uuid, timestamptz, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.approve_faq_sets(uuid, uuid[], uuid, timestamptz, integer, integer)
+  to service_role;
+
+-- One function, not two of a name: a call by argument names must find one.
+drop function if exists public.claim_opportunity_usage(uuid, timestamptz, integer, integer);
+create or replace function public.claim_opportunity_usage(
+  p_organization_id uuid,
+  p_since timestamptz,
+  p_limit integer,
+  p_count integer,
+  p_faq_pages_per_content integer default null
+)
+returns setof uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_used integer;
+  v_faqs integer := 0;
+  v_take integer;
+begin
+  perform pg_advisory_xact_lock(hashtext('opportunity_usage:' || p_organization_id::text));
+
+  select count(*) into v_used
+  from public.opportunity_usage u
+  where u.organization_id = p_organization_id and u.used_at >= p_since;
+
+  if p_faq_pages_per_content > 0 then
+    select ceil(count(*)::numeric / p_faq_pages_per_content) into v_faqs
+    from public.faq_page_usage f
+    where f.organization_id = p_organization_id and f.used_at >= p_since;
+  end if;
+
+  v_take := greatest(0, least(p_count, p_limit - v_used - v_faqs));
+
+  return query
+    insert into public.opportunity_usage (organization_id)
+    select p_organization_id from generate_series(1, v_take)
+    returning id;
+end;
+$$;
+
+revoke all on function public.claim_opportunity_usage(uuid, timestamptz, integer, integer, integer)
+  from public, anon, authenticated;
+grant execute on function public.claim_opportunity_usage(uuid, timestamptz, integer, integer, integer)
+  to service_role;
+
+comment on function public.claim_opportunity_usage(uuid, timestamptz, integer, integer, integer) is
+  'Atomically claims up to p_count of an organization''s monthly content allowance for opportunities (CONTENT-001), what its FAQ pages use of it left out (00710). Returns the claimed opportunity_usage ids.';
+
+comment on table public.faq_page_usage is
+  'Content › FAQs (#3867, 00710): a page whose answers were written, counted toward the month''s content allowance. Server only.';
+comment on function public.approve_faq_sets(uuid, uuid[], uuid, timestamptz, integer, integer) is
+  'Content › FAQs (#3867, 00710): approves a brand''s waiting sets and counts them toward the month''s content allowance (opportunity_usage''s), one for every started p_pages_per_content pages, all or none. Returns how many were approved, or -1 when the month hasn''t enough left. Service role only.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00711_faq_results.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00711: What a page earns after its FAQ was published (#3867)
+-- ============================================================================
+-- Content › FAQs shows a published page's numbers for the 30 days after its
+-- FAQ went live, against the 30 before.
+--
+--   * faq_page_results(): the editor's Live page numbers (content_page_impact,
+--     00209 and 00435: same own domains, page key, answers and visits), but
+--     counted around the day the FAQ was seen live instead of up to
+--     yesterday. That day itself is in neither window. It also says since
+--     when each kind of number is there, so a window without data isn't read
+--     as zero.
+--   * publish_faq_set(): a set found on the live page becomes the published
+--     one, and the one before it 'replaced', in one transaction.
+--
+-- Service role only. Functions only.
+
+create or replace function public.faq_page_results(
+  p_brand_id uuid,
+  p_page text,
+  p_day date,
+  p_days integer default 30
+)
+returns jsonb
+language plpgsql
+stable
+security invoker
+set search_path = ''
+set plan_cache_mode to 'force_custom_plan'
+as $$
+declare
+  v_key text := lower(public.normalize_page_path(p_page));
+  v_prev_day date := p_day - p_days;
+  v_last_day date := p_day + p_days;
+  v_prev timestamptz := (p_day - p_days)::timestamp at time zone 'utc';
+  v_day timestamptz := p_day::timestamp at time zone 'utc';
+  v_cur timestamptz := (p_day + 1)::timestamp at time zone 'utc';
+  v_until timestamptz := (p_day + p_days + 1)::timestamp at time zone 'utc';
+  v_result jsonb;
+begin
+  if p_page is null or p_day is null or p_days is null or p_days < 1 or p_days > 90 then
+    raise exception 'faq_page_results: a page, a day and 1 to 90 days are needed'
+      using errcode = '22023';
+  end if;
+
+  with own_domains as (
+    select lower(regexp_replace(bd.domain, '^www\.', '')) as domain
+    from public.brand_domains bd
+    where bd.brand_id = p_brand_id
+  ),
+  own_urls as materialized (
+    select cu.id
+    from public.citation_urls cu
+    where cu.domain in (select domain from own_domains)
+      and lower(public.normalize_page_path(cu.url)) = v_key
+  ),
+  answers as materialized (
+    select pr.id, pr.prompt_id, pr.created_at >= v_cur as is_cur
+    from public.prompt_results pr
+    where pr.brand_id = p_brand_id
+      and pr.created_at >= v_prev
+      and pr.created_at < v_until
+      and not (pr.created_at >= v_day and pr.created_at < v_cur)
+      and pr.platform is distinct from 'chatgpt-shopping'
+  ),
+  cites as (
+    select a.prompt_id, a.is_cur
+    from public.prompt_result_citations prc
+    join answers a on a.id = prc.prompt_result_id
+    where prc.url_id in (select u.id from own_urls u)
+      and prc.brand_id = p_brand_id
+      and prc.created_at >= v_prev
+      and prc.created_at < v_until
+  ),
+  snippet_days as (
+    select distinct (l.created_at at time zone 'utc')::date as day
+    from public.ai_traffic_logs l
+    where l.brand_id = p_brand_id
+      and l.visit_of is null
+      and l.created_at >= v_prev
+      and l.created_at < v_until
+  ),
+  visits as (
+    select (l.created_at at time zone 'utc')::date as day, 1::bigint as n
+    from public.ai_traffic_logs l
+    where l.brand_id = p_brand_id
+      and l.visit_of is null
+      and l.created_at >= v_prev
+      and l.created_at < v_until
+      and lower(public.normalize_page_path(l.url)) = v_key
+    union all
+    select g.date, g.sessions::bigint
+    from public.ga_ai_traffic_stats g
+    where g.brand_id = p_brand_id
+      and g.sessions > 0
+      and g.landing_page <> ''
+      and g.date between v_prev_day and v_last_day
+      and lower(public.normalize_page_path(g.landing_page)) = v_key
+      and not exists (select 1 from snippet_days s where s.day = g.date)
+  ),
+  clicks as (
+    select g.date as day, g.clicks::bigint as n
+    from public.gsc_page_stats g
+    where g.brand_id = p_brand_id
+      and g.page_key = v_key
+      and g.date between v_prev_day and v_last_day
+  )
+  select jsonb_build_object(
+    'citations', (
+      select jsonb_build_object(
+        'cur', count(*) filter (where is_cur), 'prev', count(*) filter (where not is_cur))
+      from cites
+    ),
+    'prompts', (
+      select jsonb_build_object(
+        'cur', count(distinct prompt_id) filter (where is_cur),
+        'prev', count(distinct prompt_id) filter (where not is_cur))
+      from cites
+    ),
+    'aiVisits', (
+      select jsonb_build_object(
+        'cur', coalesce(sum(n) filter (where day > p_day), 0),
+        'prev', coalesce(sum(n) filter (where day < p_day), 0))
+      from visits
+    ),
+    'gscClicks', (
+      select jsonb_build_object(
+        'cur', coalesce(sum(n) filter (where day > p_day), 0),
+        'prev', coalesce(sum(n) filter (where day < p_day), 0))
+      from clicks
+    ),
+    'trackedSince', (
+      select (min(pr.created_at) at time zone 'utc')::date
+      from public.prompt_results pr where pr.brand_id = p_brand_id
+    ),
+    'visitsSince', least(
+      (select (min(l.created_at) at time zone 'utc')::date
+       from public.ai_traffic_logs l where l.brand_id = p_brand_id),
+      (select min(g.date) from public.ga_ai_traffic_stats g where g.brand_id = p_brand_id)
+    ),
+    'gscSince', (select min(g.date) from public.gsc_page_stats g where g.brand_id = p_brand_id),
+    'gscUntil', (select max(g.date) from public.gsc_page_stats g where g.brand_id = p_brand_id)
+  ) into v_result;
+  return v_result;
+end;
+$$;
+
+create or replace function public.publish_faq_set(p_set_id uuid)
+returns boolean
+language plpgsql
+volatile
+security invoker
+set search_path = ''
+as $$
+declare
+  v_page uuid;
+begin
+  select s.page_id into v_page
+  from public.faq_sets s
+  where s.id = p_set_id and s.status in ('ready', 'sent')
+  for update;
+  if v_page is null then
+    return false;
+  end if;
+  update public.faq_sets
+  set status = 'replaced', updated_at = now()
+  where page_id = v_page and status = 'published';
+  update public.faq_sets
+  set status = 'published', published_at = now(), live_checked_at = now(),
+      error = null, claimed_at = null, updated_at = now()
+  where id = p_set_id;
+  return true;
+end;
+$$;
+
+revoke all on function public.faq_page_results(uuid, text, date, integer) from public, anon, authenticated;
+grant execute on function public.faq_page_results(uuid, text, date, integer) to service_role;
+revoke all on function public.publish_faq_set(uuid) from public, anon, authenticated;
+grant execute on function public.publish_faq_set(uuid) to service_role;
+
+comment on function public.faq_page_results(uuid, text, date, integer) is
+  'Content › FAQs (#3867, 00711): a page''s citations, cited prompts, AI visits and Google clicks in the days after its FAQ went live against as many before, and since when each is measured. Service role only.';
+comment on function public.publish_faq_set(uuid) is
+  'Content › FAQs (#3867, 00711): a set found on the live page becomes the page''s published one; the one before it is replaced. Service role only.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
 -- migrations/00712_readiness_comparisons.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
