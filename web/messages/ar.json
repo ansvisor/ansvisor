@@ -30706,7 +30706,8 @@
   "publicTools": {
     "ctaTitle": "اعرف كيف تتحدث إجابات الذكاء الاصطناعي عن علامتك التجارية",
     "ctaText": "تتبّع إجابات ChatGPT وGemini وGoogle AI مع Ansvisor.",
-    "seeDemo": "شاهد العرض التجريبي"
+    "seeDemo": "شاهد العرض التجريبي",
+    "more": "المزيد من الأدوات المجانية"
   },
   "robotsTool": {
     "title": "منشئ robots.txt لروبوتات الذكاء الاصطناعي",

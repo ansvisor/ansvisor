@@ -30696,7 +30696,8 @@
   "publicTools": {
     "ctaTitle": "AI 답변이 내 브랜드를 어떻게 말하는지 확인하세요",
     "ctaText": "Ansvisor로 ChatGPT, Gemini, Google AI 답변을 추적하세요.",
-    "seeDemo": "데모 보기"
+    "seeDemo": "데모 보기",
+    "more": "다른 무료 도구"
   },
   "robotsTool": {
     "title": "AI 봇용 robots.txt 생성기",

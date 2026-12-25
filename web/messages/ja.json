@@ -30714,7 +30714,8 @@
   "publicTools": {
     "ctaTitle": "AI の回答があなたのブランドをどう語っているかを確認",
     "ctaText": "ChatGPT、Gemini、Google AI の回答を Ansvisor で追跡できます。",
-    "seeDemo": "デモを見る"
+    "seeDemo": "デモを見る",
+    "more": "ほかの無料ツール"
   },
   "robotsTool": {
     "title": "AI ボット向け robots.txt 作成ツール",

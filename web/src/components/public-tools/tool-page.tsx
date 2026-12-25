@@ -4,16 +4,49 @@ import { useTranslations } from 'next-intl';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { buttonVariants } from '@/components/ui/button-variants';
 import type { UiLocale } from '@/i18n/locales';
-import type { PublicToolSlug } from '@/lib/public-tools/tools';
+import { PUBLIC_TOOLS, publicToolPath, type PublicToolSlug } from '@/lib/public-tools/tools';
 import { cn } from '@/lib/utils';
 import { ToolLanguageMenu } from './tool-language-menu';
 
 /** A card of a tool page, as the app's cards look. */
 export const TOOL_CARD = 'rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10';
 
+/** Where each tool's title and subtitle are, for its card on the other tools' pages. */
+const TOOL_WORDS = {
+  'robots-txt-builder': 'robotsTool',
+  'agent-readiness': 'readinessTool',
+  'compare-agent-readiness': 'compareTool',
+  'feed-checker': 'feedChecker',
+} as const satisfies Record<PublicToolSlug, string>;
+
+/** The other free tools, each in the page's language. */
+function MoreTools({ slug, locale }: { slug: PublicToolSlug; locale: UiLocale }) {
+  const t = useTranslations();
+  return (
+    <section className="space-y-3">
+      <h2 className="text-lg font-semibold tracking-tight">{t('publicTools.more')}</h2>
+      <div className="grid gap-3 md:grid-cols-3">
+        {PUBLIC_TOOLS.filter((tool) => tool.slug !== slug).map((tool) => (
+          <a
+            key={tool.slug}
+            href={publicToolPath(tool.slug, locale)}
+            className={cn(TOOL_CARD, 'group space-y-1 p-4 text-sm hover:ring-foreground/25')}
+          >
+            <h3 className="font-medium underline-offset-4 group-hover:underline">
+              {t(`${TOOL_WORDS[tool.slug]}.title`)}
+            </h3>
+            <p className="text-muted-foreground">{t(`${TOOL_WORDS[tool.slug]}.subtitle`)}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /**
  * Every free public tool's page (/tools/<slug>): the top bar with its
- * languages, the title, the tool, and a way to sign up. It reads no session.
+ * languages, the title, the tool, a way to sign up and the other tools. It reads
+ * no session.
  *
  * Its links out are plain ones on purpose: the next page loads whole, so the
  * analytics that start there never follow a visitor back to the tool.
@@ -90,6 +123,7 @@ export function ToolPage({
             </div>
           </section>
         )}
+        <MoreTools slug={slug} locale={locale} />
       </main>
     </div>
   );
