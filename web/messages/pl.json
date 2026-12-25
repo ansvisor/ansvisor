@@ -30744,6 +30744,7 @@
     "more": "Inne uwagi do tych stron: {count}",
     "onPage": "Na {page}",
     "pages": "Przeczytane strony: {pages}",
+    "compare": "Porównaj z konkurentem",
     "nothing": {
       "title": "Nic do poprawy",
       "text": "Przeczytane strony przeszły wszystkie kontrole."
@@ -30797,5 +30798,75 @@
       "5": "Agenci AI mogą w Twojej witrynie dojść aż do zakupu.",
       "all": "Agenci AI spełniają każdy poziom, który dotyczy Twojej witryny."
     }
+  },
+  "compareTool": {
+    "title": "Na której witrynie agenci AI docierają dalej?",
+    "metaDescription": "Porównaj swoją witrynę z witryną konkurenta: jak daleko docierają agenci AI i co poprawić, aby wyjść na prowadzenie. Za darmo, bez konta.",
+    "subtitle": "Zobacz swoją witrynę obok witryny konkurenta i dowiedz się, co poprawić, aby wyjść na prowadzenie.",
+    "yours": "Twoja witryna",
+    "rival": "Twój konkurent",
+    "rivalPlaceholder": "konkurent.pl",
+    "compare": "Porównaj",
+    "same": "Wpisz dwie różne witryny.",
+    "five": {
+      "title": "Co porównujemy",
+      "text": "Obie witryny przechodzą te same kontrole. Każdy poziom wymaga wszystkich niższych."
+    },
+    "opening": "Otwieranie porównania…",
+    "reading": {
+      "title": "Czytanie obu witryn…",
+      "text": "Strona główna każdej z nich i najwyżej trzy inne. Może to potrwać do 30 sekund."
+    },
+    "checked": "Sprawdzono: {date}",
+    "link": {
+      "copy": "Kopiuj link",
+      "copied": "Link skopiowany",
+      "failed": "Skopiuj adres z przeglądarki.",
+      "until": "Link działa do: {date}"
+    },
+    "summary": {
+      "0": "Agenci AI nie mogą do niej dotrzeć.",
+      "1": "Dostępna, ale jej strony trudno znaleźć.",
+      "2": "Można ją znaleźć, ale zbyt mało da się przeczytać.",
+      "3": "Czytelna, ale formularze i przyciski trudno używać.",
+      "4": "Użyteczna, ale brakuje czegoś potrzebnego do zakupu.",
+      "5": "Agenci AI mogą dojść aż do zakupu.",
+      "all": "Osiąga każdy poziom, który jej dotyczy."
+    },
+    "fixes": {
+      "pass": "{count, plural, one {# poprawka, aby wyprzedzić konkurenta} few {# poprawki, aby wyprzedzić konkurenta} many {# poprawek, aby wyprzedzić konkurenta} other {# poprawki, aby wyprzedzić konkurenta}}",
+      "match": "{count, plural, one {# poprawka, aby dogonić konkurenta} few {# poprawki, aby dogonić konkurenta} many {# poprawek, aby dogonić konkurenta} other {# poprawki, aby dogonić konkurenta}}",
+      "level": "{count, plural, one {# poprawka, aby osiągnąć poziom {level}} few {# poprawki, aby osiągnąć poziom {level}} many {# poprawek, aby osiągnąć poziom {level}} other {# poprawki, aby osiągnąć poziom {level}}}",
+      "result": "{count, plural, one {Po jej wprowadzeniu osiągniesz poziom {level}.} few {Po wprowadzeniu wszystkich osiągniesz poziom {level}.} many {Po wprowadzeniu wszystkich osiągniesz poziom {level}.} other {Po wprowadzeniu wszystkich osiągniesz poziom {level}.}}",
+      "ahead": "Już wyprzedzasz konkurenta.",
+      "even": "Jesteście teraz na tym samym poziomie. Dzięki temu wyjdziesz na prowadzenie."
+    },
+    "done": {
+      "title": "Nic nie zatrzymuje Twojej witryny",
+      "text": "Osiąga każdy poziom, który jej dotyczy."
+    },
+    "checks": {
+      "title": "Wszystkie kontrole",
+      "you": "Ty",
+      "them": "Konkurent",
+      "ok": "OK",
+      "fix": "Do poprawy",
+      "improve": "Może być lepiej",
+      "unknown": "Nie sprawdzono"
+    },
+    "cta": {
+      "title": "Kogo z Was polecają odpowiedzi AI?",
+      "text": "Zobacz, gdzie ChatGPT, Gemini i Google AI wspominają o Tobie i o konkurencie."
+    },
+    "hidden": {
+      "title": "Nie pokazujemy wyniku tej witryny",
+      "text": "Poprosił nas o to właściciel {domain}."
+    },
+    "gone": {
+      "title": "Tego porównania już nie ma",
+      "text": "Linki działają 30 dni albo do chwili, gdy właściciel witryny poprosi o usunięcie jej wyniku. Możesz porównać witryny ponownie."
+    },
+    "limit": "Możesz sprawdzić 5 witryn na godzinę, a porównanie może zużyć dwie z nich. Spróbuj ponownie za {minutes} min.",
+    "removal": "Wyniki pochodzą z publicznych stron w dniu sprawdzenia i nie oceniają firm. Jeśli witryna należy do Ciebie, możesz <link>poprosić nas o usunięcie jej wyniku</link>."
   }
 }

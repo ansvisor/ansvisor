@@ -30752,6 +30752,7 @@
     "more": "Mais pontos para ver nestas páginas: {count}",
     "onPage": "Em {page}",
     "pages": "Páginas lidas: {pages}",
+    "compare": "Comparar com um concorrente",
     "nothing": {
       "title": "Nada a corrigir",
       "text": "As páginas lidas passaram em todas as verificações."
@@ -30805,5 +30806,75 @@
       "5": "Os agentes de IA conseguem ir até a compra no seu site.",
       "all": "Os agentes de IA cumprem todos os níveis que se aplicam ao seu site."
     }
+  },
+  "compareTool": {
+    "title": "Em qual site os agentes de IA vão mais longe?",
+    "metaDescription": "Compare seu site com o de um concorrente: até onde os agentes de IA chegam em cada um e o que corrigir para passar à frente. Grátis, sem conta.",
+    "subtitle": "Veja seu site ao lado do site do seu concorrente e o que corrigir para passar à frente.",
+    "yours": "Seu site",
+    "rival": "Seu concorrente",
+    "rivalPlaceholder": "concorrente.com.br",
+    "compare": "Comparar",
+    "same": "Digite dois sites diferentes.",
+    "five": {
+      "title": "O que comparamos",
+      "text": "Os dois sites passam pelas mesmas verificações. Cada nível exige todos os anteriores."
+    },
+    "opening": "Abrindo a comparação…",
+    "reading": {
+      "title": "Lendo os dois sites…",
+      "text": "A página inicial de cada um e até mais três. Pode levar até 30 segundos."
+    },
+    "checked": "Verificado: {date}",
+    "link": {
+      "copy": "Copiar link",
+      "copied": "Link copiado",
+      "failed": "Copie o endereço do seu navegador.",
+      "until": "O link funciona até {date}"
+    },
+    "summary": {
+      "0": "Os agentes de IA não conseguem acessá-lo.",
+      "1": "Acessível, mas suas páginas não são fáceis de encontrar.",
+      "2": "Localizável, mas não dá para ler o suficiente.",
+      "3": "Legível, mas os formulários e botões não são fáceis de usar.",
+      "4": "Utilizável, mas falta algo para comprar.",
+      "5": "Os agentes de IA conseguem ir até a compra.",
+      "all": "Alcança todos os níveis que se aplicam a ele."
+    },
+    "fixes": {
+      "pass": "{count, plural, one {# correção para passar seu concorrente} other {# correções para passar seu concorrente}}",
+      "match": "{count, plural, one {# correção para alcançar seu concorrente} other {# correções para alcançar seu concorrente}}",
+      "level": "{count, plural, one {# correção para chegar ao nível {level}} other {# correções para chegar ao nível {level}}}",
+      "result": "{count, plural, one {Com ela feita, você chega ao nível {level}.} other {Com as # feitas, você chega ao nível {level}.}}",
+      "ahead": "Você já está à frente do seu concorrente.",
+      "even": "Vocês estão no mesmo nível agora. Com isso, você passa à frente."
+    },
+    "done": {
+      "title": "Nada segura seu site",
+      "text": "Ele alcança todos os níveis que se aplicam a ele."
+    },
+    "checks": {
+      "title": "Todas as verificações",
+      "you": "Você",
+      "them": "Concorrente",
+      "ok": "OK",
+      "fix": "A corrigir",
+      "improve": "Pode melhorar",
+      "unknown": "Não verificado"
+    },
+    "cta": {
+      "title": "Quem as respostas de IA recomendam?",
+      "text": "Veja onde o ChatGPT, o Gemini e o Google AI mencionam você e seu concorrente."
+    },
+    "hidden": {
+      "title": "Não mostramos o resultado deste site",
+      "text": "O dono de {domain} nos pediu isso."
+    },
+    "gone": {
+      "title": "Esta comparação não está mais aqui",
+      "text": "Os links funcionam por 30 dias ou até o dono de um site pedir a remoção do resultado. Você pode comparar os sites de novo."
+    },
+    "limit": "Você pode verificar 5 sites por hora, e uma comparação pode usar dois. Tente de novo em {minutes} min.",
+    "removal": "Os resultados vêm de páginas públicas no dia da verificação e não avaliam as empresas. Se um site é seu, você pode <link>pedir que removamos o resultado dele</link>."
   }
 }

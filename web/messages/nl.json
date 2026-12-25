@@ -30750,6 +30750,7 @@
     "more": "Meer om te bekijken op deze pagina's: {count}",
     "onPage": "Op {page}",
     "pages": "Gelezen pagina's: {pages}",
+    "compare": "Vergelijk met een concurrent",
     "nothing": {
       "title": "Niets op te lossen",
       "text": "De gelezen pagina's zijn door elke controle gekomen."
@@ -30803,5 +30804,75 @@
       "5": "AI-agents kunnen op je site helemaal tot de aankoop komen.",
       "all": "AI-agents halen elk niveau dat voor je site geldt."
     }
+  },
+  "compareTool": {
+    "title": "Op welke site komen AI-agents verder?",
+    "metaDescription": "Vergelijk je site met die van een concurrent: hoe ver AI-agents op elke site komen en wat je moet oplossen om voor te liggen. Gratis, geen account nodig.",
+    "subtitle": "Zie je site naast die van je concurrent, en wat je moet oplossen om voor te liggen.",
+    "yours": "Jouw site",
+    "rival": "Jouw concurrent",
+    "rivalPlaceholder": "concurrent.nl",
+    "compare": "Vergelijken",
+    "same": "Vul twee verschillende sites in.",
+    "five": {
+      "title": "Wat we vergelijken",
+      "text": "Beide sites krijgen dezelfde controles. Voor elk niveau zijn alle niveaus eronder nodig."
+    },
+    "opening": "Vergelijking wordt geopend…",
+    "reading": {
+      "title": "Beide sites worden gelezen…",
+      "text": "De homepage van elke site en maximaal drie andere pagina's. Dit kan tot 30 seconden duren."
+    },
+    "checked": "Gecontroleerd: {date}",
+    "link": {
+      "copy": "Link kopiëren",
+      "copied": "Link gekopieerd",
+      "failed": "Kopieer het adres uit je browser.",
+      "until": "De link werkt tot {date}"
+    },
+    "summary": {
+      "0": "AI-agents kunnen de site niet bereiken.",
+      "1": "Bereikbaar, maar de pagina's zijn niet makkelijk te vinden.",
+      "2": "Vindbaar, maar er is niet genoeg te lezen.",
+      "3": "Leesbaar, maar formulieren en knoppen zijn niet makkelijk te gebruiken.",
+      "4": "Bruikbaar, maar er ontbreekt iets om te kunnen kopen.",
+      "5": "AI-agents kunnen tot en met de aankoop komen.",
+      "all": "De site haalt elk niveau dat van toepassing is."
+    },
+    "fixes": {
+      "pass": "{count, plural, one {# verbetering om je concurrent voorbij te gaan} other {# verbeteringen om je concurrent voorbij te gaan}}",
+      "match": "{count, plural, one {# verbetering om op gelijke hoogte met je concurrent te komen} other {# verbeteringen om op gelijke hoogte met je concurrent te komen}}",
+      "level": "{count, plural, one {# verbetering om niveau {level} te bereiken} other {# verbeteringen om niveau {level} te bereiken}}",
+      "result": "{count, plural, one {Als die klaar is, bereik je niveau {level}.} other {Als alle # klaar zijn, bereik je niveau {level}.}}",
+      "ahead": "Je ligt al voor op je concurrent.",
+      "even": "Jullie zitten nu op hetzelfde niveau. Hiermee kom je voor te liggen."
+    },
+    "done": {
+      "title": "Niets houdt je site tegen",
+      "text": "De site haalt elk niveau dat van toepassing is."
+    },
+    "checks": {
+      "title": "Alle controles",
+      "you": "Jij",
+      "them": "Concurrent",
+      "ok": "OK",
+      "fix": "Op te lossen",
+      "improve": "Kan beter",
+      "unknown": "Niet gecontroleerd"
+    },
+    "cta": {
+      "title": "Wie van jullie bevelen AI-antwoorden aan?",
+      "text": "Zie waar ChatGPT, Gemini en Google AI jou en je concurrent noemen."
+    },
+    "hidden": {
+      "title": "We tonen het resultaat van deze site niet",
+      "text": "De eigenaar van {domain} heeft ons dat gevraagd."
+    },
+    "gone": {
+      "title": "Deze vergelijking is er niet meer",
+      "text": "Links werken 30 dagen, of tot de eigenaar van een site ons vraagt het resultaat te verwijderen. Je kunt de sites opnieuw vergelijken."
+    },
+    "limit": "Je kunt 5 sites per uur controleren en een vergelijking kan er twee gebruiken. Probeer het over {minutes} min. opnieuw.",
+    "removal": "De resultaten komen van openbare pagina's op de dag van de controle en beoordelen de bedrijven niet. Is een site van jou, dan kun je <link>ons vragen het resultaat te verwijderen</link>."
   }
 }

@@ -88,6 +88,13 @@ describe('readSite', () => {
       code: 'fields_many',
       page: '/contact',
     });
+    const plain = await read(SITE);
+    expect(plain.result.checks.find((c) => c.key === 'form-fields')).toEqual({
+      key: 'form-fields',
+      level: 'usable',
+      status: 'na',
+      code: 'fields_none',
+    });
     // It sells nothing: that level doesn't apply, so none of its checks do.
     expect(result.checks.some((c) => c.level === 'buyable')).toBe(false);
   });

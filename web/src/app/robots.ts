@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { isCloud } from '@/config/plans';
+import { COMPARISON_API } from '@/lib/public-tools/compare-readiness';
 import { PUBLIC_TOOLS, publicToolPath } from '@/lib/public-tools/tools';
 
 /**
@@ -10,7 +11,9 @@ import { PUBLIC_TOOLS, publicToolPath } from '@/lib/public-tools/tools';
  * is the authenticated product UI and provides no value in search, but for the
  * free public tools (lib/public-tools/tools.ts), which are open on the cloud.
  * Their scripts and styles are too, so a search engine can draw the page; each
- * still answers with the noindex header (web/vercel.json).
+ * still answers with the noindex header (web/vercel.json). So does a shared
+ * comparison's preview image, which social sites fetch only where robots.txt
+ * lets them.
  */
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -18,7 +21,11 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         ...(isCloud() && {
-          allow: [...PUBLIC_TOOLS.map((t) => publicToolPath(t.slug)), '/_next/static/'],
+          allow: [
+            ...PUBLIC_TOOLS.map((t) => publicToolPath(t.slug)),
+            `${COMPARISON_API}/`,
+            '/_next/static/',
+          ],
         }),
         disallow: '/',
       },

@@ -25,6 +25,7 @@ export function ToolPage({
   subtitle,
   note,
   cta,
+  keeps,
   children,
 }: {
   slug: PublicToolSlug;
@@ -33,8 +34,10 @@ export function ToolPage({
   subtitle: string;
   /** A line under the subtitle, such as what happens to what is typed. */
   note?: ReactNode;
-  /** What signing up adds to this tool, in place of the words every tool shows. */
-  cta?: { title: string; text: string };
+  /** What signing up adds to this tool, in place of the words every tool shows; null for none. */
+  cta?: { title: string; text: string } | null;
+  /** The part of the address (a query parameter) the language menu keeps. */
+  keeps?: string;
   children: ReactNode;
 }) {
   const t = useTranslations('publicTools');
@@ -49,7 +52,7 @@ export function ToolPage({
             {/* eslint-disable-next-line @next/next/no-img-element -- the app's own SVG */}
             <img src="/logo_dark_gold.svg" alt="Ansvisor" className="hidden h-6 dark:block" />
           </a>
-          <ToolLanguageMenu slug={slug} locale={locale} />
+          <ToolLanguageMenu slug={slug} locale={locale} keeps={keeps} />
           <ThemeToggle />
           <a
             href="/sign-in"
@@ -71,20 +74,22 @@ export function ToolPage({
           {note}
         </div>
         {children}
-        <section className={cn(TOOL_CARD, 'flex flex-wrap items-center gap-4 p-5')}>
-          <div className="min-w-60 flex-1">
-            <h2 className="font-semibold">{cta?.title ?? t('ctaTitle')}</h2>
-            <p className="text-sm text-muted-foreground">{cta?.text ?? t('ctaText')}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <a href="/demo" className={buttonVariants({ variant: 'outline' })}>
-              {t('seeDemo')}
-            </a>
-            <a href="/sign-up" className={buttonVariants()}>
-              {tDemo('startFree')}
-            </a>
-          </div>
-        </section>
+        {cta !== null && (
+          <section className={cn(TOOL_CARD, 'flex flex-wrap items-center gap-4 p-5')}>
+            <div className="min-w-60 flex-1">
+              <h2 className="font-semibold">{cta?.title ?? t('ctaTitle')}</h2>
+              <p className="text-sm text-muted-foreground">{cta?.text ?? t('ctaText')}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a href="/demo" className={buttonVariants({ variant: 'outline' })}>
+                {t('seeDemo')}
+              </a>
+              <a href="/sign-up" className={buttonVariants()}>
+                {tDemo('startFree')}
+              </a>
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );

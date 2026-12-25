@@ -22,6 +22,7 @@ const packages = [/^@radix-ui\/react-checkbox$/, /^sonner$/];
  */
 const KEEPS: Record<string, string[]> = {
   'agent-readiness': ['lib/public-tools/checked-site.ts'],
+  'compare-agent-readiness': ['lib/public-tools/checked-site.ts'],
 };
 
 const filesUnder = (dir: string): string[] =>

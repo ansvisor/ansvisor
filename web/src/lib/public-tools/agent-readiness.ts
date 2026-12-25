@@ -4,17 +4,19 @@
  */
 export type ReadinessLevelKey = 'reachable' | 'findable' | 'readable' | 'usable' | 'buyable';
 
+/** What a check found to fix, as a code the page words, and on which page. */
+export interface ReadinessFix {
+  code: string;
+  params: Record<string, string | number>;
+  page: string;
+}
+
 export interface SiteReadiness {
   level: number;
   of: number;
   levels: { key: ReadinessLevelKey; status: 'done' | 'open' | 'na' }[];
   /** Up to three; `holds`: it keeps the site from a level. */
-  fixes: {
-    code: string;
-    holds: boolean;
-    params: Record<string, string | number>;
-    page: string;
-  }[];
+  fixes: (ReadinessFix & { holds: boolean })[];
   more: number;
   pages: string[];
 }

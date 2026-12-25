@@ -30742,6 +30742,7 @@
     "more": "Bu sayfalarda bakılacak başka şeyler: {count}",
     "onPage": "Sayfa: {page}",
     "pages": "Okunan sayfalar: {pages}",
+    "compare": "Rakibinizle karşılaştırın",
     "nothing": {
       "title": "Düzeltilecek bir şey yok",
       "text": "Okunan sayfalar bütün kontrolleri geçti."
@@ -30795,5 +30796,75 @@
       "5": "AI ajanları sitenizde satın almaya kadar ilerleyebiliyor.",
       "all": "AI ajanları sitenizde geçerli olan her seviyeyi tamamlıyor."
     }
+  },
+  "compareTool": {
+    "title": "AI ajanları hangi sitede daha ileri gidiyor?",
+    "metaDescription": "Sitenizi rakibinizle karşılaştırın: AI ajanları ikisinde ne kadar ilerliyor, öne geçmek için neyi düzeltmelisiniz? Ücretsiz, hesap gerekmez.",
+    "subtitle": "Sitenizi rakibinizle yan yana görün ve önüne geçmek için neyi düzelteceğinizi öğrenin.",
+    "yours": "Siteniz",
+    "rival": "Rakibiniz",
+    "rivalPlaceholder": "rakibiniz.com",
+    "compare": "Karşılaştır",
+    "same": "İki farklı site girin.",
+    "five": {
+      "title": "Neleri karşılaştırıyoruz?",
+      "text": "İki site de aynı kontrollerden geçer. Her seviye için altındakilerin hepsi gerekir."
+    },
+    "opening": "Karşılaştırma açılıyor…",
+    "reading": {
+      "title": "İki site okunuyor…",
+      "text": "Her birinin ana sayfası ve en fazla üç sayfası daha. 30 saniyeye kadar sürebilir."
+    },
+    "checked": "Kontrol tarihi: {date}",
+    "link": {
+      "copy": "Bağlantıyı kopyala",
+      "copied": "Bağlantı kopyalandı",
+      "failed": "Adresi tarayıcınızın adres çubuğundan kopyalayın.",
+      "until": "Bağlantı şu tarihe kadar çalışır: {date}"
+    },
+    "summary": {
+      "0": "AI ajanları siteye ulaşamıyor.",
+      "1": "Ulaşılabiliyor ama sayfaları kolay bulunmuyor.",
+      "2": "Bulunabiliyor ama yeterince okunamıyor.",
+      "3": "Okunabiliyor ama formlar ve düğmeler rahat kullanılamıyor.",
+      "4": "Kullanılabiliyor ama satın almak için bir bilgi eksik.",
+      "5": "AI ajanları satın almaya kadar ilerleyebiliyor.",
+      "all": "Kendisi için geçerli bütün seviyelere ulaşıyor."
+    },
+    "fixes": {
+      "pass": "{count, plural, one {Rakibinizin önüne geçmek için # düzeltme} other {Rakibinizin önüne geçmek için # düzeltme}}",
+      "match": "{count, plural, one {Rakibinize yetişmek için # düzeltme} other {Rakibinize yetişmek için # düzeltme}}",
+      "level": "{count, plural, one {Seviye {level} için # düzeltme} other {Seviye {level} için # düzeltme}}",
+      "result": "{count, plural, one {Tamamlanınca ulaşacağınız seviye: {level}.} other {Hepsi tamamlanınca ulaşacağınız seviye: {level}.}}",
+      "ahead": "Rakibinizin zaten önündesiniz.",
+      "even": "Şu an aynı seviyedesiniz. Bununla öne geçersiniz."
+    },
+    "done": {
+      "title": "Sitenizi geride tutan bir şey yok",
+      "text": "Kendisi için geçerli bütün seviyelere ulaşıyor."
+    },
+    "checks": {
+      "title": "Bütün kontroller",
+      "you": "Siz",
+      "them": "Rakip",
+      "ok": "Tamam",
+      "fix": "Düzeltilmeli",
+      "improve": "İyileştirilebilir",
+      "unknown": "Kontrol edilmedi"
+    },
+    "cta": {
+      "title": "AI yanıtlarında hanginiz öneriliyor?",
+      "text": "ChatGPT, Gemini ve Google AI'ın sizi ve rakibinizi nerede andığını görün."
+    },
+    "hidden": {
+      "title": "Bu sitenin sonucunu göstermiyoruz",
+      "text": "{domain} sitesinin sahibi göstermememizi istedi."
+    },
+    "gone": {
+      "title": "Bu karşılaştırma artık yok",
+      "text": "Bağlantılar 30 gün ya da bir site sahibi sonucunun kaldırılmasını isteyene kadar çalışır. Siteleri yeniden karşılaştırabilirsiniz."
+    },
+    "limit": "Saatte 5 site kontrol edebilirsiniz, bir karşılaştırma bunun ikisini kullanabilir. {minutes} dk sonra yeniden deneyin.",
+    "removal": "Sonuçlar kontrol günündeki herkese açık sayfalara dayanır, şirketleri puanlamaz. Site sizinse <link>sonucun kaldırılmasını isteyebilirsiniz</link>."
   }
 }

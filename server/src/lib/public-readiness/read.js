@@ -220,7 +220,8 @@ export function siteReadiness(home, pages, productUrl = null) {
         }
       }
       const { status, code, params } = worst.check;
-      const entry = { key: check.key, level: own.key, status };
+      // One that wasn't told says why: a page without forms isn't one we couldn't check.
+      const entry = { key: check.key, level: own.key, status, ...(status === 'na' && { code }) };
       checks.push(entry);
       if (!WORST[status]) continue;
       if (status === 'fail') clear = false;

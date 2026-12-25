@@ -257,6 +257,7 @@ const OPEN_ROUTES: Record<string, string> = {
   // The free agent readiness page (#3833): no one is signed in, and no
   // workspace is known. Its own limits hold (readiness_claim, 00707).
   'public/agent-readiness:POST': 'a free check of a public site, before any account',
+  'public/agent-readiness/compare:POST': 'the same check of two sites (#3848), before any account',
   'stripe/add-card:POST': 'billing: starting the plan from a trial without a card',
   'stripe/agency:POST': 'billing: buying an agency plan',
   'stripe/checkout:POST': 'billing: choosing a plan',

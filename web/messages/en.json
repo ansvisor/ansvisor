@@ -30318,6 +30318,7 @@
     "more": "More to look at on these pages: {count}",
     "onPage": "On {page}",
     "pages": "Pages read: {pages}",
+    "compare": "Compare with a competitor",
     "nothing": {
       "title": "Nothing to fix",
       "text": "The pages read passed every check."
@@ -30371,5 +30372,75 @@
       "5": "AI agents can get all the way to buying on your site.",
       "all": "AI agents complete every level that applies to your site."
     }
+  },
+  "compareTool": {
+    "title": "Which site do AI agents get further on?",
+    "metaDescription": "Compare your site with a competitor's: how far AI agents get on each, and what to fix to get ahead. Free, no account needed.",
+    "subtitle": "See your site next to your competitor's, and what to fix to get ahead.",
+    "yours": "Your site",
+    "rival": "Your competitor",
+    "rivalPlaceholder": "competitor.com",
+    "compare": "Compare",
+    "same": "Enter two different sites.",
+    "five": {
+      "title": "What we compare",
+      "text": "Both sites go through the same checks. Each level needs every level below it."
+    },
+    "opening": "Opening the comparison…",
+    "reading": {
+      "title": "Reading both sites…",
+      "text": "The home page of each and up to three more. This can take up to 30 seconds."
+    },
+    "checked": "Checked {date}",
+    "link": {
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "failed": "Copy the address from your browser instead.",
+      "until": "The link works until {date}"
+    },
+    "summary": {
+      "0": "AI agents can't reach it.",
+      "1": "Reachable, but its pages aren't easy to find.",
+      "2": "Findable, but not enough of it can be read.",
+      "3": "Readable, but its forms and buttons aren't easy to use.",
+      "4": "Usable, but something needed to buy is missing.",
+      "5": "AI agents can get all the way to buying.",
+      "all": "It reaches every level that applies to it."
+    },
+    "fixes": {
+      "pass": "{count, plural, one {# fix to pass your competitor} other {# fixes to pass your competitor}}",
+      "match": "{count, plural, one {# fix to catch up with your competitor} other {# fixes to catch up with your competitor}}",
+      "level": "{count, plural, one {# fix to reach Level {level}} other {# fixes to reach Level {level}}}",
+      "result": "{count, plural, one {Once it's done, you reach Level {level}.} other {Once all # are done, you reach Level {level}.}}",
+      "ahead": "You're already ahead of your competitor.",
+      "even": "You're on the same level now. This puts you ahead."
+    },
+    "done": {
+      "title": "Nothing holds your site back",
+      "text": "It reaches every level that applies to it."
+    },
+    "checks": {
+      "title": "All checks",
+      "you": "You",
+      "them": "Competitor",
+      "ok": "OK",
+      "fix": "To fix",
+      "improve": "Could be better",
+      "unknown": "Not checked"
+    },
+    "cta": {
+      "title": "Which of you do AI answers recommend?",
+      "text": "See where ChatGPT, Gemini and Google AI mention you and your competitor."
+    },
+    "hidden": {
+      "title": "We don't show this site's result",
+      "text": "The owner of {domain} asked us not to."
+    },
+    "gone": {
+      "title": "This comparison is no longer here",
+      "text": "Links work for 30 days, or until a site's owner asks us to remove its result. You can compare the sites again."
+    },
+    "limit": "You can check 5 sites an hour, and a comparison can use two of them. Try again in {minutes} min.",
+    "removal": "Results come from public pages on the day of the check and don't rate the companies. If a site is yours, you can <link>ask us to remove its result</link>."
   }
 }

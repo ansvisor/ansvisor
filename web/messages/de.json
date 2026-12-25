@@ -30754,6 +30754,7 @@
     "more": "Weitere Punkte auf diesen Seiten: {count}",
     "onPage": "Auf {page}",
     "pages": "Gelesene Seiten: {pages}",
+    "compare": "Mit einem Wettbewerber vergleichen",
     "nothing": {
       "title": "Nichts zu beheben",
       "text": "Die gelesenen Seiten haben jede Prüfung bestanden."
@@ -30807,5 +30808,75 @@
       "5": "KI-Agenten kommen auf Ihrer Website bis zum Kauf.",
       "all": "KI-Agenten erfüllen jede Stufe, die für Ihre Website gilt."
     }
+  },
+  "compareTool": {
+    "title": "Auf welcher Website kommen KI-Agenten weiter?",
+    "metaDescription": "Vergleichen Sie Ihre Website mit der eines Wettbewerbers: wie weit KI-Agenten jeweils kommen und was Sie beheben sollten, um vorn zu liegen. Kostenlos, kein Konto nötig.",
+    "subtitle": "Sehen Sie Ihre Website neben der Ihres Wettbewerbers und was Sie beheben sollten, um vorn zu liegen.",
+    "yours": "Ihre Website",
+    "rival": "Ihr Wettbewerber",
+    "rivalPlaceholder": "wettbewerber.de",
+    "compare": "Vergleichen",
+    "same": "Geben Sie zwei verschiedene Websites ein.",
+    "five": {
+      "title": "Was wir vergleichen",
+      "text": "Beide Websites durchlaufen dieselben Prüfungen. Jede Stufe setzt alle Stufen darunter voraus."
+    },
+    "opening": "Vergleich wird geöffnet…",
+    "reading": {
+      "title": "Beide Websites werden gelesen…",
+      "text": "Jeweils die Startseite und bis zu drei weitere Seiten. Das kann bis zu 30 Sekunden dauern."
+    },
+    "checked": "Geprüft: {date}",
+    "link": {
+      "copy": "Link kopieren",
+      "copied": "Link kopiert",
+      "failed": "Kopieren Sie stattdessen die Adresse aus Ihrem Browser.",
+      "until": "Der Link funktioniert bis {date}"
+    },
+    "summary": {
+      "0": "KI-Agenten können sie nicht erreichen.",
+      "1": "Erreichbar, aber ihre Seiten sind nicht leicht zu finden.",
+      "2": "Auffindbar, aber es ist nicht genug davon lesbar.",
+      "3": "Lesbar, aber Formulare und Buttons sind nicht leicht zu bedienen.",
+      "4": "Bedienbar, aber zum Kaufen fehlt etwas.",
+      "5": "KI-Agenten kommen bis zum Kauf.",
+      "all": "Sie erreicht jede Stufe, die für sie gilt."
+    },
+    "fixes": {
+      "pass": "{count, plural, one {# Korrektur, um Ihren Wettbewerber zu überholen} other {# Korrekturen, um Ihren Wettbewerber zu überholen}}",
+      "match": "{count, plural, one {# Korrektur, um Ihren Wettbewerber einzuholen} other {# Korrekturen, um Ihren Wettbewerber einzuholen}}",
+      "level": "{count, plural, one {# Korrektur bis Stufe {level}} other {# Korrekturen bis Stufe {level}}}",
+      "result": "{count, plural, one {Danach erreichen Sie Stufe {level}.} other {Sind alle # erledigt, erreichen Sie Stufe {level}.}}",
+      "ahead": "Sie liegen bereits vor Ihrem Wettbewerber.",
+      "even": "Sie sind jetzt auf derselben Stufe. Damit liegen Sie vorn."
+    },
+    "done": {
+      "title": "Nichts hält Ihre Website zurück",
+      "text": "Sie erreicht jede Stufe, die für sie gilt."
+    },
+    "checks": {
+      "title": "Alle Prüfungen",
+      "you": "Sie",
+      "them": "Wettbewerber",
+      "ok": "OK",
+      "fix": "Zu beheben",
+      "improve": "Ausbaufähig",
+      "unknown": "Nicht geprüft"
+    },
+    "cta": {
+      "title": "Wen von Ihnen empfehlen KI-Antworten?",
+      "text": "Sehen Sie, wo ChatGPT, Gemini und Google AI Sie und Ihren Wettbewerber nennen."
+    },
+    "hidden": {
+      "title": "Wir zeigen das Ergebnis dieser Website nicht",
+      "text": "Der Inhaber von {domain} hat uns darum gebeten."
+    },
+    "gone": {
+      "title": "Diesen Vergleich gibt es nicht mehr",
+      "text": "Links funktionieren 30 Tage lang oder bis der Inhaber einer Website uns bittet, ihr Ergebnis zu entfernen. Sie können die Websites erneut vergleichen."
+    },
+    "limit": "Sie können 5 Websites pro Stunde prüfen, ein Vergleich kann zwei davon verbrauchen. Versuchen Sie es in {minutes} Min. erneut.",
+    "removal": "Die Ergebnisse beruhen auf öffentlichen Seiten am Tag der Prüfung und bewerten nicht die Unternehmen. Gehört eine Website Ihnen, können Sie <link>uns bitten, ihr Ergebnis zu entfernen</link>."
   }
 }

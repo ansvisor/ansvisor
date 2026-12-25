@@ -30750,6 +30750,7 @@
     "more": "Altro da vedere in queste pagine: {count}",
     "onPage": "In {page}",
     "pages": "Pagine lette: {pages}",
+    "compare": "Confronta con un concorrente",
     "nothing": {
       "title": "Niente da correggere",
       "text": "Le pagine lette hanno superato tutti i controlli."
@@ -30803,5 +30804,75 @@
       "5": "Gli agenti AI possono arrivare fino all'acquisto sul tuo sito.",
       "all": "Gli agenti AI completano ogni livello che si applica al tuo sito."
     }
+  },
+  "compareTool": {
+    "title": "Su quale sito gli agenti AI arrivano più lontano?",
+    "metaDescription": "Confronta il tuo sito con quello di un concorrente: fin dove arrivano gli agenti AI su ciascuno e cosa correggere per passare avanti. Gratis, senza account.",
+    "subtitle": "Guarda il tuo sito accanto a quello del tuo concorrente e cosa correggere per passare avanti.",
+    "yours": "Il tuo sito",
+    "rival": "Il tuo concorrente",
+    "rivalPlaceholder": "concorrente.it",
+    "compare": "Confronta",
+    "same": "Inserisci due siti diversi.",
+    "five": {
+      "title": "Che cosa confrontiamo",
+      "text": "Entrambi i siti passano gli stessi controlli. Ogni livello richiede tutti quelli sotto."
+    },
+    "opening": "Apertura del confronto…",
+    "reading": {
+      "title": "Lettura dei due siti…",
+      "text": "La pagina iniziale di ciascuno e fino ad altre tre. Può richiedere fino a 30 secondi."
+    },
+    "checked": "Controllato: {date}",
+    "link": {
+      "copy": "Copia link",
+      "copied": "Link copiato",
+      "failed": "Copia l'indirizzo dal tuo browser.",
+      "until": "Il link funziona fino al {date}"
+    },
+    "summary": {
+      "0": "Gli agenti AI non riescono a raggiungerlo.",
+      "1": "Raggiungibile, ma le sue pagine non sono facili da trovare.",
+      "2": "Trovabile, ma non se ne legge abbastanza.",
+      "3": "Leggibile, ma moduli e pulsanti non sono facili da usare.",
+      "4": "Utilizzabile, ma manca qualcosa per acquistare.",
+      "5": "Gli agenti AI possono arrivare fino all'acquisto.",
+      "all": "Raggiunge tutti i livelli che lo riguardano."
+    },
+    "fixes": {
+      "pass": "{count, plural, one {# correzione per superare il tuo concorrente} other {# correzioni per superare il tuo concorrente}}",
+      "match": "{count, plural, one {# correzione per raggiungere il tuo concorrente} other {# correzioni per raggiungere il tuo concorrente}}",
+      "level": "{count, plural, one {# correzione per arrivare al livello {level}} other {# correzioni per arrivare al livello {level}}}",
+      "result": "{count, plural, one {Una volta fatta, arrivi al livello {level}.} other {Una volta fatte tutte e #, arrivi al livello {level}.}}",
+      "ahead": "Sei già davanti al tuo concorrente.",
+      "even": "Ora siete allo stesso livello. Così passi avanti."
+    },
+    "done": {
+      "title": "Niente frena il tuo sito",
+      "text": "Raggiunge tutti i livelli che lo riguardano."
+    },
+    "checks": {
+      "title": "Tutti i controlli",
+      "you": "Tu",
+      "them": "Concorrente",
+      "ok": "OK",
+      "fix": "Da correggere",
+      "improve": "Migliorabile",
+      "unknown": "Non controllato"
+    },
+    "cta": {
+      "title": "Chi consigliano le risposte AI?",
+      "text": "Scopri dove ChatGPT, Gemini e Google AI menzionano te e il tuo concorrente."
+    },
+    "hidden": {
+      "title": "Non mostriamo il risultato di questo sito",
+      "text": "Ce lo ha chiesto il proprietario di {domain}."
+    },
+    "gone": {
+      "title": "Questo confronto non c'è più",
+      "text": "I link funzionano per 30 giorni o finché il proprietario di un sito non ci chiede di rimuovere il suo risultato. Puoi confrontare di nuovo i siti."
+    },
+    "limit": "Puoi controllare 5 siti all'ora e un confronto può usarne due. Riprova tra {minutes} min.",
+    "removal": "I risultati vengono dalle pagine pubbliche nel giorno del controllo e non valutano le aziende. Se un sito è tuo, puoi <link>chiederci di rimuovere il suo risultato</link>."
   }
 }

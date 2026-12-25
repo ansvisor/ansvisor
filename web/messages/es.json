@@ -30748,6 +30748,7 @@
     "more": "Más cosas que revisar en estas páginas: {count}",
     "onPage": "En {page}",
     "pages": "Páginas leídas: {pages}",
+    "compare": "Comparar con un competidor",
     "nothing": {
       "title": "Nada que corregir",
       "text": "Las páginas leídas han superado todas las comprobaciones."
@@ -30801,5 +30802,75 @@
       "5": "Los agentes de IA pueden llegar hasta la compra en tu sitio.",
       "all": "Los agentes de IA completan todos los niveles que se aplican a tu sitio."
     }
+  },
+  "compareTool": {
+    "title": "¿En qué sitio llegan más lejos los agentes de IA?",
+    "metaDescription": "Compara tu sitio con el de un competidor: hasta dónde llegan los agentes de IA en cada uno y qué corregir para ponerte por delante. Gratis, sin cuenta.",
+    "subtitle": "Mira tu sitio junto al de tu competidor y qué corregir para ponerte por delante.",
+    "yours": "Tu sitio",
+    "rival": "Tu competidor",
+    "rivalPlaceholder": "competidor.com",
+    "compare": "Comparar",
+    "same": "Escribe dos sitios distintos.",
+    "five": {
+      "title": "Qué comparamos",
+      "text": "Los dos sitios pasan las mismas comprobaciones. Cada nivel necesita todos los anteriores."
+    },
+    "opening": "Abriendo la comparación…",
+    "reading": {
+      "title": "Leyendo los dos sitios…",
+      "text": "La página de inicio de cada uno y hasta tres más. Puede tardar hasta 30 segundos."
+    },
+    "checked": "Comprobado: {date}",
+    "link": {
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado",
+      "failed": "Copia la dirección desde tu navegador.",
+      "until": "El enlace funciona hasta el {date}"
+    },
+    "summary": {
+      "0": "Los agentes de IA no pueden acceder.",
+      "1": "Accesible, pero sus páginas no son fáciles de encontrar.",
+      "2": "Localizable, pero no se puede leer lo suficiente.",
+      "3": "Legible, pero sus formularios y botones no son fáciles de usar.",
+      "4": "Utilizable, pero falta algo para poder comprar.",
+      "5": "Los agentes de IA pueden llegar hasta la compra.",
+      "all": "Alcanza todos los niveles que le corresponden."
+    },
+    "fixes": {
+      "pass": "{count, plural, one {# corrección para superar a tu competidor} other {# correcciones para superar a tu competidor}}",
+      "match": "{count, plural, one {# corrección para alcanzar a tu competidor} other {# correcciones para alcanzar a tu competidor}}",
+      "level": "{count, plural, one {# corrección para llegar al nivel {level}} other {# correcciones para llegar al nivel {level}}}",
+      "result": "{count, plural, one {Cuando esté hecha, llegas al nivel {level}.} other {Cuando estén hechas las #, llegas al nivel {level}.}}",
+      "ahead": "Ya vas por delante de tu competidor.",
+      "even": "Ahora estáis en el mismo nivel. Con esto te pones por delante."
+    },
+    "done": {
+      "title": "Nada frena a tu sitio",
+      "text": "Alcanza todos los niveles que le corresponden."
+    },
+    "checks": {
+      "title": "Todas las comprobaciones",
+      "you": "Tú",
+      "them": "Competidor",
+      "ok": "Correcto",
+      "fix": "Por corregir",
+      "improve": "Mejorable",
+      "unknown": "Sin comprobar"
+    },
+    "cta": {
+      "title": "¿A quién recomiendan las respuestas de IA?",
+      "text": "Descubre dónde ChatGPT, Gemini y Google AI te mencionan a ti y a tu competidor."
+    },
+    "hidden": {
+      "title": "No mostramos el resultado de este sitio",
+      "text": "El propietario de {domain} nos lo ha pedido."
+    },
+    "gone": {
+      "title": "Esta comparación ya no está disponible",
+      "text": "Los enlaces funcionan 30 días o hasta que el propietario de un sitio nos pida quitar su resultado. Puedes comparar los sitios de nuevo."
+    },
+    "limit": "Puedes comprobar 5 sitios por hora y una comparación puede usar dos. Vuelve a intentarlo en {minutes} min.",
+    "removal": "Los resultados salen de páginas públicas el día de la comprobación y no valoran a las empresas. Si un sitio es tuyo, puedes <link>pedirnos que quitemos su resultado</link>."
   }
 }

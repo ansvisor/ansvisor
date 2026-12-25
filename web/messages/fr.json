@@ -30754,6 +30754,7 @@
     "more": "Autres points à voir sur ces pages : {count}",
     "onPage": "Sur {page}",
     "pages": "Pages lues : {pages}",
+    "compare": "Comparer avec un concurrent",
     "nothing": {
       "title": "Rien à corriger",
       "text": "Les pages lues ont réussi toutes les vérifications."
@@ -30807,5 +30808,75 @@
       "5": "Les agents IA peuvent aller jusqu'à l'achat sur votre site.",
       "all": "Les agents IA valident tous les niveaux qui s'appliquent à votre site."
     }
+  },
+  "compareTool": {
+    "title": "Sur quel site les agents IA vont-ils le plus loin ?",
+    "metaDescription": "Comparez votre site à celui d'un concurrent : jusqu'où vont les agents IA sur chacun et quoi corriger pour passer devant. Gratuit, sans compte.",
+    "subtitle": "Voyez votre site à côté de celui de votre concurrent, et quoi corriger pour passer devant.",
+    "yours": "Votre site",
+    "rival": "Votre concurrent",
+    "rivalPlaceholder": "concurrent.fr",
+    "compare": "Comparer",
+    "same": "Saisissez deux sites différents.",
+    "five": {
+      "title": "Ce que nous comparons",
+      "text": "Les deux sites passent les mêmes vérifications. Chaque niveau exige tous ceux en dessous."
+    },
+    "opening": "Ouverture de la comparaison…",
+    "reading": {
+      "title": "Lecture des deux sites…",
+      "text": "La page d'accueil de chacun et jusqu'à trois autres pages. Cela peut prendre jusqu'à 30 secondes."
+    },
+    "checked": "Vérifié : {date}",
+    "link": {
+      "copy": "Copier le lien",
+      "copied": "Lien copié",
+      "failed": "Copiez plutôt l'adresse depuis votre navigateur.",
+      "until": "Le lien fonctionne jusqu'au {date}"
+    },
+    "summary": {
+      "0": "Les agents IA ne peuvent pas y accéder.",
+      "1": "Accessible, mais ses pages sont difficiles à trouver.",
+      "2": "Trouvable, mais trop peu de contenu est lisible.",
+      "3": "Lisible, mais ses formulaires et ses boutons sont difficiles à utiliser.",
+      "4": "Utilisable, mais il manque une information pour acheter.",
+      "5": "Les agents IA peuvent aller jusqu'à l'achat.",
+      "all": "Il atteint tous les niveaux qui s'appliquent à lui."
+    },
+    "fixes": {
+      "pass": "{count, plural, one {# correction pour dépasser votre concurrent} other {# corrections pour dépasser votre concurrent}}",
+      "match": "{count, plural, one {# correction pour rattraper votre concurrent} other {# corrections pour rattraper votre concurrent}}",
+      "level": "{count, plural, one {# correction pour atteindre le niveau {level}} other {# corrections pour atteindre le niveau {level}}}",
+      "result": "{count, plural, one {Une fois faite, vous atteignez le niveau {level}.} other {Une fois les # faites, vous atteignez le niveau {level}.}}",
+      "ahead": "Vous êtes déjà devant votre concurrent.",
+      "even": "Vous êtes au même niveau. Avec cela, vous passez devant."
+    },
+    "done": {
+      "title": "Rien ne freine votre site",
+      "text": "Il atteint tous les niveaux qui s'appliquent à lui."
+    },
+    "checks": {
+      "title": "Toutes les vérifications",
+      "you": "Vous",
+      "them": "Concurrent",
+      "ok": "OK",
+      "fix": "À corriger",
+      "improve": "À améliorer",
+      "unknown": "Non vérifié"
+    },
+    "cta": {
+      "title": "Qui les réponses d'IA recommandent-elles ?",
+      "text": "Voyez où ChatGPT, Gemini et Google AI vous mentionnent, vous et votre concurrent."
+    },
+    "hidden": {
+      "title": "Nous n'affichons pas le résultat de ce site",
+      "text": "Le propriétaire de {domain} nous l'a demandé."
+    },
+    "gone": {
+      "title": "Cette comparaison n'est plus disponible",
+      "text": "Les liens fonctionnent 30 jours, ou jusqu'à ce que le propriétaire d'un site nous demande de retirer son résultat. Vous pouvez comparer les sites à nouveau."
+    },
+    "limit": "Vous pouvez vérifier 5 sites par heure, et une comparaison peut en utiliser deux. Réessayez dans {minutes} min.",
+    "removal": "Les résultats viennent des pages publiques le jour de la vérification et n'évaluent pas les entreprises. Si un site est le vôtre, vous pouvez <link>nous demander de retirer son résultat</link>."
   }
 }
