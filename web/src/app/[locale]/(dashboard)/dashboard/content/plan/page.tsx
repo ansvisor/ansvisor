@@ -209,16 +209,19 @@ export default function ContentPlanPage() {
     };
   }, [activeBrandId, days]);
 
-  // A read for another brand or period (just switched) counts as still loading.
-  const current = read?.brandId === activeBrandId && read.days === days ? read : null;
+  // Another brand's read counts as still loading. Another period's stays, faded,
+  // until the picked one is in, so the card with the period's buttons never goes.
+  const current = read?.brandId === activeBrandId ? read : null;
+  const listStale = current !== null && current.days !== days;
   const plan = useMemo(
     () => (current?.data ? buildPlan({ ...current.data, siteType }) : null),
     [current, siteType],
   );
   // Preview → Firm (maturity.ts), read with the plan: said when its rows come from such opportunities.
   const maturity = plan ? planMaturity(current?.data?.maturity, plan.rows) : null;
-  const insightsRead = insights?.brandId === activeBrandId && insights.days === days;
-  const shown = insightsRead ? insights.data : null;
+  const insightsRead = insights?.brandId === activeBrandId ? insights : null;
+  const insightsStale = insightsRead !== null && insightsRead.days !== days;
+  const shown = insightsRead?.data ?? null;
   // One spinner until both reads are in, so the page opens in its final
   // layout rather than the list first and the sections above it after. A
   // list that failed says so at once.
@@ -338,7 +341,8 @@ export default function ContentPlanPage() {
   // page's address), in the plan's order, with how many.
   const tChatRange = useTranslations('chatPanel.range');
   const tPageTypes = useTranslations('contentEditor.pageTypes');
-  const chatRows = plan && !loading ? rowsFor(plan.rows, card, typeFilter) : null;
+  const chatRows =
+    plan && !loading && !listStale && !insightsStale ? rowsFor(plan.rows, card, typeFilter) : null;
   useChatPageContext(
     activeBrandId && days !== null
       ? {
@@ -402,48 +406,21 @@ export default function ContentPlanPage() {
 
   return (
     <div className="space-y-6">
-      {/* At the tabs' right: the period, then New content, the one word button. */}
+      {/* At the tabs' right: New content, the one word button. */}
       {header(
-        <>
-          <div
-            role="group"
-            aria-label={t('period')}
-            className="inline-flex h-8 rounded-lg border p-0.5 bg-transparent dark:bg-muted/40"
-          >
-            {/* "Last" once, then the lengths: the full name stays each button's label. */}
-            <span aria-hidden className="self-center px-2 text-sm text-muted-foreground">
-              {t('periodLast')}
-            </span>
-            {PLAN_PERIODS.map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-label={t('periods', { days: value })}
-                aria-pressed={days === value}
-                onClick={() => changeDays(value)}
-                className={cn(
-                  'rounded-md px-3 text-sm transition-colors',
-                  days === value ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
-                )}
-              >
-                {t('periodDays', { days: value })}
-              </button>
-            ))}
-          </div>
-          <Button
-            className="ms-1 gap-2"
-            onClick={guard(
-              () => {
-                setPreset(null);
-                setStarting(true);
-              },
-              { action: tActions('createContent') },
-            )}
-          >
-            <Plus className="h-4 w-4" />
-            {t('newContent')}
-          </Button>
-        </>,
+        <Button
+          className="gap-2"
+          onClick={guard(
+            () => {
+              setPreset(null);
+              setStarting(true);
+            },
+            { action: tActions('createContent') },
+          )}
+        >
+          <Plus className="h-4 w-4" />
+          {t('newContent')}
+        </Button>,
       )}
       <NewContentDialog
         open={starting}
@@ -463,23 +440,27 @@ export default function ContentPlanPage() {
         </div>
       ) : (
         <>
-          {shown && current && (
-            <AiResultsStrip
-              results={shown.results}
-              conversions={shown.conversions}
-              days={current.days}
-            />
+          {shown && insightsRead && (
+            <div className={cn('empty:hidden', insightsStale && 'opacity-60')}>
+              <AiResultsStrip
+                results={shown.results}
+                conversions={shown.conversions}
+                days={insightsRead.days}
+              />
+            </div>
           )}
           {mix && (
-            <PageTypeMix
-              rows={mix.rows}
-              covered={mix.covered}
-              selected={typeFilter}
-              onSelect={(type) => {
-                setMixType(type);
-                showPriority();
-              }}
-            />
+            <div className={cn('empty:hidden', insightsStale && 'opacity-60')}>
+              <PageTypeMix
+                rows={mix.rows}
+                covered={mix.covered}
+                selected={typeFilter}
+                onSelect={(type) => {
+                  setMixType(type);
+                  showPriority();
+                }}
+              />
+            </div>
           )}
         </>
       )}
@@ -522,16 +503,49 @@ export default function ContentPlanPage() {
                       <InfoTip label={tShopping('title')} text={tShopping('lead')} />
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    {shopping.read && listTab === 'shopping'
-                      ? tShopping('catalog', {
-                          products: shopping.read.products,
-                          categories: shopping.read.categories,
-                        })
-                      : filtered
-                        ? t('filtered')
-                        : t('ranked')}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <p className="text-xs text-muted-foreground">
+                      {shopping.read && listTab === 'shopping'
+                        ? tShopping('catalog', {
+                            products: shopping.read.products,
+                            categories: shopping.read.categories,
+                          })
+                        : filtered
+                          ? t('filtered')
+                          : t('ranked')}
+                    </p>
+                    {/* The period the list covers (owner, 26 Dec 2026); a shop's Shopping tab has none. */}
+                    {!(shopping.read && listTab === 'shopping') && (
+                      <div
+                        role="group"
+                        aria-label={t('period')}
+                        className="inline-flex h-8 rounded-lg border p-0.5 bg-transparent dark:bg-muted/40"
+                      >
+                        {/* "Last" once, then the lengths: the full name stays each button's label. */}
+                        <span
+                          aria-hidden
+                          className="self-center px-2 text-sm text-muted-foreground"
+                        >
+                          {t('periodLast')}
+                        </span>
+                        {PLAN_PERIODS.map((value) => (
+                          <button
+                            key={value}
+                            type="button"
+                            aria-label={t('periods', { days: value })}
+                            aria-pressed={days === value}
+                            onClick={() => changeDays(value)}
+                            className={cn(
+                              'rounded-md px-3 text-sm transition-colors',
+                              days === value ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
+                            )}
+                          >
+                            {t('periodDays', { days: value })}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
                 {!(shopping.read && listTab === 'shopping') && (
                   <>
@@ -606,7 +620,13 @@ export default function ContentPlanPage() {
                   onCreate={(row) => void shopping.create(row)}
                 />
               ) : (
-                <>
+                <div
+                  aria-busy={listStale}
+                  className={cn(
+                    'flex min-h-0 flex-col',
+                    listStale && 'pointer-events-none opacity-60',
+                  )}
+                >
                   {current?.failed ? (
                     <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
                       <p className="text-sm text-muted-foreground">{t('loadError')}</p>
@@ -641,7 +661,7 @@ export default function ContentPlanPage() {
                       {...rowHandlers}
                     />
                   )}
-                </>
+                </div>
               )}
             </Card>
             {!(shopping.read && listTab === 'shopping') && plan && plan.hidden.length > 0 && (
