@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
+import { getChosenFirst } from '@/lib/actions/chosen-first';
 import {
   brandHasCitations,
   getCitationClassTrend,
@@ -75,6 +76,7 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   lostAnswers: getLostAnswers,
   dataHealth: getDataHealth,
   repeatGaps: getRepeatGaps,
+  chosenFirst: getChosenFirst,
   filterOptions: getBrandFilterOptions,
   trackingWindow: getTrackingWindow,
   prompts: getBrandPrompts,

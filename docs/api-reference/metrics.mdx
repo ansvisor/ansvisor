@@ -119,6 +119,8 @@ GET /api/v1/competitor-comparison?brand_id=<uuid>&date_from=2026-06-01&date_to=2
 
 The brand's benchmark row, one row per competitor (visibility, mentions, citations, appearances) and a `share_of_voice` block with the overall SoV percentage and a per-platform split. Supports `model`, `region`, `topic_id`, and `type` (a competitor type's name, or `none`) to compare against one type of competitor only; the response then adds `share_of_voice.of_type`.
 
+`chosen_first` says who AI names first when people choose: of all AI answers to the brand's Choose (BOFU) prompts, the share that names each brand before any other tracked brand, overall and in `by_platform`. Named first, on the dashboard, counts only the answers that already name the brand; `chosen_first` also counts the answers that leave it out. It covers whole UTC days, so it works for any past window with answers. Under 20 answers `low_sample` is `true` and the rates are `null`; the counts are still there. `format=csv` doesn't include it.
+
 ### Citations
 
 ```http

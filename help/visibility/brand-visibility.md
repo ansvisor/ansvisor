@@ -1,7 +1,7 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, ai share of voice, leads on prompts, you vs rivals, rivals by platform, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, retried answers, failed answers asked again, catch up, caught up answers, prompts a platform keeps leaving empty, repeated gaps, no ai overview, no ai answer shown, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
+keywords: [brand visibility, ai share of voice, leads on prompts, you vs rivals, rivals by platform, chosen first, who does ai name first, prompts where a rival is first, rival alerts, competitor passed you, you overtook, recover, first measurement, first days, trend from day 3, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, metric row arrows, slide metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, retried answers, failed answers asked again, catch up, caught up answers, prompts a platform keeps leaving empty, repeated gaps, no ai overview, no ai answer shown, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost and won prompts, lost prompts card, won prompts, where is the lost tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
 updated: 2026-12-25
@@ -132,7 +132,17 @@ Under the trend and the leaderboard, **You vs. rivals** lists every tracked bran
 - **Share of voice**: each brand's mentions out of every tracked brand's mentions.
 - **Position**: where AI usually names each brand, such as **#1.4**; lower is better, best first. **vs. the leader** shows how many places each brand trails. Every brand is measured alike, so your figure can differ slightly from the **Avg. position** card.
 
+- **Chosen first**: who AI names first when people choose, described next.
+
 There's no Sentiment tab: AI's tone is measured only for your brand.
+
+## Chosen first
+
+The **Chosen first** tab of **You vs. rivals** shows, of all AI answers to your Choose prompts (best-of and recommendation questions), the share that names each brand before any other tracked brand, under **All** and on each AI platform. **Named first** counts only the answers that already name you; Chosen first also counts the answers that leave you out. A line under the table says how many answers put none of these brands first.
+
+**Prompts where a rival is first** lists the prompts whose answers name one rival first more often than you, as counts of answers, widest gap first. Click one to open it.
+
+It always counts Choose prompts, whatever the **Funnel stage** filter; the other filters apply, and past dates work too. Under 20 answers it says **Low sample** instead of a rate; a platform with fewer than 20 shows a dash.
 
 ## AI share of voice
 
@@ -240,7 +250,7 @@ The filters apply to everything on the tab except **Opportunities**, which lists
 
 ## Funnel stage
 
-**Funnel stage**, before the other filters, narrows the tab to one stage of the **Share of funnel** card: **All**, **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU**. Every card, **Data health**, the answers in a card's breakdown and the CSV export then count only that stage's prompts. Prompts with no stage yet, whose intent hasn't been read, are left out. **Share of funnel** keeps all three stages: it compares them.
+**Funnel stage**, before the other filters, narrows the tab to one stage of the **Share of funnel** card: **All**, **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU**. Every card, **Data health**, the answers in a card's breakdown and the CSV export then count only that stage's prompts. Prompts with no stage yet, whose intent hasn't been read, are left out. **Share of funnel** keeps all three stages: it compares them. **Chosen first** always counts Choose.
 
 The stage is kept in the page's address, so a link you share opens on it. It stays when you switch brands, and it doesn't carry over to the other tabs.
 

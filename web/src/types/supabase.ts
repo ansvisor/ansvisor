@@ -7715,6 +7715,7 @@ export type Database = {
           brand_id: string
           competitor_id: string
           day: string
+          first_place_answers: number | null
           model_used: string | null
           negative_count: number
           neutral_count: number
@@ -7737,6 +7738,7 @@ export type Database = {
           brand_id?: string
           competitor_id?: string
           day?: string
+          first_place_answers?: number | null
           model_used?: string | null
           negative_count?: number
           neutral_count?: number
@@ -12170,6 +12172,19 @@ export type Database = {
           models: string[]
           regions: string[]
         }[]
+      }
+      insights_chosen_first_daily: {
+        Args: {
+          p_brand_id: string
+          p_day_from?: string
+          p_day_to?: string
+          p_intents: string[]
+          p_models?: string[]
+          p_prompt_limit?: number
+          p_region?: string
+          p_topic_id?: string
+        }
+        Returns: Json
       }
       insights_funnel_share_daily: {
         Args: {

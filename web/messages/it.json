@@ -13165,7 +13165,8 @@
       "metric": {
         "visibility": "Visibilità",
         "shareOfVoice": "Share of voice",
-        "position": "Posizione"
+        "position": "Posizione",
+        "chosenFirst": "Prima scelta"
       },
       "about": {
         "visibility": "La quota di Prompt con risposta in cui compare ciascun brand, in totale e su ogni piattaforma IA.",
@@ -13180,6 +13181,27 @@
       "behind": "{places} posizioni dietro",
       "you": "Tu",
       "platformsNote": "{count, plural, one {# piattaforma IA} other {# piattaforme IA}} · scorri di lato se non entrano tutte"
+    },
+    "chosenFirst": {
+      "loading": "Caricamento di Prima scelta",
+      "loadFailed": "Impossibile caricare Prima scelta",
+      "empty": "Ancora nessun prompt della fase Scegliere",
+      "emptyTopic": "Nessun prompt della fase Scegliere in questo argomento",
+      "emptyBody": "Aggiungi prompt sul migliore e richieste di consigli per vedere chi l’IA nomina per primo.",
+      "add": "Aggiungi",
+      "base": "{prompts, plural, one {# prompt della fase Scegliere} other {# prompt della fase Scegliere}} · {answers, plural, one {# risposta dell’IA} other {# risposte dell’IA}}",
+      "tip": "Tra tutte le risposte dell’IA ai tuoi prompt della fase Scegliere, la quota che nomina il marchio prima di ogni altro marchio monitorato. Citato per primo conta solo le risposte che già ti nominano, su tutti i prompt. Prima scelta conta anche le risposte che non ti nominano.",
+      "lowSample": "{count, plural, one {Campione ridotto · # risposta} other {Campione ridotto · # risposte}}",
+      "lowSampleBody": "La percentuale appare da {count} risposte. Scegli un periodo più lungo.",
+      "lowSampleShort": "Campione ridotto",
+      "none": "{share} delle risposte non mette al primo posto nessuno di questi marchi.",
+      "behind": "Prompt in cui un concorrente è primo",
+      "behindCount": "{count, number} su {total, plural, one {# prompt} other {# prompt}}",
+      "ofAnswers": "<b>{count}</b> su {total}",
+      "you": "Tu <b>{count}</b>",
+      "showAll": "Mostra tutti ({count})",
+      "showTop": "Mostra i primi {count}",
+      "showLess": "Mostra meno"
     },
     "sovCard": {
       "title": "Share of voice IA",
@@ -13742,6 +13764,11 @@
         "title": "Citato per primo",
         "body": "Tra le risposte dell’IA che ti nominano, la quota in cui sei il primo marchio nominato.",
         "formula": "Citato per primo = risposte che ti nominano per primo ÷ risposte che ti danno una posizione × 100"
+      },
+      "chosenFirst": {
+        "title": "Prima scelta",
+        "body": "Tra tutte le risposte dell’IA ai tuoi prompt della fase Scegliere, la quota in cui sei nominato prima di ogni altro marchio monitorato. A differenza di Citato per primo, contano anche le risposte che non ti nominano.",
+        "formula": "Prima scelta = risposte della fase Scegliere che ti nominano per primo ÷ tutte le risposte della fase Scegliere × 100"
       },
       "citationShare": {
         "title": "Quota di citazioni",

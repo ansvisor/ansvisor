@@ -13113,7 +13113,8 @@
       "metric": {
         "visibility": "可见度",
         "shareOfVoice": "声量份额",
-        "position": "排名"
+        "position": "排名",
+        "chosenFirst": "首选"
       },
       "about": {
         "visibility": "每个品牌出现在已回答 Prompt 中的比例，包括总体及各 AI 平台。",
@@ -13128,6 +13129,27 @@
       "behind": "落后 {places} 位",
       "you": "您",
       "platformsNote": "{count, plural, other {# 个 AI 平台}} · 显示不下时可横向滚动"
+    },
+    "chosenFirst": {
+      "loading": "正在加载首选",
+      "loadFailed": "无法加载首选",
+      "empty": "还没有“选择”阶段的提示词",
+      "emptyTopic": "此主题中没有“选择”阶段的提示词",
+      "emptyBody": "添加询问最佳选择和求推荐的提示词，看看 AI 首先提及谁。",
+      "add": "添加",
+      "base": "{prompts, plural, other {# 个“选择”提示词}} · {answers, plural, other {# 条 AI 回答}}",
+      "tip": "在对您“选择”阶段提示词的所有 AI 回答中，先于其他任何受跟踪品牌提及该品牌的比例。“首先提及”只统计所有提示词中已经提及您的回答。“首选”还会统计没有提及您的回答。",
+      "lowSample": "{count, plural, other {样本量较小 · # 条回答}}",
+      "lowSampleBody": "达到 {count} 条回答后才显示比例。请选择更长的日期范围。",
+      "lowSampleShort": "样本量较小",
+      "none": "{share} 的回答没有把这些品牌中的任何一个放在首位。",
+      "behind": "竞争对手排在首位的提示词",
+      "behindCount": "{total, number} 个提示词中的 {count, number} 个",
+      "ofAnswers": "<b>{count}</b> / {total}",
+      "you": "您 <b>{count}</b>",
+      "showAll": "显示全部 {count} 项",
+      "showTop": "显示前 {count} 项",
+      "showLess": "收起"
     },
     "sovCard": {
       "title": "AI 声量份额",
@@ -13690,6 +13712,11 @@
         "title": "首先提及",
         "body": "在提及您的 AI 回答中，您是第一个被提及品牌的比例。",
         "formula": "首先提及 = 首先提及您的回答 ÷ 给出您排名的回答 × 100"
+      },
+      "chosenFirst": {
+        "title": "首选",
+        "body": "在对您“选择”阶段提示词的所有 AI 回答中，您先于其他任何受跟踪品牌被提及的比例。与“首先提及”不同，没有提及您的回答也计算在内。",
+        "formula": "首选 = 首先提及您的“选择”回答 ÷ 所有“选择”回答 × 100"
       },
       "citationShare": {
         "title": "引用份额",

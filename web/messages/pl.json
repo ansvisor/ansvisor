@@ -13159,7 +13159,8 @@
       "metric": {
         "visibility": "Widoczność",
         "shareOfVoice": "Udział w głosie",
-        "position": "Pozycja"
+        "position": "Pozycja",
+        "chosenFirst": "Pierwszy wybór"
       },
       "about": {
         "visibility": "Odsetek Promptów z odpowiedziami, w których pojawia się każda marka, łącznie i na każdej platformie AI.",
@@ -13174,6 +13175,27 @@
       "behind": "Miejsc za liderem: {places}",
       "you": "Ty",
       "platformsNote": "{count, plural, one {# platforma AI} few {# platformy AI} many {# platform AI} other {# platformy AI}} · przewiń w bok, jeśli nie mieszczą się wszystkie"
+    },
+    "chosenFirst": {
+      "loading": "Wczytywanie: Pierwszy wybór",
+      "loadFailed": "Nie udało się wczytać danych: Pierwszy wybór",
+      "empty": "Nie ma jeszcze promptów z etapu Wybierz",
+      "emptyTopic": "Brak promptów z etapu Wybierz w tym temacie",
+      "emptyBody": "Dodaj prompty o najlepszą opcję i o rekomendacje, aby zobaczyć, kogo AI wymienia jako pierwszego.",
+      "add": "Dodaj",
+      "base": "{prompts, plural, one {# prompt z etapu Wybierz} few {# prompty z etapu Wybierz} many {# promptów z etapu Wybierz} other {# promptu z etapu Wybierz}} · {answers, plural, one {# odpowiedź AI} few {# odpowiedzi AI} many {# odpowiedzi AI} other {# odpowiedzi AI}}",
+      "tip": "Spośród wszystkich odpowiedzi AI na Twoje prompty z etapu Wybierz, odsetek tych, które wymieniają markę przed każdą inną śledzoną marką. Wymieniony pierwszy liczy tylko odpowiedzi, które już Cię wymieniają, we wszystkich promptach. Pierwszy wybór liczy też odpowiedzi, które Cię pomijają.",
+      "lowSample": "{count, plural, one {Mała próba · # odpowiedź} few {Mała próba · # odpowiedzi} many {Mała próba · # odpowiedzi} other {Mała próba · # odpowiedzi}}",
+      "lowSampleBody": "Wskaźnik pojawia się od {count} odpowiedzi. Wybierz dłuższy zakres dat.",
+      "lowSampleShort": "Mała próba",
+      "none": "{share} odpowiedzi nie stawia żadnej z tych marek na pierwszym miejscu.",
+      "behind": "Prompty, w których konkurent jest pierwszy",
+      "behindCount": "{count, number} z {total, plural, one {# promptu} few {# promptów} many {# promptów} other {# promptu}}",
+      "ofAnswers": "<b>{count}</b> z {total}",
+      "you": "Ty <b>{count}</b>",
+      "showAll": "Pokaż wszystkie ({count})",
+      "showTop": "Pokaż pierwsze {count}",
+      "showLess": "Pokaż mniej"
     },
     "sovCard": {
       "title": "Udział w głosie w AI",
@@ -13736,6 +13758,11 @@
         "title": "Wymieniony pierwszy",
         "body": "Spośród odpowiedzi AI, które Cię wymieniają, odsetek tych, w których jesteś pierwszą wymienioną marką.",
         "formula": "Wymieniony pierwszy = odpowiedzi wymieniające Cię pierwszego ÷ odpowiedzi z Twoją pozycją × 100"
+      },
+      "chosenFirst": {
+        "title": "Pierwszy wybór",
+        "body": "Spośród wszystkich odpowiedzi AI na Twoje prompty z etapu Wybierz, odsetek tych, w których jesteś wymieniony przed każdą inną śledzoną marką. Inaczej niż w Wymieniony pierwszy, liczą się też odpowiedzi, które Cię pomijają.",
+        "formula": "Pierwszy wybór = odpowiedzi z etapu Wybierz wymieniające Cię pierwszego ÷ wszystkie odpowiedzi z etapu Wybierz × 100"
       },
       "citationShare": {
         "title": "Udział w cytowaniach",

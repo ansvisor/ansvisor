@@ -13169,7 +13169,8 @@
       "metric": {
         "visibility": "Visibilité",
         "shareOfVoice": "Part de voix",
-        "position": "Position"
+        "position": "Position",
+        "chosenFirst": "Premier choix"
       },
       "about": {
         "visibility": "La part des prompts avec réponse dans lesquels chaque marque apparaît, au total et sur chaque plateforme d'IA.",
@@ -13184,6 +13185,27 @@
       "behind": "{places} places derrière",
       "you": "Vous",
       "platformsNote": "{count, plural, one {# plateforme d'IA} other {# plateformes d'IA}} · faites défiler horizontalement si elles ne tiennent pas toutes"
+    },
+    "chosenFirst": {
+      "loading": "Chargement de Premier choix",
+      "loadFailed": "Impossible de charger Premier choix",
+      "empty": "Aucun prompt de l’étape Choisir pour l’instant",
+      "emptyTopic": "Aucun prompt de l’étape Choisir dans ce sujet",
+      "emptyBody": "Ajoutez des prompts sur le meilleur choix et des demandes de recommandation pour voir qui l’IA nomme en premier.",
+      "add": "Ajouter",
+      "base": "{prompts, plural, one {# prompt de l’étape Choisir} other {# prompts de l’étape Choisir}} · {answers, plural, one {# réponse de l’IA} other {# réponses de l’IA}}",
+      "tip": "Parmi toutes les réponses de l’IA à vos prompts de l’étape Choisir, la part qui nomme la marque avant toute autre marque suivie. Cité en premier ne compte que les réponses qui vous nomment déjà, sur tous les prompts. Premier choix compte aussi les réponses qui ne vous citent pas.",
+      "lowSample": "{count, plural, one {Échantillon faible · # réponse} other {Échantillon faible · # réponses}}",
+      "lowSampleBody": "Le taux s’affiche à partir de {count} réponses. Choisissez une période plus longue.",
+      "lowSampleShort": "Échantillon faible",
+      "none": "{share} des réponses ne placent aucune de ces marques en premier.",
+      "behind": "Prompts où un concurrent est premier",
+      "behindCount": "{count, number} sur {total, plural, one {# prompt} other {# prompts}}",
+      "ofAnswers": "<b>{count}</b> sur {total}",
+      "you": "Vous <b>{count}</b>",
+      "showAll": "Tout afficher ({count})",
+      "showTop": "Afficher les {count} premiers",
+      "showLess": "Afficher moins"
     },
     "sovCard": {
       "title": "Part de voix IA",
@@ -13746,6 +13768,11 @@
         "title": "Cité en premier",
         "body": "Parmi les réponses de l’IA qui vous nomment, la part où vous êtes la première marque nommée.",
         "formula": "Cité en premier = réponses vous nommant en premier ÷ réponses vous donnant une position × 100"
+      },
+      "chosenFirst": {
+        "title": "Premier choix",
+        "body": "Parmi toutes les réponses de l’IA à vos prompts de l’étape Choisir, la part où vous êtes nommé avant toute autre marque suivie. Contrairement à Cité en premier, les réponses qui ne vous citent pas comptent aussi.",
+        "formula": "Premier choix = réponses de l’étape Choisir vous nommant en premier ÷ toutes les réponses de l’étape Choisir × 100"
       },
       "citationShare": {
         "title": "Part des sources",
