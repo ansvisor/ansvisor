@@ -31,6 +31,10 @@
   },
   "topbarLinks": [
     {
+      "name": "Live demo",
+      "url": "https://app.ansvisor.com/demo"
+    },
+    {
       "name": "Pricing",
       "url": "https://www.ansvisor.com/pricing"
     },
