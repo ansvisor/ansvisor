@@ -1558,10 +1558,10 @@
     "proof": {
       "title": "Proof",
       "shipped": "Went live on {date, date, medium}",
-      "interval": "90% interval: {low} to {high} pts",
+      "interval": "90% interval: {low} to {high}",
       "line": {
-        "improved": "This change raised {metric, select, citations {citations} other {visibility}} by {points, number} points.",
-        "declined": "{metric, select, citations {Citations} other {Visibility}} fell {points, number} points after this change.",
+        "improved": "{metric, select, citations {Citations} other {Visibility}} on these prompts rose {points, number} more than on similar prompts you didn't touch.",
+        "declined": "{metric, select, citations {Citations} other {Visibility}} on these prompts fell {points, number} more than on similar prompts you didn't touch.",
         "flat": "No meaningful change in {metric, select, citations {citations} other {visibility}} so far.",
         "early": "{direction}. The verdict comes on {date, date, medium}.",
         "waiting": "Measuring: an early direction on {early, date, medium}, a verdict on {verdict, date, medium}."
@@ -1787,8 +1787,8 @@
         "noChange": "no change since yesterday",
         "pausedLastRun": "tracking paused · last run {date}",
         "noRunSince": "no new run since {date}",
-        "behind": "#{rank} of {count} {set, select, rivals {with your primary rivals} competitors {with competitors named in {min}+ prompts} other {brands}}. {gap} points behind {name}.",
-        "ahead": "#1 of {count} {set, select, rivals {with your primary rivals} competitors {with competitors named in {min}+ prompts} other {brands}}. {gap} points ahead of {name}.",
+        "behind": "#{rank} of {count} {set, select, rivals {with your primary rivals} competitors {with competitors named in {min}+ prompts} other {brands}}. {name} scores {gap} more.",
+        "ahead": "#1 of {count} {set, select, rivals {with your primary rivals} competitors {with competitors named in {min}+ prompts} other {brands}}. You score {gap} more than {name}.",
         "alone": "No competitor scored on your prompts yet.",
         "none": "No score yet. It shows here once your latest AI answers are scored.",
         "outOf": "/100",
@@ -1849,9 +1849,9 @@
         "quiet": {
           "none": "No big changes.",
           "held": "No big changes. Your score held at {score}.",
-          "heldCalm": "No big changes. Your score held at {score}, and no competitor moved more than 1 point.",
+          "heldCalm": "No big changes. Your score held at {score}, and no competitor's score moved by more than 1.",
           "moved": "No big changes. Your score is {score} ({change}).",
-          "movedCalm": "No big changes. Your score is {score} ({change}), and no competitor moved more than 1 point.",
+          "movedCalm": "No big changes. Your score is {score} ({change}), and no competitor's score moved by more than 1.",
           "next": "Next update tomorrow morning.",
           "small": "Small moves are in <link>all signals</link>."
         }
@@ -2034,7 +2034,7 @@
           "rose": "Visibility rose from {from} to {to}.",
           "fell": "Visibility fell from {from} to {to}.",
           "improved": "{count, plural, one {An action you finished got results} other {# actions you finished got results}}: {titles}.",
-          "gap": "{name} still leads by {gap} points. {count, plural, =0 {Your next actions arrive with a plan.} one {# action is ready to close it.} other {# actions are ready to close it.}}",
+          "gap": "{name} still scores {gap} more. {count, plural, =0 {Your next actions arrive with a plan.} one {# action is ready to close it.} other {# actions are ready to close it.}}",
           "nothing": "Your trial's answers are saved. Choose a plan to see what changes next.",
           "tag": {
             "up": "Up",
@@ -2118,7 +2118,6 @@
         "off_track": "Off Track",
         "goal_reached": "Goal Reached"
       },
-      "pointsChange": "{value} pts",
       "notes": {
         "no_revenue": "No revenue reported by Google Analytics; it needs e-commerce tracking"
       },
@@ -2154,7 +2153,8 @@
         "preview": "Suggested KPIs. Each aims 20% above its last 30 days, or starts from a default where there's no data yet. They're saved the first time an admin or manager opens this tab.",
         "previewReadOnly": "Suggested KPIs. Each aims 20% above its last 30 days, or starts from a default where there's no data yet. They're saved the first time an admin or manager opens this tab on an active plan.",
         "dismiss": "Dismiss"
-      }
+      },
+      "was": "was {value}"
     },
     "drawer": {
       "title": "Configure KPI Framework",
@@ -2244,7 +2244,7 @@
       },
       "competitor_lead": {
         "name": "Lead over top competitor",
-        "description": "Your visibility minus the strongest competitor's on the same prompts, in points"
+        "description": "Your Visibility score minus the strongest competitor's on the same prompts"
       }
     },
     "signalCategories": {
@@ -2513,7 +2513,7 @@
           "prompt": "Prompt"
         },
         "change": {
-          "points": "{value} pts",
+          "points": "{value}",
           "periods": {
             "week_over_week": "Last 7 days against the 7 days before",
             "fortnight_over_fortnight": "Last 14 days against the 14 days before",
@@ -2578,7 +2578,7 @@
       },
       "prompt_gain": {
         "title": "Visibility gained for “{prompt}”",
-        "description": "This prompt's visibility score rose {gain} points over the past week."
+        "description": "This prompt's visibility score rose by {gain} over the past week."
       },
       "new_engine": {
         "title": "New AI platform appearance",
@@ -3070,7 +3070,7 @@
         "bar": "{atRisk} at risk, {opportunities} opportunities, {other} other"
       },
       "proofTag": {
-        "proven": "Proven {value} pts",
+        "proven": "Proven {value}",
         "provenHint": "Measured against similar untouched prompts, with Medium or High confidence.",
         "measuring": "Measuring",
         "measuringHint": "Its change went live: the verdict comes at day 14."
@@ -3216,7 +3216,7 @@
             "issue": "A site issue on {subject}",
             "opportunity": "Room to grow on {subject}",
             "gain": "A gain on {subject}",
-            "competitorGap": "{article, select, an {An} other {A}} {points}-pt gap with {competitor} on {subject}",
+            "competitorGap": "{competitor} scores {points} more on {subject}",
             "none": "Its findings have resolved"
           },
           "subject": {
@@ -3237,7 +3237,7 @@
             "issue": "A site issue",
             "opportunity": "Room to grow",
             "gain": "A gain",
-            "competitorGap": "{article, select, an {An} other {A}} {points}-pt gap with {competitor}"
+            "competitorGap": "{competitor} scores {points} more"
           },
           "demand": {
             "high": "high-demand",
@@ -3866,7 +3866,7 @@
           "topic": "Topic",
           "scores": "Visibility when sent",
           "you": "You",
-          "gap": "{gap} pts behind"
+          "gap": "{gap} behind"
         },
         "noSignalsTopicOpportunity": "This action was sent from Visibility's Opportunities, so it has no detection signals. Its evidence is the topic and suggested prompts on the Overview tab.",
         "noSignalsMentionReview": "This action was sent from Mentions, so it has no detection signals. Its evidence is the answers quoted on the Overview tab.",
@@ -4821,7 +4821,7 @@
         "goal": "Get the brand mentioned early and cited for this prompt on the platforms it covers."
       },
       "topic_competitor_gap": {
-        "title": "Close the {gap}-pt gap with {competitor} in {topic}",
+        "title": "Catch up with {competitor} in {topic}: they score {gap} more",
         "titleGeneric": "Close a topic gap with a competitor",
         "description": "Sent from Visibility: a competitor leads one of your topics on the Visibility score.",
         "goal": "Lead the topic, or close most of the gap."
@@ -5277,7 +5277,7 @@
         "measuredOn": "{entity, select, topics {Measured on its topic's {count, plural, one {prompt} other {# prompts}}.} pages {Measured on the {count, plural, one {page} other {# pages}} it named.} other {Measured on the {count, plural, one {prompt} other {# prompts}} it named.}}",
         "brandWide": "Brand-wide over the same days: {list}",
         "controlNet": "Net of {basis, select, topics {the {prompts} other prompts in its topics} other {the brand's {prompts} other prompts}} over the same days: {list}",
-        "netPoints": "{metric} {value} pts",
+        "netPoints": "{metric} {value}",
         "netPercent": "{metric} {value}%",
         "primary": "Judged by {metric}, its main metric.",
         "gaps": "Tracking missed {before, plural, =0 {} one {# night of the week before it} other {# nights of the week before it}}{before, plural, =0 {} other {{after, plural, =0 {} other { and }}}}{after, plural, =0 {} one {# night of the week of the latest reading} other {# nights of the week of the latest reading}}: mentions and citations are counted as for a full week.",
@@ -13191,7 +13191,7 @@
       "noDataYet": "No data yet",
       "notEnoughData": "Not enough data"
     },
-    "ptsChange": "{value} pts",
+    "ptsChange": "{value}",
     "leaderboardTitle": "Topic leaderboard",
     "leaderboardHint": "Click a topic to drill into detailed analytics",
     "emptyTitle": "No topics defined yet.",
@@ -13230,7 +13230,6 @@
     "detail": {
       "competitorsAvg": "Competitors avg",
       "brand": "Brand",
-      "pts": "pts",
       "noData": "No data yet for this topic.",
       "loadFailed": "Failed to load this topic",
       "noBrandBody": "Select a brand from the top switcher first.",
@@ -16854,7 +16853,7 @@
       "sentAt": "Sent at {date}",
       "webhookResponse": "Webhook Response",
       "topCompetitor": "Strongest Competitor",
-      "gapPoints": "{gap, number} pts",
+      "gapPoints": "{gap, number}",
       "basketTitle": "Opportunity Basket",
       "basketSummary": "{prompts, plural, one {# prompt} other {# prompts}} · {included} searches included · {excluded} excluded",
       "basketIncluded": "Searches AI engines ran for these prompts",
@@ -17286,7 +17285,7 @@
         "partOfPlatform": "Part of {platform}'s visits, not added to them",
         "noLedger": "No orders, forms or deals from AI visits in this range",
         "ledgerCapped": "Only the newest {shown, number} of {total, number} records",
-        "proven": "Proven, {effect} pts",
+        "proven": "Proven, {effect} vs untouched prompts",
         "measuring": "Measuring",
         "noMeaningfulChange": "No meaningful change"
       },
@@ -20690,8 +20689,8 @@
       "all": "All work"
     },
     "visibilityChange": {
-      "up": "Up {points} points on the period before",
-      "down": "Down {points} points on the period before"
+      "up": "Visibility {now}/100, up from {before} the period before",
+      "down": "Visibility {now}/100, down from {before} the period before"
     },
     "moreFilters": {
       "label": "More",
@@ -21294,9 +21293,9 @@
       "level": "Level with {competitor} at #{rank}",
       "top": "Stay #1",
       "topMore": "Stay #1 and show up in more prompts",
-      "away": "You're {gap} pts away · {you} → {them}",
+      "away": "{competitor} scores {them}/100, you {you}. Close {gap} to pass them.",
       "levelLine": "You're both on {score} — pull ahead to hold #{rank} on your own",
-      "topLine": "Your nearest follower, {competitor}, is {gap} pts behind",
+      "topLine": "Your nearest follower, {competitor}, is {gap} behind",
       "you": "#{rank} You · {score}",
       "them": "#{rank} {competitor} · {score}",
       "progress": "{percent} of the way",
@@ -21312,7 +21311,7 @@
       "planTip": "Opens Chat with this goal in the box, ready to send",
       "compare": "Compare head-to-head",
       "discoverPrompts": "Discover new prompts",
-      "planIntro": "{kind, select, level {On Competitors we're level with {competitor} at #{rank}: both on a Visibility score of {you}.} other {On Competitors {competitor} is #{rank} with a Visibility score of {them}; we're on {you}, {gap} pts behind.}}",
+      "planIntro": "{kind, select, level {On Competitors we're level with {competitor} at #{rank}: both on a Visibility score of {you}.} other {On Competitors {competitor} is #{rank} with a Visibility score of {them}/100; we're on {you}, {gap} behind.}}",
       "planPlatform": "On {platform}, answers name {competitor} in {them} of our prompts and us in {you}.",
       "planTopics": "{count, plural, one {They score higher than us on the topic {topics}.} other {They score higher than us on the topics {topics}.}}",
       "planAsk": "Build me a plan to pass them: the steps that close the gap fastest, ready to send to the Action Center.",
@@ -21321,10 +21320,10 @@
     },
     "road": {
       "title": "Road to #1",
-      "near": "{count, plural, one {# rival is within {points} pts — a place within reach} other {# rivals are within {points} pts — # places within reach}}",
+      "near": "{count, plural, one {# rival scores within {points} of you: a place within reach} other {# rivals score within {points} of you: # places within reach}}",
       "you": "#{rank} You",
       "rung": "#{rank} {competitor}",
-      "rungLabel": "#{rank} {competitor}, {gap} pts ahead of you",
+      "rungLabel": "#{rank} {competitor}, scores {gap} more than you",
       "passedBadge": "{period, select, week {This week} month {This month} other {This period}}",
       "passed": "You passed {names}.",
       "passedMore": "{count, plural, one {You passed {names} and # more.} other {You passed {names} and # more.}}"
@@ -21431,7 +21430,7 @@
       "leadBy": "You lead by",
       "trailBy": "You trail by",
       "level": "Level",
-      "points": "{value} pts",
+      "points": "{value}",
       "scoreTip": "Visibility score, 0–100: how often answers in this period name the brand, cite its site, and how early it is named, over your answers. The same score as the cards.",
       "platformBreakdown": "Platform Breakdown",
       "viaBing": "· via Bing AI Mode",
@@ -21572,7 +21571,7 @@
       "trend": {
         "title": "Who AI cites over time",
         "label": "Share of citations by source class each day, {from} to {to}",
-        "yoursChange": "Yours {points} pts from the first week",
+        "yoursChange": "Yours {now}, was {before} in the first week",
         "yoursFlat": "Yours unchanged since the first week",
         "noCitations": "{day}: no citations",
         "note": "The last 30 days of the range, one column a day; the classes are the cards' above."
@@ -22563,7 +22562,7 @@
         "improved": "Improved",
         "improvedValue": "{improved, number} of {judged, number}",
         "improvedSub": "verdict at 14 days · {pending, number} pending",
-        "improvedSubAverage": "+{value, number} pts on average vs untouched prompts · {pending, number} pending",
+        "improvedSubAverage": "+{value, number} on average vs untouched prompts · {pending, number} pending",
         "traffic": "AI traffic to changed pages",
         "trafficSub": "Google Analytics · vs {month}",
         "trafficNew": "New",
@@ -22581,7 +22580,7 @@
         "checkpoints": "Checkpoints: 7 · 14 · 30 · 90 days",
         "checkpointsTip": "7 days: pending, early signal · 14 days: first verdict · 30 days: confirmed · 90 days: lasting effect",
         "control": "Control: untouched similar prompts",
-        "minChange": "Min. change: 3 pts",
+        "minChange": "Min. change: 3",
         "noCost": "Scheduled tracking data · no extra cost",
         "correlation": "Correlation, not causation",
         "howWeMeasure": "How we measure",
@@ -22636,7 +22635,7 @@
       "shipped": "Shipped {date}",
       "prompts": "{count, plural, =0 {no tracked prompt} one {# prompt} other {# prompts}}",
       "percent": "{value, number}%",
-      "lift": "{value} pts",
+      "lift": "{value}",
       "direction": {
         "up": "Early direction: up",
         "flat": "Early direction: flat",
@@ -22714,7 +22713,7 @@
         "after": "After (%)",
         "controlBefore": "Control before (%)",
         "controlAfter": "Control after (%)",
-        "lift": "Lift (pts)",
+        "lift": "Lift",
         "checkpoint": "Checkpoint",
         "outcome": "Outcome",
         "confidence": "Confidence"
@@ -24331,7 +24330,7 @@
         "citation_share": { "name": "Citation share", "note": "Brand and competitors" }
       },
       "movesBy": "moves by",
-      "points": "pts",
+      "points": "or more",
       "places": "places",
       "competitors": "Watch competitors too",
       "competitorsNote": "Visibility score, share of voice and citation share of the {count, plural, =0 {competitors} one {# competitor} other {# competitors}} you track.",
@@ -24345,7 +24344,7 @@
       "saved": "Change alerts saved for {brand}",
       "saveFailed": "Could not save the change alerts. Please try again.",
       "loadFailed": "Could not load the change alerts.",
-      "invalid": "Enter a number above 0 with one decimal at most (up to 100 points or 20 places), or leave it empty to turn the metric off, and 10 to 100,000 answers.",
+      "invalid": "Enter a number above 0 with one decimal at most (up to 100, or 20 places), or leave it empty to turn the metric off, and 10 to 100,000 answers.",
       "noBrands": "Add a brand to set change alerts for it.",
       "who": "Who hears it: the brand's people who keep <b>Change alerts</b> on under Your e-mails, at most one e-mail a day per brand, and the brand's webhooks that tick <b>Change alert detected</b>. Changes also show on Visibility › Overview."
     },
@@ -27131,7 +27130,7 @@
       "openBrand": "Open Visibility for {name}",
       "rowFailed": "Couldn't read this brand's figures",
       "trendLabel": "Visibility by week: {values}",
-      "changeLabel": "{change} points since last week",
+      "changeLabel": "{change} since last week",
       "revenueChangeLabel": "{change} against the weeks before",
       "noReport": "No report yet",
       "footer": "Click a row to open the brand's Visibility. The line is the last {weeks} weeks' visibility, each brand on its own scale.",
@@ -28704,11 +28703,11 @@
       "tipFirst": "No brand is above you in this goal's questions over the last 7 days, so the target is to stay first.",
       "tipNotForecast": "A target to aim for, not a forecast. You can change it.",
       "rivalLevel": "{competitor}'s level",
-      "toGo": "{points} pts to go",
+      "toGo": "{points} to go",
       "reached": "Target reached",
       "levelIs": "{competitor}'s level is {share}",
       "stayFirst": "Stay first",
-      "ahead": "<gain>{points} pts ahead</gain> of {competitor}",
+      "ahead": "<gain>{points} ahead</gain> of {competitor}",
       "level": "Level with {competitor}",
       "setBy": "Set by {name}",
       "setByTeam": "Set by your team",

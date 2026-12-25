@@ -743,9 +743,11 @@ describe('Action Center › Today', () => {
     reads.getTodayFocus.mockResolvedValue([card('a1', { action: gap })]);
     await draw();
     const row = container.querySelector('[data-focus-id="a1"]')?.textContent ?? '';
-    expect(row).toContain('Close the 23.4-pt gap with Northbound Roasters in Coffee subscriptions');
     expect(row).toContain(
-      'A 23.4-pt gap with Northbound Roasters on 12 prompts — commercial intent.',
+      'Catch up with Northbound Roasters in Coffee subscriptions: they score 23.4 more',
+    );
+    expect(row).toContain(
+      'Northbound Roasters scores 23.4 more on 12 prompts — commercial intent.',
     );
     expect(row).not.toContain('Its findings have resolved');
   });
@@ -820,7 +822,7 @@ describe('Action Center › Today', () => {
     // The Visibility score out of 100, ranked among the primary rivals, from the latest run (AC-02).
     expect(stand?.textContent).toContain('Visibility score53.9/100 +0.4 since yesterday');
     expect(stand?.textContent).toContain(
-      '#2 of 5 with your primary rivals. 6.2 points behind Northbound Roasters.',
+      '#2 of 5 with your primary rivals. Northbound Roasters scores 6.2 more.',
     );
     expect(stand?.textContent).toMatch(/From the latest run, Nov 1[67]/);
   });
@@ -1384,7 +1386,7 @@ describe('Action Center › Today', () => {
     await draw();
     const since = container.querySelector('[data-today-part="since"]');
     expect(since?.textContent).toContain(
-      'No big changes. Your score held at 53.9, and no competitor moved more than 1 point.',
+      "No big changes. Your score held at 53.9, and no competitor's score moved by more than 1.",
     );
     expect(since?.textContent).toContain(
       'Next update tomorrow morning. Small moves are in all signals.',
@@ -1814,7 +1816,7 @@ describe('Action Center › Today', () => {
       const found = text('[data-today-part="found"]');
       expect(found).toContain("Visibility rose from 50.4 to 53.9. You're #2 of 5 brands.");
       expect(found).toContain(
-        'Northbound Roasters still leads by 6.2 points. 3 actions are ready to close it.',
+        'Northbound Roasters still scores 6.2 more. 3 actions are ready to close it.',
       );
       expect(text('[data-today-part="saved"]')).toContain(
         '1 draft waiting for your review: The low-acid buying guide.',

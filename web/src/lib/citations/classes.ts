@@ -237,6 +237,19 @@ export function classTrend(
 
 /** How many points a class's share moved from the trend's first week to its last, over days with citations; null without both. */
 export function classTrendChange(trend: ClassTrendDay[], sourceClass: SourceClass): number | null {
+  const ends = classTrendEnds(trend, sourceClass);
+  return ends === null ? null : ends.last - ends.first;
+}
+
+/**
+ * A class's average share in the trend's first and last weeks, whole
+ * percents (#3815: "Yours 18%, was 11% in the first week"); null when either
+ * week has no citations.
+ */
+export function classTrendEnds(
+  trend: ClassTrendDay[],
+  sourceClass: SourceClass,
+): { first: number; last: number } | null {
   const avg = (days: ClassTrendDay[]) => {
     const cited = days.filter((d) => d.total > 0);
     return cited.length
@@ -245,5 +258,7 @@ export function classTrendChange(trend: ClassTrendDay[], sourceClass: SourceClas
   };
   const first = avg(trend.slice(0, 7));
   const last = avg(trend.slice(-7));
-  return first === null || last === null ? null : Math.round(last - first);
+  return first === null || last === null
+    ? null
+    : { first: Math.round(first), last: Math.round(last) };
 }

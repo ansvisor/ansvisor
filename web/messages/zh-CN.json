@@ -1557,10 +1557,10 @@
     "proof": {
       "title": "证据",
       "shipped": "于 {date, date, medium} 上线",
-      "interval": "90% 区间：{low} 至 {high} 分",
+      "interval": "90% 区间：{low} 至 {high}",
       "line": {
-        "improved": "这项更改使{metric, select, citations {引用} other {可见度}}提升了 {points, number} 分。",
-        "declined": "这项更改之后，{metric, select, citations {引用} other {可见度}}下降了 {points, number} 分。",
+        "improved": "这些 Prompt 的{metric, select, citations {引用} other {可见度}}比您未改动的类似 Prompt 多上升了 {points, number}。",
+        "declined": "这些 Prompt 的{metric, select, citations {引用} other {可见度}}比您未改动的类似 Prompt 多下降了 {points, number}。",
         "flat": "目前{metric, select, citations {引用} other {可见度}}没有明显变化。",
         "early": "{direction}。结论将于 {date, date, medium} 给出。",
         "waiting": "测量中：初步趋势将于 {early, date, medium} 给出，结论将于 {verdict, date, medium} 给出。"
@@ -1786,8 +1786,8 @@
         "noChange": "较昨日无变化",
         "pausedLastRun": "追踪已暂停 · 最后一次运行 {date}",
         "noRunSince": "自 {date} 起没有新的运行",
-        "behind": "在 {count} 个{set, select, rivals {主要竞争对手} competitors {在 {min}+ 个 Prompt 中提及的竞争对手} other {品牌}}中排名第 #{rank}。落后 {name} {gap} 分。",
-        "ahead": "在 {count} 个{set, select, rivals {主要竞争对手} competitors {在 {min}+ 个 Prompt 中提及的竞争对手} other {品牌}}中排名第 #1。领先 {name} {gap} 分。",
+        "behind": "在 {count} 个{set, select, rivals {主要竞争对手} competitors {在 {min}+ 个 Prompt 中提及的竞争对手} other {品牌}}中排名第 #{rank}。{name} 的分数高出 {gap}。",
+        "ahead": "在 {count} 个{set, select, rivals {主要竞争对手} competitors {在 {min}+ 个 Prompt 中提及的竞争对手} other {品牌}}中排名第 #1。您的分数比 {name} 高 {gap}。",
         "alone": "尚无竞品在您的 Prompts 上获得评分。",
         "none": "暂无评分。最新 AI 回答完成评分后将在此显示。",
         "outOf": "/100",
@@ -1848,9 +1848,9 @@
         "quiet": {
           "none": "无重大变化。",
           "held": "无重大变化。您的得分稳定在 {score} 分。",
-          "heldCalm": "无重大变化。您的得分保持在 {score} 分，且竞品变化均未超过 1 分。",
+          "heldCalm": "没有大的变化。您的分数保持在 {score}，没有竞争对手的分数变动超过 1。",
           "moved": "无重大变化。您目前的得分为 {score} 分（{change}）。",
-          "movedCalm": "无重大变化。您的得分为 {score} 分（{change}），且竞品变化均未超过 1 分。",
+          "movedCalm": "没有大的变化。您的分数为 {score}（{change}），没有竞争对手的分数变动超过 1。",
           "next": "下一次更新将在明天上午。",
           "small": "微小变化可在<link>所有信号</link>中查看。"
         }
@@ -2033,7 +2033,7 @@
           "rose": "可见度从 {from} 上升至 {to}。",
           "fell": "可见度从 {from} 下降至 {to}。",
           "improved": "{count, plural, other {您完成的 # 项行动已取得成效}}：{titles}。",
-          "gap": "{name} 仍领先 {gap} 分。{count, plural, =0 {订阅方案后即可获取后续行动建议。} other {已有 # 项行动准备就绪，助您缩小差距。}}",
+          "gap": "{name} 的分数仍高出 {gap}。{count, plural, =0 {您的后续行动将随计划一起提供。} other {已有 # 项行动可用于缩小差距。}}",
           "nothing": "您试用期的回答已保存。选择方案以查看接下来的变化。",
           "tag": {
             "up": "上升",
@@ -2117,7 +2117,6 @@
         "off_track": "未达预期",
         "goal_reached": "已达成目标"
       },
-      "pointsChange": "{value} 个百分点",
       "notes": {
         "no_revenue": "Google Analytics 未报告收入；需要启用电子商务跟踪"
       },
@@ -2153,7 +2152,8 @@
         "preview": "推荐的 KPI。每个指标的目标均比过去 30 天高出 20%，尚无数据时则采用默认值。管理员或经理首次打开此标签页时将自动保存。",
         "previewReadOnly": "推荐的 KPI。每个指标的目标均比过去 30 天高出 20%，尚无数据时则采用默认值。管理员或经理在有效套餐下首次打开此标签页时将自动保存。",
         "dismiss": "忽略"
-      }
+      },
+      "was": "原为 {value}"
     },
     "drawer": {
       "title": "配置 KPI 框架",
@@ -2243,7 +2243,7 @@
       },
       "competitor_lead": {
         "name": "领先头号竞品",
-        "description": "在相同 Prompts 下，您的可见度减去最强竞品的可见度（以点数计）"
+        "description": "在相同 Prompts 下，您的可见度分数减去最强竞品的分数"
       }
     },
     "signalCategories": {
@@ -2512,7 +2512,7 @@
           "prompt": "Prompt"
         },
         "change": {
-          "points": "{value} 分",
+          "points": "{value}",
           "periods": {
             "week_over_week": "过去 7 天对比前 7 天",
             "fortnight_over_fortnight": "过去 14 天对比前 14 天",
@@ -2577,7 +2577,7 @@
       },
       "prompt_gain": {
         "title": "“{prompt}”的可见度有所提升",
-        "description": "在过去一周内，此 Prompt 的可见度评分上升了 {gain} 点。"
+        "description": "该 Prompt 的可见度分数在过去一周上升了 {gain}。"
       },
       "new_engine": {
         "title": "在新的 AI 平台出现",
@@ -3069,7 +3069,7 @@
         "bar": "{atRisk} 项风险，{opportunities} 项机会，{other} 项其他"
       },
       "proofTag": {
-        "proven": "已证实 {value} 分",
+        "proven": "已证实 {value}",
         "provenHint": "与未改动的类似 Prompt 对比测量，置信度为中或高。",
         "measuring": "测量中",
         "measuringHint": "更改已上线：结论将在第 14 天给出。"
@@ -3215,7 +3215,7 @@
             "issue": "在{subject}上存在网站问题",
             "opportunity": "在{subject}上有增长空间",
             "gain": "在{subject}上有所提升",
-            "competitorGap": "{article, select, an {} other {}}在{subject}上与 {competitor} 存在 {points} 分差距",
+            "competitorGap": "{competitor} 在{subject}上的分数高出 {points}",
             "none": "其发现的问题已解决"
           },
           "subject": {
@@ -3236,7 +3236,7 @@
             "issue": "网站问题",
             "opportunity": "增长空间",
             "gain": "提升",
-            "competitorGap": "{article, select, an {} other {}}与 {competitor} 存在 {points} 分差距"
+            "competitorGap": "{competitor} 的分数高出 {points}"
           },
           "demand": {
             "high": "高需求的",
@@ -3865,7 +3865,7 @@
           "topic": "主题",
           "scores": "发送时的可见度",
           "you": "您",
-          "gap": "落后 {gap} 分"
+          "gap": "落后 {gap}"
         },
         "noSignalsTopicOpportunity": "此行动发送自“可见度”下的“机会”，因此没有检测信号。其依据为“概览”标签页中的主题和建议 Prompt。",
         "noSignalsMentionReview": "此行动发送自“提及”，因此没有检测信号。其依据为“概览”标签页中引用的回答。",
@@ -4789,7 +4789,7 @@
         "goal": "在涵盖的平台上，让品牌针对此 Prompt 更早被提及并获得引用。"
       },
       "topic_competitor_gap": {
-        "title": "在“{topic}”中缩小与 {competitor} 的 {gap} 分差距",
+        "title": "在{topic}上追赶 {competitor}：对方分数高出 {gap}",
         "titleGeneric": "缩小与竞争对手在主题上的差距",
         "description": "来自“可见度”：竞争对手在您关注的一个主题上的可见度评分领先。",
         "goal": "在该主题中取得领先，或大幅缩小差距。"
@@ -5245,7 +5245,7 @@
         "measuredOn": "{entity, select, topics {根据其主题的 {count, plural, other {# 个 Prompt}} 衡量。} pages {根据其指定的 {count, plural, other {# 个页面}} 衡量。} other {根据其指定的 {count, plural, other {# 个 Prompt}} 衡量。}}",
         "brandWide": "同期全品牌数据：{list}",
         "controlNet": "同期相较于{basis, select, topics {其主题中的其他 {prompts} 个 Prompt} other {该品牌的其他 {prompts} 个 Prompt}}的净变化：{list}",
-        "netPoints": "{metric} {value} 点",
+        "netPoints": "{metric} {value}",
         "netPercent": "{metric} {value}%",
         "primary": "以其主要指标 {metric} 评定。",
         "gaps": "跟踪遗漏了{before, plural, =0 {} other {前一周的 # 个夜晚}}{before, plural, =0 {} other {{after, plural, =0 {} other { 和 }}}}{after, plural, =0 {} other {最新读取所在周的 # 个夜晚}}：提及和引用次数按整周折算。",
@@ -13515,7 +13515,7 @@
       "noDataYet": "暂无数据",
       "notEnoughData": "数据不足"
     },
-    "ptsChange": "{value} 分",
+    "ptsChange": "{value}",
     "leaderboardTitle": "主题排行榜",
     "leaderboardHint": "点击主题以深入查看详细分析",
     "emptyTitle": "尚未定义主题。",
@@ -13554,7 +13554,6 @@
     "detail": {
       "competitorsAvg": "竞争对手平均",
       "brand": "品牌",
-      "pts": "分",
       "noData": "该主题暂无数据。",
       "loadFailed": "加载该主题失败",
       "noBrandBody": "请先从顶部切换器中选择品牌。",
@@ -17138,7 +17137,7 @@
       "sentAt": "发送于 {date}",
       "webhookResponse": "Webhook 响应",
       "topCompetitor": "最强竞争对手",
-      "gapPoints": "{gap, number} 分",
+      "gapPoints": "{gap, number}",
       "basketTitle": "机会篮",
       "basketSummary": "{prompts, plural, other {# 个 Prompt}} · 包含 {included} 次搜索 · 排除 {excluded} 次",
       "basketIncluded": "AI 引擎针对这些 Prompt 运行的搜索",
@@ -17570,7 +17569,7 @@
         "partOfPlatform": "属于 {platform} 访问量的一部分，未计入总数",
         "noLedger": "此时段内没有来自 AI 访问的订单、表单或交易",
         "ledgerCapped": "仅 {total, number} 条记录中最新的 {shown, number} 条",
-        "proven": "已证实，{effect} 分",
+        "proven": "已证实，相比未改动的 Prompt 为 {effect}",
         "measuring": "测量中",
         "noMeaningfulChange": "无明显变化"
       },
@@ -20980,8 +20979,8 @@
       "all": "全部工作"
     },
     "visibilityChange": {
-      "up": "比上一周期高 {points} 分",
-      "down": "比上一周期低 {points} 分"
+      "up": "可见度 {now}/100，高于上一周期的 {before}",
+      "down": "可见度 {now}/100，低于上一周期的 {before}"
     },
     "moreFilters": {
       "label": "更多",
@@ -21584,9 +21583,9 @@
       "level": "与 {competitor} 并列 #{rank}",
       "top": "保持 #1",
       "topMore": "保持 #1，并出现在更多 Prompt 中",
-      "away": "还差 {gap} 分 · {you} → {them}",
+      "away": "{competitor} 的分数为 {them}/100，您为 {you}。缩小 {gap} 即可超越对方。",
       "levelLine": "你们都是 {score} 分 — 再领先一步，独占 #{rank}",
-      "topLine": "离您最近的追赶者 {competitor} 落后 {gap} 分",
+      "topLine": "离您最近的追赶者 {competitor} 落后 {gap}",
       "you": "#{rank} 您 · {score}",
       "them": "#{rank} {competitor} · {score}",
       "progress": "已完成 {percent}",
@@ -21602,7 +21601,7 @@
       "planTip": "打开 Chat，并将此目标填入输入框，可直接发送",
       "compare": "正面对比",
       "discoverPrompts": "发现新的 Prompt",
-      "planIntro": "{kind, select, level {在竞争对手页面上，我们与 {competitor} 并列 #{rank}：双方的可见度分数都是 {you}。} other {在竞争对手页面上，{competitor} 以可见度分数 {them} 排在 #{rank}；我们是 {you}，落后 {gap} 分。}}",
+      "planIntro": "{kind, select, level {在竞争对手页面上，我们与 {competitor} 并列 #{rank}：双方的可见度分数都是 {you}。} other {在竞争对手页面上，{competitor} 以可见度分数 {them}/100 排在 #{rank}；我们是 {you}，落后 {gap}。}}",
       "planPlatform": "在 {platform} 上，回答在我们 {them} 的 Prompt 中提及 {competitor}，在 {you} 中提及我们。",
       "planTopics": "{count, plural, other {他们在以下主题上得分高于我们：{topics}。}}",
       "planAsk": "请为我制定超越他们的计划：最快缩小差距的步骤，并可直接发送到行动中心。",
@@ -21611,10 +21610,10 @@
     },
     "road": {
       "title": "登顶之路",
-      "near": "{count, plural, other {# 个对手与您相差不超过 {points} 分 — 上升 # 位触手可及}}",
+      "near": "{count, plural, one {有 # 个对手与您的分数相差不到 {points}：可再前进一名} other {有 # 个对手与您的分数相差不到 {points}：可再前进 # 名}}",
       "you": "#{rank} 您",
       "rung": "#{rank} {competitor}",
-      "rungLabel": "#{rank} {competitor}，领先您 {gap} 分",
+      "rungLabel": "#{rank} {competitor}，分数比您高 {gap}",
       "passedBadge": "{period, select, week {本周} month {本月} other {本期}}",
       "passed": "您已超越 {names}。",
       "passedMore": "{count, plural, other {您已超越 {names} 及另外 # 个对手。}}"
@@ -21721,7 +21720,7 @@
       "leadBy": "您领先",
       "trailBy": "您落后",
       "level": "持平",
-      "points": "{value} 分",
+      "points": "{value}",
       "scoreTip": "可见度得分,0–100:衡量在此期间的回答中提及该品牌、引用其网站的频率,以及品牌被提及的先后位置,基于您的所有回答。与卡片中的得分相同。",
       "platformBreakdown": "平台明细",
       "viaBing": "· 通过 Bing AI Mode",
@@ -21862,7 +21861,7 @@
       "trend": {
         "title": "AI 引用来源的变化趋势",
         "label": "{from} 至 {to} 每天各来源类别的引用份额",
-        "yoursChange": "自有较第一周变化 {points} 个百分点",
+        "yoursChange": "自有 {now}，第一周为 {before}",
         "yoursFlat": "自有自第一周以来无变化",
         "noCitations": "{day}：无引用",
         "note": "时间范围内的最近 30 天，每天一列；类别与上方卡片相同。"
@@ -22853,7 +22852,7 @@
         "improved": "提升",
         "improvedValue": "{judged, number} 个中的 {improved, number} 个",
         "improvedSub": "14 天后评估 · {pending, number} 个待评估",
-        "improvedSubAverage": "相对未改动的 Prompt 平均 +{value, number} 分 · {pending, number} 个待评估",
+        "improvedSubAverage": "相比未改动的 Prompt 平均 +{value, number} · {pending, number} 个待定",
         "traffic": "优化页面的 AI 流量",
         "trafficSub": "Google Analytics · 环比 {month}",
         "trafficNew": "新增",
@@ -22871,7 +22870,7 @@
         "checkpoints": "检查点：7 · 14 · 30 · 90 天",
         "checkpointsTip": "7 天：待定，早期信号 · 14 天：初步判定 · 30 天：已确认 · 90 天：持续效果",
         "control": "对照组：未修改的类似 Prompts",
-        "minChange": "最小变动：3 点",
+        "minChange": "最小变化：3",
         "noCost": "计划跟踪数据 · 无额外费用",
         "correlation": "相关性，非因果关系",
         "howWeMeasure": "我们如何衡量",
@@ -22926,7 +22925,7 @@
       "shipped": "发布于 {date}",
       "prompts": "{count, plural, =0 {无跟踪的 Prompt} other {# 个 Prompt}}",
       "percent": "{value, number}%",
-      "lift": "{value} 个百分点",
+      "lift": "{value}",
       "direction": {
         "up": "早期趋势：上升",
         "flat": "早期趋势：持平",
@@ -23004,7 +23003,7 @@
         "after": "后 (%)",
         "controlBefore": "对照组前 (%)",
         "controlAfter": "对照组后 (%)",
-        "lift": "提升 (pts)",
+        "lift": "提升",
         "checkpoint": "检查点",
         "outcome": "结果",
         "confidence": "置信度"
@@ -24636,7 +24635,7 @@
         }
       },
       "movesBy": "变化达到",
-      "points": "个百分点",
+      "points": "或以上",
       "places": "位",
       "competitors": "同时关注竞争对手",
       "competitorsNote": "您所跟踪的{count, plural, =0 {竞争对手} other { # 个竞争对手}}的可见度得分、声量份额和引用份额。",
@@ -24650,7 +24649,7 @@
       "saved": "已保存 {brand} 的变化提醒",
       "saveFailed": "无法保存变化提醒。请重试。",
       "loadFailed": "无法加载变化提醒。",
-      "invalid": "请输入大于 0 且最多一位小数的数字（最多 100 个百分点或 20 位），或留空以关闭该指标；回答数为 10 到 100,000。",
+      "invalid": "请输入大于 0 且最多一位小数的数字（最多 100 或 20 位），或留空以关闭该指标；回答数为 10 到 100,000。",
       "noBrands": "添加品牌后即可为其设置变化提醒。",
       "who": "接收对象：在“您的电子邮件”中保持开启<b>变化提醒</b>的品牌成员（每个品牌每天最多一封电子邮件），以及勾选了<b>检测到变化提醒</b>的品牌 Webhook。变化也会显示在“可见度 › 概览”中。"
     },
@@ -27206,7 +27205,7 @@
       "openBrand": "打开 {name} 的可见度",
       "rowFailed": "无法读取该品牌的数据",
       "trendLabel": "每周可见度：{values}",
-      "changeLabel": "较上周 {change} 分",
+      "changeLabel": "较上周 {change}",
       "revenueChangeLabel": "较之前 {change}",
       "noReport": "暂无报告",
       "footer": "点击一行即可打开该品牌的可见度。折线为最近 {weeks} 周的可见度，各品牌按自身范围缩放。",
@@ -28788,11 +28787,11 @@
       "tipFirst": "近 7 天在此目标的问题中没有品牌排在你之上,因此目标是保持第一。",
       "tipNotForecast": "这是努力的目标,不是预测。你可以修改它。",
       "rivalLevel": "{competitor} 的水平",
-      "toGo": "还差 {points} 个点",
+      "toGo": "还差 {points}",
       "reached": "已达成目标",
       "levelIs": "{competitor} 的水平为 {share}",
       "stayFirst": "保持第一",
-      "ahead": "领先 {competitor} <gain>{points} 个点</gain>",
+      "ahead": "比 {competitor} <gain>领先 {points}</gain>",
       "level": "与 {competitor} 持平",
       "setBy": "由 {name} 设定",
       "setByTeam": "由你的团队设定",

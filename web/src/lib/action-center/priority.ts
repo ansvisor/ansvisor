@@ -312,21 +312,12 @@ const SUBJECTS = new Set([
 ]);
 
 /**
- * The English article a number takes, as it is said: "an" before 8, 11, 18
- * and the eighties ("an 8.5-pt gap"), "a" before the rest. A select in the
- * copy, so another language's words can leave it aside.
- */
-function articleBefore(number: string): 'an' | 'a' {
-  return /^(8\d?|11|18)(\.|$)/.test(number) ? 'an' : 'a';
-}
-
-/**
  * "Why this priority?": what changed, on what, how recently, and what makes
  * it matter — from the action's own facts, in the reader's language
  * (actionsPage.priority.reason). "Lost ground on 7 high-demand prompts
  * 2 days ago — measured demand High, commercial intent, previously visible."
- * A topic gap sent from Visibility names its gap and rival: "A 23.4-pt gap
- * with Northbound Roasters on 12 prompts — commercial intent."
+ * A topic gap sent from Visibility names its gap and rival: "Northbound
+ * Roasters scores 23.4 more on 12 prompts — commercial intent."
  */
 export function priorityReasonText(reason: PriorityReason, t: Translator): string {
   const { entity, count } = reason.subject;
@@ -339,9 +330,7 @@ export function priorityReasonText(reason: PriorityReason, t: Translator): strin
   const key = gap ? 'competitorGap' : reason.change;
   // One decimal, as the action's title states the gap.
   const points = gap ? gap.points.toFixed(1) : '';
-  const named: Record<string, string> = gap
-    ? { points, competitor: gap.competitor, article: articleBefore(points) }
-    : {};
+  const named: Record<string, string> = gap ? { points, competitor: gap.competitor } : {};
   const what = !key
     ? t('reason.change.none')
     : known

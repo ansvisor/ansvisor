@@ -798,19 +798,19 @@ describe('a gap’s next steps (UX audit CP-09)', () => {
 
   it('says who leads by how much, and names the tabs by who wins', async () => {
     await openGaps(40, 45.3);
-    expect(container.textContent).toContain('You trail by5.3 pts');
+    expect(container.textContent).toContain('You trail by5.3');
     expect(container.textContent).toContain('Where Rival wins (2)');
     expect(container.textContent).toContain('Where you win (0)');
   });
 
   it('says You lead by from the other side', async () => {
     await openGaps(45.3, 40);
-    expect(container.textContent).toContain('You lead by5.3 pts');
+    expect(container.textContent).toContain('You lead by5.3');
   });
 
   it('says Level on the same score', async () => {
     await openGaps();
-    expect(container.textContent).toContain('Level0 pts');
+    expect(container.textContent).toContain('Level0');
   });
 
   it('shows neither where Chat’s panel isn’t', async () => {
@@ -1321,7 +1321,7 @@ describe('your next goal, the Road to #1 and your own card', () => {
       ['#1 Profound +15.9', 'false'],
     ]);
     expect(slot('road-headline')!.textContent).toBe(
-      '2 rivals are within 4 pts — 2 places within reach',
+      '2 rivals score within 4 of you: 2 places within reach',
     );
     expect(slot('road-passed')!.textContent).toBe('This monthYou passed GetCito.');
     // Above the grid.
@@ -1339,7 +1339,7 @@ describe('your next goal, the Road to #1 and your own card', () => {
     await act(async () => action('goalPlan')!.click());
     const text = fill.mock.lastCall![0] as string;
     expect(text).toContain('Peec AI is #3 with a Visibility score of 31.6');
-    expect(text).toContain('3.4 pts behind');
+    expect(text).toContain('3.4 behind');
     expect(text).toContain('On ChatGPT, answers name Peec AI in 38% of our prompts and us in 24%.');
     expect(text).toContain('on the topics AI rank tracking and AI citations');
     expect(toggle).toHaveBeenCalledTimes(1);
@@ -1499,7 +1499,9 @@ describe('the same period, the same goal as Visibility (the owner, 2 Dec 2026)',
     expect(band).toMatchObject({ kind: 'pass', rival: { name: 'Rival One', rank: 2 } });
     expect(slot('next-goal')!.querySelector('h2')!.textContent).toBe('Pass Rival One for #2');
     expect(slot('next-goal')!.textContent).toContain('Your next goal · last 30 days');
-    expect(slot('next-goal')!.textContent).toContain("You're 8.4 pts away");
+    expect(slot('next-goal')!.textContent).toContain(
+      'Rival One scores 33.3/100, you 24.9. Close 8.4 to pass them.',
+    );
   });
 
   it('opens Visibility on the same range, a custom one with its days', async () => {

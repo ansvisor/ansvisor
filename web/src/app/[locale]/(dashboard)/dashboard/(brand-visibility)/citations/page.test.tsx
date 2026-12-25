@@ -979,7 +979,7 @@ describe('CitationsPage: Source classes', () => {
     expect(trend.textContent).toContain('Who AI cites over time');
     expect(trend.querySelectorAll('[data-slot="source-classes-trend-day"]')).toHaveLength(30);
     expect(trend.querySelector('[data-slot="source-classes-trend-yours"]')?.textContent).toBe(
-      'Yours +30 pts from the first week',
+      'Yours 50%, was 20% in the first week',
     );
   });
 

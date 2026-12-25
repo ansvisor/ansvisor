@@ -1557,10 +1557,10 @@
     "proof": {
       "title": "根拠",
       "shipped": "{date, date, medium} に公開",
-      "interval": "90%区間：{low}〜{high} ポイント",
+      "interval": "90%区間: {low}〜{high}",
       "line": {
-        "improved": "この変更で{metric, select, citations {引用} other {可視性}}が {points, number} ポイント上がりました。",
-        "declined": "この変更の後、{metric, select, citations {引用} other {可視性}}が {points, number} ポイント下がりました。",
+        "improved": "これらのPromptの{metric, select, citations {引用数} other {可視性}}は、手を加えていない類似のPromptより{points, number}多く上昇しました。",
+        "declined": "これらのPromptの{metric, select, citations {引用数} other {可視性}}は、手を加えていない類似のPromptより{points, number}多く低下しました。",
         "flat": "今のところ{metric, select, citations {引用} other {可視性}}に意味のある変化はありません。",
         "early": "{direction}。判定は {date, date, medium} に出ます。",
         "waiting": "測定中：最初の傾向は {early, date, medium}、判定は {verdict, date, medium} に出ます。"
@@ -1786,8 +1786,8 @@
         "noChange": "昨日から変動なし",
         "pausedLastRun": "トラッキング一時停止中 · 前回の実行 {date}",
         "noRunSince": "{date}以降、新しい実行はありません",
-        "behind": "{count}ブランド中{rank}位（{set, select, rivals {主なライバルを含む} competitors {{min}件以上のPromptで指定された競合を含む} other {}}）。{name}と{gap}ポイント差。",
-        "ahead": "{count}ブランド中1位（{set, select, rivals {主なライバルを含む} competitors {{min}件以上のPromptで指定された競合を含む} other {}}）。{name}に{gap}ポイント差でリード。",
+        "behind": "{count}ブランド中#{rank}位（{set, select, rivals {主なライバルを含む} competitors {{min}件以上のPromptで指定された競合を含む} other {全ブランド}}）。{name}のスコアは{gap}高いです。",
+        "ahead": "{count}ブランド中#1位（{set, select, rivals {主なライバルを含む} competitors {{min}件以上のPromptで指定された競合を含む} other {全ブランド}}）。{name}よりスコアが{gap}高いです。",
         "alone": "あなたのPromptsでスコアを獲得した競合はまだいません。",
         "none": "まだスコアがありません。最新のAI回答のスコアが算出されると、ここに表示されます。",
         "outOf": "/100",
@@ -1848,9 +1848,9 @@
         "quiet": {
           "none": "大きな変動はありません。",
           "held": "大きな変動はありません。スコアは{score}を維持しました。",
-          "heldCalm": "大きな変動はありません。スコアは{score}を維持し、1ポイント以上動いた競合はいませんでした。",
+          "heldCalm": "大きな変化はありません。スコアは{score}のままで、スコアが1を超えて動いた競合他社はありません。",
           "moved": "大きな変動はありません。現在のスコアは{score}（{change}）です。",
-          "movedCalm": "大きな変動はありません。現在のスコアは{score}（{change}）で、1ポイント以上動いた競合はいませんでした。",
+          "movedCalm": "大きな変化はありません。スコアは{score}（{change}）で、スコアが1を超えて動いた競合他社はありません。",
           "next": "次の更新は明日の朝です。",
           "small": "小さな変動は<link>すべてのシグナル</link>で確認できます。"
         }
@@ -2033,7 +2033,7 @@
           "rose": "可視性が{from}から{to}に上昇しました。",
           "fell": "可視性が{from}から{to}に低下しました。",
           "improved": "{count, plural, other {完了した#件のアクションで成果が出ました}}: {titles}。",
-          "gap": "{name}が依然として{gap}ポイントリードしています。{count, plural, =0 {次のアクションはプランを選択すると利用可能になります。} other {差を縮めるためのアクションが#件準備できています。}}",
+          "gap": "{name}のスコアはまだ{gap}高いです。{count, plural, =0 {次のアクションはプランとともに届きます。} other {差を縮めるアクションが#件用意できています。}}",
           "nothing": "トライアルの回答内容は保存されています。プランを選択して、今後の変化をご確認ください。",
           "tag": {
             "up": "上昇",
@@ -2117,7 +2117,6 @@
         "off_track": "遅れ",
         "goal_reached": "目標達成"
       },
-      "pointsChange": "{value} pt",
       "notes": {
         "no_revenue": "Google Analyticsで収益がレポートされていません。eコマース測定が必要です"
       },
@@ -2153,7 +2152,8 @@
         "preview": "おすすめのKPIです。各KPIは過去30日間より20%高い数値を目標としていますが、データがまだない場合はデフォルト値から開始します。管理者またはマネージャーがこのタブを最初に開いたときに保存されます。",
         "previewReadOnly": "おすすめのKPIです。各KPIは過去30日間より20%高い数値を目標としていますが、データがまだない場合はデフォルト値から開始します。アクティブなプランで管理者またはマネージャーがこのタブを最初に開いたときに保存されます。",
         "dismiss": "閉じる"
-      }
+      },
+      "was": "以前{value}"
     },
     "drawer": {
       "title": "KPIフレームワークの設定",
@@ -2243,7 +2243,7 @@
       },
       "competitor_lead": {
         "name": "トップ競合に対するリード",
-        "description": "同一のPromptsにおける自社の可視性から最強の競合他社の可視性を引いたポイント差"
+        "description": "同一のPromptsにおける自社の可視性スコアから、最強の競合他社のスコアを引いた値"
       }
     },
     "signalCategories": {
@@ -2512,7 +2512,7 @@
           "prompt": "Prompt"
         },
         "change": {
-          "points": "{value} pt",
+          "points": "{value}",
           "periods": {
             "week_over_week": "過去7日間と前週の7日間との比較",
             "fortnight_over_fortnight": "過去14日間と前の14日間との比較",
@@ -2577,7 +2577,7 @@
       },
       "prompt_gain": {
         "title": "「{prompt}」の可視性が向上しました",
-        "description": "このプロンプトの可視性スコアが過去1週間で{gain}ポイント上昇しました。"
+        "description": "このPromptの可視性スコアは過去1週間で{gain}上昇しました。"
       },
       "new_engine": {
         "title": "新しいAIプラットフォームへの表示",
@@ -3069,7 +3069,7 @@
         "bar": "リスク {atRisk}、オポチュニティ {opportunities}、その他 {other}"
       },
       "proofTag": {
-        "proven": "実証済み {value} pt",
+        "proven": "実証済み {value}",
         "provenHint": "変更していない類似のPromptと比較し、中または高の信頼度で測定しました。",
         "measuring": "測定中",
         "measuringHint": "変更は公開済みです。判定は14日目に出ます。"
@@ -3215,7 +3215,7 @@
             "issue": "{subject}でのサイト問題",
             "opportunity": "{subject}での成長の余地",
             "gain": "{subject}で上昇",
-            "competitorGap": "{article, select, an {} other {}}{subject}における{competitor}との{points} ptの差",
+            "competitorGap": "{subject}で{competitor}のスコアが{points}高い",
             "none": "検出事項は解決済みです"
           },
           "subject": {
@@ -3236,7 +3236,7 @@
             "issue": "サイトの問題",
             "opportunity": "成長の余地",
             "gain": "向上",
-            "competitorGap": "{article, select, an {} other {}}{competitor}と{points}ポイントの差"
+            "competitorGap": "{competitor}のスコアが{points}高い"
           },
           "demand": {
             "high": "需要の高い",
@@ -3865,7 +3865,7 @@
           "topic": "トピック",
           "scores": "送信時の可視性",
           "you": "自社",
-          "gap": "{gap} pt差で遅れ"
+          "gap": "{gap}差"
         },
         "noSignalsTopicOpportunity": "このアクションは可視性の「機会」から送信されたため、検出シグナルはありません。その根拠は「概要」タブのトピックと推奨Promptsです。",
         "noSignalsMentionReview": "このアクションは「メンション」から送信されたため、検出シグナルはありません。その根拠は「概要」タブに引用されている回答です。",
@@ -4834,7 +4834,7 @@
         "goal": "対象プラットフォームにおいて、このPromptでブランドが早い段階で言及され、引用されるようにします。"
       },
       "topic_competitor_gap": {
-        "title": "{topic}で{competitor}との{gap}ポイントの差を縮める",
+        "title": "{topic}で{competitor}に追いつく: スコアが{gap}高い",
         "titleGeneric": "競合とのトピックの差を縮める",
         "description": "Visibilityから送信：Visibilityスコアにおいて競合があなたのトピックの1つをリードしています。",
         "goal": "トピックで首位に立つか、差の大半を縮めます。"
@@ -5290,7 +5290,7 @@
         "measuredOn": "{entity, select, topics {トピック内の{count, plural, other {#件のPrompt}}で測定。} pages {指定された{count, plural, other {#件のページ}}で測定。} other {指定された{count, plural, other {#件のPrompt}}で測定。}}",
         "brandWide": "同期間のブランド全体: {list}",
         "controlNet": "同期間における{basis, select, topics {トピック内の他の{prompts}件のPrompt} other {ブランドの他の{prompts}件のPrompt}}の純増減: {list}",
-        "netPoints": "{metric} {value}ポイント",
+        "netPoints": "{metric} {value}",
         "netPercent": "{metric} {value}%",
         "primary": "主要指標である{metric}に基づいて判定されています。",
         "gaps": "トラッキングで{before, plural, =0 {} other {その前の週の#夜分}}{before, plural, =0 {} other {{after, plural, =0 {} other {および}}}}{after, plural, =0 {} other {最新データ取得週の#夜分}}が欠落しています。言及と引用は1週間分としてカウントされます。",
@@ -13560,7 +13560,7 @@
       "noDataYet": "データがまだありません",
       "notEnoughData": "データが不足しています"
     },
-    "ptsChange": "{value} pt",
+    "ptsChange": "{value}",
     "leaderboardTitle": "トピックのリーダーボード",
     "leaderboardHint": "トピックをクリックして詳細なアナリティクスを確認できます",
     "emptyTitle": "トピックがまだ定義されていません。",
@@ -13599,7 +13599,6 @@
     "detail": {
       "competitorsAvg": "競合平均",
       "brand": "ブランド",
-      "pts": "pt",
       "noData": "このトピックのデータはまだありません。",
       "loadFailed": "このトピックを読み込めませんでした",
       "noBrandBody": "まず上部のスイッチャーでブランドを選択してください。",
@@ -17183,7 +17182,7 @@
       "sentAt": "{date}に送信済み",
       "webhookResponse": "Webhook レスポンス",
       "topCompetitor": "最強の競合",
-      "gapPoints": "{gap, number} pt",
+      "gapPoints": "{gap, number}",
       "basketTitle": "機会バスケット",
       "basketSummary": "{prompts, plural, other {# 件の Prompt}} · 含まれる検索 {included} 件 · 除外 {excluded} 件",
       "basketIncluded": "AI エンジンがこれらの Prompt で実行した検索",
@@ -17615,7 +17614,7 @@
         "partOfPlatform": "{platform}の訪問数の一部であり、追加されたものではありません",
         "noLedger": "この期間にAI経由の訪問からの注文、フォーム、案件はありません",
         "ledgerCapped": "{total, number}件中、新しい{shown, number}件のみ",
-        "proven": "実証済み、{effect} pt",
+        "proven": "実証済み、手を加えていないPromptに対して{effect}",
         "measuring": "計測中",
         "noMeaningfulChange": "有意な変化なし"
       },
@@ -21025,8 +21024,8 @@
       "all": "すべての作業"
     },
     "visibilityChange": {
-      "up": "前の期間より{points}ポイント上昇",
-      "down": "前の期間より{points}ポイント低下"
+      "up": "可視性 {now}/100、前の期間の{before}から上昇",
+      "down": "可視性 {now}/100、前の期間の{before}から低下"
     },
     "moreFilters": {
       "label": "その他",
@@ -21629,9 +21628,9 @@
       "level": "{competitor}と#{rank}で並んでいます",
       "top": "#1をキープ",
       "topMore": "#1をキープし、より多くのPromptに登場しましょう",
-      "away": "あと{gap}pt · {you} → {them}",
+      "away": "{competitor}のスコアは{them}/100、自社は{you}です。{gap}縮めれば追い抜けます。",
       "levelLine": "どちらも{score} — 一歩抜け出して#{rank}を単独で確保しましょう",
-      "topLine": "最も近い追走者の{competitor}は{gap}pt後ろです",
+      "topLine": "最も近い追走者の{competitor}とは{gap}差です",
       "you": "#{rank} 自社 · {score}",
       "them": "#{rank} {competitor} · {score}",
       "progress": "道のりの{percent}を達成",
@@ -21647,7 +21646,7 @@
       "planTip": "この目標を入力欄に入れた状態でChatを開きます。そのまま送信できます",
       "compare": "直接比較する",
       "discoverPrompts": "新しいPromptを見つける",
-      "planIntro": "{kind, select, level {競合他社ページで、自社は{competitor}と#{rank}で並んでいます。どちらも可視性スコアは{you}です。} other {競合他社ページで、{competitor}は可視性スコア{them}で#{rank}です。自社は{you}で、{gap}pt差です。}}",
+      "planIntro": "{kind, select, level {競合他社ページで、自社は{competitor}と#{rank}で並んでいます。どちらも可視性スコアは{you}です。} other {競合他社ページで、{competitor}は可視性スコア{them}/100で#{rank}です。自社は{you}で、{gap}差です。}}",
       "planPlatform": "{platform}では、回答が{competitor}に言及したのは自社Promptの{them}、自社に言及したのは{you}です。",
       "planTopics": "{count, plural, other {相手のスコアが自社より高いトピック：{topics}。}}",
       "planAsk": "相手を追い抜くためのプランを作成してください。差を最も早く縮めるステップを、アクションセンターに送れる形でお願いします。",
@@ -21656,10 +21655,10 @@
     },
     "road": {
       "title": "#1への道",
-      "near": "{count, plural, other {#社のライバルが{points}pt以内 — #つ上の順位まで射程圏内です}}",
+      "near": "{count, plural, one {#社のライバルとのスコア差が{points}以内です: 1つ上の順位を狙えます} other {#社のライバルとのスコア差が{points}以内です: #つ上の順位まで狙えます}}",
       "you": "#{rank} 自社",
       "rung": "#{rank} {competitor}",
-      "rungLabel": "#{rank} {competitor}、自社より{gap}pt上",
+      "rungLabel": "#{rank} {competitor}、自社よりスコアが{gap}高い",
       "passedBadge": "{period, select, week {今週} month {今月} other {この期間}}",
       "passed": "{names}を追い抜きました。",
       "passedMore": "{count, plural, other {{names}ほか#社を追い抜きました。}}"
@@ -21766,7 +21765,7 @@
       "leadBy": "リード",
       "trailBy": "ビハインド",
       "level": "同点",
-      "points": "{value} pt",
+      "points": "{value}",
       "scoreTip": "可視性スコア(0〜100):この期間の回答のうち、ブランド名が挙がる頻度、サイトが引用される頻度、そして名前が挙がる順番の早さを、回答全体に対して示します。カードと同じスコアです。",
       "platformBreakdown": "プラットフォーム別内訳",
       "viaBing": "· Bing AI Mode 経由",
@@ -21907,7 +21906,7 @@
       "trend": {
         "title": "AIが引用する参照元の推移",
         "label": "参照元の分類別の日ごとの引用シェア（{from}〜{to}）",
-        "yoursChange": "自社: 最初の週から{points} pt",
+        "yoursChange": "自社 {now}、最初の週は{before}",
         "yoursFlat": "自社: 最初の週から変化なし",
         "noCitations": "{day}: 引用なし",
         "note": "期間のうち直近30日間を1日1列で表示しています。分類は上のカードと同じです。"
@@ -22898,7 +22897,7 @@
         "improved": "改善",
         "improvedValue": "{judged, number}件中{improved, number}件",
         "improvedSub": "14日時点の判定 · {pending, number}件保留中",
-        "improvedSubAverage": "変更していないPromptより平均 +{value, number} pt · {pending, number}件保留中",
+        "improvedSubAverage": "手を加えていないPromptより平均+{value, number} · 保留中{pending, number}件",
         "traffic": "変更されたページへのAIトラフィック",
         "trafficSub": "Google Analytics · 前月（{month}）比",
         "trafficNew": "新規",
@@ -22916,7 +22915,7 @@
         "checkpoints": "チェックポイント: 7日 · 14日 · 30日 · 90日",
         "checkpointsTip": "7日: 保留、初期の兆候 · 14日: 初回判定 · 30日: 確定 · 90日: 持続効果",
         "control": "対照群: 変更を加えていない類似Prompts",
-        "minChange": "最小変動幅: 3 pt",
+        "minChange": "最小変化: 3",
         "noCost": "定期トラッキングデータ · 追加費用なし",
         "correlation": "相関関係（因果関係ではありません）",
         "howWeMeasure": "測定方法",
@@ -22971,7 +22970,7 @@
       "shipped": "{date}にリリース",
       "prompts": "{count, plural, other {#件のPrompt}}",
       "percent": "{value, number}%",
-      "lift": "{value} pt",
+      "lift": "{value}",
       "direction": {
         "up": "初期傾向: 上昇",
         "flat": "初期傾向: 横ばい",
@@ -23049,7 +23048,7 @@
         "after": "後 (%)",
         "controlBefore": "対照群の前 (%)",
         "controlAfter": "対照群の後 (%)",
-        "lift": "リフト (pt)",
+        "lift": "リフト",
         "checkpoint": "チェックポイント",
         "outcome": "結果",
         "confidence": "信頼度"
@@ -24681,7 +24680,7 @@
         }
       },
       "movesBy": "変動幅",
-      "points": "pt",
+      "points": "以上",
       "places": "位",
       "competitors": "競合も監視する",
       "competitorsNote": "追跡中の{count, plural, =0 {競合} other {#件の競合}}の可視性スコア、シェア・オブ・ボイス、引用シェア。",
@@ -24695,7 +24694,7 @@
       "saved": "{brand}の変化アラートを保存しました",
       "saveFailed": "変化アラートを保存できませんでした。もう一度お試しください。",
       "loadFailed": "変化アラートを読み込めませんでした。",
-      "invalid": "0より大きく、小数点以下1桁までの数値（最大100ポイントまたは20位）を入力するか、空欄にして指標をオフにしてください。回答数は10〜100,000件で指定してください。",
+      "invalid": "0より大きく、小数点以下1桁までの数値（最大100、または20位）を入力するか、空欄にして指標をオフにしてください。回答数は10〜100,000件で指定してください。",
       "noBrands": "変化アラートを設定するには、ブランドを追加してください。",
       "who": "通知を受け取るのは、「自分のメール」で<b>変化アラート</b>をオンにしているブランドのメンバー（ブランドごとに最大1日1通）と、<b>変化アラートを検出</b>にチェックを入れたブランドの Webhook です。変化は 視認性 › 概要 にも表示されます。"
     },
@@ -27251,7 +27250,7 @@
       "openBrand": "{name}の視認性を開く",
       "rowFailed": "このブランドの数値を読み込めませんでした",
       "trendLabel": "週ごとの視認性：{values}",
-      "changeLabel": "先週から{change}ポイント",
+      "changeLabel": "先週から{change}",
       "revenueChangeLabel": "前の期間比 {change}",
       "noReport": "レポートはまだありません",
       "footer": "行をクリックするとブランドの視認性が開きます。線は直近{weeks}週間の視認性で、ブランドごとに目盛りが異なります。",
@@ -28833,11 +28832,11 @@
       "tipFirst": "過去7日間、この目標の質問であなたより上のブランドはありません。目標は1位を守ることです。",
       "tipNotForecast": "目指すための目標であり、予測ではありません。変更できます。",
       "rivalLevel": "{competitor}の水準",
-      "toGo": "あと{points}ポイント",
+      "toGo": "あと{points}",
       "reached": "目標達成",
       "levelIs": "{competitor}の水準は{share}",
       "stayFirst": "1位を守る",
-      "ahead": "{competitor}より<gain>{points}ポイントリード</gain>",
+      "ahead": "{competitor}より<gain>{points}リード</gain>",
       "level": "{competitor}と同水準",
       "setBy": "{name}が設定",
       "setByTeam": "チームが設定",

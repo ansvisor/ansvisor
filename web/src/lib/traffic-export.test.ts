@@ -874,7 +874,7 @@ describe('trafficTable: Revenue ledger (00612)', () => {
         'Tracking snippet',
         'AC-03',
         'Add a comparison table',
-        'Proven, +7.3 pts',
+        'Proven, +7.3 vs untouched prompts',
       ],
       [
         '2026-12-09 10:00',

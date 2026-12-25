@@ -4,8 +4,8 @@ route: /dashboard/competitors
 keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, where they win, where you win, you trail by, you lead by, platform breakdown, prompt-by-prompt, competitor types, next goal, road to #1, rank, sentiment, competitor sentiment, positive, neutral, negative]
 synonyms: [benchmark competitors, how do we compare, competitor visibility, us versus them, competitor score, filter competitors, group competitors, how do I climb, pass a competitor, beat competitors]
 plan: all
-updated: 2026-12-24
-last_checked: 2026-12-20
+updated: 2026-12-25
+last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,13 +15,13 @@ The **Competitors** page, under **Analytics & Data** in the sidebar, right after
 
 ## Your next goal
 
-Above **Tracked Competitors**, a dark card with a gold dot, **Your next goal**, names the competitor ranked right above you, such as **Pass Acme for #5**, the points between you and a bar of your score against theirs. At **#1** it says **Stay #1 and show up in more prompts**, how far behind your nearest follower is, and **Discover new prompts** opens **Prompts › Suggestions**; on the same score as a competitor, that you're level. With fewer than 10 prompts naming you, it says you're not ranked yet.
+Above **Tracked Competitors**, **Your next goal** names the competitor ranked right above you, such as **Pass Acme for #5**, both scores, how much to close (**Close 3.4 to pass them**) and a bar of your score against theirs. At **#1** it says **Stay #1 and show up in more prompts**, how far behind your nearest follower is, and **Discover new prompts** opens **Prompts › Suggestions**; on the same score as a competitor, that you're level. With fewer than 10 prompts naming you, it says you're not ranked yet.
 
 **Fastest way up** shows the AI platform where their share of your prompts leads yours most, and up to three topics where they score higher, each from 10 runs or more. **Build my plan to pass them** opens Chat beside the page with the request in its box, ready to send. **Compare head-to-head** opens your comparison with them below.
 
 ## Road to #1
 
-**Road to #1** lists you, then each brand ranked above you, the nearest first, with the points it's ahead, such as **+3.4**. Those within 4 points stand out and the farther ones are muted; with two or more within 4 points, a line says how many places are within reach. On a narrow screen the row scrolls sideways.
+**Road to #1** lists you, then each brand ranked above you, the nearest first, with how much more it scores, such as **+3.4**. Those within 4 stand out and the farther ones are muted; with two or more within 4, a line says how many places are within reach. On a narrow screen the row scrolls sideways.
 
 When a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.
 
@@ -81,7 +81,7 @@ When there's nothing to compare yet, it says **No comparison data**: run trackin
 
 ## Scores and Platform Breakdown
 
-At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **You lead by**, **You trail by** or **Level** gives the points between them.
+At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **You lead by**, **You trail by** or **Level** gives how much one scores more than the other.
 
 **Platform Breakdown** shows your score and the competitor's on each AI platform, with the difference. A competitor can lead on one platform and trail on another, so aim your work at the platforms where it's ahead. It lists the platforms your plan tracks, with **No answers in this period** for one without answers yet. Bing AI Mode is listed under its own name. Platforms outside your plan, such as Claude on Growth, aren't shown; a line under the card names them.
 

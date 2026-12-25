@@ -112,7 +112,13 @@ function formatKpiValue(
   return formatCompactNumber(value);
 }
 
-function KpiChange({ snapshot }: { snapshot: KpiSnapshot }) {
+function KpiChange({
+  snapshot,
+  score,
+}: {
+  snapshot: KpiSnapshot;
+  score: (value: number) => string;
+}) {
   const t = useTranslations('actionCenter.kpis');
   if (snapshot.change === null) {
     return <span className="text-xs text-muted-foreground">—</span>;
@@ -128,7 +134,12 @@ function KpiChange({ snapshot }: { snapshot: KpiSnapshot }) {
       )}
     >
       <Arrow className="h-3.5 w-3.5" />
-      {snapshot.changeKind === 'points' ? t('pointsChange', { value: magnitude }) : `${magnitude}%`}
+      {snapshot.changeKind === 'points'
+        ? // What it was, never "+2.4 pts" (#3815).
+          t('was', {
+            value: formatKpiValue(snapshot.value - snapshot.change, snapshot.unit, score),
+          })
+        : `${magnitude}%`}
     </span>
   );
 }
@@ -284,7 +295,7 @@ export function KpiTable({
                   {formatKpiValue(kpi.value, kpi.unit, scoreOf)}
                 </TableCell>
                 <TableCell>
-                  <KpiChange snapshot={kpi} />
+                  <KpiChange snapshot={kpi} score={scoreOf} />
                 </TableCell>
                 <TableCell>
                   <div className={STATUS_TEXT[kpi.status]}>

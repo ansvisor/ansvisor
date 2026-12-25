@@ -1557,10 +1557,10 @@
     "proof": {
       "title": "Prova",
       "shipped": "No ar desde {date, date, medium}",
-      "interval": "Intervalo de 90%: {low} a {high} pts",
+      "interval": "Intervalo de 90%: {low} a {high}",
       "line": {
-        "improved": "Esta mudança aumentou {metric, select, citations {as citações} other {a visibilidade}} em {points, number} pontos.",
-        "declined": "{metric, select, citations {As citações caíram} other {A visibilidade caiu}} {points, number} pontos depois desta mudança.",
+        "improved": "Nesses prompts, {metric, select, citations {as citações subiram} other {a visibilidade subiu}} {points, number} a mais que em prompts semelhantes que você não alterou.",
+        "declined": "Nesses prompts, {metric, select, citations {as citações caíram} other {a visibilidade caiu}} {points, number} a mais que em prompts semelhantes que você não alterou.",
         "flat": "Até agora, nenhuma mudança significativa {metric, select, citations {nas citações} other {na visibilidade}}.",
         "early": "{direction}. O veredito chega em {date, date, medium}.",
         "waiting": "Medindo: uma primeira tendência em {early, date, medium} e um veredito em {verdict, date, medium}."
@@ -1786,8 +1786,8 @@
         "noChange": "sem alterações desde ontem",
         "pausedLastRun": "monitoramento pausado · última execução {date}",
         "noRunSince": "nenhuma nova execução desde {date}",
-        "behind": "#{rank} de {count} {set, select, rivals {com seus principais rivais} competitors {com concorrentes citados em {min}+ prompts} other {marcas}}. {gap} pontos atrás de {name}.",
-        "ahead": "#1 de {count} {set, select, rivals {com seus principais rivais} competitors {com concorrentes citados em {min}+ prompts} other {marcas}}. {gap} pontos à frente de {name}.",
+        "behind": "#{rank} de {count} {set, select, rivals {com seus principais rivais} competitors {com concorrentes citados em {min}+ prompts} other {marcas}}. {name} tem {gap} a mais.",
+        "ahead": "#1 de {count} {set, select, rivals {com seus principais rivais} competitors {com concorrentes citados em {min}+ prompts} other {marcas}}. Você tem {gap} a mais que {name}.",
         "alone": "Nenhum concorrente pontuou nos seus Prompts ainda.",
         "none": "Sem pontuação ainda. Ela aparecerá aqui assim que suas respostas de IA mais recentes forem pontuadas.",
         "outOf": "/100",
@@ -1848,9 +1848,9 @@
         "quiet": {
           "none": "Sem grandes alterações.",
           "held": "Sem grandes alterações. Sua pontuação se manteve em {score}.",
-          "heldCalm": "Sem grandes alterações. Sua pontuação se manteve em {score}, e nenhum concorrente se moveu mais de 1 ponto.",
+          "heldCalm": "Sem grandes alterações. Sua pontuação se manteve em {score}, e a de nenhum concorrente variou mais de 1.",
           "moved": "Sem grandes alterações. Sua pontuação é {score} ({change}).",
-          "movedCalm": "Sem grandes alterações. Sua pontuação é {score} ({change}), e nenhum concorrente se moveu mais de 1 ponto.",
+          "movedCalm": "Sem grandes alterações. Sua pontuação é {score} ({change}), e a de nenhum concorrente variou mais de 1.",
           "next": "Próxima atualização amanhã de manhã.",
           "small": "Pequenas movimentações estão em <link>todos os sinais</link>."
         }
@@ -2033,7 +2033,7 @@
           "rose": "A Visibilidade subiu de {from} para {to}.",
           "fell": "A Visibilidade caiu de {from} para {to}.",
           "improved": "{count, plural, one {Uma ação concluída por você trouxe resultados} other {# ações concluídas por você trouxeram resultados}}: {titles}.",
-          "gap": "{name} ainda lidera por {gap} pontos. {count, plural, =0 {Suas próximas ações chegam com um plano.} one {# ação está pronta para diminuir essa diferença.} other {# ações estão prontas para diminuir essa diferença.}}",
+          "gap": "{name} ainda tem {gap} a mais. {count, plural, =0 {Suas próximas ações chegam com um plano.} one {# ação está pronta para diminuir essa diferença.} other {# ações estão prontas para diminuir essa diferença.}}",
           "nothing": "As respostas do seu período de teste foram salvas. Escolha um plano para acompanhar as próximas mudanças.",
           "tag": {
             "up": "Alta",
@@ -2117,7 +2117,6 @@
         "off_track": "Abaixo da meta",
         "goal_reached": "Meta atingida"
       },
-      "pointsChange": "{value} pts",
       "notes": {
         "no_revenue": "O Google Analytics não relatou receita; é preciso ter rastreamento de e-commerce"
       },
@@ -2153,7 +2152,8 @@
         "preview": "KPIs sugeridos. Cada um tem como meta 20% acima dos últimos 30 dias ou começa a partir de um valor padrão onde ainda não há dados. Eles são salvos na primeira vez que um Administrador ou Gerente abrir esta aba.",
         "previewReadOnly": "KPIs sugeridos. Cada um tem como meta 20% acima dos últimos 30 dias ou começa a partir de um valor padrão onde ainda não há dados. Eles são salvos na primeira vez que um Administrador ou Gerente abrir esta aba em um plano ativo.",
         "dismiss": "Dispensar"
-      }
+      },
+      "was": "antes {value}"
     },
     "drawer": {
       "title": "Configurar estrutura de KPIs",
@@ -2243,7 +2243,7 @@
       },
       "competitor_lead": {
         "name": "Vantagem sobre o principal concorrente",
-        "description": "Sua visibilidade menos a do concorrente mais forte nos mesmos prompts, em pontos"
+        "description": "Sua pontuação de Visibilidade menos a do concorrente mais forte nos mesmos prompts"
       }
     },
     "signalCategories": {
@@ -2512,7 +2512,7 @@
           "prompt": "Prompt"
         },
         "change": {
-          "points": "{value} pts",
+          "points": "{value}",
           "periods": {
             "week_over_week": "Últimos 7 dias em relação aos 7 dias anteriores",
             "fortnight_over_fortnight": "Últimos 14 dias em relação aos 14 dias anteriores",
@@ -2577,7 +2577,7 @@
       },
       "prompt_gain": {
         "title": "Ganho de Visibilidade para “{prompt}”",
-        "description": "A pontuação de visibilidade deste prompt aumentou {gain} pontos na última semana."
+        "description": "A pontuação de visibilidade deste prompt aumentou {gain} na última semana."
       },
       "new_engine": {
         "title": "Nova aparição em plataforma de IA",
@@ -3069,7 +3069,7 @@
         "bar": "{atRisk} em risco, {opportunities} oportunidades, {other} outras"
       },
       "proofTag": {
-        "proven": "Comprovado {value} pts",
+        "proven": "Comprovado {value}",
         "provenHint": "Medido em relação a prompts semelhantes inalterados, com confiança média ou alta.",
         "measuring": "Medindo",
         "measuringHint": "A mudança está no ar: o veredito chega no dia 14."
@@ -3215,7 +3215,7 @@
             "issue": "Um problema no site em {subject}",
             "opportunity": "Espaço para crescer em {subject}",
             "gain": "Um ganho em {subject}",
-            "competitorGap": "{article, select, an {Uma} other {Uma}} diferença de {points} pts em relação a {competitor} em {subject}",
+            "competitorGap": "{competitor} tem {points} a mais em {subject}",
             "none": "Suas conclusões foram resolvidas"
           },
           "subject": {
@@ -3236,7 +3236,7 @@
             "issue": "Um problema no site",
             "opportunity": "Espaço para crescer",
             "gain": "Um ganho",
-            "competitorGap": "{article, select, an {Uma} other {Uma}} diferença de {points} pts em relação a {competitor}"
+            "competitorGap": "{competitor} tem {points} a mais"
           },
           "demand": {
             "high": "de alta demanda",
@@ -3865,7 +3865,7 @@
           "topic": "Tópico",
           "scores": "Visibilidade no envio",
           "you": "Você",
-          "gap": "{gap} pts atrás"
+          "gap": "{gap} atrás"
         },
         "noSignalsTopicOpportunity": "Esta ação foi enviada a partir de Oportunidades em Visibilidade, portanto não possui sinais de detecção. Suas evidências são o tópico e os Prompts sugeridos na aba Visão geral.",
         "noSignalsMentionReview": "Esta ação foi enviada a partir de Menções, portanto não possui sinais de detecção. Suas evidências são as respostas citadas na aba Visão geral.",
@@ -4843,7 +4843,7 @@
         "goal": "Fazer a marca ser mencionada no início e citada para este Prompt nas plataformas abrangidas."
       },
       "topic_competitor_gap": {
-        "title": "Reduzir a diferença de {gap} pts em relação a {competitor} em {topic}",
+        "title": "Alcançar {competitor} em {topic}: tem {gap} a mais",
         "titleGeneric": "Reduzir a diferença em um tópico em relação a um concorrente",
         "description": "Enviado de Visibilidade: um concorrente lidera um de seus tópicos na pontuação de Visibilidade.",
         "goal": "Liderar o tópico ou diminuir a maior parte da diferença."
@@ -5299,7 +5299,7 @@
         "measuredOn": "{entity, select, topics {Medido {count, plural, one {no prompt} other {nos # prompts}} do seu tópico.} pages {Medido {count, plural, one {na página} other {nas # páginas}} indicada(s).} other {Medido {count, plural, one {no prompt} other {nos # prompts}} indicado(s).}}",
         "brandWide": "Em toda a marca durante os mesmos dias: {list}",
         "controlNet": "Líquido de {basis, select, topics {{prompts} outros prompts nos seus tópicos} other {{prompts} outros prompts da marca}} durante os mesmos dias: {list}",
-        "netPoints": "{metric} {value} pts",
+        "netPoints": "{metric} {value}",
         "netPercent": "{metric} {value}%",
         "primary": "Avaliado por {metric}, sua métrica principal.",
         "gaps": "O monitoramento perdeu {before, plural, =0 {} one {# noite da semana anterior a ele} other {# noites da semana anterior a ele}}{before, plural, =0 {} other {{after, plural, =0 {} other { e }}}}{after, plural, =0 {} one {# noite da semana da leitura mais recente} other {# noites da semana da leitura mais recente}}: menções e citações são contabilizadas como em uma semana inteira.",
@@ -13569,7 +13569,7 @@
       "noDataYet": "Nenhum dado ainda",
       "notEnoughData": "Dados insuficientes"
     },
-    "ptsChange": "{value} pts",
+    "ptsChange": "{value}",
     "leaderboardTitle": "Classificação de tópicos",
     "leaderboardHint": "Clique em um tópico para detalhar as análises",
     "emptyTitle": "Nenhum tópico definido ainda.",
@@ -13608,7 +13608,6 @@
     "detail": {
       "competitorsAvg": "Média dos concorrentes",
       "brand": "Marca",
-      "pts": "pts",
       "noData": "Ainda não há dados deste tópico.",
       "loadFailed": "Não foi possível carregar este tópico",
       "noBrandBody": "Escolha primeiro uma marca no seletor do topo.",
@@ -17192,7 +17191,7 @@
       "sentAt": "Enviado em {date}",
       "webhookResponse": "Resposta do webhook",
       "topCompetitor": "Concorrente mais forte",
-      "gapPoints": "{gap, number} pts",
+      "gapPoints": "{gap, number}",
       "basketTitle": "Cesta de oportunidades",
       "basketSummary": "{prompts, plural, one {# prompt} other {# prompts}} · {included} pesquisas incluídas · {excluded} excluídas",
       "basketIncluded": "Pesquisas que os mecanismos de IA executaram para estes prompts",
@@ -17624,7 +17623,7 @@
         "partOfPlatform": "Parte das visitas de {platform}, não somadas a elas",
         "noLedger": "Nenhum pedido, formulário ou negócio de visitas de IA neste período",
         "ledgerCapped": "Somente os {shown, number} registros mais recentes de {total, number}",
-        "proven": "Comprovado, {effect} pts",
+        "proven": "Comprovado, {effect} vs. prompts inalterados",
         "measuring": "Medindo",
         "noMeaningfulChange": "Sem alteração significativa"
       },
@@ -21034,8 +21033,8 @@
       "all": "Todo o trabalho"
     },
     "visibilityChange": {
-      "up": "{points} pontos a mais que no período anterior",
-      "down": "{points} pontos a menos que no período anterior"
+      "up": "Visibilidade {now}/100, acima dos {before} do período anterior",
+      "down": "Visibilidade {now}/100, abaixo dos {before} do período anterior"
     },
     "moreFilters": {
       "label": "Mais",
@@ -21638,9 +21637,9 @@
       "level": "Empatado com {competitor} no #{rank}",
       "top": "Continue no #1",
       "topMore": "Continue no #1 e apareça em mais prompts",
-      "away": "Faltam {gap} pts · {you} → {them}",
+      "away": "{competitor} tem {them}/100, você {you}. Tire a diferença de {gap} para passar à frente.",
       "levelLine": "Vocês dois estão com {score} — saia na frente para ficar sozinho no #{rank}",
-      "topLine": "Seu perseguidor mais próximo, {competitor}, está {gap} pts atrás",
+      "topLine": "Seu perseguidor mais próximo, {competitor}, está {gap} atrás",
       "you": "#{rank} Você · {score}",
       "them": "#{rank} {competitor} · {score}",
       "progress": "{percent} do caminho percorrido",
@@ -21656,7 +21655,7 @@
       "planTip": "Abre o Chat com esta meta na caixa, pronta para enviar",
       "compare": "Comparar frente a frente",
       "discoverPrompts": "Descobrir novos prompts",
-      "planIntro": "{kind, select, level {Na página Concorrentes estamos empatados com {competitor} no #{rank}: os dois com pontuação de Visibilidade {you}.} other {Na página Concorrentes, {competitor} está em #{rank} com pontuação de Visibilidade {them}; nós estamos com {you}, {gap} pts atrás.}}",
+      "planIntro": "{kind, select, level {Na página Concorrentes estamos empatados com {competitor} no #{rank}: os dois com pontuação de Visibilidade {you}.} other {Na página Concorrentes, {competitor} está em #{rank} com pontuação de Visibilidade {them}/100; nós estamos com {you}, {gap} atrás.}}",
       "planPlatform": "No {platform}, as respostas citam {competitor} em {them} dos nossos prompts e nós em {you}.",
       "planTopics": "{count, plural, one {Eles pontuam mais que nós no tema {topics}.} other {Eles pontuam mais que nós nos temas {topics}.}}",
       "planAsk": "Crie um plano para ultrapassá-los: os passos que fecham a diferença mais rápido, prontos para enviar à Central de ações.",
@@ -21665,10 +21664,10 @@
     },
     "road": {
       "title": "Rumo ao #1",
-      "near": "{count, plural, one {# rival está a até {points} pts — uma posição ao seu alcance} other {# rivais estão a até {points} pts — # posições ao seu alcance}}",
+      "near": "{count, plural, one {# rival está a até {points} de você — uma posição ao seu alcance} other {# rivais estão a até {points} de você — # posições ao seu alcance}}",
       "you": "#{rank} Você",
       "rung": "#{rank} {competitor}",
-      "rungLabel": "#{rank} {competitor}, {gap} pts à sua frente",
+      "rungLabel": "#{rank} {competitor}, tem {gap} a mais que você",
       "passedBadge": "{period, select, week {Nesta semana} month {Neste mês} other {Neste período}}",
       "passed": "Você ultrapassou {names}.",
       "passedMore": "{count, plural, one {Você ultrapassou {names} e mais #.} other {Você ultrapassou {names} e mais #.}}"
@@ -21775,7 +21774,7 @@
       "leadBy": "Você lidera por",
       "trailBy": "Você está atrás por",
       "level": "Empate",
-      "points": "{value} pts",
+      "points": "{value}",
       "scoreTip": "Pontuação de Visibilidade, de 0 a 100: com que frequência as respostas deste período citam a marca, referenciam o site dela e a rapidez com que ela é mencionada, com base nas suas respostas. É a mesma pontuação dos cards.",
       "platformBreakdown": "Detalhamento por plataforma",
       "viaBing": "· via Bing AI Mode",
@@ -21916,7 +21915,7 @@
       "trend": {
         "title": "Quem a IA cita ao longo do tempo",
         "label": "Participação nas citações por classe de fonte a cada dia, de {from} a {to}",
-        "yoursChange": "Suas: {points} pts desde a primeira semana",
+        "yoursChange": "Suas: {now}, eram {before} na primeira semana",
         "yoursFlat": "Suas: sem mudança desde a primeira semana",
         "noCitations": "{day}: sem citações",
         "note": "Os últimos 30 dias do período, uma coluna por dia; as classes são as dos cartões acima."
@@ -22907,7 +22906,7 @@
         "improved": "Melhorados",
         "improvedValue": "{improved, number} de {judged, number}",
         "improvedSub": "veredito aos 14 dias · {pending, number} pendentes",
-        "improvedSubAverage": "+{value, number} pts em média vs. prompts inalterados · {pending, number} pendentes",
+        "improvedSubAverage": "+{value, number} em média vs. prompts inalterados · {pending, number} pendentes",
         "traffic": "Tráfego de IA para páginas alteradas",
         "trafficSub": "Google Analytics · em relação a {month}",
         "trafficNew": "Novo",
@@ -22925,7 +22924,7 @@
         "checkpoints": "Pontos de verificação: 7 · 14 · 30 · 90 dias",
         "checkpointsTip": "7 dias: pendente, sinal inicial · 14 dias: primeiro veredito · 30 dias: confirmado · 90 dias: efeito duradouro",
         "control": "Controle: Prompts semelhantes não alterados",
-        "minChange": "Alteração mín.: 3 pts",
+        "minChange": "Alteração mín.: 3",
         "noCost": "Dados de rastreamento programados · sem custo extra",
         "correlation": "Correlação, não causalidade",
         "howWeMeasure": "Como medimos",
@@ -22980,7 +22979,7 @@
       "shipped": "Implementado em {date}",
       "prompts": "{count, plural, =0 {nenhum prompt monitorado} one {# prompt} other {# prompts}}",
       "percent": "{value, number}%",
-      "lift": "{value} pts",
+      "lift": "{value}",
       "direction": {
         "up": "Direção inicial: alta",
         "flat": "Direção inicial: estável",
@@ -23058,7 +23057,7 @@
         "after": "Depois (%)",
         "controlBefore": "Controle antes (%)",
         "controlAfter": "Controle depois (%)",
-        "lift": "Aumento (pts)",
+        "lift": "Aumento",
         "checkpoint": "Ponto de verificação",
         "outcome": "Resultado",
         "confidence": "Confiança"
@@ -24690,7 +24689,7 @@
         }
       },
       "movesBy": "varia em",
-      "points": "pts",
+      "points": "ou mais",
       "places": "posições",
       "competitors": "Acompanhar os concorrentes também",
       "competitorsNote": "Pontuação de visibilidade, share of voice e participação nas citações {count, plural, =0 {dos concorrentes} one {do # concorrente} other {dos # concorrentes}} que você monitora.",
@@ -24704,7 +24703,7 @@
       "saved": "Alertas de mudança salvos para {brand}",
       "saveFailed": "Não foi possível salvar os alertas de mudança. Tente de novo.",
       "loadFailed": "Não foi possível carregar os alertas de mudança.",
-      "invalid": "Digite um número acima de 0 com no máximo uma casa decimal (até 100 pontos ou 20 posições), ou deixe vazio para desativar a métrica, e de 10 a 100.000 respostas.",
+      "invalid": "Digite um número acima de 0 com no máximo uma casa decimal (até 100 ou 20 posições), ou deixe vazio para desativar a métrica, e de 10 a 100.000 respostas.",
       "noBrands": "Adicione uma marca para definir alertas de mudança para ela.",
       "who": "Quem recebe: as pessoas da marca que mantêm <b>Alertas de mudança</b> ativado em Seus e-mails, no máximo um e-mail por dia por marca, e os webhooks da marca que marcam <b>Alerta de mudança detectado</b>. As mudanças também aparecem em Visibilidade › Visão geral."
     },
@@ -27260,7 +27259,7 @@
       "openBrand": "Abrir a Visibilidade de {name}",
       "rowFailed": "Não foi possível ler os números desta marca",
       "trendLabel": "Visibilidade por semana: {values}",
-      "changeLabel": "{change} pontos desde a semana passada",
+      "changeLabel": "{change} desde a semana passada",
       "revenueChangeLabel": "{change} em relação às semanas anteriores",
       "noReport": "Ainda sem relatório",
       "footer": "Clique em uma linha para abrir a Visibilidade da marca. A linha mostra a visibilidade das últimas {weeks} semanas, cada marca na sua própria escala.",
@@ -28842,11 +28841,11 @@
       "tipFirst": "Nenhuma marca está acima de você nas perguntas desta meta nos últimos 7 dias, então a meta é continuar em primeiro.",
       "tipNotForecast": "Uma meta a perseguir, não uma previsão. Você pode alterá-la.",
       "rivalLevel": "Nível de {competitor}",
-      "toGo": "faltam {points} pts",
+      "toGo": "faltam {points}",
       "reached": "Meta atingida",
       "levelIs": "O nível de {competitor} é {share}",
       "stayFirst": "Continuar em 1º",
-      "ahead": "<gain>{points} pts à frente</gain> de {competitor}",
+      "ahead": "<gain>{points} à frente</gain> de {competitor}",
       "level": "Empatado com {competitor}",
       "setBy": "Definida por {name}",
       "setByTeam": "Definida pela sua equipe",

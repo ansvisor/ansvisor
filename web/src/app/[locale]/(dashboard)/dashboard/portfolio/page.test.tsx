@@ -175,7 +175,7 @@ describe('PortfolioPage', () => {
     const sedir = container.querySelector('tr[data-brand="sedir"]')!;
     expect(sedir.textContent).toContain('46.9');
     expect(sedir.querySelector('[data-change]')?.getAttribute('aria-label')).toBe(
-      '-2.6 points since last week',
+      '-2.6 since last week',
     );
     expect(sedir.querySelector('svg[role="img"]')?.getAttribute('aria-label')).toBe(
       'Visibility by week: 50.0, 49.5, 49.5, 46.9',

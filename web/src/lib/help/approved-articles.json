@@ -130,7 +130,7 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-12-18",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -214,7 +214,7 @@
         },
         {
           "heading": "Proof: what the change did",
-          "text": "Once an action's change is live, **Proof** leads its **Overview**. It says in one sentence what the change did, such as \"This change raised visibility by 6.2 points\", with its outcome and confidence. Under it: its target prompts and similar untouched prompts, before and after, the **Net effect** with its 90% interval, and the day 7, 14, 30 and 90 strip. Before a verdict it says when the early direction and the verdict come.\n\nWhen a change couldn't be measured, it says why and how your next change can be, such as adding prompts on its topic (**Prompt ideas**). **How we measure** opens the method; **See in Reports** opens **What Ansvisor did for you**.\n\nOn the list, a row says **Proven +6.2 pts** for an Improved verdict with Medium or High confidence, or **Measuring** before a verdict."
+          "text": "Once an action's change is live, **Proof** leads its **Overview**. It says in one sentence what the change did, such as \"Visibility on these prompts rose 6.2 more than on similar prompts you didn't touch\", with its outcome and confidence. Under it: its target prompts and similar untouched prompts, before and after, the **Net effect** with its 90% interval, and the day 7, 14, 30 and 90 strip. Before a verdict it says when the early direction and the verdict come.\n\nWhen a change couldn't be measured, it says why and how your next change can be, such as adding prompts on its topic (**Prompt ideas**). **How we measure** opens the method; **See in Reports** opens **What Ansvisor did for you**.\n\nOn the list, a row says **Proven +6.2** for an Improved verdict with Medium or High confidence, or **Measuring** before a verdict."
         },
         {
           "heading": "Proof: revenue on the changed page",
@@ -310,7 +310,7 @@
         "performance targets"
       ],
       "plan": "all",
-      "updated": "2026-12-18",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -318,7 +318,7 @@
         },
         {
           "heading": "KPIs you can track",
-          "text": "AI Visibility, Citations, Mentions, Share of Voice, AI Referral Traffic, AI Conversions, AI Revenue and Positive Sentiment.\n\nAI Visibility is your Visibility score over the KPI period (Today shows it for the latest run): a score out of 100, such as \"29.9/100\", not a percentage of prompts. Its goal is out of 100 too, and its change, here and in History results, is in points. Share of Voice and Positive Sentiment are percentages.\n\nA brand that never had KPIs starts with a suggested set: AI Visibility, Citations, Mentions, Share of Voice and Positive Sentiment, plus AI Referral Traffic when Google Analytics is connected. Each aims 20% above its last 30 days, or starts from a default where there's no data yet. It is saved the first time an admin or manager opens KPIs."
+          "text": "AI Visibility, Citations, Mentions, Share of Voice, AI Referral Traffic, AI Conversions, AI Revenue and Positive Sentiment.\n\nAI Visibility is your Visibility score over the KPI period (Today shows it for the latest run): a score out of 100, such as \"29.9/100\", not a percentage of prompts. Its goal is out of 100 too, and its change says what it was before, such as **was 28.7/100**. Share of Voice and Positive Sentiment are percentages.\n\nA brand that never had KPIs starts with a suggested set: AI Visibility, Citations, Mentions, Share of Voice and Positive Sentiment, plus AI Referral Traffic when Google Analytics is connected. Each aims 20% above its last 30 days, or starts from a default where there's no data yet. It is saved the first time an admin or manager opens KPIs."
         },
         {
           "heading": "AI Conversions and AI Revenue",
@@ -3841,7 +3841,7 @@
         "beat competitors"
       ],
       "plan": "all",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -3849,11 +3849,11 @@
         },
         {
           "heading": "Your next goal",
-          "text": "Above **Tracked Competitors**, a dark card with a gold dot, **Your next goal**, names the competitor ranked right above you, such as **Pass Acme for #5**, the points between you and a bar of your score against theirs. At **#1** it says **Stay #1 and show up in more prompts**, how far behind your nearest follower is, and **Discover new prompts** opens **Prompts › Suggestions**; on the same score as a competitor, that you're level. With fewer than 10 prompts naming you, it says you're not ranked yet.\n\n**Fastest way up** shows the AI platform where their share of your prompts leads yours most, and up to three topics where they score higher, each from 10 runs or more. **Build my plan to pass them** opens Chat beside the page with the request in its box, ready to send. **Compare head-to-head** opens your comparison with them below."
+          "text": "Above **Tracked Competitors**, **Your next goal** names the competitor ranked right above you, such as **Pass Acme for #5**, both scores, how much to close (**Close 3.4 to pass them**) and a bar of your score against theirs. At **#1** it says **Stay #1 and show up in more prompts**, how far behind your nearest follower is, and **Discover new prompts** opens **Prompts › Suggestions**; on the same score as a competitor, that you're level. With fewer than 10 prompts naming you, it says you're not ranked yet.\n\n**Fastest way up** shows the AI platform where their share of your prompts leads yours most, and up to three topics where they score higher, each from 10 runs or more. **Build my plan to pass them** opens Chat beside the page with the request in its box, ready to send. **Compare head-to-head** opens your comparison with them below."
         },
         {
           "heading": "Road to #1",
-          "text": "**Road to #1** lists you, then each brand ranked above you, the nearest first, with the points it's ahead, such as **+3.4**. Those within 4 points stand out and the farther ones are muted; with two or more within 4 points, a line says how many places are within reach. On a narrow screen the row scrolls sideways.\n\nWhen a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.\n\nThe goal and the road follow the **Date Range** and rank every competitor, whatever the type filter shows."
+          "text": "**Road to #1** lists you, then each brand ranked above you, the nearest first, with how much more it scores, such as **+3.4**. Those within 4 stand out and the farther ones are muted; with two or more within 4, a line says how many places are within reach. On a narrow screen the row scrolls sideways.\n\nWhen a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.\n\nThe goal and the road follow the **Date Range** and rank every competitor, whatever the type filter shows."
         },
         {
           "heading": "A paused brand, or no new run",
@@ -3885,7 +3885,7 @@
         },
         {
           "heading": "Scores and Platform Breakdown",
-          "text": "At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **You lead by**, **You trail by** or **Level** gives the points between them.\n\n**Platform Breakdown** shows your score and the competitor's on each AI platform, with the difference. A competitor can lead on one platform and trail on another, so aim your work at the platforms where it's ahead. It lists the platforms your plan tracks, with **No answers in this period** for one without answers yet. Bing AI Mode is listed under its own name. Platforms outside your plan, such as Claude on Growth, aren't shown; a line under the card names them."
+          "text": "At the top of the comparison, **Your Visibility score** and **Their Visibility score** show each side's score out of 100 over the date range, the same numbers as the two cards, and **You lead by**, **You trail by** or **Level** gives how much one scores more than the other.\n\n**Platform Breakdown** shows your score and the competitor's on each AI platform, with the difference. A competitor can lead on one platform and trail on another, so aim your work at the platforms where it's ahead. It lists the platforms your plan tracks, with **No answers in this period** for one without answers yet. Bing AI Mode is listed under its own name. Platforms outside your plan, such as Claude on Growth, aren't shown; a line under the card names them."
         },
         {
           "heading": "Where they win and where you win",
@@ -4689,7 +4689,7 @@
         "follow an opportunity"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -4697,7 +4697,7 @@
         },
         {
           "heading": "What it rests on",
-          "text": "**Source Data** shows the related prompt, your **Current Visibility**, the **Competitor Gap** in points (the strongest competitor's visibility minus yours), the **Strongest Competitor**, the **Search Intent**, the keywords, the searches AI engines ran for the prompt, and the competitors cited. The description says why the opportunity matters in words; its numbers are the ones shown here. No estimated AI volume shows here or in **Copy All Data** and its exports.\n\nAn opportunity sent from an Action Center task shows that task instead: where, why, how, and when it's done.\n\n**Results** lists the Action Center actions sent from the opportunity, with what changed once their work is complete and measured.\n\nAn opportunity on one of your pages (optimize, expand, refresh and the like) shows that page under **Your Site**, with its AI citations and sessions over 30 days, as **Write this** opens it."
+          "text": "**Source Data** shows the related prompt, your **Current Visibility**, the **Competitor Gap** (the strongest competitor's Visibility score minus yours), the **Strongest Competitor**, the **Search Intent**, the keywords, the searches AI engines ran for the prompt, and the competitors cited. The description says why the opportunity matters in words; its numbers are the ones shown here. No estimated AI volume shows here or in **Copy All Data** and its exports.\n\nAn opportunity sent from an Action Center task shows that task instead: where, why, how, and when it's done.\n\n**Results** lists the Action Center actions sent from the opportunity, with what changed once their work is complete and measured.\n\nAn opportunity on one of your pages (optimize, expand, refresh and the like) shows that page under **Your Site**, with its AI citations and sessions over 30 days, as **Write this** opens it."
         },
         {
           "heading": "For a group of prompts",
@@ -6315,7 +6315,7 @@
         "categories"
       ],
       "plan": "all",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -6323,11 +6323,11 @@
         },
         {
           "heading": "The cards at the top",
-          "text": "Four cards sum up your topics:\n\n- **Tracked topics**: how many topics you have, and how many prompts have no topic yet.\n- **Best performer**: the topic with the highest Visibility score.\n- **Biggest gap**: the topic with the lowest score, among those above 0.\n- **Top mover**: the topic whose score rose most, in points; when every topic fell, the one that fell least."
+          "text": "Four cards sum up your topics:\n\n- **Tracked topics**: how many topics you have, and how many prompts have no topic yet.\n- **Best performer**: the topic with the highest Visibility score.\n- **Biggest gap**: the topic with the lowest score, among those above 0.\n- **Top mover**: the topic whose score rose most; when every topic fell, the one that fell least."
         },
         {
           "heading": "The Topic leaderboard",
-          "text": "The **Topic leaderboard** has a row per topic:\n\n- the topic's name and how many prompts it has;\n- **Visibility**: the 0 to 100 score over the topic's answers, the same score as on the **Visibility** page;\n- **SoV**, **Mentions** and **Citations**;\n- **Trend**: a small line and the change in points against the window of the same length just before;\n- **Top competitor**: the competitor with the largest share of voice in the topic;\n- **Last run**.\n\nClick **Prompts**, **Visibility**, **SoV**, **Mentions**, **Citations** or **Last run** to sort by it; the table opens sorted by Visibility. Click a topic to open its page."
+          "text": "The **Topic leaderboard** has a row per topic:\n\n- the topic's name and how many prompts it has;\n- **Visibility**: the 0 to 100 score over the topic's answers, the same score as on the **Visibility** page;\n- **SoV**, **Mentions** and **Citations**;\n- **Trend**: a small line and how much the score moved against the window of the same length just before;\n- **Top competitor**: the competitor with the largest share of voice in the topic;\n- **Last run**.\n\nClick **Prompts**, **Visibility**, **SoV**, **Mentions**, **Citations** or **Last run** to sort by it; the table opens sorted by Visibility. Click a topic to open its page."
         },
         {
           "heading": "The buttons beside the tabs",
@@ -7031,7 +7031,7 @@
         "revenue from my changes"
       ],
       "plan": "all",
-      "updated": "2026-12-13",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -7043,7 +7043,7 @@
         },
         {
           "heading": "How a change is measured",
-          "text": "The page sums this up under **How we measure**. Each change is compared on its target prompts: the 14 days before it shipped against the latest 14 days at each checkpoint; the ship day is in neither. The same is done for similar prompts nothing touched, the control. The **Lift** is how much more the target prompts moved than the control, in points. A change counts as **Improved** or **Declined** only with a lift of at least 3 points, a p-value below 0.2 and at least 3 target prompts.\n\nIt all comes from your tracking data, scheduled runs and any you start by hand, each day counted once, so it costs nothing extra. A result shows that things moved together, not that the change alone made them move."
+          "text": "The page sums this up under **How we measure**. Each change is compared on its target prompts: the 14 days before it shipped against the latest 14 days at each checkpoint; the ship day is in neither. The same is done for similar prompts nothing touched, the control. The **Lift** is how much more the target prompts moved than the control. A change counts as **Improved** or **Declined** only with a lift of at least 3, a p-value below 0.2 and at least 3 target prompts.\n\nIt all comes from your tracking data, scheduled runs and any you start by hand, each day counted once, so it costs nothing extra. A result shows that things moved together, not that the change alone made them move."
         },
         {
           "heading": "Checkpoints",
