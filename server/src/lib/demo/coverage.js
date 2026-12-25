@@ -19,6 +19,10 @@ export const SKIPPED = {
     'A Shopify connection started in Settings (00697): the demo brand’s writes are refused, so it starts none.',
   shopify_product_faqs:
     'Product FAQ questions for a connected Shopify store (00701): the demo brand has no Shopify store, and its writes are refused.',
+  faq_pages:
+    'Content › FAQs pages (00709): asked for by a person; the demo brand’s writes are refused.',
+  faq_sets: 'Content › FAQs question sets (00709): the demo brand’s writes are refused.',
+  faq_items: 'Content › FAQs questions (00709): the demo brand’s writes are refused.',
   brand_bing_webmaster:
     "A brand's Bing Webmaster Tools key (00694): a person's own secret; the demo brand's writes are refused.",
   brand_pitches:
