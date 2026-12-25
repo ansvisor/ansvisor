@@ -122,6 +122,7 @@ describe('search engines', () => {
     const tr = publicToolMetadata('robots-txt-builder', 'tr', words);
     expect(tr).toMatchObject({ ...words, robots: { index: true, follow: true } });
     expect(tr.alternates?.canonical).toBe('/tools/robots-txt-builder/tr');
+    expect(tr.openGraph?.images).toEqual(['/ansvisor-logo.png']);
     const languages = tr.alternates?.languages as Record<string, string>;
     expect(Object.keys(languages).sort()).toEqual([...TRANSLATED_LOCALES, 'x-default'].sort());
     expect(languages['x-default']).toBe('/tools/robots-txt-builder');
