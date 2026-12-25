@@ -67,6 +67,7 @@ describe('getDashboardNavLabel', () => {
       { title: 'Plan', href: '/dashboard/content/plan' },
       { title: 'Calendar', href: '/dashboard/content/calendar' },
       { title: 'Editor', href: '/dashboard/content/editor', keepsPage: true },
+      { title: 'FAQs', href: '/dashboard/content/faqs' },
       { title: 'Library', href: '/dashboard/content/library' },
     ]);
   });

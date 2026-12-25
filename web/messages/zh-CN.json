@@ -704,7 +704,8 @@
       "setFrequency": "更改频率需要套餐",
       "changeTeams": "更改团队需要订阅套餐",
       "changeScim": "更改 SCIM 需要订阅套餐",
-      "editProductFaq": "更改产品 FAQ 需要有效方案"
+      "editProductFaq": "更改产品 FAQ 需要有效方案",
+      "faqs": "更改 FAQ 需要有效方案"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -1155,7 +1156,8 @@
     "menuOffChange": "更改",
     "expandRail": "展开 Ansvisor 菜单",
     "collapseRail": "收起 Ansvisor 菜单",
-    "railTip": "Ansvisor · 悬停或点击以展开"
+    "railTip": "Ansvisor · 悬停或点击以展开",
+    "contentFaqs": "FAQ"
   },
   "commandPalette": {
     "title": "前往",
@@ -17330,6 +17332,7 @@
     "usage": {
       "title": "当前账单周期",
       "opportunities": "新机会",
+      "faqs": "其中 {used} 个用于 FAQ（{pages} 个页面）",
       "briefs": "内容简报",
       "remaining": "{count, plural, other {剩余 # 个}}",
       "limitReached": "已达上限",
@@ -17338,6 +17341,7 @@
       "resets": "重置日期：{date}",
       "upgrade": "升级方案",
       "tooltip": "无论是由 Ansvisor 推荐还是由您主动发起，每个新机会均计入一次；已忽略和已删除的机会仍会计入，合并的重复项不计入。生成简报单独计入。未使用的额度不会结转。",
+      "tooltipFaqs": "每 {per} 个写好 FAQ 的页面也计为 1 个。",
       "tooltipResets": "两者均将于 {date}（即您的订阅续订时）重置。"
     },
     "filters": {
@@ -17778,7 +17782,214 @@
       "moreMoved": "另有 {count} 个机会的排名发生了变化。"
     },
     "noWorkflowConnected": "未连接工作流。",
-    "selectBrand": "请选择品牌以查看内容机会。"
+    "selectBrand": "请选择品牌以查看内容机会。",
+    "faqs": {
+      "description": "在您的页面上回答买家的问题",
+      "rail": "页面",
+      "add": "添加",
+      "save": "保存",
+      "cancel": "取消",
+      "back": "返回",
+      "retry": "重试",
+      "download": "下载",
+      "downloadAll": "全部下载",
+      "steps": {
+        "label": "步骤",
+        "pages": "页面",
+        "questions": "问题",
+        "answers": "答案",
+        "sent": "已发送"
+      },
+      "types": {
+        "all": "全部",
+        "product": "产品",
+        "category": "类别",
+        "service": "服务"
+      },
+      "states": {
+        "queued": "正在准备问题",
+        "measuring": "正在挑选问题",
+        "review": "等待您批准",
+        "approved": "正在撰写答案",
+        "ready": "答案已就绪",
+        "sending": "正在发送",
+        "sent": "草稿已发送",
+        "published": "已上线",
+        "failed": "失败"
+      },
+      "sources": {
+        "google": "Google",
+        "fanout": "ChatGPT 搜索过",
+        "followup": "ChatGPT 的下一个问题",
+        "page": "来自您的页面",
+        "you": "您的问题",
+        "volume": "每月 {volume}"
+      },
+      "pages": {
+        "selectAll": "选择显示的所有页面",
+        "filter": "页面类型",
+        "search": "搜索页面",
+        "add": "添加地址",
+        "addHint": "您品牌网站上不在列表中的页面。",
+        "address": "页面地址",
+        "empty": "尚未找到产品、类别或服务页面。请添加页面地址以开始。",
+        "noMatch": "没有匹配的页面。",
+        "select": "选择 {page}",
+        "noFaq": "无 FAQ",
+        "existing": "{count, plural, other {已有 # 个问题}}",
+        "results": "结果",
+        "range": "第 {from}–{to} 个，共 {total} 个",
+        "previous": "上一页",
+        "next": "下一页",
+        "picked": "{count, plural, other {已选择 # 个页面}}",
+        "each": "每个页面准备 {chosen} 个问题和 {spares} 个备选",
+        "most": "一次最多 {max} 个页面",
+        "suggest": "建议问题"
+      },
+      "questions": {
+        "empty": "没有等待批准的问题。请选择页面以获取问题。",
+        "count": "{chosen, plural, other {# 个问题}}\u00a0· {spares, plural, other {# 个备选}}",
+        "forPage": "这些问题属于以下页面",
+        "approve": "批准",
+        "preparing": "正在准备此页面的问题",
+        "preparingHint": "此操作在后台运行，您可以离开此页面。",
+        "notWritten": "无法撰写答案。{reason}",
+        "toPublish": "待发布的问题",
+        "toPublishHint": "您批准后开始撰写答案",
+        "spares": "备选",
+        "sparesHint": "移除问题后，可添加一个来替代",
+        "addNamed": "添加：{question}",
+        "total": "{pages, plural, other {# 个页面}}，{questions, plural, other {# 个问题}}",
+        "uses": "使用 {count} 个内容额度\u00a0· 本月剩余 {remaining} 个",
+        "ratio": "每 {per} 个写好答案的页面使用 1 个内容额度，与新机会共用每月额度。建议的问题和您的修改不占用额度。",
+        "discard": "放弃",
+        "discarded": "问题已搁置。再次为此页面建议问题即可找回。",
+        "approveAll": "全部批准",
+        "question": "问题",
+        "editNamed": "编辑：{question}",
+        "removeNamed": "移除：{question}",
+        "needsInfo": "您的页面没有答案，我们会请您提供信息"
+      },
+      "answers": {
+        "empty": "没有需要检查的答案。请先批准问题。",
+        "total": "{pages, plural, other {# 个页面}}：{ready, plural, other {# 个答案已就绪}}，{needed, plural, =0 {无需补充信息} other {# 个需要信息}}",
+        "asDraft": "以草稿形式发送到您的网站。在您发布之前，访客看不到。",
+        "downloadOnly": "您的网站不接受来自 Ansvisor 的草稿。请下载答案并添加到您的页面。",
+        "sendAll": "全部发送",
+        "sendFailed": "未发送",
+        "count": "{ready, plural, other {# 个答案}}\u00a0· {needed, plural, =0 {已就绪} other {# 个需要信息}}",
+        "forPage": "这些答案属于以下页面",
+        "send": "发送",
+        "canDownload": "您仍可下载答案。",
+        "needed": "您的页面和品牌事实中都没有此信息。告诉我们，我们就会撰写答案。如果留空，则不会发送此问题。",
+        "factFor": "以下问题的答案是什么：{question}",
+        "factExample": "例如：4 周",
+        "answer": "答案",
+        "emptied": "没有答案的问题不会发送。",
+        "source": "来源：{source}",
+        "editNamed": "编辑答案：{question}",
+        "notSent": "{count, plural, other {# 个页面未能发送。}}"
+      },
+      "answerSources": {
+        "page": "您的页面",
+        "catalog": "产品目录",
+        "brand": "品牌事实",
+        "you": "您"
+      },
+      "sent": {
+        "empty": "尚未发送草稿。",
+        "title": "{count, plural, other {已将 # 个页面以草稿形式发送到 {target}}}",
+        "titleMixed": "{count, plural, other {已将 # 个页面以草稿形式发送}}",
+        "unchanged": "请检查并在您的网站上发布。您的线上页面没有变化。",
+        "check": "检查",
+        "checkHint": "已经发布？Ansvisor 会立即查看您的线上页面，也会每天自动查看一次。",
+        "again": "重新发送",
+        "open": "打开 {target}",
+        "approveThere": "批准",
+        "noJsonLd": "未包含结构化数据。请下载以获取。",
+        "live": "FAQ 已在您的页面上线。",
+        "notLive": "FAQ 尚未出现在您的线上页面。",
+        "unread": "无法读取您的线上页面。请稍后重试。",
+        "toast": "{count, plural, other {已发送 # 份草稿}}"
+      },
+      "targets": {
+        "shopify": "Shopify",
+        "webflow": "Webflow",
+        "framer": "Framer",
+        "contentful": "Contentful"
+      },
+      "goesTo": {
+        "shopify": "以草稿形式进入您商店的产品 FAQ。您在“设置 › 集成”中批准后，购物者才能看到答案。",
+        "webflow": "作为未发布的更改发送到 Webflow 中该页面的条目。下次有人发布您的 Webflow 网站时上线。",
+        "framer": "发送到 Framer 中该页面的条目。下次有人发布您的 Framer 网站时上线。",
+        "contentful": "以草稿形式发送到 Contentful 中该页面的条目。条目发布后上线。",
+        "none": "仅可下载：此页面没有已连接且接受草稿的网站。请自行将文件添加到页面。"
+      },
+      "result": {
+        "allPages": "所有页面",
+        "since": "自 {date} 起上线",
+        "title": "页面结果",
+        "window": "FAQ 上线后 {days} 天与之前 {days} 天对比",
+        "note": "数据针对整个页面。FAQ 可能不是变化的唯一原因。",
+        "waiting": "结果将在 {date} 提供，即 FAQ 上线满 {days} 天后。",
+        "askAgain": "结果不如预期？",
+        "askAgainHint": "重新生成会根据最新搜索准备 {chosen} 个新问题和 {spares} 个备选。您可以保留喜欢的问题。在您发布新 FAQ 之前，页面上的 FAQ 保持不变。",
+        "again": "重新生成",
+        "openNew": "打开新 FAQ",
+        "keep": "保留",
+        "keepNamed": "保留：{question}",
+        "noBefore": "无早期数据",
+        "same": "无变化",
+        "more": "增加 {count}",
+        "fewer": "减少 {count}",
+        "notMeasured": "尚未测量"
+      },
+      "metrics": {
+        "citations": "AI 引用",
+        "prompts": "引用它的 Prompt",
+        "aiVisits": "AI 访问",
+        "googleClicks": "Google 点击"
+      },
+      "errors": {
+        "session": "您的会话已结束。请重新登录。",
+        "workspace": "此品牌不在您的工作区中。请切换到您的品牌。",
+        "forbidden": "只有管理员和经理可以执行此操作。",
+        "limit": "您工作区本月的 AI 预算已用完。",
+        "plan": "您的方案不包含此功能。",
+        "busy": "请求过多。请等待一分钟后重试。",
+        "not_found": "此内容已不存在。请刷新页面。",
+        "faq_limit": "您的内容额度不足。本月还可批准的页面数：{remaining}。",
+        "open_limit": "同时最多可有 {limit} 个页面等待您批准。当前空位：{remaining}。请先批准或放弃一些。",
+        "too_many": "一次选择的页面过多。",
+        "invalid_url": "这不是页面地址。",
+        "other_site": "此页面不在您品牌的网站上。",
+        "invalid_question": "请输入以问号结尾的问题。",
+        "not_in_review": "这些问题已获批准。请刷新页面。",
+        "not_ready": "目前无法更改这些答案。",
+        "full": "每个页面最多发布 10 个问题。请先移除一个。",
+        "nothing_ready": "还没有可发送的答案。",
+        "failed": "出了点问题。请重试。"
+      },
+      "reasons": {
+        "no_plan": "您的工作区没有有效方案。",
+        "ai_budget": "您工作区本月的 AI 预算已用完。",
+        "no_text": "页面文字太少。",
+        "no_questions": "未找到适合此页面的新问题。",
+        "no_answers": "页面和品牌资料中都没有这些问题的答案。未使用内容额度。",
+        "page_unreadable": "无法打开该页面。",
+        "no_connection": "没有已连接的网站接受草稿。",
+        "no_item": "在您网站的内容中未找到此页面。",
+        "several_items": "您网站中有多个条目使用此地址。",
+        "no_field": "未在此页面找到适合 FAQ 的明确文本字段。",
+        "complex_body": "此页面的内容包含草稿可能损坏的图片或嵌入内容，因此未写入任何内容。",
+        "conflict": "有人同时更改了此页面。请重新发送。",
+        "refused": "您的网站拒绝了连接。请在“设置 › 集成”中重新连接。",
+        "unreachable": "您的网站没有响应。请稍后重试。",
+        "shopify_full": "此产品在 Shopify 中已有 10 个问题。请先在那里删除一些。",
+        "nothing_ready": "没有可发送的答案。",
+        "failed": "出了点问题。请重试。"
+      }
+    }
   },
   "traffic": {
     "chat": {
@@ -26203,7 +26414,7 @@
           "busy": "请求过多。请等待一分钟后重试。",
           "not_found": "此产品或问题已不存在。请刷新页面。",
           "nothing_drafted": "无法根据此产品的详情撰写问题。请在 Shopify 中添加描述，然后重试。",
-          "full": "此产品已有 8 个问题。请删除一个后再起草更多。",
+          "full": "此产品已有 10 个问题。请删除一个后再起草更多。",
           "failed": "无法加载或更改产品 FAQ。请重试。"
         }
       }

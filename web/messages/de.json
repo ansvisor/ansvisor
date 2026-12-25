@@ -704,7 +704,8 @@
       "setFrequency": "Zum Ändern der Häufigkeit ist ein Plan nötig",
       "changeTeams": "Für das Ändern von Teams ist ein Tarif erforderlich",
       "changeScim": "Für das Ändern von SCIM ist ein Tarif erforderlich",
-      "editProductFaq": "Das Ändern von Produkt-FAQs erfordert einen Plan"
+      "editProductFaq": "Das Ändern von Produkt-FAQs erfordert einen Plan",
+      "faqs": "Das Ändern von FAQs erfordert einen Plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -1155,7 +1156,8 @@
     "menuOffChange": "Ändern",
     "expandRail": "Ansvisor-Menü ausklappen",
     "collapseRail": "Ansvisor-Menü einklappen",
-    "railTip": "Ansvisor · Zum Ausklappen daraufzeigen oder klicken"
+    "railTip": "Ansvisor · Zum Ausklappen daraufzeigen oder klicken",
+    "contentFaqs": "FAQs"
   },
   "commandPalette": {
     "title": "Gehe zu",
@@ -17386,6 +17388,7 @@
     "usage": {
       "title": "Dieser Abrechnungszeitraum",
       "opportunities": "Neue Opportunities",
+      "faqs": "Davon {used} für FAQs, {pages, plural, one {# Seite} other {# Seiten}}",
       "briefs": "Content-Briefings",
       "remaining": "{count, plural, one {# übrig} other {# übrig}}",
       "limitReached": "Limit erreicht",
@@ -17394,6 +17397,7 @@
       "resets": "Wird am {date} zurückgesetzt",
       "upgrade": "Tarif upgraden",
       "tooltip": "Jede neue Opportunity zählt einmal – unabhängig davon, ob Ansvisor sie vorgeschlagen hat oder Sie sie angefordert haben. Verworfene und gelöschte zählen weiterhin, zusammengeführte Duplikate nicht. Das Generieren eines Briefings zählt separat. Ungenutztes Kontingent wird nicht übertragen.",
+      "tooltipFaqs": "Je {per} Seiten, deren FAQ geschrieben wird, zählen ebenfalls als eine.",
       "tooltipResets": "Beide werden am {date} zurückgesetzt, wenn sich Ihr Abonnement verlängert."
     },
     "filters": {
@@ -17834,7 +17838,214 @@
       "moreMoved": "{count, plural, one {# weitere Chance hat den Platz gewechselt.} other {# weitere Chancen haben den Platz gewechselt.}}"
     },
     "noWorkflowConnected": "Kein Workflow verbunden.",
-    "selectBrand": "Wählen Sie eine Marke, um Content-Chancen zu sehen."
+    "selectBrand": "Wählen Sie eine Marke, um Content-Chancen zu sehen.",
+    "faqs": {
+      "description": "Beantworten Sie die Fragen Ihrer Käufer auf Ihren Seiten",
+      "rail": "Seiten",
+      "add": "Hinzufügen",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "back": "Zurück",
+      "retry": "Erneut versuchen",
+      "download": "Herunterladen",
+      "downloadAll": "Alle herunterladen",
+      "steps": {
+        "label": "Schritte",
+        "pages": "Seiten",
+        "questions": "Fragen",
+        "answers": "Antworten",
+        "sent": "Gesendet"
+      },
+      "types": {
+        "all": "Alle",
+        "product": "Produkt",
+        "category": "Kategorie",
+        "service": "Dienstleistung"
+      },
+      "states": {
+        "queued": "Fragen werden vorbereitet",
+        "measuring": "Fragen werden ausgewählt",
+        "review": "Wartet auf Ihre Freigabe",
+        "approved": "Antworten werden geschrieben",
+        "ready": "Antworten fertig",
+        "sending": "Wird gesendet",
+        "sent": "Entwurf gesendet",
+        "published": "Live",
+        "failed": "Fehlgeschlagen"
+      },
+      "sources": {
+        "google": "Google",
+        "fanout": "ChatGPT hat gesucht",
+        "followup": "Nächste Frage von ChatGPT",
+        "page": "Von Ihrer Seite",
+        "you": "Ihre Frage",
+        "volume": "{volume} pro Monat"
+      },
+      "pages": {
+        "selectAll": "Alle angezeigten Seiten auswählen",
+        "filter": "Seitentyp",
+        "search": "Seiten suchen",
+        "add": "Adresse hinzufügen",
+        "addHint": "Eine Seite auf der Website Ihrer Marke, die nicht in der Liste steht.",
+        "address": "Seitenadresse",
+        "empty": "Noch keine Produkt-, Kategorie- oder Dienstleistungsseiten gefunden. Fügen Sie eine Seitenadresse hinzu, um zu beginnen.",
+        "noMatch": "Keine passenden Seiten.",
+        "select": "{page} auswählen",
+        "noFaq": "Keine FAQ",
+        "existing": "{count, plural, one {Hat # Frage} other {Hat # Fragen}}",
+        "results": "Ergebnisse",
+        "range": "{from}–{to} von {total}",
+        "previous": "Zurück",
+        "next": "Weiter",
+        "picked": "{count, plural, one {# Seite ausgewählt} other {# Seiten ausgewählt}}",
+        "each": "Pro Seite werden {chosen} Fragen und {spares} Ersatzfragen vorbereitet",
+        "most": "Höchstens {max} Seiten auf einmal",
+        "suggest": "Fragen vorschlagen"
+      },
+      "questions": {
+        "empty": "Keine Fragen warten auf Freigabe. Wählen Sie Seiten aus, um welche zu erhalten.",
+        "count": "{chosen, plural, one {# Frage} other {# Fragen}}\u00a0· {spares, plural, one {# Ersatzfrage} other {# Ersatzfragen}}",
+        "forPage": "Diese Fragen sind für",
+        "approve": "Freigeben",
+        "preparing": "Die Fragen für diese Seite werden vorbereitet",
+        "preparingHint": "Das läuft im Hintergrund. Sie können diese Seite verlassen.",
+        "notWritten": "Die Antworten konnten nicht geschrieben werden. {reason}",
+        "toPublish": "Fragen zur Veröffentlichung",
+        "toPublishHint": "Die Antworten werden nach Ihrer Freigabe geschrieben",
+        "spares": "Ersatzfragen",
+        "sparesHint": "Fügen Sie eine anstelle einer entfernten Frage hinzu",
+        "addNamed": "Hinzufügen: {question}",
+        "total": "{pages, plural, one {# Seite} other {# Seiten}}, {questions, plural, one {# Frage} other {# Fragen}}",
+        "uses": "Verbraucht {count} von {remaining} verbleibenden Inhalten dieses Monats",
+        "ratio": "Je {per} Seiten, deren Antworten geschrieben werden, verbrauchen einen Inhalt aus demselben Monatskontingent wie neue Opportunities. Fragenvorschläge und Ihre Änderungen verbrauchen nichts.",
+        "discard": "Verwerfen",
+        "discarded": "Fragen zurückgelegt. Lassen Sie für diese Seite erneut Fragen vorschlagen, um sie zurückzuholen.",
+        "approveAll": "Alle freigeben",
+        "question": "Frage",
+        "editNamed": "Bearbeiten: {question}",
+        "removeNamed": "Entfernen: {question}",
+        "needsInfo": "Ihre Seite beantwortet das nicht, daher fragen wir Sie"
+      },
+      "answers": {
+        "empty": "Keine Antworten zu prüfen. Geben Sie zuerst Fragen frei.",
+        "total": "{pages, plural, one {# Seite} other {# Seiten}}: {ready, plural, one {# Antwort fertig} other {# Antworten fertig}}, {needed, plural, =0 {keine Angaben nötig} one {# braucht Angaben} other {# brauchen Angaben}}",
+        "asDraft": "Geht als Entwurf an Ihre Website. Besucher sehen ihn erst, wenn Sie veröffentlichen.",
+        "downloadOnly": "Ihre Website nimmt keine Entwürfe von Ansvisor an. Laden Sie die Antworten herunter und fügen Sie sie Ihren Seiten hinzu.",
+        "sendAll": "Alle senden",
+        "sendFailed": "Nicht gesendet",
+        "count": "{ready, plural, one {# Antwort} other {# Antworten}}\u00a0· {needed, plural, =0 {fertig} one {# braucht Angaben} other {# brauchen Angaben}}",
+        "forPage": "Diese Antworten sind für",
+        "send": "Senden",
+        "canDownload": "Sie können die Antworten trotzdem herunterladen.",
+        "needed": "Das steht weder auf Ihrer Seite noch in Ihren Markenfakten. Sagen Sie es uns, dann schreiben wir die Antwort. Bleibt es leer, wird diese Frage nicht gesendet.",
+        "factFor": "Wie lautet die Antwort auf: {question}",
+        "factExample": "Zum Beispiel: 4 Wochen",
+        "answer": "Antwort",
+        "emptied": "Ohne Antwort wird diese Frage nicht gesendet.",
+        "source": "Quelle: {source}",
+        "editNamed": "Antwort bearbeiten: {question}",
+        "notSent": "{count, plural, one {# Seite konnte nicht gesendet werden.} other {# Seiten konnten nicht gesendet werden.}}"
+      },
+      "answerSources": {
+        "page": "Ihre Seite",
+        "catalog": "Produktkatalog",
+        "brand": "Markenfakten",
+        "you": "Sie"
+      },
+      "sent": {
+        "empty": "Noch keine Entwürfe gesendet.",
+        "title": "{count, plural, one {# Seite als Entwurf an {target} gesendet} other {# Seiten als Entwürfe an {target} gesendet}}",
+        "titleMixed": "{count, plural, one {# Seite als Entwurf gesendet} other {# Seiten als Entwürfe gesendet}}",
+        "unchanged": "Prüfen Sie sie und veröffentlichen Sie sie auf Ihrer Website. Ihre Live-Seiten sind unverändert.",
+        "check": "Prüfen",
+        "checkHint": "Schon veröffentlicht? Ansvisor sieht jetzt auf Ihrer Live-Seite nach. Das geschieht auch einmal täglich.",
+        "again": "Erneut senden",
+        "open": "{target} öffnen",
+        "approveThere": "Freigeben",
+        "noJsonLd": "Die strukturierten Daten waren nicht dabei. Laden Sie sie herunter.",
+        "live": "Die FAQ ist auf Ihrer Seite live.",
+        "notLive": "Die FAQ ist noch nicht auf Ihrer Live-Seite.",
+        "unread": "Ihre Live-Seite konnte nicht gelesen werden. Versuchen Sie es später erneut.",
+        "toast": "{count, plural, one {# Entwurf gesendet} other {# Entwürfe gesendet}}"
+      },
+      "targets": {
+        "shopify": "Shopify",
+        "webflow": "Webflow",
+        "framer": "Framer",
+        "contentful": "Contentful"
+      },
+      "goesTo": {
+        "shopify": "Geht als Entwurf in die Produkt-FAQ Ihres Shops. Kunden sehen eine Antwort erst, wenn Sie sie unter Einstellungen › Integrationen freigeben.",
+        "webflow": "Geht als vorgemerkte Änderung an das Element der Seite in Webflow. Sie wird live, sobald jemand Ihre Webflow-Website das nächste Mal veröffentlicht.",
+        "framer": "Geht an das Element der Seite in Framer. Es wird live, sobald jemand Ihre Framer-Website das nächste Mal veröffentlicht.",
+        "contentful": "Geht als Entwurf an den Eintrag der Seite in Contentful. Er wird live, sobald der Eintrag veröffentlicht wird.",
+        "none": "Nur zum Herunterladen: Für diese Seite ist keine Website verbunden, die Entwürfe annimmt. Fügen Sie die Datei selbst in Ihre Seite ein."
+      },
+      "result": {
+        "allPages": "Alle Seiten",
+        "since": "Live seit {date}",
+        "title": "Ergebnisse der Seite",
+        "window": "{days} Tage nach der FAQ, verglichen mit den {days} davor",
+        "note": "Die Zahlen gelten für die gesamte Seite. Die FAQ ist möglicherweise nicht der einzige Grund für eine Änderung.",
+        "waiting": "Ergebnisse gibt es am {date}, wenn seit dem Livegang der FAQ {days} Tage vergangen sind.",
+        "askAgain": "Nicht das erwartete Ergebnis?",
+        "askAgainHint": "„Neu erstellen“ bereitet aus aktuellen Suchanfragen {chosen} neue Fragen und {spares} Ersatzfragen vor. Behalten Sie die Fragen, die Ihnen gefallen. Die FAQ auf Ihrer Seite bleibt, bis Sie die neue veröffentlichen.",
+        "again": "Neu erstellen",
+        "openNew": "Neue FAQ öffnen",
+        "keep": "Behalten",
+        "keepNamed": "Behalten: {question}",
+        "noBefore": "keine früheren Daten",
+        "same": "unverändert",
+        "more": "{count} mehr",
+        "fewer": "{count} weniger",
+        "notMeasured": "noch nicht gemessen"
+      },
+      "metrics": {
+        "citations": "KI-Zitierungen",
+        "prompts": "Zitierende Prompts",
+        "aiVisits": "KI-Besuche",
+        "googleClicks": "Google-Klicks"
+      },
+      "errors": {
+        "session": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
+        "workspace": "Diese Marke gehört nicht zu Ihrem Workspace. Wechseln Sie zu einer Ihrer Marken.",
+        "forbidden": "Das können nur Admins und Manager.",
+        "limit": "Das KI-Budget Ihres Workspace für diesen Monat ist aufgebraucht.",
+        "plan": "Ihr Plan enthält das nicht.",
+        "busy": "Zu viele Anfragen. Warten Sie eine Minute und versuchen Sie es erneut.",
+        "not_found": "Das gibt es nicht mehr. Laden Sie die Seite neu.",
+        "faq_limit": "Ihr Inhaltskontingent reicht dafür nicht. Seiten, die Sie diesen Monat noch freigeben können: {remaining}.",
+        "open_limit": "Höchstens {limit} Seiten können gleichzeitig auf Ihre Freigabe warten. Derzeit frei: {remaining}. Geben Sie zuerst einige frei oder verwerfen Sie sie.",
+        "too_many": "Zu viele Seiten auf einmal.",
+        "invalid_url": "Das ist keine Seitenadresse.",
+        "other_site": "Diese Seite liegt nicht auf der Website Ihrer Marke.",
+        "invalid_question": "Schreiben Sie eine Frage, die mit einem Fragezeichen endet.",
+        "not_in_review": "Diese Fragen wurden bereits freigegeben. Laden Sie die Seite neu.",
+        "not_ready": "Diese Antworten können gerade nicht geändert werden.",
+        "full": "Eine Seite veröffentlicht höchstens 10 Fragen. Entfernen Sie zuerst eine.",
+        "nothing_ready": "Es gibt noch keine Antworten zum Senden.",
+        "failed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
+      },
+      "reasons": {
+        "no_plan": "Ihr Workspace hat keinen aktiven Plan.",
+        "ai_budget": "Das KI-Budget Ihres Workspace für diesen Monat ist aufgebraucht.",
+        "no_text": "Die Seite enthält zu wenig Text.",
+        "no_questions": "Für diese Seite wurden keine guten neuen Fragen gefunden.",
+        "no_answers": "Weder die Seite noch Ihre Markenfakten beantworten diese Fragen. Ihr Inhaltskontingent wurde nicht belastet.",
+        "page_unreadable": "Die Seite konnte nicht geöffnet werden.",
+        "no_connection": "Keine verbundene Website nimmt Entwürfe an.",
+        "no_item": "Diese Seite wurde in den Inhalten Ihrer Website nicht gefunden.",
+        "several_items": "Mehrere Elemente Ihrer Website haben diese Adresse.",
+        "no_field": "Auf dieser Seite wurde kein eindeutiges Textfeld für die FAQ gefunden.",
+        "complex_body": "Der Inhalt dieser Seite enthält Bilder oder Einbettungen, die ein Entwurf beschädigen könnte. Daher wurde nichts geschrieben.",
+        "conflict": "Jemand hat diese Seite im selben Moment geändert. Senden Sie sie erneut.",
+        "refused": "Ihre Website hat die Verbindung abgelehnt. Verbinden Sie sie unter Einstellungen › Integrationen erneut.",
+        "unreachable": "Ihre Website hat nicht geantwortet. Versuchen Sie es später erneut.",
+        "shopify_full": "Dieses Produkt hat in Shopify bereits 10 Fragen. Löschen Sie dort zuerst einige.",
+        "nothing_ready": "Es gab keine Antworten zum Senden.",
+        "failed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
+      }
+    }
   },
   "traffic": {
     "chat": {
@@ -26259,7 +26470,7 @@
           "busy": "Zu viele Anfragen. Warten Sie eine Minute und versuchen Sie es erneut.",
           "not_found": "Dieses Produkt oder diese Frage ist nicht mehr vorhanden. Aktualisieren Sie die Seite.",
           "nothing_drafted": "Aus den Angaben zu diesem Produkt konnten keine Fragen geschrieben werden. Fügen Sie in Shopify eine Beschreibung hinzu und versuchen Sie es erneut.",
-          "full": "Dieses Produkt hat bereits 8 Fragen. Löschen Sie eine, um weitere zu entwerfen.",
+          "full": "Dieses Produkt hat bereits 10 Fragen. Löschen Sie eine, um weitere zu entwerfen.",
           "failed": "Die Produkt-FAQ konnte nicht geladen oder geändert werden. Versuchen Sie es erneut."
         }
       }

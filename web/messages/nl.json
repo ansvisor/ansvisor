@@ -704,7 +704,8 @@
       "setFrequency": "Voor het wijzigen van de frequentie is een abonnement nodig",
       "changeTeams": "Voor het wijzigen van teams is een abonnement nodig",
       "changeScim": "Voor het wijzigen van SCIM is een abonnement nodig",
-      "editProductFaq": "Product-FAQ's wijzigen vereist een abonnement"
+      "editProductFaq": "Product-FAQ's wijzigen vereist een abonnement",
+      "faqs": "FAQ's wijzigen vereist een abonnement"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -1155,7 +1156,8 @@
     "menuOffChange": "Wijzigen",
     "expandRail": "Het Ansvisor-menu uitvouwen",
     "collapseRail": "Het Ansvisor-menu inklappen",
-    "railTip": "Ansvisor · beweeg de muis hierover of klik om uit te vouwen"
+    "railTip": "Ansvisor · beweeg de muis hierover of klik om uit te vouwen",
+    "contentFaqs": "FAQ's"
   },
   "commandPalette": {
     "title": "Ga naar",
@@ -17382,6 +17384,7 @@
     "usage": {
       "title": "Deze factureringsperiode",
       "opportunities": "Nieuwe kansen",
+      "faqs": "Waarvan {used} voor FAQ's, {pages, plural, one {# pagina} other {# pagina's}}",
       "briefs": "Contentbriefings",
       "remaining": "{count, plural, one {# resterend} other {# resterend}}",
       "limitReached": "Limiet bereikt",
@@ -17390,6 +17393,7 @@
       "resets": "Wordt gereset op {date}",
       "upgrade": "Abonnement upgraden",
       "tooltip": "Elke nieuwe kans telt één keer mee, of Ansvisor deze nu heeft voorgesteld of dat u erom heeft gevraagd; genegeerde en verwijderde kansen tellen nog steeds mee, samengevoegde duplicaten niet. Het genereren van een briefing telt apart. Niet-gebruikt tegoed vervalt.",
+      "tooltipFaqs": "Elke {per} pagina's waarvan de FAQ wordt geschreven, tellen ook als één.",
       "tooltipResets": "Beide worden gereset op {date}, wanneer uw abonnement wordt verlengd."
     },
     "filters": {
@@ -17830,7 +17834,214 @@
       "moreMoved": "{count, plural, one {Nog # kans veranderde van plaats.} other {Nog # kansen veranderden van plaats.}}"
     },
     "noWorkflowConnected": "Geen workflow gekoppeld.",
-    "selectBrand": "Selecteer een merk om contentkansen te bekijken."
+    "selectBrand": "Selecteer een merk om contentkansen te bekijken.",
+    "faqs": {
+      "description": "Beantwoord de vragen van uw kopers op uw pagina's",
+      "rail": "Pagina's",
+      "add": "Toevoegen",
+      "save": "Opslaan",
+      "cancel": "Annuleren",
+      "back": "Terug",
+      "retry": "Opnieuw proberen",
+      "download": "Downloaden",
+      "downloadAll": "Alles downloaden",
+      "steps": {
+        "label": "Stappen",
+        "pages": "Pagina's",
+        "questions": "Vragen",
+        "answers": "Antwoorden",
+        "sent": "Verzonden"
+      },
+      "types": {
+        "all": "Alle",
+        "product": "Product",
+        "category": "Categorie",
+        "service": "Dienst"
+      },
+      "states": {
+        "queued": "Vragen worden voorbereid",
+        "measuring": "Vragen worden gekozen",
+        "review": "Wacht op uw goedkeuring",
+        "approved": "Antwoorden worden geschreven",
+        "ready": "Antwoorden klaar",
+        "sending": "Wordt verzonden",
+        "sent": "Concept verzonden",
+        "published": "Live",
+        "failed": "Mislukt"
+      },
+      "sources": {
+        "google": "Google",
+        "fanout": "ChatGPT zocht",
+        "followup": "Volgende vraag van ChatGPT",
+        "page": "Van uw pagina",
+        "you": "Van u",
+        "volume": "{volume} per maand"
+      },
+      "pages": {
+        "selectAll": "Alle getoonde pagina's selecteren",
+        "filter": "Paginatype",
+        "search": "Pagina's zoeken",
+        "add": "Adres toevoegen",
+        "addHint": "Een pagina op de site van uw merk die niet in de lijst staat.",
+        "address": "Paginaadres",
+        "empty": "Nog geen product-, categorie- of dienstpagina's gevonden. Voeg een paginaadres toe om te beginnen.",
+        "noMatch": "Geen pagina's gevonden.",
+        "select": "{page} selecteren",
+        "noFaq": "Geen FAQ",
+        "existing": "{count, plural, one {Heeft # vraag} other {Heeft # vragen}}",
+        "results": "Resultaten",
+        "range": "{from}–{to} van {total}",
+        "previous": "Vorige",
+        "next": "Volgende",
+        "picked": "{count, plural, one {# pagina geselecteerd} other {# pagina's geselecteerd}}",
+        "each": "Per pagina worden {chosen} vragen en {spares} reservevragen voorbereid",
+        "most": "Maximaal {max} pagina's tegelijk",
+        "suggest": "Vragen voorstellen"
+      },
+      "questions": {
+        "empty": "Geen vragen die op goedkeuring wachten. Kies pagina's om vragen te krijgen.",
+        "count": "{chosen, plural, one {# vraag} other {# vragen}}\u00a0· {spares, plural, one {# reservevraag} other {# reservevragen}}",
+        "forPage": "Deze vragen zijn voor",
+        "approve": "Goedkeuren",
+        "preparing": "De vragen voor deze pagina worden voorbereid",
+        "preparingHint": "Dit gaat op de achtergrond door. U kunt deze pagina verlaten.",
+        "notWritten": "De antwoorden konden niet worden geschreven. {reason}",
+        "toPublish": "Te publiceren vragen",
+        "toPublishHint": "De antwoorden worden geschreven nadat u goedkeurt",
+        "spares": "Reserve",
+        "sparesHint": "Voeg er een toe in plaats van een vraag die u verwijdert",
+        "addNamed": "Toevoegen: {question}",
+        "total": "{pages, plural, one {# pagina} other {# pagina's}}, {questions, plural, one {# vraag} other {# vragen}}",
+        "uses": "Gebruikt {count} van de {remaining} resterende contentstukken deze maand",
+        "ratio": "Elke {per} pagina's waarvan de antwoorden worden geschreven, gebruiken één contentstuk, uit hetzelfde maandtegoed als nieuwe kansen. Voorgestelde vragen en je wijzigingen gebruiken niets.",
+        "discard": "Verwerpen",
+        "discarded": "Vragen opzijgezet. Laat opnieuw vragen voorstellen voor deze pagina om ze terug te krijgen.",
+        "approveAll": "Alles goedkeuren",
+        "question": "Vraag",
+        "editNamed": "Bewerken: {question}",
+        "removeNamed": "Verwijderen: {question}",
+        "needsInfo": "Uw pagina beantwoordt dit niet, dus we vragen het u"
+      },
+      "answers": {
+        "empty": "Geen antwoorden om te controleren. Keur eerst vragen goed.",
+        "total": "{pages, plural, one {# pagina} other {# pagina's}}: {ready, plural, one {# antwoord klaar} other {# antwoorden klaar}}, {needed, plural, =0 {geen informatie nodig} one {# heeft informatie nodig} other {# hebben informatie nodig}}",
+        "asDraft": "Gaat als concept naar uw site. Bezoekers zien het pas als u publiceert.",
+        "downloadOnly": "Uw site neemt geen concepten van Ansvisor aan. Download de antwoorden en voeg ze toe aan uw pagina's.",
+        "sendAll": "Alles verzenden",
+        "sendFailed": "Niet verzonden",
+        "count": "{ready, plural, one {# antwoord} other {# antwoorden}}\u00a0· {needed, plural, =0 {klaar} one {# heeft informatie nodig} other {# hebben informatie nodig}}",
+        "forPage": "Deze antwoorden zijn voor",
+        "send": "Verzenden",
+        "canDownload": "U kunt de antwoorden nog steeds downloaden.",
+        "needed": "Dit staat niet op uw pagina of in uw merkfeiten. Vertel het ons en we schrijven het antwoord. Laat u het leeg, dan wordt deze vraag niet verzonden.",
+        "factFor": "Wat is het antwoord op: {question}",
+        "factExample": "Bijvoorbeeld: 4 weken",
+        "answer": "Antwoord",
+        "emptied": "Zonder antwoord wordt deze vraag niet verzonden.",
+        "source": "Bron: {source}",
+        "editNamed": "Antwoord bewerken: {question}",
+        "notSent": "{count, plural, one {# pagina kon niet worden verzonden.} other {# pagina's konden niet worden verzonden.}}"
+      },
+      "answerSources": {
+        "page": "Uw pagina",
+        "catalog": "Productcatalogus",
+        "brand": "Merkfeiten",
+        "you": "U"
+      },
+      "sent": {
+        "empty": "Nog geen concepten verzonden.",
+        "title": "{count, plural, one {# pagina als concept naar {target} verzonden} other {# pagina's als concept naar {target} verzonden}}",
+        "titleMixed": "{count, plural, one {# pagina als concept verzonden} other {# pagina's als concept verzonden}}",
+        "unchanged": "Controleer ze en publiceer ze op uw site. Uw livepagina's zijn niet veranderd.",
+        "check": "Controleren",
+        "checkHint": "Al gepubliceerd? Ansvisor kijkt nu op uw livepagina. Dat gebeurt ook één keer per dag.",
+        "again": "Opnieuw verzenden",
+        "open": "{target} openen",
+        "approveThere": "Goedkeuren",
+        "noJsonLd": "De gestructureerde gegevens zijn niet meegestuurd. Download om ze te krijgen.",
+        "live": "De FAQ staat live op uw pagina.",
+        "notLive": "De FAQ staat nog niet op uw livepagina.",
+        "unread": "Uw livepagina kon niet worden gelezen. Probeer het later opnieuw.",
+        "toast": "{count, plural, one {# concept verzonden} other {# concepten verzonden}}"
+      },
+      "targets": {
+        "shopify": "Shopify",
+        "webflow": "Webflow",
+        "framer": "Framer",
+        "contentful": "Contentful"
+      },
+      "goesTo": {
+        "shopify": "Gaat als concept naar de product-FAQ van uw winkel. Klanten zien een antwoord zodra u het goedkeurt in Instellingen › Integraties.",
+        "webflow": "Gaat naar het item van de pagina in Webflow als niet-gepubliceerde wijziging. Die gaat live zodra iemand uw Webflow-site weer publiceert.",
+        "framer": "Gaat naar het item van de pagina in Framer. Het gaat live zodra iemand uw Framer-site weer publiceert.",
+        "contentful": "Gaat als concept naar het item van de pagina in Contentful. Het gaat live zodra het item wordt gepubliceerd.",
+        "none": "Alleen downloaden: voor deze pagina is geen site gekoppeld die concepten aanneemt. Voeg het bestand zelf toe aan uw pagina."
+      },
+      "result": {
+        "allPages": "Alle pagina's",
+        "since": "Live sinds {date}",
+        "title": "Resultaten van de pagina",
+        "window": "{days} dagen na de FAQ, vergeleken met de {days} ervoor",
+        "note": "De cijfers gelden voor de hele pagina. De FAQ is misschien niet de enige reden voor een verandering.",
+        "waiting": "De resultaten komen op {date}, als de FAQ {days} dagen live staat.",
+        "askAgain": "Niet het resultaat dat u verwachtte?",
+        "askAgainHint": "Opnieuw genereren maakt {chosen} nieuwe vragen en {spares} reservevragen op basis van actuele zoekopdrachten. Behoud de vragen die u goed vindt. De FAQ op uw pagina blijft staan tot u de nieuwe publiceert.",
+        "again": "Opnieuw genereren",
+        "openNew": "Nieuwe FAQ openen",
+        "keep": "Behouden",
+        "keepNamed": "Behouden: {question}",
+        "noBefore": "geen eerdere gegevens",
+        "same": "onveranderd",
+        "more": "{count} meer",
+        "fewer": "{count} minder",
+        "notMeasured": "nog niet gemeten"
+      },
+      "metrics": {
+        "citations": "AI-citaten",
+        "prompts": "Prompts die citeren",
+        "aiVisits": "AI-bezoeken",
+        "googleClicks": "Google-klikken"
+      },
+      "errors": {
+        "session": "Uw sessie is verlopen. Log opnieuw in.",
+        "workspace": "Dit merk hoort niet bij uw werkruimte. Ga naar een van uw merken.",
+        "forbidden": "Alleen beheerders en managers kunnen dit doen.",
+        "limit": "Het AI-budget van uw werkruimte voor deze maand is op.",
+        "plan": "Uw abonnement bevat dit niet.",
+        "busy": "Te veel verzoeken. Wacht een minuut en probeer het opnieuw.",
+        "not_found": "Dit bestaat niet meer. Vernieuw de pagina.",
+        "faq_limit": "Je contenttegoed is hiervoor niet genoeg. Pagina's die je deze maand nog kunt goedkeuren: {remaining}.",
+        "open_limit": "Er kunnen maximaal {limit} pagina's tegelijk op je goedkeuring wachten. Nu vrij: {remaining}. Keur er eerst een paar goed of verwerp ze.",
+        "too_many": "Te veel pagina's tegelijk.",
+        "invalid_url": "Dat is geen paginaadres.",
+        "other_site": "Deze pagina staat niet op de site van uw merk.",
+        "invalid_question": "Schrijf een vraag die eindigt met een vraagteken.",
+        "not_in_review": "Deze vragen zijn al goedgekeurd. Vernieuw de pagina.",
+        "not_ready": "Deze antwoorden kunnen nu niet worden gewijzigd.",
+        "full": "Een pagina publiceert maximaal 10 vragen. Verwijder er eerst een.",
+        "nothing_ready": "Er zijn nog geen antwoorden om te verzenden.",
+        "failed": "Er ging iets mis. Probeer het opnieuw."
+      },
+      "reasons": {
+        "no_plan": "Uw werkruimte heeft geen actief abonnement.",
+        "ai_budget": "Het AI-budget van uw werkruimte voor deze maand is op.",
+        "no_text": "De pagina heeft te weinig tekst.",
+        "no_questions": "Er zijn geen goede nieuwe vragen voor deze pagina gevonden.",
+        "no_answers": "Noch de pagina, noch je merkfeiten beantwoorden deze vragen. Je contenttegoed is niet gebruikt.",
+        "page_unreadable": "De pagina kon niet worden geopend.",
+        "no_connection": "Geen gekoppelde site neemt concepten aan.",
+        "no_item": "Deze pagina is niet gevonden in de content van uw site.",
+        "several_items": "Meerdere items op uw site hebben dit adres.",
+        "no_field": "Op deze pagina is geen duidelijk tekstveld voor de FAQ gevonden.",
+        "complex_body": "De content van deze pagina bevat afbeeldingen of insluitingen die een concept kan beschadigen. Er is daarom niets geschreven.",
+        "conflict": "Iemand wijzigde deze pagina op hetzelfde moment. Verzend opnieuw.",
+        "refused": "Uw site weigerde de verbinding. Koppel de site opnieuw in Instellingen › Integraties.",
+        "unreachable": "Uw site reageerde niet. Probeer het later opnieuw.",
+        "shopify_full": "Dit product heeft al 10 vragen in Shopify. Verwijder daar eerst enkele.",
+        "nothing_ready": "Er waren geen antwoorden om te verzenden.",
+        "failed": "Er ging iets mis. Probeer het opnieuw."
+      }
+    }
   },
   "traffic": {
     "chat": {
@@ -26255,7 +26466,7 @@
           "busy": "Te veel verzoeken. Wacht een minuut en probeer het opnieuw.",
           "not_found": "Dit product of deze vraag bestaat niet meer. Vernieuw de pagina.",
           "nothing_drafted": "Er konden geen vragen worden geschreven op basis van de gegevens van dit product. Voeg een beschrijving toe in Shopify en probeer het opnieuw.",
-          "full": "Dit product heeft al 8 vragen. Verwijder er een om er meer op te stellen.",
+          "full": "Dit product heeft al 10 vragen. Verwijder er een om er meer op te stellen.",
           "failed": "Kon de product-FAQ niet laden of wijzigen. Probeer het opnieuw."
         }
       }

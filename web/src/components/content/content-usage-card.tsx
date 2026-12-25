@@ -62,10 +62,10 @@ export function ContentUsageCard({
   const exhausted =
     !noPlan &&
     (usageTone(usage.opportunities) === 'exhausted' || usageTone(usage.briefs) === 'exhausted');
+  const per = usage.opportunities.faqPagesPerContent;
+  const counts = per ? `${t('tooltip')} ${t('tooltipFaqs', { per })}` : t('tooltip');
   // Without an active plan there's no renewal to reset them on.
-  const tooltip = noPlan
-    ? t('tooltip')
-    : `${t('tooltip')} ${t('tooltipResets', { date: resets ?? '' })}`;
+  const tooltip = noPlan ? counts : `${counts} ${t('tooltipResets', { date: resets ?? '' })}`;
 
   return (
     <Card className={className}>
@@ -82,6 +82,9 @@ export function ContentUsageCard({
       </CardHeader>
       <CardContent className="space-y-2">
         <Counter label={t('opportunities')} counter={usage.opportunities} noPlan={noPlan} />
+        {usage.opportunities.faqs && (
+          <p className="text-[11px] text-muted-foreground">{t('faqs', usage.opportunities.faqs)}</p>
+        )}
         <Counter label={t('briefs')} counter={usage.briefs} noPlan={noPlan} />
         <p className="text-xs text-muted-foreground">
           {noPlan
