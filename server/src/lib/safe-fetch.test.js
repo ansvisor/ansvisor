@@ -16,7 +16,13 @@ import {
 
 describe('isPublicAddress', () => {
   it('takes public addresses', () => {
-    for (const address of ['8.8.8.8', '93.184.216.34', '2606:4700:4700::1111', '::ffff:8.8.8.8']) {
+    for (const address of [
+      '8.8.8.8',
+      '93.184.216.34',
+      '2606:4700:4700::1111',
+      '64:ff9b:2::1',
+      '::ffff:8.8.8.8',
+    ]) {
       expect(isPublicAddress(address)).toBe(true);
     }
   });
@@ -35,10 +41,14 @@ describe('isPublicAddress', () => {
       '::1',
       '::',
       'fe80::1',
+      'fec0::1',
+      'feff::1',
       'fd12:3456::1',
       '::ffff:127.0.0.1',
       '::ffff:10.0.0.1',
       '64:ff9b::7f00:1',
+      '64:ff9b:1::7f00:1',
+      '64:ff9b:1:ffff::a00:1',
       'not-an-ip',
     ]) {
       expect(isPublicAddress(address), address).toBe(false);
