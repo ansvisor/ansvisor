@@ -130,6 +130,16 @@ export function faqDb(seed = {}) {
       in: (c, v) => add((r) => v.includes(at(r, c))),
       ilike: (c, v) =>
         add((r) => String(at(r, c)).toLowerCase().includes(v.replaceAll('%', '').toLowerCase())),
+      // live.js's two: each day is compared as text, a null as "not".
+      or: (text) =>
+        add((r) =>
+          text.split(',').some((part) => {
+            const [, c, op, v] = /^(\w+)\.(\w+)\.(.*)$/.exec(part);
+            const value = at(r, c) ?? null;
+            if (op === 'is') return value === null;
+            return value !== null && (op === 'gte' ? value >= v : value < v);
+          }),
+        ),
       not: (c, operator, v) => {
         if (operator === 'is') return add((r) => (at(r, c) ?? null) !== v);
         const list = v.slice(1, -1).split(',');
@@ -161,6 +171,16 @@ export function faqDb(seed = {}) {
   }
 
   const rpc = async (name, args) => {
+    if (name === 'publish_faq_set') {
+      const set = rows('faq_sets').find((s) => s.id === args.p_set_id);
+      if (!['ready', 'sent'].includes(set?.status)) return { data: false, error: null };
+      for (const s of rows('faq_sets')) {
+        if (s.page_id === set.page_id && s.status === 'published') s.status = 'replaced';
+      }
+      Object.assign(set, { status: 'published', published_at: new Date().toISOString() });
+      return { data: true, error: null };
+    }
+    if (name === 'faq_page_results') return { data: rows('results')[0], error: null };
     if (name === 'start_faq_sets') {
       const sets = rows('faq_sets');
       const pages = args.p_page_ids.filter(

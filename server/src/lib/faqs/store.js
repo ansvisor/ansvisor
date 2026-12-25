@@ -304,6 +304,14 @@ export async function addSpare(item, { db = supabaseAdmin } = {}) {
   await updateItem(item.id, { kind: 'chosen', position: Math.min(position, 99) }, db);
 }
 
+/** A published question kept, or not, when the page's FAQ is written again. */
+export async function pinQuestion(item, pinned, { db = supabaseAdmin } = {}) {
+  if (item.faq_sets.status !== 'published' || item.kind !== 'chosen') {
+    throw new FaqsError(409, 'not_published', 'Only a published question can be kept.');
+  }
+  await updateItem(item.id, { pinned }, db);
+}
+
 /**
  * A person approves these pages' questions: the worker writes their answers,
  * and they count toward the month's content allowance, all or none.
