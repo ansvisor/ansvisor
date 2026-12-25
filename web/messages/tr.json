@@ -29632,5 +29632,83 @@
     "unknownIp": "Bilinmiyor",
     "help": "Şirketinizin VPN’ine bağlanıp tekrar deneyin. Bu ağdan çalışmanız gerekiyorsa çalışma alanı yöneticinizden yukarıdaki adresi eklemesini isteyin.",
     "retry": "Tekrar dene"
+  },
+  "publicDemo": {
+    "metaTitle": "Demo",
+    "metaDescription": "Ansvisor'ı örnek bir markayla gezin. Üyelik gerekmez.",
+    "bar": {
+      "sample": "Örnek veri.",
+      "madeUp": "{brand} hayali bir marka.",
+      "yours": "Kendi markanızı dakikalar içinde görün."
+    },
+    "startFree": "Ücretsiz başla",
+    "signIn": "Giriş yap",
+    "menu": "Demo sayfaları",
+    "brandNote": "Demo · örnek veri",
+    "ask": "Ansvisor’a sorun",
+    "export": "Dışa aktar",
+    "suggest": "Öner",
+    "buildPlan": "Plan oluştur",
+    "start": "Başlat",
+    "done": "Tamamla",
+    "subtitle": "{brand} · bugün güncellendi",
+    "summary": {
+      "label": "Özet",
+      "score": "<b>{score}</b> görünürlük",
+      "rank": "{count} marka içinde <b>#{rank}</b>",
+      "rankBehind": "{count} marka içinde <b>#{rank}</b> · <b>{name}</b> markasının {gap} gerisinde",
+      "gained": "En çok kazandığı yer: <b>{platform}</b>",
+      "lost": "En çok kaybettiği yer: <b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "yanıtların {share} kadarında marka geçiyor",
+      "citations": "sitesine link veren yanıt",
+      "answers": "{count, plural, one {# AI platformunda} other {# AI platformunda}}"
+    },
+    "trend": "Zaman içinde görünürlük",
+    "leaderboard": "Liderlik Tablosu",
+    "seeCompetitors": "Rakipleri gör",
+    "mentionCount": "{count, plural, one {# bahsedilme} other {# bahsedilme}}",
+    "promptsSubtitle": "{platforms, plural, one {# AI platformunda} other {# AI platformunda}} {count, plural, one {takip edilen # prompt} other {takip edilen # prompt}}",
+    "promptTabs": "Prompt sayfaları",
+    "prompt": "Prompt",
+    "classesHint": "Her kaynak tek bir soruyu yanıtlar: AI'ın güvendiği bu site sizin için çalışıyor mu?",
+    "domain": "Alan adı",
+    "type": "Tür",
+    "platforms": "Platformlar",
+    "usage": "Yanıtlarda kullanım",
+    "topPages": "En çok atıf alan sayfalar",
+    "page": "Sayfa",
+    "actionTabs": "Aksiyon Merkezi sayfaları",
+    "actionsSubtitle": "Kendi sayılarınıza göre sırada ne var",
+    "openActions": "Açık aksiyonlar",
+    "dialog": {
+      "body": "Bu demo gezip bakmanız için. Bunu kendi markanızla yapmak için ücretsiz başlayın.",
+      "keepLooking": "Gezmeye devam et",
+      "haveAccount": "Zaten hesabınız var mı? <link>Giriş yapın</link>"
+    },
+    "lock": {
+      "mentions": "AI'ın sizin hakkınızda ne dediğini okumak için üye olun",
+      "content": "AI'ın atıf yaptığı içerikler yazmak için üye olun",
+      "audit": "Sitenizi denetlemek için üye olun",
+      "reports": "Rapor almak için üye olun",
+      "traffic": "AI trafiğinizi ve gelirinizi görmek için üye olun",
+      "export": "Verinizi dışa aktarmak için üye olun",
+      "ask": "Verileriniz hakkında soru sormak için üye olun",
+      "suggestPrompts": "Prompt önerileri almak için üye olun",
+      "topics": "Prompt'ları konuya göre gruplamak için üye olun",
+      "fanouts": "AI'ın yaptığı aramaları görmek için üye olun",
+      "addPrompt": "Prompt'larınızı eklemek için üye olun",
+      "suggestCompetitors": "Rakip önerileri almak için üye olun",
+      "addCompetitor": "Rakiplerinizi eklemek için üye olun",
+      "plan": "Planınızı oluşturmak için üye olun",
+      "playbook": "Playbook'u kullanmak için üye olun",
+      "today": "Bugün neyin değiştiğini görmek için üye olun",
+      "signals": "Sinyallerinizi görmek için üye olun",
+      "agents": "Ajanları işe koymak için üye olun",
+      "startAction": "Aksiyonlarınızı başlatmak için üye olun",
+      "completeAction": "Aksiyonlarınızı tamamlamak için üye olun",
+      "assignAction": "Aksiyonları ekibinize atamak için üye olun"
+    }
   }
 }

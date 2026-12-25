@@ -285,6 +285,12 @@ function TrendCard({ snapshot, period }: Pick<DemoViewProps, 'snapshot' | 'perio
   );
 }
 
+/*
+ * The sample brand's own words (prompts, topics, page titles, a brief) stay as
+ * written, in English. <bdi> keeps their punctuation in place in a
+ * right-to-left language.
+ */
+
 /* ─── Prompts ───────────────────────────────────────────────────────────── */
 
 export function PromptsView({ snapshot, period, onPeriod }: DemoViewProps) {
@@ -350,8 +356,12 @@ export function PromptsView({ snapshot, period, onPeriod }: DemoViewProps) {
           >
             {rows.map((row) => (
               <tr key={row.key}>
-                <td className="min-w-56 font-medium">{refreshYears(row.text)}</td>
-                <td className="text-muted-foreground">{topicOf.get(row.topic)}</td>
+                <td className="min-w-56 font-medium">
+                  <bdi>{refreshYears(row.text)}</bdi>
+                </td>
+                <td className="text-muted-foreground">
+                  <bdi>{topicOf.get(row.topic)}</bdi>
+                </td>
                 <td>
                   <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
                     {tStatus('active')}
@@ -591,9 +601,11 @@ export function CitationsView({ snapshot, period, onPeriod }: DemoViewProps) {
               <tr key={p.url}>
                 {/* The made-up sites don't exist, so their pages aren't links. */}
                 <td>
-                  <span className="block font-medium">{refreshYears(p.title)}</span>
+                  <span className="block font-medium">
+                    <bdi>{refreshYears(p.title)}</bdi>
+                  </span>
                   <span className="block text-xs break-all text-muted-foreground">
-                    {refreshYears(p.url.replace(/^https?:\/\//, ''))}
+                    <bdi>{refreshYears(p.url.replace(/^https?:\/\//, ''))}</bdi>
                   </span>
                 </td>
                 <td>
@@ -627,7 +639,9 @@ function ActionCard({ action }: { action: DemoAction }) {
         </Badge>
         <Badge variant="outline">{tCategories(action.category)}</Badge>
       </div>
-      <p className="text-sm leading-snug font-medium">{refreshYears(title)}</p>
+      <p className="text-sm leading-snug font-medium">
+        <bdi>{refreshYears(title)}</bdi>
+      </p>
       {action.status === 'completed' ? (
         <p className="min-h-4 text-xs text-muted-foreground">
           {today &&
@@ -712,7 +726,7 @@ export function ActionsView({ snapshot }: DemoViewProps) {
         ].map((item) => (
           <div
             key={item.label}
-            className="flex flex-col-reverse justify-end rounded-xl border bg-card p-4"
+            className="flex flex-col-reverse justify-end rounded-xl border bg-card px-2 py-3 sm:p-4"
           >
             <dt className="text-xs text-muted-foreground">{item.label}</dt>
             <dd className="text-2xl font-semibold tabular-nums">{f.number(item.count)}</dd>

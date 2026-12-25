@@ -7,6 +7,7 @@ import messages from '../../../../messages/en.json';
 import { publicDemoSnapshot } from '@/lib/public-demo/snapshot';
 import { PublicDemo } from './_public-demo';
 import { DEMO_SECTIONS } from './_parts';
+import { TRANSLATED_LOCALES } from '@/i18n/locales';
 
 /** The public demo (#3839): five pages from the sample, everything else opens sign-up. */
 
@@ -20,12 +21,12 @@ let root: Root;
 const fetchSpy = vi.fn();
 const onError = vi.fn();
 
-function open(section = '') {
+function open(section = '', locale = 'en', texts: typeof messages = messages) {
   window.location.hash = section;
   act(() =>
     root.render(
       <ThemeProvider attribute="class" defaultTheme="light">
-        <NextIntlClientProvider locale="en" messages={messages} onError={onError}>
+        <NextIntlClientProvider locale={locale} messages={texts} onError={onError}>
           <PublicDemo snapshot={publicDemoSnapshot()} />
         </NextIntlClientProvider>
       </ThemeProvider>,
@@ -150,4 +151,34 @@ describe('PublicDemo', () => {
     open('prompts');
     expect(main().textContent).toContain('What are the best coffee subscriptions in 2028?');
   });
+
+  it.each(TRANSLATED_LOCALES.filter((l) => l !== 'en'))(
+    'is written in %s: every word of its own, with the same values and links',
+    async (locale) => {
+      const { default: texts } = (await import(`../../../../messages/${locale}.json`)) as {
+        default: typeof messages;
+      };
+      const leaves = (node: object, at = ''): [string, string][] =>
+        Object.entries(node).flatMap(([key, value]) =>
+          typeof value === 'string'
+            ? [[`${at}${key}`, value] as [string, string]]
+            : leaves(value as object, `${at}${key}.`),
+        );
+      const parts = (text: string) =>
+        [...new Set(text.match(/\{\w+(?=[,}])|<\/?\w+>/g) ?? [])].sort();
+      const own = new Map(leaves(texts.publicDemo));
+      for (const [key, english] of leaves(messages.publicDemo)) {
+        expect(own.get(key), key).toBeTruthy();
+        expect(parts(own.get(key)!), key).toEqual(parts(english));
+      }
+      for (const section of DEMO_SECTIONS) {
+        open(section, locale, texts);
+        expect(main().textContent).not.toMatch(/NaN|undefined|publicDemo\./);
+      }
+      act(() => button(texts.publicDemo.ask).click());
+      expect(dialog()?.textContent).toContain(texts.publicDemo.lock.ask);
+      // A missing or broken text, here or in the pages' shared words, is reported.
+      expect(onError).not.toHaveBeenCalled();
+    },
+  );
 });

@@ -218,8 +218,8 @@ export function RankRow({ row, rank }: { row: DemoRank; rank: number }) {
       <span className="w-5 shrink-0 text-xs text-muted-foreground">{tRank('short', { rank })}</span>
       <DemoLogo src={row.logoUrl} />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-semibold">{row.name}</span>
+        <span className="flex flex-wrap items-center gap-x-1.5">
+          <bdi className="min-w-0 text-sm font-semibold">{row.name}</bdi>
           {row.own && (
             <span className="shrink-0 rounded-full bg-primary px-1.5 py-px text-[10px] font-semibold text-primary-foreground">
               {tRank('you')}

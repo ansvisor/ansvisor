@@ -179,11 +179,15 @@ function DemoMenu({ snapshot, section }: { snapshot: PublicDemoSnapshot; section
           <LockedItem what="reports" icon={FileChartColumn} label={tNav('reports')} />
         </div>
       </nav>
-      <div className="grid shrink-0 grid-cols-2 gap-2 border-t p-3">
-        <Link href="/sign-in" className={buttonVariants({ variant: 'outline' })}>
+      {/* Side by side, or one over the other where a language needs the room. */}
+      <div className="flex shrink-0 flex-wrap gap-2 border-t p-3">
+        <Link
+          href="/sign-in"
+          className={buttonVariants({ variant: 'outline', className: 'flex-auto' })}
+        >
           {t('signIn')}
         </Link>
-        <Link href="/sign-up" className={buttonVariants()}>
+        <Link href="/sign-up" className={buttonVariants({ className: 'flex-auto' })}>
           {t('startFree')}
         </Link>
       </div>

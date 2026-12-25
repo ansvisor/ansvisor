@@ -29640,5 +29640,83 @@
     "unknownIp": "Onbekend",
     "help": "Maak verbinding met de VPN van uw bedrijf en probeer het opnieuw. Als u vanaf dit netwerk moet werken, vraag dan de beheerder van uw workspace het bovenstaande adres toe te voegen.",
     "retry": "Opnieuw proberen"
+  },
+  "publicDemo": {
+    "metaTitle": "Demo",
+    "metaDescription": "Bekijk Ansvisor met een voorbeeldmerk. Geen registratie nodig.",
+    "bar": {
+      "sample": "Voorbeeldgegevens.",
+      "madeUp": "{brand} is een verzonnen merk.",
+      "yours": "Bekijk uw eigen merk binnen enkele minuten."
+    },
+    "startFree": "Gratis beginnen",
+    "signIn": "Inloggen",
+    "menu": "Demopagina's",
+    "brandNote": "Demo · voorbeeldgegevens",
+    "ask": "Vraag het Ansvisor",
+    "export": "Exporteren",
+    "suggest": "Voorstellen",
+    "buildPlan": "Plan maken",
+    "start": "Starten",
+    "done": "Afronden",
+    "subtitle": "{brand} · vandaag bijgewerkt",
+    "summary": {
+      "label": "Overzicht",
+      "score": "<b>{score}</b> zichtbaarheid",
+      "rank": "<b>#{rank}</b> van {count}",
+      "rankBehind": "<b>#{rank}</b> van {count} · {gap} achter <b>{name}</b>",
+      "gained": "Meest gewonnen op <b>{platform}</b>",
+      "lost": "Meest verloren op <b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "{share} van de antwoorden noemt het merk",
+      "citations": "antwoorden met een link naar de site",
+      "answers": "{count, plural, one {op # AI-platform} other {op # AI-platforms}}"
+    },
+    "trend": "Zichtbaarheid in de tijd",
+    "leaderboard": "Leaderboard",
+    "seeCompetitors": "Concurrenten bekijken",
+    "mentionCount": "{count, plural, one {# vermelding} other {# vermeldingen}}",
+    "promptsSubtitle": "{count, plural, one {# gevolgde prompt} other {# gevolgde prompts}} op {platforms, plural, one {# AI-platform} other {# AI-platforms}}",
+    "promptTabs": "Promptpagina's",
+    "prompt": "Prompt",
+    "classesHint": "Elke bron beantwoordt één vraag: werkt deze site die AI vertrouwt voor u?",
+    "domain": "Domein",
+    "type": "Type",
+    "platforms": "Platforms",
+    "usage": "Gebruikt in antwoorden",
+    "topPages": "Meest geciteerde pagina's",
+    "page": "Pagina",
+    "actionTabs": "Pagina's van het Actiecentrum",
+    "actionsSubtitle": "Wat u nu kunt doen, op basis van uw eigen cijfers",
+    "openActions": "Open acties",
+    "dialog": {
+      "body": "Deze demo is om rond te kijken. Begin gratis om dit met uw eigen merk te doen.",
+      "keepLooking": "Verder rondkijken",
+      "haveAccount": "Hebt u al een account? <link>Inloggen</link>"
+    },
+    "lock": {
+      "mentions": "Registreer u om te lezen wat AI over u zegt",
+      "content": "Registreer u om content te schrijven die AI citeert",
+      "audit": "Registreer u om uw site te auditen",
+      "reports": "Registreer u om rapporten te ontvangen",
+      "traffic": "Registreer u om uw AI-verkeer en omzet te zien",
+      "export": "Registreer u om uw gegevens te exporteren",
+      "ask": "Registreer u om vragen over uw gegevens te stellen",
+      "suggestPrompts": "Registreer u om promptsuggesties te krijgen",
+      "topics": "Registreer u om prompts per onderwerp te groeperen",
+      "fanouts": "Registreer u om de zoekopdrachten van AI te zien",
+      "addPrompt": "Registreer u om uw prompts toe te voegen",
+      "suggestCompetitors": "Registreer u om suggesties voor concurrenten te krijgen",
+      "addCompetitor": "Registreer u om uw concurrenten toe te voegen",
+      "plan": "Registreer u om uw plan te maken",
+      "playbook": "Registreer u om het Playbook te gebruiken",
+      "today": "Registreer u om te zien wat er vandaag is veranderd",
+      "signals": "Registreer u om uw signalen te zien",
+      "agents": "Registreer u om agents aan het werk te zetten",
+      "startAction": "Registreer u om uw acties te starten",
+      "completeAction": "Registreer u om uw acties af te ronden",
+      "assignAction": "Registreer u om acties aan uw team toe te wijzen"
+    }
   }
 }

@@ -29634,5 +29634,83 @@
     "unknownIp": "Nieznany",
     "help": "Połącz się z VPN swojej firmy i spróbuj ponownie. Jeśli musisz pracować z tej sieci, poproś administratora obszaru roboczego o dodanie powyższego adresu.",
     "retry": "Spróbuj ponownie"
+  },
+  "publicDemo": {
+    "metaTitle": "Demo",
+    "metaDescription": "Poznaj Ansvisor na przykładowej marce. Bez rejestracji.",
+    "bar": {
+      "sample": "Przykładowe dane.",
+      "madeUp": "{brand} to zmyślona marka.",
+      "yours": "Zobacz swoją w kilka minut."
+    },
+    "startFree": "Zacznij za darmo",
+    "signIn": "Zaloguj się",
+    "menu": "Strony demo",
+    "brandNote": "Demo · przykładowe dane",
+    "ask": "Zapytaj Ansvisor",
+    "export": "Eksportuj",
+    "suggest": "Zasugeruj",
+    "buildPlan": "Utwórz plan",
+    "start": "Rozpocznij",
+    "done": "Ukończ",
+    "subtitle": "{brand} · zaktualizowano dzisiaj",
+    "summary": {
+      "label": "Podsumowanie",
+      "score": "<b>{score}</b> – widoczność",
+      "rank": "<b>#{rank}</b> z {count}",
+      "rankBehind": "<b>#{rank}</b> z {count} · {gap} za <b>{name}</b>",
+      "gained": "Najwięcej zyskano na: <b>{platform}</b>",
+      "lost": "Najwięcej stracono na: <b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "{share} odpowiedzi wymienia markę",
+      "citations": "odpowiedzi z linkiem do jej witryny",
+      "answers": "{count, plural, one {na # platformie AI} few {na # platformach AI} many {na # platformach AI} other {na # platformy AI}}"
+    },
+    "trend": "Widoczność w czasie",
+    "leaderboard": "Ranking",
+    "seeCompetitors": "Zobacz konkurencję",
+    "mentionCount": "{count, plural, one {# wzmianka} few {# wzmianki} many {# wzmianek} other {# wzmianki}}",
+    "promptsSubtitle": "{count, plural, one {# śledzony prompt} few {# śledzone prompty} many {# śledzonych promptów} other {# śledzonego promptu}} na {platforms, plural, one {# platformie AI} few {# platformach AI} many {# platformach AI} other {# platformy AI}}",
+    "promptTabs": "Strony promptów",
+    "prompt": "Prompt",
+    "classesHint": "Każde źródło odpowiada na jedno pytanie: czy ta witryna, której ufa AI, pracuje na Twoją korzyść?",
+    "domain": "Domena",
+    "type": "Typ",
+    "platforms": "Platformy",
+    "usage": "Użycie w odpowiedziach",
+    "topPages": "Najczęściej cytowane strony",
+    "page": "Strona",
+    "actionTabs": "Strony Centrum działań",
+    "actionsSubtitle": "Co zrobić dalej, na podstawie Twoich liczb",
+    "openActions": "Otwarte działania",
+    "dialog": {
+      "body": "To demo służy do rozejrzenia się. Zacznij za darmo, aby zrobić to ze swoją marką.",
+      "keepLooking": "Oglądaj dalej",
+      "haveAccount": "Masz już konto? <link>Zaloguj się</link>"
+    },
+    "lock": {
+      "mentions": "Zarejestruj się, aby przeczytać, co AI mówi o Tobie",
+      "content": "Zarejestruj się, aby pisać treści, które cytuje AI",
+      "audit": "Zarejestruj się, aby przeprowadzić audyt swojej witryny",
+      "reports": "Zarejestruj się, aby otrzymywać raporty",
+      "traffic": "Zarejestruj się, aby zobaczyć swój ruch i przychody z AI",
+      "export": "Zarejestruj się, aby wyeksportować swoje dane",
+      "ask": "Zarejestruj się, aby zadawać pytania o swoje dane",
+      "suggestPrompts": "Zarejestruj się, aby otrzymywać sugestie promptów",
+      "topics": "Zarejestruj się, aby grupować prompty według tematów",
+      "fanouts": "Zarejestruj się, aby zobaczyć wyszukiwania wykonywane przez AI",
+      "addPrompt": "Zarejestruj się, aby dodać swoje prompty",
+      "suggestCompetitors": "Zarejestruj się, aby otrzymywać sugestie konkurentów",
+      "addCompetitor": "Zarejestruj się, aby dodać swoich konkurentów",
+      "plan": "Zarejestruj się, aby utworzyć swój plan",
+      "playbook": "Zarejestruj się, aby korzystać z Playbook",
+      "today": "Zarejestruj się, aby zobaczyć, co się dziś zmieniło",
+      "signals": "Zarejestruj się, aby zobaczyć swoje sygnały",
+      "agents": "Zarejestruj się, aby zaangażować agentów do pracy",
+      "startAction": "Zarejestruj się, aby rozpocząć swoje działania",
+      "completeAction": "Zarejestruj się, aby ukończyć swoje działania",
+      "assignAction": "Zarejestruj się, aby przypisywać działania zespołowi"
+    }
   }
 }

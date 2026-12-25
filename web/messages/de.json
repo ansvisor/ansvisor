@@ -29644,5 +29644,83 @@
     "unknownIp": "Unbekannt",
     "help": "Verbinden Sie sich mit dem VPN Ihres Unternehmens und versuchen Sie es erneut. Wenn Sie aus diesem Netzwerk arbeiten müssen, bitten Sie Ihren Workspace-Admin, die obige Adresse hinzuzufügen.",
     "retry": "Erneut versuchen"
+  },
+  "publicDemo": {
+    "metaTitle": "Demo",
+    "metaDescription": "Sehen Sie sich Ansvisor mit einer Beispielmarke an. Keine Registrierung nötig.",
+    "bar": {
+      "sample": "Beispieldaten.",
+      "madeUp": "{brand} ist eine erfundene Marke.",
+      "yours": "Ihre sehen Sie in Minuten."
+    },
+    "startFree": "Kostenlos starten",
+    "signIn": "Anmelden",
+    "menu": "Demo-Seiten",
+    "brandNote": "Demo · Beispieldaten",
+    "ask": "Ansvisor fragen",
+    "export": "Exportieren",
+    "suggest": "Vorschlagen",
+    "buildPlan": "Plan erstellen",
+    "start": "Starten",
+    "done": "Erledigt",
+    "subtitle": "{brand} · heute aktualisiert",
+    "summary": {
+      "label": "Zusammenfassung",
+      "score": "<b>{score}</b> Sichtbarkeit",
+      "rank": "<b>#{rank}</b> von {count}",
+      "rankBehind": "<b>#{rank}</b> von {count} · {gap} hinter <b>{name}</b>",
+      "gained": "Am meisten gewonnen auf <b>{platform}</b>",
+      "lost": "Am meisten verloren auf <b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "{share} der Antworten nennen die Marke",
+      "citations": "Antworten mit Link zur Website",
+      "answers": "{count, plural, one {auf # KI-Plattform} other {auf # KI-Plattformen}}"
+    },
+    "trend": "Sichtbarkeit im Zeitverlauf",
+    "leaderboard": "Rangliste",
+    "seeCompetitors": "Mitbewerber ansehen",
+    "mentionCount": "{count, plural, one {# Erwähnung} other {# Erwähnungen}}",
+    "promptsSubtitle": "{count, plural, one {# getrackter Prompt} other {# getrackte Prompts}} auf {platforms, plural, one {# KI-Plattform} other {# KI-Plattformen}}",
+    "promptTabs": "Prompt-Seiten",
+    "prompt": "Prompt",
+    "classesHint": "Jede Quelle beantwortet eine Frage: Arbeitet diese Website, der die KI vertraut, für Sie?",
+    "domain": "Domain",
+    "type": "Typ",
+    "platforms": "Plattformen",
+    "usage": "In Antworten genutzt",
+    "topPages": "Top-Seiten",
+    "page": "Seite",
+    "actionTabs": "Seiten im Aktionszentrum",
+    "actionsSubtitle": "Was als Nächstes zu tun ist, aus Ihren eigenen Zahlen",
+    "openActions": "Offene Aktionen",
+    "dialog": {
+      "body": "Diese Demo ist zum Umsehen da. Starten Sie kostenlos, um das mit Ihrer eigenen Marke zu tun.",
+      "keepLooking": "Weiter umsehen",
+      "haveAccount": "Sie haben bereits ein Konto? <link>Anmelden</link>"
+    },
+    "lock": {
+      "mentions": "Registrieren Sie sich, um zu lesen, was KI über Sie sagt",
+      "content": "Registrieren Sie sich, um Inhalte zu schreiben, die KI zitiert",
+      "audit": "Registrieren Sie sich, um Ihre Website zu prüfen",
+      "reports": "Registrieren Sie sich, um Berichte zu erhalten",
+      "traffic": "Registrieren Sie sich, um Ihren KI-Traffic und Umsatz zu sehen",
+      "export": "Registrieren Sie sich, um Ihre Daten zu exportieren",
+      "ask": "Registrieren Sie sich, um Fragen zu Ihren Daten zu stellen",
+      "suggestPrompts": "Registrieren Sie sich, um Prompt-Vorschläge zu erhalten",
+      "topics": "Registrieren Sie sich, um Prompts nach Themen zu gruppieren",
+      "fanouts": "Registrieren Sie sich, um die Suchanfragen der KI zu sehen",
+      "addPrompt": "Registrieren Sie sich, um Ihre Prompts hinzuzufügen",
+      "suggestCompetitors": "Registrieren Sie sich, um Mitbewerber-Vorschläge zu erhalten",
+      "addCompetitor": "Registrieren Sie sich, um Ihre Mitbewerber hinzuzufügen",
+      "plan": "Registrieren Sie sich, um Ihren Plan zu erstellen",
+      "playbook": "Registrieren Sie sich, um das Playbook zu nutzen",
+      "today": "Registrieren Sie sich, um zu sehen, was sich heute geändert hat",
+      "signals": "Registrieren Sie sich, um Ihre Signale zu sehen",
+      "agents": "Registrieren Sie sich, um Agenten für sich arbeiten zu lassen",
+      "startAction": "Registrieren Sie sich, um Ihre Aktionen zu starten",
+      "completeAction": "Registrieren Sie sich, um Ihre Aktionen abzuschließen",
+      "assignAction": "Registrieren Sie sich, um Ihrem Team Aktionen zuzuweisen"
+    }
   }
 }

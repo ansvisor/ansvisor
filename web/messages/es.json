@@ -29638,5 +29638,83 @@
     "unknownIp": "Desconocida",
     "help": "Conéctese a la VPN de su empresa e inténtelo de nuevo. Si necesita trabajar desde esta red, pida al administrador de su espacio de trabajo que añada la dirección de arriba.",
     "retry": "Reintentar"
+  },
+  "publicDemo": {
+    "metaTitle": "Demo",
+    "metaDescription": "Conozca Ansvisor con una marca de ejemplo. Sin registro.",
+    "bar": {
+      "sample": "Datos de ejemplo.",
+      "madeUp": "{brand} es una marca ficticia.",
+      "yours": "Vea la suya en minutos."
+    },
+    "startFree": "Empezar gratis",
+    "signIn": "Iniciar sesión",
+    "menu": "Páginas de la demo",
+    "brandNote": "Demo · datos de ejemplo",
+    "ask": "Preguntar a Ansvisor",
+    "export": "Exportar",
+    "suggest": "Sugerir",
+    "buildPlan": "Crear plan",
+    "start": "Iniciar",
+    "done": "Completar",
+    "subtitle": "{brand} · actualizado hoy",
+    "summary": {
+      "label": "Resumen",
+      "score": "<b>{score}</b> de visibilidad",
+      "rank": "<b>#{rank}</b> de {count}",
+      "rankBehind": "<b>#{rank}</b> de {count} · {gap} por detrás de <b>{name}</b>",
+      "gained": "Donde más ganó: <b>{platform}</b>",
+      "lost": "Donde más perdió: <b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "{share} de las respuestas nombran la marca",
+      "citations": "respuestas que enlazan a su sitio",
+      "answers": "{count, plural, one {en # plataforma de IA} other {en # plataformas de IA}}"
+    },
+    "trend": "Visibilidad a lo largo del tiempo",
+    "leaderboard": "Clasificación",
+    "seeCompetitors": "Ver competidores",
+    "mentionCount": "{count, plural, one {# mención} other {# menciones}}",
+    "promptsSubtitle": "{count, plural, one {# Prompt monitorizado} other {# Prompts monitorizados}} en {platforms, plural, one {# plataforma de IA} other {# plataformas de IA}}",
+    "promptTabs": "Páginas de Prompts",
+    "prompt": "Prompt",
+    "classesHint": "Cada fuente responde a una pregunta: ¿este sitio en el que confía la IA trabaja para usted?",
+    "domain": "Dominio",
+    "type": "Tipo",
+    "platforms": "Plataformas",
+    "usage": "Uso en respuestas",
+    "topPages": "Páginas más citadas",
+    "page": "Página",
+    "actionTabs": "Páginas del Centro de acciones",
+    "actionsSubtitle": "Qué hacer a continuación, según sus propios números",
+    "openActions": "Acciones abiertas",
+    "dialog": {
+      "body": "Esta demo es para echar un vistazo. Empiece gratis para hacerlo con su propia marca.",
+      "keepLooking": "Seguir mirando",
+      "haveAccount": "¿Ya tiene una cuenta? <link>Inicie sesión</link>"
+    },
+    "lock": {
+      "mentions": "Regístrese para leer lo que la IA dice de usted",
+      "content": "Regístrese para escribir contenido que la IA cite",
+      "audit": "Regístrese para auditar su sitio",
+      "reports": "Regístrese para recibir informes",
+      "traffic": "Regístrese para ver su tráfico e ingresos de IA",
+      "export": "Regístrese para exportar sus datos",
+      "ask": "Regístrese para preguntar sobre sus datos",
+      "suggestPrompts": "Regístrese para recibir sugerencias de Prompts",
+      "topics": "Regístrese para agrupar los Prompts por tema",
+      "fanouts": "Regístrese para ver las búsquedas que hace la IA",
+      "addPrompt": "Regístrese para añadir sus Prompts",
+      "suggestCompetitors": "Regístrese para recibir sugerencias de competidores",
+      "addCompetitor": "Regístrese para añadir sus competidores",
+      "plan": "Regístrese para crear su plan",
+      "playbook": "Regístrese para usar el Playbook",
+      "today": "Regístrese para ver qué cambió hoy",
+      "signals": "Regístrese para ver sus señales",
+      "agents": "Regístrese para poner a trabajar a los agentes",
+      "startAction": "Regístrese para iniciar sus acciones",
+      "completeAction": "Regístrese para completar sus acciones",
+      "assignAction": "Regístrese para asignar acciones a su equipo"
+    }
   }
 }

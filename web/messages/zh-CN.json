@@ -29588,5 +29588,83 @@
     "unknownIp": "未知",
     "help": "请连接贵公司的 VPN 后重试。如果您需要在此网络下工作，请让工作区管理员添加上面的地址。",
     "retry": "重试"
+  },
+  "publicDemo": {
+    "metaTitle": "演示",
+    "metaDescription": "通过示例品牌了解 Ansvisor，无需注册。",
+    "bar": {
+      "sample": "示例数据。",
+      "madeUp": "{brand} 是虚构品牌。",
+      "yours": "几分钟即可看到您自己的品牌。"
+    },
+    "startFree": "免费开始",
+    "signIn": "登录",
+    "menu": "演示页面",
+    "brandNote": "演示 · 示例数据",
+    "ask": "询问 Ansvisor",
+    "export": "导出",
+    "suggest": "推荐",
+    "buildPlan": "制定计划",
+    "start": "开始",
+    "done": "完成",
+    "subtitle": "{brand} · 今天更新",
+    "summary": {
+      "label": "摘要",
+      "score": "可见度 <b>{score}</b>",
+      "rank": "{count} 个品牌中 <b>#{rank}</b>",
+      "rankBehind": "{count} 个品牌中 <b>#{rank}</b> · 落后 <b>{name}</b> {gap}",
+      "gained": "提升最多的平台：<b>{platform}</b>",
+      "lost": "下降最多的平台：<b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "{share} 的回答提到该品牌",
+      "citations": "链接到其网站的回答",
+      "answers": "{count, plural, other {# 个 AI 平台}}"
+    },
+    "trend": "可见度趋势",
+    "leaderboard": "排行榜",
+    "seeCompetitors": "查看竞争对手",
+    "mentionCount": "{count, plural, other {# 次提及}}",
+    "promptsSubtitle": "在 {platforms, plural, other {# 个 AI 平台}}上跟踪 {count, plural, other {# 个 Prompt}}",
+    "promptTabs": "Prompt 页面",
+    "prompt": "Prompt",
+    "classesHint": "每个来源都回答一个问题：AI 信任的这个网站是否在为您带来价值？",
+    "domain": "域名",
+    "type": "类型",
+    "platforms": "平台",
+    "usage": "回答使用率",
+    "topPages": "引用最多的页面",
+    "page": "页面",
+    "actionTabs": "行动中心页面",
+    "actionsSubtitle": "根据您自己的数据，决定下一步做什么",
+    "openActions": "未完成的行动",
+    "dialog": {
+      "body": "此演示仅供浏览。免费开始，即可用您自己的品牌进行操作。",
+      "keepLooking": "继续浏览",
+      "haveAccount": "已有账户？<link>登录</link>"
+    },
+    "lock": {
+      "mentions": "注册即可查看 AI 如何谈论您",
+      "content": "注册即可撰写会被 AI 引用的内容",
+      "audit": "注册即可审计您的网站",
+      "reports": "注册即可获取报告",
+      "traffic": "注册即可查看您的 AI 流量与收入",
+      "export": "注册即可导出您的数据",
+      "ask": "注册即可针对您的数据提问",
+      "suggestPrompts": "注册即可获取 Prompt 建议",
+      "topics": "注册即可按主题对 Prompt 分组",
+      "fanouts": "注册即可查看 AI 执行的搜索",
+      "addPrompt": "注册即可添加您的 Prompt",
+      "suggestCompetitors": "注册即可获取竞争对手推荐",
+      "addCompetitor": "注册即可添加您的竞争对手",
+      "plan": "注册即可制定您的计划",
+      "playbook": "注册即可使用 Playbook",
+      "today": "注册即可查看今天的变化",
+      "signals": "注册即可查看您的信号",
+      "agents": "注册即可让智能体开始工作",
+      "startAction": "注册即可开始您的行动",
+      "completeAction": "注册即可完成您的行动",
+      "assignAction": "注册即可将行动指派给您的团队"
+    }
   }
 }

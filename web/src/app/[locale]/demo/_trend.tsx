@@ -59,11 +59,12 @@ export function DemoTrend({
               className="size-2 rounded-full"
               style={{ backgroundColor: line.color }}
             />
-            {line.name}
+            <bdi>{line.name}</bdi>
           </li>
         ))}
       </ul>
-      <div ref={ref} style={{ width: '100%', height: HEIGHT }}>
+      {/* Time runs left to right in every language, as on the app's charts. */}
+      <div ref={ref} dir="ltr" style={{ width: '100%', height: HEIGHT }}>
         {width > 0 && (
           <LineChart
             width={width}
@@ -94,7 +95,7 @@ export function DemoTrend({
                           className="size-2 rounded-full"
                           style={{ backgroundColor: line.color }}
                         />
-                        <span className="text-muted-foreground">{line.name}</span>
+                        <bdi className="text-muted-foreground">{line.name}</bdi>
                         <span className="ms-auto ps-3 font-medium tabular-nums">
                           {f.number(Number(payload[0].payload[line.key]))}
                         </span>

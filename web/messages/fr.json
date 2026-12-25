@@ -29644,5 +29644,83 @@
     "unknownIp": "Inconnue",
     "help": "Connectez-vous au VPN de votre entreprise et réessayez. Si vous devez travailler depuis ce réseau, demandez à l’administrateur de votre espace de travail d’ajouter l’adresse ci-dessus.",
     "retry": "Réessayer"
+  },
+  "publicDemo": {
+    "metaTitle": "Démo",
+    "metaDescription": "Découvrez Ansvisor avec une marque d'exemple. Aucune inscription requise.",
+    "bar": {
+      "sample": "Données d'exemple.",
+      "madeUp": "{brand} est une marque fictive.",
+      "yours": "La vôtre en quelques minutes."
+    },
+    "startFree": "Commencer gratuitement",
+    "signIn": "Se connecter",
+    "menu": "Pages de la démo",
+    "brandNote": "Démo · données d'exemple",
+    "ask": "Demander à Ansvisor",
+    "export": "Exporter",
+    "suggest": "Suggérer",
+    "buildPlan": "Créer un plan",
+    "start": "Démarrer",
+    "done": "Terminer",
+    "subtitle": "{brand} · mis à jour aujourd'hui",
+    "summary": {
+      "label": "Résumé",
+      "score": "<b>{score}</b> de visibilité",
+      "rank": "<b>#{rank}</b> sur {count}",
+      "rankBehind": "<b>#{rank}</b> sur {count} · {gap} derrière <b>{name}</b>",
+      "gained": "Plus forte hausse sur <b>{platform}</b>",
+      "lost": "Plus forte baisse sur <b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "{share} des réponses citent le nom de la marque",
+      "citations": "réponses avec un lien vers son site",
+      "answers": "{count, plural, one {sur # plateforme d'IA} other {sur # plateformes d'IA}}"
+    },
+    "trend": "Visibilité au fil du temps",
+    "leaderboard": "Classement",
+    "seeCompetitors": "Voir les concurrents",
+    "mentionCount": "{count, plural, one {# mention} other {# mentions}}",
+    "promptsSubtitle": "{count, plural, one {# prompt suivi} other {# prompts suivis}} sur {platforms, plural, one {# plateforme d'IA} other {# plateformes d'IA}}",
+    "promptTabs": "Pages des prompts",
+    "prompt": "Prompt",
+    "classesHint": "Chaque source répond à une question : ce site auquel l'IA se fie travaille-t-il pour vous ?",
+    "domain": "Domaine",
+    "type": "Type",
+    "platforms": "Plateformes",
+    "usage": "Présence dans les réponses",
+    "topPages": "Pages les plus citées",
+    "page": "Page",
+    "actionTabs": "Pages du Centre d'actions",
+    "actionsSubtitle": "Que faire ensuite, d'après vos propres chiffres",
+    "openActions": "Actions ouvertes",
+    "dialog": {
+      "body": "Cette démo sert à découvrir le produit. Commencez gratuitement pour le faire avec votre propre marque.",
+      "keepLooking": "Continuer la visite",
+      "haveAccount": "Vous avez déjà un compte ? <link>Connectez-vous</link>"
+    },
+    "lock": {
+      "mentions": "Inscrivez-vous pour lire ce que l'IA dit de vous",
+      "content": "Inscrivez-vous pour rédiger du contenu que l'IA cite",
+      "audit": "Inscrivez-vous pour auditer votre site",
+      "reports": "Inscrivez-vous pour recevoir des rapports",
+      "traffic": "Inscrivez-vous pour voir votre trafic et vos revenus IA",
+      "export": "Inscrivez-vous pour exporter vos données",
+      "ask": "Inscrivez-vous pour poser des questions sur vos données",
+      "suggestPrompts": "Inscrivez-vous pour obtenir des suggestions de prompts",
+      "topics": "Inscrivez-vous pour regrouper les prompts par sujet",
+      "fanouts": "Inscrivez-vous pour voir les recherches que l'IA effectue",
+      "addPrompt": "Inscrivez-vous pour ajouter vos prompts",
+      "suggestCompetitors": "Inscrivez-vous pour obtenir des suggestions de concurrents",
+      "addCompetitor": "Inscrivez-vous pour ajouter vos concurrents",
+      "plan": "Inscrivez-vous pour créer votre plan",
+      "playbook": "Inscrivez-vous pour utiliser le Playbook",
+      "today": "Inscrivez-vous pour voir ce qui a changé aujourd'hui",
+      "signals": "Inscrivez-vous pour voir vos signaux",
+      "agents": "Inscrivez-vous pour mettre les agents au travail",
+      "startAction": "Inscrivez-vous pour démarrer vos actions",
+      "completeAction": "Inscrivez-vous pour terminer vos actions",
+      "assignAction": "Inscrivez-vous pour attribuer des actions à votre équipe"
+    }
   }
 }
