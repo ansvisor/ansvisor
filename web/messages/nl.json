@@ -27451,6 +27451,7 @@
         "connected": "Gekoppeld",
         "not_connected": "Niet gekoppeld",
         "not_configured": "Niet geconfigureerd",
+        "soon": "Binnenkort beschikbaar",
         "attention": "Aandacht vereist",
         "off": "Uit",
         "locked": "Niet in uw abonnement",
@@ -27476,6 +27477,7 @@
       "empty": "Hier is nog niets.",
       "emptyConnected": "Er is nog niets gekoppeld. Kies een kaart onder Alle om te koppelen.",
       "storeHint": "Koppel {store} onder Winkel koppelen, hieronder. De producten komen in de productcatalogus van het merk.",
+      "soonHere": "{name} is nog niet beschikbaar. Je kunt het hier binnenkort koppelen.",
       "items": {
         "google-search-console": "Echte zoekopdrachten en vertoningen voor uw site.",
         "google-analytics": "Sessies en conversies uit uw GA4-property.",

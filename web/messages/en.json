@@ -27030,6 +27030,7 @@
         "connected": "Connected",
         "not_connected": "Not connected",
         "not_configured": "Not configured",
+        "soon": "Coming soon",
         "attention": "Needs attention",
         "off": "Off",
         "locked": "Not on your plan",
@@ -27055,6 +27056,7 @@
       "empty": "Nothing here yet.",
       "emptyConnected": "Nothing is connected yet. Pick a card under All to connect it.",
       "storeHint": "Connect {store} under Connect a store, below. Its products join the brand's product catalog.",
+      "soonHere": "{name} isn't open yet. You'll be able to connect it here soon.",
       "items": {
         "google-search-console": "Real search queries and impressions for your site.",
         "google-analytics": "Sessions and conversions from your GA4 property.",

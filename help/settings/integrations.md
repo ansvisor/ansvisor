@@ -15,7 +15,7 @@ sources: [web/src/components/settings/integrations-section.tsx, web/src/componen
 
 ## The cards
 
-Each card shows the integration, its group, a line on what it does, and its state: **Connected** in green, **Not connected**, or amber when it needs you, such as **Not configured** on this server or **Reconnect**. A short line beside it adds a detail, such as how many brands are mapped or where pages go. The word at the end says what clicking does: **Connect**, **Manage**, **Add feed** or **Details**.
+Each card shows the integration, its group, a line on what it does, and its state: **Connected** in green, **Not connected**, or amber when it needs you, such as **Reconnect**. **Coming soon** means it isn't open yet; on a self-hosted server the card says **Not configured** until its keys are set. A short line beside it adds a detail, such as how many brands are mapped or where pages go. The word at the end says what clicking does: **Connect**, **Manage**, **Add feed** or **Details**.
 
 The tabs on top filter the cards: **All**, **Connected**, **Built in**, **Data**, **Stores**, **CMS**, **Workflow**, **Alerts & CRM** and **Soon**. The numbers count the cards in each.
 

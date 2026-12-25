@@ -27451,6 +27451,7 @@
         "connected": "Collegata",
         "not_connected": "Non collegata",
         "not_configured": "Non configurata",
+        "soon": "Prossimamente",
         "attention": "Richiede attenzione",
         "off": "Disattivata",
         "locked": "Non nel tuo piano",
@@ -27476,6 +27477,7 @@
       "empty": "Ancora niente qui.",
       "emptyConnected": "Ancora niente di collegato. Scegli una scheda in Tutte per collegarla.",
       "storeHint": "Collega {store} in Collega uno store, qui sotto. I suoi prodotti entrano nel catalogo prodotti del brand.",
+      "soonHere": "{name} non è ancora disponibile. Presto potrai collegarlo qui.",
       "items": {
         "google-search-console": "Query di ricerca e impressioni reali per il tuo sito.",
         "google-analytics": "Sessioni e conversioni dalla tua proprietà GA4.",
