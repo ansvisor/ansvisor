@@ -11,6 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 type FakeDb = ReturnType<typeof import('./__fixtures__/fake-db').createFakeDb>;
 const db = vi.hoisted(() => ({ current: null as FakeDb | null }));
+const logMcpConnection = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/activity-log/connections', () => ({ logMcpConnection }));
 vi.mock('@/lib/supabase/admin', () => ({
   supabaseAdmin: {
     from: (table: string) => db.current!.client.from(table),
@@ -296,6 +298,9 @@ describe('Allow', () => {
       ok: true,
       grant: { user_id: CIHAN.id, organization_id: 'org-1' },
     });
+    // The connection made, in the workspace's activity log (#3891).
+    const [grant] = db.current!.table('oauth_grants');
+    expect(logMcpConnection).toHaveBeenCalledExactlyOnceWith(grant.id, { connected: true });
   });
 
   it('gives a read-only connection when changes are unticked', async () => {

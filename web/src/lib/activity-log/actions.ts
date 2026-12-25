@@ -5,6 +5,8 @@
  */
 
 export const ACTIVITY_AREAS = {
+  // The first dashboard page of a session (00714, lib/activity-log/sign-in.ts).
+  sign_in: ['sign_in.signed_in'],
   team: [
     'team.member_invited',
     'team.invite_revoked',
@@ -54,12 +56,31 @@ export const ACTIVITY_AREAS = {
     'security.ip_rule_removed',
     'security.ip_refused',
   ],
+  // Settings › MCP & API Keys: a person's key made or revoked.
+  api_key: ['api_key.created', 'api_key.revoked'],
+  // An app connected through MCP or its connection ended, and the brand's
+  // webhook set up, changed, or one of its deliveries sent again (the API).
+  connection: [
+    'connection.mcp_connected',
+    'connection.mcp_disconnected',
+    'connection.webhook_added',
+    'connection.webhook_changed',
+    'connection.webhook_resent',
+  ],
   // Settings › Activity log › Stream to your SIEM (00681): set up, changed, paused, resumed, removed.
   stream: ['stream.created', 'stream.updated', 'stream.paused', 'stream.resumed', 'stream.removed'],
 } as const;
 
 export type ActivityArea = keyof typeof ACTIVITY_AREAS;
 export type ActivityAction = (typeof ACTIVITY_AREAS)[ActivityArea][number];
+
+/** The page's filter by type: the areas in groups, in the order it lists them. */
+export const ACTIVITY_AREA_GROUPS = {
+  access: ['sign_in', 'team', 'api_key', 'security', 'stream'],
+  data: ['data', 'cms', 'connection'],
+  brands: ['brand', 'prompt'],
+} as const satisfies Record<string, readonly ActivityArea[]>;
+export type ActivityAreaGroup = keyof typeof ACTIVITY_AREA_GROUPS;
 
 export const ACTIVITY_ACTIONS: readonly ActivityAction[] = Object.values(ACTIVITY_AREAS).flat();
 
@@ -78,7 +99,11 @@ export type ActivityTargetType =
   | 'cms'
   | 'export'
   | 'ip_rule'
-  | 'log_stream';
+  | 'log_stream'
+  | 'session'
+  | 'api_key'
+  | 'mcp_connection'
+  | 'webhook';
 
 export const isActivityAction = (value: string): value is ActivityAction =>
   (ACTIVITY_ACTIONS as readonly string[]).includes(value);

@@ -24967,16 +24967,16 @@
     },
     "activityLog": {
       "title": "活动日志",
-      "description": "谁在何时更改了工作区中的什么：团队、品牌、Prompt 和 CMS。",
+      "description": "谁登录过工作区，谁在何时更改了什么。",
       "lockedTitle": "活动日志包含在 {plan} 套餐中",
-      "lockedDescription": "查看团队、品牌、Prompt 和 CMS 的每一项更改，按人员、类型和日期筛选，并下载为 CSV。更改已经在记录中。",
+      "lockedDescription": "查看工作区中的每一次登录和更改，按人员、类型和日期筛选，并下载为 CSV。更改已经在记录中。",
       "contactSales": "联系销售",
       "adminOnly": "只有工作区的管理员可以查看活动日志。",
       "loadFailed": "无法加载活动日志。",
       "exportFailed": "无法生成 CSV，请重试。",
       "exportTruncated": "CSV 包含最新的 {count} 条更改。选择更少的天数以获取其余部分。",
       "downloadCsv": "下载 CSV",
-      "empty": "尚无记录。团队、品牌、Prompt 和 CMS 的更改发生后会显示在这里。",
+      "empty": "尚无记录。登录和更改发生后会显示在这里。",
       "noMatches": "没有符合这些筛选条件的更改。",
       "formerMember": "前成员",
       "aFormerMember": "一位前成员",
@@ -25003,13 +25003,17 @@
         "cms": "CMS",
         "data": "数据导出",
         "stream": "SIEM 数据流",
-        "security": "安全"
+        "security": "安全",
+        "sign_in": "登录",
+        "api_key": "API 密钥",
+        "connection": "MCP 与 Webhook"
       },
       "columns": {
         "when": "时间",
         "person": "人员",
-        "change": "更改",
-        "brand": "品牌"
+        "change": "活动",
+        "brand": "品牌",
+        "whenZone": "时间（{zone}）"
       },
       "actions": {
         "data": {
@@ -25076,6 +25080,24 @@
           "ip_rule_added": "添加了一个允许的 IP 地址",
           "ip_rule_removed": "移除了一个允许的 IP 地址",
           "ip_refused": "来自 IP 允许列表之外网络的访问被拒绝"
+        },
+        "sign_in": {
+          "signed_in": "登录了",
+          "signed_in_sso": "通过 SSO 登录",
+          "signed_in_password": "使用密码登录",
+          "signed_in_social": "通过 Google 或 GitHub 登录",
+          "signed_in_link": "通过邮件链接登录"
+        },
+        "api_key": {
+          "created": "创建了 API 密钥",
+          "revoked": "撤销了 API 密钥"
+        },
+        "connection": {
+          "mcp_connected": "通过 MCP 连接了 {app}",
+          "mcp_disconnected": "断开了 {app} 的 MCP 连接",
+          "webhook_added": "设置了 Webhook",
+          "webhook_changed": "更改了 Webhook",
+          "webhook_resent": "重新发送了一次 Webhook"
         }
       },
       "streamHttps": "HTTPS 端点",
@@ -25084,7 +25106,23 @@
         "dashboard": "来自控制台",
         "api": "通过 Public API",
         "mcp": "通过 MCP"
-      }
+      },
+      "areaGroups": {
+        "access": "安全与访问",
+        "data": "数据与连接",
+        "brands": "品牌"
+      },
+      "twoFactor": "使用双重身份验证",
+      "mcpRead": "可读取",
+      "mcpWrite": "可读取和更改",
+      "mcpEnded": {
+        "app": "由应用结束",
+        "member_left": "离开工作区时结束",
+        "reuse": "为安全起见已结束：登录代码或令牌被使用了两次"
+      },
+      "webhookEvents": "{count, plural, other {# 个事件}}",
+      "webhookPaused": "已暂停",
+      "anApp": "一个应用"
     },
     "logStream": {
       "title": "流式传输到你的 SIEM",

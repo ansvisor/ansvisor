@@ -201,6 +201,8 @@ export async function recordActivity(entry: ActivityEntry): Promise<boolean> {
     }
     const { error } = await (await admin()).from('workspace_activity_log').insert(built.row);
     if (error) {
+      // Written already: a session's sign-in is kept once (00714).
+      if (error.code === '23505') return false;
       console.error(`Activity log: could not write ${entry.action}:`, error.message);
       return false;
     }

@@ -25012,16 +25012,16 @@
     },
     "activityLog": {
       "title": "アクティビティログ",
-      "description": "ワークスペースで誰が、いつ、何を変更したか：チーム、ブランド、Prompt、CMS。",
+      "description": "ワークスペースに誰がサインインし、誰が何を変更したか、その日時。",
       "lockedTitle": "アクティビティログは{plan}プランで利用できます",
-      "lockedDescription": "チーム、ブランド、Prompt、CMSへのすべての変更を確認し、担当者・種類・日付で絞り込み、CSVでダウンロードできます。変更はすでに記録されています。",
+      "lockedDescription": "ワークスペースへのすべてのサインインと変更を確認し、担当者・種類・日付で絞り込み、CSVでダウンロードできます。変更はすでに記録されています。",
       "contactSales": "営業に問い合わせる",
       "adminOnly": "アクティビティログはワークスペースの管理者のみ表示できます。",
       "loadFailed": "アクティビティログを読み込めませんでした。",
       "exportFailed": "CSVを作成できませんでした。もう一度お試しください。",
       "exportTruncated": "CSVには最新の{count}件の変更が含まれます。残りは日数を絞って取得してください。",
       "downloadCsv": "CSVをダウンロード",
-      "empty": "まだ記録はありません。チーム、ブランド、Prompt、CMSへの変更は、行われるとここに表示されます。",
+      "empty": "まだ記録はありません。サインインと変更は、行われるとここに表示されます。",
       "noMatches": "この条件に一致する変更はありません。",
       "formerMember": "元メンバー",
       "aFormerMember": "元メンバー",
@@ -25048,13 +25048,17 @@
         "cms": "CMS",
         "data": "データのエクスポート",
         "stream": "SIEM ストリーム",
-        "security": "セキュリティ"
+        "security": "セキュリティ",
+        "sign_in": "サインイン",
+        "api_key": "APIキー",
+        "connection": "MCPとWebhook"
       },
       "columns": {
         "when": "日時",
         "person": "担当者",
-        "change": "変更内容",
-        "brand": "ブランド"
+        "change": "アクティビティ",
+        "brand": "ブランド",
+        "whenZone": "日時（{zone}）"
       },
       "actions": {
         "data": {
@@ -25121,6 +25125,24 @@
           "ip_rule_added": "許可するIPアドレスを追加しました",
           "ip_rule_removed": "許可するIPアドレスを削除しました",
           "ip_refused": "IP許可リスト外のネットワークからのアクセスが拒否されました"
+        },
+        "sign_in": {
+          "signed_in": "サインインしました",
+          "signed_in_sso": "SSOでサインインしました",
+          "signed_in_password": "パスワードでサインインしました",
+          "signed_in_social": "GoogleまたはGitHubでサインインしました",
+          "signed_in_link": "メールのリンクでサインインしました"
+        },
+        "api_key": {
+          "created": "APIキーを作成しました",
+          "revoked": "APIキーを無効にしました"
+        },
+        "connection": {
+          "mcp_connected": "{app}をMCPで接続しました",
+          "mcp_disconnected": "{app}のMCP接続を解除しました",
+          "webhook_added": "Webhookを設定しました",
+          "webhook_changed": "Webhookを変更しました",
+          "webhook_resent": "Webhookの配信を再送しました"
         }
       },
       "streamHttps": "HTTPS エンドポイント",
@@ -25129,7 +25151,23 @@
         "dashboard": "ダッシュボードから",
         "api": "Public API経由",
         "mcp": "MCP経由"
-      }
+      },
+      "areaGroups": {
+        "access": "セキュリティとアクセス",
+        "data": "データと接続",
+        "brands": "ブランド"
+      },
+      "twoFactor": "2要素認証を使用",
+      "mcpRead": "読み取り可",
+      "mcpWrite": "読み取りと変更が可能",
+      "mcpEnded": {
+        "app": "アプリが終了しました",
+        "member_left": "ワークスペースを離れたため終了しました",
+        "reuse": "安全のため終了：サインインコードまたはトークンが2回使用されました"
+      },
+      "webhookEvents": "{count, plural, other {#件のイベント}}",
+      "webhookPaused": "一時停止中",
+      "anApp": "アプリ"
     },
     "logStream": {
       "title": "SIEM へのストリーミング",

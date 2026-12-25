@@ -25023,16 +25023,16 @@
     },
     "activityLog": {
       "title": "Journal d’activité",
-      "description": "Qui a modifié quoi dans votre espace de travail, et quand : l’équipe, les marques, les prompts et le CMS.",
+      "description": "Qui s’est connecté, qui a modifié quoi dans votre espace de travail, et quand.",
       "lockedTitle": "Le journal d’activité est inclus dans le forfait {plan}",
-      "lockedDescription": "Consultez chaque modification de votre équipe, de vos marques, de vos prompts et de votre CMS, filtrez par personne, type et date, et téléchargez-la en CSV. Les modifications sont déjà enregistrées.",
+      "lockedDescription": "Consultez chaque connexion et chaque modification dans votre espace de travail, filtrez par personne, type et date, et téléchargez le tout en CSV. Les modifications sont déjà enregistrées.",
       "contactSales": "Contacter l’équipe commerciale",
       "adminOnly": "Seuls les Administrateurs de votre espace de travail voient le journal d’activité.",
       "loadFailed": "Le journal d’activité n’a pas pu être chargé.",
       "exportFailed": "Le CSV n’a pas pu être créé. Réessayez.",
       "exportTruncated": "Le CSV contient les {count} modifications les plus récentes. Choisissez moins de jours pour le reste.",
       "downloadCsv": "Télécharger le CSV",
-      "empty": "Rien n’est encore enregistré. Les modifications de l’équipe, des marques, des prompts et du CMS apparaissent ici au fur et à mesure.",
+      "empty": "Rien n’est encore enregistré. Les connexions et les modifications apparaissent ici au fur et à mesure.",
       "noMatches": "Aucune modification ne correspond à ces filtres.",
       "formerMember": "Ancien membre",
       "aFormerMember": "un ancien membre",
@@ -25059,13 +25059,17 @@
         "cms": "CMS",
         "data": "Export de données",
         "stream": "Flux SIEM",
-        "security": "Sécurité"
+        "security": "Sécurité",
+        "sign_in": "Connexions au compte",
+        "api_key": "Clés API",
+        "connection": "MCP et webhooks"
       },
       "columns": {
         "when": "Quand",
         "person": "Personne",
-        "change": "Modification",
-        "brand": "Marque"
+        "change": "Activité",
+        "brand": "Marque",
+        "whenZone": "Quand ({zone})"
       },
       "actions": {
         "data": {
@@ -25132,6 +25136,24 @@
           "ip_rule_added": "A ajouté une adresse IP autorisée",
           "ip_rule_removed": "A retiré une adresse IP autorisée",
           "ip_refused": "A été refusé depuis un réseau hors de la liste d’adresses IP autorisées"
+        },
+        "sign_in": {
+          "signed_in": "S’est connecté",
+          "signed_in_sso": "S’est connecté avec le SSO",
+          "signed_in_password": "S’est connecté avec un mot de passe",
+          "signed_in_social": "S’est connecté avec Google ou GitHub",
+          "signed_in_link": "S’est connecté avec un lien reçu par e-mail"
+        },
+        "api_key": {
+          "created": "A créé une clé API",
+          "revoked": "A révoqué une clé API"
+        },
+        "connection": {
+          "mcp_connected": "A connecté {app} via MCP",
+          "mcp_disconnected": "A déconnecté {app} de MCP",
+          "webhook_added": "A configuré le webhook",
+          "webhook_changed": "A modifié le webhook",
+          "webhook_resent": "A renvoyé une livraison de webhook"
         }
       },
       "streamHttps": "Point de terminaison HTTPS",
@@ -25140,7 +25162,23 @@
         "dashboard": "Depuis le tableau de bord",
         "api": "Via la Public API",
         "mcp": "Via MCP"
-      }
+      },
+      "areaGroups": {
+        "access": "Sécurité et accès",
+        "data": "Données et connexions",
+        "brands": "Marques"
+      },
+      "twoFactor": "Avec l’authentification à deux facteurs",
+      "mcpRead": "Peut lire",
+      "mcpWrite": "Peut lire et modifier",
+      "mcpEnded": {
+        "app": "Terminée par l’application",
+        "member_left": "Terminée au départ de l’espace de travail",
+        "reuse": "Terminée par sécurité : un code de connexion ou un jeton a été utilisé deux fois"
+      },
+      "webhookEvents": "{count, plural, one {# événement} other {# événements}}",
+      "webhookPaused": "En pause",
+      "anApp": "une application"
     },
     "logStream": {
       "title": "Diffuser vers votre SIEM",

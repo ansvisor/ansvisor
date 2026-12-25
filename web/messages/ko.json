@@ -24994,16 +24994,16 @@
     },
     "activityLog": {
       "title": "활동 로그",
-      "description": "워크스페이스에서 누가 언제 무엇을 변경했는지: 팀, 브랜드, Prompt, CMS.",
+      "description": "워크스페이스에 누가 로그인했고, 누가 언제 무엇을 변경했는지 보여줍니다.",
       "lockedTitle": "활동 로그는 {plan} 플랜에 포함되어 있습니다",
-      "lockedDescription": "팀, 브랜드, Prompt, CMS의 모든 변경을 확인하고 사람, 유형, 날짜로 필터링한 뒤 CSV로 다운로드하세요. 변경 사항은 이미 기록되고 있습니다.",
+      "lockedDescription": "워크스페이스의 모든 로그인과 변경을 확인하고 사람, 유형, 날짜로 필터링한 뒤 CSV로 다운로드하세요. 변경 사항은 이미 기록되고 있습니다.",
       "contactSales": "영업팀에 문의",
       "adminOnly": "워크스페이스의 관리자만 활동 로그를 볼 수 있습니다.",
       "loadFailed": "활동 로그를 불러오지 못했습니다.",
       "exportFailed": "CSV를 만들지 못했습니다. 다시 시도하세요.",
       "exportTruncated": "CSV에는 최신 변경 {count}건이 담겨 있습니다. 나머지는 기간을 줄여 받으세요.",
       "downloadCsv": "CSV 다운로드",
-      "empty": "아직 기록이 없습니다. 팀, 브랜드, Prompt, CMS의 변경 사항이 생기면 여기에 표시됩니다.",
+      "empty": "아직 기록이 없습니다. 로그인과 변경 사항이 생기면 여기에 표시됩니다.",
       "noMatches": "이 필터와 일치하는 변경이 없습니다.",
       "formerMember": "이전 멤버",
       "aFormerMember": "이전 멤버",
@@ -25030,13 +25030,17 @@
         "cms": "CMS",
         "data": "데이터 내보내기",
         "stream": "SIEM 스트림",
-        "security": "보안"
+        "security": "보안",
+        "sign_in": "로그인",
+        "api_key": "API 키",
+        "connection": "MCP 및 웹훅"
       },
       "columns": {
         "when": "시간",
         "person": "사람",
-        "change": "변경",
-        "brand": "브랜드"
+        "change": "활동",
+        "brand": "브랜드",
+        "whenZone": "시간({zone})"
       },
       "actions": {
         "data": {
@@ -25103,6 +25107,24 @@
           "ip_rule_added": "허용 IP 주소를 추가했습니다",
           "ip_rule_removed": "허용 IP 주소를 제거했습니다",
           "ip_refused": "IP 허용 목록 밖의 네트워크에서 접근이 거부되었습니다"
+        },
+        "sign_in": {
+          "signed_in": "로그인했습니다",
+          "signed_in_sso": "SSO로 로그인했습니다",
+          "signed_in_password": "비밀번호로 로그인했습니다",
+          "signed_in_social": "Google 또는 GitHub로 로그인했습니다",
+          "signed_in_link": "이메일 링크로 로그인했습니다"
+        },
+        "api_key": {
+          "created": "API 키를 만들었습니다",
+          "revoked": "API 키를 취소했습니다"
+        },
+        "connection": {
+          "mcp_connected": "MCP로 {app}을(를) 연결했습니다",
+          "mcp_disconnected": "MCP에서 {app} 연결을 해제했습니다",
+          "webhook_added": "웹훅을 설정했습니다",
+          "webhook_changed": "웹훅을 변경했습니다",
+          "webhook_resent": "웹훅 전송을 다시 보냈습니다"
         }
       },
       "streamHttps": "HTTPS 엔드포인트",
@@ -25111,7 +25133,23 @@
         "dashboard": "대시보드에서",
         "api": "Public API를 통해",
         "mcp": "MCP를 통해"
-      }
+      },
+      "areaGroups": {
+        "access": "보안 및 액세스",
+        "data": "데이터 및 연결",
+        "brands": "브랜드"
+      },
+      "twoFactor": "2단계 인증 사용",
+      "mcpRead": "읽기 가능",
+      "mcpWrite": "읽기 및 변경 가능",
+      "mcpEnded": {
+        "app": "앱에서 종료함",
+        "member_left": "워크스페이스를 떠나면서 종료됨",
+        "reuse": "안전을 위해 종료됨: 로그인 코드 또는 토큰이 두 번 사용됨"
+      },
+      "webhookEvents": "{count, plural, other {이벤트 #개}}",
+      "webhookPaused": "일시 중지됨",
+      "anApp": "앱"
     },
     "logStream": {
       "title": "SIEM으로 스트리밍",

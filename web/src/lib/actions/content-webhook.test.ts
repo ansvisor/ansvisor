@@ -8,15 +8,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let upserts: unknown[];
 let session: { access_token: string } | null;
+let before: { id: string } | null;
+
+const logWebhookSaved = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/activity-log/connections', () => ({ logWebhookSaved }));
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
-    auth: { getSession: async () => ({ data: { session } }) },
+    auth: {
+      getUser: async () => ({ data: { user: { id: 'u1' } } }),
+      getSession: async () => ({ data: { session } }),
+    },
     from: () => {
       let value: Record<string, unknown> = {};
       const chain: Record<string, unknown> = {
         upsert: (v: Record<string, unknown>) => ((value = v), upserts.push(v), chain),
         select: () => chain,
+        eq: () => chain,
+        limit: () => chain,
+        maybeSingle: async () => ({ data: before, error: null }),
         single: async () => ({ data: { id: 'w1', ...value }, error: null }),
       };
       return chain;
@@ -30,6 +40,8 @@ const fetchMock = vi.fn();
 
 beforeEach(() => {
   upserts = [];
+  before = null;
+  logWebhookSaved.mockReset();
   session = { access_token: 'tok' };
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
@@ -68,6 +80,29 @@ describe('saveWebhookConfig', () => {
       events: ['change_alert.detected'],
     });
     expect(saved.events).toEqual(['change_alert.detected']);
+  });
+
+  it('logs the webhook set up, then changed, by the person', async () => {
+    const save = () =>
+      saveWebhookConfig('brand-1', {
+        webhookUrl: 'https://hooks.example/abc',
+        events: ['opportunity.sent'],
+        isActive: true,
+      });
+    await save();
+    before = { id: 'w1' };
+    await save();
+    expect(logWebhookSaved.mock.calls.map(([entry]) => entry)).toEqual(
+      [true, false].map((added) => ({
+        id: 'w1',
+        brandId: 'brand-1',
+        actorId: 'u1',
+        url: 'https://hooks.example/abc',
+        events: ['opportunity.sent'],
+        active: true,
+        added,
+      })),
+    );
   });
 
   it('needs one event it sends', async () => {
