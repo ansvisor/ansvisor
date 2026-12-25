@@ -1060,7 +1060,7 @@ describe('what to do first', () => {
     await act(async () => action('firstMovesPlan')!.click());
     const text = fill.mock.lastCall![0] as string;
     expect(text).toContain(
-      "On Competitors Peec AI is #2 with a Visibility score of 33.2/100; we're on 27.4, 5.8 behind.",
+      "On Competitors Peec AI is #2 with a Visibility score of 33.2; we're on 27.4, 5.8 pts behind.",
     );
     expect(text).toContain('On ChatGPT, answers name Peec AI in 40% of our prompts and us in 11%.');
     expect(text).toContain('Build me a plan to pass them');
