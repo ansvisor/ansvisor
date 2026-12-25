@@ -114,6 +114,7 @@ import {
   IntegrationReportContext,
   IntegrationStatusBadge,
   isConnectedReport,
+  reportForInstall,
   useReportIntegration,
   useReportIntegrationMeta,
   type IntegrationReport,
@@ -663,12 +664,13 @@ export function IntegrationsSection() {
   ];
 
   /** A card's state: the catalog's and the stores' from its reads, the rest as each panel reports. */
-  const reportOf = (item: LiveIntegration): IntegrationReport | null => {
+  const readReport = (item: LiveIntegration): IntegrationReport | null => {
     if (item.key === CATALOG_PART) return catalogReport;
     if (item.store) return storeReport(item.key);
     if (item.key === 'chatgpt-business-hub') return { state: 'manual' };
     return reports[item.key] ?? null;
   };
+  const reportOf = (item: LiveIntegration) => reportForInstall(readReport(item), isCloud);
 
   const builtIn = BUILT_IN.filter((item) => isCloud || !item.cloudOnly);
   // Merchant Center is in Coming soon on the demo brand, and on Ansvisor Cloud where the
@@ -764,8 +766,11 @@ export function IntegrationsSection() {
   }, [requested, liveKeys, stores.read, openPanel]);
 
   const shownItem = live.find((item) => item.key === shown) ?? null;
+  // On its way (cloud): a line in place of its panel, which would name the server's settings.
+  // A store's panel is the whole product catalog, so it stays.
+  const shownSoon = shownItem !== null && !shownItem.store && reportOf(shownItem)?.state === 'soon';
   /** Whether the drawer shows a part: the panel open is one of its keys. */
-  const showing = (...keys: string[]) => shown !== null && keys.includes(shown);
+  const showing = (...keys: string[]) => shown !== null && !shownSoon && keys.includes(shown);
   const storeKeys = live.filter((item) => item.store).map((item) => item.key);
 
   // What each filter shows.
@@ -940,6 +945,11 @@ export function IntegrationsSection() {
             className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
             data-slot="integration-panels"
           >
+            {shownItem && shownSoon && (
+              <p className="text-sm text-muted-foreground">
+                {tCards('soonHere', { name: shownItem.name })}
+              </p>
+            )}
             {shownItem?.store && (
               <p className="text-sm text-muted-foreground">
                 {tCards('storeHint', { store: shownItem.name })}

@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
  *   connected       connected and working (`label`: its own word, as "On")
  *   not_connected   nothing connected yet
  *   not_configured  this server has no credentials for it
+ *   soon            Ansvisor Cloud has no credentials for it yet: nothing the reader can fix
  *   attention       connected, but it needs someone ("Token refused", "Pick a channel")
  *   off             off for a reason it names ("Off for this brand")
  *   locked          the plan doesn't have it (`label`: the plan's name)
@@ -29,6 +30,7 @@ export type IntegrationStateKind =
   | 'connected'
   | 'not_connected'
   | 'not_configured'
+  | 'soon'
   | 'attention'
   | 'off'
   | 'locked'
@@ -91,6 +93,7 @@ const TONES: Record<IntegrationStateKind, IntegrationTone> = {
   connected: 'ok',
   not_connected: 'off',
   not_configured: 'warn',
+  soon: 'off',
   attention: 'warn',
   off: 'off',
   locked: 'off',
@@ -105,6 +108,7 @@ const ACTIONS: Record<IntegrationStateKind, IntegrationAction> = {
   connected: 'manage',
   not_connected: 'connect',
   not_configured: 'details',
+  soon: 'details',
   attention: 'manage',
   off: 'details',
   locked: 'details',
@@ -119,6 +123,17 @@ export function presentReport(report: IntegrationReport | null): {
 } {
   const state = report?.state ?? 'checking';
   return { tone: TONES[state], action: ACTIONS[state] };
+}
+
+/**
+ * A report as this install shows it. On Ansvisor Cloud nobody reading the page can set the
+ * server's credentials, so an integration without them is on its way there, not misconfigured.
+ */
+export function reportForInstall(
+  report: IntegrationReport | null,
+  isCloud: boolean,
+): IntegrationReport | null {
+  return isCloud && report?.state === 'not_configured' ? { state: 'soon' } : report;
 }
 
 /** Whether a card counts as connected (the Connected filter). */

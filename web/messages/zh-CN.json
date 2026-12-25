@@ -27399,6 +27399,7 @@
         "connected": "已关联",
         "not_connected": "未关联",
         "not_configured": "未配置",
+        "soon": "即将推出",
         "attention": "需注意",
         "off": "关闭",
         "locked": "不在您的方案中",
@@ -27424,6 +27425,7 @@
       "empty": "这里还没有内容。",
       "emptyConnected": "尚未关联任何集成。请在“全部”中选择一张卡片进行关联。",
       "storeHint": "请在下方“关联商店”中关联 {store}。其产品会加入该品牌的产品目录。",
+      "soonHere": "{name} 尚未开放。您很快就可以在这里连接。",
       "items": {
         "google-search-console": "您网站的真实搜索查询和展示次数。",
         "google-analytics": "来自 GA4 资源的会话和转化。",

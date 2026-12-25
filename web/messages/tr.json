@@ -27443,6 +27443,7 @@
         "connected": "Bağlı",
         "not_connected": "Bağlı değil",
         "not_configured": "Yapılandırılmadı",
+        "soon": "Yakında",
         "attention": "Dikkat gerekiyor",
         "off": "Kapalı",
         "locked": "Planınızda yok",
@@ -27468,6 +27469,7 @@
       "empty": "Henüz bir şey yok.",
       "emptyConnected": "Henüz bağlı bir şey yok. Bağlamak için Tümü altından bir kart seçin.",
       "storeHint": "{store} mağazanızı aşağıdaki Mağaza bağla bölümünden bağlayın. Ürünleri markanın ürün kataloğuna katılır.",
+      "soonHere": "{name} henüz açık değil. Yakında buradan bağlayabileceksiniz.",
       "items": {
         "google-search-console": "Sitenizin gerçek arama sorguları ve gösterimleri.",
         "google-analytics": "GA4 mülkünüzden oturumlar ve dönüşümler.",

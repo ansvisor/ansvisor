@@ -27445,6 +27445,7 @@
         "connected": "Połączono",
         "not_connected": "Niepołączono",
         "not_configured": "Nieskonfigurowano",
+        "soon": "Wkrótce",
         "attention": "Wymaga uwagi",
         "off": "Wył.",
         "locked": "Poza Twoim planem",
@@ -27470,6 +27471,7 @@
       "empty": "Na razie nic tu nie ma.",
       "emptyConnected": "Nic jeszcze nie jest połączone. Wybierz kartę w zakładce Wszystkie, aby ją połączyć.",
       "storeHint": "Połącz {store} w sekcji Połącz sklep poniżej. Jego produkty trafią do katalogu produktów marki.",
+      "soonHere": "Integracja {name} nie jest jeszcze dostępna. Wkrótce połączysz ją tutaj.",
       "items": {
         "google-search-console": "Prawdziwe zapytania i wyświetlenia Twojej witryny.",
         "google-analytics": "Sesje i konwersje z Twojej usługi GA4.",

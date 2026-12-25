@@ -322,9 +322,9 @@ describe('IntegrationsSection cards', () => {
       badge: 'Connected',
     });
     expect(stateOf('google-analytics')).toEqual({
-      state: 'not_configured',
-      badge: 'Not configured',
-      meta: 'on this server',
+      state: 'soon',
+      badge: 'Coming soon',
+      meta: null,
     });
     expect(stateOf('merchant-center')).toMatchObject({
       state: 'not_connected',
@@ -337,13 +337,13 @@ describe('IntegrationsSection cards', () => {
       meta: 'Site: Acme · Blog Posts',
     });
     expect(tile('webflow')!.textContent).toContain('Manage');
-    expect(stateOf('slack')).toMatchObject({ state: 'not_configured', meta: 'on this server' });
+    expect(stateOf('slack')).toMatchObject({ state: 'soon', meta: null });
     expect(stateOf('indexnow')).toMatchObject({ badge: 'Off for this brand', meta: 'Webflow' });
     expect(stateOf('hubspot')).toMatchObject({ state: 'attention', badge: 'Reconnect' });
     // Coloured by state, with a dark-theme pair.
     const ok = tile('webflow')!.querySelector('[data-slot="integration-status"]')!;
     expect(ok.className).toContain('dark:text-emerald-400');
-    const warn = tile('slack')!.querySelector('[data-slot="integration-status"]')!;
+    const warn = tile('hubspot')!.querySelector('[data-slot="integration-status"]')!;
     expect(warn.className).toContain('dark:text-amber-400');
     // Connected: Search Console and Webflow.
     expect(filter('connected').textContent).toBe('Connected2');
@@ -475,6 +475,7 @@ describe('IntegrationsSection drawer', () => {
   });
 
   it("shows Search Console's own panel: its Connect, set-up line and Google per brand", async () => {
+    plan.isCloud = false;
     statuses['google-search-console'] = 'not_configured';
     await render();
     await act(async () => tile('google-search-console')!.click());
@@ -652,15 +653,31 @@ describe('IntegrationsSection panels, as before', () => {
     expect(panel('google-search-console')!.querySelector('[data-slot="skeleton"]')).not.toBeNull();
   });
 
+  it('says Coming soon on the cloud, with no server settings, until it has credentials', async () => {
+    statuses['notion'] = 'not_configured';
+    await render();
+    await act(async () => tile('notion')!.click());
+    expect(stateOf('notion')).toEqual({ state: 'soon', badge: 'Coming soon', meta: null });
+    expect(tile('notion')!.textContent).not.toContain('on this server');
+    expect(panel('notion')!.hidden).toBe(true);
+    expect(drawer()!.textContent).toContain("Notion isn't open yet.");
+  });
+
   it('shows the Sheets setup hint on a server without credentials', async () => {
+    plan.isCloud = false;
     statuses['google-sheets'] = 'not_configured';
     await render();
     await act(async () => tile('google-sheets')!.click());
-    expect(stateOf('google-sheets').state).toBe('not_configured');
+    expect(stateOf('google-sheets')).toEqual({
+      state: 'not_configured',
+      badge: 'Not configured',
+      meta: 'on this server',
+    });
     expect(panel('google-sheets')!.textContent).toContain('COMPOSIO_SHEETS_AUTH_CONFIG_ID');
   });
 
   it('shows the Google Docs setup hint on a server without credentials (#2173)', async () => {
+    plan.isCloud = false;
     statuses['google-docs'] = 'not_configured';
     await render();
     await act(async () => tile('google-docs')!.click());
@@ -670,6 +687,7 @@ describe('IntegrationsSection panels, as before', () => {
   });
 
   it('shows the Notion setup hint on a server without credentials (#2174)', async () => {
+    plan.isCloud = false;
     statuses['notion'] = 'not_configured';
     await render();
     await act(async () => tile('notion')!.click());

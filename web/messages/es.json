@@ -27449,6 +27449,7 @@
         "connected": "Conectada",
         "not_connected": "No conectada",
         "not_configured": "Sin configurar",
+        "soon": "Próximamente",
         "attention": "Requiere atención",
         "off": "Desactivada",
         "locked": "No está en su plan",
@@ -27474,6 +27475,7 @@
       "empty": "Aún no hay nada aquí.",
       "emptyConnected": "Aún no hay nada conectado. Elija una tarjeta en Todas para conectarla.",
       "storeHint": "Conecte {store} en Conectar una tienda, más abajo. Sus productos pasan al catálogo de productos de la marca.",
+      "soonHere": "{name} aún no está disponible. Pronto podrás conectarlo aquí.",
       "items": {
         "google-search-console": "Consultas de búsqueda e impresiones reales de su sitio.",
         "google-analytics": "Sesiones y conversiones de su propiedad de GA4.",

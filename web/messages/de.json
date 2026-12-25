@@ -27455,6 +27455,7 @@
         "connected": "Verbunden",
         "not_connected": "Nicht verbunden",
         "not_configured": "Nicht konfiguriert",
+        "soon": "Demnächst verfügbar",
         "attention": "Handlungsbedarf",
         "off": "Aus",
         "locked": "Nicht in Ihrem Tarif",
@@ -27480,6 +27481,7 @@
       "empty": "Noch nichts hier.",
       "emptyConnected": "Noch nichts verbunden. Wählen Sie unter „Alle“ eine Karte zum Verbinden.",
       "storeHint": "Verbinden Sie {store} unten unter „Shop verbinden“. Die Produkte kommen in den Produktkatalog der Marke.",
+      "soonHere": "{name} ist noch nicht verfügbar. Du kannst es bald hier verbinden.",
       "items": {
         "google-search-console": "Echte Suchanfragen und Impressionen für Ihre Website.",
         "google-analytics": "Sitzungen und Conversions aus Ihrer GA4-Property.",
