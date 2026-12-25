@@ -22981,6 +22981,49 @@
         }
       }
     },
+    "feedCountries": {
+      "title": "Ürünlerin satıldığı ülkeler",
+      "aboutLabel": "Ürün ülkeleri hakkında",
+      "about": "Feed'inizdeki target_countries sütunundan okunur. Ülkeyi para biriminden, dilden ya da alan adından tahmin etmeyiz. Hazırlık puanınızı değiştirmez.",
+      "countriesLabel": "Feed'inizdeki ülkeler",
+      "moreCountries": "{count, plural, one {# ülke daha} other {# ülke daha}}",
+      "capped": "Kataloğunuzun {count, plural, one {ilk # ürünü} other {ilk # ürünü}} kontrol edildi.",
+      "lead": {
+        "none": "Ülke bilgisi için henüz bir feed okunmadı.",
+        "allMissing": "Feed'inizdeki {count, plural, one {# üründe} other {# ürünün hiçbirinde}} ülke bilgisi yok.",
+        "ok": "{count, plural, one {# ürününüzde} other {# ürünün hepsinde}} ülke bilgisi doğru.",
+        "some": "{total, plural, one {# ürün} other {# ürün}} içinden {ok} üründe ülke bilgisi doğru, {left} ürüne bakmanız gerekiyor."
+      },
+      "usOnly": "OpenAI'ın standart feed yüklemesi şu an yalnız ABD'yi hedefliyor. Diğer ülkeler için önce OpenAI'dan onay almanız gerekiyor.",
+      "examples": "Örnekler",
+      "more": "ve {count, plural, one {# ürün daha} other {# ürün daha}}",
+      "products": "{count, plural, one {# ürün} other {# ürün}}",
+      "missing": {
+        "title": "Ülkesi yok · {count, plural, one {# ürün} other {# ürün}}",
+        "fix": "Feed'inizde bu ürünlere <field></field> ekleyin, örneğin <example></example>. OpenAI bu alanı zorunlu tutuyor.",
+        "none": "ülke yok"
+      },
+      "invalid": {
+        "title": "Ülke kodu geçersiz · {count, plural, one {# ürün} other {# ürün}}",
+        "fix": "İki büyük harfli ülke kodunu yazın. Bilebildiğimizde doğrusu yanındadır.",
+        "unknown": "bir ülke kodu değil",
+        "more": "ve {count, plural, one {# kod daha} other {# kod daha}}"
+      },
+      "mismatched": {
+        "title": "Para birimi ülkeyle eşleşmiyor · {count, plural, one {# ürün} other {# ürün}}",
+        "fix": "Hata olmayabilir, kontrol edin: bazı mağazalar başka para birimiyle satar."
+      },
+      "unread": {
+        "title": "Henüz kontrol edilmedi · {count, plural, one {# ürün} other {# ürün}}",
+        "detail": "Feed bir sonraki okunuşunda kontrol edilir; bu her gün olur. Dosya yüklediyseniz kontrol için yeniden yükleyin."
+      },
+      "notGiven": {
+        "title": "Kontrol edilmedi · {count, plural, one {# ürün} other {# ürün}}",
+        "detail": "Bu ürünler bir mağazadan ya da Google Merchant Center'dan geliyor; ülkeleri bize bildirmiyorlar. OpenAI'a bir feed gönderiyorsanız kontrol için onu bağlayın."
+      },
+      "update": "Güncelle",
+      "connect": "Bağla"
+    },
     "plan": {
       "types": {
         "optimize_page": "Sayfayı optimize et",
@@ -30427,6 +30470,58 @@
       "startAction": "Aksiyonlarınızı başlatmak için üye olun",
       "completeAction": "Aksiyonlarınızı tamamlamak için üye olun",
       "assignAction": "Aksiyonları ekibinize atamak için üye olun"
+    }
+  },
+  "publicTools": {
+    "ctaTitle": "Yapay zeka yanıtları markanızı nasıl anlatıyor?",
+    "ctaText": "ChatGPT, Gemini ve Google AI yanıtlarını Ansvisor ile takip edin.",
+    "seeDemo": "Demoyu gör"
+  },
+  "robotsTool": {
+    "title": "Yapay zeka botları için robots.txt oluşturucu",
+    "metaDescription": "Sitenizi hangi yapay zeka botlarının okuyabileceğini seçin, diğer kurallarınızı koruyun ve hazır robots.txt dosyasını kopyalayın. Ücretsiz, hesapsız, tarayıcınızda.",
+    "subtitle": "Sitenizi hangi yapay zeka botlarının okuyabileceğini seçin, hazır dosyayı kopyalayın. Hesap gerekmez.",
+    "private": "Yapıştırdığınız metin tarayıcınızdan çıkmaz.",
+    "bots": {
+      "title": "Hangi bot ne yapar?",
+      "bot": "Bot",
+      "company": "Şirket",
+      "does": "Ne yapar",
+      "follows": "robots.txt'ye uyar mı?",
+      "followsAnswer": {
+        "yes": "Evet",
+        "notAlways": "Her zaman değil",
+        "usuallyNot": "Genellikle hayır"
+      },
+      "what": {
+        "oai-searchbot": "ChatGPT'nin arama yanıtları için sayfa bulur.",
+        "claude-searchbot": "Claude'un arama yanıtları için sayfa bulur.",
+        "perplexitybot": "Perplexity yanıtlarında gösterilecek ve bağlantı verilecek sayfaları bulur.",
+        "duckassistbot": "DuckDuckGo'nun kaynak gösteren yapay zeka yanıtları için sayfa okur.",
+        "mistralai-index": "Mistral'ın asistanındaki arama için sayfa bulur.",
+        "chatgpt-user": "ChatGPT'deki bir soru gerektirdiğinde sayfayı açar.",
+        "claude-user": "Claude'daki bir soru gerektirdiğinde sayfayı açar.",
+        "perplexity-user": "Perplexity'deki bir soru gerektirdiğinde sayfayı açar.",
+        "mistralai-user": "Mistral'ın asistanındaki bir soru gerektirdiğinde sayfayı açar.",
+        "gptbot": "OpenAI'ın modellerini eğitmek için sayfa toplar.",
+        "claudebot": "Anthropic'in modellerini eğitmek için sayfa toplar.",
+        "google-extended": "Bot değildir: sayfalarınızın Gemini için kullanılıp kullanılamayacağını Google'a söyler. Google Arama'yı etkilemez."
+      }
+    },
+    "know": {
+      "title": "Bilmekte fayda var",
+      "place": {
+        "title": "Dosya nereye konur?",
+        "text": "Sitenizin en üst dizinine: example.com/robots.txt. Her alt alan adının kendi dosyası olur."
+      },
+      "firewall": {
+        "title": "Güvenlik duvarının kendi kuralları var",
+        "text": "robots.txt izin verse bile CDN'iniz veya güvenlik duvarınız botu geri çevirebilir."
+      },
+      "promise": {
+        "title": "İzin vermek garanti değildir",
+        "text": "İzin verilen bot sayfalarınızı okuyabilir. Yanıtta kullanıp kullanmamak yapay zekaya kalır."
+      }
     }
   }
 }

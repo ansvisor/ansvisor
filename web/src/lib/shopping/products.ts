@@ -29,6 +29,14 @@ export interface CatalogProductRow {
    * several (listedColors): each should be its own item (#1280).
    */
   colorsInOneItem?: string[];
+  /** The catalog source it comes from (catalogSourceKey). */
+  source?: string;
+  /**
+   * Where its items are sold and in which currency, each pair once
+   * (catalog-countries.ts): `countries` as the feed writes them, null when
+   * it names none or wasn't read for them.
+   */
+  offers?: { countries: string[] | null; currency: string | null; price: number | null }[];
 }
 
 /** One of the brand's cards on a shelf, matched to a catalog product. */

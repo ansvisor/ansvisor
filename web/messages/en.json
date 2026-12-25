@@ -22583,6 +22583,49 @@
         }
       }
     },
+    "feedCountries": {
+      "title": "Countries your products are sold in",
+      "aboutLabel": "About product countries",
+      "about": "Read from the target_countries column of your feed. We never guess a country from a currency, a language or a domain. This doesn't change your readiness score.",
+      "countriesLabel": "Countries in your feed",
+      "moreCountries": "{count, plural, one {# more country} other {# more countries}}",
+      "capped": "Checked on {count, plural, one {the first # product} other {the first # products}} of your catalog.",
+      "lead": {
+        "none": "No feed has been read for countries yet.",
+        "allMissing": "Your feed names no country on any of its {count, plural, one {# product} other {# products}}.",
+        "ok": "The countries are right on {count, plural, one {your # product} other {all # products}}.",
+        "some": "The countries are right on {ok} of {total, plural, one {# product} other {# products}}. {left} need a look."
+      },
+      "usOnly": "OpenAI's standard feed upload targets only the US for now. For other countries, you need OpenAI's approval first.",
+      "examples": "Examples",
+      "more": "and {count, plural, one {# more product} other {# more products}}",
+      "products": "{count, plural, one {# product} other {# products}}",
+      "missing": {
+        "title": "No country · {count, plural, one {# product} other {# products}}",
+        "fix": "Add <field></field> to these products in your feed, for example <example></example>. OpenAI requires it.",
+        "none": "no country"
+      },
+      "invalid": {
+        "title": "Wrong country code · {count, plural, one {# product} other {# products}}",
+        "fix": "Write the country's code in two capital letters. The right one is beside it when we can tell.",
+        "unknown": "isn't a country code",
+        "more": "and {count, plural, one {# more code} other {# more codes}}"
+      },
+      "mismatched": {
+        "title": "Currency doesn't match the country · {count, plural, one {# product} other {# products}}",
+        "fix": "This may be fine, so check it: some stores sell in another currency."
+      },
+      "unread": {
+        "title": "Not checked yet · {count, plural, one {# product} other {# products}}",
+        "detail": "A feed is checked the next time it's read, which happens every day. Upload a file again to have it checked."
+      },
+      "notGiven": {
+        "title": "Not checked · {count, plural, one {# product} other {# products}}",
+        "detail": "These come from a store or Google Merchant Center, which don't tell us the countries. If you send OpenAI a feed, connect it to have it checked."
+      },
+      "update": "Update",
+      "connect": "Connect"
+    },
     "plan": {
       "types": {
         "optimize_page": "Optimize page",
@@ -30003,6 +30046,58 @@
       "startAction": "Sign up to start your actions",
       "completeAction": "Sign up to complete your actions",
       "assignAction": "Sign up to assign actions to your team"
+    }
+  },
+  "publicTools": {
+    "ctaTitle": "See how AI answers talk about your brand",
+    "ctaText": "Track ChatGPT, Gemini and Google AI answers with Ansvisor.",
+    "seeDemo": "See the demo"
+  },
+  "robotsTool": {
+    "title": "robots.txt builder for AI bots",
+    "metaDescription": "Choose which AI bots may read your site, keep your other rules and copy the finished robots.txt. Free, no account needed, and it runs in your browser.",
+    "subtitle": "Choose which AI bots may read your site, then copy the finished file. No account needed.",
+    "private": "What you paste stays in your browser.",
+    "bots": {
+      "title": "What each bot does",
+      "bot": "Bot",
+      "company": "Company",
+      "does": "What it does",
+      "follows": "Follows robots.txt?",
+      "followsAnswer": {
+        "yes": "Yes",
+        "notAlways": "Not always",
+        "usuallyNot": "Usually not"
+      },
+      "what": {
+        "oai-searchbot": "Finds pages for ChatGPT's search answers.",
+        "claude-searchbot": "Finds pages for Claude's search answers.",
+        "perplexitybot": "Finds pages to show and link in Perplexity's answers.",
+        "duckassistbot": "Reads pages for DuckDuckGo's AI answers, which name their sources.",
+        "mistralai-index": "Finds pages for search in Mistral's assistant.",
+        "chatgpt-user": "Opens a page when a question in ChatGPT needs it.",
+        "claude-user": "Opens a page when a question in Claude needs it.",
+        "perplexity-user": "Opens a page when a question in Perplexity needs it.",
+        "mistralai-user": "Opens a page when a question in Mistral's assistant needs it.",
+        "gptbot": "Collects pages to train OpenAI's models.",
+        "claudebot": "Collects pages to train Anthropic's models.",
+        "google-extended": "Not a crawler: tells Google whether your pages may be used for Gemini. It doesn't change Google Search."
+      }
+    },
+    "know": {
+      "title": "Good to know",
+      "place": {
+        "title": "Where the file goes",
+        "text": "At the top of your site: example.com/robots.txt. Each subdomain needs its own."
+      },
+      "firewall": {
+        "title": "Your firewall has its own rules",
+        "text": "A CDN or firewall can turn a bot away even when robots.txt lets it in."
+      },
+      "promise": {
+        "title": "Allowed is not promised",
+        "text": "Letting a bot in means it may read your pages. Whether an AI answer uses them is up to the AI."
+      }
     }
   }
 }

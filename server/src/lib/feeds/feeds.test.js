@@ -9,7 +9,7 @@ import {
   parseFeed,
   parseGoogleFeedXml,
 } from './index.js';
-import { parseMoney } from './item.js';
+import { parseCountries, parseMoney } from './item.js';
 
 const fixture = (name) => readFileSync(new URL(`./__fixtures__/${name}`, import.meta.url), 'utf8');
 
@@ -232,5 +232,57 @@ describe('detectFormat and parseFeed', () => {
     expect(parseFeed(fixture('store-export.csv'), 'csv').format).toBe('csv');
     expect(() => parseFeed('   ')).toThrow('The file is empty.');
     expect(() => parseFeed(fixture('store-export.csv'), 'google_xml')).toThrow(FeedFormatError);
+  });
+});
+
+describe('the countries a feed says its products are sold in (#3856)', () => {
+  it('reads a JSON list, a plain list and one code, as written', () => {
+    expect(parseCountries('["US","CA"]')).toEqual(['US', 'CA']);
+    expect(parseCountries('US, CA;MX|us')).toEqual(['US', 'CA', 'MX', 'us']);
+    expect(parseCountries('[US, UK]')).toEqual(['US', 'UK']);
+    expect(parseCountries('["US",]')).toEqual(['US']);
+    expect(parseCountries(['US', 'CA', 'US'])).toEqual(['US', 'CA']);
+    expect(parseCountries('')).toEqual([]);
+    expect(parseCountries('[]')).toEqual([]);
+    expect(parseCountries(undefined)).toEqual([]);
+    expect(parseCountries('x'.repeat(500))[0]).toHaveLength(60);
+  });
+
+  const HEADER = 'id,title,link,price,availability';
+  const ROW = 'B-1,Boot,https://shop.example/b,79.00 USD,in stock';
+
+  it('reads them in every format: CSV, TSV, a Meta catalog and Google XML', () => {
+    const csv = parseFeed(`${HEADER},target_countries\n${ROW},"[""US"",""CA""]"`);
+    expect(csv).toMatchObject({ format: 'csv', countriesRead: true });
+    expect(csv.items[0].targetCountries).toEqual(['US', 'CA']);
+    const tsv = parseFeed(`${HEADER},Target Countries\n${ROW},UK`.replaceAll(',', '\t'));
+    expect(tsv.items[0].targetCountries).toEqual(['UK']);
+    const meta = parseFeed(`${HEADER},fb_product_category,target_countries\n${ROW},,us`);
+    expect(meta).toMatchObject({ format: 'meta_csv', countriesRead: true });
+    expect(meta.items[0].targetCountries).toEqual(['us']);
+    const xml = parseFeed(
+      `<rss xmlns:g="http://base.google.com/ns/1.0" version="2.0"><channel><item><g:id>B-1</g:id><title>Boot</title><link>https://shop.example/b</link><g:price>79.00 USD</g:price><g:availability>in stock</g:availability><g:target_countries>US</g:target_countries><g:target_countries>CA</g:target_countries></item></channel></rss>`,
+    );
+    expect(xml).toMatchObject({ format: 'google_xml', countriesRead: true });
+    expect(xml.items[0].targetCountries).toEqual(['US', 'CA']);
+  });
+
+  it('imports a feed with no country as before', () => {
+    const { items, errors } = parseFeed(`${HEADER}\n${ROW}`);
+    expect(errors).toEqual([]);
+    expect(items[0]).not.toHaveProperty('targetCountries');
+  });
+
+  it("reads OpenAI's own field names, and no other file's differently", () => {
+    const openAi = parseFeed(
+      'item_id,group_id,title,url,image_url,price,availability,target_countries\nB-1,G-1,Boot,https://shop.example/b,https://shop.example/b.jpg,79.00 USD,in_stock,US',
+    );
+    expect(openAi.items[0]).toMatchObject({
+      id: 'B-1',
+      itemGroupId: 'G-1',
+      targetCountries: ['US'],
+    });
+    const other = parseFeed(`item_id,group_id,${HEADER}\nX,Y,${ROW}`);
+    expect(other.items[0]).toMatchObject({ id: 'B-1', itemGroupId: null });
   });
 });

@@ -22983,6 +22983,49 @@
         }
       }
     },
+    "feedCountries": {
+      "title": "Kraje, w których sprzedawane są Twoje produkty",
+      "aboutLabel": "Informacje o krajach produktów",
+      "about": "Odczytane z kolumny target_countries w Twoim pliku. Nigdy nie zgadujemy kraju na podstawie waluty, języka ani domeny. Nie zmienia to wyniku gotowości.",
+      "countriesLabel": "Kraje w Twoim pliku",
+      "moreCountries": "{count, plural, one {jeszcze # kraj} few {jeszcze # kraje} many {jeszcze # krajów} other {jeszcze # kraju}}",
+      "capped": "Sprawdzona część katalogu: {count, plural, one {pierwszy # produkt} few {pierwsze # produkty} many {pierwszych # produktów} other {pierwsze # produktu}}.",
+      "lead": {
+        "none": "Żaden plik produktowy nie został jeszcze sprawdzony pod kątem krajów.",
+        "allMissing": "Twój plik nie podaje kraju dla żadnego produktu. Sprawdzono: {count, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}.",
+        "ok": "Kraje są poprawne we wszystkich produktach. Sprawdzono: {count, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}.",
+        "some": "Produkty z poprawnymi krajami: {ok} z {total, plural, one {#} few {#} many {#} other {#}}. Do sprawdzenia: {left}."
+      },
+      "usOnly": "Standardowe przesyłanie plików do OpenAI obejmuje na razie tylko USA. W przypadku innych krajów najpierw potrzebujesz zgody OpenAI.",
+      "examples": "Przykłady",
+      "more": "i {count, plural, one {jeszcze # produkt} few {jeszcze # produkty} many {jeszcze # produktów} other {jeszcze # produktu}}",
+      "products": "{count, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}",
+      "missing": {
+        "title": "Brak kraju · {count, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}",
+        "fix": "Dodaj <field></field> do tych produktów w pliku, na przykład <example></example>. OpenAI wymaga tego pola.",
+        "none": "brak kraju"
+      },
+      "invalid": {
+        "title": "Błędny kod kraju · {count, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}",
+        "fix": "Wpisz kod kraju dwiema wielkimi literami. Poprawny kod jest obok, jeśli możemy go ustalić.",
+        "unknown": "to nie jest kod kraju",
+        "more": "i {count, plural, one {jeszcze # kod} few {jeszcze # kody} many {jeszcze # kodów} other {jeszcze # kodu}}"
+      },
+      "mismatched": {
+        "title": "Waluta nie pasuje do kraju · {count, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}",
+        "fix": "To może być w porządku, ale sprawdź: niektóre sklepy sprzedają w innej walucie."
+      },
+      "unread": {
+        "title": "Jeszcze nie sprawdzono · {count, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}",
+        "detail": "Plik zostanie sprawdzony przy następnym odczycie, który odbywa się codziennie. Aby sprawdzić przesłany plik, prześlij go ponownie."
+      },
+      "notGiven": {
+        "title": "Nie sprawdzono · {count, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}",
+        "detail": "Pochodzą ze sklepu lub z Google Merchant Center, które nie podają nam krajów. Jeśli wysyłasz plik do OpenAI, połącz go, aby go sprawdzić."
+      },
+      "update": "Aktualizuj",
+      "connect": "Połącz"
+    },
     "plan": {
       "types": {
         "optimize_page": "Optymalizuj stronę",
@@ -30429,6 +30472,58 @@
       "startAction": "Zarejestruj się, aby rozpocząć swoje działania",
       "completeAction": "Zarejestruj się, aby ukończyć swoje działania",
       "assignAction": "Zarejestruj się, aby przypisywać działania zespołowi"
+    }
+  },
+  "publicTools": {
+    "ctaTitle": "Zobacz, jak odpowiedzi AI mówią o Twojej marce",
+    "ctaText": "Śledź odpowiedzi ChatGPT, Gemini i Google AI z Ansvisor.",
+    "seeDemo": "Zobacz demo"
+  },
+  "robotsTool": {
+    "title": "Generator robots.txt dla botów AI",
+    "metaDescription": "Wybierz, które boty AI mogą czytać Twoją witrynę, zachowaj pozostałe reguły i skopiuj gotowy robots.txt. Za darmo, bez konta, w przeglądarce.",
+    "subtitle": "Wybierz, które boty AI mogą czytać Twoją witrynę, i skopiuj gotowy plik. Bez zakładania konta.",
+    "private": "To, co wklejasz, zostaje w Twojej przeglądarce.",
+    "bots": {
+      "title": "Co robi każdy bot",
+      "bot": "Bot",
+      "company": "Firma",
+      "does": "Co robi",
+      "follows": "Przestrzega robots.txt?",
+      "followsAnswer": {
+        "yes": "Tak",
+        "notAlways": "Nie zawsze",
+        "usuallyNot": "Zwykle nie"
+      },
+      "what": {
+        "oai-searchbot": "Znajduje strony do odpowiedzi wyszukiwania w ChatGPT.",
+        "claude-searchbot": "Znajduje strony do odpowiedzi wyszukiwania w Claude.",
+        "perplexitybot": "Znajduje strony do pokazania i podlinkowania w odpowiedziach Perplexity.",
+        "duckassistbot": "Czyta strony na potrzeby odpowiedzi AI DuckDuckGo, które podają źródła.",
+        "mistralai-index": "Znajduje strony dla wyszukiwania w asystencie Mistral.",
+        "chatgpt-user": "Otwiera stronę, gdy wymaga tego pytanie w ChatGPT.",
+        "claude-user": "Otwiera stronę, gdy wymaga tego pytanie w Claude.",
+        "perplexity-user": "Otwiera stronę, gdy wymaga tego pytanie w Perplexity.",
+        "mistralai-user": "Otwiera stronę, gdy wymaga tego pytanie w asystencie Mistral.",
+        "gptbot": "Zbiera strony do trenowania modeli OpenAI.",
+        "claudebot": "Zbiera strony do trenowania modeli Anthropic.",
+        "google-extended": "To nie robot: mówi Google, czy Twoich stron można używać w Gemini. Nie zmienia nic w wyszukiwarce Google."
+      }
+    },
+    "know": {
+      "title": "Warto wiedzieć",
+      "place": {
+        "title": "Gdzie umieścić plik",
+        "text": "W katalogu głównym witryny: example.com/robots.txt. Każda subdomena potrzebuje własnego."
+      },
+      "firewall": {
+        "title": "Zapora ma własne reguły",
+        "text": "CDN lub zapora może odrzucić bota, nawet gdy robots.txt go wpuszcza."
+      },
+      "promise": {
+        "title": "Zgoda to nie gwarancja",
+        "text": "Wpuszczony bot może czytać Twoje strony. O tym, czy odpowiedź AI ich użyje, decyduje AI."
+      }
     }
   }
 }

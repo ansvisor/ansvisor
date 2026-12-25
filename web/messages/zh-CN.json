@@ -22937,6 +22937,49 @@
         }
       }
     },
+    "feedCountries": {
+      "title": "产品的销售国家/地区",
+      "aboutLabel": "关于产品的国家/地区",
+      "about": "读取自 Feed 的 target_countries 列。我们绝不会根据货币、语言或域名猜测国家/地区。这不会改变您的就绪度得分。",
+      "countriesLabel": "Feed 中的国家/地区",
+      "moreCountries": "{count, plural, other {另外 # 个国家/地区}}",
+      "capped": "已检查目录中的{count, plural, other {前 # 个产品}}。",
+      "lead": {
+        "none": "尚未读取任何 Feed 来检查国家/地区。",
+        "allMissing": "您的 Feed 中{count, plural, other {# 个产品}}都没有注明国家/地区。",
+        "ok": "{count, plural, other {# 个产品}}的国家/地区全部正确。",
+        "some": "{total, plural, other {# 个产品}}中有 {ok} 个的国家/地区正确，{left} 个需要查看。"
+      },
+      "usOnly": "OpenAI 的标准 Feed 上传目前仅面向美国。对于其他国家/地区，您需要先获得 OpenAI 的批准。",
+      "examples": "示例",
+      "more": "{count, plural, other {另外 # 个产品}}",
+      "products": "{count, plural, other {# 个产品}}",
+      "missing": {
+        "title": "缺少国家/地区 · {count, plural, other {# 个产品}}",
+        "fix": "请在 Feed 中为这些产品添加 <field></field>，例如 <example></example>。这是 OpenAI 的必填字段。",
+        "none": "无国家/地区"
+      },
+      "invalid": {
+        "title": "国家/地区代码错误 · {count, plural, other {# 个产品}}",
+        "fix": "请使用两个大写字母的国家/地区代码。能够确定时，旁边会显示正确的代码。",
+        "unknown": "不是国家/地区代码",
+        "more": "{count, plural, other {另外 # 个代码}}"
+      },
+      "mismatched": {
+        "title": "货币与国家/地区不符 · {count, plural, other {# 个产品}}",
+        "fix": "这可能没有问题，但请核对：有些商店会使用其他货币销售。"
+      },
+      "unread": {
+        "title": "尚未检查 · {count, plural, other {# 个产品}}",
+        "detail": "Feed 会在下次读取时检查，每天都会读取。对于文件，请重新上传以进行检查。"
+      },
+      "notGiven": {
+        "title": "未检查 · {count, plural, other {# 个产品}}",
+        "detail": "这些产品来自商店或 Google Merchant Center，它们不会告诉我们国家/地区。如果您向 OpenAI 发送 Feed，请连接它以进行检查。"
+      },
+      "update": "更新",
+      "connect": "连接"
+    },
     "plan": {
       "types": {
         "optimize_page": "优化页面",
@@ -30383,6 +30426,58 @@
       "startAction": "注册即可开始您的行动",
       "completeAction": "注册即可完成您的行动",
       "assignAction": "注册即可将行动指派给您的团队"
+    }
+  },
+  "publicTools": {
+    "ctaTitle": "看看 AI 回答如何谈论你的品牌",
+    "ctaText": "用 Ansvisor 跟踪 ChatGPT、Gemini 和 Google AI 的回答。",
+    "seeDemo": "查看演示"
+  },
+  "robotsTool": {
+    "title": "面向 AI 机器人的 robots.txt 生成器",
+    "metaDescription": "选择哪些 AI 机器人可以读取你的网站，保留其他规则，并复制生成好的 robots.txt。免费，无需账户，在浏览器中运行。",
+    "subtitle": "选择哪些 AI 机器人可以读取你的网站，然后复制生成好的文件。无需账户。",
+    "private": "你粘贴的内容只留在你的浏览器中。",
+    "bots": {
+      "title": "每个机器人的作用",
+      "bot": "机器人",
+      "company": "公司",
+      "does": "作用",
+      "follows": "遵守 robots.txt？",
+      "followsAnswer": {
+        "yes": "是",
+        "notAlways": "不一定",
+        "usuallyNot": "通常不遵守"
+      },
+      "what": {
+        "oai-searchbot": "为 ChatGPT 的搜索回答查找页面。",
+        "claude-searchbot": "为 Claude 的搜索回答查找页面。",
+        "perplexitybot": "查找可在 Perplexity 回答中展示并链接的页面。",
+        "duckassistbot": "为 DuckDuckGo 的 AI 回答读取页面，这些回答会注明来源。",
+        "mistralai-index": "为 Mistral 助手的搜索查找页面。",
+        "chatgpt-user": "当 ChatGPT 中的提问需要时打开页面。",
+        "claude-user": "当 Claude 中的提问需要时打开页面。",
+        "perplexity-user": "当 Perplexity 中的提问需要时打开页面。",
+        "mistralai-user": "当 Mistral 助手中的提问需要时打开页面。",
+        "gptbot": "收集页面以训练 OpenAI 的模型。",
+        "claudebot": "收集页面以训练 Anthropic 的模型。",
+        "google-extended": "不是爬虫：告诉 Google 你的页面能否用于 Gemini。不影响 Google 搜索。"
+      }
+    },
+    "know": {
+      "title": "须知",
+      "place": {
+        "title": "文件放在哪里",
+        "text": "放在网站根目录：example.com/robots.txt。每个子域名都需要自己的文件。"
+      },
+      "firewall": {
+        "title": "防火墙有自己的规则",
+        "text": "即使 robots.txt 允许，CDN 或防火墙也可能拒绝机器人。"
+      },
+      "promise": {
+        "title": "允许不等于保证",
+        "text": "允许后，机器人可以读取你的页面。AI 回答是否使用这些页面，由 AI 决定。"
+      }
     }
   }
 }
