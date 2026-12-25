@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import posthog from 'posthog-js';
 import { REPLAY_OPTIONS, scrubEvent } from '@/lib/analytics-privacy';
 import { isAutomatedBrowser } from '@/lib/automated-browser';
+import { isPublicDemoPath } from '@/lib/public-demo/path';
 
 /**
  * Initialise PostHog once on mount when the env key is configured.
@@ -26,12 +28,16 @@ import { isAutomatedBrowser } from '@/lib/automated-browser';
  *  - A browser a program drives (a crawler, a headless browser, an
  *    automation tool: lib/automated-browser.ts) starts no PostHog at all,
  *    so its page views, replays and heatmaps never reach the funnels.
+ *  - The public demo (/demo, #3839) starts no PostHog: it starts on the next
+ *    page, sign-up say. For someone who comes back to the demo from there,
+ *    scrubEvent drops what the demo page would send.
  */
 export function PostHogProvider() {
   const initialised = useRef(false);
+  const onPublicDemo = isPublicDemoPath(usePathname());
 
   useEffect(() => {
-    if (initialised.current) return;
+    if (initialised.current || onPublicDemo) return;
     const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
     if (!key) return;
     if (isAutomatedBrowser()) return;
@@ -54,7 +60,7 @@ export function PostHogProvider() {
     });
 
     initialised.current = true;
-  }, []);
+  }, [onPublicDemo]);
 
   return null;
 }
