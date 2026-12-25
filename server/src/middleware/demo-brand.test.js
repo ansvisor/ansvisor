@@ -640,6 +640,8 @@ describe('coverage of the write routes', () => {
       'internal-warehouse-exports.js',
       // The free report card's form on www.ansvisor.com: no sign-in and no brand (00472).
       'public-report-card.js',
+      // The Shopify app's admin extensions (Shopify's session token): reads only, no write.
+      'shopify-admin.js',
       // The Shopify app's callback (Shopify's signature): it keeps a store for the brand a
       // state names, made only by POST /api/catalog/shopify/start, which refuses a demo brand.
       'shopify.js',

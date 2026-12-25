@@ -1,15 +1,15 @@
 ---
 title: Connect a Shopify store
 route: /dashboard/settings/integrations
-keywords: [Shopify, product catalog, myshopify, Shopify app, product FAQ, structured data, theme app embed]
-synonyms: [import Shopify products, sync Shopify catalog, Shopify product schema, Shopify FAQ block]
+keywords: [Shopify, product catalog, myshopify, Shopify app, product FAQ, structured data, theme app embed, AI shopping readiness, Shopify Flow]
+synonyms: [import Shopify products, sync Shopify catalog, Shopify product schema, Shopify FAQ block, product readiness score, dropped from AI shopping cards]
 plan: all
 updated: 2026-12-25
 last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.5.0
 approved: false
-sources: [server/src/connectors/shopify/index.js, server/src/lib/shopify/connect.js, server/src/lib/shopify/faq.js, integrations/shopify-app/extensions/ansvisor-theme/blocks/product-faq.liquid]
+sources: [server/src/connectors/shopify/index.js, server/src/lib/shopify/connect.js, server/src/lib/shopify/faq.js, integrations/shopify-app/extensions/ansvisor-theme/blocks/product-faq.liquid, server/src/lib/shopify/readiness.js, server/src/lib/shopify/flow.js]
 ---
 
 Connect a Shopify store to bring its active products, variants, images and collections into a brand’s product catalog. The Shopify card shows only once the Shopify app is open to your workspace; until then it’s under **Coming soon**.
@@ -33,6 +33,18 @@ The Ansvisor app adds structured data that AI assistants and search engines read
 ## Show a product FAQ
 
 On the store's row in **Settings › Integrations**, choose **Product FAQ**. Choose **Draft** on a product: Ansvisor writes questions and answers from its details, on your AI budget. Edit them, then **Approve** the ones to show. Only approved answers reach your store; **Unpublish** takes one off. In the theme editor, add the **Ansvisor product FAQ** block to your product template. Removing the block or the app removes the FAQ.
+
+## See AI shopping readiness in Shopify
+
+Open a product in your Shopify admin to see its **AI shopping readiness** block, scored out of 100. It uses data Ansvisor already has. Each missing point shows what it costs and how to fix it: a barcode, a photo, stock, a price, a description that says what the product is in its first 40 words, a collection, the vendor, the product page’s structured data, and whether tracked AI answers showed it on a shopping card in the last 30 days.
+
+Some checks need data first. Structured data needs a Site Audit of the product page, and shopping cards need Shopping mode and shopping questions. Until then, they’re listed under **Not checked yet** and left out of the score. **Open in Ansvisor** opens the product in Product Visibility. The block needs Product Visibility in your plan.
+
+## Act on drops with Shopify Flow
+
+In Shopify Flow, start a workflow with the trigger **Product dropped from AI shopping cards**. It runs once when a product that was on an AI shopping card in the last 7 days is missing from the latest answers to every question it appeared on. Ansvisor checks every hour.
+
+The trigger gives the product, so the workflow can tag it, alert your team or create a task. It also gives the product’s title, when it was last seen, the AI platforms and a link to the product in Ansvisor. If the product comes back and drops again, the trigger runs again.
 
 ## Refresh or reconnect
 

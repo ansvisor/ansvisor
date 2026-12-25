@@ -37,6 +37,7 @@ import {
 import routes from './routes/index.js';
 import trafficRoutes from './routes/traffic.js';
 import publicReportCardRoutes from './routes/public-report-card.js';
+import shopifyAdminRoutes from './routes/shopify-admin.js';
 import botIngestRoutes from './routes/bot-ingest.js';
 import anakinCallbackRoutes from './routes/anakin-callback.js';
 import cloroCallbackRoutes from './routes/cloro-callback.js';
@@ -100,6 +101,7 @@ import { sweepAiImageOptions } from './lib/ai-image-options-sweep.js';
 import { sweepIdleDemoBrands } from './lib/demo/idle-sweep.js';
 import { sweepPitchProjects } from './lib/pitch-sweep.js';
 import { sweepCatalogSources, sweepRequestedSources } from './lib/catalog/sources.js';
+import { sweepFlowDrops } from './lib/shopify/flow.js';
 import { sweepShoppingCardMatches } from './lib/catalog/card-match.js';
 import { sweepFramerPublished } from './lib/cms/framer-status.js';
 import { sweepWebflowPublished } from './lib/cms/webflow-status.js';
@@ -207,6 +209,11 @@ app.use('/', trafficRoutes);
 // Public like /track: its own CORS (REPORT_CARD_ORIGINS), limiter and 16 KB
 // body, before the dashboard's CORS and the 50 MB parsers below.
 app.use('/public/report-card', publicReportCardRoutes);
+
+// --- The Shopify app's admin extensions (routes/shopify-admin.js, #3812) ---
+// Shopify's admin calls with its session token from its own origin: its own
+// CORS, before the dashboard's, which would refuse that origin.
+app.use('/shopify/admin', shopifyAdminRoutes);
 
 app.use(bodyParser.json({ limit: '50mb' }));
 app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
@@ -1235,6 +1242,14 @@ server.listen(PORT, async () => {
   cron.schedule('*/5 * * * *', () => {
     sweepRequestedSources().catch((err) =>
       logger.error({ err: { name: err?.name } }, '[catalog] requested reads crashed'),
+    );
+  });
+  // Shopify Flow's "Product dropped from AI shopping cards" (#3812): hourly,
+  // each connected store's products that left every AI shopping shelf they
+  // were on in the last 7 days, each drop sent once (lib/shopify/flow.js).
+  cron.schedule('50 * * * *', () => {
+    sweepFlowDrops().catch((err) =>
+      logger.error({ err: { name: err?.name } }, '[shopify] flow drops crashed'),
     );
   });
   // Stream to your SIEM (00681, #3488, Enterprise): every minute, the new
