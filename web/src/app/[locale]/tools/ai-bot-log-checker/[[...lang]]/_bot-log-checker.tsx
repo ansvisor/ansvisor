@@ -52,7 +52,11 @@ const Code = ({ children }: { children: ReactNode }) => (
 );
 const code = (words: ReactNode) => <Code>{words}</Code>;
 const PageName = ({ page, className }: { page: string; className?: string }) => (
-  <bdi dir="ltr" title={page} className={cn('block w-fit max-w-full truncate font-mono text-xs', className)}>
+  <bdi
+    dir="ltr"
+    title={page}
+    className={cn('block w-fit max-w-full truncate font-mono text-xs', className)}
+  >
     {page}
   </bdi>
 );
