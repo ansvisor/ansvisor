@@ -222,9 +222,9 @@ describe('AgentImpactCard: with results', () => {
     ]);
     expect(rowTexts('agent-impact-detail')).toEqual([
       'Early direction: up · Day 14, due Nov 11',
-      '+6.4 pts · High · Day 30, due Nov 13',
-      '+0.8 pts · Medium · Day 30, due Nov 8',
-      '+3.9 pts · Medium · Day 30, due Nov 6',
+      '+6.4 · High · Day 30, due Nov 13',
+      '+0.8 · Medium · Day 30, due Nov 8',
+      '+3.9 · Medium · Day 30, due Nov 6',
       undefined,
     ]);
     expect(rowTexts('agent-impact-reason')).toEqual([
@@ -247,7 +247,7 @@ describe('AgentImpactCard: with results', () => {
       "3 drafts from this agent aren't live yet. Drafts aren't measured until they go live.",
     );
     expect(text('[data-slot="agent-impact-method"] span')).toBe(
-      'Baseline: 14 days before ship · Control: untouched similar prompts · Min. change: 3 pts · Correlation, not causation',
+      'Baseline: 14 days before ship · Control: untouched similar prompts · Min. change: 3 · Correlation, not causation',
     );
     const reports = one('[data-action="agent.openReports"]');
     expect(reports?.getAttribute('href')).toBe('/dashboard/reports/impact');
