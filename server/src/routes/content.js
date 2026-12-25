@@ -19,6 +19,7 @@ import supabaseAdmin from '../config/supabase.js';
 import { selectInChunks } from '../lib/chunked-in.js';
 import { isRedirect, postJson } from '../lib/safe-post.js';
 import { webhookTestLimiter } from '../middleware/rate-limiter.js';
+import { recordActivity } from '../lib/activity-log.js';
 import { deliverWebhook } from '../lib/webhook-deliveries.js';
 import {
   MANAGER_ROLES,
@@ -1529,6 +1530,15 @@ router.post('/webhook-deliveries/:deliveryId/resend', webhookTestLimiter, async 
       body: delivery.payload,
       redeliveryOf: delivery.redelivery_of ?? delivery.id,
       requestedBy: req.user.id,
+    });
+    // Written beside the answer: it never holds it up, and never throws.
+    void recordActivity({
+      orgId: delivery.organization_id,
+      brandId: delivery.brand_id,
+      actorId: req.user.id,
+      action: 'connection.webhook_resent',
+      target: { type: 'webhook', id: config.id },
+      details: { event: delivery.event },
     });
 
     if (error) {

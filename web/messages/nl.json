@@ -25028,16 +25028,16 @@
     },
     "activityLog": {
       "title": "Activiteitenlog",
-      "description": "Wie wat in je workspace heeft gewijzigd, en wanneer: het team, merken, prompts en het CMS.",
+      "description": "Wie heeft ingelogd, wie wat in je workspace heeft gewijzigd, en wanneer.",
       "lockedTitle": "Het activiteitenlog hoort bij het {plan}-abonnement",
-      "lockedDescription": "Zie elke wijziging aan je team, merken, prompts en CMS, filter op persoon, type en datum en download het als CSV. Wijzigingen worden al vastgelegd.",
+      "lockedDescription": "Zie elke login en wijziging in je workspace, filter op persoon, type en datum en download alles als CSV. Wijzigingen worden al vastgelegd.",
       "contactSales": "Neem contact op met sales",
       "adminOnly": "Alleen Beheerders van je workspace kunnen het activiteitenlog zien.",
       "loadFailed": "Het activiteitenlog kon niet worden geladen.",
       "exportFailed": "De CSV kon niet worden gemaakt. Probeer het opnieuw.",
       "exportTruncated": "De CSV bevat de nieuwste {count} wijzigingen. Kies minder dagen voor de rest.",
       "downloadCsv": "CSV downloaden",
-      "empty": "Nog niets vastgelegd. Wijzigingen aan het team, merken, prompts en het CMS verschijnen hier zodra ze gebeuren.",
+      "empty": "Nog niets vastgelegd. Logins en wijzigingen verschijnen hier zodra ze gebeuren.",
       "noMatches": "Geen wijzigingen die bij deze filters passen.",
       "formerMember": "Voormalig lid",
       "aFormerMember": "een voormalig lid",
@@ -25064,13 +25064,17 @@
         "cms": "CMS",
         "data": "Gegevensexport",
         "stream": "SIEM-stream",
-        "security": "Beveiliging"
+        "security": "Beveiliging",
+        "sign_in": "Logins",
+        "api_key": "API-sleutels",
+        "connection": "MCP en webhooks"
       },
       "columns": {
         "when": "Wanneer",
         "person": "Persoon",
-        "change": "Wijziging",
-        "brand": "Merk"
+        "change": "Activiteit",
+        "brand": "Merk",
+        "whenZone": "Wanneer ({zone})"
       },
       "actions": {
         "data": {
@@ -25137,6 +25141,24 @@
           "ip_rule_added": "Heeft een toegestaan IP-adres toegevoegd",
           "ip_rule_removed": "Heeft een toegestaan IP-adres verwijderd",
           "ip_refused": "Is geweigerd vanaf een netwerk buiten de IP-toegestaan-lijst"
+        },
+        "sign_in": {
+          "signed_in": "Heeft ingelogd",
+          "signed_in_sso": "Heeft ingelogd met SSO",
+          "signed_in_password": "Heeft ingelogd met een wachtwoord",
+          "signed_in_social": "Heeft ingelogd met Google of GitHub",
+          "signed_in_link": "Heeft ingelogd via een e-maillink"
+        },
+        "api_key": {
+          "created": "Heeft een API-sleutel gemaakt",
+          "revoked": "Heeft een API-sleutel ingetrokken"
+        },
+        "connection": {
+          "mcp_connected": "Heeft {app} via MCP gekoppeld",
+          "mcp_disconnected": "Heeft {app} van MCP ontkoppeld",
+          "webhook_added": "Heeft de webhook ingesteld",
+          "webhook_changed": "Heeft de webhook gewijzigd",
+          "webhook_resent": "Heeft een webhooklevering opnieuw verstuurd"
         }
       },
       "streamHttps": "HTTPS-endpoint",
@@ -25145,7 +25167,23 @@
         "dashboard": "Vanuit het dashboard",
         "api": "Via de Public API",
         "mcp": "Via MCP"
-      }
+      },
+      "areaGroups": {
+        "access": "Beveiliging en toegang",
+        "data": "Gegevens en koppelingen",
+        "brands": "Merken en instellingen"
+      },
+      "twoFactor": "Met tweestapsverificatie",
+      "mcpRead": "Mag lezen",
+      "mcpWrite": "Mag lezen en wijzigen",
+      "mcpEnded": {
+        "app": "Beëindigd door de app",
+        "member_left": "Beëindigd bij het verlaten van de workspace",
+        "reuse": "Beëindigd voor de veiligheid: een inlogcode of token is twee keer gebruikt"
+      },
+      "webhookEvents": "{count, plural, one {# gebeurtenis} other {# gebeurtenissen}}",
+      "webhookPaused": "Gepauzeerd",
+      "anApp": "een app"
     },
     "logStream": {
       "title": "Stream naar je SIEM",

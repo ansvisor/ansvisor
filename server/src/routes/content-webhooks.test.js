@@ -16,6 +16,7 @@ const postJson = vi.fn();
 const assertOpportunityAccess = vi.fn();
 const assertBrandAccess = vi.fn();
 const rpc = vi.fn();
+const recordActivity = vi.fn();
 let rows = {};
 let updates = [];
 
@@ -56,6 +57,7 @@ async function startApp() {
     ...(await importOriginal()),
     postJson: (...args) => postJson(...args),
   }));
+  vi.doMock('../lib/activity-log.js', () => ({ recordActivity }));
   // As the other content route tests: the jobs and workers aren't loaded.
   vi.doMock('../lib/plan-guard.js', () => ({
     PlanLimitError: class PlanLimitError extends Error {},
@@ -438,6 +440,19 @@ describe('POST /api/content/webhook-deliveries/:id/resend', () => {
         p_event: 'daily_pulse.created',
         p_redelivery_of: DELIVERY_ID,
         p_requested_by: 'u1',
+      }),
+    );
+  });
+
+  it('is in the workspace’s activity log, by the person, without the address or the body', async () => {
+    await post(`/webhook-deliveries/${DELIVERY_ID}/resend`);
+    expect(recordActivity).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        orgId: 'org-1',
+        brandId: BRAND_ID,
+        actorId: 'u1',
+        action: 'connection.webhook_resent',
+        details: { event: 'daily_pulse.created' },
       }),
     );
   });

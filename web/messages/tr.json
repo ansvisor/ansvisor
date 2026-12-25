@@ -25020,16 +25020,16 @@
     },
     "activityLog": {
       "title": "Etkinlik kaydı",
-      "description": "Çalışma alanınızda kimin neyi ne zaman değiştirdiği: ekip, markalar, Prompt’lar ve CMS.",
+      "description": "Çalışma alanınızda kimin giriş yaptığı, kimin neyi değiştirdiği ve ne zaman.",
       "lockedTitle": "Etkinlik kaydı {plan} planı ile birlikte gelir",
-      "lockedDescription": "Ekibinizdeki, markalarınızdaki, Prompt’larınızdaki ve CMS’inizdeki her değişikliği görün; kişiye, türe ve tarihe göre süzün, CSV olarak indirin. Değişiklikler şimdiden kaydediliyor.",
+      "lockedDescription": "Çalışma alanınızdaki her girişi ve değişikliği görün; kişiye, türe ve tarihe göre süzün, CSV olarak indirin. Değişiklikler şimdiden kaydediliyor.",
       "contactSales": "Satış ekibiyle görüşün",
       "adminOnly": "Etkinlik kaydını yalnızca çalışma alanınızın Admin’leri görebilir.",
       "loadFailed": "Etkinlik kaydı yüklenemedi.",
       "exportFailed": "CSV oluşturulamadı. Tekrar deneyin.",
       "exportTruncated": "CSV en yeni {count} değişikliği içeriyor. Geri kalanı için daha az gün seçin.",
       "downloadCsv": "CSV indir",
-      "empty": "Henüz kayıt yok. Ekip, markalar, Prompt’lar ve CMS’teki değişiklikler oldukça burada görünür.",
+      "empty": "Henüz kayıt yok. Girişler ve değişiklikler oldukça burada görünür.",
       "noMatches": "Bu filtrelere uyan değişiklik yok.",
       "formerMember": "Eski üye",
       "aFormerMember": "eski bir üye",
@@ -25056,13 +25056,17 @@
         "cms": "CMS",
         "data": "Veri dışa aktarma",
         "stream": "SIEM aktarımı",
-        "security": "Güvenlik"
+        "security": "Güvenlik",
+        "sign_in": "Girişler",
+        "api_key": "API anahtarları",
+        "connection": "MCP ve webhook’lar"
       },
       "columns": {
         "when": "Ne zaman",
         "person": "Kişi",
-        "change": "Değişiklik",
-        "brand": "Marka"
+        "change": "Etkinlik",
+        "brand": "Marka",
+        "whenZone": "Ne zaman ({zone})"
       },
       "actions": {
         "data": {
@@ -25129,6 +25133,24 @@
           "ip_rule_added": "İzin verilen bir IP adresi ekledi",
           "ip_rule_removed": "İzin verilen bir IP adresini kaldırdı",
           "ip_refused": "IP izin listesi dışındaki bir ağdan reddedildi"
+        },
+        "sign_in": {
+          "signed_in": "Giriş yaptı",
+          "signed_in_sso": "SSO ile giriş yaptı",
+          "signed_in_password": "Şifreyle giriş yaptı",
+          "signed_in_social": "Google veya GitHub ile giriş yaptı",
+          "signed_in_link": "E-posta bağlantısıyla giriş yaptı"
+        },
+        "api_key": {
+          "created": "Bir API anahtarı oluşturdu",
+          "revoked": "Bir API anahtarını iptal etti"
+        },
+        "connection": {
+          "mcp_connected": "MCP ile bir uygulama bağladı: {app}",
+          "mcp_disconnected": "MCP bağlantısını kesti: {app}",
+          "webhook_added": "Webhook’u kurdu",
+          "webhook_changed": "Webhook’u değiştirdi",
+          "webhook_resent": "Bir webhook gönderimini tekrarladı"
         }
       },
       "streamHttps": "HTTPS uç noktası",
@@ -25137,7 +25159,23 @@
         "dashboard": "Panelden",
         "api": "Public API üzerinden",
         "mcp": "MCP üzerinden"
-      }
+      },
+      "areaGroups": {
+        "access": "Güvenlik ve erişim",
+        "data": "Veri ve bağlantılar",
+        "brands": "Marka ve ayarlar"
+      },
+      "twoFactor": "İki adımlı doğrulamayla",
+      "mcpRead": "Okuma izni",
+      "mcpWrite": "Okuma ve değişiklik izni",
+      "mcpEnded": {
+        "app": "Uygulama sonlandırdı",
+        "member_left": "Çalışma alanından ayrılınca sona erdi",
+        "reuse": "Güvenlik için sonlandırıldı: bir giriş kodu veya token iki kez kullanıldı"
+      },
+      "webhookEvents": "{count, plural, one {# olay} other {# olay}}",
+      "webhookPaused": "Duraklatıldı",
+      "anApp": "bir uygulama"
     },
     "logStream": {
       "title": "SIEM’inize aktarın",

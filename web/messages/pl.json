@@ -25022,16 +25022,16 @@
     },
     "activityLog": {
       "title": "Dziennik aktywności",
-      "description": "Kto i kiedy zmienił co w Twoim obszarze roboczym: zespół, marki, prompty i CMS.",
+      "description": "Kto się zalogował, kto co zmienił w Twoim obszarze roboczym i kiedy.",
       "lockedTitle": "Dziennik aktywności jest dostępny w planie {plan}",
-      "lockedDescription": "Zobacz każdą zmianę w zespole, markach, promptach i CMS, filtruj według osoby, typu i daty oraz pobierz jako CSV. Zmiany są już zapisywane.",
+      "lockedDescription": "Zobacz każde logowanie i każdą zmianę w obszarze roboczym, filtruj według osoby, typu i daty oraz pobierz jako CSV. Zmiany są już zapisywane.",
       "contactSales": "Skontaktuj się z działem sprzedaży",
       "adminOnly": "Dziennik aktywności widzą tylko Administratorzy Twojego obszaru roboczego.",
       "loadFailed": "Nie udało się wczytać dziennika aktywności.",
       "exportFailed": "Nie udało się utworzyć pliku CSV. Spróbuj ponownie.",
       "exportTruncated": "CSV zawiera {count} najnowszych zmian. Wybierz mniej dni, aby pobrać resztę.",
       "downloadCsv": "Pobierz CSV",
-      "empty": "Na razie nic nie zapisano. Zmiany w zespole, markach, promptach i CMS pojawią się tutaj na bieżąco.",
+      "empty": "Na razie nic nie zapisano. Logowania i zmiany pojawią się tutaj na bieżąco.",
       "noMatches": "Żadne zmiany nie pasują do tych filtrów.",
       "formerMember": "Były członek",
       "aFormerMember": "byłego członka",
@@ -25058,13 +25058,17 @@
         "cms": "CMS",
         "data": "Eksport danych",
         "stream": "Strumień SIEM",
-        "security": "Bezpieczeństwo"
+        "security": "Bezpieczeństwo",
+        "sign_in": "Logowania",
+        "api_key": "Klucze API",
+        "connection": "MCP i webhooki"
       },
       "columns": {
         "when": "Kiedy",
         "person": "Osoba",
-        "change": "Zmiana",
-        "brand": "Marka"
+        "change": "Aktywność",
+        "brand": "Marka",
+        "whenZone": "Kiedy ({zone})"
       },
       "actions": {
         "data": {
@@ -25131,6 +25135,24 @@
           "ip_rule_added": "Dodano dozwolony adres IP",
           "ip_rule_removed": "Usunięto dozwolony adres IP",
           "ip_refused": "Odrzucono dostęp z sieci spoza listy dozwolonych adresów IP"
+        },
+        "sign_in": {
+          "signed_in": "Zalogowano się",
+          "signed_in_sso": "Zalogowano się przez SSO",
+          "signed_in_password": "Zalogowano się hasłem",
+          "signed_in_social": "Zalogowano się przez Google lub GitHub",
+          "signed_in_link": "Zalogowano się linkiem z e-maila"
+        },
+        "api_key": {
+          "created": "Utworzono klucz API",
+          "revoked": "Unieważniono klucz API"
+        },
+        "connection": {
+          "mcp_connected": "Połączono {app} przez MCP",
+          "mcp_disconnected": "Odłączono {app} od MCP",
+          "webhook_added": "Skonfigurowano webhook",
+          "webhook_changed": "Zmieniono webhook",
+          "webhook_resent": "Ponownie wysłano dostawę webhooka"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25139,7 +25161,23 @@
         "dashboard": "Z panelu",
         "api": "Przez Public API",
         "mcp": "Przez MCP"
-      }
+      },
+      "areaGroups": {
+        "access": "Bezpieczeństwo i dostęp",
+        "data": "Dane i połączenia",
+        "brands": "Marki i ustawienia"
+      },
+      "twoFactor": "Z uwierzytelnianiem dwuskładnikowym",
+      "mcpRead": "Może odczytywać",
+      "mcpWrite": "Może odczytywać i zmieniać",
+      "mcpEnded": {
+        "app": "Zakończone przez aplikację",
+        "member_left": "Zakończone po opuszczeniu obszaru roboczego",
+        "reuse": "Zakończone dla bezpieczeństwa: kod logowania lub token użyto dwa razy"
+      },
+      "webhookEvents": "{count, plural, one {# zdarzenie} few {# zdarzenia} many {# zdarzeń} other {# zdarzenia}}",
+      "webhookPaused": "Wstrzymany",
+      "anApp": "aplikacja"
     },
     "logStream": {
       "title": "Strumień do Twojego SIEM",

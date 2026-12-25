@@ -272,3 +272,11 @@ describe('the page’s plan (owner, 2026-12-10)', () => {
     }
   });
 });
+
+describe('the filter by type', () => {
+  it('lists every area once', async () => {
+    const { ACTIVITY_AREA_GROUPS } = await import('./actions');
+    const listed = Object.values(ACTIVITY_AREA_GROUPS).flat();
+    expect([...listed].sort()).toEqual(Object.keys(ACTIVITY_AREAS).sort());
+  });
+});

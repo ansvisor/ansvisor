@@ -4,8 +4,8 @@ route: /dashboard/settings/activity-log
 keywords: [siem, splunk, datadog, elastic, log stream, audit log export, security logs]
 synonyms: [send audit log to splunk, datadog logs, elasticsearch, security monitoring, http event collector, forward activity log]
 plan: enterprise
-updated: 2026-12-23
-last_checked: 2026-12-23
+updated: 2026-12-26
+last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.5.0
 approved: false
@@ -26,7 +26,7 @@ Click **Send test event** to check it, then **Save and start**. The token is kep
 
 ## What is sent, and when
 
-Every minute, new changes go out together in one request: the activity log (team, roles, brands, prompts, CMS, data exports) and, if you tick it, SCIM sync (people and groups your identity provider added, changed or turned off). The stream starts when you save it; earlier changes stay in the log and its CSV.
+Every minute, new changes go out together in one request: the activity log (sign-ins, team, roles, API keys, MCP and webhooks, brands, prompts, CMS, data exports) and, if you tick it, SCIM sync (people and groups your identity provider added, changed or turned off). The stream starts when you save it; earlier changes stay in the log and its CSV.
 
 Each event holds only what the log keeps: ids, the change, roles, counts and titles. Never a name, an e-mail address or a token. Sending never slows down or blocks the change itself.
 

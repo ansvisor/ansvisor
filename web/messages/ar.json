@@ -25013,16 +25013,16 @@
     },
     "activityLog": {
       "title": "سجل النشاط",
-      "description": "من غيّر ماذا في مساحة العمل ومتى: الفريق والعلامات التجارية وPrompts ونظام إدارة المحتوى.",
+      "description": "من سجّل الدخول ومن غيّر ماذا في مساحة العمل ومتى.",
       "lockedTitle": "يتوفر سجل النشاط مع خطة {plan}",
-      "lockedDescription": "اطّلع على كل تغيير في فريقك وعلاماتك التجارية وPrompts ونظام إدارة المحتوى، وصفِّه حسب الشخص والنوع والتاريخ، ونزّله بصيغة CSV. التغييرات تُسجَّل بالفعل.",
+      "lockedDescription": "اطّلع على كل تسجيل دخول وتغيير في مساحة العمل، وصفِّه حسب الشخص والنوع والتاريخ، ونزّله بصيغة CSV. التغييرات تُسجَّل بالفعل.",
       "contactSales": "تواصل مع المبيعات",
       "adminOnly": "لا يرى سجل النشاط إلا المسؤولون في مساحة العمل.",
       "loadFailed": "تعذّر تحميل سجل النشاط.",
       "exportFailed": "تعذّر إنشاء ملف CSV. حاول مرة أخرى.",
       "exportTruncated": "يضم ملف CSV أحدث {count} تغيير. اختر أيامًا أقل للحصول على الباقي.",
       "downloadCsv": "تنزيل CSV",
-      "empty": "لا شيء مسجّل بعد. تظهر هنا التغييرات على الفريق والعلامات التجارية وPrompts ونظام إدارة المحتوى فور حدوثها.",
+      "empty": "لا شيء مسجّل بعد. تظهر هنا عمليات تسجيل الدخول والتغييرات فور حدوثها.",
       "noMatches": "لا توجد تغييرات تطابق عوامل التصفية هذه.",
       "formerMember": "عضو سابق",
       "aFormerMember": "عضو سابق",
@@ -25049,13 +25049,17 @@
         "cms": "CMS",
         "data": "تصدير البيانات",
         "stream": "بث SIEM",
-        "security": "الأمان"
+        "security": "الأمان",
+        "sign_in": "تسجيلات الدخول",
+        "api_key": "مفاتيح API",
+        "connection": "MCP وWebhooks"
       },
       "columns": {
         "when": "الوقت",
         "person": "الشخص",
-        "change": "التغيير",
-        "brand": "العلامة التجارية"
+        "change": "النشاط",
+        "brand": "العلامة التجارية",
+        "whenZone": "الوقت ({zone})"
       },
       "actions": {
         "data": {
@@ -25122,6 +25126,24 @@
           "ip_rule_added": "أضاف عنوان IP مسموحًا به",
           "ip_rule_removed": "أزال عنوان IP مسموحًا به",
           "ip_refused": "رُفض من شبكة خارج قائمة IP المسموح بها"
+        },
+        "sign_in": {
+          "signed_in": "سجّل الدخول",
+          "signed_in_sso": "سجّل الدخول عبر SSO",
+          "signed_in_password": "سجّل الدخول بكلمة مرور",
+          "signed_in_social": "سجّل الدخول عبر Google أو GitHub",
+          "signed_in_link": "سجّل الدخول عبر رابط بريد إلكتروني"
+        },
+        "api_key": {
+          "created": "أنشأ مفتاح API",
+          "revoked": "ألغى مفتاح API"
+        },
+        "connection": {
+          "mcp_connected": "ربط {app} عبر MCP",
+          "mcp_disconnected": "فصل {app} عن MCP",
+          "webhook_added": "أعدّ الـ webhook",
+          "webhook_changed": "غيّر الـ webhook",
+          "webhook_resent": "أعاد إرسال تسليم webhook"
         }
       },
       "streamHttps": "نقطة HTTPS",
@@ -25130,7 +25152,23 @@
         "dashboard": "من لوحة التحكم",
         "api": "عبر Public API",
         "mcp": "عبر MCP"
-      }
+      },
+      "areaGroups": {
+        "access": "الأمان والوصول",
+        "data": "البيانات والاتصالات",
+        "brands": "العلامات التجارية والإعدادات"
+      },
+      "twoFactor": "بالمصادقة الثنائية",
+      "mcpRead": "يمكنه القراءة",
+      "mcpWrite": "يمكنه القراءة وإجراء التغييرات",
+      "mcpEnded": {
+        "app": "أنهاه التطبيق",
+        "member_left": "انتهى عند مغادرة مساحة العمل",
+        "reuse": "أُنهي حفاظًا على الأمان: استُخدم رمز دخول أو رمز مميز مرتين"
+      },
+      "webhookEvents": "{count, plural, one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}",
+      "webhookPaused": "متوقف مؤقتًا",
+      "anApp": "تطبيق"
     },
     "logStream": {
       "title": "البث إلى SIEM الخاص بك",

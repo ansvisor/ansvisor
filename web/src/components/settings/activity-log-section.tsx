@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Crown, Download, Loader2 } from 'lucide-react';
@@ -14,7 +14,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
@@ -27,7 +30,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { CONTACT_SALES_URL, PLANS } from '@/config/plans';
-import { formatDateTime, formatNumber } from '@/lib/format';
+import { formatDate, formatNumber, formatTimeSeconds, timeZoneOffsetLabel } from '@/lib/format';
 import { toCsv } from '@/lib/csv';
 import { saveBlob } from '@/lib/download';
 import {
@@ -37,7 +40,11 @@ import {
   type ActivityLogFilters,
   type ActivityLogRead,
 } from '@/lib/actions/activity-log';
-import { ACTIVITY_AREAS, type ActivityArea } from '@/lib/activity-log/actions';
+import {
+  ACTIVITY_AREA_GROUPS,
+  type ActivityArea,
+  type ActivityAreaGroup,
+} from '@/lib/activity-log/actions';
 import { useActivityDescription, type ActivityDescription } from './activity-log-description';
 import { LogStreamCard } from './log-stream-card';
 
@@ -77,10 +84,9 @@ export function filtersOf(
 }
 
 /**
- * Settings › Activity log (00602): who changed what in the workspace, and
- * when — the team, brands, prompts and the CMS — newest first, for its
- * Admins. Filters by person, by type and by days, pages of 50, and a CSV of
- * what the filters pick. Enterprise (and self-host): on another plan it is
+ * Settings › Activity log (00602): who signed in and who changed what in
+ * the workspace, and when, newest first, for its Admins. Filters by person,
+ * by type and by days, pages of 50, and a CSV of what the filters pick. Enterprise (and self-host): on another plan it is
  * locked, with the way to sales; anyone but an Admin is told it is theirs.
  */
 export function ActivityLogSection() {
@@ -166,10 +172,9 @@ function ActivityLogCard() {
   const typeItems = useMemo(
     () => [
       { value: ALL, label: t('filters.allTypes') },
-      ...(Object.keys(ACTIVITY_AREAS) as ActivityArea[]).map((area) => ({
-        value: area,
-        label: t(`areas.${area}`),
-      })),
+      ...Object.values(ACTIVITY_AREA_GROUPS)
+        .flat()
+        .map((area: ActivityArea) => ({ value: area, label: t(`areas.${area}`) })),
     ],
     [t],
   );
@@ -252,15 +257,15 @@ function ActivityLogCard() {
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="space-y-1.5">
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="activity-person">{t('filters.person')}</Label>
             <Select
               items={personItems}
               value={actorId}
               onValueChange={(v) => refilter(setActorId)(v ?? ALL)}
             >
-              <SelectTrigger id="activity-person" className="h-8 w-48 text-xs">
+              <SelectTrigger id="activity-person" className="h-8 w-32 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -272,7 +277,7 @@ function ActivityLogCard() {
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="activity-type">{t('filters.type')}</Label>
             <Select
               items={typeItems}
@@ -283,15 +288,24 @@ function ActivityLogCard() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {typeItems.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
+                <SelectItem value={ALL}>{t('filters.allTypes')}</SelectItem>
+                {(Object.keys(ACTIVITY_AREA_GROUPS) as ActivityAreaGroup[]).map((group) => (
+                  <Fragment key={group}>
+                    <SelectSeparator />
+                    <SelectGroup>
+                      <SelectLabel>{t(`areaGroups.${group}`)}</SelectLabel>
+                      {ACTIVITY_AREA_GROUPS[group].map((area) => (
+                        <SelectItem key={area} value={area}>
+                          {t(`areas.${area}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </Fragment>
                 ))}
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="activity-from">{t('filters.from')}</Label>
             <DatePicker
               id="activity-from"
@@ -299,10 +313,10 @@ function ActivityLogCard() {
               onChange={refilter(setFrom)}
               max={to ?? undefined}
               clearable
-              className="h-8 w-40 text-xs"
+              className="h-8 w-33 text-xs"
             />
           </div>
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="activity-to">{t('filters.to')}</Label>
             <DatePicker
               id="activity-to"
@@ -310,7 +324,7 @@ function ActivityLogCard() {
               onChange={refilter(setTo)}
               min={from ?? undefined}
               clearable
-              className="h-8 w-40 text-xs"
+              className="h-8 w-33 text-xs"
             />
           </div>
           {filtered && (
@@ -361,27 +375,32 @@ function ActivityLogCard() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-44">{t('columns.when')}</TableHead>
-                  <TableHead className="w-44">{t('columns.person')}</TableHead>
+                  <TableHead className="w-40">
+                    {t('columns.whenZone', { zone: timeZoneOffsetLabel() })}
+                  </TableHead>
+                  <TableHead className="w-36">{t('columns.person')}</TableHead>
                   <TableHead>{t('columns.change')}</TableHead>
-                  <TableHead className="w-44">{t('columns.brand')}</TableHead>
+                  <TableHead className="w-32">{t('columns.brand')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {read.entries.map((entry: ActivityLogEntry) => (
                   <TableRow key={entry.id}>
                     <TableCell className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-                      {formatDateTime(entry.createdAt)}
+                      <time dateTime={entry.createdAt}>
+                        <span className="block">{formatDate(entry.createdAt)}</span>
+                        <span className="block">{formatTimeSeconds(entry.createdAt)}</span>
+                      </time>
                     </TableCell>
                     <TableCell className="text-sm">
                       {entry.actorName ?? (
                         <span className="text-muted-foreground">{t('formerMember')}</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-sm">
+                    <TableCell className="text-sm whitespace-normal">
                       <ActivityChange entry={entry} describe={describe} />
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell className="text-sm whitespace-normal text-muted-foreground">
                       {entry.brandName ?? '—'}
                     </TableCell>
                   </TableRow>
@@ -437,7 +456,7 @@ function ActivityChange({
   return (
     <div className="min-w-0">
       <p>{text}</p>
-      {detail && <p className="truncate text-xs text-muted-foreground">{detail}</p>}
+      {detail && <p className="line-clamp-2 text-xs text-muted-foreground">{detail}</p>}
     </div>
   );
 }

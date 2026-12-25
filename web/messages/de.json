@@ -25032,16 +25032,16 @@
     },
     "activityLog": {
       "title": "Aktivitätsprotokoll",
-      "description": "Wer was in Ihrem Workspace wann geändert hat: das Team, Marken, Prompts und das CMS.",
+      "description": "Wer sich angemeldet und wer was in Ihrem Workspace geändert hat, und wann.",
       "lockedTitle": "Das Aktivitätsprotokoll ist im {plan}-Tarif enthalten",
-      "lockedDescription": "Sehen Sie jede Änderung an Team, Marken, Prompts und CMS, filtern Sie nach Person, Art und Datum und laden Sie sie als CSV herunter. Änderungen werden bereits protokolliert.",
+      "lockedDescription": "Sehen Sie jede Anmeldung und Änderung in Ihrem Workspace, filtern Sie nach Person, Art und Datum und laden Sie alles als CSV herunter. Änderungen werden bereits protokolliert.",
       "contactSales": "Vertrieb kontaktieren",
       "adminOnly": "Nur Admins Ihres Workspace sehen das Aktivitätsprotokoll.",
       "loadFailed": "Das Aktivitätsprotokoll konnte nicht geladen werden.",
       "exportFailed": "Die CSV konnte nicht erstellt werden. Versuchen Sie es erneut.",
       "exportTruncated": "Die CSV enthält die neuesten {count} Änderungen. Wählen Sie weniger Tage für den Rest.",
       "downloadCsv": "CSV herunterladen",
-      "empty": "Noch nichts protokolliert. Änderungen an Team, Marken, Prompts und CMS erscheinen hier, sobald sie passieren.",
+      "empty": "Noch nichts protokolliert. Anmeldungen und Änderungen erscheinen hier, sobald sie passieren.",
       "noMatches": "Keine Änderungen passen zu diesen Filtern.",
       "formerMember": "Ehemaliges Mitglied",
       "aFormerMember": "ein ehemaliges Mitglied",
@@ -25068,13 +25068,17 @@
         "cms": "CMS",
         "data": "Datenexport",
         "stream": "SIEM-Stream",
-        "security": "Sicherheit"
+        "security": "Sicherheit",
+        "sign_in": "Anmeldungen",
+        "api_key": "API-Schlüssel",
+        "connection": "MCP und Webhooks"
       },
       "columns": {
         "when": "Wann",
         "person": "Person",
-        "change": "Änderung",
-        "brand": "Marke"
+        "change": "Aktivität",
+        "brand": "Marke",
+        "whenZone": "Wann ({zone})"
       },
       "actions": {
         "data": {
@@ -25141,6 +25145,24 @@
           "ip_rule_added": "Hat eine erlaubte IP-Adresse hinzugefügt",
           "ip_rule_removed": "Hat eine erlaubte IP-Adresse entfernt",
           "ip_refused": "Wurde aus einem Netzwerk außerhalb der IP-Zulassungsliste abgelehnt"
+        },
+        "sign_in": {
+          "signed_in": "Angemeldet",
+          "signed_in_sso": "Mit SSO angemeldet",
+          "signed_in_password": "Mit Passwort angemeldet",
+          "signed_in_social": "Mit Google oder GitHub angemeldet",
+          "signed_in_link": "Über einen E-Mail-Link angemeldet"
+        },
+        "api_key": {
+          "created": "Einen API-Schlüssel erstellt",
+          "revoked": "Einen API-Schlüssel widerrufen"
+        },
+        "connection": {
+          "mcp_connected": "{app} über MCP verbunden",
+          "mcp_disconnected": "{app} von MCP getrennt",
+          "webhook_added": "Den Webhook eingerichtet",
+          "webhook_changed": "Den Webhook geändert",
+          "webhook_resent": "Eine Webhook-Zustellung erneut gesendet"
         }
       },
       "streamHttps": "HTTPS-Endpunkt",
@@ -25149,7 +25171,23 @@
         "dashboard": "Über das Dashboard",
         "api": "Über die Public API",
         "mcp": "Über MCP"
-      }
+      },
+      "areaGroups": {
+        "access": "Sicherheit und Zugriff",
+        "data": "Daten und Verbindungen",
+        "brands": "Marken und Einstellungen"
+      },
+      "twoFactor": "Mit Zwei-Faktor-Authentifizierung",
+      "mcpRead": "Darf lesen",
+      "mcpWrite": "Darf lesen und ändern",
+      "mcpEnded": {
+        "app": "Von der App beendet",
+        "member_left": "Beendet beim Verlassen des Workspace",
+        "reuse": "Aus Sicherheitsgründen beendet: Ein Anmeldecode oder Token wurde zweimal verwendet"
+      },
+      "webhookEvents": "{count, plural, one {# Ereignis} other {# Ereignisse}}",
+      "webhookPaused": "Pausiert",
+      "anApp": "eine App"
     },
     "logStream": {
       "title": "An Ihr SIEM streamen",
