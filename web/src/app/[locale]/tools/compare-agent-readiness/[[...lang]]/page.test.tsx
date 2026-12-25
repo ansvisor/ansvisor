@@ -41,7 +41,7 @@ type Failing = Record<string, string>;
 /** A site read: its levels as `ddddo` (n: doesn't apply) and its failing checks' codes. */
 function read(domain: string, levels: string, failing: Failing = {}): ReadSide {
   const keys = Object.keys(CHECKS) as (keyof typeof CHECKS)[];
-  const list = keys.map((key, i) => ({ key, status: STATUS[levels[i] as 'd'] }));
+  const list = keys.map((key, i) => ({ key, status: STATUS[levels[i] as keyof typeof STATUS] }));
   const applying = list.filter((l) => l.status !== 'na');
   const open = applying.findIndex((l) => l.status === 'open');
   return {
