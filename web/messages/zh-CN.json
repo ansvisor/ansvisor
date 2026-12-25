@@ -22930,6 +22930,49 @@
         }
       }
     },
+    "feedCountries": {
+      "title": "产品的销售国家/地区",
+      "aboutLabel": "关于产品的国家/地区",
+      "about": "读取自 Feed 的 target_countries 列。我们绝不会根据货币、语言或域名猜测国家/地区。这不会改变您的就绪度得分。",
+      "countriesLabel": "Feed 中的国家/地区",
+      "moreCountries": "{count, plural, other {另外 # 个国家/地区}}",
+      "capped": "已检查目录中的{count, plural, other {前 # 个产品}}。",
+      "lead": {
+        "none": "尚未读取任何 Feed 来检查国家/地区。",
+        "allMissing": "您的 Feed 中{count, plural, other {# 个产品}}都没有注明国家/地区。",
+        "ok": "{count, plural, other {# 个产品}}的国家/地区全部正确。",
+        "some": "{total, plural, other {# 个产品}}中有 {ok} 个的国家/地区正确，{left} 个需要查看。"
+      },
+      "usOnly": "OpenAI 的标准 Feed 上传目前仅面向美国。对于其他国家/地区，您需要先获得 OpenAI 的批准。",
+      "examples": "示例",
+      "more": "{count, plural, other {另外 # 个产品}}",
+      "products": "{count, plural, other {# 个产品}}",
+      "missing": {
+        "title": "缺少国家/地区 · {count, plural, other {# 个产品}}",
+        "fix": "请在 Feed 中为这些产品添加 <field></field>，例如 <example></example>。这是 OpenAI 的必填字段。",
+        "none": "无国家/地区"
+      },
+      "invalid": {
+        "title": "国家/地区代码错误 · {count, plural, other {# 个产品}}",
+        "fix": "请使用两个大写字母的国家/地区代码。能够确定时，旁边会显示正确的代码。",
+        "unknown": "不是国家/地区代码",
+        "more": "{count, plural, other {另外 # 个代码}}"
+      },
+      "mismatched": {
+        "title": "货币与国家/地区不符 · {count, plural, other {# 个产品}}",
+        "fix": "这可能没有问题，但请核对：有些商店会使用其他货币销售。"
+      },
+      "unread": {
+        "title": "尚未检查 · {count, plural, other {# 个产品}}",
+        "detail": "Feed 会在下次读取时检查，每天都会读取。对于文件，请重新上传以进行检查。"
+      },
+      "notGiven": {
+        "title": "未检查 · {count, plural, other {# 个产品}}",
+        "detail": "这些产品来自商店或 Google Merchant Center，它们不会告诉我们国家/地区。如果您向 OpenAI 发送 Feed，请连接它以进行检查。"
+      },
+      "update": "更新",
+      "connect": "连接"
+    },
     "plan": {
       "types": {
         "optimize_page": "优化页面",
