@@ -6,6 +6,8 @@ import { API_BASE_URL } from '@/config/api';
 import { apiFailure, type ApiFailure } from '@/lib/api-failure';
 import type { ContentUsage } from '@/lib/content-usage';
 import { assertWritable } from '@/lib/subscription-guard';
+import { logWebhookSaved } from '@/lib/activity-log/connections';
+import { sessionActorId } from '@/lib/activity-log/record';
 import type { NoPlanMark } from '@/lib/billing/no-plan';
 import { workflowDestination, type WorkflowDestination } from '@/lib/content/workflow-destination';
 import type { OpportunityMaturity } from '@/lib/content/maturity';
@@ -918,6 +920,14 @@ export async function saveWebhookConfig(
     allowedEvents.includes(event),
   );
   if (events.length === 0) throw new Error('Select at least one webhook event.');
+  // Whether this sets the webhook up or changes it, for the activity log.
+  const before = await supabase
+    .from('webhook_configs')
+    .select('id')
+    .eq('brand_id', brandId)
+    .eq('name', 'Default')
+    .limit(1)
+    .maybeSingle();
 
   const { data, error } = await supabase
     .from('webhook_configs')
@@ -937,6 +947,16 @@ export async function saveWebhookConfig(
     .single();
 
   if (error) throw new Error(error.message);
+
+  await logWebhookSaved({
+    id: data.id,
+    brandId,
+    actorId: await sessionActorId(supabase),
+    url: config.webhookUrl,
+    events,
+    active: data.is_active ?? false,
+    added: !before.data,
+  });
 
   return {
     id: data.id,

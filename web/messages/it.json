@@ -25019,16 +25019,16 @@
     },
     "activityLog": {
       "title": "Registro attività",
-      "description": "Chi ha modificato cosa nel tuo workspace, e quando: il team, i brand, i prompt e il CMS.",
+      "description": "Chi ha effettuato l’accesso, chi ha modificato cosa nel tuo workspace, e quando.",
       "lockedTitle": "Il registro attività è incluso nel piano {plan}",
-      "lockedDescription": "Vedi ogni modifica a team, brand, prompt e CMS, filtrala per persona, tipo e data e scaricala in CSV. Le modifiche vengono già registrate.",
+      "lockedDescription": "Vedi ogni accesso e ogni modifica nel tuo workspace, filtrali per persona, tipo e data e scaricali in CSV. Le modifiche vengono già registrate.",
       "contactSales": "Contatta le vendite",
       "adminOnly": "Solo gli Amministratori del tuo workspace possono vedere il registro attività.",
       "loadFailed": "Impossibile caricare il registro attività.",
       "exportFailed": "Impossibile creare il CSV. Riprova.",
       "exportTruncated": "Il CSV contiene le {count} modifiche più recenti. Scegli meno giorni per avere il resto.",
       "downloadCsv": "Scarica CSV",
-      "empty": "Ancora nulla di registrato. Le modifiche a team, brand, prompt e CMS compaiono qui man mano che avvengono.",
+      "empty": "Ancora nulla di registrato. Gli accessi e le modifiche compaiono qui man mano che avvengono.",
       "noMatches": "Nessuna modifica corrisponde a questi filtri.",
       "formerMember": "Ex membro",
       "aFormerMember": "un ex membro",
@@ -25055,13 +25055,17 @@
         "cms": "CMS",
         "data": "Esportazione dati",
         "stream": "Stream SIEM",
-        "security": "Sicurezza"
+        "security": "Sicurezza",
+        "sign_in": "Accessi",
+        "api_key": "Chiavi API",
+        "connection": "MCP e webhook"
       },
       "columns": {
         "when": "Quando",
         "person": "Persona",
-        "change": "Modifica",
-        "brand": "Brand"
+        "change": "Attività",
+        "brand": "Brand",
+        "whenZone": "Quando ({zone})"
       },
       "actions": {
         "data": {
@@ -25128,6 +25132,24 @@
           "ip_rule_added": "Ha aggiunto un indirizzo IP consentito",
           "ip_rule_removed": "Ha rimosso un indirizzo IP consentito",
           "ip_refused": "È stato rifiutato da una rete esterna all’elenco di IP consentiti"
+        },
+        "sign_in": {
+          "signed_in": "Ha effettuato l’accesso",
+          "signed_in_sso": "Ha effettuato l’accesso con SSO",
+          "signed_in_password": "Ha effettuato l’accesso con una password",
+          "signed_in_social": "Ha effettuato l’accesso con Google o GitHub",
+          "signed_in_link": "Ha effettuato l’accesso con un link e-mail"
+        },
+        "api_key": {
+          "created": "Ha creato una chiave API",
+          "revoked": "Ha revocato una chiave API"
+        },
+        "connection": {
+          "mcp_connected": "Ha collegato {app} tramite MCP",
+          "mcp_disconnected": "Ha scollegato {app} da MCP",
+          "webhook_added": "Ha configurato il webhook",
+          "webhook_changed": "Ha modificato il webhook",
+          "webhook_resent": "Ha inviato di nuovo una consegna del webhook"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25136,7 +25158,23 @@
         "dashboard": "Dalla dashboard",
         "api": "Tramite la Public API",
         "mcp": "Tramite MCP"
-      }
+      },
+      "areaGroups": {
+        "access": "Sicurezza e accesso",
+        "data": "Dati e connessioni",
+        "brands": "Brand e impostazioni"
+      },
+      "twoFactor": "Con autenticazione a due fattori",
+      "mcpRead": "Può leggere",
+      "mcpWrite": "Può leggere e modificare",
+      "mcpEnded": {
+        "app": "Terminata dall’app",
+        "member_left": "Terminata all’uscita dal workspace",
+        "reuse": "Terminata per sicurezza: un codice di accesso o un token è stato usato due volte"
+      },
+      "webhookEvents": "{count, plural, one {# evento} other {# eventi}}",
+      "webhookPaused": "In pausa",
+      "anApp": "un’app"
     },
     "logStream": {
       "title": "Invia in streaming al tuo SIEM",

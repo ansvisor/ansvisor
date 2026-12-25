@@ -132,6 +132,46 @@ describe('ActivityLogSection', () => {
     expect(button('Older')).toBeUndefined();
   });
 
+  it('gives the date, the time to the second and the time zone', async () => {
+    await render();
+    const time = container.querySelector('tbody time')!;
+    expect(time.getAttribute('datetime')).toBe('2026-12-10T09:00:00Z');
+    expect(time.textContent).toMatch(/Dec \d+, 2026\d+:\d{2}:00/);
+    expect(container.querySelector('th')?.textContent).toMatch(/^When \((GMT|UTC)/);
+  });
+
+  it('says how someone signed in, and names keys, apps and webhooks', async () => {
+    const row = (id: string, action: ActivityLogEntry['action'], details = {}) =>
+      entry({ id, action, details, targetType: null, targetName: null });
+    actions.getActivityLog.mockResolvedValue(
+      read({
+        entries: [
+          row('a', 'sign_in.signed_in', { method: 'password', twoFactor: true }),
+          row('b', 'sign_in.signed_in'),
+          row('c', 'api_key.created', { name: 'Reporting script' }),
+          row('d', 'connection.mcp_connected', { app: 'Claude', canChange: true }),
+          row('e', 'connection.mcp_disconnected', { app: 'Claude', ended: 'person' }),
+          row('f', 'connection.webhook_changed', {
+            host: 'hooks.example',
+            events: 2,
+            active: false,
+          }),
+          row('g', 'connection.webhook_resent', { event: 'opportunity.sent' }),
+        ],
+      }),
+    );
+    await render();
+    expect(rows().map((cells) => cells[1])).toEqual([
+      'Signed in with a passwordWith two-factor authentication',
+      'Signed in',
+      'Created an API keyReporting script',
+      'Connected Claude through MCPCan read and make changes',
+      'Disconnected Claude from MCP',
+      'Changed the webhookhooks.example · 2 events · Paused',
+      'Sent a webhook delivery againopportunity.sent',
+    ]);
+  });
+
   it('pages 50 at a time', async () => {
     actions.getActivityLog.mockResolvedValue(read({ total: 120 }));
     await render();

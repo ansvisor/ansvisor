@@ -25017,16 +25017,16 @@
     },
     "activityLog": {
       "title": "Registro de actividad",
-      "description": "Quién cambió qué en tu espacio de trabajo y cuándo: el equipo, las marcas, los prompts y el CMS.",
+      "description": "Quién inició sesión, quién cambió qué en tu espacio de trabajo y cuándo.",
       "lockedTitle": "El registro de actividad viene con el plan {plan}",
-      "lockedDescription": "Consulta cada cambio en tu equipo, marcas, prompts y CMS, fíltralo por persona, tipo y fecha, y descárgalo como CSV. Los cambios ya se están registrando.",
+      "lockedDescription": "Consulta cada inicio de sesión y cada cambio en tu espacio de trabajo, fíltralos por persona, tipo y fecha, y descárgalos como CSV. Los cambios ya se están registrando.",
       "contactSales": "Contactar con ventas",
       "adminOnly": "Solo los Administradores de tu espacio de trabajo pueden ver el registro de actividad.",
       "loadFailed": "No se pudo cargar el registro de actividad.",
       "exportFailed": "No se pudo crear el CSV. Inténtalo de nuevo.",
       "exportTruncated": "El CSV tiene los {count} cambios más recientes. Elige menos días para obtener el resto.",
       "downloadCsv": "Descargar CSV",
-      "empty": "Todavía no hay nada registrado. Los cambios del equipo, las marcas, los prompts y el CMS aparecen aquí a medida que ocurren.",
+      "empty": "Todavía no hay nada registrado. Los inicios de sesión y los cambios aparecen aquí a medida que ocurren.",
       "noMatches": "Ningún cambio coincide con estos filtros.",
       "formerMember": "Antiguo miembro",
       "aFormerMember": "un antiguo miembro",
@@ -25053,13 +25053,17 @@
         "cms": "CMS",
         "data": "Exportación de datos",
         "stream": "Transmisión SIEM",
-        "security": "Seguridad"
+        "security": "Seguridad",
+        "sign_in": "Inicios de sesión",
+        "api_key": "Claves de API",
+        "connection": "MCP y webhooks"
       },
       "columns": {
         "when": "Cuándo",
         "person": "Persona",
-        "change": "Cambio",
-        "brand": "Marca"
+        "change": "Actividad",
+        "brand": "Marca",
+        "whenZone": "Cuándo ({zone})"
       },
       "actions": {
         "data": {
@@ -25126,6 +25130,24 @@
           "ip_rule_added": "Añadió una dirección IP permitida",
           "ip_rule_removed": "Quitó una dirección IP permitida",
           "ip_refused": "Fue rechazado desde una red fuera de la lista de IP permitidas"
+        },
+        "sign_in": {
+          "signed_in": "Inició sesión",
+          "signed_in_sso": "Inició sesión con SSO",
+          "signed_in_password": "Inició sesión con contraseña",
+          "signed_in_social": "Inició sesión con Google o GitHub",
+          "signed_in_link": "Inició sesión con un enlace de correo"
+        },
+        "api_key": {
+          "created": "Creó una clave de API",
+          "revoked": "Revocó una clave de API"
+        },
+        "connection": {
+          "mcp_connected": "Conectó {app} mediante MCP",
+          "mcp_disconnected": "Desconectó {app} de MCP",
+          "webhook_added": "Configuró el webhook",
+          "webhook_changed": "Cambió el webhook",
+          "webhook_resent": "Reenvió una entrega del webhook"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25134,7 +25156,23 @@
         "dashboard": "Desde el panel",
         "api": "A través de la Public API",
         "mcp": "A través de MCP"
-      }
+      },
+      "areaGroups": {
+        "access": "Seguridad y acceso",
+        "data": "Datos y conexiones",
+        "brands": "Marcas y ajustes"
+      },
+      "twoFactor": "Con autenticación en dos pasos",
+      "mcpRead": "Puede leer",
+      "mcpWrite": "Puede leer y hacer cambios",
+      "mcpEnded": {
+        "app": "Finalizada por la aplicación",
+        "member_left": "Finalizada al salir del espacio de trabajo",
+        "reuse": "Finalizada por seguridad: un código de acceso o token se usó dos veces"
+      },
+      "webhookEvents": "{count, plural, one {# evento} other {# eventos}}",
+      "webhookPaused": "En pausa",
+      "anApp": "una aplicación"
     },
     "logStream": {
       "title": "Transmitir a tu SIEM",

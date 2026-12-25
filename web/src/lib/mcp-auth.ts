@@ -3,6 +3,7 @@ import type { Permission } from '@/lib/permissions';
 import { createHash, randomBytes } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { brandAccessOf, readAccessProfile, type BrandAccess } from '@/lib/brand-access';
+import { logMcpConnection } from '@/lib/activity-log/connections';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import {
   mcpWriteAccess,
@@ -262,6 +263,7 @@ async function authenticateOAuth(
         clientId: grant.client_id,
         req,
       });
+      await logMcpConnection(grant.id, { connected: false, ended: 'member_left' });
       return unauthorizedWithChallenge(issuer, TOKEN_REFUSED.revoked, 'invalid_token');
     }
     brandAccess = await brandAccessOf(profile, grant.user_id, grant.organization_id);

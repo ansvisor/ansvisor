@@ -25021,16 +25021,16 @@
     },
     "activityLog": {
       "title": "Registro de atividades",
-      "description": "Quem mudou o quê no seu workspace, e quando: a equipe, as marcas, os prompts e o CMS.",
+      "description": "Quem entrou, quem mudou o quê no seu workspace, e quando.",
       "lockedTitle": "O registro de atividades vem com o plano {plan}",
-      "lockedDescription": "Veja cada mudança na sua equipe, marcas, prompts e CMS, filtre por pessoa, tipo e data e baixe em CSV. As mudanças já estão sendo registradas.",
+      "lockedDescription": "Veja cada login e cada mudança no seu workspace, filtre por pessoa, tipo e data e baixe em CSV. As mudanças já estão sendo registradas.",
       "contactSales": "Falar com vendas",
       "adminOnly": "Só os Administradores do seu workspace podem ver o registro de atividades.",
       "loadFailed": "Não foi possível carregar o registro de atividades.",
       "exportFailed": "Não foi possível gerar o CSV. Tente novamente.",
       "exportTruncated": "O CSV traz as {count} mudanças mais recentes. Escolha menos dias para obter o restante.",
       "downloadCsv": "Baixar CSV",
-      "empty": "Nada registrado ainda. Mudanças na equipe, nas marcas, nos prompts e no CMS aparecem aqui conforme acontecem.",
+      "empty": "Nada registrado ainda. Logins e mudanças aparecem aqui conforme acontecem.",
       "noMatches": "Nenhuma mudança corresponde a esses filtros.",
       "formerMember": "Ex-membro",
       "aFormerMember": "um ex-membro",
@@ -25057,13 +25057,17 @@
         "cms": "CMS",
         "data": "Exportação de dados",
         "stream": "Stream para SIEM",
-        "security": "Segurança"
+        "security": "Segurança",
+        "sign_in": "Logins",
+        "api_key": "Chaves de API",
+        "connection": "MCP e webhooks"
       },
       "columns": {
         "when": "Quando",
         "person": "Pessoa",
-        "change": "Mudança",
-        "brand": "Marca"
+        "change": "Atividade",
+        "brand": "Marca",
+        "whenZone": "Quando ({zone})"
       },
       "actions": {
         "data": {
@@ -25130,6 +25134,24 @@
           "ip_rule_added": "Adicionou um endereço IP permitido",
           "ip_rule_removed": "Removeu um endereço IP permitido",
           "ip_refused": "Foi recusado em uma rede fora da lista de IPs permitidos"
+        },
+        "sign_in": {
+          "signed_in": "Entrou",
+          "signed_in_sso": "Entrou com SSO",
+          "signed_in_password": "Entrou com senha",
+          "signed_in_social": "Entrou com Google ou GitHub",
+          "signed_in_link": "Entrou com um link de e-mail"
+        },
+        "api_key": {
+          "created": "Criou uma chave de API",
+          "revoked": "Revogou uma chave de API"
+        },
+        "connection": {
+          "mcp_connected": "Conectou {app} pelo MCP",
+          "mcp_disconnected": "Desconectou {app} do MCP",
+          "webhook_added": "Configurou o webhook",
+          "webhook_changed": "Alterou o webhook",
+          "webhook_resent": "Reenviou uma entrega do webhook"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25138,7 +25160,23 @@
         "dashboard": "Pelo painel",
         "api": "Pela Public API",
         "mcp": "Pelo MCP"
-      }
+      },
+      "areaGroups": {
+        "access": "Segurança e acesso",
+        "data": "Dados e conexões",
+        "brands": "Marcas e configurações"
+      },
+      "twoFactor": "Com autenticação de dois fatores",
+      "mcpRead": "Pode ler",
+      "mcpWrite": "Pode ler e fazer mudanças",
+      "mcpEnded": {
+        "app": "Encerrada pelo app",
+        "member_left": "Encerrada ao sair do workspace",
+        "reuse": "Encerrada por segurança: um código de login ou token foi usado duas vezes"
+      },
+      "webhookEvents": "{count, plural, one {# evento} other {# eventos}}",
+      "webhookPaused": "Pausado",
+      "anApp": "um app"
     },
     "logStream": {
       "title": "Stream para o seu SIEM",

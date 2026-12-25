@@ -181,7 +181,8 @@ export async function sessionActorId(supabase: {
  * the client as it loads, which a test of an action that logs needn't do.
  */
 let adminClient: Promise<typeof import('@/lib/supabase/admin').supabaseAdmin> | null = null;
-const admin = () => (adminClient ??= import('@/lib/supabase/admin').then((m) => m.supabaseAdmin));
+export const admin = () =>
+  (adminClient ??= import('@/lib/supabase/admin').then((m) => m.supabaseAdmin));
 
 /**
  * Logs one change. Answers whether its row was written; never throws.
@@ -201,6 +202,8 @@ export async function recordActivity(entry: ActivityEntry): Promise<boolean> {
     }
     const { error } = await (await admin()).from('workspace_activity_log').insert(built.row);
     if (error) {
+      // Written already: a session's sign-in is kept once (00714).
+      if (error.code === '23505') return false;
       console.error(`Activity log: could not write ${entry.action}:`, error.message);
       return false;
     }

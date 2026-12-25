@@ -24,6 +24,8 @@ export const SERVER_ACTIVITY_ACTIONS = [
   'cms.disconnected',
   // A dashboard request refused by the workspace's IP allowlist (00684).
   'security.ip_refused',
+  // A webhook delivery sent again by a person (#3891).
+  'connection.webhook_resent',
 ];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

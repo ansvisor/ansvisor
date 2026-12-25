@@ -24998,16 +24998,16 @@
     },
     "activityLog": {
       "title": "Activity log",
-      "description": "Who changed what in your workspace, and when: the team, brands, prompts and CMS.",
+      "description": "Who signed in, who changed what in your workspace, and when.",
       "lockedTitle": "The activity log comes with the {plan} plan",
-      "lockedDescription": "See every change to your team, brands, prompts and CMS, filter it by person, type and date, and download it as a CSV. Changes are already being logged.",
+      "lockedDescription": "See every sign-in and change in your workspace, filter by person, type and date, and download it as a CSV. Changes are already being logged.",
       "contactSales": "Contact sales",
       "adminOnly": "Only Admins of your workspace can see the activity log.",
       "loadFailed": "The activity log couldn’t be loaded.",
       "exportFailed": "The CSV couldn’t be made. Try again.",
       "exportTruncated": "The CSV has the newest {count} changes. Pick fewer days to get the rest.",
       "downloadCsv": "Download CSV",
-      "empty": "Nothing logged yet. Changes to the team, brands, prompts and CMS show up here as they happen.",
+      "empty": "Nothing logged yet. Sign-ins and changes show up here as they happen.",
       "noMatches": "No changes match these filters.",
       "formerMember": "Former member",
       "aFormerMember": "a former member",
@@ -25034,13 +25034,17 @@
         "cms": "CMS",
         "data": "Data export",
         "stream": "SIEM stream",
-        "security": "Security"
+        "security": "Security",
+        "sign_in": "Sign-ins",
+        "api_key": "API keys",
+        "connection": "MCP and webhooks"
       },
       "columns": {
         "when": "When",
         "person": "Person",
-        "change": "Change",
-        "brand": "Brand"
+        "change": "Activity",
+        "brand": "Brand",
+        "whenZone": "When ({zone})"
       },
       "actions": {
         "data": {
@@ -25107,6 +25111,24 @@
           "ip_rule_added": "Added an allowed IP address",
           "ip_rule_removed": "Removed an allowed IP address",
           "ip_refused": "Was refused from a network outside the IP allowlist"
+        },
+        "sign_in": {
+          "signed_in": "Signed in",
+          "signed_in_sso": "Signed in with SSO",
+          "signed_in_password": "Signed in with a password",
+          "signed_in_social": "Signed in with Google or GitHub",
+          "signed_in_link": "Signed in with an e-mail link"
+        },
+        "api_key": {
+          "created": "Created an API key",
+          "revoked": "Revoked an API key"
+        },
+        "connection": {
+          "mcp_connected": "Connected {app} through MCP",
+          "mcp_disconnected": "Disconnected {app} from MCP",
+          "webhook_added": "Set up the webhook",
+          "webhook_changed": "Changed the webhook",
+          "webhook_resent": "Sent a webhook delivery again"
         }
       },
       "streamHttps": "HTTPS endpoint",
@@ -25115,7 +25137,23 @@
         "dashboard": "From the dashboard",
         "api": "Through the Public API",
         "mcp": "Through MCP"
-      }
+      },
+      "areaGroups": {
+        "access": "Security and access",
+        "data": "Data and connections",
+        "brands": "Brands and settings"
+      },
+      "twoFactor": "With two-factor authentication",
+      "mcpRead": "Can read",
+      "mcpWrite": "Can read and make changes",
+      "mcpEnded": {
+        "app": "Ended by the app",
+        "member_left": "Ended when they left the workspace",
+        "reuse": "Ended for safety: a sign-in code or token was used twice"
+      },
+      "webhookEvents": "{count, plural, one {# event} other {# events}}",
+      "webhookPaused": "Paused",
+      "anApp": "an app"
     },
     "logStream": {
       "title": "Stream to your SIEM",

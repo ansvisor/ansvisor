@@ -221,6 +221,58 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
             detail: via === 'api' || via === 'mcp' || via === 'dashboard' ? t(`via.${via}`) : null,
           };
         }
+        // The session's first page (00714): how it signed in, and two-factor.
+        case 'sign_in.signed_in': {
+          const method = str(d.method);
+          return {
+            text:
+              method === 'sso' || method === 'password' || method === 'social' || method === 'link'
+                ? t(`actions.sign_in.signed_in_${method}`)
+                : t('actions.sign_in.signed_in'),
+            detail: d.twoFactor === true ? t('twoFactor') : null,
+          };
+        }
+        // An API key, by its own label.
+        case 'api_key.created':
+          return { text: t('actions.api_key.created'), detail: str(d.name) };
+        case 'api_key.revoked':
+          return { text: t('actions.api_key.revoked'), detail: str(d.name) };
+        case 'connection.mcp_connected':
+          return {
+            text: t('actions.connection.mcp_connected', { app: str(d.app) ?? t('anApp') }),
+            detail:
+              typeof d.canChange === 'boolean' ? t(d.canChange ? 'mcpWrite' : 'mcpRead') : null,
+          };
+        case 'connection.mcp_disconnected': {
+          const ended = str(d.ended);
+          return {
+            text: t('actions.connection.mcp_disconnected', { app: str(d.app) ?? t('anApp') }),
+            detail:
+              ended === 'app' || ended === 'member_left' || ended === 'reuse'
+                ? t(`mcpEnded.${ended}`)
+                : null,
+          };
+        }
+        // The brand's webhook: its host only, never the address.
+        case 'connection.webhook_added':
+        case 'connection.webhook_changed': {
+          const events = num(d.events);
+          return {
+            text: t(
+              `actions.connection.${entry.action.slice('connection.'.length) as 'webhook_added'}`,
+            ),
+            detail:
+              [
+                str(d.host),
+                events === null ? null : t('webhookEvents', { count: events }),
+                d.active === false ? t('webhookPaused') : null,
+              ]
+                .filter(Boolean)
+                .join(' · ') || null,
+          };
+        }
+        case 'connection.webhook_resent':
+          return { text: t('actions.connection.webhook_resent'), detail: str(d.event) };
         case 'stream.created':
         case 'stream.updated':
         case 'stream.paused':
