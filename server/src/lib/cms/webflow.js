@@ -201,6 +201,21 @@ export async function getItem(account, collectionId, itemId) {
   };
 }
 
+/**
+ * The collection's items with this slug, as staged (what the Designer
+ * shows), each with its fields: one at most, unless Webflow answers more.
+ */
+export async function itemsBySlug(account, collectionId, slug) {
+  const data = await run('WEBFLOW_LIST_COLLECTION_ITEMS', account, {
+    collection_id: collectionId,
+    slug,
+    limit: 10,
+  });
+  return listOf(data, 'items')
+    .map((item) => ({ id: item?.id, fields: item?.fieldData ?? item?.field_data ?? {} }))
+    .filter((item) => typeof item.id === 'string' && item.id && item.fields.slug === slug);
+}
+
 /** An item's id from Webflow's answer, however Composio wraps it. */
 function itemIdOf(data) {
   const item = objectOf(data);
