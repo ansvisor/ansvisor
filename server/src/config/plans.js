@@ -18,7 +18,6 @@ export const PLANS = {
       improveMonthlyBudgetUsd: -1,
       relevanceMonthlyBudgetUsd: -1,
       maxOpportunitiesPerMonth: -1,
-      maxFaqPagesPerMonth: -1,
       maxOpportunitiesPerRequest: 5,
       maxSiteAudits: -1,
       maxBotEventsPerMonth: -1,
@@ -91,7 +90,6 @@ export const PLANS = {
       // 0.1% of the $49 price, spent rating suggestions' relevance (VIS-011).
       relevanceMonthlyBudgetUsd: 0.049,
       maxOpportunitiesPerMonth: 10,
-      maxFaqPagesPerMonth: 10,
       maxOpportunitiesPerRequest: 3,
       maxSiteAudits: 100,
       // AI bot report (AT-010, spec §6.3): verified bot rows stored a month.
@@ -150,7 +148,6 @@ export const PLANS = {
       // 0.1% of the $249 price, spent rating suggestions' relevance (VIS-011).
       relevanceMonthlyBudgetUsd: 0.249,
       maxOpportunitiesPerMonth: 50,
-      maxFaqPagesPerMonth: 50,
       maxOpportunitiesPerRequest: 5,
       maxSiteAudits: 500,
       maxBotEventsPerMonth: 2_000_000,
@@ -217,7 +214,6 @@ export const PLANS = {
       // explicit plan_overrides.relevanceMonthlyBudgetUsd wins.
       relevanceMonthlyBudgetUsd: 1.999,
       maxOpportunitiesPerMonth: -1,
-      maxFaqPagesPerMonth: -1,
       maxOpportunitiesPerRequest: 5,
       maxSiteAudits: -1,
       maxBotEventsPerMonth: 20_000_000,

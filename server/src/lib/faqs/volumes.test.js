@@ -1,33 +1,31 @@
 import { describe, expect, it, vi } from 'vitest';
-import { faqDb } from './__fixtures__/faq-db.js';
+import { BRAND, OTHER_BRAND, faqDb } from './__fixtures__/faq-db.js';
 
 vi.mock('../../config/supabase.js', () => ({ default: {} }));
-const { keywordVolumes } = await import('./volumes.js');
+const { storedSearches } = await import('./volumes.js');
 
-const where = { locationCode: 2840, languageCode: 'en' };
+const row = (id, google_volumes, over = {}) => ({
+  id,
+  google_volumes,
+  location_code: 2840,
+  language_code: 'en',
+  prompts: { prompt_sets: { brand_id: BRAND } },
+  ...over,
+});
 
-describe('keywordVolumes', () => {
-  it('asks once for a whole run, and never again within 30 days', async () => {
-    const { db, rows } = faqDb();
-    const fetchVolumes = vi.fn().mockResolvedValue({ 'quiet machine': { volume: 90 }, rare: {} });
-    const words = ['quiet machine', 'rare', null, 'quiet machine'];
-    const first = await keywordVolumes(words, { ...where, db, fetchVolumes });
-    expect(fetchVolumes).toHaveBeenCalledTimes(1);
-    expect(fetchVolumes.mock.calls[0][0]).toEqual(['quiet machine', 'rare']);
-    expect([...first]).toEqual([['quiet machine', 90]]);
-
-    fetchVolumes.mockResolvedValue({});
-    await keywordVolumes(['quiet machine'], { ...where, db, fetchVolumes });
-    expect(fetchVolumes).toHaveBeenCalledTimes(1);
-
-    rows('faq_keyword_volumes')[0].fetched_at = '2020-01-01T00:00:00Z';
-    await keywordVolumes(['quiet machine'], { ...where, db, fetchVolumes });
-    expect(fetchVolumes).toHaveBeenCalledTimes(2);
-  });
-
-  it('goes on without volumes when they can’t be read', async () => {
-    const { db } = faqDb();
-    const fetchVolumes = vi.fn().mockRejectedValue(new Error('down'));
-    expect((await keywordVolumes(['a b'], { ...where, db, fetchVolumes })).size).toBe(0);
+describe('storedSearches', () => {
+  it('gives the brand’s measured searches of its market, the most searched first', async () => {
+    const { db } = faqDb({
+      prompt_volumes: [
+        row('1', { 'quiet machine': 90, unknown: 0 }),
+        row('2', { 'descale machine': 400, 'quiet machine': 90 }),
+        row('3', { 'leise maschine': 900 }, { location_code: 2276, language_code: 'de' }),
+        row('4', { 'other brand': 70 }, { prompts: { prompt_sets: { brand_id: OTHER_BRAND } } }),
+      ],
+    });
+    expect(await storedSearches(BRAND, { locationCode: 2840, languageCode: 'en', db })).toEqual([
+      { query: 'descale machine', volume: 400 },
+      { query: 'quiet machine', volume: 90 },
+    ]);
   });
 });
