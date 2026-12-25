@@ -5,7 +5,7 @@ import { settlePool } from '../concurrency.js';
 import { healthGuard } from '../content-health.js';
 import { readBrandStandards } from '../content-rules.js';
 import { logger } from '../logger.js';
-import { releaseFaqPage } from '../plan-guard.js';
+import { PlanLimitError, releaseFaqPage } from '../plan-guard.js';
 import { writeAnswers } from './answer.js';
 import { brandFactRows, pageFacts } from './facts.js';
 import { MIN_TEXT_CHARS, readPage } from './page.js';
@@ -14,8 +14,8 @@ import { MAX_ATTEMPTS, brandRow, coded, errorCode, moveSet, pageRows } from './s
 
 /**
  * The worker's second job (Content › FAQs, #3867): the answers of a brand's
- * approved sets. A page uses one of the month's FAQ pages when it is approved
- * (approve_faq_sets, 00710) and gets it back when no answer came of it; its
+ * approved sets. A page counts toward the month's content allowance once
+ * approved (approve_faq_sets, 00710), and no more when no answer came of it; its
  * questions then wait for approval again, as they were.
  */
 
@@ -30,6 +30,8 @@ export const guardFor = (brand, { html = '', facts = {} } = {}) =>
 
 async function answerFor(set, ctx) {
   const { db, brand, pages, site, factRows, standards } = ctx;
+  // The budget ended on a page before: this one waits for approval again.
+  if (ctx.spent) throw ctx.spent;
   const page = pages.get(set.page_id);
   const chosen = (await itemRows([set.id], { db })).filter((i) => i.kind === 'chosen');
   // A pinned question came with its answer.
@@ -97,7 +99,7 @@ async function answerFor(set, ctx) {
   );
 }
 
-/** An approved set whose answers didn't come: back to approval, its FAQ page given back. */
+/** An approved set whose answers didn't come: back to approval, and it counts no more. */
 export async function answersFailed(
   set,
   error,
@@ -124,8 +126,13 @@ export async function runAnswers(
     brandFactRows(brandId, { db }),
     readBrandStandards(brandId),
   ]);
-  const ctx = { db, brand, pages, site, factRows, standards, read, write, release };
-  const outcomes = await settlePool(sets, PAGES_AT_ONCE, (set) => answerFor(set, ctx));
+  const ctx = { db, brand, pages, site, factRows, standards, read, write, release, spent: null };
+  const outcomes = await settlePool(sets, PAGES_AT_ONCE, (set) =>
+    answerFor(set, ctx).catch((err) => {
+      if (err instanceof PlanLimitError) ctx.spent = err;
+      throw err;
+    }),
+  );
   for (const [i, outcome] of outcomes.entries()) {
     if (outcome.status === 'fulfilled') continue;
     const err = outcome.reason;

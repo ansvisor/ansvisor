@@ -6,6 +6,10 @@ vi.mock('../../config/supabase.js', () => ({
   default: { from: (...a) => box.db.from(...a), rpc: (...a) => box.db.rpc(...a) },
 }));
 vi.mock('../ai-provider.js', async (real) => ({ ...(await real()), resolveModel: (id) => id }));
+vi.mock('../plan-guard.js', async (real) => ({
+  ...(await real()),
+  getFaqPagesLeft: async () => 4,
+}));
 const { answerText, keptAnswers, quoted, writeFromFact } = await import('./answer.js');
 const { runAnswers } = await import('./answer-run.js');
 const { answerFromFact, approveSets, downloadSets, editAnswer, itemById } =
@@ -13,8 +17,8 @@ const { answerFromFact, approveSets, downloadSets, editAnswer, itemById } =
 const { faqBlock, fileName, jsonLdScript } = await import('./render.js');
 
 /**
- * Answers (#3867): only what a source says, else the person is asked; a FAQ
- * page of the month is used by answers written and by nothing else.
+ * Answers (#3867): only what a source says, else the person is asked; a page
+ * counts toward the month by its answers written and by nothing else.
  */
 
 const sources = {
@@ -147,7 +151,7 @@ describe('approved pages', () => {
     expect(release).not.toHaveBeenCalled();
   });
 
-  it('gives the FAQ page back when nothing was answered, or the write failed', async () => {
+  it('counts a page no more when nothing was answered, or the write failed', async () => {
     write.mockResolvedValue({ heading: '', answers: [null, null] });
     await run();
     expect(set().status).toBe('ready');
@@ -158,6 +162,21 @@ describe('approved pages', () => {
     await run();
     expect(set()).toMatchObject({ status: 'review', error: 'failed' });
     expect(release).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops when the AI budget ends: the rest wait for approval, counting no more', async () => {
+    const { PlanLimitError } = await import('../plan-guard.js');
+    for (let i = 2; i < 12; i += 1) {
+      box.rows('faq_sets').push({ ...set(), id: `s${i}` });
+      box.rows('faq_items').push(item(`b${i.toString(16)}`, `s${i}`));
+    }
+    write.mockRejectedValue(new PlanLimitError('No budget left', 429));
+    await run();
+    expect(
+      box.rows('faq_sets').every((s) => s.status === 'review' && s.error === 'ai_budget'),
+    ).toBe(true);
+    expect(write.mock.calls.length).toBeLessThan(6);
+    expect(release).toHaveBeenCalledTimes(11);
   });
 
   it('doesn’t write a pinned question again', async () => {
@@ -186,12 +205,21 @@ describe('approved pages', () => {
     });
   });
 
-  it('says how many FAQ pages are left when they aren’t enough', async () => {
+  it('says how many pages are left when the allowance isn’t enough', async () => {
     const rpc = vi.fn().mockResolvedValue({ data: -1, error: null });
-    const allowance = async () => ({ limit: 10, since: 'x', periodEnd: '2027-01-01' });
+    const allowance = async () => ({
+      limit: 10,
+      perContent: 3,
+      since: 'x',
+      periodEnd: '2027-01-01',
+    });
     await expect(
       approveSets(BRAND, ['s1'], { orgId: ORG, userId: PERSON, allowance, db: { rpc } }),
-    ).rejects.toMatchObject({ code: 'faq_limit', status: 403, extra: { limit: 10 } });
-    expect(rpc.mock.calls[0][1]).toMatchObject({ p_brand_id: BRAND, p_limit: 10 });
+    ).rejects.toMatchObject({ code: 'faq_limit', status: 403, extra: { limit: 10, remaining: 4 } });
+    expect(rpc.mock.calls[0][1]).toMatchObject({
+      p_brand_id: BRAND,
+      p_limit: 10,
+      p_pages_per_content: 3,
+    });
   });
 });

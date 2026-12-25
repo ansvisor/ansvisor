@@ -50,7 +50,6 @@ type AgencyValues = Pick<
   | 'relevanceMonthlyBudgetUsd'
   | 'maxBriefGenerations'
   | 'maxOpportunitiesPerMonth'
-  | 'maxFaqPagesPerMonth'
   | 'maxSiteAudits'
   | 'maxVolumeAnalyses'
   | 'maxBotEventsPerMonth'
@@ -70,7 +69,6 @@ const AGENCY_VALUES: Record<ContractPlanId, AgencyValues> = {
     relevanceMonthlyBudgetUsd: 0.89,
     maxBriefGenerations: 125,
     maxOpportunitiesPerMonth: 125,
-    maxFaqPagesPerMonth: 125,
     maxSiteAudits: 1250,
     maxVolumeAnalyses: 25,
     maxBotEventsPerMonth: 5_000_000,
@@ -85,7 +83,6 @@ const AGENCY_VALUES: Record<ContractPlanId, AgencyValues> = {
     relevanceMonthlyBudgetUsd: 1.79,
     maxBriefGenerations: 300,
     maxOpportunitiesPerMonth: 300,
-    maxFaqPagesPerMonth: 300,
     maxSiteAudits: 3000,
     maxVolumeAnalyses: 60,
     maxBotEventsPerMonth: 12_500_000,
