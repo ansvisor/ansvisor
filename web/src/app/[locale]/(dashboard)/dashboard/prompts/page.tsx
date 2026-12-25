@@ -94,7 +94,15 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PromptBoard } from '@/components/prompts/prompt-board';
 import { PROMPT_LAYOUTS, type PromptLayout } from '@/lib/prompt-board';
-import { MapPin, SquareKanban, Table2, type LucideIcon } from 'lucide-react';
+import {
+  FileUp,
+  Library,
+  MapPin,
+  MessageSquarePlus,
+  SquareKanban,
+  Table2,
+  type LucideIcon,
+} from 'lucide-react';
 
 /** Each view's icon on the Table · Locations · Board switch. */
 const LAYOUT_ICONS: Record<PromptLayout, LucideIcon> = {
@@ -102,6 +110,13 @@ const LAYOUT_ICONS: Record<PromptLayout, LucideIcon> = {
   locations: MapPin,
   board: SquareKanban,
 };
+
+/** The ways to add prompts in the Add prompt window, each with its icon. */
+const ADD_MODES = [
+  { value: 'single', icon: MessageSquarePlus },
+  { value: 'bulk', icon: FileUp },
+  { value: 'library', icon: Library },
+] as const;
 import { BulkImportPrompts } from '@/components/prompts/bulk-import-prompts';
 import { LibraryImportPrompts } from '@/components/prompts/library-import-prompts';
 import { createPromptSimilarityIndex } from '@/lib/prompt-similarity';
@@ -977,7 +992,7 @@ function AddPromptDialog({
       <DialogContent
         className={cn(
           'max-h-[85vh] overflow-y-auto',
-          mode === 'single' ? 'sm:max-w-md' : 'sm:max-w-3xl',
+          mode === 'single' ? 'sm:max-w-lg' : 'sm:max-w-3xl',
         )}
       >
         <DialogHeader>
@@ -999,10 +1014,14 @@ function AddPromptDialog({
           </>
         ) : (
           <Tabs value={mode} onValueChange={(v) => setMode(v as 'single' | 'bulk' | 'library')}>
-            <TabsList>
-              <TabsTrigger value="single">{t('single')}</TabsTrigger>
-              <TabsTrigger value="bulk">{t('bulk')}</TabsTrigger>
-              <TabsTrigger value="library">{t('library')}</TabsTrigger>
+            {/* Wraps where the three don't fit: a phone, or a longer language. */}
+            <TabsList variant="sub" className="h-auto! max-w-full flex-wrap justify-start">
+              {ADD_MODES.map(({ value, icon: Icon }) => (
+                <TabsTrigger key={value} value={value} className="h-8 px-2.5!">
+                  <Icon aria-hidden />
+                  {t(value)}
+                </TabsTrigger>
+              ))}
             </TabsList>
             <TabsContent value="single" className="mt-3 space-y-4">
               {planFull && (
