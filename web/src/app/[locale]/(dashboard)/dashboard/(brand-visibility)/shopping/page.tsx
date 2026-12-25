@@ -103,6 +103,7 @@ import { toCsv } from '@/lib/csv';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { formatRegionDisplay } from '@/lib/region';
 import { RECHECK_TARGETS } from '@/lib/shopping/recheck';
+import { catalogCountries } from '@/lib/shopping/catalog-countries';
 import { readinessChecklist } from '@/lib/shopping/readiness';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { googleSourceStatus } from '@/lib/traffic-sources';
@@ -112,6 +113,7 @@ import { CatalogNote } from './_catalog-note';
 import { ProductDataStrip, useProductSources } from './_data-strip';
 import { CategoriesTable } from './_categories-table';
 import { ProductsTable } from './_products-table';
+import { FeedCountriesCard } from './_feed-countries';
 import { ReadinessTab } from './_readiness';
 import { ProductImage } from './_product-image';
 import { ShelfFailed, ShelfKpis, ShelfRows, type ShelfContentStart } from './_shelf';
@@ -755,6 +757,20 @@ export default function ShoppingPage() {
                   ]}
                   onProducts={() => changeTab('products')}
                 >
+                  {/* Its own card, not a check of the score's (#3856). */}
+                  {sources.catalog && catalogTable && catalogTable !== 'failed' && (
+                    <FeedCountriesCard
+                      read={catalogCountries(
+                        catalogTable.rows.map((row) => row.product),
+                        sources.catalog,
+                      )}
+                      capped={
+                        catalogTable.total > catalogTable.rows.length
+                          ? catalogTable.rows.length
+                          : undefined
+                      }
+                    />
+                  )}
                   {showOpenAiIndex && (
                     <OpenAiIndexCard
                       read={openAiIndex.read}

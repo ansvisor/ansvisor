@@ -95,12 +95,13 @@ export async function readCatalogProducts(
       product_type: string | null;
       product_brand: string | null;
       description: string | null;
+      source: string;
     }>(
       'id',
       () =>
         supabase
           .from('catalog_products')
-          .select('id, title, url, product_type, product_brand, description')
+          .select('id, title, url, product_type, product_brand, description, source')
           .eq('brand_id', brandId)
           .is('removed_at', null)
           .order('id'),
@@ -114,12 +115,15 @@ export async function readCatalogProducts(
       currency: string | null;
       availability: string | null;
       attributes: Record<string, unknown> | null;
+      target_countries: string[] | null;
     }>(
       'product_id',
       () =>
         supabase
           .from('catalog_variants')
-          .select('product_id, gtin, price, sale_price, currency, availability, attributes')
+          .select(
+            'product_id, gtin, price, sale_price, currency, availability, attributes, target_countries',
+          )
           .eq('brand_id', brandId)
           .is('removed_at', null)
           .order('id'),
@@ -180,6 +184,18 @@ export async function readCatalogProducts(
     const colorsInOneItem = own
       .map((v) => listedColors(v.attributes?.color))
       .find((colors) => colors.length > 1);
+    const offers = new Map<string, NonNullable<CatalogProductRow['offers']>[number]>();
+    for (const v of own) {
+      const countries = v.target_countries ?? null;
+      const key = JSON.stringify([countries, v.currency]);
+      if (offers.has(key)) continue;
+      const price = v.sale_price ?? v.price;
+      offers.set(key, {
+        countries,
+        currency: v.currency,
+        price: price === null ? null : Number(price),
+      });
+    }
     return {
       id: p.id,
       title: p.title,
@@ -200,6 +216,8 @@ export async function readCatalogProducts(
       inStock: stocked.length > 0,
       hasGtin: own.some((v) => !!v.gtin),
       ...(colorsInOneItem ? { colorsInOneItem } : {}),
+      source: p.source,
+      offers: [...offers.values()],
     };
   });
 }

@@ -22984,6 +22984,49 @@
         }
       }
     },
+    "feedCountries": {
+      "title": "제품 판매 국가",
+      "aboutLabel": "제품 국가 정보",
+      "about": "피드의 target_countries 열에서 읽습니다. 통화, 언어, 도메인으로 국가를 추측하지 않습니다. 준비 상태 점수는 바뀌지 않습니다.",
+      "countriesLabel": "피드에 있는 국가",
+      "moreCountries": "{count, plural, other {외 #개 국가}}",
+      "capped": "카탈로그의 {count, plural, other {처음 제품 #개}}를 확인했습니다.",
+      "lead": {
+        "none": "아직 국가를 확인한 피드가 없습니다.",
+        "allMissing": "피드의 {count, plural, other {제품 #개}} 모두에 국가가 없습니다.",
+        "ok": "{count, plural, other {제품 #개}} 모두 국가가 올바릅니다.",
+        "some": "{total, plural, other {제품 #개}} 중 {ok}개의 국가가 올바릅니다. {left}개는 확인이 필요합니다."
+      },
+      "usOnly": "OpenAI의 표준 피드 업로드는 현재 미국만 대상으로 합니다. 다른 국가는 먼저 OpenAI의 승인을 받아야 합니다.",
+      "examples": "예시",
+      "more": "{count, plural, other {외 제품 #개}}",
+      "products": "{count, plural, other {제품 #개}}",
+      "missing": {
+        "title": "국가 없음 · {count, plural, other {제품 #개}}",
+        "fix": "피드의 해당 제품에 <field></field> 항목을 추가하세요. 예: <example></example>. OpenAI의 필수 항목입니다.",
+        "none": "국가 없음"
+      },
+      "invalid": {
+        "title": "잘못된 국가 코드 · {count, plural, other {제품 #개}}",
+        "fix": "국가 코드를 대문자 두 글자로 입력하세요. 확인할 수 있으면 올바른 코드를 옆에 표시합니다.",
+        "unknown": "국가 코드가 아님",
+        "more": "{count, plural, other {외 코드 #개}}"
+      },
+      "mismatched": {
+        "title": "통화가 국가와 맞지 않음 · {count, plural, other {제품 #개}}",
+        "fix": "문제가 아닐 수도 있으니 확인하세요. 다른 통화로 판매하는 스토어도 있습니다."
+      },
+      "unread": {
+        "title": "아직 확인하지 않음 · {count, plural, other {제품 #개}}",
+        "detail": "피드는 다음에 읽을 때 확인되며, 매일 읽습니다. 파일은 다시 업로드하면 확인됩니다."
+      },
+      "notGiven": {
+        "title": "확인 대상 아님 · {count, plural, other {제품 #개}}",
+        "detail": "스토어나 Google Merchant Center에서 가져온 제품으로, 국가 정보가 제공되지 않습니다. OpenAI에 피드를 보낸다면 연결하여 확인하세요."
+      },
+      "update": "업데이트",
+      "connect": "연결"
+    },
     "plan": {
       "types": {
         "optimize_page": "페이지 최적화",
@@ -30430,6 +30473,58 @@
       "startAction": "가입하고 액션을 시작하세요",
       "completeAction": "가입하고 액션을 완료하세요",
       "assignAction": "가입하고 팀에 액션을 배정하세요"
+    }
+  },
+  "publicTools": {
+    "ctaTitle": "AI 답변이 내 브랜드를 어떻게 말하는지 확인하세요",
+    "ctaText": "Ansvisor로 ChatGPT, Gemini, Google AI 답변을 추적하세요.",
+    "seeDemo": "데모 보기"
+  },
+  "robotsTool": {
+    "title": "AI 봇용 robots.txt 생성기",
+    "metaDescription": "사이트를 읽을 수 있는 AI 봇을 고르고, 다른 규칙은 그대로 둔 채 완성된 robots.txt를 복사하세요. 무료이며 계정 없이 브라우저에서 작동합니다.",
+    "subtitle": "사이트를 읽을 수 있는 AI 봇을 고른 다음 완성된 파일을 복사하세요. 계정이 필요 없습니다.",
+    "private": "붙여 넣은 내용은 브라우저 밖으로 나가지 않습니다.",
+    "bots": {
+      "title": "각 봇이 하는 일",
+      "bot": "봇",
+      "company": "회사",
+      "does": "하는 일",
+      "follows": "robots.txt를 따르나요?",
+      "followsAnswer": {
+        "yes": "예",
+        "notAlways": "항상은 아님",
+        "usuallyNot": "대체로 아님"
+      },
+      "what": {
+        "oai-searchbot": "ChatGPT의 검색 답변에 쓸 페이지를 찾습니다.",
+        "claude-searchbot": "Claude의 검색 답변에 쓸 페이지를 찾습니다.",
+        "perplexitybot": "Perplexity 답변에 표시하고 링크할 페이지를 찾습니다.",
+        "duckassistbot": "출처를 밝히는 DuckDuckGo의 AI 답변을 위해 페이지를 읽습니다.",
+        "mistralai-index": "Mistral 어시스턴트의 검색에 쓸 페이지를 찾습니다.",
+        "chatgpt-user": "ChatGPT에서 받은 질문에 필요할 때 페이지를 엽니다.",
+        "claude-user": "Claude에서 받은 질문에 필요할 때 페이지를 엽니다.",
+        "perplexity-user": "Perplexity에서 받은 질문에 필요할 때 페이지를 엽니다.",
+        "mistralai-user": "Mistral 어시스턴트에서 받은 질문에 필요할 때 페이지를 엽니다.",
+        "gptbot": "OpenAI의 모델을 학습시키기 위해 페이지를 수집합니다.",
+        "claudebot": "Anthropic의 모델을 학습시키기 위해 페이지를 수집합니다.",
+        "google-extended": "크롤러가 아닙니다. 페이지를 Gemini에 써도 되는지 Google에 알려 줍니다. Google 검색에는 영향이 없습니다."
+      }
+    },
+    "know": {
+      "title": "알아 두세요",
+      "place": {
+        "title": "파일을 두는 곳",
+        "text": "사이트 루트에 둡니다: example.com/robots.txt. 하위 도메인마다 따로 필요합니다."
+      },
+      "firewall": {
+        "title": "방화벽에는 자체 규칙이 있습니다",
+        "text": "robots.txt가 허용해도 CDN이나 방화벽이 봇을 막을 수 있습니다."
+      },
+      "promise": {
+        "title": "허용이 보장은 아닙니다",
+        "text": "허용된 봇은 페이지를 읽을 수 있습니다. AI 답변에 쓸지는 AI가 정합니다."
+      }
     }
   }
 }

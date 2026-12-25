@@ -2471,6 +2471,7 @@ export type Database = {
           sale_price: number | null
           sku: string | null
           source: string
+          target_countries: string[] | null
           title: string | null
           updated_at: string
           url: string | null
@@ -2494,6 +2495,7 @@ export type Database = {
           sale_price?: number | null
           sku?: string | null
           source: string
+          target_countries?: string[] | null
           title?: string | null
           updated_at?: string
           url?: string | null
@@ -2517,6 +2519,7 @@ export type Database = {
           sale_price?: number | null
           sku?: string | null
           source?: string
+          target_countries?: string[] | null
           title?: string | null
           updated_at?: string
           url?: string | null

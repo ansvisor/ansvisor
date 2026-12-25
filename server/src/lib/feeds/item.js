@@ -26,6 +26,7 @@
  *   productType: string | null,
  *   productTypes?: string[],
  *   marketplaceItemId?: string,
+ *   targetCountries?: string[],
  * }} FeedItem
  *
  * A product the feed lists but that can't be kept: its row (CSV) or item
@@ -63,6 +64,7 @@ export const FEED_ATTRIBUTES = {
   size: 'size',
   material: 'material',
   product_type: 'productType',
+  target_countries: 'targetCountries',
 };
 
 /** A format the parser doesn't read: one error for the whole file. */
@@ -145,6 +147,47 @@ export function splitImageLinks(value) {
     .filter(Boolean);
 }
 
+/** Countries kept for an item at most (ISO 3166-1 has 249), and each one's length. */
+const MAX_COUNTRIES = 300;
+const MAX_COUNTRY_LENGTH = 60;
+
+/**
+ * The countries an item says it's sold in (OpenAI's `target_countries`), as
+ * written and in order: a JSON list (`["US","CA"]`), a list with commas,
+ * semicolons or bars, or the field repeated (XML). Nothing is corrected or
+ * filled in: Product Visibility says which codes are wrong (web's
+ * lib/shopping/feed-countries.ts).
+ *
+ * @param {string | string[] | null | undefined} value
+ * @returns {string[]}
+ */
+export function parseCountries(value) {
+  const out = new Set();
+  for (const part of Array.isArray(value) ? value : [value]) {
+    const text = String(part ?? '').trim();
+    let list = null;
+    if (text.startsWith('[')) {
+      try {
+        list = JSON.parse(text);
+      } catch {
+        // Not JSON after all: read as a plain list, without its brackets.
+      }
+    }
+    const codes = Array.isArray(list)
+      ? list.filter((code) => typeof code === 'string')
+      : text.replace(/^\[|\]$/g, '').split(/[,;|]/);
+    for (const code of codes) {
+      const clipped = code
+        .trim()
+        .replace(/^["']|["']$/g, '')
+        .trim()
+        .slice(0, MAX_COUNTRY_LENGTH);
+      if (clipped) out.add(clipped);
+    }
+  }
+  return [...out].slice(0, MAX_COUNTRIES);
+}
+
 const clean = (value) => {
   const text = typeof value === 'string' ? value.trim() : '';
   return text || null;
@@ -188,6 +231,7 @@ export function toItem(attrs, row, unit = 'Row') {
   }
   const extra = attrs.additional_image_link;
   const additional = (Array.isArray(extra) ? extra : [extra ?? '']).flatMap(splitImageLinks);
+  const targetCountries = parseCountries(attrs.target_countries);
   const productTypes = [
     ...new Set(
       (Array.isArray(attrs.product_types) ? attrs.product_types : []).map(clean).filter(Boolean),
@@ -218,6 +262,7 @@ export function toItem(attrs, row, unit = 'Row') {
       // A marketplace connector's listing id (Trendyol's content id): what an
       // AI answer's link carries (merchant-detection.js). Never read from a feed.
       ...(first('marketplace_item_id') ? { marketplaceItemId: first('marketplace_item_id') } : {}),
+      ...(targetCountries.length ? { targetCountries } : {}),
     },
   };
 }

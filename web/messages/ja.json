@@ -23002,6 +23002,49 @@
         }
       }
     },
+    "feedCountries": {
+      "title": "商品の販売国",
+      "aboutLabel": "商品の国について",
+      "about": "フィードの target_countries 列から読み取ります。通貨、言語、ドメインから国を推測することはありません。準備状況のスコアには影響しません。",
+      "countriesLabel": "フィード内の国",
+      "moreCountries": "{count, plural, other {ほか#か国}}",
+      "capped": "カタログの{count, plural, other {最初の#件の商品}}を確認しました。",
+      "lead": {
+        "none": "国を確認したフィードはまだありません。",
+        "allMissing": "フィードの{count, plural, other {#件の商品}}のいずれにも国が記載されていません。",
+        "ok": "{count, plural, other {#件の商品}}すべてで国が正しく記載されています。",
+        "some": "{total, plural, other {#件の商品}}のうち{ok}件で国が正しく記載されています。{left}件は確認が必要です。"
+      },
+      "usOnly": "OpenAIの標準のフィードアップロードは、現在米国のみを対象としています。ほかの国については、先にOpenAIの承認が必要です。",
+      "examples": "例",
+      "more": "{count, plural, other {ほか#件の商品}}",
+      "products": "{count, plural, other {#件の商品}}",
+      "missing": {
+        "title": "国の記載なし · {count, plural, other {#件の商品}}",
+        "fix": "フィード内のこれらの商品に <field></field> を追加してください。例: <example></example>。OpenAIでは必須の項目です。",
+        "none": "国なし"
+      },
+      "invalid": {
+        "title": "国コードの誤り · {count, plural, other {#件の商品}}",
+        "fix": "国コードは大文字2文字で記載してください。判別できる場合は、正しいコードを横に表示します。",
+        "unknown": "は国コードではありません",
+        "more": "{count, plural, other {ほか#件のコード}}"
+      },
+      "mismatched": {
+        "title": "通貨が国と一致しない · {count, plural, other {#件の商品}}",
+        "fix": "問題ない場合もありますが、確認してください。別の通貨で販売するストアもあります。"
+      },
+      "unread": {
+        "title": "未確認 · {count, plural, other {#件の商品}}",
+        "detail": "フィードは次回の読み取り時に確認されます。読み取りは毎日行われます。ファイルの場合は、もう一度アップロードすると確認されます。"
+      },
+      "notGiven": {
+        "title": "確認対象外 · {count, plural, other {#件の商品}}",
+        "detail": "これらはストアまたはGoogle Merchant Centerの商品で、国の情報が提供されません。OpenAIにフィードを送信している場合は、連携すると確認できます。"
+      },
+      "update": "更新",
+      "connect": "連携"
+    },
     "plan": {
       "types": {
         "optimize_page": "ページを最適化",
@@ -30448,6 +30491,58 @@
       "startAction": "登録して、アクションを開始する",
       "completeAction": "登録して、アクションを完了する",
       "assignAction": "登録して、チームにアクションを割り当てる"
+    }
+  },
+  "publicTools": {
+    "ctaTitle": "AI の回答があなたのブランドをどう語っているかを確認",
+    "ctaText": "ChatGPT、Gemini、Google AI の回答を Ansvisor で追跡できます。",
+    "seeDemo": "デモを見る"
+  },
+  "robotsTool": {
+    "title": "AI ボット向け robots.txt 作成ツール",
+    "metaDescription": "サイトを読める AI ボットを選び、他のルールはそのままに、完成した robots.txt をコピーできます。無料、アカウント不要、ブラウザ内で動作します。",
+    "subtitle": "サイトを読める AI ボットを選び、完成したファイルをコピーできます。アカウントは不要です。",
+    "private": "貼り付けた内容はブラウザの外に送信されません。",
+    "bots": {
+      "title": "各ボットの役割",
+      "bot": "ボット",
+      "company": "会社",
+      "does": "役割",
+      "follows": "robots.txt に従うか",
+      "followsAnswer": {
+        "yes": "はい",
+        "notAlways": "従わない場合あり",
+        "usuallyNot": "通常は従わない"
+      },
+      "what": {
+        "oai-searchbot": "ChatGPT の検索回答に使うページを探します。",
+        "claude-searchbot": "Claude の検索回答に使うページを探します。",
+        "perplexitybot": "Perplexity の回答に表示し、リンクするページを探します。",
+        "duckassistbot": "出典を示す DuckDuckGo の AI 回答のためにページを読みます。",
+        "mistralai-index": "Mistral のアシスタントの検索に使うページを探します。",
+        "chatgpt-user": "ChatGPT での質問に必要なとき、ページを開きます。",
+        "claude-user": "Claude での質問に必要なとき、ページを開きます。",
+        "perplexity-user": "Perplexity での質問に必要なとき、ページを開きます。",
+        "mistralai-user": "Mistral のアシスタントでの質問に必要なとき、ページを開きます。",
+        "gptbot": "OpenAI のモデルを学習させるためにページを集めます。",
+        "claudebot": "Anthropic のモデルを学習させるためにページを集めます。",
+        "google-extended": "クローラーではありません。ページを Gemini に使ってよいかを Google に伝えます。Google 検索には影響しません。"
+      }
+    },
+    "know": {
+      "title": "知っておきたいこと",
+      "place": {
+        "title": "ファイルの置き場所",
+        "text": "サイトのルートに置きます：example.com/robots.txt。サブドメインごとに必要です。"
+      },
+      "firewall": {
+        "title": "ファイアウォールには独自のルールがあります",
+        "text": "robots.txt で許可していても、CDN やファイアウォールがボットを拒否することがあります。"
+      },
+      "promise": {
+        "title": "許可は保証ではありません",
+        "text": "許可したボットはページを読めます。AI の回答に使われるかどうかは AI しだいです。"
+      }
     }
   }
 }
