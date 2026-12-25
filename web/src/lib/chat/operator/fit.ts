@@ -106,6 +106,8 @@ export type UnmappedReason =
   | 'playbook'
   /** The AEO coach for Claude clients on the MCP server, not Chat's. */
   | 'mcp_coach'
+  /** For coding agents that build a site (builder-kit/), not Chat's. */
+  | 'coding_agent'
   /** The Operator's own skill (PR 4): it is never a candidate. */
   | 'operator'
   /** Its work is real but no category, signal or KPI says it. */
@@ -137,6 +139,7 @@ export const UNMAPPED_SKILLS: Readonly<Record<string, UnmappedReason>> = Object.
   image: 'playbook',
   'ansvisor-aeo-coach': 'mcp_coach',
   'ansvisor-aeo-coach-standalone': 'mcp_coach',
+  'ai-search-ready-site': 'coding_agent',
   operator: 'operator',
 });
 
