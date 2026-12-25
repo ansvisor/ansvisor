@@ -22984,6 +22984,49 @@
         }
       }
     },
+    "feedCountries": {
+      "title": "Países onde seus produtos são vendidos",
+      "aboutLabel": "Sobre os países dos produtos",
+      "about": "Lido da coluna target_countries do seu feed. Nunca deduzimos um país a partir de uma moeda, um idioma ou um domínio. Isso não muda sua pontuação de prontidão.",
+      "countriesLabel": "Países no seu feed",
+      "moreCountries": "{count, plural, one {mais # país} other {mais # países}}",
+      "capped": "Verificado {count, plural, one {no primeiro # produto} other {nos primeiros # produtos}} do seu catálogo.",
+      "lead": {
+        "none": "Nenhum feed foi lido para verificar os países ainda.",
+        "allMissing": "Seu feed não informa país em {count, plural, one {seu # produto} other {nenhum dos # produtos}}.",
+        "ok": "Os países estão corretos em {count, plural, one {seu # produto} other {todos os # produtos}}.",
+        "some": "Os países estão corretos em {ok} de {total, plural, one {# produto} other {# produtos}}. {left} precisam de atenção."
+      },
+      "usOnly": "Por enquanto, o envio padrão de feeds da OpenAI é voltado apenas aos EUA. Para outros países, você precisa primeiro da aprovação da OpenAI.",
+      "examples": "Exemplos",
+      "more": "e {count, plural, one {mais # produto} other {mais # produtos}}",
+      "products": "{count, plural, one {# produto} other {# produtos}}",
+      "missing": {
+        "title": "Sem país · {count, plural, one {# produto} other {# produtos}}",
+        "fix": "Adicione <field></field> a esses produtos no seu feed, por exemplo <example></example>. A OpenAI exige esse campo.",
+        "none": "sem país"
+      },
+      "invalid": {
+        "title": "Código de país incorreto · {count, plural, one {# produto} other {# produtos}}",
+        "fix": "Escreva o código do país com duas letras maiúsculas. O correto aparece ao lado quando conseguimos identificá-lo.",
+        "unknown": "não é um código de país",
+        "more": "e {count, plural, one {mais # código} other {mais # códigos}}"
+      },
+      "mismatched": {
+        "title": "A moeda não corresponde ao país · {count, plural, one {# produto} other {# produtos}}",
+        "fix": "Pode estar certo, então confira: algumas lojas vendem em outra moeda."
+      },
+      "unread": {
+        "title": "Ainda não verificado · {count, plural, one {# produto} other {# produtos}}",
+        "detail": "Um feed é verificado na próxima leitura, que acontece todos os dias. Envie um arquivo novamente para que ele seja verificado."
+      },
+      "notGiven": {
+        "title": "Não verificado · {count, plural, one {# produto} other {# produtos}}",
+        "detail": "Eles vêm de uma loja ou do Google Merchant Center, que não nos informam os países. Se você envia um feed à OpenAI, conecte-o para que ele seja verificado."
+      },
+      "update": "Atualizar",
+      "connect": "Conectar"
+    },
     "plan": {
       "types": {
         "optimize_page": "Otimizar página",

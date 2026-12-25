@@ -22982,6 +22982,49 @@
         }
       }
     },
+    "feedCountries": {
+      "title": "Landen waar uw producten worden verkocht",
+      "aboutLabel": "Over de landen van producten",
+      "about": "Gelezen uit de kolom target_countries van uw feed. We leiden een land nooit af uit een valuta, taal of domein. Uw gereedheidsscore verandert hierdoor niet.",
+      "countriesLabel": "Landen in uw feed",
+      "moreCountries": "{count, plural, one {nog # land} other {nog # landen}}",
+      "capped": "Gecontroleerd op {count, plural, one {het eerste # product} other {de eerste # producten}} van uw catalogus.",
+      "lead": {
+        "none": "Er is nog geen feed op landen gecontroleerd.",
+        "allMissing": "Uw feed noemt bij geen van de {count, plural, one {# product} other {# producten}} een land.",
+        "ok": "De landen kloppen bij {count, plural, one {uw # product} other {alle # producten}}.",
+        "some": "De landen kloppen bij {ok} van de {total, plural, one {# product} other {# producten}}. Bekijk de overige {left}."
+      },
+      "usOnly": "De standaard feedupload van OpenAI is voorlopig alleen op de VS gericht. Voor andere landen hebt u eerst goedkeuring van OpenAI nodig.",
+      "examples": "Voorbeelden",
+      "more": "en {count, plural, one {nog # product} other {nog # producten}}",
+      "products": "{count, plural, one {# product} other {# producten}}",
+      "missing": {
+        "title": "Geen land · {count, plural, one {# product} other {# producten}}",
+        "fix": "Voeg <field></field> toe aan deze producten in uw feed, bijvoorbeeld <example></example>. OpenAI vereist dit.",
+        "none": "geen land"
+      },
+      "invalid": {
+        "title": "Onjuiste landcode · {count, plural, one {# product} other {# producten}}",
+        "fix": "Schrijf de landcode met twee hoofdletters. De juiste staat ernaast als we die kunnen bepalen.",
+        "unknown": "is geen landcode",
+        "more": "en {count, plural, one {nog # code} other {nog # codes}}"
+      },
+      "mismatched": {
+        "title": "Valuta past niet bij het land · {count, plural, one {# product} other {# producten}}",
+        "fix": "Dit kan kloppen, controleer het: sommige winkels verkopen in een andere valuta."
+      },
+      "unread": {
+        "title": "Nog niet gecontroleerd · {count, plural, one {# product} other {# producten}}",
+        "detail": "Een feed wordt gecontroleerd zodra hij weer wordt gelezen, wat elke dag gebeurt. Upload een bestand opnieuw om het te laten controleren."
+      },
+      "notGiven": {
+        "title": "Niet gecontroleerd · {count, plural, one {# product} other {# producten}}",
+        "detail": "Deze komen uit een winkel of Google Merchant Center, die ons de landen niet doorgeven. Stuurt u OpenAI een feed, verbind die dan om hem te laten controleren."
+      },
+      "update": "Bijwerken",
+      "connect": "Verbinden"
+    },
     "plan": {
       "types": {
         "optimize_page": "Pagina optimaliseren",

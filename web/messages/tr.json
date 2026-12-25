@@ -22974,6 +22974,49 @@
         }
       }
     },
+    "feedCountries": {
+      "title": "Ürünlerin satıldığı ülkeler",
+      "aboutLabel": "Ürün ülkeleri hakkında",
+      "about": "Feed'inizdeki target_countries sütunundan okunur. Ülkeyi para biriminden, dilden ya da alan adından tahmin etmeyiz. Hazırlık puanınızı değiştirmez.",
+      "countriesLabel": "Feed'inizdeki ülkeler",
+      "moreCountries": "{count, plural, one {# ülke daha} other {# ülke daha}}",
+      "capped": "Kataloğunuzun {count, plural, one {ilk # ürünü} other {ilk # ürünü}} kontrol edildi.",
+      "lead": {
+        "none": "Ülke bilgisi için henüz bir feed okunmadı.",
+        "allMissing": "Feed'inizdeki {count, plural, one {# üründe} other {# ürünün hiçbirinde}} ülke bilgisi yok.",
+        "ok": "{count, plural, one {# ürününüzde} other {# ürünün hepsinde}} ülke bilgisi doğru.",
+        "some": "{total, plural, one {# ürün} other {# ürün}} içinden {ok} üründe ülke bilgisi doğru, {left} ürüne bakmanız gerekiyor."
+      },
+      "usOnly": "OpenAI'ın standart feed yüklemesi şu an yalnız ABD'yi hedefliyor. Diğer ülkeler için önce OpenAI'dan onay almanız gerekiyor.",
+      "examples": "Örnekler",
+      "more": "ve {count, plural, one {# ürün daha} other {# ürün daha}}",
+      "products": "{count, plural, one {# ürün} other {# ürün}}",
+      "missing": {
+        "title": "Ülkesi yok · {count, plural, one {# ürün} other {# ürün}}",
+        "fix": "Feed'inizde bu ürünlere <field></field> ekleyin, örneğin <example></example>. OpenAI bu alanı zorunlu tutuyor.",
+        "none": "ülke yok"
+      },
+      "invalid": {
+        "title": "Ülke kodu geçersiz · {count, plural, one {# ürün} other {# ürün}}",
+        "fix": "İki büyük harfli ülke kodunu yazın. Bilebildiğimizde doğrusu yanındadır.",
+        "unknown": "bir ülke kodu değil",
+        "more": "ve {count, plural, one {# kod daha} other {# kod daha}}"
+      },
+      "mismatched": {
+        "title": "Para birimi ülkeyle eşleşmiyor · {count, plural, one {# ürün} other {# ürün}}",
+        "fix": "Hata olmayabilir, kontrol edin: bazı mağazalar başka para birimiyle satar."
+      },
+      "unread": {
+        "title": "Henüz kontrol edilmedi · {count, plural, one {# ürün} other {# ürün}}",
+        "detail": "Feed bir sonraki okunuşunda kontrol edilir; bu her gün olur. Dosya yüklediyseniz kontrol için yeniden yükleyin."
+      },
+      "notGiven": {
+        "title": "Kontrol edilmedi · {count, plural, one {# ürün} other {# ürün}}",
+        "detail": "Bu ürünler bir mağazadan ya da Google Merchant Center'dan geliyor; ülkeleri bize bildirmiyorlar. OpenAI'a bir feed gönderiyorsanız kontrol için onu bağlayın."
+      },
+      "update": "Güncelle",
+      "connect": "Bağla"
+    },
     "plan": {
       "types": {
         "optimize_page": "Sayfayı optimize et",

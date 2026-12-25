@@ -22986,6 +22986,49 @@
         }
       }
     },
+    "feedCountries": {
+      "title": "Pays où vos produits sont vendus",
+      "aboutLabel": "À propos des pays des produits",
+      "about": "Lu dans la colonne target_countries de votre flux. Nous ne déduisons jamais un pays d'une devise, d'une langue ou d'un domaine. Votre score de préparation ne change pas.",
+      "countriesLabel": "Pays de votre flux",
+      "moreCountries": "{count, plural, one {# autre pays} other {# autres pays}}",
+      "capped": "Vérifié sur {count, plural, one {le premier # produit} other {les # premiers produits}} de votre catalogue.",
+      "lead": {
+        "none": "Aucun flux n'a encore été lu pour les pays.",
+        "allMissing": "Votre flux n'indique de pays pour aucun de ses {count, plural, one {# produit} other {# produits}}.",
+        "ok": "Les pays sont corrects pour {count, plural, one {votre # produit} other {vos # produits}}.",
+        "some": "Les pays sont corrects pour {ok} produits sur {total, plural, one {#} other {#}}. {left} sont à vérifier."
+      },
+      "usOnly": "L'envoi de flux standard d'OpenAI ne cible pour l'instant que les États-Unis. Pour les autres pays, il vous faut d'abord l'accord d'OpenAI.",
+      "examples": "Exemples",
+      "more": "et {count, plural, one {# autre produit} other {# autres produits}}",
+      "products": "{count, plural, one {# produit} other {# produits}}",
+      "missing": {
+        "title": "Pays absent · {count, plural, one {# produit} other {# produits}}",
+        "fix": "Ajoutez <field></field> à ces produits dans votre flux, par exemple <example></example>. OpenAI l'exige.",
+        "none": "aucun pays"
+      },
+      "invalid": {
+        "title": "Code pays incorrect · {count, plural, one {# produit} other {# produits}}",
+        "fix": "Écrivez le code du pays en deux lettres majuscules. Le bon code figure à côté quand nous pouvons le déterminer.",
+        "unknown": "n'est pas un code pays",
+        "more": "et {count, plural, one {# autre code} other {# autres codes}}"
+      },
+      "mismatched": {
+        "title": "Devise différente de celle du pays · {count, plural, one {# produit} other {# produits}}",
+        "fix": "Ce n'est pas forcément une erreur, vérifiez : certaines boutiques vendent dans une autre devise."
+      },
+      "unread": {
+        "title": "Pas encore vérifié · {count, plural, one {# produit} other {# produits}}",
+        "detail": "Un flux est vérifié à sa prochaine lecture, qui a lieu chaque jour. Importez de nouveau un fichier pour le faire vérifier."
+      },
+      "notGiven": {
+        "title": "Non vérifié · {count, plural, one {# produit} other {# produits}}",
+        "detail": "Ces produits viennent d'une boutique ou de Google Merchant Center, qui ne nous indiquent pas les pays. Si vous envoyez un flux à OpenAI, connectez-le pour le faire vérifier."
+      },
+      "update": "Mettre à jour",
+      "connect": "Connecter"
+    },
     "plan": {
       "types": {
         "optimize_page": "Optimiser la page",

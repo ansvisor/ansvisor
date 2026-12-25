@@ -26,6 +26,17 @@ import { CATALOG, CATEGORY_DECISIONS, REMOVED_PRODUCT, SITE_URL, pageUrl } from 
 
 /** The feed's address and when it was added; it is read every morning. */
 export const FEED_URL = `${SITE_URL}/feeds/google-shopping.xml`;
+/**
+ * Where the feed says its products are sold (#3856): the US, but for one it
+ * also sells in Canada, one with a wrong code and two that name no country,
+ * so Readiness has something to show.
+ */
+const COUNTRIES = {
+  'BL-HOU': '["US","CA"]',
+  'BL-KEN': 'us',
+  'BL-EQ-GRN': null,
+  'BL-EQ-POK': null,
+};
 const SOURCE_DAYS_AGO = 30;
 const SYNC_HOUR_UTC = 4;
 
@@ -61,6 +72,7 @@ export function feedItems(product) {
       condition: 'new',
       size: label,
       product_type: product.type,
+      target_countries: product.id in COUNTRIES ? COUNTRIES[product.id] : '["US"]',
     };
   });
 }
@@ -117,6 +129,7 @@ function recordRows(brandId, source, items, { at, firstSeen, removedAt = null })
         source,
         product_id: productIds.get(product_external_id),
         ...columns,
+        target_countries: columns.target_countries ?? null,
         content_hash: hashOf(variant),
         removed_at: removedAt,
         first_seen_at: firstSeen,
@@ -193,6 +206,7 @@ export function catalogRows({ brandId, now }) {
     last_counts: {
       format: parsed.format,
       items: parsed.items.length,
+      countriesRead: true,
       skipped: 0,
       errors: [],
       products: { added: 0, changed: 0, removed: 0, unchanged: live.products.length },

@@ -22576,6 +22576,49 @@
         }
       }
     },
+    "feedCountries": {
+      "title": "Countries your products are sold in",
+      "aboutLabel": "About product countries",
+      "about": "Read from the target_countries column of your feed. We never guess a country from a currency, a language or a domain. This doesn't change your readiness score.",
+      "countriesLabel": "Countries in your feed",
+      "moreCountries": "{count, plural, one {# more country} other {# more countries}}",
+      "capped": "Checked on {count, plural, one {the first # product} other {the first # products}} of your catalog.",
+      "lead": {
+        "none": "No feed has been read for countries yet.",
+        "allMissing": "Your feed names no country on any of its {count, plural, one {# product} other {# products}}.",
+        "ok": "The countries are right on {count, plural, one {your # product} other {all # products}}.",
+        "some": "The countries are right on {ok} of {total, plural, one {# product} other {# products}}. {left} need a look."
+      },
+      "usOnly": "OpenAI's standard feed upload targets only the US for now. For other countries, you need OpenAI's approval first.",
+      "examples": "Examples",
+      "more": "and {count, plural, one {# more product} other {# more products}}",
+      "products": "{count, plural, one {# product} other {# products}}",
+      "missing": {
+        "title": "No country · {count, plural, one {# product} other {# products}}",
+        "fix": "Add <field></field> to these products in your feed, for example <example></example>. OpenAI requires it.",
+        "none": "no country"
+      },
+      "invalid": {
+        "title": "Wrong country code · {count, plural, one {# product} other {# products}}",
+        "fix": "Write the country's code in two capital letters. The right one is beside it when we can tell.",
+        "unknown": "isn't a country code",
+        "more": "and {count, plural, one {# more code} other {# more codes}}"
+      },
+      "mismatched": {
+        "title": "Currency doesn't match the country · {count, plural, one {# product} other {# products}}",
+        "fix": "This may be fine, so check it: some stores sell in another currency."
+      },
+      "unread": {
+        "title": "Not checked yet · {count, plural, one {# product} other {# products}}",
+        "detail": "A feed is checked the next time it's read, which happens every day. Upload a file again to have it checked."
+      },
+      "notGiven": {
+        "title": "Not checked · {count, plural, one {# product} other {# products}}",
+        "detail": "These come from a store or Google Merchant Center, which don't tell us the countries. If you send OpenAI a feed, connect it to have it checked."
+      },
+      "update": "Update",
+      "connect": "Connect"
+    },
     "plan": {
       "types": {
         "optimize_page": "Optimize page",
