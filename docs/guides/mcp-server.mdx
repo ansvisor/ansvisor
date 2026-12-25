@@ -10,6 +10,53 @@ natural-language conversation. No npm package, no local process — just a URL.
 Claude and ChatGPT connect by signing in to Ansvisor; every client can also
 connect with an API key.
 
+## Try it without an account
+
+The public demo server answers about a sample brand, Brewline Coffee, with no
+account and no key:
+
+```
+https://app.ansvisor.com/api/public/demo-mcp
+```
+
+- **Claude** (claude.ai and the apps): on the
+  [connectors page](https://claude.ai/customize/connectors), choose **Add → Add
+  custom connector**, enter the address and pick **No sign-in**. On Team and
+  Enterprise plans, an owner adds it under **Organization settings →
+  Connectors** first.
+- **Claude Code**:
+
+  ```bash
+  claude mcp add --transport http ansvisor-demo https://app.ansvisor.com/api/public/demo-mcp
+  ```
+
+- **ChatGPT** (on the web): open [Plugins](https://chatgpt.com/plugins), choose
+  the plus button, then **Add custom MCP server**. Enter the address as the
+  **Server URL** and pick **No authentication**. Which plans and roles may add
+  one is ChatGPT's setting, not Ansvisor's.
+- **Cursor**: add to `~/.cursor/mcp.json`:
+
+  ```json
+  {
+    "mcpServers": {
+      "ansvisor-demo": { "url": "https://app.ansvisor.com/api/public/demo-mcp" }
+    }
+  }
+  ```
+
+Then ask _"How visible is Brewline Coffee in AI answers this week, and who is
+ahead of it?"_
+
+The figures are made up, and every answer says so. The demo has 11 of the
+read-only tools below, with the same names and inputs: `list_brands`,
+`list_topics`, `list_prompts`, `list_competitors`, `list_citations`,
+`list_actions`, `get_action`, `get_visibility_summary`, `get_visibility_trend`,
+`get_prompt_performance` and `get_competitor_comparison`. It reads a fixed
+sample of the last 1, 7 and 30 days, never a workspace, so it can't filter by
+model or region, and a field the sample doesn't hold is `null`. Each address
+may make 120 requests a minute. It ignores any key sent to it, so don't send
+one. A self-hosted instance has no demo server.
+
 ## Connect by signing in
 
 Claude (claude.ai, the desktop and mobile apps and Claude Code) and ChatGPT
