@@ -1,0 +1,232 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { assertBrandAccess } from '../lib/access.js';
+import { FaqsError, PAGE_SIZE, PAGE_TYPES } from '../lib/faqs/page-list.js';
+import {
+  MAX_PAGES,
+  addPage,
+  addSpare,
+  countQuestions,
+  editQuestion,
+  itemById,
+  pagesWithState,
+  readSets,
+  removeQuestion,
+  setCounts,
+  startSets,
+} from '../lib/faqs/store.js';
+import { MAX_QUESTION_CHARS } from '../lib/faqs/text.js';
+import { wakeFaqWorker } from '../lib/faqs/worker.js';
+import { PlanLimitError } from '../lib/plan-guard.js';
+import { contentFaqEditLimiter, contentFaqRunLimiter } from '../middleware/rate-limiter.js';
+import { assertWriter } from './catalog.js';
+
+/**
+ * Content › FAQs (#3867, lib/faqs): buyers' questions suggested for many of a
+ * brand's pages at once and approved by a person. Members read; admins and
+ * managers change. What takes long runs in the background (worker.js): these
+ * answer at once and `status` says where it stands.
+ *
+ *   - GET  /api/content-faqs/pages?brandId&type&search&offset: the pages to
+ *     pick from, each with where its FAQs stand;
+ *   - POST /api/content-faqs/pages { brandId, url, type? }: an address added;
+ *   - POST /api/content-faqs/pages/check { brandId, urls }: how many
+ *     questions these pages answer already, read live, no AI;
+ *   - GET  /api/content-faqs/status?brandId: how many sets stand at each step;
+ *   - GET  /api/content-faqs/sets?brandId&status=a,b: the sets with their questions;
+ *   - POST /api/content-faqs/sets { brandId, pages, again? }: questions asked for;
+ *   - PATCH /api/content-faqs/questions/:id { question }: a question reworded;
+ *   - POST /api/content-faqs/questions/:id/remove: taken out, a spare takes its place;
+ *   - POST /api/content-faqs/questions/:id/add: a spare added.
+ */
+
+const router = Router();
+const MAY = 'change FAQs';
+
+function fail(req, res, err, what) {
+  if (err instanceof FaqsError) {
+    return res.status(err.status).json({ error: err.message, code: err.code, ...err.extra });
+  }
+  if (err instanceof PlanLimitError) {
+    return res.status(err.statusCode).json({ error: err.message, code: 'plan_limit' });
+  }
+  if (err?.status === 403 || err?.status === 404) {
+    return res.status(err.status).json({
+      error: err.message,
+      code: err.code ?? (err.status === 404 ? 'not_found' : 'forbidden'),
+    });
+  }
+  req.log.error({ err: { name: err?.name, message: err?.message } }, what);
+  return res.status(500).json({ error: 'Failed to update the FAQs', code: 'failed' });
+}
+
+/** A route: its input checked, its errors answered. */
+const handle = (schema, from, what, run) => async (req, res) => {
+  const parsed = schema.safeParse(req[from] ?? {});
+  if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
+  try {
+    return res.json(await run(parsed.data, req));
+  } catch (err) {
+    return fail(req, res, err, `content faqs ${what} error`);
+  }
+};
+
+const brandId = z.guid();
+const pageUrl = z.string().min(1).max(2048);
+const pageType = z.enum(PAGE_TYPES);
+
+const listQuery = z.object({
+  brandId,
+  type: pageType.optional(),
+  search: z.string().max(200).optional().default(''),
+  offset: z.coerce.number().int().min(0).max(100_000).optional().default(0),
+});
+
+router.get(
+  '/pages',
+  handle(listQuery, 'query', 'pages', async (input, req) => {
+    await assertBrandAccess(input.brandId, req.user.id);
+    return pagesWithState(input.brandId, {
+      type: input.type ?? null,
+      search: input.search,
+      offset: input.offset,
+    });
+  }),
+);
+
+const addBody = z.object({ brandId, url: pageUrl, type: pageType.optional() }).strict();
+
+router.post(
+  '/pages',
+  contentFaqEditLimiter,
+  handle(addBody, 'body', 'add page', async (input, req) => {
+    await assertWriter(input.brandId, req.user.id, MAY);
+    const page = { url: input.url, type: input.type };
+    return { page: await addPage(input.brandId, page, { userId: req.user.id }) };
+  }),
+);
+
+const checkBody = z.object({ brandId, urls: z.array(pageUrl).min(1).max(PAGE_SIZE) }).strict();
+
+router.post(
+  '/pages/check',
+  contentFaqRunLimiter,
+  handle(checkBody, 'body', 'check pages', async (input, req) => {
+    await assertWriter(input.brandId, req.user.id, MAY);
+    return { counts: await countQuestions(input.brandId, input.urls) };
+  }),
+);
+
+router.get(
+  '/status',
+  handle(z.object({ brandId }), 'query', 'status', async (input, req) => {
+    await assertBrandAccess(input.brandId, req.user.id);
+    return { counts: await setCounts(input.brandId) };
+  }),
+);
+
+const STATUSES = [
+  'queued',
+  'measuring',
+  'review',
+  'approved',
+  'ready',
+  'sending',
+  'sent',
+  'published',
+  'failed',
+];
+const setsQuery = z.object({
+  brandId,
+  status: z
+    .string()
+    .max(200)
+    .transform((value) => value.split(','))
+    .pipe(z.array(z.enum(STATUSES)).min(1)),
+});
+
+router.get(
+  '/sets',
+  handle(setsQuery, 'query', 'sets', async (input, req) => {
+    await assertBrandAccess(input.brandId, req.user.id);
+    return { sets: await readSets(input.brandId, { statuses: input.status }) };
+  }),
+);
+
+const startBody = z
+  .object({
+    brandId,
+    pages: z
+      .array(z.object({ url: pageUrl, type: pageType.optional() }).strict())
+      .min(1)
+      .max(MAX_PAGES),
+    again: z.boolean().optional().default(false),
+  })
+  .strict();
+
+router.post(
+  '/sets',
+  contentFaqRunLimiter,
+  handle(startBody, 'body', 'start', async (input, req) => {
+    await assertWriter(input.brandId, req.user.id, MAY);
+    const result = await startSets(input.brandId, input.pages, {
+      userId: req.user.id,
+      again: input.again,
+    });
+    if (result.started) wakeFaqWorker();
+    return result;
+  }),
+);
+
+/** The question a request names, once the person may change its own brand's FAQs. */
+async function ownItem(req) {
+  const item = await itemById(req.params.id);
+  await assertWriter(item.brand_id, req.user.id, MAY);
+  return item;
+}
+
+/** The set a changed question is in, as it now stands. */
+async function setOf(item) {
+  const [set] = await readSets(item.brand_id, { ids: [item.set_id] });
+  return { set: set ?? null };
+}
+
+const none = z.object({}).strict();
+const questionBody = z
+  .object({
+    question: z
+      .string()
+      .min(1)
+      .max(MAX_QUESTION_CHARS * 2),
+  })
+  .strict();
+
+router.patch(
+  '/questions/:id',
+  contentFaqEditLimiter,
+  handle(questionBody, 'body', 'edit question', async (input, req) => {
+    const item = await ownItem(req);
+    await editQuestion(item, input.question);
+    return setOf(item);
+  }),
+);
+router.post(
+  '/questions/:id/remove',
+  contentFaqEditLimiter,
+  handle(none, 'body', 'remove question', async (_input, req) => {
+    const item = await ownItem(req);
+    await removeQuestion(item);
+    return setOf(item);
+  }),
+);
+router.post(
+  '/questions/:id/add',
+  contentFaqEditLimiter,
+  handle(none, 'body', 'add question', async (_input, req) => {
+    const item = await ownItem(req);
+    await addSpare(item);
+    return setOf(item);
+  }),
+);
+
+export default router;

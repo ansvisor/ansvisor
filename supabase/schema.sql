@@ -95450,3 +95450,196 @@ grant execute on function public.insights_chosen_first_daily(uuid, text[], date,
 comment on function public.insights_chosen_first_daily(uuid, text[], date, date, text[], text, uuid, integer) is
   'Chosen first (00708): of the answers to the prompts of these intents, how many name the brand, and each live competitor, before every other tracked brand, per engine, with the prompts where a rival is first more often. Null for a brand the caller can''t see.';
 
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00709_faq_pages.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00709: FAQs for many pages at once, questions approved first (#3867)
+-- ============================================================================
+-- Content › FAQs suggests buyers' questions for a brand's existing product,
+-- category and service pages, has a person approve them, writes the answers
+-- and sends them to the site as a draft (server/src/lib/faqs).
+--
+--   * faq_pages: a page of the brand's that FAQs were asked for, or whose
+--     questions were counted. `url_key` (host without www, path, no query)
+--     keeps one row a page.
+--   * faq_sets: one set of questions for a page, from asked for to
+--     published. A page has one set in the works and one published at most;
+--     a new one replaces the published one only once it is published itself.
+--       queued     -> the worker reads the page and asks for questions
+--       measuring  -> questions kept, their Google volumes still to look up
+--       review     -> waits for a person
+--       approved   -> the worker writes the answers
+--       ready      -> answers written
+--       sending    -> the worker puts them in the site's draft
+--       sent       -> in the site's draft
+--       published  -> found on the live page
+--       replaced / discarded / failed
+--     claimed_at and attempts are the worker's: a run that stops is taken
+--     again, a set tried three times fails.
+--   * faq_items: a set's questions: the ones to publish, the spares and the
+--     removed ones, each with its measured sources, then its answer.
+--   * faq_keyword_volumes: Google's monthly searches for a phrase, kept 30
+--     days so a phrase is asked for once whatever the brand. No brand data.
+--   * claim_faq_sets(): the worker's next sets, one brand's at a time, under
+--     SKIP LOCKED so two servers never take the same one.
+--
+-- Server only: no session reads or writes these tables (the API checks the
+-- person's brand). Schema only: new, empty tables.
+
+create table if not exists public.faq_pages (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  url text not null check (char_length(url) <= 2048 and url ~ '^https?://'),
+  url_key text not null check (char_length(url_key) between 1 and 2048),
+  name text not null check (char_length(name) between 1 and 300),
+  page_type text not null check (page_type in ('product', 'category', 'service')),
+  product_id uuid references public.catalog_products(id) on delete set null,
+  -- A person typed the address in ("Add address").
+  added boolean not null default false,
+  -- Questions the live page answers, when it was last read.
+  existing_count integer check (existing_count is null or existing_count >= 0),
+  checked_at timestamptz,
+  created_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  unique (brand_id, url_key)
+);
+
+create table if not exists public.faq_sets (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  page_id uuid not null references public.faq_pages(id) on delete cascade,
+  status text not null default 'queued' check (status in (
+    'queued', 'measuring', 'review', 'approved', 'ready', 'sending', 'sent',
+    'published', 'replaced', 'discarded', 'failed')),
+  -- A short code of what went wrong last, never a provider's words.
+  error text check (error is null or char_length(error) <= 100),
+  -- The FAQ's heading on the page, in the brand's language.
+  heading text check (heading is null or char_length(heading) <= 200),
+  claimed_at timestamptz,
+  attempts smallint not null default 0,
+  created_by uuid references public.profiles(id) on delete set null,
+  approved_by uuid references public.profiles(id) on delete set null,
+  approved_at timestamptz,
+  written_at timestamptz,
+  downloaded_at timestamptz,
+  -- Where the draft went: provider, the item's id, its collection, its address there.
+  target text check (target is null or char_length(target) <= 40),
+  external jsonb,
+  sent_at timestamptz,
+  published_at timestamptz,
+  live_checked_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create unique index if not exists faq_sets_one_working
+  on public.faq_sets (page_id)
+  where status in ('queued', 'measuring', 'review', 'approved', 'ready', 'sending', 'sent');
+create unique index if not exists faq_sets_one_published
+  on public.faq_sets (page_id) where status = 'published';
+create index if not exists faq_sets_brand_idx on public.faq_sets (brand_id, created_at desc);
+create index if not exists faq_sets_page_idx on public.faq_sets (page_id, created_at desc);
+create index if not exists faq_sets_work_idx
+  on public.faq_sets (created_at)
+  where status in ('queued', 'measuring', 'approved', 'sending');
+
+create table if not exists public.faq_items (
+  id uuid primary key default gen_random_uuid(),
+  set_id uuid not null references public.faq_sets(id) on delete cascade,
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  kind text not null check (kind in ('chosen', 'spare', 'removed')),
+  position smallint not null default 0 check (position between 0 and 99),
+  question text not null check (char_length(question) between 1 and 300),
+  -- The Google search the question's volume is measured for.
+  keyword text check (keyword is null or char_length(keyword) <= 80),
+  -- [{ type: google|fanout|followup|page|you, volume?, text?, answers? }], measured only.
+  sources jsonb not null default '[]'::jsonb,
+  -- Neither the page nor the brand's facts answer it: the person is asked.
+  needs_info boolean not null default false,
+  pinned boolean not null default false,
+  answer text check (answer is null or char_length(answer) between 1 and 1000),
+  answer_state text not null default 'none' check (answer_state in ('none', 'ready', 'needed')),
+  -- Where the answer's fact is: page, catalog, brand or you (the person wrote it).
+  answer_source text check (answer_source in ('page', 'catalog', 'brand', 'you')),
+  edited boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists faq_items_set_idx on public.faq_items (set_id, position);
+create index if not exists faq_items_brand_idx on public.faq_items (brand_id);
+
+create table if not exists public.faq_keyword_volumes (
+  keyword text not null check (char_length(keyword) between 1 and 80),
+  location_code integer not null default 0,
+  language_code text not null default '',
+  volume integer not null default 0 check (volume >= 0),
+  fetched_at timestamptz not null default now(),
+  primary key (keyword, location_code, language_code)
+);
+
+do $$
+declare
+  t text;
+begin
+  foreach t in array array['faq_pages', 'faq_sets', 'faq_items', 'faq_keyword_volumes'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on table public.%I from public, anon, authenticated', t);
+    execute format('grant all on table public.%I to service_role', t);
+  end loop;
+end;
+$$;
+
+create or replace function public.claim_faq_sets(
+  p_statuses text[],
+  p_limit integer default 50,
+  p_stale interval default interval '5 minutes'
+)
+returns setof public.faq_sets
+language sql
+volatile
+security invoker
+set search_path = ''
+as $$
+  with next_brand as (
+    select s.brand_id
+    from public.faq_sets s
+    where s.status = any (p_statuses)
+      and (s.claimed_at is null or s.claimed_at < now() - p_stale)
+    order by s.created_at
+    limit 1
+  ),
+  picked as (
+    select s.id
+    from public.faq_sets s
+    where s.brand_id = (select brand_id from next_brand)
+      and s.status = any (p_statuses)
+      and (s.claimed_at is null or s.claimed_at < now() - p_stale)
+    order by s.created_at, s.id
+    limit least(greatest(coalesce(p_limit, 50), 1), 50)
+    for update skip locked
+  )
+  update public.faq_sets s
+  set claimed_at = now(), attempts = s.attempts + 1, updated_at = now()
+  from picked
+  where s.id = picked.id
+  returning s.*;
+$$;
+
+revoke all on function public.claim_faq_sets(text[], integer, interval) from public, anon, authenticated;
+grant execute on function public.claim_faq_sets(text[], integer, interval) to service_role;
+
+comment on table public.faq_pages is
+  'Content › FAQs (#3867, 00709): a brand''s page FAQs were asked for, or whose questions were counted. Server only.';
+comment on table public.faq_sets is
+  'Content › FAQs (#3867, 00709): one set of questions and answers for a page, from asked for to published. Server only.';
+comment on table public.faq_items is
+  'Content › FAQs (#3867, 00709): a set''s questions with their measured sources and answers. Server only.';
+comment on table public.faq_keyword_volumes is
+  'Content › FAQs (#3867, 00709): Google''s monthly searches for a phrase, kept 30 days for every brand. Server only.';
+comment on function public.claim_faq_sets(text[], integer, interval) is
+  'Content › FAQs (#3867, 00709): the worker''s next sets, one brand''s at a time, marked claimed. SKIP LOCKED: two servers never take one set. Service role only.';
+
+notify pgrst, 'reload schema';
+

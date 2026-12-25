@@ -218,6 +218,33 @@ export const botUploadLimiter = rateLimit({
   },
 });
 
+// Content › FAQs (#3867): questions asked for, up to 50 pages at a time, and
+// the pages' own ones counted. The workspace's AI budget bounds the cost.
+export const contentFaqRunLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  keyGenerator: apiLimiterKey,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests, please try again later.',
+  },
+});
+
+// Content › FAQs' small changes: a person goes through 50 pages of 15 questions.
+export const contentFaqEditLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 900,
+  keyGenerator: apiLimiterKey,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests, please try again later.',
+  },
+});
+
 // A catalog category's page set by hand, or put back to its match (shopping
 // path, 00350): a person goes down the table a row at a time, so a bucket
 // of its own, wider than the syncs'. Reading the table takes the API's.
