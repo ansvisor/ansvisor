@@ -110,6 +110,16 @@
       "lastDays": "{days, plural, one {de afgelopen dag} other {de afgelopen # dagen}}",
       "all": "de hele gevolgde geschiedenis",
       "custom": "het geselecteerde bereik"
+    },
+    "change": {
+      "from": "{direction, select, up {gestegen van {value}} other {gedaald van {value}}}",
+      "arrow": "{direction, select, up {↑ van {value}} other {↓ van {value}}}",
+      "more": "{value} meer",
+      "fewer": "{value} minder",
+      "same": "ongeveer gelijk",
+      "outOf100": "/100",
+      "namedIn": "{kind, select, oneIn {Genoemd in 1 op de {n} AI-antwoorden.} other {Genoemd in {share} van de AI-antwoorden.}}",
+      "was": "was {value}"
     }
   },
   "marketPicker": {
@@ -12690,7 +12700,6 @@
       "coverage": "Dekking",
       "coverageTip": "Aandeel van beantwoorde prompts waarin u minstens één keer voorkomt.",
       "coverageSub": "{visible} van {active} prompts",
-      "pointsChange": "{value} ptn",
       "shareOfVoice": "Share of voice",
       "shareOfVoiceTip": "Uw vermeldingen gedeeld door vermeldingen van alle gevolgde merken.",
       "shareOfVoiceSub": "van merkvermeldingen",
@@ -12712,17 +12721,17 @@
       "seeAnswersLabel": "{metric}: de antwoorden erachter bekijken",
       "openActions": "{count, plural, one {# open actie} other {# open acties}}",
       "openActionsView": "Bekijken",
-      "openActionsLabel": "{metric}: {count, plural, one {# open actie bekijken} other {# open acties bekijken}}"
+      "openActionsLabel": "{metric}: {count, plural, one {# open actie bekijken} other {# open acties bekijken}}",
+      "countTip": "{previous} in de vorige periode, nu {current} ({percent})."
     },
     "summary": {
       "label": "Overzicht",
-      "visibility": "zichtbaarheid",
+      "visibility": "Zichtbaarheid",
       "lowSample": "{count, plural, one {(kleine steekproef · # antwoord)} other {(kleine steekproef · # antwoorden)}}",
       "rank": "#{rank}",
       "ofCount": "van {count}",
-      "pts": "{value} pt",
-      "behind": "achter {name}",
-      "ahead": "voor {name}",
+      "behind": "{gap} achter {name}",
+      "ahead": "{gap} voor op {name}",
       "tied": "gelijk met {name}",
       "upMost": "Meest gewonnen op:",
       "downMost": "Meest verloren op:",
@@ -12736,7 +12745,9 @@
       "staleNoRun": "Sindsdien geen run, dus er wordt geen verandering getoond.",
       "firstMeasurement": "Eerste meting",
       "trendFromDay3": "trend vanaf dag 3",
-      "firstDaysHint": "Veranderingen en de trendlijn verschijnen vanaf de derde dag van tracking."
+      "firstDaysHint": "Veranderingen en de trendlijn verschijnen vanaf de derde dag van tracking.",
+      "score": "{value}/100",
+      "platformScore": "{value}/100"
     },
     "thisMonth": {
       "title": "Ansvisor deze maand voor u",
@@ -12878,7 +12889,6 @@
       "vsPrevious": "vs. vorige",
       "leadsOn": "Leidt bij",
       "leadsOnTip": "Prompts waarvan de antwoorden dit merk in de periode vaker noemen dan enig ander gevolgd merk. Bij een gelijkspel leidt niemand.",
-      "points": "{value} ptn",
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
       "nextStep": "{rival} leidt bij {count, plural, one {# prompt} other {# prompts}}, meer dan enig ander merk: in die antwoorden kan uw aandeel groeien."
     },
@@ -12893,16 +12903,16 @@
       "moreLabel": "Toon {count, plural, one {# ander merk} other {# andere merken}}",
       "showAll": "Toon alle {count}",
       "showLess": "Minder tonen",
-      "gapTo": "{gap} pt. om #{rank} in te halen",
+      "gapTo": "nog {gap} om #{rank} in te halen",
       "tiedWith": "Gelijk met #{rank}",
       "lever": "hefboom: {platform}"
     },
     "whyChanged": {
-      "title": "Wat u punten opleverde en kostte",
+      "title": "Wat uw score bewoog",
       "rowLowSample": "Kleine steekproef",
       "fullBreakdown": "Volledige uitsplitsing",
-      "gains": "Leverde punten op",
-      "drops": "Kostte punten",
+      "gains": "Verhoogde uw score",
+      "drops": "Verlaagde uw score",
       "kind": {
         "platform": "Platform",
         "topic": "Onderwerp",
@@ -12913,7 +12923,7 @@
       "range": "{prev} → {cur}",
       "open": "Open {name} in de uitsplitsing",
       "lowSample": "Te weinig antwoorden vergeleken om de verandering te verklaren: {cur} deze periode, {prev} ervoor.",
-      "steady": "U hield uw score vast: niets veranderde die met 0,1 pt. of meer.",
+      "steady": "U hield uw score vast: niets veranderde die met 0,1 of meer.",
       "newExcluded": "{count, plural, one {# nieuwe prompt} other {# nieuwe prompts}}{hasDate, select, yes { · {date}} other {}} · eigen basislijn, niet meegeteld",
       "newIncluded": "{count, plural, one {# nieuwe prompt} other {# nieuwe prompts}}{hasDate, select, yes { · {date}} other {}} · meegeteld in de verandering"
     },
@@ -13004,14 +13014,14 @@
         "3d": "laatste 3 dagen",
         "7d": "laatste 7 dagen"
       },
-      "rose": "{metric} steeg {change} ptn op {platform}",
-      "fell": "{metric} daalde {change} ptn op {platform}",
+      "rose": "{platform}: {metric} {current}, gestegen van {baseline}",
+      "fell": "{platform}: {metric} {current}, gedaald van {baseline}",
       "positionWorse": "Gemiddelde positie verslechterde met {change} op {platform}",
       "positionBetter": "Gemiddelde positie verbeterde met {change} op {platform}",
-      "rivalUp": "{name} won {change} ptn op {platform}",
-      "rivalDown": "{name} verloor {change} ptn op {platform}",
-      "detail": "{current} in de {window} vs. {baseline} in de 28 dagen ervoor · {answers} antwoorden",
-      "rivalDetail": "hun {metric} {current} in de {window} vs. {baseline} ervoor · {answers} antwoorden",
+      "rivalUp": "{name} op {platform}: {metric} {current}, gestegen van {baseline}",
+      "rivalDown": "{name} op {platform}: {metric} {current}, gedaald van {baseline}",
+      "detail": "{window} vs. de 28 dagen ervoor · {answers} antwoorden",
+      "rivalDetail": "{window} vs. de 28 dagen ervoor · {answers} antwoorden",
       "steady": "Stabiel op {value}/100 op {platform}",
       "steadyDetail": "het stabielste platform · {range}",
       "answers": "Antwoorden bekijken",
@@ -13046,7 +13056,6 @@
       "chartInfoLabel": "Wat de lijn laat zien",
       "chartInfo": "Elk punt is de AI-zichtbaarheidsscore van één dag, van 0 tot 100: hoeveel van die dag gevolgde AI-antwoorden uw merk noemen, uw pagina's citeren en u vroeg noemen. De linkeras is de score; de waarden aan de uiteinden zijn de eerste en de laatste dag. Oranje stippen markeren dagen waarop u Action Center-taken afrondde: beweeg erover om ze te zien.",
       "today": "Vandaag",
-      "points": "{change} ptn",
       "scoreInfoLabel": "Hoe de verandering wordt gemeten",
       "scoreInfo": "Doorgestreept: het gemiddelde van uw eerste {days, plural, one {dag} other {# dagen}} met antwoorden in de periode. Groot getal: het gemiddelde van uw laatste {days, plural, one {dag} other {# dagen}}. Middelen voorkomt dat de antwoorden van één dag de verandering bepalen. Markeringen op de lijn zijn afgeronde Action Center-taken.",
       "noScore": "Nog niet genoeg antwoorden in deze periode om te vergelijken.",
@@ -13091,14 +13100,15 @@
         "rank": "Positie tussen concurrenten: {ranks} van {count} merken",
         "visits": "AI-bezoeken aan onze site: {visits}",
         "visitsCompare": "AI-bezoeken aan onze site: {current} in de laatste {days} dagen, tegenover {baseline} in de eerste {days} dagen"
-      }
+      },
+      "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
       "title": "Eerste meting · naast uw concurrenten",
       "subtitle": "Zichtbaarheidsscore uit de eerste trackingantwoorden",
       "rank": "#{rank} / {count}",
-      "behind": "{value} punten achter {name}",
-      "ahead": "{value} punten voor {name}",
+      "behind": "{name} scoort {value} hoger",
+      "ahead": "U scoort {value} hoger dan {name}",
       "tied": "Gelijk met {name}",
       "you": "U",
       "barsLabel": "Zichtbaarheidsscore per merk",
@@ -13141,14 +13151,13 @@
       "filter": "Funnelfase",
       "you": "U",
       "lead": "U staat voor",
-      "behind": "{gap} ptn achter",
+      "behind": "Achter",
       "lowSample": "Kleine steekproef",
       "none": "Geen merk genoemd",
       "aCompetitor": "Een concurrent",
-      "chooseBehind": "Bij Kiezen, de fase die het dichtst bij een aankoop ligt, staat u {gap} punten achter {leader}.",
+      "chooseBehind": "Bij Kiezen, de fase die het dichtst bij een aankoop ligt, heeft {leader} {them} van de antwoorden en u {you}.",
       "chooseLead": "U staat voor bij Kiezen, de fase die het dichtst bij een aankoop ligt.",
-      "change": "{value} ptn",
-      "changeNote": "Naast uw aandeel: de verandering in punten ten opzichte van de vorige periode.",
+      "changeNote": "Naast uw aandeel: wat het in de vorige periode was.",
       "unstaged": "{count, plural, one {# beantwoorde prompt heeft nog geen fase: de intentie ervan is nog niet gelezen.} other {# beantwoorde prompts hebben nog geen fase: hun intentie is nog niet gelezen.}}",
       "howTitle": "Hoe fasen worden toegewezen",
       "how": "Elke prompt valt op basis van zijn intentie in een fase. Leren bevat hoe-, wat-is- en probleemoplossende vragen. Vergelijken bevat vergelijkingen en vragen als 'X of Y'. Kiezen bevat vragen naar de beste en naar aanbevelingen. Leren is de bovenkant van de funnel (TOFU), Vergelijken het midden (MOFU) en Kiezen de onderkant (BOFU)."
@@ -13169,8 +13178,8 @@
     },
     "firstMoves": {
       "label": "Wat eerst te doen",
-      "passLine": "U staat #{rank} van {count} · nog <b>{gap} pt.</b> te gaan",
-      "topLine": "U staat #1 van {count} · de dichtste rivaal, {competitor}, staat {gap} pt. achter",
+      "passLine": "U staat #{rank} van {count} met {you}/100 · nog <b>{gap} meer</b> om {them} te bereiken",
+      "topLine": "U staat #1 van {count} · de dichtste rivaal, {competitor}, staat {gap} achter",
       "since": "{period, select, day {Sinds gisteren} week {Sinds vorige week} month {Sinds vorige maand} other {Sinds de periode ervoor}}",
       "title": "Doe dit eerst",
       "source": "{period, select, day {Uit de antwoorden van vandaag} other {Uit de antwoorden van deze periode}}",
@@ -13409,7 +13418,7 @@
       },
       "sentiment": {
         "title": "Nettosentiment",
-        "body": "Van de antwoorden die u noemen: het aandeel positief minus het aandeel negatief, in punten. Antwoorden die alleen uw site citeren tellen niet mee: die zijn altijd neutraal. Sentiment wordt naast Zichtbaarheid getoond, maar maakt geen deel uit van de score.",
+        "body": "Van de antwoorden die u noemen: het aandeel positief minus het aandeel negatief, van −100 tot 100. Antwoorden die alleen uw site citeren tellen niet mee: die zijn altijd neutraal. Sentiment wordt naast Zichtbaarheid getoond, maar maakt geen deel uit van de score.",
         "formula": "Nettosentiment = % positieve antwoorden − % negatieve antwoorden (van antwoorden die u noemen, zoals op de pagina Vermeldingen)"
       },
       "position": {
@@ -13495,10 +13504,9 @@
         "cur": "Huidig",
         "change": "Wijziging"
       },
-      "pts": "pnt",
-      "signedPts": "{value} pnt",
-      "contributionPts": "{direction, select, down {daalde met} other {steeg met}} {value} pnt",
-      "contributionMentions": "{direction, select, down {verloor} other {won}} {count, plural, one {# vermelding} other {# vermeldingen}}"
+      "contributionPts": "{direction, select, down {haalde er {value} af} other {voegde {value} toe}}",
+      "contributionMentions": "{direction, select, down {verloor} other {won}} {count, plural, one {# vermelding} other {# vermeldingen}}",
+      "outOf100": "/100"
     },
     "page": {
       "noDataTitle": "Nog geen trackinggegevens",

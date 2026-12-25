@@ -8856,7 +8856,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -8892,7 +8892,7 @@
         },
         {
           "heading": "The summary line",
-          "text": "Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. While the card is one line, the line also shows your Visibility score and rank."
+          "text": "Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility and where it came from, such as **Visibility up from 11**, and the platforms that moved most, such as **Google AI Mode 37/100, up from 25**. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. While the card is one line, the line also shows your Visibility score and rank."
         },
         {
           "heading": "Rival alerts",
@@ -8900,7 +8900,7 @@
         },
         {
           "heading": "A brand's first days",
-          "text": "Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:\n\n- The trend and the **Leaderboard** move up, right under the dark summary card, above the key metric cards.\n- In the trend's place, **First measurement · next to your competitors** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how many points you are behind the leader.\n- The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.\n- The summary line says **First measurement · trend from day 3**, without what moved most.\n\nFrom day 3, the trend line and the changes show as usual."
+          "text": "Until a brand's answers cover three days, a trend has only a point or two and a change compares a day with a day. So on a new brand's first two days the Overview shows its first measurement instead:\n\n- The trend and the **Leaderboard** move up, right under the dark summary card, above the key metric cards.\n- In the trend's place, **First measurement · next to your competitors** shows your Visibility score as a gold bar beside your strongest six competitors, with your rank and how much more the leader scores, such as **Acme scores 14 more**.\n- The key metric cards say **first measurement** instead of **vs previous period**, with no change and no small daily line. The **Leaderboard** shows no change.\n- The summary line says **First measurement · trend from day 3**, without what moved most.\n\nFrom day 3, the trend line and the changes show as usual."
         },
         {
           "heading": "The key metric cards",
@@ -8912,7 +8912,7 @@
         },
         {
           "heading": "Coverage and the rates",
-          "text": "**Coverage** says in words where you appear, such as **You appear in 15 of 60 prompts**. Coverage, **Share of voice**, **Citation rate**, **Named first** and **Citation share** show their change in percentage points, such as **+5 pts**, so it isn't read as a number of prompts.\n\nWhen answers came in but none names you yet, **Net sentiment**, **Avg. position** and **Named first** say **Not named yet**: they're measured in the answers that name you, and fill in once one does."
+          "text": "**Coverage** says in words where you appear, such as **You appear in 15 of 60 prompts**. Coverage, **Share of voice**, **Citation rate**, **Named first** and **Citation share** show what the share was before, such as **up from 20%**, so it isn't read as a number of prompts. **Visibility** shows **/100** after its score, and **Mentions** and **Citations** say how many more or fewer, such as **1.7K fewer**.\n\nWhen answers came in but none names you yet, **Net sentiment**, **Avg. position** and **Named first** say **Not named yet**: they're measured in the answers that name you, and fill in once one does."
         },
         {
           "heading": "The answers behind a card",
@@ -8936,7 +8936,7 @@
         },
         {
           "heading": "Leaderboard",
-          "text": "The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. Under your row it shows the points you need to pass the brand ahead, such as **4.1 pts to pass #2**, and the platform where that brand leads you most.\n\n**Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page."
+          "text": "The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. A score's change says where it came from, such as **↑ from 11**. Under your row it shows how much more you need to pass the brand ahead, such as **4.1 more to pass #2**, and the platform where that brand leads you most.\n\n**Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page."
         },
         {
           "heading": "You vs. rivals",
@@ -8944,7 +8944,7 @@
         },
         {
           "heading": "AI share of voice",
-          "text": "The **AI share of voice** card shows, of every tracked brand AI names in your prompts' answers, how often it names each one. The donut puts your share in the middle, beside the top five brands and **Others**. The line next to it follows your share against all rivals together over the range.\n\nIts leaderboard lists every brand with its logo, **Mentions**, **Share**, the change in points against the period just before, and **Leads on**: the prompts whose answers name that brand more often than any other tracked brand. A tie leads for nobody, and the 24-hour view has no **Leads on**. When a rival leads on more prompts than anyone, a note under the board names it: those answers are where your share can grow."
+          "text": "The **AI share of voice** card shows, of every tracked brand AI names in your prompts' answers, how often it names each one. The donut puts your share in the middle, beside the top five brands and **Others**. The line next to it follows your share against all rivals together over the range.\n\nIts leaderboard lists every brand with its logo, **Mentions**, **Share**, what its share was in the period just before, such as **was 22%**, and **Leads on**: the prompts whose answers name that brand more often than any other tracked brand. A tie leads for nobody, and the 24-hour view has no **Leads on**. When a rival leads on more prompts than anyone, a note under the board names it: those answers are where your share can grow."
         },
         {
           "heading": "By AI platform",
@@ -8963,12 +8963,12 @@
           "text": "When a platform fails to answer a prompt, Ansvisor asks it again by itself, with nothing for you to press. A failed answer is asked again about 20 minutes later, at most twice. A couple of hours after the day's run ends, every prompt location still without an answer that day is asked once more.\n\nA prompt is never asked twice on the same day once it has its answer, so catching up doesn't add answers beyond your plan. A Google search that shows no AI Overview is a result, not a failure: it isn't asked again. Paused brands, and workspaces without an active plan, aren't caught up.\n\nIn **Data health**, **Caught up** shows per platform the answers that came in this way, and a line under the table sums them up. **Missing** counts only what is still empty after that."
         },
         {
-          "heading": "What won and lost you points",
-          "text": "**What won and lost you points** lists the platforms, topics and prompts that moved your Visibility most, under **Won you points** and **Lost you points**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.\n\nClick a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
+          "heading": "What moved your score",
+          "text": "**What moved your score** lists the platforms, topics and prompts that moved your Visibility most, under **Raised your score** and **Lowered your score**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.\n\nClick a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
         },
         {
           "heading": "Share of funnel",
-          "text": "The **Share of funnel** card splits your prompts into three stages by their intent:\n\n- **Learn · TOFU**, the top of the funnel: how-to, what-is and problem-solving questions.\n- **Compare · MOFU**, the middle: comparisons and X vs Y questions.\n- **Choose · BOFU**, the bottom: best-of and recommendation questions, closest to a purchase.\n\nEach stage shows your share of the brand mentions (the Share of voice card's), the competitor named most there, and your gap in points. Beside your share is its change in points against the previous period: green up, red down. A stage under 20 answers says **Low sample**, with no gap or change. The card follows the page's filters except **Funnel stage**; a line under it gives your gap at Choose.\n\nPrompts whose intent hasn't been read yet have no stage; the card counts them. With no staged prompt, the card isn't shown."
+          "text": "The **Share of funnel** card splits your prompts into three stages by their intent:\n\n- **Learn · TOFU**, the top of the funnel: how-to, what-is and problem-solving questions.\n- **Compare · MOFU**, the middle: comparisons and X vs Y questions.\n- **Choose · BOFU**, the bottom: best-of and recommendation questions, closest to a purchase.\n\nEach stage shows your share of the brand mentions (the Share of voice card's), and the competitor named most there, marked **Behind** when it leads you. Beside your share is what it was in the previous period, such as **was 50%**: green up, red down. A stage under 20 answers says **Low sample**, with no gap or change. The card follows the page's filters except **Funnel stage**; a line under it gives your gap at Choose.\n\nPrompts whose intent hasn't been read yet have no stage; the card counts them. With no staged prompt, the card isn't shown."
         },
         {
           "heading": "Topics you win and lose",
@@ -9004,7 +9004,7 @@
         },
         {
           "heading": "A weekly review",
-          "text": "1. Set the range to **7d**. Is your Visibility up or down? If it's down, **What won and lost you points** shows which platforms, topics and prompts moved it.\n2. In **By AI platform**, find the platform with the lowest score or the highlighted biggest drop: that's your next investment.\n3. Look at the suggested topics and prompts in **Opportunities**, and track one to three of them.\n4. From **Opportunities** under **Content** in the sidebar, open the opportunity for the topic that did worst this week and click **Build brief**."
+          "text": "1. Set the range to **7d**. Is your Visibility up or down? If it's down, **What moved your score** shows which platforms, topics and prompts moved it.\n2. In **By AI platform**, find the platform with the lowest score or the highlighted biggest drop: that's your next investment.\n3. Look at the suggested topics and prompts in **Opportunities**, and track one to three of them.\n4. From **Opportunities** under **Content** in the sidebar, open the opportunity for the topic that did worst this week and click **Build brief**."
         },
         {
           "heading": "While answers arrive",
@@ -9082,6 +9082,11 @@
       "route": "/dashboard/insights",
       "keywords": [
         "visibility score",
+        "how changes are written",
+        "pts",
+        "points",
+        "up from",
+        "about the same",
         "citation position",
         "rank among sources",
         "platform filter",
@@ -9110,7 +9115,7 @@
         "share of cited links"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -9122,7 +9127,11 @@
         },
         {
           "heading": "Watch the change, not the number",
-          "text": "Don't fixate on the absolute number; watch how it moves. A brand growing from 18 to 24 in a quarter is healthier than one stuck at 50.\n\nEvery change compares the selected range with the period of the same length just before it, over only the prompts answered in both. Visibility changes are in points; Mentions and Citations change in percent."
+          "text": "Don't fixate on the absolute number; watch how it moves. A brand growing from 18 to 24 in a quarter is healthier than one stuck at 50.\n\nEvery change compares the selected range with the period of the same length just before it, over only the prompts answered in both."
+        },
+        {
+          "heading": "How changes are written",
+          "text": "Ansvisor shows both numbers rather than a difference in points:\n\n- **Visibility**, a score from 0 to 100: **12/100, up from 11**. Its card's (i) adds how often AI names you, such as **Named in 1 in 5 AI answers**.\n- **Shares** (Share of voice, Citation rate, Named first, Citation share, Coverage): **18%, up from 11%**; in a narrow column, **was 11%**.\n- **Counts** (Mentions, Citations): how many more or fewer, short on the card (**1.7K fewer**); the (i) gives the exact numbers and the percent.\n- **Rank**: **#11 of 22**.\n- A change under 1 either way reads **about the same**."
         },
         {
           "heading": "A score of 0",
@@ -9218,9 +9227,9 @@
       "route": "/dashboard/insights",
       "keywords": [
         "why it changed",
-        "what won and lost you points",
-        "won you points",
-        "lost you points",
+        "what moved your score",
+        "raised your score",
+        "lowered your score",
         "visibility breakdown",
         "see answers",
         "answers tab",
@@ -9238,23 +9247,23 @@
         "score change explained"
       ],
       "plan": "all",
-      "updated": "2026-12-20",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
-          "text": "When your Visibility goes up or down on the **Visibility** page, two parts of the page explain it: the **What won and lost you points** card and the **Visibility Breakdown** panel. Both compare the date range you picked with the period of the same length just before it."
+          "text": "When your Visibility goes up or down on the **Visibility** page, two parts of the page explain it: the **What moved your score** card and the **Visibility Breakdown** panel. Both compare the date range you picked with the period of the same length just before it."
         },
         {
           "heading": "How a change is measured",
-          "text": "Every change compares the selected range with the period of the same length just before it, **vs previous period**, over only the prompts answered in both periods. Adding prompts doesn't inflate it.\n\nVisibility changes are in points; Mentions and Citations change in percent. With **All** selected there is no earlier period, so no change is shown. A rate based on fewer than 20 answers says **Low sample** and shows no change."
+          "text": "Every change compares the selected range with the period of the same length just before it, **vs previous period**, over only the prompts answered in both periods. Adding prompts doesn't inflate it.\n\nA change says where the number came from, such as **up from 11**, and under 1 either way **about the same**; Mentions and Citations say how many more or fewer, such as **1.7K fewer**. With **All** selected there is no earlier period, so no change is shown. A rate based on fewer than 20 answers says **Low sample** and shows no change."
         },
         {
-          "heading": "The What won and lost you points card",
-          "text": "**What won and lost you points** lists the platforms, topics and prompts that moved your Visibility most, under **Won you points** and **Lost you points**. Each row shows its own score before and after, and its effect on your overall score. With **All** selected, the card doesn't show. When either period has fewer than 20 answers, it says there are too few answers to explain the change. When the period before has no answers at all, as on a brand's first day, it says **First measurement · no earlier period to compare**.\n\nA note counts the prompts added during the period: they aren't counted in the change. Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
+          "heading": "The What moved your score card",
+          "text": "**What moved your score** lists the platforms, topics and prompts that moved your Visibility most, under **Raised your score** and **Lowered your score**. Each row shows its own score before and after, and its effect on your overall score. With **All** selected, the card doesn't show. When either period has fewer than 20 answers, it says there are too few answers to explain the change. When the period before has no answers at all, as on a brand's first day, it says **First measurement · no earlier period to compare**.\n\nA note counts the prompts added during the period: they aren't counted in the change. Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
         },
         {
           "heading": "The Visibility Breakdown panel",
-          "text": "The **Visibility** card, a row of **What won and lost you points** and **Full breakdown** all open the **Visibility Breakdown** panel. It compares the selected range with the period of the same length just before it, and names the prompt and platform behind the biggest gain or drop.\n\nIt lists every slice under three tabs: **Prompts**, **Platforms** and **Topics**. Click a prompt to open its page, where **Platform Results** shows each AI answer and the sources it cited."
+          "text": "The **Visibility** card, a row of **What moved your score** and **Full breakdown** all open the **Visibility Breakdown** panel. It compares the selected range with the period of the same length just before it, and names the prompt and platform behind the biggest gain or drop.\n\nIt lists every slice under three tabs: **Prompts**, **Platforms** and **Topics**. Click a prompt to open its page, where **Platform Results** shows each AI answer and the sources it cited."
         },
         {
           "heading": "The Answers tab",
@@ -9262,7 +9271,7 @@
         },
         {
           "heading": "Investigate a sharp drop",
-          "text": "1. Click the **Visibility** card, or the dropped row in **What won and lost you points**. The panel names the prompt and platform behind the biggest drop.\n2. Click the prompt to open its page and read the answers under **Platform Results**. Is your brand still mentioned but named later, or completely absent?\n3. Check the competition: the **Leaderboard** and **Topics you win and lose** show who leads where. A competitor surge is often the cause; **Head-to-Head** opens the Competitors page for a closer look.\n4. Check the sources each answer cited; the **Citations** card opens the **Citations** tab. A retracted article or a new competitor post is often the trigger."
+          "text": "1. Click the **Visibility** card, or the dropped row in **What moved your score**. The panel names the prompt and platform behind the biggest drop.\n2. Click the prompt to open its page and read the answers under **Platform Results**. Is your brand still mentioned but named later, or completely absent?\n3. Check the competition: the **Leaderboard** and **Topics you win and lose** show who leads where. A competitor surge is often the cause; **Head-to-Head** opens the Competitors page for a closer look.\n4. Check the sources each answer cited; the **Citations** card opens the **Citations** tab. A retracted article or a new competitor post is often the trigger."
         },
         {
           "heading": "Decide what to do",

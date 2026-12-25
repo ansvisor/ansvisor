@@ -110,6 +110,16 @@
       "lastDays": "{days, plural, one {dem letzten Tag} other {den letzten # Tagen}}",
       "all": "dem gesamten erfassten Verlauf",
       "custom": "dem ausgewählten Zeitraum"
+    },
+    "change": {
+      "from": "{direction, select, up {gestiegen von {value}} other {gesunken von {value}}}",
+      "arrow": "{direction, select, up {↑ von {value}} other {↓ von {value}}}",
+      "more": "{value} mehr",
+      "fewer": "{value} weniger",
+      "same": "etwa gleich",
+      "outOf100": "/100",
+      "namedIn": "{kind, select, oneIn {In 1 von {n} KI-Antworten genannt.} other {In {share} der KI-Antworten genannt.}}",
+      "was": "vorher {value}"
     }
   },
   "marketPicker": {
@@ -12694,7 +12704,6 @@
       "coverage": "Abdeckung",
       "coverageTip": "Anteil beantworteter Prompts, in denen Sie mindestens einmal vorkommen.",
       "coverageSub": "{visible} von {active} Prompts",
-      "pointsChange": "{value} Pkt.",
       "shareOfVoice": "Share of Voice",
       "shareOfVoiceTip": "Ihre Erwähnungen geteilt durch die Erwähnungen aller beobachteten Marken.",
       "shareOfVoiceSub": "der Markenerwähnungen",
@@ -12716,7 +12725,8 @@
       "seeAnswersLabel": "{metric}: die Antworten dahinter ansehen",
       "openActions": "{count, plural, one {# offene Aktion} other {# offene Aktionen}}",
       "openActionsView": "Ansehen",
-      "openActionsLabel": "{metric}: {count, plural, one {die # offene Aktion ansehen} other {die # offenen Aktionen ansehen}}"
+      "openActionsLabel": "{metric}: {count, plural, one {die # offene Aktion ansehen} other {die # offenen Aktionen ansehen}}",
+      "countTip": "{previous} im vorigen Zeitraum, jetzt {current} ({percent})."
     },
     "summary": {
       "label": "Zusammenfassung",
@@ -12724,9 +12734,8 @@
       "lowSample": "{count, plural, one {(geringe Stichprobe · # Antwort)} other {(geringe Stichprobe · # Antworten)}}",
       "rank": "#{rank}",
       "ofCount": "von {count}",
-      "pts": "{value} Pkt.",
-      "behind": "hinter {name}",
-      "ahead": "vor {name}",
+      "behind": "{gap} hinter {name}",
+      "ahead": "{gap} vor {name}",
       "tied": "gleichauf mit {name}",
       "upMost": "Am meisten gewonnen auf:",
       "downMost": "Am meisten verloren auf:",
@@ -12740,7 +12749,9 @@
       "staleNoRun": "Seitdem gab es keinen Durchlauf, daher wird keine Änderung angezeigt.",
       "firstMeasurement": "Erste Messung",
       "trendFromDay3": "Trend ab Tag 3",
-      "firstDaysHint": "Veränderungen und die Trendlinie erscheinen ab dem dritten Tracking-Tag."
+      "firstDaysHint": "Veränderungen und die Trendlinie erscheinen ab dem dritten Tracking-Tag.",
+      "score": "{value}/100",
+      "platformScore": "{value}/100"
     },
     "thisMonth": {
       "title": "Ansvisor diesen Monat für Sie",
@@ -12882,7 +12893,6 @@
       "vsPrevious": "ggü. Vorzeitraum",
       "leadsOn": "Führt bei",
       "leadsOnTip": "Prompts, deren Antworten diese Marke im Zeitraum häufiger nennen als jede andere getrackte Marke. Bei Gleichstand führt niemand.",
-      "points": "{value} Pkt.",
       "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
       "nextStep": "{rival} führt bei {count, plural, one {# Prompt} other {# Prompts}}, mehr als jede andere Marke: In diesen Antworten kann Ihr Anteil wachsen."
     },
@@ -12897,16 +12907,16 @@
       "moreLabel": "{count, plural, one {# weitere Marke anzeigen} other {# weitere Marken anzeigen}}",
       "showAll": "Alle {count} anzeigen",
       "showLess": "Weniger anzeigen",
-      "gapTo": "{gap} Pkt., um #{rank} zu überholen",
+      "gapTo": "noch {gap}, um #{rank} zu überholen",
       "tiedWith": "Gleichauf mit #{rank}",
       "lever": "Hebel: {platform}"
     },
     "whyChanged": {
-      "title": "Was Ihnen Punkte gebracht und gekostet hat",
+      "title": "Was Ihren Score bewegt hat",
       "rowLowSample": "Kleine Stichprobe",
       "fullBreakdown": "Vollständige Aufschlüsselung",
-      "gains": "Hat Punkte gebracht",
-      "drops": "Hat Punkte gekostet",
+      "gains": "Hat Ihren Score erhöht",
+      "drops": "Hat Ihren Score gesenkt",
       "kind": {
         "platform": "Plattform",
         "topic": "Thema",
@@ -12917,7 +12927,7 @@
       "range": "{prev} → {cur}",
       "open": "{name} in der Aufschlüsselung öffnen",
       "lowSample": "Zu wenige Antworten verglichen, um die Änderung zu erklären: {cur} in diesem Zeitraum, {prev} davor.",
-      "steady": "Sie haben Ihren Score gehalten: nichts hat ihn um 0,1 Pkt. oder mehr bewegt.",
+      "steady": "Sie haben Ihren Score gehalten: nichts hat ihn um 0,1 oder mehr bewegt.",
       "newExcluded": "{count, plural, one {# neuer Prompt} other {# neue Prompts}}{hasDate, select, yes { · {date}} other {}} · eigene Baseline, nicht gezählt",
       "newIncluded": "{count, plural, one {# neuer Prompt} other {# neue Prompts}}{hasDate, select, yes { · {date}} other {}} · in der Änderung berücksichtigt"
     },
@@ -13008,14 +13018,14 @@
         "3d": "letzten 3 Tagen",
         "7d": "letzten 7 Tagen"
       },
-      "rose": "{metric} ist auf {platform} um {change} Pkt. gestiegen",
-      "fell": "{metric} ist auf {platform} um {change} Pkt. gesunken",
+      "rose": "{platform}: {metric} {current}, gestiegen von {baseline}",
+      "fell": "{platform}: {metric} {current}, gesunken von {baseline}",
       "positionWorse": "Durchschnittliche Position auf {platform} um {change} verschlechtert",
       "positionBetter": "Durchschnittliche Position auf {platform} um {change} verbessert",
-      "rivalUp": "{name} hat auf {platform} {change} Pkt. gewonnen",
-      "rivalDown": "{name} hat auf {platform} {change} Pkt. verloren",
-      "detail": "{current} in den {window} ggü. {baseline} in den 28 Tagen davor · {answers} Antworten",
-      "rivalDetail": "deren {metric} {current} in den {window} ggü. {baseline} davor · {answers} Antworten",
+      "rivalUp": "{name} auf {platform}: {metric} {current}, gestiegen von {baseline}",
+      "rivalDown": "{name} auf {platform}: {metric} {current}, gesunken von {baseline}",
+      "detail": "{window} ggü. den 28 Tagen davor · {answers} Antworten",
+      "rivalDetail": "{window} ggü. den 28 Tagen davor · {answers} Antworten",
       "steady": "Stabil bei {value}/100 auf {platform}",
       "steadyDetail": "die stabilste Plattform · {range}",
       "answers": "Antworten ansehen",
@@ -13050,7 +13060,6 @@
       "chartInfoLabel": "Was die Linie zeigt",
       "chartInfo": "Jeder Punkt ist der KI-Sichtbarkeitswert eines Tages, von 0 bis 100: wie viele der an diesem Tag getrackten KI-Antworten Ihre Marke nennen, Ihre Seiten zitieren und Sie früh nennen. Die linke Achse ist der Wert; die Werte an den Enden sind der erste und der letzte Tag. Orange Punkte markieren Tage, an denen Sie Action-Center-Aufgaben abgeschlossen haben: Fahren Sie darüber, um sie zu sehen.",
       "today": "Heute",
-      "points": "{change} Pkt.",
       "scoreInfoLabel": "Wie die Veränderung gemessen wird",
       "scoreInfo": "Durchgestrichen: der Durchschnitt Ihrer ersten {days, plural, one {Tag} other {# Tage}} mit Antworten im Zeitraum. Große Zahl: der Durchschnitt Ihrer letzten {days, plural, one {Tag} other {# Tage}}. Der Durchschnitt verhindert, dass die Antworten eines einzelnen Tages die Veränderung bestimmen. Markierungen auf der Linie sind abgeschlossene Action-Center-Aufgaben.",
       "noScore": "In diesem Zeitraum gibt es noch nicht genug Antworten für einen Vergleich.",
@@ -13095,14 +13104,15 @@
         "rank": "Rang unter Wettbewerbern: {ranks} von {count} Marken",
         "visits": "KI-Besuche auf unserer Website: {visits}",
         "visitsCompare": "KI-Besuche auf unserer Website: {current} in den letzten {days} Tagen, gegenüber {baseline} in den ersten {days} Tagen"
-      }
+      },
+      "change": "{score}/100, {change}"
     },
     "firstMeasurement": {
       "title": "Erste Messung · neben Ihren Wettbewerbern",
       "subtitle": "Sichtbarkeitswert aus den ersten Tracking-Antworten",
       "rank": "#{rank} / {count}",
-      "behind": "{value} Punkte hinter {name}",
-      "ahead": "{value} Punkte vor {name}",
+      "behind": "{name} erzielt {value} mehr",
+      "ahead": "Sie erzielen {value} mehr als {name}",
       "tied": "Gleichauf mit {name}",
       "you": "Sie",
       "barsLabel": "Sichtbarkeitswert nach Marke",
@@ -13145,14 +13155,13 @@
       "filter": "Funnel-Phase",
       "you": "Sie",
       "lead": "Sie führen",
-      "behind": "{gap} Pkt. zurück",
+      "behind": "Rückstand",
       "lowSample": "Kleine Stichprobe",
       "none": "Keine Marke erwähnt",
       "aCompetitor": "Ein Wettbewerber",
-      "chooseBehind": "In der Phase Auswählen, die dem Kauf am nächsten ist, liegen Sie {gap} Punkte hinter {leader}.",
+      "chooseBehind": "In der Phase Auswählen, die dem Kauf am nächsten ist, hat {leader} {them} der Antworten und Sie {you}.",
       "chooseLead": "In der Phase Auswählen, die dem Kauf am nächsten ist, führen Sie.",
-      "change": "{value} Pkt.",
-      "changeNote": "Neben Ihrem Anteil: seine Veränderung in Punkten gegenüber dem vorherigen Zeitraum.",
+      "changeNote": "Neben Ihrem Anteil: der Wert im vorigen Zeitraum.",
       "unstaged": "{count, plural, one {# beantworteter Prompt hat noch keine Phase: Seine Absicht wurde noch nicht ermittelt.} other {# beantwortete Prompts haben noch keine Phase: Ihre Absicht wurde noch nicht ermittelt.}}",
       "howTitle": "Wie Phasen zugeordnet werden",
       "how": "Jeder Prompt fällt nach seiner Absicht in eine Phase. Lernen umfasst Anleitungs-, Definitions- und Problemlösungsfragen. Vergleichen umfasst Vergleiche und Fragen wie „X oder Y“. Auswählen umfasst Fragen nach dem Besten und nach Empfehlungen. Lernen ist der obere Teil des Funnels (TOFU), Vergleichen die Mitte (MOFU) und Auswählen der untere Teil (BOFU)."
@@ -13173,8 +13182,8 @@
     },
     "firstMoves": {
       "label": "Was zuerst zu tun ist",
-      "passLine": "Sie sind #{rank} von {count} · noch <b>{gap} Pkt.</b>",
-      "topLine": "Sie sind #1 von {count} · der nächste Rivale, {competitor}, liegt {gap} Pkt. zurück",
+      "passLine": "Sie sind #{rank} von {count} mit {you}/100 · noch <b>{gap} mehr</b> bis {them}",
+      "topLine": "Sie sind #1 von {count} · der nächste Rivale, {competitor}, liegt {gap} zurück",
       "since": "{period, select, day {Seit gestern} week {Seit letzter Woche} month {Seit letztem Monat} other {Seit dem Zeitraum davor}}",
       "title": "Zuerst erledigen",
       "source": "{period, select, day {Aus den heutigen Antworten} other {Aus den Antworten dieses Zeitraums}}",
@@ -13413,7 +13422,7 @@
       },
       "sentiment": {
         "title": "Netto-Stimmung",
-        "body": "Von den Antworten, die Sie nennen, der Anteil positiver minus der Anteil negativer Antworten, in Punkten. Antworten, die nur Ihre Website zitieren, werden nicht gezählt: Sie sind immer neutral. Die Stimmung wird neben der Sichtbarkeit angezeigt, ist aber nicht Teil des Wertes.",
+        "body": "Von den Antworten, die Sie nennen, der Anteil positiver minus der Anteil negativer Antworten, von −100 bis 100. Antworten, die nur Ihre Website zitieren, werden nicht gezählt: Sie sind immer neutral. Die Stimmung wird neben der Sichtbarkeit angezeigt, ist aber nicht Teil des Scores.",
         "formula": "Netto-Stimmung = Anteil positiver Antworten in % − Anteil negativer Antworten in % (von Antworten, die Sie nennen, wie auf der Seite „Erwähnungen“)"
       },
       "position": {
@@ -13499,10 +13508,9 @@
         "cur": "Aktuell",
         "change": "Veränderung"
       },
-      "pts": "Pkt.",
-      "signedPts": "{value} Pkt.",
-      "contributionPts": "{direction, select, down {gesunken um} other {gestiegen um}} {value} Pkt.",
-      "contributionMentions": "{direction, select, down {verloren:} other {gewonnen:}} {count, plural, one {# Erwähnung} other {# Erwähnungen}}"
+      "contributionPts": "{direction, select, down {{value} abgezogen} other {{value} beigetragen}}",
+      "contributionMentions": "{direction, select, down {verloren:} other {gewonnen:}} {count, plural, one {# Erwähnung} other {# Erwähnungen}}",
+      "outOf100": "/100"
     },
     "page": {
       "noDataTitle": "Noch keine Tracking-Daten",

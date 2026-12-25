@@ -83,8 +83,9 @@ describe('the leaderboard', () => {
       </NextIntlClientProvider>
     );
     act(() => root.render(board(false)));
-    expect(container.textContent).toContain('↑ 2.5');
-    expect(container.textContent).toContain('↓ 1.5');
+    // Where each score came from (#3815), never a bare difference.
+    expect(container.textContent).toContain('↑ from 27.5');
+    expect(container.textContent).toContain('↓ from 9.5');
     act(() => root.render(board(true)));
     expect(container.textContent).not.toContain('↑');
     expect(container.textContent).not.toContain('↓');

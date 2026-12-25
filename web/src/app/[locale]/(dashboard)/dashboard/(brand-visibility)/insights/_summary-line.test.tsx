@@ -110,8 +110,8 @@ describe('the summary line', () => {
     await render();
     await act(async () => askWhy()!.click());
     expect(panel.current!.fill).toHaveBeenCalledWith(
-      'Why did our visibility change? 27.4 visibility +0.1 · You gained most on: Google AI Mode +1.5 · ' +
-        'You lost most on: Gemini −1.4',
+      'Why did our visibility change? Visibility 27.4/100 about the same · ' +
+        'Gained most on: Google AI Mode 31.3/100, up from 29.8 · Lost most on: Gemini 36.7/100, down from 38.1',
     );
     expect(panel.current!.toggle).toHaveBeenCalledTimes(1);
   });
@@ -137,7 +137,7 @@ describe('the summary line', () => {
     await render();
     await act(async () => copy()!.click());
     expect(writeText).toHaveBeenCalledWith(
-      '27.4 visibility +0.1 · You gained most on: Google AI Mode +1.5 · You lost most on: Gemini −1.4',
+      'Visibility 27.4/100 about the same · Gained most on: Google AI Mode 31.3/100, up from 29.8 · Lost most on: Gemini 36.7/100, down from 38.1',
     );
     expect(toast.success).toHaveBeenCalledWith('Summary copied');
   });
@@ -156,17 +156,18 @@ describe('the summary line', () => {
       .filter((span) => !span.className.includes('sr-only') && span.children.length === 0)
       .map((span) => span.textContent)
       .filter((text) => text && text !== '•');
-    expect(shown.slice(0, 5)).toEqual([
+    expect(shown.slice(0, 6)).toEqual([
       'Since yesterday',
-      '+0.1',
+      'Visibility',
+      'about the same',
       'Google AI Mode',
-      '+1.5',
-      'Gemini',
+      '31.3/100,',
+      'up from 29.8',
     ]);
     expect(line.textContent).not.toContain('27.4');
     expect(line.textContent).not.toContain('#2');
     // A mover's label is still read out.
-    expect(line.querySelector('.sr-only')!.textContent).toBe('You gained most on:');
+    expect(line.querySelector('.sr-only')!.textContent).toBe('Gained most on:');
   });
 
   it('still asks Chat and copies the whole line, the score and the rank included', async () => {
@@ -182,8 +183,8 @@ describe('the summary line', () => {
     await render({ since: 'Since yesterday', competitors });
     await act(async () => copy()!.click());
     expect(writeText).toHaveBeenCalledWith(
-      '27.4 visibility +0.1 · #2 of 2 · 5.8 pts behind Peec AI · You gained most on: Google AI Mode +1.5 · ' +
-        'You lost most on: Gemini −1.4',
+      'Visibility 27.4/100 about the same · #2 of 2 · 5.8 behind Peec AI · ' +
+        'Gained most on: Google AI Mode 31.3/100, up from 29.8 · Lost most on: Gemini 36.7/100, down from 38.1',
     );
   });
 
@@ -223,10 +224,10 @@ describe('the summary line', () => {
       firstDays: true,
     });
     const line = container.querySelector('[data-slot="since-line"]')!;
-    expect(line.textContent).toContain('27.4 visibility');
-    expect(line.textContent).not.toContain('+0.1');
-    expect(line.textContent).not.toContain('You gained most on');
-    expect(line.textContent).not.toContain('You lost most on');
+    expect(line.textContent).toContain('Visibility 27.4/100');
+    expect(line.textContent).not.toContain('about the same');
+    expect(line.textContent).not.toContain('Gained most on');
+    expect(line.textContent).not.toContain('Lost most on');
     const context = line.querySelector('[data-slot="summary-context"]')!;
     expect(context.textContent).toBe('First measurement · trend from day 3');
     expect(context.querySelector('.font-semibold')?.textContent).toBe('First measurement');
@@ -242,9 +243,9 @@ describe('the summary line', () => {
     } as unknown as CompetitorComparisonData;
     await render({ full: true, competitors });
     const line = container.querySelector('[data-slot="since-line"]')!;
-    expect(line.textContent).toContain('27.4 visibility +0.1');
+    expect(line.textContent).toContain('Visibility 27.4/100 about the same');
     expect(line.textContent).toContain('#2 of 2');
-    expect(line.textContent).toContain('You gained most on: Google AI Mode +1.5');
+    expect(line.textContent).toContain('Gained most on: Google AI Mode 31.3/100, up from 29.8');
     expect(line.querySelector('.sr-only')).toBeNull();
     expect(line.textContent).not.toContain('Since yesterday');
     expect(askWhy()).toBeDefined();

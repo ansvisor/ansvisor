@@ -19,7 +19,7 @@ import {
   type LeaderboardItem,
   type PlatformTableRow,
 } from '@/lib/insights-summary';
-import { arrowChange, TONE_TEXT } from './kpi-format';
+import { ABOUT_THE_SAME, changeFrom, changeWords, TONE_TEXT } from './kpi-format';
 
 /**
  * The leaderboard (VIS-004), as in the v2 mockup: ranks 1 and 2, the brands
@@ -63,6 +63,7 @@ export function Leaderboard({
   className?: string;
 }) {
   const t = useTranslations('insights.leaderboard');
+  const words = changeWords(useTranslations('metrics.change'));
   const locale = useLocale();
   const f = numberFormat(locale);
   const lowSample = answers !== undefined && answers < LOW_SAMPLE_ANSWERS;
@@ -124,8 +125,14 @@ export function Leaderboard({
             }
 
             const entry = brands[line.index];
+            // "↑ from 11" (#3815); a rival's change under 1 shows nothing, yours "about the same".
             const change =
-              lowSample || stale || firstDays ? null : arrowChange(entry.scoreChange, locale);
+              lowSample ||
+              stale ||
+              firstDays ||
+              (!entry.isOwnBrand && Math.abs(entry.scoreChange ?? 0) < ABOUT_THE_SAME)
+                ? null
+                : changeFrom(entry.score, entry.scoreChange, words, { arrow: true, locale });
             return (
               <li key={`${line.index}-${entry.competitorId ?? entry.name}`}>
                 <div

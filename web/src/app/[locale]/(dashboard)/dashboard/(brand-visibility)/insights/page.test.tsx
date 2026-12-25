@@ -987,7 +987,7 @@ describe('what to do first', () => {
     const goal = container.querySelector('[data-slot="first-moves-goal"]')!;
     expect(goal.getAttribute('data-goal')).toBe('pass');
     expect(goal.querySelector('h2')!.textContent).toBe('Pass Peec AI for #2');
-    expect(goal.textContent).toContain("You're #3 of 4 · 5.8 pts to go");
+    expect(goal.textContent).toContain("You're #3 of 4 at 27.4/100 · 5.8 more to reach 33.2");
     expect(goal.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('83');
     expect(goal.textContent).toContain('#3 You · 27.4');
     expect(goal.textContent).toContain('#2 Peec AI · 33.2');
@@ -1118,7 +1118,7 @@ describe('what to do first', () => {
     const goal = container.querySelector('[data-slot="first-moves-goal"]')!;
     expect(goal.querySelector('h2')!.textContent).toBe('Stay #1');
     expect(goal.textContent).toContain(
-      "You're #1 of 3 · the nearest rival, Profound, is 4.2 pts behind",
+      "You're #1 of 3 · the nearest rival, Profound, is 4.2 behind",
     );
     // Nobody above, and an analyst neither writes content nor tracks: no moves to list.
     expect(container.querySelector('[data-slot="first-moves-list"]')).toBeNull();
@@ -1268,7 +1268,7 @@ describe('the Share of funnel card', () => {
     await render();
     expect(card()).not.toBeNull();
     expect(card()!.querySelector('[data-stage="choose"]')!.textContent).toContain('Northbound');
-    expect(card()!.textContent).toContain('60.0 points behind Northbound');
+    expect(card()!.textContent).toContain('Northbound has 80.0% of answers and you 20.0%');
   });
 
   it('is left out when no answered prompt has a stage, or the read has none', async () => {
@@ -1308,7 +1308,7 @@ describe("a brand's first days", () => {
     const first = container.querySelector('[data-slot="first-measurement"]');
     expect(first).not.toBeNull();
     expect(first!.textContent).toContain('#3 / 4');
-    expect(first!.textContent).toContain('18.5 points behind Profound');
+    expect(first!.textContent).toContain('Profound scores 18.5 more');
     expect(container.textContent).not.toContain('TREND');
     // The comparison row comes before the cards.
     expect(follows(block('LEADERBOARD'), block('KPI CARDS'))).toBe(true);

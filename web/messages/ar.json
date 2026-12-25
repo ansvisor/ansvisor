@@ -110,6 +110,16 @@
       "lastDays": "{days, plural, zero {آخر 0 يوم} one {اليوم الأخير} two {آخر يومين} few {آخر # أيام} many {آخر # يومًا} other {آخر # يوم}}",
       "all": "كل السجل المُتتبع",
       "custom": "النطاق المحدد"
+    },
+    "change": {
+      "from": "{direction, select, up {ارتفاعًا من {value}} other {انخفاضًا من {value}}}",
+      "arrow": "{direction, select, up {↑ من {value}} other {↓ من {value}}}",
+      "more": "أكثر بـ {value}",
+      "fewer": "أقل بـ {value}",
+      "same": "دون تغيير يُذكر",
+      "outOf100": "/100",
+      "namedIn": "{kind, select, oneIn {يُذكر في إجابة واحدة من كل {n} من إجابات الذكاء الاصطناعي.} other {يُذكر في {share} من إجابات الذكاء الاصطناعي.}}",
+      "was": "كان {value}"
     }
   },
   "marketPicker": {
@@ -12675,7 +12685,6 @@
       "coverage": "التغطية",
       "coverageTip": "نسبة الـ Prompts المجاب عنها التي تظهر فيها مرة واحدة على الأقل.",
       "coverageSub": "{visible} من أصل {active} من الـ Prompts",
-      "pointsChange": "{value} نقطة",
       "shareOfVoice": "حصة الصوت",
       "shareOfVoiceTip": "إشاراتك مقسومة على إشارات جميع العلامات التجارية المتتبعة.",
       "shareOfVoiceSub": "من إشارات العلامات التجارية",
@@ -12697,7 +12706,8 @@
       "seeAnswersLabel": "{metric}: عرض الإجابات وراء هذا الرقم",
       "openActions": "{count, plural, one {إجراء مفتوح واحد} two {إجراءان مفتوحان} few {# إجراءات مفتوحة} many {# إجراءً مفتوحًا} other {# إجراء مفتوح}}",
       "openActionsView": "عرض",
-      "openActionsLabel": "{metric}: {count, plural, one {عرض الإجراء المفتوح} two {عرض الإجراءين المفتوحين} few {عرض # إجراءات مفتوحة} many {عرض # إجراءً مفتوحًا} other {عرض # إجراء مفتوح}}"
+      "openActionsLabel": "{metric}: {count, plural, one {عرض الإجراء المفتوح} two {عرض الإجراءين المفتوحين} few {عرض # إجراءات مفتوحة} many {عرض # إجراءً مفتوحًا} other {عرض # إجراء مفتوح}}",
+      "countTip": "{previous} في الفترة السابقة، و{current} الآن ({percent})."
     },
     "summary": {
       "label": "الملخص",
@@ -12705,9 +12715,8 @@
       "lowSample": "{count, plural, zero {(عينة منخفضة · # إجابة)} one {(عينة منخفضة · إجابة واحدة)} two {(عينة منخفضة · إجابتان)} few {(عينة منخفضة · # إجابات)} many {(عينة منخفضة · # إجابة)} other {(عينة منخفضة · # إجابة)}}",
       "rank": "#{rank}",
       "ofCount": "من أصل {count}",
-      "pts": "{value} نقطة",
-      "behind": "خلف {name}",
-      "ahead": "أمام {name}",
+      "behind": "خلف {name} بفارق {gap}",
+      "ahead": "أمام {name} بفارق {gap}",
       "tied": "تعادل مع {name}",
       "upMost": "أكثر ما كسبتَ فيه:",
       "downMost": "أكثر ما خسرتَ فيه:",
@@ -12721,7 +12730,9 @@
       "staleNoRun": "لم يحدث أي تشغيل منذ ذلك الحين، لذا لا يظهر أي تغيير.",
       "firstMeasurement": "أول قياس",
       "trendFromDay3": "الاتجاه من اليوم الثالث",
-      "firstDaysHint": "تظهر التغييرات وخط الاتجاه بدءًا من اليوم الثالث من التتبع."
+      "firstDaysHint": "تظهر التغييرات وخط الاتجاه بدءًا من اليوم الثالث من التتبع.",
+      "score": "{value}/100",
+      "platformScore": "{value}/100"
     },
     "thisMonth": {
       "title": "ما أنجزه Ansvisor لك هذا الشهر",
@@ -12863,7 +12874,6 @@
       "vsPrevious": "مقارنة بالسابق",
       "leadsOn": "يتصدر في",
       "leadsOnTip": "Prompts تذكر إجاباتها هذه العلامة التجارية أكثر من أي علامة متتبَّعة أخرى خلال الفترة. التعادل لا يمنح الصدارة لأحد.",
-      "points": "{value} نقطة",
       "prompts": "{count, plural, zero {لا Prompts} one {Prompt واحد} two {Promptان} few {# Prompts} many {# Prompt} other {# Prompt}}",
       "nextStep": "يتصدر {rival} في {count, plural, zero {لا Prompts} one {Prompt واحد} two {Promptين} few {# Prompts} many {# Prompt} other {# Prompt}}، أكثر من أي علامة تجارية: إجاباته هي حيث يمكن أن تنمو حصتك."
     },
@@ -12878,16 +12888,16 @@
       "moreLabel": "عرض {count, plural, zero {# علامة تجارية إضافية} one {علامة تجارية إضافية واحدة} two {علامتان تجاريتان إضافيتان} few {# علامات تجارية إضافية} many {# علامة تجارية إضافية} other {# علامة تجارية إضافية}}",
       "showAll": "عرض الكل ({count})",
       "showLess": "عرض أقل",
-      "gapTo": "{gap} نقطة لتتجاوز #{rank}",
+      "gapTo": "{gap} إضافية لتتجاوز #{rank}",
       "tiedWith": "متعادل مع #{rank}",
       "lever": "أداة التأثير: {platform}"
     },
     "whyChanged": {
-      "title": "ما أكسبك النقاط وما أفقدك إياها",
+      "title": "ما حرّك نتيجتك",
       "rowLowSample": "عينة منخفضة",
       "fullBreakdown": "تفصيل كامل",
-      "gains": "أكسبتك نقاطًا",
-      "drops": "أفقدتك نقاطًا",
+      "gains": "رفعت نتيجتك",
+      "drops": "خفّضت نتيجتك",
       "kind": {
         "platform": "المنصة",
         "topic": "الموضوع",
@@ -12898,7 +12908,7 @@
       "range": "{prev} ← {cur}",
       "open": "فتح {name} في التفصيل",
       "lowSample": "عدد الإجابات المقارنة قليل جداً لتفسير التغيير: {cur} في هذه الفترة، و{prev} سابقاً.",
-      "steady": "حافظتَ على نتيجتك: لم يحرّكها شيء بمقدار 0.1 نقطة أو أكثر.",
+      "steady": "حافظتَ على نتيجتك: لم يحرّكها شيء بمقدار 0.1 أو أكثر.",
       "newExcluded": "{count, plural, zero {لا توجد Prompts جديدة} one {Prompt جديد واحد} two {Promptان جديدان} few {# Prompts جديدة} many {# Prompt جديداً} other {# Prompt جديد}}{hasDate, select, yes { · {date}} other {}} · خط الأساس الخاص بها، غير محسوبة",
       "newIncluded": "{count, plural, zero {لا توجد Prompts جديدة} one {Prompt جديد واحد} two {Promptان جديدان} few {# Prompts جديدة} many {# Prompt جديداً} other {# Prompt جديد}}{hasDate, select, yes { · {date}} other {}} · محسوبة في التغيير"
     },
@@ -12989,14 +12999,14 @@
         "3d": "آخر 3 أيام",
         "7d": "آخر 7 أيام"
       },
-      "rose": "ارتفع {metric} بمقدار {change} نقطة على {platform}",
-      "fell": "انخفض {metric} بمقدار {change} نقطة على {platform}",
+      "rose": "{platform}: {metric} {current}، ارتفاعًا من {baseline}",
+      "fell": "{platform}: {metric} {current}، انخفاضًا من {baseline}",
       "positionWorse": "تراجع متوسط الترتيب بمقدار {change} على {platform}",
       "positionBetter": "تحسّن متوسط الترتيب بمقدار {change} على {platform}",
-      "rivalUp": "كسب {name} {change} نقطة على {platform}",
-      "rivalDown": "خسر {name} {change} نقطة على {platform}",
-      "detail": "{current} في {window} مقابل {baseline} في الأيام الـ 28 السابقة · {answers} إجابة",
-      "rivalDetail": "{metric} لديهم {current} في {window} مقابل {baseline} قبلها · {answers} إجابة",
+      "rivalUp": "{name} على {platform}: {metric} {current}، ارتفاعًا من {baseline}",
+      "rivalDown": "{name} على {platform}: {metric} {current}، انخفاضًا من {baseline}",
+      "detail": "{window} مقابل الأيام الـ 28 السابقة · {answers} إجابة",
+      "rivalDetail": "{window} مقابل الأيام الـ 28 السابقة · {answers} إجابة",
       "steady": "ثابت عند {value}/100 على {platform}",
       "steadyDetail": "المنصة الأكثر ثباتًا · {range}",
       "answers": "عرض الإجابات",
@@ -13031,7 +13041,6 @@
       "chartInfoLabel": "ما الذي يعرضه الخط",
       "chartInfo": "كل نقطة هي درجة الظهور في الذكاء الاصطناعي ليوم واحد، من 0 إلى 100: مدى ذكر إجابات الذكاء الاصطناعي المتتبَّعة في ذلك اليوم لعلامتك التجارية، واستشهادها بصفحاتك، وذكرك مبكرًا. المحور الأيسر هو الدرجة، والقيمتان عند الطرفين هما اليوم الأول والأخير. النقاط البرتقالية تمثل الأيام التي أكملت فيها مهام Action Center، مرّر المؤشر فوقها لرؤيتها.",
       "today": "اليوم",
-      "points": "{change} نقطة",
       "scoreInfoLabel": "كيف يُقاس التغيّر",
       "scoreInfo": "المشطوب: متوسط أول {days} من الأيام التي فيها إجابات خلال الفترة. الرقم الكبير: متوسط آخر {days} من الأيام. أخذ المتوسط يمنع إجابات يوم واحد من تحديد التغيّر. العلامات على الخط مهام مكتملة في Action Center.",
       "noScore": "لا توجد إجابات كافية في هذه الفترة للمقارنة بعد.",
@@ -13076,14 +13085,15 @@
         "rank": "الترتيب بين المنافسين: {ranks} من {count} علامة تجارية",
         "visits": "زيارات الذكاء الاصطناعي إلى موقعنا: {visits}",
         "visitsCompare": "زيارات الذكاء الاصطناعي إلى موقعنا: {current} في آخر {days} يومًا، مقابل {baseline} في أول {days} يومًا"
-      }
+      },
+      "change": "{score}/100، {change}"
     },
     "firstMeasurement": {
       "title": "أول قياس · بجانب منافسيك",
       "subtitle": "درجة الظهور من أولى إجابات التتبع",
       "rank": "#{rank} / {count}",
-      "behind": "{value} نقطة خلف {name}",
-      "ahead": "{value} نقطة أمام {name}",
+      "behind": "نتيجة {name} أعلى بـ {value}",
+      "ahead": "نتيجتك أعلى من {name} بـ {value}",
       "tied": "تعادل مع {name}",
       "you": "أنت",
       "barsLabel": "درجة الظهور حسب العلامة التجارية",
@@ -13126,14 +13136,13 @@
       "filter": "مرحلة القمع",
       "you": "أنت",
       "lead": "أنت في الصدارة",
-      "behind": "متأخر بـ {gap} نقطة",
+      "behind": "متأخر",
       "lowSample": "عينة منخفضة",
       "none": "لم تُذكر أي علامة تجارية",
       "aCompetitor": "أحد المنافسين",
-      "chooseBehind": "في مرحلة الاختيار، الأقرب إلى الشراء، أنت متأخر بـ {gap} نقطة عن {leader}.",
+      "chooseBehind": "في مرحلة الاختيار، الأقرب إلى الشراء، يحظى {leader} بـ {them} من الإجابات وأنت بـ {you}.",
       "chooseLead": "أنت في الصدارة في مرحلة الاختيار، الأقرب إلى الشراء.",
-      "change": "{value} نقطة",
-      "changeNote": "بجانب حصتك: تغيّرها بالنقاط مقارنةً بالفترة السابقة.",
+      "changeNote": "بجانب حصتك: قيمتها في الفترة السابقة.",
       "unstaged": "{count, plural, zero {لا توجد Prompts بلا مرحلة.} one {Prompt واحد تلقّى إجابة ليست له مرحلة بعد: لم تُقرأ نيته بعد.} two {Promptان تلقّيا إجابة ليست لهما مرحلة بعد: لم تُقرأ نيتهما بعد.} few {# Prompts تلقّت إجابة ليست لها مرحلة بعد: لم تُقرأ نيتها بعد.} many {# Prompt تلقّى إجابة وليست له مرحلة بعد: لم تُقرأ نيته بعد.} other {# Prompt تلقّى إجابة وليست له مرحلة بعد: لم تُقرأ نيته بعد.}}",
       "howTitle": "كيف تُحدَّد المراحل",
       "how": "يقع كل Prompt في مرحلة بحسب نيته. تضم مرحلة التعلّم أسئلة الكيفية والتعريف وحل المشكلات، وتضم مرحلة المقارنة المقارنات وأسئلة «X أم Y»، وتضم مرحلة الاختيار أسئلة الأفضل وطلبات التوصية. مرحلة التعلّم هي أعلى القمع (TOFU)، والمقارنة وسطه (MOFU)، والاختيار أسفله (BOFU)."
@@ -13154,8 +13163,8 @@
     },
     "firstMoves": {
       "label": "ما الذي تفعله أولًا",
-      "passLine": "أنت في المرتبة #{rank} من {count} · يتبقى <b>{gap} نقطة</b>",
-      "topLine": "أنت في المرتبة #1 من {count} · أقرب منافس، {competitor}، متأخر بـ {gap} نقطة",
+      "passLine": "أنت في المرتبة #{rank} من {count} بنتيجة {you}/100 · <b>{gap} إضافية</b> للوصول إلى {them}",
+      "topLine": "أنت في المرتبة #1 من {count} · أقرب منافس، {competitor}، متأخر بـ {gap}",
       "since": "{period, select, day {منذ الأمس} week {منذ الأسبوع الماضي} month {منذ الشهر الماضي} other {مقارنةً بالفترة السابقة}}",
       "title": "ابدأ بهذه",
       "source": "{period, select, day {من إجابات اليوم} other {من إجابات هذه الفترة}}",
@@ -13394,7 +13403,7 @@
       },
       "sentiment": {
         "title": "صافي المشاعر",
-        "body": "من بين الإجابات التي تذكرك، نسبة الإيجابية مطروحًا منها نسبة السلبية، بالنقاط. لا تُحتسب الإجابات التي تستشهد بموقعك فقط لأنها دائمًا محايدة. تُعرض المشاعر بجانب الظهور لكنها ليست جزءًا من الدرجة.",
+        "body": "من بين الإجابات التي تذكرك، نسبة الإيجابية مطروحًا منها نسبة السلبية، من −100 إلى 100. لا تُحتسب الإجابات التي تستشهد بموقعك فقط لأنها دائمًا محايدة. تُعرض المشاعر بجانب الظهور لكنها ليست جزءًا من الدرجة.",
         "formula": "صافي المشاعر = نسبة الإجابات الإيجابية % − نسبة الإجابات السلبية % (من الإجابات التي تذكرك، كما في صفحة الإشارات)"
       },
       "position": {
@@ -13480,10 +13489,9 @@
         "cur": "الحالي",
         "change": "التغيير"
       },
-      "pts": "نقطة",
-      "signedPts": "{value} نقطة",
-      "contributionPts": "{direction, select, down {انخفض} other {ارتفع}} {value} نقطة",
-      "contributionMentions": "{direction, select, down {فقد} other {اكتسب}} {count, plural, zero {# إشارة} one {إشارة واحدة} two {إشارتين} few {# إشارات} many {# إشارة} other {# إشارة}}"
+      "contributionPts": "{direction, select, down {خفّض {value}} other {أضاف {value}}}",
+      "contributionMentions": "{direction, select, down {فقد} other {اكتسب}} {count, plural, zero {# إشارة} one {إشارة واحدة} two {إشارتين} few {# إشارات} many {# إشارة} other {# إشارة}}",
+      "outOf100": "/100"
     },
     "page": {
       "noDataTitle": "لا توجد بيانات تتبع بعد",

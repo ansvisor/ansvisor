@@ -368,6 +368,8 @@ export function FirstMovesBand({
             rank: f.number(you.rank),
             count: f.number(count),
             gap: f.number(goal.gap, 1),
+            you: f.number(you.score),
+            them: f.number(rival.score),
             b: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
           })}
         </p>

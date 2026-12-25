@@ -61,7 +61,11 @@ import {
 } from '@/lib/insights-kpi-actions';
 import {
   atLeastCount,
+  changeFrom,
+  changeWords,
+  countChange,
   lowerIsGood,
+  namedRate,
   signedChange,
   signedValue,
   TONE_TEXT,
@@ -743,6 +747,8 @@ export function KpiRows({
   only = null,
 }: KpiRowsProps) {
   const t = useTranslations('insights.kpi');
+  const tChange = useTranslations('metrics.change');
+  const words = changeWords(tChange);
   const locale = useLocale();
   const f = numberFormat(locale);
   const none = t('noData');
@@ -774,10 +780,36 @@ export function KpiRows({
   const changeOf = (delta: Change | null) => (first ? null : delta);
   const rateDelta = (s: RateSample, delta: Change | null) => (low(s) ? null : changeOf(delta));
   const neutral = (delta: Change | null): Change | null => delta && { ...delta, tone: 'neutral' };
-  // A rate's change is in percentage points: "+5 pts", never a bare "+5"
-  // that could be read as five prompts.
-  const points = (delta: Change | null): Change | null =>
-    delta && { ...delta, text: t('pointsChange', { value: delta.text }) };
+  // A share's change as what it was (#3815): "up from 11%", never "+5 pts".
+  const share = (current: number | null, change: number | null): Change | null =>
+    changeFrom(current, change, words, { percent: true, locale });
+  // A count's change as how many were won or lost (#3815): "1.7K fewer";
+  // the exact numbers and the percent go in the tooltip.
+  const countTip = (
+    tip: string,
+    current: number,
+    previous: number | null,
+    pctChange: number | null,
+  ) =>
+    previous === null || pctChange === null || first
+      ? tip
+      : `${tip} ${t('countTip', {
+          previous: f.number(previous),
+          current: f.number(current),
+          percent: upIsGood(pctChange, { percent: true, locale })!.text,
+        })}`;
+  // How often AI answers name the brand, beside the score (#3815): "Named in 1 in 5 AI answers."
+  const namedLine = (() => {
+    const rate = namedRate(summary.mentioningResults, summary.totalResults, locale);
+    return rate
+      ? tChange(
+          'namedIn',
+          rate.kind === 'oneIn'
+            ? { kind: 'oneIn', n: rate.n }
+            : { kind: 'share', share: rate.share },
+        )
+      : null;
+  })();
 
   // "How is this calculated?" on each card with a Formulas section: the
   // dialog opens on that section, with the card's sample size when it has one.
@@ -945,7 +977,9 @@ export function KpiRows({
       <MetricCard
         main
         label={t('visibility')}
-        tooltip={rateTip(t('visibilityTip'), samples.visibility)}
+        tooltip={[namedLine, rateTip(t('visibilityTip'), samples.visibility)]
+          .filter(Boolean)
+          .join(' ')}
         icon={Eye}
         // No trend read: "No data", never a 0 that reads as a score.
         value={
@@ -957,7 +991,11 @@ export function KpiRows({
             none
           )
         }
-        delta={rateDelta(samples.visibility, upIsGood(trend?.summary.change ?? null, { locale }))}
+        unit={trend ? tChange('outOf100') : undefined}
+        delta={rateDelta(
+          samples.visibility,
+          changeFrom(trend?.summary.rate ?? null, trend?.summary.change ?? null, words, { locale }),
+        )}
         // The rank stays beside a short mark (the count is in the tooltip):
         // the card is narrow, and the leaderboard is marked too.
         sub={
@@ -985,10 +1023,19 @@ export function KpiRows({
     mentions: (extra) => (
       <MetricCard
         label={t('mentions')}
-        tooltip={t('mentionsTip')}
+        tooltip={countTip(
+          t('mentionsTip'),
+          summary.totalMentions,
+          summary.prevMentions,
+          summary.mentionsChange,
+        )}
         icon={MessageCircle}
         value={f.compact(summary.totalMentions)}
-        delta={changeOf(upIsGood(summary.mentionsChange, { percent: true, locale }))}
+        delta={changeOf(
+          summary.mentionsChange === null
+            ? null
+            : countChange(summary.totalMentions, summary.prevMentions, words, locale),
+        )}
         sub={vsPrevious(summary.mentionsChange)}
         spark={daily('mentions')}
         onClick={() => onNavigate(mentionsHref)}
@@ -1005,10 +1052,19 @@ export function KpiRows({
     citations: (extra) => (
       <MetricCard
         label={t('citations')}
-        tooltip={t('citationsTip')}
+        tooltip={countTip(
+          t('citationsTip'),
+          summary.totalCitations,
+          summary.prevCitations,
+          summary.citationsChange,
+        )}
         icon={Quote}
         value={f.compact(summary.totalCitations)}
-        delta={changeOf(upIsGood(summary.citationsChange, { percent: true, locale }))}
+        delta={changeOf(
+          summary.citationsChange === null
+            ? null
+            : countChange(summary.totalCitations, summary.prevCitations, words, locale),
+        )}
         sub={vsPrevious(summary.citationsChange)}
         spark={daily('citations')}
         // The card counts the brand's own citations: Citations on Brand.
@@ -1036,7 +1092,10 @@ export function KpiRows({
             summary.netSentiment !== null,
           ),
         )}
-        delta={rateDelta(samples.netSentiment, upIsGood(summary.netSentimentChange, { locale }))}
+        delta={rateDelta(
+          samples.netSentiment,
+          changeFrom(summary.netSentiment, summary.netSentimentChange, words, { locale }),
+        )}
         spark={daily('netSentiment')}
         onClick={() => onNavigate(mentionsHref)}
         clickLabel={t('openSentiment')}
@@ -1109,7 +1168,7 @@ export function KpiRows({
         tooltip={t('coverageTip')}
         icon={Target}
         value={pct(coverage?.value ?? null)}
-        delta={changeOf(points(upIsGood(coverage?.change ?? null, { locale })))}
+        delta={changeOf(share(coverage?.value ?? null, coverage?.change ?? null))}
         // Coverage counts prompts, and its line already gives them.
         sub={
           coverage
@@ -1132,7 +1191,7 @@ export function KpiRows({
         value={pct(sov ? sov.overallSov : null)}
         delta={rateDelta(
           samples.shareOfVoice,
-          points(upIsGood(sov?.overallSovChange ?? null, { locale })),
+          share(sov ? sov.overallSov : null, sov?.overallSovChange ?? null),
         )}
         sub={rateSub(samples.shareOfVoice, t('shareOfVoiceSub'), !!sov)}
         spark={daily('shareOfVoice')}
@@ -1163,7 +1222,7 @@ export function KpiRows({
         value={pct(summary.citationRate)}
         delta={rateDelta(
           samples.citationRate,
-          points(upIsGood(summary.citationRateChange, { locale })),
+          share(summary.citationRate, summary.citationRateChange),
         )}
         sub={rateSub(samples.citationRate, t('citationRateSub'), summary.citationRate !== null)}
         spark={daily('citationRate')}
@@ -1180,10 +1239,7 @@ export function KpiRows({
           pct(summary.firstPlace),
           rateSub(samples.firstPlace, t('firstPlaceSub'), summary.firstPlace !== null),
         )}
-        delta={rateDelta(
-          samples.firstPlace,
-          points(upIsGood(summary.firstPlaceChange, { locale })),
-        )}
+        delta={rateDelta(samples.firstPlace, share(summary.firstPlace, summary.firstPlaceChange))}
         spark={daily('firstPlace')}
         {...formulaFor('firstPlace', t('firstPlace'))}
         {...extra}
@@ -1197,7 +1253,7 @@ export function KpiRows({
         value={pct(summary.citationShare)}
         delta={rateDelta(
           samples.citationShare,
-          points(upIsGood(summary.citationShareChange, { locale })),
+          share(summary.citationShare, summary.citationShareChange),
         )}
         sub={rateSub(samples.citationShare, t('citationShareSub'), summary.citationShare !== null)}
         spark={daily('citationShare')}

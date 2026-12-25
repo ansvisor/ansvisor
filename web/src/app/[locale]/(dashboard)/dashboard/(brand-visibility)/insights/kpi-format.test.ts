@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLeastCount,
+  changeFrom,
+  changeWords,
+  countChange,
+  namedRate,
   rateSamples,
   arrowChange,
   formatWindowBound,
@@ -80,5 +84,63 @@ describe('KPI card formatting', () => {
     expect(atLeastCount(0)).toBe('0');
     // In the UI's language.
     expect(atLeastCount(19_200, 'tr')).toBe('19\u00a0B+');
+  });
+});
+
+/** Plain numbers instead of "pts" (#3815): both numbers, or how many, never a difference in points. */
+describe('changes in plain numbers', () => {
+  const words = changeWords(
+    (key, v = {}) =>
+      ({
+        from: `${v.direction} from ${v.value}`,
+        arrow: `${v.direction === 'up' ? '↑' : '↓'} from ${v.value}`,
+        was: `was ${v.value}`,
+        more: `${v.value} more`,
+        fewer: `${v.value} fewer`,
+        same: 'about the same',
+      })[key]!,
+  );
+
+  it('writes a score or a share as where it came from', () => {
+    expect(changeFrom(12, 1.2, words)).toEqual({ text: 'up from 10.8', tone: 'good' });
+    expect(changeFrom(18, -6, words, { percent: true })).toEqual({
+      text: 'down from 24%',
+      tone: 'bad',
+    });
+    expect(changeFrom(12, 1.2, words, { arrow: true })?.text).toBe('↑ from 10.8');
+    expect(changeFrom(12, 1.2, words, { locale: 'tr' })?.text).toBe('up from 10,8');
+    expect(changeFrom(null, 1, words)).toBeNull();
+    expect(changeFrom(12, null, words)).toBeNull();
+  });
+
+  it('reads a change under 1 either way as about the same', () => {
+    expect(changeFrom(12, 0.4, words)).toEqual({ text: 'about the same', tone: 'neutral' });
+    expect(changeFrom(12, -0.9, words)).toEqual({ text: 'about the same', tone: 'neutral' });
+    expect(changeFrom(12, 1, words)?.text).toBe('up from 11');
+  });
+
+  it('in a narrow column, always says what it was', () => {
+    expect(changeFrom(60, 10, words, { percent: true, short: true })).toEqual({
+      text: 'was 50%',
+      tone: 'good',
+    });
+    expect(changeFrom(50, 0, words, { percent: true, short: true })).toEqual({
+      text: 'was 50%',
+      tone: 'neutral',
+    });
+  });
+
+  it('writes a count as how many more or fewer, short as the card', () => {
+    expect(countChange(2300, 4000, words)).toEqual({ text: '1.7K fewer', tone: 'bad' });
+    expect(countChange(340, 303, words)).toEqual({ text: '37 more', tone: 'good' });
+    expect(countChange(340, 340, words)).toEqual({ text: 'about the same', tone: 'neutral' });
+    expect(countChange(340, null, words)).toBeNull();
+  });
+
+  it('says how often AI names the brand', () => {
+    expect(namedRate(20, 100)).toEqual({ kind: 'oneIn', n: '5' });
+    expect(namedRate(64, 100)).toEqual({ kind: 'share', share: '64%' });
+    expect(namedRate(0, 100)).toBeNull();
+    expect(namedRate(3, 0)).toBeNull();
   });
 });
