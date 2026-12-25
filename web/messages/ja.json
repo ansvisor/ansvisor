@@ -1,4 +1,25 @@
 {
+  "inviteNudge": {
+    "rivalTitle": "{rival} が {count} 件のプロンプトであなたより上位です",
+    "lostTitle": "今週、AI の回答で {count} 件のプロンプトを失いました",
+    "visitTitle": "{platform} からサイトに訪問者が来ました",
+    "visitTitleUnnamed": "AI アシスタントからサイトに訪問者が来ました",
+    "share": "チームメイトと共有しましょう。同じ結果を見て、対応を手伝ってもらえます。",
+    "email": "チームメイトのメールアドレス",
+    "emailPlaceholder": "teammate@company.com",
+    "emailRequired": "メールアドレスを入力してください。",
+    "invite": "招待",
+    "asAnalyst": "アナリストとして参加します。ロールは設定で変更できます。",
+    "notNow": "後で",
+    "never": "今後表示しない",
+    "sent": "招待を送信しました",
+    "failed": "招待を送信できませんでした。もう一度お試しください。",
+    "noEmail": "メールを送信できませんでした。代わりにこのリンクを共有してください。",
+    "link": "招待リンク",
+    "copy": "リンクをコピー",
+    "linkCopied": "リンクをコピーしました",
+    "done": "完了"
+  },
   "idleSignOut": {
     "title": "まだ作業中ですか？",
     "body": "しばらく操作がありません。ワークスペースのセキュリティのため、<time></time> 後にサインアウトします。",

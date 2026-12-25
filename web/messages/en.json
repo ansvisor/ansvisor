@@ -1,4 +1,25 @@
 {
+  "inviteNudge": {
+    "rivalTitle": "{rival} is ahead of you on {count, plural, one {# prompt} other {# prompts}}",
+    "lostTitle": "You lost {count, plural, one {# prompt} other {# prompts}} in AI answers this week",
+    "visitTitle": "{platform} sent a visitor to your site",
+    "visitTitleUnnamed": "An AI assistant sent a visitor to your site",
+    "share": "Share this with a teammate: they see the same results and can help act on them.",
+    "email": "Teammate's email",
+    "emailPlaceholder": "teammate@company.com",
+    "emailRequired": "Enter an email address.",
+    "invite": "Invite",
+    "asAnalyst": "They join as an Analyst. You can change their role in Settings.",
+    "notNow": "Not now",
+    "never": "Don't show again",
+    "sent": "Invitation sent",
+    "failed": "The invitation couldn't be sent. Try again.",
+    "noEmail": "We couldn't send the email. Share this link with them instead.",
+    "link": "Invite link",
+    "copy": "Copy link",
+    "linkCopied": "Link copied",
+    "done": "Done"
+  },
   "idleSignOut": {
     "title": "Are you still there?",
     "body": "You haven't done anything for a while. For your workspace's security, you'll be signed out in <time></time>.",

@@ -1,4 +1,25 @@
 {
+  "inviteNudge": {
+    "rivalTitle": "{rival} wyprzedza Cię w {count, plural, one {# prompcie} few {# promptach} many {# promptach} other {# promptach}}",
+    "lostTitle": "W tym tygodniu straciłeś {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}} w odpowiedziach AI",
+    "visitTitle": "{platform} przysłał odwiedzającego na Twoją stronę",
+    "visitTitleUnnamed": "Asystent AI przysłał odwiedzającego na Twoją stronę",
+    "share": "Udostępnij to współpracownikowi: zobaczy te same wyniki i pomoże działać.",
+    "email": "E-mail współpracownika",
+    "emailPlaceholder": "wspolpracownik@firma.pl",
+    "emailRequired": "Wpisz adres e-mail.",
+    "invite": "Zaproś",
+    "asAnalyst": "Dołączy jako Analityk. Rolę możesz zmienić w Ustawieniach.",
+    "notNow": "Nie teraz",
+    "never": "Nie pokazuj ponownie",
+    "sent": "Zaproszenie wysłane",
+    "failed": "Nie udało się wysłać zaproszenia. Spróbuj ponownie.",
+    "noEmail": "Nie udało się wysłać e-maila. Udostępnij zamiast tego ten link.",
+    "link": "Link z zaproszeniem",
+    "copy": "Kopiuj link",
+    "linkCopied": "Link skopiowany",
+    "done": "Gotowe"
+  },
   "idleSignOut": {
     "title": "Czy nadal tu jesteś?",
     "body": "Od dłuższego czasu nic nie robisz. Ze względów bezpieczeństwa zostaniesz wylogowany za <time></time>.",

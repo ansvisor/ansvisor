@@ -1,4 +1,25 @@
 {
+  "inviteNudge": {
+    "rivalTitle": "{rival} te supera en {count, plural, one {# prompt} other {# prompts}}",
+    "lostTitle": "Esta semana perdiste {count, plural, one {# prompt} other {# prompts}} en respuestas de IA",
+    "visitTitle": "{platform} envió un visitante a tu sitio",
+    "visitTitleUnnamed": "Un asistente de IA envió un visitante a tu sitio",
+    "share": "Compártelo con un compañero: verá los mismos resultados y podrá ayudarte a actuar.",
+    "email": "Correo del compañero",
+    "emailPlaceholder": "companero@empresa.com",
+    "emailRequired": "Introduce una dirección de correo.",
+    "invite": "Invitar",
+    "asAnalyst": "Se une como Analista. Puedes cambiar su rol en Configuración.",
+    "notNow": "Ahora no",
+    "never": "No volver a mostrar",
+    "sent": "Invitación enviada",
+    "failed": "No se pudo enviar la invitación. Inténtalo de nuevo.",
+    "noEmail": "No pudimos enviar el correo. Comparte este enlace en su lugar.",
+    "link": "Enlace de invitación",
+    "copy": "Copiar enlace",
+    "linkCopied": "Enlace copiado",
+    "done": "Listo"
+  },
   "idleSignOut": {
     "title": "¿Sigue ahí?",
     "body": "Lleva un rato sin actividad. Por la seguridad de su espacio de trabajo, se cerrará la sesión en <time></time>.",

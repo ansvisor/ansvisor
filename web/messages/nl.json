@@ -1,4 +1,25 @@
 {
+  "inviteNudge": {
+    "rivalTitle": "{rival} staat bij {count, plural, one {# prompt} other {# prompts}} voor op jou",
+    "lostTitle": "Je verloor deze week {count, plural, one {# prompt} other {# prompts}} in AI-antwoorden",
+    "visitTitle": "{platform} stuurde een bezoeker naar je site",
+    "visitTitleUnnamed": "Een AI-assistent stuurde een bezoeker naar je site",
+    "share": "Deel dit met een teamgenoot: die ziet dezelfde resultaten en kan helpen er iets mee te doen.",
+    "email": "E-mail van teamgenoot",
+    "emailPlaceholder": "collega@bedrijf.nl",
+    "emailRequired": "Vul een e-mailadres in.",
+    "invite": "Uitnodigen",
+    "asAnalyst": "Ze komen erbij als Analist. Je kunt hun rol wijzigen in Instellingen.",
+    "notNow": "Niet nu",
+    "never": "Niet meer tonen",
+    "sent": "Uitnodiging verstuurd",
+    "failed": "De uitnodiging kon niet worden verstuurd. Probeer het opnieuw.",
+    "noEmail": "De e-mail kon niet worden verstuurd. Deel in plaats daarvan deze link.",
+    "link": "Uitnodigingslink",
+    "copy": "Link kopiëren",
+    "linkCopied": "Link gekopieerd",
+    "done": "Klaar"
+  },
   "idleSignOut": {
     "title": "Ben je er nog?",
     "body": "Je hebt een tijdje niets gedaan. Voor de beveiliging van je workspace word je over <time></time> afgemeld.",
