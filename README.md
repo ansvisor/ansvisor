@@ -11,14 +11,14 @@ For ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants: tracking, an
 
 <table>
   <tr>
-    <td align="center" valign="top" width="33%"><b>Track</b><br /><sub>answers that name you or rivals</sub></td>
-    <td align="center" valign="top" width="33%"><b>Analyze</b><br /><sub>why you win or lose, with sources</sub></td>
-    <td align="center" valign="top" width="33%"><b>Act</b><br /><sub>a ranked list of what to do next</sub></td>
+    <td align="center" valign="top" width="33%"><b>Track</b><br /><sub>answers&nbsp;that&nbsp;name&nbsp;you&nbsp;or&nbsp;rivals</sub></td>
+    <td align="center" valign="top" width="33%"><b>Analyze</b><br /><sub>why&nbsp;you&nbsp;win&nbsp;or&nbsp;lose,&nbsp;with&nbsp;sources</sub></td>
+    <td align="center" valign="top" width="33%"><b>Act</b><br /><sub>a&nbsp;ranked&nbsp;list&nbsp;of&nbsp;what&nbsp;to&nbsp;do&nbsp;next</sub></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="33%"><b>Content</b><br /><sub>pages written or optimized for AI</sub></td>
-    <td align="center" valign="top" width="33%"><b>Site audits</b><br /><sub>50+ AEO/GEO checks, with the fix</sub></td>
-    <td align="center" valign="top" width="33%"><b>Agents &amp; Chat</b><br /><sub>agents do it, Chat explains why</sub></td>
+    <td align="center" valign="top" width="33%"><b>Content</b><br /><sub>pages&nbsp;written&nbsp;or&nbsp;optimized&nbsp;for&nbsp;AI</sub></td>
+    <td align="center" valign="top" width="33%"><b>Site audits</b><br /><sub>50+&nbsp;AEO/GEO&nbsp;checks,&nbsp;with&nbsp;the&nbsp;fix</sub></td>
+    <td align="center" valign="top" width="33%"><b>Agents &amp; Chat</b><br /><sub>agents&nbsp;do&nbsp;it,&nbsp;Chat&nbsp;explains&nbsp;why</sub></td>
   </tr>
 </table>
 
