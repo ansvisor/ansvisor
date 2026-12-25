@@ -30528,5 +30528,173 @@
         "text": "Un bot autorisé peut lire vos pages. C’est l’IA qui décide de les utiliser ou non dans une réponse."
       }
     }
+  },
+  "feedChecker": {
+    "title": "Votre flux produits est-il prêt pour le shopping IA ?",
+    "metaDescription": "Comparez votre flux produits à ce que demande le shopping de ChatGPT : champs obligatoires, pays, prix et liens. Gratuit, sans compte, et votre fichier reste sur votre ordinateur.",
+    "subtitle": "Déposez votre fichier et voyez ce qui manque parmi ce que demande ChatGPT. Gratuit, sans compte.",
+    "private": "Votre fichier ne quitte jamais votre ordinateur. La vérification se fait dans votre navigateur.",
+    "drop": {
+      "title": "Déposez votre fichier de flux ici",
+      "formats": "CSV, TSV, XML Google ou JSONL",
+      "choose": "Choisir un fichier",
+      "sample": "Essayer un exemple"
+    },
+    "what": {
+      "title": "Ce qui est vérifié",
+      "required": {
+        "title": "Champs obligatoires",
+        "text": "Nom, description, marque, vendeur, image, prix, stock et adresse."
+      },
+      "countries": {
+        "title": "Pays et devise",
+        "text": "Codes pays absents ou incorrects, et devise non utilisée dans le pays."
+      },
+      "ids": {
+        "title": "Identifiants et liens",
+        "text": "Identifiants de produit en double et adresses non valides."
+      }
+    },
+    "schema": "Vérifié selon le <link>schéma de flux produits d'OpenAI</link>, comparé pour la dernière fois le {date}. Cette page n'appartient pas à OpenAI.",
+    "reading": {
+      "title": "Lecture de <file>{name}</file>",
+      "label": "Partie du fichier lue",
+      "stop": "Arrêter"
+    },
+    "read": "{count, plural, one {# produit lu} other {# produits lus}}",
+    "products": "{count, plural, one {# produit} other {# produits}}",
+    "more": "et {count, plural, one {# autre produit} other {# autres produits}}",
+    "another": "Autre fichier",
+    "download": "Télécharger",
+    "examples": "Exemples",
+    "notGiven": "non indiqué",
+    "allGood": "Chaque produit contient ce qu'exige le schéma d'OpenAI, dans la forme demandée.",
+    "listed": "La liste téléchargée contient {count, plural, one {le premier # produit} other {les # premiers produits}} de chaque problème.",
+    "cta": {
+      "title": "Faites vérifier votre flux chaque jour",
+      "text": "Voyez aussi quels produits l'IA recommande chez vous, et où elle choisit ceux d'un concurrent."
+    },
+    "first": {
+      "missing": "Ajoutez d'abord <code>{field}</code>",
+      "rename": "Renommez d'abord vos colonnes",
+      "format": "Enregistrez-le d'abord dans un format accepté par OpenAI",
+      "products": "Certains produits sont à corriger",
+      "check": "Vérifiez quelques devises",
+      "ok": "Rien à corriger"
+    },
+    "counts": {
+      "file": "{count, plural, one {correction pour tout le fichier} other {corrections pour tout le fichier}}",
+      "products": "{count, plural, one {produit avec une information absente ou incorrecte} other {produits avec une information absente ou incorrecte}}",
+      "check": "{count, plural, one {produit dont la devise est à vérifier} other {produits dont la devise est à vérifier}}"
+    },
+    "scope": {
+      "file": "Tout le fichier",
+      "products": "Certains produits",
+      "check": "À vérifier, pas forcément une erreur"
+    },
+    "row": {
+      "csv": "Ligne {row}",
+      "jsonl": "Ligne {row}",
+      "xml": "Article {row}"
+    },
+    "list": {
+      "row": "Ligne",
+      "id": "Identifiant",
+      "title": "Produit",
+      "problem": "Problème",
+      "found": "Dans votre fichier",
+      "right": "À écrire"
+    },
+    "problems": {
+      "missing": {
+        "title": "Absent : <code>{field}</code>"
+      },
+      "rename": {
+        "title": "{count, plural, one {# champ porte un autre nom chez OpenAI} other {# champs portent un autre nom chez OpenAI}}",
+        "fix": "Nous les avons lus quand même. Renommez-les pour OpenAI."
+      },
+      "format": {
+        "title": "XML ne fait pas partie des formats cités par le schéma d'OpenAI",
+        "fix": "Enregistrez le flux en CSV, TSV ou JSONL pour OpenAI. Nous l'avons vérifié quand même."
+      },
+      "unreadable": {
+        "title": "Ligne illisible",
+        "fix": "Chaque ligne doit être un produit en JSON valide."
+      },
+      "repeatedId": {
+        "title": "Identifiant utilisé plusieurs fois",
+        "fix": "Donnez à chaque produit et à chaque variante son propre identifiant."
+      },
+      "address": {
+        "title": "Adresse non valide dans <code>{field}</code>",
+        "fix": "Écrivez l'adresse complète, commençant par <code>https://</code>."
+      },
+      "noCurrency": {
+        "title": "Prix sans devise",
+        "fix": "Ajoutez le code de la devise, par exemple <code>18.90 USD</code>."
+      },
+      "price": {
+        "title": "Prix écrit autrement",
+        "fix": "Écrivez-le comme <code>1299.00 USD</code> : supérieur à zéro, un point pour les décimales, sans séparateur de milliers."
+      },
+      "availability": {
+        "title": "État du stock inconnu",
+        "fix": "Utilisez l'une de ces valeurs : <code>in_stock</code>, <code>out_of_stock</code>, <code>pre_order</code>, <code>backorder</code>, <code>unknown</code>."
+      },
+      "country": {
+        "title": "Code pays incorrect",
+        "fix": "Utilisez le code à deux lettres majuscules. Le bon figure à côté quand nous pouvons le déterminer."
+      },
+      "currency": {
+        "title": "Devise différente de celle du pays",
+        "fix": "Certaines boutiques vendent dans une autre devise."
+      }
+    },
+    "fields": {
+      "item_id": "Un identifiant propre à chaque produit.",
+      "title": "Le nom du produit.",
+      "url": "L'adresse de la page du produit.",
+      "price": "Le prix avec sa devise, par exemple <code>18.90 USD</code>.",
+      "availability": "L'une de ces valeurs : <code>in_stock</code>, <code>out_of_stock</code>, <code>pre_order</code>, <code>backorder</code>, <code>unknown</code>.",
+      "image_url": "L'adresse de l'image principale du produit.",
+      "description": "Un texte simple qui dit ce qu'est le produit dès la première phrase.",
+      "brand": "La marque du produit.",
+      "seller_name": "Le nom de votre boutique, sur chaque ligne.",
+      "target_countries": "Les pays où il est vendu, par exemple <code>[\"US\"]</code>."
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> ne contient aucun produit",
+        "fix": "Choisissez un fichier avec une ligne d'en-tête et au moins un produit."
+      },
+      "excel": {
+        "title": "<file>{name}</file> est un fichier Excel ou un tableur",
+        "fix": "Enregistrez-le en CSV (UTF-8) et déposez-le de nouveau."
+      },
+      "compressed": {
+        "title": "<file>{name}</file> est compressé",
+        "fix": "Décompressez-le et déposez le fichier qu'il contient."
+      },
+      "encoding": {
+        "title": "<file>{name}</file> n'est pas en UTF-8",
+        "fix": "OpenAI demande l'UTF-8. Enregistrez de nouveau le fichier avec cet encodage."
+      },
+      "jsonArray": {
+        "title": "<file>{name}</file> est une seule liste JSON",
+        "fix": "Mettez un produit par ligne (JSONL), sans la liste autour."
+      },
+      "notFeed": {
+        "title": "<file>{name}</file> n'est pas un flux produits",
+        "fix": "Nous n'y reconnaissons ni identifiant, ni nom, ni adresse de produit. Vérifiez la ligne d'en-tête."
+      },
+      "tooLongRow": {
+        "title": "<file>{name}</file> contient une ligne sans fin",
+        "fix": "Un guillemet est sans doute resté ouvert. Vérifiez le fichier et réessayez."
+      },
+      "unreadable": {
+        "title": "<file>{name}</file> n'a pas pu être lu",
+        "fix": "Vérifiez que le fichier existe toujours et réessayez."
+      }
+    }
   }
 }

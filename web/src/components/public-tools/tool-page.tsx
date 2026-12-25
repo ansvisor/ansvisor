@@ -24,6 +24,7 @@ export function ToolPage({
   title,
   subtitle,
   note,
+  cta,
   children,
 }: {
   slug: PublicToolSlug;
@@ -32,6 +33,8 @@ export function ToolPage({
   subtitle: string;
   /** A line under the subtitle, such as what happens to what is typed. */
   note?: ReactNode;
+  /** What signing up adds to this tool, in place of the words every tool shows. */
+  cta?: { title: string; text: string };
   children: ReactNode;
 }) {
   const t = useTranslations('publicTools');
@@ -70,8 +73,8 @@ export function ToolPage({
         {children}
         <section className={cn(TOOL_CARD, 'flex flex-wrap items-center gap-4 p-5')}>
           <div className="min-w-60 flex-1">
-            <h2 className="font-semibold">{t('ctaTitle')}</h2>
-            <p className="text-sm text-muted-foreground">{t('ctaText')}</p>
+            <h2 className="font-semibold">{cta?.title ?? t('ctaTitle')}</h2>
+            <p className="text-sm text-muted-foreground">{cta?.text ?? t('ctaText')}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <a href="/demo" className={buttonVariants({ variant: 'outline' })}>

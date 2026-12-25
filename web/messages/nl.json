@@ -30524,5 +30524,173 @@
         "text": "Een toegelaten bot mag je pagina's lezen. Of een AI-antwoord ze gebruikt, bepaalt de AI."
       }
     }
+  },
+  "feedChecker": {
+    "title": "Is uw productfeed klaar voor AI-shopping?",
+    "metaDescription": "Vergelijk uw productfeed met wat shoppen in ChatGPT vraagt: verplichte velden, landen, prijzen en links. Gratis, zonder account, en uw bestand blijft op uw computer.",
+    "subtitle": "Zet uw bestand neer en zie wat er ontbreekt van wat ChatGPT vraagt. Gratis, zonder account.",
+    "private": "Uw bestand verlaat uw computer niet. De controle gebeurt in uw browser.",
+    "drop": {
+      "title": "Zet uw feedbestand hier neer",
+      "formats": "CSV, TSV, Google-XML of JSONL",
+      "choose": "Bestand kiezen",
+      "sample": "Voorbeeld proberen"
+    },
+    "what": {
+      "title": "Wat er wordt gecontroleerd",
+      "required": {
+        "title": "Verplichte velden",
+        "text": "Naam, beschrijving, merk, verkoper, afbeelding, prijs, voorraad en adres."
+      },
+      "countries": {
+        "title": "Landen en valuta",
+        "text": "Ontbrekende of onjuiste landcodes en een valuta die het land niet gebruikt."
+      },
+      "ids": {
+        "title": "ID's en links",
+        "text": "Dubbele product-ID's en ongeldige adressen."
+      }
+    },
+    "schema": "Gecontroleerd volgens het <link>productfeedschema van OpenAI</link>, laatst vergeleken op {date}. Deze pagina is niet van OpenAI.",
+    "reading": {
+      "title": "<file>{name}</file> wordt gelezen",
+      "label": "Gelezen deel van het bestand",
+      "stop": "Stoppen"
+    },
+    "read": "{count, plural, one {# product gelezen} other {# producten gelezen}}",
+    "products": "{count, plural, one {# product} other {# producten}}",
+    "more": "en {count, plural, one {nog # product} other {nog # producten}}",
+    "another": "Ander bestand",
+    "download": "Downloaden",
+    "examples": "Voorbeelden",
+    "notGiven": "niet vermeld",
+    "allGood": "Elk product heeft wat het schema van OpenAI vereist, in de gevraagde vorm.",
+    "listed": "De download bevat {count, plural, one {het eerste # product} other {de eerste # producten}} van elk probleem.",
+    "cta": {
+      "title": "Laat uw feed elke dag controleren",
+      "text": "Zie ook welke van uw producten AI aanbeveelt en waar het die van een concurrent kiest."
+    },
+    "first": {
+      "missing": "Voeg eerst <code>{field}</code> toe",
+      "rename": "Hernoem eerst uw kolommen",
+      "format": "Sla het eerst op in een formaat dat OpenAI accepteert",
+      "products": "Sommige producten moeten worden verbeterd",
+      "check": "Controleer enkele valuta's",
+      "ok": "Niets te verbeteren"
+    },
+    "counts": {
+      "file": "{count, plural, one {verbetering voor het hele bestand} other {verbeteringen voor het hele bestand}}",
+      "products": "{count, plural, one {product met iets dat ontbreekt of onjuist is} other {producten met iets dat ontbreekt of onjuist is}}",
+      "check": "{count, plural, one {product met een te controleren valuta} other {producten met een te controleren valuta}}"
+    },
+    "scope": {
+      "file": "Hele bestand",
+      "products": "Sommige producten",
+      "check": "Controleer dit, het kan kloppen"
+    },
+    "row": {
+      "csv": "Rij {row}",
+      "jsonl": "Regel {row}",
+      "xml": "Artikel {row}"
+    },
+    "list": {
+      "row": "Rij",
+      "id": "ID",
+      "title": "Product",
+      "problem": "Probleem",
+      "found": "In uw bestand",
+      "right": "Juist"
+    },
+    "problems": {
+      "missing": {
+        "title": "<code>{field}</code> ontbreekt"
+      },
+      "rename": {
+        "title": "{count, plural, one {# veld heet anders bij OpenAI} other {# velden heten anders bij OpenAI}}",
+        "fix": "We hebben ze toch gelezen. Hernoem ze voor OpenAI."
+      },
+      "format": {
+        "title": "XML staat niet bij de formaten in het schema van OpenAI",
+        "fix": "Sla de feed voor OpenAI op als CSV, TSV of JSONL. We hebben hem toch gecontroleerd."
+      },
+      "unreadable": {
+        "title": "Regel onleesbaar",
+        "fix": "Elke regel moet één product in geldige JSON zijn."
+      },
+      "repeatedId": {
+        "title": "ID meer dan eens gebruikt",
+        "fix": "Geef elk product en elke variant een eigen ID."
+      },
+      "address": {
+        "title": "Ongeldig adres in <code>{field}</code>",
+        "fix": "Schrijf het volledige adres, beginnend met <code>https://</code>."
+      },
+      "noCurrency": {
+        "title": "Prijs zonder valuta",
+        "fix": "Voeg de valutacode toe, bijvoorbeeld <code>18.90 USD</code>."
+      },
+      "price": {
+        "title": "Prijs anders geschreven",
+        "fix": "Schrijf hem als <code>1299.00 USD</code>: hoger dan nul, een punt voor decimalen, geen scheidingsteken voor duizendtallen."
+      },
+      "availability": {
+        "title": "Onbekende voorraadstatus",
+        "fix": "Gebruik een van deze waarden: <code>in_stock</code>, <code>out_of_stock</code>, <code>pre_order</code>, <code>backorder</code>, <code>unknown</code>."
+      },
+      "country": {
+        "title": "Onjuiste landcode",
+        "fix": "Gebruik de code van twee hoofdletters. De juiste staat ernaast als we die kunnen bepalen."
+      },
+      "currency": {
+        "title": "Valuta past niet bij het land",
+        "fix": "Sommige winkels verkopen in een andere valuta."
+      }
+    },
+    "fields": {
+      "item_id": "Een eigen ID voor elk product.",
+      "title": "De naam van het product.",
+      "url": "Het adres van de productpagina.",
+      "price": "De prijs met valuta, bijvoorbeeld <code>18.90 USD</code>.",
+      "availability": "Een van deze waarden: <code>in_stock</code>, <code>out_of_stock</code>, <code>pre_order</code>, <code>backorder</code>, <code>unknown</code>.",
+      "image_url": "Het adres van de hoofdafbeelding.",
+      "description": "Gewone tekst die in de eerste zin zegt wat het product is.",
+      "brand": "Het merk van het product.",
+      "seller_name": "De naam van uw winkel, op elke rij.",
+      "target_countries": "De landen waar het wordt verkocht, bijvoorbeeld <code>[\"US\"]</code>."
+    },
+    "errors": {
+      "empty": {
+        "title": "<file>{name}</file> bevat geen producten",
+        "fix": "Kies een bestand met een koprij en minstens één product."
+      },
+      "excel": {
+        "title": "<file>{name}</file> is een Excel- of spreadsheetbestand",
+        "fix": "Sla het op als CSV (UTF-8) en zet het opnieuw neer."
+      },
+      "compressed": {
+        "title": "<file>{name}</file> is gecomprimeerd",
+        "fix": "Pak het uit en zet het bestand dat erin zit neer."
+      },
+      "encoding": {
+        "title": "<file>{name}</file> is geen UTF-8",
+        "fix": "OpenAI vraagt UTF-8. Sla het bestand opnieuw op met die codering."
+      },
+      "jsonArray": {
+        "title": "<file>{name}</file> is één JSON-lijst",
+        "fix": "Zet één product op elke regel (JSONL), zonder de lijst eromheen."
+      },
+      "notFeed": {
+        "title": "<file>{name}</file> is geen productfeed",
+        "fix": "We herkennen geen product-ID, naam of adres. Controleer de koprij."
+      },
+      "tooLongRow": {
+        "title": "<file>{name}</file> heeft een rij die niet eindigt",
+        "fix": "Waarschijnlijk staat er nog een aanhalingsteken open. Controleer het bestand en probeer het opnieuw."
+      },
+      "unreadable": {
+        "title": "<file>{name}</file> kon niet worden gelezen",
+        "fix": "Controleer of het bestand er nog is en probeer het opnieuw."
+      }
+    }
   }
 }
