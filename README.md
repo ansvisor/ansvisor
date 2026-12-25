@@ -35,7 +35,7 @@ For ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants: tracking, an
 > **Don't want to self-host?** Ansvisor Cloud runs the same platform for you, nothing to set up. From $49/mo, 7-day free trial, no card needed. [Start free →](https://app.ansvisor.com/sign-up)
 > <br /><sub>Pricing for [Brands](https://www.ansvisor.com/pricing?utm_source=github&utm_medium=readme) · [Agencies](https://www.ansvisor.com/agency-pricing?utm_source=github&utm_medium=readme) · [Enterprise](https://www.ansvisor.com/enterprise?utm_source=github&utm_medium=readme) · or [run it locally in one command](#try-it-locally-in-one-command)</sub>
 
-![Ansvisor Visibility: score, rank among rivals, gains and losses by AI platform, and AI visits to your site](.github/assets/readme/visibility.jpg)
+![Ansvisor Visibility: score, rank among rivals, gains and losses by AI platform, mentions, citations and the leaderboard](.github/assets/readme/visibility.jpg)
 
 <sub>Screens show sample data for an example brand.</sub>
 
