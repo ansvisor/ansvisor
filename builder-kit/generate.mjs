@@ -17,6 +17,8 @@ import { FINISH, ROBOTS_TXT, RULES, SETTINGS } from './rules.mjs';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = 'docs/guides/ai-search-kit';
 const FILES = 'builder-kit/files';
+// The app's own copy, for Settings › Integrations' Copy (served as it is).
+const APP_FILES = 'web/public/ai-search-kit';
 const README = 'builder-kit/README.md';
 const RAW = 'https://raw.githubusercontent.com/ansvisor/ansvisor/main';
 const SKILL = 'ai-search-ready-site';
@@ -388,6 +390,7 @@ export function kitFiles() {
     [`${DOCS}/coding-agents.mdx`, codingAgentsPage()],
     ...SITE_BUILDERS.map((b) => [`${DOCS}/${b.id}.mdx`, siteBuilderPage(b)]),
     ...AI_BUILDERS.map((b) => [`${FILES}/${b.id}.txt`, `${promptFor(b)}\n`]),
+    ...AI_BUILDERS.map((b) => [`${APP_FILES}/${b.id}.txt`, `${promptFor(b)}\n`]),
     ...CODING_AGENTS.map((c) => [`${FILES}/${fileOf(c)}`, rulesFileFor(c)]),
     [`skills/${SKILL}/SKILL.md`, skillFile()],
     [README, readmeText()],
@@ -401,7 +404,7 @@ export function outOfDate() {
     const full = path.join(REPO, file);
     return !existsSync(full) || readFileSync(full, 'utf8') !== text;
   });
-  const extra = [DOCS, FILES]
+  const extra = [DOCS, FILES, APP_FILES]
     .filter((dir) => existsSync(path.join(REPO, dir)))
     .flatMap((dir) => readdirSync(path.join(REPO, dir)).map((name) => `${dir}/${name}`))
     .filter((file) => !files.has(file) && !file.endsWith('.DS_Store'));

@@ -27539,7 +27539,7 @@
           "directory": "ディレクトリからチームとロール付きでメンバーを追加・削除。",
           "workspaceGroups": "Googleグループでアクセスできる人とチーム、ロールを管理。",
           "activityStream": "アクティビティログをセキュリティツールへ随時送信。",
-          "builderPrompt": "貼り付けるだけの無料プロンプトで、AI検索に対応したサイトを作成。"
+          "builder": "Ansvisor のデータを使ってサイトを改善します。"
         }
       },
       "soon": {
@@ -27585,6 +27585,45 @@
           "google-cloud-cdn": "CDNログからのAIボット訪問。",
           "zapier": "Ansvisorを数千のアプリに連携。"
         }
+      },
+      "builder": {
+        "connect": "接続",
+        "connected": "接続済み",
+        "copy": "コピー",
+        "copied": "コピーしました",
+        "copyFailed": "コピーできませんでした。テキストを選択してコピーしてください。",
+        "open": "開く",
+        "planIn": "{name} のプラン",
+        "plan": {
+          "all": "すべてのプラン",
+          "from": "{plan} プラン以上",
+          "unstated": "プランの記載なし",
+          "paid": "有料プランのいずれか"
+        },
+        "note": {
+          "trial": "アプリの接続には有料プランが必要です。下の無料プロンプトはトライアル中も使えます。",
+          "ended": "ワークスペースのプランが終了しました。管理者がプランを選ぶと、接続済みのアプリは再び動作します。"
+        },
+        "choosePlan": "プランを選ぶ",
+        "off": "このサーバーでは他のアプリからのサインインがオフです。下の無料プロンプトは接続なしで使えます。",
+        "steps": {
+          "address": "アドレスをコピーします",
+          "paste": "{name} でここを開いて貼り付けます",
+          "chooseThenClick": "{settings} を選び、{button} をクリックします",
+          "choose": "{settings} を選んで完了します",
+          "click": "{button} をクリックします",
+          "allow": "開いた Ansvisor のページで許可します"
+        },
+        "manage": "アプリの確認・接続解除",
+        "askTitle": "次に {name} に頼む",
+        "asks": {
+          "audit": "Ansvisor を使って、最新の Site Audit がこのサイトで見つけた問題を直して。",
+          "questions": "Ansvisor を使って、AI が当社に触れていない質問を探し、最も重要なもののページの下書きを作って。",
+          "draft": "Ansvisor を使って、準備完了にしたコンテンツの下書きをこのサイトに追加して。"
+        },
+        "promptTitle": "接続せずに始める",
+        "promptLine": "サイトを AI 検索に対応させる無料のプロンプトです。",
+        "guide": "ガイドを読む"
       }
     },
     "demoIntegrations": {

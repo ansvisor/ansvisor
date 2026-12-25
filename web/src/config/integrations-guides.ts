@@ -17,6 +17,8 @@ export interface GuideIntegration {
   /** A path on the docs site, or else a page of the app. */
   guide?: string;
   href?: string;
+  /** Opens a panel on the page: how to connect an AI builder (config/ai-builders.ts). */
+  panel?: true;
   /** Part of the Enterprise plan on Ansvisor Cloud. */
   enterprise?: true;
 }
@@ -32,7 +34,7 @@ export const GUIDE_LINES = [
   'directory',
   'workspaceGroups',
   'activityStream',
-  'builderPrompt',
+  'builder',
 ] as const;
 export type GuideLine = (typeof GUIDE_LINES)[number];
 
@@ -163,36 +165,36 @@ export const GUIDE_INTEGRATIONS: readonly GuideIntegration[] = [
     key: 'lovable',
     name: 'Lovable',
     category: 'builders',
-    line: 'builderPrompt',
-    guide: '/guides/ai-search-kit/lovable',
+    line: 'builder',
+    panel: true,
   },
   {
     key: 'bolt',
     name: 'Bolt',
     category: 'builders',
-    line: 'builderPrompt',
-    guide: '/guides/ai-search-kit/bolt',
+    line: 'builder',
+    panel: true,
   },
   {
     key: 'v0',
     name: 'v0',
     category: 'builders',
-    line: 'builderPrompt',
-    guide: '/guides/ai-search-kit/v0',
+    line: 'builder',
+    panel: true,
   },
   {
     key: 'replit',
     name: 'Replit',
     category: 'builders',
-    line: 'builderPrompt',
-    guide: '/guides/ai-search-kit/replit',
+    line: 'builder',
+    panel: true,
   },
   {
     key: 'base44',
     name: 'Base44',
     category: 'builders',
-    line: 'builderPrompt',
-    guide: '/guides/ai-search-kit/base44',
+    line: 'builder',
+    panel: true,
   },
 ];
 

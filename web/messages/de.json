@@ -27550,7 +27550,7 @@
           "directory": "Ihr Verzeichnis fügt Personen mit Team und Rolle hinzu und entfernt sie.",
           "workspaceGroups": "Google-Gruppen bestimmen, wer mit welchem Team und welcher Rolle Zugriff hat.",
           "activityStream": "Ihr Aktivitätsprotokoll, laufend an Ihre Sicherheitstools gesendet.",
-          "builderPrompt": "Ein kostenloser Prompt zum Einfügen, damit die erstellte Website für die KI-Suche bereit ist."
+          "builder": "Verbessert Ihre Website mit Ihren Ansvisor-Daten."
         }
       },
       "soon": {
@@ -27596,6 +27596,45 @@
           "google-cloud-cdn": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",
           "zapier": "Ansvisor mit Tausenden Apps verbinden."
         }
+      },
+      "builder": {
+        "connect": "Verbinden",
+        "connected": "Verbunden",
+        "copy": "Kopieren",
+        "copied": "Kopiert",
+        "copyFailed": "Kopieren nicht möglich. Markieren und kopieren Sie den Text selbst.",
+        "open": "Öffnen",
+        "planIn": "Tarif bei {name}",
+        "plan": {
+          "all": "Alle Tarife",
+          "from": "Tarif {plan} oder höher",
+          "unstated": "Tarif nicht angegeben",
+          "paid": "Jeder kostenpflichtige Tarif"
+        },
+        "note": {
+          "trial": "Zum Verbinden einer App brauchen Sie einen kostenpflichtigen Tarif. Der kostenlose Prompt unten funktioniert auch im Testzeitraum.",
+          "ended": "Der Tarif Ihres Workspace ist abgelaufen. Verbundene Apps funktionieren wieder, sobald ein Admin einen Tarif wählt."
+        },
+        "choosePlan": "Tarif wählen",
+        "off": "Die Anmeldung aus anderen Apps ist auf diesem Server deaktiviert. Der kostenlose Prompt unten funktioniert auch ohne sie.",
+        "steps": {
+          "address": "Kopieren Sie die Adresse",
+          "paste": "Öffnen Sie dies in {name} und fügen Sie sie ein",
+          "chooseThenClick": "Wählen Sie {settings} und klicken Sie auf {button}",
+          "choose": "Wählen Sie {settings} und schließen Sie ab",
+          "click": "Klicken Sie auf {button}",
+          "allow": "Erlauben Sie den Zugriff auf der Ansvisor-Seite, die sich öffnet"
+        },
+        "manage": "Apps ansehen oder trennen",
+        "askTitle": "Fragen Sie dann {name}",
+        "asks": {
+          "audit": "Nutze Ansvisor: Behebe, was das letzte Site Audit auf dieser Website gefunden hat.",
+          "questions": "Nutze Ansvisor: Finde die Fragen, bei denen KI uns nicht erwähnt, und entwirf eine Seite für die wichtigste.",
+          "draft": "Nutze Ansvisor: Füge den Content-Entwurf, den ich als fertig markiert habe, in diese Website ein."
+        },
+        "promptTitle": "Ohne Verbindung starten",
+        "promptLine": "Ein kostenloser Prompt, der die Website für die KI-Suche vorbereitet.",
+        "guide": "Anleitung lesen"
       }
     },
     "demoIntegrations": {

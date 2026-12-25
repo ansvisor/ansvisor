@@ -120,9 +120,11 @@ import {
   type IntegrationReport,
   type IntegrationReporter,
 } from './integration-status';
-import { BuiltInTile, IntegrationMark, IntegrationTile } from './integration-tile';
+import { AiBuilderPanel } from './ai-builder-panel';
+import { AiBuilderTile, BuiltInTile, IntegrationMark, IntegrationTile } from './integration-tile';
 import { integrationLogo } from '@/config/integration-logos';
 import { PLANS } from '@/config/plans';
+import { AI_BUILDERS, aiBuilder } from '@/config/ai-builders';
 import { GUIDE_INTEGRATIONS, SEARCH_WORDS } from '@/config/integrations-guides';
 import { matchesSearch } from '@/lib/integration-search';
 import { Input } from '@/components/ui/input';
@@ -756,7 +758,8 @@ export function IntegrationsSection() {
   const liveKeys = live.map((item) => item.key).join('|');
   useEffect(() => {
     if (!requested) return;
-    const key = resolveIntegrationRequest(requested, new Set(liveKeys.split('|')), stores.read);
+    const withPanel = [...liveKeys.split('|'), ...AI_BUILDERS.map((builder) => builder.key)];
+    const key = resolveIntegrationRequest(requested, new Set(withPanel), stores.read);
     if (!key) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- an address's integration opens once its card is there
     setRequested(null);
@@ -764,6 +767,7 @@ export function IntegrationsSection() {
   }, [requested, liveKeys, stores.read, openPanel]);
 
   const shownItem = live.find((item) => item.key === shown) ?? null;
+  const shownBuilder = aiBuilder(shown);
   // On its way (cloud): a line in place of its panel, which would name the server's settings.
   // A store's panel is the whole product catalog, so it stays.
   const shownSoon = shownItem !== null && !shownItem.store && reportOf(shownItem)?.state === 'soon';
@@ -944,6 +948,34 @@ export function IntegrationsSection() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {visibleGuides.map((item) => {
                 const needsPlan = item.enterprise === true && isCloud && ownPlanId !== 'enterprise';
+                const mark = (
+                  <IntegrationMark
+                    name={item.name}
+                    icon={<Globe className={ICON} />}
+                    {...integrationLogo(item.key)}
+                  />
+                );
+                const builder = item.panel && aiBuilder(item.key);
+                if (builder) {
+                  return (
+                    <AiBuilderTile
+                      key={item.key}
+                      id={item.key}
+                      name={item.name}
+                      category={item.category}
+                      description={tCards(`guides.items.${item.line}`)}
+                      mark={mark}
+                      badge={
+                        builder.plan.kind === 'from'
+                          ? tCards('builder.plan.from', { plan: builder.plan.plan })
+                          : tCards(`builder.plan.${builder.plan.kind}`)
+                      }
+                      action={tCards('builtIn.setUp')}
+                      selected={drawerOpen && shown === item.key}
+                      onOpen={() => openPanel(item.key)}
+                    />
+                  );
+                }
                 return (
                   <BuiltInTile
                     key={item.key}
@@ -951,13 +983,7 @@ export function IntegrationsSection() {
                     name={item.name}
                     category={item.category}
                     description={tCards(`guides.items.${item.line}`)}
-                    mark={
-                      <IntegrationMark
-                        name={item.name}
-                        icon={<Globe className={ICON} />}
-                        {...integrationLogo(item.key)}
-                      />
-                    }
+                    mark={mark}
                     badge={
                       needsPlan
                         ? tCards('status.planNeeded', { plan: PLANS.enterprise.name })
@@ -1006,12 +1032,19 @@ export function IntegrationsSection() {
           <SheetHeader className="border-b px-5 py-4 pe-12">
             <div className="flex items-center gap-3">
               {shownItem?.mark}
+              {shownBuilder && (
+                <IntegrationMark name={shownBuilder.name} {...integrationLogo(shownBuilder.key)} />
+              )}
               <div className="min-w-0 space-y-0.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <SheetTitle>{shownItem?.name ?? t('integrations')}</SheetTitle>
+                  <SheetTitle>
+                    {shownItem?.name ?? shownBuilder?.name ?? t('integrations')}
+                  </SheetTitle>
                   {shownItem && <IntegrationStatusBadge report={reportOf(shownItem)} />}
                 </div>
-                <SheetDescription className="text-xs">{shownItem?.description}</SheetDescription>
+                <SheetDescription className="text-xs">
+                  {shownBuilder ? tCards('guides.items.builder') : shownItem?.description}
+                </SheetDescription>
               </div>
             </div>
           </SheetHeader>
@@ -1024,6 +1057,9 @@ export function IntegrationsSection() {
               <p className="text-sm text-muted-foreground">
                 {tCards('soonHere', { name: shownItem.name })}
               </p>
+            )}
+            {shownBuilder && drawerOpen && (
+              <AiBuilderPanel key={shownBuilder.key} builder={shownBuilder} cloud={isCloud} />
             )}
             {shownItem?.store && (
               <p className="text-sm text-muted-foreground">

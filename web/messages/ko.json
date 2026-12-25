@@ -27521,7 +27521,7 @@
           "directory": "디렉터리에서 팀과 역할을 지정해 사용자를 추가하고 제거합니다.",
           "workspaceGroups": "Google 그룹으로 액세스할 사람과 팀, 역할을 정합니다.",
           "activityStream": "활동 로그를 보안 도구로 바로 전송합니다.",
-          "builderPrompt": "붙여넣기만 하면 AI 검색에 준비된 사이트를 만드는 무료 프롬프트."
+          "builder": "Ansvisor 데이터로 사이트를 개선합니다."
         }
       },
       "soon": {
@@ -27567,6 +27567,45 @@
           "google-cloud-cdn": "CDN 로그에서 확인하는 AI 봇 방문.",
           "zapier": "Ansvisor를 수천 개의 앱과 연결."
         }
+      },
+      "builder": {
+        "connect": "연결",
+        "connected": "연결됨",
+        "copy": "복사",
+        "copied": "복사했습니다",
+        "copyFailed": "복사하지 못했습니다. 텍스트를 선택해 직접 복사하세요.",
+        "open": "열기",
+        "planIn": "{name} 요금제",
+        "plan": {
+          "all": "모든 요금제",
+          "from": "{plan} 요금제 이상",
+          "unstated": "요금제 안내 없음",
+          "paid": "모든 유료 요금제"
+        },
+        "note": {
+          "trial": "앱을 연결하려면 유료 요금제가 필요합니다. 아래 무료 프롬프트는 체험 기간에도 쓸 수 있습니다.",
+          "ended": "워크스페이스의 요금제가 종료되었습니다. 관리자가 요금제를 선택하면 연결된 앱이 다시 작동합니다."
+        },
+        "choosePlan": "요금제 선택",
+        "off": "이 서버에서는 다른 앱의 로그인이 꺼져 있습니다. 아래 무료 프롬프트는 연결 없이 쓸 수 있습니다.",
+        "steps": {
+          "address": "주소를 복사하세요",
+          "paste": "{name}에서 여기로 가서 붙여넣으세요",
+          "chooseThenClick": "{settings} 선택 후 {button} 클릭",
+          "choose": "{settings} 선택 후 완료",
+          "click": "{button} 클릭",
+          "allow": "열리는 Ansvisor 페이지에서 허용하세요"
+        },
+        "manage": "내 앱 보기 또는 연결 해제",
+        "askTitle": "그다음 {name}에 요청하세요",
+        "asks": {
+          "audit": "Ansvisor를 사용해 최근 Site Audit이 이 사이트에서 찾은 문제를 고쳐 줘.",
+          "questions": "Ansvisor를 사용해 AI가 우리를 언급하지 않는 질문을 찾고, 가장 중요한 질문의 페이지 초안을 작성해 줘.",
+          "draft": "Ansvisor를 사용해 내가 준비 완료로 표시한 콘텐츠 초안을 이 사이트에 추가해 줘."
+        },
+        "promptTitle": "연결 없이 시작하기",
+        "promptLine": "사이트를 AI 검색에 맞게 준비하는 무료 프롬프트입니다.",
+        "guide": "가이드 읽기"
       }
     },
     "demoIntegrations": {

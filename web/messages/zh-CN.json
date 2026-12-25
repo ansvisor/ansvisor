@@ -27494,7 +27494,7 @@
           "directory": "由您的目录添加和移除成员，并分配团队和角色。",
           "workspaceGroups": "由 Google 群组决定谁有权访问及其团队和角色。",
           "activityStream": "您的活动日志会实时发送到您的安全工具。",
-          "builderPrompt": "粘贴这段免费提示词，构建出的网站即可适配 AI 搜索。"
+          "builder": "用您的 Ansvisor 数据改进您的网站。"
         }
       },
       "soon": {
@@ -27540,6 +27540,45 @@
           "google-cloud-cdn": "来自您 CDN 日志的 AI 机器人访问。",
           "zapier": "将 Ansvisor 关联到数千款应用。"
         }
+      },
+      "builder": {
+        "connect": "连接",
+        "connected": "已连接",
+        "copy": "复制",
+        "copied": "已复制",
+        "copyFailed": "无法复制。请选中文本并手动复制。",
+        "open": "打开",
+        "planIn": "{name} 套餐",
+        "plan": {
+          "all": "所有套餐",
+          "from": "{plan} 套餐或更高",
+          "unstated": "未注明套餐",
+          "paid": "任意付费套餐"
+        },
+        "note": {
+          "trial": "连接应用需要付费套餐。下方的免费提示词在试用期内也可使用。",
+          "ended": "您的工作区套餐已结束。管理员选择套餐后，已连接的应用将恢复使用。"
+        },
+        "choosePlan": "选择套餐",
+        "off": "此服务器已关闭从其他应用登录。下方的免费提示词无需连接即可使用。",
+        "steps": {
+          "address": "复制地址",
+          "paste": "在 {name} 中前往此处并粘贴",
+          "chooseThenClick": "选择 {settings}，然后点击 {button}",
+          "choose": "选择 {settings} 并完成",
+          "click": "点击 {button}",
+          "allow": "在打开的 Ansvisor 页面中允许访问"
+        },
+        "manage": "查看或断开您的应用",
+        "askTitle": "然后向 {name} 提出",
+        "asks": {
+          "audit": "使用 Ansvisor：修复最近一次 Site Audit 在本网站发现的问题。",
+          "questions": "使用 Ansvisor：找出 AI 未提及我们的问题，并为最重要的一个起草页面。",
+          "draft": "使用 Ansvisor：把我标记为就绪的内容草稿添加到本网站。"
+        },
+        "promptTitle": "无需连接即可开始",
+        "promptLine": "让网站为 AI 搜索做好准备的免费提示词。",
+        "guide": "阅读指南"
       }
     },
     "demoIntegrations": {
