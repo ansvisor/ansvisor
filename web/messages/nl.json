@@ -30721,7 +30721,8 @@
   "publicTools": {
     "ctaTitle": "Zie hoe AI-antwoorden over je merk praten",
     "ctaText": "Volg antwoorden van ChatGPT, Gemini en Google AI met Ansvisor.",
-    "seeDemo": "Demo bekijken"
+    "seeDemo": "Demo bekijken",
+    "more": "Meer gratis tools"
   },
   "robotsTool": {
     "title": "robots.txt-generator voor AI-bots",

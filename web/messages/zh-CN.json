@@ -30669,7 +30669,8 @@
   "publicTools": {
     "ctaTitle": "看看 AI 回答如何谈论你的品牌",
     "ctaText": "用 Ansvisor 跟踪 ChatGPT、Gemini 和 Google AI 的回答。",
-    "seeDemo": "查看演示"
+    "seeDemo": "查看演示",
+    "more": "更多免费工具"
   },
   "robotsTool": {
     "title": "面向 AI 机器人的 robots.txt 生成器",

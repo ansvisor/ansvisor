@@ -11,7 +11,7 @@ app_version: 0.5.0
 approved: false
 sources: [help/visibility/product-visibility.md, help/settings/add-a-product-feed.md]
 ---
-The free feed checker is a public page on Ansvisor Cloud, so anyone can use it without an account. Drop in a product feed file, or choose **Try an example**, and it shows what the feed lacks of what OpenAI's product feed schema asks of every product.
+The free feed checker is a public page on Ansvisor Cloud, so anyone can use it without an account. Drop in a product feed file, or choose **Try an example**, and it shows what the feed lacks of what OpenAI's product feed schema asks of every product. **More free tools** at the bottom of the page opens the others.
 
 ## What happens to your file
 

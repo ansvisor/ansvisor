@@ -30719,7 +30719,8 @@
   "publicTools": {
     "ctaTitle": "Descubre cómo hablan de tu marca las respuestas de IA",
     "ctaText": "Sigue las respuestas de ChatGPT, Gemini y Google AI con Ansvisor.",
-    "seeDemo": "Ver la demo"
+    "seeDemo": "Ver la demo",
+    "more": "Más herramientas gratuitas"
   },
   "robotsTool": {
     "title": "Generador de robots.txt para bots de IA",

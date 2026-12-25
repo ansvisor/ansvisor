@@ -30713,7 +30713,8 @@
   "publicTools": {
     "ctaTitle": "Yapay zeka yanıtları markanızı nasıl anlatıyor?",
     "ctaText": "ChatGPT, Gemini ve Google AI yanıtlarını Ansvisor ile takip edin.",
-    "seeDemo": "Demoyu gör"
+    "seeDemo": "Demoyu gör",
+    "more": "Diğer ücretsiz araçlar"
   },
   "robotsTool": {
     "title": "Yapay zeka botları için robots.txt oluşturucu",

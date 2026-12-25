@@ -30725,7 +30725,8 @@
   "publicTools": {
     "ctaTitle": "Sehen Sie, wie KI-Antworten über Ihre Marke sprechen",
     "ctaText": "Verfolgen Sie Antworten von ChatGPT, Gemini und Google AI mit Ansvisor.",
-    "seeDemo": "Demo ansehen"
+    "seeDemo": "Demo ansehen",
+    "more": "Weitere kostenlose Tools"
   },
   "robotsTool": {
     "title": "robots.txt-Generator für KI-Bots",

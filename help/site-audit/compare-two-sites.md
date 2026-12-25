@@ -12,7 +12,7 @@ approved: false
 sources: [help/site-audit/free-agent-readiness-check.md]
 ---
 
-**Which site do AI agents get further on?** is a free page anyone can use without an account, at app.ansvisor.com/tools/compare-agent-readiness. Enter your site and a competitor's, then press **Compare**.
+**Which site do AI agents get further on?** is a free page anyone can use without an account, at app.ansvisor.com/tools/compare-agent-readiness. Enter your site and a competitor's, then press **Compare**. **More free tools** at the bottom of the page opens the others.
 
 ## What it shows
 
