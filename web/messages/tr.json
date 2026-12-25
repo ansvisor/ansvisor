@@ -362,6 +362,11 @@
     "resume": "Takibi sürdür",
     "askAdmin": "Sürdürmek için çalışma alanınızın bir Admin'ine başvurun."
   },
+  "pickEmails": {
+    "text": "İstediğiniz e-postaları seçin: hepsi kapalı başlar.",
+    "open": "E-postaları seç",
+    "dismiss": "Kapat"
+  },
   "brandFreshness": {
     "rangeChip": "Son veri: {date}"
   },

@@ -362,6 +362,11 @@
     "resume": "트래킹 재개",
     "askAdmin": "재개하려면 워크스페이스 관리자에게 문의하세요."
   },
+  "pickEmails": {
+    "text": "받고 싶은 이메일을 선택하세요. 처음에는 모두 꺼져 있습니다.",
+    "open": "이메일 선택",
+    "dismiss": "닫기"
+  },
   "brandFreshness": {
     "rangeChip": "마지막 데이터: {date}"
   },

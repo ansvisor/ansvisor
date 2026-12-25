@@ -362,6 +362,11 @@
     "resume": "Retomar rastreamento",
     "askAdmin": "Para retomá-lo, solicite a um Administrador do seu espaço de trabalho."
   },
+  "pickEmails": {
+    "text": "Escolha os e-mails que você quer: todos começam desligados.",
+    "open": "Escolher e-mails",
+    "dismiss": "Fechar"
+  },
   "brandFreshness": {
     "rangeChip": "Últimos dados: {date}"
   },

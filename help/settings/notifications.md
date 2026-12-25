@@ -1,10 +1,10 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, sharp changes in the summary, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, who passed you, rivals in the weekly e-mail, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions, ai revenue this week, orders from ai this week, revenue ledger in the weekly summary, monthly summary, monthly e-mail, your month in ai, executive summary, change alerts]
+keywords: [notifications, pick the e-mails you want, e-mails start off, stopped getting e-mails, no more weekly e-mail, sharp changes in the summary, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, who passed you, rivals in the weekly e-mail, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions, ai revenue this week, orders from ai this week, revenue ledger in the weekly summary, monthly summary, monthly e-mail, your month in ai, executive summary, change alerts]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
-updated: 2026-12-24
+updated: 2026-12-25
 last_checked: 2026-12-20
 owner: Cihan
 app_version: 0.3.0
@@ -17,7 +17,11 @@ sources: [docs/guides/daily-pulse.mdx, docs/guides/ai-traffic-analytics.mdx]
 
 The e-mails are grouped: **Brand Visibility** (the Daily Pulse, the Monthly summary, the Visibility score alert and Change alerts), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content**, **Free trial** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it.
 
-Until you save for the first time, the page shows the e-mails you get today, so nothing changes by itself.
+## Your e-mails start off
+
+Until you save your own choices, every optional e-mail is **Off**, except **AI usage** and **Trial tips**: you turn on only what you want. A card at the top of the dashboard, **Pick the e-mails you want**, brings you here; its **X** hides it. Once you save, your choices win.
+
+**Since 25 December 2026** this is true for everyone, existing teammates included: if you never saved here, e-mails such as the Daily Pulse, the weekly summary and the Monthly summary have stopped. Turn them back on here and press **Save changes**. Choices you saved before are kept.
 
 **Billing and security** e-mails are always sent.
 
@@ -25,21 +29,21 @@ Until you save for the first time, the page shows the e-mails you get today, so 
 
 **A new Critical action** tells you when an Action Center action reaches Critical priority: **Right away**, one e-mail per action within about ten minutes, or **Daily summary**, one e-mail a day per brand with the day's new ones. It names the action by its code, such as AC-12, and links to it. It's **Off** until you pick it.
 
-**Drafts waiting for your review** lists a brand's Content drafts in review, up to ten, with a link to **Library › In review**. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**, the choice everyone starts with. Nothing comes when no draft waits.
+**Drafts waiting for your review** lists a brand's Content drafts in review, up to ten, with a link to **Library › In review**. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**. It's **Off** until you pick it. Nothing comes when no draft waits.
 
 Each e-mail comes once, only for brands you can open.
 
 ## Due actions and the weekly summary
 
-**Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**, the choice everyone starts with. Nothing comes when nothing is due.
+**Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**. It's **Off** until you pick it. Nothing comes when nothing is due.
 
-**Weekly action summary** comes on Mondays in your weekly summary: how many actions were completed in the last seven days, how many are open, and the next three by priority. When a change you shipped was first proven that week (**Improved** with Medium or High confidence), it names the one with the largest lift, with a link to its proof. Everyone starts with it on; set it to **Off** to stop it.
+**Weekly action summary** comes on Mondays in your weekly summary: how many actions were completed in the last seven days, how many are open, and the next three by priority. When a change you shipped was first proven that week (**Improved** with Medium or High confidence), it names the one with the largest lift, with a link to its proof. It's **Off** until you turn it on.
 
 ## One weekly summary on Mondays
 
 On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands. The title tells the week's best news or what waits for you. Each brand then has a block:
 
-- **Visibility**: the visibility score and its change, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the week's biggest **Change alerts**. The Daily Pulse starts at **Weekly**.
+- **Visibility**: the visibility score and its change, spots lost in AI answers, **Rivals** (who passed you, whom you passed) and the week's biggest **Change alerts**. Set the Daily Pulse to **Weekly** to get it here.
 - **AI visits**: visits from AI assistants and their change.
 - **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.
 - Actions done and open, the next by priority and a change proven that week.
@@ -60,7 +64,7 @@ On the 1st of each month, from 09:00 in the brand's tracking time zone, the **Mo
 - **Next goal**: the competitor just above you and the points to go; at #1, the closest behind.
 - **Sharp changes**: the month's three biggest Change alerts, the rest counted.
 
-Every figure is measured. It's **On** for Admins and **Off** for others until they choose, per brand. Paying workspaces only. A month without tracking results sends nothing.
+Every figure is measured. It's **Off** until you turn it on, per brand. Paying workspaces only. A month without tracking results sends nothing.
 
 ## What AI visitors brought
 
@@ -112,4 +116,4 @@ Admins can send a brand's Daily Pulse, AI Traffic weekly digest and Monthly summ
 
 ## Teammates who haven't chosen yet
 
-A teammate who hasn't saved their own choices gets a brand's e-mails as set there: every teammate while the brand's list is empty, else only those on it. **Only when notable**, a brand's starting frequency, comes as **Weekly** in the weekly summary; **Daily** still comes every day. The brand's frequency also sets its Slack channel and webhooks.
+A teammate who hasn't saved their own choices gets no optional e-mail, whatever a brand's list says: the list now reaches only people outside the workspace. Each teammate turns on what they want here. The brand's frequency still sets its Slack channel and webhooks.
