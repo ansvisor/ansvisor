@@ -19,7 +19,10 @@ export const INTEGRATION_FILTERS = [
   'stores',
   'cms',
   'workflow',
+  'reporting',
   'alerts',
+  'security',
+  'builders',
   'soon',
 ] as const satisfies readonly (string | IntegrationCategory)[];
 export type IntegrationFilter = (typeof INTEGRATION_FILTERS)[number];

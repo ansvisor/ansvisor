@@ -27434,15 +27434,25 @@
         "stores": "Winkels",
         "cms": "CMS",
         "workflow": "Workflow",
+        "reporting": "Rapportage",
         "alerts": "Meldingen en CRM",
+        "security": "Beveiliging",
+        "builders": "AI-sitebouwers",
         "soon": "Binnenkort"
+      },
+      "search": {
+        "placeholder": "Integraties zoeken",
+        "none": "Geen integratie komt overeen met “{query}”."
       },
       "categories": {
         "data": "Gegevensbron",
         "stores": "Winkel",
         "cms": "CMS",
         "workflow": "Workflow",
-        "alerts": "Meldingen en CRM"
+        "reporting": "Rapportage",
+        "alerts": "Meldingen en CRM",
+        "security": "Beveiliging en toegang",
+        "builders": "AI-sitebouwers"
       },
       "status": {
         "checking": "Controleren…",
@@ -27477,7 +27487,7 @@
       "empty": "Hier is nog niets.",
       "emptyConnected": "Er is nog niets gekoppeld. Kies een kaart onder Alle om te koppelen.",
       "storeHint": "Koppel {store} onder Winkel koppelen, hieronder. De producten komen in de productcatalogus van het merk.",
-      "soonHere": "{name} is nog niet beschikbaar. Je kunt het hier binnenkort koppelen.",
+      "soonHere": "{name} is nog niet beschikbaar. U kunt het hier binnenkort koppelen.",
       "items": {
         "google-search-console": "Echte zoekopdrachten en vertoningen voor uw site.",
         "google-analytics": "Sessies en conversies uit uw GA4-property.",
@@ -27510,8 +27520,25 @@
         "items": {
           "dataforseo": "Zoekvraag- en zoekwoordgegevens voor Prompts en kansen.",
           "keyword-planner": "Google-zoekvraag voor Prompts en onderwerpen.",
-          "mcp": "Koppel Claude, ChatGPT, Cursor en andere AI-agents.",
-          "looker-studio": "Ansvisor-gegevens in uw eigen dashboards en rapporten."
+          "mcp": "Koppel Claude, ChatGPT, Cursor en andere AI-agents."
+        }
+      },
+      "guides": {
+        "title": "Meer tools",
+        "tag": "Instellen met een gids",
+        "line": "Elke kaart opent de gids of de pagina waar u het instelt.",
+        "items": {
+          "dashboards": "Ansvisor-gegevens in uw eigen dashboards en rapporten.",
+          "weeklyReport": "Een wekelijks rapport over AI-zichtbaarheid in uw GitHub-jobsamenvatting.",
+          "auditAction": "Controleert bij elke pull request of uw pagina’s klaar zijn voor AI.",
+          "crawl": "AI-gereedheidscontroles op elke pagina van uw crawl.",
+          "botLogs": "AI-botbezoeken uit uw CDN-logs.",
+          "anyServer": "AI-botbezoeken uit de logs van elke server.",
+          "wordpressPlugin": "AI-botbezoeken gelogd door uw site.",
+          "directory": "Uw directory voegt mensen toe en verwijdert ze, met hun team en rol.",
+          "workspaceGroups": "Google-groepen bepalen wie toegang heeft, met team en rol.",
+          "activityStream": "Uw activiteitenlogboek, direct naar uw beveiligingstools gestuurd.",
+          "builderPrompt": "Een gratis prompt om te plakken, zodat de gebouwde site klaar is voor AI-zoeken."
         }
       },
       "soon": {
@@ -27554,10 +27581,7 @@
           "payload": "Verzenden naar CMS als conceptdocumenten.",
           "directus": "Verzenden naar CMS als conceptitems.",
           "posthog": "Productgebruikssignalen naast kansen voor AI Search.",
-          "akamai": "AI-botbezoeken uit uw CDN-logs.",
-          "aws-cloudfront": "AI-botbezoeken uit uw CDN-logs.",
           "google-cloud-cdn": "AI-botbezoeken uit uw CDN-logs.",
-          "wordpress-plugin": "AI-botbezoeken gelogd door uw site.",
           "zapier": "Koppel Ansvisor aan duizenden apps."
         }
       }

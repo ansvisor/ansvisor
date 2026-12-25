@@ -122,6 +122,10 @@ import {
 } from './integration-status';
 import { BuiltInTile, IntegrationMark, IntegrationTile } from './integration-tile';
 import { integrationLogo } from '@/config/integration-logos';
+import { PLANS } from '@/config/plans';
+import { GUIDE_INTEGRATIONS, SEARCH_WORDS } from '@/config/integrations-guides';
+import { matchesSearch } from '@/lib/integration-search';
+import { Input } from '@/components/ui/input';
 import { SoonIntegrations } from './integrations-soon';
 import { useIntegrationConnect } from '@/hooks/use-integration-connect';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -194,7 +198,7 @@ interface BuiltInIntegration {
   category: IntegrationCategory;
   mark: ReactNode;
   badge: 'included' | 'available';
-  action: 'learnMore' | 'setUp' | 'openGuide';
+  action: 'learnMore' | 'setUp';
   href: string;
   external?: true;
   /** Only on Ansvisor Cloud: a self-hosted server brings its own DataForSEO key. */
@@ -238,16 +242,6 @@ const BUILT_IN: readonly BuiltInIntegration[] = [
     action: 'setUp',
     href: '/dashboard/settings/api-keys',
   },
-  {
-    key: 'looker-studio',
-    name: 'Looker Studio',
-    category: 'workflow',
-    mark: <IntegrationMark name="Looker Studio" {...integrationLogo('looker-studio')} />,
-    badge: 'available',
-    action: 'openGuide',
-    href: `${siteConfig.links.docs}/guides/looker-studio`,
-    external: true,
-  },
 ];
 
 /** The keys a card never takes from a store connector: the panels' own. */
@@ -282,7 +276,7 @@ export function IntegrationsSection() {
   const tWarehouse = useTranslations('settings.warehouseExport');
   const tCatalog = useTranslations('settings.catalog');
   const { isDemo } = useDemoBrand();
-  const { isCloud } = usePlanContext();
+  const { isCloud, ownPlanId } = usePlanContext();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   // Merchant Center's card shows only where this server offers it (its Composio auth config),
   // as the API's config says: env only, read at once and never behind a status. Until it
@@ -687,7 +681,11 @@ export function IntegrationsSection() {
 
   // The filter tab, kept in the address (?filter=).
   const [filter, setFilter] = useState<IntegrationFilter>('all');
+  // The search looks through every card, so typing goes back to All, and a tab clears it.
+  const [query, setQuery] = useState('');
+  const searching = query.trim() !== '';
   const pickFilter = (next: IntegrationFilter) => {
+    setQuery('');
     setFilter(next);
     window.history.replaceState(
       window.history.state,
@@ -773,31 +771,44 @@ export function IntegrationsSection() {
   const showing = (...keys: string[]) => shown !== null && !shownSoon && keys.includes(shown);
   const storeKeys = live.filter((item) => item.store).map((item) => item.key);
 
-  // What each filter shows.
-  const visibleLive =
+  const found = (key: string, name: string, category: IntegrationCategory, line: string) =>
+    matchesSearch(query.trim(), [name, line, tCards(`categories.${category}`), SEARCH_WORDS[key]]);
+
+  // What each filter shows, of what the search holds.
+  const visibleLive = (
     filter === 'all'
       ? live
       : filter === 'connected'
         ? live.filter((item) => isConnectedReport(reportOf(item)))
         : isCategoryFilter(filter)
           ? live.filter((item) => item.category === filter)
-          : [];
-  const visibleBuiltIn =
+          : []
+  ).filter((item) => found(item.key, item.name, item.category, item.description));
+  const visibleBuiltIn = (
     filter === 'all' || filter === 'builtin'
       ? builtIn
       : isCategoryFilter(filter)
         ? builtIn.filter((item) => item.category === filter)
-        : [];
-  const visibleSoon =
+        : []
+  ).filter((item) =>
+    found(item.key, item.name, item.category, tCards(`builtIn.items.${item.key}`)),
+  );
+  const visibleGuides = GUIDE_INTEGRATIONS.filter(
+    (item) =>
+      (filter === 'all' || item.category === filter) &&
+      found(item.key, item.name, item.category, tCards(`guides.items.${item.line}`)),
+  );
+  const visibleSoon = (
     filter === 'all' || filter === 'soon'
       ? soon
       : isCategoryFilter(filter)
         ? soon.filter((item) => item.category === filter)
-        : [];
+        : []
+  ).filter((item) => found(item.key, item.name, item.category, tCards(`soon.items.${item.key}`)));
   // "Don't see yours?": under All and Soon, after the Coming soon cards.
   const showOther = filter === 'all' || filter === 'soon';
   const counts: Partial<Record<IntegrationFilter, number>> = {
-    all: live.length,
+    all: live.length + builtIn.length + GUIDE_INTEGRATIONS.length,
     connected: live.filter((item) => isConnectedReport(reportOf(item))).length,
     builtin: builtIn.length,
     soon: soon.length,
@@ -805,24 +816,45 @@ export function IntegrationsSection() {
   const nothing =
     visibleLive.length === 0 &&
     visibleBuiltIn.length === 0 &&
+    visibleGuides.length === 0 &&
     visibleSoon.length === 0 &&
-    !showOther;
+    (searching || !showOther);
 
   const builtInHeading = useId();
+  const guidesHeading = useId();
   const soonHeading = useId();
 
   return (
     <IntegrationReportContext.Provider value={reporter}>
       <div className="space-y-6">
-        <div className="space-y-1.5">
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Plug className="h-4 w-4" aria-hidden />
-            {t('integrations')}
-          </h2>
-          <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-            <span>{t('integrations_description')}</span>
-            <InfoTip label={tCards('howItWorks')} text={tCards('about')} />
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0 space-y-1.5">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <Plug className="h-4 w-4" aria-hidden />
+              {t('integrations')}
+            </h2>
+            <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+              <span>{t('integrations_description')}</span>
+              <InfoTip label={tCards('howItWorks')} text={tCards('about')} />
+            </p>
+          </div>
+          <div className="relative w-full sm:w-60">
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                if (filter !== 'all') pickFilter('all');
+                setQuery(e.target.value);
+              }}
+              placeholder={tCards('search.placeholder')}
+              aria-label={tCards('search.placeholder')}
+              className="h-8 ps-8 text-sm"
+            />
+          </div>
         </div>
 
         <div role="group" aria-label={tCards('filters.label')} className={AREA_TABS}>
@@ -869,7 +901,9 @@ export function IntegrationsSection() {
           <p className="text-sm text-muted-foreground">{tCards('emptyConnected')}</p>
         )}
         {filter !== 'connected' && nothing && (
-          <p className="text-sm text-muted-foreground">{tCards('empty')}</p>
+          <p role={searching ? 'status' : undefined} className="text-sm text-muted-foreground">
+            {searching ? tCards('search.none', { query: query.trim() }) : tCards('empty')}
+          </p>
         )}
 
         {visibleBuiltIn.length > 0 && (
@@ -895,6 +929,47 @@ export function IntegrationsSection() {
                   external={item.external}
                 />
               ))}
+            </div>
+          </section>
+        )}
+
+        {visibleGuides.length > 0 && (
+          <section aria-labelledby={guidesHeading} className="space-y-3">
+            <SectionHeading
+              id={guidesHeading}
+              title={tCards('guides.title')}
+              tag={tCards('guides.tag')}
+              line={tCards('guides.line')}
+            />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {visibleGuides.map((item) => {
+                const needsPlan = item.enterprise === true && isCloud && ownPlanId !== 'enterprise';
+                return (
+                  <BuiltInTile
+                    key={item.key}
+                    id={item.key}
+                    name={item.name}
+                    category={item.category}
+                    description={tCards(`guides.items.${item.line}`)}
+                    mark={
+                      <IntegrationMark
+                        name={item.name}
+                        icon={<Globe className={ICON} />}
+                        {...integrationLogo(item.key)}
+                      />
+                    }
+                    badge={
+                      needsPlan
+                        ? tCards('status.planNeeded', { plan: PLANS.enterprise.name })
+                        : tCards('builtIn.available')
+                    }
+                    quiet={needsPlan}
+                    action={tCards(item.guide ? 'builtIn.openGuide' : 'builtIn.setUp')}
+                    href={item.guide ? `${siteConfig.links.docs}${item.guide}` : (item.href ?? '')}
+                    external={item.guide !== undefined}
+                  />
+                );
+              })}
             </div>
           </section>
         )}

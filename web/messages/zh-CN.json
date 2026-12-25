@@ -27382,15 +27382,25 @@
         "stores": "商店",
         "cms": "CMS",
         "workflow": "工作流",
+        "reporting": "报告",
         "alerts": "提醒与 CRM",
+        "security": "安全",
+        "builders": "AI 建站工具",
         "soon": "即将推出"
+      },
+      "search": {
+        "placeholder": "搜索集成",
+        "none": "没有与“{query}”匹配的集成。"
       },
       "categories": {
         "data": "数据源",
         "stores": "商店",
         "cms": "CMS",
         "workflow": "工作流",
-        "alerts": "提醒与 CRM"
+        "reporting": "报告",
+        "alerts": "提醒与 CRM",
+        "security": "安全与访问",
+        "builders": "AI 建站工具"
       },
       "status": {
         "checking": "正在检查…",
@@ -27458,8 +27468,25 @@
         "items": {
           "dataforseo": "用于 Prompt 和机会的搜索需求与关键词数据。",
           "keyword-planner": "用于 Prompt 和主题的 Google 搜索需求。",
-          "mcp": "关联 Claude、ChatGPT、Cursor 及其他 AI 智能体。",
-          "looker-studio": "在您自己的仪表板和报告中使用 Ansvisor 数据。"
+          "mcp": "关联 Claude、ChatGPT、Cursor 及其他 AI 智能体。"
+        }
+      },
+      "guides": {
+        "title": "更多工具",
+        "tag": "按指南设置",
+        "line": "每张卡片会打开其指南或设置页面。",
+        "items": {
+          "dashboards": "在您自己的仪表板和报告中使用 Ansvisor 数据。",
+          "weeklyReport": "在 GitHub 作业摘要中查看每周 AI 可见度报告。",
+          "auditAction": "在每个拉取请求中检查您的页面是否为 AI 做好准备。",
+          "crawl": "对抓取的每个页面进行 AI 就绪度检查。",
+          "botLogs": "来自您 CDN 日志的 AI 机器人访问。",
+          "anyServer": "来自任何服务器日志的 AI 机器人访问。",
+          "wordpressPlugin": "由您的网站记录的 AI 机器人访问。",
+          "directory": "由您的目录添加和移除成员，并分配团队和角色。",
+          "workspaceGroups": "由 Google 群组决定谁有权访问及其团队和角色。",
+          "activityStream": "您的活动日志会实时发送到您的安全工具。",
+          "builderPrompt": "粘贴这段免费提示词，构建出的网站即可适配 AI 搜索。"
         }
       },
       "soon": {
@@ -27502,10 +27529,7 @@
           "payload": "通过“发送至 CMS”作为草稿文档发送。",
           "directus": "通过“发送至 CMS”作为草稿项目发送。",
           "posthog": "将产品使用信号与 AI 搜索机会并排呈现。",
-          "akamai": "来自您 CDN 日志的 AI 机器人访问。",
-          "aws-cloudfront": "来自您 CDN 日志的 AI 机器人访问。",
           "google-cloud-cdn": "来自您 CDN 日志的 AI 机器人访问。",
-          "wordpress-plugin": "由您的网站记录的 AI 机器人访问。",
           "zapier": "将 Ansvisor 关联到数千款应用。"
         }
       }

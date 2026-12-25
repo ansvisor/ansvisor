@@ -27428,15 +27428,25 @@
         "stores": "Sklepy",
         "cms": "CMS",
         "workflow": "Workflow",
+        "reporting": "Raporty",
         "alerts": "Alerty i CRM",
+        "security": "Bezpieczeństwo",
+        "builders": "Kreatory stron AI",
         "soon": "Wkrótce"
+      },
+      "search": {
+        "placeholder": "Szukaj integracji",
+        "none": "Żadna integracja nie pasuje do „{query}”."
       },
       "categories": {
         "data": "Źródło danych",
         "stores": "Sklep",
         "cms": "CMS",
         "workflow": "Workflow",
-        "alerts": "Alerty i CRM"
+        "reporting": "Raporty",
+        "alerts": "Alerty i CRM",
+        "security": "Bezpieczeństwo i dostęp",
+        "builders": "Kreatory stron AI"
       },
       "status": {
         "checking": "Sprawdzanie…",
@@ -27504,8 +27514,25 @@
         "items": {
           "dataforseo": "Popyt wyszukiwania i dane o słowach kluczowych dla Promptów i szans.",
           "keyword-planner": "Popyt wyszukiwania Google dla Promptów i tematów.",
-          "mcp": "Połącz Claude, ChatGPT, Cursor i innych agentów AI.",
-          "looker-studio": "Dane Ansvisor we własnych dashboardach i raportach."
+          "mcp": "Połącz Claude, ChatGPT, Cursor i innych agentów AI."
+        }
+      },
+      "guides": {
+        "title": "Więcej narzędzi",
+        "tag": "Konfiguracja z przewodnikiem",
+        "line": "Każda karta otwiera przewodnik lub stronę, na której ją skonfigurujesz.",
+        "items": {
+          "dashboards": "Dane Ansvisor we własnych dashboardach i raportach.",
+          "weeklyReport": "Cotygodniowy raport widoczności w AI w podsumowaniu zadania GitHub.",
+          "auditAction": "Sprawdza gotowość Twoich stron na AI przy każdym pull requeście.",
+          "crawl": "Testy gotowości na AI na każdej stronie crawla.",
+          "botLogs": "Wizyty botów AI z logów Twojego CDN.",
+          "anyServer": "Wizyty botów AI z logów dowolnego serwera.",
+          "wordpressPlugin": "Wizyty botów AI rejestrowane przez Twoją witrynę.",
+          "directory": "Twój katalog dodaje i usuwa osoby wraz z zespołem i rolą.",
+          "workspaceGroups": "Grupy Google decydują, kto ma dostęp, z jakim zespołem i rolą.",
+          "activityStream": "Twój dziennik aktywności, wysyłany na bieżąco do narzędzi bezpieczeństwa.",
+          "builderPrompt": "Darmowy prompt do wklejenia: zbudowana strona jest gotowa na wyszukiwanie AI."
         }
       },
       "soon": {
@@ -27548,10 +27575,7 @@
           "payload": "Wyślij do CMS jako wersje robocze dokumentów.",
           "directus": "Wyślij do CMS jako wersje robocze elementów.",
           "posthog": "Sygnały użycia produktu obok szans w AI Search.",
-          "akamai": "Wizyty botów AI z logów Twojego CDN.",
-          "aws-cloudfront": "Wizyty botów AI z logów Twojego CDN.",
           "google-cloud-cdn": "Wizyty botów AI z logów Twojego CDN.",
-          "wordpress-plugin": "Wizyty botów AI rejestrowane przez Twoją witrynę.",
           "zapier": "Połącz Ansvisor z tysiącami aplikacji."
         }
       }

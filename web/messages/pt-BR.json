@@ -27436,15 +27436,25 @@
         "stores": "Lojas",
         "cms": "CMS",
         "workflow": "Fluxo de trabalho",
+        "reporting": "Relatórios",
         "alerts": "Alertas e CRM",
+        "security": "Segurança",
+        "builders": "Criadores de sites com IA",
         "soon": "Em breve"
+      },
+      "search": {
+        "placeholder": "Buscar integrações",
+        "none": "Nenhuma integração corresponde a “{query}”."
       },
       "categories": {
         "data": "Fonte de dados",
         "stores": "Loja",
         "cms": "CMS",
         "workflow": "Fluxo de trabalho",
-        "alerts": "Alertas e CRM"
+        "reporting": "Relatórios",
+        "alerts": "Alertas e CRM",
+        "security": "Segurança e acesso",
+        "builders": "Criadores de sites com IA"
       },
       "status": {
         "checking": "Verificando…",
@@ -27512,8 +27522,25 @@
         "items": {
           "dataforseo": "Demanda de busca e dados de palavras-chave para Prompts e oportunidades.",
           "keyword-planner": "Demanda de busca do Google para Prompts e tópicos.",
-          "mcp": "Conecte Claude, ChatGPT, Cursor e outros agentes de IA.",
-          "looker-studio": "Dados do Ansvisor nos seus próprios painéis e relatórios."
+          "mcp": "Conecte Claude, ChatGPT, Cursor e outros agentes de IA."
+        }
+      },
+      "guides": {
+        "title": "Mais ferramentas",
+        "tag": "Configuração com um guia",
+        "line": "Cada cartão abre o guia ou a página onde você configura.",
+        "items": {
+          "dashboards": "Dados do Ansvisor nos seus próprios painéis e relatórios.",
+          "weeklyReport": "Um relatório semanal de visibilidade em IA no resumo do seu job do GitHub.",
+          "auditAction": "Verifica se suas páginas estão prontas para a IA a cada pull request.",
+          "crawl": "Verificações de preparo para IA em cada página do seu rastreamento.",
+          "botLogs": "Visitas de bots de IA dos seus logs de CDN.",
+          "anyServer": "Visitas de bots de IA dos logs de qualquer servidor.",
+          "wordpressPlugin": "Visitas de bots de IA registradas pelo seu site.",
+          "directory": "Seu diretório adiciona e remove pessoas, com equipe e função.",
+          "workspaceGroups": "Os grupos do Google definem quem tem acesso, com equipe e função.",
+          "activityStream": "Seu registro de atividades, enviado na hora às suas ferramentas de segurança.",
+          "builderPrompt": "Um prompt gratuito para colar: o site criado fica pronto para a busca com IA."
         }
       },
       "soon": {
@@ -27556,10 +27583,7 @@
           "payload": "Enviar ao CMS como rascunhos de documentos.",
           "directus": "Enviar ao CMS como rascunhos de itens.",
           "posthog": "Sinais de uso do produto ao lado das oportunidades de AI Search.",
-          "akamai": "Visitas de bots de IA dos seus logs de CDN.",
-          "aws-cloudfront": "Visitas de bots de IA dos seus logs de CDN.",
           "google-cloud-cdn": "Visitas de bots de IA dos seus logs de CDN.",
-          "wordpress-plugin": "Visitas de bots de IA registradas pelo seu site.",
           "zapier": "Conecte o Ansvisor a milhares de apps."
         }
       }

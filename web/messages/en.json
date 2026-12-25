@@ -5527,7 +5527,9 @@
       "avg_position": "Average position"
     },
     "metricOn": "{engine} {metric}",
-    "units": { "positions": "positions" },
+    "units": {
+      "positions": "positions"
+    },
     "change": "{delta} · {days, plural, one {# day} other {# days}}",
     "withinSwing": "Within normal swing (±{band} at this sample size)",
     "notEnoughData": "Not enough data",
@@ -5589,13 +5591,34 @@
     "clear": "Clear"
   },
   "chatTools": {
-    "profile": { "name": "Read your profile", "step": "Read your profile" },
-    "aiUsage": { "name": "Read AI usage", "step": "Read AI usage" },
-    "brands": { "name": "Read brands", "step": "Read Brands" },
-    "brandFacts": { "name": "Read approved brand facts", "step": "Read Brand facts" },
-    "visibility": { "name": "Read visibility", "step": "Read Visibility" },
-    "visibilityTrend": { "name": "Read the visibility trend", "step": "Read Visibility trend" },
-    "trackedPrompts": { "name": "Read tracked prompts", "step": "Read Prompts" },
+    "profile": {
+      "name": "Read your profile",
+      "step": "Read your profile"
+    },
+    "aiUsage": {
+      "name": "Read AI usage",
+      "step": "Read AI usage"
+    },
+    "brands": {
+      "name": "Read brands",
+      "step": "Read Brands"
+    },
+    "brandFacts": {
+      "name": "Read approved brand facts",
+      "step": "Read Brand facts"
+    },
+    "visibility": {
+      "name": "Read visibility",
+      "step": "Read Visibility"
+    },
+    "visibilityTrend": {
+      "name": "Read the visibility trend",
+      "step": "Read Visibility trend"
+    },
+    "trackedPrompts": {
+      "name": "Read tracked prompts",
+      "step": "Read Prompts"
+    },
     "promptPerformance": {
       "name": "Read prompt performance",
       "step": "Read Prompt performance"
@@ -5604,11 +5627,26 @@
       "name": "Read prompt suggestions",
       "step": "Read Prompt Suggestions"
     },
-    "promptVolumes": { "name": "Read prompt demand", "step": "Read Prompt demand" },
-    "topics": { "name": "Read topics", "step": "Read Topics" },
-    "mentionsSummary": { "name": "Read the mentions summary", "step": "Read Mentions" },
-    "mentions": { "name": "Read mentions", "step": "Read Mentions" },
-    "mention": { "name": "Read an answer naming the brand", "step": "Read mention" },
+    "promptVolumes": {
+      "name": "Read prompt demand",
+      "step": "Read Prompt demand"
+    },
+    "topics": {
+      "name": "Read topics",
+      "step": "Read Topics"
+    },
+    "mentionsSummary": {
+      "name": "Read the mentions summary",
+      "step": "Read Mentions"
+    },
+    "mentions": {
+      "name": "Read mentions",
+      "step": "Read Mentions"
+    },
+    "mention": {
+      "name": "Read an answer naming the brand",
+      "step": "Read mention"
+    },
     "mentionCompetitors": {
       "name": "Read competitors named in answers",
       "step": "Read Mentions · Competitors"
@@ -5617,44 +5655,98 @@
       "name": "Read how AI describes the brand",
       "step": "Read Mentions · Perception"
     },
-    "citations": { "name": "Read citations", "step": "Read Citations" },
-    "competitors": { "name": "Read competitors", "step": "Read Competitors" },
+    "citations": {
+      "name": "Read citations",
+      "step": "Read Citations"
+    },
+    "competitors": {
+      "name": "Read competitors",
+      "step": "Read Competitors"
+    },
     "competitorComparison": {
       "name": "Compare competitors",
       "step": "Read Competitors"
     },
-    "productVisibility": { "name": "Read Product Visibility", "step": "Read Product Visibility" },
+    "productVisibility": {
+      "name": "Read Product Visibility",
+      "step": "Read Product Visibility"
+    },
     "aiReferralTraffic": {
       "name": "Read AI Traffic & Revenue",
       "step": "Read AI Traffic & Revenue"
     },
-    "siteAudits": { "name": "Read Site Audits", "step": "Read Site Audit" },
-    "siteAuditIssues": { "name": "Read Site Audit issues", "step": "Read Site Audit" },
-    "actions": { "name": "Read Action Center actions", "step": "Read Action Center" },
-    "action": { "name": "Read an action", "step": "Read action" },
-    "signals": { "name": "Read signals", "step": "Read Signals" },
-    "actionHistory": { "name": "Read Action History", "step": "Read Action History" },
+    "siteAudits": {
+      "name": "Read Site Audits",
+      "step": "Read Site Audit"
+    },
+    "siteAuditIssues": {
+      "name": "Read Site Audit issues",
+      "step": "Read Site Audit"
+    },
+    "actions": {
+      "name": "Read Action Center actions",
+      "step": "Read Action Center"
+    },
+    "action": {
+      "name": "Read an action",
+      "step": "Read action"
+    },
+    "signals": {
+      "name": "Read signals",
+      "step": "Read Signals"
+    },
+    "actionHistory": {
+      "name": "Read Action History",
+      "step": "Read Action History"
+    },
     "contentOpportunities": {
       "name": "Read content opportunities",
       "step": "Read Content opportunities"
     },
-    "drafts": { "name": "Read the Content Library", "step": "Read Library" },
-    "draft": { "name": "Read a draft", "step": "Read draft" },
+    "drafts": {
+      "name": "Read the Content Library",
+      "step": "Read Library"
+    },
+    "draft": {
+      "name": "Read a draft",
+      "step": "Read draft"
+    },
     "pageRulesCheck": {
       "name": "Check pages against their rules",
       "step": "Checked the page against its rules"
     },
-    "optimizePage": { "name": "Optimize pages in chat", "step": "Optimized the page" },
-    "reports": { "name": "Read reports", "step": "Read Reports" },
-    "report": { "name": "Read a saved report", "step": "Read report" },
-    "actionScorecard": { "name": "Read the Action History scorecard", "step": "Read Scorecard" },
-    "taskReviews": { "name": "Read tasks waiting for review", "step": "Read Review" },
+    "optimizePage": {
+      "name": "Optimize pages in chat",
+      "step": "Optimized the page"
+    },
+    "reports": {
+      "name": "Read reports",
+      "step": "Read Reports"
+    },
+    "report": {
+      "name": "Read a saved report",
+      "step": "Read report"
+    },
+    "actionScorecard": {
+      "name": "Read the Action History scorecard",
+      "step": "Read Scorecard"
+    },
+    "taskReviews": {
+      "name": "Read tasks waiting for review",
+      "step": "Read Review"
+    },
     "promptLocations": {
       "name": "Read prompts across locations",
       "step": "Read Prompts · Locations"
     },
-    "promptUsage": { "name": "Read prompt usage", "step": "Read Prompt usage" },
-    "topicSuggestions": { "name": "Read topic suggestions", "step": "Read Topic suggestions" },
+    "promptUsage": {
+      "name": "Read prompt usage",
+      "step": "Read Prompt usage"
+    },
+    "topicSuggestions": {
+      "name": "Read topic suggestions",
+      "step": "Read Topic suggestions"
+    },
     "shoppingShelf": {
       "name": "Read the Product Visibility shelf",
       "step": "Read Products · Shelf"
@@ -5663,22 +5755,70 @@
       "name": "Read AI shopping readiness",
       "step": "Read Products · Readiness"
     },
-    "productAiSays": { "name": "Read what AI says about a product", "step": "Read product" },
-    "shoppingCards": { "name": "Read shopping cards", "step": "Read Products · Cards" },
-    "catalogProducts": { "name": "Read catalog products", "step": "Read Products" },
-    "catalogSources": { "name": "Read catalog sources", "step": "Read Catalog" },
-    "catalogFeedGaps": { "name": "Read feed gaps", "step": "Read Products · Feed gaps" },
-    "contentPlan": { "name": "Read the Content plan", "step": "Read Content plan" },
-    "contentOpportunity": { "name": "Read a content opportunity", "step": "Read opportunity" },
-    "contentImpact": { "name": "Read a live page's impact", "step": "Read Live page" },
-    "contentSources": { "name": "Read a draft's sources", "step": "Read Sources" },
-    "siteAuditQuota": { "name": "Read Site Audits left this month", "step": "Read Site Audit" },
-    "crawlerAccess": { "name": "Read AI crawler issues", "step": "Read Site Audit · Crawlers" },
-    "goToPage": { "name": "Go to a page", "step": "Opened a page" },
-    "fanouts": { "name": "Read query fan-outs", "step": "Read Query Fan-outs" },
-    "fanoutGaps": { "name": "Read fan-out gaps", "step": "Read fan-out gaps" },
-    "queryFanouts": { "name": "Read Query Fan-outs", "step": "Read Prompts · Query Fan-outs" },
-    "topicsOverview": { "name": "Read the Topics table", "step": "Read Prompts · Topics" },
+    "productAiSays": {
+      "name": "Read what AI says about a product",
+      "step": "Read product"
+    },
+    "shoppingCards": {
+      "name": "Read shopping cards",
+      "step": "Read Products · Cards"
+    },
+    "catalogProducts": {
+      "name": "Read catalog products",
+      "step": "Read Products"
+    },
+    "catalogSources": {
+      "name": "Read catalog sources",
+      "step": "Read Catalog"
+    },
+    "catalogFeedGaps": {
+      "name": "Read feed gaps",
+      "step": "Read Products · Feed gaps"
+    },
+    "contentPlan": {
+      "name": "Read the Content plan",
+      "step": "Read Content plan"
+    },
+    "contentOpportunity": {
+      "name": "Read a content opportunity",
+      "step": "Read opportunity"
+    },
+    "contentImpact": {
+      "name": "Read a live page's impact",
+      "step": "Read Live page"
+    },
+    "contentSources": {
+      "name": "Read a draft's sources",
+      "step": "Read Sources"
+    },
+    "siteAuditQuota": {
+      "name": "Read Site Audits left this month",
+      "step": "Read Site Audit"
+    },
+    "crawlerAccess": {
+      "name": "Read AI crawler issues",
+      "step": "Read Site Audit · Crawlers"
+    },
+    "goToPage": {
+      "name": "Go to a page",
+      "step": "Opened a page"
+    },
+    "fanouts": {
+      "name": "Read query fan-outs",
+      "step": "Read Query Fan-outs"
+    },
+    "fanoutGaps": {
+      "name": "Read fan-out gaps",
+      "step": "Read fan-out gaps"
+    },
+    "queryFanouts": {
+      "name": "Read Query Fan-outs",
+      "step": "Read Prompts · Query Fan-outs"
+    },
+    "topicsOverview": {
+      "name": "Read the Topics table",
+      "step": "Read Prompts · Topics"
+    },
     "competitorHeadToHead": {
       "name": "Read a competitor head to head",
       "step": "Read Competitors · Head to head"
@@ -5691,7 +5831,10 @@
       "name": "Read Visibility opportunities",
       "step": "Read Visibility · Opportunities"
     },
-    "aiBots": { "name": "Read AI bots", "step": "Read AI Traffic · AI bots" },
+    "aiBots": {
+      "name": "Read AI bots",
+      "step": "Read AI Traffic · AI bots"
+    },
     "gscPages": {
       "name": "Read Search Console pages",
       "step": "Read AI Traffic · Search Console pages"
@@ -5700,20 +5843,38 @@
       "name": "Read Competitor Gaps",
       "step": "Read Citations · Competitor Gaps"
     },
-    "aiAnswers": { "name": "Read a prompt's AI answers", "step": "Read AI answers" },
-    "promptInsights": { "name": "Read prompt demand", "step": "Read Prompts · Demand" },
-    "overviewSummary": { "name": "Read the brand overview", "step": "Read Visibility" },
-    "actionCenterKpis": { "name": "Read Action Center KPIs", "step": "Read KPIs" },
+    "aiAnswers": {
+      "name": "Read a prompt's AI answers",
+      "step": "Read AI answers"
+    },
+    "promptInsights": {
+      "name": "Read prompt demand",
+      "step": "Read Prompts · Demand"
+    },
+    "overviewSummary": {
+      "name": "Read the brand overview",
+      "step": "Read Visibility"
+    },
+    "actionCenterKpis": {
+      "name": "Read Action Center KPIs",
+      "step": "Read KPIs"
+    },
     "onboardingProgress": {
       "name": "Read Getting started progress",
       "step": "Read Getting started"
     },
-    "gscSummary": { "name": "Read Google Search Console", "step": "Read Search Console" },
+    "gscSummary": {
+      "name": "Read Google Search Console",
+      "step": "Read Search Console"
+    },
     "gscQueries": {
       "name": "Read Google Search Console queries",
       "step": "Read Search Console queries"
     },
-    "gaSummary": { "name": "Read Google Analytics", "step": "Read Google Analytics" },
+    "gaSummary": {
+      "name": "Read Google Analytics",
+      "step": "Read Google Analytics"
+    },
     "trackingSetup": {
       "name": "Check what measures customers from AI",
       "step": "Checked tracking setup"
@@ -5730,16 +5891,34 @@
       "name": "Read the AI-sourced pipeline",
       "step": "Read AI Traffic · AI-sourced pipeline"
     },
-    "aiVisits": { "name": "Read AI visits", "step": "Read AI Traffic · Visits" },
+    "aiVisits": {
+      "name": "Read AI visits",
+      "step": "Read AI Traffic · Visits"
+    },
     "promptConversions": {
       "name": "Read prompts cited on pages that convert",
       "step": "Read prompts and conversions"
     },
-    "members": { "name": "Read team members", "step": "Read Team" },
-    "connections": { "name": "Read connected tools", "step": "Read Integrations" },
-    "chatPolicy": { "name": "Read Chat's rules", "step": "Read Settings › Chat" },
-    "planFacts": { "name": "Read your plan", "step": "Read Billing" },
-    "saveDraft": { "name": "Save drafts in Content", "step": "Saved draft in Content" },
+    "members": {
+      "name": "Read team members",
+      "step": "Read Team"
+    },
+    "connections": {
+      "name": "Read connected tools",
+      "step": "Read Integrations"
+    },
+    "chatPolicy": {
+      "name": "Read Chat's rules",
+      "step": "Read Settings › Chat"
+    },
+    "planFacts": {
+      "name": "Read your plan",
+      "step": "Read Billing"
+    },
+    "saveDraft": {
+      "name": "Save drafts in Content",
+      "step": "Saved draft in Content"
+    },
     "opportunityStatus": {
       "name": "Review or dismiss opportunities",
       "step": "Updated opportunity"
@@ -5748,18 +5927,42 @@
       "name": "Dismiss prompt suggestions",
       "step": "Dismissed prompt suggestion"
     },
-    "askAdmin": { "name": "Ask your Admin", "step": "Sent to your Admins" },
-    "trackPrompts": { "name": "Add prompts", "step": "Added prompts" },
-    "pauseTracking": { "name": "Pause prompts", "step": "Paused prompts" },
-    "newTopic": { "name": "Add topics", "step": "Added topic" },
-    "topicName": { "name": "Rename topics", "step": "Renamed topic" },
-    "trackCompetitors": { "name": "Add competitors", "step": "Added competitors" },
-    "sendToActions": { "name": "Send findings to Action Center", "step": "Sent to Action Center" },
+    "askAdmin": {
+      "name": "Ask your Admin",
+      "step": "Sent to your Admins"
+    },
+    "trackPrompts": {
+      "name": "Add prompts",
+      "step": "Added prompts"
+    },
+    "pauseTracking": {
+      "name": "Pause prompts",
+      "step": "Paused prompts"
+    },
+    "newTopic": {
+      "name": "Add topics",
+      "step": "Added topic"
+    },
+    "topicName": {
+      "name": "Rename topics",
+      "step": "Renamed topic"
+    },
+    "trackCompetitors": {
+      "name": "Add competitors",
+      "step": "Added competitors"
+    },
+    "sendToActions": {
+      "name": "Send findings to Action Center",
+      "step": "Sent to Action Center"
+    },
     "addToAction": {
       "name": "Add findings to Action Center actions",
       "step": "Added to an Action Center action"
     },
-    "attachToTask": { "name": "Attach files to Action Center tasks", "step": "Attached to a task" },
+    "attachToTask": {
+      "name": "Attach files to Action Center tasks",
+      "step": "Attached to a task"
+    },
     "taskReadyForReview": {
       "name": "Set Action Center tasks to Ready for review",
       "step": "Set to Ready for review"
@@ -5769,14 +5972,26 @@
       "step": "Removed competitor",
       "note": "Its timeline events go with it. Undo brings the competitor back, not those events."
     },
-    "reviseDraft": { "name": "Change drafts in Content", "step": "Changed draft in Content" },
-    "markDraftReady": { "name": "Mark drafts ready", "step": "Marked draft ready" },
+    "reviseDraft": {
+      "name": "Change drafts in Content",
+      "step": "Changed draft in Content"
+    },
+    "markDraftReady": {
+      "name": "Mark drafts ready",
+      "step": "Marked draft ready"
+    },
     "editorSuggestions": {
       "name": "Suggest changes in the Content Editor",
       "step": "Content Agent suggested changes in the editor"
     },
-    "sendToCms": { "name": "Send drafts to your CMS", "step": "Sent draft to your CMS" },
-    "publishToCms": { "name": "Publish pages on your site", "step": "Published page on your site" },
+    "sendToCms": {
+      "name": "Send drafts to your CMS",
+      "step": "Sent draft to your CMS"
+    },
+    "publishToCms": {
+      "name": "Publish pages on your site",
+      "step": "Published page on your site"
+    },
     "sendToWebhook": {
       "name": "Send pages to your webhook",
       "step": "Sent page to your webhook",
@@ -5786,43 +6001,130 @@
       "name": "Take pages down from your site",
       "step": "Took page down from your site"
     },
-    "makeReport": { "name": "Make reports", "step": "Made report" },
-    "reportPresentation": { "name": "Make presentations", "step": "Made presentation" },
-    "startAudit": { "name": "Start Site Audits", "step": "Started Site Audit" },
-    "imageModels": { "name": "Read image models", "step": "Read image models" },
-    "makeImages": { "name": "Create images", "step": "Created images" },
-    "webPage": { "name": "Open web pages", "step": "Open page" },
-    "whyChange": { "name": "Explain why a number changed", "step": "Read why it changed" },
-    "agents": { "name": "Create and run agents", "step": "Changed an agent" },
-    "scheduleJob": { "name": "Schedule work", "step": "Scheduled" },
-    "newSkill": { "name": "Save skills", "step": "Saved skill" },
+    "makeReport": {
+      "name": "Make reports",
+      "step": "Made report"
+    },
+    "reportPresentation": {
+      "name": "Make presentations",
+      "step": "Made presentation"
+    },
+    "startAudit": {
+      "name": "Start Site Audits",
+      "step": "Started Site Audit"
+    },
+    "imageModels": {
+      "name": "Read image models",
+      "step": "Read image models"
+    },
+    "makeImages": {
+      "name": "Create images",
+      "step": "Created images"
+    },
+    "webPage": {
+      "name": "Open web pages",
+      "step": "Open page"
+    },
+    "whyChange": {
+      "name": "Explain why a number changed",
+      "step": "Read why it changed"
+    },
+    "agents": {
+      "name": "Create and run agents",
+      "step": "Changed an agent"
+    },
+    "scheduleJob": {
+      "name": "Schedule work",
+      "step": "Scheduled"
+    },
+    "newSkill": {
+      "name": "Save skills",
+      "step": "Saved skill"
+    },
     "whatsNew": {
       "name": "Read What’s new",
       "step": "Read What’s new"
     },
-    "memorySave": { "name": "Save to memory", "step": "Saved to memory" },
-    "memoryForget": { "name": "Remove from memory", "step": "Removed from memory" },
-    "callAgent": { "name": "Run another agent", "step": "Ran agent" },
-    "splitWork": { "name": "Split work into parts", "step": "Worked on parts" },
-    "followUpCheck": { "name": "Set follow-up checks", "step": "Set follow-up check" },
-    "modelProviders": { "name": "Choose model providers", "step": "Changed the model providers" },
-    "readyAgents": { "name": "Read ready-to-use agents", "step": "Read Agents" },
+    "memorySave": {
+      "name": "Save to memory",
+      "step": "Saved to memory"
+    },
+    "memoryForget": {
+      "name": "Remove from memory",
+      "step": "Removed from memory"
+    },
+    "callAgent": {
+      "name": "Run another agent",
+      "step": "Ran agent"
+    },
+    "splitWork": {
+      "name": "Split work into parts",
+      "step": "Worked on parts"
+    },
+    "followUpCheck": {
+      "name": "Set follow-up checks",
+      "step": "Set follow-up check"
+    },
+    "modelProviders": {
+      "name": "Choose model providers",
+      "step": "Changed the model providers"
+    },
+    "readyAgents": {
+      "name": "Read ready-to-use agents",
+      "step": "Read Agents"
+    },
     "playbook": {
       "name": "Read the playbook",
       "step": "Read the playbook"
     },
-    "playbookGoal": { "name": "Set the playbook goal", "step": "Set the playbook goal" },
-    "playbookAssign": { "name": "Assign playbook steps", "step": "Assigned a playbook step" },
-    "playbookSkip": { "name": "Skip playbook steps", "step": "Changed a playbook step" },
-    "today": { "name": "Read Today", "step": "Read Today" },
-    "myAgents": { "name": "Read your agents", "step": "Read your agents" },
-    "agentRuns": { "name": "Read an agent's runs", "step": "Read agent runs" },
-    "signalsSummary": { "name": "Read the signals summary", "step": "Read Signals summary" },
-    "adsOpportunities": { "name": "Read Ads opportunities", "step": "Read Ads opportunities" },
-    "adsPaidOverlap": { "name": "Read paid overlap", "step": "Read paid overlap" },
-    "adDrafts": { "name": "Save ad drafts", "step": "Saved ad drafts" },
-    "operatorPlan": { "name": "Start today’s agents", "step": "Started today’s agents" },
-    "agentPlan": { "name": "Read today’s agent plan", "step": "Read today’s agent plan" }
+    "playbookGoal": {
+      "name": "Set the playbook goal",
+      "step": "Set the playbook goal"
+    },
+    "playbookAssign": {
+      "name": "Assign playbook steps",
+      "step": "Assigned a playbook step"
+    },
+    "playbookSkip": {
+      "name": "Skip playbook steps",
+      "step": "Changed a playbook step"
+    },
+    "today": {
+      "name": "Read Today",
+      "step": "Read Today"
+    },
+    "myAgents": {
+      "name": "Read your agents",
+      "step": "Read your agents"
+    },
+    "agentRuns": {
+      "name": "Read an agent's runs",
+      "step": "Read agent runs"
+    },
+    "signalsSummary": {
+      "name": "Read the signals summary",
+      "step": "Read Signals summary"
+    },
+    "adsOpportunities": {
+      "name": "Read Ads opportunities",
+      "step": "Read Ads opportunities"
+    },
+    "adsPaidOverlap": {
+      "name": "Read paid overlap",
+      "step": "Read paid overlap"
+    },
+    "adDrafts": {
+      "name": "Save ad drafts",
+      "step": "Saved ad drafts"
+    },
+    "operatorPlan": {
+      "name": "Start today’s agents",
+      "step": "Started today’s agents"
+    },
+    "agentPlan": {
+      "name": "Read today’s agent plan",
+      "step": "Read today’s agent plan"
+    }
   },
   "agentic": {
     "avatar": {
@@ -6647,16 +6949,34 @@
           "name": "Get started",
           "starter": "Help me get started. What should I set up first?"
         },
-        "analyze": { "name": "Analyze", "starter": "Analyze" },
-        "newReport": { "name": "Reports", "starter": "Create a report on" },
-        "create": { "name": "Create content", "starter": "Create content for" },
-        "optimize": { "name": "Optimize content", "starter": "Optimize this page:" },
+        "analyze": {
+          "name": "Analyze",
+          "starter": "Analyze"
+        },
+        "newReport": {
+          "name": "Reports",
+          "starter": "Create a report on"
+        },
+        "create": {
+          "name": "Create content",
+          "starter": "Create content for"
+        },
+        "optimize": {
+          "name": "Optimize content",
+          "starter": "Optimize this page:"
+        },
         "opportunities": {
           "name": "Find opportunities",
           "starter": "Find content opportunities for"
         },
-        "audit": { "name": "Improve with audit", "starter": "Run an audit on" },
-        "image": { "name": "Create image", "starter": "Create an image for" }
+        "audit": {
+          "name": "Improve with audit",
+          "starter": "Run an audit on"
+        },
+        "image": {
+          "name": "Create image",
+          "starter": "Create an image for"
+        }
       }
     },
     "reference": {
@@ -7951,7 +8271,12 @@
       "analyst": "Analyst",
       "agency_partner": "Agency partner"
     },
-    "classes": { "read": "READ", "write": "WRITE", "execute": "EXECUTE", "never": "NEVER" },
+    "classes": {
+      "read": "READ",
+      "write": "WRITE",
+      "execute": "EXECUTE",
+      "never": "NEVER"
+    },
     "plan": {
       "yourPlan": "Your plan",
       "perMonth": "{price}/mo",
@@ -8044,7 +8369,10 @@
           "never": "Never through Chat"
         },
         "rows": {
-          "readApp": { "name": "See dashboards, prompts, citations and reports", "scope": "App" },
+          "readApp": {
+            "name": "See dashboards, prompts, citations and reports",
+            "scope": "App"
+          },
           "askChat": {
             "name": "Ask Chat, create files and downloads for yourself",
             "scope": "Chat"
@@ -8073,7 +8401,10 @@
             "name": "Briefs, schedules, CMS drafts · drafts from Chat",
             "scope": "App and Chat · approval card"
           },
-          "agents": { "name": "Create triggered agents", "scope": "Run with the creator's role" },
+          "agents": {
+            "name": "Create triggered agents",
+            "scope": "Run with the creator's role"
+          },
           "shared": {
             "name": "Workspace memory, shared skills, marketplace skills",
             "scope": "Chat"
@@ -8086,7 +8417,10 @@
             "name": "Billing, plan, AI credit and storage packs",
             "scope": "Settings › Billing"
           },
-          "team": { "name": "Team: invite, change roles, remove", "scope": "Settings › Team" },
+          "team": {
+            "name": "Team: invite, change roles, remove",
+            "scope": "Settings › Team"
+          },
           "policy": {
             "name": "Chat tool policy, Full auto availability",
             "scope": "Settings › Chat"
@@ -8228,7 +8562,10 @@
             "name": "Plan gates",
             "detail": "Full auto and “Don't ask again”: Growth and up"
           },
-          "role": { "name": "Role", "detail": "Admin · Manager · Analyst · Agency partner" },
+          "role": {
+            "name": "Role",
+            "detail": "Admin · Manager · Analyst · Agency partner"
+          },
           "policy": {
             "name": "Tool policy",
             "detail": "Never · Ask · Ask (auto in Full auto) · Always, per tool"
@@ -8237,7 +8574,10 @@
             "name": "Run mode",
             "detail": "Ask me first · Auto, ask before changes · Full auto"
           },
-          "dontAsk": { "name": "“Don't ask again”", "detail": "One person, inside the steps above" }
+          "dontAsk": {
+            "name": "“Don't ask again”",
+            "detail": "One person, inside the steps above"
+          }
         }
       },
       "policy": {
@@ -8346,7 +8686,11 @@
         "allAreas": "All areas",
         "kind": "Class",
         "allKinds": "All",
-        "kinds": { "write": "WRITE", "execute": "EXECUTE", "denied": "Not allowed" }
+        "kinds": {
+          "write": "WRITE",
+          "execute": "EXECUTE",
+          "denied": "Not allowed"
+        }
       },
       "columns": {
         "when": "When",
@@ -8385,7 +8729,11 @@
         "execute_off": "Off for Managers",
         "no_access": "No access"
       },
-      "status": { "done": "Done", "undone": "Undone", "undo_conflict": "Changed since" },
+      "status": {
+        "done": "Done",
+        "undone": "Undone",
+        "undo_conflict": "Changed since"
+      },
       "undo": "Undo",
       "openToUndo": "Open it"
     },
@@ -10063,7 +10411,11 @@
       "title": "Skills",
       "subtitle": "What Chat knows how to do. Run one, schedule it, or build an agent on it.",
       "agents": "Agents",
-      "tabs": { "ansvisor": "Ansvisor skills", "marketplace": "Library", "mine": "My skills" },
+      "tabs": {
+        "ansvisor": "Ansvisor skills",
+        "marketplace": "Library",
+        "mine": "My skills"
+      },
       "limit": "{used} of {max} in your plan",
       "search": "Search skills",
       "filters": {
@@ -13109,7 +13461,10 @@
         "average_position": "Average position",
         "citation_share": "Citation share"
       },
-      "windows": { "3d": "last 3 days", "7d": "last 7 days" },
+      "windows": {
+        "3d": "last 3 days",
+        "7d": "last 7 days"
+      },
       "rose": "{platform}: {metric} {current}, up from {baseline}",
       "fell": "{platform}: {metric} {current}, down from {baseline}",
       "positionWorse": "Average position got worse by {change} on {platform}",
@@ -13906,10 +14261,22 @@
       "periodDays": "{days} days",
       "newContent": "New content",
       "cards": {
-        "create": { "title": "Create", "hint": "New pages AI needs" },
-        "optimize": { "title": "Optimize", "hint": "Pages losing ground" },
-        "protect": { "title": "Protect", "hint": "Top pages · edit with care" },
-        "priority": { "title": "Priority", "hint": "Marked by your team" }
+        "create": {
+          "title": "Create",
+          "hint": "New pages AI needs"
+        },
+        "optimize": {
+          "title": "Optimize",
+          "hint": "Pages losing ground"
+        },
+        "protect": {
+          "title": "Protect",
+          "hint": "Top pages · edit with care"
+        },
+        "priority": {
+          "title": "Priority",
+          "hint": "Marked by your team"
+        }
       },
       "cardsLabel": "What to do",
       "cardTip": "{title}: {hint}",
@@ -13991,7 +14358,11 @@
         "menu": "Row actions"
       },
       "newPage": "New page",
-      "actions": { "create": "Create", "optimize": "Optimize", "protect": "Protect" },
+      "actions": {
+        "create": "Create",
+        "optimize": "Optimize",
+        "protect": "Protect"
+      },
       "sources": {
         "opportunity": "Opportunity",
         "citations": "Citations",
@@ -14005,8 +14376,16 @@
         "on": "on {platforms}",
         "top": "Top page · {citations, plural, one {{citationsText} citation} other {{citationsText} citations}} · {visits, plural, one {{visitsText} AI visit} other {{visitsText} AI visits}}"
       },
-      "who": { "you": "You", "agent": "Agent", "team": "Teammate" },
-      "start": { "create": "Create", "optimize": "Optimize", "protect": "View" },
+      "who": {
+        "you": "You",
+        "agent": "Agent",
+        "team": "Teammate"
+      },
+      "start": {
+        "create": "Create",
+        "optimize": "Optimize",
+        "protect": "View"
+      },
       "openDraft": "Open draft",
       "empty": "Nothing to work on yet. New opportunities and your pages' AI citations show up here.",
       "emptyFiltered": "Nothing here for this period.",
@@ -14303,7 +14682,7 @@
         "readFailed": "Couldn't read the pages. Try again.",
         "retry": "Try again",
         "notFound": "A page was archived or deleted since you picked it. Close this, pick the pages again and send.",
-        "invalidPage": "\u201c{title}\u201d can't go as it is: check its {field, select, slug {slug} metaTitle {meta title} metaDescription {meta description} title {title} html {page} other {page}} in the editor.",
+        "invalidPage": "“{title}” can't go as it is: check its {field, select, slug {slug} metaTitle {meta title} metaDescription {meta description} title {title} html {page} other {page}} in the editor.",
         "untitled": "Untitled",
         "fixHint": "A page that can't go is left out: open it in the editor to fix it.",
         "ready": "Ready",
@@ -17039,7 +17418,7 @@
       },
       "questions": {
         "empty": "No questions waiting for approval. Pick pages to get some.",
-        "count": "{chosen, plural, one {# question} other {# questions}}\u00a0· {spares, plural, one {# spare} other {# spares}}",
+        "count": "{chosen, plural, one {# question} other {# questions}} · {spares, plural, one {# spare} other {# spares}}",
         "forPage": "These questions are for",
         "approve": "Approve",
         "preparing": "Preparing this page's questions",
@@ -17068,7 +17447,7 @@
         "downloadOnly": "Your site doesn't take drafts from Ansvisor. Download the answers and add them to your pages.",
         "sendAll": "Send all",
         "sendFailed": "Not sent",
-        "count": "{ready, plural, one {# answer} other {# answers}}\u00a0· {needed, plural, =0 {ready} one {# needs information} other {# need information}}",
+        "count": "{ready, plural, one {# answer} other {# answers}} · {needed, plural, =0 {ready} one {# needs information} other {# need information}}",
         "forPage": "These answers are for",
         "send": "Send",
         "canDownload": "You can still download the answers.",
@@ -19514,8 +19893,14 @@
           "name": "Microsoft Advertising",
           "note": "Includes ads in Copilot. Billing stays in Microsoft Advertising."
         },
-        "meta": { "name": "Meta Ads", "note": "Facebook and Instagram" },
-        "linkedin": { "name": "LinkedIn Ads", "note": "B2B campaigns" },
+        "meta": {
+          "name": "Meta Ads",
+          "note": "Facebook and Instagram"
+        },
+        "linkedin": {
+          "name": "LinkedIn Ads",
+          "note": "B2B campaigns"
+        },
         "analytics": {
           "name": "Google Analytics",
           "note": "Signups and key events from AI answers and ads"
@@ -24329,7 +24714,10 @@
       "enforceHint": "People on {domains} can't sign in with a password, Google or GitHub. Admins always can, so you can get back in.",
       "role": "Role the first time someone signs in",
       "brands": "Brands they see",
-      "scope": { "all": "All brands", "selected": "Selected brands" },
+      "scope": {
+        "all": "All brands",
+        "selected": "Selected brands"
+      },
       "note": "This applies only to people signing in for the first time. Change anyone's role later under Members.",
       "save": "Save",
       "saving": "Saving…",
@@ -25157,14 +25545,26 @@
       "off": "Off",
       "offNote": "This brand isn't checked while change alerts are off.",
       "metrics": {
-        "visibility": { "name": "Visibility score", "note": "Brand and competitors" },
-        "share_of_voice": { "name": "Share of voice", "note": "Brand and competitors" },
+        "visibility": {
+          "name": "Visibility score",
+          "note": "Brand and competitors"
+        },
+        "share_of_voice": {
+          "name": "Share of voice",
+          "note": "Brand and competitors"
+        },
         "negative_sentiment": {
           "name": "Negative sentiment",
           "note": "Share of answers naming you"
         },
-        "average_position": { "name": "Average position", "note": "Brand only" },
-        "citation_share": { "name": "Citation share", "note": "Brand and competitors" }
+        "average_position": {
+          "name": "Average position",
+          "note": "Brand only"
+        },
+        "citation_share": {
+          "name": "Citation share",
+          "note": "Brand and competitors"
+        }
       },
       "movesBy": "moves by",
       "points": "or more",
@@ -27013,15 +27413,25 @@
         "stores": "Stores",
         "cms": "CMS",
         "workflow": "Workflow",
+        "reporting": "Reporting",
         "alerts": "Alerts & CRM",
+        "security": "Security",
+        "builders": "AI builders",
         "soon": "Soon"
+      },
+      "search": {
+        "placeholder": "Search integrations",
+        "none": "No integration matches “{query}”."
       },
       "categories": {
         "data": "Data source",
         "stores": "Store",
         "cms": "CMS",
         "workflow": "Workflow",
-        "alerts": "Alerts & CRM"
+        "reporting": "Reporting",
+        "alerts": "Alerts & CRM",
+        "security": "Security & access",
+        "builders": "AI builders"
       },
       "status": {
         "checking": "Checking…",
@@ -27089,8 +27499,25 @@
         "items": {
           "dataforseo": "Search demand and keyword data for prompts and opportunities.",
           "keyword-planner": "Google search demand for prompts and topics.",
-          "mcp": "Connect Claude, ChatGPT, Cursor and other AI agents.",
-          "looker-studio": "Ansvisor data in your own dashboards and reports."
+          "mcp": "Connect Claude, ChatGPT, Cursor and other AI agents."
+        }
+      },
+      "guides": {
+        "title": "More tools",
+        "tag": "Set up with a guide",
+        "line": "Each card opens its guide, or the page where you set it up.",
+        "items": {
+          "dashboards": "Ansvisor data in your own dashboards and reports.",
+          "weeklyReport": "A weekly AI visibility report in your GitHub job summary.",
+          "auditAction": "Checks your pages’ AI readiness on every pull request.",
+          "crawl": "AI readiness checks on every page of your crawl.",
+          "botLogs": "AI bot visits from your CDN logs.",
+          "anyServer": "AI bot visits from any server’s logs.",
+          "wordpressPlugin": "AI bot visits logged by your site.",
+          "directory": "Your directory adds and removes people, with their team and role.",
+          "workspaceGroups": "Google groups decide who has access, with their team and role.",
+          "activityStream": "Your activity log, sent to your security tools as it happens.",
+          "builderPrompt": "A free prompt to paste, so the site it builds is ready for AI search."
         }
       },
       "soon": {
@@ -27131,10 +27558,7 @@
           "payload": "Send to CMS as draft documents.",
           "directus": "Send to CMS as draft items.",
           "posthog": "Product usage signals next to AI Search opportunities.",
-          "akamai": "AI bot visits from your CDN logs.",
-          "aws-cloudfront": "AI bot visits from your CDN logs.",
           "google-cloud-cdn": "AI bot visits from your CDN logs.",
-          "wordpress-plugin": "AI bot visits logged by your site.",
           "zapier": "Connect Ansvisor to thousands of apps."
         }
       }
@@ -29050,9 +29474,18 @@
           "name": "Action Center",
           "runs": "Signal pass every night, then the tasks it runs"
         },
-        "competitor_timeline": { "name": "Competitor timeline", "runs": "Every night" },
-        "brand_facts": { "name": "Brand facts", "runs": "Read once a week" },
-        "page_opportunities": { "name": "Page opportunities", "runs": "Every night" },
+        "competitor_timeline": {
+          "name": "Competitor timeline",
+          "runs": "Every night"
+        },
+        "brand_facts": {
+          "name": "Brand facts",
+          "runs": "Read once a week"
+        },
+        "page_opportunities": {
+          "name": "Page opportunities",
+          "runs": "Every night"
+        },
         "site_audit": {
           "name": "Site audit",
           "note": "Customer setting: Settings › Site audit",

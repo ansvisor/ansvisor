@@ -46,6 +46,9 @@ const LIVE = [
   'hepsiburada',
   'n11',
   'looker-studio',
+  'akamai',
+  'aws-cloudfront',
+  'wordpress-plugin',
   'mcp',
   'dataforseo',
 ];

@@ -138,7 +138,7 @@ export function IntegrationTile({
   );
 }
 
-/** A Built in card: its link opens in the app, or in a new tab when it's outside it. */
+/** A Built in or More tools card: its link opens in the app, or in a new tab when it's outside it. */
 export function BuiltInTile({
   id,
   name,
@@ -146,6 +146,7 @@ export function BuiltInTile({
   description,
   mark,
   badge,
+  quiet = false,
   action,
   href,
   external,
@@ -156,6 +157,8 @@ export function BuiltInTile({
   description: string;
   mark: ReactNode;
   badge: string;
+  /** A muted badge (the plan it needs) in place of the green one. */
+  quiet?: boolean;
   action: string;
   href: string;
   external?: boolean;
@@ -175,7 +178,11 @@ export function BuiltInTile({
       <span className="mt-auto flex items-center gap-2 pt-1">
         <Badge
           variant="outline"
-          className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+          className={
+            quiet
+              ? 'bg-muted text-muted-foreground'
+              : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+          }
         >
           {badge}
         </Badge>

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { SOON_INTEGRATIONS } from '@/config/integrations-soon';
+import { GUIDE_INTEGRATIONS } from '@/config/integrations-guides';
 import type { IntegrationReport } from './integration-status';
 import type { Brand } from '@/types';
 
@@ -70,7 +71,7 @@ vi.mock('@/hooks/use-integration-connect', () => ({
   useIntegrationConnect: () => ({ connecting: false, connect: vi.fn() }),
 }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
-const plan = vi.hoisted(() => ({ isCloud: true }));
+const plan = vi.hoisted(() => ({ isCloud: true, ownPlanId: 'growth' }));
 vi.mock('@/components/providers/plan-provider', () => ({ usePlanContext: () => plan }));
 // Coming soon's requests (tested beside them): none asked for yet.
 const requests = vi.hoisted(() => ({
@@ -296,14 +297,17 @@ describe('IntegrationsSection cards', () => {
     expect(tile('slack')!.textContent).toContain('Alerts & CRM');
     expect(tile('product-catalog')!.textContent).toContain('Store');
     expect(filters()).toEqual([
-      'All19',
+      `All${19 + 3 + GUIDE_INTEGRATIONS.length}`,
       'Connected0',
-      'Built in4',
+      'Built in3',
       'Data',
       'Stores',
       'CMS',
       'Workflow',
+      'Reporting',
       'Alerts & CRM',
+      'Security',
+      'AI builders',
       `Soon${SOON_INTEGRATIONS.length - 1}`,
     ]);
     expect(filter('all').getAttribute('aria-pressed')).toBe('true');
@@ -429,7 +433,7 @@ describe('IntegrationsSection cards', () => {
     expect(tileKeys()).toEqual([]);
     expect(
       [...container.querySelectorAll<HTMLElement>('[data-built-in]')].map((b) => b.dataset.builtIn),
-    ).toEqual(['dataforseo', 'keyword-planner', 'mcp', 'looker-studio']);
+    ).toEqual(['dataforseo', 'keyword-planner', 'mcp']);
 
     await act(async () => filter('soon').click());
     expect(tileKeys()).toEqual([]);
@@ -798,8 +802,56 @@ describe('IntegrationsSection Built in and Coming soon', () => {
     await render();
     expect(
       [...container.querySelectorAll<HTMLElement>('[data-built-in]')].map((b) => b.dataset.builtIn),
-    ).toEqual(['mcp', 'looker-studio']);
-    expect(filter('builtin').textContent).toBe('Built in2');
+    ).toEqual(['mcp', ...GUIDE_INTEGRATIONS.map((item) => item.key)]);
+    expect(filter('builtin').textContent).toBe('Built in1');
+  });
+
+  it('shows More tools with a guide or a page each, and the plan the Enterprise ones need', async () => {
+    await render();
+    const card = (key: string) => container.querySelector(`[data-built-in="${key}"]`)!;
+    expect(card('tableau').querySelector('a')!.getAttribute('href')).toBe(
+      'https://docs.ansvisor.com/guides/tableau',
+    );
+    expect(card('cloudflare').querySelector('a')!.getAttribute('href')).toBe(
+      '/dashboard/traffic?tab=bots',
+    );
+    expect(card('okta').textContent).toContain('Enterprise plan');
+    await act(async () => filter('builders').click());
+    expect(
+      [...container.querySelectorAll<HTMLElement>('[data-built-in]')].map((b) => b.dataset.builtIn),
+    ).toEqual(['lovable', 'bolt', 'v0', 'replit', 'base44']);
+  });
+
+  it('searches every card from any tab, by name or by what it covers, and says when none matches', async () => {
+    await render();
+    const box = () => container.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const type = (value: string) =>
+      act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+          box(),
+          value,
+        );
+        box().dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    const shownKeys = () => [
+      ...tileKeys(),
+      ...[...container.querySelectorAll<HTMLElement>('[data-built-in]')].map(
+        (b) => b.dataset.builtIn,
+      ),
+    ];
+    await act(async () => filter('stores').click());
+    await type('tableau');
+    expect(filter('all').getAttribute('aria-pressed')).toBe('true');
+    expect(shownKeys()).toEqual(['tableau']);
+    await type('claude');
+    expect(shownKeys()).toEqual(['mcp']);
+    await type('zzz');
+    expect(shownKeys()).toEqual([]);
+    expect(container.textContent).toContain('No integration matches “zzz”.');
+    expect(container.querySelector('[data-soon="other"]')).not.toBeNull();
+    await act(async () => filter('cms').click());
+    expect(box().value).toBe('');
+    expect(tileKeys()).toContain('webflow');
   });
 
   it('lists Coming soon from its config, each with I want this, then Don’t see yours?', async () => {
