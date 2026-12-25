@@ -1468,7 +1468,7 @@ export default function ContentPage() {
         <>
           {/* No number cards: the page opens on the opportunities (owner,
               9 Dec 2026). The plan's monthly allowance stays, where it has one. */}
-          <ContentUsageCard usage={contentUsage} className="sm:max-w-md" />
+          <ContentUsageCard usage={contentUsage} onBought={() => setUsageVersion((v) => v + 1)} />
           {/* The brand's first week: a preview ranked on demand, then what firming up moved. */}
           <MaturityNotice maturity={maturity} siteType={activeBrand?.siteType} />
 

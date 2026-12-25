@@ -243,6 +243,34 @@
     "daily_runs_not_allowed": "{max, plural, one {Die Prompts Ihres Workspaces laufen einmal am Tag. Kontaktieren Sie uns für häufigere Abfragen.} other {Die Prompts Ihres Workspaces können höchstens # Mal am Tag laufen.}}",
     "weekly_not_allowed": "Ihr Plan enthält kein wöchentliches Tracking. Wechseln Sie zu Growth, um Prompts wöchentlich auszuführen."
   },
+  "contentPack": {
+    "title": "Content-Paket",
+    "line": "Nicht irgendein Content. Content auf Basis von KI-Suchdaten.",
+    "source": "Ausgangspunkt sind die Fragen, die Ihre Käufer stellen und nach denen ChatGPT sucht.",
+    "label": "Content-Pakete",
+    "sizes": {
+      "small": "Klein",
+      "medium": "Mittel",
+      "large": "Groß",
+      "other": "+{multiplier}x"
+    },
+    "named": "Content-Paket · {size}",
+    "oneOf": "Ungefähr eines davon",
+    "pages": "<b>{count, number}</b> neue Seiten",
+    "optimizations": "<b>{count, number}</b> optimierte Seiten",
+    "faqPages": "<b>{count, number}</b> Seiten mit FAQ",
+    "also": "Außerdem +{opportunities} Content-Opportunities und +{briefs} Briefings",
+    "usage": "{multiplier}x KI-Nutzung, auch für den Chat",
+    "terms": "Einmalzahlung · bis {date} · verlängert sich nicht",
+    "termsNoDate": "Einmalzahlung · bis zur Tarifverlängerung · verlängert sich nicht",
+    "info": "Wofür ein Paket reicht",
+    "infoText": "Die Zahlen sind ungefähre Obergrenzen. Neue Seiten, Optimierungen und FAQ teilen sich ein Paket. Längere Seiten und der Chat verbrauchen mehr davon. Je {per} Seiten mit FAQ verbrauchen außerdem eine seiner Content-Opportunities.",
+    "until": "Bis {date}",
+    "add": "Paket hinzufügen",
+    "ask": "Ein Content-Paket kaufen",
+    "done": "Paket gekauft. Es zählt, sobald die Zahlung bestätigt ist.",
+    "briefsUsed": "Sie haben alle {limit} Content-Briefings dieses Abrechnungszeitraums genutzt. Ein Content-Paket fügt sofort weitere hinzu, oder Sie warten, bis sich Ihr Tarif verlängert."
+  },
   "aiUsage": {
     "meter": {
       "ai": "KI",
@@ -271,15 +299,11 @@
     },
     "getMoreWindow": {
       "topUp": {
-        "title": "KI-Nutzung aufstocken",
-        "label": "KI-Nutzungs-Aufstockungen",
-        "buy": "{option} kaufen · {price}",
         "confirm": "{price} jetzt mit der hinterlegten Karte bezahlen? Der Betrag wird dem aktuellen Zeitraum bis zur Verlängerung Ihres Tarifs hinzugefügt.",
         "pay": "{price} bezahlen",
         "cancel": "Abbrechen",
         "paying": "Zahlung läuft…",
-        "done": "Aufstockung gekauft. Sie zählt, sobald die Zahlung bestätigt ist.",
-        "starter": "Growth bietet die 5-fache KI-Nutzung und KI-Aufstockungen, wann immer Sie mehr brauchen.",
+        "starter": "Growth bietet die 5-fache KI-Nutzung und Content-Pakete, wann immer Sie mehr brauchen.",
         "seeGrowth": "Growth ansehen",
         "oldCredits": "KI-Guthabenpakete werden nicht mehr verkauft; bereits gekauftes Guthaben bleibt bis zu seinem Ablauf bestehen."
       },
@@ -291,7 +315,6 @@
       "aiLine": "KI-Nutzung diesen Monat: {percent} · {plan} · wird am {date} zurückgesetzt",
       "aiLineNoDate": "KI-Nutzung diesen Monat: {percent} · {plan}",
       "ownKey": "Eigenen Schlüssel verwenden",
-      "askAi": "KI-Nutzung aufstocken",
       "askStorage": "Speicherplatz-Paket kaufen",
       "estimates": {
         "title": "Was ein Paket ungefähr abdecken kann",
@@ -17386,7 +17409,8 @@
       "earned": "Berichterstattung auf anderen Websites: Artikel, Bewertungen, Links"
     },
     "usage": {
-      "title": "Dieser Abrechnungszeitraum",
+      "title": "Ihr Content-Kontingent in diesem Monat",
+      "info": "Was zählt",
       "opportunities": "Neue Opportunities",
       "faqs": "Davon {used} für FAQs, {pages, plural, one {# Seite} other {# Seiten}}",
       "briefs": "Content-Briefings",
@@ -17904,7 +17928,7 @@
       },
       "questions": {
         "empty": "Keine Fragen warten auf Freigabe. Wählen Sie Seiten aus, um welche zu erhalten.",
-        "count": "{chosen, plural, one {# Frage} other {# Fragen}}\u00a0· {spares, plural, one {# Ersatzfrage} other {# Ersatzfragen}}",
+        "count": "{chosen, plural, one {# Frage} other {# Fragen}} · {spares, plural, one {# Ersatzfrage} other {# Ersatzfragen}}",
         "forPage": "Diese Fragen sind für",
         "approve": "Freigeben",
         "preparing": "Die Fragen für diese Seite werden vorbereitet",
@@ -17933,7 +17957,7 @@
         "downloadOnly": "Ihre Website nimmt keine Entwürfe von Ansvisor an. Laden Sie die Antworten herunter und fügen Sie sie Ihren Seiten hinzu.",
         "sendAll": "Alle senden",
         "sendFailed": "Nicht gesendet",
-        "count": "{ready, plural, one {# Antwort} other {# Antworten}}\u00a0· {needed, plural, =0 {fertig} one {# braucht Angaben} other {# brauchen Angaben}}",
+        "count": "{ready, plural, one {# Antwort} other {# Antworten}} · {needed, plural, =0 {fertig} one {# braucht Angaben} other {# brauchen Angaben}}",
         "forPage": "Diese Antworten sind für",
         "send": "Senden",
         "canDownload": "Sie können die Antworten trotzdem herunterladen.",
@@ -25759,18 +25783,6 @@
         "limit": "Ihr Tarif enthält {base} Marken. Neues Limit: <b>{limit}</b>."
       },
       "topUp": {
-        "title": "KI-Nutzungs-Aufladung",
-        "description": "Einmalige Zahlung. Fügt KI-Nutzung, Briefings und Chancen hinzu, bis Ihr Tarif am {date} verlängert wird; sie verlängert sich nicht.",
-        "descriptionNoDate": "Einmalige Zahlung. Fügt KI-Nutzung, Briefings und Chancen hinzu, bis Ihr Tarif verlängert wird; sie verlängert sich nicht.",
-        "short": "Einmalzahlung · bis {date} · verlängert sich nicht",
-        "shortNoDate": "Einmalzahlung · bis zur Tarifverlängerung · verlängert sich nicht",
-        "what": "Was ein Top-up bringt",
-        "label": "KI-Nutzungs-Aufladungen",
-        "none": "Keine",
-        "option": "+{multiplier}x",
-        "usage": "{multiplier}x KI-Nutzung",
-        "adds": "{multiplier}× der KI-Nutzung dieses Monats · +{briefs} Briefings · +{opportunities} Chancen",
-        "alsoAdds": "Fügt diesen Monat außerdem +{briefs} Briefings und +{opportunities} Chancen hinzu.",
         "once": "{price} einmalig"
       },
       "summary": "{prompts} Prompt-Standorte · {brands} Marken",
@@ -25788,9 +25800,8 @@
         "tracking": "Zusätzliches Tracking",
         "trackingNone": "Kein zusätzliches Tracking",
         "brands": "{count, plural, =0 {Keine zusätzlichen Marken} one {# zusätzliche Marke} other {# zusätzliche Marken}}",
-        "topUp": "KI-Nutzungs-Aufladung +{multiplier}x, einmalige Zahlung",
         "dueToday": "Heute fällig",
-        "dueTodayNote": "Der Rest dieses Zeitraums für slots, zusätzliches Tracking und Marken sowie ein Top-up in voller Höhe.",
+        "dueTodayNote": "Der Rest dieses Zeitraums für slots, zusätzliches Tracking und Marken sowie ein Content-Paket in voller Höhe.",
         "slots": "{platform} slots",
         "slotsValue": "{slots} (+{extra} hinzugefügt)",
         "volumeDiscount": "Mengenrabatt ({percent} %)",
@@ -25804,7 +25815,7 @@
         "processing": "Wird verarbeitet…",
         "slotsWaiting": "{platform}: Die neuesten {count} Prompt-Standorte warten auf einen slot. Nichts wird gelöscht; fügen Sie wieder slots hinzu, um sie zu tracken."
       },
-      "done": "Ihre Add-ons wurden aktualisiert. Eine Aufladung gilt, sobald die Zahlung bestätigt ist.",
+      "done": "Ihre Add-ons wurden aktualisiert. Ein Content-Paket zählt, sobald die Zahlung bestätigt ist.",
       "notice": {
         "failedTitle": "Nicht abgeschlossen: nichts wurde geändert oder berechnet",
         "unconfirmedTitle": "Zahlung nicht bestätigt",
@@ -25815,8 +25826,7 @@
         "charged": "Heute berechnet: {price}.",
         "slots": "{slots} {platform}-Slots",
         "brands": "{count, plural, one {# Marke} other {# Marken}}",
-        "topUp": "{multiplier}x KI-Nutzung als Aufladung",
-        "topUpNote": "Die Aufladung zählt, sobald die Zahlung bestätigt ist.",
+        "topUpNote": "Ein Content-Paket zählt, sobald die Zahlung bestätigt ist.",
         "dismiss": "Schließen"
       },
       "states": {
@@ -25854,7 +25864,6 @@
         "discount": "Mengenrabatt {percent} % auf zusätzliches Tracking, in den obigen Preisen enthalten.",
         "discountDrops": "Ihr Mengenrabatt sinkt von {from} % auf {to} %, sodass die obigen Preise steigen.",
         "brands": "{count, plural, one {# Marke} other {# Marken}} · je {price}",
-        "topUp": "{multiplier}x KI-Nutzung · bis {date}",
         "total": "{interval, select, year {Jährliche} other {Monatliche}} Summe ab der nächsten Verlängerung: <b>{price}</b>",
         "undoAll": "Alle Änderungen rückgängig machen",
         "dueToday": "Heute fällig: die hinzugefügten Positionen für den Rest dieses Zeitraums, angezeigt unter „Prüfen und bezahlen“.",

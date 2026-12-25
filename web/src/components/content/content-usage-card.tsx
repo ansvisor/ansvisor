@@ -1,8 +1,9 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { Gauge, Info } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { AddPackButton } from '@/components/ai-usage/add-pack';
+import { InfoTip } from '@/components/settings/info-tip';
+import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { isNoPlan } from '@/lib/billing/no-plan';
@@ -33,14 +34,18 @@ const LEFT_CLASS: Record<UsageTone, string> = {
 
 /**
  * This billing period's content usage (CONTENT-001): new opportunities and
- * briefs against the plan's two monthly limits, and when they renew. Renders
- * nothing on plans that limit neither (self-hosted, unlimited Enterprise).
+ * briefs against the plan's two monthly limits, when they renew, and Add pack
+ * for more, where the plan sells content packs (#3872). Renders nothing on
+ * plans that limit neither (self-hosted, unlimited Enterprise).
  */
 export function ContentUsageCard({
   usage,
+  onBought,
   className,
 }: {
   usage: ContentUsage | null;
+  /** A content pack was paid and counts: read the usage again. */
+  onBought?: () => void;
   className?: string;
 }) {
   const t = useTranslations('content.usage');
@@ -69,44 +74,48 @@ export function ContentUsageCard({
 
   return (
     <Card className={className}>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
-        <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          {t('title')}
-        </CardTitle>
-        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-          <span className="inline-flex cursor-help" title={tooltip} aria-label={tooltip}>
-            <Info className="h-3.5 w-3.5" />
-          </span>
-          <Gauge className="h-3.5 w-3.5" />
-        </span>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        <Counter label={t('opportunities')} counter={usage.opportunities} noPlan={noPlan} />
-        {usage.opportunities.faqs && (
-          <p className="text-[11px] text-muted-foreground">{t('faqs', usage.opportunities.faqs)}</p>
-        )}
-        <Counter label={t('briefs')} counter={usage.briefs} noPlan={noPlan} />
-        <p className="text-xs text-muted-foreground">
-          {noPlan
-            ? tReadOnly('noPlan')
-            : [
-                usage.planName && t('plan', { plan: usage.planName }),
-                resets && t('resets', { date: resets }),
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-          {exhausted && usage.plan === 'starter' && (
-            <>
-              {' · '}
-              <Link
-                href="/dashboard/settings?tab=billing"
-                className="font-medium text-foreground underline underline-offset-2"
-              >
-                {t('upgrade')}
-              </Link>
-            </>
-          )}
-        </p>
+      <CardContent className="@container space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1 basis-60 space-y-0.5">
+            <div className="flex items-center gap-1.5">
+              <CardTitle>{t('title')}</CardTitle>
+              <InfoTip label={t('info')} text={tooltip} />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {noPlan
+                ? tReadOnly('noPlan')
+                : [
+                    usage.planName && t('plan', { plan: usage.planName }),
+                    resets && t('resets', { date: resets }),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+              {exhausted && usage.plan === 'starter' && (
+                <>
+                  {' · '}
+                  <Link
+                    href="/dashboard/settings?tab=billing"
+                    className="font-medium text-foreground underline underline-offset-2"
+                  >
+                    {t('upgrade')}
+                  </Link>
+                </>
+              )}
+            </p>
+          </div>
+          {!noPlan && <AddPackButton onBought={onBought} />}
+        </div>
+        <div className="grid gap-4 @md:grid-cols-2 @md:gap-6">
+          <div className="min-w-0">
+            <Counter label={t('opportunities')} counter={usage.opportunities} noPlan={noPlan} />
+            {usage.opportunities.faqs && (
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                {t('faqs', usage.opportunities.faqs)}
+              </p>
+            )}
+          </div>
+          <Counter label={t('briefs')} counter={usage.briefs} noPlan={noPlan} />
+        </div>
       </CardContent>
     </Card>
   );
