@@ -3194,7 +3194,7 @@
             "issue": "Bir site sorunu: {subject}",
             "opportunity": "Büyüme alanı: {subject}",
             "gain": "Bir kazanım: {subject}",
-            "competitorGap": "{competitor}, {subject} konusunda {points} daha yüksek skor alıyor",
+            "competitorGap": "{competitor}, {subject} genelinde {points} daha yüksek skor alıyor",
             "none": "Bulguları çözüldü"
           },
           "subject": {
