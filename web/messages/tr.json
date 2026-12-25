@@ -5596,6 +5596,14 @@
     "svg": "SVG görseli",
     "failed": "Grafik indirilemedi. Tekrar deneyin."
   },
+  "cardImage": {
+    "label": "Resim olarak kaydet",
+    "png": "PNG indir",
+    "copy": "Resmi kopyala",
+    "svg": "Grafiği SVG olarak indir",
+    "copied": "Resim kopyalandı",
+    "failed": "Resim oluşturulamadı. Tekrar deneyin."
+  },
   "datePicker": {
     "placeholder": "Bir tarih seçin",
     "previousMonth": "Önceki ay",

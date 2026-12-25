@@ -5598,6 +5598,14 @@
     "svg": "Obraz SVG",
     "failed": "Nie udało się pobrać wykresu. Spróbuj ponownie."
   },
+  "cardImage": {
+    "label": "Zapisz jako obraz",
+    "png": "Pobierz PNG",
+    "copy": "Kopiuj obraz",
+    "svg": "Wykres jako SVG",
+    "copied": "Skopiowano obraz",
+    "failed": "Nie udało się utworzyć obrazu. Spróbuj ponownie."
+  },
   "datePicker": {
     "placeholder": "Wybierz datę",
     "previousMonth": "Poprzedni miesiąc",

@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { ChartDownload } from '@/components/chart-download';
+import { CardImage } from '@/components/card-image';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -50,30 +50,32 @@ export function TrendCard({
         <div className="flex items-center gap-1">
           <CardTitle className="text-sm font-medium">{title}</CardTitle>
           <AskAboutThis reference={{ type: 'chart', id: 'mentions-trend', label: title }} />
-          {drawable && <ChartDownload chart="mentions-trend" targetRef={chartRef} />}
         </div>
         {drawable && (
-          <div
-            className="flex overflow-hidden rounded-md border"
-            role="group"
-            aria-label={t('metricLabel')}
-          >
-            {metrics.map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setMetric(m)}
-                aria-pressed={metric === m}
-                className={cn(
-                  'px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                  metric === m
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-card text-foreground hover:bg-muted',
-                )}
-              >
-                {t(m)}
-              </button>
-            ))}
+          <div className="flex items-center gap-1.5">
+            <div
+              className="flex overflow-hidden rounded-md border"
+              role="group"
+              aria-label={t('metricLabel')}
+            >
+              {metrics.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMetric(m)}
+                  aria-pressed={metric === m}
+                  className={cn(
+                    'px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                    metric === m
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-card text-foreground hover:bg-muted',
+                  )}
+                >
+                  {t(m)}
+                </button>
+              ))}
+            </div>
+            <CardImage card="mentions-trend" chartRef={chartRef} />
           </div>
         )}
       </CardHeader>

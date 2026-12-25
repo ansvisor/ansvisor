@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Info, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
+import { CardImage } from '@/components/card-image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -162,7 +163,7 @@ export function BusinessHubCard({ brandId, className }: { brandId: string; class
           <div className="min-w-0">
             <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
             {latest && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground" data-card-image="skip">
                 {t('period', { days: latest.periodDays, end: dayLabel(latest.periodEnd, locale) })}
               </p>
             )}
@@ -245,6 +246,15 @@ export function BusinessHubCard({ brandId, className }: { brandId: string; class
             >
               {t('enter')}
             </Button>
+            {latest && (
+              <CardImage
+                card="chatgpt-business-hub"
+                range={t('period', {
+                  days: latest.periodDays,
+                  end: dayLabel(latest.periodEnd, locale),
+                })}
+              />
+            )}
           </div>
         </div>
       </CardHeader>
@@ -360,6 +370,7 @@ export function BusinessHubCard({ brandId, className }: { brandId: string; class
                           canManage && (
                             <Link
                               href={SUGGEST_HREF}
+                              data-card-image="skip"
                               className="text-[10.5px] font-medium text-primary hover:underline"
                             >
                               {t('suggestPrompts')}

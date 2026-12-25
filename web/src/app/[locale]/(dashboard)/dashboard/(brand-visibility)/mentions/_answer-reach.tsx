@@ -1,5 +1,6 @@
 'use client';
 
+import { CardImage } from '@/components/card-image';
 import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { useLocale, useTranslations } from 'next-intl';
 import { Card, CardContent } from '@/components/ui/card';
@@ -56,13 +57,14 @@ export function AnswerReach({
     <Card data-slot="answer-reach">
       <CardContent className="flex flex-col gap-3 py-4">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <h3 className="text-sm font-semibold">
+          <h3 data-slot="card-title" className="text-sm font-semibold">
             {t('title', { share: f.percent(share(reach.named), 0) })}
           </h3>
           <span className="text-xs text-muted-foreground">
             {t('of', { named: f.number(reach.named), answers: f.number(reach.answers) })}
           </span>
           <InfoTip content={t('tip', { brand })} />
+          <CardImage card="answers-that-name-you" className="ms-auto" />
         </div>
         <div
           role="img"

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
@@ -238,7 +239,10 @@ export function DataHealthCard({
   return (
     <Card className={className} data-testid="data-health-card">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+          {data && data.rows.length > 0 && <CardImage card="data-health" />}
+        </div>
         {data && data.percent !== null && (
           <p className="text-xs text-muted-foreground">
             {t('summary', {

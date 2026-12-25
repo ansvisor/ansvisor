@@ -151,6 +151,8 @@ function BrandAvatarInner({
           key={src}
           src={src}
           alt={name}
+          // A card's picture (lib/card-image.ts) can't always read a logo set by hand.
+          data-logo-domain={primaryDomain}
           onLoadingStatusChange={handleLoadingStatusChange}
           className={cn('rounded-[inherit] object-contain p-0.5', imageClassName)}
         />

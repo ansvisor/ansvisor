@@ -1,5 +1,6 @@
-import { getExportBranding } from '@/lib/actions/white-label';
+import { getExportBranding, getReportBranding } from '@/lib/actions/white-label';
 import { fileWord, withFileWord } from './kit';
+import { pdfImage } from './pdf-image';
 
 /**
  * White label on what a page downloads (00429): a CSV's, a sheet's or a
@@ -26,9 +27,43 @@ export function exportBranding(): Promise<ExportBranding> {
   return branding;
 }
 
+/** What a card's picture (lib/card-image.ts) is signed with. */
+export interface PictureBranding {
+  /** Ansvisor's mark at the bottom: only without a kit in use. */
+  footer: boolean;
+  /** The workspace's own logo, as a PNG or JPEG data URL. */
+  logo: string | null;
+}
+
+const pictures = new Map<string, Promise<PictureBranding>>();
+
+/**
+ * The kit a brand's card pictures carry, read once a page load. A failed read
+ * signs with neither name: Ansvisor's mark must not go to an agency's client
+ * by mistake.
+ */
+export function pictureBranding(brandId: string): Promise<PictureBranding> {
+  let reading = pictures.get(brandId);
+  if (!reading) {
+    reading = getReportBranding(brandId)
+      .catch(() => ({ ok: false as const, failure: 'failed' as const }))
+      .then(async (read) => {
+        if (!read.ok) {
+          pictures.delete(brandId);
+          return { footer: false, logo: null };
+        }
+        if (!read.branding) return { footer: true, logo: null };
+        return { footer: false, logo: await pdfImage(read.branding.logo) };
+      });
+    pictures.set(brandId, reading);
+  }
+  return reading;
+}
+
 /** Forgets the kit read, after it changed (Settings › White label). */
 export function forgetExportBranding() {
   branding = null;
+  pictures.clear();
 }
 
 /** The word a download's name starts with (fileWord): the agency's, Ansvisor's, or none. */

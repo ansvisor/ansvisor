@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { DateRangePreset } from '@/config/date-presets';
 import type { LostPeriod } from '@/lib/lost-prompts';
@@ -97,6 +98,7 @@ export function MovesCard({
           </p>
         </div>
         <span
+          data-card-image="skip"
           className={cn(
             'flex items-center gap-1 text-xs font-medium group-hover:underline',
             move === 'lost'
@@ -119,13 +121,18 @@ export function MovesCard({
           <p className="text-sm text-muted-foreground">{t(`period.${period}`)}</p>
         </div>
         {/* The Lost prompts page, with who took each place and the two answers. */}
-        <Link
-          href={lostPageHref(period, region)}
-          data-action="insights.moves.details"
-          className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-        >
-          {t('details')}
-        </Link>
+        <div className="flex items-center gap-1.5">
+          <Link
+            href={lostPageHref(period, region)}
+            data-action="insights.moves.details"
+            data-card-image="skip"
+            className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+          >
+            {t('details')}
+          </Link>
+          {/* The line under the title says which days it compares. */}
+          <CardImage card="lost-and-won-prompts" range="" />
+        </div>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-3">
         {half('lost', moves.lost.length)}

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { ArrowRight, ArrowUp } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -94,13 +95,17 @@ export function Leaderboard({
               reference={{ type: 'table', id: 'visibility-leaderboard', label: t('title') }}
             />
           </div>
-          <Link
-            href={competitorsHref()}
-            className="flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            {t('headToHead')}
-            <ArrowRight className="h-3 w-3" />
-          </Link>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Link
+              href={competitorsHref()}
+              data-card-image="skip"
+              className="flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t('headToHead')}
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+            <CardImage card="visibility-leaderboard" />
+          </div>
         </div>
         {lowSample && (
           <p className="text-xs text-muted-foreground">{t('lowSample', { count: answers! })}</p>

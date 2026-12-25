@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { CompetitorComparisonData, VisibilityRateTrendEntity } from '@/lib/actions/tracking';
 import { numberFormat } from '@/lib/number-format';
@@ -47,6 +48,7 @@ export function RivalsCard({
   const locale = useLocale();
   const f = numberFormat(locale);
   const [tab, setTab] = useState<RivalTab>('visibility');
+  const [chosenFirstIn, setChosenFirstIn] = useState(false);
   const chosenFirst = tab === 'chosenFirst';
   const metric: RivalMetric = chosenFirst ? 'visibility' : tab;
   const table = rivalTable(data, metric);
@@ -64,29 +66,33 @@ export function RivalsCard({
       <CardHeader className="flex flex-row flex-wrap items-center gap-2 pb-2">
         <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
         <InfoTip content={t('tip')} />
-        <div
-          role="tablist"
-          aria-label={t('metricLabel')}
-          className="ms-auto inline-flex max-w-full flex-wrap rounded-2xl bg-muted p-0.5"
-        >
-          {RIVAL_TABS.map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="tab"
-              aria-selected={tab === m}
-              data-metric={m}
-              onClick={() => setTab(m)}
-              className={cn(
-                'rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                tab === m
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {t(`metric.${m}`)}
-            </button>
-          ))}
+        <div className="ms-auto flex max-w-full items-center gap-2">
+          <div
+            role="tablist"
+            aria-label={t('metricLabel')}
+            className="inline-flex min-w-0 flex-wrap rounded-2xl bg-muted p-0.5"
+          >
+            {RIVAL_TABS.map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="tab"
+                aria-selected={tab === m}
+                data-metric={m}
+                onClick={() => setTab(m)}
+                className={cn(
+                  'rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  tab === m
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {t(`metric.${m}`)}
+              </button>
+            ))}
+          </div>
+          {/* Chosen first is read when it opens: its picture shows once it's in. */}
+          {(!chosenFirst || chosenFirstIn) && <CardImage card="you-vs-rivals" />}
         </div>
       </CardHeader>
       {chosenFirst ? (
@@ -96,6 +102,7 @@ export function RivalsCard({
           run={run}
           brands={data.brands}
           entities={entities}
+          onShown={setChosenFirstIn}
         />
       ) : (
         <CardContent className="flex flex-col gap-2">
@@ -191,7 +198,11 @@ export function RivalsCard({
             </table>
           </div>
           {table.platforms.length > 0 && (
-            <p className="text-xs text-muted-foreground" data-slot="rivals-platforms-note">
+            <p
+              className="text-xs text-muted-foreground"
+              data-slot="rivals-platforms-note"
+              data-card-image="skip"
+            >
               {t('platformsNote', { count: table.platforms.length })}
             </p>
           )}

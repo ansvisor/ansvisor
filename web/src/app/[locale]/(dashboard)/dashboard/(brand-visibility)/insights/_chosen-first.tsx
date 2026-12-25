@@ -40,6 +40,7 @@ export function ChosenFirstPanel({
   brands,
   entities,
   read = getChosenFirst,
+  onShown,
 }: {
   brandId: string;
   filters: DataHealthFilters & { model: string };
@@ -49,6 +50,8 @@ export function ChosenFirstPanel({
   entities: VisibilityRateTrendEntity[];
   /** The read; tests pass their own. */
   read?: typeof getChosenFirst;
+  /** Whether the table is on screen, not its loading, empty or failed state. */
+  onShown?: (shown: boolean) => void;
 }) {
   const t = useTranslations('insights.chosenFirst');
   const [attempt, setAttempt] = useState(0);
@@ -88,6 +91,11 @@ export function ChosenFirstPanel({
   }, [brandId, args, read, key, waiting]);
 
   const current = result?.key === key ? result : null;
+  const shown = (current?.data?.answers ?? 0) >= LOW_SAMPLE_ANSWERS;
+  useEffect(() => {
+    onShown?.(shown);
+    return () => onShown?.(false);
+  }, [shown, onShown]);
   if (!current) {
     return (
       <CardContent className="flex flex-col gap-2" aria-busy="true" aria-label={t('loading')}>

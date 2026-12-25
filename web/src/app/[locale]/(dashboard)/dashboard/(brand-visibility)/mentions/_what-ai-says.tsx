@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, Wrench } from 'lucide-react';
+import { CardImage } from '@/components/card-image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -117,6 +118,7 @@ export function WhatAiSays({
             </button>
           ))}
         </div>
+        {quotes.length > 0 && <CardImage card="what-ai-says" />}
       </CardHeader>
       <CardContent className="flex flex-col gap-1">
         {!loaded ? (
@@ -187,7 +189,9 @@ export function WhatAiSays({
           </button>
         )}
         {tone === 'negative' && quotes.length > 0 && (
-          <p className="text-xs text-muted-foreground">{t('fixNote')}</p>
+          <p className="text-xs text-muted-foreground" data-card-image="skip">
+            {t('fixNote')}
+          </p>
         )}
       </CardContent>
     </Card>

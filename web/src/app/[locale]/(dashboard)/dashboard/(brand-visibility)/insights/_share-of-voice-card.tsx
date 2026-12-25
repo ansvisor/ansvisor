@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { BrandAvatar } from '@/components/brand-avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type {
@@ -146,6 +147,7 @@ export function ShareOfVoiceCard({
       <CardHeader className="flex flex-row items-center gap-1 pb-2">
         <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
         <InfoTip content={t('tip')} />
+        <CardImage card="ai-share-of-voice" className="ms-auto" />
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="flex flex-col gap-4 md:flex-row md:items-center">

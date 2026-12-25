@@ -15,7 +15,7 @@ export const PNG_SCALE = 2;
  * colours come from CSS variables and classes, which a file on its own can't
  * read: their computed values go in instead.
  */
-const STYLE_PROPS = [
+export const STYLE_PROPS = [
   'fill',
   'fill-opacity',
   'stroke',
@@ -171,37 +171,36 @@ export function serializeChartSvg(
   return { markup: `<?xml version="1.0" encoding="UTF-8"?>\n${markup}`, width, height };
 }
 
+/** The SVG as a data URL, without the characters XML can't hold. */
+export function svgDataUrl(markup: string): string {
+  const text = markup
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+    // Half of a letter, left where a text was cut.
+    .replace(/[\ud800-\udfff]/gu, '\ufffd');
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
+}
+
 /** Draws the SVG on a canvas at `scale` and returns it as a PNG. */
-export function svgToPngBlob(
+export async function svgToPngBlob(
   markup: string,
   width: number,
   height: number,
   scale = PNG_SCALE,
 ): Promise<Blob> {
+  // A data URL, not a blob's: Chrome lets no canvas with a page's part in it
+  // (a card's picture) be read back from a blob URL.
+  const img = new Image();
+  img.src = svgDataUrl(markup);
+  await img.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('No canvas');
+  ctx.scale(scale, scale);
+  ctx.drawImage(img, 0, 0, width, height);
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml;charset=utf-8' }));
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(width * scale));
-        canvas.height = Math.max(1, Math.round(height * scale));
-        const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('No canvas');
-        ctx.scale(scale, scale);
-        ctx.drawImage(img, 0, 0, width, height);
-        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No PNG'))), 'image/png');
-      } catch (err) {
-        reject(err);
-      } finally {
-        URL.revokeObjectURL(url);
-      }
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error('The chart could not be drawn'));
-    };
-    img.src = url;
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('No PNG'))), 'image/png');
   });
 }
 

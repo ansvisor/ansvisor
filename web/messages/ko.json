@@ -5579,6 +5579,14 @@
     "svg": "SVG 이미지",
     "failed": "차트를 다운로드하지 못했습니다. 다시 시도하세요."
   },
+  "cardImage": {
+    "label": "이미지로 저장",
+    "png": "PNG 다운로드",
+    "copy": "이미지 복사",
+    "svg": "차트를 SVG로 저장",
+    "copied": "이미지를 복사했습니다",
+    "failed": "이미지를 만들지 못했습니다. 다시 시도하세요."
+  },
   "datePicker": {
     "placeholder": "날짜 선택",
     "previousMonth": "이전 달",

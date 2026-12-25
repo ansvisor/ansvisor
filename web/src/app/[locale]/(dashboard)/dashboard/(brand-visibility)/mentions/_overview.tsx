@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { CardImageScope } from '@/components/card-image';
 import { readKey } from '@/components/brand-visibility/read-cache';
 import { AnswersArrivingNote } from '@/components/brand-visibility/answers-arriving-note';
 import { ReadError } from '@/components/brand-visibility/read-error';
@@ -125,39 +126,41 @@ export function MentionsOverviewTab({
   // The last read stays on screen, dimmed, while a newer one is on its way.
   const stale = loaded.key !== key;
   return (
-    <section
-      aria-label={t('sectionLabel')}
-      aria-busy={stale}
-      className={cn('flex flex-col gap-3 transition-opacity', stale && 'opacity-60')}
-    >
-      {overview.current.answers === 0 && arriving ? (
-        // A run brings this period's answers in: not "no mentions".
-        <AnswersArrivingNote />
-      ) : overview.current.answers === 0 ? (
-        <Message>{t('empty')}</Message>
-      ) : (
-        <>
-          <Headline overview={overview} brand={brand} stale={datedOnly} />
-          <OverviewKpis overview={overview} brand={brand} stale={datedOnly} />
-          {sentimentShown && overview.current.mentions > 0 && (
-            <WhatAiSays
-              brandId={brandId}
-              brand={brand}
-              query={query}
-              overview={overview}
-              onSeeAll={onSeeTone}
-            />
-          )}
-          <AnswerReach overview={overview} brand={brand} />
-          {/* Each card keeps its own height: the table grows with the platforms. */}
-          <div className="grid items-start gap-3 xl:grid-cols-2">
-            <TrendCard overview={overview} />
-            <PlatformTable rows={overview.platforms} stale={datedOnly} />
-          </div>
-          <CompetitorTable overview={overview} brand={brand} />
-        </>
-      )}
-    </section>
+    <CardImageScope stale={stale}>
+      <section
+        aria-label={t('sectionLabel')}
+        aria-busy={stale}
+        className={cn('flex flex-col gap-3 transition-opacity', stale && 'opacity-60')}
+      >
+        {overview.current.answers === 0 && arriving ? (
+          // A run brings this period's answers in: not "no mentions".
+          <AnswersArrivingNote />
+        ) : overview.current.answers === 0 ? (
+          <Message>{t('empty')}</Message>
+        ) : (
+          <>
+            <Headline overview={overview} brand={brand} stale={datedOnly} />
+            <OverviewKpis overview={overview} brand={brand} stale={datedOnly} />
+            {sentimentShown && overview.current.mentions > 0 && (
+              <WhatAiSays
+                brandId={brandId}
+                brand={brand}
+                query={query}
+                overview={overview}
+                onSeeAll={onSeeTone}
+              />
+            )}
+            <AnswerReach overview={overview} brand={brand} />
+            {/* Each card keeps its own height: the table grows with the platforms. */}
+            <div className="grid items-start gap-3 xl:grid-cols-2">
+              <TrendCard overview={overview} />
+              <PlatformTable rows={overview.platforms} stale={datedOnly} />
+            </div>
+            <CompetitorTable overview={overview} brand={brand} />
+          </>
+        )}
+      </section>
+    </CardImageScope>
   );
 }
 

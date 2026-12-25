@@ -5608,6 +5608,14 @@
     "svg": "Image SVG",
     "failed": "Impossible de télécharger le graphique. Réessayez."
   },
+  "cardImage": {
+    "label": "Enregistrer en image",
+    "png": "Télécharger en PNG",
+    "copy": "Copier l’image",
+    "svg": "Graphique en SVG",
+    "copied": "Image copiée",
+    "failed": "Impossible de créer l’image. Réessayez."
+  },
   "datePicker": {
     "placeholder": "Choisir une date",
     "previousMonth": "Mois précédent",
