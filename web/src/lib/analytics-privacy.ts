@@ -10,6 +10,7 @@
  */
 
 import type { CaptureResult, CapturedNetworkRequest, SessionRecordingOptions } from 'posthog-js';
+import { isPublicDemoPath } from '@/lib/public-demo/path';
 
 /** Query parameters that carry a secret or a person's address. */
 const SECRET_PARAMS = [
@@ -110,9 +111,14 @@ function scrubHeatmapData(properties: Record<string, unknown> | undefined): void
   properties.$heatmap_data = scrubbed;
 }
 
-/** PostHog's before_send: each event's URLs, and the person's, without secrets. */
+/**
+ * PostHog's before_send: each event's URLs, and the person's, without
+ * secrets. Nothing at all, replays and heatmaps included, is sent from the
+ * public demo (/demo).
+ */
 export function scrubEvent(event: CaptureResult | null): CaptureResult | null {
   if (!event) return event;
+  if (typeof window !== 'undefined' && isPublicDemoPath(window.location.pathname)) return null;
   scrubProperties(event.properties);
   scrubHeatmapData(event.properties);
   scrubProperties(event.properties?.$set);

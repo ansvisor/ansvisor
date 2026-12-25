@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono, Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { getLocale } from 'next-intl/server';
 import { localeDirection } from '@/i18n/locales';
-import { Analytics } from '@vercel/analytics/next';
 import { PostHogProvider } from '@/components/providers/posthog-provider';
+import { PageAnalytics } from '@/components/analytics/page-analytics';
 import { Ga4Script } from '@/components/analytics/ga4-script';
 import './globals.css';
 
@@ -76,7 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <PostHogProvider />
         <Ga4Script />
         {children}
-        <Analytics />
+        <PageAnalytics />
       </body>
     </html>
   );

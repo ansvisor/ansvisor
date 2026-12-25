@@ -204,12 +204,11 @@ Ansvisor reads every answer from the platform's own interface, the way your buye
 
 ## Explore the demo
 
-Explore a sample brand with real-looking data, no card needed:
+**[Open the demo →](https://app.ansvisor.com/demo)** No sign-up, no card.
 
-1. [Sign up for free](https://app.ansvisor.com/sign-up).
-2. On the plan step, choose **Explore the demo**.
+Look around Visibility, Prompts, Competitors, Citations and the Action Center with a sample brand. The data is made up, and nothing you click runs or changes anything.
 
-The demo workspace opens after sign-up. Anything that would run tracking or use AI shows you the plans instead.
+When you want to see your own brand, choose **Start free**.
 
 ## Why open source?
 

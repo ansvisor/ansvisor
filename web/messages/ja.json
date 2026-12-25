@@ -30008,5 +30008,83 @@
     "unknownIp": "不明",
     "help": "会社のVPNに接続して、もう一度お試しください。このネットワークから作業する必要がある場合は、ワークスペースの管理者に上記のアドレスの追加を依頼してください。",
     "retry": "再試行"
+  },
+  "publicDemo": {
+    "metaTitle": "デモ",
+    "metaDescription": "サンプルブランドでAnsvisorをご覧いただけます。登録は不要です。",
+    "bar": {
+      "sample": "サンプルデータです。",
+      "madeUp": "{brand}は架空のブランドです。",
+      "yours": "ご自身のブランドも数分で確認できます。"
+    },
+    "startFree": "無料で始める",
+    "signIn": "サインイン",
+    "menu": "デモのページ",
+    "brandNote": "デモ · サンプルデータ",
+    "ask": "Ansvisorに質問",
+    "export": "エクスポート",
+    "suggest": "提案",
+    "buildPlan": "プランを作成",
+    "start": "開始",
+    "done": "完了",
+    "subtitle": "{brand} · 今日更新",
+    "summary": {
+      "label": "概要",
+      "score": "視認性 <b>{score}</b>",
+      "rank": "{count}ブランド中 <b>#{rank}</b>",
+      "rankBehind": "{count}ブランド中 <b>#{rank}</b> · <b>{name}</b>と{gap}差",
+      "gained": "最も伸びたプラットフォーム：<b>{platform}</b>",
+      "lost": "最も落としたプラットフォーム：<b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "回答の{share}がブランド名に言及",
+      "citations": "自社サイトにリンクした回答",
+      "answers": "{count, plural, other {#件のAIプラットフォーム}}"
+    },
+    "trend": "視認性の推移",
+    "leaderboard": "リーダーボード",
+    "seeCompetitors": "競合を見る",
+    "mentionCount": "{count, plural, other {#件のメンション}}",
+    "promptsSubtitle": "{platforms, plural, other {#件のAIプラットフォーム}}で{count, plural, other {#件のPromptを追跡中}}",
+    "promptTabs": "Promptのページ",
+    "prompt": "Prompt",
+    "classesHint": "各参照元を一つの問いで分類します。AIが信頼するこのサイトは自社に有利に働いていますか？",
+    "domain": "ドメイン",
+    "type": "種類",
+    "platforms": "プラットフォーム",
+    "usage": "回答での使用率",
+    "topPages": "引用の多いページ",
+    "page": "ページ",
+    "actionTabs": "アクションセンターのページ",
+    "actionsSubtitle": "ご自身の数値に基づく、次にやるべきこと",
+    "openActions": "未完了のアクション",
+    "dialog": {
+      "body": "このデモは閲覧用です。ご自身のブランドで使うには、無料で始めてください。",
+      "keepLooking": "デモを続ける",
+      "haveAccount": "すでにアカウントをお持ちですか？<link>サインイン</link>"
+    },
+    "lock": {
+      "mentions": "登録して、AIが自社をどう語っているかを読む",
+      "content": "登録して、AIに引用されるコンテンツを書く",
+      "audit": "登録して、サイトを監査する",
+      "reports": "登録して、レポートを受け取る",
+      "traffic": "登録して、AIトラフィックと収益を見る",
+      "export": "登録して、データをエクスポートする",
+      "ask": "登録して、データについて質問する",
+      "suggestPrompts": "登録して、Promptの提案を受け取る",
+      "topics": "登録して、Promptをトピック別にまとめる",
+      "fanouts": "登録して、AIが行う検索を見る",
+      "addPrompt": "登録して、Promptを追加する",
+      "suggestCompetitors": "登録して、競合の提案を受け取る",
+      "addCompetitor": "登録して、競合を追加する",
+      "plan": "登録して、プランを作成する",
+      "playbook": "登録して、Playbookを使う",
+      "today": "登録して、今日の変化を見る",
+      "signals": "登録して、シグナルを見る",
+      "agents": "登録して、エージェントに作業を任せる",
+      "startAction": "登録して、アクションを開始する",
+      "completeAction": "登録して、アクションを完了する",
+      "assignAction": "登録して、チームにアクションを割り当てる"
+    }
   }
 }

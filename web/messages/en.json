@@ -29583,5 +29583,83 @@
     "unknownIp": "Unknown",
     "help": "Connect to your company’s VPN and try again. If you need to work from this network, ask your workspace admin to add the address above.",
     "retry": "Try again"
+  },
+  "publicDemo": {
+    "metaTitle": "Demo",
+    "metaDescription": "Look around Ansvisor with a sample brand. No sign-up needed.",
+    "bar": {
+      "sample": "Sample data.",
+      "madeUp": "{brand} is a made-up brand.",
+      "yours": "See yours in minutes."
+    },
+    "startFree": "Start free",
+    "signIn": "Sign in",
+    "menu": "Demo pages",
+    "brandNote": "Demo · sample data",
+    "ask": "Ask Ansvisor",
+    "export": "Export",
+    "suggest": "Suggest",
+    "buildPlan": "Build plan",
+    "start": "Start",
+    "done": "Done",
+    "subtitle": "{brand} · updated today",
+    "summary": {
+      "label": "Summary",
+      "score": "<b>{score}</b> visibility",
+      "rank": "<b>#{rank}</b> of {count}",
+      "rankBehind": "<b>#{rank}</b> of {count} · {gap} behind <b>{name}</b>",
+      "gained": "Gained most on <b>{platform}</b>",
+      "lost": "Lost most on <b>{platform}</b>"
+    },
+    "kpi": {
+      "mentions": "{share} of answers name the brand",
+      "citations": "answers that link to its site",
+      "answers": "{count, plural, one {on # AI platform} other {on # AI platforms}}"
+    },
+    "trend": "Visibility over time",
+    "leaderboard": "Leaderboard",
+    "seeCompetitors": "See competitors",
+    "mentionCount": "{count, plural, one {# mention} other {# mentions}}",
+    "promptsSubtitle": "{count, plural, one {# tracked prompt} other {# tracked prompts}} on {platforms, plural, one {# AI platform} other {# AI platforms}}",
+    "promptTabs": "Prompt pages",
+    "prompt": "Prompt",
+    "classesHint": "Each source answers one question: does this site AI trusts work for you?",
+    "domain": "Domain",
+    "type": "Type",
+    "platforms": "Platforms",
+    "usage": "Used in answers",
+    "topPages": "Top pages",
+    "page": "Page",
+    "actionTabs": "Action Center pages",
+    "actionsSubtitle": "What to do next, from your own numbers",
+    "openActions": "Open actions",
+    "dialog": {
+      "body": "This demo is for looking around. Start free to do this with your own brand.",
+      "keepLooking": "Keep looking",
+      "haveAccount": "Already have an account? <link>Sign in</link>"
+    },
+    "lock": {
+      "mentions": "Sign up to read what AI says about you",
+      "content": "Sign up to write content AI cites",
+      "audit": "Sign up to audit your site",
+      "reports": "Sign up to get reports",
+      "traffic": "Sign up to see your AI traffic and revenue",
+      "export": "Sign up to export your data",
+      "ask": "Sign up to ask about your data",
+      "suggestPrompts": "Sign up to get prompt suggestions",
+      "topics": "Sign up to group prompts by topic",
+      "fanouts": "Sign up to see the searches AI runs",
+      "addPrompt": "Sign up to add your prompts",
+      "suggestCompetitors": "Sign up to get competitor suggestions",
+      "addCompetitor": "Sign up to add your competitors",
+      "plan": "Sign up to build your plan",
+      "playbook": "Sign up to use the Playbook",
+      "today": "Sign up to see what changed today",
+      "signals": "Sign up to see your signals",
+      "agents": "Sign up to put agents to work",
+      "startAction": "Sign up to start your actions",
+      "completeAction": "Sign up to complete your actions",
+      "assignAction": "Sign up to assign actions to your team"
+    }
   }
 }

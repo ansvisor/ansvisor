@@ -5008,7 +5008,9 @@
         "how do you want to start",
         "sample brand",
         "tracking snippet after setup",
-        "trial starts by itself"
+        "trial starts by itself",
+        "demo without signing up",
+        "public demo"
       ],
       "synonyms": [
         "get started",
@@ -5025,7 +5027,7 @@
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -5042,6 +5044,10 @@
         {
           "heading": "The first-month offer, with the trial too",
           "text": "While the first-month offer is on, your first paid month is 50% off either way, then the plan's usual price each month:\n\n- With **Buy now** on **Monthly**, you pay the offer price today: $24.50 for Starter, $124.50 for Growth.\n- With the free trial, nothing is due today. The trial's card shows the offer, such as **Free until Dec 8, then $24.50 for your first month (SAVE50), then $49/month**, and the offer is charged when the trial ends.\n\nStripe's checkout page for the trial shows the plan's usual price; the offer is added to your subscription right after."
+        },
+        {
+          "heading": "Look around before you sign up",
+          "text": "On the cloud, anyone can open the demo at **app.ansvisor.com/demo**: no account, no card. It shows a made-up brand, Brewline Coffee, on five pages: **Visibility**, **Prompts**, **Competitors**, **Citations** and **Action Center**. You can switch between **24h**, **7d** and **30d**, and between light and dark.\n\nPages with a lock, and buttons such as **Add prompt** or **Export**, open a small window instead: **Start free** takes you to sign-up, **Keep looking** goes back to the demo. Nothing you do there is saved.\n\nAfter you sign up, the sample brand below opens more pages."
         },
         {
           "heading": "Explore the sample brand",
