@@ -34,7 +34,7 @@ type State =
 
 const SCOPES = ['file', 'products', 'check'] as const;
 const Code = ({ children }: { children: ReactNode }) => (
-  <bdi className="rounded bg-muted px-1 py-0.5 font-mono text-[0.92em] break-all">{children}</bdi>
+  <bdi className="rounded bg-muted px-1 py-0.5 font-mono text-[0.92em] break-words">{children}</bdi>
 );
 const code = (words: ReactNode) => <Code>{words}</Code>;
 
