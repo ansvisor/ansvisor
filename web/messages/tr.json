@@ -815,7 +815,8 @@
       "topicActions": "{topic} seçenekleri",
       "newPromptLabel": "{topic} için yeni Prompt",
       "addPrompt": "Prompt ekle",
-      "clearNewPrompt": "Yeni Prompt'u temizle"
+      "clearNewPrompt": "Yeni Prompt'u temizle",
+      "fromFile": "Dosyanız"
     },
     "competitors": {
       "continue": "{count, plural, one {# rakip} other {# rakip}} ile devam et",
@@ -870,6 +871,16 @@
       "workspaceFailed": "Çalışma alanınız kurulamadı. Lütfen tekrar deneyin.",
       "startingTitle": "Ücretsiz denemeniz başlıyor…",
       "startingText": "{days} gün, kart gerekmez. Birkaç saniye sürer."
+    },
+    "bring": {
+      "question": "Başka bir araçtan mı geliyorsunuz?",
+      "body": "Prompt'larınızı ve rakiplerinizi getirin.",
+      "tip": "Oradan dışa aktardığınız CSV veya Excel dosyasını yükleyin. Kaydedilmeden önce her şeyi sonraki adımlarda kontrol edersiniz. Geçmiş skorlar getirilmez: her araç farklı sayar.",
+      "title": "Prompt'larınızı getirin",
+      "description": "Bugün kullandığınız araçtan. Kaydedilmeden önce her şeyi kontrol edersiniz.",
+      "upload": "Yükle",
+      "noTopic": "İçe aktarılanlar",
+      "added": "Kuruluma eklendi: {prompts, plural, other {#}} Prompt, {competitors, plural, other {#}} rakip."
     }
   },
   "planOffer": {
@@ -21137,8 +21148,7 @@
       "pasteHint": "En fazla {max} satır",
       "chooseFile": "Bir .xlsx veya .csv dosyası seçin.",
       "unreadable": "Bu dosya okunamadı. Geçerli bir .xlsx veya .csv dosyası olduğunu kontrol edin.",
-      "counts": "<b>{valid} geçerli</b> · {duplicates, plural, one {# yinelenen} other {# yinelenen}} · {errors, plural, one {# hata} other {# hata}}",
-      "inUse": "· {used} / {max} Prompt konumu kullanımda",
+      "inUse": "{used} / {max} Prompt konumu kullanımda",
       "truncated": "Yalnızca ilk {max} satır okundu; {more} satır dışarıda bırakıldı. Daha büyük dosyaları bölün.",
       "truncatedLines": "Yalnızca ilk {max} satır okundu; {more} satır dışarıda bırakıldı.",
       "extraColumns": "Yalnızca Prompt, Topic ve Tags sütunları okunur; dosyadaki diğer sütunlar yok sayıldı.",
@@ -21151,15 +21161,16 @@
         "status": "Durum"
       },
       "status": {
-        "valid": "Geçerli",
+        "valid": "Yeni",
         "duplicate": "Yinelenen",
-        "error": "Hata",
+        "error": "Alınamıyor",
         "over_limit": "Plan sınırı aşıldı"
       },
       "reason": {
         "empty": "Boş Prompt",
         "tooLong": "{max} karakterden uzun",
-        "duplicate": "Zaten takip ediliyor veya dosyada tekrarlanıyor"
+        "duplicate": "Zaten takip ediliyor veya dosyada tekrarlanıyor",
+        "waits": "Kaydedilir, yer bekler"
       },
       "similar": {
         "notice": "{count, plural, one {# geçerli prompt} other {# geçerli prompt}} takip ettiğiniz ya da yukarıda listelediğiniz prompt'lara benziyor. Atlamadığınız sürece yine de içe aktarılırlar.",
@@ -21172,7 +21183,6 @@
       },
       "downloadNotImported": "İçe aktarılmayan Prompt'ları indir (.csv)",
       "downloadErrors": "Hataları indir (.csv)",
-      "importButton": "{count, plural, one {# Prompt} other {# Prompt}} içe aktar",
       "analyzing": "Şimdi analiz ediliyorlar. Konuları ve konumları Tüm Prompt'lar içinde Düzenle ile belirleyin.",
       "nextRun": "Bir sonraki takip çalıştırmasında işleme alınacaklar.",
       "failed": "İçe aktarma başarısız oldu. Lütfen tekrar deneyin.",
@@ -21187,7 +21197,53 @@
         "duplicates": "Atlandı: zaten takip ediliyor ya da tekrarlanmış",
         "errors": "Atlandı: boş ya da çok uzun",
         "notRead": "Okunmadı: satır sınırının ötesinde",
-        "done": "Bitti"
+        "done": "Bitti",
+        "competitors": "Eklenen rakipler",
+        "competitorsFailed": "Eklenemeyen rakipler: dosyayı yeniden içe aktarın",
+        "another": "Başka dosya yükle"
+      },
+      "all": "Tümü",
+      "import": "İçe aktar",
+      "add": "Ekle",
+      "willSave": "{count, plural, other {#}} Prompt kaydedilecek{waiting, plural, =0 {} other {: {tracked} takip edilecek, # bekleyecek}}.",
+      "tool": {
+        "label": "Başka bir araçtan mı geliyorsunuz?",
+        "own": "Hayır, kendi listem",
+        "other": "Başka bir araç",
+        "search": "Araç ara",
+        "none": "Bu adda bir araç yok. Başka bir araç seçeneğini kullanın.",
+        "tip": "Prompt'ları, konuları, etiketleri, ülkeleri ve rakipleri getirin. Geçmiş skorlar eski aracınızda kalır: her araç farklı sayar, karıştırmak hiç olmamış bir değişim gösterirdi.",
+        "fileSize": "{rows, plural, other {#}} satır · {columns, plural, other {#}} sütun"
+      },
+      "match": {
+        "title": "Sütunları eşleştirin",
+        "tip": "Her sütunda ne olduğunu seçin. Getirme olarak bırakılan sütunlar okunmaz. Bir Prompt'un sorulduğu her ülke planınızda bir yer kullanır.",
+        "holds": "{column} sütununda ne var",
+        "unnamed": "Sütun {number}",
+        "known": "{tool} dosyası, sütunlar eşleşti.",
+        "done": "Sütunlar eşleşti.",
+        "brings": "Getirilenler: {fields}. Geçmiş skorlar getirilmez.",
+        "change": "Değiştir",
+        "pickPrompt": "Önizlemeyi görmek için Prompt'larınızın olduğu sütunu seçin.",
+        "joined": "{count, plural, other {#}} tekrarlanan satır, tekrarladığı Prompt'la birleştirildi.",
+        "unknownCountries": "{count, plural, other {#}} Prompt takip edemediğimiz bir yeri belirtiyor. Dosyada başka ülke yoksa markanızın konumu kullanılır.",
+        "fields": {
+          "prompt": "Prompt",
+          "topic": "Konu",
+          "tags": "Etiketler",
+          "country": "Ülke",
+          "competitor": "Rakip",
+          "competitorDomain": "Rakip web sitesi",
+          "skip": "Getirme"
+        }
+      },
+      "competitors": {
+        "title": "Dosyadaki rakipler",
+        "tip": "İşaretli olanlar rakiplerinize eklenir. Zaten takip ettikleriniz olduğu gibi kalır.",
+        "noWebsite": "dosyada web sitesi yok",
+        "tracked": "Zaten takip ediliyor",
+        "leftOut": "Yalnızca ilk {max} rakip okundu; {more} rakip dışarıda bırakıldı.",
+        "willAdd": "{count, plural, other {#}} rakip eklenecek."
       }
     },
     "board": {

@@ -9,9 +9,15 @@
  * A row's own topic wins over the one picked here (none by default); location
  * is set afterwards from each prompt's Edit. When it is done, a summary says
  * what was added, what waits for a spot and what was skipped.
+ *
+ * "Coming from another tool?" (#3841) reads another AI visibility tool's
+ * file, any tool's, the same way: its columns are matched by name and can be
+ * corrected (lib/tool-import), and it brings countries and competitors too,
+ * never past scores. In brand setup (`onCollect`) nothing is saved here: the
+ * rows go to setup's own steps, which save them.
  */
 
-import { useCallback, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -22,7 +28,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -51,14 +57,41 @@ import {
   chunks,
   parseCsv,
   parsePasted,
+  previewRows,
   rowsForCsv,
+  waitingRowsOf,
   type ImportRow,
 } from '@/lib/prompt-import';
+import {
+  IMPORT_TOOLS,
+  OTHER_TOOL,
+  matchColumns,
+  readToolRows,
+  type ColumnMatch,
+  type ImportField,
+  type ToolCompetitor,
+} from '@/lib/tool-import';
+import { addCompetitors, getCompetitors } from '@/lib/actions/competitor';
+import { hasCompetitor } from '@/lib/competitor-list';
+import { track } from '@/lib/analytics';
+import { SearchSelect } from '@/components/dashboard/search-select';
+import { InfoTip } from '@/components/settings/info-tip';
+import { ImportMatchColumns } from '@/components/prompts/import-match-columns';
+import { ImportCompetitors } from '@/components/prompts/import-competitors';
+import { regionLabel } from '@/lib/region';
 import type { Topic } from '@/types';
 import { PlatformChips, type PlatformChoice } from '@/components/prompts/platform-chips';
 
+/** What setup takes from a file: the ticked rows, nothing saved yet. */
+export interface CollectedImport {
+  prompts: { text: string; topic: string | null; tags: string[]; regions: string[] }[];
+  competitors: ToolCompetitor[];
+}
+
 interface Props {
   brandId: string;
+  /** Left out of a file's competitors: other tools list your own brand among them. */
+  brandName?: string;
   /** Prompt texts the brand already tracks, for duplicate detection. */
   existingTexts: string[];
   /** The brand's topics, one of which the batch may take. */
@@ -79,7 +112,21 @@ interface Props {
   onImported: () => void;
   /** The summary's Done: the dialog closes. */
   onDone: () => void;
+  /** The tool picked to start with (an IMPORT_TOOLS id); none: your own list. */
+  initialTool?: string;
+  /**
+   * Brand setup: the rows go here instead of being saved. The platforms
+   * aren't asked: setup tracks every prompt on the plan's, and says which.
+   */
+  onCollect?: (collected: CollectedImport) => void;
 }
+
+/** Your own list, with no other tool: Bulk import as it always was. */
+const OWN_LIST = 'own';
+/** Rows setup takes from one file: a starting set, listed whole on its Prompts step. */
+export const SETUP_IMPORT_ROWS = 500;
+/** Competitors saved per server call. */
+const COMPETITOR_CHUNK_SIZE = 25;
 
 /** Rows the preview table shows; the counts above it cover the whole file. */
 const PREVIEW_ROWS = 500;
@@ -96,6 +143,9 @@ interface ImportSummary {
   errors: number;
   /** Past MAX_IMPORT_ROWS, not read. */
   notRead: number;
+  competitors: number;
+  /** Ticked competitors that couldn't be saved. */
+  competitorsFailed: number;
   analysisStarted: boolean;
   /** Why it stopped before the end; the chunks before it stay saved. */
   failure: string | null;
@@ -114,6 +164,9 @@ function downloadCsv(name: string, csv: string) {
 
 /** The topic select's "No topic": the batch gets none, as a file always did. */
 const NO_TOPIC = '__none__';
+
+/** The preview's filters, in the order shown. */
+const STATUSES = ['valid', 'duplicate', 'over_limit', 'error'] as const;
 
 /** Each status's look; its name is prompts.bulkImport.status.<status>. */
 const STATUS_BADGE: Record<ImportRow['status'], { className: string }> = {
@@ -143,6 +196,7 @@ function reasonKey(row: ImportRow): 'empty' | 'tooLong' | 'duplicate' | null {
 
 export function BulkImportPrompts({
   brandId,
+  brandName,
   existingTexts,
   topics,
   platformChoices,
@@ -152,7 +206,24 @@ export function BulkImportPrompts({
   limitActions,
   onImported,
   onDone,
+  initialTool,
+  onCollect,
 }: Props) {
+  const locale = useLocale();
+  const collecting = !!onCollect;
+  const maxRows = collecting ? SETUP_IMPORT_ROWS : MAX_IMPORT_ROWS;
+  const [tool, setTool] = useState(
+    () =>
+      IMPORT_TOOLS.find((item) => item.id === initialTool)?.id ??
+      (collecting ? OTHER_TOOL : OWN_LIST),
+  );
+  const fromTool = tool !== OWN_LIST;
+  // What the file's columns hold, for another tool's file.
+  const [match, setMatch] = useState<ColumnMatch | null>(null);
+  const [matchOpen, setMatchOpen] = useState(false);
+  const [droppedCompetitors, setDroppedCompetitors] = useState<Set<string>>(() => new Set());
+  const [trackedCompetitors, setTrackedCompetitors] = useState<ToolCompetitor[] | null>(null);
+  const [statusFilter, setStatusFilter] = useState<ImportRow['status'] | null>(null);
   const [sheet, setSheet] = useState<string[][] | null>(null);
   // Where the rows came from: a file, or the paste box. The latest one wins.
   const [source, setSource] = useState<'file' | 'paste' | null>(null);
@@ -181,10 +252,60 @@ export function BulkImportPrompts({
   const t = useTranslations('prompts.bulkImport');
   const serverError = useServerErrorText();
 
-  const preview = useMemo(
-    () => (sheet ? buildPreview(sheet, { existingTexts, freeSlots: -1 }) : null),
-    [sheet, existingTexts],
+  const toolRows = useMemo(
+    () => (sheet && match ? readToolRows(sheet, match, { locale, brandName, maxRows }) : null),
+    [sheet, match, locale, brandName, maxRows],
   );
+  const preview = useMemo(() => {
+    const ctx = { existingTexts, freeSlots: -1 };
+    if (!sheet) return null;
+    if (!match || !toolRows) return buildPreview(sheet, ctx);
+    if (!match.fields.includes('prompt')) return null;
+    return previewRows(toolRows.prompts, ctx, {
+      truncated: toolRows.truncated,
+      extraColumns: false,
+    });
+  }, [sheet, match, toolRows, existingTexts]);
+
+  // The brand's competitors, read once a file names some: they come unticked.
+  const namesCompetitors = (toolRows?.competitors.length ?? 0) > 0;
+  useEffect(() => {
+    if (collecting || !namesCompetitors) return;
+    let cancelled = false;
+    getCompetitors(brandId)
+      .then((list) => {
+        if (!cancelled) setTrackedCompetitors(list);
+      })
+      // The server skips the ones tracked already either way.
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [brandId, collecting, namesCompetitors]);
+  const isTrackedCompetitor = useCallback(
+    (item: ToolCompetitor) =>
+      !!trackedCompetitors && hasCompetitor(trackedCompetitors, item.name, item.domain),
+    [trackedCompetitors],
+  );
+  const pickedCompetitors = useMemo(
+    () =>
+      (toolRows?.competitors ?? []).filter(
+        (item) => !droppedCompetitors.has(item.name) && !isTrackedCompetitor(item),
+      ),
+    [toolRows, droppedCompetitors, isTrackedCompetitor],
+  );
+
+  /** A new file or paste, or another tool picked: everything decided about the last goes. */
+  const loadSheet = useCallback((rows: string[][] | null, forTool: string) => {
+    const next = rows && forTool !== OWN_LIST ? matchColumns(rows, forTool) : null;
+    setSheet(rows);
+    setMatch(next);
+    // A file known by its headers is matched already; any other is shown to be checked.
+    setMatchOpen(!!next && !next.preset);
+    setSkippedRows(new Set());
+    setDroppedCompetitors(new Set());
+    setStatusFilter(null);
+  }, []);
   const nearMatches = useMemo(() => {
     const map = new Map<number, NearDuplicateMatch>();
     if (!preview) return map;
@@ -202,9 +323,33 @@ export function BulkImportPrompts({
     [preview, skippedRows],
   );
   const skippedSimilarCount = preview ? preview.importable.length - activeImportable.length : 0;
-  // Rows that will wait for a spot: one location each, past the free slots.
-  const waitingRows =
-    planSlots !== -1 && preview ? Math.max(0, activeImportable.length - planSlots) : 0;
+  // Rows that will wait for a spot: one location per country, past the free slots.
+  const waiting = useMemo(
+    () => waitingRowsOf(activeImportable, planSlots),
+    [activeImportable, planSlots],
+  );
+  const waitingRows = waiting.size;
+  /** A row's status as shown: past the plan's limit, or skipped as a similar one, included. */
+  const shownStatus = useCallback(
+    (row: ImportRow): ImportRow['status'] =>
+      row.status !== 'valid'
+        ? row.status
+        : skippedRows.has(row.row)
+          ? 'duplicate'
+          : waiting.has(row.row)
+            ? 'over_limit'
+            : 'valid',
+    [skippedRows, waiting],
+  );
+  const statusCounts = useMemo(() => {
+    const counts = { valid: 0, duplicate: 0, error: 0, over_limit: 0 };
+    for (const row of preview?.rows ?? []) counts[shownStatus(row)] += 1;
+    return counts;
+  }, [preview, shownStatus]);
+  const shownRows = useMemo(
+    () => (preview?.rows ?? []).filter((r) => !statusFilter || shownStatus(r) === statusFilter),
+    [preview, statusFilter, shownStatus],
+  );
 
   // Rows past the preview's first PREVIEW_ROWS have no Skip of their own:
   // this skips (or adds back) every similar row at once.
@@ -225,19 +370,18 @@ export function BulkImportPrompts({
   const readFile = useCallback(
     async (file: File) => {
       setReadError(null);
-      setSheet(null);
-      setSkippedRows(new Set());
+      loadSheet(null, tool);
       setSource('file');
       setPasted('');
       setFileName(file.name);
       const name = file.name.toLowerCase();
       try {
         if (name.endsWith('.csv')) {
-          setSheet(parseCsv(await file.text()));
+          loadSheet(parseCsv(await file.text()), tool);
         } else if (name.endsWith('.xlsx')) {
           // Loaded on demand: the reader is only needed when someone imports.
           const { readSheet } = await import('read-excel-file/browser');
-          setSheet(cellsToText((await readSheet(file)) as unknown[][]));
+          loadSheet(cellsToText((await readSheet(file)) as unknown[][]), tool);
         } else {
           setReadError(t('chooseFile'));
         }
@@ -245,7 +389,7 @@ export function BulkImportPrompts({
         setReadError(t('unreadable'));
       }
     },
-    [t],
+    [t, tool, loadSheet],
   );
 
   /** The paste box's text, read as the file's rows would be. */
@@ -254,10 +398,19 @@ export function BulkImportPrompts({
     setReadError(null);
     setFileName(null);
     const rows = parsePasted(text);
-    setSkippedRows(new Set());
-    setSheet(rows.length > 0 ? rows : null);
+    loadSheet(rows.length > 0 ? rows : null, tool);
     setSource(rows.length > 0 ? 'paste' : null);
   };
+
+  const pickTool = (next: string) => {
+    setTool(next);
+    loadSheet(sheet, next);
+  };
+  const toolItems = [
+    ...(collecting ? [] : [{ id: OWN_LIST, name: t('tool.own') }]),
+    ...IMPORT_TOOLS,
+    { id: OTHER_TOOL, name: t('tool.other') },
+  ].map(({ id, name }) => ({ value: id, label: name, search: name }));
 
   const topicItems = [
     { value: NO_TOPIC, label: t('noTopic') },
@@ -270,7 +423,19 @@ export function BulkImportPrompts({
   const totalCandidates = (preview?.counts.valid ?? 0) + overRows.length;
 
   const handleImport = async () => {
-    if (!preview || activeImportable.length === 0 || importing || engines.length === 0) return;
+    if (importing || !canImport) return;
+    if (onCollect) {
+      onCollect({
+        prompts: activeImportable.map((r) => ({
+          text: r.text,
+          topic: r.topic ?? topic?.name ?? null,
+          tags: r.tags,
+          regions: r.regions ?? [],
+        })),
+        competitors: pickedCompetitors,
+      });
+      return;
+    }
     setImporting(true);
     const rows = activeImportable.map((r, idx) => ({
       idx,
@@ -281,14 +446,16 @@ export function BulkImportPrompts({
       ...(r.tags.length > 0 ? { tags: r.tags } : {}),
       platforms: platformChoices.filter((c) => engines.includes(c.id)).map((c) => c.id),
       models: modelChoices.filter((c) => engines.includes(c.id)).map((c) => c.id),
-      regions: [defaultRegion],
+      regions: r.regions?.length ? r.regions : [defaultRegion],
     }));
     const done: ImportSummary = {
       added: 0,
       waiting: 0,
-      duplicates: preview.counts.duplicates + skippedSimilarCount,
-      errors: preview.counts.errors,
-      notRead: preview.truncated,
+      duplicates: (preview?.counts.duplicates ?? 0) + skippedSimilarCount,
+      errors: preview?.counts.errors ?? 0,
+      notRead: preview?.truncated ?? 0,
+      competitors: 0,
+      competitorsFailed: 0,
       analysisStarted: false,
       failure: null,
     };
@@ -313,6 +480,26 @@ export function BulkImportPrompts({
         setProgress({ done: (n + 1) * IMPORT_CHUNK_SIZE, total: rows.length });
       }
       const saved = done.added + done.waiting;
+      // After the prompts, and not when they stopped half-way: the same file is imported again.
+      if (!done.failure) {
+        for (const chunk of chunks(pickedCompetitors, COMPETITOR_CHUNK_SIZE)) {
+          const result = await addCompetitors(brandId, chunk).catch(() => null);
+          if (result?.ok) {
+            done.competitors += result.added.length;
+            done.competitorsFailed += result.skipped.filter((s) => s.reason === 'failed').length;
+          } else if (result?.reason !== 'duplicate') {
+            done.competitorsFailed += chunk.length;
+          }
+        }
+      }
+      if (fromTool) {
+        track('prompts_brought_from_tool', {
+          tool,
+          recognized: !!match?.preset,
+          prompts: saved,
+          competitors: done.competitors,
+        });
+      }
       if (saved === 0 && done.failure) {
         // Nothing went in: the error, as before, and the preview stays.
         toast.error(done.failure);
@@ -327,6 +514,27 @@ export function BulkImportPrompts({
     }
   };
 
+  const canImport =
+    activeImportable.length > 0 ? collecting || engines.length > 0 : pickedCompetitors.length > 0;
+  /** A file of competitors alone needs no prompt column; a topic or a country beside them says it has prompts. */
+  const competitorFile =
+    namesCompetitors &&
+    !match?.fields.some((field) => field === 'topic' || field === 'tags' || field === 'country');
+  /** What the matched columns bring, named for the line that says so. */
+  const broughtFields = [...new Set(match?.fields ?? [])]
+    .filter((field): field is ImportField => field !== null)
+    .map((field) => t(`match.fields.${field}`));
+
+  /** Another file after this one: many tools keep the competitors apart. */
+  const startOver = () => {
+    setSummary(null);
+    setFileName(null);
+    setPasted('');
+    setSource(null);
+    setReadError(null);
+    loadSheet(null, tool);
+  };
+
   const linkClass =
     'inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground';
 
@@ -334,6 +542,8 @@ export function BulkImportPrompts({
     const lines = [
       { key: 'added', count: summary.added },
       { key: 'waiting', count: summary.waiting },
+      { key: 'competitors', count: summary.competitors },
+      { key: 'competitorsFailed', count: summary.competitorsFailed },
       { key: 'duplicates', count: summary.duplicates },
       { key: 'errors', count: summary.errors },
       { key: 'notRead', count: summary.notRead },
@@ -390,7 +600,12 @@ export function BulkImportPrompts({
             {summary.analysisStarted ? t('analyzing') : t('nextRun')}
           </p>
         )}
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-end gap-2">
+          {fromTool && (
+            <Button type="button" variant="outline" onClick={startOver}>
+              {t('summary.another')}
+            </Button>
+          )}
           <Button type="button" onClick={onDone}>
             {t('summary.done')}
           </Button>
@@ -401,37 +616,58 @@ export function BulkImportPrompts({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-start gap-2 rounded-md bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        <p>
-          {t.rich('intro', {
-            b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
-          })}
+      <div>
+        <p className="mb-1.5 flex items-center gap-1 text-xs font-medium text-muted-foreground">
+          {t('tool.label')}
+          <InfoTip label={t('tool.label')} text={t('tool.tip')} />
         </p>
+        <SearchSelect
+          options={toolItems}
+          value={tool}
+          onChange={pickTool}
+          searchPlaceholder={t('tool.search')}
+          emptyText={t('tool.none')}
+          disabled={importing}
+          slot="import-tool"
+          aria-label={t('tool.label')}
+        />
       </div>
 
-      <div>
-        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-          {t('topic')}
-        </label>
-        <Select
-          items={topicItems}
-          value={topicId}
-          onValueChange={(v) => setTopicId(v ? String(v) : NO_TOPIC)}
-          disabled={importing}
-        >
-          <SelectTrigger className="w-full sm:w-72" aria-label={t('topic')}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {topicItems.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                {item.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      {!fromTool && (
+        <div className="flex items-start gap-2 rounded-md bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <p>
+            {t.rich('intro', {
+              b: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+            })}
+          </p>
+        </div>
+      )}
+
+      {!collecting && (
+        <div>
+          <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+            {t('topic')}
+          </label>
+          <Select
+            items={topicItems}
+            value={topicId}
+            onValueChange={(v) => setTopicId(v ? String(v) : NO_TOPIC)}
+            disabled={importing}
+          >
+            <SelectTrigger className="w-full sm:w-72" aria-label={t('topic')}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {topicItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
@@ -464,7 +700,12 @@ export function BulkImportPrompts({
             )}
             <p className="font-medium">{fileName ?? t('drop')}</p>
             <p className="text-xs text-muted-foreground">
-              {t('perRow', { max: formatNumber(MAX_IMPORT_ROWS) })}
+              {fromTool && sheet && match && source === 'file'
+                ? t('tool.fileSize', {
+                    rows: Math.max(0, sheet.length - match.headerRow - 1),
+                    columns: match.headers.length,
+                  })
+                : t('perRow', { max: formatNumber(maxRows) })}
             </p>
             <input
               ref={inputRef}
@@ -493,42 +734,107 @@ export function BulkImportPrompts({
             className="max-h-40 min-h-24 flex-1 overflow-y-auto"
           />
           <p className="text-xs text-muted-foreground">
-            {t('pasteHint', { max: formatNumber(MAX_IMPORT_ROWS) })}
+            {t('pasteHint', { max: formatNumber(maxRows) })}
           </p>
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => downloadCsv('prompts-template.csv', toCsv(TEMPLATE_ROWS, FILE_HEADERS))}
-        className={linkClass}
-      >
-        <Download className="h-3.5 w-3.5" />
-        {t('template')}
-      </button>
+      {!fromTool && (
+        <button
+          type="button"
+          onClick={() => downloadCsv('prompts-template.csv', toCsv(TEMPLATE_ROWS, FILE_HEADERS))}
+          className={linkClass}
+        >
+          <Download className="h-3.5 w-3.5" />
+          {t('template')}
+        </button>
+      )}
 
       {readError && <p className="text-xs text-red-600 dark:text-red-400">{readError}</p>}
 
+      {sheet && match && !matchOpen && (
+        <div className="flex items-start gap-2 rounded-md bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <p className="min-w-0 flex-1">
+            <span className="font-medium text-foreground">
+              {match.preset
+                ? t('match.known', {
+                    tool: IMPORT_TOOLS.find((item) => item.id === match.preset?.tool)?.name ?? '',
+                  })
+                : t('match.done')}
+            </span>{' '}
+            {t('match.brings', { fields: broughtFields.join(', ') })}
+          </p>
+          <button
+            type="button"
+            onClick={() => setMatchOpen(true)}
+            disabled={importing}
+            className="shrink-0 font-medium text-foreground underline underline-offset-2"
+          >
+            {t('match.change')}
+          </button>
+        </div>
+      )}
+      {sheet && match && matchOpen && (
+        <ImportMatchColumns
+          sheet={sheet}
+          match={match}
+          disabled={importing}
+          onChange={(next) => {
+            setMatch(next);
+            setSkippedRows(new Set());
+            setStatusFilter(null);
+          }}
+        />
+      )}
+      {sheet && match && !preview && !competitorFile && (
+        <p className="text-xs text-amber-700 dark:text-amber-400">{t('match.pickPrompt')}</p>
+      )}
+
       {preview && (
         <>
-          <p className="text-sm">
-            {t.rich('counts', {
-              valid: preview.counts.valid,
-              duplicates: preview.counts.duplicates,
-              errors: preview.counts.errors,
-              b: (chunks) => <span className="font-medium">{chunks}</span>,
-            })}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[null, ...STATUSES]
+              .filter((status) => !status || status === 'valid' || statusCounts[status] > 0)
+              .map((status) => (
+                <button
+                  key={status ?? 'all'}
+                  type="button"
+                  aria-pressed={statusFilter === status}
+                  onClick={() => setStatusFilter(status)}
+                  className={cn(
+                    'rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    statusFilter === status
+                      ? 'border-foreground bg-muted font-medium text-foreground'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {status ? t(`status.${status}`) : t('all')}{' '}
+                  <span className="tabular-nums">
+                    {formatNumber(status ? statusCounts[status] : preview.rows.length)}
+                  </span>
+                </button>
+              ))}
             {quota && quota.maxPrompts !== -1 && (
-              <span className="text-muted-foreground">
-                {' '}
+              <span className="text-xs text-muted-foreground">
                 {t('inUse', { used: quota.used, max: quota.maxPrompts })}
               </span>
             )}
-          </p>
+          </div>
+          {toolRows && toolRows.joined > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {t('match.joined', { count: toolRows.joined })}
+            </p>
+          )}
+          {toolRows && toolRows.unknownCountries > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {t('match.unknownCountries', { count: toolRows.unknownCountries })}
+            </p>
+          )}
           {preview.truncated > 0 && (
             <p className="text-xs text-amber-700 dark:text-amber-400">
               {t(source === 'paste' ? 'truncatedLines' : 'truncated', {
-                max: formatNumber(MAX_IMPORT_ROWS),
+                max: formatNumber(maxRows),
                 more: formatNumber(preview.truncated),
               })}
             </p>
@@ -600,17 +906,24 @@ export function BulkImportPrompts({
                 </tr>
               </thead>
               <tbody>
-                {preview.rows.slice(0, PREVIEW_ROWS).map((r) => {
+                {shownRows.slice(0, PREVIEW_ROWS).map((r) => {
                   const near = nearMatches.get(r.row);
+                  const shown = shownStatus(r);
                   const isSkippedSimilar = near !== undefined && skippedRows.has(r.row);
                   return (
                     <tr key={r.row} className="border-t align-top">
                       <td className="px-2 py-1.5 tabular-nums text-muted-foreground">{r.row}</td>
                       <td className="px-2 py-1.5 break-words">
                         {r.text || '—'}
-                        {(r.topic || r.tags.length > 0) && (
+                        {(r.topic || r.tags.length > 0 || !!r.regions?.length) && (
                           <p className="mt-0.5 text-[11px] text-muted-foreground">
-                            {[r.topic, r.tags.join(', ')].filter(Boolean).join(' · ')}
+                            {[
+                              r.topic,
+                              r.tags.join(', '),
+                              r.regions?.map((code) => regionLabel(code, locale)).join(', '),
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
                           </p>
                         )}
                         {near && (
@@ -630,15 +943,15 @@ export function BulkImportPrompts({
                       <td className="px-2 py-1.5">
                         <Badge
                           variant="outline"
-                          className={cn(
-                            'text-[10px]',
-                            isSkippedSimilar
-                              ? STATUS_BADGE.duplicate.className
-                              : STATUS_BADGE[r.status].className,
-                          )}
+                          className={cn('text-[10px]', STATUS_BADGE[shown].className)}
                         >
-                          {isSkippedSimilar ? t('similar.skipped') : t(`status.${r.status}`)}
+                          {isSkippedSimilar ? t('similar.skipped') : t(`status.${shown}`)}
                         </Badge>
+                        {shown === 'over_limit' && (
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            {t('reason.waits')}
+                          </p>
+                        )}
                         {reasonKey(r) && (
                           <p className="mt-0.5 text-[11px] text-muted-foreground">
                             {t(`reason.${reasonKey(r)}`, { max: MAX_PROMPT_LENGTH })}
@@ -651,22 +964,45 @@ export function BulkImportPrompts({
               </tbody>
             </table>
           </div>
-          {preview.rows.length > PREVIEW_ROWS && (
+          {shownRows.length > PREVIEW_ROWS && (
             <p className="text-xs text-muted-foreground">
               {t('previewFirst', {
                 shown: formatNumber(PREVIEW_ROWS),
-                total: formatNumber(preview.rows.length),
+                total: formatNumber(shownRows.length),
               })}
             </p>
           )}
+        </>
+      )}
 
-          <PlatformChips
-            label={t('platforms')}
-            choices={engineChoices}
-            picked={engines}
-            onChange={setEngines}
-            disabled={importing}
-          />
+      {toolRows && namesCompetitors && (
+        <ImportCompetitors
+          competitors={toolRows.competitors}
+          isTracked={isTrackedCompetitor}
+          dropped={droppedCompetitors}
+          onToggle={(name) =>
+            setDroppedCompetitors((prev) => {
+              const next = new Set(prev);
+              if (!next.delete(name)) next.add(name);
+              return next;
+            })
+          }
+          leftOut={toolRows.competitorsLeftOut}
+          disabled={importing}
+        />
+      )}
+
+      {(preview || namesCompetitors) && (
+        <>
+          {preview && !collecting && (
+            <PlatformChips
+              label={t('platforms')}
+              choices={engineChoices}
+              picked={engines}
+              onChange={setEngines}
+              disabled={importing}
+            />
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-3">
@@ -701,11 +1037,21 @@ export function BulkImportPrompts({
                 </button>
               )}
             </div>
-            <Button
-              type="button"
-              onClick={handleImport}
-              disabled={importing || activeImportable.length === 0 || engines.length === 0}
-            >
+            <p className="min-w-48 flex-1 text-xs text-muted-foreground">
+              {[
+                activeImportable.length > 0 &&
+                  t('willSave', {
+                    count: activeImportable.length,
+                    tracked: activeImportable.length - waitingRows,
+                    waiting: waitingRows,
+                  }),
+                pickedCompetitors.length > 0 &&
+                  t('competitors.willAdd', { count: pickedCompetitors.length }),
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            </p>
+            <Button type="button" onClick={handleImport} disabled={importing || !canImport}>
               {importing ? (
                 <Loader2 className="me-2 h-4 w-4 animate-spin" />
               ) : (
@@ -716,7 +1062,7 @@ export function BulkImportPrompts({
                     done: formatNumber(Math.min(progress.done, progress.total)),
                     total: formatNumber(progress.total),
                   })
-                : t('importButton', { count: activeImportable.length })}
+                : t(collecting ? 'add' : 'import')}
             </Button>
           </div>
         </>

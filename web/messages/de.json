@@ -815,7 +815,8 @@
       "topicActions": "Optionen für {topic}",
       "newPromptLabel": "Neuer Prompt in {topic}",
       "addPrompt": "Prompt hinzufügen",
-      "clearNewPrompt": "Neuen Prompt leeren"
+      "clearNewPrompt": "Neuen Prompt leeren",
+      "fromFile": "Ihre Datei"
     },
     "competitors": {
       "continue": "Mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} fortfahren",
@@ -870,6 +871,16 @@
       "workspaceFailed": "Ihr Workspace konnte nicht eingerichtet werden. Bitte versuchen Sie es erneut.",
       "startingTitle": "Ihre kostenlose Testphase wird gestartet…",
       "startingText": "{days} Tage, keine Karte nötig. Das dauert nur ein paar Sekunden."
+    },
+    "bring": {
+      "question": "Kommen Sie von einem anderen Tool?",
+      "body": "Bringen Sie Ihre Prompts und Mitbewerber mit.",
+      "tip": "Laden Sie die dort exportierte CSV- oder Excel-Datei hoch. Sie prüfen alles in den nächsten Schritten, bevor es gespeichert wird. Frühere Werte werden nicht übernommen: Jedes Tool zählt anders.",
+      "title": "Prompts mitbringen",
+      "description": "Aus dem Tool, das Sie heute nutzen. Sie prüfen alles, bevor es gespeichert wird.",
+      "upload": "Hochladen",
+      "noTopic": "Importiert",
+      "added": "Zur Einrichtung hinzugefügt: {prompts, plural, one {# Prompt} other {# Prompts}}, {competitors, plural, other {#}} Mitbewerber."
     }
   },
   "planOffer": {
@@ -21149,8 +21160,7 @@
       "pasteHint": "Bis zu {max} Zeilen",
       "chooseFile": "Wählen Sie eine .xlsx- oder .csv-Datei aus.",
       "unreadable": "Diese Datei konnte nicht gelesen werden. Prüfen Sie, ob es sich um eine gültige .xlsx- oder .csv-Datei handelt.",
-      "counts": "<b>{valid} gültig</b> · {duplicates, plural, one {# Duplikat} other {# Duplikate}} · {errors, plural, one {# Fehler} other {# Fehler}}",
-      "inUse": "· {used} / {max} Prompt-Standorte belegt",
+      "inUse": "{used} / {max} Prompt-Standorte belegt",
       "truncated": "Nur die ersten {max} Zeilen wurden gelesen; {more} weitere wurden ausgelassen. Teilen Sie größere Dateien auf.",
       "truncatedLines": "Nur die ersten {max} Zeilen wurden gelesen; {more} weitere wurden ausgelassen.",
       "extraColumns": "Nur die Spalten Prompt, Topic und Tags werden gelesen; die übrigen Spalten der Datei wurden ignoriert.",
@@ -21163,15 +21173,16 @@
         "status": "Status"
       },
       "status": {
-        "valid": "Gültig",
+        "valid": "Neu",
         "duplicate": "Duplikat",
-        "error": "Fehler",
+        "error": "Nicht übernehmbar",
         "over_limit": "Tariflimit überschritten"
       },
       "reason": {
         "empty": "Leerer Prompt",
         "tooLong": "Länger als {max} Zeichen",
-        "duplicate": "Bereits erfasst oder in der Datei wiederholt"
+        "duplicate": "Bereits erfasst oder in der Datei wiederholt",
+        "waits": "Gespeichert, wartet auf einen Platz"
       },
       "similar": {
         "notice": "{count, plural, one {# gültiger Prompt ähnelt} other {# gültige Prompts ähneln}} Prompts, die Sie bereits tracken oder oben aufgeführt haben. Sie werden trotzdem importiert, sofern Sie sie nicht überspringen.",
@@ -21184,7 +21195,6 @@
       },
       "downloadNotImported": "Nicht importierte Prompts herunterladen (.csv)",
       "downloadErrors": "Fehler herunterladen (.csv)",
-      "importButton": "{count, plural, one {# Prompt} other {# Prompts}} importieren",
       "analyzing": "Die Analyse läuft. Legen Sie Themen und Standorte über „Bearbeiten“ in „Alle Prompts“ fest.",
       "nextRun": "Sie werden beim nächsten Tracking-Lauf berücksichtigt.",
       "failed": "Import fehlgeschlagen. Bitte versuchen Sie es erneut.",
@@ -21199,7 +21209,53 @@
         "duplicates": "Übersprungen: bereits getrackt oder wiederholt",
         "errors": "Übersprungen: leer oder zu lang",
         "notRead": "Nicht gelesen: über dem Zeilenlimit",
-        "done": "Fertig"
+        "done": "Fertig",
+        "competitors": "Mitbewerber hinzugefügt",
+        "competitorsFailed": "Mitbewerber nicht hinzugefügt: Datei erneut importieren",
+        "another": "Weitere Datei"
+      },
+      "all": "Alle",
+      "import": "Importieren",
+      "add": "Hinzufügen",
+      "willSave": "{count, plural, one {# Prompt wird} other {# Prompts werden}} gespeichert{waiting, plural, =0 {} other {: {tracked} verfolgt, # wartend}}.",
+      "tool": {
+        "label": "Kommen Sie von einem anderen Tool?",
+        "own": "Nein, meine eigene Liste",
+        "other": "Anderes Tool",
+        "search": "Tools suchen",
+        "none": "Kein Tool mit diesem Namen. Wählen Sie „Anderes Tool“.",
+        "tip": "Übernehmen Sie Prompts, Themen, Tags, Länder und Mitbewerber. Frühere Werte bleiben im alten Tool: Jedes Tool zählt anders, gemischt würden sie eine Veränderung zeigen, die es nie gab.",
+        "fileSize": "{rows, plural, one {# Zeile} other {# Zeilen}} · {columns, plural, one {# Spalte} other {# Spalten}}"
+      },
+      "match": {
+        "title": "Spalten zuordnen",
+        "tip": "Wählen Sie, was jede Spalte enthält. Spalten mit „Nicht übernehmen“ werden ignoriert. Jedes Land, in dem ein Prompt gestellt wird, belegt einen Platz in Ihrem Tarif.",
+        "holds": "Inhalt von {column}",
+        "unnamed": "Spalte {number}",
+        "known": "Datei von {tool}, Spalten zugeordnet.",
+        "done": "Spalten zugeordnet.",
+        "brings": "Übernommen: {fields}. Frühere Werte werden nicht übernommen.",
+        "change": "Ändern",
+        "pickPrompt": "Wählen Sie die Spalte mit Ihren Prompts, um die Vorschau zu sehen.",
+        "joined": "{count, plural, one {# wiederholte Zeile wurde} other {# wiederholte Zeilen wurden}} mit dem gleichen Prompt zusammengeführt.",
+        "unknownCountries": "{count, plural, one {# Prompt nennt} other {# Prompts nennen}} einen Ort, den wir nicht verfolgen können. Nennt die Datei kein anderes Land, gilt der Standort Ihrer Marke.",
+        "fields": {
+          "prompt": "Prompt",
+          "topic": "Thema",
+          "tags": "Tags",
+          "country": "Land",
+          "competitor": "Mitbewerber",
+          "competitorDomain": "Website des Mitbewerbers",
+          "skip": "Nicht übernehmen"
+        }
+      },
+      "competitors": {
+        "title": "Mitbewerber in der Datei",
+        "tip": "Ausgewählte werden zu Ihren Mitbewerbern hinzugefügt. Bereits verfolgte bleiben unverändert.",
+        "noWebsite": "keine Website in der Datei",
+        "tracked": "Bereits verfolgt",
+        "leftOut": "Nur die ersten {max} Mitbewerber wurden gelesen; {more} weitere wurden ausgelassen.",
+        "willAdd": "{count, plural, one {# Mitbewerber wird} other {# Mitbewerber werden}} hinzugefügt."
       }
     },
     "board": {

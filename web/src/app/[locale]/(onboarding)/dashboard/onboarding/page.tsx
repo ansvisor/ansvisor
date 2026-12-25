@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, type ReactNode } from 'react';
+import { useState, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import { useBrandShine } from '@/hooks/use-brand-shine';
@@ -37,7 +37,15 @@ import { ensureOrganization, nameWorkspaceFromBrand } from '@/lib/onboarding/org
 import { ensureMyOrganization, markMyOnboardingCompleted } from '@/lib/actions/organization';
 import { countPlanBrands } from '@/lib/plan-brand-count';
 import { getFaviconUrl } from '@/lib/favicon';
-import { addCompetitorChoice, mergeCompetitorSuggestions } from '@/lib/competitor-list';
+import {
+  addCompetitorChoice,
+  bringCompetitors,
+  mergeCompetitorSuggestions,
+  type CompetitorChoice,
+} from '@/lib/competitor-list';
+import { BringPrompts } from '@/components/onboarding/bring-prompts';
+import { bringPrompts, waitingPicks } from '@/lib/onboarding/brought-prompts';
+import type { CollectedImport } from '@/components/prompts/bulk-import-prompts';
 import { regionLabel } from '@/lib/region';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { US_STATES, US_STATE_ITEMS } from '@/config/prompt-options';
@@ -259,6 +267,8 @@ export default function OnboardingPage() {
   const [topicSuggestError, setTopicSuggestError] = useState<SuggestFailure | null>(null);
   const [topicLoadingMsg, setTopicLoadingMsg] = useState('');
   const topicMsgIdx = useRef(0);
+  // Topics from another tool's file: they stay when suggestions come after them.
+  const broughtTopics = useRef<string[]>([]);
 
   useEffect(() => {
     if (!loadingTopics) {
@@ -291,12 +301,7 @@ export default function OnboardingPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   // Step 5
-  interface CompetitorItem {
-    name: string;
-    domain: string;
-    selected: boolean;
-  }
-  const [suggestedCompetitors, setSuggestedCompetitors] = useState<CompetitorItem[]>([]);
+  const [suggestedCompetitors, setSuggestedCompetitors] = useState<CompetitorChoice[]>([]);
   const [loadingCompetitors, setLoadingCompetitors] = useState(false);
   const [competitorSuggestError, setCompetitorSuggestError] = useState<SuggestFailure | null>(null);
   const [ecommerceDetected, setEcommerceDetected] = useState(false);
@@ -990,9 +995,14 @@ export default function OnboardingPage() {
           brand = { ...brand, domains };
         }
         if (brand.language !== createdBrand.language || brand.region !== createdBrand.region) {
-          setSuggestedTopics([]);
+          // What came from another tool's file is the person's own: it stays, in any language.
+          const own = topicPrompts
+            .map((g) => ({ ...g, prompts: g.prompts.filter((p) => p.fromFile) }))
+            .filter((g) => g.prompts.length > 0);
+          broughtTopics.current = own.map((g) => g.topic);
+          setSuggestedTopics(broughtTopics.current);
           // The prompts made already go too: they are written again, in the new language.
-          setTopicPrompts([]);
+          setTopicPrompts(own);
           askTopics = true;
         }
         setCreatedBrand(brand);
@@ -1010,7 +1020,7 @@ export default function OnboardingPage() {
       if (competitorsAskedFor.current !== competitorsKey()) {
         // Another market's suggestions go; competitors typed in stay.
         const old = competitorsSuggested.current;
-        setSuggestedCompetitors((prev) => prev.filter((c) => !old.has(c.domain)));
+        setSuggestedCompetitors((prev) => prev.filter((c) => c.fromFile || !old.has(c.domain)));
         fetchCompetitorSuggestions();
       }
     } catch (err) {
@@ -1032,15 +1042,46 @@ export default function OnboardingPage() {
         website: domain,
         language,
       });
-      setSuggestedTopics(topics);
-      // All six come ticked: untick the ones you don't want.
-      setSelectedTopics(new Set(topics));
+      const own = broughtTopics.current;
+      const names = new Set(own.map((name) => name.toLowerCase()));
+      setSuggestedTopics([...own, ...topics.filter((name) => !names.has(name.toLowerCase()))]);
+      // All six come ticked: untick the ones you don't want. With topics from
+      // another tool's file, those are ticked and the suggestions wait below.
+      setSelectedTopics(new Set(own.length > 0 ? own : topics));
     } catch (err) {
       console.error('Topic suggestion error:', err);
       setTopicSuggestError(suggestFailure(err));
     } finally {
       setLoadingTopics(false);
     }
+  };
+
+  /** Another tool's file (#3841): its topics, prompts and competitors, ticked on their steps. */
+  const bringFromTool = ({ prompts, competitors }: CollectedImport) => {
+    if (prompts.length > 0) {
+      const { groups, topics } = bringPrompts(
+        topicPrompts,
+        prompts,
+        suggestedTopics,
+        tSetup('bring.noTopic'),
+      );
+      // The first file's topics replace the ticks on the suggestions; a second one adds its own.
+      const own = [...new Set([...broughtTopics.current, ...topics])];
+      const keep = broughtTopics.current.length > 0 ? [...selectedTopics] : [];
+      broughtTopics.current = own;
+      setTopicPrompts(groups);
+      setSuggestedTopics((prev) => [...own, ...prev.filter((name) => !own.includes(name))]);
+      setSelectedTopics(new Set([...keep, ...topics]));
+    }
+    setSuggestedCompetitors((prev) => bringCompetitors(prev, competitors));
+    track('onboarding_brought_from_tool', {
+      prompts: prompts.length,
+      competitors: competitors.length,
+      ...setupFlowProps(afterPurchase),
+    });
+    toast.success(
+      tSetup('bring.added', { prompts: prompts.length, competitors: competitors.length }),
+    );
   };
 
   const toggleTopic = (topic: string) => {
@@ -1165,7 +1206,7 @@ export default function OnboardingPage() {
       const allPrompts = topicPrompts.flatMap((tp) =>
         tp.prompts
           .filter((p) => p.picked)
-          .map(({ text, stage }) => ({
+          .map(({ text, stage, tags, regions }) => ({
             text,
             category: tp.topic,
             platforms: activeScrapers.map((s) => s.id),
@@ -1173,6 +1214,8 @@ export default function OnboardingPage() {
             isActive: true,
             // The stage it was written for, kept on the prompt (00610).
             funnelStage: stage ?? null,
+            ...(tags ? { tags } : {}),
+            ...(regions ? { regions } : {}),
           })),
       );
 
@@ -1623,13 +1666,17 @@ export default function OnboardingPage() {
     );
   };
 
+  const broughtTexts = useMemo(
+    () => topicPrompts.flatMap((g) => g.prompts.map((p) => p.text)),
+    [topicPrompts],
+  );
   // The ticked prompts: only those are saved, and they count toward the plan.
   const totalPrompts = pickedCount(topicPrompts);
   // Prompts this brand may track before hitting the org's plan cap (null =
   // unknown or unlimited); past it, the rest are saved waiting for a spot
   // (savePromptSet), as on a new brand's wizard, and a note says how many.
   const promptLimit = promptRoom(promptCapacity);
-  const overPrompts = promptLimit !== null ? Math.max(0, totalPrompts - promptLimit) : 0;
+  const overPrompts = waitingPicks(topicPrompts, promptLimit);
 
   async function loadResumedPreview(orgId: string) {
     try {
@@ -1889,7 +1936,12 @@ export default function OnboardingPage() {
           onBack={() => setStep(1)}
           summary={
             <span data-slot="setup-topic-count">
-              {tBar.rich('topicsSelected', { count: selectedTopics.size, max: 10, b: bold })}
+              {tBar.rich('topicsSelected', {
+                count: selectedTopics.size,
+                // A file may bring more than setup's own ten.
+                max: Math.max(10, selectedTopics.size),
+                b: bold,
+              })}
             </span>
           }
           action={
@@ -1936,12 +1988,23 @@ export default function OnboardingPage() {
                   <div
                     className="h-full bg-primary rounded-full transition-all"
                     style={{
-                      width: `${(selectedTopics.size / 10) * 100}%`,
+                      width: `${Math.min(1, selectedTopics.size / 10) * 100}%`,
                     }}
                   />
                 </div>
               </div>
             </div>
+
+            {createdBrand && (
+              <BringPrompts
+                brandId={createdBrand.id}
+                brandName={brandName}
+                existingTexts={broughtTexts}
+                region={region}
+                room={promptCapacity}
+                onBring={bringFromTool}
+              />
+            )}
 
             {loadingTopics ? (
               <SuggestionSkeleton message={topicLoadingMsg} />
@@ -2342,6 +2405,11 @@ export default function OnboardingPage() {
                               {c.domain && (
                                 <span className="block text-xs text-muted-foreground truncate">
                                   {c.domain}
+                                </span>
+                              )}
+                              {c.fromFile && (
+                                <span className="block text-xs text-muted-foreground">
+                                  {tPrompts('fromFile')}
                                 </span>
                               )}
                             </span>

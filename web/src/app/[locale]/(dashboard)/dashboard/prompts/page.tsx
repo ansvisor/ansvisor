@@ -1141,6 +1141,7 @@ function AddPromptDialog({
             <TabsContent value="bulk" className="mt-3">
               <BulkImportPrompts
                 brandId={brandId}
+                brandName={brandName}
                 existingTexts={existingTexts}
                 topics={topics}
                 platformChoices={visibleScrapers.filter((e) => e.id !== 'chatgpt-shopping')}

@@ -815,7 +815,8 @@
       "topicActions": "Opcje dla {topic}",
       "newPromptLabel": "Nowy prompt w {topic}",
       "addPrompt": "Dodaj prompt",
-      "clearNewPrompt": "Wyczyść nowy prompt"
+      "clearNewPrompt": "Wyczyść nowy prompt",
+      "fromFile": "Twój plik"
     },
     "competitors": {
       "continue": "Kontynuuj z {count, plural, one {# konkurentem} few {# konkurentami} many {# konkurentami} other {# konkurentami}}",
@@ -870,6 +871,16 @@
       "workspaceFailed": "Nie udało się skonfigurować Twojego obszaru roboczego. Spróbuj ponownie.",
       "startingTitle": "Uruchamiamy bezpłatny okres próbny…",
       "startingText": "{days} dni, bez karty. To potrwa kilka sekund."
+    },
+    "bring": {
+      "question": "Przechodzisz z innego narzędzia?",
+      "body": "Przenieś swoje Prompty i konkurentów.",
+      "tip": "Prześlij wyeksportowany stamtąd plik CSV lub Excel. Przed zapisaniem sprawdzisz wszystko w kolejnych krokach. Dawne wyniki nie są przenoszone: każde narzędzie liczy inaczej.",
+      "title": "Przenieś swoje Prompty",
+      "description": "Z narzędzia, którego używasz dziś. Przed zapisaniem sprawdzisz wszystko.",
+      "upload": "Prześlij",
+      "noTopic": "Zaimportowane",
+      "added": "Dodano do konfiguracji. Prompty: {prompts, plural, other {#}}, konkurenci: {competitors, plural, other {#}}."
     }
   },
   "planOffer": {
@@ -21139,8 +21150,7 @@
       "pasteHint": "Do {max} wierszy",
       "chooseFile": "Wybierz plik .xlsx lub .csv.",
       "unreadable": "Nie udało się odczytać tego pliku. Sprawdź, czy jest to prawidłowy plik .xlsx lub .csv.",
-      "counts": "<b>Prawidłowe: {valid}</b> · {duplicates, plural, one {# duplikat} few {# duplikaty} many {# duplikatów} other {# duplikatu}} · {errors, plural, one {# błąd} few {# błędy} many {# błędów} other {# błędu}}",
-      "inUse": "· wykorzystano {used} z {max} lokalizacji Promptów",
+      "inUse": "wykorzystano {used} z {max} lokalizacji Promptów",
       "truncated": "Odczytano tylko pierwsze {max} wierszy; pominięto jeszcze {more}. Podziel większe pliki.",
       "truncatedLines": "Odczytano tylko pierwsze {max} wierszy; pominięto jeszcze {more}.",
       "extraColumns": "Odczytywane są tylko kolumny Prompt, Topic i Tags; pozostałe kolumny pliku zostały zignorowane.",
@@ -21153,15 +21163,16 @@
         "status": "Status"
       },
       "status": {
-        "valid": "Prawidłowy",
+        "valid": "Nowy",
         "duplicate": "Duplikat",
-        "error": "Błąd",
+        "error": "Nie można przenieść",
         "over_limit": "Przekroczono limit planu"
       },
       "reason": {
         "empty": "Pusty Prompt",
         "tooLong": "Dłuższy niż {max} znaków",
-        "duplicate": "Już śledzony lub powtórzony w pliku"
+        "duplicate": "Już śledzony lub powtórzony w pliku",
+        "waits": "Zapisany, czeka na miejsce"
       },
       "similar": {
         "notice": "{count, plural, one {# prawidłowy Prompt przypomina} few {# prawidłowe Prompty przypominają} many {# prawidłowych Promptów przypomina} other {# prawidłowego Promptu przypomina}} Prompty, które już śledzisz lub wpisałeś wyżej. Zostaną zaimportowane, chyba że je pominiesz.",
@@ -21174,7 +21185,6 @@
       },
       "downloadNotImported": "Pobierz niezaimportowane Prompty (.csv)",
       "downloadErrors": "Pobierz błędy (.csv)",
-      "importButton": "Importuj {count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}}",
       "analyzing": "Trwa ich analiza. Ustaw tematy i lokalizacje przez Edytuj w Wszystkie Prompty.",
       "nextRun": "Zostaną uwzględnione w następnym przebiegu śledzenia.",
       "failed": "Import nie powiódł się. Spróbuj ponownie.",
@@ -21189,7 +21199,53 @@
         "duplicates": "Pominięte: już monitorowane lub powtórzone",
         "errors": "Pominięte: puste lub za długie",
         "notRead": "Nieodczytane: ponad limit wierszy",
-        "done": "Gotowe"
+        "done": "Gotowe",
+        "competitors": "Dodani konkurenci",
+        "competitorsFailed": "Niedodani konkurenci: zaimportuj plik ponownie",
+        "another": "Prześlij kolejny"
+      },
+      "all": "Wszystkie",
+      "import": "Importuj",
+      "add": "Dodaj",
+      "willSave": "Prompty do zapisania: {count, plural, other {#}}{waiting, plural, =0 {} other { (śledzone: {tracked}, oczekujące: #)}}.",
+      "tool": {
+        "label": "Przechodzisz z innego narzędzia?",
+        "own": "Nie, moja własna lista",
+        "other": "Inne narzędzie",
+        "search": "Szukaj narzędzi",
+        "none": "Nie ma narzędzia o tej nazwie. Wybierz „Inne narzędzie”.",
+        "tip": "Przenieś Prompty, tematy, tagi, kraje i konkurentów. Dawne wyniki zostają w poprzednim narzędziu: każde liczy inaczej, a ich połączenie pokazałoby zmianę, której nigdy nie było.",
+        "fileSize": "Wiersze: {rows, plural, other {#}} · Kolumny: {columns, plural, other {#}}"
+      },
+      "match": {
+        "title": "Dopasuj kolumny",
+        "tip": "Wybierz, co zawiera każda kolumna. Kolumny z opcją „Nie przenoś” są pomijane. Każdy kraj, w którym zadawany jest Prompt, zajmuje jedno miejsce w planie.",
+        "holds": "Co zawiera {column}",
+        "unnamed": "Kolumna {number}",
+        "known": "Plik z {tool}, kolumny dopasowane.",
+        "done": "Kolumny dopasowane.",
+        "brings": "Przenoszone: {fields}. Dawne wyniki nie są przenoszone.",
+        "change": "Zmień",
+        "pickPrompt": "Wybierz kolumnę z Promptami, aby zobaczyć podgląd.",
+        "joined": "Powtórzone wiersze połączone z tym samym Promptem: {count, plural, other {#}}.",
+        "unknownCountries": "Prompty z miejscem, którego nie możemy śledzić: {count, plural, other {#}}. Jeśli plik nie podaje innego kraju, używana jest lokalizacja marki.",
+        "fields": {
+          "prompt": "Prompt",
+          "topic": "Temat",
+          "tags": "Tagi",
+          "country": "Kraj",
+          "competitor": "Konkurent",
+          "competitorDomain": "Strona konkurenta",
+          "skip": "Nie przenoś"
+        }
+      },
+      "competitors": {
+        "title": "Konkurenci w pliku",
+        "tip": "Zaznaczeni zostaną dodani do Twoich konkurentów. Ci, których już śledzisz, pozostaną bez zmian.",
+        "noWebsite": "brak strony w pliku",
+        "tracked": "Już śledzony",
+        "leftOut": "Odczytano tylko pierwszych konkurentów: {max}. Pominięto: {more}.",
+        "willAdd": "Konkurenci do dodania: {count, plural, other {#}}."
       }
     },
     "board": {

@@ -8,6 +8,10 @@ export interface PromptPick {
   picked: boolean;
   /** The funnel stage it was written for; none for a prompt typed in. */
   stage?: FunnelStage | null;
+  /** It came from another tool's file (#3841), with the file's tags and countries. */
+  fromFile?: boolean;
+  tags?: string[];
+  regions?: string[];
 }
 
 export interface TopicPromptPicks {

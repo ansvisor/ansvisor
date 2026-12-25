@@ -262,6 +262,9 @@ interface SavePromptSetInput {
     isActive?: boolean;
     /** The funnel stage it was written for, in setup (prompts.funnel_stage, 00610). */
     funnelStage?: FunnelStage | null;
+    /** Countries and tags from another tool's file (#3841); none: the brand's location. */
+    regions?: string[];
+    tags?: string[];
   }[];
 }
 
@@ -320,19 +323,27 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
 
   // Count existing active locations for this org, excluding this brand's own
   // (its whole set is replaced below, so a re-save doesn't compete with
-  // itself). Every prompt saved here targets exactly one location — the
-  // brand's region — so the request adds one location per active prompt;
-  // paused ones take no room (00128). The cap is inclusive: landing exactly
+  // itself). A prompt saved here targets the brand's region, or the
+  // countries another tool's file gave it, one location each; paused ones
+  // take no room (00128). The cap is inclusive: landing exactly
   // on maxPrompts is allowed (onboarding generates 5 per topic, so hitting
   // the cap there is a normal, recoverable state).
   const otherLocations = usage.total - (usage.byBrand.get(input.brandId) ?? 0);
-  const adding = input.prompts.filter((p) => p.isActive ?? true).length;
-  const limitError = locationLimitMessage(plan, otherLocations, adding);
+  const regionsOf = (p: SavePromptSetInput['prompts'][number]) => {
+    const own = [...new Set((p.regions ?? []).map((code) => code.trim().toUpperCase()))];
+    const valid = own.filter(isValidLocation);
+    return valid.length > 0 ? valid : [brandRegion];
+  };
+  const costs = input.prompts.filter((p) => p.isActive ?? true).map((p) => regionsOf(p).length);
+  const adding = costs.length;
+  const limitError = locationLimitMessage(
+    plan,
+    otherLocations,
+    costs.reduce((sum, cost) => sum + cost, 0),
+  );
   // The active prompts past the limit are saved waiting for a spot, in the
   // order given, instead of the whole save being refused.
-  const fitting = limitError
-    ? promptsThatFit(plan, otherLocations, new Array<number>(adding).fill(1))
-    : adding;
+  const fitting = limitError ? promptsThatFit(plan, otherLocations, costs) : adding;
 
   // Delete existing prompt sets for this brand to avoid duplicates
   // (e.g. user navigated back during onboarding and re-submitted)
@@ -387,6 +398,7 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
     /** Each row's funnel stage, by place (00610). */
     const stages: (FunnelStage | null | undefined)[] = [];
     let activeSeen = 0;
+    const anyTags = input.prompts.some((p) => p.tags?.length);
     for (const p of input.prompts) {
       const active = p.isActive ?? true;
       const waits = active && activeSeen++ >= fitting;
@@ -404,8 +416,10 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
         category: p.category || null,
         topic_id: (p.category && topicIdMap.get(p.category)) || null,
         platforms,
-        regions: [brandRegion],
+        regions: regionsOf(p),
         models: filtered.models,
+        // On every row or none: a bulk insert writes null where a row lacks a column.
+        ...(anyTags ? { tags: normalizeTags(p.tags ?? []) } : {}),
         ...(waits ? waitingPromptColumns() : { is_active: active }),
       });
       stages.push(p.funnelStage);

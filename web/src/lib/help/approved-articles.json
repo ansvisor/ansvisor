@@ -4973,6 +4973,10 @@
       "title": "Add your first brand",
       "route": "/dashboard/brands/new",
       "keywords": [
+        "bring prompts",
+        "another tool",
+        "switch tools",
+        "import during setup",
         "back to topics",
         "funnel stage",
         "tofu",
@@ -5072,6 +5076,10 @@
         {
           "heading": "Step 2: Topics",
           "text": "On **Find the topics your customers ask AI about**, Ansvisor uses your brand details and an AI model to suggest six topics: themes your customers care about. Grey rows hold their place while it looks. All six come checked.\n\nUncheck any that don't apply. Add your own with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Continue with 6 topics** moves on.\n\nTopics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands.\n\nWith six topics, each starts with three of the 18 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy."
+        },
+        {
+          "heading": "Coming from another tool",
+          "text": "On **Topics**, click **Upload** beside **Coming from another tool?** to bring your prompts and competitors from the tool you use today. Upload the CSV or Excel file you exported there, up to 500 rows, and check what each column holds.\n\nThe file's topics come ticked, and other suggestions wait unticked. Its prompts are on the next step, marked **Your file**, and its competitors on the last one. Prompts without a topic go under **Imported**. Nothing is saved until you continue from those steps. Past scores aren't brought: each tool counts differently."
         },
         {
           "heading": "Step 3: Prompts",
@@ -5630,6 +5638,12 @@
       "title": "Add prompts to track",
       "route": "/dashboard/prompts/tracked",
       "keywords": [
+        "another tool",
+        "switch tools",
+        "import from another tool",
+        "match columns",
+        "bring competitors",
+        "countries in a file",
         "prompt library",
         "from the library",
         "industry prompts",
@@ -5657,7 +5671,7 @@
         "track a search"
       ],
       "plan": "all",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -5673,7 +5687,11 @@
         },
         {
           "heading": "Add many at once",
-          "text": "In the same dialog, open **Bulk import**. Upload an Excel or CSV file with a **Prompt** column, or paste prompts one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each row (separate tags with commas); **Download template** includes all three. A preview marks each row **Valid**, **Duplicate** or **Error**, skipping exact repeats. Likely near-duplicates show **Looks like** with **Skip** or **Add anyway** without blocking import; **Skip all similar** skips them all, also those past the preview's first 500 rows. Valid rows import 500 at a time, then a summary counts what was added, waits or was skipped. If an import stops partway, earlier prompts stay saved: import the file again for the rest. Past your plan's limit, prompts save as **Waiting · plan full**. Rows use your brand location; rows without a topic take the batch's **Topic**."
+          "text": "In the same dialog, open **Bulk import**. Upload an Excel or CSV file with a **Prompt** column, or paste prompts one per line; either takes up to 10,000. Optional **Topic** and **Tags** columns go with each row (separate tags with commas); **Download template** includes all three. A preview marks each row **New**, **Duplicate**, **Over the limit** or **Can't bring**; click a status to see only its rows. Likely near-duplicates show **Looks like** with **Skip** or **Add anyway** without blocking import; **Skip all similar** skips them all, also those past the preview's first 500 rows. A summary then counts what was added, waits or was skipped. If an import stops partway, earlier prompts stay saved: import the file again for the rest. Past your plan's limit, prompts save as **Waiting · plan full**. Rows use your brand location; rows without a topic take the batch's **Topic**."
+        },
+        {
+          "heading": "Bring prompts from another tool",
+          "text": "In **Bulk import**, pick your tool under **Coming from another tool?**, or **Another tool**, then upload the CSV or Excel file you exported there. Ansvisor reads prompts, topics, tags, countries and competitors. Files it knows are matched for you; for any other, pick what each column holds under **Match the columns**.\n\nA prompt listed for several countries becomes one, tracked in each, and each country counts on your plan. Rows without a country use your brand's location. Competitors in the file come ticked: untick any you don't want. Platforms come from **Track on**, not the file.\n\nPast scores aren't brought. Each tool counts differently, so mixing them would show a change that never happened. To bring a separate file of competitors, click **Upload another** at the end."
         },
         {
           "heading": "Add from the library",
