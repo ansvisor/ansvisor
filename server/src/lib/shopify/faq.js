@@ -31,7 +31,7 @@ import { freshGrant } from './tokens.js';
 
 export const FAQ_NAMESPACE = 'ansvisor';
 /** Questions a product has at most, drafted or approved. */
-export const MAX_QUESTIONS = 8;
+export const MAX_QUESTIONS = 10;
 /** Questions one draft asks the model for. */
 export const DRAFT_QUESTIONS = 5;
 export const MAX_QUESTION_CHARS = 300;
@@ -341,6 +341,84 @@ export async function draftProductFaq(
   );
   if (error) throw new Error(`shopify_product_faqs insert: ${error.code ?? 'error'}`);
   return productFaq(brandId, product.id, { db });
+}
+
+/**
+ * Questions written elsewhere in Ansvisor (Content › FAQs, #3867) put with
+ * the product's as drafts: nothing on the store changes until a person
+ * approves each. The drafts of an earlier send (`earlier`, by their words)
+ * go. The new ones come first, before the approved ones of that send, so
+ * approving them takes the older ones' place; questions a person added
+ * themselves stay in front.
+ *
+ * @returns {Promise<{ added: number }>} fewer than asked when the product has no more room
+ */
+export async function addFaqDrafts(
+  brandId,
+  productId,
+  items,
+  { earlier = [], userId, db = supabaseAdmin } = {},
+) {
+  const { product } = await shopifyProduct(brandId, productId, db);
+  const rows = await faqRows([product.id], db);
+  const own = new Set(earlier);
+  const theirs = rows.filter((row) => !own.has(row.question));
+  const room = MAX_QUESTIONS - theirs.length;
+  if (room <= 0) {
+    throw new FaqError(409, 'full', `A product has ${MAX_QUESTIONS} questions at most.`);
+  }
+  const taken = new Set(theirs.map((row) => row.question));
+  const wanted = items.filter((item) => !taken.has(item.question)).slice(0, room);
+  const approved = rows.filter((row) => own.has(row.question) && row.status === 'approved');
+  // On the store already, word for word: it only takes its place in the order.
+  const same = (item) =>
+    approved.find((row) => row.question === item.question && row.answer === item.answer);
+
+  const stale = rows.filter((row) => own.has(row.question) && row.status === 'draft');
+  if (stale.length) {
+    const { error } = await db
+      .from('shopify_product_faqs')
+      .delete()
+      .in(
+        'id',
+        stale.map((row) => row.id),
+      );
+    if (error) throw new Error(`shopify_product_faqs delete: ${error.code ?? 'error'}`);
+  }
+  const order = [
+    ...theirs.map((row) => ({ row })),
+    ...wanted.map((item) => ({ item, row: same(item) })),
+  ];
+  const placed = new Set(order.map((o) => o.row?.id).filter(Boolean));
+  order.push(...approved.filter((row) => !placed.has(row.id)).map((row) => ({ row })));
+  for (const [position, { row }] of order.entries()) {
+    if (!row || row.position === position) continue;
+    const { error } = await db
+      .from('shopify_product_faqs')
+      .update({ position: Math.min(position, 99) })
+      .eq('id', row.id);
+    if (error) throw new Error(`shopify_product_faqs update: ${error.code ?? 'error'}`);
+  }
+  const fresh = order.flatMap(({ item, row }, position) =>
+    item && !row
+      ? [
+          {
+            brand_id: brandId,
+            product_id: product.id,
+            question: item.question,
+            answer: item.answer,
+            status: 'draft',
+            position: Math.min(position, 99),
+            created_by: userId,
+          },
+        ]
+      : [],
+  );
+  if (fresh.length) {
+    const { error } = await db.from('shopify_product_faqs').insert(fresh);
+    if (error) throw new Error(`shopify_product_faqs insert: ${error.code ?? 'error'}`);
+  }
+  return { added: wanted.length };
 }
 
 // ─── Writing to the store ──────────────────────────────────────────────────

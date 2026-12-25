@@ -254,6 +254,28 @@ export async function readEntry(target, token, id, { request } = {}) {
   }
 }
 
+/** The content type's entries whose field holds this value, two at most. */
+export async function findEntries(
+  target,
+  token,
+  contentTypeId,
+  { field, locale, value },
+  { request } = {},
+) {
+  const data = await call(target, '/entries', {
+    token,
+    query: {
+      content_type: idOf(contentTypeId, 'content type'),
+      [`fields.${idOf(field, 'field')}`]: value,
+      limit: 10,
+    },
+    request,
+  });
+  return (Array.isArray(data?.items) ? data.items : [])
+    .map(entryOf)
+    .filter((e) => e.id && !e.archived && e.fields[field]?.[locale] === value);
+}
+
 /**
  * Writes an entry's fields against its version (Contentful refuses a write
  * on an older one: 'conflict'). A PUT replaces every field, so `fields` is

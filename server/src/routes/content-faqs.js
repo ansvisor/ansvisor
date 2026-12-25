@@ -17,7 +17,9 @@ import {
   pagesWithState,
   readSets,
   removeQuestion,
+  sendTargets,
   setCounts,
+  startSends,
   startSets,
 } from '../lib/faqs/store.js';
 import { MAX_FACT_CHARS } from '../lib/faqs/answer.js';
@@ -52,7 +54,11 @@ import { assertWriter } from './catalog.js';
  *   - PATCH /api/content-faqs/answers/:id { answer }: an answer changed;
  *   - POST /api/content-faqs/answers/:id/write { fact }: an answer written
  *     from what the person says;
- *   - POST /api/content-faqs/sets/download { brandId, ids }: the answers as HTML.
+ *   - POST /api/content-faqs/sets/download { brandId, ids }: the answers as HTML;
+ *   - POST /api/content-faqs/sets/send { brandId, ids }: the answers put in
+ *     the site's draft, in the background; nothing is published;
+ *   - GET  /api/content-faqs/targets?brandId: where each page's answers can go
+ *     as a draft.
  */
 
 const router = Router();
@@ -210,6 +216,25 @@ router.post(
   handle(idsBody, 'body', 'download', async (input, req) => {
     await assertWriter(input.brandId, req.user.id, MAY);
     return downloadSets(input.brandId, input.ids);
+  }),
+);
+
+router.post(
+  '/sets/send',
+  contentFaqRunLimiter,
+  handle(idsBody, 'body', 'send', async (input, req) => {
+    await assertWriter(input.brandId, req.user.id, 'send FAQs to the site');
+    const result = await startSends(input.brandId, input.ids);
+    if (result.sending) wakeFaqWorker();
+    return result;
+  }),
+);
+
+router.get(
+  '/targets',
+  handle(z.object({ brandId }), 'query', 'targets', async (input, req) => {
+    await assertBrandAccess(input.brandId, req.user.id);
+    return { targets: await sendTargets(input.brandId) };
   }),
 );
 

@@ -1,6 +1,7 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { logger } from '../logger.js';
 import { answersFailed, runAnswers } from './answer-run.js';
+import { runSends, sendFailed } from './send-run.js';
 import { MAX_ATTEMPTS, moveSet, runSuggestions } from './suggest-run.js';
 
 /**
@@ -21,6 +22,11 @@ const JOBS = [
     statuses: ['approved'],
     run: runAnswers,
     stuck: (set, { db }) => answersFailed(set, 'failed', { db }),
+  },
+  {
+    statuses: ['sending'],
+    run: runSends,
+    stuck: (set, { db }) => sendFailed(set, 'failed', { db }),
   },
 ];
 /** Rounds one wake runs at most; the next minute goes on. */

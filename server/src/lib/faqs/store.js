@@ -13,6 +13,7 @@ import { getFaqAllowance, getFaqPagesLeft } from '../plan-guard.js';
 import { MAX_FACT_CHARS, writeFromFact } from './answer.js';
 import { answered, faqBlock, fileName, manyBlocks } from './render.js';
 import { FaqsError, PAGE_SIZE, ensurePages, listPages } from './page-list.js';
+import { draftTargets, shopifyProducts } from './send.js';
 import { CHOSEN } from './suggest.js';
 import { MAX_ANSWER_CHARS, clip, questionText } from './text.js';
 
@@ -432,4 +433,58 @@ export async function downloadSets(brandId, ids, { db = supabaseAdmin } = {}) {
   return pages.length === 1
     ? { name: fileName(pages[0].name), html: faqBlock(pages[0].heading, pages[0].items) }
     : { name: fileName('all-pages'), html: manyBlocks(pages) };
+}
+
+/**
+ * Asks for these pages' answers to be put in their site's draft. A page with
+ * no answer isn't sent; one sent already is written over its own draft.
+ */
+export async function startSends(brandId, ids, { db = supabaseAdmin } = {}) {
+  const rows = await setRows(brandId, { ids, statuses: ['ready', 'sent'], db });
+  const items = await itemRows(
+    rows.map((r) => r.id),
+    { db },
+  );
+  const full = rows.filter((r) => answered(items.filter((i) => i.set_id === r.id)).length);
+  if (!full.length) throw new FaqsError(409, 'nothing_ready', 'No answers to send.');
+  const { data, error } = await db
+    .from('faq_sets')
+    .update({
+      status: 'sending',
+      error: null,
+      attempts: 0,
+      claimed_at: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('brand_id', brandId)
+    .in(
+      'id',
+      full.map((r) => r.id),
+    )
+    .in('status', ['ready', 'sent'])
+    .select('id');
+  if (error) throw fail('faq_sets update', error);
+  return { sending: (data ?? []).length };
+}
+
+/**
+ * Where each page's answers can go as a draft: 'shopify' for a product of
+ * the brand's store, else the connected site that takes drafts, or null
+ * (download only). By set.
+ */
+export async function sendTargets(brandId, { db = supabaseAdmin } = {}) {
+  const [rows, targets] = await Promise.all([
+    setRows(brandId, { statuses: ['approved', 'ready', 'sending', 'sent'], db }),
+    draftTargets(brandId, { db }),
+  ]);
+  const products = await shopifyProducts(
+    brandId,
+    rows.map((r) => r.faq_pages.product_id).filter(Boolean),
+    targets.shopify,
+    { db },
+  );
+  const cms = targets.connections[0]?.provider ?? null;
+  return Object.fromEntries(
+    rows.map((r) => [r.id, products.has(r.faq_pages.product_id) ? 'shopify' : cms]),
+  );
 }

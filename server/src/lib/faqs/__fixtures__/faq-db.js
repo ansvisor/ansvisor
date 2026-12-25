@@ -123,6 +123,7 @@ export function faqDb(seed = {}) {
       update: write('update'),
       delete: write('delete'),
       eq: (c, v) => add((r) => at(r, c) === v),
+      neq: (c, v) => add((r) => at(r, c) !== v),
       is: (c, v) => add((r) => (at(r, c) ?? null) === v),
       gte: (c, v) => add((r) => at(r, c) >= v),
       lt: (c, v) => add((r) => at(r, c) != null && at(r, c) < v),

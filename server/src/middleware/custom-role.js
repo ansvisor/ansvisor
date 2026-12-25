@@ -54,7 +54,8 @@ export const WRITE_RULES = [
   { path: /^\/content-drafts(?:\/|$)/, any: ['daily'] },
   { path: /^\/content-pages(?:\/|$)/, any: ['daily'] },
   { method: 'POST', path: /^\/content\/[^/]+\/action\/?$/, any: ['daily'] },
-  // FAQs for many pages: suggested and written by AI.
+  // FAQs for many pages: suggested and written by AI, sent to the site as drafts.
+  { method: 'POST', path: /^\/content-faqs\/sets\/send\/?$/, any: ['publish'] },
   { path: /^\/content-faqs(?:\/|$)/, any: ['drafts', 'ai'] },
   { path: /^\/content(?:\/|$)/, any: ['drafts', 'ai', 'publish'] },
   // Tracking.
