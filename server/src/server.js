@@ -43,6 +43,7 @@ import anakinCallbackRoutes from './routes/anakin-callback.js';
 import cloroCallbackRoutes from './routes/cloro-callback.js';
 import internalTriggerTrackingRoutes from './routes/internal-trigger-tracking.js';
 import internalNewPromptVolumesRoutes from './routes/internal-new-prompt-volumes.js';
+import internalAgentReadinessRoutes from './routes/internal-agent-readiness.js';
 import internalInviteEmailRoutes from './routes/internal-invite-email.js';
 import internalTrialEmailRoutes from './routes/internal-trial-email.js';
 import accountExportsRoutes from './routes/account-exports.js';
@@ -171,6 +172,7 @@ import { startDailySuggestions } from './lib/chat-suggestions/job.js';
 import { startImpactLedger } from './lib/impact-ledger/job.js';
 import { startFollowUpChecks } from './lib/impact-ledger/follow-up.js';
 import { startReportCardQueue } from './lib/report-card/queue.js';
+import { readinessStore } from './lib/public-readiness/store.js';
 import { startAdsSync } from './lib/ads/sync.js';
 import { refuseOutsideIpAllowlist } from './middleware/ip-allowlist.js';
 import { adsSyncers } from './lib/ads/syncers.js';
@@ -209,6 +211,11 @@ app.use('/', trafficRoutes);
 // Public like /track: its own CORS (REPORT_CARD_ORIGINS), limiter and 16 KB
 // body, before the dashboard's CORS and the 50 MB parsers below.
 app.use('/public/report-card', publicReportCardRoutes);
+
+// --- The free agent readiness page's checks (routes/internal-agent-readiness.js, #3833) ---
+// Asked by the web app with the internal secret; outside /api, whose
+// per-address limit would count every visitor as the web app's own address.
+app.use('/internal/agent-readiness', internalAgentReadinessRoutes);
 
 // --- The Shopify app's admin extensions (routes/shopify-admin.js, #3812) ---
 // Shopify's admin calls with its session token from its own origin: its own
@@ -1339,6 +1346,16 @@ server.listen(PORT, async () => {
   // Ansvisor's own marketing, so the cloud server's only. Every minute the
   // due cards start within the day's cap and the month's budget.
   if (isCloud()) startReportCardQueue();
+
+  // The free agent readiness page's answers past their day, and its hourly
+  // counts past their hour (00707), removed every hour with or without visitors.
+  if (isCloud()) {
+    cron.schedule('35 * * * *', () => {
+      readinessStore()
+        .purge()
+        .catch((err) => logger.error({ err }, '[agent-readiness] sweep crashed'));
+    });
+  }
 
   // Ads' connected ad accounts (Ads Phase 1, lib/ads/sync.js): daily, with
   // ADS_ENABLED on, each account's campaign days from its platform.

@@ -254,6 +254,9 @@ const OPEN_ROUTES: Record<string, string> = {
     'an app redeems a code or refreshes its tokens; the MCP calls check the plan (oauthMcpAccess)',
   'oauth/revoke:POST': 'an app ends its own connection: takes back access',
   'settings/ai-providers:DELETE': 'removing a key takes back access',
+  // The free agent readiness page (#3833): no one is signed in, and no
+  // workspace is known. Its own limits hold (readiness_claim, 00707).
+  'public/agent-readiness:POST': 'a free check of a public site, before any account',
   'stripe/add-card:POST': 'billing: starting the plan from a trial without a card',
   'stripe/agency:POST': 'billing: buying an agency plan',
   'stripe/checkout:POST': 'billing: choosing a plan',

@@ -2,6 +2,7 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { checkedSite, keepCheckedSite } from '@/lib/public-tools/checked-site';
 import messages from '../../../../../../messages/en.json';
 
 /**
@@ -2051,6 +2052,20 @@ describe('setup after purchase', () => {
       step_name: 'brand_setup',
       setup_after_purchase: true,
     });
+  });
+
+  it('fills in the site checked on the free readiness page, until the brand is made (#3833)', async () => {
+    keepCheckedSite('brewline.example');
+    await render();
+    expect(container.querySelector<HTMLInputElement>('#website')!.value).toBe('brewline.example');
+    expect(checkedSite()).toBe('brewline.example');
+    act(() => root.unmount());
+    root = createRoot(container);
+    db.ownBrand = true;
+    db.orgBrandCount = 1;
+    db.promptSets = [{ id: 's1' }];
+    await render();
+    expect(checkedSite()).toBeNull();
   });
 
   it('walks the setup, then starts tracking at once and lands on the dashboard with the run', async () => {

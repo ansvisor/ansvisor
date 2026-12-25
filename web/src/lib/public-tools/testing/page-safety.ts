@@ -90,10 +90,15 @@ function importsOf(file: string, source: string): string[] {
 /**
  * Every file the entries load, and what is wrong with it. `publicApi`: the
  * page may call our own /api/public/ routes, so fetch and their address pass.
+ * `keeps`: the files that may use browser storage, by their path in src.
  */
 export function problemsFrom(
   entries: string[],
-  { packages = [], publicApi = false }: { packages?: RegExp[]; publicApi?: boolean } = {},
+  {
+    packages = [],
+    publicApi = false,
+    keeps = [],
+  }: { packages?: RegExp[]; publicApi?: boolean; keeps?: string[] } = {},
 ): { files: Set<string>; problems: string[] } {
   const allowed = [...PACKAGES, ...packages];
   const files = new Set<string>();
@@ -107,10 +112,12 @@ export function problemsFrom(
     if (FORBIDDEN_FILES.test(file)) problems.push(`${name} is server or session code`);
     if (!/\.tsx?$/.test(file)) continue;
     const text = readFileSync(file, 'utf8');
+    const mayKeep = keeps.includes(path.relative(SRC, file));
     const source = publicApi
       ? text.replace(/(['"`])\/api\/public\//g, '$1').replace(/\bfetch\s*\(/g, '(')
       : text;
     for (const [what, pattern] of FORBIDDEN) {
+      if (mayKeep && what === 'a cookie or browser storage') continue;
       if (pattern.test(source)) problems.push(`${name} could reach ${what}`);
     }
     for (const spec of importsOf(file, text)) {

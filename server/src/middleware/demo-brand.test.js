@@ -600,6 +600,8 @@ describe('coverage of the write routes', () => {
       'cloro-callback.js',
       // A person's Today ranking for the AEO Operator (CRON_SECRET, called by the web): a read.
       'internal-action-center.js',
+      // The free agent readiness page's checks (CRON_SECRET, called by the web): a public site, no brand.
+      'internal-agent-readiness.js',
       // Chat's budget holds (CRON_SECRET, called by the web's engine): keyed by run, no brand.
       'internal-chat-budget.js',
       // An agent's go-live step (CRON_SECRET, called by the web's engine): refuses a demo brand itself.

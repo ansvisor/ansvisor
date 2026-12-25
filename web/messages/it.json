@@ -30726,5 +30726,82 @@
         "fix": "Controlla che il file sia ancora al suo posto e riprova."
       }
     }
+  },
+  "readinessTool": {
+    "title": "Il tuo sito è pronto per gli agenti AI?",
+    "metaDescription": "Inserisci il tuo dominio e scopri fin dove arrivano gli agenti AI sul tuo sito e le prime tre cose da correggere. Gratis, senza account.",
+    "subtitle": "Scopri fin dove arrivano gli agenti AI sul tuo sito e le prime tre cose da correggere.",
+    "field": "Il tuo dominio",
+    "placeholder": "tuodominio.it",
+    "check": "Controlla",
+    "note": "Gratis, senza account. Vengono lette solo pagine pubbliche.",
+    "invalid": "Inserisci l'indirizzo di un sito web pubblico, ad esempio tuodominio.it.",
+    "five": {
+      "title": "I cinque livelli",
+      "text": "Ogni livello richiede tutti quelli precedenti."
+    },
+    "reading": {
+      "title": "Lettura di {domain}…",
+      "text": "La pagina iniziale e fino ad altre tre. Può richiedere fino a 30 secondi."
+    },
+    "checked": "Controllato nelle ultime 24 ore",
+    "fixFirst": "Correggi prima questo",
+    "improve": "Vale la pena migliorare",
+    "more": "Altro da vedere in queste pagine: {count}",
+    "onPage": "In {page}",
+    "pages": "Pagine lette: {pages}",
+    "nothing": {
+      "title": "Niente da correggere",
+      "text": "Le pagine lette hanno superato tutti i controlli."
+    },
+    "textNone": {
+      "title": "La tua pagina iniziale è quasi vuota senza JavaScript",
+      "text": "La maggior parte dei bot AI non esegue JavaScript, quindi vede poco testo o nessuno.",
+      "fix": "Inserisci il testo principale nell'HTML della pagina: generalo sul server o prerenderizzalo per i bot."
+    },
+    "cta": {
+      "title": "Le risposte AI menzionano il tuo brand?",
+      "text": "Scopri dove ChatGPT, Gemini e Google AI citano te e dove citano altri.",
+      "button": "Monitora il mio brand"
+    },
+    "limit": {
+      "title": "Per ora hai raggiunto il limite",
+      "text": "Puoi controllare 5 siti all'ora. Riprova tra {minutes} min."
+    },
+    "daily": {
+      "title": "I controlli gratuiti di oggi sono finiti",
+      "text": "Riprova domani."
+    },
+    "busy": {
+      "title": "In questo momento si stanno leggendo altri siti",
+      "text": "Riprova tra un minuto."
+    },
+    "error": {
+      "title": "Qualcosa è andato storto",
+      "text": "Il controllo non è terminato. Riprova tra qualche minuto."
+    },
+    "moved": {
+      "title": "Questo indirizzo porta a un altro sito",
+      "text": "Invia i visitatori a {domain}. Controlla quello."
+    },
+    "unreadable": {
+      "title": "Non siamo riusciti a leggere questo sito",
+      "again": "Un sito viene letto una volta al giorno: potrai controllarlo di nuovo tra 24 ore.",
+      "turned_away": "Ha respinto il nostro lettore. Gli agenti AI potrebbero avere lo stesso problema. Verifica che il tuo firewall o CDN lasci entrare AnsvisorBot.",
+      "timeout": "Non ha risposto in tempo. Anche gli agenti AI potrebbero rinunciare.",
+      "robots": "Il suo robots.txt non lascia entrare il nostro lettore, AnsvisorBot. Anche gli assistenti AI potrebbero restare fuori.",
+      "not_a_page": "L'indirizzo non apre una pagina web che possiamo leggere.",
+      "error_page": "Il sito ha risposto con un errore al posto della pagina iniziale.",
+      "unreachable": "Il sito non ha risposto. Controlla che l'indirizzo sia scritto bene."
+    },
+    "summary": {
+      "0": "Gli agenti AI non possono raggiungere il tuo sito.",
+      "1": "Gli agenti AI possono raggiungere il tuo sito ma non trovarne facilmente le pagine.",
+      "2": "Gli agenti AI possono raggiungere e trovare il tuo sito ma non leggerne abbastanza.",
+      "3": "Gli agenti AI possono leggere il tuo sito ma non usarne facilmente moduli e pulsanti.",
+      "4": "Gli agenti AI possono usare il tuo sito ma non vedono tutto ciò che serve per acquistare.",
+      "5": "Gli agenti AI possono arrivare fino all'acquisto sul tuo sito.",
+      "all": "Gli agenti AI completano ogni livello che si applica al tuo sito."
+    }
   }
 }

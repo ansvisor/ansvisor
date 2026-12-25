@@ -135,6 +135,7 @@ import {
 } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { ArrowLeft, ArrowRight, Check, Info, Loader2, Plus, X } from 'lucide-react';
+import { checkedSite, forgetCheckedSite } from '@/lib/public-tools/checked-site';
 import { cn } from '@/lib/utils';
 import {
   BRAND_SETUP_LIMITS,
@@ -293,6 +294,19 @@ export default function OnboardingPage() {
 
     return () => clearInterval(interval);
   }, [loadingTopics, tSetup]);
+
+  // The site checked on the free agent readiness page before signing up
+  // (#3833), once the resume check has found no brand of theirs. It stays kept
+  // until the brand is made: Checkout, in between, loads this page anew.
+  useEffect(() => {
+    if (initialLoading) return;
+    if (createdBrand) {
+      forgetCheckedSite();
+      return;
+    }
+    const site = checkedSite();
+    if (site) setWebsite((typed) => typed || site);
+  }, [initialLoading, createdBrand]);
 
   // Step 4
   const [topicPrompts, setTopicPrompts] = useState<TopicPromptsData[]>([]);

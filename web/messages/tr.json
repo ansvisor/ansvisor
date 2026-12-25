@@ -30718,5 +30718,82 @@
         "fix": "Dosyanın yerinde durduğunu kontrol edip yeniden deneyin."
       }
     }
+  },
+  "readinessTool": {
+    "title": "Siteniz AI ajanlarına hazır mı?",
+    "metaDescription": "Alan adınızı yazın, AI ajanlarının sitenizde ne kadar ilerleyebildiğini ve ilk düzeltmeniz gereken üç şeyi görün. Ücretsiz, hesap gerekmez.",
+    "subtitle": "AI ajanlarının sitenizde ne kadar ilerleyebildiğini ve ilk düzeltmeniz gereken üç şeyi görün.",
+    "field": "Alan adınız",
+    "placeholder": "alanadiniz.com",
+    "check": "Kontrol et",
+    "note": "Ücretsiz, hesap gerekmez. Yalnızca herkese açık sayfalar okunur.",
+    "invalid": "Herkese açık bir web sitesi adresi girin, örneğin alanadiniz.com.",
+    "five": {
+      "title": "Beş seviye",
+      "text": "Her seviye için altındaki seviyelerin hepsi gerekir."
+    },
+    "reading": {
+      "title": "{domain} okunuyor…",
+      "text": "Ana sayfa ve en fazla üç sayfa daha. 30 saniyeye kadar sürebilir."
+    },
+    "checked": "Son 24 saat içinde kontrol edildi",
+    "fixFirst": "Önce bunları düzeltin",
+    "improve": "İyileştirmeye değer",
+    "more": "Bu sayfalarda bakılacak başka şeyler: {count}",
+    "onPage": "Sayfa: {page}",
+    "pages": "Okunan sayfalar: {pages}",
+    "nothing": {
+      "title": "Düzeltilecek bir şey yok",
+      "text": "Okunan sayfalar bütün kontrolleri geçti."
+    },
+    "textNone": {
+      "title": "Ana sayfanız JavaScript olmadan neredeyse boş",
+      "text": "Çoğu AI botu JavaScript çalıştırmaz, bu yüzden çok az metin görür ya da hiç görmez.",
+      "fix": "Ana metni sayfanın HTML'ine koyun: sunucuda oluşturun ya da botlar için önceden oluşturun."
+    },
+    "cta": {
+      "title": "AI yanıtları markanızdan bahsediyor mu?",
+      "text": "ChatGPT, Gemini ve Google AI'ın sizi nerede, başkalarını nerede andığını görün.",
+      "button": "Markamı takip et"
+    },
+    "limit": {
+      "title": "Şimdilik sınıra ulaştınız",
+      "text": "Saatte 5 site kontrol edebilirsiniz. {minutes} dk sonra yeniden deneyin."
+    },
+    "daily": {
+      "title": "Bugünün ücretsiz kontrolleri bitti",
+      "text": "Yarın yeniden deneyin."
+    },
+    "busy": {
+      "title": "Şu an başka siteler okunuyor",
+      "text": "Bir dakika sonra yeniden deneyin."
+    },
+    "error": {
+      "title": "Bir sorun oluştu",
+      "text": "Kontrol tamamlanamadı. Birkaç dakika sonra yeniden deneyin."
+    },
+    "moved": {
+      "title": "Bu adres başka bir siteye yönleniyor",
+      "text": "Ziyaretçileri {domain} adresine gönderiyor. Onun yerine o adresi kontrol edin."
+    },
+    "unreadable": {
+      "title": "Bu siteyi okuyamadık",
+      "again": "Bir site günde bir kez okunur, bu yüzden 24 saat sonra yeniden kontrol edebilirsiniz.",
+      "turned_away": "Site okuyucumuzu geri çevirdi. AI ajanları da aynı sorunu yaşayabilir. Güvenlik duvarınızın veya CDN'inizin AnsvisorBot'a izin verdiğini kontrol edin.",
+      "timeout": "Zamanında yanıt vermedi. AI ajanları da beklemekten vazgeçebilir.",
+      "robots": "robots.txt dosyası okuyucumuz AnsvisorBot'u içeri almıyor. AI asistanları da dışarıda kalıyor olabilir.",
+      "not_a_page": "Bu adres okuyabileceğimiz bir web sayfası açmıyor.",
+      "error_page": "Site, ana sayfası yerine bir hata döndürdü.",
+      "unreachable": "Site yanıt vermedi. Adreste yazım hatası olup olmadığını kontrol edin."
+    },
+    "summary": {
+      "0": "AI ajanları sitenize ulaşamıyor.",
+      "1": "AI ajanları sitenize ulaşabiliyor ama sayfalarını kolay bulamıyor.",
+      "2": "AI ajanları sitenize ulaşıp onu bulabiliyor ama yeterince okuyamıyor.",
+      "3": "AI ajanları sitenizi okuyabiliyor ama formları ve düğmeleri rahat kullanamıyor.",
+      "4": "AI ajanları sitenizi kullanabiliyor ama satın almak için gereken her şeyi göremiyor.",
+      "5": "AI ajanları sitenizde satın almaya kadar ilerleyebiliyor.",
+      "all": "AI ajanları sitenizde geçerli olan her seviyeyi tamamlıyor."
+    }
   }
 }
