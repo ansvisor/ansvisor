@@ -1,0 +1,88 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- whole page loads on purpose, see ToolPage */
+import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
+import { buttonVariants } from '@/components/ui/button-variants';
+import type { UiLocale } from '@/i18n/locales';
+import type { PublicToolSlug } from '@/lib/public-tools/tools';
+import { cn } from '@/lib/utils';
+import { ToolLanguageMenu } from './tool-language-menu';
+
+/** A card of a tool page, as the app's cards look. */
+export const TOOL_CARD = 'rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10';
+
+/**
+ * Every free public tool's page (/tools/<slug>): the top bar with its
+ * languages, the title, the tool, and a way to sign up. It reads no session.
+ *
+ * Its links out are plain ones on purpose: the next page loads whole, so the
+ * analytics that start there never follow a visitor back to the tool.
+ */
+export function ToolPage({
+  slug,
+  locale,
+  title,
+  subtitle,
+  note,
+  children,
+}: {
+  slug: PublicToolSlug;
+  locale: UiLocale;
+  title: string;
+  subtitle: string;
+  /** A line under the subtitle, such as what happens to what is typed. */
+  note?: ReactNode;
+  children: ReactNode;
+}) {
+  const t = useTranslations('publicTools');
+  const tDemo = useTranslations('publicDemo');
+  return (
+    <div className="min-h-dvh bg-background">
+      <header className="menu-surface border-b bg-sidebar">
+        <div className="mx-auto flex h-14 max-w-5xl items-center gap-1.5 px-4 sm:px-6">
+          <a href="https://ansvisor.com" className="me-auto shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element -- the app's own SVG */}
+            <img src="/logo_light_gold.svg" alt="Ansvisor" className="h-6 dark:hidden" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- the app's own SVG */}
+            <img src="/logo_dark_gold.svg" alt="Ansvisor" className="hidden h-6 dark:block" />
+          </a>
+          <ToolLanguageMenu slug={slug} locale={locale} />
+          <ThemeToggle />
+          <a
+            href="/sign-in"
+            className={buttonVariants({ variant: 'outline', className: 'max-sm:hidden' })}
+          >
+            {tDemo('signIn')}
+          </a>
+          <a href="/sign-up" className={buttonVariants()}>
+            {tDemo('startFree')}
+          </a>
+        </div>
+      </header>
+      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
+        <div className="space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+            {title}
+          </h1>
+          <p className="max-w-3xl text-muted-foreground">{subtitle}</p>
+          {note}
+        </div>
+        {children}
+        <section className={cn(TOOL_CARD, 'flex flex-wrap items-center gap-4 p-5')}>
+          <div className="min-w-60 flex-1">
+            <h2 className="font-semibold">{t('ctaTitle')}</h2>
+            <p className="text-sm text-muted-foreground">{t('ctaText')}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a href="/demo" className={buttonVariants({ variant: 'outline' })}>
+              {t('seeDemo')}
+            </a>
+            <a href="/sign-up" className={buttonVariants()}>
+              {tDemo('startFree')}
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

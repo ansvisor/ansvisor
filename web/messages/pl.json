@@ -30466,5 +30466,57 @@
       "completeAction": "Zarejestruj się, aby ukończyć swoje działania",
       "assignAction": "Zarejestruj się, aby przypisywać działania zespołowi"
     }
+  },
+  "publicTools": {
+    "ctaTitle": "Zobacz, jak odpowiedzi AI mówią o Twojej marce",
+    "ctaText": "Śledź odpowiedzi ChatGPT, Gemini i Google AI z Ansvisor.",
+    "seeDemo": "Zobacz demo"
+  },
+  "robotsTool": {
+    "title": "Generator robots.txt dla botów AI",
+    "metaDescription": "Wybierz, które boty AI mogą czytać Twoją witrynę, zachowaj pozostałe reguły i skopiuj gotowy robots.txt. Za darmo, bez konta, w przeglądarce.",
+    "subtitle": "Wybierz, które boty AI mogą czytać Twoją witrynę, i skopiuj gotowy plik. Bez zakładania konta.",
+    "private": "To, co wklejasz, zostaje w Twojej przeglądarce.",
+    "bots": {
+      "title": "Co robi każdy bot",
+      "bot": "Bot",
+      "company": "Firma",
+      "does": "Co robi",
+      "follows": "Przestrzega robots.txt?",
+      "followsAnswer": {
+        "yes": "Tak",
+        "notAlways": "Nie zawsze",
+        "usuallyNot": "Zwykle nie"
+      },
+      "what": {
+        "oai-searchbot": "Znajduje strony do odpowiedzi wyszukiwania w ChatGPT.",
+        "claude-searchbot": "Znajduje strony do odpowiedzi wyszukiwania w Claude.",
+        "perplexitybot": "Znajduje strony do pokazania i podlinkowania w odpowiedziach Perplexity.",
+        "duckassistbot": "Czyta strony na potrzeby odpowiedzi AI DuckDuckGo, które podają źródła.",
+        "mistralai-index": "Znajduje strony dla wyszukiwania w asystencie Mistral.",
+        "chatgpt-user": "Otwiera stronę, gdy wymaga tego pytanie w ChatGPT.",
+        "claude-user": "Otwiera stronę, gdy wymaga tego pytanie w Claude.",
+        "perplexity-user": "Otwiera stronę, gdy wymaga tego pytanie w Perplexity.",
+        "mistralai-user": "Otwiera stronę, gdy wymaga tego pytanie w asystencie Mistral.",
+        "gptbot": "Zbiera strony do trenowania modeli OpenAI.",
+        "claudebot": "Zbiera strony do trenowania modeli Anthropic.",
+        "google-extended": "To nie robot: mówi Google, czy Twoich stron można używać w Gemini. Nie zmienia nic w wyszukiwarce Google."
+      }
+    },
+    "know": {
+      "title": "Warto wiedzieć",
+      "place": {
+        "title": "Gdzie umieścić plik",
+        "text": "W katalogu głównym witryny: example.com/robots.txt. Każda subdomena potrzebuje własnego."
+      },
+      "firewall": {
+        "title": "Zapora ma własne reguły",
+        "text": "CDN lub zapora może odrzucić bota, nawet gdy robots.txt go wpuszcza."
+      },
+      "promise": {
+        "title": "Zgoda to nie gwarancja",
+        "text": "Wpuszczony bot może czytać Twoje strony. O tym, czy odpowiedź AI ich użyje, decyduje AI."
+      }
+    }
   }
 }

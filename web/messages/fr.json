@@ -30476,5 +30476,57 @@
       "completeAction": "Inscrivez-vous pour terminer vos actions",
       "assignAction": "Inscrivez-vous pour attribuer des actions à votre équipe"
     }
+  },
+  "publicTools": {
+    "ctaTitle": "Découvrez comment les réponses d’IA parlent de votre marque",
+    "ctaText": "Suivez les réponses de ChatGPT, Gemini et Google AI avec Ansvisor.",
+    "seeDemo": "Voir la démo"
+  },
+  "robotsTool": {
+    "title": "Générateur de robots.txt pour les bots d’IA",
+    "metaDescription": "Choisissez quels bots d’IA peuvent lire votre site, gardez vos autres règles et copiez le robots.txt prêt à l’emploi. Gratuit, sans compte, dans votre navigateur.",
+    "subtitle": "Choisissez quels bots d’IA peuvent lire votre site, puis copiez le fichier prêt à l’emploi. Aucun compte requis.",
+    "private": "Ce que vous collez reste dans votre navigateur.",
+    "bots": {
+      "title": "Ce que fait chaque bot",
+      "bot": "Bot",
+      "company": "Entreprise",
+      "does": "Ce qu’il fait",
+      "follows": "Respecte robots.txt ?",
+      "followsAnswer": {
+        "yes": "Oui",
+        "notAlways": "Pas toujours",
+        "usuallyNot": "En général, non"
+      },
+      "what": {
+        "oai-searchbot": "Trouve des pages pour les réponses de recherche de ChatGPT.",
+        "claude-searchbot": "Trouve des pages pour les réponses de recherche de Claude.",
+        "perplexitybot": "Trouve des pages à afficher et à lier dans les réponses de Perplexity.",
+        "duckassistbot": "Lit des pages pour les réponses d’IA de DuckDuckGo, qui nomment leurs sources.",
+        "mistralai-index": "Trouve des pages pour la recherche dans l’assistant de Mistral.",
+        "chatgpt-user": "Ouvre une page quand une question posée dans ChatGPT le demande.",
+        "claude-user": "Ouvre une page quand une question posée dans Claude le demande.",
+        "perplexity-user": "Ouvre une page quand une question posée dans Perplexity le demande.",
+        "mistralai-user": "Ouvre une page quand une question posée dans l’assistant de Mistral le demande.",
+        "gptbot": "Collecte des pages pour entraîner les modèles de OpenAI.",
+        "claudebot": "Collecte des pages pour entraîner les modèles de Anthropic.",
+        "google-extended": "Pas un robot d’exploration : indique à Google si vos pages peuvent servir à Gemini. Cela ne change rien à la recherche Google."
+      }
+    },
+    "know": {
+      "title": "Bon à savoir",
+      "place": {
+        "title": "Où placer le fichier",
+        "text": "À la racine de votre site : example.com/robots.txt. Chaque sous-domaine a besoin du sien."
+      },
+      "firewall": {
+        "title": "Votre pare-feu a ses propres règles",
+        "text": "Un CDN ou un pare-feu peut refuser un bot même si robots.txt l’autorise."
+      },
+      "promise": {
+        "title": "Autoriser n’est pas garantir",
+        "text": "Un bot autorisé peut lire vos pages. C’est l’IA qui décide de les utiliser ou non dans une réponse."
+      }
+    }
   }
 }

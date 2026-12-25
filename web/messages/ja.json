@@ -30465,5 +30465,57 @@
       "completeAction": "登録して、アクションを完了する",
       "assignAction": "登録して、チームにアクションを割り当てる"
     }
+  },
+  "publicTools": {
+    "ctaTitle": "AI の回答があなたのブランドをどう語っているかを確認",
+    "ctaText": "ChatGPT、Gemini、Google AI の回答を Ansvisor で追跡できます。",
+    "seeDemo": "デモを見る"
+  },
+  "robotsTool": {
+    "title": "AI ボット向け robots.txt 作成ツール",
+    "metaDescription": "サイトを読める AI ボットを選び、他のルールはそのままに、完成した robots.txt をコピーできます。無料、アカウント不要、ブラウザ内で動作します。",
+    "subtitle": "サイトを読める AI ボットを選び、完成したファイルをコピーできます。アカウントは不要です。",
+    "private": "貼り付けた内容はブラウザの外に送信されません。",
+    "bots": {
+      "title": "各ボットの役割",
+      "bot": "ボット",
+      "company": "会社",
+      "does": "役割",
+      "follows": "robots.txt に従うか",
+      "followsAnswer": {
+        "yes": "はい",
+        "notAlways": "従わない場合あり",
+        "usuallyNot": "通常は従わない"
+      },
+      "what": {
+        "oai-searchbot": "ChatGPT の検索回答に使うページを探します。",
+        "claude-searchbot": "Claude の検索回答に使うページを探します。",
+        "perplexitybot": "Perplexity の回答に表示し、リンクするページを探します。",
+        "duckassistbot": "出典を示す DuckDuckGo の AI 回答のためにページを読みます。",
+        "mistralai-index": "Mistral のアシスタントの検索に使うページを探します。",
+        "chatgpt-user": "ChatGPT での質問に必要なとき、ページを開きます。",
+        "claude-user": "Claude での質問に必要なとき、ページを開きます。",
+        "perplexity-user": "Perplexity での質問に必要なとき、ページを開きます。",
+        "mistralai-user": "Mistral のアシスタントでの質問に必要なとき、ページを開きます。",
+        "gptbot": "OpenAI のモデルを学習させるためにページを集めます。",
+        "claudebot": "Anthropic のモデルを学習させるためにページを集めます。",
+        "google-extended": "クローラーではありません。ページを Gemini に使ってよいかを Google に伝えます。Google 検索には影響しません。"
+      }
+    },
+    "know": {
+      "title": "知っておきたいこと",
+      "place": {
+        "title": "ファイルの置き場所",
+        "text": "サイトのルートに置きます：example.com/robots.txt。サブドメインごとに必要です。"
+      },
+      "firewall": {
+        "title": "ファイアウォールには独自のルールがあります",
+        "text": "robots.txt で許可していても、CDN やファイアウォールがボットを拒否することがあります。"
+      },
+      "promise": {
+        "title": "許可は保証ではありません",
+        "text": "許可したボットはページを読めます。AI の回答に使われるかどうかは AI しだいです。"
+      }
+    }
   }
 }

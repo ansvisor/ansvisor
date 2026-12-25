@@ -30476,5 +30476,57 @@
       "completeAction": "Registrieren Sie sich, um Ihre Aktionen abzuschließen",
       "assignAction": "Registrieren Sie sich, um Ihrem Team Aktionen zuzuweisen"
     }
+  },
+  "publicTools": {
+    "ctaTitle": "Sehen Sie, wie KI-Antworten über Ihre Marke sprechen",
+    "ctaText": "Verfolgen Sie Antworten von ChatGPT, Gemini und Google AI mit Ansvisor.",
+    "seeDemo": "Demo ansehen"
+  },
+  "robotsTool": {
+    "title": "robots.txt-Generator für KI-Bots",
+    "metaDescription": "Wählen Sie, welche KI-Bots Ihre Website lesen dürfen, behalten Sie Ihre übrigen Regeln und kopieren Sie die fertige robots.txt. Kostenlos, ohne Konto, direkt im Browser.",
+    "subtitle": "Wählen Sie, welche KI-Bots Ihre Website lesen dürfen, und kopieren Sie die fertige Datei. Kein Konto nötig.",
+    "private": "Was Sie einfügen, bleibt in Ihrem Browser.",
+    "bots": {
+      "title": "Was jeder Bot macht",
+      "bot": "Bot",
+      "company": "Unternehmen",
+      "does": "Was er macht",
+      "follows": "Befolgt robots.txt?",
+      "followsAnswer": {
+        "yes": "Ja",
+        "notAlways": "Nicht immer",
+        "usuallyNot": "Meist nicht"
+      },
+      "what": {
+        "oai-searchbot": "Findet Seiten für die Suchantworten von ChatGPT.",
+        "claude-searchbot": "Findet Seiten für die Suchantworten von Claude.",
+        "perplexitybot": "Findet Seiten, die in den Antworten von Perplexity gezeigt und verlinkt werden.",
+        "duckassistbot": "Liest Seiten für die KI-Antworten von DuckDuckGo, die ihre Quellen nennen.",
+        "mistralai-index": "Findet Seiten für die Suche im Assistenten von Mistral.",
+        "chatgpt-user": "Öffnet eine Seite, wenn eine Frage in ChatGPT sie braucht.",
+        "claude-user": "Öffnet eine Seite, wenn eine Frage in Claude sie braucht.",
+        "perplexity-user": "Öffnet eine Seite, wenn eine Frage in Perplexity sie braucht.",
+        "mistralai-user": "Öffnet eine Seite, wenn eine Frage im Assistenten von Mistral sie braucht.",
+        "gptbot": "Sammelt Seiten, um die Modelle von OpenAI zu trainieren.",
+        "claudebot": "Sammelt Seiten, um die Modelle von Anthropic zu trainieren.",
+        "google-extended": "Kein Crawler: sagt Google, ob Ihre Seiten für Gemini verwendet werden dürfen. An der Google-Suche ändert es nichts."
+      }
+    },
+    "know": {
+      "title": "Gut zu wissen",
+      "place": {
+        "title": "Wohin die Datei gehört",
+        "text": "Ganz oben auf Ihre Website: example.com/robots.txt. Jede Subdomain braucht eine eigene."
+      },
+      "firewall": {
+        "title": "Ihre Firewall hat eigene Regeln",
+        "text": "Ein CDN oder eine Firewall kann einen Bot abweisen, auch wenn robots.txt ihn zulässt."
+      },
+      "promise": {
+        "title": "Erlaubt ist kein Versprechen",
+        "text": "Ein zugelassener Bot darf Ihre Seiten lesen. Ob eine KI-Antwort sie verwendet, entscheidet die KI."
+      }
+    }
   }
 }

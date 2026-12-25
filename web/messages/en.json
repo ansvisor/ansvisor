@@ -30040,5 +30040,57 @@
       "completeAction": "Sign up to complete your actions",
       "assignAction": "Sign up to assign actions to your team"
     }
+  },
+  "publicTools": {
+    "ctaTitle": "See how AI answers talk about your brand",
+    "ctaText": "Track ChatGPT, Gemini and Google AI answers with Ansvisor.",
+    "seeDemo": "See the demo"
+  },
+  "robotsTool": {
+    "title": "robots.txt builder for AI bots",
+    "metaDescription": "Choose which AI bots may read your site, keep your other rules and copy the finished robots.txt. Free, no account needed, and it runs in your browser.",
+    "subtitle": "Choose which AI bots may read your site, then copy the finished file. No account needed.",
+    "private": "What you paste stays in your browser.",
+    "bots": {
+      "title": "What each bot does",
+      "bot": "Bot",
+      "company": "Company",
+      "does": "What it does",
+      "follows": "Follows robots.txt?",
+      "followsAnswer": {
+        "yes": "Yes",
+        "notAlways": "Not always",
+        "usuallyNot": "Usually not"
+      },
+      "what": {
+        "oai-searchbot": "Finds pages for ChatGPT's search answers.",
+        "claude-searchbot": "Finds pages for Claude's search answers.",
+        "perplexitybot": "Finds pages to show and link in Perplexity's answers.",
+        "duckassistbot": "Reads pages for DuckDuckGo's AI answers, which name their sources.",
+        "mistralai-index": "Finds pages for search in Mistral's assistant.",
+        "chatgpt-user": "Opens a page when a question in ChatGPT needs it.",
+        "claude-user": "Opens a page when a question in Claude needs it.",
+        "perplexity-user": "Opens a page when a question in Perplexity needs it.",
+        "mistralai-user": "Opens a page when a question in Mistral's assistant needs it.",
+        "gptbot": "Collects pages to train OpenAI's models.",
+        "claudebot": "Collects pages to train Anthropic's models.",
+        "google-extended": "Not a crawler: tells Google whether your pages may be used for Gemini. It doesn't change Google Search."
+      }
+    },
+    "know": {
+      "title": "Good to know",
+      "place": {
+        "title": "Where the file goes",
+        "text": "At the top of your site: example.com/robots.txt. Each subdomain needs its own."
+      },
+      "firewall": {
+        "title": "Your firewall has its own rules",
+        "text": "A CDN or firewall can turn a bot away even when robots.txt lets it in."
+      },
+      "promise": {
+        "title": "Allowed is not promised",
+        "text": "Letting a bot in means it may read your pages. Whether an AI answer uses them is up to the AI."
+      }
+    }
   }
 }

@@ -30472,5 +30472,57 @@
       "completeAction": "Registreer u om uw acties af te ronden",
       "assignAction": "Registreer u om acties aan uw team toe te wijzen"
     }
+  },
+  "publicTools": {
+    "ctaTitle": "Zie hoe AI-antwoorden over je merk praten",
+    "ctaText": "Volg antwoorden van ChatGPT, Gemini en Google AI met Ansvisor.",
+    "seeDemo": "Demo bekijken"
+  },
+  "robotsTool": {
+    "title": "robots.txt-generator voor AI-bots",
+    "metaDescription": "Kies welke AI-bots je site mogen lezen, behoud je andere regels en kopieer de kant-en-klare robots.txt. Gratis, zonder account, in je browser.",
+    "subtitle": "Kies welke AI-bots je site mogen lezen en kopieer het kant-en-klare bestand. Geen account nodig.",
+    "private": "Wat je plakt, blijft in je browser.",
+    "bots": {
+      "title": "Wat elke bot doet",
+      "bot": "Bot",
+      "company": "Bedrijf",
+      "does": "Wat hij doet",
+      "follows": "Volgt robots.txt?",
+      "followsAnswer": {
+        "yes": "Ja",
+        "notAlways": "Niet altijd",
+        "usuallyNot": "Meestal niet"
+      },
+      "what": {
+        "oai-searchbot": "Vindt pagina's voor de zoekantwoorden van ChatGPT.",
+        "claude-searchbot": "Vindt pagina's voor de zoekantwoorden van Claude.",
+        "perplexitybot": "Vindt pagina's om in de antwoorden van Perplexity te tonen en te linken.",
+        "duckassistbot": "Leest pagina's voor de AI-antwoorden van DuckDuckGo, die hun bronnen noemen.",
+        "mistralai-index": "Vindt pagina's voor zoeken in de assistent van Mistral.",
+        "chatgpt-user": "Opent een pagina wanneer een vraag in ChatGPT die nodig heeft.",
+        "claude-user": "Opent een pagina wanneer een vraag in Claude die nodig heeft.",
+        "perplexity-user": "Opent een pagina wanneer een vraag in Perplexity die nodig heeft.",
+        "mistralai-user": "Opent een pagina wanneer een vraag in de assistent van Mistral die nodig heeft.",
+        "gptbot": "Verzamelt pagina's om de modellen van OpenAI te trainen.",
+        "claudebot": "Verzamelt pagina's om de modellen van Anthropic te trainen.",
+        "google-extended": "Geen crawler: vertelt Google of je pagina's voor Gemini gebruikt mogen worden. Aan Google Zoeken verandert het niets."
+      }
+    },
+    "know": {
+      "title": "Goed om te weten",
+      "place": {
+        "title": "Waar het bestand komt",
+        "text": "In de hoofdmap van je site: example.com/robots.txt. Elk subdomein heeft een eigen bestand nodig."
+      },
+      "firewall": {
+        "title": "Je firewall heeft eigen regels",
+        "text": "Een CDN of firewall kan een bot weigeren, ook als robots.txt hem toelaat."
+      },
+      "promise": {
+        "title": "Toestaan is geen garantie",
+        "text": "Een toegelaten bot mag je pagina's lezen. Of een AI-antwoord ze gebruikt, bepaalt de AI."
+      }
+    }
   }
 }

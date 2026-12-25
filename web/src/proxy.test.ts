@@ -8,7 +8,14 @@ import { NextRequest, NextResponse } from 'next/server';
  */
 
 // The locale routing isn't what's tested here (and its ESM build doesn't load in Vitest).
-vi.mock('next-intl/middleware', () => ({ default: () => () => NextResponse.next() }));
+// It keeps the request it is given, for the headers the page would read.
+const seen = vi.hoisted(() => ({ headers: null as Headers | null }));
+vi.mock('next-intl/middleware', () => ({
+  default: () => (request: NextRequest) => {
+    seen.headers = new Headers(request.headers);
+    return NextResponse.next();
+  },
+}));
 const session = vi.hoisted(() => ({
   user: null as { id: string; factors?: { factor_type: string; status: string }[] } | null,
   aal: 'aal1',
@@ -73,6 +80,35 @@ describe('the public demo (#3839)', () => {
       '/dashboard/action-center',
       '/en/dashboard/settings',
     ]) {
+      const res = await proxy(new NextRequest(`https://app.example.com${path}`));
+      expect(res.status, path).toBe(307);
+      expect(new URL(res.headers.get('location')!).pathname, path).toBe('/sign-in');
+    }
+  });
+});
+
+describe('the free public tools (#3838)', () => {
+  const header = 'x-ansvisor-tool-locale';
+
+  it('open for a signed-out visitor, in the language of the address', async () => {
+    for (const [path, locale] of [
+      ['/tools/robots-txt-builder', 'en'],
+      ['/tools/robots-txt-builder/tr', 'tr'],
+      ['/en/tools/robots-txt-builder/pt-br', 'pt-BR'],
+    ]) {
+      const res = await proxy(
+        new NextRequest(`https://app.example.com${path}`, { headers: { [header]: 'de' } }),
+      );
+      expect(res.status, path).toBe(200);
+      expect(res.headers.get('location'), path).toBeNull();
+      expect(seen.headers?.get(header), path).toBe(locale);
+    }
+  });
+
+  it('change no other page: its language is not the address’s, and the dashboard asks for sign-in', async () => {
+    await proxy(new NextRequest('https://app.example.com/demo', { headers: { [header]: 'de' } }));
+    expect(seen.headers?.get(header)).toBeNull();
+    for (const path of ['/dashboard', '/dashboard/tools/robots-txt-builder', '/en/dashboard']) {
       const res = await proxy(new NextRequest(`https://app.example.com${path}`));
       expect(res.status, path).toBe(307);
       expect(new URL(res.headers.get('location')!).pathname, path).toBe('/sign-in');

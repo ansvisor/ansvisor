@@ -30472,5 +30472,57 @@
       "completeAction": "Registrati per completare le tue azioni",
       "assignAction": "Registrati per assegnare azioni al tuo team"
     }
+  },
+  "publicTools": {
+    "ctaTitle": "Scopri come le risposte dell’IA parlano del tuo brand",
+    "ctaText": "Monitora le risposte di ChatGPT, Gemini e Google AI con Ansvisor.",
+    "seeDemo": "Guarda la demo"
+  },
+  "robotsTool": {
+    "title": "Generatore di robots.txt per i bot di IA",
+    "metaDescription": "Scegli quali bot di IA possono leggere il tuo sito, mantieni le altre regole e copia il robots.txt pronto. Gratis, senza account, nel tuo browser.",
+    "subtitle": "Scegli quali bot di IA possono leggere il tuo sito e copia il file pronto. Nessun account richiesto.",
+    "private": "Quello che incolli resta nel tuo browser.",
+    "bots": {
+      "title": "Cosa fa ogni bot",
+      "bot": "Bot",
+      "company": "Azienda",
+      "does": "Cosa fa",
+      "follows": "Rispetta robots.txt?",
+      "followsAnswer": {
+        "yes": "Sì",
+        "notAlways": "Non sempre",
+        "usuallyNot": "Di solito no"
+      },
+      "what": {
+        "oai-searchbot": "Trova pagine per le risposte di ricerca di ChatGPT.",
+        "claude-searchbot": "Trova pagine per le risposte di ricerca di Claude.",
+        "perplexitybot": "Trova pagine da mostrare e linkare nelle risposte di Perplexity.",
+        "duckassistbot": "Legge pagine per le risposte dell’IA di DuckDuckGo, che citano le fonti.",
+        "mistralai-index": "Trova pagine per la ricerca nell’assistente di Mistral.",
+        "chatgpt-user": "Apre una pagina quando una domanda in ChatGPT la richiede.",
+        "claude-user": "Apre una pagina quando una domanda in Claude la richiede.",
+        "perplexity-user": "Apre una pagina quando una domanda in Perplexity la richiede.",
+        "mistralai-user": "Apre una pagina quando una domanda nell’assistente di Mistral la richiede.",
+        "gptbot": "Raccoglie pagine per addestrare i modelli di OpenAI.",
+        "claudebot": "Raccoglie pagine per addestrare i modelli di Anthropic.",
+        "google-extended": "Non è un crawler: dice a Google se le tue pagine possono essere usate per Gemini. Non cambia nulla nella Ricerca Google."
+      }
+    },
+    "know": {
+      "title": "Buono a sapersi",
+      "place": {
+        "title": "Dove va il file",
+        "text": "Nella radice del sito: example.com/robots.txt. Ogni sottodominio ha bisogno del suo."
+      },
+      "firewall": {
+        "title": "Il firewall ha regole proprie",
+        "text": "Una CDN o un firewall può respingere un bot anche se robots.txt lo consente."
+      },
+      "promise": {
+        "title": "Consentire non è garantire",
+        "text": "Un bot consentito può leggere le tue pagine. Se una risposta dell’IA le usa, lo decide l’IA."
+      }
+    }
   }
 }
