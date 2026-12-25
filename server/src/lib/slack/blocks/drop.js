@@ -24,7 +24,8 @@ const WORDS = {
 };
 
 const pct = (value) => `${Math.round(value * 10) / 10}%`;
-const pts = (value) => `${Math.round(Math.abs(value) * 10) / 10} pts`;
+/** A plain number, never "pts" (#3815). */
+const plain = (value) => `${Math.round(Math.abs(value) * 10) / 10}`;
 const day = (iso) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
     month: 'short',
@@ -40,7 +41,7 @@ const range = ({ from, to }) => `${day(from)}–${day(to)}`;
  */
 export function dropMessage({ brandName, drop, periods, appUrl, askChat, nextAfter }) {
   const words = WORDS[drop.metric];
-  const text = `${mrkdwn(brandName)}’s ${words.name} fell more than usual: ${pct(drop.from)} → ${pct(drop.to)} (−${pts(drop.delta)}), the last 7 days against the 7 before`;
+  const text = `${mrkdwn(brandName)}’s ${words.name} fell more than usual: ${pct(drop.from)} → ${pct(drop.to)}, the last 7 days against the 7 before`;
   const links = [
     ...(askChat
       ? [
@@ -68,7 +69,7 @@ export function dropMessage({ brandName, drop, periods, appUrl, askChat, nextAft
         type: 'section',
         text: {
           type: 'mrkdwn',
-          text: `${words.title} went from *${pct(drop.from)}* to *${pct(drop.to)}* ${words.of} (−${pts(drop.delta)}), the last 7 days against the 7 before. Normal swing for these prompts is about ±${pts(2 * drop.se)}, so this is beyond it.`,
+          text: `${words.title} went from *${pct(drop.from)}* to *${pct(drop.to)}* ${words.of}, the last 7 days against the 7 before. Normal swing for these prompts is about ±${plain(2 * drop.se)}, so this is beyond it.`,
         },
       },
       {

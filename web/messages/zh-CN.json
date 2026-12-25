@@ -5411,14 +5411,13 @@
     },
     "metricOn": "{engine} {metric}",
     "units": {
-      "pts": "分",
       "positions": "位"
     },
     "change": "{delta} · {days, plural, other {# 天}}",
     "withinSwing": "处于正常波动范围内（在此样本量下为 ±{band}）",
     "notEnoughData": "数据不足",
     "explains": "导致 {delta} 的原因",
-    "about": "约 {points} {unit}",
+    "about": "约 {points}",
     "offset": "部分抵消了该变动",
     "nowCite": "{count, plural, other {# 个 Prompt 现已引用}} {page}",
     "kinds": {
@@ -7597,7 +7596,7 @@
         "whatsNew": "新功能"
       },
       "byFocus": {
-        "rivalRose": "本周 <link>{rival}</link> 的提及率上升了 {points, number} 个百分点。",
+        "rivalRose": "本周 <link>{rival}</link> 在 {now, number}% 的 AI 回答中被提及，高于此前的 {before, number}%。",
         "startTitle": "从提问开始",
         "newForYou": {
           "title": "为您推荐的新功能",
@@ -9419,7 +9418,7 @@
         "unitLabel": "单位",
         "unit": {
           "percent": "%",
-          "absolute": "点"
+          "absolute": "得分"
         },
         "periodLabel": "周期",
         "period": {

@@ -2232,7 +2232,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -2400,7 +2400,7 @@
         },
         {
           "heading": "What explains the change",
-          "text": "Under the answer, a card shows the same numbers. Click the two values for the periods, the tracking runs compared and the normal swing. Each cause shows its share of the change, or its points when it partly offset it. Open a cause to see its prompts, the page cited before and the one cited now, and the day. **Answer** opens that tracked answer, with your brand marked and the pages it cited. Each cause says how sure Chat is: **High** when 10 or more prompts show it, **Medium** for 3 to 9, **Low** for fewer. When some prompts had more answers than the explanation compares, the card says causes come only from prompts whose answers were all compared. What the causes don't cover shows as **Shifts across AI answers**."
+          "text": "Under the answer, a card shows the same numbers. Click the two values for the periods, the tracking runs compared and the normal swing. Each cause shows its share of the change, or how much it took off, such as **about 3.7**, when it partly offset it. Open a cause to see its prompts, the page cited before and the one cited now, and the day. **Answer** opens that tracked answer, with your brand marked and the pages it cited. Each cause says how sure Chat is: **High** when 10 or more prompts show it, **Medium** for 3 to 9, **Low** for fewer. When some prompts had more answers than the explanation compares, the card says causes come only from prompts whose answers were all compared. What the causes don't cover shows as **Shifts across AI answers**."
         },
         {
           "heading": "Close a task from what Chat made",
@@ -2788,7 +2788,7 @@
         "simpler chat home"
       ],
       "plan": "all",
-      "updated": "2026-11-15",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -2808,7 +2808,7 @@
         },
         {
           "heading": "The competitor line",
-          "text": "On the Default view, or with **Competitors** picked, the line under the greeting can say when a competitor's mention rate rose this week. It speaks of your primary rivals, the competitors typed **Direct competitor**, or of any competitor while none is typed so. Click the name to see the numbers on **Competitors**."
+          "text": "On the Default view, or with **Competitors** picked, the line under the greeting can say when a competitor's mention rate rose this week, with both numbers: **named in 22% of AI answers this week, up from 18%**. It speaks of your primary rivals, the competitors typed **Direct competitor**, or of any competitor while none is typed so. Click the name to see the numbers on **Competitors**."
         },
         {
           "heading": "Change it later",
@@ -2840,7 +2840,7 @@
         "follow up on a fix"
       ],
       "plan": "all",
-      "updated": "2026-11-02",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -2852,7 +2852,7 @@
         },
         {
           "heading": "What a check reads",
-          "text": "A check reads your scheduled tracking data only, so it costs nothing extra. On its day it reads the first tracking run on or after that day and compares it with the two weeks before you set it. For a change that went live, it uses the change's own impact measurement instead.\n\nThe result is one of **Improved**, **No meaningful change**, **Declined** or **Not measurable**. A change of under 3 points is **No meaningful change**. If the tracking data isn't in yet, the check waits up to 3 days."
+          "text": "A check reads your scheduled tracking data only, so it costs nothing extra. On its day it reads the first tracking run on or after that day and compares it with the two weeks before you set it. For a change that went live, it uses the change's own impact measurement instead.\n\nThe result is one of **Improved**, **No meaningful change**, **Declined** or **Not measurable**. The result shows both numbers, such as **Visibility 32% → 41%**. A change of under 3 is **No meaningful change**. If the tracking data isn't in yet, the check waits up to 3 days."
         },
         {
           "heading": "Where the result goes",
@@ -6708,7 +6708,7 @@
         "stop the emails"
       ],
       "plan": "all",
-      "updated": "2026-12-21",
+      "updated": "2026-12-25",
       "sections": [
         {
           "heading": null,
@@ -6732,15 +6732,15 @@
         },
         {
           "heading": "What's in a pulse",
-          "text": "The KPIs are the **Visibility score** (out of 100, not a percentage), the **7-day average** score with its change in points from the 7 days before, **Mentions** and **Citations**, **Positive sentiment**, and **Prompts with a mention**, such as \"135 of 227\": 227 is the number of prompts with answers in the period. For Daily and Only when notable, the period is the latest completed tracking run, at most 24 hours, compared with the run before it. For Weekly, it is the last 7 days compared with the 7 days before. Lines that cover another period name it. The email subject carries the visibility score and the 7-day average; on Weekly, it says Weekly Pulse."
+          "text": "The KPIs are the **Visibility score** (out of 100, not a percentage), the **7-day average** score with where it came from, such as **up from 41.8 the 7 days before** (a change under 1 reads **about the same**), **Mentions** and **Citations**, **Positive sentiment**, and **Prompts with a mention**, such as \"135 of 227\": 227 is the number of prompts with answers in the period. For Daily and Only when notable, the period is the latest completed tracking run, at most 24 hours, compared with the run before it. For Weekly, it is the last 7 days compared with the 7 days before. Lines that cover another period name it. The email subject carries the visibility score and the 7-day average; on Weekly, it says Weekly Pulse."
         },
         {
           "heading": "Highlights",
-          "text": "- **First citation**: a URL from a prompt's Target URLs list was cited by an AI engine for the first time. Up to 5 are listed.\n- **Prompt gain**: a prompt's visibility score rose by 5 points or more in the last 7 days versus the 7 days before. The top 3 are listed.\n- **Competitor overtaken**: in the 7 days before, a competitor's score was at or above yours; in the last 7 days yours is higher.\n- **New engine**: your brand was mentioned or cited on an AI platform for the first time ever."
+          "text": "- **First citation**: a URL from a prompt's Target URLs list was cited by an AI engine for the first time. Up to 5 are listed.\n- **Prompt gain**: a prompt's visibility score rose by 5 or more in the last 7 days versus the 7 days before. The top 3 are listed.\n- **Competitor overtaken**: in the 7 days before, a competitor's score was at or above yours; in the last 7 days yours is higher.\n- **New engine**: your brand was mentioned or cited on an AI platform for the first time ever."
         },
         {
           "heading": "Warnings",
-          "text": "- **Sharp drop**: your visibility score fell week over week by at least 3 points and at least 30% of last week's score, for brands with 10 or more tracked prompts.\n- **Competitor surge**: a competitor's score rose by 15 points or more week over week.\n- **Competitor crossed**: a competitor at or below your score last week is above it this week.\n- **Lost citations**: a prompt whose keywords have Google searches was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.\n\nA smaller fall shows as **Visibility slipping**, in the email and the webhook alike."
+          "text": "- **Sharp drop**: your visibility score fell week over week by at least 3 and at least 30% of last week's score, for brands with 10 or more tracked prompts.\n- **Competitor surge**: a competitor's score rose by 15 or more week over week.\n- **Competitor crossed**: a competitor at or below your score last week is above it this week.\n- **Lost citations**: a prompt whose keywords have Google searches was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.\n\nA smaller fall shows as **Visibility slipping**, in the email and the webhook alike."
         },
         {
           "heading": "Rivals this week, on Weekly",

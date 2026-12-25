@@ -5463,14 +5463,13 @@
     },
     "metricOn": "{engine} {metric}",
     "units": {
-      "pts": "pt.",
       "positions": "posities"
     },
     "change": "{delta} · {days, plural, one {# dag} other {# dagen}}",
     "withinSwing": "Binnen normale schommeling (±{band} bij deze steekproefgrootte)",
     "notEnoughData": "Niet genoeg gegevens",
     "explains": "Wat verklaart de {delta}",
-    "about": "ongeveer {points} {unit}",
+    "about": "ongeveer {points}",
     "offset": "de verandering deels gecompenseerd",
     "nowCite": "{count, plural, one {# prompt citeert nu} other {# prompts citeren nu}} {page}",
     "kinds": {
@@ -7649,7 +7648,7 @@
         "whatsNew": "Wat is er nieuw"
       },
       "byFocus": {
-        "rivalRose": "Het vermeldingspercentage van <link>{rival}</link> is deze week met {points, number} punten gestegen.",
+        "rivalRose": "<link>{rival}</link> wordt deze week genoemd in {now, number}% van de AI-antwoorden, gestegen van {before, number}%.",
         "startTitle": "Begin met een vraag",
         "newForYou": {
           "title": "Nieuw voor u",
@@ -9471,7 +9470,7 @@
         "unitLabel": "Eenheid",
         "unit": {
           "percent": "%",
-          "absolute": "ptn"
+          "absolute": "score"
         },
         "periodLabel": "Periode",
         "period": {

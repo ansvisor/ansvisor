@@ -300,8 +300,8 @@ describe('the summary', () => {
       'Visibility',
       'AI visits',
     ]);
-    expect(html).toContain('▲ +6');
-    expect(html).toContain('▼ −2');
+    expect(html).toContain('▲ up from 35');
+    expect(html).toContain('▼ down from 29');
     expect(html).toContain('▲ +18%');
     expect(html).toContain('Next: 2 actions due or late · 1 draft waits for you');
     expect(html).toContain('href="https://app.ansvisor.test/dashboard/action-center/actions"');
@@ -341,7 +341,7 @@ describe('the summary', () => {
     expect(
       renderWeeklySummary({ range, brands: [{ brand: 'Acme', visibility: pulse() }] }, 'en')
         .subject,
-    ).toBe("Your week in Ansvisor: Acme's visibility rose 6 points");
+    ).toBe("Your week in Ansvisor: Acme's visibility rose to 41/100, up from 35");
     const quiet = renderWeeklySummary(
       { range, brands: [{ brand: 'Acme', week: { completed: 2, open: 5, next: [] } }] },
       'en',
@@ -450,10 +450,10 @@ describe('the summary', () => {
     );
     expect(html).toContain('Sharp changes this week, each held over several days:');
     expect(html).toContain(
-      'Gemini: your Visibility score fell 11.4 pts, 41.2 → 29.8 (last 3 days, 1,240 answers).',
+      'Gemini: your Visibility score 29.8/100, down from 41.2 (last 3 days, 1,240 answers).',
     );
     expect(html).toContain(
-      "Google AI Mode: Peec AI's share of voice rose 12.1 pts, 18% → 30.1% (last 7 days, 2,870 answers).",
+      "Google AI Mode: Peec AI's share of voice 30.1%, up from 18% (last 7 days, 2,870 answers).",
     );
     expect(html).toMatch(
       /And 2 more changes on Brand Visibility\. · <a href="https:\/\/app\.ansvisor\.test\/dashboard\/insights[^"]*"[^>]*>See the changes<\/a>/,
@@ -521,7 +521,7 @@ describe('the summary', () => {
       'en',
     );
     expect(html).toContain(
-      'Proven this week: “Pricing guide &lt;v2&gt;” raised visibility by 6.2 points against untouched prompts. (90% range +3.1 to +9) 2 more changes were proven too.',
+      'Proven this week: “Pricing guide &lt;v2&gt;” raised visibility 6.2 more than on untouched prompts. (90% range +3.1 to +9) 2 more changes were proven too.',
     );
     expect(html).toContain('dashboard/action-center/actions?action=a9');
     expect(html).toContain('See the proof');
@@ -539,7 +539,7 @@ describe('the summary', () => {
       'tr',
     );
     expect(one).toContain(
-      "Bu hafta kanıtlandı: “Pricing guide &lt;v2&gt;” atıfları dokunulmamış Prompt'lara göre 6,2 puan artırdı.",
+      "Bu hafta kanıtlandı: “Pricing guide &lt;v2&gt;” atıfları dokunulmamış Prompt'lara göre 6,2 daha fazla artırdı.",
     );
     expect(one).not.toContain('%90 aralık');
     expect(one).not.toContain('daha kanıtlandı');
@@ -747,7 +747,7 @@ describe('sending the summaries', () => {
     expect(await sendWeeklySummaries(MONDAY)).toBe(1);
     const [[mail]] = sendEmail.mock.calls;
     expect(mail.to).toEqual(['ana@acme.test']);
-    expect(mail.html).toContain('Proven this week: “Pricing FAQ” raised visibility by 4 points');
+    expect(mail.html).toContain('Proven this week: “Pricing FAQ” raised visibility 4 more');
     // Read for Acme only (nobody gets Beta's week), Monday to Monday.
     expect(proven.asked).toEqual([['b1', '2026-11-16T07:00:00.000Z', '2026-11-23T07:00:00.000Z']]);
   });

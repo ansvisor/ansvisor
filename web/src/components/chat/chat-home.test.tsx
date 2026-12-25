@@ -7,6 +7,7 @@ import type { FocusArea } from '@/lib/chat/focus';
 import type { ChatListItem } from '@/lib/chat/conversations';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
 import type { SinceYouLeft } from '@/lib/chat/since';
+import type { RivalMove } from '@/lib/chat/focus-home';
 
 /**
  * Chat Home and the Inbox (CHAT-01 items 10–12; mockup #s-home, #s-inbox):
@@ -649,7 +650,7 @@ describe('the Default view (00485)', () => {
     onShowMe: () => undefined,
     words: {
       fill: { rival: 'Kestrel CRM', topic: 'Integrations', market: null },
-      rivalMove: { name: 'Kestrel CRM', points: 4 },
+      rivalMove: { name: 'Kestrel CRM', points: 4, now: 22, before: 18 },
     },
   };
 
@@ -661,7 +662,7 @@ describe('the Default view (00485)', () => {
     expect(h1.parentElement?.className).toContain('mt-[20vh]');
     // Its line says how a rival moved, as Competitors' does.
     expect(host.querySelector('h1 + p')?.textContent).toBe(
-      'Kestrel CRM’s mention rate rose 4 points this week.',
+      'Kestrel CRM is named in 22% of AI answers this week, up from 18%.',
     );
     for (const hidden of ['Since you left', 'For you now', 'Agent Center runs', 'New for you']) {
       expect(host.textContent).not.toContain(hidden);
@@ -679,7 +680,7 @@ describe('the Default view (00485)', () => {
 });
 
 describe('Home by focus (CHAT-24 §4)', () => {
-  const words = (rivalMove: { name: string; points: number } | null = null) => ({
+  const words = (rivalMove: RivalMove | null = null) => ({
     fill: { rival: 'Kestrel CRM', topic: 'Integrations', market: null },
     rivalMove,
   });
@@ -782,10 +783,13 @@ describe('Home by focus (CHAT-24 §4)', () => {
 
   it('says a competitor’s rise under the greeting, after what needs the person', async () => {
     await render(
-      view({ focus: focus('pd', 'comp'), words: words({ name: 'Kestrel CRM', points: 4 }) }),
+      view({
+        focus: focus('pd', 'comp'),
+        words: words({ name: 'Kestrel CRM', points: 4, now: 22, before: 18 }),
+      }),
     );
     expect(host.querySelector('h1 + p')?.textContent).toBe(
-      'Kestrel CRM’s mention rate rose 4 points this week.',
+      'Kestrel CRM is named in 22% of AI answers this week, up from 18%.',
     );
     // The rival opens its numbers on Competitors (CH-06).
     const rival = host.querySelector<HTMLAnchorElement>('[data-action="home.openRival"]')!;
@@ -794,13 +798,18 @@ describe('Home by focus (CHAT-24 §4)', () => {
     await render(
       view({
         focus: focus('comp'),
-        words: words({ name: 'Kestrel CRM', points: 4 }),
+        words: words({ name: 'Kestrel CRM', points: 4, now: 22, before: 18 }),
         inbox: 1,
         needsYou: 1,
       }),
     );
     expect(host.querySelector('h1 + p')?.textContent).toContain('1 thing needs you');
-    await render(view({ focus: focus('comp'), words: words({ name: 'Kestrel CRM', points: 2 }) }));
+    await render(
+      view({
+        focus: focus('comp'),
+        words: words({ name: 'Kestrel CRM', points: 2, now: 20, before: 18 }),
+      }),
+    );
     expect(host.querySelector('h1 + p')?.textContent).toBe('All caught up.');
   });
 });

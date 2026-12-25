@@ -758,7 +758,7 @@ export function scorePriority(
       version: 1,
       change,
       subject,
-      // A topic gap's lead and rival ("A 23.4-pt gap with Northbound Roasters
+      // A topic gap's lead and rival ("Northbound Roasters scores 23.4 more
       // on 12 prompts"); only a topic gap sent from Visibility carries one.
       ...(byHand?.competitorGap ? { competitorGap: byHand.competitorGap } : {}),
       // Measured demand only: an unmeasured one is not called low.

@@ -121,12 +121,12 @@ describe('WhyCard', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('Google AI Overviews citation rate');
     expect(text).toContain('58 → 52');
-    expect(text).toContain('▼ 6 pts · 7 days');
-    expect(text).toContain('What explains the −6 pts');
+    expect(text).toContain('▼ 6 · 7 days');
+    expect(text).toContain('What explains the −6');
     expect(text).toContain('62%');
     expect(text).not.toContain('%%');
     expect(text).toContain('Lost citation · /blog/what-is-aeo');
-    expect(text).toContain('about 3.7 pts · 1 prompt now cites lumora.example/aeo-guide-2026');
+    expect(text).toContain('about 3.7 · 1 prompt now cites lumora.example/aeo-guide-2026');
     // An offset in points, never a share.
     expect(text).toContain('+0.8');
     expect(text).toContain('partly offset the change');
@@ -198,7 +198,7 @@ describe('WhyCard', () => {
       causes: why.causes.map((c) => ({ ...c, share: null })),
       remainder: { ...why.remainder, share: null },
     });
-    expect(container.textContent).toContain('Within normal swing (±1.5 pts at this sample size)');
+    expect(container.textContent).toContain('Within normal swing (±1.5 at this sample size)');
     expect(container.textContent).not.toContain('%');
   });
 

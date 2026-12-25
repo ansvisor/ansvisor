@@ -241,7 +241,7 @@ describe('runChangeAlerts', () => {
     expect(mail.sent).toHaveLength(1);
     expect(mail.sent[0].to).toEqual(['u1@example.com']);
     expect(mail.sent[0].subject).toBe('Brand: 1 sharp change in AI answers');
-    expect(mail.sent[0].html).toContain('negative sentiment rose 50 pts, 10% → 60%');
+    expect(mail.sent[0].html).toContain('negative sentiment 60%, up from 10%');
   });
 
   it('leaves notified_at empty when neither an e-mail nor a webhook went', async () => {

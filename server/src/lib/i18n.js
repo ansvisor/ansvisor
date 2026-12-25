@@ -148,10 +148,11 @@ function pluralBranches(body) {
 }
 
 /**
- * The ICU subset the server's messages use: `{name}`, and
+ * The ICU subset the server's messages use: `{name}`,
  * `{count, plural, one {# page} other {# pages}}` with `=N` and the
- * language's plural categories (Intl.PluralRules); `#` is the count. A
- * placeholder with no value stays as written.
+ * language's plural categories (Intl.PluralRules), where `#` is the count, and
+ * `{direction, select, up {…} other {…}}`, the branch named by the value or
+ * else `other`. A placeholder with no value stays as written.
  */
 export function formatMessage(text, values, code = DEFAULT_LOCALE) {
   let out = '';
@@ -164,7 +165,15 @@ export function formatMessage(text, values, code = DEFAULT_LOCALE) {
     out += text.slice(i, open);
     const inner = text.slice(open + 1, close);
     const plural = /^\s*(\w+)\s*,\s*plural\s*,([\s\S]*)$/.exec(inner);
-    if (plural) {
+    const select = /^\s*(\w+)\s*,\s*select\s*,([\s\S]*)$/.exec(inner);
+    if (select) {
+      const branches = pluralBranches(select[2]);
+      out += formatMessage(
+        branches[String(values[select[1]])] ?? branches.other ?? '',
+        values,
+        code,
+      );
+    } else if (plural) {
       const count = Number(values[plural[1]]);
       const branches = pluralBranches(plural[2]);
       let category = 'other';

@@ -92,9 +92,11 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
     why.engines.length === 1
       ? t('metricOn', { engine: platformName(why.engines[0]), metric: metric.toLowerCase() })
       : metric;
-  const unit = t(`units.${why.unit}`);
+  // A score change is a plain number (#3815): only positions carry a unit.
+  const unit = why.unit === 'pts' ? '' : t(`units.${why.unit}`);
+  const withUnit = (n: string) => (unit ? `${n} ${unit}` : n);
   const declined = why.direction === 'declined';
-  const delta = why.delta === null ? null : `${signed(why.delta)} ${unit}`;
+  const delta = why.delta === null ? null : withUnit(signed(why.delta));
   const days = daysOf(why.periodB);
 
   async function openAnswer(cause: number, row: number, prompt: string) {
@@ -145,8 +147,8 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
             >
               {declined ? '▼' : why.direction === 'improved' ? '▲' : ''}{' '}
               {days === null
-                ? `${one(why.delta!)} ${unit}`
-                : t('change', { delta: `${one(why.delta!)} ${unit}`, days })}
+                ? withUnit(one(why.delta!))
+                : t('change', { delta: withUnit(one(why.delta!)), days })}
             </span>
           )}
         </b>
@@ -155,7 +157,7 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
       {why.noise !== 'beyond_normal_swing' && (
         <p className="mb-2 text-[12.5px] text-muted-foreground">
           {why.noise === 'within_normal_swing'
-            ? t('withinSwing', { band: why.se === null ? '—' : `${one(2 * why.se)} ${unit}` })
+            ? t('withinSwing', { band: why.se === null ? '—' : withUnit(one(2 * why.se)) })
             : t('notEnoughData')}
         </p>
       )}
@@ -186,7 +188,7 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
                 {t(`kinds.${why.remainder.kind}`)}
               </b>
               <em className="block truncate text-xs text-muted-foreground not-italic">
-                {t('about', { points: one(why.remainder.points), unit })}
+                {t('about', { points: withUnit(one(why.remainder.points)) })}
               </em>
             </span>
           </div>
@@ -219,7 +221,7 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
                 <dt className="text-muted-foreground">{span(why.periodB, locale)}</dt>
                 <dd>{t('periodValue', { value: why.valueB ?? '—', runs: why.runs.b })}</dd>
                 <dt className="text-muted-foreground">{t('band')}</dt>
-                <dd>{why.se === null ? t('notEnoughData') : `±${one(2 * why.se)} ${unit}`}</dd>
+                <dd>{why.se === null ? t('notEnoughData') : `±${withUnit(one(2 * why.se))}`}</dd>
                 <dt className="text-muted-foreground">{t('sample')}</dt>
                 <dd>
                   {t('sampleValue', { stable: why.stableCells, excluded: why.excludedCells })}
@@ -321,7 +323,7 @@ function CauseRow({
   const now = cause.rows.find((row) => row.now)?.now;
   const citing = cause.rows.filter((row) => row.now === now).length;
   const sub = [
-    t('about', { points: one(cause.points), unit }),
+    t('about', { points: unit ? `${one(cause.points)} ${unit}` : one(cause.points) }),
     cause.offset ? t('offset') : null,
     now && (cause.kind === 'lost_citation_to_competitor' || cause.kind === 'lost_citation')
       ? t('nowCite', { count: citing, page: now })

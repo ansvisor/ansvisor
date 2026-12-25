@@ -5467,14 +5467,13 @@
     },
     "metricOn": "{engine} {metric}",
     "units": {
-      "pts": "Pkt.",
       "positions": "Positionen"
     },
     "change": "{delta} · {days, plural, one {# Tag} other {# Tage}}",
     "withinSwing": "Im normalen Schwankungsbereich (±{band} bei dieser Stichprobengröße)",
     "notEnoughData": "Nicht genügend Daten",
     "explains": "Was das {delta} erklärt",
-    "about": "etwa {points} {unit}",
+    "about": "etwa {points}",
     "offset": "hat die Änderung teilweise ausgeglichen",
     "nowCite": "{count, plural, one {# Prompt zitiert jetzt} other {# Prompts zitieren jetzt}} {page}",
     "kinds": {
@@ -7653,7 +7652,7 @@
         "whatsNew": "Was gibt es Neues"
       },
       "byFocus": {
-        "rivalRose": "Die Erwähnungsrate von <link>{rival}</link> ist diese Woche um {points, number} Punkte gestiegen.",
+        "rivalRose": "<link>{rival}</link> wird diese Woche in {now, number} % der KI-Antworten genannt, vorher {before, number} %.",
         "startTitle": "Mit einer Frage beginnen",
         "newForYou": {
           "title": "Neu für Sie",
@@ -9475,7 +9474,7 @@
         "unitLabel": "Einheit",
         "unit": {
           "percent": "%",
-          "absolute": "Pkt."
+          "absolute": "Wert"
         },
         "periodLabel": "Zeitraum",
         "period": {

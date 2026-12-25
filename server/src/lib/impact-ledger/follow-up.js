@@ -252,8 +252,6 @@ export async function evaluateFollowUp(db, job, now) {
 // ─── Its words ──────────────────────────────────────────────────────────────
 
 const METRIC_WORDS = { visibility: 'Visibility', citations: 'Citations' };
-const pts = (n) =>
-  `${n > 0 ? '+' : ''}${n.toLocaleString('en-US', { maximumFractionDigits: 1 })} pts`;
 const pct = (n) => `${n.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
 const dayWords = (day) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
@@ -262,12 +260,11 @@ const dayWords = (day) =>
     timeZone: 'UTC',
   });
 
-/** The result's line, for the Inbox: "Improved · Visibility 32% → 41% (+9 pts)". */
+/** The result's line, for the Inbox: "Improved · Visibility 32% → 41%" (both numbers, #3815). */
 export function resultLine(result) {
   const head = OUTCOME_WORDS[result.outcome] ?? OUTCOME_WORDS.not_measurable;
   if (result.before == null || result.after == null) return head;
-  const delta = result.delta ?? Math.round((result.after - result.before) * 10) / 10;
-  return `${head} · ${METRIC_WORDS[result.metric] ?? 'Visibility'} ${pct(result.before)} → ${pct(result.after)} (${pts(delta)})`;
+  return `${head} · ${METRIC_WORDS[result.metric] ?? 'Visibility'} ${pct(result.before)} → ${pct(result.after)}`;
 }
 
 /** The result's message in the chat that set the check (markdown). */

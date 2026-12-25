@@ -5448,14 +5448,13 @@
     },
     "metricOn": "{metric} على {engine}",
     "units": {
-      "pts": "نقاط",
       "positions": "مراتب"
     },
     "change": "{delta} · {days, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
     "withinSwing": "ضمن التذبذب الطبيعي (±{band} لحجم العينة هذا)",
     "notEnoughData": "البيانات غير كافية",
     "explains": "ما الذي يفسر {delta}",
-    "about": "حوالي {points} {unit}",
+    "about": "حوالي {points}",
     "offset": "عوّض التغيير جزئيًا",
     "nowCite": "{count, plural, zero {لا يوجد أي Prompt يستشهد الآن بـ} one {يستشهد Prompt واحد الآن بـ} two {يستشهد Promptان الآن بـ} few {تستشهد # Prompts الآن بـ} many {يستشهد # Prompt الآن بـ} other {يستشهد # Prompt الآن بـ}} {page}",
     "kinds": {
@@ -7634,7 +7633,7 @@
         "whatsNew": "ما الجديد"
       },
       "byFocus": {
-        "rivalRose": "ارتفع معدل ذكر <link>{rival}</link> بمقدار {points, number} نقطة هذا الأسبوع.",
+        "rivalRose": "يُذكر <link>{rival}</link> في {now, number}% من إجابات الذكاء الاصطناعي هذا الأسبوع، ارتفاعًا من {before, number}%.",
         "startTitle": "ابدأ بسؤال",
         "newForYou": {
           "title": "جديد لك",
@@ -9456,7 +9455,7 @@
         "unitLabel": "الوحدة",
         "unit": {
           "percent": "%",
-          "absolute": "نقطة"
+          "absolute": "درجة"
         },
         "periodLabel": "الفترة",
         "period": {

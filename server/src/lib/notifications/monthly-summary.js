@@ -159,7 +159,10 @@ function tilesOf(f, t, locale) {
         ? ''
         : tone === 'same'
           ? k('same', { month: prevMonth })
-          : k(tone === 'up' ? 'pointsUp' : 'pointsDown', { change: format(Math.abs(change)) }),
+          : // Where the score came from, never "pts" (#3815).
+            k(tone === 'up' ? 'pointsUp' : 'pointsDown', {
+              before: format(round1(f.score.before)),
+            }),
   });
   if (f.board) {
     const { rank, of, prevRank } = f.board;
@@ -311,12 +314,15 @@ function titleOf(f, t, locale) {
   }
   const change = round1(f.score.now - f.score.before);
   const tone = toneOf(change);
-  if (tone === 'down') return k('titleDown', { brand: f.brand, change: format(-change), month });
+  // Both scores (#3815): "rose to 14/100, up from 12".
+  const now = format(round1(f.score.now));
+  const before = format(round1(f.score.before));
+  if (tone === 'down') return k('titleDown', { brand: f.brand, now, before, month });
   if (tone === 'same') return k('titleSame', { brand: f.brand, month });
   const passed = f.rivals.youPassed.length;
   return passed
-    ? k('titleUpPassed', { brand: f.brand, change: format(change), count: passed, month })
-    : k('titleUp', { brand: f.brand, change: format(change), month });
+    ? k('titleUpPassed', { brand: f.brand, now, before, count: passed, month })
+    : k('titleUp', { brand: f.brand, now, before, month });
 }
 
 /**

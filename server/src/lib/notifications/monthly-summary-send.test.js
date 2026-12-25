@@ -127,7 +127,9 @@ describe('sending the monthly summary', () => {
     db.ships = [{ shipped_by: 'ana', impact_measurements: [{ outcome: 'pending' }] }];
     expect(await sendMonthlySummaries(DEC_1)).toBe(1);
     expect(sent.mails.map((m) => m.to)).toEqual([['ana@example.com']]);
-    expect(sent.mails[0].subject).toBe('Brewline rose 6 points in AI answers in November');
+    expect(sent.mails[0].subject).toBe(
+      'Brewline rose to 56/100 in AI answers in November, up from 50',
+    );
     expect(sent.mails[0].html).toContain('utm_campaign=monthly_summary');
     expect(sent.claims[0]).toMatchObject({
       kind: 'monthly_summary',
