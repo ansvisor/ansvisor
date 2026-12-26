@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createReadTiming, withReadTiming } from '@/lib/perf/read-timing';
 import type { FakeSupabase } from '@/lib/chat/testing/fake-supabase';
 
 /**
@@ -128,6 +129,31 @@ describe('getCitationsOverview', () => {
       p_day_to: '2026-11-28',
     });
     expect(urlArgs[0]).toMatchObject({ p_brand_id: BRAND, p_limit: 2000 });
+  });
+
+  it('asks for the figures without waiting for the sites that classify them', async () => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const from = db.from.bind(db);
+    const spy = vi.spyOn(db, 'from').mockImplementation(((table: string) =>
+      table === 'brand_domains'
+        ? {
+            select: () => ({
+              eq: () => held.then(() => ({ data: [{ domain: OWN }], error: null })),
+            }),
+          }
+        : from(table)) as typeof db.from);
+    try {
+      const timing = createReadTiming();
+      const reading = withReadTiming(timing, () => getCitationsOverview(BRAND, WINDOW));
+      await vi.waitFor(() => expect(count('citations_domains_daily_json')).toBe(1));
+      expect(count('citations_urls_daily_json')).toBe(1);
+      release();
+      expectWholeList(await reading);
+      expect(Object.keys(timing.sections).sort()).toEqual(['domains', 'ownSites', 'stats', 'urls']);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('reads the raw functions in one call each when a prompt is selected', async () => {

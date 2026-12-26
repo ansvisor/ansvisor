@@ -3,7 +3,7 @@ import { promisify } from 'node:util';
 import { gunzip, gzip } from 'node:zlib';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { unstable_cache } from 'next/cache';
-import { recordCache, type ReadCache } from '@/lib/perf/read-timing';
+import { recordCache, recordSection, timed, type ReadCache } from '@/lib/perf/read-timing';
 import { dbClient, withDbClient } from '@/lib/supabase/scoped';
 import { visibilityCacheEnabled, visibilityCacheOn } from './flag';
 import { visibilityCacheTag } from './invalidate';
@@ -34,6 +34,9 @@ import { readDataVersion } from './version';
  *      and its result is stored ("miss") unless it is empty, partial (a
  *      failed Overview section) or too large, which are returned without
  *      being stored ("skip").
+ * Each step is a section of the read's timing: cacheAccess (2, the caller's
+ * access), cacheVersion (2, the data version), cacheLookup (5, a hit's entry,
+ * or until a miss starts its read) and cacheStore (a miss's compressing).
  * Any error of the cache's own (a lookup, the store, a bad entry) falls back
  * to the live read.
  *
@@ -161,13 +164,15 @@ export async function cachedVisibilityRead<T>(options: CachedReadOptions<T>): Pr
   try {
     // The caller's access first: nothing is read with the service role for a
     // brand they can't open.
-    const brand = await readAccess(brandId);
+    const brand = await timed('cacheAccess', () => readAccess(brandId));
     if (!brand) decision = 'access';
     else if (!visibilityCacheEnabled(brand.organization_id)) decision = 'off';
     else if (key === null) decision = 'window';
     else {
-      admin = await adminClient();
-      version = await readDataVersion(admin, brandId, now);
+      version = await timed('cacheVersion', async () => {
+        admin = await adminClient();
+        return readDataVersion(admin, brandId, now);
+      });
     }
   } catch (err) {
     console.error(`[visibility/cache] ${read}: lookup failed, reading live`, err);
@@ -185,9 +190,11 @@ export async function cachedVisibilityRead<T>(options: CachedReadOptions<T>): Pr
   const today = new Date(now).toISOString().slice(0, 10);
   let computed: { value: T; jsonBytes: number; storedBytes: number } | null = null;
   let notStored: NotStored<T> | null = null;
+  let lookupStarted = 0;
 
   const cached = unstable_cache(
     async (): Promise<Entry> => {
+      recordSection('cacheLookup', lookupStarted);
       const value = await withDbClient(
         admin as unknown as Awaited<ReturnType<typeof dbClient>>,
         compute,
@@ -198,9 +205,11 @@ export async function cachedVisibilityRead<T>(options: CachedReadOptions<T>): Pr
       };
       if (value === null || value === undefined) throw refuse('empty');
       if (options.storable && !options.storable(value)) throw refuse('partial');
+      const storeStarted = performance.now();
       const json = JSON.stringify(value);
       if (json.length > MAX_JSON_BYTES) throw refuse('size', { jsonBytes: json.length });
       const z = (await gzipAsync(Buffer.from(json, 'utf8'))).toString('base64');
+      recordSection('cacheStore', storeStarted);
       if (z.length > MAX_STORED_BYTES) {
         throw refuse('size', { jsonBytes: json.length, storedBytes: z.length });
       }
@@ -221,6 +230,7 @@ export async function cachedVisibilityRead<T>(options: CachedReadOptions<T>): Pr
   );
 
   try {
+    lookupStarted = performance.now();
     const entry = await cached();
     const fresh = computed as { value: T; jsonBytes: number; storedBytes: number } | null;
     if (fresh) {
@@ -233,6 +243,7 @@ export async function cachedVisibilityRead<T>(options: CachedReadOptions<T>): Pr
     const value = JSON.parse(
       (await gunzipAsync(Buffer.from(entry.z, 'base64'))).toString('utf8'),
     ) as T;
+    recordSection('cacheLookup', lookupStarted);
     recordCache({ status: 'hit' });
     return value;
   } catch (err) {
