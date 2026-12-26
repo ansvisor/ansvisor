@@ -1,5 +1,6 @@
 'use server';
 
+import { readAllRpcRowsParallel } from '@/lib/supabase/rpc-pages';
 import { createClient } from '@/lib/supabase/server';
 import { dbClient } from '@/lib/supabase/scoped';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
@@ -329,9 +330,6 @@ async function readFixedAggregates(
  * truncated the scan silently, understating every figure on the page (#721).
  * Aggregating in Postgres removes the cliff rather than raising it.
  */
-const TOPIC_RESULTS_PAGE_SIZE = 1000;
-const TOPIC_PROMPTS_MAX_ROWS = 10_000;
-
 export async function getTopicsOverview(
   brandId: string,
   window?: TopicsWindow,
@@ -376,23 +374,19 @@ export async function getTopicsOverview(
 
   // Brand-scoped at the DB level (the old version fetched every org prompt and
   // filtered client-side — the same silent-1000-cap trap for large orgs).
-  const prompts: { id: string; topic_id: string | null }[] = [];
-  if (brandSetIds.length > 0) {
-    for (let from = 0; from < TOPIC_PROMPTS_MAX_ROWS; from += TOPIC_RESULTS_PAGE_SIZE) {
-      const { data, error } = await supabase
-        .from('prompts')
-        .select('id, topic_id')
-        .in('prompt_set_id', brandSetIds)
-        .eq('is_active', true)
-        .order('created_at', { ascending: true })
-        .order('id', { ascending: true })
-        .range(from, from + TOPIC_RESULTS_PAGE_SIZE - 1);
-      if (error) throw new Error(error.message);
-      const batch = (data ?? []) as { id: string; topic_id: string | null }[];
-      prompts.push(...batch);
-      if (batch.length < TOPIC_RESULTS_PAGE_SIZE) break;
-    }
-  }
+  // The pages past the first are read side by side, not one after the other.
+  const prompts =
+    brandSetIds.length > 0
+      ? await readAllRpcRowsParallel<{ id: string; topic_id: string | null }>((from, to) =>
+          supabase
+            .from('prompts')
+            .select('id, topic_id')
+            .in('prompt_set_id', brandSetIds)
+            .eq('is_active', true)
+            .order('id', { ascending: true })
+            .range(from, to),
+        )
+      : [];
 
   let unassignedPromptCount = 0;
   const promptCountByTopic = new Map<string, number>();

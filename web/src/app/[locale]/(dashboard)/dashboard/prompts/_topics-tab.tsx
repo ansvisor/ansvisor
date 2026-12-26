@@ -12,12 +12,14 @@ import {
   getPromptCountByTopic,
   getTopicsOverview,
   type TopicOverviewRow,
+  type TopicOverviewSummary,
 } from '@/lib/actions/topic';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { getTopicMap } from '@/lib/actions/topic-map';
 import type { TopicMapData } from '@/lib/topics/map';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { TopicMap } from './_topic-map';
+import { createReadCache, readKey } from '@/components/brand-visibility/read-cache';
 import { customUtcWindow } from '@/lib/topic-trend';
 import type { PromptRange, PromptRangePreset } from '@/config/prompt-options';
 import { TopicSuggestionsCard } from './_topic-suggestions-card';
@@ -404,6 +406,9 @@ export function TopicsTab({
     setTopicView(next);
     writeUrlParams({ topicView: next }, { topicView: 'table' });
   };
+  // What the tab read, by brand and period: a period picked again shows its
+  // figures at once and reads them again quietly. Emptied when topics change.
+  const seenRef = useRef(createReadCache());
   // The Map's data, read when the Map is shown, for the tab's period.
   const [mapData, setMapData] = useState<TopicMapData | null>(null);
   const [mapError, setMapError] = useState(false);
@@ -411,7 +416,11 @@ export function TopicsTab({
   const loadMap = useCallback(async () => {
     if (!activeBrandId || !range) return;
     const request = ++mapRequestRef.current;
-    setMapData(null);
+    const key = readKey('map', activeBrandId, rangePreset, customFrom, customTo);
+    // Held for the read: one overtaken by a topic change must not fill the new one.
+    const cache = seenRef.current;
+    const seen = cache.get<TopicMapData>(key);
+    setMapData(seen ?? null);
     setMapError(false);
     try {
       const window =
@@ -419,11 +428,13 @@ export function TopicsTab({
           ? customUtcWindow(customFrom, customTo, range)
           : { from: range.from, to: range.to };
       const data = await getTopicMap(activeBrandId, window);
+      cache.set(key, data);
       if (request === mapRequestRef.current) setMapData(data);
     } catch (err) {
       if (request !== mapRequestRef.current) return;
       console.error('Failed to load the topic map', err);
-      setMapError(true);
+      // The figures shown stay; without any, the card says the read failed.
+      if (!seen) setMapError(true);
     }
   }, [activeBrandId, range, rangePreset, customFrom, customTo]);
   useEffect(() => {
@@ -457,7 +468,16 @@ export function TopicsTab({
     }
     if (!range) return;
     const request = ++requestRef.current;
-    setLoading(true);
+    const key = readKey('topics', activeBrandId, rangePreset, customFrom, customTo);
+    const cache = seenRef.current;
+    const seen = cache.get<TopicOverviewSummary>(key);
+    const show = (data: TopicOverviewSummary) => {
+      setTopics(data.topics);
+      setUnassignedPromptCount(data.unassignedPromptCount);
+      onCountRef.current?.(data.topics.length);
+    };
+    if (seen) show(seen);
+    setLoading(!seen);
     setError(null);
     try {
       const window =
@@ -465,13 +485,13 @@ export function TopicsTab({
           ? customUtcWindow(customFrom, customTo, range)
           : { from: range.from, to: range.to };
       const data = await getTopicsOverview(activeBrandId, window);
+      cache.set(key, data);
       if (request !== requestRef.current) return;
-      setTopics(data.topics);
-      setUnassignedPromptCount(data.unassignedPromptCount);
-      onCountRef.current?.(data.topics.length);
+      show(data);
     } catch (err) {
       if (request !== requestRef.current) return;
       console.error('Failed to load topics overview', err);
+      if (seen) return;
       setError(err instanceof Error ? err.message : t('loadError'));
       toast.error(t('loadError'));
     } finally {
@@ -504,12 +524,18 @@ export function TopicsTab({
     loadData();
   }, [loadData]);
 
+  // After a topic was added, renamed or deleted, no period's figures hold.
+  const reloadChanged = useCallback(() => {
+    seenRef.current = createReadCache();
+    return loadData();
+  }, [loadData]);
+
   // A delete lands after its Undo window, and reads the tab again with the
   // range picked by then.
-  const loadDataRef = useRef(loadData);
+  const reloadChangedRef = useRef(reloadChanged);
   useEffect(() => {
-    loadDataRef.current = loadData;
-  }, [loadData]);
+    reloadChangedRef.current = reloadChanged;
+  }, [reloadChanged]);
 
   // Only Undo stops a delete: one still waiting is sent at once when the tab
   // unmounts (switching tabs) or the page closes, reloads or is left.
@@ -669,7 +695,7 @@ export function TopicsTab({
     }
     setDeletedVersion((version) => version + 1);
     // Its prompts now count as prompts without a topic.
-    await loadDataRef.current();
+    await reloadChangedRef.current();
   };
 
   const undoDelete = (id: string) => {
@@ -786,7 +812,7 @@ export function TopicsTab({
         focusAdd={focusAdd}
         hidden={pendingDeletes}
         version={deletedVersion}
-        onChanged={() => void loadData()}
+        onChanged={() => void reloadChanged()}
         onDelete={askDelete}
       >
         {manageOpen && deleteDialog}
@@ -851,7 +877,7 @@ export function TopicsTab({
       <TopicSuggestionsCard
         brandId={activeBrandId}
         canManage={canManage}
-        onAccepted={loadData}
+        onAccepted={reloadChanged}
         ready={!loading}
       />
 
