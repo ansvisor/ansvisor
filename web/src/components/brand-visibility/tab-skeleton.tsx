@@ -106,12 +106,30 @@ export function MentionsSkeleton() {
   );
 }
 
-/** Citations: its filters, the three KPI cards, then the sources table. */
-export function CitationsSkeleton({ filters = true }: { filters?: boolean }) {
+/**
+ * Citations: its own tabs, its filters and the summary line, then the open
+ * view: the sources table, or Summary's four KPI cards over Source classes.
+ * `bars` off: the page's own tabs and filters are already up.
+ */
+export function CitationsSkeleton({
+  bars = true,
+  view = 'sources',
+}: {
+  bars?: boolean;
+  view?: 'sources' | 'summary';
+}) {
   return (
     <Loading testId="citations-skeleton">
-      {filters && <FilterBarSkeleton count={4} />}
-      <KpiCardsSkeleton count={3} className="grid gap-4 sm:grid-cols-3" />
+      {bars && (
+        <>
+          <Skeleton className="h-8 w-48" aria-hidden />
+          <FilterBarSkeleton count={4} compact />
+        </>
+      )}
+      <Skeleton className="h-[42px] w-full rounded-xl" aria-hidden />
+      {view === 'summary' && (
+        <KpiCardsSkeleton count={4} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" />
+      )}
       <Card aria-hidden>
         <CardContent className="pt-6">
           <Skeleton className="mb-4 h-8 w-48" />

@@ -22820,6 +22820,11 @@
       "topSource": "najczęściej cytowane źródło to <b>{domain}</b> ({share})",
       "askWhyText": "Dlaczego zmieniły się nasze cytowania? {summary}"
     },
+    "tabs": {
+      "label": "Widoki cytowań",
+      "sources": "Źródła",
+      "summary": "Podsumowanie"
+    },
     "sourcesTitle": "Najważniejsze źródła",
     "tabDomains": "Domeny",
     "tabUrls": "Adresy URL",
