@@ -42,7 +42,8 @@ export const readyMap = (connection) =>
  * @returns {{ fields: Record<string, unknown>, clear: string[], images: number }}
  */
 export function sanityFields(page, html, jsonLd, map) {
-  const fields = {};
+  // No prototype: a name is only ever a key of the document.
+  const fields = Object.create(null);
   const clear = [];
   let images = 0;
   const put = (spec, value) => {

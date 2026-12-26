@@ -99,6 +99,15 @@ describe('what a person types', () => {
     }
   });
 
+  it('takes no name every object has', () => {
+    for (const bad of [
+      ...Object.getOwnPropertyNames(Object.prototype),
+      'constructor.prototype.x',
+    ]) {
+      expect(isFieldName(bad)).toBe(false);
+    }
+  });
+
   it('takes a whole token, and never repeats a bad one', () => {
     expect(tokenOf(` ${TOKEN}\n`)).toBe(TOKEN);
     expect(() => tokenOf('short-secret')).toThrow(

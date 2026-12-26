@@ -112,6 +112,22 @@ describe('sanityFields', () => {
     expect(images).toBe(1);
   });
 
+  it('never reaches a prototype, whatever name the map holds', () => {
+    const { fields } = sanityFields(PAGE, HTML, JSON_LD, {
+      title: { id: 'constructor', type: 'text' },
+      body: { id: '__proto__', type: 'blocks' },
+      slug: { id: 'constructor.prototype.x', type: 'slug' },
+    });
+    expect(Object.getPrototypeOf(fields)).toBeNull();
+    expect(Object.keys(fields).sort()).toEqual([
+      '__proto__',
+      'constructor',
+      'constructor.prototype.x',
+    ]);
+    expect({}.x).toBeUndefined();
+    expect({}.constructor).toBe(Object);
+  });
+
   it('sends Markdown to a text body, and a slug as text to a text field', () => {
     const { fields, images } = sanityFields(PAGE, HTML, JSON_LD, {
       ...MAP,

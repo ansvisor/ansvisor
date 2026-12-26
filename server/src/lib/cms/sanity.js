@@ -95,8 +95,11 @@ export function typeOf(input) {
   return text;
 }
 
-/** Whether a name can be a document's field. */
-export const isFieldName = (name) => FIELD.test(String(name ?? ''));
+/** Whether a name can be a document's field: never one every object has (`constructor`). */
+export const isFieldName = (name) => {
+  const text = String(name ?? '');
+  return FIELD.test(text) && !(text in Object.prototype);
+};
 
 /** Sanity's answer to a call that failed, in our words. */
 function sanityError(err) {
@@ -243,7 +246,7 @@ export async function readType(target, token, input, { request } = {}) {
   for (const document of documents.filter(isObject)) {
     for (const [name, value] of Object.entries(document)) {
       // An empty list says nothing of what the field takes.
-      if (!FIELD.test(name) || value == null || (Array.isArray(value) && !value.length)) continue;
+      if (!isFieldName(name) || value == null || (Array.isArray(value) && !value.length)) continue;
       if (!fields.has(name)) fields.set(name, kindOf(value));
     }
   }
