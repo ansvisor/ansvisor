@@ -187,22 +187,30 @@ function paragraphRequests(list, { style, indent = 0, images, bold, italics }) {
  * at 2; each row takes one position and each empty cell two (its start and its
  * paragraph's newline), so cell (r, c)'s paragraph is at
  * 2 + 1 + r × (1 + 2 × columns) + 1 + 2c + 1. The cells are filled from the
- * last one back, so the earlier positions hold.
+ * last one back, so the earlier positions hold. Every new cell takes the style
+ * of the block below the table (a page's H1 makes its text that big), so all of
+ * them are reset while still empty.
  */
 function tableRequests(rows, { images }) {
   const columns = Math.max(...rows.map((row) => row.cells.length));
+  const table = 2;
+  const end = table + 1 + rows.length * (1 + 2 * columns);
   const requests = [
     { insertTable: { rows: rows.length, columns, location: { index: 1 } } },
     {
       updateParagraphStyle: {
-        range: range(1, 2),
-        paragraphStyle: { namedStyleType: 'NORMAL_TEXT' },
-        fields: 'namedStyleType',
+        range: range(1, end),
+        paragraphStyle: {
+          namedStyleType: 'NORMAL_TEXT',
+          indentStart: { magnitude: 0, unit: 'PT' },
+          indentFirstLine: { magnitude: 0, unit: 'PT' },
+        },
+        fields: 'namedStyleType,indentStart,indentFirstLine',
       },
     },
-    { deleteParagraphBullets: { range: range(1, 2) } },
+    { deleteParagraphBullets: { range: range(1, end) } },
+    { updateTextStyle: { range: range(1, end), textStyle: {}, fields: 'bold,italic,link' } },
   ];
-  const table = 2;
   for (let r = rows.length - 1; r >= 0; r -= 1) {
     for (let c = columns - 1; c >= 0; c -= 1) {
       const cell = rows[r].cells[c] ?? [];

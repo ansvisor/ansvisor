@@ -172,6 +172,31 @@ describe('the blocks as Docs API requests', () => {
     ]);
   });
 
+  it('resets every cell of a table, which takes the style of the block below it', () => {
+    const table = {
+      kind: 'table',
+      rows: [
+        { header: false, cells: [[{ text: 'Meta title' }], [{ text: 'Best shoes' }]] },
+        { header: false, cells: [[{ text: 'Slug' }], [{ text: 'best-shoes' }]] },
+      ],
+    };
+    const heading = { kind: 'heading', level: 1, runs: [{ text: 'Best shoes' }] };
+    const requests = docRequests([table, heading]);
+    const inserted = requests.findIndex((request) => request.insertTable);
+    // Google's paragraph before the table and all four cells, before any is filled.
+    const { paragraphs } = simulate(requests);
+    expect(paragraphs.at(-1)).toEqual({ text: '\nTRC\nC\nRC\nC\n', style: 'NORMAL_TEXT' });
+    const reset = requests.slice(inserted + 1, inserted + 4);
+    expect(reset.map((request) => Object.keys(request)[0])).toEqual([
+      'updateParagraphStyle',
+      'deleteParagraphBullets',
+      'updateTextStyle',
+    ]);
+    for (const request of reset) {
+      expect(Object.values(request)[0].range).toEqual({ startIndex: 1, endIndex: 13 });
+    }
+  });
+
   it('asks Google to fetch only https images, else writes the linked address', () => {
     const requests = docRequests([
       { kind: 'paragraph', runs: [{ text: 'a', image: 'http://insecure.example/a.png' }] },
