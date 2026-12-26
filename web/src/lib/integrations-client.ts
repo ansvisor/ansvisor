@@ -2,6 +2,7 @@ import { BROWSER_API_BASE_URL } from '@/config/api';
 import { isSubscriptionInactive } from '@/lib/api-failure';
 import { createClient } from '@/lib/supabase/client';
 import type { DocBlock } from '@/lib/content/draft-export';
+import type { SheetColumn } from '@/lib/sheets-table';
 import type {
   GaProperty,
   GscProperty,
@@ -284,6 +285,8 @@ export interface SheetExportBody {
   accountId: string;
   title: string;
   values: (string | number | boolean)[][];
+  /** Each column's kind and width, in the values' order. */
+  columns: SheetColumn[];
   spreadsheetId?: string;
 }
 

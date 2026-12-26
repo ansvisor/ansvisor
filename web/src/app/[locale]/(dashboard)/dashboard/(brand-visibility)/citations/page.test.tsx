@@ -451,8 +451,8 @@ describe('CitationsPage: filtered exports', () => {
       'b1',
       expect.objectContaining({
         values: [
-          ['domain', 'category', 'answers_feeding', 'also_cites_brand', 'strength'],
-          ['rival.example', 'forum', 2, false, 0.5],
+          ['Domain', 'Category', 'Competitor answers', 'Also cites you', 'Strength'],
+          ['rival.example', 'Forum', 2, 'No', 0.5],
         ],
       }),
     );
