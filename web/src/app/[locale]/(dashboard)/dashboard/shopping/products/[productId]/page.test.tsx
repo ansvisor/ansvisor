@@ -34,8 +34,9 @@ vi.mock('sonner', () => ({
   }),
 }));
 vi.mock('@/stores/use-brand-store', () => ({
-  useBrandStore: (select: (s: { activeBrandId: string }) => unknown) =>
-    select({ activeBrandId: 'b1' }),
+  useBrandStore: (
+    select: (s: { activeBrandId: string; getActiveBrand: () => undefined }) => unknown,
+  ) => select({ activeBrandId: 'b1', getActiveBrand: () => undefined }),
 }));
 vi.mock('@/hooks/use-feature-gate', () => ({
   useFeatureGate: () => ({ canUse: () => gate.allowed }),

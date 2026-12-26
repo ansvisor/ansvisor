@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { ExternalLink, TrendingDown } from 'lucide-react';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { numberFormat } from '@/lib/number-format';
@@ -85,10 +86,13 @@ export function ResellerPriceAlerts({
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-1.5 text-sm font-medium">
-          <TrendingDown className="h-4 w-4 text-muted-foreground" aria-hidden />
-          {t('title')}
-        </CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-1.5 text-sm font-medium">
+            <TrendingDown className="h-4 w-4 text-muted-foreground" aria-hidden />
+            {t('title')}
+          </CardTitle>
+          {!loading && alerts.length > 0 && <CardImage card="reseller-prices" />}
+        </div>
         <p className="text-xs text-muted-foreground">
           {t('description', { percent: f.percent(RESELLER_PRICE_MIN_DISCOUNT * 100, 0) })}
         </p>

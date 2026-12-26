@@ -6,6 +6,7 @@ import { ChevronRight, FilePlus, Star } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { CardImage, CardImageRow } from '@/components/card-image';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   Select,
@@ -154,7 +155,11 @@ export function ShelfKpis({
   const topOrders = orders?.channels[0];
   const topShelf = stats.channels[0];
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <CardImageRow
+      card="shelf-figures"
+      stale={orders === undefined}
+      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+    >
       <Kpi title={t('share')} value={`${share}%`} sub={t('shareSub')} />
       <Kpi
         title={t('products')}
@@ -189,7 +194,11 @@ export function ShelfKpis({
           ) : salesConnected ? (
             t('noOrders')
           ) : (
-            <Link href="/dashboard/traffic" className="text-primary hover:underline">
+            <Link
+              href="/dashboard/traffic"
+              className="text-primary hover:underline"
+              data-card-image="skip"
+            >
               {t('connectSales')}
             </Link>
           )
@@ -215,7 +224,7 @@ export function ShelfKpis({
               : t('channelNone')
         }
       />
-    </div>
+    </CardImageRow>
   );
 }
 
@@ -325,6 +334,7 @@ function WhyNotYouCard({ row, product }: { row: ShelfRow; product: ProductRow })
         href={href}
         className="mt-auto inline-flex items-center gap-0.5 text-xs font-medium text-primary hover:underline"
         aria-label={t('linkLabel', { product: p.title })}
+        data-card-image="skip"
       >
         {t('link')}
         <ChevronRight className="h-3 w-3" aria-hidden />
@@ -355,7 +365,10 @@ function IdeasStep({
   const tActions = useTranslations('readOnly.actions');
   const { guard } = useUpgradeGate();
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-dashed bg-muted/30 px-3 py-2 sm:flex-row sm:items-center">
+    <div
+      data-card-image="skip"
+      className="flex flex-col gap-2 rounded-lg border border-dashed bg-muted/30 px-3 py-2 sm:flex-row sm:items-center"
+    >
       <p className="min-w-0 flex-1 text-xs text-muted-foreground">{t('next')}</p>
       {onCreateContent && (
         <Button
@@ -391,7 +404,7 @@ function ShelfRowCard({
       <CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0 space-y-1">
-            <p className="text-sm font-medium" title={row.promptText}>
+            <p className="text-sm font-medium" title={row.promptText} data-card-image="skip">
               {row.promptText}
             </p>
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -403,32 +416,35 @@ function ShelfRowCard({
               {platformName(row.platform)}
             </p>
           </div>
-          <span
-            className={cn(
-              'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
-              row.ideas
-                ? 'bg-muted text-muted-foreground'
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span
+              className={cn(
+                'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
+                row.ideas
+                  ? 'bg-muted text-muted-foreground'
+                  : row.ownRank === null
+                    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                    : row.ownRank === 1
+                      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                      : 'bg-primary/10 text-primary',
+              )}
+            >
+              {row.ideas
+                ? t('ideas.label')
                 : row.ownRank === null
-                  ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
-                  : row.ownRank === 1
-                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                    : 'bg-primary/10 text-primary',
-            )}
-          >
-            {row.ideas
-              ? t('ideas.label')
-              : row.ownRank === null
-                ? t(row.mentioned ? 'absentMentioned' : 'absent')
-                : `${
-                    row.weekShelves > 1
-                      ? t('rankWeek', {
-                          rank: row.ownRank,
-                          own: row.weekOwnShelves,
-                          count: row.weekShelves,
-                        })
-                      : t('rank', { rank: row.ownRank })
-                  }${row.siteMissing ? ` · ${t('siteMissing')}` : ''}`}
-          </span>
+                  ? t(row.mentioned ? 'absentMentioned' : 'absent')
+                  : `${
+                      row.weekShelves > 1
+                        ? t('rankWeek', {
+                            rank: row.ownRank,
+                            own: row.weekOwnShelves,
+                            count: row.weekShelves,
+                          })
+                        : t('rank', { rank: row.ownRank })
+                    }${row.siteMissing ? ` · ${t('siteMissing')}` : ''}`}
+            </span>
+            <CardImage card="ai-shelf" title={row.promptText} />
+          </div>
         </div>
         <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
           {/* Room for the brand's own beside a full shelf: its last card gives way. */}

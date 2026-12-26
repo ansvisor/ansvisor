@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -60,12 +61,19 @@ export function ProductMatchScores({
   const current = loaded?.key === key ? loaded : null;
 
   return (
-    <section className="space-y-3 rounded-lg border p-4">
+    <section data-card="box" className="space-y-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-medium text-foreground">{t('title')}</h3>
-        <Badge variant="outline" className="text-[10px]">
-          {t('estimate')}
-        </Badge>
+        <h3 className="text-sm font-medium text-foreground" data-card-image="skip">
+          {t('title')}
+        </h3>
+        <div className="flex items-center gap-1.5">
+          <Badge variant="outline" className="text-[10px]">
+            {t('estimate')}
+          </Badge>
+          {!!current?.matches?.length && (
+            <CardImage card="product-match-scores" title={t('title')} />
+          )}
+        </div>
       </div>
       <p className="text-xs text-muted-foreground">{t('description')}</p>
       {!promptIds.length ? (

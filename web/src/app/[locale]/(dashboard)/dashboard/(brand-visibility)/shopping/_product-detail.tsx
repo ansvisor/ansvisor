@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { ArrowDown, Check, ExternalLink, HelpCircle, Minus, X } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button-variants';
+import { CardImage, CardImageRow } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -93,7 +94,7 @@ export function ProductDetailView({
         </div>
       </HeaderWithAiUsage>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <CardImageRow card="product-figures" className="grid gap-3 sm:grid-cols-3">
         {[
           [t('ai.visits'), formatNumber(detail.ai.visits)],
           [t('ai.orders'), formatNumber(detail.ai.orders)],
@@ -111,11 +112,14 @@ export function ProductDetailView({
             </CardContent>
           </Card>
         ))}
-      </div>
+      </CardImageRow>
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">{t('why.title')}</CardTitle>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="text-base">{t('why.title')}</CardTitle>
+            {focus?.winner && <CardImage card="why-not-your-product" />}
+          </div>
           {focus?.winner ? (
             <p className="text-sm text-muted-foreground">
               {t('why.picked', {
@@ -194,7 +198,10 @@ export function ProductDetailView({
       {detail.shelves.length > 0 && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base">{t('shelves.title')}</CardTitle>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="text-base">{t('shelves.title')}</CardTitle>
+              <CardImage card="product-shelves" />
+            </div>
           </CardHeader>
           <CardContent className="px-0">
             <Table>
@@ -240,9 +247,13 @@ export function ProductDetailView({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">
-            {tReady('label', { score: detail.readiness.score })}
-          </CardTitle>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="text-base">
+              {tReady('label', { score: detail.readiness.score })}
+            </CardTitle>
+            {/* The product's data today: no dates. */}
+            <CardImage card="product-readiness" range={product.title} />
+          </div>
         </CardHeader>
         <CardContent className="space-y-1.5 text-sm">
           {detail.readiness.missing.length ? (

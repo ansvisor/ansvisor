@@ -80,6 +80,7 @@ vi.mock('@/lib/actions/white-label', () => ({
   getExportBranding: async () => ({ ok: true, branding: null }),
 }));
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   // Chat's "How do I finish …" names its action: the test reads which one.
   // The summary's counts are read too: "summary.open:3".
   useTranslations: () => (key: string, values?: { title?: string; count?: number }) =>

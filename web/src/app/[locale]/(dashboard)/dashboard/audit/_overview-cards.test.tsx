@@ -149,6 +149,13 @@ describe('Pages audited, once the site’s pages are read (customer priorities i
 });
 
 describe('AuditOverviewCards', () => {
+  it('leaves the plan’s audits out of the cards’ picture (#3892)', () => {
+    render(overview());
+    const out = [...container.querySelectorAll('[data-card-image="skip"] [data-slot=card]')];
+    expect(out.map((card) => card.textContent)).toEqual([cards()[3]]);
+    expect(cards()[3]).toContain('Audits this month');
+  });
+
   it('shows the four cards of the mockup', () => {
     render(overview());
     const [site, pages, authority, audits] = cards();

@@ -10,7 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Card } from '@/components/ui/card';
+import { CardImage } from '@/components/card-image';
+import { Card, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -55,6 +56,7 @@ export function CategoriesTable({
   results?: Record<string, ActionResult>;
 }) {
   const t = useTranslations('shopping.categories');
+  const tShopping = useTranslations('shopping');
   const [planning, setPlanning] = useState<CategoryRow | null>(null);
   if (loading) return <Skeleton className="h-[240px] w-full" />;
   if (failed || !categories?.length) {
@@ -65,7 +67,11 @@ export function CategoriesTable({
     );
   }
   return (
-    <Card className="py-0">
+    <Card className="gap-0 py-0">
+      <div className="flex items-center justify-between gap-2 border-b px-4 py-2">
+        <CardTitle className="text-sm">{tShopping('tabCategories')}</CardTitle>
+        <CardImage card="shopping-categories" />
+      </div>
       <Table>
         <TableHeader>
           <TableRow>

@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { ArrowLeft, Download, Pin, RefreshCw } from 'lucide-react';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
+import { CardImage, CardImageScope } from '@/components/card-image';
 import { Card } from '@/components/ui/card';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -190,59 +191,73 @@ export function ResultView({
               </Button>
             ))}
         </PageBanner>
-        <section className="border-b">
-          <h3 className="px-4 pt-3 text-sm font-semibold">
-            {t('result.title')}{' '}
-            {data && (
-              <span className="font-normal text-muted-foreground">
-                {t('result.window', { days: data.days })}
-              </span>
-            )}{' '}
-            <InfoTip label={t('result.title')} text={t('result.note')} />
-          </h3>
-          {!data ? (
-            <Skeleton className="m-4 h-14" />
-          ) : !data.results ? (
-            <p className="px-4 pt-1 pb-4 text-sm text-muted-foreground">
-              {t('result.waiting', {
-                days: data.days,
-                date: format.dateTime(new Date(`${data.readyOn}T12:00:00`), {
-                  month: 'long',
-                  day: 'numeric',
-                }),
-              })}
-            </p>
-          ) : (
-            <dl className="grid grid-cols-2 @xl:grid-cols-4 @xl:divide-x">
-              {FAQ_METRICS.map((key) => {
-                const metric = data.results![key];
-                const moved = metric && change(metric);
-                return (
-                  <div key={key} className="min-w-0 px-4 py-3">
-                    <dt className="text-xs text-muted-foreground">{t(`metrics.${key}`)}</dt>
-                    <dd>
-                      <span className="mt-0.5 block text-xl font-bold tabular-nums">
-                        {metric ? format.number(metric.cur) : '–'}
-                      </span>
-                      <span
-                        className={cn(
-                          'block text-xs tabular-nums',
-                          !moved || moved.tone === 0
-                            ? 'text-muted-foreground'
-                            : moved.tone > 0
-                              ? 'text-emerald-700 dark:text-emerald-400'
-                              : 'text-red-600 dark:text-red-400',
-                        )}
-                      >
-                        {moved ? moved.text : t('result.notMeasured')}
-                      </span>
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-          )}
-        </section>
+        <CardImageScope range={set.page.url.replace(/^https?:\/\//, '')}>
+          <section data-card="" className="border-b">
+            <div
+              className="flex items-start justify-between gap-2 px-4 pt-3"
+              data-card-image="skip"
+            >
+              <h3 className="text-sm font-semibold">
+                {t('result.title')}{' '}
+                {data && (
+                  <span className="font-normal text-muted-foreground">
+                    {t('result.window', { days: data.days })}
+                  </span>
+                )}{' '}
+                <InfoTip label={t('result.title')} text={t('result.note')} />
+              </h3>
+              {data?.results && (
+                <CardImage
+                  card="faq-results"
+                  title={`${t('result.title')} ${t('result.window', { days: data.days })}`}
+                  className="-mt-1"
+                />
+              )}
+            </div>
+            {!data ? (
+              <Skeleton className="m-4 h-14" />
+            ) : !data.results ? (
+              <p className="px-4 pt-1 pb-4 text-sm text-muted-foreground">
+                {t('result.waiting', {
+                  days: data.days,
+                  date: format.dateTime(new Date(`${data.readyOn}T12:00:00`), {
+                    month: 'long',
+                    day: 'numeric',
+                  }),
+                })}
+              </p>
+            ) : (
+              <dl className="grid grid-cols-2 @xl:grid-cols-4 @xl:divide-x">
+                {FAQ_METRICS.map((key) => {
+                  const metric = data.results![key];
+                  const moved = metric && change(metric);
+                  return (
+                    <div key={key} className="min-w-0 px-4 py-3">
+                      <dt className="text-xs text-muted-foreground">{t(`metrics.${key}`)}</dt>
+                      <dd>
+                        <span className="mt-0.5 block text-xl font-bold tabular-nums">
+                          {metric ? format.number(metric.cur) : '–'}
+                        </span>
+                        <span
+                          className={cn(
+                            'block text-xs tabular-nums',
+                            !moved || moved.tone === 0
+                              ? 'text-muted-foreground'
+                              : moved.tone > 0
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-red-600 dark:text-red-400',
+                          )}
+                        >
+                          {moved ? moved.text : t('result.notMeasured')}
+                        </span>
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            )}
+          </section>
+        </CardImageScope>
         {canManage && !next && (
           <div className="flex items-start gap-3 border-b px-4 py-3">
             <RefreshCw aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-foreground" />

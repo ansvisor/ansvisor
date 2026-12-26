@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, Minus } from 'lucide-react';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { GoalCard } from '@/components/ui/goal-card';
@@ -84,6 +85,7 @@ function LevelRow({
       <button
         type="button"
         data-print-keep
+        data-card-image="keep"
         onClick={onToggle}
         className="flex w-full items-center gap-3 py-3 text-start hover:bg-muted/40"
         aria-expanded={open}
@@ -126,6 +128,7 @@ function LevelRow({
               : t('done', { count: passed })}
         </span>
         <ChevronDown
+          data-card-image="skip"
           className={cn(
             'h-4 w-4 shrink-0 text-muted-foreground transition-transform print:hidden',
             open && 'rotate-180',
@@ -191,11 +194,16 @@ export function AgentReadinessCard({ readiness }: { readiness: AgentReadiness })
   return (
     <Card data-slot="agent-readiness" className="@container">
       <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base">
-          {t('title')}
-          <InfoTip label={t('title')} text={t('info')} className="print:hidden" />
-          <span className="text-xs font-normal text-muted-foreground">{tAudit('notScored')}</span>
-        </CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base">
+            {t('title')}
+            <InfoTip label={t('title')} text={t('info')} className="print:hidden" />
+            <span data-card-image="skip" className="text-xs font-normal text-muted-foreground">
+              {tAudit('notScored')}
+            </span>
+          </CardTitle>
+          <CardImage card="agent-readiness" />
+        </div>
       </CardHeader>
       <CardContent className="space-y-4 pt-0">
         <div>
@@ -237,7 +245,10 @@ export function AgentReadinessCard({ readiness }: { readiness: AgentReadiness })
 
         {next && (
           <>
-            <GoalCard className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-4 sm:py-3 print:hidden">
+            <GoalCard
+              data-card-image="skip"
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-4 sm:py-3 print:hidden"
+            >
               <p className="flex min-w-0 flex-1 items-center gap-2 text-sm">
                 <span
                   aria-hidden

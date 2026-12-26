@@ -10,6 +10,7 @@ import type { MixRow, PlanResults } from '@/lib/content/plan-mix';
 import type { PlanPeriod } from '@/lib/content/plan';
 import { formatNumber } from '@/lib/format';
 import { getPlatformName, isNamedPlatform } from '@/lib/traffic-platforms';
+import { CardImage } from '@/components/card-image';
 import { cn } from '@/lib/utils';
 
 /** Goals on the strip: the four with the most conversions. */
@@ -163,7 +164,11 @@ export function PageTypeMix({
   const gaps = rows.filter((r) => r.gap).length;
 
   return (
-    <section aria-labelledby="plan-mix-title" className="overflow-hidden rounded-xl border bg-card">
+    <section
+      data-card=""
+      aria-labelledby="plan-mix-title"
+      className="overflow-hidden rounded-xl border bg-card"
+    >
       {/* The whole bar opens it: "Show" and a chevron pointing down say so. */}
       <h2 className="text-sm font-medium">
         <button
@@ -204,7 +209,7 @@ export function PageTypeMix({
       )}
       <div id={bodyId} className={cn('border-t', !open && 'hidden')}>
         {rows.length > 0 && (
-          <div className="flex flex-wrap items-center justify-end gap-3 px-4 pt-2.5 pb-1 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-end gap-3 px-4 pt-1.5 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <span aria-hidden className="h-2 w-2 rounded-sm bg-muted-foreground/40" />
               {t('aiShare')}
@@ -213,6 +218,7 @@ export function PageTypeMix({
               <span aria-hidden className="h-2 w-2 rounded-sm bg-foreground" />
               {t('yourShare')}
             </span>
+            <CardImage card="cited-page-types" title={t('title')} />
           </div>
         )}
         {rows.length === 0 ? (
@@ -223,6 +229,7 @@ export function PageTypeMix({
               <li key={row.pageType}>
                 <button
                   type="button"
+                  data-card-image="keep"
                   aria-pressed={selected === row.pageType}
                   onClick={() => onSelect(selected === row.pageType ? null : row.pageType)}
                   className={cn(

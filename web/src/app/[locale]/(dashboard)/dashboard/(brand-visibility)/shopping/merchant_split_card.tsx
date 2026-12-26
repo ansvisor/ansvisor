@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { numberFormat } from '@/lib/number-format';
@@ -48,7 +49,12 @@ export function MerchantSplitCard({
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+          {!loading && split && split.classifiedCards > 0 && (
+            <CardImage card="where-ai-sends-shoppers" />
+          )}
+        </div>
         <p className="text-xs text-muted-foreground">{t('description')}</p>
       </CardHeader>
       <CardContent className="space-y-4">

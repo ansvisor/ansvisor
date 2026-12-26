@@ -76,6 +76,7 @@ vi.mock('@/components/layout/section-tabs', () => ({
   ),
 }));
 const brandState = vi.hoisted(() => ({
+  getActiveBrand: () => undefined,
   activeBrandId: 'brand-1' as string | null,
   brands: [
     { id: 'brand-1', siteType: 'b2b' },

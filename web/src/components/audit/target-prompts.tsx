@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Crosshair, Loader2, Plus, RefreshCw } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -141,7 +142,10 @@ function AimPicker({
     }
   };
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-2">
+    <div
+      data-card-image="skip"
+      className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-2"
+    >
       <Combobox
         items={options}
         value={picked}
@@ -293,17 +297,22 @@ export function TargetPromptsSection({ auditId, brandId }: { auditId: string; br
           {t('title')}
           <InfoTip label={t('infoLabel')} text={t(`info.${kind}`)} />
         </CardTitle>
-        {canManage && data && data.others.length > 0 && !aiming && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-1.5"
-            onClick={guard(() => setAiming(true), { action: tActions('editPrompts') })}
-          >
-            <Crosshair className="h-3.5 w-3.5" />
-            {t('aim.button')}
-          </Button>
-        )}
+        <div className="flex items-center gap-1">
+          {canManage && data && data.others.length > 0 && !aiming && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={guard(() => setAiming(true), { action: tActions('editPrompts') })}
+            >
+              <Crosshair className="h-3.5 w-3.5" />
+              {t('aim.button')}
+            </Button>
+          )}
+          {data && data.aimed.length + data.suggested.length > 0 && (
+            <CardImage card="target-prompts" />
+          )}
+        </div>
       </CardHeader>
       <CardContent className="space-y-5">
         {aiming && data && (
@@ -377,7 +386,10 @@ export function TargetPromptsSection({ auditId, brandId }: { auditId: string; br
                           <TableCell className="align-top whitespace-normal">
                             <AnswerCell row={row} />
                             {row.answer !== null && row.answer !== 'yes' && (
-                              <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                              <span
+                                data-card-image="skip"
+                                className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground"
+                              >
                                 {t('fix.label')}
                                 <InfoTip label={t('fix.label')} text={t(`fix.${kind}`)} />
                               </span>
@@ -412,7 +424,11 @@ export function TargetPromptsSection({ auditId, brandId }: { auditId: string; br
               ) : data.suggested.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   {t('suggested.empty')}{' '}
-                  <Link href={SUGGESTIONS_HREF} className="font-medium text-foreground underline">
+                  <Link
+                    href={SUGGESTIONS_HREF}
+                    data-card-image="skip"
+                    className="font-medium text-foreground underline"
+                  >
                     {t('suggested.open')}
                   </Link>
                 </p>
@@ -432,7 +448,7 @@ export function TargetPromptsSection({ auditId, brandId }: { auditId: string; br
                             />
                           </span>
                         </TableHead>
-                        <TableHead className="w-[15%] text-end">
+                        <TableHead className="w-[15%] text-end" data-card-image="skip">
                           {/* Named even without the Track buttons (axe: empty-table-header). */}
                           <span className="sr-only">{t('suggested.track')}</span>
                           {canManage && (
@@ -460,7 +476,7 @@ export function TargetPromptsSection({ auditId, brandId }: { auditId: string; br
                               tDemandLevel(row.demand)
                             )}
                           </TableCell>
-                          <TableCell className="text-end align-top">
+                          <TableCell className="text-end align-top" data-card-image="skip">
                             {canManage && (
                               <Button
                                 size="sm"

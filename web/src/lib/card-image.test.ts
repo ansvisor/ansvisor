@@ -330,3 +330,27 @@ describe('pictureScale', () => {
     expect(1200 * scale * 12000 * scale).toBeLessThanOrEqual(16_000_001);
   });
 });
+
+describe('what a card says about its layout and its details', () => {
+  it('reads the picked chip of a radio group, never how the list is laid out', () => {
+    const root = mount(`
+      <div data-card>
+        <div role="group" data-card-image="skip"><button aria-pressed="true">List</button></div>
+        <div role="tablist" data-card-image="skip"><button role="tab" aria-selected="true">Priority list</button></div>
+        <div role="radiogroup"><button role="radio" aria-checked="true">Not audited 12</button></div>
+      </div>`);
+    expect(pickedTabs(root)).toEqual(['Not audited 12']);
+  });
+
+  it('keeps a row that opens, without its arrow', () => {
+    const root = mount(`
+      <div data-card>
+        <button data-card-image="keep">HTTPS <span>Strong</span><svg data-card-image="skip"></svg></button>
+        <p>Your plan: <button>Upgrade</button></p>
+      </div>`);
+    stripControls(root);
+    expect(root.querySelector('svg')).toBeNull();
+    expect(root.textContent).toContain('HTTPS Strong');
+    expect(root.textContent).not.toContain('Upgrade');
+  });
+});

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { AlertTriangle, ChevronDown, HelpCircle, Info, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { InfoTip } from '@/components/settings/info-tip';
 import { CATALOG_SETTINGS_PATH } from '@/lib/content/feed-match';
@@ -57,7 +58,10 @@ function Problem({
             <span className="block text-sm font-medium">{title}</span>
             <span className="block text-xs text-muted-foreground">{fix}</span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+          <span
+            data-card-image="skip"
+            className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground"
+          >
             {t('examples')}
             <ChevronDown
               className="h-3.5 w-3.5 transition-transform group-open/examples:rotate-180"
@@ -99,6 +103,7 @@ function NotChecked({ title, detail, action }: { title: string; detail: string; 
       </div>
       <Link
         href={CATALOG_SETTINGS_PATH}
+        data-card-image="skip"
         className="inline-flex h-7 shrink-0 items-center rounded-md border px-3 text-xs font-medium hover:bg-muted"
       >
         {action}
@@ -134,10 +139,13 @@ export function FeedCountriesCard({ read, capped }: { read: FeedCountries; cappe
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-          {t('title')}
-          <InfoTip label={t('aboutLabel')} text={t('about')} />
-        </CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+            {t('title')}
+            <InfoTip label={t('aboutLabel')} text={t('about')} />
+          </CardTitle>
+          <CardImage card="product-countries" range="" />
+        </div>
         <p className="text-sm text-muted-foreground">{lead}</p>
         {capped !== undefined && (
           <p className="text-xs text-muted-foreground">{t('capped', { count: capped })}</p>

@@ -73,7 +73,7 @@ export function WorkStatusBadge({
         data-card-image={status ? undefined : 'skip'}
       >
         {status ? t(status) : t('set')}
-        <ChevronDown className="h-3 w-3" />
+        <ChevronDown data-card-image="skip" className="h-3 w-3" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         {WORK_STATUS_ORDER.map((s) => (

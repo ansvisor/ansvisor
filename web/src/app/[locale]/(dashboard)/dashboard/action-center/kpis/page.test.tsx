@@ -25,6 +25,7 @@ const brand: Brand = {
 };
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string) => key,
 }));
 
