@@ -3,6 +3,7 @@ import type * as lostPrompts from '@/lib/actions/lost-prompts';
 import type * as volumes from '@/lib/actions/volumes';
 import type { VolumeAnalysisStatus } from '@/lib/actions/volumes';
 import type { PromptTablePage, PromptTableQuery } from '@/lib/prompt-table-page';
+import type { Prompt } from '@/types';
 
 /**
  * Tracked Prompts' reads, from the browser, through one route
@@ -25,6 +26,7 @@ type PromptsRead =
   | 'volumeStatus'
   | 'texts'
   | 'tablePage'
+  | 'matching'
   | 'moves'
   | 'platformFigures'
   | 'citationPositions';
@@ -62,6 +64,13 @@ export const readPromptTablePage = (
   options: PromptsReadOptions,
   query: PromptTableQuery & { volumes: boolean },
 ): Promise<PromptTablePage> => read('tablePage', [brandId, options, query]);
+
+/** Every prompt a large brand's search and filters match, for "Select all matching". */
+export const readMatchingPrompts = (
+  brandId: string,
+  options: PromptsReadOptions,
+  query: PromptTableQuery & { volumes: boolean },
+): Promise<Prompt[]> => read('matching', [brandId, options, { ...query, volumes: false }]);
 
 /**
  * Above this many prompts a brand's table pages on the server (Scale PR 5);

@@ -68,6 +68,7 @@ const pageReads = vi.hoisted(() => ({
   readPromptsPageData: vi.fn(),
   readPromptVolumes: vi.fn(),
   readPromptTablePage: vi.fn(),
+  readMatchingPrompts: vi.fn(),
   readPromptPlatformFigures: vi.fn(),
 }));
 // The module's own constants (VOLUME_READ_RETRIES) stay as they are.
@@ -3271,6 +3272,42 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
     expect(pageReads.readPromptVolumes).not.toHaveBeenCalled();
     await act(async () => answer(tablePage([prompt], 1500)));
     expect(container.querySelector('[data-volume-pending]')).toBeNull();
+  });
+
+  it('selects every matching prompt, on every page, and pauses them all', async () => {
+    const all = [1, 2, 3].map((n) => ({ ...prompt, id: `p${n}`, text: `Coffee ${n}?` }));
+    pageReads.readPromptTablePage.mockResolvedValue(tablePage([all[0]], 3));
+    pageReads.readMatchingPrompts.mockResolvedValue(all);
+    actions.setPromptsActive.mockResolvedValue({ updated: 3 });
+    await render(false);
+    await act(async () => {});
+    const head = container.querySelector<HTMLElement>(
+      '[aria-label="Select every prompt on this page"]',
+    )!;
+    await act(async () => head.click());
+    await act(async () => button('Select all 3 matching prompts')!.click());
+    expect(pageReads.readMatchingPrompts).toHaveBeenCalledWith(
+      'b1',
+      expect.anything(),
+      expect.objectContaining({ status: 'tracked' }),
+    );
+    expect(container.textContent).toContain('All 3 matching prompts are selected.');
+    await act(async () => button('Pause')!.click());
+    expect(actions.setPromptsActive).toHaveBeenCalledExactlyOnceWith(['p1', 'p2', 'p3'], false);
+  });
+
+  it('keeps the page ticked and says so when the matching prompts can’t be read', async () => {
+    pageReads.readPromptTablePage.mockResolvedValue(tablePage([prompt], 3));
+    pageReads.readMatchingPrompts.mockRejectedValue(new Error('offline'));
+    await render(false);
+    await act(async () => {});
+    const head = container.querySelector<HTMLElement>(
+      '[aria-label="Select every prompt on this page"]',
+    )!;
+    await act(async () => head.click());
+    await act(async () => button('Select all 3 matching prompts')!.click());
+    expect(button('Select all 3 matching prompts')).toBeDefined();
+    expect(button('Pause')).toBeDefined();
   });
 
   it('asks the server for the search once typing stops', async () => {

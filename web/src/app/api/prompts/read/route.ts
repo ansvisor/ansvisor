@@ -144,6 +144,11 @@ const body = z.discriminatedUnion('read', [
     read: z.literal('tablePage'),
     args: z.tuple([z.guid(), pageDataOptions, tableQuery]),
   }),
+  // Every row the query matches, on every page: "Select all matching".
+  z.object({
+    read: z.literal('matching'),
+    args: z.tuple([z.guid(), pageDataOptions, tableQuery]),
+  }),
 ]);
 
 const orUndefined = <T>(value: T | null | undefined): T | undefined => value ?? undefined;
@@ -310,8 +315,9 @@ export async function POST(req: Request) {
         return options?.first ? page : { ...page, tableViews: undefined };
       };
     }
-  } else if (parsed.data.read === 'tablePage') {
+  } else if (parsed.data.read === 'tablePage' || parsed.data.read === 'matching') {
     const [, options, query] = parsed.data.args;
+    const all = parsed.data.read === 'matching';
     // The roster and its figures, and the volumes apart: each is read once a
     // minute however often the person pages, searches or sorts.
     run = async () => {
@@ -320,7 +326,11 @@ export async function POST(req: Request) {
         volumesOf(query),
         movesOf(query, options),
       ]);
-      return tablePageOf(data, volumes, query, moves, options);
+      if (!all) return tablePageOf(data, volumes, query, moves, options);
+      // The same page, long enough for every row.
+      const count = data.promptSets.reduce((n, ps) => n + ps.prompts.length, 0);
+      const whole = { ...query, page: 0, pageSize: Math.max(1, count) };
+      return (await tablePageOf(data, volumes, whole, moves, options)).rows;
     };
   } else if (parsed.data.read === 'texts') {
     const [, options] = parsed.data.args;

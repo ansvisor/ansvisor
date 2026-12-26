@@ -13,7 +13,11 @@ import {
   type ServerTableSource,
 } from './_server-table';
 
-const reads = vi.hoisted(() => ({ readPromptTablePage: vi.fn(), readPromptTexts: vi.fn() }));
+const reads = vi.hoisted(() => ({
+  readPromptTablePage: vi.fn(),
+  readPromptTexts: vi.fn(),
+  readMatchingPrompts: vi.fn(),
+}));
 vi.mock('@/lib/prompts-reads', () => reads);
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

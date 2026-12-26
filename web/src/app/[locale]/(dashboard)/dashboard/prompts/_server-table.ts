@@ -7,7 +7,13 @@ import {
   type PromptTablePage,
   type PromptTableQuery,
 } from '@/lib/prompt-table-page';
-import { readPromptTablePage, readPromptTexts, type PromptsReadOptions } from '@/lib/prompts-reads';
+import {
+  readMatchingPrompts,
+  readPromptTablePage,
+  readPromptTexts,
+  type PromptsReadOptions,
+} from '@/lib/prompts-reads';
+import type { Prompt } from '@/types';
 
 /**
  * A large brand's table, one page at a time from the server (Scale PR 5):
@@ -177,6 +183,54 @@ export function useServerTablePage(source: ServerTableSource | null, query: Quer
   }, [load, queryKey]);
 
   return { page: source ? page : null, failed, reading, retry };
+}
+
+/**
+ * Every prompt matching a large brand's search and filters, for "Select all
+ * matching": the browser has one page of them. Read when asked for (`read`),
+ * and again after a change (the source's version) while the selection the
+ * rows were read for (`key`) stands, so a bulk action always sees them as
+ * they are now.
+ */
+export function useServerMatching(
+  source: ServerTableSource | null,
+  query: Query | null,
+  key: string,
+  selected: boolean,
+) {
+  const [matching, setMatching] = useState<{ key: string; version: number; rows: Prompt[] } | null>(
+    null,
+  );
+  const [reading, setReading] = useState(false);
+  const latest = useRef({ source, query, key });
+  useEffect(() => {
+    latest.current = { source, query, key };
+  });
+
+  /** The rows, or null when the filters changed while they were read. */
+  const read = useCallback(async (): Promise<Prompt[] | null> => {
+    const { source, query, key } = latest.current;
+    if (!source || !query) return null;
+    setReading(true);
+    try {
+      const rows = await readMatchingPrompts(source.brandId, source.options, query);
+      if (latest.current.key !== key) return null;
+      setMatching({ key, version: source.version, rows });
+      return rows;
+    } finally {
+      setReading(false);
+    }
+  }, []);
+
+  const version = source?.version;
+  const stale = selected && matching?.key === key && matching.version !== version;
+  useEffect(() => {
+    if (!stale) return;
+    // The rows read before stand in until these are back, or if they fail.
+    read().catch((err) => console.error('Failed to read the matching prompts again:', err));
+  }, [stale, version, read]);
+
+  return { rows: selected && matching?.key === key ? matching.rows : null, reading, read };
 }
 
 const NO_TEXTS: string[] = [];
