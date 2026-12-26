@@ -1,10 +1,15 @@
 'use client';
 
 import { useState } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { inLayoutOrder } from '@/lib/dashboards/layout';
-import type { DashboardFilters, DashboardWidget } from '@/lib/dashboards/schema';
-import { DashboardWidgetView, type WidgetEditing } from './dashboard-widget';
+import {
+  templateWidgets,
+  type DashboardFilters,
+  type DashboardWidget,
+} from '@/lib/dashboards/schema';
+import { DashboardWidgetView, widgetPlace, type WidgetEditing } from './dashboard-widget';
 import type { ReadState } from './use-dashboard-reads';
 
 /** A widget's width on the 12-column grid; one column below the grid's own width. */
@@ -120,6 +125,21 @@ export function DashboardGrid({
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/** Before the dashboard is known: the first template's cards, as most dashboards start. */
+export function DashboardGridSkeleton() {
+  return (
+    <div className="@container" aria-hidden data-slot="dashboard-grid-loading">
+      <div className="grid grid-cols-1 items-stretch gap-4 @3xl:grid-cols-12">
+        {templateWidgets('board').map((widget) => (
+          <div key={widget.id} className={cn('flex min-w-0 pt-8', SPAN[widget.w])}>
+            <Skeleton className={cn('flex-1 rounded-xl', widgetPlace(widget))} />
+          </div>
+        ))}
       </div>
     </div>
   );

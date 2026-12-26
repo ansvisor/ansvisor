@@ -30,6 +30,7 @@ import { getOpenActionCountsByKpi } from '@/lib/actions/open-actions-by-kpi';
 import { getBusinessHubCard } from '@/lib/actions/business-hub';
 import { getLocationQuota } from '@/lib/actions/prompt';
 import { readUserBrandState } from '@/lib/actions/user-brand-state';
+import { openDashboards } from '@/lib/actions/dashboards';
 import { getDataHealth, getRepeatGaps } from '@/lib/actions/data-health';
 import { getFirstTimes } from '@/lib/actions/first-times';
 import { getLostAnswers, getLostPrompts } from '@/lib/actions/lost-prompts';
@@ -152,6 +153,7 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   competitorGoalTopics: getCompetitorGoalTopics,
   headToHeadRuns: getHeadToHeadRuns,
   competitorTimeline: getCompetitorTimeline,
+  openDashboards,
 };
 
 const body = z.object({

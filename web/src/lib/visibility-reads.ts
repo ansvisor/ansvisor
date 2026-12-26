@@ -1,6 +1,7 @@
 import type * as chosenFirst from '@/lib/actions/chosen-first';
 import type * as citations from '@/lib/actions/citations';
 import type * as competitor from '@/lib/actions/competitor';
+import type * as dashboards from '@/lib/actions/dashboards';
 import type * as dataHealth from '@/lib/actions/data-health';
 import type * as firstTimes from '@/lib/actions/first-times';
 import type * as insightsAnswers from '@/lib/actions/insights-answers';
@@ -115,6 +116,8 @@ export const VISIBILITY_READS = [
   'competitorGoalTopics',
   'headToHeadRuns',
   'competitorTimeline',
+  // Dashboards: the list with the dashboard to open.
+  'openDashboards',
 ] as const;
 export type VisibilityRead = (typeof VISIBILITY_READS)[number];
 
@@ -158,6 +161,8 @@ export const getBusinessHubCard = via<typeof businessHub.getBusinessHubCard>('in
 export const getLocationQuota = via<typeof prompt.getLocationQuota>('insightsLocationQuota');
 export const readUserBrandState =
   via<typeof userBrandState.readUserBrandState>('insightsUserState');
+
+export const openDashboards = via<typeof dashboards.openDashboards>('openDashboards');
 
 export const getBrandFilterOptions = via<typeof tracking.getBrandFilterOptions>('filterOptions');
 export const getTrackingWindow = via<typeof tracking.getTrackingWindow>('trackingWindow');

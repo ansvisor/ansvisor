@@ -81,6 +81,7 @@ vi.mock('@/lib/actions/business-hub', () => ({ getBusinessHubCard: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => ({ getLocationQuota: vi.fn() }));
 vi.mock('@/lib/actions/user-brand-state', () => ({ readUserBrandState: vi.fn() }));
 vi.mock('@/lib/actions/chosen-first', () => ({ getChosenFirst: vi.fn() }));
+vi.mock('@/lib/actions/dashboards', () => ({ openDashboards: vi.fn() }));
 vi.mock('@/lib/actions/data-health', () => ({ getDataHealth: vi.fn(), getRepeatGaps: vi.fn() }));
 const shopping = vi.hoisted(() => ({
   getCompetitorProducts: vi.fn(),
