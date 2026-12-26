@@ -138,7 +138,12 @@ export function stripControls(root: Element) {
     if (root.contains(el)) remove(el);
   }
   for (const el of Array.from(root.querySelectorAll(LEFT_OUT))) {
-    if (root.contains(el) && !el.closest(KEEP) && !isTableText(el)) remove(el);
+    if (!root.contains(el) || el.closest(KEEP) || isTableText(el)) continue;
+    // A search box's magnifier lies over the field, beside it in the page.
+    if (el.matches('input')) {
+      el.parentElement?.querySelectorAll(':scope > svg.absolute').forEach((icon) => icon.remove());
+    }
+    remove(el);
   }
   // The initials an avatar shows until its logo is in: the logo is in the picture.
   for (const el of Array.from(root.querySelectorAll('[data-slot="avatar-image"]'))) {

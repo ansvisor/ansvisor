@@ -102,6 +102,16 @@ describe('stripControls', () => {
     expect(el.querySelectorAll('a')).toHaveLength(1);
   });
 
+  it('takes a search box out whole, with the magnifier lying over it', () => {
+    const el = mount(
+      '<div><div class="row"><div class="relative"><svg class="pointer-events-none absolute"></svg><input type="search"></div></div><p>Best shoes <svg></svg></p></div>',
+    );
+    stripControls(el);
+    expect(el.querySelector('.row')).toBeNull();
+    expect(el.querySelectorAll('svg')).toHaveLength(1);
+    expect(el.textContent).toContain('Best shoes');
+  });
+
   it('keeps the content, an emptied cell and what a card keeps', () => {
     const el = card();
     stripControls(el);
