@@ -38,7 +38,6 @@ const getTopicMap = vi.fn(async () => ({
   links: [{ topicId: 't1', domain: 'acme.example', citations: 6 }],
   siteKinds: { 'acme.example': 'you' },
 }));
-vi.mock('@/lib/actions/topic-map', () => ({ getTopicMap }));
 // The leaderboard's rows: none unless a test gives some.
 let topicRows: Record<string, unknown>[] = [];
 const getTopicsOverview = vi.fn(async () => ({ topics: topicRows, unassignedPromptCount: 0 }));
@@ -63,8 +62,8 @@ const updateTopic = vi.fn(async (id: string, name: string) => ({
   isActive: true,
   createdAt: '',
 }));
+vi.mock('@/lib/prompt-tab-reads', () => ({ getTopicMap, getTopicsOverview }));
 vi.mock('@/lib/actions/topic', () => ({
-  getTopicsOverview,
   getPromptCountByTopic,
   deleteTopic,
   getTopics,

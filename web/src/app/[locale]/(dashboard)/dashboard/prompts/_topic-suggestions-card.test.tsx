@@ -22,6 +22,7 @@ const actions = vi.hoisted(() => ({
   dismissTopicSuggestion: vi.fn(),
 }));
 vi.mock('@/lib/actions/topic-suggestions', () => actions);
+vi.mock('@/lib/prompt-tab-reads', () => actions);
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, href }: { children: React.ReactNode; href: string }) => (
@@ -65,8 +66,8 @@ async function render(canManage: boolean, ideas: Idea[] = []) {
   await act(async () => {});
 }
 
-/** The card as the tab renders it, closed; `ready` once the tab's own data is in. */
-async function mount(canManage: boolean, ideas: Idea[], ready = false) {
+/** The card as the tab renders it, closed. */
+async function mount(canManage: boolean, ideas: Idea[]) {
   actions.getTopicSuggestions.mockResolvedValue({
     ok: true,
     suggestions: ideas.map((idea) => ({
@@ -84,12 +85,7 @@ async function mount(canManage: boolean, ideas: Idea[], ready = false) {
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
-          <TopicSuggestionsCard
-            brandId="b1"
-            canManage={canManage}
-            onAccepted={onAccepted}
-            ready={ready}
-          />
+          <TopicSuggestionsCard brandId="b1" canManage={canManage} onAccepted={onAccepted} />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
     );
@@ -327,18 +323,14 @@ describe('TopicSuggestionsCard — the open strip (topic suggestions mockup, 202
   const strip = () => container.querySelector('[data-topic-ideas-strip]');
   const link = () => container.querySelector<HTMLAnchorElement>('a[href*="discover-topics"]');
 
-  it('reads nothing until the tab has its data, then names the ideas, measured first', async () => {
+  it('names the ideas read with the tab, measured first', async () => {
     const four = [
       { id: 'a', name: 'Organic cotton' },
       { id: 'b', name: 'School uniforms', source: 'catalog' },
       { id: 'c', name: 'Raincoats', source: 'fanout' },
       { id: 'd', name: 'Size guide' },
     ];
-    await mount(true, four, false);
-    expect(actions.getTopicSuggestions).not.toHaveBeenCalled();
-    expect(strip()).toBeNull();
-
-    await mount(true, four, true);
+    await mount(true, four);
     expect(actions.getTopicSuggestions).toHaveBeenCalledWith('b1');
     expect(strip()?.textContent).toBe('4 new topic ideas· School uniforms, Raincoats, +2');
     expect(link()?.getAttribute('href')).toBe('/dashboard/prompts/suggestions#discover-topics');
@@ -346,18 +338,18 @@ describe('TopicSuggestionsCard — the open strip (topic suggestions mockup, 202
   });
 
   it('names one idea without a "+"', async () => {
-    await mount(true, [{ id: 'a', name: 'Raincoats' }], true);
+    await mount(true, [{ id: 'a', name: 'Raincoats' }]);
     expect(strip()?.textContent).toBe('1 new topic idea· Raincoats');
   });
 
   it("gives an analyst the names, not the link: the ideas' card is a manager's", async () => {
-    await mount(false, [{ id: 'a', name: 'Raincoats' }], true);
+    await mount(false, [{ id: 'a', name: 'Raincoats' }]);
     expect(strip()).not.toBeNull();
     expect(link()).toBeNull();
   });
 
   it('is the closed line as before without ideas', async () => {
-    await mount(true, [], true);
+    await mount(true, []);
     expect(strip()).toBeNull();
     expect(container.textContent).toContain('Topic Suggestions');
   });

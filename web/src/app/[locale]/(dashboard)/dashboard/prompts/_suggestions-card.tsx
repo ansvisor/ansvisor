@@ -62,10 +62,8 @@ import { cn } from '@/lib/utils';
 import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
 import { readUrlChoice, readUrlParam } from '@/lib/url-state';
 import {
-  getPromptSuggestions,
   readAllPromptSuggestions,
   refreshPromptSuggestions,
-  getSuggestionSourceCounts,
   topUpPromptSuggestions,
   acceptSuggestion,
   dismissSuggestion,
@@ -74,6 +72,7 @@ import {
   type BusinessHubTopicsResult,
   type PromptSuggestion,
 } from '@/lib/actions/prompt-suggestions';
+import { getPromptSuggestions, getSuggestionSourceCounts } from '@/lib/prompt-tab-reads';
 import { languageOptions } from '@/lib/market-options';
 import { SearchSelect } from '@/components/dashboard/search-select';
 import { useBrandStore } from '@/stores/use-brand-store';

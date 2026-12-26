@@ -10,12 +10,11 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import {
   deleteTopic,
   getPromptCountByTopic,
-  getTopicsOverview,
   type TopicOverviewRow,
   type TopicOverviewSummary,
 } from '@/lib/actions/topic';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
-import { getTopicMap } from '@/lib/actions/topic-map';
+import { getTopicMap, getTopicsOverview } from '@/lib/prompt-tab-reads';
 import type { TopicMapData } from '@/lib/topics/map';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { TopicMap } from './_topic-map';
@@ -873,12 +872,11 @@ export function TopicsTab({
       ) : null}
 
       {/* Topic Suggestions (#463) — collapsed by default, naming the open
-          ideas once the tab's data is in; never generates on page load. */}
+          ideas; never generates on page load. */}
       <TopicSuggestionsCard
         brandId={activeBrandId}
         canManage={canManage}
         onAccepted={reloadChanged}
-        ready={!loading}
       />
 
       {/* Leaderboard */}
