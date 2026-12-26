@@ -25118,7 +25118,13 @@
           "added": "Promptを追加しました",
           "deleted": "Promptを削除しました",
           "bulk_added": "{count, plural, other {#件のPromptを追加しました}}",
-          "bulk_deleted": "{count, plural, other {#件のPromptを削除しました}}"
+          "bulk_deleted": "{count, plural, other {#件のPromptを削除しました}}",
+          "paused": "Promptを一時停止しました",
+          "resumed": "Promptを再開しました",
+          "bulk_paused": "{count, plural, other {#件のPromptを一時停止しました}}",
+          "bulk_resumed": "{count, plural, other {#件のPromptを再開しました}}",
+          "frequency_changed": "Promptの頻度を変更しました: {frequency}",
+          "bulk_frequency_changed": "{count, plural, other {#件のPromptの頻度を変更しました}}: {frequency}"
         },
         "cms": {
           "draft_sent": "ページを{provider}に下書きとして送信しました",

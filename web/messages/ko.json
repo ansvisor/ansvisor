@@ -25100,7 +25100,13 @@
           "added": "Prompt를 추가했습니다",
           "deleted": "Prompt를 삭제했습니다",
           "bulk_added": "{count, plural, other {Prompt #개를 추가했습니다}}",
-          "bulk_deleted": "{count, plural, other {Prompt #개를 삭제했습니다}}"
+          "bulk_deleted": "{count, plural, other {Prompt #개를 삭제했습니다}}",
+          "paused": "Prompt를 일시 중지했습니다",
+          "resumed": "Prompt를 다시 시작했습니다",
+          "bulk_paused": "{count, plural, other {Prompt #개를 일시 중지했습니다}}",
+          "bulk_resumed": "{count, plural, other {Prompt #개를 다시 시작했습니다}}",
+          "frequency_changed": "Prompt의 빈도를 변경했습니다: {frequency}",
+          "bulk_frequency_changed": "{count, plural, other {Prompt #개의 빈도를 변경했습니다}}: {frequency}"
         },
         "cms": {
           "draft_sent": "페이지를 {provider}에 초안으로 보냈습니다",

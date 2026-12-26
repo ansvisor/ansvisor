@@ -76,6 +76,12 @@ import {
   type StoredPromptSummaries,
 } from '@/lib/prompt-summaries';
 import { assertWritable } from '@/lib/subscription-guard';
+import {
+  CHANGED_PROMPT,
+  logChangedPrompts,
+  logPromptChange,
+  type ChangedPromptRow,
+} from '@/lib/activity-log/prompts';
 import { recordPromptChange, sessionActorId } from '@/lib/activity-log/record';
 import { cleanPickedEngines, type PickedPromptEngines } from '@/lib/prompt-engines';
 import { isManager } from '@/lib/session-role';
@@ -1422,6 +1428,7 @@ export async function setPromptActive(
     .single();
   if (error || !data) return { error: error?.message ?? 'Failed to update the prompt' };
   if (resumedOrg) await settleOrgSlots(resumedOrg);
+  await logChangedPrompts(supabase, isActive ? 'resumed' : 'paused', [data as ChangedPromptRow]);
   return { prompt: mapPromptRow(data as Record<string, unknown>) };
 }
 
@@ -1587,7 +1594,10 @@ async function pauseSomePrompts(brandId: string, ids: string[]): Promise<PauseBr
       message: 'Only an admin or a manager can pause prompts.',
     };
   }
-  return pausePromptsWith(supabase, brandId, ids);
+  const result = await pausePromptsWith(supabase, brandId, ids);
+  if (!result.ok) return result;
+  await logPromptChange(supabase, 'paused', brandId, () => result.prompts);
+  return { ok: true, paused: result.paused };
 }
 
 export async function deletePrompt(id: string): Promise<void> {
@@ -1598,74 +1608,9 @@ export async function deletePrompt(id: string): Promise<void> {
     .from('prompts')
     .delete()
     .eq('id', id)
-    .select('id, text, prompt_set_id');
+    .select(CHANGED_PROMPT);
   if (error) throw new Error(error.message);
-  await logPromptsDeleted(supabase, (data ?? []) as DeletedPromptRow[]);
-}
-
-/**
- * Logs a change to a brand's prompts in the activity log (00602), in the
- * brand's own workspace as the person reads it. Never throws: the change
- * went through either way.
- */
-async function logPromptChange(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  change: 'added' | 'deleted',
-  brandId: string,
-  prompts: () => { id: string; text: string | null }[],
-): Promise<void> {
-  try {
-    const { data: brand } = await supabase
-      .from('brands')
-      .select('organization_id')
-      .eq('id', brandId)
-      .maybeSingle();
-    if (!brand?.organization_id) return;
-    await recordPromptChange(change, {
-      organizationId: brand.organization_id as string,
-      brandId,
-      actorId: await sessionActorId(supabase),
-      prompts: prompts(),
-    });
-  } catch (err) {
-    console.error('Activity log: could not log a prompt change:', err);
-  }
-}
-
-interface DeletedPromptRow {
-  id: string;
-  text: string | null;
-  prompt_set_id: string | null;
-}
-
-/** Logs deleted prompts, one row per brand they were of. */
-async function logPromptsDeleted(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  rows: DeletedPromptRow[],
-): Promise<void> {
-  try {
-    const setIds = [
-      ...new Set(rows.map((r) => r.prompt_set_id).filter((id): id is string => !!id)),
-    ];
-    if (setIds.length === 0) return;
-    const { data: sets } = await supabase
-      .from('prompt_sets')
-      .select('id, brand_id')
-      .in('id', setIds);
-    const brandOf = new Map((sets ?? []).map((set) => [set.id as string, set.brand_id as string]));
-    const byBrand = new Map<string, DeletedPromptRow[]>();
-    for (const row of rows) {
-      const brandId = row.prompt_set_id ? brandOf.get(row.prompt_set_id) : undefined;
-      if (brandId) byBrand.set(brandId, [...(byBrand.get(brandId) ?? []), row]);
-    }
-    for (const [brandId, deleted] of byBrand) {
-      await logPromptChange(supabase, 'deleted', brandId, () =>
-        deleted.map((row) => ({ id: row.id, text: row.text })),
-      );
-    }
-  } catch (err) {
-    console.error('Activity log: could not log deleted prompts:', err);
-  }
+  await logChangedPrompts(supabase, 'deleted', (data ?? []) as ChangedPromptRow[]);
 }
 
 export type SetPromptsActiveResult =
@@ -1714,17 +1659,22 @@ export async function setPromptsActive(
     if (refused) return refused;
   }
 
-  let updated = 0;
+  const changed: ChangedPromptRow[] = [];
+  let failed: string | null = null;
   for (const chunk of chunks) {
     const { data, error } = await supabase
       .from('prompts')
       .update(activeColumns(isActive))
       .in('id', chunk)
-      .select('id');
-    if (error) return updated > 0 ? { updated } : { error: error.message };
-    updated += data?.length ?? 0;
+      .select(CHANGED_PROMPT);
+    if (error) {
+      failed = error.message;
+      break;
+    }
+    changed.push(...((data ?? []) as ChangedPromptRow[]));
   }
-  return { updated };
+  await logChangedPrompts(supabase, isActive ? 'resumed' : 'paused', changed);
+  return failed && changed.length === 0 ? { error: failed } : { updated: changed.length };
 }
 
 /** What staff allowed the workspace (organizations.max_daily_runs, 00638); 1 when unreadable. */
@@ -2006,7 +1956,8 @@ export async function setPromptsFrequency(
   const columns = weekly
     ? { tracking_frequency: 'weekly', daily_runs: 1, weekly_day: day as number }
     : { tracking_frequency: 'daily', daily_runs: runs };
-  let updated = 0;
+  const changed: ChangedPromptRow[] = [];
+  let failed: string | null = null;
   for (let i = 0; i < changing.length; i += BULK_LOCATION_READ_CHUNK) {
     const { data, error } = await supabase
       .from('prompts')
@@ -2015,11 +1966,20 @@ export async function setPromptsFrequency(
         'id',
         changing.slice(i, i + BULK_LOCATION_READ_CHUNK).map((row) => row.id),
       )
-      .select('id');
-    if (error) return { error: error.message };
-    updated += data?.length ?? 0;
+      .select(CHANGED_PROMPT);
+    if (error) {
+      failed = error.message;
+      break;
+    }
+    changed.push(...((data ?? []) as ChangedPromptRow[]));
   }
-  return { updated };
+  await logChangedPrompts(
+    supabase,
+    'frequency_changed',
+    changed,
+    weekly ? { frequency: 'weekly', day } : { frequency: 'daily', runs },
+  );
+  return failed ? { error: failed } : { updated: changed.length };
 }
 
 /**
@@ -2044,9 +2004,9 @@ export async function deletePrompts(
     .from('prompts')
     .delete()
     .in('id', ids)
-    .select('id, text, prompt_set_id');
+    .select(CHANGED_PROMPT);
   if (error) return { error: error.message };
-  await logPromptsDeleted(supabase, (data ?? []) as DeletedPromptRow[]);
+  await logChangedPrompts(supabase, 'deleted', (data ?? []) as ChangedPromptRow[]);
   return { deletedIds: (data ?? []).map((row) => row.id as string) };
 }
 

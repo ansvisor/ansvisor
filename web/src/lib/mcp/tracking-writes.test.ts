@@ -56,7 +56,7 @@ beforeEach(() => {
   h.readTopic.mockResolvedValue({ id: 'topic-1', brand_id: 'brand-1', name: 'Pricing' });
   h.addCompetitors.mockResolvedValue({ ok: true, code: 'ok', added: [], skipped: [] });
   h.removeCompetitor.mockResolvedValue({ ok: true, removed: { id: 'c1' } });
-  h.pause.mockResolvedValue({ ok: true, paused: ['p1'] });
+  h.pause.mockResolvedValue({ ok: true, paused: ['p1'], prompts: [{ id: 'p1', text: 'a' }] });
   h.addPrompts.mockResolvedValue({
     ok: true,
     code: 'ok',

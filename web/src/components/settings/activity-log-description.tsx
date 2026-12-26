@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback } from 'react';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { CMS_NAMES } from '@/lib/content/cms-names';
 import { INTEGRATION_NAMES } from '@/lib/activity-log/integration-names';
 import { isNotificationKind } from '@/lib/notification-preferences';
 import { LOG_STREAM_NAMES } from '@/lib/log-stream';
+import { weeklyDayDate } from '@/lib/weekly-tracking';
 import type { ActivityLogEntry } from '@/lib/actions/activity-log';
 
 export interface ActivityDescription {
@@ -39,6 +40,8 @@ const num = (value: unknown): number | null =>
 export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityDescription {
   const t = useTranslations('settings.activityLog');
   const tSettings = useTranslations('settings');
+  const tFrequency = useTranslations('prompts.frequency');
+  const format = useFormatter();
 
   return useCallback(
     (entry) => {
@@ -89,6 +92,17 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
         const list = Array.isArray(d.texts) ? d.texts.map(str).filter(Boolean) : [];
         return list.length > 0 ? list.join(' · ') : null;
       };
+
+      // How often prompts run now: "Weekly · Mon", "Daily" or "2× a day".
+      const frequency = () =>
+        d.frequency === 'weekly'
+          ? tFrequency('cellWeekly', {
+              day: format.dateTime(weeklyDayDate(num(d.day)), {
+                weekday: 'short',
+                timeZone: 'UTC',
+              }),
+            })
+          : tFrequency('cellDaily', { count: num(d.runs) ?? 1 });
 
       switch (entry.action) {
         case 'team.member_invited':
@@ -192,6 +206,33 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
         case 'prompt.bulk_deleted':
           return {
             text: t('actions.prompt.bulk_deleted', { count: num(d.count) ?? 0 }),
+            detail: texts(),
+          };
+        case 'prompt.paused':
+          return { text: t('actions.prompt.paused'), detail: str(d.text) };
+        case 'prompt.resumed':
+          return { text: t('actions.prompt.resumed'), detail: str(d.text) };
+        case 'prompt.bulk_paused':
+          return {
+            text: t('actions.prompt.bulk_paused', { count: num(d.count) ?? 0 }),
+            detail: texts(),
+          };
+        case 'prompt.bulk_resumed':
+          return {
+            text: t('actions.prompt.bulk_resumed', { count: num(d.count) ?? 0 }),
+            detail: texts(),
+          };
+        case 'prompt.frequency_changed':
+          return {
+            text: t('actions.prompt.frequency_changed', { frequency: frequency() }),
+            detail: str(d.text),
+          };
+        case 'prompt.bulk_frequency_changed':
+          return {
+            text: t('actions.prompt.bulk_frequency_changed', {
+              count: num(d.count) ?? 0,
+              frequency: frequency(),
+            }),
             detail: texts(),
           };
         case 'cms.draft_sent': {
@@ -417,6 +458,6 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           };
       }
     },
-    [t, tSettings],
+    [t, tSettings, tFrequency, format],
   );
 }

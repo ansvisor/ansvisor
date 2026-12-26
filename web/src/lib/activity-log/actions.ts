@@ -45,7 +45,19 @@ export const ACTIVITY_AREAS = {
     'brand.resumed',
     'brand.settings_saved',
   ],
-  prompt: ['prompt.added', 'prompt.deleted', 'prompt.bulk_added', 'prompt.bulk_deleted'],
+  // Added or deleted, paused or resumed, and how often they run: daily or weekly.
+  prompt: [
+    'prompt.added',
+    'prompt.deleted',
+    'prompt.bulk_added',
+    'prompt.bulk_deleted',
+    'prompt.paused',
+    'prompt.resumed',
+    'prompt.bulk_paused',
+    'prompt.bulk_resumed',
+    'prompt.frequency_changed',
+    'prompt.bulk_frequency_changed',
+  ],
   cms: ['cms.draft_sent', 'cms.connected', 'cms.disconnected'],
   // Settings › Organization › Export your data (00642): a package started, and taken.
   data: ['data.export_started', 'data.export_downloaded'],

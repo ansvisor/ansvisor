@@ -25073,7 +25073,13 @@
           "added": "添加了一个 Prompt",
           "deleted": "删除了一个 Prompt",
           "bulk_added": "{count, plural, other {添加了 # 个 Prompt}}",
-          "bulk_deleted": "{count, plural, other {删除了 # 个 Prompt}}"
+          "bulk_deleted": "{count, plural, other {删除了 # 个 Prompt}}",
+          "paused": "暂停了一个 Prompt",
+          "resumed": "恢复了一个 Prompt",
+          "bulk_paused": "{count, plural, other {暂停了 # 个 Prompt}}",
+          "bulk_resumed": "{count, plural, other {恢复了 # 个 Prompt}}",
+          "frequency_changed": "更改了一个 Prompt 的频率：{frequency}",
+          "bulk_frequency_changed": "{count, plural, other {更改了 # 个 Prompt 的频率}}：{frequency}"
         },
         "cms": {
           "draft_sent": "将一个页面作为草稿发送到 {provider}",

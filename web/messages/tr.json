@@ -25117,7 +25117,13 @@
           "added": "Bir Prompt ekledi",
           "deleted": "Bir Prompt’u sildi",
           "bulk_added": "{count, plural, one {# Prompt} other {# Prompt}} ekledi",
-          "bulk_deleted": "{count, plural, one {# Prompt} other {# Prompt}} sildi"
+          "bulk_deleted": "{count, plural, one {# Prompt} other {# Prompt}} sildi",
+          "paused": "Bir Prompt’u duraklattı",
+          "resumed": "Bir Prompt’u yeniden başlattı",
+          "bulk_paused": "{count, plural, one {# Prompt} other {# Prompt}} duraklattı",
+          "bulk_resumed": "{count, plural, one {# Prompt} other {# Prompt}} yeniden başlattı",
+          "frequency_changed": "Bir Prompt’un sıklığını değiştirdi: {frequency}",
+          "bulk_frequency_changed": "{count, plural, one {# Prompt} other {# Prompt}} için sıklığı değiştirdi: {frequency}"
         },
         "cms": {
           "draft_sent": "{provider} sitesine bir sayfayı taslak olarak gönderdi",
