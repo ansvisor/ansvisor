@@ -22811,6 +22811,11 @@
       "topSource": "المصدر الأكثر استشهادًا به هو <b>{domain}</b> ({share})",
       "askWhyText": "لماذا تغيّرت استشهاداتنا؟ {summary}"
     },
+    "tabs": {
+      "label": "طرق عرض الإحالات",
+      "sources": "المصادر",
+      "summary": "الملخص"
+    },
     "sourcesTitle": "أهم المصادر",
     "tabDomains": "النطاقات",
     "tabUrls": "عناوين URL",

@@ -4,7 +4,7 @@ route: /dashboard/citations
 keywords: [citations, citation position, rank among sources, source classes, who ai cites over time, source class trend, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites, news sites, corporate sites, company sites, source types news corporate, youtube, youtube videos, cited videos, youtube shorts, video citations, mark as ours, our videos, youtube channel, own videos, citation decay, stopped being cited, lost citations, fading pages, pages AI stopped citing, where it stopped, cited there now, social tab, reddit, subreddits, reddit communities, linkedin, tiktok, instagram, quora, social channels, community citations]
 synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page, which videos AI cites, which of our videos AI cites, our youtube channel, videos in AI answers, citations dropping, page no longer cited, decay tab, which reddit threads AI cites, social media in AI answers, which subreddits AI cites]
 plan: all
-updated: 2026-12-24
+updated: 2026-12-26
 last_checked: 2026-12-23
 owner: Cihan
 app_version: 0.3.0
@@ -12,6 +12,15 @@ approved: true
 sources: [docs/guides/citations.mdx]
 ---
 The **Citations** tab of **Visibility** (it used to be the Citations page) lists the domains and URLs that AI engines cited in their answers to your tracked prompts, for the brand selected in the sidebar. Open it from the tabs under Visibility's header, or from **Visibility › Citations** in the sidebar. It shows which sources AI engines rely on when they answer questions in your category, and sorts them by source type. It reads the answers your tracking already collects.
+
+## Sources and Summary
+
+The tab has two views, at the top:
+
+- **Sources**, which it opens on: the **Top Sources** card with its tables of domains and URLs.
+- **Summary**: the summary cards, **Source classes**, **Who AI cites over time** and the forums of your markets.
+
+The filters and the line under them are the same on both, and the view is kept in the page's address.
 
 ## Filters
 
@@ -30,7 +39,7 @@ Under the filters, one line on a dark card, as on Mentions, sums up the tab: the
 
 ## Summary cards
 
-Four cards sit at the top of the tab:
+Four cards sit at the top of **Summary**:
 
 - **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.
 - **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.
@@ -39,7 +48,7 @@ Four cards sit at the top of the tab:
 
 ## Source classes
 
-Under the summary cards, **Source classes** sorts every citation in the window into five classes, built on the source types:
+Under the summary cards on **Summary**, **Source classes** sorts every citation in the window into five classes, built on the source types:
 
 - **Yours**: your own domains (You).
 - **Earned**: News, Editorial, Review, Institutional, Corporate and Other sites.
@@ -47,7 +56,7 @@ Under the summary cards, **Source classes** sorts every citation in the window i
 - **Competitor**: your competitors' domains.
 - **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.
 
-A bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to list its sites on **Domains**. The chip beside the search box clears it. **Gap** opens **Competitor Gaps**.
+A bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to open **Sources** on its sites, on **Domains**; the chip beside the search box clears it. **Gap** opens **Competitor Gaps**.
 
 ## Who AI cites over time
 
@@ -55,11 +64,11 @@ Under the five class cards, **Who AI cites over time** shows the same classes da
 
 ## User content in your markets
 
-This card lists the main forums and review sites of each market your answers were tracked in, with how often AI cited them in the window. For example, Türkiye shows Ekşi Sözlük and Şikayetvar. Arabic markets have no list yet.
+At the end of **Summary**, this card lists the main forums and review sites of each market your answers were tracked in, with how often AI cited them in the window. For example, Türkiye shows Ekşi Sözlük and Şikayetvar. Arabic markets have no list yet.
 
 ## Top Sources and the source choice
 
-The **Top Sources** card has eight tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social**, **Decay** and **Google vs AI**. It opens on **URLs**. **Google vs AI** puts each of your pages' Google position and clicks from Search Console beside its AI citations.
+On **Sources**, the **Top Sources** card has eight tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list**, **YouTube**, **Social**, **Decay** and **Google vs AI**. It opens on **URLs**. **Google vs AI** puts each of your pages' Google position and clicks from Search Console beside its AI citations.
 
 Above the Domains and URLs tables, four buttons choose which sources they list:
 

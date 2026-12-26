@@ -22819,6 +22819,11 @@
       "topSource": "最も引用されたソースは<b>{domain}</b>（{share}）",
       "askWhyText": "引用が変化した理由は？ {summary}"
     },
+    "tabs": {
+      "label": "引用ビュー",
+      "sources": "情報ソース",
+      "summary": "概要"
+    },
     "sourcesTitle": "上位の参照元",
     "tabDomains": "ドメイン",
     "tabUrls": "URL",

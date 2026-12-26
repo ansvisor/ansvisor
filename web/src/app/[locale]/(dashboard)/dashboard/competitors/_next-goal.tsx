@@ -43,6 +43,7 @@ export function NextGoalCard({
   period,
   platform,
   topics,
+  topicsPending = false,
   onCompare,
 }: {
   goal: NextGoal;
@@ -50,6 +51,8 @@ export function NextGoalCard({
   period: string;
   platform: PlatformLever | null;
   topics: TopicLever[] | 'loading' | null;
+  /** The topics are the last range's, while the new one's are read: dimmed. */
+  topicsPending?: boolean;
   onCompare: (competitorId: string) => void;
 }) {
   const t = useTranslations('competitors.goal');
@@ -243,7 +246,10 @@ export function NextGoalCard({
             </div>
           ) : (
             topicList.length > 0 && (
-              <>
+              <div
+                aria-busy={topicsPending || undefined}
+                className={cn('transition-opacity', topicsPending && 'opacity-60')}
+              >
                 <p className="mt-3 text-xs text-muted-foreground">{t('topics')}</p>
                 <ul data-slot="goal-topics" className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
                   {topicList.map((topic) => (
@@ -261,7 +267,7 @@ export function NextGoalCard({
                     </li>
                   ))}
                 </ul>
-              </>
+              </div>
             )
           )}
         </div>
@@ -283,6 +289,16 @@ export function NextGoalCard({
         {compare(rival)}
       </div>
     </GoalCard>
+  );
+}
+
+/** The goal's and the road's places while the first ranking is read, so the list under them doesn't move down. */
+export function NextGoalSkeleton() {
+  return (
+    <div data-slot="next-goal-loading" aria-busy="true" className="space-y-3">
+      <Skeleton className="h-72 rounded-xl border lg:h-[156px]" />
+      <Skeleton className="h-[106px] rounded-xl border bg-card" />
+    </div>
   );
 }
 

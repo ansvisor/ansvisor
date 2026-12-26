@@ -22774,6 +22774,11 @@
       "topSource": "被引用最多的来源是 <b>{domain}</b>（{share}）",
       "askWhyText": "为什么我们的引用发生了变化？{summary}"
     },
+    "tabs": {
+      "label": "引用视图",
+      "sources": "来源",
+      "summary": "摘要"
+    },
     "sourcesTitle": "热门来源",
     "tabDomains": "域名",
     "tabUrls": "URL",
