@@ -195,6 +195,18 @@ describe('the blocks as Docs API requests', () => {
     for (const request of reset) {
       expect(Object.values(request)[0].range).toEqual({ startIndex: 1, endIndex: 13 });
     }
+    // Every text style, the size Google writes on the cells too: named fields left it.
+    expect(reset[2].updateTextStyle).toMatchObject({ textStyle: {}, fields: '*' });
+    // Each cell's text again, once it is written.
+    for (const [i, request] of requests.entries()) {
+      if (i <= inserted || !request.insertText) continue;
+      const { location, text } = request.insertText;
+      expect(requests[i + 1].updateTextStyle).toEqual({
+        range: { startIndex: location.index, endIndex: location.index + text.length },
+        textStyle: {},
+        fields: '*',
+      });
+    }
   });
 
   it('asks Google to fetch only https images, else writes the linked address', () => {
