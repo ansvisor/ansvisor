@@ -43,7 +43,7 @@ Also under **More tools**, each with **Open the guide**:
 - **Ansvisor CLI**: the same numbers in a terminal or CI.
 - **Chrome extension** and **VS Code**: a page's AI readiness score as you browse or write. You install these two from our GitHub repository; they aren't in the Chrome or VS Code store yet.
 
-**Shopify** opens the brand's **Tracking** tab, where you copy the pixel that counts orders from AI visits.
+**Shopify** opens the brand's **Tracking** tab, at **Conversions from AI visits**. Tick **Track conversions from AI visits** to get the pixel that counts orders from AI visits.
 
 ## Connect an AI builder
 

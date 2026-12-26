@@ -25119,7 +25119,13 @@
           "added": "Dodano prompt",
           "deleted": "Usunięto prompt",
           "bulk_added": "Dodano {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
-          "bulk_deleted": "Usunięto {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}"
+          "bulk_deleted": "Usunięto {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+          "paused": "Wstrzymano prompt",
+          "resumed": "Wznowiono prompt",
+          "bulk_paused": "Wstrzymano {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+          "bulk_resumed": "Wznowiono {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+          "frequency_changed": "Zmieniono częstotliwość promptu: {frequency}",
+          "bulk_frequency_changed": "Zmieniono częstotliwość {count, plural, one {# promptu} few {# promptów} many {# promptów} other {# promptu}}: {frequency}"
         },
         "cms": {
           "draft_sent": "Wysłano stronę do {provider} jako szkic",
@@ -28988,6 +28994,7 @@
         "description": "Śledź użytkowników, którzy przeszli z asystenta AI do rejestracji, formularza demo lub zamówienia, aby Edytor treści pokazywał przychody generowane przez poszczególne strony.",
         "label": "Śledź konwersje z wizyt AI",
         "help": "Gdy funkcja jest wyłączona i używany jest tag bez nich, fragment kodu nie przechowuje niczego w przeglądarce. Gdy jest włączona, przechowuje losowy identyfikator wyłącznie dla odwiedzających z AI – nigdy nazwisko ani adres e-mail.",
+        "shopifyHint": "Sklep na Shopify? Włącz tę opcję, aby otrzymać kod, który zlicza zamówienia ze sklepu pochodzące z wizyt AI.",
         "managersOnly": "Tylko Administratorzy i Menedżerowie mogą to zmienić.",
         "on": "Konwersje są włączone. Użyj poniższego tagu na swojej stronie.",
         "off": "Konwersje są wyłączone. Umieść z powrotem tag bez nich na swojej stronie – do tego czasu nadal przechowuje on identyfikator w przeglądarkach odwiedzających.",

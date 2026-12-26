@@ -19,8 +19,8 @@ export interface GuideIntegration {
   href?: string;
   /** Its folder under integrations/ in the repository: the code, with its setup steps. */
   repo?: string;
-  /** Set up on a tab of the open brand's settings. */
-  brandTab?: 'tracking';
+  /** Set up in the open brand's Conversions from AI visits card, on its Tracking tab. */
+  conversions?: true;
   /** Opens a panel on the page: how to connect an AI builder (config/ai-builders.ts). */
   panel?: true;
   /** Part of the Enterprise plan on Ansvisor Cloud. */
@@ -217,7 +217,7 @@ export const GUIDE_INTEGRATIONS: readonly GuideIntegration[] = [
     name: 'Shopify',
     category: 'stores',
     line: 'shopifyOrders',
-    brandTab: 'tracking',
+    conversions: true,
   },
   {
     key: 'microsoft-teams',

@@ -25129,7 +25129,13 @@
           "added": "Einen Prompt hinzugefügt",
           "deleted": "Einen Prompt gelöscht",
           "bulk_added": "{count, plural, one {# Prompt} other {# Prompts}} hinzugefügt",
-          "bulk_deleted": "{count, plural, one {# Prompt} other {# Prompts}} gelöscht"
+          "bulk_deleted": "{count, plural, one {# Prompt} other {# Prompts}} gelöscht",
+          "paused": "Einen Prompt pausiert",
+          "resumed": "Einen Prompt fortgesetzt",
+          "bulk_paused": "{count, plural, one {# Prompt} other {# Prompts}} pausiert",
+          "bulk_resumed": "{count, plural, one {# Prompt} other {# Prompts}} fortgesetzt",
+          "frequency_changed": "Häufigkeit eines Prompts geändert: {frequency}",
+          "bulk_frequency_changed": "Häufigkeit von {count, plural, one {# Prompt} other {# Prompts}} geändert: {frequency}"
         },
         "cms": {
           "draft_sent": "Eine Seite als Entwurf an {provider} gesendet",
@@ -28998,6 +29004,7 @@
         "description": "Verfolgen Sie Besucher, die über einen KI-Assistenten kamen, bis zur Registrierung, Demo-Anfrage oder Bestellung, damit der Inhalts-Editor zeigt, was jede Seite einbringt.",
         "label": "Conversions aus KI-Besuchen erfassen",
         "help": "Deaktiviert, mit dem Tag ohne sie, speichert das Snippet nichts im Browser. Aktiviert, speichert es eine zufällige ID ausschließlich für KI-Besucher, niemals Namen oder E-Mail-Adressen.",
+        "shopifyHint": "Nutzen Sie Shopify? Schalten Sie dies ein, um den Code zu erhalten, der die Bestellungen Ihres Shops aus KI-Besuchen zählt.",
         "managersOnly": "Dies können nur Admins und Manager ändern.",
         "on": "Conversions sind aktiviert. Verwenden Sie den unten stehenden Tag auf Ihrer Website.",
         "off": "Conversions sind deaktiviert. Fügen Sie den Tag ohne sie wieder auf Ihrer Website ein: Bis dahin wird die ID weiterhin in den Browsern der Besucher gespeichert.",

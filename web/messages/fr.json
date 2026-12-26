@@ -25129,7 +25129,13 @@
           "added": "A ajouté un prompt",
           "deleted": "A supprimé un prompt",
           "bulk_added": "A ajouté {count, plural, one {# prompt} other {# prompts}}",
-          "bulk_deleted": "A supprimé {count, plural, one {# prompt} other {# prompts}}"
+          "bulk_deleted": "A supprimé {count, plural, one {# prompt} other {# prompts}}",
+          "paused": "A mis en pause un prompt",
+          "resumed": "A repris un prompt",
+          "bulk_paused": "A mis en pause {count, plural, one {# prompt} other {# prompts}}",
+          "bulk_resumed": "A repris {count, plural, one {# prompt} other {# prompts}}",
+          "frequency_changed": "A modifié la fréquence d’un prompt : {frequency}",
+          "bulk_frequency_changed": "A modifié la fréquence de {count, plural, one {# prompt} other {# prompts}} : {frequency}"
         },
         "cms": {
           "draft_sent": "A envoyé une page à {provider} en brouillon",
@@ -28998,6 +29004,7 @@
         "description": "Suivez les visiteurs provenant d'un assistant IA jusqu'à une inscription, un formulaire de démo ou une commande, afin que l'éditeur de Contenu affiche ce que chaque page rapporte.",
         "label": "Suivre les conversions issues des visites IA",
         "help": "Désactivé, avec la balise sans conversions, le snippet ne conserve rien dans le navigateur. Activé, il conserve un identifiant aléatoire uniquement pour les visiteurs IA, jamais de nom ni d'e-mail.",
+        "shopifyHint": "Vous utilisez Shopify ? Activez cette option pour obtenir le code qui compte les commandes de votre boutique issues des visites IA.",
         "managersOnly": "Seuls les administrateurs et les gestionnaires peuvent modifier cela.",
         "on": "Les conversions sont activées. Utilisez la balise ci-dessous sur votre site.",
         "off": "Les conversions sont désactivées. Réinstallez la balise sans conversions sur votre site : jusque-là, elle conserve toujours l'identifiant dans les navigateurs des visiteurs.",

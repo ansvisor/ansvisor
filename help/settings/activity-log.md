@@ -27,7 +27,7 @@ It never keeps passwords, key values or e-mail addresses.
 ## Brands, prompts, CMS and notifications
 
 - **Brands**: a brand created or deleted, its tracking paused or resumed, its settings saved.
-- **Prompts**: prompts added or deleted, one at a time or several at once, also through Chat and MCP.
+- **Prompts**: prompts added, deleted, paused or resumed, and changes to how often they run, one at a time or several at once, also through Chat and MCP.
 - **CMS**: a page sent to your CMS as a draft or published there, and a CMS connected or disconnected.
 - **Notifications**: which e-mails a person turned on or off. Whether they open one is never tracked.
 

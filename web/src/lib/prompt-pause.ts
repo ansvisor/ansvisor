@@ -15,6 +15,11 @@ export type PauseBrandPromptsResult =
   | { ok: true; paused: string[] }
   | { ok: false; reason: 'forbidden_role' | 'not_found' | 'failed'; message: string };
 
+/** As pausePromptsWith answers: with the paused prompts' texts too, for the activity log. */
+export type PausedPromptsResult =
+  | { ok: true; paused: string[]; prompts: { id: string; text: string | null }[] }
+  | Extract<PauseBrandPromptsResult, { ok: false }>;
+
 /** The ids of a brand's prompt sets: a prompt names its set, the set its brand. */
 export async function brandSetIds(supabase: Client, brandId: string): Promise<string[]> {
   const { data, error } = await supabase.from('prompt_sets').select('id').eq('brand_id', brandId);
@@ -31,7 +36,7 @@ export async function pausePromptsWith(
   supabase: Client,
   brandId: string,
   ids: string[],
-): Promise<PauseBrandPromptsResult> {
+): Promise<PausedPromptsResult> {
   const sets = await brandSetIds(supabase, brandId);
   if (sets.length === 0) {
     return { ok: false, reason: 'not_found', message: "None of these prompts is this brand's." };
@@ -42,9 +47,13 @@ export async function pausePromptsWith(
     .in('prompt_set_id', sets)
     .in('id', ids)
     .eq('is_active', true)
-    .select('id');
+    .select('id, text');
   if (error) return { ok: false, reason: 'failed', message: error.message };
-  const paused = (data ?? []).map((row) => row.id as string);
+  const prompts = (data ?? []).map((row) => ({
+    id: row.id as string,
+    text: (row.text as string | null) ?? null,
+  }));
+  const paused = prompts.map((prompt) => prompt.id);
   if (paused.length === 0) {
     return {
       ok: false,
@@ -53,5 +62,5 @@ export async function pausePromptsWith(
     };
   }
   revalidatePath('/dashboard/prompts');
-  return { ok: true, paused };
+  return { ok: true, paused, prompts };
 }

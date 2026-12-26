@@ -197,6 +197,8 @@ export function ConversionsCard({
               {t('label')}
             </Label>
             <p className="text-xs text-muted-foreground">{t('help')}</p>
+            {/* The Shopify card in Integrations lands here, before there is a code to copy. */}
+            {!enabled && <p className="text-xs text-muted-foreground">{t('shopifyHint')}</p>}
             {!canManage && <p className="text-xs text-muted-foreground">{t('managersOnly')}</p>}
           </div>
           {saving && <LoadingDots className="ms-auto" />}

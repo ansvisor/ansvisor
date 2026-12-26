@@ -25125,7 +25125,13 @@
           "added": "Heeft een prompt toegevoegd",
           "deleted": "Heeft een prompt verwijderd",
           "bulk_added": "Heeft {count, plural, one {# prompt} other {# prompts}} toegevoegd",
-          "bulk_deleted": "Heeft {count, plural, one {# prompt} other {# prompts}} verwijderd"
+          "bulk_deleted": "Heeft {count, plural, one {# prompt} other {# prompts}} verwijderd",
+          "paused": "Heeft een prompt gepauzeerd",
+          "resumed": "Heeft een prompt hervat",
+          "bulk_paused": "Heeft {count, plural, one {# prompt} other {# prompts}} gepauzeerd",
+          "bulk_resumed": "Heeft {count, plural, one {# prompt} other {# prompts}} hervat",
+          "frequency_changed": "Heeft de frequentie van een prompt gewijzigd: {frequency}",
+          "bulk_frequency_changed": "Heeft de frequentie van {count, plural, one {# prompt} other {# prompts}} gewijzigd: {frequency}"
         },
         "cms": {
           "draft_sent": "Heeft een pagina als concept naar {provider} gestuurd",
@@ -28994,6 +29000,7 @@
         "description": "Volg bezoekers die via een AI-assistent binnenkwamen naar een aanmelding, demoformulier of bestelling, zodat de Content Editor toont wat elke pagina oplevert.",
         "label": "Conversies van AI-bezoeken bijhouden",
         "help": "Uitgeschakeld, met de tag zonder conversies, bewaart het fragment niets in de browser. Ingeschakeld bewaart het alleen voor AI-bezoekers een willekeurige id, nooit een naam of e-mailadres.",
+        "shopifyHint": "Gebruikt u Shopify? Zet dit aan om de code te krijgen die de bestellingen van uw winkel uit AI-bezoeken telt.",
         "managersOnly": "Alleen beheerders en managers kunnen dit wijzigen.",
         "on": "Conversies zijn ingeschakeld. Gebruik de onderstaande tag op uw site.",
         "off": "Conversies zijn uitgeschakeld. Plaats de tag zonder conversies terug op uw site: tot die tijd bewaart deze nog steeds de id in browsers van bezoekers.",

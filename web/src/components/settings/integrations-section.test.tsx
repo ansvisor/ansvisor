@@ -881,7 +881,7 @@ describe('IntegrationsSection Built in and Coming soon', () => {
     expect(card('shopify').textContent).toContain('Available');
     expect(card('shopify').textContent).not.toContain('Soon');
     expect(card('shopify').querySelector('a')!.getAttribute('href')).toMatch(
-      /^\/dashboard\/settings\/brands(\/[^/]+\?tab=tracking)?$/,
+      /^\/dashboard\/settings\/brands(\/[^/]+\?tab=tracking#conversions)?$/,
     );
     const teams = card('microsoft-teams').querySelector('a')!;
     expect(teams.textContent).toContain('Open the guide');

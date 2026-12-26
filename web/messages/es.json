@@ -25123,7 +25123,13 @@
           "added": "Añadió un prompt",
           "deleted": "Eliminó un prompt",
           "bulk_added": "Añadió {count, plural, one {# prompt} other {# prompts}}",
-          "bulk_deleted": "Eliminó {count, plural, one {# prompt} other {# prompts}}"
+          "bulk_deleted": "Eliminó {count, plural, one {# prompt} other {# prompts}}",
+          "paused": "Pausó un prompt",
+          "resumed": "Reanudó un prompt",
+          "bulk_paused": "Pausó {count, plural, one {# prompt} other {# prompts}}",
+          "bulk_resumed": "Reanudó {count, plural, one {# prompt} other {# prompts}}",
+          "frequency_changed": "Cambió la frecuencia de un prompt: {frequency}",
+          "bulk_frequency_changed": "Cambió la frecuencia de {count, plural, one {# prompt} other {# prompts}}: {frequency}"
         },
         "cms": {
           "draft_sent": "Envió una página a {provider} como borrador",
@@ -28992,6 +28998,7 @@
         "description": "Haga un seguimiento de los visitantes que llegaron desde un asistente de IA hasta un registro, un formulario de demostración o un pedido, para que el editor de Contenido muestre lo que genera cada página.",
         "label": "Rastrear conversiones de visitas de IA",
         "help": "Desactivado, con la etiqueta sin ellas, el fragmento no guarda nada en el navegador. Activado, guarda un identificador aleatorio solo para los visitantes de IA, nunca un nombre ni un correo electrónico.",
+        "shopifyHint": "¿Usa Shopify? Active esta opción para obtener el código que cuenta los pedidos de su tienda procedentes de visitas de IA.",
         "managersOnly": "Solo los administradores y gestores pueden cambiar esto.",
         "on": "Las conversiones están activadas. Use la siguiente etiqueta en su sitio web.",
         "off": "Las conversiones están desactivadas. Vuelva a colocar la etiqueta sin ellas en su sitio web: hasta entonces, seguirá guardando el identificador en los navegadores de los visitantes.",
