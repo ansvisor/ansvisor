@@ -33,7 +33,7 @@ See where ChatGPT, Gemini, Google AI Overviews and 10 more AI assistants name yo
   </tr>
 </table>
 
-[Website](https://www.ansvisor.com) · [Pricing](https://www.ansvisor.com/pricing) · [Docs](https://docs.ansvisor.com) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
+[Ansvisor official website](https://www.ansvisor.com) · [Pricing](https://www.ansvisor.com/pricing) · [Docs](https://docs.ansvisor.com) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
 
 </div>
 
