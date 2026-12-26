@@ -22826,6 +22826,11 @@
       "topSource": "de meest geciteerde bron is <b>{domain}</b> ({share})",
       "askWhyText": "Waarom zijn onze citaties veranderd? {summary}"
     },
+    "tabs": {
+      "label": "Citatieweergaven",
+      "sources": "Bronnen",
+      "summary": "Overzicht"
+    },
     "sourcesTitle": "Belangrijkste bronnen",
     "tabDomains": "Domeinen",
     "tabUrls": "URL's",

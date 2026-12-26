@@ -22818,6 +22818,11 @@
       "topSource": "en çok atıf alan kaynak <b>{domain}</b> ({share})",
       "askWhyText": "Atıflarımız neden değişti? {summary}"
     },
+    "tabs": {
+      "label": "Atıflar görünümleri",
+      "sources": "Kaynaklar",
+      "summary": "Özet"
+    },
     "sourcesTitle": "En İyi Kaynaklar",
     "tabDomains": "Alan Adları",
     "tabUrls": "URL'ler",

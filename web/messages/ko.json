@@ -22801,6 +22801,11 @@
       "topSource": "가장 많이 인용된 출처는 <b>{domain}</b>({share})",
       "askWhyText": "인용이 바뀐 이유는 무엇인가요? {summary}"
     },
+    "tabs": {
+      "label": "인용 뷰",
+      "sources": "출처",
+      "summary": "요약"
+    },
     "sourcesTitle": "상위 출처",
     "tabDomains": "도메인",
     "tabUrls": "URL",

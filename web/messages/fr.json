@@ -22830,6 +22830,11 @@
       "topSource": "la source la plus citée est <b>{domain}</b> ({share})",
       "askWhyText": "Pourquoi nos citations ont-elles changé ? {summary}"
     },
+    "tabs": {
+      "label": "Vues des Citations",
+      "sources": "Sources",
+      "summary": "Résumé"
+    },
     "sourcesTitle": "Meilleures sources",
     "tabDomains": "Domaines",
     "tabUrls": "URL",
