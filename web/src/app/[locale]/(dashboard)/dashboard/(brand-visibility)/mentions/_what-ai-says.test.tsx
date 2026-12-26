@@ -3,7 +3,16 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
-import type { MentionsQuery } from '@/lib/mentions-filters';
+import { createReadCache } from '@/components/brand-visibility/read-cache';
+import {
+  BrandVisibilityShellContext,
+  type BrandVisibilityShell,
+} from '@/components/brand-visibility/shell-context';
+import {
+  DEFAULT_MENTIONS_FILTERS,
+  type MentionsFilters,
+  type MentionsQuery,
+} from '@/lib/mentions-filters';
 import type { MentionRow } from '@/lib/mentions-list';
 import { WhatAiSays } from './_what-ai-says';
 
@@ -33,17 +42,26 @@ const query = { from: '2026-11-21', to: '2026-12-21' } as unknown as MentionsQue
 let container: HTMLDivElement;
 let root: Root;
 
-async function render(current = { mentions: 142, positive: 96, negative: 15 }, onSeeAll = vi.fn()) {
+let shell: BrandVisibilityShell;
+
+async function render(
+  current = { mentions: 142, positive: 96, negative: 15 },
+  onSeeAll = vi.fn(),
+  range: MentionsFilters['range'] = '30d',
+) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <WhatAiSays
-          brandId="b1"
-          brand="Hoka"
-          query={query}
-          overview={{ current: current as never }}
-          onSeeAll={onSeeAll}
-        />
+        <BrandVisibilityShellContext.Provider value={shell}>
+          <WhatAiSays
+            brandId="b1"
+            brand="Hoka"
+            query={query}
+            filters={{ ...DEFAULT_MENTIONS_FILTERS, range }}
+            overview={{ current: current as never }}
+            onSeeAll={onSeeAll}
+          />
+        </BrandVisibilityShellContext.Provider>
       </NextIntlClientProvider>,
     );
   });
@@ -58,6 +76,7 @@ const quotes = () =>
 beforeEach(() => {
   listMentions.mockReset();
   send.mockClear();
+  shell = { cache: createReadCache(), shown: () => {} } as unknown as BrandVisibilityShell;
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -125,5 +144,36 @@ describe('WhatAiSays', () => {
     expect(container.querySelector('[data-slot="says-empty"]')?.textContent).toBe(
       'No neutral answer in this period.',
     );
+  });
+
+  // Emptied and filled again on every range, it moved everything under it twice.
+  it('keeps the last quotes, dimmed, under new filters, and shows a range picked again at once', async () => {
+    const busy = () => container.querySelector('[aria-busy="true"]');
+    listMentions.mockResolvedValue({ rows: [row('r1', 'Sizing runs narrow.')] });
+    await render();
+    expect(busy()).toBeNull();
+    let answer!: (list: { rows: MentionRow[] }) => void;
+    listMentions.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await render(undefined, undefined, '7d');
+    expect(quotes()).toEqual(['Sizing runs narrow.']);
+    expect(busy()).not.toBeNull();
+    await act(async () => answer({ rows: [row('r2', 'Laces fray.')] }));
+    expect(quotes()).toEqual(['Laces fray.']);
+    expect(busy()).toBeNull();
+
+    listMentions.mockReturnValue(new Promise(() => {}));
+    await render(undefined, undefined, '30d');
+    expect(quotes()).toEqual(['Sizing runs narrow.']);
+    expect(busy()).toBeNull();
+    // Another group's quotes never show under this one's name.
+    await act(async () => tab('positive').click());
+    expect(quotes()).toEqual([]);
+  });
+
+  it('holds a place for as many quotes as are coming', async () => {
+    listMentions.mockReturnValue(new Promise(() => {}));
+    await render();
+    expect(container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(5);
+    expect(container.querySelector('[data-slot="says-see-all"]')).not.toBeNull();
   });
 });
