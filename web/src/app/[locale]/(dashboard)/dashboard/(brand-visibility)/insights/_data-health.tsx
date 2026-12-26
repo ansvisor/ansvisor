@@ -145,10 +145,15 @@ export function DataHealthCard({
   );
   const locale = useLocale();
   const f = numberFormat(locale);
-  // What came back, for the read it answers: a new window or a Retry is a
-  // new read, so the card shows loading until its own answer is in.
+  // What came back, for the read it answers. A new window is a new read: the
+  // last window's rows stay, dimmed and under their own range, until its
+  // answer is in. Emptied and filled again, the card moved the page under it.
   const [result, setResult] = useState<{
     key: string;
+    brandId: string;
+    /** The range it was read for, as the card writes it. */
+    range: string;
+    countsRun: boolean;
     data: DataHealth | null;
     failed: boolean;
   } | null>(null);
@@ -168,18 +173,24 @@ export function DataHealthCard({
     [datePreset, dateFrom, dateTo, region, topic, stage, runFrom, runTo, lastRunAt],
   );
   const key = `${brandId}|${JSON.stringify(args)}|${attempt}`;
+  const range =
+    datePreset === 'custom' && dateFrom && dateTo
+      ? t('range.custom', { from: dayLabel(dateFrom, locale), to: dayLabel(dateTo, locale) })
+      : t(`range.${datePreset === 'custom' ? 'all' : datePreset}`);
+  // The 24-hour view counts a finished run, so what it missed is missing today too.
+  const countsRun = args.completeTo !== undefined;
 
   useEffect(() => {
     if (waiting) return;
     let live = true;
     read(brandId, args).then(
-      (data) => live && setResult({ key, data, failed: false }),
-      () => live && setResult({ key, data: null, failed: true }),
+      (data) => live && setResult({ key, brandId, range, countsRun, data, failed: false }),
+      () => live && setResult({ key, brandId, range, countsRun, data: null, failed: true }),
     );
     return () => {
       live = false;
     };
-  }, [brandId, args, read, key, waiting]);
+  }, [brandId, args, read, key, waiting, range, countsRun]);
 
   // The prompts a platform keeps leaving empty (00693): the last 7 days
   // whatever the window, under the page's region, topic and stage. A read
@@ -207,7 +218,11 @@ export function DataHealthCard({
   }, [brandId, gapArgs, readGaps, gapKey, brandPaused]);
   const gapData = !brandPaused && gaps?.key === gapKey ? gaps.data : null;
 
-  const current = result?.key === key ? result : null;
+  const current =
+    result && (result.key === key || (result.brandId === brandId && !result.failed))
+      ? result
+      : null;
+  const pending = current !== null && current.key !== key;
   const data = current?.data ?? null;
 
   if (current?.failed) {
@@ -221,10 +236,6 @@ export function DataHealthCard({
     );
   }
 
-  const range =
-    datePreset === 'custom' && dateFrom && dateTo
-      ? t('range.custom', { from: dayLabel(dateFrom, locale), to: dayLabel(dateTo, locale) })
-      : t(`range.${datePreset === 'custom' ? 'all' : datePreset}`);
   // What the expected answers come from: "233 prompts in 237 prompt
   // locations" when some prompt runs in more than one place.
   const scope =
@@ -233,20 +244,22 @@ export function DataHealthCard({
         ? t('scopeLocations', { prompts: data.prompts, locations: data.promptLocations })
         : t('scopePrompts', { prompts: data.prompts })
       : null;
-  // The 24-hour view counts a finished run, so what it missed is missing today too.
-  const countsRun = args.completeTo !== undefined;
 
   return (
-    <Card className={className} data-testid="data-health-card">
+    <Card
+      className={cn(className, pending && 'opacity-60')}
+      aria-busy={pending || undefined}
+      data-testid="data-health-card"
+    >
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
-          {data && data.rows.length > 0 && <CardImage card="data-health" />}
+          {data && !pending && data.rows.length > 0 && <CardImage card="data-health" />}
         </div>
         {data && data.percent !== null && (
           <p className="text-xs text-muted-foreground">
             {t('summary', {
-              range: scope ? `${range} · ${scope}` : range,
+              range: [current?.range, scope].filter(Boolean).join(' · '),
               percent: f.percent(data.percent),
             })}
           </p>
@@ -353,7 +366,7 @@ export function DataHealthCard({
         )}
         <div className="space-y-1 rounded-lg border border-dashed px-2.5 py-2 text-xs text-muted-foreground">
           <p>{t('footnote')}</p>
-          <p>{t(countsRun ? 'runNote' : 'pausedNote')}</p>
+          <p>{t((current?.countsRun ?? countsRun) ? 'runNote' : 'pausedNote')}</p>
         </div>
       </CardContent>
     </Card>
