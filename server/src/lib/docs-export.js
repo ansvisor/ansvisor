@@ -188,8 +188,9 @@ function paragraphRequests(list, { style, indent = 0, images, bold, italics }) {
  * paragraph's newline), so cell (r, c)'s paragraph is at
  * 2 + 1 + r × (1 + 2 × columns) + 1 + 2c + 1. The cells are filled from the
  * last one back, so the earlier positions hold. Every new cell takes the style
- * of the block below the table (a page's H1 makes its text that big), so all of
- * them are reset while still empty.
+ * of the block below the table: above a page's H1, Google makes the cells
+ * normal text with the H1's size written on them. So all of them are reset
+ * while still empty, and each cell's text again, in every text style (`*`).
  */
 function tableRequests(rows, { images }) {
   const columns = Math.max(...rows.map((row) => row.cells.length));
@@ -209,7 +210,7 @@ function tableRequests(rows, { images }) {
       },
     },
     { deleteParagraphBullets: { range: range(1, end) } },
-    { updateTextStyle: { range: range(1, end), textStyle: {}, fields: 'bold,italic,link' } },
+    { updateTextStyle: { range: range(1, end), textStyle: {}, fields: '*' } },
   ];
   for (let r = rows.length - 1; r >= 0; r -= 1) {
     for (let c = columns - 1; c >= 0; c -= 1) {
@@ -220,7 +221,18 @@ function tableRequests(rows, { images }) {
         bold: rows[r].header,
       });
       if (!text && !pictures.length) continue;
-      if (text) requests.push({ insertText: { location: { index: at }, text } });
+      if (text) {
+        requests.push(
+          { insertText: { location: { index: at }, text } },
+          {
+            updateTextStyle: {
+              range: range(at, at + text.length),
+              textStyle: {},
+              fields: '*',
+            },
+          },
+        );
+      }
       for (const s of styles) {
         requests.push({
           updateTextStyle: {
