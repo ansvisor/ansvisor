@@ -30,6 +30,7 @@ import type { SuggestionCount } from '@/lib/prompts/suggestion-counts';
 import {
   NO_CATALOG,
   NO_SOURCE_DATA,
+  pendingSources,
   type DataSourceCounts,
   type SuggestionFrom,
 } from '@/lib/prompts/suggestion-source';
@@ -46,6 +47,7 @@ import {
 } from '@/lib/prompt-writes';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { cleanPickedEngines, type PickedPromptEngines } from '@/lib/prompt-engines';
+import { recordSection } from '@/lib/perf/read-timing';
 import { recordPromptChange, sessionActorId } from '@/lib/activity-log/record';
 import {
   linkSuggestionsToTopic,
@@ -329,7 +331,14 @@ export async function getSuggestionSourceCounts(brandId: string): Promise<DataSo
       headers: { Authorization: `Bearer ${session.access_token}` },
     });
     if (!res.ok) return null;
-    const body = (await res.json()) as Partial<DataSourceCounts>;
+    const body = (await res.json()) as Partial<Omit<DataSourceCounts, 'pending'>> & {
+      pending?: string[];
+      tookMs?: Record<string, number>;
+    };
+    // How long the API's last count of each source took, in Server-Timing.
+    for (const [source, ms] of Object.entries(body.tookMs ?? {})) {
+      recordSection(`last_${source}`, performance.now() - ms);
+    }
     const count = (n: unknown) => (typeof n === 'number' && n >= 0 ? n : null);
     return {
       gap: count(body.gap),
@@ -338,6 +347,7 @@ export async function getSuggestionSourceCounts(brandId: string): Promise<DataSo
       fanout: count(body.fanout),
       followUp: count(body.followUp),
       dataSets: Array.isArray(body.dataSets?.sets) ? body.dataSets : null,
+      pending: pendingSources(body.pending),
     };
   } catch {
     return null;

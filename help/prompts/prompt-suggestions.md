@@ -142,7 +142,7 @@ Open the menu again and the box says how many are picked. **Find prompts** then 
 
 ## What "8 new searches" means
 
-The number beside **Google Search Console** in the **Find New Prompts** menu counts Google searches that showed your site in the last 28 days and that no prompt covers yet. It is 20 at most, as a list takes up to 20 of them. Searches seen only a few times are left out.
+The number beside **Google Search Console** in the **Find New Prompts** menu counts Google searches that showed your site in the last 28 days and that no prompt covers yet. It is 20 at most, as a list takes up to 20 of them. Searches seen only a few times are left out. A source still being counted shows its last number, or a grey bar until its first one is in: you can pick it meanwhile.
 
 ## Start from your own keywords
 
