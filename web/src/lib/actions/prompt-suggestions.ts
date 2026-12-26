@@ -165,8 +165,9 @@ async function lockAtLimit(
   supabase: Awaited<ReturnType<typeof createClient>>,
   brandId: string,
   list: PromptSuggestion[],
+  read = readLockedPreviewState(supabase, brandId),
 ): Promise<{ suggestions: PromptSuggestion[]; lockedPreview: LockedPreview | null }> {
-  const state = await readLockedPreviewState(supabase, brandId);
+  const state = await read;
   if (!state) return { suggestions: list, lockedPreview: null };
   return lockSuggestions(list, state);
 }
@@ -182,6 +183,8 @@ export async function getPromptSuggestions(brandId: string): Promise<PromptSugge
     data: { session },
   } = await supabase.auth.getSession();
   if (!session) return { ok: false, failure: 'session', retryable: false };
+  // Read beside the list, not after it. It never rejects (null when unread).
+  const lockState = readLockedPreviewState(supabase, brandId);
   try {
     const res = await fetch(`${AEO_SERVER_URL}/api/prompts/suggestions/${brandId}`, {
       headers: { Authorization: `Bearer ${session.access_token}` },
@@ -200,6 +203,7 @@ export async function getPromptSuggestions(brandId: string): Promise<PromptSugge
       supabase,
       brandId,
       data.suggestions.map(mapRow),
+      lockState,
     );
     return {
       ok: true,

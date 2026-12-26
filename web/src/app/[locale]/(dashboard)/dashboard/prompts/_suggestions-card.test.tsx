@@ -461,6 +461,32 @@ describe('SuggestionsCard — Clear All', () => {
     source,
   });
 
+  it('says when its read is over, failed or not', async () => {
+    for (const answer of [
+      { ok: true, suggestions: [suggestion(1)], stale: false },
+      { ok: false, failure: 'failed', retryable: false },
+    ]) {
+      let arrive!: (value: unknown) => void;
+      actions.getPromptSuggestions.mockReturnValue(new Promise((r) => (arrive = r)));
+      const onLoaded = vi.fn();
+      await act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <SuggestionsCard
+              key={String(answer.ok)}
+              brandId={`read-${answer.ok}`}
+              sourceStates={null}
+              onLoaded={onLoaded}
+            />
+          </NextIntlClientProvider>,
+        );
+      });
+      expect(onLoaded).not.toHaveBeenCalled();
+      await act(async () => arrive(answer));
+      expect(onLoaded).toHaveBeenCalled();
+    }
+  });
+
   async function renderList(list: PromptSuggestion[], onCountChange?: (count: number) => void) {
     actions.getPromptSuggestions.mockResolvedValue({ ok: true, suggestions: list, stale: false });
     await act(async () => {
