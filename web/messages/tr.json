@@ -5611,6 +5611,31 @@
   },
   "chatWhy": {
     "aria": "Neden değişti",
+    "versus": "{now}, önceki dönem {before}",
+    "was": "önce {value}",
+    "promptsChanged": "İki dönem arasında {added, number} prompt eklendi, {removed, number} prompt çıkarıldı.",
+    "beforeNow": "Önce → şimdi",
+    "allPrompts": "Tüm promptlar",
+    "samePrompts": "Aynı promptlar",
+    "namedMost": "Cevaplarda en çok adı geçenler, {days}",
+    "you": "Siz",
+    "answersToOpen": "Açılacak cevaplar",
+    "notNamed": "Adınız geçmiyor",
+    "place": "Siz: {place}. sırada",
+    "measured": "Nasıl ölçüldü",
+    "lead": {
+      "swing": "Normal dalgalanma içinde.",
+      "noData": "Nedenini söylemek için yeterli veri yok.",
+      "promptsMostly": "Çoğu değişen prompt listesinden, cevaplarınızdan değil.",
+      "prompts": "En büyük pay: prompt listeniz değişti.",
+      "engines": "En büyük pay: bir platform eklendi veya çıkarıldı.",
+      "lostCitations": "En büyük pay: kaybedilen atıflar.",
+      "gainedCitations": "En büyük pay: yeni atıflar.",
+      "rivalIn": "En büyük pay: cevaplara bir rakip girdi.",
+      "rivalOut": "En büyük pay: bir rakip cevaplardan çıktı.",
+      "site": "En büyük pay: sitenizdeki bir değişiklik.",
+      "shifts": "Birçok yapay zekâ cevabında küçük kaymalar."
+    },
     "metrics": {
       "visibility": "Görünürlük",
       "visibility_score": "Görünürlük puanı",
@@ -5623,7 +5648,6 @@
     "units": {
       "positions": "sıra"
     },
-    "change": "{delta} · {days, plural, one {# gün} other {# gün}}",
     "withinSwing": "Normal dalgalanma dahilinde (bu örneklem boyutunda ±{band})",
     "notEnoughData": "Yetersiz veri",
     "explains": "{delta} değişimini ne açıklıyor",

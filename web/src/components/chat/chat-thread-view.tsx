@@ -1303,7 +1303,6 @@ function Answer({
           <ProposalDetails confirm={run.confirm} />
         </ApprovalCard>
       )}
-      {turn.runId && run.why.map((why) => <WhyCard key={why.n} runId={turn.runId!} why={why} />)}
       <AuditCards cards={run.audits} timeZone={turn.timezone} />
       <WhatsNewCards entries={run.whatsNew} />
       {turn.runId &&
@@ -1341,6 +1340,11 @@ function Answer({
       reconnecting={reconnecting}
       onRetry={onRetry}
       onUseAnsvisorLimit={onUseAnsvisorLimit}
+      lead={
+        turn.runId && run.why.length > 0
+          ? run.why.map((why) => <WhyCard key={why.n} runId={turn.runId!} why={why} />)
+          : undefined
+      }
       cards={cards}
       footer={
         turn.runId && run.text.trim() ? (

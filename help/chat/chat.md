@@ -274,13 +274,17 @@ Once Chat has read text from outside your workspace in a run, it opens another s
 
 Ask Chat why a number moved, such as "Why did ChatGPT visibility drop last week?". By default it compares the page's period, or your range, with the days before it (on **Last 24 hours**: the last 7 days against the 7 before). It works for the Insights Visibility score and its mention, citation and position parts, visibility, mention rate, share of voice, citation rate and average position.
 
-The answer gives both values and the change, first saying when it is within normal swing. It names the day the line broke and what added or removed prompts explain. Then it ranks the causes found in tracked answers, such as a citation lost to a competitor or a worse Site Audit, each with its share of the change and how sure Chat is. Chat never says a cause made it happen.
+The answer gives both values and the change in a few sentences, first saying when it is within normal swing. Its card ranks the causes found in tracked answers, such as a citation lost to a competitor or a worse Site Audit. Chat never says a cause made it happen.
 
 It all comes from scheduled tracking, never a new AI query.
 
 ## What explains the change
 
-Under the answer, a card shows the same numbers. Click the two values for the periods, the tracking runs compared and the normal swing. Each cause shows its share of the change, or how much it took off, such as **about 3.7**, when it partly offset it. Open a cause to see its prompts, the page cited before and the one cited now, and the day. **Answer** opens that tracked answer, with your brand marked and the pages it cited. Each cause says how sure Chat is: **High** when 10 or more prompts show it, **Medium** for 3 to 9, **Low** for fewer. When some prompts had more answers than the explanation compares, the card says causes come only from prompts whose answers were all compared. What the causes don't cover shows as **Shifts across AI answers**.
+The answer opens with a card: the value now and before, then one sentence on the biggest part of the change. When prompts or platforms were added or removed, **Same prompts** compares only what was tracked in both periods, so a longer prompt list doesn't read as a fall.
+
+Each cause shows its share of the change, or the points it took off it. Open one for its prompts, the page cited before and now, and the day. Each says how sure Chat is: **High** when 10 or more prompts show it, **Medium** for 3 to 9, **Low** for fewer. What the causes don't cover shows as **Shifts across AI answers**.
+
+**Named most in answers** compares you with your three most named competitors. **Answers to open** lists up to three recent answers. **How this was measured** has the periods, the runs compared and the normal swing.
 
 ## Close a task from what Chat made
 

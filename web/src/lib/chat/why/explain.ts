@@ -200,6 +200,21 @@ export interface WhyCause {
   rows?: CauseRow[];
 }
 
+/** Shares (0–100) of a period's answers that name the brand, and its most named competitors. */
+export interface WhyNamed {
+  from: string;
+  to: string;
+  you: number;
+  rivals: { name: string; rate: number }[];
+}
+
+/** One of the later period's answers; `position` null when it doesn't name the brand. */
+export interface WhyAnswerRef {
+  prompt: string;
+  position: number | null;
+  answer: EvidenceRef;
+}
+
 /** The explain_change contract (§1 item 6), engine weather aside (not in Wave 2). */
 export interface WhyResult {
   metric: WhyMetric;
@@ -224,6 +239,15 @@ export interface WhyResult {
     engines_added: string[];
     engines_removed: string[];
   };
+  /**
+   * The value over what was tracked in both periods, when the set changed:
+   * the same prompts on the same engines, before and after.
+   */
+  same_set?: { value_a: number | null; value_b: number | null } | null;
+  /** How often answers named the brand and its most named competitors (mcp/why.ts). */
+  named?: WhyNamed | null;
+  /** A few of the later period's answers to open: named first, named late, not named. */
+  answers?: WhyAnswerRef[];
   /** Up to 5 bars, "other" included, largest first. */
   causes: WhyCause[];
   /** Cells tracked in both periods with fewer than 3 runs in one ("Not enough data"). */
@@ -856,6 +880,7 @@ export function explainChange(input: {
     mix,
   );
   const setChanged = setChangedOf(sets);
+  const [sameA, sameB] = [valueIn(sets.trackedBoth, 'a'), valueIn(sets.trackedBoth, 'b')];
 
   return {
     metric,
@@ -875,6 +900,12 @@ export function explainChange(input: {
       share: setChanged && mixShare !== null ? Math.round(mixShare) : null,
       ...setNames(cells, sets),
     },
+    same_set: setChanged
+      ? {
+          value_a: sameA === null ? null : round(sameA),
+          value_b: sameB === null ? null : round(sameB),
+        }
+      : null,
     causes,
     excluded_cells: sets.both.length - stable.length,
     stable_cells: stable.length,

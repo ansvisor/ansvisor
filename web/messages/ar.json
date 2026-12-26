@@ -5604,6 +5604,31 @@
   },
   "chatWhy": {
     "aria": "لماذا تغير هذا المؤشر",
+    "versus": "{now} مقابل {before}",
+    "was": "كانت {value}",
+    "promptsChanged": "بين الفترتين: أُضيف {added, number} من Prompts وأُزيل {removed, number}.",
+    "beforeNow": "قبل ← الآن",
+    "allPrompts": "كل Prompts",
+    "samePrompts": "Prompts نفسها",
+    "namedMost": "الأكثر ذكرًا في الإجابات، {days}",
+    "you": "أنت",
+    "answersToOpen": "إجابات يمكن فتحها",
+    "notNamed": "غير مذكور",
+    "place": "أنت: المرتبة {place}",
+    "measured": "كيف تم القياس",
+    "lead": {
+      "swing": "ضمن التذبذب الطبيعي.",
+      "noData": "لا توجد بيانات كافية لتوضيح السبب.",
+      "promptsMostly": "غالبًا بسبب تغيّر قائمة Prompts، وليس إجاباتك.",
+      "prompts": "الجزء الأكبر: تغيّرت قائمة Prompts لديك.",
+      "engines": "الجزء الأكبر: أُضيفت منصة أو أُزيلت.",
+      "lostCitations": "الجزء الأكبر: استشهادات مفقودة.",
+      "gainedCitations": "الجزء الأكبر: استشهادات جديدة.",
+      "rivalIn": "الجزء الأكبر: دخل منافس إلى الإجابات.",
+      "rivalOut": "الجزء الأكبر: خرج منافس من الإجابات.",
+      "site": "الجزء الأكبر: تغيير في موقعك.",
+      "shifts": "تغيّرات صغيرة عبر إجابات كثيرة للذكاء الاصطناعي."
+    },
     "metrics": {
       "visibility": "الظهور",
       "visibility_score": "نقاط الظهور",
@@ -5616,7 +5641,6 @@
     "units": {
       "positions": "مراتب"
     },
-    "change": "{delta} · {days, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
     "withinSwing": "ضمن التذبذب الطبيعي (±{band} لحجم العينة هذا)",
     "notEnoughData": "البيانات غير كافية",
     "explains": "ما الذي يفسر {delta}",

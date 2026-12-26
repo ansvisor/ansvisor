@@ -5619,6 +5619,31 @@
   },
   "chatWhy": {
     "aria": "Waarom is dit veranderd",
+    "versus": "{now} t.o.v. {before}",
+    "was": "was {value}",
+    "promptsChanged": "Tussen de twee perioden: {added, number} prompts toegevoegd, {removed, number} verwijderd.",
+    "beforeNow": "Eerst → nu",
+    "allPrompts": "Alle prompts",
+    "samePrompts": "Dezelfde prompts",
+    "namedMost": "Het vaakst genoemd in antwoorden, {days}",
+    "you": "U",
+    "answersToOpen": "Antwoorden om te openen",
+    "notNamed": "Niet genoemd",
+    "place": "U: nr. {place}",
+    "measured": "Hoe dit is gemeten",
+    "lead": {
+      "swing": "Binnen de normale schommeling.",
+      "noData": "Niet genoeg gegevens om dit te verklaren.",
+      "promptsMostly": "Vooral de gewijzigde promptlijst, niet uw antwoorden.",
+      "prompts": "Het grootste deel: uw promptlijst is gewijzigd.",
+      "engines": "Het grootste deel: een platform toegevoegd of weggevallen.",
+      "lostCitations": "Het grootste deel: verloren citaties.",
+      "gainedCitations": "Het grootste deel: nieuwe citaties.",
+      "rivalIn": "Het grootste deel: een concurrent kwam in de antwoorden.",
+      "rivalOut": "Het grootste deel: een concurrent viel uit de antwoorden.",
+      "site": "Het grootste deel: een wijziging op uw site.",
+      "shifts": "Kleine verschuivingen in veel AI-antwoorden."
+    },
     "metrics": {
       "visibility": "Zichtbaarheid",
       "visibility_score": "Zichtbaarheidsscore",
@@ -5631,7 +5656,6 @@
     "units": {
       "positions": "posities"
     },
-    "change": "{delta} · {days, plural, one {# dag} other {# dagen}}",
     "withinSwing": "Binnen normale schommeling (±{band} bij deze steekproefgrootte)",
     "notEnoughData": "Niet genoeg gegevens",
     "explains": "Wat verklaart de {delta}",
