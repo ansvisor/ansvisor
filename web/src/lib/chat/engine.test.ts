@@ -5597,6 +5597,7 @@ describe('who may do what (W1-22: CHAT-05 test set 27–30, CHAT-20 §4c, §5)',
     ]);
   });
 
+  // Three roles through three modes, each a whole run: over the default 5 s on a busy CI machine.
   it('keeps the setup rows (prompts, topics, competitors) to Admins and Managers, on a card outside Full auto', async () => {
     const setup = [
       toolCall('s1', 'add_prompts', { brand_id: BRAND, topic_id: TOPIC, prompts: ['best crm'] }),
@@ -5649,7 +5650,7 @@ describe('who may do what (W1-22: CHAT-05 test set 27–30, CHAT-20 §4c, §5)',
     // Removing a competitor shows its card in Full auto too.
     expect(await attempt('admin', 'full_auto', setup[5])).toMatchObject({ waits: true, cards: 1 });
     expect(removeBrandCompetitor).not.toHaveBeenCalled();
-  });
+  }, 20_000);
 
   it('changes nothing on the demo brand for any role in any mode, and still reads it', async () => {
     Object.assign(db.tables.brands[0], { is_demo: true });
