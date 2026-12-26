@@ -11,6 +11,8 @@ import {
 } from '@/lib/catalog';
 import { readCatalogSources } from '@/lib/shopping/catalog-read';
 import { assertWritable } from '@/lib/subscription-guard';
+import { logFeed } from '@/lib/activity-log/connections';
+import { sessionActorId } from '@/lib/activity-log/record';
 
 /**
  * A brand's catalog sources (#1263, 00279, 00282), read and changed through
@@ -116,6 +118,7 @@ export async function addFeedSource(
     console.error('Failed to add the feed:', error);
     return { ok: false, code: 'failed' };
   }
+  await logFeed('connected', { brandId, actorId: user.id, url: address });
   return { ok: true, id: data.id };
 }
 
@@ -124,7 +127,19 @@ export async function removeCatalogSource(id: string): Promise<void> {
   await assertWritable();
   if (!z.guid().safeParse(id).success) throw new Error('invalid');
   const supabase = await createClient();
-  const { data, error } = await supabase.from('catalog_sources').delete().eq('id', id).select('id');
+  const { data, error } = await supabase
+    .from('catalog_sources')
+    .delete()
+    .eq('id', id)
+    .select('id, brand_id, kind, url');
   if (error) throw new Error(error.message);
   if (!data?.length) throw new Error('forbidden');
+  const [source] = data;
+  if (source.kind === 'feed_url') {
+    await logFeed('disconnected', {
+      brandId: source.brand_id,
+      actorId: await sessionActorId(supabase),
+      url: source.url,
+    });
+  }
 }

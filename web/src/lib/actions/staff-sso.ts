@@ -12,6 +12,7 @@ import {
   type SamlProviderInput,
 } from '@/lib/sso-management';
 import { isUuid } from '@/lib/staff-accounts';
+import { detailText, recordActivity } from '@/lib/activity-log/record';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
@@ -112,6 +113,15 @@ async function log(
   // The change stays; a failed log line is said in the server's log.
   if (error)
     console.error('[staff-sso] Could not log the change for account', organizationId, error);
+  // The workspace's own log says it too: that Ansvisor did it, not which person.
+  const domains = (after.domains ?? before.domains) as string[] | undefined;
+  await recordActivity({
+    organizationId,
+    actorId: null,
+    action: `security.${action}`,
+    target: { type: 'sso_connection' },
+    details: { domains: detailText(domains?.join(', ')), byAnsvisor: true },
+  });
 }
 
 /** Adds the workspace's company sign-in, or changes it. */

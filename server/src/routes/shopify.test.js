@@ -12,6 +12,8 @@ let setup;
 const completeConnect = vi.fn();
 const syncSource = vi.fn();
 const matchBrandLater = vi.fn();
+const logStore = vi.hoisted(() => vi.fn());
+vi.mock('../lib/activity-log.js', () => ({ logStore }));
 vi.mock('../config/supabase.js', () => ({ default: {} }));
 vi.mock('../lib/shopify/config.js', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -83,7 +85,12 @@ const back = (query = 'shop=acme.myshopify.com&code=secret-code&state=s&hmac=h')
 
 describe('GET /shopify/callback', () => {
   it('keeps the store, reads it behind the redirect, and lands on its panel', async () => {
-    completeConnect.mockResolvedValue({ brandId: 'b1', source: SOURCE });
+    completeConnect.mockResolvedValue({
+      brandId: 'b1',
+      source: SOURCE,
+      organizationId: 'org-1',
+      userId: 'u1',
+    });
     const res = await back();
     expect(res.status).toBe(303);
     expect(res.headers.get('location')).toBe(
@@ -93,6 +100,12 @@ describe('GET /shopify/callback', () => {
     expect(completeConnect.mock.calls[0][0]).toMatchObject({ code: 'secret-code', state: 's' });
     await vi.waitFor(() => expect(matchBrandLater).toHaveBeenCalledWith('b1'));
     expect(syncSource).toHaveBeenCalledWith(SOURCE);
+    // In the activity log, by whoever started it (#3891).
+    expect(logStore).toHaveBeenCalledWith(SOURCE, {
+      orgId: 'org-1',
+      actorId: 'u1',
+      change: 'connected',
+    });
   });
 
   it('lands with the refusal’s code, never the code Shopify sent', async () => {

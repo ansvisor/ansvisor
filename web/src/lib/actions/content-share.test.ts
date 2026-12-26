@@ -21,6 +21,8 @@ let reviews: Record<string, unknown>[];
 let reviewFilters: [string, unknown][];
 let fake: FakeSupabase;
 
+const logShareLink = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/activity-log/connections', () => ({ logShareLink }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },

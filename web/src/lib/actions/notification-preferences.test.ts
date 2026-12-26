@@ -63,10 +63,17 @@ vi.mock('@/lib/subscription-guard', () => ({
   },
 }));
 
+const recordActivity = vi.hoisted(() => vi.fn(async (_: Record<string, unknown>) => true));
+vi.mock('@/lib/activity-log/record', async (original) => ({
+  ...(await original<typeof import('@/lib/activity-log/record')>()),
+  recordActivity,
+}));
+
 const { getNotificationPreferences, saveNotificationPreferences } =
   await import('./notification-preferences');
 
 beforeEach(() => {
+  recordActivity.mockClear();
   db.role = 'admin';
   db.brands = [
     { id: 'b1', name: 'Acme' },
@@ -132,5 +139,31 @@ describe('saveNotificationPreferences', () => {
     db.refused = true;
     await expect(saveNotificationPreferences(defaultChoices())).rejects.toThrow();
     expect(db.rpc).toEqual([]);
+  });
+});
+
+describe('the activity log (#3891)', () => {
+  it('has the e-mails a save turned on or off, by kind alone', async () => {
+    const choices = defaultChoices();
+    choices.all.change_alerts = 'on';
+    await saveNotificationPreferences(choices);
+    expect(recordActivity).toHaveBeenCalledExactlyOnceWith({
+      organizationId: 'org-1',
+      actorId: 'user-1',
+      action: 'notification.choices_changed',
+      target: { type: 'notification_choices' },
+      details: { on: ['change_alerts'], off: [], changed: [], brands: 0 },
+    });
+  });
+
+  it('has nothing for a save that changed nothing', async () => {
+    await saveNotificationPreferences(defaultChoices());
+    expect(recordActivity).not.toHaveBeenCalled();
+  });
+
+  it('leaves out a brand the person can no longer reach', async () => {
+    db.prefs = [{ kind: 'daily_pulse', brand_id: 'gone', frequency: 'daily', delivery: null }];
+    await saveNotificationPreferences(defaultChoices());
+    expect(recordActivity).not.toHaveBeenCalled();
   });
 });

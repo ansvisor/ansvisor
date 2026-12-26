@@ -2,10 +2,11 @@ import { knownAppName } from '@/lib/mcp-oauth/known-apps';
 import { admin, detailText, recordActivity } from './record';
 
 /**
- * API keys, apps connected through MCP and webhooks in the workspace's
- * activity log (#3891). Server only. A key is named by its own label, an app
- * by its name, a webhook by its host: never a key, a token, a secret or a
- * full address. Like recordActivity, none of these throws.
+ * API keys, apps connected through MCP, webhooks, other integrations and
+ * share links in the workspace's activity log (#3891). Server only. A key is
+ * named by its own label, an app by its name, a webhook or a feed by its
+ * host: never a key, a token, a secret or a full address, a share link's
+ * included. Like recordActivity, none of these throws.
  */
 
 /** A person's API key created or revoked. */
@@ -89,6 +90,17 @@ function hostOf(url: string): string | undefined {
   }
 }
 
+/** The workspace a brand is in, or null for a brand that is gone. */
+async function organizationOf(brandId: string): Promise<string | null> {
+  const { data, error } = await (await admin())
+    .from('brands')
+    .select('organization_id')
+    .eq('id', brandId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.organization_id ?? null;
+}
+
 /** A brand's webhook set up or changed, by the brand's own workspace. */
 export async function logWebhookSaved(webhook: {
   id: string;
@@ -101,15 +113,10 @@ export async function logWebhookSaved(webhook: {
   added: boolean;
 }): Promise<void> {
   try {
-    const { data, error } = await (await admin())
-      .from('brands')
-      .select('organization_id')
-      .eq('id', webhook.brandId)
-      .maybeSingle();
-    if (error) throw new Error(error.message);
-    if (!data?.organization_id) return;
+    const organizationId = await organizationOf(webhook.brandId);
+    if (!organizationId) return;
     await recordActivity({
-      organizationId: data.organization_id,
+      organizationId,
       brandId: webhook.brandId,
       actorId: webhook.actorId,
       action: webhook.added ? 'connection.webhook_added' : 'connection.webhook_changed',
@@ -122,5 +129,69 @@ export async function logWebhookSaved(webhook: {
     });
   } catch (err) {
     console.error('Activity log: could not write a webhook change:', err);
+  }
+}
+
+/** What a share link opens. */
+export type SharedKind = 'report' | 'dashboard' | 'content';
+
+/**
+ * A public link to something of a brand's made or turned off: what it opens
+ * and its title, never the link's address or token. The caller has read the
+ * brand for the person and checked they may.
+ */
+export async function logShareLink(
+  change: 'created' | 'revoked',
+  link: {
+    id: string;
+    brandId: string;
+    actorId: string | null;
+    kind: SharedKind;
+    title: string | null | undefined;
+    /** How long a new link works. */
+    days?: number;
+    /** Whether a new link's viewers may download a CSV. */
+    csv?: boolean;
+  },
+): Promise<void> {
+  try {
+    const organizationId = await organizationOf(link.brandId);
+    if (!organizationId) return;
+    await recordActivity({
+      organizationId,
+      brandId: link.brandId,
+      actorId: link.actorId,
+      action: `share.link_${change}`,
+      target: { type: 'share_link', id: link.id },
+      details: {
+        kind: link.kind,
+        title: detailText(link.title),
+        days: link.days,
+        csv: link.csv || undefined,
+      },
+    });
+  } catch (err) {
+    console.error(`Activity log: could not write share.link_${change}:`, err);
+  }
+}
+
+/** A product feed added to a brand's catalog or removed from it, by its host. */
+export async function logFeed(
+  change: 'connected' | 'disconnected',
+  feed: { brandId: string; actorId: string | null; url: string | null },
+): Promise<void> {
+  try {
+    const organizationId = await organizationOf(feed.brandId);
+    if (!organizationId) return;
+    await recordActivity({
+      organizationId,
+      brandId: feed.brandId,
+      actorId: feed.actorId,
+      action: `integration.${change}`,
+      target: { type: 'integration' },
+      details: { provider: 'feed_url', name: feed.url ? hostOf(feed.url) : undefined },
+    });
+  } catch (err) {
+    console.error(`Activity log: could not write a feed ${change}:`, err);
   }
 }

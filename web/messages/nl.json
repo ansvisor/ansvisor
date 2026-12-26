@@ -25066,7 +25066,10 @@
         "security": "Beveiliging",
         "sign_in": "Logins",
         "api_key": "API-sleutels",
-        "connection": "MCP en webhooks"
+        "connection": "MCP en webhooks",
+        "integration": "Integraties",
+        "share": "Deellinks",
+        "notification": "Meldingen"
       },
       "columns": {
         "when": "Wanneer",
@@ -25105,7 +25108,8 @@
           "scim_group_unmapped": "Gebruikt een SCIM-groep niet meer",
           "google_workspace_connected": "Heeft Google Workspace gekoppeld",
           "google_workspace_disconnected": "Heeft Google Workspace ontkoppeld",
-          "google_workspace_removals_confirmed": "{count, plural, one {Heeft de verwijdering van # persoon uit Google Workspace bevestigd} other {Heeft de verwijdering van # mensen uit Google Workspace bevestigd}}"
+          "google_workspace_removals_confirmed": "{count, plural, one {Heeft de verwijdering van # persoon uit Google Workspace bevestigd} other {Heeft de verwijdering van # mensen uit Google Workspace bevestigd}}",
+          "member_joined": "Is toegetreden met bedrijfsaccount (SSO)"
         },
         "brand": {
           "created": "Heeft een merk aangemaakt",
@@ -25139,7 +25143,11 @@
           "ip_allowlist_disabled": "Heeft de IP-toegestaan-lijst uitgezet",
           "ip_rule_added": "Heeft een toegestaan IP-adres toegevoegd",
           "ip_rule_removed": "Heeft een toegestaan IP-adres verwijderd",
-          "ip_refused": "Is geweigerd vanaf een netwerk buiten de IP-toegestaan-lijst"
+          "ip_refused": "Is geweigerd vanaf een netwerk buiten de IP-toegestaan-lijst",
+          "sso_settings_changed": "Heeft de instellingen voor inloggen met bedrijfsaccount (SSO) gewijzigd",
+          "sso_connected": "Heeft inloggen met bedrijfsaccount (SSO) gekoppeld",
+          "sso_changed": "Heeft de koppeling voor inloggen met bedrijfsaccount (SSO) gewijzigd",
+          "sso_disconnected": "Heeft inloggen met bedrijfsaccount (SSO) ontkoppeld"
         },
         "sign_in": {
           "signed_in": "Heeft ingelogd",
@@ -25158,6 +25166,22 @@
           "webhook_added": "Heeft de webhook ingesteld",
           "webhook_changed": "Heeft de webhook gewijzigd",
           "webhook_resent": "Heeft een webhooklevering opnieuw verstuurd"
+        },
+        "integration": {
+          "changed": "Heeft de koppeling met {provider} gewijzigd",
+          "paused": "Heeft de export naar {provider} gepauzeerd",
+          "resumed": "Heeft de export naar {provider} hervat",
+          "connected": "Heeft {provider} gekoppeld",
+          "disconnected": "Heeft {provider} ontkoppeld"
+        },
+        "share": {
+          "link_created": "Heeft een deellink gemaakt voor {kind, select, report {een rapport} dashboard {een dashboard} other {een concept}}",
+          "link_revoked": "Heeft een deellink uitgeschakeld voor {kind, select, report {een rapport} dashboard {een dashboard} other {een concept}}"
+        },
+        "notification": {
+          "choices_changed": "Heeft de eigen e-mailmeldingen gewijzigd",
+          "choices_on": "Heeft e-mailmeldingen ingeschakeld",
+          "choices_off": "Heeft e-mailmeldingen uitgeschakeld"
         }
       },
       "streamHttps": "HTTPS-endpoint",
@@ -25182,7 +25206,17 @@
       },
       "webhookEvents": "{count, plural, one {# gebeurtenis} other {# gebeurtenissen}}",
       "webhookPaused": "Gepauzeerd",
-      "anApp": "een app"
+      "anApp": "een app",
+      "ansvisorTeam": "Ansvisor-team",
+      "productFeed": "een productfeed",
+      "logWebhook": "AI-botlogs (webhook)",
+      "shareDays": "{count, plural, one {# dag geldig} other {# dagen geldig}}",
+      "shareCsv": "CSV downloaden toegestaan",
+      "otherSignIns": "Andere manieren van inloggen toegestaan",
+      "newPeople": "Nieuwe mensen: {access}",
+      "emailsOn": "Aan: {list}",
+      "emailsOff": "Uit: {list}",
+      "emailsChanged": "Gewijzigd: {list}"
     },
     "logStream": {
       "title": "Stream naar je SIEM",

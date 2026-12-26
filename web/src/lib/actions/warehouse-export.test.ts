@@ -39,6 +39,8 @@ function builder(table: string) {
       return { data: state.exportRow, error: null };
     if (table === 'warehouse_export_files' && q.op === 'select')
       return { data: state.files, error: null };
+    if (table === 'warehouse_exports' && state.exportRow && q.op !== 'insert')
+      return { data: [state.exportRow], error: null };
     return { data: null, error: null };
   };
   Object.assign(chain, {
@@ -74,6 +76,13 @@ vi.mock('@/config/plans', () => ({
   hasFeature: () => state.hasFeature,
   getMinimumPlanForFeature: () => 'enterprise',
 }));
+
+const recordActivity = vi.hoisted(() => vi.fn(async (_: Record<string, unknown>) => true));
+vi.mock('@/lib/activity-log/record', async (original) => ({
+  ...(await original<typeof import('@/lib/activity-log/record')>()),
+  recordActivity,
+}));
+const logged = () => recordActivity.mock.calls.map(([entry]) => [entry.action, entry.details]);
 
 const fetchMock = vi.fn();
 const actions = await import('./warehouse-export');
@@ -336,5 +345,24 @@ describe('writeWarehouseExportDay', () => {
     const upserts = queries.filter((q) => q.op === 'upsert');
     expect(upserts).toHaveLength(1);
     expect((upserts[0].payload as Record<string, unknown>[])[0]).not.toHaveProperty('written_keys');
+  });
+});
+
+describe('the activity log (#3891)', () => {
+  it('has the export connected, paused, resumed and disconnected, without its access', async () => {
+    recordActivity.mockClear();
+    state.exportRow = null;
+    await actions.saveWarehouseExport({ ...S3, brandIds: null });
+    state.exportRow = { id: 'e1', provider: 's3', status: 'active' };
+    await actions.setWarehouseExportPaused(true);
+    await actions.setWarehouseExportPaused(false);
+    await actions.disconnectWarehouseExport();
+    expect(logged()).toEqual([
+      ['integration.connected', { provider: 's3', name: 'acme-analytics' }],
+      ['integration.paused', { provider: 's3', name: undefined }],
+      ['integration.resumed', { provider: 's3', name: undefined }],
+      ['integration.disconnected', { provider: 's3', name: undefined }],
+    ]);
+    expect(JSON.stringify(recordActivity.mock.calls)).not.toContain('arn:aws');
   });
 });

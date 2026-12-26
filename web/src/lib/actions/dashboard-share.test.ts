@@ -20,6 +20,8 @@ let inserted: Record<string, unknown>[];
 let updated: { row: Record<string, unknown>; filters: [string, unknown][] }[];
 let updatedCount: number;
 
+const logShareLink = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/activity-log/connections', () => ({ logShareLink }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },

@@ -7,7 +7,7 @@ import { secretIn } from './ads/activity.js';
  * app writes the team's, brands' and prompts' changes
  * (web/src/lib/activity-log/record.ts); the API server writes what runs
  * here: a brand deleted, a page sent or published to a CMS, a CMS connected
- * or disconnected. Rows are only ever inserted, by the service role.
+ * or disconnected, another integration or a store too. Rows are only ever inserted, by the service role.
  *
  * recordActivity never throws: a change that went through is not undone,
  * or answered as failed, because its log row wasn't written. details is
@@ -26,6 +26,10 @@ export const SERVER_ACTIVITY_ACTIONS = [
   'security.ip_refused',
   // A webhook delivery sent again by a person (#3891).
   'connection.webhook_resent',
+  // Any other integration, a store or a log source (#3891): connected, changed, disconnected.
+  'integration.connected',
+  'integration.changed',
+  'integration.disconnected',
 ];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -148,6 +152,41 @@ export async function logCmsConnection({ orgId, brandId, actorId, provider, conn
     action: connected ? 'cms.connected' : 'cms.disconnected',
     target: { type: 'cms', id: null },
     details: { provider, ...(site ? { site: detailText(site) } : {}) },
+  });
+}
+
+/**
+ * An integration that isn't a CMS connected, changed or disconnected: a
+ * Google product, Slack, a store, a log source. Its provider's key and what
+ * names it (a store, a Slack channel), never a key or an address.
+ * @param {{ orgId: string | null | undefined, brandId?: string | null, actorId: string | null,
+ *   provider: string, change: 'connected' | 'changed' | 'disconnected', name?: string | null }} entry
+ */
+export async function logIntegration({ orgId, brandId = null, actorId, provider, change, name }) {
+  return recordActivity({
+    orgId,
+    brandId,
+    actorId,
+    action: `integration.${change}`,
+    target: { type: 'integration', id: null },
+    details: { provider, name: detailText(name) },
+  });
+}
+
+/**
+ * A brand's store (or its account on a platform) connected, its sign-in
+ * replaced, or removed: by the store's name.
+ * @param {{ brand_id: string, kind: string, label?: string | null, account?: string | null }} source
+ * @param {{ orgId: string, actorId: string, change: 'connected' | 'changed' | 'disconnected' }} by
+ */
+export async function logStore(source, { orgId, actorId, change }) {
+  return logIntegration({
+    orgId,
+    brandId: source.brand_id,
+    actorId,
+    provider: source.kind,
+    change,
+    name: source.label ?? source.account,
   });
 }
 

@@ -25070,7 +25070,10 @@
         "security": "Sécurité",
         "sign_in": "Connexions au compte",
         "api_key": "Clés API",
-        "connection": "MCP et webhooks"
+        "connection": "MCP et webhooks",
+        "integration": "Intégrations",
+        "share": "Liens de partage",
+        "notification": "Notifications"
       },
       "columns": {
         "when": "Quand",
@@ -25109,7 +25112,8 @@
           "scim_group_unmapped": "A cessé d’utiliser un groupe SCIM",
           "google_workspace_connected": "A connecté Google Workspace",
           "google_workspace_disconnected": "A déconnecté Google Workspace",
-          "google_workspace_removals_confirmed": "{count, plural, one {A confirmé le retrait de # personne de Google Workspace} other {A confirmé le retrait de # personnes de Google Workspace}}"
+          "google_workspace_removals_confirmed": "{count, plural, one {A confirmé le retrait de # personne de Google Workspace} other {A confirmé le retrait de # personnes de Google Workspace}}",
+          "member_joined": "A rejoint avec le compte d'entreprise (SSO)"
         },
         "brand": {
           "created": "A créé une marque",
@@ -25143,7 +25147,11 @@
           "ip_allowlist_disabled": "A désactivé la liste d’adresses IP autorisées",
           "ip_rule_added": "A ajouté une adresse IP autorisée",
           "ip_rule_removed": "A retiré une adresse IP autorisée",
-          "ip_refused": "A été refusé depuis un réseau hors de la liste d’adresses IP autorisées"
+          "ip_refused": "A été refusé depuis un réseau hors de la liste d’adresses IP autorisées",
+          "sso_settings_changed": "A modifié les paramètres de connexion avec le compte d'entreprise (SSO)",
+          "sso_connected": "A activé la connexion avec le compte d'entreprise (SSO)",
+          "sso_changed": "A modifié la configuration de la connexion avec le compte d'entreprise (SSO)",
+          "sso_disconnected": "A supprimé la connexion avec le compte d'entreprise (SSO)"
         },
         "sign_in": {
           "signed_in": "S’est connecté",
@@ -25162,6 +25170,22 @@
           "webhook_added": "A configuré le webhook",
           "webhook_changed": "A modifié le webhook",
           "webhook_resent": "A renvoyé une livraison de webhook"
+        },
+        "integration": {
+          "changed": "A modifié la connexion à {provider}",
+          "paused": "A suspendu l'export vers {provider}",
+          "resumed": "A repris l'export vers {provider}",
+          "connected": "A connecté {provider}",
+          "disconnected": "A déconnecté {provider}"
+        },
+        "share": {
+          "link_created": "A créé un lien de partage vers {kind, select, report {un rapport} dashboard {un tableau de bord} other {un brouillon}}",
+          "link_revoked": "A désactivé un lien de partage vers {kind, select, report {un rapport} dashboard {un tableau de bord} other {un brouillon}}"
+        },
+        "notification": {
+          "choices_changed": "A modifié ses notifications par e-mail",
+          "choices_on": "A activé des notifications par e-mail",
+          "choices_off": "A désactivé des notifications par e-mail"
         }
       },
       "streamHttps": "Point de terminaison HTTPS",
@@ -25186,7 +25210,17 @@
       },
       "webhookEvents": "{count, plural, one {# événement} other {# événements}}",
       "webhookPaused": "En pause",
-      "anApp": "une application"
+      "anApp": "une application",
+      "ansvisorTeam": "Équipe Ansvisor",
+      "productFeed": "un flux de produits",
+      "logWebhook": "Journaux des bots d'IA (webhook)",
+      "shareDays": "{count, plural, one {Valable # jour} other {Valable # jours}}",
+      "shareCsv": "Téléchargement CSV autorisé",
+      "otherSignIns": "Autres moyens de connexion autorisés",
+      "newPeople": "Nouvelles personnes : {access}",
+      "emailsOn": "Activées : {list}",
+      "emailsOff": "Désactivées : {list}",
+      "emailsChanged": "Modifiées : {list}"
     },
     "logStream": {
       "title": "Diffuser vers votre SIEM",

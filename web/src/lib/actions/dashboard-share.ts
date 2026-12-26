@@ -13,6 +13,8 @@ import {
   type DatePolicy,
 } from '@/lib/dashboards/share-policy';
 import { pitchShareLinkExpiry } from '@/lib/pitch-usage';
+import { logShareLink } from '@/lib/activity-log/connections';
+import { sessionActorId } from '@/lib/activity-log/record';
 
 /**
  * Custom dashboards' public links (#3643, 00665), made and turned off by an
@@ -40,11 +42,11 @@ const id = z.guid();
 async function managedDashboard(
   supabase: Server,
   dashboardId: string,
-): Promise<{ id: string; brandId: string } | null> {
+): Promise<{ id: string; brandId: string; name: string | null } | null> {
   if (!id.safeParse(dashboardId).success || !(await isManager(supabase))) return null;
   const { data: row, error } = await supabase
     .from('dashboards')
-    .select('id, brand_id')
+    .select('id, brand_id, name')
     .eq('id', dashboardId)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -53,7 +55,12 @@ async function managedDashboard(
     p_brand_id: row.brand_id,
   });
   if (accessError) throw new Error(accessError.message);
-  return allowed === true ? { id: row.id as string, brandId: row.brand_id as string } : null;
+  if (allowed !== true) return null;
+  return {
+    id: row.id as string,
+    brandId: row.brand_id as string,
+    name: row.name as string | null,
+  };
 }
 
 const admin = async () => (await import('@/lib/supabase/admin')).supabaseAdmin;
@@ -142,6 +149,15 @@ export async function createDashboardShareLink(
     .select(LINK_COLUMNS)
     .single();
   if (error) throw new Error(error.message);
+  await logShareLink('created', {
+    id: data.id,
+    brandId: dashboard.brandId,
+    actorId: user?.id ?? null,
+    kind: 'dashboard',
+    title: dashboard.name,
+    days,
+    csv: allowCsv,
+  });
   return { ok: true, path: `${SHARE_DASHBOARD_PATH}/${token}`, link: toLink(data) };
 }
 
@@ -164,5 +180,13 @@ export async function revokeDashboardShareLink(
     .is('revoked_at', null)
     .select('id');
   if (error) throw new Error(error.message);
-  return (data ?? []).length > 0;
+  if (!data?.length) return false;
+  await logShareLink('revoked', {
+    id: linkId,
+    brandId: dashboard.brandId,
+    actorId: await sessionActorId(supabase),
+    kind: 'dashboard',
+    title: dashboard.name,
+  });
+  return true;
 }

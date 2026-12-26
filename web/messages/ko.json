@@ -25041,7 +25041,10 @@
         "security": "보안",
         "sign_in": "로그인",
         "api_key": "API 키",
-        "connection": "MCP 및 웹훅"
+        "connection": "MCP 및 웹훅",
+        "integration": "연동",
+        "share": "공유 링크",
+        "notification": "알림"
       },
       "columns": {
         "when": "시간",
@@ -25080,7 +25083,8 @@
           "scim_group_unmapped": "SCIM 그룹 사용을 중지함",
           "google_workspace_connected": "Google Workspace를 연결했습니다",
           "google_workspace_disconnected": "Google Workspace 연결을 해제했습니다",
-          "google_workspace_removals_confirmed": "{count, plural, other {Google Workspace에서 #명 제거를 승인했습니다}}"
+          "google_workspace_removals_confirmed": "{count, plural, other {Google Workspace에서 #명 제거를 승인했습니다}}",
+          "member_joined": "회사 계정(SSO)으로 참여했습니다"
         },
         "brand": {
           "created": "브랜드를 만들었습니다",
@@ -25114,7 +25118,11 @@
           "ip_allowlist_disabled": "IP 허용 목록을 껐습니다",
           "ip_rule_added": "허용 IP 주소를 추가했습니다",
           "ip_rule_removed": "허용 IP 주소를 제거했습니다",
-          "ip_refused": "IP 허용 목록 밖의 네트워크에서 접근이 거부되었습니다"
+          "ip_refused": "IP 허용 목록 밖의 네트워크에서 접근이 거부되었습니다",
+          "sso_settings_changed": "회사 계정 로그인(SSO) 설정을 변경했습니다",
+          "sso_connected": "회사 계정 로그인(SSO)을 연결했습니다",
+          "sso_changed": "회사 계정 로그인(SSO) 연결을 변경했습니다",
+          "sso_disconnected": "회사 계정 로그인(SSO) 연결을 해제했습니다"
         },
         "sign_in": {
           "signed_in": "로그인했습니다",
@@ -25133,6 +25141,22 @@
           "webhook_added": "웹훅을 설정했습니다",
           "webhook_changed": "웹훅을 변경했습니다",
           "webhook_resent": "웹훅 전송을 다시 보냈습니다"
+        },
+        "integration": {
+          "changed": "{provider} 연결을 변경했습니다",
+          "paused": "{provider}(으)로 내보내기를 일시 중지했습니다",
+          "resumed": "{provider}(으)로 내보내기를 재개했습니다",
+          "connected": "{provider}을(를) 연결했습니다",
+          "disconnected": "{provider} 연결을 해제했습니다"
+        },
+        "share": {
+          "link_created": "{kind, select, report {보고서} dashboard {대시보드} other {초안}}의 공유 링크를 만들었습니다",
+          "link_revoked": "{kind, select, report {보고서} dashboard {대시보드} other {초안}}의 공유 링크를 껐습니다"
+        },
+        "notification": {
+          "choices_changed": "본인의 이메일 알림을 변경했습니다",
+          "choices_on": "이메일 알림을 켰습니다",
+          "choices_off": "이메일 알림을 껐습니다"
         }
       },
       "streamHttps": "HTTPS 엔드포인트",
@@ -25157,7 +25181,17 @@
       },
       "webhookEvents": "{count, plural, other {이벤트 #개}}",
       "webhookPaused": "일시 중지됨",
-      "anApp": "앱"
+      "anApp": "앱",
+      "ansvisorTeam": "Ansvisor 팀",
+      "productFeed": "상품 피드",
+      "logWebhook": "AI 봇 로그(웹훅)",
+      "shareDays": "{count, plural, other {#일간 유효}}",
+      "shareCsv": "CSV 다운로드 허용",
+      "otherSignIns": "다른 로그인 방법 허용",
+      "newPeople": "새로운 사람: {access}",
+      "emailsOn": "켜짐: {list}",
+      "emailsOff": "꺼짐: {list}",
+      "emailsChanged": "변경됨: {list}"
     },
     "logStream": {
       "title": "SIEM으로 스트리밍",

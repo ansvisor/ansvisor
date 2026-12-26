@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
+import { logIntegration } from '../lib/activity-log.js';
 import {
   readBingWebmaster,
   removeBingWebmaster,
@@ -74,13 +75,20 @@ router.put('/brands/:brandId/bing-webmaster', cmsLimiter, async (req, res) => {
     return res.status(400).json({ error: 'That isn’t an API key.', code: 'invalid_key' });
   }
   try {
-    await assertBrandAccess(id, req.user.id);
+    const access = await assertBrandAccess(id, req.user.id);
     await assertRole(req.user.id, MANAGER_ROLES, MANAGERS_ONLY, 'publish');
     const saved = await saveBingWebmaster(id, body.data.apiKey, { setBy: req.user.id });
     if (!saved.ok) {
       const [status, error] = REFUSED[saved.code] ?? REFUSED.unreachable;
       return res.status(status).json({ error, code: saved.code });
     }
+    await logIntegration({
+      orgId: access.orgId,
+      brandId: id,
+      actorId: req.user.id,
+      provider: 'bing-webmaster',
+      change: 'connected',
+    });
     return res.json({ bing: await readBingWebmaster(id) });
   } catch (err) {
     return fail(req, res, err, 'cms bing webmaster save error');
@@ -92,9 +100,16 @@ router.delete('/brands/:brandId/bing-webmaster', cmsLimiter, async (req, res) =>
   const id = brandOf(req, res);
   if (!id) return;
   try {
-    await assertBrandAccess(id, req.user.id);
+    const access = await assertBrandAccess(id, req.user.id);
     await assertRole(req.user.id, MANAGER_ROLES, MANAGERS_ONLY, 'publish');
     await removeBingWebmaster(id);
+    await logIntegration({
+      orgId: access.orgId,
+      brandId: id,
+      actorId: req.user.id,
+      provider: 'bing-webmaster',
+      change: 'disconnected',
+    });
     return res.json({ success: true });
   } catch (err) {
     return fail(req, res, err, 'cms bing webmaster off error');

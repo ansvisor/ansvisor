@@ -21,6 +21,7 @@ import express, { Router } from 'express';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { assertBrandAccess } from '../lib/access.js';
+import { logIntegration } from '../lib/activity-log.js';
 import { PlanLimitError, getBotCaps, getBotEventCap } from '../lib/plan-guard.js';
 import {
   CONNECTION_KINDS,
@@ -153,6 +154,13 @@ router.post('/connections/:brandId', async (req, res) => {
     if (error) throw new Error(error.message);
 
     const { kind } = parsed.data;
+    await logIntegration({
+      orgId: brand.organization_id,
+      brandId: brand.id,
+      actorId: req.user.id,
+      provider: kind,
+      change: 'connected',
+    });
     // What the person copies into Cloudflare, Vercel or Fastly, with the secret in it once.
     return res.status(201).json({
       connection,
@@ -184,9 +192,16 @@ router.delete('/connections/:brandId/:id', async (req, res) => {
       .eq('id', req.params.id)
       .eq('brand_id', brand.id)
       .is('revoked_at', null)
-      .select('id');
+      .select('id, kind');
     if (error) throw new Error(error.message);
     if (!data?.length) return res.status(404).json({ error: 'Connection not found' });
+    await logIntegration({
+      orgId: brand.organization_id,
+      brandId: brand.id,
+      actorId: req.user.id,
+      provider: data[0].kind,
+      change: 'disconnected',
+    });
     return res.status(204).end();
   } catch (error) {
     return fail(req, res, error, 'revoke the AI bot connection');

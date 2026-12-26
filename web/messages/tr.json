@@ -25058,7 +25058,10 @@
         "security": "Güvenlik",
         "sign_in": "Girişler",
         "api_key": "API anahtarları",
-        "connection": "MCP ve webhook’lar"
+        "connection": "MCP ve webhook’lar",
+        "integration": "Entegrasyonlar",
+        "share": "Paylaşım linkleri",
+        "notification": "Bildirimler"
       },
       "columns": {
         "when": "Ne zaman",
@@ -25097,7 +25100,8 @@
           "scim_group_unmapped": "Bir SCIM grubunu kullanmayı bıraktı",
           "google_workspace_connected": "Google Workspace'i bağladı",
           "google_workspace_disconnected": "Google Workspace bağlantısını kesti",
-          "google_workspace_removals_confirmed": "{count, plural, other {Google Workspace'ten # kişinin kaldırılmasını onayladı}}"
+          "google_workspace_removals_confirmed": "{count, plural, other {Google Workspace'ten # kişinin kaldırılmasını onayladı}}",
+          "member_joined": "Şirket hesabıyla (SSO) katıldı"
         },
         "brand": {
           "created": "Bir marka oluşturdu",
@@ -25131,7 +25135,11 @@
           "ip_allowlist_disabled": "IP izin listesini kapattı",
           "ip_rule_added": "İzin verilen bir IP adresi ekledi",
           "ip_rule_removed": "İzin verilen bir IP adresini kaldırdı",
-          "ip_refused": "IP izin listesi dışındaki bir ağdan reddedildi"
+          "ip_refused": "IP izin listesi dışındaki bir ağdan reddedildi",
+          "sso_settings_changed": "Şirket hesabıyla giriş (SSO) ayarlarını değiştirdi",
+          "sso_connected": "Şirket hesabıyla girişi (SSO) bağladı",
+          "sso_changed": "Şirket hesabıyla giriş (SSO) bağlantısını değiştirdi",
+          "sso_disconnected": "Şirket hesabıyla giriş (SSO) bağlantısını kaldırdı"
         },
         "sign_in": {
           "signed_in": "Giriş yaptı",
@@ -25150,6 +25158,22 @@
           "webhook_added": "Webhook’u kurdu",
           "webhook_changed": "Webhook’u değiştirdi",
           "webhook_resent": "Bir webhook gönderimini tekrarladı"
+        },
+        "integration": {
+          "changed": "{provider} bağlantısını değiştirdi",
+          "paused": "{provider} aktarımını duraklattı",
+          "resumed": "{provider} aktarımını sürdürdü",
+          "connected": "{provider} bağlantısını kurdu",
+          "disconnected": "{provider} bağlantısını kesti"
+        },
+        "share": {
+          "link_created": "{kind, select, report {Bir rapor} dashboard {Bir dashboard} other {Bir taslak}} için paylaşım linki oluşturdu",
+          "link_revoked": "{kind, select, report {Bir rapor} dashboard {Bir dashboard} other {Bir taslak}} için paylaşım linkini kapattı"
+        },
+        "notification": {
+          "choices_changed": "E-posta bildirimlerini değiştirdi",
+          "choices_on": "E-posta bildirimi açtı",
+          "choices_off": "E-posta bildirimi kapattı"
         }
       },
       "streamHttps": "HTTPS uç noktası",
@@ -25174,7 +25198,17 @@
       },
       "webhookEvents": "{count, plural, one {# olay} other {# olay}}",
       "webhookPaused": "Duraklatıldı",
-      "anApp": "bir uygulama"
+      "anApp": "bir uygulama",
+      "ansvisorTeam": "Ansvisor ekibi",
+      "productFeed": "Ürün feed’i",
+      "logWebhook": "AI bot logları (webhook)",
+      "shareDays": "{count, plural, one {# gün geçerli} other {# gün geçerli}}",
+      "shareCsv": "CSV indirme açık",
+      "otherSignIns": "Diğer giriş yolları açık",
+      "newPeople": "Yeni kişiler: {access}",
+      "emailsOn": "Açılan: {list}",
+      "emailsOff": "Kapatılan: {list}",
+      "emailsChanged": "Değişen: {list}"
     },
     "logStream": {
       "title": "SIEM’inize aktarın",

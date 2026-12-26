@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import supabaseAdmin from '../config/supabase.js';
 import { MANAGER_ROLES, assertBrandAccess, assertRole } from '../lib/access.js';
+import { logIntegration } from '../lib/activity-log.js';
 import { checkKeyFile, newIndexNowKey, readIndexNow } from '../lib/indexnow.js';
 import { cmsLimiter } from '../middleware/rate-limiter.js';
 import { brandOf } from './cms.js';
@@ -54,7 +55,7 @@ router.post('/brands/:brandId/indexnow', cmsLimiter, async (req, res) => {
   const id = brandOf(req, res);
   if (!id) return;
   try {
-    await assertBrandAccess(id, req.user.id);
+    const access = await assertBrandAccess(id, req.user.id);
     await assertRole(req.user.id, MANAGER_ROLES, MANAGERS_ONLY, 'publish');
     const now = await readIndexNow(id);
     if (now.blockedBy) {
@@ -70,6 +71,13 @@ router.post('/brands/:brandId/indexnow', cmsLimiter, async (req, res) => {
       indexnow_key: newIndexNowKey(),
       indexnow_host: now.domainHost,
       indexnow_verified_at: null,
+    });
+    await logIntegration({
+      orgId: access.orgId,
+      brandId: id,
+      actorId: req.user.id,
+      provider: 'indexnow',
+      change: 'connected',
     });
     return res.json({ indexnow: await readIndexNow(id) });
   } catch (err) {
@@ -108,9 +116,16 @@ router.delete('/brands/:brandId/indexnow', cmsLimiter, async (req, res) => {
   const id = brandOf(req, res);
   if (!id) return;
   try {
-    await assertBrandAccess(id, req.user.id);
+    const access = await assertBrandAccess(id, req.user.id);
     await assertRole(req.user.id, MANAGER_ROLES, MANAGERS_ONLY, 'publish');
     await writeBrand(id, { indexnow_key: null, indexnow_host: null, indexnow_verified_at: null });
+    await logIntegration({
+      orgId: access.orgId,
+      brandId: id,
+      actorId: req.user.id,
+      provider: 'indexnow',
+      change: 'disconnected',
+    });
     return res.json({ success: true });
   } catch (err) {
     return fail(req, res, err, 'cms indexnow off error');

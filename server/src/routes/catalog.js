@@ -3,6 +3,7 @@ import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { connectorFor, isSignIn, signInConnectors, storeConnectors } from '../connectors/index.js';
 import { assertBrandAccess } from '../lib/access.js';
+import { logStore } from '../lib/activity-log.js';
 import { isComposioConfigured } from '../lib/composio.js';
 import {
   CategoryPageError,
@@ -274,8 +275,9 @@ router.post('/shopify/claim', catalogLimiter, async (req, res) => {
   const parsed = z.object({ claim: CLAIM, brandId: z.guid() }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
   try {
-    await assertWriter(parsed.data.brandId, req.user.id, 'connect a store');
+    const { orgId } = await assertWriter(parsed.data.brandId, req.user.id, 'connect a store');
     const source = await claimInstall({ ...parsed.data, userId: req.user.id });
+    await logStore(source, { orgId, actorId: req.user.id, change: 'connected' });
     syncLater(req, source);
     return res.json({ ok: true, brandId: parsed.data.brandId });
   } catch (err) {
@@ -312,9 +314,10 @@ router.post('/sources', catalogLimiter, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: 'invalid', code: 'invalid' });
   const { brandId, kind, input } = parsed.data;
   try {
-    await assertWriter(brandId, req.user.id);
+    const { orgId } = await assertWriter(brandId, req.user.id);
     const connect = isSignIn(connectorFor(kind)) ? connectSignInSource : connectStore;
     const source = await connect({ brandId, kind, input, userId: req.user.id });
+    await logStore(source, { orgId, actorId: req.user.id, change: 'connected' });
     syncLater(req, source);
     return res.status(201).json({ id: source.id, account: source.account });
   } catch (err) {
@@ -331,8 +334,9 @@ router.put('/sources/:id/credentials', catalogLimiter, async (req, res) => {
     if (!source || OWN_KINDS.includes(source.kind)) {
       return res.status(404).json({ error: 'Not found', code: 'not_found' });
     }
-    await assertWriter(source.brand_id, req.user.id);
+    const { orgId } = await assertWriter(source.brand_id, req.user.id);
     await reconnectStore({ source, input: parsed.data.input, userId: req.user.id });
+    await logStore(source, { orgId, actorId: req.user.id, change: 'changed' });
     syncLater(req, source);
     return res.json({ ok: true });
   } catch (err) {
@@ -347,8 +351,9 @@ router.delete('/sources/:id', catalogLimiter, async (req, res) => {
     if (!source || OWN_KINDS.includes(source.kind)) {
       return res.status(404).json({ error: 'Not found', code: 'not_found' });
     }
-    await assertWriter(source.brand_id, req.user.id);
+    const { orgId } = await assertWriter(source.brand_id, req.user.id);
     await disconnectStore(source);
+    await logStore(source, { orgId, actorId: req.user.id, change: 'disconnected' });
     return res.json({ ok: true });
   } catch (err) {
     return fail(req, res, err, 'catalog store disconnect error');

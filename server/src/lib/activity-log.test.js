@@ -32,6 +32,7 @@ const {
   detailText,
   logCmsConnection,
   logCmsSend,
+  logStore,
   pruneWorkspaceActivity,
   recordActivity,
 } = await import('./activity-log.js');
@@ -233,5 +234,36 @@ describe('pruneWorkspaceActivity', () => {
   it('says so when the purge failed', async () => {
     rpcAnswers = [{ data: null, error: { message: 'boom' } }];
     await expect(pruneWorkspaceActivity()).rejects.toThrow('boom');
+  });
+});
+
+describe('logStore', () => {
+  it('writes a store by its name, else its account, on its brand', async () => {
+    const source = { brand_id: BRAND, kind: 'woocommerce', label: 'Example shop', account: 'x' };
+    await logStore(source, { orgId: ORG, actorId: USER, change: 'connected' });
+    await logStore(
+      { ...source, label: null, account: 'shop.example.com' },
+      {
+        orgId: ORG,
+        actorId: USER,
+        change: 'disconnected',
+      },
+    );
+    expect(
+      calls.map(([, , row]) => [row.action, row.brand_id, row.target_type, row.details]),
+    ).toEqual([
+      [
+        'integration.connected',
+        BRAND,
+        'integration',
+        { provider: 'woocommerce', name: 'Example shop' },
+      ],
+      [
+        'integration.disconnected',
+        BRAND,
+        'integration',
+        { provider: 'woocommerce', name: 'shop.example.com' },
+      ],
+    ]);
   });
 });

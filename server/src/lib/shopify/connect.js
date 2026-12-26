@@ -180,7 +180,7 @@ export async function keepShopSource(
  *
  * @param {Record<string, unknown>} query the callback's query
  * @param {{ config: object, checkWriter: (brandId: string, userId: string) => Promise<void>, db?: object, request?: Function, now?: Date }} options
- * @returns {Promise<{ brandId: string, source: object }>}
+ * @returns {Promise<{ brandId: string, source: object, organizationId: string, userId: string }>}
  */
 export async function completeConnect(
   query,
@@ -234,7 +234,12 @@ export async function completeConnect(
     { brandId: started.brand_id, shop, userId: started.user_id, credentials },
     { db, now },
   );
-  return { brandId: started.brand_id, source };
+  return {
+    brandId: started.brand_id,
+    source,
+    organizationId: started.organization_id,
+    userId: started.user_id,
+  };
 }
 
 /** Where the person lands in the web app after the callback: the Shopify panel, with how it went. */

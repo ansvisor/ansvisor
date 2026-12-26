@@ -11,6 +11,8 @@ export const ACTIVITY_AREAS = {
     'team.member_invited',
     'team.invite_revoked',
     'team.member_removed',
+    // Joined at their first company sign-in (SSO, 00639).
+    'team.member_joined',
     'team.role_changed',
     'team.brand_access_changed',
     // Custom roles (00670): made, changed, deleted.
@@ -55,6 +57,11 @@ export const ACTIVITY_AREAS = {
     'security.ip_rule_added',
     'security.ip_rule_removed',
     'security.ip_refused',
+    // Company sign-in (SSO, 00639): what an Admin set, and what Ansvisor connected for them.
+    'security.sso_settings_changed',
+    'security.sso_connected',
+    'security.sso_changed',
+    'security.sso_disconnected',
   ],
   // Settings › MCP & API Keys: a person's key made or revoked.
   api_key: ['api_key.created', 'api_key.revoked'],
@@ -67,6 +74,19 @@ export const ACTIVITY_AREAS = {
     'connection.webhook_changed',
     'connection.webhook_resent',
   ],
+  // Settings › Integrations and the like: a Google product, Slack, a store, a
+  // log source, the daily bucket export. A CMS is `cms`, a webhook `connection`.
+  integration: [
+    'integration.connected',
+    'integration.changed',
+    'integration.paused',
+    'integration.resumed',
+    'integration.disconnected',
+  ],
+  // A public link to a report, a dashboard or a draft, made or turned off.
+  share: ['share.link_created', 'share.link_revoked'],
+  // Settings › Notifications: which e-mails a person gets, never one opened.
+  notification: ['notification.choices_changed'],
   // Settings › Activity log › Stream to your SIEM (00681): set up, changed, paused, resumed, removed.
   stream: ['stream.created', 'stream.updated', 'stream.paused', 'stream.resumed', 'stream.removed'],
 } as const;
@@ -77,8 +97,8 @@ export type ActivityAction = (typeof ACTIVITY_AREAS)[ActivityArea][number];
 /** The page's filter by type: the areas in groups, in the order it lists them. */
 export const ACTIVITY_AREA_GROUPS = {
   access: ['sign_in', 'team', 'api_key', 'security', 'stream'],
-  data: ['data', 'cms', 'connection'],
-  brands: ['brand', 'prompt'],
+  data: ['data', 'share', 'cms', 'integration', 'connection'],
+  brands: ['brand', 'prompt', 'notification'],
 } as const satisfies Record<string, readonly ActivityArea[]>;
 export type ActivityAreaGroup = keyof typeof ACTIVITY_AREA_GROUPS;
 
@@ -103,7 +123,11 @@ export type ActivityTargetType =
   | 'session'
   | 'api_key'
   | 'mcp_connection'
-  | 'webhook';
+  | 'webhook'
+  | 'integration'
+  | 'share_link'
+  | 'sso_connection'
+  | 'notification_choices';
 
 export const isActivityAction = (value: string): value is ActivityAction =>
   (ACTIVITY_ACTIONS as readonly string[]).includes(value);

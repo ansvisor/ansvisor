@@ -172,6 +172,55 @@ describe('ActivityLogSection', () => {
     ]);
   });
 
+  it('names integrations, share links, company sign-in and e-mail choices', async () => {
+    const row = (id: string, action: ActivityLogEntry['action'], details = {}) =>
+      entry({ id, action, details, targetType: null, targetName: null });
+    actions.getActivityLog.mockResolvedValue(
+      read({
+        entries: [
+          row('a', 'integration.connected', { provider: 'google-search-console' }),
+          row('b', 'integration.changed', { provider: 'slack', name: '#growth' }),
+          row('c', 'integration.disconnected', { provider: 'feed_url', name: 'shop.example' }),
+          row('d', 'integration.paused', { provider: 's3' }),
+          row('e', 'share.link_created', {
+            kind: 'dashboard',
+            title: 'Board',
+            days: 30,
+            csv: true,
+          }),
+          row('f', 'share.link_revoked', { kind: 'content', title: 'Guide' }),
+          row('g', 'security.sso_settings_changed', { enforce: true, role: 'analyst', brands: 2 }),
+          {
+            ...row('h', 'security.sso_connected', { domains: 'acme.example', byAnsvisor: true }),
+            actorId: null,
+            actorName: null,
+          },
+          row('i', 'notification.choices_changed', { on: ['change_alerts'], off: [], changed: [] }),
+          row('j', 'notification.choices_changed', {
+            on: ['change_alerts'],
+            off: ['daily_pulse'],
+            changed: [],
+          }),
+        ],
+      }),
+    );
+    await render();
+    expect(rows().map((cells) => cells[1])).toEqual([
+      'Connected Google Search Console',
+      'Changed the Slack connection#growth',
+      'Disconnected a product feedshop.example',
+      'Paused the export to Amazon S3',
+      'Made a share link to a dashboardBoard · Works for 30 days · CSV download allowed',
+      'Turned off a share link to a draftGuide',
+      'Changed the company sign-in (SSO) settingsOnly company sign-in · New people: Analyst, 2 brands',
+      'Connected company sign-in (SSO)acme.example',
+      'Turned on e-mail notificationsChange alerts',
+      'Changed their e-mail notificationsOn: Change alerts · Off: Daily Pulse',
+    ]);
+    // Ansvisor connects it: not someone who left the workspace.
+    expect(rows()[7][0]).toBe('Ansvisor team');
+  });
+
   it('pages 50 at a time', async () => {
     actions.getActivityLog.mockResolvedValue(read({ total: 120 }));
     await render();

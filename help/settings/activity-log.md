@@ -1,7 +1,7 @@
 ---
 title: See who signed in and who changed what in the activity log
 route: /dashboard/settings/activity-log
-keywords: [activity log, audit log, who signed in, sign-in history, api key created, mcp connected, who changed what, change history, download activity csv, team changes]
+keywords: [activity log, audit log, who signed in, sign-in history, api key created, mcp connected, who changed what, change history, download activity csv, team changes, share link created, integration connected, sso changed]
 synonyms: [audit trail, history of changes, who deleted, who invited, security log, compliance log]
 plan: enterprise
 updated: 2026-12-26
@@ -16,15 +16,26 @@ sources: [web/src/components/settings/activity-log-section.tsx, supabase/migrati
 ## What it records
 
 - **Sign-ins**: when a person signed in, and how: SSO, a password, Google or GitHub, or an e-mail link. A refused password isn't logged.
-- **Team**: an invitation sent or cancelled, a member removed, a role changed, a member's brand access changed.
-- **Brands**: a brand created or deleted, its tracking paused or resumed, its settings saved.
-- **Prompts**: prompts added or deleted, one at a time or several at once, also through Chat and MCP.
-- **CMS**: a page sent to your CMS as a draft or published there, and a CMS connected or disconnected.
+- **Team**: an invitation sent or cancelled, a member joined with company sign-in or removed, a role or brand access changed.
+- **Security**: the IP allowlist and company sign-in (SSO) changed.
 - **API keys**: a key created or revoked, by its label.
 - **MCP and webhooks**: an app connected or disconnected through MCP, a brand's webhook set up or changed, a delivery sent again.
 - **Data export**: an export of your data started, and a ready one downloaded.
 
 It never keeps passwords, key values or e-mail addresses.
+
+## Brands, prompts, CMS and notifications
+
+- **Brands**: a brand created or deleted, its tracking paused or resumed, its settings saved.
+- **Prompts**: prompts added or deleted, one at a time or several at once, also through Chat and MCP.
+- **CMS**: a page sent to your CMS as a draft or published there, and a CMS connected or disconnected.
+- **Notifications**: which e-mails a person turned on or off. Whether they open one is never tracked.
+
+## Integrations and share links
+
+**Integrations** shows who connected, changed or disconnected Google Search Console, Google Analytics, Slack, a store or product feed, Bing Webmaster Tools, IndexNow, an AI bot log source or the daily export to your own storage. For Slack, it names the channel posts go to. Google Sheets, Google Docs and Notion are each person's own sign-in, so connecting them isn't logged.
+
+**Share links** shows who made or turned off a public link to a report, a dashboard or a draft, its title and how many days it works. The link itself is never shown, and opening one isn't logged.
 
 ## Filter and download
 

@@ -25045,7 +25045,10 @@
         "security": "Security",
         "sign_in": "Sign-ins",
         "api_key": "API keys",
-        "connection": "MCP and webhooks"
+        "connection": "MCP and webhooks",
+        "integration": "Integrations",
+        "share": "Share links",
+        "notification": "Notifications"
       },
       "columns": {
         "when": "When",
@@ -25084,7 +25087,8 @@
           "scim_group_unmapped": "Stopped using a SCIM group",
           "google_workspace_connected": "Connected Google Workspace",
           "google_workspace_disconnected": "Disconnected Google Workspace",
-          "google_workspace_removals_confirmed": "{count, plural, one {Confirmed removing # person from Google Workspace} other {Confirmed removing # people from Google Workspace}}"
+          "google_workspace_removals_confirmed": "{count, plural, one {Confirmed removing # person from Google Workspace} other {Confirmed removing # people from Google Workspace}}",
+          "member_joined": "Joined with company sign-in (SSO)"
         },
         "brand": {
           "created": "Created a brand",
@@ -25118,7 +25122,11 @@
           "ip_allowlist_disabled": "Turned off the IP allowlist",
           "ip_rule_added": "Added an allowed IP address",
           "ip_rule_removed": "Removed an allowed IP address",
-          "ip_refused": "Was refused from a network outside the IP allowlist"
+          "ip_refused": "Was refused from a network outside the IP allowlist",
+          "sso_settings_changed": "Changed the company sign-in (SSO) settings",
+          "sso_connected": "Connected company sign-in (SSO)",
+          "sso_changed": "Changed the company sign-in (SSO) connection",
+          "sso_disconnected": "Disconnected company sign-in (SSO)"
         },
         "sign_in": {
           "signed_in": "Signed in",
@@ -25137,6 +25145,22 @@
           "webhook_added": "Set up the webhook",
           "webhook_changed": "Changed the webhook",
           "webhook_resent": "Sent a webhook delivery again"
+        },
+        "integration": {
+          "changed": "Changed the {provider} connection",
+          "paused": "Paused the export to {provider}",
+          "resumed": "Resumed the export to {provider}",
+          "connected": "Connected {provider}",
+          "disconnected": "Disconnected {provider}"
+        },
+        "share": {
+          "link_created": "Made a share link to {kind, select, report {a report} dashboard {a dashboard} other {a draft}}",
+          "link_revoked": "Turned off a share link to {kind, select, report {a report} dashboard {a dashboard} other {a draft}}"
+        },
+        "notification": {
+          "choices_changed": "Changed their e-mail notifications",
+          "choices_on": "Turned on e-mail notifications",
+          "choices_off": "Turned off e-mail notifications"
         }
       },
       "streamHttps": "HTTPS endpoint",
@@ -25161,7 +25185,17 @@
       },
       "webhookEvents": "{count, plural, one {# event} other {# events}}",
       "webhookPaused": "Paused",
-      "anApp": "an app"
+      "anApp": "an app",
+      "ansvisorTeam": "Ansvisor team",
+      "productFeed": "a product feed",
+      "logWebhook": "AI bot logs (webhook)",
+      "shareDays": "{count, plural, one {Works for # day} other {Works for # days}}",
+      "shareCsv": "CSV download allowed",
+      "otherSignIns": "Other ways to sign in allowed",
+      "newPeople": "New people: {access}",
+      "emailsOn": "On: {list}",
+      "emailsOff": "Off: {list}",
+      "emailsChanged": "Changed: {list}"
     },
     "logStream": {
       "title": "Stream to your SIEM",

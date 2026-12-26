@@ -3,6 +3,8 @@
 import { useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { CMS_NAMES } from '@/lib/content/cms-names';
+import { INTEGRATION_NAMES } from '@/lib/activity-log/integration-names';
+import { isNotificationKind } from '@/lib/notification-preferences';
 import { LOG_STREAM_NAMES } from '@/lib/log-stream';
 import type { ActivityLogEntry } from '@/lib/actions/activity-log';
 
@@ -50,6 +52,21 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           ? CMS_NAMES[key as keyof typeof CMS_NAMES]
           : (key ?? t('areas.cms'));
       };
+      // Any other integration, by its product's name.
+      const integration = () => {
+        const key = str(d.provider);
+        if (key === 'feed_url') return t('productFeed');
+        if (key === 'log_webhook') return t('logWebhook');
+        return key && Object.hasOwn(INTEGRATION_NAMES, key)
+          ? INTEGRATION_NAMES[key]
+          : (key ?? t('areas.integration'));
+      };
+      // The e-mails a save turned on, turned off or changed, by their names.
+      const emails = (value: unknown) =>
+        (Array.isArray(value) ? value : [])
+          .filter(isNotificationKind)
+          .map((kind) => tSettings(`yourEmails.kinds.${kind}.name`))
+          .join(', ');
       // Stream to your SIEM (00681): where it sends.
       const destination = () => {
         const key = str(d.destination);
@@ -74,6 +91,9 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
           return { text: t('actions.team.invite_revoked'), detail: null };
         case 'team.member_removed':
           return { text: t('actions.team.member_removed', { member }), detail: null };
+        // At their first company sign-in (SSO).
+        case 'team.member_joined':
+          return { text: t('actions.team.member_joined'), detail: null };
         case 'team.role_changed':
           return {
             // A custom role (00670) by its name, else the built-in role's.
@@ -221,6 +241,30 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
             detail: via === 'api' || via === 'mcp' || via === 'dashboard' ? t(`via.${via}`) : null,
           };
         }
+        // Company sign-in (SSO, 00639): what new people get, and whether it's the only way in.
+        case 'security.sso_settings_changed':
+          return {
+            text: t('actions.security.sso_settings_changed'),
+            detail: [
+              typeof d.enforce === 'boolean'
+                ? d.enforce
+                  ? tSettings('sso.enforce')
+                  : t('otherSignIns')
+                : null,
+              str(d.role)
+                ? t('newPeople', { access: [role(d.role), brands()].filter(Boolean).join(', ') })
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+          };
+        case 'security.sso_connected':
+        case 'security.sso_changed':
+        case 'security.sso_disconnected':
+          return {
+            text: t(`actions.security.${entry.action.slice('security.'.length) as 'sso_changed'}`),
+            detail: str(d.domains),
+          };
         // The session's first page (00714): how it signed in, and two-factor.
         case 'sign_in.signed_in': {
           const method = str(d.method);
@@ -273,6 +317,53 @@ export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityD
         }
         case 'connection.webhook_resent':
           return { text: t('actions.connection.webhook_resent'), detail: str(d.event) };
+        case 'integration.connected':
+        case 'integration.changed':
+        case 'integration.paused':
+        case 'integration.resumed':
+        case 'integration.disconnected':
+          return {
+            text: t(
+              `actions.integration.${entry.action.slice('integration.'.length) as 'connected'}`,
+              { provider: integration() },
+            ),
+            detail: str(d.name),
+          };
+        // A public link: what it opens, never its address.
+        case 'share.link_created':
+        case 'share.link_revoked': {
+          const days = num(d.days);
+          return {
+            text: t(`actions.share.${entry.action.slice('share.'.length) as 'link_created'}`, {
+              kind: str(d.kind) ?? 'content',
+            }),
+            detail:
+              [
+                str(d.title),
+                days === null ? null : t('shareDays', { count: days }),
+                d.csv === true ? t('shareCsv') : null,
+              ]
+                .filter(Boolean)
+                .join(' · ') || null,
+          };
+        }
+        case 'notification.choices_changed': {
+          const [on, off, changed] = [emails(d.on), emails(d.off), emails(d.changed)];
+          const only = on && !off && !changed ? 'on' : off && !on && !changed ? 'off' : null;
+          return only
+            ? { text: t(`actions.notification.choices_${only}`), detail: on || off }
+            : {
+                text: t('actions.notification.choices_changed'),
+                detail:
+                  [
+                    on && t('emailsOn', { list: on }),
+                    off && t('emailsOff', { list: off }),
+                    changed && t('emailsChanged', { list: changed }),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') || null,
+              };
+        }
         case 'stream.created':
         case 'stream.updated':
         case 'stream.paused':

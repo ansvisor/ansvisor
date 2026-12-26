@@ -25014,7 +25014,10 @@
         "security": "安全",
         "sign_in": "登录",
         "api_key": "API 密钥",
-        "connection": "MCP 与 Webhook"
+        "connection": "MCP 与 Webhook",
+        "integration": "集成",
+        "share": "分享链接",
+        "notification": "通知"
       },
       "columns": {
         "when": "时间",
@@ -25053,7 +25056,8 @@
           "scim_group_unmapped": "停止使用一个 SCIM 群组",
           "google_workspace_connected": "连接了 Google Workspace",
           "google_workspace_disconnected": "断开了 Google Workspace",
-          "google_workspace_removals_confirmed": "{count, plural, other {确认从 Google Workspace 移除 # 人}}"
+          "google_workspace_removals_confirmed": "{count, plural, other {确认从 Google Workspace 移除 # 人}}",
+          "member_joined": "通过公司账号（SSO）加入"
         },
         "brand": {
           "created": "创建了一个品牌",
@@ -25087,7 +25091,11 @@
           "ip_allowlist_disabled": "关闭了 IP 允许列表",
           "ip_rule_added": "添加了一个允许的 IP 地址",
           "ip_rule_removed": "移除了一个允许的 IP 地址",
-          "ip_refused": "来自 IP 允许列表之外网络的访问被拒绝"
+          "ip_refused": "来自 IP 允许列表之外网络的访问被拒绝",
+          "sso_settings_changed": "更改了公司账号登录（SSO）设置",
+          "sso_connected": "连接了公司账号登录（SSO）",
+          "sso_changed": "更改了公司账号登录（SSO）连接",
+          "sso_disconnected": "断开了公司账号登录（SSO）"
         },
         "sign_in": {
           "signed_in": "登录了",
@@ -25106,6 +25114,22 @@
           "webhook_added": "设置了 Webhook",
           "webhook_changed": "更改了 Webhook",
           "webhook_resent": "重新发送了一次 Webhook"
+        },
+        "integration": {
+          "changed": "更改了 {provider} 连接",
+          "paused": "暂停了导出到 {provider}",
+          "resumed": "恢复了导出到 {provider}",
+          "connected": "连接了 {provider}",
+          "disconnected": "断开了 {provider}"
+        },
+        "share": {
+          "link_created": "创建了{kind, select, report {报告} dashboard {仪表板} other {草稿}}的分享链接",
+          "link_revoked": "关闭了{kind, select, report {报告} dashboard {仪表板} other {草稿}}的分享链接"
+        },
+        "notification": {
+          "choices_changed": "更改了自己的邮件通知",
+          "choices_on": "开启了邮件通知",
+          "choices_off": "关闭了邮件通知"
         }
       },
       "streamHttps": "HTTPS 端点",
@@ -25130,7 +25154,17 @@
       },
       "webhookEvents": "{count, plural, other {# 个事件}}",
       "webhookPaused": "已暂停",
-      "anApp": "一个应用"
+      "anApp": "一个应用",
+      "ansvisorTeam": "Ansvisor 团队",
+      "productFeed": "产品 Feed",
+      "logWebhook": "AI 机器人日志（Webhook）",
+      "shareDays": "{count, plural, other {有效期 # 天}}",
+      "shareCsv": "允许下载 CSV",
+      "otherSignIns": "允许其他登录方式",
+      "newPeople": "新成员：{access}",
+      "emailsOn": "开启：{list}",
+      "emailsOff": "关闭：{list}",
+      "emailsChanged": "更改：{list}"
     },
     "logStream": {
       "title": "流式传输到你的 SIEM",
