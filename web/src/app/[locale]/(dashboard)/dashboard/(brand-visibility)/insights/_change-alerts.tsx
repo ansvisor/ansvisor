@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { MessageSquarePlus, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -11,7 +11,6 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { ENGINE_NAMES } from '@/config/platform-labels';
 import { cn } from '@/lib/utils';
 import type { BrandChangesResult } from '@/lib/actions/change-alerts';
-import { getBrandChanges } from '@/lib/visibility-reads';
 import {
   PERCENT_METRICS,
   balanceChangeAlerts,
@@ -68,8 +67,8 @@ function dismissAll(brandId: string, alerts: readonly ChangeAlert[]): Record<str
  * line states the change and links to its evidence (the platform's answers,
  * or the competitor side by side); it suggests no action (owner rule: no
  * actions from a short-lived change). × hides a line for 7 days in this
- * browser. Nothing shows while it reads, on a failed read, or with nothing
- * to say.
+ * browser. The page reads the changes beside its figures (`result`); nothing
+ * shows while it reads, on a failed read, or with nothing to say.
  *
  * Balanced (owner, 25 Dec 2026): the header counts the rises and falls, the
  * best rise comes first and the biggest fall under it. With no rise, the
@@ -79,10 +78,12 @@ function dismissAll(brandId: string, alerts: readonly ChangeAlert[]): Record<str
  */
 export function ChangeAlerts({
   brandId,
+  result,
   platforms,
   rangeLabel,
 }: {
   brandId: string;
+  result: BrandChangesResult | undefined;
   /** The page's By AI platform rows, for the steady line; null while they load. */
   platforms?: readonly PlatformTableRow[] | null;
   /** The page's period as a phrase ("last 7 days"). */
@@ -91,19 +92,8 @@ export function ChangeAlerts({
   const t = useTranslations('insights.changeAlerts');
   const f = useFormatter();
   const { canManage } = useUserRole();
-  const [result, setResult] = useState<BrandChangesResult | null>(null);
   const [dismissed, setDismissed] = useState<Record<string, number>>(() => readDismissed(brandId));
   const [all, setAll] = useState(false);
-
-  useEffect(() => {
-    let live = true;
-    getBrandChanges(brandId)
-      .then((read) => live && setResult(read))
-      .catch(() => live && setResult({ ok: false }));
-    return () => {
-      live = false;
-    };
-  }, [brandId]);
 
   const alerts = useMemo(
     () => (result?.ok ? pickChangeAlerts(result.alerts, dismissed, Date.parse(result.now)) : null),

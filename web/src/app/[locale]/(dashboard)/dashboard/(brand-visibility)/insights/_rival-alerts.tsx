@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -8,7 +8,6 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { actionHref } from '@/lib/action-center/queue';
 import type { RivalSignalsResult } from '@/lib/actions/rival-alerts';
-import { getRivalSignals } from '@/lib/visibility-reads';
 import { pickRivalAlerts, stillDismissed, type RivalAlert } from '@/lib/rival-alerts';
 
 const SIGNALS_HREF = '/dashboard/action-center/signals';
@@ -44,23 +43,19 @@ function writeDismissed(brandId: string, dismissed: Record<string, number>) {
  * opens the signal until it has one), and a competitor the brand overtook
  * this week, with See for the head-to-head. Only a pass that lasted several
  * nightly runs shows, never one day's swing (lib/rival-alerts.ts). Each line
- * closes for a week in this browser. Nothing shows while it reads, on a
- * failed read, or with nothing to say.
+ * closes for a week in this browser. The page reads the signals beside its
+ * figures (`result`); nothing shows while it reads, on a failed read, or with
+ * nothing to say.
  */
-export function RivalAlerts({ brandId }: { brandId: string }) {
+export function RivalAlerts({
+  brandId,
+  result,
+}: {
+  brandId: string;
+  result: RivalSignalsResult | undefined;
+}) {
   const t = useTranslations('insights.rivalAlerts');
-  const [result, setResult] = useState<RivalSignalsResult | null>(null);
   const [dismissed, setDismissed] = useState<Record<string, number>>(() => readDismissed(brandId));
-
-  useEffect(() => {
-    let live = true;
-    getRivalSignals(brandId)
-      .then((read) => live && setResult(read))
-      .catch(() => live && setResult({ ok: false }));
-    return () => {
-      live = false;
-    };
-  }, [brandId]);
 
   const alerts = useMemo(() => {
     if (!result?.ok) return null;
