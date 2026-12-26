@@ -80,6 +80,11 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
+// What the page keeps between ranges, a fresh one for each render of it.
+vi.mock('@/components/brand-visibility/read-cache', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/components/brand-visibility/read-cache')>();
+  return { ...real, pageReadCache: () => real.createReadCache() };
+});
 vi.mock('sonner', () => ({ toast }));
 
 const { default: CompetitorsPage } = await import('./page');

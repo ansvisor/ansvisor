@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { pageReadCache, readKey } from '@/components/brand-visibility/read-cache';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -23,6 +24,7 @@ import {
   getCompetitors,
   getCompetitorSentiment,
   getCompetitorTimeline,
+  getCompetitorGoalTopics,
   getHeadToHeadComparison,
   getHeadToHeadRuns,
   getInsightsSections,
@@ -52,14 +54,14 @@ import {
   trailingTopics,
   type TopicLever,
 } from '@/lib/competitors/next-goal';
-import { NextGoalCard, RoadToTop, type PeriodKind } from './_next-goal';
+import { NextGoalCard, NextGoalSkeleton, RoadToTop, type PeriodKind } from './_next-goal';
 import { toCsv } from '@/lib/csv';
 import { slugify } from '@/lib/slug';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { DateRangeFilter, type DateRangePreset } from '@/components/filters/date-range-filter';
 import { getDateRange } from '@/lib/date-range';
 import { toneSplit, type ToneSplit } from '@/lib/competitors/sentiment';
-import { CardSentiment, SentimentKey } from './_card-sentiment';
+import { CardSentiment, CardSentimentPlaceholder, SentimentKey } from './_card-sentiment';
 import { useChatPageContext, useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import { formatWindowBound } from '../(brand-visibility)/insights/kpi-format';
@@ -555,7 +557,7 @@ function YouCard({
   change: number | null;
   periodKind: PeriodKind;
   /** The tone of the answers naming it; null when not read or none analysed. */
-  sentiment?: ToneSplit | null;
+  sentiment?: ToneSplit | 'loading' | null;
 }) {
   const t = useTranslations('competitors');
   const f = numberFormat(intlLocaleOf(useLocale()));
@@ -619,7 +621,11 @@ function YouCard({
             </span>
           )}
         </div>
-        {sentiment && <CardSentiment split={sentiment} />}
+        {sentiment === 'loading' ? (
+          <CardSentimentPlaceholder />
+        ) : (
+          sentiment && <CardSentiment split={sentiment} />
+        )}
       </div>
       <CardScore stats={stats} period={period} lowSample={lowSample} />
     </div>
@@ -657,7 +663,7 @@ function CompetitorCard({
   /** The picker's range in words ("the last 30 days"), for the prompt count's tooltip. */
   period: string;
   /** The tone of the answers naming it; null when not read or none analysed. */
-  sentiment?: ToneSplit | null;
+  sentiment?: ToneSplit | 'loading' | null;
 }) {
   const t = useTranslations('competitors');
 
@@ -711,7 +717,11 @@ function CompetitorCard({
           </span>
           <CompetitorTypeBadge type={competitor.type} className="shrink-0" />
         </div>
-        {sentiment && <CardSentiment split={sentiment} />}
+        {sentiment === 'loading' ? (
+          <CardSentimentPlaceholder />
+        ) : (
+          sentiment && <CardSentiment split={sentiment} />
+        )}
         <CompetitorAliases name={competitor.name} aliases={aliases} />
       </div>
 
@@ -1842,6 +1852,12 @@ function downloadCsv(csv: string, fileName: string) {
   URL.revokeObjectURL(url);
 }
 
+/** The ranking a range read; the latest run's window with it on 24h. */
+interface ComparisonRead {
+  comparison: CompetitorComparisonData;
+  window?: ReturnType<typeof latestRunWindow>;
+}
+
 export default function CompetitorsPage() {
   const t = useTranslations('competitors');
   const common = useTranslations('common');
@@ -1857,6 +1873,9 @@ export default function CompetitorsPage() {
   const staleRangeLabel = useStaleRangeLabel();
 
   const [competitors, setCompetitors] = useState<Competitor[]>([]);
+  // What each range last read, kept while the app is open (pageReadCache): a
+  // range picked again shows at once, and is read again quietly.
+  const [cache] = useState(pageReadCache);
   const [comparisonData, setComparisonData] = useState<CompetitorComparisonData | null>(null);
   const [loading, setLoading] = useState(true);
   const [comparisonLoading, setComparisonLoading] = useState(false);
@@ -1880,6 +1899,8 @@ export default function CompetitorsPage() {
   const [dateTo, setDateTo] = useState('');
   const [dateParamsReady, setDateParamsReady] = useState(false);
   const competitorsRequestId = useRef(0);
+  // The brand whose competitors are on screen.
+  const competitorsOf = useRef<string | null>(null);
   const comparisonRequestId = useRef(0);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [suggestDialogOpen, setSuggestDialogOpen] = useState(false);
@@ -1968,12 +1989,13 @@ export default function CompetitorsPage() {
    * comparison with the same window. No filters: Competitors has none.
    */
   const readComparison = useCallback(
-    async (brandId: string): Promise<CompetitorComparisonData> => {
+    async (brandId: string): Promise<ComparisonRead> => {
       if (datePreset !== '24h') {
-        return getCompetitorComparison(
+        const comparison = await getCompetitorComparison(
           brandId,
           competitorComparisonWindow(datePreset, { from: dateFrom, to: dateTo }),
         );
+        return { comparison };
       }
       const read = await getInsightsSections(
         brandId,
@@ -1981,17 +2003,25 @@ export default function CompetitorsPage() {
         ['competitors'],
       );
       if (!read.sections.competitors) throw new Error('The competitor comparison was not read');
-      const resolved = latestRunWindow(read.trackingWindow);
+      return {
+        comparison: read.sections.competitors,
+        window: latestRunWindow(read.trackingWindow),
+      };
+    },
+    [dateFrom, datePreset, dateTo],
+  );
+  const showComparison = useCallback((brandId: string, read: ComparisonRead) => {
+    const resolved = read.window;
+    if (resolved !== undefined) {
       // The same window read again keeps its object: the head-to-head isn't read again.
       setRunWindow((last) =>
         last?.brandId === brandId && JSON.stringify(last.window) === JSON.stringify(resolved)
           ? last
           : { brandId, window: resolved },
       );
-      return read.sections.competitors;
-    },
-    [dateFrom, datePreset, dateTo],
-  );
+    }
+    setComparisonData(read.comparison.brands.length > 1 ? read.comparison : null);
+  }, []);
 
   const selectCompetitor = useCallback((id: string | null) => {
     setSelectedCompetitorId(id);
@@ -2041,7 +2071,9 @@ export default function CompetitorsPage() {
   const loadCompetitors = useCallback(async () => {
     if (!brand) return;
     const requestId = ++competitorsRequestId.current;
-    setLoading(true);
+    // Read again for the same brand (one added or deleted, the brand refreshed):
+    // in place, not behind the page's spinner.
+    if (competitorsOf.current !== brand.id) setLoading(true);
     try {
       const [comps, mergedComps] = await Promise.all([
         getCompetitors(brand.id),
@@ -2049,6 +2081,7 @@ export default function CompetitorsPage() {
         getMergedCompetitors(brand.id).catch(() => [] as MergedCompetitor[]),
       ]);
       if (requestId !== competitorsRequestId.current) return;
+      competitorsOf.current = brand.id;
       setCompetitors(comps);
       setMerged(mergedComps);
     } catch {
@@ -2071,20 +2104,40 @@ export default function CompetitorsPage() {
       return;
     }
 
-    setComparisonLoading(true);
+    // Kept by the range picked, not its dates, which move with the day.
+    const custom = datePreset === 'custom' ? [dateFrom, dateTo] : [];
+    const key = readKey('competitorsPage', 'comparison', brand.id, datePreset, ...custom);
+    const kept = cache.get<ComparisonRead>(key);
+    if (kept) {
+      showComparison(brand.id, kept);
+      setComparisonRead(true);
+    }
+    setComparisonLoading(!kept);
     try {
-      const comparison = await readComparison(brand.id);
+      const read = await readComparison(brand.id);
+      cache.set(key, read);
       if (requestId !== comparisonRequestId.current) return;
-      setComparisonData(comparison.brands.length > 1 ? comparison : null);
+      showComparison(brand.id, read);
     } catch {
-      if (requestId === comparisonRequestId.current) toast.error(t('loadError'));
+      // Figures kept from before stay.
+      if (requestId === comparisonRequestId.current && !kept) toast.error(t('loadError'));
     } finally {
       if (requestId === comparisonRequestId.current) {
         setComparisonLoading(false);
         setComparisonRead(true);
       }
     }
-  }, [brand, dateFrom, dateParamsReady, datePreset, dateTo, readComparison, t]);
+  }, [
+    brand,
+    cache,
+    dateFrom,
+    dateParamsReady,
+    datePreset,
+    dateTo,
+    readComparison,
+    showComparison,
+    t,
+  ]);
 
   useEffect(() => {
     loadCompetitors();
@@ -2094,34 +2147,46 @@ export default function CompetitorsPage() {
     loadComparison();
   }, [loadComparison]);
 
-  // Each card's tone over the ranking's days (00688), kept with the brand and
-  // days it was read for. Not read when staff turned the brand's sentiment off
+  // Each card's tone over the ranking's days (00688), with the brand and days
+  // it was read for. New days' tone waits with the last one dimmed: emptied and
+  // filled again, every card shrank and grew. Not read when staff turned the brand's sentiment off
   // (00622); a failed read costs the bars, not the page.
   const sentimentShown = useSentimentShown();
   const sentimentDays = rangeWindow ? JSON.stringify(rangeWindow.days) : null;
   const [sentimentRead, setSentimentRead] = useState<{
-    key: string;
-    data: Awaited<ReturnType<typeof getCompetitorSentiment>>;
+    brandId: string;
+    days: string;
+    /** Null when the read failed. */
+    data: Awaited<ReturnType<typeof getCompetitorSentiment>> | null;
   } | null>(null);
   useEffect(() => {
     if (!brand || !sentimentShown || sentimentDays === null) return;
-    const key = `${brand.id} ${sentimentDays}`;
+    const read = { brandId: brand.id, days: sentimentDays };
+    const key = readKey('competitorsPage', 'sentiment', brand.id, sentimentDays);
+    const kept = cache.get<Awaited<ReturnType<typeof getCompetitorSentiment>>>(key);
+    if (kept) setSentimentRead({ ...read, data: kept });
     let live = true;
     getCompetitorSentiment(brand.id, JSON.parse(sentimentDays)).then(
-      (data) => live && setSentimentRead({ key, data }),
-      () => live && setSentimentRead(null),
+      (data) => {
+        cache.set(key, data);
+        if (live) setSentimentRead({ ...read, data });
+      },
+      () => live && !kept && setSentimentRead({ ...read, data: null }),
     );
     return () => {
       live = false;
     };
-  }, [brand, sentimentDays, sentimentShown]);
-  const sentimentCurrent =
-    sentimentShown &&
-    brand &&
-    sentimentDays !== null &&
-    sentimentRead?.key === `${brand.id} ${sentimentDays}`
-      ? sentimentRead
-      : null;
+  }, [brand, cache, sentimentDays, sentimentShown]);
+  const sentimentOfBrand =
+    sentimentShown && brand && sentimentRead?.brandId === brand.id ? sentimentRead : null;
+  const sentiment = sentimentOfBrand?.data ?? null;
+  const sentimentPending =
+    sentiment !== null && sentimentDays !== null && sentimentOfBrand?.days !== sentimentDays;
+  // Its first read is on its way: each card keeps its row's place.
+  const sentimentLoading =
+    sentimentShown && !sentimentOfBrand && (comparisonLoading || sentimentDays !== null);
+  const toneOf = (counts: Parameters<typeof toneSplit>[0]) =>
+    sentimentLoading ? ('loading' as const) : toneSplit(counts);
 
   useEffect(() => {
     if (!linkedCompetitorId || loading) return;
@@ -2134,6 +2199,7 @@ export default function CompetitorsPage() {
   // Load head-to-head when a competitor is selected, over the picker's days as
   // the cards above (UX audit CP-02); again when the range changes.
   const h2hRequestId = useRef(0);
+  const h2hShown = useRef<string | null>(null);
   const loadH2H = useCallback(
     async (competitorId: string) => {
       const requestId = ++h2hRequestId.current;
@@ -2141,7 +2207,10 @@ export default function CompetitorsPage() {
       // not a query yet: the last one stays.
       if (!brand || !rangeWindow) return;
       setH2hLoading(true);
-      setH2hData(null);
+      // The same competitor over new days: the last comparison stays, dimmed.
+      const shown = `${brand.id} ${competitorId}`;
+      if (h2hShown.current !== shown) setH2hData(null);
+      h2hShown.current = shown;
       try {
         const { days } = rangeWindow;
         const data = await getHeadToHeadComparison(brand.id, competitorId, days);
@@ -2152,6 +2221,7 @@ export default function CompetitorsPage() {
       } catch {
         if (requestId === h2hRequestId.current) {
           toast.error(t('h2h.loadError'));
+          setH2hData(null);
           setH2hOf(competitorId);
         }
       } finally {
@@ -2259,23 +2329,26 @@ export default function CompetitorsPage() {
         )
       : null;
   // And the topics where the rival scores higher, from its head-to-head: read
-  // after the page shows, never on its first render, once per rival and
-  // window, and not while a new range's ranking is on its way; the open
-  // comparison's own when the rival is the one open.
+  // after the page shows, never on its first render, and once per rival and
+  // window; the open comparison's own when the rival is the one open. On a new
+  // range it is read beside the ranking for the rival on screen, usually the
+  // new range's too; meanwhile the last topics stay, dimmed.
   const goalDays = rangeWindow?.days ?? null;
+  const h2hTopics = useMemo(() => (h2hData ? trailingTopics(h2hData.groups) : null), [h2hData]);
   const goalReadKey =
-    brand &&
-    goalRival?.id &&
-    goalDays &&
-    !comparisonLoading &&
-    goalRival.id !== selectedCompetitorId
+    brand && goalRival?.id && goalDays && goalRival.id !== selectedCompetitorId
       ? JSON.stringify([brand.id, goalRival.id, goalDays.dayFrom ?? null, goalDays.dayTo ?? null])
       : null;
-  const [goalH2h, setGoalH2h] = useState<{ key: string; data: HeadToHeadData | null } | null>(null);
-  // The key goalH2h holds: coming back to it reads nothing again.
-  const goalH2hKey = useRef<string | null>(null);
+  const [goalRead, setGoalRead] = useState<{
+    key: string;
+    brandId: string;
+    rivalId: string;
+    topics: TopicLever[] | null;
+  } | null>(null);
+  // The key read last: coming back to it reads nothing again.
+  const goalTopicsKey = useRef<string | null>(null);
   useEffect(() => {
-    if (!goalReadKey || goalH2hKey.current === goalReadKey) return;
+    if (!goalReadKey || goalTopicsKey.current === goalReadKey) return;
     const [brandId, competitorId, dayFrom, dayTo] = JSON.parse(goalReadKey) as [
       string,
       string,
@@ -2283,43 +2356,41 @@ export default function CompetitorsPage() {
       string | null,
     ];
     let cancelled = false;
-    const done = (data: HeadToHeadData | null) => {
-      if (cancelled) return;
-      goalH2hKey.current = goalReadKey;
-      setGoalH2h({ key: goalReadKey, data });
-    };
-    Promise.resolve()
-      .then(() =>
-        getHeadToHeadComparison(brandId, competitorId, {
-          dayFrom: dayFrom ?? undefined,
-          dayTo: dayTo ?? undefined,
-        }),
-      )
-      .then(
-        (data) => done(data ?? null),
-        () => done(null),
-      );
+    const show = (topics: TopicLever[] | null) =>
+      setGoalRead({ key: goalReadKey, brandId, rivalId: competitorId, topics });
+    const key = readKey('competitorsPage', 'goalTopics', goalReadKey);
+    const kept = cache.get<TopicLever[]>(key);
+    if (kept) show(kept);
+    getCompetitorGoalTopics(brandId, competitorId, {
+      dayFrom: dayFrom ?? undefined,
+      dayTo: dayTo ?? undefined,
+    }).then(
+      (topics) => {
+        cache.set(key, topics);
+        if (cancelled) return;
+        goalTopicsKey.current = goalReadKey;
+        show(topics);
+      },
+      () => {
+        if (cancelled || kept) return;
+        goalTopicsKey.current = goalReadKey;
+        show(null);
+      },
+    );
     return () => {
       cancelled = true;
     };
-  }, [goalReadKey]);
+  }, [cache, goalReadKey]);
   let goalTopics: TopicLever[] | 'loading' | null = null;
+  let goalTopicsPending = false;
   if (goalRival && goalDays && goalRival.id === selectedCompetitorId) {
-    goalTopics =
-      h2hOf === goalRival.id && !h2hLoading
-        ? h2hData
-          ? trailingTopics(h2hData.groups)
-          : null
-        : 'loading';
-  } else if (goalRival && goalDays && comparisonLoading) {
-    goalTopics = 'loading';
+    goalTopics = h2hOf === goalRival.id && (h2hData || !h2hLoading) ? h2hTopics : 'loading';
+    goalTopicsPending = h2hLoading;
+  } else if (goalRival && goalRead?.brandId === brand?.id && goalRead?.rivalId === goalRival.id) {
+    goalTopics = goalRead.topics;
+    goalTopicsPending = goalReadKey !== null && goalRead.key !== goalReadKey;
   } else if (goalReadKey) {
-    goalTopics =
-      goalH2h?.key === goalReadKey
-        ? goalH2h.data
-          ? trailingTopics(goalH2h.data.groups)
-          : null
-        : 'loading';
+    goalTopics = 'loading';
   }
 
   // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9): its period, the
@@ -2403,14 +2474,12 @@ export default function CompetitorsPage() {
           datePreset === 'custom' && (!dateFrom || !dateTo)
             ? Promise.resolve(null)
             : readComparison(brand.id);
-        const [currentCompetitors, comparison] = await Promise.all([
+        const [currentCompetitors, read] = await Promise.all([
           getCompetitors(brand.id),
           comparisonPromise,
         ]);
         setCompetitors(currentCompetitors);
-        if (comparison) {
-          setComparisonData(comparison.brands.length > 1 ? comparison : null);
-        }
+        if (read) showComparison(brand.id, read);
       } catch {
         toast.error(t('loadError'));
       }
@@ -2562,6 +2631,9 @@ export default function CompetitorsPage() {
     );
   }
 
+  // The first scores on their way, or another brand's.
+  const scoresLoading = !comparisonRead || (comparisonLoading && !comparisonData);
+
   const imageRange = rangeChipLabel(
     datePreset,
     {
@@ -2596,12 +2668,14 @@ export default function CompetitorsPage() {
               onToChange={setDateTo}
               latestRunLabel={staleRangeLabel}
             />
-            {comparisonLoading && (
-              <Loader2
-                className="mb-2 h-4 w-4 animate-spin text-muted-foreground"
-                aria-hidden="true"
-              />
-            )}
+            {/* Its place is kept: coming and going, it moved the link beside it. */}
+            <Loader2
+              className={cn(
+                'mb-2 h-4 w-4 text-muted-foreground',
+                comparisonLoading ? 'animate-spin' : 'invisible',
+              )}
+              aria-hidden="true"
+            />
             {/* Visibility on this range: the range carries both ways, as between its tabs. */}
             <Link
               href={`/dashboard/insights${sharedFilterQuery('overview', {
@@ -2649,19 +2723,26 @@ export default function CompetitorsPage() {
             {firstRun && <FirstRunEmptyState run={firstRun} />}
             {/* Your next goal and the Road to #1, above the grid (the owner's mockup, 1 Dec 2026).
               Old figures have none: nothing came in to aim from, and the page says when it will. */}
-            {freshness.stale && (goal || road) ? (
+            {scoresLoading && !firstRun && !freshness.stale ? (
+              <NextGoalSkeleton />
+            ) : freshness.stale && (goal || road) ? (
               <p data-slot="goal-waits" className="text-sm text-muted-foreground">
                 {t(freshness.paused ? 'goal.waitsForResume' : 'goal.waitsForRun')}
               </p>
             ) : (
               (goal || road) && (
-                <div className="space-y-3">
+                <div
+                  data-slot="goal-and-road"
+                  aria-busy={comparisonLoading || undefined}
+                  className={cn('space-y-3 transition-opacity', comparisonLoading && 'opacity-60')}
+                >
                   {goal && (
                     <NextGoalCard
                       goal={goal}
                       period={rangePresetPhrase(datePreset, common)}
                       platform={goalPlatform}
                       topics={goalTopics}
+                      topicsPending={goalTopicsPending && !comparisonLoading}
                       onCompare={showCompetitor}
                     />
                   )}
@@ -2728,7 +2809,7 @@ export default function CompetitorsPage() {
                           : t('windowLatestRun')
                         : t('windowLastDays', { days: PRESET_DAYS[datePreset] })}
                 </p>
-                {sentimentCurrent && <SentimentKey />}
+                {(sentiment || sentimentLoading) && <SentimentKey />}
                 {hint && (
                   <div data-card-image="skip">
                     <DuplicateHint
@@ -2776,7 +2857,7 @@ export default function CompetitorsPage() {
                 )}
               </CardHeader>
               <CardContent>
-                {!comparisonRead || (comparisonLoading && !comparisonData) ? (
+                {scoresLoading ? (
                   // The scores on their way: a card's place for each, not "No data".
                   <div
                     data-slot="competitor-grid-loading"
@@ -2784,7 +2865,10 @@ export default function CompetitorsPage() {
                     className={COMPETITOR_GRID}
                   >
                     {Array.from({ length: Math.min(listedCompetitors.length + 1, 9) }, (_, i) => (
-                      <Skeleton key={i} className="h-16 rounded-lg" />
+                      <Skeleton
+                        key={i}
+                        className={cn('rounded-lg', sentimentShown ? 'h-[88px]' : 'h-[62px]')}
+                      />
                     ))}
                   </div>
                 ) : listedCompetitors.length === 0 ? (
@@ -2792,7 +2876,15 @@ export default function CompetitorsPage() {
                     {t('type.noneOfType')}
                   </p>
                 ) : (
-                  <div className="space-y-4">
+                  <div
+                    aria-busy={comparisonLoading || undefined}
+                    className={cn(
+                      'space-y-4 transition-opacity',
+                      comparisonLoading
+                        ? 'opacity-60'
+                        : sentimentPending && '**:data-[slot=card-sentiment]:opacity-60',
+                    )}
+                  >
                     {gridGroups.map((group) => (
                       <section
                         key={group.key}
@@ -2823,7 +2915,7 @@ export default function CompetitorsPage() {
                                 period={periodWords}
                                 change={freshness.stale ? null : (ownEntry?.scoreChange ?? null)}
                                 periodKind={periodKind}
-                                sentiment={toneSplit(sentimentCurrent?.data.brand)}
+                                sentiment={toneOf(sentiment?.brand)}
                               />
                             ) : (
                               <CompetitorCard
@@ -2834,7 +2926,7 @@ export default function CompetitorsPage() {
                                 competitor={comp}
                                 aliases={aliasesOf(comp.id)}
                                 stats={scoreMap.get(comp.name) ?? null}
-                                sentiment={toneSplit(sentimentCurrent?.data.competitors[comp.id])}
+                                sentiment={toneOf(sentiment?.competitors[comp.id])}
                                 isSelected={selectedCompetitorId === comp.id}
                                 onSelect={() => pickCompetitor(comp.id)}
                                 onSetType={
@@ -2911,7 +3003,7 @@ export default function CompetitorsPage() {
                   </Button>
                 </div>
 
-                {h2hLoading ? (
+                {h2hLoading && !h2hData ? (
                   <div className="flex items-center justify-center py-16">
                     <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                   </div>
@@ -2923,12 +3015,18 @@ export default function CompetitorsPage() {
                       competitor: selectedCompetitor?.name ?? '',
                     })} · ${imageRange}`}
                   >
-                    <HeadToHeadSection
-                      data={h2hData}
-                      brandName={brand.name}
-                      competitorName={selectedCompetitor?.name ?? ''}
-                      loadRuns={loadRuns}
-                    />
+                    <div
+                      data-slot="head-to-head"
+                      aria-busy={h2hLoading || undefined}
+                      className={cn('transition-opacity', h2hLoading && 'opacity-60')}
+                    >
+                      <HeadToHeadSection
+                        data={h2hData}
+                        brandName={brand.name}
+                        competitorName={selectedCompetitor?.name ?? ''}
+                        loadRuns={loadRuns}
+                      />
+                    </div>
                   </CardImageScope>
                 ) : firstRun ? (
                   // Not "run a tracking check": the first one is under way.

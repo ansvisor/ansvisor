@@ -37,6 +37,7 @@ vi.mock('@/lib/actions/tracking', () => ({
   getCompetitorSentiment: vi.fn(),
   getHeadToHeadComparison: vi.fn(),
   getHeadToHeadRuns: reads.getHeadToHeadRuns,
+  getCompetitorGoalTopics: vi.fn(),
   getInsightsBreakdown: vi.fn(),
   getInsightsData: reads.getInsightsData,
   getInsightsOpportunities: vi.fn(),
