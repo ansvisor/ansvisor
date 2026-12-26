@@ -11,6 +11,7 @@ export const CMS_NAMES: Record<CmsTarget, string> = {
   ghost: 'Ghost',
   contentful: 'Contentful',
   strapi: 'Strapi',
+  sanity: 'Sanity',
   webhook: 'Webhook',
 };
 

@@ -41,6 +41,7 @@ import {
   Loader2,
   MessagesSquare,
   Newspaper,
+  Layers,
   Package,
   Plug,
   Radar,
@@ -104,6 +105,7 @@ import { FramerCard } from './framer-card';
 import { GhostCard } from './ghost-card';
 import { ContentfulCard } from './contentful-card';
 import { StrapiCard } from './strapi-card';
+import { SanityCard } from './sanity-card';
 import { GitHubCard } from './github-card';
 import { HubspotCard } from './hubspot-card';
 import { IndexNowCard } from './indexnow-card';
@@ -289,6 +291,7 @@ const STATIC_KEYS = new Set([
   'ghost',
   'contentful',
   'strapi',
+  'sanity',
   'indexnow',
   'bing-webmaster-tools',
   'slack',
@@ -641,6 +644,19 @@ export function IntegrationsSection() {
           name="Strapi"
           {...integrationLogo('strapi')}
           icon={<Rocket className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'sanity',
+      name: 'Sanity',
+      category: 'cms',
+      description: tCards('items.sanity'),
+      mark: (
+        <IntegrationMark
+          name="Sanity"
+          {...integrationLogo('sanity')}
+          icon={<Layers className={ICON} />}
         />
       ),
     },
@@ -1256,6 +1272,9 @@ export function IntegrationsSection() {
             </Panel>
             <Panel keys={['strapi']} showing={showing}>
               <StrapiCard />
+            </Panel>
+            <Panel keys={['sanity']} showing={showing}>
+              <SanityCard />
             </Panel>
             <Panel keys={['wix']} showing={showing}>
               <WixCard />

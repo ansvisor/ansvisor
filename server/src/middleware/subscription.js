@@ -80,6 +80,8 @@ export const COST_STOPPING = [
   { method: 'DELETE', path: /^\/cms\/brands\/[^/]+\/contentful\/?$/ },
   // Disconnects a brand's Strapi site (cms-strapi.js): its API token is deleted.
   { method: 'DELETE', path: /^\/cms\/brands\/[^/]+\/strapi\/?$/ },
+  // Disconnects a brand's Sanity project (cms-sanity.js): its API token is deleted.
+  { method: 'DELETE', path: /^\/cms\/brands\/[^/]+\/sanity\/?$/ },
   // Disconnects a brand's Slack workspace (slack.js, #2139): nothing more is posted.
   { method: 'DELETE', path: /^\/slack\/brands\/[^/]+\/?$/ },
   // Disconnects a brand's HubSpot account (hubspot.js, #2140): nothing is read
