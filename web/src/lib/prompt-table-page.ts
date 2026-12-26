@@ -18,6 +18,7 @@ import type { PromptMoveSets } from '@/lib/prompt-moves';
 import { countPlatforms, platformPrompts } from '@/lib/prompt-platform-filter';
 import {
   countPerformance,
+  isMoveFilter,
   orderPrompts,
   performancePrompts,
   searchPrompts,
@@ -52,7 +53,23 @@ export interface PromptTableQuery {
   platform?: string | null;
 }
 
+/** Whether a query's rows or their order follow the volumes: the stages and the Demand sort. */
+export function needsVolumes(query: Pick<PromptTableQuery, 'stage' | 'sort'>): boolean {
+  return query.stage !== 'all' || query.sort === 'volume';
+}
+
+/** Whether a query's rows follow the prompts lost and won over the period. */
+export function needsMoves(query: Pick<PromptTableQuery, 'performance'>): boolean {
+  return isMoveFilter(query.performance);
+}
+
 export interface PromptTablePage {
+  /**
+   * Read without the volumes and the moves, so the rows didn't wait for them:
+   * no Demand, no stage counts, no Lost and Won counts yet. The same page
+   * with them follows (_server-table.ts).
+   */
+  partial?: boolean;
   rows: Prompt[];
   /** The figures of the rows on this page only. */
   visibility: PromptsPageData['visibility'];
@@ -192,8 +209,6 @@ export interface PromptRosterSummary {
   unseen: { id: string; text: string } | null;
   /** The locations the prompts track, most tracked first. */
   locations: string[];
-  /** Every prompt's text, for Add prompt's duplicate check. */
-  texts: string[];
   /** Whether a prompt is asked more than once a day: the Runs column. */
   multipleRuns: boolean;
   /** Whether a prompt is asked weekly (00659): the Frequency column too. */
@@ -223,7 +238,6 @@ export function buildPromptRosterSummary(data: PromptsPageData, now: number): Pr
     notable,
     unseen: unseen ? { id: unseen.id, text: unseen.text } : null,
     locations: matrixLocations(prompts),
-    texts: prompts.map((p) => p.text),
     multipleRuns: prompts.some((p) => (p.dailyRuns ?? 1) > 1),
     weeklyPrompts: prompts.some((p) => p.trackingFrequency === 'weekly'),
   };

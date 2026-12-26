@@ -209,14 +209,20 @@ import {
   readPromptPlatformFigures,
   readPromptsPageData,
   readPromptVolumes,
+  readPromptVolumeStatus,
   SERVER_PAGING_OVER,
   VOLUME_READ_RETRIES,
 } from '@/lib/prompts-reads';
-import type { PromptRosterSummary, PromptTableQuery } from '@/lib/prompt-table-page';
+import {
+  needsVolumes,
+  type PromptRosterSummary,
+  type PromptTableQuery,
+} from '@/lib/prompt-table-page';
 import {
   expectsServerPaging,
   rememberServerPaging,
   tableQueryKey,
+  useServerPromptTexts,
   useServerTablePage,
   type Query as ServerTableQuery,
   type ServerTableSource,
@@ -1800,6 +1806,15 @@ export default function PromptsPage() {
   // `quiet`: a read while a first run fills the table in. The rows stay up
   // (no spinner) and a failed or degraded read says nothing: the next one, or
   // the read at the run's end, brings them.
+  // Reaches loadVolumes, below: for a watch that doesn't restart when it changes.
+  const loadVolumesRef = useRef<(options?: { roster?: boolean }) => Promise<void>>(async () => {});
+  // A brand expected to page on the server: `?paging=server`, or one that did
+  // when this browser last read it. Its volumes come with its table's pages.
+  const expectsServer = useCallback(
+    (brandId: string) =>
+      serverPagingOver !== undefined && (serverPagingOver === 1 || expectsServerPaging(brandId)),
+    [serverPagingOver],
+  );
   const loadData = useCallback(
     async (
       isCancelled?: () => boolean,
@@ -1828,11 +1843,11 @@ export default function PromptsPage() {
       };
       const key = readKey(brandId, 'promptsPage', args);
       // A brand expected to page on the server sends its table's query, and
-      // the first page comes back with the summary.
-      const table =
-        serverPagingOver !== undefined && (serverPagingOver === 1 || expectsServerPaging(brandId))
-          ? tableQueryRef.current
-          : null;
+      // the first page comes back with the summary: without its volumes,
+      // which follow, unless the rows depend on them.
+      const large = expectsServer(brandId);
+      const query = large ? tableQueryRef.current : null;
+      const table = query ? { ...query, volumes: needsVolumes(query) } : null;
       const apply = (
         page: Awaited<ReturnType<typeof readPromptsPageData>>,
         isFirst: boolean,
@@ -1900,6 +1915,8 @@ export default function PromptsPage() {
         if (!page.visibilityDegraded) rememberRead(key, page);
         setLoadedExportKey(exportKey);
         apply(page, first, table);
+        // It isn't large after all: its volumes are read as any brand's.
+        if (large && !page.server) void loadVolumesRef.current({ roster: true });
         if (page.visibilityDegraded && !silent) toast.warning(tPrompts('visibilityDegraded'));
       } catch (err) {
         if (stale()) return;
@@ -1911,7 +1928,16 @@ export default function PromptsPage() {
         if (!stale()) setLoading(false);
       }
     },
-    [activeBrandId, range, regionFilter, tPrompts, canManage, serverPagingOver, exportKey],
+    [
+      activeBrandId,
+      range,
+      regionFilter,
+      tPrompts,
+      canManage,
+      serverPagingOver,
+      expectsServer,
+      exportKey,
+    ],
   );
 
   useEffect(() => {
@@ -1942,58 +1968,69 @@ export default function PromptsPage() {
   // running, the one the API starts for new prompts (lib/new-prompt-volumes.ts)
   // included, so their stages and Demand fill in without a reload.
   const watchNextReadRef = useRef(false);
-  const loadVolumes = useCallback(async () => {
-    const seq = ++volumesSeq.current;
-    const watch = watchNextReadRef.current;
-    watchNextReadRef.current = false;
-    const stale = () => seq !== volumesSeq.current;
-    if (!activeBrandId) return;
-    const brandId = activeBrandId;
-    const volumesKey = readKey(brandId, 'promptVolumes');
-    let shown = volumesFor.current === brandId;
-    // Opening the page again: the last volumes show while they're read anew.
-    const keptVolumes = shown ? undefined : peekRead<PromptVolume[]>(volumesKey);
-    if (keptVolumes) {
-      volumesFor.current = brandId;
-      setVolumes(keptVolumes);
-      setVolumesState('ready');
-      shown = true;
-    }
-    if (!shown) setVolumesState('loading');
-    for (let attempt = 0; ; attempt += 1) {
-      try {
-        const read = await readPromptVolumes(brandId);
-        if (stale()) return;
-        volumesFor.current = brandId;
-        rememberRead(volumesKey, read.volumes);
-        setVolumes(read.volumes);
-        setVolumesState('ready');
+  const loadVolumes = useCallback(
+    async ({ roster = false }: { roster?: boolean } = {}) => {
+      const seq = ++volumesSeq.current;
+      const watch = watchNextReadRef.current;
+      watchNextReadRef.current = false;
+      const stale = () => seq !== volumesSeq.current;
+      if (!activeBrandId) return;
+      const brandId = activeBrandId;
+      const arrived = (status: VolumeAnalysisStatus | null) =>
         setArrivalStatus((prev) =>
-          prev?.brandId === brandId && !(watch && read.status?.running)
-            ? prev
-            : { brandId, status: read.status ?? null },
+          prev?.brandId === brandId && !(watch && status?.running) ? prev : { brandId, status },
         );
-        return;
-      } catch (err) {
-        if (stale()) return;
-        if (isLocked) {
-          volumesFor.current = brandId;
-          setVolumes([]);
-          setVolumesState('ready');
-          return;
-        }
-        if (attempt < VOLUME_READ_RETRIES) continue;
-        console.error('Failed to load volumes:', err);
-        toast.warning(tPrompts('page.volumesUnavailable'));
-        // A failed re-read keeps the volumes already shown.
-        if (!shown) {
-          setVolumes([]);
-          setVolumesState('failed');
-        }
+      // A large brand's volumes come with its table's pages, each page's own:
+      // only whether an analysis is running is read here.
+      if (!roster && expectsServer(brandId)) {
+        setVolumesState('ready');
+        const status = await readPromptVolumeStatus(brandId).catch(() => null);
+        if (!stale()) arrived(status);
         return;
       }
-    }
-  }, [activeBrandId, isLocked, tPrompts]);
+      const volumesKey = readKey(brandId, 'promptVolumes');
+      let shown = volumesFor.current === brandId;
+      // Opening the page again: the last volumes show while they're read anew.
+      const keptVolumes = shown ? undefined : peekRead<PromptVolume[]>(volumesKey);
+      if (keptVolumes) {
+        volumesFor.current = brandId;
+        setVolumes(keptVolumes);
+        setVolumesState('ready');
+        shown = true;
+      }
+      if (!shown) setVolumesState('loading');
+      for (let attempt = 0; ; attempt += 1) {
+        try {
+          const read = await readPromptVolumes(brandId);
+          if (stale()) return;
+          volumesFor.current = brandId;
+          rememberRead(volumesKey, read.volumes);
+          setVolumes(read.volumes);
+          setVolumesState('ready');
+          arrived(read.status ?? null);
+          return;
+        } catch (err) {
+          if (stale()) return;
+          if (isLocked) {
+            volumesFor.current = brandId;
+            setVolumes([]);
+            setVolumesState('ready');
+            return;
+          }
+          if (attempt < VOLUME_READ_RETRIES) continue;
+          console.error('Failed to load volumes:', err);
+          toast.warning(tPrompts('page.volumesUnavailable'));
+          // A failed re-read keeps the volumes already shown.
+          if (!shown) {
+            setVolumes([]);
+            setVolumesState('failed');
+          }
+          return;
+        }
+      }
+    },
+    [activeBrandId, isLocked, tPrompts, expectsServer],
+  );
 
   useEffect(() => {
     if (!promptDataWanted) return undefined;
@@ -2029,11 +2066,32 @@ export default function PromptsPage() {
   // The swap dialog is for those who can act, on a plan that hasn't ended.
   const canSwap = canManage && !isLocked;
   const server = serverRead?.brandId === activeBrandId ? serverRead : null;
+  // What a large brand's table reads its pages with.
+  const serverSource = useMemo(
+    () =>
+      server
+        ? {
+            brandId: server.brandId,
+            summary: server.summary,
+            version: server.version,
+            seed: server.seed,
+            options: {
+              days: range?.days,
+              from: range?.from,
+              to: range?.to,
+              region: regionFilter || undefined,
+              withoutAnswers: canManage,
+            },
+          }
+        : null,
+    [server, range, regionFilter, canManage],
+  );
   // One array per change, so the add dialog's similarity index isn't rebuilt
-  // on every render of the page.
+  // on every render of the page. A large brand's are read once it opens.
+  const serverTexts = useServerPromptTexts(serverSource, addPromptOpen);
   const existingPromptTexts = useMemo(
-    () => (server ? server.summary.texts : allPrompts.map((p) => p.text)),
-    [server, allPrompts],
+    () => (server ? serverTexts : allPrompts.map((p) => p.text)),
+    [server, serverTexts, allPrompts],
   );
 
   // Performance › Lost and Won: the prompts lost and won over the period
@@ -2119,12 +2177,13 @@ export default function PromptsPage() {
     }
   }, [availableRegions, regionFilter]);
 
-  // The watch below reaches the current loadVolumes through a ref, so it
-  // doesn't restart when that changes.
-  const loadVolumesRef = useRef(loadVolumes);
+  // The watch below reaches the current reads through refs, so it doesn't
+  // restart when they change.
+  const loadDataRef = useRef(loadData);
   useEffect(() => {
     loadVolumesRef.current = loadVolumes;
-  }, [loadVolumes]);
+    loadDataRef.current = loadData;
+  }, [loadVolumes, loadData]);
 
   /**
    * Follow a run that is already going.
@@ -2184,7 +2243,9 @@ export default function PromptsPage() {
 
       setAnalyzing(false);
       if (finished) {
-        await loadVolumesRef.current();
+        // A large brand's come with its table's page: read anew, quietly.
+        if (expectsServer(brandId)) await loadDataRef.current(undefined, { quiet: true });
+        else await loadVolumesRef.current();
         toast.success(tVolumeOutcome('finished'));
       }
     })();
@@ -2193,7 +2254,7 @@ export default function PromptsPage() {
       analysisGenRef.current += 1;
       setAnalyzing(false);
     };
-  }, [arrival, watchVolumeAnalysis, tVolumeOutcome]);
+  }, [arrival, watchVolumeAnalysis, tVolumeOutcome, expectsServer]);
 
   // Another brand ends any watch of this one's run, the page's own included.
   useEffect(
@@ -2371,18 +2432,27 @@ export default function PromptsPage() {
     // A large brand's table holds one page: the export reads every prompt.
     let prompts = view === 'tracked' ? (currentPromptRows.current ?? allPrompts) : allPrompts;
     let figures = visibility;
+    let volumeOf = volumeByPromptId;
     let demand = demandByPromptId;
     if (server && activeBrandId) {
-      const page = await readPromptsPageData(activeBrandId, {
-        days: range?.days,
-        from: range?.from,
-        to: range?.to,
-        region: regionFilter || undefined,
-        volumes: false,
-      });
+      const [page, volumesRead] = await Promise.all([
+        readPromptsPageData(activeBrandId, {
+          days: range?.days,
+          from: range?.from,
+          to: range?.to,
+          region: regionFilter || undefined,
+          volumes: false,
+        }),
+        readPromptVolumes(activeBrandId).catch((err) => {
+          console.error('Failed to load volumes for the export:', err);
+          if (!isLocked) toast.warning(tPrompts('page.volumesUnavailable'));
+          return null;
+        }),
+      ]);
       prompts = page.promptSets.flatMap((ps) => ps.prompts);
       figures = page.visibility;
-      demand = promptDemandDetails(prompts, volumeByPromptId);
+      volumeOf = new Map((volumesRead?.volumes ?? []).map((v) => [v.promptId, v]));
+      demand = promptDemandDetails(prompts, volumeOf);
     }
     // Citation position (#3646) over the same window: empty when it can't be read.
     const citationPositions = activeBrandId
@@ -2406,7 +2476,7 @@ export default function PromptsPage() {
       is_active: p.isActive,
       created_at: p.createdAt,
       demand: demand.get(p.id)?.level ?? '',
-      intent: volumeByPromptId.get(p.id)?.intent ?? '',
+      intent: volumeOf.get(p.id)?.intent ?? '',
       [`ai_visibility_score_${rangeSuffix}`]: figures[p.id]?.score ?? '',
       [`visibility_rate_${rangeSuffix}`]: figures[p.id]?.visibilityRate ?? '',
       [`visible_runs_${rangeSuffix}`]: figures[p.id]?.visibleRuns ?? '',
@@ -2429,6 +2499,8 @@ export default function PromptsPage() {
     range,
     regionFilter,
     view,
+    isLocked,
+    tPrompts,
   ]);
 
   // Suggestions' Export CSV: the Suggestions card sets it, with the list's
@@ -2701,23 +2773,7 @@ export default function PromptsPage() {
                 onRetry={() => void loadData()}
                 prompts={allPrompts}
                 tableQueryRef={tableQueryRef}
-                server={
-                  server
-                    ? {
-                        brandId: server.brandId,
-                        summary: server.summary,
-                        version: server.version,
-                        seed: server.seed,
-                        options: {
-                          days: range?.days,
-                          from: range?.from,
-                          to: range?.to,
-                          region: regionFilter || undefined,
-                          withoutAnswers: canManage,
-                        },
-                      }
-                    : null
-                }
+                server={serverSource}
                 activeBrandId={activeBrandId}
                 volumeByPromptId={volumeByPromptId}
                 demandByPromptId={demandByPromptId}
@@ -3444,7 +3500,7 @@ function AllPromptsTab({
   tableViews,
   onTableViewsChange,
   improvingSeed,
-  volumesPending,
+  volumesPending: rosterVolumesPending,
   volumesAnalyzing = false,
   locationFilter,
   locationFilterActive = false,
@@ -3604,6 +3660,8 @@ function AllPromptsTab({
   );
   const serverTable = useServerTablePage(server, server ? serverQuery : null);
   const serverPage = serverTable.page;
+  // A large brand's volumes come with its page, a moment after its rows.
+  const volumesPending = server ? serverPage?.partial === true : rosterVolumesPending;
   const allRows = server ? (serverPage?.rows ?? NO_PROMPTS) : rosterRows;
   // The platform filter (owner, 22 Dec 2026): one AI platform's prompts, kept
   // in the URL as `?platform=chatgpt-web`; an unknown one is All.
@@ -3689,6 +3747,9 @@ function AllPromptsTab({
   );
   const volumeByPromptId = server ? serverVolumes : rosterVolumes;
   const demandByPromptId = server ? serverDemand : rosterDemand;
+  // The volumes couldn't be read with the page: said once a brand, as for a small one.
+  const volumesDegraded =
+    server !== null && serverPage?.volumesDegraded === true && !volumesPending;
   // The active prompts a running analysis is filling in: their Volume and
   // Competition cells say the figures are on their way, not a dash.
   const volumeOnItsWay = (p: Prompt) =>
@@ -3728,6 +3789,12 @@ function AllPromptsTab({
   // A read-only workspace (plan not active): the row menu's and the bulk
   // bar's actions open the upgrade dialog instead.
   const { guard, isLocked } = useUpgradeGate();
+  const degradedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!volumesDegraded || isLocked || degradedFor.current === activeBrandId) return;
+    degradedFor.current = activeBrandId;
+    toast.warning(tPrompts('page.volumesUnavailable'));
+  }, [volumesDegraded, isLocked, activeBrandId, tPrompts]);
   const tActions = useTranslations('readOnly.actions');
   const { canManage } = useUserRole();
   const brandName = useBrandStore(
@@ -4322,6 +4389,7 @@ function AllPromptsTab({
   // Add or remove custom tags on the selected prompts (#2378), from the bulk
   // bar; each opener is guarded, as the locations dialog's.
   const [replacing, setReplacing] = useState(false);
+  const serverTexts = useServerPromptTexts(server, replacing);
   const [bulkTags, setBulkTags] = useState<{
     open: boolean;
     preset: BulkTagsPreset | null;
@@ -4571,7 +4639,9 @@ function AllPromptsTab({
   // Won has none for 30 days of a brand too large to read them.
   const moveCountShown = (value: PerformanceFilter) =>
     !isMoveFilter(value) ||
-    (server ? serverPage !== null : moves !== null && !(value === 'won' && moves.wonUnavailable));
+    (server
+      ? serverPage !== null && !serverPage.partial
+      : moves !== null && !(value === 'won' && moves.wonUnavailable));
   // The menu's options, each with its count, as the old "Late or missing · N" read.
   const performanceItems = PERFORMANCE_FILTERS.map((value) => ({
     value,
@@ -6320,7 +6390,7 @@ function AllPromptsTab({
           {replacing && (
             <FindReplaceDialog
               selected={selectedPrompts}
-              existing={server ? server.summary.texts : rosterRows.map((p) => p.text)}
+              existing={server ? serverTexts : rosterRows.map((p) => p.text)}
               onClose={() => setReplacing(false)}
               onDone={onChanged}
             />

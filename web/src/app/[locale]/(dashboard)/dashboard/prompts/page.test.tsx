@@ -63,6 +63,8 @@ type PageDataMock = {
   volumeStatus?: unknown;
 };
 const pageReads = vi.hoisted(() => ({
+  readPromptVolumeStatus: vi.fn(async () => null),
+  readPromptTexts: vi.fn(async () => [] as string[]),
   readPromptsPageData: vi.fn(),
   readPromptVolumes: vi.fn(),
   readPromptTablePage: vi.fn(),
@@ -3222,7 +3224,6 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
         notable: [],
         unseen: null,
         locations: ['US'],
-        texts: [],
         multipleRuns: false,
         weeklyPrompts: false,
       },
@@ -3247,20 +3248,29 @@ describe('a large brand: the table pages on the server (Scale PR 5)', () => {
     const summary = (await actions.getPromptsPageData('b1')) as Record<string, unknown>;
     actions.getPromptsPageData.mockResolvedValue({
       ...summary,
-      serverPage: tablePage([prompt], 1500),
+      serverPage: { ...tablePage([prompt], 1500), partial: true },
     });
+    let answer: (page: unknown) => void = () => {};
+    pageReads.readPromptTablePage.mockImplementation(
+      () => new Promise((resolve) => (answer = resolve)),
+    );
     await render(false);
     await act(async () => {});
     expect(pageReads.readPromptsPageData).toHaveBeenCalledWith(
       'b1',
       expect.objectContaining({
         serverOver: 1,
-        table: expect.objectContaining({ page: 0, pageSize: 100, volumes: true }),
+        table: expect.objectContaining({ page: 0, pageSize: 100, volumes: false }),
       }),
     );
     expect(container.textContent).toContain('Best coffee subscription?');
-    // Page 0 came with the summary: only the next page is read, ahead.
-    expect(pageReads.readPromptTablePage.mock.calls.map((c) => c[2].page)).toEqual([1]);
+    // Page 0's rows came with the summary; its volumes wait in their cells.
+    expect(pageReads.readPromptTablePage.mock.calls.map((c) => c[2].page)).toEqual([0]);
+    expect(container.querySelector('[data-volume-pending]')).not.toBeNull();
+    // They come with the page: the whole brand's are never read here.
+    expect(pageReads.readPromptVolumes).not.toHaveBeenCalled();
+    await act(async () => answer(tablePage([prompt], 1500)));
+    expect(container.querySelector('[data-volume-pending]')).toBeNull();
   });
 
   it('asks the server for the search once typing stops', async () => {

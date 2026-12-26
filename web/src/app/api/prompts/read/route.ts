@@ -12,7 +12,13 @@ import { LOST_PERIODS } from '@/lib/lost-prompts';
 import { moveSets, movesPeriodForDays, type PromptMoves } from '@/lib/prompt-moves';
 import { PAGE_SIZE_OPTIONS } from '@/lib/page-size';
 import { cachedRead, forgetBrandReads, readCacheKey } from '@/lib/prompts-read-cache';
-import { buildPromptRosterSummary, buildPromptTablePage } from '@/lib/prompt-table-page';
+import {
+  buildPromptRosterSummary,
+  buildPromptTablePage,
+  needsMoves,
+  needsVolumes,
+  type PromptTableQuery,
+} from '@/lib/prompt-table-page';
 import { PERFORMANCE_FILTERS } from '@/lib/prompt-table';
 import {
   PLATFORM_FILTER_IDS,
@@ -57,7 +63,10 @@ const tableQuery = z
     board: z.boolean(),
     /** The platform filter: one platform's prompts and figures; null for every platform. */
     platform: z.enum(PLATFORM_FILTER_IDS as [string, ...string[]]).nullish(),
-    /** With the volumes: Demand, the stage menu and the Volume sort. */
+    /**
+     * With the volumes and the moves: Demand, the stage menu's counts, Lost
+     * and Won's. Off, the page waits for neither unless its rows follow them.
+     */
     volumes: z.boolean(),
   })
   .strict();
@@ -117,6 +126,10 @@ const body = z.discriminatedUnion('read', [
     args: z.union([z.tuple([z.guid()]), z.tuple([z.guid(), pageDataOptions])]),
   }),
   z.object({ read: z.literal('volumes'), args: z.tuple([z.guid()]) }),
+  // Whether an analysis is running, for a brand whose volumes come with its table's pages.
+  z.object({ read: z.literal('volumeStatus'), args: z.tuple([z.guid()]) }),
+  // Every prompt's text, for a large brand's duplicate checks, once one opens.
+  z.object({ read: z.literal('texts'), args: z.tuple([z.guid(), pageDataOptions]) }),
   z.object({ read: z.literal('moves'), args: z.tuple([z.guid(), movesOptions]) }),
   z.object({
     read: z.literal('platformFigures'),
@@ -195,9 +208,10 @@ export async function POST(req: Request) {
     );
   };
   // The brand's volumes through the minute's cache, for a table page.
+  // A failed read is tried once more, as the page does for a small brand.
   const volumesFor = () =>
     cachedRead(readCacheKey(user.id, brandId, 'volumes', null), () =>
-      getPromptVolumes(brandId),
+      getPromptVolumes(brandId).catch(() => getPromptVolumes(brandId)),
     ).then(
       (r) => ({ volumes: r.volumes, quota: r.quota ?? null, degraded: false }),
       () => ({ volumes: [], quota: null, degraded: true }),
@@ -225,6 +239,12 @@ export async function POST(req: Request) {
   };
   type TableQuery = z.infer<typeof tableQuery>;
   type Volumes = Awaited<ReturnType<typeof volumesFor>>;
+  // What a page waits for beside the roster: the volumes and the moves when
+  // it asks for them or its rows follow them, else neither.
+  const volumesOf = (query: TableQuery) =>
+    query.volumes || needsVolumes(query as PromptTableQuery) ? volumesFor() : null;
+  const movesOf = (query: TableQuery, options: PageDataOptions) =>
+    query.volumes || needsMoves(query as PromptTableQuery) ? movesFor(options) : null;
   const tablePageOf = async (
     data: PromptsPageData,
     volumes: Volumes | null,
@@ -241,7 +261,7 @@ export async function POST(req: Request) {
           data.promptSets.flatMap((ps) => ps.prompts),
         )
       : null;
-    return buildPromptTablePage(
+    const page = buildPromptTablePage(
       {
         ...data,
         ...(volumes
@@ -249,12 +269,13 @@ export async function POST(req: Request) {
           : {}),
         ...(figures ? { visibility: figures.visibility, positions: figures.positions } : {}),
       },
-      query as Parameters<typeof buildPromptTablePage>[1],
+      query as PromptTableQuery,
       Date.now(),
       moveSets(moves, platform),
       // From every platform's Positions dots, before a platform's stand in.
       includedPlatformsOf(data.positions),
     );
+    return query.volumes ? page : { ...page, partial: true };
   };
   let run: () => Promise<unknown>;
   if (parsed.data.read === 'pageData') {
@@ -267,12 +288,12 @@ export async function POST(req: Request) {
       // brand answers a summary, and its table's first page reads the same.
       run = async () => {
         const table = options?.table ?? null;
-        // The volumes are read beside the roster only when the page expects
-        // a large brand (it sends its table's query), and only kept for one.
+        // The volumes and moves are read beside the roster only when the page
+        // expects a large brand (it sends its table's query) and asks for them.
         const [data, volumes, moves] = await Promise.all([
           roster(options),
-          table?.volumes ? volumesFor() : null,
-          table ? movesFor(options) : null,
+          table ? volumesOf(table) : null,
+          table ? movesOf(table, options) : null,
         ]);
         const now = Date.now();
         const count = data.promptSets.reduce((n, ps) => n + ps.prompts.length, 0);
@@ -296,11 +317,17 @@ export async function POST(req: Request) {
     run = async () => {
       const [data, volumes, moves] = await Promise.all([
         roster(options),
-        query.volumes ? volumesFor() : null,
-        movesFor(options),
+        volumesOf(query),
+        movesOf(query, options),
       ]);
       return tablePageOf(data, volumes, query, moves, options);
     };
+  } else if (parsed.data.read === 'texts') {
+    const [, options] = parsed.data.args;
+    run = async () =>
+      (await roster(options)).promptSets.flatMap((ps) => ps.prompts.map((p) => p.text));
+  } else if (parsed.data.read === 'volumeStatus') {
+    run = () => getVolumeAnalysisStatus(brandId);
   } else if (parsed.data.read === 'moves') {
     const [, options] = parsed.data.args;
     run = () => getPromptMoves(brandId, options);
