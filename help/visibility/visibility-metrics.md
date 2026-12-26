@@ -4,7 +4,7 @@ route: /dashboard/insights
 keywords: [visibility score, how changes are written, pts, points, up from, about the same, citation position, rank among sources, platform filter, position, mentions, citations, coverage, share of voice, citation rate, net sentiment, performance, named first, chosen first, citation share, win rate]
 synonyms: [metrics explained, where is my site among the sources, first source, what is visibility, ranking in AI answers, why is my score zero, what is coverage, what is share of voice, how often am I named first, who does AI recommend first, share of cited links]
 plan: all
-updated: 2026-12-25
+updated: 2026-12-26
 last_checked: 2026-12-25
 owner: Cihan
 app_version: 0.3.0
@@ -92,7 +92,7 @@ A citation is a source page that comes with an AI answer. The **Citations** card
 
 Citation position is where your site sits among the sources of an AI answer that cites it: 1 means your page is the first source shown. Each answer counts the rank of your first page; a page the answer lists twice counts once, at its first place. The figure is the average over the answers that cite your domain, so lower is better, and answers that don't cite you aren't in it.
 
-It shows as the **Citation position** card on the **Citations** tab and as an optional **Citation position** column in **Tracked Prompts**, each with its change against the period before. A green arrow means your site moved up the list. Hover the card or a cell for each platform's figure.
+It shows as the **Citation position** card on the **Citations** tab's **Summary** and as an optional **Citation position** column in **Tracked Prompts**, each with its change against the period before. A green arrow means your site moved up the list. Hover the card or a cell for each platform's figure.
 
 ## Prompts that skew your metrics
 
