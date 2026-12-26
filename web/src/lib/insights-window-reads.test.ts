@@ -23,6 +23,21 @@ const PASSES: Record<string, unknown> = {
     platforms_same: 'same prompts',
     drivers: 'drivers',
   },
+  // By p_current: this window's half, then the other's.
+  insights_window_competitors_side_daily: (current: boolean) =>
+    current
+      ? {
+          competitors: 'rivals now',
+          funnel: 'funnel now',
+          leads: 'leads',
+          topics: 'topics',
+          same_prompts: { complete: true, rank_complete: false, both: 7, only: 2, side: 'now' },
+        }
+      : {
+          competitors: 'rivals before',
+          funnel: 'funnel before',
+          same_prompts: { complete: true, rank_complete: true, both: 7, only: 3, side: 'before' },
+        },
   insights_window_competitors_daily: {
     competitors: { cur: 'rivals now', prev: 'rivals before' },
     leads: 'leads',
@@ -34,14 +49,20 @@ const PASSES: Record<string, unknown> = {
 
 function setup(
   opts: Partial<Parameters<typeof insightsWindowClient>[2]> = {},
-  answer: (name: string) => { data: unknown; error: unknown } = (name) => ({
-    data: name in PASSES ? PASSES[name] : `own ${name}`,
-    error: null,
-  }),
+  answer: (name: string, args?: Record<string, unknown>) => { data: unknown; error: unknown } = (
+    name,
+    args,
+  ) => {
+    const pass = PASSES[name];
+    return {
+      data: typeof pass === 'function' ? pass(args?.p_current === true) : (pass ?? `own ${name}`),
+      error: null,
+    };
+  },
 ) {
   const rpc = vi.fn<
     (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>
-  >(async (name) => answer(name));
+  >(async (name, args) => answer(name, args));
   const from = vi.fn(function (this: unknown) {
     return this;
   });
@@ -56,7 +77,7 @@ function setup(
 }
 
 describe('insightsWindowClient', () => {
-  it('answers fourteen reads from two', async () => {
+  it('answers fourteen reads from three', async () => {
     const { call, sent } = setup();
     const answers = await Promise.all([
       call('visible_prompt_stats_daily', CUR),
@@ -88,10 +109,19 @@ describe('insightsWindowClient', () => {
       'topics',
       'funnel now',
       'funnel before',
-      'same',
+      {
+        complete: true,
+        rank_complete: false,
+        same_prompts: 7,
+        new_prompts: 2,
+        dropped_prompts: 3,
+        cur: 'now',
+        prev: 'before',
+      },
     ]);
     expect(sent().sort()).toEqual([
-      'insights_window_competitors_daily',
+      'insights_window_competitors_side_daily',
+      'insights_window_competitors_side_daily',
       'insights_window_prompts_daily',
     ]);
   });
@@ -105,6 +135,42 @@ describe('insightsWindowClient', () => {
       p_models: ['gpt'],
       p_region: 'US',
     });
+  });
+
+  it('asks for each window of the competitors beside the other', async () => {
+    const { client, call } = setup({ models: ['gpt'], region: 'US' });
+    await call('competitor_aggregates_daily', { ...CUR, p_models: ['gpt'], p_region: 'US' });
+    const shared = { p_brand_id: 'b1', p_models: ['gpt'], p_region: 'US' };
+    expect(client.rpc.mock.calls.map(([, args]) => args)).toEqual([
+      {
+        ...shared,
+        ...CUR,
+        p_other_from: PREV.p_day_from,
+        p_other_to: PREV.p_day_to,
+        p_current: true,
+      },
+      {
+        ...shared,
+        ...PREV,
+        p_other_from: CUR.p_day_from,
+        p_other_to: CUR.p_day_to,
+        p_current: false,
+      },
+    ]);
+  });
+
+  it('reads both windows in one pass until the halves are there', async () => {
+    const { call, sent } = setup({}, (name) =>
+      name === 'insights_window_competitors_side_daily'
+        ? { data: null, error: { code: 'PGRST202', message: 'no function' } }
+        : { data: PASSES[name], error: null },
+    );
+    expect((await call('insights_same_prompt_compare_daily', BOTH)).data).toBe('same');
+    expect(sent()).toEqual([
+      'insights_window_competitors_side_daily',
+      'insights_window_competitors_side_daily',
+      'insights_window_competitors_daily',
+    ]);
   });
 
   it.each([
@@ -172,7 +238,10 @@ describe('insightsWindowClient', () => {
     const error = { code: '57014', message: 'statement timeout' };
     const { call, sent } = setup({}, () => ({ data: null, error }));
     expect(await call('competitor_aggregates_daily', CUR)).toEqual({ data: null, error });
-    expect(sent()).toEqual(['insights_window_competitors_daily']);
+    expect(sent()).toEqual([
+      'insights_window_competitors_side_daily',
+      'insights_window_competitors_side_daily',
+    ]);
   });
 
   it('asks the own function when a pass holds nothing for the caller', async () => {
