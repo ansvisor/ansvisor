@@ -227,8 +227,15 @@ export function DashboardsPage() {
     setDraft(null);
     setBar(dashboard?.filters ?? {});
   };
-  const changeWidgets = (change: (ws: DashboardWidget[]) => DashboardWidget[]) =>
-    setDraft((d) => (d ? { ...d, widgets: change(d.widgets) } : d));
+  const changeWidgets = useCallback(
+    (change: (ws: DashboardWidget[]) => DashboardWidget[]) =>
+      setDraft((d) => (d ? { ...d, widgets: change(d.widgets) } : d)),
+    [],
+  );
+  const changeWidget = useCallback(
+    (next: DashboardWidget) => changeWidgets((ws) => updateWidget(ws, next)),
+    [changeWidgets],
+  );
 
   const reload = async (id: string) => {
     const fresh = await getDashboard(id);
@@ -654,7 +661,7 @@ export function DashboardsPage() {
                       onResize: (id, w) => changeWidgets((ws) => resizeWidget(ws, id, w)),
                       onSettings: setSettingsId,
                       onRemove: (id) => changeWidgets((ws) => removeWidget(ws, id)),
-                      onChange: (next) => changeWidgets((ws) => updateWidget(ws, next)),
+                      onChange: changeWidget,
                     }
                   : undefined
               }
@@ -670,7 +677,7 @@ export function DashboardsPage() {
       <WidgetSettingsDialog
         widget={draft?.widgets.find((w) => w.id === settingsId) ?? null}
         onClose={() => setSettingsId(null)}
-        onApply={(next) => changeWidgets((ws) => updateWidget(ws, next))}
+        onApply={changeWidget}
       />
 
       <Dialog

@@ -24,7 +24,9 @@ export function packLayout(ordered: DashboardWidget[]): DashboardWidget[] {
       y += rowHeight;
       rowHeight = 0;
     }
-    const placed = { ...widget, x, y } as DashboardWidget;
+    // The same object when it stays where it was, so its card isn't drawn again.
+    const placed =
+      widget.x === x && widget.y === y ? widget : ({ ...widget, x, y } as DashboardWidget);
     x += widget.w;
     rowHeight = Math.max(rowHeight, widget.h);
     return placed;
