@@ -12507,6 +12507,15 @@ export type Database = {
           visible_runs: number
         }[]
       }
+      prompt_visibility_summaries_columns: {
+        Args: {
+          p_brand_id: string
+          p_date_from?: string
+          p_date_to?: string
+          p_region?: string
+        }
+        Returns: Json
+      }
       refresh_insights_daily: {
         Args: { p_brand_id: string; p_day_from: string; p_day_to: string }
         Returns: undefined

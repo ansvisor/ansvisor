@@ -24,7 +24,8 @@ import {
   type SamePromptComparison,
 } from '@/lib/insights-same-prompts';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
-import { visibilityFigures } from '@/lib/prompt-summaries';
+import { rowsFromColumns, type ColumnRows } from '@/lib/column-rows';
+import { visibilityFigures, type VisibilitySummaryRow } from '@/lib/prompt-summaries';
 import type {
   PromptResult,
   AIPlatform,
@@ -2946,20 +2947,25 @@ export async function getPromptVisibilitySummaries(
   // 1000 rows (wrong health columns on busy brands — the #430/#464 defect
   // family) and its transfer cost slowed the Prompts page's first load.
   // The RPC excludes chatgpt-shopping (#155) like every analytical surface.
-  // One row per prompt, read a page at a time so a brand past 1000 prompts
-  // keeps them all.
-  const data = await readAllRpcRows((from, to) =>
-    supabase
-      .rpc('prompt_visibility_summaries', {
-        p_brand_id: brandId,
-        p_date_from: since,
-        p_date_to: opts?.to ?? undefined,
-        // One tracked location, or every location blended when absent (#691).
-        p_region: opts?.region ?? undefined,
-      })
-      .order('prompt_id')
-      .range(from, to),
-  );
+  const args = {
+    p_brand_id: brandId,
+    p_date_from: since,
+    p_date_to: opts?.to ?? undefined,
+    // One tracked location, or every location blended when absent (#691).
+    p_region: opts?.region ?? undefined,
+  };
+  // Every prompt in one read (00720): a page of 1000 runs the whole sum again.
+  // On a database before it, the rows come a page at a time, as they did.
+  const all = await supabase.rpc('prompt_visibility_summaries_columns', args);
+  if (all.error && all.error.code !== 'PGRST202') throw new Error(all.error.message);
+  const data = all.error
+    ? await readAllRpcRows<VisibilitySummaryRow>((from, to) =>
+        supabase.rpc('prompt_visibility_summaries', args).order('prompt_id').range(from, to),
+      )
+    : // Null when the caller can't read the brand.
+      rowsFromColumns<VisibilitySummaryRow>(
+        (all.data ?? {}) as unknown as Partial<ColumnRows<VisibilitySummaryRow>>,
+      );
 
   const result: Record<string, PromptVisibilitySummary> = {};
   // The same reading as the stored 30 days' (lib/prompt-summaries.ts, 00630).
