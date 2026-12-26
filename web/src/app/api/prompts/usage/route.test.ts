@@ -146,6 +146,7 @@ describe('GET /api/prompts/usage', () => {
       name: 'Self-Hosted plan',
       locationLimit: null,
       cta: null,
+      weeklyTracking: true,
     });
   });
 
