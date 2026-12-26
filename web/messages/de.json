@@ -28998,6 +28998,7 @@
         "description": "Verfolgen Sie Besucher, die über einen KI-Assistenten kamen, bis zur Registrierung, Demo-Anfrage oder Bestellung, damit der Inhalts-Editor zeigt, was jede Seite einbringt.",
         "label": "Conversions aus KI-Besuchen erfassen",
         "help": "Deaktiviert, mit dem Tag ohne sie, speichert das Snippet nichts im Browser. Aktiviert, speichert es eine zufällige ID ausschließlich für KI-Besucher, niemals Namen oder E-Mail-Adressen.",
+        "shopifyHint": "Nutzen Sie Shopify? Schalten Sie dies ein, um den Code zu erhalten, der die Bestellungen Ihres Shops aus KI-Besuchen zählt.",
         "managersOnly": "Dies können nur Admins und Manager ändern.",
         "on": "Conversions sind aktiviert. Verwenden Sie den unten stehenden Tag auf Ihrer Website.",
         "off": "Conversions sind deaktiviert. Fügen Sie den Tag ohne sie wieder auf Ihrer Website ein: Bis dahin wird die ID weiterhin in den Browsern der Besucher gespeichert.",

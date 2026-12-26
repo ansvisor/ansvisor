@@ -28994,6 +28994,7 @@
         "description": "Volg bezoekers die via een AI-assistent binnenkwamen naar een aanmelding, demoformulier of bestelling, zodat de Content Editor toont wat elke pagina oplevert.",
         "label": "Conversies van AI-bezoeken bijhouden",
         "help": "Uitgeschakeld, met de tag zonder conversies, bewaart het fragment niets in de browser. Ingeschakeld bewaart het alleen voor AI-bezoekers een willekeurige id, nooit een naam of e-mailadres.",
+        "shopifyHint": "Gebruikt u Shopify? Zet dit aan om de code te krijgen die de bestellingen van uw winkel uit AI-bezoeken telt.",
         "managersOnly": "Alleen beheerders en managers kunnen dit wijzigen.",
         "on": "Conversies zijn ingeschakeld. Gebruik de onderstaande tag op uw site.",
         "off": "Conversies zijn uitgeschakeld. Plaats de tag zonder conversies terug op uw site: tot die tijd bewaart deze nog steeds de id in browsers van bezoekers.",

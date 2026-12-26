@@ -9,8 +9,8 @@ import { SOON_INTEGRATIONS } from './integrations-soon';
 
 describe('GUIDE_INTEGRATIONS', () => {
   it('opens a guide that is in the docs or the repository, or a page of the app', () => {
-    for (const { key, guide, href, panel, repo, brandTab } of GUIDE_INTEGRATIONS) {
-      expect([guide, href, panel, repo, brandTab].filter(Boolean), key).toHaveLength(1);
+    for (const { key, guide, href, panel, repo, conversions } of GUIDE_INTEGRATIONS) {
+      expect([guide, href, panel, repo, conversions].filter(Boolean), key).toHaveLength(1);
       if (panel) expect(aiBuilder(key), key).toBeDefined();
       if (repo) {
         const readme = join(__dirname, '../../../integrations', repo, 'README.md');

@@ -28996,6 +28996,7 @@
         "description": "Acompanhe os visitantes vindos de assistentes de IA até um cadastro, formulário de demonstração ou pedido, para que o Editor de Conteúdo mostre a receita de cada página.",
         "label": "Rastrear conversões de visitas de IA",
         "help": "Desativado, com a tag sem elas, o snippet não armazena nada no navegador. Ativado, ele armazena um id aleatório apenas para visitantes de IA, nunca um nome ou e-mail.",
+        "shopifyHint": "Usa Shopify? Ative esta opção para receber o código que conta os pedidos da sua loja vindos de visitas de IA.",
         "managersOnly": "Apenas administradores e gerentes podem alterar isso.",
         "on": "As conversões estão ativadas. Use a tag abaixo em seu site.",
         "off": "As conversões estão desativadas. Recoloque a tag sem elas em seu site: até lá, ela continuará mantendo o id nos navegadores dos visitantes.",
