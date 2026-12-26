@@ -37,12 +37,13 @@ import {
   type BreakdownMetric,
   type CoverageKpi,
 } from '@/lib/actions/tracking';
-import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
 import {
+  getBrandChanges,
   getBrandFilterOptions,
   getInsightsData,
   getInsightsSections,
   getOpenActionCountsByKpi,
+  getRivalSignals,
   getTopics,
 } from '@/lib/visibility-reads';
 import { autoRetryDelay, mergeInsightsSections } from '@/lib/insights-sections';
@@ -52,6 +53,8 @@ import { formatRegionDisplay } from '@/lib/region';
 import { mentionsHref } from '@/lib/mentions-filters';
 import { competitorsHref } from '@/lib/competitors/range';
 import { rangePresetPhrase } from '@/lib/date-range-labels';
+import type { BrandChangesResult } from '@/lib/actions/change-alerts';
+import type { RivalSignalsResult } from '@/lib/actions/rival-alerts';
 import type { Topic } from '@/types';
 import { ALL_DATE_PRESETS, type DateRangePreset } from '@/components/filters/date-range-filter';
 import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
@@ -109,7 +112,14 @@ import { BusinessHubCard } from './_business-hub-card';
 import { ValueCards, useValueCardsEarly } from './_value-cards';
 import { RivalAlerts } from './_rival-alerts';
 import { ChangeAlerts } from './_change-alerts';
+import { KeptRoom } from './_kept-room';
 import type { WhyChanged as WhyChangedData } from '@/lib/insights-drivers';
+
+// The alerts' reads: a failed one is an answer too, so the page stops keeping room for it.
+const readRivalSignals = (brandId: string): Promise<RivalSignalsResult> =>
+  getRivalSignals(brandId).catch(() => ({ ok: false }));
+const readBrandChanges = (brandId: string): Promise<BrandChangesResult> =>
+  getBrandChanges(brandId).catch(() => ({ ok: false }));
 
 // ─── Filter Types ─────────────────────────────────────────────────────────────
 
@@ -523,20 +533,11 @@ export default function InsightsPage() {
   const firstMoves = useFirstMovesHidden(brandId);
   // The brand's open actions by KPI, for the cards' "N open actions" (a
   // failed read shows none). Read once a brand, not on every filter.
-  const [openActions, setOpenActions] = useState<{
-    brandId: string;
-    counts: OpenActionCounts;
-  } | null>(null);
-  useEffect(() => {
-    if (!brandId) return;
-    let current = true;
-    getOpenActionCountsByKpi(brandId)
-      .then((counts) => current && setOpenActions({ brandId, counts }))
-      .catch(() => current && setOpenActions(null));
-    return () => {
-      current = false;
-    };
-  }, [brandId]);
+  const openActions = useBrandRead('openActions', brandId, getOpenActionCountsByKpi);
+  // The alerts above the cards, read beside the figures rather than once they
+  // show: coming after them, they pushed the whole page down.
+  const rivalSignals = useBrandRead('rivalSignals', brandId, readRivalSignals);
+  const brandChanges = useBrandRead('brandChanges', brandId, readBrandChanges);
   // Another brand's last run is not this one's: forget it until the read says.
   const [runWindowBrand, setRunWindowBrand] = useState(brandId);
   if (runWindowBrand !== brandId) {
@@ -1305,16 +1306,24 @@ export default function InsightsPage() {
                   firstDays={firstDays}
                 />
 
-                {/* A competitor that passed you, or one you overtook, by name (Plan v3 item 6). */}
-                <RivalAlerts key={`rival-alerts-${brand.id}`} brandId={brand.id} />
-
-                {/* The brand's and its competitors' sharp changes of the week (change alerts, 00691). */}
-                <ChangeAlerts
-                  key={`change-alerts-${brand.id}`}
+                <KeptRoom
+                  key={`alerts-${brand.id}`}
+                  name="overview-alerts"
                   brandId={brand.id}
-                  platforms={platformRows}
-                  rangeLabel={rangePresetPhrase(filters.datePreset, tCommon)}
-                />
+                  waiting={!rivalSignals || !brandChanges}
+                  className="space-y-6 empty:hidden"
+                >
+                  {/* A competitor that passed you, or one you overtook, by name (Plan v3 item 6). */}
+                  <RivalAlerts brandId={brand.id} result={rivalSignals} />
+
+                  {/* The brand's and its competitors' sharp changes of the week (change alerts, 00691). */}
+                  <ChangeAlerts
+                    brandId={brand.id}
+                    result={brandChanges}
+                    platforms={platformRows}
+                    rangeLabel={rangePresetPhrase(filters.datePreset, tCommon)}
+                  />
+                </KeptRoom>
 
                 {firstTimesCard}
 
@@ -1359,7 +1368,7 @@ export default function InsightsPage() {
                       region: filters.region,
                       topic: filters.topic,
                     })}
-                    openActions={openActions?.brandId === brand.id ? openActions.counts : null}
+                    openActions={openActions ?? null}
                     stale={stale}
                     firstDays={firstDays}
                     platform={filters.model ? modelName(filters.model) : null}

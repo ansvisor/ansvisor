@@ -25,6 +25,8 @@ const actions = vi.hoisted(() => ({
   exportPromptResults: vi.fn(),
   getTopics: vi.fn(async () => []),
 }));
+/** The alerts' reads: nothing to say, unless a test says otherwise. */
+const alerts = vi.hoisted(() => ({ getBrandChanges: vi.fn(), getRivalSignals: vi.fn() }));
 vi.mock('@/lib/visibility-reads', () => ({
   getInsightsData: actions.getInsightsData,
   getInsightsSections: actions.getInsightsSections,
@@ -35,8 +37,8 @@ vi.mock('@/lib/visibility-reads', () => ({
   getOpenActionCountsByKpi: async () => ({}),
   readUserBrandState: (...args: unknown[]) => userState.readUserBrandState(...args),
   // The cards' other reads, each with tests of its own: they answer nothing here.
-  getBrandChanges: async () => ({ ok: false }),
-  getRivalSignals: async () => ({ ok: false }),
+  getBrandChanges: () => alerts.getBrandChanges(),
+  getRivalSignals: () => alerts.getRivalSignals(),
   getThisMonthWork: async () => ({ ok: false }),
   getBusinessHubCard: vi.fn(),
   getInsightsAnswers: vi.fn(),
@@ -147,7 +149,10 @@ vi.mock('./_leaderboard', () => ({
 }));
 vi.mock('./_platform-table', () => ({ PlatformTable: () => <div>PLATFORMS</div> }));
 vi.mock('./_why-changed', () => ({ WhyChanged: () => <div>WHY</div> }));
-vi.mock('./_rival-alerts', () => ({ RivalAlerts: () => null }));
+vi.mock('./_rival-alerts', () => ({
+  RivalAlerts: ({ result }: { result?: { ok: boolean } }) =>
+    result?.ok ? <div>RIVAL ALERTS</div> : null,
+}));
 vi.mock('./_value-cards', () => ({
   ValueCards: () => (
     <div>
@@ -308,6 +313,9 @@ beforeEach(() => {
   chatPanel.current = null;
   opportunitiesCard.props = null;
   useMenuStateStore.setState({ read: null });
+  alerts.getBrandChanges.mockReset().mockResolvedValue({ ok: false });
+  alerts.getRivalSignals.mockReset().mockResolvedValue({ ok: false });
+  window.localStorage.removeItem('ansvisor:room:overview-alerts:b1');
   actions.getInsightsData.mockReset();
   // By default a section read again fails again.
   actions.getInsightsSections.mockReset();
@@ -389,6 +397,41 @@ describe('the Overview tab while it loads', () => {
     expect(actions.getInsightsOpportunities).toHaveBeenCalledWith('b1');
     // The figures' read asks for neither the choices nor the card: they don't depend on the window.
     expect(actions.getInsightsData.mock.calls[0][1]).toMatchObject({ anchor24h: true });
+  });
+
+  it('reads the alerts beside the figures, so they come with the page and not after it', async () => {
+    let answer: (data: InsightsData) => void = () => {};
+    actions.getInsightsData.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    alerts.getRivalSignals.mockResolvedValue({ ok: true });
+    await render();
+    expect(alerts.getRivalSignals).toHaveBeenCalledTimes(1);
+    expect(alerts.getBrandChanges).toHaveBeenCalledTimes(1);
+    await act(async () => answer(insights()));
+    expect(container.textContent).toContain('RIVAL ALERTS');
+    expect(alerts.getRivalSignals).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the alerts’ last height free while they are still being read', async () => {
+    const room = () =>
+      container.querySelector<HTMLElement>('[aria-hidden][style*="height: 132px"]');
+    window.localStorage.setItem('ansvisor:room:overview-alerts:b1', '132');
+    let answer: (read: { ok: boolean }) => void = () => {};
+    alerts.getRivalSignals.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    expect(container.textContent).toContain('KPI CARDS');
+    expect(room()).not.toBeNull();
+    await act(async () => answer({ ok: true }));
+    expect(room()).toBeNull();
+    expect(container.textContent).toContain('RIVAL ALERTS');
+  });
+
+  it('keeps no room for alerts whose read failed', async () => {
+    window.localStorage.setItem('ansvisor:room:overview-alerts:b1', '132');
+    alerts.getRivalSignals.mockRejectedValue(new Error('timeout'));
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    expect(container.querySelector('[style*="height: 132px"]')).toBeNull();
   });
 
   it('shows the Opportunities card from its own read', async () => {
