@@ -32,7 +32,7 @@ export const SOURCE_CATEGORIES: SourceCategory[] = [
 ];
 
 // Suffix-based matching (matches the domain or any subdomain of it).
-const FORUM_DOMAINS = [
+const FORUM_DOMAINS = new Set([
   'reddit.com',
   'quora.com',
   'stackexchange.com',
@@ -105,9 +105,9 @@ const FORUM_DOMAINS = [
   'brainly.com.br',
   'brainly.pl',
   'brainly.lat',
-];
+]);
 
-const SOCIAL_DOMAINS = [
+const SOCIAL_DOMAINS = new Set([
   'youtube.com',
   'youtu.be',
   'twitter.com',
@@ -131,9 +131,9 @@ const SOCIAL_DOMAINS = [
   'xiaohongshu.com',
   'bilibili.com',
   'douyin.com',
-];
+]);
 
-const REVIEW_DOMAINS = [
+const REVIEW_DOMAINS = new Set([
   'trustpilot.com',
   'tripadvisor.com',
   'g2.com',
@@ -200,9 +200,9 @@ const REVIEW_DOMAINS = [
   // Chinese
   'dianping.com',
   'smzdm.com',
-];
+]);
 
-const INSTITUTIONAL_DOMAINS = [
+const INSTITUTIONAL_DOMAINS = new Set([
   'wikipedia.org',
   'who.int',
   'europa.eu',
@@ -227,13 +227,13 @@ const INSTITUTIONAL_DOMAINS = [
   'gob.mx',
   'go.jp',
   'go.kr',
-];
+]);
 
 // Newspapers, broadcasters, news agencies and news portals, the main ones of
 // every market Ansvisor serves. A portal that also runs other services is
 // listed by its news subdomain. Not every news. subdomain: a company's
 // (news.microsoft.com) is its newsroom, so corporate.
-const NEWS_DOMAINS = [
+const NEWS_DOMAINS = new Set([
   'nytimes.com',
   'wsj.com',
   'ft.com',
@@ -399,14 +399,14 @@ const NEWS_DOMAINS = [
   'youm7.com',
   'masrawy.com',
   'alkhaleej.ae',
-];
+]);
 
 // Companies' own sites that aren't yours or a tracked competitor's: large
 // companies AI often cites for their products, reports and press releases.
 // A company's investor, press or careers site is corporate too, whoever the
 // company: CORPORATE_HOST_PATTERN. Nothing is fetched or asked of a model, so
 // a company not on the list stays `other`.
-const CORPORATE_DOMAINS = [
+const CORPORATE_DOMAINS = new Set([
   // Technology
   'apple.com',
   'microsoft.com',
@@ -494,7 +494,7 @@ const CORPORATE_DOMAINS = [
   'tupras.com.tr',
   'aselsan.com',
   'baykartech.com',
-];
+]);
 
 const CORPORATE_HOST_PATTERN =
   /^(investors?|ir|newsroom|press|pressroom|corporate|careers|kurumsal|yatirimci|basin)\./i;
@@ -502,7 +502,7 @@ const CORPORATE_HOST_PATTERN =
 // Curated list of well-known magazines and business, technology and car
 // publications, the main ones of every market Ansvisor serves. Newspapers,
 // broadcasters and news agencies are `news` (NEWS_DOMAINS).
-const EDITORIAL_DOMAINS = [
+const EDITORIAL_DOMAINS = new Set([
   'forbes.com',
   'businessinsider.com',
   'fortune.com',
@@ -589,7 +589,7 @@ const EDITORIAL_DOMAINS = [
   // Chinese
   '36kr.com',
   'huxiu.com',
-];
+]);
 
 const INSTITUTIONAL_TLD_PATTERN = /\.(edu|gov|mil)(\.[a-z]{2,3})?$/i;
 const INSTITUTIONAL_GENERIC_PATTERN = /\.(ac|edu|gov)\.[a-z]{2}$/i;
@@ -597,6 +597,20 @@ const INSTITUTIONAL_GENERIC_PATTERN = /\.(ac|edu|gov)\.[a-z]{2}$/i;
 function matchesSuffix(domain: string, list: string[]): boolean {
   const d = domain.toLowerCase();
   return list.some((entry) => d === entry || d.endsWith(`.${entry}`));
+}
+
+/**
+ * matchesSuffix for the lists above: the domain, then what follows each of its
+ * dots, looked up. A range has up to 20,000 cited domains, and the lists hold
+ * hundreds of entries.
+ */
+function onList(domain: string, list: Set<string>): boolean {
+  for (let at = 0; ; ) {
+    if (list.has(domain.slice(at))) return true;
+    const dot = domain.indexOf('.', at);
+    if (dot === -1) return false;
+    at = dot + 1;
+  }
 }
 
 export interface ClassifyContext {
@@ -643,15 +657,15 @@ export function classifyDomain(domain: string, ctx: ClassifyContext): SourceCate
   if (ctx.competitorDomains.length > 0 && matchesSuffix(d, ctx.competitorDomains)) {
     return 'competitor';
   }
-  if (matchesSuffix(d, FORUM_DOMAINS)) return 'forum';
-  if (matchesSuffix(d, SOCIAL_DOMAINS)) return 'social';
-  if (matchesSuffix(d, REVIEW_DOMAINS)) return 'review';
-  if (matchesSuffix(d, INSTITUTIONAL_DOMAINS)) return 'institutional';
+  if (onList(d, FORUM_DOMAINS)) return 'forum';
+  if (onList(d, SOCIAL_DOMAINS)) return 'social';
+  if (onList(d, REVIEW_DOMAINS)) return 'review';
+  if (onList(d, INSTITUTIONAL_DOMAINS)) return 'institutional';
   if (INSTITUTIONAL_TLD_PATTERN.test(d)) return 'institutional';
   if (INSTITUTIONAL_GENERIC_PATTERN.test(d)) return 'institutional';
-  if (matchesSuffix(d, NEWS_DOMAINS)) return 'news';
-  if (matchesSuffix(d, EDITORIAL_DOMAINS)) return 'editorial';
-  if (matchesSuffix(d, CORPORATE_DOMAINS) || CORPORATE_HOST_PATTERN.test(d)) return 'corporate';
+  if (onList(d, NEWS_DOMAINS)) return 'news';
+  if (onList(d, EDITORIAL_DOMAINS)) return 'editorial';
+  if (onList(d, CORPORATE_DOMAINS) || CORPORATE_HOST_PATTERN.test(d)) return 'corporate';
 
   return 'other';
 }
