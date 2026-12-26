@@ -11425,6 +11425,22 @@ export type Database = {
           total_answers: number
         }[]
       }
+      citation_gaps_daily_json: {
+        Args: {
+          p_brand_domains: string[]
+          p_brand_id: string
+          p_competitor_domains: string[]
+          p_day_from?: string
+          p_day_to?: string
+          p_limit?: number
+          p_min_answers?: number
+          p_models?: string[]
+          p_names?: number
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: Json
+      }
       citation_google_vs_ai: {
         Args: {
           p_brand_id: string
