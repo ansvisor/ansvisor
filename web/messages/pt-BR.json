@@ -27638,7 +27638,14 @@
           "directory": "Seu diretório adiciona e remove pessoas, com equipe e função.",
           "workspaceGroups": "Os grupos do Google definem quem tem acesso, com equipe e função.",
           "activityStream": "Seu registro de atividades, enviado na hora às suas ferramentas de segurança.",
-          "builder": "Melhora seu site com seus dados do Ansvisor."
+          "builder": "Melhora seu site com seus dados do Ansvisor.",
+          "channelRelay": "Daily Pulse e avisos do monitoramento no seu canal.",
+          "workflowNodes": "Dados de visibilidade em IA nos seus fluxos do n8n.",
+          "editorCheck": "A nota de preparo para IA da página que você escreve.",
+          "browserCheck": "A nota de preparo para IA de qualquer página que você abrir.",
+          "sheetFunctions": "Números de visibilidade em IA em qualquer célula da planilha.",
+          "terminal": "Números de visibilidade em IA no terminal ou na CI.",
+          "shopifyOrders": "Conta os pedidos da sua loja que vieram de visitas de IA."
         }
       },
       "soon": {
@@ -27668,7 +27675,6 @@
         },
         "items": {
           "google-merchant-center": "Dados de produtos e compras para a visibilidade no Shopping de IA.",
-          "shopify": "Sincronia do catálogo, pedidos e receita vinda de IA por produto.",
           "amazon": "Anúncios e pedidos, sem dados do comprador.",
           "ebay": "Estoque e pedidos.",
           "walmart": "Itens do marketplace e pedidos.",

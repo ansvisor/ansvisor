@@ -27640,7 +27640,14 @@
           "directory": "Ihr Verzeichnis fügt Personen mit Team und Rolle hinzu und entfernt sie.",
           "workspaceGroups": "Google-Gruppen bestimmen, wer mit welchem Team und welcher Rolle Zugriff hat.",
           "activityStream": "Ihr Aktivitätsprotokoll, laufend an Ihre Sicherheitstools gesendet.",
-          "builder": "Verbessert Ihre Website mit Ihren Ansvisor-Daten."
+          "builder": "Verbessert Ihre Website mit Ihren Ansvisor-Daten.",
+          "channelRelay": "Daily Pulse und Tracking-Updates in Ihrem Kanal.",
+          "workflowNodes": "Daten zur KI-Sichtbarkeit in Ihren n8n-Workflows.",
+          "editorCheck": "Der KI-Bereitschaftswert der Seite, die Sie schreiben.",
+          "browserCheck": "Der KI-Bereitschaftswert jeder Seite, die Sie öffnen.",
+          "sheetFunctions": "Zahlen zur KI-Sichtbarkeit in jeder Zelle Ihrer Tabelle.",
+          "terminal": "Zahlen zur KI-Sichtbarkeit im Terminal oder in der CI.",
+          "shopifyOrders": "Zählt die Bestellungen Ihres Shops, die aus KI-Besuchen stammen."
         }
       },
       "soon": {
@@ -27670,7 +27677,6 @@
         },
         "items": {
           "google-merchant-center": "Produkt- und Shopping-Daten für die Sichtbarkeit im KI-Shopping.",
-          "shopify": "Katalogabgleich, Bestellungen und KI-vermittelter Umsatz pro Produkt.",
           "amazon": "Angebote und Bestellungen, ohne Käuferdaten.",
           "ebay": "Bestand und Bestellungen.",
           "walmart": "Marktplatzartikel und Bestellungen.",

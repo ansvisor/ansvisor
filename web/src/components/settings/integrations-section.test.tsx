@@ -868,10 +868,27 @@ describe('IntegrationsSection Built in and Coming soon', () => {
       ...SOON_INTEGRATIONS.filter((item) => !item.whereNotOffered).map((item) => item.key),
       'other',
     ]);
-    const shopify = container.querySelector('[data-soon="shopify"]')!;
-    expect(shopify.textContent).toContain('Shopify');
-    expect(shopify.textContent).toContain('Soon');
-    expect(shopify.querySelector('button')!.textContent).toBe('I want this');
+    const amazon = container.querySelector('[data-soon="amazon"]')!;
+    expect(amazon.textContent).toContain('Amazon');
+    expect(amazon.textContent).toContain('Soon');
+    expect(amazon.querySelector('button')!.textContent).toBe('I want this');
+  });
+
+  it('lists Shopify, and the tools people run themselves, as ready to set up', async () => {
+    await render();
+    const card = (key: string) => container.querySelector(`[data-built-in="${key}"]`)!;
+    expect(container.querySelector('[data-soon="shopify"]')).toBeNull();
+    expect(card('shopify').textContent).toContain('Available');
+    expect(card('shopify').textContent).not.toContain('Soon');
+    expect(card('shopify').querySelector('a')!.getAttribute('href')).toMatch(
+      /^\/dashboard\/settings\/brands(\/[^/]+\?tab=tracking)?$/,
+    );
+    const teams = card('microsoft-teams').querySelector('a')!;
+    expect(teams.textContent).toContain('Open the guide');
+    expect(teams.getAttribute('href')).toBe(
+      'https://github.com/ansvisor/ansvisor/tree/main/integrations/teams-relay',
+    );
+    expect(card('n8n').querySelector('a')!.getAttribute('href')).toMatch(/\/guides\/n8n$/);
   });
 
   it('names no Cloro anywhere: cards, panels, Built in or Coming soon', async () => {
@@ -944,16 +961,16 @@ describe('IntegrationsSection on the demo brand', () => {
     expect(integrations.disconnectIntegration).not.toHaveBeenCalled();
   });
 
-  it('shows the integrations still to come (Merchant Center, Shopify) in Coming soon', async () => {
+  it('shows the integrations still to come (Merchant Center) in Coming soon', async () => {
     await render(false, true);
     expect(tile('merchant-center')).toBeNull();
     expect(panel('merchant-center')).toBeNull();
     expect(container.querySelector('[data-soon="google-merchant-center"]')).not.toBeNull();
-    expect(container.querySelector('[data-soon="shopify"]')).not.toBeNull();
+    expect(container.querySelector('[data-soon="shopify"]')).toBeNull();
     // Live now, with cards of their own.
     for (const key of ['wordpress', 'framer', 'wix']) expect(tile(key)).not.toBeNull();
     // I want this opens the plan dialog: the demo asks for nothing.
-    const want = container.querySelector<HTMLButtonElement>('[data-soon="shopify"] button')!;
+    const want = container.querySelector<HTMLButtonElement>('[data-soon="amazon"] button')!;
     await act(async () => want.click());
     expect(openUpgrade).toHaveBeenCalledWith('Asking for an integration needs a plan');
     expect(requests.setIntegrationRequest).not.toHaveBeenCalled();

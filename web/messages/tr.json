@@ -27628,7 +27628,14 @@
           "directory": "Dizininiz kişileri ekip ve rolleriyle ekler, ayrılanları çıkarır.",
           "workspaceGroups": "Kimin hangi ekip ve rolle erişeceğini Google grupları belirler.",
           "activityStream": "Etkinlik günlüğünüz anında güvenlik araçlarınıza gönderilir.",
-          "builder": "Sitenizi Ansvisor verilerinizle geliştirir."
+          "builder": "Sitenizi Ansvisor verilerinizle geliştirir.",
+          "channelRelay": "Daily Pulse ve takip güncellemeleri kanalınızda.",
+          "workflowNodes": "AI görünürlük verileriniz n8n iş akışlarınızda.",
+          "editorCheck": "Yazdığınız sayfanın AI hazırlık puanı.",
+          "browserCheck": "Açtığınız her sayfanın AI hazırlık puanı.",
+          "sheetFunctions": "AI görünürlük rakamları tablonuzun istediğiniz hücresinde.",
+          "terminal": "AI görünürlük rakamları terminalinizde veya CI’da.",
+          "shopifyOrders": "Mağazanıza AI ziyaretlerinden gelen siparişleri sayar."
         }
       },
       "soon": {
@@ -27658,7 +27665,6 @@
         },
         "items": {
           "google-merchant-center": "AI Alışveriş görünürlüğü için ürün ve alışveriş verileri.",
-          "shopify": "Katalog senkronu, siparişler ve ürün başına AI kaynaklı gelir.",
           "amazon": "Alıcı verisi olmadan ilanlar ve siparişler.",
           "ebay": "Stok ve siparişler.",
           "walmart": "Pazaryeri ürünleri ve siparişleri.",

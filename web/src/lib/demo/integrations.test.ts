@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_INTEGRATIONS, demoIntegration, upcomingDemoIntegrations } from './integrations';
+import { DEMO_INTEGRATIONS, demoIntegration } from './integrations';
 
 describe('the demo brand’s integrations', () => {
   it('shows the live ones connected and the ones to come as soon', () => {
@@ -8,23 +8,17 @@ describe('the demo brand’s integrations', () => {
     expect(demoIntegration('webflow')).toBe('connected');
     // Slack (#2139): posting to a sample channel.
     expect(demoIntegration('slack')).toBe('connected');
-    for (const id of ['google-merchant-center', 'shopify']) {
-      expect(demoIntegration(id)).toBe('soon');
-    }
+    expect(demoIntegration('google-merchant-center')).toBe('soon');
     // Live with a card of their own, shown as on any brand.
     expect(demoIntegration('wordpress')).toBeNull();
     expect(demoIntegration('framer')).toBeNull();
     expect(demoIntegration('wix')).toBeNull();
     expect(demoIntegration('hubspot')).toBeNull();
+    expect(demoIntegration('shopify')).toBeNull();
   });
 
   it('lists each integration once', () => {
     const ids = DEMO_INTEGRATIONS.map((i) => i.id);
     expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it('rows of their own only for those without a card yet, by group', () => {
-    expect(upcomingDemoIntegrations('stores')).toEqual(['shopify']);
-    expect(upcomingDemoIntegrations('cms')).toEqual([]);
   });
 });

@@ -27584,7 +27584,14 @@
           "directory": "由您的目录添加和移除成员，并分配团队和角色。",
           "workspaceGroups": "由 Google 群组决定谁有权访问及其团队和角色。",
           "activityStream": "您的活动日志会实时发送到您的安全工具。",
-          "builder": "用您的 Ansvisor 数据改进您的网站。"
+          "builder": "用您的 Ansvisor 数据改进您的网站。",
+          "channelRelay": "在您的频道中接收 Daily Pulse 和跟踪更新。",
+          "workflowNodes": "在 n8n 工作流中使用 AI 可见度数据。",
+          "editorCheck": "您正在撰写的页面的 AI 就绪度得分。",
+          "browserCheck": "您打开的任意页面的 AI 就绪度得分。",
+          "sheetFunctions": "在表格的任意单元格中显示 AI 可见度数据。",
+          "terminal": "在终端或 CI 中查看 AI 可见度数据。",
+          "shopifyOrders": "统计您店铺中来自 AI 访问的订单。"
         }
       },
       "soon": {
@@ -27614,7 +27621,6 @@
         },
         "items": {
           "google-merchant-center": "用于 AI 购物可见度的产品和购物数据。",
-          "shopify": "目录同步、订单及每个产品的 AI 引荐收入。",
           "amazon": "商品列表和订单，不含买家数据。",
           "ebay": "库存和订单。",
           "walmart": "市场商品和订单。",

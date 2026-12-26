@@ -58,8 +58,9 @@ const LOGOS: Record<string, IntegrationLogo> = {
   akamai: { src: `${DIR}/akamai.svg` },
   'aws-cloudfront': { src: `${DIR}/aws.svg`, invertInDark: true },
   'wordpress-plugin': { src: `${DIR}/wordpress.png` },
-  // Coming soon, by their request key (config/integrations-soon.ts).
   shopify: { src: `${DIR}/shopify.png` },
+  'google-sheets-functions': { src: `${DIR}/google-sheets.svg` },
+  // Coming soon, by their request key (config/integrations-soon.ts).
   amazon: { src: `${DIR}/amazon.svg` },
   ebay: { src: `${DIR}/ebay.svg` },
   walmart: { src: `${DIR}/walmart.svg` },

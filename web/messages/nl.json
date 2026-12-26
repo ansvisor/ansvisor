@@ -27636,7 +27636,14 @@
           "directory": "Uw directory voegt mensen toe en verwijdert ze, met hun team en rol.",
           "workspaceGroups": "Google-groepen bepalen wie toegang heeft, met team en rol.",
           "activityStream": "Uw activiteitenlogboek, direct naar uw beveiligingstools gestuurd.",
-          "builder": "Verbetert uw site met uw Ansvisor-gegevens."
+          "builder": "Verbetert uw site met uw Ansvisor-gegevens.",
+          "channelRelay": "Daily Pulse en trackingupdates in uw kanaal.",
+          "workflowNodes": "Gegevens over AI-zichtbaarheid in uw n8n-workflows.",
+          "editorCheck": "De AI-gereedheidsscore van de pagina die u schrijft.",
+          "browserCheck": "De AI-gereedheidsscore van elke pagina die u opent.",
+          "sheetFunctions": "Cijfers over AI-zichtbaarheid in elke cel van uw sheet.",
+          "terminal": "Cijfers over AI-zichtbaarheid in uw terminal of CI.",
+          "shopifyOrders": "Telt de bestellingen in uw winkel die uit AI-bezoeken komen."
         }
       },
       "soon": {
@@ -27666,7 +27673,6 @@
         },
         "items": {
           "google-merchant-center": "Product- en shoppinggegevens voor AI Shopping-zichtbaarheid.",
-          "shopify": "Cataloguissynchronisatie, bestellingen en AI-omzet per product.",
           "amazon": "Aanbiedingen en bestellingen, zonder kopersgegevens.",
           "ebay": "Voorraad en bestellingen.",
           "walmart": "Marktplaatsitems en bestellingen.",

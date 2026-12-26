@@ -95,12 +95,10 @@ describe('SoonIntegrations', () => {
       (c) => c.dataset.soon,
     );
     expect(keys).toEqual([...SOON_INTEGRATIONS.map((item) => item.key), 'other']);
-    expect(card('shopify').className).toContain('border-dashed');
-    expect(card('shopify').textContent).toContain('Soon');
-    expect(card('shopify').textContent).toContain('Store');
-    expect(card('shopify').textContent).toContain(
-      'Catalog sync, orders and AI-referred revenue per product.',
-    );
+    expect(card('amazon').className).toContain('border-dashed');
+    expect(card('amazon').textContent).toContain('Soon');
+    expect(card('amazon').textContent).toContain('Store');
+    expect(card('amazon').textContent).toContain('Listings and orders, without buyer data.');
     // Every item has its line in en.json.
     for (const item of SOON_INTEGRATIONS) {
       expect(card(item.key).textContent).not.toContain('settings.integrationCards');
@@ -111,20 +109,20 @@ describe('SoonIntegrations', () => {
     await render();
     expect(want('strapi').textContent).toBe('Requested');
     expect(want('strapi').getAttribute('aria-pressed')).toBe('true');
-    expect(want('shopify').textContent).toBe('I want this');
-    expect(want('shopify').getAttribute('aria-pressed')).toBe('false');
+    expect(want('amazon').textContent).toBe('I want this');
+    expect(want('amazon').getAttribute('aria-pressed')).toBe('false');
   });
 
   it('records I want this through the server, and takes it back on a second click', async () => {
     await render();
-    await act(async () => want('shopify').click());
-    expect(requests.setIntegrationRequest).toHaveBeenLastCalledWith('shopify', true, BRAND);
-    expect(want('shopify').textContent).toBe('Requested');
-    expect(want('shopify').getAttribute('aria-label')).toBe('Requested: Shopify');
+    await act(async () => want('amazon').click());
+    expect(requests.setIntegrationRequest).toHaveBeenLastCalledWith('amazon', true, BRAND);
+    expect(want('amazon').textContent).toBe('Requested');
+    expect(want('amazon').getAttribute('aria-label')).toBe('Requested: Amazon');
 
-    await act(async () => want('shopify').click());
-    expect(requests.setIntegrationRequest).toHaveBeenLastCalledWith('shopify', false, BRAND);
-    expect(want('shopify').textContent).toBe('I want this');
+    await act(async () => want('amazon').click());
+    expect(requests.setIntegrationRequest).toHaveBeenLastCalledWith('amazon', false, BRAND);
+    expect(want('amazon').textContent).toBe('I want this');
   });
 
   it("puts the button back and says so when the request isn't saved", async () => {
@@ -191,10 +189,10 @@ describe('SoonIntegrations', () => {
   it('on a self-hosted install, links each card to its GitHub issue and reads nothing', async () => {
     await render({ cloud: false });
     expect(requests.readIntegrationRequests).not.toHaveBeenCalled();
-    const link = card('shopify').querySelector('a')!;
-    expect(link.getAttribute('href')).toBe('https://github.com/ansvisor/ansvisor/issues/1265');
+    const link = card('amazon').querySelector('a')!;
+    expect(link.getAttribute('href')).toBe('https://github.com/ansvisor/ansvisor/issues/1271');
     expect(link.textContent).toBe('Follow on GitHub');
-    expect(card('shopify').querySelector('button')).toBeNull();
+    expect(card('amazon').querySelector('button')).toBeNull();
     // PostHog has no issue yet: nothing to follow.
     expect(card('posthog').querySelector('a')).toBeNull();
     expect(card('other').querySelector('a')!.getAttribute('href')).toContain('/issues/new');

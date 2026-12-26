@@ -1,7 +1,7 @@
 ---
 title: Connect and manage integrations
 route: /dashboard/settings/integrations
-keywords: [integrations, connect a tool, integration status, coming soon, request an integration, built in integrations]
+keywords: [integrations, connect a tool, integration status, coming soon, request an integration, built in integrations, microsoft teams, discord, n8n, chrome extension, vs code, cli, shopify]
 synonyms: [connections page, tableau, power bi, screaming frog, lovable, search integrations, which tools are connected, ask for an integration, i want this, vote for an integration, missing integration]
 plan: all
 updated: 2026-12-26
@@ -32,6 +32,18 @@ Each store, such as **Shopify** (once it’s open to your workspace), **WooComme
 ## More tools
 
 **More tools** lists what is set up somewhere else. **Open the guide** goes to our docs: **Looker Studio**, **Tableau**, **Power BI**, **Grafana**, **GitHub Actions** and **Screaming Frog**. **Set up** goes to the page in Ansvisor: **Cloudflare**, **Vercel**, **Fastly**, **Netlify**, **Akamai** and **AWS CloudFront** to AI Traffic's bots, **Okta**, **Microsoft Entra ID** and **Google Workspace** to your team, **Splunk**, **Datadog** and **Elastic** to the activity log. The last two groups come with Enterprise.
+
+## Tools you run yourself
+
+Also under **More tools**, each with **Open the guide**:
+
+- **Microsoft Teams** and **Discord**: Daily Pulse and tracking updates in a channel, through a small relay you host.
+- **n8n**: your AI visibility data in your workflows.
+- **Google Sheets functions**: AI visibility numbers in any cell.
+- **Ansvisor CLI**: the same numbers in a terminal or CI.
+- **Chrome extension** and **VS Code**: a page's AI readiness score as you browse or write. You install these two from our GitHub repository; they aren't in the Chrome or VS Code store yet.
+
+**Shopify** opens the brand's **Tracking** tab, where you copy the pixel that counts orders from AI visits.
 
 ## Connect an AI builder
 

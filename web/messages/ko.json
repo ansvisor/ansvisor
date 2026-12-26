@@ -27611,7 +27611,14 @@
           "directory": "디렉터리에서 팀과 역할을 지정해 사용자를 추가하고 제거합니다.",
           "workspaceGroups": "Google 그룹으로 액세스할 사람과 팀, 역할을 정합니다.",
           "activityStream": "활동 로그를 보안 도구로 바로 전송합니다.",
-          "builder": "Ansvisor 데이터로 사이트를 개선합니다."
+          "builder": "Ansvisor 데이터로 사이트를 개선합니다.",
+          "channelRelay": "Daily Pulse와 추적 소식을 채널로 받습니다.",
+          "workflowNodes": "n8n 워크플로에서 AI 가시성 데이터를 사용합니다.",
+          "editorCheck": "작성 중인 페이지의 AI 준비도 점수를 보여줍니다.",
+          "browserCheck": "열어 본 페이지의 AI 준비도 점수를 보여줍니다.",
+          "sheetFunctions": "시트의 원하는 셀에 AI 가시성 수치를 표시합니다.",
+          "terminal": "터미널이나 CI에서 AI 가시성 수치를 확인합니다.",
+          "shopifyOrders": "AI 방문에서 발생한 스토어 주문을 집계합니다."
         }
       },
       "soon": {
@@ -27641,7 +27648,6 @@
         },
         "items": {
           "google-merchant-center": "AI 쇼핑 가시성을 위한 제품 및 쇼핑 데이터.",
-          "shopify": "카탈로그 동기화, 주문, 제품별 AI 유입 매출.",
           "amazon": "상품 등록 정보와 주문(구매자 데이터 제외).",
           "ebay": "재고와 주문.",
           "walmart": "마켓플레이스 상품과 주문.",

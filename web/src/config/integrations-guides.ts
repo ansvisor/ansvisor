@@ -3,7 +3,7 @@ import type { IntegrationCategory } from './integrations-soon';
 /**
  * Settings › Integrations' More tools: what Ansvisor already works with, set
  * up somewhere other than the page's own panels: a guide in the docs (a
- * dashboard template, a ready-made prompt) or another page of the app (AI
+ * dashboard template, a ready-made prompt), a tool in the repository or another page of the app (AI
  * Traffic's bot logs, company sign-in, the activity log's stream).
  */
 export interface GuideIntegration {
@@ -17,6 +17,10 @@ export interface GuideIntegration {
   /** A path on the docs site, or else a page of the app. */
   guide?: string;
   href?: string;
+  /** Its folder under integrations/ in the repository: the code, with its setup steps. */
+  repo?: string;
+  /** Set up on a tab of the open brand's settings. */
+  brandTab?: 'tracking';
   /** Opens a panel on the page: how to connect an AI builder (config/ai-builders.ts). */
   panel?: true;
   /** Part of the Enterprise plan on Ansvisor Cloud. */
@@ -35,8 +39,18 @@ export const GUIDE_LINES = [
   'workspaceGroups',
   'activityStream',
   'builder',
+  'channelRelay',
+  'workflowNodes',
+  'editorCheck',
+  'browserCheck',
+  'sheetFunctions',
+  'terminal',
+  'shopifyOrders',
 ] as const;
 export type GuideLine = (typeof GUIDE_LINES)[number];
+
+/** The repository's folder of tools people run themselves. */
+export const REPO_TOOLS_URL = 'https://github.com/ansvisor/ansvisor/tree/main/integrations';
 
 const BOT_LOGS = '/dashboard/traffic?tab=bots';
 const TEAM = '/dashboard/settings/team';
@@ -196,6 +210,52 @@ export const GUIDE_INTEGRATIONS: readonly GuideIntegration[] = [
     line: 'builder',
     panel: true,
   },
+  // Its orders are counted with the pixel. Where the server has the Shopify app set up
+  // (#1266), the store's own card takes this one's place.
+  {
+    key: 'shopify',
+    name: 'Shopify',
+    category: 'stores',
+    line: 'shopifyOrders',
+    brandTab: 'tracking',
+  },
+  {
+    key: 'microsoft-teams',
+    name: 'Microsoft Teams',
+    category: 'alerts',
+    line: 'channelRelay',
+    repo: 'teams-relay',
+  },
+  {
+    key: 'discord',
+    name: 'Discord',
+    category: 'alerts',
+    line: 'channelRelay',
+    repo: 'discord-relay',
+  },
+  { key: 'n8n', name: 'n8n', category: 'workflow', line: 'workflowNodes', guide: '/guides/n8n' },
+  {
+    key: 'google-sheets-functions',
+    name: 'Google Sheets functions',
+    category: 'reporting',
+    line: 'sheetFunctions',
+    guide: '/guides/google-sheets',
+  },
+  {
+    key: 'ansvisor-cli',
+    name: 'Ansvisor CLI',
+    category: 'reporting',
+    line: 'terminal',
+    repo: 'cli',
+  },
+  {
+    key: 'chrome-extension',
+    name: 'Chrome extension',
+    category: 'data',
+    line: 'browserCheck',
+    repo: 'browser-extension',
+  },
+  { key: 'vs-code', name: 'VS Code', category: 'data', line: 'editorCheck', repo: 'vscode' },
 ];
 
 /**
@@ -208,4 +268,6 @@ export const SEARCH_WORDS: Readonly<Record<string, string>> = {
   'google-search-console': 'GSC',
   'google-analytics': 'GA4',
   'webhook-logs': 'Nginx Apache',
+  'ansvisor-cli': 'terminal command line',
+  'chrome-extension': 'browser Edge Brave',
 };

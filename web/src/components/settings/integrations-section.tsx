@@ -31,12 +31,15 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
+  AppWindow,
   BarChart3,
+  CodeXml,
   Database,
   GitPullRequest,
   Globe,
   LayoutTemplate,
   Loader2,
+  MessagesSquare,
   Newspaper,
   Package,
   Plug,
@@ -45,8 +48,11 @@ import {
   ShoppingBag,
   Slack,
   Store,
+  Terminal,
   Unplug,
   Users,
+  Workflow,
+  type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
@@ -125,7 +131,14 @@ import { AiBuilderTile, BuiltInTile, IntegrationMark, IntegrationTile } from './
 import { integrationLogo } from '@/config/integration-logos';
 import { PLANS } from '@/config/plans';
 import { AI_BUILDERS, aiBuilder } from '@/config/ai-builders';
-import { GUIDE_INTEGRATIONS, SEARCH_WORDS } from '@/config/integrations-guides';
+import {
+  GUIDE_INTEGRATIONS,
+  REPO_TOOLS_URL,
+  SEARCH_WORDS,
+  type GuideIntegration,
+  type GuideLine,
+} from '@/config/integrations-guides';
+import { BRANDS_SETTINGS_PATH, brandSettingsPath } from '@/lib/brand-path';
 import { matchesSearch } from '@/lib/integration-search';
 import { Input } from '@/components/ui/input';
 import { SoonIntegrations } from './integrations-soon';
@@ -178,7 +191,7 @@ import {
  *
  * On the demo brand, the panels show the demo's states (lib/demo/integrations):
  * the live ones connected with sample data, the ones still to come (Merchant
- * Center, Shopify) in Coming soon.
+ * Center) in Coming soon.
  */
 
 /** A live integration's card, and the panel its drawer shows. */
@@ -208,6 +221,15 @@ interface BuiltInIntegration {
 }
 
 const ICON = 'h-4 w-4';
+
+/** A More tools card's icon while its product has no logo here; else a globe. */
+const GUIDE_ICONS: Partial<Record<GuideLine, LucideIcon>> = {
+  channelRelay: MessagesSquare,
+  workflowNodes: Workflow,
+  editorCheck: CodeXml,
+  browserCheck: AppWindow,
+  terminal: Terminal,
+};
 
 /** Keys whose panel is a part of the catalog's: the catalog, Merchant Center, the stores. */
 const CATALOG_PART = 'product-catalog';
@@ -672,13 +694,11 @@ export function IntegrationsSection() {
   // Merchant Center is in Coming soon on the demo brand, and on Ansvisor Cloud where the
   // server doesn't offer it (once its config is read); on a self-hosted server without it,
   // it's for that server to set up, so it isn't listed.
-  // One the server offers now (Shopify where its app is set up, #1266) has its own card.
   const soon = SOON_INTEGRATIONS.filter(
     (item) =>
-      !live.some((card) => card.key === item.key) &&
-      (!item.whereNotOffered ||
-        merchantCenterSoonOnDemo ||
-        (isCloud && configRead && !merchantCenterOffered)),
+      !item.whereNotOffered ||
+      merchantCenterSoonOnDemo ||
+      (isCloud && configRead && !merchantCenterOffered),
   );
 
   // The filter tab, kept in the address (?filter=).
@@ -797,7 +817,18 @@ export function IntegrationsSection() {
   ).filter((item) =>
     found(item.key, item.name, item.category, tCards(`builtIn.items.${item.key}`)),
   );
-  const visibleGuides = GUIDE_INTEGRATIONS.filter(
+  // One with a live card of its own (Shopify, where the server has its app) isn't listed twice.
+  const guides = GUIDE_INTEGRATIONS.filter((item) => !live.some((card) => card.key === item.key));
+  /** Where a More tools card leads: the docs, the repository, or a page of the app. */
+  const guideHref = (item: GuideIntegration) => {
+    if (item.guide) return `${siteConfig.links.docs}${item.guide}`;
+    if (item.repo) return `${REPO_TOOLS_URL}/${item.repo}`;
+    if (item.brandTab) {
+      return activeBrandId ? brandSettingsPath(activeBrandId, item.brandTab) : BRANDS_SETTINGS_PATH;
+    }
+    return item.href ?? '';
+  };
+  const visibleGuides = guides.filter(
     (item) =>
       (filter === 'all' || item.category === filter) &&
       found(item.key, item.name, item.category, tCards(`guides.items.${item.line}`)),
@@ -812,7 +843,7 @@ export function IntegrationsSection() {
   // "Don't see yours?": under All and Soon, after the Coming soon cards.
   const showOther = filter === 'all' || filter === 'soon';
   const counts: Partial<Record<IntegrationFilter, number>> = {
-    all: live.length + builtIn.length + GUIDE_INTEGRATIONS.length,
+    all: live.length + builtIn.length + guides.length,
     connected: live.filter((item) => isConnectedReport(reportOf(item))).length,
     builtin: builtIn.length,
     soon: soon.length,
@@ -947,11 +978,13 @@ export function IntegrationsSection() {
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {visibleGuides.map((item) => {
+                const GuideIcon = GUIDE_ICONS[item.line] ?? Globe;
+                const external = item.guide !== undefined || item.repo !== undefined;
                 const needsPlan = item.enterprise === true && isCloud && ownPlanId !== 'enterprise';
                 const mark = (
                   <IntegrationMark
                     name={item.name}
-                    icon={<Globe className={ICON} />}
+                    icon={<GuideIcon className={ICON} />}
                     {...integrationLogo(item.key)}
                   />
                 );
@@ -990,9 +1023,9 @@ export function IntegrationsSection() {
                         : tCards('builtIn.available')
                     }
                     quiet={needsPlan}
-                    action={tCards(item.guide ? 'builtIn.openGuide' : 'builtIn.setUp')}
-                    href={item.guide ? `${siteConfig.links.docs}${item.guide}` : (item.href ?? '')}
-                    external={item.guide !== undefined}
+                    action={tCards(external ? 'builtIn.openGuide' : 'builtIn.setUp')}
+                    href={guideHref(item)}
+                    external={external}
                   />
                 );
               })}

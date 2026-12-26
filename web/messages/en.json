@@ -27615,7 +27615,14 @@
           "directory": "Your directory adds and removes people, with their team and role.",
           "workspaceGroups": "Google groups decide who has access, with their team and role.",
           "activityStream": "Your activity log, sent to your security tools as it happens.",
-          "builder": "It improves your site with your Ansvisor data."
+          "builder": "It improves your site with your Ansvisor data.",
+          "channelRelay": "Daily Pulse and tracking updates in your channel.",
+          "workflowNodes": "AI visibility data in your n8n workflows.",
+          "editorCheck": "The AI readiness score of the page you are writing.",
+          "browserCheck": "The AI readiness score of any page you open.",
+          "sheetFunctions": "AI visibility numbers in any cell of your sheet.",
+          "terminal": "AI visibility numbers in your terminal or CI.",
+          "shopifyOrders": "Counts your store’s orders that came from AI visits."
         }
       },
       "soon": {
@@ -27645,7 +27652,6 @@
         },
         "items": {
           "google-merchant-center": "Product and shopping data for AI Shopping visibility.",
-          "shopify": "Catalog sync, orders and AI-referred revenue per product.",
           "amazon": "Listings and orders, without buyer data.",
           "ebay": "Inventory and orders.",
           "walmart": "Marketplace items and orders.",

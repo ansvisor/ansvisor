@@ -27630,7 +27630,14 @@
           "directory": "Twój katalog dodaje i usuwa osoby wraz z zespołem i rolą.",
           "workspaceGroups": "Grupy Google decydują, kto ma dostęp, z jakim zespołem i rolą.",
           "activityStream": "Twój dziennik aktywności, wysyłany na bieżąco do narzędzi bezpieczeństwa.",
-          "builder": "Ulepsza Twoją witrynę na podstawie Twoich danych z Ansvisor."
+          "builder": "Ulepsza Twoją witrynę na podstawie Twoich danych z Ansvisor.",
+          "channelRelay": "Daily Pulse i informacje o śledzeniu na Twoim kanale.",
+          "workflowNodes": "Dane o widoczności w AI w Twoich przepływach n8n.",
+          "editorCheck": "Ocena gotowości na AI strony, którą piszesz.",
+          "browserCheck": "Ocena gotowości na AI każdej otwartej strony.",
+          "sheetFunctions": "Liczby widoczności w AI w dowolnej komórce arkusza.",
+          "terminal": "Liczby widoczności w AI w terminalu lub CI.",
+          "shopifyOrders": "Liczy zamówienia w Twoim sklepie, które pochodzą z wizyt z AI."
         }
       },
       "soon": {
@@ -27660,7 +27667,6 @@
         },
         "items": {
           "google-merchant-center": "Dane produktów i zakupów dla widoczności w AI Shopping.",
-          "shopify": "Synchronizacja katalogu, zamówienia i przychody z AI na produkt.",
           "amazon": "Oferty i zamówienia, bez danych kupujących.",
           "ebay": "Zapasy i zamówienia.",
           "walmart": "Produkty z marketplace i zamówienia.",
