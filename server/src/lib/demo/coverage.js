@@ -53,11 +53,11 @@ export const SKIPPED = {
   prompt_summaries_30d_brands:
     "When each brand's Tracked Prompts 30 days were stored (00630): never for a demo brand, which is smaller than 1,000 prompts and left out of the nightly sweep.",
   fast_rollups_ready:
-    'The brands whose Topics and Perception reads use the summed rollups (00536), listed by the backfill script (src/scripts/backfill-fast-rollups.js), which leaves demo brands out: a demo brand is small, and reads the rollups it always has.',
+    'The brands whose Topics and Perception reads use the summed rollups (00536), listed as a brand is added (00725) and, for older ones, by the backfill script (src/scripts/backfill-fast-rollups.js); both leave demo brands out: a demo brand is small, and reads the rollups it always has.',
   brand_number_counters:
     "Each brand's last action and signal number (00534), kept by the insert trigger as the demo's rows are written: nothing is built for it.",
   mentions_terms_packed_ready:
-    'The brands whose live Perception read sums the packed terms (00540), listed by the backfill script (src/scripts/backfill-perception-packed.js), which walks only brands in fast_rollups_ready: never a demo brand, which reads the rollups it always has.',
+    'The brands whose live Perception read sums the packed terms (00540), listed as a brand is added (00725) and, for older ones, by the backfill script (src/scripts/backfill-perception-packed.js): never a demo brand, which reads the rollups it always has.',
   brand_filter_values:
     "The region and model filter options' counts (00544), kept by the triggers on prompt_results as the demo's answers are written: nothing is built for it, and a write of its own would make its counts wrong.",
   brand_filter_values_backfill:
