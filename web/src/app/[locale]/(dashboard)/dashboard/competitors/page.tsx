@@ -10,25 +10,24 @@ import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state
 import { useUserRole } from '@/hooks/use-user-role';
 import { useBrandShine } from '@/hooks/use-brand-shine';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
-import {
-  getCompetitors,
-  getMergedCompetitors,
-  addCompetitor,
-  deleteCompetitor,
-  getCompetitorTimeline,
-} from '@/lib/actions/competitor';
+import { addCompetitor, deleteCompetitor } from '@/lib/actions/competitor';
 import type { CompetitorTimeline } from '@/lib/competitor-timeline';
 import { CompetitorTimelineCard } from './_timeline-card';
 import type { SuggestedCompetitor } from '@/lib/ai-brand-setup';
 import { SuggestCompetitorsDialog } from '@/components/competitors/suggest-competitors-dialog';
+import type { CompetitorComparisonData } from '@/lib/actions/tracking';
+// Reads go through a route, side by side: as server actions each waited for
+// the one before it, so the page took the sum of them.
 import {
   getCompetitorComparison,
+  getCompetitors,
   getCompetitorSentiment,
+  getCompetitorTimeline,
   getHeadToHeadComparison,
   getHeadToHeadRuns,
   getInsightsSections,
-  type CompetitorComparisonData,
-} from '@/lib/actions/tracking';
+  getMergedCompetitors,
+} from '@/lib/visibility-reads';
 import {
   foldScores,
   type HeadToHeadData,

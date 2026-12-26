@@ -25,11 +25,15 @@ const competitorActions = vi.hoisted(() => ({
   getCompetitorTimeline: vi.fn(async () => ({ weeks: [], events: [] })),
 }));
 vi.mock('@/lib/actions/competitor', () => competitorActions);
-vi.mock('@/lib/actions/tracking', () => {
+// The page's reads, sent through /api/visibility/read.
+vi.mock('@/lib/visibility-reads', () => {
   const getCompetitorComparison = vi.fn<(...args: unknown[]) => Promise<unknown>>(async () => ({
     brands: [],
   }));
   return {
+    getCompetitors: competitorActions.getCompetitors,
+    getMergedCompetitors: competitorActions.getMergedCompetitors,
+    getCompetitorTimeline: competitorActions.getCompetitorTimeline,
     getCompetitorComparison,
     // 24h, the default, is the Overview's read: here the same comparison.
     getInsightsSections: vi.fn(async (brandId: string, opts: unknown) => ({

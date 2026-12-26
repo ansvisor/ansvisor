@@ -15,7 +15,7 @@ import type * as shoppingPage from '@/lib/shopping/page-reads';
 
 /**
  * The Visibility tabs' reads (Overview, Mentions, Citations, Product
- * Visibility, and the run line above them), from the browser, through one route
+ * Visibility, and the run line above them) and the Competitors page's, from the browser, through one route
  * (/api/visibility/read) rather than as server actions.
  *
  * Next runs a page's server actions one at a time: opening a tab sent five
@@ -88,6 +88,13 @@ export const VISIBILITY_READS = [
   'shoppingOpenAiIndex',
   'shoppingCompetitorSummary',
   'shoppingCompetitorProducts',
+  // The Competitors page: the cards, the ranking, and the competitor picked.
+  'mergedCompetitors',
+  'competitorComparison',
+  'competitorSentiment',
+  'headToHead',
+  'headToHeadRuns',
+  'competitorTimeline',
 ] as const;
 export type VisibilityRead = (typeof VISIBILITY_READS)[number];
 
@@ -181,3 +188,15 @@ export const getCompetitorSummary = via<typeof shopping.getCompetitorSummary>(
 export const getCompetitorProducts = via<typeof shopping.getCompetitorProducts>(
   'shoppingCompetitorProducts',
 );
+
+// The Competitors page.
+export const getMergedCompetitors =
+  via<typeof competitor.getMergedCompetitors>('mergedCompetitors');
+export const getCompetitorComparison =
+  via<typeof tracking.getCompetitorComparison>('competitorComparison');
+export const getCompetitorSentiment =
+  via<typeof tracking.getCompetitorSentiment>('competitorSentiment');
+export const getHeadToHeadComparison = via<typeof tracking.getHeadToHeadComparison>('headToHead');
+export const getHeadToHeadRuns = via<typeof tracking.getHeadToHeadRuns>('headToHeadRuns');
+export const getCompetitorTimeline =
+  via<typeof competitor.getCompetitorTimeline>('competitorTimeline');
