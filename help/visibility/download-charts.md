@@ -18,12 +18,13 @@ You can save a dashboard card as a picture to paste into a client deck, a report
 
 The download icon sits at the end of a card's header, next to its tabs. It is on the cards with data on:
 
-- **Visibility › Overview**, **Mentions** and **Citations**
+- **Visibility › Overview**, **Mentions** and **Citations**, on every tab
+- **Lost prompts**, a metric's breakdown and a cited page's own view
 - **Prompts**, with **Topics**, **Query Fan-out** and a prompt's or topic's own page
 - **Competitors**
 - **AI Traffic**, with its revenue cards
 
-A row of figures has one icon above it, for the whole row.
+A row of figures has one icon above it, for the whole row. A row that slides sideways comes out with all its cards.
 
 ## What you can choose
 

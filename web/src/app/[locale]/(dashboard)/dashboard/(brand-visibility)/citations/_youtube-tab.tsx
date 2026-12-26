@@ -195,6 +195,7 @@ function VideoRow({
                     disabled={saving}
                     aria-pressed={video.own === 'marked'}
                     data-youtube-mark={video.videoId}
+                    data-card-image="skip"
                     className="inline-flex items-center gap-0.5 rounded px-1 font-medium text-foreground/80 underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
                   >
                     {saving ? (
@@ -218,7 +219,7 @@ function VideoRow({
         <TableCell className="text-end text-xs tabular-nums">
           {formatNumber(video.answers)}
         </TableCell>
-        <TableCell className="text-end">
+        <TableCell className="text-end" data-card-image="skip">
           <Button
             variant="ghost"
             size="sm"
@@ -592,7 +593,11 @@ export function YoutubeTab({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-md border p-0.5 text-xs">
+          <div
+            className="inline-flex rounded-md border p-0.5 text-xs"
+            role="group"
+            aria-label={tPage('tabYoutube')}
+          >
             {viewButton('videos', t('videos'))}
             {viewButton('pages', t('pages'))}
           </div>
@@ -660,7 +665,9 @@ export function YoutubeTab({
                 <TableHead className="text-xs">{t('columns.platforms')}</TableHead>
                 <TableHead className="text-end text-xs">{t('columns.citations')}</TableHead>
                 <TableHead className="text-end text-xs">{t('columns.answers')}</TableHead>
-                <TableHead className="w-[96px] text-end text-xs">{t('columns.prompts')}</TableHead>
+                <TableHead className="w-[96px] text-end text-xs" data-card-image="skip">
+                  {t('columns.prompts')}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

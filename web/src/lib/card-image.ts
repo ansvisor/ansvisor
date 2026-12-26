@@ -22,6 +22,7 @@ export const CARD_SELECTOR = '[data-card]';
  * only leads somewhere, a help icon). A control that is the card's content
  * (Source classes' tiles) stays with `data-card-image="keep"`, and so do the
  * words of a table's own buttons: a column that sorts, a status to change.
+ * A row that slides sideways goes on more lines with `data-card-image="wrap"`.
  */
 const LEFT_OUT = [
   'button',
@@ -39,6 +40,8 @@ const LEFT_OUT = [
 const UNSEEN = '.sr-only, [hidden]';
 const SKIP = '[data-card-image="skip"]';
 const KEEP = '[data-card-image="keep"]';
+/** A row of cards that slides sideways: each is a share of the row's width, so the row never fits. */
+const WRAP = '[data-card-image="wrap"]';
 
 /** The widest picture: a table past it is cut rather than drawn unreadably small. */
 const MAX_WIDTH = 4000;
@@ -405,6 +408,9 @@ export function composePicture(card: HTMLElement, picture: CardPicture): HTMLEle
   if (!box) copy.querySelector('[data-slot="card-title"]')?.setAttribute('data-card-image', 'skip');
   cutLongTables(copy, picture.rows);
   stripControls(copy);
+  for (const row of Array.from(copy.querySelectorAll<HTMLElement>(WRAP))) {
+    Object.assign(row.style, { flexWrap: 'wrap', overflow: 'visible' });
+  }
   // The picture is the card: no ring, corners or padding of a card inside it.
   Object.assign(copy.style, {
     margin: '0',

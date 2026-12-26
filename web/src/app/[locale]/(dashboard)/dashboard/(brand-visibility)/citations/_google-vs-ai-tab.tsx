@@ -252,7 +252,11 @@ export function GoogleVsAiTab({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex flex-wrap rounded-md border p-0.5 text-xs">
+        <div
+          className="inline-flex flex-wrap rounded-md border p-0.5 text-xs"
+          role="group"
+          aria-label={t('tab')}
+        >
           {VIEWS.map(viewButton)}
         </div>
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -275,7 +279,7 @@ export function GoogleVsAiTab({
         </p>
       </div>
       {data.window && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground" data-card-image="skip">
           {t('window', { from: dayLabel(data.window.dayFrom), to: dayLabel(data.window.dayTo) })}
         </p>
       )}
@@ -299,7 +303,7 @@ export function GoogleVsAiTab({
                   {sortHead('citations', t('columns.ai'), t('columns.aiSub'))}
                 </TableHead>
                 <TableHead className="text-xs">{t('columns.status')}</TableHead>
-                <TableHead className="w-px">
+                <TableHead className="w-px" data-card-image="skip">
                   <span className="sr-only">{t('columns.action')}</span>
                 </TableHead>
               </TableRow>
@@ -368,7 +372,7 @@ export function GoogleVsAiTab({
                   <TableCell>
                     <LabelBadge label={page.label} />
                   </TableCell>
-                  <TableCell className="text-end">
+                  <TableCell className="text-end" data-card-image="skip">
                     {page.label === 'googleOnly' && (
                       <Button
                         variant="outline"

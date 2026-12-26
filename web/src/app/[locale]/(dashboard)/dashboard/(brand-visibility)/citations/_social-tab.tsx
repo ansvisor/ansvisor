@@ -227,16 +227,18 @@ function ShareLegend({
 }
 
 function Segmented<T extends string>({
+  label,
   value,
   options,
   onChange,
 }: {
+  label: string;
   value: T;
   options: Array<{ value: T; label: string }>;
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="inline-flex rounded-md border p-0.5 text-xs">
+    <div className="inline-flex rounded-md border p-0.5 text-xs" role="group" aria-label={label}>
       {options.map((option) => (
         <button
           key={option.value}
@@ -415,7 +417,7 @@ function PostRow({
         <TableCell className="text-end text-xs tabular-nums">
           {formatNumber(post.answers)}
         </TableCell>
-        <TableCell className="text-end">
+        <TableCell className="text-end" data-card-image="skip">
           <Button
             variant="ghost"
             size="sm"
@@ -503,7 +505,9 @@ function PostsTable({
             <TableHead className="text-xs">{t('columns.platforms')}</TableHead>
             <TableHead className="text-end text-xs">{t('columns.citations')}</TableHead>
             <TableHead className="text-end text-xs">{t('columns.answers')}</TableHead>
-            <TableHead className="w-[96px] text-end text-xs">{t('columns.prompts')}</TableHead>
+            <TableHead className="w-[96px] text-end text-xs" data-card-image="skip">
+              {t('columns.prompts')}
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -656,7 +660,7 @@ function CommunitiesTable({
               />
             )}
           </TableCell>
-          <TableCell className="text-end">
+          <TableCell className="text-end" data-card-image="skip">
             {community.posts.length > 0 && (
               <Button
                 variant="ghost"
@@ -739,7 +743,11 @@ function CommunitiesTable({
             <TableHead className="text-end text-xs">{t('columns.answers')}</TableHead>
             <TableHead className="text-xs">{t('columns.trend')}</TableHead>
             <TableHead className="text-xs">{t('columns.share')}</TableHead>
-            <TableHead className="w-[96px]" aria-label={t('columns.threads')} />
+            <TableHead
+              className="w-[96px]"
+              data-card-image="skip"
+              aria-label={t('columns.threads')}
+            />
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -888,6 +896,7 @@ export function SocialTab({
 
   const viewToggle = (
     <Segmented<SocialView>
+      label={tPage('tabSocial')}
       value={state.view}
       onChange={(view) => go({ view })}
       options={[
@@ -948,6 +957,7 @@ export function SocialTab({
                 </SelectContent>
               </Select>
               <Segmented<SocialPostView>
+                label={label(channel)}
                 value={postView}
                 onChange={(value) => go({ postView: value })}
                 options={[
@@ -992,7 +1002,11 @@ export function SocialTab({
                     <InfoTip label={tPage('howItWorks')} text={t('shareMethod')} />
                   </span>
                 </TableHead>
-                <TableHead className="w-[100px]" aria-label={t('columns.open')} />
+                <TableHead
+                  className="w-[100px]"
+                  data-card-image="skip"
+                  aria-label={t('columns.open')}
+                />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -1036,7 +1050,7 @@ export function SocialTab({
                       brandName={brandName}
                     />
                   </TableCell>
-                  <TableCell className="text-end">
+                  <TableCell className="text-end" data-card-image="skip">
                     <Button
                       variant="ghost"
                       size="sm"

@@ -28,6 +28,7 @@ import {
   Globe,
   type LucideIcon,
 } from 'lucide-react';
+import { CardImageRow } from '@/components/card-image';
 import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -290,6 +291,7 @@ function QuotaBar({ used, limit, label }: { used: number; limit: number; label: 
     <div
       role="img"
       aria-label={label}
+      data-card-image="skip"
       className="my-[9px] h-1.5 overflow-hidden rounded-full bg-muted"
     >
       <div
@@ -312,6 +314,8 @@ interface MetricCardProps {
   /** Beside the value, smaller: "of 36 site pages". */
   unit?: React.ReactNode;
   sub?: React.ReactNode;
+  /** The line is about the plan, not the brand: the row's picture, often sent to clients, leaves it out. */
+  subAboutPlan?: boolean;
   spark?: (number | null)[] | null;
   quota?: { used: number; limit: number; label: string } | null;
   /** In place of the sparkline, like Mentions' sentiment split. */
@@ -360,6 +364,7 @@ export function MetricCard({
   unit,
   sub,
   spark,
+  subAboutPlan = false,
   quota,
   footer,
   onClick,
@@ -511,6 +516,7 @@ export function MetricCard({
           24 Dec 2026). */}
       <div
         data-slot="kpi-sub"
+        data-card-image={subAboutPlan ? 'skip' : undefined}
         className="break-words text-xs text-muted-foreground"
         title={typeof sub === 'string' ? sub : undefined}
       >
@@ -528,7 +534,9 @@ export function MetricCard({
           <span data-slot="kpi-answers-text" className="min-w-0 break-words">
             {answers.text}
           </span>
-          <span aria-hidden>·</span>
+          <span aria-hidden data-card-image="skip">
+            ·
+          </span>
           <button
             type="button"
             aria-label={answers.label}
@@ -663,6 +671,7 @@ export function KpiRail({ children }: { children: React.ReactNode }) {
         ref={ref}
         id={railId}
         data-slot="kpi-row-main"
+        data-card-image="wrap"
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {children}
@@ -1123,6 +1132,7 @@ export function KpiRows({
             : null
         }
         sub={trackedSub}
+        subAboutPlan={!stale?.paused}
         quota={
           quota
             ? {
@@ -1285,43 +1295,45 @@ export function KpiRows({
   }
 
   return (
-    <section aria-label={t('sectionLabel')} className="flex flex-col gap-3">
-      {platform && (
-        <div
-          data-slot="kpi-platform-note"
-          className="-mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
-        >
-          <Filter className="h-3 w-3 shrink-0" aria-hidden />
-          <span>
-            <span className="font-medium text-foreground">{t('platformOnly', { platform })}</span>
-            {' · '}
-            {t('platformNote', { platform })}
-          </span>
-          {onAllPlatforms && (
-            <button
-              type="button"
-              data-slot="kpi-all-platforms"
-              onClick={onAllPlatforms}
-              className="rounded-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t('showAllPlatforms')}
-            </button>
-          )}
-        </div>
-      )}
-      <KpiRail>
-        {rail.map((key) => (
-          <div key={key} data-slot="kpi-rail-item" className={KPI_RAIL_ITEM}>
-            {CARDS[key]({
-              // Net sentiment stays last, so it has no pin to move it forward.
-              pin: key === 'netSentiment' ? undefined : pinFor(key, pins.includes(key)),
-              openActions: actionsFor(key),
-              // Its group's tone; only the change pill is green or red.
-              tint: tintOf(key),
-            })}
+    <section aria-label={t('sectionLabel')}>
+      <CardImageRow card="overview-figures" className="flex flex-col gap-3">
+        {platform && (
+          <div
+            data-slot="kpi-platform-note"
+            className="-mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
+          >
+            <Filter className="h-3 w-3 shrink-0" aria-hidden />
+            <span>
+              <span className="font-medium text-foreground">{t('platformOnly', { platform })}</span>
+              {' · '}
+              {t('platformNote', { platform })}
+            </span>
+            {onAllPlatforms && (
+              <button
+                type="button"
+                data-slot="kpi-all-platforms"
+                onClick={onAllPlatforms}
+                className="rounded-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {t('showAllPlatforms')}
+              </button>
+            )}
           </div>
-        ))}
-      </KpiRail>
+        )}
+        <KpiRail>
+          {rail.map((key) => (
+            <div key={key} data-slot="kpi-rail-item" className={KPI_RAIL_ITEM}>
+              {CARDS[key]({
+                // Net sentiment stays last, so it has no pin to move it forward.
+                pin: key === 'netSentiment' ? undefined : pinFor(key, pins.includes(key)),
+                openActions: actionsFor(key),
+                // Its group's tone; only the change pill is green or red.
+                tint: tintOf(key),
+              })}
+            </div>
+          ))}
+        </KpiRail>
+      </CardImageRow>
 
       <FormulaDialog
         open={formula !== null}

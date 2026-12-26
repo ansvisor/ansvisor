@@ -239,7 +239,11 @@ export function DecayTab({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-md border p-0.5 text-xs">
+        <div
+          className="inline-flex rounded-md border p-0.5 text-xs"
+          role="group"
+          aria-label={t('tab')}
+        >
           {ownerButton('all', t('filter.all'))}
           {ownerButton('you', t('filter.you'))}
           {ownerButton('competitor', t('filter.competitor'))}
