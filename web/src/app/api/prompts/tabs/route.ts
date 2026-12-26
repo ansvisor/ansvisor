@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { getSuggestionSourceStates } from '@/lib/actions/integrations';
+import { getLatestKeywordImport } from '@/lib/actions/keyword-imports';
 import { getPromptSuggestions, getSuggestionSourceCounts } from '@/lib/actions/prompt-suggestions';
 import { getTopicsOverview } from '@/lib/actions/topic';
 import { getTopicMap } from '@/lib/actions/topic-map';
@@ -37,6 +38,7 @@ const READS: Record<PromptTabRead, (brandId: string, window?: Window) => Promise
   promptSuggestions: (brandId) => getPromptSuggestions(brandId),
   suggestionSources: (brandId) => getSuggestionSourceStates(brandId),
   suggestionSourceCounts: (brandId) => getSuggestionSourceCounts(brandId),
+  latestKeywordImport: (brandId) => getLatestKeywordImport(brandId),
   topicSuggestions: (brandId) => getTopicSuggestions(brandId),
   topicsOverview: (brandId, window) => getTopicsOverview(brandId, window),
   // Never without a period: the body is refused below.
