@@ -181,6 +181,7 @@ async function choose(select: HTMLSelectElement, value: string) {
 }
 
 beforeEach(() => {
+  localStorage.clear();
   role.canManage = true;
   demo.on = false;
   gate.isLocked = false;
@@ -381,6 +382,22 @@ describe('SlackCard', () => {
     expect(popup.close).toHaveBeenCalled();
     expect(toast.success).toHaveBeenCalledWith('Slack connected. Now pick a channel.');
     expect(badges()).toEqual(['Pick a channel']);
+  });
+
+  it('finishes an install left unfinished when the card opens again', async () => {
+    localStorage.setItem(
+      'aeo:slack-sign-in:b1',
+      JSON.stringify({ accountId: 'acct-new', at: Date.now() }),
+    );
+    client.readSlack
+      .mockResolvedValueOnce({ ok: true, ...NOT_CONNECTED })
+      .mockResolvedValue({ ok: true, ...card({ channel: null }) });
+    client.activateSlack.mockResolvedValue({ ok: true, status: 'connected' });
+    await render();
+    expect(client.activateSlack).toHaveBeenCalledWith('b1', 'acct-new');
+    expect(toast.success).toHaveBeenCalledWith('Slack connected. Now pick a channel.');
+    expect(badges()).toEqual(['Pick a channel']);
+    expect(localStorage.getItem('aeo:slack-sign-in:b1')).toBeNull();
   });
 
   it('uses the workspace another brand uses, named with its brands', async () => {

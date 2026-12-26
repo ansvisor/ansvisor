@@ -105,7 +105,7 @@ describe('useIntegrationConnect', () => {
     expect(popup.close).toHaveBeenCalled();
   });
 
-  it('reports the final status when the user closes the popup', async () => {
+  it('reports the status when the popup reads as closed, and goes on checking', async () => {
     actions.readIntegrationStatus.mockResolvedValue({ ok: true, value: 'not_connected' });
     let done!: Promise<void>;
     act(() => {
@@ -113,8 +113,12 @@ describe('useIntegrationConnect', () => {
     });
     popup.closed = true;
     await act(async () => void (await vi.advanceTimersByTimeAsync(3000)));
-    await done;
     expect(onStatus).toHaveBeenCalledWith('not_connected');
+    // It was open after all: a page sent with Cross-Origin-Opener-Policy.
+    actions.readIntegrationStatus.mockResolvedValue({ ok: true, value: 'connected' });
+    await act(async () => void (await vi.advanceTimersByTimeAsync(3000)));
+    await done;
+    expect(onStatus).toHaveBeenLastCalledWith('connected');
   });
 
   it('stops polling once its caller is gone', async () => {

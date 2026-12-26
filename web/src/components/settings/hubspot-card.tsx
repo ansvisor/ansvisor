@@ -139,7 +139,11 @@ export function HubspotCard() {
     [openUpgrade, t, tActions],
   );
 
-  /** Checks the sign-in until HubSpot is set up for the brand, or the window closes. */
+  /**
+   * Checks the sign-in until HubSpot is set up for the brand. A window that
+   * reads as closed may be open (a page sent with Cross-Origin-Opener-Policy),
+   * so the button is given back and the checks go on.
+   */
   const finishSignIn = useCallback(
     async (
       brandId: string,
@@ -148,12 +152,14 @@ export function HubspotCard() {
       { gen, popup, tries }: { gen: number; popup?: Window; tries?: number },
     ) => {
       const deadline = Date.now() + CONNECT_DEADLINE_MS;
+      let closed = false;
       for (let n = 0; Date.now() < deadline && pollGen.current === gen; n++) {
         if (tries !== undefined && n >= tries) break;
         await wait(CONNECT_POLL_MS);
         if (pollGen.current !== gen) return;
         const done = await activateHubspot(brandId, { accountId, consent });
         if (done.ok && done.status === 'connected') {
+          takePending(brandId);
           CONNECT.completed();
           popup?.close();
           toast.success(t('connectedToast'));
@@ -161,16 +167,20 @@ export function HubspotCard() {
           return;
         }
         if (!done.ok && done.code !== 'failed' && done.code !== 'busy') {
+          takePending(brandId);
           CONNECT.failed(done.code);
           popup?.close();
           fail(done.code);
           return;
         }
-        if (popup?.closed) break;
+        if (popup?.closed && !closed) {
+          closed = true;
+          setBusy(null);
+        }
       }
       if (pollGen.current !== gen) return;
       CONNECT.failed('unfinished');
-      toast.error(t('connectUnfinished'));
+      if (!closed) toast.error(t('connectUnfinished'));
     },
     [fail, reload, t],
   );
@@ -230,9 +240,10 @@ export function HubspotCard() {
         return fail(started.code);
       }
       setDialog(null);
+      // Finished on return too: the window was blocked, or it took longer than the checks.
+      rememberPending({ brandId, accountId: started.accountId, consent, at: Date.now() });
       const popup = window.open(started.redirectUrl, 'hubspot-oauth', 'width=560,height=720');
       if (!popup) {
-        rememberPending({ brandId, accountId: started.accountId, consent, at: Date.now() });
         window.location.href = started.redirectUrl;
         return;
       }

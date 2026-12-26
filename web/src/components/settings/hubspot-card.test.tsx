@@ -557,7 +557,7 @@ describe('HubspotCard', () => {
     ]);
   });
 
-  it('fails a sign-in the window was closed on, unfinished', async () => {
+  it('gives the button back when the window reads as closed, and goes on checking', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const popup = { closed: false, close: vi.fn() };
     vi.stubGlobal(
@@ -574,11 +574,18 @@ describe('HubspotCard', () => {
     await click(button('Connect HubSpot'));
     await click(checkbox('Mark contacts who came from an AI answer'));
     await click(button('Continue to HubSpot'));
+    // HubSpot's page may read as closed while it is open.
     popup.closed = true;
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3000);
     });
-    expect(toast.error).toHaveBeenCalledWith(messages.settings.hubspot.connectUnfinished);
+    expect(button('Connect HubSpot')!.disabled).toBe(false);
+    expect(client.activateHubspot).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(121_000);
+    });
+    expect(client.activateHubspot.mock.calls.length).toBeGreaterThan(30);
+    expect(toast.error).not.toHaveBeenCalled();
     expect(flows()).toEqual([
       ['flow_started', { flow: 'cms_connect', target: 'hubspot' }],
       ['flow_failed', { flow: 'cms_connect', target: 'hubspot', error_code: 'unfinished' }],
