@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import type { DashboardWidget } from '@/lib/dashboards/schema';
 import type { GridEditing } from './dashboard-grid';
+import type { ReadState } from './use-dashboard-reads';
 
 /**
  * Dragging a widget over the others draws their frames, never their cards:
@@ -110,4 +111,53 @@ it('draws no card again while a widget is dragged across the others', async () =
 
   expect(editing.onDrop).toHaveBeenCalledWith('w0', 'w4');
   expect(drawn).toBe(12);
+});
+
+// Every widget turned into a placeholder of another height on a new range,
+// and the page jumped (production, 26 Dec 2026: a shift of 0.33).
+it('keeps the last figures in place, dimmed, while a new range is read', async () => {
+  const show = (states: Record<string, ReadState>, range: '30d' | '7d', brandId = 'b1') =>
+    act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <DashboardGrid
+            brandId={brandId}
+            dashboardName="Weekly"
+            widgets={widgets.slice(0, 1)}
+            bar={{ range }}
+            reads={states}
+            onRetry={onRetry}
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+  const body = () => container.querySelector('[data-slot="widget-body"]')!;
+  const csv = () => container.querySelector<HTMLButtonElement>('[data-action="dashboards.csv"]');
+  const loading = () => container.querySelector('[data-slot="widget-loading"]');
+
+  // The first read: nothing to keep.
+  await show({ w0: { status: 'loading' } }, '30d');
+  expect(loading()).not.toBeNull();
+  await show({ w0: { status: 'ok', data } }, '30d');
+  expect(body().getAttribute('aria-busy')).toBeNull();
+  const before = drawn;
+
+  await show({ w0: { status: 'loading' } }, '7d');
+  expect(loading()).toBeNull();
+  expect(body().querySelector('[data-slot="card"]')).not.toBeNull();
+  expect(body().getAttribute('aria-busy')).toBe('true');
+  expect(csv()!.disabled).toBe(true);
+  // The card itself isn't drawn again to wait.
+  expect(drawn).toBe(before);
+
+  await show({ w0: { status: 'ok', data: { ...data } } }, '7d');
+  expect(body().getAttribute('aria-busy')).toBeNull();
+  expect(csv()!.disabled).toBe(false);
+  expect(drawn).toBeGreaterThan(before);
+
+  // A failed read says so, and another brand's figures are never shown.
+  await show({ w0: { status: 'error' } }, '7d');
+  expect(container.querySelector('[data-slot="widget-error"]')).not.toBeNull();
+  await show({ w0: { status: 'loading' } }, '7d', 'b2');
+  expect(loading()).not.toBeNull();
 });
