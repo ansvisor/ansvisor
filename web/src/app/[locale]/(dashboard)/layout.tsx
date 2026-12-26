@@ -145,6 +145,15 @@ async function lapsedPlan(
   });
 }
 
+/**
+ * Whether Chat runs on the workspace's own key and, only then, whether that
+ * key is failing (AGENT-OWN-KEY §5.2 item 5). Unread, it doesn't.
+ */
+async function readOwnKey(organizationId: string) {
+  const onOwnKey = await chatRunsOnOwnKey(organizationId).catch(() => false);
+  return { onOwnKey, keyFailure: onOwnKey ? await failingKeyFor(organizationId) : null };
+}
+
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
   const {
@@ -228,9 +237,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
     roleHidden,
     chatPrefsRead,
     chatSettingsRead,
-    chatOnOwnKey,
+    { onOwnKey: chatOnOwnKey, keyFailure: chatKeyFailure },
     tourRead,
     openInRead,
+    chatSkills,
   ] = await Promise.all([
     supabase
       .from('organizations')
@@ -263,12 +273,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
           .eq('organization_id', profile.organization_id)
           .maybeSingle()
       : Promise.resolve({ data: null, error: null }),
-    chatOn ? chatRunsOnOwnKey(profile.organization_id).catch(() => false) : false,
+    chatOn ? readOwnKey(profile.organization_id) : { onOwnKey: false, keyFailure: null },
     // Where the person's product tour stands (00486), read on its own: a
     // database without those columns yet keeps the panel's choices above.
     chatOn ? readTourPrefs(supabase, user.id) : Promise.resolve(null),
     // Open Ansvisor in's last mode (00572), read on its own for the same reason.
     chatOn ? readOpenInPrefs(supabase, user.id) : Promise.resolve(null),
+    // The composer's / menu; a failed read gives the built-in skills.
+    skillMenuFor(profile.organization_id, user.id),
   ]);
   // Onboarding not finished opens the dashboard only while its admin has put
   // setup off with a plan active, or read-only once the plan lapsed after a
@@ -414,9 +426,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     ...composerModes,
     usageNoticeSeen: chatPrefs?.usage_notice_period ?? null,
     onOwnKey: chatOnOwnKey,
-    // Read only where Chat runs on the own key (AGENT-OWN-KEY §5.2 item 5).
-    keyFailure: chatOnOwnKey ? await failingKeyFor(profile.organization_id) : null,
-    skills: await skillMenuFor(profile.organization_id, user.id),
+    keyFailure: chatKeyFailure,
+    skills: chatSkills,
     // Where a page Chat writes opens (W4-11), as Chat's pages read it.
     pageOpen: pageOpenOf(chatPrefs?.page_open),
   };
