@@ -21,7 +21,7 @@ describe('cleanRequestNote', () => {
 
 describe('the request schemas', () => {
   it('takes only a Coming soon key', () => {
-    expect(soonKeySchema.safeParse('shopify').success).toBe(true);
+    expect(soonKeySchema.safeParse('amazon').success).toBe(true);
     expect(soonKeySchema.safeParse('other').success).toBe(false);
     expect(soonKeySchema.safeParse('webflow').success).toBe(false);
   });
