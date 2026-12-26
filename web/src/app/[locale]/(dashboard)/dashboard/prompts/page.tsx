@@ -1604,12 +1604,6 @@ export default function PromptsPage() {
     return 'all';
   })();
   const [tab, setTab] = useState<TabId>(initialTab);
-  // Opened on Topics, the page holds back what only the other tabs show (the
-  // table, its locations, the volume run's status) until the topics are in or
-  // another tab is opened: server actions queue one behind another, and the
-  // table's read would otherwise make the topics wait. Once wanted, it stays.
-  const [promptDataWanted, setPromptDataWanted] = useState(initialTab !== 'topics');
-
   // The Prompts tab holds two views of the same roster: what is tracked, and
   // what could be. A sub-tab rather than a fourth top-level tab, because the
   // date range, the Add prompt action and the export all belong to both.
@@ -1624,6 +1618,13 @@ export default function PromptsPage() {
     return 'tracked';
   })();
   const [view, setView] = useState<PromptsView>(initialView);
+  // Opened on Topics or Suggestions, the page holds back what only the other
+  // views show (the table, its volumes, Lost and Won, the locations) until
+  // that list is in or another view is opened: a big brand's whole roster
+  // would otherwise be read beside it. Once wanted, it stays.
+  const [promptDataWanted, setPromptDataWanted] = useState(
+    initialTab !== 'topics' && !(initialTab === 'all' && initialView === 'suggestions'),
+  );
   // What Chat's side panel sees of the Tracked table, which keeps its own sort and search.
   const [tableView, setTableView] = useState<ChatPageView | null>(null);
   // And the Topics table's (step 9).
@@ -1755,7 +1756,9 @@ export default function PromptsPage() {
       setRangePreset(nextRange);
       setView(nextView);
       setTab(nextTab);
-      if (nextTab !== 'topics') setPromptDataWanted(true);
+      if (nextTab !== 'topics' && !(nextTab === 'all' && nextView === 'suggestions')) {
+        setPromptDataWanted(true);
+      }
     },
     [tab, rangePreset, customFrom, customTo, regionFilter, writeUrl],
   );
@@ -2696,6 +2699,7 @@ export default function PromptsPage() {
                   brandId={activeBrandId}
                   onAccepted={reloadAfterChange}
                   onAddTopic={addTopicInPlace}
+                  onLoaded={() => setPromptDataWanted(true)}
                   onCountChange={(count) => listCounts.report('suggestions', count)}
                   exportRef={suggestionsExport}
                   limitActions={

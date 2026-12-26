@@ -205,6 +205,8 @@ interface Props {
    * where there is nowhere to go (self-hosted).
    */
   upgradeAction?: (label: string) => React.ReactNode;
+  /** Called once the list's read is over, failed or not. */
+  onLoaded?: () => void;
   /** The open suggestions, counted once read and after each change: the count beside the page's Suggestions tab. */
   onCountChange?: (count: number) => void;
   /** Set to read the list's export (Export CSV), with its filters, while the list is open. */
@@ -280,6 +282,7 @@ export function SuggestionsCard({
   sourceStates,
   limitActions,
   upgradeAction,
+  onLoaded,
   onCountChange,
   exportRef,
 }: Props) {
@@ -444,6 +447,11 @@ export function SuggestionsCard({
   // A failed generation in plain words, with the one thing to do (or the upgrade dialog).
   const failureToast = useFailureToast();
 
+  const onLoadedRef = useRef(onLoaded);
+  useEffect(() => {
+    onLoadedRef.current = onLoaded;
+  }, [onLoaded]);
+
   // `quiet`: the list kept from the last visit is up; it is replaced without a
   // spinner, and a failed read leaves it up.
   const load = useCallback(
@@ -464,6 +472,7 @@ export function SuggestionsCard({
         setError(read);
       }
       if (!quiet) setLoading(false);
+      onLoadedRef.current?.();
     },
     [brandId],
   );

@@ -34,6 +34,7 @@ export function SuggestionsTab({
   onAddTopic,
   limitActions,
   upgradeAction,
+  onLoaded,
   onCountChange,
   exportRef,
 }: {
@@ -44,6 +45,8 @@ export function SuggestionsTab({
   limitActions?: React.ReactNode;
   /** The locked preview's Upgrade at the plan's prompt limit (#3810), given its label. */
   upgradeAction?: (label: string) => React.ReactNode;
+  /** Called once the list's read is over, failed or not: the page then reads the table. */
+  onLoaded?: () => void;
   /** The open suggestions, counted: the count beside the page's Suggestions tab. */
   onCountChange?: (count: number) => void;
   /** Set to read the list's export (Export CSV), with its filters, while the list is open. */
@@ -111,6 +114,7 @@ export function SuggestionsTab({
         limitActions={limitActions}
         upgradeAction={upgradeAction}
         exportRef={exportRef}
+        onLoaded={onLoaded}
         onCountChange={onCountChange}
       />
     </>

@@ -57,6 +57,8 @@ const {
   topUpPromptSuggestions,
 } = await import('./prompt-suggestions');
 
+const { readLockedPreviewState } = await import('@/lib/prompts/locked-preview-read');
+
 const answer = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
 
 /** The hidden rows' words, none of which may reach the page. */
@@ -82,6 +84,18 @@ describe('suggestions at the plan limit', () => {
     expect(read.ok && read.suggestions.map((s) => s.suggestedText)).toEqual(
       rows.map((r) => r.suggested_text),
     );
+  });
+
+  it("reads the plan's room beside the list, not after it", async () => {
+    vi.mocked(readLockedPreviewState).mockClear();
+    let arrive!: (res: Response) => void;
+    fetchMock.mockReturnValue(new Promise((r) => (arrive = r)));
+    const read = getPromptSuggestions('b1');
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(readLockedPreviewState).toHaveBeenCalledTimes(1);
+    arrive(answer({ suggestions: rows, stale: false, everGenerated: true }));
+    expect((await read).ok).toBe(true);
+    expect(readLockedPreviewState).toHaveBeenCalledTimes(1);
   });
 
   it('locks every row past the first 3 in the list read', async () => {

@@ -169,8 +169,12 @@ vi.mock('./_fanout-tab', () => ({
     <div data-testid="fanout-tab">{dateRange}</div>
   ),
 }));
+const suggestionsTab = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }));
 vi.mock('./_suggestions-tab', () => ({
-  SuggestionsTab: () => <div data-testid="suggestions-tab" />,
+  SuggestionsTab: (props: Record<string, unknown>) => {
+    suggestionsTab.props.push(props);
+    return <div data-testid="suggestions-tab" />;
+  },
 }));
 // A download's name, without reading the workspace's white-label kit.
 vi.mock('@/lib/white-label/export-name', () => ({
@@ -1878,6 +1882,25 @@ describe('the tabs, in one row', () => {
     await render(false);
     expect(current()?.textContent).toBe('Suggestions');
     expect(container.querySelector('[data-testid="suggestions-tab"]')).not.toBeNull();
+  });
+
+  it('reads the table only once the suggestions are in, or when another tab opens', async () => {
+    const reads = () => pageReads.readPromptsPageData.mock.calls.length;
+    nav.pathname = '/dashboard/prompts/suggestions';
+    let before = reads();
+    await render(false);
+    expect(reads()).toBe(before);
+    const { onLoaded } = suggestionsTab.props.at(-1) as { onLoaded: () => void };
+    await act(async () => onLoaded());
+    expect(reads()).toBe(before + 1);
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    before = reads();
+    await render(false);
+    expect(reads()).toBe(before);
+    await act(async () => links()[0].click());
+    expect(reads()).toBe(before + 1);
   });
 
   it('keeps the date range on Topics and Fan-outs, and leaves it off Suggestions', async () => {
