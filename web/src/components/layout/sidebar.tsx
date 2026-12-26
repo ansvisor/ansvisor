@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { usePathname, useRouter, Link } from '@/i18n/navigation';
@@ -29,6 +29,7 @@ import { BrandVisibilityTabLink } from '@/components/brand-visibility/tabs';
 import { carriedParams, PROMPTS_BASE } from '@/lib/prompts-routes';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useAdsEarlyAccess, useAdsOnMenu } from '@/components/providers/ads-provider';
+import { sidebarCookie } from '@/lib/sidebar-cookie';
 import { useSidebarStore } from '@/stores/use-sidebar-store';
 import { useChatRailStore } from '@/stores/use-chat-rail-store';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -161,7 +162,14 @@ function handleNavKeys(e: React.KeyboardEvent<HTMLElement>) {
   next.focus();
 }
 
-export function Sidebar() {
+const noSubscription = () => () => {};
+
+export function Sidebar({
+  initialCollapsed = true,
+}: {
+  /** The pinned state the browser keeps, as its cookie told the server (sidebar-cookie). */
+  initialCollapsed?: boolean;
+}) {
   const pathname = usePathname();
   // The menu's pages are read ahead only when the pointer or the keyboard
   // reaches a link, never all at once as they come into view: each read
@@ -174,7 +182,20 @@ export function Sidebar() {
     onFocus: () => router.prefetch(href),
   });
   const searchParams = useSearchParams();
-  const { isCollapsed: pinnedClosed, toggleCollapse } = useSidebarStore();
+  const { isCollapsed: storedClosed, toggleCollapse } = useSidebarStore();
+  // The server doesn't have the store: its draw, and the browser's first one
+  // over it, take the cookie's word, so the page doesn't move aside after.
+  const inBrowser = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+  const pinnedClosed = inBrowser ? storedClosed : initialCollapsed;
+  useEffect(() => {
+    document.cookie = sidebarCookie(storedClosed, {
+      secure: window.location.protocol === 'https:',
+    });
+  }, [storedClosed]);
   // On Chat's screens (the new Chat on) the sidebar is the rail unless the
   // person expanded it with the logo, a choice kept on them for every device
   // (CHAT-01 item 4f); elsewhere it keeps its own pinned state.

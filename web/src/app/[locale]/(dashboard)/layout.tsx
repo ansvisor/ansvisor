@@ -76,6 +76,7 @@ import { KeepCurrentTheme } from '@/components/theme/keep-current-theme';
 import { Ga4Events } from '@/components/analytics/ga4-events';
 import { ga4MeasurementId } from '@/lib/ga4/config';
 import { sendSignupEventOnce, signupAttributionFrom } from '@/lib/signup-event';
+import { isSidebarCollapsedValue, SIDEBAR_COOKIE } from '@/lib/sidebar-cookie';
 import { mustUseSso } from '@/lib/sso-enforce';
 import { IdleSignOut } from '@/components/auth/idle-sign-out';
 import { isIdleTimeoutMinutes } from '@/lib/idle-sign-out';
@@ -145,6 +146,15 @@ async function lapsedPlan(
   });
 }
 
+/**
+ * Whether Chat runs on the workspace's own key and, only then, whether that
+ * key is failing (AGENT-OWN-KEY §5.2 item 5). Unread, it doesn't.
+ */
+async function readOwnKey(organizationId: string) {
+  const onOwnKey = await chatRunsOnOwnKey(organizationId).catch(() => false);
+  return { onOwnKey, keyFailure: onOwnKey ? await failingKeyFor(organizationId) : null };
+}
+
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
   const {
@@ -168,6 +178,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // here. In the background, and before onboarding's redirect, where a new
   // account goes.
   if (profile) sendSignupEventOnce(user, signupAttributionFrom(await cookies()));
+
+  // The menu's width on the first draw: the person's own, never moved after.
+  const sidebarCollapsed = isSidebarCollapsedValue((await cookies()).get(SIDEBAR_COOKIE)?.value);
 
   // Setup after purchase put off by its admin ("Manage your plan" on the
   // setup screens, for half an hour): checked against the plan and the role
@@ -228,9 +241,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
     roleHidden,
     chatPrefsRead,
     chatSettingsRead,
-    chatOnOwnKey,
+    { onOwnKey: chatOnOwnKey, keyFailure: chatKeyFailure },
     tourRead,
     openInRead,
+    chatSkills,
   ] = await Promise.all([
     supabase
       .from('organizations')
@@ -263,12 +277,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
           .eq('organization_id', profile.organization_id)
           .maybeSingle()
       : Promise.resolve({ data: null, error: null }),
-    chatOn ? chatRunsOnOwnKey(profile.organization_id).catch(() => false) : false,
+    chatOn ? readOwnKey(profile.organization_id) : { onOwnKey: false, keyFailure: null },
     // Where the person's product tour stands (00486), read on its own: a
     // database without those columns yet keeps the panel's choices above.
     chatOn ? readTourPrefs(supabase, user.id) : Promise.resolve(null),
     // Open Ansvisor in's last mode (00572), read on its own for the same reason.
     chatOn ? readOpenInPrefs(supabase, user.id) : Promise.resolve(null),
+    // The composer's / menu; a failed read gives the built-in skills.
+    skillMenuFor(profile.organization_id, user.id),
   ]);
   // Onboarding not finished opens the dashboard only while its admin has put
   // setup off with a plan active, or read-only once the plan lapsed after a
@@ -414,9 +430,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     ...composerModes,
     usageNoticeSeen: chatPrefs?.usage_notice_period ?? null,
     onOwnKey: chatOnOwnKey,
-    // Read only where Chat runs on the own key (AGENT-OWN-KEY §5.2 item 5).
-    keyFailure: chatOnOwnKey ? await failingKeyFor(profile.organization_id) : null,
-    skills: await skillMenuFor(profile.organization_id, user.id),
+    keyFailure: chatKeyFailure,
+    skills: chatSkills,
     // Where a page Chat writes opens (W4-11), as Chat's pages read it.
     pageOpen: pageOpenOf(chatPrefs?.page_open),
   };
@@ -537,7 +552,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                     >
                                       {/* Ansvisor staff: the account menu links the staff pages. */}
                                       <StaffProvider staff={staff}>
-                                        <Sidebar />
+                                        <Sidebar initialCollapsed={sidebarCollapsed} />
                                       </StaffProvider>
                                     </ExtensionsProvider>
                                   </SidebarErrorBoundary>

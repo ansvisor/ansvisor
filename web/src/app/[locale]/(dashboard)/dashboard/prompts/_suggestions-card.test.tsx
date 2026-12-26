@@ -55,6 +55,18 @@ const lastStage = vi.hoisted(() => {
 });
 vi.mock('@/lib/prompts/last-suggestion-stage', () => lastStage);
 
+// How often a row was drawn: each draws its text once.
+const rowsDrawn = vi.hoisted(() => ({ count: 0 }));
+vi.mock('./_suggestion-text', async (original) => {
+  const { SuggestionText } = await original<typeof import('./_suggestion-text')>();
+  return {
+    SuggestionText: (props: Parameters<typeof SuggestionText>[0]) => {
+      rowsDrawn.count += 1;
+      return <SuggestionText {...props} />;
+    },
+  };
+});
+
 // The Business Hub dialog's quota line.
 const quota = vi.hoisted(() => ({ getLocationQuota: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => quota);
@@ -2196,5 +2208,21 @@ describe('SuggestionsCard — locked preview at the plan limit (#3810)', () => {
     );
     expect(container.querySelector('[data-slot="locked-preview"]')).toBeNull();
     expect(addAllButton()).toBeDefined();
+  });
+});
+
+describe('a long list', () => {
+  it('draws no row again for a letter typed in the search that keeps it', async () => {
+    await render(200);
+    expect(container.querySelectorAll('ul > li')).toHaveLength(200);
+    const field = openSearch(container);
+    rowsDrawn.count = 0;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, 'p');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(field.value).toBe('p');
+    expect(container.querySelectorAll('ul > li')).toHaveLength(200);
+    expect(rowsDrawn.count).toBe(0);
   });
 });
