@@ -228,3 +228,26 @@ describe('ChatGPT fan-out suggestions in the list and the export', () => {
     expect(row.demand).toBe('');
   });
 });
+
+describe('a suggestion from a visibility gap', () => {
+  const gap = suggestion('gap', {
+    source: 'gap',
+    estVolume: 900,
+    sourceData: {
+      promptId: 'p1',
+      gapPrompt: 'Best running shoes',
+      answers: 6,
+      brandAnswers: 0,
+      rivalAnswers: 5,
+      rivals: ['Rival One'],
+      rising: null,
+    },
+  });
+
+  it('has a filter of its own and no demand, its figure being a guess', () => {
+    expect(matchesSuggestionFilters(gap, { ...ALL, source: 'gap' })).toBe(true);
+    expect(matchesSuggestionFilters(gap, { ...ALL, source: 'agents' })).toBe(false);
+    const [row] = suggestionExportRows([gap], ALL, { sourceLabel: (k) => k });
+    expect(row).toMatchObject({ source: 'gap', demand: '' });
+  });
+});

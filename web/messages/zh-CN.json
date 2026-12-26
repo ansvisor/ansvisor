@@ -20586,8 +20586,6 @@
         "filter": "关键词导入",
         "badge": "关键词导入",
         "tooltip": "为你的关键词组“{group}”撰写：{keywords}。涵盖文件中的 {count, plural, other {# 个关键词}}。",
-        "menuItem": "你自己的关键词…",
-        "menuHint": "粘贴或上传",
         "emptyButton": "使用我的关键词",
         "stageAuto": "自动",
         "stagePick": "选择阶段",
@@ -20691,8 +20689,6 @@
         "edited": "已编辑"
       },
       "byTopic": {
-        "menuItem": "按主题…",
-        "menuHint": "选择主题",
         "buttonTitle": "选择主题并为每个主题获取 5、10 或 25 个 Prompt",
         "emptyButton": "按主题生成",
         "title": "按主题生成 Prompt",
@@ -20799,16 +20795,46 @@
         "waiting": "{names} 已关联，首次同步正在进行。同步完成后即可获得其建议，通常在几分钟内。"
       },
       "refreshed": "建议已刷新",
+      "start": {
+        "label": "起点",
+        "data": "数据",
+        "topics": "主题",
+        "pages": "页面",
+        "products": "产品",
+        "keywords": "关键词",
+        "hint": {
+          "data": "选择来源",
+          "topics": "选择主题",
+          "pages": "选择您的网址",
+          "products": "从目录中选择",
+          "keywords": "粘贴或上传"
+        },
+        "picked": "已选 {count} 项"
+      },
+      "dataSet": {
+        "badge": "提示词数据集",
+        "filter": "提示词数据集",
+        "searches": "每月 {searches} 次 Google 搜索",
+        "tipTitle": "此提示词背后的 Google 搜索",
+        "tipNote": "全球每月 Google 搜索量。AI 引擎不公开其搜索量。"
+      },
+      "gap": {
+        "badge": "差距",
+        "filter": "差距",
+        "score": "竞争对手 {rivals}/{answers} · 您 {you}/{answers}",
+        "tooltip": "在“{prompt}”上，过去 14 天的 {answers} 条 AI 回答中，{rivalAnswers} 条提到竞争对手（{rivals}），{you} 条提到您。此建议换一种方式询问相近的需求。",
+        "rising": "上升中",
+        "risingTip": "在 Google Trends 上升中：过去 12 个月“{keyword}”的热度上升了 {change}%。",
+        "risingTipNew": "在 Google Trends 上升中：过去 12 个月人们开始搜索“{keyword}”。"
+      },
       "from": {
+        "gap": "差距",
+        "gapAbout": "过去 14 天的 AI 回答中反复提到竞争对手、却很少提到您的提示词。建议会询问相近的需求，绝不重复同一提示词。",
         "label": "来源",
         "all": "所有来源",
         "allHint": "AI 回答、竞争对手、Search Console、GA 和目录",
         "catalog": "仅目录",
         "catalogHint": "来自您的类别和产品",
-        "picked": "已选项目…",
-        "pickedCount": "已选项目（{count}）",
-        "pickedHint": "选择类别或产品",
-        "pickedHintPages": "选择您网站的页面",
         "noCatalog": "您的目录中还没有可用于生成建议的内容。",
         "aboutLabel": "关于来源",
         "dataHint": "Search Console、Google Analytics、ChatGPT fan-out 或 ChatGPT 追问：仅来自该来源的列表。",
@@ -20818,6 +20844,12 @@
         "fanout": "ChatGPT fan-out",
         "follow_up": "ChatGPT 追问",
         "new": "新",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "根据人们在 Google 上的搜索为您的行业编写的提示词。只会加入适合您品牌的内容。",
+        "dataSetsCount": "{count, plural, other {# 条提示词}}",
+        "industry": "行业",
+        "pickIndustry": "选择行业",
+        "soon": "即将推出",
         "notConnected": "未连接",
         "noneYet": "暂无",
         "whyNotConnected": {
@@ -20825,12 +20857,14 @@
           "ga": "在 设置 › 集成 中连接 Google Analytics 并映射一个媒体资源，即可从您的页面获得建议。"
         },
         "whyNone": {
+          "gap": "没有剩余的差距：AI 回答已足够多地提到您，或相关建议已在过去 30 天内写出。",
           "gsc": "所有 Search Console 查询都已被您的 Prompt 或待处理建议覆盖。",
           "ga": "暂时没有剩余的、带收入、转化或 AI 访问的页面可用于建议。",
           "fanout": "过去 30 天 ChatGPT 为您的 Prompt 进行的搜索已无剩余：其余的已跟踪、待处理或已忽略。",
           "follow_up": "过去 30 天 ChatGPT 在您至少两条回答后建议的问题已无剩余。"
         },
         "counts": {
+          "gap": "{count} 个待弥补",
           "gsc": "{count} 次新搜索",
           "ga": "{count} 个页面",
           "fanout": "{count} 次搜索",
@@ -29867,6 +29901,7 @@
     "description": "查找账户，查看其方案、近期用量和我们的成本，并将其关联到 Stripe 中的订阅。",
     "sentimentLink": "情感",
     "trackingHealthLink": "跟踪健康状况",
+    "promptDataSetsLink": "提示词数据集",
     "searchLabel": "搜索账户",
     "searchPlaceholder": "账户名称、电子邮件、账户 ID 或 Stripe 客户（cus_…）",
     "search": "搜索",
@@ -30440,6 +30475,62 @@
         "late_run": "某品牌的运行在开始 {hours} 小时后仍未完成",
         "backlog": "超过 {count} 个任务等待了一小时以上",
         "disk": "数据库占用超过磁盘的 {percent}%"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "账户",
+    "title": "提示词数据集",
+    "description": "将某个行业的关键词列表变成一组提示词，并附上每条背后的 Google 搜索量。发布后客户才能看到。",
+    "new": {
+      "title": "新数据集",
+      "industry": "行业",
+      "language": "语言",
+      "file": "关键词文件",
+      "start": "生成",
+      "hint": "Excel、CSV 或文本，每行一个关键词，最多 {max, number} 个。",
+      "read": "{count, plural, other {已读取 # 个关键词}}",
+      "writing": "正在生成数据集，需要几分钟。"
+    },
+    "refused": {
+      "invalid": "此文件中没有可用的关键词。",
+      "running": "正在生成另一个数据集，请在完成后重试。",
+      "unavailable": "服务器没有响应，请重试。"
+    },
+    "empty": "还没有数据集。",
+    "columns": {
+      "industry": "行业",
+      "language": "语言",
+      "status": "状态",
+      "keywords": "关键词",
+      "withVolume": "有搜索量",
+      "prompts": "提示词",
+      "created": "创建时间",
+      "prompt": "提示词",
+      "stage": "阶段",
+      "topic": "主题",
+      "searches": "Google 搜索量/月"
+    },
+    "status": {
+      "writing": "生成中",
+      "draft": "草稿",
+      "published": "已发布",
+      "failed": "失败"
+    },
+    "view": "查看",
+    "publish": "发布",
+    "remove": "删除",
+    "failed": "操作未成功，请重试。",
+    "shown": "共 {total, number} 条提示词，显示搜索量最高的 {shown, number} 条。",
+    "confirm": {
+      "cancel": "取消",
+      "publish": {
+        "title": "发布此数据集？",
+        "body": "将向客户提供 {industry} 的 {count, plural, other {# 条提示词}}。此行业和语言当前已发布的数据集将被删除。"
+      },
+      "remove": {
+        "title": "删除此数据集？",
+        "body": "{industry} 数据集及其 {count, plural, other {# 条提示词}}将被删除，且无法撤消。"
       }
     }
   },

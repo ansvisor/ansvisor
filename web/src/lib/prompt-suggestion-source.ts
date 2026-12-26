@@ -115,6 +115,34 @@ export interface ChatGptFanoutSuggestionSourceData {
 }
 
 /**
+ * The visibility gap a suggestion came from (owner, 2026-12-27; 00739): the
+ * tracked prompt, how many of its answers in the last 14 days named rivals
+ * and the brand, the rivals named most, and Google Trends when its keyword
+ * is rising (`change` in percent over 12 months, null when it rose from
+ * nothing).
+ */
+export interface GapSuggestionSourceData {
+  promptId: string;
+  gapPrompt: string;
+  answers: number;
+  brandAnswers: number;
+  rivalAnswers: number;
+  rivals: string[];
+  rising: { keyword: string; change: number | null } | null;
+}
+
+/**
+ * A prompt of an Ansvisor Prompt Data Set (00741): the set's industry, the
+ * Google keywords the prompt was written from with their worldwide searches a
+ * month, and those searches together (null when Google gave none).
+ */
+export interface DataSetSuggestionSourceData {
+  dataSetIndustry: string;
+  keywords: { text: string; volume: number | null }[];
+  searches: number | null;
+}
+
+/**
  * A prompt written for a group of a keyword import's keywords (#3645): the
  * group, by its key and its name, and the keywords the prompt covers.
  */
@@ -140,7 +168,9 @@ export type SuggestionSourceData =
   | BusinessHubSuggestionSourceData
   | ChatGptFollowUpSuggestionSourceData
   | ChatGptFanoutSuggestionSourceData
-  | KeywordImportSuggestionSourceData;
+  | KeywordImportSuggestionSourceData
+  | GapSuggestionSourceData
+  | DataSetSuggestionSourceData;
 
 export type PromptSuggestionSource =
   | 'llm'
@@ -151,7 +181,9 @@ export type PromptSuggestionSource =
   | 'business_hub'
   | 'chatgpt'
   | 'fanout'
-  | 'keyword_import';
+  | 'keyword_import'
+  | 'gap'
+  | 'data_set';
 
 interface SourceCarrier {
   source: PromptSuggestionSource;
@@ -280,6 +312,40 @@ export function chatGptFanoutSourceData(
  */
 export function fromChatGptFanouts(s: SourceCarrier): boolean {
   return s.source === 'fanout';
+}
+
+/** A prompt written from one of the brand's visibility gaps. */
+export function gapSourceData(s: SourceCarrier): GapSuggestionSourceData | null {
+  return s.source === 'gap' &&
+    s.sourceData &&
+    'gapPrompt' in s.sourceData &&
+    typeof s.sourceData.gapPrompt === 'string' &&
+    Array.isArray(s.sourceData.rivals)
+    ? s.sourceData
+    : null;
+}
+
+/**
+ * From a visibility gap: Prompt Suggestions' "Gaps" filter. By its source
+ * alone, like the follow-ups'.
+ */
+export function fromGap(s: SourceCarrier): boolean {
+  return s.source === 'gap';
+}
+
+/** A prompt of an Ansvisor Prompt Data Set. */
+export function dataSetSourceData(s: SourceCarrier): DataSetSuggestionSourceData | null {
+  return s.source === 'data_set' &&
+    s.sourceData &&
+    'dataSetIndustry' in s.sourceData &&
+    Array.isArray(s.sourceData.keywords)
+    ? s.sourceData
+    : null;
+}
+
+/** From a data set: Prompt Suggestions' "Prompt Data Sets" filter. */
+export function fromDataSet(s: SourceCarrier): boolean {
+  return s.source === 'data_set';
 }
 
 /** Drawn from the brand's catalog, a category or a product: Prompt Suggestions' "Shopping" filter. */

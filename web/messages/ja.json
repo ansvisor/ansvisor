@@ -20631,8 +20631,6 @@
         "filter": "キーワードのインポート",
         "badge": "キーワードのインポート",
         "tooltip": "キーワードグループ「{group}」向けに作成: {keywords}。ファイルの{count, plural, other {# 件のキーワード}}を対象にしています。",
-        "menuItem": "自分のキーワード…",
-        "menuHint": "貼り付け・アップロード",
         "emptyButton": "自分のキーワードを使う",
         "stageAuto": "自動",
         "stagePick": "段階を選ぶ",
@@ -20736,8 +20734,6 @@
         "edited": "編集済み"
       },
       "byTopic": {
-        "menuItem": "トピック別…",
-        "menuHint": "トピックを選択",
         "buttonTitle": "トピックを選択して、それぞれ5件、10件、または25件のPromptを取得",
         "emptyButton": "トピック別に生成",
         "title": "トピック別にPromptを生成",
@@ -20844,16 +20840,46 @@
         "waiting": "{names}は連携済みで、初回同期が進行中です。完了すると、そこからの提案が利用できます（通常は数分以内）。"
       },
       "refreshed": "提案を更新しました",
+      "start": {
+        "label": "開始点",
+        "data": "データ",
+        "topics": "トピック",
+        "pages": "ページ",
+        "products": "商品",
+        "keywords": "キーワード",
+        "hint": {
+          "data": "ソースを選択",
+          "topics": "トピックを選択",
+          "pages": "URLを選択",
+          "products": "カタログから選択",
+          "keywords": "貼り付け・アップロード"
+        },
+        "picked": "{count}件選択中"
+      },
+      "dataSet": {
+        "badge": "プロンプトデータセット",
+        "filter": "プロンプトデータセット",
+        "searches": "Google検索 月{searches}回",
+        "tipTitle": "このプロンプトの元になったGoogle検索",
+        "tipNote": "世界全体の月間Google検索数。AIエンジンは検索数を公開していません。"
+      },
+      "gap": {
+        "badge": "ギャップ",
+        "filter": "ギャップ",
+        "score": "競合 {rivals}/{answers} · 自社 {you}/{answers}",
+        "tooltip": "「{prompt}」では、過去 14 日間のAI回答 {answers} 件のうち {rivalAnswers} 件が競合（{rivals}）に、{you} 件が自社に言及しました。この提案は近いニーズを別の聞き方で尋ねます。",
+        "rising": "上昇中",
+        "risingTip": "Google トレンドで上昇中：「{keyword}」への関心は過去 12 か月で {change}% 増えました。",
+        "risingTipNew": "Google トレンドで上昇中：「{keyword}」は過去 12 か月の間に検索されるようになりました。"
+      },
       "from": {
+        "gap": "ギャップ",
+        "gapAbout": "過去 14 日間のAI回答で競合が繰り返し言及され、自社がほとんど言及されないプロンプト。提案は近いニーズを尋ね、同じプロンプトは繰り返しません。",
         "label": "ソース",
         "all": "すべてのソース",
         "allHint": "AI回答、競合、Search Console、GA、カタログ",
         "catalog": "カタログのみ",
         "catalogHint": "カテゴリと商品から",
-        "picked": "選んだ項目…",
-        "pickedCount": "選んだ項目（{count}）",
-        "pickedHint": "カテゴリまたは商品を選択",
-        "pickedHintPages": "サイトのページを選択",
         "noCatalog": "カタログにはまだ提案を作成できるものがありません。",
         "aboutLabel": "ソースについて",
         "dataHint": "Search Console、Google Analytics、ChatGPT の fan-out、ChatGPT のフォローアップ質問：そのソースだけからのリスト。",
@@ -20863,6 +20889,12 @@
         "fanout": "ChatGPT の fan-out",
         "follow_up": "ChatGPT のフォローアップ",
         "new": "新規",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "Googleで検索されている内容から作成した、業界向けのプロンプト。ブランドに合うものだけが追加されます。",
+        "dataSetsCount": "{count, plural, other {#件のプロンプト}}",
+        "industry": "業界",
+        "pickIndustry": "業界を選択",
+        "soon": "近日公開",
         "notConnected": "未接続",
         "noneYet": "まだなし",
         "whyNotConnected": {
@@ -20870,12 +20902,14 @@
           "ga": "ページから提案を得るには、設定 › 連携で Google Analytics を接続し、プロパティを割り当ててください。"
         },
         "whyNone": {
+          "gap": "残っているギャップはありません。AI回答で十分に言及されているか、過去 30 日に提案を作成済みです。",
           "gsc": "Search Console のクエリはすべて、トラッキング中の Prompt か待機中の提案に含まれています。",
           "ga": "提案に使える、収益・コンバージョン・AI 訪問のあるページはまだ残っていません。",
           "fanout": "過去 30 日に ChatGPT があなたの Prompt のために行った検索は残っていません。残りはトラッキング中、待機中、または却下済みです。",
           "follow_up": "過去 30 日に、2 件以上の回答の後で ChatGPT が提案した質問は残っていません。"
         },
         "counts": {
+          "gap": "{count} 件",
           "gsc": "{count} 件の新しい検索",
           "ga": "{count} ページ",
           "fanout": "{count} 件の検索",
@@ -29912,6 +29946,7 @@
     "description": "アカウントを検索して、プラン、最近の利用量と当社のコストを確認し、Stripe のサブスクリプションと紐付けます。",
     "sentimentLink": "センチメント",
     "trackingHealthLink": "トラッキングの健全性",
+    "promptDataSetsLink": "プロンプトデータセット",
     "searchLabel": "アカウントを検索",
     "searchPlaceholder": "アカウント名、メールアドレス、アカウント ID、または Stripe の顧客（cus_…）",
     "search": "検索",
@@ -30485,6 +30520,62 @@
         "late_run": "ブランドの実行が開始から{hours}時間経っても完了していない",
         "backlog": "1時間以上待機しているタスクが{count}件を超えた",
         "disk": "データベースがディスクの{percent}%を超えた"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "アカウント",
+    "title": "プロンプトデータセット",
+    "description": "業界のキーワードリストから、それぞれのGoogle検索数付きのプロンプトセットを作成します。公開するまでお客様には表示されません。",
+    "new": {
+      "title": "新しいセット",
+      "industry": "業界",
+      "language": "言語",
+      "file": "キーワードファイル",
+      "start": "作成",
+      "hint": "Excel、CSV、テキスト。1行に1キーワード、最大{max, number}件。",
+      "read": "{count, plural, other {#件のキーワードを読み込みました}}",
+      "writing": "セットを作成中です。数分かかります。"
+    },
+    "refused": {
+      "invalid": "このファイルには使用できるキーワードがありません。",
+      "running": "別のセットを作成中です。完了後にもう一度お試しください。",
+      "unavailable": "サーバーが応答しませんでした。もう一度お試しください。"
+    },
+    "empty": "セットはまだありません。",
+    "columns": {
+      "industry": "業界",
+      "language": "言語",
+      "status": "ステータス",
+      "keywords": "キーワード",
+      "withVolume": "検索数あり",
+      "prompts": "プロンプト",
+      "created": "作成日時",
+      "prompt": "プロンプト",
+      "stage": "ステージ",
+      "topic": "トピック",
+      "searches": "Google検索数/月"
+    },
+    "status": {
+      "writing": "作成中",
+      "draft": "下書き",
+      "published": "公開中",
+      "failed": "失敗"
+    },
+    "view": "表示",
+    "publish": "公開",
+    "remove": "削除",
+    "failed": "うまくいきませんでした。もう一度お試しください。",
+    "shown": "{total, number}件中、検索数の多い{shown, number}件。",
+    "confirm": {
+      "cancel": "キャンセル",
+      "publish": {
+        "title": "このセットを公開しますか？",
+        "body": "{industry}向けの{count, plural, other {#件のプロンプト}}がお客様に提供されます。この業界と言語で現在公開中のセットは削除されます。"
+      },
+      "remove": {
+        "title": "このセットを削除しますか？",
+        "body": "{industry}のセットと{count, plural, other {#件のプロンプト}}が削除されます。元に戻せません。"
       }
     }
   },

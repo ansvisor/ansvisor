@@ -32,6 +32,10 @@ vi.mock('./follow-up-suggestions.js', async () => {
     getFollowUpSuggestionCandidates: vi.fn(async () => []),
   };
 });
+vi.mock('./gap-suggestions.js', async () => ({
+  ...(await vi.importActual('./gap-suggestions.js')),
+  getGapSuggestionCandidates: vi.fn(async () => []),
+}));
 vi.mock('./catalog-suggestions.js', () => ({
   advanceCatalogRotation: vi.fn(async () => {}),
   getCatalogSuggestionCandidates: vi.fn(async () => []),
@@ -111,6 +115,7 @@ const {
 const { getCatalogProductCandidates, getCatalogSuggestionCandidates } =
   await import('./catalog-suggestions.js');
 const { getFollowUpSuggestionCandidates } = await import('./follow-up-suggestions.js');
+const { getGapSuggestionCandidates } = await import('./gap-suggestions.js');
 const { getFanoutSuggestionCandidates } = await import('./fanout-suggestions.js');
 const { getGscSuggestionCandidates } = await import('./gsc-suggestions.js');
 
@@ -726,6 +731,67 @@ describe('refreshBrandSuggestions from one source (owner, 2026-12-24)', () => {
     expect(system).toContain('ONLY FROM WHAT IS LISTED');
     expect(system).toContain('sourceFollowUp on each');
     expect(inserted.map((r) => r.source)).toEqual(['chatgpt']);
+  });
+
+  it('writes from the gaps alone, keeps the gap on the row and drops one off the business', async () => {
+    getGscSuggestionCandidates.mockClear();
+    const gap = {
+      key: 'G1',
+      promptId: 'p1',
+      prompt: 'Best running shoes for daily use',
+      answers: 12,
+      brandAnswers: 0,
+      rivalAnswers: 10,
+      rivals: ['Rival One'],
+      rising: { keyword: 'daily running shoes', change: 34 },
+    };
+    getGapSuggestionCandidates.mockResolvedValueOnce([gap]);
+    generateObject.mockImplementation(async () => {
+      const list = partList(1);
+      list[0] = {
+        ...list[0],
+        text: 'Which running shoes last longest?',
+        sourceGap: 'g1',
+        relevance: 9,
+      };
+      list[1] = {
+        ...list[1],
+        text: 'Which treadmill is best at home?',
+        sourceGap: 'G1',
+        relevance: 3,
+      };
+      return { object: { suggestions: list }, usage: {} };
+    });
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, source: 'gap', count: 50 });
+
+    expect(getGscSuggestionCandidates).not.toHaveBeenCalled();
+    expect(getGapSuggestionCandidates).toHaveBeenCalledWith('b1', { limit: 200 });
+    expect(generateObject).toHaveBeenCalledTimes(1);
+    const [{ system, prompt }] = generateObject.mock.calls[0];
+    expect(system).toContain('up to 3 suggestions for each gap');
+    expect(system).toContain('sourceGap on each');
+    expect(prompt).toContain(
+      'G1: "Best running shoes for daily use" — competitors named in 10 of 12 answers (Rival One), the brand in 0',
+    );
+    expect(inserted.map((r) => [r.source, r.suggested_text])).toEqual([
+      ['gap', 'Which running shoes last longest?'],
+    ]);
+    expect(inserted[0].source_data).toEqual({
+      promptId: 'p1',
+      gapPrompt: 'Best running shoes for daily use',
+      answers: 12,
+      brandAnswers: 0,
+      rivalAnswers: 10,
+      rivals: ['Rival One'],
+      rising: { keyword: 'daily running shoes', change: 34 },
+    });
+  });
+
+  it('refuses a list from the gaps alone when the brand has none', async () => {
+    await expect(
+      refreshBrandSuggestions('b1', { orgId: 'o1', log, source: 'gap' }),
+    ).rejects.toMatchObject({ status: 409, code: 'no_source_data' });
+    expect(generateObject).not.toHaveBeenCalled();
   });
 
   it('refuses a list from Search Console alone when it has no queries', async () => {

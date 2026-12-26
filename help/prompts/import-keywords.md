@@ -11,11 +11,11 @@ app_version: 0.5.0
 approved: false
 sources: [web/src/lib/keyword-import.ts, server/src/lib/keyword-groups.js, server/src/lib/keyword-stages.js, server/src/lib/keyword-topics.js, server/src/lib/keyword-catalog.js, server/src/lib/keyword-import-job.js]
 ---
-**Your own keywords…** turns a keyword list into prompts you can track. Paste a list, or upload a file from your rank tracker, Search Console or Google Ads. Ansvisor groups the keywords and shows you the groups. Prompts are written only for the groups you keep, and join your **Suggestions**. Nothing is tracked until you add it.
+**Keywords** in **Find New Prompts** turns a keyword list into prompts you can track. Paste a list, or upload a file from your rank tracker, Search Console or Google Ads. Ansvisor groups the keywords and shows you the groups. Prompts are written only for the groups you keep, and join your **Suggestions**. Nothing is tracked until you add it.
 
 ## Where to find it
 
-On the **Suggestions** tab of the **Prompts** page, open **Find New Prompts** and click **Your own keywords…**. When the list is empty, click **Use my keywords** instead. Admins and managers can use it. **How many** and the stage in the menu don't apply to it: the window has its own.
+On the **Suggestions** tab of the **Prompts** page, open **Find New Prompts** and click **Keywords**, at the top. When the list is empty, click **Use my keywords** instead. Admins and managers can use it. **How many** and the stage in the menu don't apply to it: the window has its own.
 
 ## What list works
 

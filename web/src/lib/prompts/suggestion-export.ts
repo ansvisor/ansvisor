@@ -11,8 +11,10 @@ import { demandThirds } from '@/lib/prompt-demand-level';
 import {
   fromBusinessHub,
   fromCatalog,
+  fromDataSet,
   fromChatGptFanouts,
   fromChatGptFollowUps,
+  fromGap,
   fromKeywordImport,
   fromYourData,
   gaSourceData,
@@ -23,6 +25,8 @@ import {
 export type SuggestionSourceFilter =
   | 'all'
   | 'data'
+  | 'gap'
+  | 'data_set'
   | 'gsc'
   | 'ga'
   | 'shopping'
@@ -35,6 +39,8 @@ export type SuggestionSourceFilter =
 export const SUGGESTION_SOURCE_FILTERS: SuggestionSourceFilter[] = [
   'all',
   'data',
+  'gap',
+  'data_set',
   'gsc',
   'ga',
   'shopping',
@@ -57,6 +63,8 @@ export function suggestionSourceKind(s: PromptSuggestion): SuggestionSourceKind 
   if (fromChatGptFanouts(s)) return 'fanout';
   if (fromChatGptFollowUps(s)) return 'chatgpt';
   if (fromKeywordImport(s)) return 'keyword_import';
+  if (fromGap(s)) return 'gap';
+  if (fromDataSet(s)) return 'data_set';
   return 'agents';
 }
 
@@ -82,6 +90,10 @@ export function matchesSourceFilter(s: PromptSuggestion, filter: SuggestionSourc
       return fromChatGptFollowUps(s);
     case 'keyword_import':
       return fromKeywordImport(s);
+    case 'gap':
+      return fromGap(s);
+    case 'data_set':
+      return fromDataSet(s);
     case 'agents':
       return !(
         fromYourData(s) ||
@@ -89,7 +101,9 @@ export function matchesSourceFilter(s: PromptSuggestion, filter: SuggestionSourc
         fromBusinessHub(s) ||
         fromChatGptFanouts(s) ||
         fromChatGptFollowUps(s) ||
-        fromKeywordImport(s)
+        fromKeywordImport(s) ||
+        fromGap(s) ||
+        fromDataSet(s)
       );
   }
 }
@@ -158,8 +172,9 @@ export function suggestionExportRows(
   },
 ): SuggestionExportRow[] {
   // A fan-out search has no demand figure: it came in as ChatGPT searched it.
+  // A gap's is the AI's guess, as Ansvisor Agents'.
   const measured = (s: PromptSuggestion) =>
-    suggestionSourceKind(s) !== 'agents' && suggestionSourceKind(s) !== 'fanout';
+    !['agents', 'fanout', 'gap'].includes(suggestionSourceKind(s));
   const levelOf = demandThirds(suggestions.filter(measured).map((s) => s.estVolume ?? 0));
   return suggestions
     .filter((s) => matchesSuggestionFilters(s, filters, editedTexts[s.id]))

@@ -47,7 +47,7 @@ Above **Import**, **Track on** shows every platform your plan includes, each pic
 
 Switch the list to **Suggestions**, beside **Tracked**. Add one suggestion with its **+** button, or every listed one with **Track All**. Click the pencil beside a suggestion to edit its words first.
 
-To get prompts for chosen topics, open **Find New Prompts** and click **By topic…**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**.
+To get prompts for chosen topics, open **Find New Prompts** and click **Topics**, pick topics, and Ansvisor writes 5 prompts for each. Review and edit them at the top of the list, then click **Add selected**.
 
 ## You pick the platforms every time
 

@@ -20636,8 +20636,6 @@
         "filter": "Importación de palabras clave",
         "badge": "Importación de palabras clave",
         "tooltip": "Escrito para tu grupo de palabras clave «{group}»: {keywords}. Cubre {count, plural, one {# palabra clave} other {# palabras clave}} de tu archivo.",
-        "menuItem": "Sus propias palabras clave…",
-        "menuHint": "Pegar o subir",
         "emptyButton": "Usar mis palabras clave",
         "stageAuto": "Automático",
         "stagePick": "Elegir etapas",
@@ -20741,8 +20739,6 @@
         "edited": "Editado"
       },
       "byTopic": {
-        "menuItem": "Por tema…",
-        "menuHint": "Elegir temas",
         "buttonTitle": "Elija temas y obtenga 5, 10 o 25 prompts para cada uno",
         "emptyButton": "Generar por tema",
         "title": "Generar prompts por tema",
@@ -20849,16 +20845,46 @@
         "waiting": "{names} está conectado y su primera sincronización está en curso. Sus sugerencias estarán disponibles al terminar, normalmente en unos minutos."
       },
       "refreshed": "Sugerencias actualizadas",
+      "start": {
+        "label": "Empezar desde",
+        "data": "Datos",
+        "topics": "Temas",
+        "pages": "Páginas",
+        "products": "Productos",
+        "keywords": "Palabras clave",
+        "hint": {
+          "data": "Elegir una fuente",
+          "topics": "Elegir temas",
+          "pages": "Elegir sus URL",
+          "products": "Elegir del catálogo",
+          "keywords": "Pegar o subir"
+        },
+        "picked": "Elegidos: {count}"
+      },
+      "dataSet": {
+        "badge": "Conjunto de prompts",
+        "filter": "Conjuntos de prompts",
+        "searches": "{searches} búsquedas de Google/mes",
+        "tipTitle": "Búsquedas de Google detrás de este prompt",
+        "tipNote": "Búsquedas mensuales de Google en todo el mundo. Los motores de IA no comparten las suyas."
+      },
+      "gap": {
+        "badge": "Brecha",
+        "filter": "Brechas",
+        "score": "Competidores {rivals}/{answers} · Usted {you}/{answers}",
+        "tooltip": "En «{prompt}», {rivalAnswers} de {answers} respuestas de IA de los últimos 14 días mencionaron a competidores ({rivals}) y {you} le mencionaron a usted. Esta pregunta plantea de otra forma una necesidad cercana.",
+        "rising": "En alza",
+        "risingTip": "En alza en Google Trends: el interés por «{keyword}» subió un {change} % en los últimos 12 meses.",
+        "risingTipNew": "En alza en Google Trends: «{keyword}» empezó a buscarse en los últimos 12 meses."
+      },
       "from": {
+        "gap": "Brechas",
+        "gapAbout": "prompts cuyas respuestas de IA de los últimos 14 días mencionan una y otra vez a sus competidores y rara vez a usted. Las sugerencias preguntan por una necesidad cercana, nunca el mismo prompt.",
         "label": "Fuente",
         "all": "Todas las fuentes",
         "allHint": "Respuestas de IA, competidores, Search Console, GA y catálogo",
         "catalog": "Solo catálogo",
         "catalogHint": "De tus categorías y productos",
-        "picked": "Elementos elegidos…",
-        "pickedCount": "Elementos elegidos ({count})",
-        "pickedHint": "Elige categorías o productos",
-        "pickedHintPages": "Elige páginas de tu sitio",
         "noCatalog": "Tu catálogo aún no tiene nada para escribir sugerencias.",
         "aboutLabel": "Sobre las fuentes",
         "dataHint": "Search Console, Google Analytics, fan-outs de ChatGPT o preguntas de seguimiento de ChatGPT: una lista solo de esa fuente.",
@@ -20868,6 +20894,12 @@
         "fanout": "Fan-outs de ChatGPT",
         "follow_up": "Seguimientos de ChatGPT",
         "new": "Nuevo",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "prompts para su sector, escritos a partir de lo que la gente busca en Google. Solo llegan los que encajan con su marca.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "industry": "Sector",
+        "pickIndustry": "Elija un sector",
+        "soon": "Próximamente",
         "notConnected": "No conectado",
         "noneYet": "Aún no hay",
         "whyNotConnected": {
@@ -20875,12 +20907,14 @@
           "ga": "Conecta Google Analytics y asigna una propiedad en Ajustes › Integraciones para obtener sugerencias de tus páginas."
         },
         "whyNone": {
+          "gap": "No queda ninguna brecha: las respuestas de IA le mencionan lo suficiente o sus sugerencias se escribieron en los últimos 30 días.",
           "gsc": "Todas las consultas de Search Console ya están cubiertas por tus prompts o sugerencias pendientes.",
           "ga": "Aún no queda ninguna página con ingresos, conversiones o visitas de IA de la que sugerir.",
           "fanout": "No queda ninguna búsqueda que ChatGPT hiciera para tus prompts en los últimos 30 días: el resto se sigue, está pendiente o se descartó.",
           "follow_up": "No queda ninguna pregunta que ChatGPT sugiriera tras al menos dos de tus respuestas en los últimos 30 días."
         },
         "counts": {
+          "gap": "{count} por cerrar",
           "gsc": "{count, plural, one {# búsqueda nueva} other {# búsquedas nuevas}}",
           "ga": "{count, plural, one {# página} other {# páginas}}",
           "fanout": "{count, plural, one {# búsqueda} other {# búsquedas}}",
@@ -29917,6 +29951,7 @@
     "description": "Busque una cuenta para ver su plan, lo que ha usado y lo que nos ha costado últimamente, y vincúlela a su suscripción en Stripe.",
     "sentimentLink": "Sentimiento",
     "trackingHealthLink": "Estado del seguimiento",
+    "promptDataSetsLink": "Conjuntos de prompts",
     "searchLabel": "Buscar cuentas",
     "searchPlaceholder": "Nombre de la cuenta, correo, ID de cuenta o cliente de Stripe (cus_…)",
     "search": "Buscar",
@@ -30490,6 +30525,62 @@
         "late_run": "La ejecución de una marca no ha terminado {hours} horas después de su inicio",
         "backlog": "Más de {count} tareas esperando más de una hora",
         "disk": "La base de datos supera el {percent}% de su disco"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "Cuentas",
+    "title": "Conjuntos de prompts",
+    "description": "Convierta la lista de palabras clave de un sector en un conjunto de prompts, con las búsquedas de Google detrás de cada uno. Los clientes solo ven un conjunto cuando usted lo publica.",
+    "new": {
+      "title": "Nuevo conjunto",
+      "industry": "Sector",
+      "language": "Idioma",
+      "file": "Archivo de palabras clave",
+      "start": "Escribir",
+      "hint": "Excel, CSV o texto, una palabra clave por fila, como máximo {max, number}.",
+      "read": "{count, plural, one {# palabra clave leída} other {# palabras clave leídas}}",
+      "writing": "Se está escribiendo un conjunto. Tarda unos minutos."
+    },
+    "refused": {
+      "invalid": "Este archivo no tiene palabras clave que podamos usar.",
+      "running": "Se está escribiendo otro conjunto. Inténtelo de nuevo cuando termine.",
+      "unavailable": "El servidor no respondió. Inténtelo de nuevo."
+    },
+    "empty": "Aún no hay conjuntos.",
+    "columns": {
+      "industry": "Sector",
+      "language": "Idioma",
+      "status": "Estado",
+      "keywords": "Palabras clave",
+      "withVolume": "Con volumen",
+      "prompts": "Prompts",
+      "created": "Creado",
+      "prompt": "Prompt",
+      "stage": "Etapa",
+      "topic": "Tema",
+      "searches": "Búsquedas de Google/mes"
+    },
+    "status": {
+      "writing": "Escribiendo",
+      "draft": "Borrador",
+      "published": "Publicado",
+      "failed": "Error"
+    },
+    "view": "Ver",
+    "publish": "Publicar",
+    "remove": "Eliminar",
+    "failed": "No ha funcionado. Inténtelo de nuevo.",
+    "shown": "Los {shown, number} más buscados de {total, number} prompts.",
+    "confirm": {
+      "cancel": "Cancelar",
+      "publish": {
+        "title": "¿Publicar este conjunto?",
+        "body": "Se ofrecerán a los clientes {count, plural, one {# prompt} other {# prompts}} para {industry}. Se elimina el conjunto publicado ahora para este sector e idioma."
+      },
+      "remove": {
+        "title": "¿Eliminar este conjunto?",
+        "body": "Se eliminan el conjunto {industry} y sus {count, plural, one {# prompt} other {# prompts}}. No se puede deshacer."
       }
     }
   },

@@ -652,6 +652,20 @@ describe('SuggestionsCard — label colours', () => {
     }
   });
 
+  it('names a data set with the Google searches behind the prompt, never as AI searches', async () => {
+    await renderOne({
+      ...suggestion(1),
+      source: 'data_set',
+      sourceData: {
+        dataSetIndustry: 'Education',
+        keywords: [{ text: 'online mba', volume: 74_000 }],
+        searches: 74_000,
+      },
+    });
+    expect(badge('Prompt Data Set')!.className).toContain('bg-indigo-50');
+    expect(container.textContent).toContain('74k Google searches/mo');
+  });
+
   it("marks a catalog suggestion's category and badge gold, as the brand's own", async () => {
     await renderOne({
       ...suggestion(2),
@@ -1049,6 +1063,12 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(catalogLine()).toBeNull();
   });
 
+  /** Find New Prompts' first part, in the order shown. */
+  const tiles = () =>
+    [...document.body.querySelectorAll('[data-slot="find-prompts-start"] [role="menuitem"]')].map(
+      (el) => el.textContent,
+    );
+
   it('offers the catalog alone as a source in Find New Prompts, for a store whose catalog was read', async () => {
     actions.refreshPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [fromCatalog] });
     const openMenu = async () =>
@@ -1064,7 +1084,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     await openMenu();
     const before = document.body.querySelector('[data-slot="find-prompts-source"]')!;
     expect(before.textContent).not.toContain('Catalog only');
-    expect(before.textContent).not.toContain('Picked items…');
+    expect(tiles()).toEqual(['DataPick a source', 'TopicsPick topics', 'KeywordsPaste or upload']);
     await act(async () => root.unmount());
     root = createRoot(container);
 
@@ -1073,7 +1093,12 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     const source = document.body.querySelector('[data-slot="find-prompts-source"]')!;
     expect(source.textContent).toContain('All sources');
     expect(source.textContent).toContain('Catalog only');
-    expect(source.textContent).toContain('Picked items…');
+    expect(tiles()).toEqual([
+      'DataPick a source',
+      'TopicsPick topics',
+      'ProductsPick from catalog',
+      'KeywordsPaste or upload',
+    ]);
     await act(async () => item('[data-source="catalog"]').click());
     // Picking where from leaves the menu open, for the stage.
     await findFor('balanced');
@@ -1107,11 +1132,33 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     const source = document.body.querySelector('[data-slot="find-prompts-source"]')!;
     expect(source.textContent).toContain('All sources');
     expect(source.textContent).not.toContain('Catalog only');
-    expect(source.textContent).toContain('Picked items…');
+    expect(tiles()).toEqual([
+      'DataPick a source',
+      'TopicsPick topics',
+      'PagesPick your URLs',
+      'KeywordsPaste or upload',
+    ]);
+    // The data sets are shown as coming, not to be picked.
+    const soon = source.querySelector('[data-source="data_sets"]')!;
+    expect(soon.textContent).toBe('Ansvisor Prompt Data SetsSoon');
+    expect(soon.getAttribute('aria-disabled')).toBe('true');
+    // Data is where the menu starts, and picking it leaves the menu open.
+    const data = document.body.querySelector<HTMLElement>('[data-action="suggestions.startData"]')!;
+    expect(data.getAttribute('aria-current')).toBe('true');
+    await act(async () => data.click());
+    expect(tiles()).toHaveLength(4);
+    // Pages opens the window to pick them in.
+    await act(async () =>
+      document.body.querySelector<HTMLElement>('[data-action="suggestions.openPicks"]')!.click(),
+    );
+    expect(document.querySelector('[data-slot="suggestion-picks"]')?.textContent).toContain(
+      'Pages (0)',
+    );
   });
 
   it('offers each data source with its count, and why one is off behind its (i)', async () => {
     actions.getSuggestionSourceCounts.mockResolvedValue({
+      gap: 12,
       gsc: null,
       ga: 0,
       fanout: 214,
@@ -1134,7 +1181,8 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(row('ga').textContent).toContain('None yet');
     expect(row('fanout').getAttribute('role')).toBe('menuitem');
     expect(row('fanout').textContent).toContain('ChatGPT fan-outs');
-    expect(row('fanout').textContent).toContain('New');
+    expect(row('gap').getAttribute('role')).toBe('menuitem');
+    expect(row('gap').textContent).toBe('GapsNew12 to close');
     expect(row('fanout').textContent).toContain('214 searches');
     expect(row('follow_up').textContent).toContain('6 questions');
     expect(actions.getSuggestionSourceCounts).toHaveBeenCalledWith('b1');
@@ -1145,6 +1193,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     [8, '8 new searches'],
   ])('names Google Search Console, with %i as %s', async (n, label) => {
     actions.getSuggestionSourceCounts.mockResolvedValue({
+      gap: null,
       gsc: n,
       ga: null,
       fanout: null,
@@ -1164,6 +1213,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
 
   it('brings ChatGPT fan-outs in as searched, with no stage to pick', async () => {
     actions.getSuggestionSourceCounts.mockResolvedValue({
+      gap: null,
       gsc: null,
       ga: null,
       fanout: 12,
@@ -1197,6 +1247,73 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     );
   });
 
+  describe('Ansvisor Prompt Data Sets', () => {
+    const sets = [
+      { industry: 'Education', prompts: 412 },
+      { industry: 'Fashion & Apparel', prompts: 380 },
+    ];
+    const none = { gap: null, gsc: null, ga: null, fanout: null, followUp: null };
+    const row = () => document.body.querySelector<HTMLElement>('[data-source="data_sets"]')!;
+    const industry = () =>
+      document.body.querySelector<HTMLElement>('[data-slot="data-set-industry"]');
+    const open = async (own: string | null) => {
+      actions.getSuggestionSourceCounts.mockResolvedValue({ ...none, dataSets: { own, sets } });
+      actions.refreshPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [] });
+      await show('', [], store);
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+          .click(),
+      );
+    };
+    const find = async () =>
+      act(async () =>
+        [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+          .find((el) => el.textContent === 'Find prompts')!
+          .click(),
+      );
+
+    it("finds prompts for the brand's own industry", async () => {
+      await open('Education');
+      expect(row().getAttribute('role')).toBe('menuitem');
+      expect(row().textContent).toBe('Ansvisor Prompt Data SetsNew');
+      expect(industry()).toBeNull();
+      await act(async () => row().click());
+      expect(industry()!.textContent).toBe('IndustryEducation412 prompts');
+      await find();
+      expect(actions.refreshPromptSuggestions.mock.lastCall!.at(-1)).toEqual({
+        source: 'data_set',
+        industry: 'Education',
+      });
+    });
+
+    it('asks for an industry first when the brand’s own has no set', async () => {
+      await open('Real Estate');
+      expect(row().textContent).toBe('Ansvisor Prompt Data SetsNew');
+      await act(async () => row().click());
+      expect(industry()!.textContent).toBe('IndustryPick an industry');
+      await find();
+      expect(actions.refreshPromptSuggestions).not.toHaveBeenCalled();
+      // The industries that have one are open under the line, and picking is enough.
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+          .click(),
+      );
+      await act(async () =>
+        [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
+          .find((el) => el.textContent === 'Fashion & Apparel')!
+          .click(),
+      );
+      expect(industry()!.textContent).toBe('IndustryFashion & Apparel380 prompts');
+      await find();
+      expect(actions.refreshPromptSuggestions.mock.lastCall!.at(-1)).toEqual({
+        source: 'data_set',
+        industry: 'Fashion & Apparel',
+      });
+    });
+  });
+
   it('says so when the picked source has nothing new', async () => {
     actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'no_source_data' });
     await show('', [], store);
@@ -1214,6 +1331,39 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
         .click(),
     );
     expect(toast.error).toHaveBeenLastCalledWith('That source has nothing new to suggest yet.');
+  });
+
+  it('shows the gap a suggestion came from and that its keyword is rising', async () => {
+    const gap: PromptSuggestion = {
+      ...suggestion(4),
+      source: 'gap',
+      sourceData: {
+        promptId: 'p1',
+        gapPrompt: 'Best running shoes for daily use',
+        answers: 6,
+        brandAnswers: 0,
+        rivalAnswers: 5,
+        rivals: ['Rival One', 'Rival Two'],
+        rising: { keyword: 'daily running shoes', change: 34 },
+      },
+    };
+    await show('?source=gap', [gap]);
+    expect(container.textContent).toContain('Rivals 5/6 · You 0/6');
+    const tip = async (label: string) => {
+      const badge = [...container.querySelectorAll<HTMLElement>('[tabindex="0"]')].find(
+        (el) => el.textContent === label,
+      )!;
+      await act(async () => badge.focus());
+      const text = document.body.querySelector('[role="tooltip"]')!.textContent;
+      await act(async () => badge.blur());
+      return text;
+    };
+    expect(await tip('Gap')).toBe(
+      'On “Best running shoes for daily use”, 5 of 6 AI answers in the last 14 days named rivals (Rival One, Rival Two), and 0 named you. This asks a nearby need another way.',
+    );
+    expect(await tip('Rising')).toBe(
+      'Rising on Google Trends: interest in “daily running shoes” is up 34% over the last 12 months.',
+    );
   });
 
   it('marks a fan-out search as ChatGPT ran it, with no Ansvisor Agents label', async () => {
@@ -1688,7 +1838,7 @@ describe('SuggestionsCard — editing before adding', () => {
     await render(2);
     expect(button('By topic')).toBeUndefined();
     await act(async () => button('Find New Prompts')!.click());
-    expect(topicRow()!.textContent).toBe('By topic…Pick topics');
+    expect(topicRow()!.textContent).toBe('TopicsPick topics');
     await act(async () => topicRow()!.click());
     expect(document.body.querySelector('[data-slot="find-prompts-stage"]')).toBeNull();
     expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
@@ -1958,13 +2108,13 @@ describe('SuggestionsCard — your own keywords (00731)', () => {
     expect(entries()).toHaveLength(0);
     await openMenu();
     const [row] = entries();
-    expect(row.textContent).toContain('Your own keywords…');
+    expect(row.textContent).toContain('Keywords');
     expect(row.textContent).toContain('Paste or upload');
-    // Last, with By topic, after the part that starts a search.
-    const topic = row.previousElementSibling!;
-    expect(topic.getAttribute('data-action')).toBe('suggestions.openByTopic');
-    expect(topic.previousElementSibling?.getAttribute('data-slot')).toBe('dropdown-menu-separator');
-    expect(row.nextElementSibling).toBeNull();
+    // In the menu's first part, before the one that starts a search.
+    const start = row.closest('[data-slot="find-prompts-start"]')!;
+    expect(start).toBe(
+      document.body.querySelector('[data-slot="find-prompts-menu"]')!.firstElementChild,
+    );
     await act(async () => row.click());
     expect(shown()).toBe('new list');
     expect(document.body.querySelector('[data-action="suggestions.startFind"]')).toBeNull();

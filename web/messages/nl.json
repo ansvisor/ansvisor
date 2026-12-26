@@ -20638,8 +20638,6 @@
         "filter": "Zoekwoordenimport",
         "badge": "Zoekwoordenimport",
         "tooltip": "Geschreven voor je zoekwoordgroep „{group}”: {keywords}. Dekt {count, plural, one {# zoekwoord} other {# zoekwoorden}} uit je bestand.",
-        "menuItem": "Uw eigen zoekwoorden…",
-        "menuHint": "Plakken of uploaden",
         "emptyButton": "Mijn zoekwoorden gebruiken",
         "stageAuto": "Automatisch",
         "stagePick": "Fases kiezen",
@@ -20743,8 +20741,6 @@
         "edited": "Bewerkt"
       },
       "byTopic": {
-        "menuItem": "Op onderwerp…",
-        "menuHint": "Onderwerpen kiezen",
         "buttonTitle": "Kies onderwerpen en ontvang voor elk 5, 10 of 25 prompts",
         "emptyButton": "Genereren op onderwerp",
         "title": "Prompts genereren op onderwerp",
@@ -20851,16 +20847,46 @@
         "waiting": "{names} is gekoppeld en de eerste synchronisatie loopt. Suggesties ervan zijn beschikbaar zodra die klaar is, meestal binnen enkele minuten."
       },
       "refreshed": "Suggesties vernieuwd",
+      "start": {
+        "label": "Beginnen met",
+        "data": "Gegevens",
+        "topics": "Onderwerpen",
+        "pages": "Pagina's",
+        "products": "Producten",
+        "keywords": "Zoekwoorden",
+        "hint": {
+          "data": "Bron kiezen",
+          "topics": "Onderwerpen kiezen",
+          "pages": "Uw URL's kiezen",
+          "products": "Uit catalogus kiezen",
+          "keywords": "Plakken of uploaden"
+        },
+        "picked": "{count} gekozen"
+      },
+      "dataSet": {
+        "badge": "Promptset",
+        "filter": "Promptsets",
+        "searches": "{searches} Google-zoekopdrachten/mnd",
+        "tipTitle": "Google-zoekopdrachten achter deze prompt",
+        "tipNote": "Maandelijkse Google-zoekopdrachten, wereldwijd. AI-zoekmachines delen die van hen niet."
+      },
+      "gap": {
+        "badge": "Hiaat",
+        "filter": "Hiaten",
+        "score": "Concurrenten {rivals}/{answers} · U {you}/{answers}",
+        "tooltip": "Bij ‘{prompt}’ noemden {rivalAnswers} van {answers} AI-antwoorden in de afgelopen 14 dagen concurrenten ({rivals}) en {you} noemden u. Deze vraagt op een andere manier naar een verwante behoefte.",
+        "rising": "Stijgend",
+        "risingTip": "Stijgend op Google Trends: de interesse in ‘{keyword}’ is in de afgelopen 12 maanden met {change}% gestegen.",
+        "risingTipNew": "Stijgend op Google Trends: in de afgelopen 12 maanden begon men te zoeken naar ‘{keyword}’."
+      },
       "from": {
+        "gap": "Hiaten",
+        "gapAbout": "prompts waarvan de AI-antwoorden in de afgelopen 14 dagen steeds uw concurrenten noemen en zelden u. Suggesties vragen naar een verwante behoefte, nooit dezelfde prompt.",
         "label": "Bron",
         "all": "Alle bronnen",
         "allHint": "AI-antwoorden, concurrenten, Search Console, GA en catalogus",
         "catalog": "Alleen catalogus",
         "catalogHint": "Uit je categorieën en producten",
-        "picked": "Gekozen items…",
-        "pickedCount": "Gekozen items ({count})",
-        "pickedHint": "Kies categorieën of producten",
-        "pickedHintPages": "Kies pagina's van je site",
         "noCatalog": "Je catalogus heeft nog niets om suggesties uit te schrijven.",
         "aboutLabel": "Over bronnen",
         "dataHint": "Search Console, Google Analytics, ChatGPT-fan-outs of ChatGPT-vervolgvragen: een lijst uit alleen die bron.",
@@ -20870,6 +20896,12 @@
         "fanout": "ChatGPT-fan-outs",
         "follow_up": "ChatGPT-vervolgvragen",
         "new": "Nieuw",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "prompts voor uw branche, geschreven op basis van wat mensen op Google zoeken. Alleen de prompts die bij uw merk passen komen erbij.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "industry": "Branche",
+        "pickIndustry": "Kies een branche",
+        "soon": "Binnenkort",
         "notConnected": "Niet verbonden",
         "noneYet": "Nog geen",
         "whyNotConnected": {
@@ -20877,12 +20909,14 @@
           "ga": "Verbind Google Analytics en koppel een property in Instellingen › Integraties om suggesties uit je pagina's te krijgen."
         },
         "whyNone": {
+          "gap": "Er is geen hiaat over: AI-antwoorden noemen u vaak genoeg, of de suggesties ervoor zijn in de afgelopen 30 dagen geschreven.",
           "gsc": "Elke Search Console-zoekopdracht wordt al gedekt door je prompts of wachtende suggesties.",
           "ga": "Er is nog geen pagina met omzet, conversies of AI-bezoeken over om uit te suggereren.",
           "fanout": "Er is geen zoekopdracht over die ChatGPT de afgelopen 30 dagen voor je prompts uitvoerde: de rest wordt gevolgd, wacht of is verworpen.",
           "follow_up": "Er is geen vraag over die ChatGPT de afgelopen 30 dagen na minstens twee van je antwoorden voorstelde."
         },
         "counts": {
+          "gap": "{count} te dichten",
           "gsc": "{count, plural, one {# nieuwe zoekopdracht} other {# nieuwe zoekopdrachten}}",
           "ga": "{count, plural, one {# pagina} other {# pagina's}}",
           "fanout": "{count, plural, one {# zoekopdracht} other {# zoekopdrachten}}",
@@ -29919,6 +29953,7 @@
     "description": "Zoek een account om het abonnement te zien, wat het recent heeft gebruikt en ons heeft gekost, en koppel het aan het abonnement in Stripe.",
     "sentimentLink": "Sentiment",
     "trackingHealthLink": "Trackingstatus",
+    "promptDataSetsLink": "Promptsets",
     "searchLabel": "Accounts zoeken",
     "searchPlaceholder": "Accountnaam, e-mail, account-ID of Stripe-klant (cus_…)",
     "search": "Zoeken",
@@ -30492,6 +30527,62 @@
         "late_run": "De run van een merk is {hours} uur na de start nog niet klaar",
         "backlog": "Meer dan {count} taken wachten langer dan een uur",
         "disk": "Database boven {percent}% van de schijf"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "Accounts",
+    "title": "Promptsets",
+    "description": "Maak van de zoekwoordenlijst van een branche een set prompts, met de Google-zoekopdrachten achter elke prompt. Klanten zien een set pas als u die publiceert.",
+    "new": {
+      "title": "Nieuwe set",
+      "industry": "Branche",
+      "language": "Taal",
+      "file": "Zoekwoordenbestand",
+      "start": "Schrijven",
+      "hint": "Excel, CSV of tekst, één zoekwoord per rij, maximaal {max, number} zoekwoorden.",
+      "read": "{count, plural, one {# zoekwoord gelezen} other {# zoekwoorden gelezen}}",
+      "writing": "Er wordt een set geschreven. Dit duurt enkele minuten."
+    },
+    "refused": {
+      "invalid": "Dit bestand bevat geen zoekwoorden die we kunnen gebruiken.",
+      "running": "Er wordt al een andere set geschreven. Probeer het daarna opnieuw.",
+      "unavailable": "De server gaf geen antwoord. Probeer het opnieuw."
+    },
+    "empty": "Nog geen set.",
+    "columns": {
+      "industry": "Branche",
+      "language": "Taal",
+      "status": "Status",
+      "keywords": "Zoekwoorden",
+      "withVolume": "Met volume",
+      "prompts": "Prompts",
+      "created": "Gemaakt",
+      "prompt": "Prompt",
+      "stage": "Fase",
+      "topic": "Onderwerp",
+      "searches": "Google-zoekopdrachten/mnd"
+    },
+    "status": {
+      "writing": "Wordt geschreven",
+      "draft": "Concept",
+      "published": "Gepubliceerd",
+      "failed": "Mislukt"
+    },
+    "view": "Bekijken",
+    "publish": "Publiceren",
+    "remove": "Verwijderen",
+    "failed": "Dat is niet gelukt. Probeer het opnieuw.",
+    "shown": "De {shown, number} meest gezochte van {total, number} prompts.",
+    "confirm": {
+      "cancel": "Annuleren",
+      "publish": {
+        "title": "Deze set publiceren?",
+        "body": "{count, plural, one {# prompt} other {# prompts}} voor {industry} worden aan klanten aangeboden. De set die nu voor deze branche en taal is gepubliceerd, wordt verwijderd."
+      },
+      "remove": {
+        "title": "Deze set verwijderen?",
+        "body": "De set {industry} en {count, plural, one {# prompt} other {# prompts}} worden verwijderd. Dit kan niet ongedaan worden gemaakt."
       }
     }
   },

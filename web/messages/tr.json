@@ -20630,8 +20630,6 @@
         "filter": "Anahtar kelime içe aktarma",
         "badge": "Anahtar kelime içe aktarma",
         "tooltip": "“{group}” anahtar kelime grubunuz için yazıldı: {keywords}. Dosyanızdaki {count, plural, one {# anahtar kelimeyi} other {# anahtar kelimeyi}} kapsar.",
-        "menuItem": "Kendi anahtar kelimeleriniz…",
-        "menuHint": "Yapıştırın veya yükleyin",
         "emptyButton": "Anahtar kelimelerimi kullan",
         "stageAuto": "Otomatik",
         "stagePick": "Aşama seç",
@@ -20735,8 +20733,6 @@
         "edited": "Düzenlendi"
       },
       "byTopic": {
-        "menuItem": "Konuya göre…",
-        "menuHint": "Konu seçin",
         "buttonTitle": "Konuları seçin ve her biri için 5, 10 veya 25 Prompt alın",
         "emptyButton": "Konuya göre oluştur",
         "title": "Konuya göre Prompt oluştur",
@@ -20843,16 +20839,46 @@
         "waiting": "{names} bağlandı ve ilk senkronizasyonu sürüyor. Bitince, genellikle birkaç dakika içinde, ondan öneriler gelecek."
       },
       "refreshed": "Öneriler yenilendi",
+      "start": {
+        "label": "Başlangıç noktası",
+        "data": "Veri",
+        "topics": "Konular",
+        "pages": "Sayfalar",
+        "products": "Ürünler",
+        "keywords": "Anahtar kelimeler",
+        "hint": {
+          "data": "Kaynak seçin",
+          "topics": "Konu seçin",
+          "pages": "URL'lerinizi seçin",
+          "products": "Katalogdan seçin",
+          "keywords": "Yapıştırın veya yükleyin"
+        },
+        "picked": "{count} seçildi"
+      },
+      "dataSet": {
+        "badge": "Prompt veri seti",
+        "filter": "Prompt veri setleri",
+        "searches": "Ayda {searches} Google araması",
+        "tipTitle": "Bu promptun arkasındaki Google aramaları",
+        "tipNote": "Dünya genelinde aylık Google aramaları. Yapay zekâ motorları kendi sayılarını paylaşmıyor."
+      },
+      "gap": {
+        "badge": "Boşluk",
+        "filter": "Boşluklar",
+        "score": "Rakipler {rivals}/{answers} · Siz {you}/{answers}",
+        "tooltip": "“{prompt}” için son 14 gündeki {answers} yapay zekâ yanıtından {rivalAnswers} tanesi rakipleri ({rivals}), {you} tanesi sizi andı. Bu öneri yakın bir ihtiyacı başka türlü soruyor.",
+        "rising": "Yükselişte",
+        "risingTip": "Google Trends'te yükselişte: “{keyword}” ilgisi son 12 ayda %{change} arttı.",
+        "risingTipNew": "Google Trends'te yükselişte: “{keyword}” son 12 ayda aranmaya başladı."
+      },
       "from": {
+        "gap": "Boşluklar",
+        "gapAbout": "son 14 gündeki yapay zekâ yanıtlarında rakiplerinizin sık, sizin ise nadiren anıldığınız promptlar. Öneriler yakın bir ihtiyacı sorar, aynı promptu tekrarlamaz.",
         "label": "Kaynak",
         "all": "Tüm kaynaklar",
         "allHint": "Yapay zekâ yanıtları, rakipler, Search Console, GA ve katalog",
         "catalog": "Yalnız katalog",
         "catalogHint": "Kategorilerinizden ve ürünlerinizden",
-        "picked": "Seçilenler…",
-        "pickedCount": "Seçilenler ({count})",
-        "pickedHint": "Kategori ya da ürün seçin",
-        "pickedHintPages": "Sitenizden sayfa seçin",
         "noCatalog": "Kataloğunuzda henüz öneri yazılacak bir şey yok.",
         "aboutLabel": "Kaynaklar hakkında",
         "dataHint": "Search Console, Google Analytics, ChatGPT fan-out'ları ya da ChatGPT takip soruları: yalnız o kaynaktan bir liste.",
@@ -20862,6 +20888,12 @@
         "fanout": "ChatGPT fan-out'ları",
         "follow_up": "ChatGPT takip soruları",
         "new": "Yeni",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "sektörünüz için, insanların Google’da aradıklarından yazılmış promptlar. Yalnızca markanıza uyanlar gelir.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompt}}",
+        "industry": "Sektör",
+        "pickIndustry": "Sektör seçin",
+        "soon": "Yakında",
         "notConnected": "Bağlı değil",
         "noneYet": "Henüz yok",
         "whyNotConnected": {
@@ -20869,12 +20901,14 @@
           "ga": "Sayfalarınızdan öneri almak için Ayarlar › Entegrasyonlar'da Google Analytics'i bağlayıp bir mülk eşleyin."
         },
         "whyNone": {
+          "gap": "Kapatılacak boşluk kalmadı: yapay zekâ yanıtları sizi yeterince anıyor ya da önerileri son 30 günde yazıldı.",
           "gsc": "Search Console sorgularının hepsi prompt'larınızda ya da bekleyen önerilerde zaten var.",
           "ga": "Henüz öneri alınacak gelir, dönüşüm ya da yapay zekâ ziyareti olan sayfa kalmadı.",
           "fanout": "ChatGPT'nin son 30 günde prompt'larınız için yaptığı aramalardan kalan yok: geri kalanı takipte, bekliyor ya da kaldırıldı.",
           "follow_up": "ChatGPT'nin son 30 günde en az iki cevabınızdan sonra önerdiği sorulardan kalan yok."
         },
         "counts": {
+          "gap": "{count} boşluk",
           "gsc": "{count} yeni arama",
           "ga": "{count} sayfa",
           "fanout": "{count} arama",
@@ -29911,6 +29945,7 @@
     "description": "Bir hesabı bulup planını, son dönemde ne kullandığını ve bize maliyetini görün; hesabı Stripe'taki aboneliğine bağlayın.",
     "sentimentLink": "Duygu",
     "trackingHealthLink": "Takip sağlığı",
+    "promptDataSetsLink": "Prompt veri setleri",
     "searchLabel": "Hesaplarda ara",
     "searchPlaceholder": "Hesap adı, e-posta, hesap kimliği veya Stripe müşterisi (cus_…)",
     "search": "Ara",
@@ -30484,6 +30519,62 @@
         "late_run": "Bir markanın çalıştırması başlangıcından {hours} saat sonra hâlâ bitmediyse",
         "backlog": "{count} görevden fazlası bir saatten uzun süredir bekliyorsa",
         "disk": "Veritabanı diskinin %{percent} kadarını aşarsa"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "Hesaplar",
+    "title": "Prompt veri setleri",
+    "description": "Bir sektörün anahtar kelime listesini, her birinin arkasındaki Google aramalarıyla birlikte prompt setine dönüştürün. Müşteriler bir seti yalnızca siz yayınlayınca görür.",
+    "new": {
+      "title": "Yeni set",
+      "industry": "Sektör",
+      "language": "Dil",
+      "file": "Anahtar kelime dosyası",
+      "start": "Yaz",
+      "hint": "Excel, CSV veya metin; her satırda bir anahtar kelime, en fazla {max, number} kelime.",
+      "read": "{count, plural, one {# anahtar kelime okundu} other {# anahtar kelime okundu}}",
+      "writing": "Bir set yazılıyor. Birkaç dakika sürer."
+    },
+    "refused": {
+      "invalid": "Bu dosyada kullanabileceğimiz anahtar kelime yok.",
+      "running": "Başka bir set yazılıyor. Bitince tekrar deneyin.",
+      "unavailable": "Sunucu yanıt vermedi. Tekrar deneyin."
+    },
+    "empty": "Henüz set yok.",
+    "columns": {
+      "industry": "Sektör",
+      "language": "Dil",
+      "status": "Durum",
+      "keywords": "Anahtar kelime",
+      "withVolume": "Hacmi olan",
+      "prompts": "Prompt",
+      "created": "Oluşturulma",
+      "prompt": "Prompt",
+      "stage": "Aşama",
+      "topic": "Konu",
+      "searches": "Google araması/ay"
+    },
+    "status": {
+      "writing": "Yazılıyor",
+      "draft": "Taslak",
+      "published": "Yayında",
+      "failed": "Başarısız"
+    },
+    "view": "Gör",
+    "publish": "Yayınla",
+    "remove": "Sil",
+    "failed": "İşlem olmadı. Tekrar deneyin.",
+    "shown": "{total, number} prompttan en çok aranan {shown, number} tanesi.",
+    "confirm": {
+      "cancel": "Vazgeç",
+      "publish": {
+        "title": "Bu set yayınlansın mı?",
+        "body": "{industry} için {count, plural, one {# prompt} other {# prompt}} müşterilere sunulacak. Bu sektör ve dilde şu an yayında olan set silinir."
+      },
+      "remove": {
+        "title": "Bu set silinsin mi?",
+        "body": "{industry} seti ve içindeki {count, plural, one {# prompt} other {# prompt}} silinir. Geri alınamaz."
       }
     }
   },

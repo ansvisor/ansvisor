@@ -20638,8 +20638,6 @@
         "filter": "Importazione di parole chiave",
         "badge": "Importazione di parole chiave",
         "tooltip": "Scritto per il tuo gruppo di parole chiave «{group}»: {keywords}. Copre {count, plural, one {# parola chiave} other {# parole chiave}} del tuo file.",
-        "menuItem": "Le tue parole chiave…",
-        "menuHint": "Incolla o carica",
         "emptyButton": "Usa le mie parole chiave",
         "stageAuto": "Automatico",
         "stagePick": "Scegli le fasi",
@@ -20743,8 +20741,6 @@
         "edited": "Modificato"
       },
       "byTopic": {
-        "menuItem": "Per argomento…",
-        "menuHint": "Scegli argomenti",
         "buttonTitle": "Scegli gli argomenti e ricevi 5, 10 o 25 prompt per ciascuno",
         "emptyButton": "Genera per argomento",
         "title": "Genera prompt per argomento",
@@ -20851,16 +20847,46 @@
         "waiting": "{names} è collegato e la prima sincronizzazione è in corso. I suggerimenti saranno disponibili al termine, di solito in pochi minuti."
       },
       "refreshed": "Suggerimenti aggiornati",
+      "start": {
+        "label": "Parti da",
+        "data": "Dati",
+        "topics": "Argomenti",
+        "pages": "Pagine",
+        "products": "Prodotti",
+        "keywords": "Parole chiave",
+        "hint": {
+          "data": "Scegli una fonte",
+          "topics": "Scegli argomenti",
+          "pages": "Scegli i tuoi URL",
+          "products": "Scegli dal catalogo",
+          "keywords": "Incolla o carica"
+        },
+        "picked": "Selezionati: {count}"
+      },
+      "dataSet": {
+        "badge": "Set di prompt",
+        "filter": "Set di prompt",
+        "searches": "{searches} ricerche Google/mese",
+        "tipTitle": "Ricerche Google dietro questo prompt",
+        "tipNote": "Ricerche Google mensili in tutto il mondo. I motori di IA non condividono le loro."
+      },
+      "gap": {
+        "badge": "Divario",
+        "filter": "Divari",
+        "score": "Concorrenti {rivals}/{answers} · Tu {you}/{answers}",
+        "tooltip": "Per «{prompt}», {rivalAnswers} risposte IA su {answers} negli ultimi 14 giorni hanno citato concorrenti ({rivals}) e {you} hanno citato te. Questa domanda affronta in altro modo un bisogno vicino.",
+        "rising": "In crescita",
+        "risingTip": "In crescita su Google Trends: l’interesse per «{keyword}» è salito del {change}% negli ultimi 12 mesi.",
+        "risingTipNew": "In crescita su Google Trends: «{keyword}» ha iniziato a essere cercato negli ultimi 12 mesi."
+      },
       "from": {
+        "gap": "Divari",
+        "gapAbout": "prompt le cui risposte IA degli ultimi 14 giorni citano di continuo i tuoi concorrenti e raramente te. I suggerimenti riguardano un bisogno vicino, mai lo stesso prompt.",
         "label": "Fonte",
         "all": "Tutte le fonti",
         "allHint": "Risposte IA, concorrenti, Search Console, GA e catalogo",
         "catalog": "Solo catalogo",
         "catalogHint": "Dalle tue categorie e prodotti",
-        "picked": "Elementi scelti…",
-        "pickedCount": "Elementi scelti ({count})",
-        "pickedHint": "Scegli categorie o prodotti",
-        "pickedHintPages": "Scegli pagine del tuo sito",
         "noCatalog": "Il tuo catalogo non ha ancora nulla da cui scrivere suggerimenti.",
         "aboutLabel": "Informazioni sulle fonti",
         "dataHint": "Search Console, Google Analytics, fan-out di ChatGPT o domande di follow-up di ChatGPT: un elenco solo da quella fonte.",
@@ -20870,6 +20896,12 @@
         "fanout": "Fan-out di ChatGPT",
         "follow_up": "Follow-up di ChatGPT",
         "new": "Nuovo",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "prompt per il tuo settore, scritti da ciò che le persone cercano su Google. Arrivano solo quelli adatti al tuo brand.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompt}}",
+        "industry": "Settore",
+        "pickIndustry": "Scegli un settore",
+        "soon": "Presto",
         "notConnected": "Non collegato",
         "noneYet": "Ancora nessuno",
         "whyNotConnected": {
@@ -20877,12 +20909,14 @@
           "ga": "Collega Google Analytics e associa una proprietà in Impostazioni › Integrazioni per ricevere suggerimenti dalle tue pagine."
         },
         "whyNone": {
+          "gap": "Non resta nessun divario: le risposte IA ti citano abbastanza spesso oppure i suggerimenti sono stati scritti negli ultimi 30 giorni.",
           "gsc": "Ogni query di Search Console è già coperta dai tuoi prompt o dai suggerimenti in attesa.",
           "ga": "Non resta ancora nessuna pagina con ricavi, conversioni o visite IA da cui suggerire.",
           "fanout": "Non resta nessuna ricerca fatta da ChatGPT per i tuoi prompt negli ultimi 30 giorni: le altre sono monitorate, in attesa o scartate.",
           "follow_up": "Non resta nessuna domanda suggerita da ChatGPT dopo almeno due tue risposte negli ultimi 30 giorni."
         },
         "counts": {
+          "gap": "{count} da colmare",
           "gsc": "{count, plural, one {# nuova ricerca} other {# nuove ricerche}}",
           "ga": "{count, plural, one {# pagina} other {# pagine}}",
           "fanout": "{count, plural, one {# ricerca} other {# ricerche}}",
@@ -29919,6 +29953,7 @@
     "description": "Trova un account per vederne il piano, cosa ha usato e quanto ci è costato di recente, e collegalo al suo abbonamento in Stripe.",
     "sentimentLink": "Sentiment",
     "trackingHealthLink": "Stato del monitoraggio",
+    "promptDataSetsLink": "Set di prompt",
     "searchLabel": "Cerca account",
     "searchPlaceholder": "Nome account, e-mail, ID account o cliente Stripe (cus_…)",
     "search": "Cerca",
@@ -30492,6 +30527,62 @@
         "late_run": "L’esecuzione di un brand non è terminata {hours} ore dopo l’avvio",
         "backlog": "Oltre {count} attività in attesa da più di un’ora",
         "disk": "Database oltre il {percent}% del suo disco"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "Account",
+    "title": "Set di prompt",
+    "description": "Trasforma l'elenco di parole chiave di un settore in un set di prompt, con le ricerche Google dietro ciascuno. I clienti vedono un set solo quando lo pubblichi.",
+    "new": {
+      "title": "Nuovo set",
+      "industry": "Settore",
+      "language": "Lingua",
+      "file": "File di parole chiave",
+      "start": "Scrivi",
+      "hint": "Excel, CSV o testo, una parola chiave per riga, al massimo {max, number}.",
+      "read": "{count, plural, one {# parola chiave letta} other {# parole chiave lette}}",
+      "writing": "Un set è in scrittura. Ci vogliono alcuni minuti."
+    },
+    "refused": {
+      "invalid": "Questo file non contiene parole chiave utilizzabili.",
+      "running": "È in scrittura un altro set. Riprova quando è finito.",
+      "unavailable": "Il server non ha risposto. Riprova."
+    },
+    "empty": "Ancora nessun set.",
+    "columns": {
+      "industry": "Settore",
+      "language": "Lingua",
+      "status": "Stato",
+      "keywords": "Parole chiave",
+      "withVolume": "Con volume",
+      "prompts": "Prompt",
+      "created": "Creato",
+      "prompt": "Prompt",
+      "stage": "Fase",
+      "topic": "Argomento",
+      "searches": "Ricerche Google/mese"
+    },
+    "status": {
+      "writing": "In scrittura",
+      "draft": "Bozza",
+      "published": "Pubblicato",
+      "failed": "Non riuscito"
+    },
+    "view": "Vedi",
+    "publish": "Pubblica",
+    "remove": "Elimina",
+    "failed": "Non ha funzionato. Riprova.",
+    "shown": "I {shown, number} più cercati su {total, number} prompt.",
+    "confirm": {
+      "cancel": "Annulla",
+      "publish": {
+        "title": "Pubblicare questo set?",
+        "body": "{count, plural, one {# prompt} other {# prompt}} per {industry} saranno proposti ai clienti. Il set ora pubblicato per questo settore e questa lingua viene eliminato."
+      },
+      "remove": {
+        "title": "Eliminare questo set?",
+        "body": "Il set {industry} e i suoi {count, plural, one {# prompt} other {# prompt}} vengono eliminati. L'operazione non si può annullare."
       }
     }
   },

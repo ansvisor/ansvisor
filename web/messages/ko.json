@@ -20613,8 +20613,6 @@
         "filter": "키워드 가져오기",
         "badge": "키워드 가져오기",
         "tooltip": "키워드 그룹 “{group}”용으로 작성됨: {keywords}. 파일의 {count, plural, other {# 개 키워드}}를 포함합니다.",
-        "menuItem": "내 키워드…",
-        "menuHint": "붙여넣기 또는 업로드",
         "emptyButton": "내 키워드 사용",
         "stageAuto": "자동",
         "stagePick": "단계 선택",
@@ -20718,8 +20716,6 @@
         "edited": "수정됨"
       },
       "byTopic": {
-        "menuItem": "토픽별…",
-        "menuHint": "토픽 선택",
         "buttonTitle": "토픽을 선택하고 각 토픽당 5개, 10개 또는 25개의 Prompt를 받으세요",
         "emptyButton": "토픽별 생성",
         "title": "토픽별 Prompt 생성",
@@ -20826,16 +20822,46 @@
         "waiting": "{names}이(가) 연결되었고 첫 동기화가 진행 중입니다. 완료되면 해당 추천을 사용할 수 있으며, 보통 몇 분 안에 끝납니다."
       },
       "refreshed": "추천을 새로 고쳤습니다",
+      "start": {
+        "label": "시작 기준",
+        "data": "데이터",
+        "topics": "토픽",
+        "pages": "페이지",
+        "products": "제품",
+        "keywords": "키워드",
+        "hint": {
+          "data": "소스 선택",
+          "topics": "토픽 선택",
+          "pages": "URL 선택",
+          "products": "카탈로그에서 선택",
+          "keywords": "붙여넣기 또는 업로드"
+        },
+        "picked": "{count}개 선택됨"
+      },
+      "dataSet": {
+        "badge": "프롬프트 데이터 세트",
+        "filter": "프롬프트 데이터 세트",
+        "searches": "Google 검색 월 {searches}회",
+        "tipTitle": "이 프롬프트의 바탕이 된 Google 검색",
+        "tipNote": "전 세계 월간 Google 검색량입니다. AI 엔진은 검색량을 공개하지 않습니다."
+      },
+      "gap": {
+        "badge": "격차",
+        "filter": "격차",
+        "score": "경쟁사 {rivals}/{answers} · 귀사 {you}/{answers}",
+        "tooltip": "“{prompt}”에 대한 지난 14일간의 AI 답변 {answers}개 중 {rivalAnswers}개가 경쟁사({rivals})를, {you}개가 귀사를 언급했습니다. 이 제안은 비슷한 필요를 다르게 묻습니다.",
+        "rising": "상승 중",
+        "risingTip": "Google 트렌드에서 상승 중: “{keyword}”에 대한 관심이 지난 12개월 동안 {change}% 늘었습니다.",
+        "risingTipNew": "Google 트렌드에서 상승 중: 지난 12개월 사이에 “{keyword}” 검색이 시작되었습니다."
+      },
       "from": {
+        "gap": "격차",
+        "gapAbout": "지난 14일 동안 AI 답변이 경쟁사는 계속 언급하고 귀사는 거의 언급하지 않은 프롬프트입니다. 제안은 비슷한 필요를 묻고 같은 프롬프트를 반복하지 않습니다.",
         "label": "소스",
         "all": "모든 소스",
         "allHint": "AI 답변, 경쟁사, Search Console, GA, 카탈로그",
         "catalog": "카탈로그만",
         "catalogHint": "카테고리와 제품에서",
-        "picked": "선택한 항목…",
-        "pickedCount": "선택한 항목 ({count})",
-        "pickedHint": "카테고리나 제품 선택",
-        "pickedHintPages": "사이트 페이지 선택",
         "noCatalog": "카탈로그에 아직 제안을 작성할 항목이 없습니다.",
         "aboutLabel": "소스 정보",
         "dataHint": "Search Console, Google Analytics, ChatGPT fan-out 또는 ChatGPT 후속 질문: 해당 소스에서만 만든 목록입니다.",
@@ -20845,6 +20871,12 @@
         "fanout": "ChatGPT fan-out",
         "follow_up": "ChatGPT 후속 질문",
         "new": "새로움",
+        "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "사람들이 Google에서 검색하는 내용으로 작성한 업종별 프롬프트입니다. 브랜드에 맞는 것만 추가됩니다.",
+        "dataSetsCount": "{count, plural, other {프롬프트 #개}}",
+        "industry": "업종",
+        "pickIndustry": "업종 선택",
+        "soon": "출시 예정",
         "notConnected": "연결 안 됨",
         "noneYet": "아직 없음",
         "whyNotConnected": {
@@ -20852,12 +20884,14 @@
           "ga": "페이지에서 제안을 받으려면 설정 › 통합에서 Google Analytics를 연결하고 속성을 지정하세요."
         },
         "whyNone": {
+          "gap": "남은 격차가 없습니다. AI 답변이 귀사를 충분히 언급하거나, 지난 30일 동안 제안이 이미 작성되었습니다.",
           "gsc": "모든 Search Console 쿼리가 이미 추적 중인 Prompt나 대기 중인 제안에 포함되어 있습니다.",
           "ga": "제안할 수 있는 매출, 전환 또는 AI 방문이 있는 페이지가 아직 남아 있지 않습니다.",
           "fanout": "지난 30일 동안 ChatGPT가 Prompt를 위해 실행한 검색 중 남은 것이 없습니다. 나머지는 추적 중, 대기 중 또는 제외되었습니다.",
           "follow_up": "지난 30일 동안 답변 2개 이상 뒤에 ChatGPT가 제안한 질문 중 남은 것이 없습니다."
         },
         "counts": {
+          "gap": "{count}개",
           "gsc": "새 검색 {count}개",
           "ga": "페이지 {count}개",
           "fanout": "검색 {count}개",
@@ -29894,6 +29928,7 @@
     "description": "계정을 찾아 요금제, 최근 사용량과 우리 측 비용을 확인하고 Stripe 구독과 연결합니다.",
     "sentimentLink": "감성",
     "trackingHealthLink": "추적 상태",
+    "promptDataSetsLink": "프롬프트 데이터 세트",
     "searchLabel": "계정 검색",
     "searchPlaceholder": "계정 이름, 이메일, 계정 ID 또는 Stripe 고객(cus_…)",
     "search": "검색",
@@ -30467,6 +30502,62 @@
         "late_run": "브랜드 실행이 시작 후 {hours}시간이 지나도 끝나지 않음",
         "backlog": "1시간 넘게 대기 중인 작업이 {count}개 초과",
         "disk": "데이터베이스가 디스크의 {percent}% 초과"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "계정",
+    "title": "프롬프트 데이터 세트",
+    "description": "업종의 키워드 목록을 각각의 Google 검색량이 포함된 프롬프트 세트로 만드세요. 게시하기 전까지 고객에게 표시되지 않습니다.",
+    "new": {
+      "title": "새 세트",
+      "industry": "업종",
+      "language": "언어",
+      "file": "키워드 파일",
+      "start": "작성",
+      "hint": "Excel, CSV 또는 텍스트, 한 행에 키워드 하나, 최대 {max, number}개.",
+      "read": "{count, plural, other {키워드 #개를 읽었습니다}}",
+      "writing": "세트를 작성하고 있습니다. 몇 분 걸립니다."
+    },
+    "refused": {
+      "invalid": "이 파일에는 사용할 수 있는 키워드가 없습니다.",
+      "running": "다른 세트를 작성하고 있습니다. 완료된 후 다시 시도하세요.",
+      "unavailable": "서버가 응답하지 않았습니다. 다시 시도하세요."
+    },
+    "empty": "아직 세트가 없습니다.",
+    "columns": {
+      "industry": "업종",
+      "language": "언어",
+      "status": "상태",
+      "keywords": "키워드",
+      "withVolume": "검색량 있음",
+      "prompts": "프롬프트",
+      "created": "생성일",
+      "prompt": "프롬프트",
+      "stage": "단계",
+      "topic": "주제",
+      "searches": "Google 검색/월"
+    },
+    "status": {
+      "writing": "작성 중",
+      "draft": "초안",
+      "published": "게시됨",
+      "failed": "실패"
+    },
+    "view": "보기",
+    "publish": "게시",
+    "remove": "삭제",
+    "failed": "처리하지 못했습니다. 다시 시도하세요.",
+    "shown": "프롬프트 {total, number}개 중 검색량이 가장 많은 {shown, number}개.",
+    "confirm": {
+      "cancel": "취소",
+      "publish": {
+        "title": "이 세트를 게시할까요?",
+        "body": "{industry} 프롬프트 {count, plural, other {#개}}가 고객에게 제공됩니다. 이 업종과 언어로 현재 게시된 세트는 삭제됩니다."
+      },
+      "remove": {
+        "title": "이 세트를 삭제할까요?",
+        "body": "{industry} 세트와 프롬프트 {count, plural, other {#개}}가 삭제됩니다. 되돌릴 수 없습니다."
       }
     }
   },

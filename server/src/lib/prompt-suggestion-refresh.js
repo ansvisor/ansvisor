@@ -14,6 +14,15 @@ import { withRetry } from './retry.js';
 import { getGscSuggestionCandidates } from './gsc-suggestions.js';
 import { getGaSuggestionCandidates } from './ga-suggestions.js';
 import { followUpKey, getFollowUpSuggestionCandidates } from './follow-up-suggestions.js';
+import { DATA_SET_SOURCE, chooseFromDataSet, dataSetSourceData } from './data-set-suggestions.js';
+import {
+  MAX_GAPS,
+  SUGGESTIONS_PER_GAP,
+  gapSourceData,
+  getGapSuggestionCandidates,
+  isRelevantGapSuggestion,
+  withoutGapKey,
+} from './gap-suggestions.js';
 import {
   allBrandPromptTexts,
   brandPromptsById,
@@ -231,12 +240,23 @@ export const LARGE_LIST_MIN_PROMPTS = 1000;
 /**
  * Where Find New Prompts writes a list from (owner, 2026-12-22, option A):
  * every source, the catalog alone or the items picked; or one of the brand's
- * data sources alone (owner, 2026-12-24): Search Console, Analytics, ChatGPT's
- * fan-out searches or its follow-up questions.
+ * data sources alone (owner, 2026-12-24): its visibility gaps, Search Console,
+ * Analytics, ChatGPT's fan-out searches or its follow-up questions; or an
+ * Ansvisor Prompt Data Set (owner, 2026-12-27).
  */
-export const SUGGESTION_SOURCES = ['all', 'catalog', 'picked', 'gsc', 'ga', 'fanout', 'follow_up'];
+export const SUGGESTION_SOURCES = [
+  'all',
+  'catalog',
+  'picked',
+  'gap',
+  'gsc',
+  'ga',
+  'fanout',
+  'follow_up',
+  DATA_SET_SOURCE,
+];
 /** The sources a model writes a list from alone, and the source their rows keep. */
-export const DATA_ONLY_SOURCES = { gsc: 'gsc', ga: 'ga', follow_up: 'chatgpt' };
+export const DATA_ONLY_SOURCES = { gap: 'gap', gsc: 'gsc', ga: 'ga', follow_up: 'chatgpt' };
 /** ChatGPT's fan-out searches, brought in as ChatGPT searched them (fanout-suggestions.js). */
 export const FANOUT_SOURCE = 'fanout';
 /** The refusal of a list from one data source when it has nothing to write from. */
@@ -309,6 +329,8 @@ const MIN_FROM_SEARCH_CONSOLE = 10;
 const MIN_FROM_ANALYTICS = 6;
 /** ChatGPT's own follow-up questions (#3530): asked of the model like Search Console's queries. */
 const MIN_FROM_FOLLOW_UPS = 3;
+/** The brand's visibility gaps (owner, 2026-12-27). */
+const MIN_FROM_GAPS = 4;
 const MIN_FROM_CATALOG = 5;
 /**
  * A store's catalog share of a whole list (owner, 2026-12-22): about one in
@@ -381,6 +403,13 @@ const newSuggestionSchema = z.object({
           .optional()
           .describe(
             'ONLY when this suggestion was derived from one of the provided ChatGPT follow-up questions: the EXACT question, verbatim. Omit for all other suggestions.',
+          ),
+        sourceGap: z
+          .string()
+          .max(10)
+          .optional()
+          .describe(
+            'ONLY when this suggestion was derived from one of the provided visibility gaps: the gap\'s key, verbatim (e.g. "G1"). Omit for all other suggestions.',
           ),
         sourceCategory: z
           .string()
@@ -568,6 +597,12 @@ async function generateSuggestions(
         only === 'follow_up' ? { limit: target } : undefined,
       );
 
+  // The tracked prompts whose answers name competitors and not the brand
+  // (00739), read from stored answers — [] without any, like the others.
+  const gapCandidates = skip('gap')
+    ? []
+    : await getGapSuggestionCandidates(brandId, only === 'gap' ? { limit: MAX_GAPS } : {});
+
   // What the brand sells (ECOM-003): its catalog's categories and price bands
   // — [] without a catalog, which keeps every prompt block below unchanged.
   // Its focus categories first, then the others in turn (scale PR 24), as
@@ -597,12 +632,15 @@ async function generateSuggestions(
 
   // One data source alone: as many suggestions as it has candidates, at most
   // the list's size; none, and nothing is asked of the model.
+  // A gap gives several, each asking its need another way.
   const onlyCount =
-    only === 'gsc'
-      ? gscCandidates.length
-      : only === 'ga'
-        ? gaCandidates.length
-        : followUpCandidates.length;
+    only === 'gap'
+      ? gapCandidates.length * SUGGESTIONS_PER_GAP
+      : only === 'gsc'
+        ? gscCandidates.length
+        : only === 'ga'
+          ? gaCandidates.length
+          : followUpCandidates.length;
   if (only && onlyCount === 0) {
     throw Object.assign(new Error('That source has nothing to write suggestions from yet.'), {
       status: 409,
@@ -645,6 +683,7 @@ async function generateSuggestions(
         // Picked pages: every part sees all of them, as picked catalog items.
         gaCandidates: picked ? gaCandidates : partOf(gaCandidates, part, parts),
         followUpCandidates: partOf(followUpCandidates, part, parts),
+        gapCandidates: partOf(gapCandidates, part, parts),
         // Every part sees every category, each leaning its own way (PART_FOCUS),
         // and asks its share of the list's catalog questions.
         catalogCandidates,
@@ -671,6 +710,7 @@ async function generateSuggestions(
     gscCandidates,
     gaCandidates,
     followUpCandidates,
+    gapCandidates,
     catalogCandidates,
     productCandidates,
     pairCandidates,
@@ -680,6 +720,7 @@ async function generateSuggestions(
 
 /** What a list from one data source alone is written from, and the field each suggestion names it by. */
 const ONLY_FROM = {
+  gap: { list: "the brand's visibility gaps listed below", field: 'sourceGap' },
   gsc: { list: 'the Google Search Console queries listed below', field: 'sourceQuery' },
   ga: { list: "the brand's Google Analytics pages listed below", field: 'sourcePage' },
   follow_up: {
@@ -708,6 +749,7 @@ async function generatePart({
   gscCandidates,
   gaCandidates,
   followUpCandidates = [],
+  gapCandidates = [],
   catalogCandidates,
   catalogAtLeast = Math.min(MIN_FROM_CATALOG, catalogCandidates.length),
   productCandidates,
@@ -765,9 +807,14 @@ ${
 - CHATGPT'S FOLLOW-UP QUESTIONS: a list of the follow-up questions ChatGPT itself suggested to people after answering this brand's tracked prompts is provided, each with how many answers suggested it. Derive at least ${Math.min(MIN_FROM_FOLLOW_UPS, followUpCandidates.length)} suggestions from those questions: write each as a standalone question a person would ask an AI assistant, keeping its subject exactly. ChatGPT often words them as offers ("Would you like me to compare…?", "Want a checklist for…?"): ask the underlying question instead ("How do … compare?"). Skip one that only makes sense inside its conversation. For each such suggestion set sourceFollowUp to the EXACT question as listed, verbatim. Never set sourceFollowUp on suggestions that did not come from that list, and never set it together with sourceQuery or sourcePage.`
       : ''
   }${
+    gapCandidates.length
+      ? `
+- VISIBILITY GAPS: tracked prompts whose AI answers name this brand's competitors and rarely or never the brand are provided, each keyed G1, G2…. Derive at least ${Math.min(MIN_FROM_GAPS, gapCandidates.length)} suggestions from those gaps: never the tracked prompt again nor a rephrasing of it, but a neighbouring question the same buyer asks, such as for another use, budget or kind of person, or one option against another. Stay on what the brand itself offers, as its description says: skip a gap that has drifted from its business. For each such suggestion set sourceGap to the gap's key, verbatim, and never write the key in its reason. Never set sourceGap on suggestions that did not come from that list, and never set it together with another source field.`
+      : ''
+  }${
     only
       ? `
-- ONLY FROM WHAT IS LISTED: the person asked for suggestions from ${ONLY_FROM[only].list} alone, and nothing else. Write one suggestion for each item listed, in the list's order, and no others; set ${ONLY_FROM[only].field} on each.`
+- ONLY FROM WHAT IS LISTED: the person asked for suggestions from ${ONLY_FROM[only].list} alone, and nothing else. Write ${only === 'gap' ? `up to ${SUGGESTIONS_PER_GAP} suggestions for each gap listed, each asking its need a different way` : 'one suggestion for each item listed'}, in the list's order, and no others; set ${ONLY_FROM[only].field} on each.`
       : ''
   }${storeChoiceRule({ store, brandName: ctx.brand?.name ?? '' })}${
     catalogOnly
@@ -863,6 +910,18 @@ ${gaCandidates
 
 Follow-up questions ChatGPT suggested after this brand's tracked answers (last 30 days, none tracked yet):
 ${followUpCandidates.map((c) => `  • "${c.question}" — after ${c.answers.toLocaleString('en-US')} answers`).join('\n')}`
+      : ''
+  }${
+    gapCandidates.length
+      ? `
+
+Visibility gaps (tracked prompts, last 14 days of AI answers):
+${gapCandidates
+  .map(
+    (c) =>
+      `  • ${c.key}: "${c.prompt}" — competitors named in ${c.rivalAnswers} of ${c.answers} answers${c.rivals.length ? ` (${c.rivals.join(', ')})` : ''}, the brand in ${c.brandAnswers}`,
+  )
+  .join('\n')}`
       : ''
   }
 
@@ -1123,6 +1182,58 @@ async function writeFanoutSuggestions(brandId, { log, target, waitingTexts, keep
 }
 
 /**
+ * A list from an Ansvisor Prompt Data Set (00740): the prompts of the
+ * industry's published set that fit the brand (data-set-suggestions.js), each
+ * with the Google searches it was written from. `industry`: the one picked in
+ * the menu, else the brand's. Throws 409 `no_source_data` when none fits.
+ */
+async function writeDataSetSuggestions(
+  brandId,
+  { log, target, language, stage, industry, waitingTexts, keep },
+) {
+  const [ctx, trackedTexts, topicIds, { data: brand, error }] = await Promise.all([
+    loadSuggestionContext(brandId),
+    allBrandPromptTexts(brandId),
+    brandTopicIds(brandId, log),
+    supabaseAdmin.from('brands').select('industry').eq('id', brandId).single(),
+  ]);
+  if (error) throw error;
+  const from = industry || brand.industry;
+  const chosen = from
+    ? await chooseFromDataSet({
+        ctx,
+        industry: from,
+        language: language || ctx.brand.language || 'en',
+        stage,
+        count: target,
+        takenTexts: [...trackedTexts, ...waitingTexts],
+        log,
+      })
+    : [];
+  if (chosen.length === 0) {
+    throw Object.assign(new Error('No new prompt in this data set fits your brand.'), {
+      status: 409,
+      code: NO_SOURCE_DATA,
+    });
+  }
+  const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();
+  const rows = chosen.map(({ prompt, text, topic }) => ({
+    brand_id: brandId,
+    suggested_text: text,
+    topic_name: topic || prompt.topic,
+    topic_id: topicIds.get(topicKey(topic || prompt.topic)) ?? null,
+    reason: null,
+    est_volume: prompt.volume ?? null,
+    source: DATA_SET_SOURCE,
+    source_data: dataSetSourceData(prompt, from),
+    funnel_stage: prompt.stage,
+    status: 'new',
+    expires_at: expiresAt,
+  }));
+  return replaceNewSuggestions(brandId, rows, log, { keep });
+}
+
+/**
  * Generates a fresh batch of prompt suggestions for the brand and puts it in
  * place of its undecided ones (replaceNewSuggestions), or, with `append`,
  * on top of them. Shared by the Prompts page's Find New Prompts
@@ -1148,16 +1259,17 @@ async function writeFanoutSuggestions(brandId, { log, target, waitingTexts, keep
  *   ('all', the default), the catalog alone ('catalog'), or the categories
  *   and products in `picks` ('picked': { categoryIds, productIds }). From
  *   the catalog, it throws 409 `no_catalog` when there is nothing to write
- *   from, before any model call. One data source alone ('gsc', 'ga',
+ *   from, before any model call. One data source alone ('gap', 'gsc', 'ga',
  *   'follow_up', DATA_ONLY_SOURCES): only its candidates, one suggestion
- *   each up to the list's size; 'fanout': ChatGPT's searches as it ran them,
- *   with no model call (writeFanoutSuggestions). Either throws 409
- *   `no_source_data` when its source has nothing.
+ *   each (SUGGESTIONS_PER_GAP for a gap) up to the list's size; 'fanout': ChatGPT's searches as it ran them,
+ *   with no model call (writeFanoutSuggestions); 'data_set': the prompts of
+ *   `industry`'s data set that fit the brand (writeDataSetSuggestions). Each
+ *   throws 409 `no_source_data` when its source has nothing.
  * @returns {Promise<object[]>} the brand's undecided suggestions now
  */
 export async function refreshBrandSuggestions(
   brandId,
-  { orgId, log, plan, language, stage, keeping, append = false, count, source, picks },
+  { orgId, log, plan, language, stage, keeping, append = false, count, source, picks, industry },
 ) {
   // The organization's plan sets the list's size; unread, the full list.
   const orgPlan = plan ?? (await getOrgPlan(orgId).catch(() => null));
@@ -1185,11 +1297,23 @@ export async function refreshBrandSuggestions(
   if (source === FANOUT_SOURCE) {
     return writeFanoutSuggestions(brandId, { log, target, waitingTexts, keep });
   }
+  if (source === DATA_SET_SOURCE) {
+    return writeDataSetSuggestions(brandId, {
+      log,
+      target,
+      language,
+      stage,
+      industry,
+      waitingTexts,
+      keep,
+    });
+  }
   const {
     suggestions,
     gscCandidates,
     gaCandidates,
     followUpCandidates,
+    gapCandidates,
     catalogCandidates,
     productCandidates,
     pairCandidates,
@@ -1222,6 +1346,7 @@ export async function refreshBrandSuggestions(
   );
   const candidateByProduct = new Map(productCandidates.map((c) => [normalizeQuery(c.product), c]));
   const candidateByPair = new Map(pairCandidates.map((c) => [normalizeQuery(c.key), c]));
+  const candidateByGap = new Map(gapCandidates.map((c) => [normalizeQuery(c.key), c]));
   const candidateByFollowUp = new Map(followUpCandidates.map((c) => [followUpKey(c.question), c]));
   // A suggestion repeating a prompt the brand has is no suggestion.
   const tracked = new Set(trackedTexts.map(promptKey));
@@ -1268,16 +1393,29 @@ export async function refreshBrandSuggestions(
       s.sourceFollowUp
         ? candidateByFollowUp.get(followUpKey(s.sourceFollowUp))
         : undefined;
+    const gapCandidate =
+      !candidate &&
+      !gaCandidate &&
+      !pairCandidate &&
+      !productCandidate &&
+      !catalogCandidate &&
+      !followUpCandidate &&
+      s.sourceGap
+        ? candidateByGap.get(normalizeQuery(s.sourceGap))
+        : undefined;
+    const relevance = toRelevance(s.relevance);
+    // A gap can lead away from the business: one rated off it is left out.
+    if (gapCandidate && !isRelevantGapSuggestion(relevance)) continue;
     rows.push({
       brand_id: brandId,
       suggested_text: s.text,
       topic_name: s.topic,
       topic_id: topicId,
-      reason: s.reason,
+      reason: withoutGapKey(s.reason, gapCandidate),
       // Sanity clamp replacing the removed schema ceiling — one absurd
       // estimate must cap out, not reject the whole generated batch.
       est_volume: Math.min(s.estVolume, 10_000_000),
-      relevance: toRelevance(s.relevance),
+      relevance,
       source: candidate
         ? 'gsc'
         : gaCandidate
@@ -1286,7 +1424,9 @@ export async function refreshBrandSuggestions(
             ? 'catalog'
             : followUpCandidate
               ? 'chatgpt'
-              : 'llm',
+              : gapCandidate
+                ? 'gap'
+                : 'llm',
       source_data: candidate
         ? {
             query: candidate.query,
@@ -1336,7 +1476,9 @@ export async function refreshBrandSuggestions(
                   }
                 : followUpCandidate
                   ? { question: followUpCandidate.question, answers: followUpCandidate.answers }
-                  : null,
+                  : gapCandidate
+                    ? gapSourceData(gapCandidate)
+                    : null,
       status: 'new',
       expires_at: expiresAt,
       // Only when a stage was asked: a refresh without one writes its rows
