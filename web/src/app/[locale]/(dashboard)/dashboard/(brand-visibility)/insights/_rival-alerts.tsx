@@ -7,7 +7,8 @@ import { Link } from '@/i18n/navigation';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { actionHref } from '@/lib/action-center/queue';
-import { getRivalSignals, type RivalSignalsResult } from '@/lib/actions/rival-alerts';
+import type { RivalSignalsResult } from '@/lib/actions/rival-alerts';
+import { getRivalSignals } from '@/lib/visibility-reads';
 import { pickRivalAlerts, stillDismissed, type RivalAlert } from '@/lib/rival-alerts';
 
 const SIGNALS_HREF = '/dashboard/action-center/signals';

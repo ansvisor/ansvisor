@@ -12,7 +12,8 @@ import { ReadError } from '@/components/brand-visibility/read-error';
 import { FeedRow } from '@/components/insights/this-month-feed';
 import { HideCardButton } from './_hide-card-button';
 import { platformLabel } from '@/config/platform-labels';
-import { getThisMonthWork, type ThisMonthWorkResult } from '@/lib/actions/insights-this-month';
+import type { ThisMonthWorkResult } from '@/lib/actions/insights-this-month';
+import { getThisMonthWork } from '@/lib/visibility-reads';
 import {
   monthSoFar,
   ringArcs,

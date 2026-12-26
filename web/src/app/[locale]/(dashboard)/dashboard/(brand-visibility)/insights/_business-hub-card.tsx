@@ -12,9 +12,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useUserRole } from '@/hooks/use-user-role';
 import {
   deleteBusinessHubSnapshot,
-  getBusinessHubCard,
   type BusinessHubCard as CardData,
 } from '@/lib/actions/business-hub';
+import { getBusinessHubCard } from '@/lib/visibility-reads';
 import { changeOf, isTrackedTopic, type BusinessHubEntry } from '@/lib/business-hub/numbers';
 import { numberFormat } from '@/lib/number-format';
 import { readUrlParam, writeUrlParams } from '@/lib/url-state';

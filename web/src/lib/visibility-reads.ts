@@ -3,6 +3,14 @@ import type * as citations from '@/lib/actions/citations';
 import type * as competitor from '@/lib/actions/competitor';
 import type * as dataHealth from '@/lib/actions/data-health';
 import type * as firstTimes from '@/lib/actions/first-times';
+import type * as insightsAnswers from '@/lib/actions/insights-answers';
+import type * as changeAlerts from '@/lib/actions/change-alerts';
+import type * as rivalAlerts from '@/lib/actions/rival-alerts';
+import type * as thisMonth from '@/lib/actions/insights-this-month';
+import type * as openActions from '@/lib/actions/open-actions-by-kpi';
+import type * as businessHub from '@/lib/actions/business-hub';
+import type * as prompt from '@/lib/actions/prompt';
+import type * as userBrandState from '@/lib/actions/user-brand-state';
 import type * as lostPrompts from '@/lib/actions/lost-prompts';
 import type * as mentions from '@/lib/actions/mentions';
 import type * as shopping from '@/lib/actions/shopping';
@@ -40,6 +48,16 @@ export const VISIBILITY_READS = [
   'chosenFirst',
   // Overview's first times in AI (#3849).
   'firstTimes',
+  // Overview's cards and panels.
+  'insightsAnswers',
+  'insightsBreakdown',
+  'insightsBrandChanges',
+  'insightsRivalSignals',
+  'insightsThisMonth',
+  'insightsOpenActions',
+  'insightsBusinessHub',
+  'insightsLocationQuota',
+  'insightsUserState',
   'filterOptions',
   'trackingWindow',
   'prompts',
@@ -126,6 +144,19 @@ export const getDataHealth = via<typeof dataHealth.getDataHealth>('dataHealth');
 export const getRepeatGaps = via<typeof dataHealth.getRepeatGaps>('repeatGaps');
 export const getChosenFirst = via<typeof chosenFirst.getChosenFirst>('chosenFirst');
 export const getFirstTimes = via<typeof firstTimes.getFirstTimes>('firstTimes');
+// Overview's cards and panels.
+export const getInsightsAnswers = via<typeof insightsAnswers.getInsightsAnswers>('insightsAnswers');
+export const getInsightsBreakdown = via<typeof tracking.getInsightsBreakdown>('insightsBreakdown');
+export const getBrandChanges = via<typeof changeAlerts.getBrandChanges>('insightsBrandChanges');
+export const getRivalSignals = via<typeof rivalAlerts.getRivalSignals>('insightsRivalSignals');
+export const getThisMonthWork = via<typeof thisMonth.getThisMonthWork>('insightsThisMonth');
+export const getOpenActionCountsByKpi =
+  via<typeof openActions.getOpenActionCountsByKpi>('insightsOpenActions');
+export const getBusinessHubCard = via<typeof businessHub.getBusinessHubCard>('insightsBusinessHub');
+export const getLocationQuota = via<typeof prompt.getLocationQuota>('insightsLocationQuota');
+export const readUserBrandState =
+  via<typeof userBrandState.readUserBrandState>('insightsUserState');
+
 export const getBrandFilterOptions = via<typeof tracking.getBrandFilterOptions>('filterOptions');
 export const getTrackingWindow = via<typeof tracking.getTrackingWindow>('trackingWindow');
 export const getBrandPrompts = via<typeof tracking.getBrandPrompts>('prompts');
