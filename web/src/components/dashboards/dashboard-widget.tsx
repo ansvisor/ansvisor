@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   ArrowLeft,
@@ -99,7 +99,7 @@ export function DashboardWidgetView({
 }) {
   const t = useTranslations('dashboards');
   const own = hasOwnFilters(widget);
-  const f = widgetFilters(widget, bar);
+  const f = useMemo(() => widgetFilters(widget, bar), [widget, bar]);
   const name = widget.settings.title || t(`widgets.${widget.type}`);
   const caption = [
     widget.settings.title,
@@ -229,7 +229,12 @@ export function DashboardWidgetView({
   );
 }
 
-function WidgetBody({
+/**
+ * The widget's card. Drawn again only when its own read, settings or filters
+ * change: a dashboard's charts are heavy, and dragging a widget or another
+ * card's read arriving would otherwise draw every one of them.
+ */
+const WidgetBody = memo(function WidgetBody({
   brandId,
   widget,
   filters,
@@ -405,7 +410,7 @@ function WidgetBody({
       );
     }
   }
-}
+});
 
 function EmptyCard({ text }: { text: string }) {
   return (
