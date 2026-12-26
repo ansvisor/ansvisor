@@ -23,12 +23,12 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-  getTopicSuggestions,
   refreshTopicSuggestions,
   acceptTopicSuggestion,
   dismissTopicSuggestion,
   type TopicSuggestion,
 } from '@/lib/actions/topic-suggestions';
+import { getTopicSuggestions } from '@/lib/prompt-tab-reads';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { readWithOneRetry, type ReadFailure } from '@/lib/api-failure';
@@ -42,12 +42,6 @@ interface Props {
   /** admin/manager only — read-only card when false (#463). */
   canManage: boolean;
   onAccepted?: () => void;
-  /**
-   * Once the tab's own data is in: the stored ideas are read then, so the
-   * closed card names them (topic suggestions mockup, 2026-12-11) without
-   * holding up the tab's read in Next's server-action queue (#313).
-   */
-  ready?: boolean;
 }
 
 /** localStorage key remembering whether the card is expanded across visits. */
@@ -73,7 +67,7 @@ const SOURCE_BADGES = {
   fanout: { Icon: Search, tone: LABEL_TONE.searchConsole, icon: LABEL_ICON.searchConsole },
 } as const;
 
-export function TopicSuggestionsCard({ brandId, canManage, onAccepted, ready = false }: Props) {
+export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) {
   const [suggestions, setSuggestions] = useState<TopicSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -136,11 +130,10 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted, ready = f
     setLoading(false);
   }, [brandId]);
 
-  // Fetch once the card is expanded, or once the tab's own data is in
-  // (`ready`) — never on page load. A mount-time call would sit first in
-  // Next's serialized action queue and stall the leaderboard's own data
-  // fetch behind it (#313). Generation is a separate, explicit button —
-  // this fetch only reads persisted rows.
+  // Read with the tab, so the closed card names the ideas (topic suggestions
+  // mockup, 2026-12-11), through a route: beside the leaderboard's own read,
+  // never ahead of it in Next's server-action queue (#313). Generation is a
+  // separate, explicit button: this only reads persisted rows.
   useEffect(() => {
     setLoaded(false);
     setSuggestions([]);
@@ -148,11 +141,11 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted, ready = f
   }, [brandId]);
 
   useEffect(() => {
-    if ((expanded || ready) && !loaded && !loading && !error) {
+    if (!loaded && !loading && !error) {
       load();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [expanded, ready, loaded, brandId]);
+  }, [loaded, brandId]);
 
   const handleRefresh = async () => {
     setRefreshing(true);

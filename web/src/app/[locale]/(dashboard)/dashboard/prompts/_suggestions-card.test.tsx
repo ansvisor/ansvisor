@@ -39,6 +39,7 @@ const actions = vi.hoisted(() => ({
   getSuggestionSourceCounts: vi.fn(),
 }));
 vi.mock('@/lib/actions/prompt-suggestions', () => actions);
+vi.mock('@/lib/prompt-tab-reads', () => actions);
 
 // The stage of the list last asked for, kept per brand in memory here
 // rather than in the browser's storage.

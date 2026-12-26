@@ -2,11 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
-import {
-  getSuggestionSourceStates,
-  type SourceState,
-  type SuggestionSourceStates,
-} from '@/lib/actions/integrations';
+import type { SourceState, SuggestionSourceStates } from '@/lib/actions/integrations';
+import { getSuggestionSourceStates } from '@/lib/prompt-tab-reads';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useDemoBrand } from '@/components/providers/demo-brand-provider';
@@ -20,8 +17,6 @@ export function isAwaitingData(s: SourceState): boolean {
 }
 
 const POLL_MS = 30_000;
-/** The topic ideas are read after the prompt list, or after this long if the list stalls. */
-const IDEAS_AFTER_MS = 4_000;
 // A first sync takes minutes. Past this, stop polling — a sync that failed
 // would otherwise keep the page asking forever; the nightly run retries it.
 const MAX_POLLS = 20;
@@ -96,18 +91,13 @@ export function SuggestionsTab({
   }, [brandId]);
 
   // "Discover new areas": topic ideas for admins and managers on a plan with
-  // topic suggestions, never on the demo brand. Read once the prompt list has
-  // its own, so neither waits behind the other in the server-action queue.
+  // topic suggestions, never on the demo brand. Read beside the prompt list
+  // (prompt-tab-reads): they stand above it, and coming later moved it down.
   const { canManage } = useUserRole();
   const { canUse } = useFeatureGate();
   const { isDemo } = useDemoBrand();
   const topicIdeasAllowed = canManage && canUse('topic_suggestions') && !isDemo;
-  const [listRead, setListRead] = useState<string | null>(null);
-  useEffect(() => {
-    const timer = setTimeout(() => setListRead(brandId), IDEAS_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, [brandId]);
-  const topicIdeas = useTopicIdeas(brandId, topicIdeasAllowed, listRead === brandId);
+  const topicIdeas = useTopicIdeas(brandId, topicIdeasAllowed);
 
   return (
     <>
@@ -121,10 +111,7 @@ export function SuggestionsTab({
         limitActions={limitActions}
         upgradeAction={upgradeAction}
         exportRef={exportRef}
-        onCountChange={(count) => {
-          setListRead(brandId);
-          onCountChange?.(count);
-        }}
+        onCountChange={onCountChange}
       />
     </>
   );
