@@ -27640,7 +27640,14 @@
           "directory": "Votre annuaire ajoute et retire les personnes, avec leur équipe et leur rôle.",
           "workspaceGroups": "Les groupes Google décident qui a accès, avec son équipe et son rôle.",
           "activityStream": "Votre journal d’activité, envoyé en continu à vos outils de sécurité.",
-          "builder": "Il améliore votre site avec vos données Ansvisor."
+          "builder": "Il améliore votre site avec vos données Ansvisor.",
+          "channelRelay": "Daily Pulse et les mises à jour du suivi dans votre canal.",
+          "workflowNodes": "Vos données de visibilité IA dans vos workflows n8n.",
+          "editorCheck": "Le score de préparation à l’IA de la page que vous rédigez.",
+          "browserCheck": "Le score de préparation à l’IA de chaque page que vous ouvrez.",
+          "sheetFunctions": "Vos chiffres de visibilité IA dans n’importe quelle cellule.",
+          "terminal": "Vos chiffres de visibilité IA dans le terminal ou la CI.",
+          "shopifyOrders": "Compte les commandes de votre boutique issues de visites IA."
         }
       },
       "soon": {
@@ -27670,7 +27677,6 @@
         },
         "items": {
           "google-merchant-center": "Données produits et shopping pour la visibilité dans le Shopping IA.",
-          "shopify": "Synchro du catalogue, commandes et revenus issus de l'IA par produit.",
           "amazon": "Fiches et commandes, sans données acheteur.",
           "ebay": "Stock et commandes.",
           "walmart": "Articles de la place de marché et commandes.",

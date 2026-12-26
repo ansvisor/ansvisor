@@ -8,10 +8,14 @@ import { GUIDE_INTEGRATIONS } from './integrations-guides';
 import { SOON_INTEGRATIONS } from './integrations-soon';
 
 describe('GUIDE_INTEGRATIONS', () => {
-  it('opens a guide that is in the docs, or a page of the app', () => {
-    for (const { key, guide, href, panel } of GUIDE_INTEGRATIONS) {
-      expect([guide, href, panel].filter(Boolean), key).toHaveLength(1);
+  it('opens a guide that is in the docs or the repository, or a page of the app', () => {
+    for (const { key, guide, href, panel, repo, brandTab } of GUIDE_INTEGRATIONS) {
+      expect([guide, href, panel, repo, brandTab].filter(Boolean), key).toHaveLength(1);
       if (panel) expect(aiBuilder(key), key).toBeDefined();
+      if (repo) {
+        const readme = join(__dirname, '../../../integrations', repo, 'README.md');
+        expect(existsSync(readme), repo).toBe(true);
+      }
       if (guide) {
         const page = join(__dirname, '../../../docs', `${guide.split('#')[0]}.mdx`);
         expect(existsSync(page), guide).toBe(true);
@@ -24,11 +28,17 @@ describe('GUIDE_INTEGRATIONS', () => {
     expect(new Set(keys).size).toBe(keys.length);
     const soon = SOON_INTEGRATIONS.map((item) => item.key);
     expect(keys.filter((key) => soon.includes(key))).toEqual([]);
-    // Any server's own logs: no one product to show. Fastly and Netlify wait for theirs.
+    // Any server's own logs: no one product to show. The rest wait for theirs.
     expect(keys.filter((key) => !integrationLogo(key).logo)).toEqual([
       'fastly',
       'netlify',
       'webhook-logs',
+      'microsoft-teams',
+      'discord',
+      'n8n',
+      'ansvisor-cli',
+      'chrome-extension',
+      'vs-code',
     ]);
   });
 });

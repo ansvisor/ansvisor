@@ -27629,7 +27629,14 @@
           "directory": "ディレクトリからチームとロール付きでメンバーを追加・削除。",
           "workspaceGroups": "Googleグループでアクセスできる人とチーム、ロールを管理。",
           "activityStream": "アクティビティログをセキュリティツールへ随時送信。",
-          "builder": "Ansvisor のデータを使ってサイトを改善します。"
+          "builder": "Ansvisor のデータを使ってサイトを改善します。",
+          "channelRelay": "Daily Pulseと計測の更新をチャンネルに届けます。",
+          "workflowNodes": "AI可視性データをn8nのワークフローで使えます。",
+          "editorCheck": "執筆中のページのAI対応スコアを表示します。",
+          "browserCheck": "開いたページのAI対応スコアを表示します。",
+          "sheetFunctions": "AI可視性の数値をシートのどのセルにも表示できます。",
+          "terminal": "AI可視性の数値をターミナルやCIで確認できます。",
+          "shopifyOrders": "AI経由の訪問から生まれたストアの注文を数えます。"
         }
       },
       "soon": {
@@ -27659,7 +27666,6 @@
         },
         "items": {
           "google-merchant-center": "AIショッピングでの可視性のための商品・ショッピングデータ。",
-          "shopify": "カタログ同期、注文、商品ごとのAI経由売上。",
           "amazon": "出品と注文（購入者データなし）。",
           "ebay": "在庫と注文。",
           "walmart": "マーケットプレイスの商品と注文。",

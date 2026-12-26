@@ -47,8 +47,6 @@ export const SOON_INTEGRATIONS: readonly SoonIntegration[] = [
     issue: 1270,
     whereNotOffered: true,
   },
-  // #1266 (install, catalog sync) and #1267 (orders) are this epic's parts.
-  { key: 'shopify', name: 'Shopify', category: 'stores', issue: 1265 },
   { key: 'amazon', name: 'Amazon', category: 'stores', issue: 1271 },
   { key: 'ebay', name: 'eBay', category: 'stores', issue: 1272 },
   { key: 'walmart', name: 'Walmart', category: 'stores', issue: 1273 },

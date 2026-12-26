@@ -12,7 +12,7 @@ approved: false
 sources: [server/src/connectors/shopify/index.js, server/src/lib/shopify/connect.js, server/src/lib/shopify/faq.js, integrations/shopify-app/extensions/ansvisor-theme/blocks/product-faq.liquid, server/src/lib/shopify/readiness.js, server/src/lib/shopify/flow.js]
 ---
 
-Connect a Shopify store to bring its active products, variants, images and collections into a brand’s product catalog. The Shopify card shows only once the Shopify app is open to your workspace; until then it’s under **Coming soon**.
+Connect a Shopify store to bring its active products, variants, images and collections into a brand’s product catalog. The store connects once the Shopify app is open to your workspace. Until then, the **Shopify** card under **More tools** opens the brand’s **Tracking** tab, where the Shopify pixel counts orders from AI visits.
 
 ## Connect your store
 

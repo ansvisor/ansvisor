@@ -8,11 +8,6 @@
  *   - 'soon': not live yet, so it is listed in Coming soon
  *     (config/integrations-soon.ts), where I want this opens the plan dialog.
  *
- * `group`: an integration with no card of its own in Settings yet, whatever
- * the brand; Coming soon lists it on every brand. When one goes live, its line
- * here becomes `{ id, state: 'connected' }` and its new card reads
- * demoIntegration(id), as the cards below do.
- *
  * One not named here (WordPress, Framer, Wix) shows on the demo brand as on any
  * brand, not connected: its buttons open the plan dialog.
  */
@@ -21,7 +16,6 @@ export type DemoIntegrationState = 'connected' | 'soon';
 export interface DemoIntegration {
   id: string;
   state: DemoIntegrationState;
-  group?: 'stores' | 'cms';
 }
 
 export const DEMO_INTEGRATIONS: readonly DemoIntegration[] = [
@@ -31,7 +25,6 @@ export const DEMO_INTEGRATIONS: readonly DemoIntegration[] = [
   { id: 'google-docs', state: 'connected' },
   { id: 'notion', state: 'connected' },
   { id: 'google-merchant-center', state: 'soon' },
-  { id: 'shopify', state: 'soon', group: 'stores' },
   { id: 'webflow', state: 'connected' },
   { id: 'slack', state: 'connected' },
 ];
@@ -39,11 +32,6 @@ export const DEMO_INTEGRATIONS: readonly DemoIntegration[] = [
 /** What an integration's card shows on the demo brand; null when the list doesn't name it. */
 export function demoIntegration(id: string): DemoIntegrationState | null {
   return DEMO_INTEGRATIONS.find((integration) => integration.id === id)?.state ?? null;
-}
-
-/** The integrations a group shows on the demo brand as Coming soon rows of their own. */
-export function upcomingDemoIntegrations(group: 'stores' | 'cms'): string[] {
-  return DEMO_INTEGRATIONS.filter((i) => i.group === group && i.state === 'soon').map((i) => i.id);
 }
 
 /** The demo brand's Search Console property, from its domain. */
