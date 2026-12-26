@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PromptTablePage } from '@/lib/prompt-table-page';
 import {
   expectsServerPaging,
+  FULL_WAIT_MS,
   rememberServerPaging,
   SEARCH_WAIT_MS,
   tableQueryKey,
@@ -12,8 +13,8 @@ import {
   type ServerTableSource,
 } from './_server-table';
 
-const reads = vi.hoisted(() => ({ readPromptTablePage: vi.fn() }));
-vi.mock('@/lib/prompts-reads', () => ({ readPromptTablePage: reads.readPromptTablePage }));
+const reads = vi.hoisted(() => ({ readPromptTablePage: vi.fn(), readPromptTexts: vi.fn() }));
+vi.mock('@/lib/prompts-reads', () => reads);
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -110,6 +111,51 @@ describe('useServerTablePage', () => {
     expect(result?.page?.page).toBe(0);
     // Only the next page, read ahead.
     expect(reads.readPromptTablePage.mock.calls.map((c) => c[2].page)).toEqual([1]);
+  });
+
+  it('shows the rows first when their volumes keep the page waiting', async () => {
+    let answerFull: (page: PromptTablePage) => void = () => {};
+    reads.readPromptTablePage.mockImplementation((_b, _o, q: typeof query) =>
+      q.volumes
+        ? new Promise((resolve) => (answerFull = resolve))
+        : Promise.resolve({ ...pageOf(q.page), partial: true }),
+    );
+    act(() => root.render(<Probe q={query} />));
+    await settle(FULL_WAIT_MS - 10);
+    expect(reads.readPromptTablePage).toHaveBeenCalledTimes(1);
+    await settle(20);
+    expect(result?.page?.partial).toBe(true);
+    await act(async () => answerFull(pageOf(0)));
+    expect(result?.page?.partial).toBeUndefined();
+  });
+
+  it('waits for the volumes when the rows are sorted by Demand', async () => {
+    reads.readPromptTablePage.mockImplementation(() => new Promise(() => {}));
+    act(() => root.render(<Probe q={{ ...query, sort: 'volume' as unknown as null }} />));
+    await settle(FULL_WAIT_MS * 2);
+    expect(reads.readPromptTablePage).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the rows when the read with their volumes fails after them', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const light = { ...pageOf(0), partial: true };
+    const seeded = {
+      ...source,
+      version: 3,
+      seed: { key: tableQueryKey({ ...query, volumes: false }), page: light },
+    };
+    reads.readPromptTablePage.mockRejectedValue(new Error('500'));
+    function Seeded() {
+      const value = useServerTablePage(seeded, query);
+      useEffect(() => {
+        result = value;
+      });
+      return null;
+    }
+    act(() => root.render(<Seeded />));
+    await settle();
+    expect(result?.failed).toBe(false);
+    expect(result?.page).toMatchObject({ partial: false, volumesDegraded: true });
   });
 
   it('remembers which brands page on the server', () => {

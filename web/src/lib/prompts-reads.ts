@@ -22,6 +22,8 @@ import type { PromptTablePage, PromptTableQuery } from '@/lib/prompt-table-page'
 type PromptsRead =
   | 'pageData'
   | 'volumes'
+  | 'volumeStatus'
+  | 'texts'
   | 'tablePage'
   | 'moves'
   | 'platformFigures'
@@ -80,6 +82,14 @@ export type PromptVolumesRead = Awaited<ReturnType<typeof volumes.getPromptVolum
 export const readPromptVolumes = (
   ...args: Parameters<typeof volumes.getPromptVolumes>
 ): Promise<PromptVolumesRead> => read('volumes', args);
+
+/** Whether a volume analysis is running: a large brand's volumes come with its table's pages. */
+export const readPromptVolumeStatus = (brandId: string): Promise<VolumeAnalysisStatus | null> =>
+  read('volumeStatus', [brandId]);
+
+/** Every prompt's text, for a large brand's duplicate checks. */
+export const readPromptTexts = (brandId: string, options: PromptsReadOptions): Promise<string[]> =>
+  read('texts', [brandId, options]);
 
 /** Performance › Lost and Won: the prompts lost and won over the period. */
 export const readPromptMoves = (

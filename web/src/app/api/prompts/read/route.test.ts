@@ -332,8 +332,13 @@ describe('POST /api/prompts/read', () => {
       const { data } = await res.json();
       expect(data.promptSets).toEqual([]);
       expect(data.server).toMatchObject({ promptCount: 4, locations: ['US'] });
-      expect(data.server.texts).toHaveLength(4);
+      expect(data.server.texts).toBeUndefined();
       expect(data.tableViews).toBeUndefined();
+
+      // The texts are read on their own, once a dialog needs them.
+      const texts = await post({ read: 'texts', args: [BRAND, {}] });
+      expect((await texts.json()).data).toEqual(['prompt 0', 'prompt 1', 'prompt 2', 'prompt 3']);
+      expect(reads.getPromptsPageData).toHaveBeenCalledTimes(1);
     });
 
     it('shares the roster read with the table page, and reads anew when fresh', async () => {
@@ -389,6 +394,43 @@ describe('POST /api/prompts/read', () => {
       expect(data.serverPage.rows).toHaveLength(50);
       expect(reads.getPromptVolumes).toHaveBeenCalledWith(BRAND);
       expect(reads.getPromptsPageData).toHaveBeenCalledTimes(1);
+    });
+
+    it('waits for neither the volumes nor the moves when the page asks for its rows first', async () => {
+      user = { id: 'so6' };
+      reads.getPromptsPageData.mockResolvedValue(many(60));
+      const light = { ...table, volumes: false };
+      const res = await post({ read: 'pageData', args: [BRAND, { serverOver: 3, table: light }] });
+      const { data } = await res.json();
+      expect(data.serverPage.partial).toBe(true);
+      expect(data.serverPage.rows).toHaveLength(50);
+      expect(reads.getPromptVolumes).not.toHaveBeenCalled();
+      expect(reads.getPromptMoves).not.toHaveBeenCalled();
+
+      // Rows that follow them do wait: the Demand sort, a stage, Lost and Won.
+      reads.getPromptVolumes.mockResolvedValue({ volumes: [], quota: null });
+      await post({ read: 'tablePage', args: [BRAND, {}, { ...light, sort: 'volume' }] });
+      expect(reads.getPromptVolumes).toHaveBeenCalledTimes(1);
+      await post({ read: 'tablePage', args: [BRAND, {}, { ...light, performance: 'won' }] });
+      expect(reads.getPromptMoves).toHaveBeenCalledTimes(1);
+    });
+
+    it('tries a failed volumes read once more, then answers the page without them', async () => {
+      user = { id: 'so7' };
+      reads.getPromptsPageData.mockResolvedValue(many(4));
+      reads.getPromptVolumes.mockRejectedValue(new Error('timeout'));
+      const res = await post({ read: 'tablePage', args: [BRAND, {}, table] });
+      const { data } = await res.json();
+      expect(data.volumesDegraded).toBe(true);
+      expect(data.rows).toHaveLength(4);
+      expect(reads.getPromptVolumes).toHaveBeenCalledTimes(2);
+    });
+
+    it("reads an analysis's status alone", async () => {
+      reads.getVolumeAnalysisStatus.mockResolvedValue({ running: true });
+      const res = await post({ read: 'volumeStatus', args: [BRAND] });
+      expect((await res.json()).data).toEqual({ running: true });
+      expect(reads.getPromptVolumes).not.toHaveBeenCalled();
     });
 
     it('sends no page, only the roster, for a brand under the threshold', async () => {

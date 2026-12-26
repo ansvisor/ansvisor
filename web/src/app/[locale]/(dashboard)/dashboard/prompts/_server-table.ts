@@ -1,8 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PromptTablePage, PromptTableQuery } from '@/lib/prompt-table-page';
-import { readPromptTablePage, type PromptsReadOptions } from '@/lib/prompts-reads';
+import {
+  needsMoves,
+  needsVolumes,
+  type PromptTablePage,
+  type PromptTableQuery,
+} from '@/lib/prompt-table-page';
+import { readPromptTablePage, readPromptTexts, type PromptsReadOptions } from '@/lib/prompts-reads';
 
 /**
  * A large brand's table, one page at a time from the server (Scale PR 5):
@@ -34,6 +39,8 @@ export function tableQueryKey(query: Query): string {
 
 /** How long typing in the search waits before it asks the server. */
 export const SEARCH_WAIT_MS = 300;
+/** How long a page waits for its volumes before its rows are asked for without them. */
+export const FULL_WAIT_MS = 400;
 /** The most pages kept in this browser for a source: the ones read ahead. */
 const KEPT_PAGES = 20;
 
@@ -77,39 +84,80 @@ export function useServerTablePage(source: ServerTableSource | null, query: Quer
     [sourceKey],
   );
 
+  // The page with its volumes, and without them when they keep it waiting:
+  // the rows show first, their Demand and the menus' counts a moment later.
+  const lightTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const load = useCallback(
+    (q: Query) => {
+      const mine = ++seq.current;
+      const current = () => mine === seq.current;
+      const light: Query | null =
+        needsVolumes(q) || needsMoves(q) ? null : { ...q, volumes: false };
+      let shown: PromptTablePage | null = null;
+      let done = false;
+      const show = (read: PromptTablePage) => {
+        shown = read;
+        setPage(read);
+        setFailed(false);
+        setReading(false);
+      };
+      clearTimeout(lightTimer.current);
+      setReading(true);
+      if (light && !kept.current.has(tableQueryKey(q))) {
+        const seeded = kept.current.get(tableQueryKey(light));
+        if (seeded) show(seeded);
+        else {
+          lightTimer.current = setTimeout(() => {
+            if (!current() || done) return;
+            fetchPage(light)
+              .then((read) => {
+                if (current() && !done) show(read);
+              })
+              // The page with its volumes says whether the read failed.
+              .catch(() => {});
+          }, FULL_WAIT_MS);
+        }
+      }
+      fetchPage(q)
+        .then((read) => {
+          done = true;
+          if (!current()) return;
+          show(read);
+          // The next page, read ahead.
+          const next = { ...q, page: read.page + 1 };
+          if ((read.page + 1) * read.pageSize < read.total) void fetchPage(next).catch(() => {});
+        })
+        .catch((err) => {
+          done = true;
+          if (!current()) return;
+          console.error('Failed to read the prompts table page:', err);
+          // The rows already up stay, without their volumes.
+          if (shown) show({ ...shown, partial: false, volumesDegraded: true });
+          else {
+            setFailed(true);
+            setReading(false);
+          }
+        });
+    },
+    [fetchPage],
+  );
+
   const queryKey = query ? JSON.stringify(query) : '';
   useEffect(() => {
     if (!source || !query) return undefined;
-    const mine = ++seq.current;
     // Typing waits; any other change (a filter, a sort, a page) asks at once.
     const typing = lastSearch.current !== null && lastSearch.current !== query.search;
     lastSearch.current = query.search;
-    const timer = setTimeout(
-      () => {
-        setReading(true);
-        fetchPage(query)
-          .then((read) => {
-            if (mine !== seq.current) return;
-            setPage(read);
-            setFailed(false);
-            setReading(false);
-            // The next page, read ahead.
-            const next = { ...query, page: read.page + 1 };
-            if ((read.page + 1) * read.pageSize < read.total) void fetchPage(next).catch(() => {});
-          })
-          .catch((err) => {
-            if (mine !== seq.current) return;
-            console.error('Failed to read the prompts table page:', err);
-            setFailed(true);
-            setReading(false);
-          });
-      },
-      typing ? SEARCH_WAIT_MS : 0,
-    );
-    return () => clearTimeout(timer);
+    // A read the person has moved past is dropped, also while typing waits.
+    seq.current += 1;
+    const timer = setTimeout(() => load(query), typing ? SEARCH_WAIT_MS : 0);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(lightTimer.current);
+    };
     // queryKey stands for query.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fetchPage, queryKey]);
+  }, [load, queryKey]);
 
   // Another brand: nothing of the last one's shows.
   const brandId = source?.brandId ?? null;
@@ -123,26 +171,42 @@ export function useServerTablePage(source: ServerTableSource | null, query: Quer
   const retry = useCallback(() => {
     kept.current = new Map();
     setFailed(false);
-    if (query) {
-      const mine = ++seq.current;
-      setReading(true);
-      fetchPage(query)
-        .then((read) => {
-          if (mine !== seq.current) return;
-          setPage(read);
-          setReading(false);
-        })
-        .catch(() => {
-          if (mine !== seq.current) return;
-          setFailed(true);
-          setReading(false);
-        });
-    }
+    if (query) load(query);
     // queryKey stands for query.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fetchPage, queryKey]);
+  }, [load, queryKey]);
 
   return { page: source ? page : null, failed, reading, retry };
+}
+
+const NO_TEXTS: string[] = [];
+
+/**
+ * Every prompt's text, for the duplicate checks of a large brand's dialogs:
+ * read once one is open (`wanted`), as they grow with the brand.
+ */
+export function useServerPromptTexts(source: ServerTableSource | null, wanted: boolean): string[] {
+  const [read, setRead] = useState<{ key: string; texts: string[] } | null>(null);
+  const key = source && wanted ? JSON.stringify([source.brandId, source.version]) : null;
+  const sourceRef = useRef(source);
+  useEffect(() => {
+    sourceRef.current = source;
+  });
+  useEffect(() => {
+    const source = sourceRef.current;
+    if (!key || !source) return undefined;
+    let cancelled = false;
+    readPromptTexts(source.brandId, source.options).then(
+      (texts) => {
+        if (!cancelled) setRead({ key, texts });
+      },
+      (err) => console.error("Failed to read the prompts' texts:", err),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [key]);
+  return key !== null && read?.key === key ? read.texts : NO_TEXTS;
 }
 
 // The brands this browser last saw paged on the server: their next read asks
