@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { CoverageKpi, InsightsSummary, TrackedPromptsKpi } from '@/lib/actions/tracking';
+import { composePicture } from '@/lib/card-image';
 import type { PromptComparison } from '@/lib/insights-same-prompts';
 import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
@@ -271,6 +272,24 @@ describe('the Tracked prompts card', () => {
   it('says how far over the limit an account is after a downgrade', () => {
     render(plan(52, 50));
     expect(container.textContent).toContain('2 over your plan limit');
+  });
+
+  it('keeps the plan’s quota, line and bar, out of the row’s picture', () => {
+    const picture = { meta: '', footer: false, logo: null, rows: () => '' };
+    for (const [limit, line] of [
+      [50, '3 prompts/locations left to add'],
+      [47, 'Plan limit reached'],
+      [40, '7 over your plan limit'],
+    ] as const) {
+      render(plan(47, limit));
+      expect(container.textContent).toContain(line);
+      const page = composePicture(container, picture);
+      const tracked = page.querySelector('[data-slot="kpi-rail-item"]')!;
+      expect(tracked.textContent).toContain('Tracked prompts');
+      expect(tracked.textContent).toContain('7');
+      expect(page.textContent).not.toContain(line);
+      expect(page.innerHTML).not.toContain('active prompt locations used');
+    }
   });
 });
 

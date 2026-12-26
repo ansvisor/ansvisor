@@ -291,6 +291,7 @@ function QuotaBar({ used, limit, label }: { used: number; limit: number; label: 
     <div
       role="img"
       aria-label={label}
+      data-card-image="skip"
       className="my-[9px] h-1.5 overflow-hidden rounded-full bg-muted"
     >
       <div
@@ -313,6 +314,8 @@ interface MetricCardProps {
   /** Beside the value, smaller: "of 36 site pages". */
   unit?: React.ReactNode;
   sub?: React.ReactNode;
+  /** The line is about the plan, not the brand: the row's picture, often sent to clients, leaves it out. */
+  subAboutPlan?: boolean;
   spark?: (number | null)[] | null;
   quota?: { used: number; limit: number; label: string } | null;
   /** In place of the sparkline, like Mentions' sentiment split. */
@@ -361,6 +364,7 @@ export function MetricCard({
   unit,
   sub,
   spark,
+  subAboutPlan = false,
   quota,
   footer,
   onClick,
@@ -512,6 +516,7 @@ export function MetricCard({
           24 Dec 2026). */}
       <div
         data-slot="kpi-sub"
+        data-card-image={subAboutPlan ? 'skip' : undefined}
         className="break-words text-xs text-muted-foreground"
         title={typeof sub === 'string' ? sub : undefined}
       >
@@ -1127,6 +1132,7 @@ export function KpiRows({
             : null
         }
         sub={trackedSub}
+        subAboutPlan={!stale?.paused}
         quota={
           quota
             ? {
