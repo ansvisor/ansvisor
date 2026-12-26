@@ -25063,7 +25063,8 @@
         "connection": "MCP ve webhook’lar",
         "integration": "Entegrasyonlar",
         "share": "Paylaşım linkleri",
-        "notification": "Bildirimler"
+        "notification": "Bildirimler",
+        "agent": "Ajanlar ve yetenekler"
       },
       "columns": {
         "when": "Ne zaman",
@@ -25176,6 +25177,11 @@
           "choices_changed": "E-posta bildirimlerini değiştirdi",
           "choices_on": "E-posta bildirimi açtı",
           "choices_off": "E-posta bildirimi kapattı"
+        },
+        "agent": {
+          "run_ended": "{name} ajanını çalıştırdı",
+          "run_ended_deleted": "Sonradan silinen bir ajanı çalıştırdı",
+          "skill_used": "{name} yeteneğini kullandı"
         }
       },
       "streamHttps": "HTTPS uç noktası",
@@ -25188,7 +25194,8 @@
       "areaGroups": {
         "access": "Güvenlik ve erişim",
         "data": "Veri ve bağlantılar",
-        "brands": "Marka ve ayarlar"
+        "brands": "Marka ve ayarlar",
+        "usage": "Üretim ve kullanım"
       },
       "twoFactor": "İki adımlı doğrulamayla",
       "mcpRead": "Okuma izni",
@@ -25210,7 +25217,16 @@
       "newPeople": "Yeni kişiler: {access}",
       "emailsOn": "Açılan: {list}",
       "emailsOff": "Kapatılan: {list}",
-      "emailsChanged": "Değişen: {list}"
+      "emailsChanged": "Değişen: {list}",
+      "runFailed": "Başarısız oldu",
+      "runStopped": "Bitmeden durdu",
+      "runStarted": {
+        "schedule": "Zamanlanmış çalışma",
+        "event": "Verideki bir değişiklikle başladı",
+        "agent": "Başka bir ajan başlattı"
+      },
+      "runSkills": "{count, plural, one {Yetenek: {list}} other {Yetenekler: {list}}}",
+      "skillPickedByChat": "Chat seçti"
     },
     "logStream": {
       "title": "SIEM’inize aktarın",

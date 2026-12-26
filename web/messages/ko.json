@@ -25046,7 +25046,8 @@
         "connection": "MCP 및 웹훅",
         "integration": "연동",
         "share": "공유 링크",
-        "notification": "알림"
+        "notification": "알림",
+        "agent": "에이전트 및 스킬"
       },
       "columns": {
         "when": "시간",
@@ -25159,6 +25160,11 @@
           "choices_changed": "본인의 이메일 알림을 변경했습니다",
           "choices_on": "이메일 알림을 켰습니다",
           "choices_off": "이메일 알림을 껐습니다"
+        },
+        "agent": {
+          "run_ended": "{name} 에이전트를 실행했습니다",
+          "run_ended_deleted": "이후 삭제된 에이전트를 실행했습니다",
+          "skill_used": "{name} 스킬을 사용했습니다"
         }
       },
       "streamHttps": "HTTPS 엔드포인트",
@@ -25171,7 +25177,8 @@
       "areaGroups": {
         "access": "보안 및 액세스",
         "data": "데이터 및 연결",
-        "brands": "브랜드 및 설정"
+        "brands": "브랜드 및 설정",
+        "usage": "결과물 및 사용"
       },
       "twoFactor": "2단계 인증 사용",
       "mcpRead": "읽기 가능",
@@ -25193,7 +25200,16 @@
       "newPeople": "새로운 사람: {access}",
       "emailsOn": "켜짐: {list}",
       "emailsOff": "꺼짐: {list}",
-      "emailsChanged": "변경됨: {list}"
+      "emailsChanged": "변경됨: {list}",
+      "runFailed": "실패",
+      "runStopped": "완료 전에 중지됨",
+      "runStarted": {
+        "schedule": "예약 실행",
+        "event": "데이터 변화로 시작됨",
+        "agent": "다른 에이전트가 시작함"
+      },
+      "runSkills": "{count, plural, other {스킬: {list}}}",
+      "skillPickedByChat": "채팅이 선택함"
     },
     "logStream": {
       "title": "SIEM으로 스트리밍",

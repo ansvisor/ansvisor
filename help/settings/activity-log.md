@@ -1,7 +1,7 @@
 ---
 title: See who signed in and who changed what in the activity log
 route: /dashboard/settings/activity-log
-keywords: [activity log, audit log, who signed in, sign-in history, api key created, mcp connected, who changed what, change history, download activity csv, team changes, share link created, integration connected, sso changed]
+keywords: [activity log, audit log, who signed in, sign-in history, api key created, mcp connected, who changed what, change history, download activity csv, team changes, share link created, integration connected, sso changed, agent run, skill used]
 synonyms: [audit trail, history of changes, who deleted, who invited, security log, compliance log]
 plan: enterprise
 updated: 2026-12-26
@@ -9,9 +9,9 @@ last_checked: 2026-12-26
 owner: Cihan
 app_version: 0.4.0
 approved: false
-sources: [web/src/components/settings/activity-log-section.tsx, supabase/migrations/00602_workspace_activity_log.sql, supabase/migrations/00642_account_exports.sql, supabase/migrations/00714_activity_log_sign_ins.sql]
+sources: [web/src/components/settings/activity-log-section.tsx, supabase/migrations/00602_workspace_activity_log.sql, supabase/migrations/00642_account_exports.sql, supabase/migrations/00714_activity_log_sign_ins.sql, web/src/lib/activity-log/usage.ts]
 ---
-**Settings › Activity log** shows who signed in, who changed what in your workspace, and when, newest first. Only admins see it, on the Enterprise plan. On other plans the page is locked, with **Contact sales**; changes are logged on every plan, so the log is already there when you upgrade.
+**Settings › Activity log** shows who signed in, who changed what in your workspace, and when, newest first. Only admins see it, on the Enterprise plan. On other plans the page is locked, with **Contact sales**; changes are logged on every plan, so the log of them is already there when you upgrade.
 
 ## What it records
 
@@ -36,6 +36,14 @@ It never keeps passwords, key values or e-mail addresses.
 **Integrations** shows who connected, changed or disconnected Google Search Console, Google Analytics, Slack, a store or product feed, Bing Webmaster Tools, IndexNow, an AI bot log source or the daily export to your own storage. For Slack, it names the channel posts go to. Google Sheets, Google Docs and Notion are each person's own sign-in, so connecting them isn't logged.
 
 **Share links** shows who made or turned off a public link to a report, a dashboard or a draft, its title and how many days it works. The link itself is never shown, and opening one isn't logged.
+
+## Agents and skills
+
+**Agents and skills** shows each agent run once it ends: the agent, the skills it used, the brand, and whether it failed or stopped before the end. The person is who clicked **Run now** or **Run agent**. For a run that starts on a schedule, after a change in your data or from another agent, it is the person the agent works for, and the row says how it started. A run that had nothing to do isn't logged.
+
+It also shows each skill used in Chat, whether the person called it by its name or Chat picked it. The messages, the agent's instructions and what they wrote are never in the log.
+
+These rows are logged only while your plan has the activity log, so they start on the day you upgrade. They aren't sent to your SIEM.
 
 ## Filter and download
 

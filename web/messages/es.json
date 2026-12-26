@@ -25069,7 +25069,8 @@
         "connection": "MCP y webhooks",
         "integration": "Integraciones",
         "share": "Enlaces para compartir",
-        "notification": "Notificaciones"
+        "notification": "Notificaciones",
+        "agent": "Agentes y habilidades"
       },
       "columns": {
         "when": "Cuándo",
@@ -25182,6 +25183,11 @@
           "choices_changed": "Cambió sus notificaciones por correo",
           "choices_on": "Activó notificaciones por correo",
           "choices_off": "Desactivó notificaciones por correo"
+        },
+        "agent": {
+          "run_ended": "Ejecutó el agente {name}",
+          "run_ended_deleted": "Ejecutó un agente que ya se eliminó",
+          "skill_used": "Usó la habilidad {name}"
         }
       },
       "streamHttps": "Endpoint HTTPS",
@@ -25194,7 +25200,8 @@
       "areaGroups": {
         "access": "Seguridad y acceso",
         "data": "Datos y conexiones",
-        "brands": "Marcas y ajustes"
+        "brands": "Marcas y ajustes",
+        "usage": "Producción y uso"
       },
       "twoFactor": "Con autenticación en dos pasos",
       "mcpRead": "Puede leer",
@@ -25216,7 +25223,16 @@
       "newPeople": "Personas nuevas: {access}",
       "emailsOn": "Activadas: {list}",
       "emailsOff": "Desactivadas: {list}",
-      "emailsChanged": "Cambiadas: {list}"
+      "emailsChanged": "Cambiadas: {list}",
+      "runFailed": "Falló",
+      "runStopped": "Se detuvo antes de terminar",
+      "runStarted": {
+        "schedule": "Programado",
+        "event": "Tras un cambio en tus datos",
+        "agent": "Iniciado por otro agente"
+      },
+      "runSkills": "{count, plural, one {Habilidad: {list}} other {Habilidades: {list}}}",
+      "skillPickedByChat": "Elegida por el Chat"
     },
     "logStream": {
       "title": "Transmitir a tu SIEM",

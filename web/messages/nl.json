@@ -25071,7 +25071,8 @@
         "connection": "MCP en webhooks",
         "integration": "Integraties",
         "share": "Deellinks",
-        "notification": "Meldingen"
+        "notification": "Meldingen",
+        "agent": "Agents en vaardigheden"
       },
       "columns": {
         "when": "Wanneer",
@@ -25184,6 +25185,11 @@
           "choices_changed": "Heeft de eigen e-mailmeldingen gewijzigd",
           "choices_on": "Heeft e-mailmeldingen ingeschakeld",
           "choices_off": "Heeft e-mailmeldingen uitgeschakeld"
+        },
+        "agent": {
+          "run_ended": "Heeft de agent {name} uitgevoerd",
+          "run_ended_deleted": "Heeft een inmiddels verwijderde agent uitgevoerd",
+          "skill_used": "Heeft de vaardigheid {name} gebruikt"
         }
       },
       "streamHttps": "HTTPS-endpoint",
@@ -25196,7 +25202,8 @@
       "areaGroups": {
         "access": "Beveiliging en toegang",
         "data": "Gegevens en koppelingen",
-        "brands": "Merken en instellingen"
+        "brands": "Merken en instellingen",
+        "usage": "Resultaten en gebruik"
       },
       "twoFactor": "Met tweestapsverificatie",
       "mcpRead": "Mag lezen",
@@ -25218,7 +25225,16 @@
       "newPeople": "Nieuwe mensen: {access}",
       "emailsOn": "Aan: {list}",
       "emailsOff": "Uit: {list}",
-      "emailsChanged": "Gewijzigd: {list}"
+      "emailsChanged": "Gewijzigd: {list}",
+      "runFailed": "Mislukt",
+      "runStopped": "Voor het einde gestopt",
+      "runStarted": {
+        "schedule": "Volgens schema",
+        "event": "Na een wijziging in je gegevens",
+        "agent": "Gestart door een andere agent"
+      },
+      "runSkills": "{count, plural, one {Vaardigheid: {list}} other {Vaardigheden: {list}}}",
+      "skillPickedByChat": "Gekozen door Chat"
     },
     "logStream": {
       "title": "Stream naar je SIEM",

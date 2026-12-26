@@ -25019,7 +25019,8 @@
         "connection": "MCP 与 Webhook",
         "integration": "集成",
         "share": "分享链接",
-        "notification": "通知"
+        "notification": "通知",
+        "agent": "智能体与技能"
       },
       "columns": {
         "when": "时间",
@@ -25132,6 +25133,11 @@
           "choices_changed": "更改了自己的邮件通知",
           "choices_on": "开启了邮件通知",
           "choices_off": "关闭了邮件通知"
+        },
+        "agent": {
+          "run_ended": "运行了智能体“{name}”",
+          "run_ended_deleted": "运行了一个后来被删除的智能体",
+          "skill_used": "使用了技能“{name}”"
         }
       },
       "streamHttps": "HTTPS 端点",
@@ -25144,7 +25150,8 @@
       "areaGroups": {
         "access": "安全与访问",
         "data": "数据与连接",
-        "brands": "品牌与设置"
+        "brands": "品牌与设置",
+        "usage": "产出与使用"
       },
       "twoFactor": "使用双重身份验证",
       "mcpRead": "可读取",
@@ -25166,7 +25173,16 @@
       "newPeople": "新成员：{access}",
       "emailsOn": "开启：{list}",
       "emailsOff": "关闭：{list}",
-      "emailsChanged": "更改：{list}"
+      "emailsChanged": "更改：{list}",
+      "runFailed": "失败",
+      "runStopped": "结束前已停止",
+      "runStarted": {
+        "schedule": "按计划运行",
+        "event": "因数据变化而启动",
+        "agent": "由另一个智能体启动"
+      },
+      "runSkills": "{count, plural, other {技能：{list}}}",
+      "skillPickedByChat": "由聊天选择"
     },
     "logStream": {
       "title": "流式传输到你的 SIEM",

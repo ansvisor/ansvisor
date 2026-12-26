@@ -3,6 +3,7 @@ import { createTranslator } from 'next-intl';
 import messages from '../../../messages/en.json';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { actionCode, actionCodeNo } from '@/lib/action-center/action-ref';
+import { logAgentRun, type AgentRunEnd } from '@/lib/activity-log/usage';
 import type { Json } from '@/types/supabase';
 import {
   actionClosed,
@@ -246,6 +247,7 @@ async function endBeforeStart(
   // A Run agent click that didn't start says so in its action's History.
   if (await moveAgentRun(run.id, 'running', to, { stopReason, now })) {
     await logActionRunEnd(run, to, stopReason);
+    await logAgentRun(run, { status: to, reason: stopReason });
   }
   return null;
 }
@@ -1026,6 +1028,7 @@ async function logActionRunEnd(run: AgentRunRow, status: string, stopReason?: st
 async function stopForClosedAction(
   run: AgentRunRow,
   chatRunId: string | null,
+  skills: readonly string[],
   now: Date,
 ): Promise<string | null> {
   if (chatRunId && run.acting_user_id) {
@@ -1041,6 +1044,7 @@ async function stopForClosedAction(
   }
   if (run.agent_id) await markShipped(run.id);
   await logActionRunEnd(run, 'stopped', 'action_closed');
+  await logAgentRun(run, { status: 'stopped', reason: 'action_closed', skills });
   return 'stopped';
 }
 
@@ -1106,11 +1110,12 @@ export async function settleAgentRun(
       !chatRunId &&
       now.getTime() - Date.parse(run.started_at ?? run.queued_at) <= HANDOVER_GRACE_MS;
     if (!handingOver && (!chat || OPEN_RUN_STATUSES.includes(chat.status))) {
-      return stopForClosedAction(run, chatRunId, now);
+      return stopForClosedAction(run, chatRunId, chat?.progress?.skills ?? [], now);
     }
   }
   let target: { status: string; stopReason?: string } | null = null;
   let capHit: 'run' | 'month' | undefined;
+  let skills: readonly string[] = [];
   if (!chatRunId) {
     // Started, never handed to Chat: its driver was lost before the chat was made.
     const since = Date.parse(run.started_at ?? run.queued_at);
@@ -1135,6 +1140,7 @@ export async function settleAgentRun(
     }
     target = chat ? agentStateOf(chat) : { status: 'failed' };
     capHit = chat?.progress?.capHit;
+    skills = chat?.progress?.skills ?? [];
   }
   if (!target || target.status === run.status) return run.status;
   if (
@@ -1166,6 +1172,11 @@ export async function settleAgentRun(
   }
   if (ENDED.includes(target.status)) {
     await logActionRunEnd(run, target.status, target.stopReason);
+    await logAgentRun(run, {
+      status: target.status as AgentRunEnd,
+      reason: target.stopReason,
+      skills,
+    });
     // An AEO Operator's run that ended with its plan unanswered: the plan expires, and Run now
     // (or tomorrow's run) may make another (§4.2 step 8).
     await expireRunPlan(run);

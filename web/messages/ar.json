@@ -25056,7 +25056,8 @@
         "connection": "MCP وWebhooks",
         "integration": "عمليات الدمج",
         "share": "روابط المشاركة",
-        "notification": "الإشعارات"
+        "notification": "الإشعارات",
+        "agent": "الوكلاء والمهارات"
       },
       "columns": {
         "when": "الوقت",
@@ -25169,6 +25170,11 @@
           "choices_changed": "غيّر إشعاراته بالبريد الإلكتروني",
           "choices_on": "فعّل إشعارات بالبريد الإلكتروني",
           "choices_off": "أوقف إشعارات بالبريد الإلكتروني"
+        },
+        "agent": {
+          "run_ended": "شغّل الوكيل {name}",
+          "run_ended_deleted": "شغّل وكيلاً حُذف لاحقاً",
+          "skill_used": "استخدم المهارة {name}"
         }
       },
       "streamHttps": "نقطة HTTPS",
@@ -25181,7 +25187,8 @@
       "areaGroups": {
         "access": "الأمان والوصول",
         "data": "البيانات والاتصالات",
-        "brands": "العلامات التجارية والإعدادات"
+        "brands": "العلامات التجارية والإعدادات",
+        "usage": "الإنتاج والاستخدام"
       },
       "twoFactor": "بالمصادقة الثنائية",
       "mcpRead": "يمكنه القراءة",
@@ -25203,7 +25210,16 @@
       "newPeople": "الأشخاص الجدد: {access}",
       "emailsOn": "مفعّلة: {list}",
       "emailsOff": "موقوفة: {list}",
-      "emailsChanged": "تغيّرت: {list}"
+      "emailsChanged": "تغيّرت: {list}",
+      "runFailed": "فشل",
+      "runStopped": "توقف قبل الانتهاء",
+      "runStarted": {
+        "schedule": "وفق جدول زمني",
+        "event": "بعد تغيّر في بياناتك",
+        "agent": "بدأه وكيل آخر"
+      },
+      "runSkills": "{count, plural, one {المهارة: {list}} other {المهارات: {list}}}",
+      "skillPickedByChat": "اختارتها الدردشة"
     },
     "logStream": {
       "title": "البث إلى SIEM الخاص بك",

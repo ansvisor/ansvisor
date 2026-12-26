@@ -6899,6 +6899,8 @@ describe('skills (W2-04, CHAT-13 items 3–6)', () => {
   });
 
   it('loads a /name skill before the first step: its step, its body below the rules, and no Help answer', async () => {
+    // The plan with the activity log.
+    db.tables.organizations.find((o) => o.id === ADMIN.organizationId)!.plan = 'enterprise';
     const { haiku, sonnet } = useModels([READY], [text('Here is the FAQ.')]);
     const runId = await turn(ADMIN, '/faq How do I add prompts to track?');
 
@@ -6912,6 +6914,17 @@ describe('skills (W2-04, CHAT-13 items 3–6)', () => {
       tool: USE_SKILL_TOOL,
       debug_json: { skill: 'faq', via: 'typed' },
     });
+    // In the activity log by its title, never with the message (#3891).
+    await vi.waitFor(() =>
+      expect(db.tables.workspace_activity_log).toEqual([
+        expect.objectContaining({
+          organization_id: ADMIN.organizationId,
+          actor_id: ADMIN.userId,
+          action: 'agent.skill_used',
+          details: { name: 'FAQ from fan-outs' },
+        }),
+      ]),
+    );
     // A task, not a how-to question: Help didn't answer it, the models did.
     expect(stepsOf(runId).some((s) => s.label === 'Read Ansvisor Help')).toBe(false);
     for (const options of [haiku.seen[0], sonnet.seen[0]]) {
