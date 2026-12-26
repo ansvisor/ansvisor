@@ -25127,7 +25127,13 @@
           "added": "Adicionou um prompt",
           "deleted": "Excluiu um prompt",
           "bulk_added": "Adicionou {count, plural, one {# prompt} other {# prompts}}",
-          "bulk_deleted": "Excluiu {count, plural, one {# prompt} other {# prompts}}"
+          "bulk_deleted": "Excluiu {count, plural, one {# prompt} other {# prompts}}",
+          "paused": "Pausou um prompt",
+          "resumed": "Retomou um prompt",
+          "bulk_paused": "Pausou {count, plural, one {# prompt} other {# prompts}}",
+          "bulk_resumed": "Retomou {count, plural, one {# prompt} other {# prompts}}",
+          "frequency_changed": "Mudou a frequência de um prompt: {frequency}",
+          "bulk_frequency_changed": "Mudou a frequência de {count, plural, one {# prompt} other {# prompts}}: {frequency}"
         },
         "cms": {
           "draft_sent": "Enviou uma página para {provider} como rascunho",

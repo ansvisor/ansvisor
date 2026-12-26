@@ -25110,7 +25110,13 @@
           "added": "أضاف Prompt",
           "deleted": "حذف Prompt",
           "bulk_added": "{count, plural, other {أضاف # Prompts}}",
-          "bulk_deleted": "{count, plural, other {حذف # Prompts}}"
+          "bulk_deleted": "{count, plural, other {حذف # Prompts}}",
+          "paused": "أوقف Prompt مؤقتًا",
+          "resumed": "استأنف Prompt",
+          "bulk_paused": "{count, plural, other {أوقف # Prompts مؤقتًا}}",
+          "bulk_resumed": "{count, plural, other {استأنف # Prompts}}",
+          "frequency_changed": "غيّر وتيرة Prompt: {frequency}",
+          "bulk_frequency_changed": "{count, plural, other {غيّر وتيرة # Prompts}}: {frequency}"
         },
         "cms": {
           "draft_sent": "أرسل صفحة إلى {provider} كمسودة",

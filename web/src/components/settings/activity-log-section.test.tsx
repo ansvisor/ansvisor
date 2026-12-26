@@ -132,6 +132,40 @@ describe('ActivityLogSection', () => {
     expect(button('Older')).toBeUndefined();
   });
 
+  it('says which prompts were paused, and how often they run now', async () => {
+    const change = (id: string, action: ActivityLogEntry['action'], details: object) =>
+      entry({
+        id,
+        action,
+        brandName: null,
+        targetType: 'prompt',
+        targetName: null,
+        details: { ...details },
+      });
+    actions.getActivityLog.mockResolvedValue(
+      read({
+        entries: [
+          change('p1', 'prompt.bulk_paused', { count: 2, texts: ['a', 'b'] }),
+          change('p2', 'prompt.resumed', { text: 'a' }),
+          change('p3', 'prompt.bulk_frequency_changed', {
+            frequency: 'weekly',
+            day: 3,
+            count: 2,
+            texts: ['a', 'b'],
+          }),
+          change('p4', 'prompt.frequency_changed', { frequency: 'daily', runs: 1, text: 'a' }),
+        ],
+      }),
+    );
+    await render();
+    expect(rows().map((row) => row[1])).toEqual([
+      'Paused 2 promptsa · b',
+      'Resumed a prompta',
+      'Changed the frequency of 2 prompts: Weekly · Weda · b',
+      'Changed a prompt’s frequency: Dailya',
+    ]);
+  });
+
   it('gives the date, the time to the second and the time zone', async () => {
     await render();
     const time = container.querySelector('tbody time')!;

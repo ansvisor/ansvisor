@@ -25129,7 +25129,13 @@
           "added": "A ajouté un prompt",
           "deleted": "A supprimé un prompt",
           "bulk_added": "A ajouté {count, plural, one {# prompt} other {# prompts}}",
-          "bulk_deleted": "A supprimé {count, plural, one {# prompt} other {# prompts}}"
+          "bulk_deleted": "A supprimé {count, plural, one {# prompt} other {# prompts}}",
+          "paused": "A mis en pause un prompt",
+          "resumed": "A repris un prompt",
+          "bulk_paused": "A mis en pause {count, plural, one {# prompt} other {# prompts}}",
+          "bulk_resumed": "A repris {count, plural, one {# prompt} other {# prompts}}",
+          "frequency_changed": "A modifié la fréquence d’un prompt : {frequency}",
+          "bulk_frequency_changed": "A modifié la fréquence de {count, plural, one {# prompt} other {# prompts}} : {frequency}"
         },
         "cms": {
           "draft_sent": "A envoyé une page à {provider} en brouillon",

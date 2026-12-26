@@ -25125,7 +25125,13 @@
           "added": "Heeft een prompt toegevoegd",
           "deleted": "Heeft een prompt verwijderd",
           "bulk_added": "Heeft {count, plural, one {# prompt} other {# prompts}} toegevoegd",
-          "bulk_deleted": "Heeft {count, plural, one {# prompt} other {# prompts}} verwijderd"
+          "bulk_deleted": "Heeft {count, plural, one {# prompt} other {# prompts}} verwijderd",
+          "paused": "Heeft een prompt gepauzeerd",
+          "resumed": "Heeft een prompt hervat",
+          "bulk_paused": "Heeft {count, plural, one {# prompt} other {# prompts}} gepauzeerd",
+          "bulk_resumed": "Heeft {count, plural, one {# prompt} other {# prompts}} hervat",
+          "frequency_changed": "Heeft de frequentie van een prompt gewijzigd: {frequency}",
+          "bulk_frequency_changed": "Heeft de frequentie van {count, plural, one {# prompt} other {# prompts}} gewijzigd: {frequency}"
         },
         "cms": {
           "draft_sent": "Heeft een pagina als concept naar {provider} gestuurd",
