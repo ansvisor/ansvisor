@@ -33,6 +33,8 @@ export interface PromptUsageSummary {
      * allowed more than one. Absent: once a day.
      */
     maxDailyRuns?: number;
+    /** Its prompts may run weekly (00659): the plan has it, or Ansvisor staff turned it on. */
+    weeklyTracking?: true;
   };
   brand: { active: number; paused: number; total: number };
   account: { activePrompts: number; brands: number; locationsUsed: number };
@@ -124,13 +126,20 @@ export function toPromptUsageSummary(
     ended = false,
     slots,
     maxDailyRuns = 1,
-  }: { ended?: boolean; slots?: SlotMeter[]; maxDailyRuns?: number } = {},
+    weeklyTracking = false,
+  }: {
+    ended?: boolean;
+    slots?: SlotMeter[];
+    maxDailyRuns?: number;
+    weeklyTracking?: boolean;
+  } = {},
 ): PromptUsageSummary {
   return {
     ...(slots ? { slots } : {}),
     plan: {
       ...usagePlan(plan, ended),
       ...(maxDailyRuns > 1 && !ended ? { maxDailyRuns } : {}),
+      ...(weeklyTracking && !ended ? { weeklyTracking: true as const } : {}),
     },
     brand: {
       active: row.brand_active,
