@@ -221,6 +221,23 @@ describe('POST /api/prompts/read', () => {
       expect(reads.getPromptVolumes).not.toHaveBeenCalled();
     });
 
+    it('answers every row a query matches, past the page, for Select all matching', async () => {
+      user = { id: 'tp-matching' };
+      const prompts = Array.from({ length: 120 }, (_, i) => ({
+        ...roster.promptSets[0].prompts[0],
+        id: `m${i}`,
+        text: i < 110 ? `shoe ${i}` : `sock ${i}`,
+      }));
+      reads.getPromptsPageData.mockResolvedValue({ ...roster, promptSets: [{ prompts }] });
+      const res = await post({
+        read: 'matching',
+        args: [BRAND, { days: 30 }, { ...query, page: 1 }],
+      });
+      const { data } = await res.json();
+      expect(data).toHaveLength(110);
+      expect(data.every((p: { text: string }) => p.text.startsWith('shoe'))).toBe(true);
+    });
+
     it("keeps a platform's prompts, with that platform's figures", async () => {
       user = { id: 'tp-platform' };
       reads.getPromptsPageData.mockResolvedValue({

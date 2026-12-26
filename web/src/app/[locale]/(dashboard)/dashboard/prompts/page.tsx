@@ -222,6 +222,7 @@ import {
   expectsServerPaging,
   rememberServerPaging,
   tableQueryKey,
+  useServerMatching,
   useServerPromptTexts,
   useServerTablePage,
   type Query as ServerTableQuery,
@@ -4819,6 +4820,19 @@ function AllPromptsTab({
     setPrevSelectionKey(`${filterKey}::all`);
     setSelectedIds(new Set(ids));
   };
+  // A large brand's browser has one page of the matching rows: the rest are
+  // read when they are selected.
+  const matching = useServerMatching(server, serverQuery, filterKey, allMatching);
+  const selectAll = async () => {
+    if (!server) return selectAllMatching(filtered.map((p) => p.id));
+    try {
+      const rows = await matching.read();
+      if (rows) selectAllMatching(rows.map((p) => p.id));
+    } catch (err) {
+      console.error('Failed to read the matching prompts:', err);
+      toast.error(tPrompts('loadError'));
+    }
+  };
   const clearSelection = () => {
     setMatchingKey(null);
     setSelectedIds(new Set());
@@ -4960,13 +4974,15 @@ function AllPromptsTab({
   const pageRows = shownRows;
   const pageIds = pageRows.map((p) => p.id);
   // From every matching row: a selection may reach past this page.
-  const selectedPrompts = filtered.filter((p) => selectedIds.has(p.id));
-  // The page is ticked and more rows match: offer them all (not while the server pages).
+  const bulkRows = matching.rows
+    ? matching.rows.filter((p) => !pendingDeletes.has(p.id))
+    : filtered;
+  const selectedPrompts = bulkRows.filter((p) => selectedIds.has(p.id));
+  // The page is ticked and more rows match: offer them all.
   const offerAllMatching =
-    !server &&
     layout === 'table' &&
     pageIds.length > 0 &&
-    filtered.length > pageIds.length &&
+    matchCount > pageIds.length &&
     allSelected(pageIds, selectedIds);
   const bulkResumeQuota = resumeQuota(selectedPrompts, locationQuota);
   // The selected prompts Track now can start: active, with no answers yet.
@@ -5609,20 +5625,21 @@ function AllPromptsTab({
             data-card-image="skip"
             className="flex flex-wrap items-center justify-center gap-x-2 border-b bg-muted/40 px-6 py-2 text-xs text-muted-foreground"
           >
-            {selectedPrompts.length < filtered.length ? (
+            {selectedPrompts.length < (allMatching ? bulkRows.length : matchCount) ? (
               <>
                 <span>{tPrompts('table.pageSelected', { count: pageIds.length })}</span>
                 <button
                   type="button"
                   className="font-medium text-foreground underline-offset-2 hover:underline"
-                  onClick={() => selectAllMatching(filtered.map((p) => p.id))}
+                  disabled={matching.reading}
+                  onClick={() => void selectAll()}
                 >
-                  {tPrompts('table.selectAllMatching', { count: filtered.length })}
+                  {tPrompts('table.selectAllMatching', { count: matchCount })}
                 </button>
               </>
             ) : (
               <>
-                <span>{tPrompts('table.allMatchingSelected', { count: filtered.length })}</span>
+                <span>{tPrompts('table.allMatchingSelected', { count: bulkRows.length })}</span>
                 <button
                   type="button"
                   className="font-medium text-foreground underline-offset-2 hover:underline"
@@ -6377,7 +6394,7 @@ function AllPromptsTab({
               open={addLocations.open}
               onOpenChange={(open) => setAddLocations((prev) => ({ ...prev, open }))}
               brandId={activeBrandId}
-              prompts={filtered}
+              prompts={bulkRows}
               selectedIds={selectedIds}
               preset={addLocations.preset}
               onDone={() => {
@@ -6399,7 +6416,7 @@ function AllPromptsTab({
             <BulkTagsDialog
               open={bulkTags.open}
               onOpenChange={(open) => setBulkTags((prev) => ({ ...prev, open }))}
-              prompts={filtered}
+              prompts={bulkRows}
               selectedIds={selectedIds}
               preset={bulkTags.preset}
               onDone={onChanged}
@@ -6412,7 +6429,7 @@ function AllPromptsTab({
                 onOpenChange={(open) => {
                   if (!open) setFrequencyFor(null);
                 }}
-                prompts={filtered}
+                prompts={bulkRows}
                 selectedIds={frequencyFor ?? selectedIds}
                 maxRuns={maxDailyRuns}
                 weekly={weeklyTracking}
@@ -6427,7 +6444,7 @@ function AllPromptsTab({
               <BulkPlatformsDialog
                 open={bulkPlatforms.open}
                 onOpenChange={(open) => setBulkPlatforms((prev) => ({ ...prev, open }))}
-                prompts={filtered}
+                prompts={bulkRows}
                 selectedIds={selectedIds}
                 preset={bulkPlatforms.preset}
                 platforms={platformChoices}
