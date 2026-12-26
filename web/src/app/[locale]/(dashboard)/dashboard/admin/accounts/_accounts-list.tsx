@@ -143,6 +143,13 @@ export function AccountsList({
           >
             {t('trackingHealthLink')}
           </Link>
+          {' · '}
+          <Link
+            href="/dashboard/admin/prompt-data-sets"
+            className="text-foreground underline-offset-4 hover:underline"
+          >
+            {t('promptDataSetsLink')}
+          </Link>
         </p>
       </StaffTitle>
 

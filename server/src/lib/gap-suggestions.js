@@ -132,6 +132,16 @@ export function gapSourceData(gap) {
   };
 }
 
+/**
+ * A suggestion's reason without its gap's key: G1, G2… are only for the model
+ * to name a gap by, and say nothing to a person. Pure.
+ */
+export function withoutGapKey(reason, gap) {
+  return typeof reason === 'string' && gap
+    ? reason.replace(new RegExp(`\\b(?:gap )?${gap.key}\\b`, 'gi'), 'this gap')
+    : reason;
+}
+
 /** Whether a suggestion from a gap is close enough to the business; an unrated one is kept. Pure. */
 export function isRelevantGapSuggestion(relevance) {
   return relevance === null || relevance === undefined || relevance >= MIN_GAP_RELEVANCE;

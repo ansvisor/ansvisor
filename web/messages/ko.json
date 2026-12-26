@@ -20805,6 +20805,13 @@
         },
         "picked": "{count}개 선택됨"
       },
+      "dataSet": {
+        "badge": "프롬프트 데이터 세트",
+        "filter": "프롬프트 데이터 세트",
+        "searches": "Google 검색 월 {searches}회",
+        "tipTitle": "이 프롬프트의 바탕이 된 Google 검색",
+        "tipNote": "전 세계 월간 Google 검색량입니다. AI 엔진은 검색량을 공개하지 않습니다."
+      },
       "gap": {
         "badge": "격차",
         "filter": "격차",
@@ -20832,6 +20839,10 @@
         "follow_up": "ChatGPT 후속 질문",
         "new": "새로움",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "사람들이 Google에서 검색하는 내용으로 작성한 업종별 프롬프트입니다. 브랜드에 맞는 것만 추가됩니다.",
+        "dataSetsCount": "{count, plural, other {프롬프트 #개}}",
+        "industry": "업종",
+        "pickIndustry": "업종 선택",
         "soon": "출시 예정",
         "notConnected": "연결 안 됨",
         "noneYet": "아직 없음",
@@ -29800,6 +29811,7 @@
     "description": "계정을 찾아 요금제, 최근 사용량과 우리 측 비용을 확인하고 Stripe 구독과 연결합니다.",
     "sentimentLink": "감성",
     "trackingHealthLink": "추적 상태",
+    "promptDataSetsLink": "프롬프트 데이터 세트",
     "searchLabel": "계정 검색",
     "searchPlaceholder": "계정 이름, 이메일, 계정 ID 또는 Stripe 고객(cus_…)",
     "search": "검색",
@@ -30373,6 +30385,62 @@
         "late_run": "브랜드 실행이 시작 후 {hours}시간이 지나도 끝나지 않음",
         "backlog": "1시간 넘게 대기 중인 작업이 {count}개 초과",
         "disk": "데이터베이스가 디스크의 {percent}% 초과"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "계정",
+    "title": "프롬프트 데이터 세트",
+    "description": "업종의 키워드 목록을 각각의 Google 검색량이 포함된 프롬프트 세트로 만드세요. 게시하기 전까지 고객에게 표시되지 않습니다.",
+    "new": {
+      "title": "새 세트",
+      "industry": "업종",
+      "language": "언어",
+      "file": "키워드 파일",
+      "start": "작성",
+      "hint": "Excel, CSV 또는 텍스트, 한 행에 키워드 하나, 최대 {max, number}개.",
+      "read": "{count, plural, other {키워드 #개를 읽었습니다}}",
+      "writing": "세트를 작성하고 있습니다. 몇 분 걸립니다."
+    },
+    "refused": {
+      "invalid": "이 파일에는 사용할 수 있는 키워드가 없습니다.",
+      "running": "다른 세트를 작성하고 있습니다. 완료된 후 다시 시도하세요.",
+      "unavailable": "서버가 응답하지 않았습니다. 다시 시도하세요."
+    },
+    "empty": "아직 세트가 없습니다.",
+    "columns": {
+      "industry": "업종",
+      "language": "언어",
+      "status": "상태",
+      "keywords": "키워드",
+      "withVolume": "검색량 있음",
+      "prompts": "프롬프트",
+      "created": "생성일",
+      "prompt": "프롬프트",
+      "stage": "단계",
+      "topic": "주제",
+      "searches": "Google 검색/월"
+    },
+    "status": {
+      "writing": "작성 중",
+      "draft": "초안",
+      "published": "게시됨",
+      "failed": "실패"
+    },
+    "view": "보기",
+    "publish": "게시",
+    "remove": "삭제",
+    "failed": "처리하지 못했습니다. 다시 시도하세요.",
+    "shown": "프롬프트 {total, number}개 중 검색량이 가장 많은 {shown, number}개.",
+    "confirm": {
+      "cancel": "취소",
+      "publish": {
+        "title": "이 세트를 게시할까요?",
+        "body": "{industry} 프롬프트 {count, plural, other {#개}}가 고객에게 제공됩니다. 이 업종과 언어로 현재 게시된 세트는 삭제됩니다."
+      },
+      "remove": {
+        "title": "이 세트를 삭제할까요?",
+        "body": "{industry} 세트와 프롬프트 {count, plural, other {#개}}가 삭제됩니다. 되돌릴 수 없습니다."
       }
     }
   },

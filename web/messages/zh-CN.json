@@ -20778,6 +20778,13 @@
         },
         "picked": "已选 {count} 项"
       },
+      "dataSet": {
+        "badge": "提示词数据集",
+        "filter": "提示词数据集",
+        "searches": "每月 {searches} 次 Google 搜索",
+        "tipTitle": "此提示词背后的 Google 搜索",
+        "tipNote": "全球每月 Google 搜索量。AI 引擎不公开其搜索量。"
+      },
       "gap": {
         "badge": "差距",
         "filter": "差距",
@@ -20805,6 +20812,10 @@
         "follow_up": "ChatGPT 追问",
         "new": "新",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "根据人们在 Google 上的搜索为您的行业编写的提示词。只会加入适合您品牌的内容。",
+        "dataSetsCount": "{count, plural, other {# 条提示词}}",
+        "industry": "行业",
+        "pickIndustry": "选择行业",
         "soon": "即将推出",
         "notConnected": "未连接",
         "noneYet": "暂无",
@@ -29773,6 +29784,7 @@
     "description": "查找账户，查看其方案、近期用量和我们的成本，并将其关联到 Stripe 中的订阅。",
     "sentimentLink": "情感",
     "trackingHealthLink": "跟踪健康状况",
+    "promptDataSetsLink": "提示词数据集",
     "searchLabel": "搜索账户",
     "searchPlaceholder": "账户名称、电子邮件、账户 ID 或 Stripe 客户（cus_…）",
     "search": "搜索",
@@ -30346,6 +30358,62 @@
         "late_run": "某品牌的运行在开始 {hours} 小时后仍未完成",
         "backlog": "超过 {count} 个任务等待了一小时以上",
         "disk": "数据库占用超过磁盘的 {percent}%"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "账户",
+    "title": "提示词数据集",
+    "description": "将某个行业的关键词列表变成一组提示词，并附上每条背后的 Google 搜索量。发布后客户才能看到。",
+    "new": {
+      "title": "新数据集",
+      "industry": "行业",
+      "language": "语言",
+      "file": "关键词文件",
+      "start": "生成",
+      "hint": "Excel、CSV 或文本，每行一个关键词，最多 {max, number} 个。",
+      "read": "{count, plural, other {已读取 # 个关键词}}",
+      "writing": "正在生成数据集，需要几分钟。"
+    },
+    "refused": {
+      "invalid": "此文件中没有可用的关键词。",
+      "running": "正在生成另一个数据集，请在完成后重试。",
+      "unavailable": "服务器没有响应，请重试。"
+    },
+    "empty": "还没有数据集。",
+    "columns": {
+      "industry": "行业",
+      "language": "语言",
+      "status": "状态",
+      "keywords": "关键词",
+      "withVolume": "有搜索量",
+      "prompts": "提示词",
+      "created": "创建时间",
+      "prompt": "提示词",
+      "stage": "阶段",
+      "topic": "主题",
+      "searches": "Google 搜索量/月"
+    },
+    "status": {
+      "writing": "生成中",
+      "draft": "草稿",
+      "published": "已发布",
+      "failed": "失败"
+    },
+    "view": "查看",
+    "publish": "发布",
+    "remove": "删除",
+    "failed": "操作未成功，请重试。",
+    "shown": "共 {total, number} 条提示词，显示搜索量最高的 {shown, number} 条。",
+    "confirm": {
+      "cancel": "取消",
+      "publish": {
+        "title": "发布此数据集？",
+        "body": "将向客户提供 {industry} 的 {count, plural, other {# 条提示词}}。此行业和语言当前已发布的数据集将被删除。"
+      },
+      "remove": {
+        "title": "删除此数据集？",
+        "body": "{industry} 数据集及其 {count, plural, other {# 条提示词}}将被删除，且无法撤消。"
       }
     }
   },

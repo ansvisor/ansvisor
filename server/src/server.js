@@ -56,6 +56,7 @@ import internalChatModelsRoutes from './routes/internal-chat-models.js';
 import internalChatGoLiveRoutes from './routes/internal-chat-go-live.js';
 import internalChatQualityRoutes from './routes/internal-chat-quality.js';
 import internalActionCenterRoutes from './routes/internal-action-center.js';
+import internalPromptDataSetRoutes from './routes/internal-prompt-data-sets.js';
 import internalSentimentRepairRoutes from './routes/internal-sentiment-repair.js';
 import internalTrackingHealthRoutes from './routes/internal-tracking-health.js';
 import internalWarehouseExportsRoutes from './routes/internal-warehouse-exports.js';
@@ -904,6 +905,10 @@ app.use('/api/internal/action-center', internalActionCenterRoutes);
 // Why the sentiment analysis fails on this server, and the repair of the
 // answers it saved as neutral, as a job here (routes/internal-sentiment-repair.js).
 app.use('/api/internal/sentiment-repair', internalSentimentRepairRoutes);
+
+// Ansvisor staff's Prompt data sets page: a keyword list written into an
+// industry's set, here in the background (routes/internal-prompt-data-sets.js).
+app.use('/api/internal/prompt-data-sets', internalPromptDataSetRoutes);
 // Staff's Tracking health page: runs, provider credits, database size
 // (routes/internal-tracking-health.js).
 app.use('/api/internal/tracking-health', internalTrackingHealthRoutes);

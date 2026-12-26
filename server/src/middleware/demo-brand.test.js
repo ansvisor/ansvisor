@@ -633,6 +633,9 @@ describe('coverage of the write routes', () => {
       // Saved prompts' keyword analysis (CRON_SECRET, called by the web): refuses a demo, paused
       // or stopped brand itself, before claiming it.
       'internal-new-prompt-volumes.js',
+      // The staff Prompt data sets page (CRON_SECRET, called by the web's staff page): an
+      // industry's prompts, no brand.
+      'internal-prompt-data-sets.js',
       // The staff Sentiment page's repair (CRON_SECRET, called by the web's staff page): every
       // brand's answers but the demo ones, which the job skips itself.
       'internal-sentiment-repair.js',

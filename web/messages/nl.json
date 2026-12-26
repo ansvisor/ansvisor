@@ -20830,6 +20830,13 @@
         },
         "picked": "{count} gekozen"
       },
+      "dataSet": {
+        "badge": "Promptset",
+        "filter": "Promptsets",
+        "searches": "{searches} Google-zoekopdrachten/mnd",
+        "tipTitle": "Google-zoekopdrachten achter deze prompt",
+        "tipNote": "Maandelijkse Google-zoekopdrachten, wereldwijd. AI-zoekmachines delen die van hen niet."
+      },
       "gap": {
         "badge": "Hiaat",
         "filter": "Hiaten",
@@ -20857,6 +20864,10 @@
         "follow_up": "ChatGPT-vervolgvragen",
         "new": "Nieuw",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "prompts voor uw branche, geschreven op basis van wat mensen op Google zoeken. Alleen de prompts die bij uw merk passen komen erbij.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "industry": "Branche",
+        "pickIndustry": "Kies een branche",
         "soon": "Binnenkort",
         "notConnected": "Niet verbonden",
         "noneYet": "Nog geen",
@@ -29825,6 +29836,7 @@
     "description": "Zoek een account om het abonnement te zien, wat het recent heeft gebruikt en ons heeft gekost, en koppel het aan het abonnement in Stripe.",
     "sentimentLink": "Sentiment",
     "trackingHealthLink": "Trackingstatus",
+    "promptDataSetsLink": "Promptsets",
     "searchLabel": "Accounts zoeken",
     "searchPlaceholder": "Accountnaam, e-mail, account-ID of Stripe-klant (cus_…)",
     "search": "Zoeken",
@@ -30398,6 +30410,62 @@
         "late_run": "De run van een merk is {hours} uur na de start nog niet klaar",
         "backlog": "Meer dan {count} taken wachten langer dan een uur",
         "disk": "Database boven {percent}% van de schijf"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "Accounts",
+    "title": "Promptsets",
+    "description": "Maak van de zoekwoordenlijst van een branche een set prompts, met de Google-zoekopdrachten achter elke prompt. Klanten zien een set pas als u die publiceert.",
+    "new": {
+      "title": "Nieuwe set",
+      "industry": "Branche",
+      "language": "Taal",
+      "file": "Zoekwoordenbestand",
+      "start": "Schrijven",
+      "hint": "Excel, CSV of tekst, één zoekwoord per rij, maximaal {max, number} zoekwoorden.",
+      "read": "{count, plural, one {# zoekwoord gelezen} other {# zoekwoorden gelezen}}",
+      "writing": "Er wordt een set geschreven. Dit duurt enkele minuten."
+    },
+    "refused": {
+      "invalid": "Dit bestand bevat geen zoekwoorden die we kunnen gebruiken.",
+      "running": "Er wordt al een andere set geschreven. Probeer het daarna opnieuw.",
+      "unavailable": "De server gaf geen antwoord. Probeer het opnieuw."
+    },
+    "empty": "Nog geen set.",
+    "columns": {
+      "industry": "Branche",
+      "language": "Taal",
+      "status": "Status",
+      "keywords": "Zoekwoorden",
+      "withVolume": "Met volume",
+      "prompts": "Prompts",
+      "created": "Gemaakt",
+      "prompt": "Prompt",
+      "stage": "Fase",
+      "topic": "Onderwerp",
+      "searches": "Google-zoekopdrachten/mnd"
+    },
+    "status": {
+      "writing": "Wordt geschreven",
+      "draft": "Concept",
+      "published": "Gepubliceerd",
+      "failed": "Mislukt"
+    },
+    "view": "Bekijken",
+    "publish": "Publiceren",
+    "remove": "Verwijderen",
+    "failed": "Dat is niet gelukt. Probeer het opnieuw.",
+    "shown": "De {shown, number} meest gezochte van {total, number} prompts.",
+    "confirm": {
+      "cancel": "Annuleren",
+      "publish": {
+        "title": "Deze set publiceren?",
+        "body": "{count, plural, one {# prompt} other {# prompts}} voor {industry} worden aan klanten aangeboden. De set die nu voor deze branche en taal is gepubliceerd, wordt verwijderd."
+      },
+      "remove": {
+        "title": "Deze set verwijderen?",
+        "body": "De set {industry} en {count, plural, one {# prompt} other {# prompts}} worden verwijderd. Dit kan niet ongedaan worden gemaakt."
       }
     }
   },

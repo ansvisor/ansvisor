@@ -337,6 +337,7 @@ export async function getSuggestionSourceCounts(brandId: string): Promise<DataSo
       ga: count(body.ga),
       fanout: count(body.fanout),
       followUp: count(body.followUp),
+      dataSets: Array.isArray(body.dataSets?.sets) ? body.dataSets : null,
     };
   } catch {
     return null;

@@ -26,7 +26,6 @@ import {
   ChevronDown,
   Check,
   Layers,
-  Library,
   FileUp,
   ScanSearch,
   type LucideIcon,
@@ -81,6 +80,7 @@ import {
   fromChatGptFanouts,
   fromChatGptFollowUps,
   fromGap,
+  fromDataSet,
   fromCatalog,
   fromKeywordImport,
 } from '@/lib/prompt-suggestion-source';
@@ -102,6 +102,7 @@ import {
   NO_SOURCE_DATA,
   dataSourceCount,
   suggestionFrom,
+  dataSetIndustry,
   type DataSource,
   type DataSourceCounts,
   type SuggestionFrom,
@@ -129,6 +130,7 @@ import {
 import type { ExportTable } from '@/components/google-sheets-export';
 import { BusinessHubTopicsDialog } from './_business-hub-topics-dialog';
 import { GenerateByTopic } from './_topic-prompts';
+import { DataSetsSource } from './_data-sets-source';
 import { FindStage } from './_find-stage';
 import { FindStart } from './_find-start';
 import { KeywordImportCard, KeywordImportDialog } from './_keyword-import';
@@ -182,7 +184,7 @@ const SOURCE_FILTERS = SUGGESTION_SOURCE_FILTERS;
 const SOURCE_FILTER_LABELS: Record<
   Exclude<
     SourceFilter,
-    'gap' | 'shopping' | 'business_hub' | 'fanout' | 'chatgpt' | 'keyword_import'
+    'gap' | 'data_set' | 'shopping' | 'business_hub' | 'fanout' | 'chatgpt' | 'keyword_import'
   >,
   string
 > = {
@@ -346,8 +348,14 @@ export function SuggestionsCard({
     countsRead.current = null;
     setSourceCounts(null);
     // A data source picked for another brand may have nothing here.
-    setListSource((prev) => (DATA_SOURCES.includes(prev as DataSource) ? 'all' : prev));
+    setListSource((prev) =>
+      prev === 'data_set' || DATA_SOURCES.includes(prev as DataSource) ? 'all' : prev,
+    );
+    setPickedIndustry(null);
   }, [brandId]);
+  // The industry a data set's list is for: the brand's own until another is picked.
+  const [pickedIndustry, setPickedIndustry] = useState<string | null>(null);
+  const industry = dataSetIndustry(sourceCounts?.dataSets, pickedIndustry);
   const pickedCount = picks.categories.length + picks.products.length + picks.pages.length;
   // The list kept from the last visit, if any, is on screen from the first paint.
   const [keptAtOpen] = useState(() =>
@@ -593,7 +601,7 @@ export function SuggestionsCard({
         stage,
         // The first list, written by itself, is the plan's, from every source.
         first ? undefined : count,
-        first ? undefined : (from ?? suggestionFrom(listSource, picks)),
+        first ? undefined : (from ?? suggestionFrom(listSource, picks, industry)),
       );
       if (!fresh.ok) {
         if (fresh.failure === NO_TOPICS) {
@@ -780,7 +788,9 @@ export function SuggestionsCard({
               ? sourceFilter === 'keyword_import' || suggestions.some(fromKeywordImport)
               : key === 'gap'
                 ? sourceFilter === 'gap' || suggestions.some(fromGap)
-                : true,
+                : key === 'data_set'
+                  ? sourceFilter === 'data_set' || suggestions.some(fromDataSet)
+                  : true,
   );
   const filterLabel = (key: SourceFilter) =>
     key === 'shopping'
@@ -795,7 +805,9 @@ export function SuggestionsCard({
               ? t('keywordImport.filter')
               : key === 'gap'
                 ? t('gap.filter')
-                : t(SOURCE_FILTER_LABELS[key]);
+                : key === 'data_set'
+                  ? t('dataSet.filter')
+                  : t(SOURCE_FILTER_LABELS[key]);
 
   // Export CSV in the page's header: every open suggestion of the brand, read
   // anew past the list's own read, under the filters shown now (source, stage,
@@ -848,6 +860,7 @@ export function SuggestionsCard({
     `${t('from.all')}: ${t('from.allHint')}.`,
     ...(catalogReady ? [`${t('from.catalog')}: ${t('from.catalogHint')}.`] : []),
     `${t('from.gap')}: ${t('from.gapAbout')}`,
+    `${t('from.dataSets')}: ${t('from.dataSetsAbout')}`,
     t('from.dataHint'),
     t('from.gscAbout'),
   ];
@@ -1326,22 +1339,13 @@ export function SuggestionsCard({
                             </DropdownMenuItem>
                           );
                         })}
-                        {/* Next (owner, 2026-12-27): shown already, not to be picked. */}
-                        <div
-                          data-source="data_sets"
-                          aria-disabled="true"
-                          className="flex items-center gap-1.5 rounded-md px-1.5 py-1.5 text-sm"
-                        >
-                          <span className="flex min-w-0 flex-1 items-center gap-1.5 opacity-60">
-                            <Library className="h-3.5 w-3.5" />
-                            <span className="truncate text-[13px] font-medium">
-                              {t('from.dataSets')}
-                            </span>
-                          </span>
-                          <Badge variant="outline" className="h-4 px-1.5 text-[11px]">
-                            {t('from.soon')}
-                          </Badge>
-                        </div>
+                        <DataSetsSource
+                          dataSets={sourceCounts?.dataSets ?? null}
+                          industry={industry}
+                          picked={listSource === 'data_set'}
+                          onPick={() => setListSource('data_set')}
+                          onIndustry={setPickedIndustry}
+                        />
                       </DropdownMenuGroup>
                       <DropdownMenuSeparator />
                       {listSource === 'fanout' ? (
@@ -1383,9 +1387,15 @@ export function SuggestionsCard({
                         <FindStage
                           stage={listStage}
                           onStage={setListStage}
-                          onFind={guard(() => void runRefresh(false, listStage), {
-                            action: tActions('suggestPrompts'),
-                          })}
+                          onFind={guard(
+                            () => {
+                              // A brand whose industry has no set picks one first.
+                              if (listSource === 'data_set' && !industry) {
+                                toast.error(t('from.pickIndustry'));
+                              } else void runRefresh(false, listStage);
+                            },
+                            { action: tActions('suggestPrompts') },
+                          )}
                         />
                       )}
                     </DropdownMenuContent>
