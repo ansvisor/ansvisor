@@ -49,6 +49,7 @@ export function SourceClassesCard({
   selected,
   onSelect,
   trend,
+  pending = false,
 }: {
   /** Null while the competitor gaps the Gap class needs are read. */
   shares: SourceClassShare[] | null;
@@ -56,8 +57,10 @@ export function SourceClassesCard({
   onRetry: () => void;
   selected: SourceClass | null;
   onSelect: (sourceClass: SourceClass) => void;
-  /** The last 30 days by class; null while read, or before 00651 (no trend then). */
+  /** The last 30 days by class; undefined while read, null without one (before 00651). */
   trend?: ClassTrendDay[] | null;
+  /** The last filters' figures, while the new ones' are read. */
+  pending?: boolean;
 }) {
   const t = useTranslations('citations.classes');
   const format = useFormatter();
@@ -83,7 +86,10 @@ export function SourceClassesCard({
           {t('description')}
         </p>
       </CardHeader>
-      <CardContent className="@container space-y-4">
+      <CardContent
+        aria-busy={(pending && shares !== null) || undefined}
+        className={cn('@container space-y-4', pending && shares && !failed && 'opacity-60')}
+      >
         {failed ? (
           <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
             {t('gapsFailed')}
@@ -99,6 +105,7 @@ export function SourceClassesCard({
                 <Skeleton key={i} className="h-28" />
               ))}
             </div>
+            <ClassTrendLoading />
           </div>
         ) : (
           <>
@@ -157,11 +164,24 @@ export function SourceClassesCard({
                 </button>
               ))}
             </div>
+            {trend === undefined && <ClassTrendLoading />}
             {trend && trend.some((d) => d.total > 0) && <ClassTrend trend={trend} />}
           </>
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/** The trend's place while it is read, at its height: the sources below stay where they are. */
+function ClassTrendLoading() {
+  return (
+    <div data-testid="source-classes-trend-loading" className="space-y-2 border-t pt-4">
+      <Skeleton className="h-5 w-40" />
+      <Skeleton className="h-28 w-full" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-2/3" />
+    </div>
   );
 }
 

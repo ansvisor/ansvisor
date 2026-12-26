@@ -983,6 +983,53 @@ describe('CitationsPage: Source classes', () => {
     );
   });
 
+  // The card emptied and filled again on every range, twice: the sources
+  // under it jumped up and down (production, 26 Dec 2026).
+  it('keeps the last classes and trend in place, dimmed, while a new range is read', async () => {
+    const day = (d: string, yours: number) => ({
+      day: d,
+      yours,
+      earned: 10 - yours,
+      social: 0,
+      competitor: 0,
+      gap: 0,
+    });
+    const trendRead = { dayTo: '2026-12-21', days: [day('2026-12-21', 5)] };
+    getCitationsOverview.mockResolvedValue(overview(31));
+    getCitationGaps.mockResolvedValue(gaps);
+    getCitationClassTrend.mockResolvedValueOnce(trendRead);
+    await render('all');
+    const content = () =>
+      container.querySelector('[data-slot="source-classes"] [data-slot="card-content"]')!;
+    const trend = () => container.querySelector('[data-slot="source-classes-trend"]');
+    expect(content().getAttribute('aria-busy')).toBeNull();
+
+    let gapsIn: (value: unknown) => void = () => {};
+    getCitationGaps.mockReturnValueOnce(new Promise((resolve) => (gapsIn = resolve)));
+    let trendIn: (value: unknown) => void = () => {};
+    getCitationClassTrend.mockReturnValueOnce(new Promise((resolve) => (trendIn = resolve)));
+    const range = [...container.querySelectorAll('button')].find((b) =>
+      /^7\s?d/i.test(b.textContent ?? ''),
+    )!;
+    const trendReads = getCitationClassTrend.mock.calls.length;
+    await act(async () => range.click());
+    // No trend read yet: its sites are classed by the new range's gaps.
+    expect(getCitationClassTrend).toHaveBeenCalledTimes(trendReads);
+    // The overview is in, the gaps aren't: the last figures, dimmed.
+    expect(classCard('gap').querySelector('.text-2xl')?.textContent).toBe('20%');
+    expect(trend()).not.toBeNull();
+    expect(content().getAttribute('aria-busy')).toBe('true');
+
+    await act(async () => gapsIn(noGaps));
+    expect(classCard('gap').querySelector('.text-2xl')?.textContent).toBe('0%');
+    expect(trend()).not.toBeNull();
+    expect(content().getAttribute('aria-busy')).toBe('true');
+
+    await act(async () => trendIn(trendRead));
+    expect(trend()).not.toBeNull();
+    expect(content().getAttribute('aria-busy')).toBeNull();
+  });
+
   it('leaves the trend out when it cannot be read', async () => {
     getCitationsOverview.mockResolvedValue(overview(31));
     getCitationGaps.mockResolvedValue(gaps);
