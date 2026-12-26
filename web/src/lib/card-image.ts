@@ -9,14 +9,19 @@ import { PNG_SCALE, STYLE_PROPS, svgToPngBlob } from '@/lib/chart-export';
  * looked up (/api/brand-logo), as the page itself does to show it.
  */
 
-/** Every `Card` carries it (components/ui/card.tsx); the picture is of the closest one. */
+/**
+ * Every `Card` carries it (components/ui/card.tsx); the picture is of the
+ * closest one. `data-card="box"` is a plain box around several (a row of
+ * figures, CardImageRow): one picture of them all, under the title given.
+ */
 export const CARD_SELECTOR = '[data-card]';
 
 /**
  * What never goes in the picture: controls, screen-reader text, closed
  * details and what a card marks with `data-card-image="skip"` (a link that
  * only leads somewhere, a help icon). A control that is the card's content
- * (Source classes' tiles) stays with `data-card-image="keep"`.
+ * (Source classes' tiles) stays with `data-card-image="keep"`, and so do the
+ * words of a table's own buttons: a column that sorts, a status to change.
  */
 const LEFT_OUT = [
   'button',
@@ -25,12 +30,13 @@ const LEFT_OUT = [
   'textarea',
   '[role="tablist"]',
   '[role="tooltip"]',
-  '.sr-only',
   '.recharts-tooltip-wrapper',
   'details:not([open])',
   'script',
   'style',
 ].join(',');
+/** Words on the page that nobody sees: for screen readers, or hidden. */
+const UNSEEN = '.sr-only, [hidden]';
 const SKIP = '[data-card-image="skip"]';
 const KEEP = '[data-card-image="keep"]';
 
@@ -60,8 +66,22 @@ const words = (el: Element | null | undefined) =>
 
 /** The card's own title, or ''. */
 export function cardTitle(card: Element): string {
-  return words(card.querySelector('[data-slot="card-title"]'));
+  const title = card.querySelector('[data-slot="card-title"]')?.cloneNode(true) as
+    | Element
+    | undefined;
+  // Its help icon, and the help text only screen readers get.
+  title?.querySelectorAll(`${UNSEEN}, button, ${SKIP}`).forEach((el) => el.remove());
+  return words(title);
 }
+
+/** A tab's words, its count apart from its name: "Orders 12". */
+const tabWords = (tab: Element) =>
+  Array.from(tab.childNodes, (node) =>
+    node instanceof Element ? ` ${node.textContent} ` : node.textContent,
+  )
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** The tabs picked on the card, in order: "Visibility", "Rolling". */
 export function pickedTabs(card: Element): string[] {
@@ -72,10 +92,15 @@ export function pickedTabs(card: Element): string[] {
     Array.from(picked)
       // Not a tab of a panel that is closed (Citations keeps two in the page).
       .filter((el) => !el.closest(KEEP) && (el.checkVisibility?.() ?? true))
-      .map(words)
+      .map(tabWords)
       .filter(Boolean)
   );
 }
+
+/** A plain button in a table that is one of its words, not a `Button` that does something. */
+const isTableText = (el: Element) =>
+  el.matches('td button:not([data-slot="button"]), th button:not([data-slot="button"])') &&
+  words(el) !== '';
 
 /** Takes the controls out of a card's copy, and the wrappers they leave empty. */
 export function stripControls(root: Element) {
@@ -97,8 +122,12 @@ export function stripControls(root: Element) {
     }
   };
   for (const el of Array.from(root.querySelectorAll(SKIP))) if (root.contains(el)) remove(el);
+  // First, so that a button with only these words counts as an icon.
+  for (const el of Array.from(root.querySelectorAll(UNSEEN))) {
+    if (root.contains(el)) remove(el);
+  }
   for (const el of Array.from(root.querySelectorAll(LEFT_OUT))) {
-    if (root.contains(el) && !el.closest(KEEP)) remove(el);
+    if (root.contains(el) && !el.closest(KEEP) && !isTableText(el)) remove(el);
   }
   // The initials an avatar shows until its logo is in: the logo is in the picture.
   for (const el of Array.from(root.querySelectorAll('[data-slot="avatar-image"]'))) {
@@ -314,16 +343,19 @@ function element(tag: string, className: string, text?: string): HTMLElement {
 
 /** The picture's page: the title and what it is about, the card, the footer. */
 export function composePicture(card: HTMLElement, picture: CardPicture): HTMLElement {
-  const title = cardTitle(card) || picture.title || '';
+  // A box has no title of its own: the first inside it is one of its cards'.
+  const box = card.dataset.card === 'box';
+  const title = (!box && cardTitle(card)) || picture.title || '';
   const heading = [title, ...pickedTabs(card)].filter(Boolean).join(' · ');
 
   const copy = card.cloneNode(true) as HTMLElement;
-  copy.querySelector('[data-slot="card-title"]')?.setAttribute('data-card-image', 'skip');
+  if (!box) copy.querySelector('[data-slot="card-title"]')?.setAttribute('data-card-image', 'skip');
   stripControls(copy);
   // The picture is the card: no ring, corners or padding of a card inside it.
   Object.assign(copy.style, {
     margin: '0',
-    padding: '0',
+    padding: box ? '0 16px' : '0',
+    border: '0',
     borderRadius: '0',
     boxShadow: 'none',
     width: '100%',
@@ -417,8 +449,15 @@ export function fitContent(page: HTMLElement) {
     width = Math.min(MAX_WIDTH, Math.ceil(width + missing));
     page.style.width = `${width}px`;
   }
-  // Rounded corners still cut what is under them; no scrollbar is drawn.
-  for (const box of boxes) box.style.overflow = 'hidden';
+  // No scrollbar is drawn. Rounded corners still cut what is under them; a box
+  // without them, once all of it shows, lets its cards' outlines past its edge.
+  for (const box of boxes) {
+    const square = (parseFloat(getComputedStyle(box).borderTopLeftRadius) || 0) === 0;
+    box.style.overflow =
+      square && box.scrollWidth <= box.clientWidth && box.scrollHeight <= box.clientHeight + 1
+        ? 'visible'
+        : 'hidden';
+  }
 }
 
 /** Puts the page off screen, in the width and the container the card has on screen. */

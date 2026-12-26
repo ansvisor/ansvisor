@@ -18,6 +18,7 @@ import { CHOOSE_PLAN_HREF } from '@/components/providers/upgrade-gate';
 import { TablePager, usePagination } from '@/components/table-pager';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button-variants';
+import { CardImage, CardImageRow } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { GoalCard } from '@/components/ui/goal-card';
 import { Input } from '@/components/ui/input';
@@ -222,13 +223,15 @@ export function RevenueLedgerSection({
   } else {
     body = (
       <>
-        <LedgerSummaryLine ledger={ledger} />
-        <LedgerKpis ledger={ledger} />
-        <ScoreToRevenue
-          ledger={ledger}
-          visibility={visibility?.key === key ? visibility.result : null}
-          summary={summary}
-        />
+        <CardImageRow card="revenue-figures" title={t('title')} className="space-y-4">
+          <LedgerSummaryLine ledger={ledger} />
+          <LedgerKpis ledger={ledger} />
+          <ScoreToRevenue
+            ledger={ledger}
+            visibility={visibility?.key === key ? visibility.result : null}
+            summary={summary}
+          />
+        </CardImageRow>
         <LedgerTable ledger={ledger} exportActions={exportActions} />
       </>
     );
@@ -455,9 +458,15 @@ function DealsCard({
       footer={props.footer}
     />
   );
+  // Without deals the card only offers the plan or HubSpot: nothing for the row's picture.
+  const offer = (props: Parameters<typeof card>[0]) => (
+    <div className="contents" data-card-image="skip">
+      {card(props)}
+    </div>
+  );
 
   if (!allowed || !deals) {
-    return card({
+    return offer({
       locked: true,
       value: '—',
       sub: t('locked', { plan }),
@@ -471,7 +480,7 @@ function DealsCard({
     });
   }
   if (!deals.connected) {
-    return card({
+    return offer({
       value: '—',
       sub: t('hubspotOff'),
       footer: canManage ? (
@@ -772,30 +781,35 @@ function LedgerTable({ ledger, exportActions }: { ledger: AiLedger; exportAction
             {t('title')}
             <InfoTip content={t('info')} />
           </CardTitle>
-          {exportActions}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {exportActions}
+            {rows.length > 0 && <CardImage card="revenue-ledger" />}
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 pt-2">
-          {kinds.map((k) => (
-            <button
-              key={k}
-              type="button"
-              data-kind-filter={k}
-              aria-pressed={kind === k}
-              onClick={() => setKind(k)}
-              className={cn(
-                'flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors',
-                kind === k
-                  ? SEGMENT_ON + ' border-transparent dark:border-foreground/30'
-                  : SEGMENT_OFF,
-              )}
-            >
-              {t(`kinds.${k}`)}
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {formatNumber(filterKindCount(ledger, k))}
-              </span>
-            </button>
-          ))}
-          <div className="ms-auto flex flex-wrap items-center gap-2">
+          <div role="group" aria-label={t('title')} className="contents">
+            {kinds.map((k) => (
+              <button
+                key={k}
+                type="button"
+                data-kind-filter={k}
+                aria-pressed={kind === k}
+                onClick={() => setKind(k)}
+                className={cn(
+                  'flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors',
+                  kind === k
+                    ? SEGMENT_ON + ' border-transparent dark:border-foreground/30'
+                    : SEGMENT_OFF,
+                )}
+              >
+                {t(`kinds.${k}`)}
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {formatNumber(filterKindCount(ledger, k))}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="ms-auto flex flex-wrap items-center gap-2" data-card-image="skip">
             <div className="relative w-56">
               <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input

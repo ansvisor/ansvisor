@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { Banknote, Target } from 'lucide-react';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -685,6 +686,7 @@ export function AiValueSection({
               </Tabs>
             )}
             {actions}
+            <CardImage card="ai-value" />
           </div>
         </div>
       </CardHeader>

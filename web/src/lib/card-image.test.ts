@@ -46,7 +46,7 @@ const card = () =>
       </div>
       <p>Named in answers</p>
       <table><tbody>
-        <tr><td>Acme <span class="sr-only">yours</span></td><td>64%</td><td><button>Add</button></td></tr>
+        <tr><td>Acme <span class="sr-only">yours</span></td><td>64%</td><td><button data-slot="button">Add</button></td></tr>
       </tbody></table>
       <ul><li><button>4 more</button></li></ul>
       <a href="https://acme.example"><svg></svg></a>
@@ -106,6 +106,47 @@ describe('stripControls', () => {
   });
 });
 
+describe('words a table keeps in a button', () => {
+  it('keeps a sortable heading and a status, and drops the table’s own controls', () => {
+    const root = mount(`<div><table>
+      <thead><tr><th><button>Visibility<svg></svg></button></th></tr></thead>
+      <tbody><tr><td><button>Tracked</button></td><td><button data-slot="button">Edit</button></td>
+        <td><button aria-label="Open"><svg></svg></button></td></tr></tbody></table></div>`);
+    stripControls(root);
+    expect(root.querySelector('th')?.textContent).toBe('Visibility');
+    expect(root.querySelectorAll('td')[0].textContent).toBe('Tracked');
+    expect(root.textContent).not.toContain('Edit');
+    expect(root.querySelectorAll('button[aria-label]')).toHaveLength(0);
+  });
+});
+
+describe('a box round several cards', () => {
+  const box = () =>
+    mount(`<div data-card="box"><p data-card-image="skip">Key figures</p>
+      <div><div data-slot="card-title">Visits</div><p>1,204</p></div></div>`);
+
+  it('keeps each card’s title, under the title handed in', () => {
+    const page = composePicture(box(), { ...picture, title: 'AI Traffic' });
+    expect(page.querySelector('p')?.textContent).toBe('AI Traffic');
+    expect(page.textContent).toContain('Visits');
+    expect(page.textContent).not.toContain('Key figures');
+  });
+});
+
+it('leaves a title’s help text out of it', () => {
+  const root = mount(
+    '<div><div data-slot="card-title">Sources<button>?<span class="sr-only">Where from</span></button><span hidden>Where from</span></div></div>',
+  );
+  expect(cardTitle(root)).toBe('Sources');
+});
+
+it('reads a tab’s count apart from its name', () => {
+  const root = mount(
+    '<div><div role="tablist"><button role="tab" aria-selected="true">Orders<span>12</span></button></div></div>',
+  );
+  expect(pickedTabs(root)).toEqual(['Orders 12']);
+});
+
 describe('an avatar still loading its logo', () => {
   it('goes in with the logo only, and with its initials when it has none', () => {
     const root = mount(`<div>
@@ -150,7 +191,7 @@ describe('fitContent', () => {
     Object.defineProperty(box, 'scrollWidth', { get: () => Math.max(500, width() / 2) });
     fitContent(page);
     expect(width()).toBe(1000);
-    expect(box.style.overflow).toBe('hidden');
+    expect(box.style.overflow).toBe('visible');
   });
 });
 

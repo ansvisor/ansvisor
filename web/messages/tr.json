@@ -5597,6 +5597,7 @@
     "failed": "Grafik indirilemedi. Tekrar deneyin."
   },
   "cardImage": {
+    "figures": "Temel rakamlar",
     "label": "Resim olarak kaydet",
     "png": "PNG indir",
     "copy": "Resmi kopyala",

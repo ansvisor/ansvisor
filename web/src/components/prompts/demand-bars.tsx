@@ -76,6 +76,7 @@ export function DemandCell({
       render={
         <button
           type="button"
+          data-card-image="keep"
           className="inline-flex items-center rounded-sm py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       }
@@ -130,6 +131,7 @@ export function DemandSummary({ detail }: { detail: PromptDemandDetail }) {
           <button
             type="button"
             data-demand-summary
+            data-card-image="keep"
             className="flex flex-col items-start gap-1 rounded-sm text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         }

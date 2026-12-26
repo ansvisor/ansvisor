@@ -5603,6 +5603,7 @@
     "failed": "No se pudo descargar el gráfico. Inténtalo de nuevo."
   },
   "cardImage": {
+    "figures": "Cifras clave",
     "label": "Guardar como imagen",
     "png": "Descargar PNG",
     "copy": "Copiar imagen",

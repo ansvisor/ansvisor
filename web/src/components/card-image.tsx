@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Download, Loader2 } from 'lucide-react';
+import { Download, Loader2, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { ChartDownload } from '@/components/chart-download';
 import { Button } from '@/components/ui/button';
@@ -67,6 +67,8 @@ export function CardImage({
   title,
   range: ownRange,
   chartRef,
+  stale = false,
+  icon: Icon = Download,
   className,
 }: {
   /** The card's name in the file name, e.g. "you-vs-rivals". */
@@ -77,6 +79,10 @@ export function CardImage({
   range?: string;
   /** The element a chart card's chart is drawn in: adds "SVG image". */
   chartRef?: RefObject<HTMLElement | null>;
+  /** This card alone still shows the last range's figures. */
+  stale?: boolean;
+  /** Another icon, where the header has a Download of its own (a CSV) beside this. */
+  icon?: LucideIcon;
   className?: string;
 }) {
   const t = useTranslations('cardImage');
@@ -146,7 +152,7 @@ export function CardImage({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        disabled={scope.stale}
+        disabled={scope.stale || stale}
         render={
           <Button
             ref={trigger}
@@ -161,7 +167,7 @@ export function CardImage({
           />
         }
       >
-        {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Download aria-hidden />}
+        {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Icon aria-hidden />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto">
         <DropdownMenuItem onClick={() => void download()}>{t('png')}</DropdownMenuItem>
@@ -171,5 +177,43 @@ export function CardImage({
         {chartRef && <DropdownMenuItem onClick={() => void saveSvg()}>{t('svg')}</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/**
+ * A row of figures saved as one picture: a quiet heading with the icon, then
+ * the cards, which have none of their own. `title` heads the picture where
+ * "Key figures" alone wouldn't say whose they are. Outside a page's scope,
+ * only the cards.
+ */
+export function CardImageRow({
+  card,
+  title,
+  range,
+  stale,
+  className,
+  children,
+}: {
+  card: string;
+  title?: string;
+  range?: string;
+  stale?: boolean;
+  /** The space between what is inside. */
+  className?: string;
+  children: ReactNode;
+}) {
+  const t = useTranslations('cardImage');
+  const scope = useContext(CardImageContext);
+  if (scope === null) return <div className={className}>{children}</div>;
+  return (
+    <div data-card="box" className="space-y-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-xs font-medium text-muted-foreground" data-card-image="skip">
+          {t('figures')}
+        </h2>
+        <CardImage card={card} title={title ?? t('figures')} range={range} stale={stale} />
+      </div>
+      <div className={className}>{children}</div>
+    </div>
   );
 }

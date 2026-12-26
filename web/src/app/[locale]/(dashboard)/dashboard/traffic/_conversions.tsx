@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { ShoppingCart } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -64,11 +65,14 @@ function RateCell({ figures }: { figures: ConversionFigures }) {
 function ConversionCard({
   title,
   legend,
+  picture,
   actions,
   children,
 }: {
   title: string;
   legend: string;
+  /** Its picture's name and dates; none while it has no rows. */
+  picture: { card: string; range?: string } | null;
   actions?: ReactNode;
   children: ReactNode;
 }) {
@@ -77,7 +81,10 @@ function ConversionCard({
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-sm font-medium">{title}</CardTitle>
-          {actions}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {actions}
+            {picture && <CardImage {...picture} />}
+          </div>
         </div>
       </CardHeader>
       <CardContent className="p-0">
@@ -148,6 +155,8 @@ export function ConversionsSection({
   const current = loaded?.key === key ? loaded : null;
   const result = current?.result ?? null;
   const ranked = result?.hasRevenue ? t('rankedByRevenue') : t('rankedByKeyEvents');
+  // A thin range reads the last 30 days instead: the pictures say so.
+  const widenedRange = result?.widened ? t('last30Days') : undefined;
   const revenueColumn = result?.hasRevenue === true;
 
   const body = (rows: ReactNode, empty: boolean) =>
@@ -203,6 +212,9 @@ export function ConversionsSection({
           <ConversionCard
             title={t('pages.title')}
             legend={t('pages.legend')}
+            picture={
+              result?.pages.length ? { card: 'ai-conversion-pages', range: widenedRange } : null
+            }
             actions={pagesActions}
           >
             {body(
@@ -256,6 +268,9 @@ export function ConversionsSection({
           <ConversionCard
             title={t('answers.title')}
             legend={t('answers.legend')}
+            picture={
+              result?.answers.length ? { card: 'ai-conversion-answers', range: widenedRange } : null
+            }
             actions={answersActions}
           >
             {body(

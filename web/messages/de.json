@@ -5609,6 +5609,7 @@
     "failed": "Das Diagramm konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut."
   },
   "cardImage": {
+    "figures": "Kennzahlen",
     "label": "Als Bild speichern",
     "png": "PNG herunterladen",
     "copy": "Bild kopieren",

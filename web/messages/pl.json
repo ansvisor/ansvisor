@@ -5599,6 +5599,7 @@
     "failed": "Nie udało się pobrać wykresu. Spróbuj ponownie."
   },
   "cardImage": {
+    "figures": "Kluczowe liczby",
     "label": "Zapisz jako obraz",
     "png": "Pobierz PNG",
     "copy": "Kopiuj obraz",

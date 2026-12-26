@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -379,6 +380,9 @@ export function BotsReportSection({
     </div>
   );
 
+  // "All time" covers the last 90 days here (00185).
+  const shownRange = dateWindow.dateFrom ? rangeLabel : t('allTimeCapped');
+
   const body = !ready ? (
     <div className="px-6 py-4">
       <Skeleton className="h-4 w-56" />
@@ -409,8 +413,7 @@ export function BotsReportSection({
           <span className="text-xs text-muted-foreground">{t('sampleNote')}</span>
         )}
         <Badge variant="outline" className="ms-auto text-xs">
-          {/* "All time" covers the last 90 days here (00185). */}
-          {dateWindow.dateFrom ? rangeLabel : t('allTimeCapped')}
+          {shownRange}
         </Badge>
       </div>
 
@@ -423,6 +426,7 @@ export function BotsReportSection({
             <BotsStuckCard
               brandId={brandId}
               errors={stuckErrors}
+              range={shownRange}
               loading={stuck?.key !== key}
               worker={info ? hasWorker(info) : false}
               cappedOn={cappedOn}
@@ -435,7 +439,12 @@ export function BotsReportSection({
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle className="text-sm font-medium">{t('typesTitle')}</CardTitle>
-                  {state === 'data' && typesActions}
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {state === 'data' && typesActions}
+                    {state === 'data' && report && report.types.length > 0 && (
+                      <CardImage card="ai-bots" range={shownRange} />
+                    )}
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="p-0">
@@ -461,7 +470,10 @@ export function BotsReportSection({
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between gap-2">
                     <CardTitle className="text-sm font-medium">{t('pagesTitle')}</CardTitle>
-                    {pagesActions}
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {pagesActions}
+                      <CardImage card="ai-bot-pages" range={shownRange} />
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent className="p-0 pb-3">

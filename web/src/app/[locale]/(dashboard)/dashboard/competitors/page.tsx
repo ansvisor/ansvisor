@@ -63,6 +63,7 @@ import { toneSplit, type ToneSplit } from '@/lib/competitors/sentiment';
 import { CardSentiment, SentimentKey } from './_card-sentiment';
 import { useChatPageContext, useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
+import { formatWindowBound } from '../(brand-visibility)/insights/kpi-format';
 import { viewRows } from '@/lib/chat/page-view';
 import { MODEL_LABELS } from '@/config/platform-labels';
 import { PLANS } from '@/config/plans';
@@ -74,6 +75,7 @@ import {
 } from '@/components/providers/brand-freshness-provider';
 import { breakdownForPlan, planEngineKeys } from '@/lib/competitors/plan-engines';
 import type { Brand, Competitor } from '@/types';
+import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
@@ -133,6 +135,7 @@ import {
   ChevronDown,
   Eye,
   Download,
+  ImageDown,
   Tag,
   Merge,
   MessageSquarePlus,
@@ -787,7 +790,10 @@ function PlatformBreakdown({
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">{t('h2h.platformBreakdown')}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm font-medium">{t('h2h.platformBreakdown')}</CardTitle>
+          {rows.length > 0 && <CardImage card="competitor-platforms" />}
+        </div>
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
@@ -1681,7 +1687,7 @@ function HeadToHeadSection({
   return (
     <div className="space-y-4">
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <CardImageRow card="competitor-scores" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Card>
           <CardContent className="pt-5 pb-4">
             <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
@@ -1731,7 +1737,7 @@ function HeadToHeadSection({
             </div>
           </CardContent>
         </Card>
-      </div>
+      </CardImageRow>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Platform Breakdown */}
@@ -1741,16 +1747,21 @@ function HeadToHeadSection({
         <Card className="lg:col-span-2">
           <CardContent className="pt-4">
             <Tabs defaultValue="gaps">
-              <TabsList className="mb-3">
-                <TabsTrigger value="gaps" className="gap-1.5 text-xs">
-                  <ShieldAlert className="h-3.5 w-3.5" />
-                  {t('h2h.gaps', { competitor: competitorName })} ({data.gaps.length})
-                </TabsTrigger>
-                <TabsTrigger value="strengths" className="gap-1.5 text-xs">
-                  <TrendingUp className="h-3.5 w-3.5" />
-                  {t('h2h.strengths')} ({data.strengths.length})
-                </TabsTrigger>
-              </TabsList>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <TabsList>
+                  <TabsTrigger value="gaps" className="gap-1.5 text-xs">
+                    <ShieldAlert className="h-3.5 w-3.5" />
+                    {t('h2h.gaps', { competitor: competitorName })} ({data.gaps.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="strengths" className="gap-1.5 text-xs">
+                    <TrendingUp className="h-3.5 w-3.5" />
+                    {t('h2h.strengths')} ({data.strengths.length})
+                  </TabsTrigger>
+                </TabsList>
+                {data.gaps.length + data.strengths.length > 0 && (
+                  <CardImage card="competitor-gaps" />
+                )}
+              </div>
               <TabsContent value="gaps">
                 <GapStrengthList items={data.gaps} type="gap" competitorName={competitorName} />
               </TabsContent>
@@ -1769,7 +1780,10 @@ function HeadToHeadSection({
       {/* Grouped Prompt-by-Prompt Comparison */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium">{t('h2h.promptByPrompt')}</CardTitle>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="text-sm font-medium">{t('h2h.promptByPrompt')}</CardTitle>
+            <CardImage card="competitor-prompts" />
+          </div>
           <p className="text-xs text-muted-foreground">{t('h2h.promptByPromptDesc')}</p>
         </CardHeader>
         <CardContent className="pt-0">
@@ -2313,6 +2327,7 @@ export default function CompetitorsPage() {
   // competitors listed by id with their domains, and the one open for the head-to-head (its id
   // is in the URL, ?competitor=; its name comes with it).
   const tChatRange = useTranslations('chatPanel.range');
+  const locale = useLocale();
   const openCompetitor = competitors.find((c) => c.id === selectedCompetitorId) ?? null;
   useChatPageContext(
     brand
@@ -2548,451 +2563,478 @@ export default function CompetitorsPage() {
     );
   }
 
+  const imageRange = rangeChipLabel(
+    datePreset,
+    {
+      from: dateFrom && formatWindowBound(dateFrom, locale),
+      to: dateTo && formatWindowBound(dateTo, locale),
+    },
+    (key, values) => tChatRange(key, values),
+  );
+
   return (
-    <div className="space-y-6">
-      {/* Header as on Visibility (UX audit CP-11): the title, the meter and Ask Chat
+    <CardImageScope range={imageRange} stale={comparisonLoading}>
+      <div className="space-y-6">
+        {/* Header as on Visibility (UX audit CP-11): the title, the meter and Ask Chat
           at its end. Under it the date range, and at that row's right the page's
           buttons: Suggest with its icon and name, as Ask Chat is (the user, 9 Dec
           2026), and Add the one word button. */}
-      <HeaderWithAiUsage>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-          <p className="text-muted-foreground">{t('description')}</p>
-        </div>
-      </HeaderWithAiUsage>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div data-slot="competitors-filters" className="flex flex-wrap items-end gap-2">
-          <DateRangeFilter
-            value={datePreset}
-            presets={COMPETITOR_DATE_PRESETS}
-            onChange={setDatePreset}
-            from={dateFrom}
-            to={dateTo}
-            onFromChange={setDateFrom}
-            onToChange={setDateTo}
-            latestRunLabel={staleRangeLabel}
-          />
-          {comparisonLoading && (
-            <Loader2
-              className="mb-2 h-4 w-4 animate-spin text-muted-foreground"
-              aria-hidden="true"
-            />
-          )}
-          {/* Visibility on this range: the range carries both ways, as between its tabs. */}
-          <Link
-            href={`/dashboard/insights${sharedFilterQuery('overview', {
-              range: datePreset,
-              from: dateFrom,
-              to: dateTo,
-              engine: '',
-              region: '',
-              topic: '',
-            })}`}
-            data-action="competitors.openVisibility"
-            className="inline-flex h-8 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            {t('seeOnVisibility')}
-            <ArrowRight className="h-3 w-3 rtl:-scale-x-100" aria-hidden />
-          </Link>
-        </div>
-        {canManage && (
-          // ms-auto: where a long name wraps them under the date range (English or
-          // German at 1024px), they stay at the right, under Ask Chat.
-          <div data-slot="competitors-actions" className="ms-auto flex shrink-0 items-center gap-1">
-            <Button variant="outline" onClick={openSuggest}>
-              <Sparkles aria-hidden />
-              {t('suggestCompetitors')}
-            </Button>
-            {/* "Add" on the button; its full name for screen readers. */}
-            <Button className="ms-1 gap-2" aria-label={t('addCompetitor')} onClick={openAdd}>
-              <Plus className="h-4 w-4" />
-              {t('add')}
-            </Button>
+        <HeaderWithAiUsage>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+            <p className="text-muted-foreground">{t('description')}</p>
           </div>
-        )}
-      </div>
-
-      {competitors.length === 0 ? (
-        <EmptyState
-          onAdd={canManage ? openAdd : undefined}
-          onSuggest={canManage ? openSuggest : undefined}
-        />
-      ) : (
-        <>
-          {firstRun && <FirstRunEmptyState run={firstRun} />}
-          {/* Your next goal and the Road to #1, above the grid (the owner's mockup, 1 Dec 2026).
-              Old figures have none: nothing came in to aim from, and the page says when it will. */}
-          {freshness.stale && (goal || road) ? (
-            <p data-slot="goal-waits" className="text-sm text-muted-foreground">
-              {t(freshness.paused ? 'goal.waitsForResume' : 'goal.waitsForRun')}
-            </p>
-          ) : (
-            (goal || road) && (
-              <div className="space-y-3">
-                {goal && (
-                  <NextGoalCard
-                    goal={goal}
-                    period={rangePresetPhrase(datePreset, common)}
-                    platform={goalPlatform}
-                    topics={goalTopics}
-                    onCompare={showCompetitor}
-                  />
-                )}
-                {road && <RoadToTop {...road} passed={passed} periodKind={periodKind} />}
-              </div>
-            )
+        </HeaderWithAiUsage>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div data-slot="competitors-filters" className="flex flex-wrap items-end gap-2">
+            <DateRangeFilter
+              value={datePreset}
+              presets={COMPETITOR_DATE_PRESETS}
+              onChange={setDatePreset}
+              from={dateFrom}
+              to={dateTo}
+              onFromChange={setDateFrom}
+              onToChange={setDateTo}
+              latestRunLabel={staleRangeLabel}
+            />
+            {comparisonLoading && (
+              <Loader2
+                className="mb-2 h-4 w-4 animate-spin text-muted-foreground"
+                aria-hidden="true"
+              />
+            )}
+            {/* Visibility on this range: the range carries both ways, as between its tabs. */}
+            <Link
+              href={`/dashboard/insights${sharedFilterQuery('overview', {
+                range: datePreset,
+                from: dateFrom,
+                to: dateTo,
+                engine: '',
+                region: '',
+                topic: '',
+              })}`}
+              data-action="competitors.openVisibility"
+              className="inline-flex h-8 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t('seeOnVisibility')}
+              <ArrowRight className="h-3 w-3 rtl:-scale-x-100" aria-hidden />
+            </Link>
+          </div>
+          {canManage && (
+            // ms-auto: where a long name wraps them under the date range (English or
+            // German at 1024px), they stay at the right, under Ask Chat.
+            <div
+              data-slot="competitors-actions"
+              className="ms-auto flex shrink-0 items-center gap-1"
+            >
+              <Button variant="outline" onClick={openSuggest}>
+                <Sparkles aria-hidden />
+                {t('suggestCompetitors')}
+              </Button>
+              {/* "Add" on the button; its full name for screen readers. */}
+              <Button className="ms-1 gap-2" aria-label={t('addCompetitor')} onClick={openAdd}>
+                <Plus className="h-4 w-4" />
+                {t('add')}
+              </Button>
+            </div>
           )}
+        </div>
 
-          {/* Competitor List */}
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Users className="h-4 w-4" />
-                  {t('trackedCompetitors')}
-                  <Badge variant="secondary" className="text-xs">
-                    {competitors.length}
-                  </Badge>
-                </CardTitle>
-                {/* Icons named on hover (the redesign's header). */}
-                <div className="flex items-center gap-1">
-                  {canManage && competitors.length >= 2 && (
-                    <HeaderIconAction label={t('merge.openHint')}>
+        {competitors.length === 0 ? (
+          <EmptyState
+            onAdd={canManage ? openAdd : undefined}
+            onSuggest={canManage ? openSuggest : undefined}
+          />
+        ) : (
+          <>
+            {firstRun && <FirstRunEmptyState run={firstRun} />}
+            {/* Your next goal and the Road to #1, above the grid (the owner's mockup, 1 Dec 2026).
+              Old figures have none: nothing came in to aim from, and the page says when it will. */}
+            {freshness.stale && (goal || road) ? (
+              <p data-slot="goal-waits" className="text-sm text-muted-foreground">
+                {t(freshness.paused ? 'goal.waitsForResume' : 'goal.waitsForRun')}
+              </p>
+            ) : (
+              (goal || road) && (
+                <div className="space-y-3">
+                  {goal && (
+                    <NextGoalCard
+                      goal={goal}
+                      period={rangePresetPhrase(datePreset, common)}
+                      platform={goalPlatform}
+                      topics={goalTopics}
+                      onCompare={showCompetitor}
+                    />
+                  )}
+                  {road && <RoadToTop {...road} passed={passed} periodKind={periodKind} />}
+                </div>
+              )
+            )}
+
+            {/* Competitor List */}
+            <Card>
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <Users className="h-4 w-4" />
+                    {t('trackedCompetitors')}
+                    <Badge variant="secondary" className="text-xs">
+                      {competitors.length}
+                    </Badge>
+                  </CardTitle>
+                  {/* Icons named on hover (the redesign's header). */}
+                  <div className="flex items-center gap-1">
+                    {canManage && competitors.length >= 2 && (
+                      <HeaderIconAction label={t('merge.openHint')}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={t('merge.openHint')}
+                          className="text-muted-foreground"
+                          onClick={() => openMerge()}
+                        >
+                          <Merge className="h-4 w-4" />
+                        </Button>
+                      </HeaderIconAction>
+                    )}
+                    <HeaderIconAction label={common('exportCsv')}>
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={t('merge.openHint')}
+                        aria-label={common('exportCsv')}
                         className="text-muted-foreground"
-                        onClick={() => openMerge()}
+                        onClick={exportBenchmark}
+                        disabled={!comparisonData?.brands.length}
                       >
-                        <Merge className="h-4 w-4" />
+                        <Download className="h-4 w-4" />
                       </Button>
                     </HeaderIconAction>
-                  )}
-                  <HeaderIconAction label={common('exportCsv')}>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={common('exportCsv')}
-                      className="text-muted-foreground"
-                      onClick={exportBenchmark}
-                      disabled={!comparisonData?.brands.length}
-                    >
-                      <Download className="h-4 w-4" />
-                    </Button>
-                  </HeaderIconAction>
+                    {comparisonData && listedCompetitors.length > 0 && (
+                      <CardImage card="tracked-competitors" icon={ImageDown} />
+                    )}
+                  </div>
                 </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t('selectToCompare')}{' '}
-                {/* The range the cards and the head-to-head read (UX audit CP-08). */}
-                {datePreset === 'all'
-                  ? t('windowAllTime')
-                  : datePreset === 'custom'
-                    ? t('windowSelectedRange')
-                    : datePreset === '24h'
-                      ? staleDay
-                        ? t(freshness.paused ? 'windowLastRunPaused' : 'windowLastRun', {
-                            date: staleDay,
-                          })
-                        : t('windowLatestRun')
-                      : t('windowLastDays', { days: PRESET_DAYS[datePreset] })}
-              </p>
-              {sentimentCurrent && <SentimentKey />}
-              {hint && (
-                <DuplicateHint
-                  a={nameOf(hint[0])}
-                  b={nameOf(hint[1])}
-                  onMerge={() => openMerge([...hint])}
-                  onDismiss={() => setHintsPutOff((prev) => [...prev, hint.join(' ')])}
-                />
-              )}
-              {anyTyped && (
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <Select
-                    items={typeFilterItems}
-                    value={activeTypeFilter}
-                    onValueChange={(next: string | null) => setTypeFilter(next ?? ALL_TYPES)}
-                  >
-                    <SelectTrigger
-                      size="sm"
-                      className="w-full text-xs sm:w-56"
-                      aria-label={t('type.filterLabel')}
+                <p className="text-xs text-muted-foreground">
+                  <span data-card-image="skip">{t('selectToCompare')} </span>
+                  {/* The range the cards and the head-to-head read (UX audit CP-08). */}
+                  {datePreset === 'all'
+                    ? t('windowAllTime')
+                    : datePreset === 'custom'
+                      ? t('windowSelectedRange')
+                      : datePreset === '24h'
+                        ? staleDay
+                          ? t(freshness.paused ? 'windowLastRunPaused' : 'windowLastRun', {
+                              date: staleDay,
+                            })
+                          : t('windowLatestRun')
+                        : t('windowLastDays', { days: PRESET_DAYS[datePreset] })}
+                </p>
+                {sentimentCurrent && <SentimentKey />}
+                {hint && (
+                  <div data-card-image="skip">
+                    <DuplicateHint
+                      a={nameOf(hint[0])}
+                      b={nameOf(hint[1])}
+                      onMerge={() => openMerge([...hint])}
+                      onDismiss={() => setHintsPutOff((prev) => [...prev, hint.join(' ')])}
+                    />
+                  </div>
+                )}
+                {anyTyped && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <Select
+                      items={typeFilterItems}
+                      value={activeTypeFilter}
+                      onValueChange={(next: string | null) => setTypeFilter(next ?? ALL_TYPES)}
                     >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {typeFilterItems.map((item) => (
-                        <SelectItem key={item.value} value={item.value}>
-                          {item.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    type="button"
-                    variant={groupByType ? 'secondary' : 'outline'}
-                    size="sm"
-                    className="h-7 gap-1.5 text-xs"
-                    aria-pressed={groupByType}
-                    onClick={() => setGroupByType((on) => !on)}
+                      <SelectTrigger
+                        size="sm"
+                        className="w-full text-xs sm:w-56"
+                        aria-label={t('type.filterLabel')}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {typeFilterItems.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      type="button"
+                      variant={groupByType ? 'secondary' : 'outline'}
+                      size="sm"
+                      className="h-7 gap-1.5 text-xs"
+                      aria-pressed={groupByType}
+                      onClick={() => setGroupByType((on) => !on)}
+                    >
+                      <Tag className="h-3.5 w-3.5" />
+                      {t('type.groupByType')}
+                    </Button>
+                  </div>
+                )}
+              </CardHeader>
+              <CardContent>
+                {!comparisonRead || (comparisonLoading && !comparisonData) ? (
+                  // The scores on their way: a card's place for each, not "No data".
+                  <div
+                    data-slot="competitor-grid-loading"
+                    aria-busy="true"
+                    className={COMPETITOR_GRID}
                   >
-                    <Tag className="h-3.5 w-3.5" />
-                    {t('type.groupByType')}
+                    {Array.from({ length: Math.min(listedCompetitors.length + 1, 9) }, (_, i) => (
+                      <Skeleton key={i} className="h-16 rounded-lg" />
+                    ))}
+                  </div>
+                ) : listedCompetitors.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-muted-foreground">
+                    {t('type.noneOfType')}
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    {gridGroups.map((group) => (
+                      <section
+                        key={group.key}
+                        className="space-y-2"
+                        aria-label={
+                          group.type === undefined
+                            ? undefined
+                            : (competitorTypeLabel(group.type) ?? t('type.none'))
+                        }
+                      >
+                        {group.type !== undefined && (
+                          <h3 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                            {competitorTypeLabel(group.type) ?? t('type.none')}
+                            <span className="tabular-nums">
+                              {t('type.groupCount', { count: group.items.length })}
+                            </span>
+                          </h3>
+                        )}
+                        <div data-slot="competitor-grid" className={COMPETITOR_GRID}>
+                          {group.shown.map(({ item: comp, rank, lowSample }) =>
+                            comp === null ? (
+                              <YouCard
+                                key=" you"
+                                brand={brand}
+                                stats={ownStats}
+                                rank={rank}
+                                lowSample={lowSample}
+                                period={periodWords}
+                                change={freshness.stale ? null : (ownEntry?.scoreChange ?? null)}
+                                periodKind={periodKind}
+                                sentiment={toneSplit(sentimentCurrent?.data.brand)}
+                              />
+                            ) : (
+                              <CompetitorCard
+                                key={comp.id}
+                                rank={rank}
+                                lowSample={lowSample}
+                                period={periodWords}
+                                competitor={comp}
+                                aliases={aliasesOf(comp.id)}
+                                stats={scoreMap.get(comp.name) ?? null}
+                                sentiment={toneSplit(sentimentCurrent?.data.competitors[comp.id])}
+                                isSelected={selectedCompetitorId === comp.id}
+                                onSelect={() => pickCompetitor(comp.id)}
+                                onSetType={
+                                  canManage
+                                    ? guard(() => setTypeFor(comp), {
+                                        action: tActions('setCompetitorTypes'),
+                                      })
+                                    : undefined
+                                }
+                                onDelete={
+                                  canManage
+                                    ? guard(() => setConfirmDelete(comp), {
+                                        action: tActions('deleteCompetitors'),
+                                      })
+                                    : undefined
+                                }
+                                deleting={deleting === comp.id}
+                              />
+                            ),
+                          )}
+                        </div>
+                        {group.hidden > 0 && (
+                          <button
+                            type="button"
+                            data-action="competitors.showMore"
+                            aria-expanded={group.open}
+                            onClick={() => toggleGroup(group.key)}
+                            className="rounded-sm text-sm text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            {group.open ? t('showFewer') : t('showMore', { count: group.hidden })}
+                          </button>
+                        )}
+                      </section>
+                    ))}
+                  </div>
+                )}
+                {merged.length > 0 && (
+                  <div className="mt-4" data-card-image="skip">
+                    <MergedCompetitorsSection
+                      merged={merged}
+                      onUnmerge={canManage ? openUnmerge : undefined}
+                    />
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Head-to-Head Section */}
+            {selectedCompetitorId && (
+              <>
+                <div className="flex items-center gap-2 pt-2">
+                  <Swords className="h-5 w-5 text-primary" />
+                  {/* Where a card's pick scrolls to and moves focus. */}
+                  <h2
+                    ref={comparisonHeading}
+                    tabIndex={-1}
+                    className="scroll-mt-6 text-lg font-semibold outline-none"
+                  >
+                    {t('h2h.title', {
+                      brand: brand.name,
+                      competitor: selectedCompetitor?.name ?? '',
+                    })}
+                  </h2>
+                  <CompetitorTypeBadge type={selectedCompetitor?.type} />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="ms-auto gap-2"
+                    onClick={exportHeadToHead}
+                    disabled={h2hLoading || !h2hData?.groups.length}
+                  >
+                    <Download className="h-4 w-4" />
+                    {common('exportCsv')}
                   </Button>
                 </div>
-              )}
-            </CardHeader>
-            <CardContent>
-              {!comparisonRead || (comparisonLoading && !comparisonData) ? (
-                // The scores on their way: a card's place for each, not "No data".
-                <div
-                  data-slot="competitor-grid-loading"
-                  aria-busy="true"
-                  className={COMPETITOR_GRID}
-                >
-                  {Array.from({ length: Math.min(listedCompetitors.length + 1, 9) }, (_, i) => (
-                    <Skeleton key={i} className="h-16 rounded-lg" />
-                  ))}
-                </div>
-              ) : listedCompetitors.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted-foreground">
-                  {t('type.noneOfType')}
-                </p>
-              ) : (
-                <div className="space-y-4">
-                  {gridGroups.map((group) => (
-                    <section
-                      key={group.key}
-                      className="space-y-2"
-                      aria-label={
-                        group.type === undefined
-                          ? undefined
-                          : (competitorTypeLabel(group.type) ?? t('type.none'))
-                      }
-                    >
-                      {group.type !== undefined && (
-                        <h3 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                          {competitorTypeLabel(group.type) ?? t('type.none')}
-                          <span className="tabular-nums">
-                            {t('type.groupCount', { count: group.items.length })}
-                          </span>
-                        </h3>
-                      )}
-                      <div data-slot="competitor-grid" className={COMPETITOR_GRID}>
-                        {group.shown.map(({ item: comp, rank, lowSample }) =>
-                          comp === null ? (
-                            <YouCard
-                              key=" you"
-                              brand={brand}
-                              stats={ownStats}
-                              rank={rank}
-                              lowSample={lowSample}
-                              period={periodWords}
-                              change={freshness.stale ? null : (ownEntry?.scoreChange ?? null)}
-                              periodKind={periodKind}
-                              sentiment={toneSplit(sentimentCurrent?.data.brand)}
-                            />
-                          ) : (
-                            <CompetitorCard
-                              key={comp.id}
-                              rank={rank}
-                              lowSample={lowSample}
-                              period={periodWords}
-                              competitor={comp}
-                              aliases={aliasesOf(comp.id)}
-                              stats={scoreMap.get(comp.name) ?? null}
-                              sentiment={toneSplit(sentimentCurrent?.data.competitors[comp.id])}
-                              isSelected={selectedCompetitorId === comp.id}
-                              onSelect={() => pickCompetitor(comp.id)}
-                              onSetType={
-                                canManage
-                                  ? guard(() => setTypeFor(comp), {
-                                      action: tActions('setCompetitorTypes'),
-                                    })
-                                  : undefined
-                              }
-                              onDelete={
-                                canManage
-                                  ? guard(() => setConfirmDelete(comp), {
-                                      action: tActions('deleteCompetitors'),
-                                    })
-                                  : undefined
-                              }
-                              deleting={deleting === comp.id}
-                            />
-                          ),
-                        )}
-                      </div>
-                      {group.hidden > 0 && (
-                        <button
-                          type="button"
-                          data-action="competitors.showMore"
-                          aria-expanded={group.open}
-                          onClick={() => toggleGroup(group.key)}
-                          className="rounded-sm text-sm text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          {group.open ? t('showFewer') : t('showMore', { count: group.hidden })}
-                        </button>
-                      )}
-                    </section>
-                  ))}
-                </div>
-              )}
-              {merged.length > 0 && (
-                <div className="mt-4">
-                  <MergedCompetitorsSection
-                    merged={merged}
-                    onUnmerge={canManage ? openUnmerge : undefined}
-                  />
-                </div>
-              )}
-            </CardContent>
-          </Card>
 
-          {/* Head-to-Head Section */}
-          {selectedCompetitorId && (
-            <>
-              <div className="flex items-center gap-2 pt-2">
-                <Swords className="h-5 w-5 text-primary" />
-                {/* Where a card's pick scrolls to and moves focus. */}
-                <h2
-                  ref={comparisonHeading}
-                  tabIndex={-1}
-                  className="scroll-mt-6 text-lg font-semibold outline-none"
-                >
-                  {t('h2h.title', {
-                    brand: brand.name,
-                    competitor: selectedCompetitor?.name ?? '',
-                  })}
-                </h2>
-                <CompetitorTypeBadge type={selectedCompetitor?.type} />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="ms-auto gap-2"
-                  onClick={exportHeadToHead}
-                  disabled={h2hLoading || !h2hData?.groups.length}
-                >
-                  <Download className="h-4 w-4" />
-                  {common('exportCsv')}
-                </Button>
-              </div>
+                {h2hLoading ? (
+                  <div className="flex items-center justify-center py-16">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                  </div>
+                ) : h2hData && h2hData.groups.length > 0 ? (
+                  // Whose head-to-head: the cards say only "You" and "Them".
+                  <CardImageScope
+                    range={`${t('h2h.title', {
+                      brand: brand.name,
+                      competitor: selectedCompetitor?.name ?? '',
+                    })} · ${imageRange}`}
+                  >
+                    <HeadToHeadSection
+                      data={h2hData}
+                      brandName={brand.name}
+                      competitorName={selectedCompetitor?.name ?? ''}
+                      loadRuns={loadRuns}
+                    />
+                  </CardImageScope>
+                ) : firstRun ? (
+                  // Not "run a tracking check": the first one is under way.
+                  <FirstRunEmptyState run={firstRun} />
+                ) : (
+                  <Card>
+                    <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+                      <Swords className="h-8 w-8 text-muted-foreground mb-3" />
+                      <h3 className="text-sm font-semibold">{t('h2h.noDataTitle')}</h3>
+                      <p className="text-xs text-muted-foreground mt-1 max-w-sm">
+                        {t('h2h.noDataDescription')}
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
 
-              {h2hLoading ? (
-                <div className="flex items-center justify-center py-16">
-                  <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                </div>
-              ) : h2hData && h2hData.groups.length > 0 ? (
-                <HeadToHeadSection
-                  data={h2hData}
+                <CompetitorTimelineCard
+                  timeline={timeline?.competitorId === selectedCompetitorId ? timeline.data : null}
                   brandName={brand.name}
                   competitorName={selectedCompetitor?.name ?? ''}
-                  loadRuns={loadRuns}
                 />
-              ) : firstRun ? (
-                // Not "run a tracking check": the first one is under way.
-                <FirstRunEmptyState run={firstRun} />
-              ) : (
-                <Card>
-                  <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                    <Swords className="h-8 w-8 text-muted-foreground mb-3" />
-                    <h3 className="text-sm font-semibold">{t('h2h.noDataTitle')}</h3>
-                    <p className="text-xs text-muted-foreground mt-1 max-w-sm">
-                      {t('h2h.noDataDescription')}
-                    </p>
-                  </CardContent>
-                </Card>
-              )}
+              </>
+            )}
+          </>
+        )}
 
-              <CompetitorTimelineCard
-                timeline={timeline?.competitorId === selectedCompetitorId ? timeline.data : null}
-                brandName={brand.name}
-                competitorName={selectedCompetitor?.name ?? ''}
-              />
-            </>
-          )}
-        </>
-      )}
-
-      <AddCompetitorDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        onAdd={handleAdd}
-        typeOptions={typeOptions}
-      />
-
-      <SetCompetitorTypeDialog
-        brandId={brand.id}
-        competitor={typeFor}
-        options={typeOptions}
-        onOpenChange={(open) => {
-          if (!open) setTypeFor(null);
-        }}
-        onSaved={(changed) =>
-          setCompetitors((prev) => prev.map((c) => changed.find((next) => next.id === c.id) ?? c))
-        }
-      />
-
-      <SuggestCompetitorsDialog
-        open={suggestDialogOpen}
-        onOpenChange={setSuggestDialogOpen}
-        brand={brand}
-        existingCompetitors={[
-          ...competitors,
-          // Merged ones (00543) aren't suggested again: they count for the one kept.
-          ...merged.map((m) => ({
-            id: m.id,
-            brandId: brand.id,
-            name: m.name,
-            domain: m.domain,
-            type: m.type,
-          })),
-        ]}
-        onAddSelected={handleAddSuggested}
-      />
-
-      {mergeDialog && (
-        <MergeCompetitorsDialog
-          key={mergeDialog.key}
-          brandId={brand.id}
-          competitors={competitors}
-          initialIds={mergeDialog.ids}
-          open
-          onOpenChange={(open) => {
-            if (!open) setMergeDialog(null);
-          }}
-          onMerged={handleMerged}
+        <AddCompetitorDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          onAdd={handleAdd}
+          typeOptions={typeOptions}
         />
-      )}
 
-      <UnmergeCompetitorDialog
-        brandId={brand.id}
-        competitor={unmergeFor}
-        onOpenChange={(open) => {
-          if (!open) setUnmergeFor(null);
-        }}
-        onUnmerged={() => {
-          void loadCompetitors();
-          void loadComparison();
-        }}
-      />
+        <SetCompetitorTypeDialog
+          brandId={brand.id}
+          competitor={typeFor}
+          options={typeOptions}
+          onOpenChange={(open) => {
+            if (!open) setTypeFor(null);
+          }}
+          onSaved={(changed) =>
+            setCompetitors((prev) => prev.map((c) => changed.find((next) => next.id === c.id) ?? c))
+          }
+        />
 
-      <ConfirmDeleteCompetitorDialog
-        competitor={confirmDelete}
-        mergedCount={confirmDelete ? aliasesOf(confirmDelete.id).length : 0}
-        onOpenChange={(open) => {
-          if (!open) setConfirmDelete(null);
-        }}
-        onConfirm={async () => {
-          if (!confirmDelete) return;
-          const id = confirmDelete.id;
-          setConfirmDelete(null);
-          await handleDelete(id);
-        }}
-        deleting={confirmDelete !== null && deleting === confirmDelete.id}
-      />
-    </div>
+        <SuggestCompetitorsDialog
+          open={suggestDialogOpen}
+          onOpenChange={setSuggestDialogOpen}
+          brand={brand}
+          existingCompetitors={[
+            ...competitors,
+            // Merged ones (00543) aren't suggested again: they count for the one kept.
+            ...merged.map((m) => ({
+              id: m.id,
+              brandId: brand.id,
+              name: m.name,
+              domain: m.domain,
+              type: m.type,
+            })),
+          ]}
+          onAddSelected={handleAddSuggested}
+        />
+
+        {mergeDialog && (
+          <MergeCompetitorsDialog
+            key={mergeDialog.key}
+            brandId={brand.id}
+            competitors={competitors}
+            initialIds={mergeDialog.ids}
+            open
+            onOpenChange={(open) => {
+              if (!open) setMergeDialog(null);
+            }}
+            onMerged={handleMerged}
+          />
+        )}
+
+        <UnmergeCompetitorDialog
+          brandId={brand.id}
+          competitor={unmergeFor}
+          onOpenChange={(open) => {
+            if (!open) setUnmergeFor(null);
+          }}
+          onUnmerged={() => {
+            void loadCompetitors();
+            void loadComparison();
+          }}
+        />
+
+        <ConfirmDeleteCompetitorDialog
+          competitor={confirmDelete}
+          mergedCount={confirmDelete ? aliasesOf(confirmDelete.id).length : 0}
+          onOpenChange={(open) => {
+            if (!open) setConfirmDelete(null);
+          }}
+          onConfirm={async () => {
+            if (!confirmDelete) return;
+            const id = confirmDelete.id;
+            setConfirmDelete(null);
+            await handleDelete(id);
+          }}
+          deleting={confirmDelete !== null && deleting === confirmDelete.id}
+        />
+      </div>
+    </CardImageScope>
   );
 }
 

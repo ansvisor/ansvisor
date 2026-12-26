@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { isValidElement, useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   Banknote,
@@ -13,6 +13,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
+import { CardImageRow } from '@/components/card-image';
 import type { DateRangePreset } from '@/components/filters/date-range-filter';
 import {
   type TrafficDateWindow,
@@ -134,6 +135,7 @@ export function TrafficKpis({
   valueActions?: ReactNode;
 }) {
   const t = useTranslations('traffic.kpis');
+  const tPage = useTranslations('traffic');
   const tVisits = useTranslations('traffic.visits');
   const tPlatforms = useTranslations('traffic.platforms');
   const tValue = useTranslations('traffic.aiValue');
@@ -319,177 +321,196 @@ export function TrafficKpis({
 
   return (
     <div className="space-y-3">
-      <SummaryLine
-        brandId={brandId}
-        dateWindow={dateWindow}
-        rangeLabel={rangeLabel}
-        summary={summary}
-        summaryLoading={summaryLoading}
-        gaSessions={gaSessions}
-        gscReady={sources || sourcesFailed ? gscReady : undefined}
-        queriesRevision={queriesRevision}
-      />
-      <KpiRail>
-        {[
-          // What AI visits are worth, first (the owner's mockup).
-          valueCard,
-          // One visit per session; the sub-line gives the pageviews and the
-          // previous period's visits (AT-003). Google Analytics reports no
-          // pageviews, so when it filled any day (AT-004) the line says how
-          // many instead of a pageview count that would cover only part of
-          // the range.
-          <MetricCard
-            key="visits"
-            main
-            label={t('visits')}
-            tooltip={t('visitsTip')}
-            icon={Users}
-            value={formatNumber(totalVisits)}
-            delta={delta(visitsChange)}
-            tint={changeTint(visitsChange)}
-            sub={
-              analyticsDays > 0
-                ? comparable
-                  ? tVisits('kpiSubAnalytics', { previous: totalVisitsPrev, days: analyticsDays })
-                  : tVisits('kpiSubAnalyticsNoPrevious', { days: analyticsDays })
-                : comparable
-                  ? tVisits('kpiSub', { pageviews: totalPageviews, previous: totalVisitsPrev })
-                  : tVisits('kpiSubNoPrevious', { pageviews: totalPageviews })
-            }
-          />,
-          <MetricCard
-            key="topPlatform"
-            label={t('topPlatform')}
-            tooltip={t('topPlatformTip')}
-            icon={Globe}
-            value={topPlatform ? getPlatformName(topPlatform.platform) : '—'}
-            sub={
-              !topPlatform
-                ? t('noData')
-                : topSurface
-                  ? // Part of the platform's visits: ChatGPT Shopping (#1283).
-                    t('topPlatformSurfaceSub', {
-                      visits: topPlatform.visits,
-                      surfaceVisits: topSurface.visits,
-                      surface: tPlatforms(`surfaceNames.${topSurface.surface}`, {
-                        platform: getPlatformName(topPlatform.platform),
-                      }),
-                    })
-                  : t('topPlatformSub', { visits: topPlatform.visits })
-            }
-            tint={KPI_TREND_TINTS.none}
-          />,
-          <MetricCard
-            key="platforms"
-            label={t('platforms')}
-            tooltip={t('platformsTip')}
-            icon={LayoutGrid}
-            value={formatNumber(summary?.platformBreakdown.length ?? 0)}
-            sub={t('platformsSub')}
-            tint={KPI_TREND_TINTS.none}
-          />,
-          gate('aiShare', aiShare) ?? (
+      <CardImageRow
+        card="ai-traffic-figures"
+        title={tPage('title')}
+        stale={summaryLoading}
+        className="space-y-3"
+      >
+        <SummaryLine
+          brandId={brandId}
+          dateWindow={dateWindow}
+          rangeLabel={rangeLabel}
+          summary={summary}
+          summaryLoading={summaryLoading}
+          gaSessions={gaSessions}
+          gscReady={sources || sourcesFailed ? gscReady : undefined}
+          queriesRevision={queriesRevision}
+        />
+        <KpiRail>
+          {[
+            // What AI visits are worth, first (the owner's mockup).
+            valueCard,
+            // One visit per session; the sub-line gives the pageviews and the
+            // previous period's visits (AT-003). Google Analytics reports no
+            // pageviews, so when it filled any day (AT-004) the line says how
+            // many instead of a pageview count that would cover only part of
+            // the range.
             <MetricCard
-              {...aiShare}
-              tint={KPI_TREND_TINTS.none}
-              {...(summaryLoading
-                ? // The visits and the sessions must be the same range's.
-                  PENDING
-                : fromGa(({ sessions }) => ({
-                    value: formatShare(totalVisits, sessions) ?? '—',
-                    sub: t('aiShareSub', { visits: totalVisits, sessions }),
-                  })))}
-            />
-          ),
-          // What AI visitors do, and Google's own clicks.
-          gate('engagedVisits', engaged) ?? (
+              key="visits"
+              main
+              label={t('visits')}
+              tooltip={t('visitsTip')}
+              icon={Users}
+              value={formatNumber(totalVisits)}
+              delta={delta(visitsChange)}
+              tint={changeTint(visitsChange)}
+              sub={
+                analyticsDays > 0
+                  ? comparable
+                    ? tVisits('kpiSubAnalytics', { previous: totalVisitsPrev, days: analyticsDays })
+                    : tVisits('kpiSubAnalyticsNoPrevious', { days: analyticsDays })
+                  : comparable
+                    ? tVisits('kpiSub', { pageviews: totalPageviews, previous: totalVisitsPrev })
+                    : tVisits('kpiSubNoPrevious', { pageviews: totalPageviews })
+              }
+            />,
             <MetricCard
-              {...engaged}
-              // Its only change is Low sample: no comparison.
+              key="topPlatform"
+              label={t('topPlatform')}
+              tooltip={t('topPlatformTip')}
+              icon={Globe}
+              value={topPlatform ? getPlatformName(topPlatform.platform) : '—'}
+              sub={
+                !topPlatform
+                  ? t('noData')
+                  : topSurface
+                    ? // Part of the platform's visits: ChatGPT Shopping (#1283).
+                      t('topPlatformSurfaceSub', {
+                        visits: topPlatform.visits,
+                        surfaceVisits: topSurface.visits,
+                        surface: tPlatforms(`surfaceNames.${topSurface.surface}`, {
+                          platform: getPlatformName(topPlatform.platform),
+                        }),
+                      })
+                    : t('topPlatformSub', { visits: topPlatform.visits })
+              }
               tint={KPI_TREND_TINTS.none}
-              {...fromGa(({ aiSessions, aiEngagedSessions, organic }) =>
-                aiSessions === 0
-                  ? { value: '—', sub: t('noAiSessions') }
-                  : {
-                      value: formatShare(aiEngagedSessions, aiSessions) ?? '—',
-                      // A rate on a handful of sessions says more about chance (§5.4).
-                      delta: aiSessions < LOW_SAMPLE_VISITS ? delta({ kind: 'low' }) : null,
-                      // Beside Google organic's, as the mockup draws it (AT-005).
-                      sub:
-                        organic.sessions > 0
-                          ? t('engagedVsOrganic', {
-                              rate: formatShare(organic.engagedSessions, organic.sessions)!,
-                            })
-                          : t('engagedSub', { engaged: aiEngagedSessions, sessions: aiSessions }),
+            />,
+            <MetricCard
+              key="platforms"
+              label={t('platforms')}
+              tooltip={t('platformsTip')}
+              icon={LayoutGrid}
+              value={formatNumber(summary?.platformBreakdown.length ?? 0)}
+              sub={t('platformsSub')}
+              tint={KPI_TREND_TINTS.none}
+            />,
+            gate('aiShare', aiShare) ?? (
+              <MetricCard
+                {...aiShare}
+                tint={KPI_TREND_TINTS.none}
+                {...(summaryLoading
+                  ? // The visits and the sessions must be the same range's.
+                    PENDING
+                  : fromGa(({ sessions }) => ({
+                      value: formatShare(totalVisits, sessions) ?? '—',
+                      sub: t('aiShareSub', { visits: totalVisits, sessions }),
+                    })))}
+              />
+            ),
+            // What AI visitors do, and Google's own clicks.
+            gate('engagedVisits', engaged) ?? (
+              <MetricCard
+                {...engaged}
+                // Its only change is Low sample: no comparison.
+                tint={KPI_TREND_TINTS.none}
+                {...fromGa(({ aiSessions, aiEngagedSessions, organic }) =>
+                  aiSessions === 0
+                    ? { value: '—', sub: t('noAiSessions') }
+                    : {
+                        value: formatShare(aiEngagedSessions, aiSessions) ?? '—',
+                        // A rate on a handful of sessions says more about chance (§5.4).
+                        delta: aiSessions < LOW_SAMPLE_VISITS ? delta({ kind: 'low' }) : null,
+                        // Beside Google organic's, as the mockup draws it (AT-005).
+                        sub:
+                          organic.sessions > 0
+                            ? t('engagedVsOrganic', {
+                                rate: formatShare(organic.engagedSessions, organic.sessions)!,
+                              })
+                            : t('engagedSub', { engaged: aiEngagedSessions, sessions: aiSessions }),
+                      },
+                )}
+              />
+            ),
+            gate('keyEvents', keyEvents) ?? (
+              <MetricCard
+                {...keyEvents}
+                tint={TREND_TINT}
+                {...fromGa((totals) => {
+                  const { aiSessions, aiKeyEvents, aiKeyEventSessions, aiRevenue, organic } =
+                    totals;
+                  // Rows synced before the session key event rate have key events
+                  // but no count of the sessions holding them: no rate until the
+                  // history is re-read.
+                  const rateKnown = aiKeyEventSessions > 0 || aiKeyEvents === 0;
+                  const rate = rateKnown ? formatShare(aiKeyEventSessions, aiSessions) : null;
+                  const ratio = organicRatio(
+                    {
+                      sessions: aiSessions,
+                      keyEvents: aiKeyEvents,
+                      keyEventSessions: aiKeyEventSessions,
                     },
-              )}
-            />
-          ),
-          gate('keyEvents', keyEvents) ?? (
-            <MetricCard
-              {...keyEvents}
-              tint={TREND_TINT}
-              {...fromGa((totals) => {
-                const { aiSessions, aiKeyEvents, aiKeyEventSessions, aiRevenue, organic } = totals;
-                // Rows synced before the session key event rate have key events
-                // but no count of the sessions holding them: no rate until the
-                // history is re-read.
-                const rateKnown = aiKeyEventSessions > 0 || aiKeyEvents === 0;
-                const rate = rateKnown ? formatShare(aiKeyEventSessions, aiSessions) : null;
-                const ratio = organicRatio(
-                  {
-                    sessions: aiSessions,
-                    keyEvents: aiKeyEvents,
-                    keyEventSessions: aiKeyEventSessions,
-                  },
-                  organic,
-                );
-                // None in a short range is usual: the card offers the month (spec §3.2).
-                const noneYet = aiKeyEvents === 0 && isShortRange(preset);
-                const low = !noneYet && rate !== null && aiSessions < LOW_SAMPLE_VISITS;
-                return {
-                  value: formatNumber(aiKeyEvents),
-                  // Against Google organic: its colour; Low sample: no comparison.
-                  ...(low ? { tint: KPI_TREND_TINTS.none } : {}),
-                  // With a rate on show — few sessions: it's chance (§5.4); enough
-                  // on both sides: against Google organic's (AT-005).
-                  delta:
-                    noneYet || rate === null
-                      ? null
-                      : aiSessions < LOW_SAMPLE_VISITS
-                        ? delta({ kind: 'low' })
-                        : ratio === null
-                          ? null
-                          : {
-                              text: t('vsOrganic', { ratio: formatRatio(ratio) }),
-                              tone: ratio > 1.05 ? 'good' : ratio < 0.95 ? 'bad' : 'neutral',
-                            },
-                  sub: noneYet ? (
-                    <>
-                      {t('keyEventsNone', { range: preset })} ·{' '}
-                      <SubAction onClick={() => onRangeChange('30d')}>{t('see30d')}</SubAction>
-                    </>
-                  ) : rate === null ? (
-                    t('keyEventsSub', { sessions: aiSessions })
-                  ) : aiRevenue > 0 ? (
-                    // Purchase revenue, when the property reports it (AT-005).
-                    t('keyEventRateRevenue', { rate, revenue: formatNumber(Math.round(aiRevenue)) })
-                  ) : (
-                    t('keyEventRate', { rate })
-                  ),
-                };
-              })}
-            />
-          ),
-          gate('googleClicks', clicks) ?? (
-            <MetricCard {...clicks} tint={TREND_TINT} {...clicksBody()} />
-          ),
-        ].map((card, i) => (
-          <div key={i} data-slot="kpi-rail-item" className={KPI_RAIL_ITEM}>
-            {card}
-          </div>
-        ))}
-      </KpiRail>
+                    organic,
+                  );
+                  // None in a short range is usual: the card offers the month (spec §3.2).
+                  const noneYet = aiKeyEvents === 0 && isShortRange(preset);
+                  const low = !noneYet && rate !== null && aiSessions < LOW_SAMPLE_VISITS;
+                  return {
+                    value: formatNumber(aiKeyEvents),
+                    // Against Google organic: its colour; Low sample: no comparison.
+                    ...(low ? { tint: KPI_TREND_TINTS.none } : {}),
+                    // With a rate on show — few sessions: it's chance (§5.4); enough
+                    // on both sides: against Google organic's (AT-005).
+                    delta:
+                      noneYet || rate === null
+                        ? null
+                        : aiSessions < LOW_SAMPLE_VISITS
+                          ? delta({ kind: 'low' })
+                          : ratio === null
+                            ? null
+                            : {
+                                text: t('vsOrganic', { ratio: formatRatio(ratio) }),
+                                tone: ratio > 1.05 ? 'good' : ratio < 0.95 ? 'bad' : 'neutral',
+                              },
+                    sub: noneYet ? (
+                      <>
+                        {t('keyEventsNone', { range: preset })} ·{' '}
+                        <SubAction onClick={() => onRangeChange('30d')}>{t('see30d')}</SubAction>
+                      </>
+                    ) : rate === null ? (
+                      t('keyEventsSub', { sessions: aiSessions })
+                    ) : aiRevenue > 0 ? (
+                      // Purchase revenue, when the property reports it (AT-005).
+                      t('keyEventRateRevenue', {
+                        rate,
+                        revenue: formatNumber(Math.round(aiRevenue)),
+                      })
+                    ) : (
+                      t('keyEventRate', { rate })
+                    ),
+                  };
+                })}
+              />
+            ),
+            gate('googleClicks', clicks) ?? (
+              <MetricCard {...clicks} tint={TREND_TINT} {...clicksBody()} />
+            ),
+          ].map((card, i) => (
+            <div
+              key={i}
+              data-slot="kpi-rail-item"
+              // A card that only says which source to connect has no figure to show.
+              data-card-image={
+                isValidElement(card) && card.type === SourceKpiCard ? 'skip' : undefined
+              }
+              className={KPI_RAIL_ITEM}
+            >
+              {card}
+            </div>
+          ))}
+        </KpiRail>
+      </CardImageRow>
       {/* Right under the cards: the first card's figure by day, assistant and page. */}
       {value && valueMode && valueMode !== 'none' && (
         <AiValueSection value={value} mode={valueMode} range={valueRange} actions={valueActions} />

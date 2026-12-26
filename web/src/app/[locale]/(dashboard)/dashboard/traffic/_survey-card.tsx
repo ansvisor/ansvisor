@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { MessageCircleQuestionMark } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { InfoTip } from '@/components/settings/info-tip';
@@ -72,9 +73,12 @@ export function SurveyCard({
             {t('title')}
             <InfoTip label={t('infoLabel')} text={[t('info'), t('noClickInfo')]} />
           </CardTitle>
-          <Badge variant="outline" className="text-xs">
-            {rangeLabel}
-          </Badge>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Badge variant="outline" className="text-xs">
+              {rangeLabel}
+            </Badge>
+            {summary && summary.total > 0 && <CardImage card="thank-you-survey" />}
+          </div>
         </div>
         {summary && summary.total > 0 && (
           <p className="text-xs text-muted-foreground">{t('answers', { count: summary.total })}</p>

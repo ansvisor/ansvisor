@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
+import { CardImage } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -279,7 +280,10 @@ export function GoogleSection({
                     </span>
                   )}
                 </div>
-                {pagesActions}
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {pagesActions}
+                  {result && result.rows.length > 0 && <CardImage card="google-clicks-taken" />}
+                </div>
               </div>
             </CardHeader>
             <CardContent className="p-0">

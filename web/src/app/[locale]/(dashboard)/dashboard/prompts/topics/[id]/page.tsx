@@ -14,6 +14,7 @@ import {
   type TopicRecentRun,
 } from '@/lib/actions/tracking';
 import type { Topic } from '@/types';
+import { CardImage, CardImageRow, CardImageScope } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -223,6 +224,8 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
   // it ranks (its Top performers and Needs improvement, each once), best first, by id. The
   // server fills topic_id on its brand's reads from the path.
   const tChatRange = useTranslations('chatPanel.range');
+  const trendRef = useRef<HTMLDivElement>(null);
+  const sovRef = useRef<HTMLDivElement>(null);
   const ranked = new Set([...topPrompts, ...weakPrompts].map((p) => p.id));
   useChatPageContext(
     activeBrandId && topic?.id === topicId
@@ -285,250 +288,277 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
   // counts and the rate's point change.
   const ownBrand = competitors?.brands.find((b) => b.isOwnBrand) ?? null;
 
+  // Which topic, then its dates (all time, as the page reads them).
+  const imageRange = [
+    topic?.name,
+    rangeChipLabel('all', {}, (key, values) => tChatRange(key, values)),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <HeaderWithAiUsage>
-        <div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => router.push('/dashboard/prompts/topics')}
-            className="mb-2 -ms-2 text-muted-foreground"
-          >
-            <ArrowLeft className="h-4 w-4 me-1" />
-            {t('back')}
-          </Button>
-          {loading && !topic ? (
-            <Skeleton className="h-8 w-64" />
-          ) : topic ? (
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">{topic.name}</h1>
-            </div>
-          ) : (
-            <h1 className="text-2xl font-bold">{t('notFound')}</h1>
-          )}
-        </div>
-      </HeaderWithAiUsage>
-
-      {/* KPI strip */}
-      {loading ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-[104px]" />
-          ))}
-        </div>
-      ) : summary ? (
-        <div
-          className={cn(
-            'grid gap-3 sm:grid-cols-2',
-            sentimentShown ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
-          )}
-        >
-          <KpiCard
-            icon={Eye}
-            label={tTopics('columns.visibility')}
-            value={ownBrand?.score ?? 0}
-            change={ownBrand?.scoreChange ?? null}
-            hint={
-              ownBrand
-                ? t('visibilityHint', {
-                    mentions: ownBrand.mentionAnswers,
-                    citations: ownBrand.citationAnswers,
-                    visible: ownBrand.visiblePrompts,
-                    total: ownBrand.promptCount,
-                  })
-                : undefined
-            }
-          />
-          <KpiCard
-            icon={Zap}
-            label={t('brandMentions')}
-            value={formatNumber(summary.totalMentions)}
-            change={summary.mentionsChange}
-          />
-          <KpiCard
-            icon={Quote}
-            label={tTopics('columns.citations')}
-            value={formatNumber(summary.totalCitations)}
-            change={summary.citationsChange}
-          />
-          {sentimentShown && (
-            <KpiCard
-              icon={BarChart3}
-              label={t('positiveSentiment')}
-              value={summary.positiveSentimentPct}
-              change={summary.sentimentChange}
-              suffix="%"
-            />
-          )}
-        </div>
-      ) : null}
-
-      {/* Trend + SoV platform */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">{t('trendTitle')}</CardTitle>
-            <p className="text-xs text-muted-foreground">{t('trendSub')}</p>
-          </CardHeader>
-          <CardContent>
-            {loading ? <Skeleton className="h-[260px]" /> : <VisibilityTrendChart data={trend} />}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">{t('sovTitle')}</CardTitle>
-            <p className="text-xs text-muted-foreground">{t('sovSub')}</p>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <Skeleton className="h-[260px]" />
-            ) : sov && sov.byPlatform.length > 0 ? (
-              <ShareOfVoicePlatformChart data={sov.byPlatform} overallSov={sov.overallSov} />
-            ) : (
-              <div className="flex h-[260px] items-center justify-center text-sm text-muted-foreground">
-                {t('noPlatform')}
+    <CardImageScope range={imageRange}>
+      <div className="space-y-6">
+        {/* Header */}
+        <HeaderWithAiUsage>
+          <div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => router.push('/dashboard/prompts/topics')}
+              className="mb-2 -ms-2 text-muted-foreground"
+            >
+              <ArrowLeft className="h-4 w-4 me-1" />
+              {t('back')}
+            </Button>
+            {loading && !topic ? (
+              <Skeleton className="h-8 w-64" />
+            ) : topic ? (
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight">{topic.name}</h1>
               </div>
+            ) : (
+              <h1 className="text-2xl font-bold">{t('notFound')}</h1>
             )}
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </HeaderWithAiUsage>
 
-      {/* Competitor table + prompts */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        {/* Competitors */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              {t('competitorsTitle')}
-            </CardTitle>
-            <p className="text-xs text-muted-foreground">{t('competitorsSub')}</p>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <Skeleton className="h-[200px]" />
-            ) : competitors && competitors.brands.length > 0 ? (
-              <ul className="divide-y">
-                {competitors.brands.slice(0, 6).map((c, i) => (
-                  <li
-                    key={c.name}
-                    className={cn(
-                      'flex items-center gap-3 py-2',
-                      c.isOwnBrand && 'bg-primary/5 -mx-3 px-3 rounded',
-                    )}
-                    title={t('competitorHint', {
-                      visible: c.visiblePrompts,
-                      total: c.promptCount,
-                      score: c.avgVisibilityScore,
-                    })}
-                  >
-                    <span className="w-5 text-xs text-muted-foreground tabular-nums text-end">
-                      {i + 1}
-                    </span>
-                    <span className="flex-1 text-sm font-medium truncate">
-                      {c.name}
-                      {c.isOwnBrand && (
-                        <span className="ms-1.5 text-[10px] font-medium text-primary">
-                          {t('you')}
+        {/* KPI strip */}
+        {loading ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-[104px]" />
+            ))}
+          </div>
+        ) : summary ? (
+          <CardImageRow
+            card="topic-figures"
+            className={cn(
+              'grid gap-3 sm:grid-cols-2',
+              sentimentShown ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
+            )}
+          >
+            <KpiCard
+              icon={Eye}
+              label={tTopics('columns.visibility')}
+              value={ownBrand?.score ?? 0}
+              change={ownBrand?.scoreChange ?? null}
+              hint={
+                ownBrand
+                  ? t('visibilityHint', {
+                      mentions: ownBrand.mentionAnswers,
+                      citations: ownBrand.citationAnswers,
+                      visible: ownBrand.visiblePrompts,
+                      total: ownBrand.promptCount,
+                    })
+                  : undefined
+              }
+            />
+            <KpiCard
+              icon={Zap}
+              label={t('brandMentions')}
+              value={formatNumber(summary.totalMentions)}
+              change={summary.mentionsChange}
+            />
+            <KpiCard
+              icon={Quote}
+              label={tTopics('columns.citations')}
+              value={formatNumber(summary.totalCitations)}
+              change={summary.citationsChange}
+            />
+            {sentimentShown && (
+              <KpiCard
+                icon={BarChart3}
+                label={t('positiveSentiment')}
+                value={summary.positiveSentimentPct}
+                change={summary.sentimentChange}
+                suffix="%"
+              />
+            )}
+          </CardImageRow>
+        ) : null}
+
+        {/* Trend + SoV platform */}
+        <div className="grid gap-4 lg:grid-cols-3">
+          <Card className="lg:col-span-2">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-sm font-medium">{t('trendTitle')}</CardTitle>
+                {!loading && <CardImage card="topic-trend" chartRef={trendRef} />}
+              </div>
+              <p className="text-xs text-muted-foreground">{t('trendSub')}</p>
+            </CardHeader>
+            <CardContent ref={trendRef}>
+              {loading ? <Skeleton className="h-[260px]" /> : <VisibilityTrendChart data={trend} />}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-sm font-medium">{t('sovTitle')}</CardTitle>
+                {!loading && (sov?.byPlatform.length ?? 0) > 0 && (
+                  <CardImage card="topic-share-of-voice" chartRef={sovRef} />
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">{t('sovSub')}</p>
+            </CardHeader>
+            <CardContent ref={sovRef}>
+              {loading ? (
+                <Skeleton className="h-[260px]" />
+              ) : sov && sov.byPlatform.length > 0 ? (
+                <ShareOfVoicePlatformChart data={sov.byPlatform} overallSov={sov.overallSov} />
+              ) : (
+                <div className="flex h-[260px] items-center justify-center text-sm text-muted-foreground">
+                  {t('noPlatform')}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Competitor table + prompts */}
+        <div className="grid gap-4 lg:grid-cols-2">
+          {/* Competitors */}
+          <Card>
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-sm font-medium flex items-center gap-2">
+                  <Users className="h-4 w-4" />
+                  {t('competitorsTitle')}
+                </CardTitle>
+                {!loading && (competitors?.brands.length ?? 0) > 0 && (
+                  <CardImage card="topic-competitors" />
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">{t('competitorsSub')}</p>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <Skeleton className="h-[200px]" />
+              ) : competitors && competitors.brands.length > 0 ? (
+                <ul className="divide-y">
+                  {competitors.brands.slice(0, 6).map((c, i) => (
+                    <li
+                      key={c.name}
+                      className={cn(
+                        'flex items-center gap-3 py-2',
+                        c.isOwnBrand && 'bg-primary/5 -mx-3 px-3 rounded',
+                      )}
+                      title={t('competitorHint', {
+                        visible: c.visiblePrompts,
+                        total: c.promptCount,
+                        score: c.avgVisibilityScore,
+                      })}
+                    >
+                      <span className="w-5 text-xs text-muted-foreground tabular-nums text-end">
+                        {i + 1}
+                      </span>
+                      <span className="flex-1 text-sm font-medium truncate">
+                        {c.name}
+                        {c.isOwnBrand && (
+                          <span className="ms-1.5 text-[10px] font-medium text-primary">
+                            {t('you')}
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-sm tabular-nums w-10 text-end">{c.score ?? '—'}</span>
+                      {c.scoreChange !== null && (
+                        <span
+                          className={cn(
+                            'text-xs tabular-nums w-12 text-end',
+                            c.scoreChange > 0
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : c.scoreChange < 0
+                                ? 'text-rose-600 dark:text-rose-400'
+                                : 'text-muted-foreground',
+                          )}
+                        >
+                          {c.scoreChange > 0 ? '+' : ''}
+                          {c.scoreChange}
                         </span>
                       )}
-                    </span>
-                    <span className="text-sm tabular-nums w-10 text-end">{c.score ?? '—'}</span>
-                    {c.scoreChange !== null && (
-                      <span
-                        className={cn(
-                          'text-xs tabular-nums w-12 text-end',
-                          c.scoreChange > 0
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : c.scoreChange < 0
-                              ? 'text-rose-600 dark:text-rose-400'
-                              : 'text-muted-foreground',
-                        )}
-                      >
-                        {c.scoreChange > 0 ? '+' : ''}
-                        {c.scoreChange}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground py-10 text-center">
-                {t('noCompetitors')}
-              </p>
-            )}
-          </CardContent>
-        </Card>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground py-10 text-center">
+                  {t('noCompetitors')}
+                </p>
+              )}
+            </CardContent>
+          </Card>
 
-        {/* Top / Weak prompts */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">{t('performanceTitle')}</CardTitle>
-            <p className="text-xs text-muted-foreground">{t('performanceSub')}</p>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {loading ? (
-              <>
-                <Skeleton className="h-24" />
-                <Skeleton className="h-24" />
-              </>
-            ) : promptList.length === 0 ? (
-              <p className="text-sm text-muted-foreground py-6 text-center">{t('noResults')}</p>
-            ) : (
-              <>
-                <div>
-                  <div className="flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-2">
-                    <TrendingUp className="h-3 w-3" />
-                    {t('top')}
+          {/* Top / Weak prompts */}
+          <Card>
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-sm font-medium">{t('performanceTitle')}</CardTitle>
+                {!loading && promptList.length > 0 && <CardImage card="topic-prompts" />}
+              </div>
+              <p className="text-xs text-muted-foreground">{t('performanceSub')}</p>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {loading ? (
+                <>
+                  <Skeleton className="h-24" />
+                  <Skeleton className="h-24" />
+                </>
+              ) : promptList.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-6 text-center">{t('noResults')}</p>
+              ) : (
+                <>
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-2">
+                      <TrendingUp className="h-3 w-3" />
+                      {t('top')}
+                    </div>
+                    <ul className="space-y-1.5">
+                      {topPrompts.map((p) => (
+                        <li key={p.id} className="flex items-center gap-2 text-sm">
+                          <Badge variant="outline" className="text-[10px] shrink-0">
+                            {p.avg}%
+                          </Badge>
+                          <span className="flex-1 truncate">{p.text}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {t('runs', { count: p.runs })}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul className="space-y-1.5">
-                    {topPrompts.map((p) => (
-                      <li key={p.id} className="flex items-center gap-2 text-sm">
-                        <Badge variant="outline" className="text-[10px] shrink-0">
-                          {p.avg}%
-                        </Badge>
-                        <span className="flex-1 truncate">{p.text}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {t('runs', { count: p.runs })}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 text-xs font-medium text-rose-600 dark:text-rose-400 mb-2">
-                    <TrendingDown className="h-3 w-3" />
-                    {t('weak')}
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-medium text-rose-600 dark:text-rose-400 mb-2">
+                      <TrendingDown className="h-3 w-3" />
+                      {t('weak')}
+                    </div>
+                    <ul className="space-y-1.5">
+                      {weakPrompts.map((p) => (
+                        <li key={p.id} className="flex items-center gap-2 text-sm">
+                          <Badge variant="outline" className="text-[10px] shrink-0">
+                            {p.avg}%
+                          </Badge>
+                          <span className="flex-1 truncate">{p.text}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {t('runs', { count: p.runs })}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul className="space-y-1.5">
-                    {weakPrompts.map((p) => (
-                      <li key={p.id} className="flex items-center gap-2 text-sm">
-                        <Badge variant="outline" className="text-[10px] shrink-0">
-                          {p.avg}%
-                        </Badge>
-                        <span className="flex-1 truncate">{p.text}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {t('runs', { count: p.runs })}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="pt-2 border-t">
-                  <Link
-                    href={`/dashboard/insights?topic=${topicId}`}
-                    className="text-xs text-primary hover:underline"
-                  >
-                    {t('viewAll')}
-                  </Link>
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
+                  <div className="pt-2 border-t" data-card-image="skip">
+                    <Link
+                      href={`/dashboard/insights?topic=${topicId}`}
+                      className="text-xs text-primary hover:underline"
+                    >
+                      {t('viewAll')}
+                    </Link>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
-    </div>
+    </CardImageScope>
   );
 }

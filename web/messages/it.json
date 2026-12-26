@@ -5605,6 +5605,7 @@
     "failed": "Impossibile scaricare il grafico. Riprova."
   },
   "cardImage": {
+    "figures": "Dati principali",
     "label": "Salva come immagine",
     "png": "Scarica PNG",
     "copy": "Copia immagine",

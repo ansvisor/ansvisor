@@ -49,6 +49,7 @@ import {
   PromptsTabs,
   usePromptListCounts,
 } from './_prompts-header';
+import { CardImage, CardImageScope } from '@/components/card-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -189,6 +190,7 @@ import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
+import { formatWindowBound } from '../(brand-visibility)/insights/kpi-format';
 import { viewRows, type ChatPageView } from '@/lib/chat/page-view';
 import { getVolumeAnalysisStatus, type VolumeAnalysisStatus } from '@/lib/actions/volumes';
 import {
@@ -1646,6 +1648,15 @@ export default function PromptsPage() {
   );
   // The window in words, in the viewer's language ("last 24 hours", "son 24 saat").
   const rangeLabel = rangePresetPhrase(rangePreset, tCommon);
+  // The same on the cards' pictures, as the page's own control names it.
+  const imageRange = rangeChipLabel(
+    rangePreset,
+    {
+      from: customFrom && formatWindowBound(customFrom, locale),
+      to: customTo && formatWindowBound(customTo, locale),
+    },
+    (key, values) => tChatRange(key, values),
+  );
   // The Positions panel reads the window the table's columns were computed
   // over. An empty custom range loads the table's 30-day default, so the
   // panel follows it there too.
@@ -2706,6 +2717,7 @@ export default function PromptsPage() {
                 visibility={visibility}
                 positions={positions}
                 rangeLabel={rangeLabel}
+                imageRange={imageRange}
                 positionsWindow={positionsWindow}
                 positionsPreset={range ? rangePreset : '30d'}
                 regionFilter={regionFilter}
@@ -2792,35 +2804,39 @@ export default function PromptsPage() {
         {/* ─── Topics tab ───────────────────────────────────────────────── */}
         <TabPanel open={tab === 'topics'} className="mt-4">
           {tab === 'topics' && (
-            <TopicsTab
-              actionsSlot={headerActions}
-              dateRange={dateRange}
-              range={range}
-              rangePreset={rangePreset}
-              customFrom={customFrom}
-              customTo={customTo}
-              onLoaded={() => setPromptDataWanted(true)}
-              onCountChange={(count) => listCounts.report('topics', count)}
-              openAddTopic={addTopicPending}
-              onAddTopicOpened={() => setAddTopicPending(false)}
-              onChatView={setTopicsView}
-            />
+            <CardImageScope range={imageRange}>
+              <TopicsTab
+                actionsSlot={headerActions}
+                dateRange={dateRange}
+                range={range}
+                rangePreset={rangePreset}
+                customFrom={customFrom}
+                customTo={customTo}
+                onLoaded={() => setPromptDataWanted(true)}
+                onCountChange={(count) => listCounts.report('topics', count)}
+                openAddTopic={addTopicPending}
+                onAddTopicOpened={() => setAddTopicPending(false)}
+                onChatView={setTopicsView}
+              />
+            </CardImageScope>
           )}
         </TabPanel>
 
         {/* ─── Query Fan-out tab ───────────────────────────────────────── */}
         <TabPanel open={tab === 'fanout'} className="mt-4">
           {activeBrandId && (
-            <QueryFanoutTab
-              brandId={activeBrandId}
-              dateRange={dateRange}
-              range={range}
-              rangeLabel={rangeLabel}
-              onTracked={reloadAfterChange}
-              onAddTopic={addTopicInPlace}
-              actionsSlot={headerActions}
-              rangePreset={rangePreset}
-            />
+            <CardImageScope range={imageRange}>
+              <QueryFanoutTab
+                brandId={activeBrandId}
+                dateRange={dateRange}
+                range={range}
+                rangeLabel={rangeLabel}
+                onTracked={reloadAfterChange}
+                onAddTopic={addTopicInPlace}
+                actionsSlot={headerActions}
+                rangePreset={rangePreset}
+              />
+            </CardImageScope>
           )}
         </TabPanel>
       </div>
@@ -3414,6 +3430,7 @@ function AllPromptsTab({
   visibility: rosterVisibility,
   positions: rosterPositions,
   rangeLabel,
+  imageRange,
   positionsWindow,
   positionsPreset,
   regionFilter,
@@ -3475,6 +3492,8 @@ function AllPromptsTab({
   positions: Record<string, PromptPositionCell>;
   /** Selected window, so the column tooltips describe the data on screen. */
   rangeLabel: string;
+  /** The dates on the table's picture. */
+  imageRange: string;
   /** Bounds the table's columns were computed over, for the Positions panel. */
   positionsWindow: { from: string; to?: string };
   positionsPreset: PromptRangePreset;
@@ -5102,6 +5121,16 @@ function AllPromptsTab({
         ]
       : []),
   ];
+  /** The table or the location matrix as a picture; the Board is a place to work, not a chart. */
+  const picture = (card: string) => (
+    <CardImageScope
+      range={[imageRange, regionFilter && regionLabel(regionFilter, locale)]
+        .filter(Boolean)
+        .join(' · ')}
+    >
+      <CardImage card={card} />
+    </CardImageScope>
+  );
   const clearFilters = () => {
     onStatusFilterChange('all');
     changePerformance('all');
@@ -5147,7 +5176,7 @@ function AllPromptsTab({
             Suggest prompts. Filters that don't fit move, from the end, into More. */}
         {/* min-w-0: at 1024px the row shrinks inside the card instead of
             pushing Suggest prompts past its edge. */}
-        <div className="flex min-w-0 flex-col gap-2" data-filter-row>
+        <div className="flex min-w-0 flex-col gap-2" data-filter-row data-card-image="skip">
           {toolbarViews}
           <div className="flex min-w-0 items-center gap-1.5" data-toolbar-filters>
             {layout === 'table' && (
@@ -5407,8 +5436,15 @@ function AllPromptsTab({
             )}
             <FilterChips chips={filterChips} onClear={clearFilters} />
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1" data-notices>
-            {notices}
+          <div className="ms-auto flex items-center gap-1.5">
+            <div
+              className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1"
+              data-notices
+              data-card-image="skip"
+            >
+              {notices}
+            </div>
+            {layout === 'table' && pageRows.length > 0 && picture('prompts')}
           </div>
         </div>
       </CardHeader>
@@ -5493,6 +5529,7 @@ function AllPromptsTab({
         {onEditPrompt && offerAllMatching && (
           <div
             data-slot="select-all-matching"
+            data-card-image="skip"
             className="flex flex-wrap items-center justify-center gap-x-2 border-b bg-muted/40 px-6 py-2 text-xs text-muted-foreground"
           >
             {selectedPrompts.length < filtered.length ? (
@@ -5526,6 +5563,7 @@ function AllPromptsTab({
             rows={filtered}
             pageRows={pageRows}
             window={positionsWindow}
+            picture={pageRows.length > 0 && picture('prompt-locations')}
             onOpenCell={(promptId, region) => openPositionsPanel(promptId, 'platforms', region)}
             onTrack={
               onEditPrompt
@@ -6083,6 +6121,7 @@ function AllPromptsTab({
                       {fixFirstId === p.id && (
                         <button
                           type="button"
+                          data-card-image="skip"
                           className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-gold/20 px-2.5 py-0.5 text-[11px] font-semibold text-gold-foreground hover:bg-gold/30"
                           title={tFirstResults('fixFirstTip')}
                           onClick={() => openPositionsPanel(p.id, 'improve')}
