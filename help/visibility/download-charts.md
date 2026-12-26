@@ -35,7 +35,7 @@ Click the icon and choose:
 
 ## What the picture shows
 
-The picture has the card's title and the tab you picked, your brand's name, the date range and today's date. Buttons, tabs and filters are left out. A table that scrolls sideways comes out with all its columns; a long list shows the rows open on screen. It keeps the theme you are using, light or dark, and is twice the size on screen, so text stays sharp.
+The picture has the card's title and the tab you picked, your brand's name, the date range and today's date. Buttons, tabs and filters are left out. A table that scrolls sideways comes out with all its columns; a long table shows the first 20 rows open on screen, and says how many there are. It keeps the theme you are using, light or dark, and is twice the size on screen, so text stays sharp.
 
 A brand whose logo can't be loaded shows its initial instead.
 

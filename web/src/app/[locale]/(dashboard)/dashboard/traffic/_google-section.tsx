@@ -289,7 +289,11 @@ export function GoogleSection({
             <CardContent className="p-0">
               {body}
               {result && result.count > result.rows.length && (
-                <p className="px-6 pt-3 text-xs text-muted-foreground">
+                <p
+                  data-slot="table-count"
+                  data-total={result.count}
+                  className="px-6 pt-3 text-xs text-muted-foreground"
+                >
                   {t('taking.more', {
                     shown: formatNumber(result.rows.length),
                     count: formatNumber(result.count),

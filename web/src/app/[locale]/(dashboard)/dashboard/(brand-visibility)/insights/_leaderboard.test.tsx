@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
+import { composePicture } from '@/lib/card-image';
 import type { CompetitorComparisonEntry } from '@/lib/actions/tracking';
 import { Leaderboard } from './_leaderboard';
 
@@ -134,5 +135,34 @@ describe('the leaderboard', () => {
     expect(rows[1].getAttribute('data-brand-shine')).toBe('play');
     await act(async () => rows[0].dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
     expect(rows[0].getAttribute('data-brand-shine')).toBeNull();
+  });
+
+  it('keeps the places it leaves out in the picture', () => {
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <div data-card="">
+            <Leaderboard
+              brands={Array.from({ length: 12 }, (_, i) =>
+                brand({ name: `Brand ${i + 1}`, isOwnBrand: i === 10, score: 40 - i }),
+              )}
+              providerRows={[]}
+              platforms={null}
+            />
+          </div>
+        </NextIntlClientProvider>,
+      );
+    });
+    const page = composePicture(container.querySelector<HTMLElement>('[data-card]')!, {
+      meta: '',
+      footer: false,
+      logo: null,
+      rows: () => '',
+    });
+    const lines = Array.from(page.querySelectorAll('li'), (li) => li.textContent);
+    expect(lines).toHaveLength(6);
+    expect(lines[1]).toContain('Brand 2');
+    expect(lines[2]).toBe('7 more');
+    expect(lines[3]).toContain('Brand 10');
   });
 });

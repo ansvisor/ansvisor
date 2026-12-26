@@ -57,6 +57,8 @@ export interface CardPicture {
   footer: boolean;
   /** A white-label workspace's own logo, as a data URL. */
   logo: string | null;
+  /** Under a table cut to its first rows: "Rows 1–20 of 340". The total may be "340+". */
+  rows: (start: number, end: number, total: number | string) => string;
 }
 
 // ─── What the card says ──────────────────────────────────────────────────────
@@ -341,6 +343,57 @@ function element(tag: string, className: string, text?: string): HTMLElement {
   return el;
 }
 
+/** The most rows of a table: more can't be read on a slide, and take seconds to draw. */
+const MAX_ROWS = 20;
+
+/** A row of its own, not a group's heading or an open row's details under it. */
+const isDataRow = (row: HTMLTableRowElement) =>
+  !Array.from(row.cells).some((cell) => cell.colSpan > 1);
+
+/**
+ * What says how many rows a table has in all: its pager (table-pager.tsx), or
+ * a card's own "50 of 340 pages" line, marked `data-slot="table-count"` with
+ * the total in `data-total`. It stands beside the table or a few boxes out,
+ * where there is no other table it could be about.
+ */
+function tableCount(table: HTMLElement, root: HTMLElement): HTMLElement | null {
+  for (let box = table.parentElement; box && root.contains(box); box = box.parentElement) {
+    if (Array.from(box.querySelectorAll('table')).some((other) => !table.contains(other))) break;
+    const count = Array.from(
+      box.querySelectorAll<HTMLElement>('[data-slot="table-pager"], [data-slot="table-count"]'),
+    ).find((el) => !table.contains(el));
+    if (count) return count;
+  }
+  return null;
+}
+
+/**
+ * Cuts each long table to its first rows and says under it which they are and
+ * of how many.
+ */
+export function cutLongTables(root: HTMLElement, rowsText: CardPicture['rows']) {
+  for (const table of Array.from(root.querySelectorAll('table'))) {
+    if (!root.contains(table)) continue;
+    // Its own rows, not those of a table inside one of them.
+    const rows = Array.from(table.tBodies).flatMap((body) => Array.from(body.rows));
+    const data = rows.filter(isDataRow);
+    if (data.length <= MAX_ROWS) continue;
+    rows.slice(rows.indexOf(data[MAX_ROWS - 1]) + 1).forEach((row) => row.remove());
+
+    const count = tableCount(table, root);
+    const start = Number(count?.dataset.start ?? 0);
+    const total = count?.dataset.total ?? data.length;
+    const text = rowsText(start + 1, start + MAX_ROWS, total);
+    if (count?.dataset.slot === 'table-count') {
+      count.textContent = text;
+      continue;
+    }
+    const note = element('p', 'px-4 pt-3 text-xs text-muted-foreground tabular-nums', text);
+    if (count) count.replaceWith(note);
+    else (table.closest('[data-slot="table-container"]') ?? table).after(note);
+  }
+}
+
 /** The picture's page: the title and what it is about, the card, the footer. */
 export function composePicture(card: HTMLElement, picture: CardPicture): HTMLElement {
   // A box has no title of its own: the first inside it is one of its cards'.
@@ -350,6 +403,7 @@ export function composePicture(card: HTMLElement, picture: CardPicture): HTMLEle
 
   const copy = card.cloneNode(true) as HTMLElement;
   if (!box) copy.querySelector('[data-slot="card-title"]')?.setAttribute('data-card-image', 'skip');
+  cutLongTables(copy, picture.rows);
   stripControls(copy);
   // The picture is the card: no ring, corners or padding of a card inside it.
   Object.assign(copy.style, {

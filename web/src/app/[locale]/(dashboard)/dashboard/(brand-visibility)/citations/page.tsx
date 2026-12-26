@@ -219,6 +219,7 @@ function KpiCard({
 
 const UrlsTable = memo(function UrlsTable({
   rows,
+  allRows,
   page,
   onPage,
   filters,
@@ -228,6 +229,8 @@ const UrlsTable = memo(function UrlsTable({
   onRetry,
 }: {
   rows: CitationUrlRow[];
+  /** Every cited URL, as the tab counts them: only the most cited are read. */
+  allRows: number;
   page: number;
   onPage: (p: number) => void;
   filters: UIFilters;
@@ -320,6 +323,7 @@ const UrlsTable = memo(function UrlsTable({
         page={clampedPage}
         totalPages={totalPages}
         total={rows.length}
+        allRows={allRows}
         start={start}
         end={end}
         onPage={onPage}
@@ -2055,6 +2059,7 @@ export default function CitationsPage() {
                       ) : (
                         <UrlsTable
                           rows={filteredUrlRows}
+                          allRows={needle ? filteredUrlRows.length : (data?.totals.urls ?? 0)}
                           page={urlPager.page}
                           onPage={urlPager.setPage}
                           filters={filters}

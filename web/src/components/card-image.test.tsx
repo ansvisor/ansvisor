@@ -118,6 +118,8 @@ describe('CardImage', () => {
     const [card, picture] = cardToPng.mock.calls[0];
     expect(card).toBe(container.querySelector('#card'));
     expect(picture).toMatchObject({ footer: true, logo: null });
+    expect(picture.rows(1, 20, 23394)).toBe('Rows 1–20 of 23,394');
+    expect(picture.rows(1, 20, '5,000+')).toBe('Rows 1–20 of 5,000+');
     expect(picture.meta).toMatch(/^Acme · Last 30 days · \w+ \d+, \d{4}$/);
     expect(pictureBranding).toHaveBeenCalledWith('b1');
     expect(files.downloadBlob).toHaveBeenCalledWith(

@@ -5605,6 +5605,7 @@
     "copy": "Kopiuj obraz",
     "svg": "Wykres jako SVG",
     "copied": "Skopiowano obraz",
+    "rows": "Wiersze {start}–{end} z {total}",
     "failed": "Nie udało się utworzyć obrazu. Spróbuj ponownie."
   },
   "datePicker": {

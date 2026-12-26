@@ -54,7 +54,12 @@ const card = () =>
       <div data-card-image="keep"><button aria-pressed="true">Earned 41%</button></div>
     </div>`);
 
-const picture = { meta: 'Acme · Last 30 days', footer: true, logo: null };
+const picture = {
+  meta: 'Acme · Last 30 days',
+  footer: true,
+  logo: null,
+  rows: (start: number, end: number, total: number | string) => `Rows ${start}–${end} of ${total}`,
+};
 
 describe('what the picture says', () => {
   it('reads the title and the picked tab', () => {
@@ -175,6 +180,54 @@ describe('the footer and the logo', () => {
     expect(page.querySelector('img')?.getAttribute('src')).toBe(logo);
     const bare = composePicture(card(), { ...picture, footer: false });
     expect(bare.querySelector('img')).toBeNull();
+  });
+});
+
+describe('a long table', () => {
+  const rows = (count: number, extra = '') =>
+    Array.from({ length: count }, (_, i) => `<tr><td>Row ${i + 1}</td><td>1</td></tr>${extra}`);
+  const long = (body: string[], after = '') =>
+    mount(
+      `<div data-card><div><div data-slot="table-container"><table><tbody>${body.join('')}</tbody></table></div>${after}</div></div>`,
+    );
+  const shown = (page: HTMLElement) =>
+    Array.from(page.querySelectorAll('tr'), (row) => row.cells[0].textContent);
+
+  it('keeps its first 20 rows and says so under it', () => {
+    const page = composePicture(long(rows(100)), picture);
+    expect(shown(page)).toHaveLength(20);
+    expect(shown(page).at(-1)).toBe('Row 20');
+    expect(page.querySelector('[data-slot="table-container"] + p')?.textContent).toBe(
+      'Rows 1–20 of 100',
+    );
+  });
+
+  it('counts every page’s rows, from the page open, in place of the pager', () => {
+    const pager =
+      '<div data-slot="table-pager" data-start="100" data-total="23394"><span>101–200 of 2000</span></div>';
+    const page = composePicture(long(rows(100), pager), picture);
+    expect(page.textContent).toContain('Rows 101–120 of 23394');
+    expect(page.textContent).not.toContain('101–200');
+  });
+
+  it('puts it in a card’s own count, and takes no other table’s', () => {
+    const count =
+      '<div><span data-slot="table-count" data-total="500+">100 of 500+ pages</span></div>';
+    const page = composePicture(long(rows(100), count), picture);
+    expect(page.querySelector('[data-slot="table-count"]')?.textContent).toBe('Rows 1–20 of 500+');
+
+    const other = `<div><table><tbody>${rows(2).join('')}</tbody></table>${count}</div>`;
+    const both = composePicture(long(rows(100), other), picture);
+    expect(both.textContent).toContain('Rows 1–20 of 100');
+    expect(both.textContent).toContain('100 of 500+ pages');
+  });
+
+  it('leaves a table of 20 rows, and counts no group heading or open details', () => {
+    expect(composePicture(long(rows(20)), picture).textContent).not.toContain('Rows 1');
+    const open = '<tr><td colspan="2"><table><tbody><tr><td>x</td></tr></tbody></table></td></tr>';
+    const page = composePicture(long(rows(20, open)), picture);
+    expect(page.textContent).toContain('Row 20');
+    expect(page.textContent).not.toContain('Rows 1');
   });
 });
 

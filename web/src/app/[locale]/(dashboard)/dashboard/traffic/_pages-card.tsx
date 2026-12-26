@@ -612,7 +612,10 @@ export function PagesCard({
           <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-3 text-xs text-muted-foreground">
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>
-                {t('shown', { shown, total })} · {t('sameWindow')}
+                <span data-slot="table-count" data-total={total}>
+                  {t('shown', { shown, total })}
+                </span>{' '}
+                · {t('sameWindow')}
               </span>
               {shown < total && (
                 <button

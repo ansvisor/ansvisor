@@ -119,6 +119,8 @@ export function Leaderboard({
                 <li key={`more-${n}`}>
                   <button
                     type="button"
+                    // Its picture says how many places it leaves out.
+                    data-card-image="keep"
                     onClick={() => setExpandedFor(brands)}
                     aria-label={t('moreLabel', { count: line.count })}
                     className="w-full py-0.5 text-center text-xs text-muted-foreground transition-colors hover:text-foreground"

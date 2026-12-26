@@ -256,7 +256,11 @@ export function UntrackedQueriesCard({
         {body}
         {result && result.rows.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-2 px-6 pt-3">
-            <span className="text-xs text-muted-foreground">
+            <span
+              data-slot="table-count"
+              data-total={result.capped ? `${formatNumber(result.count)}+` : result.count}
+              className="text-xs text-muted-foreground"
+            >
               {t('count', {
                 shown: formatNumber(result.rows.length),
                 count: `${formatNumber(result.count)}${result.capped ? '+' : ''}`,
