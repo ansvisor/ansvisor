@@ -207,6 +207,13 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
+/** Pastes, and waits for the editor's counter, downloaded with the first content brought in. */
+const bring = (box: Element, paste: Event) =>
+  act(async () => {
+    box.dispatchEvent(paste);
+    await import('@/lib/content/doc-text');
+  });
+
 describe('New content', () => {
   it('starts a new page from an opportunity, the page type picked from its title', async () => {
     await render();
@@ -371,7 +378,7 @@ describe('New content', () => {
             : '',
       },
     });
-    await act(async () => box.dispatchEvent(paste));
+    await bring(box, paste);
 
     expect(document.body.textContent).toContain('Returns policy');
     // As the editor's counter counts: no space between blocks.
@@ -408,7 +415,7 @@ describe('New content', () => {
             : '',
       },
     });
-    await act(async () => box.dispatchEvent(paste));
+    await bring(box, paste);
     await click(button('Continue'));
     await click(button('Open editor'));
 
@@ -497,7 +504,7 @@ describe('New content', () => {
             type === 'text/html' ? '<h2>Returns policy</h2><p>30 days.</p>' : '',
         },
       });
-      await act(async () => box.dispatchEvent(paste));
+      await bring(box, paste);
       await click(button('Continue'));
       expect(checkedType()).toBe('Policy');
     });
@@ -1138,7 +1145,7 @@ describe('New content', () => {
               : '',
         },
       });
-      await act(async () => box.dispatchEvent(paste));
+      await bring(box, paste);
       await click(button('Continue'));
       await click(whoOption('Agent'));
       await click(button('Start the agent'));

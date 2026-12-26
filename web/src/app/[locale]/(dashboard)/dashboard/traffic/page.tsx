@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react';
-import { getPlatformFilterItems } from './_charts';
+import { getPlatformFilterItems } from './_chart-labels';
 import { getPlatformName, movedPlatformOf, platformTableRows } from '@/lib/traffic-platforms';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';

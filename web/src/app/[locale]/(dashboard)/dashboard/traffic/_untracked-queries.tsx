@@ -24,7 +24,7 @@ import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { getLocationQuota } from '@/lib/actions/prompt';
 import { trackPagePrompts } from '@/lib/actions/prompt-suggestions';
 import { type TrafficDateWindow, type TrafficUntrackedQueries } from '@/lib/actions/traffic';
-import { formatTrafficBucketDate } from './_charts';
+import { formatTrafficBucketDate } from './_chart-labels';
 import { getUntrackedGoogleQueries } from '@/lib/traffic-reads';
 import { forgetTrafficReads, fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';

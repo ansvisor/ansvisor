@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
@@ -64,7 +65,6 @@ import { barColor, pct, scoreColor, CATEGORY_META } from '@/components/audit/aud
 import { formatMonthDay, formatNumber } from '@/lib/format';
 import { frictionFlow } from '@/lib/friction-events';
 import { SiteTrustCard } from './_site-trust-card';
-import { ScoreTrendChart } from './_charts';
 import { AuditPagesTable } from './_pages-table';
 import { AuditPageBoard } from './_page-board';
 import { BoardViewToggle } from '@/components/board/view-toggle';
@@ -99,6 +99,12 @@ import { rangeChipLabel } from '@/lib/chat/page-context';
 import { viewRows } from '@/lib/chat/page-view';
 import { useRubricText } from '@/hooks/use-rubric-text';
 import type { Brand } from '@/types';
+
+// The chart library comes with the chart, not with the page.
+const ScoreTrendChart = dynamic(() => import('./_charts').then((m) => m.ScoreTrendChart), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[200px] w-full" />,
+});
 
 type RangePreset = '7d' | '30d' | '90d' | 'all';
 const RANGE_PRESETS: readonly RangePreset[] = ['7d', '30d', '90d', 'all'];

@@ -2,7 +2,6 @@
 
 import { cn } from '@/lib/utils';
 import React, { useEffect, useState } from 'react';
-import { codeToHtml } from 'shiki';
 
 export type CodeBlockProps = {
   children?: React.ReactNode;
@@ -47,10 +46,13 @@ function CodeBlockCode({
         return;
       }
 
+      // The highlighter comes with the first code shown, not with the page.
+      const { codeToHtml } = await import('shiki');
       const html = await codeToHtml(code, { lang: language, theme });
       setHighlightedHtml(html);
     }
-    highlight();
+    // The code reads plain when the highlighter couldn't be loaded.
+    highlight().catch((err: unknown) => console.warn('Code could not be highlighted', err));
   }, [code, language, theme]);
 
   const classNames = cn('w-full overflow-x-auto text-[13px] [&>pre]:px-4 [&>pre]:py-4', className);

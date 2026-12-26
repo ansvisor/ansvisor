@@ -24,7 +24,7 @@ import { googleSourceStatus } from '@/lib/traffic-sources';
 import type { SourceState } from '@/lib/actions/integrations';
 import { GOOGLE_PAGES_MIN_IMPRESSIONS, ctrPct, impressionsRise } from '@/lib/traffic-google-pages';
 import { type TrafficDateWindow, type TrafficGooglePages } from '@/lib/actions/traffic';
-import { formatTrafficBucketDate } from './_charts';
+import { formatTrafficBucketDate } from './_chart-labels';
 import { PagePromptsDialog } from './_page-prompts-dialog';
 import { NeedsTag, SourceUnavailable } from './_source-gate';
 import { UntrackedQueriesCard } from './_untracked-queries';

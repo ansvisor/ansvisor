@@ -8,7 +8,7 @@ import {
   movedPlatformOf,
   platformTableRows,
 } from './traffic-platforms';
-import { getColor } from '@/app/[locale]/(dashboard)/dashboard/traffic/_charts';
+import { getColor } from '@/app/[locale]/(dashboard)/dashboard/traffic/_chart-labels';
 
 /**
  * Every engine on the AI source list (server/src/lib/ai-sources.json, AT-004)

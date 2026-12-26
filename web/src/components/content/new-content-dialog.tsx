@@ -77,6 +77,7 @@ import {
 import { opportunityPageType } from '@/lib/content/asset-types';
 import { SITE_PAGE_TYPES, detectPageType, type SiteType } from '@/lib/content/page-types';
 import {
+  contentTitle,
   fileTitle,
   startPageType,
   summarizeContent,
@@ -409,7 +410,7 @@ export function NewContentDialog({
             meta: t('topicPrompts', { count: topic.promptCount }),
           }));
 
-  const bring = (
+  const bring = async (
     incoming: string,
     imagesRemoved: number,
     origin: {
@@ -422,7 +423,7 @@ export function NewContentDialog({
     // One H1 per page, its title, whichever way the page comes in.
     const html = oneH1Html(incoming);
     const fallback = origin.title || (origin.fileName ? fileTitle(origin.fileName) : '');
-    const summary = summarizeContent(html, fallback);
+    const summary = await summarizeContent(html, fallback);
     if (!summary.characters) {
       toast.error(t('content.empty'));
       return;
@@ -448,7 +449,7 @@ export function NewContentDialog({
           duration: 12_000,
         });
       }
-      bring(cleaned.html, cleaned.imagesRemoved, {
+      await bring(cleaned.html, cleaned.imagesRemoved, {
         sourceUrl: read.page.url,
         title: read.page.title,
         author: read.page.author,
@@ -465,7 +466,7 @@ export function NewContentDialog({
     if (!html) return;
     e.preventDefault();
     const cleaned = cleanHtml(html, { keepImages: false });
-    bring(cleaned.html, cleaned.imagesRemoved);
+    void bring(cleaned.html, cleaned.imagesRemoved);
   };
 
   const readFile = async (file: File | undefined) => {
@@ -478,7 +479,7 @@ export function NewContentDialog({
     try {
       const doc = await readDocumentFile(file);
       if (!doc) toast.error(t('content.unsupported', { name: file.name }));
-      else bring(doc.html, doc.imagesRemoved, { fileName: file.name });
+      else await bring(doc.html, doc.imagesRemoved, { fileName: file.name });
     } catch (err) {
       console.error('Failed to read a file for New content:', err);
       toast.error(t('content.readFailed', { name: file.name }));
@@ -528,7 +529,7 @@ export function NewContentDialog({
     }
     const brought =
       content ??
-      (typed ? { ...summarizeContent(textToHtml(typed)), html: textToHtml(typed) } : null);
+      (typed ? { title: contentTitle(textToHtml(typed)), html: textToHtml(typed) } : null);
     if (!brought) return;
     const sourceUrl = 'sourceUrl' in brought ? brought.sourceUrl : undefined;
     const type = startPageType(

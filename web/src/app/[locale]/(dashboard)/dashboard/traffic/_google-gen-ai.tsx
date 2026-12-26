@@ -28,7 +28,7 @@ import type { TrafficDateWindow } from '@/lib/actions/traffic';
 import { getTrafficGoogleGenAi } from '@/lib/traffic-reads';
 import { forgetTrafficReads, fromKeptRead } from '@/lib/traffic-read-cache';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
-import { formatTrafficBucketDate } from './_charts';
+import { formatTrafficBucketDate } from './_chart-labels';
 
 /** After this many days an upload is old: the card asks for a newer one. */
 const STALE_AFTER_DAYS = 30;

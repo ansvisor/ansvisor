@@ -9,7 +9,7 @@ import type { Components } from 'react-markdown';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Markdown } from '@/components/ui/markdown';
+import { Markdown } from '@/components/ui/markdown-lazy';
 import {
   Sheet,
   SheetClose,

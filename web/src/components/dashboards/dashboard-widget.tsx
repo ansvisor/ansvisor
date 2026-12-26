@@ -1,6 +1,7 @@
 'use client';
 
 import { memo, useDeferredValue, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import {
   ArrowLeft,
@@ -33,7 +34,6 @@ import { Leaderboard } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibil
 import { PlatformTable } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibility)/insights/_platform-table';
 import { TrendCard as MentionsTrendCard } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibility)/mentions/_trend-card';
 import { DomainsTable } from '@/app/[locale]/(dashboard)/dashboard/(brand-visibility)/citations/_domains-table';
-import { ReferralTrendChart } from '@/app/[locale]/(dashboard)/dashboard/traffic/_charts';
 import { inSourceScope } from '@/lib/citations/scope';
 import { DEFAULT_DASHBOARD_RANGE, hasOwnFilters, widgetFilters } from '@/lib/dashboards/reads';
 import {
@@ -46,6 +46,18 @@ import type { CitationsOverview } from '@/lib/actions/citations';
 import type { TrafficTrendPoint } from '@/lib/actions/traffic';
 import type { MentionsOverview } from '@/lib/mentions-overview';
 import type { ReadState } from './use-dashboard-reads';
+
+// The chart library comes with the chart, not with the page.
+const ReferralTrendChart = dynamic(
+  () =>
+    import('@/app/[locale]/(dashboard)/dashboard/traffic/_charts').then(
+      (m) => m.ReferralTrendChart,
+    ),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-[220px] w-full" />,
+  },
+);
 
 /** What the editor can do to a widget; absent when the dashboard is only viewed. */
 export interface WidgetEditing {

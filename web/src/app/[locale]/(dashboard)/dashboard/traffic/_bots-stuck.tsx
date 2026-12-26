@@ -25,7 +25,7 @@ import { botName } from '@/lib/ai-bot-names';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
 import { cn } from '@/lib/utils';
-import { formatTrafficBucketDate } from './_charts';
+import { formatTrafficBucketDate } from './_chart-labels';
 
 const KINDS: BotErrorKind[] = ['blocked', 'missing', 'server'];
 /** Rows shown before Show all. */
