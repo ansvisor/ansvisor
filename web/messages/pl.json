@@ -28988,6 +28988,7 @@
         "description": "Śledź użytkowników, którzy przeszli z asystenta AI do rejestracji, formularza demo lub zamówienia, aby Edytor treści pokazywał przychody generowane przez poszczególne strony.",
         "label": "Śledź konwersje z wizyt AI",
         "help": "Gdy funkcja jest wyłączona i używany jest tag bez nich, fragment kodu nie przechowuje niczego w przeglądarce. Gdy jest włączona, przechowuje losowy identyfikator wyłącznie dla odwiedzających z AI – nigdy nazwisko ani adres e-mail.",
+        "shopifyHint": "Sklep na Shopify? Włącz tę opcję, aby otrzymać kod, który zlicza zamówienia ze sklepu pochodzące z wizyt AI.",
         "managersOnly": "Tylko Administratorzy i Menedżerowie mogą to zmienić.",
         "on": "Konwersje są włączone. Użyj poniższego tagu na swojej stronie.",
         "off": "Konwersje są wyłączone. Umieść z powrotem tag bez nich na swojej stronie – do tego czasu nadal przechowuje on identyfikator w przeglądarkach odwiedzających.",

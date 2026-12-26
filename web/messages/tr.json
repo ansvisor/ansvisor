@@ -28986,6 +28986,7 @@
         "description": "Bir AI asistanından gelen ziyaretçileri kayıt, demo formu veya siparişe kadar takip edin; böylece İçerik Düzenleyici her sayfanın ne kazandırdığını göstersin.",
         "label": "AI ziyaretlerinden dönüşümleri takip et",
         "help": "Kapalıyken, bu özellik olmadan kullanılan etiketle kod parçacığı tarayıcıda hiçbir şey tutmaz. Açıkken, yalnızca AI ziyaretçileri için rastgele bir kimlik tutar; hiçbir zaman bir ad veya e-posta saklamaz.",
+        "shopifyHint": "Shopify mı kullanıyorsunuz? Mağazanızın AI ziyaretlerinden gelen siparişlerini sayan kodu almak için bunu açın.",
         "managersOnly": "Bunu yalnızca yöneticiler ve yetkililer değiştirebilir.",
         "on": "Dönüşümler açık. Sitenizde aşağıdaki etiketi kullanın.",
         "off": "Dönüşümler kapalı. Bu özelliği içermeyen etiketi sitenize tekrar yerleştirin: o zamana kadar ziyaretçilerin tarayıcılarında kimlik tutulmaya devam eder.",

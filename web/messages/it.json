@@ -28994,6 +28994,7 @@
         "description": "Monitora i visitatori provenienti da un assistente IA fino a una registrazione, a un modulo demo o a un ordine, così l'editor Contenuti mostrerà quanto rende ogni pagina.",
         "label": "Monitora le conversioni dalle visite IA",
         "help": "Se disattivato, con il tag senza conversioni, lo snippet non conserva nulla nel browser. Se attivato, conserva un ID casuale solo per i visitatori IA, mai un nome o un'email.",
+        "shopifyHint": "Usa Shopify? Attivi questa opzione per ottenere il codice che conta gli ordini del Suo negozio provenienti da visite IA.",
         "managersOnly": "Solo gli amministratori e i gestori possono modificare questa impostazione.",
         "on": "Le conversioni sono attive. Usa il tag sottostante sul tuo sito.",
         "off": "Le conversioni sono disattivate. Reinserisci sul tuo sito il tag senza conversioni: fino ad allora continuerà a conservare l'ID nel browser dei visitatori.",

@@ -138,7 +138,7 @@ import {
   type GuideIntegration,
   type GuideLine,
 } from '@/config/integrations-guides';
-import { BRANDS_SETTINGS_PATH, brandSettingsPath } from '@/lib/brand-path';
+import { BRANDS_SETTINGS_PATH, conversionsSettingsPath } from '@/lib/brand-path';
 import { matchesSearch } from '@/lib/integration-search';
 import { Input } from '@/components/ui/input';
 import { SoonIntegrations } from './integrations-soon';
@@ -823,8 +823,8 @@ export function IntegrationsSection() {
   const guideHref = (item: GuideIntegration) => {
     if (item.guide) return `${siteConfig.links.docs}${item.guide}`;
     if (item.repo) return `${REPO_TOOLS_URL}/${item.repo}`;
-    if (item.brandTab) {
-      return activeBrandId ? brandSettingsPath(activeBrandId, item.brandTab) : BRANDS_SETTINGS_PATH;
+    if (item.conversions) {
+      return activeBrandId ? conversionsSettingsPath(activeBrandId) : BRANDS_SETTINGS_PATH;
     }
     return item.href ?? '';
   };
