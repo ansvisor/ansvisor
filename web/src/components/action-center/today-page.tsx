@@ -57,6 +57,7 @@ import {
   useAnswersCell,
   type LoopCell,
 } from './today/today-parts';
+import { KeptPlace } from './today/kept-place';
 import { useTodayPart, useTodayRead, useTodayVisit, type TodayVisitPart } from './today/use-today';
 
 /**
@@ -227,6 +228,15 @@ export function TodayPage() {
   );
   const tLoop = useTranslations('actionCenter.today.loop');
 
+  // What still reads, by the place it takes: that place is kept until all of it is in.
+  const reads = (part: { status: string }) => part.status === 'loading';
+  const dataStatusPart = useTodayPart(day?.dataStatus ?? null);
+  const revenuePart = useTodayPart(day?.revenue ?? null);
+  const conversionPart = useTodayPart(day?.conversionSetup ?? null);
+  const linesReading = [dataStatusPart, revenuePart, conversionPart].some(reads);
+  const waitingPart = useTodayPart(day?.waiting ?? null);
+  const changesPart = useTodayPart(day?.changes ?? null);
+
   // The header's line: what the parts that have read say, the others left out.
   const [since, setSince] = useState<{ title: string; count: number } | null>(null);
   const onSince = useCallback((summary: { title: string; count: number } | null) => {
@@ -297,6 +307,8 @@ export function TodayPage() {
         ]
           .filter(Boolean)
           .join(' · ') || null;
+  // Its line is there from the start on a normal day, so the page doesn't move down when it comes.
+  const summaryComing = hasViews && !board && (reads(waitingPart) || reads(changesPart));
   const count = (value: number | null | undefined, key: 'tracked' | 'open' | 'doneWeek') =>
     value === null || value === undefined ? null : tLoop(key, { count: value });
 
@@ -365,7 +377,7 @@ export function TodayPage() {
       <ActionCenterHeader
         page={tTabs('today')}
         subtitle={subtitle}
-        note={summary}
+        note={summary ?? (summaryComing ? <span aria-hidden="true">&nbsp;</span> : null)}
         aside={
           mode === 'ended' ? (
             tEnded('readOnly')
@@ -398,11 +410,17 @@ export function TodayPage() {
       {week ? (
         <LastWeekSection week={week} />
       ) : (
-        <LoopStrip
-          current={mode === 'ended' ? null : day1 ? 'prompts' : 'actions'}
-          here={day1}
-          cells={cells}
-        />
+        <KeptPlace
+          brandId={brandId}
+          place="loop"
+          reading={mode === 'loading' || (mode === 'normal' && reads(standing))}
+        >
+          <LoopStrip
+            current={mode === 'ended' ? null : day1 ? 'prompts' : 'actions'}
+            here={day1}
+            cells={cells}
+          />
+        </KeptPlace>
       )}
       {brandId && mode === 'ended' && (
         <>
@@ -440,9 +458,17 @@ export function TodayPage() {
       )}
       {brandId && hasViews && !board && (
         <div key={brandId} className="space-y-4">
-          <DataStatusSection read={day?.dataStatus ?? null} nowCount={focusCards?.length ?? null} />
-          <AiRevenueLine read={day?.revenue ?? null} />
-          <ConversionSetupLine read={day?.conversionSetup ?? null} revenue={day?.revenue ?? null} />
+          <KeptPlace brandId={brandId} place="lines" reading={linesReading} className="space-y-4">
+            <DataStatusSection
+              read={day?.dataStatus ?? null}
+              nowCount={focusCards?.length ?? null}
+            />
+            <AiRevenueLine read={day?.revenue ?? null} />
+            <ConversionSetupLine
+              read={day?.conversionSetup ?? null}
+              revenue={day?.revenue ?? null}
+            />
+          </KeptPlace>
           {/* The work first (Plan v3, item 8): the dark strip and the focus under the money line. */}
           <FocusSection
             brandId={brandId}
@@ -452,17 +478,27 @@ export function TodayPage() {
             title={week ? tFocus('weekTitle') : undefined}
             zone={zone}
           />
-          <div data-today-row="summary" className={SUMMARY_ROW}>
-            <WaitingSection
-              brandId={brandId}
-              read={day?.waiting ?? null}
-              visit={visit}
-              focus={finishOne(focusCards ?? [])}
-              onSummary={setWaiting}
-              onRows={setWaitingRead}
-            />
-            {!week && <StandSection load={standing} />}
-          </div>
+          <KeptPlace
+            brandId={brandId}
+            place="summary"
+            reading={
+              reads(standing) ||
+              reads(waitingPart) ||
+              (waitingPart.status === 'ready' && waitingRead === null)
+            }
+          >
+            <div data-today-row="summary" className={SUMMARY_ROW}>
+              <WaitingSection
+                brandId={brandId}
+                read={day?.waiting ?? null}
+                visit={visit}
+                focus={finishOne(focusCards ?? [])}
+                onSummary={setWaiting}
+                onRows={setWaitingRead}
+              />
+              {!week && <StandSection load={standing} />}
+            </div>
+          </KeptPlace>
           <SinceSection
             read={day?.changes ?? null}
             visit={visit}
