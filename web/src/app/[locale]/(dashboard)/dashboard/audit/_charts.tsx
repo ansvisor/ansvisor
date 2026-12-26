@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts';
 import { scoreBand } from '@/components/audit/audit-report';
+import { axisDays } from '@/lib/chart-axis';
 
 export type TrendDatum = { date: string; score: number };
 
@@ -88,6 +89,10 @@ export function ScoreTrendChart({ data, score }: { data: TrendDatum[]; score: nu
           <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
           <XAxis
             dataKey="date"
+            ticks={axisDays(
+              data.map((d) => d.date),
+              width,
+            )}
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             tickLine={false}
             axisLine={false}

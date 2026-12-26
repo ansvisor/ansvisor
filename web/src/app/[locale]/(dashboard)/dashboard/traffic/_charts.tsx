@@ -22,6 +22,7 @@ import {
 } from 'recharts';
 import type { TrafficTrendPoint } from '@/lib/actions/traffic';
 import type { GoogleTrendPoint } from '@/lib/traffic-google-trend';
+import { axisDays } from '@/lib/chart-axis';
 
 // ─── Auto-sizing wrapper ─────────────────────────────────────────────────────
 
@@ -242,6 +243,10 @@ export function ReferralTrendChart({
           <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
           <XAxis
             dataKey="date"
+            ticks={axisDays(
+              data.map((d) => d.date),
+              width,
+            )}
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             tickLine={false}
             axisLine={false}
@@ -378,6 +383,10 @@ export function GoogleTrendChart({
           <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
           <XAxis
             dataKey="date"
+            ticks={axisDays(
+              points.map((p) => p.date),
+              width,
+            )}
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             tickLine={false}
             axisLine={false}

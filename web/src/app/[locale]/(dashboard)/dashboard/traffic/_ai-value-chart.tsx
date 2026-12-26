@@ -7,6 +7,7 @@ import { PLATFORM_FALLBACK_COLOR } from '@/lib/platform-colors';
 import { formatCompactNumber, intlLocaleOf } from '@/lib/format';
 import { OTHER_PLATFORM, type DailySeries } from '@/lib/traffic-ai-value';
 import { formatTrafficBucketDate, getColor } from './_charts';
+import { axisDays } from '@/lib/chart-axis';
 
 /** An assistant's color on the page's palette; Other in the palette's grey. */
 export function assistantColor(platform: string): string {
@@ -56,6 +57,10 @@ export function AiValueBars({
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
           <XAxis
             dataKey="day"
+            ticks={axisDays(
+              series.points.map((p) => p.day),
+              width,
+            )}
             tickFormatter={(d: string) => formatTrafficBucketDate(d, { locale })}
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             tickLine={false}
