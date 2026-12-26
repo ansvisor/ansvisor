@@ -59,6 +59,33 @@ export interface WidgetEditing {
   onChange: (next: DashboardWidget) => void;
 }
 
+/**
+ * About as tall as each card is with its figures in, so the ones under it
+ * stay where they are when they come.
+ */
+export function widgetPlace(widget: Pick<DashboardWidget, 'type' | 'settings'>): string {
+  switch (widget.type) {
+    case 'kpi':
+      return 'min-h-[174px]';
+    case 'visibility-trend':
+      return 'min-h-[464px]';
+    case 'share-of-voice':
+      return 'min-h-[400px]';
+    case 'platform-breakdown':
+      return 'min-h-[333px]';
+    case 'cited-domains':
+      return 'rows' in widget.settings && widget.settings.rows === 5
+        ? 'min-h-[411px]'
+        : 'min-h-[706px]';
+    case 'mentions-trend':
+      return 'min-h-[306px]';
+    case 'ai-traffic':
+      return 'min-h-[296px]';
+    case 'note':
+      return '';
+  }
+}
+
 /** What a widget last showed: the read, and the filters it was read for. */
 interface WidgetFigures {
   brandId: string;
@@ -143,7 +170,9 @@ export function DashboardWidgetView({
     );
   };
 
-  const showLine = editing || caption.length > 0 || csv;
+  // The line's place is held for the download that comes with the figures.
+  const csvLater = widget.type !== 'note' && waiting && (!shared || shared.allowCsv);
+  const showLine = editing || caption.length > 0 || csv || csvLater;
 
   return (
     <div
@@ -307,7 +336,9 @@ const WidgetBody = memo(function WidgetBody({
   }
 
   if (!read || read.status === 'loading') {
-    return <Skeleton data-slot="widget-loading" className="min-h-[140px] rounded-xl" />;
+    return (
+      <Skeleton data-slot="widget-loading" className={cn('rounded-xl', widgetPlace(widget))} />
+    );
   }
   if (read.status === 'error') {
     return (

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   LayoutDashboard,
@@ -16,6 +16,7 @@ import {
 import { toast } from 'sonner';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { FilterSelect } from '@/components/brand-visibility/filter-select';
+import { ReadError } from '@/components/brand-visibility/read-error';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -76,10 +77,10 @@ import { modelFamilies, modelLabel } from '@/lib/model-families';
 import { formatRegionDisplay } from '@/lib/region';
 import { readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { cn } from '@/lib/utils';
-import { getBrandFilterOptions, getTopics } from '@/lib/visibility-reads';
+import { getBrandFilterOptions, getTopics, openDashboards } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { Topic } from '@/types';
-import { DashboardGrid } from './dashboard-grid';
+import { DashboardGrid, DashboardGridSkeleton } from './dashboard-grid';
 import { useDashboardReads } from './use-dashboard-reads';
 import { DashboardShareDialog } from './dashboard-share-dialog';
 import { WidgetSettingsDialog } from './widget-settings-dialog';
@@ -102,13 +103,18 @@ export function DashboardsPage() {
 
   const [list, setList] = useState<DashboardSummary[] | null>(null);
   const [openId, setOpenId] = useState('');
+  const [listFailed, setListFailed] = useState(false);
+  const [listAttempt, setListAttempt] = useState(0);
+  // The dashboard that came with the list: opening it reads nothing more.
+  const cameWithList = useRef('');
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [loadingDashboard, setLoadingDashboard] = useState(false);
   const [bar, setBar] = useState<DashboardFilters>({});
   const [attempt, setAttempt] = useState(0);
   const [creating, setCreating] = useState(false);
   const [options, setOptions] = useState<{ models: string[]; regions: string[] } | null>(null);
-  const [topics, setTopics] = useState<Topic[]>([]);
+  // Null until read: the filter holds its place meanwhile.
+  const [topics, setTopics] = useState<Topic[] | null>(null);
   // The editor's draft (PR 3): null while the dashboard is only viewed.
   const [draft, setDraft] = useState<{ name: string; widgets: DashboardWidget[] } | null>(null);
   const [settingsId, setSettingsId] = useState<string | null>(null);
@@ -118,28 +124,44 @@ export function DashboardsPage() {
   const [sharing, setSharing] = useState(false);
   const { canManage } = useUserRole();
 
-  // The brand's dashboards; the one in the address, else the most recent.
+  // The brand's dashboards with the one to open, in one read: the one in the
+  // address, else the most recent.
   useEffect(() => {
     if (!brandId) return;
     let live = true;
     setList(null);
+    setListFailed(false);
     setDraft(null);
-    void listDashboards(brandId).then((rows) => {
-      if (!live) return;
-      setList(rows);
-      const asked = readUrlParam('id');
-      setOpenId(rows.some((d) => d.id === asked) ? asked : (rows[0]?.id ?? ''));
-    });
+    setOpenId('');
+    setDashboard(null);
+    openDashboards(brandId, readUrlParam('id')).then(
+      ({ list: rows, dashboard: open }) => {
+        if (!live) return;
+        cameWithList.current = open?.id ?? '';
+        setList(rows);
+        setDashboard(open);
+        setBar(open?.filters ?? {});
+        setOpenId(open?.id ?? '');
+      },
+      () => live && setListFailed(true),
+    );
     return () => {
       live = false;
     };
-  }, [brandId]);
+  }, [brandId, listAttempt]);
 
   useEffect(() => {
     if (!openId) {
       setDashboard(null);
+      setLoadingDashboard(false);
       return;
     }
+    if (cameWithList.current === openId) {
+      setLoadingDashboard(false);
+      writeUrlParams({ id: openId });
+      return;
+    }
+    cameWithList.current = '';
     let live = true;
     setLoadingDashboard(true);
     void getDashboard(openId)
@@ -161,6 +183,7 @@ export function DashboardsPage() {
   useEffect(() => {
     if (!brandId) return;
     let live = true;
+    setTopics(null);
     void getBrandFilterOptions(brandId)
       .then((o) => live && setOptions(o))
       .catch(() => live && setOptions({ models: [], regions: [] }));
@@ -172,7 +195,11 @@ export function DashboardsPage() {
     };
   }, [brandId]);
 
-  const widgets = useMemo(() => draft?.widgets ?? dashboard?.widgets ?? [], [draft, dashboard]);
+  // Never the last brand's widgets, read for the brand just opened.
+  const widgets = useMemo(
+    () => (dashboard?.brandId === brandId ? (draft?.widgets ?? dashboard.widgets) : []),
+    [draft, dashboard, brandId],
+  );
   const reads = useDashboardReads(brandId, widgets, bar, attempt);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   const set = (patch: Partial<DashboardFilters>) => {
@@ -409,8 +436,17 @@ export function DashboardsPage() {
         </div>
       </HeaderWithAiUsage>
 
-      {list === null ? (
-        <Skeleton className="h-64 rounded-xl" />
+      {listFailed ? (
+        <ReadError onRetry={() => setListAttempt((n) => n + 1)} />
+      ) : list === null ? (
+        <div className="space-y-4" aria-hidden data-slot="dashboards-loading">
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className="h-8 w-56" />
+            <Skeleton className="h-8 w-28" />
+          </div>
+          <Skeleton className="h-8 w-full max-w-2xl" />
+          <DashboardGridSkeleton />
+        </div>
       ) : list.length === 0 ? (
         <Card data-slot="dashboards-empty" className="border-dashed">
           <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
@@ -607,12 +643,14 @@ export function DashboardsPage() {
               value={bar.stage ?? ''}
               onChange={(stage) => set({ stage: stage || undefined })}
             />
-            {topics.length > 0 && (
+            {(topics === null || topics.length > 0) && (
               <FilterSelect
                 label={t('filters.topic')}
                 value={bar.topicId ?? ''}
                 allLabel={t('filters.allTopics')}
-                options={topics.map((topic) => ({ value: topic.id, label: topic.name }))}
+                options={(topics ?? []).map((topic) => ({ value: topic.id, label: topic.name }))}
+                // A saved topic's name once it is read, never its id.
+                display={(id) => topics?.find((topic) => topic.id === id)?.name ?? '…'}
                 onChange={(topicId) => set({ topicId })}
               />
             )}
@@ -638,7 +676,7 @@ export function DashboardsPage() {
           </div>
 
           {loadingDashboard || !dashboard ? (
-            <Skeleton className="h-64 rounded-xl" />
+            <DashboardGridSkeleton />
           ) : widgets.length === 0 ? (
             <Card className="border-dashed">
               <CardContent className="py-10 text-center text-sm text-muted-foreground">

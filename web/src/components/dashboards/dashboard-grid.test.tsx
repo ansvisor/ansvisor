@@ -138,6 +138,10 @@ it('keeps the last figures in place, dimmed, while a new range is read', async (
   // The first read: nothing to keep.
   await show({ w0: { status: 'loading' } }, '30d');
   expect(loading()).not.toBeNull();
+  // The card's height is held, and the line its download comes on.
+  expect(loading()!.className).toContain('min-h-[174px]');
+  expect(container.querySelector('[data-slot="widget-line"]')).not.toBeNull();
+  expect(csv()).toBeNull();
   await show({ w0: { status: 'ok', data } }, '30d');
   expect(body().getAttribute('aria-busy')).toBeNull();
   const before = drawn;

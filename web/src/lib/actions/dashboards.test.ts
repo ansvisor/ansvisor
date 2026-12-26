@@ -13,6 +13,8 @@ const DASH = '22222222-2222-4222-8222-222222222222';
 let manager: boolean;
 let brand: { id: string; organization_id: string } | null;
 let dashboard: Record<string, unknown> | null;
+let listed: Record<string, unknown>[] | null;
+let listError: string | null;
 let dashboardCount: number;
 let inserted: Record<string, unknown>[];
 let updates: { row: Record<string, unknown>; filters: [string, unknown][] }[];
@@ -36,7 +38,10 @@ vi.mock('@/lib/supabase/server', () => ({
           opts?.head ? { eq: async () => ({ count: dashboardCount, error: null }) } : chain,
         eq: () => chain,
         order: () => chain,
-        limit: async () => ({ data: dashboard ? [dashboard] : [], error: null }),
+        limit: async () =>
+          listError
+            ? { data: null, error: { message: listError } }
+            : { data: listed ?? (dashboard ? [dashboard] : []), error: null },
         maybeSingle: async () => ({ data: dashboard, error: null }),
         insert: (row: Record<string, unknown>) => {
           inserted.push(row);
@@ -67,8 +72,14 @@ vi.mock('@/lib/session-role', () => ({ isManager: async () => manager }));
 const assertWritable = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable }));
 
-const { createDashboard, deleteDashboard, getDashboard, listDashboards, saveDashboard } =
-  await import('./dashboards');
+const {
+  createDashboard,
+  deleteDashboard,
+  getDashboard,
+  listDashboards,
+  openDashboards,
+  saveDashboard,
+} = await import('./dashboards');
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: DASH,
@@ -96,6 +107,8 @@ beforeEach(() => {
   manager = false;
   brand = { id: BRAND, organization_id: 'o1' };
   dashboard = row();
+  listed = null;
+  listError = null;
   dashboardCount = 0;
   inserted = [];
   updates = [];
@@ -130,6 +143,30 @@ describe('reading dashboards', () => {
     expect((await getDashboard(DASH))?.canEdit).toBe(true);
     dashboard = row({ created_by: 'u2', visibility: 'private' });
     expect((await getDashboard(DASH))?.canEdit).toBe(false);
+  });
+});
+
+describe('opening the page', () => {
+  const OTHER = '33333333-3333-4333-8333-333333333333';
+
+  it('brings the list with the dashboard asked for, else the most recent', async () => {
+    listed = [row(), row({ id: OTHER, name: 'Sources', created_by: 'u2' })];
+    const first = await openDashboards(BRAND);
+    expect(first.list).toEqual(await listDashboards(BRAND));
+    expect(first.dashboard).toEqual(await getDashboard(DASH));
+
+    const asked = await openDashboards(BRAND, OTHER);
+    expect(asked.dashboard).toMatchObject({ id: OTHER, mine: false, canEdit: false });
+    // Another brand's, or one deleted since: the most recent.
+    expect((await openDashboards(BRAND, 'gone')).dashboard?.id).toBe(DASH);
+
+    listed = [];
+    expect(await openDashboards(BRAND)).toEqual({ list: [], dashboard: null });
+  });
+
+  it('throws when the read fails, rather than saying there are none', async () => {
+    listError = 'timeout';
+    await expect(openDashboards(BRAND)).rejects.toThrow('timeout');
   });
 });
 
