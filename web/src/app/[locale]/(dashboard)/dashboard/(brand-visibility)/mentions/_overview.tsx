@@ -168,7 +168,7 @@ export function MentionsOverviewTab({
 function OverviewSkeleton() {
   return (
     <div className="flex flex-col gap-3" aria-hidden>
-      <Skeleton className="h-[72px] w-full rounded-xl" />
+      <Skeleton className="h-[72px] w-full rounded-xl lg:h-[86px]" />
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
           <Skeleton key={i} className="h-[124px] rounded-xl" />

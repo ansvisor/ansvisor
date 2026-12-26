@@ -24,6 +24,9 @@ import {
 /** How the picker's window reads in "this week / this month / this period". */
 export type PeriodKind = 'week' | 'month' | 'other';
 
+/** The topics' place, loading or read: their title and two rows of them. */
+const TOPICS_PLACE = 'mt-3 lg:min-h-[72px]';
+
 /**
  * "Your next goal" above the Tracked Competitors grid (the owner's mockup,
  * 1 Dec 2026): the rival right above you and the points between you, then
@@ -156,7 +159,9 @@ export function NextGoalCard({
     <GoalCard
       data-slot="next-goal"
       data-goal={goal.kind}
-      className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto] lg:items-center lg:gap-6"
+      // As tall as with two rows of topics: another rival's, read after the
+      // card shows, don't move the road and the list under it.
+      className="grid gap-4 lg:min-h-[186px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto] lg:items-center lg:gap-6"
     >
       <div className="min-w-0">
         {eyebrow}
@@ -235,9 +240,13 @@ export function NextGoalCard({
             </p>
           )}
           {topics === 'loading' ? (
-            <div data-slot="goal-topics-loading" className="mt-3 space-y-1.5" aria-busy="true">
+            <div
+              data-slot="goal-topics-loading"
+              className={cn(TOPICS_PLACE, 'space-y-1.5')}
+              aria-busy="true"
+            >
               <span className="sr-only">{t('topicsLoading')}</span>
-              <Skeleton className="h-3 w-40" />
+              <Skeleton className="h-4 w-40" />
               <div className="flex gap-1.5">
                 <Skeleton className="h-5 w-24 rounded-full" />
                 <Skeleton className="h-5 w-20 rounded-full" />
@@ -248,9 +257,9 @@ export function NextGoalCard({
             topicList.length > 0 && (
               <div
                 aria-busy={topicsPending || undefined}
-                className={cn('transition-opacity', topicsPending && 'opacity-60')}
+                className={cn(TOPICS_PLACE, 'transition-opacity', topicsPending && 'opacity-60')}
               >
-                <p className="mt-3 text-xs text-muted-foreground">{t('topics')}</p>
+                <p className="text-xs text-muted-foreground">{t('topics')}</p>
                 <ul data-slot="goal-topics" className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
                   {topicList.map((topic) => (
                     <li
@@ -296,7 +305,7 @@ export function NextGoalCard({
 export function NextGoalSkeleton() {
   return (
     <div data-slot="next-goal-loading" aria-busy="true" className="space-y-3">
-      <Skeleton className="h-72 rounded-xl border lg:h-[156px]" />
+      <Skeleton className="h-72 rounded-xl border lg:h-[186px]" />
       <Skeleton className="h-[106px] rounded-xl border bg-card" />
     </div>
   );

@@ -163,7 +163,13 @@ export function SummaryLine({
       <section
         aria-label={t('label')}
         data-slot="since-line"
-        className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 text-[13.5px]', className)}
+        className={cn(
+          'flex flex-wrap items-center gap-x-4 gap-y-2 text-[13.5px]',
+          // Room for two rows of facts: a range whose line is shorter or
+          // longer doesn't move the page under it.
+          !input.stale && !firstDays && 'lg:min-h-[79px]',
+          className,
+        )}
       >
         <div data-slot="since-text" className="min-w-0 flex-1 basis-72">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
