@@ -146,6 +146,7 @@ export function MentionsOverviewTab({
                 brandId={brandId}
                 brand={brand}
                 query={query}
+                filters={filters}
                 overview={overview}
                 onSeeAll={onSeeTone}
               />
