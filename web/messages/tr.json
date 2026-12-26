@@ -854,7 +854,6 @@
       "competitorDomainLabel": "Rakip web sitesi",
       "removeCompetitor": "{name} kaldır",
       "stateHelp": "AI yanıtlarını bu eyalete göre yerelleştirir. Ülke genelindeki sonuçlar için boş bırakın.",
-      "languageHelp": "Prompt'larınızın sorulduğu dil. Müşterilerinizin AI ile kullandığı dili seçin.",
       "settingUp": "Ayarlanıyor...",
       "generatingPrompts": "Prompt'lar oluşturuluyor...",
       "savingPrompts": "Prompt'lar kaydediliyor...",
@@ -28791,11 +28790,12 @@
       },
       "step2": {
         "nationwide": "Ülke genelinde (eyalet yok)",
-        "region": "Bölge",
+        "region": "Hedef Ülke",
+        "regionTip": "Müşterilerinizin bulunduğu ülke: yapay zekâya oradan soruyormuş gibi sorarız.",
         "state": "Eyalet (isteğe bağlı)",
         "stateHint": "AI yanıtlarını bu eyalete göre yerelleştirir. Ülke genelindeki sonuçlar için boş bırakın.",
-        "languageHint": "Prompt'larınızın sorulduğu dil. Müşterilerinizin AI ile kullandığı dili seçin.",
-        "language": "Dil",
+        "language": "Hedef Dil",
+        "languageTip": "Müşterilerinizin yapay zekâya soru sorduğu dil; Ansvisor ekranlarınızın dili değil.",
         "settingUp": "Ayarlanıyor..."
       },
       "errors": {

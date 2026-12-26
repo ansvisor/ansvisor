@@ -854,7 +854,6 @@
       "competitorDomainLabel": "Website van concurrent",
       "removeCompetitor": "{name} verwijderen",
       "stateHelp": "Lokaliseert AI-antwoorden naar deze staat. Laat leeg voor landelijke resultaten.",
-      "languageHelp": "De taal waarin je prompts worden gesteld. Kies de taal die je klanten met AI gebruiken.",
       "settingUp": "Instellen...",
       "generatingPrompts": "Prompts genereren...",
       "savingPrompts": "Prompts opslaan...",
@@ -28799,11 +28798,12 @@
       },
       "step2": {
         "nationwide": "Landelijk (geen staat)",
-        "region": "Regio",
+        "region": "Doelland",
+        "regionTip": "Het land waar uw klanten zijn: we stellen AI de vragen alsof ze daarvandaan komen.",
         "state": "Staat/provincie (optioneel)",
         "stateHint": "Stem AI-antwoorden af op deze regio. Laat leeg voor landelijke resultaten.",
-        "languageHint": "De taal waarin je prompts worden gesteld. Kies de taal die je klanten met AI gebruiken.",
-        "language": "Taal",
+        "language": "Doeltaal",
+        "languageTip": "De taal waarin uw klanten vragen aan AI stellen, niet de taal van uw Ansvisor-schermen.",
         "settingUp": "Instellen..."
       },
       "errors": {

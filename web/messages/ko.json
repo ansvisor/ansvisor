@@ -854,7 +854,6 @@
       "competitorDomainLabel": "경쟁사 웹사이트",
       "removeCompetitor": "{name} 삭제",
       "stateHelp": "AI 답변을 이 주(지역)로 한정합니다. 전국 단위 결과를 원하시면 비워 두세요.",
-      "languageHelp": "프롬프트를 질문하는 언어입니다. 고객이 AI에서 사용하는 언어를 선택하세요.",
       "settingUp": "설정 중...",
       "generatingPrompts": "Prompt 생성 중...",
       "savingPrompts": "Prompt 저장 중...",
@@ -28774,11 +28773,12 @@
       },
       "step2": {
         "nationwide": "전국(주 선택 안 함)",
-        "region": "지역",
+        "region": "대상 국가",
+        "regionTip": "고객이 있는 국가입니다. 그곳에서 묻는 것처럼 AI에 질문합니다.",
         "state": "주/도(선택 사항)",
         "stateHint": "AI 답변을 이 주/도로 지역화합니다. 전국 단위 결과를 보려면 비워 두세요.",
-        "languageHint": "프롬프트를 질문하는 언어입니다. 고객이 AI에서 사용하는 언어를 선택하세요.",
-        "language": "언어",
+        "language": "대상 언어",
+        "languageTip": "고객이 AI에 질문할 때 쓰는 언어이며, Ansvisor 화면의 언어가 아닙니다.",
         "settingUp": "설정 중..."
       },
       "errors": {
