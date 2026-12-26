@@ -1,5 +1,6 @@
 import { act } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
@@ -172,6 +173,35 @@ afterEach(() => {
 });
 
 describe('Sidebar', () => {
+  // The page moved 176 pixels aside on every load for a person who keeps the
+  // menu open: the server drew the icon rail, and the browser opened it.
+  it.each([
+    [false, 'w-60'],
+    [true, 'w-16'],
+  ])('arrives at the width it keeps (collapsed: %s)', async (collapsed, width) => {
+    const page = (
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <Sidebar initialCollapsed={collapsed} />
+      </NextIntlClientProvider>
+    );
+    useSidebarStore.setState({ isCollapsed: collapsed });
+    const host = document.createElement('div');
+    host.innerHTML = renderToString(page);
+    const place = () => host.querySelector('div[aria-hidden].shrink-0')!;
+    expect(place().className).toContain(width);
+    const drawn = place();
+    let hydrated: Root;
+    await act(async () => {
+      hydrated = hydrateRoot(host, page);
+    });
+    // The same element, never redrawn at another width.
+    expect(place()).toBe(drawn);
+    expect(place().className).toContain(width);
+    // Told to the server for the next page.
+    expect(document.cookie).toContain(`ansvisor_sidebar=${collapsed ? 'closed' : 'open'}`);
+    act(() => hydrated.unmount());
+  });
+
   it('marks an item with pages new, as a plain item (#1603)', async () => {
     await act(async () => {
       root.render(
