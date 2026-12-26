@@ -31,6 +31,17 @@ vi.mock('@/lib/visibility-reads', () => ({
   getBrandFilterOptions: actions.getBrandFilterOptions,
   getInsightsOpportunities: actions.getInsightsOpportunities,
   getTopics: actions.getTopics,
+  // The cards' "N open actions" (lib/insights-kpi-actions.ts): none here.
+  getOpenActionCountsByKpi: async () => ({}),
+  readUserBrandState: (...args: unknown[]) => userState.readUserBrandState(...args),
+  // The cards' other reads, each with tests of its own: they answer nothing here.
+  getBrandChanges: async () => ({ ok: false }),
+  getRivalSignals: async () => ({ ok: false }),
+  getThisMonthWork: async () => ({ ok: false }),
+  getBusinessHubCard: vi.fn(),
+  getInsightsAnswers: vi.fn(),
+  getInsightsBreakdown: vi.fn(),
+  getLocationQuota: vi.fn(async () => null),
   // Data health's own read: nothing tracked, so its card shows its empty state.
   getDataHealth: async () => ({
     rows: [],
@@ -53,10 +64,6 @@ vi.mock('@/lib/actions/answer-exports', () => ({
   cancelAnswerExport: vi.fn(),
   retryAnswerExport: vi.fn(),
   answerExportDownloadUrl: vi.fn(),
-}));
-// The cards' "N open actions" (lib/insights-kpi-actions.ts): none here.
-vi.mock('@/lib/actions/open-actions-by-kpi', () => ({
-  getOpenActionCountsByKpi: vi.fn(async () => ({})),
 }));
 vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => null }));
 // Whether the brand's figures are old (lib/brand-freshness): current unless a test says so.
@@ -117,7 +124,6 @@ const userState = vi.hoisted(() => ({
   showCard: vi.fn(),
 }));
 vi.mock('@/lib/actions/user-brand-state', () => ({
-  readUserBrandState: userState.readUserBrandState,
   hideCard: userState.hideCard,
   showCard: userState.showCard,
 }));

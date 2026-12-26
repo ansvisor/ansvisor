@@ -19,7 +19,7 @@ import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { numberFormat, type NumberFormat } from '@/lib/number-format';
 import { LOW_SAMPLE_ANSWERS } from '@/lib/insights-summary';
-import { getInsightsBreakdown } from '@/lib/actions/tracking';
+import { getInsightsBreakdown } from '@/lib/visibility-reads';
 import {
   pickDriver,
   type BreakdownFilters,

@@ -10,7 +10,8 @@ import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { useUserRole } from '@/hooks/use-user-role';
 import { ENGINE_NAMES } from '@/config/platform-labels';
 import { cn } from '@/lib/utils';
-import { getBrandChanges, type BrandChangesResult } from '@/lib/actions/change-alerts';
+import type { BrandChangesResult } from '@/lib/actions/change-alerts';
+import { getBrandChanges } from '@/lib/visibility-reads';
 import {
   PERCENT_METRICS,
   balanceChangeAlerts,

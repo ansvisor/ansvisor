@@ -22,6 +22,14 @@ import {
   getCompetitorTimeline,
   getMergedCompetitors,
 } from '@/lib/actions/competitor';
+import { getInsightsAnswers } from '@/lib/actions/insights-answers';
+import { getBrandChanges } from '@/lib/actions/change-alerts';
+import { getRivalSignals } from '@/lib/actions/rival-alerts';
+import { getThisMonthWork } from '@/lib/actions/insights-this-month';
+import { getOpenActionCountsByKpi } from '@/lib/actions/open-actions-by-kpi';
+import { getBusinessHubCard } from '@/lib/actions/business-hub';
+import { getLocationQuota } from '@/lib/actions/prompt';
+import { readUserBrandState } from '@/lib/actions/user-brand-state';
 import { getDataHealth, getRepeatGaps } from '@/lib/actions/data-health';
 import { getFirstTimes } from '@/lib/actions/first-times';
 import { getLostAnswers, getLostPrompts } from '@/lib/actions/lost-prompts';
@@ -50,6 +58,7 @@ import {
   getCompetitorSentiment,
   getHeadToHeadComparison,
   getHeadToHeadRuns,
+  getInsightsBreakdown,
   getInsightsData,
   getInsightsOpportunities,
   getInsightsSections,
@@ -87,6 +96,15 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   repeatGaps: getRepeatGaps,
   chosenFirst: getChosenFirst,
   firstTimes: getFirstTimes,
+  insightsAnswers: getInsightsAnswers,
+  insightsBreakdown: getInsightsBreakdown,
+  insightsBrandChanges: getBrandChanges,
+  insightsRivalSignals: getRivalSignals,
+  insightsThisMonth: getThisMonthWork,
+  insightsOpenActions: getOpenActionCountsByKpi,
+  insightsBusinessHub: getBusinessHubCard,
+  insightsLocationQuota: getLocationQuota,
+  insightsUserState: readUserBrandState,
   filterOptions: getBrandFilterOptions,
   trackingWindow: getTrackingWindow,
   prompts: getBrandPrompts,

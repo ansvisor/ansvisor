@@ -21,6 +21,7 @@ const actions = vi.hoisted(() => ({
   deleteBusinessHubSnapshot: vi.fn(),
 }));
 vi.mock('@/lib/actions/business-hub', () => actions);
+vi.mock('@/lib/visibility-reads', () => ({ getBusinessHubCard: actions.getBusinessHubCard }));
 const role = vi.hoisted(() => ({ canManage: false }));
 vi.mock('@/hooks/use-user-role', () => ({
   useUserRole: () => ({ role: role.canManage ? 'manager' : 'analyst', ...role }),

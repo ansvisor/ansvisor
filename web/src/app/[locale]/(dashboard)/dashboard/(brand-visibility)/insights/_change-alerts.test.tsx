@@ -3,7 +3,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
-import { getBrandChanges, type BrandChangesResult } from '@/lib/actions/change-alerts';
+import type { BrandChangesResult } from '@/lib/actions/change-alerts';
+import { getBrandChanges } from '@/lib/visibility-reads';
 import type { ChangeAlert } from '@/lib/change-alerts';
 import type { PlatformTableRow } from '@/lib/insights-summary';
 import { ChangeAlerts } from './_change-alerts';
@@ -17,7 +18,7 @@ import { ChangeAlerts } from './_change-alerts';
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, ...props }: React.ComponentProps<'a'>) => <a {...props}>{children}</a>,
 }));
-vi.mock('@/lib/actions/change-alerts', () => ({ getBrandChanges: vi.fn() }));
+vi.mock('@/lib/visibility-reads', () => ({ getBrandChanges: vi.fn() }));
 const role = vi.hoisted(() => ({ canManage: true }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
 // Chat beside the page: null where the side panel isn't.

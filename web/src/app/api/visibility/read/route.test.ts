@@ -28,6 +28,7 @@ const reads = vi.hoisted(() => ({
   getTopics: vi.fn(),
   getHeadToHeadRuns: vi.fn(),
   getMergedCompetitors: vi.fn(),
+  getBrandChanges: vi.fn(),
 }));
 vi.mock('@/lib/actions/tracking', () => ({
   getBrandFilterOptions: vi.fn(),
@@ -36,6 +37,7 @@ vi.mock('@/lib/actions/tracking', () => ({
   getCompetitorSentiment: vi.fn(),
   getHeadToHeadComparison: vi.fn(),
   getHeadToHeadRuns: reads.getHeadToHeadRuns,
+  getInsightsBreakdown: vi.fn(),
   getInsightsData: reads.getInsightsData,
   getInsightsOpportunities: vi.fn(),
   getInsightsSections: reads.getInsightsSections,
@@ -69,6 +71,14 @@ vi.mock('@/lib/actions/competitor', () => ({
   getCompetitorTimeline: vi.fn(),
   getMergedCompetitors: reads.getMergedCompetitors,
 }));
+vi.mock('@/lib/actions/insights-answers', () => ({ getInsightsAnswers: vi.fn() }));
+vi.mock('@/lib/actions/change-alerts', () => ({ getBrandChanges: reads.getBrandChanges }));
+vi.mock('@/lib/actions/rival-alerts', () => ({ getRivalSignals: vi.fn() }));
+vi.mock('@/lib/actions/insights-this-month', () => ({ getThisMonthWork: vi.fn() }));
+vi.mock('@/lib/actions/open-actions-by-kpi', () => ({ getOpenActionCountsByKpi: vi.fn() }));
+vi.mock('@/lib/actions/business-hub', () => ({ getBusinessHubCard: vi.fn() }));
+vi.mock('@/lib/actions/prompt', () => ({ getLocationQuota: vi.fn() }));
+vi.mock('@/lib/actions/user-brand-state', () => ({ readUserBrandState: vi.fn() }));
 vi.mock('@/lib/actions/chosen-first', () => ({ getChosenFirst: vi.fn() }));
 vi.mock('@/lib/actions/data-health', () => ({ getDataHealth: vi.fn(), getRepeatGaps: vi.fn() }));
 const shopping = vi.hoisted(() => ({
@@ -142,6 +152,13 @@ describe('POST /api/visibility/read', () => {
     expect((await post({ read: 'headToHeadRuns', args })).status).toBe(200);
     expect(reads.getHeadToHeadRuns).toHaveBeenCalledWith(...args);
     expect((await post({ read: 'headToHeadRuns', args: [...args, 'more'] })).status).toBe(400);
+  });
+
+  it("runs the reads of the Overview's cards", async () => {
+    reads.getBrandChanges.mockResolvedValue({ ok: true, changes: [] });
+    const res = await post({ read: 'insightsBrandChanges', args: [BRAND] });
+    expect(await res.json()).toEqual({ data: { ok: true, changes: [] } });
+    expect(reads.getBrandChanges).toHaveBeenCalledWith(BRAND);
   });
 
   it("reads only the Overview's failed sections again, signed in", async () => {

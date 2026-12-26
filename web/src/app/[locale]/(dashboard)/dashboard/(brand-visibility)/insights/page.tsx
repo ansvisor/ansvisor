@@ -37,12 +37,12 @@ import {
   type BreakdownMetric,
   type CoverageKpi,
 } from '@/lib/actions/tracking';
-import { getOpenActionCountsByKpi } from '@/lib/actions/open-actions-by-kpi';
 import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
 import {
   getBrandFilterOptions,
   getInsightsData,
   getInsightsSections,
+  getOpenActionCountsByKpi,
   getTopics,
 } from '@/lib/visibility-reads';
 import { autoRetryDelay, mergeInsightsSections } from '@/lib/insights-sections';

@@ -12,9 +12,12 @@ import { useValueCardsEarly } from './_value-cards';
   }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-vi.mock('@/lib/actions/insights-this-month', () => ({ getThisMonthWork: vi.fn() }));
-vi.mock('@/lib/actions/user-brand-state', () => ({
+vi.mock('@/lib/visibility-reads', () => ({
+  getThisMonthWork: vi.fn(),
+  getInsightsSections: vi.fn(),
   readUserBrandState: vi.fn(),
+}));
+vi.mock('@/lib/actions/user-brand-state', () => ({
   hideCard: vi.fn(),
   showCard: vi.fn(),
 }));
