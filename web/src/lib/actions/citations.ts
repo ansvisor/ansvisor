@@ -706,6 +706,18 @@ export async function getCitationGaps(
     answers_feeding: number;
     strength: number;
   }
+  /** citation_gaps_daily_json (00723): both lists, strongest first. */
+  interface GapsJson {
+    total_answers: number;
+    our_answer_count: number;
+    gaps: {
+      domain: string;
+      competitor_answers: number;
+      strength: number;
+      competitor_names: string[];
+    }[];
+    sources: (CompSourceRow & { appears_in_ours: boolean })[];
+  }
 
   // Daily rollups (00203) unless the filters need the raw rows, as on the
   // other tabs (see rollupWindow). The raw path resolves a topic to its
@@ -718,6 +730,56 @@ export async function getCitationGaps(
         ...overviewArgs(brandId, filters, await resolveTopicPromptIds(supabase, filters)),
         ...domainArgs,
       };
+  const lowVisibilityOf = (ours: number, total: number) =>
+    total > 0 && ours / total < GAP_LOW_VISIBILITY_RATIO;
+  const competitorsWith = (byCompetitor: Record<string, CompetitorSourceDomain[]>) =>
+    competitorList
+      .filter((c) => byCompetitor[c.id]?.length)
+      .map((c) => ({ id: c.id, name: competitorNameById.get(c.id) ?? c.name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+  // Both lists in one read (00723), ranked and cut in the database. The row
+  // functions below send every site, which PostgREST cuts at 1000: they stay
+  // for a single prompt, and until 00723 is applied.
+  if (daily) {
+    const { data, error } = await supabase.rpc('citation_gaps_daily_json', {
+      ...daily,
+      p_min_answers: GAP_MIN_COMPETITOR_ANSWERS,
+      p_limit: GAP_MAX_ROWS,
+      p_names: GAP_MAX_COMPETITOR_CHIPS,
+    });
+    if (error && error.code !== 'PGRST202') throw new Error(error.message);
+    if (!error) {
+      const read = data as GapsJson | null;
+      const byCompetitor: Record<string, CompetitorSourceDomain[]> = {};
+      for (const row of read?.sources ?? []) {
+        (byCompetitor[row.competitor_id] ??= []).push({
+          domain: row.domain,
+          category: classifyDomain(row.domain, classifyCtx),
+          answersFeeding: Number(row.answers_feeding),
+          alsoCitesUs: row.appears_in_ours,
+          strength: Number(row.strength),
+        });
+      }
+      const totalAnswers = Number(read?.total_answers ?? 0);
+      const ourAnswerCount = Number(read?.our_answer_count ?? 0);
+      return {
+        gapDomains: (read?.gaps ?? []).map((row) => ({
+          domain: row.domain,
+          category: classifyDomain(row.domain, classifyCtx),
+          competitorAnswers: Number(row.competitor_answers),
+          competitors: row.competitor_names,
+          strength: Number(row.strength),
+        })),
+        byCompetitor,
+        competitors: competitorsWith(byCompetitor),
+        ourAnswerCount,
+        totalAnswers,
+        lowVisibility: lowVisibilityOf(ourAnswerCount, totalAnswers),
+      };
+    }
+  }
+
   const [gapRes, compRes] = await Promise.all([
     daily
       ? supabase.rpc('citation_gap_domains_daily', daily)
@@ -782,15 +844,14 @@ export async function getCitationGaps(
       .slice(0, GAP_MAX_ROWS);
   }
 
-  const competitors: CitationGapCompetitor[] = competitorList
-    .filter((c) => byCompetitor[c.id]?.length)
-    .map((c) => ({ id: c.id, name: competitorNameById.get(c.id) ?? c.name }))
-    .sort((a, b) => a.name.localeCompare(b.name));
-
-  const lowVisibility =
-    totalAnswers > 0 && ourAnswerCount / totalAnswers < GAP_LOW_VISIBILITY_RATIO;
-
-  return { gapDomains, byCompetitor, competitors, ourAnswerCount, totalAnswers, lowVisibility };
+  return {
+    gapDomains,
+    byCompetitor,
+    competitors: competitorsWith(byCompetitor),
+    ourAnswerCount,
+    totalAnswers,
+    lowVisibility: lowVisibilityOf(ourAnswerCount, totalAnswers),
+  };
 }
 
 // ─── Outreach list (growth plan items 13–14) ─────────────────────────────────
