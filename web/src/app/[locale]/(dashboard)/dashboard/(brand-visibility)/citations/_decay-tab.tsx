@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ExternalLink, Loader2, TrendingDown } from 'lucide-react';
+import { ExternalLink, TrendingDown } from 'lucide-react';
 import type {
   CitationDecay,
   CitationDecayOwner,
@@ -25,6 +25,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatMonthDay, formatNumber } from '@/lib/format';
+import { RowsLoading } from '@/components/ui/rows-loading';
 import { cn } from '@/lib/utils';
 
 export type DecayOwnerFilter = 'all' | 'you' | 'competitor';
@@ -156,6 +157,7 @@ export function DecayTab({
 }) {
   const t = useTranslations('citations.decay');
   const tPage = useTranslations('citations.page');
+  const tLoading = useTranslations('brandVisibility');
   const { cache } = useBrandVisibilityShell();
   const key = readKey('citationDecay', brandId, picked(filters));
 
@@ -205,11 +207,7 @@ export function DecayTab({
     );
   }
   if (!decay) {
-    return (
-      <div className="flex items-center justify-center py-16" role="status">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden />
-      </div>
-    );
+    return <RowsLoading label={tLoading('loading')} toolbar />;
   }
 
   const ownerButton = (value: DecayOwnerFilter, label: string) => (
