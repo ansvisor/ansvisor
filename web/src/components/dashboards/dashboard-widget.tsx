@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useMemo, useState } from 'react';
+import { memo, useDeferredValue, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   ArrowLeft,
@@ -59,6 +59,13 @@ export interface WidgetEditing {
   onChange: (next: DashboardWidget) => void;
 }
 
+/** What a widget last showed: the read, and the filters it was read for. */
+interface WidgetFigures {
+  brandId: string;
+  read: ReadState;
+  filters: DashboardFilters;
+}
+
 /** Widths offered, as a share of the row. */
 const SIZES: { w: DashboardWidget['w']; key: 'third' | 'half' | 'twoThirds' | 'full' }[] = [
   { w: 4, key: 'third' },
@@ -100,12 +107,30 @@ export function DashboardWidgetView({
   const t = useTranslations('dashboards');
   const own = hasOwnFilters(widget);
   const f = useMemo(() => widgetFilters(widget, bar), [widget, bar]);
+  // A new range's figures are on their way: the last ones stay, dimmed, with
+  // the range they were read for. A placeholder in their place is another
+  // height, and every widget under it jumped.
+  const waiting = !read || read.status === 'loading';
+  const [last, setLast] = useState<WidgetFigures | null>(null);
+  const kept = last?.brandId === brandId ? last : null;
+  // Adjust-state-during-render: remembered as they are shown.
+  if (read?.status === 'ok' && (kept?.read !== read || kept.filters !== f)) {
+    setLast({ brandId, read, filters: f });
+  }
+  const held = waiting && kept !== null;
+  const heldRead = held ? kept.read : read;
+  const heldFilters = held ? kept.filters : f;
+  // Every widget on the bar's range gets its figures in one answer: the cards
+  // are drawn a piece at a time, so the page still scrolls and clicks meanwhile.
+  const shownRead = useDeferredValue(heldRead);
+  const shownFilters = useDeferredValue(heldFilters);
+  const pending = held || (shownRead !== heldRead && shownRead?.status === 'ok');
   const name = widget.settings.title || t(`widgets.${widget.type}`);
   const caption = [
     widget.settings.title,
     own ? t(`ranges.${f.range ?? DEFAULT_DASHBOARD_RANGE}`) : null,
   ].filter(Boolean);
-  const data = read?.status === 'ok' ? read.data : null;
+  const data = shownRead?.status === 'ok' ? shownRead.data : null;
   const csv = widget.type !== 'note' && data !== null && (!shared || shared.allowCsv);
 
   const download = () => {
@@ -203,6 +228,8 @@ export function DashboardWidgetView({
               <button
                 type="button"
                 className={ICON_BUTTON}
+                // Not the last range's figures under the new range's name.
+                disabled={pending}
                 aria-label={t('csv.download', { widget: name })}
                 title={t('csv.download', { widget: name })}
                 onClick={download}
@@ -214,12 +241,19 @@ export function DashboardWidgetView({
           )}
         </div>
       )}
-      <div className="flex min-w-0 flex-1 flex-col [&>*]:flex-1">
+      <div
+        data-slot="widget-body"
+        aria-busy={pending || undefined}
+        className={cn(
+          'flex min-w-0 flex-1 flex-col [&>*]:flex-1',
+          pending && 'pointer-events-none opacity-60',
+        )}
+      >
         <WidgetBody
           brandId={brandId}
           widget={widget}
-          filters={f}
-          read={read}
+          filters={shownFilters}
+          read={shownRead}
           onRetry={onRetry}
           onChange={editing?.onChange}
           shared={Boolean(shared)}
