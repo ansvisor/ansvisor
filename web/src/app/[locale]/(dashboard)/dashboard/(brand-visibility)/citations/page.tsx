@@ -87,6 +87,7 @@ import {
   sourceClass,
   type ClassTrendDay,
   type SourceClass,
+  type SourceClassShare,
 } from '@/lib/citations/classes';
 import {
   CategoryBadge,
@@ -172,6 +173,7 @@ function KpiCard({
   delta,
   deltaTitle,
   hint,
+  pending = false,
 }: {
   title: string;
   value: string;
@@ -182,9 +184,11 @@ function KpiCard({
   deltaTitle?: string;
   /** The card's breakdown, on hover. */
   hint?: string;
+  /** The last filters' figure, while the new ones' is read. */
+  pending?: boolean;
 }) {
   return (
-    <Card title={hint}>
+    <Card title={hint} aria-busy={pending || undefined} className={cn(pending && 'opacity-60')}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
         <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
           {title}
@@ -766,6 +770,9 @@ export default function CitationsPage() {
     ? pickedCompetitor
     : (gaps?.competitors[0]?.id ?? '');
   const [gapsLoading, setGapsLoading] = useState(false);
+  // The brand and filters the overview and the gaps on screen were read for.
+  const [dataFor, setDataFor] = useState<string | null>(null);
+  const [gapsFor, setGapsFor] = useState<string | null>(null);
   const [gapsFailed, setGapsFailed] = useState(false);
   // Retry on Competitor Gaps or Source classes reads them again.
   const [gapsAttempt, setGapsAttempt] = useState(0);
@@ -923,7 +930,10 @@ export default function CitationsPage() {
     // the range picked, not its dates, which move with the clock.
     const key = readKey('citationsOverview', activeBrandId, pickedOf(overviewFilters));
     const kept = cache.get<CitationsOverview>(key);
-    if (kept) showOverview(kept);
+    if (kept) {
+      showOverview(kept);
+      setDataFor(key);
+    }
     setIsLoading(!kept);
     setLoadFailed(false);
     // A platform from an address can be one model of a family (Chat's link,
@@ -950,6 +960,7 @@ export default function CitationsPage() {
       cache.set(key, overview);
       if (stale()) return;
       showOverview(overview);
+      setDataFor(key);
     } catch (err) {
       // Leaving the page aborts the in-flight request. That rejection is not a
       // failure worth reporting — and the toast is global, so it would surface
@@ -1022,15 +1033,27 @@ export default function CitationsPage() {
   useEffect(() => {
     if (!activeBrandId || !urlRead) return;
     let cancelled = false;
-    setGapsLoading(true);
+    // Read before for these filters (a range picked again): shown at once,
+    // and read again quietly, as the overview is.
+    const key = readKey('citationGaps', activeBrandId, pickedOf(gapFilters));
+    const kept = cache.get<CitationGaps>(key);
+    if (kept) {
+      setGaps(kept);
+      setGapsFor(key);
+    }
+    setGapsLoading(!kept);
     setGapsFailed(false);
     getCitationGaps(activeBrandId, gapFilters)
       .then((res) => {
-        if (!cancelled) setGaps(res);
+        cache.set(key, res);
+        if (cancelled) return;
+        setGaps(res);
+        setGapsFor(key);
       })
       .catch(() => {
         // Said as a failed read, with Retry: not an endless "Checking…".
-        if (!cancelled) setGapsFailed(true);
+        // Gaps kept from before stay.
+        if (!cancelled && !kept) setGapsFailed(true);
       })
       .finally(() => {
         if (!cancelled) setGapsLoading(false);
@@ -1038,7 +1061,7 @@ export default function CitationsPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeBrandId, gapFilters, urlRead, gapsAttempt]);
+  }, [activeBrandId, gapFilters, urlRead, gapsAttempt, cache]);
 
   // The Outreach list (growth plan items 13–14): read once its tab is first
   // opened, then again when the shared scoping filters change (the source
@@ -1221,60 +1244,110 @@ export default function CitationsPage() {
   const totals = data?.totals;
   // Source classes (plan item 05): over every cited domain, whatever the
   // scope, once the gaps their Gap class needs are read for these filters.
+  // Both for the filters picked: one of them alone would class the new
+  // range's sites by the old range's gaps, and read the trend for them.
+  const classesRead =
+    dataFor === readKey('citationsOverview', activeBrandId, pickedOf(overviewFilters)) &&
+    gapsFor === readKey('citationGaps', activeBrandId, pickedOf(gapFilters));
   const shares = useMemo(
-    () => (data && gaps && !gapsLoading ? classShares(data.rows, gapSet) : null),
-    [data, gaps, gapsLoading, gapSet],
+    () => (classesRead && data && gaps ? classShares(data.rows, gapSet) : null),
+    [classesRead, data, gaps, gapSet],
   );
   // Who AI cites over time (00651): the classes' split day by day over the
   // 30 days ending with the range, with the domains classified as above.
   const trendDomains = useMemo(
-    () => (data && gaps && !gapsLoading ? classDomains(data.rows, gapSet) : null),
-    [data, gaps, gapsLoading, gapSet],
+    () => (classesRead && data && gaps ? classDomains(data.rows, gapSet) : null),
+    [classesRead, data, gaps, gapSet],
   );
   const [classTrendRead, setClassTrendRead] = useState<{
     key: string;
     trend: ClassTrendDay[] | null;
   } | null>(null);
   const classTrendKey = trendDomains
-    ? JSON.stringify([activeBrandId, overviewFilters, trendDomains])
+    ? JSON.stringify([activeBrandId, gapFilters, trendDomains])
     : null;
   useEffect(() => {
     if (!activeBrandId || !trendDomains || !classTrendKey) return;
     let cancelled = false;
-    getCitationClassTrend(activeBrandId, overviewFilters, trendDomains)
+    const key = readKey('citationClassTrend', activeBrandId, pickedOf(gapFilters));
+    const kept = cache.get<ClassTrendDay[] | null>(key);
+
+    if (kept !== undefined) setClassTrendRead({ key: classTrendKey, trend: kept });
+    getCitationClassTrend(activeBrandId, gapFilters, trendDomains)
       .then((read) => {
-        if (!cancelled)
-          setClassTrendRead({
-            key: classTrendKey,
-            trend: read ? classTrend(read.days, read.dayTo) : null,
-          });
+        const trend = read ? classTrend(read.days, read.dayTo) : null;
+        cache.set(key, trend);
+        if (!cancelled) setClassTrendRead({ key: classTrendKey, trend });
       })
-      // A trend that can't be read leaves the card as it was.
-      .catch(() => !cancelled && setClassTrendRead({ key: classTrendKey, trend: null }));
+      // A trend that can't be read leaves the card without it.
+      .catch(
+        () =>
+          !cancelled &&
+          kept === undefined &&
+          setClassTrendRead({ key: classTrendKey, trend: null }),
+      );
     return () => {
       cancelled = true;
     };
-  }, [activeBrandId, overviewFilters, trendDomains, classTrendKey]);
-  const classTrendDays = classTrendRead?.key === classTrendKey ? classTrendRead.trend : null;
+  }, [activeBrandId, gapFilters, trendDomains, classTrendKey, cache]);
+  // Undefined while it is read.
+  const classTrendDays =
+    classTrendKey && classTrendRead?.key === classTrendKey ? classTrendRead.trend : undefined;
+  // What Source classes last showed for the brand. New filters' shares wait
+  // for the overview and then the gaps, and their trend for both: meanwhile
+  // the card keeps the last ones, dimmed. Emptied and filled again, it moved
+  // the sources under it up and down twice.
+  const [lastClasses, setLastClasses] = useState<{
+    brandId: string | null;
+    shares: SourceClassShare[];
+    trend: ClassTrendDay[] | null | undefined;
+  } | null>(null);
+  const keptClasses = lastClasses?.brandId === activeBrandId ? lastClasses : null;
+  const shownShares = shares ?? keptClasses?.shares ?? null;
+  const shownTrend = classTrendDays === undefined ? keptClasses?.trend : classTrendDays;
+  const classesPending =
+    shownShares !== shares || (shares !== null && shownTrend !== classTrendDays);
+  // Adjust-state-during-render: remembered as they are shown.
+  if (
+    shares &&
+    (keptClasses === null || keptClasses.shares !== shares || keptClasses.trend !== shownTrend)
+  ) {
+    setLastClasses({ brandId: activeBrandId, shares, trend: shownTrend });
+  }
   // Citation position (#3646): where the brand's site ranks among the
   // answers' sources, over the same filters; the source scope doesn't apply.
   const positionKey = JSON.stringify([activeBrandId, gapFilters]);
   const [positionRead, setPositionRead] = useState<{
     key: string;
+    brandId: string;
     summary: CitationPositionSummary | null;
   } | null>(null);
   useEffect(() => {
     if (!activeBrandId || !urlRead) return;
     let cancelled = false;
+    const key = readKey('citationPosition', activeBrandId, pickedOf(gapFilters));
+    const kept = cache.get<CitationPositionSummary>(key);
+
+    if (kept) setPositionRead({ key: positionKey, brandId: activeBrandId, summary: kept });
     getCitationPositionSummary(activeBrandId, gapFilters)
-      .then((summary) => !cancelled && setPositionRead({ key: positionKey, summary }))
+      .then((summary) => {
+        cache.set(key, summary);
+        if (!cancelled) setPositionRead({ key: positionKey, brandId: activeBrandId, summary });
+      })
       // A position that can't be read shows —, never fails the page.
-      .catch(() => !cancelled && setPositionRead({ key: positionKey, summary: null }));
+      .catch(
+        () =>
+          !cancelled &&
+          !kept &&
+          setPositionRead({ key: positionKey, brandId: activeBrandId, summary: null }),
+      );
     return () => {
       cancelled = true;
     };
-  }, [activeBrandId, urlRead, gapFilters, positionKey]);
-  const citationPosition = positionRead?.key === positionKey ? positionRead.summary : null;
+  }, [activeBrandId, urlRead, gapFilters, positionKey, cache]);
+  // The last filters' position stays, dimmed, while the new ones' is read.
+  const citationPosition = positionRead?.brandId === activeBrandId ? positionRead.summary : null;
+  const positionPending = citationPosition !== null && positionRead?.key !== positionKey;
   // The forums and review sites of the markets answered from, or the brand's own.
   const markets = useMemo(
     () =>
@@ -1341,6 +1414,7 @@ export default function CitationsPage() {
             ? t('kpiCitationPositionSub', { count: citationPosition.answers })
             : t('kpiCitationPositionNone'),
         icon: ListOrdered,
+        pending: positionPending,
         delta: citationPosition?.delta ?? null,
         deltaTitle:
           citationPosition?.previous !== null && citationPosition?.previous !== undefined
@@ -1358,7 +1432,7 @@ export default function CitationsPage() {
           .join('\n'),
       },
     ],
-    [totals, domainsInScope, citationPosition, t],
+    [totals, domainsInScope, citationPosition, positionPending, t],
   );
 
   // The rows and columns both exports carry: CSV and Google Sheets.
@@ -1967,12 +2041,13 @@ export default function CitationsPage() {
 
               {totals && totals.citations > 0 && (
                 <SourceClassesCard
-                  shares={shares}
+                  shares={shownShares}
+                  pending={!isRefetching && classesPending}
                   failed={gapsFailed}
                   onRetry={() => setGapsAttempt((n) => n + 1)}
                   selected={classFilter}
                   onSelect={pickClass}
-                  trend={classTrendDays}
+                  trend={shownTrend}
                 />
               )}
 
