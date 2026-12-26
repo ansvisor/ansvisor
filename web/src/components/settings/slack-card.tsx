@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { AlertTriangle, Hash, Loader2, Lock, Slack, Unplug } from 'lucide-react';
@@ -35,6 +35,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SettingsSwitch } from '@/components/chat-access/settings-switch';
+import { useFinishSignIn } from '@/hooks/use-finish-sign-in';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useDemoBrand } from '@/components/providers/demo-brand-provider';
@@ -58,10 +59,6 @@ import {
 import { useBrandStore } from '@/stores/use-brand-store';
 import { SampleDataBadge } from './sample-data-badge';
 import { useReportIntegration } from './integration-status';
-
-/** How long Slack's install waits for Composio to report the account active. */
-const CONNECT_DEADLINE_MS = 120_000;
-const CONNECT_POLL_MS = 3000;
 
 const WARN_BADGE =
   'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400' as const;
@@ -115,8 +112,22 @@ export function SlackCard() {
   } | null>(null);
   const [reads, setReads] = useState(0);
   const reload = useCallback(() => setReads((n) => n + 1), []);
-  const [busy, setBusy] = useState<'connect' | 'use' | 'test' | 'disconnect' | null>(null);
-  const pollGen = useRef(0);
+  const [action, setAction] = useState<'connect' | 'use' | 'test' | 'disconnect' | null>(null);
+  // Slack's install in its window, and one left unfinished: the brand uses the
+  // workspace only once the server is asked to activate it.
+  const signIn = useFinishSignIn({
+    storageKey: activeBrandId && !demo ? `aeo:slack-sign-in:${activeBrandId}` : null,
+    check: async (accountId) => {
+      const done = await activateSlack(activeBrandId ?? '', accountId);
+      if (done.ok) return done.status;
+      return done.code === 'unknown_account' ? 'gone' : 'pending';
+    },
+    onConnected: () => {
+      toast.success(t('toast.connected'));
+      reload();
+    },
+  });
+  const busy = action ?? (signIn.waiting ? 'connect' : null);
 
   useEffect(() => {
     if (!activeBrandId || demo) return;
@@ -133,14 +144,6 @@ export function SlackCard() {
       live = false;
     };
   }, [activeBrandId, reads, demo]);
-
-  // A popup's poll stops when the card goes.
-  useEffect(() => {
-    const gens = pollGen;
-    return () => {
-      gens.current++;
-    };
-  }, []);
 
   const current = read?.brandId === activeBrandId ? read : null;
   const card = current?.card ?? null;
@@ -160,8 +163,7 @@ export function SlackCard() {
       return;
     }
     const brandId = activeBrandId;
-    setBusy('connect');
-    const gen = ++pollGen.current;
+    setAction('connect');
     try {
       const started = await startSlackConnect(
         brandId,
@@ -171,35 +173,28 @@ export function SlackCard() {
         refused(started.code);
         return;
       }
+      signIn.remember(started.accountId);
       const popup = window.open(started.redirectUrl, 'slack-install', 'width=600,height=760');
       if (!popup) {
+        // The window was blocked: Slack in this tab, finished when the card opens again.
         window.location.href = started.redirectUrl;
         return;
       }
-      const deadline = Date.now() + CONNECT_DEADLINE_MS;
-      while (Date.now() < deadline && pollGen.current === gen) {
-        await new Promise((r) => setTimeout(r, CONNECT_POLL_MS));
-        if (pollGen.current !== gen) return;
-        const done = await activateSlack(brandId, started.accountId);
-        if (done.ok && done.status === 'connected') {
-          popup.close();
-          toast.success(t('toast.connected'));
-          reload();
-          return;
-        }
-        if (popup.closed) break;
-      }
-      if (pollGen.current === gen) toast.error(t('toast.connectUnfinished'));
+      // The button is the sign-in's from here.
+      setAction(null);
+      const outcome = await signIn.watch(started.accountId, popup);
+      if (outcome === 'unfinished') toast.error(t('toast.connectUnfinished'));
     } finally {
-      if (pollGen.current === gen) setBusy(null);
+      setAction((now) => (now === 'connect' ? null : now));
     }
   }
 
   async function pickWorkspace(accountId: string) {
     if (!activeBrandId) return;
-    setBusy('use');
+    setAction('use');
+    signIn.forget();
     const result = await chooseSlackWorkspace(activeBrandId, accountId);
-    setBusy(null);
+    setAction(null);
     if (!result.ok) {
       refused(result.code);
       return;
@@ -210,9 +205,9 @@ export function SlackCard() {
 
   async function sendTest() {
     if (!activeBrandId) return;
-    setBusy('test');
+    setAction('test');
     const result = await sendSlackTest(activeBrandId);
-    setBusy(null);
+    setAction(null);
     if (!result.ok) {
       refused(result.code);
       // The card's state changed with it: a refused workspace, a channel that is gone.
@@ -224,9 +219,10 @@ export function SlackCard() {
 
   async function disconnect() {
     if (!activeBrandId) return;
-    setBusy('disconnect');
+    setAction('disconnect');
+    signIn.forget();
     const result = await disconnectSlack(activeBrandId);
-    setBusy(null);
+    setAction(null);
     if (!result.ok) {
       refused(result.code);
       return;

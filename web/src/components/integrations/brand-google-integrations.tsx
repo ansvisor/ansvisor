@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BarChart3, Loader2, Plus, Search, Unplug } from 'lucide-react';
 import { toast } from 'sonner';
@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useFinishSignIn } from '@/hooks/use-finish-sign-in';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -39,10 +40,6 @@ const LABELS: Record<BrandGoogleProvider, string> = {
   'google-search-console': 'Google Search Console',
   'google-analytics': 'Google Analytics',
 };
-
-/** How long a brand's own login waits for Composio to report it active. */
-const CONNECT_DEADLINE_MS = 120_000;
-const CONNECT_POLL_MS = 3000;
 
 /**
  * Brand settings › Integrations (BRAND-ACCESS §3.3, PR 15): the brand's own
@@ -114,18 +111,25 @@ function GoogleCard({
   const tActions = useTranslations('readOnly.actions');
   const serverError = useServerErrorText();
   const { brands } = useBrandStore();
-  const [busy, setBusy] = useState<'use' | 'connect' | 'disconnect' | null>(null);
-  const pollGen = useRef(0);
+  const [action, setAction] = useState<'use' | 'connect' | 'disconnect' | null>(null);
   const label = LABELS[product.provider];
+  // Google's sign-in in its window, and one left unfinished: the brand uses
+  // the login only once the server is asked to activate it.
+  const signIn = useFinishSignIn({
+    storageKey: canManage && !brand.isDemo ? `aeo:${product.provider}-sign-in:${brand.id}` : null,
+    check: async (accountId) => {
+      const done = await activateBrandSignIn(product.provider, brand.id, accountId);
+      if (done.ok) return done.value;
+      return done.code === 'unknown_account' ? 'gone' : 'pending';
+    },
+    onConnected: () => {
+      toast.success(t('connected', { label }));
+      onChanged();
+    },
+  });
+  const busy = action ?? (signIn.waiting ? 'connect' : null);
   const current = product.current;
   const writable = canManage && !brand.isDemo && product.configured;
-
-  useEffect(() => {
-    const gens = pollGen;
-    return () => {
-      gens.current++;
-    };
-  }, []);
 
   const brandNames = (ids: string[]) =>
     ids
@@ -146,9 +150,10 @@ function GoogleCard({
   );
 
   async function use(accountId: string) {
-    setBusy('use');
+    setAction('use');
+    signIn.forget();
     const result = await chooseBrandSignIn(product.provider, brand.id, accountId);
-    setBusy(null);
+    setAction(null);
     if (!result.ok) {
       if (result.reason === 'subscription') openUpgrade();
       else toast.error(serverError(result, result.error ?? t('failed')));
@@ -159,8 +164,7 @@ function GoogleCard({
   }
 
   async function connect() {
-    setBusy('connect');
-    const gen = ++pollGen.current;
+    setAction('connect');
     try {
       const started = await startBrandConnect(
         product.provider,
@@ -172,38 +176,31 @@ function GoogleCard({
         else toast.error(serverError(started, started.error ?? t('failed')));
         return;
       }
+      signIn.remember(started.value.accountId);
       const popup = window.open(
         started.value.redirectUrl,
         `${product.provider}-brand-oauth`,
         'width=560,height=720',
       );
       if (!popup) {
+        // The window was blocked: Google in this tab, finished when the card opens again.
         window.location.href = started.value.redirectUrl;
         return;
       }
-      const deadline = Date.now() + CONNECT_DEADLINE_MS;
-      while (Date.now() < deadline && pollGen.current === gen) {
-        await new Promise((r) => setTimeout(r, CONNECT_POLL_MS));
-        if (pollGen.current !== gen) return;
-        const done = await activateBrandSignIn(product.provider, brand.id, started.value.accountId);
-        if (done.ok && done.value === 'connected') {
-          popup.close();
-          toast.success(t('connected', { label }));
-          onChanged();
-          return;
-        }
-        if (popup.closed) break;
-      }
-      if (pollGen.current === gen) toast.error(t('connectUnfinished'));
+      // The button is the sign-in's from here.
+      setAction(null);
+      const outcome = await signIn.watch(started.value.accountId, popup);
+      if (outcome === 'unfinished') toast.error(t('connectUnfinished'));
     } finally {
-      if (pollGen.current === gen) setBusy(null);
+      setAction((now) => (now === 'connect' ? null : now));
     }
   }
 
   async function disconnect() {
-    setBusy('disconnect');
+    setAction('disconnect');
+    signIn.forget();
     const result = await disconnectBrandSignIn(product.provider, brand.id);
-    setBusy(null);
+    setAction(null);
     if (!result.ok) {
       toast.error(serverError(result, result.error ?? t('failed')));
       return;
