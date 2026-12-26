@@ -33,6 +33,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatusBox, TodaySection, type RowStatus } from './today-parts';
+import { KeptPlace } from './kept-place';
 import { useTodayPart, useTodayRead, type TodayVisit } from './use-today';
 import { TodayFocusStrip } from './focus-strip';
 import { useActionAiText } from '@/hooks/use-action-ai-text';
@@ -132,7 +133,7 @@ export function FocusSection({
     };
 
   const focusIds = asRead && !onUpgrade ? asRead.map((card) => card.id).join(',') : null;
-  const queue = useTodayQueue(brandId, focusIds);
+  const { data: queue, reading: queueReading } = useTodayQueue(brandId, focusIds);
   const [chip, setChip] = useState<QueueChip>('all');
 
   const cards =
@@ -170,7 +171,12 @@ export function FocusSection({
     : null;
 
   return (
-    <>
+    <KeptPlace
+      brandId={onUpgrade ? null : brandId}
+      place="focus"
+      reading={load.status === 'loading' || waitList || queueReading}
+      className="space-y-4"
+    >
       {!onUpgrade && (
         <TodayFocusStrip
           open={load.status === 'ready' && !waitList ? openCards : null}
@@ -228,7 +234,7 @@ export function FocusSection({
           </>
         )}
       </TodaySection>
-    </>
+    </KeptPlace>
   );
 }
 
@@ -367,8 +373,12 @@ function FocusRow({
  * skip. Null while it reads or when the read fails: the focus then shows
  * on its own.
  */
-function useTodayQueue(brandId: string, focusIds: string | null): TodayQueueRead | null {
-  const [read, setRead] = useState<{ key: string; data: TodayQueueRead } | null>(null);
+function useTodayQueue(
+  brandId: string,
+  focusIds: string | null,
+): { data: TodayQueueRead | null; reading: boolean } {
+  // No data: its read failed, and the rest of the queue stays away.
+  const [read, setRead] = useState<{ key: string; data: TodayQueueRead | null } | null>(null);
   const key = focusIds === null ? null : `${brandId}|${focusIds}`;
   useEffect(() => {
     if (key === null || focusIds === null) return;
@@ -377,12 +387,15 @@ function useTodayQueue(brandId: string, focusIds: string | null): TodayQueueRead
       .then((data) => {
         if (live) setRead({ key, data });
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (live) setRead({ key, data: null });
+      });
     return () => {
       live = false;
     };
   }, [brandId, focusIds, key]);
-  return read && read.key === key ? read.data : null;
+  const own = read && read.key === key ? read : null;
+  return { data: own?.data ?? null, reading: key !== null && own === null };
 }
 
 /**
