@@ -13,14 +13,8 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useFirstRun } from '@/hooks/use-first-run';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { WindowedTableBody } from '@/components/ui/windowed-table-body';
 import {
   getLocationQuota,
   getPromptLocationMatrix,
@@ -482,25 +476,32 @@ export function LocationMatrix({
             </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
-          <TableRow className="bg-muted/30 hover:bg-muted/30">
-            <TableCell className="ps-6 text-sm font-medium">{t('average')}</TableCell>
-            <TableCell className="text-xs text-muted-foreground">—</TableCell>
-            {averages.map((v, i) => (
-              <TableCell key={regions[i]} className="px-1 py-1.5">
-                <div
-                  className={cn(
-                    'rounded-md py-1.5 text-center text-sm font-semibold tabular-nums',
-                    HEAT_SHADES[cellShade(v, inView, metric)],
-                  )}
-                >
-                  {v === null ? '—' : shown(v)}
-                </div>
-              </TableCell>
-            ))}
-            <TableCell className="pe-6 text-end text-xs text-muted-foreground">—</TableCell>
-          </TableRow>
-          {pageRows.map((p) => {
+        <WindowedTableBody
+          items={pageRows}
+          itemKey={(p) => p.id}
+          layoutKey={regions.join(',')}
+          colSpan={regions.length + 3}
+          lead={
+            <TableRow className="bg-muted/30 hover:bg-muted/30">
+              <TableCell className="ps-6 text-sm font-medium">{t('average')}</TableCell>
+              <TableCell className="text-xs text-muted-foreground">—</TableCell>
+              {averages.map((v, i) => (
+                <TableCell key={regions[i]} className="px-1 py-1.5">
+                  <div
+                    className={cn(
+                      'rounded-md py-1.5 text-center text-sm font-semibold tabular-nums',
+                      HEAT_SHADES[cellShade(v, inView, metric)],
+                    )}
+                  >
+                    {v === null ? '—' : shown(v)}
+                  </div>
+                </TableCell>
+              ))}
+              <TableCell className="pe-6 text-end text-xs text-muted-foreground">—</TableCell>
+            </TableRow>
+          }
+        >
+          {(p) => {
             const values = valuesOf(p);
             const gap = rowGap(values);
             // Its empty locations wait for their first answers only while it's
@@ -510,7 +511,7 @@ export function LocationMatrix({
               Object.values(matrix[p.id] ?? {}).some((c) => c.runs > 0),
             );
             return (
-              <TableRow key={p.id}>
+              <TableRow>
                 {/* Pinned on the left (stickyFirstColumn), never narrower than 320px. */}
                 <TableCell className="ps-6 text-sm font-medium" data-prompt-cell>
                   <span
@@ -622,8 +623,8 @@ export function LocationMatrix({
                 </TableCell>
               </TableRow>
             );
-          })}
-        </TableBody>
+          }}
+        </WindowedTableBody>
       </Table>
 
       <div className="flex flex-wrap items-center gap-4 px-6 pb-4 text-xs text-muted-foreground">

@@ -60,7 +60,6 @@ import { useFocusWide, useTableFocus } from '@/lib/prompts/table-focus';
 import { Label } from '@/components/ui/label';
 import {
   Table,
-  TableBody,
   TableCaption,
   TableCell,
   TableHead,
@@ -294,6 +293,8 @@ import {
 import { AddLocationsDialog, type AddLocationsPreset } from './_add-locations-dialog';
 import { FindReplaceDialog } from './_find-replace-dialog';
 import { BulkTagsDialog, type BulkTagsPreset } from './_bulk-tags-dialog';
+import { WhileOpen } from '@/components/ui/while-open';
+import { WindowedTableBody } from '@/components/ui/windowed-table-body';
 import { PromptsTableLoading } from './_table-loading';
 import { FrequencyDialog } from './_frequency-dialog';
 import { weeklyDayDate } from '@/lib/weekly-tracking';
@@ -542,6 +543,8 @@ const NO_TABLE_VIEWS: PromptTableViews = { mine: null, brand: null };
 /** No Improve action tracked for any prompt (PROMPT-008). */
 const NO_IMPROVING: Record<string, ImprovingAction> = {};
 const NO_PROMPTS: Prompt[] = [];
+const NO_TEXTS: string[] = [];
+const promptId = (prompt: Prompt) => prompt.id;
 const NO_FIGURES: Record<string, PromptVisibilitySummary> = {};
 const NO_POSITIONS: Record<string, PromptPositionCell> = {};
 /** A large brand's Board shows this many prompts at most; a note says to narrow them. */
@@ -891,13 +894,16 @@ function AddPromptDialog({
   };
 
   const enginesChosen = scrapers.length > 0 || models.length > 0;
+  // The brand's prompts are gone through once the dialog is open, not as the
+  // page draws: thousands of them held its first rows up.
+  const known = open ? existingTexts : NO_TEXTS;
   const takenKeys = useMemo(
-    () => new Set([...existingTexts, ...staged.map((s) => s.text)].map(promptKey)),
-    [existingTexts, staged],
+    () => new Set([...known, ...staged.map((s) => s.text)].map(promptKey)),
+    [known, staged],
   );
   const similarityIndex = useMemo(
-    () => createPromptSimilarityIndex([...existingTexts, ...staged.map((s) => s.text)]),
-    [existingTexts, staged],
+    () => createPromptSimilarityIndex([...known, ...staged.map((s) => s.text)]),
+    [known, staged],
   );
 
   /** Queue the typed prompt below the form and clear the field for the next one. */
@@ -5627,7 +5633,7 @@ function AllPromptsTab({
             </div>
           )
         ) : (
-          <Table stickyHeader stickyFirstColumn scrollHint>
+          <Table stickyHeader stickyFirstColumn scrollHint aria-rowcount={pageRows.length + 1}>
             {latenessOrder && (
               <TableCaption className="sr-only">{tPerformance('order')}</TableCaption>
             )}
@@ -5684,8 +5690,14 @@ function AllPromptsTab({
                 </TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {pageRows.map((p) => {
+            {/* Only the rows in sight are drawn: a page of 1,000 costs what a screenful does. */}
+            <WindowedTableBody
+              items={pageRows}
+              itemKey={promptId}
+              layoutKey={`${focus}|${columns.join(',')}`}
+              colSpan={columns.length + 2}
+            >
+              {(p) => {
                 const vol = volumeByPromptId.get(p.id);
                 const demand = demandByPromptId.get(p.id);
                 const stage = stageOf(p);
@@ -6225,8 +6237,8 @@ function AllPromptsTab({
                     )}
                   </TableRow>
                 );
-              })}
-            </TableBody>
+              }}
+            </WindowedTableBody>
           </Table>
         )}
         <ClampedTextTooltip handle={fullText} />
@@ -6287,21 +6299,24 @@ function AllPromptsTab({
             </div>
           ))}
       </CardContent>
+      {/* Each reads every row the table shows: mounted only while open. */}
       {onEditPrompt && (
         <>
-          <AddLocationsDialog
-            open={addLocations.open}
-            onOpenChange={(open) => setAddLocations((prev) => ({ ...prev, open }))}
-            brandId={activeBrandId}
-            prompts={filtered}
-            selectedIds={selectedIds}
-            preset={addLocations.preset}
-            onDone={() => {
-              // The prompts' locations changed: read the matrix again.
-              clearLocationMatrixCache();
-              onChanged();
-            }}
-          />
+          <WhileOpen open={addLocations.open}>
+            <AddLocationsDialog
+              open={addLocations.open}
+              onOpenChange={(open) => setAddLocations((prev) => ({ ...prev, open }))}
+              brandId={activeBrandId}
+              prompts={filtered}
+              selectedIds={selectedIds}
+              preset={addLocations.preset}
+              onDone={() => {
+                // The prompts' locations changed: read the matrix again.
+                clearLocationMatrixCache();
+                onChanged();
+              }}
+            />
+          </WhileOpen>
           {replacing && (
             <FindReplaceDialog
               selected={selectedPrompts}
@@ -6310,40 +6325,46 @@ function AllPromptsTab({
               onDone={onChanged}
             />
           )}
-          <BulkTagsDialog
-            open={bulkTags.open}
-            onOpenChange={(open) => setBulkTags((prev) => ({ ...prev, open }))}
-            prompts={filtered}
-            selectedIds={selectedIds}
-            preset={bulkTags.preset}
-            onDone={onChanged}
-          />
-          {frequencyChoices && (
-            <FrequencyDialog
-              open={frequencyFor !== null}
-              onOpenChange={(open) => {
-                if (!open) setFrequencyFor(null);
-              }}
-              prompts={filtered}
-              selectedIds={frequencyFor ?? selectedIds}
-              maxRuns={maxDailyRuns}
-              weekly={weeklyTracking}
-              zone={brandZone}
-              quota={locationQuota}
-              onDone={onChanged}
-            />
-          )}
-          {slots && (
-            <BulkPlatformsDialog
-              open={bulkPlatforms.open}
-              onOpenChange={(open) => setBulkPlatforms((prev) => ({ ...prev, open }))}
+          <WhileOpen open={bulkTags.open}>
+            <BulkTagsDialog
+              open={bulkTags.open}
+              onOpenChange={(open) => setBulkTags((prev) => ({ ...prev, open }))}
               prompts={filtered}
               selectedIds={selectedIds}
-              preset={bulkPlatforms.preset}
-              platforms={platformChoices}
-              slots={slots}
+              preset={bulkTags.preset}
               onDone={onChanged}
             />
+          </WhileOpen>
+          {frequencyChoices && (
+            <WhileOpen open={frequencyFor !== null}>
+              <FrequencyDialog
+                open={frequencyFor !== null}
+                onOpenChange={(open) => {
+                  if (!open) setFrequencyFor(null);
+                }}
+                prompts={filtered}
+                selectedIds={frequencyFor ?? selectedIds}
+                maxRuns={maxDailyRuns}
+                weekly={weeklyTracking}
+                zone={brandZone}
+                quota={locationQuota}
+                onDone={onChanged}
+              />
+            </WhileOpen>
+          )}
+          {slots && (
+            <WhileOpen open={bulkPlatforms.open}>
+              <BulkPlatformsDialog
+                open={bulkPlatforms.open}
+                onOpenChange={(open) => setBulkPlatforms((prev) => ({ ...prev, open }))}
+                prompts={filtered}
+                selectedIds={selectedIds}
+                preset={bulkPlatforms.preset}
+                platforms={platformChoices}
+                slots={slots}
+                onDone={onChanged}
+              />
+            </WhileOpen>
           )}
         </>
       )}

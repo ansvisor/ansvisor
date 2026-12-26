@@ -1,3 +1,4 @@
+import { CARD_IMAGE_AFTER, CARD_IMAGE_BEFORE, CARD_IMAGE_ROWS } from '@/lib/card-image-events';
 import { PNG_SCALE, STYLE_PROPS, svgToPngBlob } from '@/lib/chart-export';
 
 /**
@@ -366,8 +367,7 @@ function element(tag: string, className: string, text?: string): HTMLElement {
   return el;
 }
 
-/** The most rows of a table: more can't be read on a slide, and take seconds to draw. */
-const MAX_ROWS = 20;
+const MAX_ROWS = CARD_IMAGE_ROWS;
 
 /** A row of its own, not a group's heading or an open row's details under it. */
 const isDataRow = (row: HTMLTableRowElement) =>
@@ -424,7 +424,10 @@ export function composePicture(card: HTMLElement, picture: CardPicture): HTMLEle
   const title = (!box && cardTitle(card)) || picture.title || '';
   const heading = [title, ...pickedTabs(card)].filter(Boolean).join(' · ');
 
+  // A table that draws only the rows in sight draws its first ones for the copy.
+  card.dispatchEvent(new CustomEvent(CARD_IMAGE_BEFORE));
   const copy = card.cloneNode(true) as HTMLElement;
+  card.dispatchEvent(new CustomEvent(CARD_IMAGE_AFTER));
   if (!box) copy.querySelector('[data-slot="card-title"]')?.setAttribute('data-card-image', 'skip');
   cutLongTables(copy, picture.rows);
   stripControls(copy);
