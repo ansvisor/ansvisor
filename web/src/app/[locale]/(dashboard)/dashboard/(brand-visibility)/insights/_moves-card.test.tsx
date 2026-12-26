@@ -86,6 +86,30 @@ describe('MovesCard', () => {
     expect(container.querySelector('[data-move="won"]')!.textContent).toContain('Won prompts–');
   });
 
+  // Gone and back again on every range, it moved the page under it.
+  it('keeps the last counts, dimmed, under their own period while a new one is read', async () => {
+    await render(moves());
+    let answer: (value: PromptMoves) => void = () => {};
+    const card = () => container.querySelector('[data-testid="moves-card"]');
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <MovesCard
+            brandId="b1"
+            filters={{ ...FILTERS, datePreset: '30d' }}
+            read={() => new Promise((resolve) => (answer = resolve))}
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(card()!.getAttribute('aria-busy')).toBe('true');
+    expect(card()!.textContent).toContain(messages.insights.moves.period.week);
+    await act(async () => answer(moves({ period: 'month', lost: ['a', 'b', 'd'] })));
+    expect(card()!.getAttribute('aria-busy')).toBeNull();
+    expect(card()!.textContent).toContain(messages.insights.moves.period.month);
+    expect(container.querySelector('[data-move="lost"]')!.textContent).toContain('3');
+  });
+
   it('hides when both are 0, with too little data, or on a failed read', async () => {
     await render(moves({ lost: [], won: [] }));
     expect(container.textContent).toBe('');

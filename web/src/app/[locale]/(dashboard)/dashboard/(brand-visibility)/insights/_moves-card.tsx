@@ -39,7 +39,7 @@ export interface MovesCardFilters {
  * summary card, low on the page, with two halves: the prompts lost and won
  * over the period closest to the page's range (as Tracked Prompts compares
  * them), each opening Tracked Prompts on that filter. Summary only: no list.
- * Nothing shows while it reads, on a failed read, with too little data to
+ * Nothing shows on its first read, on a failed read, with too little data to
  * compare, or when both are 0. Its location carries; the topic doesn't,
  * since Tracked Prompts has no topic filter and the counts must match.
  */
@@ -60,20 +60,29 @@ export function MovesCard({
   const { datePreset, dateFrom, dateTo, region } = filters;
   const period = movesPeriodForPreset(datePreset, dateFrom, dateTo);
   const key = `${brandId}:${period}:${region}`;
-  const [result, setResult] = useState<{ key: string; moves: PromptMoves | null } | null>(null);
+  const [result, setResult] = useState<{
+    key: string;
+    brandId: string;
+    period: LostPeriod;
+    moves: PromptMoves | null;
+  } | null>(null);
 
   useEffect(() => {
     let live = true;
     read(brandId, { period, region: region || null }).then(
-      (moves) => live && setResult({ key, moves }),
-      () => live && setResult({ key, moves: null }),
+      (moves) => live && setResult({ key, brandId, period, moves }),
+      () => live && setResult({ key, brandId, period, moves: null }),
     );
     return () => {
       live = false;
     };
   }, [read, brandId, period, region, key]);
 
-  const moves = result?.key === key ? result.moves : null;
+  // Another range's stay, dimmed and under their own period, while its own
+  // are read: gone and back again, the card moved the page under it.
+  const kept = result?.brandId === brandId ? result : null;
+  const pending = kept !== null && kept.key !== key;
+  const moves = kept?.moves;
   if (!moves || !moves.comparable) return null;
   const won = moves.wonUnavailable ? 0 : moves.won.length;
   if (moves.lost.length === 0 && won === 0) return null;
@@ -114,11 +123,15 @@ export function MovesCard({
   };
 
   return (
-    <Card className={className} data-testid="moves-card">
+    <Card
+      className={cn(className, pending && 'pointer-events-none opacity-60')}
+      aria-busy={pending || undefined}
+      data-testid="moves-card"
+    >
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2">
         <div>
           <CardTitle className="text-base">{t('title')}</CardTitle>
-          <p className="text-sm text-muted-foreground">{t(`period.${period}`)}</p>
+          <p className="text-sm text-muted-foreground">{t(`period.${kept?.period ?? period}`)}</p>
         </div>
         {/* The Lost prompts page, with who took each place and the two answers. */}
         <div className="flex items-center gap-1.5">
