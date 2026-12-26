@@ -31206,6 +31206,10 @@
         "name": "Shopware",
         "description": "Les produits de votre boutique, lus avec ses propres identifiants."
       },
+      "commercetools": {
+        "name": "commercetools",
+        "description": "Les produits de votre boutique, lus avec ses propres identifiants."
+      },
       "trendyol": {
         "name": "Trendyol",
         "description": "Vos produits Trendyol et vos totaux de commandes, lus avec votre clé API vendeur."

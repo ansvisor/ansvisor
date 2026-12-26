@@ -78,6 +78,7 @@ describe('connectionRecords', () => {
     expect(byKey(records, 'prestashop')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'magento')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'shopware')).toMatchObject({ status: 'not_connected' });
+    expect(byKey(records, 'commercetools')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'trendyol')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'hepsiburada')).toMatchObject({ status: 'not_connected' });
     expect(byKey(records, 'n11')).toMatchObject({ status: 'not_connected' });
@@ -199,6 +200,7 @@ describe('connectionRecords', () => {
           { kind: 'prestashop', last_status: 'ok', account: 'boutique.acme.com/fr' },
           { kind: 'magento', last_status: 'ok', account: 'shop.acme.com' },
           { kind: 'shopware', last_status: 'ok', account: 'acme.com/de' },
+          { kind: 'commercetools', last_status: 'ok', account: 'acme-shop' },
           { kind: 'trendyol', last_status: 'ok', account: '123456' },
           {
             kind: 'hepsiburada',
@@ -282,7 +284,15 @@ describe('connectionRecords', () => {
       settingsHref: '/dashboard/settings/integrations#product-catalog',
       uses: ['/shopping', '/feed-advisor'],
     });
+    expect(byKey(records, 'commercetools')).toMatchObject({
+      status: 'connected',
+      account: 'acme-shop',
+      access: 'read_only',
+      settingsHref: '/dashboard/settings/integrations#product-catalog',
+      uses: ['/shopping', '/feed-advisor'],
+    });
     expect(connectionToolName('shopware')).toBe('Shopware');
+    expect(connectionToolName('commercetools')).toBe('commercetools');
     expect(byKey(records, 'trendyol')).toMatchObject({
       status: 'connected',
       account: '123456',

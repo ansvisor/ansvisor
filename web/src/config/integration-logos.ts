@@ -23,6 +23,7 @@ const LOGOS: Record<string, IntegrationLogo> = {
   prestashop: { src: `${DIR}/prestashop.svg` },
   magento: { src: `${DIR}/magento.svg` },
   shopware: { src: `${DIR}/shopware.svg` },
+  commercetools: { src: `${DIR}/commercetools.png` },
   webflow: { src: `${DIR}/webflow.svg` },
   wordpress: { src: `${DIR}/wordpress.png` },
   framer: { src: `${DIR}/framer.svg` },

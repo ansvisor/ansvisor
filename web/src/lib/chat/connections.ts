@@ -124,6 +124,9 @@ export const CONNECTION_TOOLS: readonly ConnectionTool[] = [
   tool('prestashop', 'ecommerce', CATALOG_CONNECTION, 'read_only', { settingsHref: CATALOG_CARD }),
   tool('magento', 'ecommerce', CATALOG_CONNECTION, 'read_only', { settingsHref: CATALOG_CARD }),
   tool('shopware', 'ecommerce', CATALOG_CONNECTION, 'read_only', { settingsHref: CATALOG_CARD }),
+  tool('commercetools', 'ecommerce', CATALOG_CONNECTION, 'read_only', {
+    settingsHref: CATALOG_CARD,
+  }),
   tool('trendyol', 'ecommerce', CATALOG_CONNECTION, 'read_only', { settingsHref: CATALOG_CARD }),
   tool('hepsiburada', 'ecommerce', CATALOG_CONNECTION, 'read_only', {
     settingsHref: CATALOG_CARD,
@@ -161,6 +164,7 @@ const CATALOG_KINDS: Record<string, readonly string[]> = {
   prestashop: ['prestashop'],
   magento: ['magento'],
   shopware: ['shopware'],
+  commercetools: ['commercetools'],
   trendyol: ['trendyol'],
   hepsiburada: ['hepsiburada'],
   n11: ['n11'],
