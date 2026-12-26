@@ -20855,6 +20855,13 @@
         },
         "picked": "{count} seçildi"
       },
+      "dataSet": {
+        "badge": "Prompt veri seti",
+        "filter": "Prompt veri setleri",
+        "searches": "Ayda {searches} Google araması",
+        "tipTitle": "Bu promptun arkasındaki Google aramaları",
+        "tipNote": "Dünya genelinde aylık Google aramaları. Yapay zekâ motorları kendi sayılarını paylaşmıyor."
+      },
       "gap": {
         "badge": "Boşluk",
         "filter": "Boşluklar",
@@ -20882,6 +20889,10 @@
         "follow_up": "ChatGPT takip soruları",
         "new": "Yeni",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "sektörünüz için, insanların Google’da aradıklarından yazılmış promptlar. Yalnızca markanıza uyanlar gelir.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompt}}",
+        "industry": "Sektör",
+        "pickIndustry": "Sektör seçin",
         "soon": "Yakında",
         "notConnected": "Bağlı değil",
         "noneYet": "Henüz yok",
@@ -29941,6 +29952,7 @@
     "description": "Bir hesabı bulup planını, son dönemde ne kullandığını ve bize maliyetini görün; hesabı Stripe'taki aboneliğine bağlayın.",
     "sentimentLink": "Duygu",
     "trackingHealthLink": "Takip sağlığı",
+    "promptDataSetsLink": "Prompt veri setleri",
     "searchLabel": "Hesaplarda ara",
     "searchPlaceholder": "Hesap adı, e-posta, hesap kimliği veya Stripe müşterisi (cus_…)",
     "search": "Ara",
@@ -30514,6 +30526,62 @@
         "late_run": "Bir markanın çalıştırması başlangıcından {hours} saat sonra hâlâ bitmediyse",
         "backlog": "{count} görevden fazlası bir saatten uzun süredir bekliyorsa",
         "disk": "Veritabanı diskinin %{percent} kadarını aşarsa"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "Hesaplar",
+    "title": "Prompt veri setleri",
+    "description": "Bir sektörün anahtar kelime listesini, her birinin arkasındaki Google aramalarıyla birlikte prompt setine dönüştürün. Müşteriler bir seti yalnızca siz yayınlayınca görür.",
+    "new": {
+      "title": "Yeni set",
+      "industry": "Sektör",
+      "language": "Dil",
+      "file": "Anahtar kelime dosyası",
+      "start": "Yaz",
+      "hint": "Excel, CSV veya metin; her satırda bir anahtar kelime, en fazla {max, number} kelime.",
+      "read": "{count, plural, one {# anahtar kelime okundu} other {# anahtar kelime okundu}}",
+      "writing": "Bir set yazılıyor. Birkaç dakika sürer."
+    },
+    "refused": {
+      "invalid": "Bu dosyada kullanabileceğimiz anahtar kelime yok.",
+      "running": "Başka bir set yazılıyor. Bitince tekrar deneyin.",
+      "unavailable": "Sunucu yanıt vermedi. Tekrar deneyin."
+    },
+    "empty": "Henüz set yok.",
+    "columns": {
+      "industry": "Sektör",
+      "language": "Dil",
+      "status": "Durum",
+      "keywords": "Anahtar kelime",
+      "withVolume": "Hacmi olan",
+      "prompts": "Prompt",
+      "created": "Oluşturulma",
+      "prompt": "Prompt",
+      "stage": "Aşama",
+      "topic": "Konu",
+      "searches": "Google araması/ay"
+    },
+    "status": {
+      "writing": "Yazılıyor",
+      "draft": "Taslak",
+      "published": "Yayında",
+      "failed": "Başarısız"
+    },
+    "view": "Gör",
+    "publish": "Yayınla",
+    "remove": "Sil",
+    "failed": "İşlem olmadı. Tekrar deneyin.",
+    "shown": "{total, number} prompttan en çok aranan {shown, number} tanesi.",
+    "confirm": {
+      "cancel": "Vazgeç",
+      "publish": {
+        "title": "Bu set yayınlansın mı?",
+        "body": "{industry} için {count, plural, one {# prompt} other {# prompt}} müşterilere sunulacak. Bu sektör ve dilde şu an yayında olan set silinir."
+      },
+      "remove": {
+        "title": "Bu set silinsin mi?",
+        "body": "{industry} seti ve içindeki {count, plural, one {# prompt} other {# prompt}} silinir. Geri alınamaz."
       }
     }
   },

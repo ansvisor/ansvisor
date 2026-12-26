@@ -141,6 +141,8 @@ const refreshBodySchema = z
     productIds: z.array(z.guid()).max(MAX_PICKED).optional(),
     // A site's pages, by their Analytics path: only the brand's own are kept.
     pages: z.array(z.string().min(1).max(2048)).max(MAX_PICKED).optional(),
+    // A data set's industry; one without a published set finds nothing.
+    industry: z.string().min(1).max(60).optional(),
   })
   .refine((b) => {
     if (b.source !== 'picked') return true;
@@ -170,6 +172,7 @@ router.post(
         stage: body.data.stage,
         count: body.data.count,
         source: body.data.source,
+        industry: body.data.industry,
         picks:
           body.data.source === 'picked'
             ? {
@@ -196,7 +199,8 @@ router.post(
  *
  * How many candidates each data source has for Find New Prompts' source menu
  * (owner, 2026-12-24): { gsc, ga, fanout, followUp }, each a number or null
- * when it couldn't be counted (lib/suggestion-source-counts.js). Stored data
+ * when it couldn't be counted (lib/suggestion-source-counts.js), and
+ * `dataSets`, the industries with a published data set. Stored data
  * only: no model call.
  */
 router.get(

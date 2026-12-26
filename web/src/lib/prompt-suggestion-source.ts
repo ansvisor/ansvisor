@@ -132,6 +132,17 @@ export interface GapSuggestionSourceData {
 }
 
 /**
+ * A prompt of an Ansvisor Prompt Data Set (00741): the set's industry, the
+ * Google keywords the prompt was written from with their worldwide searches a
+ * month, and those searches together (null when Google gave none).
+ */
+export interface DataSetSuggestionSourceData {
+  dataSetIndustry: string;
+  keywords: { text: string; volume: number | null }[];
+  searches: number | null;
+}
+
+/**
  * A prompt written for a group of a keyword import's keywords (#3645): the
  * group, by its key and its name, and the keywords the prompt covers.
  */
@@ -158,7 +169,8 @@ export type SuggestionSourceData =
   | ChatGptFollowUpSuggestionSourceData
   | ChatGptFanoutSuggestionSourceData
   | KeywordImportSuggestionSourceData
-  | GapSuggestionSourceData;
+  | GapSuggestionSourceData
+  | DataSetSuggestionSourceData;
 
 export type PromptSuggestionSource =
   | 'llm'
@@ -170,7 +182,8 @@ export type PromptSuggestionSource =
   | 'chatgpt'
   | 'fanout'
   | 'keyword_import'
-  | 'gap';
+  | 'gap'
+  | 'data_set';
 
 interface SourceCarrier {
   source: PromptSuggestionSource;
@@ -318,6 +331,21 @@ export function gapSourceData(s: SourceCarrier): GapSuggestionSourceData | null 
  */
 export function fromGap(s: SourceCarrier): boolean {
   return s.source === 'gap';
+}
+
+/** A prompt of an Ansvisor Prompt Data Set. */
+export function dataSetSourceData(s: SourceCarrier): DataSetSuggestionSourceData | null {
+  return s.source === 'data_set' &&
+    s.sourceData &&
+    'dataSetIndustry' in s.sourceData &&
+    Array.isArray(s.sourceData.keywords)
+    ? s.sourceData
+    : null;
+}
+
+/** From a data set: Prompt Suggestions' "Prompt Data Sets" filter. */
+export function fromDataSet(s: SourceCarrier): boolean {
+  return s.source === 'data_set';
 }
 
 /** Drawn from the brand's catalog, a category or a product: Prompt Suggestions' "Shopping" filter. */

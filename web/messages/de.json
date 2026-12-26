@@ -20867,6 +20867,13 @@
         },
         "picked": "{count} ausgewählt"
       },
+      "dataSet": {
+        "badge": "Prompt-Datensatz",
+        "filter": "Prompt-Datensätze",
+        "searches": "{searches} Google-Suchen/Monat",
+        "tipTitle": "Google-Suchen hinter diesem Prompt",
+        "tipNote": "Monatliche Google-Suchen weltweit. KI-Suchmaschinen veröffentlichen ihre nicht."
+      },
       "gap": {
         "badge": "Lücke",
         "filter": "Lücken",
@@ -20894,6 +20901,10 @@
         "follow_up": "ChatGPT-Folgefragen",
         "new": "Neu",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "Prompts für Ihre Branche, geschrieben aus dem, was Menschen bei Google suchen. Es kommen nur die, die zu Ihrer Marke passen.",
+        "dataSetsCount": "{count, plural, one {# Prompt} other {# Prompts}}",
+        "industry": "Branche",
+        "pickIndustry": "Branche wählen",
         "soon": "Demnächst",
         "notConnected": "Nicht verbunden",
         "noneYet": "Noch keine",
@@ -29953,6 +29964,7 @@
     "description": "Suchen Sie ein Konto, um seinen Plan zu sehen, was es zuletzt genutzt und uns gekostet hat, und verknüpfen Sie es mit seinem Abonnement in Stripe.",
     "sentimentLink": "Sentiment",
     "trackingHealthLink": "Tracking-Zustand",
+    "promptDataSetsLink": "Prompt-Datensätze",
     "searchLabel": "Konten suchen",
     "searchPlaceholder": "Kontoname, E-Mail, Konto-ID oder Stripe-Kunde (cus_…)",
     "search": "Suchen",
@@ -30526,6 +30538,62 @@
         "late_run": "Der Durchlauf einer Marke ist {hours} Stunden nach dem Start nicht fertig",
         "backlog": "Über {count} Aufgaben warten länger als eine Stunde",
         "disk": "Datenbank über {percent} % ihres Speichers"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "Konten",
+    "title": "Prompt-Datensätze",
+    "description": "Machen Sie aus der Keyword-Liste einer Branche ein Prompt-Set, mit den Google-Suchen hinter jedem Prompt. Kunden sehen ein Set erst, wenn Sie es veröffentlichen.",
+    "new": {
+      "title": "Neues Set",
+      "industry": "Branche",
+      "language": "Sprache",
+      "file": "Keyword-Datei",
+      "start": "Schreiben",
+      "hint": "Excel, CSV oder Text, ein Keyword pro Zeile, höchstens {max, number} Keywords.",
+      "read": "{count, plural, one {# Keyword gelesen} other {# Keywords gelesen}}",
+      "writing": "Ein Set wird geschrieben. Das dauert einige Minuten."
+    },
+    "refused": {
+      "invalid": "Diese Datei enthält keine Keywords, die wir verwenden können.",
+      "running": "Ein anderes Set wird gerade geschrieben. Versuchen Sie es danach erneut.",
+      "unavailable": "Der Server hat nicht geantwortet. Versuchen Sie es erneut."
+    },
+    "empty": "Noch kein Set.",
+    "columns": {
+      "industry": "Branche",
+      "language": "Sprache",
+      "status": "Status",
+      "keywords": "Keywords",
+      "withVolume": "Mit Volumen",
+      "prompts": "Prompts",
+      "created": "Erstellt",
+      "prompt": "Prompt",
+      "stage": "Phase",
+      "topic": "Thema",
+      "searches": "Google-Suchen/Monat"
+    },
+    "status": {
+      "writing": "Wird geschrieben",
+      "draft": "Entwurf",
+      "published": "Veröffentlicht",
+      "failed": "Fehlgeschlagen"
+    },
+    "view": "Ansehen",
+    "publish": "Veröffentlichen",
+    "remove": "Löschen",
+    "failed": "Das hat nicht geklappt. Versuchen Sie es erneut.",
+    "shown": "Die {shown, number} meistgesuchten von {total, number} Prompts.",
+    "confirm": {
+      "cancel": "Abbrechen",
+      "publish": {
+        "title": "Dieses Set veröffentlichen?",
+        "body": "{count, plural, one {# Prompt} other {# Prompts}} für {industry} werden Kunden angeboten. Das derzeit für diese Branche und Sprache veröffentlichte Set wird gelöscht."
+      },
+      "remove": {
+        "title": "Dieses Set löschen?",
+        "body": "Das Set {industry} und seine {count, plural, one {# Prompt} other {# Prompts}} werden gelöscht. Das lässt sich nicht rückgängig machen."
       }
     }
   },

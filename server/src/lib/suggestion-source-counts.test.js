@@ -5,6 +5,12 @@ const countGa = vi.fn();
 const fanout = vi.fn();
 const followUps = vi.fn();
 const gaps = vi.fn();
+const industries = vi.fn();
+const brand = vi.fn();
+vi.mock('../config/supabase.js', () => ({
+  default: { from: () => ({ select: () => ({ eq: () => ({ single: brand }) }) }) },
+}));
+vi.mock('./data-set-suggestions.js', () => ({ dataSetIndustries: industries }));
 vi.mock('./gsc-suggestions.js', () => ({ countGscSuggestionCandidates: countGsc }));
 vi.mock('./ga-suggestions.js', () => ({ countGaSuggestionCandidates: countGa }));
 vi.mock('./follow-up-suggestions.js', () => ({ getFollowUpSuggestionCandidates: followUps }));
@@ -27,6 +33,8 @@ describe('suggestionSourceCounts', () => {
     fanout.mockResolvedValue([{ query: 'a b' }, { query: 'c d' }, { query: 'e f' }]);
     followUps.mockResolvedValue([{ question: 'q?' }]);
     gaps.mockResolvedValue([{ key: 'G1' }, { key: 'G2' }]);
+    brand.mockResolvedValue({ data: { industry: 'Education', language: 'de' }, error: null });
+    industries.mockResolvedValue([{ industry: 'Education', prompts: 412 }]);
 
     expect(await suggestionSourceCounts('b1')).toEqual({
       gap: 2,
@@ -34,6 +42,7 @@ describe('suggestionSourceCounts', () => {
       ga: 8,
       fanout: 3,
       followUp: 1,
+      dataSets: { own: 'Education', sets: [{ industry: 'Education', prompts: 412 }] },
     });
     expect(countGsc).toHaveBeenCalledWith('b1', ['tracked prompt']);
     expect(fanout).toHaveBeenCalledWith('b1', {
@@ -49,6 +58,7 @@ describe('suggestionSourceCounts', () => {
     fanout.mockRejectedValue(new Error('down'));
     followUps.mockResolvedValue([]);
     gaps.mockRejectedValue(new Error('down'));
+    brand.mockResolvedValue({ data: null, error: { message: 'down' } });
 
     expect(await suggestionSourceCounts('b1')).toEqual({
       gap: null,
@@ -56,6 +66,7 @@ describe('suggestionSourceCounts', () => {
       ga: 0,
       fanout: null,
       followUp: 0,
+      dataSets: null,
     });
   });
 });

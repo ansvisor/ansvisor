@@ -11,6 +11,7 @@ import { demandThirds } from '@/lib/prompt-demand-level';
 import {
   fromBusinessHub,
   fromCatalog,
+  fromDataSet,
   fromChatGptFanouts,
   fromChatGptFollowUps,
   fromGap,
@@ -25,6 +26,7 @@ export type SuggestionSourceFilter =
   | 'all'
   | 'data'
   | 'gap'
+  | 'data_set'
   | 'gsc'
   | 'ga'
   | 'shopping'
@@ -38,6 +40,7 @@ export const SUGGESTION_SOURCE_FILTERS: SuggestionSourceFilter[] = [
   'all',
   'data',
   'gap',
+  'data_set',
   'gsc',
   'ga',
   'shopping',
@@ -61,6 +64,7 @@ export function suggestionSourceKind(s: PromptSuggestion): SuggestionSourceKind 
   if (fromChatGptFollowUps(s)) return 'chatgpt';
   if (fromKeywordImport(s)) return 'keyword_import';
   if (fromGap(s)) return 'gap';
+  if (fromDataSet(s)) return 'data_set';
   return 'agents';
 }
 
@@ -88,6 +92,8 @@ export function matchesSourceFilter(s: PromptSuggestion, filter: SuggestionSourc
       return fromKeywordImport(s);
     case 'gap':
       return fromGap(s);
+    case 'data_set':
+      return fromDataSet(s);
     case 'agents':
       return !(
         fromYourData(s) ||
@@ -96,7 +102,8 @@ export function matchesSourceFilter(s: PromptSuggestion, filter: SuggestionSourc
         fromChatGptFanouts(s) ||
         fromChatGptFollowUps(s) ||
         fromKeywordImport(s) ||
-        fromGap(s)
+        fromGap(s) ||
+        fromDataSet(s)
       );
   }
 }

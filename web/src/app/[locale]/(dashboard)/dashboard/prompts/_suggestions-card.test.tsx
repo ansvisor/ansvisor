@@ -652,6 +652,20 @@ describe('SuggestionsCard — label colours', () => {
     }
   });
 
+  it('names a data set with the Google searches behind the prompt, never as AI searches', async () => {
+    await renderOne({
+      ...suggestion(1),
+      source: 'data_set',
+      sourceData: {
+        dataSetIndustry: 'Education',
+        keywords: [{ text: 'online mba', volume: 74_000 }],
+        searches: 74_000,
+      },
+    });
+    expect(badge('Prompt Data Set')!.className).toContain('bg-indigo-50');
+    expect(container.textContent).toContain('74k Google searches/mo');
+  });
+
   it("marks a catalog suggestion's category and badge gold, as the brand's own", async () => {
     await renderOne({
       ...suggestion(2),
@@ -1231,6 +1245,73 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
       100,
       { source: 'fanout' },
     );
+  });
+
+  describe('Ansvisor Prompt Data Sets', () => {
+    const sets = [
+      { industry: 'Education', prompts: 412 },
+      { industry: 'Fashion & Apparel', prompts: 380 },
+    ];
+    const none = { gap: null, gsc: null, ga: null, fanout: null, followUp: null };
+    const row = () => document.body.querySelector<HTMLElement>('[data-source="data_sets"]')!;
+    const industry = () =>
+      document.body.querySelector<HTMLElement>('[data-slot="data-set-industry"]');
+    const open = async (own: string | null) => {
+      actions.getSuggestionSourceCounts.mockResolvedValue({ ...none, dataSets: { own, sets } });
+      actions.refreshPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [] });
+      await show('', [], store);
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+          .click(),
+      );
+    };
+    const find = async () =>
+      act(async () =>
+        [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+          .find((el) => el.textContent === 'Find prompts')!
+          .click(),
+      );
+
+    it("finds prompts for the brand's own industry", async () => {
+      await open('Education');
+      expect(row().getAttribute('role')).toBe('menuitem');
+      expect(row().textContent).toBe('Ansvisor Prompt Data SetsNew');
+      expect(industry()).toBeNull();
+      await act(async () => row().click());
+      expect(industry()!.textContent).toBe('IndustryEducation412 prompts');
+      await find();
+      expect(actions.refreshPromptSuggestions.mock.lastCall!.at(-1)).toEqual({
+        source: 'data_set',
+        industry: 'Education',
+      });
+    });
+
+    it('asks for an industry first when the brand’s own has no set', async () => {
+      await open('Real Estate');
+      expect(row().textContent).toBe('Ansvisor Prompt Data SetsNew');
+      await act(async () => row().click());
+      expect(industry()!.textContent).toBe('IndustryPick an industry');
+      await find();
+      expect(actions.refreshPromptSuggestions).not.toHaveBeenCalled();
+      // The industries that have one are open under the line, and picking is enough.
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="suggestions.findPrompts"]')!
+          .click(),
+      );
+      await act(async () =>
+        [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
+          .find((el) => el.textContent === 'Fashion & Apparel')!
+          .click(),
+      );
+      expect(industry()!.textContent).toBe('IndustryFashion & Apparel380 prompts');
+      await find();
+      expect(actions.refreshPromptSuggestions.mock.lastCall!.at(-1)).toEqual({
+        source: 'data_set',
+        industry: 'Fashion & Apparel',
+      });
+    });
   });
 
   it('says so when the picked source has nothing new', async () => {

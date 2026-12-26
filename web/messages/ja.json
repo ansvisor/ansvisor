@@ -20856,6 +20856,13 @@
         },
         "picked": "{count}件選択中"
       },
+      "dataSet": {
+        "badge": "プロンプトデータセット",
+        "filter": "プロンプトデータセット",
+        "searches": "Google検索 月{searches}回",
+        "tipTitle": "このプロンプトの元になったGoogle検索",
+        "tipNote": "世界全体の月間Google検索数。AIエンジンは検索数を公開していません。"
+      },
       "gap": {
         "badge": "ギャップ",
         "filter": "ギャップ",
@@ -20883,6 +20890,10 @@
         "follow_up": "ChatGPT のフォローアップ",
         "new": "新規",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "Googleで検索されている内容から作成した、業界向けのプロンプト。ブランドに合うものだけが追加されます。",
+        "dataSetsCount": "{count, plural, other {#件のプロンプト}}",
+        "industry": "業界",
+        "pickIndustry": "業界を選択",
         "soon": "近日公開",
         "notConnected": "未接続",
         "noneYet": "まだなし",
@@ -29942,6 +29953,7 @@
     "description": "アカウントを検索して、プラン、最近の利用量と当社のコストを確認し、Stripe のサブスクリプションと紐付けます。",
     "sentimentLink": "センチメント",
     "trackingHealthLink": "トラッキングの健全性",
+    "promptDataSetsLink": "プロンプトデータセット",
     "searchLabel": "アカウントを検索",
     "searchPlaceholder": "アカウント名、メールアドレス、アカウント ID、または Stripe の顧客（cus_…）",
     "search": "検索",
@@ -30515,6 +30527,62 @@
         "late_run": "ブランドの実行が開始から{hours}時間経っても完了していない",
         "backlog": "1時間以上待機しているタスクが{count}件を超えた",
         "disk": "データベースがディスクの{percent}%を超えた"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "アカウント",
+    "title": "プロンプトデータセット",
+    "description": "業界のキーワードリストから、それぞれのGoogle検索数付きのプロンプトセットを作成します。公開するまでお客様には表示されません。",
+    "new": {
+      "title": "新しいセット",
+      "industry": "業界",
+      "language": "言語",
+      "file": "キーワードファイル",
+      "start": "作成",
+      "hint": "Excel、CSV、テキスト。1行に1キーワード、最大{max, number}件。",
+      "read": "{count, plural, other {#件のキーワードを読み込みました}}",
+      "writing": "セットを作成中です。数分かかります。"
+    },
+    "refused": {
+      "invalid": "このファイルには使用できるキーワードがありません。",
+      "running": "別のセットを作成中です。完了後にもう一度お試しください。",
+      "unavailable": "サーバーが応答しませんでした。もう一度お試しください。"
+    },
+    "empty": "セットはまだありません。",
+    "columns": {
+      "industry": "業界",
+      "language": "言語",
+      "status": "ステータス",
+      "keywords": "キーワード",
+      "withVolume": "検索数あり",
+      "prompts": "プロンプト",
+      "created": "作成日時",
+      "prompt": "プロンプト",
+      "stage": "ステージ",
+      "topic": "トピック",
+      "searches": "Google検索数/月"
+    },
+    "status": {
+      "writing": "作成中",
+      "draft": "下書き",
+      "published": "公開中",
+      "failed": "失敗"
+    },
+    "view": "表示",
+    "publish": "公開",
+    "remove": "削除",
+    "failed": "うまくいきませんでした。もう一度お試しください。",
+    "shown": "{total, number}件中、検索数の多い{shown, number}件。",
+    "confirm": {
+      "cancel": "キャンセル",
+      "publish": {
+        "title": "このセットを公開しますか？",
+        "body": "{industry}向けの{count, plural, other {#件のプロンプト}}がお客様に提供されます。この業界と言語で現在公開中のセットは削除されます。"
+      },
+      "remove": {
+        "title": "このセットを削除しますか？",
+        "body": "{industry}のセットと{count, plural, other {#件のプロンプト}}が削除されます。元に戻せません。"
       }
     }
   },

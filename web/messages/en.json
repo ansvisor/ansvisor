@@ -20842,6 +20842,13 @@
         },
         "picked": "{count} picked"
       },
+      "dataSet": {
+        "badge": "Prompt Data Set",
+        "filter": "Prompt Data Sets",
+        "searches": "{searches} Google searches/mo",
+        "tipTitle": "Google searches behind this prompt",
+        "tipNote": "Monthly Google searches, worldwide. AI engines don’t share theirs."
+      },
       "gap": {
         "badge": "Gap",
         "filter": "Gaps",
@@ -20869,6 +20876,10 @@
         "follow_up": "ChatGPT follow-ups",
         "new": "New",
         "dataSets": "Ansvisor Prompt Data Sets",
+        "dataSetsAbout": "prompts for your industry, written from what people search on Google. Only the ones that fit your brand come in.",
+        "dataSetsCount": "{count, plural, one {# prompt} other {# prompts}}",
+        "industry": "Industry",
+        "pickIndustry": "Pick an industry",
         "soon": "Soon",
         "notConnected": "Not connected",
         "noneYet": "None yet",
@@ -29926,6 +29937,7 @@
     "description": "Find an account to see its plan, what it used and cost us lately, and link it to its subscription in Stripe.",
     "sentimentLink": "Sentiment",
     "trackingHealthLink": "Tracking health",
+    "promptDataSetsLink": "Prompt data sets",
     "searchLabel": "Search accounts",
     "searchPlaceholder": "Account name, e-mail, account ID or Stripe customer (cus_…)",
     "search": "Search",
@@ -30499,6 +30511,62 @@
         "late_run": "A brand's run hasn't finished {hours} hours after its start",
         "backlog": "Over {count} tasks waiting more than an hour",
         "disk": "Database above {percent}% of its disk"
+      }
+    }
+  },
+  "staffPromptDataSets": {
+    "accountsLink": "Accounts",
+    "title": "Prompt data sets",
+    "description": "Turn an industry's keyword list into a set of prompts, with the Google searches behind each. Customers see a set only once you publish it.",
+    "new": {
+      "title": "New set",
+      "industry": "Industry",
+      "language": "Language",
+      "file": "Keyword file",
+      "start": "Write",
+      "hint": "Excel, CSV or text, one keyword a row, at most {max, number} keywords.",
+      "read": "{count, plural, one {# keyword read} other {# keywords read}}",
+      "writing": "A set is being written. This takes a few minutes."
+    },
+    "refused": {
+      "invalid": "This file has no keywords we can use.",
+      "running": "Another set is being written. Try again when it is done.",
+      "unavailable": "The server didn't answer. Try again."
+    },
+    "empty": "No set yet.",
+    "columns": {
+      "industry": "Industry",
+      "language": "Language",
+      "status": "Status",
+      "keywords": "Keywords",
+      "withVolume": "With volume",
+      "prompts": "Prompts",
+      "created": "Created",
+      "prompt": "Prompt",
+      "stage": "Stage",
+      "topic": "Topic",
+      "searches": "Google searches/mo"
+    },
+    "status": {
+      "writing": "Writing",
+      "draft": "Draft",
+      "published": "Published",
+      "failed": "Failed"
+    },
+    "view": "View",
+    "publish": "Publish",
+    "remove": "Delete",
+    "failed": "That didn't work. Try again.",
+    "shown": "The {shown, number} most searched of {total, number} prompts.",
+    "confirm": {
+      "cancel": "Cancel",
+      "publish": {
+        "title": "Publish this set?",
+        "body": "{count, plural, one {# prompt} other {# prompts}} for {industry} will be offered to customers. The set published for this industry and language now is deleted."
+      },
+      "remove": {
+        "title": "Delete this set?",
+        "body": "The {industry} set and its {count, plural, one {# prompt} other {# prompts}} are deleted. This can't be undone."
       }
     }
   },

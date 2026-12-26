@@ -19,13 +19,7 @@ import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/format';
 import { FUNNEL_STAGES, type FunnelStage } from '@/lib/funnel-stages';
 import { STAGE_TONE } from '@/lib/label-tones';
-import {
-  decodeKeywordBytes,
-  keywordCells,
-  readKeywordText,
-  readKeywords,
-  type KeywordFile,
-} from '@/lib/keyword-import';
+import { readKeywordText, type KeywordFile } from '@/lib/keyword-import';
 import {
   createKeywordImport,
   getKeywordImport,
@@ -37,6 +31,7 @@ import {
 import { NO_ANSWER } from '@/lib/api-failure';
 import { getLatestKeywordImport } from '@/lib/prompt-tab-reads';
 import { ROUNDS_PER_DAY } from '@/lib/prompts/keyword-import-rounds';
+import { readKeywordFile } from '@/lib/keyword-file';
 import { KeywordGroupsStep, POLL_MS, useImportFailure } from './_keyword-groups';
 
 /**
@@ -51,16 +46,6 @@ import { KeywordGroupsStep, POLL_MS, useImportFailure } from './_keyword-groups'
 /** Keywords a part sends: small enough for a server action's 1 MB body. */
 const SEND_SIZE = 2_500;
 type Mode = 'file' | 'paste';
-
-async function readFile(file: File): Promise<KeywordFile> {
-  if (/\.xlsx$/i.test(file.name)) {
-    const { readSheet } = await import('read-excel-file/browser');
-    const rows = (await readSheet(file)) as unknown[][];
-    return readKeywords(rows.map((row) => row.map((cell) => (cell == null ? '' : String(cell)))));
-  }
-  const text = decodeKeywordBytes(new Uint8Array(await file.arrayBuffer()));
-  return readKeywords(keywordCells(text));
-}
 
 export function KeywordImportDialog({
   brandId,
@@ -115,7 +100,7 @@ export function KeywordImportDialog({
     setUnreadable(false);
     setFileName(file.name);
     try {
-      setRead(await readFile(file));
+      setRead(await readKeywordFile(file));
     } catch {
       setRead(null);
       setUnreadable(true);

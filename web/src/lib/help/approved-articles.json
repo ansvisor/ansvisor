@@ -6116,7 +6116,11 @@
         "rising on google trends",
         "prompts rivals win",
         "your own keywords",
-        "use my keywords"
+        "use my keywords",
+        "prompt data sets",
+        "ansvisor prompt data sets",
+        "prompts for my industry",
+        "google searches a month"
       ],
       "synonyms": [
         "prompt ideas",
@@ -6139,7 +6143,7 @@
         "chatgpt web searches as prompts"
       ],
       "plan": "all",
-      "updated": "2026-12-26",
+      "updated": "2026-12-27",
       "sections": [
         {
           "heading": null,
@@ -6147,7 +6151,7 @@
         },
         {
           "heading": "Where suggestions come from",
-          "text": "Suggestions come from seven sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources and your catalog, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. They show no estimated AI searches; track one to see its **Demand** level.\n- **Google Search Console**: queries people search, with impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Product catalog**: an online shop's questions about its categories and top products. The **Shopping** filter shows them.\n- **ChatGPT follow-ups**: questions ChatGPT suggests after your answers.\n- **ChatGPT fan-outs**: web searches ChatGPT ran while answering your prompts.\n- **Gaps**: prompts whose AI answers name rivals and rarely you.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
+          "text": "Suggestions come from eight sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources and your catalog, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. Track one to see its **Demand** level.\n- **Google Search Console**: queries people search, with impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Product catalog**: an online shop's questions about its categories and top products. The **Shopping** filter shows them.\n- **ChatGPT follow-ups**: questions ChatGPT suggests after your answers.\n- **ChatGPT fan-outs**: web searches ChatGPT ran while answering your prompts.\n- **Gaps**: prompts whose AI answers name rivals and rarely you.\n- **Prompt Data Sets**: prompts for your industry.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
         },
         {
           "heading": "Questions ChatGPT suggests next",
@@ -6162,8 +6166,12 @@
           "text": "A gap is a tracked prompt whose AI answers keep naming your rivals and rarely you: in the last 14 days, rivals in at least half of its answers, you in one in five at most, over two days or more. A single bad day is never a gap.\n\nPick **Gaps** under **Source** in **Find New Prompts** to get up to three suggestions for each, widest gap first. They ask a nearby need, never the same prompt, and stay on what you offer. Lists from **All sources** draw on your gaps too.\n\nEach is marked **Gap**, with how many answers named rivals and you, such as \"Rivals 5/6 · You 0/6\". Hover the label for the prompt it came from. **Rising** means its keyword is up on Google Trends over the last 12 months. A gap written from rests for 30 days."
         },
         {
+          "heading": "Prompts for your industry",
+          "text": "**Ansvisor Prompt Data Sets** are prompts we wrote for an industry from what people search on Google. Pick it under **Source** in **Find New Prompts**. It starts on your brand's industry; **Industry**, the line under it, picks another. While no industry is ready, it says **Soon**.\n\nOnly prompts that fit what your brand offers come in, so a list can be shorter than you asked for. Ones you track or have waiting are left out. If your suggestions are in another language, they are translated.\n\nEach is marked **Prompt Data Set**, with the Google searches a month behind it, worldwide. Hover the label for the keywords. These are Google searches, not AI ones: AI engines don't share theirs. The **Prompt Data Sets** filter lists them."
+        },
+        {
           "heading": "Label colours",
-          "text": "Each source's label has its own colour: **Google Search Console** green, **Google Analytics (GA4)** orange, **Gap** rose, **DataForSEO** purple, **Business Hub** teal, and **ChatGPT follow-ups** and **ChatGPT fan-outs** cyan. Your own topic labels and **Product catalog** labels are gold. **Ansvisor Agents** and the goal labels, such as **Capture demand**, stay plain."
+          "text": "Each source's label has its own colour: **Google Search Console** green, **Google Analytics (GA4)** orange, **Gap** rose, **DataForSEO** purple, **Prompt Data Set** indigo, **Business Hub** teal, and **ChatGPT follow-ups** and **ChatGPT fan-outs** cyan. Your own topic labels and **Product catalog** labels are gold. **Ansvisor Agents** and the goal labels, such as **Capture demand**, stay plain."
         },
         {
           "heading": "Your data sources",
@@ -6207,7 +6215,7 @@
         },
         {
           "heading": "Pick where a list comes from",
-          "text": "**Source** in the **Find New Prompts** menu picks where the next list comes from:\n\n- **All sources**: your AI answers, rivals, Search Console, GA and the catalog, as before.\n- **Catalog only** (online shops): every suggestion from your catalog's categories and products.\n- **Gaps**, **Google Search Console**, **Google Analytics**, **ChatGPT fan-outs** or **ChatGPT follow-ups**: that source alone, with how many items it has. One not connected or with nothing new is faded; its **i** says why.\n- **Ansvisor Prompt Data Sets**, marked **Soon**, can't be picked yet.\n\nThe choice lasts while the page is open. It uses as much AI as any list, except **ChatGPT fan-outs**, which use none: pick it, then **As ChatGPT searched them**."
+          "text": "**Source** in the **Find New Prompts** menu picks where the next list comes from:\n\n- **All sources**: your AI answers, rivals, Search Console, GA and the catalog, as before.\n- **Catalog only** (online shops): every suggestion from your catalog's categories and products.\n- **Gaps**, **Google Search Console**, **Google Analytics**, **ChatGPT fan-outs** or **ChatGPT follow-ups**: that source alone, with how many items it has. One not connected or with nothing new is faded; its **i** says why.\n- **Ansvisor Prompt Data Sets**: prompts for an industry.\n\nThe choice lasts while the page is open. It uses as much AI as any list, except **ChatGPT fan-outs**, which use none: pick it, then **As ChatGPT searched them**."
         },
         {
           "heading": "Pick pages, categories or products",
