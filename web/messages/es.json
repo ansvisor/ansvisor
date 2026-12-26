@@ -20954,7 +20954,6 @@
       },
       "dismissFailed": "No se pudo descartar",
       "title": "Sugerencias de Prompts",
-      "description": "Sugerencias basadas en IA a partir de sus datos y de las tendencias del sector.",
       "clearAllTitle": "Descartar todas las sugerencias de abajo",
       "clearAll": "Borrar todo",
       "generateNew": "Generar nuevas sugerencias",
@@ -20972,18 +20971,23 @@
       "noMatch": "Ninguna sugerencia coincide con este filtro.",
       "impressions": "{impressions} impr./mes",
       "dismissOne": "Descartar sugerencia",
-      "newSuggestionsTitle": "Obtener nuevas sugerencias de prompts"
+      "newSuggestionsTitle": "Obtener nuevas sugerencias de prompts",
+      "views": {
+        "label": "Prompts o temas nuevos",
+        "prompts": "Prompts",
+        "topics": "Temas nuevos",
+        "promptsHint": "Preguntas que sus compradores hacen a la IA.",
+        "promptsAdd": "Añada una con + y la seguimos cada día.",
+        "topicsHint": "Temas que aún no sigue. Añada uno y llega con sus propios prompts."
+      }
     },
     "discover": {
-      "title": "Descubre nuevas áreas de crecimiento",
-      "count": "{count, plural, one {# idea} other {# ideas}}",
+      "count": "{count, plural, one {# idea} other {# ideas}} · primero las de sus propios datos",
       "refresh": "Obtener nuevas ideas de temas",
       "refreshing": "Buscando temas…",
       "refreshFailed": "No se pudieron obtener nuevas ideas de temas. Inténtalo de nuevo.",
       "noneFound": "No hay nuevas ideas de temas ahora. Inténtalo más tarde.",
       "find": "Buscar nuevos temas",
-      "slim": "Encuentre temas que sus prompts aún no cubren.",
-      "hide": "Ocultar las ideas. Buscar nuevos temas las trae de vuelta.",
       "fromCatalog": "De tu catálogo",
       "catalogTitle": "Una categoría de tu catálogo con productos en stock que ninguno de tus temas cubre aún.",
       "fromResearch": "Investigación con IA",
@@ -20992,8 +20996,6 @@
       "whyResearch": "Una investigación con IA sobre tu marca y tu sector lo encontró; ninguno de tus temas lo cubre.",
       "getPrompts": "Obtener ideas de prompts",
       "howMany": "Cuántos",
-      "more": "Mostrar {count} más",
-      "less": "Mostrar menos",
       "newTopic": "Tema nuevo",
       "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
       "writing": "Escribiendo prompts para este tema…",
@@ -21015,7 +21017,8 @@
       "gone": "Esta idea ya se añadió o se descartó.",
       "fromSearches": "De búsquedas de IA",
       "searchesTitle": "Una búsqueda que hicieron los motores de IA al responder a tus prompts.",
-      "whySearch": "La IA buscó «{query}» {count, plural, one {# vez} other {# veces}} al responder a tus prompts."
+      "whySearch": "La IA buscó «{query}» {count, plural, one {# vez} other {# veces}} al responder a tus prompts.",
+      "empty": "No hay ideas de temas ahora. Encuentre temas que sus prompts aún no cubren."
     },
     "topicSuggestions": {
       "catalog": {
@@ -22311,8 +22314,6 @@
         "ga": "Sugerencias de temas y prompts también a partir de las páginas que la gente visita en tu sitio.",
         "catalog": "Temas de categorías sin tema y preguntas de compra sobre tus productos más vendidos."
       },
-      "hide": "Ocultar fuentes de datos",
-      "connectAll": "Conectar fuentes de datos",
       "secure": "Sus datos están seguros y nunca se comparten.",
       "connected": "Conectada",
       "enabled": "Activada",
@@ -22324,10 +22325,8 @@
       "answersName": "Tus respuestas de IA y competidores",
       "searchDataName": "Nuestros datos de búsqueda (DataForSEO)",
       "line": {
-        "ready": "Sugerencias listas:",
-        "from": "de {sources}.",
+        "from": "Las sugerencias salen de {sources}.",
         "invite": "{missing, select, both {Conecta también GSC y GA4; Ansvisor usará además las búsquedas y visitas de tu sitio para sugerir.} gsc {Conecta también GSC; Ansvisor usará además las búsquedas de tu sitio para sugerir.} ga {Conecta también GA4; Ansvisor usará además las visitas de tu sitio para sugerir.} other {}}",
-        "details": "Detalles",
         "alwaysOn": "Siempre activos",
         "byConnecting": "Añade conectando",
         "answers": "tus respuestas de IA",
@@ -22336,7 +22335,8 @@
         "catalog": "tu catálogo",
         "gsc": "tu Search Console",
         "ga": "tu GA4"
-      }
+      },
+      "count": "De {count, plural, one {# fuente} other {# fuentes}}"
     },
     "volumeChart": {
       "empty": "No hay datos de volumen disponibles",

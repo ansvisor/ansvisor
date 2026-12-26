@@ -20935,7 +20935,6 @@
       },
       "dismissFailed": "Failed to dismiss",
       "title": "Prompt Suggestions",
-      "description": "AI-driven suggestions based on your data and industry trends.",
       "clearAllTitle": "Dismiss every suggestion listed below",
       "clearAll": "Clear All",
       "generateNew": "Generate new suggestions",
@@ -20953,18 +20952,23 @@
       "noMatch": "No suggestions match this filter.",
       "impressions": "{impressions} impr/mo",
       "dismissOne": "Dismiss suggestion",
-      "newSuggestionsTitle": "Get new prompt suggestions"
+      "newSuggestionsTitle": "Get new prompt suggestions",
+      "views": {
+        "label": "Prompts or new topics",
+        "prompts": "Prompts",
+        "topics": "New topics",
+        "promptsHint": "Questions your buyers ask AI.",
+        "promptsAdd": "Add one with + and we track it every day.",
+        "topicsHint": "Subjects you don't track yet. Add one and it comes with its own prompts."
+      }
     },
     "discover": {
-      "title": "Discover new growth areas",
-      "count": "{count, plural, one {# idea} other {# ideas}}",
+      "count": "{count, plural, one {# idea} other {# ideas}} · those from your own data come first",
       "refresh": "Get new topic ideas",
       "refreshing": "Finding topics…",
       "refreshFailed": "Couldn't get new topic ideas. Try again.",
       "noneFound": "No new topic ideas right now. Try again later.",
       "find": "Find New Topics",
-      "slim": "Find topics your prompts don't cover yet.",
-      "hide": "Hide the ideas. Find New Topics brings them back.",
       "fromCatalog": "From your catalog",
       "catalogTitle": "A category of your catalog with products in stock that none of your topics covers yet.",
       "fromResearch": "AI research",
@@ -20973,8 +20977,6 @@
       "whyResearch": "AI research on your brand and industry found it; none of your topics covers it.",
       "getPrompts": "Get prompt ideas",
       "howMany": "How many",
-      "more": "Show {count} more",
-      "less": "Show less",
       "newTopic": "New topic",
       "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
       "writing": "Writing prompts for this topic…",
@@ -20996,7 +20998,8 @@
       "gone": "This idea was already added or dismissed.",
       "fromSearches": "From AI searches",
       "searchesTitle": "A search AI engines made while answering your prompts.",
-      "whySearch": "AI searched “{query}” {count, plural, one {once} other {# times}} while answering your prompts."
+      "whySearch": "AI searched “{query}” {count, plural, one {once} other {# times}} while answering your prompts.",
+      "empty": "No topic ideas right now. Find topics your prompts don't cover yet."
     },
     "topicSuggestions": {
       "catalog": {
@@ -22292,8 +22295,6 @@
         "ga": "Topic and prompt suggestions from the pages people visit on your site, too.",
         "catalog": "Topics from categories no topic covers, and buying questions about your best sellers."
       },
-      "hide": "Hide data sources",
-      "connectAll": "Connect data sources",
       "secure": "Your data is secure and never shared.",
       "connected": "Connected",
       "enabled": "Enabled",
@@ -22305,10 +22306,8 @@
       "answersName": "Your AI answers and competitors",
       "searchDataName": "Our search data (DataForSEO)",
       "line": {
-        "ready": "Suggestions ready:",
-        "from": "from {sources}.",
+        "from": "Suggestions come from {sources}.",
         "invite": "{missing, select, both {Connect GSC and GA4 too; Ansvisor will also use your site's searches and visits to suggest.} gsc {Connect GSC too; Ansvisor will also use your site's searches to suggest.} ga {Connect GA4 too; Ansvisor will also use your site's visits to suggest.} other {}}",
-        "details": "Details",
         "alwaysOn": "Always on",
         "byConnecting": "Add by connecting",
         "answers": "your AI answers",
@@ -22317,7 +22316,8 @@
         "catalog": "your catalog",
         "gsc": "your Search Console",
         "ga": "your GA4"
-      }
+      },
+      "count": "From {count, plural, one {# source} other {# sources}}"
     },
     "volumeChart": {
       "empty": "No volume data available",

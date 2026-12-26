@@ -201,8 +201,21 @@ function isMeasuredSuggestion(s: PromptSuggestion): boolean {
   return s.source === 'gsc' || s.source === 'ga';
 }
 
+/** The card's two views: prompts for the topics tracked, and topics not tracked yet. */
+export type SuggestionsView = 'prompts' | 'topics';
+
 interface Props {
   brandId: string;
+  /** What feeds the suggestions, at the title's right. */
+  sources?: React.ReactNode;
+  /** The second view, New topics; left out for someone the ideas are not for. */
+  newTopics?: {
+    view: SuggestionsView;
+    onChange: (view: SuggestionsView) => void;
+    /** null until the ideas are read. */
+    count: number | null;
+    content: React.ReactNode;
+  };
   onAccepted?: () => void;
   /** "Add a topic" on a brand without one: the page's Topics tab, with Add Topic open. */
   onAddTopic?: () => void;
@@ -290,6 +303,8 @@ type KeptSuggestions = {
 
 export function SuggestionsCard({
   brandId,
+  sources,
+  newTopics,
   onAccepted,
   onAddTopic,
   sourceStates,
@@ -1051,28 +1066,70 @@ export function SuggestionsCard({
     };
   });
 
+  const onTopics = newTopics?.view === 'topics';
+
   return (
     <Card id="prompt-opportunities">
       <CardHeader className="pb-3">
-        {/* Title, and the search at the right on its line (owner, 11 Dec
-            2026): longer, centred on the title and its line. */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-base font-semibold">{t('title')}</CardTitle>
-              {loading ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
-              ) : (
-                loaded &&
-                suggestions.length > 0 && (
-                  <Badge variant="secondary" className="text-xs tabular-nums">
-                    {suggestions.length}
-                  </Badge>
-                )
-              )}
+        {/* Title and the switch, what feeds them at the right; under them one
+            line on what the view is for, and the search (owner, 27 Dec 2026). */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <CardTitle className="text-base font-semibold">{t('title')}</CardTitle>
+          {newTopics ? (
+            <div
+              role="group"
+              aria-label={t('views.label')}
+              data-slot="suggestions-views"
+              className="inline-flex h-8 rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
+            >
+              {(
+                [
+                  ['prompts', loaded ? suggestions.length : null],
+                  ['topics', newTopics.count],
+                ] as const
+              ).map(([id, n]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={newTopics.view === id}
+                  data-view={id}
+                  onClick={() => newTopics.onChange(id)}
+                  className={cn(
+                    'flex items-center gap-1.5 rounded-md px-3 text-xs whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                    newTopics.view === id ? `${SEGMENT_ON} font-medium` : SEGMENT_OFF,
+                  )}
+                >
+                  {t(`views.${id}`)}
+                  {id === 'prompts' && loading ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    n !== null && n > 0 && <span className="tabular-nums opacity-70">{n}</span>
+                  )}
+                </button>
+              ))}
             </div>
-            <p className="text-xs text-muted-foreground">{t('description')}</p>
-            {lockedPreview && (
+          ) : loading ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
+          ) : (
+            loaded &&
+            suggestions.length > 0 && (
+              <Badge variant="secondary" className="text-xs tabular-nums">
+                {suggestions.length}
+              </Badge>
+            )
+          )}
+          {sources && <div className="ms-auto">{sources}</div>}
+        </div>
+        <div className="mt-1 flex min-h-8 flex-wrap items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <p className="text-xs text-muted-foreground" data-slot="suggestions-purpose">
+              {onTopics
+                ? t('views.topicsHint')
+                : canManage && !lockedPreview
+                  ? `${t('views.promptsHint')} ${t('views.promptsAdd')}`
+                  : t('views.promptsHint')}
+            </p>
+            {lockedPreview && !onTopics && (
               // The limit said before anything is clicked (#3810).
               <p className="text-xs" data-slot="suggestions-plan-full">
                 <span className="text-muted-foreground">
@@ -1085,7 +1142,7 @@ export function SuggestionsCard({
               </p>
             )}
           </div>
-          {loaded && suggestions.length > 0 && (
+          {!onTopics && loaded && suggestions.length > 0 && (
             // A small search button that opens the field (owner, 22 Dec 2026).
             <div data-slot="suggestions-search">
               <CollapsedSearch
@@ -1098,7 +1155,7 @@ export function SuggestionsCard({
             </div>
           )}
         </div>
-        {loaded && suggestions.length > 0 && (
+        {!onTopics && loaded && suggestions.length > 0 && (
           // What narrows the list on the left, the language beside the
           // sources; what writes or acts on it at the right.
           <div data-slot="suggestions-toolbar" className="mt-3 flex flex-wrap items-center gap-2">
@@ -1519,7 +1576,10 @@ export function SuggestionsCard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <CardContent>
+      {onTopics && <CardContent>{newTopics.content}</CardContent>}
+      {/* Kept in place under New topics, so its filters, ticks and open
+          windows are there on the way back. */}
+      <CardContent className={cn(onTopics && 'hidden')}>
         <GenerateByTopic
           brandId={brandId}
           open={byTopicOpen}

@@ -20904,7 +20904,6 @@
       },
       "dismissFailed": "忽略失败",
       "title": "Prompt 建议",
-      "description": "基于您的数据和行业趋势的 AI 建议。",
       "clearAllTitle": "忽略下方列出的所有建议",
       "clearAll": "全部清除",
       "generateNew": "生成新建议",
@@ -20922,18 +20921,23 @@
       "noMatch": "没有符合此筛选条件的建议。",
       "impressions": "每月 {impressions} 次展示",
       "dismissOne": "忽略建议",
-      "newSuggestionsTitle": "获取新的 Prompt 建议"
+      "newSuggestionsTitle": "获取新的 Prompt 建议",
+      "views": {
+        "label": "Prompt 或新主题",
+        "prompts": "Prompt",
+        "topics": "新主题",
+        "promptsHint": "您的买家向 AI 提出的问题。",
+        "promptsAdd": "用 + 添加，我们每天跟踪。",
+        "topicsHint": "您尚未跟踪的主题。添加后会自带相应的 Prompt。"
+      }
     },
     "discover": {
-      "title": "发现新的增长领域",
-      "count": "{count, plural, other {# 个想法}}",
+      "count": "{count, plural, other {# 个想法}} · 来自您自己数据的排在前面",
       "refresh": "获取新的主题想法",
       "refreshing": "正在查找主题…",
       "refreshFailed": "无法获取新的主题想法，请重试。",
       "noneFound": "目前没有新的主题想法，请稍后再试。",
       "find": "查找新主题",
-      "slim": "查找您的 Prompt 尚未覆盖的主题。",
-      "hide": "隐藏想法。点“查找新主题”可再次显示。",
       "fromCatalog": "来自你的目录",
       "catalogTitle": "你目录中有在售库存、但尚未被任何主题覆盖的类别。",
       "fromResearch": "AI 研究",
@@ -20942,8 +20946,6 @@
       "whyResearch": "对你的品牌和行业的 AI 研究发现了它；没有主题覆盖它。",
       "getPrompts": "获取 Prompt 想法",
       "howMany": "数量",
-      "more": "再显示 {count} 个",
-      "less": "收起",
       "newTopic": "新主题",
       "promptCount": "{count, plural, other {# 个 Prompt}}",
       "writing": "正在为此主题编写 Prompt…",
@@ -20965,7 +20967,8 @@
       "gone": "这个想法已被添加或忽略。",
       "fromSearches": "来自 AI 搜索",
       "searchesTitle": "AI 引擎在回答你的 Prompt 时进行的搜索。",
-      "whySearch": "AI 在回答你的 Prompt 时搜索了“{query}”{count, plural, other {# 次}}。"
+      "whySearch": "AI 在回答你的 Prompt 时搜索了“{query}”{count, plural, other {# 次}}。",
+      "empty": "目前没有主题想法。查找您的 Prompt 尚未覆盖的主题。"
     },
     "topicSuggestions": {
       "catalog": {
@@ -22261,8 +22264,6 @@
         "ga": "也根据人们在你网站上访问的页面推荐主题和 Prompt。",
         "catalog": "为尚无主题的类目推荐主题，并针对畅销商品推荐购买类问题。"
       },
-      "hide": "隐藏数据源",
-      "connectAll": "关联数据源",
       "secure": "您的数据安全，绝不会被共享。",
       "connected": "已关联",
       "enabled": "已启用",
@@ -22274,10 +22275,8 @@
       "answersName": "你的 AI 回答和竞争对手",
       "searchDataName": "我们的搜索数据（DataForSEO）",
       "line": {
-        "ready": "建议已就绪：",
-        "from": "来自{sources}。",
+        "from": "建议来自{sources}。",
         "invite": "{missing, select, both {同时连接 GSC 和 GA4，Ansvisor 还会利用你网站的搜索和访问数据来提供建议。} gsc {同时连接 GSC，Ansvisor 还会利用你网站的搜索数据来提供建议。} ga {同时连接 GA4，Ansvisor 还会利用你网站的访问数据来提供建议。} other {}}",
-        "details": "详情",
         "alwaysOn": "始终开启",
         "byConnecting": "连接后添加",
         "answers": "你的 AI 回答",
@@ -22286,7 +22285,8 @@
         "catalog": "你的商品目录",
         "gsc": "你的 Search Console",
         "ga": "你的 GA4"
-      }
+      },
+      "count": "来自 {count} 个来源"
     },
     "volumeChart": {
       "empty": "暂无搜索量数据",

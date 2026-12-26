@@ -20948,7 +20948,6 @@
       },
       "dismissFailed": "Reddedilemedi",
       "title": "Prompt önerileri",
-      "description": "Verilerinize ve sektör trendlerine dayalı AI destekli öneriler.",
       "clearAllTitle": "Aşağıda listelenen her öneriyi reddet",
       "clearAll": "Tümünü temizle",
       "generateNew": "Yeni öneriler üret",
@@ -20966,18 +20965,23 @@
       "noMatch": "Bu filtreye uyan öneri yok.",
       "impressions": "{impressions} gösterim/ay",
       "dismissOne": "Öneriyi reddet",
-      "newSuggestionsTitle": "Yeni prompt önerileri getir"
+      "newSuggestionsTitle": "Yeni prompt önerileri getir",
+      "views": {
+        "label": "Promptlar veya yeni konular",
+        "prompts": "Promptlar",
+        "topics": "Yeni konular",
+        "promptsHint": "Müşterilerinizin yapay zekâya sorduğu sorular.",
+        "promptsAdd": "+ ile ekleyin, her gün takip edelim.",
+        "topicsHint": "Henüz takip etmediğiniz konular. Birini ekleyin, kendi promptlarıyla gelsin."
+      }
     },
     "discover": {
-      "title": "Yeni büyüme alanları keşfet",
-      "count": "{count, plural, one {# öneri} other {# öneri}}",
+      "count": "{count, plural, one {# öneri} other {# öneri}} · kendi verinizden gelenler önce",
       "refresh": "Yeni konu önerileri getir",
       "refreshing": "Konular bulunuyor…",
       "refreshFailed": "Yeni konu önerileri alınamadı. Tekrar deneyin.",
       "noneFound": "Şu an yeni konu önerisi yok. Daha sonra tekrar deneyin.",
       "find": "Yeni konu bul",
-      "slim": "Promptlarınızın henüz kapsamadığı konuları bulun.",
-      "hide": "Fikirleri gizle. Yeni konu bul ile geri gelir.",
       "fromCatalog": "Kataloğunuzdan",
       "catalogTitle": "Kataloğunuzda stokta ürünü olan ve hiçbir konunuzun kapsamadığı bir kategori.",
       "fromResearch": "AI araştırması",
@@ -20986,8 +20990,6 @@
       "whyResearch": "Markanız ve sektörünüz üzerine AI araştırması buldu; hiçbir konunuz kapsamıyor.",
       "getPrompts": "Prompt önerisi al",
       "howMany": "Kaç tane",
-      "more": "{count} konu daha göster",
-      "less": "Daha az göster",
       "newTopic": "Yeni konu",
       "promptCount": "{count, plural, one {# prompt} other {# prompt}}",
       "writing": "Bu konu için prompt'lar yazılıyor…",
@@ -21009,7 +21011,8 @@
       "gone": "Bu öneri zaten eklenmiş ya da kapatılmış.",
       "fromSearches": "AI aramalarından",
       "searchesTitle": "AI motorlarının prompt'larınıza cevap verirken yaptığı bir arama.",
-      "whySearch": "AI, prompt'larınıza cevap verirken “{query}” diye {count, plural, one {# kez} other {# kez}} arama yaptı."
+      "whySearch": "AI, prompt'larınıza cevap verirken “{query}” diye {count, plural, one {# kez} other {# kez}} arama yaptı.",
+      "empty": "Şu an konu fikri yok. Promptlarınızın henüz kapsamadığı konuları bulun."
     },
     "topicSuggestions": {
       "catalog": {
@@ -22305,8 +22308,6 @@
         "ga": "Sitenize gelen ziyaretlerden de yararlanarak konu ve prompt önerisi.",
         "catalog": "Konusu olmayan kategorilerden konu, en çok satanlardan satın alma soruları."
       },
-      "hide": "Veri kaynaklarını gizle",
-      "connectAll": "Veri kaynaklarını bağla",
       "secure": "Verileriniz güvendedir ve asla paylaşılmaz.",
       "connected": "Bağlı",
       "enabled": "Etkin",
@@ -22318,10 +22319,8 @@
       "answersName": "AI cevaplarınız ve rakipleriniz",
       "searchDataName": "Arama verimiz (DataForSEO)",
       "line": {
-        "ready": "Öneriler hazır:",
-        "from": "{sources} geliyor.",
+        "from": "Öneriler {sources} geliyor.",
         "invite": "{missing, select, both {GSC ve GA4'ü de bağlayın; Ansvisor sitenize gelen aramalardan ve ziyaretlerden de yararlanarak öneri sunsun.} gsc {GSC'yi de bağlayın; Ansvisor sitenize gelen aramalardan da yararlanarak öneri sunsun.} ga {GA4'ü de bağlayın; Ansvisor sitenize gelen ziyaretlerden de yararlanarak öneri sunsun.} other {}}",
-        "details": "Ayrıntılar",
         "alwaysOn": "Her zaman açık",
         "byConnecting": "Bağlayarak ekleyin",
         "answers": "AI cevaplarınızdan",
@@ -22330,7 +22329,8 @@
         "catalog": "kataloğunuzdan",
         "gsc": "Search Console'unuzdan",
         "ga": "GA4'ünüzden"
-      }
+      },
+      "count": "{count} kaynaktan"
     },
     "volumeChart": {
       "empty": "Hacim verisi yok",

@@ -20956,7 +20956,6 @@
       },
       "dismissFailed": "Negeren mislukt",
       "title": "Prompt-suggesties",
-      "description": "AI-gestuurde suggesties op basis van uw gegevens en branchetrends.",
       "clearAllTitle": "Alle hieronder vermelde suggesties negeren",
       "clearAll": "Alles wissen",
       "generateNew": "Nieuwe suggesties genereren",
@@ -20974,18 +20973,23 @@
       "noMatch": "Geen suggesties komen overeen met dit filter.",
       "impressions": "{impressions} vert./mnd",
       "dismissOne": "Suggestie negeren",
-      "newSuggestionsTitle": "Nieuwe promptsuggesties ophalen"
+      "newSuggestionsTitle": "Nieuwe promptsuggesties ophalen",
+      "views": {
+        "label": "Prompts of nieuwe onderwerpen",
+        "prompts": "Prompts",
+        "topics": "Nieuwe onderwerpen",
+        "promptsHint": "Vragen die uw kopers aan AI stellen.",
+        "promptsAdd": "Voeg er een toe met + en we volgen die elke dag.",
+        "topicsHint": "Onderwerpen die u nog niet volgt. Voeg er een toe en het komt met eigen prompts."
+      }
     },
     "discover": {
-      "title": "Ontdek nieuwe groeigebieden",
-      "count": "{count, plural, one {# idee} other {# ideeën}}",
+      "count": "{count, plural, one {# idee} other {# ideeën}} · die uit uw eigen gegevens eerst",
       "refresh": "Nieuwe onderwerpideeën ophalen",
       "refreshing": "Onderwerpen zoeken…",
       "refreshFailed": "Nieuwe onderwerpideeën ophalen lukte niet. Probeer het opnieuw.",
       "noneFound": "Nu geen nieuwe onderwerpideeën. Probeer het later opnieuw.",
       "find": "Nieuwe onderwerpen vinden",
-      "slim": "Vind onderwerpen die uw prompts nog niet dekken.",
-      "hide": "Ideeën verbergen. Nieuwe onderwerpen vinden brengt ze terug.",
       "fromCatalog": "Uit je catalogus",
       "catalogTitle": "Een categorie uit je catalogus met producten op voorraad die nog geen van je onderwerpen dekt.",
       "fromResearch": "AI-onderzoek",
@@ -20994,8 +20998,6 @@
       "whyResearch": "AI-onderzoek naar je merk en branche vond het; geen van je onderwerpen dekt het.",
       "getPrompts": "Promptideeën ophalen",
       "howMany": "Hoeveel",
-      "more": "Toon {count} meer",
-      "less": "Minder tonen",
       "newTopic": "Nieuw onderwerp",
       "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
       "writing": "Prompts voor dit onderwerp schrijven…",
@@ -21017,7 +21019,8 @@
       "gone": "Dit idee is al toegevoegd of afgewezen.",
       "fromSearches": "Uit AI-zoekopdrachten",
       "searchesTitle": "Een zoekopdracht die AI-engines deden bij het beantwoorden van je prompts.",
-      "whySearch": "AI zocht {count, plural, one {# keer} other {# keer}} op ‘{query}’ bij het beantwoorden van je prompts."
+      "whySearch": "AI zocht {count, plural, one {# keer} other {# keer}} op ‘{query}’ bij het beantwoorden van je prompts.",
+      "empty": "Nu geen ideeën voor onderwerpen. Vind onderwerpen die uw prompts nog niet dekken."
     },
     "topicSuggestions": {
       "catalog": {
@@ -22313,8 +22316,6 @@
         "ga": "Onderwerp- en promptsuggesties ook uit de pagina's die mensen op je site bezoeken.",
         "catalog": "Onderwerpen uit categorieën zonder onderwerp, en koopvragen over je bestsellers."
       },
-      "hide": "Gegevensbronnen verbergen",
-      "connectAll": "Gegevensbronnen koppelen",
       "secure": "Uw gegevens zijn veilig en worden nooit gedeeld.",
       "connected": "Gekoppeld",
       "enabled": "Ingeschakeld",
@@ -22326,10 +22327,8 @@
       "answersName": "Je AI-antwoorden en concurrenten",
       "searchDataName": "Onze zoekdata (DataForSEO)",
       "line": {
-        "ready": "Suggesties klaar:",
-        "from": "uit {sources}.",
+        "from": "Suggesties komen uit {sources}.",
         "invite": "{missing, select, both {Koppel ook GSC en GA4; dan gebruikt Ansvisor ook de zoekopdrachten en bezoeken van je site voor suggesties.} gsc {Koppel ook GSC; dan gebruikt Ansvisor ook de zoekopdrachten van je site voor suggesties.} ga {Koppel ook GA4; dan gebruikt Ansvisor ook de bezoeken van je site voor suggesties.} other {}}",
-        "details": "Details",
         "alwaysOn": "Altijd aan",
         "byConnecting": "Toevoegen door te koppelen",
         "answers": "je AI-antwoorden",
@@ -22338,7 +22337,8 @@
         "catalog": "je catalogus",
         "gsc": "je Search Console",
         "ga": "je GA4"
-      }
+      },
+      "count": "Uit {count, plural, one {# bron} other {# bronnen}}"
     },
     "volumeChart": {
       "empty": "Geen volumegegevens beschikbaar",

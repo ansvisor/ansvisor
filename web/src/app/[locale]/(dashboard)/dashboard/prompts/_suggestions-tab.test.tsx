@@ -6,11 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SuggestionSourceStates } from '@/lib/actions/integrations';
 
 /**
- * Prompt Suggestions while it loads: the data-sources panel is in its place
- * from the first frame (Ansvisor Cloud), each source's status waiting in a
- * line as tall as Connect's button, so neither the read of the sources nor
- * the suggestions' own read moves anything. Self-hosted, which sources show
- * depends on the read, so the panel waits for it, as before.
+ * Prompt Suggestions while it loads: "From N sources" is in its place from
+ * the first frame (Ansvisor Cloud), grey until read, so neither the read of
+ * the sources nor the suggestions' own read moves anything. Self-hosted,
+ * which sources show depends on the read, so it waits for it. And the two
+ * views, kept in the address (owner, 27 Dec 2026).
  */
 
 const env = vi.hoisted(() => ({ cloud: true }));
@@ -29,21 +29,37 @@ const integrations = vi.hoisted(() => ({ getSuggestionSourceStates: vi.fn() }));
 vi.mock('@/lib/actions/integrations', () => ({}));
 vi.mock('@/lib/prompt-tab-reads', () => integrations);
 // The list has tests of its own; here, where it sits and when it can load.
+type SuggestionsCardProps = React.ComponentProps<
+  typeof import('./_suggestions-card').SuggestionsCard
+>;
 const card = vi.hoisted(() => ({ mounts: 0 }));
+const viewer = vi.hoisted(() => ({ canManage: true }));
+vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => viewer }));
+vi.mock('@/hooks/use-feature-gate', () => ({ useFeatureGate: () => ({ canUse: () => true }) }));
+vi.mock('./_discover-topics', () => ({
+  useTopicIdeas: () => ({ ideas: [], loaded: true }),
+  NewTopicsView: () => null,
+}));
 vi.mock('./_suggestions-card', async () => {
   const { useEffect } = await import('react');
   return {
-    SuggestionsCard: () => {
+    SuggestionsCard: ({ sources, newTopics }: SuggestionsCardProps) => {
       useEffect(() => {
         card.mounts += 1;
       }, []);
-      return <div data-testid="suggestions-card">Prompt Suggestions</div>;
+      return (
+        <div data-testid="suggestions-card" data-view={newTopics?.view}>
+          {sources}
+          <button data-to="prompts" onClick={() => newTopics?.onChange('prompts')} />
+          <button data-to="topics" onClick={() => newTopics?.onChange('topics')} />
+        </div>
+      );
     },
   };
 });
 
 const { SuggestionsTab } = await import('./_suggestions-tab');
-const { DataSourcesPanel, showDataSources } = await import('./_data-sources-panel');
+const { DataSources } = await import('./_data-sources-panel');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -72,15 +88,13 @@ let container: HTMLDivElement;
 let root: Root;
 
 const panel = () => container.querySelector<HTMLElement>('[data-data-sources]');
-/** The sources' cards wait behind Details. */
+const trigger = () => container.querySelector<HTMLButtonElement>('[data-sources-trigger]')!;
+/** The sources' cards wait behind it. */
 async function openDetails() {
-  const details = container.querySelector<HTMLButtonElement>(
-    '[data-data-sources] button[aria-expanded]',
-  );
-  if (details?.getAttribute('aria-expanded') === 'false') await act(async () => details.click());
+  await act(async () => trigger().click());
 }
 const statuses = () =>
-  [...container.querySelectorAll<HTMLElement>('[data-source-status]')].map((el) => ({
+  [...document.querySelectorAll<HTMLElement>('[data-source-status]')].map((el) => ({
     state: el.dataset.sourceStatus,
     text: el.textContent,
     tall: el.className.includes('min-h-8'),
@@ -98,7 +112,9 @@ beforeEach(() => {
   env.cloud = true;
   card.mounts = 0;
   localStorage.clear();
-  integrations.getSuggestionSourceStates.mockReset();
+  viewer.canManage = true;
+  window.history.replaceState(null, '', '/');
+  integrations.getSuggestionSourceStates.mockReset().mockResolvedValue(allConnected);
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -110,32 +126,21 @@ afterEach(() => {
 });
 
 describe('Prompt Suggestions while it loads', () => {
-  it('shows the panel in place, statuses waiting, before the sources or the suggestions are read', async () => {
+  it('shows the sources in place, grey, before they or the suggestions are read', async () => {
     const read = deferred<SuggestionSourceStates>();
     integrations.getSuggestionSourceStates.mockReturnValue(read.promise);
     await act(async () => root.render(withIntl(<SuggestionsTab brandId="b1" />)));
 
     const first = panel();
     expect(first).not.toBeNull();
-    expect(first!.textContent).toContain('Suggestions ready:');
-    await openDetails();
-    expect(statuses()).toEqual([
-      { state: 'feeding', text: 'Enabled', tall: true },
-      { state: 'loading', text: '', tall: true },
-      { state: 'loading', text: '', tall: true },
-      { state: 'loading', text: '', tall: true },
-    ]);
-    // The list sits under it, already mounted, its read free to start.
-    const list = container.querySelector('[data-testid="suggestions-card"]')!;
-    expect(first!.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(trigger().disabled).toBe(true);
+    expect(trigger().querySelector('[data-slot="skeleton"]')).not.toBeNull();
     expect(card.mounts).toBe(1);
 
     await act(async () => read.resolve(allConnected));
-    // The same panel, its lines filled in place: nothing above the list came or went.
     expect(panel()).toBe(first);
-    expect(first!.querySelector('[data-sources-line]')!.textContent).toBe(
-      'Suggestions ready: from your AI answers, competitors, our search data, your Search Console, and your GA4.',
-    );
+    expect(trigger().textContent).toBe('From 4 sources');
+    await openDetails();
     expect(statuses()).toEqual([
       { state: 'feeding', text: 'Enabled', tall: true },
       { state: 'feeding', text: 'Enabled', tall: true },
@@ -161,54 +166,63 @@ describe('Prompt Suggestions while it loads', () => {
     ]);
   });
 
-  it('keeps the panel where it is, without statuses, when the read fails', async () => {
+  it('keeps the sources where they are, without statuses, when the read fails', async () => {
     const read = deferred<SuggestionSourceStates>();
     integrations.getSuggestionSourceStates.mockReturnValue(
       read.promise.then(() => Promise.reject(new Error('timeout'))),
     );
     await act(async () => root.render(withIntl(<SuggestionsTab brandId="b1" />)));
     const first = panel();
-    await openDetails();
     await act(async () => read.resolve(allConnected));
     expect(panel()).toBe(first);
+    await openDetails();
     expect(statuses().map((s) => s.state)).toEqual(['feeding', 'unknown', 'unknown', 'unknown']);
   });
-
-  it('shows nothing when dismissed, from the first frame', async () => {
-    localStorage.setItem('aeo:suggestion-sources-dismissed', '1');
-    integrations.getSuggestionSourceStates.mockReturnValue(new Promise(() => {}));
-    await act(async () => root.render(withIntl(<SuggestionsTab brandId="b1" />)));
-    expect(panel()).toBeNull();
-  });
 });
 
-// Owner (30 Nov 2026): once closed with ×, nothing brought the panel back.
-describe('DataSourcesPanel hidden and brought back', () => {
-  it('hides with × and comes back from the "…" menu\'s Connect data sources', async () => {
-    await act(async () => root.render(withIntl(<DataSourcesPanel states={allConnected} />)));
-    const hide = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Hide data sources"]',
+describe('Prompt Suggestions › Prompts | New topics', () => {
+  const view = () =>
+    container.querySelector<HTMLElement>('[data-testid="suggestions-card"]')!.dataset.view;
+  const show = () => act(async () => root.render(withIntl(<SuggestionsTab brandId="b1" />)));
+
+  it('opens on the prompts, and keeps New topics in the address', async () => {
+    await show();
+    expect(view()).toBe('prompts');
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-to="topics"]')!.click(),
     );
-    await act(async () => hide?.click());
-    expect(panel()).toBeNull();
-    expect(localStorage.getItem('aeo:suggestion-sources-dismissed')).toBe('1');
+    expect(view()).toBe('topics');
+    expect(window.location.hash).toBe('#discover-topics');
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-to="prompts"]')!.click(),
+    );
+    expect(view()).toBe('prompts');
+    expect(window.location.hash).toBe('');
+  });
 
-    await act(async () => showDataSources());
-    expect(panel()).not.toBeNull();
-    expect(localStorage.getItem('aeo:suggestion-sources-dismissed')).toBeNull();
+  it("opens on New topics from the Topics tab's and Today's link", async () => {
+    window.history.replaceState(null, '', '#discover-topics');
+    await show();
+    expect(view()).toBe('topics');
+  });
+
+  it('has no switch for someone the ideas are not for', async () => {
+    viewer.canManage = false;
+    await show();
+    expect(view()).toBeUndefined();
   });
 });
 
-describe('DataSourcesPanel self-hosted', () => {
+describe('DataSources self-hosted', () => {
   it('waits for the read, which says which sources this install has', async () => {
     env.cloud = false;
-    await act(async () => root.render(withIntl(<DataSourcesPanel states={undefined} />)));
+    await act(async () => root.render(withIntl(<DataSources states={undefined} />)));
     expect(panel()).toBeNull();
 
     await act(async () =>
       root.render(
         withIntl(
-          <DataSourcesPanel
+          <DataSources
             states={
               {
                 gsc: source({ configured: false }),
@@ -222,7 +236,7 @@ describe('DataSourcesPanel self-hosted', () => {
     );
     expect(panel()).toBeNull();
 
-    await act(async () => root.render(withIntl(<DataSourcesPanel states={null} />)));
+    await act(async () => root.render(withIntl(<DataSources states={null} />)));
     expect(panel()).toBeNull();
   });
 });

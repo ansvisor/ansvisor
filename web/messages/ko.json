@@ -20931,7 +20931,6 @@
       },
       "dismissFailed": "닫지 못했습니다",
       "title": "Prompt 추천",
-      "description": "내 데이터와 업계 트렌드를 바탕으로 한 AI 추천.",
       "clearAllTitle": "아래 나열된 모든 추천 닫기",
       "clearAll": "모두 지우기",
       "generateNew": "새 추천 생성",
@@ -20949,18 +20948,23 @@
       "noMatch": "이 필터와 일치하는 추천이 없습니다.",
       "impressions": "월 노출 {impressions}회",
       "dismissOne": "추천 닫기",
-      "newSuggestionsTitle": "새 Prompt 제안 받기"
+      "newSuggestionsTitle": "새 Prompt 제안 받기",
+      "views": {
+        "label": "Prompt 또는 새 토픽",
+        "prompts": "Prompt",
+        "topics": "새 토픽",
+        "promptsHint": "구매자가 AI에 묻는 질문입니다.",
+        "promptsAdd": "+로 추가하면 매일 추적합니다.",
+        "topicsHint": "아직 추적하지 않는 토픽입니다. 추가하면 전용 Prompt가 함께 들어옵니다."
+      }
     },
     "discover": {
-      "title": "새 성장 영역 찾기",
-      "count": "{count, plural, other {아이디어 #개}}",
+      "count": "{count, plural, other {아이디어 #개}} · 내 데이터에서 나온 것이 먼저",
       "refresh": "새 토픽 아이디어 받기",
       "refreshing": "토픽을 찾는 중…",
       "refreshFailed": "새 토픽 아이디어를 받지 못했습니다. 다시 시도하세요.",
       "noneFound": "지금은 새 토픽 아이디어가 없습니다. 나중에 다시 시도하세요.",
       "find": "새 토픽 찾기",
-      "slim": "Prompt가 아직 다루지 않는 토픽을 찾아보세요.",
-      "hide": "아이디어 숨기기. '새 토픽 찾기'를 누르면 다시 나타납니다.",
       "fromCatalog": "내 카탈로그에서",
       "catalogTitle": "재고 상품이 있고 아직 어떤 토픽에도 포함되지 않은 카탈로그 카테고리입니다.",
       "fromResearch": "AI 리서치",
@@ -20969,8 +20973,6 @@
       "whyResearch": "브랜드와 업계에 대한 AI 리서치로 찾았습니다. 어떤 토픽에도 포함되지 않았습니다.",
       "getPrompts": "Prompt 아이디어 받기",
       "howMany": "개수",
-      "more": "{count}개 더 보기",
-      "less": "간략히 보기",
       "newTopic": "새 토픽",
       "promptCount": "{count, plural, other {Prompt #개}}",
       "writing": "이 토픽의 Prompt를 작성하는 중…",
@@ -20992,7 +20994,8 @@
       "gone": "이 아이디어는 이미 추가되었거나 닫혔습니다.",
       "fromSearches": "AI 검색에서",
       "searchesTitle": "AI 엔진이 Prompt에 답하면서 한 검색입니다.",
-      "whySearch": "AI가 Prompt에 답하면서 ‘{query}’를 {count, plural, other {#번}} 검색했습니다."
+      "whySearch": "AI가 Prompt에 답하면서 ‘{query}’를 {count, plural, other {#번}} 검색했습니다.",
+      "empty": "지금은 토픽 아이디어가 없습니다. Prompt가 아직 다루지 않는 토픽을 찾아보세요."
     },
     "topicSuggestions": {
       "catalog": {
@@ -22288,8 +22291,6 @@
         "ga": "사이트에서 방문하는 페이지에서도 주제와 Prompt를 제안합니다.",
         "catalog": "주제가 없는 카테고리에서 주제를, 베스트셀러에서 구매 질문을 제안합니다."
       },
-      "hide": "데이터 소스 숨기기",
-      "connectAll": "데이터 소스 연결",
       "secure": "데이터는 안전하게 보호되며 공유되지 않습니다.",
       "connected": "연결됨",
       "enabled": "사용 중",
@@ -22301,10 +22302,8 @@
       "answersName": "AI 답변과 경쟁사",
       "searchDataName": "자체 검색 데이터 (DataForSEO)",
       "line": {
-        "ready": "제안 준비 완료:",
         "from": "{sources}에서 나온 제안입니다.",
         "invite": "{missing, select, both {GSC와 GA4도 연결하면 사이트의 검색과 방문 데이터도 활용해 제안합니다.} gsc {GSC도 연결하면 사이트의 검색 데이터도 활용해 제안합니다.} ga {GA4도 연결하면 사이트의 방문 데이터도 활용해 제안합니다.} other {}}",
-        "details": "자세히",
         "alwaysOn": "항상 켜짐",
         "byConnecting": "연결해서 추가",
         "answers": "AI 답변",
@@ -22313,7 +22312,8 @@
         "catalog": "카탈로그",
         "gsc": "Search Console",
         "ga": "GA4"
-      }
+      },
+      "count": "출처 {count}개 기반"
     },
     "volumeChart": {
       "empty": "검색량 데이터가 없습니다",

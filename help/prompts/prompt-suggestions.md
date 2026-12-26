@@ -62,19 +62,24 @@ Each source's label has its own colour: **Google Search Console** green, **Googl
 
 ## Your data sources
 
-A line above the list says where your suggestions come from now: your AI answers and the competitors in them, our search data and, on an online shop, your product catalog. While Search Console or GA4 isn't connected, the line asks for it, with **Connect** to **Settings › Integrations**: Ansvisor then also suggests topics and prompts from your site's searches and visits.
+At the top right of the **Prompt Suggestions** card, **From N sources (i)** says how many sources feed your suggestions now: your AI answers and the competitors in them, our search data and, on an online shop, your product catalog. While Search Console or GA4 isn't connected, **Connect** stands beside it and opens **Settings › Integrations**: Ansvisor then also suggests topics and prompts from your site's searches and visits.
 
-**Details** opens each source's card, those always on first, then those you connect, each with its status or **Connect**, **Map property** or **Add feed**. Hide the line with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**.
+Click it for each source's card, those always on first, then those you connect, each with its status or **Connect**, **Map property** or **Add feed**.
 
-## Discover new growth areas
+## Prompts or New topics
 
-Above the list, admins and managers see **Discover new growth areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **Find New Topics**, at the card's top right, gets up to 10 fresh ideas. Hidden with **×**, or with no idea open, the card stays as one slim line with **Find New Topics**, which brings the ideas back.
+The switch beside the card's title has two views, each with its count:
+
+- **Prompts**: questions your buyers ask AI, for the topics you track. Add one with **+** and we track it.
+- **New topics**: subjects you don't track yet, for admins and managers on a plan with topic suggestions. Add one and it comes with its own prompts.
+
+New topics lists every idea, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. **Find New Topics** gets up to 10 fresh ideas, and **×** dismisses one. Links from the Topics tab and Today open this view.
 
 ## Add a topic with its prompts
 
 **Get prompt ideas** writes five prompts for a topic, all ticked. Pick **10** or **25** beside **How many** to write that many instead. On an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, neither is the topic. Their first answers come within 24 hours. **Cancel** saves nothing.
 
-You never need a new topic to add prompts: the suggestions below go to the topics you have.
+You never need a new topic to add prompts: the suggestions under **Prompts** go to the topics you have.
 
 ## Shopping suggestions from your catalog
 

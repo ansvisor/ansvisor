@@ -18,7 +18,7 @@ import { Link } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
 import { LABEL_ICON, LABEL_TONE, type LabelTone } from '@/lib/label-tones';
 import { cn } from '@/lib/utils';
-import { DISCOVER_TOPICS_ID, byIdeaStrength } from '@/lib/topic-ideas';
+import { byIdeaStrength } from '@/lib/topic-ideas';
 import {
   dismissTopicSuggestion,
   refreshTopicSuggestions,
@@ -31,7 +31,6 @@ import {
   type IdeaPrompt,
 } from '@/lib/actions/discover-topics';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
-import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { PromptRoomLine, usePromptRoom } from '@/components/prompts/prompt-room';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
 import { Badge } from '@/components/ui/badge';
@@ -39,66 +38,41 @@ import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import type { TopicPromptCount } from '@/lib/ai-brand-setup';
 import { TOPIC_PROMPT_COUNTS } from './topic-prompts';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { peekRead, readKey, rememberRead } from '@/lib/read-cache';
 
 /**
- * "Discover new areas" on Prompts › Suggestions (topic suggestions mockup,
- * approved 2026-12-11): the brand's topic ideas above the prompt list, the
- * measured ones (its catalog) first. Two show, "Show N more" the rest. "Get
- * prompt ideas" opens the idea in place with five prompts, all ticked;
- * "Add topic and N prompts" adds the topic and those prompts together, and
- * Cancel saves nothing. × hides the card; "New topics" in the list's
- * toolbar brings it back with fresh ideas.
+ * New topics on Prompts › Suggestions (owner, 27 Dec 2026; the "Discover new
+ * growth areas" card above the prompt list before that): the brand's topic
+ * ideas, the measured ones (its catalog) first, in the Prompt Suggestions
+ * card's second view. "Get prompt ideas" opens the idea in place with five
+ * prompts, all ticked; "Add topic and N prompts" adds the topic and those
+ * prompts together, and Cancel saves nothing.
  */
-
-/** Ideas shown before "Show N more". */
-const SHOWN = 2;
-
-const hiddenKey = (brandId: string) => `aeo:discover-topics-hidden:${brandId}`;
 
 export interface TopicIdeas {
   ideas: TopicSuggestion[];
-  /** The card is for this person: they may add topics, on a plan with ideas. */
+  /** The ideas are for this person: they may add topics, on a plan with ideas. */
   allowed: boolean;
   /** The ideas were read (or refreshed) at least once. */
   loaded: boolean;
   refreshing: boolean;
-  /** Hidden with × on this browser, until Find New Topics. */
-  hidden: boolean;
-  /** Find New Topics: ten fresh ideas, and the card shown again. */
+  /** Find New Topics: ten fresh ideas. */
   refresh: () => Promise<void>;
-  hide: () => void;
   remove: (id: string) => void;
   restore: (idea: TopicSuggestion) => void;
 }
 
 /**
- * The brand's open topic ideas, read only for a person the card is for
+ * The brand's open topic ideas, read only for a person they are for
  * (`allowed`).
  */
 export function useTopicIdeas(brandId: string, allowed: boolean): TopicIdeas {
   const t = useTranslations('prompts.discover');
   const [state, setState] = useState<{ brandId: string; ideas: TopicSuggestion[] } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [hidden, setHidden] = useState(false);
-
-  useEffect(() => {
-    let stored = false;
-    try {
-      // A link to the card (the Topics tab's strip, Today) brings it back.
-      if (window.location.hash === `#${DISCOVER_TOPICS_ID}`) {
-        localStorage.removeItem(hiddenKey(brandId));
-      }
-      stored = localStorage.getItem(hiddenKey(brandId)) === '1';
-    } catch {
-      // Storage unavailable (private mode): the card shows.
-    }
-    setHidden(stored);
-  }, [brandId]);
 
   const fresh = state?.brandId === brandId;
   // Opening the page again: the last ideas show while they're read anew.
@@ -113,7 +87,7 @@ export function useTopicIdeas(brandId: string, allowed: boolean): TopicIdeas {
     let cancelled = false;
     getTopicSuggestions(brandId)
       .then((read) => {
-        // A failed read leaves the card away: the list below is the page's work.
+        // A failed read shows as none: Find New Topics is there to ask again.
         if (!cancelled) setState({ brandId, ideas: read.ok ? read.suggestions : [] });
       })
       .catch(() => !cancelled && setState({ brandId, ideas: [] }));
@@ -125,12 +99,6 @@ export function useTopicIdeas(brandId: string, allowed: boolean): TopicIdeas {
   const refresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      localStorage.removeItem(hiddenKey(brandId));
-    } catch {
-      // The card shows for this visit anyway.
-    }
-    setHidden(false);
-    try {
       const fresh = await refreshTopicSuggestions(brandId);
       setState({ brandId, ideas: fresh });
       if (fresh.length === 0) toast.info(t('noneFound'));
@@ -140,16 +108,6 @@ export function useTopicIdeas(brandId: string, allowed: boolean): TopicIdeas {
       setRefreshing(false);
     }
   }, [brandId, t]);
-
-  const hide = useCallback(() => {
-    track('discover_topics_hidden');
-    setHidden(true);
-    try {
-      localStorage.setItem(hiddenKey(brandId), '1');
-    } catch {
-      // Hidden for this visit only.
-    }
-  }, [brandId]);
 
   const remove = useCallback(
     (id: string) =>
@@ -171,16 +129,14 @@ export function useTopicIdeas(brandId: string, allowed: boolean): TopicIdeas {
   );
 
   const ideas = useMemo(() => (shown ? byIdeaStrength(shown) : []), [shown]);
-  return { ideas, allowed, loaded, refreshing, hidden, refresh, hide, remove, restore };
+  return { ideas, allowed, loaded, refreshing, refresh, remove, restore };
 }
 
 /**
- * The card, for those it is for (owner, 11 Dec 2026): while the ideas are
- * read, its frame with two grey rows, so it never drops in late and moves
- * the list below; hidden with ×, or with no idea open, a slim line. Find
- * New Topics, a labelled button, is in every one.
+ * The view, for those the ideas are for: grey rows while they are read, one
+ * line with none open. Find New Topics, a labelled button, is in every one.
  */
-export function DiscoverTopicsCard({
+export function NewTopicsView({
   brandId,
   ideas: topicIdeas,
   onAdded,
@@ -194,24 +150,15 @@ export function DiscoverTopicsCard({
   const tActions = useTranslations('readOnly.actions');
   const tSuggestions = useTranslations('prompts.suggestions');
   const { guard } = useUpgradeGate();
-  const { ideas, allowed, loaded, hidden, refreshing, refresh, hide, remove, restore } = topicIdeas;
-  const [showAll, setShowAll] = useState(false);
+  const { ideas, allowed, loaded, refreshing, refresh, remove, restore } = topicIdeas;
   const [openId, setOpenId] = useState<string | null>(null);
-  // The topic just added, said in the card (mockup section 3) until the next step.
+  // The topic just added, said above the ideas until the next step.
   const [done, setDone] = useState<Added | null>(null);
-  const shows = loaded && !hidden && ideas.length > 0;
-  // Reached by its link: in view once it shows.
-  useEffect(() => {
-    if (shows && window.location.hash === `#${DISCOVER_TOPICS_ID}`) {
-      document.getElementById(DISCOVER_TOPICS_ID)?.scrollIntoView({ block: 'start' });
-    }
-  }, [shows]);
 
   if (!allowed) return null;
   const findTopics = (
     <Button
       type="button"
-      variant="outline"
       size="sm"
       className="gap-2"
       title={t('refresh')}
@@ -222,66 +169,12 @@ export function DiscoverTopicsCard({
       {refreshing ? (
         <Loader2 className="h-3.5 w-3.5 animate-spin" />
       ) : (
-        <Sparkles className={cn('h-3.5 w-3.5', LABEL_ICON.yours)} />
+        <Sparkles className="h-3.5 w-3.5" />
       )}
       {refreshing ? t('refreshing') : t('find')}
     </Button>
   );
-  const heading = (
-    <>
-      <Sparkles className={cn('h-4 w-4 shrink-0', LABEL_ICON.yours)} />
-      <h2 className="text-sm font-semibold">{t('title')}</h2>
-    </>
-  );
-
-  if (hidden || (loaded && ideas.length === 0 && !done)) {
-    return (
-      <Card
-        id={DISCOVER_TOPICS_ID}
-        data-slot="discover-topics"
-        data-state="slim"
-        className="mb-4 scroll-mt-20 gap-0 px-4 py-2.5"
-      >
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {heading}
-          <span className="text-xs text-muted-foreground">{t('slim')}</span>
-          <span className="flex-1" />
-          {findTopics}
-        </div>
-      </Card>
-    );
-  }
-  if (!loaded) {
-    return (
-      <Card
-        id={DISCOVER_TOPICS_ID}
-        data-slot="discover-topics"
-        data-state="loading"
-        aria-busy
-        className="mb-4 scroll-mt-20 gap-0 px-4 py-3"
-      >
-        <div className="flex items-center gap-2">
-          {heading}
-          <span className="flex-1" />
-          {findTopics}
-        </div>
-        <ul className="mt-3 grid gap-2.5 md:grid-cols-2" aria-hidden>
-          {[0, 1].map((row) => (
-            <li key={row} className="space-y-2 rounded-lg border bg-card px-3.5 py-3">
-              <Skeleton className="h-4 w-2/5" />
-              <Skeleton className="h-3 w-full" />
-              <Skeleton className="h-3 w-3/4" />
-            </li>
-          ))}
-        </ul>
-        {/* Where Show N more sits. */}
-        <div className="mt-2 h-8" aria-hidden />
-      </Card>
-    );
-  }
   const open = ideas.find((idea) => idea.id === openId) ?? null;
-  const shown = showAll ? ideas : ideas.slice(0, SHOWN);
-  const more = ideas.length - SHOWN;
 
   const dismiss = (idea: TopicSuggestion) => {
     track('discover_topic_dismissed', { source: idea.source });
@@ -293,32 +186,18 @@ export function DiscoverTopicsCard({
   };
 
   return (
-    <Card
-      id={DISCOVER_TOPICS_ID}
-      data-slot="discover-topics"
-      className="@container mb-4 scroll-mt-20 gap-0 px-4 py-3"
-    >
-      <div className="flex items-center gap-2">
-        {heading}
-        {ideas.length > 0 && (
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {t('count', { count: ideas.length })}
-          </span>
-        )}
-        <span className="flex-1" />
+    <div data-slot="new-topics" aria-busy={!loaded} className="@container">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground tabular-nums">
+          {!loaded ? (
+            <Skeleton className="h-3.5 w-44" />
+          ) : ideas.length > 0 ? (
+            t('count', { count: ideas.length })
+          ) : (
+            t('empty')
+          )}
+        </p>
         {findTopics}
-        <HeaderIconAction label={t('hide')}>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t('hide')}
-            onClick={hide}
-            className="text-muted-foreground"
-          >
-            <X className="h-3.5 w-3.5" />
-          </Button>
-        </HeaderIconAction>
       </div>
 
       {done && !open && (
@@ -337,32 +216,43 @@ export function DiscoverTopicsCard({
         </p>
       )}
 
-      {open ? (
-        <IdeaPrompts
-          key={open.id}
-          brandId={brandId}
-          idea={open}
-          onCancel={() => setOpenId(null)}
-          onAdded={(added) => {
-            setOpenId(null);
-            setDone(added.waiting === 0 ? added : null);
-            remove(open.id);
-            onAdded?.();
-          }}
-          onGone={() => {
-            setOpenId(null);
-            remove(open.id);
-          }}
-        />
-      ) : (
-        <>
-          {/* Two columns only when the card itself is wide: with the sidebar
-              and Chat open it is not, whatever the window (owner, 24 Dec 2026). */}
-          <ul className="mt-3 grid gap-2.5 @3xl:grid-cols-2">
-            {shown.map((idea) => (
+      {!loaded && (
+        <ul className="mt-3 space-y-2.5" aria-hidden>
+          {[0, 1, 2].map((row) => (
+            <li key={row} className="space-y-2 rounded-lg border bg-card px-3.5 py-3">
+              <Skeleton className="h-4 w-2/5" />
+              <Skeleton className="h-3 w-3/4" />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {ideas.length > 0 && (
+        <ul className="mt-3 space-y-2.5">
+          {ideas.map((idea) =>
+            idea.id === openId ? (
+              <li key={idea.id}>
+                <IdeaPrompts
+                  brandId={brandId}
+                  idea={idea}
+                  onCancel={() => setOpenId(null)}
+                  onAdded={(added) => {
+                    setOpenId(null);
+                    setDone(added.waiting === 0 ? added : null);
+                    remove(idea.id);
+                    onAdded?.();
+                  }}
+                  onGone={() => {
+                    setOpenId(null);
+                    remove(idea.id);
+                  }}
+                />
+              </li>
+            ) : (
               <IdeaRow
                 key={idea.id}
                 idea={idea}
+                quiet={open !== null}
                 onOpen={guard(
                   () => {
                     track('discover_topic_prompts_opened', { source: idea.source });
@@ -373,25 +263,11 @@ export function DiscoverTopicsCard({
                 )}
                 onDismiss={guard(() => dismiss(idea), { action: tActions('dismissSuggestions') })}
               />
-            ))}
-          </ul>
-          {more > 0 && (
-            <div className="mt-2 flex justify-center">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-expanded={showAll}
-                onClick={() => setShowAll((all) => !all)}
-                className="text-muted-foreground"
-              >
-                {showAll ? t('less') : t('more', { count: more })}
-              </Button>
-            </div>
+            ),
           )}
-        </>
+        </ul>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -455,10 +331,13 @@ function ReasonBadge({ idea }: { idea: TopicSuggestion }) {
 
 function IdeaRow({
   idea,
+  quiet,
   onOpen,
   onDismiss,
 }: {
   idea: TopicSuggestion;
+  /** Another idea is open: its Add is the one that stands out. */
+  quiet: boolean;
   onOpen: () => void;
   onDismiss: () => void;
 }) {
@@ -506,7 +385,13 @@ function IdeaRow({
         </p>
       </div>
       <div className="ms-auto flex shrink-0 items-center gap-3">
-        <Button type="button" size="sm" onClick={onOpen} className="shrink-0">
+        <Button
+          type="button"
+          size="sm"
+          variant={quiet ? 'outline' : 'default'}
+          onClick={onOpen}
+          className="shrink-0"
+        >
           {t('getPrompts')}
         </Button>
         <Button
@@ -642,7 +527,7 @@ function IdeaPrompts({
     );
 
   return (
-    <div data-discover-open={idea.id} className="mt-3 rounded-lg border bg-card p-4">
+    <div data-discover-open={idea.id} className="rounded-lg border border-gold bg-card p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-sm font-semibold">{idea.name}</h3>
         <Badge variant="outline" className={cn('text-xs font-normal', LABEL_TONE.yours)}>

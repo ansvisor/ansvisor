@@ -20950,7 +20950,6 @@
       },
       "dismissFailed": "Nie udało się odrzucić",
       "title": "Sugestie Promptów",
-      "description": "Sugestie oparte na AI, bazujące na Twoich danych i trendach branżowych.",
       "clearAllTitle": "Odrzuć wszystkie wymienione poniżej sugestie",
       "clearAll": "Wyczyść wszystko",
       "generateNew": "Wygeneruj nowe sugestie",
@@ -20968,18 +20967,23 @@
       "noMatch": "Żadne sugestie nie pasują do tego filtra.",
       "impressions": "{impressions} wyśw./mies.",
       "dismissOne": "Odrzuć sugestię",
-      "newSuggestionsTitle": "Pobierz nowe sugestie promptów"
+      "newSuggestionsTitle": "Pobierz nowe sugestie promptów",
+      "views": {
+        "label": "Prompty lub nowe tematy",
+        "prompts": "Prompty",
+        "topics": "Nowe tematy",
+        "promptsHint": "Pytania, które Twoi klienci zadają AI.",
+        "promptsAdd": "Dodaj pytanie przyciskiem +, a będziemy je śledzić codziennie.",
+        "topicsHint": "Tematy, których jeszcze nie śledzisz. Dodaj temat, a dostaniesz go z jego promptami."
+      }
     },
     "discover": {
-      "title": "Odkryj nowe obszary wzrostu",
-      "count": "{count, plural, one {# pomysł} few {# pomysły} many {# pomysłów} other {# pomysłu}}",
+      "count": "{count, plural, one {# pomysł} few {# pomysły} many {# pomysłów} other {# pomysłu}} · najpierw te z Twoich danych",
       "refresh": "Pobierz nowe pomysły na tematy",
       "refreshing": "Szukanie tematów…",
       "refreshFailed": "Nie udało się pobrać nowych pomysłów na tematy. Spróbuj ponownie.",
       "noneFound": "Teraz brak nowych pomysłów na tematy. Spróbuj później.",
       "find": "Znajdź nowe tematy",
-      "slim": "Znajdź tematy, których Twoje prompty jeszcze nie obejmują.",
-      "hide": "Ukryj pomysły. Znajdź nowe tematy przywróci je.",
       "fromCatalog": "Z Twojego katalogu",
       "catalogTitle": "Kategoria Twojego katalogu z produktami na stanie, której nie obejmuje jeszcze żaden Twój temat.",
       "fromResearch": "Badanie AI",
@@ -20988,8 +20992,6 @@
       "whyResearch": "Badanie AI Twojej marki i branży to znalazło; nie obejmuje tego żaden Twój temat.",
       "getPrompts": "Pobierz pomysły na prompty",
       "howMany": "Ile",
-      "more": "Pokaż jeszcze {count}",
-      "less": "Pokaż mniej",
       "newTopic": "Nowy temat",
       "promptCount": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}}",
       "writing": "Piszemy prompty dla tego tematu…",
@@ -21011,7 +21013,8 @@
       "gone": "Ten pomysł został już dodany lub odrzucony.",
       "fromSearches": "Z wyszukiwań AI",
       "searchesTitle": "Wyszukiwanie, które silniki AI wykonały, odpowiadając na Twoje prompty.",
-      "whySearch": "AI szukało „{query}” {count, plural, one {# raz} few {# razy} many {# razy} other {# razy}}, odpowiadając na Twoje prompty."
+      "whySearch": "AI szukało „{query}” {count, plural, one {# raz} few {# razy} many {# razy} other {# razy}}, odpowiadając na Twoje prompty.",
+      "empty": "Brak pomysłów na tematy. Znajdź tematy, których Twoje prompty jeszcze nie obejmują."
     },
     "topicSuggestions": {
       "catalog": {
@@ -22307,8 +22310,6 @@
         "ga": "Sugestie tematów i promptów także na podstawie stron, które ludzie odwiedzają w Twojej witrynie.",
         "catalog": "Tematy z kategorii bez tematu i pytania zakupowe o Twoje bestsellery."
       },
-      "hide": "Ukryj źródła danych",
-      "connectAll": "Połącz źródła danych",
       "secure": "Twoje dane są bezpieczne i nigdy nie są udostępniane.",
       "connected": "Połączono",
       "enabled": "Włączone",
@@ -22320,10 +22321,8 @@
       "answersName": "Twoje odpowiedzi AI i konkurenci",
       "searchDataName": "Nasze dane wyszukiwania (DataForSEO)",
       "line": {
-        "ready": "Sugestie gotowe:",
-        "from": "na podstawie {sources}.",
+        "from": "Sugestie powstają na podstawie {sources}.",
         "invite": "{missing, select, both {Połącz też GSC i GA4; Ansvisor wykorzysta wtedy również wyszukiwania i wizyty w Twojej witrynie.} gsc {Połącz też GSC; Ansvisor wykorzysta wtedy również wyszukiwania prowadzące do Twojej witryny.} ga {Połącz też GA4; Ansvisor wykorzysta wtedy również wizyty w Twojej witrynie.} other {}}",
-        "details": "Szczegóły",
         "alwaysOn": "Zawsze włączone",
         "byConnecting": "Dodaj, łącząc",
         "answers": "Twoich odpowiedzi AI",
@@ -22332,7 +22331,8 @@
         "catalog": "Twojego katalogu",
         "gsc": "Twojego Search Console",
         "ga": "Twojego GA4"
-      }
+      },
+      "count": "Z {count, plural, one {# źródła} few {# źródeł} many {# źródeł} other {# źródła}}"
     },
     "volumeChart": {
       "empty": "Brak danych o wolumenie",

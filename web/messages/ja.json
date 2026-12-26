@@ -20949,7 +20949,6 @@
       },
       "dismissFailed": "却下できませんでした",
       "title": "Promptの提案",
-      "description": "データと業界トレンドに基づくAIの提案。",
       "clearAllTitle": "下に表示されているすべての提案を却下",
       "clearAll": "すべてクリア",
       "generateNew": "新しい提案を生成",
@@ -20967,18 +20966,23 @@
       "noMatch": "このフィルターに一致する提案はありません。",
       "impressions": "月{impressions}回表示",
       "dismissOne": "提案を却下",
-      "newSuggestionsTitle": "新しいPromptの提案を取得"
+      "newSuggestionsTitle": "新しいPromptの提案を取得",
+      "views": {
+        "label": "Promptまたは新しいトピック",
+        "prompts": "Prompt",
+        "topics": "新しいトピック",
+        "promptsHint": "購入者がAIに尋ねる質問です。",
+        "promptsAdd": "+で追加すると、毎日追跡します。",
+        "topicsHint": "まだ追跡していないトピックです。追加すると専用のPromptも一緒に入ります。"
+      }
     },
     "discover": {
-      "title": "新しい成長領域を見つける",
-      "count": "{count, plural, other {#件のアイデア}}",
+      "count": "{count, plural, other {#件のアイデア}} · 自社データからのものを先に表示",
       "refresh": "新しいトピックのアイデアを取得",
       "refreshing": "トピックを探しています…",
       "refreshFailed": "新しいトピックのアイデアを取得できませんでした。もう一度お試しください。",
       "noneFound": "現在、新しいトピックのアイデアはありません。後でもう一度お試しください。",
       "find": "新しいトピックを探す",
-      "slim": "Promptがまだカバーしていないトピックを見つけます。",
-      "hide": "アイデアを非表示。「新しいトピックを探す」で再表示されます。",
       "fromCatalog": "カタログから",
       "catalogTitle": "在庫のある商品があり、まだどのトピックにも含まれていないカタログのカテゴリです。",
       "fromResearch": "AIリサーチ",
@@ -20987,8 +20991,6 @@
       "whyResearch": "ブランドと業界に関するAIリサーチで見つかりました。どのトピックにも含まれていません。",
       "getPrompts": "Promptのアイデアを取得",
       "howMany": "件数",
-      "more": "さらに{count}件表示",
-      "less": "表示を減らす",
       "newTopic": "新しいトピック",
       "promptCount": "{count, plural, other {#件のPrompt}}",
       "writing": "このトピックのPromptを作成しています…",
@@ -21010,7 +21012,8 @@
       "gone": "このアイデアはすでに追加または却下されています。",
       "fromSearches": "AI検索から",
       "searchesTitle": "AIエンジンがPromptに回答する際に行った検索です。",
-      "whySearch": "AIはPromptに回答する際に「{query}」を{count, plural, other {#回}}検索しました。"
+      "whySearch": "AIはPromptに回答する際に「{query}」を{count, plural, other {#回}}検索しました。",
+      "empty": "今はトピックのアイデアがありません。Promptがまだカバーしていないトピックを見つけましょう。"
     },
     "topicSuggestions": {
       "catalog": {
@@ -22306,8 +22309,6 @@
         "ga": "サイトで閲覧されているページからもトピックとPromptを提案します。",
         "catalog": "トピックのないカテゴリからトピックを、売れ筋商品から購入に関する質問を提案します。"
       },
-      "hide": "データソースを非表示",
-      "connectAll": "データソースを連携",
       "secure": "データは安全に保護され、共有されることはありません。",
       "connected": "連携済み",
       "enabled": "有効",
@@ -22319,10 +22320,8 @@
       "answersName": "AI回答と競合",
       "searchDataName": "当社の検索データ（DataForSEO）",
       "line": {
-        "ready": "提案の準備ができました：",
-        "from": "{sources}をもとにしています。",
+        "from": "提案は{sources}をもとにしています。",
         "invite": "{missing, select, both {GSCとGA4も連携すると、サイトへの検索と訪問も活用して提案します。} gsc {GSCも連携すると、サイトへの検索も活用して提案します。} ga {GA4も連携すると、サイトへの訪問も活用して提案します。} other {}}",
-        "details": "詳細",
         "alwaysOn": "常にオン",
         "byConnecting": "連携して追加",
         "answers": "AI回答",
@@ -22331,7 +22330,8 @@
         "catalog": "カタログ",
         "gsc": "Search Console",
         "ga": "GA4"
-      }
+      },
+      "count": "{count}件のソースから"
     },
     "volumeChart": {
       "empty": "ボリュームデータがありません",
