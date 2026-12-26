@@ -76,6 +76,7 @@ import { KeepCurrentTheme } from '@/components/theme/keep-current-theme';
 import { Ga4Events } from '@/components/analytics/ga4-events';
 import { ga4MeasurementId } from '@/lib/ga4/config';
 import { sendSignupEventOnce, signupAttributionFrom } from '@/lib/signup-event';
+import { isSidebarCollapsedValue, SIDEBAR_COOKIE } from '@/lib/sidebar-cookie';
 import { mustUseSso } from '@/lib/sso-enforce';
 import { IdleSignOut } from '@/components/auth/idle-sign-out';
 import { isIdleTimeoutMinutes } from '@/lib/idle-sign-out';
@@ -168,6 +169,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // here. In the background, and before onboarding's redirect, where a new
   // account goes.
   if (profile) sendSignupEventOnce(user, signupAttributionFrom(await cookies()));
+
+  // The menu's width on the first draw: the person's own, never moved after.
+  const sidebarCollapsed = isSidebarCollapsedValue((await cookies()).get(SIDEBAR_COOKIE)?.value);
 
   // Setup after purchase put off by its admin ("Manage your plan" on the
   // setup screens, for half an hour): checked against the plan and the role
@@ -537,7 +541,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                     >
                                       {/* Ansvisor staff: the account menu links the staff pages. */}
                                       <StaffProvider staff={staff}>
-                                        <Sidebar />
+                                        <Sidebar initialCollapsed={sidebarCollapsed} />
                                       </StaffProvider>
                                     </ExtensionsProvider>
                                   </SidebarErrorBoundary>
