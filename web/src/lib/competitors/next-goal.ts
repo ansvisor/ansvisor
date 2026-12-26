@@ -205,7 +205,9 @@ export function trailingTopics(
   for (const group of groups) {
     const topic = group.promptCategory?.trim();
     if (!topic) continue;
-    byTopic.set(topic, [...(byTopic.get(topic) ?? []), group]);
+    const items = byTopic.get(topic);
+    if (items) items.push(group);
+    else byTopic.set(topic, [group]);
   }
   return [...byTopic]
     .filter(([, items]) => items.reduce((sum, g) => sum + g.runs, 0) >= LOW_SAMPLE_RUNS)

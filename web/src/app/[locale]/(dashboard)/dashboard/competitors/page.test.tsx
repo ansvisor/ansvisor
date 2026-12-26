@@ -37,6 +37,7 @@ vi.mock('@/lib/visibility-reads', () => {
       trackingWindow: null,
     })),
     getHeadToHeadComparison: vi.fn(),
+    getCompetitorGoalTopics: vi.fn(async () => []),
     getHeadToHeadRuns: vi.fn(),
     getCompetitorSentiment: vi.fn(async () => ({ brand: null, competitors: {} })),
   };
@@ -128,6 +129,11 @@ vi.mock('@/i18n/navigation', () => ({
     </a>
   ),
 }));
+// What the page keeps between ranges, a fresh one for each render of it.
+vi.mock('@/components/brand-visibility/read-cache', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/components/brand-visibility/read-cache')>();
+  return { ...real, pageReadCache: () => real.createReadCache() };
+});
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 // The brand's first run, as useFirstRun reads it; none unless a test sets one.
 const firstRun = vi.hoisted(() => ({ run: null as unknown }));
@@ -1215,8 +1221,16 @@ describe('your next goal, the Road to #1 and your own card', () => {
     gaps: [],
     strengths: [],
   };
+  const topics = [
+    { topic: 'AI rank tracking', you: 10, them: 40, diff: -30 },
+    { topic: 'AI citations', you: 20, them: 30, diff: -10 },
+  ];
   const scrollIntoView = vi.fn();
   const slot = (name: string) => container.querySelector<HTMLElement>(`[data-slot="${name}"]`);
+  const pickRange = (preset: string) =>
+    act(async () =>
+      (dateRange.props as unknown as { onChange: (next: string) => void }).onChange(preset),
+    );
   const action = (name: string) =>
     container.querySelector<HTMLButtonElement>(`[data-action="competitors.${name}"]`);
   const cardOf = (name: string) =>
@@ -1229,6 +1243,7 @@ describe('your next goal, the Road to #1 and your own card', () => {
     competitorActions.getCompetitors.mockResolvedValue(rivals);
     vi.mocked(tracking.getCompetitorComparison).mockResolvedValue(comparison);
     vi.mocked(tracking.getHeadToHeadComparison).mockResolvedValue(h2h as never);
+    vi.mocked(tracking.getCompetitorGoalTopics).mockResolvedValue(topics);
     // Over 30 days: "this month".
     window.history.replaceState(null, '', '/?preset=30d');
     vi.stubGlobal(
@@ -1270,38 +1285,43 @@ describe('your next goal, the Road to #1 and your own card', () => {
     expect(slot('you-change')!.className).toContain('dark:text-green-400');
   });
 
-  it('reads nothing new on the first render, then the goal rival’s head-to-head after it shows', async () => {
+  it('reads nothing new on the first render, then the goal rival’s topics after it shows', async () => {
     const tracking = await import('@/lib/visibility-reads');
     let answer!: (value: typeof comparison) => void;
     vi.mocked(tracking.getCompetitorComparison).mockReturnValue(
       new Promise((resolve) => (answer = resolve)),
     );
-    let answerH2h!: (value: typeof h2h) => void;
-    vi.mocked(tracking.getHeadToHeadComparison).mockReturnValue(
-      new Promise((resolve) => (answerH2h = resolve)) as never,
+    let answerTopics!: (value: typeof topics) => void;
+    vi.mocked(tracking.getCompetitorGoalTopics).mockReturnValue(
+      new Promise((resolve) => (answerTopics = resolve)),
     );
     await render(false);
     // The first render's reads, as before: the competitors, the merged ones, the comparison.
     expect(competitorActions.getCompetitors).toHaveBeenCalledTimes(1);
     expect(competitorActions.getMergedCompetitors).toHaveBeenCalledTimes(1);
     expect(tracking.getCompetitorComparison).toHaveBeenCalledTimes(1);
-    expect(tracking.getHeadToHeadComparison).not.toHaveBeenCalled();
+    expect(tracking.getCompetitorGoalTopics).not.toHaveBeenCalled();
     expect(competitorActions.getCompetitorTimeline).not.toHaveBeenCalled();
     expect(slot('next-goal')).toBeNull();
+    // Its place is held, so the list under it stays where it is.
+    expect(slot('next-goal-loading')).not.toBeNull();
 
     await act(async () => answer(comparison));
     // The goal shows at once from the comparison; only its topics wait.
     expect(slot('next-goal')!.querySelector('h2')!.textContent).toBe('Pass Peec AI for #3');
+    expect(slot('next-goal-loading')).toBeNull();
     expect(slot('goal-platform')!.textContent).toContain('names you in 24% of prompts');
     expect(slot('goal-topics-loading')).not.toBeNull();
     expect(slot('you-card')).not.toBeNull();
-    expect(tracking.getHeadToHeadComparison).toHaveBeenCalledTimes(1);
-    const call = vi.mocked(tracking.getHeadToHeadComparison).mock.lastCall!;
+    expect(tracking.getCompetitorGoalTopics).toHaveBeenCalledTimes(1);
+    const call = vi.mocked(tracking.getCompetitorGoalTopics).mock.lastCall!;
+    // The few topics, not the whole head-to-head.
+    expect(tracking.getHeadToHeadComparison).not.toHaveBeenCalled();
     expect(call.slice(0, 2)).toEqual(['b1', 'c3']);
     const { dayFrom, dayTo } = call[2]!;
     expect((Date.parse(dayTo!) - Date.parse(dayFrom!)) / 86_400_000).toBe(29);
 
-    await act(async () => answerH2h(h2h));
+    await act(async () => answerTopics(topics));
     expect(slot('goal-topics-loading')).toBeNull();
     expect([...slot('goal-topics')!.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
       'AI rank tracking',
@@ -1309,7 +1329,79 @@ describe('your next goal, the Road to #1 and your own card', () => {
     ]);
     // Read once per rival and window: nothing again on a re-render.
     await render(false);
-    expect(tracking.getHeadToHeadComparison).toHaveBeenCalledTimes(1);
+    expect(tracking.getCompetitorGoalTopics).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the last range on screen, dimmed, and reads the topics beside the new ranking', async () => {
+    const tracking = await import('@/lib/visibility-reads');
+    vi.mocked(tracking.getCompetitorSentiment).mockResolvedValue({
+      brand: { positive: 7, neutral: 2, negative: 1 },
+      competitors: {},
+    });
+    await render(false);
+    vi.mocked(tracking.getCompetitorGoalTopics).mockClear();
+    let answer!: (value: typeof comparison) => void;
+    vi.mocked(tracking.getCompetitorComparison).mockReturnValue(
+      new Promise((resolve) => (answer = resolve)),
+    );
+    let answerTopics!: (value: typeof topics) => void;
+    vi.mocked(tracking.getCompetitorGoalTopics).mockReturnValue(
+      new Promise((resolve) => (answerTopics = resolve)),
+    );
+    vi.mocked(tracking.getCompetitorSentiment).mockReturnValue(new Promise(() => {}));
+
+    await pickRange('7d');
+    // Nothing leaves the page: the goal, its topics, the cards and their tone.
+    expect(slot('goal-and-road')!.getAttribute('aria-busy')).toBe('true');
+    expect(slot('goal-topics')).not.toBeNull();
+    expect(slot('competitor-grid')!.closest('[aria-busy="true"]')).not.toBeNull();
+    expect(slot('you-card')!.querySelector('[data-slot="card-sentiment"]')).not.toBeNull();
+    expect(slot('sentiment-key')).not.toBeNull();
+    // For the rival on screen, without waiting for the ranking.
+    const call = vi.mocked(tracking.getCompetitorGoalTopics).mock.lastCall!;
+    expect(call.slice(0, 2)).toEqual(['b1', 'c3']);
+    expect((Date.parse(call[2]!.dayTo!) - Date.parse(call[2]!.dayFrom!)) / 86_400_000).toBe(6);
+
+    await act(async () => answer(comparison));
+    expect(slot('goal-and-road')!.getAttribute('aria-busy')).toBeNull();
+    // Only what is still the last range's is dimmed.
+    expect(slot('goal-topics')!.parentElement!.getAttribute('aria-busy')).toBe('true');
+    await act(async () => answerTopics([topics[1]]));
+    expect(slot('goal-topics')!.parentElement!.getAttribute('aria-busy')).toBeNull();
+    expect(slot('goal-topics')!.textContent).toBe('AI citations');
+    expect(tracking.getCompetitorGoalTopics).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a range picked again at once, and reads it again quietly', async () => {
+    const tracking = await import('@/lib/visibility-reads');
+    await render(false);
+    vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({
+      ...comparison,
+      brands: [entry('Acme', true, 28.2, 0), entry('Ahrefs', false, 40, 0, 'c2')],
+    });
+    await pickRange('7d');
+    expect(slot('next-goal')!.querySelector('h2')!.textContent).toBe('Pass Ahrefs for #1');
+    vi.mocked(tracking.getCompetitorComparison).mockClear();
+    vi.mocked(tracking.getCompetitorComparison).mockReturnValue(new Promise(() => {}));
+    vi.mocked(tracking.getCompetitorGoalTopics).mockReturnValue(new Promise(() => {}));
+    await pickRange('30d');
+    expect(slot('next-goal')!.querySelector('h2')!.textContent).toBe('Pass Peec AI for #3');
+    expect(slot('goal-and-road')!.getAttribute('aria-busy')).toBeNull();
+    expect(slot('goal-topics')).not.toBeNull();
+    expect(tracking.getCompetitorComparison).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the open head-to-head, dimmed, while a new range’s is read', async () => {
+    const tracking = await import('@/lib/visibility-reads');
+    window.history.replaceState(null, '', '/?preset=30d&competitor=c1');
+    await render(false);
+    expect(slot('head-to-head')!.getAttribute('aria-busy')).toBeNull();
+    vi.mocked(tracking.getHeadToHeadComparison).mockReturnValue(new Promise(() => {}));
+    await pickRange('7d');
+    expect(slot('head-to-head')!.getAttribute('aria-busy')).toBe('true');
+    // Another competitor's never shows under this one's name.
+    await act(async () => cardOf('Ahrefs').click());
+    expect(slot('head-to-head')).toBeNull();
   });
 
   it('lays out the Road to #1 with the near rivals, and the one you passed this month', async () => {
@@ -1593,7 +1685,7 @@ describe('the cards’ sentiment', () => {
     sentimentSwitch.on = false;
     await render(false);
     expect(tracking.getCompetitorSentiment).not.toHaveBeenCalled();
-    expect(container.querySelector('[data-slot="card-sentiment"]')).toBeNull();
+    expect(container.querySelector('[data-slot^="card-sentiment"]')).toBeNull();
     expect(container.querySelector('[data-slot="sentiment-key"]')).toBeNull();
   });
 
@@ -1602,6 +1694,14 @@ describe('the cards’ sentiment', () => {
     vi.mocked(tracking.getCompetitorSentiment).mockRejectedValue(new Error('down'));
     await render(false);
     expect(cardOf('Rival')).toBeTruthy();
-    expect(container.querySelector('[data-slot="card-sentiment"]')).toBeNull();
+    expect(container.querySelector('[data-slot^="card-sentiment"]')).toBeNull();
+  });
+
+  it('holds the row’s place in each card until the first read is back', async () => {
+    const tracking = await setUp();
+    vi.mocked(tracking.getCompetitorSentiment).mockReturnValue(new Promise(() => {}));
+    await render(false);
+    expect(cardOf('Rival').querySelector('[data-slot="card-sentiment-loading"]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="sentiment-key"]')).not.toBeNull();
   });
 });

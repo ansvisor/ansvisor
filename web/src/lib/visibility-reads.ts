@@ -111,6 +111,8 @@ export const VISIBILITY_READS = [
   'competitorComparison',
   'competitorSentiment',
   'headToHead',
+  // The next goal's topics, from the head-to-head with the rival above.
+  'competitorGoalTopics',
   'headToHeadRuns',
   'competitorTimeline',
 ] as const;
@@ -228,6 +230,8 @@ export const getCompetitorComparison =
 export const getCompetitorSentiment =
   via<typeof tracking.getCompetitorSentiment>('competitorSentiment');
 export const getHeadToHeadComparison = via<typeof tracking.getHeadToHeadComparison>('headToHead');
+export const getCompetitorGoalTopics =
+  via<typeof tracking.getCompetitorGoalTopics>('competitorGoalTopics');
 export const getHeadToHeadRuns = via<typeof tracking.getHeadToHeadRuns>('headToHeadRuns');
 export const getCompetitorTimeline =
   via<typeof competitor.getCompetitorTimeline>('competitorTimeline');

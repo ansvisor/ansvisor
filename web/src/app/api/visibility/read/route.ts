@@ -55,6 +55,7 @@ import {
   getBrandFilterOptions,
   getBrandPrompts,
   getCompetitorComparison,
+  getCompetitorGoalTopics,
   getCompetitorSentiment,
   getHeadToHeadComparison,
   getHeadToHeadRuns,
@@ -148,6 +149,7 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   competitorComparison: getCompetitorComparison,
   competitorSentiment: getCompetitorSentiment,
   headToHead: getHeadToHeadComparison,
+  competitorGoalTopics: getCompetitorGoalTopics,
   headToHeadRuns: getHeadToHeadRuns,
   competitorTimeline: getCompetitorTimeline,
 };
